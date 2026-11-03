@@ -9,6 +9,7 @@ import { evaluate } from "@/lib/achievements/engine";
 import { generateCredentialPdf } from "@/lib/achievements/pdf";
 import { putCredentialAsset, credentialDownloadUrl, newCredentialId } from "@/lib/achievements/storage";
 import { notifyCredential } from "@/lib/achievements/notify";
+import { achievementsEnabledFor } from "@/lib/achievements/access";
 import { getObjectBufferR2 } from "@/lib/media/r2";
 import { displayName } from "@/lib/learn/leaderboard";
 import { REQUIREMENT_KINDS, type AchievementRequirement } from "@/lib/achievements/rules";
@@ -136,6 +137,12 @@ export async function awardAllBadges(): Promise<{ error: string | null; awarded:
   let awarded = 0;
   let skipped = 0;
   for (const s of students ?? []) {
+    // During the controlled demo, only the whitelisted student is evaluated —
+    // the server-side gate is enforced here, not just in the student UI.
+    if (!achievementsEnabledFor(s.id as string)) {
+      skipped++;
+      continue;
+    }
     const r = await awardEligibleBadges(admin, s.id as string, me.id);
     awarded += r.awarded;
     skipped += r.skipped;

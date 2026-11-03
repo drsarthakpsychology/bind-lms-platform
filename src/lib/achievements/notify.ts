@@ -47,6 +47,13 @@ export async function notifyCredential(input: NotifyInput): Promise<void> {
 
   // Email — best-effort, logged, never blocks the credential.
   if (!input.email) return;
+  // Demo override: `DEMO_SUPPRESS_EMAIL=true` silences all outgoing email while
+  // still writing the in-app notification. Used for the controlled one-student
+  // production demonstration so no email is sent to anyone.
+  if (process.env.DEMO_SUPPRESS_EMAIL === "true") {
+    console.warn(`notifyCredential: email suppressed by DEMO_SUPPRESS_EMAIL (to=${input.email})`);
+    return;
+  }
   // In preview/staging, gate email to the single approved test recipient and
   // FAIL CLOSED if it's unset — a misconfigured preview must never email a
   // real student. Production (VERCEL_ENV=production) sends normally.

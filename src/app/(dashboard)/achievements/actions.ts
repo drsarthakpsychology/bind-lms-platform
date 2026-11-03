@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { evaluate } from "@/lib/achievements/engine";
 import { loadEvalCtx } from "@/lib/achievements/server";
 import { credentialDownloadUrl } from "@/lib/achievements/storage";
+import { achievementsEnabledFor } from "@/lib/achievements/access";
 import type { AchievementRequirement } from "@/lib/achievements/rules";
 
 export type MyCredential = {
@@ -40,6 +41,9 @@ export type MyProgress = {
 export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; progress: MyProgress[] }> {
   const me = await requireSession();
   if (!me) return { earned: [], progress: [] };
+  // Server-side gate: during the controlled demo only the whitelisted student
+  // can read their achievements, regardless of whether they reach this action.
+  if (!achievementsEnabledFor(me.id)) return { earned: [], progress: [] };
   const admin = createAdminClient();
 
   const [{ data: creds }, { data: achievements }, ctx] = await Promise.all([
