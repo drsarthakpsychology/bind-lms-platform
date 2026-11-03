@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ShieldCheck, ShieldX } from "lucide-react";
 import { Badge } from "./badge";
 
@@ -23,6 +24,7 @@ export function CertificatePreview({
   tone,
   type = "badge",
   status = "issued",
+  qr,
 }: {
   recipient: string;
   title: string;
@@ -32,6 +34,7 @@ export function CertificatePreview({
   tone: string;
   type?: "badge" | "certificate";
   status?: "issued" | "revoked" | "draft" | "approved";
+  qr?: ReactNode;
 }) {
   const verified = status === "issued";
   const revoked = status === "revoked";
@@ -68,9 +71,15 @@ export function CertificatePreview({
 
         {date ? <p className="text-small text-muted-foreground">Issued {date}</p> : null}
 
-        <div className="mx-auto max-w-sm rounded-xl border-2 border-foreground/15 bg-muted/40 p-3 text-left">
-          <p className="text-eyebrow text-link">Credential ID</p>
-          <p className="break-all font-mono text-[0.65rem] leading-relaxed text-muted-foreground">{credentialId}</p>
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+          <div className="w-full flex-1 rounded-xl border-2 border-foreground/15 bg-muted/40 p-3 text-left">
+            <p className="text-eyebrow text-link">Credential ID</p>
+            <p className="break-all font-mono text-[0.65rem] leading-relaxed text-muted-foreground">{credentialId}</p>
+            <p className="mt-2 text-caption text-muted-foreground">Verify at vibhapsychology.com/verify</p>
+          </div>
+          {qr ? (
+            <div className="shrink-0 rounded-xl border-2 border-foreground bg-white p-2">{qr}</div>
+          ) : null}
         </div>
       </div>
     </div>

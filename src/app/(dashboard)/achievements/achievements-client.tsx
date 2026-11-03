@@ -150,6 +150,20 @@ function ShareSection({ cred }: { cred: MyCredential }) {
         </Button>
       </div>
 
+      <div className="flex flex-wrap gap-2 border-t-2 border-foreground/15 pt-4">
+        <Button asChild size="sm" variant="outline">
+          <a href={`${url}/badge`} download="badge.png">
+            <Download className="size-4" aria-hidden /> Download badge
+          </a>
+        </Button>
+        <CopyButton value={url} label="Copy link" />
+        <Button asChild size="sm" variant="ghost">
+          <a href={url} target="_blank" rel="noreferrer">
+            <ExternalLink className="size-4" aria-hidden /> View verification
+          </a>
+        </Button>
+      </div>
+
       {cred.type === "certificate" && cred.status === "issued" && (
         <div className="border-t-2 border-foreground/15 pt-4">
           <Button

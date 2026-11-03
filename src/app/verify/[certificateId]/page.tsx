@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import QRCode from "qrcode";
 import { createAdminClient } from "@/lib/supabase/server";
 import { appUrl } from "@/lib/app-url";
 import { CertificatePreview } from "@/components/achievements/certificate-preview";
@@ -92,6 +93,7 @@ export default async function VerifyCertificatePage({ params }: { params: Promis
   const a = achievementOf(cred);
   const title = a.title ?? INSTITUTION;
   const shareUrl = `${appUrl()}/verify/${cred.credential_id}`;
+  const qr = await QRCode.toDataURL(shareUrl, { width: 240, margin: 1, color: { dark: "#111111", light: "#ffffff" } });
 
   return (
     <div className="flex min-h-screen flex-col bg-background px-5">
@@ -105,6 +107,10 @@ export default async function VerifyCertificatePage({ params }: { params: Promis
           tone={a.tone ?? "lime"}
           type={cred.type === "certificate" ? "certificate" : "badge"}
           status={cred.status as "issued" | "revoked" | "draft" | "approved"}
+          qr={
+            // eslint-disable-next-line @next/next/no-img-element -- QR data URL rendered at native size
+            <img src={qr} width={120} height={120} alt="QR code linking to the verification page" />
+          }
         />
 
         <div className="flex justify-center">
