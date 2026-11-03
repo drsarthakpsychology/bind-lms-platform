@@ -10,6 +10,7 @@ import type { AchievementRequirement } from "@/lib/achievements/rules";
 
 export type MyCredential = {
   credential_id: string;
+  student_name: string;
   type: "badge" | "certificate";
   status: "draft" | "approved" | "issued" | "revoked";
   title: string;
@@ -49,7 +50,7 @@ export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; pr
   const [{ data: creds }, { data: achievements }, ctx] = await Promise.all([
     admin
       .from("credentials")
-      .select("credential_id, type, status, issued_at, revoked_at, revoke_reason, achievements(title, description, icon, tone)")
+      .select("credential_id, student_name, type, status, issued_at, revoked_at, revoke_reason, achievements(title, description, icon, tone)")
       .eq("user_id", me.id)
       .order("created_at", { ascending: false }),
     admin.from("achievements").select("id, type, title, description, icon, tone, requirements, enabled").eq("enabled", true),
@@ -60,6 +61,7 @@ export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; pr
     const a = Array.isArray(c.achievements) ? c.achievements[0] : c.achievements;
     return {
       credential_id: c.credential_id as string,
+      student_name: (c.student_name as string) ?? "",
       type: c.type as MyCredential["type"],
       status: c.status as MyCredential["status"],
       title: (a?.title as string) ?? "",

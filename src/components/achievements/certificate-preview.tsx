@@ -1,0 +1,78 @@
+import { ShieldCheck, ShieldX } from "lucide-react";
+import { Badge } from "./badge";
+
+/**
+ * A designed digital credential — the certificate/badge a student actually
+ * sees. Reused on the student's detail view and the public verification page
+ * so the two always match. Presentational only (no client hooks).
+ */
+
+function longDate(iso: string | null): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+}
+
+export function CertificatePreview({
+  recipient,
+  title,
+  issuedAt,
+  credentialId,
+  icon,
+  tone,
+  type = "badge",
+  status = "issued",
+}: {
+  recipient: string;
+  title: string;
+  issuedAt: string | null;
+  credentialId: string;
+  icon: string | null;
+  tone: string;
+  type?: "badge" | "certificate";
+  status?: "issued" | "revoked" | "draft" | "approved";
+}) {
+  const verified = status === "issued";
+  const revoked = status === "revoked";
+  const date = longDate(issuedAt);
+  const kind = type === "certificate" ? "Certificate of completion" : "Certificate of achievement";
+
+  return (
+    <div className="overflow-hidden rounded-2xl border-2 border-foreground bg-card hard-shadow-lg">
+      {/* brand band */}
+      <div className="flex items-center justify-between gap-3 bg-brand px-5 py-3 text-brand-foreground">
+        <p className="text-eyebrow">VIBHA School of Psychology</p>
+        {verified ? (
+          <span className="inline-flex items-center gap-1 rounded-full border-2 border-foreground bg-primary px-2.5 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-primary-foreground">
+            <ShieldCheck className="size-3" aria-hidden /> Verified
+          </span>
+        ) : revoked ? (
+          <span className="inline-flex items-center gap-1 rounded-full border-2 border-foreground bg-card px-2.5 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-destructive">
+            <ShieldX className="size-3" aria-hidden /> Revoked
+          </span>
+        ) : (
+          <span className="rounded-full border-2 border-foreground bg-card px-2.5 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide text-brand-foreground">Pending</span>
+        )}
+      </div>
+
+      <div className="h-1.5 w-full bg-primary" aria-hidden />
+
+      <div className="space-y-3 px-6 py-8 text-center">
+        <Badge icon={icon} tone={tone} size="lg" className="mx-auto" />
+
+        <p className="text-eyebrow text-link">{kind}</p>
+        <p className="text-h1 break-words">{recipient}</p>
+        <p className="text-caption text-muted-foreground">has successfully earned</p>
+        <p className="text-h2 break-words">{title}</p>
+
+        {date ? <p className="text-small text-muted-foreground">Issued {date}</p> : null}
+
+        <div className="mx-auto max-w-sm rounded-xl border-2 border-foreground/15 bg-muted/40 p-3 text-left">
+          <p className="text-eyebrow text-link">Credential ID</p>
+          <p className="break-all font-mono text-[0.65rem] leading-relaxed text-muted-foreground">{credentialId}</p>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,33 +1,37 @@
 import type { Metadata } from "next";
 import { createAdminClient } from "@/lib/supabase/server";
 import { appUrl } from "@/lib/app-url";
+import { CertificatePreview } from "@/components/achievements/certificate-preview";
 import { SiteFooter } from "@/components/site/site-footer";
-import { ShieldCheck, ShieldX, HelpCircle, Share2 } from "lucide-react";
+import { HelpCircle, Share2 } from "lucide-react";
 
 const INSTITUTION = "VIBHA School of Psychology";
+
+type Achievement = { title: string | null; icon: string | null; tone: string | null };
 
 type Credential = {
   credential_id: string;
   student_name: string;
+  type: string;
   status: string;
   issued_at: string | null;
   revoked_at: string | null;
-  achievements: { title: string | null; icon: string | null } | { title: string | null; icon: string | null }[] | null;
+  achievements: Achievement | Achievement[] | null;
 };
 
 async function loadCredential(certificateId: string): Promise<Credential | null> {
   const admin = createAdminClient();
   const { data } = await admin
     .from("credentials")
-    .select("credential_id, student_name, status, issued_at, revoked_at, achievements(title, icon)")
+    .select("credential_id, student_name, type, status, issued_at, revoked_at, achievements(title, icon, tone)")
     .eq("credential_id", certificateId)
     .maybeSingle();
   return (data as Credential) ?? null;
 }
 
-function achievementOf(cred: Credential): { title: string | null; icon: string | null } {
+function achievementOf(cred: Credential): Achievement {
   const a = Array.isArray(cred.achievements) ? cred.achievements[0] : cred.achievements;
-  return a ?? { title: null, icon: null };
+  return a ?? { title: null, icon: null, tone: null };
 }
 
 /**
@@ -87,63 +91,31 @@ export default async function VerifyCertificatePage({ params }: { params: Promis
 
   const a = achievementOf(cred);
   const title = a.title ?? INSTITUTION;
-  const verified = cred.status === "issued";
-  const revoked = cred.status === "revoked";
   const shareUrl = `${appUrl()}/verify/${cred.credential_id}`;
 
   return (
     <div className="flex min-h-screen flex-col bg-background px-5">
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center py-10">
-        <div className="overflow-hidden rounded-2xl border-2 border-foreground bg-card hard-shadow-lg">
-          {/* brand band */}
-          <div className="flex items-center justify-between gap-3 bg-brand px-6 py-4 text-brand-foreground">
-            <p className="text-eyebrow">{INSTITUTION}</p>
-            {verified ? (
-              <span className="inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
-                <ShieldCheck className="size-4" aria-hidden /> Verified
-              </span>
-            ) : revoked ? (
-              <span className="inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-3 py-1 text-xs font-bold text-destructive">
-                <ShieldX className="size-4" aria-hidden /> Revoked
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-2 rounded-full border-2 border-foreground bg-card px-3 py-1 text-xs font-bold">
-                <HelpCircle className="size-4" aria-hidden /> Not issued
-              </span>
-            )}
-          </div>
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-4 py-10">
+        <CertificatePreview
+          recipient={cred.student_name}
+          title={title}
+          issuedAt={cred.issued_at}
+          credentialId={cred.credential_id}
+          icon={a.icon}
+          tone={a.tone ?? "lime"}
+          type={cred.type === "certificate" ? "certificate" : "badge"}
+          status={cred.status as "issued" | "revoked" | "draft" | "approved"}
+        />
 
-          <div className="h-1.5 w-full bg-primary" aria-hidden />
-
-          <div className="space-y-4 px-6 py-8 text-center">
-            <div className="mx-auto grid size-16 place-items-center rounded-2xl border-2 border-foreground bg-primary text-3xl" aria-hidden>
-              {a.icon ?? "🎓"}
-            </div>
-            <p className="text-caption text-muted-foreground">This certifies that</p>
-            <p className="text-h1 break-words">{cred.student_name}</p>
-            <p className="text-caption text-muted-foreground">earned</p>
-            <p className="text-h2">{title}</p>
-            {verified && cred.issued_at ? (
-              <p className="text-small text-muted-foreground">Issued {new Date(cred.issued_at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}</p>
-            ) : null}
-            {revoked && cred.revoked_at ? (
-              <p className="text-small font-semibold text-destructive">Revoked {new Date(cred.revoked_at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}</p>
-            ) : null}
-
-            <div className="mx-auto flex max-w-sm flex-col gap-2 rounded-xl border-2 border-foreground/20 bg-muted/50 p-3 text-left">
-              <p className="text-eyebrow text-link">Credential ID</p>
-              <p className="break-all font-mono text-[0.65rem] text-muted-foreground">{cred.credential_id}</p>
-            </div>
-
-            <a
-              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-10 items-center gap-2 rounded-full border-2 border-foreground bg-primary px-5 text-sm font-bold text-primary-foreground hard-shadow-xs hover:-translate-y-0.5 hover:hard-shadow-md active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
-            >
-              <Share2 className="size-4" aria-hidden /> Share on LinkedIn
-            </a>
-          </div>
+        <div className="flex justify-center">
+          <a
+            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-10 items-center gap-2 rounded-full border-2 border-foreground bg-primary px-5 text-sm font-bold text-primary-foreground hard-shadow-xs hover:-translate-y-0.5 hover:hard-shadow-md active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+          >
+            <Share2 className="size-4" aria-hidden /> Share on LinkedIn
+          </a>
         </div>
       </main>
       <SiteFooter />
