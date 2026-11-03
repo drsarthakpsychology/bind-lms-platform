@@ -12,6 +12,11 @@ Content-Signal: ai-train=no, search=yes, ai-input=no
 
 Sitemap: https://vibhapsychology.com/sitemap.xml
 
+# Default policy — applies to Googlebot, Bingbot and AI search crawlers
+# (OAI-SearchBot, Claude-SearchBot, PerplexityBot, ChatGPT-User, Claude-User):
+# public pages are allowed; private LMS routes are not. Search and AI-search
+# crawlers are intentionally left under this group so they inherit the
+# public/private split below.
 User-agent: *
 Allow: /
 Allow: /waitlist
@@ -26,3 +31,16 @@ Disallow: /tools
 Disallow: /api
 Disallow: /login
 Disallow: /expired
+
+# AI training crawlers — opt out of model training (ai-train=no). These are
+# separate from search crawlers: blocking them does not affect Google Search,
+# Bing or AI search discoverability (OAI-SearchBot, Claude-SearchBot,
+# PerplexityBot remain covered by the default group above).
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /

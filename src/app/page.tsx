@@ -1,7 +1,27 @@
+import type { Metadata } from "next";
 import { HomePage } from "@/components/home/home-page";
 import { ReturningStudentRedirect } from "@/components/landing/returning-student-redirect";
 import { LEGAL } from "@/lib/legal-constants";
 import { BRAND } from "@/lib/brand";
+import { appUrl } from "@/lib/app-url";
+
+const HOME_TITLE = "VIBHA School of Psychology | Practical Clinical Psychology Training";
+const HOME_DESCRIPTION =
+  "Practical clinical psychology training. Learn clinical interviewing, the Mental Status Examination, psychiatric assessment and therapy skills — in the room, not just the exam.";
+
+export const metadata: Metadata = {
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
+  alternates: { canonical: appUrl() },
+  openGraph: {
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    url: appUrl(),
+    siteName: BRAND.name,
+    type: "website",
+    locale: "en_IN",
+  },
+};
 
 /**
  * Public front door — the highest-traffic route. Statically rendered with a
