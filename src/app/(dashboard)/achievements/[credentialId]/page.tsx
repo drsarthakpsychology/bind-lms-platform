@@ -61,6 +61,7 @@ export default async function CredentialPage({ params }: { params: Promise<{ cre
           tone={cred.tone}
           type={cred.type}
           status={cred.status}
+          cohort={cred.cohort}
         />
 
         <div className="rounded-2xl border-2 border-foreground bg-card p-5 sm:p-6">

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { ShieldCheck, ShieldX } from "lucide-react";
+import { ShieldCheck, ShieldX, GraduationCap } from "lucide-react";
 import { Badge } from "./badge";
+import { BRAND } from "@/lib/brand";
 
 /**
  * A designed digital credential — the certificate/badge a student actually
@@ -25,6 +26,7 @@ export function CertificatePreview({
   type = "badge",
   status = "issued",
   qr,
+  cohort,
 }: {
   recipient: string;
   title: string;
@@ -35,6 +37,7 @@ export function CertificatePreview({
   type?: "badge" | "certificate";
   status?: "issued" | "revoked" | "draft" | "approved";
   qr?: ReactNode;
+  cohort?: string | null;
 }) {
   const verified = status === "issued";
   const revoked = status === "revoked";
@@ -66,8 +69,15 @@ export function CertificatePreview({
 
         <p className="text-eyebrow text-link">{kind}</p>
         <p className="text-h1 break-words">{recipient}</p>
-        <p className="text-caption text-muted-foreground">has successfully earned</p>
+        <p className="text-caption text-muted-foreground">has successfully completed</p>
         <p className="text-h2 break-words">{title}</p>
+
+        {cohort ? (
+          <p className="inline-flex items-center gap-1.5 rounded-full border-2 border-foreground/15 bg-brand/10 px-3 py-1 text-caption font-semibold text-foreground">
+            <GraduationCap className="size-3.5 text-link" aria-hidden /> as part of {cohort}
+          </p>
+        ) : null}
+        <p className="text-caption text-muted-foreground">{BRAND.programme}</p>
 
         {date ? <p className="text-small text-muted-foreground">Issued {date}</p> : null}
 

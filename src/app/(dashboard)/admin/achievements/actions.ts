@@ -250,6 +250,11 @@ export async function issueCertificate(credentialId: string): Promise<{ error: s
   const { data: ach } = await admin.from("achievements").select("title, signature_asset_path, signature_label").eq("id", cred.achievement_id).maybeSingle();
   if (!ach?.signature_asset_path) return { error: "Set an authorised signature asset on this certificate first." };
 
+  // Cohort for the certificate (from the student's cohort membership).
+  const { data: cohortProfile } = await admin.from("profiles").select("roll_number, cohort_members(cohorts(name))").eq("id", cred.user_id).maybeSingle();
+  const cm = (cohortProfile as { cohort_members?: { cohorts?: { name?: string } }[] } | null)?.cohort_members;
+  const cohort = (Array.isArray(cm) ? cm[0] : cm)?.cohorts?.name ?? null;
+
   // Fetch the signature asset from R2 (never expose the key to the browser).
   let signaturePng: Buffer | null = null;
   if (typeof ach.signature_asset_path === "string") {
@@ -261,6 +266,7 @@ export async function issueCertificate(credentialId: string): Promise<{ error: s
     title: ach.title as string,
     issuedAt: new Date().toISOString().slice(0, 10),
     credentialId: credentialId,
+    cohort,
     signaturePng,
   });
 

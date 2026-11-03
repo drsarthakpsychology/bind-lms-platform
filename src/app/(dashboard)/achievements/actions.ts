@@ -20,6 +20,7 @@ export type MyCredential = {
   issued_at: string | null;
   revoked_at: string | null;
   revoke_reason: string | null;
+  cohort: string | null;
 };
 
 export type MyProgress = {
@@ -73,6 +74,7 @@ export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; pr
       issued_at: (c.issued_at as string) ?? null,
       revoked_at: (c.revoked_at as string) ?? null,
       revoke_reason: (c.revoke_reason as string) ?? null,
+      cohort,
     };
   });
 
@@ -109,12 +111,15 @@ export async function loadMyCredential(credentialId: string): Promise<MyCredenti
   const admin = createAdminClient();
   const { data } = await admin
     .from("credentials")
-    .select("credential_id, student_name, type, status, issued_at, revoked_at, revoke_reason, achievements(title, description, icon, tone)")
+    .select("credential_id, student_name, type, status, issued_at, revoked_at, revoke_reason, achievements(title, description, icon, tone), profiles(roll_number, cohort_members(cohorts(name)))")
     .eq("credential_id", credentialId)
     .eq("user_id", me.id)
     .maybeSingle();
   if (!data) return null;
   const a = Array.isArray(data.achievements) ? data.achievements[0] : data.achievements;
+  const profile = (data as { profiles?: { cohort_members?: { cohorts?: { name?: string } }[] } }).profiles;
+  const cm = profile?.cohort_members;
+  const cohort = (Array.isArray(cm) ? cm[0] : cm)?.cohorts?.name ?? null;
   return {
     credential_id: data.credential_id as string,
     student_name: (data.student_name as string) ?? "",
@@ -127,6 +132,7 @@ export async function loadMyCredential(credentialId: string): Promise<MyCredenti
     issued_at: (data.issued_at as string) ?? null,
     revoked_at: (data.revoked_at as string) ?? null,
     revoke_reason: (data.revoke_reason as string) ?? null,
+    cohort,
   };
 }
 

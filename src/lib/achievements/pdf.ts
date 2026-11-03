@@ -8,6 +8,8 @@ export type CredentialPdfData = {
   title: string; // achievement / course title
   issuedAt: string; // ISO date
   credentialId: string;
+  /** The cohort the module/course was completed in, if known. */
+  cohort?: string | null;
   /** Optional authorised signature PNG bytes. */
   signaturePng?: Buffer | null;
 };
@@ -31,6 +33,9 @@ export async function generateCredentialPdf(data: CredentialPdfData): Promise<Bu
   page.drawText(data.studentName, { x: 240, y: 355, size: 30, font: bold, color: rgb(0.1, 0.1, 0.1) });
   page.drawText("has successfully completed", { x: 315, y: 305, size: 13, font, color: rgb(0.45, 0.45, 0.45) });
   page.drawText(data.title, { x: 300, y: 265, size: 18, font: bold, color: rgb(0.1, 0.1, 0.1) });
+  if (data.cohort) {
+    page.drawText(`as part of ${data.cohort}`, { x: 330, y: 235, size: 12, font, color: rgb(0.15, 0.15, 0.18) });
+  }
 
   page.drawText(`Issued ${data.issuedAt}`, { x: 365, y: 180, size: 11, font, color: rgb(0.45, 0.45, 0.45) });
   page.drawText(`Credential ID ${data.credentialId}`, { x: 320, y: 150, size: 9, font, color: rgb(0.45, 0.45, 0.45) });

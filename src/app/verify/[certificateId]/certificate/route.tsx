@@ -28,7 +28,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ certifi
 
   const { data: cred } = await admin
     .from("credentials")
-    .select("student_name, status, issued_at, achievements(title, icon, tone)")
+    .select("student_name, status, issued_at, achievements(title, icon, tone), profiles(roll_number, cohort_members(cohorts(name)))")
     .eq("credential_id", certificateId)
     .maybeSingle();
 
@@ -38,6 +38,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ certifi
   const tone = (a?.tone as string) || "lime";
   const ring = tone === "blue" ? BLUE : LIME;
   const name = (cred?.student_name as string) || "";
+  const profile = (cred as { profiles?: { cohort_members?: { cohorts?: { name?: string } }[] } })?.profiles;
+  const cm = profile?.cohort_members;
+  const cohort = (Array.isArray(cm) ? cm[0] : cm)?.cohorts?.name ?? null;
   const issued = cred?.issued_at
     ? new Date(cred.issued_at).toLocaleDateString("en-IN", { year: "numeric", month: "long", day: "numeric" })
     : null;
@@ -92,10 +95,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ certifi
             <div style={{ display: "flex", fontSize: 52, fontWeight: 700, fontFamily: "SansBold", color: INK, lineHeight: 1.05, textAlign: "center" }}>
               {name}
             </div>
-            <div style={{ display: "flex", fontSize: 18, color: MUTED, marginTop: 10 }}>has successfully earned</div>
+            <div style={{ display: "flex", fontSize: 18, color: MUTED, marginTop: 10 }}>has successfully completed</div>
             <div style={{ display: "flex", fontSize: 34, fontWeight: 700, fontFamily: "SansBold", color: INK, lineHeight: 1.1, textAlign: "center", marginTop: 12 }}>
               {title}
             </div>
+            {cohort ? (
+              <div style={{ display: "flex", fontSize: 18, fontWeight: 600, color: BLUE, marginTop: 12 }}>as part of {cohort}</div>
+            ) : null}
             {issued ? <div style={{ display: "flex", fontSize: 18, color: MUTED, marginTop: 16 }}>Issued {issued}</div> : null}
 
             <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 14, marginTop: 28, width: "100%" }}>

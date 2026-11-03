@@ -18,13 +18,15 @@ type Credential = {
   issued_at: string | null;
   revoked_at: string | null;
   achievements: Achievement | Achievement[] | null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- nested cohort shape varies by relationship inference
+  profiles: any;
 };
 
 async function loadCredential(certificateId: string): Promise<Credential | null> {
   const admin = createAdminClient();
   const { data } = await admin
     .from("credentials")
-    .select("credential_id, student_name, type, status, issued_at, revoked_at, achievements(title, icon, tone)")
+    .select("credential_id, student_name, type, status, issued_at, revoked_at, achievements(title, icon, tone), profiles(roll_number, cohort_members(cohorts(name)))")
     .eq("credential_id", certificateId)
     .maybeSingle();
   return (data as Credential) ?? null;
@@ -33,6 +35,15 @@ async function loadCredential(certificateId: string): Promise<Credential | null>
 function achievementOf(cred: Credential): Achievement {
   const a = Array.isArray(cred.achievements) ? cred.achievements[0] : cred.achievements;
   return a ?? { title: null, icon: null, tone: null };
+}
+
+function cohortOf(cred: Credential): string | null {
+  const p = Array.isArray(cred.profiles) ? cred.profiles[0] : cred.profiles;
+  const cm = p?.cohort_members;
+  const member = Array.isArray(cm) ? cm[0] : cm;
+  const cohorts = member?.cohorts;
+  const c = Array.isArray(cohorts) ? cohorts[0] : cohorts;
+  return c?.name ?? null;
 }
 
 /**
@@ -107,6 +118,7 @@ export default async function VerifyCertificatePage({ params }: { params: Promis
           tone={a.tone ?? "lime"}
           type={cred.type === "certificate" ? "certificate" : "badge"}
           status={cred.status as "issued" | "revoked" | "draft" | "approved"}
+          cohort={cohortOf(cred)}
           qr={
             // eslint-disable-next-line @next/next/no-img-element -- QR data URL rendered at native size
             <img src={qr} width={120} height={120} alt="QR code linking to the verification page" />
