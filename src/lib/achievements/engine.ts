@@ -64,5 +64,7 @@ export function evaluate(req: AchievementRequirement, ctx: EvalCtx): EvalResult 
       const ok = lessons.length > 0 && missing.length === 0;
       return { ok, reason: ok ? `Completed all ${lessons.length} lectures` : `${lessons.length - missing.length}/${lessons.length} lectures completed` };
     }
+    case "membership":
+      return { ok: true, reason: "Registered member" };
   }
 }

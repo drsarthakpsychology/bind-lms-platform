@@ -16,9 +16,10 @@ export type AchievementRequirement =
   | { kind: "sections_read"; module: string; count: number }
   | { kind: "xp"; min: number }
   | { kind: "watch_seconds"; min: number }
-  | { kind: "course_complete"; course_id: string };
+  | { kind: "course_complete"; course_id: string }
+  | { kind: "membership" };
 
-export const REQUIREMENT_KINDS = ["module_complete", "sections_read", "xp", "watch_seconds", "course_complete"] as const;
+export const REQUIREMENT_KINDS = ["module_complete", "sections_read", "xp", "watch_seconds", "course_complete", "membership"] as const;
 
 /** Lightweight, content-derived facts the engine needs per study module. */
 export type ModuleFacet = { id: string; title: string; reading: number; activities: number; hasTest: boolean };

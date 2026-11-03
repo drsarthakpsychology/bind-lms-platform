@@ -52,6 +52,8 @@ export async function awardEligibleBadges(admin: SupabaseClient, userId: string,
   let skipped = 0;
 
   for (const a of achievements ?? []) {
+    // Membership is awarded via backfill/trigger, not the completion engine.
+    if ((a.requirements as { kind?: string })?.kind === "membership") continue;
     const result = evaluate((a.requirements ?? {}) as never, ctx);
     if (!result.ok) {
       skipped++;

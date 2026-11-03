@@ -29,6 +29,7 @@ const KIND_LABEL: Record<AchievementRequirement["kind"], string> = {
   xp: "Earn N XP",
   watch_seconds: "Watch N minutes",
   course_complete: "Complete a course",
+  membership: "Membership",
 };
 
 function badgeTone(tone: string) {
@@ -100,6 +101,8 @@ export function AchievementsAdmin({
         return { kind, min: minMin * 60 };
       case "course_complete":
         return { kind, course_id: course };
+      case "membership":
+        return { kind };
     }
   }
 

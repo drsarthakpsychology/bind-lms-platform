@@ -37,7 +37,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   // the table just quietly ended.)
   const { data: profiles, count } = await supabase
     .from("profiles")
-    .select("id, email, role, expires_at, active_session_token, is_test, status, mobile_number", { count: "exact", head: false })
+    .select("id, email, role, expires_at, active_session_token, is_test, status, mobile_number, roll_number", { count: "exact", head: false })
     .eq("role", "student")
     .order("expires_at", { ascending: true, nullsFirst: false })
     .limit(1000);
@@ -67,7 +67,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
     );
     return {
       id: student.id,
-      search: `${student.email ?? ""} ${student.mobile_number ?? ""}`.toLowerCase(),
+      search: `${student.email ?? ""} ${student.mobile_number ?? ""} ${student.roll_number ?? ""}`.toLowerCase(),
       tags,
       card: (
         <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border-2 border-foreground/15 bg-card px-3 py-2.5">
@@ -80,6 +80,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           <span className="min-w-0 flex-1 basis-[calc(100%-3.5rem)] sm:basis-0">
             <span className="block truncate text-small font-bold leading-snug text-foreground">
               {student.email ?? student.id}
+              {student.roll_number ? <span className="ml-2 font-mono text-xs font-semibold text-link">{student.roll_number}</span> : null}
             </span>
             <span className="mt-0.5 block truncate text-caption text-muted-foreground">
               {student.active_session_token ? "Signed in" : "Not signed in"}
@@ -96,6 +97,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           <TableCell className="font-semibold text-foreground">
             <span className="flex items-center gap-2">
               {student.email ?? student.id}
+              {student.roll_number ? <span className="font-mono text-xs font-semibold text-link">{student.roll_number}</span> : null}
               {student.is_test && <Badge variant="pending">Test</Badge>}
               {status === "blocked" && <Badge variant="destructive">Locked</Badge>}
             </span>

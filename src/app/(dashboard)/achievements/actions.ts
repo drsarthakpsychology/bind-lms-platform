@@ -76,7 +76,7 @@ export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; pr
 
   const earnedTitles = new Set(earned.filter((e) => e.type === "badge").map((e) => e.title));
   const progress: MyProgress[] = (achievements ?? [])
-    .filter((a) => a.type === "badge")
+    .filter((a) => a.type === "badge" && (a.requirements as { kind?: string })?.kind !== "membership")
     .map((a) => {
       const r = evaluate((a.requirements ?? {}) as AchievementRequirement, ctx);
       return {
