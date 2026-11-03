@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Award, Download, ExternalLink, Search, ShieldCheck, ShieldX, Clock } from "lucide-react";
+import { Award, Copy, Download, Eye, Search, ShieldCheck, ShieldX, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { listStudentCredentials, exportCredentialsCsv, type StudentCredentialRow, type CredentialSummary } from "./actions";
@@ -14,9 +14,30 @@ function StatusBadge({ status }: { status: string }) {
   return <span className="inline-flex items-center gap-1 rounded-full border-2 border-foreground bg-card px-2 py-0.5 text-[0.65rem] font-bold text-muted-foreground"><Clock className="size-3" aria-hidden /> {status}</span>;
 }
 
+function CopyLinkButton({ url }: { url: string }) {
+  const [copied, setCopied] = React.useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(url);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1500);
+        } catch {
+          /* clipboard unavailable */
+        }
+      }}
+      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border-2 border-foreground bg-card px-2.5 text-xs font-bold text-foreground hover:bg-muted"
+    >
+      <Copy className="size-3.5" aria-hidden /> {copied ? "Copied" : "Copy"}
+    </button>
+  );
+}
+
 function CredentialRow({ c }: { c: CredentialSummary }) {
   return (
-    <li className="flex items-center gap-3 rounded-xl border-2 border-foreground/15 bg-background p-3">
+    <li className="flex flex-wrap items-start gap-3 rounded-xl border-2 border-foreground/15 bg-background p-3">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-bold">{c.title}</p>
@@ -27,12 +48,19 @@ function CredentialRow({ c }: { c: CredentialSummary }) {
             <span className="rounded-full border-2 border-foreground/30 bg-muted px-2 py-0.5 text-[0.6rem] font-bold text-muted-foreground">{c.type === "certificate" ? "Certificate" : "Badge"}</span>
           )}
         </div>
-        <p className="mt-1 break-all font-mono text-[0.65rem] text-muted-foreground">{c.credential_id}</p>
-        <p className="text-caption text-muted-foreground">{c.issued_at ? `Issued ${new Date(c.issued_at).toLocaleDateString()}` : "Not issued"}</p>
+        <p className="mt-1 break-all font-mono text-[0.65rem] text-muted-foreground">ID {c.credential_id}</p>
+        <p className="break-all font-mono text-[0.65rem] text-link">{c.verifyUrl}</p>
+        <p className="mt-0.5 text-caption text-muted-foreground">{c.issued_at ? `Issued ${new Date(c.issued_at).toLocaleDateString()}` : "Not issued"}</p>
       </div>
-      <a href={c.verifyUrl} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-full border-2 border-foreground bg-card px-3 text-xs font-bold text-foreground hover:bg-muted">
-        <ExternalLink className="size-3.5" aria-hidden /> Verify
-      </a>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <a href={c.verifyUrl} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-full border-2 border-foreground bg-primary px-3 text-xs font-bold text-primary-foreground hover:bg-muted">
+          <Eye className="size-3.5" aria-hidden /> View certificate
+        </a>
+        <a href={`${c.verifyUrl}/certificate`} target="_blank" rel="noreferrer" download className="inline-flex h-8 items-center gap-1.5 rounded-full border-2 border-foreground bg-card px-2.5 text-xs font-bold text-foreground hover:bg-muted">
+          <Download className="size-3.5" aria-hidden /> PNG
+        </a>
+        <CopyLinkButton url={c.verifyUrl} />
+      </div>
     </li>
   );
 }
@@ -162,34 +190,37 @@ export function CredentialsAdmin({ initial, initialCohorts }: { initial: { rows:
       {/* register */}
       <ul className="space-y-2">
         {rows.map((r) => (
-          <li key={r.id}>
+          <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-4">
             <button
               type="button"
               onClick={() => setSelected(r)}
-              className="flex w-full items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-4 text-left transition-[transform,box-shadow] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:hard-shadow-md active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+              className="min-w-0 flex-1 text-left transition-colors hover:text-link"
             >
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-bold">{r.name}</p>
-                  {r.roll_number ? <span className="font-mono text-xs font-semibold text-link">{r.roll_number}</span> : null}
-                </div>
-                <p className="mt-0.5 text-caption text-muted-foreground">
-                  {r.cohort ?? "No cohort"}
-                  {r.latest ? ` · Latest ${new Date(r.latest).toLocaleDateString()}` : ""}
-                </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-bold">{r.name}</p>
+                {r.roll_number ? <span className="font-mono text-xs font-semibold text-link">{r.roll_number}</span> : null}
               </div>
+              <p className="mt-0.5 text-caption text-muted-foreground">
+                {r.cohort ?? "No cohort"}
+                {r.latest ? ` · Latest ${new Date(r.latest).toLocaleDateString()}` : ""}
+              </p>
+            </button>
 
-              <div className="flex items-center gap-2">
-                {r.membership ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {r.membership ? (
+                <>
+                  <a href={r.membership.verifyUrl} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-full border-2 border-foreground bg-primary px-3 text-xs font-bold text-primary-foreground hover:bg-muted">
+                    <Eye className="size-3.5" aria-hidden /> View certificate
+                  </a>
                   <span className="inline-flex items-center gap-1 rounded-full border-2 border-foreground bg-brand px-2.5 py-1 text-xs font-bold text-brand-foreground">
                     <Award className="size-3.5" aria-hidden /> Member
                   </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full border-2 border-foreground/30 bg-muted px-2.5 py-1 text-xs font-bold text-muted-foreground">No membership</span>
-                )}
-                <span className="rounded-full border-2 border-foreground bg-card px-2.5 py-1 text-xs font-bold">{r.academic.length} achievement{r.academic.length === 1 ? "" : "s"}</span>
-              </div>
-            </button>
+                </>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full border-2 border-foreground/30 bg-muted px-2.5 py-1 text-xs font-bold text-muted-foreground">No membership</span>
+              )}
+              <span className="rounded-full border-2 border-foreground bg-card px-2.5 py-1 text-xs font-bold">{r.academic.length} achievement{r.academic.length === 1 ? "" : "s"}</span>
+            </div>
           </li>
         ))}
       </ul>
