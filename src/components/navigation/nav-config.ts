@@ -59,6 +59,7 @@ export const ADMIN_ITEMS: NavItem[] = [
   { href: "/admin/people", label: "People pipeline", icon: "users", section: "Launch" },
   { href: "/admin/cohorts", label: "Cohorts", icon: "users", section: "Launch" },
   { href: "/admin/students", label: "Students", icon: "clipboardList", section: "Launch" },
+  { href: "/admin/credentials", label: "Student Credentials", icon: "award", section: "Launch" },
   { href: "/admin/flags", label: "What's live", icon: "toggle", section: "Launch" },
 
   // Review — the daily review workflow, highest-frequency first.
@@ -127,6 +128,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { href: "/admin/people", label: "Pipeline" },
       { href: "/admin/cohorts", label: "Cohorts" },
       { href: "/admin/students", label: "Students" },
+      { href: "/admin/credentials", label: "Credentials" },
       { href: "/admin/access", label: "Access" },
       { href: "/admin/activity", label: "Activity" },
       { href: "/admin/roster", label: "Roster", hidden: true },
