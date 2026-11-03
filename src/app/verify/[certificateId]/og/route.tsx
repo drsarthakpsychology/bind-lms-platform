@@ -134,6 +134,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ certifi
         { name: "Geist", data: geist, weight: 400, style: "normal" },
         { name: "SansBold", data: sansBold, weight: 700, style: "normal" },
       ],
+      headers: { "cache-control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" },
     },
   );
 }

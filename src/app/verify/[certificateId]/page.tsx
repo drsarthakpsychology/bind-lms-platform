@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ certifica
       url,
       type: "website",
       siteName: INSTITUTION,
-      images: [{ url: `${base}/verify/${certificateId}/og`, width: 1200, height: 627, alt: titleStr }],
+      images: [{ url: `${base}/verify/${certificateId}/og`, secureUrl: `${base}/verify/${certificateId}/og`, width: 1200, height: 627, type: "image/png", alt: titleStr }],
     },
     twitter: {
       card: "summary_large_image",
