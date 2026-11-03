@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Award, Check, ExternalLink, Lock, ShieldCheck, ShieldX, Clock } from "lucide-react";
+import { Award, Check, ExternalLink, GraduationCap, Lock, ShieldCheck, ShieldX, Clock } from "lucide-react";
 import { Badge, BADGE_TONE } from "@/components/achievements/badge";
 import { cn } from "@/lib/utils";
 import type { MyCredential, MyProgress } from "./actions";
@@ -20,7 +20,7 @@ function fullIssueDate(iso: string | null): string {
   return d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
 }
 
-export function AchievementsClient({ earned, progress }: { earned: MyCredential[]; progress: MyProgress[] }) {
+export function AchievementsClient({ earned, progress, cohort }: { earned: MyCredential[]; progress: MyProgress[]; cohort: string | null }) {
   const badges = earned.filter((e) => e.type === "badge");
   const certificates = earned.filter((e) => e.type === "certificate");
   const inProgress = progress.filter((p) => !p.earned).length;
@@ -66,6 +66,11 @@ export function AchievementsClient({ earned, progress }: { earned: MyCredential[
                     <span className="mt-1 block text-small text-muted-foreground">
                       {b.issued_at ? `Issued ${fullIssueDate(b.issued_at)}` : STATUS_LABEL[b.status]}
                     </span>
+                    {cohort ? (
+                      <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border-2 border-foreground/15 bg-brand/10 px-2.5 py-1 text-[0.65rem] font-semibold text-foreground">
+                        <GraduationCap className="size-3 text-link" aria-hidden /> Completed as part of {cohort}
+                      </span>
+                    ) : null}
                     <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-link">
                       View credential <ExternalLink className="size-3" aria-hidden />
                     </span>

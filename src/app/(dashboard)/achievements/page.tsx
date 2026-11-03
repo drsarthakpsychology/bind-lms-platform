@@ -14,6 +14,6 @@ export default async function AchievementsPage() {
   // Server-side gate: only the whitelisted student reaches this page during the
   // controlled demo; everyone else is redirected before any data is read.
   if (!achievementsEnabledFor(me.id)) redirect("/dashboard");
-  const { earned, progress } = await loadMyAchievements();
-  return <AchievementsClient earned={earned} progress={progress} />;
+  const { earned, progress, cohort } = await loadMyAchievements();
+  return <AchievementsClient earned={earned} progress={progress} cohort={cohort} />;
 }

@@ -39,15 +39,15 @@ export type MyProgress = {
  * via the service role (never trusts client state); only this student's rows
  * are returned.
  */
-export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; progress: MyProgress[] }> {
+export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; progress: MyProgress[]; cohort: string | null }> {
   const me = await requireSession();
-  if (!me) return { earned: [], progress: [] };
+  if (!me) return { earned: [], progress: [], cohort: null };
   // Server-side gate: during the controlled demo only the whitelisted student
   // can read their achievements, regardless of whether they reach this action.
-  if (!achievementsEnabledFor(me.id)) return { earned: [], progress: [] };
+  if (!achievementsEnabledFor(me.id)) return { earned: [], progress: [], cohort: null };
   const admin = createAdminClient();
 
-  const [{ data: creds }, { data: achievements }, ctx] = await Promise.all([
+  const [{ data: creds }, { data: achievements }, ctx, { data: cohortMember }] = await Promise.all([
     admin
       .from("credentials")
       .select("credential_id, student_name, type, status, issued_at, revoked_at, revoke_reason, achievements(title, description, icon, tone)")
@@ -55,7 +55,9 @@ export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; pr
       .order("created_at", { ascending: false }),
     admin.from("achievements").select("id, type, title, description, icon, tone, requirements, enabled").eq("enabled", true),
     loadEvalCtx(admin, me.id),
+    admin.from("cohort_members").select("cohorts(name)").eq("user_id", me.id).maybeSingle(),
   ]);
+  const cohort = (cohortMember as { cohorts?: { name?: string } } | null)?.cohorts?.name ?? null;
 
   const earned: MyCredential[] = (creds ?? []).map((c) => {
     const a = Array.isArray(c.achievements) ? c.achievements[0] : c.achievements;
@@ -92,7 +94,7 @@ export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; pr
       };
     });
 
-  return { earned, progress };
+  return { earned, progress, cohort };
 }
 
 /**

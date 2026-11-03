@@ -1,6 +1,21 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/server";
+import { appUrl } from "@/lib/app-url";
+
+export type LookupCredential = {
+  credential_id: string;
+  title: string;
+  category: "membership" | "badge" | "certificate";
+  status: string;
+  issued_at: string | null;
+  verifyUrl: string;
+};
+
+export type ResolveResult =
+  | { kind: "redirect"; url: string }
+  | { kind: "list"; rollNumber: string; name: string; credentials: LookupCredential[] }
+  | { kind: "error"; error: string };
 
 function extractCredentialId(input: string): string | null {
   const m = input.match(/\/verify\/([a-f0-9]{64})/i);
@@ -10,39 +25,47 @@ function extractCredentialId(input: string): string | null {
 }
 
 /**
- * Resolves a roll number, credential ID, or verification URL to the credential's
- * public page. A roll number resolves to the student's membership credential
- * (the primary identity credential), falling back to their latest issued badge.
+ * Resolves a roll number, credential ID, or verification URL. A roll number
+ * returns every issued/revoked credential for that student; a credential ID or
+ * URL redirects to that single credential's page.
  */
-export async function resolveVerification(input: string): Promise<{ url: string | null; error: string | null }> {
+export async function resolveVerification(input: string): Promise<ResolveResult> {
   const q = input.trim();
-  if (!q) return { url: null, error: "Enter a roll number, credential ID or verification URL." };
+  if (!q) return { kind: "error", error: "Enter a roll number, credential ID or verification URL." };
 
-  // Roll number → the student's membership credential.
   if (/^VIBHA-\d+$/i.test(q)) {
     const roll = q.toUpperCase();
     const admin = createAdminClient();
-    const { data: profile } = await admin.from("profiles").select("id").eq("roll_number", roll).maybeSingle();
-    if (!profile) return { url: null, error: `No credential found for roll number ${roll}.` };
+    const { data: profile } = await admin.from("profiles").select("id, name").eq("roll_number", roll).maybeSingle();
+    if (!profile) return { kind: "error", error: `No credentials found for roll number ${roll}.` };
 
     const { data: creds } = await admin
       .from("credentials")
-      .select("credential_id, achievements(slug)")
+      .select("credential_id, type, status, issued_at, achievements(slug, title)")
       .eq("user_id", profile.id)
-      .order("issued_at", { ascending: false });
+      .in("status", ["issued", "revoked"])
+      .order("issued_at", { ascending: false, nullsFirst: false });
 
-    const membership = (creds ?? []).find((c) => {
+    const list: LookupCredential[] = (creds ?? []).map((c) => {
       const a = Array.isArray(c.achievements) ? c.achievements[0] : c.achievements;
-      return (a as { slug?: string } | undefined)?.slug === "membership-vibha-member";
+      const slug = (a?.slug as string) ?? "";
+      const category = c.type === "certificate" ? "certificate" : slug === "membership-vibha-member" ? "membership" : "badge";
+      return {
+        credential_id: c.credential_id as string,
+        title: (a?.title as string) ?? "Credential",
+        category,
+        status: c.status as string,
+        issued_at: (c.issued_at as string) ?? null,
+        verifyUrl: `${appUrl()}/verify/${c.credential_id}`,
+      };
     });
-    const target = membership ?? (creds ?? [])[0];
-    if (!target) return { url: null, error: `No credential found for roll number ${roll}.` };
-    return { url: `/verify/${target.credential_id}`, error: null };
+
+    if (!list.length) return { kind: "error", error: `No credentials found for roll number ${roll}.` };
+    return { kind: "list", rollNumber: roll, name: (profile.name as string) || "Student", credentials: list };
   }
 
-  // Credential ID or verification URL.
   const id = extractCredentialId(q);
-  if (id) return { url: `/verify/${id}`, error: null };
+  if (id) return { kind: "redirect", url: `/verify/${id}` };
 
-  return { url: null, error: "Enter a valid roll number (VIBHA-000000), credential ID, or verification URL." };
+  return { kind: "error", error: "Enter a valid roll number (VIBHA-000000), credential ID, or verification URL." };
 }
