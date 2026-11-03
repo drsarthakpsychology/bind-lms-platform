@@ -43,7 +43,13 @@ export default async function CredentialPage({ params }: { params: Promise<{ cre
         <ShareSection cred={cred} />
       </section>
 
-      {/* 2 — Certificate + credential details */}
+      {/* 2 — More options */}
+      <section className="space-y-4 rounded-2xl border-2 border-foreground bg-card p-5 sm:p-6">
+        <h2 className="text-h3">More options</h2>
+        <AdditionalActions cred={cred} />
+      </section>
+
+      {/* 3 — Certificate + credential details */}
       <section className="space-y-4">
         <h2 className="text-h2">Your certificate</h2>
         <CertificatePreview
@@ -105,12 +111,6 @@ export default async function CredentialPage({ params }: { params: Promise<{ cre
             </div>
           </dl>
         </div>
-      </section>
-
-      {/* 3 — Additional actions */}
-      <section className="space-y-4 rounded-2xl border-2 border-foreground bg-card p-5 sm:p-6">
-        <h2 className="text-h3">More options</h2>
-        <AdditionalActions cred={cred} />
       </section>
     </div>
   );

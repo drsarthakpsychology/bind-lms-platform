@@ -176,11 +176,11 @@ export function AdditionalActions({ cred }: { cred: CredentialView }) {
       </div>
       {downloadMsg ? <p className="text-small font-semibold text-destructive">{downloadMsg}</p> : null}
 
-      <details className="group rounded-xl border-2 border-foreground/15 bg-card">
-        <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-small font-bold text-link">
+      <div className="rounded-xl border-2 border-foreground/15 bg-card p-4">
+        <p className="flex items-center gap-2 text-small font-bold text-link">
           <Award className="size-4" aria-hidden /> Add to LinkedIn profile (Licenses &amp; Certifications)
-        </summary>
-        <div className="space-y-3 px-4 pb-4">
+        </p>
+        <div className="mt-3 space-y-3">
           <Button asChild size="sm" variant="brand">
             <a href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME" target="_blank" rel="noreferrer">
               <ExternalLink className="size-4" aria-hidden /> Open LinkedIn — Add certification
@@ -198,7 +198,7 @@ export function AdditionalActions({ cred }: { cred: CredentialView }) {
             ))}
           </ul>
         </div>
-      </details>
+      </div>
     </div>
   );
 }

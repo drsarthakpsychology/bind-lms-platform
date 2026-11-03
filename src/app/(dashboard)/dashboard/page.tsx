@@ -15,6 +15,7 @@ import { PracticeToolsSection } from "./practice-tools-section";
 import { StudyCard } from "./study-card";
 import { StandingCard } from "@/components/standing/standing-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { LinkedinReminder } from "@/components/achievements/linkedin-reminder";
 
 export default async function DashboardPage() {
   const session = await getSession();
@@ -71,6 +72,7 @@ export default async function DashboardPage() {
   if (myCourses.length === 0) {
     return (
       <div className="space-y-8">
+        {profile.role === "student" && !profile.linkedin_task_done ? <LinkedinReminder /> : null}
         <PageHeader eyebrow="Home" title="Welcome to VIBHA." description="Your lectures will appear here as soon as your course opens." />
         <EmptyState
           icon={<GraduationCap className="size-6" aria-hidden />}
@@ -98,6 +100,7 @@ export default async function DashboardPage() {
           <AlertDescription>Only published courses are shown. Use “Back to admin” at the top to return.</AlertDescription>
         </Alert>
       )}
+      {profile.role === "student" && !profile.linkedin_task_done ? <LinkedinReminder /> : null}
       {main ? (
         <StudentHome
           model={main}
