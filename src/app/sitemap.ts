@@ -1,5 +1,6 @@
 import { appUrl as liveAppUrl } from "@/lib/app-url";
 import type { MetadataRoute } from "next";
+import { createAdminClient } from "@/lib/supabase/server";
 import { getPolicies } from "@/lib/policies";
 import { CALM_TOOLS } from "@/lib/free/calm";
 import { INSTRUMENTS } from "@/lib/free/tests";
@@ -11,11 +12,13 @@ const siteUrl = liveAppUrl();
 
 /**
  * The public URLs. The LMS routes are noindexed and disallowed; the policy
- * pages are indexable and their slugs are read from content/policies so the
- * sitemap never drifts from the files on disk.
+ * pages, free tools and assessments are read from their content sources so the
+ * sitemap never drifts from the files on disk. Public credential verification
+ * pages (/verify/:id) are included only when an issuer has explicitly marked
+ * the credential `is_public` — never by default.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const entries: MetadataRoute.Sitemap = [
     { url: siteUrl, lastModified: new Date(), changeFrequency: "weekly", priority: 1 },
     { url: `${siteUrl}/waitlist`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
     { url: `${siteUrl}/free`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 },
@@ -30,4 +33,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.4,
     })),
   ];
+
+  // Publicly indexable credential verification pages (is_public = true).
+  try {
+    const admin = createAdminClient();
+    const { data } = await admin
+      .from("credentials")
+      .select("credential_id, issued_at")
+      .eq("status", "issued")
+      .eq("is_public", true);
+    for (const c of data ?? []) {
+      entries.push({
+        url: `${siteUrl}/verify/${c.credential_id}`,
+        lastModified: c.issued_at ? new Date(c.issued_at) : new Date(),
+        changeFrequency: "yearly",
+        priority: 0.5,
+      });
+    }
+  } catch {
+    // If the DB is unreachable at build time, still emit the static pages.
+  }
+
+  return entries;
 }
