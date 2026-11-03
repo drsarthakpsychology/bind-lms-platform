@@ -10,6 +10,8 @@
 #   ai-input=no  — do not submit to the site's forms (the waitlist is for humans)
 Content-Signal: ai-train=no, search=yes, ai-input=no
 
+Sitemap: https://vibhapsychology.com/sitemap.xml
+
 User-agent: *
 Allow: /
 Allow: /waitlist
