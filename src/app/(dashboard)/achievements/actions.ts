@@ -95,6 +95,39 @@ export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; pr
   return { earned, progress };
 }
 
+/**
+ * The student's OWN credential by opaque id, for the dedicated detail page.
+ * Enforces the one-student demo gate and ownership server-side (a student can
+ * never load another student's credential by guessing the id).
+ */
+export async function loadMyCredential(credentialId: string): Promise<MyCredential | null> {
+  const me = await requireSession();
+  if (!me) return null;
+  if (!achievementsEnabledFor(me.id)) return null;
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("credentials")
+    .select("credential_id, student_name, type, status, issued_at, revoked_at, revoke_reason, achievements(title, description, icon, tone)")
+    .eq("credential_id", credentialId)
+    .eq("user_id", me.id)
+    .maybeSingle();
+  if (!data) return null;
+  const a = Array.isArray(data.achievements) ? data.achievements[0] : data.achievements;
+  return {
+    credential_id: data.credential_id as string,
+    student_name: (data.student_name as string) ?? "",
+    type: data.type as MyCredential["type"],
+    status: data.status as MyCredential["status"],
+    title: (a?.title as string) ?? "",
+    description: (a?.description as string) ?? null,
+    icon: (a?.icon as string) ?? null,
+    tone: (a?.tone as string) ?? "lime",
+    issued_at: (data.issued_at as string) ?? null,
+    revoked_at: (data.revoked_at as string) ?? null,
+    revoke_reason: (data.revoke_reason as string) ?? null,
+  };
+}
+
 /** Signed download URL for the student's OWN issued certificate PDF. */
 export async function downloadMyCertificate(credentialId: string): Promise<{ url: string | null; error: string | null }> {
   const me = await requireSession();
