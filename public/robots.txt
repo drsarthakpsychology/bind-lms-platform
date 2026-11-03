@@ -1,6 +1,8 @@
 # VIBHA School of Psychology — public site only.
 # The LMS (student coursework, journals, simulated patients, tools, admin) must
-# never be indexed. The landing page and waitlist page are the only public URLs.
+# never be indexed. The public surface — the landing page, the waitlist page,
+# and public credential verification pages (/verify/*) — is open to search and
+# AI search crawlers. Verification pages carry no private student data.
 
 # Content-Signals (contentsignals.org): the school's AI stance.
 #   ai-train=no  — do not train models on this site's content (student privacy)
@@ -11,6 +13,7 @@ Content-Signal: ai-train=no, search=yes, ai-input=no
 User-agent: *
 Allow: /
 Allow: /waitlist
+Allow: /verify/
 Disallow: /dashboard
 Disallow: /admin
 Disallow: /practice
@@ -21,4 +24,3 @@ Disallow: /tools
 Disallow: /api
 Disallow: /login
 Disallow: /expired
-Disallow: /verify
