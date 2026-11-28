@@ -224,7 +224,12 @@ export type ImportDeps = {
  * IMPORT step (no email). Creates the auth account, stamps the scope, and
  * records a `credential_invites` row in `pending` state. No email is sent here
  *: sending is a separate, explicit step so Kavya sees the full batch first.
- * Idempotent: an email that already has an auth user is skipped (duplicate).
+ *
+ * Each row is finished (account, scope, invite) before the next starts, so a
+ * run cut short by the time limit leaves no account without its scope and
+ * invite. Re-running is safe: an email that already has an account is a
+ * duplicate, and one that an earlier run left half done (no invite row yet)
+ * is repaired (invite added; scope set while they have never signed in).
  */
 export async function importRoster(rows: RosterRow[], deps: ImportDeps): Promise<RosterReport> {
   const { admin, scope, dryRun } = deps;
@@ -240,17 +245,43 @@ export async function importRoster(rows: RosterRow[], deps: ImportDeps): Promise
     emptyNames: [],
   };
 
-  // Batch the two DB writes (Perf Pass Part 8): the GoTrue createUser loop is
-  // unavoidable (no batch endpoint), but the profiles-scope + credential rows
-  // are written as ONE upsert each instead of two round-trips per student.
-  const pendingScopeIds: string[] = [];
-  const pendingCredentials: Array<{
-    email: string;
-    name: string;
-    status: "pending";
-    error_reason: null;
-    sent_at: null;
-  }> = [];
+  /** Scope and pending invite for one account; failures are named per email. */
+  const finish = async (userId: string, row: RosterRow, opts: { setScope: boolean }): Promise<boolean> => {
+    let ok = true;
+    if (opts.setScope) {
+      const { error: scopeErr } = await admin.from("profiles").update({ scope }).eq("id", userId);
+      if (scopeErr) {
+        ok = false;
+        report.failures.push({ row: 0, email: row.email, reason: `profile scope update failed: ${scopeErr.message}` });
+      }
+    }
+    // Never overwrites an invite that is already there (sent or failed keeps its history).
+    const { error: credErr } = await admin
+      .from("credential_invites")
+      .upsert({ email: row.email, name: row.name, status: "pending", error_reason: null, sent_at: null }, { onConflict: "email", ignoreDuplicates: true });
+    if (credErr) {
+      ok = false;
+      report.failures.push({ row: 0, email: row.email, reason: `credential record failed: ${credErr.message}` });
+    }
+    return ok;
+  };
+
+  /** An account an earlier run created but did not finish: no invite row for it yet. */
+  const repairDuplicate = async (row: RosterRow): Promise<boolean> => {
+    const { data: prof } = await admin.from("profiles").select("id, role, scope").eq("email", row.email).maybeSingle();
+    const p = prof as { id: string; role: string | null; scope: string | null } | null;
+    if (!p || (p.role !== "student" && p.role !== null)) return false;
+    const { data: invite, error: inviteErr } = await admin.from("credential_invites").select("email").eq("email", row.email).maybeSingle();
+    if (inviteErr || invite) return false;
+    // Scope only for an account nobody has used yet: a real student added another way keeps theirs.
+    let setScope = false;
+    if ((p.scope ?? "full") !== scope) {
+      const { data: u } = await admin.auth.admin.getUserById(p.id);
+      setScope = Boolean(u?.user) && !u!.user!.last_sign_in_at;
+    }
+    await finish(p.id, row, { setScope });
+    return true;
+  };
 
   for (const row of rows) {
     // A throwaway password nobody is told; the student sets their own from
@@ -273,7 +304,10 @@ export async function importRoster(rows: RosterRow[], deps: ImportDeps): Promise
     // A duplicate email surfaces as an auth error mentioning it already exists.
     if (error) {
       if (/already|registered|exist/i.test(error.message)) {
-        report.duplicatesSkipped++;
+        if (await repairDuplicate(row)) {
+          report.created++;
+          report.createdAccounts.push({ name: row.name, email: row.email, password: null });
+        } else report.duplicatesSkipped++;
       } else {
         report.failures.push({ row: 0, email: row.email, reason: error.message });
       }
@@ -286,29 +320,10 @@ export async function importRoster(rows: RosterRow[], deps: ImportDeps): Promise
       continue;
     }
 
-    pendingScopeIds.push(userId);
-    pendingCredentials.push({ email: row.email, name: row.name, status: "pending", error_reason: null, sent_at: null });
-  }
-
-  // Stamp the access scope on every created profile in one call.
-  if (pendingScopeIds.length) {
-    const { error: scopeErr } = await admin.from("profiles").update({ scope }).in("id", pendingScopeIds);
-    if (scopeErr) {
-      report.failures.push({ row: 0, email: pendingCredentials.map((c) => c.email).join(","), reason: `profile scope update failed: ${scopeErr.message}` });
-    }
-  }
-
-  // Record all pending invites, NOT sent yet.
-  if (pendingCredentials.length) {
-    const { error: credErr } = await admin.from("credential_invites").upsert(pendingCredentials, { onConflict: "email" });
-    if (credErr) {
-      report.failures.push({ row: 0, email: pendingCredentials.map((c) => c.email).join(","), reason: `credential record failed: ${credErr.message}` });
-    }
-  }
-
-  for (const c of pendingCredentials) {
+    // Finished right away, before the next row (a cut-short run leaves nothing half done).
+    await finish(userId, row, { setScope: true });
     report.created++;
-    report.createdAccounts.push({ name: c.name, email: c.email, password: null });
+    report.createdAccounts.push({ name: row.name, email: row.email, password: null });
   }
 
   return report;

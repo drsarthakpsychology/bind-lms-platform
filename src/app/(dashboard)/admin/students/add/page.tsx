@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 import { isTestCohort } from "@/lib/test-mode/rules";
 
 export const dynamic = "force-dynamic";
+/** The roster import (a server action on this page) creates one account at a time: give it the longest run. */
+export const maxDuration = 300;
 
 /**
  * The ONE place to add students (2026-11 redesign). Every "Add students"
