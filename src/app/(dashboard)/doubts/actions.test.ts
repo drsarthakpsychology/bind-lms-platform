@@ -1,0 +1,99 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+/** Doubts writes honour the per-student "Doubts off" switch, and test mode keeps the admin to the test student. */
+const h = vi.hoisted(() => ({
+  me: null as null | { id: string; role: string },
+  gatedPaths: [] as string[],
+  blocked: false,
+  scope: null as null | { as: string; testUserId: string },
+  doubt: { user_id: "asker", kind: "doubt", status: "open", cohort_id: null } as Record<string, unknown>,
+  writes: [] as string[],
+}));
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
+vi.mock("@/lib/auth/guards", () => ({
+  requireSession: async () => h.me,
+  requireSuperAdmin: async () => (h.me?.role === "admin" && !h.scope ? h.me : null),
+  requireSuperAdminSandbox: async () => (h.me?.role === "admin" ? h.me : null),
+}));
+vi.mock("@/lib/auth/api-guard", () => ({
+  denyUnlessGate: async (_p: unknown, g: { path: string }) => (h.gatedPaths.push(g.path), h.blocked ? { status: 403 } : null),
+}));
+vi.mock("@/lib/rate-limit", () => ({ rateLimitWrite: async () => true }));
+vi.mock("@/lib/notify/doubts", () => ({ notifyAdminsOfDoubt: async () => undefined, notifyAskerOfReply: async () => undefined }));
+vi.mock("@/lib/cohorts/access", () => ({ loadMyCohorts: async () => [] }));
+vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => h.scope }));
+vi.mock("@/lib/supabase/server", () => {
+  const q = (table: string) => {
+    const chain: Record<string, unknown> = {};
+    const self = () => chain;
+    Object.assign(chain, {
+      select: self,
+      eq: self,
+      in: self,
+      maybeSingle: async () => ({ data: table === "doubts" ? h.doubt : { doubt_id: "11111111-1111-4111-8111-111111111111", hidden: false }, error: null }),
+      single: async () => ({ data: { id: "new" }, error: null }),
+      insert: (..._a: unknown[]) => (h.writes.push(`insert:${table}`), chain),
+      update: (..._a: unknown[]) => (h.writes.push(`update:${table}`), chain),
+      upsert: async () => (h.writes.push(`upsert:${table}`), { error: null }),
+      delete: () => (h.writes.push(`delete:${table}`), chain),
+      then: (r: (v: unknown) => unknown) => r({ error: null }),
+    });
+    return chain;
+  };
+  return { createAdminClient: () => ({ from: q }) };
+});
+
+import { askDoubt, markSolved, reclassifyMine, replyToDoubt, voteReply } from "./actions";
+
+const D = "11111111-1111-4111-8111-111111111111";
+const R = "22222222-2222-4222-8222-222222222222";
+
+beforeEach(() => {
+  h.me = { id: "asker", role: "student" };
+  h.gatedPaths = [];
+  h.blocked = false;
+  h.scope = null;
+  h.doubt = { user_id: "asker", kind: "doubt", status: "open", cohort_id: null };
+  h.writes = [];
+});
+
+describe("Doubts switched off for a student", () => {
+  it("refuses every write and checks the /doubts gate", async () => {
+    h.blocked = true;
+    const calls = [
+      askDoubt({ title: "A real doubt", body: "Why?" }),
+      replyToDoubt(D, "Because"),
+      voteReply(D, R, true),
+      markSolved(D, R),
+      reclassifyMine(D, "complaint", null),
+    ];
+    for (const r of await Promise.all(calls)) expect(r.error).toBe("Doubts is switched off for your account.");
+    expect(h.gatedPaths).toEqual(Array(5).fill("/doubts"));
+    expect(h.writes).toEqual([]);
+  });
+
+  it("lets an open student post", async () => {
+    expect((await askDoubt({ title: "A real doubt", body: "Why?" })).error).toBeNull();
+    expect(h.writes).toContain("insert:doubts");
+  });
+});
+
+describe("admin on someone else's post", () => {
+  it("in test mode changes only the test student's posts", async () => {
+    h.me = { id: "owner", role: "admin" };
+    h.scope = { as: "admin", testUserId: "test-student" };
+    expect((await reclassifyMine(D, "complaint", null)).error).not.toBeNull();
+    expect((await markSolved(D, R)).error).not.toBeNull();
+    expect(h.writes).toEqual([]);
+    h.doubt = { ...h.doubt, user_id: "test-student" };
+    expect((await reclassifyMine(D, "complaint", null)).error).toBeNull();
+  });
+
+  it("a student cannot change another student's post", async () => {
+    h.me = { id: "other", role: "student" };
+    expect((await reclassifyMine(D, "complaint", null)).error).toBe("You can only change your own post.");
+    expect(h.writes).toEqual([]);
+  });
+});

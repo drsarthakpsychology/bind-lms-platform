@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireSession, requireSuperAdmin } from "@/lib/auth/guards";
+import { requireSession, requireSuperAdmin, requireSuperAdminSandbox } from "@/lib/auth/guards";
+import { denyUnlessGate } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
 import { loadMyCohorts } from "@/lib/cohorts/access";
 import { kindFor } from "@/lib/doubts/classify";
@@ -15,6 +16,16 @@ type R = { error: string | null; id?: string };
 const clean = (s: string, max: number) => s.replace(/\s+/g, " ").trim().slice(0, max);
 
 type Me = NonNullable<Awaited<ReturnType<typeof requireSession>>>;
+
+const DOUBTS_OFF = "Doubts is switched off for your account.";
+
+/** The signed-in caller, when Doubts is open to them (People -> Access can switch it off per student). */
+async function doubtsCaller(): Promise<{ me: Me } | { error: string }> {
+  const me = await requireSession();
+  if (!me) return { error: "Please sign in again." };
+  if (await denyUnlessGate(me, { path: "/doubts" })) return { error: DOUBTS_OFF };
+  return { me };
+}
 
 /** Load a doubt and check the caller may see it (same rule as the thread page). */
 async function loadVisibleDoubt(doubtId: string, me: Me): Promise<DoubtRow | null> {
@@ -42,8 +53,9 @@ function refresh(id?: string) {
 
 /** Post a new doubt. If it reads like a complaint it's filed privately for the admin. */
 export async function askDoubt(input: { title: string; body: string; topic?: string; cohortId?: string | null; markAs?: "doubt" | "complaint" }): Promise<R> {
-  const me = await requireSession();
-  if (!me) return { error: "Please sign in again." };
+  const who = await doubtsCaller();
+  if ("error" in who) return { error: who.error };
+  const { me } = who;
   if (!(await rateLimitWrite(`doubt:${me.id}`, 20))) return { error: "Slow down a moment and try again." };
   const title = clean(input.title, 200);
   const body = clean(input.body, 5000);
@@ -69,8 +81,9 @@ export async function askDoubt(input: { title: string; body: string; topic?: str
 
 /** Answer someone's doubt. */
 export async function replyToDoubt(doubtId: string, body: string): Promise<R> {
-  const me = await requireSession();
-  if (!me) return { error: "Please sign in again." };
+  const who = await doubtsCaller();
+  if ("error" in who) return { error: who.error };
+  const { me } = who;
   if (!(await rateLimitWrite(`doubtreply:${me.id}`, 40))) return { error: "Slow down a moment and try again." };
   const text = clean(body, 5000);
   if (text.length < 1) return { error: "Write your answer first." };
@@ -88,8 +101,9 @@ export async function replyToDoubt(doubtId: string, body: string): Promise<R> {
 
 /** "This helped" on an answer (toggles). */
 export async function voteReply(doubtId: string, replyId: string, on: boolean): Promise<R> {
-  const me = await requireSession();
-  if (!me) return { error: "Please sign in again." };
+  const who = await doubtsCaller();
+  if ("error" in who) return { error: who.error };
+  const { me } = who;
   if (!(await rateLimitWrite(`doubtvote:${me.id}`, 60))) return { error: "Slow down a moment and try again." };
   const d = await loadVisibleDoubt(doubtId, me);
   if (!d || !(await replyOnDoubt(replyId, doubtId))) return { error: "That answer isn't open to you." };
@@ -104,8 +118,9 @@ export async function voteReply(doubtId: string, replyId: string, on: boolean): 
 
 /** The asker (or admin) marks an answer as the one that solved it. */
 export async function markSolved(doubtId: string, replyId: string | null): Promise<R> {
-  const me = await requireSession();
-  if (!me) return { error: "Please sign in again." };
+  const who = await doubtsCaller();
+  if ("error" in who) return { error: who.error };
+  const { me } = who;
   if (!isUuid(doubtId)) return { error: "That doubt is gone." };
   const admin = createAdminClient();
   const { data: d } = await admin.from("doubts").select("user_id, status").eq("id", doubtId).maybeSingle();
@@ -114,6 +129,11 @@ export async function markSolved(doubtId: string, replyId: string | null): Promi
     return { error: d.status === "hidden" ? "That doubt is gone." : "Only the person who asked can mark it solved." };
   }
   if (replyId !== null && !(await replyOnDoubt(replyId, doubtId))) return { error: "That answer isn't on this doubt." };
+  // Test mode: the admin changes only their test student's posts.
+  if (d.user_id !== me.id) {
+    const scope = await currentTestScope();
+    if (scope && d.user_id !== scope.testUserId) return { error: TEST_MODE_REFUSED };
+  }
   const { error } = await admin.from("doubts").update({ solved_reply_id: replyId, status: replyId ? "solved" : "open", updated_at: new Date().toISOString() }).eq("id", doubtId);
   if (error) return { error: "Couldn't save that. Try again." };
   refresh(doubtId);
@@ -122,12 +142,19 @@ export async function markSolved(doubtId: string, replyId: string | null): Promi
 
 /** The asker turns their own post into a complaint for the admin (or back). */
 export async function reclassifyMine(doubtId: string, kind: "doubt" | "complaint", cohortId: string | null): Promise<R> {
-  const me = await requireSession();
-  if (!me) return { error: "Please sign in again." };
+  const who = await doubtsCaller();
+  if ("error" in who) return { error: who.error };
+  const { me } = who;
   if (!isUuid(doubtId) || (kind !== "doubt" && kind !== "complaint")) return { error: "You can only change your own post." };
   const admin = createAdminClient();
   const { data: d } = await admin.from("doubts").select("user_id").eq("id", doubtId).maybeSingle();
-  if (!d || (d.user_id !== me.id && me.role !== "admin")) return { error: "You can only change your own post." };
+  if (!d) return { error: "You can only change your own post." };
+  // Someone else's post: only the Super Admin, and in test mode only the test student's.
+  if (d.user_id !== me.id) {
+    if (!(await requireSuperAdminSandbox())) return { error: "You can only change your own post." };
+    const scope = await currentTestScope();
+    if (scope && d.user_id !== scope.testUserId) return { error: TEST_MODE_REFUSED };
+  }
   // Only a cohort the caller belongs to (admins: any); otherwise their first
   // cohort, like askDoubt.
   let cohort: string | null = null;
