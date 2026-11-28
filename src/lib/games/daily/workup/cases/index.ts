@@ -4,8 +4,9 @@ import { MOOD_1 } from "./mood-1";
 import { MOOD_2 } from "./mood-2";
 import { MOOD_3 } from "./mood-3";
 import { ANXIETY_1 } from "./anxiety-1";
+import { OCD_1 } from "./ocd-1";
 
-const SOURCES: Record<string, Src>[] = [MOOD_1, MOOD_2, MOOD_3, ANXIETY_1];
+const SOURCES: Record<string, Src>[] = [MOOD_1, MOOD_2, MOOD_3, ANXIETY_1, OCD_1];
 
 /** Every written work-up, by case id. */
 export const WORKUPS: Record<string, Workup> = Object.fromEntries(SOURCES.flatMap((s) => Object.entries(s)).map(([id, src]) => [id, wk(src)]));
