@@ -13,6 +13,7 @@ import { studyOwner } from "../../owner";
 import { uiV2 } from "@/lib/ui/v2-server";
 import { UiV2 } from "@/components/ds/v2";
 import { SectionReaderV2 } from "@/components/study/reader-v2";
+import { withoutAnswers } from "@/lib/study/test-grade";
 
 export async function generateMetadata({ params }: { params: Promise<{ module: string; section: string }> }): Promise<Metadata> {
   const { module, section } = await params;
@@ -57,7 +58,8 @@ export default async function SectionPage({ params }: { params: Promise<{ module
       chunks={parts.chunks.map((c) => ({ title: c.title, node: <Blocks blocks={c.blocks} v2={v2} /> }))}
       recall={parts.recall}
       viva={parts.viva}
-      mcq={parts.mcq}
+      // The module test is graded on the server: its questions reach the browser without answers.
+      mcq={s.isTest ? withoutAnswers(parts.mcq) : parts.mcq}
       gradeTest={submitModuleTest}
       checks={checkpoints(m).map((cp) => ({ key: cp.key, href: checkpointHref(m, cp), sectionIds: cp.sectionIds, later: laterSectionIds(m, cp) }))}
     />

@@ -9,7 +9,7 @@ import type { Card, Mcq } from "@/lib/study/types";
 import { noteAnswers, orderFor, useHistoryPrefetch } from "@/lib/history/client";
 import type { HistoryTool } from "@/lib/history/order";
 import { cn } from "@/lib/utils";
-import { mcqKey } from "@/lib/study/test-grade";
+import { mcqKey, type ModuleTestGrade } from "@/lib/study/test-grade";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
 import { Rich } from "./rich";
 import { useReaction } from "@/components/reactions/use-reaction";
@@ -257,8 +257,12 @@ export function TestRunner({
   retry?: () => Mcq[];
   /** The score to save and report, from this round's (default: this round's). Called after the answers are remembered. */
   scoreOf?: (round: { right: number; total: number }) => { right: number; total: number };
-  /** Module tests: the server grades the picks and keeps the result (the certificate counts it). */
-  grade?: (moduleId: string, picks: Record<string, number>) => Promise<unknown>;
+  /**
+   * Module tests: the server grades the picks and keeps the result (the
+   * certificate counts it). The items then come without answers; the score and
+   * the answers to review come back from the server after Submit.
+   */
+  grade?: (moduleId: string, picks: Record<string, number>) => Promise<ModuleTestGrade>;
 }) {
   useHistoryPrefetch(historyTool);
   const [items, setItems] = React.useState(given);
@@ -275,27 +279,58 @@ export function TestRunner({
   const [picks, setPicks] = React.useState<Record<number, number>>({});
   const [done, setDone] = React.useState(false);
   const [attempt, setAttempt] = React.useState(0);
-  const right = items.filter((m, k) => picks[k] === m.answer).length;
+  // Server-graded tests: the marked sitting, and whether it is being marked or failed.
+  const [graded, setGraded] = React.useState<ModuleTestGrade | null>(null);
+  const [marking, setMarking] = React.useState(false);
+  const [failed, setFailed] = React.useState<string | null>(null);
+  const shown = React.useMemo(() => {
+    if (!grade || !graded?.review) return items;
+    const byKey = new Map(graded.review.map((r) => [r.key, r]));
+    return items.map((m) => {
+      const r = byKey.get(mcqKey(moduleId, m));
+      return r ? { ...m, answer: r.answer, why: r.why ?? undefined } : m;
+    });
+  }, [grade, graded, items, moduleId]);
+  const right = shown.filter((m, k) => picks[k] === m.answer).length;
   const top = React.useRef<HTMLDivElement>(null);
   const v2 = useUiV2();
   const toTop = () => requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+
+  async function submitGraded(mark: NonNullable<typeof grade>) {
+    setMarking(true);
+    setFailed(null);
+    const sentPicks: Record<string, number> = {};
+    items.forEach((m, k) => {
+      if (picks[k] !== undefined) sentPicks[mcqKey(moduleId, m)] = picks[k];
+    });
+    const r = await mark(moduleId, sentPicks).catch((): ModuleTestGrade => ({ ok: false }));
+    setMarking(false);
+    if (!r.ok || r.right === undefined || !r.total) {
+      // Nothing was kept: the student can press Submit again.
+      sent.current = false;
+      setFailed(r.limited ? "Too many tries just now. Wait a minute, then press Submit again." : "Couldn't mark your test. Check your connection and press Submit again.");
+      return;
+    }
+    const ok = new Map((r.review ?? []).map((q) => [q.key, q.correct]));
+    noteAnswers(historyTool, items.map((m) => ({ item: mcqKey(moduleId, m), correct: ok.get(mcqKey(moduleId, m)) ?? false })));
+    const s = getLearnState();
+    if (s) setLearnState(recordTest(s, moduleId, r.right, r.total, istToday()));
+    setGraded(r);
+    setDone(true);
+    onDone?.(r.right, r.total);
+    toTop();
+  }
 
   function submit() {
     // One save per sitting, however fast the button is tapped.
     if (sent.current) return;
     sent.current = true;
+    if (grade) return void submitGraded(grade);
     setDone(true);
     noteAnswers(historyTool, items.map((m, k) => ({ item: mcqKey(moduleId, m), correct: picks[k] === m.answer })));
     const score = scoreOf ? scoreOf({ right, total: items.length }) : { right, total: items.length };
     const s = getLearnState();
     if (s) setLearnState(recordTest(s, moduleId, score.right, score.total, istToday()));
-    if (grade) {
-      const sent: Record<string, number> = {};
-      items.forEach((m, k) => {
-        if (picks[k] !== undefined) sent[mcqKey(moduleId, m)] = picks[k];
-      });
-      void grade(moduleId, sent).catch(() => undefined);
-    }
     onDone?.(score.right, score.total);
     toTop();
   }
@@ -339,6 +374,8 @@ export function TestRunner({
               onClick={() => {
                 if (!reorder()) return setAllRight(true);
                 sent.current = false;
+                setGraded(null);
+                setFailed(null);
                 setAttempt((n) => n + 1);
                 setPicks({});
                 setDone(false);
@@ -354,7 +391,7 @@ export function TestRunner({
         <details className="group border-y border-[var(--ds-hairline)]" open={right < items.length}>
           <summary className="flex min-h-14 cursor-pointer list-none items-center type-body font-semibold [&::-webkit-details-marker]:hidden">Review your answers</summary>
           <ol className="flex flex-col divide-y divide-[var(--ds-hairline)] border-t border-[var(--ds-hairline)]">
-            {items.map((m, k) => {
+            {shown.map((m, k) => {
               const ok = picks[k] === m.answer;
               return (
                 <li key={k} className="flex gap-3 py-4">
@@ -430,13 +467,18 @@ export function TestRunner({
             </button>
           ))}
         </div>
+        {failed ? (
+          <p role="alert" className="type-small font-semibold text-status-alert-fg">
+            {failed}
+          </p>
+        ) : null}
         <ThumbBar label="Move through the test" className="border-t border-[var(--ds-hairline)] md:mt-4" inlineClassName="md:justify-between md:gap-3">
           <button type="button" onClick={() => setI(i - 1)} disabled={i === 0} aria-label="Back" className="inline-flex size-[3.25rem] shrink-0 items-center justify-center gap-2 rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] bg-background type-body font-semibold disabled:opacity-40 md:w-auto md:px-5">
             <ArrowLeft className="size-5" aria-hidden /> <span className="hidden md:inline">Back</span>
           </button>
           {last ? (
-            <button type="button" onClick={submit} disabled={left > 0} className={cn(v2Lime, "flex-1 md:min-w-60 md:flex-none")}>
-              {left > 0 ? `${left} unanswered` : "Submit"}
+            <button type="button" onClick={submit} disabled={left > 0 || marking} className={cn(v2Lime, "flex-1 md:min-w-60 md:flex-none")}>
+              {left > 0 ? `${left} unanswered` : marking ? "Marking…" : "Submit"}
             </button>
           ) : (
             <button type="button" onClick={() => setI(i + 1)} disabled={pick === undefined} className={cn(v2Lime, "flex-1 md:min-w-60 md:flex-none")}>
@@ -487,6 +529,8 @@ export function TestRunner({
               onClick={() => {
                 if (!reorder()) return setAllRight(true);
                 sent.current = false;
+                setGraded(null);
+                setFailed(null);
                 setAttempt((n) => n + 1);
                 setPicks({});
                 setDone(false);
@@ -502,7 +546,7 @@ export function TestRunner({
         <details className="rounded-2xl border-2 border-foreground bg-card p-4" open={right < items.length}>
           <summary className="cursor-pointer font-semibold">Review your answers</summary>
           <ol className="mt-3 space-y-3">
-            {items.map((m, k) => {
+            {shown.map((m, k) => {
               const ok = picks[k] === m.answer;
               return (
                 <li key={k} className="rounded-xl border-2 border-foreground/15 p-3">
@@ -569,14 +613,19 @@ export function TestRunner({
           </button>
         ))}
       </div>
+      {failed ? (
+        <p role="alert" className="mt-4 text-sm font-semibold text-status-alert-fg">
+          {failed}
+        </p>
+      ) : null}
       {/* Phones: Back and Next sit low, where the thumb is (ThumbBar). */}
       <ThumbBar label="Move through the test" className="md:mt-5" inlineClassName="md:justify-between md:gap-2">
         <button type="button" onClick={() => setI(i - 1)} disabled={i === 0} className="inline-flex h-12 shrink-0 items-center gap-1 rounded-xl border-2 border-foreground bg-card px-4 font-semibold disabled:opacity-40 md:h-11">
           <ArrowLeft className="size-4" aria-hidden /> Back
         </button>
         {last ? (
-          <button type="button" onClick={submit} disabled={Object.keys(picks).length < items.length} className="inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl border-2 border-foreground bg-primary px-5 font-bold text-primary-foreground disabled:opacity-50 md:h-11 md:flex-none">
-            {Object.keys(picks).length < items.length ? `${items.length - Object.keys(picks).length} unanswered` : "Submit"}
+          <button type="button" onClick={submit} disabled={Object.keys(picks).length < items.length || marking} className="inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl border-2 border-foreground bg-primary px-5 font-bold text-primary-foreground disabled:opacity-50 md:h-11 md:flex-none">
+            {Object.keys(picks).length < items.length ? `${items.length - Object.keys(picks).length} unanswered` : marking ? "Marking…" : "Submit"}
           </button>
         ) : (
           <button type="button" onClick={() => setI(i + 1)} disabled={pick === undefined} className="inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl border-2 border-foreground bg-primary px-5 font-bold text-primary-foreground disabled:opacity-40 md:h-11 md:flex-none md:bg-foreground md:font-semibold md:text-background">
