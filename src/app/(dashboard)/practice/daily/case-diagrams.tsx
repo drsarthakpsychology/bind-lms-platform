@@ -104,7 +104,7 @@ export function Genogram({ people, links, name }: { people: GenoPerson[]; links:
   return (
     <div className="space-y-2">
       <div className="overflow-x-auto">
-        <div style={{ minWidth: Math.min(w, 520) }}>
+        <div style={{ minWidth: Math.min(w * 0.8, 560) }}>
           <Sheet name="case-genogram" w={w} h={h} label={`Family tree for ${name}: ${described}`}>
             {lines}
             {people.map(sym)}

@@ -257,7 +257,7 @@ export function buildWorkupView(c: WorkupCase, p: WProgress): WorkupView {
 function missedFrom(c: WorkupCase, p: WProgress, s: WScore): string[] {
   const w = c.workup;
   const out: string[] = [];
-  for (const part of s.parts) out.push(...part.notes.filter((n) => !/placed well/.test(n)));
+  for (const part of s.parts) out.push(...part.notes.filter((n) => !/placed well|^Follow-up questions/.test(n)));
   for (const a of HISTORY_AREAS)
     for (const f of w.history[a].follow ?? []) if (f.flag && !p.asked.includes(f.id)) out.push(`You did not ask: "${f.ask}" ${f.text}`);
   if (p.risk && p.risk.level !== w.risk.level) out.push(`Risk was ${w.risk.level}, and you rated it ${p.risk.level}. ${w.risk.levelWhy}`);

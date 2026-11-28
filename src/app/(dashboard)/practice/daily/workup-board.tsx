@@ -149,7 +149,7 @@ function Stage({ n, w, title, children }: { n: number; w: WorkupView; title: str
   const open = now || shown;
   const id = `stage-${n}`;
   return (
-    <section data-current-stage={now ? "" : undefined} aria-labelledby={id} className={cn(card, "p-4", now && "hard-shadow-sm", now && reduce === false && fx.rise)}>
+    <section data-current-stage={now ? "" : undefined} aria-labelledby={id} className={cn(card, "p-3 sm:p-4", now && "hard-shadow-sm", now && reduce === false && fx.rise)}>
       <div className="flex items-center gap-3">
         <span className={cn("grid size-8 shrink-0 place-items-center rounded-md border-2 border-foreground font-pix text-sm", now ? "bg-primary text-primary-foreground" : "bg-card")}>{n < w.stage ? <Check className="size-4" aria-hidden /> : n + 1}</span>
         <h2 id={id} tabIndex={-1} className="min-w-0 flex-1 text-lg font-bold leading-tight outline-none">
@@ -617,7 +617,7 @@ function Debrief({ w, name, end }: { w: WorkupView; name: string; end: React.Rea
         </p>
       </div>
 
-      <table className="w-full text-sm">
+      <table className="w-full table-fixed text-sm">
         <caption className="sr-only">Score by stage</caption>
         <tbody>
           {s.parts.map((p) => (
@@ -626,12 +626,12 @@ function Debrief({ w, name, end }: { w: WorkupView; name: string; end: React.Rea
                 {p.label}
                 {p.notes.length ? <span className="block text-xs font-normal text-muted-foreground">{p.notes.join(" ")}</span> : null}
               </th>
-              <td className="w-28 py-2">
+              <td className="w-14 py-2 sm:w-28">
                 <div className="h-2.5 overflow-hidden rounded-full border border-foreground bg-card" aria-hidden>
                   <div className="h-full bg-primary" style={{ width: `${(p.got / p.max) * 100}%` }} />
                 </div>
               </td>
-              <td className="w-16 py-2 text-right tabular-nums">
+              <td className="w-14 py-2 text-right tabular-nums">
                 {p.got}/{p.max}
               </td>
             </tr>
@@ -666,7 +666,7 @@ function Debrief({ w, name, end }: { w: WorkupView; name: string; end: React.Rea
         </Block>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="space-y-5">
         <Block title="Timeline">
           <CaseTimeline items={d.timeline} name={name} />
         </Block>
@@ -713,7 +713,7 @@ function Debrief({ w, name, end }: { w: WorkupView; name: string; end: React.Rea
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-2">
+    <div className="min-w-0 space-y-2">
       <h3 className="text-eyebrow text-link">{title}</h3>
       {children}
     </div>
