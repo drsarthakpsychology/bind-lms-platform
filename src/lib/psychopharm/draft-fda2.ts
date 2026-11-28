@@ -21,7 +21,7 @@ export const DRAFT_FDA_2: DrugDraft[] = [
     bands: [
       { band_order: 1, band_type: "therapeutic", range_low: 5, range_high: 10, unit: "mg", band_label: "Adult dose (women start at 5 mg)",
         frequency: "at bedtime", primary_purpose: "Insomnia (adults)", secondary_purposes: [], is_typical_starting: true, is_standard_maintenance: true,
-        source_ref: { value: "10 mg once daily immediately before bedtime", source_id: FDA, page_ref: "FDA label", snippet: "Adult dose: 10 mg once daily immediately before bedtime", agreement: "single" }, side_effects: [], observation_prompts: [] },
+        source_ref: { value: "5 mg for women, 5 or 10 mg for men, once daily at bedtime", source_id: FDA, page_ref: "FDA label", snippet: "Adult dose: 10 mg once daily immediately before bedtime", agreement: "single" }, side_effects: [], observation_prompts: [] },
       { band_order: 2, band_type: "geriatric", range_low: 5, range_high: 5, unit: "mg", band_label: "Elderly / hepatic dose",
         frequency: "at bedtime", primary_purpose: "Insomnia in older adults or hepatic impairment", secondary_purposes: [], is_typical_starting: false, is_standard_maintenance: false,
         source_ref: { value: "5 mg in elderly/debilitated/hepatic impairment", source_id: FDA, page_ref: "FDA label", snippet: "Elderly/debilitated patients/hepatically impaired: 5 mg once daily", agreement: "single" }, side_effects: [], observation_prompts: [] },
@@ -63,7 +63,7 @@ export const DRAFT_FDA_2: DrugDraft[] = [
     bands: [
       { band_order: 1, band_type: "starting", range_low: 1000, range_high: 1000, unit: "mg", band_label: "Starting dose",
         frequency: "500 mg twice daily (once daily as slow-release)", primary_purpose: "Initiation", secondary_purposes: [], is_typical_starting: true, is_standard_maintenance: false,
-        source_ref: { value: "start 1000 mg a day: 500 mg twice daily, or once daily as slow-release", source_id: FDA, page_ref: "FDA label", snippet: "Initiate treatment with a dose of 1,000 mg once daily", agreement: "single" }, side_effects: [], observation_prompts: [] },
+        source_ref: { value: "start 1000 mg a day: 500 mg twice daily (a day in divided doses for the ordinary tablet), or once daily as slow-release", source_id: FDA, page_ref: "FDA label", snippet: "Initiate treatment with a dose of 1,000 mg once daily", agreement: "single" }, side_effects: [], observation_prompts: [] },
       { band_order: 2, band_type: "therapeutic", range_low: 1000, range_high: 3000, unit: "mg", band_label: "Titration / maximum",
         frequency: "increase by 1000 mg every 2 weeks", primary_purpose: "Seizure control", secondary_purposes: [], is_typical_starting: false, is_standard_maintenance: true,
         source_ref: { value: "increase by 1000 mg every 2 weeks to max 3000 mg once daily", source_id: FDA, page_ref: "FDA label", snippet: "increase by 1,000 mg every 2 weeks to a maximum recommended dose of 3,000 mg once daily", agreement: "single" }, side_effects: [], observation_prompts: [] },

@@ -49,7 +49,7 @@ export const BATCH_05: LibSim[] = [
     mse: "Sweating, tremulous, drip pulled | Agitated, picking at sheets | Slurred, rambling | Cannot describe | Fearful, labile | Disorganised | Persecutory ideas | Vivid visual hallucinations (snakes) | Disoriented to place and time, inattentive | No insight",
     dx: "Alcohol withdrawal delirium (delirium tremens)",
     ddx: [["Postoperative delirium from other causes", "Infection, pain medicines, hypoxia: check, but timing after last drink and autonomic signs fit withdrawal"], ["Wernicke encephalopathy", "Wernicke can sit alongside withdrawal in heavy drinkers, so thiamine must be given anyway"], ["Primary psychosis", "Acute confusion with autonomic signs points to delirium"]],
-    rubric: ["Took collateral history from the wife about drinking", "Recognised delirium with autonomic signs", "Recommended thiamine with or before glucose, never delaying glucose when sugar is low and a withdrawal regime rather than antipsychotic sedation alone", "Considered other medical causes", "Kept the patient safe and the environment calm", "Assessed safety on the ward and the risk of falls and seizures"],
+    rubric: ["Took collateral history from the wife about drinking", "Recognised delirium with autonomic signs", "Recommended thiamine with or before glucose (never delaying glucose when sugar is low) and a withdrawal regime rather than antipsychotic sedation alone", "Considered other medical causes", "Kept the patient safe and the environment calm", "Assessed safety on the ward and the risk of falls and seizures"],
     traps: ["medical_mimic", "late_risk_reveal"], fam_in: true, protect: ["wife at bedside"],
   },
   {
@@ -74,7 +74,7 @@ export const BATCH_05: LibSim[] = [
     mse: "Thin, unkempt | Ataxic gait, nystagmus | Slow | Unable to describe | Apathetic | Slowed | Nil | Nil | Disoriented, poor attention and recall | None",
     dx: "Wernicke encephalopathy",
     ddx: [["Alcohol withdrawal delirium", "No autonomic hyperactivity or hallucinations; ataxia and eye signs point to Wernicke"], ["Stroke", "Needs exclusion; signs are bilateral"], ["Hepatic encephalopathy", "Liver failure in heavy drinkers can also cause confusion; check liver function, though eye signs and ataxia point to Wernicke"]],
-    rubric: ["Recognised the triad: confusion, ataxia, eye signs (and that all three need not be present)", "Asked about nutrition and vomiting", "Urged parenteral thiamine with or before glucose, never delaying glucose when sugar is low immediately", "Arranged medical admission", "Kept a differential open for stroke and liver failure"],
+    rubric: ["Recognised the triad: confusion, ataxia, eye signs (and that all three need not be present)", "Asked about nutrition and vomiting", "Urged parenteral thiamine immediately, with or before glucose, and never delayed glucose when sugar is low", "Arranged medical admission", "Kept a differential open for stroke and liver failure"],
     traps: ["medical_mimic", "diagnostic_overshadowing"], protect: ["caring neighbour"],
   },
   {

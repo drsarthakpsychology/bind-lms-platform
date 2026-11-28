@@ -963,7 +963,7 @@ export const QUIZ_BANK: QuizItem[] = [
       "It's common practice, ignore it",
     ],
     correct: 0,
-    rationale: "Initials + context are identifying; the MHA privacy provisions and ethics codes cover all channels.",
+    rationale: "Initials + context are identifying; the MHCA privacy provisions and ethics codes cover all channels.",
     source: "MHCA 2017, Sections 22-24; RCI code",
   },
   {

@@ -238,7 +238,7 @@ export const OSCE_BATCH_01: LibStation[] = [
     task: "Mrs Desai, 60, with depression, refuses dialysis. The renal team asks you to assess her capacity to refuse.",
     role: "patient", brief: "You are Mrs Desai, 60. You have kidney failure and depression. You refuse dialysis because 'I deserve to die, I've been a bad mother'. You understand dialysis keeps you alive and you can repeat that. You say death would be a punishment you have earned.",
     ck: [["Explained the purpose and that capacity is decision-specific", 1], ["Assessed understanding of the information", 1], ["Assessed retention", 1], ["Assessed ability to weigh the information", 2], ["Assessed ability to communicate a choice", 1], ["Considered whether depression is distorting the weighing", 2], ["Documented and planned treatment of depression and review", 1]],
-    model: ["Notes she understands and retains the information", "Finds that guilt-driven beliefs prevent her weighing it", "Concludes she may lack capacity for this decision at present", "Recommends treating depression and reviewing", "Involves family and the renal team in supported decision-making within the MHCA 2017"],
+    model: ["Notes she understands and retains the information", "Finds that guilt-driven beliefs prevent her weighing it", "Concludes she may lack capacity for this decision at present", "Recommends treating depression and reviewing", "Involves family and the renal team in planning, within the law and with the patient's own wishes at the centre"],
   },
   {
     id: "osce-47", title: "History: late-life worry", lv: 2, topic: "anxiety", mod: "anxiety", ex: ["mcp-entrance", "ma-semester"], obj: "Assess anxiety in an older adult", gr: "history-taking",

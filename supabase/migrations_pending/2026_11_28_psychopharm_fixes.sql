@@ -5,7 +5,7 @@
 -- other psych seed commands), or edit and republish them in the editor.
 
 update psych_dose_bands b set range_low = 0.8, range_high = 1.2,
-  why_this_dose = 'For an acute high the usual target is 0.8 to 1.2. Levels above this raise the risk of toxicity, so higher targets are no longer used.'
+  why_this_dose = 'For an acute high the usual target is 0.8 to 1.2 mEq/L. Higher levels raise the risk of toxicity.'
 from psych_drugs d where d.id = b.drug_id and d.generic_name ilike 'lithium%' and b.band_order = 1 and b.range_high = 1.5;
 
 update psych_dose_bands b set range_low = 5, range_high = 10, band_label = 'Adult dose (women start at 5 mg)'

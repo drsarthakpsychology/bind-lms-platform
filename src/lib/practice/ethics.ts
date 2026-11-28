@@ -342,7 +342,7 @@ export const ETHICS_DILEMMAS: EthicDilemma[] = [
     setting: "Restraint concern",
     vignette: "A nurse tells you a patient at the hospital is being tied to the bed 'because he's shouting'. You're a visiting counsellor; you've seen the patient and he is calm now.",
     options: [
-      { label: "It's the hospital's business, not your role to interfere.", consequence: "You've witnessed a likely MHA violation and stayed silent. The Act restricts restraint sharply; witnessing abuse has its own ethical duty.", correct: false },
+      { label: "It's the hospital's business, not your role to interfere.", consequence: "You've witnessed a likely MHCA violation and stayed silent. The Act restricts restraint sharply; witnessing abuse has its own ethical duty.", correct: false },
       {
         label: "Tell the nurse quietly that it is 'not ideal', and leave it there.",
         consequence: "A quiet word changes nothing. Restraint as a response to shouting breaks section 97 of the Mental Healthcare Act and must be raised properly.",
@@ -454,7 +454,7 @@ export const ETHICS_DILEMMAS: EthicDilemma[] = [
     setting: "Seclusion witness",
     vignette: "During a hospital visit to see a client, you find them in a locked side-room alone for 'their safety'. The staff say it's been six hours.",
     options: [
-      { label: "Accept it: hospitals know what they're doing.", consequence: "Six hours of seclusion without documented review is a likely MHA violation you've witnessed and ignored.", correct: false },
+      { label: "Accept it: hospitals know what they're doing.", consequence: "Six hours of seclusion without documented review is a likely MHCA violation you've witnessed and ignored.", correct: false },
       {
         label: "Tell the client afterwards that they can complain if they want to.",
         consequence: "Leaving it to the client puts the burden on the person who was harmed. Seclusion is not allowed under the Act; you should document it and raise it yourself.",

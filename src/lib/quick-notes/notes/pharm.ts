@@ -213,7 +213,7 @@ export const PHARM: PharmPoint[] = [
     title: "Alcohol withdrawal and Wernicke's",
     aka: ["Delirium tremens", "Wernicke's encephalopathy", "Korsakoff syndrome", "Withdrawal seizures", "Thiamine"],
     topic: "substance",
-    oneLine: "Shakes within a day, fits by day two, delirium tremens from day two or three; give thiamine with glucose, never delay glucose.",
+    oneLine: "Shakes in a day, fits by day two, DTs by day three; give thiamine with or before glucose, and never delay glucose when sugar is low.",
     replaces: ["wernicke-korsakoff"],
     tables: [
       {

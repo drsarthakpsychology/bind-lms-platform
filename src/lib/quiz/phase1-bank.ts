@@ -322,7 +322,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
     prompt: "A patient wants the doctor to prescribe sleeping tablets and nothing else. The RIGHT move, which will annoy him:",
     options: [
       "The doctor gives the tablets, because he asked for them",
-      "The doctor explores why he can't sleep before prescribing. He will be impatient, and it is correct",
+      "The doctor first asks why he can't sleep, even though he will be impatient",
       "The doctor gives half the dose to be safe",
       "The doctor sends him to someone else",
     ],
@@ -631,7 +631,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
     prompt: "A teenager tells you they're sexually active and don't want their parents to know. The parent asks you. The RIGHT action:",
     options: [
       "Tell the parent everything straight away, as a parent has a right to know",
-      "Do not tell the parent without the teen's agreement, and be honest: this must be reported under POCSO. Take it to your supervisor today",
+      "Keep it from the parent unless the teen agrees, say honestly that POCSO requires a report, and tell your supervisor today",
       "Give the parent a vague answer and say nothing more",
       "Ask the teen to tell the parent and leave it there",
     ],

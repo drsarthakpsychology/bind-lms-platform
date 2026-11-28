@@ -67,7 +67,7 @@ export const DRAFT_FDA: DrugDraft[] = [
     receptor_targets: [ { value: "SERT inhibition; sigma-1 agonist", source_id: FDA, page_ref: "FDA label", snippet: "serotonin reuptake; sigma-1", agreement: "single" } ],
     common_uses: [ { value: "OCD (and, off-label, depression/anxiety).", source_id: FDA, page_ref: "FDA label", snippet: "OCD", agreement: "single" } ],
     equivalences: [], links: [], clinical_presentations: [],
-    student: { plain_language: { text: "Fluvoxamine is an SSRI mainly for OCD; The ordinary tablet starts at 50 mg at bedtime (100 mg for the slow-release form) and is raised slowly, up to 300 mg a day.", kb_parent_field: "mechanism", source: { value: "as above", source_id: FDA, page_ref: "FDA label", snippet: "serotonin reuptake", agreement: "single" } } },
+    student: { plain_language: { text: "Fluvoxamine is an SSRI mainly for OCD. The ordinary tablet starts at 50 mg at bedtime (100 mg for the slow-release form) and is raised slowly, up to 300 mg a day.", kb_parent_field: "mechanism", source: { value: "as above", source_id: FDA, page_ref: "FDA label", snippet: "serotonin reuptake", agreement: "single" } } },
     bands: [
       { band_order: 1, band_type: "starting", range_low: 50, range_high: 50, unit: "mg", band_label: "Starting dose (slow-release form starts at 100 mg)",
         frequency: "at bedtime", primary_purpose: "OCD start", secondary_purposes: [], is_typical_starting: true, is_standard_maintenance: false,

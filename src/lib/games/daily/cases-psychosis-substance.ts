@@ -440,7 +440,7 @@ export const CASES_PSYCHOSIS_SUBSTANCE: DailyCase[] = [
     ],
     pointer: "What happened a month ago, and what kind of memory is lost?",
     overview:
-      "Wernicke's encephalopathy (confusion, ataxia, ophthalmoplegia) from thiamine deficiency can leave Korsakoff syndrome: severe, lasting loss of new learning with confabulation, attention otherwise intact. DSM-5-TR calls it alcohol-induced major neurocognitive disorder, amnestic-confabulatory type. Thiamine with or before glucose, never delaying glucose when sugar is low prevents it.",
+      "Wernicke's encephalopathy (confusion, ataxia, ophthalmoplegia) from thiamine deficiency can leave Korsakoff syndrome: severe, lasting loss of new learning with confabulation, attention otherwise intact. DSM-5-TR calls it alcohol-induced major neurocognitive disorder, amnestic-confabulatory type. Giving thiamine with or before glucose helps prevent it, and glucose should never be delayed when sugar is low.",
     module: "substance",
     refs: ["DSM-5-TR p.714 (amnestic-confabulatory type, Wernicke features)", "Kaplan pdf p.799 (Wernicke triad)"],
   },

@@ -916,12 +916,12 @@ export const DRAFT_DRUGS: DrugDraft[] = [
         secondary_purposes: [],
         is_typical_starting: false,
         is_standard_maintenance: false,
-        why_this_dose: "For an acute high the usual target is 0.8 to 1.2. Levels above this raise the risk of toxicity, so higher targets are no longer used.",
+        why_this_dose: "For an acute high the usual target is 0.8 to 1.2 mEq/L. Higher levels raise the risk of toxicity.",
         source_ref: {
           value: "Acute mania: serum target 0.8 to 1.2 mEq/L (FDA lithium label).",
           source_id: "fda_label",
           page_ref: "FDA label",
-          snippet: "Acute mania: serum lithium 0.8 to 1.2 mEq/L",
+          snippet: "Acute Manic or Mixed Episodes (patients 7 years and older): Titrate to serum lithium concentrations 0.8 to 1.2 mEq/L",
           agreement: "single",
         },
         side_effects: [
