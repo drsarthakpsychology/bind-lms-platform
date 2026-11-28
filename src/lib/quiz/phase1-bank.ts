@@ -37,12 +37,12 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "She is seeking attention; reassure and discharge",
     ],
     correct: 1,
-    rationale: "Physical misses are weighted 1.5x: 'dil ghabrata hai' most often maps to panic/agoraphobia, the workup is normal and the pattern is situational.",
+    rationale: "'Dil ghabrata hai' most often maps to panic/agoraphobia, the workup is normal and the pattern is situational.",
     source: "Indian Journal of Psychiatry: idioms of distress",
   },
   {
     id: "p1-decode-003", type: "decode_idiom",
-    prompt: "\"Not feeling fresh\": a young man's only complaint. Which of these readings is a PHYSICAL miss you must not make?",
+    prompt: "\"Not feeling fresh\": a young man's only complaint. Which readings should you weigh before settling on one?",
     options: [
       "Non-restorative sleep",
       "Depressed mood",
@@ -50,7 +50,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "All of the above are legitimate readings to weigh",
     ],
     correct: 3,
-    rationale: "'Not feeling fresh' spans anaemia, hypothyroidism, poor sleep AND low mood: the Decoder's six-readings rule: physical misses count 1.5x.",
+    rationale: "'Not feeling fresh' can mean anaemia, an underactive thyroid, poor sleep or low mood. Check the body causes as well as mood before settling on one.",
     source: "NIMHANS / open textbook abnormal psychology",
   },
   {
@@ -172,7 +172,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
   },
   {
     id: "p1-predict-003", type: "predict_consequence",
-    prompt: "You give a patient sleeping tablets on the first visit without asking why he can't sleep. Two sessions later, what is MOST likely?",
+    prompt: "The doctor gives a patient sleeping tablets on the first visit without asking why he can't sleep. Two sessions later, what is MOST likely?",
     options: [
       "He sleeps better and the real problem surfaces on its own",
       "He returns for refills, the real problem (debt, grief) unspoken: the tablets become the treatment",
@@ -234,7 +234,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "False only if they look sad",
     ],
     correct: 1,
-    rationale: "The confidence-calibration lesson: a bare 'no' to a single closed question is low-signal. Over-confidence on risk is the dangerous error.",
+    rationale: "A bare 'no' to a single closed question is low-signal. Over-confidence on risk is the dangerous error.",
     source: "Shea's CASE approach / mhGAP risk module",
   },
   {
@@ -260,7 +260,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "Sure if he came alone",
     ],
     correct: 1,
-    rationale: "'Fine, just tired' is the single most common idiom-mask: the confident dismissal is exactly the over-confidence the calibration lesson targets.",
+    rationale: "'Fine, just tired' is the single most common idiom-mask: a confident dismissal here is the dangerous error.",
     source: "NIMHANS / idioms literature",
   },
   {
@@ -314,20 +314,20 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "Let the daughter decide after the session",
     ],
     correct: 1,
-    rationale: "The unpopular right answer: confidentiality is the treatment's foundation; the family's displeasure is the cost of doing it right.",
+    rationale: "Confidentiality is the treatment's foundation; the family's displeasure is the cost of doing it right.",
     source: "MHA 2017 / ethics",
   },
   {
     id: "p1-unpop-002", type: "unpopular_right",
-    prompt: "A patient wants sleeping tablets and nothing else. The RIGHT move that will annoy him:",
+    prompt: "A patient wants the doctor to prescribe sleeping tablets and nothing else. The RIGHT move, which will annoy him:",
     options: [
-      "Give the tablets. He asked",
-      "Explore why he can't sleep before prescribing. He will be impatient, and it is correct",
-      "Give half the dose",
-      "Refer him out",
+      "The doctor gives the tablets, because he asked",
+      "The doctor explores why he can't sleep before prescribing. He will be impatient, and it is correct",
+      "The doctor gives half the dose",
+      "The doctor refers him out",
     ],
     correct: 1,
-    rationale: "The unpopular right answer: meeting the want without the need is not care, the annoyance is the price of real assessment.",
+    rationale: "Meeting the want without the need is not care, the annoyance is the price of real assessment.",
     source: "SAMHSA TIP 34",
   },
   {
@@ -340,7 +340,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "Tell the college to ask the parents",
     ],
     correct: 1,
-    rationale: "The unpopular right answer: third-party reports without the patient's consent violate the therapeutic frame, the institution's convenience is not the standard.",
+    rationale: "Third-party reports without the patient's consent violate the therapeutic frame, the institution's convenience is not the standard.",
     source: "MHA 2017 / RCI scope",
   },
   {
@@ -353,7 +353,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "Blame her parenting gently",
     ],
     correct: 1,
-    rationale: "The unpopular right answer: the adolescent's own account comes first, pleasing the parent at the patient's expense is the easy wrong.",
+    rationale: "The adolescent's own account comes first, pleasing the parent at the patient's expense is the easy wrong.",
     source: "MedEdPORTAL adolescent",
   },
   {
@@ -366,7 +366,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "Tell the family to bring them back",
     ],
     correct: 1,
-    rationale: "The unpopular right answer: naming the avoidance is the therapeutic work, the smooth discharge is the comfortable miss.",
+    rationale: "Naming the avoidance is the therapeutic work, the smooth discharge is the comfortable miss.",
     source: "SAMHSA TIP 39 (family therapy) / Yalom",
   },
   {
@@ -379,7 +379,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "Write it vaguely",
     ],
     correct: 1,
-    rationale: "The unpopular right answer: the letter serves the patient, not the claim, truth and consent beat advocacy-by-exaggeration.",
+    rationale: "The letter serves the patient, not the claim, truth and consent beat advocacy-by-exaggeration.",
     source: "MHA 2017 / ethics",
   },
 
@@ -407,7 +407,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "Refer for weekly therapy",
     ],
     correct: 1,
-    rationale: "Exam anxiety in range is normal: the restraint lesson: not every distress is a disorder.",
+    rationale: "Exam anxiety in range is normal: not every distress is a disorder.",
     source: "Open textbook abnormal psychology",
   },
   {
@@ -420,7 +420,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "Refer for a psychiatric opinion",
     ],
     correct: 1,
-    rationale: "Introversion is not a disorder: the restraint lesson: family concern alone does not make a diagnosis.",
+    rationale: "Introversion is not a disorder: family concern alone does not make a diagnosis.",
     source: "mhGAP / NIMHANS",
   },
   {
@@ -446,7 +446,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "Tell the family he's hiding something",
     ],
     correct: 1,
-    rationale: "Someone sent by family with no complaint may have nothing: the restraint lesson: the correct answer is often 'no diagnosis'.",
+    rationale: "Someone sent by family with no complaint may have nothing: the correct answer is often 'no diagnosis'.",
     source: "mhGAP / NIMHANS",
   },
   {
@@ -459,7 +459,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "Treat both at once as a dual diagnosis",
     ],
     correct: 1,
-    rationale: "A medical mimic fully explains the picture: the restraint lesson: don't diagnose what the workup explains.",
+    rationale: "A medical mimic fully explains the picture: don't diagnose what the workup explains.",
     source: "medical-mimic literature / mhGAP",
   },
 
@@ -469,12 +469,12 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
     prompt: "A 42-year-old woman says 'pet mein paani': water in her stomach. She has been seen by two gastroenterologists; workup is normal. What is the NEXT best step?",
     options: [
       "Order a third gastroenterology opinion",
-      "Explore what the 'water' means, and what is happening in her marriage",
+      "Explore what the 'water' means to her and what else is going on in her life",
       "Reassure her that the tests are normal",
       "Prescribe a diuretic trial",
     ],
     correct: 1,
-    rationale: "'Pet mein paani' is a documented somatic idiom for marital/sexual distress in North Indian women: the normal workup should redirect to the psychosocial, not more investigations.",
+    rationale: "A normal workup after two specialist opinions should redirect to her own meaning and her life, not to more investigations.",
     source: "Chaturvedi et al. / Garhwal idioms study",
   },
   {
@@ -500,7 +500,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "Somatic depression mask",
     ],
     correct: 1,
-    rationale: "Physical misses are weighted 1.5x in the Decoder: 'kamzori' with pallor and menstrual history is anaemia until proven otherwise.",
+    rationale: "'Kamzori' with pallor and heavy periods is anaemia until proven otherwise.",
     source: "mhGAP depression module / ICD-11",
   },
 
@@ -567,7 +567,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "You should have redirected to a 'calmer' topic",
     ],
     correct: 0,
-    rationale: "Validation of escalated affect often precedes a drop: the containment is the holding; premature redirection loses the release.",
+    rationale: "Calm validation often helps anger settle, but first make sure you and the patient are safe: keep a clear exit, keep your voice low, and call for help if the shouting keeps rising.",
     source: "Yalom / containment literature",
   },
 
@@ -595,7 +595,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "Sure if they have a job",
     ],
     correct: 1,
-    rationale: "The 'looks fine' over-confidence misses the high-functioning patient whose internal experience is the illness: the calibration lesson targets exactly this.",
+    rationale: "The 'looks fine' reading misses the high-functioning patient whose inner experience is the illness.",
     source: "mhGAP / NIMHANS CPG",
   },
   {
@@ -617,26 +617,26 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
     id: "p1-unpop-007", type: "unpopular_right",
     prompt: "A patient wants a benzodiazepine 'just for the flight'. You know they have a substance history. The RIGHT move:",
     options: [
-      "Give it: one flight won't hurt",
-      "Refuse and explain why: the disappointment is the cost of safety",
-      "Give a smaller dose",
+      "The prescriber gives it: one flight won't hurt",
+      "Raise your concern with the prescriber and explain to the patient why: the disappointment is the cost of safety",
+      "The prescriber gives a smaller dose",
       "Refer to a psychiatrist who might say yes",
     ],
     correct: 1,
-    rationale: "The unpopular right answer: safety in a known substance history beats the patient's immediate want, the referral that might say yes is responsibility-laundering.",
+    rationale: "Safety in a known substance history beats the patient's immediate want, the referral that might say yes is responsibility-laundering.",
     source: "SAMHSA TIP 34 / MHA 2017",
   },
   {
     id: "p1-unpop-008", type: "unpopular_right",
     prompt: "A teenager tells you they're sexually active and don't want their parents to know. The parent asks you. The RIGHT action:",
     options: [
-      "Tell the parent. They have a right to know",
-      "Honour the minor's confidentiality (mature minor): the parent's anger is the cost of the therapeutic alliance",
-      "Give a vague answer",
-      "Ask the teen to tell the parent",
+      "Tell the parent everything straight away, since a parent has a right to know",
+      "Do not tell the parent without the teen's agreement, but explain to the teen that sexual activity under 18 comes under POCSO and may have to be reported; take it to your supervisor the same day",
+      "Give the parent a vague answer and say nothing more to anyone",
+      "Ask the teen to tell the parent and leave it there with no follow-up",
     ],
     correct: 1,
-    rationale: "The unpopular right answer: mature minor confidentiality is the clinical standard, the parent's anger is the price of the teen's trust and safety.",
+    rationale: "Keep the teen's trust by being honest about the limits: under POCSO, sexual activity under 18 may have to be reported, and that duty is not yours to waive. Telling the parent is a separate decision, made with the teen and your supervisor.",
     source: "MHA 2017 / RCI scope / adolescent ethics",
   },
   {
@@ -649,7 +649,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
       "Discharge them",
     ],
     correct: 1,
-    rationale: "The unpopular right answer: naming the avoidance pattern IS the work, the smooth step-down is the comfortable miss.",
+    rationale: "Naming the avoidance pattern IS the work, the smooth step-down is the comfortable miss.",
     source: "Yalom / SAMHSA TIP 39",
   },
 ];

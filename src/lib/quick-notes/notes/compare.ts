@@ -15,7 +15,7 @@ export const DISTINCTIONS: Distinction[] = [
     items: ["Brief psychotic", "Schizophreniform", "Schizophrenia", "Schizoaffective", "Delusional"],
     rows: [
       { feature: "How long", cells: ["1 day to under 1 month", "1 month to under 6 months", "6 months or more", "Mood episodes for most of the illness", "1 month or more"] },
-      { feature: "Symptoms", cells: ["1 or more: delusions, hallucinations, disorganised speech or behaviour", "Same as schizophrenia", "2 or more of 5 core symptoms", "Schizophrenia symptoms with a major mood episode", "Delusions only"] },
+      { feature: "Symptoms", cells: ["1 or more of delusions, hallucinations or disorganised speech; disorganised or catatonic behaviour can add but is not enough alone", "Same as schizophrenia", "2 or more of 5 core symptoms", "Schizophrenia symptoms with a major mood episode", "Delusions only"] },
       { feature: "Key rule", cells: ["Full return to usual self", "Recovery not needed to diagnose", "Clear fall in functioning", "Psychosis 2 weeks or more with no mood episode", "Hallucinations, if any, small and on theme"] },
       { feature: "Functioning", cells: ["Returns fully", "May or may not fall", "Falls", "Usually falls", "Mostly kept, apart from the belief"] },
     ],

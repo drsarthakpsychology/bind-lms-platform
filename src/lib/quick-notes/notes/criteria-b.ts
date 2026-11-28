@@ -156,7 +156,7 @@ export const CRITERIA_B: Criteria[] = [
     presentations: [
       { name: "Alzheimer's disease", when: "Slow, steady loss, memory and learning first" },
       { name: "Vascular", when: "Linked in time to strokes; slowed thinking and poor planning; can be stepwise" },
-      { name: "Lewy body", when: "Fluctuating thinking, detailed visual hallucinations, parkinsonism after the memory loss" },
+      { name: "Lewy body", when: "Fluctuating thinking, detailed visual hallucinations, acting out dreams in sleep, parkinsonism after the memory loss" },
       { name: "Frontotemporal", when: "Earlier onset; behaviour change (disinhibited, apathetic, eating changes) or language loss; memory spared early" },
       { name: "Others", when: "Head injury, Parkinson's disease, HIV, alcohol, thyroid, B12" },
     ],

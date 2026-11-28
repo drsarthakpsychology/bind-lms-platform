@@ -31,7 +31,7 @@ export const THERAPIES: Therapy[] = [
           ["Mind reading", "'They think I am useless'"],
           ["Fortune telling", "'I will fail anyway'"],
           ["Overgeneralising", "'I always mess up'"],
-          ["Personalising", "'It rained because I planned it'"],
+          ["Personalising", "'The meeting went badly because of me'"],
           ["Should statements", "'I should never feel tired'"],
           ["Emotional reasoning", "'I feel guilty, so I must have done wrong'"],
         ],

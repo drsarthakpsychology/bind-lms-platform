@@ -156,14 +156,14 @@ export const QUIZ_BANK: QuizItem[] = [
     type: "would_you_report",
     prompt: "A student client in therapy reveals they were turned away from a government clinic for being 'too complex'. Would you report?",
     options: [
-      "Yes: MHCA 2017 gives a right to mental healthcare and complaint mechanisms for denial",
+      "Yes: MHCA 2017 gives a right to mental healthcare, and the client can complain to the facility or the Mental Health Review Board",
       "No. It's not your business",
       "Only if they pay you to",
       "Advise them to try a private clinic instead",
     ],
     correct: 0,
-    rationale: "MHCA 2017 establishes the right to accessible mental healthcare; denial can be raised through its mechanisms.",
-    source: "Mental Healthcare Act 2017, Section 18-19 (right to services)",
+    rationale: "The Act gives a right to mental healthcare (section 18); help the client complain to the facility or the Mental Health Review Board.",
+    source: "Mental Healthcare Act 2017, Section 18 (right to services)",
   },
   // ---- Standard-of-care vs common-practice ----
   {
@@ -616,7 +616,7 @@ export const QUIZ_BANK: QuizItem[] = [
       "Documenting insight as a domain",
     ],
     correct: 1,
-    rationale: "Insight is graded recognition of illness (full/partial/poor/absent), NOT agreement with treatment: conflating the two is a classic error.",
+    rationale: "Insight has several parts: seeing that something is wrong, linking the symptoms to an illness, and seeing the need for treatment. Disagreeing about one medicine does not on its own make insight poor. Record each part.",
     source: "Insight literature (graded, domain-specific)",
   },
   {
@@ -754,13 +754,13 @@ export const QUIZ_BANK: QuizItem[] = [
     type: "would_you_report",
     prompt: "A patient in a private clinic is charged double the standard rate for 'mental health care' and is told it's 'specialised'. Would you report?",
     options: [
-      "Yes: exploitative charging against vulnerable patients is a breach the MHCA's complaint mechanisms address",
+      "Yes: exploitative charging can be raised through the clinic, the professional council or consumer routes",
       "No: private clinics can charge what they like",
       "Only if the patient asks you to",
       "No. It's between the clinic and the patient",
     ],
     correct: 0,
-    rationale: "The MHCA 2017 framework and professional codes prohibit exploiting mental illness for profit; complaint pathways exist.",
+    rationale: "Exploitative charging can be raised through the clinic, the professional council or consumer routes; help the patient know their options.",
     source: "MHCA 2017; RCI code of ethics",
   },
   {
@@ -841,13 +841,13 @@ export const QUIZ_BANK: QuizItem[] = [
     type: "would_you_report",
     prompt: "A 16-year-old in a consensual relationship with a 17-year-old classmate tells you 'everyone's doing it'. Would you report?",
     options: [
-      "Assess the context: peer-consensual minor relationships need careful assessment; POCSO's intent is protection from exploitation, not punishment of peers",
-      "Report both as offenders immediately",
-      "Never discuss it",
-      "Tell the parents to handle it",
+      "Find out sensitively whether the relationship is sexual; if it is, the POCSO reporting duty applies, so tell the teen honestly, involve your supervisor and make the report with child-friendly support",
+      "Report both as offenders immediately, without speaking to either of them",
+      "Never discuss it, since the two of them are the same age",
+      "Tell the parents to handle it and take no further step yourself",
     ],
     correct: 0,
-    rationale: "POCSO covers child-on-child conduct, but the protective intent and context assessment come first: the response is safeguarding, not criminalisation of peers.",
+    rationale: "POCSO has no exception for consenting peers under 18. Your job is to handle the report with care and support, not to decide whether to report.",
     source: "POCSO 2012; child-protection guidance",
   },
   {
@@ -928,13 +928,13 @@ export const QUIZ_BANK: QuizItem[] = [
     type: "would_you_report",
     prompt: "A psychiatrist at a facility prescribes an antipsychotic for a patient with no documented assessment and tells you 'we always start with this'. Would you report?",
     options: [
-      "Yes: prescribing without documented assessment is a standard-of-care breach with a reporting duty",
+      "Yes: prescribing without documented assessment is a standard-of-care breach, so raise it with the psychiatrist and your supervisor",
       "No: psychiatrists know best",
       "Only if harm occurs",
       "It's outside your scope to question",
     ],
     correct: 0,
-    rationale: "Documented assessment before treatment is foundational; the reporting duty covers witnessed practice violations.",
+    rationale: "Raise it with the psychiatrist and your supervisor first; if care stays unsafe, use the hospital's complaint route or the Mental Health Review Board.",
     source: "MHCA 2017 informed-consent provisions; professional standards",
   },
   {
@@ -972,7 +972,7 @@ export const QUIZ_BANK: QuizItem[] = [
     prompt: "A student decoded 'ghabrahat' as panic and moved on. The patient's episodes are at rest, twice, with a racing heart and sweating. The cardiac workup is normal. What did the student miss?",
     options: [
       "Nothing: panic is the answer",
-      "The physical screen (thyroid, cardiac) before the panic label",
+      "The rest of the physical screen (thyroid, sugar, caffeine and medicines) before the panic label",
       "The patient's family history",
       "The onset date",
     ],

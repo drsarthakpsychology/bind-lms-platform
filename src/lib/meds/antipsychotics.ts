@@ -297,7 +297,7 @@ export const ANTIPSYCHOTICS: Med[] = [
   {
     id: "flupentixol",
     name: "Flupentixol",
-    brands: ["Fluanxol", "Fluanxol Depot", "Flunil"],
+    brands: ["Fluanxol", "Fluanxol Depot"],
     group: "Antipsychotics",
     cls: "First-generation (thioxanthene)",
     forms: "Tablets 0.5, 1, 3 mg; depot injection 20 mg/mL, 100 mg/mL",
