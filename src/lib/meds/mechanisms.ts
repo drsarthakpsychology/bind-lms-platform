@@ -125,6 +125,35 @@ export const MECHANISMS: Record<string, Mechanism> = {
   trihexyphenidyl: { plain: "It blocks acetylcholine receptors, rebalancing dopamine and acetylcholine in the movement circuits.", targets: [{ ...M1, effect: "Less stiffness and tremor; dry mouth, constipation, memory problems; misuse" }], receptor: { name: "muscarinic M1", pick: "Antagonist", note: "Trihexyphenidyl is a muscarinic antagonist." }, routes: ["oral"], site: "muscarinic receptors in the striatum (and, unwantedly, in memory circuits)" },
 };
 
+/**
+ * The labelled study figure that best shows how each medicine works
+ * (src/components/study/figures). Shown on the medicine page after the
+ * receptor picture, on the website and in the app.
+ */
+const SSRI_FIG = ["sertraline", "escitalopram", "fluoxetine", "paroxetine", "fluvoxamine"];
+const SNRI_FIG = ["venlafaxine", "desvenlafaxine", "duloxetine"];
+const TCA_FIG = ["amitriptyline", "imipramine", "clomipramine"];
+const D2_FIG = ["haloperidol", "chlorpromazine", "trifluoperazine", "risperidone", "paliperidone", "olanzapine", "quetiapine", "amisulpride", "lurasidone", "flupentixol"];
+const STAB_FIG = ["valproate", "carbamazepine", "oxcarbazepine", "lamotrigine"];
+const BZD_FIG = ["lorazepam", "clonazepam", "alprazolam", "diazepam", "chlordiazepoxide", "zolpidem"];
+export const MECHANISM_FIGURE: Record<string, string> = {
+  ...Object.fromEntries(SSRI_FIG.map((id) => [id, "ssri-synapse"])),
+  ...Object.fromEntries(SNRI_FIG.map((id) => [id, "snri-synapse"])),
+  ...Object.fromEntries(TCA_FIG.map((id) => [id, "tca-synapse"])),
+  ...Object.fromEntries(D2_FIG.map((id) => [id, "d2-block-pathways"])),
+  ...Object.fromEntries(STAB_FIG.map((id) => [id, "mood-stabiliser-targets"])),
+  ...Object.fromEntries(BZD_FIG.map((id) => [id, "benzo-gabaa"])),
+  aripiprazole: "partial-agonist",
+  clozapine: "clozapine-monitoring",
+  lithium: "lithium-levels",
+  methylphenidate: "stimulant-synapse",
+  memantine: "nmda-receptor",
+};
+
+export function mechanismFigure(id: string): string | undefined {
+  return MECHANISM_FIGURE[id];
+}
+
 export function mechanismOf(id: string): Mechanism | undefined {
   return MECHANISMS[id];
 }

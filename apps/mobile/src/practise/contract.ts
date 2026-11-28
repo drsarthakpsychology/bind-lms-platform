@@ -60,7 +60,9 @@ export type MedDiagram =
   | { kind: "neuron"; medName: string; title: string; caption: string | null }
   | { kind: "nervous"; medName: string; title: string; caption: string | null }
   | { kind: "brainmap"; title: string; focus: string[]; notes: Record<string, string>; caption: string | null }
-  | { kind: "hypnogram"; title: string; caption: string | null };
+  | { kind: "hypnogram"; title: string; caption: string | null }
+  /** A labelled study figure by id (drawn by the study figure widget). */
+  | { kind: "figure"; id: string; title: string | null };
 
 /**
  * One section of a medicine page. Every section has `points` (its lines as

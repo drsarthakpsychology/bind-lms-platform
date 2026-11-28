@@ -17,6 +17,7 @@ import { PathwaysSketch } from "./sketch/pathways";
 import { BrainMapSketch, HypnogramSketch, NervousSketch } from "./sketch/places";
 import { MainTarget, ReceptorSketch } from "./sketch/receptor";
 import { SynapseSketch } from "./sketch/synapse";
+import { Figure } from "@/components/study/figures/figure";
 import { medicineDiagrams, visualDiagram, type MedDiagram } from "@/lib/meds/diagrams";
 
 export { blocks2A, doseShapeFor, synapseActionFor } from "@/lib/meds/diagrams";
@@ -52,6 +53,12 @@ export function MedicineDiagram({ d }: { d: MedDiagram }) {
       return <BrainMapSketch title={d.title} focus={d.focus} notes={d.notes} caption={d.caption ?? undefined} />;
     case "hypnogram":
       return <HypnogramSketch title={d.title} caption={d.caption ?? undefined} />;
+    case "figure":
+      return (
+        <div className="lg:col-span-2">
+          <Figure d={{ id: d.id, ...(d.title ? { title: d.title } : {}) }} />
+        </div>
+      );
   }
 }
 
