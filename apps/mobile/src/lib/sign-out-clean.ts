@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { onSignedOut } from "@/auth";
+import { onRealSignOut } from "./real-sign-out";
 import { forgetRecents, RECENT_PREFIX } from "./recent";
 
 /**
@@ -23,4 +23,4 @@ export async function clearAccountKeys(): Promise<void> {
   await AsyncStorage.multiRemove(gone).catch(() => undefined);
 }
 
-onSignedOut(() => void clearAccountKeys());
+onRealSignOut(() => void clearAccountKeys());

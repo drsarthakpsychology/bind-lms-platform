@@ -1,6 +1,6 @@
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { useFonts } from "expo-font";
-import { Stack, router, usePathname, useSegments, type ErrorBoundaryProps } from "expo-router";
+import { Stack, router, useGlobalSearchParams, usePathname, useSegments, type ErrorBoundaryProps } from "expo-router";
 import * as ScreenCapture from "expo-screen-capture";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -26,7 +26,7 @@ import { loadSettings, settingsStore } from "@/lib/settings";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { growOr, useStackMotion } from "@/motion";
-import { forgetLink, guardTarget, rememberLink, takeLink } from "@/nav/guard";
+import { forgetLink, guardTarget, linkOf, rememberLink, takeLink } from "@/nav/guard";
 import { usePushRouting } from "@/push";
 import { LockScreen, OtherDeviceScreen, PausedScreen, SetPinScreen, UpdateScreen } from "@/screens/auth/gates";
 import { FirstRunPermissions } from "@/screens/auth/permissions";
@@ -120,7 +120,10 @@ function useGuard(ready: boolean): void {
   const me = useSession((s) => s.me);
   const notice = useSession((s) => s.notice);
   const top = segments[0] as string | undefined;
-  const path = usePathname();
+  const pathname = usePathname();
+  const params = useGlobalSearchParams();
+  // The whole link (with its ?query), so it opens exactly as sent.
+  const path = linkOf(pathname, params, segments);
   const prev = React.useRef<typeof phase | null>(null);
   // An admin looking at the student side (More > View as student).
   const viewing = useViewingAsStudent();
@@ -131,7 +134,7 @@ function useGuard(ready: boolean): void {
     // A link opened while signed out: kept, and opened after sign-in (src/nav/guard.ts).
     if (phase === "visitor") {
       if (was === "ready" || was === "locked" || was === "setPin") forgetLink();
-      rememberLink({ prev: was, phase, top, path });
+      rememberLink({ prev: was, phase, top, path, segments });
     }
     // A redirect must never throw out of an effect (that closes a release build).
     const go = (href: string) => {

@@ -1,8 +1,8 @@
 import { Platform } from "react-native";
 
 import type { Credential } from "@/api/contract";
-import { onSignedOut } from "@/auth";
 import { config } from "@/lib/config";
+import { onRealSignOut } from "@/lib/real-sign-out";
 import { prefs } from "@/lib/storage";
 import { createStore } from "@/lib/store";
 
@@ -15,7 +15,7 @@ export type Moment = { kind: "cert"; cert: Credential } | { kind: "streak"; days
 export const moments = createStore<{ now: Moment | null; queue: Moment[] }>({ now: null, queue: [] });
 
 // Signed out: a certificate or streak panel waiting to show belongs to that account.
-onSignedOut(() => moments.set({ now: null, queue: [] }));
+onRealSignOut(() => moments.set({ now: null, queue: [] }));
 
 export function showMoment(m: Moment): void {
   const s = moments.get();

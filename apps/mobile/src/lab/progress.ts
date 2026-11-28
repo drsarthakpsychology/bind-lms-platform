@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { onSignedOut } from "@/auth";
+import { onRealSignOut } from "@/lib/real-sign-out";
 import { prefs } from "@/lib/storage";
 import { createStore } from "@/lib/store";
 import { runNumbers, saveCheck, saveRun, useLabHome } from "./data";
@@ -18,7 +18,7 @@ const KEY = "vibha.lab.shown";
 const store = createStore<{ shown: Record<string, LabResult>; loaded: boolean }>({ shown: {}, loaded: false });
 
 // Signed out: the last results drawn belong to that account (the key itself is removed by src/lib/sign-out-clean.ts).
-onSignedOut(() => store.set({ shown: {}, loaded: true }));
+onRealSignOut(() => store.set({ shown: {}, loaded: true }));
 
 function load() {
   if (store.get().loaded) return;
