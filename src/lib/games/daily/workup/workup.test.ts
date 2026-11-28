@@ -5,7 +5,7 @@ import { applyW, cleanWLog, hasWorkup, isWorkupLog, replayW, scoreW, startW, typ
 import { buildWorkupView } from "./view";
 import { AREA_COST, FIVE_PS, FOLLOW_COST, HISTORY_AREAS, HISTORY_BUDGET, MSE_DOMAINS, RISK_AREAS, type Workup } from "./types";
 
-const DASH = /[–—]/;
+const DASH = /[\u2013\u2014]/;
 const EXAM = /\b(CUET|UGC|NET exam|NEET|MCP entrance|semester exam)\b/i;
 const CITE = /DSM-5-TR p\.|ICD-11 [0-9A-Z]{2,}|\bp\.\s?\d/;
 
