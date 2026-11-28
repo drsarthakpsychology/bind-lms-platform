@@ -82,9 +82,11 @@ export async function login(
   if (error || !data.user) {
     // Supabase busy, down or slow: say so, and keep the shared master-password
     // limit for real attempts (every hiccup used to spend it).
-    if (signInFailure(error) === "busy") return fail(SIGN_IN_BUSY);
-    // The admin's master password opens any student account (logged).
-    if (await tryMasterLogin(email, password, ip)) redirect("/dashboard");
+    const why = signInFailure(error);
+    if (why === "busy") return fail(SIGN_IN_BUSY);
+    // The admin's master password opens any student account (logged). Only on
+    // a real wrong password; other refusals (access removed) read the same.
+    if (why === "wrong_password" && (await tryMasterLogin(email, password, ip))) redirect("/dashboard");
     return fail("Incorrect email or password.");
   }
 

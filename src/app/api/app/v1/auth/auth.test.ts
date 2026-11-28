@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   revoke: vi.fn(async () => ({ error: null })),
   setPassword: vi.fn(async () => ({ error: null })),
   limited: new Set<string>(),
+  counted: [] as string[],
 }));
 
 vi.mock("server-only", () => ({}));
@@ -33,7 +34,7 @@ vi.mock("@/lib/flags", () => ({ readFlags: async () => h.flags }));
 vi.mock("@/lib/access/blocks", () => ({ loadMyBlocks: async () => h.blocks }));
 vi.mock("@/lib/cohorts/access", () => ({ loadMyCohorts: async () => [{ id: "c1", name: "Cohort 2" }] }));
 vi.mock("@/lib/rate-limit", () => ({
-  rateLimitResult: async (key: string) => (h.limited.has(key) ? "limited" : "allowed"),
+  rateLimitResult: async (key: string) => (h.counted.push(key), h.limited.has(key) ? "limited" : "allowed"),
   rateLimitWrite: async (key: string) => !h.limited.has(key),
   rateLimit: async (key: string) => !h.limited.has(key),
 }));
@@ -87,11 +88,22 @@ describe("POST /auth/sign-in", () => {
     expect(r).toMatchObject({ status: 401, error: { code: "invalid_credentials", message: "Incorrect email or password." } });
   });
 
-  it("slows down guessing: an account over its hourly tries is refused before the password is checked", async () => {
-    h.limited.add("login:app:hour:asha@example.com");
+  it("slows down guessing: an account out of wrong-password tries is refused before the password is checked", async () => {
+    h.db.tables.rate_limits = [{ key: "login:app:fail:asha@example.com", count: 20, reset_at: new Date(Date.now() + 600_000).toISOString() }];
     const r = await read(await signIn(appReq("/auth/sign-in", { token: null, body: creds() }), noParams));
     expect(r).toMatchObject({ status: 429, error: { code: "rate_limited" } });
     expect(h.signIn).not.toHaveBeenCalled();
+  });
+  it("only wrong passwords count, and a good sign-in clears them (an email alone cannot lock a student out)", async () => {
+    h.counted.length = 0;
+    h.signIn.mockResolvedValueOnce({ data: { user: null, session: null }, error: { name: "AuthApiError", status: 400, code: "invalid_credentials", message: "Invalid login credentials" } });
+    await signIn(appReq("/auth/sign-in", { token: null, body: creds() }), noParams);
+    expect(h.counted).toContain("login:app:fail:asha@example.com");
+    h.counted.length = 0;
+    h.db.tables.rate_limits = [{ key: "login:app:fail:asha@example.com", count: 5, reset_at: new Date(Date.now() + 600_000).toISOString() }];
+    expect((await read(await signIn(appReq("/auth/sign-in", { token: null, body: creds() }), noParams))).status).toBe(200);
+    expect(h.counted).not.toContain("login:app:fail:asha@example.com");
+    expect(h.db.tables.rate_limits).toHaveLength(0);
   });
 
   it("Auth busy, down or slow is 'busy', never a wrong password", async () => {

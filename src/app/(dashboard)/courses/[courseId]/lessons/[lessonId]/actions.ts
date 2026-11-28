@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth/guards";
+import { getSession } from "@/lib/auth/session";
 import { safeInternalPath } from "@/lib/safe-path";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { getExtension, SUBMISSION_ATTACH_EXTENSIONS } from "@/lib/media/registry";
@@ -22,6 +23,17 @@ export type PlaybackResult =
  */
 const SIGNED_OUT_KEEP_ANSWER = "You were signed out. Copy your answer, then sign in again.";
 const SIGNED_OUT = "You were signed out. Sign in again.";
+/** The account was paused or its access ended while the student was writing. */
+const ACCESS_ENDED_KEEP_ANSWER = "Your access is paused or has ended. Copy your answer; it was not sent.";
+const ACCESS_ENDED = "Your access is paused or has ended.";
+
+/** Why there is no session, in words the student can act on. `keep`: they were handing in work. */
+async function noSessionMessage(keep: boolean): Promise<string> {
+  const s = await getSession();
+  const ended = s.status === "blocked" || s.status === "expired";
+  if (ended) return keep ? ACCESS_ENDED_KEEP_ANSWER : ACCESS_ENDED;
+  return keep ? SIGNED_OUT_KEEP_ANSWER : SIGNED_OUT;
+}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -222,7 +234,7 @@ export async function submitTextAssignment(
   formData: FormData,
 ): Promise<SubmissionResult> {
   const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile) return { error: SIGNED_OUT_KEEP_ANSWER };
+  if (!profile) return { error: await noSessionMessage(true) };
   if (!assignment) return { error: "Not authorized." };
 
   const textContent = String(formData.get("textContent") ?? "").trim();
@@ -269,7 +281,7 @@ export async function prepareSubmissionUpload(
   fileName: string,
 ): Promise<SignedSubmissionUploadResult> {
   const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile) return { ok: false, error: SIGNED_OUT_KEEP_ANSWER };
+  if (!profile) return { ok: false, error: await noSessionMessage(true) };
   if (!assignment) return { ok: false, error: "Not authorized." };
 
   // Only formats with a working student path are accepted (registry).
@@ -316,7 +328,7 @@ export async function submitWithFiles(
   filePaths: { path: string; name: string }[],
 ): Promise<SubmissionWithFilesResult & { submissionId?: string }> {
   const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile) return { error: SIGNED_OUT_KEEP_ANSWER };
+  if (!profile) return { error: await noSessionMessage(true) };
   if (!assignment) return { error: "Not authorized." };
 
   // Only files this student uploaded for this assignment (prepareSubmissionUpload
@@ -406,7 +418,7 @@ export async function unsubmitAssignment(
   assignmentId: string,
 ): Promise<{ error: string | null }> {
   const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile) return { error: SIGNED_OUT };
+  if (!profile) return { error: await noSessionMessage(false) };
   if (!assignment) return { error: "Not authorized." };
 
   const supabase = await createClient();
@@ -445,7 +457,7 @@ export async function submitAudioAssignment(
   audioPath: string,
 ): Promise<SubmissionResult> {
   const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile) return { error: SIGNED_OUT_KEEP_ANSWER };
+  if (!profile) return { error: await noSessionMessage(true) };
   if (!assignment) return { error: "Not authorized." };
   if (!isOwnSubmissionPath(audioPath, assignmentId, profile.id)) return { error: "That recording isn't part of your upload." };
 
@@ -490,7 +502,7 @@ export async function getSubmissionAudioUrl(
   path: string,
 ): Promise<PlaybackResult> {
   const profile = await requireSession();
-  if (!profile) return { ok: false, error: SIGNED_OUT };
+  if (!profile) return { ok: false, error: await noSessionMessage(false) };
 
   const supabase = await createClient();
   const { data: submission } = await supabase

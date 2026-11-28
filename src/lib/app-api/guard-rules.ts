@@ -62,18 +62,28 @@ export function authFailureCode(error: { name?: string; status?: number; message
 export const SIGN_IN_BUSY = "Sign-in is busy, try again in a minute.";
 
 /**
- * Why a password sign-in failed. Only Supabase's own "invalid_credentials"
- * answer means a wrong email or password: that is the only case that says so
- * and the only case that tries the admin's master password. Everything else
- * (Auth rate limit, Auth down, a timeout) is "busy": it used to read as a
- * wrong password and used up the shared master-password limit.
+ * Why a password sign-in failed.
+ *  - "wrong_password": Supabase's own "invalid_credentials" (or the older
+ *    code-less "Invalid login credentials"). The only case that tries the
+ *    admin's master password.
+ *  - "refused": any other refusal (access removed, email not confirmed, a bad
+ *    request). Shown as a wrong password too, so a removed account is never
+ *    revealed, but the master password is not tried.
+ *  - "busy": Auth rate limit, Auth down, a timeout or a dropped connection
+ *    (the same cases as authFailureCode). It used to read as a wrong password
+ *    and spent the shared master-password limit.
  */
-export function signInFailure(error: { name?: string; status?: number; code?: string; message?: string } | null | undefined): "wrong_password" | "busy" {
+export function signInFailure(error: { name?: string; status?: number; code?: string; message?: string } | null | undefined): "wrong_password" | "refused" | "busy" {
   if (!error) return "wrong_password";
+  const status = typeof error.status === "number" ? error.status : 0;
+  const name = typeof error.name === "string" ? error.name : "";
+  if (status === 429) return "busy";
+  if (name === "AuthRetryableFetchError" || name === "AuthUnknownError" || status >= 500) return "busy";
   if (error.code === "invalid_credentials") return "wrong_password";
-  // Older Auth servers send no code, only this message (status 400).
-  if (!error.code && (error.status === undefined || error.status === 400) && /invalid login credentials/i.test(error.message ?? "")) return "wrong_password";
-  return "busy";
+  if (!error.code && /invalid login credentials/i.test(error.message ?? "")) return "wrong_password";
+  // No status at all and not an Auth refusal: the request never got an answer.
+  if (!status && name !== "AuthApiError" && !error.code) return "busy";
+  return "refused";
 }
 
 /** Access has ended (students only; alumni keep read access for good). Same rule as getSession. */

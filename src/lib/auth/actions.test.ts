@@ -91,6 +91,12 @@ describe("login", () => {
     expect(h.master).toHaveBeenCalledTimes(1);
   });
 
+  it("access removed reads as a wrong password and never tries the master password", async () => {
+    h.signIn.mockResolvedValue({ data: { user: null }, error: { name: "AuthApiError", status: 400, code: "user_banned", message: "User is banned" } });
+    expect((await login({ error: null }, form())).error).toBe("Incorrect email or password.");
+    expect(h.master).not.toHaveBeenCalled();
+  });
+
   it("Auth busy, down or slow says busy and never spends the master-password limit", async () => {
     for (const error of [
       { name: "AuthApiError", status: 429, code: "over_request_rate_limit", message: "rate limit" },

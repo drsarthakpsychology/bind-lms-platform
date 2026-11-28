@@ -153,6 +153,12 @@ describe("signInFailure", () => {
     expect(signInFailure({ name: "AuthApiError", status: 500, message: "Database error" })).toBe("busy");
     expect(signInFailure({ name: "AuthRetryableFetchError", status: 0, message: "The operation was aborted" })).toBe("busy");
     expect(signInFailure({ name: "AuthUnknownError", message: "Unexpected token <" })).toBe("busy");
+    expect(signInFailure({ name: "TypeError", message: "fetch failed" })).toBe("busy");
+  });
+  it("any other refusal reads as a wrong password (a removed account is never revealed) but is not a master-password try", () => {
+    expect(signInFailure({ name: "AuthApiError", status: 400, code: "user_banned", message: "User is banned" })).toBe("refused");
+    expect(signInFailure({ name: "AuthApiError", status: 400, code: "email_not_confirmed", message: "Email not confirmed" })).toBe("refused");
+    expect(signInFailure({ name: "AuthApiError", status: 422, code: "validation_failed", message: "bad email" })).toBe("refused");
   });
 });
 
