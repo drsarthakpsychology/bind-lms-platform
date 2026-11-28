@@ -484,6 +484,10 @@ export default async function MailPage({
 
       {/* Compose button on phones (Gmail's floating pencil) */}
       {canWrite && folder !== "compose" && !reading ? (
+        // Room under the last email so the floating button never covers it.
+        <div aria-hidden className="h-20 lg:hidden" />
+      ) : null}
+      {canWrite && folder !== "compose" && !reading ? (
         <Link
           href="/admin/emails?folder=compose"
           aria-label="Compose"

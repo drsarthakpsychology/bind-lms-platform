@@ -32,8 +32,26 @@ export function MobileStickyAction({
   offsetForNav?: boolean;
   className?: string;
 }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  // The page pads its bottom by --sticky-h. A fixed 6.25rem guess left a gap
+  // or hid the last line when the meta line wrapped or the button grew, so
+  // measure the real bar and hand its height to the CSS (globals.css).
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const root = document.documentElement;
+    const write = () => root.style.setProperty("--sticky-measured", `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    write();
+    const ro = new ResizeObserver(write);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--sticky-measured");
+    };
+  }, []);
   return (
     <div
+      ref={ref}
       className={cn(
         // sticky-action: the page pads its bottom by --sticky-h (globals.css) so nothing hides under the bar.
         "sticky-action fixed inset-x-0 bottom-0 z-40 border-t-2 border-border bg-background/95 backdrop-blur-sm",
