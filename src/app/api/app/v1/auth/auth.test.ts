@@ -87,6 +87,13 @@ describe("POST /auth/sign-in", () => {
     expect(r).toMatchObject({ status: 401, error: { code: "invalid_credentials", message: "Incorrect email or password." } });
   });
 
+  it("slows down guessing: an account over its hourly tries is refused before the password is checked", async () => {
+    h.limited.add("login:app:hour:asha@example.com");
+    const r = await read(await signIn(appReq("/auth/sign-in", { token: null, body: creds() }), noParams));
+    expect(r).toMatchObject({ status: 429, error: { code: "rate_limited" } });
+    expect(h.signIn).not.toHaveBeenCalled();
+  });
+
   it("Auth busy, down or slow is 'busy', never a wrong password", async () => {
     for (const error of [
       { name: "AuthApiError", status: 429, code: "over_request_rate_limit", message: "rate limit" },
