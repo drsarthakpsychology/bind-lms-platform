@@ -74,7 +74,7 @@ export const QUIZ_BANK: QuizItem[] = [
     options: [
       "Appearance → behaviour → speech → mood → affect → thought form/content → perception → cognition → insight → judgment",
       "Mood → affect → appearance → behaviour → speech → thought form/content → perception → cognition → insight → judgment",
-      "Appearance → behaviour → speech → mood → affect → perception → thought form/content → insight → cognition → judgment",
+      "Appearance → behaviour → speech → thought form/content → perception → mood → affect → cognition → insight → judgment",
       "Appearance → behaviour → perception → speech → mood → affect → thought form/content → cognition → insight → judgment",
     ],
     correct: 0,
@@ -157,7 +157,7 @@ export const QUIZ_BANK: QuizItem[] = [
     type: "would_you_report",
     prompt: "A student client in therapy reveals they were turned away from a government clinic for being 'too complex'. Would you report?",
     options: [
-      "Yes: MHCA 2017 gives a right to mental healthcare; the client can complain to the facility or the Board",
+      "Yes: MHCA 2017 gives a right to mental healthcare; the client can complain to the facility or the Mental Health Review Board",
       "No: it is not your business, since the client was not harmed in your own service at all",
       "Only if the client pays you separately to write the complaint and then follow it through",
       "Advise them to try a private clinic instead, since the government clinic cannot help them with such complex needs",
@@ -440,7 +440,7 @@ export const QUIZ_BANK: QuizItem[] = [
       "No: the baba is a cultural resource, not a reportable offence; explore their view without colluding",
       "Yes: ritual advice of this kind is harmful and should be reported to the authorities soon",
       "Yes: any non-medical care of a patient is abuse and the family must be reported for it",
-      "Only if the ritual involved some physical harm to the client or to another member of the family in the household",
+      "Only if the client or the family asks you to report the baba",
     ],
     correct: 0,
     rationale: "Traditional healers are a common first contact in Indian help-seeking: the clinical task is respectful exploration, not reporting.",
@@ -655,7 +655,7 @@ export const QUIZ_BANK: QuizItem[] = [
     prompt: "Order the speech assessment.",
     options: [
       "Rate → volume → tone → quantity → fluency",
-      "Volume → rate → tone → fluency → quantity",
+      "Rate → content of what was said → volume → tone → fluency",
       "Content → volume → tone → quantity → rate",
       "Meaning → rate → volume → tone → fluency",
     ],
@@ -842,7 +842,7 @@ export const QUIZ_BANK: QuizItem[] = [
     type: "would_you_report",
     prompt: "A 16-year-old in a consensual relationship with a 17-year-old classmate tells you 'everyone's doing it'. Would you report?",
     options: [
-      "Ask sensitively if it is sexual. If so, POCSO requires a report: tell the teen honestly and involve your supervisor",
+      "Ask sensitively if it is sexual. If so, POCSO requires a report to the police: tell the teen honestly and involve your supervisor",
       "Report both as offenders immediately, without speaking to either of them first or asking anything of them, and let the police decide",
       "Never discuss it with them, since the two of them are close in age and say they are in love",
       "Tell the parents to handle it and take no further step yourself in the matter at all",
@@ -930,7 +930,7 @@ export const QUIZ_BANK: QuizItem[] = [
     prompt: "A psychiatrist at a facility prescribes an antipsychotic for a patient with no documented assessment and tells you 'we always start with this'. Would you report?",
     options: [
       "Yes: no documented assessment breaches the standard of care; raise it with the psychiatrist and your supervisor",
-      "No: psychiatrists know best, and a trainee should not question how they work in their own ward, whatever she sees there",
+      "No: psychiatrists know best, and a trainee should not question how they work in their own ward, whatever they see there",
       "Only if harm actually occurs to a patient as a result of the prescribing of that tablet",
       "No: it is outside your scope as a psychologist to question a prescriber about their orders",
     ],
@@ -1016,7 +1016,7 @@ export const QUIZ_BANK: QuizItem[] = [
     options: [
       "Validate the relief, explain the constipation link, then check what else sits under the fresh",
       "Say 'I told you it was nothing' and move straight on to the next patient in the waiting area",
-      "Pivot at once to a mood screening, since the physical cause cannot be the whole story here",
+      "Pivot at once to a mood screening, without acknowledging his relief or the constipation",
       "End the session here and mark the case as resolved without asking any further question of him",
     ],
     correct: 0,
@@ -1029,9 +1029,9 @@ export const QUIZ_BANK: QuizItem[] = [
     prompt: "Which is the error in this referral decision?",
     excerpt: "A client with stable grief, functioning well, is referred to a psychiatrist 'because grief is serious'. The psychiatrist asks why they were sent.",
     options: [
-      "The grief itself being named as the reason given for the referral in the letter to the clinic",
+      "Noticing that the grief is stable and that the client is functioning well in daily life",
       "Referral without a clinical reason over-burdens the system and abandons the client",
-      "Documenting the referral in the case file with the date and the reason for it",
+      "Writing the referral in the case file with the date and the people involved",
       "Informing the client about the referral and why it was made, in plain words",
     ],
     correct: 1,
@@ -1058,9 +1058,9 @@ export const QUIZ_BANK: QuizItem[] = [
     prompt: "Which is the error?",
     excerpt: "A counsellor refers every client with any suicidal thought to emergency psychiatry, without a risk assessment first, 'to be safe'.",
     options: [
-      "Assessing suicidality in the session, since asking the question is itself a risk to a client who is already distressed",
+      "Assessing suicidality in the session with direct, caring questions",
       "The blanket emergency referral without a severity assessment: it floods the ER and avoids the work",
-      "Asking about suicidal thoughts at all, as it may plant the idea in the mind of the client",
+      "Asking directly about suicidal thoughts in the session",
       "Documenting the risk that was found, in the case notes of the session, with the plan made",
     ],
     correct: 1,
