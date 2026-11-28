@@ -378,7 +378,7 @@ export function ResponsesV2({
 
       {/* The action bar: only while someone is picked, in thumb reach on phones. */}
       {canEdit && selected.size > 0 ? (
-        <div role="region" aria-label="Picked" className="fixed inset-x-0 bottom-[var(--nav-h,0px)] z-30 border-t border-[var(--ds-hairline)] bg-background px-5 py-3 md:sticky md:bottom-0 md:-mx-0 md:px-0">
+        <div role="region" aria-label="Picked" className="kb-hide fixed inset-x-0 bottom-[var(--nav-h,0px)] z-30 border-t border-[var(--ds-hairline)] bg-background px-5 py-3 md:sticky md:bottom-0 md:-mx-0 md:px-0">
           <div className="mx-auto flex max-w-7xl min-w-0 flex-wrap items-center gap-3">
             <p className="min-w-0 flex-1 type-small font-semibold type-num">{selected.size} picked</p>
             <button type="button" className={btn.ghost} onClick={() => setSelected(new Set())}>
