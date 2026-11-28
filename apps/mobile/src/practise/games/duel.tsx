@@ -12,6 +12,7 @@ import { Bump } from "../fx";
 import { AnswerRow, Story } from "../parts";
 import { useReactions } from "../reactions";
 import { shuffled } from "../tools/engine";
+import { latestOnly } from "./latest";
 
 const ROUND_MS = 20_000;
 const ROUNDS = 5;
@@ -129,14 +130,18 @@ function LiveDuel({ how, profile }: { how: string[]; profile: Profile }) {
   const [now, setNow] = React.useState(0);
   const skew = React.useRef(0);
   const seen = React.useRef(-1);
+  const order = React.useRef(latestOnly()).current;
+  const polling = React.useRef(false);
   const post = React.useCallback(async (body: Record<string, unknown>) => {
+    const n = order.next();
     const r = await api.post<Answer>("/practise/duel", body);
-    if (r.kind === "match" && r.view) {
+    // An older answer that arrives late (a slow poll) never puts the match back.
+    if (r.kind === "match" && r.view && order.take(n)) {
       skew.current = r.view.serverNow - Date.now();
       setView(r.view);
     }
     return r;
-  }, []);
+  }, [order]);
   const start = async () => {
     setBusy(true);
     setError(null);
@@ -157,7 +162,14 @@ function LiveDuel({ how, profile }: { how: string[]; profile: Profile }) {
     if (!matchId || over) return;
     const id = setInterval(() => {
       setNow(Date.now() + skew.current);
-      void post({ op: "poll", matchId }).catch(() => undefined);
+      // One poll at a time: on a slow line they used to pile up.
+      if (polling.current) return;
+      polling.current = true;
+      void post({ op: "poll", matchId })
+        .catch(() => undefined)
+        .finally(() => {
+          polling.current = false;
+        });
     }, 900);
     return () => clearInterval(id);
   }, [matchId, over, post]);
