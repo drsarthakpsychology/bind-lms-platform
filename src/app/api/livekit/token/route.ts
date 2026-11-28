@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { requireSession } from "@/lib/auth/guards";
+import { requireStudentApi } from "@/lib/auth/api-guard";
+import { rateLimit } from "@/lib/rate-limit";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { createLiveKitToken, liveKitWsUrl } from "@/lib/livekit/token";
 
@@ -19,9 +20,12 @@ const tokenSchema = z.object({
  * secret never reaches the browser.
  */
 export async function POST(req: Request) {
-  const profile = await requireSession();
-  if (!profile) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const user = profile;
+  // The consulting room's own gate: signed in, a full account, the room not
+  // switched off for this student, and the feature live.
+  const access = await requireStudentApi({ path: "/practice/consulting-room", flag: "consulting_room" });
+  if (!access.ok) return access.response;
+  const user = access.profile;
+  if (!(await rateLimit(`livekit:${user.id}`, 10))) return NextResponse.json({ error: "Too many tries. Wait a minute and try again." }, { status: 429 });
 
   const body = await req.json().catch(() => null);
   const parsed = tokenSchema.safeParse(body);
@@ -61,6 +65,8 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ token, wsUrl: liveKitWsUrl(), room: sessionId, patientName });
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+    // The reason stays in the server log; the browser gets a plain message.
+    console.error("livekit token failed:", e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: "Couldn't start the voice call. Try again." }, { status: 500 });
   }
 }

@@ -5,6 +5,9 @@ import { mintStreamToken } from "@/lib/media/stream-token";
 import { isSameOrigin } from "@/lib/media/same-origin";
 import { rateLimit } from "@/lib/rate-limit";
 
+/** Media tokens per minute from one network address (60 per student still applies). */
+const MEDIA_PER_IP_PER_MINUTE = 600;
+
 /**
  * POST /api/media/playback
  * Body: { lessonId: string }
@@ -42,8 +45,9 @@ export async function POST(request: Request) {
   }
 
   // Rate limit the media-token minting per user (and per IP as a fallback key).
+  // The per-IP cap is wide: a whole classroom can share one wifi address.
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (!(await rateLimit(`media:${profile.id}`, 60)) || !(await rateLimit(`media:ip:${ip}`, 120))) {
+  if (!(await rateLimit(`media:${profile.id}`, 60)) || !(await rateLimit(`media:ip:${ip}`, MEDIA_PER_IP_PER_MINUTE))) {
     return NextResponse.json({ error: "Too many requests. Slow down." }, { status: 429 });
   }
 

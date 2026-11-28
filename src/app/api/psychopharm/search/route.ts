@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { searchDrugs } from "@/lib/psychopharm/store";
-import { getSession } from "@/lib/auth/session";
+import { requireStudentApi } from "@/lib/auth/api-guard";
 
 /**
  * Deterministic medication-name autocomplete. Returns the generic name for
@@ -8,13 +8,10 @@ import { getSession } from "@/lib/auth/session";
  * No model, no generation: Rule 1. Auth-gated to enrolled students/admins.
  */
 export async function GET(req: Request) {
-  const session = await getSession();
-  // Reject EVERY non-ok session, including "blocked", so an overridden
-  // account can't fetch drug matches. (The previous check only excluded
-  // unauthenticated/expired/session_replaced and silently admitted blocked.)
-  if (session.status !== "ok") {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
+  // Signed in, not paused, a full account, and Medicines not switched off for
+  // this student (the same gate as the Medicines page).
+  const access = await requireStudentApi({ path: "/practice/medicines" });
+  if (!access.ok) return access.response;
   const { searchParams } = new URL(req.url);
   const q = searchParams.get("q") ?? "";
   if (!q.trim()) return NextResponse.json({ matches: [], fuzzy: false });

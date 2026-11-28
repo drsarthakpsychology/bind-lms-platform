@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/auth/guards";
+import { requireStudentApi } from "@/lib/auth/api-guard";
 import { createClient } from "@/lib/supabase/server";
 import type { MedicationDocument } from "@/lib/psychopharm/document";
 
@@ -15,9 +16,9 @@ import type { MedicationDocument } from "@/lib/psychopharm/document";
  * saved here is exactly what a student sees once published.
  */
 export async function GET(req: Request) {
+  const access = await requireStudentApi({ path: "/practice/medicines" });
+  if (!access.ok) return access.response;
   const supabase = await createClient();
-  const profile = await requireSession();
-  if (!profile) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const { searchParams } = new URL(req.url);
   const drug = searchParams.get("drug") ?? "";
