@@ -1,5 +1,6 @@
 import type { Chapter } from "../diagnoses";
 import type { Exam } from "../tags";
+import type { Workup } from "./workup/types";
 
 export type InvestigationKind = "mse" | "collateral" | "scale" | "lab";
 
@@ -66,4 +67,6 @@ export type DailyCase = {
   guide?: GuideHints;
   /** Exams the case is honestly useful for. */
   exams?: Exam[];
+  /** The full staged work-up (src/lib/games/daily/workup). Newer screens play it; older app builds keep the clue game. */
+  workup?: Workup;
 };

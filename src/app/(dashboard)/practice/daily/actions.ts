@@ -23,6 +23,8 @@ import {
   type PracticeRecord,
 } from "@/lib/games/daily/engine";
 import { buildView, restOf, type CaseRest, type CaseView } from "@/lib/games/daily/view";
+import { classicColumns, cleanWLog, hasWorkup, isWorkupLog, replayW, type WAction, type WorkupCase, type WProgress } from "@/lib/games/daily/workup/engine";
+import { buildWorkupView, type WorkupView } from "@/lib/games/daily/workup/view";
 import { admin, cohortPeers, currentPlayer, isMissing } from "@/lib/games/server";
 import { hintedItems, hintStatus, spendHint, type HintStatus } from "@/lib/hints/server";
 import { itemKey } from "@/lib/hints/rules";
@@ -47,12 +49,17 @@ export type DailyMeta = {
   stored: boolean;
 };
 
+/** A move in either game: the clue game or the full work-up. */
+export type AnyAction = Action | WAction;
+
 export type MoveResult =
   | {
       ok: true;
       view: CaseView;
+      /** The full work-up, when this case is played as one (newer screens ask with `format: "workup"`). */
+      workup?: WorkupView;
       meta: DailyMeta;
-      log: Action[];
+      log: AnyAction[];
       justFinished: boolean;
       xp: number;
       /** True when the XP went into the server ledger (a solved daily case), so the browser must not add it again. */
@@ -146,15 +153,29 @@ export async function dailyRest(input: { mode: "daily" | "practice"; caseId?: st
   const found = await findCase(input);
   if (!found.ok) return found;
   const { row, stored } = await loadRow(me.id, found.mode, istToday(), found.c.id, true);
-  const rest = restOf(found.c, replay(found.c, stored ? cleanLog(row?.log ?? []) : cleanLog(input.log)).progress);
+  const raw: unknown = stored ? (row?.log ?? []) : input.log;
+  const c = found.c;
+  // A work-up row: older app builds ask for the rest once it is over.
+  const progress = hasWorkup(c) && isWorkupLog(raw) ? { ...replay(c, []).progress, status: replayW(c, cleanWLog(raw)).progress.status } : replay(c, cleanLog(raw)).progress;
+  const rest = restOf(c, progress);
   return rest ? { ok: true, rest } : { ok: false, error: "Finish the case first." };
 }
+
+/** The clue game's view of a work-up row, for older app builds: the start, or the reveal once it is over. */
+function classicOfWorkup(c: DailyCase, w: WProgress, mode: "daily" | "practice", isAdmin: boolean, isAi: boolean): CaseView {
+  const p = { ...replay(c, []).progress, hints: w.hints, status: w.status };
+  return buildView(c, p, mode, isAdmin, { ai: isAi });
+}
+
+const OLD_APP = "This case is open as a full work-up. Update the app or open it on the website to carry on.";
 
 /**
  * Play one move (or just load, when `action` is missing). The server replays
  * the stored log; the browser's log is used only when nothing can be stored.
+ * `format: "workup"` (newer screens) plays a case that has a work-up as the
+ * staged work-up; older app builds keep the clue game on the same row.
  */
-export async function dailyMove(input: { mode: "daily" | "practice"; caseId?: string; log?: unknown; action?: Action }): Promise<MoveResult> {
+export async function dailyMove(input: { mode: "daily" | "practice"; caseId?: string; log?: unknown; action?: AnyAction; format?: "workup" }): Promise<MoveResult> {
   const me = await currentPlayer();
   if (!me) return { ok: false, error: "Please sign in again." };
   const day = istToday();
@@ -165,7 +186,18 @@ export async function dailyMove(input: { mode: "daily" | "practice"; caseId?: st
   const { row, stored, day: rowDay } = await loadRow(me.id, mode, day, c.id);
   // Hints are charged per case by the hint counter; this is the case's key there.
   const hintItem = itemKey("daily", mode, rowDay, c.id);
-  let baseLog = stored ? cleanLog(row?.log ?? []) : cleanLog(input.log);
+  const rawLog: unknown = stored ? (row?.log ?? []) : input.log;
+  const wantsWorkup = input.format === "workup" || (input.action as { t?: string } | undefined)?.t === "w";
+  const rowIsWorkup = isWorkupLog(rawLog);
+  // A clue game already finished on this row stays a clue game (it was started on an older screen).
+  const classicDone = !rowIsWorkup && replay(c, cleanLog(rawLog)).progress.status !== "playing";
+  if (hasWorkup(c) && (rowIsWorkup || (wantsWorkup && !classicDone))) {
+    if (!wantsWorkup && input.action) return { ok: false, error: OLD_APP };
+    return workupMove(me, { c, mode, isAi, day, rowDay, stored, row, hintItem, rawLog, action: wantsWorkup ? input.action : undefined });
+  }
+  if ((input.action as { t?: string } | undefined)?.t === "w") return { ok: false, error: "That move isn't allowed." };
+
+  let baseLog = cleanLog(rawLog);
   if (!stored) {
     // The browser's log can't add hints the server never granted (the first hint is free, so it needs no grant).
     const granted = (await hintedItems(me.id, hintItem).catch(() => new Map<string, number>())).get(hintItem) ?? 0;
@@ -201,43 +233,95 @@ export async function dailyMove(input: { mode: "daily" | "practice"; caseId?: st
   const score = scoreOf(progress);
   const xp = justFinished ? xpFor(mode, score) : 0;
 
-  if (stored && (input.action || !row)) {
-    try {
-      const now = new Date().toISOString();
-      const { error } = await admin()
-        .from(TABLE)
-        .upsert(
-          {
-            user_id: me.id,
-            mode,
-            day: rowDay,
-            case_id: c.id,
-            log,
-            status: progress.status,
-            clues: progress.clues,
-            points: pointsUsed(progress),
-            score,
-            hints: progress.hints,
-            ...(justFinished ? { xp_earned: xp, finished_at: now } : {}),
-            updated_at: now,
-          },
-          { onConflict: "user_id,mode,day,case_id" },
-        );
-      if (error) console.warn("dailyMove: save failed:", error.message);
-    } catch (e) {
-      console.warn("dailyMove: save failed:", e instanceof Error ? e.message : e);
-    }
-  }
+  if (stored && (input.action || !row)) await saveRow({ userId: me.id, mode, day: rowDay, caseId: c.id, log, status: progress.status, clues: progress.clues, points: pointsUsed(progress), score, hints: progress.hints, justFinished, xp });
 
-  // A solved daily case pays into the ledger (once per day), which is what the
-  // "daily cases solved" milestones and league points count.
-  let xpSaved = false;
-  if (justFinished && mode === "daily" && progress.status === "solved" && xp > 0) {
-    xpSaved = (await awardXp(me.id, XP_SOURCES.dailyCase, xp, day)).ok;
-  }
-
+  const xpSaved = await payXp(me.id, { justFinished, mode, solved: progress.status === "solved", xp, day });
   const m = await meta(me.id, day, stored, mode === "daily" && progress.status !== "playing");
   return { ok: true, view: buildView(c, progress, mode, me.admin, { ai: isAi }), meta: m, log, justFinished, xp, xpSaved };
+}
+
+async function saveRow(r: { userId: string; mode: string; day: string; caseId: string; log: unknown[]; status: string; clues: number; points: number; score: number; hints: number; justFinished: boolean; xp: number }) {
+  try {
+    const now = new Date().toISOString();
+    const { error } = await admin()
+      .from(TABLE)
+      .upsert(
+        {
+          user_id: r.userId,
+          mode: r.mode,
+          day: r.day,
+          case_id: r.caseId,
+          log: r.log,
+          status: r.status,
+          clues: r.clues,
+          points: r.points,
+          score: r.score,
+          hints: r.hints,
+          ...(r.justFinished ? { xp_earned: r.xp, finished_at: now } : {}),
+          updated_at: now,
+        },
+        { onConflict: "user_id,mode,day,case_id" },
+      );
+    if (error) console.warn("dailyMove: save failed:", error.message);
+  } catch (e) {
+    console.warn("dailyMove: save failed:", e instanceof Error ? e.message : e);
+  }
+}
+
+/**
+ * A solved daily case pays into the ledger (once per day), which is what the
+ * "daily cases solved" milestones and league points count.
+ */
+async function payXp(userId: string, r: { justFinished: boolean; mode: string; solved: boolean; xp: number; day: string }): Promise<boolean> {
+  if (!(r.justFinished && r.mode === "daily" && r.solved && r.xp > 0)) return false;
+  return (await awardXp(userId, XP_SOURCES.dailyCase, r.xp, r.day)).ok;
+}
+
+/** One move of the staged work-up, scored on the server from the replayed log. */
+async function workupMove(
+  me: { id: string; admin: boolean },
+  x: { c: WorkupCase; mode: "daily" | "practice"; isAi: boolean; day: string; rowDay: string; stored: boolean; row: Row | null; hintItem: string; rawLog: unknown; action?: AnyAction },
+): Promise<MoveResult> {
+  const { c, mode, stored, hintItem } = x;
+  let baseLog = cleanWLog(x.rawLog);
+  if (!stored) {
+    const granted = (await hintedItems(me.id, hintItem).catch(() => new Map<string, number>())).get(hintItem) ?? 0;
+    let seen = 0;
+    baseLog = baseLog.filter((a) => a.t !== "hint" || ++seen <= granted + 1);
+  }
+  const before = replayW(c, baseLog);
+  let progress = before.progress;
+  let log = before.log;
+
+  if (x.action) {
+    const action = cleanWLog([x.action])[0];
+    if (!action) return { ok: false, error: "That move isn't allowed." };
+    if (action.t === "hint") {
+      if (progress.status !== "playing" || progress.hints >= MAX_HINTS || progress.stage > 5) return { ok: false, error: "No more hints for this case." };
+      const n = progress.hints + 1;
+      if (hintUsesAllowance(n)) {
+        const spent = await spendHint(me.id, { game: "daily", item: hintItem, step: n - 1 });
+        if (!spent.ok) return { ok: false, error: spent.error };
+      }
+    }
+    const next = replayW(c, [...log, action]);
+    if (next.log.length === log.length) {
+      if (action.t === "w" && action.k === "ask") return { ok: false, error: "Not enough time left for that question." };
+      if (action.t === "w" && (action.k === "exam" || action.k === "test")) return { ok: false, error: "You have used all your picks here." };
+      return { ok: false, error: "That move isn't allowed now." };
+    }
+    progress = next.progress;
+    log = next.log;
+  }
+
+  const justFinished = before.progress.status === "playing" && progress.status !== "playing";
+  const cols = classicColumns(c, progress);
+  const xp = justFinished ? xpFor(mode, cols.score) : 0;
+  // Nothing is saved until the first work-up move, so loading alone leaves an older clue game untouched.
+  if (stored && x.action) await saveRow({ userId: me.id, mode, day: x.rowDay, caseId: c.id, log, ...cols, justFinished, xp });
+  const xpSaved = await payXp(me.id, { justFinished, mode, solved: progress.status === "solved", xp, day: x.day });
+  const m = await meta(me.id, x.day, stored, mode === "daily" && progress.status !== "playing");
+  return { ok: true, view: classicOfWorkup(c, progress, mode, me.admin, x.isAi), workup: buildWorkupView(c, progress), meta: m, log, justFinished, xp, xpSaved };
 }
 
 /**
