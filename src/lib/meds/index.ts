@@ -1,9 +1,10 @@
 import { ANTIDEPRESSANTS } from "./antidepressants";
 import { ANTIPSYCHOTICS } from "./antipsychotics";
 import { OTHERS, SLEEP_ANXIETY, STABILISERS } from "./others";
+import { PSYCHOLOGIST } from "./psychologist";
 import type { Med, MedGroup } from "./types";
 
-export const MEDS: Med[] = [...ANTIDEPRESSANTS, ...ANTIPSYCHOTICS, ...STABILISERS, ...SLEEP_ANXIETY, ...OTHERS];
+export const MEDS: Med[] = [...ANTIDEPRESSANTS, ...ANTIPSYCHOTICS, ...STABILISERS, ...SLEEP_ANXIETY, ...OTHERS].map((m) => (PSYCHOLOGIST[m.id] ? { ...m, psychologist: PSYCHOLOGIST[m.id] } : m));
 export const GROUPS: MedGroup[] = ["Antidepressants", "Antipsychotics", "Mood stabilisers", "Anxiety and sleep", "ADHD, dementia and addiction", "Side-effect medicines"];
 
 export function medById(id: string): Med | undefined {

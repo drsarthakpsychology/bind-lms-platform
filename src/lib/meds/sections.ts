@@ -7,7 +7,7 @@
  */
 import type { Med } from "./types";
 
-export const SECTION_ORDER = ["uses", "doses", "side-effects", "monitoring", "interactions", "warnings", "groups", "stopping", "how-it-works"] as const;
+export const SECTION_ORDER = ["uses", "doses", "side-effects", "monitoring", "interactions", "warnings", "groups", "stopping", "psychologist", "how-it-works"] as const;
 export type SectionId = (typeof SECTION_ORDER)[number];
 
 /** The anchor of the last section, so other pages can link to /practice/medicines/<id>#how-it-works. */
@@ -49,6 +49,7 @@ export const SECTION_NAMES: Record<SectionId, string> = {
   warnings: "Serious: act the same day",
   groups: "Special groups",
   stopping: "Switching and stopping",
+  psychologist: "For the psychologist",
   "how-it-works": "How it works",
 };
 
@@ -61,9 +62,16 @@ export function washoutLine(hl: string): string {
 }
 
 /** The sections one medicine's page shows, in order (empty ones are left out). Shared by the website page and the app. */
-export function shownSections(med: Pick<Med, "interactions" | "tell">, opts: { hasMechanism: boolean; visuals: number; halfLife: boolean }): SectionId[] {
+export function shownSections(med: Pick<Med, "interactions" | "tell" | "psychologist">, opts: { hasMechanism: boolean; visuals: number; halfLife: boolean }): SectionId[] {
   const tell = splitTell(med);
   const hasHow = opts.hasMechanism || opts.visuals > 0;
   const hasStopping = Boolean(tell.stopping.length || opts.halfLife);
-  return ["uses", "doses", "side-effects", "monitoring", ...(med.interactions.length ? (["interactions"] as const) : []), "warnings", "groups", ...(hasStopping ? (["stopping"] as const) : []), ...(hasHow ? (["how-it-works"] as const) : [])];
+  return ["uses", "doses", "side-effects", "monitoring", ...(med.interactions.length ? (["interactions"] as const) : []), "warnings", "groups", ...(hasStopping ? (["stopping"] as const) : []), ...(med.psychologist ? (["psychologist"] as const) : []), ...(hasHow ? (["how-it-works"] as const) : [])];
 }
+
+/** The three short lists of "For the psychologist", with the headings both the website and the app show. */
+export const PSYCHOLOGIST_PARTS = [
+  { key: "notice", title: "What you may notice" },
+  { key: "escalate", title: "Raise the same day, or get emergency care where marked" },
+  { key: "family", title: "What to tell the patient and family" },
+] as const;

@@ -108,7 +108,7 @@ function sectionsOf(n: QuickNote): { facts: QuickNoteView["facts"]; sections: (Q
       };
     case "assessment":
       return {
-        facts: [{ label: "Measures", value: n.measures }, ...(n.facts ?? [])],
+        facts: [{ label: n.measuresLabel ?? "Measures", value: n.measures }, ...(n.facts ?? [])],
         sections: [
           ...(n.tables ?? []).map((t) => tableSec(t.title, t.table)),
           ...(n.sections ?? []).map((s) => sec(s.title, s.steps ? { steps: s.points } : { bullets: s.points })),
@@ -160,8 +160,16 @@ export function linksOf(n: QuickNote): { deeper: QuickLink[]; practise: QuickLin
   return { deeper, practise };
 }
 
+/** The extra bedside sections and the worked example every type can carry. */
+function extrasOf(n: QuickNote): (QuickSection | null)[] {
+  const more = (n.more ?? []).map((x) => sec(x.title, { ...(x.points?.length ? (x.steps ? { steps: x.points } : { bullets: x.points }) : {}), ...(x.pairs?.length ? { pairs: x.pairs } : {}), ...(x.table ? { table: x.table } : {}) }));
+  const ex = n.example ? sec(`Worked example: ${n.example.title}`, { steps: n.example.lines }) : null;
+  return [...more, ex];
+}
+
 export function quickNoteView(n: QuickNote): QuickNoteView {
   const s = sectionsOf(n);
+  s.sections.push(...extrasOf(n));
   const { deeper, practise } = linksOf(n);
   return {
     id: n.id,

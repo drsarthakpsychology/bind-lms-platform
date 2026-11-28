@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, BookOpen, Check, CircleStop, ClipboardCheck, Microscope, Pill, Shuffle, Syringe, Users } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, BookOpen, Check, CircleStop, ClipboardCheck, Eye, Microscope, Pill, Shuffle, Syringe, Users } from "lucide-react";
 import type { Med } from "@/lib/meds/types";
 import type { Mechanism } from "@/lib/meds/mechanisms";
 import type { MedVisual } from "@/lib/meds/visuals";
-import { HOW_IT_WORKS, splitTell, type SectionId } from "@/lib/meds/sections";
+import { HOW_IT_WORKS, PSYCHOLOGIST_PARTS, splitTell, type SectionId } from "@/lib/meds/sections";
 import { MedicineSketches } from "./medicine-visuals";
 import { cn } from "@/lib/utils";
 import { backLinkClass } from "@/components/design-system/back-link";
@@ -238,6 +238,19 @@ export function MedicineView({ med, related, mech, visuals = [], half = null, st
               {tell.stopping.map((u) => <li key={u}>{u}</li>)}
               {half ? <li>Half-life {half.hl}. After the last dose, levels take about 4 to 5 half-lives to wash out.</li> : null}
             </ul>
+          </Box>
+        ) : null}
+        {/* 9. For the psychologist */}
+        {med.psychologist ? (
+          <Box id="psychologist" icon={<Eye className="size-4" aria-hidden />} title="For the psychologist">
+            <div className="space-y-3">
+              {PSYCHOLOGIST_PARTS.map((p) => (
+                <div key={p.key}>
+                  <h3 className="text-sm font-semibold">{p.title}</h3>
+                  <ul className="mt-1 list-disc space-y-1 pl-5">{med.psychologist![p.key].map((u) => <li key={u}>{u}</li>)}</ul>
+                </div>
+              ))}
+            </div>
           </Box>
         ) : null}
       </div>

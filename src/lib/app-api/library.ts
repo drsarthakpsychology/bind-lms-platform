@@ -3,7 +3,7 @@ import { GROUPS, MEDS, medById, medIndex, searchMeds, type Med } from "@/lib/med
 import { mechanismOf } from "@/lib/meds/mechanisms";
 import { halfLifeOf, medVisuals } from "@/lib/meds/visuals";
 import { medicineDiagrams } from "@/lib/meds/diagrams";
-import { DOSE_NOTE, SECTION_NAMES, shownSections, splitTell, washoutLine } from "@/lib/meds/sections";
+import { DOSE_NOTE, PSYCHOLOGIST_PARTS, SECTION_NAMES, shownSections, splitTell, washoutLine } from "@/lib/meds/sections";
 import { medicineStudyLink } from "@/lib/meds/study-access";
 import { compareDrugs, drugDetail, drugFromSlug, drugList, mechanismIndex, searchDrugs } from "@/lib/psychopharm/store";
 import { getPublishedMedicationDocument } from "@/lib/psychopharm/published-doc";
@@ -75,6 +75,10 @@ export async function medicinePage(id: string): Promise<MedicinePage | null> {
         return { id: sid, title: t[sid], points: med.groups.map((g) => `${g.label}: ${g.text}`), facts: med.groups };
       case "stopping":
         return { id: sid, title: t[sid], points: [...tell.stopping, ...(half ? [washoutLine(half.hl)] : [])] };
+      case "psychologist": {
+        const parts = PSYCHOLOGIST_PARTS.map((p) => ({ title: p.title, points: med.psychologist?.[p.key] ?? [] }));
+        return { id: sid, title: t[sid], points: parts.flatMap((p) => p.points.map((x) => `${p.title}: ${x}`)), parts };
+      }
       case "how-it-works":
         return {
           id: sid,

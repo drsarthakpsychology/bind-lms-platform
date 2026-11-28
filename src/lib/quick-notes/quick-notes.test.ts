@@ -8,22 +8,43 @@ import { NOTES } from "@/lib/learn/notes";
 import { MEDS } from "@/lib/meds";
 import { DISORDERS } from "@/lib/reference/disorders";
 import { MODULES } from "@/lib/study";
-import { QUICK_ID, QUICK_NOTES, CRITERIA_SOURCE_LINE, quickNoteById, quickNotesForModule, REPLACED_SLUGS } from "./index";
+import { FIRST_40, QUICK_ID, QUICK_NOTES, CRITERIA_SOURCE_LINE, quickNoteById, quickNotesForModule, REPLACED_SLUGS } from "./index";
 import { quickNoteText, quickNoteView } from "./view";
 
 const views = QUICK_NOTES.map((n) => ({ n, v: quickNoteView(n) }));
 
 describe("Quick Notes data", () => {
-  it("has the first 40 notes, ADHD first, with unique typed ids", () => {
-    expect(QUICK_NOTES).toHaveLength(40);
+  it("has the first 40 notes, ADHD first, then the bedside library, with unique typed ids", () => {
+    expect(QUICK_NOTES.length).toBeGreaterThanOrEqual(90);
     expect(QUICK_NOTES[0].id).toBe("criteria-adhd");
-    expect(new Set(QUICK_NOTES.map((n) => n.id)).size).toBe(40);
+    expect(QUICK_NOTES.slice(0, 40).map((n) => n.id)).toEqual(FIRST_40);
+    expect(new Set(QUICK_NOTES.map((n) => n.id)).size).toBe(QUICK_NOTES.length);
     for (const n of QUICK_NOTES) {
       expect(QUICK_ID.test(n.id), n.id).toBe(true);
       expect(n.id.startsWith(n.type === "distinction" ? "compare-" : n.type === "differential" ? "diff-" : n.type === "assessment" ? "assess-" : `${n.type}-`), n.id).toBe(true);
     }
     // Old summary ids never look like typed ids, so one address can open either.
     for (const n of NOTES) expect(QUICK_ID.test(n.id), n.id).toBe(false);
+  });
+
+  it("every one of the first 40 has bedside depth: an extra section and a worked example", () => {
+    for (const id of FIRST_40) {
+      const n = quickNoteById(id)!;
+      expect(n.more?.length ?? 0, id).toBeGreaterThan(0);
+      expect(n.example?.lines.length ?? 0, id).toBeGreaterThanOrEqual(3);
+      const v = quickNoteView(n);
+      expect(v.sections.some((s) => s.title.startsWith("Worked example: ")), id).toBe(true);
+    }
+  });
+
+  it("the bedside library covers scales, scripts, testing, law, crisis, culture and therapy skills", () => {
+    const ids = new Set(QUICK_NOTES.map((n) => n.id));
+    for (const id of ["assess-phq9", "assess-gad7", "assess-hamd", "assess-ymrs", "assess-bprs", "assess-mmse-moca", "assess-ybocs", "assess-audit", "assess-ciwa", "assess-cssrs", "assess-iq-india", "assess-projective", "assess-child", "assess-report-writing", "assess-case-presentation", "assess-law-mhca", "assess-law-pocso", "assess-law-rpwd", "assess-law-consent", "assess-law-confidentiality", "assess-crisis-suicidal", "assess-culture-dhat", "assess-culture-possession", "therapy-behavioural-activation", "therapy-thought-records", "therapy-problem-solving", "therapy-sleep", "therapy-dbt-distress", "therapy-psychoed-schizophrenia"]) expect(ids.has(id), id).toBe(true);
+    expect(QUICK_NOTES.filter((n) => n.topic === "law").length).toBeGreaterThanOrEqual(5);
+    // Crisis notes give the national numbers.
+    const crisis = quickNoteText(quickNoteView(quickNoteById("assess-crisis-suicidal")!)).join(" ");
+    expect(crisis).toMatch(/14416/);
+    expect(crisis).toMatch(/112/);
   });
 
   it("every note names its sources and who checked it", () => {

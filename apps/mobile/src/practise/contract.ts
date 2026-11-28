@@ -34,7 +34,7 @@ export type MedicineList = {
 };
 
 /** A medicine page section id, in page order. */
-export type MedSectionId = "uses" | "doses" | "side-effects" | "monitoring" | "interactions" | "warnings" | "groups" | "stopping" | "how-it-works";
+export type MedSectionId = "uses" | "doses" | "side-effects" | "monitoring" | "interactions" | "warnings" | "groups" | "stopping" | "psychologist" | "how-it-works";
 
 export type MedDose = {
   amount: string;
@@ -73,6 +73,8 @@ export type MedSection =
   /** The one coloured band on the page: serious effects and "stop if" signs. */
   | { id: "warnings"; title: string; points: string[]; tone: "alert" }
   | { id: "groups"; title: string; points: string[]; facts: { label: string; text: string }[] }
+  /** What a psychologist should notice, raise the same day, and tell the family. `points` is all three, labelled, for older app builds. */
+  | { id: "psychologist"; title: string; points: string[]; parts: { title: string; points: string[] }[] }
   /** Always last. `targets[].action` is shown in the clinician view only. */
   | { id: "how-it-works"; title: string; points: string[]; plain: string | null; targets: { target: string; action: string; effect: string }[]; diagrams: MedDiagram[] };
 

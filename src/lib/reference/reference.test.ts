@@ -4,6 +4,7 @@ vi.mock("server-only", () => ({}));
 
 import { referenceHref, referenceSlug } from "./href";
 import { DISORDERS } from "./disorders";
+import { DISORDER_DEPTH } from "./disorder-depth";
 
 describe("referenceHref", () => {
   it("makes a clean link for any topic or diagnosis", () => {
@@ -27,6 +28,21 @@ describe("disorders data", () => {
       expect(x.lookAlikes.length).toBeGreaterThan(0);
       expect(x.firstLine.length).toBeGreaterThan(0);
     }
+  });
+  it("every disorder has the deeper half: course, how common, assessment, the psychologist's part, outlook and a case", () => {
+    
+    for (const x of DISORDERS) {
+      const d = x.deep;
+      expect(d, x.slug).toBeTruthy();
+      if (!d) continue;
+      for (const s of [d.course, d.epidemiology, d.prognosis, d.case]) expect(s.trim().length, x.slug).toBeGreaterThan(20);
+      expect(d.assessment.length, x.slug).toBeGreaterThan(0);
+      expect(d.psychologist.length, x.slug).toBeGreaterThan(0);
+      const text = JSON.stringify(d);
+      expect(/[\u2013\u2014]/.test(text), `${x.slug} dash`).toBe(false);
+      expect(/stahl|kaplan|sadock|maudsley|page \d|\b(neet|ugc|cuet)\b/i.test(text), `${x.slug} book or exam name`).toBe(false);
+    }
+    for (const slug of Object.keys(DISORDER_DEPTH)) expect(DISORDERS.some((x) => x.slug === slug), slug).toBe(true);
   });
   it("look-alike links point at real entries", () => {
     const slugs = new Set(DISORDERS.map((x) => x.slug));

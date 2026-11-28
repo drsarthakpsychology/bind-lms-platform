@@ -266,8 +266,11 @@ export type RefIndexItem = { slug: string; label: string; kind: RefKind; summary
 /** GET /library/terms */
 export type RefIndex = { items: RefIndexItem[] };
 export type RefLookAlike = { name: string; tell: string; slug: string | null };
+/** The deeper half of a disorder card (optional: older servers do not send it). */
+export type RefDeep = { course: string; epidemiology: string; assessment: string[]; psychologist: string[]; prognosis: string; case: string };
+
 export type RefEntry =
-  | { kind: "disorder"; slug: string; label: string; summary: string; chapter: string; aka: string[]; core: string; features: string[]; criteria: string[]; duration: string; lookAlikes: RefLookAlike[]; firstLine: string[]; noteId: string | null }
+  | { kind: "disorder"; slug: string; label: string; summary: string; chapter: string; aka: string[]; core: string; features: string[]; criteria: string[]; duration: string; lookAlikes: RefLookAlike[]; firstLine: string[]; noteId: string | null; deep?: RefDeep | null }
   | { kind: "medicine"; slug: string; label: string; summary: string; cls: string; plain: string | null; mechanism: string | null; uses: string[]; sideEffects: string[]; monitoring: string[]; medId: string }
   | { kind: "term"; slug: string; label: string; summary: string; means: string; clinical: string | null; why: string | null; mixup: string | null; hook: string | null; area: string | null; sayings: string[]; related: string[] };
 
@@ -283,6 +286,12 @@ export function refIndexView(raw: unknown): RefIndex {
         return { slug: str(r.slug), label, kind: oneOf(r.kind, REF_KINDS, "term"), summary: str(r.summary), aliases: strs(r.aliases), letter: str(r.letter) || label.charAt(0).toUpperCase() };
       }),
   };
+}
+
+function refDeep(raw: unknown): RefDeep | null {
+  const x = obj(raw);
+  const out: RefDeep = { course: str(x.course), epidemiology: str(x.epidemiology), assessment: strs(x.assessment), psychologist: strs(x.psychologist), prognosis: str(x.prognosis), case: str(x.case) };
+  return out.course || out.assessment.length || out.case ? out : null;
 }
 
 /** GET /library/terms/:slug answers { v, entry }; the entry is the website's RefEntry. */
@@ -311,6 +320,7 @@ export function refEntryView(raw: unknown): RefEntry | null {
         .map((l) => ({ name: str(l.name), tell: str(l.tell), slug: strOrNull(l.slug) })),
       firstLine: strs(d.firstLine),
       noteId: strOrNull(d.noteId),
+      deep: refDeep(d.deep),
     };
   }
   if (e.kind === "medicine") {

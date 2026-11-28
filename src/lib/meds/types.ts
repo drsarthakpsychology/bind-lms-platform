@@ -20,6 +20,8 @@ export type Dose = {
   watch?: string[];
 };
 
+import type { PsychologistView } from "./psychologist";
+
 export type Med = {
   id: string;
   name: string;
@@ -44,4 +46,6 @@ export type Med = {
   groups: { label: string; text: string }[];
   tell: string[];
   related: string[];
+  /** What a psychologist should notice, raise and explain (./psychologist). Optional. */
+  psychologist?: PsychologistView;
 };

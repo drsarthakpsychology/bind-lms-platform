@@ -42,4 +42,21 @@ describe("medicine reference", () => {
     }
     expect(Object.keys(MECHANISMS).every((id) => MEDS.some((m) => m.id === id))).toBe(true);
   });
+  it("every medicine says what a psychologist should notice, raise the same day and tell the family, in plain words", () => {
+    for (const m of MEDS) {
+      const p = m.psychologist;
+      expect(p, m.id).toBeTruthy();
+      if (!p) continue;
+      for (const k of ["notice", "escalate", "family"] as const) {
+        expect(p[k].length, `${m.id} ${k}`).toBeGreaterThan(0);
+        for (const line of p[k]) expect(line.length, `${m.id} ${k}: ${line}`).toBeLessThanOrEqual(k === "escalate" ? 200 : 140);
+      }
+      const text = JSON.stringify(p);
+      expect(/[\u2013\u2014]/.test(text), `${m.id} dash`).toBe(false);
+      // Emergencies are named as such, never left as a vague same-day note.
+      if (m.group === "Antipsychotics") expect(p.escalate.some((l) => /neuroleptic malignant syndrome/.test(l)), `${m.id} NMS`).toBe(true);
+      // A psychologist does not change doses: no dose instructions in this section.
+      expect(/\b\d+\s?mg\b|increase the dose|reduce the dose/i.test(text), `${m.id} dose advice`).toBe(false);
+    }
+  });
 });

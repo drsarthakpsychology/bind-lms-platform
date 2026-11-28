@@ -50,7 +50,17 @@ export type Base = {
   keywords?: string[];
   /** Old Quick reference card slugs this note replaces (their addresses open this note). */
   replaces?: string[];
+  /**
+   * Extra bedside sections after the type's own: what to ask, red flags, how to
+   * explain it. Drawn as ordinary view sections, so older app builds show them.
+   */
+  more?: Extra[];
+  /** A short worked example from the clinic, shown last. */
+  example?: { title: string; lines: string[] };
 };
+
+/** One extra section: bullets, numbered steps, label and value pairs, or a table. */
+export type Extra = { title: string; points?: string[]; steps?: boolean; pairs?: { label: string; value: string }[]; table?: Table };
 
 export type Table = { head: string[]; rows: string[][] };
 
@@ -138,6 +148,8 @@ export type PharmPoint = Base & {
 export type Assessment = Base & {
   type: "assessment";
   measures: string;
+  /** The label for `measures` in the top strip, when "Measures" does not fit (guides, law, scripts). */
+  measuresLabel?: string;
   whoFills?: "self" | "clinician" | "informant" | "mixed";
   facts?: { label: string; value: string }[];
   tables?: { title: string; table: Table }[];

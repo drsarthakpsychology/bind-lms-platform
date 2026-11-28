@@ -259,6 +259,33 @@ export function EntryBody({ e, labelOf, onOpen, extra }: { e: RefEntry; labelOf:
               <Bullets items={e.firstLine} render={rich} />
             </Block>
           ) : null}
+          {e.deep ? (
+            <>
+              <Block title="Course and outlook" testID="ref-course">
+                <Bullets items={[e.deep.course, e.deep.prognosis].filter(Boolean)} render={rich} />
+              </Block>
+              {e.deep.epidemiology ? (
+                <Block title="How common">
+                  <T v="reading">{e.deep.epidemiology}</T>
+                </Block>
+              ) : null}
+              {e.deep.assessment.length ? (
+                <Block title="Assessing it" testID="ref-assessing">
+                  <Bullets items={e.deep.assessment} render={rich} />
+                </Block>
+              ) : null}
+              {e.deep.psychologist.length ? (
+                <Block title="The psychologist's part" testID="ref-psychologist">
+                  <Bullets items={e.deep.psychologist} render={rich} />
+                </Block>
+              ) : null}
+              {e.deep.case ? (
+                <Block title="A case" testID="ref-case">
+                  <T v="reading">{e.deep.case}</T>
+                </Block>
+              ) : null}
+            </>
+          ) : null}
           <View style={{ gap: space[2] }}>
             <Label>Go deeper</Label>
             <LinkCard

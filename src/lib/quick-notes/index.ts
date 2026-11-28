@@ -9,6 +9,13 @@ import { PHARM } from "./notes/pharm";
 import { ASSESSMENTS } from "./notes/assessment";
 import { THERAPIES } from "./notes/therapy";
 import { THEORIES } from "./notes/theory";
+import { DEEPEN } from "./notes/deepen";
+import { SCRIPTS } from "./notes/scripts";
+import { SCALES } from "./notes/scales";
+import { TESTING } from "./notes/testing";
+import { LAW_NOTES } from "./notes/law";
+import { CRISIS_CULTURE } from "./notes/crisis-culture";
+import { THERAPIES_MORE } from "./notes/therapy-more";
 import { QUICK_ID, type QuickNote } from "./types";
 
 export * from "./types";
@@ -23,10 +30,21 @@ const ORDER = [
   "theory-defences", "theory-development", "theory-learning",
 ];
 
-const ALL: QuickNote[] = [...CRITERIA_A, ...CRITERIA_B, ...DISTINCTIONS, ...DIFFERENTIALS, ...PHARM, ...ASSESSMENTS, ...THERAPIES, ...THEORIES];
+/** The bedside library added after the first 40: scripts, scales, testing, law, crisis, culture, therapy skills. */
+const MORE: QuickNote[] = [...SCRIPTS, ...SCALES, ...TESTING, ...LAW_NOTES, ...CRISIS_CULTURE, ...THERAPIES_MORE];
+export const FIRST_40 = ORDER;
+
+/** Each note with its bedside depth (./notes/deepen) merged on. */
+function deepen(n: QuickNote): QuickNote {
+  const d = DEEPEN[n.id];
+  if (!d) return n;
+  return { ...n, more: [...(n.more ?? []), ...d.more], example: n.example ?? d.example, keywords: [...(n.keywords ?? []), ...(d.keywords ?? [])] };
+}
+
+const ALL: QuickNote[] = [...CRITERIA_A, ...CRITERIA_B, ...DISTINCTIONS, ...DIFFERENTIALS, ...PHARM, ...ASSESSMENTS, ...THERAPIES, ...THEORIES, ...MORE].map(deepen);
 const BY_ID = new Map(ALL.map((n) => [n.id, n]));
 
-export const QUICK_NOTES: QuickNote[] = ORDER.map((id) => BY_ID.get(id)).filter((n): n is QuickNote => !!n);
+export const QUICK_NOTES: QuickNote[] = [...ORDER, ...MORE.map((n) => n.id)].map((id) => BY_ID.get(id)).filter((n): n is QuickNote => !!n);
 
 export function quickNoteById(id: string): QuickNote | undefined {
   return QUICK_ID.test(id) ? BY_ID.get(id) : undefined;

@@ -11,6 +11,8 @@
  * as tappable words inside lessons.
  */
 
+import { DISORDER_DEPTH, type DisorderDepth } from "./disorder-depth";
+
 export type LookAlike = { name: string; tell: string; slug?: string };
 
 export type DisorderRef = {
@@ -29,6 +31,8 @@ export type DisorderRef = {
   /** /study/notes/<id> for the deep version. */
   noteId?: string;
   keywords?: string[];
+  /** Course, how common, assessment, the psychologist's part, outlook and a short case (./disorder-depth). */
+  deep?: DisorderDepth;
 };
 
 const d = (x: DisorderRef) => x;
@@ -839,3 +843,9 @@ export const DISORDERS: DisorderRef[] = [
     noteId: "how-patients-talk",
   }),
 ];
+
+// The deeper half of each card lives in ./disorder-depth, keyed by slug.
+for (const x of DISORDERS) {
+  const deep = DISORDER_DEPTH[x.slug];
+  if (deep) x.deep = deep;
+}

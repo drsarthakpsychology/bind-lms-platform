@@ -1,0 +1,88 @@
+import type { PrepQuestion } from "@/lib/prep/types";
+import { qx } from "./_qbx1";
+
+const q = qx("ethics-law", "eth-v1", "ethics-law");
+
+/** Ethics and law v1: case vignettes on MHCA 2017, POCSO, RPwD, consent and confidentiality in the Indian clinic. */
+export const QUESTIONS: PrepQuestion[] = [
+  q.mcq(
+    1,
+    "case-vignette-pocso",
+    2,
+    "MSN",
+    "Riya, 15, tells the trainee psychologist in a school counselling session that her uncle has been touching her at night. Her mother, who is waiting outside, later begs the trainee not to tell anyone 'for the family's honour'. What must the trainee do?",
+    ["Respect the mother's wish, since she is the guardian", "Wait for Riya to turn 18 and decide herself", "Ask the uncle for his side before acting", "Report to the police without delay"],
+    3,
+    "Under the POCSO Act anyone who knows of sexual abuse of a child must report it to the police or the special juvenile police unit, and not reporting is itself an offence; the family cannot waive this. The guardian's wish does not override the legal duty. Waiting leaves the child at risk. Confronting the alleged abuser can endanger the child and harm the case.",
+  ),
+  q.mcq(
+    2,
+    "case-vignette-mhca",
+    2,
+    "MSN",
+    "Kavita, 26, is brought to emergency after swallowing her mother's tablets. She is now medically stable and frightened, asking whether the police will arrest her. Under the Mental Healthcare Act 2017, the correct answer is:",
+    ["Yes, attempted suicide is still a crime", "Only if she attempts again", "No; she is presumed to be under severe stress", "Only if her family files a complaint with police"],
+    2,
+    "The MHCA presumes that a person who attempts suicide is under severe stress and is not to be tried and punished, and the government must offer care and rehabilitation. Saying it is still a crime is wrong and may stop her seeking help. Whether she attempts again or the family complains does not change this protection.",
+  ),
+  q.mcq(
+    3,
+    "case-vignette-capacity",
+    3,
+    "MSN",
+    "Mr Joshi, 58, with diabetes and depression, refuses a recommended blood test. He explains the test, its purpose and what may happen if he refuses, and says he would rather wait a month. His son wants the psychologist to 'make him agree'. What is correct?",
+    ["He has capacity here, so his refusal stands", "The son can consent on his behalf", "Depression means he lacks capacity", "The test should be done without telling him"],
+    0,
+    "He understands the information, weighs the consequences and communicates a choice, so he has capacity for this decision, and his refusal must be respected while the team keeps talking with him. A family member cannot consent for an adult with capacity. A diagnosis of depression does not by itself remove capacity. Doing a test without consent is assault.",
+  ),
+  q.mcq(
+    4,
+    "case-vignette-confidentiality",
+    3,
+    "MSN",
+    "During a session, Vivek, 30, says calmly that he has bought a knife and will kill his former business partner on Sunday. He names the partner. He refuses any help. What should the trainee do first?",
+    ["Keep it confidential, as therapy always requires", "Tell the supervisor and psychiatrist at once", "Wait to see if he repeats it next week", "Post a warning about him on a staff group"],
+    1,
+    "A specific threat to a named person with means and a date is a serious risk to life, one of the clear limits of confidentiality; the trainee informs the supervisor and treating psychiatrist at once so that protective steps follow. Keeping it secret puts a life at risk. Waiting a week may be too late. Posting on a staff group shares far more than needed, with the wrong people.",
+  ),
+  q.mcq(
+    5,
+    "case-vignette-consent",
+    2,
+    "MSN",
+    "A trainee in a Pune child clinic wants to video record a therapy session with Tanvi, 16, who has social anxiety, to show her supervisor. Which consent is needed?",
+    ["Only the teenager's spoken agreement", "Only the parent's written consent, nothing else", "Parent's written consent and the teen's assent", "No consent, since it is for teaching"],
+    2,
+    "A person under 18 cannot legally consent alone, so a parent or guardian gives written consent and the teenager gives assent, with a clear explanation of who will see the recording. The teenager's agreement alone is not enough legally. The parent's consent without the teenager's assent ignores the young person's say. Teaching use always needs consent.",
+  ),
+  q.mcq(
+    6,
+    "case-vignette-rpwd",
+    2,
+    "MSN",
+    "Parents of Ishaan, 12, who has a specific learning disability confirmed on testing, ask how he can get extra time in board exams. The most accurate advice is:",
+    ["Learning disabilities are not covered by any law", "Any psychologist's letter is enough for all boards", "He must first be shown to have an IQ below 70", "A disability certificate under the RPwD Act"],
+    3,
+    "Specific learning disabilities are listed under the RPwD Act 2016, and a certificate from the authorised medical board, with the school, supports accommodations such as extra time as each board allows. Saying no law covers it is wrong. A single psychologist's letter may not meet board rules. Low IQ is not part of a learning disability; average ability is expected.",
+  ),
+  q.mcq(
+    7,
+    "case-vignette-advance-directive",
+    3,
+    "MSN",
+    "Anjali, 29, with bipolar disorder, is now well. She wants to say in advance that, if she becomes manic again, her sister should be the one to help with decisions and she does not want a certain medicine that once harmed her. Under the MHCA she can:",
+    ["Make an advance directive naming her sister", "Do nothing; only the psychiatrist decides during illness", "Ask the court for guardianship of herself", "Make a verbal request that is binding on everyone"],
+    0,
+    "The MHCA allows an adult with capacity to make an advance directive about how she wishes to be treated, or not, and to appoint a nominated representative to support decisions when capacity is lost. Saying only the psychiatrist decides ignores these rights. Guardianship of oneself is not a mechanism. A verbal request is not the formal advance directive the Act describes.",
+  ),
+  q.mcq(
+    8,
+    "case-vignette-dv",
+    3,
+    "MSN",
+    "Farida, 35, attends with her husband, who answers every question for her. When seen alone she has bruises on her arms and says he hits her when drunk. She does not want to leave home now. The best response is:",
+    ["Insist firmly that she leaves home today itself", "Call her husband in and confront him now", "Believe her, plan safety, explain legal help", "Record nothing so that he cannot find out"],
+    2,
+    "Believing her, planning for safety and explaining legal help under the domestic violence law (protection officer, helpline 181, One Stop Centres) respects her choice and pace. Insisting she leaves can raise danger and push her away. Confronting the husband can trigger more violence. Records should be kept accurately and securely, as they may help her later.",
+  ),
+];
