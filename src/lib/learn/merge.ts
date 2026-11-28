@@ -18,12 +18,26 @@ function maxMap(a: Record<string, number>, b: Record<string, number>): Record<st
   return out;
 }
 
+/**
+ * The streak of two copies: the one that showed up on the later day wins (a
+ * streak repair moves lastDay forward, and a stale device saving an older
+ * copy must not undo it); on the same day, the larger count. The best ever
+ * streak never goes down.
+ */
+export function mergeStreak(a: LearnState["streak"], b: LearnState["streak"]): LearnState["streak"] {
+  const da = a.lastDay ?? "";
+  const dbDay = b.lastDay ?? "";
+  const win = da > dbDay ? a : dbDay > da ? b : a.count >= b.count ? a : b;
+  return { ...win, best: Math.max(a.best, b.best, win.count) };
+}
+
 /** Keep the winner, but never lose reading ticks, study time or test results recorded on the other copy. */
 export function mergeCopies(win: LearnState, other: LearnState): LearnState {
   const acts = { ...other.study.acts };
   for (const [m, v] of Object.entries(win.study.acts)) acts[m] = { ...(acts[m] ?? {}), ...v };
   return {
     ...win,
+    streak: mergeStreak(win.streak, other.streak),
     notesRead: { ...other.notesRead, ...win.notesRead },
     lab: { ...other.lab, ...win.lab },
     study: {
@@ -55,5 +69,6 @@ export function aheadOf(a: LearnState, b: LearnState): boolean {
   const lb = b.study.last;
   if (la && (!lb || la.module !== lb.module || la.section !== lb.section)) return true;
   if (a.dailyGoal !== b.dailyGoal) return true;
+  if ((a.streak.lastDay ?? "") > (b.streak.lastDay ?? "")) return true;
   return false;
 }
