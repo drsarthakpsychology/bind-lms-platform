@@ -809,13 +809,28 @@
   transition: opacity 0.25s ease;
 }
 
-.plms-player:hover .plms-player-controls,
-.plms-player:focus-within .plms-player-controls,
 .plms-player.is-paused .plms-player-controls,
-.plms-player.is-touching .plms-player-controls,
+.plms-player.is-touch-shown .plms-player-controls,
 .plms-player.is-error .plms-player-controls {
   opacity: 1;
   pointer-events: auto;
+}
+/* Mouse screens: hover or focus brings the bar up (unchanged desktop feel). */
+@media (hover: hover) {
+  .plms-player:hover .plms-player-controls,
+  .plms-player:focus-within .plms-player-controls {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+/* Phones: iOS keeps :hover and focus stuck after a tap, so only a keyboard
+   focus pins the bar; otherwise a tap shows it and it fades after a few
+   seconds while playing (video-player.tsx, is-touch-shown). */
+@media (hover: none) {
+  .plms-player:has(:focus-visible) .plms-player-controls {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

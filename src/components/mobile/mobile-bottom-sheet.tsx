@@ -34,6 +34,7 @@ export function MobileBottomSheet({
   children,
   footer,
   className,
+  container,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -42,6 +43,8 @@ export function MobileBottomSheet({
   children?: React.ReactNode;
   footer?: React.ReactNode;
   className?: string;
+  /** Where to draw the sheet (default: the page body). See SheetContent. */
+  container?: HTMLElement | null;
 }) {
   // Drag state lives here (the SheetContent ref is the whole panel).
   const contentRef = React.useRef<HTMLDivElement>(null);
@@ -91,6 +94,7 @@ export function MobileBottomSheet({
       <SheetContent
         ref={contentRef}
         side="bottom"
+        container={container}
         className={cn(
           // Rises in 300 ms, leaves in 200 ms (the 500 ms default felt slow on a phone).
           // The iOS sheet curve on the way up, a short ease-in on the way down; the same curve eases a released drag back.
