@@ -55,8 +55,12 @@ export function answersNeedingNotice(
 export type EmailDecision = "wait" | "email" | "opened" | "done";
 
 /** What to do with one recorded notice right now. */
+/** A claim older than this was left by a run that died before finishing: the email may be tried again. */
+export const CLAIM_STALE_MS = 10 * 60_000;
+
 export function emailDecision(f: FollowupRow, openedAt: string | null, now: number): EmailDecision {
-  if (f.emailed_at || f.email_claimed_at || f.email_status) return "done";
+  if (f.emailed_at || f.email_status) return "done";
+  if (f.email_claimed_at && now - new Date(f.email_claimed_at).getTime() < CLAIM_STALE_MS) return "done";
   if (!f.notification_id) return "done"; // a merged answer: the first notice carries the email
   if (openedAt) return "opened";
   const sent = new Date(f.notified_at).getTime();

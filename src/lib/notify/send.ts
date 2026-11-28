@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/server";
 import { logEmailSend, sendResendEmail } from "@/lib/auth/roster";
 import { htmlToPlain, richToEmailHtml, sanitizeRich } from "@/lib/email/rich-html";
@@ -6,6 +7,9 @@ import { isQuotaStop } from "@/lib/email/pace";
 import { appUrl } from "@/lib/app-url";
 import { queuePush } from "@/lib/app-api/push";
 import { sandboxRecipients } from "@/lib/test-mode/server";
+import { SKIPPED_BOUNCED, isSuppressed, suppressedAddresses } from "@/lib/email/suppress";
+import { dailyEmailLimit } from "@/lib/certificates/email-plan";
+import { emailsSentToday } from "@/lib/certificates/server";
 
 export type NotifyInput = {
   userIds: string[];
@@ -16,7 +20,19 @@ export type NotifyInput = {
   sentBy: string | null;
   /** Also send it as an email (the owner's choice each time). */
   alsoEmail?: boolean;
+  /**
+   * A fixed batch id (e.g. from batchIdFor("standing:2026-11-28")) for sends
+   * a scheduled job may repeat: anyone who already has a notice in this batch
+   * is skipped, so a re-run never gives them a second notice or push.
+   */
+  batchId?: string;
 };
+
+/** A stable uuid for a once-only key, so the same key always gives the same batch. */
+export function batchIdFor(key: string): string {
+  const h = createHash("sha256").update(key).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${((parseInt(h.slice(16, 18), 16) & 0x3f) | 0x80).toString(16)}${h.slice(18, 20)}-${h.slice(20, 32)}`;
+}
 
 export type NotifyReport = {
   error: string | null;
@@ -26,6 +42,8 @@ export type NotifyReport = {
   batchId: string | null;
   /** The database step hasn't been run yet. */
   needsDbStep?: boolean;
+  /** Everyone already had this batch's notice: nothing new was sent. */
+  alreadySent?: boolean;
 };
 
 export const NOTIFY_DB_STEP = "Run the database step 2026_11_admin_redesign.sql first (Supabase → SQL Editor). Until then students can't receive typed notifications.";
@@ -47,10 +65,18 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
   // Test mode: an admin's send reaches only their test student; real sends never reach a test account.
   const allowed = await sandboxRecipients([...new Set(input.userIds)].slice(0, 5000));
   const { data: people } = allowed.length ? await admin.from("profiles").select("id, email, name, status, is_test, role").in("id", allowed) : { data: [] };
-  const targets = (people ?? []).filter((p) => p.status !== "blocked");
+  let targets = (people ?? []).filter((p) => p.status !== "blocked");
   if (!targets.length) return { error: "Pick at least one student.", created: 0, emailed: 0, emailFailed: 0, batchId: null };
 
-  const batchId = crypto.randomUUID();
+  const batchId = input.batchId ?? crypto.randomUUID();
+  if (input.batchId) {
+    // Once per batch: drop anyone who already has this notice (a re-run of a scheduled job).
+    const { data: had, error: hadErr } = await admin.from("notifications").select("user_id").eq("batch_id", batchId).in("user_id", targets.map((p) => p.id as string));
+    if (hadErr) return { error: hadErr.message, created: 0, emailed: 0, emailFailed: 0, batchId };
+    const done = new Set((had ?? []).map((r) => r.user_id as string));
+    targets = targets.filter((p) => !done.has(p.id as string));
+    if (!targets.length) return { error: null, created: 0, emailed: 0, emailFailed: 0, batchId, alreadySent: true };
+  }
   const rows = targets.map((p) => {
     const id = crypto.randomUUID();
     return {
@@ -81,14 +107,23 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
   if (input.alsoEmail && process.env.RESEND_API_KEY) {
     const site = appUrl();
     let stop = false;
+    const bounced = await suppressedAddresses(admin, targets.map((p) => String(p.email ?? "")));
+    // The same daily allowance every VIBHA email shares: past it, the in-app notice still arrives, the email copy does not.
+    let left = Math.max(0, dailyEmailLimit() - (await emailsSentToday(admin).catch(() => 0)));
     for (const p of targets) {
       const email = String(p.email ?? "");
       // Test accounts have no real inbox.
       if (!email || p.is_test) continue;
-      if (stop) {
+      if (isSuppressed(bounced, email)) {
+        emailFailed++;
+        await logEmailSend(admin, { recipient: email, name: (p.name as string | null) ?? null, subject: title, templateId: input.type === "nudge" ? "nudge" : "notification", status: "failed", errorReason: SKIPPED_BOUNCED, sentAt: null, sentBy: input.sentBy, bodyText: text });
+        continue;
+      }
+      if (stop || left <= 0) {
         emailFailed++;
         continue;
       }
+      left--;
       const row = rows.find((r) => r.user_id === p.id)!;
       const link = `${site}${row.href}`;
       const html = richToEmailHtml(`<h2>${title.replace(/</g, "&lt;")}</h2>${clean}<p><a href="${link}">Open it on VIBHA</a></p>`, { preheader: text.slice(0, 120) });
@@ -109,7 +144,7 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
       if (res.ok) emailed++;
       else {
         emailFailed++;
-        if (isQuotaStop(res.error)) stop = true;
+        if (isQuotaStop(res)) stop = true;
       }
     }
   }

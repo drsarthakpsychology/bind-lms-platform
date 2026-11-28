@@ -3,7 +3,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendResendEmail, logEmailSend } from "@/lib/auth/roster";
 import { dailyEmailLimit } from "@/lib/certificates/email-plan";
 import { emailConfigured, emailsSentToday } from "@/lib/certificates/server";
-import { isQuotaStop } from "./pace";
+import { explainFailure, isQuotaStop } from "./pace";
+import { claimRow, claimable, finishRow, recoverStuck, releaseRow, rowSendKey, waitingStatus } from "./claim";
+import { SKIPPED_BOUNCED, isSuppressed, suppressedAddresses } from "./suppress";
 import { escapeHtml, richToEmailHtml, textToHtml } from "./rich-html";
 import { mergeVars, planPersonal, renderMerge, type PersonalTarget } from "./personal-plan";
 import { fillDesigned } from "./designed-html";
@@ -16,6 +18,13 @@ import { fillDesigned } from "./designed-html";
  * waiting" later, oldest first. Every send is logged in email_sends with the
  * template id the caller gives (e.g. "form:<id>"), which is how the screens
  * know who was emailed.
+ *
+ * Every email is saved as "pending" BEFORE anything is sent, then claimed
+ * (see ./claim) and sent. So a run that dies half-way leaves the rest
+ * waiting (nothing lost), and pressing Send twice (a phone app that gave up
+ * waiting, two tabs, two admins) never emails anyone twice: a person who
+ * already has the same email (same template and subject) sent, waiting or
+ * being sent in the last 24 hours is skipped and reported as already sent.
  */
 
 export type PersonalReport = {
@@ -29,6 +38,10 @@ export type PersonalReport = {
   remainingToday: number;
   /** Queued emails could not be saved: they were not kept. */
   queueFailed: boolean;
+  /** Already had this same email in the last 24 hours: not sent again (also listed in failed with the reason). */
+  alreadySent?: string[];
+  /** The same outcomes by email address (for callers that list addresses). */
+  byEmail?: Array<{ email: string; outcome: "sent" | "queued" | "failed"; reason?: string }>;
 };
 
 /**
@@ -57,93 +70,223 @@ export function composeFor(t: PersonalTarget, subject: string, body: string, des
   return { subject: s, text, html: richToEmailHtml(textToHtml(text), { preheader: text.slice(0, 120) }) };
 }
 
-export async function sendPersonalEmails(admin: SupabaseClient, targets: PersonalTarget[], input: ComposeInput): Promise<PersonalReport> {
-  const empty: PersonalReport = { error: null, sent: [], queued: [], failed: [], noEmail: [], duplicates: 0, remainingToday: 0, queueFailed: false };
+/** The repeat window: the same email to the same person within this time is not sent again. */
+export const REPEAT_WINDOW_MS = 24 * 3600_000;
+export const ALREADY_SENT = "Already sent: this person got this same email in the last 24 hours, so it was not sent again.";
+/** Statuses that mean "this person has (or is about to get) this email". */
+const HELD = ["pending", "sending", "sent", "delivered"];
+
+type SavedRow = { id: string; recipient: string; subject: string; created_at?: string };
+const pairKey = (recipient: string, subject: string) => `${recipient.trim().toLowerCase()}\u0000${subject.trim()}`;
+
+/**
+ * For each (recipient, subject) of `mine`, the id of the FIRST row in the
+ * repeat window holding it. Every concurrent run saves its rows before
+ * asking, and all agree on the oldest (created_at, then id), so exactly one
+ * run owns each email. Exported for tests.
+ */
+export async function firstHolders(admin: SupabaseClient, templateId: string, mine: SavedRow[], now: Date = new Date()): Promise<Map<string, string> | null> {
+  const since = new Date(now.getTime() - REPEAT_WINDOW_MS).toISOString();
+  const out = new Map<string, { id: string; at: string }>();
+  const recips = [...new Set(mine.flatMap((r) => [r.recipient, r.recipient.toLowerCase()]))];
+  const subjects = [...new Set(mine.map((r) => r.subject))];
+  for (let i = 0; i < recips.length; i += 200) {
+    const { data, error } = await admin
+      .from("email_sends")
+      .select("id, recipient, subject, created_at")
+      .eq("template_id", templateId)
+      .in("status", HELD)
+      .in("recipient", recips.slice(i, i + 200))
+      .in("subject", subjects.slice(0, 200))
+      .gte("created_at", since)
+      .limit(5000);
+    if (error) return null;
+    for (const r of data ?? []) {
+      const k = pairKey(String(r.recipient), String(r.subject));
+      const at = String(r.created_at ?? "");
+      const id = String(r.id);
+      const cur = out.get(k);
+      if (!cur || at < cur.at || (at === cur.at && id < cur.id)) out.set(k, { id, at });
+    }
+  }
+  return new Map([...out].map(([k, v]) => [k, v.id]));
+}
+
+/** The finished email for one person, when the caller composes it itself (the campaign composer). */
+export type ComposeFn = (t: PersonalTarget & { email: string }) => { subject: string; text: string; html: string };
+
+export async function sendPersonalEmails(admin: SupabaseClient, targets: PersonalTarget[], input: ComposeInput, compose?: ComposeFn): Promise<PersonalReport> {
+  const make: ComposeFn = compose ?? ((t) => composeFor(t, input.subject, input.body, input.designed));
+  const empty: PersonalReport = { error: null, sent: [], queued: [], failed: [], noEmail: [], duplicates: 0, remainingToday: 0, queueFailed: false, alreadySent: [] };
   if (!emailConfigured()) return { ...empty, error: "Email isn't set up on this site." };
   const sentToday = await emailsSentToday(admin);
   const plan = planPersonal(targets, { limit: dailyEmailLimit(), sentToday });
-  const report: PersonalReport = { ...empty, noEmail: plan.noEmail.map((t) => String(t.name ?? "").trim() || "No name"), duplicates: plan.duplicates, remainingToday: plan.remaining };
-  const wait = [...plan.queue];
+  const report: PersonalReport = { ...empty, alreadySent: [], byEmail: [], noEmail: plan.noEmail.map((t) => String(t.name ?? "").trim() || "No name"), duplicates: plan.duplicates, remainingToday: plan.remaining };
 
-  for (let i = 0; i < plan.send.length; i++) {
-    const t = plan.send[i];
-    const m = composeFor(t, input.subject, input.body, input.designed);
-    const res = await sendResendEmail(t.email, m.subject, m.text, m.html);
-    if (!res.ok && isQuotaStop(res.error)) {
-      // The provider says today is used up: everyone left waits.
-      wait.unshift(...plan.send.slice(i));
-      report.remainingToday = 0;
-      break;
-    }
-    await logEmailSend(admin, {
-      recipient: t.email,
-      name: String(t.name ?? "").trim() || null,
-      subject: m.subject,
-      templateId: input.templateId,
-      status: res.ok ? "sent" : "failed",
-      errorReason: res.ok ? null : (res.error ?? "Send failed."),
-      sentAt: res.ok ? new Date().toISOString() : null,
-      sentBy: input.sentBy,
-      providerId: res.id ?? null,
-      bodyText: m.text,
-      html: m.html,
-    }).catch(() => {});
-    if (res.ok) {
-      report.sent.push(nameOf(t, t.email));
-      report.remainingToday = Math.max(0, report.remainingToday - 1);
-    } else {
-      report.failed.push({ name: nameOf(t, t.email), reason: res.error ?? "Send failed." });
+  // Addresses that bounced or marked us as spam recently are skipped.
+  const blocked = await suppressedAddresses(admin, [...plan.send, ...plan.queue].map((t) => t.email));
+  const skip = (t: PersonalTarget & { email: string }) => isSuppressed(blocked, t.email);
+  for (const t of [...plan.send, ...plan.queue].filter(skip)) {
+    const m = make(t);
+    report.failed.push({ name: nameOf(t, t.email), reason: SKIPPED_BOUNCED });
+    report.byEmail!.push({ email: t.email, outcome: "failed", reason: SKIPPED_BOUNCED });
+    await logEmailSend(admin, { recipient: t.email, name: String(t.name ?? "").trim() || null, subject: m.subject, templateId: input.templateId, status: "failed", errorReason: SKIPPED_BOUNCED, sentAt: null, sentBy: input.sentBy, bodyText: m.text, html: m.html }).catch(() => {});
+  }
+  const nowList = plan.send.filter((t) => !skip(t));
+  const laterList = plan.queue.filter((t) => !skip(t));
+  if (!nowList.length && !laterList.length) return report;
+
+  // 1. Save every email as waiting first.
+  type Item = { t: PersonalTarget & { email: string }; row: SavedRow & { name: string | null; template_id: string; status: string; sent_by: string; body_text: string; html: string }; now: boolean };
+  const items: Item[] = [...nowList.map((t) => ({ t, now: true })), ...laterList.map((t) => ({ t, now: false }))].map(({ t, now }) => {
+    const m = make(t);
+    return { t, now, row: { id: crypto.randomUUID(), recipient: t.email, name: String(t.name ?? "").trim() || null, subject: m.subject, template_id: input.templateId, status: "pending", sent_by: input.sentBy, body_text: m.text, html: m.html } };
+  });
+  for (let i = 0; i < items.length; i += 500) {
+    const { error } = await admin.from("email_sends").insert(items.slice(i, i + 500).map((x) => x.row));
+    if (error) {
+      // Nothing of this part was saved: say so and send nothing of it.
+      await admin.from("email_sends").delete().in("id", items.slice(0, i).map((x) => x.row.id));
+      return { ...report, error: "Couldn't save the emails before sending, so nothing was sent. Try again in a minute.", queueFailed: true };
     }
   }
 
-  if (wait.length) {
-    const rows = wait.map((t) => {
-      const m = composeFor(t, input.subject, input.body, input.designed);
-      return { recipient: t.email, name: String(t.name ?? "").trim() || null, subject: m.subject, template_id: input.templateId, status: "pending", sent_by: input.sentBy, body_text: m.text, html: m.html };
-    });
-    const { error } = await admin.from("email_sends").insert(rows);
-    if (error) report.queueFailed = true;
-    else report.queued.push(...wait.map((t) => nameOf(t, t.email)));
+  // 2. Same email already held by someone else's (or an earlier) send: drop ours.
+  const holders = await firstHolders(admin, input.templateId, items.map((x) => x.row));
+  const mine: Item[] = [];
+  const dropped: string[] = [];
+  for (const x of items) {
+    const owner = holders?.get(pairKey(x.row.recipient, x.row.subject));
+    if (holders && owner && owner !== x.row.id) {
+      dropped.push(x.row.id);
+      report.alreadySent!.push(nameOf(x.t, x.t.email));
+      report.failed.push({ name: nameOf(x.t, x.t.email), reason: ALREADY_SENT });
+      report.byEmail!.push({ email: x.t.email, outcome: "failed", reason: ALREADY_SENT });
+    } else mine.push(x);
+  }
+  if (dropped.length) await admin.from("email_sends").delete().in("id", dropped);
+
+  // 3. Send the ones today allows; the rest stay waiting.
+  let stopped = false;
+  for (const x of mine) {
+    const label = nameOf(x.t, x.t.email);
+    if (!x.now || stopped) {
+      report.queued.push(label);
+      report.byEmail!.push({ email: x.t.email, outcome: "queued" });
+      continue;
+    }
+    const claim = await claimRow(admin, "email_sends", x.row.id, null);
+    if (!claim.claimed) {
+      // Another run took it (or the claim could not be made): it stays with that run / waiting.
+      report.queued.push(label);
+      report.byEmail!.push({ email: x.t.email, outcome: "queued" });
+      continue;
+    }
+    const res = await sendResendEmail(x.row.recipient, x.row.subject, x.row.body_text, x.row.html, undefined, { idempotencyKey: rowSendKey("email_sends", x.row.id) });
+    if (!res.ok && (isQuotaStop(res) || explainFailure(res.error).kind === "network")) {
+      // Allowance used up, or the provider could not be reached: it waits (sent later with the same key).
+      await releaseRow(admin, "email_sends", x.row.id, claim.mode);
+      if (isQuotaStop(res)) {
+        stopped = true;
+        report.remainingToday = 0;
+      }
+      const reason = `${res.error ?? "Network error."} It is waiting and goes out with Send waiting emails.`;
+      if (isQuotaStop(res)) report.queued.push(label);
+      else report.failed.push({ name: label, reason });
+      report.byEmail!.push(isQuotaStop(res) ? { email: x.t.email, outcome: "queued" } : { email: x.t.email, outcome: "failed", reason });
+      continue;
+    }
+    const now = new Date().toISOString();
+    await finishRow(admin, "email_sends", x.row.id, claim.mode, res.ok ? { status: "sent", sent_at: now, provider_id: res.id ?? null, error_reason: null } : { status: "failed", error_reason: res.error ?? "Send failed." });
+    if (res.ok) {
+      report.sent.push(label);
+      report.byEmail!.push({ email: x.t.email, outcome: "sent" });
+      report.remainingToday = Math.max(0, report.remainingToday - 1);
+    } else {
+      report.failed.push({ name: label, reason: res.error ?? "Send failed." });
+      report.byEmail!.push({ email: x.t.email, outcome: "failed", reason: res.error ?? "Send failed." });
+    }
   }
   return report;
 }
 
+export type WaitingResult = { error: string | null; sent: number; failed: number; left: number };
+
+/** Which waiting emails a drain picks up: exact template ids and/or template id prefixes ("form:"). */
+export type WaitingScope = { templateIds?: string[]; prefixes?: string[]; all?: boolean; /** Only rows saved within this many days. */ maxAgeDays?: number };
+
+type Filterable = { in(c: string, v: string[]): Filterable; or(e: string): Filterable; like(c: string, v: string): Filterable; gte(c: string, v: string): Filterable };
+
+/** Narrow a query on email_sends to the waiting emails a scope covers. */
+function scoped<T>(query: T, scope: WaitingScope): T {
+  let q = query as unknown as Filterable;
+  if (scope.maxAgeDays) q = q.gte("created_at", new Date(Date.now() - scope.maxAgeDays * 86_400_000).toISOString());
+  if (!scope.all) {
+    const ids = scope.templateIds ?? [];
+    const pre = scope.prefixes ?? [];
+    if (!pre.length) q = q.in("template_id", ids);
+    else if (!ids.length && pre.length === 1) q = q.like("template_id", `${pre[0]}%`);
+    else q = q.or([...ids.map((i) => `template_id.eq.${i}`), ...pre.map((p) => `template_id.like.${p}%`)].join(","));
+  }
+  return q as unknown as T;
+}
+
 /**
  * Send what is waiting for these template ids (e.g. one form's emails, or
- * all pipeline emails), oldest first, up to what today allows.
+ * all pipeline emails), oldest first, up to what today allows. Each row is
+ * claimed before it is sent, so two runs at once send it once.
  */
-export async function sendWaitingPersonal(admin: SupabaseClient, templateIds: string[]): Promise<{ error: string | null; sent: number; failed: number; left: number }> {
+export async function sendWaitingPersonal(admin: SupabaseClient, templateIds: string[] | WaitingScope, now: () => Date = () => new Date()): Promise<WaitingResult> {
+  const scope: WaitingScope = Array.isArray(templateIds) ? { templateIds } : templateIds;
   if (!emailConfigured()) return { error: "Email isn't set up on this site.", sent: 0, failed: 0, left: 0 };
-  const { data, error } = await admin
-    .from("email_sends")
-    .select("id, recipient, subject, body_text, html")
-    .eq("status", "pending")
-    .in("template_id", templateIds)
+  await recoverStuck(admin, "email_sends", now());
+  const { data, error } = await scoped(
+    admin.from("email_sends").select("id, recipient, subject, body_text, html, retried_at").eq("status", waitingStatus("email_sends")),
+    scope,
+  )
     .order("created_at", { ascending: true })
     .limit(500);
   if (error) return { error: "Couldn't read the waiting emails.", sent: 0, failed: 0, left: 0 };
-  let remaining = Math.max(0, dailyEmailLimit() - (await emailsSentToday(admin)));
+  const rows = (data ?? []).filter((r) => claimable(r, "email_sends", now()));
+  const blocked = await suppressedAddresses(admin, rows.map((r) => String(r.recipient)));
   let sent = 0;
   let failed = 0;
-  for (const row of data ?? []) {
-    if (remaining <= 0) break;
+  for (const row of rows) {
+    // Read the allowance again each time: another run may be sending too.
+    if (dailyEmailLimit() - (await emailsSentToday(admin)) <= 0) break;
+    const claim = await claimRow(admin, "email_sends", String(row.id), (row.retried_at as string | null) ?? null, now());
+    if (!claim.claimed) continue; // another run has it
+    if (isSuppressed(blocked, String(row.recipient))) {
+      await finishRow(admin, "email_sends", String(row.id), claim.mode, { status: "failed", error_reason: SKIPPED_BOUNCED });
+      failed++;
+      continue;
+    }
     const text = String(row.body_text ?? "");
+    if (!text.trim() && !row.html) {
+      // Nothing to send (an old row with no copy kept): never send an empty email.
+      await finishRow(admin, "email_sends", String(row.id), claim.mode, { status: "failed", error_reason: "No copy of this email was kept, so it was not sent." });
+      failed++;
+      continue;
+    }
     const html = (row.html as string | null) || richToEmailHtml(`<p>${escapeHtml(text)}</p>`);
-    const res = await sendResendEmail(String(row.recipient), String(row.subject ?? ""), text, html);
-    if (!res.ok && isQuotaStop(res.error)) break;
-    const now = new Date().toISOString();
-    await admin
-      .from("email_sends")
-      .update(res.ok ? { status: "sent", sent_at: now, provider_id: res.id ?? null, error_reason: null } : { status: "failed", error_reason: res.error ?? "Send failed." })
-      .eq("id", row.id);
-    if (res.ok) {
-      sent++;
-      remaining--;
-    } else failed++;
+    const res = await sendResendEmail(String(row.recipient), String(row.subject ?? ""), text, html, undefined, { idempotencyKey: rowSendKey("email_sends", String(row.id)) });
+    if (!res.ok && (isQuotaStop(res) || explainFailure(res.error).kind === "network" || explainFailure(res.error).kind === "preview")) {
+      await releaseRow(admin, "email_sends", String(row.id), claim.mode);
+      if (isQuotaStop(res) || explainFailure(res.error).kind === "preview") break;
+      failed++;
+      continue;
+    }
+    const at = new Date().toISOString();
+    await finishRow(admin, "email_sends", String(row.id), claim.mode, res.ok ? { status: "sent", sent_at: at, provider_id: res.id ?? null, error_reason: null } : { status: "failed", error_reason: res.error ?? "Send failed." });
+    if (res.ok) sent++;
+    else failed++;
   }
-  const { count } = await admin.from("email_sends").select("id", { count: "exact", head: true }).eq("status", "pending").in("template_id", templateIds);
+  const { count } = await scoped(admin.from("email_sends").select("id", { count: "exact", head: true }).eq("status", waitingStatus("email_sends")), scope);
   return { error: null, sent, failed, left: count ?? 0 };
 }
+
+/** Everything waiting: people, forms and campaign emails (the nightly drain). */
+export const ALL_WAITING: WaitingScope = { all: true, maxAgeDays: 30 };
 
 /** Today's allowance, for the compose screen. */
 export async function emailAllowance(admin: SupabaseClient): Promise<{ configured: boolean; limit: number; left: number }> {
