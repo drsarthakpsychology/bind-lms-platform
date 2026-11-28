@@ -3,7 +3,8 @@
 import * as React from "react";
 import { startHowTo } from "@/components/help/how-to";
 import { Brain, FolderOpen, LoaderCircle, Pill, Search, Shuffle, Trophy } from "lucide-react";
-import { CaseFilePlayer } from "./casefile";
+import { CaseFilePlayer, seenCaseFiles } from "./casefile";
+import { dealCaseFile, type CaseFileDeal } from "@/app/(dashboard)/practice/detective/casefile-actions";
 import { ChoiceCard } from "@/lib/games-sims/ui/kit";
 import { emptyState, finishLesson, istToday, type LearnState, type Payout } from "@/lib/learn/engine";
 import { historyFor, noteAnswer, useHistoryPrefetch } from "@/lib/history/client";
@@ -60,7 +61,7 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   /** Case files: one full investigation instead of a run of clue cases. */
-  const [files, setFiles] = React.useState(false);
+  const [files, setFiles] = React.useState<Extract<CaseFileDeal, { ok: true }> | null>(null);
   useHistoryPrefetch("detective");
   const progress = useCaseProgress("detective", serverProgress);
   const saved = progress.get<SavedRun>(RUN);
@@ -126,7 +127,7 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
     setResult(null);
   }
 
-  if (files && !game) return <CaseFilePlayer serverState={serverState} save={save} onBack={() => setFiles(false)} />;
+  if (files && !game) return <CaseFilePlayer serverState={serverState} save={save} first={files} onBack={() => setFiles(null)} />;
 
   if (result) return <Summary result={result} state={state} confetti={[]} title={`Detective · ${score} points`} mood={moodForScore(score, POINTS[0] * (game?.rounds.length || ROUNDS))} onAgain={() => void start()} />;
 
@@ -153,9 +154,12 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
           <ChoiceCard
             icon={FolderOpen}
             disabled={busy}
-            onClick={() => {
+            onClick={async () => {
               startHowTo("clinic-detective");
-              setFiles(true);
+              const d = await call(() => dealCaseFile(seenCaseFiles()));
+              if (!d) return;
+              if (!d.ok) return setError(d.error);
+              setFiles(d);
             }}
             title="Case files"
             line="Read the file, open the documents you choose, then name the diagnosis and your evidence."

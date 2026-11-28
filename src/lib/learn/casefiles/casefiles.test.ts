@@ -3,7 +3,7 @@ import { CASE_FILES } from "./index";
 import { closeCase, grade, openDoc, startToken, tokenOk, viewOf } from "./engine";
 import { CF_MAX_CLAIMS, CF_MAX_SCORE } from "./types";
 
-const DASH = /[–—]/;
+const DASH = new RegExp("[\\u2013\\u2014]");
 const EXAMS = /\b(CUET|NET|UGC|NEET|JRF|MRCPsych|USMLE|AIIMS|PGIMER|DSM|ICD)\b/;
 
 function texts(f: (typeof CASE_FILES)[number]): string[] {
@@ -12,7 +12,7 @@ function texts(f: (typeof CASE_FILES)[number]): string[] {
 
 describe("case files: content", () => {
   it("has enough cases with unique, stable ids", () => {
-    expect(CASE_FILES.length).toBeGreaterThanOrEqual(15);
+    expect(CASE_FILES.length).toBeGreaterThanOrEqual(20);
     const ids = CASE_FILES.map((f) => f.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id).toMatch(/^cf-\d{2,3}$/);

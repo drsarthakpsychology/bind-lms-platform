@@ -149,6 +149,37 @@ const detective = {
   },
 };
 
+/* ------------------------------------------------------ detective case files */
+type MockFile = { open: string[]; closed: boolean };
+const FILE = {
+  view: { id: "cf-demo", title: "Fits at the hostel", patient: "Shalini, 19, nursing student", setting: "Liaison clinic, Bhopal", opening: ["Neurology: 'Frequent attacks, not helped by two antiepileptics. Video EEG done.'"], moves: 2, options: [{ id: "fnd", label: "Dissociative seizures" }, { id: "epi", label: "Drug-resistant epilepsy" }, { id: "syn", label: "Fainting spells" }] },
+  docs: { eeg: { id: "eeg", kind: "lab", title: "Video EEG report", from: "Neurophysiology", lines: ["Typical attacks captured; EEG normal throughout; eyes tightly closed."] }, fam: { id: "fam", kind: "family", title: "Call with her brother", from: "Intern", lines: ["Her marriage was fixed against her wishes."] }, rx: { id: "rx", kind: "rx", title: "Prescriptions", from: "Previous doctors", lines: ["Two antiepileptics, no change."] } } as Record<string, { id: string; kind: string; title: string; from: string; lines: string[] }>,
+  claims: [{ id: "c1", text: "Normal EEG during typical attacks", doc: "eeg", ok: true }, { id: "c2", text: "An unwanted marriage", doc: "fam", ok: true }, { id: "c3", text: "Drowsy on two antiepileptics", doc: "rx", ok: false }],
+};
+const casefile = {
+  fileDeal() {
+    return { ok: true, token: keep<MockFile>({ open: [], closed: false }), file: { ...FILE.view, docs: Object.values(FILE.docs).map(({ id, kind, title, from }) => ({ id, kind, title, from })) }, mark: "new", recycled: false };
+  },
+  fileOpen(token: unknown, id: unknown) {
+    const t = held<MockFile>(token);
+    const doc = FILE.docs[String(id)];
+    if (!doc || t.closed || (!t.open.includes(doc.id) && t.open.length >= FILE.view.moves)) throw FAIL();
+    return { ok: true, token: keep<MockFile>({ ...t, open: [...new Set([...t.open, doc.id])] }), doc, left: FILE.view.moves - t.open.length - 1 };
+  },
+  fileClose(token: unknown) {
+    const t = held<MockFile>(token);
+    return { ok: true, token: keep<MockFile>({ ...t, closed: true }), claims: FILE.claims.map(({ id, text, doc }) => ({ id, text, doc })) };
+  },
+  fileSubmit(token: unknown, dx: unknown, picks: unknown) {
+    const t = held<MockFile>(token);
+    if (!t.closed) throw FAIL();
+    const chosen = Array.isArray(picks) ? picks.map(String) : [];
+    const evidence = Math.max(0, chosen.reduce((a, id) => a + (FILE.claims.find((c) => c.id === id)?.ok ? 10 : -10), 0));
+    const right = dx === "fnd";
+    return { ok: true, score: (right ? 50 : 0) + evidence, right, answer: "fnd", parts: { diagnosis: right ? 50 : 0, evidence, files: t.open.includes("eeg") ? 5 : 0 }, options: FILE.view.options.map((o) => ({ ...o, why: o.id === "fnd" ? "Typical attacks with a normal EEG." : "Does not fit the EEG." })), claims: FILE.claims.map((c) => ({ ...c, why: c.ok ? "Supports it." : "Does not decide it.", picked: chosen.includes(c.id) })), chain: [{ doc: "Video EEG", finding: "Normal EEG during attacks", meaning: "Dissociative seizures" }], docs: Object.values(FILE.docs), opened: t.open, hypotheses: [], risk: "Ask about self-harm.", formulation: ["Precipitating: an unwanted marriage."], plan: ["Explain the diagnosis positively."], errors: ["Adding a third antiepileptic."] };
+  },
+};
+
 /* ---------------------------------------------------------- case progress */
 const cases = {
   progress(t: unknown): P.ProgressSnapshot {
@@ -260,7 +291,7 @@ function scoreMock(spec: (typeof MOCK_SPECS)[number], ids: string[], answers: Re
 
 export const CASES: Record<string, Record<string, (...args: never[]) => unknown>> = {
   daily: { move: daily.move, rest: daily.rest, next: daily.next },
-  detective: { deal: detective.deal, clue: detective.clue, clues: detective.clues, guess: detective.guess, hint: detective.hint },
+  detective: { deal: detective.deal, clue: detective.clue, clues: detective.clues, guess: detective.guess, hint: detective.hint, fileDeal: casefile.fileDeal, fileOpen: casefile.fileOpen, fileClose: casefile.fileClose, fileSubmit: casefile.fileSubmit },
   cases: { progress: cases.progress, mark: cases.mark },
   prep: { check: prep.check, reveal: prep.reveal, save: prep.save, mockStart: prep.mockStart, mockSubmit: prep.mockSubmit },
 };

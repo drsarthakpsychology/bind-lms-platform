@@ -6,7 +6,7 @@ import { emptyState, finishLesson, istToday, type LearnState } from "@/lib/learn
 import { historyFor, noteAnswer, useHistoryPrefetch } from "@/lib/history/client";
 import { initLearnStore, setLearnState, useLearnState } from "@/lib/learn/store";
 import { CF_MAX_CLAIMS, CF_MAX_HYPOTHESES, CF_MAX_SCORE, DOC_KIND_LABEL, type CaseDoc, type CaseFileResult, type CaseFileView, type ClaimView } from "@/lib/learn/casefiles/types";
-import { closeCaseFile, dealCaseFile, openCaseDoc, submitCaseFile } from "@/app/(dashboard)/practice/detective/casefile-actions";
+import { closeCaseFile, dealCaseFile, openCaseDoc, submitCaseFile, type CaseFileDeal } from "@/app/(dashboard)/practice/detective/casefile-actions";
 import { CaseMarkTag, RecycleNote } from "@/components/cases/case-mark";
 import type { CaseMark } from "@/lib/cases/fresh";
 import { useReaction } from "@/components/reactions/use-reaction";
@@ -16,6 +16,9 @@ import s from "./learn.module.css";
 
 const FAIL = "Connection lost. Try again.";
 const EMPTY = emptyState();
+function roll() {
+  return Math.random();
+}
 
 type Stage = "investigate" | "name" | "debrief";
 
@@ -54,15 +57,18 @@ function DocSheet({ doc }: { doc: CaseDoc }) {
  * documents, keep a working list, then name the diagnosis and the evidence.
  * Everything secret comes from the server one move at a time.
  */
-export function CaseFilePlayer({ serverState, save, onBack }: { serverState: LearnState | null; save: (s: LearnState) => Promise<unknown>; onBack: () => void }) {
+/** This browser's done case files, sent with a deal. */
+export const seenCaseFiles = () => [...historyFor("detective").keys()].filter((k) => k.startsWith("cf-")).slice(0, 200);
+
+export function CaseFilePlayer({ serverState, save, onBack, first }: { serverState: LearnState | null; save: (s: LearnState) => Promise<unknown>; onBack: () => void; /** The first deal, made when the student chose case files. */ first: Extract<CaseFileDeal, { ok: true }> }) {
   initLearnStore(serverState, save);
   const state = useLearnState(serverState ?? EMPTY);
   const reaction = useReaction();
   useHistoryPrefetch("detective");
-  const [token, setToken] = React.useState<string | null>(null);
-  const [file, setFile] = React.useState<CaseFileView | null>(null);
-  const [mark, setMark] = React.useState<CaseMark | null>(null);
-  const [recycled, setRecycled] = React.useState(false);
+  const [token, setToken] = React.useState<string | null>(first.token);
+  const [file, setFile] = React.useState<CaseFileView | null>(first.file);
+  const [mark, setMark] = React.useState<CaseMark | null>(first.mark);
+  const [recycled, setRecycled] = React.useState(first.recycled);
   const [docs, setDocs] = React.useState<Record<string, CaseDoc>>({});
   const [order, setOrder] = React.useState<string[]>([]);
   const [shown, setShown] = React.useState<string | null>(null);
@@ -94,7 +100,7 @@ export function CaseFilePlayer({ serverState, save, onBack }: { serverState: Lea
   }
 
   async function start() {
-    const d = await call(() => dealCaseFile([...historyFor("detective").keys()].filter((k) => k.startsWith("cf-")).slice(0, 200)));
+    const d = await call(() => dealCaseFile(seenCaseFiles()));
     if (!d) return;
     if (!d.ok) return setError(d.error);
     reaction.reset();
@@ -113,12 +119,6 @@ export function CaseFilePlayer({ serverState, save, onBack }: { serverState: Lea
     setResult(null);
     setXp(null);
   }
-
-  React.useEffect(() => {
-    void start();
-    // Deal once when the player opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   if (!file || !token) {
     return (
@@ -187,7 +187,7 @@ export function CaseFilePlayer({ serverState, save, onBack }: { serverState: Lea
     reaction.onAnswer(r.right, { partial: r.right && r.parts.evidence < 30 });
     const good = r.right && r.parts.evidence >= 20;
     noteAnswer("detective", f.id, good, { server: false });
-    const { state: done, payout } = finishLesson(state, { lessonId: "detective", kind: "detective", answers: [{ id: f.id, correct: good }], maxCombo: 0, bonusXp: r.score }, istToday(), Math.random());
+    const { state: done, payout } = finishLesson(state, { lessonId: "detective", kind: "detective", answers: [{ id: f.id, correct: good }], maxCombo: 0, bonusXp: r.score }, istToday(), roll());
     setLearnState(done);
     setXp(payout.xp);
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });

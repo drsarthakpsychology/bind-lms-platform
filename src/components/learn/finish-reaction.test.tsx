@@ -38,6 +38,7 @@ vi.mock("@/app/(dashboard)/practice/detective/actions", async () => {
     detectiveGuess: async (_t: string, r: number, g: string, f: boolean) => ({ ok: true, ...m.judge(at(r), g, f) }),
   };
 });
+vi.mock("@/app/(dashboard)/practice/detective/casefile-actions", () => ({ dealCaseFile: vi.fn(), openCaseDoc: vi.fn(), closeCaseFile: vi.fn(), submitCaseFile: vi.fn() }));
 vi.mock("@/lib/hints/actions", () => ({ askHint: vi.fn(async () => ({ ok: false })), getHintStatus: vi.fn(async () => null), buyHintsAction: vi.fn() }));
 // The round is the first items of the pool, so the test knows the answers.
 vi.mock("@/lib/history/client", () => ({
