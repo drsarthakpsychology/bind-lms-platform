@@ -41,6 +41,7 @@ export function extractJson(text: string): string {
 }
 
 const MODEL = "llama-3.3-70b-versatile";
+export const GROQ_TIMEOUT_MS = 20_000;
 
 export async function callGroq(prompt: string): Promise<string> {
   const key = env("GROQ_API_KEY");
@@ -48,6 +49,8 @@ export async function callGroq(prompt: string): Promise<string> {
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    // A stuck provider must not hang the worker: give up after 20 seconds.
+    signal: AbortSignal.timeout(GROQ_TIMEOUT_MS),
     body: JSON.stringify({
       model: MODEL,
       messages: [{ role: "system", content: prompt }],

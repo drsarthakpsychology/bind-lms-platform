@@ -28,8 +28,25 @@ export function explainFailure(reason: string | null | undefined): Explained {
   return { kind: "other", words: reason ? String(reason) : "Unknown reason.", retryNow: true };
 }
 
-/** A send that stopped because the daily quota is used up: stop the whole batch. */
-export const isQuotaStop = (reason: string | null | undefined) => explainFailure(reason).kind === "quota";
+/** A provider answer: the error text plus, when the provider answered, its HTTP status and error name. */
+export type SendOutcome = { ok?: boolean; error?: string | null; status?: number; code?: string };
+
+/**
+ * A send that stopped because the day's (or month's) allowance is used up:
+ * stop the whole batch and leave the rest waiting. Decided by the provider's
+ * status (429 that is not a plain "too fast", which the sender already
+ * retried) or error name, and by the words as a fallback for older callers.
+ */
+export function isQuotaStop(r: string | null | undefined | SendOutcome): boolean {
+  if (r && typeof r === "object") {
+    if (r.ok) return false;
+    if (r.code === "daily_quota_exceeded" || r.code === "monthly_quota_exceeded") return true;
+    // Still 429 after the sender's own retry: whatever the reason, stop now; the rest waits.
+    if (r.status === 429) return true;
+    return explainFailure(r.error).kind === "quota";
+  }
+  return explainFailure(r).kind === "quota";
+}
 
 export type FailedRow = {
   id: string;

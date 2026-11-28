@@ -314,7 +314,15 @@ export async function importRoster(rows: RosterRow[], deps: ImportDeps): Promise
   return report;
 }
 
-export type SendResult = { ok: boolean; error?: string; id?: string };
+export type SendResult = {
+  ok: boolean;
+  error?: string;
+  id?: string;
+  /** The provider's HTTP status when it answered (429 = too many / quota used up). */
+  status?: number;
+  /** The provider's error name, e.g. "daily_quota_exceeded", "rate_limit_exceeded". */
+  code?: string;
+};
 export type SendEmailFn = (to: string, subject: string, body: string, html?: string) => Promise<SendResult>;
 
 export type SendDeps = {
@@ -489,12 +497,26 @@ const paceSends = createPacer(250);
 /** A file attached to an email (content is base64). */
 export type EmailAttachment = { filename: string; content: string };
 
-export async function sendResendEmail(to: string, subject: string, body: string, html?: string, attachments?: EmailAttachment[]): Promise<SendResult> {
-  const first = await sendResendOnce(to, subject, body, html, attachments);
-  // "Too many requests": wait a little over a second and try once more.
-  if (!first.ok && /too many requests|rate limit/i.test(first.error ?? "")) {
+/** How long one send may take before it is given up (a stuck provider must not hang a whole batch). */
+export const RESEND_TIMEOUT_MS = 15_000;
+
+/** Options for one send. */
+export type SendOptions = {
+  /**
+   * The same key for the same email (one queue row, one recipient): if the
+   * same key is sent again within 24 hours the provider returns the first
+   * result instead of sending a second copy. Max 256 characters.
+   */
+  idempotencyKey?: string;
+};
+
+export async function sendResendEmail(to: string, subject: string, body: string, html?: string, attachments?: EmailAttachment[], opts: SendOptions = {}): Promise<SendResult> {
+  const first = await sendResendOnce(to, subject, body, html, attachments, opts);
+  // "Too many requests" (sent too fast): wait a little over a second and try
+  // once more. A used-up daily or monthly allowance is not retried.
+  if (!first.ok && first.code !== "daily_quota_exceeded" && first.code !== "monthly_quota_exceeded" && (first.status === 429 || /too many requests|rate limit/i.test(first.error ?? ""))) {
     await new Promise((r) => setTimeout(r, 1200));
-    return sendResendOnce(to, subject, body, html, attachments);
+    return sendResendOnce(to, subject, body, html, attachments, opts);
   }
   return first;
 }
@@ -514,7 +536,7 @@ export function previewBlocks(to: string, env: Record<string, string | undefined
   return !allowed.includes(to.trim().toLowerCase());
 }
 
-async function sendResendOnce(to: string, rawSubject: string, body: string, html?: string, attachments?: EmailAttachment[]): Promise<SendResult> {
+async function sendResendOnce(to: string, rawSubject: string, body: string, html?: string, attachments?: EmailAttachment[], opts: SendOptions = {}): Promise<SendResult> {
   if (!isSingleAddress(to)) return { ok: false, error: "Not a single email address." };
   const subject = oneLineSubject(rawSubject);
   if (previewBlocks(to)) return { ok: false, error: PREVIEW_GATE };
@@ -525,15 +547,19 @@ async function sendResendOnce(to: string, rawSubject: string, body: string, html
   if (!key) return { ok: false, error: "RESEND_API_KEY is not configured." };
   await paceSends();
   try {
+    const idem = opts.idempotencyKey?.slice(0, 256);
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", ...(idem ? { "Idempotency-Key": idem } : {}) },
       body: JSON.stringify({ from, to: [to], subject, text: body, ...(html ? { html } : {}), ...(attachments?.length ? { attachments } : {}), ...(replyTo ? { reply_to: replyTo } : {}) }),
+      signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
     });
-    const j = (await res.json().catch(() => null)) as { id?: string; message?: string } | null;
-    if (!res.ok) return { ok: false, error: j?.message ?? `Resend returned HTTP ${res.status}` };
-    return { ok: true, id: j?.id };
+    const j = (await res.json().catch(() => null)) as { id?: string; message?: string; name?: string } | null;
+    if (!res.ok) return { ok: false, error: j?.message ?? `Resend returned HTTP ${res.status}`, status: res.status, ...(j?.name ? { code: j.name } : {}) };
+    return { ok: true, id: j?.id, status: res.status };
   } catch (e) {
+    const timedOut = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+    if (timedOut) return { ok: false, error: `Timed out: the email provider did not answer within ${RESEND_TIMEOUT_MS / 1000} seconds.` };
     return { ok: false, error: e instanceof Error ? e.message : "Network error reaching Resend." };
   }
 }
