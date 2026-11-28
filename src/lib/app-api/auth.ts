@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import type { AuthTokens, DeviceInfo, RefreshResult, SignInResult } from "./contract";
 import { registerDevice, signOutDevice } from "./devices";
 import { assertAccountAndDevice, loadProfileRow } from "./guard";
-import { accountProblem, authFailureCode } from "./guard-rules";
+import { accountProblem, authFailureCode, SIGN_IN_BUSY, signInFailure } from "./guard-rules";
 import { buildMe } from "./me";
 import { ApiFail } from "./respond";
 import { createStatelessAuthClient } from "./supabase";
@@ -40,7 +40,10 @@ async function revoke(accessToken: string): Promise<void> {
 
 export async function appSignIn(input: { email: string; password: string; device: DeviceInfo }): Promise<SignInResult> {
   const { data, error } = await createStatelessAuthClient().auth.signInWithPassword({ email: input.email, password: input.password });
-  if (error || !data.user || !data.session) throw new ApiFail("invalid_credentials");
+  if (error || !data.user || !data.session) {
+    // Only a real wrong password says so; Auth busy, down or slow asks to try again in a minute.
+    throw error && signInFailure(error) === "busy" ? new ApiFail("server_error", SIGN_IN_BUSY) : new ApiFail("invalid_credentials");
+  }
   const session = data.session as SessionLike;
 
   const loaded = await loadProfileRow(data.user.id);
@@ -72,15 +75,21 @@ export async function appRefresh(input: { refreshToken: string; deviceId: string
     throw code === "unauthenticated" || code === "token_expired" ? new ApiFail("unauthenticated", "Please sign in again.") : new ApiFail(code);
   }
   const session = data.session as SessionLike;
-  const loaded = await loadProfileRow(data.user.id);
   try {
+    const loaded = await loadProfileRow(data.user.id);
     if (!loaded) throw new ApiFail("unauthenticated");
     // Read fresh (not from the short cache): a refresh is the moment to notice a replaced phone.
     await assertAccountAndDevice(loaded.profile, input.deviceId, input.platform, { fresh: true });
   } catch (e) {
-    // A paused account keeps its session (it lifts by itself), and so does a database blip
-    // (the app asks again in a moment and gets this same session back); anything else ends it.
-    if (!(e instanceof ApiFail && (e.code === "account_blocked" || e.code === "server_error"))) await revoke(session.access_token);
+    // A paused account keeps its session (it lifts by itself), and so does a database blip.
+    // Supabase has already used up the old refresh token, so the new tokens MUST reach the
+    // phone: an error answer here left it holding the used token, and its next renewal was
+    // taken as token theft and ended the sign-in. They come back as a normal answer (so
+    // installed app builds save them too) with the problem named. Every signed-in route
+    // checks the account and the phone again, so a paused account still gets "paused".
+    if (e instanceof ApiFail && (e.code === "account_blocked" || e.code === "server_error")) return { tokens: tokensOf(session), problem: e.code };
+    // Anything else (phone replaced, access ended, no account) ends the new session.
+    await revoke(session.access_token);
     throw e;
   }
   return { tokens: tokensOf(session) };

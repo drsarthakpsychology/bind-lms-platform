@@ -87,6 +87,18 @@ describe("POST /auth/sign-in", () => {
     expect(r).toMatchObject({ status: 401, error: { code: "invalid_credentials", message: "Incorrect email or password." } });
   });
 
+  it("Auth busy, down or slow is 'busy', never a wrong password", async () => {
+    for (const error of [
+      { name: "AuthApiError", status: 429, code: "over_request_rate_limit", message: "rate limit" },
+      { name: "AuthRetryableFetchError", status: 0, message: "aborted" },
+      { name: "AuthApiError", status: 502, message: "bad gateway" },
+    ]) {
+      h.signIn.mockResolvedValueOnce({ data: { user: null, session: null }, error });
+      const r = await read(await signIn(appReq("/auth/sign-in", { token: null, body: creds() }), noParams));
+      expect(r).toMatchObject({ status: 500, error: { code: "server_error", message: "Sign-in is busy, try again in a minute." } });
+    }
+  });
+
   it("hands no tokens to a paused or ended account and ends the session it just made", async () => {
     h.db.tables.profiles[0].status = "blocked";
     let r = await read(await signIn(appReq("/auth/sign-in", { token: null, body: creds() }), noParams));
@@ -219,10 +231,22 @@ describe("POST /auth/refresh", () => {
     expect(r).toMatchObject({ status: 401, error: { code: "device_replaced" } });
     expect(h.revoke).toHaveBeenCalledWith(token("student-2"), "local");
   });
-  it("a paused account is refused but keeps its session", async () => {
+  it("a paused account keeps its session and gets the new tokens (the old refresh token is used up)", async () => {
     h.db.tables.profiles[0].status = "blocked";
+    h.users[token("student-2")] = { id: STUDENT_ID, email: "asha@example.com" };
     const r = await read(await refresh(appReq("/auth/refresh", { token: null, body: { refreshToken: "refresh-1234567890" } }), noParams));
-    expect(r.error?.code).toBe("account_blocked");
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ problem: "account_blocked", tokens: { accessToken: token("student-2") } });
+    expect(h.revoke).not.toHaveBeenCalled();
+    // Every signed-in route still says paused.
+    expect((await read(await me(appReq("/me", { token: token("student-2") }), noParams))).error?.code).toBe("account_blocked");
+  });
+  it("a database blip during the account check still hands over the new tokens", async () => {
+    const from = h.db.from.bind(h.db);
+    h.db.from = ((t: string) => (t === "profiles" ? { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: { message: "timeout" } }) }) }) } : from(t))) as typeof h.db.from;
+    const r = await read(await refresh(appReq("/auth/refresh", { token: null, body: { refreshToken: "refresh-1234567890" } }), noParams));
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ problem: "server_error", tokens: { accessToken: token("student-2") } });
     expect(h.revoke).not.toHaveBeenCalled();
   });
 });

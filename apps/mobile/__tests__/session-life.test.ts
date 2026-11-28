@@ -62,6 +62,19 @@ describe("a sign-in's life", () => {
     expect(s.hasTokens()).toBe(false);
   });
 
+  it("paused while renewing: the new tokens are kept, so the sign-in survives the pause", async () => {
+    let paused = false;
+    const renewed = { accessToken: "a".repeat(40), refreshToken: "renewed-refresh-token", expiresIn: 3600, expiresAt: new Date(Date.now() + 3600_000).toISOString() };
+    const { s, secure } = await signedIn((r) =>
+      paused && r.path === "/me" ? fail(401, "token_expired") : paused && r.path === "/auth/refresh" ? ok({ tokens: renewed, problem: "account_blocked" }) : null,
+    );
+    paused = true;
+    await expect(s.api.get("/me")).rejects.toMatchObject({ code: "account_blocked" });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(JSON.parse((await secure.get("vibha.tokens.v1"))!).refreshToken).toBe("renewed-refresh-token");
+    expect(s.hasTokens()).toBe(true);
+  });
+
   it("no internet keeps the sign-in; back online it works again", async () => {
     let offline = false;
     const { s } = await signedIn(() => (offline ? Promise.reject(new ApiFailure("network", "No internet.")) : null));

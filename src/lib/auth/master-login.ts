@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
-import { SESSION_COOKIE } from "@/lib/auth/session";
+import { MASTER_COOKIE, MASTER_COOKIE_MAX_AGE, SESSION_COOKIE } from "@/lib/auth/session";
 import { rateLimitFast } from "@/lib/rate-limit-fast";
 import { rateLimit } from "@/lib/rate-limit";
 import { checkMaster } from "./master-hash";
@@ -29,12 +29,12 @@ export async function tryMasterLogin(email: string, password: string, ip: string
   if (!target || target.length > 320 || /[*%\\]/.test(target)) return false;
   if (!rateLimitFast(`master:ip:${ip}`, 5)) return false;
   // Durable limits: the in-memory one above is per serverless instance only.
-  const [byEmail, byIp, global] = await Promise.all([
+  // Per email and per IP stay in front of the password check (brute force).
+  const [byEmail, byIp] = await Promise.all([
     rateLimit(`master:email:${target}`, MASTER_LIMITS.perEmail),
     rateLimit(`master:ip:${ip}`, MASTER_LIMITS.perIp),
-    rateLimit("master:all", MASTER_LIMITS.global),
   ]);
-  if (!byEmail || !byIp || !global) {
+  if (!byEmail || !byIp) {
     console.warn(`master login throttled (email ${target}, ip ${ip})`);
     return false;
   }
@@ -45,6 +45,12 @@ export async function tryMasterLogin(email: string, password: string, ip: string
   if (!key) {
     const { setting } = await loadMaster(admin);
     if (!checkMaster(password, setting)) return false;
+  }
+  // The site-wide cap counts only real master sign-ins. It used to count every
+  // student typo first, so a busy launch morning could lock the owner out.
+  if (!(await rateLimit("master:all", MASTER_LIMITS.global))) {
+    console.warn(`master login throttled site-wide (email ${target}, ip ${ip})`);
+    return false;
   }
 
   // Case-insensitive but literal match (wildcards escaped), then an exact
@@ -70,13 +76,13 @@ export async function tryMasterLogin(email: string, password: string, ip: string
     token = crypto.randomUUID();
     await admin.from("profiles").update({ active_session_token: token }).eq("id", profile.id);
   }
-  (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 8,
-  });
+  const jar = await cookies();
+  const opts = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/", maxAge: MASTER_COOKIE_MAX_AGE };
+  jar.set(SESSION_COOKIE, token, opts);
+  // Marks this browser as a master-password visit: its Log out leaves the
+  // student's token alone. When both cookies run out after the working day,
+  // getSession ends this browser's sign-in only (not "signed in elsewhere").
+  jar.set(MASTER_COOKIE, "1", opts);
   const { error: logErr } = await admin.from("master_login_events").insert({ user_id: profile.id, email: String(profile.email), ip });
   // "Last used" on the key's row. Best effort: a failed write never blocks the sign-in.
   // Re-read first so a key revoked meanwhile is never written back as live.

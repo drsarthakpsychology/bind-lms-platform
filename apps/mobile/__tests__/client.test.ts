@@ -84,6 +84,31 @@ describe("API client", () => {
     expect(onSessionEvent).toHaveBeenCalledWith(expect.objectContaining({ code: "unauthenticated" }));
   });
 
+  it("a renewal for a paused account saves the new tokens, then shows paused", async () => {
+    let tokens: AuthTokens = { accessToken: "old", refreshToken: "R1", expiresIn: 1, expiresAt: new Date(Date.now() - 1000).toISOString() };
+    const onSessionEvent = jest.fn();
+    const transport = async (r: RawRequest): Promise<RawResponse> =>
+      r.path === "/auth/refresh" ? { status: 200, json: { ok: true, data: { tokens: { accessToken: "new", refreshToken: "R2", expiresIn: 3600, expiresAt: later() }, problem: "account_blocked" } } } : { status: 200, json: { ok: true, data: "fine" } };
+    const api = createClient({ transport, tokens: { get: () => tokens, set: (t) => void (tokens = t), deviceId: () => "d".repeat(16) }, onSessionEvent });
+    await expect(api.get("/home")).rejects.toMatchObject({ code: "account_blocked" });
+    // The used-up R1 is gone: reusing it would end the sign-in once the pause lifts.
+    expect(tokens.refreshToken).toBe("R2");
+    expect(onSessionEvent).toHaveBeenCalledWith(expect.objectContaining({ code: "account_blocked" }));
+  });
+
+  it("a renewal whose account check hit a database blip saves the new tokens and carries on", async () => {
+    let tokens: AuthTokens = { accessToken: "old", refreshToken: "R1", expiresIn: 1, expiresAt: new Date(Date.now() - 1000).toISOString() };
+    const seen: string[] = [];
+    const transport = async (r: RawRequest): Promise<RawResponse> => {
+      seen.push(`${r.path} ${r.headers.Authorization ?? "-"}`);
+      return r.path === "/auth/refresh" ? { status: 200, json: { ok: true, data: { tokens: { accessToken: "new", refreshToken: "R2", expiresIn: 3600, expiresAt: later() }, problem: "server_error" } } } : { status: 200, json: { ok: true, data: "fine" } };
+    };
+    const api = createClient({ transport, tokens: { get: () => tokens, set: (t) => void (tokens = t), deviceId: () => "d".repeat(16) } });
+    await expect(api.get("/home")).resolves.toBe("fine");
+    expect(tokens.refreshToken).toBe("R2");
+    expect(seen).toEqual(["/auth/refresh -", "/home Bearer new"]);
+  });
+
   it("no internet during renewal keeps the session", async () => {
     const onSessionEvent = jest.fn();
     const transport = async (): Promise<RawResponse> => {

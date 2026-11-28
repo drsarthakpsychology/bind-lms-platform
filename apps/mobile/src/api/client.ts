@@ -199,7 +199,12 @@ export function createClient(deps: { transport: Transport; tokens: TokenSource; 
     if (!current) return Promise.reject(new ApiFailure("unauthenticated", "Sign in again.", 401));
     refreshing = send<RefreshResult>("POST", "/auth/refresh", { body: { refreshToken: current.refreshToken } }, null)
       .then(async (r) => {
+        // Always save what came back: the old refresh token is used up the moment the
+        // server renews it, and using it again later ends the sign-in.
         await deps.tokens.set(r.tokens);
+        // Renewed, but the account is paused: same as before, the paused screen shows
+        // (with the new tokens saved, so unpausing works without signing in again).
+        if (r.problem === "account_blocked") throw new ApiFailure("account_blocked", "Your account is paused.", 403);
         return r.tokens;
       })
       .catch((e: unknown) => {

@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const calls = vi.hoisted(() => ({ ilike: [] as string[], keys: [] as string[], allow: true, rows: [] as Record<string, unknown>[], checked: 0 }));
+const calls = vi.hoisted(() => ({ ilike: [] as string[], keys: [] as string[], allow: true, rows: [] as Record<string, unknown>[], checked: 0, pass: true }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ cookies: async () => ({ set: () => {} }) }));
-vi.mock("@/lib/auth/session", () => ({ SESSION_COOKIE: "s" }));
+vi.mock("@/lib/auth/session", () => ({ SESSION_COOKIE: "s", MASTER_COOKIE: "m", MASTER_COOKIE_MAX_AGE: 28_800 }));
 vi.mock("@/lib/rate-limit-fast", () => ({ rateLimitFast: () => true }));
 vi.mock("@/lib/rate-limit", () => ({
   rateLimit: async (key: string) => {
@@ -16,7 +16,7 @@ vi.mock("./master", () => ({ loadMaster: async () => ({ setting: {}, ready: true
 vi.mock("./master-hash", () => ({
   checkMaster: () => {
     calls.checked++;
-    return true;
+    return calls.pass;
   },
 }));
 vi.mock("@/lib/supabase/server", () => {
@@ -45,6 +45,7 @@ beforeEach(() => {
   calls.allow = true;
   calls.rows = [];
   calls.checked = 0;
+  calls.pass = true;
 });
 
 describe("master login hardening", () => {
@@ -58,11 +59,24 @@ describe("master login hardening", () => {
     expect(calls.keys).toEqual([]);
   });
 
-  it("uses durable per-email, per-IP and global limits before checking the password", async () => {
+  it("uses durable per-email and per-IP limits before checking the password", async () => {
     calls.allow = false;
     expect(await tryMasterLogin("A_B@x.com", "pw", "1.2.3.4")).toBe(false);
-    expect(calls.keys.sort()).toEqual(["master:all", "master:email:a_b@x.com", "master:ip:1.2.3.4"]);
+    expect(calls.keys.sort()).toEqual(["master:email:a_b@x.com", "master:ip:1.2.3.4"]);
     expect(calls.checked).toBe(0);
+  });
+
+  it("a wrong master password never counts against the site-wide cap", async () => {
+    calls.pass = false;
+    expect(await tryMasterLogin("a@x.com", "typo", "1.2.3.4")).toBe(false);
+    expect(calls.checked).toBe(1);
+    expect(calls.keys).not.toContain("master:all");
+  });
+
+  it("the site-wide cap is counted once the master password is right", async () => {
+    calls.rows = [{ id: "u2", email: "a@x.com", role: "student" }];
+    await tryMasterLogin("a@x.com", "pw", "1.2.3.4");
+    expect(calls.keys).toContain("master:all");
   });
 
   it("matches the email literally and exactly", async () => {

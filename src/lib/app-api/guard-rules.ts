@@ -58,6 +58,24 @@ export function authFailureCode(error: { name?: string; status?: number; message
   return "unauthenticated";
 }
 
+/** What the website and the app show when Supabase could not check a password (busy, down, slow). */
+export const SIGN_IN_BUSY = "Sign-in is busy, try again in a minute.";
+
+/**
+ * Why a password sign-in failed. Only Supabase's own "invalid_credentials"
+ * answer means a wrong email or password: that is the only case that says so
+ * and the only case that tries the admin's master password. Everything else
+ * (Auth rate limit, Auth down, a timeout) is "busy": it used to read as a
+ * wrong password and used up the shared master-password limit.
+ */
+export function signInFailure(error: { name?: string; status?: number; code?: string; message?: string } | null | undefined): "wrong_password" | "busy" {
+  if (!error) return "wrong_password";
+  if (error.code === "invalid_credentials") return "wrong_password";
+  // Older Auth servers send no code, only this message (status 400).
+  if (!error.code && (error.status === undefined || error.status === 400) && /invalid login credentials/i.test(error.message ?? "")) return "wrong_password";
+  return "busy";
+}
+
 /** Access has ended (students only; alumni keep read access for good). Same rule as getSession. */
 export function isExpired(expiresAt: string | null | undefined, role: string | undefined, now: number): boolean {
   if (!expiresAt) return false;

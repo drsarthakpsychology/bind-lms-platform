@@ -102,7 +102,7 @@ Auth column: **public** (no token), **bearer** (signed in, any role), **student*
 | Status | Method and path | Auth | Request | Response | Calls |
 |---|---|---|---|---|---|
 | built | `POST /auth/sign-in` | public, 10 a minute per email, 60 per network | `SignInBody` | `SignInResult` | Supabase `signInWithPassword`, then the same expiry and paused checks as `login` (`src/lib/auth/actions.ts`), then `registerDevice` |
-| built | `POST /auth/refresh` | public (refresh token in the body) | `RefreshBody` | `RefreshResult` | Supabase `refreshSession`, then the account and device checks |
+| built | `POST /auth/refresh` | public (refresh token in the body) | `RefreshBody` | `RefreshResult` | Supabase `refreshSession`, then the account and device checks. Paused account or a database blip: still 200 with the new tokens and `problem` (`account_blocked` or `server_error`), because the old refresh token is used up; the app must save them |
 | built | `POST /auth/sign-out` | bearer | none | `SignOutResult` | Supabase admin `signOut` for this session; the phone row is marked signed out |
 | built | `POST /auth/setup/check` | public, 20 a minute per network | `SetupCheckBody` | `SetupCheckResult` | `checkSetupToken` (`src/lib/auth/setup.ts`) |
 | built | `POST /auth/setup/complete` | public, 20 a minute per network | `SetupCompleteBody` | `SetupCompleteResult` | `finishSetup` (`src/lib/auth/setup.ts`, moved out of `completeSetup`) |
