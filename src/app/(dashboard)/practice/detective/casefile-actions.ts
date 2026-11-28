@@ -1,0 +1,89 @@
+"use server";
+
+import { currentPlayer } from "@/lib/games/server";
+import { sign, verify } from "@/lib/games/token";
+import { loadHistory, record, requestRng } from "@/lib/history/server";
+import { cleanItem, mergeHistory, type HistoryRow } from "@/lib/history/order";
+import { arrangeCases, freshRound, type CaseMark } from "@/lib/cases/fresh";
+import { ownerTag } from "@/lib/cases/progress";
+import { CASE_FILES, caseFileById } from "@/lib/learn/casefiles";
+import { closeCase, grade, openDoc, startToken, tokenOk, viewOf, type CfToken } from "@/lib/learn/casefiles/engine";
+import type { CaseDoc, CaseFileResult, CaseFileView, ClaimView } from "@/lib/learn/casefiles/types";
+
+/**
+ * Clinic detective, case files, on the server. Document text, the claims
+ * and the answer stay here until the student opens, closes or submits; the
+ * signed token carries the documents opened, so the move limit holds.
+ * Answer history is recorded here on submit (the browser notes it locally
+ * with `server: false`).
+ */
+
+const FAIL = "That didn't load. Try again.";
+
+function newRun() {
+  return `${Date.now().toString(36)}${Math.floor(Math.random() * 1e9).toString(36)}`;
+}
+
+async function session(token: unknown) {
+  const me = await currentPlayer();
+  if (!me || typeof token !== "string") return null;
+  const t = verify<CfToken>(token);
+  const f = caseFileById(t?.id);
+  return tokenOk(t, me.id, f) && f ? { me, t, f } : null;
+}
+
+export type CaseFileDeal = { ok: true; token: string; file: CaseFileView; mark: CaseMark; recycled: boolean } | { ok: false; error: string };
+
+/** The next case file: never-done first, then the hardest again. `seen` is this browser's copy of the history. */
+export async function dealCaseFile(seen: unknown = []): Promise<CaseFileDeal> {
+  const me = await currentPlayer();
+  if (!me) return { ok: false, error: "Please sign in again." };
+  const ids = CASE_FILES.map((f) => f.id);
+  const book = await loadHistory(me.id, "detective", ids).catch(() => ({ ready: false, map: new Map<string, HistoryRow>() }));
+  const local = new Map<string, HistoryRow>();
+  for (const x of Array.isArray(seen) ? seen.slice(0, 200) : []) {
+    const item = cleanItem(x);
+    if (item && ids.includes(item)) local.set(item, { item, seen: 1, ok: null, at: 0, due: null });
+  }
+  const opts = { history: mergeHistory(local, book.map), now: Date.now(), student: ownerTag(me.id), rng: requestRng(me.id) };
+  const picked = freshRound(ids, (x) => x, 1, opts);
+  const f = caseFileById(picked.round[0]);
+  if (!f) return { ok: false, error: FAIL };
+  const mark = arrangeCases(ids, (x) => x, opts).list.find((x) => x.id === f.id)?.mark ?? "new";
+  return { ok: true, token: sign(startToken(me.id, newRun(), f)), file: viewOf(f), mark, recycled: picked.recycled };
+}
+
+/** Open one document (costs a move unless it is already open). */
+export async function openCaseDoc(token: string, docId: string): Promise<{ ok: true; token: string; doc: CaseDoc; left: number } | { ok: false; error: string }> {
+  const s = await session(token);
+  if (!s || typeof docId !== "string") return { ok: false, error: FAIL };
+  const r = openDoc(s.f, s.t, docId);
+  if ("error" in r) return { ok: false, error: r.error === "moves" ? "No moves left. Close the case to name the diagnosis." : r.error === "closed" ? "The case is closed." : FAIL };
+  return { ok: true, token: sign(r.token), doc: r.doc, left: s.f.moves - r.token.o.length };
+}
+
+/** Close the investigation: the findings to cite come out, no more documents. */
+export async function closeCaseFile(token: string): Promise<{ ok: true; token: string; claims: ClaimView[] } | { ok: false; error: string }> {
+  const s = await session(token);
+  if (!s) return { ok: false, error: FAIL };
+  const rng = requestRng(s.me.id);
+  const order = (n: number) => {
+    const a = [...Array(n).keys()];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const r = closeCase(s.f, s.t, order);
+  return { ok: true, token: sign(r.token), claims: r.claims };
+}
+
+/** Name the diagnosis and the evidence. Graded here; the debrief comes back. */
+export async function submitCaseFile(token: string, dx: string, claims: unknown, hypotheses: unknown): Promise<({ ok: true } & CaseFileResult) | { ok: false; error: string }> {
+  const s = await session(token);
+  if (!s || !s.t.c) return { ok: false, error: FAIL };
+  const res = grade(s.f, s.t, dx, claims, hypotheses);
+  await record(s.me.id, "detective", s.f.id, res.right && res.parts.evidence >= 20).catch(() => false);
+  return { ok: true, ...res };
+}
