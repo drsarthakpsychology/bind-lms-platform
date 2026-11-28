@@ -109,7 +109,8 @@ export function Figure({ d }: { d: FigureData }) {
           className="block h-auto text-foreground"
           style={{ width: z > 1 ? `${px}px` : "100%", maxWidth: z > 1 ? "none" : undefined }}
           role="img"
-          aria-labelledby={`${uid}-t ${uid}-d`}
+          aria-label={f.summary}
+          aria-describedby={`${uid}-d`}
         >
           <title id={`${uid}-t`}>{d.title ?? f.title}</title>
           <desc id={`${uid}-d`}>{f.summary}</desc>

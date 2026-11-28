@@ -239,11 +239,11 @@ const windowTol: FigureDef = {
       <P d={Array.from({ length: 21 }, (_, i) => i * 5).map((t, i) => `${i ? "L" : "M"}${WX(t)},${UP(t)}`).join(" ")} w={1.2} />
       <P d={Array.from({ length: 21 }, (_, i) => i * 5).map((t, i) => `${i ? "L" : "M"}${WX(t)},${LO(t)}`).join(" ")} w={1.2} />
       <P d={smooth(AROUSAL.map(([t, y]) => [WX(t), y]))} tone="ink" w={2.6} />
-      <T x={WX(0) + 4} y={40} size={9} anchor="start" muted>too much: hyperarousal</T>
+      <T x={WX(100) - 4} y={40} size={9} anchor="end" muted>too much: hyperarousal</T>
       <T x={WX(0) + 4} y={131} size={9} anchor="start" muted>window</T>
       <T x={WX(0) + 4} y={200} size={9} anchor="start" muted>too little: hypoarousal</T>
-      <Line x1={WX(12)} y1={26} x2={WX(12)} y2={206} tone="grey" dash w={1} />
-      <Line x1={WX(80)} y1={26} x2={WX(80)} y2={206} tone="grey" dash w={1} />
+      <Line x1={WX(12)} y1={52} x2={WX(12)} y2={206} tone="grey" dash w={1} />
+      <Line x1={WX(80)} y1={52} x2={WX(80)} y2={206} tone="grey" dash w={1} />
       <T x={WX(12)} y={220} size={9} muted>reminder</T>
       <T x={WX(80)} y={220} size={9} muted>same reminder</T>
     </g>
