@@ -270,6 +270,7 @@ const occC = callouts(
 );
 const d2occ: FigureDef = {
   id: "d2-occupancy",
+  textScale: 1.38,
   title: "D2 occupancy: the therapeutic window",
   viewBox: "0 0 420 250",
   summary: "Response appears at about 60 to 65 percent D2 occupancy; above about 80 percent, movement side effects and prolactin rise.",

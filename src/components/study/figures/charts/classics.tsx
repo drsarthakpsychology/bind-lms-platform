@@ -287,6 +287,7 @@ function Tick({ row, day, text, above }: { row: number; day: number; text: strin
 }
 const mhca: FigureDef = {
   id: "mhca-time-limits",
+  textScale: 1.07,
   title: "Mental Healthcare Act 2017: time limits, to scale",
   viewBox: "0 0 290 290",
   summary: "The time limits of admission and emergency treatment under India's Mental Healthcare Act 2017, drawn to scale in days.",

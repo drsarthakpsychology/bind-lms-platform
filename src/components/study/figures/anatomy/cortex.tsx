@@ -1,5 +1,6 @@
 import type { FigureDef } from "../types";
 import { C, LAT, LateralBrain, MED, MedialBrain, Mirror, Note, Shade, ell, sm } from "./kit";
+import { fz } from "../text-size";
 
 /*
  * Maps on the cortex: Brodmann areas, language areas, prefrontal subregions,
@@ -51,7 +52,7 @@ export const brodmann: FigureDef = {
       over={
         <g pointerEvents="none">
           {AREAS.map((a) => (
-            <text key={a.id} x={a.tx} y={a.ty} textAnchor="middle" fontSize={15} fontWeight={700} fill={C.ink}>
+            <text key={a.id} x={a.tx} y={a.ty} textAnchor="middle" style={fz(15)} fontWeight={700} fill={C.ink}>
               {a.n}
             </text>
           ))}
@@ -136,6 +137,7 @@ const S = 0.62;
 const MX = 300;
 export const prefrontal: FigureDef = {
   id: "prefrontal",
+  textScale: 1.29,
   title: "The parts of the prefrontal cortex",
   viewBox: "40 20 610 260",
   summary: "Two views of the frontal lobe: from the side with the dorsolateral, ventrolateral, frontopolar and lateral orbitofrontal regions, and from the midline with the dorsomedial, anterior cingulate, subgenual, ventromedial and medial orbitofrontal regions.",
@@ -190,6 +192,7 @@ export const prefrontal: FigureDef = {
  */
 export const arterialTerritories: FigureDef = {
   id: "arterial-territories",
+  textScale: 1.29,
   title: "The territories of the cerebral arteries",
   viewBox: "40 20 610 260",
   summary: "The side and midline surfaces of the hemisphere shaded by blood supply: the anterior cerebral artery along the top and the inner surface, the middle cerebral artery over most of the side, and the posterior cerebral artery at the back and underneath.",

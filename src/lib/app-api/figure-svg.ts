@@ -1,6 +1,7 @@
 import "server-only";
 import { createElement, type ReactNode } from "react";
 import { FIGURES } from "@/components/study/figures/registry";
+import { FZ_RE } from "@/components/study/figures/text-size";
 import type { Figure } from "./contract";
 
 /**
@@ -145,6 +146,21 @@ export function nativeSafe(svg: string): string {
   return svg.replace(/\sorient="auto-start-reverse"/g, ' orient="auto"').replace(/\spointer-events="(?!none"|auto"|box-none"|box-only")[^"]*"/g, "");
 }
 
+/**
+ * Text sizes in the drawing are CSS (calc(12px * var(--fk, 1)), see
+ * text-size.ts). The app has no CSS, so each becomes a plain font-size
+ * attribute, already multiplied by the figure's text scale.
+ */
+export function plainFontSizes(svg: string, k: number): string {
+  const re = new RegExp(`\\sstyle="([^"]*${FZ_RE.source}[^"]*)"`, "g");
+  return svg.replace(re, (_m, style: string) => {
+    const n = Number(FZ_RE.exec(style)?.[1] ?? 10);
+    const rest = style.replace(FZ_RE, "").replace(/^;|;$/g, "").replace(/;;/g, ";");
+    const size = Math.round(n * k * 100) / 100;
+    return `${rest ? ` style="${rest}"` : ""} font-size="${size}"`;
+  });
+}
+
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export async function figureData(id: string): Promise<Figure | null> {
@@ -153,7 +169,7 @@ export async function figureData(id: string): Promise<Figure | null> {
   const art = typeof f.art === "function" ? (f.art as (u: (n: string) => string) => ReactNode)((n) => `${f.id}-${n}`) : f.art;
   // Loaded at call time: Next.js refuses a static react-dom/server import in an App Route.
   const { renderToStaticMarkup } = await import("react-dom/server");
-  const inner = renderToStaticMarkup(createElement("g", null, art));
+  const inner = plainFontSizes(renderToStaticMarkup(createElement("g", null, art)), f.textScale ?? 1);
   const doc = (theme: "light" | "dark") =>
     nativeSafe(classesToAttrs(resolveVars(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f.viewBox}"><title>${esc(f.title)}</title><desc>${esc(f.summary)}</desc>${inner}</svg>`, figurePalette(theme)), theme));
   return { v: 1, id: f.id, title: f.title, summary: f.summary, viewBox: f.viewBox, labels: f.labels.map((l) => ({ ...l })), svg: { light: doc("light"), dark: doc("dark") } };

@@ -25,6 +25,7 @@ const SOMA = sm([[110, 118], [140, 106], [170, 122], [188, 146], [174, 176], [14
 
 export const neuron: FigureDef = {
   id: "neuron",
+  textScale: 1.25,
   title: "A neuron and its parts",
   viewBox: "20 30 680 250",
   summary: "A typical motor-type neuron with dendrites, cell body, nucleus, axon hillock, myelinated axon with nodes, and axon terminals.",
@@ -92,6 +93,7 @@ const PYR = "M650 214 L665 170 L680 214 C674 222 656 222 650 214 Z";
 
 export const neuronTypes: FigureDef = {
   id: "neuron-types",
+  textScale: 1.4,
   title: "Neuron shapes",
   viewBox: "0 20 760 320",
   summary: "Four neuron shapes side by side: multipolar, bipolar, pseudounipolar and pyramidal, each with its dendrites, cell body and axon.",
@@ -157,6 +159,7 @@ export const neuronTypes: FigureDef = {
 
 export const myelin: FigureDef = {
   id: "myelin",
+  textScale: 1.29,
   title: "Myelin, nodes and saltatory conduction",
   viewBox: "10 20 700 330",
   summary: "An axon wrapped by Schwann cells with nodes of Ranvier and the signal jumping node to node, a cross-section of the wrapped layers, and an oligodendrocyte myelinating several axons in the brain.",
@@ -226,6 +229,7 @@ export const myelin: FigureDef = {
 
 export const glia: FigureDef = {
   id: "glia",
+  textScale: 1.64,
   title: "Glial cells of the brain",
   viewBox: "0 20 720 350",
   summary: "The support cells of the brain: an astrocyte with end-feet on a capillary, an oligodendrocyte myelinating axons, a microglial cell, and ependymal cells lining a ventricle.",
@@ -307,6 +311,7 @@ export const glia: FigureDef = {
 
 export const synapse: FigureDef = {
   id: "synapse",
+  textScale: 1.07,
   title: "A chemical synapse up close",
   viewBox: "20 10 580 430",
   summary: "The ending of one neuron and a dendritic spine of the next, with vesicles, a fusing vesicle, calcium channels, the cleft, receptors, a reuptake transporter, an autoreceptor, a mitochondrion with MAO and a glial process.",

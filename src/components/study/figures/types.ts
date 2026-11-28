@@ -27,4 +27,9 @@ export type FigureDef = {
   labels: FigureLabel[];
   /** One plain sentence on what the figure shows. */
   summary: string;
+  /**
+   * Multiplies every text size in the drawing (see text-size.ts). Wide
+   * drawings use it so their words read at 7.5px or more on a 390px phone.
+   */
+  textScale?: number;
 };

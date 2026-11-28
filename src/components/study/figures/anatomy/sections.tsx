@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { FigureDef } from "../types";
 import { C, Groove, LateralBrain, Mirror, Note, Shade, ell, folded, poly, sm, tube } from "./kit";
 import type { FigureUid } from "../types";
+import { fz } from "../text-size";
 
 /*
  * Brain sections: a coronal cut through the basal ganglia and thalamus.
@@ -341,7 +342,7 @@ function Strip({ segs, mirror, fill }: { segs: Seg[]; mirror: boolean; fill: str
       const sx = mirror ? 620 - tx : tx;
       const rot = mirror ? 180 - deg : deg + 180;
       texts.push(
-        <text key={s.id + name + "t"} x={sx} y={ty} fontSize={12.5} fill={C.ink} transform={`rotate(${rot} ${sx} ${ty})`} textAnchor={mirror ? "start" : "end"} dominantBaseline="middle" pointerEvents="none">
+        <text key={s.id + name + "t"} x={sx} y={ty} style={fz(12.5)} fill={C.ink} transform={`rotate(${rot} ${sx} ${ty})`} textAnchor={mirror ? "start" : "end"} dominantBaseline="middle" pointerEvents="none">
           {name}
         </text>,
       );
@@ -371,6 +372,7 @@ function Strip({ segs, mirror, fill }: { segs: Seg[]; mirror: boolean; fill: str
 
 export const homunculus: FigureDef = {
   id: "homunculus",
+  textScale: 1.3,
   title: "The motor and sensory homunculus",
   viewBox: "-30 -10 680 450",
   summary: "Two coronal strips of cortex: on the left the motor strip (precentral gyrus) and on the right the sensory strip (postcentral gyrus), with each body part drawn as a bar sized by how much cortex it gets.",
@@ -378,8 +380,10 @@ export const homunculus: FigureDef = {
     <g>
       <Strip segs={MOTOR} mirror={false} fill={C.blueSoft} />
       <Strip segs={SENSE} mirror fill={C.hiSoft} />
-      <Note x={190} y={430}>Motor strip (precentral)</Note>
-      <Note x={430} y={430}>Sensory strip (postcentral)</Note>
+      <Note x={190} y={406}>Motor strip</Note>
+      <Note x={190} y={436}>(precentral)</Note>
+      <Note x={430} y={406}>Sensory strip</Note>
+      <Note x={430} y={436}>(postcentral)</Note>
     </g>
   ),
   labels: [

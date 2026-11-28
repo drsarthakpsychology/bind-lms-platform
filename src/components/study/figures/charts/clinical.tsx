@@ -1,5 +1,6 @@
 import type { FigureDef } from "../types";
 import { Arrow, Box, FILL, L, Line, P, T, plot } from "./kit";
+import { fz } from "../text-size";
 
 /**
  * Clinical work pictures: milestones, the MSE, risk, the law (MHCA 2017 and
@@ -104,7 +105,7 @@ const mse: FigureDef = {
         return (
           <g key={String(t)}>
             <Line x1={18} y1={y0} x2={18} y2={y1} w={1.4} />
-            <text x={11} y={(y0 + y1) / 2} textAnchor="middle" fontSize={9} className="fill-muted-foreground" transform={`rotate(-90 11 ${(y0 + y1) / 2})`}>{String(t)}</text>
+            <text x={11} y={(y0 + y1) / 2} textAnchor="middle" style={fz(9)} className="fill-muted-foreground" transform={`rotate(-90 11 ${(y0 + y1) / 2})`}>{String(t)}</text>
           </g>
         );
       })}

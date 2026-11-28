@@ -107,7 +107,7 @@ export function Figure({ d }: { d: FigureData }) {
           viewBox={`${vx} ${vy} ${vw} ${vh}`}
           data-fig={uid}
           className="block h-auto text-foreground"
-          style={{ width: z > 1 ? `${px}px` : "100%", maxWidth: z > 1 ? "none" : undefined }}
+          style={{ width: z > 1 ? `${px}px` : "100%", maxWidth: z > 1 ? "none" : undefined, ["--fk" as string]: f.textScale ?? 1 }}
           role="img"
           aria-label={f.summary}
           aria-describedby={`${uid}-d`}

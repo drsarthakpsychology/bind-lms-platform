@@ -1,5 +1,6 @@
 import type { FigureDef } from "../types";
 import { Arrow, FILL, L, Line, P, T, callouts } from "./kit";
+import { fz } from "../text-size";
 
 /* Apparatus and set-ups of the classic studies, drawn from published descriptions and photographs. */
 
@@ -204,6 +205,7 @@ const vcB = callouts(
 );
 const cliff: FigureDef = {
   id: "visual-cliff",
+  textScale: 1.38,
   title: "The visual cliff",
   viewBox: "0 0 420 236",
   summary: "Side view of the visual cliff: a glass table with a checkerboard just under the glass on one side and far below on the other; a baby on the centre board will not crawl over the apparent drop.",
@@ -306,6 +308,7 @@ const milC = callouts(
 const milLabels = [...milA.labels, ...milB.labels, ...milC.labels];
 const milgram: FigureDef = {
   id: "milgram-setup",
+  textScale: 1.54,
   title: "Milgram's obedience study: the set-up",
   viewBox: "0 0 420 226",
   summary: "Plan of Milgram's study: the teacher sits at a 30-switch shock generator with the experimenter beside him, and the learner is strapped into a chair in the next room; below, the generator's switches from 15 to 450 volts.",
@@ -530,6 +533,7 @@ const laB = callouts(
 );
 const albert: FigureDef = {
   id: "little-albert",
+  textScale: 1.54,
   title: "The Little Albert study",
   viewBox: "0 0 420 252",
   summary: "Baby Albert sits on a mattress with a white rat in front of him while, behind him, an experimenter strikes a steel bar with a hammer; later Albert fears the rat and similar furry things.",
@@ -627,7 +631,7 @@ const stroop: FigureDef = {
         <g key={c}>
           <rect x={16 + c * 120} y={40} width={110} height={180} rx={6} {...fillS("n", 1.5)} />
           {card.map(([w, h], i) => (
-            <text key={i} x={71 + c * 120} y={76 + i * 32} textAnchor="middle" fontSize={17} fontWeight={800} style={{ fill: HUE[h] }}>
+            <text key={i} x={71 + c * 120} y={76 + i * 32} textAnchor="middle" fontWeight={800} style={{ ...fz(17), fill: HUE[h] }}>
               {w}
             </text>
           ))}

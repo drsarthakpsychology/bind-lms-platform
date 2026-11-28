@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { FIGURES } from "@/components/study/figures/registry";
-import { classesToAttrs, figureData, nativeSafe } from "./figure-svg";
+import { classesToAttrs, figureData, nativeSafe, plainFontSizes } from "./figure-svg";
 
 /**
  * The phone app draws these SVGs with react-native-svg. On Android two valid
@@ -40,6 +40,18 @@ describe("figure SVG for the app", () => {
         expect(svg, id).not.toMatch(/\sclass="/);
         expect(svg, id).toMatch(/^<svg[^>]*><title>[^<]+<\/title><desc>[^<]+<\/desc>/);
       }
+    }
+  }, 60_000);
+
+  it("turns scaled text sizes into plain font-size numbers", () => {
+    expect(plainFontSizes('<text style="font-size:calc(10px * var(--fk, 1))" x="1">a</text>', 1.5)).toBe('<text font-size="15" x="1">a</text>');
+    expect(plainFontSizes('<text style="font-size:calc(17px * var(--fk, 1));fill:#fff">b</text>', 1)).toBe('<text style="fill:#fff" font-size="17">b</text>');
+  });
+
+  it("no figure sends a CSS text size to the app", async () => {
+    for (const id of Object.keys(FIGURES)) {
+      const f = await figureData(id);
+      expect(f!.svg.light, id).not.toMatch(/--fk|calc\(/);
     }
   }, 60_000);
 });

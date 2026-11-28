@@ -1,6 +1,7 @@
 import type { FigureDef } from "../types";
 import { Arrow, Axes, Box, FILL, L, Line, P, T, polar } from "./kit";
 import { smooth } from "./course";
+import { fz } from "../text-size";
 
 /**
  * Therapy and formulation pictures: the CBT five areas, the 5 Ps, attachment,
@@ -123,7 +124,7 @@ const attachment: FigureDef = {
       <T x={205} y={192} size={9} muted>child: avoidant</T>
       <Axes x={40} y={236} w={228} h={224} />
       <T x={150} y={252} size={9} muted>avoids closeness: low to high</T>
-      <text x={26} y={128} textAnchor="middle" fontSize={9} className="fill-muted-foreground" transform="rotate(-90 26 128)">worries about closeness: low to high</text>
+      <text x={26} y={128} textAnchor="middle" style={fz(9)} className="fill-muted-foreground" transform="rotate(-90 26 128)">worries about closeness: low to high</text>
     </g>
   ),
   labels: [
@@ -276,7 +277,7 @@ const defences: FigureDef = {
   art: (
     <g>
       <Arrow x1={14} y1={276} x2={14} y2={24} tone="grey" size={6} />
-      <text x={10} y={150} textAnchor="middle" fontSize={9} className="fill-muted-foreground" transform="rotate(-90 10 150)">more adaptive</text>
+      <text x={10} y={150} textAnchor="middle" style={fz(9)} className="fill-muted-foreground" transform="rotate(-90 10 150)">more adaptive</text>
       {LEVELS.map(([name, ex, tone], i) => (
         <g key={name}>
           <Box x={28} y={DROW(i)} w={74} h={52} tone={tone} text={name} size={10} />

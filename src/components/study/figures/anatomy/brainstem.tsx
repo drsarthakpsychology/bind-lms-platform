@@ -201,6 +201,7 @@ export const medullaSection: FigureDef = {
  */
 export const cerebellum: FigureDef = {
   id: "cerebellum",
+  textScale: 1.4,
   title: "The cerebellum",
   viewBox: "0 20 760 320",
   summary: "The cerebellum cut down the middle with its tree-like white matter, primary fissure, lobes and nodulus, and seen from behind and below with the vermis, hemispheres, tonsils and the dentate nucleus.",
@@ -344,6 +345,7 @@ export const spinalCord: FigureDef = {
  */
 export const reflexArc: FigureDef = {
   id: "reflex-arc",
+  textScale: 1.14,
   title: "The knee-jerk reflex arc",
   viewBox: "20 20 620 400",
   summary: "A tap on the patellar tendon stretches the quadriceps; the muscle spindle sends a signal through the dorsal root to the spinal cord, which fires the motor neuron back to the quadriceps while an interneuron relaxes the hamstrings.",
