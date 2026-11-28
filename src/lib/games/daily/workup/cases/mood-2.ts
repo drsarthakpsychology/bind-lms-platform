@@ -20,13 +20,13 @@ export const MOOD_2: Record<string, Src> = {
       past: [1, "No previous treatment. In college he saw a counsellor twice for exam stress. Never admitted, never on medicines."],
       medical: [1, "Mild high blood pressure, on amlodipine for two years. No thyroid problem known. Snores, but his wife says there are no pauses in his breathing."],
       family: [1, "His father, 70, is \"a silent, serious man\", never treated. His mother is cheerful. One elder sister in Nagpur is well. No suicide, no highs, no addiction in the family."],
-      personal: [0, "Normal birth and childhood in Pune. B.Com and CA, cleared on the second attempt. Twelve years at the same firm. Married at 30, a love marriage; one son, 9."],
+      personal: [0, "Normal birth and childhood in Pune. B.Com and CA, cleared on the second attempt. Twelve years at the same firm. Married at 32, a love marriage; one son, 8."],
       substance: [1, "Two pegs of whisky at weekend family gatherings, never alone, never in the morning. No tobacco. Three or four cups of tea a day."],
       premorbid: [2, "As a young man he was \"serious but steady\": a few close friends, cricket on Sundays, careful with money. He has always been self-critical and slow to celebrate. He stopped cricket in his early thirties and never went back."],
       social: [1, "Lives with his wife and son in a flat in Kothrud; his parents live nearby. Money is fine. His wife is warm but tired of \"carrying the mood of the house\". He wonders if she is right."],
       collateral: [
         2,
-        "His wife, Swati, joins for ten minutes. \"He has been gloomy for as long as I have known him, eight or nine years. Never dramatic. He just never enjoys anything fully.\" She has never seen him unusually cheerful, talkative or spending.",
+        "His wife, Swati, joins for ten minutes. \"He has been gloomy almost the whole time we have been married. Never dramatic. He just never enjoys anything fully.\" She has never seen him unusually cheerful, talkative or spending.",
         ["Has she ever seen him go suddenly worse, stop eating or talk of dying?", "\"Never. He is the same every week. That is the problem.\"", "!"],
       ],
     },
@@ -66,7 +66,7 @@ export const MOOD_2: Record<string, Src> = {
     ],
     d: {
       pool: ["pdd", "mdd", "cyclothymic", "adjustment", "avoidant-pd", "depression-medical", "gad", "bipolar-2"],
-      key: ["mdd", "cyclothymic"],
+      key: ["mdd", "depression-medical"],
       why: {
         pdd: "Low mood more days than not for well over two years, with low energy, oversleeping and low self-esteem, and never two good months in a row. That is persistent depressive disorder.",
         "avoidant-pd": "He is self-critical, but he is not avoiding people for fear of rejection; he has friends and works with clients daily.",
@@ -124,7 +124,7 @@ export const MOOD_2: Record<string, Src> = {
       ["Today", "First assessment"],
     ],
     g: [
-      "fa:m:1:a:Father, 70, withdrawn, never treated|mo:f:1::Mother, 66|si:f:2::Sister, 45|pt:m:2:p:Rohit, 41|wi:f:2::Swati, 38|so:m:3::Son, 9",
+      "fa:m:1:a:Father, 70, withdrawn, never treated|mo:f:1::Mother, 66|si:f:2::Sister, 45|pt:m:2:p:Rohit, 41|wi:f:2::Swati, 38|so:m:3::Son, 8",
       "fa+mo>si,pt;pt+wi>so",
     ],
   },
@@ -186,10 +186,10 @@ export const MOOD_2: Record<string, Src> = {
       why: "Severe mania with no insight, aggression tonight, reckless riding, financial exploitation and almost no sleep. Risk to himself through misadventure and to others is high; he needs urgent psychiatric care tonight.",
       act: [
         ["b", "Tell the duty psychiatrist now, keep the room calm and low in stimulation, and help the family with a safe place to wait", "Severe mania with aggression and no insight needs a psychiatrist's urgent assessment tonight, often admission. A calm room lowers the chance of escalation."],
-        ["o", "Book him for the psychology OPD tomorrow morning", "He needs to be seen, but sending a manic, aggressive young man home tonight leaves the family and him unsafe."],
+        ["u", "Book him for the psychology OPD tomorrow morning", "Unsafe. Severe mania with no insight, a broken window tonight and reckless night riding: sending him home leaves him and the family at risk. He needs the psychiatrist tonight."],
         ["u", "Argue with him about the Prime Minister until he sees sense", "Arguing with grandiose beliefs raises irritability and can lead to aggression. It does not change the belief."],
         ["u", "Advise the parents to lock him in his room at home overnight", "Locking a person in is unsafe and not lawful care. He needs assessment under proper supervision."],
-        ["o", "Teach him relaxation breathing to help him sleep tonight", "Kind, but he is too distractible to use it, and it does not address the risk."],
+        ["o", "Teach him slow breathing while he waits for the psychiatrist", "Kind and harmless, but he is too distractible to use it well, and it does not replace the urgent review."],
       ],
     },
     t: [
@@ -202,7 +202,7 @@ export const MOOD_2: Record<string, Src> = {
     ],
     d: {
       pool: ["bipolar-1", "bipolar-2", "substance-psychosis", "schizoaffective", "stimulant-intox", "schizophreniform", "adhd", "bipolar-medical"],
-      key: ["substance-psychosis", "bipolar-2"],
+      key: ["stimulant-intox", "bipolar-2"],
       why: {
         "bipolar-1": "A week or more of elevated mood with little sleep, pressured speech, flight of ideas, grandiosity, reckless spending and marked impairment, with no drug cause. One manic episode is enough for bipolar I.",
         "stimulant-intox": "There is no stimulant use, the screen is negative, and the picture has lasted ten days, far longer than intoxication.",
@@ -232,6 +232,7 @@ export const MOOD_2: Record<string, Src> = {
       ["x", "Begin detailed CBT on his grandiose thoughts tonight", "Not possible or useful during acute mania; it comes later."],
       ["x", "Tell the parents an antidepressant will help since he was depressed before", "Medicine choices are the psychiatrist's, and an antidepressant alone can worsen mania."],
       ["x", "Let him go home if he promises to sleep", "A promise from a manic person with no insight is not a safety plan."],
+      ["c", "Know the law: if he refuses admission, the psychiatrist decides under the Mental Healthcare Act 2017; your part is clear notes and supporting the family", "Your role is accurate records and family support; decisions about admission without consent sit with the psychiatrist under the Act."],
     ],
     walk: [
       "Count the features: elevated mood for ten days, very little sleep without tiredness, pressured speech, flight of ideas, grandiosity, distractibility and reckless spending, with serious impairment. That is a manic episode, and one manic episode is enough for bipolar I.",
@@ -279,7 +280,7 @@ export const MOOD_2: Record<string, Src> = {
         ["Between the low spells, have there been times when she needed much less sleep and felt full of energy?", "She hesitates. \"Yes, a few times. Five or six days when I needed four hours of sleep, talked a lot, finished a whole portfolio. Friends said I was hilarious. I thought that was the real me.\"", "!"],
         ["Did those spells ever last a week or more, cause trouble at work, or lead to hospital?", "Never a week. No hospital. She once booked an expensive trip on a whim but cancelled it. Work was fine, even better.", "!"],
       ],
-      past: [1, "First low spell at 24 after a break-up; second at 27; this is the third. Never admitted. One overdose of six paracetamol at 24, which she told no one about until her doctor asked last month."],
+      past: [2, "First low spell at 24 after a break-up; second at 27; this is the third. Never admitted. One overdose of six paracetamol at 24, which she told no one about until her doctor asked last month."],
       medical: [1, "Well. No thyroid problems, contraceptive pill for three years. No other medicines now. She stopped the second antidepressant herself."],
       family: [
         2,
@@ -317,7 +318,7 @@ export const MOOD_2: Record<string, Src> = {
       why: "Passive death wishes, a past overdose, living alone, medicines at home and a possible family suicide raise the concern, but there is no plan or intent and she has a close sister. Moderate: act today on means and support.",
       act: [
         ["b", "Make a safety plan with her today, agree that her sister keeps the stored tablets, and arrange a psychiatric review this week", "It targets the real risks: means at home, living alone, a past overdose, while respecting that there is no current plan."],
-        ["o", "Agree she will call her GP if she feels worse", "Some support, but it leaves the tablets at home and no plan for the nights."],
+        ["o", "Agree she will call her family doctor if she feels worse", "Some support, but it leaves the tablets at home and no plan for the nights."],
         ["u", "Since she has no plan, record low risk and move on", "A past overdose, a possible family suicide and medicines at home make that rating unsafe."],
         ["u", "Arrange emergency admission today", "Out of step with no plan or intent and good support; it may stop her coming back."],
       ],
@@ -325,7 +326,7 @@ export const MOOD_2: Record<string, Src> = {
     t: [
       ["scale", "Screen for past highs (MDQ)", "Positive: several high symptoms clustered together, causing some problems.", 2, "Recurrent depression with a poor, agitated response to antidepressants should always prompt a screen for past highs."],
       ["scale", "Depression rating scale (PHQ-9)", "Score 17.", 2, "Records severity and gives a baseline."],
-      ["other", "Her own mood charts over two years", "Three long lows and four short highs of five or six days.", 1, "A life chart shows the pattern clearly and helps her see it."],
+      ["other", "Her own mood charts over five years", "Three long lows and four short highs of five or six days.", 1, "A life chart shows the pattern clearly and helps her see it."],
       ["lab", "Thyroid function", "Normal.", 1, "Reasonable in recurrent depression, especially before mood stabilisers."],
       ["imaging", "MRI brain", "Not done.", 0, "No neurological signs. Not needed."],
       ["other", "Personality disorder interview", "Not done.", 0, "Her mood changes last days and come in clear episodes, not hours triggered by relationships. Not needed now."],
@@ -385,7 +386,7 @@ export const MOOD_2: Record<string, Src> = {
       ["Age 25 to 28", "Short turbo weeks of four to six days"],
       ["Age 27", "Second depression; first antidepressant, jittery"],
       ["Age 29, two months ago", "Overwork, then the third depression"],
-      ["Two weeks ago", "Off work; tells GP about death wishes"],
+      ["Two weeks ago", "Off work; tells her family doctor about death wishes"],
       ["Today", "Assessment"],
     ],
     g: [

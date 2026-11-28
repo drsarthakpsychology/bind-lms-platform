@@ -49,16 +49,16 @@ export const MOOD_3: Record<string, Src> = {
       n: "She eats, sleeps and looks after herself, though sleep is poor in the bad week.",
       v: "Job warning; drinks a little more in the bad week.",
       lv: "moderate",
-      why: "Well today, but a clear pattern of hopelessness and one passive death wish each cycle, which will come back next week. The risk is cyclical; plan ahead for the bad week.",
+      why: "Well today, but hopelessness comes back every cycle, and two months ago it reached a passive death wish. The risk is cyclical; plan ahead for the bad week.",
       act: [
         ["b", "Make a safety plan for the bad week with her and her partner, marked in her period app, and arrange review before her next period", "The risk is predictable; planning for the days it peaks is the right response."],
-        ["o", "Note it as low risk today and review in a month", "True today, but it ignores the clear monthly pattern of hopeless thoughts."],
+        ["u", "Note it as low risk today and review in a month", "Unsafe: it under-calls the risk. Her bad week, with hopelessness and a past death wish, will come before that review."],
         ["u", "Tell her this is just hormones and nothing to worry about", "Minimising leaves a monthly death wish unmanaged."],
         ["u", "Advise her to drink a glass of wine on bad days to relax", "Alcohol worsens mood and adds risk."],
       ],
     },
     t: [
-      ["other", "Daily symptom ratings across two cycles", "Symptoms only in the seven days before menses, absent in the week after, in both cycles.", 2, "The diagnosis must be confirmed by prospective daily ratings over at least two cycles, not by memory alone."],
+      ["other", "Daily symptom ratings across two cycles", "Her app notes over the past year point the same way; two cycles of daily ratings are started today to confirm it.", 2, "The diagnosis must be confirmed by prospective daily ratings over at least two cycles, not by memory alone."],
       ["lab", "Thyroid function and haemoglobin", "Normal (done last month).", 1, "Already done; worth checking it is recent."],
       ["scale", "Depression rating scale in each phase", "PHQ-9: 4 in the week after menses, 16 in the week before.", 1, "Shows the swing clearly between phases."],
       ["lab", "Hormone levels", "Not done.", 0, "Hormone levels are usually normal in this condition; it is a sensitivity to normal changes. Not needed."],
@@ -89,7 +89,7 @@ export const MOOD_3: Record<string, Src> = {
     p: [
       ["c", "Ask her to keep daily ratings for two cycles to confirm the pattern", "Prospective ratings are needed to confirm the diagnosis."],
       ["c", "Safety plan for the bad week, shared with her partner", "The hopeless thoughts are predictable and can be planned for."],
-      ["c", "Raise with the psychiatrist and her gynaecologist: a cyclical pattern of severe mood symptoms with a monthly death wish, for treatment options", "Medicines and hormonal options are for the doctors to decide together."],
+      ["c", "Raise with the psychiatrist and her gynaecologist: a cyclical pattern of severe mood symptoms with hopelessness each cycle and one passive death wish, for treatment options", "Medicines and hormonal options are for the doctors to decide together."],
       ["c", "CBT for coping in the luteal phase: planning, self-talk, lighter schedule", "Helps reduce the impact in the bad week."],
       ["o", "Help her plan a conversation with HR about scheduling", "Useful, if she chooses to share."],
       ["x", "Recommend a herbal supplement for hormones", "Outside your role and not evidence based."],
@@ -105,7 +105,7 @@ export const MOOD_3: Record<string, Src> = {
     err: [
       "Diagnosing from memory without prospective daily ratings.",
       "Missing a background depression that only worsens before periods.",
-      "Calling it just PMS and missing the monthly death wish.",
+      "Calling it just PMS and missing the death wish in the bad week.",
       "Suggesting hormonal or herbal treatments, which are outside your role.",
     ],
     learn: [
@@ -155,7 +155,7 @@ export const MOOD_3: Record<string, Src> = {
       social: [1, "She grieved her husband deeply but returned to the bhajan group within a year and began leading it again. She lives with her son, a clerk in a private firm, his wife and their toddler in a two-bedroom flat in Tambaram. They are caring. Her daughter-in-law has taken over the cooking and feels guilty that she did not notice sooner. Money is tight but manageable.", ["How does she spend her day now?", "She wakes late, sits with the toddler, naps after lunch and watches serials. She used to walk to the temple every evening and has stopped, saying her legs feel heavy."]],
       collateral: [
         2,
-        "Her son: \"Since last summer she has slowed down, sleeps in the afternoon, forgets things. She stopped her thyroid tablet because she felt fine. We did not think it mattered.\" He adds that she sits with a sweater on under the fan, that her ankles look swollen in the evening, and that last week she forgot the name of a neighbour she has known for twenty years, which frightened them. He wonders aloud if it is \"the start of memory loss, like Amma's friend\".",
+        "Her son: \"For the last four months she has slowed down, sleeps in the afternoon, forgets things. She stopped her thyroid tablet last year because she felt fine. We did not think it mattered.\" He adds that she sits with a sweater on under the fan, that her ankles look swollen in the evening, and that last week she forgot the name of a neighbour she has known for twenty years, which frightened them. He wonders aloud if it is \"the start of memory loss, like Amma's friend\".",
       ],
     },
     m: {
@@ -225,7 +225,7 @@ export const MOOD_3: Record<string, Src> = {
       "The key detail sits in the medical history and the son's account: a thyroid operation, lifelong thyroxine, and stopping it last year. The TSH confirms it.",
       "The diagnosis is depressive disorder due to another medical condition: the mood change is a direct effect of low thyroid. There is no guilt, no past depression, and the timing fits.",
       "Your job is to spot it, tell the physician quickly, and explain it to the family. Recheck the mood after treatment; if it does not lift, think again.",
-      "Notice what is missing, too. A primary depression at 52 would usually bring guilt, worthlessness or hopelessness, and often a past episode or a family history. Lakshmi has none of these. Her complaints are of slowness, heaviness and tiredness, and the physical signs are loud: a shawl in May, a hoarse voice, puffy eyes and a slow pulse. When the body is shouting, listen to it first.",
+      "A first depression at 52 is possible, and often shows mainly as tiredness and body complaints, so the mood alone cannot settle it. What tips the balance here is the physical signs: a shawl in May, a hoarse voice, puffy eyes and a slow pulse, after stopping thyroxine. When the body is shouting, listen to it first.",
     ],
     err: [
       "Diagnosing major depression on the PHQ-9 score without asking about medicines and the thyroid.",
@@ -305,7 +305,7 @@ export const MOOD_3: Record<string, Src> = {
       lv: "moderate",
       why: "Aggression towards other children, statements about not wanting to be born, and harsh discipline at home make this moderate. The child needs protection and a plan, not urgent admission.",
       act: [
-        ["b", "Explore the home discipline gently, explain safer ways to respond, and make a plan with the parents and school to keep others safe", "Addresses both his aggression and the harshness at home, and protects other children."],
+        ["b", "Explore the home discipline gently, explain safer ways to respond, record it and tell your supervisor, and make a plan with the parents and school to keep others safe. If hitting continues or causes injury, the child protection route (Childline 1098) comes in", "Addresses both his aggression and the harshness at home, and protects other children."],
         ["o", "Ask the school to keep him in a separate room", "May reduce risk at school but excludes him and does not help."],
         ["u", "Tell the father that a firm slap is fine if it stops the outbursts", "Physical punishment is harmful and worsens aggression."],
         ["u", "Treat the \"wish I wasn't born\" as normal anger and not ask further", "Children's statements about death must be explored."],
@@ -332,7 +332,7 @@ export const MOOD_3: Record<string, Src> = {
       "pr Severe outbursts four times a week and constant irritability for two years",
       "pd A sensitive temperament from early childhood",
       "pd A father with a short temper and weekend drinking",
-      "pc Starting a more demanding class and his sister's birth around then",
+      "pc Parents' arguments growing worse and a more demanding class, around the age of 7",
       "pp Harsh responses at home after outbursts",
       "pp Parental arguments in a crowded home",
       "pp Other children avoiding him",
@@ -362,7 +362,8 @@ export const MOOD_3: Record<string, Src> = {
       "Not exploring a child's statement about not wanting to be born.",
     ],
     learn: [
-      "DMDD: severe outbursts three or more times a week and persistent irritability between them, for 12 months or more in two settings, diagnosed between ages 6 and 18, onset before 10.",
+      "DMDD: severe outbursts three or more times a week and persistent irritability between them, for 12 months or more with no break of three months, in two settings, diagnosed between ages 6 and 18, onset before 10.",
+      "ICD-11 has no separate DMDD; the same picture is called oppositional defiant disorder with chronic irritability and anger.",
       "It is not given with bipolar disorder; if ODD criteria are also met, only DMDD is diagnosed.",
       "Parent training and school plans are first-line psychological help.",
       "Always ask about the home and physical punishment.",

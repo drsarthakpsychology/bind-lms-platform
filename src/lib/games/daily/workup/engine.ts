@@ -292,8 +292,10 @@ export function scoreW(c: WorkupCase, p: WProgress): WScore {
       if (p.rq.includes("suicide")) got += 3;
       else notes.push("Suicide was not asked about.");
       got += Math.round((2 * p.rq.length) / RISK_AREAS.length);
-      const gap = Math.abs(RISK_LEVELS.indexOf(p.risk!.level) - RISK_LEVELS.indexOf(w.risk.level));
-      got += gap === 0 ? 5 : gap === 1 ? 2 : 0;
+      // Over-calling by one level is a cautious error; under-calling risk never earns points.
+      const diff = RISK_LEVELS.indexOf(p.risk!.level) - RISK_LEVELS.indexOf(w.risk.level);
+      got += diff === 0 ? 5 : diff === 1 ? 2 : 0;
+      if (diff < 0) notes.push("You rated the risk lower than it is.");
       const act = w.risk.actions[p.risk!.act];
       if (act.grade === "best") got += 5;
       else if (act.grade === "ok") got += 2;

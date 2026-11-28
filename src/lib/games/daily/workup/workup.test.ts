@@ -168,6 +168,23 @@ describe("work-up scoring on the server", () => {
     expect(scoreW(c, withAvoid).parts.find((x) => x.id === "plan")!.got).toBeLessThan(15);
   });
 
+  it("under-calling risk earns no points for the level and says so; over-calling by one earns a little", () => {
+    const good = replayW(c, bestLog(c)).progress;
+    const levels = ["low", "moderate", "high"] as const;
+    const at = levels.indexOf(w.risk.level);
+    const part = (p: WProgress) => scoreW(c, p).parts.find((x) => x.id === "risk")!;
+    if (at > 0) {
+      const under = part({ ...good, risk: { ...good.risk!, level: levels[at - 1] } });
+      expect(under.got).toBe(part(good).got - 5);
+      expect(under.notes).toContain("You rated the risk lower than it is.");
+    }
+    if (at < 2) expect(part({ ...good, risk: { ...good.risk!, level: levels[at + 1] } }).got).toBe(part(good).got - 3);
+  });
+
+  it("no case grades an action acceptable when the case's own risk is high and the action sends the person away", () => {
+    for (const x of WC) if (x.workup.risk.level === "high") for (const a of x.workup.risk.actions) if (/\b(tomorrow|next week|routine|go home)\b/i.test(a.text)) expect(a.grade, `${x.id}: ${a.text}`).toBe("unsafe");
+  });
+
   it("missing the diagnosis in the three is not solved", () => {
     const log = bestLog(c).map((a) => (a.t === "w" && a.k === "ddx" ? { ...a, ids: w.ddx.pool.filter((x) => x !== c.answer).slice(0, 3) } : a));
     const { progress } = replayW(c, log);

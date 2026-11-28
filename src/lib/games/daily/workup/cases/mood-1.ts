@@ -101,7 +101,7 @@ export const MOOD_1: Record<string, Src> = {
     ],
     p: [
       ["c", "Safety plan written with her and her husband: warning signs, what helps, who to call, Tele-MANAS 14416", "A concrete plan matched to moderate risk, held by her and her support."],
-      ["c", "Psychoeducation for her and the family: depression is an illness, not weakness or lack of prayer", "It answers the guilt and the \"stop thinking\" advice, and improves engagement."],
+      ["c", "Psychoeducation for her and the family: depression is an illness, not weakness; prayer can comfort her alongside treatment, not instead of it", "It answers the guilt and the \"stop thinking\" advice, and improves engagement."],
       ["c", "Raise with the psychiatrist: a moderately severe depressive episode with passive death wishes, normal thyroid, no past highs, for a decision on medicines", "Deciding on medicines is the psychiatrist's job. Your summary should give the facts they need, including the absent highs."],
       ["c", "Begin CBT with behavioural activation: small steps back to her walk and her daughter's practice", "Behavioural activation fits well when withdrawal is driving the low mood."],
       ["c", "Repeat the PHQ-9 at each visit and review risk every time", "Measurement shows change and catches worsening early."],
