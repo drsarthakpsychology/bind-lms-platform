@@ -5,7 +5,9 @@ import { logEmailSend, sendResendEmail, PREVIEW_GATE } from "@/lib/auth/roster";
 import { richToEmailHtml } from "@/lib/email/rich-html";
 import { isQuotaStop } from "@/lib/email/pace";
 import { appUrl } from "@/lib/app-url";
-import { CATCH_UP_MS, answerPreview, answersNeedingNotice, emailDecision, esc, makeThrottle, type AnswerRow, type DoubtRef, type FollowupRow } from "./rules";
+import { explainFailure } from "@/lib/email/pace";
+import { suppressedAddresses } from "@/lib/email/suppress";
+import { CLAIM_STALE_MS, CATCH_UP_MS, answerPreview, answersNeedingNotice, emailDecision, esc, makeThrottle, type AnswerRow, type DoubtRef, type FollowupRow } from "./rules";
 
 /**
  * Doubt answered → notify the student, then ONE email if the notice is still
@@ -19,7 +21,7 @@ import { CATCH_UP_MS, answerPreview, answersNeedingNotice, emailDecision, esc, m
 export const FOLLOWUP_DB_STEP = "Run the database step 2026_11_doubt_followups.sql (Supabase → SQL Editor) to switch on doubt-answer notices.";
 
 type Admin = ReturnType<typeof createAdminClient>;
-export type SweepReport = { ready: boolean; notified: number; merged: number; emailed: number; emailFailed: number; opened: number };
+export type SweepReport = { ready: boolean; notified: number; merged: number; emailed: number; emailFailed: number; opened: number; errors: string[] };
 
 async function tableReady(admin: Admin): Promise<boolean> {
   const { error } = await admin.from("doubt_followups").select("reply_id").limit(1);
@@ -121,7 +123,8 @@ async function sendDueEmails(admin: Admin, opts: { now: number; limit: number })
     .select("reply_id, doubt_id, user_id, notification_id, notified_at, email_claimed_at, emailed_at, email_status")
     .lte("notified_at", before)
     .is("emailed_at", null)
-    .is("email_claimed_at", null)
+    // Unclaimed, or claimed by a run that died more than 10 minutes ago.
+    .or(`email_claimed_at.is.null,email_claimed_at.lt.${new Date(opts.now - CLAIM_STALE_MS).toISOString()}`)
     .is("email_status", null)
     .not("notification_id", "is", null)
     .order("notified_at", { ascending: true })
@@ -138,6 +141,7 @@ async function sendDueEmails(admin: Admin, opts: { now: number; limit: number })
   const person = new Map((people ?? []).map((p) => [p.id as string, p]));
   const doubt = new Map((doubts ?? []).map((d) => [d.id as string, d]));
   const site = appUrl();
+  const bounced = await suppressedAddresses(admin, (people ?? []).map((p) => String(p.email ?? "")));
 
   let emailed = 0;
   let emailFailed = 0;
@@ -153,18 +157,14 @@ async function sendDueEmails(admin: Admin, opts: { now: number; limit: number })
     if (decision !== "email") continue;
     const p = person.get(f.user_id);
     const d = doubt.get(f.doubt_id);
-    if (!n || !p?.email || p.status === "blocked" || !d || d.status === "hidden") {
+    if (!n || !p?.email || p.status === "blocked" || !d || d.status === "hidden" || bounced.has(String(p.email).trim().toLowerCase())) {
       await admin.from("doubt_followups").update({ email_status: "skipped" }).eq("reply_id", f.reply_id).is("email_status", null);
       continue;
     }
     // Claim it: only the run whose update lands sends the email.
-    const { data: claim } = await admin
-      .from("doubt_followups")
-      .update({ email_claimed_at: new Date().toISOString() })
-      .eq("reply_id", f.reply_id)
-      .is("email_claimed_at", null)
-      .is("emailed_at", null)
-      .select("reply_id");
+    // A stale claim is taken over only if it is still the same claim (one run wins).
+    const claimQ = admin.from("doubt_followups").update({ email_claimed_at: new Date().toISOString() }).eq("reply_id", f.reply_id).is("emailed_at", null).is("email_status", null);
+    const { data: claim } = await (f.email_claimed_at ? claimQ.eq("email_claimed_at", f.email_claimed_at) : claimQ.is("email_claimed_at", null)).select("reply_id");
     if (!claim?.length) continue;
 
     const link = `${site}/notifications/${f.notification_id}`;
@@ -174,7 +174,15 @@ async function sendDueEmails(admin: Admin, opts: { now: number; limit: number })
       `<h2>${esc(subject)}</h2><p><strong>${esc(String(d.title ?? ""))}</strong></p><p><a href="${link}">Read it on VIBHA</a></p>`,
       { preheader: `${subject}: ${String(d.title ?? "")}`.slice(0, 120) },
     );
-    const res = await sendResendEmail(String(p.email), subject, text, html);
+    // Same key for this answer: a re-try after a dead run is never delivered twice (within 24 hours).
+    const res = await sendResendEmail(String(p.email), subject, text, html, undefined, { idempotencyKey: `doubt-followup/${f.reply_id}` });
+    if (!res.ok && (isQuotaStop(res) || explainFailure(res.error).kind === "network")) {
+      // Not sent (day used up, or the provider could not be reached): hand the claim back so a later run sends it.
+      await admin.from("doubt_followups").update({ email_claimed_at: null }).eq("reply_id", f.reply_id).is("emailed_at", null);
+      if (isQuotaStop(res)) break;
+      emailFailed++;
+      continue;
+    }
     await logEmailSend(admin, {
       recipient: String(p.email),
       name: (p.name as string | null) ?? null,
@@ -199,10 +207,7 @@ async function sendDueEmails(admin: Admin, opts: { now: number; limit: number })
       .update({ emailed_at: res.ok ? new Date().toISOString() : null, email_status: res.ok ? "sent" : "failed" })
       .eq("reply_id", f.reply_id);
     if (res.ok) emailed++;
-    else {
-      emailFailed++;
-      if (isQuotaStop(res.error)) break;
-    }
+    else emailFailed++;
   }
   return { emailed, emailFailed, opened };
 }
@@ -210,16 +215,16 @@ async function sendDueEmails(admin: Admin, opts: { now: number; limit: number })
 /** One full pass: notices for recent answers, then due emails. Never throws. */
 export async function runDoubtFollowups(opts: { now?: number; noticeLimit?: number; emailLimit?: number } = {}): Promise<SweepReport> {
   const now = opts.now ?? Date.now();
-  const empty: SweepReport = { ready: false, notified: 0, merged: 0, emailed: 0, emailFailed: 0, opened: 0 };
+  const empty: SweepReport = { ready: false, notified: 0, merged: 0, emailed: 0, emailFailed: 0, opened: 0, errors: [] };
   try {
     const admin = createAdminClient();
     if (!(await tableReady(admin))) return empty;
     const n = await catchUpNotices(admin, { now, limit: opts.noticeLimit ?? 50 });
     const e = await sendDueEmails(admin, { now, limit: opts.emailLimit ?? 100 });
-    return { ready: true, ...n, ...e };
+    return { ready: true, ...n, ...e, errors: [] };
   } catch (err) {
     console.error("[doubt-followup]", err);
-    return empty;
+    return { ...empty, errors: [err instanceof Error ? err.message : String(err)] };
   }
 }
 

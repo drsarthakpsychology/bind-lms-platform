@@ -23,6 +23,9 @@ import "server-only";
 
 import { synthesisCacheKey, type SynthesisRequest } from "./synthesis-keys";
 
+/** A stuck voice provider gives up after 30 seconds so the next one in the chain can try. */
+export const TTS_TIMEOUT_MS = 30_000;
+
 export interface SynthesisResult {
   /** R2 object key when cached/synthesised; null in fixture mode. */
   objectKey: string | null;
@@ -61,7 +64,7 @@ async function r2Has(key: string): Promise<boolean> {
   const url = r2PublicUrl(`voice/${key}.mp3`, publicUrl, bucket);
   if (!url) return false;
   try {
-    const res = await fetch(url, { method: "HEAD", cache: "no-store" });
+    const res = await fetch(url, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(5000) });
     return res.ok;
   } catch {
     return false;
@@ -81,6 +84,7 @@ async function synthesizeQwen3(req: SynthesisRequest): Promise<{ ok: true; objec
   try {
     const res = await fetch(`${base.replace(/\/$/, "")}/v1/audio/speech`, {
       method: "POST",
+      signal: AbortSignal.timeout(TTS_TIMEOUT_MS),
       headers: {
         "Content-Type": "application/json",
         ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
@@ -122,6 +126,7 @@ async function synthesizeChatterbox(req: SynthesisRequest): Promise<{ ok: true; 
       .replace(/\(coughs?\)/gi, "[cough]");
     const res = await fetch(`${base.replace(/\/$/, "")}/v1/audio/speech`, {
       method: "POST",
+      signal: AbortSignal.timeout(TTS_TIMEOUT_MS),
       headers: {
         "Content-Type": "application/json",
         ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
@@ -159,6 +164,7 @@ async function synthesizeCosyVoice(req: SynthesisRequest): Promise<{ ok: true; o
   try {
     const res = await fetch("https://integrate.api.nvidia.com/v1/audio/speech", {
       method: "POST",
+      signal: AbortSignal.timeout(TTS_TIMEOUT_MS),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
@@ -188,6 +194,7 @@ async function synthesizeKokoro(req: SynthesisRequest): Promise<{ ok: true; obje
   try {
     const res = await fetch(`${base.replace(/\/$/, "")}/v1/audio/speech`, {
       method: "POST",
+      signal: AbortSignal.timeout(TTS_TIMEOUT_MS),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "kokoro",
@@ -244,6 +251,7 @@ async function synthesizeMiMo(req: SynthesisRequest): Promise<{ ok: true; object
   try {
     const res = await fetch(`${base.replace(/\/$/, "")}/v1/audio/speech`, {
       method: "POST",
+      signal: AbortSignal.timeout(TTS_TIMEOUT_MS),
       headers: {
         "Content-Type": "application/json",
         ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
@@ -278,6 +286,7 @@ async function synthesizeElevenLabs(req: SynthesisRequest): Promise<{ ok: true; 
   try {
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
       method: "POST",
+      signal: AbortSignal.timeout(TTS_TIMEOUT_MS),
       headers: {
         "Content-Type": "application/json",
         "xi-api-key": apiKey,

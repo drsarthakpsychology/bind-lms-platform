@@ -1,12 +1,12 @@
 "use server";
 
-import { isQuotaStop } from "@/lib/email/pace";
+import { sendPersonalEmails } from "@/lib/email/personal";
 import { appUrl as liveAppUrl } from "@/lib/app-url";
 import { revalidatePath } from "next/cache";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { requireAdmin, requireSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
-import { sendResendEmail, sendCredentialEmails, logEmailSend } from "@/lib/auth/roster";
+import { sendResendEmail, sendCredentialEmails } from "@/lib/auth/roster";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { cleanDesignedHtml, fillDesigned, prepareDesigned, type DesignedInput } from "@/lib/email/designed-html";
 import { mergeVars } from "@/lib/email/personal-plan";
@@ -104,8 +104,13 @@ function htmlToText(html: string): string {
 export type CampaignSendResult = {
   error: string | null;
   sent: number;
+  /** Real failures only (not waiting, not already sent). */
   failed: number;
-  results: Array<{ email: string; ok: boolean; reason?: string }>;
+  /** Over today's allowance: saved, they go out after the daily reset. */
+  waiting?: number;
+  /** Already had this email (same subject) in the last 24 hours. */
+  alreadySent?: number;
+  results: Array<{ email: string; ok: boolean; reason?: string; outcome?: "sent" | "queued" | "failed" | "skipped" }>;
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -146,60 +151,34 @@ export async function sendCampaignEmail(input: {
   if (!design && !html && !input.text?.trim()) return { error: "Write the email first.", sent: 0, failed: 0, results: [] };
   if (emails.length === 0) return { error: "Select at least one recipient.", sent: 0, failed: 0, results: [] };
 
-  const dailyLimit = Number(process.env.RESEND_DAILY_LIMIT ?? 100);
-  if (emails.length > dailyLimit) {
-    return {
-      error: `That's ${emails.length} recipients, over the ${dailyLimit} send/day limit. Split into smaller sends.`,
-      sent: 0,
-      failed: 0,
-      results: [],
-    };
-  }
-
   const admin = createAdminClient();
   const text = design ? design.text : (input.text ?? htmlToText(html)).trim();
   const templateId = input.templateId ?? "custom";
   const names = design ? await namesFor(admin, emails) : new Map<string, string>();
-  const results: Array<{ email: string; ok: boolean; reason?: string }> = [];
-  let sent = 0;
-  let failed = 0;
 
-  let quotaHit = false;
-  for (const email of emails) {
-    // Daily limit reached: stop instead of logging a failure for everyone left.
-    if (quotaHit) {
-      failed++;
-      results.push({ email, ok: false, reason: "Not sent: the daily sending limit was reached. Send again tomorrow." });
-      continue;
-    }
-    const m = design ? personal(email, names.get(email) ?? null, subject, design) : { subject, text, html };
-    const res = await sendResendEmail(email, m.subject, m.text, m.html || undefined);
-    if (!res.ok && isQuotaStop(res.error)) quotaHit = true;
-    await logEmailSend(admin, {
-      recipient: email,
-      name: names.get(email) ?? null,
-      subject: m.subject,
-      templateId,
-      status: res.ok ? "sent" : "failed",
-      errorReason: res.ok ? null : (res.error ?? "Resend send failed."),
-      sentAt: res.ok ? new Date().toISOString() : null,
-      sentBy: profile.id,
-      providerId: res.id ?? null,
-      bodyText: m.text,
-      html: m.html || null,
-    });
-    if (res.ok) {
-      sent++;
-      results.push({ email, ok: true });
-    } else {
-      failed++;
-      const reason = res.error ?? "Resend send failed.";
-      results.push({ email, ok: false, reason });
-    }
-  }
+  // The one shared sender: today's allowance (the rest waits and goes out
+  // after the daily reset), bounced addresses skipped, each email claimed
+  // before sending, and the same email to the same person within 24 hours
+  // (a double click, two tabs) is not sent again.
+  const report = await sendPersonalEmails(
+    admin,
+    emails.map((email) => ({ email, name: names.get(email) ?? null })),
+    { subject, body: text, templateId, sentBy: profile.id },
+    (t) => (design ? personal(t.email, names.get(t.email) ?? null, subject, design) : { subject, text, html }),
+  );
+  if (report.error) return { error: report.error, sent: report.sent.length, failed: report.failed.length, results: [] };
+  const results: CampaignSendResult["results"] = (report.byEmail ?? []).map((b) =>
+    b.outcome === "sent"
+      ? { email: b.email, ok: true, outcome: "sent" }
+      : { email: b.email, ok: false, outcome: b.outcome, reason: b.outcome === "queued" ? "Waiting for tomorrow's allowance. It goes out automatically." : b.reason },
+  );
+  const sent = report.sent.length;
+  const failed = report.failed.length;
+  const waiting = report.queued.length;
+  const alreadySent = report.skipped?.length ?? 0;
 
   revalidatePath("/admin/emails");
-  return { error: null, sent, failed, results };
+  return { error: null, sent, failed, waiting, alreadySent, results };
 }
 
 /** Send the current compose to the admin's own inbox for a visual check. */

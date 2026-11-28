@@ -1,89 +1,92 @@
 name: Nightly Database Backup
 
+# The ONLY backup of the live database (the Supabase free plan keeps none).
+# Dumps it with PostgreSQL 17 (same major version as the live database),
+# uploads it to Cloudflare R2, checks the upload, prunes old copies, and
+# emails the owner if anything fails.
 on:
   schedule:
-    # 03:17 UTC daily — off the :00/:30 marks so it doesn't collide with
-    # everyone else's cron.
+    # 03:17 UTC daily (08:47 IST), off the :00/:30 marks.
     - cron: "17 3 * * *"
   workflow_dispatch: {}
+
+concurrency:
+  group: nightly-backup
+  cancel-in-progress: false
 
 jobs:
   backup:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BACKUP_BUCKET: ${{ secrets.R2_BACKUP_BUCKET }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Check the secrets are set
+        run: |
+          missing=0
+          for n in SUPABASE_DB_URL R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_ACCOUNT_ID R2_BACKUP_BUCKET; do
+            if [ -z "${!n:-}" ]; then
+              echo "::error::GitHub secret $n is missing or empty. Add it under Settings, Secrets and variables, Actions (see the owner backup steps)."
+              missing=1
+            fi
+          done
+          exit $missing
 
-      - name: Install pg_dump
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
+      - uses: actions/checkout@v4
 
-      - name: Dump + upload to R2
-        env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_BACKUP_BUCKET: ${{ secrets.R2_BACKUP_BUCKET }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install (for the R2 upload script)
+        run: npm ci --no-audit --no-fund
+
+      - name: Install PostgreSQL 17 client (PGDG)
         run: |
           set -euo pipefail
-          # The Supabase pooler URL looks like
-          #   postgresql://postgres.<ref>:<pw>@aws-0-<region>.pooler.supabase.com:5432/postgres
-          DB_URL="$SUPABASE_DB_URL"
-          # Strip the pooler for pg_dump (direct host preferred for dumps).
-          HOST=$(echo "$DB_URL" | sed -E 's#.*@([^:]+):.*#\1#')
-          PORT=$(echo "$DB_URL" | sed -E 's#.*:([0-9]+)/.*#\1#')
-          USER=$(echo "$DB_URL" | sed -E 's#.*//([^:]+):.*#\1#')
-          PASS=$(echo "$DB_URL" | sed -E 's#.*//[^:]+:([^@]+)@.*#\1#')
-          DB="postgres"
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsS --retry 2 --max-time 60 -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends postgresql-client-17
+          /usr/lib/postgresql/17/bin/pg_dump --version
 
+      - name: Dump the database
+        run: |
+          set -euo pipefail
           TS=$(date -u +%Y-%m-%d)
+          echo "TS=$TS" >> "$GITHUB_ENV"
           mkdir -p backup
-          PGPASSWORD="$PASS" pg_dump -h "$HOST" -p "$PORT" -U "$USER" -d "$DB" \
-            -F c -Z 6 -f "backup/$TS.dump"
+          # The connection string is used as given (no splitting). Custom
+          # format, uncompressed, then gzip: restore with gunzip | pg_restore.
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" --format=custom --compress=0 --no-password \
+            | gzip -6 > "backup/$TS.dump.gz"
+          ls -l "backup/$TS.dump.gz"
 
-          # Upload via the app's aws-sdk helper (runners no longer ship Docker,
-          # so the old `docker run amazon/aws-cli` approach broke).
-          npx tsx scripts/s3.ts put "$R2_BACKUP_BUCKET" "db/$TS.dump" "backup/$TS.dump"
-
-      - name: Retention — prune old dailies/monthlies
-        env:
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_BACKUP_BUCKET: ${{ secrets.R2_BACKUP_BUCKET }}
+      - name: Upload to R2 and check it is there
         run: |
           set -euo pipefail
-          # List all db/*.dump keys, keep latest 30 dailies and latest 12 that
-          # fall on the 1st of a month; delete the rest.
-          npx tsx scripts/s3.ts list "$R2_BACKUP_BUCKET" "db/" > /tmp/dbkeys
-          python3 - <<'EOF'
-          import os, re, subprocess, sys
-          keys = []
-          for line in open('/tmp/dbkeys'):
-              m = re.search(r'db/([0-9-]+)\.dump', line.strip())
-              if m: keys.append(m.group(1))
-          keys.sort()
-          dailies = keys[-30:]
-          monthlies = [k for k in keys if k.endswith('-01')][-12:]
-          keep = set(dailies + monthlies)
-          env = os.environ.copy()
-          to_delete = [k for k in keys if k not in keep]
-          for k in to_delete:
-              subprocess.run(
-                  ['npx', 'tsx', 'scripts/s3.ts', 'rm', env['R2_BACKUP_BUCKET'], f'db/{k}.dump'],
-                  check=True)
-          print(f'pruned {len(to_delete)} old backups; keeping {len(keep)}')
-          EOF
+          KEY="db/$TS.dump.gz"
+          npx tsx scripts/s3.ts put "$R2_BACKUP_BUCKET" "$KEY" "backup/$TS.dump.gz"
+          SIZE=$(npx tsx scripts/s3.ts size "$R2_BACKUP_BUCKET" "$KEY")
+          echo "Uploaded $KEY: $SIZE bytes"
+          if [ "${SIZE:-0}" -lt 1000000 ]; then
+            echo "::error::The uploaded backup is only $SIZE bytes (under 1 MB). It cannot hold the database."
+            exit 1
+          fi
 
-      - name: Alert on failure
-        if: failure()
-        env:
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
-        run: |
-          curl -s -X POST https://api.resend.com/emails \
-            -H "Authorization: Bearer $RESEND_API_KEY" \
-            -H "Content-Type: application/json" \
-            -d "{\"from\":\"Backups <backups@plms.local>\",\"to\":[\"$ALERT_EMAIL\"],\"subject\":\"❌ PLMS nightly backup FAILED\",\"text\":\"The nightly database backup failed. Check the GitHub Actions run: https://github.com/drsarthakpsychology/bind-lms-platform/actions\"}"
+      - name: Retention (keep 30 dailies and 12 monthlies)
+        run: npx tsx scripts/s3.ts prune "$R2_BACKUP_BUCKET"
+
+  alert:
+    needs: [backup]
+    if: failure()
+    uses: ./.github/workflows/_failure-alert.yml
+    secrets: inherit
+    with:
+      what: The nightly database backup FAILED

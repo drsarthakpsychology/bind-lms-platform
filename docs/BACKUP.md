@@ -45,7 +45,7 @@ Copy the whole `backup-out/` folder to an external drive or private cloud storag
 | `node_modules` | Rebuilt with `npm ci` from `package-lock.json` | npm |
 | `.next`, `test-results`, `playwright-report` | Build and test output | Rebuilt |
 | Ignored local data (`scripts/roster/*.csv`, `scripts/corpus/raw`, `scripts/knowledge/cache`, FDA raw files) | Student details, licensed book text, or downloads that can be fetched again | Owner's machine |
-| Database rows | Application data | Supabase; nightly dumps in R2 `plms-backups` |
+| Database rows | Application data | Supabase; nightly dumps in R2 `vibha-db-backups` |
 | Lecture video, books, uploads, certificates | Application data | R2 `plms-videos`, `vibha-books-private`; Supabase Storage |
 
 Secrets that were committed in the past stay in git history, and so in the bundle. The audit report (`docs/AUDIT_2026_11.md`) lists any that need rotation. Rotating a key makes the old copy useless.

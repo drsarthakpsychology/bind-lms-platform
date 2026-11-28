@@ -40,7 +40,7 @@ flowchart LR
   API --> LK["LiveKit voice (not configured in production)"]
   VC["Vercel Cron"] -->|Bearer CRON_SECRET| API
   GHA["GitHub Actions: CI, nightly DB backup, uptime, cron calls"] -->|Bearer CRON_SECRET| API
-  GHA -->|pg_dump| R2K[("R2: plms-backups")]
+  GHA -->|pg_dump| R2K[("R2: vibha-db-backups")]
   B -.-> VA["Vercel Analytics and Speed Insights"]
   B -.-> PH["PostHog (code present, key not set)"]
   V -.-> SE["Sentry (code present, DSN not set)"]
@@ -54,7 +54,7 @@ flowchart LR
 | `src/proxy.ts` | Next 16 replacement for middleware. Refreshes the auth cookie, sends signed-out users to `/login`, sets `x-pathname` | `src/proxy.ts` |
 | Session check | The real gate: account status, expiry, one-device rule | `src/lib/auth/session.ts` |
 | Supabase | Login, Postgres database (about 170 tables), row level security, three private storage buckets | Project `hojhzwvuccojqkvkkslw`, region ap-south-1, **Free plan** |
-| Cloudflare R2 | All 17 live lectures (HLS), certificate signature images, voice cache. Separate bucket for DB backups and for book files | Buckets `plms-videos`, `plms-backups`, `vibha-books-private` |
+| Cloudflare R2 | All 17 live lectures (HLS), certificate signature images, voice cache. Separate bucket for DB backups and for book files | Buckets `plms-videos`, `vibha-db-backups`, `vibha-books-private` |
 | Resend | Credential emails, campaigns, nudges, doubt follow-ups. Webhook records delivery and inbound replies | `src/lib/auth/roster.ts` (`sendResendEmail`), `src/app/api/emails/resend` |
 | AI router | Picks a provider per task, fails over on errors, keeps student data on no-train providers | `src/lib/ai/router.ts`, `src/lib/ai/guards.ts` |
 | Crons | Vercel Cron (3 jobs) and GitHub Actions (7 workflows) call protected endpoints | `vercel.json`, `.github/workflows/*` |

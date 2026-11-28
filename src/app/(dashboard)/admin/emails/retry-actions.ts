@@ -8,6 +8,7 @@ import { appUrl as liveAppUrl } from "@/lib/app-url";
 import { loadOpenFailures } from "@/lib/email/failed";
 import { isQuotaStop, planRetry, type FailedRow } from "@/lib/email/pace";
 import { htmlToPlain } from "@/lib/email/rich-html";
+import { CLAIM_STALE_MS } from "@/lib/email/claim";
 
 export type RetryReport = {
   error: string | null;
@@ -90,11 +91,25 @@ export async function retryFailedEmails(ids: string[] | null): Promise<RetryRepo
   const batch = plan.send.slice(0, BATCH);
   const appUrl = liveAppUrl();
   let done = 0;
+  // Claim each failed row before retrying it: when two retries run at once
+  // (two tabs, two admins) only one sends, and a login email is never
+  // re-issued twice (a second new link would kill the first). A claim older
+  // than 10 minutes was left by a run that died, so it can be taken again.
+  const claim = async (id: string) => {
+    const { data, error } = await admin.from("email_sends").update({ retried_at: new Date().toISOString() }).eq("id", id).eq("status", "failed").or(`retried_at.is.null,retried_at.lt.${new Date(Date.now() - CLAIM_STALE_MS).toISOString()}`).select("id");
+    return !error && Boolean(data?.length);
+  };
+  const unclaim = (id: string) => admin.from("email_sends").update({ retried_at: null }).eq("id", id).is("dismissed_at", null);
   for (const r of batch) {
+    if (!(await claim(r.id))) {
+      done++; // someone else is retrying it
+      continue;
+    }
     if (r.template_id === "credential") {
       // Login emails: a fresh setup link (the old one may have expired).
       const res = await sendCredentialEmails([r.recipient], { admin, appUrl, sendEmail: sendResendEmail, sentBy: me.id });
       if (res.results.some((x) => x.reason === PREVIEW_GATE)) {
+        await unclaim(r.id);
         report.previewBlocked = true;
         break;
       }
@@ -110,8 +125,10 @@ export async function retryFailedEmails(ids: string[] | null): Promise<RetryRepo
     }
     const html = r.html ?? undefined;
     const text = r.body_text?.trim() || (html ? htmlToPlain(html) : "");
-    const res = await sendResendEmail(r.recipient, r.subject, text, html);
+    // The same key for this retry of this row: never delivered twice within 24 hours.
+    const res = await sendResendEmail(r.recipient, r.subject, text, html, undefined, { idempotencyKey: `retry/${r.id}` });
     if (!res.ok && res.error === PREVIEW_GATE) {
+      await unclaim(r.id);
       report.previewBlocked = true;
       break;
     }
@@ -134,7 +151,7 @@ export async function retryFailedEmails(ids: string[] | null): Promise<RetryRepo
     if (res.ok) report.sent++;
     else {
       report.failed++;
-      if (isQuotaStop(res.error)) {
+      if (isQuotaStop(res)) {
         report.stoppedForQuota = true;
         break;
       }

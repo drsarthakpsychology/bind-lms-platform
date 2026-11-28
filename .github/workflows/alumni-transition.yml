@@ -2,19 +2,34 @@ name: Alumni Transition
 
 on:
   schedule:
-    # Daily at 05:07 UTC = 10:37 IST — flip ended-cohort students to alumni.
+    # Daily at 05:07 UTC = 10:37 IST: flip ended-cohort students to alumni.
     - cron: "7 5 * * *"
   workflow_dispatch: {}
 
 jobs:
   transition:
     runs-on: ubuntu-latest
+    # 3 tries x 120 s + 20 s of waits stays inside the job limit.
+    timeout-minutes: 8
     steps:
       - name: Flip ended-cohort students to alumni
         env:
           APP_URL: ${{ secrets.APP_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          curl -fsS -H "Authorization: Bearer ${CRON_SECRET}" \
-            "${APP_URL}/api/internal/cron?task=alumni-transition" \
-            || echo "::warning::alumni-transition failed — check CRON_SECRET / APP_URL"
+          set -euo pipefail
+          for n in APP_URL CRON_SECRET; do
+            [ -n "${!n:-}" ] || { echo "::error::GitHub secret $n is missing or empty."; exit 1; }
+          done
+          # -f: an error answer (401, 500 …) fails this run instead of being hidden.
+          curl -fsS --retry 2 --retry-delay 10 --max-time 120 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${APP_URL%/}/api/internal/cron?task=alumni-transition"
+
+  alert:
+    needs: [transition]
+    if: failure()
+    uses: ./.github/workflows/_failure-alert.yml
+    secrets: inherit
+    with:
+      what: The alumni switch-over FAILED

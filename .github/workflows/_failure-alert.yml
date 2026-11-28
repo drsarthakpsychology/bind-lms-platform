@@ -1,0 +1,47 @@
+name: Failure alert (shared)
+
+# Called by every scheduled workflow when one of its jobs fails: emails the
+# owner (ALERT_EMAIL) from the same sender the website uses. Fails loudly
+# when the email cannot be sent, so a broken alert is visible too.
+on:
+  workflow_call:
+    inputs:
+      what:
+        description: What failed, in plain words (the email subject).
+        required: true
+        type: string
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Email the owner
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          # Same sender as the website (Vercel RESEND_FROM_EMAIL); the default is the app's own default.
+          FROM: ${{ vars.RESEND_FROM_EMAIL || secrets.RESEND_FROM_EMAIL || 'VIBHA School of Psychology <noreply@vibhaschoolofpsychology.in>' }}
+          WHAT: ${{ inputs.what }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for n in RESEND_API_KEY ALERT_EMAIL; do
+            if [ -z "${!n:-}" ]; then
+              echo "::error::GitHub secret $n is missing or empty, so no alert email can be sent. Add it under Settings, Secrets and variables, Actions."
+              missing=1
+            fi
+          done
+          [ "$missing" = 0 ] || exit 1
+          body=$(jq -n --arg from "$FROM" --arg to "$ALERT_EMAIL" --arg subject "VIBHA: $WHAT" \
+            --arg text "$WHAT. Open this page to see what went wrong: $RUN_URL" \
+            '{from: $from, to: [$to], subject: $subject, text: $text}')
+          # Same key for this alert of this run: a retry never sends a second copy.
+          KEY="gh-alert/${GITHUB_RUN_ID}/${GITHUB_RUN_ATTEMPT}/$(printf '%s' "$WHAT" | sha256sum | cut -c1-16)"
+          curl -fsS --retry 2 --max-time 30 -X POST https://api.resend.com/emails \
+            -H "Authorization: Bearer $RESEND_API_KEY" \
+            -H "Idempotency-Key: $KEY" \
+            -H "Content-Type: application/json" \
+            -d "$body" -o /dev/null
+          echo "Alert sent."

@@ -39,7 +39,9 @@ export async function POST(request: NextRequest) {
     const providerId = String(data.email_id ?? data.id ?? "");
     if (providerId) {
       // Keep the FIRST time something happened (an email is opened many times).
-      await admin.from("email_sends").update({ [column]: at }).eq("provider_id", providerId).is(column, null);
+      const { error } = await admin.from("email_sends").update({ [column]: at }).eq("provider_id", providerId).is(column, null);
+      // Fail so the provider retries: a lost bounce would let us keep emailing a dead address.
+      if (error) return NextResponse.json({ error: "Could not record the event." }, { status: 500 });
     }
     return NextResponse.json({ ok: true });
   }
@@ -77,7 +79,7 @@ export async function POST(request: NextRequest) {
     const to = Array.isArray(msg.to) ? String(msg.to[0] ?? "") : String(msg.to ?? "");
     const receivedAt = typeof msg.received_at === "string" ? msg.received_at : typeof msg.created_at === "string" ? msg.created_at : at;
     if (fromEmail) {
-      await admin.from("email_inbound").upsert(
+      const { error } = await admin.from("email_inbound").upsert(
         {
           provider_id: providerId,
           from_email: fromEmail.trim().toLowerCase(),
@@ -91,6 +93,7 @@ export async function POST(request: NextRequest) {
         },
         { onConflict: "provider_id", ignoreDuplicates: true },
       );
+      if (error) return NextResponse.json({ error: "Could not save the reply." }, { status: 500 });
     }
     return NextResponse.json({ ok: true });
   }

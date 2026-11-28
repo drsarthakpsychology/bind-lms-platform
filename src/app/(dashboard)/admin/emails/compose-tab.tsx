@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { cn } from "@/lib/utils";
+import { campaignSummary } from "@/lib/email/campaign-summary";
 
 export type ComposeTemplate = {
   id: string;
@@ -170,7 +171,7 @@ export function ComposeTab({
     setSendResult(
       res.error
         ? { ok: false, detail: res.error }
-        : { ok: true, detail: `Sent to ${res.sent}, failed ${res.failed}.` },
+        : { ok: res.failed === 0, detail: campaignSummary(res.results) },
     );
     if (res.error === null && res.sent > 0) setSelected(new Set());
   }

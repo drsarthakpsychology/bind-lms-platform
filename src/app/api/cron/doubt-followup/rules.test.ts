@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMAIL_AFTER_MS, answerPreview, answersNeedingNotice, emailDecision, esc, makeThrottle, type FollowupRow } from "./rules";
+import { CLAIM_STALE_MS, EMAIL_AFTER_MS, answerPreview, answersNeedingNotice, emailDecision, esc, makeThrottle, type FollowupRow } from "./rules";
 
 const admins = new Set(["adm"]);
 const doubts = new Map([
@@ -52,8 +52,14 @@ describe("emailDecision", () => {
   });
   it("never emails twice", () => {
     expect(emailDecision({ ...base, emailed_at: "2026-11-03T00:00:00Z" }, null, t0 + EMAIL_AFTER_MS * 3)).toBe("done");
-    expect(emailDecision({ ...base, email_claimed_at: "2026-11-03T00:00:00Z" }, null, t0 + EMAIL_AFTER_MS * 3)).toBe("done");
+    // Claimed by a run that is still going (under 10 minutes ago): leave it to that run.
+    const now = t0 + EMAIL_AFTER_MS * 3;
+    expect(emailDecision({ ...base, email_claimed_at: new Date(now - 60_000).toISOString() }, null, now)).toBe("done");
     expect(emailDecision({ ...base, email_status: "failed" }, null, t0 + EMAIL_AFTER_MS * 3)).toBe("done");
+  });
+  it("takes over a claim left by a run that died (no lost email)", () => {
+    const now = t0 + EMAIL_AFTER_MS * 3;
+    expect(emailDecision({ ...base, email_claimed_at: new Date(now - CLAIM_STALE_MS - 1).toISOString() }, null, now)).toBe("email");
   });
   it("leaves merged answers to the first notice", () => {
     expect(emailDecision({ ...base, notification_id: null }, null, t0 + EMAIL_AFTER_MS * 3)).toBe("done");

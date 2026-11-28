@@ -11,13 +11,20 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth/guards", () => ({ requireSuperAdmin: () => requireSuperAdmin(), requireAdmin: () => requireSuperAdmin() }));
 vi.mock("@/lib/auth/roster", () => ({ sendResendEmail: send, logEmailSend: log, sendCredentialEmails: vi.fn() }));
 vi.mock("@/lib/crm/people", () => ({ loadPeople: (...a: unknown[]) => loadPeople(...a) }));
-vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => ({}) }));
+vi.mock("@/lib/certificates/server", () => ({
+  emailConfigured: () => true,
+  emailsSentToday: async (admin: { tables: Record<string, Array<Record<string, unknown>>> }) => (admin.tables.email_sends ?? []).filter((r) => r.status === "sent").length,
+}));
+import { fakeDb, type FakeDb } from "@/lib/certificates/fake-db";
+let db: FakeDb;
+vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => db }));
 
 import { sendCampaignEmail, sendTestCampaignEmail } from "./actions";
 
 const html = `<html><head><style>.b{color:#1d44d8}</style></head><body><p class="b" onclick="x()">Hi {{first_name}} ({{name}})</p><img src="https://cdn.example.com/a.png" alt="Logo"><script>steal()</script><a href="javascript:alert(1)">bad</a></body></html>`;
 
 beforeEach(() => {
+  db = fakeDb({ email_sends: [] });
   send.mockReset();
   send.mockResolvedValue({ ok: true, id: "re_1" });
   log.mockClear();
@@ -38,21 +45,39 @@ describe("General composer: designed (HTML) email", () => {
     expect(text).toContain("Hi Aanya (Aanya Rao)");
     // No name on file: greeted by the first part of the address.
     expect(send.mock.calls[1][3]).toContain("Hi Dev (Dev)");
-    expect(log).toHaveBeenCalledTimes(2);
-    expect(log.mock.calls[0][1]).toMatchObject({ recipient: "aanya@example.com", name: "Aanya Rao", status: "sent", subject: "For Aanya" });
+    // Every send is kept in email_sends (saved first, then marked sent).
+    expect(db.tables.email_sends).toHaveLength(2);
+    expect(db.tables.email_sends[0]).toMatchObject({ recipient: "aanya@example.com", name: "Aanya Rao", status: "sent", subject: "For Aanya" });
   });
 
   it("logs a failed send so it shows in Failed emails", async () => {
     send.mockResolvedValueOnce({ ok: false, error: "Mailbox does not exist" });
     const r = await sendCampaignEmail({ subject: "Hi", html: "", recipientEmails: ["aanya@example.com"], templateId: null, designed: { html } });
     expect(r).toMatchObject({ sent: 0, failed: 1 });
-    expect(log.mock.calls[0][1]).toMatchObject({ status: "failed", errorReason: "Mailbox does not exist" });
+    expect(db.tables.email_sends[0]).toMatchObject({ status: "failed", error_reason: "Mailbox does not exist" });
   });
 
   it("cleans HTML sent the old way too", async () => {
     await sendCampaignEmail({ subject: "Hi", html: `<p onclick="x()">Hello</p><script>1</script>`, recipientEmails: ["a@example.com"], templateId: null });
     expect(send.mock.calls[0][3]).toContain("<p>Hello</p>");
     expect(send.mock.calls[0][3]).not.toMatch(/script|onclick/);
+  });
+
+  it("over today's allowance: the rest waits instead of failing", async () => {
+    vi.stubEnv("RESEND_DAILY_LIMIT", "1");
+    const r = await sendCampaignEmail({ subject: "Hi", html: "<p>x</p>", recipientEmails: ["a@example.com", "b@example.com"], templateId: null });
+    expect(r.sent).toBe(1);
+    expect(r.results[1]).toMatchObject({ email: "b@example.com", ok: false });
+    expect(r.results[1].reason).toMatch(/Waiting/);
+    expect(db.tables.email_sends.map((x) => x.status)).toEqual(["sent", "pending"]);
+  });
+
+  it("a double click (two sends at once) emails each person once", async () => {
+    const input = { subject: "Hi", html: "<p>x</p>", recipientEmails: ["a@example.com", "b@example.com"], templateId: null };
+    const [one, two] = await Promise.all([sendCampaignEmail(input), sendCampaignEmail(input)]);
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(one.sent + two.sent).toBe(2);
+    expect(new Set(send.mock.calls.map((c) => c[0]))).toEqual(new Set(["a@example.com", "b@example.com"]));
   });
 
   it("refuses a view-only admin, empty or too big HTML, and sends nothing", async () => {
