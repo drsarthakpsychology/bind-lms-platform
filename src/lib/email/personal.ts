@@ -10,6 +10,7 @@ import { SKIPPED_BOUNCED, isSuppressed, suppressedAddresses } from "./suppress";
 import { escapeHtml, richToEmailHtml, textToHtml } from "./rich-html";
 import { mergeVars, planPersonal, renderMerge, type PersonalTarget } from "./personal-plan";
 import { fillDesigned } from "./designed-html";
+import { allRows } from "@/lib/db/all-rows";
 
 /**
  * Send one personal email to each person in a group, through the same Resend
@@ -103,15 +104,17 @@ export async function firstHolders(admin: SupabaseClient, templateId: string, mi
   const recips = [...new Set(mine.flatMap((r) => [r.recipient, r.recipient.toLowerCase()]))];
   const subjects = [...new Set(mine.map((r) => r.subject))];
   for (let i = 0; i < recips.length; i += 200) {
-    const { data, error } = await admin
-      .from("email_sends")
-      .select("id, recipient, subject, created_at, status, retried_at")
-      .eq("template_id", templateId)
-      .in("status", HELD)
-      .in("recipient", recips.slice(i, i + 200))
-      .in("subject", subjects.slice(0, 200))
-      .gte("created_at", since)
-      .limit(5000);
+    const { data, error } = await allRows(() =>
+      admin
+        .from("email_sends")
+        .select("id, recipient, subject, created_at, status, retried_at")
+        .eq("template_id", templateId)
+        .in("status", HELD)
+        .in("recipient", recips.slice(i, i + 200))
+        .in("subject", subjects.slice(0, 200))
+        .gte("created_at", since)
+        .order("id"),
+    );
     if (error) return null;
     for (const r of data ?? []) {
       const k = pairKey(String(r.recipient), String(r.subject));

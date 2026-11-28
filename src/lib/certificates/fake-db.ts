@@ -25,6 +25,7 @@ class Query implements PromiseLike<Result> {
   private wantCount = false;
   private one: "single" | "maybe" | null = null;
   private max: number | null = null;
+  private from = 0;
   private sort: { col: string; asc: boolean } | null = null;
   private returning = false;
 
@@ -125,6 +126,11 @@ class Query implements PromiseLike<Result> {
     this.max = n;
     return this;
   }
+  range(from: number, to: number) {
+    this.from = from;
+    this.max = to - from + 1;
+    return this;
+  }
   maybeSingle() {
     this.one = "maybe";
     return this;
@@ -192,6 +198,7 @@ class Query implements PromiseLike<Result> {
       hit = [...hit].sort((a, b) => (String(a[col] ?? "") < String(b[col] ?? "") ? -1 : 1) * (asc ? 1 : -1));
     }
     const count = hit.length;
+    if (this.from) hit = hit.slice(this.from);
     if (this.max !== null) hit = hit.slice(0, this.max);
     if (this.head) return { data: null, error: null, count };
     const joined = hit.map((r) => {

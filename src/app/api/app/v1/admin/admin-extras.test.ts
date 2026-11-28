@@ -227,7 +227,7 @@ describe("forms: email the people who answered", () => {
 
   it("emails respondents through the website's action and never takes addresses from the app", async () => {
     const r = await read(await emailForm(appReq(`/admin/forms/${FORM}/email`, { ...asAdmin, body: { submissionIds: [SUB1], subject: "Hi {first_name}", body: "Hello", emails: ["evil@x.org"] } }), params({ id: FORM })));
-    expect(r.data).toEqual({ sent: ["Aanya"], queued: [], failed: [], noEmail: ["No name"], duplicates: 0, remainingToday: 39, queueFailed: false });
+    expect(r.data).toEqual({ sent: ["Aanya"], queued: [], failed: [], skipped: [], noEmail: ["No name"], duplicates: 0, remainingToday: 39, queueFailed: false });
     expect(h.emailForm).toHaveBeenCalledWith({ formId: FORM, submissionIds: [SUB1], subject: "Hi {first_name}", body: "Hello" });
     h.emailForm.mockResolvedValueOnce({ error: "Write a subject.", sent: [], queued: [], failed: [], noEmail: [], duplicates: 0, remainingToday: 0, queueFailed: false });
     expect((await read(await emailForm(appReq(`/admin/forms/${FORM}/email`, { ...asAdmin, body: { submissionIds: "all", subject: "", body: "x" } }), params({ id: FORM })))).error).toMatchObject({ code: "bad_request", message: "Write a subject." });

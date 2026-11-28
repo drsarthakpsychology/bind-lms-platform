@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { allRows } from "@/lib/db/all-rows";
 
 /**
  * Addresses not to email: any email to them bounced or was marked as spam
@@ -22,12 +23,14 @@ export async function suppressedAddresses(admin: SupabaseClient, emails: readonl
   const variants = [...new Set([...want, ...emails.map((e) => e.trim()).filter(Boolean)])];
   for (let i = 0; i < variants.length; i += 200) {
     try {
-      const { data, error } = await admin
-        .from("email_sends")
-        .select("recipient, bounced_at, complained_at")
-        .in("recipient", variants.slice(i, i + 200))
-        .or(`bounced_at.gte.${since},complained_at.gte.${since}`)
-        .limit(5000);
+      const { data, error } = await allRows(() =>
+        admin
+          .from("email_sends")
+          .select("id, recipient, bounced_at, complained_at")
+          .in("recipient", variants.slice(i, i + 200))
+          .or(`bounced_at.gte.${since},complained_at.gte.${since}`)
+          .order("id"),
+      );
       if (error) continue;
       for (const r of data ?? []) out.add(norm(String(r.recipient ?? "")));
     } catch {
