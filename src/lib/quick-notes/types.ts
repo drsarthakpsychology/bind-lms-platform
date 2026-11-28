@@ -148,6 +148,8 @@ export type PharmPoint = Base & {
 export type Assessment = Base & {
   type: "assessment";
   measures: string;
+  /** The label for `measures` in the top strip, when "Measures" does not fit (guides, law, scripts). */
+  measuresLabel?: string;
   whoFills?: "self" | "clinician" | "informant" | "mixed";
   facts?: { label: string; value: string }[];
   tables?: { title: string; table: Table }[];

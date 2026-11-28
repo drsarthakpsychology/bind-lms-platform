@@ -108,7 +108,7 @@ function sectionsOf(n: QuickNote): { facts: QuickNoteView["facts"]; sections: (Q
       };
     case "assessment":
       return {
-        facts: [{ label: "Measures", value: n.measures }, ...(n.facts ?? [])],
+        facts: [{ label: n.measuresLabel ?? "Measures", value: n.measures }, ...(n.facts ?? [])],
         sections: [
           ...(n.tables ?? []).map((t) => tableSec(t.title, t.table)),
           ...(n.sections ?? []).map((s) => sec(s.title, s.steps ? { steps: s.points } : { bullets: s.points })),
