@@ -276,7 +276,7 @@ export const DRAFT_DRUGS: DrugDraft[] = [
     student: {
       plain_language: {
         text:
-          "Clonazepam turns up the brain's brake pedal (GABA). More brake means fewer racing thoughts, less panic, more sleep. Because it is a brake it also slows other things: thinking can get foggy, reactions slower. The body gets used to it, so stopping suddenly is genuinely dangerous: that is the prescriber's job, never the client's decision.",
+          "Clonazepam turns up the brain's brake pedal (GABA). More brake means fewer racing thoughts, less panic and easier sleep. Because it is a brake it also slows other things: thinking can feel foggy, reactions slower, and memory for a session can be patchy. The body gets used to it, so regular use can turn into dependence, and stopping suddenly after regular use can bring back strong anxiety or even fits. How and when it stops is the prescriber's decision, never the client's alone. With alcohol, opioids or other sleeping tablets it can slow breathing: someone very drowsy and hard to wake needs emergency care (112).",
         kb_parent_field: "mechanism",
         source: { value: "paraphrase of mechanism/liability above", source_id: S, page_ref: "p77", snippet: "Enhances the inhibitory effects of GABA ... Risk of dependence ... How to stop", agreement: "single" },
       },
@@ -424,7 +424,7 @@ export const DRAFT_DRUGS: DrugDraft[] = [
     student: {
       plain_language: {
         text:
-          "Aripiprazole works partly as a volume knob on dopamine: when dopamine is loud it turns it down, and when it is quiet it turns it up. That is why the low dose is used to help depression alongside another medicine, while the higher dose treats psychosis.",
+          "Aripiprazole works partly as a volume knob on dopamine: when dopamine is loud it turns it down, and when it is quiet it turns it up. That is why a low dose is used alongside an antidepressant for depression, while a higher dose treats psychosis and mania. It usually brings less weight gain and sleepiness than many antipsychotics. The side effect to watch for in sessions is akathisia, an inner restlessness that looks like anxiety; with suicidal talk it goes to the psychiatrist the same day. A few people develop new urges to gamble, shop or binge, which they may be ashamed to mention, so ask.",
         kb_parent_field: "mechanism",
         source: { value: "D2 partial agonism", source_id: S, page_ref: "p184", snippet: "Partial agonism at dopamine 2 receptors Theoretically reduces dopamine output when high ... increases dopamine output when low", agreement: "single" },
       },
@@ -537,7 +537,7 @@ export const DRAFT_DRUGS: DrugDraft[] = [
     student: {
       plain_language: {
         text:
-          "Quetiapine is a different medicine depending on the dose. At higher doses it treats psychosis and mania. At its once-daily lower use it is licensed for bipolar depression, and it is sedating either way.",
+          "Quetiapine works differently at different doses. At higher doses it treats psychosis and mania; at a middle, once-daily dose it is used for bipolar depression. It is sedating at every dose, so a client may be sleepy or slow in a morning session and dizzy on standing. Weight gain and changes in blood sugar are common, which is why weight and blood tests are part of care. Some people use it only to sleep, or take more than prescribed; that is worth raising with the prescriber. Fever with stiff muscles or confusion is an emergency.",
         kb_parent_field: "common_uses",
         source: { value: "as above", source_id: S, page_ref: "p1934", snippet: "300 mg once daily for bipolar depression; 400 to 800 mg/day for schizophrenia", agreement: "single" },
       },
@@ -663,7 +663,7 @@ export const DRAFT_DRUGS: DrugDraft[] = [
     student: {
       plain_language: {
         text:
-          "Risperidone quiets a noisy brain: it calms racing thoughts and, at higher doses, treats psychosis. It also slows movement as a trade-off, and it can raise prolactin, which may change periods or cause breast tenderness.",
+          "Risperidone quietens an over-busy dopamine system: it calms racing thoughts and, at higher doses, treats psychosis. The trade-offs are slowed movement or stiffness, restlessness, weight gain and a rise in prolactin, which may change periods, cause breast swelling or milk discharge, or affect sexual function. People rarely mention these unless asked, and they are a common reason for quietly missing tablets, so they go to the prescriber. Neck twisting or eyes rolling up after a new dose needs a doctor the same day; fever with stiffness or confusion is an emergency.",
         kb_parent_field: "mechanism",
         source: { value: "D2 block + side effects", source_id: S, page_ref: "p1976", snippet: "Blocks dopamine 2 receptors ... Dose-dependent parkinsonism; hyperprolactinemia", agreement: "single" },
       },
@@ -768,7 +768,7 @@ export const DRAFT_DRUGS: DrugDraft[] = [
     student: {
       plain_language: {
         text:
-          "Fluoxetine keeps the brain's serotonin available longer, often lifting mood. It is a long-acting SSRI, so changes build slowly and, if stopped, wash out slowly too.",
+          "Fluoxetine keeps serotonin available for longer between nerve cells, which over weeks often lifts mood and eases anxiety and OCD. It is long-acting, so its effects build slowly and, after it is stopped, wash out slowly too, over weeks. Early on a client may feel restless or activated, sleep poorly or eat less. Sexual side effects are common and rarely volunteered. New or worse suicidal thoughts or agitation in the first weeks, especially in young people, go to the psychiatrist the same day. Shaking, jerky muscles, fever and heavy sweating, especially with tramadol or another antidepressant, is an emergency (possible serotonin syndrome).",
         kb_parent_field: "mechanism",
         source: { value: "SERT inhibition", source_id: S, page_ref: "p892", snippet: "Boosts serotonin ... long half-life", agreement: "single" },
       },
@@ -867,7 +867,7 @@ export const DRAFT_DRUGS: DrugDraft[] = [
     student: {
       plain_language: {
         text:
-          "Venlafaxine lifts both serotonin and norepinephrine, so it can help mood and energy, and sometimes blood pressure too (which is why it is watched).",
+          "Venlafaxine raises both serotonin and noradrenaline, so it can help mood, anxiety and energy. At higher doses it can raise blood pressure, which is why blood pressure is checked. It is short-acting: a missed or late dose can bring dizziness, nausea, tearfulness and 'electric shock' feelings within a day, which clients may mistake for relapse. Sweating, nausea and poor sleep are common early. Any plan to stop is made with the prescriber. Shaking, jerky muscles, fever and heavy sweating is an emergency (possible serotonin syndrome), and new suicidal thoughts go to the psychiatrist the same day.",
         kb_parent_field: "mechanism",
         source: { value: "as above", source_id: S, page_ref: "p2406", snippet: "Blocks serotonin and norepinephrine reuptake", agreement: "single" },
       },
@@ -964,7 +964,7 @@ export const DRAFT_DRUGS: DrugDraft[] = [
     student: {
       plain_language: {
         text:
-          "Lithium steadies the highs and lows of bipolar disorder. It is measured in the blood, and the target range differs whether the job is treating a high or holding mood steady. The prescriber checks the level.",
+          "Lithium steadies the highs and lows of bipolar disorder and lowers the risk of suicide. It is measured in the blood and the safe range is narrow, so blood levels and kidney and thyroid tests are part of treatment; the target level differs for treating a high and for holding mood steady. Common effects are a fine hand tremor, thirst and passing more urine. Anything that dries the body out, such as vomiting, diarrhoea, fever or summer heat, and painkillers like ibuprofen, can push the level up. Vomiting, diarrhoea, a coarse tremor, unsteady walking or confusion can mean toxicity: urgent medical care today, and an emergency if the person is confused or very unsteady. The prescriber checks the level and decides any change.",
         kb_parent_field: "common_uses",
         source: { value: "as above", source_id: S, page_ref: "p1216", snippet: "Mania; Depression; Maintenance; recommended serum levels", agreement: "single" },
       },
@@ -1082,7 +1082,7 @@ export const DRAFT_DRUGS: DrugDraft[] = [
     student: {
       plain_language: {
         text:
-          "Paroxetine is an SSRI; it keeps serotonin around longer. The dose depends entirely on the job: a low bedtime dose for hot flashes, a middle dose for depression, a higher one for anxiety and OCD.",
+          "Paroxetine is an SSRI: it keeps serotonin available for longer. The dose depends on the job, from a very low dose for menopausal hot flushes to a middle range for depression and a higher range for anxiety and OCD, always chosen by the prescriber. It is more sedating than most SSRIs and can bring weight gain, dry mouth and sexual problems. It is short-acting, so missed doses often bring dizziness, low mood and 'electric shock' feelings that can look like relapse. New suicidal thoughts or agitation go to the psychiatrist the same day; shaking, jerky muscles, fever and heavy sweating is an emergency (possible serotonin syndrome).",
         kb_parent_field: "common_uses",
         source: { value: "as above", source_id: S, page_ref: "p1715", snippet: "Depression; Vasomotor; Anxiety disorders", agreement: "single" },
       },
