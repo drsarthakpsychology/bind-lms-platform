@@ -6,6 +6,8 @@ import {
   BAN_FOREVER,
   checkRemoval,
   confirmWord,
+  nameMatches,
+  REFUSE,
   DELETED_MARK,
   DELETED_NAME,
   removalNote,
@@ -35,7 +37,8 @@ export type RemovalDb = {
   auth: { admin: { updateUserById: (id: string, attrs: Record<string, unknown>) => Promise<{ error: Err }> } };
 };
 
-export type Outcome = { error: string | null };
+/** `warning`: the change was made, but something after it did not finish (plain words for the admin). */
+export type Outcome = { error: string | null; warning?: string };
 
 const PROFILE_COLS = "id, email, name, role, status, block_reason, roll_number, is_test, created_at";
 const NEW_COLS = ", removed_at, deleted_at";
@@ -126,9 +129,29 @@ const PERSONAL_BY_USER: { table: string; col: string }[] = [
   { table: "app_devices", col: "user_id" },
 ];
 
-async function quiet(p: PromiseLike<Res>, what: string): Promise<void> {
+/** One clean-up step: a failure is logged and named, so the admin is told and can run it again. */
+async function step(p: PromiseLike<Res>, what: string, failed: string[]): Promise<void> {
   const r = await p;
-  if (r.error && !tableMissing(r.error) && !columnMissing(r.error)) console.error(`account delete: ${what} not cleared:`, r.error.code, r.error.message);
+  if (r.error && !tableMissing(r.error) && !columnMissing(r.error)) {
+    console.error(`account delete: ${what} not cleared:`, r.error.code, r.error.message);
+    failed.push(what);
+  }
+}
+
+/**
+ * A deleted account whose clean-up did not finish: it is marked deleted but
+ * still holds its old address (cleared only as the very last step), so the
+ * address-based clean-up can be run again.
+ */
+export function cleanupUnfinished(t: Pick<Target, "id" | "email" | "status" | "block_reason" | "removed_at" | "deleted_at"> | null | undefined): boolean {
+  if (!t || removalOf(t) !== "deleted") return false;
+  const e = (t.email ?? "").trim().toLowerCase();
+  return e.length > 0 && e !== tombstoneEmail(t.id);
+}
+
+/** Shown when the account is deleted and blocked but some clean-up failed. */
+export function cleanupWarning(failed: string[]): string {
+  return `The account is deleted and cannot sign in, but some clean-up did not finish (${failed.join(", ")}). Open Delete account on it again to finish.`;
 }
 
 /**
@@ -138,25 +161,37 @@ async function quiet(p: PromiseLike<Res>, what: string): Promise<void> {
  * replaced, the password scrambled, the sign-in banned for good, and every
  * personal detail cleared. Learning and attendance rows stay, pointing at a
  * nameless "Deleted account".
+ *
+ * The old address stays on the profile until every clean-up step worked, so
+ * a step that failed can be run again ("finish clean-up": the same call on an
+ * account that is deleted but unfinished). Failed steps come back as
+ * `warning`, never as a silent success.
  */
 export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: string | null }, targetId: string, typedName: string, opts: { requestId?: string | null; now?: Date } = {}): Promise<Outcome> {
   const target = await loadTarget(db, targetId);
-  const refused = checkRemoval("delete", actor, target, await activeSupers(db), typedName);
-  if (refused) return { error: refused };
+  const finishing = cleanupUnfinished(target) && actor.role === "admin" && target!.id !== actor.id;
+  if (!finishing) {
+    const refused = checkRemoval("delete", actor, target, await activeSupers(db), typedName);
+    if (refused) return { error: refused };
+  } else if (!nameMatches(typedName, target!)) return { error: REFUSE.nameMismatch };
   const at = (opts.now ?? new Date()).toISOString();
   const oldEmail = (target!.email ?? "").trim().toLowerCase();
+  const failed: string[] = [];
 
   // 1. Profile first: from this moment every request of theirs is refused.
-  const err = await updateProfile(
-    db,
-    targetId,
-    { status: "blocked", block_reason: DELETED_MARK, role: "student", email: null, name: DELETED_NAME, mobile_number: null, alias: null, title: null, look: null, active_session_token: null, expires_at: at },
-    { deleted_at: at, removed_at: target!.removed_at ?? at, removed_by: actor.id },
-  );
-  if (err) {
-    // Some older databases lack alias/title/look: try the core fields alone.
-    const core = await updateProfile(db, targetId, { status: "blocked", block_reason: DELETED_MARK, role: "student", email: null, name: DELETED_NAME, mobile_number: null, active_session_token: null, expires_at: at }, { deleted_at: at });
-    if (core) return { error: "Could not delete the account. Nothing was changed." };
+  //    The email stays until the end (the address-based steps need it on a re-run).
+  if (!finishing) {
+    const err = await updateProfile(
+      db,
+      targetId,
+      { status: "blocked", block_reason: DELETED_MARK, role: "student", name: DELETED_NAME, mobile_number: null, alias: null, title: null, look: null, active_session_token: null, expires_at: at },
+      { deleted_at: at, removed_at: target!.removed_at ?? at, removed_by: actor.id },
+    );
+    if (err) {
+      // Some older databases lack alias/title/look: try the core fields alone.
+      const core = await updateProfile(db, targetId, { status: "blocked", block_reason: DELETED_MARK, role: "student", name: DELETED_NAME, mobile_number: null, active_session_token: null, expires_at: at }, { deleted_at: at });
+      if (core) return { error: "Could not delete the account. Nothing was changed." };
+    }
   }
 
   // 2. The sign-in: a new address nobody owns, a random password, banned for good.
@@ -167,26 +202,45 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
     user_metadata: {},
     ban_duration: BAN_FOREVER,
   });
-  if (auth.error) console.error("account delete: sign-in not cleared (the block still stops them):", auth.error.message);
+  if (auth.error) {
+    console.error("account delete: sign-in not cleared (the block still stops them):", auth.error.message);
+    failed.push("sign-in");
+  }
 
   // 3. Personal rows.
-  for (const p of PERSONAL_BY_USER) await quiet(db.from(p.table).delete().eq(p.col, targetId), p.table);
-  await quiet(db.from("credential_invites").delete().eq("user_id", targetId), "credential_invites");
+  for (const p of PERSONAL_BY_USER) await step(db.from(p.table).delete().eq(p.col, targetId), p.table, failed);
+  await step(db.from("credential_invites").delete().eq("user_id", targetId), "credential_invites", failed);
   if (oldEmail) {
-    await quiet(db.from("credential_invites").delete().eq("email", oldEmail), "credential_invites by email");
+    await step(db.from("credential_invites").delete().eq("email", oldEmail), "credential_invites by email", failed);
     // An enquiry record with a payment stays for the accounts, without a name or phone.
     const crm: Res<{ email: string; paid_at: string | null } | null> = await db.from("crm_contacts").select("email, paid_at").eq("email", oldEmail).maybeSingle();
-    if (crm.data && crm.data.paid_at) await quiet(db.from("crm_contacts").update({ name: null, phone: null, college: null }).eq("email", oldEmail), "crm_contacts");
-    else if (crm.data) await quiet(db.from("crm_contacts").delete().eq("email", oldEmail), "crm_contacts");
+    if (crm.error && !tableMissing(crm.error)) failed.push("crm_contacts");
+    else if (crm.data && crm.data.paid_at) await step(db.from("crm_contacts").update({ name: null, phone: null, college: null }).eq("email", oldEmail), "crm_contacts", failed);
+    else if (crm.data) await step(db.from("crm_contacts").delete().eq("email", oldEmail), "crm_contacts", failed);
   }
   // Certificates stay checkable by their number; the contact details on them go.
-  await quiet(db.from("credentials").update({ recipient_email: null, recipient_phone: null }).eq("user_id", targetId), "credentials");
+  await step(db.from("credentials").update({ recipient_email: null, recipient_phone: null }).eq("user_id", targetId), "credentials", failed);
   // Their own deletion requests are answered, and the stored address goes with the rest.
-  await quiet(db.from("app_deletion_requests").update({ status: "done", handled_at: at, handled_by: actor.id, email: null }).eq("user_id", targetId), "app_deletion_requests");
+  await step(db.from("app_deletion_requests").update({ status: "done", handled_at: at, handled_by: actor.id, email: null }).eq("user_id", targetId), "app_deletion_requests", failed);
+
+  // 4. Last: the address itself, only once everything else is clean.
+  if (!failed.length) {
+    const cleared = await updateProfile(db, targetId, { email: null }, {});
+    if (cleared) {
+      console.error("account delete: address not cleared:", cleared.code, cleared.message);
+      failed.push("email");
+    }
+  }
 
   // Logged without the email or name: the log must not keep what was deleted.
-  await audit(db as never, { action: "person.account_deleted", targetType: "profile", targetId, details: { role: target!.role, rollNumber: target!.roll_number ?? null, fromRequest: opts.requestId ?? null }, actor: who(actor) });
-  return { error: null };
+  await audit(db as never, {
+    action: finishing ? "person.account_cleanup" : "person.account_deleted",
+    targetType: "profile",
+    targetId,
+    details: { role: target!.role, rollNumber: target!.roll_number ?? null, fromRequest: opts.requestId ?? null, ...(failed.length ? { unfinished: failed } : {}) },
+    actor: who(actor),
+  });
+  return failed.length ? { error: null, warning: cleanupWarning(failed) } : { error: null };
 }
 
 /** Say no to an app deletion request (the account stays as it is). */
@@ -256,7 +310,13 @@ export async function loadRemovalData(db: RemovalDb, me: { id: string }): Promis
   let supers = 0;
   for (const p of rows) {
     const state: Removal = removalOf(p as Target);
-    if (state === "deleted") continue;
+    if (state === "deleted") {
+      // Listed only while its clean-up is unfinished, so Delete account can be run again to finish it.
+      if (cleanupUnfinished(p as Target)) {
+        people.push({ id: String(p.id), name: `${DELETED_NAME} (clean-up not finished)`, email: null, role: "student", rollNumber: (p.roll_number as string | null) ?? null, state: "removed", note: "Run Delete account again to finish.", removedAt: (p.deleted_at as string | null) ?? null, confirmWord: DELETED_NAME, isYou: false });
+      }
+      continue;
+    }
     const role = (ROLES as readonly string[]).includes(String(p.role)) ? (p.role as RemovalPerson["role"]) : "student";
     const locked = p.status === "blocked";
     if (role === "admin" && !locked) supers++;
