@@ -389,7 +389,7 @@ export const DEEPEN: Record<string, Deepen> = {
   "compare-grief": {
     more: [
       ask(["When did the death happen? How was the person before?", "Do the pain and yearning come in waves with reminders?", "Do you feel worthless, or only that you miss them?", "Any wish to join the person who died? Any plan?", "Are rituals and community support still around?"]),
-      role(["Allow the grief; do not rush to label it", "Watch for depression, suicide risk and prolonged grief beyond a year", "Respect mourning practices such as the thirteenth-day rites and annual remembrance"]),
+      role(["Allow the grief; do not rush to label it", "Watch for depression, suicide risk and prolonged grief (beyond a year in adults by DSM, six months by ICD-11)", "Respect mourning practices such as the thirteenth-day rites and annual remembrance"]),
     ],
     example: {
       title: "Lakshmi, 60, after her husband's death",
@@ -458,7 +458,7 @@ export const DEEPEN: Record<string, Deepen> = {
   },
   "pharm-lithium": {
     more: [
-      family(["Drink enough water, especially in summer, during fever or vomiting", "Do not start painkillers such as ibuprofen without asking the doctor", "Vomiting, diarrhoea, coarse tremor or confusion: stop and see a doctor the same day", "Blood levels and kidney and thyroid tests are part of the treatment"]),
+      family(["Drink enough water, especially in summer, during fever or vomiting", "Do not start painkillers such as ibuprofen without asking the doctor", "Vomiting, diarrhoea, coarse tremor or confusion: see a doctor the same day and ask before taking the next dose", "Blood levels and kidney and thyroid tests are part of the treatment"]),
       role(["Ask about hand tremor, thirst and urine in reviews", "Check adherence kindly: missed doses and sudden stopping raise relapse risk", "Talk about pregnancy plans and refer to the psychiatrist"]),
     ],
     example: {
@@ -517,7 +517,7 @@ export const DEEPEN: Record<string, Deepen> = {
           { label: "Thought", value: "Ideas of worthlessness; passive death wishes, no plan; no delusions elicited" },
           { label: "Perception", value: "Denies hallucinations; not seen responding to unseen stimuli" },
           { label: "Cognition", value: "Conscious, oriented to time, place and person; attention and recall intact" },
-          { label: "Insight", value: "Grade 4: aware of illness, attributes it to stress; judgement intact" },
+          { label: "Insight", value: "Grade 3: aware of being unwell, attributes it to stress; judgement intact" },
         ],
       },
     ],
@@ -600,12 +600,12 @@ export const DEEPEN: Record<string, Deepen> = {
           { label: "Open question", value: "What worries you most about your drinking?" },
           { label: "Reflection", value: "You enjoy the evenings with friends, and you are tired of the fights at home." },
           { label: "Scaling", value: "On a scale of 0 to 10, how important is it for you to cut down?" },
-          { label: "Change talk", value: "Why a 4 and not a 1?" },
+          { label: "Drawing out change talk", value: "Why a 4 and not a 1?" },
         ],
       },
     ],
     example: {
-      title: "Rolling with resistance",
+      title: "Responding to sustain talk",
       lines: ["Client: 'Everyone drinks, I'm not an alcoholic'", "Avoid: arguing that he is", "Try: 'You don't see yourself as someone with a problem, and your wife is worried'", "This keeps the talk open"],
     },
   },
@@ -613,7 +613,7 @@ export const DEEPEN: Record<string, Deepen> = {
     more: [role(["Name defences gently, in plain words", "Mature defences are strengths to support", "Primitive defences under stress do not mean a personality disorder"])],
     example: {
       title: "Spotting a defence",
-      lines: ["A man laughs while describing his father's death: possible isolation of affect", "A student angry with her mother picks a fight with her sister: displacement", "A doctor with chest pain says it is 'just gas': denial"],
+      lines: ["A man describes his father's death in a flat, matter-of-fact voice: possible isolation of affect", "A student angry with her mother picks a fight with her sister: displacement", "A doctor with chest pain says it is 'just gas': denial"],
     },
   },
   "theory-development": {

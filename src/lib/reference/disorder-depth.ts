@@ -26,7 +26,7 @@ export type DisorderDepth = {
 export const DISORDER_DEPTH: Record<string, DisorderDepth> = {
   "major-depressive-disorder": {
     course: "Often starts in the late teens to the thirties, though any age is possible. Episodes last months if untreated; about half of people have more than one.",
-    epidemiology: "One of the commonest mental illnesses. An Indian national survey found about 1 in 40 adults currently depressed, more in cities and in middle age.",
+    epidemiology: "One of the commonest mental illnesses. An Indian national survey found about 1 in 40 adults currently depressed, more in women, in cities and in middle age.",
     assessment: ["Ask about mood, interest, sleep, appetite, energy, guilt and concentration for two weeks or more", "Always ask about past highs and suicide", "PHQ-9 for screening and tracking; HAM-D when rated by the clinician", "Thyroid, blood count and medicines reviewed by the doctor"],
     psychologist: ["Behavioural activation or CBT; interpersonal therapy where relationships are central", "Safety plan whenever suicidal thoughts are present", "Psychoeducation for the family", "Raise with the psychiatrist: psychotic features, high risk, any past high mood"],
     prognosis: "Most people recover from an episode with treatment. Relapse is common; continuing treatment after recovery and early help with warning signs lower it.",
@@ -58,7 +58,7 @@ export const DISORDER_DEPTH: Record<string, DisorderDepth> = {
   },
   "bipolar-i-disorder": {
     course: "Often starts in the late teens or twenties. Episodes of mania and depression come and go; most people have many over a lifetime.",
-    epidemiology: "Affects around 1 in 200 adults in Indian survey data; rates are similar in men and women.",
+    epidemiology: "Indian survey data suggest about 1 in 200 adults over a lifetime, and fewer at any one time; rates are similar in men and women.",
     assessment: ["Detailed history of highs from the family, with dates", "Sleep, spending, risky acts, psychosis, substance use", "YMRS for mania; a mood chart over time", "Thyroid, drug screen and medicine history"],
     psychologist: ["Psychoeducation: early warning signs, sleep regularity, medicines", "Relapse prevention plan with the family", "CBT or family-focused therapy when stable", "Raise with the psychiatrist: early signs, non-adherence, pregnancy plans"],
     prognosis: "Long term with relapses, but many live well with steady treatment. Stopping medicines, sleep loss and substance use raise relapse risk.",
@@ -82,7 +82,7 @@ export const DISORDER_DEPTH: Record<string, DisorderDepth> = {
   },
   schizophrenia: {
     course: "Usually starts in the late teens to the early thirties, often after a slow change in functioning. The course varies from one episode with recovery to long illness.",
-    epidemiology: "About 1 in 100 people over a lifetime. Men often start earlier than women.",
+    epidemiology: "Just under 1 in 100 people over a lifetime. Men often start earlier than women.",
     assessment: ["History from the family with the first change dated", "Drug screen and medical tests to rule out other causes", "BPRS or PANSS for symptoms; MSE in detail", "Risk to self and others; caregiver burden"],
     psychologist: ["Family psychoeducation and reducing criticism at home", "CBT for psychosis, social skills training, cognitive remediation", "Vocational and daily-living rehabilitation", "Raise with the psychiatrist: side effects, non-adherence, risk"],
     prognosis: "Better with early treatment, good family support, sudden onset, a clear stressor and good functioning before illness. Many improve substantially.",
@@ -145,7 +145,7 @@ export const DISORDER_DEPTH: Record<string, DisorderDepth> = {
     case: "Arpit, 20, skips college presentations and eats lunch alone in the library, fearing others will see him blush and think him foolish.",
   },
   agoraphobia: {
-    course: "Usually starts in the twenties, often after panic attacks; tends to be long term without treatment.",
+    course: "Often starts in the late teens or twenties, often after panic attacks; tends to be long term without treatment.",
     epidemiology: "Less common than panic disorder alone; more common in women.",
     assessment: ["List feared places and what the person fears will happen", "Panic attacks, depression, alcohol use", "How far the person can go alone"],
     psychologist: ["Graded exposure with a hierarchy", "Reduce reliance on companions and safety objects", "Raise with the psychiatrist: depression, being housebound"],

@@ -180,7 +180,7 @@ export const THERAPIES_MORE: Therapy[] = [
       { name: "Labelled praise", what: "'Well done for putting your shoes away' instead of 'good boy'" },
       { name: "When then", what: "'When homework is done, then you can watch TV'" },
       { name: "Time-out", what: "A dull spot for about one minute per year of age, calmly, not as shaming" },
-      { name: "Consistency", what: "Parents, grandparents and maids agree on the same rules" },
+      { name: "Consistency", what: "Parents, grandparents and domestic helpers agree on the same rules" },
     ],
     session: "Often 8 to 12 sessions, individual or group",
     notFor: ["Homes with ongoing abuse: protect the child first"],

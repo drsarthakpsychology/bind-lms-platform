@@ -89,7 +89,7 @@ export const SCRIPTS: Assessment[] = [
           head: ["Ask", "Example answer to note"],
           rows: [
             ["First use and age", "Alcohol at 17 with friends"],
-            ["Now: type, amount, frequency", "Half a bottle of whisky (about 9 standard drinks) daily"],
+            ["Now: type, amount, frequency", "Half a bottle of whisky (375 ml, about 12 standard drinks) daily"],
             ["Route", "Smoked, chewed, injected (ask about sharing needles)"],
             ["Last use", "Last night at 11 pm"],
             ["Withdrawal", "Morning shakes, sweats; one fit last year"],
@@ -185,7 +185,7 @@ export const SCRIPTS: Assessment[] = [
             ["Moves and speaks slowly, long pauses", "Psychomotor retardation; increased reaction time; speech slow, low in volume"],
             ["Cannot sit still, wrings hands", "Psychomotor agitation; restless throughout"],
             ["Talks fast and cannot be stopped", "Pressured speech, increased in rate and amount, difficult to interrupt"],
-            ["Jumps topics with links you can follow", "Flight of ideas with rhyming and punning associations"],
+            ["Jumps topics with links you can follow", "Flight of ideas; links between topics can be followed"],
             ["Answers drift and never return to the point", "Tangential speech; goal not reached"],
             ["Sentences do not connect at all", "Loosening of associations; at times incoherent"],
             ["Stares at the corner and mutters", "Appears to be responding to unseen stimuli"],

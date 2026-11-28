@@ -22,7 +22,7 @@ export const CRISIS_CULTURE: Assessment[] = [
       { title: "Numbers", points: ["Tele MANAS: 14416 or 1-800-891-4416", "Emergency: 112", "The hospital's own emergency number"] },
     ],
     useWhen: ["A plan with access to means, a recent attempt, intent to act, or command voices to self-harm"],
-    cautions: ["Never promise to keep a plan secret", "Under the MHCA a suicide attempt is not to be punished; tell the person this if they fear police", "Sudden calm after severe distress can mean a decision has been made"],
+    cautions: ["Never promise to keep a plan secret", "Under the MHCA a person who attempts suicide is presumed to be under severe stress and is not to be punished", "A hospital medico-legal record is routine and is not a charge; tell the person this if they fear police", "Sudden calm after severe distress can mean a decision has been made"],
     links: { moduleId: "suicide", summaryId: "suicide", related: ["assess-suicide-risk", "assess-cssrs", "assess-law-mhca"] },
     source: SRC,
     keywords: ["suicide emergency", "crisis", "tele manas", "14416", "means restriction", "safety plan"],
@@ -77,7 +77,7 @@ export const CRISIS_CULTURE: Assessment[] = [
     measures: "A cultural concept of distress seen mainly in young men in South Asia",
     measuresLabel: "In short",
     sections: [
-      { title: "How it sounds", points: ["'Peshab mein dhat jaati hai' (semen goes out with urine)", "'Kamzori, thakaan, yaad nahi rehti' (weakness, tiredness, poor memory)", "Guilt about masturbation or night emissions; fear for marriage and fertility", "Many visits to quacks and 'sex clinics' first"] },
+      { title: "How it sounds", points: ["'Peshab mein dhat jaati hai' (semen goes out with urine)", "'Kamzori, thakaan, yaad nahi rehti' (weakness, tiredness, poor memory)", "Guilt about masturbation or night emissions; fear for marriage and fertility", "Many visits to unqualified practitioners and 'sex clinics' first"] },
       { title: "Assess", steps: true, points: ["Listen without laughing or dismissing the belief", "Screen for depression, anxiety and sexual problems such as early ejaculation", "Ask about stress, marriage plans, guilt and past treatments", "Check for a urine infection or other medical cause if there is discharge"] },
       { title: "Help", points: ["Give simple sex education: semen is made all the time; loss does not cause weakness", "Treat any depression or anxiety present", "Work on guilt and worry with CBT; involve a partner when relevant"] },
     ],
