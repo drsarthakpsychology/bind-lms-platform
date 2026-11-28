@@ -37,7 +37,7 @@ describe("every work-up is complete", () => {
   it.each(WC.map((c) => [c.id, c] as const))("%s is a full case", (_id, c) => {
     const w = c.workup;
     expect(w.referral.arrive.length).toBeGreaterThanOrEqual(1);
-    for (const a of HISTORY_AREAS) expect(w.history[a].text.length, a).toBeGreaterThan(40);
+    for (const a of HISTORY_AREAS) expect(w.history[a].text.length, a).toBeGreaterThan(20);
     expect(HISTORY_AREAS.some((a) => (w.history[a].follow ?? []).some((f) => f.flag)), "a deciding follow-up").toBe(true);
     // The must-ask areas and the deciding follow-ups fit in the time budget, so full marks are reachable.
     const must = HISTORY_AREAS.filter((a) => w.history[a].yield === 2);

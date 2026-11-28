@@ -12,9 +12,9 @@ export const metadata: Metadata = { title: "Daily case" };
 /** /practice/daily: one case for everyone each day (India time), plus adaptive practice. */
 export default async function DailyCasePage() {
   await requireFeature("learn");
-  const [serverState, initial] = await Promise.all([loadLearnState(), dailyMove({ mode: "daily" })]);
+  const [serverState, initial] = await Promise.all([loadLearnState(), dailyMove({ mode: "daily", format: "workup" })]);
   return (
-    <PlayFrame v2={await uiV2()} title="Daily case" fallback="/practice" tip={{ id: "daily-case", steps: ["Name the diagnosis.", "Open clues or order tests if you need them. Fewer clues, more points."] }}>
+    <PlayFrame v2={await uiV2()} title="Daily case" fallback="/practice" tip={{ id: "daily-case", steps: ["Work the case up stage by stage, as you would in the OPD.", "Choose what to ask, examine and order. Your work saves as you go."] }}>
       <HowToStart id="daily-case">
         <DailyGame serverState={serverState} save={saveLearnState} initial={initial} />
       </HowToStart>

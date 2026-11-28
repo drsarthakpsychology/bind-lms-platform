@@ -10,7 +10,6 @@ import type { Opening } from "../types";
 import {
   AREA_LABEL,
   DEBRIEF,
-  followOf,
   HINT_COST,
   isAnswer,
   MAX_HINTS,

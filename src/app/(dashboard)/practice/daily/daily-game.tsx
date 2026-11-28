@@ -44,7 +44,9 @@ import fx from "@/lib/games/ui/fx.module.css";
 import { AI_CASE_LABEL, AI_CASE_NOTE } from "@/lib/ai-cases/types";
 import { AI_TOPICS } from "@/lib/ai-cases/criteria";
 import { RecycleNote } from "@/components/cases/case-mark";
-import { dailyMove, dailyRest, flagAiCaseAction, nextAiCase, nextPractice, type DailyMeta, type MoveResult } from "./actions";
+import { dailyMove, dailyRest, flagAiCaseAction, nextAiCase, nextPractice, type AnyAction, type DailyMeta, type MoveResult } from "./actions";
+import type { WorkupView } from "@/lib/games/daily/workup/view";
+import { WorkupBoard } from "./workup-board";
 import { creditServerPlay } from "@/lib/learn/credit-play";
 import { type HintUse } from "@/components/hints/hint-chip";
 import { outOfHints } from "@/lib/hints/rules";
@@ -54,7 +56,7 @@ import { EndReaction } from "@/components/reactions/graphics";
 
 const EMPTY = emptyState();
 type Save = (s: LearnState) => Promise<unknown>;
-type Game = { view: CaseView; meta: DailyMeta; log: Action[] };
+type Game = { view: CaseView; workup?: WorkupView; meta: DailyMeta; log: AnyAction[] };
 type Ok = Extract<MoveResult, { ok: true }>;
 type Tab = "daily" | "practice" | "ai";
 type AiChoice = { topic: string };
@@ -82,7 +84,7 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
   initLearnStore(serverState, save);
   const state = useLearnState(serverState ?? EMPTY);
   const [tab, setTab] = React.useState<Tab>("daily");
-  const [daily, setDaily] = React.useState<Game | null>(initial.ok ? { view: initial.view, meta: initial.meta, log: initial.log } : null);
+  const [daily, setDaily] = React.useState<Game | null>(initial.ok ? { view: initial.view, workup: initial.workup, meta: initial.meta, log: initial.log } : null);
   const [practice, setPractice] = React.useState<Game | null>(null);
   /** Every practice case is played: they come round again (fresh cases, src/lib/cases). */
   const [recycled, setRecycled] = React.useState(false);
@@ -102,10 +104,10 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
     if (restored.current || !initial.ok) return;
     restored.current = true;
     if (initial.meta.stored) return;
-    const log = readLocal<Action[]>(LOCAL_LOG("daily", initial.meta.day, initial.view.caseId), []);
+    const log = readLocal<AnyAction[]>(LOCAL_LOG("daily", initial.meta.day, initial.view.caseId), []);
     if (!log.length) return;
-    void dailyMove({ mode: "daily", log }).then((r) => {
-      if (r.ok) setDaily({ view: r.view, meta: r.meta, log: r.log });
+    void dailyMove({ mode: "daily", log, format: "workup" }).then((r) => {
+      if (r.ok) setDaily({ view: r.view, workup: r.workup, meta: r.meta, log: r.log });
     });
   }, [initial]);
 
@@ -114,9 +116,9 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
   const setError = (text: string | null, on: Tab = tab) => setErrorRaw(text ? { tab: on, text } : null);
   const shownError = error && error.tab === tab ? error.text : null;
 
-  function after(t: Tab, res: Ok, action?: Action) {
+  function after(t: Tab, res: Ok, action?: AnyAction) {
     const mode = t === "daily" ? "daily" : "practice";
-    const g = { view: res.view, meta: res.meta, log: res.log };
+    const g = { view: res.view, workup: res.workup, meta: res.meta, log: res.log };
     if (t === "daily") setDaily(g);
     else if (t === "practice") setPractice(g);
     else setAiGame(g);
@@ -130,7 +132,17 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
       // The guess that ends the case gets its reaction on the result card, not as a pop-up.
       if (last && !res.justFinished) reaction.onAnswer(last.ok);
     }
-    if (res.justFinished) {
+    if (action?.t === "w" && res.workup && (action.k === "risk" || action.k === "ddx") && !res.justFinished) {
+      // A marked risk call or ranking gets the same reaction as an answer.
+      const w = res.workup;
+      const ok = action.k === "risk" ? w.risk?.actions.find((a) => a.i === action.i)?.grade === "best" : !!w.ddx?.ranked?.length && w.ddx.why?.find((x) => x.id === w.ddx!.ranked![0])?.correct === true;
+      reaction.onAnswer(ok);
+    }
+    if (res.justFinished && res.workup) {
+      const w = res.workup;
+      const topic = res.view.reveal?.topic ?? "cases";
+      for (const p of w.score.parts) trackLearn({ type: "game", kind: "daily-case", ok: p.got >= p.max * 0.6, skill: `${topic}:${p.id === "ddx" ? "differentiate" : p.id === "history" ? "recognise" : "apply"}`, item: `${res.view.caseId}:${p.id}`, prompt: p.label });
+    } else if (res.justFinished) {
       const reveal = res.view.reveal;
       if (reveal) {
         for (const gs of res.view.guesses) trackLearn({ type: "game", kind: "daily-case", ok: gs.ok, skill: `${reveal.topic}:${gs.ok ? "recognise" : "differentiate"}`, item: res.view.caseId, prompt: gs.name });
@@ -151,13 +163,13 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
     }
   }
 
-  function move(action?: Action) {
+  function move(action?: AnyAction) {
     const t = tab;
     const cur = t === "daily" ? daily : t === "practice" ? practice : aiGame;
     if (!cur) return;
     setError(null);
     startTransition(async () => {
-      const res = await dailyMove({ mode: t === "daily" ? "daily" : "practice", caseId: cur.view.caseId, log: cur.log, action }).catch(() => ({ ok: false as const, error: "Connection lost. Try that again." }));
+      const res = await dailyMove({ mode: t === "daily" ? "daily" : "practice", caseId: cur.view.caseId, log: cur.log, action, format: "workup" }).catch(() => ({ ok: false as const, error: "Connection lost. Try that again." }));
       if (!res.ok) {
         setError(res.error, t);
         return;
@@ -174,7 +186,7 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
       if (!cur) return resolve({ ok: false, error: LOAD_FAIL });
       setError(null);
       startTransition(async () => {
-        const res = await dailyMove({ mode: t === "daily" ? "daily" : "practice", caseId: cur.view.caseId, log: cur.log, action: { t: "hint" } }).catch(() => null);
+        const res = await dailyMove({ mode: t === "daily" ? "daily" : "practice", caseId: cur.view.caseId, log: cur.log, action: { t: "hint" }, format: "workup" }).catch(() => null);
         if (!res) return resolve({ ok: false, error: "Couldn't get a hint. Try again." });
         if (!res.ok) return resolve({ ok: false, error: res.error });
         after(t, res, { t: "hint" });
@@ -205,7 +217,7 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
           return;
         }
         writeLocal(LOCAL_AI_SEEN, [...seen.filter((x) => x !== pick.caseId), pick.caseId].slice(-100));
-        const res = await dailyMove({ mode: "practice", caseId: pick.caseId, log: readLocal<Action[]>(LOCAL_LOG("practice", daily?.meta.day ?? "", pick.caseId), []) }).catch(() => ({ ok: false as const, error: AI_DOWN }));
+        const res = await dailyMove({ mode: "practice", caseId: pick.caseId, log: readLocal<AnyAction[]>(LOCAL_LOG("practice", daily?.meta.day ?? "", pick.caseId), []), format: "workup" }).catch(() => ({ ok: false as const, error: AI_DOWN }));
         if (!res.ok) {
           setError(res.error || AI_DOWN, "ai");
           return;
@@ -229,7 +241,7 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
         return;
       }
       setRecycled(pick.recycled);
-      const res = await dailyMove({ mode: "practice", caseId: pick.caseId, log: readLocal<Action[]>(LOCAL_LOG("practice", daily?.meta.day ?? "", pick.caseId), []) }).catch(() => ({ ok: false as const, error: LOAD_FAIL }));
+      const res = await dailyMove({ mode: "practice", caseId: pick.caseId, log: readLocal<AnyAction[]>(LOCAL_LOG("practice", daily?.meta.day ?? "", pick.caseId), []), format: "workup" }).catch(() => ({ ok: false as const, error: LOAD_FAIL }));
       if (!res.ok) {
         setError(res.error, "practice");
         return;
@@ -241,7 +253,7 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
   function reloadDaily() {
     setError(null, "daily");
     startTransition(async () => {
-      const res = await dailyMove({ mode: "daily" }).catch(() => ({ ok: false as const, error: LOAD_FAIL }));
+      const res = await dailyMove({ mode: "daily", format: "workup" }).catch(() => ({ ok: false as const, error: LOAD_FAIL }));
       if (!res.ok) setError(res.error, "daily");
       else after("daily", res);
     });
@@ -271,6 +283,18 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
       ) : (
         <>
         {tab === "practice" && recycled && game.view.status === "playing" ? <RecycleNote /> : null}
+        {game.workup ? (
+          <WorkupBoard
+            key={`w:${tab}:${game.view.caseId}`}
+            w={game.workup}
+            pending={pending}
+            error={shownError}
+            onMove={move}
+            header={<WorkupHeader game={game} streak={streak} />}
+            hints={<GuidedHints view={game.workup} status={game.meta.hints} onStatus={setHints} onUse={takeHint} disabled={pending} />}
+            end={<WorkupEnd game={game} gain={gain} onNextPractice={tab === "ai" ? () => newAi() : newPractice} pending={pending} />}
+          />
+        ) : (
         <CaseBoard
           key={`${tab}:${game.view.caseId}`}
           error={shownError}
@@ -284,6 +308,7 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
           onNextPractice={tab === "ai" ? () => newAi() : newPractice}
           streak={streak}
         />
+        )}
         </>
       )}
     </div>
@@ -973,7 +998,7 @@ function OpeningCard({ o }: { o: NonNullable<CaseView["opening"]> }) {
 }
 
 /** Up to three guided hints, opened in order. The cost of the next one is on the button. */
-function GuidedHints({ view: v, status, onStatus, onUse, disabled }: { view: CaseView; status: HintStatus | null; onStatus: (h: HintStatus) => void; onUse: () => Promise<HintUse>; disabled: boolean }) {
+function GuidedHints({ view: v, status, onStatus, onUse, disabled }: { view: { hints: Pick<CaseView["hints"], "steps" | "next" | "max"> }; status: HintStatus | null; onStatus: (h: HintStatus) => void; onUse: () => Promise<HintUse>; disabled: boolean }) {
   const [busy, start] = React.useTransition();
   const [note, setNote] = React.useState<string | null>(null);
   const next = v.hints.next;
@@ -1020,6 +1045,52 @@ function GuidedHints({ view: v, status, onStatus, onUse, disabled }: { view: Cas
           {note}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+function WorkupHeader({ game, streak }: { game: Game; streak: number }) {
+  const { view: v, meta } = game;
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-eyebrow text-link">{v.mode === "daily" ? `Case #${meta.number} · ${dayLabel(meta.day)}` : "Practice case"}</p>
+        <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-muted-foreground">
+          {v.mode === "daily" && streak > 0 && (
+            <span className={cn(chip, "bg-card text-foreground")} title="Days in a row">
+              <Flame className="size-4" aria-hidden /> {streak}
+            </span>
+          )}
+          Level {v.difficulty}/3
+        </span>
+      </div>
+      <p className="text-sm text-muted-foreground">{v.setting}</p>
+    </>
+  );
+}
+
+function WorkupEnd({ game, gain, onNextPractice, pending }: { game: Game; gain: { xp: number; key: number } | null; onNextPractice: () => void; pending: boolean }) {
+  const { view: v, meta } = game;
+  const cohort = meta.cohort;
+  return (
+    <div className="space-y-3 border-t-2 border-foreground pt-4">
+      {gain ? (
+        <p key={gain.key} className="font-bold" role="status">
+          +{gain.xp} XP
+        </p>
+      ) : null}
+      {v.mode === "daily" && cohort && cohort.played > 1 ? (
+        <p className="text-sm text-muted-foreground">
+          <Users className="mr-1 inline size-4" aria-hidden />
+          {cohort.scope === "batch" ? "Your batch" : "Everyone"} today: average score {cohort.avgScore}.
+        </p>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={btnPrimary} disabled={pending} onClick={onNextPractice}>
+          <Shuffle className="size-4" aria-hidden /> Work up another case
+        </button>
+        {v.reveal ? <LearnLink topic={v.reveal.answer} newTab /> : null}
+      </div>
     </div>
   );
 }
