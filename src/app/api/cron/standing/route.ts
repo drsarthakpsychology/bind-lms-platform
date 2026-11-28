@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cronCrash, cronResponse } from "../respond";
 import { runStandingJob } from "@/lib/leagues/jobs";
 
 export const runtime = "nodejs";
@@ -17,9 +18,9 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   try {
-    const report = await runStandingJob(new Date());
-    return NextResponse.json({ ok: report.errors.length === 0, ...report });
+    // Any error inside the job answers 500 (shown as a failed run) and goes to Sentry.
+    return cronResponse("standing", await runStandingJob(new Date()));
   } catch (e) {
-    return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : "failed" }, { status: 500 });
+    return cronCrash("standing", e);
   }
 }

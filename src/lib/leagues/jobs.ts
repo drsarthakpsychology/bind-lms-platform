@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { addDays } from "@/lib/learn/engine";
 import { istToday } from "@/lib/practice/streaks";
 import { loadStanding } from "@/lib/standing/board";
-import { sendNotifications } from "@/lib/notify/send";
+import { batchIdFor, sendNotifications } from "@/lib/notify/send";
 import { awardEligibleBadges, ensureBadgeCatalog } from "@/lib/achievements/server";
 import { issueMeritCertificate, meritAchievement } from "@/lib/achievements/merit";
 import { closeRows, leagueGroups, loadStudents, loadWeekRows, pointsBetween, type Student } from "./data";
@@ -29,8 +29,24 @@ type Admin = ReturnType<typeof createAdminClient>;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-async function inChunks<T>(items: readonly T[], size: number, fn: (x: T) => Promise<unknown>) {
-  for (let i = 0; i < items.length; i += size) await Promise.all(items.slice(i, i + size).map((x) => fn(x).catch(() => undefined)));
+/**
+ * Run `fn` over items a few at a time. One item failing never stops the
+ * others, but every failure is returned (up to 20 distinct messages) so the
+ * job can report it instead of hiding it.
+ */
+export async function inChunks<T>(items: readonly T[], size: number, fn: (x: T) => Promise<unknown>): Promise<string[]> {
+  const errors: string[] = [];
+  for (let i = 0; i < items.length; i += size) {
+    await Promise.all(
+      items.slice(i, i + size).map((x) =>
+        fn(x).catch((e: unknown) => {
+          const m = e instanceof Error ? e.message : String(e);
+          if (errors.length < 20 && !errors.includes(m)) errors.push(m);
+        }),
+      ),
+    );
+  }
+  return errors;
 }
 
 /** Close `week` (points, final place, result). Returns false if it was already closed or has no rows. */
@@ -95,7 +111,10 @@ export async function runStandingJob(now: Date = new Date(), opts: { notify?: bo
 
   // 3. Percentiles (private) on all-time overall points.
   const by = new Map(students.map((s) => [s.id, s]));
-  const standing = await loadStanding().catch(() => ({ rows: [] as { userId: string; points: number }[] }));
+  const standing = await loadStanding().catch((e: unknown) => {
+    errors.push(`standing: ${e instanceof Error ? e.message : String(e)}`);
+    return { rows: [] as { userId: string; points: number }[] };
+  });
   const overall = new Map(standing.rows.filter((r) => by.has(r.userId)).map((r) => [r.userId, r.points]));
   const allOverall = [...overall.values()];
 
@@ -151,12 +170,17 @@ export async function runStandingJob(now: Date = new Date(), opts: { notify?: bo
   }
 
   // 5. One short in-app note each (no email).
+  // Once per student per IST day: a re-run of the job (Vercel retries, a
+  // manual run) finds today's batch and skips whoever already has it.
   if (opts.notify !== false) {
-    await inChunks(messages, 8, async (m) => {
-      const res = await sendNotifications({ userIds: [m.userId], title: m.title, html: `<p>${esc(m.body)}</p><p><a href="/leaderboard">See your league</a></p>`, type: "message", sentBy: null, alsoEmail: false });
-      if (!res.error) report.notified++;
-      else if (!errors.includes(res.error)) errors.push(res.error);
+    const batchId = batchIdFor(`standing:${today}`);
+    const failed = await inChunks(messages, 8, async (m) => {
+      const res = await sendNotifications({ userIds: [m.userId], title: m.title, html: `<p>${esc(m.body)}</p><p><a href="/leaderboard">See your league</a></p>`, type: "message", sentBy: null, alsoEmail: false, batchId });
+      if (!res.error) {
+        if (res.created) report.notified++;
+      } else if (!errors.includes(res.error)) errors.push(res.error);
     });
+    for (const e of failed) errors.push(`notify: ${e}`);
   }
 
   // 6. Snapshots for next time.
@@ -170,10 +194,11 @@ export async function runStandingJob(now: Date = new Date(), opts: { notify?: bo
 
   // 7. Milestones now earned (streaks, XP, leagues, duels, cases).
   const activeIds = [...new Set(messages.map((m) => m.userId))];
-  await inChunks(activeIds, 5, async (id) => {
+  const badgeErrors = await inChunks(activeIds, 5, async (id) => {
     const r = await awardEligibleBadges(admin, id, null);
     report.badges += r.awarded;
   });
+  for (const e of badgeErrors) errors.push(`badges: ${e}`);
 
   return report;
 }
@@ -235,7 +260,8 @@ export async function runMonthlyJob(now: Date = new Date()): Promise<MonthlyRepo
       continue;
     }
     report.titles++;
-    await sendNotifications({ userIds: [id], title: `You're the ${title}`, html: `<p>Most league points in ${esc(title.split(" Champion")[0])} for ${esc(label)}. The title now shows next to your name.</p><p><a href="/leaderboard">See the leaderboard</a></p>`, type: "message", sentBy: null }).catch(() => undefined);
+    const n = await sendNotifications({ userIds: [id], title: `You're the ${title}`, html: `<p>Most league points in ${esc(title.split(" Champion")[0])} for ${esc(label)}. The title now shows next to your name.</p><p><a href="/leaderboard">See the leaderboard</a></p>`, type: "message", sentBy: null, batchId: batchIdFor(`champion:${month}`) }).catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
+    if (n.error) errors.push(`champion notice: ${n.error}`);
   }
   return report;
 }

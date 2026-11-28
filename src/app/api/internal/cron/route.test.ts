@@ -1,0 +1,79 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
+import { fakeDb, type FakeDb } from "@/lib/certificates/fake-db";
+let db: FakeDb;
+vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => db }));
+const drains = vi.hoisted(() => ({ cert: vi.fn(async () => ({ sent: 2, left: 0, error: null as string | null })), people: vi.fn(async () => ({ error: null as string | null, sent: 1, failed: 0, left: 0 })) }));
+vi.mock("@/lib/certificates/server", () => ({ drainEmailQueue: drains.cert }));
+vi.mock("@/lib/email/personal", () => ({ sendWaitingPersonal: drains.people, ALL_WAITING: { all: true } }));
+
+import { GET } from "./route";
+import { drainAllowed } from "@/lib/email/drain-gate";
+
+const call = (task: string) => GET(new Request(`https://x.test/api/internal/cron?task=${task}`, { headers: { authorization: "Bearer s3cret" } }));
+
+beforeEach(() => {
+  vi.stubEnv("CRON_SECRET", "s3cret");
+  vi.stubEnv("VERCEL_ENV", "production");
+  vi.stubEnv("RESEND_API_KEY", "k");
+  drains.cert.mockClear();
+  drains.people.mockClear();
+});
+
+describe("internal cron tasks", () => {
+  it("refuses without the secret", async () => {
+    const r = await GET(new Request("https://x.test/api/internal/cron?task=keepalive"));
+    expect(r.status).toBe(401);
+  });
+
+  it("keepalive really reads the database, and fails when it cannot", async () => {
+    db = fakeDb({ profiles: [{ id: "u1" }] });
+    expect((await call("keepalive")).status).toBe(200);
+    db = fakeDb({}, { missingTables: ["profiles"] });
+    expect((await call("keepalive")).status).toBe(500);
+  });
+
+  it("alumni switch-over counts the students it changed", async () => {
+    db = fakeDb({ profiles: [{ id: "a", role: "student", cohort_ended_at: "2026-01-01T00:00:00Z" }, { id: "b", role: "student", cohort_ended_at: "2099-01-01T00:00:00Z" }] });
+    const r = await call("alumni-transition");
+    expect(await r.json()).toMatchObject({ ok: true, transitioned: 1 });
+    expect(db.tables.profiles[0].role).toBe("alumni");
+  });
+
+  it("scheduled release counts the modules it released", async () => {
+    db = fakeDb({ modules: [{ id: "m", state: "scheduled", release_at: "2026-01-01T00:00:00Z" }] });
+    expect(await (await call("release-scheduled")).json()).toMatchObject({ released: 1 });
+  });
+
+  it("the old daily digest stub no longer writes an error row", async () => {
+    db = fakeDb({ ai_usage_log: [] });
+    const r = await call("send-reminders");
+    expect(r.status).toBe(200);
+    expect(db.tables.ai_usage_log).toHaveLength(0);
+  });
+
+  it("drains the email queues on the live site", async () => {
+    db = fakeDb({});
+    const r = await call("drain-email-queues");
+    expect(await r.json()).toMatchObject({ ok: true, certificates: { sent: 2 }, peopleAndForms: { sent: 1 } });
+    expect(drains.cert).toHaveBeenCalledTimes(1);
+    expect(drains.people).toHaveBeenCalledWith(db, { all: true });
+  });
+
+  it("never drains on a preview site or without email", async () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    db = fakeDb({});
+    expect(await (await call("drain-email-queues")).json()).toMatchObject({ skipped: "not the live site" });
+    expect(drains.cert).not.toHaveBeenCalled();
+    expect(drainAllowed({ VERCEL_ENV: "production" })).toEqual({ ok: false, why: "email is not set up" });
+    expect(drainAllowed({ VERCEL_ENV: "development", RESEND_API_KEY: "k" }).ok).toBe(false);
+  });
+
+  it("a drain error answers 500 so the run fails and alerts", async () => {
+    drains.people.mockResolvedValueOnce({ error: "Couldn't read the waiting emails.", sent: 0, failed: 0, left: 0 });
+    db = fakeDb({});
+    expect((await call("drain-email-queues")).status).toBe(500);
+  });
+});
