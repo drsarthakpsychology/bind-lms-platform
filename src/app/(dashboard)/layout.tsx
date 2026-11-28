@@ -10,7 +10,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 import { AppShell } from "@/components/app-shell";
-import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { ViewModeToggle } from "./view-mode-toggle";
 import { DetailsGate } from "@/components/profile/details-gate";
@@ -18,11 +17,9 @@ import { UiV2Provider } from "@/components/ds/v2";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { SaveStatus } from "@/components/save/save-status";
 import { ownerTag } from "@/lib/save/owner";
-import { loadMyBlocks } from "@/lib/access/blocks";
 import { blockedBy } from "@/lib/access/features";
-import { createClient } from "@/lib/supabase/server";
 import { VIEW_MODE_COOKIE } from "./view-mode-constants";
-import { currentTestScope } from "@/lib/test-mode/server";
+import { loadShellData } from "@/lib/shell/layout-data";
 import { TestModeBar, TestModeSwitch } from "@/components/test-mode/test-mode-bar";
 
 export default async function DashboardLayout({
@@ -74,15 +71,18 @@ export default async function DashboardLayout({
     }
   }
 
+  // Everything the shell needs, read at the same time (src/lib/shell/layout-data.ts):
+  // switched-off sections, the first-login details check, the bell count,
+  // feature flags and test mode.
+  const [{ blocked, details, unread, flags, testScope }, cookieStore] = await Promise.all([loadShellData(session.profile), cookies()]);
+
   // Sections the admin switched off for this student (People → Access):
   // hidden from the menu, and their pages send the student home.
-  const blocked = session.status === "ok" && session.profile.role === "student" ? await loadMyBlocks(session.profile.id) : [];
   if (blocked.length) {
     const pathname = (await headers()).get("x-pathname") ?? "";
     if (blockedBy(pathname, blocked)) redirect("/dashboard?off=1");
   }
 
-  const cookieStore = await cookies();
   const viewingAsStudent = cookieStore.get(VIEW_MODE_COOKIE)?.value === "student";
 
   const role = session.profile.role;
@@ -101,46 +101,7 @@ export default async function DashboardLayout({
   // First-login details: a student who hasn't filled, checked and submitted
   // their details sees the form over every page until they do (once only).
   // If the table isn't there yet (database file not run), nobody is asked.
-  let gate: React.ReactNode = null;
-  if (role === "student") {
-    const supabase = await createClient();
-    const { data: details, error } = await supabase
-      .from("student_details")
-      .select("full_name, phone, city, state, country, qualification, institution, occupation, confirmed_at")
-      .eq("user_id", session.profile.id)
-      .maybeSingle();
-    // "No row yet" is not an error; a missing table is (then nobody is asked).
-    const tableMissing = Boolean(error) && error?.code !== "PGRST116";
-    if (!tableMissing && !details?.confirmed_at) {
-      const { data: me } = await supabase.from("profiles").select("name").eq("id", session.profile.id).maybeSingle();
-      gate = (
-        <DetailsGate
-          initial={{
-            full_name: details?.full_name ?? (me?.name as string | null) ?? "",
-            phone: details?.phone ?? session.profile.mobile_number ?? "",
-            city: details?.city ?? "",
-            state: details?.state ?? "",
-            country: details?.country ?? "India",
-            qualification: details?.qualification ?? "",
-            institution: details?.institution ?? "",
-            occupation: details?.occupation ?? "",
-          }}
-        />
-      );
-    }
-  }
-
-  // Bell count: unread notifications (messages, nudges, achievements).
-  let unread = 0;
-  if (role === "student" || role === "alumni") {
-    const supabase = await createClient();
-    const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", session.profile.id).is("read_at", null);
-    unread = count ?? 0;
-  }
-
-  const flags = await readFlags();
-  // Test mode: the bar shows on every page (admin with test mode on, or the test student).
-  const testScope = await currentTestScope();
+  const gate: React.ReactNode = details ? <DetailsGate initial={details} /> : null;
   return (
     <AppShell
       unread={unread}
