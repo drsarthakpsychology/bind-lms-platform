@@ -11,7 +11,7 @@
  * on the server and can be saved in the browser and carried on later.
  */
 import { CAMPAIGNS, campaignById } from "./campaigns";
-import { bestOption, choose, currentDecision, endingFor, findDecision, outcomeScore, replay, visibleBeats, type Campaign, type WardState } from "./engine";
+import { bestOption, choose, currentDecision, endingFor, findDecision, outcomeScore, replay, visibleBeats, visiblePapers, weekReview, type Campaign, type WardState } from "./engine";
 import type { CampaignCard, Scene, WardEnd, WardReveal } from "./rules";
 
 const LETTERS = ["a", "b", "c", "d", "e", "f"];
@@ -22,7 +22,10 @@ export const campaignCards = (): CampaignCard[] => CAMPAIGNS.map(campaignCard);
 export function sceneOf(c: Campaign, st: WardState): Scene {
   const d = currentDecision(c, st);
   const ch = c.chapters[st.chapter];
+  const papers = visiblePapers(c, st, st.chapter);
   return {
+    ...(ch?.day ? { day: ch.day } : {}),
+    ...(papers.length ? { papers } : {}),
     title: c.title,
     patient: c.patient,
     note: c.note ?? null,
@@ -80,7 +83,9 @@ export function revealsOf(c: Campaign, st: WardState): WardReveal[] {
 export function endOf(c: Campaign, st: WardState): WardEnd | null {
   if (!st.done) return null;
   const ending = endingFor(c, st);
+  const review = weekReview(c, st);
   return {
+    ...(review.length ? { review } : {}),
     title: ending.title,
     text: ending.text,
     score: outcomeScore(st),

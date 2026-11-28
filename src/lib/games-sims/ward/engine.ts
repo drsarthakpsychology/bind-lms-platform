@@ -8,13 +8,18 @@
 import type { ItemTags } from "../item-tags";
 import type { DecisionKind, Quality, VarKey, Vars } from "./rules";
 
+import type { ReviewLine, WardPaper } from "./rules";
+
 export { deltaSign, KIND_LABEL, LOWER_IS_BETTER, QUALITY_LABEL, VAR_LABEL, type DecisionKind, type Quality, type VarKey, type Vars } from "./rules";
 export type Cond = { flag?: string; notFlag?: string; v?: VarKey; gte?: number; lte?: number };
 
 export type WardOption = { id: string; text: string; q: Quality; fx?: Partial<Vars>; set?: string[]; why: string };
 export type Decision = { id: string; kind: DecisionKind; prompt: string; when?: Cond; skill: string; options: WardOption[] };
 export type Beat = { text: string; when?: Cond };
-export type Chapter = { id: string; title: string; beats: Beat[]; decisions: Decision[] };
+/** A paper shows when its condition holds; a line can hold its own condition (a missed risk shows up in a later handover). */
+export type Paper = Omit<WardPaper, "lines"> & { when?: Cond; lines: (string | { text: string; when: Cond })[] };
+export type Chapter = { id: string; title: string; beats: Beat[]; decisions: Decision[]; day?: string; papers?: Paper[] };
+export type Review = { when?: Cond; text: string; good: boolean };
 export type Ending = { min: number; title: string; text: string };
 export type Campaign = {
   /** Library tags (topic, level, objective, exams, Study module). */
@@ -28,6 +33,8 @@ export type Campaign = {
   chapters: Chapter[];
   endings: Ending[];
   note?: string;
+  /** End-of-week review lines, shown when their condition holds. */
+  review?: Review[];
 };
 
 export type LogEntry = { chapter: number; decision: string; option: string; q: Quality; voters?: number };
@@ -149,4 +156,17 @@ export function replay(c: Campaign, choices: string[]): WardState {
   let st = startState(c);
   for (const ch of choices) st = choose(c, st, ch);
   return st;
+}
+
+/** The papers of a session as they read now. */
+export function visiblePapers(c: Campaign, st: Pick<WardState, "vars" | "flags">, chapter: number): WardPaper[] {
+  return (c.chapters[chapter]?.papers ?? [])
+    .filter((p) => holds(p.when, st))
+    .map((p) => ({ kind: p.kind, from: p.from, lines: p.lines.flatMap((l) => (typeof l === "string" ? [l] : holds(l.when, st) ? [l.text] : [])) }))
+    .filter((p) => p.lines.length > 0);
+}
+
+/** The end-of-week review for a finished week. */
+export function weekReview(c: Campaign, st: Pick<WardState, "vars" | "flags">): ReviewLine[] {
+  return (c.review ?? []).filter((r) => holds(r.when, st)).map((r) => ({ text: r.text, good: r.good }));
 }

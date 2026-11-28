@@ -5,7 +5,7 @@ import { startHowTo } from "@/components/help/how-to";
 import { ArrowDown, ArrowRight, ArrowUp, BookOpen, Hospital, MapPin, Minus, Play, RotateCcw, Users, Vote } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LearnLink } from "@/lib/games/ui/learn-link";
-import { deltaSign, KIND_LABEL, LOWER_IS_BETTER, QUALITY_LABEL, VAR_LABEL, type CampaignCard, type Quality, type Scene, type VarKey, type Vars, type WardEnd, type WardReveal } from "@/lib/games-sims/ward/rules";
+import { deltaSign, KIND_LABEL, LOWER_IS_BETTER, QUALITY_LABEL, VAR_LABEL, type CampaignCard, type Quality, type Scene, type VarKey, type Vars, type WardEnd, type WardPaper, type WardReveal } from "@/lib/games-sims/ward/rules";
 import { TEAM_LIMITS } from "@/lib/games-sims/teams";
 import { Btn, buzz, Kbd, motionCss as m, Panel, Pill, readLocal, Stat, useHotkeys, writeLocal, type Tone } from "@/lib/games-sims/ui/kit";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
@@ -420,6 +420,7 @@ function Stage({
   const chapter = reveal ? reveal.chapter : scene.chapter;
   const chapterTitle = reveal ? reveal.chapterTitle : scene.chapterTitle;
   const beats = reveal ? reveal.beats : scene.beats;
+  const papers = !reveal || reveal.chapter === scene.chapter ? (scene.papers ?? []) : [];
   const dials = reveal ? reveal.after : scene.vars;
   const voted = team?.myVote ?? null;
 
@@ -449,6 +450,7 @@ function Stage({
         <div className="min-w-0 space-y-4">
           <Panel key={chapter} className={cn("space-y-3", m.slide)}>
             <h2 className="text-h3">{chapterTitle}</h2>
+            {papers.length ? <WardPapers papers={papers} /> : null}
             <div className={cn("space-y-2", m.stagger)}>
               {beats.map((b, i) => (
                 <p key={i} className={cn("text-body", m.rise)} style={{ "--i": i } as React.CSSProperties}>
@@ -631,6 +633,20 @@ function EndScreen({ title, end, xp, onAgain, onNext, onExit, teamLine }: { titl
         <Stat label="XP earned" value={xp === null ? "…" : `+${xp}`} />
       </div>
 
+      {end.review?.length ? (
+        <section className="space-y-2">
+          <h2 className="text-body-strong">The week in review</h2>
+          <ul className="space-y-2">
+            {end.review.map((r, i) => (
+              <li key={i} className={cn("rounded-lg border-2 p-3 text-small", r.good ? "border-foreground bg-card" : "border-foreground bg-status-alert-bg text-status-alert-fg")}>
+                <span className="font-semibold">{r.good ? "Went well. " : "Cost you. "}</span>
+                {r.text}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <section className="space-y-2">
         <h2 className="text-body-strong">Your calls, looking back</h2>
         <ol className={cn("space-y-2", m.stagger)}>
@@ -751,5 +767,29 @@ function TeamPlay({ teamId, actions, onExit }: { teamId: string; actions: Action
         ),
       }}
     />
+  );
+}
+
+const PAPER_LABEL: Record<WardPaper["kind"], string> = { handover: "Handover sheet", round: "Ward round notes", family: "Family meeting", team: "Team note", note: "Note", chart: "Chart" };
+
+/** The session's ward papers: read before the first decision of the day. */
+function WardPapers({ papers }: { papers: WardPaper[] }) {
+  return (
+    <div className="grid gap-2">
+      {papers.map((p, i) => (
+        <details key={i} open className="rounded-lg border-2 border-foreground bg-background p-3">
+          <summary className="cursor-pointer text-small font-semibold">
+            {PAPER_LABEL[p.kind] ?? "Note"} <span className="font-normal text-muted-foreground">· {p.from}</span>
+          </summary>
+          <ul className="mt-2 space-y-1.5">
+            {p.lines.map((l, k) => (
+              <li key={k} className="border-l-2 border-foreground/30 pl-3 text-small leading-snug">
+                {l}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
   );
 }
