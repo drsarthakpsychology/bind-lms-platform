@@ -69,6 +69,14 @@ describe("blitz case-based facts", () => {
       expect(sentences, q.id).toBeGreaterThanOrEqual(2);
     }
   });
+  it("never give the answer away by length: the key is at most 1.4 times the average wrong option", () => {
+    for (const q of cases) {
+      if (q.kind !== "pick") continue;
+      const others = q.options.filter((_, i) => i !== q.answer).map((o) => o.length);
+      const mean = others.reduce((a, b) => a + b, 0) / others.length;
+      expect(q.options[q.answer].length / mean, `${q.id}: ${q.options.join(" | ")}`).toBeLessThanOrEqual(1.4);
+    }
+  });
   it("send the picture with the prompt", async () => {
     const { promptOf } = await import("./questions");
     expect(promptOf(cases[0], 0).case).toBe(cases[0].case);
