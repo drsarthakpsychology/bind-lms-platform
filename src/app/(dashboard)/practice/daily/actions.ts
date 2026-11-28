@@ -32,6 +32,7 @@ import { flagAiCase, getAiPracticeCase, loadAiCase } from "@/lib/ai-cases";
 import { AI_TOPICS } from "@/lib/ai-cases/criteria";
 import { rateLimit } from "@/lib/rate-limit";
 import { availableProviders, isEnabled, PROVIDER_PRIORITY, PROVIDERS } from "@/lib/ai/router";
+import { allRows, allRowsIn } from "@/lib/db/all-rows";
 
 export type DailyMeta = {
   day: string;
@@ -109,9 +110,8 @@ async function meta(userId: string, day: string, stored: boolean, withCohort: bo
     };
     if (withCohort) {
       const peers = await cohortPeers(userId);
-      let q = db.from(TABLE).select("status, clues, score").eq("mode", "daily").eq("day", day).neq("status", "playing").limit(5000);
-      if (peers) q = q.in("user_id", peers);
-      const { data: rows } = await q;
+      const q = () => db.from(TABLE).select("status, clues, score").eq("mode", "daily").eq("day", day).neq("status", "playing");
+      const { data: rows } = peers ? await allRowsIn(peers, (c) => q().in("user_id", c).order("id")) : await allRows(() => q().order("id"));
       const stats = summariseCohort((rows ?? []).map((r) => ({ status: String(r.status), clues: Number(r.clues), score: Number(r.score) })));
       out.cohort = { ...stats, scope: peers ? "batch" : "everyone" };
     }

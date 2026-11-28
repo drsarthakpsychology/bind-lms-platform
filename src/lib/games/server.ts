@@ -2,6 +2,7 @@ import "server-only";
 import { getSession } from "@/lib/auth/session";
 import { gamesAllowed } from "@/lib/auth/scope";
 import { createAdminClient } from "@/lib/supabase/server";
+import { allRowsIn } from "@/lib/db/all-rows";
 
 /** Shared server helpers for the games. */
 
@@ -37,7 +38,7 @@ export async function cohortPeers(userId: string): Promise<string[] | null> {
     const { data: mine, error } = await db.from("cohort_members").select("cohort_id").eq("user_id", userId);
     if (error || !mine?.length) return null;
     const ids = mine.map((m) => m.cohort_id as string);
-    const { data: peers } = await db.from("cohort_members").select("user_id").in("cohort_id", ids).limit(5000);
+    const { data: peers } = await allRowsIn(ids, (c) => db.from("cohort_members").select("user_id").in("cohort_id", c).order("cohort_id").order("user_id"));
     return [...new Set((peers ?? []).map((p) => p.user_id as string))];
   } catch {
     return null;

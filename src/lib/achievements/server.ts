@@ -7,6 +7,7 @@ import { MILESTONES, SECRET_TEXT } from "./milestones";
 import { newCredentialId } from "./storage";
 import { notifyCredential } from "./notify";
 import { displayName } from "@/lib/learn/leaderboard";
+import { allRows } from "@/lib/db/all-rows";
 
 /**
  * Server-side evaluation + awarding. Reads the student's verified records once,
@@ -17,8 +18,8 @@ import { displayName } from "@/lib/learn/leaderboard";
 /** League + ledger facts for milestones (zeros if those tables aren't there yet). */
 export async function loadCompetitionFacts(admin: SupabaseClient, userId: string): Promise<Pick<EvalCtx, "promotions" | "bestTier" | "duelsWon" | "dailyCasesSolved" | "ledgerXp">> {
   const [weeks, ledger] = await Promise.all([
-    Promise.resolve(admin.from("league_weeks").select("tier, result").eq("user_id", userId).limit(2000)).catch(() => ({ data: null, error: true })),
-    Promise.resolve(admin.from("xp_ledger").select("source, amount").eq("user_id", userId).limit(20000)).catch(() => ({ data: null, error: true })),
+    allRows(() => admin.from("league_weeks").select("tier, result").eq("user_id", userId).order("week")),
+    allRows(() => admin.from("xp_ledger").select("source, amount").eq("user_id", userId).order("id")),
   ]);
   const w = (weeks.error ? [] : (weeks.data ?? [])) as { tier: number; result: string | null }[];
   const l = (ledger.error ? [] : (ledger.data ?? [])) as { source: string; amount: number }[];
@@ -71,8 +72,8 @@ export const COURSE_CERTIFICATE_SLUG = "course-certificate";
  * module" badge gets no second one). Safe to call from the weekly job.
  */
 export async function ensureBadgeCatalog(admin: SupabaseClient): Promise<{ added: number; error: string | null }> {
-  const { data, error } = await admin.from("achievements").select("slug, requirements").limit(5000);
-  if (error) return { added: 0, error: error.message };
+  const { data, error } = await allRows(() => admin.from("achievements").select("slug, requirements").order("id"));
+  if (error) return { added: 0, error: error.message ?? "Could not read achievements." };
   const slugs = new Set((data ?? []).map((a) => a.slug as string));
   const moduleBadges = new Set(
     (data ?? [])

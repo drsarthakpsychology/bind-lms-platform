@@ -4,6 +4,7 @@ import { addDays, normalise } from "@/lib/learn/engine";
 import { balanceOf } from "./shop";
 import { pointsBetween } from "./data";
 import { leagueWeek } from "./week";
+import { allRows } from "@/lib/db/all-rows";
 
 /**
  * Server-side XP. Games that score on the server (duels, the daily case,
@@ -48,7 +49,8 @@ export type LedgerRow = { source: string; amount: number; ref: string | null; cr
 /** A student's whole ledger (empty if the table is missing). */
 export async function loadLedger(userId: string): Promise<{ rows: LedgerRow[]; ready: boolean }> {
   try {
-    const { data, error } = await createAdminClient().from("xp_ledger").select("source, amount, ref, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(5000);
+    const admin = createAdminClient();
+    const { data, error } = await allRows(() => admin.from("xp_ledger").select("source, amount, ref, created_at").eq("user_id", userId).order("created_at", { ascending: false }).order("id"));
     if (error) return { rows: [], ready: false };
     return { rows: (data ?? []) as LedgerRow[], ready: true };
   } catch {

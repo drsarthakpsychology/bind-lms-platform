@@ -2,7 +2,7 @@
  * Reads that are never cut off at the database API's 1000-row limit.
  *
  * The Supabase API returns at most 1000 rows per request, whatever `.limit()`
- * says. `.limit(5000)` therefore silently stops at 1000. These helpers read a
+ * says, so asking for 5000 rows silently stops at 1000. These helpers read a
  * query page by page (1000 rows a time) and hand back the same `{ data, error }`
  * shape as a single Supabase read, so a call site changes only in how the
  * query is started.

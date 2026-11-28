@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { describePath } from "@/lib/analytics/activity";
+import { allRows } from "@/lib/db/all-rows";
 
 export type LiveRow = { userId: string; where: string; lessonId: string | null; since: string; watching: boolean };
 
@@ -21,7 +22,7 @@ export async function loadLive(now = Date.now()) {
     admin.from("page_visits").select("user_id, path, entered_at, left_at, duration_seconds")// A slice is at most 30 minutes and "online" means seen in the last 5, so
     // 40 minutes back is enough, and stays far below the 1000-row limit.
     .gte("entered_at", new Date(now - 40 * 60000).toISOString()).order("entered_at", { ascending: false }).limit(1000),
-    admin.from("progress").select("user_id, lesson_id, updated_at").gte("updated_at", new Date(now - WATCHING_MS).toISOString()).limit(2000),
+    allRows(() => admin.from("progress").select("user_id, lesson_id, updated_at").gte("updated_at", new Date(now - WATCHING_MS).toISOString()).order("user_id").order("lesson_id")),
     admin.from("lessons").select("id, title"),
   ]);
   const titles = new Map((lessons.data ?? []).map((l) => [l.id as string, l.title as string]));

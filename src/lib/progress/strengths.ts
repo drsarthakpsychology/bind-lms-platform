@@ -19,6 +19,7 @@ import { TOPIC_GROUPS } from "@/lib/prep/topics";
 import { SUBJECTS } from "@/lib/prep/types";
 import { MODULES } from "@/lib/study";
 import { EMPTY_STRENGTHS, rankStrengths, scoreTopics, type Lookups, type SkillRowLite, type StrengthsWeaknesses, type TestScore } from "./strengths-core";
+import { allRows } from "@/lib/db/all-rows";
 
 export type { StrengthsWeaknesses, TopicScore } from "./strengths-core";
 export { EMPTY_STRENGTHS, pct } from "./strengths-core";
@@ -75,7 +76,7 @@ export async function getStrengthsWeaknesses(userId: string, now = new Date()): 
   }
   try {
     const [skillsRes, learnRes, profile] = await Promise.all([
-      db.from("skill_state").select("skill, theta, n, last_at").eq("user_id", userId).limit(2000),
+      allRows(() => db.from("skill_state").select("skill, theta, n, last_at").eq("user_id", userId).order("skill")),
       db.from("learn_progress").select("state").eq("user_id", userId).maybeSingle(),
       computeLearningProfile(db, userId).catch(() => ({ sessions: 0, dimensions: [] })),
     ]);

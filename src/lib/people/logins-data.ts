@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { isHiddenAccount, isRobotEmail } from "@/lib/people/hidden";
+import { allRows } from "@/lib/db/all-rows";
 
 export type InviteRow = {
   id: string;
@@ -39,7 +40,7 @@ export async function loadLoginRows(): Promise<InviteRow[]> {
   });
   // Every real student appears, even one added without a login invite yet.
   const have = new Set(rows.map((r) => r.email.toLowerCase()));
-  const { data: others } = await admin.from("profiles").select("id, email, name, status, is_test, created_at, active_session_token").eq("role", "student").limit(5000);
+  const { data: others } = await allRows(() => admin.from("profiles").select("id, email, name, status, is_test, created_at, active_session_token").eq("role", "student").order("id"));
   for (const p of others ?? []) {
     const email = String(p.email ?? "");
     if (!email || have.has(email.toLowerCase()) || isHiddenAccount(p)) continue;

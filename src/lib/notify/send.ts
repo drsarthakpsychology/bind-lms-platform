@@ -6,6 +6,7 @@ import { isQuotaStop } from "@/lib/email/pace";
 import { appUrl } from "@/lib/app-url";
 import { queuePush } from "@/lib/app-api/push";
 import { sandboxRecipients } from "@/lib/test-mode/server";
+import { allRows } from "@/lib/db/all-rows";
 
 export type NotifyInput = {
   userIds: string[];
@@ -121,12 +122,12 @@ export type NotifyBatch = { batchId: string; title: string; sentAt: string; tota
 /** Recent notification sends with how many students opened them. */
 export async function loadNotifyBatches(limit = 30): Promise<{ batches: NotifyBatch[]; ready: boolean }> {
   const admin = createAdminClient();
-  const { data, error } = await admin
-    .from("notifications")
-    .select("batch_id, title, type, created_at, read_at, opened_at")
-    .not("batch_id", "is", null)
-    .order("created_at", { ascending: false })
-    .limit(5000);
+  // One row per recipient, so one read (1000 rows) held only a few sends.
+  // Read newest first, page by page, up to 20000 rows (well past `limit` sends).
+  const { data, error } = await allRows(
+    () => admin.from("notifications").select("batch_id, title, type, created_at, read_at, opened_at").not("batch_id", "is", null).order("created_at", { ascending: false }).order("id"),
+    20_000,
+  );
   if (error) return { batches: [], ready: false };
   const by = new Map<string, NotifyBatch>();
   for (const r of data ?? []) {

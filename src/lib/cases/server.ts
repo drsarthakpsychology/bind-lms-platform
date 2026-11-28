@@ -11,6 +11,7 @@ import { viewerId } from "@/lib/history/viewer";
 import { newCount } from "./fresh";
 import { ownerTag, type ProgressSnapshot, type ProgressTool } from "./progress";
 import { progressSnapshot } from "./progress-server";
+import { allRows } from "@/lib/db/all-rows";
 
 /** Everything a case page passes to its client part (all plain data). */
 export type CaseContext = {
@@ -44,7 +45,7 @@ async function loadMany(userId: string, tools: readonly HistoryTool[]): Promise<
   if (!userId || !tools.length) return out;
   try {
     const db = createAdminClient();
-    const { data, error } = await db.from("answer_history").select("tool, item, seen_count, last_correct, last_seen_at, next_due").eq("user_id", userId).in("tool", [...tools]).limit(20000);
+    const { data, error } = await allRows(() => db.from("answer_history").select("tool, item, seen_count, last_correct, last_seen_at, next_due").eq("user_id", userId).in("tool", [...tools]).order("tool").order("item"));
     if (error || !Array.isArray(data)) return out;
     for (const r of data as Record<string, unknown>[]) {
       const row = toHistoryRow(r);

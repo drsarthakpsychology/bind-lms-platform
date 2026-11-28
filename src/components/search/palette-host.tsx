@@ -6,6 +6,7 @@ import { lectureOnlyAllowed } from "@/lib/auth/scope";
 import { referenceIndex } from "@/lib/reference/data";
 import { CommandPalette } from "./command-palette";
 import { createAdminClient } from "@/lib/supabase/server";
+import { allRows } from "@/lib/db/all-rows";
 
 /**
  * Server-side palette host: merges the static entries with the Quick
@@ -41,11 +42,8 @@ export async function PaletteHost({ isAdmin = false, flags = {}, blocked = [], s
  */
 async function studentPaletteEntries(): Promise<PaletteEntry[]> {
   try {
-    const { data } = await createAdminClient()
-      .from("profiles")
-      .select("id, email, name, roll_number, mobile_number")
-      .eq("role", "student")
-      .limit(5000);
+    const admin = createAdminClient();
+    const { data } = await allRows(() => admin.from("profiles").select("id, email, name, roll_number, mobile_number").eq("role", "student").order("id"));
     return (data ?? []).map((p) => {
       const email = String(p.email ?? "");
       const roll = (p.roll_number as string | null) ?? null;

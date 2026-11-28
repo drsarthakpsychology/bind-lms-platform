@@ -8,6 +8,7 @@ import { deriveName, generateCredential, sendCredentialEmails, sendResendEmail }
 import { parseEmails } from "@/lib/cohorts/rules";
 import { matchNames, splitPeople, type NameMatch } from "../students/people-paste";
 import { isTestCohort } from "@/lib/test-mode/rules";
+import { allRows } from "@/lib/db/all-rows";
 
 type Result = { error: string | null };
 const APP_URL = () => liveAppUrl();
@@ -184,7 +185,8 @@ export async function addPeopleFromPaste(
   const { emails, names } = splitPeople(text);
   let matched: NameMatch[] = [];
   if (names.length) {
-    const { data } = await createAdminClient().from("profiles").select("name, email").eq("role", "student").limit(10000);
+    const admin = createAdminClient();
+    const { data } = await allRows(() => admin.from("profiles").select("name, email").eq("role", "student").order("id"));
     matched = matchNames(names, (data ?? []).map((p) => ({ name: (p.name as string | null) ?? null, email: (p.email as string | null) ?? null })));
   }
   const unmatched = matched.filter((m) => !m.email);

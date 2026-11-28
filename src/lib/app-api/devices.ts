@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { APP_RULES } from "./config";
 import type { DeviceInfo, DeviceState } from "./contract";
 import { countRecentChanges, DEVICE_ID_RE, isExempt, isReviewAccount, nextChangeAt, type ChangeRow } from "./device-rules";
+import { allRowsIn } from "@/lib/db/all-rows";
 
 /**
  * The app's phones (table app_devices) and the one-phone rule.
@@ -291,11 +292,8 @@ export async function activePushTargets(userIds: string[]): Promise<PushTarget[]
   const db = admin();
   if (!db || !userIds.length) return [];
   const out: PushTarget[] = [];
-  for (let i = 0; i < userIds.length; i += 500) {
-    const { data, error } = await db.from("app_devices").select("user_id, push_token").in("user_id", userIds.slice(i, i + 500)).eq("active", true).not("push_token", "is", null).limit(5000);
-    if (error) return out;
-    for (const r of data ?? []) if (r.push_token) out.push({ userId: r.user_id as string, token: r.push_token as string });
-  }
+  const { data } = await allRowsIn(userIds, (c) => db.from("app_devices").select("user_id, push_token").in("user_id", c).eq("active", true).not("push_token", "is", null).order("id"));
+  for (const r of data ?? []) if (r.push_token) out.push({ userId: r.user_id as string, token: r.push_token as string });
   return out;
 }
 

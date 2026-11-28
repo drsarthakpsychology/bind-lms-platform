@@ -1,6 +1,7 @@
 import "server-only";
 import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { createClient } from "@/lib/supabase/server";
+import { allRows } from "@/lib/db/all-rows";
 
 /**
  * The admin Submissions review list (moved out of
@@ -25,7 +26,7 @@ export async function loadSubmissionReview({ courseFilter, assignmentFilter, sta
       supabase.from("lessons").select("id, title, course_id"),
       supabase.from("courses").select("id, title"),
       supabase.from("profiles").select("id, email, name").eq("role", "student"),
-      supabase.from("submission_files").select("id, submission_id, original_name, storage_path, format").limit(1000),
+      allRows(() => supabase.from("submission_files").select("id, submission_id, original_name, storage_path, format").order("id")),
     ]);
 
   const assignmentsById = new Map((assignments ?? []).map((a) => [a.id, a]));

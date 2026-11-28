@@ -14,6 +14,7 @@ import { ChoiceLinks } from "../_ui/parts";
 import { Studio, type StudioSeed } from "./studio";
 import { BadgeIssue, type BadgeOption } from "./badge-issue";
 import { AnyoneIssue } from "./anyone-issue";
+import { allRows } from "@/lib/db/all-rows";
 
 export const metadata: Metadata = { title: "Issue" };
 export const dynamic = "force-dynamic";
@@ -66,7 +67,7 @@ export default async function IssuePage({ searchParams }: { searchParams: Promis
   if (what === "badge") {
     const [{ data: list }, { data: given }] = await Promise.all([
       admin.from("achievements").select("id, title, icon, description, enabled").eq("type", "badge").order("title"),
-      admin.from("credentials").select("achievement_id").eq("type", "badge").neq("status", "revoked").limit(20000),
+      allRows(() => admin.from("credentials").select("achievement_id").eq("type", "badge").neq("status", "revoked").order("id")),
     ]);
     const n = new Map<string, number>();
     for (const g of given ?? []) n.set(g.achievement_id as string, (n.get(g.achievement_id as string) ?? 0) + 1);

@@ -10,6 +10,7 @@ import "server-only";
  * for a learning signal (the next answer corrects it).
  */
 import { createAdminClient } from "@/lib/supabase/server";
+import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { loadHistory } from "@/lib/history/server";
 import { topConfusions, type ConfusionPair, type ConfusionRow } from "./confusions";
 import { isCalibrated } from "./elo";
@@ -69,6 +70,9 @@ function toConfusion(r: Json): ConfusionRow {
   return { chosen: String(r.chosen), correct: String(r.correct), n: num(r.n), lastAt: str(r.last_at) ?? new Date(0).toISOString(), skill: str(r.skill) };
 }
 
+/** One student's skill rows, every one. */
+const allSkills = (db: Admin, userId: string) => allRows(() => db.from("skill_state").select("skill, theta, n, last_at, mastery, correct_days").eq("user_id", userId).order("skill"));
+
 async function rowsOf<T>(q: PromiseLike<{ data: unknown; error: unknown }>, map: (r: Json) => T): Promise<T[]> {
   try {
     const { data, error } = await q;
@@ -82,14 +86,20 @@ async function rowsOf<T>(q: PromiseLike<{ data: unknown; error: unknown }>, map:
 /** All of one student's model rows. `items` limits item_stats/review_cards to those ids. */
 async function loadRows(db: Admin, userId: string, items?: string[]): Promise<ModelRows> {
   const itemIds = items ? [...new Set(items.filter(Boolean))] : undefined;
-  const statsQ = itemIds ? (itemIds.length ? db.from("item_stats").select("item, b, n").in("item", itemIds) : null) : db.from("item_stats").select("item, b, n").limit(5000);
+  // Every row (one read stops at 1000), and many item ids go in batches.
+  const CARD_COLS = "item, stability, difficulty, due_at, last_at, reps, lapses";
+  const statsQ = itemIds
+    ? itemIds.length
+      ? allRowsIn(itemIds, (c) => db.from("item_stats").select("item, b, n").in("item", c).order("item"))
+      : null
+    : allRows(() => db.from("item_stats").select("item, b, n").order("item"));
   const cardsQ = itemIds
     ? itemIds.length
-      ? db.from("review_cards").select("item, stability, difficulty, due_at, last_at, reps, lapses").eq("user_id", userId).in("item", itemIds)
+      ? allRowsIn(itemIds, (c) => db.from("review_cards").select(CARD_COLS).eq("user_id", userId).in("item", c).order("item"))
       : null
-    : db.from("review_cards").select("item, stability, difficulty, due_at, last_at, reps, lapses").eq("user_id", userId).limit(5000);
+    : allRows(() => db.from("review_cards").select(CARD_COLS).eq("user_id", userId).order("item"));
   const [skills, stats, cards, confusions] = await Promise.all([
-    rowsOf(db.from("skill_state").select("skill, theta, n, last_at, mastery, correct_days").eq("user_id", userId).limit(2000), toSkill),
+    rowsOf(allSkills(db, userId), toSkill),
     statsQ ? rowsOf(statsQ, toItem) : Promise.resolve([]),
     cardsQ ? rowsOf(cardsQ, toCard) : Promise.resolve([]),
     rowsOf(db.from("confusions").select("chosen, correct, n, last_at, skill").eq("user_id", userId).order("last_at", { ascending: false }).limit(500), toConfusion),
@@ -271,7 +281,7 @@ export async function savePlacement(userId: string, answers: PlacementAnswer[], 
     const stats = await rowsOf(db.from("item_stats").select("item, b, n").in("item", answers.map((a) => a.item).slice(0, 40)), toItem);
     const b = new Map(stats.map((s) => [s.item, s.b]));
     const result = scorePlacement(answers, (id) => b.get(id) ?? 0);
-    const skills = await rowsOf(db.from("skill_state").select("skill, theta, n, last_at, mastery, correct_days").eq("user_id", userId).limit(2000), toSkill);
+    const skills = await rowsOf(allSkills(db, userId), toSkill);
     const seeds = seedRows(result, new Map(skills.map((r) => [r.skill, r])));
     await Promise.all([
       safe(db.from("placement").upsert({ user_id: userId, done_at: now.toISOString(), result }, { onConflict: "user_id" })),
@@ -289,7 +299,7 @@ export async function loadTodaySuggestion(userId: string, now = new Date()): Pro
   if (!db || !userId) return { due: 0, weak: null, placed: false };
   try {
     const [skills, cards, placed] = await Promise.all([
-      rowsOf(db.from("skill_state").select("skill, theta, n, last_at, mastery, correct_days").eq("user_id", userId).limit(2000), toSkill),
+      rowsOf(allSkills(db, userId), toSkill),
       rowsOf(db.from("review_cards").select("item, stability, difficulty, due_at, last_at, reps, lapses").eq("user_id", userId).lte("due_at", now.toISOString()).limit(500), toCard),
       loadPlacement(userId),
     ]);

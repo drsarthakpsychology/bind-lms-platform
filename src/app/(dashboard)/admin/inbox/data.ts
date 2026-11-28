@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { displayName } from "@/lib/learn/leaderboard";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { groupReplies, threadNeedsReply, type NeedsReply, type ReplyRow, type ThreadRow } from "./logic";
+import { allRows, allRowsIn } from "@/lib/db/all-rows";
 
 export type InboxThread = {
   id: string;
@@ -31,7 +32,8 @@ export type LoginPerson = { name: string; email: string; roll: string | null };
 /** Every real student (no test or robot accounts), for the Inbox login finder. Never throws. */
 export async function loadLoginPeople(): Promise<LoginPerson[]> {
   try {
-    const { data } = await createAdminClient().from("profiles").select("name, email, roll_number, is_test").eq("role", "student").order("name", { ascending: true }).limit(5000);
+    const admin = createAdminClient();
+    const { data } = await allRows(() => admin.from("profiles").select("name, email, roll_number, is_test").eq("role", "student").order("name", { ascending: true }).order("id"));
     return (data ?? [])
       .filter((p) => p.email && !isHiddenAccount({ email: p.email as string, is_test: p.is_test as boolean | null }))
       .map((p) => ({ name: displayName((p.name as string | null) ?? null, String(p.email)), email: String(p.email), roll: (p.roll_number as string | null) ?? null }));
@@ -97,7 +99,8 @@ export async function loadInbox(opts: { userId?: string; withEmails?: boolean } 
       admin.from("doubts").select("id, title, body, cohort_id").in("id", ids),
       admin.from("profiles").select("id, name, email").in("id", people),
       admin.from("cohorts").select("id, name"),
-      admin.from("doubt_replies").select("doubt_id, user_id, body, hidden, created_at").in("doubt_id", ids).order("created_at", { ascending: false }).limit(2000),
+      // Newest first within each doubt (a doubt's replies all land in one batch).
+      allRowsIn(ids, (c) => admin.from("doubt_replies").select("doubt_id, user_id, body, hidden, created_at").in("doubt_id", c).order("created_at", { ascending: false }).order("id")),
     ]);
     const byId = new Map((full ?? []).map((d) => [d.id as string, d]));
     const prof = new Map((profiles ?? []).map((p) => [p.id as string, p]));

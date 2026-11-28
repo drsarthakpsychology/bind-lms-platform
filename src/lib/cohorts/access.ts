@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/server";
 import { requestMemo } from "@/lib/app-api/context";
 import { NO_ACCESS_DATA, type StudentAccess } from "./rules";
+import { allRowsIn } from "@/lib/db/all-rows";
 
 export type CohortRow = {
   id: string;
@@ -39,10 +40,12 @@ async function readStudentAccess(userId: string): Promise<StudentAccess> {
   const cohortIds = (members ?? []).map((m) => m.cohort_id as string);
   const cohortsByLesson = new Map<string, string[]>();
   if (cohortIds.length) {
-    const { data: links } = await admin.from("lesson_cohorts").select("lesson_id, cohort_id").in("cohort_id", cohortIds).limit(20000);
+    const { data: links } = await allRowsIn(cohortIds, (c) => admin.from("lesson_cohorts").select("lesson_id, cohort_id").in("cohort_id", c).order("lesson_id").order("cohort_id"));
     for (const l of links ?? []) {
       const k = l.lesson_id as string;
-      cohortsByLesson.set(k, [...(cohortsByLesson.get(k) ?? []), l.cohort_id as string]);
+      const list = cohortsByLesson.get(k);
+      if (list) list.push(l.cohort_id as string);
+      else cohortsByLesson.set(k, [l.cohort_id as string]);
     }
   }
   return {
@@ -99,7 +102,8 @@ export const loadCohortPeerIds = cache(async (userId: string): Promise<Set<strin
   const a = await loadStudentAccess(userId);
   if (!a.cohortIds.length) return null;
   try {
-    const { data, error } = await createAdminClient().from("cohort_members").select("user_id").in("cohort_id", a.cohortIds).limit(20000);
+    const admin = createAdminClient();
+    const { data, error } = await allRowsIn(a.cohortIds, (c) => admin.from("cohort_members").select("user_id").in("cohort_id", c).order("cohort_id").order("user_id"));
     if (error) return null;
     return new Set([userId, ...(data ?? []).map((m) => m.user_id as string)]);
   } catch {

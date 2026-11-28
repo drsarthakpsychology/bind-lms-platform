@@ -18,6 +18,7 @@ import { awardXp } from "@/lib/leagues/xp";
 import { istMidnightUtc } from "@/lib/leagues/week";
 import { cappedPay } from "../xp-cap";
 import { accuracyBoard, type AccuracyRow, type ResultRow } from "../boards";
+import { allRows } from "@/lib/db/all-rows";
 
 export type Admin = ReturnType<typeof createAdminClient>;
 
@@ -105,7 +106,7 @@ export async function cohortNames(me: string | null): Promise<Map<string, string
   if (!db) return out;
   try {
     const [{ data, error }, cohorts, viewer] = await Promise.all([
-      db.from("profiles").select("id, name, email, role, is_test").in("role", ["student", "alumni"]).limit(5000),
+      allRows(() => db.from("profiles").select("id, name, email, role, is_test").in("role", ["student", "alumni"]).order("id")),
       loadCohortMap(),
       me ? db.from("profiles").select("role").eq("id", me).maybeSingle() : Promise.resolve({ data: null }),
     ]);
@@ -132,7 +133,7 @@ export async function loadAccuracyBoard(game: string, me: string | null): Promis
   if (!db) return { ranked: [], mine: null, live: false };
   try {
     const since = addDays(istToday(), -6);
-    const { data, error } = await db.from("games2_results").select("user_id, score, right_count, total, meta, created_at").eq("game", game).gte("created_at", `${since}T00:00:00+05:30`).limit(20000);
+    const { data, error } = await allRows(() => db.from("games2_results").select("user_id, score, right_count, total, meta, created_at").eq("game", game).gte("created_at", `${since}T00:00:00+05:30`).order("id"));
     if (error) return { ranked: [], mine: null, live: false };
     const names = await cohortNames(me);
     return { ...accuracyBoard((data ?? []) as ResultRow[], names, me), live: true };

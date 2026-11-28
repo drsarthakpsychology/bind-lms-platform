@@ -16,6 +16,7 @@ import { getObjectBufferR2 } from "@/lib/media/r2";
 import { displayName } from "@/lib/learn/leaderboard";
 import { REQUIREMENT_KINDS, type AchievementRequirement } from "@/lib/achievements/rules";
 import { certificateStatus } from "@/lib/achievements/certificate-server";
+import { allRows } from "@/lib/db/all-rows";
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 
@@ -136,7 +137,7 @@ export async function awardAllBadges(): Promise<{ error: string | null; awarded:
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized.", awarded: 0, skipped: 0 };
   const admin = createAdminClient();
-  const { data: students } = await admin.from("profiles").select("id").eq("role", "student").limit(5000);
+  const { data: students } = await allRows(() => admin.from("profiles").select("id").eq("role", "student").order("id"));
   let awarded = 0;
   let skipped = 0;
   for (const s of students ?? []) {
@@ -194,7 +195,7 @@ export async function listCertificateEligible(achievementId: string): Promise<Ar
   const { data: ach } = await admin.from("achievements").select("requirements").eq("id", achievementId).eq("type", "certificate").maybeSingle();
   if (!ach) return [];
   const req = (ach.requirements ?? {}) as AchievementRequirement;
-  const { data: students } = await admin.from("profiles").select("id, name, email").eq("role", "student").limit(5000);
+  const { data: students } = await allRows(() => admin.from("profiles").select("id, name, email").eq("role", "student").order("id"));
   const out: Array<{ id: string; name: string; reason: string }> = [];
   for (const s of students ?? []) {
     const ctx = await loadEvalCtx(admin, s.id as string);

@@ -6,6 +6,7 @@ import { requestMemo } from "@/lib/app-api/context";
 import { createStatelessAuthClient } from "@/lib/app-api/supabase";
 import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { dropTestCohorts, recipientsFor, scopeOf, TEST_STUDENT_NAME, testCohortName, testEmailFor, type TestLink, type TestScope } from "./rules";
+import { allRows } from "@/lib/db/all-rows";
 
 /**
  * Test mode on the server: the admin's test student and test cohort, the
@@ -196,13 +197,13 @@ export async function syncLectures(db: Db, testCohortId: string, mirrorCohortId:
   try {
     const want = new Set<string>();
     if (mirrorCohortId) {
-      const { data } = await db.from("lesson_cohorts").select("lesson_id").eq("cohort_id", mirrorCohortId).limit(20000);
+      const { data } = await allRows(() => db.from("lesson_cohorts").select("lesson_id").eq("cohort_id", mirrorCohortId).order("lesson_id"));
       for (const r of data ?? []) want.add(r.lesson_id as string);
     } else {
-      const { data } = await db.from("lessons").select("id").limit(20000);
+      const { data } = await allRows(() => db.from("lessons").select("id").order("id"));
       for (const r of data ?? []) want.add(r.id as string);
     }
-    const { data: have } = await db.from("lesson_cohorts").select("lesson_id").eq("cohort_id", testCohortId).limit(20000);
+    const { data: have } = await allRows(() => db.from("lesson_cohorts").select("lesson_id").eq("cohort_id", testCohortId).order("lesson_id"));
     const has = new Set((have ?? []).map((r) => r.lesson_id as string));
     const add = [...want].filter((id) => !has.has(id));
     const drop = [...has].filter((id) => !want.has(id));

@@ -31,6 +31,7 @@ import { uiV2For } from "@/lib/ui/v2";
 import { toneOf } from "../../_v2/kit";
 import { confirmWord, removalOf } from "@/lib/people/removal-rules";
 import { AccessV2, ActivityV2, CredentialsV2, MessagesV2, OverviewV2, StudentProfileV2 } from "../../_v2/student-profile";
+import { allRows } from "@/lib/db/all-rows";
 
 export const metadata: Metadata = { title: "Student" };
 export const dynamic = "force-dynamic";
@@ -413,7 +414,7 @@ async function ActivityTab({ id, v2 }: { id: string; v2?: boolean }) {
   if (!d) return null;
   const since = daysAgoIso(30);
   const [visits, progress, subs, creds, learn, checks] = await Promise.all([
-    admin.from("page_visits").select("path, entered_at, duration_seconds").eq("user_id", id).gte("entered_at", since).order("entered_at", { ascending: false }).limit(3000),
+    allRows(() => admin.from("page_visits").select("path, entered_at, duration_seconds").eq("user_id", id).gte("entered_at", since).order("entered_at", { ascending: false }).order("id")),
     admin.from("progress").select("lesson_id, watched_seconds, is_completed, updated_at").eq("user_id", id),
     admin.from("submissions").select("submitted_at, status, assignments(title)").eq("user_id", id).order("submitted_at", { ascending: false }).limit(50),
     admin.from("credentials").select("issued_at, status, achievements(title)").eq("user_id", id).limit(50),

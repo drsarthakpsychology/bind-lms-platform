@@ -4,6 +4,7 @@ import { loadMyBoard } from "@/lib/standing/board";
 import { normalise, levelFor, liveStreak } from "@/lib/learn/engine";
 import { istToday } from "@/lib/practice/streaks";
 import { hoursOf } from "@/lib/standing/score";
+import { allRows } from "@/lib/db/all-rows";
 
 /**
  * My journey: the student's own numbers in one place (hours on VIBHA, time in
@@ -32,7 +33,7 @@ export async function loadJourney(userId: string): Promise<JourneyModel> {
   const [board, { data: learnRow }, { data: lessons }, practice] = await Promise.all([
     loadMyBoard(userId).catch(() => ({ rows: [], me: null })),
     admin.from("learn_progress").select("state").eq("user_id", userId).maybeSingle(),
-    admin.from("progress").select("watched_seconds, is_completed").eq("user_id", userId).limit(2000),
+    allRows(() => admin.from("progress").select("watched_seconds, is_completed").eq("user_id", userId).order("lesson_id")),
     Promise.all([
       admin.from("sim_sessions").select("id", { count: "exact", head: true }).eq("user_id", userId),
       admin.from("sct_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId),

@@ -32,6 +32,7 @@ import type {
 } from "./contract-practise-admin";
 import { personOut } from "./admin-extras";
 import { ApiFail } from "./respond";
+import { allRowsIn } from "@/lib/db/all-rows";
 
 /**
  * The app's admin screens added in round two. Every read is the website's own
@@ -122,14 +123,12 @@ export async function cohortDetail(admin: SupabaseClient, id: string, canWrite: 
 /** Bell messages sent in batches that reached any of these people, newest first: how many of the cohort got it and opened it. */
 async function cohortMessages(admin: SupabaseClient, ids: string[]): Promise<AdminCohortDetail["messages"]> {
   if (!ids.length) return [];
-  const { data, error } = await admin
-    .from("notifications")
-    .select("batch_id, title, created_at, read_at, opened_at, user_id")
-    .not("batch_id", "is", null)
-    .in("user_id", ids)
-    .order("created_at", { ascending: false })
-    .limit(5000);
+  const { data, error } = await allRowsIn(ids, (c) =>
+    admin.from("notifications").select("batch_id, title, created_at, read_at, opened_at, user_id").not("batch_id", "is", null).in("user_id", c).order("created_at", { ascending: false }).order("id"),
+  );
   if (error) return [];
+  // Newest first across the id batches.
+  data?.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   const by = new Map<string, AdminCohortDetail["messages"][number]>();
   for (const r of data ?? []) {
     const id = String(r.batch_id);

@@ -7,6 +7,7 @@ import { isHiddenAccount } from "@/lib/people/hidden";
 import { enrollStudents } from "./actions";
 import { loadCourseCohorts } from "@/lib/cohorts/admin-data";
 import { checkMembershipChange } from "@/lib/cohorts/rules";
+import { allRows, allRowsIn } from "@/lib/db/all-rows";
 
 export type CoursePerson = { id: string; email: string; name: string | null; cohortIds: string[]; enrolled: boolean };
 export type CourseCohort = { id: string; name: string; status: string; members: number };
@@ -17,15 +18,19 @@ export async function loadCoursePeople(courseId: string): Promise<CoursePeople> 
   if (!(await requireAdmin())) return { people: [], cohorts: [], cohortsReady: false };
   const admin = createAdminClient();
   const [{ data: profiles }, { data: enrolled }, course] = await Promise.all([
-    admin.from("profiles").select("id, email, name, is_test").eq("role", "student").order("email").limit(5000),
-    admin.from("course_enrollments").select("user_id").eq("course_id", courseId).limit(10000),
+    allRows(() => admin.from("profiles").select("id, email, name, is_test").eq("role", "student").order("email").order("id")),
+    allRows(() => admin.from("course_enrollments").select("user_id").eq("course_id", courseId).order("user_id")),
     loadCourseCohorts(courseId),
   ]);
   const cohortsReady = course.ready;
   const ids = course.cohorts.map((c) => c.id);
-  const { data: members } = ids.length ? await admin.from("cohort_members").select("cohort_id, user_id").in("cohort_id", ids).limit(20000) : { data: [] };
+  const { data: members } = await allRowsIn(ids, (c) => admin.from("cohort_members").select("cohort_id, user_id").in("cohort_id", c).order("cohort_id").order("user_id"));
   const inCohorts = new Map<string, string[]>();
-  for (const m of members ?? []) inCohorts.set(m.user_id as string, [...(inCohorts.get(m.user_id as string) ?? []), m.cohort_id as string]);
+  for (const m of members ?? []) {
+    const list = inCohorts.get(m.user_id as string);
+    if (list) list.push(m.cohort_id as string);
+    else inCohorts.set(m.user_id as string, [m.cohort_id as string]);
+  }
   const enrolledSet = new Set((enrolled ?? []).map((e) => e.user_id as string));
   const people = (profiles ?? [])
     .filter((p) => !isHiddenAccount(p))
@@ -115,7 +120,7 @@ export async function newCohortForCourse(courseId: string, name: string, shareEx
   const { data, error } = await admin.from("cohorts").insert({ name: n, course_id: courseId, status: "upcoming" }).select("id").single();
   if (error || !data) return { error: error?.code === "23505" ? "That name is taken. Try another." : error?.code === "42P01" ? "Run the cohorts database step first." : "Could not make the cohort." };
   if (shareExisting) {
-    const { data: lessons } = await admin.from("lessons").select("id").eq("course_id", courseId).limit(2000);
+    const { data: lessons } = await allRows(() => admin.from("lessons").select("id").eq("course_id", courseId).order("id"));
     if (lessons?.length) await admin.from("lesson_cohorts").upsert(lessons.map((l) => ({ lesson_id: l.id, cohort_id: data.id })), { onConflict: "lesson_id,cohort_id", ignoreDuplicates: true });
   }
   refresh(courseId);

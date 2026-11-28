@@ -9,6 +9,7 @@ import { daysAgoIso } from "@/lib/analytics/timeline";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { InfraV2 } from "../_v2/system";
+import { allRows } from "@/lib/db/all-rows";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export default async function InfraPage() {
   const [{ data }, health, usage] = await Promise.all([
     admin.rpc("infra_metrics"),
     admin.from("provider_health").select("provider, consecutive_failures, last_success_at, last_failure_at, avg_latency_ms"),
-    admin.from("ai_usage_log").select("provider, status, latency_ms, used_fallback").gte("created_at", since).limit(50000),
+    allRows(() => admin.from("ai_usage_log").select("provider, status, latency_ms, used_fallback").gte("created_at", since).order("created_at")),
   ]);
 
   const metrics = (data ?? {}) as {
