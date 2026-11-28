@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CASE_FILES } from "./index";
-import { closeCase, grade, openDoc, startToken, tokenOk, viewOf } from "./engine";
+import { caseFileXp, closeCase, grade, openDoc, startToken, tokenOk, viewOf } from "./engine";
 import { CF_MAX_CLAIMS, CF_MAX_SCORE } from "./types";
 
 const DASH = new RegExp("[\\u2013\\u2014]");
@@ -102,5 +102,14 @@ describe("case files: rules", () => {
     expect(many.claims.filter((c) => c.picked)).toHaveLength(CF_MAX_CLAIMS);
     expect(many.parts.evidence).toBe(40);
     expect(grade(f, { ...t0, c: 1 }, f.answer, "nope", "nope").parts.evidence).toBe(0);
+  });
+});
+
+describe("case files: XP", () => {
+  it("pays 10 to 30 by score and never more", () => {
+    expect(caseFileXp(0)).toBe(10);
+    expect(caseFileXp(100)).toBe(30);
+    expect(caseFileXp(999)).toBe(30);
+    expect(caseFileXp(Number.NaN)).toBe(10);
   });
 });

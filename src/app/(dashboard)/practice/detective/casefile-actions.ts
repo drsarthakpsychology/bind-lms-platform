@@ -7,7 +7,8 @@ import { cleanItem, mergeHistory, type HistoryRow } from "@/lib/history/order";
 import { arrangeCases, freshRound, type CaseMark } from "@/lib/cases/fresh";
 import { ownerTag } from "@/lib/cases/progress";
 import { CASE_FILES, caseFileById } from "@/lib/learn/casefiles";
-import { closeCase, grade, openDoc, startToken, tokenOk, viewOf, type CfToken } from "@/lib/learn/casefiles/engine";
+import { caseFileXp, closeCase, grade, openDoc, startToken, tokenOk, viewOf, type CfToken } from "@/lib/learn/casefiles/engine";
+import { payXpOnce } from "@/lib/games-sims/server/results";
 import type { CaseDoc, CaseFileResult, CaseFileView, ClaimView } from "@/lib/learn/casefiles/types";
 
 /**
@@ -80,10 +81,15 @@ export async function closeCaseFile(token: string): Promise<{ ok: true; token: s
 }
 
 /** Name the diagnosis and the evidence. Graded here; the debrief comes back. */
-export async function submitCaseFile(token: string, dx: string, claims: unknown, hypotheses: unknown): Promise<({ ok: true } & CaseFileResult) | { ok: false; error: string }> {
+/**
+ * XP is paid here, once per case per student (the ledger ref is the case
+ * id), so submitting the same closed case again, or the case again on a
+ * later run, shows the debrief but pays nothing.
+ */
+export async function submitCaseFile(token: string, dx: string, claims: unknown, hypotheses: unknown): Promise<({ ok: true; xp: number } & CaseFileResult) | { ok: false; error: string }> {
   const s = await session(token);
   if (!s || !s.t.c) return { ok: false, error: FAIL };
   const res = grade(s.f, s.t, dx, claims, hypotheses);
-  await record(s.me.id, "detective", s.f.id, res.right && res.parts.evidence >= 20).catch(() => false);
-  return { ok: true, ...res };
+  const [xp] = await Promise.all([payXpOnce(s.me.id, "casefile", caseFileXp(res.score), s.f.id).catch(() => 0), record(s.me.id, "detective", s.f.id, res.right && res.parts.evidence >= 20).catch(() => false)]);
+  return { ok: true, xp, ...res };
 }

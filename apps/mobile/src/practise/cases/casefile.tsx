@@ -24,6 +24,8 @@ type Claim = { id: string; text: string; doc?: string };
 type Result = {
   ok: true;
   score: number;
+  /** Newer servers: XP paid for this case (once per case). */
+  xp?: number;
   right: boolean;
   answer: string;
   parts?: { diagnosis?: number; evidence?: number; files?: number };
@@ -138,7 +140,7 @@ export function CaseFileCase({ onExit }: { onExit: () => void }) {
   if (result) {
     return (
       <GameFrame testID="case-files" title={f.title} score={String(result.score)} thumb={<View style={{ gap: space[2] }}><Button label="Next case file" onPress={() => void start()} testID="casefile-next" /><Button kind="text" label="Back to case types" onPress={onExit} /></View>}>
-        <EndPanel kicker={result.right ? "Case solved" : "Not this time"} quiet score={String(result.score)} scoreOf={String(MAX_SCORE)} line={label(result.answer)} stats={[{ label: "Diagnosis", value: String(result.parts?.diagnosis ?? 0) }, { label: "Evidence", value: String(result.parts?.evidence ?? 0) }, { label: "Key files", value: String(result.parts?.files ?? 0) }]} />
+        <EndPanel kicker={result.right ? "Case solved" : "Not this time"} quiet score={String(result.score)} scoreOf={String(MAX_SCORE)} line={label(result.answer)} stats={[{ label: "Diagnosis", value: String(result.parts?.diagnosis ?? 0) }, { label: "Evidence", value: String(result.parts?.evidence ?? 0) }, { label: "Key files", value: String(result.parts?.files ?? 0) }, ...(result.xp ? [{ label: "XP", value: `+${result.xp}` }] : [])]} />
         {result.chain?.length ? (
           <Story kicker="The evidence chain">
             {result.chain.map((c, i) => (

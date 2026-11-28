@@ -83,3 +83,9 @@ export function grade(f: CaseFile, t: CfToken, dx: unknown, picks: unknown, hyps
     errors: [...f.errors],
   };
 }
+
+/** XP for a submitted case file: 10 for closing it, up to 20 more for the score. Paid once per case per student, on the server. */
+export function caseFileXp(score: number): number {
+  const s = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
+  return 10 + Math.round(s / 5);
+}

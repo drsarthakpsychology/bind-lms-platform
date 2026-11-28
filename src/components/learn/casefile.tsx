@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import { ArrowDown, Check, FileText, FolderOpen, LoaderCircle, X } from "lucide-react";
-import { emptyState, finishLesson, istToday, type LearnState } from "@/lib/learn/engine";
+import type { LearnState } from "@/lib/learn/engine";
+import { creditServerPlay } from "@/lib/learn/credit-play";
 import { historyFor, noteAnswer, useHistoryPrefetch } from "@/lib/history/client";
-import { initLearnStore, setLearnState, useLearnState } from "@/lib/learn/store";
+import { initLearnStore } from "@/lib/learn/store";
 import { CF_MAX_CLAIMS, CF_MAX_HYPOTHESES, CF_MAX_SCORE, DOC_KIND_LABEL, type CaseDoc, type CaseFileResult, type CaseFileView, type ClaimView } from "@/lib/learn/casefiles/types";
 import { closeCaseFile, dealCaseFile, openCaseDoc, submitCaseFile, type CaseFileDeal } from "@/app/(dashboard)/practice/detective/casefile-actions";
 import { CaseMarkTag, RecycleNote } from "@/components/cases/case-mark";
@@ -15,10 +16,6 @@ import { cn } from "@/lib/utils";
 import s from "./learn.module.css";
 
 const FAIL = "Connection lost. Try again.";
-const EMPTY = emptyState();
-function roll() {
-  return Math.random();
-}
 
 type Stage = "investigate" | "name" | "debrief";
 
@@ -62,7 +59,6 @@ export const seenCaseFiles = () => [...historyFor("detective").keys()].filter((k
 
 export function CaseFilePlayer({ serverState, save, onBack, first }: { serverState: LearnState | null; save: (s: LearnState) => Promise<unknown>; onBack: () => void; /** The first deal, made when the student chose case files. */ first: Extract<CaseFileDeal, { ok: true }> }) {
   initLearnStore(serverState, save);
-  const state = useLearnState(serverState ?? EMPTY);
   const reaction = useReaction();
   useHistoryPrefetch("detective");
   const [token, setToken] = React.useState<string | null>(first.token);
@@ -187,9 +183,9 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
     reaction.onAnswer(r.right, { partial: r.right && r.parts.evidence < 30 });
     const good = r.right && r.parts.evidence >= 20;
     noteAnswer("detective", f.id, good, { server: false });
-    const { state: done, payout } = finishLesson(state, { lessonId: "detective", kind: "detective", answers: [{ id: f.id, correct: good }], maxCombo: 0, bonusXp: r.score }, istToday(), roll());
-    setLearnState(done);
-    setXp(payout.xp);
+    // XP is paid on the server, once per case; this only moves today's goal and streak on.
+    creditServerPlay(r.xp);
+    setXp(r.xp);
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -234,7 +230,7 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
           <p className="font-bold">{optionLabel(result.answer)}</p>
           <p className="mt-2 font-pix text-sm">
             {result.score} of {total}
-            {xp !== null ? ` · +${xp} XP` : ""}
+            {xp ? ` · +${xp} XP` : ""}
           </p>
           <ul className="mt-2 text-sm">
             <li>Diagnosis: {result.parts.diagnosis}</li>
