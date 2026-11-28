@@ -54,6 +54,29 @@ describe("case-vignette checks", () => {
       expect(/[\u2013\u2014]/.test(JSON.stringify(q)), `${q.id} dash`).toBe(false);
     }
   });
+  // Length cue, as in src/content/prep/length-cue.test.ts: the keyed choice must not be clearly the
+  // longest (more than 1.3 times and 15 characters longer than the longest other choice), and must be
+  // the single longest, or the single shortest, in no more than 35 percent of items.
+  it("do not give the answer away by length", () => {
+    let longest = 0;
+    let shortest = 0;
+    for (const q of VIGNETTE_QUIZ_ITEMS) {
+      const key = q.options[q.correct].length;
+      const others = q.options.filter((_, i) => i !== q.correct).map((o) => o.length);
+      const top = Math.max(...others);
+      expect(key > 1.3 * top && key - top > 15, `${q.id} key clearly longest`).toBe(false);
+      if (key > top) longest++;
+      if (key < Math.min(...others)) shortest++;
+    }
+    expect(longest / VIGNETTE_QUIZ_ITEMS.length, `key longest in ${longest}`).toBeLessThanOrEqual(0.35);
+    expect(shortest / VIGNETTE_QUIZ_ITEMS.length, `key shortest in ${shortest}`).toBeLessThanOrEqual(0.35);
+  });
+  it("put the same number of steps in every choice of an ordering item", () => {
+    for (const q of VIGNETTE_QUIZ_ITEMS.filter((x) => x.type === "order_steps")) {
+      const steps = q.options.map((o) => o.split("→").length);
+      expect(new Set(steps).size, q.id).toBe(1);
+    }
+  });
   it("leave the earlier slices used by the MSE, OSCE and lesson pages unchanged", () => {
     expect(QUIZ_BANK.slice(0, 12).every((q) => !q.id.startsWith("v1-"))).toBe(true);
   });
