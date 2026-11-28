@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { FIGURES } from "@/components/study/figures/registry";
-import { figureData, nativeSafe } from "./figure-svg";
+import { classesToAttrs, figureData, nativeSafe } from "./figure-svg";
 
 /**
  * The phone app draws these SVGs with react-native-svg. On Android two valid
@@ -23,6 +23,22 @@ describe("figure SVG for the app", () => {
         expect(svg, id).not.toMatch(/orient="(?!auto"|-?\d)/);
         expect(svg, id).not.toMatch(/pointer-events="(?!none"|auto"|box-none"|box-only")/);
         expect(svg, id).not.toMatch(/NaN|Infinity|undefined/);
+      }
+    }
+  }, 60_000);
+
+  it("turns Tailwind colour classes into plain attributes the app can draw", () => {
+    expect(classesToAttrs('<rect x="1" fill="red" class="fill-brand/20 stroke-foreground"/>', "light")).toBe('<rect x="1" fill="#1d44d8" fill-opacity="0.2" stroke="#111111"/>');
+    expect(classesToAttrs('<text class="fill-muted-foreground" x="2">a</text>', "dark")).toBe('<text x="2" fill="#b5b5b5">a</text>');
+    expect(classesToAttrs('<path class="fill-none stroke-chart-1" d="M0 0"></path>', "dark")).toBe('<path d="M0 0" fill="none" stroke="#cdf24b"></path>');
+  });
+
+  it("every figure reaches the app with no class names, a title and a description", async () => {
+    for (const id of Object.keys(FIGURES)) {
+      const f = await figureData(id);
+      for (const svg of [f!.svg.light, f!.svg.dark]) {
+        expect(svg, id).not.toMatch(/\sclass="/);
+        expect(svg, id).toMatch(/^<svg[^>]*><title>[^<]+<\/title><desc>[^<]+<\/desc>/);
       }
     }
   }, 60_000);

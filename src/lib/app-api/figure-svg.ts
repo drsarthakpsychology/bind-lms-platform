@@ -13,9 +13,64 @@ import type { Figure } from "./contract";
 
 /** The theme tokens the figure palette is built from (src/app/globals.css). */
 const THEME = {
-  light: { foreground: "#111111", card: "#ffffff", primary: "#cdf24b", brand: "#1d44d8", link: "#1d44d8", primaryForeground: "#111111" },
-  dark: { foreground: "#ffffff", card: "#181818", primary: "#cdf24b", brand: "#1d44d8", link: "#cdf24b", primaryForeground: "#111111" },
+  light: { foreground: "#111111", card: "#ffffff", primary: "#cdf24b", brand: "#1d44d8", link: "#1d44d8", primaryForeground: "#111111", muted: "#f0f0f0", mutedForeground: "#4d4d4d", destructive: "#c4271b", line: "#e2e2e2", chart: ["#1d44d8", "#cdf24b", "#111111", "#8c8c8c", "#c4271b"] },
+  dark: { foreground: "#ffffff", card: "#181818", primary: "#cdf24b", brand: "#1d44d8", link: "#cdf24b", primaryForeground: "#111111", muted: "#1e1e1e", mutedForeground: "#b5b5b5", destructive: "#ff6b5e", line: "#2a2a2a", chart: ["#cdf24b", "#6f8cff", "#ffffff", "#8c8c8c", "#ff6b5e"] },
 } as const;
+
+/** The Tailwind colour names the chart figures use in className, resolved for one theme. */
+function tokenColours(theme: "light" | "dark"): Record<string, string> {
+  const t = THEME[theme];
+  return {
+    foreground: t.foreground,
+    card: t.card,
+    primary: t.primary,
+    brand: t.brand,
+    link: t.link,
+    muted: t.muted,
+    "muted-foreground": t.mutedForeground,
+    destructive: t.destructive,
+    line: t.line,
+    "chart-1": t.chart[0],
+    "chart-2": t.chart[1],
+    "chart-3": t.chart[2],
+    "chart-4": t.chart[3],
+    "chart-5": t.chart[4],
+  };
+}
+
+/**
+ * The chart figures colour their shapes with Tailwind classes (fill-brand/20,
+ * stroke-foreground). The app has no stylesheet, so react-native-svg would
+ * draw every such shape black with no outline. Each class becomes the plain
+ * attribute it stands for (fill, stroke, and an opacity for "/20"), replacing
+ * any attribute it overrides on the web (a class beats a presentation attribute).
+ */
+export function classesToAttrs(svg: string, theme: "light" | "dark"): string {
+  const col = tokenColours(theme);
+  return svg.replace(/<([a-zA-Z]+)(\s[^>]*?)?\sclass="([^"]*)"([^>]*)>/g, (_whole, tag: string, before = "", cls: string, after: string) => {
+    const set: Record<string, string> = {};
+    for (const c of cls.split(/\s+/)) {
+      const m = /^(fill|stroke)-(none|[a-z]+(?:-[a-z0-9]+)*)(?:\/(\d{1,3}))?$/.exec(c);
+      if (!m) continue;
+      const [, prop, name, pct] = m;
+      if (name === "none") {
+        set[prop] = "none";
+        continue;
+      }
+      const hex = col[name];
+      if (!hex) continue;
+      set[prop] = hex;
+      set[`${prop}-opacity`] = pct ? String(Number(pct) / 100) : "";
+    }
+    let rest = `${before}${after}`;
+    for (const k of Object.keys(set)) rest = rest.replace(new RegExp(`\\s${k}="[^"]*"`, "g"), "");
+    const add = Object.entries(set)
+      .filter(([, v]) => v !== "")
+      .map(([k, v]) => ` ${k}="${v}"`)
+      .join("");
+    return `<${tag}${rest.replace(/\s+$/, "").replace(/\/$/, "")}${add}${/\/\s*$/.test(rest) ? "/" : ""}>`;
+  });
+}
 
 // --- colour-mix(in oklab, a p%, b) --------------------------------------------
 const toLin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -90,6 +145,8 @@ export function nativeSafe(svg: string): string {
   return svg.replace(/\sorient="auto-start-reverse"/g, ' orient="auto"').replace(/\spointer-events="(?!none"|auto"|box-none"|box-only")[^"]*"/g, "");
 }
 
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 export async function figureData(id: string): Promise<Figure | null> {
   const f = FIGURES[id];
   if (!f) return null;
@@ -98,6 +155,6 @@ export async function figureData(id: string): Promise<Figure | null> {
   const { renderToStaticMarkup } = await import("react-dom/server");
   const inner = renderToStaticMarkup(createElement("g", null, art));
   const doc = (theme: "light" | "dark") =>
-    nativeSafe(resolveVars(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f.viewBox}">${inner}</svg>`, figurePalette(theme)));
+    nativeSafe(classesToAttrs(resolveVars(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f.viewBox}"><title>${esc(f.title)}</title><desc>${esc(f.summary)}</desc>${inner}</svg>`, figurePalette(theme)), theme));
   return { v: 1, id: f.id, title: f.title, summary: f.summary, viewBox: f.viewBox, labels: f.labels.map((l) => ({ ...l })), svg: { light: doc("light"), dark: doc("dark") } };
 }
