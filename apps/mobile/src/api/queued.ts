@@ -18,14 +18,37 @@ import { queryClient, retryDelay, shouldRetryWrite } from "./queries";
  * Watch progress, finished lectures, study progress and answer history use
  * the save outbox instead (src/api/outbox.ts): it batches them into one call.
  */
-export type QueuedWrite = { method: "POST" | "PUT" | "DELETE"; path: string; body?: unknown; scope?: string };
+export type QueuedWrite = {
+  method: "POST" | "PUT" | "DELETE";
+  path: string;
+  body?: unknown;
+  scope?: string;
+  /** Made once per write and kept with it (also across a restart): the server stores a record named by it only once. */
+  key?: string;
+};
 
 export const WRITE_KEY = ["write"] as const;
+
+/** Practice records are new rows on the server: a retry after a lost answer must not add a second one. */
+const KEYED = /^\/practise\/records\//;
+
+/** The body as sent: a finished practice record carries its write's key (clientId), the same on every try. */
+export function bodyOf(w: QueuedWrite): unknown {
+  if (w.method !== "POST" || !w.key || !KEYED.test(w.path) || !w.body || typeof w.body !== "object" || Array.isArray(w.body)) return w.body;
+  return { ...(w.body as Record<string, unknown>), clientId: w.key };
+}
 
 function send(w: QueuedWrite): Promise<unknown> {
   if (w.method === "PUT") return api.put(w.path, w.body);
   if (w.method === "DELETE") return api.del(w.path);
-  return api.post(w.path, w.body);
+  return api.post(w.path, bodyOf(w));
+}
+
+let made = 0;
+/** A key unique on this phone (time, a counter and randomness); only the server's per-student index compares them. */
+export function newWriteKey(): string {
+  made += 1;
+  return `w${Date.now().toString(36)}-${made.toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 queryClient.setMutationDefaults(WRITE_KEY, {
@@ -44,7 +67,8 @@ queryClient.setMutationDefaults(WRITE_KEY, {
  */
 export function queueWrite(w: QueuedWrite): Promise<unknown> {
   const m = queryClient.getMutationCache().build(queryClient, { mutationKey: WRITE_KEY, scope: w.scope ? { id: w.scope } : undefined });
-  return m.execute(w);
+  // The key is part of the write's saved variables, so a retry (or a resume after a restart) sends the same one.
+  return m.execute({ ...w, key: w.key ?? newWriteKey() });
 }
 
 /** How many queued writes are still waiting. */

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireStudentApi } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
 import { rateLimitWrite } from "@/lib/rate-limit";
+import { clientKey, insertOnce } from "@/lib/save/once";
 import { SEED_OSCE_STATIONS } from "@/lib/practice/osce";
 import { scoreStation } from "@/lib/practice/osce-cards";
 
@@ -71,7 +72,8 @@ export async function POST(req: Request) {
   }
 
   // Written by the server only, for the signed-in student (2026_11_22_status.sql).
-  const { error } = await admin.from("osce_attempts").insert({
+  // A phone retry of the same attempt is stored once (clientKey).
+  const { error } = await insertOnce(admin, "osce_attempts", {
     user_id: user.id,
     station_id: station.id,
     transcript: [], // voice mode not wired yet; always empty array for text mode
@@ -80,7 +82,7 @@ export async function POST(req: Request) {
     mode: parsed.data.mode,
     started_at: parsed.data.started_at,
     completed_at: parsed.data.completed_at,
-  });
+  }, clientKey(req, body));
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true, scores: { checklist_fraction: scored.checklist_fraction, composite: scored.composite } });
 }

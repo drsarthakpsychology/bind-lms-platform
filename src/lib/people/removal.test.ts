@@ -182,6 +182,54 @@ describe("deleteAccount", () => {
   });
 });
 
+describe("deleteAccount when a clean-up step fails", () => {
+  /** The client, but deletes on one table answer an error (a network blip). */
+  const breaking = (table: string): RemovalDb => ({
+    from: (t) => {
+      const q = db.from(t) as unknown as Record<string, (...a: unknown[]) => unknown>;
+      if (t !== table) return q;
+      const fail = { eq: () => fail, then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: null, error: { code: "08006", message: "connection lost" } }).then(ok) };
+      q.delete = () => fail;
+      return q;
+    },
+    auth: client.auth,
+  });
+
+  it("says so, keeps the old address, and a second run finishes the clean-up", async () => {
+    const r = await deleteAccount(breaking("journal_entries"), ME, "s1", "Asha Rao", { now: NOW });
+    expect(r.error).toBeNull();
+    expect(r.warning).toMatch(/journal_entries/);
+    // Blocked and nameless at once, but the address stays so the address steps can run again.
+    expect(row("s1")).toMatchObject({ status: "blocked", block_reason: "[deleted]", name: DELETED_NAME, email: "asha@x.org" });
+    expect(db.tables.journal_entries).toHaveLength(1);
+    // It shows in the list so the admin can finish it.
+    const d = await loadRemovalData(client, { id: "me" });
+    expect(d.people.find((p) => p.id === "s1")).toMatchObject({ state: "removed", confirmWord: DELETED_NAME, email: null });
+
+    // Second run (not refused as "already deleted"), with the confirm word shown.
+    expect(await deleteAccount(client, ME, "s1", DELETED_NAME, { now: NOW })).toEqual({ error: null });
+    expect(row("s1").email).toBeNull();
+    expect(db.tables.journal_entries).toEqual([]);
+    expect(db.tables.credential_invites).toEqual([]);
+    expect(audits()).toEqual(["person.account_deleted", "person.account_cleanup"]);
+    // Now finished: a third run is refused and the list no longer shows it.
+    expect((await deleteAccount(client, ME, "s1", DELETED_NAME)).error).toBe(REFUSE.alreadyDeleted);
+    expect((await loadRemovalData(client, { id: "me" })).people.map((p) => p.id)).not.toContain("s1");
+  });
+  it("a sign-in that could not be cleared is a warning too", async () => {
+    authFails = true;
+    const r = await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW });
+    expect(r.warning).toMatch(/sign-in/);
+    expect(row("s1").email).toBe("asha@x.org");
+  });
+  it("finishing still needs a Super Admin and the confirm word", async () => {
+    await deleteAccount(breaking("notifications"), ME, "s1", "Asha Rao", { now: NOW });
+    expect((await deleteAccount(client, { id: "v1", role: "view_admin" }, "s1", DELETED_NAME)).error).toBe(REFUSE.notAllowed);
+    expect((await deleteAccount(client, ME, "s1", "Asha Rao")).error).toBe(REFUSE.nameMismatch);
+    expect(row("s1").email).toBe("asha@x.org");
+  });
+});
+
 describe("requests and lists", () => {
   it("declines an open request once", async () => {
     expect(await declineDeletionRequest(client, ME, "r1", NOW)).toEqual({ error: null });

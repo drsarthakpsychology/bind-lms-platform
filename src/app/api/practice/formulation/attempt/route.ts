@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireStudentApi } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
 import { rateLimitWrite } from "@/lib/rate-limit";
+import { clientKey, insertOnce } from "@/lib/save/once";
 import { FORMULATION_CASES } from "@/lib/practice/formulation-cases";
 
 export const runtime = "nodejs";
@@ -87,7 +88,8 @@ export async function POST(req: Request) {
   }
 
   // Written by the server only, for the signed-in student (2026_11_22_status.sql).
-  const { error } = await admin.from("formulation_attempts").insert({
+  // A phone retry of the same attempt is stored once (clientKey).
+  const { error } = await insertOnce(admin, "formulation_attempts", {
     user_id: user.id,
     case_id: caseId,
     source_sim_session_id: parsed.data.source_sim_session_id ?? null,
@@ -98,7 +100,7 @@ export async function POST(req: Request) {
     status: "complete",
     started_at: parsed.data.started_at,
     completed_at: parsed.data.completed_at,
-  });
+  }, clientKey(req, body));
 
   if (error) {
     if (error.code === "23503") {

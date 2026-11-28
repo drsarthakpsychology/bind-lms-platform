@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireStudentApi } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
 import { rateLimitWrite } from "@/lib/rate-limit";
+import { clientKey, insertOnce } from "@/lib/save/once";
 
 export const runtime = "nodejs";
 
@@ -71,7 +72,8 @@ export async function POST(req: Request) {
   // The per-level detail (labels, observations, picked/expert/amber) rides in
   // the tags jsonb column; level/domain/window live in their own columns.
   // Written by the server only, for the signed-in student (2026_11_22_status.sql).
-  const { error } = await admin.from("mse_attempts").insert({
+  // A phone retry of the same attempt is stored once (clientKey).
+  const { error } = await insertOnce(admin, "mse_attempts", {
     user_id: user.id,
     stimulus_id: stimulusId,
     level: parsed.data.level,
@@ -87,7 +89,7 @@ export async function POST(req: Request) {
       amber: parsed.data.amber ?? [],
     },
     score: parsed.data.score ?? null,
-  });
+  }, clientKey(req, body));
 
   if (error) {
     // If FK fails due to an unknown stimulus (not yet seeded), don't block the

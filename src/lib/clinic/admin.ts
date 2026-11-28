@@ -427,6 +427,12 @@ export async function decideLeave(db: Db, id: string, body: { decision: "approve
   if (row.status !== "pending") throw new ApiFail("conflict", "This request was already decided.");
   const b = await loadBundle(db, row.cohort_id, row.user_id);
   const approve = body.decision === "approve";
+  if (approve) {
+    // Two requests for the same session (a double tap before the fix): only one can be approved.
+    const mine = new Set(row.session_ids);
+    const covered = b.leaves.some((l) => l.id !== row.id && l.user_id === row.user_id && l.kind === row.kind && l.status === "approved" && l.session_ids.some((x) => mine.has(x)));
+    if (covered) throw new ApiFail("conflict", "Another approved request already covers this session. Reject this one instead.");
+  }
   const over = row.over_limit || (approve && overLimitOnApprove(balanceOf(b, row.user_id), row));
   const patch = { status: approve ? "approved" : "rejected", over_limit: over, decided_by: actor, decided_at: new Date(now).toISOString(), decision_note: body.note?.trim() || null };
   const rows = must(await db.from("clinic_leave_requests").update(patch).eq("id", id).eq("status", "pending").select("*"), [] as LeaveRow[]);
@@ -484,6 +490,7 @@ export async function setAllowances(db: Db, body: ClinicAllowanceBody, actor: st
     const next = Math.max(0, Math.min(1000, body.set !== undefined ? body.set : (old ?? 0) + body.add!));
     return { user_id: p.userId, cohort_id: cohortId, allowance: next, old: old ?? null };
   });
+  if (body.add !== undefined) return addAllowances(db, cohortId, rows, body.add, body.note?.trim() || null, actor, stamp);
   const changed = rows.filter((r) => r.old !== r.allowance);
   if (!changed.length) return { changed: 0 };
   for (const part of chunk(changed, 500)) {
@@ -491,6 +498,43 @@ export async function setAllowances(db: Db, body: ClinicAllowanceBody, actor: st
     must(await db.from("clinic_leave_allowance_log").insert(part.map((r) => ({ user_id: r.user_id, cohort_id: r.cohort_id, old_allowance: r.old, new_allowance: r.allowance, note: body.note?.trim() || null, changed_by: actor }))), null);
   }
   return { changed: changed.length };
+}
+
+/**
+ * "Add N leaves": each student's row moves from the number this call read to
+ * that number plus N, and only if it still holds what was read. Two admins
+ * adding at once both count (the second re-reads and adds on top), never one
+ * overwriting the other.
+ */
+async function addAllowances(db: Db, cohortId: string, rows: { user_id: string; allowance: number; old: number | null }[], add: number, note: string | null, actor: string, stamp: string): Promise<{ changed: number }> {
+  let changed = 0;
+  for (const first of rows) {
+    let old = first.old;
+    for (let tries = 0; ; tries++) {
+      if (tries >= 5) throw new ApiFail("conflict", "Leaves were being changed at the same time. Try again.");
+      const next = Math.max(0, Math.min(1000, (old ?? 0) + add));
+      if (next === old) break;
+      let wrote: boolean;
+      if (old === null) {
+        const r = await db.from("clinic_leave_allowances").insert({ user_id: first.user_id, cohort_id: cohortId, allowance: next, updated_by: actor, updated_at: stamp });
+        // Another admin made the row first: read it again below.
+        wrote = r.error?.code !== "23505";
+        if (wrote) must(r, null);
+      } else {
+        const r = must(await db.from("clinic_leave_allowances").update({ allowance: next, updated_by: actor, updated_at: stamp }).eq("user_id", first.user_id).eq("cohort_id", cohortId).eq("allowance", old).select("user_id"), [] as { user_id: string }[]);
+        wrote = r.length > 0;
+      }
+      if (wrote) {
+        must(await db.from("clinic_leave_allowance_log").insert({ user_id: first.user_id, cohort_id: cohortId, old_allowance: old, new_allowance: next, note, changed_by: actor }), null);
+        changed++;
+        break;
+      }
+      // Someone else changed it in between: read again and add on top.
+      const now = must(await db.from("clinic_leave_allowances").select("allowance").eq("user_id", first.user_id).eq("cohort_id", cohortId).maybeSingle(), null as { allowance: number } | null);
+      old = now ? now.allowance : null;
+    }
+  }
+  return { changed };
 }
 
 /* ------------------------------------------------------ OPD settings */
@@ -702,16 +746,47 @@ export async function publishPlan(db: Db, body: { cohortId: string; notify?: boo
   // A draft day that clashes with a logged day of the same student is dropped (never two rows for one day).
   const keepDays = new Set(live.filter((a) => logged.has(a.id)).map((a) => `${a.user_id}|${a.date}`));
   const promote = drafts.filter((d) => d.date >= today && !keepDays.has(`${d.user_id}|${d.date}`));
-  for (const ids of chunk(replace.map((a) => a.id))) must(await db.from("clinic_opd_assignments").delete().in("id", ids), null);
   const stamp = new Date(now).toISOString();
-  for (const ids of chunk(promote.map((d) => d.id))) must(await db.from("clinic_opd_assignments").update({ state: "published", published_at: stamp }).in("id", ids), null);
-  const leftover = drafts.filter((d) => !promote.includes(d));
-  for (const ids of chunk(leftover.map((d) => d.id))) must(await db.from("clinic_opd_assignments").delete().in("id", ids), null);
 
+  // Order matters (no transaction): new days go live FIRST, old days are removed
+  // only after, so a failure half way never leaves students with no OPD days.
+  // A draft on the same day as a live row it replaces cannot become a second
+  // published row (unique per student, day and state): that live row takes the
+  // draft's batch in place and the draft goes.
+  const liveDay = new Map(replace.map((a) => [`${a.user_id}|${a.date}`, a]));
+  const direct = promote.filter((d) => !liveDay.has(`${d.user_id}|${d.date}`));
+  const sameDay = promote.filter((d) => liveDay.has(`${d.user_id}|${d.date}`));
+
+  // Each write only touches rows still in the state this call read, so a second
+  // click (or a second admin) finds nothing left to claim and stops.
+  const claimed = new Set<string>();
+  for (const ids of chunk(direct.map((d) => d.id))) {
+    for (const r of must(await db.from("clinic_opd_assignments").update({ state: "published", published_at: stamp }).in("id", ids).eq("state", "draft").select("id"), [] as { id: string }[])) claimed.add(r.id);
+  }
+  for (const ids of chunk(sameDay.map((d) => d.id))) {
+    for (const r of must(await db.from("clinic_opd_assignments").delete().in("id", ids).eq("state", "draft").select("id"), [] as { id: string }[])) claimed.add(r.id);
+  }
+  if (!claimed.size) throw new ApiFail("conflict", "This plan was just published. Reload to see it.");
+  const merged = sameDay.filter((d) => claimed.has(d.id));
+  // The live row of each merged day takes the new batch (grouped: one write per batch).
+  for (const batch of ["morning", "evening"] as const) {
+    const ids = merged.filter((d) => d.batch === batch).map((d) => liveDay.get(`${d.user_id}|${d.date}`)!.id);
+    for (const part of chunk(ids)) must(await db.from("clinic_opd_assignments").update({ batch, published_at: stamp }).in("id", part).eq("state", "published"), null);
+  }
+  // Now the old days that are no longer planned, then the drafts that were not used.
+  const kept = new Set(merged.map((d) => liveDay.get(`${d.user_id}|${d.date}`)!.id));
+  // Never a row this call read as a draft (another publish running at once may have just made it live).
+  const draftIds = new Set(drafts.map((d) => d.id));
+  const drop = replace.filter((a) => !kept.has(a.id) && !draftIds.has(a.id));
+  for (const ids of chunk(drop.map((a) => a.id))) must(await db.from("clinic_opd_assignments").delete().in("id", ids).eq("state", "published"), null);
+  const leftover = drafts.filter((d) => !promote.includes(d));
+  for (const ids of chunk(leftover.map((d) => d.id))) must(await db.from("clinic_opd_assignments").delete().in("id", ids).eq("state", "draft"), null);
+
+  const published = promote.filter((d) => claimed.has(d.id));
   const before = new Map<string, Set<string>>();
   for (const a of replace) before.set(a.user_id, (before.get(a.user_id) ?? new Set()).add(`${a.date}|${a.batch}`));
   const after = new Map<string, string[]>();
-  for (const d of promote) after.set(d.user_id, [...(after.get(d.user_id) ?? []), `${d.date}|${d.batch}`]);
+  for (const d of published) after.set(d.user_id, [...(after.get(d.user_id) ?? []), `${d.date}|${d.batch}`]);
   const changed: string[] = [];
   for (const u of new Set([...before.keys(), ...after.keys()])) {
     const x = before.get(u) ?? new Set();
@@ -726,7 +801,7 @@ export async function publishPlan(db: Db, body: { cohortId: string; notify?: boo
     }
   }
   const removed = [...before].reduce((n, [u, set]) => n + [...set].filter((k) => !(after.get(u) ?? []).includes(k)).length, 0);
-  return { published: promote.length, removed, notified };
+  return { published: published.length, removed, notified };
 }
 
 export async function discardDraft(db: Db, cohort: string | null | undefined): Promise<{ deleted: number }> {
