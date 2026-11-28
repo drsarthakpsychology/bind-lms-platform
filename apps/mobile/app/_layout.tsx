@@ -26,7 +26,7 @@ import { loadSettings, settingsStore } from "@/lib/settings";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { growOr, useStackMotion } from "@/motion";
-import { guardTarget } from "@/nav/guard";
+import { forgetLink, guardTarget, rememberLink, takeLink } from "@/nav/guard";
 import { usePushRouting } from "@/push";
 import { LockScreen, OtherDeviceScreen, PausedScreen, SetPinScreen, UpdateScreen } from "@/screens/auth/gates";
 import { FirstRunPermissions } from "@/screens/auth/permissions";
@@ -120,10 +120,19 @@ function useGuard(ready: boolean): void {
   const me = useSession((s) => s.me);
   const notice = useSession((s) => s.notice);
   const top = segments[0] as string | undefined;
+  const path = usePathname();
+  const prev = React.useRef<typeof phase | null>(null);
   // An admin looking at the student side (More > View as student).
   const viewing = useViewingAsStudent();
   React.useEffect(() => {
     if (!ready || top === undefined) return;
+    const was = prev.current;
+    prev.current = phase;
+    // A link opened while signed out: kept, and opened after sign-in (src/nav/guard.ts).
+    if (phase === "visitor") {
+      if (was === "ready" || was === "locked" || was === "setPin") forgetLink();
+      rememberLink({ prev: was, phase, top, path });
+    }
     // A redirect must never throw out of an effect (that closes a release build).
     const go = (href: string) => {
       try {
@@ -133,8 +142,13 @@ function useGuard(ready: boolean): void {
       }
     };
     const href = guardTarget({ phase, top, me, notice, viewingAsStudent: viewing });
+    if (href && phase === "ready" && top === "(visitor)") {
+      // Signed in: the link that was opened before, else Home. The guard checks it again once it opens.
+      go(takeLink() ?? href);
+      return;
+    }
     if (href) go(href);
-  }, [ready, phase, me, top, viewing, notice]);
+  }, [ready, phase, me, top, viewing, notice, path]);
 }
 
 /**
