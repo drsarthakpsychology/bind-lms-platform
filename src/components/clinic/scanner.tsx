@@ -62,6 +62,20 @@ async function makeDetect(kind: "native" | "fallback"): Promise<Detect> {
 
 type CamState = "off" | "starting" | "on" | "denied" | "none";
 
+/** A code read again this soon after it was sent is the camera repeating itself. */
+export const SAME_CODE_GAP_MS = 3000;
+
+/**
+ * Send this read? A new code: yes. The same code: only after a pause, so a
+ * student whose first try failed (no network, a wrong session) can scan the
+ * same code again without closing the camera.
+ */
+export function shouldSend(last: { raw: string; at: number } | null, raw: string | null, now: number, gap = SAME_CODE_GAP_MS): boolean {
+  if (!raw) return false;
+  if (!last || last.raw !== raw) return true;
+  return now - last.at >= gap;
+}
+
 export function QrScanner({ onRead, busy = false, className }: { onRead: (raw: string) => void; busy?: boolean; className?: string }) {
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
@@ -70,6 +84,10 @@ export function QrScanner({ onRead, busy = false, className }: { onRead: (raw: s
   const busyRef = React.useRef(busy);
   const onReadRef = React.useRef(onRead);
   const [state, setState] = React.useState<CamState>("off");
+  // Bumped by every start, close and unmount. A start that finishes after the
+  // student closed the camera or left the page (the permission prompt can sit
+  // open a long time) sees a newer number and switches its camera straight off.
+  const runRef = React.useRef(0);
 
   React.useEffect(() => {
     busyRef.current = busy;
@@ -77,6 +95,7 @@ export function QrScanner({ onRead, busy = false, className }: { onRead: (raw: s
   });
 
   const stop = React.useCallback(() => {
+    runRef.current += 1;
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     timerRef.current = null;
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -91,12 +110,21 @@ export function QrScanner({ onRead, busy = false, className }: { onRead: (raw: s
       setState("none");
       return;
     }
+    if (state === "starting") return; // a second tap while the prompt is open
+    stop(); // never two cameras
+    const run = runRef.current;
+    const stale = () => runRef.current !== run;
     setState("starting");
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
     } catch (e) {
-      setState((e as Error)?.name === "NotFoundError" ? "none" : "denied");
+      if (!stale()) setState((e as Error)?.name === "NotFoundError" ? "none" : "denied");
+      return;
+    }
+    if (stale()) {
+      // Closed or left while the browser asked: the camera must not stay on.
+      stream.getTracks().forEach((t) => t.stop());
       return;
     }
     streamRef.current = stream;
@@ -108,16 +136,19 @@ export function QrScanner({ onRead, busy = false, className }: { onRead: (raw: s
     }
     video.srcObject = stream;
     await video.play().catch(() => undefined);
+    if (stale()) return;
     setState("on");
     const detect = await makeDetect(await pickReader());
-    let last = "";
+    if (stale()) return;
+    let last: { raw: string; at: number } | null = null;
     const tick = async () => {
-      if (!streamRef.current) return;
+      if (stale() || !streamRef.current) return;
       if (!busyRef.current) {
         const raw = await detect(video, canvas).catch(() => null);
-        // The same code read twice in a row is sent once.
-        if (raw && raw !== last) {
-          last = raw;
+        if (stale()) return;
+        const now = Date.now();
+        if (raw && shouldSend(last, raw, now)) {
+          last = { raw, at: now };
           onReadRef.current(raw);
         }
       }
