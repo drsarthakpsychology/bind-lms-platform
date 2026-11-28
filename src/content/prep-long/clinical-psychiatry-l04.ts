@@ -31,7 +31,7 @@ Delirium tremens carries a mortality of a few percent even with treatment, from 
 ## Management of uncomplicated withdrawal
 - Setting: outpatient or home detoxification for mild cases with support and no complications; inpatient for severe dependence, past seizures or delirium tremens, medical or psychiatric comorbidity, or poor support.
 - Benzodiazepines are the treatment of choice. Chlordiazepoxide is widely used in India: for example 20 to 30 mg four times a day on day one, reduced over five to seven days (fixed schedule), or given according to CIWA-Ar scores (symptom triggered), which uses less medicine. Diazepam is an alternative. In liver disease or old age, lorazepam or oxazepam are preferred because they do not depend on liver oxidation.
-- Thiamine: parenteral thiamine for all inpatients and high risk patients, before glucose; oral thiamine afterwards.
+- Thiamine: parenteral thiamine for all inpatients and high risk patients, with or before glucose; oral thiamine afterwards.
 - Fluids, nutrition, electrolyte correction (potassium, magnesium).
 - A calm, well lit environment; reassurance.
 - Avoid antipsychotics alone, as they lower the seizure threshold; haloperidol may be added for persistent hallucinations after benzodiazepine cover.
@@ -49,8 +49,8 @@ Delirium tremens carries a mortality of a few percent even with treatment, from 
 Detoxification is only the first step. Follow with motivational interviewing, relapse prevention, anti craving medicines (naltrexone, acamprosate) or disulfiram, family involvement, mutual help groups and treatment of comorbid depression and anxiety.
 
 ## Conclusion
-Alcohol withdrawal ranges from mild tremor to life threatening delirium tremens. Benzodiazepines titrated to CIWA-Ar, thiamine before glucose, and careful medical care prevent complications, and detoxification must lead on to long term treatment.`,
-    keyPoints: ["Neurobiology of GABA and glutamate rebound", "Timeline table of four stages", "Delirium tremens features and mortality", "CIWA-Ar items and cut offs", "Benzodiazepine regimens including lorazepam in liver disease", "Thiamine before glucose", "Delirium tremens in intensive care with escalation", "Follow on relapse prevention"],
+Alcohol withdrawal ranges from mild tremor to life threatening delirium tremens. Benzodiazepines titrated to CIWA-Ar, thiamine with or before glucose, and careful medical care prevent complications, and detoxification must lead on to long term treatment.`,
+    keyPoints: ["Neurobiology of GABA and glutamate rebound", "Timeline table of four stages", "Delirium tremens features and mortality", "CIWA-Ar items and cut offs", "Benzodiazepine regimens including lorazepam in liver disease", "Thiamine with or before glucose", "Delirium tremens in intensive care with escalation", "Follow on relapse prevention"],
     pitfalls: ["Using antipsychotics alone", "Forgetting thiamine or giving glucose first", "Ending care at detoxification"],
     visuals: [
       timeline("Order the withdrawal stages by onset", [["Tremor, sweating, anxiety", "6 to 24 hours"], ["Withdrawal seizures", "12 to 48 hours"], ["Alcoholic hallucinosis", "12 to 48 hours, clear sensorium"], ["Delirium tremens", "48 to 96 hours"]]),

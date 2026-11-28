@@ -181,7 +181,7 @@ The most severe form of withdrawal. It starts a few days after the last drink (g
 Risk factors: previous DTs or withdrawal seizures, heavy daily drinking for years, older age, physical illness (infection, liver disease, injury), low potassium or magnesium, and high withdrawal scores early on.
 
 :::widget guess
-{"prompt": "Delirium tremens usually begins around how many hours after the last drink?", "min": 0, "max": 168, "unit": "hours", "answer": [48, 96], "reveal": "Usually between about 48 and 96 hours, that is, the second to fourth day. This is why patients admitted for surgery or injury who drink heavily often become delirious two or three days later.", "clinician": "Untreated DTs historically had mortality up to 15% to 20%; with good care about 1% to 5%. Treatment: high-dose benzodiazepines (front-loading), ICU-level monitoring, fluids, electrolyte and magnesium correction, parenteral thiamine before glucose, treat infection and injury; phenobarbital in benzodiazepine-resistant cases under specialist care."}
+{"prompt": "Delirium tremens usually begins around how many hours after the last drink?", "min": 0, "max": 168, "unit": "hours", "answer": [48, 96], "reveal": "Usually between about 48 and 96 hours, that is, the second to fourth day. This is why patients admitted for surgery or injury who drink heavily often become delirious two or three days later.", "clinician": "Untreated DTs historically had mortality up to 15% to 20%; with good care about 1% to 5%. Treatment: high-dose benzodiazepines (front-loading), ICU-level monitoring, fluids, electrolyte and magnesium correction, parenteral thiamine with or before glucose, treat infection and injury; phenobarbital in benzodiazepine-resistant cases under specialist care."}
 :::
 
 :::widget timeline
@@ -202,12 +202,12 @@ If not treated quickly, it can leave **Korsakoff's syndrome**: a lasting severe 
 {"title": "Where thiamine deficiency strikes", "focus": ["thalamus", "cerebellum", "brainstem", "hippocampus"], "notes": {"thalamus": "Damage to the medial thalamus and the nearby mamillary bodies causes the dense memory loss of Korsakoff's syndrome.", "cerebellum": "Damage to the cerebellar vermis causes a wide-based, unsteady walk (ataxia).", "brainstem": "Damage around the nuclei that move the eyes causes nystagmus and paralysis of eye movements.", "hippocampus": "Memory circuits linking the hippocampus, mamillary bodies and thalamus are disrupted, so new memories cannot be stored."}, "caption": "These regions have very high energy needs, so they suffer first when thiamine runs out."}
 :::
 
-:::safety Thiamine before glucose
-Giving glucose (for example a sugar drip) to a thiamine-deficient person can tip them into Wernicke's encephalopathy, because glucose use consumes the little thiamine left. In any malnourished or heavy-drinking patient, give **parenteral thiamine first**, then glucose.
+:::safety Thiamine with or before glucose
+Giving glucose (for example a sugar drip) to a thiamine-deficient person can tip them into Wernicke's encephalopathy, because glucose use consumes the little thiamine left. In any malnourished or heavy-drinking patient, give **parenteral thiamine with or before the glucose**, and never delay glucose when the sugar is low.
 :::
 
 :::widget decide
-{"scene": "Ram, 55, a homeless man in Mumbai, is brought to emergency confused and unsteady. He smells of alcohol. His eyes flick sideways when he looks to either side. Blood sugar is low. The nurse is about to start a 25% dextrose drip.", "ask": "What do you do?", "choices": [{"label": "Let the dextrose go in first, then give oral thiamine tomorrow", "verdict": "harm", "outcome": "His confusion worsens over the next day, and he is left with severe memory loss months later.", "why": "Glucose before thiamine can precipitate or worsen Wernicke's. Oral thiamine is poorly absorbed in heavy drinkers."}, {"label": "Give high-dose intravenous thiamine first, then correct the low sugar, check magnesium, and continue high-dose parenteral thiamine for several days", "verdict": "best", "outcome": "His eye signs settle within a day, and his walking and confusion improve over the following weeks. He has some memory problems but can live in a supported hostel.", "why": "Possible Wernicke's encephalopathy is treated urgently with high-dose parenteral thiamine, given before glucose. Magnesium is needed for thiamine to work."}, {"label": "Treat him as simply drunk and let him sleep it off", "verdict": "harm", "outcome": "He is found more confused the next morning, with worsening eye signs.", "why": "Confusion, eye signs and ataxia in a drinker must be treated as Wernicke's, not intoxication."}]}
+{"scene": "Ram, 55, a homeless man in Mumbai, is brought to emergency confused and unsteady. He smells of alcohol. His eyes flick sideways when he looks to either side. Blood sugar is low. The nurse is about to start a 25% dextrose drip.", "ask": "What do you do?", "choices": [{"label": "Let the dextrose go in first, then give oral thiamine tomorrow", "verdict": "harm", "outcome": "His confusion worsens over the next day, and he is left with severe memory loss months later.", "why": "Glucose without thiamine can precipitate or worsen Wernicke's. Oral thiamine is poorly absorbed in heavy drinkers."}, {"label": "Give high-dose intravenous thiamine and correct the low sugar at once, check magnesium, and continue high-dose parenteral thiamine for several days", "verdict": "best", "outcome": "His eye signs settle within a day, and his walking and confusion improve over the following weeks. He has some memory problems but can live in a supported hostel.", "why": "Possible Wernicke's encephalopathy is treated urgently with high-dose parenteral thiamine, given with or before glucose. Magnesium is needed for thiamine to work."}, {"label": "Treat him as simply drunk and let him sleep it off", "verdict": "harm", "outcome": "He is found more confused the next morning, with worsening eye signs.", "why": "Confusion, eye signs and ataxia in a drinker must be treated as Wernicke's, not intoxication."}]}
 :::
 
 :::clinician
@@ -226,7 +226,7 @@ Giving glucose (for example a sugar drip) to a thiamine-deficient person can tip
 :::recall
 1. When do alcohol withdrawal symptoms usually begin, and when do seizures and DTs tend to occur? || About 6 to 12 hours; seizures about 12 to 48 hours; DTs about 48 to 96 hours.
 2. Name the classic triad of Wernicke's encephalopathy. || Confusion, eye signs (nystagmus, ophthalmoplegia), ataxia.
-3. Why give thiamine before glucose? || Glucose use consumes remaining thiamine and can precipitate Wernicke's.
+3. Why give thiamine with or before glucose? || Glucose use consumes remaining thiamine and can precipitate Wernicke's.
 4. What is confabulation in Korsakoff's syndrome? || Filling memory gaps with invented stories, without intent to deceive.
 5. Which medicines prevent and treat alcohol withdrawal seizures? || Benzodiazepines (not phenytoin).
 :::
@@ -544,10 +544,10 @@ Q: The classic triad of Wernicke's encephalopathy is:
 
 Q: In a malnourished drinker with low blood sugar, you should:
 - Give glucose first
-- *Give parenteral thiamine before glucose
+- *Give parenteral thiamine with or before glucose
 - Give oral thiamine next week
 - Give haloperidol
-> Thiamine first.
+> Thiamine with or before glucose, never delaying glucose when sugar is low.
 
 Q: Which is the first-line medicine class for alcohol withdrawal?
 - Antipsychotics

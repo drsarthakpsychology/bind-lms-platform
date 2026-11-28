@@ -109,7 +109,7 @@ Symptoms start within hours, peak over the first few days, with seizures early a
 | About 6 to 12 hours | Tremor, sweating, anxiety, nausea, insomnia | CIWA-Ar, pulse, blood pressure, temperature; start benzodiazepines if score is raised |
 | About 12 to 48 hours | Withdrawal seizures; alcoholic hallucinosis | Seizure precautions; benzodiazepines (not phenytoin); clear consciousness in hallucinosis |
 | About 48 to 96 hours | Delirium tremens: confusion, terror, visual hallucinations, autonomic overactivity | High-dependency care; high-dose benzodiazepines; fluids, electrolytes, magnesium; treat infection |
-| Throughout | Wernicke's risk | Parenteral thiamine before glucose; check eyes, gait, confusion |
+| Throughout | Wernicke's risk | Parenteral thiamine with or before glucose; check eyes, gait, confusion |
 | Day 5 to 7 | Symptoms settle | Taper benzodiazepines; start relapse-prevention planning |
 :::
 

@@ -1340,7 +1340,7 @@ Reactivated memories can also be distorted, which links reconsolidation to false
 The triad of confusion, ataxia and eye-movement abnormalities suggests **Wernicke's encephalopathy**, caused by thiamine (vitamin B1) deficiency. The full triad is present in only a minority, so suspicion should be high in anyone at risk.
 
 ### Immediate action
-1. Give **thiamine** urgently, by injection, in high doses, before any glucose.
+1. Give **thiamine** urgently, by injection, in high doses, with or before any glucose.
 2. Treat alcohol withdrawal and correct other deficiencies (magnesium).
 3. Monitor for delirium and medical complications.
 

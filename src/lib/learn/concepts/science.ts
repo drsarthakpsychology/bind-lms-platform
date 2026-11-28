@@ -69,7 +69,7 @@ export const PHARM: Concept[] = [
   c("disulfiram", "pharmacology", "Disulfiram", "Makes you feel very sick if you drink alcohol", "Aldehyde dehydrogenase inhibitor; acetaldehyde reaction with alcohol", ["substance", "alcohol"]),
   c("naltrexone", "pharmacology", "Naltrexone", "Reduces craving for alcohol and blocks opioids", "Opioid antagonist for alcohol and opioid use disorders", ["substance", "alcohol"]),
   c("buprenorphine", "pharmacology", "Buprenorphine", "Opioid replacement that is safer in overdose", "μ-opioid partial agonist for opioid substitution therapy", ["substance"]),
-  c("thiamine", "pharmacology", "Thiamine", "Vitamin B1, given to heavy drinkers to protect the brain", "Prevents/treats Wernicke's; give parenterally before glucose", ["substance", "alcohol"]),
+  c("thiamine", "pharmacology", "Thiamine", "Vitamin B1, given to heavy drinkers to protect the brain", "Prevents/treats Wernicke's; give parenterally with or before glucose", ["substance", "alcohol"]),
   c("anticholinergic", "pharmacology", "Anticholinergic effects", "Dry mouth, constipation, blurred vision, confusion in elderly", "Muscarinic blockade: 'dry as a bone, blind as a bat, red as a beet, mad as a hatter'", ["side-effect"]),
   c("qtc", "pharmacology", "QTc prolongation", "A heart-rhythm change some medicines cause, risking dangerous arrhythmia", "Prolonged ventricular repolarisation; torsades risk (e.g., citalopram high dose, IV haloperidol, TCAs)", ["side-effect", "monitoring"]),
   c("hyponatraemia", "pharmacology", "SSRI-related low sodium", "Low blood sodium, especially in older adults, causing confusion and falls", "SIADH-mediated hyponatraemia; risk with age, diuretics", ["side-effect", "antidepressant"]),

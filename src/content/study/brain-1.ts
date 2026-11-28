@@ -1992,7 +1992,7 @@ Q: Memory for how to ride a bicycle is:
 - Working
 > Procedural memory, a form of implicit memory.
 
-Q: A heavy drinker who is confused should receive which treatment before glucose?
+Q: A heavy drinker who is confused should receive which treatment with or before glucose?
 - Vitamin C
 - *Thiamine
 - Folate only

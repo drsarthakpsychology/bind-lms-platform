@@ -714,7 +714,7 @@ export const DISORDERS: DisorderRef[] = [
     criteria: ["DSM-5-TR codes it as alcohol-induced major or mild neurocognitive disorder, amnestic-confabulatory type"],
     duration: "Wernicke is an emergency; Korsakoff is chronic.",
     lookAlikes: [{ name: "Alcohol intoxication or withdrawal", tell: "Always give thiamine when in doubt." }],
-    firstLine: ["Parenteral (IV or IM) thiamine straight away, before glucose", "Then oral thiamine and stop alcohol"],
+    firstLine: ["Parenteral (IV or IM) thiamine straight away, with or before glucose", "Then oral thiamine and stop alcohol"],
     noteId: "substance",
   }),
   // ── Sleep ────────────────────────────────────────────────────────────────

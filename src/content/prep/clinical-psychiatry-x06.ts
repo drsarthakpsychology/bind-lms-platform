@@ -88,12 +88,12 @@ export const PART: PrepQuestion[] = [
     [
       "The full triad of confusion, ophthalmoplegia and ataxia is present in only a minority of cases",
       "Caine's criteria require two of dietary deficiency, eye signs, cerebellar signs and altered mental state or mild memory impairment",
-      "Intravenous thiamine should be given before glucose in at-risk patients",
+      "Intravenous thiamine should be given with or before glucose in at-risk patients",
       "Oral thiamine 100 mg daily is adequate treatment for suspected Wernicke's encephalopathy",
     ],
     ["1 and 3 only", "2 and 4 only", "1, 2 and 3 only", "1, 2, 3 and 4"],
     2,
-    "The classic triad appears in only about 10 to 20% of cases at autopsy (1), so Caine's two-of-four criteria are more sensitive (2). Parenteral thiamine is given before glucose, because glucose can precipitate or worsen the encephalopathy (3). Oral thiamine is poorly absorbed in alcohol users and is not adequate treatment; high-dose parenteral thiamine is required (4 false).",
+    "The classic triad appears in only about 10 to 20% of cases at autopsy (1), so Caine's two-of-four criteria are more sensitive (2). Parenteral thiamine is given with or before glucose, because glucose can precipitate or worsen the encephalopathy (3). Oral thiamine is poorly absorbed in alcohol users and is not adequate treatment; high-dose parenteral thiamine is required (4 false).",
     { exams: MDC, module: "substance", ref: "Caine criteria; RCP guidance" },
   ),
   mcq(

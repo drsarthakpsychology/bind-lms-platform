@@ -85,8 +85,8 @@ export const DETECTIVE_GUIDE: Record<string, Guide> = {
     hints: ["Think of medicines used to treat opioid dependence.", "It only partly stimulates opioid receptors, so its effect levels off: safer in overdose than full opioids.", "Choose between buprenorphine, methadone and naltrexone."],
   },
   thiamine: {
-    picture: "Mr Gill, 48, a heavy drinker, is admitted confused and unsteady. Before any glucose drip, the doctor gives an injection.",
-    hints: ["Think of vitamins.", "Heavy drinkers are often short of it, and giving glucose first can trigger a brain emergency.", "Choose between thiamine, folic acid and vitamin B12."],
+    picture: "Mr Gill, 48, a heavy drinker, is admitted confused and unsteady. With or before any glucose drip, the doctor gives an injection.",
+    hints: ["Think of vitamins.", "Heavy drinkers are often short of it, and giving glucose alone can trigger a brain emergency.", "Choose between thiamine, folic acid and vitamin B12."],
   },
   delirium: {
     picture: "Kamla, 78, was chatting normally yesterday. Today on the ward she drifts off mid-answer, pulls at her drip and sees children in the corner.",

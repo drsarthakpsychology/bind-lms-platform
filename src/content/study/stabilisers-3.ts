@@ -281,7 +281,7 @@ Withdrawal begins soon after a dose reduction and includes new symptoms the pers
 With a long-acting benzodiazepine (chlordiazepoxide or diazepam; lorazepam in liver failure), given on a fixed reducing schedule or according to symptom scores, for about a week, with thiamine to prevent Wernicke's encephalopathy.
 ### Key points
 - Assess severity (a withdrawal scale) and seizure or delirium history.
-- Give parenteral thiamine before glucose in those at risk.
+- Give parenteral thiamine with or before glucose in those at risk.
 - Monitor for delirium tremens: confusion, hallucinations, fever, fast pulse.
 - Do not send people home with long benzodiazepine supplies.
 - Follow with relapse prevention (naltrexone, acamprosate, disulfiram, psychosocial support).

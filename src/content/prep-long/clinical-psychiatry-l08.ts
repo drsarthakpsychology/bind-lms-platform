@@ -430,7 +430,7 @@ Indian contributions remind therapists to adapt methods to culture, family and b
 - Day 3 tremor and confusion suggest alcohol withdrawal delirium (delirium tremens) or Wernicke encephalopathy; also consider head injury from the fall (subdural haematoma), hepatic encephalopathy, infection, hypoglycaemia and electrolyte imbalance.
 - Assess vital signs, Glasgow Coma Scale, eye signs (nystagmus, ophthalmoplegia), gait, asterixis, signs of head injury and infection.
 - Investigations: blood count, glucose, electrolytes including magnesium and phosphate, renal and liver function, INR, ammonia if encephalopathy is suspected, blood cultures if febrile, and CT brain because of the fall and confusion.
-- Treatment: high dose parenteral thiamine before glucose; benzodiazepines titrated to symptoms, using lorazepam (which is safer than chlordiazepoxide or diazepam when the liver is damaged); fluids and correction of electrolytes; close monitoring in a high dependency area.
+- Treatment: high dose parenteral thiamine with or before glucose; benzodiazepines titrated to symptoms, using lorazepam (which is safer than chlordiazepoxide or diazepam when the liver is damaged); fluids and correction of electrolytes; close monitoring in a high dependency area.
 
 ## Assessing the low mood
 Once the delirium has cleared:
@@ -465,7 +465,7 @@ Good factors: a crisis (fall, admission) that may increase motivation, family su
 
 ## Conclusion
 This case needs urgent management of complicated withdrawal and exclusion of head injury and Wernicke encephalopathy, a careful judgement on whether depression is alcohol induced, active suicide prevention including pesticide safety, liver safe prescribing, and help with debt and family stress.`,
-    keyPoints: ["Delirium tremens and Wernicke as first concerns", "CT brain after a fall", "Thiamine before glucose and lorazepam in liver disease", "Induced versus independent depression with timing rule", "High suicide risk factors including pesticides", "Liver safe choices: acamprosate, baclofen; avoid naltrexone and disulfiram", "SSRI choice if depression persists", "Debt, family and district follow up"],
+    keyPoints: ["Delirium tremens and Wernicke as first concerns", "CT brain after a fall", "Thiamine with or before glucose and lorazepam in liver disease", "Induced versus independent depression with timing rule", "High suicide risk factors including pesticides", "Liver safe choices: acamprosate, baclofen; avoid naltrexone and disulfiram", "SSRI choice if depression persists", "Debt, family and district follow up"],
     pitfalls: ["Starting an antidepressant on day 3 without reassessment", "Prescribing naltrexone or disulfiram with liver disease", "Forgetting the head injury", "No pesticide safety plan"],
     visuals: [tree("Low mood in a heavy drinker", [["Low mood with alcohol use", "", -1], ["Alcohol induced", "Improves in 2 to 4 weeks of abstinence", 0], ["Watch and re-rate weekly", "", 1], ["Independent depression", "Started before drinking or persists", 0], ["Treat with SSRI and therapy", "", 3], ["At any time", "High suicide risk", 0], ["Safety plan, pesticides locked away", "", 5]])],
     module: "substance",

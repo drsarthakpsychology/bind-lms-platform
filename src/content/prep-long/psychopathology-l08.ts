@@ -77,14 +77,14 @@ A chronic amnesic syndrome that follows in many untreated or late treated cases:
 - Apathy and lack of insight.
 
 ## Treatment
-- Give parenteral thiamine at high doses at the first suspicion, before glucose, because glucose without thiamine can precipitate Wernicke encephalopathy. A common regimen is intravenous thiamine 500 mg three times daily for three days, then 250 mg daily for several days, followed by oral thiamine.
+- Give parenteral thiamine at high doses at the first suspicion, with or before glucose, because glucose without thiamine can precipitate Wernicke encephalopathy. A common regimen is intravenous thiamine 500 mg three times daily for three days, then 250 mg daily for several days, followed by oral thiamine.
 - Prophylactic parenteral thiamine for high risk patients during alcohol detoxification.
 - Correct magnesium, which is needed for thiamine to work.
 - Abstinence, nutrition and cognitive rehabilitation; about a quarter recover significantly, and many need long term support.
 
 ## Conclusion
 Wernicke Korsakoff syndrome is preventable. Every person with alcohol dependence admitted to hospital should receive thiamine.`,
-    keyPoints: ["Thiamine deficiency and lesion sites", "Classic triad and its rarity", "Caine's two of four criteria", "Korsakoff amnesia and confabulation", "High dose parenteral thiamine before glucose", "Prophylaxis in detox"],
+    keyPoints: ["Thiamine deficiency and lesion sites", "Classic triad and its rarity", "Caine's two of four criteria", "Korsakoff amnesia and confabulation", "High dose parenteral thiamine with or before glucose", "Prophylaxis in detox"],
     module: "substance",
     ref: "Maudsley alcohol withdrawal and thiamine; Caine 1997; Kopelman 2009",
   },

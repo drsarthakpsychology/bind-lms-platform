@@ -25,7 +25,7 @@ export const CASES: Case[] = [
   { answer: "naloxone", family: "drug", clues: ["An emergency medicine", "Given by injection or nasal spray", "Pinpoint pupils and slowed breathing are what it treats", "Reverses opioid overdose"] },
   { answer: "benzodiazepine", family: "drug", clues: ["A class of calming medicines", "Very effective quickly, but only for short-term use", "Dangerous with alcohol or opioids", "Stopping suddenly after long use can cause seizures"] },
   { answer: "buprenorphine", family: "drug", clues: ["Used in addiction treatment", "Placed under the tongue", "Safer in overdose than full opioids (ceiling effect)", "A partial opioid agonist for opioid substitution"] },
-  { answer: "thiamine", family: "drug", clues: ["A vitamin", "Given before glucose in at-risk patients", "Heavy drinkers are often low in it", "Prevents Wernicke's encephalopathy"] },
+  { answer: "thiamine", family: "drug", clues: ["A vitamin", "Given with or before glucose in at-risk patients", "Heavy drinkers are often low in it", "Prevents Wernicke's encephalopathy"] },
   { answer: "delirium", family: "disorder", clues: ["Starts suddenly, over hours to days", "Worse in the evening and at night", "Attention is poor and it fluctuates", "Usually a medical cause: infection, drugs, low sodium"] },
   { answer: "schizophrenia", family: "disorder", clues: ["Usually starts in late teens or twenties", "Negative symptoms often affect daily life most", "Hallucinations and delusions may be present", "Signs last at least 6 months"] },
   { answer: "bipolar1", family: "disorder", clues: ["Mood swings run in the family", "Depression may be the first episode", "Sleep need falls, plans and spending grow", "At least one full manic episode"] },

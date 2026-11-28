@@ -617,7 +617,7 @@ These ranges are for understanding prescriptions. They are not advice for anyone
 :::
 
 :::widget guess
-{"prompt": "After starting an antidepressant in someone under 25, how soon should they be reviewed?", "min": 0, "max": 8, "unit": "weeks", "answer": [1, 1], "reveal": "Within about 1 week, then often during the first month. Young people have a small rise in suicidal thinking early in treatment, so early, frequent contact is the rule.", "clinician": "NICE advises review after 1 week for those under 25 or at increased suicide risk, and after 2 weeks for others, then regularly (for example every 2 to 4 weeks) for the first 3 months."}
+{"prompt": "After starting an antidepressant in someone under 30, how soon should they be reviewed?", "min": 0, "max": 8, "unit": "weeks", "answer": [1, 1], "reveal": "Within about 1 week, then often during the first month. Young people have a small rise in suicidal thinking early in treatment, so early, frequent contact is the rule.", "clinician": "NICE advises review after 1 week for those under 30 or at increased suicide risk, and after 2 weeks for others, then regularly (for example every 2 to 4 weeks) for the first 3 months."}
 :::
 
 :::recall
