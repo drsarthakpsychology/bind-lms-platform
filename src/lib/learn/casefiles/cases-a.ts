@@ -40,7 +40,7 @@ export const CASES_A: CaseFile[] = [
         "'Her own mother had memory problems in her eighties. That is why we are so scared.'",
         "Asked directly about any talk of dying: 'Last week she said, God should take me in my sleep. I thought it was just talk.'",
       ] },
-      { id: "rx", kind: "rx", title: "Old prescription slip, 1997", from: "Found in her steel cupboard", lines: [
+      { id: "rx", kind: "rx", title: "Old prescription slip, 1999", from: "Found in her steel cupboard", lines: [
         "Dr R. Kulkarni, general practitioner, Shivajinagar. 'Imipramine 25 mg at night, increase to 75 mg. Review in 2 weeks.'",
         "Handwritten in the margin by the patient: 'felt like myself again by Diwali'.",
       ] },
@@ -64,7 +64,7 @@ export const CASES_A: CaseFile[] = [
     ],
     options: [
       { id: "mdd", label: "Major depressive episode with cognitive symptoms", why: "Right. Quick onset after a loss anniversary, early waking, weight loss, guilt and hopelessness, 'I don't know' answers that improve with cues, and a past episode that responded fully all point to depression with cognitive symptoms." },
-      { id: "ad", label: "Early Alzheimer's disease with low mood", why: "Alzheimer's usually starts slowly over years, people try hard and confabulate or miss answers despite cues, and orientation goes early. Her effort is poor but her performance improves with cues, and the onset was weeks." },
+      { id: "ad", label: "Early Alzheimer's disease with low mood", why: "Alzheimer's usually starts slowly over years, people usually try hard and cues help less, and orientation often slips early. Her effort is poor but her performance improves with cues, and the onset was weeks." },
       { id: "grief", label: "Prolonged grief disorder after her husband's death", why: "Grief is part of the story, but the picture is broader: pervasive low mood, worthlessness, guilt beyond the loss, early waking, weight loss and a past episode. Grief alone would not explain the global loss of interest." },
       { id: "vasc", label: "Vascular cognitive impairment after small strokes", why: "There is no stepwise history, no neurological sign and the CT shows no infarcts. Hypertension alone does not make this the diagnosis." },
       { id: "delir", label: "Delirium from an underlying medical cause", why: "Delirium comes on over hours to days with fluctuating attention and clouded awareness. She is oriented, attentive when she tries, and her bloods are normal." },
@@ -83,7 +83,7 @@ export const CASES_A: CaseFile[] = [
     chain: [
       { doc: "OPD case sheet", finding: "Weeks-long onset after the death anniversary, early waking, weight loss, lost interests", meaning: "A depressive syndrome with a clear start." },
       { doc: "Bedside memory testing", finding: "'I don't know' answers, cued recall works, oriented", meaning: "Retrieval and effort problem, typical of depression with cognitive symptoms." },
-      { doc: "Old prescription slip", finding: "Imipramine in 1997, 'felt like myself again by Diwali'", meaning: "A past episode that responded: recurrence is likely." },
+      { doc: "Old prescription slip", finding: "Imipramine in 1999, 'felt like myself again by Diwali'", meaning: "A past episode that responded: recurrence is likely." },
       { doc: "Blood tests and CT", finding: "Normal thyroid, B12, sodium; no infarct", meaning: "Reversible medical and vascular causes are less likely." },
       { doc: "Second interview", finding: "Passive death wish, guilt about her husband", meaning: "Risk needs a plan today, and guilt is a target for therapy." },
     ],
@@ -265,7 +265,7 @@ export const CASES_A: CaseFile[] = [
       { id: "c1", doc: "rx", ok: true, text: "Three weeks into sertraline: very energetic, talkative, sleeping 4 to 5 hours and feeling fine", why: "A switch into hypomania on an antidepressant is a strong pointer to bipolar disorder." },
       { id: "c2", doc: "fam", ok: true, text: "Yearly spells of a few days with little sleep, fast talk and online buying", why: "Recurrent hypomanic spells described by someone who knows her well." },
       { id: "c3", doc: "work", ok: true, text: "Noticed by her team lead, but she kept coming to work every day", why: "Observable change without marked impairment is what separates hypomania from mania." },
-      { id: "c4", doc: "fam", ok: true, text: "A maternal uncle admitted twice with highs and lows", why: "A first-degree or close family history of bipolar disorder raises the likelihood." },
+      { id: "c4", doc: "fam", ok: true, text: "A maternal uncle admitted twice with highs and lows", why: "A family history of bipolar disorder raises the likelihood." },
       { id: "c5", doc: "opd", ok: false, text: "Oversleeping and eating more during the low", why: "Atypical features are common in bipolar depression, but they also occur in unipolar depression, so they do not decide it." },
       { id: "c6", doc: "lab", ok: false, text: "Vitamin D is low", why: "Common and worth treating, but it does not explain hypomanic spells." },
       { id: "c7", doc: "old", ok: false, text: "College counsellor saw exam anxiety at 20", why: "A brief stress reaction, not part of the mood pattern." },
@@ -281,7 +281,7 @@ export const CASES_A: CaseFile[] = [
     formulation: [
       "Predisposing: family history of bipolar disorder in her uncle.",
       "Precipitating: unclear for this episode; seasonal pattern worth checking.",
-      "Perpetuating: highs that feel good and are not seen as illness, stopping treatment on her own, irregular sleep from night work.",
+      "Perpetuating: highs that feel good and are not seen as illness, stopping treatment on her own, irregular sleep.",
       "Protective: insight into the lows, a supportive mother and friend, steady work.",
       "Presenting: a third depressive episode with hidden hypomanic spells.",
     ],
@@ -381,7 +381,7 @@ export const CASES_A: CaseFile[] = [
     plan: [
       "Tell the surgical team and the psychiatrist now: likely alcohol withdrawal delirium; ask about withdrawal treatment and thiamine.",
       "Reorientation, a clock and calendar, glasses and family presence; keep the same nurse where possible.",
-      "Explain to the son why the true history matters for safety, and that the clinical record is confidential.",
+      "Explain to the son that the true history must be recorded because it guides safe treatment; it cannot be left out, and records are shared only as the law and his father's consent allow.",
       "Once clear, assess dependence and motivation, and plan a brief intervention and follow up for drinking.",
     ],
     errors: [
@@ -442,7 +442,7 @@ export const CASES_A: CaseFile[] = [
     options: [
       { id: "pgd", label: "Prolonged grief disorder after her sister's death", why: "Right. More than a year after the death, she has daily intense longing and preoccupation, emotional pain, a sense that part of her died, avoidance of reminders and difficulty engaging with life, beyond what her family and culture expect, with an impact on work." },
       { id: "mdd", label: "Major depressive disorder triggered by bereavement", why: "Her low mood is centred on the loss, with intact self-worth, near normal sleep and appetite, and a mild depression score. Depression should still be watched for, as the two can coexist." },
-      { id: "ptsd", label: "Post-traumatic stress disorder after the accident", why: "She did not witness the accident, and there are no intrusive memories of a trauma, nightmares or hyperarousal. Avoidance here is of reminders of her sister, which fits grief." },
+      { id: "ptsd", label: "Post-traumatic stress disorder after the accident", why: "Learning of her sister's sudden death can count as a trauma, but she has no intrusive memories of the event, nightmares or hyperarousal. Her avoidance is of reminders of her sister, which fits grief." },
       { id: "normal", label: "Normal grief that needs only time and support", why: "Typical grief eases over months. Daily intense longing at eighteen months with impaired work, beyond what her family's own course and rituals suggest, is more than expected." },
       { id: "psy", label: "A psychotic illness with grief-related voices", why: "Hearing a loved one call as you fall asleep is common in bereavement and not a sign of psychosis." },
     ],

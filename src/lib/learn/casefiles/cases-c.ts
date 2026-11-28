@@ -268,7 +268,7 @@ export const CASES_C: CaseFile[] = [
     plan: [
       "Share the full picture with the psychiatrist and neurologist, who confirm the diagnosis and review the antidepressants.",
       "Explain the illness to his wife and children with care: a brain disease, not bad character.",
-      "Protect money and work: with legal advice, plan for decisions about finances and a nominated representative while he can still take part.",
+      "Protect money and work: with legal advice, plan a power of attorney for finances and, for care, an advance directive and nominated representative while he can still take part.",
       "Caregiver support for his wife, and strategies for eating and social situations.",
     ],
     errors: [

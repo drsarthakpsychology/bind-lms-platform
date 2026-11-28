@@ -460,7 +460,7 @@ export const CASES_B: CaseFile[] = [
     ],
     plan: [
       "Explain the diagnosis with the neurologist in positive terms: real, common, not faking, and treatable.",
-      "Raise with the psychiatrist and neurologist whether the antiepileptics are still needed.",
+      "Raise with the psychiatrist and neurologist whether the antiepileptics are still needed, especially valproate in a young woman due to marry.",
       "Therapy for the attacks: noticing early warning feelings and using grounding; then the stresses behind them.",
       "With her consent, help her think through the marriage and her own voice in it; involve the brother.",
       "Teach the hostel what to do during an attack, and address the 'faking' talk.",
