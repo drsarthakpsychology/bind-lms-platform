@@ -7,8 +7,9 @@ import { ANXIETY_1 } from "./anxiety-1";
 import { OCD_1 } from "./ocd-1";
 import { TRAUMA_1 } from "./trauma-1";
 import { PSYCHOSIS_1 } from "./psychosis-1";
+import { PERSONALITY_1 } from "./personality-1";
 
-const SOURCES: Record<string, Src>[] = [MOOD_1, MOOD_2, MOOD_3, ANXIETY_1, OCD_1, TRAUMA_1, PSYCHOSIS_1];
+const SOURCES: Record<string, Src>[] = [MOOD_1, MOOD_2, MOOD_3, ANXIETY_1, OCD_1, TRAUMA_1, PSYCHOSIS_1, PERSONALITY_1];
 
 /** Every written work-up, by case id. */
 export const WORKUPS: Record<string, Workup> = Object.fromEntries(SOURCES.flatMap((s) => Object.entries(s)).map(([id, src]) => [id, wk(src)]));
