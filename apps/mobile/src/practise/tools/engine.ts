@@ -139,7 +139,17 @@ type Dilemma = { id: string; tag: string; setting: string; vignette: string; opt
 type QuizItem = { id: string; prompt: string; options: string[]; correct: number; rationale: string };
 type Ood = { id: string; vignette: string; options: { option: string; label: string }[]; correct: string; reasoning: string };
 type Landmark = { id: string; title: string; domain: string; story: string; believedThen: string; understandNow: string; quiz: { question: string; options: string[]; correct: number; rationale: string }[] };
-type Osce = { id: string; title: string; task: string; duration_seconds: number; checklist: { item: string; weight: number }[]; global_rating?: { label: string; max: number } };
+type Osce = { id: string; title: string; task: string; duration_seconds: number; checklist: { item: string; weight: number }[]; global_rating?: { label: string; max: number }; role?: string; role_brief?: string; model_points?: string[]; setting?: string; cues?: { ask: string; says: string }[]; walk?: { step: string; say: string }[] };
+
+/** After an OSCE station: the role player's side and a strong performance (newer servers send these; older ones do not). */
+export function osceDebrief(s: Osce): { title: string; body: string }[] {
+  const out: { title: string; body: string }[] = [];
+  const side = [s.role_brief ?? "", ...(Array.isArray(s.cues) ? s.cues.map((c) => `When asked: ${c.ask}\n${c.says}`) : [])].filter(Boolean);
+  if (side.length) out.push({ title: s.role === "relative" ? "The relative's side" : s.role === "colleague" ? "Your colleague's side" : s.role === "examiner" ? "What the examiner was looking for" : "The patient's side", body: side.join("\n\n") });
+  const strong = [...(Array.isArray(s.walk) ? s.walk.map((w, i) => `${i + 1}. ${w.step}\n${w.say}`) : []), ...(Array.isArray(s.model_points) ? s.model_points : [])].filter(Boolean);
+  if (strong.length) out.push({ title: "A strong station, step by step", body: strong.join("\n\n") });
+  return out;
+}
 type Clinic = { id: string; topic: string; line: string; diagnosis: string; expertDifferential: string[]; expertNext: string; lesson: string; objective: string };
 type Form = { id: string; title: string; prompt: string; hint?: string; modelNarrative: string; factors: { id: string; text: string; bucket: string }[] };
 type Drill = { id: string; skill: string; scenario: string; weakLine: string; strongLine: string; why: string };
@@ -278,10 +288,11 @@ function osce(d: Record<string, unknown>): Def[] {
     title: s.title,
     line: `${Math.round(s.duration_seconds / 60)} minutes`,
     setting: "OSCE station",
-    intro: s.task,
+    intro: s.setting ? `${s.setting}\n\n${s.task}` : s.task,
     steps: [
       { pub: { n: 0, kind: "checklist" as const, ask: "Say it out loud as if the patient is in front of you. Then tick what you covered.", items: s.checklist.map((c) => c.item), seconds: s.duration_seconds }, right: s.checklist.map((_, i) => i), weights: s.checklist.map((c) => c.weight), why: "Examiners give the most marks for the items worth two.", item: s.id },
       { pub: { n: 1, kind: "rate" as const, ask: "Now your overall call on how it went.", label: s.global_rating?.label ?? "Overall competence", max: s.global_rating?.max ?? 5 }, right: [], why: "", item: s.id, selfCheck: true, raw: { title: s.title, checklist: s.checklist } },
+      ...osceDebrief(s).map((r, i) => ({ pub: { n: 2 + i, kind: "read" as const, title: r.title, body: r.body }, right: [], why: "" })),
     ],
     takeaway: "Ask the hard questions plainly, then make a plan you can act on today.",
   }));

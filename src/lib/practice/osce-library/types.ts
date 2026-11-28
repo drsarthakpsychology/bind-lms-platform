@@ -26,6 +26,10 @@ export interface LibStation {
   gr: string;
   /** minutes, default 7 */
   min?: number;
+  /** full station brief (newer stations): the setting, the hidden cues, and a model walk-through */
+  set?: string;
+  cues?: Array<[string, string]>;
+  walk?: Array<[string, string]>;
 }
 
 export function buildStation(a: LibStation): OsceStation {
@@ -39,6 +43,9 @@ export function buildStation(a: LibStation): OsceStation {
     role: a.role,
     role_brief: a.brief,
     model_points: a.model,
+    ...(a.set ? { setting: a.set } : {}),
+    ...(a.cues?.length ? { cues: a.cues.map(([ask, says]) => ({ ask, says })) } : {}),
+    ...(a.walk?.length ? { walk: a.walk.map(([step, say]) => ({ step, say })) } : {}),
     tags: { topic: a.topic, difficulty: a.lv, objective: a.obj, exams: a.ex, module: a.mod },
   };
 }

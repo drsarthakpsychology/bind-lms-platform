@@ -15,6 +15,7 @@ import { OSCE_BATCH_12 } from "./batch-12";
 import { OSCE_BATCH_13 } from "./batch-13";
 import { OSCE_BATCH_14 } from "./batch-14";
 import { OSCE_BATCH_15 } from "./batch-15";
+import { OSCE_BATCH_16 } from "./batch-16";
 
 export const OSCE_LIBRARY_AUTHORED: LibStation[] = [
   ...OSCE_BATCH_01,
@@ -32,6 +33,7 @@ export const OSCE_LIBRARY_AUTHORED: LibStation[] = [
   ...OSCE_BATCH_13,
   ...OSCE_BATCH_14,
   ...OSCE_BATCH_15,
+  ...OSCE_BATCH_16,
 ];
 
 export const OSCE_LIBRARY = OSCE_LIBRARY_AUTHORED.map(buildStation);
