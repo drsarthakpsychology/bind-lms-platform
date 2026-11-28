@@ -104,8 +104,13 @@ function htmlToText(html: string): string {
 export type CampaignSendResult = {
   error: string | null;
   sent: number;
+  /** Real failures only (not waiting, not already sent). */
   failed: number;
-  results: Array<{ email: string; ok: boolean; reason?: string }>;
+  /** Over today's allowance: saved, they go out after the daily reset. */
+  waiting?: number;
+  /** Already had this email (same subject) in the last 24 hours. */
+  alreadySent?: number;
+  results: Array<{ email: string; ok: boolean; reason?: string; outcome?: "sent" | "queued" | "failed" | "skipped" }>;
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -162,16 +167,18 @@ export async function sendCampaignEmail(input: {
     (t) => (design ? personal(t.email, names.get(t.email) ?? null, subject, design) : { subject, text, html }),
   );
   if (report.error) return { error: report.error, sent: report.sent.length, failed: report.failed.length, results: [] };
-  const results: Array<{ email: string; ok: boolean; reason?: string }> = (report.byEmail ?? []).map((b) =>
+  const results: CampaignSendResult["results"] = (report.byEmail ?? []).map((b) =>
     b.outcome === "sent"
-      ? { email: b.email, ok: true }
-      : { email: b.email, ok: false, reason: b.outcome === "queued" ? "Waiting: over today's sending limit. It goes out automatically after the daily reset." : b.reason },
+      ? { email: b.email, ok: true, outcome: "sent" }
+      : { email: b.email, ok: false, outcome: b.outcome, reason: b.outcome === "queued" ? "Waiting for tomorrow's allowance. It goes out automatically." : b.reason },
   );
   const sent = report.sent.length;
-  const failed = report.failed.length + report.queued.length;
+  const failed = report.failed.length;
+  const waiting = report.queued.length;
+  const alreadySent = report.skipped?.length ?? 0;
 
   revalidatePath("/admin/emails");
-  return { error: null, sent, failed, results };
+  return { error: null, sent, failed, waiting, alreadySent, results };
 }
 
 /** Send the current compose to the admin's own inbox for a visual check. */

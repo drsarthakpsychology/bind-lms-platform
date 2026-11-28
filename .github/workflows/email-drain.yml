@@ -16,7 +16,8 @@ concurrency:
 jobs:
   drain:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # One retry: 2 x 320 s + 10 s stays inside the job limit.
+    timeout-minutes: 13
     steps:
       - name: Send the waiting emails
         env:
@@ -28,7 +29,7 @@ jobs:
             [ -n "${!n:-}" ] || { echo "::error::GitHub secret $n is missing or empty."; exit 1; }
           done
           # -f: an error answer (401, 500 …) fails this run instead of being hidden.
-          curl -fsS --retry 2 --retry-delay 10 --max-time 320 \
+          curl -fsS --retry 1 --retry-delay 10 --max-time 320 \
             -H "Authorization: Bearer ${CRON_SECRET}" \
             "${APP_URL%/}/api/internal/cron?task=drain-email-queues"
 

@@ -75,7 +75,7 @@ Live flag values are in `docs/FEATURES_STATUS.md`.
 | Infra snapshot | `infra-check.yml`, daily 00:12 | `?task=infra-snapshot` | Writes `infra_snapshots` for `/admin/infra` and prunes old snapshots (`?task=prune-logs` prunes `ai_usage_log`, but no workflow calls it) |
 | Alumni | `alumni-transition.yml`, daily 05:07 | `?task=alumni-transition` | Students of ended cohorts become alumni |
 | Reminders and releases | `reminders.yml`, daily 16:37 | `?task=send-reminders`, `?task=release-scheduled` | Reminders returns `not_configured` (not built). Release publishes scheduled modules |
-| Nightly backup | `backup.yml`, daily 03:17 | none (runs `pg_dump`) | Database dump to R2 `plms-backups`, prunes old dumps, emails on failure |
+| Nightly backup | `backup.yml`, daily 03:17 | none (runs `pg_dump`) | Database dump to R2 `vibha-db-backups`, prunes old dumps, emails on failure |
 | Backup check | `verify-backup.yml`, Sun 04:17 | none | Restores the latest dump into a scratch Postgres and checks it |
 | Uptime | `uptime.yml`, 4 times a day | `GET /api/health` | Emails after two failures in a row |
 | CI | `ci.yml`, every push and pull request | none | `tsc`, lint, `vitest`, `next build` |

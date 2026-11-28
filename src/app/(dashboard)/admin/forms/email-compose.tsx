@@ -285,7 +285,8 @@ export function EmailCompose({
 function ReportView({ report }: { report: PersonalReport }) {
   const rows: Array<{ label: string; names: string[]; note?: string }> = [];
   if (report.sent.length) rows.push({ label: "Sent", names: report.sent });
-  if (report.queued.length) rows.push({ label: "Waiting", names: report.queued, note: "They go out with Send waiting emails once today's allowance is back." });
+  if (report.queued.length) rows.push({ label: "Waiting", names: report.queued, note: "Over today's allowance. They go out automatically tomorrow." });
+  if (report.skipped?.length) rows.push({ label: "Already sent", names: report.skipped.map((f) => `${f.name} (${f.reason})`) });
   if (report.failed.length) rows.push({ label: "Failed", names: report.failed.map((f) => `${f.name} (${f.reason})`) });
   if (report.noEmail.length) rows.push({ label: "No email", names: report.noEmail });
   return (

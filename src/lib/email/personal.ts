@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { sendResendEmail, logEmailSend } from "@/lib/auth/roster";
+import { sendResendEmail, logEmailSend, PREVIEW_GATE } from "@/lib/auth/roster";
+import { isPreviewSite } from "./drain-gate";
 import { dailyEmailLimit } from "@/lib/certificates/email-plan";
 import { emailConfigured, emailsSentToday } from "@/lib/certificates/server";
 import { explainFailure, isQuotaStop } from "./pace";
@@ -38,10 +39,12 @@ export type PersonalReport = {
   remainingToday: number;
   /** Queued emails could not be saved: they were not kept. */
   queueFailed: boolean;
-  /** Already had this same email in the last 24 hours: not sent again (also listed in failed with the reason). */
+  /** Already had this same email in the last 24 hours (sent, waiting or being sent): not sent again. */
   alreadySent?: string[];
+  /** Not sent on purpose, with the plain reason (already sent, already waiting, being sent by another send). Not failures. */
+  skipped?: Array<{ name: string; reason: string }>;
   /** The same outcomes by email address (for callers that list addresses). */
-  byEmail?: Array<{ email: string; outcome: "sent" | "queued" | "failed"; reason?: string }>;
+  byEmail?: Array<{ email: string; outcome: "sent" | "queued" | "failed" | "skipped"; reason?: string }>;
 };
 
 /**
@@ -72,7 +75,16 @@ export function composeFor(t: PersonalTarget, subject: string, body: string, des
 
 /** The repeat window: the same email to the same person within this time is not sent again. */
 export const REPEAT_WINDOW_MS = 24 * 3600_000;
-export const ALREADY_SENT = "Already sent: this person got this same email in the last 24 hours, so it was not sent again.";
+export const ALREADY_SENT = "Already sent today with this subject. Change the subject to send again.";
+export const ALREADY_WAITING = "Already waiting to go out (the same email is in the queue).";
+export const BEING_SENT = "Being sent by another send.";
+
+/** Why a person was skipped, from the status of the row that already holds this email. */
+export function skipReason(holderStatus: string | null | undefined): string {
+  if (holderStatus === "pending") return ALREADY_WAITING;
+  if (holderStatus === "sending") return BEING_SENT;
+  return ALREADY_SENT;
+}
 /** Statuses that mean "this person has (or is about to get) this email". */
 const HELD = ["pending", "sending", "sent", "delivered"];
 
@@ -85,15 +97,15 @@ const pairKey = (recipient: string, subject: string) => `${recipient.trim().toLo
  * asking, and all agree on the oldest (created_at, then id), so exactly one
  * run owns each email. Exported for tests.
  */
-export async function firstHolders(admin: SupabaseClient, templateId: string, mine: SavedRow[], now: Date = new Date()): Promise<Map<string, string> | null> {
+export async function firstHolders(admin: SupabaseClient, templateId: string, mine: SavedRow[], now: Date = new Date()): Promise<Map<string, { id: string; status: string }> | null> {
   const since = new Date(now.getTime() - REPEAT_WINDOW_MS).toISOString();
-  const out = new Map<string, { id: string; at: string }>();
+  const out = new Map<string, { id: string; at: string; status: string }>();
   const recips = [...new Set(mine.flatMap((r) => [r.recipient, r.recipient.toLowerCase()]))];
   const subjects = [...new Set(mine.map((r) => r.subject))];
   for (let i = 0; i < recips.length; i += 200) {
     const { data, error } = await admin
       .from("email_sends")
-      .select("id, recipient, subject, created_at")
+      .select("id, recipient, subject, created_at, status, retried_at")
       .eq("template_id", templateId)
       .in("status", HELD)
       .in("recipient", recips.slice(i, i + 200))
@@ -105,11 +117,13 @@ export async function firstHolders(admin: SupabaseClient, templateId: string, mi
       const k = pairKey(String(r.recipient), String(r.subject));
       const at = String(r.created_at ?? "");
       const id = String(r.id);
+      // Before the database step a claimed row stays "pending" with a mark: it is being sent.
+      const status = r.status === "pending" && r.retried_at ? "sending" : String(r.status);
       const cur = out.get(k);
-      if (!cur || at < cur.at || (at === cur.at && id < cur.id)) out.set(k, { id, at });
+      if (!cur || at < cur.at || (at === cur.at && id < cur.id)) out.set(k, { id, at, status });
     }
   }
-  return new Map([...out].map(([k, v]) => [k, v.id]));
+  return new Map([...out].map(([k, v]) => [k, { id: v.id, status: v.status }]));
 }
 
 /** The finished email for one person, when the caller composes it itself (the campaign composer). */
@@ -117,11 +131,11 @@ export type ComposeFn = (t: PersonalTarget & { email: string }) => { subject: st
 
 export async function sendPersonalEmails(admin: SupabaseClient, targets: PersonalTarget[], input: ComposeInput, compose?: ComposeFn): Promise<PersonalReport> {
   const make: ComposeFn = compose ?? ((t) => composeFor(t, input.subject, input.body, input.designed));
-  const empty: PersonalReport = { error: null, sent: [], queued: [], failed: [], noEmail: [], duplicates: 0, remainingToday: 0, queueFailed: false, alreadySent: [] };
+  const empty: PersonalReport = { error: null, sent: [], queued: [], failed: [], noEmail: [], duplicates: 0, remainingToday: 0, queueFailed: false, alreadySent: [], skipped: [] };
   if (!emailConfigured()) return { ...empty, error: "Email isn't set up on this site." };
   const sentToday = await emailsSentToday(admin);
   const plan = planPersonal(targets, { limit: dailyEmailLimit(), sentToday });
-  const report: PersonalReport = { ...empty, alreadySent: [], byEmail: [], noEmail: plan.noEmail.map((t) => String(t.name ?? "").trim() || "No name"), duplicates: plan.duplicates, remainingToday: plan.remaining };
+  const report: PersonalReport = { ...empty, alreadySent: [], skipped: [], byEmail: [], noEmail: plan.noEmail.map((t) => String(t.name ?? "").trim() || "No name"), duplicates: plan.duplicates, remainingToday: plan.remaining };
 
   // Addresses that bounced or marked us as spam recently are skipped.
   const blocked = await suppressedAddresses(admin, [...plan.send, ...plan.queue].map((t) => t.email));
@@ -135,6 +149,31 @@ export async function sendPersonalEmails(admin: SupabaseClient, targets: Persona
   const nowList = plan.send.filter((t) => !skip(t));
   const laterList = plan.queue.filter((t) => !skip(t));
   if (!nowList.length && !laterList.length) return report;
+
+  // A preview site may share the live database: it saves nothing (so the live
+  // site's nightly drain can never email these people) and sends only to the
+  // approved test address. Skipped sends are never shown as failures.
+  if (isPreviewSite()) {
+    for (const t of [...nowList, ...laterList]) {
+      const label = nameOf(t, t.email);
+      const m = make(t);
+      // The sender itself refuses anyone but the approved test address here.
+      const res = await sendResendEmail(t.email, m.subject, m.text, m.html);
+      if (res.ok) {
+        report.sent.push(label);
+        report.byEmail!.push({ email: t.email, outcome: "sent" });
+      } else if (res.error === PREVIEW_GATE) {
+        report.skipped!.push({ name: label, reason: PREVIEW_GATE });
+        report.byEmail!.push({ email: t.email, outcome: "skipped", reason: PREVIEW_GATE });
+        continue;
+      } else {
+        report.failed.push({ name: label, reason: res.error ?? "Send failed." });
+        report.byEmail!.push({ email: t.email, outcome: "failed", reason: res.error ?? "Send failed." });
+      }
+      await logEmailSend(admin, { recipient: t.email, name: String(t.name ?? "").trim() || null, subject: m.subject, templateId: input.templateId, status: res.ok ? "sent" : "failed", errorReason: res.ok ? null : (res.error ?? "Send failed."), sentAt: res.ok ? new Date().toISOString() : null, sentBy: input.sentBy, providerId: res.id ?? null, bodyText: m.text, html: m.html }).catch(() => {});
+    }
+    return report;
+  }
 
   // 1. Save every email as waiting first.
   type Item = { t: PersonalTarget & { email: string }; row: SavedRow & { name: string | null; template_id: string; status: string; sent_by: string; body_text: string; html: string }; now: boolean };
@@ -157,11 +196,12 @@ export async function sendPersonalEmails(admin: SupabaseClient, targets: Persona
   const dropped: string[] = [];
   for (const x of items) {
     const owner = holders?.get(pairKey(x.row.recipient, x.row.subject));
-    if (holders && owner && owner !== x.row.id) {
+    if (holders && owner && owner.id !== x.row.id) {
       dropped.push(x.row.id);
+      const reason = skipReason(owner.status);
       report.alreadySent!.push(nameOf(x.t, x.t.email));
-      report.failed.push({ name: nameOf(x.t, x.t.email), reason: ALREADY_SENT });
-      report.byEmail!.push({ email: x.t.email, outcome: "failed", reason: ALREADY_SENT });
+      report.skipped!.push({ name: nameOf(x.t, x.t.email), reason });
+      report.byEmail!.push({ email: x.t.email, outcome: "skipped", reason });
     } else mine.push(x);
   }
   if (dropped.length) await admin.from("email_sends").delete().in("id", dropped);
@@ -177,9 +217,15 @@ export async function sendPersonalEmails(admin: SupabaseClient, targets: Persona
     }
     const claim = await claimRow(admin, "email_sends", x.row.id, null);
     if (!claim.claimed) {
-      // Another run took it (or the claim could not be made): it stays with that run / waiting.
-      report.queued.push(label);
-      report.byEmail!.push({ email: x.t.email, outcome: "queued" });
+      if (claim.error) {
+        // The claim could not be made: it stays waiting and goes out later.
+        report.queued.push(label);
+        report.byEmail!.push({ email: x.t.email, outcome: "queued" });
+      } else {
+        // Another run (the nightly send, or another admin) already took it.
+        report.skipped!.push({ name: label, reason: BEING_SENT });
+        report.byEmail!.push({ email: x.t.email, outcome: "skipped", reason: BEING_SENT });
+      }
       continue;
     }
     const res = await sendResendEmail(x.row.recipient, x.row.subject, x.row.body_text, x.row.html, undefined, { idempotencyKey: rowSendKey("email_sends", x.row.id) });

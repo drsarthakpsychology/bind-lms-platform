@@ -17,7 +17,7 @@ On 2026-11-14 `materials` held 1 object and `submissions` held 0. Storage polici
 | Bucket | Holds | Written by | Read by |
 |---|---|---|---|
 | `plms-videos` (value of `R2_BUCKET_NAME` in production) | `lessons/<courseId>/source/*` original uploads; `lessons/<lessonId>/hls/*` HLS playlists and chunks; credential PDFs and badge images; certificate signature images; `voice/*.mp3` text to speech cache | Admin browser uploads (presigned PUT), `scripts/publish-lecture.ts`, `src/lib/achievements/storage.ts`, `src/lib/voice/synthesize.ts` | Stream proxy (server side). Credential downloads use a 1 hour presigned GET URL (`credentialDownloadUrl`), the one place a browser talks to R2 directly |
-| `plms-backups` | Nightly database dumps (`daily/`, `monthly/`) and the uptime failure counter | `.github/workflows/backup.yml`, `uptime.yml` | `verify-backup.yml`, `scripts/restore.ts`, `scripts/verify-backup.ts` |
+| `vibha-db-backups` | Nightly database dumps (`db/<day>.dump.gz`, 30 daily + 12 monthly kept) and the uptime failure counter | `.github/workflows/backup.yml`, `uptime.yml` | `verify-backup.yml`, `scripts/restore.ts`, `scripts/verify-backup.ts` |
 | `vibha-books-private` | Book files for the library | The owner, by hand in the Cloudflare dashboard | Nothing in the app code reads it yet |
 
 R2 keys: `CLOUDFLARE_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` (app, Vercel production only). GitHub Actions use their own secrets (`R2_ACCOUNT_ID`, `R2_BACKUP_BUCKET` and the key pair).

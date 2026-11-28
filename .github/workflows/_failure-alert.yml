@@ -37,8 +37,11 @@ jobs:
           body=$(jq -n --arg from "$FROM" --arg to "$ALERT_EMAIL" --arg subject "VIBHA: $WHAT" \
             --arg text "$WHAT. Open this page to see what went wrong: $RUN_URL" \
             '{from: $from, to: [$to], subject: $subject, text: $text}')
+          # Same key for this alert of this run: a retry never sends a second copy.
+          KEY="gh-alert/${GITHUB_RUN_ID}/${GITHUB_RUN_ATTEMPT}/$(printf '%s' "$WHAT" | sha256sum | cut -c1-16)"
           curl -fsS --retry 2 --max-time 30 -X POST https://api.resend.com/emails \
             -H "Authorization: Bearer $RESEND_API_KEY" \
+            -H "Idempotency-Key: $KEY" \
             -H "Content-Type: application/json" \
             -d "$body" -o /dev/null
           echo "Alert sent."

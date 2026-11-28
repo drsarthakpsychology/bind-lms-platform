@@ -113,4 +113,4 @@ So check the objects, not the logs. On 2026-11-14 every table created by any fil
 
 ## Backups
 
-Nightly `pg_dump` to R2 bucket `plms-backups` (`.github/workflows/backup.yml`), weekly restore test (`verify-backup.yml`), restore steps in `docs/RESTORE_RUNBOOK.md`. The Free plan has no point-in-time recovery.
+Nightly `pg_dump` (PostgreSQL 17, custom format, gzipped as `db/<day>.dump.gz`) to R2 bucket `vibha-db-backups` (`.github/workflows/backup.yml`), weekly restore test (`verify-backup.yml`), restore steps in `docs/RESTORE_RUNBOOK.md`. The Free plan has no point-in-time recovery.

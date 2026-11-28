@@ -8,6 +8,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/achievements/storage", () => ({ putCredentialAsset: vi.fn(), credentialDownloadUrl: vi.fn(async () => "https://files.example/x") }));
 vi.mock("@/lib/media/r2", () => ({ getObjectBufferR2: vi.fn(async () => null) }));
 vi.mock("@/lib/auth/roster", () => ({
+  PREVIEW_GATE: "Not sent: this is a preview site, so email only goes to the approved test address.",
   sendResendEmail: send,
   logEmailSend: vi.fn(async (admin: { from: (t: string) => { insert: (r: unknown) => unknown } }, log: { recipient: string; status: string; errorReason?: string | null; templateId?: string }) => {
     await admin.from("email_sends").insert({ recipient: log.recipient, status: log.status, error_reason: log.errorReason ?? null, template_id: log.templateId ?? null, subject: "x" });
@@ -15,9 +16,9 @@ vi.mock("@/lib/auth/roster", () => ({
 }));
 
 import { BEFORE_EMAIL_STEP, fakeDb, type FakeDb } from "@/lib/certificates/fake-db";
-import { drainEmailQueue } from "@/lib/certificates/server";
+import { deliverEmails, drainEmailQueue } from "@/lib/certificates/server";
 import { CLAIM_STALE_MS, resetClaimMode, rowSendKey } from "./claim";
-import { ALREADY_SENT, sendPersonalEmails, sendWaitingPersonal } from "./personal";
+import { ALREADY_SENT, ALREADY_WAITING, BEING_SENT, sendPersonalEmails, sendWaitingPersonal } from "./personal";
 import { SKIPPED_BOUNCED } from "./suppress";
 
 const as = (db: FakeDb) => db as never;
@@ -148,8 +149,40 @@ describe("Send a group email (website composers and the phone app)", () => {
     expect(send).not.toHaveBeenCalled();
     expect(again.sent).toEqual([]);
     expect(again.alreadySent).toEqual(["Aanya", "Dev"]);
-    expect(again.failed[0].reason).toBe(ALREADY_SENT);
+    // Not a failure: shown as "Already sent", with how to send again.
+    expect(again.failed).toEqual([]);
+    expect(again.skipped?.[0].reason).toBe(ALREADY_SENT);
+    expect(ALREADY_SENT).toMatch(/Change the subject/);
     expect(db.tables.email_sends).toHaveLength(2);
+  });
+
+  it("someone whose same email is still waiting is told it is already waiting", async () => {
+    vi.stubEnv("RESEND_DAILY_LIMIT", "1");
+    const db = fakeDb({ email_sends: [] });
+    await sendPersonalEmails(as(db), targets, input); // Dev waits
+    vi.stubEnv("RESEND_DAILY_LIMIT", "100");
+    const again = await sendPersonalEmails(as(db), targets.slice(1), input);
+    expect(again.skipped).toEqual([{ name: "Dev", reason: ALREADY_WAITING }]);
+  });
+
+  it("someone whose same email another send is sending right now is told so", async () => {
+    const db = fakeDb({ email_sends: [{ id: "0", recipient: "a@x.co", subject: "Hello Aanya", template_id: "form:f1", status: "sending", claimed_at: old(1000), created_at: old(2000) }] });
+    const r = await sendPersonalEmails(as(db), targets.slice(0, 1), input);
+    expect(send).not.toHaveBeenCalled();
+    expect(r.skipped).toEqual([{ name: "Aanya", reason: BEING_SENT }]);
+  });
+
+  it("on a preview site nothing is saved (the live nightly send can never email these people) and skips are not failures", async () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("RESEND_DAILY_LIMIT", "1");
+    send.mockResolvedValue({ ok: false, error: "Not sent: this is a preview site, so email only goes to the approved test address." });
+    const db = fakeDb({ email_sends: [] });
+    const r = await sendPersonalEmails(as(db), targets, input);
+    expect(db.tables.email_sends).toHaveLength(0);
+    expect(r.queued).toEqual([]);
+    expect(r.failed).toEqual([]);
+    expect(r.skipped?.map((x) => x.name)).toEqual(["Aanya", "Dev"]);
+    vi.stubEnv("VERCEL_ENV", "");
   });
 
   it("a different subject is a different email and goes out", async () => {
@@ -216,5 +249,18 @@ describe.each(modes)("Certificate email queue (%s)", (_label, opts) => {
     expect(db.tables.certificate_email_queue[0].status).toBe("queued");
     expect(db.tables.certificate_email_queue[0].sent_at ?? null).toBeNull();
     expect((send.mock.calls[0][5] as { idempotencyKey: string }).idempotencyKey).toBe(rowSendKey("certificate_email_queue", "q1"));
+  });
+});
+
+describe("certificate emails on a preview site", () => {
+  it("never queue real addresses (the live nightly send would email them)", async () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("RESEND_DAILY_LIMIT", "0");
+    const db = fakeDb({ certificate_email_queue: [], email_sends: [], credentials: [] });
+    const info = new Map([["VB-1", { title: "T", kind: "completion" as const, expiresOn: null }]]);
+    const r = await deliverEmails(as(db), [{ credentialId: "VB-1", email: "a@x.co", name: "Aanya", userId: "u1" }], info, null);
+    expect(db.tables.certificate_email_queue).toHaveLength(0);
+    expect(r.queued).toEqual([]);
+    vi.stubEnv("VERCEL_ENV", "");
   });
 });

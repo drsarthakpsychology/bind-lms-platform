@@ -181,7 +181,7 @@ export async function formAnswers(
 }
 
 export function reportOut(r: PersonalReport): PersonalEmailReport {
-  return { sent: r.sent, queued: r.queued, failed: r.failed, noEmail: r.noEmail, duplicates: r.duplicates, remainingToday: r.remainingToday, queueFailed: r.queueFailed };
+  return { sent: r.sent, queued: r.queued, failed: r.failed, noEmail: r.noEmail, duplicates: r.duplicates, remainingToday: r.remainingToday, queueFailed: r.queueFailed, skipped: r.skipped ?? [] };
 }
 
 /** `?cursor=` as a start index. */

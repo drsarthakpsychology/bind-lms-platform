@@ -2,23 +2,29 @@
 /**
  * restore — restore a backup dump into a target database.
  *
- *   npm run restore -- <dumpfile.dump> [--target <db-url>]
+ *   npm run restore -- <dumpfile.dump.gz | dumpfile.dump> [--target <db-url>]
+ *
+ * Nightly backups are db/<day>.dump.gz (custom format, gzipped): a .gz file is
+ * unpacked to a temporary .dump first. Needs PostgreSQL 17 tools (the live
+ * database is 17), or Docker.
  *
  * Confirmation prompt names the target so you can't accidentally restore over
  * production. Requires `pg_restore` (or docker) — prints install instructions
  * if missing.
  *
  * Usage:
- *   npm run restore -- ./db/2026-08-01.dump
- *   npm run restore -- ./db/2026-08-01.dump --target postgresql://...
+ *   npm run restore -- ./db/2026-11-28.dump.gz
+ *   npm run restore -- ./db/2026-11-28.dump.gz --target postgresql://...
  */
 
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { gunzipSync } from "node:zlib";
 
 const args = process.argv.slice(2);
-const dump = resolve(args.find((a) => !a.startsWith("-")) ?? "");
+const given = resolve(args.find((a) => !a.startsWith("-")) ?? "");
 const targetIdx = args.indexOf("--target");
 const target = targetIdx >= 0 ? args[targetIdx + 1] ?? "" : process.env.SUPABASE_DB_URL ?? "";
 
@@ -26,10 +32,21 @@ function red(s: string) {
   return `\x1b[31m${s}\x1b[0m`;
 }
 
-if (!dump || !existsSync(dump)) {
-  console.error("Usage: npm run restore -- <dumpfile.dump> [--target <db-url>]");
+if (!given || !existsSync(given)) {
+  console.error("Usage: npm run restore -- <dumpfile.dump.gz> [--target <db-url>]");
   process.exit(1);
 }
+// pg_restore cannot read gzip: unpack a .gz backup to a temporary .dump.
+let tmp: string | null = null;
+let dump = given;
+if (given.endsWith(".gz")) {
+  tmp = mkdtempSync(join(tmpdir(), "vibha-restore-"));
+  dump = join(tmp, "db.dump");
+  writeFileSync(dump, gunzipSync(readFileSync(given)));
+}
+const cleanup = () => {
+  if (tmp) rmSync(tmp, { recursive: true, force: true });
+};
 if (!target) {
   console.error("No target database. Pass --target <db-url> or set SUPABASE_DB_URL.");
   process.exit(1);
@@ -37,7 +54,7 @@ if (!target) {
 
 // Show which target we're about to wipe (safety).
 console.log("\n" + red("⚠️  DESTRUCTIVE ACTION"));
-console.log(`  Restoring: ${dump}`);
+console.log(`  Restoring: ${given}`);
 console.log(`  Target DB: ${target.split("@")[1] ?? target}`);
 console.log("  This REPLACES the target database contents.\n");
 
@@ -48,6 +65,7 @@ process.stdin.once("data", (buf) => {
   const answer = buf.toString().trim();
   if (answer !== "YES") {
     console.log("Aborted.");
+    cleanup();
     process.exit(0);
   }
 
@@ -80,7 +98,7 @@ process.stdin.once("data", (buf) => {
       [
         "run", "--rm", "-v", `${resolve(dump)}:/tmp/db.dump`,
         "-e", `PGPASSWORD=${pass}`,
-        "postgres:16-alpine",
+        "postgres:17-alpine",
         "pg_restore", "-h", host, "-p", port, "-U", user, "-d", db,
         "--clean", "--if-exists", "--no-owner", "/tmp/db.dump",
       ],
@@ -88,6 +106,7 @@ process.stdin.once("data", (buf) => {
     );
     if (r.status !== 0) {
       console.error("Restore failed. See output above.");
+      cleanup();
       process.exit(r.status ?? 1);
     }
   } else {
@@ -98,10 +117,12 @@ process.stdin.once("data", (buf) => {
     );
     if (r.status !== 0) {
       console.error("Restore failed. See output above.");
+      cleanup();
       process.exit(r.status ?? 1);
     }
   }
 
+  cleanup();
   console.log("\n✅ Restore complete.");
   process.exit(0);
 });

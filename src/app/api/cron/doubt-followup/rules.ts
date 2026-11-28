@@ -1,3 +1,4 @@
+import { CLAIM_STALE_MS } from "@/lib/email/claim";
 /**
  * Doubt answered → notify the student (owner decision 2026-11-06):
  * an in-app notice straight away; ONE email only if that notice is still
@@ -55,8 +56,8 @@ export function answersNeedingNotice(
 export type EmailDecision = "wait" | "email" | "opened" | "done";
 
 /** What to do with one recorded notice right now. */
-/** A claim older than this was left by a run that died before finishing: the email may be tried again. */
-export const CLAIM_STALE_MS = 10 * 60_000;
+/** A claim older than this was left by a run that died before finishing (the one shared rule for every email claim). */
+export { CLAIM_STALE_MS };
 
 export function emailDecision(f: FollowupRow, openedAt: string | null, now: number): EmailDecision {
   if (f.emailed_at || f.email_status) return "done";

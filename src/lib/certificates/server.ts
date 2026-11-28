@@ -1,7 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { appUrl as liveAppUrl, cleanAppUrl } from "@/lib/app-url";
-import { logEmailSend, sendResendEmail } from "@/lib/auth/roster";
+import { logEmailSend, PREVIEW_GATE, sendResendEmail } from "@/lib/auth/roster";
+import { isPreviewSite } from "@/lib/email/drain-gate";
 import { explainFailure, isQuotaStop } from "@/lib/email/pace";
 import { claimRow, claimable, finishRow, recoverStuck, releaseRow, rowSendKey } from "@/lib/email/claim";
 import { SKIPPED_BOUNCED, suppressedAddresses } from "@/lib/email/suppress";
@@ -325,6 +326,12 @@ export async function deliverEmails(admin: SupabaseClient, targets: EmailTarget[
       report.failed.push({ name: t.name, reason: res.error ?? "Send failed." });
       await setEmailStatus(admin, t.credentialId, "failed");
     }
+  }
+  if (toQueue.length && isPreviewSite()) {
+    // A preview site may share the live database: never queue real addresses
+    // there (the live site's nightly send would email them).
+    for (const t of toQueue) report.failed.push({ name: t.name, reason: PREVIEW_GATE });
+    toQueue.length = 0;
   }
   if (toQueue.length) {
     const rows = toQueue.map((t) => ({ credential_id: t.credentialId, user_id: t.userId, recipient: t.email!, name: t.name, created_by: sentBy }));

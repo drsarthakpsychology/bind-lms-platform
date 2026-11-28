@@ -8,3 +8,8 @@ export function drainAllowed(env: Record<string, string | undefined> = process.e
   if (!env.RESEND_API_KEY) return { ok: false, why: "email is not set up" };
   return { ok: true };
 }
+
+/** A preview or development deployment (it may share the live database). */
+export function isPreviewSite(env: Record<string, string | undefined> = process.env): boolean {
+  return env.VERCEL_ENV === "preview" || env.VERCEL_ENV === "development";
+}

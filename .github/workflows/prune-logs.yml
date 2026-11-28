@@ -9,7 +9,8 @@ on:
 jobs:
   prune:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # 3 tries x 120 s + 20 s of waits stays inside the job limit.
+    timeout-minutes: 8
     steps:
       - name: Prune old log rows
         env:
