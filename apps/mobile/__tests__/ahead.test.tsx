@@ -88,7 +88,7 @@ describe("queued writes", () => {
   it("go out at once when online", async () => {
     mockPost.mockResolvedValue({ ok: 1 });
     await expect(W.queueWrite({ method: "POST", path: "/practise/records/blitz", body: { a: 1 } })).resolves.toEqual({ ok: 1 });
-    expect(mockPost).toHaveBeenCalledWith("/practise/records/blitz", { a: 1 });
+    expect(mockPost).toHaveBeenCalledWith("/practise/records/blitz", { a: 1, clientId: expect.any(String) });
   });
 
   it("wait while offline and are sent by themselves when the internet is back", async () => {
