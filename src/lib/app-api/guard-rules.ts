@@ -58,6 +58,34 @@ export function authFailureCode(error: { name?: string; status?: number; message
   return "unauthenticated";
 }
 
+/** What the website and the app show when Supabase could not check a password (busy, down, slow). */
+export const SIGN_IN_BUSY = "Sign-in is busy, try again in a minute.";
+
+/**
+ * Why a password sign-in failed.
+ *  - "wrong_password": Supabase's own "invalid_credentials" (or the older
+ *    code-less "Invalid login credentials"). The only case that tries the
+ *    admin's master password.
+ *  - "refused": any other refusal (access removed, email not confirmed, a bad
+ *    request). Shown as a wrong password too, so a removed account is never
+ *    revealed, but the master password is not tried.
+ *  - "busy": Auth rate limit, Auth down, a timeout or a dropped connection
+ *    (the same cases as authFailureCode). It used to read as a wrong password
+ *    and spent the shared master-password limit.
+ */
+export function signInFailure(error: { name?: string; status?: number; code?: string; message?: string } | null | undefined): "wrong_password" | "refused" | "busy" {
+  if (!error) return "wrong_password";
+  const status = typeof error.status === "number" ? error.status : 0;
+  const name = typeof error.name === "string" ? error.name : "";
+  if (status === 429) return "busy";
+  if (name === "AuthRetryableFetchError" || name === "AuthUnknownError" || status >= 500) return "busy";
+  if (error.code === "invalid_credentials") return "wrong_password";
+  if (!error.code && /invalid login credentials/i.test(error.message ?? "")) return "wrong_password";
+  // No status at all and not an Auth refusal: the request never got an answer.
+  if (!status && name !== "AuthApiError" && !error.code) return "busy";
+  return "refused";
+}
+
 /** Access has ended (students only; alumni keep read access for good). Same rule as getSession. */
 export function isExpired(expiresAt: string | null | undefined, role: string | undefined, now: number): boolean {
   if (!expiresAt) return false;

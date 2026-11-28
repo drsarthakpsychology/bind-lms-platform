@@ -1,0 +1,141 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+/**
+ * The website's login and logout actions: what a failed sign-in says, when the
+ * master password is tried, and that Log out ends this browser only.
+ */
+const h = vi.hoisted(() => ({
+  jar: new Map<string, string>(),
+  setCalls: [] as { name: string; value: string; maxAge?: number }[],
+  signIn: vi.fn(),
+  signOut: vi.fn(async (...args: unknown[]) => ({ error: null, args })),
+  user: { id: "u1" } as { id: string } | null,
+  updates: [] as { values: Record<string, unknown>; filters: [string, unknown][] }[],
+  master: vi.fn(async () => false),
+}));
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: (n: string) => (h.jar.has(n) ? { value: h.jar.get(n) } : undefined),
+    set: (name: string, value: string, o?: { maxAge?: number }) => {
+      h.jar.set(name, value);
+      h.setCalls.push({ name, value, maxAge: o?.maxAge });
+    },
+    delete: (n: string) => h.jar.delete(n),
+  }),
+  headers: async () => ({ get: () => "9.9.9.9" }),
+}));
+vi.mock("next/navigation", () => ({
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`);
+  },
+}));
+vi.mock("@/lib/rate-limit", () => ({ rateLimitResult: async () => "allowed" }));
+vi.mock("@/lib/rate-limit-fast", () => ({ rateLimitFast: () => true }));
+vi.mock("@/lib/auth/master-login", () => ({ tryMasterLogin: h.master }));
+vi.mock("react", async (orig) => ({ ...(await orig<typeof import("react")>()), cache: <T,>(f: T) => f }));
+vi.mock("@/lib/app-api/context", () => ({ appContext: () => null }));
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    auth: { signInWithPassword: h.signIn, signOut: h.signOut, getUser: async () => ({ data: { user: h.user } }) },
+    from: () => {
+      const q = {
+        values: {} as Record<string, unknown>,
+        filters: [] as [string, unknown][],
+        select: () => q,
+        single: async () => ({ data: { expires_at: null, role: "student" } }),
+        update(v: Record<string, unknown>) {
+          q.values = v;
+          h.updates.push(q);
+          return q;
+        },
+        eq(c: string, v: unknown) {
+          q.filters.push([c, v]);
+          return q;
+        },
+        then(ok: (r: { error: null }) => unknown) {
+          return Promise.resolve({ error: null }).then(ok);
+        },
+      };
+      return q;
+    },
+  }),
+}));
+
+import { login, logout } from "./actions";
+import { MASTER_COOKIE, SESSION_COOKIE, SESSION_COOKIE_MAX_AGE } from "./session";
+
+const form = (email = "asha@example.com", password = "mango river lamp") => {
+  const f = new FormData();
+  f.set("email", email);
+  f.set("password", password);
+  return f;
+};
+
+beforeEach(() => {
+  delete process.env.TURNSTILE_SECRET_KEY;
+  h.jar.clear();
+  h.setCalls = [];
+  h.updates = [];
+  h.user = { id: "u1" };
+  h.signOut.mockClear();
+  h.master.mockClear().mockResolvedValue(false);
+  h.signIn.mockReset().mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+});
+
+describe("login", () => {
+  it("a wrong password says so and tries the master password", async () => {
+    h.signIn.mockResolvedValue({ data: { user: null }, error: { name: "AuthApiError", status: 400, code: "invalid_credentials", message: "Invalid login credentials" } });
+    expect(await login({ error: null }, form())).toEqual({ error: "Incorrect email or password.", email: "asha@example.com" });
+    expect(h.master).toHaveBeenCalledTimes(1);
+  });
+
+  it("access removed reads as a wrong password and never tries the master password", async () => {
+    h.signIn.mockResolvedValue({ data: { user: null }, error: { name: "AuthApiError", status: 400, code: "user_banned", message: "User is banned" } });
+    expect((await login({ error: null }, form())).error).toBe("Incorrect email or password.");
+    expect(h.master).not.toHaveBeenCalled();
+  });
+
+  it("Auth busy, down or slow says busy and never spends the master-password limit", async () => {
+    for (const error of [
+      { name: "AuthApiError", status: 429, code: "over_request_rate_limit", message: "rate limit" },
+      { name: "AuthApiError", status: 503, message: "unavailable" },
+      { name: "AuthRetryableFetchError", status: 0, message: "aborted" },
+    ]) {
+      h.signIn.mockResolvedValueOnce({ data: { user: null }, error });
+      expect((await login({ error: null }, form())).error).toBe("Sign-in is busy, try again in a minute.");
+    }
+    expect(h.master).not.toHaveBeenCalled();
+  });
+
+  it("sets the one-browser cookie for as long as Supabase's own cookies and clears a master-visit mark", async () => {
+    h.jar.set(MASTER_COOKIE, "1");
+    await expect(login({ error: null }, form())).rejects.toThrow("REDIRECT /dashboard");
+    const set = h.setCalls.find((c) => c.name === SESSION_COOKIE);
+    expect(set?.maxAge).toBe(SESSION_COOKIE_MAX_AGE);
+    expect(SESSION_COOKIE_MAX_AGE).toBe(400 * 24 * 60 * 60);
+    expect(h.jar.has(MASTER_COOKIE)).toBe(false);
+  });
+});
+
+describe("logout", () => {
+  it("ends this browser only and clears the token only if it is still this browser's", async () => {
+    h.jar.set(SESSION_COOKIE, "tok-a");
+    await expect(logout()).rejects.toThrow("REDIRECT /login");
+    expect(h.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(h.updates).toHaveLength(1);
+    expect(h.updates[0].values).toEqual({ active_session_token: null });
+    expect(h.updates[0].filters).toEqual([["id", "u1"], ["active_session_token", "tok-a"]]);
+    expect(h.jar.has(SESSION_COOKIE)).toBe(false);
+  });
+
+  it("a master-password visit leaves the student's token alone", async () => {
+    h.jar.set(SESSION_COOKIE, "student-token");
+    h.jar.set(MASTER_COOKIE, "1");
+    await expect(logout()).rejects.toThrow("REDIRECT /login");
+    expect(h.updates).toHaveLength(0);
+    expect(h.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(h.jar.has(MASTER_COOKIE)).toBe(false);
+  });
+});

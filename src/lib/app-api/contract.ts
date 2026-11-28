@@ -286,7 +286,12 @@ export type SignInResult = { tokens: AuthTokens; me: Me; device: DeviceState };
 
 /** POST /auth/refresh */
 export type RefreshBody = { refreshToken: string };
-export type RefreshResult = { tokens: AuthTokens };
+/**
+ * `problem` (newer servers): the tokens were renewed but the account is paused
+ * ("account_blocked") or the account check could not be read ("server_error").
+ * Save the tokens either way: the old refresh token is already used up.
+ */
+export type RefreshResult = { tokens: AuthTokens; problem?: "account_blocked" | "server_error" };
 
 /** POST /auth/sign-out (bearer). Body is empty. */
 export type SignOutResult = { signedOut: true };

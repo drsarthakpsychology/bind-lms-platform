@@ -3,7 +3,8 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { SESSION_COOKIE } from "@/lib/auth/session";
+import { LOCAL_SIGN_OUT, MASTER_COOKIE, SESSION_COOKIE, SESSION_COOKIE_MAX_AGE } from "@/lib/auth/session";
+import { SIGN_IN_BUSY, signInFailure } from "@/lib/app-api/guard-rules";
 import { rateLimitResult } from "@/lib/rate-limit";
 import { rateLimitFast } from "@/lib/rate-limit-fast";
 import { tryMasterLogin } from "@/lib/auth/master-login";
@@ -79,8 +80,13 @@ export async function login(
   });
 
   if (error || !data.user) {
-    // The admin's master password opens any student account (logged).
-    if (await tryMasterLogin(email, password, ip)) redirect("/dashboard");
+    // Supabase busy, down or slow: say so, and keep the shared master-password
+    // limit for real attempts (every hiccup used to spend it).
+    const why = signInFailure(error);
+    if (why === "busy") return fail(SIGN_IN_BUSY);
+    // The admin's master password opens any student account (logged). Only on
+    // a real wrong password; other refusals (access removed) read the same.
+    if (why === "wrong_password" && (await tryMasterLogin(email, password, ip))) redirect("/dashboard");
     return fail("Incorrect email or password.");
   }
 
@@ -93,7 +99,7 @@ export async function login(
 
   // Alumni keep permanent read-only access (A10): expiry only gates students.
   if (profile?.expires_at && profile.role !== "alumni" && new Date(profile.expires_at).getTime() <= new Date().getTime()) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut(LOCAL_SIGN_OUT);
     return fail("This account's access has expired.");
   }
 
@@ -117,8 +123,12 @@ export async function login(
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 60, // 60 days: expires_at is the real gate, not this
+    // As long as Supabase's own sign-in cookies, so this one never runs out
+    // first and looks like "signed in elsewhere". expires_at is the real gate.
+    maxAge: SESSION_COOKIE_MAX_AGE,
   });
+  // A real sign-in in a browser the admin used with the master password.
+  cookieStore.delete(MASTER_COOKIE);
 
   // /dashboard is the front door: the single course view (or course grid).
   redirect("/dashboard");
@@ -126,21 +136,28 @@ export async function login(
 
 export async function logout(): Promise<void> {
   const supabase = await createClient();
+  const cookieStore = await cookies();
+  const mine = cookieStore.get(SESSION_COOKIE)?.value ?? null;
+  const master = Boolean(cookieStore.get(MASTER_COOKIE)?.value);
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (user) {
-    // Clear the DB-side token too, so the cookie we're about to delete
-    // couldn't be replayed even if someone kept a copy of it.
-    await supabase.from("profiles").update({ active_session_token: null }).eq("id", user.id);
+  // Clear the DB-side token too, so the cookie we're about to delete couldn't
+  // be replayed even if someone kept a copy of it. Only when it is still THIS
+  // browser's token (a newer sign-in elsewhere is left alone), and never for a
+  // master-password visit: that browser borrows the student's own token, and
+  // clearing it signed the student out.
+  if (user && mine && !master) {
+    await supabase.from("profiles").update({ active_session_token: null }).eq("id", user.id).eq("active_session_token", mine);
   }
 
-  await supabase.auth.signOut();
+  // This browser only: the student's phone app and other sign-ins stay.
+  await supabase.auth.signOut(LOCAL_SIGN_OUT);
 
-  const cookieStore = await cookies();
   cookieStore.delete(SESSION_COOKIE);
+  cookieStore.delete(MASTER_COOKIE);
 
   redirect("/login");
 }

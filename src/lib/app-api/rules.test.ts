@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accountProblem, authFailureCode, bearerToken, isExpired, jwtExpired } from "./guard-rules";
+import { accountProblem, authFailureCode, bearerToken, isExpired, jwtExpired, signInFailure } from "./guard-rules";
 import { countRecentChanges, DEVICE_ID_RE, isExempt, nextChangeAt } from "./device-rules";
 import { buildConfig, compareVersions, latestVersion, minSupportedVersion, tooOld } from "./config";
 import { toAppTarget } from "./target";
@@ -140,6 +140,25 @@ describe("answer shape", () => {
   });
   it("has a status and a message for every code", () => {
     expect(Object.keys(STATUS).sort()).toEqual(Object.keys(MESSAGE).sort());
+  });
+});
+
+describe("signInFailure", () => {
+  it("only Supabase's invalid_credentials answer is a wrong password", () => {
+    expect(signInFailure({ name: "AuthApiError", status: 400, code: "invalid_credentials", message: "Invalid login credentials" })).toBe("wrong_password");
+    expect(signInFailure({ name: "AuthApiError", status: 400, message: "Invalid login credentials" })).toBe("wrong_password");
+  });
+  it("rate limits, outages and timeouts are busy, never a wrong password", () => {
+    expect(signInFailure({ name: "AuthApiError", status: 429, code: "over_request_rate_limit", message: "Request rate limit reached" })).toBe("busy");
+    expect(signInFailure({ name: "AuthApiError", status: 500, message: "Database error" })).toBe("busy");
+    expect(signInFailure({ name: "AuthRetryableFetchError", status: 0, message: "The operation was aborted" })).toBe("busy");
+    expect(signInFailure({ name: "AuthUnknownError", message: "Unexpected token <" })).toBe("busy");
+    expect(signInFailure({ name: "TypeError", message: "fetch failed" })).toBe("busy");
+  });
+  it("any other refusal reads as a wrong password (a removed account is never revealed) but is not a master-password try", () => {
+    expect(signInFailure({ name: "AuthApiError", status: 400, code: "user_banned", message: "User is banned" })).toBe("refused");
+    expect(signInFailure({ name: "AuthApiError", status: 400, code: "email_not_confirmed", message: "Email not confirmed" })).toBe("refused");
+    expect(signInFailure({ name: "AuthApiError", status: 422, code: "validation_failed", message: "bad email" })).toBe("refused");
   });
 });
 

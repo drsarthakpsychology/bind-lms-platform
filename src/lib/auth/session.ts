@@ -5,6 +5,29 @@ import { createClient } from "@/lib/supabase/server";
 import { appContext } from "@/lib/app-api/context";
 
 export const SESSION_COOKIE = "plms_session";
+/**
+ * Set only on a browser the admin opened with the master password. That
+ * browser shares the student's one-browser token, so its Log out must leave
+ * the token alone (the student stays signed in).
+ */
+export const MASTER_COOKIE = "plms_master";
+/**
+ * How long the one-browser cookie lives: the same as Supabase's own sign-in
+ * cookies (@supabase/ssr keeps them 400 days). When this cookie ran out first
+ * (it was 60 days), the still-valid Supabase sign-in looked like "signed in
+ * elsewhere" and ended the student's other sign-ins. expires_at is the real gate.
+ */
+export const SESSION_COOKIE_MAX_AGE = 400 * 24 * 60 * 60;
+/** A master-password visit lasts a working day. */
+export const MASTER_COOKIE_MAX_AGE = 60 * 60 * 8;
+
+/**
+ * Sign out THIS browser only. The default (global) scope ended every session
+ * of the account: logging out of one browser, or an old tab noticing it had
+ * been replaced, also signed the student out of the phone app (losing unsent
+ * saves) and every other browser.
+ */
+export const LOCAL_SIGN_OUT = { scope: "local" } as const;
 
 export type Profile = {
   id: string;
@@ -79,7 +102,7 @@ export const getSession = cache(async (): Promise<SessionResult> => {
   if (!profile) {
     // Auth user exists but the profiles row doesn't (shouldn't happen,
     // the on_auth_user_created trigger creates it, but fail closed).
-    await supabase.auth.signOut();
+    await supabase.auth.signOut(LOCAL_SIGN_OUT);
     return { status: "unauthenticated" };
   }
 
@@ -101,18 +124,26 @@ export const getSession = cache(async (): Promise<SessionResult> => {
   }
 
   if (isExpired(profile.expires_at, profile.role)) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut(LOCAL_SIGN_OUT);
     return { status: "expired" };
   }
 
   const cookieStore = await cookies();
   const cookieToken = cookieStore.get(SESSION_COOKIE)?.value;
 
+  // The one-browser cookie is gone (it ran out, or a master-password visit
+  // ended) while Supabase's sign-in is still here: that is not "signed in
+  // elsewhere". End this browser's sign-in and ask for the password again.
+  if (!cookieToken) {
+    await supabase.auth.signOut(LOCAL_SIGN_OUT);
+    return { status: "unauthenticated" };
+  }
+
   // No active_session_token yet (shouldn't happen post-login, but fail
   // closed rather than treating "unset" as a free pass) OR it doesn't match
   // what this browser is carrying. Someone logged in elsewhere.
   if (!profile.active_session_token || cookieToken !== profile.active_session_token) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut(LOCAL_SIGN_OUT);
     return { status: "session_replaced" };
   }
 
