@@ -20,7 +20,8 @@ import { selfScore } from "@/lib/prep/interview";
 import { finishAttempt, liveMockHolds, loadAttempt, loadProfile, loadSeenRows, recordPrep, saveInterview, standingFor, startAttempt, type InterviewItem } from "@/lib/prep/server";
 import { loadAnswers, saveAnswer, saveAnswers, setSaved } from "@/lib/prep/answers";
 import { prepHistory } from "@/lib/prep/history";
-import { toView, type PrepQView, type PrepReveal } from "@/lib/prep/view";
+import { MOCK_GRACE_MS } from "@/lib/prep/grace";
+import { refusal, toView, type PrepQView, type PrepRefusal, type PrepReveal } from "@/lib/prep/view";
 import type { PrepQuestion } from "@/lib/prep/types";
 
 /** Who is asking. `learner` = a student whose answers count (staff preview saves nothing to the model). */
@@ -50,9 +51,10 @@ const choice = z.number().int().min(0).max(3).nullable();
 /* -------------------------------------------- practice and review */
 
 /** Answers come back only outside a live mock, and not in a flood (a script could page the whole bank). */
-async function guardReveal(userId: string, qid: string): Promise<void> {
-  if (!(await rateLimitWrite(`prepreveal:${userId}`, 120, 60_000))) throw new Error("That's a lot of questions in a minute. Wait a moment and try again.");
-  if (await liveMockHolds(userId, qid)) throw new Error("This question is in your mock. Submit the mock to see the answers.");
+async function guardReveal(userId: string, qid: string): Promise<PrepRefusal | null> {
+  if (!(await rateLimitWrite(`prepreveal:${userId}`, 120, 60_000))) return refusal("limited");
+  if (await liveMockHolds(userId, qid)) return refusal("in_mock");
+  return null;
 }
 
 const checkSchema = z.object({ id, choice: z.number().int().min(0).max(3), ms: z.number().min(0).max(3_600_000).optional() });
@@ -66,13 +68,14 @@ function reveal(q: PrepQuestion): PrepReveal {
  * answer goes to the student model and to the bank's record (for percent
  * right, Wrong answers and resuming).
  */
-export async function checkAnswer(input: { id: string; choice: number; ms?: number }): Promise<PrepReveal & { correct: boolean }> {
+export async function checkAnswer(input: { id: string; choice: number; ms?: number }): Promise<(PrepReveal & { correct: boolean }) | PrepRefusal> {
   const parsed = checkSchema.safeParse(input);
   const q = parsed.success ? KEY.get(parsed.data.id) : undefined;
   if (!parsed.success || !q) throw new Error("Unknown question");
   const me = await who();
-  if (!me) throw new Error("Please sign in again.");
-  await guardReveal(me.id, q.id);
+  if (!me) return refusal("signin");
+  const no = await guardReveal(me.id, q.id);
+  if (no) return no;
   const correct = parsed.data.choice === q.answer;
   if (me?.learner) {
     // The bank's record (percent right, Wrong list, resume) is saved before the reply; the model update after it.
@@ -84,12 +87,11 @@ export async function checkAnswer(input: { id: string; choice: number; ms?: numb
 }
 
 /** Show the answer without answering (nothing is recorded). */
-export async function revealAnswer(qid: string): Promise<PrepReveal> {
+export async function revealAnswer(qid: string): Promise<PrepReveal | PrepRefusal> {
   const q = id.safeParse(qid).success ? KEY.get(qid) : undefined;
   const me = q ? await who() : null;
   if (!q || !me) throw new Error("Unknown question");
-  await guardReveal(me.id, q.id);
-  return reveal(q);
+  return (await guardReveal(me.id, q.id)) ?? reveal(q);
 }
 
 /** Save (bookmark) or unsave a question. */
@@ -137,8 +139,7 @@ const submitSchema = z.object({
   times: z.record(z.string(), z.number().min(0).max(36_000_000)),
 });
 
-/** Grace after the deadline for a slow connection before an attempt counts as late. */
-const GRACE_MS = 90_000;
+const GRACE_MS = MOCK_GRACE_MS;
 
 /** Submit a mock (also called by the timer at time-up). Scored on the server against the stored paper. */
 export async function submitMock(input: z.input<typeof submitSchema>): Promise<MockResultView | { error: string }> {

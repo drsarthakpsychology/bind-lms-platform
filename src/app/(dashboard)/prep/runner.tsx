@@ -5,7 +5,7 @@ import { startHowTo } from "@/components/help/how-to";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, Check, Eye, RotateCcw, TriangleAlert, X } from "lucide-react";
-import type { PrepQView, PrepReveal } from "@/lib/prep/view";
+import { isPrepRefusal, type PrepQView, type PrepReveal } from "@/lib/prep/view";
 import { cn } from "@/lib/utils";
 import { checkAnswer, revealAnswer, toggleSaved } from "./actions";
 import { KEYS, KeysHint, Options, QuestionBody, useShortcuts } from "./question";
@@ -56,6 +56,7 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
   const [saved, setSaved] = React.useState<ReadonlySet<string>>(() => new Set(initialSaved));
   const [busy, setBusy] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
+  const [refused, setRefused] = React.useState<string | null>(null);
   const [refreshing, startRefresh] = React.useTransition();
   const [streak, setStreak] = React.useState(0);
   const [round, setRound] = React.useState(0);
@@ -86,9 +87,14 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
     if (picked === null || result || busy || !q) return;
     setBusy(true);
     setFailed(false);
+    setRefused(null);
     const ms = Math.max(0, Math.min(3_600_000, performance.now() - startedAt.current));
     try {
       const r = await checkAnswer({ id: q.id, choice: picked, ms });
+      if (isPrepRefusal(r)) {
+        setRefused(r.message);
+        return;
+      }
       setResults((m) => ({ ...m, [q.id]: { ...r, picked } }));
       setStreak((n) => (r.correct ? n + 1 : 0));
       reaction.onAnswer(r.correct);
@@ -103,8 +109,13 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
     if (result || busy || !q) return;
     setBusy(true);
     setFailed(false);
+    setRefused(null);
     try {
       const r = await revealAnswer(q.id);
+      if (isPrepRefusal(r)) {
+        setRefused(r.message);
+        return;
+      }
       setResults((m) => ({ ...m, [q.id]: { ...r, correct: null, picked: null } }));
     } catch {
       setFailed(true);
@@ -125,6 +136,7 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
     setIdx(to);
     setPicked(null);
     setFailed(false);
+    setRefused(null);
   }
 
   async function flipSave(id: string) {
@@ -242,6 +254,11 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
       <QuestionBody key={q.id} q={q} headingRef={heading} v2={v2} />
       <Options q={q} picked={result ? result.picked : picked} onPick={pickOne} answer={result?.answer} disabled={busy} v2={v2} />
 
+      {refused ? (
+        <p role="alert" className="flex items-center gap-2 rounded-md border-2 border-foreground bg-status-alert-bg p-3 text-sm font-semibold text-status-alert-fg">
+          <TriangleAlert className="size-4 shrink-0" aria-hidden /> {refused}
+        </p>
+      ) : null}
       {failed ? (
         <p role="alert" className="flex items-center gap-2 rounded-md border-2 border-foreground bg-status-alert-bg p-3 text-sm font-semibold text-status-alert-fg">
           <TriangleAlert className="size-4 shrink-0" aria-hidden /> Couldn&apos;t reach the server. Check your connection and try again.

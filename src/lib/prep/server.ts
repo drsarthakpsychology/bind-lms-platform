@@ -12,6 +12,7 @@ import { PRIOR_B, fromPrepItem, isGoal, prepItem, prepSkill, subjectOfSkill } fr
 import type { SkillSnap } from "./plan";
 import type { Paper } from "./sampling";
 import { bestPerUser, standing, type DiagnosticResult, type MockScore, type Standing } from "./scoring";
+import { MOCK_GRACE_MS } from "./grace";
 import type { PrepExam, PrepQuestion, Subject } from "./types";
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -267,13 +268,13 @@ export async function startAttempt(userId: string, paper: Paper, minutes: number
 
 /**
  * True while this student has an unsubmitted mock that is still inside its
- * time and whose paper contains this question: its answer must stay hidden
+ * time (plus the grace) and whose paper contains this question: its answer must stay hidden
  * until they submit (or the clock runs out).
  */
 export async function liveMockHolds(userId: string, questionId: string, now = new Date()): Promise<boolean> {
   const db = admin();
   if (!db || !userId) return false;
-  const list = await rows(db.from("prep_mock_attempts").select("paper").eq("user_id", userId).is("submitted_at", null).gt("deadline_at", now.toISOString()).limit(20));
+  const list = await rows(db.from("prep_mock_attempts").select("paper").eq("user_id", userId).is("submitted_at", null).gt("deadline_at", new Date(now.getTime() - MOCK_GRACE_MS).toISOString()).limit(20));
   return list.some((r) => {
     const sections = (r.paper as Paper | null)?.sections;
     return Array.isArray(sections) && sections.some((sec) => Array.isArray(sec?.ids) && sec.ids.includes(questionId));

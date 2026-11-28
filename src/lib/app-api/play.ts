@@ -106,6 +106,7 @@ export function playFailure(data: unknown): string | null {
   if (!data || typeof data !== "object") return null;
   const d = data as { ok?: unknown; error?: unknown; reason?: unknown };
   if (d.ok === false) return typeof d.error === "string" ? d.error : typeof d.reason === "string" ? d.reason : "That didn't work. Try again.";
-  if (typeof d.error === "string" && d.error && !("ok" in d)) return d.error;
+  // A typed refusal ({ error: code, message }, as prep's check / reveal give): the plain message.
+  if (typeof d.error === "string" && d.error && !("ok" in d)) return typeof (d as { message?: unknown }).message === "string" ? (d as { message: string }).message : d.error;
   return null;
 }

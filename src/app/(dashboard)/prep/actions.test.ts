@@ -47,28 +47,29 @@ beforeEach(() => {
 describe("prep answers during a timed mock", () => {
   it("refuses reveal and check while the question is in the student's live mock", async () => {
     h.live = [q.id];
-    await expect(revealAnswer(q.id)).rejects.toThrow(/Submit the mock/);
-    await expect(checkAnswer({ id: q.id, choice: 0 })).rejects.toThrow(/Submit the mock/);
+    const msg = "This question is in your mock. Submit the mock to see the answers.";
+    expect(await revealAnswer(q.id)).toEqual({ error: "in_mock", message: msg });
+    expect(await checkAnswer({ id: q.id, choice: 0 })).toEqual({ error: "in_mock", message: msg });
     expect(h.recorded).toBe(0);
   });
 
   it("allows both once the mock is submitted (no live mock holds it)", async () => {
     h.live = ["some-other-question"];
-    expect((await revealAnswer(q.id)).answer).toBe(q.answer);
-    const r = await checkAnswer({ id: q.id, choice: q.answer });
-    expect(r.correct).toBe(true);
+    expect(await revealAnswer(q.id)).toMatchObject({ answer: q.answer });
+    expect(await checkAnswer({ id: q.id, choice: q.answer })).toMatchObject({ correct: true });
   });
 
   it("is rate limited per student", async () => {
     h.allowed = false;
-    await expect(revealAnswer(q.id)).rejects.toThrow(/Wait a moment/);
-    await expect(checkAnswer({ id: q.id, choice: 0 })).rejects.toThrow(/Wait a moment/);
+    const no = { error: "limited", message: "Too many tries just now. Wait a minute." };
+    expect(await revealAnswer(q.id)).toEqual(no);
+    expect(await checkAnswer({ id: q.id, choice: 0 })).toEqual(no);
   });
 
   it("refuses a student whose Prep access is switched off or lectures-only, and checks the /prep gate", async () => {
     h.blocked = true;
     await expect(revealAnswer(q.id)).rejects.toThrow();
-    await expect(checkAnswer({ id: q.id, choice: 0 })).rejects.toThrow();
+    expect(await checkAnswer({ id: q.id, choice: 0 })).toMatchObject({ error: "signin" });
     expect(new Set(h.gates)).toEqual(new Set(["/prep"]));
   });
 });

@@ -23,6 +23,7 @@ vi.mock("@/components/study/widgets", () => ({
 }));
 
 import { QuestionRunner } from "./runner";
+import { checkAnswer } from "./actions";
 import { QuestionBody } from "./question";
 
 const match: PrepQuestion = {
@@ -81,6 +82,15 @@ describe("QuestionRunner", () => {
     expect(screen.getByRole("link", { name: /Learn this/ })).toHaveAttribute("href", "/study/statistics/2-5");
     fireEvent.click(screen.getByRole("button", { name: /See your score/ }));
     expect(screen.getByText("0 of 1 right")).toBeInTheDocument();
+  });
+
+  it("shows the plain message when the server refuses (question is in a live mock)", async () => {
+    vi.mocked(checkAnswer).mockResolvedValueOnce({ error: "in_mock", message: "This question is in your mock. Submit the mock to see the answers." } as never);
+    render(<QuestionRunner {...props} />);
+    fireEvent.click(screen.getByRole("radio", { name: /1 and 2 only/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    expect(await screen.findByText(/Submit the mock to see the answers/)).toBeInTheDocument();
+    expect(screen.queryByText("Wrong")).toBeNull();
   });
 
   it("going through again asks afresh: no answer showing, last round not counted", async () => {
