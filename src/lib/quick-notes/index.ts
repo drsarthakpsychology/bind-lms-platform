@@ -9,6 +9,7 @@ import { PHARM } from "./notes/pharm";
 import { ASSESSMENTS } from "./notes/assessment";
 import { THERAPIES } from "./notes/therapy";
 import { THEORIES } from "./notes/theory";
+import { DEEPEN } from "./notes/deepen";
 import { QUICK_ID, type QuickNote } from "./types";
 
 export * from "./types";
@@ -23,7 +24,14 @@ const ORDER = [
   "theory-defences", "theory-development", "theory-learning",
 ];
 
-const ALL: QuickNote[] = [...CRITERIA_A, ...CRITERIA_B, ...DISTINCTIONS, ...DIFFERENTIALS, ...PHARM, ...ASSESSMENTS, ...THERAPIES, ...THEORIES];
+/** Each note with its bedside depth (./notes/deepen) merged on. */
+function deepen(n: QuickNote): QuickNote {
+  const d = DEEPEN[n.id];
+  if (!d) return n;
+  return { ...n, more: [...(n.more ?? []), ...d.more], example: n.example ?? d.example, keywords: [...(n.keywords ?? []), ...(d.keywords ?? [])] };
+}
+
+const ALL: QuickNote[] = [...CRITERIA_A, ...CRITERIA_B, ...DISTINCTIONS, ...DIFFERENTIALS, ...PHARM, ...ASSESSMENTS, ...THERAPIES, ...THEORIES].map(deepen);
 const BY_ID = new Map(ALL.map((n) => [n.id, n]));
 
 export const QUICK_NOTES: QuickNote[] = ORDER.map((id) => BY_ID.get(id)).filter((n): n is QuickNote => !!n);
