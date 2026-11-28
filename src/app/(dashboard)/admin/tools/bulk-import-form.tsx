@@ -178,7 +178,7 @@ export function BulkImportForm() {
             </button>
           )}
           {showIssues && (
-            <div className="space-y-2 rounded-md border-2 border-border bg-muted/40 p-3 text-caption text-muted-foreground">
+            <div className="space-y-2 rounded-md border-2 border-border bg-muted/40 p-3 text-caption text-muted-foreground [overflow-wrap:anywhere]">
               {duplicates.map((d) => (
                 <p key={d.email}>Row {d.row}: {d.email}, {d.reason}</p>
               ))}
@@ -192,8 +192,8 @@ export function BulkImportForm() {
           )}
 
           {/* The rows that WILL be created */}
-          <div className="max-h-64 overflow-y-auto rounded-md border-2 border-border">
-            <table className="w-full text-left text-small">
+          <div className="max-h-64 overflow-auto rounded-md border-2 border-border">
+            <table className="w-full table-fixed text-left text-small">
               <thead className="sticky top-0 bg-muted">
                 <tr>
                   <th className="px-3 py-2 font-semibold text-foreground">Name</th>
@@ -203,8 +203,8 @@ export function BulkImportForm() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.email} className="border-t border-border">
-                    <td className="px-3 py-1.5 text-foreground">{r.name}</td>
-                    <td className="px-3 py-1.5 text-muted-foreground">{r.email}</td>
+                    <td className="px-3 py-1.5 text-foreground [overflow-wrap:anywhere]">{r.name}</td>
+                    <td className="px-3 py-1.5 text-muted-foreground break-all">{r.email}</td>
                   </tr>
                 ))}
               </tbody>
