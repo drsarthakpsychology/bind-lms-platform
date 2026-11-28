@@ -155,7 +155,7 @@ export const VIGNETTE_QUIZ_ITEMS: QuizItem[] = [
       "His favourite games, and his screen time on school days",
       "A careful, non-leading check for abuse or another trauma",
       "A full IQ test, before any other part of the assessment is done",
-      "His diet and sugar intake, which can drive irritability",
+      "His diet and sugar intake at home",
     ],
     correct: 1,
     rationale: "A recent change with nightmares and sudden refusal to visit a particular relative calls for a careful, non-leading check for abuse or trauma before treating it as a behaviour problem; a disclosure would bring POCSO duties. Games and screen time are minor here. IQ is not the first question with a new change. Diet does not explain the pattern.",

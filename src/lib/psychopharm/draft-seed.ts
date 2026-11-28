@@ -537,7 +537,7 @@ export const DRAFT_DRUGS: DrugDraft[] = [
     student: {
       plain_language: {
         text:
-          "Quetiapine works differently at different doses. At higher doses it treats psychosis and mania; at a middle, once-daily dose it is used for bipolar depression. It is sedating at every dose, so a client may be sleepy or slow in a morning session and dizzy on standing. Weight gain and changes in blood sugar are common, which is why weight and blood tests are part of care. Some people use it only to sleep, or take more than prescribed; that is worth raising with the prescriber. Fever with stiff muscles or confusion is an emergency.",
+          "Quetiapine works differently at different doses. At higher doses it treats psychosis and mania; at a middle, once-daily dose it is used for bipolar depression. It is sedating at every dose, so a client may be sleepy or slow in a morning session and dizzy on standing. Weight gain and changes in blood sugar are common, which is why weight and blood tests are part of care. Some people take more than prescribed, or get it without a prescription to sleep; that is worth raising with the prescriber. Fever with stiff muscles or confusion is an emergency.",
         kb_parent_field: "common_uses",
         source: { value: "as above", source_id: S, page_ref: "p1934", snippet: "300 mg once daily for bipolar depression; 400 to 800 mg/day for schizophrenia", agreement: "single" },
       },
@@ -1082,7 +1082,7 @@ export const DRAFT_DRUGS: DrugDraft[] = [
     student: {
       plain_language: {
         text:
-          "Paroxetine is an SSRI: it keeps serotonin available for longer. The dose depends on the job, from a very low dose for menopausal hot flushes to a middle range for depression and a higher range for anxiety and OCD, always chosen by the prescriber. It is more sedating than most SSRIs and can bring weight gain, dry mouth and sexual problems. It is short-acting, so missed doses often bring dizziness, low mood and 'electric shock' feelings that can look like relapse. New suicidal thoughts or agitation go to the psychiatrist the same day; shaking, jerky muscles, fever and heavy sweating is an emergency (possible serotonin syndrome).",
+          "Paroxetine is an SSRI: it keeps serotonin available for longer. The dose depends on the job, from a very low dose for menopausal hot flushes to a middle range for depression and most anxiety, and often higher for OCD and panic disorder, always chosen by the prescriber. It is more sedating than most SSRIs and can bring weight gain, dry mouth and sexual problems. It is short-acting, so missed doses often bring dizziness, low mood and 'electric shock' feelings that can look like relapse. New suicidal thoughts or agitation go to the psychiatrist the same day; shaking, jerky muscles, fever and heavy sweating is an emergency (possible serotonin syndrome).",
         kb_parent_field: "common_uses",
         source: { value: "as above", source_id: S, page_ref: "p1715", snippet: "Depression; Vasomotor; Anxiety disorders", agreement: "single" },
       },

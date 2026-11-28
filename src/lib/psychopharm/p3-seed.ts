@@ -53,7 +53,7 @@ export const CASE_FORMULATION = [
   },
   {
     note: "Emotional blunting on an SSRI can look like residual depression; write both possibilities into the formulation.",
-    example: "Kavita, 31, says after eight months on escitalopram, 'I am not sad, but nothing touches me.' Her mood scores are low, yet she has stopped enjoying music. The question goes to the prescriber.",
+    example: "Kavita, 31, says after eight months on escitalopram, 'I am not sad, but nothing touches me.' Her depression scores are low, yet she has stopped enjoying music. The question goes to the prescriber.",
     class: "SSRI",
   },
 ];
@@ -93,7 +93,7 @@ export const VIGNETTES = [
   {
     drug_class: "Benzodiazepine",
     scenario: "Mr Joshi, 61, reports feeling 'slow-brained' and drowsy since his clonazepam was changed, and his wife says he now has two pegs of whisky at night to sleep.",
-    expected: ["Sedation effects on speed and memory", "Alcohol with a benzodiazepine raises the risk of oversedation and slow breathing: tell the prescriber"],
+    expected: ["Sedation effects on speed and memory", "Alcohol with a benzodiazepine raises the risk of oversedation and slow breathing: tell the prescriber the same day"],
     explanation: "Benzodiazepines act as brakes; a recent change may explain the sedation, and alcohol adds to it. Very drowsy and hard to wake is an emergency.",
   },
   {

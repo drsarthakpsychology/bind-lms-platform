@@ -13,8 +13,8 @@ import { OBSERVATION_CHECKLIST, VIGNETTES } from "@/lib/psychopharm/p3-seed";
  *
  * Everything here is educational observation: "may contribute" language,
  * never causation; questions a psychologist can appropriately ask; red flags
- * phrased as "encourage the client to discuss with their prescriber". Nothing
- * is a prescription, a dose instruction, or emergency advice.
+ * that each say where they go: the prescriber or doctor the same day, or
+ * emergency care (112). Nothing is a prescription or a dose instruction.
  */
 export function ObserverNotes({
   drugClass,
