@@ -292,7 +292,7 @@ function osce(d: Record<string, unknown>): Def[] {
     steps: [
       { pub: { n: 0, kind: "checklist" as const, ask: "Say it out loud as if the patient is in front of you. Then tick what you covered.", items: s.checklist.map((c) => c.item), seconds: s.duration_seconds }, right: s.checklist.map((_, i) => i), weights: s.checklist.map((c) => c.weight), why: "Examiners give the most marks for the items worth two.", item: s.id },
       { pub: { n: 1, kind: "rate" as const, ask: "Now your overall call on how it went.", label: s.global_rating?.label ?? "Overall competence", max: s.global_rating?.max ?? 5 }, right: [], why: "", item: s.id, selfCheck: true, raw: { title: s.title, checklist: s.checklist } },
-      ...osceDebrief(s).map((r, i) => ({ pub: { n: 2 + i, kind: "read" as const, title: r.title, body: r.body }, right: [], why: "" })),
+      ...osceDebrief(s).map((r, i, all) => ({ pub: { n: 2 + i, kind: "read" as const, title: r.title, body: r.body, cta: i + 1 < all.length ? "Next" : "Finish the station" }, right: [], why: "" })),
     ],
     takeaway: "Ask the hard questions plainly, then make a plan you can act on today.",
   }));

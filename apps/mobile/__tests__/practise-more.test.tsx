@@ -106,6 +106,11 @@ describe("Self-check records and the MSE trainer", () => {
     await press("tool-rate-4");
     await waitFor(() => expect(screen.getByTestId("tool-rated")).toBeTruthy());
     await press("tool-next");
+    // After the station: the role player's side and a strong performance.
+    for (let i = 0; i < 3 && !screen.queryByText(/case done/i); i++) {
+      await waitFor(() => expect(screen.queryByTestId("tool-read-on") ?? screen.queryByText(/case done/i)).toBeTruthy());
+      if (screen.queryByTestId("tool-read-on")) await fireEvent.press(screen.getByTestId("tool-read-on"));
+    }
     await waitFor(() => expect(screen.getByText(/case done/i)).toBeTruthy());
     const [osce] = records("osce");
     expect(osce).toMatchObject({ slug: "osce-1", mode: "text", global_rating: 4 });
