@@ -158,6 +158,21 @@ export function MedicinePageView({ page, jump }: { page: MedicinePage; jump?: st
         return <PairTable testID="med-interactions" rows={x.points.map(splitLine)} />;
       case "groups":
         return <PairTable testID="med-groups" rows={x.facts.map((g) => ({ label: g.label, value: g.text }))} />;
+      case "psychologist":
+        // Older servers never send this id; a server without `parts` falls back to the labelled lines.
+        return x.parts?.length ? (
+          <>
+            {x.parts
+              .filter((p) => p.points.length)
+              .map((p) => (
+                <Sub key={p.title} name={p.title}>
+                  <Bullets items={p.points} />
+                </Sub>
+              ))}
+          </>
+        ) : (
+          <Bullets items={x.points} />
+        );
       case "how-it-works":
         return (
           <>

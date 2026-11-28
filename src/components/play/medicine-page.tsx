@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Check, ListTree, Pill } from "lucide-react";
 import type { Med } from "@/lib/meds/types";
 import type { Mechanism } from "@/lib/meds/mechanisms";
 import type { MedVisual } from "@/lib/meds/visuals";
-import { DOSE_NOTE, HOW_IT_WORKS, SECTION_NAMES, shownSections, splitTell, washoutLine, type SectionId } from "@/lib/meds/sections";
+import { DOSE_NOTE, HOW_IT_WORKS, PSYCHOLOGIST_PARTS, SECTION_NAMES, shownSections, splitTell, washoutLine, type SectionId } from "@/lib/meds/sections";
 import { MedicineSketches } from "@/components/meds/medicine-visuals";
 import { useMedView } from "@/components/meds/medicine-view";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
@@ -245,6 +245,17 @@ export function MedicinePage({ med, related, mech, visuals = [], half = null, st
                 {tell.stopping.map((u) => <li key={u}>{u}</li>)}
                 {half ? <li>{washoutLine(half.hl)}</li> : null}
               </ul>
+            </Part>
+          ) : null}
+          {/* 9. For the psychologist: what to notice, raise and explain */}
+          {med.psychologist ? (
+            <Part id="psychologist" n={shown.indexOf("psychologist") + 1}>
+              {PSYCHOLOGIST_PARTS.map((p) => (
+                <div key={p.key} className="flex min-w-0 flex-col gap-2">
+                  <h3 className="type-h3">{p.title}</h3>
+                  <ul className={bullets}>{med.psychologist![p.key].map((u) => <li key={u}>{u}</li>)}</ul>
+                </div>
+              ))}
             </Part>
           ) : null}
 
