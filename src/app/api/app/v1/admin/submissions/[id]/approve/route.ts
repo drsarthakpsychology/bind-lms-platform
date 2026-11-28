@@ -11,6 +11,7 @@ export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ us
   if (!uuid.safeParse(params.id).success) throw new ApiFail("not_found");
   await limitWrite(`app:review:${user.profile.id}`, 120);
   const r = await approveSubmission(params.id);
-  if (r.error) throw new ApiFail(r.error === "Not authorized." ? "forbidden" : "server_error", r.error);
+  // Taken back or graded since it was opened: 409, the app shows the words and reloads the list.
+  if (r.error) throw new ApiFail(r.error === "Not authorized." ? "forbidden" : /changed since you opened/.test(r.error) ? "conflict" : "server_error", r.error);
   return { status: "approved" };
 });

@@ -80,6 +80,16 @@ describe("importRoster writes each row as it goes (integrity-4)", () => {
     expect(db.tables.credential_invites).toHaveLength(1);
   });
 
+  it("never re-invites a removed or deleted account", async () => {
+    await importRoster([rows[0]], { admin: admin(), scope: "full" });
+    db.tables.credential_invites = [];
+    Object.assign(db.tables.profiles[0], { status: "blocked", block_reason: "[removed]" });
+    const r = await importRoster([rows[0]], { admin: admin(), scope: "full" });
+    expect(r.created).toBe(0);
+    expect(r.failures).toEqual([{ row: 0, email: "asha@x.org", reason: "Account removed, not re-invited." }]);
+    expect(db.tables.credential_invites).toEqual([]);
+  });
+
   it("keeps an invite that was already sent", async () => {
     await importRoster([rows[0]], { admin: admin(), scope: "full" });
     db.tables.credential_invites[0].status = "sent";

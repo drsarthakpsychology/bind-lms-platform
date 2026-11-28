@@ -266,13 +266,17 @@ export async function importRoster(rows: RosterRow[], deps: ImportDeps): Promise
     return ok;
   };
 
-  /** An account an earlier run created but did not finish: no invite row for it yet. */
-  const repairDuplicate = async (row: RosterRow): Promise<boolean> => {
-    const { data: prof } = await admin.from("profiles").select("id, role, scope").eq("email", row.email).maybeSingle();
-    const p = prof as { id: string; role: string | null; scope: string | null } | null;
-    if (!p || (p.role !== "student" && p.role !== null)) return false;
+  /**
+   * An account an earlier run created but did not finish: no invite row for it yet.
+   * A blocked account (locked, removed or deleted) is never re-invited.
+   */
+  const repairDuplicate = async (row: RosterRow): Promise<"repaired" | "duplicate" | "blocked"> => {
+    const { data: prof } = await admin.from("profiles").select("id, role, scope, status").eq("email", row.email).maybeSingle();
+    const p = prof as { id: string; role: string | null; scope: string | null; status?: string | null } | null;
+    if (!p || (p.role !== "student" && p.role !== null)) return "duplicate";
+    if (p.status === "blocked") return "blocked";
     const { data: invite, error: inviteErr } = await admin.from("credential_invites").select("email").eq("email", row.email).maybeSingle();
-    if (inviteErr || invite) return false;
+    if (inviteErr || invite) return "duplicate";
     // Scope only for an account nobody has used yet: a real student added another way keeps theirs.
     let setScope = false;
     if ((p.scope ?? "full") !== scope) {
@@ -280,7 +284,7 @@ export async function importRoster(rows: RosterRow[], deps: ImportDeps): Promise
       setScope = Boolean(u?.user) && !u!.user!.last_sign_in_at;
     }
     await finish(p.id, row, { setScope });
-    return true;
+    return "repaired";
   };
 
   for (const row of rows) {
@@ -304,10 +308,12 @@ export async function importRoster(rows: RosterRow[], deps: ImportDeps): Promise
     // A duplicate email surfaces as an auth error mentioning it already exists.
     if (error) {
       if (/already|registered|exist/i.test(error.message)) {
-        if (await repairDuplicate(row)) {
+        const was = await repairDuplicate(row);
+        if (was === "repaired") {
           report.created++;
           report.createdAccounts.push({ name: row.name, email: row.email, password: null });
-        } else report.duplicatesSkipped++;
+        } else if (was === "blocked") report.failures.push({ row: 0, email: row.email, reason: "Account removed, not re-invited." });
+        else report.duplicatesSkipped++;
       } else {
         report.failures.push({ row: 0, email: row.email, reason: error.message });
       }

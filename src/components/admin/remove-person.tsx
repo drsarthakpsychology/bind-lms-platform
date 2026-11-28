@@ -55,6 +55,7 @@ export function RemovePersonSheet({ target, open, onOpenChange, start }: { targe
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   function close(o: boolean) {
@@ -63,18 +64,22 @@ export function RemovePersonSheet({ target, open, onOpenChange, start }: { targe
       setNote("");
       setTyped("");
       setError(null);
+      setWarning(null);
       setDone(null);
     }
     onOpenChange(o);
   }
 
-  function run(call: () => Promise<{ error: string | null }>, ok: string) {
+  function run(call: () => Promise<{ error: string | null; warning?: string }>, ok: string) {
     setError(null);
+    setWarning(null);
     startTransition(async () => {
       try {
         const r = await call();
         if (r.error) setError(r.error);
         else {
+          // Done, but not all of it (a delete whose clean-up did not finish): say so.
+          if (r.warning) setWarning(r.warning);
           setDone(ok);
           router.refresh();
         }
@@ -124,7 +129,11 @@ export function RemovePersonSheet({ target, open, onOpenChange, start }: { targe
           {error}
         </p>
       ) : null}
-      {done ? (
+      {done && warning ? (
+        <p role="alert" className="type-small text-status-alert-fg">
+          {warning}
+        </p>
+      ) : done ? (
         <p role="status" className="type-small">
           {done}
         </p>

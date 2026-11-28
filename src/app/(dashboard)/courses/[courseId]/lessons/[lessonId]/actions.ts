@@ -158,8 +158,17 @@ export async function markLessonComplete(lessonId: string): Promise<{ ok: boolea
   // The same rules as the button: the assignment first (when the lecture needs
   // it), and only a lecture this student may watch (enrolment, cohort, published).
   // Readable is not enough: lessons RLS shows every published course's lessons.
-  if ((await completionBlock(lessonId, profile.id)) !== "ok") return { ok: false, retry: false };
-  if (!(await canAccessLesson(lessonId)).ok) return { ok: false, retry: false };
+  // A passing failure in either check is "try again later"; only a definite no drops the save.
+  try {
+    const block = await completionBlock(lessonId, profile.id);
+    if (block === "retry") return { ok: false, retry: true };
+    if (block !== "ok") return { ok: false, retry: false };
+    const access = await canAccessLesson(lessonId);
+    if (!access.ok) return { ok: false, retry: access.retry === true };
+  } catch (e) {
+    console.error("markLessonComplete: check failed:", e instanceof Error ? e.message : e);
+    return { ok: false, retry: true };
+  }
   const { error } = await withRetry(() =>
     progressWriter(supabase).from("progress").upsert({ user_id: profile.id, lesson_id: lessonId, is_completed: true, updated_at: new Date().toISOString() }, { onConflict: "user_id,lesson_id" }),
   );
@@ -195,6 +204,7 @@ export async function completeAndAdvance(
   // A lesson this student cannot see (RLS) is never marked complete.
   if (block === "not_found") redirect("/courses");
   if (block === "needs_submission") redirect(ownLessonUrl);
+  if (block === "retry") return { error: "Couldn't save. Try again." };
 
   // Previously the result was ignored and the student moved on even when the
   // write failed, so the lecture silently stayed "not done".

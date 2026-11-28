@@ -113,7 +113,7 @@ export type PeopleView = (typeof PEOPLE_VIEWS)[number]["id"];
 export type NoteBody = { text: string };
 export type PaidBody = { paid: boolean };
 export type BulkContactBody = { keys: string[]; subject: string; text: string };
-export type BulkContactResult = { sent: number; failed: number; /** Over today's allowance: goes out with Send waiting emails. */ queued?: number; noEmail?: number };
+export type BulkContactResult = { sent: number; failed: number; /** Over today's allowance: goes out with Send waiting emails. */ queued?: number; noEmail?: number; /** Already had this email: not sent again. */ alreadySent?: number };
 export type PeopleList = {
   items: PersonRow[];
   /** How many each quick view holds (from the server); counted here when missing. */

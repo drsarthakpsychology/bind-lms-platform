@@ -7,6 +7,7 @@ import { Button, Row, RowList, RowsSkeleton, Sheet, T } from "@/ds";
 import { EmptyState, Screen, Locked } from "../ui";
 import { space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useForm, useForms, useRefreshAdmin } from "../api";
+import { emailReportLine } from "../safe";
 import type { FormResponse } from "../extra";
 import { ago, plural } from "../format";
 import { ActionBar, Check, FilterChips, Loaded, Notice, Quiet, SelectRow, SmallButton, Status, SwipeRow } from "../kit";
@@ -182,7 +183,7 @@ export function AdminFormScreen() {
                   return adminCalls.previewFormEmail(f.id, who ?? "", subject, text);
                 }}
                 onSend={(subject, text) =>
-                  void run("email-form", () => adminCalls.emailForm(f.id, { ids: emailTo ?? [], subject, text }), { done: (r) => [`Sent ${r.sent}`, r.queued ? `${r.queued} wait for tomorrow` : "", r.failed ? `${r.failed} failed` : "", r.noEmail ? `${r.noEmail} had no email` : ""].filter(Boolean).join(", ") }).then((r) => {
+                  void run("email-form", () => adminCalls.emailForm(f.id, { ids: emailTo ?? [], subject, text }), { done: emailReportLine }).then((r) => {
                     if (r) {
                       setEmailTo(null);
                       setPicked(new Set());

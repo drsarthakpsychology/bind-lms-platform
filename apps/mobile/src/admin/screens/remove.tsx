@@ -11,7 +11,7 @@ import { useAdminRole } from "../role";
 import { Locked, Screen } from "../ui";
 import { ago, day } from "../format";
 
-export type RemoveTarget = { id: string; name: string; confirmWord: string; state: RemovalPerson["state"]; requestId?: string | null };
+export type RemoveTarget = { id: string; name: string; confirmWord: string; state: RemovalPerson["state"]; requestId?: string | null; unfinished?: boolean };
 type Step = "menu" | "remove" | "delete" | "restore";
 
 function Lines({ title, items, keep }: { title: string; items: readonly string[]; keep?: boolean }) {
@@ -63,7 +63,8 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
   const [kept, setKept] = React.useState<RemoveTarget | null>(given);
   if (given && given !== kept) setKept(given);
   const target = given ?? kept;
-  const first: Step = start ?? (target?.state === "removed" ? "restore" : "menu");
+  // A delete whose clean-up did not finish opens on Delete (to finish it); Restore would be refused.
+  const first: Step = target?.unfinished ? "delete" : (start ?? (target?.state === "removed" ? "restore" : "menu"));
   const [step, setStep] = React.useState<Step>(first);
   const [note, setNote] = React.useState("");
   const [typed, setTyped] = React.useState("");
@@ -89,7 +90,7 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
       step === "remove"
         ? await run("lock", () => removalCalls.remove(target.id, note.trim()), { tag: "remove", done: `${name} no longer has access` })
         : step === "delete"
-          ? await run("lock", () => removalCalls.delete(target.id, typed, target.requestId), { tag: "remove", done: `${name}'s account is deleted` })
+          ? await run("lock", () => removalCalls.delete(target.id, typed, target.requestId), { tag: "remove", done: (res) => res.warning ?? `${name}'s account is deleted` })
           : await run("lock", () => removalCalls.restore(target.id), { tag: "remove", done: `${name} can sign in again` });
     if (r) onClose();
   };
@@ -129,19 +130,19 @@ export function RemoveBlock({ id, name }: { id: string; name: string }) {
   return (
     <Block title="Remove from VIBHA" testID="remove-block">
       <T v="small" tone="muted">
-        {removed ? "They were removed. Restore them, or delete the account for good." : "Remove access can be undone. Delete account is permanent."}
+        {p?.unfinished ? "Account deleted, but some clean-up did not finish. Press Delete again to finish." : removed ? "They were removed. Restore them, or delete the account for good." : "Remove access can be undone. Delete account is permanent."}
       </T>
       {p ? (
         <Locked>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-            {removed ? <SmallButton label="Restore access" onPress={() => setOpen("restore")} testID="remove-restore" /> : <SmallButton label="Remove from VIBHA" danger onPress={() => setOpen("menu")} testID="remove-open" />}
+            {p.unfinished ? null : removed ? <SmallButton label="Restore access" onPress={() => setOpen("restore")} testID="remove-restore" /> : <SmallButton label="Remove from VIBHA" danger onPress={() => setOpen("menu")} testID="remove-open" />}
             {removed ? <SmallButton label="Delete account" danger onPress={() => setOpen("delete")} testID="remove-delete" /> : null}
           </View>
         </Locked>
       ) : q.isLoading ? null : (
         <Quiet>Could not load this right now. Pull down to try again.</Quiet>
       )}
-      <RemoveSheet target={p ? { id, name: p.name || name, confirmWord: p.confirmWord, state: p.state } : null} open={open !== null} start={open ?? undefined} onClose={() => setOpen(null)} />
+      <RemoveSheet target={p ? { id, name: p.name || name, confirmWord: p.confirmWord, state: p.state, unfinished: p.unfinished } : null} open={open !== null} start={open ?? undefined} onClose={() => setOpen(null)} />
     </Block>
   );
 }
@@ -239,7 +240,7 @@ export function RemovePeopleScreen() {
                   {list.length ? (
                     <RowList>
                       {list.map((p) => (
-                        <PersonLine key={p.id} p={p} canWrite={write} onPick={(x, step) => setPick({ t: { id: x.id, name: x.name, confirmWord: x.confirmWord, state: x.state }, step })} />
+                        <PersonLine key={p.id} p={p} canWrite={write} onPick={(x, step) => setPick({ t: { id: x.id, name: x.name, confirmWord: x.confirmWord, state: x.state, unfinished: x.unfinished }, step })} />
                       ))}
                     </RowList>
                   ) : (

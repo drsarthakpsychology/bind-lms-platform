@@ -469,7 +469,12 @@ export function formFrom(v: unknown, id: string): X.FormDetail {
 export function emailReportFrom(v: unknown): X.BulkContactResult {
   const r = obj(v);
   if (typeof r.sent === "number") return { sent: num(r.sent), failed: num(r.failed), queued: num(r.queued), noEmail: num(r.noEmail) };
-  return { sent: arr(r.sent).length, failed: arr(r.failed).length, queued: arr(r.queued).length, noEmail: arr(r.noEmail).length };
+  return { sent: arr(r.sent).length, failed: arr(r.failed).length, queued: arr(r.queued).length, noEmail: arr(r.noEmail).length, alreadySent: arr(r.skipped).length };
+}
+
+/** The send report in one line: sent, waiting, failed, no email, already sent. */
+export function emailReportLine(r: X.BulkContactResult): string {
+  return [`Sent ${r.sent}`, r.queued ? `${r.queued} wait for tomorrow` : "", r.failed ? `${r.failed} failed` : "", r.noEmail ? `${r.noEmail} had no email` : "", r.alreadySent ? `${r.alreadySent} already sent` : ""].filter(Boolean).join(", ");
 }
 
 export function previewFrom(v: unknown): X.EmailPreview {

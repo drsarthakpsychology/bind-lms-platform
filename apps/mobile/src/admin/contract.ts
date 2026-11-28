@@ -334,7 +334,17 @@ export type AdminFormAnswers = Page<AdminFormAnswer> & {
 /** POST /admin/forms/:id/email : everyone ("all"), a picked few, or one. Addresses come from the saved answers, never from the app. */
 export type FormEmailBody = { submissionIds: string[] | "all"; subject: string; body: string };
 /** The shared sender's report: who got it now, who waits, who had no address. Names, not addresses. */
-export type PersonalEmailReport = { sent: string[]; queued: string[]; failed: { name: string; reason: string }[]; noEmail: string[]; duplicates: number; remainingToday: number; queueFailed: boolean };
+export type PersonalEmailReport = {
+  sent: string[];
+  queued: string[];
+  failed: { name: string; reason: string }[];
+  noEmail: string[];
+  duplicates: number;
+  remainingToday: number;
+  queueFailed: boolean;
+  /** Not sent again: this email already reached them (newer servers only). */
+  skipped?: { name: string; reason: string }[];
+};
 /** POST /admin/forms/:id/email/preview { submissionId, subject, body } : what that person will get. */
 export type FormEmailPreviewBody = { submissionId: string; subject: string; body: string };
 export type EmailPreview = { to: string; subject: string; text: string; unknownFields: string[] };

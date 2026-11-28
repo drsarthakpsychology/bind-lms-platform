@@ -4,6 +4,7 @@ import { requireSession } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { loadStudentAccess } from "@/lib/cohorts/access";
 import { canWatch, usesCohorts } from "@/lib/cohorts/rules";
+import { isTransient } from "@/lib/save/retry";
 
 /**
  * Enrollment + access checks for the Phase 4/5 surfaces.
@@ -30,18 +31,18 @@ export type EnrolledCheck = {
  */
 export async function canAccessLesson(
   lessonId: string,
-): Promise<{ ok: boolean; profile: Awaited<ReturnType<typeof requireSession>>; courseId?: string }> {
+): Promise<{ ok: boolean; profile: Awaited<ReturnType<typeof requireSession>>; courseId?: string; /** Not decided: a read failed for a passing reason. */ retry?: boolean }> {
   const profile = await requireSession();
   if (!profile) return { ok: false, profile: null };
 
   const supabase = await createClient();
-  const { data: lesson } = await supabase
+  const { data: lesson, error: lessonErr } = await supabase
     .from("lessons")
     .select("course_id, courses(is_published)")
     .eq("id", lessonId)
     .single();
 
-  if (!lesson) return { ok: false, profile };
+  if (!lesson) return { ok: false, profile, ...(isTransient(lessonErr) ? { retry: true } : {}) };
 
   const course = Array.isArray(lesson.courses) ? lesson.courses[0] : lesson.courses;
   const courseId = lesson.course_id;
@@ -66,14 +67,14 @@ export async function canAccessLesson(
   // Student: course must be published AND they must be enrolled.
   if (!course?.is_published) return { ok: false, profile, courseId };
 
-  const { data: enrollment } = await supabase
+  const { data: enrollment, error: enrolErr } = await supabase
     .from("course_enrollments")
     .select("course_id")
     .eq("user_id", profile.id)
     .eq("course_id", courseId)
     .maybeSingle();
 
-  if (!enrollment) return { ok: false, profile, courseId };
+  if (!enrollment) return { ok: false, profile, courseId, ...(isTransient(enrolErr) ? { retry: true } : {}) };
 
   return { ok: true, profile, courseId };
 }
