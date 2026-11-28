@@ -10,6 +10,8 @@ type Result = { data: unknown; error: Err; count?: number | null };
 export type TestDb = {
   tables: Record<string, Row[]>;
   missing: Set<string>;
+  /** Unique keys per table (columns), checked on insert: a clash answers Postgres 23505 like the real one. */
+  unique: Record<string, string[][]>;
   /** Every write, for assertions. */
   log: { table: string; op: string; payload: unknown }[];
   from: (table: string) => Query;
@@ -128,7 +130,11 @@ class Query implements PromiseLike<Result> {
     let out: Row[] = [];
     if (this.op === "select") out = rows.filter(match);
     else if (this.op === "insert") {
-      const list = (Array.isArray(this.payload) ? this.payload : [this.payload!]).map((p) => ({ id: p.id ?? `id-${rows.length + Math.random()}`, created_at: new Date().toISOString(), ...p }));
+      const list: Row[] = (Array.isArray(this.payload) ? this.payload : [this.payload!]).map((p) => ({ id: p.id ?? `id-${rows.length + Math.random()}`, created_at: new Date().toISOString(), ...p }));
+      for (const key of this.db.unique[this.table] ?? []) {
+        const clash = list.some((p, i) => [...rows, ...list.slice(0, i)].some((r) => key.every((c) => r[c] !== undefined && r[c] !== null && r[c] === p[c])));
+        if (clash) return { data: null, error: { code: "23505", message: `duplicate key value violates unique constraint (${key.join(", ")})` } };
+      }
       rows.push(...list);
       out = list;
       this.db.log.push({ table: this.table, op: "insert", payload: this.payload });
@@ -174,7 +180,7 @@ class Query implements PromiseLike<Result> {
   }
 }
 
-export function makeTestDb(tables: Record<string, Row[]> = {}, missing: string[] = []): TestDb {
-  const db: TestDb = { tables, missing: new Set(missing), log: [], from: (t) => new Query(db, t) };
+export function makeTestDb(tables: Record<string, Row[]> = {}, missing: string[] = [], unique: Record<string, string[][]> = {}): TestDb {
+  const db: TestDb = { tables, missing: new Set(missing), unique, log: [], from: (t) => new Query(db, t) };
   return db;
 }

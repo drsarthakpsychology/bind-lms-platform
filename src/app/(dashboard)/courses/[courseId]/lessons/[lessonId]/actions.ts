@@ -10,6 +10,7 @@ import { clampProgress } from "./progress-clamp";
 import { isOwnSubmissionPath } from "@/lib/media/submission-paths";
 import { isTransient, withRetry } from "@/lib/save/retry";
 import { completionBlock } from "@/lib/course/complete";
+import { canAccessLesson } from "@/lib/enrollment";
 
 export type PlaybackResult =
   | { ok: true; url: string; resumeSeconds: number }
@@ -123,8 +124,9 @@ export async function pingProgress(
 
 /**
  * Mark a lecture complete (the "Next lesson" button, or a completion the
- * browser queued while offline). Sticky like pingProgress; keeps the stored
- * resume position.
+ * browser or phone queued while offline: /api/save and /api/app/v1/save).
+ * Sticky like pingProgress; keeps the stored resume position. Checks the
+ * assignment rule and lecture access itself, so no door can skip them.
  */
 export async function markLessonComplete(lessonId: string): Promise<{ ok: boolean; retry?: boolean; completed?: boolean }> {
   const profile = await requireSession();
@@ -133,6 +135,11 @@ export async function markLessonComplete(lessonId: string): Promise<{ ok: boolea
   const supabase = await createClient();
   const { data: lesson, error: lessonErr } = await supabase.from("lessons").select("id").eq("id", lessonId).maybeSingle();
   if (!lesson) return { ok: false, retry: isTransient(lessonErr) };
+  // The same rules as the button: the assignment first (when the lecture needs
+  // it), and only a lecture this student may watch (enrolment, cohort, published).
+  // Readable is not enough: lessons RLS shows every published course's lessons.
+  if ((await completionBlock(lessonId, profile.id)) !== "ok") return { ok: false, retry: false };
+  if (!(await canAccessLesson(lessonId)).ok) return { ok: false, retry: false };
   const { error } = await withRetry(() =>
     progressWriter(supabase).from("progress").upsert({ user_id: profile.id, lesson_id: lessonId, is_completed: true, updated_at: new Date().toISOString() }, { onConflict: "user_id,lesson_id" }),
   );
@@ -177,6 +184,47 @@ export async function completeAndAdvance(
 }
 
 export type SubmissionResult = { error: string | null };
+
+/**
+ * Said when the submission changed between reading it and writing it (graded
+ * in the meantime, or taken back in another tab). Nothing was written.
+ */
+const CHANGED = "This submission changed in the meantime. Reload the page and try again.";
+/** Postgres unique violation: submissions has one row per (assignment, student). */
+const DUPLICATE = "23505";
+
+/**
+ * One student's single submission row for an assignment, written safely when
+ * two saves arrive at once:
+ *  - a new row is inserted; if another save inserted it first (unique
+ *    assignment_id + user_id), this save becomes an update of that row;
+ *  - an existing row is updated only while it is still editable (`editable`
+ *    names the statuses), so a grade given in the meantime is never undone.
+ * Answers the row id, or `changed` when 0 rows matched.
+ */
+async function writeOwnSubmission(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  assignmentId: string,
+  userId: string,
+  existingId: string | null,
+  values: Record<string, unknown>,
+  editable: { op: "eq" | "neq"; status: string },
+): Promise<{ id: string | null; changed?: boolean; error?: unknown }> {
+  const update = async (byId: string | null) => {
+    let q = supabase.from("submissions").update(values);
+    q = byId ? q.eq("id", byId) : q.eq("assignment_id", assignmentId).eq("user_id", userId);
+    q = editable.op === "eq" ? q.eq("status", editable.status) : q.neq("status", editable.status);
+    const r = await q.select("id");
+    if (r.error) return { id: null, error: r.error };
+    const row = (r.data ?? [])[0] as { id: string } | undefined;
+    return row ? { id: row.id } : { id: null, changed: true };
+  };
+  if (existingId) return update(existingId);
+  const ins = await supabase.from("submissions").insert({ assignment_id: assignmentId, user_id: userId, ...values }).select("id").maybeSingle();
+  if (!ins.error && ins.data) return { id: (ins.data as { id: string }).id };
+  if (ins.error && (ins.error as { code?: string }).code === DUPLICATE) return update(null);
+  return { id: null, error: ins.error ?? "no row" };
+}
 
 
 /**
@@ -235,19 +283,10 @@ export async function submitTextAssignment(
     return { error: "This assignment has already been approved and can't be edited." };
   }
 
-  const { error } = existing
-    ? await supabase
-        .from("submissions")
-        .update({ text_content: textContent, status: "pending_review" })
-        .eq("id", existing.id)
-    : await supabase.from("submissions").insert({
-        assignment_id: assignmentId,
-        user_id: profile.id,
-        text_content: textContent,
-        status: "pending_review",
-      });
-
-  if (error) return { error: "Could not save your submission. Try again." };
+  // Written only while not approved (an approval in the meantime is never undone).
+  const saved = await writeOwnSubmission(supabase, assignmentId, profile.id, existing?.id ?? null, { text_content: textContent, status: "pending_review" }, { op: "neq", status: "approved" });
+  if (saved.changed) return { error: CHANGED };
+  if (saved.error || !saved.id) return { error: "Could not save your submission. Try again." };
   return { error: null };
 }
 
@@ -338,32 +377,18 @@ export async function submitWithFiles(
     assignment.due_at && new Date(assignment.due_at).getTime() < new Date(submittedAt).getTime(),
   );
 
-  const { data: submission, error } = existing
-    ? await supabase
-        .from("submissions")
-        .update({
-          note: note || null,
-          status: "pending_review",
-          submitted_at: submittedAt,
-          is_late: isLate,
-        })
-        .eq("id", existing.id)
-        .select("id")
-        .single()
-    : await supabase
-        .from("submissions")
-        .insert({
-          assignment_id: assignmentId,
-          user_id: profile.id,
-          note: note || null,
-          status: "pending_review",
-          submitted_at: submittedAt,
-          is_late: isLate,
-        })
-        .select("id")
-        .single();
-
-  if (error || !submission) return { error: "Could not save your submission." };
+  // Edited only while still pending review (graded in the meantime: refused).
+  const saved = await writeOwnSubmission(
+    supabase,
+    assignmentId,
+    profile.id,
+    existing?.id ?? null,
+    { note: note || null, status: "pending_review", submitted_at: submittedAt, is_late: isLate },
+    { op: "eq", status: "pending_review" },
+  );
+  if (saved.changed) return { error: CHANGED };
+  if (saved.error || !saved.id) return { error: "Could not save your submission." };
+  const submission = { id: saved.id };
 
   // Record the uploaded files against this submission, but only after the
   // server verifies each object actually landed (size > 0). A file whose bytes
@@ -411,19 +436,30 @@ export async function unsubmitAssignment(
   }
 
   const admin = createAdminClient();
-  // Delete attached files + the submission row.
   const { data: files } = await admin
     .from("submission_files")
     .select("storage_path")
     .eq("submission_id", existing.id);
-  // Only delete objects under this student's own prefix: an older row could
-  // point at someone else's file.
+  // The row goes first, and only while it is still pending review: a grade
+  // given a moment ago keeps its submission and files. The file rows follow
+  // it (on delete cascade).
+  const dropRow = () => admin.from("submissions").delete().eq("id", existing.id).eq("status", "pending_review").select("id");
+  let gone = await dropRow();
+  if (gone.error?.code === "23503") {
+    // A database without the cascade: the file rows must go first.
+    await admin.from("submission_files").delete().eq("submission_id", existing.id);
+    gone = await dropRow();
+  }
+  if (gone.error) return { error: "Could not take back your submission. Try again." };
+  if (!(gone.data ?? []).length) return { error: CHANGED };
+  await admin.from("submission_files").delete().eq("submission_id", existing.id);
+  // Stored files are removed only now that the row is gone, and only under
+  // this student's own prefix (an older row could point at someone else's file).
   const ownPaths = (files ?? []).map((f) => f.storage_path as string).filter((p) => isOwnSubmissionPath(p, assignmentId, profile.id));
   if (ownPaths.length) {
-    await admin.storage.from("submissions").remove(ownPaths);
+    const removed = await admin.storage.from("submissions").remove(ownPaths);
+    if (removed.error) console.error("unsubmit: stored files not removed:", removed.error.message);
   }
-  await admin.from("submission_files").delete().eq("submission_id", existing.id);
-  await admin.from("submissions").delete().eq("id", existing.id);
 
   return { error: null };
 }
@@ -449,19 +485,9 @@ export async function submitAudioAssignment(
     return { error: "This assignment has already been approved and can't be edited." };
   }
 
-  const { error } = existing
-    ? await supabase
-        .from("submissions")
-        .update({ audio_storage_path: audioPath, status: "pending_review" })
-        .eq("id", existing.id)
-    : await supabase.from("submissions").insert({
-        assignment_id: assignmentId,
-        user_id: profile.id,
-        audio_storage_path: audioPath,
-        status: "pending_review",
-      });
-
-  if (error) return { error: "Upload succeeded, but saving the submission failed." };
+  const saved = await writeOwnSubmission(supabase, assignmentId, profile.id, existing?.id ?? null, { audio_storage_path: audioPath, status: "pending_review" }, { op: "neq", status: "approved" });
+  if (saved.changed) return { error: CHANGED };
+  if (saved.error || !saved.id) return { error: "Upload succeeded, but saving the submission failed." };
   return { error: null };
 }
 
