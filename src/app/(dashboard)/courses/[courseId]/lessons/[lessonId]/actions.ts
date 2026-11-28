@@ -15,6 +15,14 @@ export type PlaybackResult =
   | { ok: true; url: string; resumeSeconds: number }
   | { ok: false; error: string };
 
+/**
+ * The sign-in ended while the student was writing (signed in elsewhere, the
+ * sign-in ran out). Not exported: a "use server" file may export only async functions. Said plainly so they keep their words: the form keeps the
+ * typed text, and "Not authorized." made it look like their work was refused.
+ */
+const SIGNED_OUT_KEEP_ANSWER = "You were signed out. Copy your answer, then sign in again.";
+const SIGNED_OUT = "You were signed out. Sign in again.";
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -214,7 +222,8 @@ export async function submitTextAssignment(
   formData: FormData,
 ): Promise<SubmissionResult> {
   const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile || !assignment) return { error: "Not authorized." };
+  if (!profile) return { error: SIGNED_OUT_KEEP_ANSWER };
+  if (!assignment) return { error: "Not authorized." };
 
   const textContent = String(formData.get("textContent") ?? "").trim();
   if (!textContent) return { error: "Write a response before submitting." };
@@ -260,7 +269,8 @@ export async function prepareSubmissionUpload(
   fileName: string,
 ): Promise<SignedSubmissionUploadResult> {
   const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile || !assignment) return { ok: false, error: "Not authorized." };
+  if (!profile) return { ok: false, error: SIGNED_OUT_KEEP_ANSWER };
+  if (!assignment) return { ok: false, error: "Not authorized." };
 
   // Only formats with a working student path are accepted (registry).
   const ext = getExtension(fileName);
@@ -306,7 +316,8 @@ export async function submitWithFiles(
   filePaths: { path: string; name: string }[],
 ): Promise<SubmissionWithFilesResult & { submissionId?: string }> {
   const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile || !assignment) return { error: "Not authorized." };
+  if (!profile) return { error: SIGNED_OUT_KEEP_ANSWER };
+  if (!assignment) return { error: "Not authorized." };
 
   // Only files this student uploaded for this assignment (prepareSubmissionUpload
   // builds `<assignmentId>/<userId>/...`). Checked before anything is written.
@@ -395,7 +406,8 @@ export async function unsubmitAssignment(
   assignmentId: string,
 ): Promise<{ error: string | null }> {
   const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile || !assignment) return { error: "Not authorized." };
+  if (!profile) return { error: SIGNED_OUT };
+  if (!assignment) return { error: "Not authorized." };
 
   const supabase = await createClient();
   const { data: existing } = await supabase
@@ -433,7 +445,8 @@ export async function submitAudioAssignment(
   audioPath: string,
 ): Promise<SubmissionResult> {
   const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile || !assignment) return { error: "Not authorized." };
+  if (!profile) return { error: SIGNED_OUT_KEEP_ANSWER };
+  if (!assignment) return { error: "Not authorized." };
   if (!isOwnSubmissionPath(audioPath, assignmentId, profile.id)) return { error: "That recording isn't part of your upload." };
 
   const supabase = await createClient();
@@ -477,7 +490,7 @@ export async function getSubmissionAudioUrl(
   path: string,
 ): Promise<PlaybackResult> {
   const profile = await requireSession();
-  if (!profile) return { ok: false, error: "Not signed in." };
+  if (!profile) return { ok: false, error: SIGNED_OUT };
 
   const supabase = await createClient();
   const { data: submission } = await supabase
