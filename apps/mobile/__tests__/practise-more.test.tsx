@@ -183,7 +183,10 @@ describe("Medicine page", () => {
     params.mockReturnValue({ id: "sertraline" });
     await render(<MedicineScreen />);
     await waitFor(() => expect(screen.getByTestId("med-section-uses")).toBeTruthy(), { timeout: 4000 });
-    for (const id of ["doses", "side-effects", "monitoring", "warnings", "groups", "how-it-works"]) expect(screen.getByTestId(`med-section-${id}`)).toBeTruthy();
+    for (const id of ["doses", "side-effects", "monitoring", "warnings", "groups", "psychologist", "how-it-works"]) expect(screen.getByTestId(`med-section-${id}`)).toBeTruthy();
+    // For the psychologist: the three lists, with serotonin syndrome named as an emergency.
+    expect(screen.getByText("Raise the same day, or get emergency care where marked")).toBeTruthy();
+    expect(screen.getByText(/possible serotonin syndrome\): emergency/)).toBeTruthy();
     expect(screen.getByTestId("med-diagrams")).toBeTruthy();
     // Sertraline binds no serotonin receptor: the page opens on its main target, the pump, and the
     // receptor picture is serotonin's own, with no medicine name on it.

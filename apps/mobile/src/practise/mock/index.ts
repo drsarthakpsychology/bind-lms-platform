@@ -7,7 +7,7 @@
  */
 import type { RawResponse } from "@/api/client";
 import type { MedDiagram, MedicineList, MedicinePage, MedSection, ReferenceHome } from "../contract";
-import { DOSE_NOTE, SECTION_NAMES, shownSections, splitTell, washoutLine, type HalfLife, type Med as LMed, type Mechanism, type MedVisual } from "@/library/meds";
+import { DOSE_NOTE, PSYCHOLOGIST_PARTS, SECTION_NAMES, shownSections, splitTell, washoutLine, type HalfLife, type Med as LMed, type Mechanism, type MedVisual } from "@/library/meds";
 import { CASES, resetCases } from "./cases";
 import * as R from "./routes";
 import { GAMES, resetGames } from "./games";
@@ -84,6 +84,10 @@ export function medicinePage(id: string): MedicinePage | null {
         return { id: sid, title, points: m.groups.map((g) => `${g.label}: ${g.text}`), facts: m.groups };
       case "stopping":
         return { id: sid, title, points: [...tell.stopping, ...(s.halfLife ? [washoutLine(s.halfLife.hl)] : [])] };
+      case "psychologist": {
+        const parts = PSYCHOLOGIST_PARTS.map((p) => ({ title: p.title, points: m.psychologist?.[p.key] ?? [] }));
+        return { id: sid, title, points: parts.flatMap((p) => p.points.map((x) => `${p.title}: ${x}`)), parts };
+      }
       default:
         return { id: "how-it-works", title, points: s.mechanism ? [s.mechanism.plain] : [], plain: s.mechanism?.plain ?? null, targets: s.mechanism?.targets ?? [], diagrams: diagramsOf(s) };
     }

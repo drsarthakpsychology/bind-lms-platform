@@ -72,6 +72,6 @@ export function shownSections(med: Pick<Med, "interactions" | "tell" | "psycholo
 /** The three short lists of "For the psychologist", with the headings both the website and the app show. */
 export const PSYCHOLOGIST_PARTS = [
   { key: "notice", title: "What you may notice" },
-  { key: "escalate", title: "Raise with the psychiatrist the same day" },
+  { key: "escalate", title: "Raise the same day, or get emergency care where marked" },
   { key: "family", title: "What to tell the patient and family" },
 ] as const;
