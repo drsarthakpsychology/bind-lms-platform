@@ -10,6 +10,7 @@ import { CAMPAIGNS_D } from "./campaigns-d";
 import { CAMPAIGNS_E } from "./campaigns-e";
 import { CAMPAIGNS_F } from "./campaigns-f";
 import { CAMPAIGNS_G } from "./campaigns-g";
+import { CAMPAIGNS_H } from "./campaigns-h";
 import { tags } from "./kit";
 import { withExtraOptions } from "./extra";
 import { hashString, makeRng, shuffle } from "../common";
@@ -542,7 +543,7 @@ function spread(c: Campaign): Campaign {
   return c;
 }
 
-export const CAMPAIGNS: Campaign[] = [pune, chennai, london, ...CAMPAIGNS_B, ...CAMPAIGNS_C, ...CAMPAIGNS_D, ...CAMPAIGNS_E, ...CAMPAIGNS_F, ...CAMPAIGNS_G].map(withExtraOptions).map(spread);
+export const CAMPAIGNS: Campaign[] = [pune, chennai, london, ...CAMPAIGNS_B, ...CAMPAIGNS_C, ...CAMPAIGNS_D, ...CAMPAIGNS_E, ...CAMPAIGNS_F, ...CAMPAIGNS_G, ...CAMPAIGNS_H].map(withExtraOptions).map(spread);
 
 export function campaignById(id: string): Campaign | undefined {
   return CAMPAIGNS.find((c) => c.id === id);
