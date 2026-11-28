@@ -507,13 +507,13 @@ export async function setAllowances(db: Db, body: ClinicAllowanceBody, actor: st
  * overwriting the other.
  */
 async function addAllowances(db: Db, cohortId: string, rows: { user_id: string; allowance: number; old: number | null }[], add: number, note: string | null, actor: string, stamp: string): Promise<{ changed: number }> {
-  let changed = 0;
-  for (const first of rows) {
+  // One student's add (with its own re-read on a clash). 20 students at a time, so a cohort of 300 finishes quickly.
+  const one = async (first: (typeof rows)[number]): Promise<boolean> => {
     let old = first.old;
     for (let tries = 0; ; tries++) {
       if (tries >= 5) throw new ApiFail("conflict", "Leaves were being changed at the same time. Try again.");
       const next = Math.max(0, Math.min(1000, (old ?? 0) + add));
-      if (next === old) break;
+      if (next === old) return false;
       let wrote: boolean;
       if (old === null) {
         const r = await db.from("clinic_leave_allowances").insert({ user_id: first.user_id, cohort_id: cohortId, allowance: next, updated_by: actor, updated_at: stamp });
@@ -526,14 +526,16 @@ async function addAllowances(db: Db, cohortId: string, rows: { user_id: string; 
       }
       if (wrote) {
         must(await db.from("clinic_leave_allowance_log").insert({ user_id: first.user_id, cohort_id: cohortId, old_allowance: old, new_allowance: next, note, changed_by: actor }), null);
-        changed++;
-        break;
+        return true;
       }
       // Someone else changed it in between: read again and add on top.
       const now = must(await db.from("clinic_leave_allowances").select("allowance").eq("user_id", first.user_id).eq("cohort_id", cohortId).maybeSingle(), null as { allowance: number } | null);
       old = now ? now.allowance : null;
     }
-  }
+    return false;
+  };
+  let changed = 0;
+  for (const part of chunk(rows, 20)) changed += (await Promise.all(part.map(one))).filter(Boolean).length;
   return { changed };
 }
 
@@ -746,6 +748,11 @@ export async function publishPlan(db: Db, body: { cohortId: string; notify?: boo
   // A draft day that clashes with a logged day of the same student is dropped (never two rows for one day).
   const keepDays = new Set(live.filter((a) => logged.has(a.id)).map((a) => `${a.user_id}|${a.date}`));
   const promote = drafts.filter((d) => d.date >= today && !keepDays.has(`${d.user_id}|${d.date}`));
+  if (!promote.length) {
+    // Every draft day is in the past or on a day already logged: clear those stale drafts, change nothing live.
+    for (const ids of chunk(drafts.map((d) => d.id))) must(await db.from("clinic_opd_assignments").delete().in("id", ids).eq("state", "draft"), null);
+    throw new ApiFail("conflict", "Nothing new to publish: those days are in the past or already logged.");
+  }
   const stamp = new Date(now).toISOString();
 
   // Order matters (no transaction): new days go live FIRST, old days are removed

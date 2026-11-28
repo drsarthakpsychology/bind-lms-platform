@@ -214,6 +214,8 @@ export function useAdminAction() {
         } catch (e) {
           haptic.warn();
           toast.show(adminFailLine(e, Date.now() - started));
+          // Someone changed it in the meantime (for example a submission taken back): show the fresh list.
+          if (e instanceof ApiFailure && e.code === "conflict") void qc.invalidateQueries({ queryKey: ["admin"] });
           return undefined;
         } finally {
           clearTimeout(still);

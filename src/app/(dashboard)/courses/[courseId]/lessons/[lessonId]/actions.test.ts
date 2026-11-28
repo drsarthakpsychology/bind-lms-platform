@@ -8,7 +8,7 @@ const h = vi.hoisted(() => ({
   db: null as unknown as TestDb,
   profile: { id: "s1", role: "student" } as { id: string; role: string } | null,
   removed: [] as string[][],
-  block: vi.fn(async () => "ok" as "ok" | "not_found" | "needs_submission"),
+  block: vi.fn(async () => "ok" as "ok" | "not_found" | "needs_submission" | "retry"),
   access: vi.fn(async () => ({ ok: true })),
 }));
 
@@ -61,6 +61,16 @@ describe("markLessonComplete (access-2)", () => {
   it("refuses (for good) when the assignment comes first", async () => {
     h.block.mockResolvedValue("needs_submission");
     expect(await markLessonComplete(LESSON)).toEqual({ ok: false, retry: false });
+    expect(h.db.tables.progress).toEqual([]);
+  });
+  it("a passing failure in the checks keeps the save for later (retry), never drops it", async () => {
+    h.block.mockResolvedValue("retry");
+    expect(await markLessonComplete(LESSON)).toEqual({ ok: false, retry: true });
+    h.block.mockResolvedValue("ok");
+    h.access.mockResolvedValue({ ok: false, retry: true } as never);
+    expect(await markLessonComplete(LESSON)).toEqual({ ok: false, retry: true });
+    h.access.mockRejectedValue(new Error("fetch failed"));
+    expect(await markLessonComplete(LESSON)).toEqual({ ok: false, retry: true });
     expect(h.db.tables.progress).toEqual([]);
   });
   it("refuses a readable lecture of a course they are not in", async () => {

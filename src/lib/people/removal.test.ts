@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
-import { declineDeletionRequest, deleteAccount, loadRemovalData, loadRemovedIdsFrom, removeAccess, restoreAccess, type RemovalDb } from "./removal";
+import { CLEANUP_WARNING, declineDeletionRequest, deleteAccount, loadRemovalData, loadRemovedIdsFrom, removeAccess, restoreAccess, type RemovalDb } from "./removal";
 import { DELETED_NAME, REFUSE } from "./removal-rules";
 
 const ME = { id: "me", role: "admin", email: "owner@x.org" };
@@ -198,7 +198,8 @@ describe("deleteAccount when a clean-up step fails", () => {
   it("says so, keeps the old address, and a second run finishes the clean-up", async () => {
     const r = await deleteAccount(breaking("journal_entries"), ME, "s1", "Asha Rao", { now: NOW });
     expect(r.error).toBeNull();
-    expect(r.warning).toMatch(/journal_entries/);
+    expect(r.warning).toBe(CLEANUP_WARNING);
+    expect(db.tables.admin_audit_log[0].details).toMatchObject({ unfinished: ["journal_entries"] });
     // Blocked and nameless at once, but the address stays so the address steps can run again.
     expect(row("s1")).toMatchObject({ status: "blocked", block_reason: "[deleted]", name: DELETED_NAME, email: "asha@x.org" });
     expect(db.tables.journal_entries).toHaveLength(1);
@@ -219,7 +220,8 @@ describe("deleteAccount when a clean-up step fails", () => {
   it("a sign-in that could not be cleared is a warning too", async () => {
     authFails = true;
     const r = await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW });
-    expect(r.warning).toMatch(/sign-in/);
+    expect(r.warning).toBe(CLEANUP_WARNING);
+    expect(db.tables.admin_audit_log[0].details).toMatchObject({ unfinished: ["sign-in"] });
     expect(row("s1").email).toBe("asha@x.org");
   });
   it("finishing still needs a Super Admin and the confirm word", async () => {

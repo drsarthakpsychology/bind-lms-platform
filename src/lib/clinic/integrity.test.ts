@@ -88,6 +88,24 @@ describe("adding leaves (integrity-13)", () => {
   });
 });
 
+describe("adding leaves to a big cohort", () => {
+  it("every student gets it (worked through 20 at a time)", async () => {
+    const ids = Array.from({ length: 45 }, (_, i) => `33333333-3333-4333-8333-${String(i).padStart(12, "0")}`);
+    t.tables.cohort_members.push(...ids.map((user_id) => ({ cohort_id: C, user_id, added_at: "2026-11-01T00:00:00Z" })));
+    t.tables.profiles.push(...ids.map((id, i) => ({ id, name: `S${i}`, roll_number: null, role: "student", email: `s${i}@x.org`, is_test: false })));
+    expect(await setAllowances(db(), { cohortId: C, add: 1 }, "a1", NOW)).toEqual({ changed: 47 });
+    expect(t.tables.clinic_leave_allowances.every((r) => r.allowance === 1)).toBe(true);
+  });
+});
+
+describe("publish with only stale drafts", () => {
+  it("says nothing new and clears the stale drafts", async () => {
+    t.tables.clinic_opd_assignments.push({ id: "past", cohort_id: C, user_id: U, date: "2026-11-10", batch: "morning", state: "draft", source: "new", published_at: null });
+    await expect(publishPlan(db(), { cohortId: C }, "admin", NOW)).rejects.toMatchObject({ code: "conflict", message: "Nothing new to publish: those days are in the past or already logged." });
+    expect(t.tables.clinic_opd_assignments).toEqual([]);
+  });
+});
+
 describe("scan from two phones at once (integrity-14)", () => {
   const qr = (now: number) => qrText(S1, windowOf(now), tokenFor("a".repeat(43), S1, windowOf(now)));
   it("the losing phone answers the time that was really saved", async () => {

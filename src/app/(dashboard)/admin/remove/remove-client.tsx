@@ -37,7 +37,8 @@ function PersonRow({ p, canWrite }: { p: RemovalPerson; canWrite: boolean }) {
       </div>
       {canWrite && !blocked ? (
         <div className="flex flex-wrap gap-2">
-          <RemovePersonButton target={{ id: p.id, name: p.name, confirmWord: p.confirmWord, state: p.state }} />
+          {/* An unfinished delete can only be finished, never restored. */}
+          {p.unfinished ? null : <RemovePersonButton target={{ id: p.id, name: p.name, confirmWord: p.confirmWord, state: p.state }} />}
           {p.state === "removed" ? <RemovePersonButton target={{ id: p.id, name: p.name, confirmWord: p.confirmWord, state: p.state }} start="delete" label="Delete account" /> : null}
         </div>
       ) : canWrite && p.role === "admin" && !p.isYou ? (

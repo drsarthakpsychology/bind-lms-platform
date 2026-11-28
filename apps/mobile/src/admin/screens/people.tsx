@@ -10,6 +10,7 @@ import { messageOf } from "@/api/errors";
 import { toast } from "@/ds/toast";
 import { space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useEnquiries, usePeople, usePerson, useRefreshAdmin } from "../api";
+import { emailReportLine } from "../safe";
 import { PEOPLE_VIEWS, STAGE_LABEL, STAGES, type EmailPreview, type LoginLinkResult, type PeopleView, type PersonRow, type StageId } from "../extra";
 import { ago, day, followUpDate, followUpLine, inPeopleView, plural, whatsapp, type Tone } from "../format";
 import { ActionBar, Check, Dot, Facts, FilterChips, Loaded, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SelectRow, SmallButton, Status, SwipeRow, TabSwap, Tag } from "../kit";
@@ -213,7 +214,7 @@ function Pipeline({ initialView, picked, setPicked, sheet, setSheet }: { initial
               mergeFields={d.mergeFields}
               allowance={d.allowance}
               onSend={(subject, text) =>
-                void run("contact", () => adminCalls.contactPeople({ keys: [...picked], subject, text }), { done: (r) => [`Sent ${r.sent}`, r.queued ? `${r.queued} wait for tomorrow` : "", r.failed ? `${r.failed} failed` : ""].filter(Boolean).join(", ") }).then((r) => {
+                void run("contact", () => adminCalls.contactPeople({ keys: [...picked], subject, text }), { done: emailReportLine }).then((r) => {
                   if (r) {
                     setContact(false);
                     setPicked(new Set());

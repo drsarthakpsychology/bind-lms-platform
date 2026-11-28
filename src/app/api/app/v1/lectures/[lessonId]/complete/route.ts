@@ -17,6 +17,7 @@ export const POST = appRoute<{ lessonId: string }>({ auth: "bearer", gates: GATE
   if (!lecture.ok) throw new ApiFail(lecture.reason === "locked" ? "feature_locked" : lecture.reason === "forbidden" ? "forbidden" : "not_found");
   const block = await completionBlock(params.lessonId, user.profile.id);
   if (block === "not_found") throw new ApiFail("not_found");
+  if (block === "retry") throw new ApiFail("server_error", "Couldn't save. Try again.");
   if (block === "needs_submission") throw new ApiFail("conflict", "Hand in this lecture's assignment first.", { reason: "needs_submission" });
   const saved = await markLessonComplete(params.lessonId);
   if (!saved.ok) throw new ApiFail(saved.retry === false ? "not_found" : "server_error", "Couldn't save. Try again.");

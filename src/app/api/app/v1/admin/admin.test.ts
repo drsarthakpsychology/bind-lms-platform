@@ -271,6 +271,14 @@ describe("submissions review", () => {
     expect((await read(await subFile(appReq(`/admin/submissions/${S}/files/${F}`, asAdmin), params({ id: S, fileId: F })))).data.url).toBe("https://signed/file");
     expect(h.fileUrl).toHaveBeenCalledWith("u/f.pdf");
     expect((await read(await subAudio(appReq(`/admin/submissions/${S}/audio`, asAdmin), params({ id: S })))).data.url).toBe("https://signed/audio");
+    // Taken back or graded in the meantime: a 409 with the plain words, not a server error.
+    const changed = "This submission changed since you opened it (taken back or already graded). Reload the page.";
+    h.approve.mockResolvedValueOnce({ error: changed } as never);
+    const a409 = await read(await approve(appReq(`/admin/submissions/${S}/approve`, { ...asAdmin, method: "POST" }), params({ id: S })));
+    expect(a409.status).toBe(409);
+    expect(a409.error).toMatchObject({ code: "conflict", message: changed });
+    h.grade.mockResolvedValueOnce({ error: changed } as never);
+    expect((await read(await grade(appReq(`/admin/submissions/${S}/grade`, { ...asAdmin, body: { feedback: "Good", score: 8 } }), params({ id: S })))).status).toBe(409);
     const other = "aaaaaaaa-0000-4000-8000-000000000009";
     expect((await read(await subFile(appReq(`/admin/submissions/${other}/files/${F}`, asAdmin), params({ id: other, fileId: F })))).status).toBe(404);
   });

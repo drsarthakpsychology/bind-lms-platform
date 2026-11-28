@@ -10,6 +10,7 @@ import * as React from "react";
 import { RemoveBlock, RemovePeopleScreen } from "@/admin/screens/remove";
 import { nameMatches, removalFrom } from "@/admin/remove";
 import { removeMock } from "@/admin/remove-mock";
+import { emailReportFrom, emailReportLine } from "@/admin/safe";
 import { mock } from "@/api/mock/server";
 import { session } from "@/auth";
 import { render } from "./utils";
@@ -78,6 +79,22 @@ describe("as the Super Admin", () => {
     await waitFor(() => expect(screen.getByTestId("remove-confirm").props.accessibilityState.disabled).toBe(false));
     fireEvent.press(screen.getByTestId("remove-confirm"));
     await waitFor(() => expect(removeMock.state().people.some((p) => p.id === "s1")).toBe(false));
+  });
+
+  it("an unfinished delete opens on Delete (to finish), never Restore", async () => {
+    const p = removeMock.state().people.find((x) => x.id === "s2")!;
+    Object.assign(p, { name: "Deleted account (clean-up not finished)", confirmWord: "Deleted account", unfinished: true });
+    await render(<RemovePeopleScreen />);
+    await everyone();
+    fireEvent.press(await screen.findByTestId("remove-row-s2"));
+    expect(await screen.findByTestId("remove-typed")).toBeTruthy();
+    expect(screen.queryByText("Restore access")).toBeNull();
+  });
+
+  it("reads the unfinished mark and the already-sent group", () => {
+    expect(removalFrom({ people: [{ id: "x", state: "removed", unfinished: true }] }).people[0]!.unfinished).toBe(true);
+    expect(emailReportFrom({ sent: ["A"], queued: [], failed: [], noEmail: [], skipped: [{ name: "B", reason: "already sent" }, { name: "C", reason: "already sent" }] })).toMatchObject({ sent: 1, alreadySent: 2 });
+    expect(emailReportLine({ sent: 1, failed: 0, alreadySent: 2 })).toBe("Sent 1, 2 already sent");
   });
 
   it("a removed person can be restored from their page", async () => {

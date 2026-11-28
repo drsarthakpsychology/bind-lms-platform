@@ -149,10 +149,8 @@ export function cleanupUnfinished(t: Pick<Target, "id" | "email" | "status" | "b
   return e.length > 0 && e !== tombstoneEmail(t.id);
 }
 
-/** Shown when the account is deleted and blocked but some clean-up failed. */
-export function cleanupWarning(failed: string[]): string {
-  return `The account is deleted and cannot sign in, but some clean-up did not finish (${failed.join(", ")}). Open Delete account on it again to finish.`;
-}
+/** Shown when the account is deleted and blocked but some clean-up failed (which steps: the audit log). */
+export const CLEANUP_WARNING = "Account deleted, but some clean-up did not finish. Press Delete again to finish.";
 
 /**
  * Delete an account (permanent). The person's auth user is kept as an empty
@@ -240,7 +238,7 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
     details: { role: target!.role, rollNumber: target!.roll_number ?? null, fromRequest: opts.requestId ?? null, ...(failed.length ? { unfinished: failed } : {}) },
     actor: who(actor),
   });
-  return failed.length ? { error: null, warning: cleanupWarning(failed) } : { error: null };
+  return failed.length ? { error: null, warning: CLEANUP_WARNING } : { error: null };
 }
 
 /** Say no to an app deletion request (the account stays as it is). */
@@ -271,6 +269,8 @@ export type RemovalPerson = {
   /** The word to type to delete. */
   confirmWord: string;
   isYou: boolean;
+  /** Deleted, but its clean-up did not finish: only Delete (to finish) applies, never Restore. */
+  unfinished?: boolean;
 };
 
 export type RemovalRequest = {
@@ -313,7 +313,7 @@ export async function loadRemovalData(db: RemovalDb, me: { id: string }): Promis
     if (state === "deleted") {
       // Listed only while its clean-up is unfinished, so Delete account can be run again to finish it.
       if (cleanupUnfinished(p as Target)) {
-        people.push({ id: String(p.id), name: `${DELETED_NAME} (clean-up not finished)`, email: null, role: "student", rollNumber: (p.roll_number as string | null) ?? null, state: "removed", note: "Run Delete account again to finish.", removedAt: (p.deleted_at as string | null) ?? null, confirmWord: DELETED_NAME, isYou: false });
+        people.push({ id: String(p.id), name: `${DELETED_NAME} (clean-up not finished)`, email: null, role: "student", rollNumber: (p.roll_number as string | null) ?? null, state: "removed", note: "Run Delete account again to finish.", removedAt: (p.deleted_at as string | null) ?? null, confirmWord: DELETED_NAME, isYou: false, unfinished: true });
       }
       continue;
     }

@@ -20,6 +20,8 @@ export type RemovalPerson = {
   removedAt: string | null;
   confirmWord: string;
   isYou: boolean;
+  /** Deleted, but its clean-up did not finish: the sheet opens on Delete (to finish), never Restore. */
+  unfinished?: boolean;
 };
 
 export type RemovalRequest = {
@@ -89,6 +91,7 @@ export function removalFrom(raw: unknown): RemovalData {
         removedAt: sn(p.removedAt),
         confirmWord: s(p.confirmWord),
         isYou: p.isYou === true,
+        unfinished: p.unfinished === true,
       };
     }).filter((p) => p.id),
     requests: arr<unknown>(r.requests).map((x) => {
@@ -119,6 +122,6 @@ export const useRemoval = () => useQuery({ queryKey: keys.admin("removal"), quer
 export const removalCalls = {
   remove: (id: string, note?: string) => api.post<{ removed: true }>(`/admin/removal/${enc(id)}/remove`, { note: note || undefined }),
   restore: (id: string) => api.post<{ restored: true }>(`/admin/removal/${enc(id)}/restore`, {}),
-  delete: (id: string, confirmName: string, requestId?: string | null) => api.post<{ deleted: true }>(`/admin/removal/${enc(id)}/delete`, { confirmName, requestId: requestId ?? null }),
+  delete: (id: string, confirmName: string, requestId?: string | null) => api.post<{ deleted: true; warning?: string }>(`/admin/removal/${enc(id)}/delete`, { confirmName, requestId: requestId ?? null }),
   decline: (requestId: string) => api.post<{ declined: true }>(`/admin/removal/requests/${enc(requestId)}/decline`, {}),
 };
