@@ -19,6 +19,6 @@ describe("lesson hand-ins after the sign-in ended", () => {
     expect((await submitWithFiles("a1", "note", [])).error).toBe(KEEP);
     expect((await submitAudioAssignment("a1", "a1/u1/x.m4a")).error).toBe(KEEP);
     expect((await unsubmitAssignment("a1")).error).toBe("You were signed out. Sign in again.");
-    expect(await getSubmissionAudioUrl("a1" as never)).toMatchObject({ ok: false, error: "You were signed out. Sign in again." });
+    expect(await getSubmissionAudioUrl("a1", "a1/u1/x.m4a")).toMatchObject({ ok: false, error: "You were signed out. Sign in again." });
   });
 });
