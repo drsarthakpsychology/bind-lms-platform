@@ -612,6 +612,7 @@ export const PSYCHOSIS_1: Record<string, Src> = {
       "Forgetting to count the quiet early phase in the timeline.",
       "Promising her it will never return, or that it will certainly return.",
       "Treating her shy temperament as the illness; it is her usual self, not a symptom.",
+      "Skipping the depression scale in recovery, when low mood is most likely to appear.",
     ],
     learn: [
       "Schizophreniform disorder: schizophrenia criterion A symptoms for at least one month and less than six months, including prodrome and residual phases.",
