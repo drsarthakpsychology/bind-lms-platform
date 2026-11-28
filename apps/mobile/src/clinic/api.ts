@@ -19,7 +19,8 @@ const get = (path: string, query?: Record<string, string | number | undefined>) 
 
 export const clinicKeys = {
   all: ["clinic"] as const,
-  today: ["clinic", "today"] as const,
+  /** Keyed by the day, so yesterday's saved answer is never read as today's (the cache is kept on the phone for a week). */
+  today: (day: string = clinicDay()) => ["clinic", "today", day] as const,
   week: (from: string) => ["clinic", "week", from] as const,
   leave: ["clinic", "leave"] as const,
   opd: ["clinic", "opd"] as const,
@@ -27,6 +28,11 @@ export const clinicKeys = {
 };
 
 /* ------------------------------------------------------------ student */
+
+/** Today in India by the server's clock as the client knows it (a phone set to the wrong day still gets the right one). */
+export function clinicDay(): string {
+  return todayIST(api.serverNow());
+}
 
 const leaveRead = async () => {
   const m = mondayOf(todayIST());
@@ -39,7 +45,7 @@ const leaveRead = async () => {
  * (src/api/prefetch.ts) ask for exactly the same thing.
  */
 export const clinicQo = {
-  today: () => ({ queryKey: clinicKeys.today, queryFn: async () => S.today(await get("/clinic/today")), staleTime: 60_000 }),
+  today: (day: string = clinicDay()) => ({ queryKey: clinicKeys.today(day), queryFn: async () => S.today(await get("/clinic/today")), staleTime: 60_000 }),
   week: (from: string) => ({ queryKey: clinicKeys.week(from), queryFn: async () => S.week(await get("/clinic/week", { start: from })) }),
   /** My leave, with my sessions for this week and the next two to ask for. */
   leave: () => ({ queryKey: clinicKeys.leave, queryFn: leaveRead }),
@@ -47,7 +53,18 @@ export const clinicQo = {
   attendance: () => ({ queryKey: clinicKeys.attendance, queryFn: async () => S.attendance(await get("/clinic/attendance")) }),
 };
 
-export const useClinicToday = (enabled = true) => useQuery({ ...clinicQo.today(), enabled });
+/**
+ * Today's clinic day. An answer for another day (the app left open past midnight, or the
+ * server still answering yesterday's) is never shown as today: no data until today's arrives.
+ */
+export function useClinicToday(enabled = true) {
+  const day = clinicDay();
+  const q = useQuery({ ...clinicQo.today(day), enabled });
+  return { ...q, data: isForDay(q.data, day) ? q.data : undefined };
+}
+export function isForDay(d: C.ClinicToday | undefined, day: string): d is C.ClinicToday {
+  return !!d && d.date === day;
+}
 export const useClinicWeek = (from: string) => useQuery({ ...clinicQo.week(from), placeholderData: (prev) => prev });
 export const useLeave = () => useQuery(clinicQo.leave());
 export const opdQuery = clinicQo.opd();
