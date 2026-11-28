@@ -26,6 +26,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { tapClientX, tapAction, TOUCH_CONTROLS_HIDE_MS } from "./player-touch";
 import { Watermark } from "./watermark";
@@ -1083,10 +1084,10 @@ export function VideoPlayer({
           <div className="absolute inset-0 z-[8] flex flex-col items-center justify-center gap-3 bg-black/75 p-4 text-center text-white">
             <p className="text-sm font-semibold opacity-90">Lecture finished</p>
             {nextHref ? (
-              <a href={nextHref} className="inline-flex max-w-full items-center gap-2 rounded-full border-2 border-foreground bg-primary px-5 py-3 font-bold text-primary-foreground">
+              <Link href={nextHref} className="inline-flex max-w-full items-center gap-2 rounded-full border-2 border-foreground bg-primary px-5 py-3 font-bold text-primary-foreground">
                 <SkipForward className="size-5 shrink-0" aria-hidden />
                 <span className="truncate">Next: {nextTitle ?? "next lecture"}</span>
-              </a>
+              </Link>
             ) : null}
             <button
               type="button"
