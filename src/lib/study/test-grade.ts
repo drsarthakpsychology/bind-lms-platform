@@ -45,3 +45,18 @@ export function keepServerTests<T extends { best: number; total: number }>(
   }
   return out;
 }
+
+/** One question of a graded module test, as the server reports it after marking. */
+export type GradedQuestion = { key: string; answer: number; correct: boolean; why: Mcq["why"] | null };
+
+/** What submitModuleTest answers. `review` carries the answers, sent only after the picks are in. */
+export type ModuleTestGrade = { ok: boolean; right?: number; total?: number; review?: GradedQuestion[]; limited?: boolean };
+
+/**
+ * A module test's questions for the browser: no answer and no explanation
+ * (the certificate counts this test, so the key stays on the server until the
+ * student has answered). `answer: -1` matches no option.
+ */
+export function withoutAnswers(mcqs: readonly Mcq[]): Mcq[] {
+  return mcqs.map((m) => ({ q: m.q, options: m.options, answer: -1 }));
+}

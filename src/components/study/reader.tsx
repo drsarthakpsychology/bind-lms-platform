@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ListOrdered } from "lucide-react";
 import type { Card, Level, Mcq } from "@/lib/study/types";
+import type { ModuleTestGrade } from "@/lib/study/test-grade";
 import { ViewToggle } from "@/components/learn/view-toggle";
 import { CardDeck, TestRunner } from "./interactive";
 import { openedCheckpoint, type CheckLink } from "@/lib/study/checkpoints";
@@ -158,7 +159,7 @@ export type SectionReaderProps = {
   /** Student id: bookmarks and notes are kept per student on this device. */
   owner?: string;
   /** Server action that grades the module test (the certificate counts only its result). */
-  gradeTest?: (moduleId: string, picks: Record<string, number>) => Promise<unknown>;
+  gradeTest?: (moduleId: string, picks: Record<string, number>) => Promise<ModuleTestGrade>;
 };
 
 /**
