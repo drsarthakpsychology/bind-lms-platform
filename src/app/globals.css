@@ -617,6 +617,16 @@
   [data-slot="button"]:is([data-size="icon"], [data-size="icon-sm"]) {
     min-width: 2.75rem;
   }
+  /* Drop-downs are whole controls (admin filters carry h-8/h-9): a finger
+     needs the full 44px. min-height wins over the fixed height utility. */
+  select:not([multiple], [size]) {
+    min-height: 2.75rem;
+  }
+  /* A tap goes through at once: no double-tap-to-zoom wait on controls.
+     Pinch zoom still works (manipulation keeps it). */
+  html {
+    touch-action: manipulation;
+  }
   /* iOS zooms the page when a field under 16px gets focus. Unlayered so it
      beats the small text utilities a field may carry. */
   :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, select):is(

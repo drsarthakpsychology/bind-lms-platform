@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Check, X } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 
@@ -18,6 +19,7 @@ interface Entry {
  * Admin review list: sign or reject a requested supervision entry.
  */
 export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v2?: boolean }) {
+  const router = useRouter();
   const [busy, setBusy] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -36,7 +38,7 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
         return;
       }
       haptic("success");
-      window.location.reload();
+      router.refresh();
     } catch {
       setError("Network error.");
     } finally {

@@ -1194,7 +1194,7 @@ export function VideoPlayer({
             type="button"
             onClick={togglePlay}
             aria-label={isPaused ? "Play" : "Pause"}
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
           >
             {isPaused ? (
               <Play className="size-5 fill-current" aria-hidden />
@@ -1302,7 +1302,7 @@ export function VideoPlayer({
                   onClick={() => setQualityMenuOpen((open) => !open)}
                   aria-label="Video quality"
                   aria-expanded={qualityMenuOpen}
-                  className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
                 >
                   <Settings2 className="size-4" aria-hidden />
                   {qualityLabel}
@@ -1317,7 +1317,7 @@ export function VideoPlayer({
                       role="menuitemradio"
                       aria-checked={quality === "auto"}
                       onClick={() => changeQuality("auto")}
-                      className="flex w-full items-center justify-between rounded px-2 py-1 text-xs text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex w-full items-center justify-between rounded px-2 py-1 text-xs text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:text-sm"
                     >
                       Auto
                       {quality === "auto" && <span className="text-link">●</span>}
@@ -1329,7 +1329,7 @@ export function VideoPlayer({
                         role="menuitemradio"
                         aria-checked={quality === l.index}
                         onClick={() => changeQuality(l.index)}
-                        className="flex w-full items-center justify-between rounded px-2 py-1 text-xs text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="flex w-full items-center justify-between rounded px-2 py-1 text-xs text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:text-sm"
                       >
                         {l.height}p
                         {quality === l.index && <span className="text-link">●</span>}
@@ -1360,7 +1360,7 @@ export function VideoPlayer({
                 onClick={() => setRateMenuOpen((open) => !open)}
                 aria-label="Playback speed"
                 aria-expanded={rateMenuOpen}
-                className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
               >
                 <Gauge className="size-4" aria-hidden />
                 {rate}×
@@ -1380,7 +1380,7 @@ export function VideoPlayer({
                         pickRate(r);
                         setRateMenuOpen(false);
                       }}
-                      className="flex w-full items-center justify-between rounded px-2 py-1 text-xs text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex w-full items-center justify-between rounded px-2 py-1 text-xs text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:text-sm"
                     >
                       {r}×
                       {rate === r && <span className="text-link">●</span>}
@@ -1396,7 +1396,7 @@ export function VideoPlayer({
                 type="button"
                 onClick={toggleMute}
                 aria-label={muted ? "Unmute" : "Mute"}
-                className="inline-flex size-10 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex size-10 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
               >
                 {muted || volume === 0 ? (
                   <VolumeX className="size-5" aria-hidden />
@@ -1423,7 +1423,7 @@ export function VideoPlayer({
                 onClick={toggleCaptions}
                 aria-label="Toggle captions"
                 aria-pressed={captionsOn}
-                className="inline-flex size-10 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex size-10 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
               >
                 <Captions className="size-5" aria-hidden />
               </button>

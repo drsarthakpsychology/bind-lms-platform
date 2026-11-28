@@ -27,3 +27,22 @@ describe("bottom bars step aside for the phone keyboard", () => {
     expect(read(file)).toMatch(/kb-hide fixed/);
   });
 });
+
+describe("touch screens", () => {
+  it("drop-downs get a 44px minimum and taps skip the double-tap zoom wait", () => {
+    const css = read("src/app/globals.css");
+    const coarse = css.slice(css.indexOf("TOUCH — size by pointer"), css.indexOf("MARKETING PAGE"));
+    expect(coarse).toMatch(/select:not\(\[multiple\], \[size\]\) \{\s*min-height: 2\.75rem;/);
+    expect(css).toMatch(/html \{\s*touch-action: manipulation;/);
+  });
+
+  it.each([
+    "src/app/(dashboard)/admin/modules/modules-admin.tsx",
+    "src/app/(dashboard)/admin/supervision/supervision-review.tsx",
+    "src/app/(dashboard)/practice/supervision/supervision-log.tsx",
+  ])("%s refreshes data after a save instead of reloading the page", (file) => {
+    const src = read(file);
+    expect(src).not.toContain("location.reload");
+    expect(src).toContain("router.refresh()");
+  });
+});
