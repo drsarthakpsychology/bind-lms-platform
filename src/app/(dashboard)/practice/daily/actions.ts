@@ -141,7 +141,7 @@ async function findCase(input: { mode: "daily" | "practice"; caseId?: string }):
  * ("Show the other clues") and only once the case is over.
  */
 export async function dailyRest(input: { mode: "daily" | "practice"; caseId?: string; log?: unknown }): Promise<{ ok: true; rest: CaseRest } | { ok: false; error: string }> {
-  const me = await currentPlayer();
+  const me = await currentPlayer({ path: "/practice" });
   if (!me) return { ok: false, error: "Please sign in again." };
   const found = await findCase(input);
   if (!found.ok) return found;
@@ -155,7 +155,7 @@ export async function dailyRest(input: { mode: "daily" | "practice"; caseId?: st
  * the stored log; the browser's log is used only when nothing can be stored.
  */
 export async function dailyMove(input: { mode: "daily" | "practice"; caseId?: string; log?: unknown; action?: Action }): Promise<MoveResult> {
-  const me = await currentPlayer();
+  const me = await currentPlayer({ path: "/practice" });
   if (!me) return { ok: false, error: "Please sign in again." };
   const day = istToday();
   const found = await findCase(input);
@@ -248,7 +248,7 @@ export async function dailyMove(input: { mode: "daily" | "practice"; caseId?: st
  * case just finished, never picked again straight away.
  */
 export async function nextPractice(localHistory: PracticeRecord[] = [], current?: string): Promise<{ ok: true; caseId: string; target: number; recycled: boolean } | { ok: false; error: string }> {
-  const me = await currentPlayer();
+  const me = await currentPlayer({ path: "/practice" });
   if (!me) return { ok: false, error: "Please sign in again." };
   const day = istToday();
   const daily = todaysCase(day).id;
@@ -283,7 +283,7 @@ export async function nextPractice(localHistory: PracticeRecord[] = [], current?
  * half a minute when a new one has to be made.
  */
 export async function nextAiCase(input: { topic?: string | null; setting?: "indian" | "global" | null; exclude?: string[] } = {}): Promise<{ ok: true; caseId: string } | { ok: false; error: string }> {
-  const me = await currentPlayer();
+  const me = await currentPlayer({ path: "/practice" });
   if (!me) return { ok: false, error: "Please sign in again." };
   const topic = AI_TOPICS.some((t) => t.id === input.topic) ? input.topic! : null;
   const setting = input.setting === "indian" || input.setting === "global" ? input.setting : null;
@@ -320,7 +320,7 @@ const AI_KEY_NAMES = PROVIDER_PRIORITY.json.map((id) => PROVIDERS.find((p) => p.
 
 /** A student says an AI case looks wrong. It leaves practice until an admin checks it. */
 export async function flagAiCaseAction(input: { caseId: string; reason: string }): Promise<{ ok: boolean; message: string }> {
-  const me = await currentPlayer();
+  const me = await currentPlayer({ path: "/practice" });
   if (!me) return { ok: false, message: "Please sign in again." };
   if (typeof input.caseId !== "string" || !input.caseId.startsWith("ai-")) return { ok: false, message: "Only AI cases can be reported here." };
   if (!(await rateLimit(`ai-case-flag:${me.id}`, 10, 60 * 60 * 1000))) return { ok: false, message: "Too many reports in an hour. Try later." };

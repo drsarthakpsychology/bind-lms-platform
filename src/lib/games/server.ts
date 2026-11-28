@@ -1,6 +1,7 @@
 import "server-only";
 import { getSession } from "@/lib/auth/session";
 import { gamesAllowed } from "@/lib/auth/scope";
+import { denyUnlessGate, type ApiGate } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRowsIn } from "@/lib/db/all-rows";
 
@@ -8,10 +9,15 @@ import { allRowsIn } from "@/lib/db/all-rows";
 
 export type Player = { id: string; admin: boolean; name: string | null; email: string };
 
-/** The signed-in player, or null. Admins can play (to preview). */
-export async function currentPlayer(): Promise<Player | null> {
+/**
+ * The signed-in player, or null. Admins can play (to preview). `gate` is the
+ * section the caller belongs to (default Games), so a student whose Games or
+ * Practice switch is off in People -> Access is refused here too.
+ */
+export async function currentPlayer(gate: ApiGate | readonly ApiGate[] = { path: "/games" }): Promise<Player | null> {
   const s = await getSession();
   if (s.status !== "ok" || !gamesAllowed(s.profile)) return null;
+  if (await denyUnlessGate(s.profile, gate)) return null;
   const p = s.profile;
   return { id: p.id, admin: p.role === "admin" || p.role === "view_admin", name: null, email: p.email ?? "" };
 }

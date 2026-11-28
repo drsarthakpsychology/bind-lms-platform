@@ -18,7 +18,7 @@ function newRun() {
 }
 
 async function caseFor(token: unknown, round: unknown) {
-  const me = await currentPlayer();
+  const me = await currentPlayer({ path: "/practice" });
   return me ? detectiveCase(me.id, token, round) : null;
 }
 
@@ -31,7 +31,7 @@ export type DealResult = { ok: true; token: string; run: string; rounds: DealtRo
  * of the answer history, used alongside the server's.
  */
 export async function dealDetective(family: Family, seen: unknown = []): Promise<DealResult> {
-  const me = await currentPlayer();
+  const me = await currentPlayer({ path: "/practice" });
   if (!me) return { ok: false, error: "Please sign in again." };
   const f: Family = family === "drug" || family === "disorder" ? family : "mixed";
   const run = newRun();
