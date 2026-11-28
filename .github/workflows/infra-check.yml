@@ -2,19 +2,33 @@ name: Infra Check
 
 on:
   schedule:
-    # 00:12 UTC daily — off the :00 mark, before the Indian morning.
+    # 00:12 UTC daily, before the Indian morning.
     - cron: "12 0 * * *"
   workflow_dispatch: {}
 
 jobs:
   infra-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Hit the infra snapshot endpoint
+      - name: Save the daily usage snapshot
         env:
           APP_URL: ${{ secrets.APP_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          curl -fsS -H "Authorization: Bearer ${CRON_SECRET}" \
-            "${APP_URL}/api/internal/cron?task=infra-snapshot" \
-            || echo "::warning::infra snapshot endpoint failed — check CRON_SECRET / APP_URL"
+          set -euo pipefail
+          for n in APP_URL CRON_SECRET; do
+            [ -n "${!n:-}" ] || { echo "::error::GitHub secret $n is missing or empty."; exit 1; }
+          done
+          # -f: an error answer (401, 500 …) fails this run instead of being hidden.
+          curl -fsS --retry 2 --retry-delay 10 --max-time 120 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${APP_URL%/}/api/internal/cron?task=infra-snapshot"
+
+  alert:
+    needs: [infra-check]
+    if: failure()
+    uses: ./.github/workflows/_failure-alert.yml
+    secrets: inherit
+    with:
+      what: The daily infra snapshot FAILED
