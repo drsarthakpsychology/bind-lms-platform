@@ -18,7 +18,7 @@ import { askHint } from "@/lib/hints/actions";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { EndReaction } from "@/components/reactions/graphics";
 
-type Finish = (x: { seed: string; mode: Setup["mode"]; level: Level; moves: Move[]; prefer?: string }) => Promise<{ ok: boolean; xp: number }>;
+type Finish = (x: { seed: string; mode: Setup["mode"]; level: Level; moves: Move[]; prefer?: string; pack?: 2 }) => Promise<{ ok: boolean; xp: number }>;
 
 const LEVELS: { id: Level; label: string; line: string }[] = [
   { id: 1, label: "Intern", line: "Often plays the wrong card." },
@@ -40,7 +40,7 @@ export function ComorbidGame({ board, finish }: { board: AccuracyBoardData; fini
     const seed = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
     // Answer history: a diagnosis not played yet, then one lost, then the one won longest ago.
     const prefer = orderFor("comorbid", DIAGNOSES, (d) => d.id)[0]?.id;
-    const setup: Setup = { seed, mode, level, names: mode === "bot" ? ["You", LEVELS[level - 1].label] : ["Player 1", "Player 2"], ...(prefer ? { prefer } : {}) };
+    const setup: Setup = { seed, mode, level, names: mode === "bot" ? ["You", LEVELS[level - 1].label] : ["Player 1", "Player 2"], ...(prefer ? { prefer } : {}), pack: 2 };
     setXp(null);
     setPlay({ setup, game: runBots(newGame(setup)), moves: [], handoff: false });
   }
@@ -55,7 +55,7 @@ export function ComorbidGame({ board, finish }: { board: AccuracyBoardData; fini
       onDone={(p) => {
         // Browser copy of the answer history (the server records it too).
         noteAnswer("comorbid", p.game.seats[0].dx, p.game.winner === 0, { server: false });
-        void finish({ seed: p.setup.seed, mode: p.setup.mode, level: p.setup.level, moves: p.moves, ...(p.setup.prefer ? { prefer: p.setup.prefer } : {}) })
+        void finish({ seed: p.setup.seed, mode: p.setup.mode, level: p.setup.level, moves: p.moves, ...(p.setup.prefer ? { prefer: p.setup.prefer } : {}), pack: 2 })
           .then((r) => {
             setXp(r.ok ? r.xp : 0);
             if (r.ok) creditServerPlay(r.xp);
@@ -208,7 +208,7 @@ function Table({ play, setPlay, xp, onDone, onAgain, onExit, board }: { play: Pl
                 status={hints}
                 onStatus={setHints}
                 used={hinted[g.moves] !== undefined}
-                ask={() => askHint({ game: "comorbid", run: play.setup.seed, level: play.setup.level, moves: play.moves, ...(play.setup.prefer ? { prefer: play.setup.prefer } : {}) })}
+                ask={() => askHint({ game: "comorbid", run: play.setup.seed, level: play.setup.level, moves: play.moves, ...(play.setup.prefer ? { prefer: play.setup.prefer } : {}), pack: 2 })}
                 onGive={(h) => {
                   setHinted((x) => ({ ...x, [g.moves]: h.text }));
                   if (h.pick) setSel(h.pick);

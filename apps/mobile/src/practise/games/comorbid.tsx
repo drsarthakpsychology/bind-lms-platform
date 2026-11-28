@@ -66,7 +66,7 @@ export function ComorbidGame() {
   const [v, setV] = React.useState<CoView | null>(null);
   const [sel, setSel] = React.useState<string | null>(null);
   const run = React.useRef<{ seed: string; level: 1 | 2 | 3; moves: Move[] } | null>(null);
-  const ask = (r: { seed: string; level: 1 | 2 | 3; moves: Move[] }) => play<{ ok: boolean; game?: Game; error?: string }>("comorbid", "state", { seed: r.seed, mode: "bot", level: r.level, moves: r.moves });
+  const ask = (r: { seed: string; level: 1 | 2 | 3; moves: Move[] }) => play<{ ok: boolean; game?: Game; error?: string }>("comorbid", "state", { seed: r.seed, mode: "bot", level: r.level, moves: r.moves, pack: 2 });
 
   const start = async () => {
     mv.reset();
@@ -91,7 +91,7 @@ export function ComorbidGame() {
     if (action === "play" && mine) react.answer(mine.ok);
     if (view.winner) {
       // The server replays and grades every move; the phone never sends a score.
-      const fin = await play<{ ok: boolean; xp: number }>("comorbid", "finish", { seed: next.seed, mode: "bot", level: next.level, moves: next.moves }).catch(() => null);
+      const fin = await play<{ ok: boolean; xp: number }>("comorbid", "finish", { seed: next.seed, mode: "bot", level: next.level, moves: next.moves, pack: 2 }).catch(() => null);
       view = toView(res.game, fin?.xp);
     }
     setV(view);
