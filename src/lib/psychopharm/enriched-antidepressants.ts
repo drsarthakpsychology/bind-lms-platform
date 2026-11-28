@@ -876,7 +876,7 @@ export const ENRICHED_ANTIDEPRESSANTS: EnrichedAntidepressant[] = [
       "Dry mouth, nausea, anorexia/weight loss",
       "Hypertension",
       "Seizures (dose-dependent)",
-      "No sexual dysfunction (unlike SSRIs)",
+      "Sexual dysfunction is rare (unlike SSRIs)",
     ],
     monitoring: [
       "Blood pressure (baseline and periodically)",

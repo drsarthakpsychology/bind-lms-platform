@@ -17,9 +17,9 @@ export const DRAFT_FDA_2: DrugDraft[] = [
     receptor_targets: [ { value: "GABAA (alpha-1 subunit) positive modulator", source_id: FDA, page_ref: "FDA label", snippet: "GABA-A", agreement: "single" } ],
     common_uses: [ { value: "Short-term insomnia.", source_id: FDA, page_ref: "FDA label", snippet: "insomnia", agreement: "single" } ],
     equivalences: [], links: [], clinical_presentations: [],
-    student: { plain_language: { text: "Zolpidem helps sleep onset; the standard dose is 10 mg, and older adults are started at half that because of fall risk.", kb_parent_field: "mechanism", source: { value: "as above", source_id: FDA, page_ref: "FDA label", snippet: "insomnia", agreement: "single" } } },
+    student: { plain_language: { text: "Zolpidem helps people fall asleep. The starting dose is 5 mg for women and 5 or 10 mg for men, and older adults take 5 mg, because it can leave people drowsy the next morning.", kb_parent_field: "mechanism", source: { value: "as above", source_id: FDA, page_ref: "FDA label", snippet: "insomnia", agreement: "single" } } },
     bands: [
-      { band_order: 1, band_type: "therapeutic", range_low: 10, range_high: 10, unit: "mg", band_label: "Adult dose",
+      { band_order: 1, band_type: "therapeutic", range_low: 5, range_high: 10, unit: "mg", band_label: "Adult dose (women start at 5 mg)",
         frequency: "at bedtime", primary_purpose: "Insomnia (adults)", secondary_purposes: [], is_typical_starting: true, is_standard_maintenance: true,
         source_ref: { value: "10 mg once daily immediately before bedtime", source_id: FDA, page_ref: "FDA label", snippet: "Adult dose: 10 mg once daily immediately before bedtime", agreement: "single" }, side_effects: [], observation_prompts: [] },
       { band_order: 2, band_type: "geriatric", range_low: 5, range_high: 5, unit: "mg", band_label: "Elderly / hepatic dose",
@@ -59,7 +59,7 @@ export const DRAFT_FDA_2: DrugDraft[] = [
     receptor_targets: [ { value: "SV2A binding", source_id: FDA, page_ref: "FDA label", snippet: "SV2A", agreement: "single" } ],
     common_uses: [ { value: "Partial-onset seizures (adjunctive), myoclonic seizures, generalized tonic-clonic.", source_id: FDA, page_ref: "FDA label", snippet: "seizures", agreement: "single" } ],
     equivalences: [], links: [], clinical_presentations: [],
-    student: { plain_language: { text: "Levetiracetam steadies nerve firing; the dose starts at 1000 mg once daily and can rise to 3000 mg.", kb_parent_field: "mechanism", source: { value: "as above", source_id: FDA, page_ref: "FDA label", snippet: "SV2A", agreement: "single" } } },
+    student: { plain_language: { text: "Levetiracetam steadies nerve firing; The dose starts at 1000 mg a day (500 mg twice a day, or once a day as the slow-release form) and can rise to 3000 mg.", kb_parent_field: "mechanism", source: { value: "as above", source_id: FDA, page_ref: "FDA label", snippet: "SV2A", agreement: "single" } } },
     bands: [
       { band_order: 1, band_type: "starting", range_low: 1000, range_high: 1000, unit: "mg", band_label: "Starting dose",
         frequency: "once daily", primary_purpose: "Initiation", secondary_purposes: [], is_typical_starting: true, is_standard_maintenance: false,

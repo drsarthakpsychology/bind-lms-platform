@@ -71,7 +71,7 @@ export const SEED_CASES: SimCase[] = [
       family_in_room: false,
       stigma: ["mental illness = weakness", "'what will the office say'"],
       cost_concerns: true,
-      legal_relevance: ["MHA 2017: right to confidentiality"],
+      legal_relevance: ["MHCA 2017: right to confidentiality"],
     },
     style_refs: ["hesitation", "topic_shift", "indirect"],
     rubric_targets: ["risk assessment", "somatic-first recognition", "validation", "cultural attunement"],

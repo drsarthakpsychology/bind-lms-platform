@@ -78,7 +78,7 @@ export function ObserverNotes({
       {/* Part 9: red flags */}
       <div className="mt-4">
         <h3 className="text-caption font-semibold uppercase text-muted-foreground">
-          When to encourage the client to contact their prescriber
+          When to get help
         </h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-small">
           {allFlags.flatMap((c) => c.flags).map((f, i) => (

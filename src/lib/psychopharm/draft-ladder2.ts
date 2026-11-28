@@ -75,9 +75,9 @@ export const DRAFT_LADDERS_2: DrugDraft[] = [
       { band_order: 1, band_type: "formulation", range_low: 150, range_high: 450, unit: "mg", band_label: "XL (once daily)",
         primary_purpose: "Depression", secondary_purposes: ["smoking cessation"], is_typical_starting: true, is_standard_maintenance: true,
         source_ref: { value: "Bupropion XL: 150 to 450 mg once daily", source_id: S, page_ref: "p358", snippet: "Bupropion XL: 150 to 450 mg once daily", agreement: "single" }, side_effects: [], observation_prompts: [] },
-      { band_order: 2, band_type: "formulation", range_low: 200, range_high: 450, unit: "mg", band_label: "SR (twice daily)",
+      { band_order: 2, band_type: "formulation", range_low: 150, range_high: 400, unit: "mg", band_label: "SR (twice daily)",
         primary_purpose: "Depression", secondary_purposes: [], is_typical_starting: false, is_standard_maintenance: false,
-        source_ref: { value: "Bupropion SR: 200 to 450 mg in 2 divided doses", source_id: S, page_ref: "p358", snippet: "Bupropion SR: 200 to 450 mg in 2 divided doses", agreement: "single" }, side_effects: [], observation_prompts: [] },
+        source_ref: { value: "Bupropion SR: 150 to 400 mg a day in 2 doses, no single dose above 200 mg.", source_id: S, page_ref: "p358", snippet: "Bupropion SR: 150 to 400 mg a day in 2 doses, no single dose above 200 mg", agreement: "single" }, side_effects: [], observation_prompts: [] },
     ],
   },
 

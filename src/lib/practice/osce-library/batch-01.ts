@@ -105,7 +105,7 @@ export const OSCE_BATCH_01: LibStation[] = [
     task: "Mr Patel's wife says his personality changed after a head injury. Demonstrate three or more bedside tests of frontal lobe function and describe what you find.",
     role: "patient", brief: "You are Mr Patel, 42. Asked for words starting with 'F' in a minute, you say five. Asked to do the fist-edge-palm sequence, you lose the order after two goes. Asked to tap once when the examiner taps twice, you copy instead. You give a concrete meaning for 'a rolling stone gathers no moss' ('stones roll'). You are cheerful and joke inappropriately.",
     ck: [["Explained the tests and gained consent", 1], ["Tested verbal fluency (letter or category)", 2], ["Tested motor sequencing (fist-edge-palm)", 1], ["Tested response inhibition (go or no-go)", 1], ["Tested abstraction (proverb or similarities)", 1], ["Observed social behaviour and disinhibition", 1], ["Interpreted results correctly", 2]],
-    model: ["Notes reduced fluency (fewer than about ten words a minute is low for most adults)", "Notes loss of motor sequence", "Notes echopraxia instead of inhibition", "Notes concrete thinking", "Concludes findings suggest frontal executive dysfunction needing formal testing"],
+    model: ["Notes reduced fluency (fewer than about ten words a minute is low for most adults)", "Notes loss of motor sequence", "Notes failure of response inhibition (copies the examiner's taps)", "Notes concrete thinking", "Concludes findings suggest frontal executive dysfunction needing formal testing"],
   },
   {
     id: "osce-28", title: "Assessing insight", lv: 3, topic: "mse", mod: "mse-deep", ex: ["mcp-entrance", "md-psychiatry", "ma-semester"], obj: "Assess the dimensions of insight", gr: "insight assessment",
@@ -168,7 +168,7 @@ export const OSCE_BATCH_01: LibStation[] = [
     task: "Mrs Rani, 32, attends for depression. During the session she mentions that her husband hits their 9-year-old son 'to discipline him'. Respond and assess the risk to the child.",
     role: "patient", brief: "You are Rani, 32. Your husband hits your son with a belt when drunk; last week the boy had bruises. You are frightened of your husband. You fear the child will be taken away if you tell. You want help but are scared.",
     ck: [["Responded calmly and took the disclosure seriously", 2], ["Asked about frequency, injuries and the child's current safety", 2], ["Asked about her own safety", 1], ["Explained limits of confidentiality and duty to act", 2], ["Explained next steps (child protection services or child welfare committee)", 1], ["Offered support and safety planning", 1]],
-    model: ["'Thank you for telling me; this is important'", "Asks about bruises and whether the boy is safe tonight", "Explains that when a child is at risk, it must be reported", "Explains that reporting aims to protect, not to punish her", "Offers domestic violence support for her too"],
+    model: ["'Thank you for telling me; this is important'", "Asks about bruises and whether the boy is safe tonight", "Explains that the child's safety comes first and that we will contact Childline 1098 or the Child Welfare Committee", "Explains that reporting aims to protect, not to punish her", "Offers domestic violence support for her too"],
   },
   {
     id: "osce-37", title: "History: hearing voices after drinking", lv: 4, topic: "substance", mod: "substance", ex: ["md-psychiatry", "mcp-entrance"], obj: "Separate alcoholic hallucinosis from delirium", gr: "history-taking",
@@ -238,7 +238,7 @@ export const OSCE_BATCH_01: LibStation[] = [
     task: "Mrs Desai, 60, with depression, refuses dialysis. The renal team asks you to assess her capacity to refuse.",
     role: "patient", brief: "You are Mrs Desai, 60. You have kidney failure and depression. You refuse dialysis because 'I deserve to die, I've been a bad mother'. You understand dialysis keeps you alive and you can repeat that. You say death would be a punishment you have earned.",
     ck: [["Explained the purpose and that capacity is decision-specific", 1], ["Assessed understanding of the information", 1], ["Assessed retention", 1], ["Assessed ability to weigh the information", 2], ["Assessed ability to communicate a choice", 1], ["Considered whether depression is distorting the weighing", 2], ["Documented and planned treatment of depression and review", 1]],
-    model: ["Notes she understands and retains the information", "Finds that guilt-driven beliefs prevent her weighing it", "Concludes she may lack capacity for this decision at present", "Recommends treating depression and reviewing", "Involves family and the renal team in best-interests planning within the law"],
+    model: ["Notes she understands and retains the information", "Finds that guilt-driven beliefs prevent her weighing it", "Concludes she may lack capacity for this decision at present", "Recommends treating depression and reviewing", "Involves family and the renal team in supported decision-making within the MHCA 2017"],
   },
   {
     id: "osce-47", title: "History: late-life worry", lv: 2, topic: "anxiety", mod: "anxiety", ex: ["mcp-entrance", "ma-semester"], obj: "Assess anxiety in an older adult", gr: "history-taking",

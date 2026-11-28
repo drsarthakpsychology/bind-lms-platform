@@ -23,8 +23,8 @@ export const DRAFT_FDA_4: DrugDraft[] = [
         frequency: "three times daily", primary_purpose: "Alcohol abstinence", secondary_purposes: [], is_typical_starting: true, is_standard_maintenance: true,
         source_ref: { value: "666 mg three times daily", source_id: FDA, page_ref: "FDA label", snippet: "666 mg (two 333 mg tablets) taken three times daily", agreement: "single" }, side_effects: [], observation_prompts: [] },
       { band_order: 2, band_type: "renal", range_low: 333, range_high: 333, unit: "mg", band_label: "Renal-adjusted dose",
-        frequency: "three times daily", primary_purpose: "Moderate renal impairment or body weight <60 kg", secondary_purposes: [], is_typical_starting: false, is_standard_maintenance: false,
-        source_ref: { value: "333 mg three times daily (renal/low weight)", source_id: FDA, page_ref: "FDA label", snippet: "Dose reduction to one 333 mg tablet taken three times daily", agreement: "single" }, side_effects: [], observation_prompts: [] },
+        frequency: "three times daily", primary_purpose: "Moderate kidney impairment (not used if kidney function is severely reduced)", secondary_purposes: [], is_typical_starting: false, is_standard_maintenance: false,
+        source_ref: { value: "333 mg three times daily (moderate kidney impairment)", source_id: FDA, page_ref: "FDA label", snippet: "Dose reduction to one 333 mg tablet taken three times daily", agreement: "single" }, side_effects: [], observation_prompts: [] },
     ],
   },
 

@@ -193,7 +193,7 @@ export const DRAFT_DRUGS: DrugDraft[] = [
         ],
         observation_prompts: [
           {
-            prompt: "After starting (or when the dose changed), have you felt more sleepy or slow please?",
+            prompt: "Since starting, or since the dose changed, have you felt more sleepy or slow?",
             rationale: "Sedation is a very frequent first-use / dose-increase finding; it usually eases with time.",
             urgency: "routine",
             source: { value: "" as never, source_id: S, page_ref: "p77", snippet: "Sedation ... Occurs in a significant minority. Especially at initiation or when dose increases.", agreement: "single" },
@@ -218,7 +218,7 @@ export const DRAFT_DRUGS: DrugDraft[] = [
         range_high: 0.5,
         unit: "mg",
         frequency: "as needed / light",
-        band_label: "Low-panel / gentle calming",
+        band_label: "Low dose / gentle calming",
         primary_purpose: "Intermittent anxiety relief, initial vs lower start dose",
         secondary_purposes: [],
         is_typical_starting: false,
@@ -908,20 +908,20 @@ export const DRAFT_DRUGS: DrugDraft[] = [
     bands: [
       {
         band_order: 1,
-        range_low: 1.0,
-        range_high: 1.5,
+        range_low: 0.8,
+        range_high: 1.2,
         unit: "mEq/L",
         band_label: "Acute mania (serum target)",
         primary_purpose: "Treatment of acute mania",
         secondary_purposes: [],
         is_typical_starting: false,
         is_standard_maintenance: false,
-        why_this_dose: "The source recommends a serum level of 1.0 to 1.5 mEq/L for mania.",
+        why_this_dose: "For an acute high the usual target is 0.8 to 1.2. Levels above this raise the risk of toxicity, so higher targets are no longer used.",
         source_ref: {
-          value: "Mania: recommended 1.0 to 1.5 mEq/L (Stahl).",
-          source_id: S,
-          page_ref: "p1216",
-          snippet: "Mania: recommended 1.0 to 1.5 mEq/L",
+          value: "Acute mania: serum target 0.8 to 1.2 mEq/L (FDA lithium label).",
+          source_id: "fda_label",
+          page_ref: "FDA label",
+          snippet: "Acute mania: serum lithium 0.8 to 1.2 mEq/L",
           agreement: "single",
         },
         side_effects: [

@@ -34,7 +34,7 @@ export const DRAFT_LADDERS: DrugDraft[] = [
     equivalences: [],
     links: [],
     clinical_presentations: [],
-    student: { plain_language: { text: "Sertraline keeps serotonin available longer, lifting mood and easing anxiety; a common being starting at 50 mg and rising over weeks.", kb_parent_field: "mechanism", source: { value: "as above", source_id: S, page_ref: "p2065", snippet: "Boosts serotonin", agreement: "single" } } },
+    student: { plain_language: { text: "Sertraline keeps serotonin available longer, lifting mood and easing anxiety; it usually starts at 50 mg and is raised over weeks.", kb_parent_field: "mechanism", source: { value: "as above", source_id: S, page_ref: "p2065", snippet: "Boosts serotonin", agreement: "single" } } },
     bands: [
       // Indication bands from Stahl range
       {
@@ -90,7 +90,7 @@ export const DRAFT_LADDERS: DrugDraft[] = [
         source_ref: { value: "Escitalopram 10 to 20 mg/day (Stahl)", source_id: S, page_ref: "p796", snippet: "10 to 20 mg/day", agreement: "single" }, side_effects: [], observation_prompts: [] },
       { band_order: 3, band_type: "high_response", range_low: 25, range_high: 50, unit: "mg", band_label: "High-dose (treatment-resistant)",
         primary_purpose: "Experimental high-dose SSRI strategy", secondary_purposes: [], is_typical_starting: false, is_standard_maintenance: false,
-        why_this_dose: "Experimental high-dose use up to 50 mg, titrated by tolerability (Maudsley).",
+        why_this_dose: "Above the licensed maximum of 20 mg. Specialist use only, with ECG monitoring because escitalopram can prolong the QT interval.",
         evidence: { strength: "limited", confidence: "low", guideline: "Maudsley 2021 (experimental)" },
         source_ref: { value: "Escitalopram 25 to 50mg (high dose SSRI)", source_id: M, page_ref: "p450", snippet: "Escitalopram 25 to 50mg", agreement: "single" }, side_effects: [], observation_prompts: [] },
     ],
@@ -135,7 +135,7 @@ export const DRAFT_LADDERS: DrugDraft[] = [
     receptor_targets: [ { value: "alpha-2 antagonist, 5-HT2/5-HT3 antagonist, H1 antagonist, 5-HT1A", source_id: S, page_ref: "p1491", snippet: "alpha2, 5-HT2, H1", agreement: "single" } ],
     common_uses: [ { value: "MDD (with insomnia/sedation), anxiety.", source_id: S, page_ref: "p1491", snippet: "MDD", agreement: "single" } ],
     equivalences: [], links: [], clinical_presentations: [],
-    student: { plain_language: { text: "Mirtazapine is sedating and appetite-boosting, used especially when sleep is broken or weight is low; dose runs 15 to 45 at night.", kb_parent_field: "mechanism", source: { value: "as above", source_id: S, page_ref: "p1491", snippet: "H1 antagonism, sedating", agreement: "single" } } },
+    student: { plain_language: { text: "Mirtazapine is sedating and appetite-boosting, used especially when sleep is broken or weight is low; the dose is 15 to 45 mg at night.", kb_parent_field: "mechanism", source: { value: "as above", source_id: S, page_ref: "p1491", snippet: "H1 antagonism, sedating", agreement: "single" } } },
     bands: [
       { band_order: 1, band_type: "starting", range_low: 15, range_high: 15, unit: "mg", band_label: "Starting / low-sedative dose",
         frequency: "at night", primary_purpose: "Starting dose; sedating", secondary_purposes: [], is_typical_starting: true, is_standard_maintenance: false,

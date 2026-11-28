@@ -53,7 +53,7 @@ export const EXISTING_EXTRAS: Record<string, Extra> = {
       "Tests understanding, retention, weighing and communication separately",
       "Notes that he understands and communicates but cannot weigh the risk against the shop belief",
       "Does not treat disagreement as incapacity, or dementia as automatic incapacity",
-      "Records the finding and the least restrictive plan in his best interests, with family involved",
+      "Records the finding and the least restrictive plan, with family involved",
     ],
     tags: { topic: "capacity", difficulty: 4, objective: "Assess decision-specific capacity in dementia", exams: ["md-psychiatry", "mcp-entrance"], module: "ethics-law" },
   },

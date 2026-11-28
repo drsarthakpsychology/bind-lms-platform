@@ -178,7 +178,7 @@ export const ENRICHED_ANTIPSYCHOTICS: EnrichedDrug[] = [
     plain_language:
       "The strongest antipsychotic, reserved for schizophrenia that has not responded to others, and to reduce suicide risk. Requires regular blood tests because it can lower infection-fighting white cells.",
     mechanism:
-      "Broad multi-receptor antagonist (D2, 5-HT2A, D4, M1, H1, alpha); unique efficacy in treatment-resistant schizophrenia; requires REMS-mandated blood monitoring.",
+      "Broad multi-receptor antagonist (D2, 5-HT2A, D4, M1, H1, alpha); unique efficacy in treatment-resistant schizophrenia; needs regular blood count (neutrophil) monitoring.",
     common_uses: [
       "Treatment-resistant schizophrenia",
       "Reducing recurrent suicidal behavior in schizophrenia / schizoaffective",
@@ -195,7 +195,7 @@ export const ENRICHED_ANTIPSYCHOTICS: EnrichedDrug[] = [
       "Orthostatic hypotension",
     ],
     monitoring: [
-      "ANC / CBC (weekly → monthly per REMS)",
+      "ANC / blood count: weekly at first, then every 2 weeks, then monthly (local rules apply)",
       "Fasting glucose + lipids",
       "Troponin / CRP for myocarditis early on",
       "Bowel function (constipation)",
@@ -290,7 +290,7 @@ export const ENRICHED_ANTIPSYCHOTICS: EnrichedDrug[] = [
       "An antipsychotic that needs slow titration to avoid low blood pressure on standing. Causes less weight gain and movement effects than some others, but can affect heart rhythm (QTc).",
     mechanism:
       "D2 and 5-HT2A antagonist with strong alpha-1 blockade (orthostasis) and QTc prolongation; CYP2D6/3A4 substrate requiring dose adjustment with inhibitors.",
-    common_uses: ["Schizophrenia", "Bipolar mania (off-label)"],
+    common_uses: ["Schizophrenia", "Bipolar I mania or mixed episodes"],
     side_effects: [
       "Orthostatic hypotension",
       "Dizziness, sedation",
@@ -342,7 +342,7 @@ export const ENRICHED_ANTIPSYCHOTICS: EnrichedDrug[] = [
       "Schizophrenia (acute + maintenance)",
       "Bipolar mania / mixed",
       "Bipolar depression",
-      "Adjunct in major depression (off-label)",
+      "Adjunct in major depression",
     ],
     side_effects: [
       "Akathisia",
@@ -368,7 +368,7 @@ export const ENRICHED_ANTIPSYCHOTICS: EnrichedDrug[] = [
     common_uses: [
       "Schizophrenia",
       "Adjunct in major depression",
-      "Agitation in Alzheimer's dementia (off-label)",
+      "Agitation in Alzheimer's dementia",
     ],
     side_effects: [
       "Weight gain",
@@ -694,7 +694,7 @@ export const ENRICHED_ANTIPSYCHOTICS: EnrichedDrug[] = [
     generic_name: "Pipothiazine",
     drug_class: "Typical (first-generation) antipsychotic (not US-approved)",
     plain_language:
-      "A long-acting injectable first-generation antipsychotic used mainly in the UK and Australia, given about once a month for maintenance.",
+      "An older long-acting injectable antipsychotic, now discontinued in most countries.",
     mechanism: "D2 antagonist (phenothiazine); palmitate depot injection (~monthly).",
     common_uses: ["Maintenance treatment of schizophrenia (depot LAI)"],
     side_effects: [
@@ -799,6 +799,8 @@ export const ENRICHED_ANTIPSYCHOTICS: EnrichedDrug[] = [
       "Serum lithium level (trough, 12 h after dose)",
       "Renal function (creatinine)",
       "Thyroid function (TSH)",
+      "Calcium (parathyroid)",
+      "Weight / BMI",
       "Electrolytes",
       "ECG if >50 y or cardiac history",
       "Pregnancy counseling",

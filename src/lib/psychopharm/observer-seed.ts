@@ -164,13 +164,15 @@ export const RED_FLAGS = [
       { signal: "Rapid or unusual mood change", guidance: "Encourage discussion; mood shifts with a new or changed medication should be reviewed." },
       { signal: "Confusion or marked disorientation", guidance: "Encourage the client to raise it promptly with the prescriber." },
       { signal: "New falls or unsteadiness", guidance: "Sedation/coordination effects can raise fall risk, especially in older adults: discuss." },
+      { signal: "High fever with stiff muscles, or sweating, shaking and jerking after a medicine change", guidance: "This can be a medical emergency. Get same-day emergency care." },
+      { signal: "New or worse thoughts of suicide", guidance: "Ask directly, do not leave the person alone if the risk is high, and arrange urgent help the same day." },
     ],
     source: "stahl_pg_7th",
   },
   {
     class: "Benzodiazepine",
     flags: [
-      { signal: "Persistent excessive sedation or slowed breathing", guidance: "This combination warrants prompt discussion with the prescriber." },
+      { signal: "Very sleepy and hard to wake, or slow or shallow breathing", guidance: "This is an emergency. Call 112 now and stay with the person." },
     ],
     source: "stahl_pg_7th",
   },
