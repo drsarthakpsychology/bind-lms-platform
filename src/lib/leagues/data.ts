@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
+import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { isRemovedAccount } from "@/lib/people/removal-rules";
 import { normalise } from "@/lib/learn/engine";
@@ -33,11 +34,11 @@ export type Student = {
 /** Every visible student (test and robot accounts are left out). */
 export async function loadStudents(admin: Admin = createAdminClient()): Promise<Student[]> {
   let rows: Record<string, unknown>[] = [];
-  const full = await admin.from("profiles").select("id, name, email, role, is_test, status, block_reason, alias, title, look").eq("role", "student").limit(5000);
+  const full = await allRows(() => admin.from("profiles").select("id, name, email, role, is_test, status, block_reason, alias, title, look").eq("role", "student").order("id"));
   if (!full.error) rows = (full.data ?? []) as Record<string, unknown>[];
   else {
     // The alias/title/look columns aren't there yet.
-    const basic = await admin.from("profiles").select("id, name, email, role, is_test, status, block_reason").eq("role", "student").limit(5000);
+    const basic = await allRows(() => admin.from("profiles").select("id, name, email, role, is_test, status, block_reason").eq("role", "student").order("id"));
     rows = (basic.data ?? []) as Record<string, unknown>[];
   }
   const cohorts = await loadCohortMap().catch(() => new Map<string, string[]>());
@@ -64,7 +65,8 @@ export async function loadStudents(admin: Admin = createAdminClient()): Promise<
 /** Item difficulty from item_stats (the student model keeps b and n there). */
 async function loadDifficulty(admin: Admin): Promise<(item: string) => Difficulty> {
   try {
-    const { data, error } = await admin.from("item_stats").select("*").limit(20000);
+    // Only the columns difficultyOf reads (item_stats keeps item, b and n).
+    const { data, error } = await allRows(() => admin.from("item_stats").select("item, b, n").order("item"));
     if (error || !data) return () => 1;
     const map = new Map<string, Difficulty>();
     for (const r of data as Record<string, unknown>[]) {
@@ -95,26 +97,42 @@ export async function pointsWindows(admin: Admin, windows: readonly (readonly [s
   const hi = windows.reduce((a, w) => (w[1] > a ? w[1] : a), windows[0][1]);
   const start = istMidnightUtc(lo).toISOString();
   const end = istMidnightUtc(hi).toISOString();
-  let learnQ = admin.from("learn_progress").select("user_id, state").limit(5000);
-  let ledgerQ = admin.from("xp_ledger").select("user_id, source, amount, created_at").gte("created_at", start).lt("created_at", end).limit(50000);
-  let eventsQ = admin.from("learn_events").select("user_id, type, item, ok, created_at").not("item", "is", null).not("ok", "is", null).gte("created_at", start).lt("created_at", end).limit(50000);
-  if (only?.length) {
-    learnQ = learnQ.in("user_id", only);
-    ledgerQ = ledgerQ.in("user_id", only);
-    eventsQ = eventsQ.in("user_id", only);
-  }
-  const [learn, ledger, events, difficulty] = await Promise.all([learnQ, ledgerQ, eventsQ, loadDifficulty(admin)]);
+  // Every row counts (the API stops at 1000 a read, so these are read page by
+  // page in a stable order). Only the XP history leaves the learn state.
+  const learnCols = "user_id, history:state->history";
+  const ledgerCols = "user_id, source, amount, created_at";
+  const eventCols = "user_id, type, item, ok, created_at";
+  const learnQ = (q: ReturnType<Admin["from"]>) => q.select(learnCols);
+  const ledgerQ = (q: ReturnType<Admin["from"]>) => q.select(ledgerCols).gte("created_at", start).lt("created_at", end);
+  const eventsQ = (q: ReturnType<Admin["from"]>) => q.select(eventCols).not("item", "is", null).not("ok", "is", null).gte("created_at", start).lt("created_at", end);
+  const [learn, ledger, events, difficulty] = await Promise.all(
+    only?.length
+      ? ([
+          allRowsIn(only, (c) => learnQ(admin.from("learn_progress")).in("user_id", c).order("user_id")),
+          allRowsIn(only, (c) => ledgerQ(admin.from("xp_ledger")).in("user_id", c).order("id")),
+          allRowsIn(only, (c) => eventsQ(admin.from("learn_events")).in("user_id", c).order("id")),
+          loadDifficulty(admin),
+        ] as const)
+      : ([
+          allRows(() => learnQ(admin.from("learn_progress")).order("user_id")),
+          allRows(() => ledgerQ(admin.from("xp_ledger")).order("id")),
+          allRows(() => eventsQ(admin.from("learn_events")).order("id")),
+          loadDifficulty(admin),
+        ] as const),
+  );
 
   type L = { source: string; amount: number; at: string };
+  // Push into each person's list (copying the list on every row was quadratic).
+  const push = <V,>(m: Map<string, V[]>, k: string, v: V) => {
+    const list = m.get(k);
+    if (list) list.push(v);
+    else m.set(k, [v]);
+  };
   const led = new Map<string, L[]>();
-  if (!ledger.error) for (const r of ledger.data ?? []) led.set(r.user_id as string, [...(led.get(r.user_id as string) ?? []), { source: String(r.source), amount: Number(r.amount) || 0, at: String(r.created_at) }]);
+  if (!ledger.error) for (const r of ledger.data ?? []) push(led, r.user_id as string, { source: String(r.source), amount: Number(r.amount) || 0, at: String(r.created_at) });
   const ev = new Map<string, AnswerEvent[]>();
-  if (!events.error)
-    for (const r of events.data ?? []) {
-      const k = r.user_id as string;
-      ev.set(k, [...(ev.get(k) ?? []), { item: `${r.type}:${r.item}`, ok: r.ok === true, at: String(r.created_at) }]);
-    }
-  const hist = new Map((learn.error ? [] : (learn.data ?? [])).map((r) => [r.user_id as string, normalise(r.state).history]));
+  if (!events.error) for (const r of events.data ?? []) push(ev, r.user_id as string, { item: `${r.type}:${r.item}`, ok: r.ok === true, at: String(r.created_at) });
+  const hist = new Map((learn.error ? [] : (learn.data ?? [])).map((r) => [r.user_id as string, normalise({ history: r.history }).history]));
   const ids = new Set<string>([...hist.keys(), ...led.keys(), ...ev.keys()]);
   const diff = (item: string) => difficulty(item.slice(item.indexOf(":") + 1));
   return windows.map(([from, to]) => {
@@ -138,7 +156,7 @@ export type WeekRow = { week: string; user_id: string; tier: number; group_no: n
 
 export async function loadWeekRows(admin: Admin, week: string): Promise<{ rows: WeekRow[]; ready: boolean }> {
   try {
-    const { data, error } = await admin.from("league_weeks").select("week, user_id, tier, group_no, points, final_rank, result").eq("week", week).limit(10000);
+    const { data, error } = await allRows(() => admin.from("league_weeks").select("week, user_id, tier, group_no, points, final_rank, result").eq("week", week).order("user_id"));
     if (error) return { rows: [], ready: false };
     return { rows: (data ?? []) as WeekRow[], ready: true };
   } catch {
@@ -160,7 +178,11 @@ async function lastWeekWithRows(admin: Admin, week: string): Promise<string | nu
 /** Close a set of week rows: group them, rank on `points`, decide who moves. */
 export function closeRows(rows: readonly WeekRow[], points: ReadonlyMap<string, number>): Closed[] {
   const groups = new Map<number, WeekRow[]>();
-  for (const r of rows) groups.set(r.group_no, [...(groups.get(r.group_no) ?? []), r]);
+  for (const r of rows) {
+    const g = groups.get(r.group_no);
+    if (g) g.push(r);
+    else groups.set(r.group_no, [r]);
+  }
   const out: Closed[] = [];
   for (const g of groups.values()) out.push(...closeGroup(g.map((r) => ({ userId: r.user_id, tier: clampTier(r.tier), points: points.get(r.user_id) ?? r.points }))));
   return out;

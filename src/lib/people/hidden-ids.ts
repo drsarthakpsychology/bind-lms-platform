@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/server";
+import { allRows } from "@/lib/db/all-rows";
 import { isHiddenAccount } from "./hidden";
 import { isRemovedAccount } from "./removal-rules";
 import { requestMemo } from "@/lib/app-api/context";
@@ -9,7 +10,9 @@ import { requestMemo } from "@/lib/app-api/context";
 export const loadHiddenIds = cache(
   (): Promise<Set<string>> =>
     requestMemo("people:hidden", async () => {
-      const { data } = await createAdminClient().from("profiles").select("id, email, is_test").limit(10000);
+      // Every profile, page by page (one read stops at 1000 rows).
+      const admin = createAdminClient();
+      const { data } = await allRows(() => admin.from("profiles").select("id, email, is_test").order("id"));
       return new Set((data ?? []).filter(isHiddenAccount).map((p) => p.id as string));
     }),
 );
@@ -22,7 +25,8 @@ export const loadHiddenIds = cache(
 export const loadRemovedIds = cache(
   (): Promise<Set<string>> =>
     requestMemo("people:removed", async () => {
-      const { data } = await createAdminClient().from("profiles").select("id, status, block_reason").eq("status", "blocked").limit(10000);
+      const admin = createAdminClient();
+      const { data } = await allRows(() => admin.from("profiles").select("id, status, block_reason").eq("status", "blocked").order("id"));
       return new Set((data ?? []).filter(isRemovedAccount).map((p) => p.id as string));
     }),
 );
