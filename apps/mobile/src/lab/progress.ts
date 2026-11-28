@@ -1,5 +1,6 @@
 import * as React from "react";
 
+import { onRealSignOut } from "@/lib/real-sign-out";
 import { prefs } from "@/lib/storage";
 import { createStore } from "@/lib/store";
 import { runNumbers, saveCheck, saveRun, useLabHome } from "./data";
@@ -15,6 +16,9 @@ import type { LabRecord } from "./types";
 export type LabDone = Record<string, { result: LabResult; check?: { right: number; total: number }; record: LabRecord }>;
 const KEY = "vibha.lab.shown";
 const store = createStore<{ shown: Record<string, LabResult>; loaded: boolean }>({ shown: {}, loaded: false });
+
+// Signed out: the last results drawn belong to that account (the key itself is removed by src/lib/sign-out-clean.ts).
+onRealSignOut(() => store.set({ shown: {}, loaded: true }));
 
 function load() {
   if (store.get().loaded) return;

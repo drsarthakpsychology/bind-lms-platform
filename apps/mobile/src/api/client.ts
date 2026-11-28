@@ -16,7 +16,7 @@ import { ApiFailure } from "./errors";
  */
 
 export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-export type RawRequest = { method: Method; path: string; headers: Record<string, string>; body?: unknown };
+export type RawRequest = { method: Method; path: string; headers: Record<string, string>; body?: unknown; /** This call's own time limit (ms), for slow server jobs; otherwise the transport's. */ timeoutMs?: number };
 export type RawResponse = { status: number; json: unknown; /** The answer's ETag header, when it has one (GETs). */ etag?: string | null; /** The server's clock (the Date header), to correct a phone whose clock is wrong. */ date?: string | null };
 export type Transport = (req: RawRequest) => Promise<RawResponse>;
 
@@ -38,13 +38,20 @@ export const CALL_TIMEOUT_MS = 30_000;
  * same 30 seconds and fail every time, retries included.
  */
 export const BODY_TIMEOUT_MS = 60_000;
+/**
+ * Time limit for admin jobs the server takes minutes over (bulk email, issuing certificates,
+ * giving every badge). With the 30 second limit the app said "too slow" while the server kept
+ * sending, and a second tap sent the emails twice. Just under the server's own 300 second limit.
+ */
+export const SLOW_JOB_TIMEOUT_MS = 290_000;
 
 const SLOW_LINE = "The connection is too slow right now. Check your internet and try again.";
 
 export function makeFetchTransport(f: typeof fetch = (...a) => fetch(...a), timeoutMs = CALL_TIMEOUT_MS, bodyMs = BODY_TIMEOUT_MS): Transport {
   return async (req) => {
     const ctrl = typeof AbortController === "function" ? new AbortController() : null;
-    let timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    const own = typeof req.timeoutMs === "number" && req.timeoutMs > 0 ? req.timeoutMs : null;
+    let timer = ctrl ? setTimeout(() => ctrl.abort(), own ?? timeoutMs) : null;
     try {
       let res: Response;
       try {
@@ -55,7 +62,7 @@ export function makeFetchTransport(f: typeof fetch = (...a) => fetch(...a), time
       }
       // The server has answered: the body gets its own, longer, time.
       if (timer) clearTimeout(timer);
-      timer = ctrl ? setTimeout(() => ctrl.abort(), bodyMs) : null;
+      timer = ctrl ? setTimeout(() => ctrl.abort(), own ? Math.max(own, bodyMs) : bodyMs) : null;
       let json: unknown = null;
       try {
         json = res.status === 304 ? null : await res.json();
@@ -93,7 +100,7 @@ export function notJson(status: number): ApiFailure {
   return new ApiFailure("bad_request", "The server gave an answer the app did not understand. If you are on public Wi-Fi, open its sign-in page first, then try again.", status);
 }
 
-export type CallOptions ={ body?: unknown; /** False for public routes. */ auth?: boolean; query?: Record<string, string | number | boolean | null | undefined> };
+export type CallOptions = { body?: unknown; /** False for public routes. */ auth?: boolean; query?: Record<string, string | number | boolean | null | undefined>; /** Longer time limit for slow server jobs (SLOW_JOB_TIMEOUT_MS). */ timeoutMs?: number };
 
 /** How many GET answers the client keeps with their ETag (most recent first out last). */
 export const HELD_MAX = 200;
@@ -164,7 +171,8 @@ export function createClient(deps: { transport: Transport; tokens: TokenSource; 
     const full = q ? `${path}?${q}` : path;
     const mine = method === "GET" ? held.get(full) : undefined;
     if (mine) headers["If-None-Match"] = mine.etag;
-    let res = await deps.transport({ method, path: full, headers, body: opts.body });
+    const limit = opts.timeoutMs ? { timeoutMs: opts.timeoutMs } : {};
+    let res = await deps.transport({ method, path: full, headers, body: opts.body, ...limit });
     noteDate(res.date);
     if (res.status === 304) {
       // Unchanged: the copy we hold is the answer.
@@ -174,7 +182,7 @@ export function createClient(deps: { transport: Transport; tokens: TokenSource; 
       }
       // A 304 for a copy we no longer hold: ask again without the header.
       delete headers["If-None-Match"];
-      res = await deps.transport({ method, path: full, headers, body: opts.body });
+      res = await deps.transport({ method, path: full, headers, body: opts.body, ...limit });
     }
     const json = res.json as ApiResponse<T> | null;
     if (json && typeof json === "object" && "ok" in json) {

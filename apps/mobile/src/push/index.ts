@@ -7,6 +7,7 @@ import { Platform } from "react-native";
 import { adminHrefFromPush } from "@/admin/push";
 import type { DeviceState, PushData } from "@/api/contract";
 import { api, session } from "@/auth";
+import { onRealSignOut } from "@/lib/real-sign-out";
 import { hrefFor } from "@/nav/targets";
 import { router } from "expo-router";
 
@@ -184,6 +185,9 @@ export async function setStudyReminder(on: boolean, time: string): Promise<void>
     .catch(() => undefined);
 }
 
+// The daily study reminder is made on this phone for the account that turned it on: signed out, it stops.
+onRealSignOut(() => void setStudyReminder(false, "").catch(() => undefined));
+
 /** Where a tapped notification leads. */
 export function hrefFromPush(data: unknown): string {
   // Admin notices (new doubt, new enquiry, student falling behind): src/admin/push.ts
@@ -245,9 +249,12 @@ export function usePushRouting(): void {
     };
   }, []);
 
-  // Once signed in: give the server this phone's current push address (once per run).
+  // Once signed in: give the server this phone's current push address (once per sign-in).
+  // Signed out, it is forgotten: the next sign-in in the same run (same or another person)
+  // used to skip it, so that account got no notifications on this phone.
   const refreshed = React.useRef(false);
   React.useEffect(() => {
+    if (phase === "visitor") refreshed.current = false;
     if (phase !== "ready" || refreshed.current || Platform.OS === "web") return;
     refreshed.current = true;
     void refreshPushToken();

@@ -1,6 +1,6 @@
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { useFonts } from "expo-font";
-import { Stack, router, usePathname, useSegments, type ErrorBoundaryProps } from "expo-router";
+import { Stack, router, useGlobalSearchParams, usePathname, useSegments, type ErrorBoundaryProps } from "expo-router";
 import * as ScreenCapture from "expo-screen-capture";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -13,7 +13,7 @@ import { useViewingAsStudent, ViewAsBar } from "@/admin/view-as";
 import { TestModeBar, useTestMode } from "@/admin/test-mode";
 import { installAppLifecycle, onOpened, onRestored } from "@/api/lifecycle";
 import { installPrefetch } from "@/api/prefetch";
-import { persistOptions, persister, queryClient, useConfig } from "@/api/queries";
+import { dropCachedAnswers, persistOptions, queryClient, useConfig } from "@/api/queries";
 import { session, useSession } from "@/auth";
 import { handoff } from "@/auth/handoff";
 import { ToastHost, toast } from "@/ds";
@@ -21,11 +21,12 @@ import { crumb, describeCrumb } from "@/lib/breadcrumb";
 import { CrashBoundary, CrashScreen, describe, installCrashHandlers } from "@/lib/crash";
 import { applyDevSession, applyMockFromUrl } from "@/lib/dev";
 import { holdPortrait } from "@/lib/orientation";
+import "@/lib/sign-out-clean";
 import { loadSettings, settingsStore } from "@/lib/settings";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { growOr, useStackMotion } from "@/motion";
-import { guardTarget } from "@/nav/guard";
+import { forgetLink, guardTarget, linkOf, rememberLink, takeLink } from "@/nav/guard";
 import { usePushRouting } from "@/push";
 import { LockScreen, OtherDeviceScreen, PausedScreen, SetPinScreen, UpdateScreen } from "@/screens/auth/gates";
 import { FirstRunPermissions } from "@/screens/auth/permissions";
@@ -119,10 +120,22 @@ function useGuard(ready: boolean): void {
   const me = useSession((s) => s.me);
   const notice = useSession((s) => s.notice);
   const top = segments[0] as string | undefined;
+  const pathname = usePathname();
+  const params = useGlobalSearchParams();
+  // The whole link (with its ?query), so it opens exactly as sent.
+  const path = linkOf(pathname, params, segments);
+  const prev = React.useRef<typeof phase | null>(null);
   // An admin looking at the student side (More > View as student).
   const viewing = useViewingAsStudent();
   React.useEffect(() => {
     if (!ready || top === undefined) return;
+    const was = prev.current;
+    prev.current = phase;
+    // A link opened while signed out: kept, and opened after sign-in (src/nav/guard.ts).
+    if (phase === "visitor") {
+      if (was === "ready" || was === "locked" || was === "setPin") forgetLink();
+      rememberLink({ prev: was, phase, top, path, segments });
+    }
     // A redirect must never throw out of an effect (that closes a release build).
     const go = (href: string) => {
       try {
@@ -132,8 +145,13 @@ function useGuard(ready: boolean): void {
       }
     };
     const href = guardTarget({ phase, top, me, notice, viewingAsStudent: viewing });
+    if (href && phase === "ready" && top === "(visitor)") {
+      // Signed in: the link that was opened before, else Home. The guard checks it again once it opens.
+      go(takeLink() ?? href);
+      return;
+    }
     if (href) go(href);
-  }, [ready, phase, me, top, viewing, notice]);
+  }, [ready, phase, me, top, viewing, notice, path]);
 }
 
 /**
@@ -339,10 +357,9 @@ function Shell() {
   );
 }
 
-/** Try again on the error page: drop the saved server answers (one of them may be what broke) and start from the front door. */
+/** Try again on the error page: drop the saved server answers (one of them may be what broke), keep the writes still waiting to be sent, and start from the front door. */
 function resetAfterCrash(): void {
-  queryClient.clear();
-  void persister.removeClient();
+  void dropCachedAnswers();
   void SplashScreen.hideAsync().catch(() => undefined);
   setTimeout(() => {
     try {

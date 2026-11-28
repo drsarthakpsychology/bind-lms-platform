@@ -17,9 +17,20 @@ export type Recent = {
   use: () => string[];
 };
 
+/** Every list made so far, so a sign-out can empty them (src/lib/sign-out-clean.ts). */
+const made: Array<() => void> = [];
+/** Signed out: what the last account opened, pinned or saved is not shown to the next. */
+export function forgetRecents(): void {
+  made.forEach((fn) => fn());
+}
+/** Where every list is kept on the phone: `vibha.recent.<name>`. */
+export const RECENT_PREFIX = "vibha.recent.";
+
 export function recentList(name: string, max = 8): Recent {
-  const key = `vibha.recent.${name}`;
+  const key = `${RECENT_PREFIX}${name}`;
   const store = createStore<{ ids: string[]; loaded: boolean }>({ ids: [], loaded: false });
+  // Emptied, and counted as read: the saved copy is being removed.
+  made.push(() => store.set({ ids: [], loaded: true }));
   const load = () => {
     if (store.get().loaded) return;
     store.set({ loaded: true });

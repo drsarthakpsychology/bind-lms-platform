@@ -2,6 +2,7 @@ import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
 import type * as C from "@/api/contract";
+import { SLOW_JOB_TIMEOUT_MS } from "@/api/client";
 import { ApiFailure, messageOf } from "@/api/errors";
 import { keys } from "@/api/queries";
 import { api } from "@/auth";
@@ -15,6 +16,8 @@ import { anyoneResultFrom, arr, badgesFrom, behindFrom, certListFrom, certTypesF
 /** Admin server data. Every key starts with "admin" so one call refreshes it all after an action. */
 const k = keys.admin;
 const enc = encodeURIComponent;
+/** Slow server jobs (bulk email, issuing, badges): minutes, not the usual 30 seconds. */
+const SLOW = { timeoutMs: SLOW_JOB_TIMEOUT_MS };
 const get = (path: string, query?: Record<string, string | number | undefined>) => api.get<unknown>(path, query ? { query } : undefined);
 
 /**
@@ -135,15 +138,15 @@ export const adminCalls = {
     if (body.note?.trim()) await api.post<A.PersonSaved>(`/admin/people/${enc(key)}/activity`, { kind: "note", text: body.note.trim() } satisfies A.ActivityBody);
     return { saved: true as const };
   },
-  issue: async (body: X.StudioIssueInput, replaces?: string | null) => issueResultFrom(await api.post<unknown>("/admin/certificates/issue", issueBody(body, replaces))),
+  issue: async (body: X.StudioIssueInput, replaces?: string | null) => issueResultFrom(await api.post<unknown>("/admin/certificates/issue", issueBody(body, replaces), SLOW)),
   preview: async (body: X.StudioIssueInput, showing?: number) => api.post<A.StudioPreview>("/admin/certificates/preview", { ...issueBody(body), showing }),
   revoke: (id: string, reason: string) => api.post<{ revoked: true }>(`/admin/certificates/${enc(id)}/revoke`, { reason } satisfies A.RevokeBody),
   resend: async (id: string, email = true): Promise<X.ResendResult> => ({ sent: obj(await api.post<unknown>(`/admin/certificates/${enc(id)}/resend`, { email } satisfies A.ResendBody)).notified !== false }),
   issueDraft: (id: string) => api.post<A.IssueDraftResult>(`/admin/certificates/${enc(id)}/issue-draft`, {}),
-  sendWaitingCertificates: (): Promise<A.SendWaitingResult> => api.post<A.SendWaitingResult>("/admin/certificates/send-waiting", {}),
+  sendWaitingCertificates: (): Promise<A.SendWaitingResult> => api.post<A.SendWaitingResult>("/admin/certificates/send-waiting", {}, SLOW),
   certificatePdf: (id: string) => api.get<A.AdminFileLink>(`/admin/certificates/${enc(id)}/pdf`),
-  awardBadge: (id: string, userIds: string[]) => api.post<A.AwardBadgeResult>(`/admin/badges/${enc(id)}/award`, { userIds } satisfies A.AwardBadgeBody),
-  awardAllBadges: () => api.post<A.AwardAllResult>("/admin/badges/award-all", {}),
+  awardBadge: (id: string, userIds: string[]) => api.post<A.AwardBadgeResult>(`/admin/badges/${enc(id)}/award`, { userIds } satisfies A.AwardBadgeBody, SLOW),
+  awardAllBadges: () => api.post<A.AwardAllResult>("/admin/badges/award-all", {}, SLOW),
   note: (key: string, text: string, kind: A.ActivityBody["kind"] = "note") => api.post<A.PersonSaved>(`/admin/people/${enc(key)}/activity`, { kind, text } satisfies A.ActivityBody),
   invite: async (key: string, name?: string): Promise<X.LoginLinkResult> => {
     const r = obj(await api.post<unknown>(`/admin/people/${enc(key)}/invite`, { name } satisfies A.InviteBody));
@@ -151,25 +154,39 @@ export const adminCalls = {
     return { sent: true, emailed: true };
   },
   markPaid: (key: string, paid: boolean, amount?: number | null) => api.post<A.MarkPaidResult>(`/admin/people/${enc(key)}/paid`, { paid, amount: amount ?? null } satisfies A.MarkPaidBody),
-  contactPeople: async (body: X.BulkContactBody) => emailReportFrom(await api.post<unknown>("/admin/people/email", { keys: body.keys, subject: body.subject, body: body.text } satisfies A.PeopleEmailBody)),
+  contactPeople: async (body: X.BulkContactBody) => emailReportFrom(await api.post<unknown>("/admin/people/email", { keys: body.keys, subject: body.subject, body: body.text } satisfies A.PeopleEmailBody, SLOW)),
   whatsappPeople: async (keys: string[], text: string) => arr<A.PeopleWhatsAppResult["links"][number]>(obj(await api.post<unknown>("/admin/people/whatsapp", { keys, text } satisfies A.PeopleWhatsAppBody)).links),
-  sendWaitingPeople: () => api.post<A.PeopleSendWaitingResult>("/admin/people/email/send-waiting", {}),
-  emailForm: async (id: string, body: X.FormEmailBody) => emailReportFrom(await api.post<unknown>(`/admin/forms/${enc(id)}/email`, { submissionIds: body.ids, subject: body.subject, body: body.text } satisfies A.FormEmailBody)),
+  sendWaitingPeople: () => api.post<A.PeopleSendWaitingResult>("/admin/people/email/send-waiting", {}, SLOW),
+  emailForm: async (id: string, body: X.FormEmailBody) => emailReportFrom(await api.post<unknown>(`/admin/forms/${enc(id)}/email`, { submissionIds: body.ids, subject: body.subject, body: body.text } satisfies A.FormEmailBody, SLOW)),
   previewFormEmail: async (id: string, submissionId: string, subject: string, text: string) => previewFrom(await api.post<unknown>(`/admin/forms/${enc(id)}/email/preview`, { submissionId, subject, body: text } satisfies A.FormEmailPreviewBody)),
-  sendWaitingForm: (id: string) => api.post<A.FormSendWaitingResult>(`/admin/forms/${enc(id)}/email/send-waiting`, {}),
+  sendWaitingForm: (id: string) => api.post<A.FormSendWaitingResult>(`/admin/forms/${enc(id)}/email/send-waiting`, {}, SLOW),
   saveSignatories: async (signatories: X.StudioSignatory[]) => studioSettingsFrom(await api.put<unknown>("/admin/certificates/settings", { signatories: signatories.map((x) => ({ name: x.name, role: x.role, signatureFrom: x.signatureFrom ?? null })) } satisfies A.CertificateSettingsBody)),
   uploadSignature: async (label: string, dataUrl: string) => studioSettingsFrom(await api.post<unknown>("/admin/certificates/signatures", { label, dataUrl } satisfies A.SignatureUploadBody)),
   anyonePreview: async (body: X.AnyoneInput) => String(obj(await api.post<unknown>("/admin/certificates/anyone/preview", body)).pdfBase64 ?? ""),
   anyoneIssue: async (body: X.AnyoneInput) => anyoneResultFrom(await api.post<unknown>("/admin/certificates/anyone", body)),
   saveType: (id: string | null, body: X.CertTypeBody) => (id ? api.put<{ id: string }>(`/admin/certificates/types/${enc(id)}`, body) : api.post<{ id: string }>("/admin/certificates/types", body)),
   enableType: (id: string, enabled: boolean) => api.post<{ enabled: boolean }>(`/admin/certificates/types/${enc(id)}/enabled`, { enabled } satisfies A.CertTypeEnabledBody),
-  makeDrafts: (id: string, userIds: string[]) => api.post<A.CertDraftsResult>(`/admin/certificates/types/${enc(id)}/drafts`, { userIds } satisfies A.CertDraftsBody),
+  makeDrafts: (id: string, userIds: string[]) => api.post<A.CertDraftsResult>(`/admin/certificates/types/${enc(id)}/drafts`, { userIds } satisfies A.CertDraftsBody, SLOW),
   pushPrefs: async (body: Partial<X.AdminPushPrefs>) => pushPrefsFrom(await api.put<unknown>("/admin/push-preferences", body)),
   makeKey: async (label: string) => newKeyFrom(await api.post<unknown>("/admin/system/support-keys", { label })),
   rotateKey: async (id: string) => newKeyFrom(await api.post<unknown>(`/admin/system/support-keys/${enc(id)}/rotate`, {})),
   revokeKey: (id: string) => api.post<{ revoked: true }>(`/admin/system/support-keys/${enc(id)}/revoke`, {}),
   revokeLegacyKey: () => api.post<{ revoked: true }>("/admin/system/legacy-key/revoke", {}),
 };
+
+export const STILL_AFTER_MS = 8_000;
+export const STILL_WORKING = "Still working on it. This can take a few minutes, keep the app open.";
+
+/**
+ * The failure line for an admin action. A long job that ran out of time on the phone may
+ * still be finishing on the server, so never "too slow, try again" (that sent emails twice).
+ */
+export function adminFailLine(e: unknown, tookMs: number): string {
+  if (e instanceof ApiFailure && e.code === "network" && e.details.timeout === true && tookMs > STILL_AFTER_MS) {
+    return "This is taking longer than usual and may still finish. Check the list in a few minutes before you try again.";
+  }
+  return messageOf(e);
+}
 
 /**
  * One admin action: refused for view admins, a busy flag while it runs,
@@ -184,6 +201,9 @@ export function useAdminAction() {
     async <T,>(action: AdminAction, call: () => Promise<T>, opts: { done?: string | ((r: T) => string); tag?: string } = {}): Promise<T | undefined> =>
       guarded(role, action, async () => {
         setBusy(opts.tag ?? action);
+        const started = Date.now();
+        // Bulk email and issuing can take minutes: say it is still going, so nobody taps again.
+        const still = setTimeout(() => toast.show(STILL_WORKING, 10_000), STILL_AFTER_MS);
         try {
           const r = await call();
           haptic.success();
@@ -193,9 +213,10 @@ export function useAdminAction() {
           return r;
         } catch (e) {
           haptic.warn();
-          toast.show(messageOf(e));
+          toast.show(adminFailLine(e, Date.now() - started));
           return undefined;
         } finally {
+          clearTimeout(still);
           setBusy(null);
         }
       }),
