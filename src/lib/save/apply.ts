@@ -80,7 +80,7 @@ export async function applySaves(profile: { id: string; role: string }, items: r
         case "events": {
           // Staff previews are not part of the student model: accepted and not stored.
           const p = parsed.data as z.infer<typeof payloads.events>;
-          results.push({ id: item.id, status: learner ? await storeLearnEvents(profile.id, p) : "ok" });
+          results.push({ id: item.id, status: learner ? await storeLearnEvents(profile.id, p, item.id) : "ok" });
           break;
         }
       }

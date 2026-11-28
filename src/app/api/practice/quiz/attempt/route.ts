@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireStudentApi } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
 import { rateLimitWrite } from "@/lib/rate-limit";
+import { clientKey, insertOnce } from "@/lib/save/once";
 
 export const runtime = "nodejs";
 
@@ -31,12 +32,13 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "invalid body" }, { status: 400 });
 
   // Written by the server only: students cannot add their own attempts directly (2026_11_22_status.sql).
-  const { error } = await createAdminClient().from("quiz_attempts").insert({
+  // A phone retry of the same answer is stored once (clientKey).
+  const { error } = await insertOnce(createAdminClient(), "quiz_attempts", {
     user_id: user.id,
     item_id: parsed.data.itemId,
     chosen: parsed.data.chosen,
     correct: parsed.data.correct,
-  });
+  }, clientKey(req, body));
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
