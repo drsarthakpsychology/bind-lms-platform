@@ -32,7 +32,7 @@ export const BOARDS_CASES: SortBoard[] = [
         it("Mr Rao, 79: sees snakes at night after surgery, clearer in the morning", "Night-time visual hallucinations that fluctuate after surgery suggest delirium. Attention and the time course are the clues."),
         it("Mrs Pillai, 84: with a urine infection, picks at the sheets and talks to her late sister", "Sudden confusion with infection and visual phenomena is delirium. Treat the cause and recheck."),
         it("Mr Das, 70: cannot say months backwards, sees men in the corner since yesterday", "Inattention and new hallucinations of sudden onset fit delirium, not a primary psychosis. Look for a sudden start, poor attention and a swing across the day."),
-        it("Mr Singh, 55: shaking, sweating and seeing ants two days after his last drink", "Withdrawal delirium brings tremor, sweating and visual hallucinations. It is a medical emergency."),
+        it("Mrs Joseph, 72: pneumonia, drowsy by day, shouting at night, cannot name the hospital", "Acute illness with poor attention and a swing across the day is delirium. Look for a sudden start, poor attention and a swing across the day."),
       ] },
       { dx: "substance-psychosis", threshold: null, items: [
         it("Kabir, 19: paranoid and hearing threats during a three-day amphetamine binge", "Psychosis during heavy stimulant use is substance-induced. It should settle within days to weeks of stopping."),
@@ -60,7 +60,7 @@ export const BOARDS_CASES: SortBoard[] = [
     exams: exams("clin"),
     groups: [
       { dx: "mdd", threshold: null, items: [
-        it("Pooja, 6 months postpartum: hopeless, wakes at 3 am even when the baby sleeps", "Persistent low mood with sleep loss beyond the baby's waking fits depression with peripartum onset. Look for low mood or lost interest most days, with guilt, sleep and appetite change."),
+        it("Pooja, 3 weeks postpartum: hopeless, wakes at 3 am even when the baby sleeps", "Persistent low mood with sleep loss beyond the baby's waking fits depression with peripartum onset. Look for low mood or lost interest most days, with guilt, sleep and appetite change."),
         it("Rina: feels she is a bad mother, has lost interest in everything since the birth", "Guilt and loss of interest across life point to a depressive episode. Look for low mood or lost interest most days, with guilt, sleep and appetite change."),
         it("Ayesha: tearful most days for two months, thinks her family would be better without her", "Persistent low mood with thoughts of death is depression and needs a risk assessment. Look for low mood or lost interest most days, with guilt, sleep and appetite change."),
         it("Divya: cannot enjoy her baby, eats little, feels slowed for many weeks", "Anhedonia, appetite loss and slowing over weeks fit a depressive episode. Look for low mood or lost interest most days, with guilt, sleep and appetite change."),
@@ -68,7 +68,7 @@ export const BOARDS_CASES: SortBoard[] = [
       { dx: "bipolar-1", threshold: null, items: [
         it("Nandini, day 8: no sleep, fast talk, believes the baby was swapped", "Mania with a delusion within days of birth is postpartum psychosis, often bipolar. It is an emergency."),
         it("Payel, day 5: elated, plans to open a school, then fearful within the hour", "Sudden elation with mood swings after birth suggests a manic, bipolar-type psychosis. Look for days of high or irritable mood, little sleep and fast speech."),
-        it("Swati, day 10: hears God tell her the baby is special; spends all night cleaning", "Command hallucinations and overactivity after birth point to postpartum psychosis. Look for days of high or irritable mood, little sleep and fast speech."),
+        it("Swati, day 10: hears God tell her the baby is special; spends all night cleaning", "Hallucinations and overactivity after birth point to postpartum psychosis. Look for days of high or irritable mood, little sleep and fast speech."),
         it("Leela, a week after birth, with a past manic episode: not sleeping, talking over everyone", "A known bipolar history plus postpartum sleep loss brings a high risk of mania. Look for days of high or irritable mood, little sleep and fast speech."),
       ] },
       { dx: "ocd", threshold: null, items: [
@@ -99,7 +99,7 @@ export const BOARDS_CASES: SortBoard[] = [
       { dx: "fnd", threshold: null, items: [
         it("Shalini, 19: long attacks with eyes shut tight, normal EEG during them", "Eyes closed and a normal EEG during typical attacks are positive signs of dissociative seizures. Look for positive signs on examination and normal tests; it is not voluntary."),
         it("Raju, 32: sudden weak leg after a fight; strength returns when distracted", "A positive sign (Hoover's) points to functional weakness. It is not voluntary."),
-        it("Mala, 25: shaking attacks that wax and wane for twenty minutes, always with people around", "Long, fluctuating attacks in company fit functional seizures. Look for positive signs on examination and normal tests; it is not voluntary."),
+        it("Mala, 25: shaking attacks that wax and wane for twenty minutes, eyes shut, normal tests", "Long, fluctuating attacks with eyes shut and normal tests fit functional seizures. Look for positive signs on examination and normal tests; it is not voluntary."),
         it("Imran, 40: cannot speak after his brother's death; tests are normal; distressed by it", "A functional symptom with normal tests and real distress fits FND. Look for positive signs on examination and normal tests; it is not voluntary."),
       ] },
       { dx: "panic", threshold: null, items: [
@@ -229,7 +229,7 @@ export const BOARDS_CASES: SortBoard[] = [
         it("Suresh, 21: weak and tired, sure he is losing semen in his urine", "Worry about semen loss with weakness is Dhat syndrome, described in South Asia. Look for worry about semen loss, with weakness, often with anxiety or low mood."),
         it("Mohan, 24: blames night emissions for his poor memory and fatigue", "Attributing weakness to semen loss is the core belief of Dhat. Look for worry about semen loss, with weakness, often with anxiety or low mood."),
         it("Ravi, 19: anxious and low, sees a white discharge as 'vital fluid' draining", "Dhat often comes with anxiety or depression, which should be treated. Look for worry about semen loss, with weakness, often with anxiety or low mood."),
-        it("Ajit, 26: visits many quacks for 'semen weakness' before his wedding", "Seeking cures for semen loss before marriage is a common Dhat presentation. Look for worry about semen loss, with weakness, often with anxiety or low mood."),
+        it("Ajit, 26: visits many unqualified healers for 'semen weakness' before his wedding", "Seeking cures for semen loss before marriage is a common Dhat presentation. Look for worry about semen loss, with weakness, often with anxiety or low mood."),
       ] },
     ],
     thresholds: null,
@@ -254,7 +254,7 @@ export const BOARDS_CASES: SortBoard[] = [
         it("Ramesh: five months after the crash, still avoids buses and has nightmares", "Symptoms lasting more than a month after a trauma fit PTSD. Look for timing: symptoms lasting more than a month after the event."),
         it("Arvind: a year after a robbery at gunpoint, startles at bikes behind him", "Persistent arousal and avoidance long after a single trauma is PTSD. Look for timing: symptoms lasting more than a month after the event."),
         it("Neelam: six months after an earthquake, flashbacks and guilt about her neighbour", "Intrusions with negative beliefs over months fit PTSD. Look for timing: symptoms lasting more than a month after the event."),
-        it("Vijay: soldier, back from duty, cannot sit with his back to a door", "Hypervigilance after combat trauma fits PTSD. Look for timing: symptoms lasting more than a month after the event."),
+        it("Vijay: soldier, six months back from duty, cannot sit with his back to a door", "Hypervigilance after combat trauma fits PTSD. Look for timing: symptoms lasting more than a month after the event."),
       ] },
       { dx: "cptsd", threshold: null, items: [
         it("Radha: years of abuse as a child; flashbacks, feels worthless, cannot trust anyone", "PTSD symptoms plus lasting problems with self-worth, emotion and relationships after prolonged trauma fit complex PTSD. Look for prolonged trauma plus lasting problems with self-worth, emotion and relationships."),
