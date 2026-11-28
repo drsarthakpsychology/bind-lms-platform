@@ -841,13 +841,13 @@ export const QUIZ_BANK: QuizItem[] = [
     type: "would_you_report",
     prompt: "A 16-year-old in a consensual relationship with a 17-year-old classmate tells you 'everyone's doing it'. Would you report?",
     options: [
-      "Find out sensitively whether the relationship is sexual; if it is, the POCSO reporting duty applies, so tell the teen honestly, involve your supervisor and make the report with child-friendly support",
+      "Ask sensitively if it is sexual. If so, POCSO requires a report, so tell the teen honestly and involve your supervisor",
       "Report both as offenders immediately, without speaking to either of them",
-      "Never discuss it, since the two of them are the same age",
+      "Never discuss it, since the two of them are close in age",
       "Tell the parents to handle it and take no further step yourself",
     ],
     correct: 0,
-    rationale: "POCSO has no exception for consenting peers under 18. Your job is to handle the report with care and support, not to decide whether to report.",
+    rationale: "POCSO has no exception for consenting peers under 18. Your job is not to decide whether to report. Your job is to make the report with care and support.",
     source: "POCSO 2012; child-protection guidance",
   },
   {
