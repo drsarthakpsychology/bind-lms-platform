@@ -82,6 +82,13 @@ Q: Which child is MOST likely to be missed by adults?
 ## 1.2 Milestones and red flags [core][starting]
 A **milestone** is a skill most children reach by a certain age: smiling, sitting, walking, the first words. Children vary a lot, so each milestone has a normal range. We worry when a child is clearly **behind the range**, when several areas are behind together, or when a child **loses** a skill she already had.
 
+Milestones come in a range of ages, so the dots mark typical ages, not deadlines. What matters more is the pattern: a child slow in one lane and typical in others, a child slow in every lane, or a child who loses skills. The red flags along the bottom are the points at which you refer, not wait.
+
+:::widget figure
+{"id": "milestones-timeline"}
+:::
+
+
 ### The four streams of development
 Development flows in four streams at once.
 - **Gross motor**: the big movements. Holding the head up, sitting, standing, walking, running.

@@ -483,6 +483,13 @@ Some reflexes are **permanent**: blinking, coughing, sneezing, gagging, yawning.
 }
 :::
 
+All four lanes on one timeline, from birth to five.
+
+:::widget figure
+{"id": "milestones-timeline"}
+:::
+
+
 ### The infant brain
 At birth, the brain is about a quarter of its adult weight; by age 2, about three-quarters. **Synaptogenesis** (forming connections) is explosive in the first years; then **synaptic pruning** removes connections that are not used ("use it or lose it"). **Myelination** (insulating nerve fibres) continues into the twenties, with the prefrontal cortex last. **Experience-expectant** development depends on experiences almost every baby gets (light, patterned sound, a caregiver); **experience-dependent** development depends on individual experiences (learning a particular language or skill).
 
@@ -929,6 +936,13 @@ Attachment is the deep, lasting emotional bond a child forms with the people who
 :::widget figure
 {"id": "harlow-mothers"}
 :::
+
+Adult attachment is often described with two questions: how much does the person worry about being left, and how much do they avoid closeness? The answers give four patterns, each matching an infant pattern seen in the Strange Situation. In clinic these help you understand how a person relates to you, to family and to help itself; they are not diagnoses.
+
+:::widget figure
+{"id": "attachment-styles"}
+:::
+
 
 ### Where the bond comes from
 - **Psychoanalytic and learning theories** said babies love whoever **feeds** them (cupboard love).

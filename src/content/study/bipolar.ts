@@ -875,6 +875,13 @@ Lithium is the **gold standard** for long-term bipolar treatment. It prevents bo
 {"id": "lithium-neuron"}
 :::
 
+Lithium has a narrow safe range: a little too low may not protect, a little too high is toxic. The psychiatrist sets the target and orders the blood tests. Your part is to know what each band means for the person in front of you, and to notice the signs and situations that push the level up: vomiting, diarrhoea, not drinking enough water in the summer heat, and new painkillers or blood pressure tablets.
+
+:::widget figure
+{"id": "lithium-levels"}
+:::
+
+
 ### Target levels
 - Most adults: about **0.6 to 0.8 mmol/L** for maintenance.
 - If relapse occurs at that level and lithium is tolerated: up to **0.8 to 1.0 mmol/L**.
@@ -1134,6 +1141,13 @@ Q: Which patient has the BEST outlook in bipolar disorder?
 > Full recovery between episodes and adherence predict a good course.
 :::
 
+A life chart turns years of history into one picture. Draw mood across time, mark highs above the line and lows below it, and write medicines, life events and admissions on top. Read this example from left to right: the illness begins with depression, shows its bipolar nature after an antidepressant, and relapses soon after lithium is stopped. Drawing the chart with the person and family often makes the case for long-term treatment better than any explanation.
+
+:::widget figure
+{"id": "life-chart-bipolar"}
+:::
+
+
 ## 3.7 Level check · Beginner [beginner]
 Twelve or more right out of fifteen (80%) opens the Advanced level.
 
@@ -1314,6 +1328,13 @@ Q: Which finding supports a circadian model of bipolar disorder?
 :::
 
 ## 4.2 How the mood stabilisers work [core][advanced]
+
+The mood stabilisers act in three different places. The anticonvulsants damp down over-firing at the sodium channel; valproate also strengthens the GABA brake; lithium works inside the cell on signalling enzymes and the body clock. None of them works in a day: their real job is to stop the next episode, which is why stopping them when well is the commonest route to relapse.
+
+:::widget figure
+{"id": "mood-stabiliser-targets"}
+:::
+
 ### Lithium: a simple ion with many targets
 - **Inositol depletion**: lithium inhibits **inositol monophosphatase** (IMPase). Overactive neurons that recycle inositol for signalling run short of it, damping overactive signalling where it is greatest.
 - **GSK-3 inhibition**: lithium inhibits glycogen synthase kinase-3 (directly, by competing with magnesium, and indirectly through Akt). GSK-3 inhibition promotes neuron survival, plasticity and stable clock rhythms.

@@ -62,6 +62,13 @@ Q: The stress-vulnerability model proposes that schizophrenia appears when:
 :::
 
 ## 2.2 Course and prognosis [core][beginner]
+
+Schizophrenia unfolds in phases, and each phase asks something different of you. In the prodrome, notice decline early and refer. In the acute phase, assess risk and support the family. In recovery, build skills and plan for relapse. The bracket marks untreated psychosis: the shorter it is, the better the outlook, so early referral is one of the most useful things anyone in a clinic can do.
+
+:::widget figure
+{"id": "schizophrenia-phases"}
+:::
+
 ### Phases
 1. **Premorbid**: often subtle differences in childhood.
 2. **Prodrome**: months to years of withdrawal, falling functioning, odd ideas, suspiciousness, sleep change. Often noticed only in hindsight.
@@ -309,6 +316,13 @@ Persistent significant symptoms despite **at least two** antipsychotics, each gi
 :::widget guess
 {"prompt": "Of 100 people with treatment-resistant schizophrenia who take clozapine at a good level, about how many improve meaningfully?", "min": 0, "max": 100, "unit": "people", "answer": [30, 60], "reveal": "Roughly 30 to 60. That is far more than any other antipsychotic achieves in this group, which is why clozapine is offered after two failed antipsychotics.", "clinician": "In the classic trial about 30 percent responded at 6 weeks versus 4 percent on chlorpromazine; with longer trials (6 to 12 months) and adequate plasma levels (often above about 350 micrograms per litre) the figure rises to around 60 percent."}
 :::
+
+What a person on clozapine and their family need to know, laid out over the first year.
+
+:::widget figure
+{"id": "clozapine-monitoring"}
+:::
+
 
 ### Starting and monitoring
 - Start low (12.5 mg once or twice on day 1) and increase gradually by 25 to 50 mg a day, as tolerated, towards about 300 mg over 2 to 3 weeks. Usual range 300 to 450 mg; adjust by response and plasma levels (a level of about 350 ng/mL or more is a common target).

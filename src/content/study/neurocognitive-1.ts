@@ -97,6 +97,13 @@ Q: Which statement is correct?
 ## 1.2 Delirium in plain words [core][starting]
 **Delirium** is a sudden disturbance of the mind caused by something going wrong in the body. The brain, under strain, cannot keep attention steady. Families often say the person "suddenly became confused" or "isn't themselves".
 
+Delirium, dementia and depression side by side, so you can see how differently they unfold over time.
+
+:::widget figure
+{"id": "delirium-dementia-depression"}
+:::
+
+
 ### What delirium looks like
 - **Poor attention**: easily distracted, cannot follow a conversation, loses the thread.
 - **Confusion**: does not know where they are or what time it is.
@@ -809,6 +816,13 @@ Q: A 70-year-old has a shuffling, magnetic gait that started first, followed by 
 
 ## 2.6 Reversible causes, the work-up, and depression versus dementia [core][beginner]
 Some causes of cognitive decline can be **treated**, and some can be **reversed**, especially if found early. Every person with new cognitive problems needs a basic work-up.
+
+Three conditions that all look like confusion in an older person, told apart mostly by time. Ask the family when it started and how fast it changed, and test attention before memory. Delirium is an emergency; depression is treatable; and they often sit on top of dementia.
+
+:::widget figure
+{"id": "delirium-dementia-depression"}
+:::
+
 
 ### Causes not to miss
 - **Medicines**: sedatives, anticholinergics, some painkillers, anti-epileptics, alcohol.

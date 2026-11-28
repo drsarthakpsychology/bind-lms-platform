@@ -3,6 +3,13 @@ export const part2 = String.raw`
 # Part III · Advanced: children, disability, courts, research, dilemmas and programmes
 
 ## 3.1 Children: POCSO, juvenile justice and consent [core][advanced]
+
+If a child tells you about sexual abuse, the steps are simple but strict. Listen and record, keep the child safe, tell your supervisor the same day, and report to the police as the law requires. Do not investigate, do not promise secrecy and do not make the child repeat the story.
+
+:::widget figure
+{"id": "pocso-reporting-flow"}
+:::
+
 ### POCSO Act 2012
 The **Protection of Children from Sexual Offences Act** protects every person **under 18** from sexual assault, sexual harassment and use in pornography. It is gender-neutral and child-friendly in procedure.
 

@@ -85,6 +85,13 @@ DSM-5-TR describes **ten** personality disorders, grouped into **three clusters*
 {"prompt": "In a large community sample of adults, about what percentage have at least one personality disorder?", "min": 0, "max": 40, "unit": "%", "answer": [6, 12], "reveal": "Roughly 1 in 10 adults. Rates are far higher among people in psychiatric clinics, in prison and among those with substance problems. Personality disorders are common, not rare curiosities."}
 :::
 
+The clusters group the ten types by their overall flavour: odd, dramatic or anxious. ICD-11 has moved to rating one personality disorder by severity with its main traits, so you will see both ways in reports.
+
+:::widget figure
+{"id": "pd-clusters"}
+:::
+
+
 ### Cluster A: odd or eccentric
 - **Paranoid**: distrust and suspicion of others' motives. Holds grudges, sees insults where none were meant, suspects a partner of cheating without reason.
 - **Schizoid**: detached from relationships and shows little emotion. Prefers being alone, has little interest in sex or close friends, seems indifferent to praise or criticism.

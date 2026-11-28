@@ -121,7 +121,7 @@ export const autonomic: FigureDef = {
       {[[136, 70], [136, 130], [136, 196], [136, 258], [134, 320], [134, 438], [134, 500], [134, 560]].map(([x, y]) => (
         <circle key={`${x}${y}`} cx={x} cy={y} r={4.5} fill={C.blueMid} stroke={C.ink} strokeWidth={1} />
       ))}
-      <Note x={110} y={600} size={14}>Parasympathetic: rest and digest</Note>
+      <Note x={140} y={600} size={14}>Parasympathetic: rest and digest</Note>
       <Note x={550} y={600} size={14}>Sympathetic: fight or flight</Note>
     </g>
   ),

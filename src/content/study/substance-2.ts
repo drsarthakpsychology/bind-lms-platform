@@ -171,6 +171,13 @@ Alcohol withdrawal ranges from a mild morning shake to a life-threatening deliri
 {"title": "Why stopping heavy drinking over-excites the brain", "layout": "chain", "nodes": [{"id": "a", "label": "Daily heavy drinking", "detail": "Alcohol boosts GABA (calming) and blocks NMDA glutamate (exciting) receptors."}, {"id": "b", "label": "The brain adapts", "detail": "GABA-A receptors become less sensitive; NMDA receptors increase in number and sensitivity."}, {"id": "c", "label": "Alcohol stops", "detail": "The calming boost vanishes while the extra excitation remains."}, {"id": "d", "label": "Over-excitation", "detail": "Tremor, sweating, fast pulse, anxiety, insomnia; then seizures; then, in some, delirium tremens."}, {"id": "e", "label": "Treatment", "detail": "Benzodiazepines stand in for alcohol at GABA-A receptors and are then tapered, letting the brain re-adapt safely."}], "caption": "This is why benzodiazepines, not antipsychotics, are the treatment for alcohol withdrawal."}
 :::
 
+Alcohol withdrawal follows a clock that starts at the last drink. Knowing it lets you read a history well: ask exactly when the person last drank, and whether they have ever had fits or seen things when they stopped before. A person admitted for something else, such as a fracture, who becomes shaky and confused on the third day may be in delirium tremens. Tell the doctor at once; withdrawal is treated with medicine, not willpower.
+
+:::widget figure
+{"id": "alcohol-withdrawal-timeline"}
+:::
+
+
 ### Delirium tremens (DTs)
 The most severe form of withdrawal. It starts a few days after the last drink (guess the window below), and brings:
 - **Clouded consciousness and confusion** (delirium), disorientation, fluctuating attention.

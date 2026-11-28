@@ -650,6 +650,13 @@ Q: Why do SSRIs increase bleeding risk?
 {"id": "noradrenaline-projections"}
 :::
 
+An SNRI blocks two recycling pumps instead of one. In the picture the round pump carries serotonin back and the square pump carries noradrenaline back. That second pump explains the extra help with energy and nerve pain, and also the side effects to watch for: sweating, a faster pulse and a rise in blood pressure. If a person on venlafaxine or duloxetine mentions headaches or a pounding heart, pass it on to the psychiatrist. Stopping suddenly, especially venlafaxine, can bring dizziness and electric shock feelings, so ask about missed doses.
+
+:::widget figure
+{"id": "snri-synapse"}
+:::
+
+
 ### SNRIs: a second pump
 :::widget synapse
 {"drug": "snri", "caption": "An SNRI blocks the serotonin pump and, increasingly at higher doses, the noradrenaline pump. Noradrenaline adds energy and pain relief, and also sweating, raised blood pressure and a faster pulse."}

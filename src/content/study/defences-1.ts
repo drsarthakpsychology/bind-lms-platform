@@ -737,6 +737,13 @@ The psychiatrist **George Vaillant** grouped defences into four levels, from the
 }
 :::
 
+The four levels as a ladder, with common examples on each rung. Everyone uses defences from several levels; what matters clinically is which ones a person relies on under stress, and whether they cost relationships or contact with reality.
+
+:::widget figure
+{"id": "defence-levels"}
+:::
+
+
 ### Level I: Psychotic (narcissistic) defences
 They twist reality itself. Normal in young children and dreams; in adults, seen in psychosis.
 - **Delusional projection**: one's own impulses seen outside as fixed false beliefs ("they are poisoning me").

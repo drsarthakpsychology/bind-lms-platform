@@ -48,6 +48,13 @@ Life sends bumps: stress, lost sleep, a festival season of late nights, a fight 
 {"prompt": "Here is one person's mood over two years, rated monthly (0 is their usual self). Which pattern is it?", "series": [0, 2.4, 2.8, 1.2, 0, -0.5, -2.2, -2.6, -2.4, -1, 0, 0.2, 0, 2.5, 2.9, 1, 0, -2, -2.5, -1.5, 0, 0, 0.2, 0], "labels": ["Jan", "Apr", "Jul", "Oct", "Jan", "Apr", "Jul", "Oct"], "options": ["Ordinary ups and downs", "Recurrent depression only", "Episodes of mania and depression with well periods: bipolar disorder", "A single long depression"], "answer": 2, "why": "The line rises well above the high line, falls well below the low line, and returns to normal in between. That is the classic bipolar pattern that mood stabilisers aim to flatten."}
 :::
 
+Start with the big picture: where each medicine acts. You will meet each one in detail later in this module.
+
+:::widget figure
+{"id": "mood-stabiliser-targets"}
+:::
+
+
 ### What they are not
 - Not sleeping pills or tranquillisers, though some are sedating.
 - Not quick fixes: prevention is judged over months and years.
@@ -315,6 +322,13 @@ Often above 1.5 mmol/L, but it can occur within range in older adults.
 :::word Patient advice line
 "Take it at the same time daily. Drink enough water, more in summer or if you have fever, vomiting or loose motions. Don't take painkillers like ibuprofen or diclofenac without asking. If you get shaky hands, vomiting, diarrhoea or feel unsteady, stop it and come in that day. Never stop it suddenly on your own: that can bring back mania."
 :::
+
+The same level can mean safety or danger depending on where it sits. Use the bands to understand a report, never to change a dose.
+
+:::widget figure
+{"id": "lithium-levels"}
+:::
+
 
 :::student
 ### Typical adult doses (for learning; check current guidelines)

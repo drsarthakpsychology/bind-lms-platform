@@ -1141,6 +1141,13 @@ Q: In a formulation, "spends all day in bed avoiding friends" is best placed as 
 > Withdrawal keeps depression going, and points straight to behavioural activation.
 :::
 
+A filled-in example. Notice that the presenting problem includes the risk statement in the person's own words.
+
+:::widget figure
+{"id": "formulation-5ps"}
+:::
+
+
 # Part IV · Treating it
 
 ## 4.1 Stepped care [core][beginner]
@@ -1559,6 +1566,13 @@ Q: Which feature predicts a WORSE course of depression?
 - A first episode with full recovery
 > Incomplete recovery strongly predicts relapse.
 :::
+
+Depression is often a recurring illness. The chart shows a common pattern: a first episode after a clear stress, full recovery, a second episode that only partly lifts, and a third with no obvious trigger. Two lessons for practice: residual symptoms are a warning, not a success, and after repeated episodes the conversation turns to preventing the next one.
+
+:::widget figure
+{"id": "life-chart-depression"}
+:::
+
 
 ## 4.7 Level check · Beginner [beginner]
 Twelve or more right out of fifteen (80%) opens the Advanced level.

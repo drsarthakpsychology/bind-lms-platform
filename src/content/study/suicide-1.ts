@@ -116,6 +116,13 @@ Q: Which combination most raises concern?
 :::
 
 ## 0.4 Warning signs, and how to ask [core][starting]
+
+What you do after asking matters as much as asking. As a trainee you never judge risk alone. The flow shows the two common situations: thoughts without a plan, where a written safety plan and a same-day word with the psychiatrist are needed, and a plan, intent or means at hand, where you stay with the person and tell the psychiatrist at once.
+
+:::widget figure
+{"id": "risk-assessment-flow"}
+:::
+
 ### Warning signs
 - Talking about wanting to die, being a burden, feeling trapped or having no reason to live.
 - Looking for ways to end one's life.

@@ -2,16 +2,16 @@ import type { FigureDef } from "../types";
 import { Arrow, Axes, Dot, Drug, FILL, L, Line, P, T, callouts, plot, polar } from "./kit";
 
 /* ---------- shared synapse parts ---------- */
-const TERM = "M95,0 L95,26 C35,34 22,126 52,140 L208,140 C238,126 225,34 165,26 L165,0 Z";
-const POST = "M20,200 C20,193 25,188 32,188 L228,188 C235,188 240,193 240,200 L240,300 L20,300 Z";
+export const TERM = "M95,0 L95,26 C35,34 22,126 52,140 L208,140 C238,126 225,34 165,26 L165,0 Z";
+export const POST = "M20,200 C20,193 25,188 32,188 L228,188 C235,188 240,193 240,200 L240,300 L20,300 Z";
 
-function Terminal() {
+export function Terminal() {
   return <path d={TERM} className={`${FILL.a} stroke-foreground`} strokeWidth={1.5} />;
 }
-function Post() {
+export function Post() {
   return <path d={POST} className={`${FILL.b} stroke-foreground`} strokeWidth={1.5} />;
 }
-function Vesicle({ x, y, full }: { x: number; y: number; full?: boolean }) {
+export function Vesicle({ x, y, full }: { x: number; y: number; full?: boolean }) {
   const pts: [number, number][] = full ? [[-5, -4], [4, -5], [0, 1], [-5, 5], [5, 5]] : [[-4, -3], [4, -2], [0, 4]];
   return (
     <g>
@@ -20,7 +20,7 @@ function Vesicle({ x, y, full }: { x: number; y: number; full?: boolean }) {
     </g>
   );
 }
-function Receptor({ x, bound }: { x: number; bound?: "t" | "drug" }) {
+export function Receptor({ x, bound }: { x: number; bound?: "t" | "drug" }) {
   return (
     <g>
       <path d={`M${x - 11},178 L${x - 11},196 L${x + 11},196 L${x + 11},178 L${x + 5},178 L${x + 5},188 L${x - 5},188 L${x - 5},178 Z`} className={`${FILL.e} stroke-foreground`} strokeWidth={1.2} />
@@ -28,10 +28,10 @@ function Receptor({ x, bound }: { x: number; bound?: "t" | "drug" }) {
     </g>
   );
 }
-function Auto({ x }: { x: number }) {
+export function Auto({ x }: { x: number }) {
   return <path d={`M${x - 10},150 L${x - 10},134 L${x + 10},134 L${x + 10},150 L${x + 5},150 L${x + 5},142 L${x - 5},142 L${x - 5},150 Z`} className={`${FILL.e} stroke-foreground`} strokeWidth={1.2} />;
 }
-function Pump({ x }: { x: number }) {
+export function Pump({ x }: { x: number }) {
   return (
     <g>
       <rect x={x - 8} y={127} width={16} height={26} rx={4} className={`${FILL.d} stroke-foreground`} strokeWidth={1.2} />
@@ -39,7 +39,7 @@ function Pump({ x }: { x: number }) {
     </g>
   );
 }
-function Cleft({ pts }: { pts: [number, number][] }) {
+export function Cleft({ pts }: { pts: [number, number][] }) {
   return <g>{pts.map(([x, y], i) => <Dot key={i} x={x} y={y} r={2} tone="acc" />)}</g>;
 }
 function Mito({ x, y }: { x: number; y: number }) {
@@ -50,7 +50,7 @@ function Mito({ x, y }: { x: number; y: number }) {
     </g>
   );
 }
-function Scaffold() {
+export function Scaffold() {
   return (
     <g>
       <T x={10} y={14} size={9} anchor="start" muted>sending neuron</T>
@@ -118,7 +118,7 @@ const receptorFamilies: FigureDef = {
       <Dot x={206} y={298} r={3} tone="acc" />
       <Arrow x1={196} y1={310} x2={196} y2={326} />
       <rect x={176} y={328} width={40} height={18} rx={5} className={`${FILL.n} stroke-foreground`} strokeWidth={1.2} />
-      <T x={60} y={356} size={9} muted>100 milliseconds to minutes</T>
+      <T x={10} y={356} size={9} anchor="start" muted>100 milliseconds to minutes</T>
     </g>
   ),
   labels: [...famIono.labels, ...famG.labels],
@@ -354,7 +354,7 @@ const benzo: FigureDef = {
   summary: "The GABA-A receptor is a ring of five subunits around a chloride pore; GABA binds between beta and alpha, and benzodiazepines bind between alpha and gamma-2, making the pore open more often.",
   art: (
     <g>
-      <T x={10} y={16} size={10} anchor="start" muted>seen from the gap, looking down on the receptor</T>
+      <T x={10} y={16} size={10} anchor="start" muted>seen from the gap, from above</T>
       {SUB.map((s, i) => {
         const [x, y] = polar(GC.x, GC.y, 56, s.a);
         return (

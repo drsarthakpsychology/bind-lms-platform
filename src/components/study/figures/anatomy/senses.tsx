@@ -152,7 +152,7 @@ export const visualPathway: FigureDef = {
           <FieldPair y={f.y} black={f.black} />
         </g>
       ))}
-      <Note x={584} y={58} size={13}>Left eye, right eye</Note>
+      <Note x={568} y={58} size={13}>Left eye, right eye</Note>
       <Note x={260} y={34} size={13}>Front</Note>
     </g>
   ),

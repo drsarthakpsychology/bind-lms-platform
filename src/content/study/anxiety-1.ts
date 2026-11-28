@@ -558,6 +558,13 @@ A **panic attack** is an abrupt surge of intense fear or discomfort that **peaks
 {"id": "autonomic", "focus": ["heart", "airways"]}
 :::
 
+A panic attack is a loop. The key step is reading normal alarm sensations as a catastrophe, which raises the danger and spins the loop faster. Safety behaviours, in the middle, feel protective but stop the person learning that the catastrophe never comes. CBT for panic works on exactly these two places.
+
+:::widget figure
+{"id": "panic-cycle"}
+:::
+
+
 ### The 13 symptoms (four or more needed)
 | Body | Mind |
 |---|---|
