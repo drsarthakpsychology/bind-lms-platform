@@ -160,7 +160,51 @@ export type DailyView = {
   reveal: null | { answer: string; chapter: string; topic: string; overview: string; lookAlikes: { name: string; whyNot: string }[]; module: string; refs: string[] | null };
 };
 export type DailyMeta = { day: string; number: number; streak: number; playedDays: string[]; hints: unknown; cohort: unknown; stored: boolean };
-export type DailyMove = { ok: true; view: DailyView; meta: DailyMeta; log: DailyAction[]; justFinished: boolean; xp: number; xpSaved: boolean };
+export type DailyMove = { ok: true; view: DailyView; meta: DailyMeta; log: DailyAction[]; justFinished: boolean; xp: number; xpSaved: boolean; /** The staged work-up (newer servers, asked for with format "workup"). */ workup?: WorkupView };
+
+/** src/lib/games/daily/workup/engine.ts: moves of the staged work-up. */
+export type WorkupAction =
+  | { t: "w"; k: "next" }
+  | { t: "w"; k: "ask" | "exam" | "rq" | "test"; id: string }
+  | { t: "w"; k: "mse" | "ddx" | "plan"; ids: string[] }
+  | { t: "w"; k: "risk"; lv: string; i: number }
+  | { t: "w"; k: "form"; m: Record<string, string> }
+  | { t: "hint" }
+  | { t: "giveup" };
+export type FiveP = "presenting" | "predisposing" | "precipitating" | "perpetuating" | "protective";
+export type GenoPerson = { id: string; label: string; sex: "m" | "f" | "x"; gen: 0 | 1 | 2 | 3; patient?: boolean; dead?: boolean; affected?: boolean };
+/** src/lib/games/daily/workup/view.ts */
+export type WorkupView = {
+  caseId: string;
+  stage: number;
+  stages: { id: string; label: string; done: boolean }[];
+  status: "playing" | "solved" | "lost";
+  setting: string;
+  difficulty: 1 | 2 | 3;
+  opening: { who: string; says: string; since: string; seen: string[] } | null;
+  referral: { from: string; reason: string; whyNow: string; arrive: string[] };
+  history: null | { budget: number; used: number; areas: { id: string; label: string; cost: number; asked: boolean; text: string | null; follow: { id: string; ask: string; cost: number; asked: boolean; text: string | null; flag: boolean | null }[] }[] };
+  mse: null | { max: number; submitted: boolean; domains: { id: string; label: string; examined: boolean; finding: string | null; abnormal: boolean | null; marked: boolean | null }[] };
+  risk: null | { questions: { id: string; label: string; asked: boolean; answer: string | null }[]; levels: string[]; actions: { i: number; text: string; grade: "best" | "ok" | "unsafe" | null; why: string | null }[]; picked: { level: string; act: number } | null; truth: { level: string; why: string } | null };
+  tests: null | { max: number; items: { id: string; kind: string; label: string; ordered: boolean; result: string | null; need: 0 | 1 | 2 | null; why: string | null }[] };
+  ddx: null | { pool: { id: string; name: string }[]; ranked: string[] | null; answer: { id: string; name: string; chapter: string } | null; why: { id: string; name: string; text: string; correct: boolean; key: boolean }[] | null };
+  formulation: null | { ps: { id: FiveP; label: string }[]; factors: { id: string; text: string; placed: FiveP | null; truth: FiveP | null }[] };
+  plan: null | { submitted: boolean; items: { id: string; text: string; picked: boolean; grade: "core" | "ok" | "avoid" | null; why: string | null }[] };
+  debrief: null | {
+    overview: string;
+    walk: string[];
+    errors: string[];
+    learn: string[];
+    missed: string[];
+    timeline: { when: string; what: string }[];
+    genogram: { people: GenoPerson[]; links: { couple: [string, string]; kids: string[] }[] };
+    file: { area: string; text: string; asked: boolean }[];
+    module: string;
+    lookAlikes: { name: string; whyNot: string }[];
+  };
+  score: { parts: { id: string; label: string; got: number; max: number; done: boolean; notes: string[] }[]; hintLoss: number; total: number };
+  hints: { used: number; steps: string[]; max: number; next: { n: number; points: number; usesHint: boolean } | null };
+};
 
 /* ------------------------------------------------------------------- prep */
 /** src/lib/prep/view.ts */
