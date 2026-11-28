@@ -12,7 +12,7 @@ function texts(f: (typeof CASE_FILES)[number]): string[] {
 
 describe("case files: content", () => {
   it("has enough cases with unique, stable ids", () => {
-    expect(CASE_FILES.length).toBeGreaterThanOrEqual(20);
+    expect(CASE_FILES.length).toBeGreaterThanOrEqual(40);
     const ids = CASE_FILES.map((f) => f.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id).toMatch(/^cf-\d{2,3}$/);
@@ -111,5 +111,13 @@ describe("case files: XP", () => {
     expect(caseFileXp(100)).toBe(30);
     expect(caseFileXp(999)).toBe(30);
     expect(caseFileXp(Number.NaN)).toBe(10);
+  });
+});
+
+describe("case files cf-21 on: the answer does not stand out by length", () => {
+  it.each(CASE_FILES.filter((f) => Number(f.id.slice(3)) >= 21).map((f) => [f.id, f] as const))("%s", (_id, f) => {
+    const key = f.options.find((o) => o.id === f.answer)!.label.length;
+    const others = f.options.filter((o) => o.id !== f.answer).map((o) => o.label.length);
+    expect(key).toBeLessThanOrEqual(Math.max(...others));
   });
 });
