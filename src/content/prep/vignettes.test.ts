@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { ALL_QUESTIONS } from "./index";
 
-/** Case-vignette parts (ids psyp-v1, ther-v1, eth-v1): real clinical detail in the stem, and a reason for every choice. */
-const VIGNETTE = /^(psyp|ther|eth)-v1-/;
+/** Case-vignette parts (ids psyp-v1, ther-v1, eth-v1, pma-v1): real clinical detail in the stem, and a reason for every choice. */
+const VIGNETTE = /^(psyp|ther|eth|pma)-v1-/;
 
 describe("case-vignette questions", () => {
   const items = ALL_QUESTIONS.filter((q) => VIGNETTE.test(q.id));
   it("are present across psychopathology, therapies and law", () => {
     expect(items.length).toBeGreaterThanOrEqual(40);
-    expect(new Set(items.map((q) => q.subject))).toEqual(new Set(["psychopathology", "clinical-therapies", "ethics-law"]));
+    expect(new Set(items.map((q) => q.subject))).toEqual(new Set(["psychopathology", "clinical-therapies", "ethics-law", "psychometrics-assessment"]));
   });
   it("carry the case detail and explain every choice", () => {
     for (const q of items) {
