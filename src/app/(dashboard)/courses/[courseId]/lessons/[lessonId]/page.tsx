@@ -69,7 +69,9 @@ export default async function LessonPage({
 
   const supabase = await createClient();
 
-  const [{ data: lesson }, { data: course }, { data: courseLessonsAll }, { data: userData }, { data: assignment }, { data: materialsAll }, { data: progress }] =
+  // Everything this page reads up front, at the same time (access, cohorts and
+  // flags used to wait for the lesson reads to finish first).
+  const [{ data: lesson }, { data: course }, { data: courseLessonsAll }, { data: userData }, { data: assignment }, { data: materialsAll }, { data: progress }, access, myCohortsAll, flags] =
     await Promise.all([
       supabase
         .from("lessons")
@@ -99,6 +101,9 @@ export default async function LessonPage({
         .from("progress")
         .select("lesson_id, is_completed")
         .eq("user_id", profile.id),
+      loadStudentAccess(profile.id),
+      profile.role === "admin" ? Promise.resolve([] as Awaited<ReturnType<typeof loadMyCohorts>>) : loadMyCohorts(profile.id),
+      readFlags(),
     ]);
 
   // Guard: the lesson must belong to the requested course. Without this, a
@@ -118,7 +123,6 @@ export default async function LessonPage({
     }
     // Cohorts: a lecture not shared with this person's cohort (or given to
     // them) does not exist for them.
-    const access = await loadStudentAccess(profile.id);
     if (!canWatch(access, lessonId, true)) {
       notFound();
     }
@@ -128,13 +132,12 @@ export default async function LessonPage({
   }
 
   // The picker and Next/Previous only list lectures this person can watch.
-  const access = await loadStudentAccess(profile.id);
   const courseLessons = filterLessons(access, courseLessonsAll ?? [], true, profile.role === "admin");
   // Materials on a lecture this person can't watch don't show here either.
   const visibleLessonIds = new Set(courseLessons.map((l) => l.id));
   const materials = (materialsAll ?? []).filter((m) => !m.lesson_id || m.lesson_id === lessonId || visibleLessonIds.has(m.lesson_id));
   // A student in 2+ cohorts sees which of their own cohorts this lecture is for.
-  const myCohorts = profile.role === "admin" ? [] : (await loadMyCohorts(profile.id)).filter((c) => access.cohortIds.includes(c.id));
+  const myCohorts = myCohortsAll.filter((c) => access.cohortIds.includes(c.id));
   const lessonCohorts = myCohorts.length > 1 ? myCohortsFor(lessonId, access.cohortsByLesson, myCohorts) : [];
 
   // Which tab to show. Invalid/absent tab falls back to watch. If a non-watch
@@ -209,7 +212,7 @@ export default async function LessonPage({
   const nextUp = pickerLessons;
 
   // New design (ui_v2): the same data and the same parts, composed around the video.
-  if (uiV2For(await readFlags(), profile.role)) {
+  if (uiV2For(flags, profile.role)) {
     const prevHref = prevLesson ? `/courses/${courseId}/lessons/${prevLesson.id}` : null;
     const materialItems = (materials ?? []).map((m) => ({ id: m.id, title: m.title, kind: m.kind, format: m.format, sizeBytes: m.size_bytes, url: m.url, storagePath: m.storage_path }));
     const brief = assignment ? (assignment.instructions ?? assignment.prompt_text) : null;
