@@ -69,7 +69,7 @@ export const CASES_F: CaseFile[] = [
       { doc: "Rating forms", finding: "Conduct high, ADHD not high across settings", meaning: "Not ADHD." },
       { doc: "Interview and physical check", finding: "Belt marks, hopeless thoughts", meaning: "Safeguarding and risk come first." },
     ],
-    risk: "Physical abuse at home with fresh and healed marks: follow child protection steps, inform the consultant, and contact Childline 1098 or the child welfare committee as your service requires. Passive wishes to run away or die: assess and plan safety. Fire setting and fighting are risks to others.",
+    risk: "Physical abuse at home, with belt marks and a beating last week: follow child protection steps, inform the consultant, and contact Childline 1098 or the child welfare committee as your service requires. Passive wishes to run away or die: assess and plan safety. Fire setting and fighting are risks to others.",
     formulation: [
       "Predisposing: a violent, drinking father; harsh punishment.",
       "Precipitating: escalating abuse around age 9.",

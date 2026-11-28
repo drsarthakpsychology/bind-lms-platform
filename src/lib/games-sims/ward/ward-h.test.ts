@@ -24,6 +24,7 @@ describe("Ward Week set H: five-day stays", () => {
           const best = d.options.find((o) => o.q === "best")!;
           const others = d.options.filter((o) => o !== best).map((o) => o.text.length);
           expect(best.text.length / (others.reduce((a, b) => a + b, 0) / others.length), d.id).toBeLessThanOrEqual(1.4);
+          expect(best.text.length, `${d.id} best is the longest`).toBeLessThan(Math.max(...others));
         }
     }
   });

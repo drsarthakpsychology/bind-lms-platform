@@ -23,9 +23,10 @@ export const CASES_H: CaseFile[] = [
         "Age 25: manic episode with grandiose and persecutory delusions; admitted three weeks.",
         "Age 28: severe depressive episode with voices calling her worthless.",
         "Age 30: manic episode with voices.",
+        "Outpatient notes: more high and low spells treated at home; she has been in a mood episode for most of the seven years.",
       ] },
       { id: "fam", kind: "family", title: "Talk with her husband", from: "Psychology intern", key: true, lines: [
-        "'Between the high and low spells, for months at a time, she still hears the voices and stays suspicious. Last year for about two months her mood was normal but she was sure the neighbours spied on her.'",
+        "'Between the high and low spells she still hears the voices. Last year for about two months her mood was normal but she was sure the neighbours spied on her.'",
         "'Her aunt had schizophrenia.'",
       ] },
       { id: "int", kind: "interview", title: "Interview today", from: "Psychology intern", lines: [
@@ -208,7 +209,7 @@ export const CASES_H: CaseFile[] = [
       ] },
     ],
     options: [
-      { id: "gam", label: "Gambling disorder, current severe", why: "Right. Gambling with increasing amounts for excitement, restlessness when trying to stop, repeated failed attempts, chasing losses, lying, risking his job and relationship, and needing others to bail him out fit gambling disorder." },
+      { id: "gam", label: "Gambling disorder, persistent pattern", why: "Right. Gambling with increasing amounts for excitement, restlessness when trying to stop, repeated failed attempts, chasing losses, lying, risking his job and relationship, and needing others to bail him out fit gambling disorder." },
       { id: "bp", label: "Bipolar disorder with reckless spending", why: "There are no episodes of raised mood, energy or reduced sleep need; the betting is persistent and he is tense, not high." },
       { id: "dep", label: "Depression with escape behaviour", why: "He is moderately depressed and at risk, but the gambling pattern came first and is the core problem." },
       { id: "adhd", label: "Adult ADHD with impulsivity", why: "Nothing suggests lifelong inattention or impulsivity across settings." },
@@ -374,7 +375,7 @@ export const CASES_H: CaseFile[] = [
       { id: "adj", label: "Adjustment disorder, anxious and low", why: "Right. Distress (sadness, worry, poor focus) starting within weeks of a clear stressor (a friend's death, unpaid wages, isolation far from home), out of proportion and affecting work, without enough symptoms for a depressive episode or PTSD, fits adjustment disorder." },
       { id: "mdd", label: "Major depressive disorder, moderate", why: "He sleeps and eats normally and still enjoys calls and cricket; the symptoms do not reach a depressive episode." },
       { id: "ptsd", label: "PTSD after the accident on site", why: "He did not witness the death and has no intrusions or flashbacks." },
-      { id: "pgd", label: "Prolonged grief disorder for his friend", why: "That needs at least twelve months after the death; it has been two." },
+      { id: "pgd", label: "Prolonged grief disorder for his friend", why: "That needs at least six months after the death, and twelve in some systems; it has been two." },
       { id: "som", label: "Somatic symptom disorder with headache", why: "His headaches come with clear emotional distress after a stressor, without excessive health worry." },
     ],
     answer: "adj",
