@@ -205,6 +205,11 @@ export function BlitzGame() {
         </Swap>
       ) : q ? (
         <Swap k={q.n} style={{ gap: space[5] }}>
+          {typeof q.case === "string" && q.case ? (
+            <T v="reading" testID="blitz-case">
+              {q.case}
+            </T>
+          ) : null}
           <T v="label" tone="muted">
             {q.kind === "tf" ? "True or false" : "Pick one"}
           </T>

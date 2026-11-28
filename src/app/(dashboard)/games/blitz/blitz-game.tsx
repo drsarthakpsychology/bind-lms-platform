@@ -329,6 +329,7 @@ function Question({ q, reveal, disabled, onAnswer }: { q: BlitzPrompt; reveal: R
   return (
     <section key={q.n} className={cn("space-y-3", reduce === false && fx.rise)} aria-label={`Question ${q.n + 1}`}>
       <div className={cn(card, "p-4 sm:p-5", reveal && !reveal.right && reduce === false && fx.shake)}>
+        {q.case ? <p className="mb-3 border-l-2 border-foreground/40 pl-3 leading-snug">{q.case}</p> : null}
         <p className="text-eyebrow text-link">{q.kind === "tf" ? "True or false" : "Pick one"}</p>
         <h2 className="mt-1 text-xl font-bold leading-snug sm:text-2xl">{q.prompt}</h2>
       </div>

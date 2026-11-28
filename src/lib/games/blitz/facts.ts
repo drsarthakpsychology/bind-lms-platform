@@ -22,6 +22,8 @@ export type BlitzFact = {
   exams: Exam[];
   /** Study module for this fact (/study/<id>). */
   module: string;
+  /** A short patient picture shown above the question (case-based facts). */
+  case?: string;
 };
 
 /** Default Study module per topic; a fact can override it. */

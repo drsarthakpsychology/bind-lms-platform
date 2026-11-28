@@ -50,3 +50,19 @@ describe("criteria sort library", () => {
     }
   });
 });
+
+describe("case sort boards", () => {
+  const caseBoards = BOARDS.filter((b) => b.groups.every((g) => g.items.every((i) => i.id.startsWith("k"))));
+  it("every tile is a short patient picture with a reason", () => {
+    expect(caseBoards.length).toBeGreaterThanOrEqual(8);
+    for (const b of caseBoards)
+      for (const g of b.groups)
+        for (const i of g.items) {
+          expect(i.text.length, i.text).toBeGreaterThan(30);
+          expect(i.text.length, i.text).toBeLessThanOrEqual(110);
+          expect(i.why.length, i.text).toBeGreaterThan(40);
+        }
+    const texts = caseBoards.flatMap((b) => b.groups.flatMap((g) => g.items.map((i) => i.text.toLowerCase())));
+    expect(new Set(texts).size).toBe(texts.length);
+  });
+});

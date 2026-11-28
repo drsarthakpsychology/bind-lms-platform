@@ -56,3 +56,22 @@ describe("blitz fast-fact library", () => {
     expect(picks.filter(rightIsLongest).length / picks.length).toBeLessThanOrEqual(0.34);
   });
 });
+
+describe("blitz case-based facts", () => {
+  const cases = BLITZ_FACTS.filter((q) => q.case);
+  it("have a short patient picture and a two or three sentence explanation", () => {
+    expect(cases.length).toBeGreaterThanOrEqual(60);
+    for (const q of cases) {
+      expect(q.case!.length, q.id).toBeGreaterThan(50);
+      expect(q.case!.length, q.id).toBeLessThanOrEqual(240);
+      expect(citationOrDash(q.case!), q.id).toBe(false);
+      const sentences = q.why.split(/[.!?](\s|$)/).filter((x) => x.trim().length > 3).length;
+      expect(sentences, q.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+  it("send the picture with the prompt", async () => {
+    const { promptOf } = await import("./questions");
+    expect(promptOf(cases[0], 0).case).toBe(cases[0].case);
+    expect("case" in promptOf(BLITZ_FACTS.find((q) => !q.case)!, 0)).toBe(false);
+  });
+});
