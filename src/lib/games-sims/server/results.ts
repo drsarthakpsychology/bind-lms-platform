@@ -6,6 +6,7 @@ import "server-only";
  */
 import { getSession } from "@/lib/auth/session";
 import { gamesAllowed } from "@/lib/auth/scope";
+import { denyUnlessGate, type ApiGate } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
 import { displayName } from "@/lib/learn/leaderboard";
 import { loadCohortMap } from "@/lib/standing/cohort-map";
@@ -29,13 +30,18 @@ export function adminDb(): Admin | null {
   }
 }
 
-/** The signed-in person (any role), or null. */
-export async function currentUser(): Promise<{ id: string; role: string } | null> {
+/**
+ * The signed-in person (any role), or null. `gate` is the section the caller
+ * belongs to (default Games): People -> Access can switch it off per student.
+ */
+export async function currentUser(gate: ApiGate | readonly ApiGate[] = { path: "/games" }): Promise<{ id: string; role: string } | null> {
   try {
     const s = await getSession();
     // Games need Full access: a lectures-only account may not play or earn
     // XP through these actions even though they are reachable directly.
-    return s.status === "ok" && gamesAllowed(s.profile) ? { id: s.profile.id, role: s.profile.role } : null;
+    if (s.status !== "ok" || !gamesAllowed(s.profile)) return null;
+    if (await denyUnlessGate(s.profile, gate)) return null;
+    return { id: s.profile.id, role: s.profile.role };
   } catch {
     return null;
   }

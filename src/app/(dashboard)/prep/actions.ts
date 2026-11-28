@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit, rateLimitWrite } from "@/lib/rate-limit";
+import { denyUnlessGate } from "@/lib/auth/api-guard";
 import { aiChat } from "@/lib/ai/client";
 import { AiGuardError, guardStudentCall } from "@/lib/ai/guards";
 import { AiUnavailableError } from "@/lib/ai/router";
@@ -16,7 +17,7 @@ import { resultView, type MockResultView } from "@/lib/prep/results";
 import { sampleMock, type Paper } from "@/lib/prep/sampling";
 import { cleanChoice, scoreMock } from "@/lib/prep/scoring";
 import { selfScore } from "@/lib/prep/interview";
-import { finishAttempt, loadAttempt, loadProfile, loadSeenRows, recordPrep, saveInterview, standingFor, startAttempt, type InterviewItem } from "@/lib/prep/server";
+import { finishAttempt, liveMockHolds, loadAttempt, loadProfile, loadSeenRows, recordPrep, saveInterview, standingFor, startAttempt, type InterviewItem } from "@/lib/prep/server";
 import { loadAnswers, saveAnswer, saveAnswers, setSaved } from "@/lib/prep/answers";
 import { prepHistory } from "@/lib/prep/history";
 import { toView, type PrepQView, type PrepReveal } from "@/lib/prep/view";
@@ -26,6 +27,8 @@ import type { PrepQuestion } from "@/lib/prep/types";
 async function who(): Promise<{ id: string; learner: boolean } | null> {
   const s = await getSession();
   if (s.status !== "ok") return null;
+  // Lectures-only accounts and People -> Access switches, like the page itself.
+  if (await denyUnlessGate(s.profile, { path: "/prep" })) return null;
   return { id: s.profile.id, learner: s.profile.role === "student" || s.profile.role === "alumni" };
 }
 
@@ -46,6 +49,12 @@ const choice = z.number().int().min(0).max(3).nullable();
 
 /* -------------------------------------------- practice and review */
 
+/** Answers come back only outside a live mock, and not in a flood (a script could page the whole bank). */
+async function guardReveal(userId: string, qid: string): Promise<void> {
+  if (!(await rateLimitWrite(`prepreveal:${userId}`, 120, 60_000))) throw new Error("That's a lot of questions in a minute. Wait a moment and try again.");
+  if (await liveMockHolds(userId, qid)) throw new Error("This question is in your mock. Submit the mock to see the answers.");
+}
+
 const checkSchema = z.object({ id, choice: z.number().int().min(0).max(3), ms: z.number().min(0).max(3_600_000).optional() });
 
 function reveal(q: PrepQuestion): PrepReveal {
@@ -61,8 +70,10 @@ export async function checkAnswer(input: { id: string; choice: number; ms?: numb
   const parsed = checkSchema.safeParse(input);
   const q = parsed.success ? KEY.get(parsed.data.id) : undefined;
   if (!parsed.success || !q) throw new Error("Unknown question");
-  const correct = parsed.data.choice === q.answer;
   const me = await who();
+  if (!me) throw new Error("Please sign in again.");
+  await guardReveal(me.id, q.id);
+  const correct = parsed.data.choice === q.answer;
   if (me?.learner) {
     // The bank's record (percent right, Wrong list, resume) is saved before the reply; the model update after it.
     const learner = me.id;
@@ -75,7 +86,9 @@ export async function checkAnswer(input: { id: string; choice: number; ms?: numb
 /** Show the answer without answering (nothing is recorded). */
 export async function revealAnswer(qid: string): Promise<PrepReveal> {
   const q = id.safeParse(qid).success ? KEY.get(qid) : undefined;
-  if (!q || !(await who())) throw new Error("Unknown question");
+  const me = q ? await who() : null;
+  if (!q || !me) throw new Error("Unknown question");
+  await guardReveal(me.id, q.id);
   return reveal(q);
 }
 
