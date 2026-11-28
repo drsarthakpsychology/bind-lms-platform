@@ -28,22 +28,35 @@ function Reply({ r, thread, onThread }: { r: DoubtReply; thread: DoubtThread; on
   const c = useTheme();
   // The thumb lands like a stamp when you add your vote.
   const [pop, setPop] = React.useState(0);
+  // One vote or solution change at a time: a quick second tap used to send the old state again.
+  const [solving, setSolving] = React.useState(false);
+  const sending = React.useRef(false);
   const vote = async () => {
+    if (sending.current) return;
+    sending.current = true;
     haptic.select();
     try {
       const res = await api.post<DoubtActionResult>(`/doubts/${encodeURIComponent(thread.id)}/replies/${encodeURIComponent(r.id)}/vote`, { on: !r.youVoted });
       onThread(res.thread);
     } catch (e) {
       toast.show(messageOf(e));
+    } finally {
+      sending.current = false;
     }
   };
   const solve = async () => {
+    if (sending.current) return;
+    sending.current = true;
+    setSolving(true);
     try {
       const res = await api.post<DoubtActionResult>(`/doubts/${encodeURIComponent(thread.id)}/solved`, { replyId: r.isSolution ? null : r.id });
       haptic.success();
       onThread(res.thread);
     } catch (e) {
       toast.show(messageOf(e));
+    } finally {
+      sending.current = false;
+      setSolving(false);
     }
   };
   return (
@@ -85,7 +98,7 @@ function Reply({ r, thread, onThread }: { r: DoubtReply; thread: DoubtThread; on
             {r.youVoted ? "Helped" : "This helped"}
           </T>
         </Press>
-        {thread.mine && !r.mine ? <Button kind="text" label={r.isSolution ? "Unmark solution" : "Mark as solution"} onPress={() => void solve()} testID={`reply-solve-${r.id}`} /> : null}
+        {thread.mine && !r.mine ? <Button kind="text" label={r.isSolution ? "Unmark solution" : "Mark as solution"} busy={solving} onPress={() => void solve()} testID={`reply-solve-${r.id}`} /> : null}
       </View>
     </Enter>
   );
