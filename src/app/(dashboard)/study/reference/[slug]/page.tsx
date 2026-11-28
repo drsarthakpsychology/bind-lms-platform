@@ -8,6 +8,7 @@ import { referenceLabel, resolveReference, type MedicineRef, type TermRef } from
 import { REFERENCE_BASE } from "@/lib/reference/href";
 import { REPLACED_SLUGS } from "@/lib/quick-notes";
 import type { DisorderRef } from "@/lib/reference/disorders";
+import type { DisorderDepth } from "@/lib/reference/disorder-depth";
 import { KindTag } from "@/components/reference/reference-library";
 import { backLinkClass } from "@/components/design-system/back-link";
 
@@ -90,7 +91,31 @@ function Disorder({ d }: { d: DisorderRef }) {
         <List items={d.firstLine} />
         <p className="mt-3 text-caption text-muted-foreground">For learning. Real treatment is decided by the treating clinician.</p>
       </Block>
+      {d.deep ? <DisorderDeep deep={d.deep} /> : null}
       {d.noteId ? <MoreLink href={`/study/notes/${d.noteId}`} label="Read the full summary in Notes" /> : null}
+    </>
+  );
+}
+
+/** The deeper half of a disorder card: course, how common, assessment, the psychologist's part, outlook, a case. */
+function DisorderDeep({ deep }: { deep: DisorderDepth }) {
+  return (
+    <>
+      <Block title="Course and outlook">
+        <List items={[deep.course, deep.prognosis]} />
+      </Block>
+      <Block title="How common">
+        <p className="text-sm leading-relaxed">{deep.epidemiology}</p>
+      </Block>
+      <Block title="Assessing it">
+        <List items={deep.assessment} />
+      </Block>
+      <Block title="The psychologist's part">
+        <List items={deep.psychologist} />
+      </Block>
+      <Block title="A case" icon={<MessageCircle className="size-5 text-link" aria-hidden />}>
+        <p className="text-sm leading-relaxed">{deep.case}</p>
+      </Block>
     </>
   );
 }

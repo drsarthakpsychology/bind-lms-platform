@@ -52,6 +52,14 @@ describe("adapters never throw on half-filled answers", () => {
     expect(L.refEntryView({ v: 1, entry: null })).toBeNull();
   });
 
+  it("reads the deeper half of a disorder card, and copes when an older server leaves it out", () => {
+    const base = { kind: "disorder", slug: "ptsd", label: "PTSD", summary: "After trauma.", data: { features: ["Flashbacks"], criteria: ["Over a month"], duration: "1 month", lookAlikes: [], firstLine: ["Trauma-focused CBT"] } };
+    const plain = L.refEntryView({ v: 1, entry: base });
+    expect(plain).toMatchObject({ kind: "disorder", deep: null });
+    const deep = L.refEntryView({ v: 1, entry: { ...base, data: { ...base.data, deep: { course: "Can be delayed.", epidemiology: "Depends on the trauma.", assessment: ["Ask with care", 3], psychologist: ["Grounding"], prognosis: "Good with therapy.", case: "Imran, 32." } } } });
+    expect(deep).toMatchObject({ kind: "disorder", deep: { course: "Can be delayed.", assessment: ["Ask with care", "3"], psychologist: ["Grounding"], case: "Imran, 32." } });
+  });
+
   it("picks the line for the reading view", () => {
     expect(L.bulletText(["Sad", "Depressed mood"], "clinician")).toBe("Depressed mood");
     expect(L.bulletText("Same", "clinician")).toBe("Same");
