@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import type * as W from "@/api/contract";
-import { api } from "@/auth";
+import { api, onSignedOut } from "@/auth";
 import { createStore } from "@/lib/store";
 import type * as C from "./contract";
 import { addDays, mondayOf, todayIST } from "./logic";
@@ -72,6 +72,8 @@ export const clinicCalls = {
 
 /** The cohort the admin screens show (the overview's own cohort until the admin picks another). */
 export const cohortStore = createStore<{ id: string | null }>({ id: null });
+// The next admin on this phone starts on their own cohort, not the last one picked.
+onSignedOut(() => cohortStore.set({ id: null }));
 const ak = (part: string, arg = "") => ["admin", "clinic", part, cohortStore.get().id ?? "", arg] as const;
 const cq = (extra?: Record<string, string | number | undefined>) => ({ cohort: cohortStore.get().id ?? undefined, ...extra });
 

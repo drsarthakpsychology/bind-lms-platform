@@ -13,7 +13,7 @@ import { useViewingAsStudent, ViewAsBar } from "@/admin/view-as";
 import { TestModeBar, useTestMode } from "@/admin/test-mode";
 import { installAppLifecycle, onOpened, onRestored } from "@/api/lifecycle";
 import { installPrefetch } from "@/api/prefetch";
-import { persistOptions, persister, queryClient, useConfig } from "@/api/queries";
+import { dropCachedAnswers, persistOptions, queryClient, useConfig } from "@/api/queries";
 import { session, useSession } from "@/auth";
 import { handoff } from "@/auth/handoff";
 import { ToastHost, toast } from "@/ds";
@@ -21,6 +21,7 @@ import { crumb, describeCrumb } from "@/lib/breadcrumb";
 import { CrashBoundary, CrashScreen, describe, installCrashHandlers } from "@/lib/crash";
 import { applyDevSession, applyMockFromUrl } from "@/lib/dev";
 import { holdPortrait } from "@/lib/orientation";
+import "@/lib/sign-out-clean";
 import { loadSettings, settingsStore } from "@/lib/settings";
 import { useReducedMotion } from "react-native-reanimated";
 
@@ -339,10 +340,9 @@ function Shell() {
   );
 }
 
-/** Try again on the error page: drop the saved server answers (one of them may be what broke) and start from the front door. */
+/** Try again on the error page: drop the saved server answers (one of them may be what broke), keep the writes still waiting to be sent, and start from the front door. */
 function resetAfterCrash(): void {
-  queryClient.clear();
-  void persister.removeClient();
+  void dropCachedAnswers();
   void SplashScreen.hideAsync().catch(() => undefined);
   setTimeout(() => {
     try {

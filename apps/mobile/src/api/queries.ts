@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
-import { MutationCache, QueryCache, QueryClient, queryOptions, type Query, type QueryCache as QC, useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
+import { dehydrate, MutationCache, QueryCache, QueryClient, queryOptions, type Query, type QueryCache as QC, useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 
 import { api, onSignedOut, session } from "@/auth";
 import { config } from "@/lib/config";
@@ -151,6 +151,23 @@ configureOnline({
     void queryClient.refetchQueries({ type: "active", predicate: (q) => q.state.status === "error" }, { cancelRefetch: false });
   },
 });
+
+/**
+ * After a crash (Try again): drop the saved server answers, one of which may be what broke,
+ * but keep the writes still waiting for the internet (a finished attempt, a note). Clearing the
+ * whole client used to throw those away for good. The phone's copy is rewritten with only them.
+ */
+export async function dropCachedAnswers(): Promise<void> {
+  api.forgetHeld();
+  queryClient.getQueryCache().clear();
+  const clientState = dehydrate(queryClient, { shouldDehydrateQuery: () => false, shouldDehydrateMutation: persistOptions.dehydrateOptions.shouldDehydrateMutation });
+  try {
+    if (clientState.mutations.length) await persister.persistClient({ timestamp: Date.now(), buster: persistOptions.buster, clientState });
+    else await persister.removeClient();
+  } catch {
+    /* the next save writes it again */
+  }
+}
 
 onSignedOut(() => {
   api.forgetHeld();
