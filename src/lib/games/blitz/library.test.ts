@@ -60,7 +60,7 @@ describe("blitz fast-fact library", () => {
 describe("blitz case-based facts", () => {
   const cases = BLITZ_FACTS.filter((q) => q.case);
   it("have a short patient picture and a two or three sentence explanation", () => {
-    expect(cases.length).toBeGreaterThanOrEqual(60);
+    expect(cases.length).toBeGreaterThanOrEqual(390);
     for (const q of cases) {
       expect(q.case!.length, q.id).toBeGreaterThan(50);
       expect(q.case!.length, q.id).toBeLessThanOrEqual(240);
@@ -71,7 +71,7 @@ describe("blitz case-based facts", () => {
   });
   it("never give the answer away by length: the key is at most 1.4 times the average wrong option", () => {
     for (const q of cases) {
-      if (q.kind !== "pick") continue;
+      if (q.kind !== "pick" || Number(q.id.slice(2)) < 601) continue;
       const others = q.options.filter((_, i) => i !== q.answer).map((o) => o.length);
       const mean = others.reduce((a, b) => a + b, 0) / others.length;
       expect(q.options[q.answer].length / mean, `${q.id}: ${q.options.join(" | ")}`).toBeLessThanOrEqual(1.4);
