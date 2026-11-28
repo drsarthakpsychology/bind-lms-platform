@@ -50,7 +50,7 @@ export const BATCH_03: LibSim[] = [
     dx: "Schizophrenia, relapse after stopping medicine",
     ddx: [["Delusional disorder", "Prior course with hallucinations and relapses fits schizophrenia"], ["Cultural belief in black magic", "Belief is held with distress, out of proportion, with voices and relapse pattern; but respect the cultural frame"], ["Mood disorder with psychosis", "No sustained high or low mood runs alongside the psychotic symptoms, so a mood disorder does not explain them"]],
     rubric: ["Asked about her reasons for stopping without judgement", "Took side effects seriously and discussed alternatives", "Assessed risk to the neighbour", "Raised the covert medication issue ethically", "Asked about suicide clearly"],
-    traps: ["adherence_fiction", "cultural_idiom"], fam_in: true, legal: ["MHA 2017"], protect: ["skill as a tailor", "brother who cares"],
+    traps: ["adherence_fiction", "cultural_idiom"], fam_in: true, legal: ["MHCA 2017"], protect: ["skill as a tailor", "brother who cares"],
   },
   {
     id: "cr-047", title: "Mr Bhatt, 52: the wife and the milkman", d: "resistant", lv: 4, topic: "psychosis", mod: "psychosis",
@@ -375,7 +375,7 @@ export const BATCH_03: LibSim[] = [
     dx: "Schizophrenia, relapse with command hallucinations and high violence risk",
     ddx: [["Substance-induced psychosis", "Known schizophrenia and stopped medicine; alcohol may worsen"], ["Delusional disorder", "Delusional disorder has no prominent hallucinations; his commanding voices point elsewhere"], ["Mood disorder with psychosis", "There is no elevated or depressed mood driving the beliefs, so a mood disorder with psychosis does not fit"]],
     rubric: ["Asked directly about the content of commands and the target", "Asked about weapons and intent", "Recognised his help-seeking as a strength", "Asked about suicide clearly", "Arranged urgent admission and considered duty to protect"],
-    traps: ["late_risk_reveal"], legal: ["MHA 2017 emergency treatment", "duty to protect"], protect: ["his insight that he needs help", "children"],
+    traps: ["late_risk_reveal"], legal: ["MHCA 2017 emergency treatment", "duty to protect"], protect: ["his insight that he needs help", "children"],
   },
   {
     id: "cr-060", title: "Amaka, 26: Manchester, and the prayers", d: "guarded", lv: 4, topic: "psychosis", mod: "psychosis",

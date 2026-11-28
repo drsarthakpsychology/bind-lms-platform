@@ -160,7 +160,7 @@ const mumbai: Campaign = {
           skill: "child:risk",
           prompt: "What do you tell the team?",
           options: [
-            o("a", "best", "This is a medical emergency: a very slow heart, very low weight and fainting. She needs admission, an ECG, blood salts including potassium and phosphate, and close monitoring.", "Anorexia has the highest death rate of any psychiatric illness. A pulse of 40, fainting and low BMI mean medical danger first.", { risk: -20, family: 5 }, ["admitted"]),
+            o("a", "best", "This is a medical emergency: a very slow heart, very low weight and fainting. She needs admission, an ECG, blood salts including potassium and phosphate, and close monitoring.", "Anorexia has one of the highest death rates of any psychiatric illness. A pulse of 40, fainting and low BMI mean medical danger first.", { risk: -20, family: 5 }, ["admitted"]),
             o("b", "harm", "She can go home with a diet chart and come to OPD next month.", "Sending home a teenager with a heart rate of 40 risks sudden cardiac death.", { risk: 25 }),
             o("c", "poor", "Start therapy sessions in OPD only.", "Therapy matters, but medical risk must be handled first.", { risk: 15 }),
           ],

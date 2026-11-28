@@ -487,7 +487,7 @@ def convert(acts, prefix):
             out.insert(0, {
                 "id": slug(f"{prefix}-which-diagnosis"),
                 "title": "Which diagnosis? " + (sys.argv[sys.argv.index("--set-name") + 1] if "--set-name" in sys.argv else f"({prefix})"),
-                "hook": f"{len(diff_items)} tricky presentations. Pick the most likely answer.",
+                "hook": "Tricky look-alike presentations. Pick the most likely answer.",
                 "module": "case-sheet" if len(set(mods)) > 2 else common,
                 "level": "Intermediate",
                 "objective": "Reason through look-alike presentations: what tips the balance, and what to ask next.",

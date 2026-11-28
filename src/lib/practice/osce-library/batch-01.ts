@@ -203,7 +203,7 @@ export const OSCE_BATCH_01: LibStation[] = [
     task: "Mr Nair, 50, was admitted for a fracture. His last drink was 18 hours ago. Assess his withdrawal severity and explain your plan to the examiner.",
     role: "patient", brief: "You are Mr Nair, 50. You are sweating, your hands shake, you feel anxious and nauseated, and you see small spots on the wall now and then. You know where you are. You had a fit once when you stopped drinking years ago.",
     ck: [["Asked about last drink, usual amount and past withdrawal", 2], ["Assessed tremor, sweating, nausea, anxiety and agitation", 1], ["Asked about perceptual disturbances", 1], ["Checked orientation", 1], ["Noted past withdrawal seizure as high risk", 2], ["Explained a plan: monitoring scale, benzodiazepine regime, thiamine", 2]],
-    model: ["Uses a structured withdrawal scale approach", "Notes past seizure raises risk", "Recommends thiamine before glucose", "Plans a symptom-triggered or fixed benzodiazepine regime", "Plans close monitoring for delirium"],
+    model: ["Uses a structured withdrawal scale approach", "Notes past seizure raises risk", "Recommends thiamine with or before glucose, never delaying glucose when sugar is low", "Plans a symptom-triggered or fixed benzodiazepine regime", "Plans close monitoring for delirium"],
   },
   {
     id: "osce-42", title: "Recognise neuroleptic malignant syndrome", lv: 5, topic: "antipsychotic-side-effects", mod: "antipsychotics", ex: ["md-psychiatry"], obj: "Recognise and escalate NMS", gr: "emergency recognition",

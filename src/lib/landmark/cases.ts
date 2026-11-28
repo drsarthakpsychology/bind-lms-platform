@@ -114,14 +114,14 @@ const CORE_CASES: LandmarkCase[] = [
   },
   {
     id: "landmark-erwadi",
-    title: "The Erwadi fire and the MHA 2017",
+    title: "The Erwadi fire and the MHCA 2017",
     domain: "indian",
     story: "In August 2001, a fire swept through a thatched 'healing' institution in Erwadi, Tamil Nadu, killing more than 25 people who were chained to their beds or to posts. Many had been chained for years; none could flee.",
     believedThen: "That unlicensed faith-based 'asylums' were a legitimate way to handle people the family and state could not manage: chains and confinement were accepted practice.",
-    understandNow: "The fire exposed that the state's mental-health law (the 1987 Act) had never been implemented. The tragedy catalysed reform and shaped the Mental Healthcare Act 2017: the right to mental healthcare, the prohibition of inhuman or degrading treatment, a ban on chaining and on seclusion or solitary confinement, and physical restraint only in narrow, reviewable circumstances. The MHA 2017 exists, in part, because those people died in chains.",
+    understandNow: "The fire exposed that the state's mental-health law (the 1987 Act) had never been implemented. The tragedy catalysed reform and shaped the Mental Healthcare Act 2017: the right to mental healthcare, the prohibition of inhuman or degrading treatment, a ban on chaining and on seclusion or solitary confinement, and physical restraint only in narrow, reviewable circumstances. The MHCA 2017 exists, in part, because those people died in chains.",
     quiz: [
-      { question: "Why does the Erwadi fire matter to Indian mental-health practice?", options: ["It was an isolated accident", "It exposed unlicensed institutions and catalysed the MHA 2017's protections", "It proved institutional care is safe", "It had no consequences"], correct: 1, rationale: "The fire showed the human cost of unregulated confinement and shaped the MHA 2017." },
-      { question: "What does the MHA 2017 say about chaining and restraint?", options: ["All psychiatric care is banned", "Chaining and seclusion are banned; restraint is allowed only in narrow, reviewable cases", "Families decide on restraint", "Restraint is never reviewed"], correct: 1, rationale: "The MHA 2017 bans chaining, seclusion and solitary confinement, and sets strict limits on physical restraint." },
+      { question: "Why does the Erwadi fire matter to Indian mental-health practice?", options: ["It was an isolated accident", "It exposed unlicensed institutions and catalysed the MHCA 2017's protections", "It proved institutional care is safe", "It had no consequences"], correct: 1, rationale: "The fire showed the human cost of unregulated confinement and shaped the MHCA 2017." },
+      { question: "What does the MHCA 2017 say about chaining and restraint?", options: ["All psychiatric care is banned", "Chaining and seclusion are banned; restraint is allowed only in narrow, reviewable cases", "Families decide on restraint", "Restraint is never reviewed"], correct: 1, rationale: "The MHCA 2017 bans chaining, seclusion and solitary confinement, and sets strict limits on physical restraint." },
     ],
   },
   {
@@ -280,10 +280,10 @@ const CORE_CASES: LandmarkCase[] = [
     domain: "indian",
     story: "The Ranchi European Lunatic Asylum opened in 1918 for European patients only. Indian patients were sent to a separate asylum nearby, opened in 1925. Both offered occupational therapy and the language of moral treatment, which masked the segregation at their core. The European asylum is today's Central Institute of Psychiatry.",
     believedThen: "That colonial-era psychiatry was benevolent science: humane care for the mentally ill regardless of who they were.",
-    understandNow: "The asylum's history is a lesson in how institutions encode the hierarchies of their era: separate wards, separate standards, and a 'lunacy' law built to manage empire as much as illness. The Mental Health Act 1987 and the MHA 2017 are, in part, the long correction of that inheritance.",
+    understandNow: "The asylum's history is a lesson in how institutions encode the hierarchies of their era: separate wards, separate standards, and a 'lunacy' law built to manage empire as much as illness. The Mental Health Act 1987 and the MHCA 2017 are, in part, the long correction of that inheritance.",
     quiz: [
       { question: "What does the Ranchi asylum history teach?", options: ["Colonial asylums were perfectly humane", "Institutions encode their era's hierarchies: race, class and power shaped 'care'", "Indian psychiatry began in 1947", "Asylums never existed in India"], correct: 1, rationale: "The segregated wards show how social hierarchy shaped psychiatric practice." },
-      { question: "How does the MHA 2017 respond to that history?", options: ["It continues segregation", "It centres rights, dignity and equality of treatment", "It ignores the past", "It only governs asylums"], correct: 1, rationale: "The 2017 Act's rights-based framing is the correction of the institutional inheritance." },
+      { question: "How does the MHCA 2017 respond to that history?", options: ["It continues segregation", "It centres rights, dignity and equality of treatment", "It ignores the past", "It only governs asylums"], correct: 1, rationale: "The 2017 Act's rights-based framing is the correction of the institutional inheritance." },
     ],
   },
   {

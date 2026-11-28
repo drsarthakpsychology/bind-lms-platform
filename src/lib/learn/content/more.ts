@@ -111,7 +111,7 @@ export const LIFESPAN: Unit = {
           "Uncomplicated withdrawal begins within 6 to 24 h; seizures peak 12 to 48 h; delirium tremens 48 to 96 h with high mortality if untreated. Benzodiazepines are first-line."),
         mcq("ls8", "Confusion, unsteady walking and abnormal eye movements in a heavy drinker:", ["Wernicke's encephalopathy", "Normal intoxication", "Panic attack", "Schizophrenia"], 0,
           "Wernicke's. Needs thiamine urgently.",
-          "Wernicke's: confusion, ataxia, ophthalmoplegia/nystagmus (full triad often absent). Give parenteral thiamine before glucose; untreated may progress to Korsakoff syndrome."),
+          "Wernicke's: confusion, ataxia, ophthalmoplegia/nystagmus (full triad often absent). Give parenteral thiamine with or before glucose, never delaying glucose when sugar is low; untreated may progress to Korsakoff syndrome."),
         mcq("ls9", "Pinpoint pupils, very slow breathing and drowsiness suggest overdose of:", ["Stimulants", "Opioids", "Cannabis", "SSRIs"], 1,
           "Opioids. Naloxone can reverse it.",
           "Opioid toxidrome: miosis, respiratory depression, reduced consciousness; give naloxone and support airway/breathing."),

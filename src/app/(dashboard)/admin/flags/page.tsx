@@ -42,7 +42,7 @@ const LABELS: Record<string, string> = {
 const EXTRA: Record<string, string> = {
   learn: "Learn with Chai: lessons, Coach, games, notes, the quiz leaderboard.",
   lab: "Experiments in Games. Check the educator review notes before unlocking.",
-  ethics: "Dilemmas on MHA 2017, POCSO and RCI scope (includes Out of Depth).",
+  ethics: "Dilemmas on MHCA 2017, POCSO and RCI scope (includes Out of Depth).",
   journal: "Private reflective journal.",
   checkin: "Weekly anonymous wellbeing check-in. You see only cohort trends.",
   supervision: "Students log supervised hours; you sign them off.",

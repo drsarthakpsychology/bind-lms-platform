@@ -198,7 +198,7 @@ export const PART_2: ClinicPrompt[] = [
     "Anorexia nervosa",
     ["Anorexia nervosa", "Hyperthyroidism", "Coeliac disease"],
     "Check pulse, blood pressure, temperature and electrolytes today.",
-    "Restriction leading to low weight, fear of weight gain and distorted body image is anorexia. It has the highest death rate of any mental disorder."),
+    "Restriction leading to low weight, fear of weight gain and distorted body image is anorexia. It has one of the highest death rates of any mental disorder."),
   k("cd-089", "more-disorders", "Bulimia nervosa", 2, "CUMS", "Recognise bulimia nervosa",
     "A 20-year-old college student, normal weight, eats large amounts of food in secret then vomits, three times a week for six months. Swollen cheeks.",
     ["Normal weight", "Binges in secret", "Vomits afterwards", "Swollen cheeks, three times a week for six months"],

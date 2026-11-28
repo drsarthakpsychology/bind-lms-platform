@@ -41,8 +41,8 @@ const lucknow: Campaign = {
           skill: "substance:pharm",
           prompt: "The doctor asks what the plan should include.",
           options: [
-            o("a", "best", "A benzodiazepine in a reducing regimen guided by the score, and thiamine by injection before any glucose drip.", "Benzodiazepines prevent fits and delirium. Thiamine first protects against Wernicke's encephalopathy, which glucose alone can tip him into.", { risk: -20, adherence: 10 }, ["thiamine"]),
-            o("b", "harm", "Glucose drip first for his weakness, thiamine tablets later.", "Glucose before thiamine in a heavy drinker can bring on Wernicke's: confusion, unsteady gait and eye palsies.", { risk: 20 }, ["wernicke"]),
+            o("a", "best", "A benzodiazepine in a reducing regimen guided by the score, and thiamine by injection given with or before any glucose drip.", "Benzodiazepines prevent fits and delirium. Thiamine protects against Wernicke's encephalopathy, which glucose alone can tip him into. Never delay glucose if his sugar is low.", { risk: -20, adherence: 10 }, ["thiamine"]),
+            o("b", "harm", "Glucose drip first for his weakness, thiamine tablets later.", "Glucose without thiamine in a heavy drinker can bring on Wernicke's: confusion, unsteady gait and eye palsies.", { risk: 20 }, ["wernicke"]),
             o("c", "poor", "Haloperidol alone to calm the hallucinations.", "An antipsychotic alone doesn't treat withdrawal and lowers the fit threshold.", { risk: 10 }),
           ],
         },

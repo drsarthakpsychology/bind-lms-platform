@@ -228,7 +228,7 @@ export const PART_5: ClinicPrompt[] = [
     "Contact the TB team about the drug and check for meningitis signs.",
     "Cycloserine and isoniazid can cause psychosis or depression. Coordinate with the TB team before changing anything."),
   k("cd-273", "medicine-profiles", "Isotretinoin and mood", 4, "MDS", "Ask about mood on isotretinoin",
-    "A 18-year-old started isotretinoin for acne two months ago. Now low, withdrawn, and searched online for ways to die.",
+    "An 18-year-old started isotretinoin for acne two months ago. Now low, withdrawn, and searched online for ways to die.",
     ["On acne medicine", "Two months", "Low and withdrawn", "Searching for ways to die"],
     "Depression with suicidal thoughts on isotretinoin",
     ["Depression with suicide risk", "Adjustment to acne", "Bipolar depression"],

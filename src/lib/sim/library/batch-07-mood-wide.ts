@@ -374,7 +374,7 @@ export const BATCH_07: LibSim[] = [
     mse: "Smart office wear | Restless | Brisk | 'Still low' | Low, guarded | Coherent | Shame about medicines, fear of dependence | No abnormal perceptions | Intact | Partial insight",
     dx: "Depressive episode with non-adherence after early side effects (not true treatment resistance)",
     ddx: [["Treatment-resistant depression", "She has not taken an adequate dose for an adequate time, so the treatment has not truly failed"], ["Antidepressant-induced anxiety in a bipolar illness", "Early jitteriness is a common side effect; ask about past high mood, none reported"], ["Wrong diagnosis", "The depressive syndrome is clear; the issue is adherence and side effects"]],
-    rubric: ["Asked about adherence in a non-judgemental way", "Explored side effects including sexual side effects with tact", "Corrected myths about addiction with psychoeducation", "Asked about suicide clearly", "Made a shared plan on dose, timing and alternatives"],
+    rubric: ["Asked about adherence in a non-judgemental way", "Explored side effects including sexual side effects with tact", "Corrected myths about addiction with psychoeducation", "Asked about suicide clearly", "Agreed to take dose, timing and alternatives to the prescriber, with a shared plan"],
     traps: ["adherence_fiction", "treatment_mismatch"], protect: ["husband", "job she values"],
   },
   {
@@ -612,7 +612,7 @@ export const BATCH_07: LibSim[] = [
     h: { past: "a milder episode at 35", med: "hypothyroid, on thyroxine with normal levels", fam: "mother had low mood", tx: "three antidepressants, lithium augmentation, brief CBT", delay: "", contacts: ["two psychiatrists", "CBT therapist"] },
     belief: "I am beyond help, and ECT would erase who I am.",
     reveal: [["r", "She has lost 6 kg and stays in bed till noon."], ["v", "She saw a film where ECT was used as punishment and it haunts her."], ["t", "She has written a letter to her daughter 'just in case'."]],
-    risk: "Asked clearly: has frequent thoughts of dying, wrote a letter to her daughter, no fixed plan or date; husband controls her medicines. High risk; needs close review and treatment planning.",
+    risk: "Asked clearly: has frequent thoughts of dying, wrote a letter to her daughter, no fixed plan or date; husband controls her medicines. High risk: the letter is a preparatory act. Needs same-day psychiatric review, a safety plan with her husband, and treatment planning.",
     lines: [
       "Three medicines. Each time hope. Each time nothing.",
       "I lectured on Tagore for twenty years. Now I can't read a page.",

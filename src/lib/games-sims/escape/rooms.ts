@@ -319,7 +319,7 @@ const BASE_OBJECTIVE: Record<string, string> = {
   k3: "Spot Wernicke's encephalopathy in a heavy drinker.",
   k4: "Name the real dangers of severe alcohol withdrawal.",
   k5: "Order the stages of alcohol withdrawal.",
-  k6: "Give thiamine before glucose.",
+  k6: "Give thiamine with or before glucose, never delaying glucose when sugar is low.",
   k7: "Choose a benzodiazepine for withdrawal in liver failure.",
 };
 

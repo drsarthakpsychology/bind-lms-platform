@@ -116,7 +116,7 @@ export const MODULES: PracticeModule[] = [
     title: "Ethics, Law & Scope",
     order_index: 9,
     state: "draft",
-    focus: "MHA 2017, RCI scope, POCSO: the consequence-first dilemmas",
+    focus: "MHCA 2017, RCI scope, POCSO: the consequence-first dilemmas",
     cases: [...ETHICS_CASES, ...VOLUME_2_CASES.filter(c => c.module_id === "mod-ethics"), ...VOLUME_3_CASES.filter(c => c.module_id === "mod-ethics"), ...VOLUME_4_CASES.filter(c => c.module_id === "mod-ethics"), ...VOLUME_5_CASES.filter(c => c.module_id === "mod-ethics"), ...VOLUME_7_CASES.filter(c => c.module_id === "mod-ethics"), ...VOLUME_8_CASES.filter(c => c.module_id === "mod-ethics")],
   },
 ];

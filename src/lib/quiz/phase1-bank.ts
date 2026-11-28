@@ -2,7 +2,7 @@
  * PHASE 1 QUIZ BANK: the five NEW types (Phase 1 §3.1) + high-volume
  * additions to the existing five. Every item: hook-first stem, plausible
  * distractors from REAL novice errors, a one-line rationale, and a grounded
- * source (SAMHSA TIPs, WHO mhGAP, NIMHANS CPGs, MHA 2017, POCSO, IJP,
+ * source (SAMHSA TIPs, WHO mhGAP, NIMHANS CPGs, MHCA 2017, POCSO, IJP,
  * MedEdPORTAL, open textbooks).
  *
  * No item ships without a rationale. No item ships without a source.
@@ -300,7 +300,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
     ],
     correct: 1,
     rationale: "The certificate request is a legitimate clinical presentation: assuming gain without assessing the person is the confident misread.",
-    source: "MHA 2017 / ethics literature",
+    source: "MHCA 2017 / ethics literature",
   },
 
   // ======================= UNPOPULAR_RIGHT =======================
@@ -315,7 +315,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
     ],
     correct: 1,
     rationale: "Confidentiality is the treatment's foundation; the family's displeasure is the cost of doing it right.",
-    source: "MHA 2017 / ethics",
+    source: "MHCA 2017 / ethics",
   },
   {
     id: "p1-unpop-002", type: "unpopular_right",
@@ -341,7 +341,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
     ],
     correct: 1,
     rationale: "Third-party reports without the patient's consent violate the therapeutic frame, the institution's convenience is not the standard.",
-    source: "MHA 2017 / RCI scope",
+    source: "MHCA 2017 / RCI scope",
   },
   {
     id: "p1-unpop-004", type: "unpopular_right",
@@ -380,7 +380,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
     ],
     correct: 1,
     rationale: "The letter serves the patient, not the claim, truth and consent beat advocacy-by-exaggeration.",
-    source: "MHA 2017 / ethics",
+    source: "MHCA 2017 / ethics",
   },
 
   // ======================= RESTRAINT (no-disorder) =======================
@@ -624,7 +624,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
     ],
     correct: 1,
     rationale: "Safety in a known substance history beats the patient's immediate want, the referral that might say yes is responsibility-laundering.",
-    source: "SAMHSA TIP 34 / MHA 2017",
+    source: "SAMHSA TIP 34 / MHCA 2017",
   },
   {
     id: "p1-unpop-008", type: "unpopular_right",
@@ -637,7 +637,7 @@ export const PHASE1_QUIZ_ITEMS: QuizItem[] = [
     ],
     correct: 1,
     rationale: "Keep the teen's trust by being honest about the limits. Under POCSO, sexual activity under 18 must be reported to the police or the Special Juvenile Police Unit, and that duty is not yours to waive. Telling the parent is a separate decision, made with the teen and your supervisor.",
-    source: "MHA 2017 / RCI scope / adolescent ethics",
+    source: "MHCA 2017 / RCI scope / adolescent ethics",
   },
   {
     id: "p1-unpop-009", type: "unpopular_right",

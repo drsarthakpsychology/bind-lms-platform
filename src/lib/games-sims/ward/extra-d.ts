@@ -20,7 +20,7 @@ export const EXTRA_D: WardExtra = {
   ],
   "yavatmal:yv1b": [
     ["ok", "His mood and sleep, and whether he still wants to die today, before he leaves the ICU.", "Important, but you also need alcohol, past attempts, family history and his supports.", { risk: -5 }],
-    ["poor", "Whether he took the pesticide on purpose, so that the hospital can inform the police.", "Under the Mental Healthcare Act, a person who attempts suicide is presumed to be under severe stress and is not to be punished; care comes first.", { trust: -15 }],
+    ["poor", "Whether he took the pesticide on purpose, so that the hospital can inform the police.", "The hospital records poisoning as a medico-legal case, but under the Mental Healthcare Act a person who attempts suicide is presumed to be under severe stress and is not punished; your questions are for his care, not for the police.", { trust: -15 }],
   ],
   "yavatmal:yv3a": [
     ["ok", "Explain that the tablets will help his mood, and ask his son to look into the loan himself.", "Medicine matters, but linking the family with debt help and local follow-up makes care feel relevant.", { trust: 5 }],

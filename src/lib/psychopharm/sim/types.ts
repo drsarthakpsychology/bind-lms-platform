@@ -71,7 +71,7 @@ export interface SimContextPack {
   family_in_room: boolean;
   stigma: string[];
   cost_concerns: boolean;
-  legal_relevance: string[]; // e.g. ["MHA 2017", "POCSO"]
+  legal_relevance: string[]; // e.g. ["MHCA 2017", "POCSO"]
 }
 
 export interface SimFewShotExchange {

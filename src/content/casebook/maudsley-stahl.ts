@@ -71,7 +71,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
         "id": "t08",
         "vignette": "Ramesh, 31, started clozapine six weeks ago. His mother says he has had a sore throat and fever since last night and now has painful mouth ulcers. He is tired but talking normally.",
         "answer": "urgent",
-        "explain": "Any sign of infection on clozapine (fever, sore throat, mouth ulcers, flu-like illness) must be checked the same day for a dangerously low white cell count. Agranulocytosis affects about 0.4% of clozapine patients. The risk is highest early and falls after the first year. The team will arrange an urgent blood count. Your move: Contact the clozapine team or prescriber today and make sure he is seen for a blood test today. Do not wait for the next routine blood test."
+        "explain": "Any sign of infection on clozapine (fever, sore throat, mouth ulcers, flu-like illness) must be checked the same day for a dangerously low white cell count. Agranulocytosis affects fewer than 1 in 100 people on clozapine. The risk is highest early and falls after the first year. The team will arrange an urgent blood count. Your move: Contact the clozapine team or prescriber today and make sure he is seen for a blood test today. Do not wait for the next routine blood test."
       },
       {
         "id": "t09",
@@ -469,7 +469,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
       },
       {
         "id": "turn3",
-        "prompt": "“”",
+        "prompt": "“Honestly I feel great. Maybe a bit less sleep, but I'm getting so much done.”",
         "responses": [
           {
             "text": "Since stopping, have you noticed any changes in sleep, energy, spending or how fast your thoughts go?",
@@ -490,7 +490,7 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
       },
       {
         "id": "turn4",
-        "prompt": "“”",
+        "prompt": "“My cousin says lithium is poison for the kidneys anyway.”",
         "responses": [
           {
             "text": "Would it be OK if I shared what I know about stopping lithium, and you tell me what fits for you?",
@@ -511,12 +511,12 @@ export const MAUDSLEY_STAHL: CaseActivity[] = [
       },
       {
         "id": "turn5",
-        "prompt": "“”",
+        "prompt": "“So what am I supposed to do? I don't want to be on it forever.”",
         "responses": [
           {
             "text": "Whatever you decide, would you be willing to see your psychiatrist this week so the decision is made with full information, and we agree on signs that would mean getting help early?",
             "grade": "best",
-            "why": "Keeps the prescriber involved, builds a relapse-signature plan, and respects his choice. NICE guidance says a capacitous person's right to decline should be respected, with concerns recorded."
+            "why": "Keeps the prescriber involved, builds a relapse-signature plan, and respects his choice. A person who can decide for himself may decline treatment; record your concerns and keep the door open."
           },
           {
             "text": "I'll call your psychiatrist and tell them you're non-compliant.",

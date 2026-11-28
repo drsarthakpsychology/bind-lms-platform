@@ -15,7 +15,7 @@ import { BackPill } from "@/components/study/back";
 
 /**
  * /practice/ethics: Ethics & Law dilemmas (Part 6.5).
- * Consequence-first: commit to an action, then see what the law (MHA 2017,
+ * Consequence-first: commit to an action, then see what the law (MHCA 2017,
  * POCSO, RCI scope) and best practice require. The consequence comes first.
  */
 export default async function EthicsPage() {

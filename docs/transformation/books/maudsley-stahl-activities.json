@@ -93,7 +93,7 @@
           "vignette": "Ramesh, 31, started clozapine six weeks ago. His mother says he has had a sore throat and fever since last night and now has painful mouth ulcers. He is tired but talking normally.",
           "answer": "urgent",
           "cues": ["clozapine", "early months of treatment", "fever", "sore throat and mouth ulcers (signs of infection)"],
-          "explanation": "Any sign of infection on clozapine (fever, sore throat, mouth ulcers, flu-like illness) must be checked the same day for a dangerously low white cell count. Maudsley reports agranulocytosis in 0.4% of clozapine patients (p. 222). The risk is highest early and falls after the first year. The team will arrange an urgent blood count.",
+          "explanation": "Any sign of infection on clozapine (fever, sore throat, mouth ulcers, flu-like illness) must be checked the same day for a dangerously low white cell count. Agranulocytosis affects fewer than 1 in 100 people on clozapine. The risk is highest early and falls after the first year. The team will arrange an urgent blood count.",
           "psychologistAction": "Contact the clozapine team or prescriber today and make sure he is seen for a blood test today. Do not wait for the next routine blood test.",
           "bookRef": { "book": "Maudsley", "pages": "222" }
         },
@@ -542,6 +542,7 @@
         },
         {
           "turn": 3,
+          "clientSays": "Honestly I feel great. Maybe a bit less sleep, but I'm getting so much done.",
           "purpose": "Safety and early signs",
           "options": [
             { "text": "Since stopping, have you noticed any changes in sleep, energy, spending or how fast your thoughts go?", "score": "best", "feedback": "Checks for early relapse signs without lecturing. Maudsley notes abrupt stopping of psychotropics worsens outcomes (p. 898), so early warning signs matter." },
@@ -551,6 +552,7 @@
         },
         {
           "turn": 4,
+          "clientSays": "My cousin says lithium is poison for the kidneys anyway.",
           "purpose": "Offer information with permission",
           "options": [
             { "text": "Would it be OK if I shared what I know about stopping lithium, and you tell me what fits for you?", "score": "best", "feedback": "Asking permission keeps him in charge of the decision." },
@@ -560,9 +562,10 @@
         },
         {
           "turn": 5,
+          "clientSays": "So what am I supposed to do? I don't want to be on it forever.",
           "purpose": "Agree next steps",
           "options": [
-            { "text": "Whatever you decide, would you be willing to see your psychiatrist this week so the decision is made with full information, and we agree on signs that would mean getting help early?", "score": "best", "feedback": "Keeps the prescriber involved, builds a relapse-signature plan, and respects his choice. Maudsley notes NICE guidance that a capacitous person's right to decline should be respected, with concerns recorded (p. 897)." },
+            { "text": "Whatever you decide, would you be willing to see your psychiatrist this week so the decision is made with full information, and we agree on signs that would mean getting help early?", "score": "best", "feedback": "Keeps the prescriber involved, builds a relapse-signature plan, and respects his choice. A person who can decide for himself may decline treatment; record your concerns and keep the door open." },
             { "text": "I'll call your psychiatrist and tell them you're non-compliant.", "score": "harm", "feedback": "Labels and bypasses him; consent and confidentiality rules apply." },
             { "text": "Just restart at your old dose tonight.", "score": "harm", "feedback": "Dosing advice is outside a psychologist's role." }
           ]

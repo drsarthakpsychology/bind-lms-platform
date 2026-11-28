@@ -316,7 +316,7 @@ export const CASES_PSYCHOSIS_SUBSTANCE: DailyCase[] = [
     ],
     pointer: "When was his last drink, and how much does he usually have?",
     overview:
-      "Alcohol withdrawal needs heavy, prolonged drinking that stops or reduces, then two or more of: autonomic hyperactivity (sweating, pulse over 100), hand tremor, insomnia, nausea or vomiting, transient hallucinations or illusions, agitation, anxiety, seizures, within hours to a few days. Surgery and admission are classic times it is missed. Give thiamine before glucose.",
+      "Alcohol withdrawal needs heavy, prolonged drinking that stops or reduces, then two or more of: autonomic hyperactivity (sweating, pulse over 100), hand tremor, insomnia, nausea or vomiting, transient hallucinations or illusions, agitation, anxiety, seizures, within hours to a few days. Surgery and admission are classic times it is missed. Give thiamine with or before glucose, never delaying glucose when sugar is low.",
     module: "substance",
     refs: ["DSM-5-TR p.565 (alcohol withdrawal criteria A to B)"],
   },
@@ -440,7 +440,7 @@ export const CASES_PSYCHOSIS_SUBSTANCE: DailyCase[] = [
     ],
     pointer: "What happened a month ago, and what kind of memory is lost?",
     overview:
-      "Wernicke's encephalopathy (confusion, ataxia, ophthalmoplegia) from thiamine deficiency can leave Korsakoff syndrome: severe, lasting loss of new learning with confabulation, attention otherwise intact. DSM-5-TR calls it alcohol-induced major neurocognitive disorder, amnestic-confabulatory type. Thiamine before glucose prevents it.",
+      "Wernicke's encephalopathy (confusion, ataxia, ophthalmoplegia) from thiamine deficiency can leave Korsakoff syndrome: severe, lasting loss of new learning with confabulation, attention otherwise intact. DSM-5-TR calls it alcohol-induced major neurocognitive disorder, amnestic-confabulatory type. Thiamine with or before glucose, never delaying glucose when sugar is low prevents it.",
     module: "substance",
     refs: ["DSM-5-TR p.714 (amnestic-confabulatory type, Wernicke features)", "Kaplan pdf p.799 (Wernicke triad)"],
   },

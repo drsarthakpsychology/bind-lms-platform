@@ -142,7 +142,7 @@
         { "when": "Within 72 hours", "label": "Delirium tremens: confusion, hallucinations, autonomic instability", "severity": "life-threatening", "source": "PDF p.891" }
       ],
       "scenario": "Mr. Sukhwinder, 46, a truck driver, is admitted for a leg fracture at 10 pm. His wife says his last drink was at 6 pm. Students drag a ward-round time onto each stage and decide when to step up monitoring.",
-      "debrief": "Timings are typical, not fixed. Use a structured withdrawal scale and give thiamine before glucose."
+      "debrief": "Timings are typical, not fixed. Use a structured withdrawal scale and give thiamine with or before glucose, never delaying glucose when sugar is low."
     },
     "reviewFlags": ["timings from book p.891 only; do not add percentages", "clinician review of management note"]
   },

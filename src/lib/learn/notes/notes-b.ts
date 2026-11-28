@@ -90,7 +90,7 @@ export const NOTES_B: Note[] = [
     tldr: ["Ask without judging, know the withdrawal timeline, and give thiamine.", "Non-judgemental screening (AUDIT/CAGE), withdrawal management, Wernicke prophylaxis, MI-based engagement."],
     sections: [
       { title: "Alcohol withdrawal timeline", style: "steps", tone: "lime", points: ["6 to 24 h: shakes, sweating, anxiety", "12 to 48 h: seizures possible", "48 to 96 h: delirium tremens (emergency)"] },
-      { title: "Must-know", tone: "blue", points: [["Wernicke's: confusion, unsteady, eye problems → thiamine", "Wernicke's triad; parenteral thiamine before glucose"], ["Opioid overdose: pinpoint pupils, slow breathing → naloxone", "Opioid toxidrome → naloxone"], ["Withdrawal is treated with benzodiazepines", "Symptom-triggered benzodiazepines (CIWA-Ar)"]] },
+      { title: "Must-know", tone: "blue", points: [["Wernicke's: confusion, unsteady, eye problems → thiamine", "Wernicke's triad; parenteral thiamine with or before glucose, never delaying glucose when sugar is low"], ["Opioid overdose: pinpoint pupils, slow breathing → naloxone", "Opioid toxidrome → naloxone"], ["Withdrawal is treated with benzodiazepines", "Symptom-triggered benzodiazepines (CIWA-Ar)"]] },
       { title: "Help them change", tone: "ink", points: ["Motivational interviewing (OARS)", "Naltrexone/acamprosate/disulfiram for alcohol", "Buprenorphine/methadone for opioids"] },
     ],
     terms: [["Shaking in the morning", "Withdrawal tremor"], ["Drinks in the morning to steady", "Eye-opener"], ["Needs more for the same effect", "Tolerance"]],

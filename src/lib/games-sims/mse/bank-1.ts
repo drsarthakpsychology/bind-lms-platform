@@ -144,7 +144,7 @@ export const BANK_1 = [
     "Heavy drinker for 20 years, vomiting for a week. Walks with feet wide apart, needs support. Drowsy but rousable.",
     [
       f("In the... (looks around) ...bus?", "disoriented", "confabulation oriented dontknow", "He does not know where he is: disoriented to place. Confabulation would be a confident, detailed made-up story.", "confabulation"),
-      f("Drowsy but rousable.", "clouding", "stupor pmr oriented", "Reduced alertness is clouding of consciousness. With eye movement problems and an unsteady wide gait in a heavy drinker, this is Wernicke encephalopathy: give thiamine before glucose.", "stupor"),
+      f("Drowsy but rousable.", "clouding", "stupor pmr oriented", "Reduced alertness is clouding of consciousness. With eye movement problems and an unsteady wide gait in a heavy drinker, this is Wernicke encephalopathy: give thiamine with or before glucose, never delaying glucose when sugar is low.", "stupor"),
     ], "Recognise the triad of confusion, eye signs and ataxia in a drinker"),
   x("m55", 1, "Mania", "Dolly, 28, beautician", "Emergency, Surat",
     "D: How are you feeling? | P: Amazing, fantastic, never been better! I want to hug everyone! | D: How many hours did you sleep? | P: Two, maybe. Who needs it!",

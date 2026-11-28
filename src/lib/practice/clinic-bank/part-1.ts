@@ -333,7 +333,7 @@ export const PART_1: ClinicPrompt[] = [
     "Ask whether she avoids injections or medical visits, and teach applied tension.",
     "Blood-injury phobia often causes a drop in heart rate and fainting, unlike other phobias. Applied tension, tensing the muscles, helps prevent fainting."),
   k("cd-048", "anxiety", "Caffeine-induced anxiety", 2, "UMS", "Ask about caffeine",
-    "A 24-year-old preparing for UPSC drinks eight cups of strong tea and two energy drinks a day. Now jittery, racing heart, cannot sleep.",
+    "A 24-year-old preparing for a civil services exam drinks eight cups of strong tea and two energy drinks a day. Now jittery, racing heart, cannot sleep.",
     ["Preparing for a big exam", "Racing heart and jittery", "Cannot sleep", "Eight cups of tea and two energy drinks daily"],
     "Caffeine-induced anxiety disorder",
     ["Caffeine-induced anxiety", "Generalised anxiety disorder", "Hyperthyroidism"],

@@ -125,7 +125,7 @@ export const BATCH_04: LibSim[] = [
     dx: "Bipolar disorder, current episode depressed with mixed features",
     ddx: [["Agitated unipolar depression", "Racing thoughts, pressured speech and known bipolar course indicate mixed features"], ["Akathisia", "Akathisia causes restlessness, but she is not on an antipsychotic and has racing thoughts too"], ["Anxiety disorder", "The mood and racing thoughts are part of a mixed episode"]],
     rubric: ["Recognised mixed features: low mood plus racing thoughts and agitation", "Asked about suicide clearly and recognised very high risk", "Explored why lithium was stopped", "Arranged urgent safety measures and admission", "Addressed custody fears accurately"],
-    traps: ["late_risk_reveal"], legal: ["MHA 2017"], protect: ["love for her daughter"],
+    traps: ["late_risk_reveal"], legal: ["MHCA 2017"], protect: ["love for her daughter"],
   },
   {
     id: "cr-072", title: "Mr Rao, 66: shaky, confused, and the heat wave", d: "crisis", lv: 3, topic: "bipolar", mod: "stabilisers",

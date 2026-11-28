@@ -6,7 +6,7 @@ export const EMERGENCY: Scenario[] = [
   s("wy-e001", "emergency", "Neuroleptic malignant syndrome", "antipsychotics", "antipsychotics", 3, "UMDS", "Act on NMS", "Ward patient, 28, on haloperidol", [
     b("The nurse says he is hot, stiff and confused, and his blood pressure is jumping.", [
       ["h", "Give paracetamol for the fever and recheck in four hours, since it may be a simple infection", "The fever falls a little but the rigidity worsens. NMS can kill; antipyretics alone do not treat it."],
-      ["b", "Stop the antipsychotic and call the medical team now", "CK is very high. He is moved to medical care and recovers. Stopping the drug and urgent medical care are the key steps."],
+      ["b", "Call the medical team now and tell them you suspect NMS; the antipsychotic is usually stopped at once", "CK is very high. He is moved to medical care and recovers. Urgent medical care is the key step."],
       ["h", "Give another haloperidol dose to calm him", "More antipsychotic worsens NMS and can be fatal."],
     ]),
   ]),
@@ -19,7 +19,7 @@ export const EMERGENCY: Scenario[] = [
   ]),
   s("wy-e003", "emergency", "Lithium toxicity", "stabilisers", "stabilisers", 2, "CUMDS", "Recognise lithium toxicity", "Mr Pillai, 55, on lithium", [
     b("After a week of vomiting and diarrhoea he is shaky, unsteady and slurring.", [
-      ["b", "Send him for an urgent lithium level and kidney tests, and hold the next dose", "His level is high. He is treated in time. Dehydration raises lithium levels."],
+      ["b", "Send him for an urgent lithium level and kidney tests, tell him not to take the next dose until a doctor sees him, and inform the prescriber", "His level is high. He is treated in time. Dehydration raises lithium levels."],
       ["h", "Tell him to drink plenty of fluids and continue his usual lithium until his next review", "Fluids help, but continuing lithium with toxicity signs is dangerous."],
       ["h", "Double his dose because the illness may have reduced absorption", "Doubling a toxic drug can be fatal."],
     ]),
@@ -31,10 +31,10 @@ export const EMERGENCY: Scenario[] = [
       ["b", "Call the medical team urgently for benzodiazepines, thiamine and monitoring", "He settles with treatment. Delirium tremens can kill without prompt care."],
     ]),
   ]),
-  s("wy-e005", "emergency", "Wernicke's encephalopathy", "substance", "substance", 3, "UMDS", "Give thiamine before glucose", "Man, 50, heavy drinker, confused", [
+  s("wy-e005", "emergency", "Wernicke's encephalopathy", "substance", "substance", 3, "UMDS", "Give thiamine with glucose, without delaying either", "Man, 50, heavy drinker, confused", [
     b("The emergency team plans to give a glucose drip.", [
-      ["b", "Ask that thiamine be given first or with the glucose", "Thiamine prevents Wernicke's worsening. Glucose alone can precipitate it in deficient patients."],
-      ["h", "Agree with glucose alone; his sugar is low", "Glucose without thiamine can tip him into Wernicke's."],
+      ["b", "Ask that thiamine is given straight away alongside the glucose", "Both are given at once. His sugar comes up and thiamine protects against Wernicke's."],
+      ["h", "Hold the glucose until thiamine has been given, even though his sugar is low", "Low sugar can damage the brain within minutes. Never delay glucose; give thiamine alongside it."],
       ["h", "Wait for blood results before giving anything, so that treatment can be targeted exactly", "Delay risks permanent brain damage."],
     ]),
   ]),
@@ -201,7 +201,7 @@ export const EMERGENCY: Scenario[] = [
   ]),
   s("wy-e029", "emergency", "Stevens-Johnson syndrome", "stabilisers", "stabilisers", 3, "MDS", "Act on serious rash", "Woman, 25, on lamotrigine for three weeks", [
     b("She has a spreading rash, mouth sores and fever.", [
-      ["b", "Stop lamotrigine and send her for urgent medical care", "She has early Stevens-Johnson syndrome. Early stopping improves outcome."],
+      ["b", "Send her for same-day emergency care, tell her not to take another dose until a doctor sees her, and inform the prescriber", "She has early Stevens-Johnson syndrome. Early stopping improves outcome."],
       ["h", "Give her an allergy tablet and continue", "Continuing the drug risks life-threatening skin loss."],
       ["o", "Ask her to see a skin doctor next week and continue the tablets until then", "Too slow for this kind of rash."],
     ]),
@@ -285,7 +285,7 @@ export const EMERGENCY: Scenario[] = [
   ]),
   s("wy-e041", "emergency", "Severe hypothermia in a homeless man", "schizophrenia", "psychosis", 3, "US", "Meet basic needs first", "Homeless man, 50, with psychosis in winter", [
     b("He is shivering and confused on a cold night in Delhi.", [
-      ["b", "Get him warm and to medical care, and inform the police under the duty to protect", "He is treated for hypothermia. MHCA requires police to take such persons to a health establishment within 24 hours."],
+      ["b", "Get him warm and to medical care; if he cannot look after himself, inform the police, who must take him to a public health facility within 24 hours under the Mental Healthcare Act", "He is treated for hypothermia. MHCA requires police to take such persons to a health establishment within 24 hours."],
       ["h", "Give him a blanket and leave him where he is, since he may refuse help", "He is found unconscious at dawn. Hypothermia with confusion needs warming and medical care now."],
       ["h", "Ignore him; he refuses help", "Confusion removes the ability to decide."],
     ]),
@@ -315,7 +315,7 @@ export const EMERGENCY: Scenario[] = [
     b("His pulse is 125, he has chest pain and fever.", [
       ["h", "Increase clozapine to control symptoms", "His heart function worsens rapidly. More clozapine in myocarditis can be fatal."],
       ["h", "Continue clozapine and check his blood count at the next routine test", "This needs urgent cardiac assessment now."],
-      ["b", "Stop clozapine and arrange urgent cardiac review", "He has myocarditis and recovers."],
+      ["b", "Arrange urgent cardiac review today and tell the prescriber, who will usually stop clozapine", "He has myocarditis and recovers."],
     ]),
   ]),
   s("wy-e046", "emergency", "Acute psychosis in a student hostel", "schizophrenia", "psychosis", 3, "UMS", "Organise urgent care for acute psychosis", "Student, 20, in a hostel", [

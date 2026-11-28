@@ -55,7 +55,7 @@ export const RISK: Scenario[] = [
   s("wy-r008", "risk", "Violence risk", "suicide", "suicide", 3, "UMS", "Assess a threat against a named person", "Deepak, 30, recently fired", [
     b("“My manager ruined my life. I know where he lives.”", [
       ["h", "“That anger makes complete sense after what happened. Let's stay with your feelings for now and explore them gently.”", "Validating, but you still do not know if he plans to hurt anyone. Threats need direct questions."],
-      ["b", "“Are you thinking of hurting him? Have you planned how?”", "He says he bought a rod. You now know there is a plan and means, and you involve your supervisor about the duty to protect."],
+      ["b", "“Are you thinking of hurting him? Have you planned how?”", "He says he bought a rod. You now know there is a plan and means, and you involve your supervisor about sharing what is needed to protect him."],
       ["h", "Change the subject to calm him down", "He leaves still angry. Avoiding the question leaves a possible victim unprotected."],
     ]),
   ]),

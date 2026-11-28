@@ -7,7 +7,7 @@ export const KAPLAN_1: CaseActivity[] = [
   {
     "id": "k1-which-diagnosis",
     "title": "Which diagnosis? Mood, memory and the body",
-    "hook": "5 tricky presentations. Pick the most likely answer.",
+    "hook": "Tricky look-alike presentations. Pick the most likely answer.",
     "module": "case-sheet",
     "level": "Intermediate",
     "objective": "Reason through look-alike presentations: what tips the balance, and what to ask next.",
@@ -495,7 +495,7 @@ export const KAPLAN_1: CaseActivity[] = [
         "text": "Delirium tremens: confusion, hallucinations, autonomic instability"
       }
     ],
-    "debrief": "Timings are typical, not fixed. Use a structured withdrawal scale and give thiamine before glucose."
+    "debrief": "Timings are typical, not fixed. Use a structured withdrawal scale and give thiamine with or before glucose, never delaying glucose when sugar is low."
   },
   {
     "id": "k1-08-gambling-phases",

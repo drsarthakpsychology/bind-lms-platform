@@ -14,7 +14,7 @@ import { trySave } from "@/lib/save/client";
 
 /**
  * Student text carries no references (owner rule). The only source worth
- * showing is the law itself ("MHA 2017, Section 98", "POCSO 2012, Section 19"):
+ * showing is the law itself ("MHCA 2017, Section 98", "POCSO 2012, Section 19"):
  * that is clinical content, not a citation. Book, paper, author-year and
  * guideline-year sources stay admin-side.
  */

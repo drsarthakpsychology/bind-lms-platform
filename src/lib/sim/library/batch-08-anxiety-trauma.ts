@@ -499,7 +499,7 @@ export const BATCH_08: LibSim[] = [
     mse: "Neat, red hands | Restless, avoids touching the desk | Insistent | 'Worried' | Anxious, irritable | Coherent | Contamination fears held with strong conviction but some doubt, no other odd beliefs | No abnormal perceptions | Intact | Poor insight",
     dx: "Obsessive-compulsive disorder with poor insight",
     ddx: [["Delusional disorder", "He admits some doubt when pushed and has long-standing typical rituals, which fits OCD with poor insight"], ["Schizophrenia", "There are no hallucinations, thought disorder or other bizarre beliefs"], ["Obsessive-compulsive personality disorder", "His beliefs cause distress and rituals that consume hours, not a stable preference for order"]],
-    rubric: ["Built rapport without arguing about the contamination", "Explored insight carefully with doubt-testing questions", "Took collateral history from his wife", "Asked about suicide clearly", "Planned an adequate SSRI trial at higher dose with exposure and response prevention, and considered augmentation"],
+    rubric: ["Built rapport without arguing about the contamination", "Explored insight carefully with doubt-testing questions", "Took collateral history from his wife", "Asked about suicide clearly", "Supported raising a longer, higher-dose SSRI trial with the psychiatrist alongside exposure and response prevention"],
     traps: ["misattributed_diagnosis", "treatment_mismatch"], fam_in: true, protect: ["wife", "daughter"],
   },
   {
@@ -749,7 +749,7 @@ export const BATCH_08: LibSim[] = [
     mse: "Neat, overweight | Settled, slowed slightly | Slow, earnest | 'Okay, worried' | Anxious, reactive | Coherent | Checking obsessions recognised as his own and excessive; no delusions | No hallucinations now | Intact | Good insight",
     dx: "Obsessive-compulsive symptoms emerging during clozapine treatment of schizophrenia",
     ddx: [["Relapse of psychosis", "The doubts are his own, recognised as excessive, with no voices or delusions"], ["Primary OCD unrelated to treatment", "Onset after a clozapine dose increase points to a medicine-related effect, though comorbid OCD is common in schizophrenia"], ["Clozapine-related anxiety or akathisia", "He has a clear obsession-ritual pattern, not restlessness"]],
-    rubric: ["Validated his progress and his worry", "Explored the new obsessions and rituals and their timing", "Considered differential diagnoses including relapse", "Asked about suicide clearly", "Planned options such as adjusting the dose, adding an SSRI with interaction checks, or ERP, without stopping clozapine abruptly"],
+    rubric: ["Validated his progress and his worry", "Explored the new obsessions and rituals and their timing", "Considered differential diagnoses including relapse", "Asked about suicide clearly", "Raised options with the psychiatrist (dose review, interaction checks, ERP), without stopping clozapine abruptly"],
     traps: ["iatrogenic"], protect: ["supportive father", "good response to clozapine"],
   },
   {

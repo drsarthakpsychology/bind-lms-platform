@@ -130,7 +130,7 @@ export const BATCH_01: LibSim[] = [
     dx: "Severe depressive episode with mood-congruent psychotic features",
     ddx: [["Schizophrenia", "Psychotic features are mood-congruent and followed a clear depressive onset; no prior psychotic illness"], ["Gastrointestinal malignancy", "Weight loss demands physical work-up; a normal scan, the guilt and nihilistic content and the voice favour psychotic depression, but rule out organic causes"], ["Delirium", "Attention is poor from slowing rather than fluctuating clouding; but dehydration can tip him into delirium, so monitor"]],
     rubric: ["Asked gently about beliefs behind the food refusal and uncovered the nihilistic delusion", "Asked about voices without leading", "Assessed risk from refusal of food and fluids, not only active suicide", "Engaged the son as informant and ally", "Recognised the need for urgent admission and discussed effective options including ECT with the family"],
-    traps: ["somatic_mask", "under_diagnosis"], fam_in: true, legal: ["MHA 2017 supported admission"], protect: ["devoted son", "faith that can be engaged"],
+    traps: ["somatic_mask", "under_diagnosis"], fam_in: true, legal: ["MHCA 2017 supported admission"], protect: ["devoted son", "faith that can be engaged"],
   },
   {
     id: "cr-006", title: "Lakshmamma, 44: the cotton field and the loan", d: "guarded", lv: 3, topic: "depression", mod: "depression",
@@ -311,7 +311,7 @@ export const BATCH_01: LibSim[] = [
     mse: "Smart but tired | Engaged, arms crossed | Fluent, pressured with frustration | 'Hopeless about getting better' | Depressed, reactive to anger | Coherent | Hopelessness about treatment, passive death wishes | Nil | Intact | Good insight into illness, poor into adherence",
     dx: "Major depressive disorder, pseudo-resistant (inadequate trials, untreated hypothyroidism)",
     ddx: [["Treatment-resistant depression", "Needs at least two adequate trials (adequate dose and duration, taken as prescribed); she has not had one"], ["Bipolar depression", "No hypomania so far; ask carefully because it changes treatment"], ["Hypothyroid-related low mood", "Stopped levothyroxine and has not been checked; correct this first"]],
-    rubric: ["Reviewed each past trial for dose, duration and adherence", "Asked about thyroid treatment and supplements", "Asked about suicide clearly", "Respected her knowledge without dismissing or caving", "Agreed a single adequate trial with side-effect planning"],
+    rubric: ["Reviewed each past trial for dose, duration and adherence", "Asked about thyroid treatment and supplements", "Asked about suicide clearly", "Respected her knowledge without dismissing or caving", "Helped her raise a single adequate trial and side-effect planning with her prescriber"],
     traps: ["treatment_mismatch", "adherence_fiction", "medical_mimic"], protect: ["her son", "organised, motivated"],
   },
   {
@@ -465,7 +465,7 @@ export const BATCH_01: LibSim[] = [
     defl: "It's just the workload this quarter.",
     guard: "doubting her neurologist", ev: ["a project deadline", "a migraine-free month", "missed dance recital"], mood: ["organised", "tired", "unsure"],
     mse: "Well dressed, organised notes | Mildly slowed | Normal | 'Flat and tired' | Mildly depressed | Coherent | Guilt about complaining, no suicidal ideas | Nil | Intact | Good insight",
-    dx: "Depressive symptoms possibly related to medication (beta blocker), to be confirmed by a supervised change",
+    dx: "Depressive episode with a possible medication contribution (propranolol or the combined pill), to be reviewed with her doctors",
     ddx: [["Primary depressive episode", "Possible; but the clear link with starting and raising the dose and no past history suggest a medication contribution"], ["Hypothyroidism or anaemia", "Thyroid function and blood count should be checked because both cause tiredness and low mood, but neither explains the clear start after the medicine"], ["Migraine-related fatigue", "Migraines have improved, so fatigue should not have worsened"]],
     rubric: ["Took a careful medication timeline", "Considered medication-related mood change without dismissing other causes", "Asked about suicide clearly", "Advised liaison with the neurologist rather than stopping abruptly", "Validated her concern"],
     traps: ["iatrogenic"], protect: ["organised, insightful", "supportive family"],

@@ -213,7 +213,7 @@ export const PHARM: PharmPoint[] = [
     title: "Alcohol withdrawal and Wernicke's",
     aka: ["Delirium tremens", "Wernicke's encephalopathy", "Korsakoff syndrome", "Withdrawal seizures", "Thiamine"],
     topic: "substance",
-    oneLine: "Shakes within a day, fits in the first two days, delirium tremens from day two or three; give thiamine before glucose.",
+    oneLine: "Shakes within a day, fits by day two, delirium tremens from day two or three; give thiamine with glucose, never delay glucose.",
     replaces: ["wernicke-korsakoff"],
     tables: [
       {
@@ -240,7 +240,7 @@ export const PHARM: PharmPoint[] = [
         },
       },
     ],
-    monitoring: ["Use a withdrawal scale (CIWA-Ar) to guide doses", "A benzodiazepine, usually chlordiazepoxide; lorazepam or oxazepam if the liver is badly affected or in older adults", "Thiamine for everyone in planned withdrawal; by injection if at risk of Wernicke's", "Give thiamine before glucose"],
+    monitoring: ["Use a withdrawal scale (CIWA-Ar) to guide doses", "A benzodiazepine, usually chlordiazepoxide; lorazepam or oxazepam if the liver is badly affected or in older adults", "Thiamine for everyone in planned withdrawal; by injection if at risk of Wernicke's", "Give thiamine with or before glucose, never delaying glucose when sugar is low"],
     emergencies: [{ name: "Delirium tremens", signs: "Confused, shaking, seeing things, fever", firstStep: "Medical emergency: admit, benzodiazepine, fluids, thiamine" }],
     points: [{ title: "Who should withdraw in hospital", points: ["Past fits or delirium tremens", "Heavy daily drinking with medical illness", "Older adults, pregnancy, no one at home"] }],
     links: { moduleId: "substance", summaryId: "substance", related: ["criteria-aud", "criteria-delirium", "assess-scales"], medicines: ["chlordiazepoxide", "lorazepam", "diazepam"], practice: ["medicines"] },
