@@ -75,4 +75,15 @@ describe("CommandPalette", () => {
       vi.useRealTimers();
     }
   });
+
+  it("locks the page behind it while open (iPhone keeps scrolling it otherwise)", () => {
+    render(<CommandPalette entries={entries} />);
+    expect(document.body.style.overflow).not.toBe("hidden");
+    act(() => {
+      window.dispatchEvent(new Event("plms:open-search"));
+    });
+    expect(document.body.style.overflow).toBe("hidden");
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(document.body.style.overflow).not.toBe("hidden");
+  });
 });

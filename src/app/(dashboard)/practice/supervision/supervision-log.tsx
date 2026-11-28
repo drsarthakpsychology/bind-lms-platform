@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { haptic } from "@/lib/haptics";
 import { istToday } from "@/lib/practice/streaks";
 
@@ -38,6 +39,7 @@ export function SupervisionLog({
   const [competency, setCompetency] = React.useState("");
   const [transferNote, setTransferNote] = React.useState("");
   const [consentPromo, setConsentPromo] = React.useState(false);
+  const router = useRouter();
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [requestingId, setRequestingId] = React.useState<string | null>(null);
@@ -60,7 +62,7 @@ export function SupervisionLog({
         return;
       }
       haptic("success");
-      window.location.reload();
+      router.refresh();
     } catch {
       setError("Network error.");
     } finally {
@@ -101,7 +103,7 @@ export function SupervisionLog({
       setCompetency("");
       setTransferNote("");
       haptic("success");
-      window.location.reload();
+      router.refresh();
     } catch {
       setError("Network error.");
     } finally {

@@ -333,9 +333,10 @@
    APP SHELL — collapsible sidebar (full ↔ slim icon rail, like YouTube)
    ============================================================================= */
 /* MobileStickyAction (one pinned action with a context line, below 1024 px).
-   The page's bottom padding grows by its height. */
+   The page's bottom padding grows by its height: measured by the component
+   (--sticky-measured, the whole bar with its insets), else a close guess. */
 :root:has(.sticky-action) {
-  --sticky-h: calc(6.25rem + var(--free-inset, 0px));
+  --sticky-h: var(--sticky-measured, calc(6.25rem + var(--free-inset, 0px)));
 }
 @media (min-width: 1024px) {
   :root:has(.sticky-action) {
@@ -358,7 +359,9 @@
 }
 /* Typing on a phone: the keyboard already takes half the screen (the layout
    viewport shrinks, interactiveWidget: resizes-content), so the bottom tab bar
-   and any thumb bar step aside while a text field has focus. */
+   and any thumb bar step aside while a text field has focus. iPhone Safari
+   does not shrink the page, so a fixed bottom bar would sit behind the
+   keyboard: page bars opt in with `kb-hide` (kept if the field is in the bar). */
 @media (max-width: 767px) {
   :root:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="file"]), textarea, [contenteditable="true"]):focus) {
     --nav-h: 0px;
@@ -367,7 +370,8 @@
     --free-inset: env(safe-area-inset-bottom);
     & .bottom-tabs,
     & .thumb-bar,
-    & .sticky-action {
+    & .sticky-action,
+    & .kb-hide:not(:focus-within) {
       display: none;
     }
   }
@@ -614,6 +618,16 @@
   [data-slot="button"]:is([data-size="icon"], [data-size="icon-sm"]) {
     min-width: 2.75rem;
   }
+  /* Drop-downs are whole controls (admin filters carry h-8/h-9): a finger
+     needs the full 44px. min-height wins over the fixed height utility. */
+  select:not([multiple], [size]) {
+    min-height: 2.75rem;
+  }
+  /* A tap goes through at once: no double-tap-to-zoom wait on controls.
+     Pinch zoom still works (manipulation keeps it). */
+  html {
+    touch-action: manipulation;
+  }
   /* iOS zooms the page when a field under 16px gets focus. Unlayered so it
      beats the small text utilities a field may carry. */
   :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), textarea, select):is(
@@ -809,13 +823,28 @@
   transition: opacity 0.25s ease;
 }
 
-.plms-player:hover .plms-player-controls,
-.plms-player:focus-within .plms-player-controls,
 .plms-player.is-paused .plms-player-controls,
-.plms-player.is-touching .plms-player-controls,
+.plms-player.is-touch-shown .plms-player-controls,
 .plms-player.is-error .plms-player-controls {
   opacity: 1;
   pointer-events: auto;
+}
+/* Mouse screens: hover or focus brings the bar up (unchanged desktop feel). */
+@media (hover: hover) {
+  .plms-player:hover .plms-player-controls,
+  .plms-player:focus-within .plms-player-controls {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+/* Phones: iOS keeps :hover and focus stuck after a tap, so only a keyboard
+   focus pins the bar; otherwise a tap shows it and it fades after a few
+   seconds while playing (video-player.tsx, is-touch-shown). */
+@media (hover: none) {
+  .plms-player:has(:focus-visible) .plms-player-controls {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

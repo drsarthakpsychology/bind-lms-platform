@@ -83,9 +83,9 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
               </div>
             </div>
             <div className="mt-4 grid grid-cols-3 gap-2">
-              <a href={`/admin/emails?folder=compose&to=${encodeURIComponent(p.email)}`} className="flex flex-col items-center gap-1 rounded-xl border-2 border-foreground py-2 text-caption font-bold hover:bg-primary">
+              <Link href={`/admin/emails?folder=compose&to=${encodeURIComponent(p.email)}`} className="flex flex-col items-center gap-1 rounded-xl border-2 border-foreground py-2 text-caption font-bold hover:bg-primary">
                 <Mail className="size-5" aria-hidden /> Email
-              </a>
+              </Link>
               <a href={wa ?? undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!wa} className={cn("flex flex-col items-center gap-1 rounded-xl border-2 border-foreground py-2 text-caption font-bold hover:bg-primary", !wa && "pointer-events-none opacity-40")}>
                 <MessageCircle className="size-5" aria-hidden /> WhatsApp
               </a>

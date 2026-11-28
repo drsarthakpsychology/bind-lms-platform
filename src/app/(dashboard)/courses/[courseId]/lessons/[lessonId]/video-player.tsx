@@ -24,7 +24,11 @@ import {
   SkipForward,
   Volume2,
   VolumeX,
+  X,
 } from "lucide-react";
+import Link from "next/link";
+import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
+import { tapClientX, tapAction, TOUCH_CONTROLS_HIDE_MS } from "./player-touch";
 import { Watermark } from "./watermark";
 import { AttentionCheckCard, useAttentionCheck } from "./attention-check";
 import { saveProgress } from "./save-progress";
@@ -172,7 +176,10 @@ export function VideoPlayer({
   nextTitle?: string | null;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  // The same wrapper as state, so the phone options sheet can portal INTO the
+  // player: in real fullscreen only the fullscreen element's subtree is drawn.
+  const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
   const controlsTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTap = useRef<{ time: number; x: number } | null>(null);
   const hlsRef = useRef<Hls | null>(null);
@@ -192,6 +199,8 @@ export function VideoPlayer({
   const [isPseudoFullscreen, setIsPseudoFullscreen] = useState(false);
   const [isPaused, setIsPaused] = useState(true);
   const [controlsVisible, setControlsVisible] = useState(true);
+  // The last input was a finger (pointerType "touch"). A mouse or pen clears
+  // it, so a touch laptop goes back to click-to-play.
   const [isTouching, setIsTouching] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -636,12 +645,12 @@ export function VideoPlayer({
   }, [isPseudoFullscreen]);
 
   // ---- Controls fade: show on hover/touch/focus, hide while playing ----
-  const showControls = useCallback(() => {
+  const showControls = useCallback((hideAfter = 2500) => {
     setControlsVisible(true);
     if (controlsTimeout.current) clearTimeout(controlsTimeout.current);
     controlsTimeout.current = setTimeout(() => {
       if (!videoRef.current?.paused) setControlsVisible(false);
-    }, 2500);
+    }, hideAfter);
   }, []);
 
   useEffect(() => {
@@ -662,6 +671,12 @@ export function VideoPlayer({
   async function toggleFullscreen() {
     const el = containerRef.current as FsElement | null;
     if (!el) return;
+
+    // iPhone: the pseudo-fullscreen overlay is ours, so the same button closes it.
+    if (isPseudoFullscreen) {
+      setPseudoFullscreen(false);
+      return;
+    }
 
     try {
       if (getFullscreenElement()) {
@@ -738,22 +753,31 @@ export function VideoPlayer({
    */
   function handleTap(e: React.TouchEvent) {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const x = e.touches[0]?.clientX ?? 0;
+    // touchend has no `touches` left; the lifted finger is in changedTouches.
+    const x = tapClientX(e.nativeEvent);
     const now = performance.now();
-    const prev = lastTap.current;
+    const action = tapAction({
+      prev: lastTap.current,
+      now,
+      x,
+      rect,
+      paused: videoRef.current?.paused ?? true,
+      controlsVisible,
+    });
     lastTap.current = { time: now, x };
 
-    // Double tap within 300ms → seek.
-    if (prev && now - prev.time < 300) {
-      const isLeft = x < rect.left + rect.width / 2;
-      skip(isLeft ? -10 : 10);
-      setControlsVisible(true);
-      return;
+    if (action.kind === "seek") {
+      skip(action.by);
+      showControls(TOUCH_CONTROLS_HIDE_MS);
+    } else if (action.kind === "play") {
+      togglePlay();
+      showControls(TOUCH_CONTROLS_HIDE_MS);
+    } else if (action.kind === "show") {
+      showControls(TOUCH_CONTROLS_HIDE_MS);
+    } else {
+      if (controlsTimeout.current) clearTimeout(controlsTimeout.current);
+      setControlsVisible(false);
     }
-
-    // Single tap → toggle controls.
-    setControlsVisible((v) => !v);
-    if (controlsTimeout.current) clearTimeout(controlsTimeout.current);
   }
 
   function skip(by: number) {
@@ -828,6 +852,9 @@ export function VideoPlayer({
     // Don't hijack keys when the user is interacting with a form control.
     const tag = (e.target as HTMLElement)?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    // The options sheet is a React child of the player, so its key presses
+    // bubble here; leave them to the sheet (Space picks a row, not play).
+    if (moreOpen) return;
 
     switch (e.key) {
       case " ":
@@ -924,20 +951,27 @@ export function VideoPlayer({
 
   return (
     <div
-      ref={containerRef}
+      ref={(el) => {
+        containerRef.current = el;
+        setContainerEl(el);
+      }}
       data-testid="plms-player"
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      onMouseMove={showControls}
+      onMouseMove={() => {
+        if (!isTouching) showControls();
+      }}
       onMouseLeave={() => {
         if (!videoRef.current?.paused) setControlsVisible(false);
       }}
+      onPointerDown={(e) => setIsTouching(e.pointerType === "touch")}
       onTouchStart={() => setIsTouching(true)}
       className={
         "plms-player relative aspect-video w-full bg-black outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60" +
         (isPseudoFullscreen ? " is-pseudo-fullscreen" : "") +
         (isPaused ? " is-paused" : "") +
         (isTouching ? " is-touching" : "") +
+        (isTouching && controlsVisible ? " is-touch-shown" : "") +
         (playerState.kind === "error" ? " is-error" : "")
       }
       onContextMenu={(e) => e.preventDefault()}
@@ -1050,10 +1084,10 @@ export function VideoPlayer({
           <div className="absolute inset-0 z-[8] flex flex-col items-center justify-center gap-3 bg-black/75 p-4 text-center text-white">
             <p className="text-sm font-semibold opacity-90">Lecture finished</p>
             {nextHref ? (
-              <a href={nextHref} className="inline-flex max-w-full items-center gap-2 rounded-full border-2 border-foreground bg-primary px-5 py-3 font-bold text-primary-foreground">
+              <Link href={nextHref} className="inline-flex max-w-full items-center gap-2 rounded-full border-2 border-foreground bg-primary px-5 py-3 font-bold text-primary-foreground">
                 <SkipForward className="size-5 shrink-0" aria-hidden />
                 <span className="truncate">Next: {nextTitle ?? "next lecture"}</span>
-              </a>
+              </Link>
             ) : null}
             <button
               type="button"
@@ -1126,19 +1160,42 @@ export function VideoPlayer({
         )}
       </div>
 
+      {/* iPhone pseudo-fullscreen: a close button that is always on screen,
+          so the student is never stuck in the overlay. */}
+      {isPseudoFullscreen ? (
+        <button
+          type="button"
+          onClick={() => setPseudoFullscreen(false)}
+          aria-label="Close fullscreen"
+          className="absolute z-[11] grid size-11 place-items-center rounded-full bg-black/60 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          style={{
+            top: "max(0.75rem, env(safe-area-inset-top))",
+            right: "max(0.75rem, env(safe-area-inset-right))",
+          }}
+        >
+          <X className="size-5" aria-hidden />
+        </button>
+      ) : null}
+
       {/* Custom controls: ours, not the browser's. Hidden while playing, shown
           on hover/touch/focus/pause. */}
       {playerState.kind !== "error" && (
         <div
           className="plms-player-controls"
           style={{ opacity: isPaused || controlsVisible ? 1 : undefined }}
-          onMouseEnter={showControls}
+          onMouseEnter={() => {
+            if (!isTouching) showControls();
+          }}
+          // A finger on the bar keeps it up while the student reaches for a button.
+          onTouchStart={() => {
+            if (isTouching) showControls(TOUCH_CONTROLS_HIDE_MS);
+          }}
         >
           <button
             type="button"
             onClick={togglePlay}
             aria-label={isPaused ? "Play" : "Pause"}
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
           >
             {isPaused ? (
               <Play className="size-5 fill-current" aria-hidden />
@@ -1246,7 +1303,7 @@ export function VideoPlayer({
                   onClick={() => setQualityMenuOpen((open) => !open)}
                   aria-label="Video quality"
                   aria-expanded={qualityMenuOpen}
-                  className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
                 >
                   <Settings2 className="size-4" aria-hidden />
                   {qualityLabel}
@@ -1261,7 +1318,7 @@ export function VideoPlayer({
                       role="menuitemradio"
                       aria-checked={quality === "auto"}
                       onClick={() => changeQuality("auto")}
-                      className="flex w-full items-center justify-between rounded px-2 py-1 text-xs text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex w-full items-center justify-between rounded px-2 py-1 text-xs text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:text-sm"
                     >
                       Auto
                       {quality === "auto" && <span className="text-link">●</span>}
@@ -1273,7 +1330,7 @@ export function VideoPlayer({
                         role="menuitemradio"
                         aria-checked={quality === l.index}
                         onClick={() => changeQuality(l.index)}
-                        className="flex w-full items-center justify-between rounded px-2 py-1 text-xs text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="flex w-full items-center justify-between rounded px-2 py-1 text-xs text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:text-sm"
                       >
                         {l.height}p
                         {quality === l.index && <span className="text-link">●</span>}
@@ -1304,7 +1361,7 @@ export function VideoPlayer({
                 onClick={() => setRateMenuOpen((open) => !open)}
                 aria-label="Playback speed"
                 aria-expanded={rateMenuOpen}
-                className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11"
               >
                 <Gauge className="size-4" aria-hidden />
                 {rate}×
@@ -1324,7 +1381,7 @@ export function VideoPlayer({
                         pickRate(r);
                         setRateMenuOpen(false);
                       }}
-                      className="flex w-full items-center justify-between rounded px-2 py-1 text-xs text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex w-full items-center justify-between rounded px-2 py-1 text-xs text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 pointer-coarse:text-sm"
                     >
                       {r}×
                       {rate === r && <span className="text-link">●</span>}
@@ -1340,7 +1397,7 @@ export function VideoPlayer({
                 type="button"
                 onClick={toggleMute}
                 aria-label={muted ? "Unmute" : "Mute"}
-                className="inline-flex size-10 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex size-10 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
               >
                 {muted || volume === 0 ? (
                   <VolumeX className="size-5" aria-hidden />
@@ -1367,100 +1424,37 @@ export function VideoPlayer({
                 onClick={toggleCaptions}
                 aria-label="Toggle captions"
                 aria-pressed={captionsOn}
-                className="inline-flex size-10 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex size-10 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
               >
                 <Captions className="size-5" aria-hidden />
               </button>
             )}
           </div>
 
-          {/* Mobile overflow menu. Everything collapsed below 400px */}
+          {/* Phone options (sound, speed, quality): a bottom sheet drawn INSIDE
+              the player so it also shows in fullscreen, with finger-sized rows.
+              Below 640px only; wider screens use the row of controls above. */}
           <div className="relative shrink-0 sm:hidden">
             <button
               type="button"
-              onClick={() => setMoreOpen((open) => !open)}
+              onClick={() => setMoreOpen(true)}
               aria-label="More options"
               aria-expanded={moreOpen}
-              className="inline-flex size-10 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-haspopup="dialog"
+              className="inline-flex size-11 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <MoreHorizontal className="size-5" aria-hidden />
             </button>
-            {moreOpen && (
-              <div
-                role="menu"
-                className="absolute right-0 bottom-full mb-1 min-w-40 rounded-md border-2 border-white/30 bg-black/90 p-1 shadow-lg"
-              >
-                <div className="flex items-center gap-2 px-2 py-1.5">
-                  <button
-                    type="button"
-                    onClick={toggleMute}
-                    aria-label={muted ? "Unmute" : "Mute"}
-                    className="inline-flex size-10 items-center justify-center rounded-md text-white hover:bg-white/15"
-                  >
-                    {muted || volume === 0 ? (
-                      <VolumeX className="size-4" aria-hidden />
-                    ) : (
-                      <Volume2 className="size-4" aria-hidden />
-                    )}
-                  </button>
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={muted ? 0 : volume}
-                    onChange={(e) => changeVolume(Number(e.target.value))}
-                    aria-label="Volume"
-                    className="h-1.5 flex-1 cursor-pointer accent-primary"
-                  />
-                </div>
-                <div className="border-t border-white/15 py-1">
-                  {PLAYBACK_RATES.map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={rate === r}
-                      onClick={() => pickRate(r)}
-                      className="flex w-full items-center justify-between rounded px-2 py-1 text-xs text-white hover:bg-white/15"
-                    >
-                      {r}×
-                      {rate === r && <span className="text-link">●</span>}
-                    </button>
-                  ))}
-                </div>
-                {levels.length > 0 && (
-                  <div className="border-t border-white/15 py-1">
-                    {[
-                      { key: "auto", label: "Auto", value: "auto" as const },
-                      ...levels.map((l) => ({ key: `q-${l.index}`, label: `${l.height}p`, value: l.index as number })),
-                    ].map((opt) => (
-                      <button
-                        key={opt.key}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={quality === opt.value}
-                        onClick={() => changeQuality(opt.value)}
-                        className="flex w-full items-center justify-between rounded px-2 py-1 text-xs text-white hover:bg-white/15"
-                      >
-                        {opt.label}
-                        {quality === opt.value && <span className="text-link">●</span>}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
           </div>
 
           {/* Fullscreen: promotes the wrapper (video + watermark). */}
           <button
             type="button"
             onClick={toggleFullscreen}
-            aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={isFullscreen || isPseudoFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11"
           >
-            {isFullscreen ? (
+            {isFullscreen || isPseudoFullscreen ? (
               <Minimize className="size-5" aria-hidden />
             ) : (
               <Maximize className="size-5" aria-hidden />
@@ -1468,6 +1462,105 @@ export function VideoPlayer({
           </button>
         </div>
       )}
+
+      <MobileBottomSheet
+        open={moreOpen}
+        onOpenChange={setMoreOpen}
+        title="Video options"
+        // Fullscreen (real or the iPhone overlay) draws only the player, so the
+        // sheet goes inside it there; otherwise it goes on the page as usual.
+        container={isFullscreen || isPseudoFullscreen ? containerEl : null}
+        className="max-h-[80dvh]"
+      >
+        <div data-testid="plms-options-sheet" className="space-y-4 pb-2">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={muted ? "Unmute" : "Mute"}
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-md border-2 border-border"
+            >
+              {muted || volume === 0 ? <VolumeX className="size-5" aria-hidden /> : <Volume2 className="size-5" aria-hidden />}
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={muted ? 0 : volume}
+              onChange={(e) => changeVolume(Number(e.target.value))}
+              aria-label="Volume"
+              className="h-11 flex-1 cursor-pointer accent-primary"
+            />
+          </div>
+
+          <OptionGroup label="Speed">
+            {PLAYBACK_RATES.map((r) => (
+              <OptionRow key={r} checked={rate === r} onSelect={() => pickRate(r)}>
+                {r}×
+              </OptionRow>
+            ))}
+          </OptionGroup>
+
+          {levels.length > 0 ? (
+            <OptionGroup label="Quality">
+              <OptionRow checked={quality === "auto"} onSelect={() => changeQuality("auto")}>
+                Auto
+              </OptionRow>
+              {levels.map((l) => (
+                <OptionRow key={l.index} checked={quality === l.index} onSelect={() => changeQuality(l.index)}>
+                  {l.height}p
+                </OptionRow>
+              ))}
+            </OptionGroup>
+          ) : null}
+
+          {hasCaptions ? (
+            <OptionRow role="switch" checked={captionsOn} onSelect={toggleCaptions}>
+              Captions
+            </OptionRow>
+          ) : null}
+        </div>
+      </MobileBottomSheet>
     </div>
+  );
+}
+
+/** A labelled group of choices in the phone options sheet. */
+function OptionGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div role="radiogroup" aria-label={label}>
+      <p className="text-caption mb-1 font-semibold text-muted-foreground">{label}</p>
+      <div className="divide-y divide-border">{children}</div>
+    </div>
+  );
+}
+
+/** One 44px choice row: the picked one carries a filled dot. */
+function OptionRow({
+  checked,
+  onSelect,
+  children,
+  role = "radio",
+}: {
+  checked: boolean;
+  onSelect: () => void;
+  children: React.ReactNode;
+  role?: "radio" | "switch";
+}) {
+  return (
+    <button
+      type="button"
+      role={role}
+      aria-checked={checked}
+      onClick={onSelect}
+      className={
+        "flex min-h-11 w-full items-center justify-between px-1 text-left text-base " +
+        (checked ? "font-semibold" : "font-normal")
+      }
+    >
+      {children}
+      {checked ? <span aria-hidden className="size-2.5 rounded-full bg-link" /> : null}
+    </button>
   );
 }

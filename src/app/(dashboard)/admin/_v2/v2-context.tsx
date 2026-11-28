@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 
 import { AdminPage, ListSkeleton, Notice, btn } from "./kit";
 
@@ -45,9 +46,9 @@ export function AdminErrorV2({ onRetry, digest }: { onRetry: () => void; digest?
         <button type="button" className={btn.primary} onClick={onRetry}>
           Try again
         </button>
-        <a href="/admin" className={btn.quiet}>
+        <Link href="/admin" className={btn.quiet}>
           Go to Today
-        </a>
+        </Link>
       </div>
     </AdminPage>
   );

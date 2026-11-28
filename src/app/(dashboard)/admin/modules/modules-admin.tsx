@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { CheckSquare, Eye, LockOpen, UserX, Users } from "lucide-react";
@@ -35,6 +36,7 @@ const STATE_CHIP: Record<string, string> = {
  * "grant every module to one student" override.
  */
 export function ModulesAdmin({ modules, students, v2 = false }: { modules: ModuleRow[]; students: Array<{ id: string; email: string }>; v2?: boolean }) {
+  const router = useRouter();
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -70,7 +72,9 @@ export function ModulesAdmin({ modules, students, v2 = false }: { modules: Modul
         return;
       }
       haptic("success");
-      window.location.reload();
+      // Fresh data without a full page reload (scroll and the page stay put).
+      setSelected(new Set());
+      router.refresh();
     } catch {
       setError("Network error.");
     } finally {

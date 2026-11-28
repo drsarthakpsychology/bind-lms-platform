@@ -150,7 +150,7 @@ function Popup({ r }: { r: Shown }) {
       onPointerLeave={release}
       onFocus={hold}
       onBlur={release}
-      className="fixed right-3 bottom-[calc(var(--nav-h,0px)+0.75rem)] z-[45] flex max-w-[calc(100vw-1.5rem)] items-end md:right-6 md:bottom-6"
+      className="kb-hide fixed right-3 bottom-[calc(var(--nav-h,0px)+0.75rem)] z-[45] flex max-w-[calc(100vw-1.5rem)] items-end md:right-6 md:bottom-6"
     >
       <div className="relative mb-5 min-w-0 md:mb-7">
         <button

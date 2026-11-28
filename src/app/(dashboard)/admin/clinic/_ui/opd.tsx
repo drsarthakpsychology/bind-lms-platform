@@ -427,7 +427,9 @@ export function OpdPlan({ plan, actions, canWrite }: { plan: ClinicPlan; actions
       ) : null}
 
       {rows.length ? (
-        <table className={table.root}>
+        // Phones: the week grid scrolls sideways inside its frame, never the page.
+        <div className="min-w-0 max-md:overflow-x-auto" role="region" aria-label="Week" tabIndex={0}>
+        <table className={cn(table.root, "max-md:min-w-[32rem]")}>
           <thead>
             <tr>
               <th className={cn(table.th, "w-28")}>Day</th>
@@ -501,6 +503,7 @@ export function OpdPlan({ plan, actions, canWrite }: { plan: ClinicPlan; actions
             ))}
           </tbody>
         </table>
+        </div>
       ) : (
         <Empty>{canWrite ? "No OPD days yet. Set seats and the date range, then generate a draft." : "No OPD days yet."}</Empty>
       )}

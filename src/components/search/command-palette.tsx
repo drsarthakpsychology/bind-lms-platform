@@ -8,6 +8,7 @@ import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { groupEntries, mergeResults, searchPalette, serverEntries, startEntries, type PaletteEntry, type PaletteGroup, type ServerHit } from "@/lib/search/palette";
 import { addRecent } from "@/lib/search/engine";
+import { useBodyScrollLock, useKeyboardViewport } from "@/lib/hooks/use-visual-viewport";
 
 const GROUP_LABEL: Record<PaletteGroup, string> = {
   Nav: "Go to",
@@ -61,6 +62,9 @@ export function CommandPalette({ entries }: { entries: PaletteEntry[] }) {
   const [recent, setRecent] = React.useState<string[]>([]);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const inflight = React.useRef<AbortController | null>(null);
+  // Phones: the page behind stays still, and the search fits above the keyboard.
+  useBodyScrollLock(open);
+  const kb = useKeyboardViewport();
 
   // Ask the server a moment after typing stops (never per key), cancelling an older question.
   function askServer(q: string) {
@@ -219,6 +223,7 @@ export function CommandPalette({ entries }: { entries: PaletteEntry[] }) {
       aria-modal="true"
       aria-label="Search"
       onClick={() => setOpen(false)}
+      style={kb ? { top: kb.top, height: kb.height, bottom: "auto" } : undefined}
     >
       <div
         ref={panelRef}

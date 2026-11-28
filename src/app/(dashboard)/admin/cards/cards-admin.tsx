@@ -302,10 +302,10 @@ export function CardsAdmin({ cards, v2 = false }: { cards: CardRow[]; v2?: boole
                 <textarea value={back} onChange={(e) => setBack(e.target.value)} rows={3} className="mt-0.5 w-full rounded-md border-2 border-border bg-background px-3 py-1.5 text-small" />
               </label>
               <div className="flex gap-2">
-                <button type="button" onClick={() => void saveEdit(row.id)} disabled={busy || !front.trim() || !back.trim()} className="rounded-md border-2 border-border bg-primary px-3 py-1 text-caption font-semibold text-primary-foreground">
+                <button type="button" onClick={() => void saveEdit(row.id)} disabled={busy || !front.trim() || !back.trim()} className="rounded-md border-2 border-border bg-primary px-3 py-1 text-caption font-semibold text-primary-foreground pointer-coarse:min-h-11">
                   Save
                 </button>
-                <button type="button" onClick={() => setEditing(null)} className="rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold">
+                <button type="button" onClick={() => setEditing(null)} className="rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold pointer-coarse:min-h-11">
                   Cancel
                 </button>
               </div>
@@ -341,10 +341,10 @@ export function CardsAdmin({ cards, v2 = false }: { cards: CardRow[]; v2?: boole
                     Reject
                   </button>
                 ) : null}
-                <button type="button" onClick={() => void createCard(row.front, row.back)} disabled={busy} className="rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold">
+                <button type="button" onClick={() => void createCard(row.front, row.back)} disabled={busy} className="rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold pointer-coarse:min-h-11">
                   Duplicate
                 </button>
-                <button type="button" onClick={() => startEdit(row)} disabled={busy} className="rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold">
+                <button type="button" onClick={() => startEdit(row)} disabled={busy} className="rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold pointer-coarse:min-h-11">
                   Edit
                 </button>
                 <button type="button" onClick={() => void remove(row.id)} disabled={busy} className="ml-auto rounded-md border-2 border-destructive/40 bg-status-alert-bg px-3 py-1 text-caption font-semibold text-destructive">
@@ -426,7 +426,7 @@ function AddCardButton({
         >
           {busy ? "Adding…" : "Save card"}
         </button>
-        <button type="button" onClick={() => onOpenChange(false)} className="rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold">
+        <button type="button" onClick={() => onOpenChange(false)} className="rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold pointer-coarse:min-h-11">
           Cancel
         </button>
       </div>

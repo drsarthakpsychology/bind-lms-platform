@@ -516,7 +516,7 @@ export function Studio({ canWrite, ready, today, siteUrl, students, cohorts, cou
       </div>
 
       {/* Phone: Back and Next, in thumb reach. */}
-      <div className="fixed inset-x-0 bottom-[var(--nav-h,0px)] z-30 flex items-center gap-3 border-t border-[var(--ds-hairline)] bg-background px-5 py-3 lg:hidden">
+      <div className="kb-hide fixed inset-x-0 bottom-[var(--nav-h,0px)] z-30 flex items-center gap-3 border-t border-[var(--ds-hairline)] bg-background px-5 py-3 lg:hidden">
         <button
           type="button"
           className={cn(btn.quiet, "h-12")}
@@ -539,7 +539,7 @@ export function Studio({ canWrite, ready, today, siteUrl, students, cohorts, cou
         ) : null}
       </div>
       {tried && stepProblem(step) ? (
-        <p role="alert" className="fixed inset-x-0 bottom-[calc(var(--nav-h,0px)+4.5rem)] z-30 bg-status-alert-bg px-5 py-2 type-small font-semibold text-status-alert-fg lg:hidden">
+        <p role="alert" className="kb-hide fixed inset-x-0 bottom-[calc(var(--nav-h,0px)+4.5rem)] z-30 bg-status-alert-bg px-5 py-2 type-small font-semibold text-status-alert-fg lg:hidden">
           {stepProblem(step)}
         </p>
       ) : null}

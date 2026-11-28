@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck } from "lucide-react
 import { checkMyDetails, submitMyDetails } from "@/app/(dashboard)/details-actions";
 import { EMPTY_DETAILS, LABELS, OCCUPATIONS, QUALIFICATIONS, STATES, type Details } from "@/lib/profile-details/fields";
 import { cn } from "@/lib/utils";
+import { useBodyScrollLock, useKeyboardViewport } from "@/lib/hooks/use-visual-viewport";
 import { useUiV2 } from "@/components/ds/v2";
 import { fieldClass, labelClass, primaryButton, quietButton } from "@/components/ds";
 
@@ -28,14 +29,9 @@ export function DetailsGate({ initial }: { initial: Partial<Details> }) {
   const top = React.useRef<HTMLDivElement>(null);
   const v2 = useUiV2();
 
-  // Lock the page behind the form.
-  React.useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, []);
+  // Lock the page behind the form; on phones the form fits above the keyboard.
+  useBodyScrollLock(true);
+  const kb = useKeyboardViewport();
   React.useEffect(() => {
     top.current?.scrollTo({ top: 0 });
     top.current?.querySelector<HTMLElement>("input, select, button")?.focus();
@@ -162,7 +158,7 @@ export function DetailsGate({ initial }: { initial: Partial<Details> }) {
     );
     const footer = "sticky bottom-0 z-10 -mx-5 mt-2 flex gap-3 border-t border-[var(--ds-hairline)] bg-background px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:-mx-8 md:px-8";
     return (
-      <div className="fixed inset-0 z-[100] flex items-stretch justify-center bg-background md:items-center md:bg-foreground/50 md:p-6" role="dialog" aria-modal="true" aria-labelledby="details-title">
+      <div className="fixed inset-0 z-[100] flex items-stretch justify-center bg-background md:items-center md:bg-foreground/50 md:p-6" role="dialog" aria-modal="true" aria-labelledby="details-title" style={kb ? { top: kb.top, height: kb.height, bottom: "auto" } : undefined}>
         <div ref={top} className="flex max-h-[100dvh] w-full min-w-0 flex-col overflow-y-auto bg-background px-5 pt-[max(1.5rem,env(safe-area-inset-top))] md:max-h-[90vh] md:max-w-xl md:rounded-[var(--ds-radius)] md:border-[1.5px] md:border-[var(--ds-card-line)] md:px-8 md:pt-8">
           <header className="flex min-w-0 flex-col gap-2 pb-6">
             {step !== "done" ? (
@@ -253,8 +249,8 @@ export function DetailsGate({ initial }: { initial: Partial<Details> }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-foreground/60 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="details-title">
-      <div ref={top} className="max-h-[100dvh] w-full overflow-y-auto rounded-t-3xl border-2 border-foreground bg-background sm:max-h-[90vh] sm:max-w-xl sm:rounded-3xl">
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-foreground/60 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="details-title" style={kb ? { top: kb.top, height: kb.height, bottom: "auto" } : undefined}>
+      <div ref={top} className="max-h-[100dvh] w-full overflow-y-auto rounded-t-3xl border-2 border-foreground bg-background sm:max-h-[90vh] sm:max-w-xl sm:rounded-3xl" style={kb ? { maxHeight: kb.height } : undefined}>
         <div className="sticky top-0 z-10 border-b-2 border-foreground bg-brand px-5 py-4 text-brand-foreground">
           <p className="text-xs font-semibold uppercase tracking-wide opacity-90">{step === "review" ? "Step 2 of 2" : step === "form" ? "Step 1 of 2" : "Done"}</p>
           <h2 id="details-title" className="text-xl font-bold leading-tight">
