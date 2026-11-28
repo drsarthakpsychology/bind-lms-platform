@@ -10,6 +10,7 @@ import { admin, cohortPeers, currentPlayer, isMissing } from "@/lib/games/server
 import { secretSeed } from "@/lib/games/token";
 import { awardXp, XP_SOURCES } from "@/lib/leagues/xp";
 import { orderByHistory, type HistoryRow } from "@/lib/history/order";
+import { allRows, allRowsIn } from "@/lib/db/all-rows";
 
 export type SortReveal = {
   solved: boolean;
@@ -93,9 +94,9 @@ async function loadRow(userId: string, mode: string, day: string, boardId: strin
 async function cohortFor(userId: string, day: string, b: SortBoard, tier: Tier): Promise<SortView["cohort"]> {
   try {
     const peers = await cohortPeers(userId);
-    let q = admin().from(TABLE).select("solved, tries").eq("mode", "daily").eq("day", day).eq("board_id", b.id).eq("tier", tier).limit(5000);
-    if (peers) q = q.in("user_id", peers);
-    const { data, error } = await q;
+    const db = admin();
+    const q = () => db.from(TABLE).select("solved, tries").eq("mode", "daily").eq("day", day).eq("board_id", b.id).eq("tier", tier);
+    const { data, error } = peers ? await allRowsIn(peers, (c) => q().in("user_id", c).order("id")) : await allRows(() => q().order("id"));
     if (error) return null;
     const done = (data ?? []).filter((r) => r.solved || (r.tries as number) >= MAX_TRIES);
     return { played: done.length, solvedPct: done.length ? Math.round((done.filter((r) => r.solved).length / done.length) * 100) : 0, scope: peers ? "batch" : "everyone" };
@@ -112,7 +113,8 @@ async function cohortFor(userId: string, day: string, b: SortBoard, tier: Tier):
 async function boardHistory(userId: string): Promise<Map<string, HistoryRow>> {
   const out = new Map<string, HistoryRow>();
   try {
-    const { data, error } = await admin().from(TABLE).select("board_id, solved, tries, created_at").eq("user_id", userId).order("created_at", { ascending: true }).limit(2000);
+    const db = admin();
+    const { data, error } = await allRows(() => db.from(TABLE).select("board_id, solved, tries, created_at").eq("user_id", userId).order("created_at", { ascending: true }).order("id"));
     if (error) return out;
     for (const r of data ?? []) {
       const at = Date.parse(String(r.created_at));

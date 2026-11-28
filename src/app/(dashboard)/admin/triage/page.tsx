@@ -9,6 +9,7 @@ import { TriageView } from "./triage-view";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { TriageV2 } from "../_v2/review";
+import { allRows } from "@/lib/db/all-rows";
 
 /** Resolve internal quiz-item ids to the question text the admin can act on. */
 const QUIZ_PROMPT_BY_ID = new Map(QUIZ_BANK.map((q) => [q.id, q.prompt]));
@@ -62,7 +63,7 @@ export default async function AdminTriagePage() {
     .slice(0, 10);
 
   // Count sessions per student (first-session detection) + count per student.
-  const { data: allSessions } = await admin.from("sim_sessions").select("user_id, status").limit(1000);
+  const { data: allSessions } = await allRows(() => admin.from("sim_sessions").select("user_id, status").order("id"));
 
   const sessionsByStudent = new Map<string, number>();
   for (const s of (allSessions ?? []).filter((x) => !hidden.has(x.user_id as string))) sessionsByStudent.set(s.user_id, (sessionsByStudent.get(s.user_id) ?? 0) + 1);

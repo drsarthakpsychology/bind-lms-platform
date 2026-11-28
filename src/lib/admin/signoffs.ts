@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadHiddenIds } from "@/lib/people/hidden-ids";
+import { allRows } from "@/lib/db/all-rows";
 
 /**
  * Supervision sign-offs: the entries students asked to be signed, and the
@@ -29,7 +30,7 @@ export async function loadSignOffRequests(admin: SupabaseClient): Promise<SignOf
       .eq("signoff_status", "requested")
       .order("date", { ascending: false })
       .limit(100),
-    admin.from("profiles").select("id, email, name").limit(5000),
+    allRows(() => admin.from("profiles").select("id, email, name").order("id")),
     loadHiddenIds(),
   ]);
   const by = new Map((profiles ?? []).map((p) => [String(p.id), p]));

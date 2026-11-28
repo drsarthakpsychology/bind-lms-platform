@@ -6,6 +6,7 @@ import { uiV2For } from "@/lib/ui/v2";
 import { AdminPage } from "../_v2/kit";
 import { PageHeader } from "@/components/design-system/page-header";
 import { ModulesAdmin } from "./modules-admin";
+import { allRows } from "@/lib/db/all-rows";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +25,8 @@ export default async function AdminModulesPage() {
 
   const [{ data: modules }, { data: students }, { data: grants }] = await Promise.all([
     admin.from("modules").select("id, title, order_index, state, release_at, created_at").order("order_index"),
-    admin.from("profiles").select("id, email").eq("role", "student").order("email").limit(200),
-    admin.from("module_access").select("module_id, student_id, scope").limit(1000),
+    allRows(() => admin.from("profiles").select("id, email").eq("role", "student").order("email").order("id")),
+    allRows(() => admin.from("module_access").select("module_id, student_id, scope").order("module_id").order("scope").order("student_id")),
   ]);
 
   const emailById = new Map((students ?? []).map((s) => [s.id, s.email]));

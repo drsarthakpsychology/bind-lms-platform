@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { ActivityPageV2, BehindV2, CohortsV2, LiveV2 } from "../_v2/activity";
+import { allRows } from "@/lib/db/all-rows";
 
 export const metadata: Metadata = { title: "Activity" };
 export const dynamic = "force-dynamic";
@@ -101,7 +102,8 @@ async function LiveView({ rows, byId, v2 }: { rows: RosterRow[]; byId: Map<strin
   const watching = live.filter((l) => l.watching);
   const dayStart = istDayStart();
   const today = rows.filter((r) => r.lastSeen && r.lastSeen >= dayStart).length;
-  const { data: doneToday } = await createAdminClient().from("progress").select("user_id").eq("is_completed", true).gte("updated_at", dayStart).limit(5000);
+  const admin = createAdminClient();
+  const { data: doneToday } = await allRows(() => admin.from("progress").select("user_id").eq("is_completed", true).gte("updated_at", dayStart).order("user_id").order("lesson_id"));
   const quiet = rows.filter((r) => r.account === "active" && (r.presence === "quiet" || r.presence === "never")).length;
   const neverIn = rows.filter((r) => r.account !== "active" && r.account !== "locked").length;
 

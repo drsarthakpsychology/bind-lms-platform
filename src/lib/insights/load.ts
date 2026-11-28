@@ -6,6 +6,7 @@ import { istToday } from "@/lib/learn/engine";
 import { MODULES } from "@/lib/study";
 import { EXPERIMENTS } from "@/lib/lab/experiments";
 import { computeLearningInsights, type InsightCatalog, type InsightRow, type LearningInsights } from "./learning";
+import { allRows } from "@/lib/db/all-rows";
 
 export const LEARNING_CATALOG: InsightCatalog = {
   modules: MODULES.map((m) => ({ id: m.id, num: m.num, title: m.title, sections: m.sections.map((s) => s.id) })),
@@ -24,8 +25,8 @@ export async function loadLearningInsights(): Promise<LoadResult> {
   try {
     const admin = createAdminClient();
     const [profilesRes, learnRes] = await Promise.all([
-      admin.from("profiles").select("id, name, email, is_test, role").eq("role", "student").limit(5000),
-      admin.from("learn_progress").select("user_id, state, updated_at").limit(5000),
+      allRows(() => admin.from("profiles").select("id, name, email, is_test, role").eq("role", "student").order("id")),
+      allRows(() => admin.from("learn_progress").select("user_id, state, updated_at").order("user_id")),
     ]);
     if (profilesRes.error) return { ok: false, reason: "profiles" };
     if (learnRes.error) return { ok: false, reason: "learn_progress" };

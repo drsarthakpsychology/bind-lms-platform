@@ -20,6 +20,7 @@ import { loadMyCourses } from "@/lib/course/mine";
 import { loadCourseOverview } from "@/components/course/course-overview";
 import { createAdminClient } from "@/lib/supabase/server";
 import { createIndex, searchDocs, type SearchDoc } from "./engine";
+import { allRows } from "@/lib/db/all-rows";
 
 /**
  * "Search everything" for the website's top bar and the phone app: lectures,
@@ -199,7 +200,8 @@ let studentCache: { at: number; docs: Doc[] } | null = null;
 /** Every student for admins: name, email, roll number, mobile. One light query, shared for a minute. */
 async function studentDocs(now: number): Promise<Doc[]> {
   if (studentCache && now - studentCache.at < TTL) return studentCache.docs;
-  const { data } = await createAdminClient().from("profiles").select("id, email, name, roll_number, mobile_number").eq("role", "student").limit(5000);
+  const admin = createAdminClient();
+  const { data } = await allRows(() => admin.from("profiles").select("id, email, name, roll_number, mobile_number").eq("role", "student").order("id"));
   const docs = (data ?? []).map((p) => {
     const email = String(p.email ?? "");
     const roll = (p.roll_number as string | null) ?? "";

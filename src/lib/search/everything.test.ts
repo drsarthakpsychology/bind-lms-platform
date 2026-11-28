@@ -35,7 +35,7 @@ vi.mock("@/components/course/course-overview", () => ({
   }),
 }));
 vi.mock("@/lib/supabase/server", () => ({
-  createAdminClient: () => ({ from: () => ({ select: () => ({ eq: () => ({ limit: async () => ({ data: state.students }) }) }) }) }),
+  createAdminClient: () => ({ from: () => ({ select: () => ({ eq: () => ({ order: () => ({ range: async () => ({ data: state.students, error: null }) }) }) }) }) }),
 }));
 vi.mock("@/lib/corpus/library", () => ({ getLibraryDocs: async () => [], filterLibrary: () => [] }));
 

@@ -11,6 +11,7 @@ import { readFlags } from "@/lib/flags";
 import { PRACTICE_TOOLS } from "@/lib/practice/tools";
 import { realRoster } from "./admin";
 import { learnerRow, learnerStudy, type AdminRole, type LearnerModule, type LearnerRow, type LearnerWeak } from "./admin-r2b-rules";
+import { allRows, allRowsIn } from "@/lib/db/all-rows";
 
 /**
  * Admin phone screens added 22 Nov 2026, read from the website's own data:
@@ -38,9 +39,10 @@ export type AdminLearning = {
 };
 
 async function learnRows(admin: SupabaseClient, ids?: string[]): Promise<Map<string, { state: unknown; updated_at: string | null }>> {
-  let q = admin.from("learn_progress").select("user_id, state, updated_at");
-  q = ids ? q.in("user_id", ids) : q.limit(5000);
-  const { data } = await q;
+  const cols = "user_id, state, updated_at";
+  const { data } = ids
+    ? await allRowsIn(ids, (c) => admin.from("learn_progress").select(cols).in("user_id", c).order("user_id"))
+    : await allRows(() => admin.from("learn_progress").select(cols).order("user_id"));
   return new Map((data ?? []).map((r) => [String(r.user_id), { state: r.state, updated_at: (r.updated_at as string | null) ?? null }]));
 }
 
@@ -105,9 +107,9 @@ export async function failedEmails(admin: SupabaseClient): Promise<AdminFailedEm
   if (!open.length) return [];
   const recips = [...new Set(open.map((f) => f.recipient))].slice(0, 500);
   const [{ data: hist }, { data: copies, error: noHtml }, { data: people }] = await Promise.all([
-    admin.from("email_sends").select("recipient, subject").eq("status", "failed").in("recipient", recips).limit(10000),
-    admin.from("email_sends").select("id, html").in("id", open.slice(0, 500).map((f) => f.id)),
-    admin.from("profiles").select("id, email").in("email", recips),
+    allRowsIn(recips, (c) => admin.from("email_sends").select("recipient, subject").eq("status", "failed").in("recipient", c).order("id")),
+    allRowsIn(open.slice(0, 500).map((f) => f.id), (c) => admin.from("email_sends").select("id, html").in("id", c).order("id")),
+    allRowsIn(recips, (c) => admin.from("profiles").select("id, email").in("email", c).order("id")),
   ]);
   const key = (r: string, s: string) => `${r.toLowerCase()}|${s}`;
   const tries = new Map<string, number>();

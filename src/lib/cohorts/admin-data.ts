@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import type { CohortRow } from "./access";
 import type { CourseCohortLite } from "./rules";
 import { isTestCohort } from "@/lib/test-mode/rules";
+import { allRows, allRowsIn } from "@/lib/db/all-rows";
 
 export type CohortSummary = CohortRow & { members: number; lectures: number; detailsDone: number };
 
@@ -27,10 +28,10 @@ export async function loadCohortSummaries(): Promise<{ cohorts: CohortSummary[];
   const admin = createAdminClient();
   const [{ data: cohorts, error }, { data: allMembers }, { data: links }, { data: details }, { data: students }] = await Promise.all([
     admin.from("cohorts").select("id, name, course_id, starts_on, ends_on, status, created_at").order("created_at", { ascending: true }),
-    admin.from("cohort_members").select("cohort_id, user_id").limit(20000),
-    admin.from("lesson_cohorts").select("cohort_id").limit(20000),
-    admin.from("student_details").select("user_id, confirmed_at").limit(20000),
-    admin.from("profiles").select("id, email, is_test").eq("role", "student").limit(20000),
+    allRows(() => admin.from("cohort_members").select("cohort_id, user_id").order("cohort_id").order("user_id")),
+    allRows(() => admin.from("lesson_cohorts").select("cohort_id").order("lesson_id").order("cohort_id")),
+    allRows(() => admin.from("student_details").select("user_id, confirmed_at").order("user_id")),
+    allRows(() => admin.from("profiles").select("id, email, is_test").eq("role", "student").order("id")),
   ]);
   if (error) return { cohorts: [], unassigned: 0, tablesMissing: true };
   const realCohorts = (cohorts ?? []).filter((c) => !isTestCohort(c));
@@ -56,11 +57,7 @@ export async function loadCohortSummaries(): Promise<{ cohorts: CohortSummary[];
 /** All lectures, newest course last, in teaching order. */
 export async function loadAllLessons(): Promise<LessonLite[]> {
   const admin = createAdminClient();
-  const { data } = await admin
-    .from("lessons")
-    .select("id, title, week, order_index, status, course_id, courses(title)")
-    .order("order_index", { ascending: true })
-    .limit(2000);
+  const { data } = await allRows(() => admin.from("lessons").select("id, title, week, order_index, status, course_id, courses(title)").order("order_index", { ascending: true }).order("id"));
   return (data ?? []).map((l) => {
     const c = (Array.isArray(l.courses) ? l.courses[0] : l.courses) as { title?: string } | null;
     return {
@@ -81,19 +78,20 @@ export async function loadCohort(id: string) {
   const { data: cohort } = await admin.from("cohorts").select("id, name, course_id, starts_on, ends_on, status, created_at").eq("id", id).maybeSingle();
   if (!cohort) return null;
   const [{ data: members }, { data: links }] = await Promise.all([
-    admin.from("cohort_members").select("user_id, added_at").eq("cohort_id", id).limit(5000),
-    admin.from("lesson_cohorts").select("lesson_id").eq("cohort_id", id).limit(5000),
+    allRows(() => admin.from("cohort_members").select("user_id, added_at").eq("cohort_id", id).order("user_id")),
+    allRows(() => admin.from("lesson_cohorts").select("lesson_id").eq("cohort_id", id).order("lesson_id")),
   ]);
   const ids = (members ?? []).map((m) => m.user_id as string);
   const emptyRes = { data: [] as Record<string, unknown>[] };
   const [{ data: profiles }, { data: details }] = ids.length
     ? await Promise.all([
-        admin.from("profiles").select("id, email, name, scope, status, active_session_token, is_test").in("id", ids),
-        admin.from("student_details").select("user_id, confirmed_at").in("user_id", ids),
+        // In batches: a whole cohort's ids do not fit in one request address.
+        allRowsIn(ids, (c) => admin.from("profiles").select("id, email, name, scope, status, active_session_token, is_test").in("id", c).order("id")),
+        allRowsIn(ids, (c) => admin.from("student_details").select("user_id, confirmed_at").in("user_id", c).order("user_id")),
       ])
     : [emptyRes, emptyRes];
   const emails = (profiles ?? []).map((p) => String(p.email ?? ""));
-  const { data: invites } = emails.length ? await admin.from("credential_invites").select("email, setup_completed_at").in("email", emails) : emptyRes;
+  const { data: invites } = await allRowsIn(emails, (c) => admin.from("credential_invites").select("email, setup_completed_at").in("email", c).order("email"));
   const setUp = new Set((invites ?? []).filter((i) => i.setup_completed_at).map((i) => String(i.email)));
   const done = new Set((details ?? []).filter((d) => d.confirmed_at).map((d) => String(d.user_id)));
   const byId = new Map((profiles ?? []).map((p) => [String(p.id), p]));
@@ -154,13 +152,11 @@ export const loadCourseCohorts = cache(async (courseId: string): Promise<CourseC
   const admin = createAdminClient();
   const [cohortsRes, { data: lessons }] = await Promise.all([
     admin.from("cohorts").select("id, name, status, course_id, created_at").order("created_at", { ascending: true }),
-    admin.from("lessons").select("id").eq("course_id", courseId).limit(2000),
+    allRows(() => admin.from("lessons").select("id").eq("course_id", courseId).order("id")),
   ]);
   if (cohortsRes.error) return { ready: false, cohorts: [], links: new Map() };
   const lessonIds = (lessons ?? []).map((l) => l.id as string);
-  const { data: shared } = lessonIds.length
-    ? await admin.from("lesson_cohorts").select("lesson_id, cohort_id").in("lesson_id", lessonIds.slice(0, 1000)).limit(20000)
-    : { data: [] as { lesson_id: string; cohort_id: string }[] };
+  const { data: shared } = await allRowsIn(lessonIds, (c) => admin.from("lesson_cohorts").select("lesson_id, cohort_id").in("lesson_id", c).order("lesson_id").order("cohort_id"));
   const sharing = new Set((shared ?? []).map((s) => s.cohort_id as string));
   const rows = (cohortsRes.data ?? []).filter((c) => !isTestCohort(c) && (c.course_id === courseId || sharing.has(c.id as string)));
   const ids = new Set(rows.map((c) => c.id as string));

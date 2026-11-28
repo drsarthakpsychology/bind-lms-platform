@@ -11,6 +11,7 @@ import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { AdminPage, Notice } from "../_v2/kit";
 import { isTestCohort } from "@/lib/test-mode/rules";
+import { allRows } from "@/lib/db/all-rows";
 
 export const metadata: Metadata = { title: "Access" };
 export const dynamic = "force-dynamic";
@@ -34,9 +35,9 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const admin = createAdminClient();
   const [{ data: profiles }, cohortsRes, membersRes, blocks] = await Promise.all([
-    admin.from("profiles").select("id, email, name, scope, status, is_test").eq("role", "student").order("email").limit(5000),
+    allRows(() => admin.from("profiles").select("id, email, name, scope, status, is_test").eq("role", "student").order("email").order("id")),
     admin.from("cohorts").select("id, name, course_id, status").order("created_at"),
-    admin.from("cohort_members").select("cohort_id, user_id").limit(50000),
+    allRows(() => admin.from("cohort_members").select("cohort_id, user_id").order("cohort_id").order("user_id")),
     loadAllBlocks(),
   ]);
   const cohorts = cohortsRes.error ? [] : (cohortsRes.data ?? []).filter((c) => !isTestCohort(c)).map((c) => ({ id: c.id as string, name: c.name as string, courseId: (c.course_id as string | null) ?? null }));

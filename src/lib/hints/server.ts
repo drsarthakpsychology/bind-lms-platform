@@ -14,6 +14,7 @@ import * as core from "./engine";
 import type { HintDb, HintStatus } from "./engine";
 import { ALL_QUESTS_XP, allDone, isGameSource, QUEST_XP, questProgress, questsFor, type QuestView } from "./quests";
 import type { HintRow, Pool } from "./rules";
+import { allRows } from "@/lib/db/all-rows";
 
 export type { HintStatus } from "./engine";
 
@@ -35,7 +36,8 @@ function insertResult(error: PgErr): core.Insert {
 const supabaseDb: HintDb = {
   async readHints(userId) {
     try {
-      const { data, error } = await db().from("hint_ledger").select("day, pool, delta, slot, item, step").eq("user_id", userId).order("created_at", { ascending: false }).limit(5000);
+      const c = db();
+      const { data, error } = await allRows(() => c.from("hint_ledger").select("day, pool, delta, slot, item, step").eq("user_id", userId).order("created_at", { ascending: false }).order("id"));
       if (error) return isMissing(error) ? "missing" : "error";
       return {
         rows: (data ?? []).map((r) => ({
@@ -61,7 +63,8 @@ const supabaseDb: HintDb = {
   },
   async readLedgerHints(userId) {
     try {
-      const { data, error } = await db().from("xp_ledger").select("source, ref, created_at").eq("user_id", userId).in("source", ["hint:slot", "hint:item"]).limit(5000);
+      const c = db();
+      const { data, error } = await allRows(() => c.from("xp_ledger").select("source, ref, created_at").eq("user_id", userId).in("source", ["hint:slot", "hint:item"]).order("id"));
       if (error) return isMissing(error) ? "missing" : "error";
       return (data ?? []).map((r) => ({ source: String(r.source), ref: String(r.ref ?? ""), day: istToday(new Date(String(r.created_at))) }));
     } catch {

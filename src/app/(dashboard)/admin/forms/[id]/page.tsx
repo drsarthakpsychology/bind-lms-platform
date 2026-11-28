@@ -28,9 +28,16 @@ export default async function FormResponsesPage({ params, searchParams }: { para
   if (!me) redirect("/dashboard");
   const { id } = await params;
   const admin = createAdminClient();
-  const form = await loadForm(admin, id);
+  // Read together, not one after another: the form, its answers, and (new
+  // design) the emailed marks, email allowance and who is enrolled.
+  const v2P = readFlags().then((flags) => uiV2For(flags, me.role));
+  const extrasP = v2P.then((v2) =>
+    v2 ? Promise.all([loadFormEmailed(admin, id), emailAllowance(admin), enrolledEmails(admin).catch(() => new Set<string>())]) : null,
+  );
+  // An unhandled rejection must not crash the request if the form is missing.
+  extrasP.catch(() => {});
+  const [form, subs] = await Promise.all([loadForm(admin, id), loadSubmissions(admin, id)]);
   if (!form) notFound();
-  const subs = await loadSubmissions(admin, id);
   const canEdit = isSuperAdmin(me);
 
   const columns = answerColumns(form.fields, subs.map((s) => s.responses));
@@ -47,8 +54,9 @@ export default async function FormResponsesPage({ params, searchParams }: { para
   }));
 
   const tableColumns = columns.map((c) => ({ ...c, inTable: !hidden.has(c.key) }));
-  if (uiV2For(await readFlags(), me.role)) {
-    const [emailed, allowance, enrolled] = await Promise.all([loadFormEmailed(admin, id), emailAllowance(admin), enrolledEmails(admin).catch(() => new Set<string>())]);
+  const extras = await extrasP;
+  if (extras) {
+    const [emailed, allowance, enrolled] = extras;
     return (
       <ResponsesV2
         form={{ id: form.id, title: form.title, url: formUrl(form.slug), isActive: form.isActive }}

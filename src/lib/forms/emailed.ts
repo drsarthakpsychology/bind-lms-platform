@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { allRows } from "@/lib/db/all-rows";
 
 /**
  * Which respondents of a form have been emailed from it, read back from the
@@ -27,7 +28,7 @@ export function foldEmailed(rows: Array<{ recipient: string | null; status: stri
 }
 
 export async function loadFormEmailed(admin: SupabaseClient, formId: string): Promise<{ marks: Record<string, EmailedMark>; waiting: number }> {
-  const { data, error } = await admin.from("email_sends").select("recipient, status, sent_at, created_at").eq("template_id", formTemplateId(formId)).limit(20000);
+  const { data, error } = await allRows(() => admin.from("email_sends").select("recipient, status, sent_at, created_at").eq("template_id", formTemplateId(formId)).order("id"));
   if (error) return { marks: {}, waiting: 0 };
   const marks = foldEmailed(data ?? []);
   return { marks, waiting: Object.values(marks).reduce((n, m) => n + m.waiting, 0) };

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/server";
+import { allRows } from "@/lib/db/all-rows";
 import { requestMemo } from "@/lib/app-api/context";
 import { loadActivity } from "@/lib/analytics/activity";
 import { isHiddenAccount } from "@/lib/people/hidden";
@@ -54,16 +55,16 @@ async function readRoster(): Promise<Roster> {
   const admin = createAdminClient();
   const [activity, profilesRes, cohortsRes, membersRes, linksRes, grantsRes, invitesRes, tokensRes, detailsRes, lessonsRes, failedRes] = await Promise.all([
     loadActivity(),
-    admin.from("profiles").select("id, email, name, role, roll_number, mobile_number, scope, status, block_reason, expires_at, active_session_token, is_test, created_at").eq("role", "student").limit(5000),
+    allRows(() => admin.from("profiles").select("id, email, name, role, roll_number, mobile_number, scope, status, block_reason, expires_at, active_session_token, is_test, created_at").eq("role", "student").order("id")),
     admin.from("cohorts").select("id, name, status, course_id, starts_on, ends_on").order("created_at", { ascending: true }),
-    admin.from("cohort_members").select("cohort_id, user_id").limit(20000),
-    admin.from("lesson_cohorts").select("cohort_id, lesson_id").limit(50000),
-    admin.from("lesson_grants").select("user_id, lesson_id").limit(20000),
-    admin.from("credential_invites").select("email, status, setup_completed_at, created_at").order("created_at", { ascending: false }).limit(20000),
-    admin.from("account_setup_tokens").select("user_id, email, expires_at, used_at, revoked_at, created_at").order("created_at", { ascending: false }).limit(20000),
-    admin.from("student_details").select("user_id, confirmed_at").limit(20000),
-    admin.from("lessons").select("id, status").limit(5000),
-    admin.from("email_sends").select("recipient, status, created_at").eq("status", "failed").gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).limit(5000),
+    allRows(() => admin.from("cohort_members").select("cohort_id, user_id").order("cohort_id").order("user_id")),
+    allRows(() => admin.from("lesson_cohorts").select("cohort_id, lesson_id").order("lesson_id").order("cohort_id")),
+    allRows(() => admin.from("lesson_grants").select("user_id, lesson_id").order("lesson_id").order("user_id")),
+    allRows(() => admin.from("credential_invites").select("email, status, setup_completed_at, created_at").order("created_at", { ascending: false }).order("id")),
+    allRows(() => admin.from("account_setup_tokens").select("user_id, email, expires_at, used_at, revoked_at, created_at").order("created_at", { ascending: false }).order("id")),
+    allRows(() => admin.from("student_details").select("user_id, confirmed_at").order("user_id")),
+    allRows(() => admin.from("lessons").select("id, status").order("id")),
+    allRows(() => admin.from("email_sends").select("recipient, status, created_at").eq("status", "failed").gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("id")),
   ]);
 
   const act = new Map(activity.rows.map((r) => [r.id, r]));

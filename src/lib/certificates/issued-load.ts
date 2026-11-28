@@ -4,6 +4,7 @@ import { loadRoster } from "@/lib/people/roster-data";
 import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { isStudioRecord, LEGACY_COLS, recordKind, recordTitle, STUDIO_COLS, type CredentialRecord } from "./server";
 import type { IssuedRow } from "./issued";
+import { allRows } from "@/lib/db/all-rows";
 
 /**
  * Everything given (certificates and badges) as Issued rows, newest first,
@@ -18,8 +19,9 @@ export async function loadIssued(admin: SupabaseClient): Promise<{
   people: Map<string, { id: string; name: string }>;
   waiting: number;
 }> {
-  const full = await admin.from("credentials").select(STUDIO_COLS).order("created_at", { ascending: false }).limit(3000);
-  const read = full.error ? await admin.from("credentials").select(LEGACY_COLS).order("created_at", { ascending: false }).limit(3000) : full;
+  // Every issued credential, newest first, page by page (one read stops at 1000).
+  const full = await allRows(() => admin.from("credentials").select(STUDIO_COLS).order("created_at", { ascending: false }).order("id"));
+  const read = full.error ? await allRows(() => admin.from("credentials").select(LEGACY_COLS).order("created_at", { ascending: false }).order("id")) : full;
   const [roster, queueRes] = await Promise.all([loadRoster(), admin.from("certificate_email_queue").select("id", { count: "exact", head: true }).eq("status", "queued")]);
 
   const people = new Map(roster.rows.map((r) => [r.id, r]));

@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { CoursesListV2 } from "../_v2/courses";
+import { allRows } from "@/lib/db/all-rows";
 
 export default async function CoursesPage() {
   // Defence in depth: layouts don't re-render on every navigation, so the page
@@ -23,7 +24,7 @@ export default async function CoursesPage() {
 
   const [{ data: courses }, { data: allLessons }] = await Promise.all([
     supabase.from("courses").select("id, title, is_published").order("title", { ascending: true }),
-    supabase.from("lessons").select("course_id").limit(5000),
+    allRows(() => supabase.from("lessons").select("course_id").order("id")),
   ]);
 
   const lessonCounts = new Map<string, number>();

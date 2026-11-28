@@ -2,6 +2,7 @@ import "server-only";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { isRemovedAccount } from "@/lib/people/removal-rules";
 import { createAdminClient } from "@/lib/supabase/server";
+import { allRows } from "@/lib/db/all-rows";
 import { addDays, istToday, levelFor, liveStreak, normalise } from "./engine";
 import { domainMastery } from "./adaptive";
 import { loadCohortMap } from "@/lib/standing/cohort-map";
@@ -33,20 +34,54 @@ export function displayName(name: string | null | undefined, email: string): str
   return base.replace(/\b\w/g, (m) => m.toUpperCase()) || "Student";
 }
 
-/** Everyone's Learn progress, ranked by this week's XP, then total XP. */
+/**
+ * Only the parts of the learn state the board uses (not the whole JSON with
+ * every lesson, card and note), named so `slimState` can put them back.
+ */
+const BOARD_COLS = "user_id, xp, s_xp:state->xp, s_streak:state->streak, s_history:state->history, s_answered:state->answered, s_correct:state->correct, s_coach:state->coach";
+const slimState = (r: Record<string, unknown>) => ({ xp: r.s_xp, streak: r.s_streak, history: r.s_history, answered: r.s_answered, correct: r.s_correct, coach: r.s_coach });
+
+/** The board is the same for everyone, so it is read at most once a minute. */
+const BOARD_TTL_MS = 60_000;
+let boardCache: { at: number; rows: BoardRow[] } | null = null;
+let boardReading: Promise<BoardRow[]> | null = null;
+
+/** Tests only: forget the cached board. */
+export function resetBoardCache() {
+  boardCache = null;
+  boardReading = null;
+}
+
+/** Everyone's Learn progress, ranked by this week's XP, then total XP (cached for a minute). */
 export async function loadBoard(): Promise<BoardRow[]> {
+  if (boardCache && Date.now() - boardCache.at < BOARD_TTL_MS) return boardCache.rows;
+  // Requests that arrive while the board is being read share that read.
+  boardReading ??= readBoard()
+    .then((rows) => {
+      boardCache = { at: Date.now(), rows };
+      return rows;
+    })
+    .finally(() => {
+      boardReading = null;
+    });
+  return boardReading;
+}
+
+async function readBoard(): Promise<BoardRow[]> {
   const admin = createAdminClient();
-  const [{ data: rows }, { data: profiles }] = await Promise.all([
-    admin.from("learn_progress").select("user_id, xp, state").limit(2000),
-    admin.from("profiles").select("id, name, email, role, is_test, status, block_reason").eq("role", "student").limit(5000),
+  const [{ data: rows, error }, { data: profiles, error: pErr }] = await Promise.all([
+    allRows(() => admin.from("learn_progress").select(BOARD_COLS).order("user_id")),
+    allRows(() => admin.from("profiles").select("id, name, email, role, is_test, status, block_reason").eq("role", "student").order("id")),
   ]);
+  // A failed read must not be cached as "nobody on the board".
+  if (error || pErr) throw new Error(`leaderboard read failed: ${(error ?? pErr)?.message ?? ""}`);
   const today = istToday();
   const weekStart = addDays(today, -6);
   const prof = new Map((profiles ?? []).filter((p) => !isHiddenAccount(p) && !isRemovedAccount(p)).map((p) => [p.id as string, p]));
   return (rows ?? [])
     .filter((r) => prof.has(r.user_id as string))
     .map((r) => {
-      const st = normalise(r.state);
+      const st = normalise(slimState(r));
       const p = prof.get(r.user_id as string)!;
       const weekXp = Object.entries(st.history).reduce((a, [d, x]) => (d >= weekStart ? a + x : a), 0);
       const lvl = levelFor(st.xp);
