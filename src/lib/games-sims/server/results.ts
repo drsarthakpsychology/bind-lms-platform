@@ -16,7 +16,7 @@ import { recordAttempts } from "@/lib/learn/model/server";
 import type { Attempt } from "@/lib/learn/model/student";
 import { awardXp } from "@/lib/leagues/xp";
 import { istMidnightUtc } from "@/lib/leagues/week";
-import { cappedPay } from "../xp-cap";
+import { cappedPay, oncePay } from "../xp-cap";
 import { accuracyBoard, type AccuracyRow, type ResultRow } from "../boards";
 import { allRows } from "@/lib/db/all-rows";
 
@@ -69,6 +69,36 @@ export async function payXp(userId: string, game: string, amount: number, ref: s
   } catch {
     return 0;
   }
+}
+
+/**
+ * Like payXp, but for a ref that may pay only once ever (one case file per
+ * student). The ledger is checked first, so a second submit pays nothing
+ * even where the ledger's unique index is missing; the index still guards
+ * two submits that race.
+ */
+export async function payXpOnce(userId: string, game: string, amount: number, ref: string): Promise<number> {
+  if (!(Math.round(amount) > 0) || !ref) return 0;
+  const source = `games2:${game}`;
+  const key = `${game}:${ref}`;
+  try {
+    const [already, today] = await Promise.all([paidBefore(userId, source, key), paidToday(userId, source)]);
+    const xp = oncePay(already, today, amount);
+    if (!xp) return 0;
+    const r = await awardXp(userId, source, xp, key);
+    return r.ok && !r.duplicate ? xp : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** The ledger already holds this ref. If the check fails, treat it as paid (never pay twice). */
+async function paidBefore(userId: string, source: string, ref: string): Promise<boolean> {
+  const db = adminDb();
+  if (!db) return true;
+  const { data, error } = await db.from("xp_ledger").select("id").eq("user_id", userId).eq("source", source).eq("ref", ref.slice(0, 120)).limit(1);
+  if (error) return true;
+  return (data ?? []).length > 0;
 }
 
 /** XP this game already paid the student today (India time). */
