@@ -169,7 +169,7 @@ const BANDS: [number, number, keyof typeof FILL, string][] = [
   [0, 0.4, "d", "too low to help"],
   [0.4, 0.6, "n", "low; chosen for some"],
   [0.6, 1.0, "b", "usual target range"],
-  [1.0, 1.5, "a", "above range: tell team"],
+  [1.0, 1.5, "a", "above usual: tell team"],
   [1.5, 2.0, "c", "toxicity: urgent care"],
   [2.0, 2.5, "c", "severe: emergency 112"],
 ];
@@ -203,8 +203,9 @@ const lithiumBands: FigureDef = {
   ),
   labels: [
     L("low", "Below the usual range", BAR[0], LY(0.2), "Lithium may not protect against relapse. A low level is often a sign of missed doses; ask about it without blame."),
+    L("lowband", "Low range, by choice", BAR[0], LY(0.5), "Some older people are kept here on purpose, if the psychiatrist chooses this target."),
     L("target", "Usual target range", BAR[0], LY(0.8), "Most people are kept within this band; the psychiatrist chooses the exact target. The blood test is taken about 12 hours after the last dose, so a morning test after a night dose."),
-    L("above", "Above the usual range", BAR[0], LY(1.25), "Side effects such as worse tremor, thirst and loose stools become likely. Tell the psychiatrist the same day."),
+    L("above", "Above the usual range", BAR[0], LY(1.25), "Above the usual maintenance range. In a manic episode the psychiatrist may aim a little higher, up to about 1.2, for a short time. Otherwise side effects such as worse tremor, thirst and loose stools become likely. Tell the psychiatrist the same day, and always read a level against the prescriber's target and the local lab's range."),
     L("tox", "Toxicity likely", BAR[1], LY(1.75), "Coarse tremor, vomiting, diarrhoea, unsteady walking, slurred speech and confusion. This needs urgent medical care, not a wait for the next clinic."),
     L("severe", "Severe toxicity", BAR[1], LY(2.25), "Fits, drowsiness, kidney failure and heart rhythm problems: call emergency services (112) at once."),
     L("risk", "Toxicity can happen in range", BAR[1], LY(0.93), "Older people, vomiting or diarrhoea, not drinking enough in summer, and new painkillers such as ibuprofen, or some blood pressure tablets and water tablets, can tip a person into toxicity even at a usual level. Ask about new medicines and illness at every visit."),
@@ -215,7 +216,8 @@ const lithiumBands: FigureDef = {
 // Checked: blood counts weekly for the first 18 weeks, then every 2 weeks up to one year, then monthly (manufacturer and
 // UK monitoring schemes, followed by most Indian services); myocarditis risk mostly in the first 4 to 8 weeks; restart the
 // slow titration after more than 48 hours of missed doses; constipation can be life threatening at any time.
-const CW = (w: number) => (w <= 18 ? 46 + w * 6 : w <= 52 ? 154 + (w - 18) * 2.4 : Math.min(282, 236 + (w - 52) * 1.6));
+/** Weeks to x: the spacing between blood tests widens as the schedule slows (weekly, then every 2 weeks, then monthly). */
+const CW = (w: number) => (w <= 18 ? 46 + w * 5 : w <= 52 ? 136 + (w - 18) * 3.3 : Math.min(282, 248 + (w - 52) * 2.5));
 const LANE = (i: number) => 44 + i * 44;
 const clozMon: FigureDef = {
   id: "clozapine-monitoring",
@@ -231,7 +233,7 @@ const clozMon: FigureDef = {
       <T x={8} y={LANE(4) - 4} size={9} anchor="start" muted>weight</T>
       {Array.from({ length: 19 }, (_, w) => w).map((w) => <rect key={`a${w}`} x={CW(w) - 1.5} y={LANE(0)} width={3} height={18} className={FILL.e} />)}
       {Array.from({ length: 17 }, (_, i) => 20 + i * 2).map((w) => <rect key={`b${w}`} x={CW(w) - 1.5} y={LANE(0)} width={3} height={18} className={FILL.a} />)}
-      {[56, 60, 64, 68, 72, 76].map((w) => <rect key={`c${w}`} x={CW(w) - 1.5} y={LANE(0)} width={3} height={18} className={FILL.a} />)}
+      {[56, 60, 64].map((w) => <rect key={`c${w}`} x={CW(w) - 1.5} y={LANE(0)} width={3} height={18} className={FILL.a} />)}
       <rect x={CW(0)} y={LANE(1)} width={CW(8) - CW(0)} height={18} rx={3} className={`${FILL.c} stroke-foreground`} strokeWidth={1.2} />
       <path d={`M${CW(0)},${LANE(2) + 18} L${CW(3)},${LANE(2)} L${CW(3)},${LANE(2) + 18} Z`} className={`${FILL.b} stroke-foreground`} strokeWidth={1.2} />
       <rect x={CW(0)} y={LANE(3)} width={CW(80) - CW(0)} height={18} rx={3} className={`${FILL.d} stroke-foreground`} strokeWidth={1.2} />
@@ -245,7 +247,7 @@ const clozMon: FigureDef = {
       ))}
       <T x={CW(9)} y={LANE(0) - 5} size={9} muted>weekly</T>
       <T x={CW(35)} y={LANE(0) - 5} size={9} muted>every 2 weeks</T>
-      <T x={CW(66)} y={LANE(0) - 5} size={9} muted>monthly</T>
+      <T x={282} y={LANE(0) - 5} size={9} anchor="end" muted>monthly</T>
     </g>
   ),
   labels: [
@@ -260,7 +262,7 @@ const clozMon: FigureDef = {
 /* ---------- 6. alcohol withdrawal timeline ---------- */
 // Checked: onset of tremor and autonomic signs from about 6 hours; hallucinosis 12 to 48 hours; seizures 6 to 48 hours,
 // most around 24 hours; delirium tremens from 48 to 72 hours lasting up to several days; Wernicke encephalopathy at any time,
-// thiamine before glucose (NICE CG100; DSM-5-TR alcohol withdrawal).
+// thiamine with or before glucose (NICE CG100; DSM-5-TR alcohol withdrawal).
 const AX = (h: number) => 30 + h * 2.1;
 const AL = (i: number) => 36 + i * 40;
 function Lane({ i, from, to, tone, peak, open, dash }: { i: number; from: number; to: number; tone: keyof typeof FILL; peak?: number; open?: boolean; dash?: boolean }) {
@@ -291,7 +293,7 @@ const alcohol: FigureDef = {
           <T x={AX(h)} y={253} size={9} muted>{h === 0 ? "last drink" : `${h} h`}</T>
         </g>
       ))}
-      <T x={AX(96)} y={AL(1) + 14} size={9} muted>▲ = most common</T>
+      <T x={AX(96)} y={AL(1) + 14} size={9} muted>▼ = most common</T>
     </g>
   ),
   labels: [
@@ -299,7 +301,7 @@ const alcohol: FigureDef = {
     L("halluc", "Hallucinations, clear mind", AX(30), AL(1) + 10, "Usually seen or heard things, with the person otherwise alert and oriented. Different from delirium, where attention and orientation are lost."),
     L("fits", "Withdrawal fits", AX(15), AL(2) + 10, "Generalised fits, most often around the first day. Anyone with past withdrawal fits needs medical care before stopping."),
     L("dt", "Delirium tremens", AX(78), AL(3) + 10, "From about the second or third day: confusion, fluctuating attention, frightening visions, fever and a racing heart. A medical emergency; it can kill if untreated."),
-    L("wernicke", "Wernicke's: any time", AX(100), AL(4) + 10, "Confusion, unsteady walking and abnormal eye movements from low thiamine. Doctors give thiamine before any glucose. Untreated, it can leave lasting memory loss (Korsakoff syndrome)."),
+    L("wernicke", "Wernicke's: any time", AX(100), AL(4) + 10, "Confusion, unsteady walking and abnormal eye movements from low thiamine. Doctors give thiamine with or before glucose, never delaying glucose when sugar is low. Untreated, it can leave lasting memory loss (Korsakoff syndrome)."),
     L("plan", "Who acts", AX(0), 238, "Withdrawal is managed by the doctor with a rating scale and medicine. The psychologist's part: notice the timeline in the history, report signs early, and use the admission to build motivation for change."),
   ],
 };

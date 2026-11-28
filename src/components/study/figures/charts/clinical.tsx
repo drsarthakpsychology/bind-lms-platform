@@ -140,7 +140,7 @@ const risk: FigureDef = {
       <Box x={8} y={76} w={264} h={44} tone="a" text={["plan? intent? means at hand?", "past attempts? what keeps them going?"]} size={9.5} />
       <Arrow x1={74} y1={120} x2={74} y2={140} tone="grey" size={5} />
       <Arrow x1={206} y1={120} x2={206} y2={140} tone="grey" size={5} />
-      <Box x={8} y={142} w={128} h={50} tone="b" text={["thoughts, but no", "plan or intent"]} size={9.5} />
+      <Box x={8} y={142} w={128} h={50} tone="d" text={["thoughts, but no", "plan or intent"]} size={9.5} />
       <Box x={144} y={142} w={128} h={50} tone="c" text={["plan, intent, recent", "attempt or means"]} size={9.5} />
       <Arrow x1={74} y1={192} x2={74} y2={210} tone="grey" size={5} />
       <Arrow x1={206} y1={192} x2={206} y2={210} tone="grey" size={5} />
@@ -150,7 +150,7 @@ const risk: FigureDef = {
     </g>
   ),
   labels: [
-    L("ask", "Ask directly", 8, 25, "Use plain words, in the person's language. Asking about suicide does not put the idea in their head; most people feel relief at being asked."),
+    L("ask", "Ask directly", 8, 25, "Use plain words, in the person's language. Asking about suicide does not put the idea in their head; many people feel relief at being asked."),
     L("detail", "Weigh the details", 8, 98, "Plan, intent, access to means (pesticide, pills, a height), past attempts, recent losses, alcohol, hopelessness, and what stops them. Ask family separately too; their account may differ."),
     L("lower", "Thoughts without a plan", 8, 167, "Still serious. Agree a written safety plan: warning signs, things that help, people to call, how to make means safer. Tell the psychiatrist the same day."),
     L("higher", "Plan, intent or means", 272, 167, "Do not leave the person alone. Tell the psychiatrist now, even mid-session, and involve family to remove means. Confidentiality gives way when life is at risk."),
@@ -165,7 +165,7 @@ const risk: FigureDef = {
 const mhcaFlow: FigureDef = {
   id: "mhca-admission-pathways",
   title: "Mental Healthcare Act 2017: routes into hospital",
-  viewBox: "0 0 280 336",
+  viewBox: "0 0 280 410",
   summary: "The routes to admission under India's Mental Healthcare Act 2017: an adult who can decide, with support if needed, is admitted as an independent patient; an adult who cannot, with severe illness and recent risk, may be given supported admission for up to 30 days and then up to 90; minors and emergencies have their own rules.",
   art: (
     <g>
@@ -182,11 +182,13 @@ const mhcaFlow: FigureDef = {
       <Box x={146} y={178} w={126} h={40} tone="e" text={["supported, up to", "30 days"]} size={9.5} />
       <Arrow x1={210} y1={218} x2={210} y2={234} tone="grey" size={5} />
       <Box x={146} y={236} w={126} h={40} tone="e" text={["longer, up to", "90 days"]} size={9.5} />
-      <Box x={8} y={178} w={126} h={40} tone="d" dash text={["under 18: via a", "representative"]} size={9.5} />
-      <Box x={8} y={236} w={126} h={40} tone="d" dash text={["emergency: up to", "72 hours"]} size={9.5} />
-      <T x={140} y={300} size={9} muted>every route: rights explained in writing</T>
-      <T x={140} y={314} size={9} muted>advance directive and nominated</T>
-      <T x={140} y={327} size={9} muted>representative respected</T>
+      <Line x1={8} y1={290} x2={272} y2={290} tone="grey" dash w={1} />
+      <T x={8} y={306} size={9} anchor="start" muted bold>special routes</T>
+      <Box x={8} y={314} w={126} h={40} tone="d" dash text={["under 18: via a", "representative"]} size={9.5} />
+      <Box x={146} y={314} w={126} h={40} tone="d" dash text={["emergency: up to", "72 hours"]} size={9.5} />
+      <T x={140} y={374} size={9} muted>every route: rights explained in writing;</T>
+      <T x={140} y={388} size={9} muted>advance directive and nominated</T>
+      <T x={140} y={401} size={9} muted>representative respected</T>
     </g>
   ),
   labels: [
@@ -195,8 +197,8 @@ const mhcaFlow: FigureDef = {
     L("crit", "Criteria for supported admission", 272, 137, "Severe mental illness, plus recent threat or attempt of harm to self or others, or recent inability to care for self, and the person cannot make the decision even with support."),
     L("s89", "Supported, up to 30 days", 272, 198, "On assessment by a psychiatrist and a second professional, requested by the nominated representative. The Review Board is told within 3 days for a woman or a minor, 7 days for others (section 89)."),
     L("s90", "Beyond 30 days", 272, 256, "Needs two psychiatrists and Review Board approval, up to 90 days, then longer extensions with review (section 90)."),
-    L("minor", "Minors", 8, 198, "Admission of a person under 18 is applied for by the nominated representative, as a last resort, with a parent or guardian staying with them (section 87)."),
-    L("emerg", "Emergency treatment", 8, 256, "Any registered medical practitioner may treat for up to 72 hours to prevent death or serious harm, including taking the person to hospital. ECT is not allowed in an emergency (section 94)."),
+    L("minor", "Minors", 8, 334, "Admission of a person under 18 is applied for by the nominated representative, after examination by two professionals including a psychiatrist, as a last resort. The nominated representative or an attendant they appoint stays with the child, and the Review Board is told within 72 hours (section 87)."),
+    L("emerg", "Emergency treatment", 272, 334, "Any registered medical practitioner may treat for up to 72 hours to prevent death or serious harm, with the nominated representative's consent where available, including taking the person to hospital. ECT is not allowed in an emergency (section 94)."),
   ],
 };
 
@@ -269,7 +271,7 @@ const pdClusters: FigureDef = {
     L("b", "Cluster B", 145, 194, "Dramatic, emotional or erratic: disregard for others' rights (antisocial), unstable relationships, self-image and mood with self-harm (borderline), attention seeking (histrionic), grandiosity and need for admiration (narcissistic)."),
     L("c", "Cluster C", 286, 28, "Anxious or fearful: avoids people for fear of rejection (avoidant), needs others to decide and fears being alone (dependent), rigid perfectionism and control (obsessive-compulsive, which is not the same as OCD)."),
     L("bpd", "Borderline: ask about risk", 145, 92, "Self-harm and suicide attempts are common. Dialectical behaviour therapy and steady, predictable care help; diagnosis needs a long-standing pattern, not one crisis."),
-    L("icd", "Severity and traits", 4, 233, "ICD-11 drops the ten types for one personality disorder graded mild, moderate or severe, described by trait domains such as negative affectivity, detachment, dissociality, disinhibition and anankastia, with a borderline pattern option."),
+    L("icd", "Severity and traits", 4, 233, "ICD-11 drops the separate types for one personality disorder graded mild, moderate or severe, described by trait domains such as negative affectivity, detachment, dissociality, disinhibition and anankastia, with a borderline pattern option."),
     L("care", "Use with care", 286, 240, "These patterns start by early adulthood and show across settings. Avoid the diagnosis in teenagers mid-crisis, and never use it as a label for a 'difficult' patient."),
   ],
 };
@@ -313,10 +315,10 @@ const ddd: FigureDef = {
   ),
   labels: [
     L("del", "Delirium", PX(0.4), PY(0, DEL(0.4)), "Starts over hours or days and swings through the day, often worse at night. The core sign is poor attention. Always a medical emergency with a cause: infection, dehydration, medicines, alcohol withdrawal, low sugar or sodium."),
-    L("dem", "Dementia", PX(0.6), PY(1, DEM(0.6)), "Starts so slowly that families date it only roughly, and declines over years. Attention and alertness are kept until late; memory for recent events usually goes first."),
+    L("dem", "Dementia", PX(0.6), PY(1, DEM(0.6)), "Starts so slowly that families date it only roughly, and declines over years. Attention and alertness are kept until late, except in Lewy body dementia, where attention and alertness swing early, much like delirium. Memory for recent events usually goes first."),
     L("dep", "Depression in an older person", PX(0.55), PY(2, DEP(0.55)), "Develops over weeks, with low mood, poor sleep and slowness first. Answers are often 'I don't know' with little effort, and the person complains of poor memory. It improves with treatment, so it must not be missed."),
     L("overlap", "They overlap", 286, PANEL(1) + 44, "Delirium on top of dementia is very common, and depression can be the first sign of dementia. Ask the family exactly when and how fast things changed: the time course is the strongest clue."),
-    L("screen", "Test attention first", 286, PANEL(0) + 44, "Months of the year backwards or serial sevens. If attention fails, think delirium and tell the doctor the same day before any memory testing."),
+    L("screen", "Test attention first", 286, PANEL(0) + 44, "Months of the year backwards or serial sevens. If attention fails, think delirium and tell the doctor at once, before any memory testing."),
   ],
 };
 

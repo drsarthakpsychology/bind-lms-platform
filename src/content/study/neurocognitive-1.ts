@@ -97,11 +97,7 @@ Q: Which statement is correct?
 ## 1.2 Delirium in plain words [core][starting]
 **Delirium** is a sudden disturbance of the mind caused by something going wrong in the body. The brain, under strain, cannot keep attention steady. Families often say the person "suddenly became confused" or "isn't themselves".
 
-Delirium, dementia and depression side by side, so you can see how differently they unfold over time.
-
-:::widget figure
-{"id": "delirium-dementia-depression"}
-:::
+Delirium, dementia and depression are drawn side by side, over time, in section 2.6 of this module.
 
 
 ### What delirium looks like

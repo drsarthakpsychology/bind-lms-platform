@@ -875,11 +875,7 @@ Lithium is the **gold standard** for long-term bipolar treatment. It prevents bo
 {"id": "lithium-neuron"}
 :::
 
-Lithium has a narrow safe range: a little too low may not protect, a little too high is toxic. The psychiatrist sets the target and orders the blood tests. Your part is to know what each band means for the person in front of you, and to notice the signs and situations that push the level up: vomiting, diarrhoea, not drinking enough water in the summer heat, and new painkillers or blood pressure tablets.
-
-:::widget figure
-{"id": "lithium-levels"}
-:::
+Lithium has a narrow safe range: a little too low may not protect, a little too high is toxic. The psychiatrist sets the target and orders the blood tests. Your part is to know what each band means, and to notice the signs and situations that push the level up: vomiting, diarrhoea, not drinking enough water in the summer heat, and new painkillers or blood pressure tablets. The lithium level bands are drawn in **Mood stabilisers, anxiolytics and sleep medicines**, under lithium.
 
 
 ### Target levels
@@ -1141,7 +1137,7 @@ Q: Which patient has the BEST outlook in bipolar disorder?
 > Full recovery between episodes and adherence predict a good course.
 :::
 
-A life chart turns years of history into one picture. Draw mood across time, mark highs above the line and lows below it, and write medicines, life events and admissions on top. Read this example from left to right: the illness begins with depression, shows its bipolar nature after an antidepressant, and relapses soon after lithium is stopped. Drawing the chart with the person and family often makes the case for long-term treatment better than any explanation.
+A life chart turns years of history into one picture. Draw mood across time, mark highs above the line and lows below it, and write medicines, life events and admissions on top. Read this example from left to right: here the illness begins with depression (in India a first episode of mania is also common), shows its bipolar nature after an antidepressant, and relapses soon after lithium is stopped. Drawing the chart with the person and family often makes the case for long-term treatment better than any explanation.
 
 :::widget figure
 {"id": "life-chart-bipolar"}

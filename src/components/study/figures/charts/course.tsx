@@ -69,7 +69,7 @@ const bipolarLife: FigureDef = {
     </g>
   ),
   labels: [
-    L("first", "First episode: depression", BX(1.6), BY(-2.3), "In most people with bipolar disorder the first episode is depression, often in the late teens or twenties. Nothing yet marks it as bipolar, so always ask about past highs and family history of bipolar disorder."),
+    L("first", "First episode: depression", BX(1.6), BY(-2.3), "The first episode is often depression, usually in the late teens or twenties, though in India a first episode of mania is also common. When it is depression, nothing yet marks it as bipolar, so always ask about past highs and family history of bipolar disorder."),
     L("hypo", "Hypomania after an antidepressant", BX(3.6), BY(1.5), "A few days of more energy, less sleep and fast talk, without serious harm or psychosis. A switch like this on an antidepressant is a reason to raise a bipolar diagnosis with the psychiatrist."),
     L("mania", "Mania", BX(5.4), BY(2.7), "At least a week of high or irritable mood with big changes in sleep, speech, spending and judgement, often needing admission. One manic episode is enough for bipolar I disorder."),
     L("well", "Years of usual mood", BX(7), BY(0.05), "Between episodes most people return to their usual self. The aim of long-term treatment, psychoeducation and steady routines is to keep this stretch as long as possible."),
@@ -151,7 +151,7 @@ const scz: FigureDef = {
   labels: [
     L("premorbid", "Premorbid phase", SX(13), SY(0.84), "Childhood and early teens. Many people later diagnosed were a little quieter, clumsier or more alone than others, but nothing here predicts illness in any one child."),
     L("prodrome", "Prodrome", SX(18), SY(0.68), "Months to a few years of slow decline: falling marks, pulling away from friends, odd ideas, poor sleep and suspicion. Families often say 'he changed after Class 11'. Looking back, this is the start of the illness."),
-    L("dup", "Untreated psychosis", SX(20.75), SY(1) + 4, "The time from the first clear psychotic symptoms to treatment. A long untreated period is linked to a slower, less complete recovery, which is why early referral matters. In India it is often long because families first try faith healers."),
+    L("dup", "Untreated psychosis", SX(20.75), SY(1) + 4, "The time from the first clear psychotic symptoms to treatment. A long untreated period is linked to a slower, less complete recovery, which is why early referral matters. In India it is often long, partly because many families first seek help from faith or traditional healers. Ask about this without judgement; it tells you about the family's beliefs and their route to care."),
     L("acute", "Acute first episode", SX(21), SY(0.17), "Hallucinations, delusions and disorganised speech or behaviour. Functioning falls to its lowest. Ask about risk to self and others, and about command voices."),
     L("recovery", "Recovery with treatment", SX(25), SY(0.62), "Most people improve within weeks to months of starting treatment. Psychoeducation, family work and a return to study or work belong here, not only after full recovery."),
     L("relapse", "Relapse", SX(27.5), SY(0.26), "Stopping medicine, stress at home, high expressed emotion and cannabis or alcohol use are common triggers. Each relapse can leave functioning a little lower than before."),

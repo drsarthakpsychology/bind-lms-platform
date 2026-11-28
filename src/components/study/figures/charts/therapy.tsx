@@ -166,7 +166,7 @@ const panic: FigureDef = {
         const [cx, cy] = polar(PC.x, PC.y, PR + 26, a + 45);
         return <Arrow key={a} x1={x1} y1={y1} x2={x2} y2={y2} cx={cx} cy={cy} w={2} />;
       })}
-      <Box x={PC.x - 40} y={PC.y - 22} w={80} h={44} tone="n" dash text={["sits down,", "leaves, prays"]} size={9} />
+      <Box x={PC.x - 40} y={PC.y - 22} w={80} h={44} tone="n" dash text={["sits down,", "leaves, holds on"]} size={9} />
     </g>
   ),
   labels: [
@@ -212,7 +212,7 @@ const ocd: FigureDef = {
     L("back", "The urge comes back", OX(30), OY(8.3), "Relief does not last. The next doubt starts the loop again, and rituals take longer each time. Family members who answer reassurance questions are often pulled into it."),
     L("peak", "Exposure: stay with it", OX(16), OY(8.1), "In exposure and response prevention the person meets the fear on purpose, step by step, and does not do the ritual. Anxiety peaks, which is expected and safe."),
     L("falls", "Anxiety falls by itself", OX(46), OY(3.4), "Without the ritual, anxiety settles on its own. The person learns the feared outcome does not happen and that they can bear the feeling."),
-    L("later", "Lower each time", OX(10), OY(5.4), "With repeated practice the peak is lower and passes sooner. This is why homework between sessions matters more than the session itself."),
+    L("later", "Lower each time", OX(10), OY(5.4), "With repeated practice the peak is lower and passes sooner. This is why practice between sessions matters as much as the session itself."),
   ],
 };
 
@@ -289,7 +289,7 @@ const defences: FigureDef = {
   labels: [
     L("mature", "Mature", 28, DROW(0) + 26, "Feelings are faced and used well: a joke that eases tension, turning anger into sport or art, helping others, choosing to set a worry aside until later. Common in healthy adults."),
     L("neurotic", "Neurotic", 28, DROW(1) + 26, "Feelings are kept from awareness or moved elsewhere: forgetting a painful event, shouting at a younger brother after a scolding by the boss, being over-sweet to someone you resent. Common in everyone under stress."),
-    L("immature", "Immature", 28, DROW(2) + 26, "Feelings are put onto others or acted out: blaming others for one's own anger, sudden self-harm or fights, sulking instead of saying no. Splitting, seeing people as all good or all bad, belongs near here and is common in borderline personality."),
+    L("immature", "Immature", 28, DROW(2) + 26, "Feelings are put onto others or acted out: blaming others for one's own anger, acting on feelings at once, such as fights or other sudden harmful acts, sulking instead of saying no. Self-harm is first a sign of distress and risk; ask about it directly. Splitting, seeing people as all good or all bad, belongs near here and is common in borderline personality."),
     L("psychotic", "Psychotic", 274, DROW(3) + 26, "Reality itself is bent: denying an obvious fact, or turning an unbearable feeling into a fixed false belief. Seen in psychosis and in severe stress."),
     L("use", "How to use it", 274, DROW(2) + 26, "Notice the defence and the feeling it protects, not the person's 'level'. Name it gently, with an example from what the person said, and only once trust is built."),
   ],

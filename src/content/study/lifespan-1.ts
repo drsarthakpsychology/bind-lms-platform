@@ -483,11 +483,7 @@ Some reflexes are **permanent**: blinking, coughing, sneezing, gagging, yawning.
 }
 :::
 
-All four lanes on one timeline, from birth to five.
-
-:::widget figure
-{"id": "milestones-timeline"}
-:::
+All four lanes of milestones, with red flags, are drawn on one timeline in **Child and adolescent mental health**, section 1.2.
 
 
 ### The infant brain

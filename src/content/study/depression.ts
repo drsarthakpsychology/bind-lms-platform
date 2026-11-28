@@ -1141,11 +1141,7 @@ Q: In a formulation, "spends all day in bed avoiding friends" is best placed as 
 > Withdrawal keeps depression going, and points straight to behavioural activation.
 :::
 
-A filled-in example. Notice that the presenting problem includes the risk statement in the person's own words.
-
-:::widget figure
-{"id": "formulation-5ps"}
-:::
+A filled-in 5 Ps picture is in **Writing the case sheet and formulation**, section 3.1.
 
 
 # Part IV · Treating it
