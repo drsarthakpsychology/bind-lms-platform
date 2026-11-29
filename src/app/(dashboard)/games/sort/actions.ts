@@ -68,6 +68,12 @@ function itemAt(b: SortBoard, idx: number) {
   return b.groups[groupOf(idx)].items[idx % 4];
 }
 
+/** The skill topic: the disorder chapter's, or the board's own for boards that sort ideas (labelled groups). */
+function boardTopic(b: SortBoard): string {
+  const dx = diagnosisById(b.groups[0].dx);
+  return !b.groups[0].label && dx ? CHAPTERS[dx.chapter].topic : b.topic;
+}
+
 function reveal(b: SortBoard, perm: number[], solved: boolean, score: number): SortReveal {
   return {
     solved,
@@ -75,7 +81,7 @@ function reveal(b: SortBoard, perm: number[], solved: boolean, score: number): S
     tiles: perm.map((idx) => ({ text: itemAt(b, idx).text, group: groupOf(idx), why: itemAt(b, idx).why })),
     thresholds: b.groups.map((g) => g.threshold),
     module: b.module,
-    topic: CHAPTERS[diagnosisById(b.groups[0].dx)!.chapter].topic,
+    topic: boardTopic(b),
   };
 }
 
@@ -139,7 +145,7 @@ function viewOf(b: SortBoard, mode: "daily" | "practice", tier: Tier, perm: numb
     boardId: b.id,
     title: b.title,
     difficulty: b.difficulty,
-    groups: b.groups.map((g) => diagnosisById(g.dx)?.name ?? g.dx),
+    groups: b.groups.map((g) => g.label ?? diagnosisById(g.dx)?.name ?? g.dx),
     tiles: perm.map((idx) => itemAt(b, idx).text),
     thresholds: tier === "advanced" ? b.thresholds : null,
     triesUsed: row?.tries ?? 0,

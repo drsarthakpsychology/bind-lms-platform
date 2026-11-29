@@ -20,7 +20,7 @@ describe("criteria sort library", () => {
       expect(b.objective && b.objective.length > 15, b.id).toBe(true);
       expect(b.exams && b.exams.length > 0 && b.exams.every((e) => EXAMS.includes(e)), b.id).toBe(true);
       expect(STUDY_MODULES as readonly string[], b.id).toContain(b.module);
-      for (const g of b.groups) expect(diagnosisById(g.dx), `${b.id} ${g.dx}`).toBeTruthy();
+      for (const g of b.groups) expect(g.label ? g.label.length > 1 : diagnosisById(g.dx), `${b.id} ${g.dx}`).toBeTruthy();
     }
   });
 
