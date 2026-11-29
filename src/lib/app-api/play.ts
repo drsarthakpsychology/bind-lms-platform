@@ -44,7 +44,7 @@ export const PLAY: Record<string, PlayGame> = {
   mse: { gate: { path: "/games/mse", flag: "learn" }, actions: { deal: a(mse.dealMseRound, 1), tag: a(mse.tagMseFinding, 1) } },
   ward: {
     gate: { path: "/games/ward", flag: "learn" },
-    // A trailing `{ papers: true }` says the app shows the ward papers; older builds don't send it.
+    // A trailing papers flag says the app shows the ward papers; older builds do not send it.
     actions: {
       start: a(wardPapers(ward.startWardSolo), 2),
       resume: a(wardPapers(ward.resumeWardSolo), 2),
