@@ -12,7 +12,7 @@ Android). The owner reads results in plain English and is not a developer.
   fine. New SQL goes to `supabase/migrations_pending/<date>_<name>.sql` for the
   owner to paste.
 - Heavy checks only through the lock: `bash scripts/agents/gate.sh tsc`
-  (also `tsc-app`, `vitest <paths>`, `jest <paths>`, `eslint <paths>`). Never
+  (also `tsc-app`, `vitest <paths>`, `jest <paths>`, `eslint <paths>`, and `eslint-app` before merging app changes). Never
   run a full `next build`. Use `next dev --webpack` in worktrees (Turbopack
   breaks on the shared, symlinked packages).
 - Never weaken video protection or video quality.
