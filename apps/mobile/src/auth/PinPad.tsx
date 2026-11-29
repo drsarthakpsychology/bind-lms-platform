@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay
 
 import { T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Burst, curves, dur, springs, usePressScale } from "@/motion";
+import { Burst, curves, dur, shakeMove, shakeX, springs, stagger, usePressScale } from "@/motion";
 import { fonts, space, useTheme } from "@/theme";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"] as const;
@@ -29,7 +29,7 @@ export function PinPad({ value, onChange, onComplete, length = 4, shake = 0, dis
   const x = useSharedValue(0);
   React.useEffect(() => {
     if (!shake || reduce) return;
-    x.set(withSequence(withTiming(-12, { duration: 45 }), withTiming(12, { duration: 70 }), withTiming(-8, { duration: 60 }), withTiming(5, { duration: 55 }), withTiming(0, { duration: 50 })));
+    x.set(shakeX(shakeMove.reach.pin));
   }, [shake, reduce, x]);
   const dots = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
 
@@ -72,11 +72,11 @@ function Dot({ i, on, tone }: { i: number; on: boolean; tone: PinTone }) {
   const fill = useSharedValue(on ? 1 : 0);
   React.useEffect(() => {
     fill.set(reduce ? (on ? 1 : 0) : withTiming(on ? 1 : 0, { duration: on ? dur.micro : dur.state, easing: curves.out }));
-    if (on && !reduce) pop.set(withSequence(withTiming(1.3, { duration: 90 }), withSpring(1, springs.dot)));
+    if (on && !reduce) pop.set(withSequence(withTiming(1.3, { duration: dur.micro }), withSpring(1, springs.dot)));
   }, [on, reduce, pop, fill]);
   React.useEffect(() => {
     // The success wave: each dot jumps in turn.
-    if (tone === "success" && !reduce) pop.set(withDelay(i * 60, withSequence(withTiming(1.45, { duration: 110 }), withSpring(1, springs.wave))));
+    if (tone === "success" && !reduce) pop.set(withDelay(i * stagger.step * 1.5, withSequence(withTiming(1.45, { duration: dur.micro }), withSpring(1, springs.wave))));
   }, [tone, reduce, pop, i]);
   const anim = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
   const core = useAnimatedStyle(() => ({ opacity: fill.value, transform: [{ scale: 0.9 + fill.value * 0.1 }] }));

@@ -66,7 +66,8 @@ export type TProps = TextProps & {
 
 /**
  * All text in the app. Follows the phone's text size setting, up to 1.6x
- * (headings stop at 1.3x so a title cannot push the action off the screen).
+ * (headings stop at 1.3x so a title cannot push the action off the screen;
+ * long reading text, `v="reading"`, goes to 2x: it sits in a scrolling page).
  * Text wraps; it is never cut.
  */
 export function T({ v = "body", tone = "ink", num, center, style, maxFontSizeMultiplier, children, ...rest }: TProps) {
@@ -81,7 +82,7 @@ export function T({ v = "body", tone = "ink", num, center, style, maxFontSizeMul
   return (
     <Text
       accessibilityRole={v === "display" || v === "h1" || v === "h2" || v === "h3" ? "header" : undefined}
-      maxFontSizeMultiplier={maxFontSizeMultiplier ?? (big ? 1.3 : 1.6)}
+      maxFontSizeMultiplier={maxFontSizeMultiplier ?? (big ? 1.3 : v === "reading" ? 2 : 1.6)}
       {...rest}
       style={[base, sized, { color: toneColor(c, tone, area) }, num ? { fontVariant: ["tabular-nums"] } : null, center ? { textAlign: "center" } : null, style]}
     >

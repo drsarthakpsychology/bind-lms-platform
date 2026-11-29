@@ -45,13 +45,14 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   const offline = useOffline();
   const blocked = disabled || busy || (!!needsServer && offline);
   const hint = needsServer && offline ? "Needs the internet" : accessibilityHint;
-  const sunk = useAnimatedStyle(() => ({ transform: [{ scale: 1 - down.value * 0.03 }] }));
-  const faded = useAnimatedStyle(() => ({ opacity: 1 - down.value * 0.35, transform: [{ scale: 1 - down.value * 0.03 }] }));
+  // Reduce Motion: no shrink; the pill dims a little instead, so a press still shows.
+  const sunk = useAnimatedStyle(() => (reduce ? { opacity: 1 - down.value * 0.25 } : { transform: [{ scale: 1 - down.value * 0.03 }] }));
+  const faded = useAnimatedStyle(() => ({ opacity: 1 - down.value * 0.35, transform: [{ scale: reduce ? 1 : 1 - down.value * 0.03 }] }));
   const pressIn = () => {
-    down.value = reduce ? 1 : withTiming(1, { duration: dur.press, easing: ease });
+    down.set(reduce ? 1 : withTiming(1, { duration: dur.press, easing: ease }));
   };
   const pressOut = () => {
-    down.value = reduce ? 0 : withTiming(0, { duration: dur.press, easing: ease });
+    down.set(reduce ? 0 : withTiming(0, { duration: dur.press, easing: ease }));
   };
   // A button that sends something (it has a `busy` state) takes one press until the screen has
   // drawn again: a quick second tap lands before `busy` has drawn, and used to post a doubt or a

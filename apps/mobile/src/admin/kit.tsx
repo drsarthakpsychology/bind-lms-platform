@@ -265,7 +265,7 @@ export function OptionRow({ label, meta, on, onPress, testID }: { label: string;
     <Pressable
       testID={testID}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
+      accessibilityState={{ selected: on, checked: on }}
       accessibilityLabel={meta ? `${label}. ${meta}` : label}
       onPress={() => {
         haptic.select();
@@ -516,7 +516,7 @@ function Chip({ on, name, count, onPress, testID }: { on: boolean; name: string;
     <Pressable
       testID={testID}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
+      accessibilityState={{ selected: on, checked: on }}
       accessibilityLabel={count !== undefined ? `${name}, ${count}` : name}
       onPressIn={() => to(0.94)}
       onPressOut={() => to(1)}

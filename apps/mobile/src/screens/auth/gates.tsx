@@ -82,7 +82,7 @@ function GateExit() {
   const ease = Easing.bezier(0.23, 1, 0.32, 1);
   return {
     initialValues: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }] },
-    animations: { opacity: withTiming(0, { duration: 280, easing: ease }), transform: [{ translateY: withTiming(-24, { duration: 280, easing: ease }) }, { scale: withTiming(1.04, { duration: 280, easing: ease }) }] },
+    animations: { opacity: withTiming(0, { duration: dur.enter, easing: ease }), transform: [{ translateY: withTiming(-24, { duration: dur.enter, easing: ease }) }, { scale: withTiming(1.04, { duration: dur.enter, easing: ease }) }] },
   };
 }
 

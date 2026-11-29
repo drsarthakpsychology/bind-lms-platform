@@ -7,11 +7,11 @@
 import { Eye, EyeOff } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, TextInput, View, type TextInputProps } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import Svg from "react-native-svg";
 
 import { Flame, T } from "@/ds";
-import { curves, DrawInk, dur, springs, usePressScale } from "@/motion";
+import { curves, DrawInk, dur, shakeMove, shakeX, springs, usePressScale } from "@/motion";
 import { fonts, layout, space, type as scale, useTheme } from "@/theme";
 
 /** Moves a view side to side once when `n` changes (a wrong answer). */
@@ -20,7 +20,7 @@ export function useShake(n: number) {
   const x = useSharedValue(0);
   React.useEffect(() => {
     if (!n || reduce) return;
-    x.set(withSequence(withTiming(-9, { duration: 45 }), withTiming(9, { duration: 70 }), withTiming(-6, { duration: 60 }), withTiming(4, { duration: 55 }), withTiming(0, { duration: 50 })));
+    x.set(shakeX(shakeMove.reach.form));
   }, [n, reduce, x]);
   return useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
 }

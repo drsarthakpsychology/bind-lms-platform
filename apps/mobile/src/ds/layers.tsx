@@ -107,7 +107,7 @@ function LiveDot() {
   const v = useSharedValue(0);
   React.useEffect(() => {
     if (reduce) return;
-    v.set(withDelay(400, withRepeat(withSequence(withTiming(1, { duration: 800, easing: Easing.out(Easing.quad) }), withTiming(0, { duration: 0 })), 2, false)));
+    v.set(withDelay(400, withRepeat(withSequence(withTiming(1, { duration: dur.pulse, easing: curves.out }), withTiming(0, { duration: 0 })), 2, false)));
   }, [reduce, v]);
   const ring = useAnimatedStyle(() => ({ opacity: 0.35 * (1 - v.value), transform: [{ scale: 1 + v.value * 1.6 }] }));
   return (
@@ -236,7 +236,8 @@ export function Pebbles({ items }: { items: Pebble[] }) {
           <View style={[{ width: 60, height: 60, alignItems: "center", justifyContent: "center", backgroundColor: it.live ? c.lime : c.card }, pebbleShape(i)]}>
             <it.icon size={22} color={it.live ? c.onLime : c.ink} strokeWidth={1.9} />
           </View>
-          <T v="caption" numberOfLines={1} maxFontSizeMultiplier={1.25}>
+          {/* Two lines at most, centred: a longer label ("Hand-ins · 3") or large text wraps instead of being cut. */}
+          <T v="caption" center numberOfLines={2} maxFontSizeMultiplier={1.4} style={{ paddingHorizontal: 2 }}>
             {it.label}
           </T>
         </Press>
@@ -273,7 +274,7 @@ function OptionPill({ text, picked, checked, right, onPress, testID }: { text: s
     <Pressable
       testID={testID}
       accessibilityRole="radio"
-      accessibilityState={{ selected: picked, disabled: checked }}
+      accessibilityState={{ selected: picked, checked: picked, disabled: checked }}
       accessibilityLabel={state ? `${text}. ${state}` : text}
       disabled={checked}
       onPress={() => {
@@ -360,6 +361,7 @@ export function QuietEmpty({ title, body, action, art, testID }: { title: string
  */
 export function ResultSheet({ open, right, win, title, why, action, testID = "result" }: { open: boolean; right: boolean; /** A real win (a set finished, a first right answer on a weak topic): sparks fly from the tick, once. Not for every right answer. */ win?: boolean; /** "Yes, that fits" or "Not quite". */ title: string; why?: string | null; action: { label: string; onPress: () => void }; testID?: string }) {
   const c = useTheme();
+  const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
   const v = useSharedValue(open ? 1 : 0);
   const [shown, setShown] = React.useState(open);
@@ -372,11 +374,20 @@ export function ResultSheet({ open, right, win, title, why, action, testID = "re
       // Rises and settles on the sheet spring.
       v.set(reduce ? 1 : withSpring(1, springs.sheet));
     } else {
-      v.set(reduce ? 0 : withTiming(0, { duration: 220, easing: curves.out }, (done) => {
+      v.set(reduce ? 0 : withTiming(0, { duration: dur.settle, easing: curves.out }, (done) => {
         if (done) scheduleOnRN(setShown, false);
       }));
     }
   }, [open, right, reduce, v]);
+  // Read out as it lands (iPhone has no live regions): the verdict, then why.
+  React.useEffect(() => {
+    if (!open) return;
+    try {
+      AccessibilityInfo.announceForAccessibility?.(why ? `${title}. ${why}` : title);
+    } catch {
+      /* no screen reader bridge (tests, web) */
+    }
+  }, [open, title, why]);
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: `${(1 - v.value) * 105}%` }] }));
   // The celebration: after the sheet has landed, once per opening.
   const [fire, setFire] = React.useState(0);
@@ -387,7 +398,7 @@ export function ResultSheet({ open, right, win, title, why, action, testID = "re
   }, [open, right, win]);
   if (!shown) return null;
   return (
-    <Animated.View testID={testID} accessibilityLiveRegion="polite" accessibilityViewIsModal style={[{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: c.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: space[5], paddingHorizontal: layout.gutter, paddingBottom: space[5], gap: space[2], ...layerShadow(c) }, style]}>
+    <Animated.View testID={testID} accessibilityLiveRegion="polite" accessibilityViewIsModal style={[{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: c.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: space[5], paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right), paddingBottom: Math.max(space[5], insets.bottom + space[3]), gap: space[2], ...layerShadow(c) }, style]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
         {right ? (
           <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.right, alignItems: "center", justifyContent: "center" }}>
@@ -416,7 +427,7 @@ export function Flood({ on, tone = "lime", title, meta, action, origin = 0.82, t
   const v = useSharedValue(on ? 1 : 0);
   const [box, setBox] = React.useState({ w: 0, h: 0 });
   React.useEffect(() => {
-    v.set(on ? (reduce || low ? 1 : withTiming(1, { duration: 560, easing: curves.sheet })) : 0);
+    v.set(on ? (reduce || low ? 1 : withTiming(1, { duration: dur.flood, easing: curves.sheet })) : 0);
   }, [on, reduce, low, v]);
   const bg = tone === "lime" ? c.lime : c.field;
   const fg = tone === "lime" ? c.onLime : c.onField;
@@ -441,11 +452,11 @@ export function Flood({ on, tone = "lime", title, meta, action, origin = 0.82, t
           </T>
         ) : null}
         {action ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={action.label} onPress={action.onPress} style={{ marginTop: space[3], minHeight: layout.target, paddingHorizontal: space[5], borderRadius: 999, borderWidth: 1.5, borderColor: fg, justifyContent: "center" }}>
+          <Press accessibilityRole="button" accessibilityLabel={action.label} onPress={action.onPress} style={{ marginTop: space[3] }} innerStyle={{ minHeight: layout.target, paddingHorizontal: space[5], borderRadius: 999, borderWidth: 1.5, borderColor: fg, justifyContent: "center" }}>
             <T v="small" style={{ color: fg, fontFamily: fonts.bold }}>
               {action.label}
             </T>
-          </Pressable>
+          </Press>
         ) : null}
       </Animated.View>
     </View>
@@ -465,7 +476,7 @@ export function ChoicePebbles<V extends string>({ options, value, onChange, labe
   const c = useTheme();
   const reduce = useReducedMotion();
   const { low } = useMotionTier();
-  const move = reduce || low ? undefined : LinearTransition.duration(380).easing(curves.sheet);
+  const move = reduce || low ? undefined : LinearTransition.duration(dur.reflow).easing(curves.sheet);
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: "row", gap: 10, height }}>
       {options.map((o, i) => {
@@ -477,7 +488,7 @@ export function ChoicePebbles<V extends string>({ options, value, onChange, labe
             <Press
               testID={`${testID}-${o.id}`}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ selected: on, checked: on }}
               accessibilityLabel={`${o.word}. ${o.sub}`}
               feel="select"
               onPress={() => onChange(o.id)}
@@ -554,7 +565,7 @@ export function HoldButton({ label, tapLabel, onConfirm, disabled, testID = "hol
     setDown(false);
     if (tap || fired.current) return;
     cancelAnimation(v);
-    v.set(withTiming(0, { duration: 200, easing: curves.out }));
+    v.set(withTiming(0, { duration: dur.settle, easing: curves.out }));
   };
   return (
     <Pressable

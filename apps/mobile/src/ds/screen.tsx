@@ -1,4 +1,5 @@
 import { Bell, CloudOff, Search } from "lucide-react-native";
+import { useNavigation } from "expo-router";
 import * as React from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
@@ -85,7 +86,7 @@ export function OfflineLine() {
   if (!offline) return null;
   return (
     <View pointerEvents="none" style={{ alignItems: "center", paddingTop: space[2], paddingHorizontal: layout.gutter }}>
-      <Animated.View entering={reduce ? undefined : presets.rise(0)} testID="offline-line" accessibilityRole="alert" accessibilityLiveRegion="polite" accessibilityLabel="Offline. Showing what was saved on this phone." style={{ flexDirection: "row", alignItems: "center", gap: space[1], paddingVertical: 6, paddingHorizontal: space[3], borderRadius: 999, backgroundColor: c.band }}>
+      <Animated.View entering={reduce ? undefined : presets.rise(0)} exiting={reduce ? undefined : presets.out()} testID="offline-line" accessibilityRole="alert" accessibilityLiveRegion="polite" accessibilityLabel="Offline. Showing what was saved on this phone." style={{ flexDirection: "row", alignItems: "center", gap: space[1], paddingVertical: 6, paddingHorizontal: space[3], borderRadius: 999, backgroundColor: c.band }}>
         <CloudOff size={14} color={c.onBand} />
         <T v="caption" tone="onBand" maxFontSizeMultiplier={1.4}>
           Offline, showing saved
@@ -93,6 +94,24 @@ export function OfflineLine() {
       </Animated.View>
     </View>
   );
+}
+
+/**
+ * Pressing the tab you are already on scrolls its page back to the top (the
+ * tab bar sends "tabPress" every time). Jumps with Reduce Motion. Draws nothing.
+ */
+function TabPressTop({ target }: { target: React.RefObject<React.ComponentRef<typeof ScrollView> | null> }) {
+  const reduce = useReducedMotion();
+  const nav = useNavigation() as unknown as { addListener?: (name: string, fn: () => void) => unknown; isFocused?: () => boolean } | undefined;
+  React.useEffect(() => {
+    const off = nav?.addListener?.("tabPress", () => {
+      // The press that switches to this tab arrives before it is in front: leave its place alone.
+      if (nav.isFocused?.() === false) return;
+      target.current?.scrollTo({ y: 0, animated: !reduce });
+    });
+    return typeof off === "function" ? (off as () => void) : undefined;
+  }, [nav, reduce, target]);
+  return null;
 }
 
 export type ScreenProps = {
@@ -146,13 +165,23 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
   const [pulled, setPulled] = React.useState(false);
   const [hold, setHold] = React.useState(false);
   if (pulled && !hold && !refreshing) setPulled(false);
+  const holdTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(
+    () => () => {
+      if (holdTimer.current) clearTimeout(holdTimer.current);
+    },
+    [],
+  );
   const pull = React.useCallback(() => {
     if (!onRefresh) return;
     setPulled(true);
     setHold(true);
-    setTimeout(() => setHold(false), 500);
+    if (holdTimer.current) clearTimeout(holdTimer.current);
+    holdTimer.current = setTimeout(() => setHold(false), 500);
     onRefresh();
   }, [onRefresh]);
+  // A tab screen: pressing its tab again brings the page back to the top.
+  const scroller = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const spinning = pulled && (hold || refreshing);
   // The keyboard covers the bottom: lift the footer (a reply box) and shorten the list above it.
   const { ref: root, pad: kb, onLayout: kbLayout } = useKeyboardPad();
@@ -215,6 +244,7 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
   return (
     <AreaProvider area={area}>
       <Animated.View ref={root} onLayout={kbLayout} testID={testID} style={[{ flex: 1, backgroundColor: onField ? c.field : c.bg, paddingTop: safeTop ? insets.top : 0, paddingBottom: kb }, grow]}>
+        {tab && scroll ? <TabPressTop target={scroller} /> : null}
         {top}
         <OfflineLine />
         <View style={{ flex: 1 }}>
@@ -222,6 +252,7 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
           {onField ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "45%", backgroundColor: c.bg }} /> : null}
           {scroll ? (
             <ScrollView
+              ref={scroller}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
               contentInsetAdjustmentBehavior="automatic"

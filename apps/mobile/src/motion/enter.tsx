@@ -1,8 +1,8 @@
 import * as React from "react";
 import { Platform, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { FadeIn, FadeInDown, FadeOut, FadeOutUp, LinearTransition, useReducedMotion, withDelay, withSpring, withTiming, ZoomIn } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInDown, FadeOut, FadeOutUp, LinearTransition, useReducedMotion, withDelay, withSequence, withSpring, withTiming, ZoomIn } from "react-native-reanimated";
 
-import { curves, dur, shift, springs, stagger } from "./tokens";
+import { curves, dur, shakeMove, shift, springs, stagger } from "./tokens";
 
 /** Delay for the i-th item of a staggered group, capped so long lists never wait. */
 export function staggerDelay(i: number, base = 0): number {
@@ -73,7 +73,7 @@ export const presets = {
       "worklet";
       return {
         initialValues: { opacity: 0, transform: [{ translateY: 16 }] },
-        animations: { opacity: withTiming(1, { duration: 120, easing: curves.out }), transform: [{ translateY: withSpring(0, springs.smooth) }] },
+        animations: { opacity: withTiming(1, { duration: dur.press, easing: curves.out }), transform: [{ translateY: withSpring(0, springs.smooth) }] },
       };
     }),
   /**
@@ -83,7 +83,7 @@ export const presets = {
   head: (low = false) =>
     cached(`head${low}`, () => () => {
       "worklet";
-      const t = { duration: low ? dur.state : 220, easing: curves.out };
+      const t = { duration: low ? dur.state : dur.head, easing: curves.out };
       return low
         ? { initialValues: { opacity: 0 }, animations: { opacity: withTiming(1, t) } }
         : { initialValues: { opacity: 0, transform: [{ translateY: 10 }] }, animations: { opacity: withTiming(1, t), transform: [{ translateY: withTiming(0, t) }] } };
@@ -96,8 +96,8 @@ export const presets = {
   body: (low = false) =>
     cached(`body${low}`, () => () => {
       "worklet";
-      const t = { duration: low ? dur.state : 240, easing: curves.out };
-      const delay = low ? 40 : 70;
+      const t = { duration: low ? dur.state : dur.body, easing: curves.out };
+      const delay = low ? stagger.step : dur.bodyDelay;
       return low
         ? { initialValues: { opacity: 0 }, animations: { opacity: withDelay(delay, withTiming(1, t)) } }
         : {
@@ -135,6 +135,43 @@ export const presets = {
         ? { initialValues: { opacity: 0 }, animations: { opacity: withTiming(1, { duration: dur.state, easing: curves.out }) } }
         : { initialValues: { opacity: 0.6, transform: [{ translateY: 36 }] }, animations: { opacity: withTiming(1, { duration: 140, easing: curves.out }), transform: [{ translateY: withSpring(0, springs.layer) }] } };
     }),
+  /**
+   * Signature move, "settle": a card, tile or chip that has just been placed
+   * (dealt, dropped in a slot, sorted) lands a touch large and settles to size
+   * on the bouncy spring, readable from the first frame. For games and
+   * practice surfaces; one per surface.
+   */
+  settle: (delay = 0) =>
+    cached(`settle${delay}`, () => () => {
+      "worklet";
+      return {
+        initialValues: { opacity: 0.4, transform: [{ scale: 1.06 }] },
+        animations: { opacity: withDelay(delay, withTiming(1, { duration: dur.press, easing: curves.out })), transform: [{ scale: withDelay(delay, withSpring(1, springs.bouncy)) }] },
+      };
+    }),
+  /**
+   * Signature move, "drop": a piece falls the last 14px into its place and
+   * settles with a small bounce (a tile into a bin, a card onto a pile).
+   */
+  drop: (delay = 0) =>
+    cached(`drop${delay}`, () => () => {
+      "worklet";
+      return {
+        initialValues: { opacity: 0, transform: [{ translateY: -shift.drop }] },
+        animations: { opacity: withDelay(delay, withTiming(1, { duration: dur.press, easing: curves.out })), transform: [{ translateY: withDelay(delay, withSpring(0, springs.bouncy)) }] },
+      };
+    }),
+  /**
+   * Signature move, "reveal": something that was hidden is shown (the answer,
+   * the diagnosis, the next clue): it fades in and rises 6px, 260ms, no spring.
+   * Calm on purpose, so it can sit inside a case.
+   */
+  reveal: (delay = 0) =>
+    cached(`reveal${delay}`, () => () => {
+      "worklet";
+      const t = { duration: dur.enter, easing: curves.out };
+      return { initialValues: { opacity: 0, transform: [{ translateY: shift.reveal }] }, animations: { opacity: withDelay(delay, withTiming(1, t)), transform: [{ translateY: withDelay(delay, withTiming(0, t)) }] } };
+    }),
   /** A toast rising in from the bottom edge: 12px and a fade, 180ms. */
   toast: () =>
     cached("toast", () => () => {
@@ -150,6 +187,15 @@ export const presets = {
       return { initialValues: { opacity: 1, transform: [{ translateY: 0 }] }, animations: { opacity: withTiming(0, t), transform: [{ translateY: withTiming(shift.toast, t) }] } };
     }),
 } as const;
+
+/**
+ * The one "no" shake as an animation value, for a shared value that drives
+ * `translateX`: `x.set(shakeX(shakeMove.reach.pin))`. Skip it under Reduce Motion
+ * (say what is wrong in words and colour instead).
+ */
+export function shakeX(reach: number = shakeMove.reach.form) {
+  return withSequence(...shakeMove.steps.map((k, i) => withTiming(Math.round(k * reach), { duration: shakeMove.ms[i] })));
+}
 
 /**
  * The entry animation for the i-th item, or nothing when motion is reduced.

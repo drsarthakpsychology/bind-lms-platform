@@ -149,7 +149,7 @@ export function Row({ title, meta, icon, trailing, onPress, chevron, unread, cur
       </View>
     );
   return (
-    <PressRow testID={testID} title={title} label={accessibilityLabel ?? (meta ? `${title}. ${meta}` : title)} current={!!current} onPress={onPress} base={base}>
+    <PressRow testID={testID} title={title} label={accessibilityLabel ?? `${unread ? "Unread. " : ""}${meta ? `${title}. ${meta}` : title}`} current={!!current} onPress={onPress} base={base}>
       {body}
     </PressRow>
   );
@@ -417,7 +417,7 @@ function Chip({ name, on, onPress, mark }: { name: string; on: boolean; onPress:
   const onFill = a.on ? a.onDeep : c.bg;
   const { style, handlers } = usePressScale(0.94);
   return (
-    <Pressable accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={name} onPress={onPress} {...handlers} style={{ minHeight: layout.target, justifyContent: "center", maxWidth: "100%" }}>
+    <Pressable accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={name} onPress={onPress} {...handlers} style={{ minHeight: layout.target, justifyContent: "center", maxWidth: "100%" }}>
       <Animated.View
         style={[
           {

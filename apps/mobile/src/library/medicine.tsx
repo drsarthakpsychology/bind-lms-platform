@@ -215,7 +215,7 @@ export function MedicinePageView({ page, jump }: { page: MedicinePage; jump?: st
         <View style={{ gap: space[4] }}>
           <View accessibilityRole="radiogroup" accessibilityLabel="How much detail" style={{ alignSelf: "flex-start", flexDirection: "row", backgroundColor: c.card, borderRadius: 26, padding: 4 }}>
             {(["student", "clinician"] as const).map((v) => (
-              <Pressable key={v} accessibilityRole="radio" accessibilityState={{ selected: view === v }} onPress={() => setView(v)} testID={`med-view-${v}`} style={{ minHeight: 44, paddingHorizontal: space[4], justifyContent: "center", borderRadius: 22, backgroundColor: view === v ? c.ink : "transparent" }}>
+              <Pressable key={v} accessibilityRole="radio" accessibilityState={{ selected: view === v, checked: view === v }} onPress={() => setView(v)} testID={`med-view-${v}`} style={{ minHeight: 44, paddingHorizontal: space[4], justifyContent: "center", borderRadius: 22, backgroundColor: view === v ? c.ink : "transparent" }}>
                 <T v="small" tone={view === v ? "onInk" : "ink"} style={{ fontFamily: fonts.semibold }}>
                   {v === "student" ? "Plain words" : "For clinicians"}
                 </T>
