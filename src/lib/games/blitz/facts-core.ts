@@ -1,0 +1,23 @@
+import { p, t, type BlitzFact } from "./facts";
+
+/**
+ * Fast facts for the core fields outside the clinic: biological, cognitive,
+ * developmental, social, personality, motivation and emotion, history and
+ * Indian psychology. Ids f:760 to f:859. No patient pictures, so they sit
+ * only in the bank for clients that can show pictures (see questions.ts).
+ */
+export const FACTS_CORE: BlitzFact[] = [
+  // Biological psychology
+  p("f:760", "neuroscience", 1, "Where does an action potential usually start?", ["Axon hillock", "Dendrite tip", "Synaptic cleft", "Myelin sheath"], 0, "The axon hillock has the most voltage gated sodium channels, so the spike starts there. Dendrites receive input, the cleft is the gap between cells and myelin insulates the axon.", "Action potential", "Name where a nerve impulse begins.", "basic"),
+  t("f:761", "neuroscience", 2, "A stronger stimulus makes each action potential bigger.", false, "False. Spikes are all or none. A stronger stimulus raises how often a neuron fires and how many neurons fire.", "All or none law", "Apply the all or none law.", "basic"),
+  p("f:762", "neuroscience", 2, "Which ion rushes into the neuron to cause depolarisation?", ["Potassium", "Chloride", "Sodium", "Calcium"], 2, "Sodium flows in through voltage gated channels and the inside turns positive. Potassium flowing out repolarises the cell; chloride entry inhibits; calcium triggers transmitter release at the terminal.", "Action potential", "Recall the ion behind depolarisation.", "basic"),
+  t("f:763", "neuroscience", 2, "Myelinated axons conduct faster because the impulse jumps from node to node.", true, "True. This is saltatory conduction: the spike is renewed only at the nodes of Ranvier, which saves time and energy.", "Saltatory conduction", "Explain why myelin speeds conduction.", "basic"),
+  p("f:764", "neuroscience", 3, "Serotonin neurons are mainly found in the", ["locus coeruleus", "substantia nigra", "nucleus basalis", "raphe nuclei"], 3, "The raphe nuclei of the brainstem make serotonin. The locus coeruleus makes noradrenaline, the substantia nigra dopamine and the nucleus basalis acetylcholine.", "Serotonin", "Match a transmitter to its source.", "all"),
+  p("f:765", "neuroscience", 3, "Fluent but meaningless speech with poor understanding points to damage in", ["Broca's area", "Wernicke's area", "the occipital lobe", "the cerebellum"], 1, "Wernicke's area in the left temporal lobe handles understanding. Broca's damage gives halting speech with fair understanding; the occipital lobe is vision and the cerebellum coordination.", "Aphasia", "Tell Wernicke's from Broca's aphasia.", "all"),
+  t("f:766", "neuroscience", 1, "The suprachiasmatic nucleus is the body's master clock.", true, "True. This small group of cells in the hypothalamus is reset each day by light reaching the eyes, and it times melatonin release.", "Circadian rhythm", "Name the master clock.", "basic"),
+  p("f:767", "neuroscience", 2, "Sleep spindles and K complexes mark which stage?", ["N1", "N2", "N3", "REM"], 1, "Spindles and K complexes are the signs of N2. N1 shows theta, N3 shows large delta waves and REM shows fast, low waves like waking.", "Sleep stages", "Read EEG signs of sleep stages.", "basic"),
+  p("f:768", "neuroscience", 3, "In the HPA axis, the pituitary releases", ["CRH", "cortisol", "ACTH", "adrenaline"], 2, "The hypothalamus sends CRH, the pituitary answers with ACTH, and ACTH makes the adrenal cortex release cortisol. Adrenaline comes from the adrenal medulla on the faster nerve route.", "HPA axis", "Order the hormones of the stress axis.", "all"),
+  t("f:769", "neuroscience", 4, "Antipsychotics can raise prolactin because dopamine normally holds prolactin back.", true, "True. Blocking D2 receptors on the tuberoinfundibular pathway removes that brake, which can cause missed periods, breast milk and low libido.", "Dopamine pathways", "Link D2 block to raised prolactin.", "core"),
+  t("f:770", "neuroscience", 3, "Lie detectors measure lying directly.", false, "False. A polygraph records arousal such as skin conductance, heart rate and breathing. Anxious honest people can look 'guilty' and calm liars can pass.", "Psychophysiology", "Know what a polygraph measures.", "basic"),
+  p("f:771", "neuroscience", 4, "In split brain patients, a word flashed to the left visual field usually", ["is read out at once", "cannot be named aloud", "is not seen at all", "is seen by both halves"], 1, "The left visual field goes to the right hemisphere, which usually cannot speak, and the cut corpus callosum stops it reaching the left. The left hand can still pick the object, so it was seen.", "Split brain", "Explain split brain findings.", "all"),
+];

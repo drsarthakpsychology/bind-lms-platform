@@ -14,7 +14,7 @@ describe("boards", () => {
       const dxs = new Set(b.groups.map((g) => g.dx));
       expect(dxs.size, b.id).toBe(4);
       for (const g of b.groups) {
-        expect(diagnosisById(g.dx), `${b.id} ${g.dx}`).toBeTruthy();
+        expect(g.label ? g.label.length > 1 : diagnosisById(g.dx), `${b.id} ${g.dx}`).toBeTruthy();
         expect(g.items).toHaveLength(4);
         for (const i of g.items) {
           expect(allTileIds.has(i.id)).toBe(false);

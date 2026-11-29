@@ -143,6 +143,10 @@ At rest, the inside of a neuron is slightly negative compared with the outside, 
 
 When enough excitatory signals arrive, the voltage rises to a **threshold** (about minus 55 millivolts). Then sodium channels snap open, sodium rushes in, and the inside briefly turns positive. This spike is the **action potential**. Potassium then flows out and the cell resets. For a brief moment afterwards (the **refractory period**) it cannot fire again.
 
+:::widget figure
+{"id": "action-potential"}
+:::
+
 :::widget neuron
 {
  "title": "Fire a neuron yourself",

@@ -1,6 +1,7 @@
 import { BOARDS_MORE } from "./boards-more";
 import { BOARDS_THIRD } from "./boards-third";
 import { BOARDS_CASES } from "./boards-cases";
+import { BOARDS_CORE } from "./boards-core";
 import { exams, type Exam, type ExamSet } from "../tags";
 
 /**
@@ -11,7 +12,12 @@ import { exams, type Exam, type ExamSet } from "../tags";
  */
 
 export type SortItem = { id: string; text: string; why: string };
-export type SortGroup = { dx: string; items: [SortItem, SortItem, SortItem, SortItem]; threshold: string | null };
+/**
+ * `dx` is a diagnosis id from ../diagnoses. Boards that sort ideas rather than
+ * disorders (theorist to theory, stage to age) give each group a plain `label`
+ * instead, and `dx` is then only a unique key on the board.
+ */
+export type SortGroup = { dx: string; label?: string; items: [SortItem, SortItem, SortItem, SortItem]; threshold: string | null };
 export type SortBoard = {
   id: string;
   title: string;
@@ -217,6 +223,7 @@ for (const b of BOARDS) {
   if (t && !b.objective) Object.assign(b, { objective: t[0], exams: exams(t[1]) });
 }
 BOARDS.push(...BOARDS_MORE, ...BOARDS_THIRD, ...BOARDS_CASES);
+BOARDS.push(...BOARDS_CORE);
 
 const BY_ID = new Map(BOARDS.map((b) => [b.id, b]));
 export function boardById(id: string): SortBoard | undefined {
