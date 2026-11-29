@@ -1,5 +1,6 @@
 import type { FigureDef } from "../types";
-import { Axes, FILL, L, Line, P, T } from "./kit";
+import { Arrow, Axes, Box, FILL, L, Line, P, T } from "./kit";
+import { fz } from "../text-size";
 
 /* Core psychology fields: the spike, stage ladders, attribution and emotion theories, and the five sheaths. */
 
@@ -36,4 +37,80 @@ const actionPotential: FigureDef = {
   ],
 };
 
-export const CORE_FIELD_CHARTS: FigureDef[] = [actionPotential];
+/* ---------- 2. Erikson's eight stages as a ladder ---------- */
+// Checked: Erikson (1950, 1963) eight psychosocial stages, their crises and basic virtues (hope, will, purpose, competence,
+// fidelity, love, care, wisdom); ages are approximate.
+const EROW = (i: number) => 14 + i * 38;
+const ERIKSON: [string, string, string, string, string][] = [
+  ["integrity", "65 on", "Integrity or despair", "Wisdom", "Looking back on life with acceptance rather than regret. Life review and reminiscence help here."],
+  ["generativity", "40 to 65", "Generativity or stagnation", "Care", "Giving to the next generation through children, work, mentoring or community; failing that, self-absorption."],
+  ["intimacy", "18 to 40", "Intimacy or isolation", "Love", "Forming close, committed bonds without losing one's identity."],
+  ["identity", "12 to 18", "Identity or role confusion", "Fidelity", "Working out who one is and where one is going: career, values, beliefs. Marcia's identity statuses grew from this stage."],
+  ["industry", "6 to 12", "Industry or inferiority", "Competence", "School years: pride in learning skills and finishing tasks, or a sense of being no good."],
+  ["initiative", "3 to 6", "Initiative or guilt", "Purpose", "Planning games and trying things; heavy scolding for trying leaves guilt."],
+  ["autonomy", "1 to 3", "Autonomy or shame and doubt", "Will", "Toilet training, feeding oneself, saying 'no': a sense of control over one's own body and choices."],
+  ["trust", "0 to 1", "Trust or mistrust", "Hope", "Reliable, warm care teaches the baby that the world is safe and needs will be met."],
+];
+const eriksonLadder: FigureDef = {
+  id: "erikson-ladder",
+  title: "Erikson's eight stages, from birth to old age",
+  viewBox: "0 0 280 320",
+  summary: "Erikson's psychosocial stages stacked from infancy at the bottom to old age at the top, each with its age, its crisis and the strength gained when it goes well.",
+  art: (
+    <g>
+      <Arrow x1={12} y1={308} x2={12} y2={16} tone="grey" size={6} />
+      <text x={8} y={160} textAnchor="middle" style={fz(9)} className="fill-muted-foreground" transform="rotate(-90 8 160)">age</text>
+      {ERIKSON.map(([id, age, crisis], i) => (
+        <g key={id}>
+          <Box x={24} y={EROW(i)} w={58} h={32} tone={i % 2 ? "a" : "b"} text={age} size={9.5} />
+          <Box x={88} y={EROW(i)} w={186} h={32} tone="n" text={crisis} size={10} />
+        </g>
+      ))}
+    </g>
+  ),
+  labels: ERIKSON.map(([id, , , virtue, about], i) => L(id, virtue, i % 2 ? 88 : 274, EROW(i) + 16, `Strength gained: ${virtue.toLowerCase()}. ${about}`)),
+};
+
+/* ---------- 3. Kohlberg's three levels and six stages ---------- */
+// Checked: Kohlberg (1958, 1981): preconventional (1 punishment and obedience, 2 instrumental exchange), conventional
+// (3 interpersonal conformity, 4 law and order), postconventional (5 social contract, 6 universal ethical principles).
+const KROW = (i: number) => 14 + i * 46;
+const KSTAGES: [string, string, string, string][] = [
+  ["s6", "6  universal principles", "Universal ethical principles", "Right is following self chosen principles of justice and dignity, even against the law. Very rare; later scoring dropped it."],
+  ["s5", "5  social contract", "Social contract", "Laws are agreements that serve people and can be changed when they fail to protect rights such as life."],
+  ["s4", "4  law and order", "Law and order", "Right is doing one's duty and keeping the rules so society holds together. Common in adults."],
+  ["s3", "3  good boy, good girl", "Interpersonal conformity", "Right is what pleases others and earns approval: being a 'good' son, daughter or friend."],
+  ["s2", "2  what's in it for me", "Self interest", "Right is a fair deal that serves one's own needs: 'you scratch my back, I scratch yours'."],
+  ["s1", "1  avoid punishment", "Punishment and obedience", "Right is whatever avoids punishment from people with power. Typical of young children."],
+];
+const KLEVELS: [string, string, keyof typeof FILL][] = [
+  ["postconv", "postconventional", "b"],
+  ["conv", "conventional", "a"],
+  ["preconv", "preconventional", "d"],
+];
+const kohlbergLadder: FigureDef = {
+  id: "kohlberg-ladder",
+  title: "Kohlberg's stages of moral reasoning",
+  viewBox: "0 0 280 290",
+  summary: "Kohlberg's six stages of moral reasoning in three levels: preconventional at the bottom, conventional in the middle and postconventional at the top.",
+  art: (
+    <g>
+      <Arrow x1={12} y1={282} x2={12} y2={16} tone="grey" size={6} />
+      <text x={8} y={150} textAnchor="middle" style={fz(9)} className="fill-muted-foreground" transform="rotate(-90 8 150)">more mature reasoning</text>
+      {KLEVELS.map(([id, name, tone], i) => (
+        <Box key={id} x={24} y={KROW(i * 2)} w={92} h={86} tone={tone} text={name} size={9.5} />
+      ))}
+      {KSTAGES.map(([id, text], i) => (
+        <Box key={id} x={122} y={KROW(i)} w={152} h={40} tone="n" text={text} size={9.5} />
+      ))}
+    </g>
+  ),
+  labels: [
+    ...KSTAGES.map(([id, , name, about], i) => L(id, name, 274, KROW(i) + 20, about)),
+    L("postconv", "Postconventional", 24, KROW(0) + 43, "Reasoning from principles that stand above any one society's rules. Reached by a minority of adults."),
+    L("conv", "Conventional", 24, KROW(2) + 43, "Reasoning from what family, group and society expect. Most teenagers and adults reason here."),
+    L("preconv", "Preconventional", 24, KROW(4) + 43, "Reasoning from rewards and punishments to oneself. Typical before about age 9."),
+  ],
+};
+
+export const CORE_FIELD_CHARTS: FigureDef[] = [actionPotential, eriksonLadder, kohlbergLadder];

@@ -850,6 +850,10 @@ Erik Erikson (1902 to 1994), a psychoanalyst trained by Anna Freud, extended Fre
 | 7 | Middle adulthood | **Generativity versus stagnation** | Care | Household, workmates |
 | 8 | Late adulthood | **Integrity versus despair** | Wisdom | Humankind |
 
+:::widget figure
+{"id": "erikson-ladder"}
+:::
+
 :::widget timeline
 {"prompt": "Put Erikson's eight psychosocial crises in the order they arise across life.", "events": [{"label": "Trust versus mistrust (hope)", "when": "0 to 1"}, {"label": "Autonomy versus shame and doubt (will)", "when": "1 to 3"}, {"label": "Initiative versus guilt (purpose)", "when": "3 to 6"}, {"label": "Industry versus inferiority (competence)", "when": "6 to 12"}, {"label": "Identity versus role confusion (fidelity)", "when": "12 to 18"}, {"label": "Intimacy versus isolation (love)", "when": "Young adult"}, {"label": "Generativity versus stagnation (care)", "when": "Middle adult"}, {"label": "Integrity versus despair (wisdom)", "when": "Late adult"}], "why": "Each crisis builds on the last. A child who never resolves trust, for example, meets later crises with less hope. Use the mnemonic for the virtues: Hope Will Push Children Forward; Love, Care, Wisdom."}
 :::
@@ -1076,6 +1080,10 @@ Between them is a transitional period. Peer interaction (between equals), more t
 
 ### Kohlberg: three levels, six stages
 Lawrence Kohlberg built on Piaget using dilemmas such as **Heinz** stealing a drug to save his dying wife. The **reasoning** given, not the answer, determines the stage.
+
+:::widget figure
+{"id": "kohlberg-ladder"}
+:::
 | Level | Stage | Basis of "right" |
 |---|---|---|
 | **Preconventional** (most children under 9) | 1. Punishment and obedience | Avoid punishment |
