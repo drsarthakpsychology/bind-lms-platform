@@ -818,6 +818,72 @@ const E: Record<string, Entry> = {
       "Choose between specific learning disorder, intellectual disability and ADHD.",
     ],
   ],
+  "dc-074": [
+    "Rohit, 21, an engineering student on holiday",
+    "They are coming to kill me.",
+    "Five days",
+    ["Scratched, muddy feet", "Whispers that the nurses are involved", "Turns to an empty corner as if someone spoke"],
+    [
+      "A new psychosis in a young man on holiday: think of substances first, and of the primary psychotic disorders.",
+      "It began in the third week of very heavy use of strong resin, after he was completely well; check the drug screen and the family history.",
+      "Choose between substance-induced psychotic disorder, brief psychotic disorder and schizophrenia.",
+    ],
+  ],
+  "dc-075": [
+    "Kunal, 16, in Class 11",
+    "He was a good boy, now it's the phone all day.",
+    "About fourteen months",
+    ["Pale with dark circles", "Keeps glancing at his phone", "Says his squad is waiting"],
+    [
+      "A teenager whose life has been taken over by a screen activity: think of the addictive behaviours.",
+      "His loss of control, giving it priority over school and sleep, and continuing despite harm, for over a year.",
+      "Choose between gaming disorder, major depressive disorder and social anxiety disorder.",
+    ],
+  ],
+  "dc-076": [
+    "Aman, 24, a gym trainer",
+    "I'm so thin, everyone laughs.",
+    "About four years",
+    ["Very muscular, in a long hoodie on a warm day", "Glances at his reflection", "Acne on his face and shoulders"],
+    [
+      "Distress about appearance that others do not share: think of the obsessive-compulsive related disorders and the eating disorders.",
+      "He wants to be bigger, not thinner, and checks and compares many times a day; ask about steroids and mood.",
+      "Choose between body dysmorphic disorder, anorexia nervosa and OCD.",
+    ],
+  ],
+  "dc-077": [
+    "Divya, 14, in Class 9",
+    "She pulls her hair.",
+    "About a year",
+    ["Wide hairband and a dupatta over her head", "Twists a strand, then pulls her hand away", "Stomach pain after meals"],
+    [
+      "A bald patch with no skin disease: think of the body-focused repetitive behaviours.",
+      "Tension before and relief after pulling, many attempts to stop, and swallowing the roots with stomach pain.",
+      "Choose between trichotillomania, OCD and non-suicidal self-injury.",
+    ],
+  ],
+  "dc-078": [
+    "Mrs Kulkarni, 66, a retired librarian",
+    "I saved them. They are my children.",
+    "About eight years",
+    ["Strong smell of urine at the door", "Names each dog as it appears", "Holds the door half closed"],
+    [
+      "A home taken over by animals she cannot part with: think of the obsessive-compulsive related disorders, after testing memory.",
+      "She cannot let any go, does not see their suffering, and it began after a loss; her memory is normal.",
+      "Choose between hoarding disorder, OCD and frontotemporal dementia.",
+    ],
+  ],
+  "dc-079": [
+    "Sunita, 38, a farmer's widow",
+    "He went, and everything of mine went.",
+    "Fourteen months since his death",
+    ["Holds his photo in a plastic sleeve", "Cries when his name is said", "Thin, walks slowly"],
+    [
+      "Grief that has not eased after a year: think of the stress-related disorders, and of risk in the family.",
+      "Daily yearning and self-blame for over twelve months, worse not better, with a wish to be with him and pesticide at home.",
+      "Choose between prolonged grief disorder, major depressive disorder and uncomplicated bereavement.",
+    ],
+  ],
 };
 
 export function openingFor(id: string): { opening: Opening; guide: GuideHints } | null {
