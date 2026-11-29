@@ -83,10 +83,3 @@ export function fresh(id: string, m: Meta, o: Omit<DeepBody, "who" | "objective"
   return { id, area: m.area, topic: m.topic, noteId: m.noteId, moduleId: m.moduleId, difficulty: m.difficulty, exams: exams(m.exams), objective: m.objective, who: m.who, ...body(id, o) };
 }
 
-/** TEMP: the earlier rich shape, until every batch is rewritten. */
-export function legacyRich(id: string, o: { who?: string; objective?: string; setting: string; lines: string[]; beats: { says: string; context?: string; hints: [string, string, string]; choices: [string, string, string][] }[]; concept: string; point: string; errors: string[] }): Scenario {
-  const base = SCENARIO_BANK.find((x) => x.id === id);
-  if (!base) throw new Error(`rich: unknown case ${id}`);
-  const M: Record<string, Outcome> = { b: "best", o: "ok", h: "harm" };
-  return { ...base, who: o.who ?? base.who, objective: o.objective ?? base.objective, opening: { setting: o.setting, lines: o.lines }, beats: o.beats.map((b) => ({ says: b.says, ...(b.context ? { context: b.context } : {}), hints: b.hints, choices: b.choices.map(([m, text, consequence]) => ({ text, outcome: M[m]!, consequence })) })), learn: { concept: o.concept, point: o.point, errors: o.errors } };
-}
