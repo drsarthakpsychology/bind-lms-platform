@@ -188,4 +188,22 @@ export const BOARDS_CORE: SortBoard[] = [
     thresholds: null,
     refs: ["Ross 1977; Jones and Harris 1967; Jones and Nisbett 1972; Storms 1973; Ross, Greene and House 1977"],
   },
+  // Personality
+  {
+    id: "sb-core-11",
+    title: "Which school of personality?",
+    topic: "personality_theory",
+    difficulty: 2,
+    module: "personality-theories",
+    objective: "Sort key ideas into psychodynamic, trait, humanistic and social cognitive approaches.",
+    exams: exams("basic"),
+    groups: [
+      g("pers-psychodynamic", "Psychodynamic", [it("Id, ego and superego", "Freud's structural model."), it("Defences guard against anxiety", "Defence mechanisms are a psychodynamic idea."), it("Early childhood shapes adult character", "Childhood experience is central to this school."), it("Projective tests such as the TAT", "Projective tests aim at hidden motives.")]),
+      g("pers-trait", "Trait", [it("Cattell's 16 factors from factor analysis", "Cattell's source traits."), it("Eysenck's extraversion and neuroticism", "Eysenck's trait dimensions."), it("Allport's cardinal, central and secondary traits", "Allport's levels of traits."), it("Openness, conscientiousness and agreeableness", "Three of the Big Five.")]),
+      g("pers-humanistic", "Humanistic", [it("Unconditional positive regard", "Rogers' condition for growth."), it("Gap between real self and ideal self", "Rogers' incongruence."), it("Self-actualisation", "Maslow's top need and Rogers' tendency."), it("Q-sort of statements about oneself", "Used to compare real and ideal self.")]),
+      g("pers-socialcog", "Social cognitive", [it("Reciprocal determinism", "Bandura's model of person, behaviour and setting."), it("Self-efficacy for a specific task", "Bandura's key belief."), it("Internal or external locus of control", "Rotter's idea."), it("If-then signatures across situations", "Mischel and Shoda's CAPS.")]),
+    ],
+    thresholds: null,
+    refs: ["Standard personality theory texts"],
+  },
 ];
