@@ -33,12 +33,10 @@ export function useFocusWhen<T extends HTMLElement = HTMLDivElement>(on: boolean
 /** A ref for the block to focus each time `step` changes (not on first paint). */
 export function useFocusOnStep<T extends HTMLElement = HTMLDivElement>(step: unknown) {
   const ref = React.useRef<T | null>(null);
-  const first = React.useRef(true);
+  const prev = React.useRef(step);
   React.useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    if (prev.current === step) return;
+    prev.current = step;
     const el = ref.current;
     if (!el) return;
     el.focus({ preventScroll: true });

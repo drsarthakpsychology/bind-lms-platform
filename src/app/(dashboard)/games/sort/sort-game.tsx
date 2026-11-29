@@ -181,6 +181,12 @@ export function SortGame({ serverState, save, initial }: { serverState: LearnSta
           {error}
         </p>
       )}
+      {/* No board on screen: a way forward instead of an empty page. */}
+      {error && !p ? (
+        <button type="button" disabled={pending} onClick={() => load("daily", "basic")} className={cn(btnPrimary, "w-full sm:w-auto")}>
+          {pending ? "Loading" : "Try again"}
+        </button>
+      ) : null}
 
       {p && v && (
         <>
