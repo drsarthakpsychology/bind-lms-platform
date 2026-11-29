@@ -257,7 +257,9 @@ describe("student clinic calls (mock server, server shapes)", () => {
     const step = await clinicCalls.identify({ token: clinicMock.qrFor(c.id) });
     expect(step.session.id).toBe(c.id);
     expect(step).toMatchObject({ state: "none", in: { allowed: true, reason: null }, out: { allowed: false, reason: "Mark IN first." } });
-    expect(step.ticketMs).toBe(120_000);
+    // The mock works this out from the clock, so allow a moment to pass.
+    expect(step.ticketMs).toBeGreaterThanOrEqual(119_000);
+    expect(step.ticketMs).toBeLessThanOrEqual(120_000);
     // Looking is not marking.
     expect((await clinicCalls.identify({ token: clinicMock.qrFor(c.id) })).state).toBe("none");
 
