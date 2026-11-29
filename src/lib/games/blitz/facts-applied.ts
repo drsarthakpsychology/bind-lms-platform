@@ -1,6 +1,7 @@
 import type { BlitzFact } from "./facts";
+import { FACTS_AP_NEURO } from "./facts-ap-neuro";
 import { FACTS_AP_HEALTH } from "./facts-ap-health";
 import { FACTS_AP_COUNSELLING } from "./facts-ap-counselling";
 
 /** Applied-field fast facts, one file per field (ids f:901 on). */
-export const FACTS_APPLIED: BlitzFact[] = [...FACTS_AP_COUNSELLING, ...FACTS_AP_HEALTH];
+export const FACTS_APPLIED: BlitzFact[] = [...FACTS_AP_COUNSELLING, ...FACTS_AP_HEALTH, ...FACTS_AP_NEURO];
