@@ -6,7 +6,7 @@ import { MobileChoiceList } from "./mobile-choice-list";
 /**
  * MobileChoiceList — the shared option-row interaction. Tests cover the radio
  * role + aria-checked contract, the reveal states (correct check / wrong x),
- * and the disabled-after-reveal behavior shared by every drill.
+ * and the locked-after-reveal behavior shared by every drill.
  */
 describe("MobileChoiceList", () => {
   const options = ["Ink", "Peach", "Cream"];
@@ -56,20 +56,47 @@ describe("MobileChoiceList", () => {
     expect(screen.getByLabelText("Correct")).toBeInTheDocument();
   });
 
-  it("disables options after reveal so the answer is locked in", () => {
-    render(
-      <MobileChoiceList
-        options={options}
-        correct={[0]}
-        picked={[1]}
-        revealed={true}
-        onPick={() => {}}
-        label="Pick"
-      />,
-    );
+  it("locks options after reveal without dropping keyboard focus", () => {
+    const onPick = vi.fn();
+    const props = { options, correct: [0], picked: [1], onPick, label: "Pick" };
+    const { rerender } = render(<MobileChoiceList {...props} revealed={false} />);
+    const peach = screen.getByRole("radio", { name: /Peach/ });
+    peach.focus();
+    rerender(<MobileChoiceList {...props} revealed={true} />);
     for (const radio of screen.getAllByRole("radio")) {
-      expect(radio).toBeDisabled();
+      expect(radio).toHaveAttribute("aria-disabled", "true");
+      expect(radio).not.toBeDisabled();
     }
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: /Peach/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /Cream/ }));
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it("marks the wrong pick and the right answer with words and an icon", () => {
+    render(<MobileChoiceList options={options} correct={[0]} picked={[1]} revealed={true} onPick={() => {}} label="Pick" />);
+    expect(screen.getByText("Not this")).toBeInTheDocument();
+    expect(screen.getByLabelText("Your answer, not right")).toBeInTheDocument();
+    expect(screen.getByText("Right answer")).toBeInTheDocument();
+    // Rows nobody picked stay fully opaque.
+    expect(screen.getByRole("radio", { name: /Cream/ }).className).not.toMatch(/opacity-/);
+  });
+
+  it("is one tab stop and moves between rows with the arrow keys without picking", () => {
+    const onPick = vi.fn();
+    render(<MobileChoiceList options={options} correct={[0]} picked={[]} revealed={false} onPick={onPick} label="Pick" />);
+    const [ink, peach, cream] = screen.getAllByRole("radio");
+    expect(ink).toHaveAttribute("tabindex", "0");
+    expect(peach).toHaveAttribute("tabindex", "-1");
+    ink.focus();
+    fireEvent.keyDown(ink, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(peach);
+    fireEvent.keyDown(peach, { key: "End" });
+    expect(document.activeElement).toBe(cream);
+    fireEvent.keyDown(cream, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(ink);
+    fireEvent.keyDown(ink, { key: "ArrowUp" });
+    expect(document.activeElement).toBe(cream);
+    expect(onPick).not.toHaveBeenCalled();
   });
 
   it("renders checkboxes (aria-checked, no radiogroup) in multi mode", () => {
