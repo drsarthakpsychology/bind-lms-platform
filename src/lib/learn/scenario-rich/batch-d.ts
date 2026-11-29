@@ -95,7 +95,7 @@ export const RICH_D: Scenario[] = [
           "The best choice stays calm, says you want to keep working, and checks she is safe today.",
         ],
         choices: [
-          ["b", "Stay calm, say you want to keep working together, check she is safe, and invite her back", "She sits down again, agrees her safety plan, and returns next week.", "Steady warmth through anger helps her trust, and the safety check fits her history."],
+          ["b", "Stay calm, say you want to keep working together, check she is safe, and ask her back", "She sits down again, agrees her safety plan, and returns next week.", "Steady warmth through anger helps her trust, and the safety check fits her history."],
           ["h", "Agree that she should go to another therapist if that is really how she feels about you", "She hears that she is too much, and leaves.", "It repeats her old pattern of being left."],
           ["p", "Offer her an extra session later this week, to calm things down between the two of you", "It soothes for now but teaches that anger earns extras.", "Changing the frame under pressure makes it less safe over time."],
           ["p", "Follow her to the door and keep talking until she agrees to come back and sit down", "The scene grows bigger in the corridor.", "Chasing her escalates it. A calm invitation is enough."],
