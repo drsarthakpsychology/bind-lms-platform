@@ -23,7 +23,7 @@ import {
   type PracticeRecord,
 } from "@/lib/games/daily/engine";
 import { buildView, restOf, type CaseRest, type CaseView } from "@/lib/games/daily/view";
-import { classicColumns, cleanWLog, hasWorkup, isWorkupLog, replayW, type WAction, type WorkupCase, type WProgress } from "@/lib/games/daily/workup/engine";
+import { classicColumns, cleanWLog, hasWorkup, isWorkupLog, playsAsWorkup, replayW, type WAction, type WorkupCase, type WProgress } from "@/lib/games/daily/workup/engine";
 import { buildWorkupView, type WorkupView } from "@/lib/games/daily/workup/view";
 import { admin, cohortPeers, currentPlayer, isMissing } from "@/lib/games/server";
 import { hintedItems, hintStatus, spendHint, type HintStatus } from "@/lib/hints/server";
@@ -188,10 +188,8 @@ export async function dailyMove(input: { mode: "daily" | "practice"; caseId?: st
   const hintItem = itemKey("daily", mode, rowDay, c.id);
   const rawLog: unknown = stored ? (row?.log ?? []) : input.log;
   const wantsWorkup = input.format === "workup" || (input.action as { t?: string } | undefined)?.t === "w";
-  const rowIsWorkup = isWorkupLog(rawLog);
-  // A clue game already finished on this row stays a clue game (it was started on an older screen).
-  const classicDone = !rowIsWorkup && replay(c, cleanLog(rawLog)).progress.status !== "playing";
-  if (hasWorkup(c) && (rowIsWorkup || (wantsWorkup && !classicDone))) {
+  // A clue game with any move on this row (started on an older screen) stays a clue game, finished or not.
+  if (hasWorkup(c) && playsAsWorkup(c, rawLog, wantsWorkup)) {
     if (!wantsWorkup && input.action) return { ok: false, error: OLD_APP };
     return workupMove(me, { c, mode, isAi, day, rowDay, stored, row, hintItem, rawLog, action: wantsWorkup ? input.action : undefined });
   }

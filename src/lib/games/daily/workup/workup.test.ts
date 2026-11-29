@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { diagnosisById } from "../../diagnoses";
 import { CASES } from "../cases";
-import { applyW, cleanWLog, hasWorkup, isWorkupLog, replayW, scoreW, startW, type WAction, type WorkupCase, type WProgress } from "./engine";
+import { applyW, cleanWLog, hasWorkup, isWorkupLog, playsAsWorkup, replayW, scoreW, startW, type WAction, type WorkupCase, type WProgress } from "./engine";
 import { buildWorkupView } from "./view";
 import { genogram } from "./build";
 import { genoLayout } from "./geno-layout";
@@ -312,5 +312,26 @@ describe("genograms with one parent", () => {
         if (l.kids.length) expect(lines[i].filter((s) => s.kind === "child"), c.id).toHaveLength(l.kids.length);
       });
     }
+  });
+});
+
+describe("which game a daily row plays", () => {
+  const c = WC[0];
+  const plain = CASES.find((x) => !hasWorkup(x))!;
+  it("a fresh row plays the work-up only when the client asks for it", () => {
+    expect(playsAsWorkup(c, [], true)).toBe(true);
+    expect(playsAsWorkup(c, [], false)).toBe(false);
+    if (plain) expect(playsAsWorkup(plain, [], true)).toBe(false);
+  });
+  it("a clue game with any move stays a clue game until finished, and after", () => {
+    expect(playsAsWorkup(c, [{ t: "clue" }], true)).toBe(false);
+    expect(playsAsWorkup(c, [{ t: "hint" }, { t: "guess", dx: "x" }], true)).toBe(false);
+    expect(playsAsWorkup(c, [{ t: "giveup" }], true)).toBe(false);
+  });
+  it("hints alone don't lock the row (a work-up can start with a hint)", () => {
+    expect(playsAsWorkup(c, [{ t: "hint" }], true)).toBe(true);
+  });
+  it("a work-up row stays a work-up", () => {
+    expect(playsAsWorkup(c, [{ t: "w", k: "ask" }], false)).toBe(true);
   });
 });
