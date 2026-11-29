@@ -675,6 +675,50 @@ const E: Record<string, Entry> = {
       "Choose between gender dysphoria, major depressive disorder and body dysmorphic disorder.",
     ],
   ],
+  "dc-061": [
+    "Haripada, 71, a retired headmaster",
+    "My brain is finished. I can't remember anything.",
+    "About six months",
+    ["Thin, unshaven, cardigan buttoned wrongly", "Answers \"I don't know\" after long pauses", "Lives alone since his wife died"],
+    [
+      "Memory complaints in an older man: think of the mood disorders as well as the brain disorders.",
+      "How it began (over weeks, with low mood and weight loss) and how he tries on tests (gives up, helped by cues).",
+      "Choose between major depressive disorder, mild neurocognitive disorder and Alzheimer's disease.",
+    ],
+  ],
+  "dc-062": [
+    "Kamla Devi, 74, a retired teacher who lives alone",
+    "These people enter my house at night and put powder in my water.",
+    "About eight months",
+    ["Carries her own water bottle and a padlock", "Cups a hand behind her ear", "Five police complaints"],
+    [
+      "A fixed belief in an older woman: think of the psychotic disorders, after testing memory.",
+      "Her memory and daily life are intact and she has no voices; her hearing is poor and she lives alone.",
+      "Choose between delusional disorder, Alzheimer's disease and schizophrenia.",
+    ],
+  ],
+  "dc-063": [
+    "Rupa, 48, a primary school teacher",
+    "He wants to poison me.",
+    "Three weeks, after six months of slowing",
+    ["Thick shawl on a warm day", "Puffy face and hoarse voice", "Refuses water from the nurse"],
+    [
+      "A first psychosis in middle age with body changes: think of medical causes first.",
+      "Her body signs (cold, puffy, slow pulse) and a thyroid treatment two years ago with no follow up.",
+      "Choose between a psychotic disorder due to a medical condition, schizophrenia and delusional disorder.",
+    ],
+  ],
+  "dc-064": [
+    "Bharat, 64, a cloth merchant",
+    "I don't remember like before.",
+    "About a year",
+    ["Pale, walks on a wide base", "Holds the chair to sit", "Feet feel like walking on cotton"],
+    [
+      "New memory problems with a body problem: think of medical causes of memory decline.",
+      "His numb feet and unsteadiness, his diet, and ten years of a diabetes tablet.",
+      "Choose between a neurocognitive disorder due to a medical condition, Alzheimer's disease and vascular neurocognitive disorder.",
+    ],
+  ],
 };
 
 export function openingFor(id: string): { opening: Opening; guide: GuideHints } | null {
