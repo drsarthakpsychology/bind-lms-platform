@@ -1,6 +1,6 @@
 import type { Src } from "../build";
 
-/** Work-ups: dc-030 to dc-035. */
+/** Work-ups: dc-030 to dc-032. */
 export const SUBSTANCE_1: Record<string, Src> = {
   "dc-030": {
     ref: [
@@ -13,7 +13,7 @@ export const SUBSTANCE_1: Record<string, Src> = {
     h: {
       complaint: [
         2,
-        "\"Enne veettil vidu\" (Let me go home). Since early this morning he has been shaky, sweaty, anxious and unable to sleep. His pulse is 118 and his blood pressure 156/96. He says that for a few minutes at dawn he saw insects crawling on the wall, then realised they were not real. His operation went well yesterday and the surgeons are puzzled.",
+        "\"Enne veettil vidu\" (Let me go home). Since early this morning he has been shaky, sweaty, anxious and unable to sleep. His pulse is 118 and his blood pressure 156/96. He says that for a few minutes at dawn he saw insects crawling on the wall, then realised they were not real. His operation went well yesterday and the surgeons are puzzled. Yesterday's anaesthetic and painkillers may have hidden the first signs.",
         ["When was his last drink, and how much does he usually drink?", "His wife says he drinks about a bottle of arrack or local spirit a day and had his last drink two nights ago, the night before admission. He was nil by mouth before surgery.", "!"],
         ["Does he know where he is, the date and why he is here, all through the day?", "Yes: he names the hospital, the date and his operation correctly. The nurses say he has been oriented each time they checked.", "!"],
       ],
@@ -54,14 +54,14 @@ export const SUBSTANCE_1: Record<string, Src> = {
       lv: "high",
       why: "This is a medical emergency in the making. Alcohol withdrawal with a past withdrawal fit, rising autonomic signs and brief hallucinations can progress to seizures or delirium tremens within hours to days. The surgical team must treat it now.",
       act: [
-        ["b", "Tell the surgical team and the psychiatrist now that this is alcohol withdrawal with a past withdrawal fit, so they can start withdrawal treatment and thiamine today", "Withdrawal is treated medically and urgently; your role is to identify it and pass on the key facts."],
+        ["b", "Tell the surgeons now: withdrawal with a past fit", "Withdrawal is treated medically and urgently; your role is to identify it and pass on the key facts."],
         ["u", "Reassure him it is post-operative anxiety and teach him breathing", "Unsafe: it under-calls the risk. Untreated withdrawal with a past fit can lead to seizures or delirium tremens."],
-        ["u", "Let him go home since he wants to and is oriented", "Unsafe: he is in withdrawal on a surgical ward, at risk of a fit."],
-        ["o", "Ask the nurse to watch him closely and call you if he gets worse", "Closer watching helps, but it delays the treatment he needs now."],
+        ["u", "Let him go home, since he wants to and is oriented", "Unsafe: he is in withdrawal on a surgical ward, at risk of a fit."],
+        ["u", "Ask the nurse to watch him closely and call you if he gets worse", "Unsafe: too little for this level of risk. Closer watching helps, but it delays the treatment he needs now."],
       ],
     },
     t: [
-      ["scale", "Withdrawal rating scale (CIWA-Ar)", "Score 18: moderate withdrawal.", 2, "Measures severity and guides the medical team's treatment."],
+      ["scale", "Withdrawal rating scale (CIWA-Ar)", "Score 18: moderate to severe withdrawal.", 2, "Measures severity and guides the medical team's treatment."],
       ["lab", "Blood sugar, sodium, magnesium", "Normal sugar and sodium; magnesium low.", 2, "Low sugar, sodium or magnesium can mimic or worsen withdrawal and raise seizure risk."],
       ["lab", "Liver tests and blood count", "GGT raised, MCV raised.", 1, "Support heavy drinking and help the physician plan."],
       ["imaging", "CT head", "Not done.", 0, "He is oriented with no head injury or focal signs; not needed now."],
@@ -71,7 +71,7 @@ export const SUBSTANCE_1: Record<string, Src> = {
       pool: ["alcohol-withdrawal", "delirium", "substance-psychosis", "panic", "alcohol-use", "anxiety-medical", "sedative-withdrawal", "gad"],
       key: ["delirium", "substance-psychosis"],
       why: {
-        "alcohol-withdrawal": "Stopping heavy, long drinking, then within hours to days two or more of: tremor, sweating, fast pulse, insomnia, nausea, anxiety, restlessness, brief hallucinations or seizures. Here with perceptual disturbance and intact orientation.",
+        "alcohol-withdrawal": "Stopping heavy, long drinking, then within hours to days two or more of: autonomic signs (sweating, fast pulse), tremor, insomnia, nausea, anxiety, restlessness, brief hallucinations or seizures. Here with perceptual disturbance and intact orientation.",
         "alcohol-use": "He also has an alcohol use disorder, which needs treatment after withdrawal; but the acute picture today is withdrawal.",
         "anxiety-medical": "His autonomic signs follow stopping alcohol, not a surgical complication; the surgeons found none.",
         "sedative-withdrawal": "He takes no sleeping tablets.",
@@ -90,11 +90,11 @@ export const SUBSTANCE_1: Record<string, Src> = {
       "pt Daughters who care about him",
     ],
     p: [
-      ["c", "Hand over to the surgical team and psychiatrist now: last drink two nights ago, a past withdrawal fit, CIWA 18, brief hallucinations", "Your summary lets them start treatment safely today."],
-      ["c", "Explain to Babu and his wife what withdrawal is and why staying in hospital matters", "Reduces his urge to leave and the family's fear."],
+      ["c", "Hand over now: last drink two nights ago, a past fit, CIWA 18", "Your summary lets them start treatment safely today."],
+      ["c", "Explain withdrawal to Babu and his wife, and why he must stay", "Reduces his urge to leave and the family's fear."],
       ["c", "Once withdrawal settles, motivational interviewing and a plan for his drinking", "The underlying alcohol use disorder needs its own treatment."],
       ["c", "Ask the family to always tell doctors about his drinking before any operation", "Prevents a repeat next time."],
-      ["o", "Link the family with an Al-Anon group", "Support for his wife and daughters."],
+      ["o", "Link his wife and daughters with an Al-Anon group", "Support for his wife and daughters."],
       ["x", "Suggest the family bring him a small drink to calm him", "Unsafe and against ward rules; withdrawal needs medical treatment."],
       ["x", "Diagnose a psychotic disorder because of the insects", "The hallucinations are brief, with insight, within withdrawal."],
     ],
@@ -118,6 +118,7 @@ export const SUBSTANCE_1: Record<string, Src> = {
       "Orientation and attention separate withdrawal from delirium tremens.",
       "Past withdrawal seizures raise the risk of more.",
       "Thiamine and withdrawal treatment are medical decisions; your job is to spot it and report.",
+      "A heavy drinker on a glucose drip needs thiamine given with it; glucose is never held back to wait for thiamine.",
     ],
     tl: [
       ["Fifteen years", "Daily heavy drinking"],
@@ -159,7 +160,7 @@ export const SUBSTANCE_1: Record<string, Src> = {
       substance: [2, "Started with friends at 21, smoking heroin on foil, then injecting within a year. Spends about ₹1,500 a day. Has sold his mother's gold earrings and the family's buffalo."],
       premorbid: [1, "Friendly, loved kabaddi and played for his village team, close to his father, whom he helped at the dairy every morning. Became withdrawn and irritable after his father's death and stopped training. Still gentle with his nieces when they visit."],
       social: [1, "Lives with his mother in the family house. Owes about ₹40,000 to a dealer who has threatened him. Many of his friends use; two have died in the last two years. His mother is exhausted and frightened, and his sisters have stopped visiting with their children.", ["Who could support his recovery outside the family?", "His old kabaddi coach still asks about him, and the village gurdwara runs a group for young men leaving drugs."]],
-      collateral: [2, "His mother: \"He was a good boy until his father died. Now he steals from the house. Last month he was found unconscious in a field. I am afraid I will lose him like his father.\""],
+      collateral: [2, "His mother: \"He was a good boy until his father died. Now he steals from the house. Last year he was found unconscious in a field. I am afraid I will lose him like his father.\""],
     },
     m: {
       appearance: "!Thin, injection marks on both forearms, runny eyes and nose, goosebumps.",
@@ -181,7 +182,7 @@ export const SUBSTANCE_1: Record<string, Src> = {
       lv: "high",
       why: "A past overdose, a friend's death, needle sharing, passive death wishes and a dealer's threats. After withdrawal his tolerance drops, so a relapse at his old dose could kill him. High risk: admission, overdose education and the team today.",
       act: [
-        ["b", "Arrange admission and medical management of withdrawal today, teach him and his mother about overdose risk after detox, and link him to testing and harm reduction", "Withdrawal care, overdose prevention and infection testing all protect his life."],
+        ["b", "Admit him for medical detox today and teach overdose safety", "Withdrawal care, overdose prevention and infection testing all protect his life."],
         ["u", "Tell him to go home and come back when he is calmer", "Unsafe: it under-calls the risk. He will likely use again today, possibly with sleeping tablets."],
         ["u", "Arrange a cold turkey stay at a private centre with no medical cover", "Unsafe: no medical treatment, and his last such stay ended in relapse."],
         ["u", "Give him the helpline number and an appointment for next week", "Unsafe: it under-calls the risk. With a past overdose and a dealer's threats, he is likely to use today; a week is too long."],
@@ -199,7 +200,7 @@ export const SUBSTANCE_1: Record<string, Src> = {
       key: ["opioid-use", "sedative-withdrawal"],
       why: {
         "sedative-withdrawal": "He uses pharmacy sleeping tablets now and then, which matters for overdose risk, but not daily enough for this picture, and his signs fit opioids.",
-        "opioid-withdrawal": "Stopping heavy, long opioid use, then three or more of: low mood, nausea, muscle aches, runny eyes or nose, wide pupils, goosebumps, sweating, diarrhoea, yawning, fever, insomnia.",
+        "opioid-withdrawal": "Stopping heavy, long opioid use, then three or more of: low mood, nausea, muscle aches, runny eyes or nose, wide pupils or goosebumps or sweating, diarrhoea, yawning with fever, insomnia.",
         "opioid-intox": "Intoxication brings small pupils and drowsiness; he has wide pupils and restlessness.",
         mdd: "His low mood is part of withdrawal and dependence; reassess after detox.",
         panic: "His symptoms are withdrawal, not attacks of fear.",
@@ -217,11 +218,11 @@ export const SUBSTANCE_1: Record<string, Src> = {
       "pt Agreed to come for the first time",
     ],
     p: [
-      ["c", "Hand over to the doctor today for medical withdrawal treatment and to discuss longer-term options such as opioid substitution", "Medicines are the doctor's decision; substitution therapy saves lives."],
-      ["c", "Overdose education for him and his mother: lower tolerance after detox, never use alone, mixing with sleeping tablets", "Overdose risk is highest after a period of abstinence."],
+      ["c", "Hand over today for medical detox and opioid substitution", "Medicines are the doctor's decision; substitution therapy saves lives. Withdrawal treatment and substitution are the doctor's decisions; give them the facts: daily injecting, last use, past overdose."],
+      ["c", "Teach him and his mother about overdose risk after detox", "Overdose risk is highest after a period of abstinence. Lower tolerance, never using alone and not mixing with sleeping tablets are the key messages."],
       ["c", "Motivational interviewing to build on his wish to stop", "Strengthens change talk."],
       ["c", "Link to infection care for hepatitis C and harm reduction services", "Protects his health."],
-      ["o", "Support for his mother through a family group", "Carers need help too."],
+      ["o", "Support for his mother through a family carers' group", "Carers need help too."],
       ["x", "Tell him he must stop everything on his own willpower", "Opioid dependence needs treatment, not shame."],
       ["x", "Advise his mother to lock him in a room until the craving passes", "Unsafe and unlawful."],
     ],
@@ -286,7 +287,7 @@ export const SUBSTANCE_1: Record<string, Src> = {
       substance: [2, "Smoked ganja occasionally with friends for a year, at weekends. The festival week was the heaviest use of his life."],
       premorbid: [1, "Sociable, cheerful, an average student, plays cricket on the ghats every evening. No oddness, suspiciousness or withdrawal before; his friends describe him as \"the joker of the group\"."],
       social: [1, "His parents do not know about the cannabis use; his father is a devout man who disapproves strongly. His friends are frightened and feel responsible because they bought the bhang. Exams are in six weeks.", ["How easily can he get cannabis?", "Very easily: bhang is sold openly in government shops during festivals, and ganja is available near the college. His friends use most weekends."]],
-      collateral: [2, "His friends: \"He'd never used this much before. He was fine before the festival. Tonight he picked up a stick and went after a boatman, saying he was one of them.\" They add that for two days he had refused food from the stalls, saying it was \"mixed with something\", and kept checking behind him on the ghat steps. They phoned his sister, who is on her way."],
+      collateral: [2, "His friends: \"He'd never used this much before. He was fine before the festival. Tonight he picked up a stick and went after a boatman, saying he was one of them.\" They add that for two days he had refused food from the stalls, saying it was \"mixed with something\", and kept checking behind him on the ghat steps. They phoned his cousin, who is on his way."],
     },
     m: {
       appearance: "!Red eyes, dishevelled, sweating.",
@@ -308,9 +309,9 @@ export const SUBSTANCE_1: Record<string, Src> = {
       lv: "high",
       why: "Acute psychosis with persecutory beliefs and threatening voices, and he has already threatened someone with a stick to defend himself. High risk to others and himself tonight.",
       act: [
-        ["b", "Keep the bay calm and safe, call the psychiatrist now for urgent assessment and admission, and remove the stick or anything that could be used as a weapon", "Acute psychosis with aggression needs a psychiatrist tonight and a safe environment."],
-        ["u", "Let his friends take him home to sleep it off", "Unsafe: it under-calls the risk. He has already threatened someone and is still psychotic."],
-        ["u", "Tell him firmly no one is trying to kill him", "Arguing raises fear and agitation."],
+        ["b", "Keep the bay safe and call the psychiatrist now", "Acute psychosis with aggression needs a psychiatrist tonight and a safe environment. Remove the stick or anything that could be used as a weapon, and keep the room quiet."],
+        ["u", "Let his friends take him home to sleep it off tonight", "Unsafe: it under-calls the risk. He has already threatened someone and is still psychotic."],
+        ["u", "Tell him firmly that no one is trying to kill him", "Arguing raises fear and agitation."],
         ["o", "Give him water and a quiet corner while you wait", "Calming and kind, but not enough on its own."],
       ],
     },

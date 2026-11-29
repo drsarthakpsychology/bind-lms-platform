@@ -4,7 +4,7 @@ import type { Src } from "../build";
 export const PERSONALITY_1: Record<string, Src> = {
   "dc-026": {
     ref: [
-      "The casualty medical officer of a district hospital in Margao, after stitching her forearm",
+      "The casualty medical officer of Goa Medical College, Bambolim, after stitching her forearm",
       "\"Self-inflicted cuts left forearm, sutured. Third visit this year. Please assess before discharge.\"",
       "Tonight her boyfriend did not reply to her messages for an hour after an argument; she cut her forearm with a razor in the hostel bathroom and sent him a photo. Her roommate brought her in.",
       "Riya, 21, sits on the edge of the bed with her left forearm bandaged and her phone in her other hand, checking it every minute. Older pale scars line both forearms.",
@@ -27,7 +27,7 @@ export const PERSONALITY_1: Record<string, Src> = {
       personal: [
         1,
         "Grew up in Vasco with her mother. Remembers long periods when her mother was \"in her room\" and she cooked for herself from age 10. Good at school but changed schools twice after fights with friends. Now in the third year of a B.A. in psychology in Panaji, living in a hostel.",
-        ["Was there any abuse or frightening experience growing up?", "She becomes quiet and says an uncle \"did things\" when she was 9, which she has told no one except one boyfriend. She does not want to talk more today.", "!"],
+        ["Was there any abuse or frightening experience growing up?", "She becomes quiet and says an uncle \"did things\" when she was 9, which she has told no one except one boyfriend. She does not want to talk more today. She says she does not have flashbacks or nightmares about it.", "!"],
       ],
       substance: [1, "Drinks heavily at parties, three or four times a month; has blacked out twice. Smokes when stressed. No other drugs."],
       premorbid: [1, "Describes herself as \"too much\": intense, funny, generous, loyal, and afraid of being alone."],
@@ -54,15 +54,15 @@ export const PERSONALITY_1: Record<string, Src> = {
       lv: "moderate",
       why: "Repeated self-harm, a past overdose and alcohol use make her risk of suicide over time real, and tonight followed a rejection. No current plan and some support. Moderate: a careful safety plan, follow-up within days and the psychiatrist this week; admission is rarely helpful here unless acute risk rises.",
       act: [
-        ["b", "Complete a careful risk assessment, make a written safety plan with her and her roommate, and arrange follow-up within days and the psychiatrist this week", "Matches a moderate, recurrent risk and keeps her connected to care."],
+        ["b", "Written safety plan with her and her roommate, follow-up in days", "Matches a moderate, recurrent risk and keeps her connected to care."],
         ["u", "Record low risk because she says she cut to cope, not to die", "Unsafe: it under-calls the risk. People who self-harm repeatedly carry a raised suicide risk, and she has overdosed before."],
         ["u", "Tell her she is attention seeking and should stop wasting casualty's time", "Shaming increases risk and makes her less likely to seek help next time."],
-        ["o", "Admit her to the ward until she feels calmer", "Sometimes needed, but routine admission for chronic self-harm can reinforce crises; it is not first-line here."],
+        ["o", "Admit her to the ward until she feels calmer again", "Sometimes needed, but routine admission for chronic self-harm can reinforce crises; it is not first-line here."],
       ],
     },
     t: [
       ["scale", "Borderline screening tool (MSI-BPD)", "9 of 10.", 2, "Supports the pattern and guides a full structured assessment later."],
-      ["scale", "Alcohol screen (AUDIT)", "Score 15: harmful drinking.", 2, "Alcohol raises self-harm and suicide risk."],
+      ["scale", "Alcohol screen (AUDIT)", "Score 17: harmful drinking.", 2, "Alcohol raises self-harm and suicide risk."],
       ["scale", "Depression scale (PHQ-9)", "Score 16.", 1, "Depression can sit alongside and changes the plan."],
       ["scale", "Trauma screen", "Positive.", 1, "Childhood trauma is common in this pattern; it is worth knowing for therapy planning."],
       ["imaging", "CT head", "Not done.", 0, "No head injury or neurological signs."],
@@ -90,11 +90,11 @@ export const PERSONALITY_1: Record<string, Src> = {
       "pt Studying psychology and wanting to understand herself",
     ],
     p: [
-      ["c", "Written safety plan with her own words for warning signs, coping steps, people to call and Tele-MANAS 14416", "A collaborative plan is more useful than any promise."],
-      ["c", "Explain that this is a recognised pattern, treatable, and that many people improve a great deal", "Hope and a clear explanation help engagement."],
+      ["c", "A written safety plan in her own words, with Tele-MANAS 14416", "A collaborative plan is more useful than any promise."],
+      ["c", "Explain that this pattern is treatable and many people improve", "Hope and a clear explanation help engagement."],
       ["c", "Refer for structured therapy such as DBT or mentalisation-based therapy", "The specific therapies with the best evidence for this pattern."],
-      ["c", "Raise with the psychiatrist: repeated self-harm, a past overdose, harmful drinking, depression and a disclosed history of abuse", "The psychiatrist reviews risk and any medicine for co-occurring problems."],
-      ["o", "Brief work on alcohol use", "Drinking feeds the crises."],
+      ["c", "Raise with the psychiatrist: self-harm, overdose, drinking, abuse", "The psychiatrist reviews risk and any medicine for co-occurring problems."],
+      ["o", "Brief work on her drinking at parties and after fights", "Drinking feeds the crises."],
       ["x", "Make her sign a no-self-harm contract before discharge", "No evidence it reduces risk; it can give false reassurance."],
       ["x", "Push her to tell the full story of the abuse tonight", "Trauma work needs safety and timing; pressing now can cause harm."],
     ],
@@ -116,6 +116,7 @@ export const PERSONALITY_1: Record<string, Src> = {
       "Borderline personality disorder: five or more of nine criteria, a pervasive pattern from early adulthood across settings.",
       "Mood reactivity in BPD lasts hours; hypomania lasts days.",
       "Repeated self-harm raises long-term suicide risk.",
+      "ICD-11 diagnoses personality disorder by severity, with a borderline pattern specifier for this picture.",
       "DBT and mentalisation-based therapy have the best evidence.",
     ],
     tl: [
@@ -139,7 +140,7 @@ export const PERSONALITY_1: Record<string, Src> = {
       "His lawyer has suggested he may have a mental illness that explains his offences; the court wants an independent opinion before the next hearing.",
       "Gurpreet, 28, walks into the jail's interview room confidently, shakes your hand warmly, compliments your watch and sits back with his arms behind his head.",
       "He is clean, well groomed, articulate and charming. He makes jokes about the guards and asks whether your report can \"help me out a little\". A guard waits by the door.",
-      "The jail medical officer mentions that Gurpreet has already persuaded a new guard to bring him extra cigarettes, and that two inmates have complained he took their canteen money.",
+      "The jail medical officer mentions that Gurpreet has already persuaded a new guard to bring him extra cigarettes, and that two inmates have complained he took their canteen money and threatened them when they objected.",
     ],
     h: {
       complaint: [
@@ -181,10 +182,10 @@ export const PERSONALITY_1: Record<string, Src> = {
       lv: "moderate",
       why: "A long record of violence and threats to inmates, in a contained setting. No suicidal thinking. Moderate risk to others: jail staff should know, and the report must be accurate.",
       act: [
-        ["b", "Write an accurate, factual report for the court, share the risk to others with the jail medical officer, and keep professional boundaries", "Accuracy and boundaries are the core of forensic work."],
+        ["b", "Write a factual report and tell the jail doctor about the risk", "Accuracy and boundaries are the core of forensic work."],
         ["u", "Write that he has a mental illness that explains his crimes, as his lawyer suggests", "Unsafe and dishonest: there is no illness that explains his conduct."],
-        ["u", "Record low risk because he is in jail", "Unsafe: it under-calls the risk. He threatens other inmates and has a record of violence."],
-        ["o", "Note the risk only in your own file", "Recorded, but the people who need to know are not told."],
+        ["u", "Record low risk because he is locked up in jail now", "Unsafe: it under-calls the risk. He threatens other inmates and has a record of violence."],
+        ["u", "Note the risk to others only in your own private file", "Unsafe: too little for this level of risk. Recorded, but the people who need to know are not told."],
       ],
     },
     t: [
@@ -217,7 +218,8 @@ export const PERSONALITY_1: Record<string, Src> = {
       "pt An uncle who stayed in touch",
     ],
     p: [
-      ["c", "A factual court report: the pattern, the absence of psychosis or mood disorder, and that his conduct is not explained by an illness", "Honesty and accuracy are required."],
+      ["c", "First tell him the report goes to the court and is not confidential", "Fair and ethical forensic practice; he must know who the report is for."],
+      ["c", "A factual report: the pattern, and no illness that explains it", "Honesty and accuracy are required."],
       ["c", "Tell the jail medical officer about risk to other inmates and his substance use", "The people who manage risk need to know."],
       ["c", "Note the harmful drinking and cocaine use, and recommend substance treatment", "Substance use is a treatable risk factor."],
       ["o", "If he engages, structured offending behaviour programmes", "Some evidence for reducing reoffending in motivated people."],
@@ -242,6 +244,7 @@ export const PERSONALITY_1: Record<string, Src> = {
     learn: [
       "Antisocial personality disorder: age 18 or more, conduct disorder before 15, and a pervasive disregard for others' rights since 15.",
       "Get records; self-report is unreliable.",
+      "ICD-11 has no antisocial category; this picture is a personality disorder with dissociality as the main trait.",
       "Keep firm boundaries in forensic work.",
       "Substance use is common and raises risk.",
       "Your role in a court report is to describe and explain, not to excuse or condemn.",
@@ -251,7 +254,7 @@ export const PERSONALITY_1: Record<string, Src> = {
       ["Age 11 to 14", "Cruelty to a dog, theft, expulsion, arson, juvenile home"],
       ["Age 18 to 28", "Nine jobs, fraud, debts, fights"],
       ["Age 24", "Head injury in a bar fight"],
-      ["This year", "Fourth arrest; jail assessment"],
+      ["This year", "Arrested for fraud and assault; jail assessment"],
     ],
     g: [
       "fa:m:1:a:Father, violent, drank, jailed|mo:f:1::Mother, left when he was 10|un:m:1::Uncle, raised him|pt:m:2:p:Gurpreet, 28",
@@ -303,10 +306,10 @@ export const PERSONALITY_1: Record<string, Src> = {
       lv: "low",
       why: "No suicidal thinking, functioning at work, a caring family. Loneliness and pressure to marry are worth watching.",
       act: [
-        ["b", "Record low risk, note loneliness and family pressure, and ask again at each visit", "Matches the risk and stays alert to change."],
-        ["o", "Give helpline numbers and end the risk part", "Fine, but loneliness and pressure may change things."],
-        ["u", "Skip the risk questions because he is just shy", "Always ask; loneliness and hopelessness can carry risk."],
-        ["u", "Tell his parents he is not ready to marry", "That is his decision; speaking for him breaks confidentiality."],
+        ["b", "Record low risk and ask again at each visit", "Matches the risk and stays alert to change."],
+        ["o", "Give helpline numbers and end the risk part there", "Fine, but loneliness and pressure may change things."],
+        ["u", "Skip the risk questions because he is just very shy", "Always ask; loneliness and hopelessness can carry risk."],
+        ["u", "Tell his parents that he is not ready to marry yet", "That is his decision; speaking for him breaks confidentiality."],
       ],
     },
     t: [
@@ -349,7 +352,7 @@ export const PERSONALITY_1: Record<string, Src> = {
     walk: [
       "Karthik has felt inadequate, avoided people for fear of rejection, and been very sensitive to criticism since his teens, in every part of his life. He wants closeness but holds back. That is avoidant personality disorder.",
       "Schizoid personality disorder looks similar from outside, few friends, but people with it do not want closeness. Karthik does.",
-      "Social anxiety disorder overlaps heavily. When the fear is limited to performance situations, social anxiety disorder fits better; when it is pervasive with a deep sense of inadequacy from early on, avoidant personality disorder is the fuller description. Both can be diagnosed.",
+      "Social anxiety disorder overlaps heavily: fear of being judged in social situations. Avoidant personality disorder adds a lifelong, pervasive sense of inadequacy across all of life. Many people meet both, and both can be diagnosed.",
       "Use a structured interview for personality diagnoses and avoid labelling from one meeting.",
       "Think about the cultural pressure around marriage. For Karthik, an arranged marriage meeting brings every fear together: being looked at, judged, compared and rejected. The plan should help him decide what he wants and how he wants to approach it, not push him into it or out of it. Many people with this pattern do form close relationships with the right support and pacing.",
       "Notice how the pattern shows itself in the room: arriving early, facing the wall, checking your face after each answer, apologising. These are the same safety behaviours he uses everywhere, and gently naming them, when he is ready, is part of therapy.",
@@ -366,6 +369,7 @@ export const PERSONALITY_1: Record<string, Src> = {
       "Schizoid personality: little desire for closeness.",
       "Social anxiety and avoidant personality often coexist.",
       "Use structured interviews for personality diagnoses.",
+      "ICD-11 has no avoidant category; this picture is a personality disorder with negative affectivity and detachment traits.",
       "The person with avoidant patterns wants closeness; the plan builds safe, graded chances to find it.",
       "Low mood and loneliness often sit alongside; screen for them at each visit.",
     ],
@@ -395,7 +399,7 @@ export const PERSONALITY_1: Record<string, Src> = {
     h: {
       complaint: [
         2,
-        "His wife: \"Everything has to be done his way.\" He insists the house runs by his rules: shoes in rows, spices in alphabetical order, the fridge arranged by expiry date. His reports at the bank are always late because he rewrites them until \"perfect\". He will not let his team do tasks unless they follow his method exactly. He has not taken a holiday in six years and keeps every bank statement since 1998.",
+        "His wife: \"Everything has to be done his way.\" He insists the house runs by his rules: shoes in rows, spices in alphabetical order, the fridge arranged by expiry date. His reports at the bank are always late because he rewrites them until \"perfect\". He will not let his team do tasks unless they follow his method exactly. He has not taken a holiday in six years and keeps every bank statement since his first salary.",
         ["Does he have unwanted, upsetting thoughts or urges that he tries to neutralise with rituals?", "No. He finds his rules sensible and is proud of them; he is upset only when others do not follow them.", "!"],
         ["Is this new, or has he always been this way?", "His wife says he was like this when they married; his mother says since school.", "!"],
       ],
@@ -432,10 +436,10 @@ export const PERSONALITY_1: Record<string, Src> = {
       lv: "low",
       why: "No suicidal thinking or violence. Financial control and family distress need attention in the plan but are not an immediate safety risk.",
       act: [
-        ["b", "Record low risk, ask about financial control and shouting with his wife separately, and continue", "Proportionate, and checks for coercion safely."],
-        ["o", "Record low risk and move to therapy goals", "Fine, but misses checking safely with his wife."],
-        ["u", "Skip risk questions in couples work", "Always ask, and ask each partner separately about safety."],
-        ["u", "Tell his wife she must leave him", "Not your decision; it takes sides."],
+        ["b", "Record low risk; ask his wife alone about safety and money", "Proportionate, and checks for coercion safely."],
+        ["o", "Record low risk and move straight on to the couple's therapy goals", "Fine, but misses checking safely with his wife."],
+        ["u", "Skip the risk questions, since this is couples work", "Always ask, and ask each partner separately about safety."],
+        ["u", "Tell his wife plainly that she must leave him now", "Not your decision; it takes sides."],
       ],
     },
     t: [
@@ -469,12 +473,12 @@ export const PERSONALITY_1: Record<string, Src> = {
     ],
     p: [
       ["c", "Explain the pattern in neutral terms: strengths that have become too rigid", "Engages him without shame."],
-      ["c", "CBT or schema work on perfectionism and flexibility, with experiments at home and work", "Helps loosen rigid rules."],
+      ["c", "CBT on perfectionism, with small experiments at home and work", "Helps loosen rigid rules."],
       ["c", "Couple sessions focused on shared decisions, including household money", "Addresses the main source of strain."],
-      ["o", "Help him plan one family holiday", "A concrete step towards flexibility that his sons and wife would notice."],
+      ["o", "Help him plan one short family holiday this year", "A concrete step towards flexibility that his sons and wife would notice."],
       ["o", "Work on delegation at the branch with one small task his team does their own way", "A safe experiment in letting go, with a real benefit to his deadlines."],
-      ["x", "Diagnose OCD and recommend exposure therapy", "He has no obsessions or compulsions."],
-      ["x", "Ask him to stop all his rules at once", "Too much change at once leads to drop-out."],
+      ["x", "Diagnose OCD and recommend exposure therapy for it", "He has no obsessions or compulsions."],
+      ["x", "Ask him to stop all of his household rules at once", "Too much change at once leads to drop-out."],
     ],
     walk: [
       "Mahesh has a lifelong pattern of order, perfectionism, rigid rules, control, frugality, devotion to work and inflexible morals, with real costs at home and at work. He sees nothing wrong with it. That is obsessive-compulsive personality disorder.",
@@ -497,6 +501,7 @@ export const PERSONALITY_1: Record<string, Src> = {
       "OCD has unwanted obsessions and compulsions; OCPD traits feel right to the person.",
       "Ask partners separately about safety and control.",
       "Engage through strengths, not shame.",
+      "ICD-11 has no OCPD category; this picture is a personality disorder with anankastia as the main trait.",
       "Hoarding disorder needs clutter that stops rooms being used; keeping papers in order is not enough.",
       "Ask about the cost of perfectionism at work: missed deadlines, long hours and team strain often bring the first referral.",
     ],

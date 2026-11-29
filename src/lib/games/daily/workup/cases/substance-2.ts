@@ -54,10 +54,10 @@ export const SUBSTANCE_2: Record<string, Src> = {
       lv: "high",
       why: "Gambling disorder carries a high suicide risk. He has had recent suicidal thoughts with a means and place (the terrace), escalating debts, threats from recovery agents and possible loss of his family. High risk: act today.",
       act: [
-        ["b", "Ask in detail about the terrace night and current intent, make a safety plan with his wife, and get the psychiatrist to see him today", "Recent suicidal thinking in gambling disorder with debt and threats needs same-day action."],
+        ["b", "Ask about the terrace night, plan safety, psychiatrist today", "Recent suicidal thinking in gambling disorder with debt and threats needs same-day action. Ask about current intent, and involve his wife in the safety plan."],
         ["u", "Focus only on a budget plan, since the problem is money", "Unsafe: it under-calls the risk. The suicidal thinking needs attention first."],
-        ["u", "Record moderate risk and review next week", "Unsafe: it under-calls the risk given the recent terrace night and threats."],
-        ["o", "Give him Tele-MANAS 14416 and a gambling helpline", "Useful, but not enough on its own today."],
+        ["u", "Record moderate risk and review him again next week", "Unsafe: it under-calls the risk given the recent terrace night and threats."],
+        ["u", "Give him Tele-MANAS 14416 and a gambling helpline number to call", "Unsafe: too little for this level of risk. Useful, but not enough on its own today."],
       ],
     },
     t: [
@@ -184,10 +184,10 @@ export const SUBSTANCE_2: Record<string, Src> = {
       lv: "high",
       why: "He cannot learn new information and has no insight. Living alone on the third floor with a falls history and a risk of drinking again, he is very vulnerable. Discharge alone would be unsafe.",
       act: [
-        ["b", "Tell the ward team he cannot safely live alone yet, and support a full capacity and needs assessment with his brother and social care", "Protects him from harm on discharge."],
+        ["b", "Tell the ward he cannot live alone yet; assess capacity", "Protects him from harm on discharge."],
         ["u", "Agree to discharge home alone because he says he is fine", "Unsafe: it under-calls the risk. He cannot remember what he says or does."],
-        ["u", "Tell him off for making up stories", "He is not lying; confabulation is part of the illness."],
-        ["o", "Write him a reminder list for home", "Kind, but he cannot reliably use it alone."],
+        ["u", "Tell him off firmly for making up stories about his day", "He is not lying; confabulation is part of the illness."],
+        ["u", "Write him a reminder list to keep by the door at home", "Unsafe: too little for this level of risk. Kind, but he cannot reliably use it alone."],
       ],
     },
     t: [
@@ -310,14 +310,14 @@ export const SUBSTANCE_2: Record<string, Src> = {
       s: "Passive thoughts of \"finishing everything\" when drunk at night since his wife left. Pesticide in the shed. No past attempt.",
       o: "No thoughts of harming others; no violence at home, his wife confirms by phone.",
       n: "Poor eating, liver damage.",
-      v: "Alone, drinking more, debts, access to pesticide.",
+      v: "Wife and sons gone, drinking more, debts, access to pesticide.",
       lv: "high",
       why: "Suicidal thoughts when drunk, access to pesticide, his wife's leaving, debts and heavy drinking: a dangerous combination in farmers. High risk: act on means and support today.",
       act: [
-        ["b", "Ask about the thoughts in detail, arrange for his brother to keep the pesticide shed key, make a safety plan, and get the psychiatrist to see him", "Pesticide access and drinking are the deadliest combination; means restriction saves lives."],
+        ["b", "Pesticide key to his brother, safety plan, psychiatrist today", "Pesticide access and drinking are the deadliest combination; means restriction saves lives."],
         ["u", "Tell him to stop drinking and come back next month", "Unsafe: it under-calls the risk. Suicidal thoughts with pesticide access need action today."],
-        ["u", "Record moderate risk because he only thinks it when drunk", "Unsafe: it under-calls the risk. He drinks every night."],
-        ["o", "Call his wife to come home", "Her return might help, but it is her choice and not a safety plan."],
+        ["u", "Record moderate risk because he only thinks it when he is drunk", "Unsafe: it under-calls the risk. He drinks every night."],
+        ["u", "Call his wife and ask her to come home to him now", "Unsafe: too little for this level of risk. Her return might help, but it is her choice and not a safety plan."],
       ],
     },
     t: [
@@ -355,6 +355,7 @@ export const SUBSTANCE_2: Record<string, Src> = {
       ["c", "Refer to the doctor for safe, medically managed withdrawal", "Stopping suddenly after heavy use can cause fits; medical care is needed."],
       ["c", "Motivational interviewing on his drinking and the liver warning", "Builds his own reasons to stop."],
       ["c", "Later, relapse prevention and support for the family", "Long-term recovery needs both."],
+      ["o", "Raise thiamine with the doctor: he eats poorly and drinks heavily, so he is at risk of Wernicke's", "A medical decision to raise, not to make."],
       ["o", "Link with AA or a village support group", "Peer support helps many, especially with friends who drink every evening."],
       ["o", "With his consent, talk with his wife about how she can support recovery from a distance", "Keeps the family connected without pressuring her to return."],
       ["x", "Advise him to stop drinking completely at home tonight", "Sudden stopping without medical care is dangerous."],
@@ -391,8 +392,8 @@ export const SUBSTANCE_2: Record<string, Src> = {
       ["Today", "Seen at the PHC"],
     ],
     g: [
-      "fa:m:1:da:Father, drank, died at 52|mo:f:1::Mother|br:m:2:a:Brother, drinks|pt:m:2:p:Sandeep, 40|wi:f:2::Wife, 36|s1:m:3::Son, 16|s2:m:3::Son, 12",
-      "fa+mo>br,pt;pt+wi>s1,s2",
+      "fa:m:1:da:Father, drank, died at 52|mo:f:1::Mother|eb:m:2::Rajesh, elder brother|br:m:2:a:Brother, drinks|pt:m:2:p:Sandeep, 40|wi:f:2::Wife, 36|s1:m:3::Son, 16|s2:m:3::Son, 12",
+      "fa+mo>eb,br,pt;pt+wi>s1,s2",
     ],
   },
 };

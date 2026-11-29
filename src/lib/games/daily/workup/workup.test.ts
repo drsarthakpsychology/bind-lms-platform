@@ -84,6 +84,28 @@ describe("every work-up is complete", () => {
     expect(n, `${c.id} has ${n} words`).toBeLessThanOrEqual(3400);
   });
 
+  it("options are balanced in length, so the best one does not stand out", () => {
+    const med = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    for (const c of WC) {
+      const acts = c.workup.risk.actions;
+      const best = acts.find((x) => x.grade === "best")!.text.length;
+      const others = acts.filter((x) => x.grade !== "best").map((x) => x.text.length);
+      expect(best, `${c.id}: best risk action is the longest`).toBeLessThanOrEqual(Math.max(...others));
+      for (const o of others) expect(o, `${c.id}: a risk action is much shorter than the best`).toBeGreaterThanOrEqual(0.6 * best);
+      const core = c.workup.plan.filter((x) => x.grade === "core").map((x) => x.text.length);
+      const rest = c.workup.plan.filter((x) => x.grade !== "core").map((x) => x.text.length);
+      expect(med(core), `${c.id}: core plan steps are much longer than the rest`).toBeLessThanOrEqual(1.5 * med(rest));
+      for (const x of c.workup.plan) expect(x.text.length, `${c.id}: ${x.text}`).toBeGreaterThanOrEqual(30);
+    }
+  });
+
+  it("at moderate or high risk, an option that does too little is never acceptable", () => {
+    const tooLittle = /\b(review|next visit|next month|helpline|number|leaflet|reminder)\b/i;
+    for (const c of WC)
+      if (c.workup.risk.level !== "low")
+        for (const a of c.workup.risk.actions) if (a.grade === "ok" && tooLittle.test(a.text) && !/safety plan/i.test(a.text)) throw new Error(`${c.id}: "${a.text}" does too little to be acceptable`);
+  });
+
   it("student text has no dashes, exam names or citations", () => {
     for (const c of WC)
       for (const t of texts(c.workup)) {
