@@ -3415,7 +3415,8 @@ details[open] > summary .chev {
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
-  opacity: 0.6;
+  /* Not chosen: quieter, but still 4.5:1 (opacity 0.6 took the blue numeral to 3:1). */
+  opacity: 0.78;
   transition: opacity 150ms ease;
 }
 .dtTab:hover,
@@ -4243,6 +4244,8 @@ details[open] > summary .chev {
 }
 .footBottom a {
   color: var(--lime);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ===================================================== SMALL SCREENS */

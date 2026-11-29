@@ -216,7 +216,7 @@ export function QuickNotesLibrary({ lib, owner, initialQuery = "", initialType =
           ) : null}
           <nav aria-label="Jump to a topic" className="-mt-4 flex min-w-0 flex-wrap gap-x-4 type-small">
             {groups.map((g) => (
-              <Link key={g.id} href={`#topic-${g.id}`} className="inline-flex min-h-11 items-center font-semibold underline decoration-[var(--ds-card-line)] underline-offset-4 hover:decoration-foreground">
+              <Link key={g.id} href={`#topic-${g.id}`} className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold underline decoration-[var(--ds-card-line)] underline-offset-4 hover:decoration-foreground">
                 {g.label}
               </Link>
             ))}

@@ -12,8 +12,9 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
     <div className="grid min-h-svh bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <aside className="relative hidden overflow-hidden border-r-2 border-foreground bg-brand p-10 text-brand-foreground lg:flex lg:flex-col lg:justify-between">
         <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.12)_1.3px,transparent_1.4px)] [background-size:22px_22px]" aria-hidden />
-        <Link href="/go/home" className="relative flex items-center">
+        <Link href="/go/home" className="relative flex w-fit items-center rounded-md">
           <VibhaWordmark size={40} tone="lime" />
+          <span className="sr-only">, home</span>
         </Link>
         <div className="relative space-y-6">
           <p className="text-display text-white">
@@ -33,8 +34,9 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
 
       <main className="flex flex-col px-5 py-6 sm:px-8">
         <div className="flex items-center justify-between">
-          <Link href="/go/home" className="flex items-center lg:invisible" aria-label="VIBHA home">
+          <Link href="/go/home" className="flex min-h-11 items-center rounded-md lg:invisible">
             <VibhaWordmark size={34} />
+            <span className="sr-only">, home</span>
           </Link>
           <ThemeToggle />
         </div>

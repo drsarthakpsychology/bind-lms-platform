@@ -438,7 +438,7 @@ export function Stickers({ items }: { items: readonly string[] }) {
   const fine = useFinePointer();
   const play = !calm && fine;
   return (
-    <ul className={s.stickers} aria-label="What the programme covers">
+    <ul className={s.stickers} aria-label="What the programme covers" tabIndex={0}>
       {items.map((t, i) => (
         <motion.li
           key={t}

@@ -45,7 +45,7 @@ export function AppSidebar({
       aria-label="Sections"
       className={cn("app-side flex h-full shrink-0 flex-col bg-card", quiet ? "border-r border-[var(--ds-hairline)]" : "border-r-2 border-foreground", className)}
     >
-      {focus ? <FoldControl /> : null}
+      {focus ? <FoldControl quiet={quiet} /> : null}
       <div className="side-scroll flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-4">
         <NavItems items={items} quiet={quiet} />
         {adminPreview ? (
@@ -64,17 +64,20 @@ export function AppSidebar({
  * show follows the sidebar's width (CSS), so it is right before the page
  * finishes loading; aria-expanded follows the remembered choice.
  */
-function FoldControl() {
+function FoldControl({ quiet = false }: { quiet?: boolean }) {
   const open = useFocusPref() === "full";
   return (
-    <div className="hidden border-b-2 border-foreground px-3 py-2 lg:block">
+    <div className={cn("hidden px-3 py-2 lg:block", quiet ? "border-b border-[var(--ds-hairline)]" : "border-b-2 border-foreground")}>
       <button
         type="button"
         onClick={() => setFocusPref(open ? "icons" : "full")}
         aria-expanded={open}
         aria-label={open ? "Shrink menu to icons" : "Show full menu"}
         title={open ? "Shrink menu to icons" : "Show full menu"}
-        className="side-fold min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border-2 border-transparent px-3 text-sm font-bold text-foreground/80 outline-none transition-[color,background-color,box-shadow] duration-fast ease-snappy hover:border-foreground hover:bg-background hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60"
+        className={cn(
+          "side-fold min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border-2 border-transparent px-3 text-sm font-bold text-foreground/80 outline-none transition-[color,background-color,box-shadow] duration-fast ease-snappy hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60",
+          quiet ? "hover:bg-[var(--ds-tint)]" : "hover:border-foreground hover:bg-background",
+        )}
       >
         <PanelLeftOpen className="fold-open size-5 shrink-0" aria-hidden />
         <PanelLeftClose className="fold-close size-5 shrink-0" aria-hidden />

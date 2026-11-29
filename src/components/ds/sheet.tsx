@@ -12,14 +12,17 @@ import { cn } from "@/lib/utils";
 export function SheetRow({
   trigger,
   label,
+  hint,
   title,
   children,
   className,
 }: {
   /** What the row shows (one line). */
   trigger: React.ReactNode;
-  /** The trigger's accessible name. */
-  label: string;
+  /** The trigger's accessible name. Leave it out and give `hint` when the words on the row already say it. */
+  label?: string;
+  /** Read after the row's own words by screen readers ("Open today's quests"). */
+  hint?: string;
   /** The sheet's heading. */
   title: React.ReactNode;
   children: React.ReactNode;
@@ -40,6 +43,7 @@ export function SheetRow({
         )}
       >
         {trigger}
+        {hint ? <span className="sr-only">. {hint}</span> : null}
       </button>
       <MobileBottomSheet open={open} onOpenChange={setOpen} title={title} className="mx-auto max-w-xl">
         {children}

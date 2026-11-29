@@ -48,7 +48,7 @@ describe("CourseV2", () => {
     render(<CourseV2 model={model} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Clinical psychology foundations");
     expect(screen.getByRole("link", { name: /Resume/ })).toHaveAttribute("href", "/courses/c1/lessons/l2");
-    expect(screen.getByRole("link", { name: /Lecture 1: Appearance and behaviour/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Lecture 01 Appearance and behaviour/ })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Thought/ })).toBeNull();
     expect(screen.getByText("Thought")).toBeInTheDocument();
     // No Assignments tab when there are none.
@@ -58,8 +58,8 @@ describe("CourseV2", () => {
   it("filters to what is left and switches to materials", () => {
     render(<CourseV2 model={model} />);
     fireEvent.click(screen.getByRole("button", { name: "To watch" }));
-    expect(screen.queryByRole("link", { name: /Lecture 1:/ })).toBeNull();
-    expect(screen.getByRole("link", { name: /Lecture 2:/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Lecture 01 / })).toBeNull();
+    expect(screen.getByRole("link", { name: /Lecture 02 / })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Materials" }));
     expect(screen.getByRole("link", { name: /MSE checklist/ })).toHaveAttribute("href", "/courses/c1/materials/m1");
   });

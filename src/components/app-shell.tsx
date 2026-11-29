@@ -120,7 +120,7 @@ export function AppShell({
           </div>
         </SidebarGate>
 
-        <main id="main" className="min-w-0 flex-1">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-hidden">
           <ShellContent>{children}</ShellContent>
         </main>
       </div>

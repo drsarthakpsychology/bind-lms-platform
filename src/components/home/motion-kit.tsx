@@ -220,7 +220,8 @@ export function CountUp({ value, className }: { value: string; className?: strin
     return () => controls.stop();
   }, [inView, calm, target, suffix]);
   return (
-    <span ref={ref} className={className} aria-label={value}>
+    <span ref={ref} className={className}>
+      <span className="sr-only">{value}</span>
       <span aria-hidden>{shown}</span>
     </span>
   );

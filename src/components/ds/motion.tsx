@@ -119,3 +119,73 @@ export function SuccessMark({ className, size = 40 }: { className?: string; size
     </span>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Signature moments                                                   */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The shared signature moments (globals.css, "SIGNATURE MOMENTS";
+ * docs/design/MOTION_2026_11.md). A surface picks one for its own small
+ * moment and tunes it with the knobs, so screens feel related, not identical.
+ */
+export const MOMENT = {
+  /** Something new arrives: an explanation, a result, the next card. */
+  reveal: "ds-reveal",
+  /** A card or a verdict drops into place and comes to rest. */
+  settle: "ds-settle",
+  /** A mark hits the page: passed, solved, filed. One per result. */
+  stamp: "ds-stamp",
+  /** A card turns over. */
+  flip: "ds-flip",
+  /** Not quite: a short sideways shake. Words must also say what was wrong. */
+  nudge: "ds-nudge",
+  /** One soft ring leaves a thing that just turned right (needs a positioned element). */
+  ring: "relative ds-ring",
+} as const;
+
+export type MomentKind = keyof typeof MOMENT;
+
+/** The knobs of a moment as inline style: its place in a group, an extra wait, and the stamp's tilt. */
+export function momentStyle({ i, delayMs, tiltDeg, fromY }: { i?: number; delayMs?: number; tiltDeg?: number; fromY?: number } = {}): React.CSSProperties {
+  const style: Record<string, string | number> = {};
+  if (i !== undefined) style["--ds-i"] = Math.max(0, Math.min(8, Math.round(i)));
+  if (delayMs !== undefined) style["--ds-moment-delay"] = `${Math.max(0, Math.round(delayMs))}ms`;
+  if (tiltDeg !== undefined) style["--ds-stamp-tilt"] = `${tiltDeg}deg`;
+  if (fromY !== undefined) style["--ds-from-y"] = `${fromY}px`;
+  return style as React.CSSProperties;
+}
+
+/**
+ * Wraps content in one signature moment. Change `k` (for example the question
+ * number) to play it again for new content. Decoration only: the content is
+ * in the page from the first frame with motion on or off.
+ */
+export function Moment({
+  kind,
+  i,
+  delayMs,
+  tiltDeg,
+  fromY,
+  k,
+  as: Tag = "div",
+  className,
+  children,
+}: {
+  kind: MomentKind;
+  i?: number;
+  delayMs?: number;
+  tiltDeg?: number;
+  fromY?: number;
+  /** Replays the moment when it changes. */
+  k?: React.Key;
+  as?: "div" | "span" | "li" | "p" | "section";
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <Tag key={k} className={cn(MOMENT[kind], className)} style={momentStyle({ i, delayMs, tiltDeg, fromY })}>
+      {children}
+    </Tag>
+  );
+}
