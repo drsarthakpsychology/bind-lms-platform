@@ -6,9 +6,9 @@ export const RICH_B: Scenario[] = [
   rich("wy-g029", {
     setting: "You are a counselling psychologist in a college counselling centre in Bengaluru.",
     present: "Amit, 24, an MBA student, alone with you for his fourth session. His roommate walked him to the door.",
-    history: "He has had low mood for four months since failing a placement interview. He has missed two weeks of classes. He has said he has no thoughts of suicide, which you checked last week.",
+    history: "He has had low mood for four months since failing a placement interview. He has missed two weeks of classes. He has said he has no thoughts of suicide, which you checked last week. You had depression yourself as a student and recovered well. He does not know this.",
     collateral: "His roommate told the receptionist, “He sleeps all day and says nothing will change.”",
-    observed: "He slumps in the chair, speaks slowly and keeps checking his phone. You had depression yourself as a student and recovered well. He does not know this.",
+    observed: "He slumps in the chair, speaks slowly and keeps checking his phone.",
     culture: "In his family, needing therapy is seen as weakness, and he has told his parents he is 'just tired'.",
     beats: [
       {
@@ -60,7 +60,7 @@ export const RICH_B: Scenario[] = [
     concept: "Recognising trafficking",
     point: "A child who does not speak, an adult who answers for her, and travel for 'work' are warning signs. See the child alone and call Childline 1098 or the police.",
     errors: ["Treating only the physical complaint.", "Checking the story with the suspected trafficker.", "Waiting until after the visit to act."],
-    debrief: "Many small signs add up: no ID, no school, an 'uncle' who cannot name her school, a child who flinches and does not speak, and a planned trip for 'work' from a border district. You do not need proof to act; you need reasonable concern. Seeing her alone with a female staff member, and calling Childline 1098 or the police before they leave, is what protects her. A 14-year-old cannot legally be employed as a domestic worker in any case.",
+    debrief: "Many small signs add up: no ID, no school, an 'uncle' who cannot name her school, a child who flinches and does not speak, and a planned trip for 'work' from a border district. You do not need proof to act; you need reasonable concern. Seeing her alone with a female staff member, and calling Childline 1098 or the police before they leave, is what protects her. Her age is uncertain, and children under 14 cannot legally be employed at all, so a planned trip for work needs checking by child protection, not by you.",
   }),
 
   rich("wy-l057", {
@@ -98,7 +98,7 @@ export const RICH_B: Scenario[] = [
     present: "Mohan, 45, a tailor, alone with you after his review with the psychiatrist.",
     history: "He has bipolar disorder and has been well on treatment for two years, working full time. His father died last year without a written will. His elder brother is now handling the family land.",
     collateral: "Mohan shows you a message from his brother: “A mad man cannot hold land. Sign your share over to me.”",
-    observed: "He is calm, well kempt and clear, with no signs of mood episode. He is worried and keeps folding and unfolding the phone screen.",
+    observed: "He is calm, well kempt and clear, with no signs of a mood episode. He is worried and keeps turning his phone over in his hands.",
     culture: "Mental illness is often used in family disputes to deny people property or marriage rights.",
     beats: [
       {
@@ -180,7 +180,7 @@ export const RICH_B: Scenario[] = [
     concept: "Rehearsal is a red flag",
     point: "Trying out a method, even briefly, is a sign of planning. Assess risk directly and arrange urgent review the same day.",
     errors: ["Accepting 'just curious'.", "Treating it as misconduct.", "Handing the risk to peers."],
-    debrief: "Three warning signs sit together here: a rehearsal with a ligature, giving away possessions with unexplained apologies, and a sudden calm after weeks of distress. Any one would need asking about; all three mean high risk. Her calm today is not reassurance. Same-day psychiatric review, removing means, and a plan for tonight are needed, while keeping her trust by explaining why.",
+    debrief: "Three warning signs sit together here: a rehearsal with a ligature, giving away possessions with unexplained apologies, and a sudden calm two weeks after failing an exam. Any one would need asking about; all three mean high risk. Her calm today is not reassurance. Same-day psychiatric review, removing means, and a plan for tonight are needed, while keeping her trust by explaining why.",
   }),
 
   rich("wy-a052", {
@@ -320,7 +320,7 @@ export const RICH_B: Scenario[] = [
         ],
         choices: [
           ["b", "Explain that trauma-focused CBT or EMDR has the best evidence, and agree the pace with her", "She starts, and the nightmares ease over the following weeks.", "First-line PTSD treatments are trauma-focused, and agreeing the pace keeps her in control."],
-          ["a", "Offer supportive counselling for as long as she wants, without focusing on the trauma itself", "She feels supported, but the nightmares continue.", "Supportive, but less effective for PTSD than trauma-focused therapy."],
+          ["p", "Offer supportive counselling for as long as she wants, without focusing on the trauma itself", "She feels supported, but the nightmares continue.", "Supportive, but less effective for PTSD than trauma-focused therapy."],
           ["h", "Tell her to try to forget it and move on, as her family says, so it does not take over her life", "She pushes the memories away and the nightmares continue.", "Avoidance keeps PTSD going. Telling her to forget repeats the silencing she already faces."],
           ["p", "Suggest that she starts with medicine first and only thinks about therapy much later", "She waits months for therapy.", "Medicine can help some symptoms and is the psychiatrist's call, but trauma-focused therapy is first-line."],
           ["p", "Begin a detailed retelling of the assault today, so that she can face the memory straight away", "She is overwhelmed and does not come back.", "Trauma-focused work is right, but it starts with preparation and an agreed pace, not a full account today."],
@@ -360,7 +360,7 @@ export const RICH_B: Scenario[] = [
     concept: "Grounding in a flashback",
     point: "In a flashback, bring the person back to the present using calm words, their name, and their senses. Explore the memory later, when they are ready.",
     errors: ["Asking for details during the flashback.", "Leaving the person alone.", "Touching without permission."],
-    debrief: "Sneha is not in the room with you; she is in the memory. Grounding brings her back: her name, where she is, that she is safe, the feel of her feet and the chair. After she settles, explain what happened so it feels less frightening, and plan together how to pace the work. Her 'fainting spells' at weddings may be part of the same picture, and are worth exploring when she is ready.",
+    debrief: "Sneha is not in the room with you; she is in the memory. Grounding brings her back: her name, where she is, that she is safe, the feel of her feet and the chair. After she settles, explain what happened so it feels less frightening, and plan together how to pace the work. Her 'fainting spells' at weddings may be part of the same picture, and are worth exploring when she is ready. Later, ask gently whether any children in the family may be at risk from him now; if so, that needs action with your supervisor.",
   }),
 
   rich("wy-c006", {
@@ -382,7 +382,7 @@ export const RICH_B: Scenario[] = [
           ["b", "Suggest a short message with no method details, where to get help, and support for friends", "Close friends are screened and supported, and rumours slow down.", "Safe messaging and targeted support lower the risk of further suicides among students."],
           ["h", "Agree, and explain in the assembly how he died, so that students understand the danger clearly", "Two students search the method that week.", "Describing the method raises the risk of contagion, especially among young people."],
           ["p", "Suggest saying nothing at all to the students, so that they can forget about it more quickly", "Rumours grow and students feel the college does not care.", "Silence leaves students alone with rumours and grief."],
-          ["a", "Suggest a short notice with helplines, and ask the warden to watch the students who seem upset", "The notice is safe, but his close friends are never directly offered help.", "A safe notice is good, but those closest to him need active screening and support, not just watching."],
+          ["a", "Suggest a short message with no method details, and meet his roommate and two friends yourself today", "The close friends are supported, but the WhatsApp photos keep spreading.", "Supporting those closest is right, but rumours and images need handling too, along with clear help options for everyone."],
           ["p", "Suggest cancelling all classes for a week so that everyone has time to grieve", "Students scatter, and support is harder to reach.", "Some time is fine, but a long break loses routine and support. Targeted support works better."],
         ],
       },
@@ -420,7 +420,7 @@ export const RICH_B: Scenario[] = [
     concept: "Autoimmune encephalitis",
     point: "New psychosis with seizures, abnormal movements or falling consciousness may be autoimmune encephalitis. Urgent neurology review saves lives.",
     errors: ["Labelling it psychosis too early.", "Moving to psychiatry before a brain cause is ruled out.", "Calling it faking."],
-    debrief: "Several features do not fit a first episode of schizophrenia: a flu-like start, a rapid change in a month, a seizure, odd mouth movements and falling consciousness. Together they point to a brain illness such as autoimmune encephalitis, which is treatable. A psychologist adds value by noticing what does not fit. Her parents' fear of 'possession' also needs a clear, kind explanation once the cause is known.",
+    debrief: "Several features do not fit a first episode of schizophrenia: a flu-like start, how suddenly it all started, a seizure, odd mouth movements and falling consciousness. Together they point to a brain illness such as autoimmune encephalitis, which is treatable. A psychologist adds value by noticing what does not fit. Her parents' fear of 'possession' also needs a clear, kind explanation once the cause is known.",
   }),
 
   rich("wy-g047", {

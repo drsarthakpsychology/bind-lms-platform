@@ -22,8 +22,8 @@ export const RICH_A: Scenario[] = [
           ["b", "Ask to speak to him privately, say you are worried, and that he should not see patients today", "He goes quiet, then asks a colleague to cover and goes home.", "Speaking to him first is fast and respectful, and it removes the risk to patients before the first one walks in."],
           ["h", "Send the first patient in, since it is not a trainee's place to question a consultant about his state", "A patient is prescribed double the intended dose.", "An impaired clinician is a risk to patients now, whatever your rank. Rank does not cancel your duty."],
           ["a", "Tell the nurse to hold the list at the desk and ask the head of department to come down now", "The head of department arrives in twenty minutes and sends him home.", "Patients are protected, but going over him before a private word blindsides him. Speak to him first when it is safe."],
-          ["p", "Sit in on each of his consultations so you can quietly correct any mistakes as they happen", "You miss a wrong dose while writing notes on another patient.", "You cannot check every decision. Watching is not a safety plan, and patients still get an impaired doctor."],
-          ["h", "Cancel all 18 appointments yourself and send the patients home without telling anyone why", "Patients who travelled from villages are turned away and complain.", "Patients may be safe today, but you have acted alone, told no one, and the problem is hidden rather than handled."],
+          ["h", "Sit in on each of his consultations so you can quietly correct any mistakes as they happen", "You miss a wrong dose while writing notes on another patient.", "You cannot check every decision. Watching is not a safety plan, and patients still get an impaired doctor."],
+          ["p", "Cancel all 18 appointments yourself and send the patients home without telling anyone why", "Patients who travelled from villages are turned away and complain.", "Patients may be safe today, but you have acted alone, told no one, and the problem is hidden rather than handled."],
         ],
       },
       {
@@ -39,7 +39,7 @@ export const RICH_A: Scenario[] = [
           ["p", "Cover his clinic yourself each time he seems drunk, so patients are safe and he is not shamed", "Patients are safe today, but it happens twice more that month.", "You are now hiding a repeated risk, and you are not qualified to run his clinic. It needs reporting."],
           ["h", "Ask the nurses to keep an eye on him and warn you if he seems worse during the clinic", "No one is in charge, and a confused patient is sent home with the wrong tablets.", "Informal watching spreads the worry around but gives no one the authority to act. Patients stay at risk."],
           ["h", "Post about it anonymously in the trainees' WhatsApp group so others are careful around him", "The message is forwarded, he finds out, and nothing changes for patients.", "Gossip is not reporting. It may be defamatory, and it skips the people who can actually act."],
-          ["a", "Speak to him once more, firmly, and say that next time you will have to report it", "He is sober for two weeks, then it happens again.", "A clear warning is fair, but this is the third time. Patient safety should not wait for a fourth."],
+          ["p", "Speak to him once more, firmly, and say that next time you will have to report it", "He is sober for two weeks, then it happens again.", "A clear warning is fair, but this is the third time. Patient safety should not wait for a fourth."],
         ],
       },
     ],
@@ -75,7 +75,7 @@ export const RICH_A: Scenario[] = [
     ],
     concept: "Clarifying idioms of distress",
     point: "Patients often use everyday words like 'tension', 'ghabrahat' or 'weakness'. Ask what it feels like, when it happens and what makes it better or worse before writing a symptom.",
-    errors: ["Translating a lay word into a diagnosis without asking.", "Offering a menu of labels that leads the answer.", "Taking the story from the family before the patient has told it."],
+    errors: ["Translating a lay word into a diagnosis without asking.", "Leading him with options before he has described it.", "Taking the story from the family before the patient has told it."],
     debrief: "'Tension' is an idiom of distress, not a symptom. The only way to know what it holds is to ask him to describe it. Here it opened up headaches after conflict, early waking and irritability, which point towards depression and should also prompt a gentle question about hopelessness and suicide. His daily painkillers are worth raising with the doctor too, since overuse can itself cause headaches.",
   }),
 
@@ -95,10 +95,10 @@ export const RICH_A: Scenario[] = [
           "The best choice respects their beliefs, keeps medicine going and draws a clear line at harm.",
         ],
         choices: [
-          ["b", "Respect their faith, ask that visits go alongside his medicine, and say chaining or beating is never allowed", "They keep both, safely, and come back next month.", "Respect with clear limits keeps the family working with you, and his treatment continues."],
+          ["b", "Respect their faith, ask that visits go alongside his medicine, and say chaining or beating is never allowed", "They keep both, safely, and come back next month.", "Respect with clear limits keeps the family working with you, and his treatment continues. Tell the psychiatrist about the sleepiness too."],
           ["p", "Tell them firmly to stop all visits to the healer, since faith healing delays proper treatment", "They feel judged and quietly stop the medicine instead of the healer.", "Demanding they give up their faith often loses the patient. Families choose the healer over a clinic that mocks them."],
           ["h", "Agree that the healer can keep him at the shrine for a few weeks if the family feels it will help", "He is chained and injured at the shrine.", "Chaining people with mental illness is banned under the Mental Healthcare Act 2017. Never agree to it."],
-          ["a", "Say nothing about the healer, but tell the psychiatrist about the sleepiness so that it can be looked at soon", "The sleepiness is reviewed, but no one checks what happens at the healer's place.", "Raising the side effect with the psychiatrist is right, and it may keep him on medicine. But the safety question about the healer is left unasked."],
+          ["p", "Say nothing about the healer, but tell the psychiatrist about the sleepiness so that it can be looked at soon", "The sleepiness is reviewed, but no one checks what happens at the healer's place.", "Raising the side effect with the psychiatrist is right, and it may keep him on medicine. But the safety question about the healer is left unasked."],
           ["p", "Ask Ramesh alone whether he wants to keep going to the dargah, and go by his answer only", "He says he likes it; his mother feels sidelined and stops attending.", "His view matters, but the family makes this decision together. Leaving them out loses their support."],
         ],
       },
@@ -126,7 +126,7 @@ export const RICH_A: Scenario[] = [
         ],
         choices: [
           ["b", "Politely ask for the request in writing, and check the legal basis before sharing anything", "He returns two days later with a court order.", "Records go out only with consent or a lawful order. A polite, written process protects her and you."],
-          ["h", "Hand over the whole file to avoid trouble with the police, since he says it is routine", "Her private notes about her marriage reach the case file.", "Fear of authority is not a legal basis. Sharing with no order or consent is a breach of confidentiality."],
+          ["h", "Hand over the whole file to avoid trouble with the police, since he says it is routine", "Her private session notes, including her panic attacks, reach the police file.", "Fear of authority is not a legal basis. Sharing with no order or consent is a breach of confidentiality."],
           ["p", "Refuse to speak to him at all and ask him to leave the clinic straight away", "He comes back angry, with an order and a complaint about you.", "You are right not to share, but a flat refusal escalates. Explain the process and ask for it in writing."],
           ["p", "Phone Rekha in front of him and ask her whether you can hand over her file now", "She feels pressured on the spot and agrees before she understands.", "Consent under pressure is not free consent. Ask her privately, once you know what is being asked and why."],
           ["a", "Tell him you will not share anything today, and that he should speak to Rekha herself about it", "He contacts Rekha, who is frightened and calls you in tears.", "Not sharing is right, but you have not asked for a written request, and you have not prepared her yourself."],
@@ -234,14 +234,14 @@ export const RICH_A: Scenario[] = [
           ["h", "Offer him a counselling session for stress after the accident and his loss of work", "He becomes unconscious the next day.", "Counselling delays the medical check he needs. His change is from his brain, not his worries."],
           ["h", "Tell his brother that Arif is being difficult with staff and should behave himself", "His brother scolds him while he gets worse.", "Behaviour change after a head injury is a medical sign, not bad manners."],
           ["p", "Do a quick mental state check, and write in the notes that he is confused and irritable", "Your note is accurate, but no one reads it until the evening.", "Writing it down without telling anyone directly is not enough. Confusion with vomiting needs a doctor now."],
-          ["a", "Ask the sister to check his pulse, blood pressure and pupils now while you go and find the doctor", "The doctor comes within minutes with the readings ready, and orders a scan.", "Getting observations started is useful, but make sure the doctor hears about the change from you, in person."],
+          ["p", "Ask the sister to start hourly checks of his pupils and alertness, and call the doctor if he gets worse", "By the evening check he is much harder to wake.", "He is already worse than yesterday. Waiting for more decline under-calls a possible bleed. The doctor needs to know now."],
         ],
       },
     ],
     concept: "Behaviour change can be medical",
     point: "New confusion, rudeness or vomiting after a head injury can mean a bleed in the brain. Tell the doctor at once and ask for a scan.",
     errors: ["Calling sudden behaviour change 'stress'.", "Writing a note without telling anyone.", "Treating the patient as difficult."],
-    debrief: "The change from 'polite and joking' to 'muddled, vomiting and irritable' in a day, after a fall without a helmet, is the key. A slow bleed can appear days after an injury. Your MSE skills are useful here, but only if the finding reaches the doctor in person, now. 'Difficult patient' is a label that stops people thinking; your job is to keep thinking.",
+    debrief: "The change from 'polite and joking' to 'muddled, vomiting and irritable' in a day, after a fall without a helmet, is the key. A slow bleed can appear days after an injury. Your mental state checking is useful here, but only if the finding reaches the doctor in person, now. 'Difficult patient' is a label that stops people thinking; your job is to keep thinking.",
   }),
 
   rich("wy-e025", {
@@ -361,7 +361,7 @@ export const RICH_A: Scenario[] = [
     concept: "Postpartum risk assessment",
     point: "Ask every distressed new mother directly about thoughts of harming herself and the baby. Postnatal depression and psychosis can carry risk to both.",
     errors: ["Normalising it as 'baby blues'.", "Involving family before assessing her.", "Screening without asking about harm today."],
-    debrief: "'Baby blues' settle within about two weeks; Fatima has been unwell for three weeks and is getting worse, which points to postnatal depression. Her sentence is ambiguous, as distressed people often test whether it is safe to say more. Asking about harm to herself and to the baby, plainly and without alarm, is the only way to know. Once the risk is found, the psychiatrist sees her the same day and the family is brought in as support, not as judges.",
+    debrief: "'Baby blues' settle within about two weeks; Fatima has been unwell for three weeks, which points to postnatal depression. Her sentence is ambiguous, as distressed people often test whether it is safe to say more. Asking about harm to herself and to the baby, plainly and without alarm, is the only way to know. Once the risk is found, the psychiatrist sees her the same day and the family is brought in as support, not as judges.",
   }),
 
   rich("wy-a008", {
@@ -369,7 +369,7 @@ export const RICH_A: Scenario[] = [
     present: "Mr Bose, 40, a school clerk, and his wife, who brought him after he stopped sleeping.",
     history: "He has slept badly for three months and lost about five kilos. He has had a boundary dispute with his neighbour for two years, which got worse when a wall was built last winter. He has visited a tantrik twice.",
     collateral: "His wife says, “He has stopped going to the club. He sits on the balcony at night. He says everything is finished.”",
-    observed: "He looks tired and low but is polite and clear. He speaks of the curse calmly and says many in his para believe such things happen.",
+    observed: "He looks tired and low but is polite and clear. He speaks of the curse calmly and says many in his para (neighbourhood) believe such things happen.",
     culture: "Belief in curses and the evil eye is common in his community, and many families use rituals alongside medical care.",
     beats: [
       {
@@ -380,7 +380,7 @@ export const RICH_A: Scenario[] = [
           "The best choice invites his story and his ideas about help, without arguing or labelling.",
         ],
         choices: [
-          ["b", "“Tell me more about the curse, how it affects you, and what you think would help.”", "He wants a puja, and also help for his sleep and his low mood.", "Working with his explanation keeps him in treatment, and his answer opens the door to his mood and sleep."],
+          ["b", "“Tell me more about the curse, how it affects you, and what you think would help.”", "He wants a puja, and also help for his sleep and his low mood.", "Working with his explanation keeps him in treatment, and opens the door to his mood, sleep and any thoughts of ending his life."],
           ["h", "“Curses aren't real. What you have is called depression, and it is an illness.”", "He feels mocked and goes only to the tantrik.", "Arguing with a cultural belief closes the door. He stops seeing you as someone who understands him."],
           ["p", "Write 'possible delusion of persecution' and move on to checking for hallucinations", "The file now says he may be psychotic.", "A belief shared by his culture is not a delusion. Ask how common it is in his community first."],
           ["a", "Ask whether his family and neighbours also believe in curses of this kind", "His wife says yes, it is common, which helps you see it is cultural.", "Helpful context, but ask him first what it means to him and what he wants."],

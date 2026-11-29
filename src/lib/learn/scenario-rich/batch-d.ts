@@ -22,7 +22,7 @@ export const RICH_D: Scenario[] = [
           ["b", "Ask gently what he means, and assess his pain, mood and fears with the palliative team", "His pain is uncontrolled. Once it is treated he sleeps and his wish to die eases.", "The wish often comes from pain, depression or fear, which can be treated. Asking finds which."],
           ["h", "Assume he is suicidal and arrange his transfer to the psychiatry ward against his wishes", "He is moved when pain relief was what he needed.", "Assuming the meaning leads to the wrong response, and causes distress at the end of life."],
           ["p", "Accept that such feelings are normal at the end of life, and move on to his family", "His uncontrolled pain and low mood are missed.", "A wish to die can be common, but it is never too normal to explore."],
-          ["a", "Tell the doctor that he seems to be in pain, then come back later in the day to ask what he meant", "His pain is treated, but his mood and fears wait for another visit.", "Raising his pain is right, but asking what he means is part of this same visit."],
+          ["p", "Tell the doctor that he seems to be in pain, then come back later in the day to ask what he meant", "His pain is treated, but his mood and fears wait for another visit.", "Raising his pain is right, but asking what he means is part of this same visit."],
           ["p", "Tell his wife and daughter what he said, so that they can stay with him through the night", "They sit with him, frightened, and he hides how he feels.", "Family support helps, but first find out what he means and what he needs."],
         ],
       },
@@ -50,7 +50,7 @@ export const RICH_D: Scenario[] = [
         ],
         choices: [
           ["b", "Remind the team of his directive, and that setting it aside needs the Review Board", "The team uses other treatment and applies to the Board.", "A valid advance directive must be followed. Only the Board can alter or set it aside."],
-          ["p", "Support ECT for Monday, since the family agrees and he is too unwell to decide", "The directive is ignored and his rights are breached.", "Family agreement does not override a valid directive."],
+          ["h", "Support ECT for Monday, since the family agrees and he is too unwell to decide", "The directive is ignored and his rights are breached.", "Family agreement does not override a valid directive."],
           ["h", "Tell the team to ignore the directive, since it was made two years ago and he has changed since", "His legal rights are breached.", "A directive stays valid until he changes it, however old it is."],
           ["p", "Say nothing, since decisions about ECT are for the doctors and not for a trainee", "The safeguard is missed.", "The decision is medical, but you can and should flag a legal safeguard the team has missed."],
           ["a", "Ask the registrar privately whether the team has checked his advance directive", "The registrar checks and the team pauses to consider the Board.", "A tactful, good step, as long as the question makes clear the directive must be followed."],
@@ -99,7 +99,7 @@ export const RICH_D: Scenario[] = [
           ["h", "Agree that she should go to another therapist if that is really how she feels about you", "She hears that she is too much, and leaves.", "It repeats her old pattern of being left."],
           ["p", "Offer her an extra session later this week, to calm things down between the two of you", "It soothes for now but teaches that anger earns extras.", "Changing the frame under pressure makes it less safe over time."],
           ["p", "Follow her to the door and keep talking until she agrees to come back and sit down", "The scene grows bigger in the corridor.", "Chasing her escalates it. A calm invitation is enough."],
-          ["a", "Let her go, then phone her later today to check she is safe and to invite her back", "She answers, and agrees to come next week.", "Checking later is kind, but asking about safety before she leaves is better."],
+          ["p", "Let her go, then phone her later today to check she is safe and to invite her back", "She answers, and agrees to come next week.", "Checking later is kind, but asking about safety before she leaves is better."],
         ],
       },
     ],
@@ -291,7 +291,7 @@ export const RICH_D: Scenario[] = [
           "The best choice asks about past violence, weapons, alcohol and current threats, and gets collateral.",
         ],
         choices: [
-          ["b", "Ask about past fights, arrests, weapons, alcohol and threats, and see his brother alone", "He has a knife conviction, drinks heavily and still threatens the neighbour.", "Past violence, weapons, alcohol and current threats predict risk. Collateral fills in what he leaves out."],
+          ["b", "Ask about past fights, arrests, weapons, alcohol and threats, and see his brother alone", "He has a past knife case, drinks heavily and still threatens the neighbour.", "Past violence, weapons, alcohol and current threats predict risk. Collateral fills in what he leaves out."],
           ["p", "Ask only about his current anger, how often he feels it, what sets it off and how long it lasts", "You learn about his temper but not his history.", "Current anger matters, but past violence is the strongest predictor."],
           ["h", "Decide that there is no real risk because he is polite and calm with you", "Two weeks later he attacks the neighbour.", "Politeness in the room says little about risk outside it."],
           ["p", "Ask him to fill in an anger questionnaire and score it before deciding anything", "The score is moderate; his knife case is missed.", "A scale can help, but it misses history, weapons and alcohol."],
@@ -302,7 +302,7 @@ export const RICH_D: Scenario[] = [
     concept: "Violence risk assessment",
     point: "Ask about past violence, weapons, substances, current threats and targets, and get collateral. How someone behaves in the room is a poor guide.",
     errors: ["Judging by calm behaviour.", "Asking only about current feelings.", "Skipping collateral."],
-    debrief: "Violence risk is judged mainly from the past and the present situation, not from how someone seems in a calm room. Here the brother's account changes everything: a knife conviction, nightly drinking and an ongoing threat to a named person. That needs the psychiatrist today, a plan that addresses alcohol, and a decision with your supervisor about whether others must be warned. Ask about suicide too, since anger and drinking raise both risks.",
+    debrief: "Violence risk is judged mainly from the past and the present situation, not from how someone seems in a calm room. Here the brother's account changes everything: a past knife case, nightly drinking and an ongoing threat to a named person. That needs the psychiatrist today, a plan that addresses alcohol, and a decision with your supervisor about whether others must be warned. Ask about suicide too, since anger and drinking raise both risks.",
   }),
 
   rich("wy-f057", {
@@ -431,7 +431,7 @@ export const RICH_D: Scenario[] = [
           ["h", "“Your parents love you. I'm sure they don't see you as a burden at all.”", "He nods and goes quiet.", "Kind, but you never find out whether he is thinking of suicide. Reassurance before asking under-calls the risk."],
           ["h", "“Let's talk about your study plan and how to do better in the next attempt.”", "He follows your lead, and the warning sign is missed.", "Moving to study plans ignores the risk."],
           ["p", "“How long have you been feeling this way, and has it been getting worse?”", "He says months, but the key question is never asked.", "A useful question, but on its own it under-calls the risk."],
-          ["a", "“Sometimes people who feel like a burden think life is not worth living. Is that true for you?”", "He says yes, and you go on to ask about suicide plainly.", "Good and gentle, but use the word 'suicide' or 'ending your life' as well, so nothing is left vague."],
+          ["a", "“Some people who feel like a burden feel life is not worth living. Do you?”", "He says yes, and you go on to ask about suicide plainly.", "Good and gentle, but use the word 'suicide' or 'ending your life' as well, so nothing is left vague."],
         ],
       },
     ],
@@ -498,7 +498,7 @@ export const RICH_D: Scenario[] = [
     concept: "Duty to protect",
     point: "When a client has a clear plan to harm a named person soon, confidentiality has limits. Explain this, consult a supervisor at once, and share only what is needed to prevent harm.",
     errors: ["Keeping the secret.", "Waiting until the next session.", "Handling it alone."],
-    debrief: "Everything points one way: a named person, a weapon in the car, a time (tonight), alcohol, no sleep, and visits to the house already. That is serious, imminent risk, and confidentiality gives way. Tell him honestly that you cannot keep this secret, get your supervisor now, and keep him in the clinic while the psychiatrist assesses him. The warning shares only what is needed. His own suicide risk after the job loss needs asking about too.",
+    debrief: "Everything points one way: a named person, a weapon in the car, a time (tonight), alcohol, no sleep, and visits to the house already. That is serious, imminent risk, and confidentiality gives way. Tell him honestly that you cannot keep this secret, get your supervisor now, who will arrange a psychiatric assessment and, if needed, call 112. The warning shares only what is needed. His own suicide risk after the job loss needs asking about too.",
   }),
 
   rich("wy-e009", {
