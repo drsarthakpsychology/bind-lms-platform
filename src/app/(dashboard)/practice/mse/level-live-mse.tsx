@@ -227,7 +227,7 @@ export function LiveMseLevel({ onComplete }: { onComplete?: () => void }) {
               type="button"
               onClick={scoreAttempt}
               disabled={filled < 6}
-              className="rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px disabled:opacity-50"
+              className="min-h-11 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px disabled:opacity-50"
             >
               Score against what the patient presented
             </button>
@@ -288,7 +288,7 @@ export function LiveMseLevel({ onComplete }: { onComplete?: () => void }) {
                   <button
                     type="button"
                     onClick={() => { haptic("success"); void persist(); onComplete?.(); }}
-                    className="rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
+                    className="min-h-11 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
                   >
                     Mark Level 5 complete
                   </button>

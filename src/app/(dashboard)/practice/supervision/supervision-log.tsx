@@ -213,7 +213,7 @@ export function SupervisionLog({
         <button
           type="submit"
           disabled={busy || !activity.trim()}
-          className="rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none disabled:opacity-50"
+          className="min-h-11 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none disabled:opacity-50"
         >
           {busy ? "Saving…" : "Log hours"}
         </button>

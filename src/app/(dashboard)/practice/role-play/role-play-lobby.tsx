@@ -71,7 +71,7 @@ export function RolePlayLobby({
               setPeerEmail(recommendedPeer.email);
               haptic("tap");
             }}
-            className="mt-3 rounded-md border-2 border-primary bg-primary px-3 py-1.5 text-caption font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
+            className="mt-3 min-h-11 rounded-md border-2 border-primary bg-primary px-3 py-1.5 text-caption font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
           >
             Invite {recommendedPeer.email} →
           </button>

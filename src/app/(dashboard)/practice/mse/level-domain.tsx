@@ -124,7 +124,7 @@ export function DomainLevel({
             <button
               type="button"
               onClick={() => { haptic("success"); onComplete(); }}
-              className="rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
+              className="min-h-11 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
             >
               Mark Level 2 complete: unlock the confusable pairs
             </button>
@@ -177,7 +177,7 @@ export function DomainLevel({
               type="button"
               onClick={check}
               disabled={picked.length === 0}
-              className="rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px disabled:opacity-50"
+              className="min-h-11 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px disabled:opacity-50"
             >
               Check
             </button>
@@ -201,7 +201,7 @@ export function DomainLevel({
                   void persistStimulus();
                   next();
                 }}
-                className="mt-1 rounded-md border-2 border-border bg-primary px-4 py-1.5 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
+                className="mt-1 min-h-11 rounded-md border-2 border-border bg-primary px-4 py-1.5 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
               >
                 Next in {formatDomainKey(unit?.domain ?? "")}
               </button>

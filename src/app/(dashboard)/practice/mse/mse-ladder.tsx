@@ -16,6 +16,7 @@ import { LiveMseLevel } from "./level-live-mse";
 import { SmallThingsDrill } from "./small-things-drill";
 import { QuizCheck } from "@/components/practice/quiz-check";
 import { QUIZ_BANK } from "@/lib/quiz/quiz-bank";
+import { moments as mo, SrStatus } from "@/components/play/feedback";
 
 /** Which completion state each level needs before the next unlocks. Levels
  *  1-4 complete locally when the student finishes a round; Level 5 depends on
@@ -69,29 +70,27 @@ export function MseLadder({ content }: { content?: MseLadderContent }) {
   // level has completed, so they never compete with the active level's task.
   const anyDone = ordered.some((lvl) => done[lvl]);
 
-  // Keyboard: arrow keys move between unlocked levels, Enter opens.
-  React.useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-      const idx = ordered.indexOf(active);
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-        for (let i = idx + 1; i < ordered.length; i++) {
-          if (done[ordered[i - 1]] || i === 0) { setActive(ordered[i]); haptic("tap"); return; }
-        }
-      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-        if (idx > 0) { setActive(ordered[idx - 1]); haptic("tap"); }
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [active, done, ordered]);
+  // Keyboard: with focus on the level row, the arrow keys move between unlocked
+  // levels. (They used to be caught on the whole page, which took Up and Down
+  // away from scrolling.)
+  const rowRef = React.useRef<HTMLDivElement | null>(null);
+  function onRowKey(e: React.KeyboardEvent) {
+    const idx = ordered.indexOf(active);
+    let to = -1;
+    if (e.key === "ArrowRight" && idx + 1 < ordered.length && done[ordered[idx]]) to = idx + 1;
+    else if (e.key === "ArrowLeft" && idx > 0) to = idx - 1;
+    if (to < 0) return;
+    e.preventDefault();
+    setActive(ordered[to]);
+    haptic("tap");
+    rowRef.current?.querySelectorAll<HTMLButtonElement>("button")[to]?.focus();
+  }
 
   return (
     <div className="space-y-6">
       {/* Ladder header */}
       {/* Phones: one row that scrolls sideways; wider screens wrap. */}
-      <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+      <div ref={rowRef} role="group" aria-label="Levels" onKeyDown={onRowKey} className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {ordered.map((lvl, i) => {
           const meta = MSE_LEVEL_META[lvl];
           const isActive = active === lvl;
@@ -123,8 +122,9 @@ export function MseLadder({ content }: { content?: MseLadderContent }) {
         })}
       </div>
 
-      {/* Level body */}
-      <div className="space-y-4">
+      {/* Level body. Keyed by level so a newly opened level arrives once. */}
+      <SrStatus>{`Level ${active}: ${MSE_LEVEL_META[active].title}`}</SrStatus>
+      <div key={active} className={cn("space-y-4", mo.open)}>
         {active === "1" ? <ObserveLevel onComplete={() => markDone("1")} stimuli={content?.observe} fresh={content?.observeFresh} /> : null}
         {active === "2" ? <DomainLevel onComplete={() => markDone("2")} stimuli={content?.domain} /> : null}
         {active === "3" ? <ConfusableDrill onComplete={() => markDone("3")} /> : null}
@@ -135,7 +135,7 @@ export function MseLadder({ content }: { content?: MseLadderContent }) {
       {/* Small-things reference + drill: revealed only after a level completes. */}
       {anyDone ? (
         <details className="group rounded-md border-2 border-border bg-card">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 p-4">
             <span className="min-w-0">
               <h2 className="text-sm font-semibold">The small things novices miss</h2>
             </span>
@@ -153,7 +153,7 @@ export function MseLadder({ content }: { content?: MseLadderContent }) {
       {/* Check what stuck: revealed only after a level completes. */}
       {anyDone ? (
         <details className="group rounded-md border-2 border-border bg-card">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 p-4">
             <span className="min-w-0">
               <h2 className="text-sm font-semibold">Quick check</h2>
             </span>

@@ -133,7 +133,7 @@ export function RolePlayRoom({ sessionId, myRole, myId }: { sessionId: string; m
         <button
           type="submit"
           disabled={sending || !draft.trim()}
-          className="flex items-center gap-1 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px disabled:opacity-50"
+          className="flex items-center gap-1 min-h-11 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px disabled:opacity-50"
         >
           <Send className="size-3.5" aria-hidden />
           Send

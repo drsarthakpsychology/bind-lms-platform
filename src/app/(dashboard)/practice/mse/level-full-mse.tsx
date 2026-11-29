@@ -155,7 +155,7 @@ export function FullMseLevel({
             ))}
             <button
               type="submit"
-              className="w-full rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
+              className="w-full min-h-11 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
             >
               {secondsLeft === 0 ? "Time's up: submit" : "Submit MSE"}
             </button>
@@ -216,7 +216,7 @@ export function FullMseLevel({
                 setSecondsLeft(TEN_MINUTES);
                 haptic("tap");
               }}
-              className="rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
+              className="min-h-11 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
             >
               Next case
             </button>
@@ -233,7 +233,7 @@ export function FullMseLevel({
                     void persist();
                     onComplete();
                   }}
-                  className="rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
+                  className="min-h-11 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
                 >
                   Mark Level 4 complete
                 </button>
