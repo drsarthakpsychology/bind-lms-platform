@@ -6,6 +6,7 @@
 #   bash scripts/agents/gate.sh tsc-app             # mobile app type check
 #   bash scripts/agents/gate.sh vitest <paths...>   # web unit/component tests
 #   bash scripts/agents/gate.sh jest <paths...>     # mobile tests (runs in apps/mobile)
+#   bash scripts/agents/gate.sh eslint-app          # whole-app lint, as the APK build runs it
 #   bash scripts/agents/gate.sh eslint <paths...>   # lint the given files
 #   bash scripts/agents/gate.sh run <command...>    # any other heavy command
 #
@@ -23,7 +24,8 @@ case "$what" in
   vitest)  exec flock "$L" timeout 1500 npx vitest run --pool=forks --maxWorkers=2 "$@" ;;
   jest)    cd apps/mobile || exit 2; exec flock "$L" timeout 900 npx jest --forceExit "$@" ;;
   eslint)  exec flock "$L" timeout 900 npx eslint "$@" ;;
+  eslint-app) cd apps/mobile || exit 2; exec flock "$L" timeout 900 npx eslint . ;;
   run)     [ $# -gt 0 ] || { echo "gate.sh run needs a command" >&2; exit 2; }
            exec flock "$L" timeout 900 "$@" ;;
-  *)       echo "usage: gate.sh tsc | tsc-app | vitest [paths] | jest [paths] | eslint <paths> | run <cmd...>" >&2; exit 2 ;;
+  *)       echo "usage: gate.sh tsc | tsc-app | vitest [paths] | jest [paths] | eslint <paths> | eslint-app | run <cmd...>" >&2; exit 2 ;;
 esac

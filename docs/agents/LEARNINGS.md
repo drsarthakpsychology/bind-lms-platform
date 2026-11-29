@@ -17,6 +17,10 @@ Format: `YYYY-MM-DD | seen in | lesson | proposed home`
 - 2026-11-22 | orchestr audit | A Stop or SubagentStop hook that keeps sessions going can hijack helpers and stop them returning their report | docs/agents/README.md (hooks section)
 
 - 2026-11-22 | orchestr tests | Headless sessions ignore project allow rules until the folder is trusted interactively once | docs/agents/README.md
+- 2026-11-29 | r4 APK build | The APK workflow runs `npx eslint .` in apps/mobile; tsc-app and jest do not catch react-hooks lint errors, so the build failed after merge | added `gate.sh eslint-app`; run it before merging app changes
+- 2026-11-29 | r4 reviews | clinical-checker has no Write tool, so it cannot save its review file; the main session saves the fix list from the report | docs/agents/README.md (clinical-checker brief: "return the fix list in the report")
+- 2026-11-29 | r4 cases | Adding cases to a pool indexed by day (dailyIndex(day, count)) changes today's item for everyone on merge day; use a dated pool table | already fixed with DAILY_POOL; note in the games section of docs if repeated
+- 2026-11-29 | r4 npm | `npm audit fix --omit=dev` prunes dev packages from node_modules and widens upgrades; upgrade the named package only | docs/agents/README.md
 
 ## Promoted
 
