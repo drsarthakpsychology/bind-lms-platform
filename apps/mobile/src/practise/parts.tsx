@@ -48,11 +48,17 @@ type RowState = "idle" | "picked" | "right" | "wrong" | "dim";
  * Picked turns ink; after checking the right one turns lime with the words
  * "Correct answer", a wrong pick turns warm with "Your answer", the rest dim.
  * It sinks under the thumb, pops when its state lands and a wrong one shakes
- * once. Colour is never the only sign.
+ * once. Colour is never the only sign. Where a tap answers at once (no Check
+ * button), the tapped row holds ink while the server replies.
  */
-export function AnswerRow({ index, text, state = "idle", onPress, testID, disabled, note }: { index: number; text: string; state?: RowState; onPress?: () => void; testID?: string; disabled?: boolean; /** Under the text after checking: why this option is right or wrong. */ note?: string | null }) {
+export function AnswerRow({ index, text, state: given = "idle", onPress, testID, disabled, note }: { index: number; text: string; state?: RowState; onPress?: () => void; testID?: string; disabled?: boolean; /** Under the text after checking: why this option is right or wrong. */ note?: string | null }) {
   const c = useTheme();
   const press = usePressScale(0.98);
+  // A tap that sends the answer straight to the server: this row turns ink at once and stays so
+  // while the rows are locked waiting for the reply, so a slow connection never looks like a dead tap.
+  const [sent, setSent] = React.useState(false);
+  if (sent && (!disabled || given !== "idle")) setSent(false);
+  const state: RowState = sent && disabled && given === "idle" ? "picked" : given;
   const word = state === "right" ? "Correct answer" : state === "wrong" ? "Your answer" : null;
   const bg = state === "right" ? c.lime : state === "wrong" ? c.missBg : state === "picked" ? c.ink : c.card;
   const fg = state === "right" ? c.onLime : state === "picked" ? c.bg : c.ink;
@@ -68,6 +74,7 @@ export function AnswerRow({ index, text, state = "idle", onPress, testID, disabl
         {...press.handlers}
         onPress={() => {
           haptic.select();
+          setSent(true);
           onPress?.();
         }}
       >
@@ -117,11 +124,13 @@ export function Tile({ text, onPress, state = "idle", disabled, testID, lines, c
       >
         <Animated.View style={[{ minHeight: layout.row, justifyContent: "center", paddingHorizontal: space[4], paddingVertical: space[3], borderRadius: layout.radius, backgroundColor: bg, opacity: state === "dim" ? 0.5 : state === "gone" ? 0.4 : 1 }, disabled ? null : press.style]}>
           <TileInk.Provider value={fg}>
-            {children ?? (
-              <T v="bodyStrong" numberOfLines={lines} style={{ color: fg }}>
-                {text}
-              </T>
-            )}
+            <TilePaper.Provider value={bg}>
+              {children ?? (
+                <T v="bodyStrong" numberOfLines={lines} style={{ color: fg }}>
+                  {text}
+                </T>
+              )}
+            </TilePaper.Provider>
           </TileInk.Provider>
         </Animated.View>
       </Pressable>
@@ -132,6 +141,29 @@ export function Tile({ text, onPress, state = "idle", disabled, testID, lines, c
 /** The text colour inside the nearest Tile (it changes when the tile turns ink or lime). */
 const TileInk = React.createContext<string | null>(null);
 export const useTileInk = () => React.useContext(TileInk);
+const TilePaper = React.createContext<string | null>(null);
+
+/**
+ * A tick row inside a Tile ("tick all that fit"): the box, the words and an
+ * optional note. Everything takes the tile's own ink, so a ticked row (ink)
+ * and a marked one (lime, warm) stay readable in light and dark.
+ */
+export function TileTick({ ticked, text, note }: { ticked: boolean; text: string; note?: string | null }) {
+  const c = useTheme();
+  const ink = useTileInk() ?? c.ink;
+  const paper = React.useContext(TilePaper) ?? c.card;
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+      <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: ink, backgroundColor: ticked ? ink : "transparent", alignItems: "center", justifyContent: "center" }}>{ticked ? <Check size={14} color={paper} strokeWidth={3} /> : null}</View>
+      <T style={{ flex: 1, color: ink }}>{text}</T>
+      {note ? (
+        <T v="caption" style={{ color: ink, fontFamily: fonts.bold, flexShrink: 1, maxWidth: "40%" }}>
+          {note}
+        </T>
+      ) : null}
+    </View>
+  );
+}
 
 /**
  * A block of story text: the patient, the setting, the clue. A stone that

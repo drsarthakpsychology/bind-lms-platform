@@ -138,7 +138,7 @@ export function GameFrame({ title, howTo, score, scoreLabel = "Score", hud, head
   const caseEnd = useSharedValue(0);
   const scroll = React.useMemo(() => ({ y, caseEnd }), [y, caseEnd]);
   const onScroll = useAnimatedScrollHandler((e) => {
-    y.value = e.contentOffset.y;
+    y.set(e.contentOffset.y);
   });
   const [peeking, setPeeking] = React.useState(false);
   const closePeek = React.useCallback(() => setPeeking(false), []);

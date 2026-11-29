@@ -18,11 +18,12 @@ import { WwydRound } from "./wwyd";
 import { Feel, Flip, Rise, Stagger } from "../fx";
 import { caseTool } from "../catalog";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, HudWord, StepStrip, Verdict } from "../frame";
+import { say } from "../say";
 import { keyFromReveal, stepFromPick } from "../player/adapt";
 import { useStepPlay } from "../player/step";
 import type { Step } from "../player/types";
 import { CaseStone } from "../player/parts";
-import { markWord, Story, Tag, Tile, AnswerRow } from "../parts";
+import { markWord, Story, Tag, Tile, TileTick, AnswerRow } from "../parts";
 import type { ToolId, ToolReveal, ToolStep } from "../types";
 
 const HOW: Record<ToolId, string[]> = {
@@ -391,6 +392,15 @@ function StepView({ step, reveal, picked, disabled, onAnswer }: { step: ToolStep
   }
 }
 
+/** The clock has run out: one warning bump, and it is said for a screen reader. */
+function useTimeUp(up: boolean) {
+  React.useEffect(() => {
+    if (!up) return;
+    haptic.warn();
+    say("Time is up");
+  }, [up]);
+}
+
 function Ticks({ step, reveal, disabled, onAnswer }: { step: Extract<ToolStep, { kind: "multi" | "checklist" }>; reveal: ToolReveal | null; disabled: boolean; onAnswer: (a: unknown) => void }) {
   const c = useTheme();
   const items = step.kind === "multi" ? step.options : step.items;
@@ -402,6 +412,7 @@ function Ticks({ step, reveal, disabled, onAnswer }: { step: Extract<ToolStep, {
     const id = setInterval(() => setLeft((l) => (l <= 1 ? (clearInterval(id), 0) : l - 1)), 1000);
     return () => clearInterval(id);
   }, [running]);
+  useTimeUp(running && left === 0);
   const total = step.kind === "checklist" ? Math.max(1, step.seconds || 0) : 1;
   return (
     <View style={{ gap: space[3] }}>
@@ -409,7 +420,7 @@ function Ticks({ step, reveal, disabled, onAnswer }: { step: Extract<ToolStep, {
       {step.kind === "checklist" ? (
         <View style={{ gap: space[2] }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-            <T style={{ fontFamily: fonts.big, fontSize: 32, lineHeight: 40, color: c.ink }} num accessibilityLabel={`${left} seconds left`}>
+            <T style={{ fontFamily: fonts.big, fontSize: 32, lineHeight: 40, color: c.ink }} num maxFontSizeMultiplier={1.3} accessibilityRole="timer" accessibilityLabel={`${left} seconds left`}>
               {`${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}
             </T>
             {!reveal ? <Button kind="quiet" full={false} label={running ? "Pause" : left < total ? "Carry on" : "Start the clock"} onPress={() => setRunning((r) => !r)} testID="tool-clock" /> : null}
@@ -422,16 +433,8 @@ function Ticks({ step, reveal, disabled, onAnswer }: { step: Extract<ToolStep, {
         const fair = !!reveal?.notes?.[j];
         const st = !reveal ? (ticked ? "on" : "idle") : reveal.right.includes(j) ? (ticked ? "right" : "wrong") : fair ? (ticked ? "right" : "dim") : ticked ? "wrong" : "dim";
         return (
-          <Tile key={j} testID={`tool-tick-${j}`} state={st} disabled={!!reveal || disabled} accessibilityLabel={`${t}${ticked ? ", ticked" : ""}`} onPress={() => setOn((o) => (o.includes(j) ? o.filter((x) => x !== j) : [...o, j]))}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
-              <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: c.ink, backgroundColor: ticked ? c.ink : "transparent", alignItems: "center", justifyContent: "center" }}>{ticked ? <Check size={14} color={c.bg} strokeWidth={3} /> : null}</View>
-              <T style={{ flex: 1 }}>{t}</T>
-              {reveal?.notes?.[j] ? (
-                <T v="caption" tone="link">
-                  {reveal.notes[j]}
-                </T>
-              ) : null}
-            </View>
+          <Tile key={j} testID={`tool-tick-${j}`} state={st} disabled={!!reveal || disabled} accessibilityLabel={`${t}${ticked ? ", ticked" : ""}${reveal?.notes?.[j] ? `. ${reveal.notes[j]}` : ""}`} onPress={() => setOn((o) => (o.includes(j) ? o.filter((x) => x !== j) : [...o, j]))}>
+            <TileTick ticked={ticked} text={t} note={reveal?.notes?.[j]} />
           </Tile>
         );
       })}
@@ -505,7 +508,7 @@ function Buckets({ step, reveal, disabled, onAnswer }: { step: Extract<ToolStep,
         const ok = reveal ? put[i] === right : null;
         return (
           <View key={i} style={{ gap: space[2], borderTopWidth: 1, borderColor: c.hairline, paddingTop: space[3] }}>
-            <Pressable accessibilityRole="button" accessibilityLabel={`${t}. ${put[i] !== null ? step.buckets[put[i]!] : "Not sorted"}`} onPress={() => setAt(i)} disabled={!!reveal} testID={`tool-item-${i}`}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`${t}. ${reveal ? (ok ? `${step.buckets[right!]}, right` : `It is ${step.buckets[right!]}`) : put[i] !== null ? step.buckets[put[i]!] : "Not sorted"}`} accessibilityState={{ expanded: open }} onPress={() => setAt(i)} disabled={!!reveal} testID={`tool-item-${i}`} style={{ minHeight: layout.target, justifyContent: "center" }}>
               <T v="bodyStrong" tone={ok === false ? "danger" : "ink"}>
                 {t}
               </T>
@@ -518,8 +521,9 @@ function Buckets({ step, reveal, disabled, onAnswer }: { step: Extract<ToolStep,
                 {step.buckets.map((b, k) => (
                   <Pressable
                     key={b}
-                    accessibilityRole="button"
+                    accessibilityRole="radio"
                     accessibilityLabel={b}
+                    accessibilityState={{ selected: put[i] === k }}
                     onPress={() => {
                       haptic.select();
                       const next = put.map((x, j) => (j === i ? k : x));
@@ -528,7 +532,7 @@ function Buckets({ step, reveal, disabled, onAnswer }: { step: Extract<ToolStep,
                       setAt(after >= 0 ? after : next.findIndex((x) => x === null));
                     }}
                     testID={`tool-bucket-${i}-${k}`}
-                    style={({ pressed }) => ({ minHeight: 40, paddingHorizontal: space[3], justifyContent: "center", borderRadius: 20, backgroundColor: put[i] === k ? c.ink : pressed ? c.tint : c.card })}
+                    style={({ pressed }) => ({ minHeight: layout.target, paddingHorizontal: space[4], justifyContent: "center", borderRadius: layout.target / 2, backgroundColor: put[i] === k ? c.ink : pressed ? c.tint : c.card })}
                   >
                     <T v="small" style={{ color: put[i] === k ? c.bg : c.ink }}>
                       {b}
@@ -556,10 +560,11 @@ function Write({ step, reveal, onAnswer }: { step: Extract<ToolStep, { kind: "wr
     const id = setInterval(() => setLeft((l) => (l <= 1 ? (clearInterval(id), 0) : l - 1)), 1000);
     return () => clearInterval(id);
   }, [running]);
+  useTimeUp(running && left === 0);
   const clock = step.seconds ? (
     <View style={{ gap: space[2] }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <T style={{ fontFamily: fonts.big, fontSize: 32, lineHeight: 40, color: left === 0 ? c.danger : c.ink }} num accessibilityLabel={`${left} seconds left`}>
+        <T style={{ fontFamily: fonts.big, fontSize: 32, lineHeight: 40, color: left === 0 ? c.danger : c.ink }} num maxFontSizeMultiplier={1.3} accessibilityRole="timer" accessibilityLabel={`${left} seconds left`}>
           {`${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}
         </T>
         {!reveal && !running && left === step.seconds ? <Button kind="quiet" full={false} label="Start the clock" onPress={() => setRunning(true)} testID="tool-clock" /> : null}
@@ -651,6 +656,7 @@ function FullMse({ step, reveal, onAnswer }: { step: Extract<ToolStep, { kind: "
     // `left` is read once, when the clock starts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reveal]);
+  useTimeUp(!reveal && left === 0);
   const filled = step.domains.filter((d) => (text[d] ?? "").trim()).length;
   const urgent = left < 120;
   return (
