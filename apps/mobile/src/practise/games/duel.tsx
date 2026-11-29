@@ -85,7 +85,7 @@ function Board({ how, round, total, marks, score, opp, left, reveal, waiting, bu
   return (
     <GameFrame testID="game-duel" title="Differential duel" howTo={how} hud={hud} confirmLeave thumb={thumb} scrollKey={round.n}>
       <Swap k={round.n} style={{ gap: space[4] }}>
-        <Story kicker={round.topic}>
+        <Story kicker="The patient">
           <T v="reading">{round.vignette}</T>
         </Story>
         <T v="h3">{dx === null && !reveal ? "Which diagnosis?" : "What tells it apart?"}</T>

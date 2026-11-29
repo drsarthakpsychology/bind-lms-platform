@@ -171,17 +171,17 @@ function Board({ view, again }: { view: SortView; again: () => void }) {
                   if (put(card, gi)) haptic.success();
                 } else setOpen(gi);
               }}
-              style={({ pressed }) => ({ minHeight: 112, padding: space[3], gap: space[2], borderRadius: layout.radiusLg, borderWidth: target ? 2 : 0, borderStyle: "dashed", borderColor: c.accent, backgroundColor: ok ? c.lime : pressed ? c.tint : c.card })}
+              style={({ pressed }) => ({ minHeight: 112, padding: space[3], gap: space[2], borderRadius: layout.radiusLg, borderWidth: 2, borderStyle: "dashed", borderColor: target ? c.accent : "transparent", backgroundColor: ok ? c.lime : pressed ? c.tint : c.card })}
             >
               <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space[1] }}>
-                <T v="small" style={{ flex: 1, fontFamily: fonts.bold }} numberOfLines={3}>
+                <T v="small" style={{ flex: 1, fontFamily: fonts.bold, color: ok ? c.onLime : c.ink }} numberOfLines={3}>
                   {g}
                 </T>
-                {ok ? <Check size={16} color={c.ink} /> : null}
+                {ok ? <Check size={16} color={c.onLime} strokeWidth={2.5} /> : null}
               </View>
               <View style={{ flexDirection: "row", gap: 3 }}>
                 {[0, 1, 2, 3].map((k) => (
-                  <View key={k} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: k < inBin.length ? (ok ? c.ink : c.accent) : c.fieldLine }} />
+                  <View key={k} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: k < inBin.length ? (ok ? c.onLime : c.accent) : c.fieldLine }} />
                 ))}
               </View>
               {away ? (
@@ -202,6 +202,8 @@ function Board({ view, again }: { view: SortView; again: () => void }) {
         })}
       </View>
       <View style={{ flex: 1, justifyContent: "center", gap: space[3] }}>
+        {/* The last check comes first: it is what the student is waiting to read. */}
+        {check && !check.done ? <Verdict right={false} title={`${check.groupsDone.filter(Boolean).length} of 4 right`} why={check.oneAway.length ? "One away means three of its four cards are right." : "The cards that were not right are back in the deck."} seed={tries} /> : null}
         {top !== null ? (
           <Swap k={top} style={{ gap: space[3] }}>
             <Draggable onDrop={(x, y) => { const z = hit(x, y); return z ? put(top, Number(z.slice(1))) : false; }} onLift={setLifted} testID="sort-card">
@@ -232,7 +234,6 @@ function Board({ view, again }: { view: SortView; again: () => void }) {
         ) : (
           <Verdict right title="All sixteen placed" why={view.tier === "advanced" && !picks.every(Boolean) ? "Pick a rule for each diagnosis, then check." : "Check when you are ready. Tap a diagnosis to move a card."} />
         )}
-        {check && !check.done ? <Verdict right={false} title={`${check.groupsDone.filter(Boolean).length} of 4 right`} why={check.oneAway.length ? "One away means three of its four cards are right." : "The cards that were not right are back in the deck."} seed={tries} /> : null}
         <MoveError text={mv.error} />
       </View>
       <Sheet open={open !== null} onClose={() => setOpen(null)} title={open !== null ? view.groups[open] : undefined}>

@@ -27,7 +27,7 @@ function Dials({ vars, before }: { vars: WardVars; before?: WardVars }) {
         const better = k === "risk" ? d < 0 : d > 0;
         return (
           <View key={k} style={{ flexDirection: "row", alignItems: "center", gap: space[3] }} accessible accessibilityLabel={`${WARD_VAR[k]} ${vars[k]}${d ? `, ${d > 0 ? "up" : "down"} ${Math.abs(d)}, ${better ? "better" : "worse"}` : ""}`}>
-            <T v="small" tone="muted" style={{ width: 112 }} numberOfLines={1}>
+            <T v="small" tone="muted" style={{ width: 112 }}>
               {WARD_VAR[k]}
             </T>
             <View style={{ flex: 1 }}>

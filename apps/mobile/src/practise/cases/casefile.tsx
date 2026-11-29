@@ -221,12 +221,15 @@ export function CaseFileCase({ onExit }: { onExit: () => void }) {
   if (claims) {
     return (
       <GameFrame testID="case-files" title={f.title} confirmLeave scrollKey="claims" thumb={<Button label={dx ? "Close the case" : "Choose a diagnosis"} onPress={() => void submit()} disabled={!dx || mv.pending} busy={mv.pending} testID="casefile-submit" />}>
+        <View style={{ gap: space[2] }}>
         <Label>Your diagnosis</Label>
         <View style={{ gap: space[2] }} accessibilityRole="radiogroup" accessibilityLabel="Your diagnosis">
           {f.options.map((o) => (
             <Tile key={o.id} text={o.label} state={dx === o.id ? "on" : "idle"} onPress={() => setDx(o.id)} testID={`casefile-dx-${o.id}`} />
           ))}
         </View>
+      </View>
+        <View style={{ gap: space[2] }}>
         <Label>{`The evidence that supports it, up to ${MAX_CLAIMS}`}</Label>
         <View style={{ gap: space[2] }}>
           {claims.map((c) => {
@@ -236,6 +239,7 @@ export function CaseFileCase({ onExit }: { onExit: () => void }) {
             );
           })}
         </View>
+      </View>
         <MoveError text={mv.error} />
       </GameFrame>
     );
@@ -245,14 +249,17 @@ export function CaseFileCase({ onExit }: { onExit: () => void }) {
   return (
     <GameFrame testID="case-files" title={f.title} howTo={CASEFILE_HOW} confirmLeave hud={<HudLine left={`${order.length} of ${f.moves} documents open`} right={`${left} left`} />} scrollKey="file" thumb={<Button label="Name the diagnosis" onPress={() => void close()} disabled={!order.length || mv.pending} busy={mv.pending} testID="casefile-close" />}>
       {head}
-      <Label>{`Your working list, up to ${MAX_HYPS}`}</Label>
+      <View style={{ gap: space[2] }}>
+        <Label>{`Your working list, up to ${MAX_HYPS}`}</Label>
       <View style={{ gap: space[2] }}>
         {f.options.map((o) => {
           const on = hyps.includes(o.id);
           return <Tile key={o.id} text={o.label} state={on ? "on" : "idle"} disabled={!on && hyps.length >= MAX_HYPS} onPress={() => setHyps((h) => (on ? h.filter((x) => x !== o.id) : [...h, o.id]))} testID={`casefile-hyp-${o.id}`} />;
         })}
       </View>
-      <Label>The file</Label>
+      </View>
+      <View style={{ gap: space[2] }}>
+        <Label>The file</Label>
       <View style={{ gap: space[2] }}>
         {f.docs.map((d) => {
           const kind = KIND[d.kind ?? ""] ?? "File";
@@ -280,6 +287,7 @@ export function CaseFileCase({ onExit }: { onExit: () => void }) {
             </React.Fragment>
           );
         })}
+      </View>
       </View>
       {left <= 0 ? (
         <T v="small" tone="muted" accessibilityLiveRegion="polite" testID="casefile-out">

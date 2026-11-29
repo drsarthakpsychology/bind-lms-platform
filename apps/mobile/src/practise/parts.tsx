@@ -1,4 +1,4 @@
-import { Check } from "lucide-react-native";
+import { Check, X as XMark } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
 
@@ -128,9 +128,13 @@ export function Tile({ text, onPress, state = "idle", disabled, testID, lines, c
           <TileInk.Provider value={fg}>
             <TilePaper.Provider value={bg}>
               {children ?? (
-                <T v="bodyStrong" numberOfLines={lines} style={{ color: fg }}>
-                  {text}
-                </T>
+                // Right and wrong carry a mark as well as a colour.
+                <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
+                  <T v="bodyStrong" numberOfLines={lines} style={{ color: fg, flex: 1 }}>
+                    {text}
+                  </T>
+                  {state === "right" ? <DrawMark kind="tick" color={fg} size={18} /> : state === "wrong" ? <XMark size={18} color={fg} strokeWidth={2.5} /> : null}
+                </View>
               )}
             </TilePaper.Provider>
           </TileInk.Provider>
