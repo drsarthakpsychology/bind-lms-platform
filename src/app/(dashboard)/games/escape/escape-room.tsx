@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { startHowTo } from "@/components/help/how-to";
-import { ArrowDown, ArrowRight, ArrowUp, Check, DoorOpen, FileText, Flag, Lightbulb, Lock, LockOpen, MapPin, Play, Timer, Trophy, Users, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowRight, ArrowUp, Check, DoorOpen, FileText, Flag, Lightbulb, Lock, LockOpen, MapPin, Play, Timer, Trophy, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LearnLink } from "@/lib/games/ui/learn-link";
 import { clock } from "@/lib/games-sims/common";
@@ -42,6 +42,9 @@ type Mode = { kind: "pick" } | { kind: "practice"; room: string; run: number; st
 const FAIL = "That didn't load. Try again.";
 
 const LETTERS = ["a", "b", "c", "d", "e", "f"];
+
+/** Rooms per screenful in the picker. */
+const PICK_PAGE = 9;
 
 export function EscapeRoom({ rooms, cases, teamsOn, openTeam, teams, actions }: { rooms: RoomCard[]; cases: CaseContext; teamsOn: boolean; openTeam: string | null; teams: TeamItem[]; actions: Actions }) {
   const [mode, setMode] = React.useState<Mode>(openTeam ? { kind: "team", teamId: openTeam } : { kind: "pick" });
@@ -131,13 +134,21 @@ function Pick({ arranged, startErr, teamsOn, teams, onPractice, onCreate, onJoin
   const [err, setErr] = React.useState<string | null>(startErr);
   const [busy, setBusy] = React.useState<string | null>(null);
   const resume = arranged.list.filter((x) => x.mark === "started");
+  /** The card the error belongs to, so it shows where the student tapped, not far below the list. */
+  const [errAt, setErrAt] = React.useState<string | null>(null);
+  /** The picker shows a screenful at a time; the rest opens on request. */
+  const [shown, setShown] = React.useState(PICK_PAGE);
   async function open(id: string) {
     if (busy) return;
     setBusy(`practice:${id}`);
     setErr(null);
+    setErrAt(null);
     const e = await onPractice(id).catch(() => FAIL);
     setBusy(null);
-    if (e) setErr(e);
+    if (e) {
+      setErr(e);
+      setErrAt(id);
+    }
   }
   return (
     <div className={cn("mx-auto max-w-3xl space-y-6", m.rise)}>
@@ -155,8 +166,8 @@ function Pick({ arranged, startErr, teamsOn, teams, onPractice, onCreate, onJoin
       ))}
       {arranged.recycled ? <RecycleNote /> : null}
       <ul className={cn("grid gap-4 md:grid-cols-3", m.stagger)}>
-        {arranged.list.map(({ item: r, mark }, i) => (
-          <li key={r.id} className={cn("flex min-w-0 flex-col rounded-xl border-2 border-foreground bg-card p-4 hard-shadow-sm", mark === "done" && !arranged.recycled && "border-foreground/40 shadow-none", m.rise)} style={{ "--i": i } as React.CSSProperties}>
+        {arranged.list.slice(0, shown).map(({ item: r, mark }, i) => (
+          <li key={r.id} className={cn("flex min-w-0 flex-col rounded-xl border-2 border-foreground bg-card p-4 hard-shadow-sm", mark === "done" && !arranged.recycled && "border-foreground/40 shadow-none", m.rise)} style={{ "--i": i % PICK_PAGE } as React.CSSProperties}>
             <div className="flex items-start justify-between gap-2">
               <p className="min-w-0 flex-1 text-caption text-muted-foreground [overflow-wrap:anywhere]">
                 <MapPin className="mr-1.5 inline-block size-3.5 align-[-2px]" aria-hidden />
@@ -164,34 +175,52 @@ function Pick({ arranged, startErr, teamsOn, teams, onPractice, onCreate, onJoin
               </p>
               <CaseMarkTag mark={mark} />
             </div>
-            <h2 className="mt-1 text-h3">{r.title}</h2>
+            <h2 id={`room-${r.id}`} className="mt-1 text-h3">{r.title}</h2>
             <p className="text-small font-semibold">{r.patient}</p>
             <p className="mt-2 flex-1 text-small">{r.intro}</p>
             <div className="mt-3 grid gap-2">
               {teamsOn ? (
                 <Btn
-                  variant="primary"
+                  variant={i === 0 ? "primary" : "outline"}
                   disabled={busy !== null}
+                  aria-describedby={`room-${r.id}`}
                   onClick={async () => {
                     setBusy(r.id);
                     setErr(null);
+                    setErrAt(null);
                     const e = await onCreate(r.id).catch(() => "Couldn't start a team. Try again.");
                     setBusy(null);
-                    if (e) setErr(e);
+                    if (e) {
+                      setErr(e);
+                      setErrAt(r.id);
+                    }
                   }}
                 >
                   <Users aria-hidden /> {busy === r.id ? "Starting…" : "Start a team"}
                 </Btn>
               ) : null}
-              <Btn variant={teamsOn || mark === "done" ? "outline" : "primary"} disabled={busy !== null} onClick={() => void open(r.id)}>
+              {/* One lime button on the screen: the room at the top of the list. The rest are quiet. */}
+              <Btn variant={teamsOn || mark === "done" || i > 0 ? "outline" : "primary"} disabled={busy !== null} aria-describedby={`room-${r.id}`} onClick={() => void open(r.id)}>
                 <Play aria-hidden /> {busy === `practice:${r.id}` ? "Starting…" : mark === "started" ? "Carry on alone" : mark === "done" ? "Play again alone" : "Practice alone"}
               </Btn>
+              {err && errAt === r.id ? (
+                <p className="flex items-start gap-1.5 rounded-md border-2 border-foreground bg-status-alert-bg px-3 py-2 text-small font-semibold text-status-alert-fg" role="alert">
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  {err}
+                </p>
+              ) : null}
             </div>
           </li>
         ))}
       </ul>
-      {err ? (
-        <p className="text-small text-destructive" role="alert">
+      {shown < arranged.list.length ? (
+        <Btn className="w-full border-dashed" onClick={() => setShown((n) => n + PICK_PAGE)}>
+          Show more rooms
+        </Btn>
+      ) : null}
+      {err && !arranged.list.slice(0, shown).some((x) => x.id === errAt) ? (
+        <p className="flex items-start gap-1.5 rounded-md border-2 border-foreground bg-status-alert-bg px-3 py-2 text-small font-semibold text-status-alert-fg" role="alert">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           {err}
         </p>
       ) : null}

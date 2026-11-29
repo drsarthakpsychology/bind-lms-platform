@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { startHowTo } from "@/components/help/how-to";
-import { ArrowDown, ArrowRight, ArrowUp, BookOpen, Hospital, MapPin, Minus, Play, RotateCcw, Users, Vote } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowRight, ArrowUp, BookOpen, Hospital, MapPin, Minus, Play, RotateCcw, Users, Vote } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LearnLink } from "@/lib/games/ui/learn-link";
 import { deltaSign, KIND_LABEL, LOWER_IS_BETTER, QUALITY_LABEL, VAR_LABEL, type CampaignCard, type Quality, type Scene, type VarKey, type Vars, type WardEnd, type WardPaper, type WardReveal } from "@/lib/games-sims/ward/rules";
@@ -72,6 +72,9 @@ function useCampaigns(campaigns: CampaignCard[], cases: CaseContext) {
 }
 
 /* ------------------------------------------------------------------ root */
+/** Patients per screenful in the picker. */
+const PICK_PAGE = 9;
+
 export function WardWeek({ campaigns, cases, teamsOn, openTeam, teams, actions }: { campaigns: CampaignCard[]; cases: CaseContext; teamsOn: boolean; openTeam: string | null; teams: TeamListItem[]; actions: Actions }) {
   const [mode, setMode] = React.useState<Mode>(openTeam ? { kind: "team", teamId: openTeam } : { kind: "pick" });
   const [startErr, setStartErr] = React.useState<string | null>(null);
@@ -218,13 +221,21 @@ function Pick({
 }) {
   const [err, setErr] = React.useState<string | null>(startErr);
   const [busy, setBusy] = React.useState<string | null>(null);
+  /** The card the error belongs to, so it shows where the student tapped, not far below the list. */
+  const [errAt, setErrAt] = React.useState<string | null>(null);
+  /** The picker shows a screenful at a time; the rest opens on request. */
+  const [shown, setShown] = React.useState(PICK_PAGE);
   async function run(key: string, fn: () => Promise<string | null>) {
     if (busy) return;
     setBusy(key);
     setErr(null);
+    setErrAt(null);
     const e = await fn().catch(() => FAIL);
     setBusy(null);
-    if (e) setErr(e);
+    if (e) {
+      setErr(e);
+      setErrAt(key.replace(/^solo:/, ""));
+    }
   }
   const list = arranged.list;
   useHotkeys(Object.fromEntries(list.slice(0, 9).map((x, k) => [String(k + 1), () => void run(`solo:${x.id}`, () => onSolo(x.id))])));
@@ -248,8 +259,8 @@ function Pick({
       {arranged.recycled ? <RecycleNote /> : null}
 
       <ul className={cn("grid gap-4 md:grid-cols-3", m.stagger)}>
-        {list.map(({ item: c, mark }, i) => (
-          <li key={c.id} className={cn("flex min-w-0 flex-col rounded-xl border-2 border-foreground bg-card p-4 hard-shadow-sm", mark === "done" && !arranged.recycled && "border-foreground/40 shadow-none", m.rise)} style={{ "--i": i } as React.CSSProperties}>
+        {list.slice(0, shown).map(({ item: c, mark }, i) => (
+          <li key={c.id} className={cn("flex min-w-0 flex-col rounded-xl border-2 border-foreground bg-card p-4 hard-shadow-sm", mark === "done" && !arranged.recycled && "border-foreground/40 shadow-none", m.rise)} style={{ "--i": i % PICK_PAGE } as React.CSSProperties}>
             <div className="flex items-start justify-between gap-2">
               <p className="min-w-0 flex-1 text-caption text-muted-foreground [overflow-wrap:anywhere]">
                 <MapPin className="mr-1.5 inline-block size-3.5 align-[-2px]" aria-hidden />
@@ -257,11 +268,12 @@ function Pick({
               </p>
               <CaseMarkTag mark={mark} />
             </div>
-            <h2 className="mt-1 text-h3">{c.title}</h2>
+            <h2 id={`ward-${c.id}`} className="mt-1 text-h3">{c.title}</h2>
             <p className="text-small font-semibold">{c.patient}</p>
             <p className="mt-2 flex-1 text-small">{c.blurb}</p>
             <div className="mt-3 grid gap-2">
-              <Btn variant={mark === "done" ? "outline" : "primary"} disabled={busy !== null} onClick={() => void run(`solo:${c.id}`, () => onSolo(c.id))}>
+              {/* One lime button on the screen: the patient at the top of the list. The rest are quiet. */}
+              <Btn variant={i === 0 && mark !== "done" ? "primary" : "outline"} disabled={busy !== null} aria-describedby={`ward-${c.id}`} onClick={() => void run(`solo:${c.id}`, () => onSolo(c.id))}>
                 {mark === "done" ? <RotateCcw aria-hidden /> : <Play aria-hidden />} {busy === `solo:${c.id}` ? "Starting…" : mark === "started" ? "Carry on" : mark === "done" ? "Play again" : "Play solo"} {i < 9 ? <Kbd>{i + 1}</Kbd> : null}
               </Btn>
               {teamsOn ? (
@@ -269,12 +281,24 @@ function Pick({
                   <Users aria-hidden /> {busy === c.id ? "Starting…" : "Start a team of 3"}
                 </Btn>
               ) : null}
+              {err && errAt === c.id ? (
+                <p className="flex items-start gap-1.5 rounded-md border-2 border-foreground bg-status-alert-bg px-3 py-2 text-small font-semibold text-status-alert-fg" role="alert">
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  {err}
+                </p>
+              ) : null}
             </div>
           </li>
         ))}
       </ul>
-      {err ? (
-        <p className="text-small text-destructive" role="alert">
+      {shown < list.length ? (
+        <Btn className="w-full border-dashed" onClick={() => setShown((n) => n + PICK_PAGE)}>
+          Show more patients
+        </Btn>
+      ) : null}
+      {err && !list.slice(0, shown).some((x) => x.id === errAt) ? (
+        <p className="flex items-start gap-1.5 rounded-md border-2 border-foreground bg-status-alert-bg px-3 py-2 text-small font-semibold text-status-alert-fg" role="alert">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           {err}
         </p>
       ) : null}
