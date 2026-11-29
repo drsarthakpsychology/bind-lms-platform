@@ -240,7 +240,7 @@ export const CORE_BIO: Theory[] = [
         "Speech therapy and family training are part of rehabilitation; mood is checked too, as depression is common",
       ],
     },
-    links: { moduleId: "brain", summaryId: "neuroscience", related: ["theory-neuron-synapse", "theory-neurotransmitters"] },
+    links: { moduleId: "brain", summaryId: "neuroscience", related: ["theory-neuron-synapse", "theory-neurotransmitters", "theory-memory-models"] },
     source: SRC,
     keywords: ["cortex", "prefrontal", "Phineas Gage", "aphasia", "corpus callosum", "Sperry", "basal ganglia", "brainstem", "reticular", "thalamus", "Korsakoff", "localisation"],
   },
