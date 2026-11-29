@@ -13,6 +13,7 @@ import { QUESTIONS as QX2_4 } from "./psychometrics-assessment-qx2-4";
 import { QUESTIONS as QX2_5 } from "./psychometrics-assessment-qx2-5";
 import { QUESTIONS as QX2_6 } from "./psychometrics-assessment-qx2-6";
 import { QUESTIONS as V1 } from "./psychometrics-assessment-v1";
+import { QUESTIONS as R6 } from "./psychometrics-assessment-r6";
 
 /** Question bank · psychometrics-assessment. Parts live in psychometrics-assessment-N.ts. */
 export const QUESTIONS: PrepQuestion[] = [
@@ -30,4 +31,5 @@ export const QUESTIONS: PrepQuestion[] = [
   ...QX2_5,
   ...QX2_6,
   ...V1,
+  ...R6,
 ];
