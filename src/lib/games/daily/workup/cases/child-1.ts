@@ -1,6 +1,6 @@
 import type { Src } from "../build";
 
-/** Work-ups: dc-046 to dc-050. */
+/** Work-ups: dc-046 to dc-048. */
 export const CHILD_1: Record<string, Src> = {
   "dc-046": {
     ref: [
@@ -255,6 +255,133 @@ export const CHILD_1: Record<string, Src> = {
     g: [
       "gf:m:0::Grandfather|gm:f:0::Grandmother|fa:m:1::Father, 33|un:m:1:a:Uncle, spoke late, kept to himself|mo:f:1::Mother, 28|pt:m:2:p:Yuvan, 3",
       "gf+gm>fa,un;fa+mo>pt",
+    ],
+  },
+  "dc-048": {
+    ref: [
+      "The school counsellor of a convent school in Laitumkhrah, Shillong",
+      "\"Class 1 girl has not spoken at school since admission. Understands well. Please advise.\"",
+      "The term's reading assessment is next month, and her class teacher has written that she \"cannot be assessed\" unless she speaks; her parents fear she will be held back.",
+      "Ibarisha, 6, comes in holding her mother's hand, in her school pinafore with two neat plaits. She stands close to her mother and looks at the floor when you greet her in English and then in Khasi.",
+      "She does not answer, but nods and shakes her head clearly to yes and no questions, and points to pictures in a book when asked. When her mother whispers a joke to her in Khasi, she smiles and whispers back into her ear.",
+    ],
+    h: {
+      complaint: [
+        2,
+        "Her mother: \"At home she never stops talking. At school she is like a statue.\" Since starting Class 1 four months ago, Ibarisha has not spoken a word at school, to teachers or children. She nods and points to answer. At home she chats, sings, argues with her brothers and tells long stories about her day. With visitors, and at church, she freezes and looks at the floor. She is not shy in her body: she runs and plays at home and in the yard.",
+        ["Does she understand and speak normally at home, in both languages?", "Yes. At home she speaks Khasi fluently in full sentences and understands English well. A home video shows normal speech and grammar for her age.", "!"],
+        ["How did she manage at her play school and with relatives?", "In nursery she spoke only to one friend, in a whisper. With her grandparents she speaks after an hour of warming up. With strangers, never.", "!"],
+      ],
+      past: [1, "No previous assessment. Always \"slow to warm up\" with new people from infancy, clinging to her mother at gatherings. No tics, no bedwetting, no other fears. No speech therapy."],
+      medical: [1, "Full-term birth, healthy. Hearing test normal on both sides. No ear infections. No neurological problems."],
+      family: [2, "Her mother was \"very quiet\" in school and still finds it hard to speak in meetings. Her father's sister has anxiety. No autism, speech disorders or psychosis known in the family."],
+      personal: [
+        1,
+        "Normal birth and milestones. Spoke her first words at 11 months and sentences by 2 years, in Khasi. Learning English at school.",
+        ["How does she play and relate with children she knows well?", "She plays pretend games with her cousins, takes turns, shares jokes and comforts her little brother when he cries. No unusual interests or routines.", "!"],
+      ],
+      substance: [0, "Not applicable at her age. No medicines."],
+      premorbid: [1, "A lively, imaginative, affectionate girl at home who loves drawing and singing church songs with her grandmother, but cautious and watchful with new people."],
+      social: [1, "Lives with her parents, two older brothers and her grandmother in a house in Mawlai. Her father is a government clerk, her mother teaches at a primary school in another area. The school is in English; home is in Khasi. Classmates have started calling her \"the dumb girl\"."],
+      collateral: [2, "Her class teacher, in a note: \"She is attentive and does all written work well. She nods and points. If I ask her to read aloud she freezes, her eyes fill with tears. The children have started to tease her.\""],
+    },
+    m: {
+      appearance: "Neatly dressed, well cared for.",
+      behaviour: "!Freezes, looks at the floor, stays close to her mother; answers with nods and pointing.",
+      speech: "!Does not speak to you; whispers to her mother.",
+      mood: "!Anxious, by her mother's report and her face.",
+      affect: "!Tense with you, relaxes and smiles with her mother.",
+      form: "Not assessable directly; normal on home video.",
+      content: "Not assessable directly. No signs of unusual beliefs.",
+      perception: "No signs of abnormal perceptions.",
+      cognition: "Understands instructions; points correctly to pictures; average for age.",
+      insight: "Age appropriate: she tells her mother she \"wants to talk but can't\".",
+    },
+    r: {
+      s: "No signs of self-harm or thoughts of death. Asked through her mother, she says she is \"scared, not sad\".",
+      o: "No aggression.",
+      n: "Eats, sleeps and plays well at home.",
+      v: "Teasing at school; risk of being held back or labelled; may not ask for help if hurt or unwell at school.",
+      lv: "low",
+      why: "No risk of harm, but she cannot ask for help at school and is being teased. Low risk with practical safety steps.",
+      act: [
+        ["b", "Record low risk; agree a signal she can use for help at school", "Matches the risk and covers the practical worry that she cannot ask for help."],
+        ["o", "Record low risk and simply carry on with the speech assessment only", "True, but misses that she cannot tell anyone at school if she is hurt or unwell."],
+        ["u", "Skip the risk questions because she is only six years old", "Children are asked too, gently and through a parent when needed."],
+        ["u", "Ask the teacher to punish her each time she refuses to answer", "Pressure and punishment increase fear and silence."],
+      ],
+    },
+    t: [
+      ["other", "Hearing test", "Normal on both sides.", 2, "Hearing loss must be ruled out in any child who does not speak."],
+      ["other", "Home video of her speech", "Normal speech and grammar for her age in Khasi.", 2, "Shows that her language is normal, which separates this from a language disorder."],
+      ["scale", "Selective mutism questionnaire", "Speaks at home, not at school or with strangers.", 1, "Maps where she speaks and where she does not."],
+      ["scale", "Autism screen", "Not done.", 0, "She plays pretend, shares jokes and understands others well; not needed."],
+      ["imaging", "MRI brain", "Not done.", 0, "No neurological signs; not needed."],
+    ],
+    d: {
+      pool: ["selective-mutism", "autism", "social-anxiety", "idd", "language", "separation-anxiety", "scd", "rad"],
+      key: ["autism", "social-anxiety"],
+      why: {
+        "selective-mutism": "Consistent failure to speak in specific social situations where speech is expected (school), while speaking in others (home), for more than a month (not just the first month of school), with harm to schooling, not explained by a language problem.",
+        language: "Her language is normal at home.",
+        "separation-anxiety": "She does not fear harm coming to her mother; she settles at school but does not speak.",
+        scd: "She uses social communication well at home and with cousins.",
+        rad: "She has a warm, close attachment to her mother.",
+      },
+    },
+    f: [
+      "pr Four months of not speaking at school while chatty at home",
+      "pd A slow-to-warm-up temperament from infancy",
+      "pd A mother who was very quiet at school",
+      "pc Starting Class 1 in a new, English-medium school",
+      "pp Others speaking for her and accepting nods",
+      "pp Teasing by classmates",
+      "pp Pressure to read aloud for an assessment",
+      "pt Normal language and learning",
+      "pt A close, loving family and a teacher who wants to help",
+    ],
+    p: [
+      ["c", "Explain to the family and teacher that this is anxiety, not stubbornness", "Changes how adults respond and reduces pressure."],
+      ["c", "Graded steps at school: whisper to her mother in class, then a friend", "Stimulus fading builds speech step by step."],
+      ["c", "Ask the school to delay oral assessment and allow other ways", "Removes a pressure that deepens the silence."],
+      ["c", "Stop the teasing with a class plan led by the teacher", "Teasing feeds her fear of speaking."],
+      ["o", "Coach the family not to answer for her when someone speaks to her", "Gives her room to speak when she is ready."],
+      ["o", "Later, child CBT if progress is slow after a few months", "Adds structure if the school steps are not enough."],
+      ["x", "Tell the teacher to wait until she speaks on her own", "Selective mutism rarely resolves without a plan."],
+      ["x", "Offer her a reward only if she speaks in front of the class", "Pressure on the hardest step increases anxiety."],
+    ],
+    walk: [
+      "Ibarisha speaks freely at home but not at school or with strangers, for four months, with harm to her schooling. Her language is normal. That is selective mutism.",
+      "The first month of school does not count: many children are quiet when they start. Four months is beyond that.",
+      "Hearing loss and a language disorder are ruled out by the hearing test and the home video. Autism is ruled out by her pretend play, shared jokes and good social understanding.",
+      "Selective mutism is an anxiety disorder, often linked with social anxiety and a slow-to-warm-up temperament. Her mother's own quietness at school fits that picture.",
+      "The plan is gentle and graded, starting with people and places where she already speaks, and taking pressure off the hardest step: speaking in front of the class.",
+    ],
+    err: [
+      "Calling her stubborn or rude, when her silence comes from fear.",
+      "Diagnosing it in the first month of school.",
+      "Skipping the hearing test or the home language check.",
+      "Rewarding only speech in front of the whole class.",
+      "Letting others always answer for her, so she never needs to try.",
+    ],
+    learn: [
+      "Selective mutism: consistent failure to speak in specific social situations despite speaking in others, for over a month (not the first month of school).",
+      "It is an anxiety disorder, often with social anxiety.",
+      "Check hearing and language first, in every language the child speaks.",
+      "Graded stimulus fading at school, with family and teacher, is the core of treatment.",
+      "Bilingual children may be quiet while learning a new school language; check speech in the home language.",
+    ],
+    tl: [
+      ["Infancy", "Slow to warm up with new people"],
+      ["Nursery", "Speaks only to one friend in a whisper"],
+      ["Four months ago", "Starts Class 1; does not speak at school"],
+      ["This term", "Teasing begins"],
+      ["Next month", "Reading assessment"],
+      ["Today", "School counsellor"],
+    ],
+    g: [
+      "gm:f:0::Grandmother, lives with them|fa:m:1::Father, 40, clerk|au:f:1:a:Aunt, anxiety|mo:f:1:a:Mother, 36, very quiet at school|b1:m:2::Brother, 11|b2:m:2::Brother, 9|pt:f:2:p:Ibarisha, 6",
+      "gm+>fa,au;fa+mo>b1,b2,pt",
     ],
   },
 };
