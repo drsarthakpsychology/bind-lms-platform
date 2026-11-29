@@ -83,3 +83,23 @@ describe("blitz case-based facts", () => {
     expect("case" in promptOf(BLITZ_FACTS.find((q) => !q.case)!, 0)).toBe(false);
   });
 });
+
+describe("blitz for clients without pictures", () => {
+  it("the plain bank has no patient pictures and none of the case-based facts", async () => {
+    const { BLITZ_PLAIN, blitzBank, promptOf } = await import("./questions");
+    expect(blitzBank(true)).toBe(BLITZ_QUESTIONS);
+    expect(blitzBank(false)).toBe(BLITZ_PLAIN);
+    expect(BLITZ_PLAIN.length).toBeGreaterThan(300);
+    for (const q of BLITZ_PLAIN) {
+      expect(q.case, q.id).toBeUndefined();
+      expect("case" in promptOf(q, 0), q.id).toBe(false);
+      if (q.id.startsWith("f:")) expect(Number(q.id.slice(2)), q.id).toBeLessThan(601);
+    }
+    // The earlier facts keep their own wording; only the picture and the added sentence are left out.
+    const pictured = BLITZ_FACTS.find((q) => q.case && Number(q.id.slice(2)) < 601)!;
+    const plain = BLITZ_PLAIN.find((q) => q.id === pictured.id)!;
+    expect(plain.prompt).toBe(pictured.prompt);
+    expect(plain.options).toEqual(pictured.options);
+    expect(plain.answer).toBe(pictured.answer);
+  });
+});

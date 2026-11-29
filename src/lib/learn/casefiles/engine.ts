@@ -9,7 +9,21 @@
 import type { CaseFile, CaseFileResult, CaseFileView, ClaimView } from "./types";
 import { CF_CLAIM_POINTS, CF_DX_POINTS, CF_KEY_POINTS, CF_MAX_CLAIMS, CF_MAX_HYPOTHESES } from "./types";
 
-export type CfToken = { u: string; run: string; id: string; o: string[]; c: 0 | 1 };
+/** `at`: when the run was dealt (ms). Tokens from before this field have none. */
+export type CfToken = { u: string; run: string; id: string; o: string[]; c: 0 | 1; at?: number };
+
+/** A case file run lasts this long from the deal. */
+export const CF_TTL_MS = 12 * 60 * 60 * 1000;
+
+/**
+ * The run is too old to use. A token with no issue time (dealt before the
+ * field existed) counts as expired only when `strict` (opening documents);
+ * closing and submitting it still work, so an open case can be finished.
+ */
+export function tokenExpired(t: CfToken, now: number, strict: boolean): boolean {
+  if (typeof t.at !== "number" || !Number.isFinite(t.at)) return strict;
+  return now - t.at > CF_TTL_MS;
+}
 
 export function viewOf(f: CaseFile): CaseFileView {
   return {
@@ -24,13 +38,13 @@ export function viewOf(f: CaseFile): CaseFileView {
   };
 }
 
-export function startToken(userId: string, run: string, f: CaseFile): CfToken {
-  return { u: userId, run, id: f.id, o: [], c: 0 };
+export function startToken(userId: string, run: string, f: CaseFile, now = Date.now()): CfToken {
+  return { u: userId, run, id: f.id, o: [], c: 0, at: now };
 }
 
 /** A token is usable for this student and this case. */
 export function tokenOk(t: CfToken | null, userId: string, f: CaseFile | undefined): t is CfToken {
-  return !!t && !!f && t.u === userId && t.id === f.id && Array.isArray(t.o) && t.o.every((x) => typeof x === "string") && (t.c === 0 || t.c === 1);
+  return !!t && !!f && t.u === userId && t.id === f.id && Array.isArray(t.o) && t.o.every((x) => typeof x === "string") && (t.c === 0 || t.c === 1) && (t.at === undefined || typeof t.at === "number");
 }
 
 /** Open one document. Re-opening one already open is free. */
@@ -101,14 +115,16 @@ export function caseFileXp(score: number): number {
  */
 export type CfStore = { slot: (n: number, docId: string) => Promise<string | null>; closed: () => Promise<boolean | null> };
 
-export type OpenResult = { token: CfToken; doc: CaseFile["docs"][number] } | { error: "closed" | "moves" | "missing" | "used" | "store" };
+export type OpenResult = { token: CfToken; doc: CaseFile["docs"][number] } | { error: "closed" | "moves" | "missing" | "used" | "store" | "expired" };
 
 /**
  * Open one document with the run's memory. Re-opening a document already
  * open in this token is free. A new document takes the next move slot; if an
  * older token tries a slot already used by another document, it is refused.
+ * A run older than CF_TTL_MS (or with no issue time) opens nothing.
  */
-export async function openGuarded(f: CaseFile, t: CfToken, docId: string, store: CfStore): Promise<OpenResult> {
+export async function openGuarded(f: CaseFile, t: CfToken, docId: string, store: CfStore, now = Date.now()): Promise<OpenResult> {
+  if (tokenExpired(t, now, true)) return { error: "expired" };
   const doc = f.docs.find((d) => d.id === docId);
   if (!doc) return { error: "missing" };
   if (t.o.includes(docId)) return { token: t, doc };

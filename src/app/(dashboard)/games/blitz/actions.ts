@@ -3,10 +3,15 @@
 import { currentPlayer } from "@/lib/games/server";
 import { answerRun, finishRun, startRun, type AnswerResult, type FinishResult, type StartResult } from "@/lib/games/blitz/server";
 
-export async function startBlitz(): Promise<StartResult> {
+/**
+ * `opts.pictures`: the client shows the patient picture above a question.
+ * The website and newer app builds send it; older app builds send nothing
+ * and get only questions that make sense without the picture.
+ */
+export async function startBlitz(opts?: { pictures?: boolean }): Promise<StartResult> {
   const me = await currentPlayer();
   if (!me) return { ok: false, error: "Please sign in again." };
-  return startRun(me.id);
+  return startRun(me.id, { pictures: !!opts && typeof opts === "object" && opts.pictures === true });
 }
 
 export async function answerBlitz(token: string, n: number, choice: number): Promise<AnswerResult> {

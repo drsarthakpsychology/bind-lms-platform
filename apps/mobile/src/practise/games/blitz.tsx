@@ -113,7 +113,7 @@ export function BlitzGame() {
     setPhase({ t: "count", n: 3 });
     let failed = false;
     const r = await mv.run(() =>
-      play<BlitzStart>("blitz", "start").catch((e: unknown) => {
+      play<BlitzStart>("blitz", "start", { pictures: true }).catch((e: unknown) => {
         failed = true;
         throw e;
       }),

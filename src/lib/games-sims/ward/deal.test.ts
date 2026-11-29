@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CAMPAIGNS } from "./campaigns";
 import { bestOption, choose, currentDecision, startState } from "./engine";
-import { campaignCards, endOf, replayChoices, revealOf, revealsOf, sceneOf, soloState } from "./deal";
+import { campaignCards, endOf, papersInBeats, replayChoices, revealOf, revealsOf, sceneOf, soloState } from "./deal";
 
 const secretsOf = (c: (typeof CAMPAIGNS)[number]) => [...c.endings.map((e) => e.text), ...c.chapters.flatMap((ch) => ch.decisions.flatMap((d) => d.options.map((o) => o.why)))];
 
@@ -55,5 +55,26 @@ describe("Ward Week deal", () => {
       expect(c.endings.map((e) => e.text)).toContain(end.text);
       expect(endOf(c, startState(c))).toBeNull();
     }
+  });
+});
+
+describe("Ward Week papers for older app builds", () => {
+  it("puts each paper's title and lines at the start of the beats, in order", () => {
+    const c = CAMPAIGNS.find((x) => x.id === "wk-parmar")!;
+    const scene = sceneOf(c, startState(c));
+    expect(scene.papers?.length).toBeGreaterThan(0);
+    const folded = papersInBeats(scene);
+    const first = scene.papers![0];
+    expect(folded.beats[0]).toBe(`Handover sheet, ${first.from}:`);
+    expect(folded.beats.slice(1, 1 + first.lines.length)).toEqual(first.lines);
+    for (const p of scene.papers!) for (const l of p.lines) expect(folded.beats).toContain(l);
+    expect(folded.beats.slice(-scene.beats.length)).toEqual(scene.beats);
+    expect(folded.beats.join(" ")).not.toMatch(/[\u2013\u2014]/);
+  });
+
+  it("leaves a scene without papers unchanged", () => {
+    const c = CAMPAIGNS.find((x) => !x.chapters.some((ch) => ch.papers?.length))!;
+    const scene = sceneOf(c, startState(c));
+    expect(papersInBeats(scene)).toBe(scene);
   });
 });

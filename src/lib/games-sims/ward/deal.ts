@@ -12,7 +12,7 @@
  */
 import { CAMPAIGNS, campaignById } from "./campaigns";
 import { bestOption, choose, currentDecision, endingFor, findDecision, outcomeScore, replay, visibleBeats, visiblePapers, weekReview, type Campaign, type WardState } from "./engine";
-import type { CampaignCard, Scene, WardEnd, WardReveal } from "./rules";
+import type { CampaignCard, Scene, WardEnd, WardPaper, WardReveal } from "./rules";
 
 const LETTERS = ["a", "b", "c", "d", "e", "f"];
 
@@ -38,6 +38,20 @@ export function sceneOf(c: Campaign, st: WardState): Scene {
     step: st.log.length,
     done: st.done,
   };
+}
+
+const PAPER_TITLE: Record<WardPaper["kind"], string> = { handover: "Handover sheet", round: "Ward round notes", family: "Family meeting", team: "Team note", note: "Note", chart: "Chart" };
+
+/**
+ * For clients that can't show the papers (app builds from before them): the
+ * same scene with each paper's title and lines put at the start of `beats`,
+ * so the story still reads in order. `papers` stays for anyone who reads it.
+ * Pure; a scene without papers comes back unchanged.
+ */
+export function papersInBeats(scene: Scene): Scene {
+  if (!scene.papers?.length) return scene;
+  const lines = scene.papers.flatMap((p) => [`${PAPER_TITLE[p.kind] ?? "Note"}${p.from ? `, ${p.from}` : ""}:`, ...p.lines]);
+  return { ...scene, beats: [...lines, ...scene.beats] };
 }
 
 /** The reveal for choosing `optionId` at state `before` (null if it is not an option now). */

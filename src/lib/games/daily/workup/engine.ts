@@ -12,7 +12,7 @@
  * formulation 15, plan 15. Unsafe risk actions and plan items cost points.
  */
 
-import { HINT_COST, hintPoints, MAX_HINTS } from "../engine";
+import { cleanLog, HINT_COST, hintPoints, MAX_HINTS } from "../engine";
 import type { DailyCase } from "../types";
 import {
   AREA_COST,
@@ -224,6 +224,21 @@ export function cleanWLog(raw: unknown): WAction[] {
 /** Is this stored log a work-up (any work-up move in it)? */
 export function isWorkupLog(raw: unknown): boolean {
   return Array.isArray(raw) && raw.some((x) => !!x && typeof x === "object" && (x as { t?: unknown }).t === "w");
+}
+
+/**
+ * Whether a row is played as the staged work-up. A work-up row stays one. A
+ * row with any clue-game move (a clue, a test, a guess or giving up) stays a
+ * clue game until it is finished and after, so a case started on an older
+ * screen is never switched half way. Hints alone don't count: both games log
+ * them the same way, and a work-up whose first move was a hint must stay a
+ * work-up. Otherwise the client's ask decides (`format: "workup"`). Pure.
+ */
+export function playsAsWorkup(c: DailyCase, raw: unknown, wantsWorkup: boolean): boolean {
+  if (!hasWorkup(c)) return false;
+  if (isWorkupLog(raw)) return true;
+  const clueStarted = cleanLog(raw).some((a) => a.t !== "hint");
+  return wantsWorkup && !clueStarted;
 }
 
 export function replayW(c: WorkupCase, log: WAction[]): { progress: WProgress; log: WAction[] } {
