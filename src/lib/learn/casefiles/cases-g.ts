@@ -181,7 +181,7 @@ export const CASES_G: CaseFile[] = [
       { id: "old", kind: "old-notes", title: "Admission notes, three months ago", from: "Medicine ward", key: true, lines: [
         "'Confused, eyes flicking side to side, could not walk straight. Heavy daily drinker, poor diet. Thiamine given late, on day 3.'",
       ] },
-      { id: "cog", kind: "scale", title: "Memory testing", from: "Clinical psychologist", key: true, lines: [
+      { id: "cog", kind: "scale", title: "Cognitive testing", from: "Clinical psychologist", key: true, lines: [
         "Cannot recall a short story after five minutes even with cues. Cannot learn new names. Attention and reasoning fairly intact.",
         "Remembers his school and college clearly; recent years are patchy.",
       ] },
@@ -222,7 +222,7 @@ export const CASES_G: CaseFile[] = [
     ],
     chain: [
       { doc: "Admission notes", finding: "Wernicke's triad, late thiamine", meaning: "The cause." },
-      { doc: "Memory testing", finding: "Cannot form new memories, attention intact", meaning: "Amnesic syndrome." },
+      { doc: "Cognitive testing", finding: "Cannot form new memories, attention intact", meaning: "Amnesic syndrome." },
       { doc: "Nurse", finding: "Confabulation", meaning: "Typical of Korsakoff." },
       { doc: "MRI", finding: "Mammillary body shrinkage", meaning: "Supports the diagnosis." },
     ],
@@ -350,7 +350,7 @@ export const CASES_G: CaseFile[] = [
       { id: "cog", kind: "scale", title: "Cognitive screen", from: "Psychology intern", lines: [
         "Normal for age and education.",
       ] },
-      { id: "int", kind: "interview", title: "Interview: mood and thoughts", from: "Psychology intern", lines: [
+      { id: "int", kind: "interview", title: "Interview: mental state", from: "Psychology intern", lines: [
         "Mood 'lonely since my wife went'. No intrusive unwanted thoughts or rituals; collecting feels right and comforting.",
         "No thoughts of suicide.",
       ] },

@@ -36,7 +36,7 @@ export const CASES_H: CaseFile[] = [
       { id: "rx", kind: "rx", title: "Medicine history", from: "Prescription file", lines: [
         "Mood stabiliser and an antipsychotic. Stops the antipsychotic when she feels well.",
       ] },
-      { id: "scale", kind: "scale", title: "Mood ratings over a year", from: "Mood chart kept by her husband", lines: [
+      { id: "scale", kind: "scale", title: "Ratings over a year", from: "Chart kept by her husband", lines: [
         "Two months of steady normal mood last spring; voices and suspicion noted on most of those days.",
       ] },
       { id: "lab", kind: "lab", title: "Blood tests", from: "Laboratory", lines: [
@@ -195,7 +195,7 @@ export const CASES_H: CaseFile[] = [
       { id: "work", kind: "work", title: "HR email", from: "Shared by Vikram", lines: [
         "'Loan recovery agents have called the office several times. Your performance has dropped.'",
       ] },
-      { id: "scale", kind: "scale", title: "Gambling and mood questionnaires", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Questionnaire scores", from: "Psychology intern", lines: [
         "Problem gambling score: high. Depression: moderate. No hypomanic episodes on screening.",
       ] },
       { id: "rx", kind: "rx", title: "Medicines", from: "Asked", lines: [
@@ -264,7 +264,7 @@ export const CASES_H: CaseFile[] = [
     ],
     moves: 5,
     docs: [
-      { id: "diary", kind: "scale", title: "Two-week sleep diary", from: "Filled by her", key: true, lines: [
+      { id: "diary", kind: "scale", title: "Diary kept at home", from: "Filled by her", key: true, lines: [
         "In bed at 9.30 pm; asleep around 12.30 am; awake again at 2.30 am for an hour; up at 5.30 am.",
         "Naps 40 minutes after lunch on most days. Tea at 7 pm.",
         "On holidays at her sister's house, sleeps better.",
@@ -358,7 +358,7 @@ export const CASES_H: CaseFile[] = [
       { id: "work", kind: "work", title: "Contractor's note", from: "Site supervisor", lines: [
         "'Slower than before. Asked to go home.'",
       ] },
-      { id: "scale", kind: "scale", title: "Depression and anxiety questionnaires (in Odia)", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Questionnaire scores (in Odia)", from: "Psychology intern", lines: [
         "Depression: mild, below the level of a depressive episode. Anxiety: mild to moderate.",
       ] },
       { id: "lab", kind: "lab", title: "Camp tests", from: "Camp doctor", lines: [

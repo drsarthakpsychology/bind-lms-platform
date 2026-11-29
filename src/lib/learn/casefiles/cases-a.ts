@@ -27,7 +27,7 @@ export const CASES_A: CaseFile[] = [
         "No falls, no stroke, no head injury. Hypertension, controlled on amlodipine.",
         "Daughter reports the gas was left on twice at home in the last month.",
       ] },
-      { id: "cog", kind: "scale", title: "Bedside memory testing", from: "Psychology intern", key: true, lines: [
+      { id: "cog", kind: "scale", title: "Bedside testing", from: "Psychology intern", key: true, lines: [
         "Many answers are 'I don't know' given at once, without trying. With encouragement she gets several of them right.",
         "Recall of three words after five minutes: one word on her own, two more when given category cues.",
         "Orientation: knows the date, the hospital and the city.",
@@ -51,7 +51,7 @@ export const CASES_A: CaseFile[] = [
       { id: "scan", kind: "lab", title: "CT head report", from: "Radiology", lines: [
         "Age-appropriate mild generalised atrophy. No infarct, bleed or mass. No hydrocephalus.",
       ] },
-      { id: "nurse", kind: "nurse", title: "Day-care nurse notes", from: "Senior nurse, memory day-care", lines: [
+      { id: "nurse", kind: "nurse", title: "Day-care nurse notes", from: "Senior nurse, elder day-care", lines: [
         "Sits apart from the group. Mood low and unchanging through the morning; does not brighten with visitors.",
         "Ate half her lunch. Said: 'Don't waste food on me.'",
         "Followed the craft activity steps correctly when she agreed to take part.",
@@ -82,7 +82,7 @@ export const CASES_A: CaseFile[] = [
     ],
     chain: [
       { doc: "OPD case sheet", finding: "Weeks-long onset after the death anniversary, early waking, weight loss, lost interests", meaning: "A depressive syndrome with a clear start." },
-      { doc: "Bedside memory testing", finding: "'I don't know' answers, cued recall works, oriented", meaning: "Retrieval and effort problem, typical of depression with cognitive symptoms." },
+      { doc: "Bedside testing", finding: "'I don't know' answers, cued recall works, oriented", meaning: "Retrieval and effort problem, typical of depression with cognitive symptoms." },
       { doc: "Old prescription slip", finding: "Imipramine in 1999, 'felt like myself again by Diwali'", meaning: "A past episode that responded: recurrence is likely." },
       { doc: "Blood tests and CT", finding: "Normal thyroid, B12, sodium; no infarct", meaning: "Reversible medical and vascular causes are less likely." },
       { doc: "Second interview", finding: "Passive death wish, guilt about her husband", meaning: "Risk needs a plan today, and guilt is a target for therapy." },
@@ -146,7 +146,7 @@ export const CASES_A: CaseFile[] = [
         "'He is not angry or tense, just slow. He does not cry. He sits.'",
         "'We have money worries since my son's college fees, but those were there before also.'",
       ] },
-      { id: "scale", kind: "scale", title: "Depression self-rating", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Self-rating scores", from: "Psychology intern", lines: [
         "Moderate score. Highest items: tiredness, slowed thinking, sleep, concentration.",
         "Lowest items: guilt and self-blame, which he rates near zero.",
       ] },
@@ -237,7 +237,7 @@ export const CASES_A: CaseFile[] = [
         "'Her maternal uncle was admitted in Ranchi twice. They said he was very excited, not sleeping, and then very depressed.'",
         "'She has never been to hospital herself.'",
       ] },
-      { id: "scale", kind: "scale", title: "Mood questionnaire for past highs", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Questionnaire scores", from: "Psychology intern", lines: [
         "Positive answers for: needing less sleep without feeling tired, talking more, more ideas, more spending.",
         "Spells lasted 'about four or five days, maybe a week once'.",
         "Says the spells never got her into trouble with police or admitted to hospital.",
@@ -415,7 +415,7 @@ export const CASES_A: CaseFile[] = [
         "'Kavitha talks about Divya every evening. She keeps her clothes ironed in the cupboard.'",
         "'She has not been sad like this before. She was always the strong one.'",
       ] },
-      { id: "int", kind: "interview", title: "Interview: risk and mood", from: "Psychology intern", key: true, lines: [
+      { id: "int", kind: "interview", title: "Interview: risk and mental state", from: "Psychology intern", key: true, lines: [
         "Mood: 'empty without her'. Can laugh with colleagues, then feels guilty for laughing.",
         "Self-worth intact: 'I am not useless, I just miss her.'",
         "Thoughts of joining her sometimes; no plan, no preparation; would not do this to her parents.",
@@ -425,7 +425,7 @@ export const CASES_A: CaseFile[] = [
         "'Kavitha's work quality is good. She has taken more leave this year and avoids team outings.'",
         "'Her manager says she becomes tearful when anyone mentions siblings.'",
       ] },
-      { id: "scale", kind: "scale", title: "Grief and depression questionnaires", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Questionnaire scores", from: "Psychology intern", lines: [
         "Grief scale: high, for longing, preoccupation, emotional pain and avoidance of reminders.",
         "Depression scale: mild range; low on worthlessness, sleep and appetite items.",
       ] },

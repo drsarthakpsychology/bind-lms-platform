@@ -113,7 +113,7 @@ export const CASES_F: CaseFile[] = [
       { id: "school", kind: "school", title: "Teacher's observation sheet", from: "Class teacher", lines: [
         "'Nods and points to answer. Does her written work well. Plays with one friend at break but does not speak to her either.'",
       ] },
-      { id: "lab", kind: "lab", title: "Hearing test", from: "ENT department", lines: [
+      { id: "lab", kind: "lab", title: "ENT tests", from: "ENT department", lines: [
         "Normal hearing in both ears.",
       ] },
       { id: "int", kind: "interview", title: "Clinic session", from: "Psychology intern", lines: [
@@ -122,7 +122,7 @@ export const CASES_F: CaseFile[] = [
       { id: "opd", kind: "opd", title: "Developmental history", from: "Junior resident", lines: [
         "Normal milestones; first words at 12 months; sentences by two and a half.",
       ] },
-      { id: "scale", kind: "scale", title: "Anxiety questionnaire (parent)", from: "Mother", lines: [
+      { id: "scale", kind: "scale", title: "Questionnaire scores (parent)", from: "Mother", lines: [
         "High on social fear items; separation items mild.",
       ] },
     ],
@@ -146,7 +146,7 @@ export const CASES_F: CaseFile[] = [
     chain: [
       { doc: "Mother and video", finding: "Fluent, playful speech at home", meaning: "Language and social skills are intact." },
       { doc: "Teacher", finding: "Silent for a term, communicates by gesture", meaning: "Setting-specific mutism with impairment." },
-      { doc: "Hearing test", finding: "Normal", meaning: "No sensory cause." },
+      { doc: "ENT tests", finding: "Normal", meaning: "No sensory cause." },
       { doc: "Questionnaire", finding: "High social fear", meaning: "The anxiety behind it." },
     ],
     risk: "Low risk. The main risk is the silence becoming entrenched and her being labelled or teased. Ask about bullying.",
@@ -181,7 +181,7 @@ export const CASES_F: CaseFile[] = [
     ],
     moves: 5,
     docs: [
-      { id: "opd", kind: "opd", title: "Tic history", from: "Junior resident", key: true, lines: [
+      { id: "opd", kind: "opd", title: "History from the first visit", from: "Junior resident", key: true, lines: [
         "Eye blinking from age 8, then shoulder shrugging, then throat clearing and sniffing for over a year.",
         "Tics come and go, worse when tired or excited, less when playing chess.",
         "He feels an 'itch' before a tic and relief afterwards. Can hold them back in the exam hall for a while.",
@@ -224,7 +224,7 @@ export const CASES_F: CaseFile[] = [
       { id: "c7", doc: "school", ok: false, text: "Good student, a little restless", why: "Not a criterion." },
     ],
     chain: [
-      { doc: "Tic history", finding: "Motor and vocal tics for 18 months, urge and relief", meaning: "Tourette's disorder." },
+      { doc: "History from the first visit", finding: "Motor and vocal tics for 18 months, urge and relief", meaning: "Tourette's disorder." },
       { doc: "Clinic observation", finding: "Tics seen, fewer when focused", meaning: "Confirms the pattern." },
       { doc: "Parents", finding: "Family history; touching rituals", meaning: "Common family and OCD links." },
       { doc: "Tests", finding: "Normal eye and neurological exams", meaning: "No other cause." },
@@ -266,7 +266,7 @@ export const CASES_F: CaseFile[] = [
         "Born at home, did not cry at once, 'became blue'. Walked at 2 years, first words at 2 and a half, sentences at 4.",
         "Can bathe and dress herself, but cannot handle money or travel alone to the market.",
       ] },
-      { id: "test", kind: "scale", title: "Intelligence and adaptive testing", from: "Clinical psychologist", key: true, lines: [
+      { id: "test", kind: "scale", title: "Psychological testing", from: "Clinical psychologist", key: true, lines: [
         "Intelligence testing: well below average, in the mild impairment range, across verbal and non-verbal tasks.",
         "Adaptive behaviour scale: below age level in communication, daily living and social skills.",
       ] },
@@ -359,7 +359,7 @@ export const CASES_F: CaseFile[] = [
       { id: "school", kind: "school", title: "Class teacher's note", from: "Class teacher", lines: [
         "'Missed 20 days this term. When he comes, he is fine by lunch.'",
       ] },
-      { id: "scale", kind: "scale", title: "Child anxiety questionnaire", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Questionnaire scores", from: "Psychology intern", lines: [
         "High on separation items; social and general worry items low.",
       ] },
       { id: "old", kind: "old-notes", title: "Emergency card", from: "Mother's file", lines: [

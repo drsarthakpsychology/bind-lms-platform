@@ -32,7 +32,7 @@ export const CASES_E: CaseFile[] = [
         "'He drinks four or five coffees a day at work.'",
         "'He has stopped coming to my parents' house because it is two hours by road.'",
       ] },
-      { id: "int", kind: "interview", title: "Interview: mood and substances", from: "Psychology intern", lines: [
+      { id: "int", kind: "interview", title: "Interview: mental state and substances", from: "Psychology intern", lines: [
         "Mood 'worried, not sad'. Enjoys cricket and his daughter. No thoughts of suicide.",
         "No alcohol, no cannabis, no energy drinks. Occasional cigarette.",
       ] },
@@ -42,7 +42,7 @@ export const CASES_E: CaseFile[] = [
       { id: "work", kind: "work", title: "HR email", from: "Shared by Rohit", lines: [
         "'Your targets have dipped; you declined two client visits in Noida this quarter.'",
       ] },
-      { id: "scale", kind: "scale", title: "Panic and agoraphobia ratings", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Rating scale results", from: "Psychology intern", lines: [
         "Panic severity: moderate to severe. Agoraphobic avoidance: moderate. Depression screen: mild.",
       ] },
     ],
@@ -114,7 +114,7 @@ export const CASES_E: CaseFile[] = [
         "'At home she is funny and loud. At weddings she hides in the kitchen.'",
         "'She takes a glass of wine before office parties now.'",
       ] },
-      { id: "scale", kind: "scale", title: "Social anxiety and mood questionnaires", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Questionnaire scores", from: "Psychology intern", lines: [
         "Social anxiety: high, mainly fear of being judged and of showing anxiety. Depression: mild. No panic attacks outside social situations.",
       ] },
       { id: "old", kind: "old-notes", title: "School diary, Class 8", from: "Kept by her mother", lines: [
@@ -203,7 +203,7 @@ export const CASES_E: CaseFile[] = [
       { id: "rx", kind: "rx", title: "Chemist bills found in her bag", from: "Shared by Rhea", lines: [
         "Laxative tablets, large packs, bought weekly.",
       ] },
-      { id: "scale", kind: "scale", title: "Eating questionnaire", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Questionnaire scores", from: "Psychology intern", lines: [
         "High on binge and compensatory items and on shape and weight concern. Restriction items moderate.",
       ] },
     ],
@@ -263,7 +263,7 @@ export const CASES_E: CaseFile[] = [
     ],
     moves: 5,
     docs: [
-      { id: "opd", kind: "opd", title: "Pain clinic notes", from: "Pain physician", lines: [
+      { id: "opd", kind: "opd", title: "Specialist clinic notes", from: "Treating physician", lines: [
         "Real, persistent low back pain since a fall from the stairs six years ago. MRI: mild disc bulge, no nerve compression.",
         "Has tried physiotherapy twice, stopped after a week each time 'because it hurt more'.",
       ] },
@@ -283,7 +283,7 @@ export const CASES_E: CaseFile[] = [
       { id: "lab", kind: "lab", title: "Blood tests", from: "Laboratory", lines: [
         "Inflammatory markers, vitamin D, calcium and blood counts normal.",
       ] },
-      { id: "scale", kind: "scale", title: "Pain and mood questionnaires", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Questionnaire scores", from: "Psychology intern", lines: [
         "High pain catastrophising. Depression: moderate. Health anxiety about serious disease: low.",
       ] },
       { id: "old", kind: "old-notes", title: "Physiotherapist's note", from: "Two years ago", lines: [
@@ -361,7 +361,7 @@ export const CASES_E: CaseFile[] = [
       { id: "fam", kind: "family", title: "Talk with his brother", from: "Psychology intern", lines: [
         "'He was cheerful last year. Since the marriage talk he is quiet and keeps reading on his phone about weakness.'",
       ] },
-      { id: "scale", kind: "scale", title: "Anxiety and depression questionnaires", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Questionnaire scores", from: "Psychology intern", lines: [
         "Anxiety: moderate. Depression: mild to moderate.",
       ] },
       { id: "old", kind: "old-notes", title: "Earlier PHC visit", from: "Primary health centre", lines: [

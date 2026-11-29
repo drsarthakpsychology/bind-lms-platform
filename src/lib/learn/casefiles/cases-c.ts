@@ -37,7 +37,7 @@ export const CASES_C: CaseFile[] = [
         "'I told him the religion does not ask for this. One washing is enough. He agrees, and then he does it again.'",
         "'Others in the community pray five times also. They do not suffer like him.'",
       ] },
-      { id: "scale", kind: "scale", title: "OCD symptom rating", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Rating scale results", from: "Psychology intern", lines: [
         "Severe range. Highest items: time occupied, distress, and difficulty resisting.",
         "Insight rated good to fair.",
       ] },
@@ -49,7 +49,7 @@ export const CASES_C: CaseFile[] = [
       { id: "rx", kind: "rx", title: "Slip from a skin clinic", from: "Last month", lines: [
         "'Hand dermatitis. Emollient cream after washing. Avoid excess water exposure.'",
       ] },
-      { id: "old", kind: "old-notes", title: "College hostel memory", from: "Told by his wife", lines: [
+      { id: "old", kind: "old-notes", title: "From his college hostel years", from: "Told by his wife", lines: [
         "'His friends say in college also he checked the lock many times before exams.'",
       ] },
     ],
@@ -129,7 +129,7 @@ export const CASES_C: CaseFile[] = [
         "CT head on the day of the accident: normal. No loss of consciousness reported. Small cut on the forehead, stitched.",
         "Neurology review last month: 'Tension-type headache. No neurological deficit.'",
       ] },
-      { id: "scale", kind: "scale", title: "Trauma symptom checklist", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Checklist scores", from: "Psychology intern", lines: [
         "High on intrusions, avoidance, negative mood and thoughts, and arousal.",
         "Depression screen: moderate.",
       ] },
@@ -316,7 +316,7 @@ export const CASES_C: CaseFile[] = [
       { id: "work", kind: "work", title: "Pension office letter", from: "Brought by mistake", lines: [
         "'Your annual life certificate is due. Please appear in person.'",
       ] },
-      { id: "sc", kind: "scale", title: "Mood rating", from: "Last month", lines: [
+      { id: "sc", kind: "scale", title: "Rating scale results", from: "Last month", lines: [
         "No manic or depressive symptoms on rating.",
       ] },
     ],
@@ -398,7 +398,7 @@ export const CASES_C: CaseFile[] = [
       { id: "rx", kind: "rx", title: "Previous prescriptions", from: "Two psychiatrists", lines: [
         "Escitalopram for 'social anxiety', some help with worry. Clonazepam as needed, rarely used.",
       ] },
-      { id: "scale", kind: "scale", title: "Adult autism questionnaire", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Questionnaire scores", from: "Psychology intern", lines: [
         "Above the screening threshold for social communication and for restricted, repetitive behaviours and sensory differences.",
         "Social anxiety questionnaire: moderate.",
       ] },

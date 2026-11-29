@@ -43,7 +43,7 @@ export const CASES_D: CaseFile[] = [
       { id: "rx", kind: "rx", title: "Slips from a private clinic", from: "Last six months", lines: [
         "'Tab. alprazolam 0.5 mg twice daily. Tab. tramadol 50 mg for body pain.' Bought repeatedly from the chemist.",
       ] },
-      { id: "scale", kind: "scale", title: "Depression and withdrawal ratings", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Rating scale results", from: "Psychology intern", lines: [
         "Depression scale: moderate. Opioid withdrawal scale today: moderate.",
       ] },
       { id: "old", kind: "old-notes", title: "School report, Class 10", from: "Mother's file", lines: [
@@ -107,7 +107,7 @@ export const CASES_D: CaseFile[] = [
     ],
     moves: 5,
     docs: [
-      { id: "int", kind: "interview", title: "Interview: what the mood swings are like", from: "Psychology intern", key: true, lines: [
+      { id: "int", kind: "interview", title: "Interview: what the swings are like", from: "Psychology intern", key: true, lines: [
         "Swings last 'a few hours': furious after a text is unanswered, then empty, then fine after an apology.",
         "Sleep usually six or seven hours, even on 'high' days. No spells of days with little sleep and high energy.",
         "Feels 'empty inside' most of the time. Frightened of being left; checks her boyfriend's location constantly.",
@@ -194,7 +194,7 @@ export const CASES_D: CaseFile[] = [
     ],
     moves: 5,
     docs: [
-      { id: "int", kind: "interview", title: "Sleep history", from: "Psychology intern", key: true, lines: [
+      { id: "int", kind: "interview", title: "Night and day history", from: "Psychology intern", key: true, lines: [
         "Sleepy every day for two years; falls asleep in buses, lectures, once while eating.",
         "Short naps leave him refreshed for an hour or two.",
         "When he laughs hard at a joke, his knees buckle and his jaw goes slack for a few seconds; he stays aware.",
@@ -205,13 +205,13 @@ export const CASES_D: CaseFile[] = [
         "'When his cousins make him laugh, he drops to the floor and we tease him. He is not fainting, he can hear us.'",
         "'No drinking, no smoking. He is a serious boy.'",
       ] },
-      { id: "lab", kind: "lab", title: "Sleep study report", from: "Sleep laboratory", key: true, lines: [
+      { id: "lab", kind: "lab", title: "Overnight study report", from: "Laboratory", key: true, lines: [
         "Overnight study: no sleep apnoea. Next-day nap test: falls asleep quickly on every nap and enters REM sleep early in several naps.",
       ] },
       { id: "school", kind: "school", title: "Attendance and conduct note", from: "College office", lines: [
         "'Good marks in the first internal test. Fell asleep in anatomy dissection twice. Faculty suspect late nights on the phone.'",
       ] },
-      { id: "scale", kind: "scale", title: "Sleepiness and mood ratings", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Rating scale results", from: "Psychology intern", lines: [
         "Daytime sleepiness score: very high. Depression scale: minimal.",
       ] },
       { id: "screen", kind: "lab", title: "Urine drug screen", from: "Laboratory", lines: [
@@ -243,7 +243,7 @@ export const CASES_D: CaseFile[] = [
       { id: "c8", doc: "scale", ok: false, text: "Minimal depression score", why: "Argues against depression but does not itself show narcolepsy." },
     ],
     chain: [
-      { doc: "Sleep history", finding: "Daily sleepiness, cataplexy, sleep paralysis, hallucinations", meaning: "The classic features of narcolepsy." },
+      { doc: "Night and day history", finding: "Daily sleepiness, cataplexy, sleep paralysis, hallucinations", meaning: "The classic features of narcolepsy." },
       { doc: "Mother", finding: "Drops when laughing but can hear; sleeps nine hours", meaning: "Confirms cataplexy and enough night sleep." },
       { doc: "Sleep study", finding: "No apnoea; fast sleep onset with early REM on naps", meaning: "Objective confirmation." },
       { doc: "Drug screen and mood", finding: "Negative; minimal depression", meaning: "Alternatives less likely." },
@@ -373,7 +373,7 @@ export const CASES_D: CaseFile[] = [
         "Class 4: 'Careless mistakes. Loses her tiffin box weekly.'",
         "Class 7: 'Daydreams. Could do much better if she paid attention.'",
       ] },
-      { id: "int", kind: "interview", title: "Interview: mood and attention", from: "Psychology intern", key: true, lines: [
+      { id: "int", kind: "interview", title: "Interview: mental state", from: "Psychology intern", key: true, lines: [
         "Inattention, disorganisation and restlessness 'every day of my life', worse when bored.",
         "Mood 'goes up and down' within a day with frustration, but no spells of days with little sleep and high energy.",
         "Impulsive online shopping when stressed; regrets it within hours.",
@@ -386,7 +386,7 @@ export const CASES_D: CaseFile[] = [
       { id: "work", kind: "work", title: "Appraisal from her firm", from: "Shared by Aditi", lines: [
         "'Highly creative design work. Misses client deadlines and loses drawings. Needs reminders.'",
       ] },
-      { id: "scale", kind: "scale", title: "Adult ADHD and mood questionnaires", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Questionnaire scores", from: "Psychology intern", lines: [
         "Adult ADHD self-report: high on inattention and hyperactivity. Mood disorder screen for hypomania: negative.",
       ] },
       { id: "rx", kind: "rx", title: "Previous prescription", from: "Earlier psychiatrist", lines: [

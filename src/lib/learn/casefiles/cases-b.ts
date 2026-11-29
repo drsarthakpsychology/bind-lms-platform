@@ -35,13 +35,13 @@ export const CASES_B: CaseFile[] = [
         "'Aarav is not restless at weddings or in the temple. He just does not want to go to school.'",
         "'Tuition sir says he copies wrong from the board.'",
       ] },
-      { id: "test", kind: "scale", title: "Reading and spelling assessment", from: "Clinical psychologist", key: true, lines: [
+      { id: "test", kind: "scale", title: "Assessment results", from: "Clinical psychologist", key: true, lines: [
         "Reading accuracy and speed: well below his age and class level in both Gujarati and English.",
         "Spelling: well below class level; phonetic errors and reversals of letters with similar shapes.",
         "Arithmetic: at class level when read aloud to him.",
         "General intelligence: average range on a non-verbal test.",
       ] },
-      { id: "rating", kind: "scale", title: "ADHD rating forms", from: "Parent and teacher", lines: [
+      { id: "rating", kind: "scale", title: "Rating forms", from: "Parent and teacher", lines: [
         "Teacher: inattention items high (does not finish written work, seems not to listen).",
         "Parent: inattention and hyperactivity items within the normal range.",
         "Neither rater reports impulsivity or restlessness.",
@@ -145,7 +145,7 @@ export const CASES_B: CaseFile[] = [
         "Potassium normal. Phosphate low normal. Glucose low normal. Sodium normal.",
         "ECG: slow heart rate; QT within limits.",
       ] },
-      { id: "scale", kind: "scale", title: "Eating attitudes questionnaire", from: "Psychology intern", lines: [
+      { id: "scale", kind: "scale", title: "Questionnaire scores", from: "Psychology intern", lines: [
         "High scores for restraint, shape concern and weight concern.",
         "Low score for binge eating items.",
       ] },
@@ -210,7 +210,7 @@ export const CASES_B: CaseFile[] = [
     ],
     moves: 5,
     docs: [
-      { id: "nurse", kind: "nurse", title: "Postnatal ward nursing notes", from: "Ward sister", key: true, lines: [
+      { id: "nurse", kind: "nurse", title: "Ward nursing notes", from: "Ward sister", key: true, lines: [
         "Day 3: tearful, said she felt 'useless'. Settled by evening.",
         "Day 6: not sleeping, walking in the corridor at 3 am, talking fast about a plan to 'save all babies'.",
         "Day 7: says nurses swapped her baby; refuses to feed; laughs to herself; pulse and temperature normal.",
@@ -238,7 +238,7 @@ export const CASES_B: CaseFile[] = [
       { id: "rx", kind: "rx", title: "Drug chart", from: "Ward", lines: [
         "Iron and calcium tablets. Paracetamol for perineal pain. No other medicines.",
       ] },
-      { id: "scale", kind: "scale", title: "Postnatal depression questionnaire", from: "Filled on day 3", lines: [
+      { id: "scale", kind: "scale", title: "Screening scores", from: "Filled on day 3", lines: [
         "Score in the mild range; tearfulness and feeling overwhelmed endorsed.",
       ] },
     ],
