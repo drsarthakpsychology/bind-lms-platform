@@ -113,7 +113,7 @@ function Hello() {
               <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: a.wash, alignItems: "center", justifyContent: "center" }}>
                 <t.icon size={18} color={a.deep} strokeWidth={2} />
               </View>
-              <T v="bodyStrong" style={{ width: 76 }}>
+              <T v="bodyStrong" style={{ minWidth: 76 }}>
                 {t.name}
               </T>
               <T v="small" tone="muted" style={{ flex: 1 }}>

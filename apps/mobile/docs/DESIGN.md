@@ -36,7 +36,7 @@ outlines around cards, no gradients.
 | Role | Token | Light | Dark | Use |
 |---|---|---|---|---|
 | Field | `c.field` | `#1d44d8` | `#17257a` | The background of every student screen's top zone |
-| Text on field | `c.onField`, `c.onFieldMuted` | white, 80% white | same | Greeting, title, lead line |
+| Text on field | `c.onField`, `c.onFieldMuted` | white, 90% white | white, 78% white | Greeting, title, lead line |
 | Patch on field | `c.fieldTint` | 14% white | 12% white | The "now" pill, round buttons, a progress track |
 | Layer | `c.layer` (same as `c.bg`) | `#fbfaf6` | `#13151d` | The sheet that rises over the field |
 | Stone | `c.stone` (same as `c.card`) | `#efede6` | `#21242f` | Cards, options, pebbles, quiet buttons |
@@ -137,6 +137,9 @@ Import from `@/ds` and `@/motion`.
 - Use `Stone` for a thing you tap as a whole, `Row` for a line in a list.
 - Give every pressable a `testID` and an `accessibilityLabel` that says what it does.
 - Say the result in words as well as colour ("Correct answer", "Your answer").
+- Something picked from a set is a `radio` with `accessibilityState={{ checked }}` (the kit's `Chips`, `OptionList` and `ChoicePebbles` do this); a state shown by a dot or a colour is also in the label ("Unread. ...").
+- Long text uses `T v="reading"`: it follows the phone's text size up to 2x. Other text goes to 1.6x, titles to 1.3x. Do not set `numberOfLines={1}` on a label that can grow; two lines, or let it wrap.
+- Anything rising from the bottom edge pads itself by the bottom safe area (`ResultSheet`, `Sheet` and a `Screen` footer already do).
 
 ### Do not
 

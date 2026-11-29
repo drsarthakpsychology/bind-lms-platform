@@ -219,7 +219,8 @@ export const light: Palette = {
   dark: false,
   field: "#1d44d8",
   onField: "#ffffff",
-  onFieldMuted: "rgba(255,255,255,0.8)",
+  // 90% white: 6.2:1 on the field and 4.75:1 on a field patch (the "now" pill's second line). 80% was 4.1:1 there.
+  onFieldMuted: "rgba(255,255,255,0.9)",
   fieldTint: "rgba(255,255,255,0.14)",
   layer: "#fbfaf6",
   stone: "#efede6",

@@ -44,7 +44,7 @@ function Number3({ value, of, label }: { value: number; of?: number; label: stri
           </T>
         ) : null}
       </View>
-      <T v="caption" tone="muted" numberOfLines={1}>
+      <T v="caption" tone="muted" numberOfLines={2}>
         {label}
       </T>
     </View>
