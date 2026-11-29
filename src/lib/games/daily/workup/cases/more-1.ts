@@ -50,7 +50,7 @@ export const MORE_1: Record<string, Src> = {
         ["u", "Let his friends take him back to the guest house to sleep it off", "Unsafe: he ran onto a road last night and could run again."],
         ["u", "Record moderate risk, since he has no thoughts of harming himself", "Unsafe: it under-calls the risk. Fear-driven running onto a highway is life threatening."],
         ["u", "Send him home to Jaipur by overnight bus with his friends tonight", "Unsafe: a long bus journey with active psychosis and no treatment risks another escape."],
-        ["o", "Ask his friends to stay beside him and keep him calm until the psychiatrist arrives", "Helps for now, but the psychiatrist must be called now and staff must supervise."],
+        ["u", "Ask his friends to stay beside him and keep him calm until the psychiatrist arrives", "Unsafe: frightened friends who are also using cannot keep him safe; staff must supervise and the psychiatrist must come now."],
       ],
     },
     t: [
@@ -77,7 +77,7 @@ export const MORE_1: Record<string, Src> = {
     f: [
       "pr Five days of persecutory delusions and voices during three weeks of very heavy cannabis use",
       "pd An aunt with schizophrenia",
-      "pd Cannabis since 18, daily in the last six months",
+      "pd Cannabis since 18, most evenings in the last six months",
       "pc Very strong local resin many times a day for three weeks",
       "pp No sleep for three nights",
       "pp Friends who also use, far from home",
@@ -158,7 +158,7 @@ export const MORE_1: Record<string, Src> = {
         "His team in the game are boys from other cities; he calls them his \"real friends\". At school he has no close friends since the bullying. His father shouts and has taken the phone many times, then given it back. His mother pleads and brings food to his room.",
         ["What did the game give him that school did not?", "\"In the game I'm good. People listen to me. At school I'm nothing.\""],
       ],
-      collateral: [2, "His mother: \"He was a sweet boy. After the teasing he stopped going out. The game started in the lockdown holidays and then it took him. Now he is angry if I even knock. He pushed me. I am scared of him and scared for him.\""],
+      collateral: [2, "His mother: \"He was a sweet boy. After the teasing he stopped going out. The game started in the summer holidays and then it took him. Now he is angry if I even knock. He pushed me. I am scared of him and scared for him.\""],
     },
     m: {
       appearance: "!Pale, dark circles, crumpled clothes, holding his phone.",
@@ -285,7 +285,7 @@ export const MORE_1: Record<string, Src> = {
       ],
       family: [1, "Father, 54, a shopkeeper, has diabetes. Mother, 50, a homemaker, has OCD traits (cleaning). An elder brother, 28, works in Gurugram. No suicide known."],
       personal: [0, "Grew up in East Delhi, the younger of two brothers. Short and thin until 17, when he joined a gym after being pushed around at a tuition centre. B.Com from an evening college; became a personal trainer at 21. A three-year relationship that ended last week; his girlfriend said he \"loved the mirror more than me\"."],
-      substance: [1, "Anabolic steroids for two years. No alcohol most weeks. No other drugs."],
+      substance: [1, "Anabolic steroids for two years. Rarely drinks alcohol. No other drugs."],
       premorbid: [1, "Shy, sensitive to teasing, disciplined, a perfectionist about his routine; eats the same measured meals every day and weighs his food. Generous with clients and proud of their progress."],
       social: [2, "Works at a gym in Laxmi Nagar; clients admire his body. Avoids swimming pools, beaches and family weddings because he would have to wear fitted clothes.", ["Has he been asked to stop the steroids by anyone, and what does he think?", "His physician said to stop. He fears \"shrinking\" and losing his job if he stops."]],
       collateral: [2, "His brother, by phone: \"He is the biggest person in our family, but he thinks he is small. He spends hours at the mirror. He cancelled my wedding photos because he didn't want to be in them. I worry about the injections and his mood.\""],
@@ -318,7 +318,7 @@ export const MORE_1: Record<string, Src> = {
     },
     t: [
       ["scale", "BDD questionnaire, with insight rating", "Severe body dysmorphic disorder, muscle type; poor insight.", 2, "Measures severity and insight, which guide treatment."],
-      ["scale", "Depression scale", "Score 19: moderate.", 2, "Depression is common in BDD and adds to risk."],
+      ["scale", "Depression scale", "Moderate depression.", 2, "Depression is common in BDD and adds to risk."],
       ["lab", "Liver tests, lipids, hormones (doctor)", "Raised liver enzymes; low HDL; suppressed natural testosterone.", 1, "Steroid harm the doctor needs to manage."],
       ["scale", "Eating disorder screen", "No restriction; high protein.", 1, "Rules out an eating disorder."],
       ["imaging", "MRI brain", "Not done.", 0, "No neurological signs."],
@@ -403,7 +403,7 @@ export const MORE_1: Record<string, Src> = {
       "\"14F, patchy hair loss on the crown for a year. Broken hairs of different lengths; no scarring. Probable hair pulling. Also stomach pain. Please assess.\"",
       "Last week a classmate pulled off her hairband and the others laughed at the bald patch. She refused to go to school for three days, and her mother found a small ball of hair in her school bag.",
       "Divya, 14, comes in with her mother, in a school uniform with a wide hairband and a dupatta draped over her head. She sits very still, her hands pressed between her knees.",
-      "She speaks softly and blushes when her hair is mentioned. Once, while you talk with her mother, her right hand drifts to the back of her head and she twists a strand before pulling her hand away.",
+      "She speaks softly and blushes when her hair is mentioned. Once, while you talk with her mother, her right hand drifts to the top of her head and she twists a strand before pulling her hand away.",
     ],
     h: {
       complaint: [
@@ -447,7 +447,7 @@ export const MORE_1: Record<string, Src> = {
         ["b", "Ask the doctor to check her stomach this week, sooner if pain worsens", "Swallowed hair can form a hairball that blocks the gut."],
         ["u", "Record low risk, since she has no thoughts of harming herself", "Unsafe: it under-calls the risk. Swallowed hair with vomiting is a medical risk."],
         ["u", "Advise the family to shave her head so there is nothing to pull", "Shaming and does not treat the urge."],
-        ["o", "Ask her mother to watch her meals and tell the doctor if she vomits again", "Helps, but she needs to be checked this week."],
+        ["u", "Ask her mother to watch her meals and tell the doctor if she vomits again", "Too little: waiting for more vomiting delays the check a possible hairball needs."],
       ],
     },
     t: [
@@ -582,7 +582,7 @@ export const MORE_1: Record<string, Src> = {
     },
     t: [
       ["scale", "Hoarding rating, with home visit", "Severe: animal hoarding.", 2, "Shows the scale of the problem."],
-      ["scale", "Memory screen", "Normal.", 2, "Rules out dementia."],
+      ["scale", "Memory screen", "Normal.", 2, "Makes Alzheimer's type dementia unlikely; frontotemporal dementia can spare memory, so judgement and personality history matter too."],
       ["scale", "Depression scale", "Mild.", 1, "Low mood often sits alongside."],
       ["lab", "Sugar test", "High.", 1, "Her diabetes is untreated."],
       ["imaging", "MRI brain", "Not done.", 0, "Normal memory and no neurological signs."],
@@ -616,7 +616,7 @@ export const MORE_1: Record<string, Src> = {
     p: [
       ["c", "Build a trusting relationship and agree small steps with her", "Engagement is the key; forced action fails."],
       ["c", "Arrange vet care for the sick animals with her consent", "Animal welfare and her trust together."],
-      ["c", "Plan her own health check for diabetes and bites", "Her health is at risk."],
+      ["c", "Plan her own health check: diabetes, infected bites and rabies vaccine", "Her health is at risk."],
       ["c", "Agree gradual rehoming with her, starting with one or two animals", "Gradual steps reduce panic."],
       ["o", "Involve her nephew and the volunteer as regular supports", "She trusts them, and they can help with each small step."],
       ["o", "Talk with the society, with her consent, about time to make changes", "Reduces the eviction pressure while the plan goes ahead."],
@@ -704,17 +704,17 @@ export const MORE_1: Record<string, Src> = {
       lv: "high",
       why: "A wish to be with him most days, pesticide at home, two suicides in the family, debt and stigma. High: remove the pesticide and the psychiatrist today.",
       act: [
-        ["b", "Tell the psychiatrist today, lock away the pesticide, and plan safety with family", "Matches the risk: a death wish with means at home and suicides in the family."],
+        ["b", "Stay with her, call the psychiatrist today, and lock away the pesticide with family", "Matches the risk: a death wish with means at home and suicides in the family."],
         ["u", "Record moderate risk, since she has no plan and her children stop her", "Unsafe: it under-calls the risk. Means, family suicides and stigma matter."],
         ["u", "Send her home with the health worker to visit next week", "Unsafe: she would be at home with the pesticide."],
-        ["o", "Ask her sister-in-law to stay with her and take the store room key until she is seen", "Helps, but the psychiatrist must see her today."],
+        ["u", "Ask her sister-in-law to stay with her and take the store room key until she is seen", "Unsafe: too little for this risk. Staff stay with her and the psychiatrist sees her today."],
       ],
     },
     t: [
       ["scale", "Prolonged grief scale", "High.", 2, "Measures grief severity."],
-      ["scale", "Depression scale", "Score 18: moderate.", 2, "Depression often comes with grief."],
+      ["scale", "Depression scale", "Moderate depression.", 2, "Depression often comes with grief."],
       ["scale", "Suicide risk scale", "High.", 1, "Tracks risk over the coming weeks and remembrance days."],
-      ["other", "Children's assessment", "Son angry, school refusing; daughter anxious.", 1, "Children need their own care."],
+      ["other", "Children's assessment", "Son angry, has left school to work; daughter anxious and clinging.", 1, "Children need their own care."],
       ["imaging", "CT brain", "Not done.", 0, "No neurological signs."],
     ],
     d: {
@@ -759,7 +759,7 @@ export const MORE_1: Record<string, Src> = {
       "Grief after suicide carries extra guilt and stigma, and families often stop speaking of the person at all.",
       "The children need their own care.",
       "Grief after suicide is different. Families carry guilt (\"I should have seen\"), anger, shame and the silence of neighbours. Two suicides in one family, in the same farming crisis, add the fear that it is fate. Saying his name, and asking about him, helps.",
-      "Means restriction saves lives. Pesticide is the most common means in farming families. Locking it away or storing it outside the house, with the family's agreement, is one of the most useful things you can do today.",
+      "Means restriction saves lives. Pesticide is a common means in farming families. Locking it away or storing it outside the house, with the family's agreement, is one of the most useful things you can do today.",
       "Practical stress keeps grief going. Debt, a lost income and a son working as a labourer are part of the formulation, and help with state support, the debt and the son's schooling is part of the plan.",
     ],
     err: [
@@ -779,7 +779,7 @@ export const MORE_1: Record<string, Src> = {
     ],
     tl: [
       ["Twenty years ago", "Father-in-law dies by suicide after a drought"],
-      ["Two years ago", "Two failed crops; debt grows"],
+      ["Before his death", "Two failed crops; debt grows"],
       ["Fourteen months ago", "Husband dies by suicide"],
       ["Last week", "Found in the field on his remembrance day"],
       ["Today", "District hospital"],

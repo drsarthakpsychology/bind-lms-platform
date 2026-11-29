@@ -451,8 +451,8 @@ export const LIAISON_2: Record<string, Src> = {
       lv: "high",
       why: "A recent serious attempt with a note, ongoing suicidal thoughts, hopelessness, and plans to return alone to the hostel. High: keep him in hospital and the psychiatrist today.",
       act: [
-        ["b", "Keep him in hospital, tell the psychiatrist today, and call his parents", "A recent attempt with ongoing suicidal thoughts needs safety and family now."],
-        ["u", "Discharge him to the hostel once medically fit, with a helpline number", "Unsafe: too little for this level of risk. He would be alone with suicidal thoughts."],
+        ["b", "Keep him watched on the ward; psychiatrist today; with him, call his parents", "A recent attempt with ongoing suicidal thoughts needs safety and family now."],
+        ["u", "Discharge him to the hostel once medically fit, with a helpline number to call", "Unsafe: too little for this level of risk. He would be alone with suicidal thoughts."],
         ["u", "Record moderate risk, since it was a sudden act after a bad result", "Unsafe: it under-calls the risk. He still has suicidal thoughts."],
         ["u", "Ask his roommate to keep an eye on him when they are back at the hostel", "Unsafe: a roommate cannot keep him safe; he needs care and family."],
       ],

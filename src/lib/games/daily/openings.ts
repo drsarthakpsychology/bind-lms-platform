@@ -634,7 +634,7 @@ const E: Record<string, Entry> = {
   "dc-057": [
     "Anjali, 30, on day 9 after a caesarean",
     "God has chosen me to protect the baby, and they are coming.",
-    "Five days, since day 5 after the birth",
+    "Four days, since day 5 after the birth",
     ["Talks fast, laughs then weeps", "Stares at the fan as if listening", "Tried to leave the ward with the baby at night"],
     [
       "A sudden change in the first weeks after birth: think of the mood disorders with high spells, and of medical causes.",

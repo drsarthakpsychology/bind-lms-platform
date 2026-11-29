@@ -601,7 +601,7 @@ export const CASES_MORE: DailyCase[] = [
     ],
     [
       ["scale", "A rating scale with insight", "Severe, muscle type; poor insight."],
-      ["scale", "Another rating scale", "Depression score 19: moderate."],
+      ["scale", "Another rating scale", "Moderate depression."],
       ["collateral", "Ask his brother", "'He is the biggest person in our family, but he thinks he is small.'"],
     ],
     [
@@ -664,7 +664,7 @@ export const CASES_MORE: DailyCase[] = [
     ],
     [
       ["ocd", "No obsessions or compulsions; her keeping is driven by attachment and rescue."],
-      ["ftd", "No change in personality, language or judgement in other areas; memory screen normal."],
+      ["ftd", "No change in personality, language or judgement in other areas; her daily life is organised."],
       ["delusional", "Her belief that she saves them is strongly held but not a fixed false belief."],
     ],
     "Can she part with any of them, and does she see the harm?",
@@ -688,7 +688,7 @@ export const CASES_MORE: DailyCase[] = [
     ],
     [
       ["scale", "A grief rating scale", "High."],
-      ["scale", "Another rating scale", "Depression score 18: moderate."],
+      ["scale", "Another rating scale", "Moderate depression."],
       ["collateral", "Ask her sister-in-law", "'It has only become heavier. She talks to his photo at night.'"],
     ],
     [
