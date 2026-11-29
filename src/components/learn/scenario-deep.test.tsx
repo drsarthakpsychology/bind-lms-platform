@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import * as React from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+/** The website player shows a deep case's file, its four grades with reasons, and the debrief. */
+
+vi.mock("@/components/reactions/store", () => ({
+  showEndReaction: vi.fn(),
+  showReaction: vi.fn(),
+  lastShownAt: () => 0,
+  dismissReaction: vi.fn(),
+  subscribeShown: () => () => {},
+  getShown: () => null,
+  getShownServer: () => null,
+}));
+vi.mock("@/lib/tips/actions", () => ({ loadTips: vi.fn(async () => ({ owner: "u1", ids: [] })), saveTips: vi.fn(async () => true) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), back: vi.fn() }), usePathname: () => "/", useSearchParams: () => new URLSearchParams() }));
+// Deal the deep case x001 first, so the test knows what is on screen.
+vi.mock("@/lib/history/client", () => ({
+  pickRoundFor: <T extends { id: string }>(_t: string, pool: readonly T[], _id: unknown, n: number) => [...pool].sort((a, b) => (a.id === "wy-x001" ? -1 : b.id === "wy-x001" ? 1 : 0)).slice(0, n),
+  noteAnswer: vi.fn(),
+  useHistoryPrefetch: () => {},
+  historyFor: () => new Map(),
+  useToolHistory: () => new Map(),
+}));
+
+import { ScenarioGame } from "./clinic-games";
+import { SCENARIOS } from "@/lib/learn/scenarios";
+import { resetHowTo } from "@/components/help/how-to";
+
+const deep = SCENARIOS.find((s) => s.id === "wy-x001")!;
+
+beforeEach(() => {
+  localStorage.clear();
+  resetHowTo();
+});
+afterEach(() => {
+  cleanup();
+  resetHowTo();
+});
+
+describe("What would you do: a deep case on the website", () => {
+  it("shows the case file, names a weak choice with its reason, and ends with the debrief", () => {
+    render(<ScenarioGame serverState={null} save={vi.fn(async () => null)} noteId={deep.noteId} />);
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    for (const label of ["Where you are", "Who is here", "The story so far", "What the family says", "What you notice", "Culture and beliefs"]) expect(screen.getByText(label)).toBeTruthy();
+
+    const poor = deep.beats[0]!.choices.find((c) => c.grade === "poor")!;
+    fireEvent.click(screen.getByRole("button", { name: poor.text }));
+    expect(screen.getAllByText("Weak choice").length).toBeGreaterThan(0);
+    expect(screen.getByText(`Why: ${poor.why}`)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /What happens next/ }));
+
+    const best = deep.beats[1]!.choices.find((c) => c.grade === "best")!;
+    fireEvent.click(screen.getByRole("button", { name: best.text }));
+    expect(screen.getByText("Debrief")).toBeTruthy();
+    expect(screen.getByText(deep.learn!.debrief!)).toBeTruthy();
+  });
+});

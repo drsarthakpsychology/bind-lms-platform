@@ -62,6 +62,7 @@ vi.mock("@/lib/prep/server", () => ({ loadMockHistory: async () => [] }));
 
 import { clearDeviceCache } from "@/lib/app-api/devices";
 import { SCENARIOS } from "@/lib/learn/scenarios";
+import { caseLibrary, wwydContext } from "@/lib/app-api/practise";
 import { KEY } from "@/lib/prep/bank";
 import { GET as hub } from "./route";
 import { GET as tool } from "./tools/[tool]/route";
@@ -210,3 +211,24 @@ describe("leaderboards and Exam Prep", () => {
     expect((await read(await longHome(appReq("/prep/long"), noParams))).data.level).toBe("home");
   });
 });
+
+describe("What would you do: merged-away cases on the app's case list", () => {
+  it("an answer on a removed case marks the case that kept its lesson as played", () => {
+    const ctx = { student: "s1", now: Date.parse("2026-11-29T10:00:00Z"), progress: { owner: "s1", rows: [] }, history: [{ item: "wy-r008", seen: 2, ok: true, at: Date.parse("2026-11-20T10:00:00Z"), due: null }] };
+    const plain = caseLibrary(SCENARIOS, (x) => x.id, ctx);
+    const folded = caseLibrary(SCENARIOS, (x) => x.id, wwydContext(ctx));
+    expect(plain.items.find((x) => x.id === "wy-r009")?.mark).toBe("new");
+    expect(folded.items.find((x) => x.id === "wy-r009")?.mark).toBe("done");
+    expect(folded.items.some((x) => x.id === "wy-r008")).toBe(false);
+  });
+
+  it("when both ids were played, the plays add up and the latest answer wins", () => {
+    const ctx = { student: "s1", now: Date.parse("2026-11-29T10:00:00Z"), progress: { owner: "s1", rows: [] }, history: [
+      { item: "wy-r009", seen: 1, ok: false, at: Date.parse("2026-11-10T10:00:00Z"), due: null },
+      { item: "wy-g043", seen: 3, ok: true, at: Date.parse("2026-11-25T10:00:00Z"), due: null },
+    ] };
+    const rows = wwydContext(ctx).history;
+    expect(rows).toEqual([{ item: "wy-r009", seen: 4, ok: true, at: Date.parse("2026-11-25T10:00:00Z"), due: null }]);
+  });
+});
+

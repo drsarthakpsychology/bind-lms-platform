@@ -12,6 +12,7 @@ import appData from "../data/app-data.json";
 import { diagnosisName } from "../data";
 import type { CaseLibrary, CaseMark, PractiseRecordKind, PractiseTool, PractiseToolId } from "../contract";
 import type { ProgressTool, ToolId, ToolReveal, ToolStep } from "../types";
+import type { ContextBlock, Grade } from "../player/types";
 import { diffNarratives, formatDomainKey, MSE_DOMAIN_ORDER, OSCE_COMPETENCY_KEYS, osceScores, scoreMseCode, scoreMseLevel1Attempt, scoreMseLevel2Attempt, scoreObserve, scoreSort, splitTerms, summarizeMseScore } from "./mse";
 
 /** App tool id to the server's tool id (GET /practise/tools/:tool). */
@@ -67,10 +68,23 @@ export type Key = {
   raw?: Record<string, unknown>;
   /** Up to three written hints (What would you do). */
   hints?: string[];
+  /** Per option, the finer grade a deep case names (a weak choice scores like a harmful one). */
+  grades?: (Grade | null)[];
   /** What to take away, shown with the last step's answer. */
-  learn?: { concept: string; point: string; errors: string[] };
+  learn?: { concept: string; point: string; errors: string[]; debrief?: string };
 };
-export type Def = { id: string; title: string; line: string | null; setting: string | null; intro: string; steps: Key[]; takeaway: string; /** The step to open on (the small things walk resumes where it was left). */ start?: number };
+export type Def = {
+  id: string;
+  title: string;
+  line: string | null;
+  setting: string | null;
+  intro: string;
+  /** A deep case's file in labelled parts; shown in place of `intro` when there. */
+  blocks?: ContextBlock[];
+  steps: Key[];
+  takeaway: string;
+  /** The step to open on (the small things walk resumes where it was left). */ start?: number;
+};
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -129,9 +143,22 @@ type Scenario = {
   objective: string;
   /** Free starting picture (newer servers). */
   opening?: { setting: string; lines: string[] };
-  learn?: { concept: string; point: string; errors: string[] };
-  beats: { says: string; context?: string; hints?: string[]; choices: { text: string; outcome: "best" | "ok" | "harm"; consequence: string }[] }[];
+  /** The case file in labelled parts (deep cases, newer servers). */
+  facts?: { kind: string; text: string }[];
+  learn?: { concept: string; point: string; errors: string[]; debrief?: string };
+  beats: { says: string; context?: string; hints?: string[]; choices: { text: string; outcome: "best" | "ok" | "harm"; consequence: string; grade?: string }[] }[];
 };
+
+/** The server's case-file parts as the player's blocks. Unknown kinds are left out, so a newer server cannot break this build. */
+const FACT_BLOCK: Record<string, ContextBlock["kind"]> = { setting: "setting", present: "present", history: "history", collateral: "collateral", observed: "observation", culture: "culture" };
+const GRADES = new Set<string>(["best", "acceptable", "poor", "harmful"]);
+function factBlocks(facts: unknown): ContextBlock[] {
+  return arr<{ kind?: unknown; text?: unknown }>(facts).flatMap((f): ContextBlock[] => {
+    const kind = typeof f?.kind === "string" ? FACT_BLOCK[f.kind] : undefined;
+    if (!kind || typeof f.text !== "string" || !f.text) return [];
+    return [{ kind, text: f.text } as ContextBlock];
+  });
+}
 type SayIt = { id: string; phrase: string; language: string; meaning: string; term: string; note?: string; wrong: string[]; why: string; topic: string; difficulty: number };
 type NoteTerm = { noteId: string; term: string; lay: string; topic: string };
 type Sct = { id: string; vignette: string; hypothesis: string; new_information: string; topic?: string };
@@ -170,8 +197,10 @@ function wwyd(d: Record<string, unknown>): Def[] {
     line: s.topic,
     setting: s.topic,
     intro: s.opening ? [s.opening.setting, ...s.opening.lines].join("\n\n") : (s.beats[0]?.context ?? `${s.who}. ${s.objective}.`),
+    ...(factBlocks(s.facts).length ? { blocks: factBlocks(s.facts) } : {}),
     steps: s.beats.map((b, n) => ({
       hints: Array.isArray(b.hints) ? b.hints.slice(0, 3) : [],
+      ...(b.choices.some((c) => c.grade) ? { grades: b.choices.map((c) => (c.grade && GRADES.has(c.grade) ? (c.grade as Grade) : null)) } : {}),
       ...(s.learn && n === s.beats.length - 1 ? { learn: s.learn } : {}),
       pub: { n, kind: "pick" as const, ask: b.says, options: b.choices.map((c) => c.text) },
       right: [b.choices.findIndex((c) => c.outcome === "best")],

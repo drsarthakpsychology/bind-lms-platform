@@ -23,6 +23,8 @@ export type ContextBlock =
   | { kind: "observation"; text: string }
   | { kind: "investigation"; label: string; text: string; /** The student chooses to open it. */ onRequest?: boolean }
   | { kind: "collateral"; text: string }
+  | { kind: "present"; text: string }
+  | { kind: "culture"; text: string }
   /** C clinician, P patient, R relative. */
   | { kind: "dialogue"; lines: ["C" | "P" | "R", string][] };
 
@@ -99,6 +101,8 @@ export const BLOCK_LABEL: Record<ContextBlock["kind"], string> = {
   observation: "What you see",
   investigation: "Tests",
   collateral: "From the family",
+  present: "Who is here",
+  culture: "Culture and beliefs",
   dialogue: "In the room",
 };
 

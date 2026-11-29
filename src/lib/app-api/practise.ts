@@ -19,7 +19,7 @@ import { ROOMS, roomById } from "@/lib/games-sims/escape/rooms";
 import { roomCards } from "@/lib/games-sims/escape/deal";
 import { CLINICS, randomClinicStart } from "@/lib/practice/clinic";
 import { SMALL_THINGS } from "@/lib/mse/small-things";
-import { SCENARIOS, WORDS } from "@/lib/learn/scenarios";
+import { foldMergedHistory, SCENARIO_HISTORY_IDS, SCENARIOS, scenarioId, WORDS } from "@/lib/learn/scenarios";
 import { ALL_TERMS } from "@/lib/learn/notes";
 import { SAY_IT } from "@/lib/decode/say-it";
 import { ALL_SEED_SCT_ITEMS } from "@/lib/practice/sct";
@@ -69,6 +69,11 @@ export function caseLibrary<T>(items: readonly T[], idOf: (t: T) => string, ctx:
 
 async function library<T>(tool: HistoryTool, items: readonly T[], idOf: (t: T) => string, progress: ProgressTool | undefined, userId: string, opts: { shuffle?: boolean } = {}): Promise<CaseLibrary> {
   return caseLibrary(items, idOf, await caseContext(tool, items.map(idOf), progress, userId), opts);
+}
+
+/** What would you do: answers and half-way steps on merged-away cases count for the case that kept the lesson. */
+export function wwydContext(ctx: CaseContext): CaseContext {
+  return { ...ctx, history: foldMergedHistory(ctx.history), progress: { ...ctx.progress, rows: ctx.progress.rows.map((r) => ({ ...r, item: scenarioId(r.item) })) } };
 }
 
 // ------------------------------------------------------------------ tools
@@ -181,7 +186,7 @@ export const TOOLS: Record<PractiseToolId, ToolDef> = {
     title: "What would you do?",
     howTo: ["Read what the patient says, then pick your response."],
     moves: ["cases.mark", ...LEARN_SAVE],
-    load: async (p) => ({ data: { scenarios: SCENARIOS, words: WORDS }, cases: await library("wwyd", SCENARIOS, (x) => x.id, "wwyd", p.id) }),
+    load: async (p) => ({ data: { scenarios: SCENARIOS, words: WORDS }, cases: caseLibrary(SCENARIOS, (x) => x.id, wwydContext(await caseContext("wwyd", SCENARIO_HISTORY_IDS, "wwyd", p.id))) }),
   },
   terms: {
     gate: learnGate("/practice/terms"),
