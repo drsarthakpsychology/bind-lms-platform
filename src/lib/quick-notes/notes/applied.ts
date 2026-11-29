@@ -1,8 +1,9 @@
 import type { QuickNote } from "../types";
+import { APPLIED_FORENSIC } from "./applied-forensic";
 import { APPLIED_SCHOOL } from "./applied-school";
 import { APPLIED_NEURO } from "./applied-neuro";
 import { APPLIED_HEALTH } from "./applied-health";
 import { APPLIED_COUNSELLING } from "./applied-counselling";
 
 /** Applied fields: counselling, health, neuropsychology, school, forensic, work, sport, community, positive, ageing and careers. */
-export const APPLIED_NOTES: QuickNote[] = [...APPLIED_COUNSELLING, ...APPLIED_HEALTH, ...APPLIED_NEURO, ...APPLIED_SCHOOL];
+export const APPLIED_NOTES: QuickNote[] = [...APPLIED_COUNSELLING, ...APPLIED_HEALTH, ...APPLIED_NEURO, ...APPLIED_SCHOOL, ...APPLIED_FORENSIC];
