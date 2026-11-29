@@ -1,13 +1,13 @@
 import * as React from "react";
 import { ScrollView, View } from "react-native";
-import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { Button, RowList, Section, T } from "@/ds";
-import { layout, motion, space, useTheme } from "@/theme";
+import { layout, space, useTheme } from "@/theme";
 import { play, useMove } from "../api";
 import { EndPanel, EndThumb, GameFrame, HudLine, MoveError, StartScreen } from "../frame";
 import appData from "../data/app-data.json";
-import { Press } from "@/motion";
+import { presets, Press } from "@/motion";
 import { Story } from "../parts";
 import { useReactions } from "../reactions";
 import type { CoCard, CoView } from "../types";
@@ -179,7 +179,7 @@ export function ComorbidGame() {
               .slice(-4)
               .reverse()
               .map((l, k) => (
-                <Animated.View key={`${v.log.length}-${k}`} entering={reduce || k ? undefined : FadeInDown.duration(motion.state)} style={{ paddingVertical: space[2] }}>
+                <Animated.View key={`${v.log.length}-${k}`} entering={reduce || k ? undefined : presets.rise()} style={{ paddingVertical: space[2] }}>
                   <T v="small" tone={l.ok ? "ink" : "danger"}>
                     {l.who === "you" ? "You" : "Dr Bot"}: {l.text}
                   </T>

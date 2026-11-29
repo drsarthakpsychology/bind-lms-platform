@@ -5,12 +5,13 @@ import { useReducedMotion } from "react-native-reanimated";
 
 import { Label, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Swap } from "@/motion";
+import { Stamp, Swap } from "@/motion";
 import { fonts, space, useTheme } from "@/theme";
 import { play, useMove } from "../api";
-import { EndPanel, EndThumb, GameFrame, HudBar, HudLine, HudWord, MoveError, StartScreen } from "../frame";
+import { EndPanel, EndThumb, GameFrame, HudBar, HudLine, MoveError, StartScreen } from "../frame";
 import { Tile, AnswerRow } from "../parts";
 import { useReactions } from "../reactions";
+import { say } from "../say";
 import { BLITZ_MS, multiplier, type BlitzAnswer, type BlitzFinish, type BlitzPrompt, type BlitzStart } from "../types";
 
 const HOW = ["You have **60 seconds**. The clock is the server's: it does not pause.", "Tap the answer. The next question comes at once.", "Three right in a row doubles your points, six triples them, ten makes it four times.", "A wrong answer only resets the streak. Nothing is taken away."];
@@ -51,6 +52,9 @@ export function BlitzGame() {
   const token = React.useRef<string | null>(null);
   const endAt = React.useRef(0);
   const finishing = React.useRef(false);
+  /** The answer that was tapped and is on its way: it turns ink at once, before the server replies. */
+  const [sent, setSent] = React.useState<number | null>(null);
+  const lastTen = React.useRef(false);
 
   const finish = React.useCallback(async () => {
     if (finishing.current) return;
@@ -67,6 +71,12 @@ export function BlitzGame() {
     const id = setInterval(() => {
       const l = Math.max(0, endAt.current - clock());
       setLeft(l);
+      // Ten seconds left: one warning bump, and it is said for a screen reader.
+      if (l > 0 && l <= 10_000 && !lastTen.current) {
+        lastTen.current = true;
+        haptic.warn();
+        say("10 seconds left");
+      }
       if (l <= 0) {
         clearInterval(id);
         void finish();
@@ -106,6 +116,8 @@ export function BlitzGame() {
     mv.reset();
     react.reset();
     finishing.current = false;
+    lastTen.current = false;
+    setSent(null);
     setDealt(false);
     setRun({ score: 0, combo: 0, correct: 0, answered: 0, best: 0 });
     setMisses([]);
@@ -132,7 +144,9 @@ export function BlitzGame() {
   const answer = async (choice: number) => {
     if (!q || reveal || phase.t !== "run") return;
     const asked = q;
+    setSent(choice);
     const r = await mv.run(() => play<BlitzAnswer>("blitz", "answer", token.current, asked.n, choice));
+    setSent(null);
     if (!r) return;
     token.current = r.token;
     setReveal({ picked: choice, answer: r.answer });
@@ -192,14 +206,14 @@ export function BlitzGame() {
   const hud = (
     <View>
       <HudBar value={(left / BLITZ_MS) * 100} label={`${secs} seconds left`} />
-      <HudLine left={`${run.correct} right · ${secs}s`} right={mult > 1 ? <HudWord testID="blitz-mult">{`x${mult}`}</HudWord> : undefined} />
+      <HudLine left={`${run.correct} right · ${secs}s`} right={mult > 1 ? <Stamp fire={mult} rotate={-4}><View accessible accessibilityLabel={`Points times ${mult}`} style={{ backgroundColor: c.onField, borderRadius: 999, paddingHorizontal: space[3], paddingVertical: 2 }}><T v="small" num testID="blitz-mult" style={{ color: c.field, fontFamily: fonts.bold }}>{`x${mult}`}</T></View></Stamp> : undefined} />
     </View>
   );
   return (
     <GameFrame testID="game-blitz" title="Blitz" score={String(run.score)} hud={hud} hideHowTo confirmLeave>
       {phase.t === "count" ? (
         <Swap k={phase.n} style={{ alignItems: "center", paddingVertical: space[8] }}>
-          <T style={{ fontFamily: fonts.big, fontSize: 96, lineHeight: 104, letterSpacing: -3, color: c.ink }} accessibilityLiveRegion="polite">
+          <T maxFontSizeMultiplier={1.15} style={{ fontFamily: fonts.big, fontSize: 96, lineHeight: 104, letterSpacing: -3, color: c.ink }} accessibilityLiveRegion="polite">
             {phase.n || "Go"}
           </T>
         </Swap>
@@ -220,14 +234,14 @@ export function BlitzGame() {
             <View style={{ flexDirection: "row", gap: space[3] }}>
               {q.options.map((o, j) => (
                 <View key={j} style={{ flex: 1 }}>
-                  <Tile text={o} testID={`blitz-option-${j}`} disabled={!!reveal || mv.pending} state={!reveal ? "idle" : j === reveal.answer ? "right" : j === reveal.picked ? "wrong" : "dim"} onPress={() => void answer(j)} />
+                  <Tile text={o} testID={`blitz-option-${j}`} disabled={!!reveal || mv.pending} state={!reveal ? (sent === j ? "on" : "idle") : j === reveal.answer ? "right" : j === reveal.picked ? "wrong" : "dim"} onPress={() => void answer(j)} />
                 </View>
               ))}
             </View>
           ) : (
             <View style={{ gap: space[3] }}>
               {q.options.map((o, j) => (
-                <AnswerRow key={j} index={j} text={o} testID={`blitz-option-${j}`} disabled={!!reveal || mv.pending} state={!reveal ? "idle" : j === reveal.answer ? "right" : j === reveal.picked ? "wrong" : "dim"} onPress={() => void answer(j)} />
+                <AnswerRow key={j} index={j} text={o} testID={`blitz-option-${j}`} disabled={!!reveal || mv.pending} state={!reveal ? (sent === j ? "picked" : "idle") : j === reveal.answer ? "right" : j === reveal.picked ? "wrong" : "dim"} onPress={() => void answer(j)} />
               ))}
             </View>
           )}

@@ -2,12 +2,12 @@ import { useLocalSearchParams } from "expo-router";
 import { ArrowDown, ArrowUp, Check, Check as CheckIcon, Minus, Play, Plus, X as XIcon } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
-import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { Button, QuietEmpty, RowList, Section, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Swap } from "@/motion";
-import { fonts, layout, motion, space, useTheme } from "@/theme";
+import { presets, Swap } from "@/motion";
+import { fonts, layout, space, useTheme } from "@/theme";
 import { play, saveCase, useMove, useTool } from "../api";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudBar, HudLine, HudWord, MoveError, StartScreen, StepStrip, Verdict } from "../frame";
 import { Story, Tile, AnswerRow } from "../parts";
@@ -172,7 +172,7 @@ export function EscapeGame() {
         </Story>
       ) : null}
       {opened && last ? (
-        <Animated.View entering={reduce ? undefined : FadeIn.duration(motion.state)} style={{ gap: space[3] }}>
+        <Animated.View entering={reduce ? undefined : presets.fadeState()} style={{ gap: space[3] }}>
           <Verdict right title="The door opens" why={`${last.why}\n\n${last.unlock}`} seed={st.stage} />
         </Animated.View>
       ) : v.door ? (
@@ -426,7 +426,7 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
     <GameFrame testID="escape-team" title={room.title} howTo={HOW} hud={hud} confirmLeave saves thumb={openedDoor ? <Button label={st.done ? "Out!" : "Next door"} onPress={() => setFeedback(null)} testID="escape-next" /> : undefined}>
       {header}
       {openedDoor ? (
-        <Animated.View entering={reduce ? undefined : FadeIn.duration(motion.state)} style={{ gap: space[3] }}>
+        <Animated.View entering={reduce ? undefined : presets.fadeState()} style={{ gap: space[3] }}>
           <Verdict right title={feedback?.by && feedback.by !== "You" ? `${feedback.by} opened the door` : "The door opens"} why={`${openedDoor.why}\n\n${openedDoor.unlock}`} seed={stage} />
         </Animated.View>
       ) : room.door ? (

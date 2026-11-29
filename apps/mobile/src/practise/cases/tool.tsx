@@ -251,6 +251,8 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
       howTo={howTo}
       hud={hud}
       confirmLeave={at > 0 || marks.length > 0}
+      scrollKey={at}
+      peek={isPick && def.blocks?.length ? { label: "The case", content: <CaseStone blocks={def.blocks} foldable={false} testID="peek-case" /> } : null}
       over={isPick ? player.over : undefined}
       thumb={isPick ? player.thumb : reveal ? <Button label={nextLabel} onPress={next} testID="tool-next" /> : undefined}
     >

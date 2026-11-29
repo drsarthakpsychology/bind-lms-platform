@@ -2,19 +2,20 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ArrowLeft, ArrowRight, Check, Clock, Flag, Grid3x3, History, Send, TriangleAlert } from "lucide-react-native";
 import * as React from "react";
 import { AppState, Pressable, View } from "react-native";
-import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { day } from "@/admin/format";
 import { Button, Chips, QuietEmpty, Row, RowList, RowsSkeleton, Screen, Section, Sheet, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Burst, ProgressFill, Swap } from "@/motion";
+import { Burst, presets, ProgressFill, Swap } from "@/motion";
 import { PixelLoader, useSlow } from "@/moments/parts";
 import { pathFromLink } from "@/nav/targets";
 import { Rich } from "@/study/rich";
-import { fonts, layout, motion, space, useTheme } from "@/theme";
+import { fonts, layout, space, useTheme } from "@/theme";
 import { moveError, play, useRead } from "../api";
 import type { PrepMockResult, PrepMocks } from "../contract";
 import { EndPanel, FrameError, FrameLoading, GameFrame, MoveError, loadLine } from "../frame";
+import { sayOnIos } from "../say";
 import { Stagger } from "../fx";
 import { AnswerRow } from "../parts";
 import { reactions } from "../reactions";
@@ -291,11 +292,22 @@ export function MockExamScreen() {
   // The clock: one tick a second, from the server's deadline. Coming back
   // from the background reads the time again, so it never drifts.
   const live = !!paper && !result;
+  const warned = React.useRef(99);
   React.useEffect(() => {
     if (!live || !paper) return;
     const tick = () => {
       const t = Date.now();
       setNow(t);
+      // Five minutes and one minute left: one warning bump each, and VoiceOver hears it (TalkBack reads the live line).
+      const leftNow = paper.deadline - (t + skew);
+      for (const m of [5, 1] as const) {
+        if (leftNow > 0 && leftNow <= m * 60_000 && warned.current > m) {
+          warned.current = m;
+          haptic.warn();
+          sayOnIos(m === 5 ? "5 minutes left" : "1 minute left");
+          break;
+        }
+      }
       if (paper.deadline - (t + skew) <= 0 && !autoFired.current) {
         autoFired.current = true;
         haptic.warn();
@@ -331,7 +343,7 @@ export function MockExamScreen() {
   if (!paper) {
     return (
       <GameFrame testID="mock-intro" title="" thumb={<Button label="Start the mock" busy={starting} onPress={() => void start()} testID="mock-start" />}>
-        <Animated.View entering={reduce ? undefined : FadeIn.duration(motion.page)} style={{ gap: space[4], paddingTop: space[4] }}>
+        <Animated.View entering={reduce ? undefined : presets.fade()} style={{ gap: space[4], paddingTop: space[4] }}>
           <T v="display">{spec.title}</T>
           <Facts spec={spec} />
           <T v="small" tone="muted">
@@ -377,11 +389,11 @@ export function MockExamScreen() {
           </T>
         </View>
         <View style={{ flex: 1 }} />
-        <Pressable accessibilityRole="button" accessibilityLabel="All questions" onPress={() => setPalette(true)} testID="mock-palette" style={({ pressed }) => ({ minHeight: 40, flexDirection: "row", alignItems: "center", gap: space[1], paddingHorizontal: space[3], borderRadius: 20, backgroundColor: c.fieldTint, opacity: pressed ? 0.8 : 1 })}>
+        <Pressable accessibilityRole="button" accessibilityLabel="All questions" onPress={() => setPalette(true)} hitSlop={4} testID="mock-palette" style={({ pressed }) => ({ minHeight: 40, flexDirection: "row", alignItems: "center", gap: space[1], paddingHorizontal: space[3], borderRadius: 20, backgroundColor: c.fieldTint, opacity: pressed ? 0.8 : 1 })}>
           <Grid3x3 size={16} color={c.onField} />
           <T v="small" num tone="onField" style={{ fontFamily: fonts.semibold }}>{`${counts.answered}/${flat.length}`}</T>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Submit" onPress={() => setConfirm(true)} testID="mock-submit-open" style={({ pressed }) => ({ minHeight: 40, flexDirection: "row", alignItems: "center", gap: space[1], paddingHorizontal: space[3], borderRadius: 10, backgroundColor: c.ink, opacity: pressed ? 0.85 : 1 })}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Submit" onPress={() => setConfirm(true)} hitSlop={4} testID="mock-submit-open" style={({ pressed }) => ({ minHeight: 40, flexDirection: "row", alignItems: "center", gap: space[1], paddingHorizontal: space[3], borderRadius: 10, backgroundColor: c.ink, opacity: pressed ? 0.85 : 1 })}>
           <Send size={15} color={c.bg} />
           <T v="small" style={{ fontFamily: fonts.semibold, color: c.bg }}>
             Submit
@@ -403,6 +415,7 @@ export function MockExamScreen() {
       title={spec.title}
       hud={hud}
       confirmLeave
+      scrollKey={at}
       thumb={
         <View style={{ flexDirection: "row", gap: space[2] }}>
           <Button kind="quiet" full={false} label="Back" icon={<ArrowLeft size={18} color={c.ink} />} disabled={at === 0} onPress={() => go(at - 1)} testID="mock-back" />

@@ -1,15 +1,16 @@
 import { useLocalSearchParams } from "expo-router";
 import { FlaskConical, Lightbulb } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
-import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
+import { View } from "react-native";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { Button, Label, Row, RowList, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { motion, space, useTheme } from "@/theme";
+import { presets } from "@/motion";
+import { layout, space, useTheme } from "@/theme";
 import { play, useLoad, useMove } from "../api";
 import { EndPanel, FrameError, FrameLoading, GameFrame, HudLine, leave, MoveError, Verdict } from "../frame";
-import { Story } from "../parts";
+import { AskFirst, Story } from "../parts";
 import { useReactions } from "../reactions";
 import type { DailyAction, DailyMove, DailyView } from "../types";
 import { dailyMoveOrReload } from "./daily-move";
@@ -97,7 +98,7 @@ function CaseBoard({ first, mode, caseId, another }: { first: DailyMove; mode: "
       <Story kicker={o ? "Clues" : "The patient"}>
         <View style={{ gap: space[3] }}>
           {v.clues.map((cl, k) => (
-            <Animated.View key={k} entering={reduce || k < first.view.clues.length ? undefined : FadeInDown.duration(motion.state)} style={{ flexDirection: "row", gap: space[3] }}>
+            <Animated.View key={k} entering={reduce || k < first.view.clues.length ? undefined : presets.rise()} style={{ flexDirection: "row", gap: space[3] }}>
               <T v="bodyStrong" tone="muted" style={{ width: 20 }} num>
                 {k + 1}
               </T>
@@ -113,7 +114,7 @@ function CaseBoard({ first, mode, caseId, another }: { first: DailyMove; mode: "
           <Label>Your guesses</Label>
           <View style={{ gap: space[2] }}>
             {v.guesses.map((g, k) => (
-              <View key={k} style={{ gap: 2, borderRadius: 18, padding: space[3], backgroundColor: g.ok ? c.lime : c.missBg }}>
+              <View key={k} accessible accessibilityLabel={`${g.ok ? "Right" : "Not this"}: ${g.name}${g.reason ? `. ${g.reason}` : ""}`} style={{ gap: 2, borderRadius: layout.radius, padding: space[3], backgroundColor: g.ok ? c.lime : c.missBg }}>
                 <T v="bodyStrong" style={{ color: g.ok ? c.onLime : c.ink }}>
                   {g.ok ? "Right: " : "Not this: "}
                   {g.name}
@@ -201,6 +202,7 @@ function CaseBoard({ first, mode, caseId, another }: { first: DailyMove; mode: "
       scoreLabel="Points on the table"
       hud={hud}
       saves
+      scrollKey={v.status}
       confirmLeave={v.cluesOpen > 1 || v.guesses.length > 0}
       thumb={
         <>
@@ -215,11 +217,7 @@ function CaseBoard({ first, mode, caseId, another }: { first: DailyMove; mode: "
       {body}
       <MoveError text={mv.error} />
       {v.guesses.length && !v.guesses[v.guesses.length - 1]!.ok ? <Verdict right={false} title="Not this one" why="The next clue is open." seed={v.guesses.length} /> : null}
-      <Pressable accessibilityRole="button" onPress={() => void act({ t: "giveup" })} disabled={mv.pending} hitSlop={8} style={{ minHeight: 44, alignSelf: "center", justifyContent: "center", paddingHorizontal: space[3] }} testID="daily-giveup">
-        <T v="small" tone="muted" style={{ textDecorationLine: "underline" }}>
-          Give up and see the answer
-        </T>
-      </Pressable>
+      <AskFirst label="Give up and see the answer" title="Give up on this patient?" body={mode === "daily" ? "You see the answer and today's case is over." : "You see the answer and this case is over."} yes="Show me the answer" onYes={() => void act({ t: "giveup" })} disabled={mv.pending} testID="daily-giveup" />
       <GuessSheet open={guessing} onClose={() => setGuessing(false)} tried={v.guesses.map((g) => g.dx)} onGuess={(dx) => { setGuessing(false); void act({ t: "guess", dx }); }} />
     </GameFrame>
   );

@@ -4,8 +4,8 @@ import { Pressable, View } from "react-native";
 
 import Animated from "react-native-reanimated";
 
-import { DrawMark, T } from "@/ds";
-import { usePressScale } from "@/motion";
+import { Button, DrawMark, Sheet, T } from "@/ds";
+import { Press, usePressScale } from "@/motion";
 import { Rich } from "@/study/rich";
 import { Feel } from "./fx";
 import { haptic } from "@/lib/haptics";
@@ -153,3 +153,38 @@ export function Story({ kicker, children }: { kicker?: string; children: React.R
 
 /** "A", "B", "C" for option n. */
 export const letter = (n: number) => String.fromCharCode(65 + n);
+
+/**
+ * A way out that ends the round (give up, stop here): a quiet underlined line
+ * that asks once in a sheet before it does it, so a stray thumb at the bottom
+ * of a long case never throws the case away. The sheet says what is kept.
+ */
+export function AskFirst({ label, title, body, yes, onYes, disabled, testID }: { label: string; title: string; /** What happens, in one line. */ body: string; /** The button that does it. */ yes: string; onYes: () => void; disabled?: boolean; testID: string }) {
+  const [open, setOpen] = React.useState(false);
+  const close = React.useCallback(() => setOpen(false), []);
+  return (
+    <>
+      <Press accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={() => setOpen(true)} scale={0.97} testID={testID} style={{ alignSelf: "center" }} innerStyle={{ minHeight: layout.target, justifyContent: "center", paddingHorizontal: space[3] }}>
+        <T v="small" tone="muted" style={{ textDecorationLine: "underline" }}>
+          {label}
+        </T>
+      </Press>
+      <Sheet open={open} onClose={close} title={title} testID={`${testID}-sheet`}>
+        <View style={{ gap: space[3] }}>
+          <T tone="muted">{body}</T>
+          <Button
+            kind="quiet"
+            label={yes}
+            onPress={() => {
+              haptic.warn();
+              setOpen(false);
+              onYes();
+            }}
+            testID={`${testID}-yes`}
+          />
+          <Button kind="text" label="Keep going" onPress={close} testID={`${testID}-no`} />
+        </View>
+      </Sheet>
+    </>
+  );
+}

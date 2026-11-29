@@ -1,12 +1,13 @@
 import * as React from "react";
 import { View } from "react-native";
-import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
-import { Button, T } from "@/ds";
-import { motion, space } from "@/theme";
+import { Button, Label, QuietEmpty, T } from "@/ds";
+import { presets } from "@/motion";
+import { space } from "@/theme";
 import { play, useMove } from "../api";
-import { EndPanel, GameFrame, HudLine, MoveError } from "../frame";
-import { Story, Tile } from "../parts";
+import { EndPanel, FrameLoading, GameFrame, HudLine, MoveError } from "../frame";
+import { Story, Tile, useTileInk } from "../parts";
 import { useReactions } from "../reactions";
 
 /**
@@ -43,6 +44,24 @@ const MAX_CLAIMS = 4;
 const MAX_HYPS = 3;
 const MAX_SCORE = 100;
 export const CASEFILE_HOW = ["Read the referral first.", "Open the documents you think matter. Moves are limited.", "Keep a working list of what it could be.", "Then name the diagnosis and pick the evidence that supports it."];
+
+/** The two lines on a document's row. They take the row's ink, so they stay readable when the row turns ink. */
+function FileKicker({ text }: { text: string }) {
+  const ink = useTileInk();
+  return (
+    <T v="small" style={ink ? { color: ink, opacity: 0.8 } : undefined}>
+      {text}
+    </T>
+  );
+}
+function FileTitle({ text }: { text: string }) {
+  const ink = useTileInk();
+  return (
+    <T v="bodyStrong" style={ink ? { color: ink } : undefined}>
+      {text}
+    </T>
+  );
+}
 
 export function CaseFileCase({ onExit }: { onExit: () => void }) {
   const reduce = useReducedMotion();
@@ -84,17 +103,12 @@ export function CaseFileCase({ onExit }: { onExit: () => void }) {
   }, []);
 
   if (!deal) {
+    // The same wait as every other round (skeleton, then the pixel loader if it is slow); a failed deal says why and offers the way on.
+    if (!mv.error) return <FrameLoading title="Case files" />;
     return (
       <GameFrame testID="case-files" title="Case files" howTo={CASEFILE_HOW}>
-        {mv.error ? (
-          <>
-            <MoveError text={mv.error} />
-            <Button label="Try again" onPress={() => void start()} testID="casefile-retry" />
-          </>
-        ) : (
-          <T tone="muted">Opening the case file</T>
-        )}
-        <Button kind="text" label="Back" onPress={onExit} />
+        <QuietEmpty title="The case file didn't open" body={mv.error} action={{ label: "Try again", onPress: () => void start() }} testID="casefile-retry-box" />
+        <Button kind="text" label="Back to case types" onPress={onExit} testID="casefile-back" />
       </GameFrame>
     );
   }
@@ -140,7 +154,7 @@ export function CaseFileCase({ onExit }: { onExit: () => void }) {
 
   if (result) {
     return (
-      <GameFrame testID="case-files" title={f.title} score={String(result.score)} thumb={<View style={{ gap: space[2] }}><Button label="Next case file" onPress={() => void start()} testID="casefile-next" /><Button kind="text" label="Back to case types" onPress={onExit} /></View>}>
+      <GameFrame testID="case-files" title={f.title} score={String(result.score)} scrollKey="result" thumb={<View style={{ gap: space[2] }}><Button label="Next case file" onPress={() => void start()} testID="casefile-next" /><Button kind="text" label="Back to case types" onPress={onExit} /></View>}>
         <EndPanel kicker={result.right ? "Case solved" : "Not this time"} quiet score={String(result.score)} scoreOf={String(MAX_SCORE)} line={label(result.answer)} stats={[{ label: "Diagnosis", value: String(result.parts?.diagnosis ?? 0) }, { label: "Evidence", value: String(result.parts?.evidence ?? 0) }, { label: "Key files", value: String(result.parts?.files ?? 0) }, ...(result.xp ? [{ label: "XP", value: `+${result.xp}` }] : [])]} />
         {result.chain?.length ? (
           <Story kicker="The evidence chain">
@@ -206,14 +220,14 @@ export function CaseFileCase({ onExit }: { onExit: () => void }) {
 
   if (claims) {
     return (
-      <GameFrame testID="case-files" title={f.title} confirmLeave thumb={<Button label="Close the case" onPress={() => void submit()} disabled={!dx || mv.pending} busy={mv.pending} testID="casefile-submit" />}>
-        <T v="label" tone="muted">Your diagnosis</T>
-        <View style={{ gap: space[2] }}>
+      <GameFrame testID="case-files" title={f.title} confirmLeave scrollKey="claims" thumb={<Button label={dx ? "Close the case" : "Choose a diagnosis"} onPress={() => void submit()} disabled={!dx || mv.pending} busy={mv.pending} testID="casefile-submit" />}>
+        <Label>Your diagnosis</Label>
+        <View style={{ gap: space[2] }} accessibilityRole="radiogroup" accessibilityLabel="Your diagnosis">
           {f.options.map((o) => (
             <Tile key={o.id} text={o.label} state={dx === o.id ? "on" : "idle"} onPress={() => setDx(o.id)} testID={`casefile-dx-${o.id}`} />
           ))}
         </View>
-        <T v="label" tone="muted">{`The evidence that supports it, up to ${MAX_CLAIMS}`}</T>
+        <Label>{`The evidence that supports it, up to ${MAX_CLAIMS}`}</Label>
         <View style={{ gap: space[2] }}>
           {claims.map((c) => {
             const on = picks.includes(c.id);
@@ -229,35 +243,48 @@ export function CaseFileCase({ onExit }: { onExit: () => void }) {
 
   const doc = shown ? docs[shown] : null;
   return (
-    <GameFrame testID="case-files" title={f.title} howTo={CASEFILE_HOW} confirmLeave hud={<HudLine left={`${order.length} of ${f.moves} documents open`} right={`${left} left`} />} thumb={<Button label="Name the diagnosis" onPress={() => void close()} disabled={!order.length || mv.pending} busy={mv.pending} testID="casefile-close" />}>
+    <GameFrame testID="case-files" title={f.title} howTo={CASEFILE_HOW} confirmLeave hud={<HudLine left={`${order.length} of ${f.moves} documents open`} right={`${left} left`} />} scrollKey="file" thumb={<Button label="Name the diagnosis" onPress={() => void close()} disabled={!order.length || mv.pending} busy={mv.pending} testID="casefile-close" />}>
       {head}
-      <T v="label" tone="muted">{`Your working list, up to ${MAX_HYPS}`}</T>
+      <Label>{`Your working list, up to ${MAX_HYPS}`}</Label>
       <View style={{ gap: space[2] }}>
         {f.options.map((o) => {
           const on = hyps.includes(o.id);
           return <Tile key={o.id} text={o.label} state={on ? "on" : "idle"} disabled={!on && hyps.length >= MAX_HYPS} onPress={() => setHyps((h) => (on ? h.filter((x) => x !== o.id) : [...h, o.id]))} testID={`casefile-hyp-${o.id}`} />;
         })}
       </View>
-      <T v="label" tone="muted">The file</T>
+      <Label>The file</Label>
       <View style={{ gap: space[2] }}>
-        {f.docs.map((d) => (
-          <Tile key={d.id} state={shown === d.id ? "on" : "idle"} disabled={mv.pending || (!docs[d.id] && left <= 0)} onPress={() => void open(d.id)} accessibilityLabel={`${KIND[d.kind ?? ""] ?? "File"}: ${d.title}${docs[d.id] ? ", open" : ""}`} testID={`casefile-doc-${d.id}`}>
-            <T v="small">{`${KIND[d.kind ?? ""] ?? "File"}${docs[d.id] ? " · open" : ""}`}</T>
-            <T v="bodyStrong">{d.title}</T>
-          </Tile>
-        ))}
+        {f.docs.map((d) => {
+          const kind = KIND[d.kind ?? ""] ?? "File";
+          const has = !!docs[d.id];
+          const shut = !has && left <= 0;
+          return (
+            <React.Fragment key={d.id}>
+              <Tile state={shown === d.id ? "on" : shut ? "dim" : "idle"} disabled={mv.pending || shut} onPress={() => void open(d.id)} accessibilityLabel={`${kind}: ${d.title}${has ? (shown === d.id ? ", open below" : ", read") : shut ? ", no moves left" : ""}`} testID={`casefile-doc-${d.id}`}>
+                <FileKicker text={`${kind}${has ? " · read" : ""}`} />
+                <FileTitle text={d.title} />
+              </Tile>
+              {/* The document opens right under its own row, where the thumb is, not at the far end of the list. */}
+              {doc && shown === d.id ? (
+                <Animated.View entering={reduce ? undefined : presets.fadeState()} testID="casefile-open-doc">
+                  <Story kicker={[kind, doc.from].filter(Boolean).join(" · ")}>
+                    <T v="bodyStrong">{doc.title}</T>
+                    {(doc.lines ?? []).map((l, i) => (
+                      <T key={i} v="reading">
+                        {l}
+                      </T>
+                    ))}
+                  </Story>
+                </Animated.View>
+              ) : null}
+            </React.Fragment>
+          );
+        })}
       </View>
-      {doc ? (
-        <Animated.View key={doc.id} entering={reduce ? undefined : FadeInDown.duration(motion.state)}>
-          <Story kicker={`${KIND[doc.kind ?? ""] ?? "File"} · ${doc.from ?? ""}`}>
-            <T v="bodyStrong">{doc.title}</T>
-            {(doc.lines ?? []).map((l, i) => (
-              <T key={i} v="reading">
-                {l}
-              </T>
-            ))}
-          </Story>
-        </Animated.View>
+      {left <= 0 ? (
+        <T v="small" tone="muted" accessibilityLiveRegion="polite" testID="casefile-out">
+          No moves left. Read what you have opened, then name the diagnosis.
+        </T>
       ) : null}
       <MoveError text={mv.error} />
     </GameFrame>

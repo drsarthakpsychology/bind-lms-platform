@@ -1,8 +1,8 @@
 import { router } from "expo-router";
-import { Check, CircleHelp, X } from "lucide-react-native";
+import { Check, CircleHelp, FileText, X } from "lucide-react-native";
 import * as React from "react";
-import { ScrollView, View } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import { type ScrollView, useWindowDimensions, View } from "react-native";
+import Animated, { type SharedValue, useAnimatedProps, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BlueField, Button, leave as kitLeave, Label, Layer, LAYER_OVERLAP, pebbleShape, ProgressLine, QuietEmpty, RoundButton, Sheet, Skeleton, Stone, T } from "@/ds";
@@ -17,7 +17,7 @@ import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
 import { ApiFailure } from "@/api/errors";
 import { isSoon } from "./api";
 import { SoonState } from "./soon";
-import { beats, Confetti, curves, dur, PixelBurst, presets, Press, ProgressRing, RollingNumber, scaled, springs, staggerDelay, useCelebrate, useMotionTier } from "@/motion";
+import { beats, Confetti, curves, dur, PixelBurst, presets, Press, shift, ProgressRing, RollingNumber, scaled, springs, staggerDelay, useCelebrate, useMotionTier } from "@/motion";
 import { MaskUp, PixelLoader, useSlow } from "@/moments/parts";
 import { emblemOn, useGameAccent } from "./accents";
 import { ALL_ENTRIES, type Icon } from "./catalog";
@@ -26,6 +26,7 @@ import { Bump } from "./fx";
 import { moodForScore, reactions, StickerLayer } from "./reactions";
 import { SETTLE_MS } from "@/ds/reactions";
 import { QuestMoment } from "./quest";
+import { say, sayOnIos } from "./say";
 
 export function leave(): void {
   kitLeave("/practise");
@@ -33,6 +34,18 @@ export function leave(): void {
 
 /** The frame's screen-wide effects and its field slot, for parts deep in the scroll (confetti must cover the screen; a result's big number sits on the field). */
 const FrameFx = React.createContext<{ confetti: () => void; setHero: (n: React.ReactNode) => void }>({ confetti: () => undefined, setHero: () => undefined });
+
+/**
+ * How far the layer has scrolled, and where the case ends in it: the frame's
+ * "The case" pill shows once the case has gone off the top (a long case on a
+ * small screen). Both live on the UI thread.
+ */
+const FrameScroll = React.createContext<{ y: SharedValue<number>; caseEnd: SharedValue<number> } | null>(null);
+/** For the case block: tell the frame where it ends, from its own onLayout. */
+export function useCaseEnd(): ((end: number) => void) | undefined {
+  const s = React.useContext(FrameScroll);
+  return React.useMemo(() => (s ? (end: number) => s.caseEnd.set(end) : undefined), [s]);
+}
 
 /** True for parts drawn on the blue field (the HUD): they use white and lime instead of ink. */
 const OnField = React.createContext(false);
@@ -63,6 +76,10 @@ export type FrameProps = {
   fixed?: boolean;
   /** Drawn over everything, last (a result sheet that rises from the bottom). */
   over?: React.ReactNode;
+  /** A new value (the next question, stage or round) brings the layer back to its top. */
+  scrollKey?: string | number;
+  /** A long case: once it has scrolled away, a small pill stays at the top of the layer and opens it in a sheet. */
+  peek?: { label: string; content: React.ReactNode } | null;
 };
 
 /**
@@ -76,10 +93,12 @@ export type FrameProps = {
  *            if it must
  *   thumb    the one action, pinned low where the thumb is
  *   over     a result sheet that rises from the bottom
+ *   peek     a long case stays one tap away: a pill pinned at the top of the
+ *            layer once the case has scrolled off, opening it in a sheet
  *
  * How to play and Leave are sheets you can drag down.
  */
-export function GameFrame({ title, howTo, score, scoreLabel = "Score", hud, head, children, thumb, testID, confirmLeave, saves, hideHowTo, fixed, over }: FrameProps) {
+export function GameFrame({ title, howTo, score, scoreLabel = "Score", hud, head, children, thumb, testID, confirmLeave, saves, hideHowTo, fixed, over, scrollKey, peek }: FrameProps) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   useLightStatusBar(true);
@@ -105,6 +124,24 @@ export function GameFrame({ title, howTo, score, scoreLabel = "Score", hud, head
   const body = <View style={{ gap: space[5], width: "100%", maxWidth: layout.readingWidth, alignSelf: "center" }}>{children}</View>;
   // Typing an answer: the keyboard must not cover the box or the Check button.
   const { ref: kbRef, pad: kbPad, onLayout: kbLayout } = useKeyboardPad();
+  // The next question or stage starts at its top, not where the last one was left.
+  const scroller = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const firstKey = React.useRef(true);
+  React.useEffect(() => {
+    if (firstKey.current) {
+      firstKey.current = false;
+      return;
+    }
+    scroller.current?.scrollTo?.({ y: 0, animated: false });
+  }, [scrollKey]);
+  const y = useSharedValue(0);
+  const caseEnd = useSharedValue(0);
+  const scroll = React.useMemo(() => ({ y, caseEnd }), [y, caseEnd]);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    y.value = e.contentOffset.y;
+  });
+  const [peeking, setPeeking] = React.useState(false);
+  const closePeek = React.useCallback(() => setPeeking(false), []);
   const scoreN = score !== undefined && /^-?\d+$/.test(score) ? Number(score) : null;
   return (
     <FrameFx.Provider value={fx}>
@@ -114,7 +151,7 @@ export function GameFrame({ title, howTo, score, scoreLabel = "Score", hud, head
             <RoundButton onField label="Close" onPress={close} testID="game-close">
               <X size={18} color={c.onField} />
             </RoundButton>
-            <T v="bodyStrong" tone="onField" numberOfLines={2} style={{ flex: 1, minWidth: 0 }}>
+            <T v="bodyStrong" tone="onField" numberOfLines={2} accessibilityRole={title ? "header" : undefined} style={{ flex: 1, minWidth: 0 }}>
               {title}
             </T>
             {score !== undefined ? (
@@ -149,10 +186,11 @@ export function GameFrame({ title, howTo, score, scoreLabel = "Score", hud, head
             {fixed ? (
               <View style={{ flex: 1, paddingHorizontal: layout.gutter, paddingTop: space[5] }}>{body}</View>
             ) : (
-              <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: thumb ? space[6] : insets.bottom + space[6] }}>
-                {body}
-              </ScrollView>
+              <Animated.ScrollView ref={scroller} onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: thumb ? space[6] : insets.bottom + space[6] }}>
+                <FrameScroll.Provider value={scroll}>{body}</FrameScroll.Provider>
+              </Animated.ScrollView>
             )}
+            {peek && !fixed ? <PeekPill label={peek.label} y={y} caseEnd={caseEnd} onPress={() => setPeeking(true)} /> : null}
             {thumb ? (
               <View onLayout={(e) => setThumbH(Math.round(e.nativeEvent.layout.height))} style={{ backgroundColor: c.bg, paddingHorizontal: layout.gutter, paddingTop: space[3], paddingBottom: (kbPad ? 0 : insets.bottom) + space[3] }}>
                 <View style={{ width: "100%", maxWidth: layout.readingWidth, alignSelf: "center", gap: space[2] }}>{thumb}</View>
@@ -164,6 +202,11 @@ export function GameFrame({ title, howTo, score, scoreLabel = "Score", hud, head
         {over}
         <Confetti fire={confetti} count={scaled(36, tier)} />
         <HowToSheet open={help} onClose={closeHelp} steps={howTo ?? []} />
+        {peek ? (
+          <Sheet open={peeking} onClose={closePeek} title={peek.label} testID="peek-sheet">
+            <PeekBody>{peek.content}</PeekBody>
+          </Sheet>
+        ) : null}
         <Sheet open={asking} onClose={closeAsk} title="Leave this round?">
           <View style={{ gap: space[3] }}>
             <T tone="muted">{saves ? "Your place is saved. Carry on later from Practise." : "This round is not saved."}</T>
@@ -181,6 +224,45 @@ export function GameFrame({ title, howTo, score, scoreLabel = "Score", hud, head
         </Sheet>
       </View>
     </FrameFx.Provider>
+  );
+}
+
+/** Where the pill starts to show when the case has not been measured yet. */
+const PEEK_AFTER = 220;
+
+/**
+ * "The case", pinned at the top of the layer once the case itself has
+ * scrolled off: it fades and drops 8px into place with the scroll (UI thread)
+ * and cannot be pressed while hidden. Reduce Motion: it appears in place.
+ */
+function PeekPill({ label, y, caseEnd, onPress }: { label: string; y: SharedValue<number>; caseEnd: SharedValue<number>; onPress: () => void }) {
+  const c = useTheme();
+  const reduce = useReducedMotion();
+  const style = useAnimatedStyle(() => {
+    const from = (caseEnd.value || PEEK_AFTER) - 24;
+    const t = Math.min(1, Math.max(0, (y.value - from) / 40));
+    return { opacity: reduce ? (t > 0.5 ? 1 : 0) : t, transform: [{ translateY: reduce ? 0 : (1 - t) * -shift.swapIn }] };
+  });
+  const props = useAnimatedProps(() => ({ pointerEvents: (y.value > (caseEnd.value || PEEK_AFTER) - 24 ? "auto" : "none") as "auto" | "none" }));
+  return (
+    <Animated.View animatedProps={props} style={[{ position: "absolute", top: space[2], left: 0, right: 0, alignItems: "center" }, style]}>
+      <Press accessibilityRole="button" accessibilityLabel={`${label}. Read it again`} onPress={onPress} scale={0.96} testID="peek" innerStyle={{ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[2], paddingHorizontal: space[4], borderRadius: layout.target / 2, backgroundColor: c.ink }}>
+        <FileText size={16} color={c.bg} />
+        <T v="small" style={{ color: c.bg, fontFamily: fonts.bold }}>
+          {label}
+        </T>
+      </Press>
+    </Animated.View>
+  );
+}
+
+/** The case again, in a sheet: it scrolls by itself and never grows past most of the screen. */
+function PeekBody({ children }: { children: React.ReactNode }) {
+  const { height } = useWindowDimensions();
+  return (
+    <Animated.ScrollView style={{ maxHeight: Math.round(height * 0.62) }} showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: space[4], paddingBottom: space[2] }}>
+      {children}
+    </Animated.ScrollView>
   );
 }
 
@@ -461,12 +543,16 @@ export function Verdict({ right, title, why, seed = 0, learn, partial }: { right
   const c = useTheme();
   const reduce = useReducedMotion();
   const funny = settingsStore.use((s) => s.reactions);
+  const pool = right ? REACT_RIGHT : REACT_WRONG;
+  const head = title ?? (partial ? "Partly right." : funny ? pool[seed % pool.length]! : right ? "Right." : "Not this one.");
   React.useEffect(() => {
     if (right) haptic.success();
     else haptic.warn();
+    // TalkBack reads the live region below; VoiceOver needs it said.
+    sayOnIos(why ? `${head} ${why}` : head);
+    // Once per verdict: the words belong to this seed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [right, seed]);
-  const pool = right ? REACT_RIGHT : REACT_WRONG;
-  const head = title ?? (partial ? "Partly right." : funny ? pool[seed % pool.length]! : right ? "Right." : "Not this one.");
   return (
     <View style={{ gap: space[2] }}>
       <Animated.View testID="verdict" entering={reduce ? undefined : presets.verdict()} accessibilityLiveRegion="polite" accessibilityRole="alert" style={{ backgroundColor: right ? c.card : c.missBg, borderRadius: layout.radiusLg, padding: space[4], gap: space[1] }}>
@@ -520,6 +606,8 @@ export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, r
   React.useEffect(() => {
     reactions.dismiss();
     const won = result === "won";
+    // The result, said once: the number on the field is not a live region.
+    say([kicker, `${score}${scoreOf ? ` ${scoreOf.replace(/^\//, "of ")}` : ""}`, line].filter(Boolean).join(". "));
     // One order for every win (the kit's beats): the score rolls, then the haptic, then particles, then the sticker.
     celebrate([
       { at: beats.haptic, run: won ? () => (haptic.success(), streakMoment.done()) : result === "lost" ? haptic.warn : haptic.tap },
@@ -660,6 +748,12 @@ export function FrameError({ title, error, onRetry, web = "/practice" }: { title
 
 /** A small inline error line under the answers (a lost connection). */
 export function MoveError({ text }: { text: string | null }) {
+  // A move that did not go through: one warning bump, and VoiceOver hears why (TalkBack reads the live region).
+  React.useEffect(() => {
+    if (!text) return;
+    haptic.warn();
+    sayOnIos(text);
+  }, [text]);
   if (!text) return null;
   return (
     <T v="small" tone="danger" accessibilityLiveRegion="polite" testID="move-error">

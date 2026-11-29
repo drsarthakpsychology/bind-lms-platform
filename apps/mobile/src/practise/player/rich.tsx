@@ -89,7 +89,7 @@ function RichRun({ cs, again }: { cs: KeyedCase; again: () => void }) {
     </View>
   );
   return (
-    <GameFrame testID="rich-run" title={cs.title} howTo={HOW} hud={hud} confirmLeave={at > 0 || player.tries > 0} thumb={player.thumb} over={player.over}>
+    <GameFrame testID="rich-run" title={cs.title} howTo={HOW} hud={hud} confirmLeave={at > 0 || player.tries > 0} thumb={player.thumb} over={player.over} scrollKey={at} peek={{ label: "The case", content: <CaseStone blocks={cs.context} foldable={false} testID="peek-case" /> }}>
       <CaseStone key={`case-${at > 0}`} blocks={cs.context} startFolded={at > 0} />
       <Swap k={at} dir={1} style={{ gap: space[5] }}>
         {step.reveal?.length ? <CaseStone blocks={step.reveal} title="New information" foldable={false} testID="case-new" /> : null}

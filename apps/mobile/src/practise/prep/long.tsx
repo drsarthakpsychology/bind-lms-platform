@@ -2,14 +2,15 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Check } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
-import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { Button, QuietEmpty, Row, RowList, RowsSkeleton, Screen, Section, StillTrying, T } from "@/ds";
 import type { Block } from "@/api/contract";
 import { Blocks } from "@/study/blocks";
 import { haptic } from "@/lib/haptics";
 import { Rich } from "@/study/rich";
-import { fonts, layout, motion, space, useTheme } from "@/theme";
+import { presets } from "@/motion";
+import { fonts, layout, space, useTheme } from "@/theme";
 import { useRead } from "../api";
 import type { PrepLong } from "../contract";
 import { Bump, Stagger } from "../fx";
@@ -116,7 +117,7 @@ function LongQuestion({ q, subject, topic }: { q: LongQ; subject: string; topic:
         </Section>
       ) : null}
       {open ? (
-        <Animated.View entering={reduce ? undefined : FadeInDown.duration(motion.fill)} style={{ gap: space[6] }} testID="long-answer">
+        <Animated.View entering={reduce ? undefined : presets.rise()} style={{ gap: space[6] }} testID="long-answer">
           <Section title="Model answer">
             <Blocks blocks={item.blocks} ctx={{ moduleId: "prep", sectionId: item.id, view: "student" }} />
           </Section>
