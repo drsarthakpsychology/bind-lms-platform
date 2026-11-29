@@ -93,7 +93,7 @@ export async function answerScenarioBeat(input: { token: string; si: number; bi:
   const uid = await who();
   if (!uid) return { ok: false, error: SIGN_IN };
   const round = open(input?.token, uid);
-  if (!round) return { ok: false, error: ENDED };
+  if (!round) return { ok: false, error: ENDED, ended: true };
   const si = whole(input.si, round.ids.length - 1);
   const sc = si === null ? undefined : scenarioById(round.ids[si]!);
   const bi = sc ? whole(input.bi, sc.beats.length - 1) : null;

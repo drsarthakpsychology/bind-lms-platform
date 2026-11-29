@@ -100,7 +100,7 @@ describe("What would you do on the server", () => {
     h.user = "u1";
     const t = verify<Round>(d.token)!;
     const stale = sign({ ...t, t: Date.now() - 8 * 24 * 3600_000 });
-    expect((await answerScenarioBeat({ token: stale, si: 0, bi: 0, pick: 0, hints: 0 })).ok).toBe(false);
+    expect(await answerScenarioBeat({ token: stale, si: 0, bi: 0, pick: 0, hints: 0 })).toEqual({ ok: false, error: "This round has ended. Start a new one.", ended: true });
   });
 
   it("resumes a saved round: the same run and marks while the token is good, merged ids folded", async () => {

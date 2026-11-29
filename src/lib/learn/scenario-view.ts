@@ -25,7 +25,8 @@ export type ChoiceFeedback = { text: string; outcome: Outcome; grade?: Grade; co
 export type BeatReveal = { pick: number; mark: 0 | 1 | 2; choices: ChoiceFeedback[]; learn?: Learn; done?: { correct: boolean; xp: number } };
 
 export type ScenarioDeal = { ok: true; token: string; deck: ScenarioView[]; at: number; recycled: boolean } | { ok: false; error: string };
-export type ScenarioAnswer = { ok: true; token: string; reveal: BeatReveal } | { ok: false; error: string };
+/** `ended`: the round can no longer be answered (expired, or not this student's): start a new one. */
+export type ScenarioAnswer = { ok: true; token: string; reveal: BeatReveal } | { ok: false; error: string; ended?: true };
 
 export type DealScenarios = (input: { noteId?: string; seen?: unknown }) => Promise<ScenarioDeal>;
 export type ResumeScenarios = (input: { token?: string; ids: unknown; at: number }) => Promise<ScenarioDeal>;

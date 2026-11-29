@@ -27,6 +27,7 @@ function roundMood(answers: { correct: boolean }[]) {
 
 const EMPTY = emptyState();
 const FAIL = "That didn't load. Try again.";
+const NO_RESUME = "That round can't be carried on. Start new patients.";
 
 type Badge = { label: string; cls: string; mood: "cheer" | "think" | "sad" };
 const BADGE: Record<Outcome, Badge> = {
@@ -55,7 +56,7 @@ const FACT_LABEL: Record<FactKind, string> = {
 
 /* ======================================================= What would you do? */
 /** A round left half way: the patients, the step reached, and the signed round (saved progress, src/lib/cases). */
-type SavedRound = { deck: string[]; si: number; bi: number; answers: { id: string; correct: boolean }[]; recycled?: boolean; token?: string };
+type SavedRound = { deck: string[]; si: number; bi: number; answers: { id: string; correct: boolean }[]; recycled?: boolean; token?: string; xp?: number };
 
 /** The round's total as a payout for the summary (XP was paid on the server, case by case). */
 function payoutOf(xp: number, right: number, state: LearnState): Payout {
@@ -101,6 +102,8 @@ export function ScenarioGame({
   const [recycled, setRecycled] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  /** The server says this round can no longer be answered: offer a new one here. */
+  const [ended, setEnded] = React.useState(false);
   const reaction = useReaction();
   useHistoryPrefetch("wwyd");
   const progress = useCaseProgress("wwyd", ctx?.progress);
@@ -110,11 +113,15 @@ export function ScenarioGame({
 
   // Keep the round's place saved while it is open (the step is saved before its answer is shown).
   React.useEffect(() => {
-    if (!deck || !token || result) return;
-    saveCaseProgress("wwyd", slot, { deck: deck.map((x) => x.id), si, bi, answers, recycled, token } satisfies SavedRound);
-  }, [deck, token, result, slot, si, bi, answers, recycled]);
+    if (!deck || !token || result || ended) return;
+    saveCaseProgress("wwyd", slot, { deck: deck.map((x) => x.id), si, bi, answers, recycled, token, xp } satisfies SavedRound);
+  }, [deck, token, result, ended, slot, si, bi, answers, recycled, xp]);
 
-  async function load(get: () => Promise<ScenarioDeal>, place: (r: Extract<ScenarioDeal, { ok: true }>) => { bi: number; answers: { id: string; correct: boolean }[] }) {
+  async function load(
+    get: () => Promise<ScenarioDeal>,
+    place: (r: Extract<ScenarioDeal, { ok: true }>) => { bi: number; answers: { id: string; correct: boolean }[]; xp: number },
+    refused?: () => void,
+  ) {
     if (busy) return;
     setBusy(true);
     setError(null);
@@ -125,7 +132,10 @@ export function ScenarioGame({
       r = { ok: false, error: FAIL };
     }
     setBusy(false);
-    if (!r.ok) return setError(r.error);
+    if (!r.ok) {
+      if (refused) return refused();
+      return setError(r.error);
+    }
     const at = place(r);
     reaction.reset();
     setDeck(r.deck);
@@ -137,28 +147,41 @@ export function ScenarioGame({
     setReveal(null);
     setHints(0);
     setAnswers(at.answers);
-    setXp(0);
+    setXp(at.xp);
+    setEnded(false);
     setResult(null);
   }
 
   function start() {
     startHowTo("what-would-you-do");
     // Fresh cases (src/lib/cases/fresh.ts) are picked on the server from its rows and this browser's.
-    void load(() => deal({ noteId, seen: [...historyFor("wwyd").values()].slice(0, 1000) }), () => ({ bi: 0, answers: [] }));
+    void load(() => deal({ noteId, seen: [...historyFor("wwyd").values()].slice(0, 1000) }), () => ({ bi: 0, answers: [], xp: 0 }));
   }
 
   function resume(sv: SavedRound) {
     startHowTo("what-would-you-do");
     void load(
       () => resumeRound({ token: sv.token, ids: sv.deck, at: sv.si }),
-      (r) => ({ bi: sv.bi < (r.deck[r.at]?.beats.length ?? 0) ? sv.bi : 0, answers: Array.isArray(sv.answers) ? sv.answers : [] }),
+      (r) => ({ bi: sv.bi < (r.deck[r.at]?.beats.length ?? 0) ? sv.bi : 0, answers: Array.isArray(sv.answers) ? sv.answers : [], xp: typeof sv.xp === "number" && sv.xp > 0 ? Math.round(sv.xp) : 0 }),
+      // Refused (a case gone, or the round too old): forget it, so "Carry on" goes away.
+      () => {
+        clearCaseProgress("wwyd", slot);
+        setError(NO_RESUME);
+      },
     );
   }
 
   const errorLine = error ? (
-    <p role="alert" className="rounded-xl border-2 border-foreground bg-card px-3 py-2 text-sm font-semibold">
-      {error}
-    </p>
+    <div className="space-y-3">
+      <p role="alert" className="rounded-xl border-2 border-foreground bg-card px-3 py-2 text-sm font-semibold">
+        {error}
+      </p>
+      {ended && deck ? (
+        <button type="button" disabled={busy} onClick={start} className="btn-sweep h-12 w-full rounded-2xl border-2 border-foreground bg-primary font-bold text-primary-foreground hard-shadow-md">
+          New patients
+        </button>
+      ) : null}
+    </div>
   ) : null;
 
   if (result) return <Summary result={result} state={state} confetti={[]} title="What would you do?" mood={roundMood(answers)} onAgain={start} />;
@@ -198,6 +221,11 @@ export function ScenarioGame({
     setBusy(false);
     if (!r.ok) {
       setPicked(null);
+      if (r.ended) {
+        // Nothing more can be answered in this round: forget it and offer a new one here.
+        setEnded(true);
+        clearCaseProgress("wwyd", slot);
+      }
       return setError(r.error);
     }
     const rv = r.reveal;
