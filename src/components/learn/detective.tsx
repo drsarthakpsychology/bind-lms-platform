@@ -25,6 +25,8 @@ import { useReaction } from "@/components/reactions/use-reaction";
 import { moodForScore } from "@/lib/reactions/stickers";
 import { useExplainView } from "./view-toggle";
 import s from "./learn.module.css";
+import { Kbd, useHotkeys } from "@/lib/games-sims/ui/kit";
+import { SrStatus } from "@/components/play/feedback";
 import { clueOpens } from "@/lib/hints/rules";
 
 const EMPTY = emptyState();
@@ -38,6 +40,12 @@ type Deal = { token: string; run: string; rounds: DealtRound[]; marks?: CaseMark
 /** A run left half-way: the case and the clue reached (saved progress, src/lib/cases). */
 type SavedRun = { family: Family; game: Deal; r: number; opened: string[]; wrong: string[]; solved: null | { gained: number; correct: boolean; answer: string }; score: number; answers: { id: string; correct: boolean }[]; tips?: string[] };
 const RUN = "run";
+
+/** Keys 1 to 4 make a guess (desktop). Its own component so the keys follow the case on screen. */
+function GuessKeys({ options, onGuess, enabled }: { options: readonly string[]; onGuess: (id: string) => void; enabled: boolean }) {
+  useHotkeys(Object.fromEntries(options.slice(0, 9).map((id, k) => [String(k + 1), () => onGuess(id)])), enabled);
+  return null;
+}
 
 export function Detective({ serverState, save, progress: serverProgress }: { serverState: LearnState | null; save: (s: LearnState) => Promise<unknown>; progress?: ProgressSnapshot }) {
   initLearnStore(serverState, save);
@@ -275,8 +283,13 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
     clearCaseProgress("detective", RUN);
   }
 
+  const lastWrong = wrong.length ? conceptById(wrong[wrong.length - 1])?.term : null;
   return (
     <div className={cn("mx-auto max-w-2xl space-y-5")}>
+      <GuessKeys options={round.options} onGuess={(id) => void guess(id)} enabled={!solved && !busy} />
+      {/* Screen readers hear a wrong guess and each newly opened clue. */}
+      <SrStatus>{!solved && lastWrong ? `Not ${lastWrong}.` : ""}</SrStatus>
+      <SrStatus>{!solved && clues > 1 ? `Clue ${clues}: ${opened[clues - 1] ?? ""}` : ""}</SrStatus>
       {deal.recycled && r === 0 && clues === 1 && !solved ? <RecycleNote /> : null}
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-2 font-bold">
@@ -304,7 +317,7 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
                 k < clues ? cn("border-foreground bg-card", s.rise) : text ? "border-dashed border-foreground bg-background" : cn("border-dashed border-foreground/30 text-muted-foreground", s.stripes),
               )}
             >
-              <span className="grid size-7 shrink-0 place-items-center rounded-lg border-2 border-current font-pix text-[0.7rem]">{k + 1}</span>
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg border-2 border-current font-pix text-xs">{k + 1}</span>
               <span className="text-sm font-semibold">{text ?? `Clue ${k + 1} · worth ${POINTS[k]} points`}</span>
             </li>
           );
@@ -354,6 +367,12 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
                   )}
                 >
                   {o.term}
+                  {isWrong ? <span className="sr-only"> (not this one)</span> : null}
+                  {!isWrong ? (
+                    <span aria-hidden>
+                      <Kbd>{round.options.indexOf(id) + 1}</Kbd>
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
@@ -370,7 +389,7 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
         <div className={cn("rounded-3xl border-2 border-foreground p-4 hard-shadow-md", solved.correct ? "bg-primary text-primary-foreground" : "bg-foreground text-background", s.rise)}>
           <div className="flex items-start gap-3">
             <Chai mood={solved.correct ? (clues === 1 ? "cheer" : "happy") : "sad"} size={64} className="shrink-0" />
-            <div>
+            <div role="status">
               <p className="text-lg font-bold">{solved.correct ? (clues === 1 ? `First clue! +${solved.gained}` : `Solved! +${solved.gained}`) : "Case closed without you."}</p>
               <p className="font-bold">{answer?.term ?? solved.answer}</p>
               {answer ? <p className="text-sm">{view === "clinician" ? answer.clinician : answer.student}</p> : null}

@@ -14,8 +14,11 @@ import { useReaction } from "@/components/reactions/use-reaction";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import s from "./learn.module.css";
+import { motionCss } from "@/lib/games-sims/ui/kit";
+import { FOCUS_BLOCK, useFocusOnStep } from "@/components/play/feedback";
 
 const FAIL = "Connection lost. Try again.";
+const f0 = (f: { id: string } | null) => f?.id ?? "";
 
 type Stage = "investigate" | "name" | "debrief";
 
@@ -78,6 +81,11 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const inflight = React.useRef(false);
+  // A long file: an opened document comes into view (it sits under the whole
+  // list), and each new step of the case starts at the top, not where the
+  // last button was.
+  const sheetRef = useFocusOnStep<HTMLDivElement>(shown);
+  const headRef = useFocusOnStep<HTMLElement>(`${f0(file)}:${stage}`);
 
   async function call<T>(fn: () => Promise<T>): Promise<T | null> {
     if (inflight.current) return null;
@@ -186,18 +194,17 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
     // XP is paid on the server, once per case; this only moves today's goal and streak on.
     creditServerPlay(r.xp);
     setXp(r.xp);
-    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   const head = (
-    <header className="space-y-2">
+    <header ref={headRef} tabIndex={-1} className={cn("space-y-2 rounded-md", FOCUS_BLOCK)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2 font-bold">
           <FolderOpen className="size-5" aria-hidden /> {f.title}
           {mark && mark !== "new" ? <CaseMarkTag mark={mark} /> : null}
         </span>
         {stage === "investigate" ? (
-          <span className="rounded-full border-2 border-foreground bg-foreground px-3 py-1 font-pix text-sm text-primary" aria-live="polite">
+          <span key={left} className={cn("rounded-full border-2 border-foreground bg-foreground px-3 py-1 font-pix text-sm text-primary", order.length > 0 && motionCss.bump)} aria-live="polite">
             {left} {left === 1 ? "move" : "moves"} left
           </span>
         ) : null}
@@ -225,8 +232,12 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
     return (
       <div className="mx-auto max-w-2xl space-y-5">
         {head}
-        <div className={cn("rounded-3xl border-2 border-foreground p-4 hard-shadow-md", result.right ? "bg-primary text-primary-foreground" : "bg-foreground text-background", s.rise)}>
-          <p className="text-lg font-bold">{result.right ? "Case solved" : "Not this time"}</p>
+        <div role="status" className={cn("relative rounded-3xl border-2 border-foreground p-4 hard-shadow-md", result.right ? "bg-primary text-primary-foreground" : "bg-foreground text-background", s.rise)}>
+          {/* The file is stamped shut. Decoration: the words beside it say the same. */}
+          <span aria-hidden className={cn("absolute top-3 right-3 rounded-md border-2 border-current px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-widest", motionCss.stamp)} style={{ animationDelay: "260ms" }}>
+            {result.right ? "Closed" : "Reopen"}
+          </span>
+          <p className="pr-24 text-lg font-bold">{result.right ? "Case solved" : "Not this time"}</p>
           <p className="font-bold">{optionLabel(result.answer)}</p>
           <p className="mt-2 font-pix text-sm">
             {result.score} of {total}
@@ -320,7 +331,7 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
         </Box>
 
         <details className="rounded-2xl border-2 border-dashed border-foreground p-4">
-          <summary className="cursor-pointer font-bold">Read the whole file</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center font-bold">Read the whole file</summary>
           <div className="mt-3 space-y-3">
             {result.docs.map((d) => (
               <div key={d.id}>
@@ -451,7 +462,11 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
         </ul>
       </section>
 
-      {shown && docs[shown] ? <DocSheet doc={docs[shown]} /> : null}
+      <div ref={sheetRef} tabIndex={-1} className={cn("rounded-2xl empty:hidden", FOCUS_BLOCK)}>
+        {shown && docs[shown] ? <DocSheet key={shown} doc={docs[shown]} /> : null}
+      </div>
+      {left <= 0 && stage === "investigate" ? <p className="text-sm font-semibold">No moves left. Opened documents can still be read.</p> : null}
+      {order.length === 0 ? <p className="text-sm text-muted-foreground">Open a document from the file first.</p> : null}
       {error ? <p role="status" className="text-sm font-semibold">{error}</p> : null}
 
       <button type="button" disabled={busy || order.length === 0} onClick={() => void close()} className="h-14 w-full rounded-2xl border-2 border-foreground bg-foreground text-lg font-bold text-background hard-shadow-md disabled:opacity-50">
