@@ -18,7 +18,7 @@ export const NEW_B: Scenario[] = [
           says: "Her husband says, “I will stay. She tells me everything anyway.”",
           hints: [
             "Think about how she could tell you something she cannot say in front of him.",
-            "Violence often starts or gets worse in pregnancy. Controlling behaviour and an injury explained by him are warning signs. She needs to be seen alone.",
+            "Violence can start or get worse in pregnancy. Controlling behaviour and an injury explained by him are warning signs. She needs to be seen alone.",
             "The best choice uses the clinic's routine to see her alone, then asks gently and plans safety.",
           ],
           choices: [
@@ -31,7 +31,7 @@ export const NEW_B: Scenario[] = [
         },
       ],
       concept: "Partner violence in pregnancy",
-      point: "Violence often starts or worsens in pregnancy. See every pregnant woman alone for part of the visit, ask gently, plan safety with her, share the 181 helpline, and tell the obstetric team.",
+      point: "Violence can start or get worse in pregnancy. See every pregnant woman alone for part of the visit, ask gently, plan safety with her, share the 181 helpline, and tell the obstetric team.",
       errors: ["Asking in front of the partner.", "Confronting the partner.", "Treating only the 'anxiety'."],
       debrief: "Missed visits, poor weight gain, an injury explained by her husband, and his control over when she speaks: the pattern points to violence, which harms both her and the baby. Seeing her alone is the key, and a routine rule makes it safe. Once she speaks, plan safety on her terms: a way to reach help without a phone, the 181 women's helpline, and the protection officer under the domestic violence law. Ask about thoughts of self-harm too, and keep the obstetric team informed.",
     },
@@ -86,7 +86,7 @@ export const NEW_B: Scenario[] = [
           says: "The nurse says, “Doctor said thiamine first. The pharmacy will send it in an hour. We'll wait with the glucose till then.”",
           hints: [
             "Think about which danger is fastest here.",
-            "Very low sugar can cause fits, coma and brain damage within minutes. Thiamine protects against Wernicke's, but is given with or before glucose, never by holding glucose back.",
+            "Very low sugar can quickly cause fits and coma, and lasting brain damage if it is not treated. Thiamine protects against Wernicke's, but is given with or before glucose, never by holding glucose back.",
             "The best choice tells the doctor now that the sugar is low and that glucose cannot wait for thiamine.",
           ],
           choices: [
@@ -101,7 +101,7 @@ export const NEW_B: Scenario[] = [
       concept: "Thiamine and glucose in alcohol dependence",
       point: "In heavy drinkers, give thiamine with or before glucose when possible, to protect against Wernicke's encephalopathy. Never delay glucose for low blood sugar while waiting for thiamine.",
       errors: ["Holding back glucose for thiamine.", "Labelling the patient as drunk.", "Taking a history before the emergency step."],
-      debrief: "Two dangers sit together here: very low sugar, which can damage the brain within minutes, and Wernicke's encephalopathy (confusion, unsteady walking, abnormal eye movements), which thiamine prevents and treats. The rule is that thiamine is given with or before glucose where possible, but low sugar is never left untreated while waiting for it. A psychology trainee does not prescribe, but can make sure the doctor hears the sugar reading and the risk of waiting, right now.",
+      debrief: "Two dangers sit together here: very low sugar, which can quickly cause fits, coma and brain damage, and Wernicke's encephalopathy (confusion, unsteady walking, abnormal eye movements), which thiamine prevents and treats. The rule is that thiamine is given with or before glucose where possible, but low sugar is never left untreated while waiting for it. A psychology trainee does not prescribe, but can make sure the doctor hears the sugar reading and the risk of waiting, right now.",
     },
   ),
 
@@ -141,12 +141,12 @@ export const NEW_B: Scenario[] = [
 
   fresh(
     "wy-x015",
-    { area: "assessment", topic: "Possession states and a planned exorcism", noteId: "dsm-somatic", moduleId: "more-disorders", difficulty: 4, exams: "UMS", objective: "Assess a trance state with respect for culture and safety", who: "Kiran, 17, and her family" },
+    { area: "assessment", topic: "Possession states and a planned exorcism", noteId: "dsm-dissociative", moduleId: "more-disorders", difficulty: 4, exams: "UMS", objective: "Assess a trance state with respect for culture and safety", who: "Kiran, 17, and her family" },
     {
       setting: "You are a psychology trainee in a psychiatry OPD in a district hospital in Madhya Pradesh.",
       present: "Kiran, 17, her mother, her uncle, and the psychiatrist, who has asked you to take the history.",
-      history: "For three months she has had episodes where her voice changes, she says she is a goddess, and later remembers nothing. They happen in the evenings, mostly after family talks about her marriage. Her uncle has arranged a bhuva to 'remove the spirit' next week.",
-      collateral: "Her mother says, “The bhuva beats with a broom to make the spirit leave. It worked for my sister.” Her uncle says her marriage is fixed for after her Class 12 exams.",
+      history: "For three months she has had episodes where her voice changes, she says she is a goddess, and later remembers nothing. They happen in the evenings, mostly after family talks about her marriage. Her uncle has arranged an ojha to 'remove the spirit' next week.",
+      collateral: "Her mother says, “The ojha beats with a broom to make the spirit leave. It worked for my sister.” Her uncle says her marriage is fixed for after her Class 12 exams.",
       observed: "Between episodes she is quiet, well oriented and sad. She says she wants to study nursing. There are no tongue bites or injuries from falls.",
       culture: "Possession by a deity or spirit is a familiar explanation in her community, and healers are trusted.",
       beats: [
@@ -160,7 +160,7 @@ export const NEW_B: Scenario[] = [
           choices: [
             ["b", "Respect their beliefs, see Kiran alone, ask the doctor to rule out fits, and say no beating", "Alone, she says she does not want to marry yet. The family agrees to a ritual without beating.", "Hearing her alone finds the stress, a medical check rules out fits, and a clear line protects her."],
             ["h", "Agree that a short ritual with the broom is harmless if it helps the family feel better about her", "She is injured and the episodes get worse.", "Beating is harm, whatever its purpose."],
-            ["p", "Tell the family plainly that spirits are not real and that this is only stress about her marriage", "They walk out and go straight to the bhuva.", "Dismissing their belief loses the family and the chance to protect her."],
+            ["p", "Tell the family plainly that spirits are not real and that this is only stress about her marriage", "They walk out and go straight to the ojha.", "Dismissing their belief loses the family and the chance to protect her."],
             ["p", "Write 'dissociative trance disorder' and plan therapy without asking about her marriage", "The therapy misses what drives the episodes.", "A label without understanding her stress misses the cause."],
             ["a", "Ask the family to describe the episodes in detail, and ask the doctor to order an EEG", "The EEG is normal and the episodes are described well.", "Useful, but Kiran's own story, heard alone, is what explains the episodes."],
           ],
@@ -192,11 +192,11 @@ export const NEW_B: Scenario[] = [
             "The best choice checks she is safe now, uses yes or no questions, and agrees a safer time and an emergency plan.",
           ],
           choices: [
-            ["b", "Ask yes or no questions about her safety, agree a safe word, and get her location and a contact", "She answers by nodding, agrees a code word, and books a time when she is alone.", "Online, you need her location and a contact for emergencies, and a way to talk safely. Yes or no questions protect her now."],
+            ["b", "Ask yes or no questions about safety, agree a safe word, and get her location and a contact who is not her husband", "She answers by nodding, agrees a code word, and books a time when she is alone.", "Online, you need her location and a trusted contact for emergencies, and a way to talk safely. Yes or no questions protect her now."],
             ["h", "Ask her to speak up so you can hear her clearly and carry on with the full assessment", "Her husband comes in and the call ends.", "Pushing on when she cannot speak freely may put her at risk."],
             ["p", "End the session at once and ask her to book again when she is somewhere private", "She does not book again.", "Ending abruptly without a plan loses her and leaves you with no way to reach her."],
-            ["p", "Suggest she uses the chat box to type everything she wants to tell you about her husband and home", "He sees the chat history later.", "Typed messages can be seen; check what is safe for her before suggesting any method."],
-            ["a", "Switch to a short check of how she is, then agree a new time and a way to contact her safely", "She agrees to call from a friend's house next week.", "A reasonable plan, but ask about her safety now, and get her location and an emergency contact."],
+            ["p", "Suggest she uses the chat box to type everything she wants to tell you about her husband, her home and her worries", "He sees the chat history later.", "Typed messages can be seen; check what is safe for her before suggesting any method."],
+            ["a", "Switch to a short check of how she is, then agree a new time and a safe way for you to contact her again soon", "She agrees to call from a friend's house next week.", "A reasonable plan, but ask about her safety now, and get her location and a trusted contact who is not her husband."],
           ],
         },
       ],
