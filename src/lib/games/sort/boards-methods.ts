@@ -50,4 +50,41 @@ export const BOARDS_METHODS: SortBoard[] = [
     thresholds: null,
     refs: ["Standard research methods texts: experimental, quasi-experimental, correlational and single-case designs"],
   },
+  {
+    id: "sb-m02",
+    title: "Which test fits?",
+    topic: "statistics",
+    difficulty: 3,
+    module: "statistics",
+    objective: "Choose the test from the outcome, the number of groups and whether the same people give every score.",
+    exams: exams("all"),
+    groups: [
+      { dx: "independent-t", label: "Independent t test", threshold: null, items: [
+        it("Mean stress scores of 30 nurses and 30 teachers", "Two separate groups and a score near normal: independent samples t test."),
+        it("Reaction time after a drug or a placebo, in two random groups", "Two independent groups compared on an interval outcome."),
+        it("Empathy scores of first-year and final-year medical students", "Two different sets of people compared on mean scores."),
+        it("Memory scores in a group that slept and a group kept awake", "Separate groups, one interval outcome, two conditions."),
+      ] },
+      { dx: "paired-t", label: "Paired t test", threshold: null, items: [
+        it("Depression scores of the same 15 clients before and after therapy", "The same people give both scores, so the differences are analysed: paired t."),
+        it("Twins, one in each condition, compared on a reading test", "Matched pairs count as related samples."),
+        it("Heart rate of each student at rest and during a viva", "Two scores from each person on an interval scale."),
+        it("Left-hand and right-hand grip strength in 25 athletes", "Two measures in the same people: a related design."),
+      ] },
+      { dx: "one-way-anova", label: "One-way ANOVA", threshold: null, items: [
+        it("Anxiety after CBT, yoga or waiting list, in three separate groups", "Three or more independent groups on one score: one-way ANOVA."),
+        it("Marks of students from four colleges in Jaipur", "Four independent groups compared at once keeps the Type I error at alpha."),
+        it("Recall under three noise levels, each level a different group", "One factor with three levels, between subjects."),
+        it("Job satisfaction in five departments of one bank", "Several independent groups, one interval outcome."),
+      ] },
+      { dx: "chi-square", label: "Chi-square test", threshold: null, items: [
+        it("Whether men and women differ in choosing therapy or medicine", "Both variables are categories; the data are counts in a table."),
+        it("Relapse yes or no in a treated and an untreated group", "Counts of people in categories across two groups: a 2 by 2 chi-square."),
+        it("Whether blood groups in a clinic sample match the state's known shares", "One variable against expected proportions: goodness of fit."),
+        it("Number of urban and rural students passing or failing a screen", "Frequencies in categories, not mean scores."),
+      ] },
+    ],
+    thresholds: null,
+    refs: ["Standard statistics texts: choice of t tests, one-way ANOVA and chi-square"],
+  },
 ];

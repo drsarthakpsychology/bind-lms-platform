@@ -55,7 +55,7 @@ export const RESEARCH_NOTES: Assessment[] = [
         "Fix: randomly assign volunteers to the class now or on a waiting list.",
       ],
     },
-    links: links(["assess-rm-designs", "assess-rm-validity"]),
+    links: links(["assess-rm-designs", "assess-rm-validity", "assess-stats-hypothesis"]),
     source: SRC,
     keywords: ["iv", "dv", "confound", "extraneous variable", "operational definition", "null hypothesis", "moderator", "mediator"],
   },
