@@ -12,6 +12,6 @@ export const GET = appRoute<{ tool: string }>({ auth: "bearer" }, async ({ user,
   const gate = await evaluate(user.profile, [TOOLS[params.tool].gate]);
   if (!gate.ok) throw new ApiFail(gate.reason === "account_blocked" ? "account_blocked" : gate.reason);
   limitFast(`app:tool:${user.profile.id}`, 120);
-  // ?split=1: a newer app build that fetches the OSCE debrief later (older builds get whole stations).
+  // ?split=1: a newer app build that fetches the OSCE debrief later and plays What would you do through the play moves (older builds get whole stations and every case).
   return practiseTool(params.tool, user.profile, { split: query.get("split") === "1" });
 });

@@ -27,6 +27,8 @@ export const POST = appRoute<{ game: string; action: string }>({ auth: "bearer" 
   else limitFast(`app:playread:${user.profile.id}`, 240);
   const data = await (action.run as (...a: unknown[]) => Promise<unknown>)(...args);
   const failed = playFailure(data);
-  if (failed) throw new ApiFail(/sign in/i.test(failed) ? "unauthenticated" : /not (available|open)|isn't open/i.test(failed) ? "forbidden" : "bad_request", failed);
+  // A round that can no longer be answered says so (details.ended), so the app can offer a new one.
+  const ended = !!data && typeof data === "object" && (data as { ended?: unknown }).ended === true;
+  if (failed) throw new ApiFail(/sign in/i.test(failed) ? "unauthenticated" : /not (available|open)|isn't open/i.test(failed) ? "forbidden" : "bad_request", failed, ended ? { ended: true } : undefined);
   return { kind: `${params.game}.${params.action}`, v: 1, data };
 });

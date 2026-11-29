@@ -189,7 +189,11 @@ export const TOOLS: Record<PractiseToolId, ToolDef> = {
     title: "What would you do?",
     howTo: ["Read what the patient says, then pick your response."],
     moves: ["cases.mark", ...LEARN_SAVE],
-    load: async (p) => ({ data: { scenarios: SCENARIOS, words: WORDS }, cases: caseLibrary(SCENARIOS, (x) => x.id, wwydContext(await caseContext("wwyd", SCENARIO_HISTORY_IDS, "wwyd", p.id))) }),
+    // With split (newer app builds), no cases and no grades: the round is dealt and graded through play wwyd.deal, wwyd.resume and wwyd.answer, and the saved round comes in the case progress. Older builds get every case with its grades, as before.
+    load: async (p, o) => {
+      const cases = caseLibrary(SCENARIOS, (x) => x.id, wwydContext(await caseContext("wwyd", SCENARIO_HISTORY_IDS, "wwyd", p.id)));
+      return o.split ? { data: { dealt: true }, cases } : { data: { scenarios: SCENARIOS, words: WORDS }, cases };
+    },
   },
   terms: {
     gate: learnGate("/practice/terms"),
