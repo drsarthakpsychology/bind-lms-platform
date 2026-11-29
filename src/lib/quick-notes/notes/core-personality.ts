@@ -238,7 +238,7 @@ export const CORE_PERSONALITY: Theory[] = [
         "Bandura's reciprocal determinism: speaking up changes how teachers respond, which helps again",
       ],
     },
-    links: { moduleId: "personality-theories", related: ["theory-personality-traits", "theory-cognitive-learning"] },
+    links: { moduleId: "personality-theories", related: ["theory-personality-traits", "theory-cognitive-learning", "theory-motivation"] },
     source: SRC,
     keywords: ["Rogers", "Maslow", "self concept", "congruence", "empathy", "genuineness", "Bandura", "self-efficacy", "Rotter", "locus of control", "Mischel", "Shoda", "Kelly", "repertory grid", "existential", "May", "Frankl"],
   },

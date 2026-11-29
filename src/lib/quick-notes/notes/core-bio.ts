@@ -402,7 +402,7 @@ export const CORE_BIO: Theory[] = [
         "He practises daily for four weeks and uses the breathing before each paper",
       ],
     },
-    links: { moduleId: "motivation-emotion", summaryId: "neuroscience", related: ["theory-neurotransmitters", "theory-sleep-circadian"] },
+    links: { moduleId: "motivation-emotion", summaryId: "neuroscience", related: ["theory-neurotransmitters", "theory-sleep-circadian", "theory-emotion"] },
     source: SRC,
     keywords: ["CRH", "ACTH", "cortisol", "adrenaline", "adrenal", "pituitary", "thyroid", "skin conductance", "EMG", "heart rate variability", "alarm", "resistance", "exhaustion"],
   },

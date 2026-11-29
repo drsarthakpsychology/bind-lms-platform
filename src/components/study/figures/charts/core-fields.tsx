@@ -147,4 +147,43 @@ const kelleyGrid: FigureDef = {
   ],
 };
 
-export const CORE_FIELD_CHARTS: FigureDef[] = [actionPotential, eriksonLadder, kohlbergLadder, kelleyGrid];
+/* ---------- 5. Four theories of emotion as sequences ---------- */
+// Checked: James (1884) and Lange (1885); Cannon (1927) and Bard; Schachter and Singer (1962) two factor theory;
+// Lazarus (1966, 1991) cognitive appraisal.
+const EROW2 = (i: number) => 14 + i * 56;
+const EX = (k: number) => 8 + k * 72;
+const ESEQ: [string, (string | string[])[]][] = [
+  ["jl", ["event", "body change", "feeling"]],
+  ["cb", ["event", "thalamus", ["feeling and", "body"]]],
+  ["ss", ["event", "arousal", "label", "feeling"]],
+  ["lz", ["event", "appraisal", ["body and", "feeling"]]],
+];
+const emotionTheories: FigureDef = {
+  id: "emotion-theories",
+  title: "Four theories of emotion, step by step",
+  viewBox: "0 0 296 236",
+  summary: "The order of events in four theories of emotion: body before feeling, body and feeling together, arousal plus a label, and appraisal first.",
+  art: (
+    <g>
+      {ESEQ.map(([id, steps], i) => (
+        <g key={id}>
+          {steps.map((t, k) => (
+            <g key={k}>
+              <Box x={EX(k)} y={EROW2(i)} w={60} h={40} tone={k === 0 ? "d" : k === steps.length - 1 ? "b" : "a"} text={t} size={9} />
+              {k < steps.length - 1 ? <Arrow x1={EX(k) + 61} y1={EROW2(i) + 20} x2={EX(k + 1) - 1} y2={EROW2(i) + 20} size={5} /> : null}
+            </g>
+          ))}
+        </g>
+      ))}
+    </g>
+  ),
+  labels: [
+    L("jl", "James-Lange", 38, EROW2(0) + 20, "We feel afraid because we tremble: the feeling is the perception of the body's change. Cannon objected that many emotions share the same arousal."),
+    L("cb", "Cannon-Bard", 38, EROW2(1) + 20, "The thalamus sends signals to the cortex and to the body at the same time, so feeling and arousal happen together and neither causes the other."),
+    L("ss", "Schachter-Singer", 38, EROW2(2) + 20, "Two factors: general arousal plus a cognitive label from the situation. In their study, people given adrenaline felt happy or angry depending on a stooge."),
+    L("label", "The cognitive label", 182, EROW2(2) + 20, "The same racing heart can become fear, anger or excitement depending on how the situation is read. This is why reappraisal can change a feeling."),
+    L("lz", "Lazarus", 38, EROW2(3) + 20, "Appraisal comes first: is this a threat to me (primary), and can I cope (secondary)? Zajonc argued that some feelings come before any thought."),
+  ],
+};
+
+export const CORE_FIELD_CHARTS: FigureDef[] = [actionPotential, eriksonLadder, kohlbergLadder, kelleyGrid, emotionTheories];

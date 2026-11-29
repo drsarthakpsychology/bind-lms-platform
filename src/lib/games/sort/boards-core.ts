@@ -206,4 +206,22 @@ export const BOARDS_CORE: SortBoard[] = [
     thresholds: null,
     refs: ["Standard personality theory texts"],
   },
+  // Motivation and emotion
+  {
+    id: "sb-core-12",
+    title: "Which theory of emotion?",
+    topic: "motivation",
+    difficulty: 3,
+    module: "motivation-emotion",
+    objective: "Tell the James-Lange, Cannon-Bard, Schachter-Singer and Lazarus theories of emotion apart.",
+    exams: exams("all"),
+    groups: [
+      g("emo-jl", "James-Lange", [it("We feel afraid because we tremble", "Body change comes first, the feeling follows."), it("The feeling is noticing the body's change", "Emotion is the perception of arousal."), it("Each emotion should have its own body pattern", "If body change is the feeling, patterns must differ."), it("Facial feedback studies give it some support", "Changing the face can shift the feeling a little.")]),
+      g("emo-cb", "Cannon-Bard", [it("Thalamus signals cortex and body at once", "Their account of the brain's role."), it("Feeling and arousal happen together", "Neither causes the other."), it("Body changes are too slow and too alike", "Cannon's main critique of James."), it("Animals cut off from body feedback still show emotion", "Emotion survives without visceral feedback.")]),
+      g("emo-ss", "Schachter-Singer", [it("Arousal plus a cognitive label", "The two factors."), it("Adrenaline with an angry or euphoric stooge", "Their classic study."), it("The two factor theory", "Its common name."), it("Attraction felt on a shaky bridge", "Misattributing arousal, as Dutton and Aron found.")]),
+      g("emo-lz", "Lazarus", [it("Primary appraisal: is this a threat to me?", "His first appraisal step."), it("Secondary appraisal: can I cope?", "His second appraisal step."), it("Appraisal comes before any arousal", "Thought comes first in his view."), it("Debated Zajonc on whether thought comes first", "The Lazarus and Zajonc debate.")]),
+    ],
+    thresholds: null,
+    refs: ["James 1884; Cannon 1927; Schachter and Singer 1962; Lazarus 1984; Dutton and Aron 1974"],
+  },
 ];
