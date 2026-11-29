@@ -113,4 +113,38 @@ const kohlbergLadder: FigureDef = {
   ],
 };
 
-export const CORE_FIELD_CHARTS: FigureDef[] = [actionPotential, eriksonLadder, kohlbergLadder];
+/* ---------- 4. Kelley's covariation model ---------- */
+// Checked: Kelley (1967, 1973): low consensus, low distinctiveness, high consistency gives a person (internal) attribution;
+// high consensus, high distinctiveness, high consistency gives an entity (external) attribution; low consistency suggests circumstance.
+const KY = [52, 100, 148];
+const KROWS = ["consensus", "distinctiveness", "consistency"];
+const kelleyGrid: FigureDef = {
+  id: "kelley-covariation",
+  title: "Kelley's covariation model: person or situation?",
+  viewBox: "0 0 280 196",
+  summary: "Three questions about a behaviour, consensus, distinctiveness and consistency, and the two patterns of answers that point to the person or to the situation.",
+  art: (
+    <g>
+      <T x={186} y={20} size={9.5} muted>the cause seems to be</T>
+      <T x={151} y={40} size={9.5} bold>the person</T>
+      <T x={235} y={40} size={9.5} bold>the situation</T>
+      {KROWS.map((r, i) => (
+        <g key={r}>
+          <Box x={8} y={KY[i]} w={98} h={40} tone="d" text={r} size={9.5} />
+          <Box x={112} y={KY[i]} w={78} h={40} tone="c" text={i === 2 ? "high" : "low"} size={10} />
+          <Box x={196} y={KY[i]} w={78} h={40} tone="a" text="high" size={10} />
+        </g>
+      ))}
+    </g>
+  ),
+  labels: [
+    L("consensus", "Consensus", 57, KY[0] + 20, "Do other people act the same way in this situation? Low consensus means only this person does it."),
+    L("distinct", "Distinctiveness", 57, KY[1] + 20, "Does the person act this way only in this situation, or everywhere? Low distinctiveness means they do it in many settings."),
+    L("consistency", "Consistency", 57, KY[2] + 20, "Does it happen every time in this situation? If consistency is low, people put it down to passing circumstances."),
+    L("person", "Person attribution", 151, KY[1] + 20, "Low consensus, low distinctiveness and high consistency: 'Ravi is late everywhere, every day, and no one else is late'. The cause seems to be Ravi."),
+    L("situation", "Situation attribution", 235, KY[1] + 20, "High consensus, high distinctiveness and high consistency: 'every intern is late only to this clinic, every day'. The cause seems to be the clinic, such as its timing."),
+    L("naive", "People as naive scientists", 186, 16, "Kelley built on Heider's idea that people explain behaviour like scientists looking at what varies together. In daily life people rarely have all three kinds of information."),
+  ],
+};
+
+export const CORE_FIELD_CHARTS: FigureDef[] = [actionPotential, eriksonLadder, kohlbergLadder, kelleyGrid];

@@ -244,6 +244,10 @@ Harold Kelley (1967) said that when we have seen a person many times, we look at
 - **High consensus, high distinctiveness, high consistency** → external: "This comedian is really funny."
 - **Low consistency** → something unusual about this occasion (a circumstance).
 
+:::widget figure
+{"id": "kelley-covariation"}
+:::
+
 :::mnemonic Kelley: "CDC"
 **C**onsensus, **D**istinctiveness, **C**onsistency. All **H**igh = the **situation** (stimulus). Low, Low, High = the **person**.
 :::
