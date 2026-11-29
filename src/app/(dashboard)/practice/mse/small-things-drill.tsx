@@ -8,6 +8,11 @@ import { clearCaseProgress, saveCaseProgress } from "@/lib/cases/progress-client
 import { RecycleNote } from "@/components/cases/case-mark";
 import { OnceHint } from "@/components/help/once-hint";
 import { EndReaction } from "@/components/reactions/graphics";
+import { ProgressLine } from "@/components/ds";
+import { cn } from "@/lib/utils";
+import { FOCUS_BLOCK, moments as mo, useFocusOnStep, useFocusWhen } from "@/components/play/feedback";
+
+const PRIMARY = "inline-flex min-h-11 w-full items-center justify-center rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-[transform,translate,scale] duration-fast ease-snappy active:translate-y-px sm:w-auto";
 
 /**
  * The small things checklist (v5 Part 2.2) as a drill: a moment in an
@@ -28,6 +33,9 @@ export function SmallThingsDrill({ walk }: { walk?: { order: string[]; start: nu
   const done = idx >= items.length;
   const seen = done ? items : items.slice(0, idx + (revealed ? 1 : 0));
   const recycled = walk !== undefined && !done && idx >= walk.fresh;
+  // Keyboard and screen readers follow the drill: to the read when it opens, to the next moment after Next.
+  const readRef = useFocusWhen(revealed);
+  const momentRef = useFocusOnStep<HTMLParagraphElement>(idx);
 
   function next() {
     setRevealed(false);
@@ -42,16 +50,15 @@ export function SmallThingsDrill({ walk }: { walk?: { order: string[]; start: nu
     <div className="space-y-3">
       {recycled && !revealed ? <RecycleNote /> : null}
       {!done ? (
-        <div className="rounded-lg border-2 border-border bg-background p-4">
-          <p className="text-caption font-semibold text-muted-foreground">
-            The small things · {idx + 1} · {item.skill}
-          </p>
-          <p className="mt-2 text-small leading-relaxed">
+        <div className="rounded-lg border-2 border-border bg-background p-4 sm:p-5">
+          <ProgressLine pct={((idx + (revealed ? 1 : 0)) / items.length) * 100} label="Moments read" />
+          <p className="mt-3 text-caption font-semibold text-muted-foreground">{item.skill}</p>
+          <p ref={momentRef} tabIndex={-1} className={cn("mt-2 rounded-sm text-body leading-relaxed", FOCUS_BLOCK)}>
             &quot;{item.moment}&quot;
           </p>
 
           {!revealed ? (
-            <div className="mt-3">
+            <div className="mt-4">
               <OnceHint id="mse-small-things" className="text-caption text-muted-foreground">
                 Take a beat: what did you actually just see?
               </OnceHint>
@@ -63,38 +70,46 @@ export function SmallThingsDrill({ walk }: { walk?: { order: string[]; start: nu
                   noteAnswer("mse-trainer", smallItem(item.id), null);
                   haptic("success");
                 }}
-                className="mt-2 min-h-11 rounded-md border-2 border-border bg-primary px-4 py-1.5 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
+                className={cn(PRIMARY, "mt-2")}
               >
                 Reveal the read
               </button>
             </div>
           ) : (
-            <div className="mt-3 space-y-3">
-              <p className="rounded-md border border-border bg-secondary/40 p-3 text-small">
+            <div ref={readRef} tabIndex={-1} className={cn("mt-4 space-y-3 rounded-md [perspective:700px]", FOCUS_BLOCK)}>
+              <p className={cn("rounded-md border border-border bg-secondary/40 p-3 text-small", mo.turn)}>
                 <span className="font-semibold text-muted-foreground">What it means: </span>
                 {item.read}
               </p>
-              <p className="rounded-md border border-border bg-background p-3 text-small">
+              <p className={cn("rounded-md border border-border bg-background p-3 text-small", mo.settle)} style={{ animationDelay: "160ms" }}>
                 <span className="font-semibold text-muted-foreground">The move: </span>
                 {item.move}
               </p>
-              <button
-                type="button"
-                onClick={next}
-                className="min-h-11 rounded-md border-2 border-border bg-primary px-4 py-1.5 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
-              >
+              <button type="button" onClick={next} className={PRIMARY}>
                 Next observation
               </button>
             </div>
           )}
         </div>
       ) : (
-        <div className="rounded-lg border-2 border-border bg-background p-4 text-small text-muted-foreground">
+        <div role="status" className={cn("rounded-lg border-2 border-border bg-background p-4 sm:p-5", mo.settle)}>
           {/* The finish sticker: no score here, so finishing is a win. */}
           <EndReaction mood="streak" seed="mse-small-things" />
-          Every small thing you practice here is a real second-channel of the
-          MSE. Module reviews love the ones nobody notices: the past tense, the
-          pause, the look at the family member.
+          <h2 className="text-h3">Every moment read</h2>
+          <p className="mt-2 text-small text-muted-foreground">
+            The past tense, the pause, the look at the family member. Watch for them in your next interview.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setRevealed(false);
+              setIdx(0);
+              haptic("tap");
+            }}
+            className={cn(PRIMARY, "mt-4")}
+          >
+            Go through them again
+          </button>
         </div>
       )}
 

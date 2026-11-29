@@ -10,7 +10,14 @@ import {
   scoreConfusable,
   scoreMultiTerm,
 } from "@/lib/mse/confusable";
-import { EndReaction } from "@/components/reactions/graphics";
+import { Check, X } from "lucide-react";
+import { AnswerStamp, EndReaction } from "@/components/reactions/graphics";
+import { ProgressLine } from "@/components/ds";
+import { useHotkeys } from "@/lib/games-sims/ui/kit";
+import { FOCUS_BLOCK, moments as mo, ResultWord, useFocusWhen } from "@/components/play/feedback";
+
+const OPTION = "relative flex min-h-12 items-center justify-center gap-2 rounded-md border-2 border-border bg-card px-3 py-2.5 text-center text-small font-semibold transition-[transform,translate,scale,background-color] duration-fast ease-snappy hover:bg-accent active:translate-y-px disabled:cursor-default disabled:hover:bg-card";
+const NEXT = "inline-flex min-h-11 w-full items-center justify-center rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-[transform,translate,scale] duration-fast ease-snappy active:translate-y-px sm:w-auto";
 
 /**
  * Level 3: the confusable pairs + the set distinctions. Mood vs affect,
@@ -39,6 +46,8 @@ export function ConfusableDrill({ onComplete }: { onComplete?: () => void } = {}
   // Focus management (brief §11.5): after advancing, move focus to the next
   // item's first answer button so keyboard users never lose their place.
   const answerRef = React.useRef<HTMLButtonElement | null>(null);
+  // The answer buttons switch off once an answer is in: focus goes to the rule, so it is read out and Next is one Tab away.
+  const feedbackRef = useFocusWhen(revealed);
 
   React.useEffect(() => {
     if (!revealed) answerRef.current?.focus();
@@ -99,21 +108,32 @@ export function ConfusableDrill({ onComplete }: { onComplete?: () => void } = {}
     }
   }
 
+  // Keys 1 to 5 pick an answer (desktop).
+  const keyTerms: readonly string[] = phase === 0 ? ["a", "b"] : drill.terms;
+  useHotkeys(
+    Object.fromEntries(keyTerms.map((t, k) => [String(k + 1), () => (phase === 0 ? pick(t as "a" | "b") : pickMulti(t))])),
+    !revealed && !multiDoneAll,
+  );
+  const pairItemsAll = pairs.reduce((n, p) => n + p.items.length, 0);
+  const pairItemsBefore = pairs.slice(0, pairIdx).reduce((n, p) => n + p.items.length, 0) + itemIdx;
+  const setItemsAll = MULTI_TERM_DRILLS.reduce((n, d) => n + d.items.length, 0);
+  const setItemsBefore = MULTI_TERM_DRILLS.slice(0, drillIdx).reduce((n, d) => n + d.items.length, 0) + multiIdx;
+  const total = pairItemsAll + setItemsAll;
+  const doneCount = (phase === 0 ? pairItemsBefore : pairItemsAll + setItemsBefore) + (revealed ? 1 : 0);
+
   // ---- Phase 0: pairs ----
   if (phase === 0) {
+    const ok = answers[key] === item.correct;
     return (
       <div className="space-y-4">
-        <div className="flex items-center justify-between text-small text-muted-foreground">
-          <span>Pair {pairIdx + 1} · item {itemIdx + 1}</span>
-          <span className="text-caption">
-            {pair.a} vs {pair.b}
-          </span>
-        </div>
+        <ProgressLine pct={(doneCount / total) * 100} label="Level 3 progress" />
+        <p className="text-small font-semibold text-muted-foreground">
+          {pair.a} or {pair.b}?
+        </p>
 
-        <div className="rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
-          <p className="text-small">{item.prompt}</p>
-          <p className="mt-3 text-caption font-semibold text-muted-foreground">Which is it?</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="rounded-lg border-2 border-border bg-card p-4 hard-shadow-sm sm:p-5">
+          <p className="text-body">{item.prompt}</p>
+          <div role="group" aria-label="Which is it?" className="mt-4 grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
             {(["a", "b"] as const).map((which, wi) => {
               const label = which === "a" ? pair.a : pair.b;
               const picked = answers[key] === which;
@@ -126,40 +146,43 @@ export function ConfusableDrill({ onComplete }: { onComplete?: () => void } = {}
                   onClick={() => pick(which)}
                   disabled={revealed}
                   className={cn(
-                    "rounded-md border-2 border-border px-3 py-2.5 text-small font-medium transition-transform active:translate-y-px disabled:opacity-70",
-                    picked && !revealed && "bg-primary text-primary-foreground",
-                    revealed && correct && "bg-status-success-bg text-status-success-fg",
-                    revealed && picked && !correct && "bg-status-alert-bg text-destructive",
+                    OPTION,
+                    revealed && correct && "border-foreground bg-status-success-bg text-status-success-fg disabled:hover:bg-status-success-bg",
+                    revealed && picked && !correct && "bg-status-alert-bg text-status-alert-fg disabled:hover:bg-status-alert-bg",
+                    revealed && !picked && !correct && "text-muted-foreground",
                   )}
                 >
-                  {label}
+                  {revealed && correct ? <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden /> : null}
+                  {revealed && picked && !correct ? <X className="size-4 shrink-0" strokeWidth={3} aria-hidden /> : null}
+                  <span>{label}</span>
+                  {revealed && correct ? <span className="sr-only">, the right answer</span> : null}
+                  {revealed && picked ? <span className="sr-only">, your answer</span> : null}
+                  {revealed && picked ? <AnswerStamp ok={correct} /> : null}
                 </button>
               );
             })}
           </div>
           {revealed ? (
-            <p className="mt-3 rounded-md border border-border bg-secondary/40 p-3 text-small">
-              <span className="font-semibold text-muted-foreground">The rule: </span>
-              {pair.rule}
-            </p>
-          ) : null}
-          {revealed && !pairDone ? (
-            <button
-              type="button"
-              onClick={next}
-              className="mt-3 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
-            >
-              Next item
-            </button>
-          ) : null}
-          {revealed && pairDone ? (
-            <button
-              type="button"
-              onClick={() => { setPhase(1); setMultiIdx(0); setRevealed(false); haptic("tap"); }}
-              className="mt-3 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
-            >
-              Now the set distinctions →
-            </button>
+            <div ref={feedbackRef} tabIndex={-1} className={cn("mt-4 space-y-3 rounded-md", FOCUS_BLOCK, mo.settle)}>
+              <ResultWord ok={ok}>{ok ? "Right" : `Not right. It is ${item.correct === "a" ? pair.a : pair.b}.`}</ResultWord>
+              <p className="rounded-md border border-border bg-secondary/40 p-3 text-small">
+                <span className="font-semibold text-muted-foreground">The rule: </span>
+                {pair.rule}
+              </p>
+              {!pairDone ? (
+                <button type="button" onClick={next} className={NEXT}>
+                  Next
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => { setPhase(1); setMultiIdx(0); setRevealed(false); haptic("tap"); }}
+                  className={NEXT}
+                >
+                  Now the sets
+                </button>
+              )}
+            </div>
           ) : null}
         </div>
       </div>
@@ -170,21 +193,33 @@ export function ConfusableDrill({ onComplete }: { onComplete?: () => void } = {}
   if (multiDoneAll) {
     const allItems = MULTI_TERM_DRILLS.flatMap((d) => d.items);
     const pairItems = pairs.flatMap((p) => p.items);
+    const pairRight = scoreConfusable(pairItems, answers);
+    const setRight = scoreMultiTerm(allItems, multiAnswers);
     return (
       <div className="space-y-4">
         {/* The finish sticker: happy or sad by pairs and sets right. */}
-        <EndReaction right={scoreConfusable(pairItems, answers) + scoreMultiTerm(allItems, multiAnswers)} total={pairItems.length + allItems.length} seed="mse-level-3" />
-        <div className="rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
-          <p className="text-base font-medium">
-            Level 3 done: {scoreConfusable(pairs.flatMap((p) => p.items), answers)} /{" "}
-            {pairs.flatMap((p) => p.items).length} pair items and{" "}
-            {scoreMultiTerm(allItems, multiAnswers)} / {allItems.length} set items correct.
-          </p>
+        <EndReaction right={pairRight + setRight} total={pairItems.length + allItems.length} seed="mse-level-3" />
+        <div role="status" className={cn("rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm", mo.settle)}>
+          <h2 className="text-h3">Level 3 done</h2>
+          <dl className="mt-3 grid grid-cols-2 gap-3">
+            <div className="rounded-md border border-border p-3">
+              <dt className="text-caption font-semibold text-muted-foreground">Pairs right</dt>
+              <dd className="font-pix text-h3 tabular-nums">
+                {pairRight}/{pairItems.length}
+              </dd>
+            </div>
+            <div className="rounded-md border border-border p-3">
+              <dt className="text-caption font-semibold text-muted-foreground">Sets right</dt>
+              <dd className="font-pix text-h3 tabular-nums">
+                {setRight}/{allItems.length}
+              </dd>
+            </div>
+          </dl>
           {onComplete ? (
             <button
               type="button"
               onClick={() => { haptic("success"); onComplete?.(); }}
-              className="mt-3 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
+              className={cn(NEXT, "mt-4")}
             >
               Mark Level 3 complete
             </button>
@@ -194,52 +229,53 @@ export function ConfusableDrill({ onComplete }: { onComplete?: () => void } = {}
     );
   }
 
+  const okMulti = multiPicked === drillItem.correct;
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between text-small text-muted-foreground">
-        <span>Set {multiIdx + 1} · {drill.id.replace(/-/g, " ")}</span>
-        <span className="text-caption">{drill.terms.join(" / ")}</span>
-      </div>
+      <ProgressLine pct={(doneCount / total) * 100} label="Level 3 progress" />
+      <p className="text-small font-semibold text-muted-foreground first-letter:uppercase">{drill.id.replace(/-/g, " ")}</p>
 
-      <div className="rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
-        <p className="text-small">{drillItem.prompt}</p>
-        <p className="mt-3 text-caption font-semibold text-muted-foreground">Which label fits?</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {drill.terms.map((label) => {
+      <div className="rounded-lg border-2 border-border bg-card p-4 hard-shadow-sm sm:p-5">
+        <p className="text-body">{drillItem.prompt}</p>
+        <div role="group" aria-label="Which label fits?" className="mt-4 grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
+          {drill.terms.map((label, li) => {
             const picked = multiPicked === label;
             const correct = drillItem.correct === label;
             return (
               <button
                 key={label}
+                ref={li === 0 ? answerRef : undefined}
                 type="button"
                 onClick={() => pickMulti(label)}
                 disabled={revealed}
                 className={cn(
-                  "rounded-md border-2 border-border px-3 py-2.5 text-small font-medium transition-transform active:translate-y-px disabled:opacity-70",
-                  picked && !revealed && "bg-primary text-primary-foreground",
-                  revealed && correct && "bg-status-success-bg text-status-success-fg",
-                  revealed && picked && !correct && "bg-status-alert-bg text-destructive",
+                  OPTION,
+                  revealed && correct && "border-foreground bg-status-success-bg text-status-success-fg disabled:hover:bg-status-success-bg",
+                  revealed && picked && !correct && "bg-status-alert-bg text-status-alert-fg disabled:hover:bg-status-alert-bg",
+                  revealed && !picked && !correct && "text-muted-foreground",
                 )}
               >
-                {label}
+                {revealed && correct ? <Check className="size-4 shrink-0" strokeWidth={3} aria-hidden /> : null}
+                {revealed && picked && !correct ? <X className="size-4 shrink-0" strokeWidth={3} aria-hidden /> : null}
+                <span>{label}</span>
+                {revealed && correct ? <span className="sr-only">, the right answer</span> : null}
+                {revealed && picked ? <span className="sr-only">, your answer</span> : null}
+                {revealed && picked ? <AnswerStamp ok={correct} /> : null}
               </button>
             );
           })}
         </div>
         {revealed ? (
-          <p className="mt-3 rounded-md border border-border bg-secondary/40 p-3 text-small">
-            <span className="font-semibold text-muted-foreground">The rule: </span>
-            {drill.rule}
-          </p>
-        ) : null}
-        {revealed ? (
-          <button
-            type="button"
-            onClick={nextMulti}
-            className="mt-3 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
-          >
-            {drillLast && drillSetLast ? "Finish" : "Next item"}
-          </button>
+          <div ref={feedbackRef} tabIndex={-1} className={cn("mt-4 space-y-3 rounded-md", FOCUS_BLOCK, mo.settle)}>
+            <ResultWord ok={okMulti}>{okMulti ? "Right" : `Not right. It is ${drillItem.correct}.`}</ResultWord>
+            <p className="rounded-md border border-border bg-secondary/40 p-3 text-small">
+              <span className="font-semibold text-muted-foreground">The rule: </span>
+              {drill.rule}
+            </p>
+            <button type="button" onClick={nextMulti} className={NEXT}>
+              {drillLast && drillSetLast ? "Finish" : "Next"}
+            </button>
+          </div>
         ) : null}
       </div>
     </div>
