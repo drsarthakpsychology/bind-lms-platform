@@ -149,8 +149,9 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
         if (!res.view.guesses.some((x) => x.ok)) trackLearn({ type: "game", kind: "daily-case", ok: false, skill: `${reveal.topic}:recognise`, item: res.view.caseId });
       }
       if (res.xp > 0) {
-        if (!res.xpSaved) awardXp(res.xp, state);
-        else creditServerPlay(res.xp);
+        // Practice XP is paid on the server only (once per case); only an unsaved daily result is kept in this browser.
+        if (res.xpSaved) creditServerPlay(res.xp);
+        else if (mode === "daily") awardXp(res.xp, state);
         setGain((g) => ({ xp: res.xp, key: (g?.key ?? 0) + 1 }));
       }
       if (mode === "daily") {
@@ -172,10 +173,17 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
       const res = await dailyMove({ mode: t === "daily" ? "daily" : "practice", caseId: cur.view.caseId, log: cur.log, action, format: "workup" }).catch(() => ({ ok: false as const, error: "Connection lost. Try that again." }));
       if (!res.ok) {
         setError(res.error, t);
+        if ("stale" in res && res.stale) await reload(t, cur);
         return;
       }
       after(t, res, action);
     });
+  }
+
+  /** Another move on this case was saved first: show the case as the server has it now. */
+  async function reload(t: Tab, cur: Game) {
+    const fresh = await dailyMove({ mode: t === "daily" ? "daily" : "practice", caseId: cur.view.caseId, log: cur.log, format: "workup" }).catch(() => null);
+    if (fresh?.ok) after(t, fresh);
   }
 
   /** One hint on the open case: the server charges it and sends the hint back in the view. */
@@ -188,7 +196,10 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
       startTransition(async () => {
         const res = await dailyMove({ mode: t === "daily" ? "daily" : "practice", caseId: cur.view.caseId, log: cur.log, action: { t: "hint" }, format: "workup" }).catch(() => null);
         if (!res) return resolve({ ok: false, error: "Couldn't get a hint. Try again." });
-        if (!res.ok) return resolve({ ok: false, error: res.error });
+        if (!res.ok) {
+          if (res.stale) await reload(t, cur);
+          return resolve({ ok: false, error: res.error });
+        }
         after(t, res, { t: "hint" });
         resolve({ ok: true, status: res.meta.hints });
       });

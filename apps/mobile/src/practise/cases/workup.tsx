@@ -6,11 +6,12 @@ import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated"
 import { Button, Chips, Label, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { motion, space, useTheme } from "@/theme";
-import { play, useMove } from "../api";
+import { useMove } from "../api";
 import { EndPanel, GameFrame, HudLine, leave, MoveError } from "../frame";
 import { Story, Tile } from "../parts";
 import { useReactions } from "../reactions";
 import type { DailyMove, WorkupAction, WorkupView } from "../types";
+import { dailyMoveOrReload } from "./daily-move";
 import { CaseGenogram, CaseTimeline } from "./workup-diagrams";
 
 const HOW = [
@@ -31,7 +32,7 @@ export function WorkupCase({ first, mode, caseId, another }: { first: DailyMove 
   const w = res.workup;
   const id = caseId ?? w.caseId;
   const act = async (action: WorkupAction) => {
-    const r = await mv.run(() => play<DailyMove>("daily", "move", { mode, caseId: id, action, format: "workup" }));
+    const r = await mv.run(() => dailyMoveOrReload({ mode, caseId: id, action, format: "workup" }, (fresh) => fresh.workup && setRes({ ...fresh, workup: fresh.workup })));
     if (!r?.workup) return;
     if (action.t === "w" && action.k === "risk") react.answer(r.workup.risk?.actions.find((a) => a.i === action.i)?.grade === "best");
     else if (action.t === "w" && action.k === "ddx") react.answer(r.workup.ddx?.why?.find((x) => x.id === action.ids[0])?.correct === true);

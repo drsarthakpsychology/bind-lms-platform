@@ -22,6 +22,7 @@ import {
   type CohortStats,
   type PracticeRecord,
 } from "@/lib/games/daily/engine";
+import { nextVersion, STALE_MOVE } from "@/lib/games/daily/save";
 import { buildView, restOf, type CaseRest, type CaseView } from "@/lib/games/daily/view";
 import { classicColumns, cleanWLog, hasWorkup, isWorkupLog, playsAsWorkup, replayW, type WAction, type WorkupCase, type WProgress } from "@/lib/games/daily/workup/engine";
 import { buildWorkupView, type WorkupView } from "@/lib/games/daily/workup/view";
@@ -62,10 +63,11 @@ export type MoveResult =
       log: AnyAction[];
       justFinished: boolean;
       xp: number;
-      /** True when the XP went into the server ledger (a solved daily case), so the browser must not add it again. */
+      /** True when the XP went into the server ledger (a solved daily case, or a practice case paid once), so the browser must not add it again. */
       xpSaved: boolean;
     }
-  | { ok: false; error: string };
+  | { ok: false; error: string; /** Another move on this case was saved first: reload the case, then try again. */ stale?: true };
+
 
 const LAUNCH = "2026-11-01";
 const TABLE = "daily_case_results";
@@ -78,16 +80,17 @@ function todaysCase(day: string) {
   return dailyPick(day, CASES);
 }
 
-type Row = { log: unknown; hints: number; status: string };
+/** `updated_at` is the row's version: a save only lands on the version it was played from. */
+type Row = { log: unknown; hints: number; status: string; updated_at?: string | null };
 
 /** `finished`: also take a finished practice row from an earlier day (for "Show the other clues"). */
 async function loadRow(userId: string, mode: string, day: string, caseId: string, finished = false): Promise<{ row: Row | null; stored: boolean; day: string }> {
   try {
-    const { data, error } = await admin().from(TABLE).select("log, hints, status").eq("user_id", userId).eq("mode", mode).eq("day", day).eq("case_id", caseId).maybeSingle();
+    const { data, error } = await admin().from(TABLE).select("log, hints, status, updated_at").eq("user_id", userId).eq("mode", mode).eq("day", day).eq("case_id", caseId).maybeSingle();
     if (error) return { row: null, stored: !isMissing(error), day };
     if (!data && mode === "practice") {
       // A practice case left half way on an earlier day carries on where it was (the same row).
-      let q = admin().from(TABLE).select("log, hints, status, day").eq("user_id", userId).eq("mode", "practice").eq("case_id", caseId);
+      let q = admin().from(TABLE).select("log, hints, status, updated_at, day").eq("user_id", userId).eq("mode", "practice").eq("case_id", caseId);
       if (!finished) q = q.eq("status", "playing");
       const { data: open } = await q.order("updated_at", { ascending: false }).limit(1).maybeSingle();
       if (open) return { row: open as Row, stored: true, day: String((open as { day: string }).day) };
@@ -231,48 +234,75 @@ export async function dailyMove(input: { mode: "daily" | "practice"; caseId?: st
   const score = scoreOf(progress);
   const xp = justFinished ? xpFor(mode, score) : 0;
 
-  if (stored && (input.action || !row)) await saveRow({ userId: me.id, mode, day: rowDay, caseId: c.id, log, status: progress.status, clues: progress.clues, points: pointsUsed(progress), score, hints: progress.hints, justFinished, xp });
+  if (stored && (input.action || !row)) {
+    const saved = await saveRow({ userId: me.id, mode, day: rowDay, caseId: c.id, prev: row, log, status: progress.status, clues: progress.clues, points: pointsUsed(progress), score, hints: progress.hints, justFinished, xp });
+    if (saved === "stale" && input.action) return { ok: false, error: STALE_MOVE, stale: true };
+  }
 
-  const xpSaved = await payXp(me.id, { justFinished, mode, solved: progress.status === "solved", xp, day });
+  const paid = await payXp(me.id, { justFinished, mode, solved: progress.status === "solved", xp, day, caseId: c.id });
   const m = await meta(me.id, day, stored, mode === "daily" && progress.status !== "playing");
-  return { ok: true, view: buildView(c, progress, mode, me.admin, { ai: isAi }), meta: m, log, justFinished, xp, xpSaved };
+  return { ok: true, view: buildView(c, progress, mode, me.admin, { ai: isAi }), meta: m, log, justFinished, xp: paid.xp, xpSaved: paid.saved };
 }
 
-async function saveRow(r: { userId: string; mode: string; day: string; caseId: string; log: unknown[]; status: string; clues: number; points: number; score: number; hints: number; justFinished: boolean; xp: number }) {
+/**
+ * Save the row only if it is still the version the move was played from
+ * (compare and set on `updated_at`): an update that matches no row, or an
+ * insert that finds a row already there, is "stale", so a second move sent at
+ * the same time can't overwrite the first one's log.
+ */
+async function saveRow(r: { userId: string; mode: string; day: string; caseId: string; prev: Row | null; log: unknown[]; status: string; clues: number; points: number; score: number; hints: number; justFinished: boolean; xp: number }): Promise<"ok" | "stale" | "failed"> {
   try {
     const now = new Date().toISOString();
+    const fields = {
+      log: r.log,
+      status: r.status,
+      clues: r.clues,
+      points: r.points,
+      score: r.score,
+      hints: r.hints,
+      ...(r.justFinished ? { xp_earned: r.xp, finished_at: now } : {}),
+      updated_at: nextVersion(r.prev?.updated_at, Date.parse(now)),
+    };
+    if (r.prev) {
+      let q = admin().from(TABLE).update(fields).eq("user_id", r.userId).eq("mode", r.mode).eq("day", r.day).eq("case_id", r.caseId);
+      q = r.prev.updated_at ? q.eq("updated_at", r.prev.updated_at) : q.is("updated_at", null);
+      const { data, error } = await q.select("id");
+      if (error) {
+        console.warn("dailyMove: save failed:", error.message);
+        return "failed";
+      }
+      return (data ?? []).length ? "ok" : "stale";
+    }
     const { error } = await admin()
       .from(TABLE)
-      .upsert(
-        {
-          user_id: r.userId,
-          mode: r.mode,
-          day: r.day,
-          case_id: r.caseId,
-          log: r.log,
-          status: r.status,
-          clues: r.clues,
-          points: r.points,
-          score: r.score,
-          hints: r.hints,
-          ...(r.justFinished ? { xp_earned: r.xp, finished_at: now } : {}),
-          updated_at: now,
-        },
-        { onConflict: "user_id,mode,day,case_id" },
-      );
-    if (error) console.warn("dailyMove: save failed:", error.message);
+      .insert({ user_id: r.userId, mode: r.mode, day: r.day, case_id: r.caseId, ...fields });
+    if (error) {
+      if ((error as { code?: string }).code === "23505") return "stale";
+      console.warn("dailyMove: save failed:", error.message);
+      return "failed";
+    }
+    return "ok";
   } catch (e) {
     console.warn("dailyMove: save failed:", e instanceof Error ? e.message : e);
+    return "failed";
   }
 }
 
 /**
  * A solved daily case pays into the ledger (once per day), which is what the
- * "daily cases solved" milestones and league points count.
+ * "daily cases solved" milestones and league points count. A finished
+ * practice case pays once per case per student (ref: the case id), so
+ * replaying a finished case earns nothing more; the browser never adds
+ * practice XP. `xp` is what was paid now (0 for a replay or no ledger).
  */
-async function payXp(userId: string, r: { justFinished: boolean; mode: string; solved: boolean; xp: number; day: string }): Promise<boolean> {
-  if (!(r.justFinished && r.mode === "daily" && r.solved && r.xp > 0)) return false;
-  return (await awardXp(userId, XP_SOURCES.dailyCase, r.xp, r.day)).ok;
+async function payXp(userId: string, r: { justFinished: boolean; mode: string; solved: boolean; xp: number; day: string; caseId: string }): Promise<{ saved: boolean; xp: number }> {
+  if (!r.justFinished || r.xp <= 0) return { saved: false, xp: r.xp };
+  if (r.mode === "practice") {
+    const res = await awardXp(userId, XP_SOURCES.dailyPractice, r.xp, r.caseId);
+    return { saved: res.ok, xp: res.ok && !res.duplicate ? r.xp : 0 };
+  }
+  if (!r.solved) return { saved: false, xp: r.xp };
+  return { saved: (await awardXp(userId, XP_SOURCES.dailyCase, r.xp, r.day)).ok, xp: r.xp };
 }
 
 /** One move of the staged work-up, scored on the server from the replayed log. */
@@ -316,10 +346,13 @@ async function workupMove(
   const cols = classicColumns(c, progress);
   const xp = justFinished ? xpFor(mode, cols.score) : 0;
   // Nothing is saved until the first work-up move, so loading alone leaves an older clue game untouched.
-  if (stored && x.action) await saveRow({ userId: me.id, mode, day: x.rowDay, caseId: c.id, log, ...cols, justFinished, xp });
-  const xpSaved = await payXp(me.id, { justFinished, mode, solved: progress.status === "solved", xp, day: x.day });
+  if (stored && x.action) {
+    const saved = await saveRow({ userId: me.id, mode, day: x.rowDay, caseId: c.id, prev: x.row, log, ...cols, justFinished, xp });
+    if (saved === "stale") return { ok: false, error: STALE_MOVE, stale: true };
+  }
+  const paid = await payXp(me.id, { justFinished, mode, solved: progress.status === "solved", xp, day: x.day, caseId: c.id });
   const m = await meta(me.id, x.day, stored, mode === "daily" && progress.status !== "playing");
-  return { ok: true, view: classicOfWorkup(c, progress, mode, me.admin, x.isAi), workup: buildWorkupView(c, progress), meta: m, log, justFinished, xp, xpSaved };
+  return { ok: true, view: classicOfWorkup(c, progress, mode, me.admin, x.isAi), workup: buildWorkupView(c, progress), meta: m, log, justFinished, xp: paid.xp, xpSaved: paid.saved };
 }
 
 /**
