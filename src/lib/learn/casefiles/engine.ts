@@ -1,9 +1,10 @@
 /**
  * Case files, pure rules. A run is a signed token holding the student, the
  * case id, the documents opened so far and whether the case is closed (the
- * claims are out). The server re-signs it after every move, so the move
- * limit and the order (open, then close, then submit) hold even though the
- * browser keeps the token.
+ * claims are out). The server re-signs it after every move. Because an
+ * older token could be sent again, the server also remembers the run
+ * (openGuarded with a CfStore): each move slot holds one document and a
+ * closed run takes no more opens.
  */
 import type { CaseFile, CaseFileResult, CaseFileView, ClaimView } from "./types";
 import { CF_CLAIM_POINTS, CF_DX_POINTS, CF_KEY_POINTS, CF_MAX_CLAIMS, CF_MAX_HYPOTHESES } from "./types";
@@ -88,4 +89,35 @@ export function grade(f: CaseFile, t: CfToken, dx: unknown, picks: unknown, hyps
 export function caseFileXp(score: number): number {
   const s = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
   return 10 + Math.round(s / 5);
+}
+
+/**
+ * What the server remembers about a run, so an old token cannot be sent
+ * again to open more documents. `slot(n, doc)` claims move n for a document
+ * and returns the document that holds move n (the first claim wins, so a
+ * retry or a double-click with the same document gets the same answer).
+ * `closed()` says whether the run has been closed. `null` from either means
+ * the store could not be reached.
+ */
+export type CfStore = { slot: (n: number, docId: string) => Promise<string | null>; closed: () => Promise<boolean | null> };
+
+export type OpenResult = { token: CfToken; doc: CaseFile["docs"][number] } | { error: "closed" | "moves" | "missing" | "used" | "store" };
+
+/**
+ * Open one document with the run's memory. Re-opening a document already
+ * open in this token is free. A new document takes the next move slot; if an
+ * older token tries a slot already used by another document, it is refused.
+ */
+export async function openGuarded(f: CaseFile, t: CfToken, docId: string, store: CfStore): Promise<OpenResult> {
+  const doc = f.docs.find((d) => d.id === docId);
+  if (!doc) return { error: "missing" };
+  if (t.o.includes(docId)) return { token: t, doc };
+  const closed = await store.closed();
+  if (closed === null) return { error: "store" };
+  if (t.c || closed) return { error: "closed" };
+  if (t.o.length >= f.moves) return { error: "moves" };
+  const holder = await store.slot(t.o.length + 1, docId);
+  if (holder === null) return { error: "store" };
+  if (holder !== docId) return { error: "used" };
+  return { token: { ...t, o: [...t.o, docId] }, doc };
 }

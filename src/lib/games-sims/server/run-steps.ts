@@ -48,3 +48,21 @@ async function read<T>(db: NonNullable<ReturnType<typeof adminDb>>, key: { user_
     return undefined;
   }
 }
+
+/**
+ * The stored result of one step, for guards that must not run the step
+ * themselves. `undefined`: nothing stored. `null`: the store could not be
+ * read (a missing table counts as "nothing stored", so games still work
+ * before the table is added).
+ */
+export async function storedStep<T>(userId: string, game: string, run: string, step: string): Promise<T | undefined | null> {
+  const db = adminDb();
+  if (!db) return undefined;
+  try {
+    const { data, error } = await db.from(TABLE).select("result").eq("user_id", userId).eq("game", game).eq("run", run.slice(0, 80)).eq("step", step.slice(0, 80)).maybeSingle();
+    if (error) return error.code === "42P01" ? undefined : null;
+    return data ? (data as { result: T }).result : undefined;
+  } catch {
+    return null;
+  }
+}

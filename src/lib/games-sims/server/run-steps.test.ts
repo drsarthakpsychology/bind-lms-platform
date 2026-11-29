@@ -25,7 +25,7 @@ vi.mock("./results", () => ({
   }),
 }));
 
-import { oncePerStep } from "./run-steps";
+import { oncePerStep, storedStep } from "./run-steps";
 
 describe("run step replay guard", () => {
   it("keeps the first result of a step: a repeat gets it back and is not fresh", async () => {
@@ -41,6 +41,14 @@ describe("run step replay guard", () => {
   it("fails open when the table is missing", async () => {
     missing = true;
     expect(await oncePerStep("u", "rx", "run1", "0", () => 7)).toEqual({ result: 7, fresh: true });
+    missing = false;
+  });
+  it("reads a stored step without running it; a missing table reads as nothing stored", async () => {
+    await oncePerStep("u", "casefile", "r9", "close", () => [2, 0, 1]);
+    expect(await storedStep("u", "casefile", "r9", "close")).toEqual([2, 0, 1]);
+    expect(await storedStep("u", "casefile", "r9", "open:1")).toBeUndefined();
+    missing = true;
+    expect(await storedStep("u", "casefile", "r9", "close")).toBeUndefined();
     missing = false;
   });
 });

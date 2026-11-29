@@ -7,7 +7,8 @@ import { cleanItem, mergeHistory, type HistoryRow } from "@/lib/history/order";
 import { arrangeCases, freshRound, type CaseMark } from "@/lib/cases/fresh";
 import { ownerTag } from "@/lib/cases/progress";
 import { CASE_FILES, caseFileById } from "@/lib/learn/casefiles";
-import { caseFileXp, closeCase, grade, openDoc, startToken, tokenOk, viewOf, type CfToken } from "@/lib/learn/casefiles/engine";
+import { caseFileXp, closeCase, grade, openGuarded, startToken, tokenOk, viewOf, type CfStore, type CfToken } from "@/lib/learn/casefiles/engine";
+import { oncePerStep, storedStep } from "@/lib/games-sims/server/run-steps";
 import { payXpOnce } from "@/lib/games-sims/server/results";
 import type { CaseDoc, CaseFileResult, CaseFileView, ClaimView } from "@/lib/learn/casefiles/types";
 
@@ -54,21 +55,44 @@ export async function dealCaseFile(seen: unknown = []): Promise<CaseFileDeal> {
   return { ok: true, token: sign(startToken(me.id, newRun(), f)), file: viewOf(f), mark, recycled: picked.recycled };
 }
 
-/** Open one document (costs a move unless it is already open). */
+/**
+ * The run's memory on the server (games2_run_steps): which document holds
+ * each move, and whether the run is closed. The token alone is not enough,
+ * because an older token could be sent again.
+ */
+function storeFor(userId: string, run: string): CfStore {
+  return {
+    slot: async (n, docId) => (await oncePerStep(userId, "casefile", run, `open:${n}`, () => docId)).result,
+    closed: async () => {
+      const v = await storedStep<number[]>(userId, "casefile", run, "close");
+      return v === null ? null : v !== undefined;
+    },
+  };
+}
+
+const OPEN_ERROR = {
+  moves: "No moves left. Close the case to name the diagnosis.",
+  closed: "The case is closed.",
+  used: "That move was already used. Reload the case to carry on.",
+  missing: FAIL,
+  store: FAIL,
+} as const;
+
+/** Open one document (costs a move unless it is already open). Safe to retry. */
 export async function openCaseDoc(token: string, docId: string): Promise<{ ok: true; token: string; doc: CaseDoc; left: number } | { ok: false; error: string }> {
   const s = await session(token);
   if (!s || typeof docId !== "string") return { ok: false, error: FAIL };
-  const r = openDoc(s.f, s.t, docId);
-  if ("error" in r) return { ok: false, error: r.error === "moves" ? "No moves left. Close the case to name the diagnosis." : r.error === "closed" ? "The case is closed." : FAIL };
+  const r = await openGuarded(s.f, s.t, docId, storeFor(s.me.id, s.t.run));
+  if ("error" in r) return { ok: false, error: OPEN_ERROR[r.error] };
   return { ok: true, token: sign(r.token), doc: r.doc, left: s.f.moves - r.token.o.length };
 }
 
-/** Close the investigation: the findings to cite come out, no more documents. */
+/** Close the investigation: the findings to cite come out, no more documents. A retry gets the same order. */
 export async function closeCaseFile(token: string): Promise<{ ok: true; token: string; claims: ClaimView[] } | { ok: false; error: string }> {
   const s = await session(token);
   if (!s) return { ok: false, error: FAIL };
   const rng = requestRng(s.me.id);
-  const order = (n: number) => {
+  const shuffled = (n: number) => {
     const a = [...Array(n).keys()];
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(rng() * (i + 1));
@@ -76,7 +100,8 @@ export async function closeCaseFile(token: string): Promise<{ ok: true; token: s
     }
     return a;
   };
-  const r = closeCase(s.f, s.t, order);
+  const { result: order } = await oncePerStep(s.me.id, "casefile", s.t.run, "close", () => shuffled(s.f.claims.length));
+  const r = closeCase(s.f, s.t, () => (Array.isArray(order) ? order : shuffled(s.f.claims.length)));
   return { ok: true, token: sign(r.token), claims: r.claims };
 }
 
