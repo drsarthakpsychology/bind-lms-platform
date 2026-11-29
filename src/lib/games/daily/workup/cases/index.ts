@@ -19,8 +19,9 @@ import { SOMATIC_1 } from "./somatic-1";
 import { PERINATAL_SEXUAL } from "./perinatal-sexual";
 import { LATE_LIFE } from "./late-life";
 import { LIAISON_2 } from "./liaison-2";
+import { FAMILY_DEV } from "./family-dev";
 
-const SOURCES: Record<string, Src>[] = [MOOD_1, MOOD_2, MOOD_3, ANXIETY_1, OCD_1, TRAUMA_1, PSYCHOSIS_1, PERSONALITY_1, SUBSTANCE_1, SUBSTANCE_2, NEURO_1, EATING_SLEEP, SLEEP_1, CHILD_1, CHILD_2, SOMATIC_1, PERINATAL_SEXUAL, LATE_LIFE, LIAISON_2];
+const SOURCES: Record<string, Src>[] = [MOOD_1, MOOD_2, MOOD_3, ANXIETY_1, OCD_1, TRAUMA_1, PSYCHOSIS_1, PERSONALITY_1, SUBSTANCE_1, SUBSTANCE_2, NEURO_1, EATING_SLEEP, SLEEP_1, CHILD_1, CHILD_2, SOMATIC_1, PERINATAL_SEXUAL, LATE_LIFE, LIAISON_2, FAMILY_DEV];
 
 /** Every written work-up, by case id. */
 export const WORKUPS: Record<string, Workup> = Object.fromEntries(SOURCES.flatMap((s) => Object.entries(s)).map(([id, src]) => [id, wk(src)]));

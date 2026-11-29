@@ -763,6 +763,61 @@ const E: Record<string, Entry> = {
       "Choose between adjustment disorder, major depressive disorder and acute stress disorder.",
     ],
   ],
+  "dc-069": [
+    "Simran, 25, and her husband, married fourteen months",
+    "Whenever we try, everything shuts.",
+    "Since the wedding night",
+    ["Sits close to the door, dupatta held tight", "Her husband answers for both at first", "The gynaecologist could not complete the examination"],
+    [
+      "A problem with sex in a new marriage: think of the sexual dysfunctions, and check the couple's safety.",
+      "Her desire is good; the problem is fear, muscle tightening and pain when penetration is tried, with normal anatomy.",
+      "Choose between genito-pelvic pain/penetration disorder, female sexual interest/arousal disorder and specific phobia.",
+    ],
+  ],
+  "dc-070": [
+    "Raju, 32, and his mother Lakshmi, 58",
+    "Once he stopped the medicine, it started again.",
+    "Ill for ten years; relapsed four months ago",
+    ["Matted hair, mutters to himself", "His mother cries as she sits down", "A folder of old prescriptions"],
+    [
+      "A long illness with voices that returns when treatment stops: think of the psychotic disorders, and of the family.",
+      "Ten years, several relapses after stopping medicines, voices, delusions and negative symptoms, and an exhausted carer.",
+      "Choose between schizophrenia, schizoaffective disorder and substance-induced psychosis.",
+    ],
+  ],
+  "dc-071": [
+    "Nikhil, 31, a software tester",
+    "My mind never stays in one place.",
+    "Since childhood",
+    ["Late, apologising, jiggles his knee", "Loses track of your questions", "A final warning at work"],
+    [
+      "Lifelong trouble with focus and restlessness in an adult: think of the developmental disorders, and of mood.",
+      "Look for evidence from childhood, before 12, in more than one place, and ask about high spells.",
+      "Choose between ADHD, generalised anxiety disorder and bipolar II disorder.",
+    ],
+  ],
+  "dc-072": [
+    "Rohan, 15, at a special school",
+    "For two months he has been hitting a lot, himself too.",
+    "About two months",
+    ["Graze on his forehead", "Holds the right side of his face", "Uses a few words and points"],
+    [
+      "New behaviour in a teenager with lifelong developmental limits: think of what the behaviour is saying.",
+      "He holds his face, chews on one side and refuses hard food; the behaviour is worst at meals, brushing and night.",
+      "Choose between intellectual developmental disorder with pain behind the behaviour, autism and stereotypic movement disorder.",
+    ],
+  ],
+  "dc-073": [
+    "Ipsita, 11, in Class 6",
+    "She doesn't pay attention to studies at all.",
+    "Since Class 1",
+    ["Shows detailed drawings of birds", "Reads slowly, word by word", "Says \"I am stupid\""],
+    [
+      "A bright child failing at school: think of the developmental disorders of learning.",
+      "Her reading is far below her understanding, and two years of help have not changed it.",
+      "Choose between specific learning disorder, intellectual disability and ADHD.",
+    ],
+  ],
 };
 
 export function openingFor(id: string): { opening: Opening; guide: GuideHints } | null {
