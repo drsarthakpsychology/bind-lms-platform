@@ -146,7 +146,7 @@ export const CASES_I: CaseFile[] = [
       ] },
     ],
     options: [
-      { id: "mix", label: "Bipolar disorder, depression with mixed features", why: "Right. A full depression (worthlessness, hopelessness, death wishes) with at the same time racing thoughts, pressured speech, little need for sleep, more energy and risky spending, in a man who had ten days of high energy at 24, fits bipolar disorder in a depressive episode with mixed features. The antidepressant rise may be feeding it." },
+      { id: "mix", label: "Bipolar disorder, depression with mixed features", why: "Right. A full depression (worthlessness, hopelessness, death wishes) with at the same time racing thoughts, pressured speech, little need for sleep, more energy and risky spending, in a man who had ten days of high energy at 24, fits bipolar disorder in a depressive episode with mixed features. The antidepressant rise may be feeding it. In the WHO classification, eleventh revision, this is bipolar type I, current episode mixed." },
       { id: "anx", label: "Unipolar depression with anxious distress and insomnia", why: "Anxious distress brings worry and tension, and insomnia means wanting sleep and not getting it. He needs less sleep, has more energy, races and spends, and had an earlier high spell." },
       { id: "aka", label: "Akathisia after the escitalopram was raised", why: "Akathisia is an inner urge to move, mostly in the legs. He says the restlessness is in his mind, and akathisia does not bring racing thoughts, spending and less need for sleep." },
       { id: "bpd", label: "Borderline personality with anger and impulsive spending", why: "Personality problems are long-standing. He was well between spells, and the change came in weeks with sleep and energy changes." },
@@ -173,7 +173,7 @@ export const CASES_I: CaseFile[] = [
     formulation: [
       "Predisposing: an uncle on lithium; a high spell at 24.",
       "Precipitating: escitalopram started, then raised to 20 mg.",
-      "Perpetuating: very little sleep, work pressure, the new loan.",
+      "Perpetuating: very little sleep, complaints from clients at work, the new loan.",
       "Protective: a wife who noticed the change and came with him.",
       "Presenting: low mood with racing thoughts, little sleep and spending.",
     ],
@@ -238,10 +238,10 @@ export const CASES_I: CaseFile[] = [
       ] },
     ],
     options: [
-      { id: "cat", label: "Catatonia in a depressive illness", why: "Right. Mutism, staring, holding a posture, an arm that stays where it is placed, resisting movement, refusing food and echoing words are catatonic signs; a clear response to lorazepam confirms it. A month of low mood and a past depression point to depression as the illness underneath." },
+      { id: "cat", label: "Catatonia in a depressive illness", why: "Right. Mutism, staring, holding a posture, an arm that stays where it is placed, resisting movement, refusing food and echoing words are catatonic signs; a clear response to lorazepam strongly supports it. A month of low mood and a past depression point to depression as the illness underneath." },
       { id: "nms", label: "Neuroleptic malignant syndrome from haloperidol", why: "She was mute and still for days before the single haloperidol dose. She has no high fever, no lead pipe stiffness and only a small CPK rise. The dose does raise the risk now, so watch closely." },
-      { id: "dis", label: "A dissociative stupor after a stress", why: "Dissociative stupor would not bring an arm that stays posed and a dramatic lorazepam response, and she has a past depressive illness that explains the picture." },
-      { id: "enc", label: "Autoimmune encephalitis presenting as stupor", why: "Encephalitis must be thought of in a young woman with catatonia. Here the fluid test and EEG are normal, there were no fits or fever, and she responded fully to lorazepam." },
+      { id: "dis", label: "A dissociative stupor after a stress", why: "Dissociative stupor is less likely: an arm that stays where it is placed, echoing words and a past depressive illness point to catatonia in a mood illness." },
+      { id: "enc", label: "Autoimmune encephalitis presenting as stupor", why: "Encephalitis must be thought of in a young woman with catatonia. Here the fluid test and EEG are normal, there were no fits or fever, and she responded well to lorazepam. It stays on the list if she stops improving." },
       { id: "neg", label: "Negative symptoms of schizophrenia", why: "Negative symptoms come slowly over months without posturing. She has no history of psychosis and a clear low mood before this." },
     ],
     answer: "cat",
@@ -257,7 +257,7 @@ export const CASES_I: CaseFile[] = [
     ],
     chain: [
       { doc: "Nurse notes", finding: "Mutism, posturing, an arm that stays placed, food refusal", meaning: "Catatonic signs." },
-      { doc: "Test dose", finding: "Spoke and drank after lorazepam", meaning: "Confirms catatonia." },
+      { doc: "Test dose", finding: "Spoke and drank after lorazepam", meaning: "Strongly supports catatonia." },
       { doc: "Mother and old card", finding: "A month of low mood; depression at 19", meaning: "Depression underneath." },
       { doc: "Exam and tests", finding: "No high fever, no lead pipe stiffness, normal fluid test and EEG", meaning: "Not NMS or encephalitis for now." },
     ],
@@ -265,8 +265,8 @@ export const CASES_I: CaseFile[] = [
     formulation: [
       "Predisposing: a depressive episode at 19.",
       "Precipitating: exam results and a month of self-blame.",
-      "Perpetuating: no water or food, a delay while she was taken to an ojha, an antipsychotic dose.",
-      "Protective: a quick response to lorazepam; a mother who stays with her.",
+      "Perpetuating: no water or food, a family belief that it was a spirit, an antipsychotic dose.",
+      "Protective: a quick response to lorazepam; a mother who came with her.",
       "Presenting: mutism, posturing and food refusal.",
     ],
     plan: [
@@ -356,7 +356,7 @@ export const CASES_I: CaseFile[] = [
     formulation: [
       "Predisposing: dehydration in a hot room; a relapse needing quick sedation.",
       "Precipitating: haloperidol injections started and doubled.",
-      "Perpetuating: further doses until the signs were noticed.",
+      "Perpetuating: dehydration and the raised dose until the signs were noticed.",
       "Protective: a nurse who charted the vitals and called early.",
       "Presenting: fever, stiffness, confusion and swinging BP on day 4.",
     ],
@@ -391,7 +391,7 @@ export const CASES_I: CaseFile[] = [
         "Paracetamol 1 g four times a day. No antipsychotic. No anti-sickness medicine.",
       ] },
       { id: "exam", kind: "opd", title: "Doctor's exam", from: "Ward resident", key: true, lines: [
-        "Brisk reflexes, more in the legs. Tapping the ankle starts a run of beats that continues by itself.",
+        "Brisk reflexes, more in the legs. Bending the foot up quickly starts beats at the ankle that keep going.",
         "Eyes flick from side to side on looking ahead. Pupils large.",
         "Tremor of both hands. No lead pipe stiffness.",
       ] },
@@ -418,16 +418,16 @@ export const CASES_I: CaseFile[] = [
       ] },
     ],
     options: [
-      { id: "ss", label: "Serotonin syndrome from a drug mix", why: "Right. Hours after tramadol was added to escitalopram she developed agitation, sweating, loose motions, tremor, brisk reflexes worse in the legs, ankle clonus that runs by itself, eye clonus, large pupils and a temperature of 38.3. This is serotonin syndrome, and it needs a doctor now." },
-      { id: "nms", label: "Neuroleptic malignant syndrome", why: "She has had no antipsychotic or anti-sickness drug. NMS brings lead pipe stiffness and slow reflexes; she has brisk reflexes and clonus." },
-      { id: "aw", label: "Withdrawal from hidden drinking", why: "Withdrawal can cause sweating and tremor, but her husband says she does not drink at all, and withdrawal does not bring clonus." },
-      { id: "panic", label: "Panic attacks before discharge", why: "Her anxiety before surgery was mild. Panic does not bring fever, clonus or brisk reflexes." },
+      { id: "ss", label: "Serotonin syndrome from a drug mix", why: "Right. Hours after tramadol was added to escitalopram she developed agitation, sweating, loose motions, tremor, brisk reflexes worse in the legs, sustained ankle clonus, eye clonus, large pupils and a temperature of 38.3. This is serotonin syndrome, and it needs a doctor now." },
+      { id: "nms", label: "Neuroleptic malignant syndrome", why: "She has had no antipsychotic or anti-sickness drug. NMS brings lead pipe stiffness and normal or reduced reflexes; she has brisk reflexes and clonus." },
+      { id: "aw", label: "Withdrawal from hidden drinking", why: "Withdrawal can cause sweating and tremor, but her husband says she does not drink at all, and withdrawal rarely brings sustained clonus." },
+      { id: "panic", label: "Panic attacks after the surgery", why: "Her anxiety before surgery was mild. Panic does not bring fever, clonus or brisk reflexes." },
       { id: "sep", label: "Wound sepsis after the knee surgery", why: "Her wound is clean, white cells are normal, and sepsis does not cause clonus." },
     ],
     answer: "ss",
     claims: [
       { id: "c1", doc: "rx", ok: true, text: "Tramadol added yesterday to escitalopram 20 mg", why: "Two drugs that raise serotonin, with the new one started just before the symptoms." },
-      { id: "c2", doc: "exam", ok: true, text: "Ankle clonus that runs by itself", why: "The most telling sign of serotonin syndrome." },
+      { id: "c2", doc: "exam", ok: true, text: "Sustained ankle clonus", why: "With sweating or agitation, this is enough for serotonin syndrome." },
       { id: "c3", doc: "exam", ok: true, text: "Eye clonus, large pupils and brisk leg reflexes", why: "Nervous system signs of serotonin excess." },
       { id: "c4", doc: "chart", ok: true, text: "Temperature 38.3, sweating and loose motions from the first night", why: "Fast onset with autonomic signs." },
       { id: "c5", doc: "int", ok: true, text: "Clear mind; 'my body is doing it'", why: "Fits a medicine reaction more than her usual worry." },
@@ -485,7 +485,7 @@ export const CASES_I: CaseFile[] = [
         "Drowsy at times. Does not know the date. Reflexes normal.",
       ] },
       { id: "lab", kind: "lab", title: "Blood tests", from: "Laboratory", lines: [
-        "Sodium 132. Potassium 3.2. Sugar normal. Thyroid tests: mildly high T4, normal for heavy vomiting in pregnancy.",
+        "Sodium 132. Potassium 3.2. Sugar normal. Thyroid tests: mildly high T4, common with heavy vomiting in early pregnancy.",
         "Vitamin B1 level sent; result in five days.",
       ] },
       { id: "mri", kind: "lab", title: "Scan report", from: "Radiology", lines: [
@@ -569,7 +569,7 @@ export const CASES_I: CaseFile[] = [
         "Thinks the ICU is a railway waiting room.",
       ] },
       { id: "int", kind: "interview", title: "Bedside talk", from: "Psychology intern", key: true, lines: [
-        "Drowsy; eyes close mid-sentence. Cannot squeeze hand only on the letter A in a list of ten.",
+        "Drowsy; eyes close mid-sentence. When ten letters are read out, cannot squeeze only on the letter A; many errors.",
         "Cannot say the months backward. Does not know the date or the hospital.",
         "Asked if he wants to die: 'I want to sleep. Let me go home.' Does not hold the thought when asked again.",
       ] },
@@ -597,9 +597,9 @@ export const CASES_I: CaseFile[] = [
       ] },
     ],
     options: [
-      { id: "del", label: "Hypoactive delirium in the ICU", why: "Right. A sudden change in a man who was sharp six months ago, with poor attention, disorientation, drowsiness in the day and restlessness at night, and a confusion check that swings from positive to negative within hours, is delirium. The quiet, drowsy form is easily mistaken for depression. Low sodium, low oxygen, sepsis and benzodiazepines are likely causes." },
+      { id: "del", label: "Delirium in the ICU, mainly quiet type", why: "Right. A sudden change in a man who was sharp six months ago, with poor attention, disorientation, drowsiness in the day and restlessness at night, and a confusion check that swings from positive to negative within hours, is delirium. Quiet by day and restless at night is a mixed picture; the quiet daytime part is easily mistaken for depression. Low sodium, low oxygen, sepsis and benzodiazepines are likely causes." },
       { id: "dep", label: "Depression after a severe illness", why: "Depression does not make attention and orientation swing within hours. He has no past low mood, and his words about going home faded when asked again." },
-      { id: "dem", label: "Dementia unmasked by the illness", why: "He ran the colony accounts and discussed reports in detail six months ago. A sudden, swinging change is delirium; any memory testing must wait until he is well." },
+      { id: "dem", label: "Dementia unmasked by the severe illness", why: "He ran the colony accounts and discussed reports in detail six months ago. A sudden, swinging change is delirium; any memory testing must wait until he is well." },
       { id: "asr", label: "Acute stress reaction to the ICU", why: "Stress reactions bring fear and intrusions with a clear mind. He is drowsy, inattentive and disoriented." },
       { id: "sed", label: "Drowsiness from sedation alone", why: "Sedatives are one cause, but the swinging attention, disorientation and night restlessness are the picture of delirium with several causes, not simple drowsiness." },
     ],
@@ -617,7 +617,7 @@ export const CASES_I: CaseFile[] = [
     chain: [
       { doc: "Wife and last OPD visit", finding: "Sharp and alert before", meaning: "A sudden change." },
       { doc: "Nurse notes", finding: "Confusion check swinging; awake at night", meaning: "A fluctuating course." },
-      { doc: "Bedside talk", finding: "Poor attention, disoriented, drowsy", meaning: "Hypoactive delirium." },
+      { doc: "Bedside talk", finding: "Poor attention, disoriented, drowsy", meaning: "Delirium, quiet by day." },
       { doc: "Drug chart and blood tests", finding: "Lorazepam, low sodium, low oxygen", meaning: "Causes to correct." },
     ],
     risk: "Delirium is a medical emergency with a higher risk of death and of lasting memory problems. He pulled out a drip at night and may fall or pull out other lines. Tell the ICU doctor now that this looks like delirium, not depression.",
@@ -709,7 +709,7 @@ export const CASES_I: CaseFile[] = [
       { doc: "Wife", finding: "Rising doses, daytime use, withdrawal shakes", meaning: "A sedative use disorder." },
       { doc: "Traffic police slip", finding: "A sleepy crash", meaning: "Danger to himself and others." },
     ],
-    risk: "Buprenorphine with benzodiazepines can slow breathing to a dangerous level, especially if he takes more. He is driving while sedated and has already scraped a truck. Stopping the tablets suddenly can cause fits. A doctor should see him before today's dose, and he should not drive for now.",
+    risk: "Buprenorphine with benzodiazepines can slow breathing to a dangerous level, especially if he takes more. He is driving while sedated and has already scraped a truck. Stopping the tablets suddenly can cause fits. A doctor should see him before today's dose, and he should not drive for now. If he is hard to wake or his breathing slows, call the doctor now.",
     formulation: [
       "Predisposing: past opioid dependence.",
       "Precipitating: his mother's death three months ago and sleepless nights.",
@@ -738,13 +738,13 @@ export const CASES_I: CaseFile[] = [
     level: 4,
     opening: [
       "Railway child help desk, with RPF: 'Found asleep near the tracks with a cloth in his hand, smelling of chemicals. Brought to the children's home. Please assess.'",
-      "Sonu, in Bhojpuri: 'Bhookh nahi lagti jab solution sunghta hoon. Thand bhi nahi.'",
+      "Sonu, in Hindi: 'Bhookh nahi lagti jab solution sunghta hoon. Thand bhi nahi.'",
     ],
     moves: 5,
     docs: [
       { id: "int", kind: "interview", title: "Interview, day 2", from: "Psychology intern", key: true, lines: [
         "Ran away from home in Gaya at about ten after beatings by his stepfather. Lives on the platform.",
-        "Sniffs correction fluid or tube glue from a cloth. Started with one tube a day two years ago; now needs six to eight tubes to feel the same.",
+        "Sniffs correction fluid or tube glue from a cloth. Started with one tube a day two years ago; now needs six to eight tubes to feel the same, and sniffs on and off all day, more than he means to.",
         "Tried to stop twice for a festival but went back the same day. Spends his rag picking money on it. Sniffs near the tracks even though a friend was hit by a train.",
         "Said after a long pause: a man at the parking stand gives him tubes and then touches his private parts. 'He said no one will believe me.'",
       ] },
@@ -775,9 +775,9 @@ export const CASES_I: CaseFile[] = [
       ] },
     ],
     options: [
-      { id: "inh", label: "Inhalant use disorder, severe", why: "Right. Two years of sniffing glue and correction fluid, needing six to eight tubes for the same effect, failed attempts to stop, money spent on it, craving at night, and use near the tracks and despite sores, fit a severe inhalant use disorder. He is also a child being sexually abused, which must be reported now." },
+      { id: "inh", label: "Inhalant use disorder, severe", why: "Right. Two years of sniffing glue and correction fluid, needing six to eight tubes for the same effect, sniffing all day more than he means to, failed attempts to stop, money spent on it, craving at night, and use near the tracks and despite sores, fit a severe inhalant use disorder. He is also a child being sexually abused, which must be reported now." },
       { id: "cd", label: "Conduct disorder with stealing", why: "One theft was to buy solution. His mother says he was a normal boy before the beatings, and there is no long pattern of cruelty or rule breaking outside the drug use." },
-      { id: "adhd", label: "ADHD with impulsive risk-taking", why: "His mother says he sat in class before; the restlessness began on the street and in his first week off solution. ADHD needs signs from early childhood." },
+      { id: "adhd", label: "ADHD with impulsive risk-taking", why: "His mother says he sat in class before; the restlessness began on the street and in his first week off solution. ADHD needs signs from before age 12." },
       { id: "id", label: "Mild intellectual disability", why: "His non-verbal reasoning is average and he learns games and money fast. Low reading is from missed schooling." },
       { id: "int", label: "A single episode of intoxication", why: "He was intoxicated on arrival, but two years of rising use, failed stops and craving show a disorder, not one episode." },
     ],
@@ -808,7 +808,8 @@ export const CASES_I: CaseFile[] = [
     ],
     plan: [
       "Report the sexual abuse to the police or SJPU without delay, as POCSO requires; the children's home staff and hospital must not wait.",
-      "Produce him before the Child Welfare Committee within 24 hours as a child in need of care and protection under the JJ Act; no return to the platform or to the stepfather's home while the committee decides.",
+      "Check that he was produced before the Child Welfare Committee within 24 hours of being found, as the JJ Act requires, and tell the committee about the abuse; no return to the platform or to the stepfather's home while the committee decides.",
+      "Ask the police to arrange the medical examination the child protection law requires.",
       "Doctor's check of his heart, blood and the sores; a child-friendly de-addiction plan at the home.",
       "Trauma-informed counselling, the bridge class, and a safe adult he can go to at night when craving comes.",
     ],
@@ -839,7 +840,7 @@ export const CASES_I: CaseFile[] = [
         "Feels low and frightened at home; sleeps badly. 'I want to live in peace, nothing else.'",
       ] },
       { id: "exam", kind: "opd", title: "Doctor's exam", from: "Medicine resident", key: true, lines: [
-        "Finger-shaped bruises on the inner side of both upper arms, of different colours, so of different ages.",
+        "Finger-shaped bruises on the inner side of both upper arms, some fresh and some fading, so likely from more than one occasion.",
         "A healing burn on the left forearm. Weight 38 kg.",
         "No weakness, steady walk with a stick. BP normal lying and standing.",
       ] },

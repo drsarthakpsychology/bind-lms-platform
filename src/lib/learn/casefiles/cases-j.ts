@@ -80,7 +80,7 @@ export const CASES_J: CaseFile[] = [
     risk: "His wife has bruises and is alone with him; she is at risk at bath time and has high strain. He may walk out in the evening to 'go home'. Antipsychotics in dementia raise the risk of stroke and death, so non-drug steps come first.",
     formulation: [
       "Predisposing: Alzheimer's dementia for four years.",
-      "Precipitating: further decline; bathing moved to the evening.",
+      "Precipitating: further decline; a bath at 6 pm in cold water in a dark bathroom.",
       "Perpetuating: cold water, a dark bathroom, an exhausted carer alone, arguments about the money.",
       "Protective: a calm morning self, a loving wife, a son who stays in touch.",
       "Presenting: evening aggression and theft beliefs.",
@@ -170,7 +170,7 @@ export const CASES_J: CaseFile[] = [
     ],
     risk: "Low today: he says he has no wish to hurt himself. Guilt about his grandmother and broken sleep need watching. Untreated PTSD in childhood can harm schooling and later mental health.",
     formulation: [
-      "Predisposing: age 8; he lost his grandmother in the flood.",
+      "Predisposing: age 8.",
       "Precipitating: the flood and the sight of her body.",
       "Perpetuating: rain and the canal every day, guilt, avoiding the school boat, broken sleep.",
       "Protective: caring parents, a rebuilt home, a good school record before the flood.",
@@ -205,6 +205,7 @@ export const CASES_J: CaseFile[] = [
         "At 15 a neighbour took her to Pune for a 'job'; kept in a locked room for three years and sold for sex.",
         "Nightmares of the room; when a man raises his voice she is back there. Avoids the street where men stand and talk.",
         "Feels worthless and dirty; feels nothing for days, then rage, then shuts down. Cuts to 'come back' when she feels unreal.",
+        "Asked directly: no thoughts of ending her life now.",
         "Cannot keep a friendship; expects betrayal. 'I know who I am. I want to be a nurse.' No fear of being left; she leaves first.",
       ] },
       { id: "mom", kind: "family", title: "Call with her mother", from: "Social worker", key: true, lines: [
@@ -212,7 +213,7 @@ export const CASES_J: CaseFile[] = [
         "'In the village people say things about her. I want her home but I am scared for her.'",
       ] },
       { id: "scale", kind: "scale", title: "Questionnaire", from: "Psychology intern", lines: [
-        "International Trauma Questionnaire: reliving, avoidance and sense of threat present; also problems with feelings, self-worth and relationships, all with impairment.",
+        "Trauma questionnaire: reliving, avoidance and sense of threat present; also problems with feelings, self-worth and relationships, all with impairment.",
       ] },
       { id: "police", kind: "police", title: "Case papers", from: "Anti human trafficking unit", lines: [
         "FIR for trafficking and sexual offences; POCSO sections added because she was 15.",
@@ -234,8 +235,8 @@ export const CASES_J: CaseFile[] = [
     ],
     options: [
       { id: "cptsd", label: "Complex post-traumatic stress disorder", why: "Right. Three years of captivity and sexual exploitation from age 15, followed by reliving, avoidance and a sense of threat, plus lasting problems with feelings, a deep sense of being worthless and dirty, and trouble trusting anyone, fit complex PTSD. The WHO classification, eleventh revision, names it; the American manual would call it PTSD. She was well and cheerful before." },
-      { id: "bpd", label: "Borderline personality disorder with self-harm", why: "Borderline personality starts in adolescence as a lasting pattern, often with fear of abandonment and an unstable sense of self. She was cheerful before the trafficking, knows who she is and wants, and leaves first rather than fearing being left." },
-      { id: "ptsd", label: "Post-traumatic stress disorder alone", why: "She has the core PTSD features, but also lasting problems with feelings, self-worth and relationships. Those are what make it complex PTSD." },
+      { id: "bpd", label: "Borderline personality disorder with self-harm", why: "Borderline personality starts in adolescence as a lasting pattern, often with fear of abandonment and an unstable sense of self. She was cheerful before the trafficking, knows who she is and what she wants, and leaves first rather than fearing being left." },
+      { id: "ptsd", label: "Post-traumatic stress disorder alone", why: "She has the core PTSD features, and the American manual would record PTSD. The WHO classification adds lasting problems with feelings, self-worth and relationships, which she has, and calls that complex PTSD." },
       { id: "dep", label: "Recurrent depression with self-harm", why: "She feels worthless, but the picture is led by reliving, threat and avoidance, and she has no history of separate depressive episodes." },
       { id: "did", label: "A dissociative identity disorder", why: "She feels unreal at times, but she has one stable sense of who she is and no other identities." },
     ],
@@ -258,7 +259,7 @@ export const CASES_J: CaseFile[] = [
     ],
     risk: "Moderate. She cuts to stop feeling unreal, with fresh cuts after the last court date, and the next hearing is in two months. Ask about suicide at every visit. Return to the village carries stigma and a risk of being trafficked again.",
     formulation: [
-      "Predisposing: age 15 when taken; a neighbour she trusted.",
+      "Predisposing: age 15 when taken; taken by a neighbour.",
       "Precipitating: three years of captivity and sexual exploitation.",
       "Perpetuating: court dates, men's raised voices, village stigma, belief that she is dirty.",
       "Protective: a mother who wants her, the nursing aide class, a clear goal, care for younger girls.",
@@ -267,7 +268,7 @@ export const CASES_J: CaseFile[] = [
     plan: [
       "Phase-based therapy: first safety, grounding and skills for strong feelings and feeling unreal; then trauma-focused work when she is ready.",
       "A safety plan for cutting, especially around court dates, with the shelter counsellor.",
-      "Court preparation with a support person and video link from the shelter; link with victim compensation help.",
+      "Court preparation with a support person and video link from the shelter; link with victim compensation through the district legal services authority.",
       "Work on shame and self-worth; plan her return to family only when she and the shelter judge it safe.",
     ],
     errors: [
@@ -296,7 +297,7 @@ export const CASES_J: CaseFile[] = [
         "No voices, no strange beliefs. Mood anxious, not low for most of the day.",
       ] },
       { id: "scale", kind: "scale", title: "Rating scales", from: "Psychology intern", key: true, lines: [
-        "Obsession and compulsion scale: 26, moderate to severe.",
+        "Obsession and compulsion scale: 26, severe.",
         "Edinburgh questionnaire: 11. Self-harm item: never.",
       ] },
       { id: "hus", kind: "family", title: "Talk with her husband", from: "Psychology intern", lines: [
@@ -322,7 +323,7 @@ export const CASES_J: CaseFile[] = [
     options: [
       { id: "ocd", label: "Perinatal OCD with harm intrusions", why: "Right. Unwanted pictures of harming the baby that horrify her and that she knows are her own, with hiding knives, avoiding babies, asking for reassurance, a cancelling mantra and two hours a day of searching, in a woman who had checking at 19, fit OCD in pregnancy. Such thoughts in OCD do not raise the risk of harm." },
       { id: "psy", label: "Psychosis with thoughts of harming the baby", why: "She has no voices or strange beliefs, and the thoughts feel alien and horrible to her. That is the opposite of psychosis." },
-      { id: "dep", label: "Antenatal depression with harm thoughts", why: "Her mood is anxious, not low for most of the day, and her depression score is only 11 with no self-harm thoughts." },
+      { id: "dep", label: "Antenatal depression with harm thoughts", why: "Her mood is anxious, not low for most of the day, and her depression score of 11 needs watching but is below the usual level for probable depression, with no self-harm thoughts." },
       { id: "gad", label: "Generalised anxiety about the pregnancy", why: "Generalised anxiety is broad worry about many things. Hers is one kind of unwanted picture with rituals to undo it." },
       { id: "ill", label: "Health anxiety about the baby's growth", why: "Her scans are normal and her fear is of harming the baby, not of the baby being ill." },
     ],
@@ -331,7 +332,7 @@ export const CASES_J: CaseFile[] = [
       { id: "c1", doc: "int", ok: true, text: "Horrified by the pictures and knows they are her own thoughts", why: "Unwanted intrusive thoughts with insight: obsessions." },
       { id: "c2", doc: "int", ok: true, text: "Hides knives and will not hold her sister's baby", why: "Avoidance driven by the obsession." },
       { id: "c3", doc: "int", ok: true, text: "Asks 'Am I a bad person?' 30 times a day and says a cancelling mantra", why: "Reassurance seeking and mental rituals: compulsions." },
-      { id: "c4", doc: "scale", ok: true, text: "Obsession and compulsion score 26", why: "Moderate to severe OCD." },
+      { id: "c4", doc: "scale", ok: true, text: "Obsession and compulsion score 26", why: "A score in the severe range for OCD." },
       { id: "c5", doc: "old", ok: true, text: "Checking at 19 helped by exposure therapy", why: "A past episode of the same illness." },
       { id: "c6", doc: "obs", ok: false, text: "Anomaly scan normal", why: "Good news, but it does not decide the diagnosis." },
       { id: "c7", doc: "work", ok: false, text: "Fewer hours billed this month", why: "Impairment, not a criterion." },
@@ -561,7 +562,8 @@ export const CASES_J: CaseFile[] = [
       ] },
       { id: "ward", kind: "nurse", title: "Ward notes, last six weeks", from: "Ward nurses", key: true, lines: [
         "Calm, eats, sleeps, takes his tablets. Joins occupational therapy. No talking to himself seen.",
-        "Rating scale for psychotic symptoms: 58 on admission, 28 now.",
+        "Rating scale for psychotic symptoms: severe on admission, mild now.",
+        "Diagnosis: schizophrenia.",
       ] },
       { id: "jail", kind: "old-notes", title: "Jail hospital notes", from: "Jail medical officer", lines: [
         "At arrest: talking to the wall, refusing food, saying the neighbour bewitched him. Could not say why he was in jail.",
@@ -596,14 +598,14 @@ export const CASES_J: CaseFile[] = [
       { id: "c1", doc: "int", ok: true, text: "Knows the roles of judge, lawyer and prosecutor and the pleas", why: "Understands the proceedings." },
       { id: "c2", doc: "law", ok: true, text: "Gave his lawyer his version and named two witnesses", why: "Can instruct his lawyer." },
       { id: "c3", doc: "int", ok: true, text: "Follows a 40 minute talk and asks about the next date", why: "Can take part in a hearing." },
-      { id: "c4", doc: "ward", ok: true, text: "Rating fallen from 58 to 28; calm for six weeks", why: "His illness has improved enough." },
+      { id: "c4", doc: "ward", ok: true, text: "Rating fallen from severe to mild; calm for six weeks", why: "His illness has improved enough." },
       { id: "c5", doc: "jail", ok: false, text: "Could not say why he was in jail at arrest", why: "Shows he was unfit then; fitness is about now." },
       { id: "c6", doc: "bro", ok: false, text: "Never went to school", why: "Lack of schooling does not make a person unfit." },
       { id: "c7", doc: "police", ok: false, text: "Two witnesses to the act", why: "Evidence for the trial, not for fitness." },
     ],
     chain: [
       { doc: "Jail hospital notes", finding: "Psychotic and could not say why he was in jail", meaning: "Unfit at arrest." },
-      { doc: "Ward notes", finding: "Calm, rating down from 58 to 28", meaning: "Much better on treatment." },
+      { doc: "Ward notes", finding: "Calm, rating down from severe to mild", meaning: "Much better on treatment." },
       { doc: "Fitness interview", finding: "Knows the charge, roles, pleas, results; steady account", meaning: "Understands the proceedings now." },
       { doc: "Lawyer's letter", finding: "Can give his version and name witnesses", meaning: "Can make his defence: fit." },
     ],
@@ -612,12 +614,12 @@ export const CASES_J: CaseFile[] = [
       "Predisposing: untreated psychosis for two years before the act.",
       "Precipitating: voices saying the neighbour was a witch killing his goats.",
       "Perpetuating: visits to the ojha instead of a hospital.",
-      "Protective: good response to risperidone, takes it without fuss, a brother who visits, a legal aid lawyer.",
+      "Protective: good response to risperidone, takes it without fuss, a brother who is involved, a legal aid lawyer.",
       "Presenting: court asks whether he can follow the trial.",
     ],
     plan: [
-      "Report to the court in plain words: he is now able to understand the proceedings and make his defence, with the facts that show it.",
-      "Note that his mental state at the time of the act is a separate question the court may ask about, and that the jail notes describe his illness then.",
+      "Report to the court in plain words that, in your opinion, he is now able to understand the proceedings and make his defence, with the facts that show it; the court decides.",
+      "Note that his mental state at the time of the act is a separate question the court may ask about, and that the jail notes describe his state at arrest, which may help with that question.",
       "Recommend he continue risperidone in jail with regular review, and short breaks and simple language in court.",
       "Psychoeducation for his brother on treatment, not ojha visits, after release.",
     ],
@@ -641,8 +643,8 @@ export const CASES_J: CaseFile[] = [
     moves: 5,
     docs: [
       { id: "valid", kind: "scale", title: "Effort and testing", from: "Clinical psychologist", key: true, lines: [
-        "Picture recognition test of effort: 18 of 50 on the second trial, worse than guessing.",
-        "Fifteen item copy test: 5 correct; most people with real brain injury do far better.",
+        "Two-choice picture recognition test of effort: 14 of 50 on the second trial, well below guessing.",
+        "Fifteen item memory test: recalled 5 of 15; a score under 9 is a common sign of poor effort.",
         "Recognises fewer words than he freely recalls, a pattern that does not happen with real memory loss.",
       ] },
       { id: "cas", kind: "old-notes", title: "Casualty record", from: "Accident and emergency", key: true, lines: [
@@ -681,14 +683,14 @@ export const CASES_J: CaseFile[] = [
     ],
     answer: "mal",
     claims: [
-      { id: "c1", doc: "valid", ok: true, text: "18 of 50 on a two-choice test, worse than guessing", why: "Scoring below chance means he knew the answers and chose the wrong ones." },
+      { id: "c1", doc: "valid", ok: true, text: "14 of 50 on a two-choice test, worse than guessing", why: "Scoring below chance means he knew the answers and chose the wrong ones." },
       { id: "c2", doc: "wait", ok: true, text: "Called his wife by name in the waiting room", why: "Contradicts the claim that he does not know her." },
       { id: "c3", doc: "cas", ok: true, text: "No loss of consciousness and a normal CT", why: "A mild injury that cannot explain such severe loss." },
       { id: "c4", doc: "work", ok: true, text: "A large claim with business loan arrears", why: "A clear outside reward." },
       { id: "c5", doc: "bro", ok: true, text: "Still files the GST on his phone", why: "Daily skills that contradict the claimed loss." },
       { id: "c6", doc: "head", ok: false, text: "Headaches for two months, now better", why: "Common after neck strain; does not show feigning." },
       { id: "c7", doc: "int", ok: false, text: "Low and worried about money", why: "Real distress that needs care; it does not decide the question." },
-      { id: "c8", doc: "neuro", ok: false, text: "Normal neurological exam", why: "Rules out a visible injury but on its own does not show feigning." },
+      { id: "c8", doc: "cas", ok: false, text: "Neck strain at casualty", why: "A minor injury; not a sign of feigning." },
     ],
     chain: [
       { doc: "Casualty record", finding: "Low-speed crash, no loss of consciousness, normal CT", meaning: "A mild injury." },
@@ -734,6 +736,7 @@ export const CASES_J: CaseFile[] = [
         "Weighs it: 'My friend lived three years in a chair after his leg was cut and begged to die. I want to walk to my temple till the end. I accept dying.'",
         "Asked about other choices: wants dressings, pain relief and antibiotics. Says he may change his mind if the pain becomes too much.",
         "Repeats the information back correctly after being told it once.",
+        "Asked directly: no wish to end his life. 'I want to live the days I have on my own feet.'",
       ] },
       { id: "nurse", kind: "nurse", title: "Ward notes, three days", from: "Staff nurse", key: true, lines: [
         "Same answer to the surgeon on three days, with the same reasons.",
@@ -762,7 +765,7 @@ export const CASES_J: CaseFile[] = [
       ] },
     ],
     options: [
-      { id: "cap", label: "Has capacity to refuse this surgery", why: "Right. Capacity is judged for one decision at a time: he understands the facts, repeats them back, sees what can happen including death, weighs them against his own values, and states the same choice for three days. He is not delirious or depressed. Under the Mental Healthcare Act a choice others think unwise does not by itself mean he lacks capacity." },
+      { id: "cap", label: "Has capacity to refuse this surgery", why: "Right. Capacity is judged for one decision at a time: he understands the facts, repeats them back, sees what can happen including death, weighs them against his own values, and states the same choice for three days. He is not delirious or depressed. In Indian law an adult who has capacity may refuse treatment, even treatment that could save his life, and a choice others think unwise does not by itself mean he lacks capacity." },
       { id: "lowmem", label: "Lacks capacity: low thinking test score", why: "A score of 22 with mild recall problems does not decide capacity. He understood and repeated the facts about this decision." },
       { id: "del", label: "Lacks capacity: delirium from infection", why: "His confusion check is negative every evening, he is alert and oriented, and there is no fever or spreading infection." },
       { id: "dep", label: "Refusal driven by a depressive illness", why: "His depression score is minimal, he eats well, laughs with his granddaughter and asks about her exams. His reasons come from long-held values." },
@@ -790,7 +793,7 @@ export const CASES_J: CaseFile[] = [
       "Predisposing: 20 years of diabetes; a friend who suffered after an amputation.",
       "Precipitating: dry gangrene and the advice to amputate.",
       "Perpetuating: fear of life in a chair; family conflict over the choice.",
-      "Protective: clear thinking, a loving granddaughter, a history of changing his mind after discussion.",
+      "Protective: clear reasoning about this decision, a loving granddaughter, a history of changing his mind after discussion.",
       "Presenting: refusal of amputation.",
     ],
     plan: [
@@ -814,7 +817,7 @@ export const CASES_J: CaseFile[] = [
     level: 4,
     opening: [
       "Neurologist's referral: 'Left leg weakness for six weeks after a minor scooter fall. Positive signs on exam, normal scans. Please see jointly.'",
-      "Kiran, in Garhwali and Hindi: 'Mera khutta kaam nahi karda. My father had a stroke. Is this the same?'",
+      "Kiran, in Hindi: 'Mera pair kaam nahi karta. My father had a stroke. Is this the same?'",
     ],
     moves: 5,
     docs: [
@@ -852,7 +855,7 @@ export const CASES_J: CaseFile[] = [
     ],
     options: [
       { id: "fnd", label: "Functional weakness of the left leg", why: "Right. The diagnosis rests on positive signs, not only on normal scans: hip extension that returns when she lifts the other leg, give-way weakness, a dragging gait and normal movement when her attention is elsewhere, with normal reflexes, MRI and nerve tests. A physical trigger, fear of stroke and past panic fit a functional disorder. She is not faking." },
-      { id: "stroke", label: "A small stroke missed on the scan", why: "A stroke causes reflex changes and an abnormal plantar response, and would show on MRI. Her strength returns on Hoover's test, which a stroke would not allow." },
+      { id: "stroke", label: "A small stroke missed on the scan", why: "A stroke usually causes reflex changes and an abnormal plantar response, and would show on MRI. Her strength returns on Hoover's test, which a stroke would not allow." },
       { id: "ms", label: "Multiple sclerosis, first attack", why: "Her brain and whole spine MRI are normal and her reflexes are normal." },
       { id: "mal", label: "Faking weakness for leave from work", why: "Inconsistency is part of a functional disorder, not proof of faking. She wants to return, is due for promotion, and is distressed by the claim." },
       { id: "ill", label: "Health anxiety about a stroke", why: "She has high health worry, which needs treatment, but health anxiety does not cause a dragging leg with positive signs of functional weakness." },
