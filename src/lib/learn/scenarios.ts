@@ -302,6 +302,30 @@ export function scenarioId(id: string): string {
   return MERGED_INTO.get(id) ?? id;
 }
 
+/** Every id the answer history may hold for these cases: the dealt ones and the merged-away ones. */
+export const SCENARIO_HISTORY_IDS: readonly string[] = [...SCENARIOS.map((x) => x.id), ...MERGED_INTO.keys()];
+
+type ItemRow = { item: string; seen: number; ok: boolean | null; at: number; due: number | null };
+/**
+ * History rows with merged-away ids folded into the case that kept the
+ * lesson: a student who played a removed case has played its survivor.
+ * Where both exist, the latest answer wins and the plays add up.
+ */
+export function foldMergedHistory<R extends ItemRow>(rows: readonly R[]): R[] {
+  const out = new Map<string, R>();
+  for (const r of rows) {
+    const item = scenarioId(r.item);
+    const had = out.get(item);
+    if (!had) {
+      out.set(item, { ...r, item });
+      continue;
+    }
+    const late = r.at >= had.at ? r : had;
+    out.set(item, { ...late, item, seen: had.seen + r.seen });
+  }
+  return [...out.values()];
+}
+
 /** A case by id, following merges (a saved round or old answer history may hold a removed id). */
 export function scenarioById(id: string): Scenario | undefined {
   const want = scenarioId(id);
