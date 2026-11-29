@@ -12,6 +12,7 @@ import { EndPanel, FrameError, FrameLoading, GameFrame, HudLine, leave, MoveErro
 import { Story } from "../parts";
 import { useReactions } from "../reactions";
 import type { DailyAction, DailyMove, DailyView } from "../types";
+import { dailyMoveOrReload } from "./daily-move";
 import { GuessSheet } from "./guess";
 import { WorkupCase } from "./workup";
 
@@ -56,7 +57,8 @@ function CaseBoard({ first, mode, caseId, another }: { first: DailyMove; mode: "
   const over = v.status !== "playing";
 
   const act = async (action: DailyAction) => {
-    const r = await mv.run(() => play<DailyMove>("daily", "move", { mode, caseId: caseId ?? v.caseId, action }));
+    // A move refused as stale (another one landed first) reloads the case as the server has it.
+    const r = await mv.run(() => dailyMoveOrReload({ mode, caseId: caseId ?? v.caseId, action }, setRes));
     if (!r) return;
     if (action.t === "guess") {
       const g = r.view.guesses[r.view.guesses.length - 1];

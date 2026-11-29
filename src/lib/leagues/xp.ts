@@ -18,6 +18,8 @@ export const XP_SOURCES = {
   duelWin: "duel:win",
   duelPlayed: "duel:played",
   dailyCase: "daily_case:solved",
+  /** A finished daily-case practice case, once per case (ref: the case id). */
+  dailyPractice: "daily_case:practice",
   blitzRound: "blitz:round",
   sortSolved: "sort:solved",
   bonus: "bonus:challenge",

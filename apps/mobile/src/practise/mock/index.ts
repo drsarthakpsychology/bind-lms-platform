@@ -19,6 +19,7 @@ const fail = (status: number, code: string, message: string): RawResponse => ({ 
 const HANDLERS: Record<string, Record<string, (...args: never[]) => unknown>> = {
   ...GAMES,
   ...CASES,
+  osce: { debrief: (id: unknown) => R.osceDebrief(id) },
   league: R.league as unknown as Record<string, (...args: never[]) => unknown>,
   prep: { ...CASES.prep, save: (i: { id?: string; saved?: boolean }) => (i?.id ? (R.toggleSaved(i.id, !!i.saved), { ok: true }) : { ok: false }) },
 };
@@ -156,7 +157,7 @@ export function practiseRoute(method: string, path: string, body: unknown, kind:
     const d = (i: number) => decodeURIComponent(seg[i] ?? "");
     try {
       if (method === "GET" && seg[0] === "practise" && seg.length === 1) return ok(R.hub());
-      if (method === "GET" && seg[0] === "practise" && seg[1] === "tools" && seg.length === 3) return ok(R.practiseTool(d(2)));
+      if (method === "GET" && seg[0] === "practise" && seg[1] === "tools" && seg.length === 3) return ok(R.practiseTool(d(2), q));
       if (method === "POST" && seg[0] === "practise" && seg[1] === "records") return ok({ ok: true });
       if (method === "POST" && seg[0] === "practise" && seg[1] === "duel") return fail(503, "unavailable", "Duels are not set up yet.");
       if (method === "GET" && seg[0] === "prep") {

@@ -9,6 +9,7 @@ import * as escape from "@/app/(dashboard)/games/escape/actions";
 import * as detective from "@/app/(dashboard)/practice/detective/actions";
 import * as casefile from "@/app/(dashboard)/practice/detective/casefile-actions";
 import * as daily from "@/app/(dashboard)/practice/daily/actions";
+import * as osce from "@/app/(dashboard)/practice/osce/actions";
 import * as prep from "@/app/(dashboard)/prep/actions";
 import * as cases from "@/lib/cases/progress-actions";
 import * as comorbid from "@/app/(dashboard)/games/comorbid/actions";
@@ -76,6 +77,8 @@ export const PLAY: Record<string, PlayGame> = {
     gate: { path: "/practice/daily", flag: "learn" },
     actions: { rest: a(daily.dailyRest, 1, false), move: a(daily.dailyMove, 1), next: a(daily.nextPractice, 2, false) },
   },
+  // The after-station part of one OSCE station (role brief, cues, walk-through), asked for at self-assessment.
+  osce: { gate: { path: "/practice/osce", flag: "osce" }, actions: { debrief: a(osce.loadOsceDebrief, 1, false) } },
   prep: {
     gate: { path: "/prep", flag: "learn" },
     actions: { check: a(prep.checkAnswer, 1), reveal: a(prep.revealAnswer, 1, false), save: a(prep.toggleSaved, 1), mockStart: a(prep.startMock, 1), mockSubmit: a(prep.submitMock, 1), interviewReveal: a(prep.revealInterview, 1, false), interviewFeedback: a(prep.interviewFeedback, 1), interviewSave: a(prep.saveInterviewSession, 1) },

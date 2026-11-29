@@ -4,10 +4,10 @@ import { useQueries } from "@tanstack/react-query";
 
 import { Chips, QuietEmpty, Row, RowList, RowsSkeleton, Screen, Section } from "@/ds";
 import { useTheme } from "@/theme";
-import { api } from "@/auth";
 import { CASE_TOOLS } from "../catalog";
-import type { CaseMark, PractiseTool } from "../contract";
+import type { CaseMark } from "../contract";
 import { API_TOOL, arrange, buildDefs } from "../tools/engine";
+import { toolQuery } from "../api";
 import { EntryIcon } from "../icons";
 import { markWord, Tag } from "../parts";
 
@@ -22,7 +22,8 @@ type Filter = "all" | "started" | "new" | "week" | "done";
 export function CaseLibrary() {
   const c = useTheme();
   const [filter, setFilter] = React.useState<Filter>("all");
-  const qs = useQueries({ queries: TOOLS.map((t) => ({ queryKey: ["practise", "tool", API_TOOL[t.toolId!]], queryFn: () => api.get<PractiseTool>(`/practise/tools/${API_TOOL[t.toolId!]}`), staleTime: 30_000 })) });
+  // The same query as each tool's own screen (same key, same flags), so the cache never holds two shapes.
+  const qs = useQueries({ queries: TOOLS.map((t) => toolQuery(API_TOOL[t.toolId!])) });
   const loading = qs.some((q) => q.isLoading);
   const rows = TOOLS.flatMap((t, i) => {
     const d = qs[i]?.data;

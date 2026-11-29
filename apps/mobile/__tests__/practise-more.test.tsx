@@ -10,6 +10,7 @@ import { EscapeGame } from "@/practise/games/escape";
 import { WardGame } from "@/practise/games/ward";
 import { MockExamScreen, MocksScreen } from "@/practise/prep/mock";
 import { ShopScreen } from "@/practise/shop";
+import { buildDefs, osceLaterSteps } from "@/practise/tools/engine";
 import { render } from "./utils";
 
 const params = useLocalSearchParams as jest.Mock;
@@ -119,6 +120,22 @@ describe("Self-check records and the MSE trainer", () => {
     expect(records("competency")[0]).toMatchObject({ tool: "osce", score: 4 });
   });
 
+  it("OSCE: the station opens without the role brief, and the after-part is fetched at self-assessment", async () => {
+    params.mockReturnValue({ item: "osce-1" });
+    await render(<ToolCaseScreen tool="osce" />);
+    await press("tool-tick-0");
+    const start = mock.log().find((l) => l.method === "GET" && l.path.startsWith("/practise/tools/osce"));
+    expect(start?.path).toContain("split=1");
+    expect(posted("/play/osce/debrief")).toHaveLength(0);
+    await press("tool-submit");
+    await press("tool-next");
+    await waitFor(() => expect(posted("/play/osce/debrief")).toHaveLength(1));
+    expect((posted("/play/osce/debrief")[0]!.body as { args: unknown[] }).args).toEqual(["osce-1"]);
+    await press("tool-rate-3");
+    await press("tool-next");
+    await waitFor(() => expect(screen.getByText(/side/i)).toBeTruthy());
+  });
+
   it("Formulation: sort, write the story, compare the words, and the attempt goes out", async () => {
     params.mockReturnValue({ item: "form-1" });
     await render(<ToolCaseScreen tool="formulation" />);
@@ -223,5 +240,25 @@ describe("Medicine page", () => {
     expect(screen.getByText("D2 partly switched on")).toBeTruthy();
     expect(screen.getByText(/the partial agonist takes its place/)).toBeTruthy();
     expect(screen.getByText("Aripiprazole at D2: partial agonist")).toBeTruthy();
+  });
+});
+
+describe("OSCE payloads, old and split", () => {
+  const station = { id: "s1", title: "T", task: "Do it", duration_seconds: 300, checklist: [{ item: "Ask", weight: 2 }], role: "patient", role_brief: "You are low.", model_points: ["Be plain."], walk: [{ step: "Open", say: "Hello" }] };
+  it("a whole station (older servers) builds its after-station steps at load", () => {
+    const [d] = buildDefs("osce", { stations: [station] });
+    expect(d!.debriefLater).toBeUndefined();
+    expect(d!.steps.map((k) => k.pub.kind)).toEqual(["checklist", "rate", "read", "read"]);
+  });
+  it("a split station adds them from the server part, numbered after the rating", () => {
+    const { role_brief: _r, walk: _w, ...start } = station;
+    const [d] = buildDefs("osce", { stations: [start], debriefLater: true });
+    expect(d!.steps.map((k) => k.pub.kind)).toEqual(["checklist", "rate"]);
+    const later = osceLaterSteps(d!, { id: "s1", role_brief: "You are low.", walk: [{ step: "Open", say: "Hello" }] });
+    expect(later.map((k) => k.pub.n)).toEqual([2, 3]);
+    expect(JSON.stringify(later)).toContain("You are low.");
+    // No part (a failed fetch) or another station's part: only the model points stay.
+    expect(osceLaterSteps(d!, null)).toHaveLength(1);
+    expect(JSON.stringify(osceLaterSteps(d!, { id: "other", role_brief: "X" }))).not.toContain("X\"");
   });
 });

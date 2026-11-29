@@ -4,8 +4,9 @@ import type { OsceStation } from "./osce";
  * An OSCE station in two parts for the website: what the student needs
  * while the clock runs, and what is shown only after it (the role player's
  * brief, the cues said only when asked, a strong performance step by step).
- * Pure. The app API still sends whole stations (older app builds read the
- * debrief from the start payload).
+ * Pure. The app API sends whole stations to older app builds (they read
+ * the debrief from the start payload); newer builds ask with ?split=1 and
+ * fetch the debrief through play osce.debrief.
  */
 export type OsceStart = Omit<OsceStation, "role_brief" | "cues" | "walk">;
 export type OsceDebrief = Pick<OsceStation, "id" | "role_brief" | "cues" | "walk">;
