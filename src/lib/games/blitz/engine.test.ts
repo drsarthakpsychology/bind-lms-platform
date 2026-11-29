@@ -92,7 +92,10 @@ describe("blitz questions", () => {
 
   it("the browser's copy has no answer or explanation", () => {
     const p = promptOf(questionAt(9, 3), 3) as Record<string, unknown>;
-    expect(Object.keys(p).sort()).toEqual(["kind", "n", "options", "prompt"]);
+    // A case-based question also carries its patient picture, never the answer.
+    expect(Object.keys(p).filter((k) => k !== "case").sort()).toEqual(["kind", "n", "options", "prompt"]);
+    expect(p).not.toHaveProperty("answer");
+    expect(p).not.toHaveProperty("why");
   });
 
   it("no em or en dashes in anything a student reads", () => {

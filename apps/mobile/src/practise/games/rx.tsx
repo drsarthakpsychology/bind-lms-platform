@@ -17,7 +17,7 @@ const MODES: { id: RxMode; name: string; line: string }[] = [
   { id: "chain", name: "Chains", line: "Class, mechanism, side effect, check" },
   { id: "mystery", name: "Which medicine?", line: "Find it from the story" },
   { id: "puzzle", name: "Risky mixes", line: "Two medicines together" },
-  { id: "review", name: "Check the prescription", line: "Spot the problem" },
+  { id: "review", name: "Check the prescription", line: "Spot what to raise with the psychiatrist" },
 ];
 
 const howItWorks = (id: string) => router.push(`/medicine/${encodeURIComponent(id)}?section=how-it-works`);
@@ -180,7 +180,7 @@ export function RxGame() {
             {!answered ? <T v="h3">{RX_STEPS[Math.min(chainAt, 3)]!.ask}</T> : null}
           </View>
         ) : (
-          <T v="h3">{cs.kind === "mystery" ? "Which medicine is it?" : cs.kind === "puzzle" ? "What is going on?" : "What is the main problem?"}</T>
+          <T v="h3">{cs.kind === "mystery" ? "Which medicine is it?" : cs.kind === "puzzle" ? "What is going on?" : "What would you raise with the psychiatrist?"}</T>
         )}
         {cs.kind !== "chain" || !answered ? (
           <View style={{ gap: space[3] }}>

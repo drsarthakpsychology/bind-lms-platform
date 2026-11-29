@@ -65,3 +65,23 @@ describe("OSCE library", () => {
     }
   });
 });
+
+describe("OSCE full station briefs", () => {
+  const full = SEED_OSCE_STATIONS.filter((s) => s.walk?.length);
+  it("cover every station type the course practises", () => {
+    expect(full.length).toBeGreaterThanOrEqual(18);
+    const kinds = new Set(full.map((s) => s.tags!.objective.toLowerCase() + " " + s.title.toLowerCase()));
+    const has = (re: RegExp) => [...kinds].some((k) => re.test(k));
+    for (const re of [/history/, /mental state/, /risk/, /explain/, /shar|tell/, /capacity/, /collateral/, /cognitive|attention/, /child|girl|boy/]) expect(has(re), String(re)).toBe(true);
+  });
+  it("each has a setting, hidden cues and a model walk-through", () => {
+    for (const s of full) {
+      expect(s.setting!.length, s.id).toBeGreaterThan(40);
+      expect(s.cues!.length, s.id).toBeGreaterThanOrEqual(3);
+      for (const c of s.cues!) expect(c.ask.length > 5 && c.says.length > 5, s.id).toBe(true);
+      expect(s.walk!.length, s.id).toBeGreaterThanOrEqual(5);
+      expect(s.checklist.some((c) => c.weight >= 2), s.id).toBe(true);
+      expect(DASH.test(JSON.stringify([s.setting, s.cues, s.walk])), s.id).toBe(false);
+    }
+  });
+});

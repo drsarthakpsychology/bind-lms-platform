@@ -269,6 +269,22 @@ describe("Case tools", () => {
     await waitFor(() => expect(screen.getByText(/clue 2 of 4|on clue 1/)).toBeTruthy());
   });
 
+  it("Clinic detective case files: open documents within the moves, name it with evidence, see the chain", async () => {
+    await render(<DetectiveCase />);
+    await press("choice-files");
+    await playFrom();
+    await press("casefile-doc-eeg");
+    await waitFor(() => expect(screen.getByText(/EEG normal throughout/)).toBeTruthy());
+    await press("casefile-doc-fam");
+    await waitFor(() => expect(screen.getByText(/0 left/)).toBeTruthy());
+    await press("casefile-close");
+    await press("casefile-dx-fnd");
+    await press("casefile-claim-c1");
+    await press("casefile-submit");
+    await waitFor(() => expect(screen.getByText("The evidence chain")).toBeTruthy());
+    expect(screen.getByTestId("casefile-next")).toBeTruthy();
+  });
+
   it("What would you do: opens on the next case, All cases lists them with marks, finish", async () => {
     await render(<ToolCaseScreen tool="wwyd" />);
     await press("tool-all-cases");

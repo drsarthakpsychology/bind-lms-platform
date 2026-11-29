@@ -36,7 +36,7 @@ const MODES: { id: Mode; label: string; line: string; Icon: typeof PillIcon }[] 
   { id: "chain", label: "Drug chains", line: "Class, how it works, side effect, checks.", Icon: PillIcon },
   { id: "mystery", label: "Side-effect mysteries", line: "Which receptor explains it?", Icon: FlaskConical },
   { id: "puzzle", label: "Dangerous mixes", line: "Two medicines together. What happens?", Icon: Plus },
-  { id: "review", label: "Prescription check", line: "Spot the problem on the prescription.", Icon: ClipboardList },
+  { id: "review", label: "Prescription check", line: "Spot what to raise with the psychiatrist.", Icon: ClipboardList },
 ];
 
 type Run = {
@@ -450,7 +450,7 @@ function ReviewCase({ q, options, pickVal, answer, revealed, busy, onPick }: Cas
         </ul>
       </div>
       <Panel className="space-y-3 bg-muted/40">
-        <p className="text-body-strong">What is the problem?</p>
+        <p className="text-body-strong">What would you raise with the psychiatrist?</p>
         <Options options={options} label={(v) => v} chosen={pickVal} correct={answer} revealed={revealed} busy={busy} onPick={onPick} />
       </Panel>
     </div>

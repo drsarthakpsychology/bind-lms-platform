@@ -11,7 +11,7 @@
 
 /* ------------------------------------------------------------------ blitz */
 /** src/lib/games/blitz/questions.ts, engine.ts, server.ts */
-export type BlitzPrompt = { n: number; kind: "tf" | "pick"; prompt: string; options: string[] };
+export type BlitzPrompt = { n: number; kind: "tf" | "pick"; prompt: string; options: string[]; /** Newer servers: a short patient picture above the question. */ case?: string };
 export type BlitzRun = { answered: number; correct: number; score: number; combo: number; best: number };
 export type BlitzBests = { mine: number; cohort: { score: number; name: string; you: boolean; scope: "batch" | "everyone" } | null; stored: boolean };
 export type BlitzStart = { ok: true; token: string; question: BlitzPrompt; msLeft: number };
@@ -85,9 +85,11 @@ export type MseTag = { ok: true; token: string; reveal: MseReveal; excerptScore?
 export type WardVars = { risk: number; trust: number; insight: number; family: number; adherence: number };
 export type WardQuality = "best" | "ok" | "poor" | "harm";
 export type WardKind = "assessment" | "risk" | "referral" | "psychoeducation" | "family" | "medicines";
-export type WardScene = { title: string; patient: string; note: string | null; sessions: number; chapter: number; chapterTitle: string; beats: string[]; decision: { kind: WardKind; prompt: string; options: { id: string; text: string }[] } | null; vars: WardVars; step: number; done: boolean };
+/** Newer servers: a ward paper for the session (handover sheet, round notes, family meeting, team note). */
+export type WardPaper = { kind?: string; from?: string; lines?: string[] };
+export type WardScene = { day?: string; papers?: WardPaper[]; title: string; patient: string; note: string | null; sessions: number; chapter: number; chapterTitle: string; beats: string[]; decision: { kind: WardKind; prompt: string; options: { id: string; text: string }[] } | null; vars: WardVars; step: number; done: boolean };
 export type WardReveal = { chapter: number; chapterTitle: string; beats: string[]; kind: WardKind; skill: string; letter: string; text: string; q: WardQuality; why: string; best: { text: string; why: string } | null; before: WardVars; after: WardVars; voters: number | null };
-export type WardEnd = { title: string; text: string; score: number; vars: WardVars; log: { chapter: number; kind: WardKind; prompt: string; text: string; q: WardQuality; best: string | null }[] };
+export type WardEnd = { title: string; text: string; score: number; vars: WardVars; log: { chapter: number; kind: WardKind; prompt: string; text: string; q: WardQuality; best: string | null }[]; review?: { text: string; good: boolean }[] };
 export type WardSolo = { ok: true; token: string; scene: WardScene; reveal?: WardReveal; end?: WardEnd | null; xp?: number; saved?: boolean };
 export type WardCampaign = { id: string; title: string; patient: string; place: string; blurb: string; sessions: number; level: number };
 export const WARD_KIND: Record<WardKind, string> = { assessment: "Assessment", risk: "Risk", referral: "Referral", psychoeducation: "Explaining it", family: "Family meeting", medicines: "Medicines, with the psychiatrist" };
@@ -236,7 +238,7 @@ export type ToolStep =
   /** OSCE: tick what you would say or do, against the clock. */
   | { n: number; kind: "checklist"; ask: string; items: string[]; seconds: number }
   /** Landmark: read, then a question. */
-  | { n: number; kind: "read"; title: string; body: string }
+  | { n: number; kind: "read"; title: string; body: string; /** The button under it (default "Go to the questions"). */ cta?: string }
   /** Free text (Two-minute clinic, MSE observe): written, then compared with the model answer. */
   | { n: number; kind: "write"; ask: string; fields: string[]; seconds?: number; /** Fewest characters before it can be compared (formulation: 40). */ min?: number; placeholder?: string }
   /** OSCE: your overall call on the station, 1 to max. */

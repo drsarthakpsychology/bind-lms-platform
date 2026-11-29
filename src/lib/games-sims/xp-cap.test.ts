@@ -19,3 +19,12 @@ describe("game XP ceiling", () => {
     expect(cappedPay(-50, -3)).toBe(0);
   });
 });
+
+describe("once-only payouts", () => {
+  it("pays nothing once the ref is in the ledger", async () => {
+    const { oncePay } = await import("./xp-cap");
+    expect(oncePay(false, 0, 30)).toBe(30);
+    expect(oncePay(true, 0, 30)).toBe(0);
+    expect(oncePay(false, GAME_XP_DAY_CAP, 30)).toBe(0);
+  });
+});

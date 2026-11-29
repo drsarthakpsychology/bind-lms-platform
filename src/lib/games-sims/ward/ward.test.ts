@@ -137,3 +137,36 @@ describe("Ward Week helpers", () => {
     expect(/[–—]/.test(JSON.stringify(CAMPAIGNS))).toBe(false);
   });
 });
+
+describe("Ward Week: full weeks with papers", () => {
+  it("week campaigns have a day and papers every session, and a review", async () => {
+    const { visiblePapers, weekReview } = await import("./engine");
+    const weeks = CAMPAIGNS.filter((c) => c.chapters.every((ch) => ch.day));
+    expect(weeks.length).toBeGreaterThanOrEqual(2);
+    for (const c of weeks) {
+      expect(c.chapters.map((ch) => ch.day)).toEqual(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]);
+      const st = startState(c);
+      expect(visiblePapers(c, st, 0).length).toBeGreaterThan(0);
+      expect(c.review!.some((r) => r.good) && c.review!.some((r) => !r.good)).toBe(true);
+      const best = playAll(c.id, (os) => os.find((o) => o.q === "best")!.id);
+      expect(weekReview(c, best).every((r) => r.good)).toBe(true);
+    }
+  });
+  it("a risk missed on Tuesday shows up in Thursday's handover", async () => {
+    const { visiblePapers, weekReview } = await import("./engine");
+    const c = campaignById("wk-parmar")!;
+    const pickQ = (q: string) => (os: { id: string; q: string }[]) => (os.find((o) => o.q === q) ?? os[0]).id;
+    let st = startState(c);
+    while (!st.done) {
+      const d = currentDecision(c, st)!;
+      st = choose(c, st, d.id === "pm2a" ? pickQ("ok")(d.options) : pickQ("best")(d.options));
+      if (st.chapter === 3 && !st.done) break;
+    }
+    expect(st.flags).toContain("missedCue");
+    const thursday = visiblePapers(c, st, 3).flatMap((p) => p.lines).join(" ");
+    expect(thursday).toContain("towel");
+    const good = playAll("wk-parmar", pickQ("best"));
+    expect(visiblePapers(c, good, 3).flatMap((p) => p.lines).join(" ")).not.toContain("towel");
+    expect(weekReview(c, good).some((r) => r.text.includes("Tuesday"))).toBe(true);
+  });
+});

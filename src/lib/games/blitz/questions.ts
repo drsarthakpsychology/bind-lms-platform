@@ -15,6 +15,8 @@ import { FACTS_2 } from "./facts-2";
 import { FACTS_3 } from "./facts-3";
 import { FACTS_4 } from "./facts-4";
 import { FACTS_5 } from "./facts-5";
+import { FACTS_6 } from "./facts-6";
+import { PICTURES } from "./pictures";
 
 export type BlitzQuestion = {
   id: string;
@@ -34,10 +36,12 @@ export type BlitzQuestion = {
   exams?: Exam[];
   /** Study module id (/study/<id>). */
   module?: string;
+  /** A short patient picture shown above the question. */
+  case?: string;
 };
 
 /** What the browser gets: no answer, no explanation. */
-export type BlitzPrompt = { n: number; kind: BlitzQuestion["kind"]; prompt: string; options: string[] };
+export type BlitzPrompt = { n: number; kind: BlitzQuestion["kind"]; prompt: string; options: string[]; /** The patient picture, when the question has one. */ case?: string };
 
 const LESSON_OF = new Map<string, string>();
 for (const l of ALL_LESSONS) for (const it of l.items) LESSON_OF.set(it.id, l.title);
@@ -88,7 +92,14 @@ function fromDiagnoses(): BlitzQuestion[] {
 }
 
 /** The hand-written fast facts. */
-export const BLITZ_FACTS: BlitzQuestion[] = [...FACTS_1, ...FACTS_2, ...FACTS_3, ...FACTS_4, ...FACTS_5];
+/** An earlier fact with its patient picture, and a second sentence where the explanation was one line. */
+function pictured(q: BlitzQuestion): BlitzQuestion {
+  const pic = PICTURES[q.id];
+  if (!pic || q.case) return q;
+  return { ...q, case: pic.case, why: pic.more ? `${q.why} ${pic.more}` : q.why };
+}
+
+export const BLITZ_FACTS: BlitzQuestion[] = [...FACTS_1, ...FACTS_2, ...FACTS_3, ...FACTS_4, ...FACTS_5].map(pictured).concat(FACTS_6);
 
 export const BLITZ_QUESTIONS: BlitzQuestion[] = [...fromLearn(), ...fromDiagnoses(), ...BLITZ_FACTS];
 
@@ -119,5 +130,5 @@ export function blitzDeck(history: History, now: number, rng: () => number, size
 export const DECK_SIZE = 150;
 
 export function promptOf(q: BlitzQuestion, n: number): BlitzPrompt {
-  return { n, kind: q.kind, prompt: q.prompt, options: q.options };
+  return { n, kind: q.kind, prompt: q.prompt, options: q.options, ...(q.case ? { case: q.case } : {}) };
 }

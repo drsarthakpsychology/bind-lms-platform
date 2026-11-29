@@ -4,10 +4,17 @@
  * symptoms belong to more than one diagnosis, which is the point: overlap is
  * why comorbidity and differentials are hard.
  */
-export type Symptom = { id: string; label: string; line: string };
-export type RuleOut = { id: string; label: string; line: string; against: string[] };
+/**
+ * `pack: 2` marks cards added later. They are dealt only when the player's
+ * client asks for pack 2 (the website and newer app builds), so an older
+ * app, which carries its own copy of the card words, never meets a card it
+ * cannot name. Without the pack, the deck is exactly as before.
+ */
+export type Pack = 2;
+export type Symptom = { id: string; label: string; line: string; pack?: Pack };
+export type RuleOut = { id: string; label: string; line: string; against: string[]; pack?: Pack };
 /** `core`: at least one must be played. `must`: every one must be played. */
-export type Diagnosis = { id: string; name: string; short: string; core: string[]; must?: string[]; symptoms: string[]; need: number; topic: string; rule: string };
+export type Diagnosis = { id: string; name: string; short: string; core: string[]; must?: string[]; symptoms: string[]; need: number; topic: string; rule: string; pack?: Pack };
 
 export const SYMPTOMS: Symptom[] = [
   { id: "lowmood", label: "Low mood most of the day", line: "Sad, empty or hopeless, nearly every day." },
@@ -78,6 +85,26 @@ export const SYMPTOMS: Symptom[] = [
   { id: "lowesteem", label: "Low self-esteem", line: "Has long seen themselves as not good enough." },
   { id: "hopeless", label: "Hopelessness", line: "Expects nothing to get better." },
   { id: "longcourse", label: "Low for two years or more", line: "Down on most days for years, never well for long." },
+  { id: "restrict", label: "Eats far too little", line: "Skips meals and counts every bite, until weight is very low.", pack: 2 },
+  { id: "fatfear", label: "Intense fear of gaining weight", line: "Terrified of the scale going up, even when already thin.", pack: 2 },
+  { id: "bodyview", label: "Shape and weight rule self-worth", line: "Feels fat when thin, and judges themselves by their body.", pack: 2 },
+  { id: "overexercise", label: "Exercises hard to burn food off", line: "Runs or skips for hours after eating, even when unwell.", pack: 2 },
+  { id: "binge", label: "Binges with loss of control", line: "Eats a large amount fast, feeling unable to stop.", pack: 2 },
+  { id: "purge", label: "Vomits or uses laxatives", line: "Makes themselves sick or takes laxatives after eating.", pack: 2 },
+  { id: "dayimpair", label: "Tired and foggy by day", line: "Poor focus and low energy at work after bad nights.", pack: 2 },
+  { id: "badnights", label: "Bad nights on most nights", line: "Trouble falling or staying asleep, night after night.", pack: 2 },
+  { id: "threemonths", label: "Going on for three months", line: "The sleep problem has lasted three months or more.", pack: 2 },
+  { id: "healthfear", label: "Sure of a serious illness", line: "Convinced a headache is a tumour, despite normal tests.", pack: 2 },
+  { id: "checking", label: "Checks the body and searches online", line: "Feels for lumps and reads about cancer for hours.", pack: 2 },
+  { id: "reassure", label: "Seeks reassurance, then doubts it", line: "Relief after a normal report lasts a day at most.", pack: 2 },
+  { id: "sixmonths", label: "Worried for six months or more", line: "The health fear has filled most days for half a year.", pack: 2 },
+  { id: "abandon", label: "Frantic fear of being left", line: "Pleads, panics or follows to stop someone leaving.", pack: 2 },
+  { id: "stormy", label: "Stormy, all-or-nothing relationships", line: "One day someone is perfect, the next they are hated.", pack: 2 },
+  { id: "selfharm", label: "Repeated self-harm", line: "Cuts or burns themselves when overwhelmed, or speaks of doing so.", pack: 2 },
+  { id: "empty", label: "Feels empty inside", line: "A hollow, bored emptiness most of the time.", pack: 2 },
+  { id: "anger", label: "Intense, hard-to-control anger", line: "Rages that blow up fast and leave them ashamed.", pack: 2 },
+  { id: "identity", label: "Unstable sense of self", line: "Goals, values and even style change from month to month.", pack: 2 },
+  { id: "since20s", label: "A pattern since early adulthood", line: "The same pattern in many settings since the late teens.", pack: 2 },
 ];
 
 export const DIAGNOSES: Diagnosis[] = [
@@ -95,6 +122,11 @@ export const DIAGNOSES: Diagnosis[] = [
   { id: "delir", name: "Delirium", short: "Delirium", core: ["attention"], must: ["fluctuates"], symptoms: ["attention", "fluctuates", "disoriented", "hallucinations", "sleep", "psychomotor"], need: 3, topic: "neurocognitive", rule: "Disturbed attention that came on fast and fluctuates, plus one more change in thinking or perception." },
   { id: "dementia", name: "Major neurocognitive disorder (dementia)", short: "Dementia", core: ["memoryloss", "wordfinding", "gettinglost"], must: ["independence"], symptoms: ["memoryloss", "wordfinding", "gettinglost", "independence", "concentration"], need: 3, topic: "neurocognitive", rule: "A clear decline in memory, language or finding the way, bad enough to need help with daily life, plus one more." },
   { id: "pdd", name: "Persistent depressive disorder", short: "PDD", core: ["lowmood"], must: ["longcourse"], symptoms: ["lowmood", "longcourse", "appetite", "sleep", "fatigue", "lowesteem", "concentration", "hopeless"], need: 4, topic: "depression", rule: "Low mood on most days for two years, plus 2 more." },
+  { id: "an", name: "Anorexia nervosa", short: "Anorexia", core: ["restrict"], must: ["fatfear"], symptoms: ["restrict", "fatfear", "bodyview", "overexercise", "appetite"], need: 3, topic: "interview-mse", rule: "Eating too little for a very low weight, with fear of weight gain, plus 1 more.", pack: 2 },
+  { id: "bn", name: "Bulimia nervosa", short: "Bulimia", core: ["binge"], must: ["purge"], symptoms: ["binge", "purge", "bodyview", "overexercise", "guilt"], need: 3, topic: "interview-mse", rule: "Binges with loss of control and purging after them, plus 1 more.", pack: 2 },
+  { id: "insomnia", name: "Insomnia disorder", short: "Insomnia", core: ["badnights", "sleep"], must: ["threemonths", "dayimpair"], symptoms: ["sleep", "badnights", "threemonths", "dayimpair", "irritable", "concentration"], need: 4, topic: "anxiety", rule: "Poor sleep on most nights for three months, with day-time harm, plus 1 more.", pack: 2 },
+  { id: "illness", name: "Illness anxiety disorder", short: "Illness anxiety", core: ["healthfear"], must: ["sixmonths"], symptoms: ["healthfear", "checking", "reassure", "sixmonths", "worry"], need: 3, topic: "anxiety", rule: "Fear of a serious illness for six months or more, plus 1 more.", pack: 2 },
+  { id: "bpd", name: "Borderline personality disorder", short: "Borderline", core: ["abandon", "stormy", "selfharm", "empty", "anger", "identity", "risky"], must: ["since20s"], symptoms: ["abandon", "stormy", "selfharm", "empty", "anger", "identity", "risky", "since20s"], need: 6, topic: "personality", rule: "5 of the pattern cards, plus a pattern since early adulthood.", pack: 2 },
 ];
 
 export const RULEOUTS: RuleOut[] = [
@@ -119,6 +151,11 @@ export const RULEOUTS: RuleOut[] = [
   { id: "slowdecline", label: "A slow decline over years", line: "Memory loss that crept in over years, with steady attention and a clear mind, points to dementia, not delirium.", against: ["delir"] },
   { id: "depmemory", label: "Depression explains the forgetting", line: "Low mood can slow thinking and memory; it lifts when the depression is treated.", against: ["dementia"] },
   { id: "b12", label: "Low vitamin B12 or thyroid", line: "Treatable lacks of B12 or thyroid hormone can cause memory loss and slowing.", against: ["dementia"] },
+  { id: "medicalloss", label: "A medical illness explains the weight loss", line: "Overactive thyroid, diabetes, TB or bowel disease can cause weight loss; the person wants to regain weight, and it returns with treatment.", against: ["an"], pack: 2 },
+  { id: "nopurge", label: "Binges with no purging", line: "Binges with no vomiting, laxatives or over-exercise point to binge-eating disorder.", against: ["bn"], pack: 2 },
+  { id: "apnoea", label: "Loud snoring and stopped breathing", line: "Sleep apnoea breaks sleep up and leaves people tired by day; it needs a sleep study.", against: ["insomnia"], pack: 2 },
+  { id: "realillness", label: "New signs of a real illness", line: "A lump, weight loss or a new finding on examination needs medical tests first.", against: ["illness"], pack: 2 },
+  { id: "moodonlybpd", label: "Only during a mood episode", line: "If the changes come only within a depressive or manic episode, the mood disorder explains them.", against: ["bpd"], pack: 2 },
 ];
 
 export const CLEAR = { id: "normaltest", label: "Tests come back normal", line: "History, examination and tests clear the rule-out against you." } as const;

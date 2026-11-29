@@ -20,6 +20,12 @@ export interface OsceStation {
   role_brief?: string;
   /** what a strong performance says or does: shown after the station */
   model_points?: string[];
+  /** Where the station is set and what the candidate has in hand (newer stations). */
+  setting?: string;
+  /** Hidden cues: what the role player reveals only when asked the right thing. Shown after the station. */
+  cues?: Array<{ ask: string; says: string }>;
+  /** A model performance, step by step, with lines a strong candidate might say. Shown after the station. */
+  walk?: Array<{ step: string; say: string }>;
   /** library tags */
   tags?: { topic: string; difficulty: Level; objective: string; exams: Exam[]; module: string };
 }

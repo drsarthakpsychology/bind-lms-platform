@@ -12,6 +12,7 @@ const schema = z.object({
   mode: z.enum(["bot", "pass"]),
   level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   prefer: z.string().max(40).optional(),
+  pack: z.literal(2).optional(),
   moves: z.array(z.object({ uid: z.string().max(8), action: z.enum(["play", "swap"]) })).min(1).max(80),
 });
 
@@ -25,7 +26,7 @@ export async function finishComorbid(input: z.infer<typeof schema>): Promise<{ o
   const parsed = schema.safeParse(input);
   const user = await currentUser();
   if (!parsed.success || !user) return { ok: false, xp: 0 };
-  const setup: Setup = { seed: parsed.data.seed, mode: parsed.data.mode, level: parsed.data.level, names: ["Player 1", "Player 2"], ...(parsed.data.prefer ? { prefer: parsed.data.prefer } : {}) };
+  const setup: Setup = { seed: parsed.data.seed, mode: parsed.data.mode, level: parsed.data.level, names: ["Player 1", "Player 2"], ...(parsed.data.prefer ? { prefer: parsed.data.prefer } : {}), ...(parsed.data.pack === 2 ? { pack: 2 as const } : {}) };
   const hinted = setup.mode === "bot" ? await hintedItems(user.id, itemKey("comorbid", setup.seed, "")).catch(() => new Map<string, number>()) : new Map<string, number>();
   // The same replay as replay() in the game rules, keeping the turn number of each play.
   let game = runBots(newGame(setup));

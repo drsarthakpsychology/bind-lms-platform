@@ -7,6 +7,7 @@ import * as mse from "@/app/(dashboard)/games/mse/actions";
 import * as ward from "@/app/(dashboard)/games/ward/actions";
 import * as escape from "@/app/(dashboard)/games/escape/actions";
 import * as detective from "@/app/(dashboard)/practice/detective/actions";
+import * as casefile from "@/app/(dashboard)/practice/detective/casefile-actions";
 import * as daily from "@/app/(dashboard)/practice/daily/actions";
 import * as prep from "@/app/(dashboard)/prep/actions";
 import * as cases from "@/lib/cases/progress-actions";
@@ -66,7 +67,7 @@ export const PLAY: Record<string, PlayGame> = {
   },
   detective: {
     gate: { path: "/practice/detective", flag: "learn" },
-    actions: { deal: a(detective.dealDetective, 2), clue: a(detective.detectiveClue, 3, false), clues: a(detective.detectiveAllClues, 2, false), guess: a(detective.detectiveGuess, 4), hint: a(detective.detectiveHint, 3, false) },
+    actions: { deal: a(detective.dealDetective, 2), clue: a(detective.detectiveClue, 3, false), clues: a(detective.detectiveAllClues, 2, false), guess: a(detective.detectiveGuess, 4), hint: a(detective.detectiveHint, 3, false), fileDeal: a(casefile.dealCaseFile, 1), fileOpen: a(casefile.openCaseDoc, 2), fileClose: a(casefile.closeCaseFile, 1), fileSubmit: a(casefile.submitCaseFile, 4) },
   },
   daily: {
     gate: { path: "/practice/daily", flag: "learn" },
@@ -86,6 +87,7 @@ const comorbidSchema = z.object({
   mode: z.enum(["bot", "pass"]),
   level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   prefer: z.string().max(40).optional(),
+  pack: z.literal(2).optional(),
   moves: z.array(z.object({ uid: z.string().max(8), action: z.enum(["play", "swap"]) })).max(80),
 });
 
@@ -97,7 +99,7 @@ const comorbidSchema = z.object({
 export async function comorbidState(input: unknown): Promise<{ ok: true; game: ReturnType<typeof replay>["game"] } | { ok: false; error: string }> {
   const p = comorbidSchema.safeParse(input);
   if (!p.success) return { ok: false, error: "That game can't be read." };
-  const setup: Setup = { seed: p.data.seed, mode: p.data.mode, level: p.data.level, names: ["Player 1", "Player 2"], ...(p.data.prefer ? { prefer: p.data.prefer } : {}) };
+  const setup: Setup = { seed: p.data.seed, mode: p.data.mode, level: p.data.level, names: ["Player 1", "Player 2"], ...(p.data.prefer ? { prefer: p.data.prefer } : {}), ...(p.data.pack === 2 ? { pack: 2 as const } : {}) };
   return { ok: true, game: replay(setup, p.data.moves).game };
 }
 

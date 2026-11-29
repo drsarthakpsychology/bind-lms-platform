@@ -10,7 +10,7 @@ import { play, saveCase, useMove, useTool } from "../api";
 import { EndPanel, EndThumb, FrameLoading, GameFrame, HudLine, MoveError, StartScreen, StepStrip, Verdict } from "../frame";
 import { Story, AnswerRow } from "../parts";
 import { useReactions } from "../reactions";
-import { TEAM_LIMITS, WARD_KIND, WARD_QUALITY, WARD_VAR, type TeamJoin, type TeamListItem, type WardCampaign, type WardEnd, type WardReveal, type WardSolo, type WardTeamView, type WardVars } from "../types";
+import { TEAM_LIMITS, WARD_KIND, WARD_QUALITY, WARD_VAR, type TeamJoin, type TeamListItem, type WardCampaign, type WardEnd, type WardPaper, type WardReveal, type WardSolo, type WardTeamView, type WardVars } from "../types";
 import { Members, TeamCode, TeamsBlock, usePoll } from "./team";
 
 const HOW = ["One patient over several sessions. Read what happens, then make the call.", "Each choice moves five dials: risk, trust, insight, family support and sticking with care.", "After each call you see how strong it was and what the strongest call would have been.", "Your place is saved after every call. The ending depends on your choices."];
@@ -37,6 +37,27 @@ function Dials({ vars, before }: { vars: WardVars; before?: WardVars }) {
           </View>
         );
       })}
+    </View>
+  );
+}
+
+const PAPER: Record<string, string> = { handover: "Handover sheet", round: "Ward round notes", family: "Family meeting", team: "Team note", note: "Note", chart: "Chart" };
+
+/** The session's ward papers (newer servers send them; older ones do not). */
+function Papers({ papers }: { papers?: WardPaper[] }) {
+  const list = Array.isArray(papers) ? papers.filter((p) => Array.isArray(p.lines) && p.lines.length) : [];
+  if (!list.length) return null;
+  return (
+    <View style={{ gap: space[3] }}>
+      {list.map((p, i) => (
+        <Story key={i} kicker={`${PAPER[p.kind ?? ""] ?? "Note"}${p.from ? ` · ${p.from}` : ""}`}>
+          {(p.lines ?? []).map((l, k) => (
+            <T key={k} v="small">
+              {l}
+            </T>
+          ))}
+        </Story>
+      ))}
     </View>
   );
 }
@@ -185,6 +206,7 @@ export function WardGame() {
     <GameFrame testID="game-ward" title={s.title} howTo={HOW} hud={hud} confirmLeave saves thumb={reveal ? <Button label={solo.end ? "See the ending" : "Next"} onPress={next} testID="ward-next" /> : undefined}>
       <Swap k={`${s.step}-${!!reveal}`} style={{ gap: space[5] }}>
         <T v="h2">{shown.chapterTitle}</T>
+        {!reveal || reveal.chapter === s.chapter ? <Papers papers={s.papers} /> : null}
         <Story>
           {shown.beats.map((b, k) => (
             <T key={k} v="reading">
@@ -235,6 +257,13 @@ function WardEnding({ title, end, xp, teamLine, again, againLabel }: { title: st
         {teamLine ? <T v="bodyStrong">{teamLine}</T> : null}
         <T v="reading">{end.text}</T>
         <Dials vars={end.vars} />
+        {Array.isArray(end.review) && end.review.length ? (
+          <Story kicker="The week in review">
+            {end.review.map((r, i) => (
+              <T key={i} v="small" tone={r.good ? "ink" : "danger"}>{`${r.good ? "Went well. " : "Cost you. "}${r.text}`}</T>
+            ))}
+          </Story>
+        ) : null}
       </EndPanel>
     </GameFrame>
   );
@@ -313,6 +342,7 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
       {header}
       <Swap k={`${scene.step}-${seen}`} style={{ gap: space[5] }}>
         <T v="h2">{pending ? pending.chapterTitle : scene.chapterTitle}</T>
+        {!pending || pending.chapter === scene.chapter ? <Papers papers={scene.papers} /> : null}
         <Story>
           {(pending ? pending.beats : scene.beats).map((b, k) => (
             <T key={k} v="reading">

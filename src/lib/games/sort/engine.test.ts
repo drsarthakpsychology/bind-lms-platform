@@ -19,7 +19,8 @@ describe("boards", () => {
         for (const i of g.items) {
           expect(allTileIds.has(i.id)).toBe(false);
           allTileIds.add(i.id);
-          expect(i.text.length).toBeLessThan(70);
+          // Case boards ("k" tiles) are short patient pictures; criteria tiles stay short.
+          expect(i.text.length).toBeLessThan(i.id.startsWith("k") ? 110 : 70);
         }
         if (b.thresholds) expect(b.thresholds, `${b.id} ${g.dx}`).toContain(g.threshold);
         else expect(g.threshold).toBeNull();

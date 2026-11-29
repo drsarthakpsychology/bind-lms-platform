@@ -8,10 +8,12 @@ import { play, useMove } from "../api";
 import { EndPanel, EndThumb, GameFrame, HudLine, MoveError, StartScreen, StepStrip, Verdict } from "../frame";
 import { Story, Tag, AnswerRow } from "../parts";
 import { useReactions } from "../reactions";
+import { CaseFileCase } from "./casefile";
 import { DET_CLUES, DET_HINT_COST, DET_POINTS, DET_WRONG, type DetDeal, type DetFamily } from "../types";
 
 const HOW = ["Each case starts with a patient. Name the disorder or the medicine from clues.", "A right answer on clue one is 40 points, then 30, 20, 10.", "A wrong answer costs 5 points and opens the next clue.", "Up to 3 hints: the first is free, the next two cost 5 points each.", "Cases you have never done come first; New and This week say which."];
-const FAMILIES: { id: DetFamily; name: string; line: string }[] = [
+const FAMILIES: { id: DetFamily | "files"; name: string; line: string }[] = [
+  { id: "files", name: "Case files", line: "Open the documents, name it with evidence" },
   { id: "mixed", name: "Mixed", line: "Medicines and disorders" },
   { id: "drug", name: "Medicines", line: "Name the medicine" },
   { id: "disorder", name: "Disorders", line: "Name the disorder" },
@@ -22,7 +24,8 @@ export function DetectiveCase() {
   const reduce = useReducedMotion();
   const mv = useMove();
   const react = useReactions();
-  const [family, setFamily] = React.useState<DetFamily>("mixed");
+  const [family, setFamily] = React.useState<DetFamily | "files">("mixed");
+  const [files, setFiles] = React.useState(false);
   const [deal, setDeal] = React.useState<DetDeal | null>(null);
   const [r, setR] = React.useState(0);
   const [clues, setClues] = React.useState<string[]>([]);
@@ -35,6 +38,10 @@ export function DetectiveCase() {
   const [tips, setTips] = React.useState<string[]>([]);
 
   const start = async () => {
+    if (family === "files") {
+      setFiles(true);
+      return;
+    }
     mv.reset();
     react.reset();
     const d = await mv.run(() => play<DetDeal>("detective", "deal", family, []));
@@ -50,6 +57,7 @@ export function DetectiveCase() {
     setOver(false);
     setTips([]);
   };
+  if (files) return <CaseFileCase onExit={() => setFiles(false)} />;
   if (!deal) return <StartScreen testID="detective-start" title="Clinic detective" line="Name the disorder or medicine from clues, in as few as you can." howTo={HOW} choiceLabel="Cases" choices={FAMILIES} choice={family} onChoice={setFamily} onPlay={() => void start()} busy={mv.pending} error={mv.error} />;
 
   const round = deal.rounds[r];

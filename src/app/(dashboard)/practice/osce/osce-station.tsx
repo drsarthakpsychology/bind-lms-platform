@@ -241,6 +241,7 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
             <span className="text-eyebrow text-muted-foreground">Station {stationNumber} · {station.title}</span>
             <span className="text-numeric text-h3" aria-live="polite">{mm}:{ss}</span>
           </div>
+          {station.setting ? <p className="mt-3 text-small text-muted-foreground">{station.setting}</p> : null}
           <p className="mt-3 text-base font-medium">{station.task}</p>
           <OnceHint id="osce-speak" className="mt-2 flex items-center gap-1 text-caption text-muted-foreground">
             <Mic className="size-3.5" aria-hidden /> Speak your station: delivery is what&apos;s being assessed.
@@ -310,7 +311,8 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
                 onChange={() => toggleItem(c.item)}
                 className="mt-0.5"
               />
-              <span>{c.item}</span>
+              <span className="min-w-0 flex-1">{c.item}</span>
+              {c.weight >= 2 ? <span className="shrink-0 rounded-full border border-foreground px-2 text-caption font-semibold">{c.weight >= 3 ? "key" : "x2"}</span> : null}
             </label>
           </li>
         ))}
@@ -334,6 +336,8 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
           ))}
         </div>
       </div>
+
+      <StationDebrief station={station} />
 
       <div className="grid grid-cols-3 gap-2">
         <div className="rounded-lg border-2 border-border bg-background p-3">
@@ -395,6 +399,59 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
       >
         {done ? "Practise another station" : "Save & pick another"}
       </button>
+    </div>
+  );
+}
+
+/** After the station: the role player's side (with what they only said when asked) and a strong performance. */
+function StationDebrief({ station }: { station: OsceStation }) {
+  const who = station.role === "relative" ? "The relative's side" : station.role === "colleague" ? "Your colleague's side" : station.role === "examiner" ? "What the examiner was looking for" : "The patient's side";
+  if (!station.role_brief && !station.cues?.length && !station.walk?.length && !station.model_points?.length) return null;
+  return (
+    <div className="space-y-3">
+      {station.role_brief || station.cues?.length ? (
+        <details className="rounded-lg border-2 border-border bg-background p-3">
+          <summary className="cursor-pointer text-small font-semibold">{who}</summary>
+          {station.role_brief ? <p className="mt-2 text-small leading-relaxed">{station.role_brief}</p> : null}
+          {station.cues?.length ? (
+            <>
+              <p className="mt-3 text-caption font-semibold">Said only when asked</p>
+              <ul className="mt-1 space-y-2">
+                {station.cues.map((c, i) => (
+                  <li key={i} className="rounded-md border border-border p-2 text-small">
+                    <span className="block font-semibold">{c.ask}</span>
+                    <span className="block">{c.says}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </details>
+      ) : null}
+      {station.walk?.length || station.model_points?.length ? (
+        <details className="rounded-lg border-2 border-border bg-background p-3">
+          <summary className="cursor-pointer text-small font-semibold">A strong station, step by step</summary>
+          {station.walk?.length ? (
+            <ol className="mt-2 space-y-2">
+              {station.walk.map((w, i) => (
+                <li key={i} className="text-small">
+                  <span className="block font-semibold">
+                    {i + 1}. {w.step}
+                  </span>
+                  <span className="block leading-relaxed">{w.say}</span>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+          {station.model_points?.length ? (
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-small">
+              {station.model_points.map((m, i) => (
+                <li key={i}>{m}</li>
+              ))}
+            </ul>
+          ) : null}
+        </details>
+      ) : null}
     </div>
   );
 }

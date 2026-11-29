@@ -36,7 +36,16 @@ export function deltaSign(k: VarKey, delta: number): -1 | 0 | 1 {
 export type CampaignCard = { id: string; title: string; patient: string; place: string; blurb: string; sessions: number; level: number };
 
 /** The story as the browser sees it now: the session, its beats, the decision in play (options without their quality or effect) and the dials. */
+/** A ward document read at the start of a session: a handover sheet, round notes, a family meeting, a team note. */
+export type WardPaper = { kind: "handover" | "round" | "family" | "team" | "note" | "chart"; from: string; lines: string[] };
+/** One line of the end-of-week review: what happened because of a choice. */
+export type ReviewLine = { text: string; good: boolean };
+
 export type Scene = {
+  /** The day (newer campaigns), e.g. "Monday". */
+  day?: string;
+  /** The papers for this session, after any earlier choices have changed them (newer campaigns). */
+  papers?: WardPaper[];
   title: string;
   patient: string;
   note: string | null;
@@ -74,4 +83,6 @@ export type WardEnd = {
   score: number;
   vars: Vars;
   log: { chapter: number; kind: DecisionKind; prompt: string; text: string; q: Quality; best: string | null }[];
+  /** End-of-week review: what earlier choices led to (newer campaigns). */
+  review?: ReviewLine[];
 };

@@ -360,7 +360,7 @@ function StepView({ step, reveal, picked, disabled, onAnswer }: { step: ToolStep
           {step.body.split("\n\n").map((p, k) => (
             <Rich key={k} text={p} v="reading" />
           ))}
-          <Button label="Go to the questions" onPress={() => onAnswer(null)} disabled={disabled} testID="tool-read-on" />
+          <Button label={step.cta ?? "Go to the questions"} onPress={() => onAnswer(null)} disabled={disabled} testID="tool-read-on" />
         </View>
       );
   }

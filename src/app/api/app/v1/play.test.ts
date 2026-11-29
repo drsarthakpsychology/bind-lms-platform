@@ -25,6 +25,7 @@ vi.mock("@/app/(dashboard)/games/escape/actions", () => ({ startEscapePractice: 
 vi.mock("@/app/(dashboard)/games/comorbid/actions", () => ({ finishComorbid: vi.fn() }));
 vi.mock("@/app/(dashboard)/leaderboard/actions", () => ({ saveAlias: vi.fn(), buyItem: vi.fn(), wearLook: vi.fn() }));
 vi.mock("@/app/(dashboard)/practice/detective/actions", () => ({ dealDetective: vi.fn(), detectiveClue: vi.fn(), detectiveAllClues: vi.fn(), detectiveGuess: vi.fn(), detectiveHint: vi.fn() }));
+vi.mock("@/app/(dashboard)/practice/detective/casefile-actions", () => ({ dealCaseFile: vi.fn(), openCaseDoc: vi.fn(), closeCaseFile: vi.fn(), submitCaseFile: vi.fn() }));
 vi.mock("@/app/(dashboard)/practice/daily/actions", () => ({ dailyRest: vi.fn(), dailyMove: vi.fn(), nextPractice: vi.fn() }));
 vi.mock("@/app/(dashboard)/prep/actions", () => ({ checkAnswer: vi.fn(), revealAnswer: vi.fn(), toggleSaved: vi.fn(), startMock: vi.fn(), submitMock: vi.fn(), revealInterview: vi.fn(), saveInterviewSession: vi.fn(), interviewFeedback: vi.fn() }));
 vi.mock("@/lib/cases/progress-actions", () => ({ loadMyProgress: h.progress, saveMyProgress: vi.fn() }));

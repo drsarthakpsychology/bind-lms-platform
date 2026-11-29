@@ -15,3 +15,12 @@ export function cappedPay(paidToday: number, want: number): number {
   const left = Math.max(0, GAME_XP_DAY_CAP - Math.max(0, Number.isFinite(paidToday) ? paidToday : 0));
   return Math.min(w, left);
 }
+
+/**
+ * A payout that may happen only once for a ref (a case file pays once per
+ * case per student, however often the closed case is submitted again).
+ * `already`: the ledger already holds this ref for this student and game.
+ */
+export function oncePay(already: boolean, paidToday: number, want: number): number {
+  return already ? 0 : cappedPay(paidToday, want);
+}

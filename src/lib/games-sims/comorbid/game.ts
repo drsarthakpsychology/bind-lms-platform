@@ -24,7 +24,13 @@ export type Event = { seat: 0 | 1; card: Card; action: "play" | "swap"; ok: bool
 export type Game = { seed: string; seats: [Seat, Seat]; deck: Card[]; turn: 0 | 1; moves: number; log: Event[]; winner: 0 | 1 | "draw" | null };
 export type Move = { uid: string; action: "play" | "swap" };
 /** `prefer`: Player 1's diagnosis, picked from the answer history (one not played yet). */
-export type Setup = { seed: string; mode: "bot" | "pass"; level: Level; names: [string, string]; prefer?: string };
+export type Setup = { seed: string; mode: "bot" | "pass"; level: Level; names: [string, string]; prefer?: string; /** 2: also deal the later cards (clients that can name them). */ pack?: 2 };
+
+/** The cards a game may use: the first set, plus the later ones when the client asks for pack 2. */
+export function pool(pack?: 2) {
+  const ok = (x: { pack?: 2 }) => !x.pack || pack === 2;
+  return { diagnoses: DIAGNOSES.filter(ok), symptoms: SYMPTOMS.filter(ok), ruleouts: RULEOUTS.filter(ok) };
+}
 
 export const HAND = 5;
 export const MAX_MOVES = 60;
@@ -34,8 +40,9 @@ const rngFor = (seed: string, tag: string) => makeRng(hashString(`${seed}:${tag}
 /** Deal a game: two different diagnoses, a deck rich in both, decoys from others, rule-outs and clears. */
 export function newGame(s: Setup): Game {
   const rng = rngFor(s.seed, "deal");
+  const { diagnoses: DXS, symptoms: SYMS, ruleouts: RULES_ } = pool(s.pack);
   // Pair diagnoses that need a similar number of cards, so neither side starts far ahead.
-  const dealt = shuffle(DIAGNOSES, rng);
+  const dealt = shuffle(DXS, rng);
   const wanted = s.prefer ? dealt.findIndex((d) => d.id === s.prefer) : -1;
   if (wanted > 0) dealt.unshift(...dealt.splice(wanted, 1));
   const [a, ...rest] = dealt;
@@ -47,17 +54,17 @@ export function newGame(s: Setup): Game {
     for (const sym of dx.symptoms) cards.push(card("sym", sym));
     for (const c of dx.core) cards.push(card("sym", c));
     for (const m of dx.must ?? []) cards.push(card("sym", m));
-    const rules = RULEOUTS.filter((r) => r.against.includes(dx.id));
+    const rules = RULES_.filter((r) => r.against.includes(dx.id));
     for (const r of shuffle(rules, rng).slice(0, 2)) cards.push(card("rule", r.id));
   }
   const mine = new Set([...a.symptoms, ...b.symptoms]);
   for (const sym of shuffle(
-    SYMPTOMS.filter((x) => !mine.has(x.id)),
+    SYMS.filter((x) => !mine.has(x.id)),
     rng,
   ).slice(0, 8))
     cards.push(card("sym", sym.id));
   for (const r of shuffle(
-    RULEOUTS.filter((x) => !x.against.includes(a.id) && !x.against.includes(b.id)),
+    RULES_.filter((x) => !x.against.includes(a.id) && !x.against.includes(b.id)),
     rng,
   ).slice(0, 2))
     cards.push(card("rule", r.id));

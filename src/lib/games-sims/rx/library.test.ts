@@ -47,6 +47,10 @@ describe("Rx Detective library", () => {
       expect(r.drugs.every(known), r.id).toBe(true);
       for (const o of [r.answer, ...r.wrong]) expect(o.length, `${r.id}: ${o}`).toBeLessThanOrEqual(200);
       expect(r.id.length).toBeLessThanOrEqual(30);
+      // The key is never the longest option, and the wrong ones are of a similar length.
+      const lens = r.wrong.map((w) => w.length);
+      expect(r.answer.length, `${r.id}: key longest`).toBeLessThanOrEqual(Math.max(...lens));
+      for (const w of r.wrong) expect(w.length / r.answer.length, `${r.id}: ${w}`).toBeGreaterThanOrEqual(0.6);
     }
     const bias = lengthBias(REVIEWS.map((r) => ({ right: r.answer, options: [r.answer, ...r.wrong] })));
     expect(bias.longest).toBeLessThanOrEqual(0.4);

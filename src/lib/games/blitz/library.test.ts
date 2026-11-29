@@ -56,3 +56,30 @@ describe("blitz fast-fact library", () => {
     expect(picks.filter(rightIsLongest).length / picks.length).toBeLessThanOrEqual(0.34);
   });
 });
+
+describe("blitz case-based facts", () => {
+  const cases = BLITZ_FACTS.filter((q) => q.case);
+  it("have a short patient picture and a two or three sentence explanation", () => {
+    expect(cases.length).toBeGreaterThanOrEqual(390);
+    for (const q of cases) {
+      expect(q.case!.length, q.id).toBeGreaterThan(50);
+      expect(q.case!.length, q.id).toBeLessThanOrEqual(240);
+      expect(citationOrDash(q.case!), q.id).toBe(false);
+      const sentences = q.why.split(/[.!?](\s|$)/).filter((x) => x.trim().length > 3).length;
+      expect(sentences, q.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+  it("never give the answer away by length: the key is at most 1.4 times the average wrong option", () => {
+    for (const q of cases) {
+      if (q.kind !== "pick" || Number(q.id.slice(2)) < 601) continue;
+      const others = q.options.filter((_, i) => i !== q.answer).map((o) => o.length);
+      const mean = others.reduce((a, b) => a + b, 0) / others.length;
+      expect(q.options[q.answer].length / mean, `${q.id}: ${q.options.join(" | ")}`).toBeLessThanOrEqual(1.4);
+    }
+  });
+  it("send the picture with the prompt", async () => {
+    const { promptOf } = await import("./questions");
+    expect(promptOf(cases[0], 0).case).toBe(cases[0].case);
+    expect("case" in promptOf(BLITZ_FACTS.find((q) => !q.case)!, 0)).toBe(false);
+  });
+});
