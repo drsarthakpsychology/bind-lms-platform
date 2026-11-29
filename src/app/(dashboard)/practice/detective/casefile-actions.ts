@@ -7,8 +7,8 @@ import { cleanItem, mergeHistory, type HistoryRow } from "@/lib/history/order";
 import { arrangeCases, freshRound, type CaseMark } from "@/lib/cases/fresh";
 import { ownerTag } from "@/lib/cases/progress";
 import { CASE_FILES, caseFileById } from "@/lib/learn/casefiles";
-import { caseFileXp, closeCase, grade, openGuarded, startToken, tokenOk, viewOf, type CfStore, type CfToken } from "@/lib/learn/casefiles/engine";
-import { oncePerStep, storedStep } from "@/lib/games-sims/server/run-steps";
+import { caseFileXp, closeCase, grade, openGuarded, startToken, tokenExpired, tokenOk, viewOf, type CfStore, type CfToken } from "@/lib/learn/casefiles/engine";
+import { claimStep, oncePerStep, storedStep } from "@/lib/games-sims/server/run-steps";
 import { payXpOnce } from "@/lib/games-sims/server/results";
 import type { CaseDoc, CaseFileResult, CaseFileView, ClaimView } from "@/lib/learn/casefiles/types";
 
@@ -21,6 +21,7 @@ import type { CaseDoc, CaseFileResult, CaseFileView, ClaimView } from "@/lib/lea
  */
 
 const FAIL = "That didn't load. Try again.";
+const EXPIRED = "This case file has expired. Open a new one.";
 
 function newRun() {
   return `${Date.now().toString(36)}${Math.floor(Math.random() * 1e9).toString(36)}`;
@@ -58,13 +59,17 @@ export async function dealCaseFile(seen: unknown = []): Promise<CaseFileDeal> {
 /**
  * The run's memory on the server (games2_run_steps): which document holds
  * each move, and whether the run is closed. The token alone is not enough,
- * because an older token could be sent again.
+ * because an older token could be sent again. Fails closed: if the store
+ * can't be read or written, the open is refused ("Please try again").
  */
 function storeFor(userId: string, run: string): CfStore {
   return {
-    slot: async (n, docId) => (await oncePerStep(userId, "casefile", run, `open:${n}`, () => docId)).result,
+    slot: async (n, docId) => {
+      const r = await claimStep(userId, "casefile", run, `open:${n}`, docId);
+      return r && typeof r.result === "string" ? r.result : null;
+    },
     closed: async () => {
-      const v = await storedStep<number[]>(userId, "casefile", run, "close");
+      const v = await storedStep<number[]>(userId, "casefile", run, "close", { strict: true });
       return v === null ? null : v !== undefined;
     },
   };
@@ -75,7 +80,8 @@ const OPEN_ERROR = {
   closed: "The case is closed.",
   used: "That move was already used. Reload the case to carry on.",
   missing: FAIL,
-  store: FAIL,
+  store: "That didn't open. Please try again.",
+  expired: EXPIRED,
 } as const;
 
 /** Open one document (costs a move unless it is already open). Safe to retry. */
@@ -91,6 +97,7 @@ export async function openCaseDoc(token: string, docId: string): Promise<{ ok: t
 export async function closeCaseFile(token: string): Promise<{ ok: true; token: string; claims: ClaimView[] } | { ok: false; error: string }> {
   const s = await session(token);
   if (!s) return { ok: false, error: FAIL };
+  if (tokenExpired(s.t, Date.now(), false)) return { ok: false, error: EXPIRED };
   const rng = requestRng(s.me.id);
   const shuffled = (n: number) => {
     const a = [...Array(n).keys()];
@@ -105,16 +112,27 @@ export async function closeCaseFile(token: string): Promise<{ ok: true; token: s
   return { ok: true, token: sign(r.token), claims: r.claims };
 }
 
-/** Name the diagnosis and the evidence. Graded here; the debrief comes back. */
+export type CaseFileSubmit = ({ ok: true; xp: number } & CaseFileResult) | { ok: false; error: string };
+
 /**
- * XP is paid here, once per case per student (the ledger ref is the case
- * id), so submitting the same closed case again, or the case again on a
- * later run, shows the debrief but pays nothing.
+ * Name the diagnosis and the evidence. Graded here; the debrief comes back.
+ *
+ * The run's first graded submit is final (stored as its "submit" step): a
+ * resubmit, with the same answer or a new one, gets that first result back
+ * and pays nothing and records nothing more, even when the first payout was
+ * 0 (daily cap reached, or the ledger write failed). XP is also paid at most
+ * once per case per student (the ledger ref is the case id), so the case
+ * again on a later run shows the debrief but pays nothing.
  */
-export async function submitCaseFile(token: string, dx: string, claims: unknown, hypotheses: unknown): Promise<({ ok: true; xp: number } & CaseFileResult) | { ok: false; error: string }> {
+export async function submitCaseFile(token: string, dx: string, claims: unknown, hypotheses: unknown): Promise<CaseFileSubmit> {
   const s = await session(token);
   if (!s || !s.t.c) return { ok: false, error: FAIL };
-  const res = grade(s.f, s.t, dx, claims, hypotheses);
-  const [xp] = await Promise.all([payXpOnce(s.me.id, "casefile", caseFileXp(res.score), s.f.id).catch(() => 0), record(s.me.id, "detective", s.f.id, res.right && res.parts.evidence >= 20).catch(() => false)]);
-  return { ok: true, xp, ...res };
+  if (tokenExpired(s.t, Date.now(), false)) return { ok: false, error: EXPIRED };
+  const { result } = await oncePerStep(s.me.id, "casefile", s.t.run, "submit", async (): Promise<CaseFileSubmit> => {
+    const res = grade(s.f, s.t, dx, claims, hypotheses);
+    // Answer history only on the run's first submit (this step runs once per run).
+    const [xp] = await Promise.all([payXpOnce(s.me.id, "casefile", caseFileXp(res.score), s.f.id).catch(() => 0), record(s.me.id, "detective", s.f.id, res.right && res.parts.evidence >= 20).catch(() => false)]);
+    return { ok: true, xp, ...res };
+  });
+  return result;
 }
