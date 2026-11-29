@@ -1,6 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { Check, CircleDashed, X } from "lucide-react";
+import { ProgressLine } from "@/components/ds";
+import { FOCUS_BLOCK, moments as mo, useFocusOnStep } from "@/components/play/feedback";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { DOMAIN_UNITS, MSE_DOMAIN_ORDER, formatDomainKey } from "@/lib/mse/ladder";
@@ -20,6 +23,17 @@ import { EndReaction } from "@/components/reactions/graphics";
  * `stimuli` comes from the live mse_stimuli table (content wiring); the static
  * bank is the fallback when the DB is empty or the fetch fails.
  */
+/** Read out once the answer is checked: how many of the picks were right, and what was missed. */
+function resultLine(picked: string[], good: string[], expert: string[]): string {
+  const right = picked.filter((t) => good.includes(t));
+  const missed = expert.filter((t) => !picked.includes(t));
+  const wrong = picked.length - right.length;
+  const parts = [`${right.length} of your ${picked.length} ${picked.length === 1 ? "tag is" : "tags are"} right`];
+  if (wrong > 0) parts.push(`${wrong} not right`);
+  if (missed.length) parts.push(`missed: ${missed.join(", ")}`);
+  return `${parts.join(". ")}.`;
+}
+
 export function DomainLevel({
   onComplete,
   stimuli = SEED_MSE_STIMULI,
@@ -102,12 +116,16 @@ export function DomainLevel({
   }
 
   const done = domainIdx >= MSE_DOMAIN_ORDER.length;
+  // After Next the keyboard and screen reader start at the new excerpt.
+  const excerptRef = useFocusOnStep<HTMLParagraphElement>(`${domainIdx}:${stimulusIdx}`);
+  const good = stimulus ? [...stimulus.expertTags, ...(stimulus.amberTags ?? [])] : [];
 
   return (
-    <div className="space-y-4 rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
-      <div className="flex items-center justify-between text-small text-muted-foreground">
+    <div className="space-y-4 rounded-lg border-2 border-border bg-card p-4 hard-shadow-sm sm:p-5">
+      <ProgressLine pct={(Math.min(domainIdx, MSE_DOMAIN_ORDER.length) / MSE_DOMAIN_ORDER.length) * 100} label="Level 2 progress" />
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-small text-muted-foreground">
         <span>
-          Level 2 · Domain {domainIdx + 1}/{MSE_DOMAIN_ORDER.length}
+          Level 2 · Domain {Math.min(domainIdx + 1, MSE_DOMAIN_ORDER.length)}/{MSE_DOMAIN_ORDER.length}
         </span>
         <span>{done ? "all domains" : formatDomainKey(unit?.domain ?? "")}</span>
       </div>
@@ -145,7 +163,9 @@ export function DomainLevel({
           </div>
 
           <div className="rounded-md border border-border bg-background p-4">
-            <p className="text-small leading-relaxed">{stimulus.content}</p>
+            <p ref={excerptRef} tabIndex={-1} className={cn("rounded-sm text-body leading-relaxed", FOCUS_BLOCK)}>
+              {stimulus.content}
+            </p>
           </div>
 
           <div>
@@ -153,22 +173,36 @@ export function DomainLevel({
               Tag the observations with the controlled vocabulary for{" "}
               <span className="font-semibold">{formatDomainKey(unit?.domain ?? "")}</span>.
             </OnceHint>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {vocab.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => toggleTag(tag)}
-                  aria-pressed={picked.includes(tag)}
-                  className={cn(
-                    "rounded-md border-2 border-border px-3 py-1.5 text-caption transition-transform active:translate-y-px",
-                    picked.includes(tag) && !revealed && "bg-primary text-primary-foreground",
-                    revealed && (stimulus.expertTags.includes(tag) || (stimulus.amberTags ?? []).includes(tag)) && "bg-status-success-bg text-status-success-fg",
-                  )}
-                >
-                  {tag}
-                </button>
-              ))}
+            <div role="group" aria-label={`Tags for ${formatDomainKey(unit?.domain ?? "")}`} className="mt-2 flex flex-wrap gap-2">
+              {vocab.map((tag) => {
+                const mine = picked.includes(tag);
+                const ok = good.includes(tag);
+                // After the check each tag says what it was, in words and a mark, not only a colour.
+                const verdict = !revealed ? null : mine && ok ? "right" : mine ? "not this" : stimulus.expertTags.includes(tag) ? "missed" : null;
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => toggleTag(tag)}
+                    aria-pressed={mine}
+                    aria-disabled={revealed || undefined}
+                    className={cn(
+                      "inline-flex min-h-11 items-center gap-1.5 rounded-md border-2 border-border px-3 py-1.5 text-small transition-[transform,translate,scale,background-color] duration-fast ease-snappy active:translate-y-px",
+                      mine && !revealed && "border-foreground bg-primary text-primary-foreground",
+                      verdict === "right" && "border-foreground bg-status-success-bg text-status-success-fg",
+                      verdict === "not this" && "bg-status-alert-bg text-status-alert-fg",
+                      verdict === "missed" && "border-dashed border-foreground bg-status-success-bg text-status-success-fg",
+                      revealed && !verdict && "text-muted-foreground",
+                    )}
+                  >
+                    {verdict === "right" ? <Check className="size-3.5 shrink-0" strokeWidth={3} aria-hidden /> : null}
+                    {verdict === "not this" ? <X className="size-3.5 shrink-0" strokeWidth={3} aria-hidden /> : null}
+                    {verdict === "missed" ? <CircleDashed className="size-3.5 shrink-0" aria-hidden /> : null}
+                    {tag}
+                    {verdict ? <span className="sr-only">, {verdict}</span> : null}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -182,7 +216,10 @@ export function DomainLevel({
               Check
             </button>
           ) : (
-            <div className="space-y-2 rounded-md border border-border bg-background p-3">
+            <div className={cn("space-y-2 rounded-md border border-border bg-background p-3", mo.settle)}>
+              <p role="status" className="text-small font-semibold first-letter:uppercase">
+                {resultLine(picked, good, stimulus.expertTags)}
+              </p>
               <p className="text-small">
                 <span className="font-semibold text-status-success-fg">Expert: </span>
                 {stimulus.expertTags.join(", ")}

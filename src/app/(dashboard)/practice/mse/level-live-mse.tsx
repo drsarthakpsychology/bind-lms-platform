@@ -1,6 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { Check, CircleDashed, X } from "lucide-react";
+import Link from "next/link";
+import { FOCUS_BLOCK, moments as mo, useFocusWhen } from "@/components/play/feedback";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { scoreMseCode, summarizeMseScore, formatDomainKey } from "@/lib/mse/ladder";
@@ -153,30 +156,39 @@ export function LiveMseLevel({ onComplete }: { onComplete?: () => void }) {
       body: JSON.stringify(payload),
     }).catch(() => {}); // silent; a check, not a test
   }
+  // The score takes focus when it lands, so it is read out and the keyboard is next to it.
+  const scoreRef = useFocusWhen<HTMLDivElement>(scored !== null);
   const perDomain = scored ? DOMAINS.map((d) => [d, scored[d]] as const).filter(([, v]) => v) : [];
   const summary = scored && !scored._uncoded ? summarizeMseScore(scored as Record<string, "green" | "amber" | "red">) : null;
 
   return (
-    <div className="space-y-4 rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
-      <div className="flex items-center justify-between text-small text-muted-foreground">
+    <div className="space-y-4 rounded-lg border-2 border-border bg-card p-4 hard-shadow-sm sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-small text-muted-foreground">
         <span>Level 5 · MSE from your own interview</span>
-        <span>{selected ? selected.title : "pick a session"}</span>
+        <span className="[overflow-wrap:anywhere]">{selected ? selected.title : "pick a session"}</span>
       </div>
 
       {loading ? (
-        <p className="text-small text-muted-foreground">Loading your Consulting Room sessions…</p>
+        <p role="status" className="text-small text-muted-foreground">Loading your Consulting Room sessions…</p>
       ) : error ? (
-        <p className="text-small text-destructive" role="alert">{error}</p>
+        <div role="alert" className="rounded-md border-2 border-border bg-background p-4">
+          <p className="text-small font-semibold">{error}</p>
+          <p className="mt-1 text-small text-muted-foreground">Check your connection, then open Level 5 again.</p>
+        </div>
       ) : !data || data.count === 0 ? (
         <div className="rounded-md border border-border bg-background p-4 text-small text-muted-foreground">
-          You don&apos;t have a completed Consulting Room session yet. Run one
-          first: the whole point of Level 5 is writing the MSE from a patient
-          you actually talked to.
+          <p>
+            You don&apos;t have a completed Consulting Room session yet. Run one
+            first: Level 5 is writing the MSE from a patient you actually talked to.
+          </p>
+          <Link href="/practice/consulting-room" className="mt-3 inline-flex min-h-11 items-center rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px">
+            Open the Consulting Room
+          </Link>
         </div>
       ) : (
         <>
           {/* Session selector */}
-          <div className="flex flex-wrap gap-2">
+          <div role="group" aria-label="Your sessions" className="flex flex-wrap gap-2">
             {data.transcripts.slice(0, 5).map((t) => (
               <button
                 key={t.sessionId}
@@ -184,8 +196,8 @@ export function LiveMseLevel({ onComplete }: { onComplete?: () => void }) {
                 onClick={() => pickSession(t.sessionId)}
                 aria-pressed={selected?.sessionId === t.sessionId}
                 className={cn(
-                  "rounded-md border-2 border-border px-3 py-1.5 text-caption transition-transform active:translate-y-px",
-                  selected?.sessionId === t.sessionId ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground",
+                  "min-h-11 rounded-md border-2 px-3 py-1.5 text-small font-semibold transition-transform active:translate-y-px",
+                  selected?.sessionId === t.sessionId ? "border-foreground bg-primary text-primary-foreground" : "border-border bg-background text-foreground",
                 )}
               >
                 {t.title.split(/[\u2014:]/)[0].trim()}
@@ -194,7 +206,7 @@ export function LiveMseLevel({ onComplete }: { onComplete?: () => void }) {
           </div>
 
           {/* Your transcript */}
-          <div className="max-h-48 space-y-2 overflow-y-auto rounded-md border border-border bg-background p-3">
+          <div tabIndex={0} role="group" aria-label="Your transcript" className="max-h-48 space-y-2 overflow-y-auto rounded-md border border-border bg-background p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring">
             {turns.map((t, i) => (
               <div key={i} className="text-small">
                 <span className={cn("font-semibold", t.role === "patient" ? "text-link" : "text-muted-foreground")}>
@@ -218,7 +230,7 @@ export function LiveMseLevel({ onComplete }: { onComplete?: () => void }) {
                     value={rawText[d] ?? ""}
                     onChange={(e) => setDomain(d, e.target.value)}
                     placeholder="flat, congruent…"
-                    className="mt-0.5 w-full rounded-md border-2 border-border bg-background px-2.5 py-1.5 text-small focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="mt-0.5 min-h-11 w-full rounded-md border-2 border-border bg-background px-2.5 py-1.5 text-base focus:outline-none focus:ring-2 focus:ring-ring sm:text-small"
                   />
                 </label>
               ))}
@@ -231,23 +243,24 @@ export function LiveMseLevel({ onComplete }: { onComplete?: () => void }) {
             >
               Score against what the patient presented
             </button>
+            {filled < 6 ? <p className="text-caption text-muted-foreground">Fill at least 6 domains to score it.</p> : null}
           </div>
 
           {/* The scored result: Level 5 comparison is the key loop */}
           {scored ? (
             scored._uncoded ? (
-              <div className="rounded-md border border-border bg-secondary/40 p-3 text-small text-muted-foreground">
+              <div ref={scoreRef} tabIndex={-1} className={cn("rounded-md border border-border bg-secondary/40 p-3 text-small text-muted-foreground", FOCUS_BLOCK, mo.settle)}>
                 <span className="font-semibold">This session isn&apos;t marked yet.</span>{" "}
                 There&apos;s no expert reference to compare against yet. Pick another
                 session, or run a Consulting Room session on one of the marked cases
                 (Ravi, Meera, Vikram, Neha, Rohit) and come back.
               </div>
             ) : (
-              <div className="space-y-3 rounded-md border border-border bg-background p-3">
+              <div ref={scoreRef} tabIndex={-1} className={cn("space-y-3 rounded-md border border-border bg-background p-3", FOCUS_BLOCK, mo.settle)}>
                 <p className="text-small font-semibold">
                   Score: {summary?.green}/{summary?.max} domains matched
-                  {summary && summary.amber > 0 ? ` · ${summary.amber} amber` : ""}
-                  {summary && summary.red > 0 ? ` · ${summary.red} red` : ""}
+                  {summary && summary.amber > 0 ? ` · ${summary.amber} defensible` : ""}
+                  {summary && summary.red > 0 ? ` · ${summary.red} missed` : ""}
                 </p>
                 <div className="space-y-1.5">
                   {perDomain.map(([d, v]) => {
@@ -257,29 +270,32 @@ export function LiveMseLevel({ onComplete }: { onComplete?: () => void }) {
                       <div
                         key={d}
                         className={cn(
-                          "flex items-start gap-2 rounded-md border px-2 py-1.5 text-small",
+                          "flex flex-wrap items-start gap-x-2 gap-y-0.5 rounded-md border px-2 py-1.5 text-small",
                           v === "green" && "border-foreground bg-status-success-bg text-status-success-fg",
                           v === "amber" && "border-foreground bg-status-pending-bg text-status-pending-fg",
                           v === "red" && "border-destructive bg-status-alert-bg text-destructive",
                         )}
                       >
-                        <span className="w-28 shrink-0 font-semibold">{formatDomainKey(d)}</span>
-                        <span className="flex-1">
+                        <span className="w-full shrink-0 font-semibold sm:w-28">{formatDomainKey(d)}</span>
+                        <span className="min-w-0 flex-1">
                           <span className="font-medium">You: </span>
-                          {student.length ? student.join(", ") : "(none)"}
-                          <span className="text-caption opacity-70">
+                          {student.length ? student.join(", ") : "nothing written"}
+                          <span className="text-caption">
                             {" "}
                             · Patient: {expert.length ? expert.join(", ") : "no finding presented"}
                           </span>
                         </span>
-                        <span className="text-caption font-bold uppercase">{v}</span>
+                        <span className="inline-flex items-center gap-1 text-caption font-bold uppercase">
+                          {v === "green" ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : v === "red" ? <X className="size-3.5" strokeWidth={3} aria-hidden /> : <CircleDashed className="size-3.5" aria-hidden />}
+                          {v === "green" ? "Match" : v === "amber" ? "Defensible" : "Missed"}
+                        </span>
                       </div>
                     );
                   })}
                 </div>
                 <p className="text-small text-muted-foreground">
-                  <span className="font-semibold">The loop: </span>green is what the
-                  patient actually presented, amber is defensible, red is what you
+                  <span className="font-semibold">The loop: </span>Match is what the
+                  patient actually presented, Defensible is fair judgment, Missed is what you
                   never elicited. The gap between your transcript and the
                   patient&apos;s real MSE is your interview&apos;s blind spot. Run the
                   session again, or re-run Level 4&apos;s vignettes to sharpen.

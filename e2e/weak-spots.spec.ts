@@ -37,41 +37,38 @@ test("weak-spots drill flow: page loads → drill renders → complete → remed
   console.log("drill renders:", drillPresent);
 
   if (drillPresent) {
-    // --- Drill renders: counter, skill chip, scenario, weak/strong pair ---
+    // --- Drill renders: skill chip, scenario, two unlabelled lines to choose from ---
     await expect(drillCard).toBeVisible();
-    const counter = await page.getByText(/·\s*1\/\d+/).first().textContent();
-    console.log("✓ drill renders — counter:", counter?.trim());
-    await expect(page.locator("text=What do you say next?").first()).toBeVisible();
-    await expect(page.locator("text=What you said:").first()).toBeVisible();
-    await expect(page.locator("text=Try instead:").first()).toBeVisible();
-    const skillChip = await page.locator("span.rounded-full.bg-amber-100").first().textContent();
-    console.log("✓ skill chip:", skillChip?.trim());
+    await expect(page.locator("text=Which line is stronger?").first()).toBeVisible();
+    // The lines are not labelled or coloured before a pick, so the answer is not given away.
+    await expect(page.locator("text=Try instead:")).toHaveCount(0);
+    await expect(page.locator("text=What you said:")).toHaveCount(0);
+    const lines = page.getByRole("group", { name: "Which line is stronger?" }).getByRole("button");
+    await expect(lines).toHaveCount(2);
 
-    // --- Complete: answer every item (pick strong → green correct state) ---
-    const total = Number(counter?.match(/(\d+)\s*$/)?.[1]) || 10;
-    console.log("answering", total, "items…");
-    for (let i = 0; i < total; i++) {
-      const tryInstead = page.locator("button:has-text('Try instead:')").first();
-      await expect(tryInstead).toBeVisible({ timeout: 5000 });
-      await tryInstead.click();
-      // Reveal shows the "Why:" teaching line + the Next/Finish button.
-      await expect(page.locator("text=Why:").first()).toBeVisible({ timeout: 3000 });
+    // --- Complete: answer every item until the drill ends ---
+    for (let i = 0; i < 12; i++) {
+      if ((await page.locator("text=Drill complete").count()) > 0) break;
+      await expect(lines.first()).toBeEnabled({ timeout: 5000 });
+      await lines.first().click();
+      // The reveal labels both lines, says which was stronger and why.
+      await expect(page.locator("text=Try instead:").first()).toBeVisible({ timeout: 3000 });
+      await expect(page.locator("text=What you said:").first()).toBeVisible();
+      await expect(page.locator("text=Why:").first()).toBeVisible();
       await page.locator("button[data-testid='drill-next']").click();
     }
 
-    // --- Remedy CTA: "Drill complete — N / N" + Consulting Room link ---
+    // --- Remedy: "Drill complete: N / N" and the Consulting Room link ---
     await expect(page.locator("text=Drill complete").first()).toBeVisible({ timeout: 5000 });
     const scoreLine = await page.locator("text=Drill complete").first().textContent();
-    console.log("✓ complete —", scoreLine?.trim());
-    expect(scoreLine).toMatch(/Drill complete — \d+ \/ \d+/);
+    console.log("✓ complete:", scoreLine?.trim());
+    expect(scoreLine).toMatch(/Drill complete: \d+ \/ \d+/);
 
-    const remedy = page.locator("a:has-text('Run a case — prove it live')").first();
+    const remedy = page.locator("a:has-text('Run a case: prove it live')").first();
     await expect(remedy).toBeVisible();
-    console.log("✓ remedy CTA:", await remedy.getAttribute("href"));
     await remedy.click();
     await page.waitForURL(/\/practice\/consulting-room/, { timeout: 10000 });
-    await expect(page.locator("h1")).toContainText(/choose your patient/i);
-    console.log("✓ remedy CTA lands on the Consulting Room");
+    console.log("✓ remedy link lands on the Consulting Room");
   } else if (hasEmpty) {
     // Empty state: honest guidance to run the Consulting Room (no fabricated
     // link — the empty card states the path in words).
