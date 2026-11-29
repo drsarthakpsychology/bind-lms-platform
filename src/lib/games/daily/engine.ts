@@ -219,6 +219,28 @@ export function dailyIndex(day: string, count: number): number {
   return (((days * step) % count) + count) % count;
 }
 
+/**
+ * How many cases the daily pool holds from a given IST day. New cases are
+ * appended to the end of CASES, so a day's case stays the same for everyone
+ * once it starts: adding cases only changes the pool from the next row's day.
+ * Add a row (a future day and the new count) whenever cases are added.
+ */
+export const DAILY_POOL: readonly { from: string; count: number }[] = [
+  { from: "0000-00-00", count: 55 },
+  { from: "2026-11-30", count: 79 },
+];
+
+export function dailyPoolSize(day: string, total: number): number {
+  let count = DAILY_POOL[0].count;
+  for (const row of DAILY_POOL) if (row.from <= day) count = row.count;
+  return Math.max(1, Math.min(count, total));
+}
+
+/** Today's daily case: the one place the daily is chosen (web actions and, through them, the app API). */
+export function dailyPick<T>(day: string, cases: readonly T[]): T {
+  return cases[dailyIndex(day, dailyPoolSize(day, cases.length))];
+}
+
 function gcd(a: number, b: number): number {
   return b ? gcd(b, a % b) : a;
 }

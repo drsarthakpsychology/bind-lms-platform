@@ -13,6 +13,7 @@ import { Story } from "../parts";
 import { useReactions } from "../reactions";
 import type { DailyAction, DailyMove, DailyView } from "../types";
 import { GuessSheet } from "./guess";
+import { WorkupCase } from "./workup";
 
 const HOW = ["One new patient a day. You start with who they are, what they say, how long, and what anyone would notice.", "Name the diagnosis. A wrong guess shows why it's wrong and opens the next clue.", "You may open a clue or order a test instead; each costs one clue point. From clue four, a guess comes first.", "100 points at the start, 15 less for each clue point. Up to 3 hints: the first is free, the next two cost 5 points each."];
 const HINT_PTS = [0, 5, 5];
@@ -24,7 +25,7 @@ export function DailyCase() {
   const params = useLocalSearchParams<{ mode?: string }>();
   const [mode, setMode] = React.useState<"daily" | "practice">(params.mode === "practice" ? "practice" : "daily");
   const [caseId, setCaseId] = React.useState<string | undefined>(undefined);
-  const q = useLoad(() => play<DailyMove>("daily", "move", { mode, caseId }), `${mode}:${caseId ?? ""}`);
+  const q = useLoad(() => play<DailyMove>("daily", "move", { mode, caseId, format: "workup" }), `${mode}:${caseId ?? ""}`);
   const [nextErr, setNextErr] = React.useState<unknown>(null);
   const another = async () => {
     try {
@@ -37,7 +38,10 @@ export function DailyCase() {
   };
   if (q.error || nextErr) return <FrameError title="Daily case" error={q.error ?? nextErr} onRetry={() => { setNextErr(null); q.retry(); }} />;
   if (!q.data) return <FrameLoading title="Daily case" />;
-  return <CaseBoard key={q.data.view.caseId} first={q.data} mode={mode} caseId={caseId} another={() => void another()} />;
+  const d = q.data;
+  // A case written as a full work-up plays stage by stage; others keep the clue game.
+  if (d.workup) return <WorkupCase key={`w:${d.view.caseId}`} first={{ ...d, workup: d.workup }} mode={mode} caseId={caseId} another={() => void another()} />;
+  return <CaseBoard key={d.view.caseId} first={d} mode={mode} caseId={caseId} another={() => void another()} />;
 }
 
 function CaseBoard({ first, mode, caseId, another }: { first: DailyMove; mode: "daily" | "practice"; caseId?: string; another: () => void }) {
