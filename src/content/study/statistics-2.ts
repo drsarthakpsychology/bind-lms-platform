@@ -551,6 +551,10 @@ Each cell shows r, its Sig. (2-tailed) and N. The matrix is symmetrical; the dia
 ### Choosing the right test
 Ask four questions: **What is the DV's level of measurement? How many groups or variables? Are the groups independent or related? Are parametric assumptions met?**
 
+:::widget figure
+{"id": "test-choice-tree"}
+:::
+
 | Aim | Independent groups | Related (same or matched people) |
 |---|---|---|
 | Compare 2 groups, interval data | Independent t | Paired t |
