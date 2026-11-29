@@ -85,7 +85,7 @@ export const CORE_HISTORY: Theory[] = [
         "Humanistic: worth feels conditional on marks; cognitive: 'one failure means I am useless'",
       ],
     },
-    links: { moduleId: "foundations", related: ["theory-perception", "theory-personality-psychodynamic"] },
+    links: { moduleId: "foundations", related: ["theory-psychology-india", "theory-perception", "theory-personality-psychodynamic"] },
     source: SRC,
     keywords: ["Wundt", "Leipzig", "1879", "Titchener", "James", "Dewey", "Watson", "Skinner", "Pavlov", "Wertheimer", "Kohler", "Koffka", "Freud", "Rogers", "Maslow", "Neisser", "Ebbinghaus", "introspection"],
   },

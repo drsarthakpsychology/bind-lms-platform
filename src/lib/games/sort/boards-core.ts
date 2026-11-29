@@ -242,4 +242,22 @@ export const BOARDS_CORE: SortBoard[] = [
     thresholds: null,
     refs: ["Standard history of psychology texts"],
   },
+  // Indian psychology
+  {
+    id: "sb-core-14",
+    title: "Which Indian tradition?",
+    topic: "indian",
+    difficulty: 3,
+    module: "foundations",
+    objective: "Sort core ideas into Samkhya, Patanjali's Yoga, Buddhism and Advaita Vedanta.",
+    exams: exams("basic"),
+    groups: [
+      g("ind-samkhya", "Samkhya", [it("Purusha and prakriti as two realities", "Samkhya is dualist."), it("Twenty five tattvas", "Purusha plus the twenty four principles of prakriti."), it("Ishvarakrishna's Karika is its main text", "The Samkhya Karika."), it("Kapila is its traditional founder", "Tradition credits Kapila.")]),
+      g("ind-yoga", "Yoga (Patanjali)", [it("Stilling the waves of the mind", "Chitta vritti nirodha, Yoga Sutra 1.2."), it("Eight limbs, from yama to samadhi", "Ashtanga yoga."), it("Five kleshas, with ignorance at the root", "Avidya is the root affliction."), it("Abhyasa and vairagya: practice and non-attachment", "The two means named early in the Sutras.")]),
+      g("ind-buddhist", "Buddhism", [it("Four noble truths", "The Buddha's first teaching."), it("Anatta: no permanent self", "One of the three marks."), it("The eightfold path", "The fourth noble truth."), it("Vipassana insight meditation", "A Buddhist practice of insight.")]),
+      g("ind-vedanta", "Advaita Vedanta", [it("Atman is Brahman", "The self is one with ultimate reality."), it("The world as maya", "Appearance that hides the one reality."), it("Shankara's non-dualism", "Shankara is its great teacher."), it("Neti neti: not this, not this", "Negating every limited idea of the self.")]),
+    ],
+    thresholds: null,
+    refs: ["Samkhya Karika; Yoga Sutras; Pali canon; Shankara's commentaries; Handbook of Indian Psychology"],
+  },
 ];

@@ -1,15 +1,19 @@
 import type { PrepQuestion } from "@/lib/prep/types";
 import { ALL, NMS, qx } from "./qbx3-kit";
+import { CORE_FIGS } from "./visuals/core-figs";
+
+const spike = CORE_FIGS.find((c) => c.id === "fig-action-potential")!.v;
+const withFig = (q: PrepQuestion, visual: PrepQuestion["visual"]): PrepQuestion => ({ ...q, visual });
 
 /** Biological r6: conduction, glia, neurotrophins, plasticity, immunity and stress, and the body clock. */
 const { mcq, ar, st } = qx("biological", NMS, "brain");
 
 export const QUESTIONS_R6: PrepQuestion[] = [
-  mcq("bio-r6-01", "neurons-conduction", 1,
+  withFig(mcq("bio-r6-01", "neurons-conduction", 1,
     "During the absolute refractory period of a neuron,",
     ["no stimulus, however strong, can start a new action potential", "only a stronger than usual stimulus can start a new spike", "the membrane rests at its normal resting potential", "potassium channels are fully closed and sodium flows out"], 0,
     "In the absolute refractory period the voltage gated sodium channels are inactivated, so no new spike is possible at any strength. Firing again with a stronger stimulus describes the relative refractory period that follows. The membrane is not at rest then; it is still repolarising. Sodium flows in, not out, and potassium channels are open during repolarisation.",
-    { exams: ALL, ref: "Standard neurophysiology" }),
+    { exams: ALL, ref: "Standard neurophysiology" }), spike),
   mcq("bio-r6-02", "neurons-conduction", 2,
     "Which change would speed up conduction along an unmyelinated axon?",
     ["Making the axon narrower", "Making the axon wider", "Cooling the axon a little", "Blocking its sodium channels"], 1,

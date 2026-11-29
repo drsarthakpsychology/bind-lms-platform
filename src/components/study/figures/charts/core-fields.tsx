@@ -186,4 +186,35 @@ const emotionTheories: FigureDef = {
   ],
 };
 
-export const CORE_FIELD_CHARTS: FigureDef[] = [actionPotential, eriksonLadder, kohlbergLadder, kelleyGrid, emotionTheories];
+/* ---------- 6. The five sheaths (panchakosha) ---------- */
+// Checked: Taittiriya Upanishad 2.1 to 2.5: annamaya, pranamaya, manomaya, vijnanamaya and anandamaya koshas,
+// outermost to innermost (Handbook of Indian Psychology, 2008).
+const KOSHA: [string, string, string, string, keyof typeof FILL][] = [
+  ["anna", "Annamaya", "body", "The sheath 'made of food': the physical body, kept up by food, exercise and rest.", "d"],
+  ["prana", "Pranamaya", "breath", "The vital sheath of breath and energy. Pranayama works here, and slow breathing calms arousal.", "a"],
+  ["mano", "Manomaya", "mind", "The sheath of the everyday mind: senses, feelings, wishes and thoughts. Most counselling works at this level.", "e"],
+  ["vijnana", "Vijnanamaya", "intellect", "The sheath of discernment: judgement, insight and values, which can guide the mind below it.", "b"],
+  ["ananda", "Anandamaya", "bliss", "The innermost sheath of bliss and deep peace, glimpsed in deep sleep and meditation.", "n"],
+];
+const panchakosha: FigureDef = {
+  id: "panchakosha",
+  title: "The five sheaths of the person",
+  viewBox: "0 0 280 240",
+  summary: "Five nested sheaths from the Taittiriya Upanishad: the physical body outermost, then breath, mind, intellect and bliss, with the self at the centre beyond them all.",
+  art: (
+    <g>
+      {KOSHA.map(([id, , word, , tone], i) => (
+        <g key={id}>
+          <rect x={10 + i * 22} y={10 + i * 22} width={260 - i * 44} height={220 - i * 44} rx={14} className={`${FILL[tone]} stroke-foreground`} strokeWidth={1.5} />
+          <T x={140} y={i === 4 ? 112 : 25 + i * 22} size={9.5} muted>{word}</T>
+        </g>
+      ))}
+    </g>
+  ),
+  labels: [
+    ...KOSHA.map(([id, name, , about], i) => L(id, name, 21 + i * 22, 130 + i * 4, about)),
+    L("atman", "The self beyond the sheaths", 140, 132, "Vedanta teaches that the self (atman) is not any sheath; the sheaths cover it like layers. Knowing this is part of the path to freedom."),
+  ],
+};
+
+export const CORE_FIELD_CHARTS: FigureDef[] = [actionPotential, eriksonLadder, kohlbergLadder, kelleyGrid, emotionTheories, panchakosha];
