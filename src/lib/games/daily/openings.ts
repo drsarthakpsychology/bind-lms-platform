@@ -620,6 +620,61 @@ const E: Record<string, Entry> = {
       "Choose between dissociative amnesia, delirium and dissociative identity disorder.",
     ],
   ],
+  "dc-056": [
+    "Rekha, 27, seven weeks after her first baby",
+    "It would be better if she had another mother.",
+    "Since two weeks after the birth",
+    ["Pale and slowed, turned away from the baby", "Her mother holds the baby", "Cannot sleep even when the baby sleeps"],
+    [
+      "Low mood after childbirth: think of the mood disorders, and of what is normal in the first two weeks.",
+      "How long it has lasted since the birth, and how she feels about her harm thoughts: horrified and resisting, or believing them.",
+      "Choose between major depressive disorder with peripartum onset, adjustment disorder and OCD. Then rule out psychosis.",
+    ],
+  ],
+  "dc-057": [
+    "Anjali, 30, on day 9 after a caesarean",
+    "God has chosen me to protect the baby, and they are coming.",
+    "Five days, since day 5 after the birth",
+    ["Talks fast, laughs then weeps", "Stares at the fan as if listening", "Tried to leave the ward with the baby at night"],
+    [
+      "A sudden change in the first weeks after birth: think of the mood disorders with high spells, and of medical causes.",
+      "Her mood is high and she has delusions and voices, with a relative who has the same illness. Check for infection and confusion too.",
+      "Choose between bipolar I disorder, brief psychotic disorder and delirium.",
+    ],
+  ],
+  "dc-058": [
+    "Vikram, 29, an IT engineer, married eight months",
+    "Everything is fine, but at the moment nothing happens.",
+    "Since the wedding night",
+    ["Tense, lowers his voice", "Avoids bedtime by working late", "Bought herbal capsules online"],
+    [
+      "A problem with sex in a new marriage: think of the sexual dysfunctions, and of medical causes first.",
+      "His erections in the morning and when alone are normal; what changes is his worry during sex.",
+      "Choose between erectile disorder, early ejaculation and a medicine-induced sexual problem.",
+    ],
+  ],
+  "dc-059": [
+    "Ramesh, 22, a B.A. student",
+    "The loss of semen has made me weak.",
+    "About a year",
+    ["Thin, pale, hunched", "Carries a bag of clinic medicines", "Asks you to test how much semen he loses"],
+    [
+      "Weakness blamed on a body fluid: think of the culture-related syndromes and the body symptom disorders.",
+      "What he believes causes the weakness, and his low mood for four months, which often comes with it.",
+      "Choose between Dhat syndrome, major depressive disorder and somatic symptom disorder.",
+    ],
+  ],
+  "dc-060": [
+    "Ananya, 19, a B.Sc student",
+    "I've always been a girl. I just want my body to match.",
+    "Since early childhood",
+    ["Dressed in a kurti, relaxes when her name is used", "Her ID card has her birth name", "Has not been home for a month"],
+    [
+      "A difference between who she is and the body she was born with: think of distress about gender, and of mood.",
+      "How long and how clearly she has felt this, and the distress about her body, with low mood after rejection.",
+      "Choose between gender dysphoria, major depressive disorder and body dysmorphic disorder.",
+    ],
+  ],
 };
 
 export function openingFor(id: string): { opening: Opening; guide: GuideHints } | null {
