@@ -10,7 +10,7 @@ import { haptic } from "@/lib/haptics";
 import { Burst, curves, dur, presets, Press, springs, useCardRef, useGrowCard, usePressScale, useMotionTier } from "@/motion";
 import { fonts, layout, space, useTheme, type Palette } from "@/theme";
 import { Button } from "./button";
-import { T } from "./text";
+import { T, useBigText } from "./text";
 
 /**
  * The Layers parts (docs/DESIGN.md).
@@ -71,10 +71,12 @@ export function Layer({ children, style, testID = "layer" }: { children?: React.
  */
 export function FieldCard({ title, meta, action, live, onPress, testID }: { title: string; meta?: string; action?: { label: string; onPress: () => void; testID?: string }; live?: boolean; onPress?: () => void; testID?: string }) {
   const c = useTheme();
+  // Large text: the action drops under the words, so the title keeps the full width and never breaks inside a word.
+  const stack = useBigText() && !!action;
   const body = (
     <>
-      {live ? <LiveDot /> : null}
-      <View style={{ flex: 1, minWidth: 0 }}>
+      {live && !stack ? <LiveDot /> : null}
+      <View style={stack ? { alignSelf: "stretch" } : { flex: 1, minWidth: 0 }}>
         <T v="bodyStrong" tone="onField" style={{ fontFamily: fonts.bold, fontSize: 15, lineHeight: 20 }}>
           {title}
         </T>
@@ -87,7 +89,7 @@ export function FieldCard({ title, meta, action, live, onPress, testID }: { titl
       {action ? <Button small label={action.label} onPress={action.onPress} testID={action.testID} /> : null}
     </>
   );
-  const box: ViewStyle = { flexDirection: "row", alignItems: "center", gap: space[3], backgroundColor: c.fieldTint, borderRadius: 22, paddingVertical: space[3], paddingLeft: space[4], paddingRight: action ? space[3] : space[4], minHeight: 64 };
+  const box: ViewStyle = { flexDirection: stack ? "column" : "row", alignItems: stack ? "flex-start" : "center", gap: space[3], backgroundColor: c.fieldTint, borderRadius: 22, paddingVertical: space[3], paddingLeft: space[4], paddingRight: action ? space[3] : space[4], minHeight: 64 };
   if (!onPress)
     return (
       <View testID={testID} style={box}>
@@ -380,14 +382,15 @@ export function ResultSheet({ open, right, win, title, why, action, testID = "re
     }
   }, [open, right, reduce, v]);
   // Read out as it lands, once: Android reads the live region below; iPhone has no live regions, so it is announced.
+  const announce = Platform.OS === "ios";
   React.useEffect(() => {
-    if (!open || Platform.OS !== "ios") return;
+    if (!open || !announce) return;
     try {
       AccessibilityInfo.announceForAccessibility?.(why ? `${title}. ${why}` : title);
     } catch {
       /* no screen reader bridge (tests, web) */
     }
-  }, [open, title, why]);
+  }, [open, announce, title, why]);
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: `${(1 - v.value) * 105}%` }] }));
   // The celebration: after the sheet has landed, once per opening.
   const [fire, setFire] = React.useState(0);
@@ -398,7 +401,7 @@ export function ResultSheet({ open, right, win, title, why, action, testID = "re
   }, [open, right, win]);
   if (!shown) return null;
   return (
-    <Animated.View testID={testID} accessibilityLiveRegion={Platform.OS === "android" ? "polite" : undefined} accessibilityViewIsModal style={[{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: c.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: space[5], paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right), paddingBottom: Math.max(space[5], insets.bottom + space[3]), gap: space[2], ...layerShadow(c) }, style]}>
+    <Animated.View testID={testID} accessibilityLiveRegion={announce ? undefined : "polite"} accessibilityViewIsModal style={[{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: c.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: space[5], paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right), paddingBottom: Math.max(space[5], insets.bottom + space[3]), gap: space[2], ...layerShadow(c) }, style]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
         {right ? (
           <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.right, alignItems: "center", justifyContent: "center" }}>

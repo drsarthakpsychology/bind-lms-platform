@@ -4,7 +4,7 @@ import { View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 
 import { isClosed, reasonOf } from "@/api/errors";
-import { Button, Label, RowList, RowsSkeleton, StillTrying, Stone, T } from "@/ds";
+import { Button, Label, RowList, RowsSkeleton, StillTrying, Stone, T, useBigText } from "@/ds";
 import { LoadSwap, RollingNumber, useFill } from "@/motion";
 import { fonts, layout, space, useTheme, type Area } from "@/theme";
 
@@ -147,8 +147,10 @@ export function Tile({ title, meta, icon, area, open, badge, testID }: { title: 
 export function StatStone({ value, label, sub, testID }: { value: string; label: string; sub?: string | null; testID?: string }) {
   const frac = /^(\d+)\/(\d+)$/.exec(value);
   const plain = /^(\d{1,3}(?:,\d{3})*|\d+)(\D{0,3})$/.exec(value);
+  // Large text: two stones a row instead of three, so a label never breaks inside a word.
+  const big = useBigText();
   return (
-    <Stone testID={testID} style={{ flexBasis: "30%", flexGrow: 1 }} pad={space[3]}>
+    <Stone testID={testID} style={{ flexBasis: big ? "45%" : "30%", flexGrow: 1 }} pad={space[3]}>
       <View accessible accessibilityLabel={`${label}: ${value}${sub ? `, ${sub}` : ""}`} style={{ gap: 2 }}>
         {frac ? (
           <View style={{ flexDirection: "row", alignItems: "flex-end" }}>

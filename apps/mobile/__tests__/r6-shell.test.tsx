@@ -3,11 +3,11 @@ import { useNavigation } from "expo-router";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as React from "react";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { AccessibilityInfo, Platform, ScrollView, StyleSheet, Text } from "react-native";
 
 import { markOffline, markOnline, resetOnline } from "@/api/online";
 import { Chips, OptionList, Pebbles, ResultSheet, Row, RowList, Screen, Sheet, T } from "@/ds";
-import { ToastHost, toast, toastTime } from "@/ds/toast";
+import { BACK_GAP_MS, resetBackOnline, ToastHost, toast, toastTime } from "@/ds/toast";
 import { dur, presets, shakeMove, shakeX, shift, stagger } from "@/motion";
 import { dark, light } from "@/theme/tokens";
 import { render } from "./utils";
@@ -46,13 +46,13 @@ describe("shared motion tokens (round 6)", () => {
     // Jyo's flame and face are character animation, with their own slow sway.
     const skip = new Set(["jyo.tsx"]);
     const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : /\.tsx?$/.test(e.name) && !skip.has(e.name) ? [path.join(dir, e.name)] : []));
-    const files = [...walk(path.join(root, "ds")), ...walk(path.join(root, "auth")), ...walk(path.join(root, "nav")), ...walk(path.join(root, "screens")), path.join(root, "clinic", "ui.tsx"), path.join(root, "visitor", "form.tsx")];
+    const files = [...walk(path.join(root, "ds")), ...walk(path.join(root, "auth")), ...walk(path.join(root, "nav")), ...walk(path.join(root, "screens")), path.join(root, "clinic", "ui.tsx"), path.join(root, "visitor", "form.tsx"), ...walk(path.join(root, "calm")), ...walk(path.join(root, "moments")), ...walk(path.join(root, "admin")), ...walk(path.join(root, "clinic", "admin"))];
     const raw: string[] = [];
     for (const f of files) {
       fs.readFileSync(f, "utf8")
         .split("\n")
         .forEach((line, i) => {
-          if (/duration: ?[1-9]\d*\b/.test(line) || /\.duration\(\d+\)/.test(line)) raw.push(`${path.relative(root, f)}:${i + 1}`);
+          if (/duration: ?[1-9]\d*\b(?! ?\*)/.test(line) || /\.duration\(\d+\)/.test(line)) raw.push(`${path.relative(root, f)}:${i + 1}`);
         });
     }
     expect(raw).toEqual([]);
@@ -157,7 +157,7 @@ describe("safe areas, text size and status", () => {
     expect(screen.getByText(/Hand-ins/).props.numberOfLines).toBe(2);
   });
 
-  it("reading text follows the phone's text size up to 2x; headings stop at 1.3x", async () => {
+  it("reading text follows the phone's text size up to 2x, other text to 1.8x, headings to 1.5x", async () => {
     await render(
       <>
         <T v="reading">Long text</T>
@@ -166,8 +166,8 @@ describe("safe areas, text size and status", () => {
       </>,
     );
     expect(screen.getByText("Long text").props.maxFontSizeMultiplier).toBe(2);
-    expect(screen.getByText("Title").props.maxFontSizeMultiplier).toBe(1.3);
-    expect(screen.getByText("Body").props.maxFontSizeMultiplier).toBe(1.6);
+    expect(screen.getByText("Title").props.maxFontSizeMultiplier).toBe(1.5);
+    expect(screen.getByText("Body").props.maxFontSizeMultiplier).toBe(1.8);
   });
 
   it("a toast stays long enough to read", () => {
@@ -178,6 +178,7 @@ describe("safe areas, text size and status", () => {
 
   it("says once that the internet is back", async () => {
     resetOnline();
+    resetBackOnline();
     toast.hide();
     await render(<ToastHost />);
     expect(screen.queryByTestId("toast")).toBeNull();
@@ -187,6 +188,53 @@ describe("safe areas, text size and status", () => {
     expect(screen.getByTestId("toast")).toHaveTextContent("Back online");
     await act(async () => toast.hide());
     resetOnline();
+  });
+
+  it("a connection that keeps dropping says Back online at most once in 30 seconds", async () => {
+    resetOnline();
+    resetBackOnline();
+    toast.hide();
+    const now = jest.spyOn(Date, "now");
+    let t = 1_000_000;
+    now.mockImplementation(() => t);
+    await render(<ToastHost />);
+    await act(async () => markOffline());
+    await act(async () => markOnline());
+    expect(screen.getByTestId("toast")).toHaveTextContent("Back online");
+    await act(async () => toast.hide());
+    t += 5_000;
+    await act(async () => markOffline());
+    await act(async () => markOnline());
+    expect(screen.queryByTestId("toast")).toBeNull();
+    t += BACK_GAP_MS;
+    await act(async () => markOffline());
+    await act(async () => markOnline());
+    expect(screen.getByTestId("toast")).toHaveTextContent("Back online");
+    await act(async () => toast.hide());
+    now.mockRestore();
+    resetOnline();
+    resetBackOnline();
+  });
+
+  it("the result is read out by one path only: the live region on Android, an announcement on iPhone", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+    const said = () => announce.mock.calls.map((x) => String(x[0]));
+    const os = Platform.OS;
+    try {
+      (Platform as { OS: string }).OS = "android";
+      const a = await render(<ResultSheet open right title="On Android" why="Read by the live region." action={{ label: "Next", onPress: () => {} }} />);
+      expect(screen.getByTestId("result").props.accessibilityLiveRegion).toBe("polite");
+      expect(said().filter((x) => x.startsWith("On Android"))).toEqual([]);
+      await a.unmount();
+      (Platform as { OS: string }).OS = "ios";
+      await render(<ResultSheet open right title="On iPhone" why="Announced once." action={{ label: "Next", onPress: () => {} }} />);
+      expect(screen.getByTestId("result").props.accessibilityLiveRegion).toBeUndefined();
+      expect(said().filter((x) => x.startsWith("On iPhone"))).toEqual(["On iPhone. Announced once."]);
+      expect(said().filter((x) => x.startsWith("On Android"))).toEqual([]);
+    } finally {
+      (Platform as { OS: string }).OS = os;
+      announce.mockRestore();
+    }
   });
 });
 

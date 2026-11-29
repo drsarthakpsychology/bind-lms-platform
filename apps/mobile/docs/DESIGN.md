@@ -138,7 +138,7 @@ Import from `@/ds` and `@/motion`.
 - Give every pressable a `testID` and an `accessibilityLabel` that says what it does.
 - Say the result in words as well as colour ("Correct answer", "Your answer").
 - Something picked from a set is a `radio` with `accessibilityState={{ checked }}` (the kit's `Chips`, `OptionList` and `ChoicePebbles` do this); a state shown by a dot or a colour is also in the label ("Unread. ...").
-- Long text uses `T v="reading"`: it follows the phone's text size up to 2x. Other text goes to 1.6x, titles to 1.3x. Do not set `numberOfLines={1}` on a label that can grow; two lines, or let it wrap.
+- Long text uses `T v="reading"`: it follows the phone's text size up to 2x. Other text goes to 1.8x, titles to 1.5x (`CAPS` in `src/ds/text.tsx`). Text inside a ring stops at 1.2x (`TextCap`). When three things sit in a row, use `useBigText()` to make it two (and two, one) at large text. Do not set `numberOfLines={1}` on a label that can grow; two lines, or let it wrap.
 - Anything rising from the bottom edge pads itself by the bottom safe area (`ResultSheet`, `Sheet` and a `Screen` footer already do).
 
 ### Do not

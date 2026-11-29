@@ -7,7 +7,7 @@ import { View } from "react-native";
 import type { CheckpointSummary, ModuleDetail, ModuleStatus, SectionToc } from "@/api/contract";
 import { go } from "@/api/prefetch";
 import { keys, useModule } from "@/api/queries";
-import { Button, FieldProgress, Label, Screen, Stone, T, TabRow } from "@/ds";
+import { Button, FieldProgress, Label, Screen, Stone, T, TabRow, useBigText } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { Enter, StaggerList, Swap } from "@/motion";
@@ -35,10 +35,12 @@ type Tab = "read" | "do" | "about";
 /** The four steps as small stones in a row: a tick or an open ring, the step, where it stands. */
 function Steps({ st }: { st: ModuleStatus }) {
   const c = useTheme();
+  // Large text: one line each, so "Practised" never breaks inside the word.
+  const big = useBigText();
   return (
     <View testID="module-status" style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
       {moduleStatusLines(st).map((l) => (
-        <View key={l.label} accessible accessibilityLabel={`${l.label}: ${l.value}`} style={{ flexBasis: "47%", flexGrow: 1, backgroundColor: c.card, borderRadius: 18, paddingVertical: space[3], paddingHorizontal: space[3] + 2, flexDirection: "row", alignItems: "center", gap: space[2] + 2 }}>
+        <View key={l.label} accessible accessibilityLabel={`${l.label}: ${l.value}`} style={{ flexBasis: big ? "100%" : "47%", flexGrow: 1, backgroundColor: c.card, borderRadius: 18, paddingVertical: space[3], paddingHorizontal: space[3] + 2, flexDirection: "row", alignItems: "center", gap: space[2] + 2 }}>
           <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: l.done ? c.ink : "transparent", borderWidth: l.done ? 0 : 2, borderColor: c.fieldLine, alignItems: "center", justifyContent: "center" }}>{l.done ? <Check size={14} color={c.bg} strokeWidth={3} /> : null}</View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <T v="bodyStrong">{l.label}</T>

@@ -23,6 +23,8 @@ const stress = (STRESS ?? "").includes("stress");
 const fontM = /font(\d\d)/.exec(STRESS ?? "");
 const fontK = fontM ? Number(fontM[1]) / 10 : 1;
 const font13 = fontK > 1;
+// Try other caps without a rebuild: LAYOUT_CAPS="1.3:1.6,1.6:2" reads every 1.3 cap as 1.6 and every 1.6 cap as 2.
+const capMap = Object.fromEntries((process.env.LAYOUT_CAPS ?? "").split(",").filter(Boolean).map((x) => x.split(":").map(Number)).map(([a, b]) => [String(a), b]));
 const PORT = 9100 + Math.floor(Math.random() * 800);
 const types = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".png": "image/png", ".ttf": "font/ttf", ".json": "application/json", ".webp": "image/webp", ".svg": "image/svg+xml", ".jpg": "image/jpeg" };
 const server = http.createServer((req, res) => { const p = decodeURIComponent(req.url.split("?")[0]); let f = path.join(ROOT, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = fs.existsSync(f + ".html") ? f + ".html" : path.join(ROOT, "index.html"); res.setHeader("content-type", types[path.extname(f)] ?? "application/octet-stream"); fs.createReadStream(f).pipe(res); }).listen(PORT);
@@ -174,7 +176,7 @@ async function one([name, p, as, extra]) {
     await page.goto(`http://localhost:${PORT}${p}${p.includes("?") ? "&" : "?"}${q}`, { waitUntil: "load" });
     await page.waitForTimeout(3000);
     if (font13) {
-      await page.evaluate((K) => { const els = [...document.querySelectorAll("body *")].filter((el) => [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())); const sizes = els.map((el) => { const s = getComputedStyle(el); return [parseFloat(s.fontSize), parseFloat(s.lineHeight)]; }); els.forEach((el, i) => { const [f, l] = sizes[i]; const capEl = el.closest("[data-cap]"); const cap = capEl ? Number(capEl.getAttribute("data-cap")) || K : K; const k = Math.min(K, cap); el.style.fontSize = f * k + "px"; if (l) el.style.lineHeight = l * k + "px"; }); }, fontK);
+      await page.evaluate(([K, MAP]) => { const els = [...document.querySelectorAll("body *")].filter((el) => [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())); const sizes = els.map((el) => { const s = getComputedStyle(el); return [parseFloat(s.fontSize), parseFloat(s.lineHeight)]; }); els.forEach((el, i) => { const [f, l] = sizes[i]; const capEl = el.closest("[data-cap]"); const raw = capEl ? Number(capEl.getAttribute("data-cap")) || K : K; const cap = MAP[String(raw)] ?? raw; const k = Math.min(K, cap); el.style.fontSize = f * k + "px"; if (l) el.style.lineHeight = l * k + "px"; }); }, [fontK, capMap]);
       await page.waitForTimeout(400);
     }
     const top = await page.evaluate(inspect, "top");

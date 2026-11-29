@@ -3,6 +3,7 @@ import { View, type LayoutChangeEvent } from "react-native";
 import Animated, { useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 
+import { TextCap } from "@/ds/text";
 import { useTheme } from "@/theme";
 import { curves, dur } from "./tokens";
 
@@ -41,7 +42,8 @@ export function ProgressRing({ pct, size = 28, stroke = 4, color, track, delay =
         <Circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} stroke={track ?? c.cardLine} />
         <AnimatedCircle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" stroke={color ?? (c.dark ? c.primary : c.ink)} strokeDasharray={`${len}`} animatedProps={props} />
       </Svg>
-      {children}
+      {/* A ring is a fixed box: what is written inside it grows only a little with the phone's text size. */}
+      <TextCap.Provider value={1.2}>{children}</TextCap.Provider>
     </View>
   );
 }

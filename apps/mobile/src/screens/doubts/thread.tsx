@@ -75,7 +75,7 @@ function Reply({ r, thread, onThread }: { r: DoubtReply; thread: DoubtThread; on
       <View style={[{ backgroundColor: r.mine ? c.areas.learn.wash : c.card, borderRadius: layout.radius, paddingVertical: space[3], paddingHorizontal: space[4] }, r.mine ? { borderBottomRightRadius: 6 } : { borderBottomLeftRadius: 6 }]}>
         <T v="reading">{r.body}</T>
       </View>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: space[3], justifyContent: r.mine ? "flex-end" : "flex-start" }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space[3], justifyContent: r.mine ? "flex-end" : "flex-start" }}>
         <Press
           feel="none"
           scale={0.92}

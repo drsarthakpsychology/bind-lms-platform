@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Platform, Text, type TextProps } from "react-native";
+import { Platform, Text, useWindowDimensions, type TextProps } from "react-native";
 
 import { type as scale, useAreaName, useTheme, type Palette, type TypeName } from "@/theme";
 
@@ -56,7 +56,22 @@ export function glue(children: React.ReactNode): React.ReactNode {
 }
 
 /** How far each kind of text follows the phone's text size setting. */
-export const CAPS = { title: 1.3, body: 1.6, reading: 2 } as const;
+export const CAPS = { title: 1.5, body: 1.8, reading: 2 } as const;
+
+/**
+ * A lower limit for text inside a box that cannot grow (a ring, a round
+ * badge): `<TextCap.Provider value={1.2}>`. `ProgressRing` sets it for its centre.
+ */
+export const TextCap = React.createContext<number | null>(null);
+
+/**
+ * True when the phone's text size is set large (1.3x or more). Use it to give
+ * words more room: three things in a row become two, two become one. Never to
+ * hide or cut text.
+ */
+export function useBigText(): boolean {
+  return useWindowDimensions().fontScale >= 1.3;
+}
 
 export type TProps = TextProps & {
   /** One of the eight sizes. Default: body. */
@@ -68,9 +83,10 @@ export type TProps = TextProps & {
 };
 
 /**
- * All text in the app. Follows the phone's text size setting, up to 1.6x
- * (headings stop at 1.3x so a title cannot push the action off the screen;
+ * All text in the app. Follows the phone's text size setting, up to 1.8x
+ * (headings stop at 1.5x so a title cannot push the action off the screen;
  * long reading text, `v="reading"`, goes to 2x: it sits in a scrolling page).
+ * The numbers are `CAPS`; scripts/layout-check.mjs checks layouts at each.
  * Text wraps; it is never cut.
  */
 export function T({ v = "body", tone = "ink", num, center, style, maxFontSizeMultiplier, children, ...rest }: TProps) {
@@ -82,7 +98,9 @@ export function T({ v = "body", tone = "ink", num, center, style, maxFontSizeMul
   // Headings grow half as much, so a title never pushes the action off the screen.
   const k = reading ? (big ? 1 + (reading.scale - 1) / 2 : reading.scale) : 1;
   const sized = reading && (k !== 1 || reading.line !== 1) ? { fontSize: Math.round(base.fontSize * k), lineHeight: Math.round(base.lineHeight * k * (big ? 1 : reading.line)) } : null;
-  const cap = rest.allowFontScaling === false ? 1 : (maxFontSizeMultiplier ?? (big ? CAPS.title : v === "reading" ? CAPS.reading : CAPS.body));
+  const limit = React.useContext(TextCap);
+  const own = rest.allowFontScaling === false ? 1 : (maxFontSizeMultiplier ?? (big ? CAPS.title : v === "reading" ? CAPS.reading : CAPS.body));
+  const cap = limit ? Math.min(own, limit) : own;
   return (
     <Text
       accessibilityRole={v === "display" || v === "h1" || v === "h2" || v === "h3" ? "header" : undefined}
