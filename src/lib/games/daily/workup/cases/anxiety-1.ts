@@ -250,7 +250,7 @@ export const ANXIETY_1: Record<string, Src> = {
     ],
     g: [
       "fa:m:1:d:Father|mo:f:1:a:Mother, 72, worrier|br:m:2:a:Brother, depression|pt:f:2:p:Anita, 45|hu:m:2::Husband, 48|si:f:2::Sister, 40|so:m:3::Son, 14|da:f:3::Daughter, 10",
-      "fa+mo>br,pt,si;pt+hu>so,da",
+      "fa+mo>pt,br,si;pt+hu>so,da",
     ],
   },
 

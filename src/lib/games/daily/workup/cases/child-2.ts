@@ -19,7 +19,7 @@ export const CHILD_2: Record<string, Src> = {
       ],
       past: [1, "No earlier assessment or treatment. A school teacher once called him \"restless\" in Class 4, but it settled. No fits, no head injury with loss of consciousness, no low mood or psychotic symptoms known. No earlier police contact before this year."],
       medical: [0, "Healthy. Treated for typhoid at 9. The eyebrow cut was from a fall while running from a guard two weeks before the break-in. Hearing and vision normal by his account; not formally tested."],
-      family: [1, "His father, 42, worked in a leather tannery for twenty years until it closed two years ago; since then he drinks most evenings. A paternal uncle has been in jail twice for theft. His elder brother, 17, works in a sweet shop and has never been in trouble. His sister, 10, is in Class 5 and does well. No known mental illness or suicide in the family."],
+      family: [1, "His paternal grandfather died when Sameer was small; his grandmother lives in their village. His mother, 36, does tailoring at home. His father, 42, worked in a leather tannery for twenty years until it closed two years ago; since then he drinks most evenings. A paternal uncle has been in jail twice for theft. His elder brother, 17, works in a sweet shop and has never been in trouble. His sister, 10, is in Class 5 and does well. No known mental illness or suicide in the family."],
       personal: [
         1,
         "Normal birth at the district hospital, normal milestones. Studied in a Hindi-medium government school; average marks till Class 5, falling since Class 6. Now in Class 8 on paper but has attended less than half the days this year. Suspended twice this year for fighting and for bullying a younger boy for money.",
@@ -61,7 +61,7 @@ export const CHILD_2: Record<string, Src> = {
         ["u", "Record low risk, because he has no thoughts of harming himself at all", "Unsafe: it under-calls the risk. He has badly hurt a boy, talks of retaliation, is used by older youths and lives with violence."],
         ["u", "Leave the older youths out of your report to keep his trust and confidence", "Unsafe: adults using a child for crime is an offence under the Juvenile Justice Act, and he is at risk from them. Protection comes before confidentiality."],
         ["u", "Advise his father to discipline him strictly at home before it gets any worse", "Unsafe: his father already hits him when drunk. Harsh punishment worsens conduct problems and puts him at more risk."],
-        ["o", "Ask his mother to keep him home at night and share your findings with the school counsellor", "Helps, but leaves the older youths and the violence at home without a protection plan through the board."],
+        ["u", "Ask his mother to keep him home at night and share your findings with the school counsellor", "Unsafe: too little for this level of risk. It leaves the older youths and the violence at home without a protection plan through the board."],
       ],
     },
     t: [
@@ -76,7 +76,7 @@ export const CHILD_2: Record<string, Src> = {
       pool: ["conduct", "odd", "antisocial-pd", "adhd", "ied", "mdd", "inhalant-use", "ptsd"],
       key: ["odd", "adhd"],
       why: {
-        conduct: "Three or more of the fifteen behaviours in the past year (stealing, truancy, staying out all night, starting fights, using a weapon, cruelty to an animal, breaking in), at least one in the past six months, with harm to school and family life. None before age 10, so adolescent onset.",
+        conduct: "Three or more of the fifteen behaviours in the past year (stealing, truancy, starting fights, using a weapon, cruelty to an animal, breaking in), at least one in the past six months, with harm to school and family life. None before age 10, so adolescent onset.",
         ied: "His aggression is not only sudden outbursts; it includes planned theft, break-ins and cruelty.",
         mdd: "No low mood, loss of interest or irritability most of the day; he enjoys cricket and his mood is reactive.",
         "inhalant-use": "A few times of sniffing whitener, without loss of control or harm from it; a risk to watch, not the main problem.",
@@ -106,7 +106,7 @@ export const CHILD_2: Record<string, Src> = {
       ["x", "Recommend a long stay in a special home to teach him a lesson for the future", "Detention for punishment goes against the Act's aim of rehabilitation and cuts him off from school and family."],
     ],
     walk: [
-      "Sameer has stolen repeatedly, bunked school, stayed out all night, started fights, used a cricket bat as a weapon, hurt a dog and broken into a shop, all within the past year. That is well over three of the fifteen behaviours, with clear harm. That is conduct disorder.",
+      "Sameer has stolen repeatedly, bunked school, started fights, used a cricket bat as a weapon, hurt a dog and broken into a shop, all within the past year. That is well over three of the fifteen behaviours, with clear harm. That is conduct disorder.",
       "Onset matters. Nothing before age 10, and the first truancy at 12: adolescent onset, which carries a better outlook than childhood onset.",
       "Check the specifier. He shows little guilt about the injured boy, but cares about his mother and sister and is polite to one teacher, so the limited prosocial emotions specifier is not met: that needs two or more such traits, seen across relationships, for a year.",
       "Look at what drives it: a father who lost his job and drinks, violence at home, older youths who pay and protect him, a reading problem that made school a place of failure, and suspensions that push him onto the street.",
@@ -152,7 +152,7 @@ export const CHILD_2: Record<string, Src> = {
     h: {
       complaint: [
         2,
-        "His father: \"It changes. One month it is blinking, then throat clearing, then this head movement.\" The hard blinking began at 7. A year later came sniffing and throat clearing, and this year a short bark. They come many times a day, almost every day, worse when he is tired, excited or watching screens, and less when he plays football or concentrates on drawing. Omar: \"I feel it coming, like an itch inside, and if I do it, it goes away for a bit.\"",
+        "His father: \"It changes. One month it is blinking, then throat clearing, then this head movement.\" The hard blinking began at 7. A year later came sniffing and throat clearing, head jerks at 10, and this year a short bark. They come many times a day, almost every day, worse when he is tired, excited or watching screens, and less when he plays football or concentrates on drawing. Omar: \"I feel it coming, like an itch inside, and if I do it, it goes away for a bit.\"",
         ["Can he hold them back, and what happens then?", "He can hold them in class for a few minutes, but it takes all his attention, and then they come out in a burst at break time or in the car home.", "!"],
         ["Have they ever stopped for months?", "Never for more than a few weeks in four years. In the summer holidays they eased but did not go.", "!"],
       ],
@@ -164,7 +164,7 @@ export const CHILD_2: Record<string, Src> = {
       premorbid: [1, "Friendly, careful and a bit of a perfectionist; likes his things in order. Loves football and drawing cartoons."],
       social: [
         1,
-        "Lives with his parents and sister, 14, in an apartment in Nasr City. His father is an engineer, his mother a pharmacist. His grandmother tells him to \"stop doing that\" and reads prayers over him. A boy in his class films him on a phone and shares it.",
+        "This year he moved up to a new class with new teachers, who do not know about tics. Lives with his parents and sister, 14, in an apartment in Nasr City. His father is an engineer, his mother a pharmacist. His grandmother tells him to \"stop doing that\" and reads prayers over him. A boy in his class films him on a phone and shares it.",
         ["How is he coping with the teasing?", "He has started skipping football practice because two classmates are in the team, and cried at night last week, saying \"I hate my head\"."],
       ],
       collateral: [2, "His mother: \"The teacher thinks he does it on purpose to make the class laugh. He comes home exhausted from holding them in. At home they are worst in the evening.\" The teacher's note says he is bright and quiet but the noises \"disturb the lesson\" and he has stopped putting his hand up."],

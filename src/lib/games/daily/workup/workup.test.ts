@@ -3,6 +3,8 @@ import { diagnosisById } from "../../diagnoses";
 import { CASES } from "../cases";
 import { applyW, cleanWLog, hasWorkup, isWorkupLog, replayW, scoreW, startW, type WAction, type WorkupCase, type WProgress } from "./engine";
 import { buildWorkupView } from "./view";
+import { genogram } from "./build";
+import { genoLayout } from "./geno-layout";
 import { AREA_COST, FIVE_PS, FOLLOW_COST, HISTORY_AREAS, HISTORY_BUDGET, MSE_DOMAINS, RISK_AREAS, type Workup } from "./types";
 
 const DASH = /[\u2013\u2014]/;
@@ -271,5 +273,44 @@ describe("the work-up view keeps unopened text on the server", () => {
     expect(end.ddx!.answer!.id).toBe(c.answer);
     expect(end.debrief!.file.length).toBeGreaterThan(9);
     expect(end.debrief!.genogram.people.length).toBeGreaterThan(2);
+  });
+});
+
+describe("genograms with one parent", () => {
+  it("parses a one-parent link and hangs the child from that parent alone", () => {
+    const g = genogram("gm:f:0::Grandmother|fa:m:1::Father|mo:f:1::Mother|pt:f:2:p:Patient|br:m:1::Brother|ne:m:2::Nephew", "gm>fa;fa+mo>pt;br+>ne");
+    expect(g.links[0]).toEqual({ couple: ["gm", ""], kids: ["fa"] });
+    expect(g.links[2]).toEqual({ couple: ["br", ""], kids: ["ne"] });
+    const { pos, lines } = genoLayout(g.people, g.links);
+    for (const [link, parent, kid] of [[0, "gm", "fa"], [2, "br", "ne"]] as const) {
+      const seg = lines[link];
+      expect(seg.some((s) => s.kind === "couple"), "no couple line for a lone parent").toBe(false);
+      const down = seg.find((s) => s.kind === "down")!;
+      expect(down.x1).toBe(pos.get(parent)!.x);
+      expect(down.y1).toBeGreaterThan(pos.get(parent)!.y);
+      const child = seg.find((s) => s.kind === "child")!;
+      expect(child.x1).toBe(pos.get(kid)!.x);
+      expect(child.y2).toBeLessThan(pos.get(kid)!.y);
+    }
+    // A full couple still gets its couple line, with the children hanging from the midpoint.
+    const couple = lines[1];
+    const c = couple.find((s) => s.kind === "couple")!;
+    expect(couple.find((s) => s.kind === "down")!.x1).toBe((c.x1 + c.x2) / 2);
+  });
+
+  it("every case's links point down from a drawn parent to a younger generation", () => {
+    for (const c of WC) {
+      const { people, links } = c.workup.debrief.genogram;
+      const gen = new Map(people.map((p) => [p.id, p.gen]));
+      for (const l of links) {
+        const parents = l.couple.filter(Boolean);
+        expect(parents.length, `${c.id}: a link with no parent`).toBeGreaterThan(0);
+        for (const k of l.kids) for (const p of parents) expect(gen.get(k)!, `${c.id}: ${p} > ${k}`).toBeGreaterThan(gen.get(p)!);
+      }
+      const { lines } = genoLayout(people, links);
+      links.forEach((l, i) => {
+        if (l.kids.length) expect(lines[i].filter((s) => s.kind === "child"), c.id).toHaveLength(l.kids.length);
+      });
+    }
   });
 });

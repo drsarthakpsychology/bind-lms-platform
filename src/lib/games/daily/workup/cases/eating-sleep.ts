@@ -146,7 +146,7 @@ export const EATING_SLEEP: Record<string, Src> = {
         ["How much does her body shape and weight decide how she feels about herself?", "\"Completely. If I gain half a kilo, I'm worthless that day.\" She checks her stomach in the mirror after every meal.", "!"],
         ["Has her weight ever been very low, or has she ever been dizzy, had palpitations or fainted?", "Never very low. Last month she had palpitations and leg cramps after a night of vomiting and felt faint in class.", "!"],
       ],
-      past: [1, "At 15 she was teased about her weight and dieted strictly for a few months. No treatment. No self-harm."],
+      past: [1, "At 15 she was teased about her weight and dieted strictly for a few months. No treatment. No self-harm at that time."],
       medical: [2, "Tooth erosion, swollen glands below the ears, sore throat, irregular periods. Palpitations and cramps last month, when she felt faint in class; a college doctor found her potassium low and asked her to come back, but she did not."],
       family: [1, "Her father drinks heavily at weekends and becomes loud and critical. Her mother is anxious, diets often and comments on everyone's weight, including Sneha's at every visit home. An elder cousin was treated for depression. No eating disorders known, though her mother \"skips dinner whenever she has gained\"."],
       personal: [0, "Grew up in Nagpur, the elder of two children. Normal birth and milestones. A good student who danced in school competitions. Moved to Mumbai at 18 for a BMS course and is now in the second year, with average marks. Lives in a shared flat in Andheri with one roommate. Works evenings at a cafe, where leftover pastries are given to staff at closing time; most binges happen on those nights."],

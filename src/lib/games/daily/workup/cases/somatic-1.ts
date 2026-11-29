@@ -20,15 +20,15 @@ export const SOMATIC_1: Record<string, Src> = {
       past: [1, "No fits in childhood. At 16 she had \"fainting spells\" for a month during her Class 10 board year, which stopped on their own. No treatment then. No self-harm known. Never seen by a mental health professional."],
       medical: [
         2,
-        "No head injury, no fever before the attacks, no diabetes. A private doctor in town started an anti-fit tablet two weeks ago after the second attack; the attacks have not changed. Video EEG during last night's attack showed no epileptic activity. Prolactin twenty minutes after was normal.",
+        "No head injury, no fever before the attacks, no diabetes. A private doctor in town started an anti-fit tablet two weeks ago after the second attack; the attacks have not changed. This morning on the ward she had a typical attack during video EEG in the neurology unit, with no epileptic activity. Prolactin twenty minutes after was normal.",
       ],
       family: [1, "Father, 50, farms paddy and makhana; strict, with a short temper. Mother, 44, has \"weak nerves\" and headaches. A cousin has epilepsy, on treatment. No psychosis or suicide known in the family."],
-      personal: [1, "The second of four children. Normal birth and milestones. Passed Class 12 with good marks and wanted to do B.Sc nursing in Patna, but her father said the family could not send a girl so far. Since then she helps at home. Her engagement was fixed six weeks ago to a man of 31 from a village near Madhubani whom she has met once."],
+      personal: [1, "The second of four: a brother of 22, a sister of 16 and a brother of 12. Normal birth and milestones. Passed Class 12 last year with good marks and wanted to do B.Sc nursing in Patna, but her father said the family could not send a girl so far. Since then she helps at home. Her engagement was fixed six weeks ago to a man of 31 from a village near Madhubani whom she has met once."],
       substance: [0, "No alcohol, tobacco or other substances. No medicines except the anti-fit tablet."],
       premorbid: [1, "Quiet, obedient, hardworking, a good student who \"never argued\". Keeps her feelings to herself and talks only to her younger sister and this aunt."],
       social: [
         1,
-        "A joint family in a village near Darbhanga. Her aunt, her mother's younger sister, lives nearby and is close to her. The family has called an ojha (faith healer) twice, who beat a brass plate near her ear and tied a thread on her wrist. Neighbours have started saying she is \"possessed\" and the groom's family has heard.",
+        "A joint family in a village near Darbhanga. Her aunt, her mother's younger sister, lives nearby and is close to her. The family has called an ojha (faith healer) twice this month, who beat a brass plate near her ear and tied a thread on her wrist. Neighbours have started saying she is \"possessed\" and the groom's family has heard.",
         ["What does she want, and has she told anyone?", "Alone with you she says, \"Hum biyah nai karab, hum padhab\" (I won't marry, I want to study). She has told only her aunt. She is afraid her father will be angry and that the family's name will suffer if she refuses.", "!"],
       ],
       collateral: [2, "Her aunt: \"They happen when the family talks about the wedding. Never when she's alone. She is not pretending, she gets bruises on her arms from the floor. She was so happy when she passed Class 12. Since the engagement she does not eat properly and cries at night.\""],
@@ -53,10 +53,11 @@ export const SOMATIC_1: Record<string, Src> = {
       lv: "moderate",
       why: "Passive death wishes every night with pesticide at home and an unwanted marriage approaching. No plan or intent yet. Moderate: a safety plan with her now, and the psychiatrist today.",
       act: [
-        ["b", "Ask about her death wish alone, agree a safety plan, and tell the psychiatrist today", "Matches the risk: nightly death wishes, pesticide at home and a pressure she cannot escape. She is an adult, so the plan is made with her."],
-        ["u", "Record low risk, because the attacks are not real fits and pose no real danger to her", "Unsafe: it under-calls the risk. Functional attacks are real, and she has death wishes with pesticide at home."],
-        ["u", "Tell her father in front of her that she is refusing the marriage", "Unsafe: it breaks her confidence and may bring anger or pressure at home. She decides what is shared, with your support."],
-        ["o", "Ask her aunt to lock away the pesticide and stay close to her at home", "Helps, but it is not enough without a safety plan made with Pooja herself and the psychiatrist's view."],
+        ["b", "Ask about her death wishes alone, agree a safety plan that gets the pesticide out of the house, tell the psychiatrist today", "Matches the risk: nightly death wishes, pesticide at home and a pressure she cannot escape. She is an adult, so the plan is made with her."],
+        ["u", "Record low risk, because the attacks are not real fits and pose no real danger to her or to anyone else at home", "Unsafe: it under-calls the risk. Functional attacks are real, and she has death wishes with pesticide at home."],
+        ["u", "Tell her father, in front of her, that she is refusing the marriage he has arranged", "Unsafe: it breaks her confidence and may bring anger or pressure at home. She decides what is shared, with your support."],
+        ["u", "Ask her aunt to lock away the pesticide and stay close to her at home tonight", "Unsafe: too little for this level of risk. Removing the pesticide matters, but she needs a safety plan made with her and the psychiatrist's view today."],
+        ["u", "Tell the family she is pretending, so the attacks will stop once nobody at home or on the ward pays them any attention at all", "Unsafe: functional attacks are not deliberate, and blame adds to the pressure behind her death wishes."],
       ],
     },
     t: [
@@ -99,7 +100,7 @@ export const SOMATIC_1: Record<string, Src> = {
       ["x", "Advise the family to fix an early wedding date so the worry is over", "Increases the pressure behind both the attacks and the death wishes."],
     ],
     walk: [
-      "Pooja's attacks have positive signs of functional seizures: eyes tightly shut and resisting opening, side-to-side shaking, long duration, quick recovery, no tongue biting or incontinence, and a normal video EEG during a typical attack. That is functional neurological symptom disorder, with attacks.",
+      "Pooja's attacks have positive signs of functional seizures: eyes tightly shut and resisting opening, side-to-side shaking, long duration, quick recovery, no bite to the side of the tongue, and a normal video EEG during a typical attack. That is functional neurological symptom disorder, with attacks.",
       "The diagnosis rests on these signs, not on finding a stressor. The engagement explains why now, but even without it, the signs would carry the diagnosis.",
       "It is not factitious disorder or malingering: there is no sign she produces the attacks on purpose, and they hurt her rather than help her.",
       "Her low mood and nightly death wishes matter as much as the attacks. With pesticide at home and a marriage she does not want, the safety plan is urgent.",
@@ -114,7 +115,7 @@ export const SOMATIC_1: Record<string, Src> = {
     ],
     learn: [
       "Functional neurological symptom disorder: altered movement or sensation with signs incompatible with neurological disease, causing harm.",
-      "Signs of functional seizures: eyes shut, resisting eye opening, side-to-side movements, long duration, quick recovery, no tongue bite or incontinence.",
+      "Signs of functional seizures: eyes shut, resisting eye opening, side-to-side movements, long duration, quick recovery, no bite to the side of the tongue. Wetting can happen in either kind of attack.",
       "In ICD-11 this is dissociative neurological symptom disorder, with non-epileptic seizures.",
       "A video EEG during a typical attack is the best test.",
       "Explain it as real and treatable; then psychotherapy targets warning signs and stressors.",
@@ -125,7 +126,8 @@ export const SOMATIC_1: Record<string, Src> = {
       ["Six weeks ago", "Engagement fixed"],
       ["This month", "Four attacks; faith healer"],
       ["Two weeks ago", "Anti-fit tablet started"],
-      ["Last night", "Twenty-minute attack; video EEG normal"],
+      ["Last night", "Twenty-minute attack at home; admitted"],
+      ["Today", "Typical attack on video EEG; no epileptic activity"],
     ],
     g: [
       "fa:m:1::Father, 50, farmer|mo:f:1:a:Mother, 44, weak nerves|au:f:1::Aunt, mother's sister|b1:m:2::Brother, 22|pt:f:2:p:Pooja, 19|si:f:2::Sister, 16|b2:m:2::Brother, 12",
@@ -229,7 +231,7 @@ export const SOMATIC_1: Record<string, Src> = {
       ["x", "Tell him to stop worrying as he is perfectly healthy", "Dismissive; he already knows and cannot stop."],
     ],
     walk: [
-      "Wei Ming has been preoccupied with having a brain tumour for a year, with no real symptoms, high health anxiety, daily checking and long hours of reading. Tests bring only brief relief. That is illness anxiety disorder, care-seeking type.",
+      "Wei Ming has been preoccupied with having a brain tumour for a year, with no significant body symptoms, high health anxiety, daily checking and long hours of reading. Tests bring only brief relief. That is illness anxiety disorder, care-seeking type.",
       "The key difference from somatic symptom disorder is the symptoms: he has none to speak of. When distressing body symptoms are central, think somatic symptom disorder.",
       "It is not delusional: he agrees the worry may be excessive.",
       "What keeps it going is the cycle of checking and reassurance. Treatment breaks the cycle rather than adding more tests.",
@@ -239,7 +241,7 @@ export const SOMATIC_1: Record<string, Src> = {
     ],
     err: [
       "Ordering more scans to reassure him.",
-      "Calling it somatic symptom disorder when there are no real symptoms.",
+      "Calling it somatic symptom disorder when there are no significant body symptoms.",
       "Dismissing him as healthy and discharging him.",
       "Missing the family's part in the reassurance cycle.",
       "Arguing about the odds of a tumour; facts help for a day, then the doubt returns.",
@@ -414,7 +416,7 @@ export const SOMATIC_1: Record<string, Src> = {
       past: [1, "Anxiety in her teens, with some panic attacks at 17 before her Class 12 exams; these stopped after a few months. During those attacks she sometimes felt briefly unreal, for minutes only. No depression, no self-harm. No previous treatment."],
       medical: [1, "Healthy. No seizures, no head injury, no migraine. Normal EEG and bloods arranged by the college doctor. No medicines."],
       family: [1, "Her mother has anxiety. Her father, 58, had bypass surgery nine months ago and is recovering. No psychosis in the family."],
-      personal: [0, "Grew up in Tolichowki, Hyderabad, the elder of two sisters. Normal birth and milestones. Good at school and debating. B.Com from a women's college, now in the final year of an MBA, with good marks until this year. Hopes to work in finance. Not married; her family has begun to talk about proposals, which she wants to delay until she has a job."],
+      personal: [0, "Grew up in Tolichowki, Hyderabad, the elder of two sisters; her sister is 19. Normal birth and milestones. Good at school and debating. B.Com from a women's college, now in the final year of an MBA, with good marks until this year. Hopes to work in finance. Not married; her family has begun to talk about proposals, which she wants to delay until she has a job."],
       substance: [
         1,
         "No alcohol, cannabis or drugs, ever. Two cups of tea a day.",
@@ -551,7 +553,7 @@ export const SOMATIC_1: Record<string, Src> = {
         ["Any blackouts, fits, heavy drinking or sleeping tablets?", "His wife says none. He drinks only at weddings. No sleeping tablets.", "!"],
       ],
       family: [1, "His wife says his father had \"tension\" after a loss in business. No dementia, epilepsy or suicide known."],
-      personal: [0, "From his wife: Sunil, 35, the elder of two brothers, a B.Com graduate who started a small plastic bottle unit in Hingna, Nagpur, at 27 with a bank loan and his father's savings. Married for nine years, an arranged marriage that is close; two children, 8 and 5. The business did well until a large buyer stopped paying last year."],
+      personal: [0, "From his wife: Sunil, 35, the elder of two brothers, a B.Com graduate who started a small plastic bottle unit in Hingna, Nagpur, at 27 with a bank loan and his father's savings. Married for nine years, an arranged marriage that is close; a son of 8 and a daughter of 5. The business did well until a large buyer stopped paying last year."],
       substance: [0, "No regular alcohol, tobacco or drugs."],
       premorbid: [1, "From his wife: responsible, proud, \"keeps everything inside\", never asks for help. A good son who sends money to his parents, and the one relatives come to when they need advice."],
       social: [
@@ -581,10 +583,10 @@ export const SOMATIC_1: Record<string, Src> = {
       lv: "high",
       why: "A farewell note, crushing debt and threats, and memories that may return with sudden despair. High: keep him safe in hospital and ask about suicide as memories return.",
       act: [
-        ["b", "Keep him on the ward, ask about suicide as memories return, tell the psychiatrist", "A farewell note and crushing debt make this high risk; risk peaks as memories return."],
+        ["b", "Keep him on the ward under close watch, ask about suicide as memories return, tell the psychiatrist", "A farewell note and crushing debt make this high risk; risk peaks as memories return."],
         ["u", "Send him home to Nagpur by train as soon as his family is found", "Unsafe: he would travel alone towards the lenders and the despair he fled."],
         ["u", "Record low risk because he has no suicidal thoughts right now", "Unsafe: it under-calls the risk. His farewell note and debt matter more than today's calm."],
-        ["u", "Tell him about the debts and the note straight away, to bring his memory back faster", "Unsafe: forcing memories can bring sudden despair; let them return with support."],
+        ["u", "Tell him about the debts and the note straight away, to bring his memory back faster and get him home", "Unsafe: forcing memories can bring sudden despair; let them return with support."],
       ],
     },
     t: [
@@ -599,7 +601,7 @@ export const SOMATIC_1: Record<string, Src> = {
       key: ["delirium", "malingering"],
       why: {
         "dissociative-amnesia": "Inability to recall important personal information, here his whole identity, after severe stress, beyond ordinary forgetting, with travel (fugue), not due to a substance or neurological cause.",
-        malingering: "Possible to consider with debts, but there is no sign he gains from it, and memories return gradually and with distress.",
+        malingering: "Possible to consider with debts, but there is no sign he gains from it; he is distressed, and his wife says he has never gone anywhere without telling her.",
         "tbi-ncd": "No head injury, normal CT, and new learning is intact.",
         korsakoff: "No heavy drinking, and he can learn new things; Korsakoff damages new learning.",
         alzheimers: "He forgot who he is but learns new things and keeps his skills. In dementia, new learning goes first and identity is lost only very late.",
@@ -615,7 +617,7 @@ export const SOMATIC_1: Record<string, Src> = {
       "pp Shame about the debt",
       "pt A loving wife and children",
       "pt Normal brain and blood tests",
-      "pt Memories starting to return",
+      "pt Tearful at his wife's face, a sign the memories are near",
     ],
     p: [
       ["c", "Keep him safe in hospital and ask about suicide as memories return", "Risk peaks when the memories come back."],
@@ -629,9 +631,9 @@ export const SOMATIC_1: Record<string, Src> = {
     walk: [
       "Sunil lost his identity and recent memories after travelling from Nagpur to Mumbai, following a business collapse and threats from lenders. His new learning and skills are intact, and all tests are normal. That is dissociative amnesia with dissociative fugue.",
       "Neurological amnesia damages new learning and spares identity until very late. Here it is the reverse: identity lost, new learning intact.",
-      "Transient global amnesia also keeps a person's identity; only dissociative amnesia takes it.",
+      "Transient global amnesia also keeps a person's identity; and it blocks new learning during the attack.",
       "The risk is high: a farewell note, debt and threats. As memories return, so may the despair.",
-      "Think about what the amnesia did for him. He fled an unbearable situation, and his mind closed off what he could not face. That is not a choice and not faking; there is no sign he gains anything, and his memories return slowly with distress.",
+      "Think about what the amnesia did for him. He fled an unbearable situation, and his mind closed off what he could not face. That is not a choice and not faking; there is no sign he gains anything, and he is tearful and puzzled, not calculating.",
       "Your part includes the family. His wife and children are still facing the lenders. Linking them with legal aid and a police complaint about the threats reduces the danger he returns to.",
     ],
     err: [
@@ -655,11 +657,10 @@ export const SOMATIC_1: Record<string, Src> = {
       ["Last week", "Lenders shout at his children"],
       ["Two days ago", "Leaves a note, buys a ticket to Mumbai"],
       ["Today", "Found at Mumbai Central; CT normal"],
-      ["Over the next days", "Memories return in pieces, with low mood"],
     ],
     g: [
-      "fa:m:1:a:Father, \"tension\" after a business loss|mo:f:1::Mother|pt:m:2:p:Sunil, 35|wi:f:2::Wife|s1:m:3::Son, 8|d1:f:3::Daughter, 5",
-      "fa+mo>pt;pt+wi>s1,d1",
+      "fa:m:1:a:Father, \"tension\" after a business loss|mo:f:1::Mother|pt:m:2:p:Sunil, 35|yb:m:2::Younger brother|wi:f:2::Wife|s1:m:3::Son, 8|d1:f:3::Daughter, 5",
+      "fa+mo>pt,yb;pt+wi>s1,d1",
     ],
   },
 };

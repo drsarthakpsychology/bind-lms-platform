@@ -312,7 +312,7 @@ export const SLEEP_1: Record<string, Src> = {
         ["b", "Make the bedroom safe and refer to the sleep team", "Prevents injury while treatment starts."],
         ["u", "Record low risk because he is gentle when awake", "Unsafe: it under-calls the risk. He has already injured his wife."],
         ["u", "Advise his wife to wake him by shaking him during episodes", "She may be hit; safer to call his name from a distance."],
-        ["o", "Advise his wife to sleep in another room", "Protects her, but he still needs a safe bed."],
+        ["u", "Advise his wife to sleep in another room", "Unsafe: too little for this level of risk. It protects her but leaves him falling onto sharp furniture; the bedroom needs making safe."],
       ],
     },
     t: [
@@ -337,7 +337,7 @@ export const SLEEP_1: Record<string, Src> = {
       "pr Two years of dream enactment, injuring his wife",
       "pd Age 66",
       "pd A father with Parkinson's disease",
-      "pd Loss of smell and constipation for some years, early body signs that often come with it",
+      "pd Loss of smell and constipation for some years, early body signs that often go with this sleep disorder",
       "pc A stressful year of poor sleep while caring for his brother, when episodes became more frequent",
       "pp An unsafe bedroom",
       "pp Shame, which delayed help",

@@ -147,7 +147,7 @@ export const CHILD_1: Record<string, Src> = {
       ],
       past: [1, "No previous assessments. No seizures. No illness around the time of losing words."],
       medical: [2, "Full-term birth, cried at once. No jaundice needing treatment. Hearing test normal on both sides. Growth normal. Sleeps poorly, waking at 2 a.m. for two hours most nights."],
-      family: [1, "A paternal uncle \"spoke late and kept to himself\" and never married; he works as an accountant and is very fixed in his habits. No known autism, intellectual disability or epilepsy in the family. Parents are not related to each other. His father's elder brother, 37, and his wife share the house; their son, 6, Yuvan's older cousin, developed normally."],
+      family: [1, "His father's younger brother \"spoke late and kept to himself\" and never married; he works as an accountant and is very fixed in his habits. No known autism, intellectual disability or epilepsy in the family. Parents are not related to each other. His father's elder brother, 37, and his wife share the house; their son, 6, Yuvan's older cousin, developed normally."],
       personal: [
         2,
         "Sat at 6 months, walked at 13 months. Babbled at 9 months, first words at 15 months, then lost them at 18 months.",
@@ -155,7 +155,7 @@ export const CHILD_1: Record<string, Src> = {
       ],
       substance: [0, "Not applicable at his age. Mother took no alcohol or tobacco in pregnancy; took folic acid."],
       premorbid: [0, "Described as a calm, \"easy\" baby who rarely cried and was happy alone in his cradle."],
-      social: [1, "Lives in a joint family with parents, grandparents and an older cousin. Relatives blame his mother for \"too much mobile\"; he watches cartoons on the phone for three hours a day. His father works in Dharwad and comes home at weekends."],
+      social: [1, "Lives in a joint family with parents, grandparents, his father's elder brother and his wife, and their son, his older cousin. Relatives blame his mother for \"too much mobile\"; he watches cartoons on the phone for three hours a day. His father works in Dharwad and comes home at weekends."],
       collateral: [2, "His grandmother: \"He plays alone for hours. At 18 months he stopped saying the few words he had. He doesn't come to me for a hug unless he wants food. In our time we said boys talk late, but this is different.\""],
     },
     m: {

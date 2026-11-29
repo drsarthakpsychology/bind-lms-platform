@@ -304,7 +304,7 @@ export const NEURO_1: Record<string, Src> = {
         ["b", "Alert every doctor to his drug sensitivity; plan falls safety", "Prevents a dangerous repeat and reduces falls and injury."],
         ["u", "Record low risk because he is calm and well today", "Unsafe: it under-calls the risk. Falls and drug reactions are real dangers."],
         ["u", "Suggest the antipsychotic be restarted at a smaller dose for the hallucinations", "Dangerous in this condition, and not your decision."],
-        ["o", "Advise his wife to sleep in another room for now", "May protect her, but needs a fuller safety plan."],
+        ["u", "Advise his wife to sleep in another room for now", "Unsafe: too little for this level of risk. It may protect her, but his falls and drug sensitivity still need a plan."],
       ],
     },
     t: [

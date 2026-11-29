@@ -7,6 +7,7 @@
  */
 import * as React from "react";
 import { C, E, L, Label, Pg, R, Sheet, wrap } from "@/components/sketch/ink";
+import { GENO, genoLayout } from "@/lib/games/daily/workup/geno-layout";
 import type { GenoLink, GenoPerson } from "@/lib/games/daily/workup/types";
 
 const TL_W = 360;
@@ -34,22 +35,11 @@ export function CaseTimeline({ items, name }: { items: { when: string; what: str
   );
 }
 
-const COL = 128;
-const ROW = 132;
-const S = 34;
+const { COL, S } = GENO;
 
 /** People in rows by generation; couples joined by a line, children hanging from the couple's midpoint. */
 export function Genogram({ people, links, name }: { people: GenoPerson[]; links: GenoLink[]; name: string }) {
-  const gens = [...new Set(people.map((p) => p.gen))].sort();
-  const byGen = gens.map((g) => people.filter((p) => p.gen === g));
-  const most = Math.max(...byGen.map((r) => r.length));
-  const w = Math.max(TL_W, most * COL + 24);
-  const pos = new Map<string, { x: number; y: number }>();
-  byGen.forEach((row, gi) => {
-    const left = (w - row.length * COL) / 2 + COL / 2;
-    row.forEach((p, i) => pos.set(p.id, { x: left + i * COL, y: 40 + gi * ROW }));
-  });
-  const h = 40 + (gens.length - 1) * ROW + 84;
+  const { w, h, pos, lines: segs } = genoLayout(people, links);
   const sym = (p: GenoPerson) => {
     const at = pos.get(p.id)!;
     const stroke = p.patient ? C.blue : C.ink;
@@ -77,29 +67,13 @@ export function Genogram({ people, links, name }: { people: GenoPerson[]; links:
       </g>
     );
   };
-  const lines = links.map((l, i) => {
-    const a = pos.get(l.couple[0]);
-    const b = l.couple[1] ? pos.get(l.couple[1]) : undefined;
-    const kids = l.kids.map((k) => pos.get(k)).filter((x): x is { x: number; y: number } => !!x);
-    const top = a && b ? { x: (a.x + b.x) / 2, y: a.y } : a ?? b;
-    if (!top) return null;
-    const drop = kids.length ? kids[0].y - ROW / 2 + 6 : top.y;
-    const xs = [top.x, ...kids.map((k) => k.x)];
-    return (
-      <g key={i}>
-        {a && b ? <L k={`gc-${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} sw={1.6} /> : null}
-        {kids.length ? (
-          <>
-            <L k={`gv-${i}`} x1={top.x} y1={top.y} x2={top.x} y2={drop} sw={1.4} />
-            <L k={`gh-${i}`} x1={Math.min(...xs)} y1={drop} x2={Math.max(...xs)} y2={drop} sw={1.4} />
-            {kids.map((k, j) => (
-              <L key={j} k={`gk-${i}-${j}`} x1={k.x} y1={drop} x2={k.x} y2={k.y - S / 2} sw={1.4} />
-            ))}
-          </>
-        ) : null}
-      </g>
-    );
-  });
+  const lines = segs.map((seg, i) => (
+    <g key={i}>
+      {seg.map((x, j) => (
+        <L key={j} k={`g${x.kind[0]}-${i}-${j}`} x1={x.x1} y1={x.y1} x2={x.x2} y2={x.y2} sw={x.kind === "couple" ? 1.6 : 1.4} />
+      ))}
+    </g>
+  ));
   const described = people.map((p) => `${p.label}${p.patient ? " (the patient)" : ""}${p.dead ? ", died" : ""}${p.affected ? ", with a relevant illness" : ""}`).join("; ");
   return (
     <div className="space-y-2">
