@@ -48,7 +48,7 @@ export const CHILD_1: Record<string, Src> = {
       n: "Well cared for.",
       v: "Frequent injuries from impulsive climbing and running; slapped at home when he breaks things.",
       lv: "low",
-      why: "No thoughts of self-harm and no intent to hurt others. Injuries from impulsivity and harsh discipline at home are worth addressing in the plan.",
+      why: "No thoughts of self-harm and no intent to hurt others. Injuries from impulsivity and harsh discipline need a plan. Ask how often and how hard he is hit; any mark or injury from discipline makes this a child protection concern, to be raised with your supervisor.",
       act: [
         ["b", "Record low risk and plan for injuries and discipline", "Matches the risk and does not miss the injuries or the slapping."],
         ["o", "Record low risk and move straight on to the rating scales", "True, but misses the injuries and harsh discipline."],
@@ -147,7 +147,7 @@ export const CHILD_1: Record<string, Src> = {
       ],
       past: [1, "No previous assessments. No seizures. No illness around the time of losing words."],
       medical: [2, "Full-term birth, cried at once. No jaundice needing treatment. Hearing test normal on both sides. Growth normal. Sleeps poorly, waking at 2 a.m. for two hours most nights."],
-      family: [1, "A paternal uncle \"spoke late and kept to himself\" and never married; he works as an accountant and is very fixed in his habits. No known autism, intellectual disability or epilepsy in the family. Parents are not related to each other. His older cousin, 6, developed normally."],
+      family: [1, "A paternal uncle \"spoke late and kept to himself\" and never married; he works as an accountant and is very fixed in his habits. No known autism, intellectual disability or epilepsy in the family. Parents are not related to each other. His father's elder brother, 37, and his wife share the house; their son, 6, Yuvan's older cousin, developed normally."],
       personal: [
         2,
         "Sat at 6 months, walked at 13 months. Babbled at 9 months, first words at 15 months, then lost them at 18 months.",
@@ -181,11 +181,11 @@ export const CHILD_1: Record<string, Src> = {
         ["b", "Plan home safety: gate locks, supervision, an ID band", "Wandering is a leading danger for young autistic children."],
         ["u", "Record low risk because he is only three years old", "Unsafe: it under-calls the risk. He has walked out of the gate twice."],
         ["u", "Tell the family to keep him on a leash outdoors", "Undignified and not a plan; supervision and secure gates work better."],
-        ["o", "Ask the older cousin to keep watch on him while playing", "Helps, but a child cannot be responsible for his safety."],
+        ["u", "Ask the older cousin to keep watch on him while playing", "Unsafe: too little for this level of risk. A six-year-old cannot keep him safe; adults must supervise and the gate must be locked."],
       ],
     },
     t: [
-      ["scale", "Autism screen (M-CHAT-R/F) and a structured play assessment (ADOS-2)", "High risk on screen; in the autism range on assessment.", 2, "Structured observation is the core of diagnosis."],
+      ["scale", "Autism assessment: structured play observation (ADOS-2) and an autism rating scale (ISAA or CARS-2)", "In the autism range.", 2, "Structured observation is the core of diagnosis."],
       ["other", "Formal hearing test", "Normal on both sides.", 2, "Hearing loss must be ruled out in any speech delay."],
       ["scale", "Developmental assessment", "Global delay in language and social areas; motor near normal.", 1, "Shows his profile and any intellectual disability."],
       ["imaging", "MRI brain", "Not done.", 0, "No seizures or neurological signs; not needed."],
@@ -219,6 +219,8 @@ export const CHILD_1: Record<string, Src> = {
       ["c", "Home safety plan for wandering", "Wandering is a real danger at his age."],
       ["o", "Reduce phone time and add shared, playful routines", "More shared play helps social communication."],
       ["o", "Link the family with a parent support group nearby", "Parents learn and feel less alone."],
+      ["o", "A calm bedtime routine, and ask the paediatrician about his night waking", "Broken sleep wears out the family and worsens daytime behaviour."],
+      ["o", "Tell the family about the disability certificate (UDID) for therapy and school support when the team advises", "Autism is a listed disability under the RPwD Act; the certificate opens support."],
       ["x", "Tell the family he will talk on his own if they wait", "Waiting delays help at the age it works best."],
       ["x", "Blame the mother's phone use for causing his autism", "Screen time does not cause autism; blame harms the family."],
     ],
@@ -253,8 +255,8 @@ export const CHILD_1: Record<string, Src> = {
       ["Today", "Developmental clinic"],
     ],
     g: [
-      "gf:m:0::Grandfather|gm:f:0::Grandmother|fa:m:1::Father, 33|un:m:1:a:Uncle, spoke late, kept to himself|mo:f:1::Mother, 28|pt:m:2:p:Yuvan, 3",
-      "gf+gm>fa,un;fa+mo>pt",
+      "gf:m:0::Grandfather|gm:f:0::Grandmother|fa:m:1::Father, 33|un:m:1:a:Uncle, spoke late, kept to himself|eu:m:1::Father's elder brother, 37|ea:f:1::His wife|mo:f:1::Mother, 28|pt:m:2:p:Yuvan, 3|co:m:2::Cousin, 6",
+      "gf+gm>eu,fa,un;eu+ea>co;fa+mo>pt",
     ],
   },
   "dc-048": {
@@ -278,7 +280,7 @@ export const CHILD_1: Record<string, Src> = {
       personal: [
         1,
         "Normal birth and milestones. Spoke her first words at 11 months and sentences by 2 years, in Khasi. Learning English at school.",
-        ["How does she play and relate with children she knows well?", "She plays pretend games with her cousins, takes turns, shares jokes and comforts her little brother when he cries. No unusual interests or routines.", "!"],
+        ["How does she play and relate with children she knows well?", "She plays pretend games with her cousins, takes turns, shares jokes and comforts her little cousin when he cries. No unusual interests or routines.", "!"],
       ],
       substance: [0, "Not applicable at her age. No medicines."],
       premorbid: [1, "A lively, imaginative, affectionate girl at home who loves drawing and singing church songs with her grandmother, but cautious and watchful with new people."],

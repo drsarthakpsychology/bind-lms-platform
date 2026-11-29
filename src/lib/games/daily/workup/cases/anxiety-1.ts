@@ -20,7 +20,7 @@ export const ANXIETY_1: Record<string, Src> = {
       past: [1, "No previous mental health treatment. He remembers \"exam nerves\" in Class 12 with a fast heart, nothing more. No depression, no self-harm."],
       medical: [
         2,
-        "Fit, no known illness. All cardiac tests normal three times, including echo and treadmill test. Thyroid normal.",
+        "Fit, no known illness. All cardiac tests normal three times, including echo and treadmill test. Thyroid normal. Blood sugar normal.",
         ["Any caffeine, energy drinks, inhalers, slimming pills or decongestants?", "He drank three to four energy drinks a day during night shifts until the first attack; now none. Tea twice a day. No other medicines.", "!"],
       ],
       family: [1, "His father, 58, had a heart attack at 52 and had a stent placed, which Imran witnessed in the hospital. His mother is \"a worrier\" and takes a tablet for \"nerves\". No suicide in the family."],
@@ -54,7 +54,7 @@ export const ANXIETY_1: Record<string, Src> = {
       why: "No suicidal thinking, no harm to others, functioning maintained. The risks are to his work, money and quality of life, not to safety.",
       act: [
         ["b", "Record low risk and move on to treating the attacks", "Matches the risk and moves to the real work: understanding and treating the attacks."],
-        ["o", "Advise him to go to emergency each time to be safe", "Repeated emergency visits reassure briefly but keep the fear going."],
+        ["u", "Advise him to go to emergency each time to be safe", "Unsafe for his recovery: three full heart work-ups are normal, and each emergency visit relieves him briefly but teaches him the attacks are dangerous, so the fear grows."],
         ["u", "Tell him plainly that there is nothing wrong with him", "He has a real, treatable condition; dismissing it drives more doctor shopping."],
         ["u", "Ask the cardiologist for more heart tests to reassure him", "Three normal work-ups are enough. More tests feed the checking."],
       ],
@@ -64,7 +64,7 @@ export const ANXIETY_1: Record<string, Src> = {
       ["other", "Panic diary for two weeks: time, place, symptoms, thoughts", "Four attacks, two in crowded places, two at rest; each with the thought \"my heart will stop\".", 2, "Shows the pattern and the catastrophic thought that CBT will target."],
       ["lab", "Thyroid and blood sugar", "Normal on three visits.", 1, "Already done; no need to repeat."],
       ["lab", "Repeat ECG and echo", "Not repeated.", 0, "Three normal work-ups. Repeating keeps the cycle of checking going."],
-      ["scale", "Agoraphobia questionnaire", "Mild avoidance of crowded trains and lifts.", 1, "Shows how far avoidance has spread, which matters for the second diagnosis."],
+      ["scale", "Agoraphobia questionnaire", "Mild avoidance of crowded trains and lifts.", 1, "Shows how far avoidance has spread; if it reaches more places, agoraphobia is added."],
     ],
     d: {
       pool: ["panic", "gad", "illness-anxiety", "agoraphobia", "specific-phobia", "anxiety-medical", "substance-anxiety", "somatic-symptom"],
@@ -146,12 +146,12 @@ export const ANXIETY_1: Record<string, Src> = {
       past: [1, "As a teenager she was called \"tension-prone\" and had stomach upsets before every exam. After her son's birth she worried constantly about his breathing at night and checked on him many times, but saw no one and it eased by his first birthday. No previous treatment, no admissions, no self-harm. She once tried yoga classes, which helped, but stopped when the class moved further away."],
       medical: [1, "Mildly high blood pressure, on one tablet. Thyroid normal. Two coffees a day. No other medicines."],
       family: [1, "Her mother is \"always worried\" and takes a sleeping tablet. Her brother had depression. No suicide."],
-      personal: [0, "Grew up in Ludhiana, the elder of two children in a joint family; her father ran a hardware shop. Normal birth and milestones, a good student who was \"always prepared a week early\". B.A. from a women's college, then four years as a bank clerk. Married at 23 in an arranged marriage, moved to Canada at 27 when her husband found work. She could not get her banking experience recognised and has been a homemaker since. Two children, 14 and 10, both doing well at school."],
+      personal: [0, "Grew up in Ludhiana, the eldest of three children in a joint family; her father ran a hardware shop. Normal birth and milestones, a good student who was \"always prepared a week early\". B.A. from a women's college, then four years as a bank clerk. Married at 23 in an arranged marriage, moved to Canada at 27 when her husband found work. She could not get her banking experience recognised and has been a homemaker since. Two children, 14 and 10, both doing well at school."],
       substance: [1, "No alcohol, no smoking. Two cups of coffee and three of tea a day.", ["Does she take anything to help her sleep?", "An antihistamine tablet from the pharmacy most nights for three months; she worries about that too."]],
       premorbid: [1, "Careful, responsible, the family planner. Likes everything ready ahead of time. No rituals."],
       social: [
         2,
-        "Her husband works long hours as a truck dispatcher. She has few friends here; her support is phone calls to her sister in India. Her mother's health worries her greatly. Money is tight with the mortgage.",
+        "Her husband works long hours as a truck dispatcher. She has few friends here; her support is daily phone calls to her younger sister in India. Her mother's health worries her greatly. Money is tight with the mortgage.",
         ["Has anything changed in the last year?", "Her mother had a fall last winter; Anita could not travel because of money and visas. The worry \"spread to everything\" after that.", "!"],
       ],
       collateral: [2, "Her husband on the phone: \"She's always been a worrier, but in the last year she calls me five times a day to check I'm safe. She doesn't sleep. She gets angry over small things and then cries.\" He says she checks the children's school portal every hour and has asked him three times this month whether they can afford the mortgage, though nothing has changed.", ["Has he ever seen her have sudden attacks of terror, or seem low and hopeless for weeks?", "\"No attacks like that. She is tired, not hopeless. She still laughs with the kids and loves having people over.\""]],
@@ -249,8 +249,8 @@ export const ANXIETY_1: Record<string, Src> = {
       ["Today", "Assessment"],
     ],
     g: [
-      "fa:m:1:d:Father|mo:f:1:a:Mother, 72, worrier|br:m:2:a:Brother, depression|pt:f:2:p:Anita, 45|hu:m:2::Husband, 48|so:m:3::Son, 14|da:f:3::Daughter, 10",
-      "fa+mo>br,pt;pt+hu>so,da",
+      "fa:m:1:d:Father|mo:f:1:a:Mother, 72, worrier|br:m:2:a:Brother, depression|pt:f:2:p:Anita, 45|hu:m:2::Husband, 48|si:f:2::Sister, 40|so:m:3::Son, 14|da:f:3::Daughter, 10",
+      "fa+mo>br,pt,si;pt+hu>so,da",
     ],
   },
 
@@ -403,7 +403,7 @@ export const ANXIETY_1: Record<string, Src> = {
       premorbid: [1, "A cheerful, chatty child, \"a little clingy\" as a toddler but happy at school until this spring. She loved going to her nani's house for sleepovers in Kanpur and would stay there for a week without fuss. She likes drawing, stories about animals and helping her grandmother in the kitchen."],
       social: [
         2,
-        "This spring the family moved from Kanpur to Lucknow, and her father took a job in Dubai. He left six weeks ago. She sleeps in her mother's bed now. Her grandmother lives with them.",
+        "This spring the family moved from Kanpur to Lucknow, and her father took a job in Dubai. He left six weeks ago. She sleeps in her mother's bed now. Her father's mother lives with them.",
         ["How was her father's leaving handled?", "He left early one morning while she slept, to avoid tears. She woke up and he was gone.", "!"],
       ],
       collateral: [2, "Her teacher, in a note: \"Once her mother leaves she's tearful for an hour, asks if mummy is coming back. Then she gets on well with other girls and works well.\" Her grandmother adds that on mornings Aisha stays home, she follows her mother from room to room and wants to know where she is going even when she goes to the shop downstairs.", ["How does the mother respond on bad mornings?", "She usually gives in after the crying, because she feels guilty about the move and the father leaving. She says, \"What can I do, the child is alone without her Abbu.\""]],
@@ -501,8 +501,8 @@ export const ANXIETY_1: Record<string, Src> = {
       ["Today", "Referred by the paediatrician"],
     ],
     g: [
-      "gm:f:0::Grandmother, lives with them|fa:m:1::Father, 36, working in Dubai|mo:f:1:a:Mother, 32, anxiety|pt:f:2:p:Aisha, 8|br:m:2::Brother, 4",
-      "fa+mo>pt,br",
+      "gm:f:0::Paternal grandmother, lives with them|fa:m:1::Father, 36, working in Dubai|mo:f:1:a:Mother, 32, anxiety|pt:f:2:p:Aisha, 8|br:m:2::Brother, 4",
+      "gm>fa;fa+mo>pt,br",
     ],
   },
 };
