@@ -114,15 +114,15 @@ export const QUESTIONS: PrepQuestion[] = [
   ps("st-r6-020", "spss-output", 2,
     "A paper reports: 'chi-square(1, N = 80) = 5.33, p = .021, phi = .26.'",
     "What does this tell you?",
-    ["A link between two categories, small to medium in size", "A difference between two means, large in size", "A correlation of .26 between two scores", "No link, since phi is below .30"], 0,
+    ["A link between categories, small to medium", "A difference between two means, large in size", "A correlation of .26 between two scores", "No link, since phi is below .30"], 0,
     "Chi-square with df 1 is a 2 by 2 table of counts. p = .021 says the link is unlikely by chance, and phi = .26 sits between small (.10) and medium (.30). It is not about means, which would use t. Phi is not a Pearson correlation between two scores. A phi below .30 is still a link, just not a medium one.",
     { ref: R }),
 
   // ── errors, power and p values ──────────────────────────────────────────
   vis(mcq("st-r6-021", "hypothesis-testing", 1,
     "A trial concludes that a new app reduces anxiety, but in truth it has no effect. What has happened?",
-    ["A Type II error", "A correct rejection", "A Type I error", "Low power"], 2,
-    "Rejecting a null hypothesis that is true is a Type I error, a false positive, with probability alpha. A Type II error is the reverse: missing a real effect. A correct rejection would need the effect to be real. Low power raises Type II errors, not Type I.",
+    ["A Type II error", "A correct decision", "A Type I error", "Low power"], 2,
+    "Rejecting a null hypothesis that is true is a Type I error, a false positive, with probability alpha. A Type II error is the reverse: missing a real effect. A correct decision would need the effect to be real. Low power raises Type II errors, not Type I.",
     { ref: R }), V.errors),
   vis(st("st-r6-022", "hypothesis-testing", 3,
     "With the sample size fixed, which statements are true?",

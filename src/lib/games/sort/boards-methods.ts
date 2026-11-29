@@ -112,12 +112,12 @@ export const BOARDS_METHODS: SortBoard[] = [
         it("A new anxiety scale correlates .70 with an older anxiety scale", "High correlation with another measure of the same construct."),
         it("Two different methods of rating empathy agree strongly", "Same trait, different methods, high agreement: the convergent part of a multitrait multimethod matrix."),
         it("Self-rated and spouse-rated extraversion correlate highly", "Different sources measuring one trait converge."),
-        it("A new stress scale rises with cortisol and with a stress diary", "Scores move with other indicators of the same construct."),
+        it("A new stress scale correlates highly with an older stress scale and a stress diary", "Scores move with other measures of the same construct."),
       ] },
       { dx: "discriminant-validity", label: "Discriminant validity", threshold: null, items: [
         it("A new anxiety scale correlates only .10 with a vocabulary test", "Low correlation with an unrelated construct shows the scale is not measuring something else."),
         it("A creativity test barely relates to IQ in the same students", "Separating creativity from general ability."),
-        it("A social anxiety scale shows little link with height or age", "Weak links with constructs it should not track."),
+        it("A social anxiety scale shows little link with maths ability", "Weak links with constructs it should not track."),
         it("A memory test score shows little link with the person's mood that day", "Weak links with a construct it should not track show it measures memory, not mood."),
       ] },
     ],
@@ -141,7 +141,7 @@ export const BOARDS_METHODS: SortBoard[] = [
       ] },
       { dx: "parallel-forms", label: "Parallel forms", threshold: null, items: [
         it("Form A and Form B, with matched items, given to the same group", "Two equivalent versions show whether the item sample matters."),
-        it("Useful when a test must be repeated without practice effects", "A new but equal form avoids remembered answers."),
+        it("Useful when a test must be repeated with fewer practice effects", "A new but equal form avoids remembered answers."),
         it("Hard part: writing two forms with the same mean and spread", "Building truly equivalent forms is the main cost."),
         it("Also called alternate or equivalent forms reliability", "Other names for the same method."),
       ] },
