@@ -41,6 +41,8 @@ import { ScenarioGame } from "@/components/learn/clinic-games";
 import { TermsGame } from "@/components/learn/terms-game";
 import { Detective } from "@/components/learn/detective";
 import { TestRunner } from "@/components/study/interactive";
+import { fakeScenarioActions } from "@/lib/learn/scenario-play-fake";
+import { SCENARIOS } from "@/lib/learn/scenarios";
 
 const flush = () =>
   act(async () => {
@@ -112,13 +114,14 @@ describe("how-to in real games", () => {
     render(
       <>
         <ActivityTip id="what-would-you-do" label="How it works" steps={["Read what the patient says, then pick your response."]} />
-        <ScenarioGame serverState={null} save={save} />
+        <ScenarioGame serverState={null} save={save} {...fakeScenarioActions(() => SCENARIOS.slice(0, 5))} />
       </>,
     );
     await flush();
     expect(screen.getByText("Read what the patient says, then pick your response.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(screen.queryByText("Read what the patient says, then pick your response.")).not.toBeInTheDocument();
+    await flush();
 
     const before = document.body.textContent;
     const sheet = openSheet();
