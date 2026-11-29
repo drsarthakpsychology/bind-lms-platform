@@ -129,7 +129,7 @@ export const RICH_E: Scenario[] = [
           ["p", "Say it is a skin problem only and leave the treatment to the dermatologist", "The sores keep reopening.", "Treating only the skin misses the behaviour behind it."],
           ["h", "Tell her firmly to stop picking, and to wear gloves at all times", "She tries, fails, and feels more ashamed.", "Without help, she cannot simply stop, and shame makes it worse."],
           ["a", "Ask her to keep a diary of when she picks, and see her again next month", "The diary shows night-time picking, but nothing else changes.", "Self-monitoring is the first step of habit reversal, but she needs the rest of the treatment too."],
-          ["p", "Tell her mother that the picking is a sign of something deeper that you need to uncover first", "Her mother worries and pushes her to talk.", "Exploring stress may help, but habit reversal is the proven first step."],
+          ["p", "Tell her mother that the picking is a sign of something deeper that you need to uncover first", "Her mother worries and pushes her to talk.", "Talking to her mother without Rekha's agreement breaks her trust, and habit reversal is the proven first step."],
         ],
       },
     ],
@@ -155,10 +155,10 @@ export const RICH_E: Scenario[] = [
           "The best choice explains it honestly, risks included, and involves her in the decision.",
         ],
         choices: [
-          ["b", "Explain modern ECT under anaesthesia, its benefits and risks like memory effects, and ask her", "They understand. She consents and improves.", "Honest information, risks included, lets her make an informed choice with the consultant."],
+          ["b", "With the consultant, explain modern ECT under anaesthesia, its benefits and risks like memory effects, and ask her", "They understand. She consents and improves.", "Honest information, risks included, lets her make an informed choice with the consultant."],
           ["h", "Agree that it can be frightening, and that the films are quite close to how it really is done", "They refuse out of fear.", "Film images of ECT are false and frightening."],
-          ["p", "Tell them it is completely safe with no side effects at all, so they can stop worrying", "She has memory gaps afterwards and feels misled.", "Not true. Memory effects should be explained."],
-          ["p", "Tell the son that as the eldest he can sign the consent form for his mother on her behalf today", "She is left out of a decision about her own body.", "She can understand, so her own informed consent is needed."],
+          ["p", "Tell them it is completely safe with no side effects at all, so they can all stop worrying about it", "She has memory gaps afterwards and feels misled.", "Not true. Memory effects should be explained."],
+          ["p", "Tell the son that as the eldest he can sign the consent form for his mother on her behalf today, to save her the stress", "She is left out of a decision about her own body.", "She can understand, so her own informed consent is needed."],
           ["a", "Answer the son's question briefly, and ask the consultant to explain the details to them all", "The consultant explains, and she asks good questions.", "The consultant leads on consent; making sure she is in the room and part of it is your part too."],
         ],
       },
@@ -227,7 +227,7 @@ export const RICH_E: Scenario[] = [
     concept: "Health anxiety after normal tests",
     point: "In health anxiety, more tests and repeated reassurance feed the fear. Offer CBT, keep the medical team on board, and explain how anxiety causes real symptoms.",
     errors: ["Ordering more tests.", "Relying on reassurance.", "Dismissing the symptoms as imaginary."],
-    debrief: "His brother's sudden death is the obvious trigger, and it is grief as well as fear. Pulse checking and repeated tests keep the anxiety alive. CBT helps him notice those habits, test his fears, and drop the checking. The cardiologist's agreement matters, so that he does not get mixed messages. His grief and his mood are worth asking about too.",
+    debrief: "His brother's sudden death is the obvious trigger, and it is grief as well as fear. Pulse checking and repeated tests keep the anxiety alive. CBT helps him notice those habits, test his fears, and drop the checking. The cardiologist's agreement matters, so that he does not get mixed messages. His grief and his mood are worth asking about too. New or different chest pain still needs a doctor.",
   }),
 
   rich("wy-c008", {
@@ -257,7 +257,7 @@ export const RICH_E: Scenario[] = [
     concept: "Responding to a recent sexual assault",
     point: "Believe the survivor, check safety and injuries, and explain her options (a medical check, emergency contraception, reporting, support) so that she can choose. Never blame or pressure.",
     errors: ["Victim-blaming questions.", "Pressuring her to report.", "Advising her to forget it."],
-    debrief: "After an assault, the first words decide whether she keeps talking: it is not her fault, and you believe her. Then practical safety: injuries, a medical check (hospitals must give free care to survivors), emergency contraception and tests, and her options about reporting, explained clearly so that she decides. Her self-blame and lack of sleep need follow-up, and ask gently about thoughts of harming herself.",
+    debrief: "After an assault, the first words decide whether she keeps talking: it is not her fault, and you believe her. Then practical safety: injuries, a medical check (every hospital, government or private, must treat survivors free of charge; the hospital informs the police, but whether she makes a complaint is her choice), emergency contraception and tests, and her options about reporting, explained clearly so that she decides. Her self-blame and lack of sleep need follow-up, and ask gently about thoughts of harming herself.",
   }),
 
   rich("wy-f058", {
@@ -324,7 +324,7 @@ export const RICH_E: Scenario[] = [
   rich("wy-t015", {
     setting: "You are a psychology trainee on an inpatient unit in Hyderabad, at the team's weekly review.",
     present: "The consultant, the registrar, a nurse and you, discussing Mr Rao, 50, a bus conductor.",
-    history: "He has had depression for a year. He has tried two antidepressants, each for eight weeks at the right dose, without benefit. His thyroid has never been tested. He was admitted a week ago.",
+    history: "He has had depression for a year. He has tried two antidepressants, each for eight weeks at the right dose, without benefit. His thyroid has never been tested. He was admitted two days ago.",
     collateral: "His wife told you yesterday that he drinks 'a quarter bottle most nights' and hides it from the doctors.",
     observed: "He is slowed and tearful. On the ward he shakes in the mornings and sweats a lot.",
     culture: "He is ashamed of his drinking and fears losing his job if it is known.",
@@ -337,10 +337,10 @@ export const RICH_E: Scenario[] = [
           "The best choice shares the alcohol history and asks for a review of these first.",
         ],
         choices: [
-          ["b", "Share what his wife said about drinking, and ask that alcohol, thyroid and adherence are reviewed", "He has hidden alcohol use. Treating it, and checking the thyroid, helps.", "Hidden alcohol use and untested physical causes are common reasons treatment seems to fail."],
+          ["b", "Share what his wife said about drinking and his morning shakes, and ask for alcohol, thyroid and adherence reviews", "He has hidden alcohol use. Treating it, and checking the thyroid, helps.", "Hidden alcohol use and untested physical causes are common reasons treatment seems to fail."],
           ["p", "Agree to add another medicine, since the depression is severe and he needs help now, not later", "The third medicine also fails.", "Possible later, but the diagnosis, alcohol and adherence should be checked first."],
-          ["h", "Tell him that some people just never get better from depression", "He feels hopeless and stops attending.", "It is untrue; many people respond to later steps."],
-          ["a", "Mention that his morning shaking and sweating on the ward may need a medical look from the doctor", "The doctor checks him, and asks about alcohol.", "Good observation; saying what his wife told you makes the picture clear."],
+          ["h", "Tell him gently that some people just never get better from depression, so he should accept it", "He feels hopeless and stops attending.", "It is untrue; many people respond to later steps."],
+          ["a", "Mention to the doctor that his morning shaking and sweating on the ward may need a medical look before any other change", "The doctor checks him, and asks about alcohol.", "Good observation; saying what his wife told you makes the picture clear."],
           ["p", "Keep his wife's account private, since he has not told the doctors about the drinking himself", "The team keeps treating the wrong problem.", "Information that changes his treatment needs to reach the team, ideally with his agreement."],
         ],
       },
@@ -371,7 +371,7 @@ export const RICH_E: Scenario[] = [
           ["b", "Explain the phases, and begin with safety and stabilisation before processing", "She stabilises and progresses.", "Phased care builds the skills she needs, so processing does not overwhelm her."],
           ["h", "Start detailed trauma exposure today, since the trauma is the root of all her difficulties", "She is overwhelmed and cuts that night.", "Starting with exposure, before she can manage distress, may overwhelm her."],
           ["p", "Focus only on her moods and leave the trauma out of therapy altogether", "Her moods steady a little, but the flashbacks go on.", "Focusing only on moods misses the trauma."],
-          ["a", "Agree to start, but teach her a grounding skill first to use if she drifts", "She uses it twice, and the session is hard but safe.", "Grounding helps, but one skill is not full stabilisation for complex trauma."],
+          ["p", "Agree to start, but teach her a grounding skill first to use if she drifts", "She uses it twice, and the session is hard but safe.", "Grounding helps, but one skill is not enough stabilisation before trauma work, given her recent self-harm."],
           ["p", "Tell her she is not ready for any trauma work and may never be", "She feels hopeless.", "Readiness can be built. Saying 'never' takes away hope."],
         ],
       },
@@ -473,7 +473,7 @@ export const RICH_E: Scenario[] = [
           "The best choice explains both sets of risks and decides with her and her doctors.",
         ],
         choices: [
-          ["b", "Explain the risks of untreated depression and of treatment, and decide with her doctors", "She chooses therapy and close review with the psychiatrist.", "Shared decisions balance both sets of risks, and she stays in control."],
+          ["b", "Explain that untreated depression has risks too, and set up a talk with her doctors on medicine", "She chooses therapy and close review with the psychiatrist.", "Shared decisions balance both sets of risks, and she stays in control."],
           ["h", "Tell her to avoid all treatment until the baby is born, since that is the safest option", "Her depression deepens over the months.", "Untreated depression also harms mother and baby."],
           ["h", "Tell her that antidepressants are completely safe in pregnancy and that she should restart hers", "She restarts without the psychiatrist's review.", "Not accurate, and medicine decisions are for the psychiatrist with her."],
           ["a", "Offer CBT now, and ask the psychiatrist to discuss medicine options with her this week", "She starts CBT and sees the psychiatrist.", "Good plan; explaining the risks of untreated depression helps her weigh it."],
@@ -503,9 +503,9 @@ export const RICH_E: Scenario[] = [
           "The best choice tests attention first, then orientation and memory.",
         ],
         choices: [
-          ["b", "Start with attention, such as the months backwards, then orientation and memory", "She cannot do the months backwards. Poor attention points to delirium.", "Memory tests are unreliable when attention is poor. Testing attention first shows the delirium."],
+          ["b", "Test attention first, such as the months backwards, then orientation and memory, and tell the doctor", "She cannot do the months backwards. Poor attention points to delirium.", "Memory tests are unreliable when attention is poor. Testing attention first shows the delirium."],
           ["h", "Ask her only for the Prime Minister's name and record the answer", "One question tells you very little.", "One question cannot assess cognition and may reflect education, not illness."],
-          ["p", "Do a full memory test straight away, starting with recall of a long address and five words", "She fails, and the note says 'dementia'.", "Memory tests are unreliable if attention is poor. Check attention first."],
+          ["p", "Do a full memory test straight away, starting with recall of a long address and five words, then report the score", "She fails, and the note says 'dementia'.", "Memory tests are unreliable if attention is poor. Check attention first."],
           ["a", "Ask her daughter how she was a week ago, then begin with simple orientation questions", "The history shows a sudden change; she is unsure of the date.", "The history is vital; testing attention first would show why she is muddled."],
           ["p", "Suggest the memory clinic as the family asks, and test her there in a month", "The delirium is missed on the ward.", "A sudden change in hospital is delirium until proven otherwise."],
         ],
@@ -537,8 +537,8 @@ export const RICH_E: Scenario[] = [
           ["b", "Ask about suicide directly, have the tablets removed, stay with him and call the psychiatrist", "He has a plan for tonight. Support and a same-day review reduce the risk.", "A plan and means at hand mean high risk. Asking, removing means and staying with him are what keep him safe."],
           ["h", "Tell him not to think like that, because cancer is very treatable nowadays", "He goes quiet with his plan unspoken.", "Reassurance about treatment does not check risk, and here it is not true."],
           ["h", "Change the subject to the details of his chemotherapy plan and the next scans", "He feels his despair is not welcome.", "Skipping to treatment details ignores his despair and the risk."],
-          ["p", "Listen, then leave him to rest and come back when his wife returns", "He is alone with the tablets.", "Leaving a high-risk person alone with means is dangerous."],
-          ["a", "Ask him gently what he fears most about the illness, then ask whether he is thinking of suicide", "He talks about his father, then says yes, tonight.", "A kind way in, as long as the direct question and action follow at once."],
+          ["h", "Listen, then leave him to rest and come back when his wife returns", "He is alone with the tablets.", "Leaving a person with a plan alone with the means is dangerous. Stay with him and get help now."],
+          ["a", "Ask gently what he fears most, then ask about suicide, keeping the tablets well out of his reach", "He talks about his father, then says yes, tonight. You stay and call the psychiatrist.", "A kind way in, as long as the direct question, removing the tablets and getting help follow at once."],
         ],
       },
     ],
@@ -595,7 +595,7 @@ export const RICH_E: Scenario[] = [
           "The best choice assesses capacity for this decision, including whether depression is distorting it.",
         ],
         choices: [
-          ["b", "Assess capacity for this decision, and check whether depression is shaping her reasons", "She has capacity, and her mood is stable. Her choice stands.", "Capacity is decision-specific. A diagnosis alone does not remove it, but its effect on the decision is checked."],
+          ["b", "Assess capacity for this decision, and check whether depression is shaping her reasons", "She has capacity, and her depression is not driving the choice. Her choice stands.", "Capacity is decision-specific. A diagnosis alone does not remove it, but its effect on the decision is checked."],
           ["h", "Say she lacks capacity because she has a long history of depression", "She is operated on against her will.", "A diagnosis does not decide capacity."],
           ["p", "Say she has capacity because she is calm and polite throughout the conversation", "No one tests her understanding.", "A calm manner is not the test of capacity."],
           ["a", "Ask the psychiatrist to assess her capacity today, and share her clear account with them", "The psychiatrist confirms capacity and checks her mood.", "Right to involve the psychiatrist; your own careful questions help that assessment."],
@@ -606,7 +606,7 @@ export const RICH_E: Scenario[] = [
     concept: "Capacity is decision-specific",
     point: "A mental illness does not by itself remove capacity. Assess the specific decision, and check whether symptoms such as hopelessness are distorting it.",
     errors: ["Using a diagnosis to decide capacity.", "Using a calm manner as the test.", "Waiting for a relative to decide."],
-    debrief: "The surgeon wants a shortcut, but capacity is about this decision, not her history. Mrs Kulkarni understands the risk, has weighed it, and has made a will. That suggests capacity. Depression could still distort her reasons ('not wanting to be a burden'), so the psychiatrist checks her mood now. If she is not depressed and still refuses, her choice stands, and the team supports her with honest information and pain relief.",
+    debrief: "The surgeon wants a shortcut, but capacity is about this decision, not her history. Mrs Kulkarni understands the risk, has weighed it, and has made a will. That suggests capacity, but in someone with depression who says she does not want to be a burden, a will is also a reason to ask gently about hopelessness and thoughts of suicide. Depression could still distort her reasons ('not wanting to be a burden'), so the psychiatrist checks her mood now. If she is not depressed and still refuses, her choice stands, and the team supports her with honest information and pain relief.",
   }),
 
   rich("wy-c009", {
