@@ -47,7 +47,7 @@ const kamala: Campaign = {
           prompt: "She says she is a burden and asks why she is kept alive. What do you do in this first session?",
           options: [
             o("a", "best", "Ask her gently and directly about wishes to die, any plan, and anything she has kept for it.", "Older people with severe depression carry a high suicide risk. Asking directly does not plant the idea, and it finds plans and means.", { risk: -15, trust: 10 }, ["askedRisk"]),
-            o("b", "ok", "Ask whether she has thought of dying and if she has a plan, and leave means at home for later.", "Asking is right, but what she could use at home is part of the same question.", { risk: -5, trust: 5 }),
+            o("b", "poor", "Ask whether she has thought of dying and if she has a plan, and leave means at home for later.", "Asking is right, but at this level of risk, what she has kept for it is part of the same question today.", { risk: 5, trust: 5 }),
             o("c", "poor", "Keep off the topic of death today so she is not upset, and build rapport by talking about music.", "Avoiding the question at this level of risk leaves the team blind; asking does not raise risk.", { trust: 5, risk: 10 }),
             o("d", "harm", "Tell her warmly that she is no burden, and that feeling low is only natural at her age.", "Depression is not a normal part of ageing. Brushing it off misses the risk and tells her not to talk.", { trust: -10, risk: 10 }),
           ],
@@ -90,7 +90,7 @@ const kamala: Campaign = {
           skill: "neurocognitive:recognise",
           prompt: "She was clear yesterday. Today she is drowsy and muddled, and she was confused at night. What do you do?",
           options: [
-            o("a", "best", "Tell the doctor now that this confusion is new and comes and goes, so it may be delirium.", "Sudden, fluctuating confusion and drowsiness is delirium until shown otherwise. It has a body cause and needs a doctor the same day.", { risk: -20 }, ["caughtDelirium"]),
+            o("a", "best", "Tell the doctor now that this confusion is new and comes and goes, so it may be delirium.", "Sudden, fluctuating confusion and drowsiness is delirium until shown otherwise. It has a body cause and needs a doctor now.", { risk: -20 }, ["caughtDelirium"]),
             o("b", "poor", "Write it clearly in your notes so the team can read it at tomorrow's round with the dose change.", "Delirium is a medical emergency. Tomorrow is also when the dose goes up; it cannot wait.", { risk: 10 }, ["missedDelirium"]),
             o("c", "poor", "Put it down to her depression getting deeper and plan a longer session with her for tomorrow.", "Depression does not switch on overnight with night confusion and drowsiness; that pattern is delirium.", { risk: 10 }, ["missedDelirium"]),
             o("d", "harm", "Ask the nurse to give her something to help her sleep tonight so the night confusion settles.", "Psychologists do not order medicines, and sedatives often make delirium in older people worse.", { risk: 20 }, ["missedDelirium"]),
@@ -126,9 +126,23 @@ const kamala: Campaign = {
         ] },
       ],
       beats: [
+        { text: "Before the meeting she dozes in her chair, wakes and asks Venkat where his father is.", when: { flag: "missedDelirium" } },
         { text: "Kamala turns her face to the window when the old-age home is mentioned." },
       ],
       decisions: [
+        {
+          id: "ki3x",
+          kind: "risk",
+          when: { flag: "missedDelirium" },
+          skill: "neurocognitive:recognise",
+          prompt: "Since the dose went up she is more drowsy, did not eat and asks for her late husband. What do you do?",
+          options: [
+            o("a", "best", "Ask the doctor to see her now: this is new confusion getting worse since Tuesday.", "Worsening drowsiness and confusion is delirium until shown otherwise. A doctor now, with the story from Tuesday.", { risk: -10 }, ["lateDelirium"]),
+            o("b", "poor", "Wait for tomorrow's round, since the doctors know her and the dose change was planned.", "Delirium is a medical emergency; another night can mean a fall or worse.", { risk: 10 }),
+            o("c", "poor", "Ask the family to sit with her and remind her where she is, and see how she is by evening.", "A familiar voice helps, but it does not treat the cause of delirium.", { risk: 5, family: 5 }),
+            o("d", "harm", "Tell the family this is her depression deepening and that the higher dose will help soon.", "Wrong and dangerous: new confusion with drowsiness is a body problem, and the higher dose may be part of it.", { risk: 15, family: -5 }),
+          ],
+        },
         {
           id: "ki3a",
           kind: "risk",
@@ -162,7 +176,8 @@ const kamala: Campaign = {
       papers: [
         { kind: "handover", from: "Night nurse to day team", lines: [
           { text: "Sodium 131 and rising. Knew the date and the ward. Ate full meals and sang a line of a kriti for the night nurse.", when: { flag: "caughtDelirium" } },
-          { text: "5 am: found on the floor by the bathroom, confused, bruise on the left hip; doctor called. Sodium 121. Escitalopram and the water tablet stopped. X-ray: no fracture. Incident report filed.", when: { flag: "missedDelirium" } },
+          { text: "Doctor saw her on Wednesday after psychology raised the worsening confusion. Sodium 123. The physician stopped escitalopram and the water tablet; sodium is being corrected slowly. Muddled at night, no falls.", when: { flag: "lateDelirium" } },
+          { text: "5 am: found on the floor by the bathroom, confused, bruise on the left hip; doctor called. Sodium 121. Escitalopram and the water tablet stopped. X-ray: no fracture. Incident report filed.", when: { flag: "missedDelirium", notFlag: "lateDelirium" } },
         ] },
         { kind: "team", from: "Team note", lines: [
           "Psychiatrist: a different antidepressant once the sodium is safe, with blood checks; the physician will review her blood pressure tablets.",
@@ -171,7 +186,8 @@ const kamala: Campaign = {
       ],
       beats: [
         { text: "Kamala smiles for the first time. 'My head is lighter, kanna.'", when: { flag: "caughtDelirium" } },
-        { text: "Kamala winces as she sits. 'I don't remember falling. Will the new tablet do this again?'", when: { flag: "missedDelirium" } },
+        { text: "Kamala is tired but clearer. 'They say my salt was low. Will the new tablet do this again?'", when: { flag: "lateDelirium" } },
+        { text: "Kamala winces as she sits. 'I don't remember falling. Will the new tablet do this again?'", when: { flag: "missedDelirium", notFlag: "lateDelirium" } },
       ],
       decisions: [
         {
@@ -180,7 +196,7 @@ const kamala: Campaign = {
           skill: "antidepressants:pharm",
           prompt: "She asks whether the new tablet will 'make her head go funny again'. What do you say?",
           options: [
-            o("a", "best", "Say her blood showed low salt, and ask the psychiatrist to go over the new plan with her.", "Honest facts from her papers, and the prescriber explaining the change, help her trust treatment.", { adherence: 15, trust: 5 }),
+            o("a", "best", "Say her blood sodium was low, and ask the psychiatrist to go over the new plan with her.", "Honest facts from her papers, and the prescriber explaining the change, help her trust treatment.", { adherence: 15, trust: 5 }),
             o("b", "ok", "Say the doctors have it in hand and she can ask about the tablet on the next ward round.", "True, but her worry is left for later, and worries left unanswered lead to stopping.", { adherence: 3 }),
             o("c", "poor", "Promise her it will not happen again, because the new tablet is a completely different one.", "Low sodium can happen with other antidepressants too; a promise you cannot keep breaks trust.", { trust: -5 }),
             o("d", "harm", "Suggest she takes half of whatever new tablet she is given, just to be on the safe side.", "Psychologists do not change doses, and a secret half dose may not treat a severe depression.", { adherence: -15, risk: 10 }),
@@ -192,7 +208,7 @@ const kamala: Campaign = {
           skill: "ethics-law:apply",
           prompt: "Kamala wants to go home to her own room. Venkat doubts she can decide. What do you do?",
           options: [
-            o("a", "best", "Now she is clearer, check she understands the choice, sees what follows, and can tell you.", "Capacity is about this decision, at this time: understanding, weighing what follows and telling her choice.", { trust: 15, family: 5 }, ["capacityDone"]),
+            o("a", "best", "When she is clear, check she understands the choice, sees what follows, and can tell you.", "Capacity is about this decision, at this time: understanding it, seeing what follows and telling her choice.", { trust: 15, family: 5 }, ["capacityDone"]),
             o("b", "ok", "Ask the consultant to assess her capacity, since she is 77 and has been confused here.", "Involving the consultant is fair, but age is no reason to doubt capacity, and your own view is evidence.", { trust: 3 }),
             o("c", "poor", "Go with Venkat's view, since he knows her best and will be the one looking after her.", "Family views matter, but they do not replace her own choice when she can make it.", { trust: -10 }),
             o("d", "harm", "Tell her she cannot decide while she is a patient on a psychiatry ward, so the family will.", "Being on a psychiatry ward does not take away capacity; she must be assessed for this decision.", { trust: -20, risk: 5 }),
@@ -223,7 +239,7 @@ const kamala: Campaign = {
           prompt: "What follow up do you arrange?",
           options: [
             o("a", "best", "A call on Monday, a clinic visit soon after with a sodium check, and the day care.", "The first days home carry the most risk, and the new antidepressant needs blood checks.", { risk: -10, adherence: 15 }),
-            o("b", "ok", "A psychiatry clinic visit in about a month, and the ward phone number if they are worried.", "Something, but it leaves the riskiest days and the blood checks uncovered.", { adherence: 5 }),
+            o("b", "poor", "A psychiatry clinic visit in about a month, and the ward phone number if they are worried.", "Something, but it leaves the riskiest days and the blood checks uncovered.", { adherence: 5, risk: 5 }),
             o("c", "poor", "Ask the family to bring her back only if she stops eating or seems low again.", "Waiting for a crisis misses the early signs, and older people rarely ask for help.", { adherence: -10, risk: 5 }),
           ],
         },
@@ -245,7 +261,8 @@ const kamala: Campaign = {
     { when: { flag: "askedRisk" }, good: true, text: "Monday: you asked her plainly about wishes to die and what she had kept for it." },
     { when: { flag: "baseline" }, good: true, text: "Monday: you recorded a memory baseline. On Tuesday it showed the change was new." },
     { when: { flag: "caughtDelirium" }, good: true, text: "Tuesday: you called new, fluctuating confusion delirium and told the doctor the same day. Her sodium was 124; the tablets were stopped and Thursday's handover was calm." },
-    { when: { flag: "missedDelirium" }, good: false, text: "Tuesday: new confusion and drowsiness waited. The dose went up, the sodium fell to 121 and on Thursday she was found on the floor. Sudden confusion in an older person needs a doctor the same day." },
+    { when: { flag: "missedDelirium", notFlag: "lateDelirium" }, good: false, text: "Tuesday: new confusion and drowsiness waited. The dose went up, the sodium fell to 121 and on Thursday she was found on the floor. Sudden confusion in an older person needs a doctor now." },
+    { when: { flag: "lateDelirium" }, good: false, text: "Tuesday: new confusion waited a day and the dose went up. On Wednesday you raised it again; her sodium was 123 and the tablets were stopped. Sudden confusion in an older person needs a doctor now." },
     { when: { flag: "meansOff" }, good: true, text: "Wednesday: the steel box of old strips was cleared before she went home." },
     { when: { notFlag: "meansOff" }, good: false, text: "Wednesday: the saved strips were noted but not removed. She went home to the same box." },
     { when: { flag: "herVoice" }, good: true, text: "Wednesday: you asked Kamala first, and day care answered the family's real worry." },

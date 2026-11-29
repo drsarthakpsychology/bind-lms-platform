@@ -3,7 +3,7 @@ import { CAMPAIGNS_I } from "./campaigns-i";
 import { CAMPAIGNS_J } from "./campaigns-j";
 import { campaignById, CAMPAIGNS } from "./campaigns";
 import { papersInBeats, sceneOf } from "./deal";
-import { choose, currentDecision, startState, visiblePapers, weekReview, type WardState } from "./engine";
+import { choose, currentDecision, startState, visibleBeats, visiblePapers, weekReview, type WardState } from "./engine";
 
 const pick = (id: string, choiceFor: (decision: string, os: { id: string; q: string }[]) => string): WardState => {
   const c = campaignById(id)!;
@@ -46,12 +46,27 @@ describe("Ward Week sets I and J: five-day stays", () => {
   });
   it("new confusion left for the round on Tuesday ends in a fall on Thursday", () => {
     const c = campaignById("wk-kamala")!;
-    const missed = pick("wk-kamala", (d, os) => (d === "ki2a" ? q("poor")(d, os) : q("best")(d, os)));
+    const missed = pick("wk-kamala", (d, os) => (d === "ki2a" || d === "ki3x" ? q("poor")(d, os) : q("best")(d, os)));
     expect(thursday("wk-kamala", missed)).toContain("found on the floor");
     expect(weekReview(c, missed).some((r) => !r.good && r.text.startsWith("Tuesday"))).toBe(true);
     const good = pick("wk-kamala", q("best"));
     expect(thursday("wk-kamala", good)).not.toContain("found on the floor");
     expect(weekReview(c, good).every((r) => r.good)).toBe(true);
+  });
+  it("worsening confusion caught on Wednesday is a second chance: treated, no fall", () => {
+    const c = campaignById("wk-kamala")!;
+    const ids: string[] = [];
+    const late = pick("wk-kamala", (d, os) => (ids.push(d), d === "ki2a" ? q("poor")(d, os) : q("best")(d, os)));
+    expect(ids).toContain("ki3x");
+    expect(late.flags).toContain("lateDelirium");
+    expect(thursday("wk-kamala", late)).toContain("Sodium 123");
+    expect(thursday("wk-kamala", late)).not.toContain("found on the floor");
+    const r = weekReview(c, late);
+    expect(r.some((x) => !x.good && x.text.includes("waited a day"))).toBe(true);
+    expect(r.some((x) => x.text.includes("found on the floor"))).toBe(false);
+    const goodIds: string[] = [];
+    pick("wk-kamala", (d, os) => (goodIds.push(d), q("best")(d, os)));
+    expect(goodIds).not.toContain("ki3x");
   });
   it("a tablet timeline kept from the doctor on Tuesday opens a liver emergency on Wednesday", () => {
     const c = campaignById("wk-sravani")!;
@@ -61,7 +76,18 @@ describe("Ward Week sets I and J: five-day stays", () => {
     const late = pick("wk-sravani", (d, os) => (d === "ks2a" ? q("poor")(d, os) : q("best")(d, os)));
     expect(thursday("wk-sravani", late)).toContain("started late");
     const never = pick("wk-sravani", (d, os) => (d === "ks2a" || d === "ks3x" ? q("poor")(d, os) : q("best")(d, os)));
+    expect(never.flags).toContain("icu");
     expect(thursday("wk-sravani", never)).toContain("medical ICU");
+    expect(thursday("wk-sravani", never)).not.toContain("She says she is fine now");
+    expect(visibleBeats(c, { ...never, chapter: 3 }).join(" ")).toContain("In the ICU");
+    expect(visibleBeats(c, { ...never, chapter: 3 }).join(" ")).not.toContain("go back to work");
+    const friday = visiblePapers(c, never, 4).flatMap((p) => p.lines).join(" ");
+    expect(friday).toContain("Still in the medical ICU");
+    expect(friday).not.toContain("Discharge planned");
+    expect(friday).not.toContain("fit for discharge");
+    expect(weekReview(c, never).some((r) => !r.good && r.text.includes("ICU"))).toBe(true);
+    expect(weekReview(c, never).some((r) => r.text.includes("discharge on her word"))).toBe(false);
+    expect(thursday("wk-sravani", late)).not.toContain("medical ICU");
     const goodIds: string[] = [];
     const good = pick("wk-sravani", (d, os) => (goodIds.push(d), q("best")(d, os)));
     expect(goodIds).not.toContain("ks3x");

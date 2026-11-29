@@ -73,7 +73,7 @@ const sravani: Campaign = {
       papers: [
         { kind: "handover", from: "Night nurse to day team", lines: [
           "Slept little. Phone rang through the night; she did not answer. Mild nausea.",
-          "Liver tests yesterday: slightly raised. Medicine plan: home tomorrow if the psychiatry team agrees.",
+          "Liver tests yesterday: normal. Medicine plan: home tomorrow if the psychiatry team agrees.",
         ] },
       ],
       beats: [
@@ -136,9 +136,9 @@ const sravani: Campaign = {
           prompt: "She is vomiting and has pain under her right ribs. What do you do?",
           options: [
             o("a", "best", "Ask the medicine doctor to see her now, and say the tablets were spread over Sunday.", "Vomiting and pain under the right ribs after paracetamol can mean liver injury. A doctor now, with the true timeline.", { risk: -10 }, ["lateCatch"]),
-            o("b", "poor", "Ask the nurse for another anti-sickness injection and see how she is by the evening.", "Treating the sickness alone hides a sign of liver damage.", { risk: 10 }),
-            o("c", "poor", "Carry on with the family meeting, since sickness after an overdose is common and settles.", "These are signs the liver may be failing; the meeting can wait.", { risk: 15 }),
-            o("d", "harm", "Tell her the pain is from stress and ask her to breathe slowly with you for a while.", "Calling a medical sign stress delays treatment that may save her liver.", { risk: 20 }),
+            o("b", "harm", "Ask the nurse for another anti-sickness injection and see how she is by the evening.", "Psychologists do not ask for medicines, and treating the sickness alone hides a sign of liver damage.", { risk: 10 }, ["icu"]),
+            o("c", "poor", "Carry on with the family meeting, since sickness after an overdose is common and settles.", "These are signs the liver may be failing; the meeting can wait.", { risk: 15 }, ["icu"]),
+            o("d", "harm", "Tell her the pain is from stress and ask her to breathe slowly with you for a while.", "Calling a medical sign stress delays treatment that may save her liver.", { risk: 20 }, ["icu"]),
           ],
         },
         {
@@ -163,16 +163,18 @@ const sravani: Campaign = {
         { kind: "handover", from: "Night nurse to day team", lines: [
           { text: "Antidote course finished. Liver tests settling. Physician: medically fit from Friday.", when: { flag: "caughtStagger" } },
           { text: "Antidote drip started late on Wednesday after a second review. Liver tests worse before they improve. Physician: not fit before Saturday.", when: { flag: "lateCatch" } },
-          { text: "4 am: drowsy, eyes yellow. Moved to the medical ICU; antidote started; liver unit informed.", when: { flag: "missedStagger", notFlag: "lateCatch" } },
+          { text: "4 am: drowsy, eyes yellow. Moved to the medical ICU; antidote started; liver unit informed.", when: { flag: "icu" } },
         ] },
         { kind: "team", from: "Team note", lines: [
-          "Medicine registrar: 'Once the liver is fine she can go. She says she is fine now.'",
+          "Medicine registrar: 'Once the liver is fine she can go.'",
+          { text: "Medicine registrar adds: 'She says she is fine now.'", when: { notFlag: "icu" } },
           "Ward nurse: 'The loan calls still come. Her roommate says she can stay with her.'",
           "Roommate: 'We keep a full box of paracetamol and cold tablets in our room.'",
         ] },
       ],
       beats: [
-        { text: "Sravani: 'I am okay now, madam. I just want to go back to work.'" },
+        { text: "Sravani: 'I am okay now, madam. I just want to go back to work.'", when: { notFlag: "icu" } },
+        { text: "In the ICU she is drowsy and yellow. Her roommate waits outside, holding a phone that still buzzes.", when: { flag: "icu" } },
       ],
       decisions: [
         {
@@ -194,7 +196,7 @@ const sravani: Campaign = {
           prompt: "Her roommate keeps a full box of paracetamol and cold tablets in their room. What do you plan?",
           options: [
             o("a", "best", "Agree with both that the roommate keeps a small supply locked away and clears the rest.", "Limiting the tablets at hand is one of the best proven ways to prevent a repeat overdose.", { risk: -15 }, ["meansOff"]),
-            o("b", "ok", "Ask the psychiatrist to prescribe only small supplies, and let the roommate know about it.", "Helpful, but the full box already in the room stays within reach.", { risk: -5 }),
+            o("b", "poor", "Ask the psychiatrist to prescribe only small supplies, and let the roommate know about it.", "Small supplies help later, but the full box already in the room stays within reach of her now.", { risk: 5 }),
             o("c", "poor", "Leave it, since tablets are sold in every shop and taking them out of the room changes nothing.", "Means restriction works: fewer tablets at hand and a delay save lives.", { risk: 10 }),
           ],
         },
@@ -206,24 +208,26 @@ const sravani: Campaign = {
       title: "Friday · Going home",
       papers: [
         { kind: "handover", from: "Day nurse", lines: [
-          { text: "Discharge planned to her roommate's flat. Safety plan signed.", when: { flag: "planned" } },
+          { text: "Medicine team: fit for discharge on Saturday.", when: { notFlag: "icu" } },
+          { text: "Still in the medical ICU. Discharge will be planned when the liver team allows.", when: { flag: "icu" } },
+          { text: "Discharge planned to her roommate's flat. Safety plan signed.", when: { flag: "planned", notFlag: "icu" } },
           { text: "Roommate has cleared the tablet box and keeps a small supply locked away.", when: { flag: "meansOff" } },
           { text: "Cyber crime complaint number noted in the file.", when: { flag: "reported" } },
-          { text: "Discharge planned. No follow up date written. Loan app still calling.", when: { flag: "rushed" } },
+          { text: "Discharge planned. No follow up date written. Loan app still calling.", when: { flag: "rushed", notFlag: "icu" } },
         ] },
       ],
       beats: [
-        { text: "It is your last day with Sravani on the ward." },
+        { text: "It is your last day with Sravani." },
       ],
       decisions: [
         {
           id: "ks5a",
           kind: "referral",
           skill: "suicide:apply",
-          prompt: "What follow up do you arrange?",
+          prompt: "What follow up do you arrange for when she leaves hospital?",
           options: [
             o("a", "best", "A call tomorrow, an early liaison clinic visit, and the social worker for the loan.", "The days after discharge carry the highest risk of a repeat; early contact covers them.", { risk: -10, adherence: 15 }),
-            o("b", "ok", "A psychiatry clinic visit in about a month, and a helpline number in case she needs it.", "Something, but it leaves the riskiest days uncovered.", { adherence: 5 }),
+            o("b", "poor", "A psychiatry clinic visit in about a month, and a helpline number in case she needs it.", "Something, but it leaves the riskiest days uncovered.", { adherence: 5, risk: 5 }),
             o("c", "poor", "Ask her to come back to the clinic on her own if she ever feels as low as this again.", "People rarely come back on their own at their lowest.", { adherence: -10, risk: 5 }),
           ],
         },
@@ -234,7 +238,7 @@ const sravani: Campaign = {
           prompt: "What goes in the safety plan you write with her?",
           options: [
             o("a", "best", "Her warning signs, like a run of loan calls, what she will do then, and two people to call.", "A plan in her own words, with named people, is the one she will use on a bad night.", { insight: 15, adherence: 5 }),
-            o("b", "ok", "The Tele MANAS number 14416 and the clinic number, written on a card to keep in her purse.", "Good to have, but numbers alone are not a plan for the moment it gets hard.", { insight: 3 }),
+            o("b", "ok", "The Tele-MANAS number 14416 and the clinic number, written on a card to keep in her purse.", "Good to have, but numbers alone are not a plan for the moment it gets hard.", { insight: 3 }),
             o("c", "poor", "A promise to her mother, made in front of you, that she will never try anything like this again.", "A promise under pressure is not a plan.", { trust: -5 }),
           ],
         },
@@ -245,16 +249,18 @@ const sravani: Campaign = {
     { when: { flag: "lawEased" }, good: true, text: "Monday: you told her the law does not punish a suicide attempt. After that she spoke freely." },
     { when: { flag: "fullStory" }, good: true, text: "Monday: you asked about her intent and what led up to the overdose, not only a score." },
     { when: { flag: "caughtStagger" }, good: true, text: "Tuesday: you told the medicine doctor at once that the tablets were spread over Sunday. The drip started that afternoon and her liver recovered." },
-    { when: { flag: "missedStagger" }, good: false, text: "Tuesday: the new timeline waited. By Wednesday night she was vomiting with pain under her right ribs. A fact that changes treatment goes to the doctor the same hour." },
+    { when: { flag: "missedStagger" }, good: false, text: "Tuesday: the new timeline waited. By Wednesday morning she was vomiting with pain under her right ribs. A fact that changes treatment goes to the doctor the same hour." },
+    { when: { flag: "lateCatch" }, good: true, text: "Wednesday: you called the doctor for her vomiting and pain and gave the true timeline. The drip started late, but it started." },
+    { when: { flag: "icu" }, good: false, text: "Wednesday: vomiting and pain under her right ribs did not reach a doctor. By Thursday she was in the ICU with yellow eyes. Signs of liver injury after paracetamol need a doctor now." },
     { when: { flag: "reported" }, good: true, text: "Tuesday: you helped her report the loan app on 1930 and keep the proof." },
     { when: { flag: "familyOn" }, good: true, text: "Wednesday: with her agreement, the family heard the story behind the overdose and offered help, not blame." },
     { when: { flag: "meansOff" }, good: true, text: "Thursday: the tablet box in her room was cleared before she went home." },
-    { when: { flag: "rushed" }, good: false, text: "Thursday: discharge on her word, with the loan calls still coming." },
+    { when: { flag: "rushed", notFlag: "icu" }, good: false, text: "Thursday: discharge on her word, with the loan calls still coming." },
   ],
   endings: [
-    { min: 72, title: "Back on her shift", text: "Sravani returns to work. The cyber crime cell shuts down the app's numbers, and her brother helps clear the loan. She calls her roommate, not the strip, on the bad night that comes." },
+    { min: 72, title: "Back on her shift", text: "Sravani returns to work. The cyber crime cell shuts down the app's numbers, and the social worker helps her deal with the loan. She calls her roommate, not the strip, on the bad night that comes." },
     { min: 50, title: "Holding on", text: "Sravani is home and safer, but the calls still unsettle her and she misses some clinic visits." },
-    { min: 0, title: "Back in casualty", text: "Sravani is brought back after another overdose. Her liver is weaker now, and she no longer trusts the people who could have helped." },
+    { min: 0, title: "Back in casualty", text: "Sravani is brought back after another overdose. She no longer trusts the people who could have helped." },
   ],
 };
 

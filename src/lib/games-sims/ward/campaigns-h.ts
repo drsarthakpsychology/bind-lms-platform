@@ -225,7 +225,7 @@ const gill: Campaign = {
           prompt: "What follow up do you arrange?",
           options: [
             o("a", "best", "A call on Monday, a session on Tuesday, and a peer support group near his depot.", "The first days after detox carry the highest relapse risk; early, layered contact helps.", { risk: -10, adherence: 15 }),
-            o("b", "ok", "A single follow up appointment with the psychiatrist in about a month from now, nothing sooner.", "Something, but it leaves the riskiest days uncovered.", { adherence: 5 }),
+            o("b", "poor", "A single follow up appointment with the psychiatrist in about a month from now, nothing sooner.", "Something, but it leaves the riskiest days uncovered.", { adherence: 5, risk: 5 }),
             o("c", "poor", "Ask him to come back to the ward or the clinic if he starts drinking again.", "People rarely return on their own once drinking restarts.", { adherence: -10 }),
           ],
         },
@@ -447,7 +447,7 @@ const ananya: Campaign = {
           prompt: "What follow up do you arrange?",
           options: [
             o("a", "best", "An early intervention follow up, regular sessions with you, and a written relapse plan.", "Early, joined-up follow up after a first psychosis lowers relapse and keeps her safe.", { risk: -10, adherence: 15 }),
-            o("b", "ok", "A psychiatry follow up in about a month, and the family to call the ward if they are worried.", "A plan, but thin for a first psychosis and an abuse case.", { adherence: 5 }),
+            o("b", "poor", "A psychiatry follow up in about a month, and the family to call the ward if they are worried.", "A plan, but thin for a first psychosis and an abuse case.", { adherence: 5, risk: 5 }),
             o("c", "poor", "Tell the family to come back after the board exams are over, unless things get much worse.", "A gap of a month at the riskiest time.", { adherence: -10, risk: 10 }),
           ],
         },
