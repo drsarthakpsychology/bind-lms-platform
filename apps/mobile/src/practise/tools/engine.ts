@@ -84,6 +84,8 @@ export type Def = {
   steps: Key[];
   takeaway: string;
   /** The step to open on (the small things walk resumes where it was left). */ start?: number;
+  /** OSCE with a split payload: the after-station steps come from the server at self-assessment (osceLaterSteps). */
+  debriefLater?: OsceStation;
 };
 
 /* ---------------------------------------------------------------- helpers */
@@ -166,6 +168,9 @@ type Dilemma = { id: string; tag: string; setting: string; vignette: string; opt
 type QuizItem = { id: string; prompt: string; options: string[]; correct: number; rationale: string };
 type Ood = { id: string; vignette: string; options: { option: string; label: string }[]; correct: string; reasoning: string };
 type Landmark = { id: string; title: string; domain: string; story: string; believedThen: string; understandNow: string; quiz: { question: string; options: string[]; correct: number; rationale: string }[] };
+export type OsceStation = Osce;
+/** The after-station part the server sends on play osce.debrief (src/lib/practice/osce-split.ts). */
+export type OscePart = { id: string; role_brief?: string; cues?: { ask: string; says: string }[]; walk?: { step: string; say: string }[] };
 type Osce = { id: string; title: string; task: string; duration_seconds: number; checklist: { item: string; weight: number }[]; global_rating?: { label: string; max: number }; role?: string; role_brief?: string; model_points?: string[]; setting?: string; cues?: { ask: string; says: string }[]; walk?: { step: string; say: string }[] };
 
 /** After an OSCE station: the role player's side and a strong performance (newer servers send these; older ones do not). */
@@ -311,7 +316,27 @@ function landmark(d: Record<string, unknown>): Def[] {
   }));
 }
 
+/** The read steps after an OSCE station, numbered from `from`. */
+function osceReadSteps(s: Osce, from: number): Key[] {
+  return osceDebrief(s).map((r, i, all) => ({ pub: { n: from + i, kind: "read" as const, title: r.title, body: r.body, cta: i + 1 < all.length ? "Next" : "Finish the station" }, right: [], why: "" }));
+}
+
+/**
+ * The after-station steps of a split station, once the server sent its part
+ * (role brief, cues, walk-through). A part for another station, or none,
+ * leaves only what the start payload had (model points). Pure.
+ */
+export function osceLaterSteps(def: Def, part: OscePart | null): Key[] {
+  const s = def.debriefLater;
+  if (!s) return [];
+  const got = part && part.id === s.id ? part : null;
+  const whole: Osce = { ...s, ...(got?.role_brief ? { role_brief: got.role_brief } : {}), ...(Array.isArray(got?.cues) ? { cues: got.cues } : {}), ...(Array.isArray(got?.walk) ? { walk: got.walk } : {}) };
+  return osceReadSteps(whole, def.steps.length);
+}
+
 function osce(d: Record<string, unknown>): Def[] {
+  // Newer servers send stations without the after-part when the app asks (?split=1); older ones send whole stations.
+  const later = d.debriefLater === true;
   return arr<Osce>(d.stations).map((s) => ({
     id: s.id,
     title: s.title,
@@ -321,9 +346,10 @@ function osce(d: Record<string, unknown>): Def[] {
     steps: [
       { pub: { n: 0, kind: "checklist" as const, ask: "Say it out loud as if the patient is in front of you. Then tick what you covered.", items: s.checklist.map((c) => c.item), seconds: s.duration_seconds }, right: s.checklist.map((_, i) => i), weights: s.checklist.map((c) => c.weight), why: "Examiners give the most marks for the items worth two.", item: s.id },
       { pub: { n: 1, kind: "rate" as const, ask: "Now your overall call on how it went.", label: s.global_rating?.label ?? "Overall competence", max: s.global_rating?.max ?? 5 }, right: [], why: "", item: s.id, selfCheck: true, raw: { title: s.title, checklist: s.checklist } },
-      ...osceDebrief(s).map((r, i, all) => ({ pub: { n: 2 + i, kind: "read" as const, title: r.title, body: r.body, cta: i + 1 < all.length ? "Next" : "Finish the station" }, right: [], why: "" })),
+      ...(later ? [] : osceReadSteps(s, 2)),
     ],
     takeaway: "Ask the hard questions plainly, then make a plan you can act on today.",
+    ...(later ? { debriefLater: s } : {}),
   }));
 }
 

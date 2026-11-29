@@ -12,6 +12,7 @@ import { noteAnswers, saveCase, sendRecord, useTool } from "../api";
 import type { CaseMark, PractiseRecordKind } from "../contract";
 import { formatDomainKey } from "../tools/mse";
 import { API_TOOL, arrange, buildDefs, countsRight, grade, HISTORY_TOOL, PROGRESS_TOOL, recordsFor, type Def } from "../tools/engine";
+import { useOsceLater } from "../tools/osce-later";
 import { Feel, Flip, Rise, Stagger } from "../fx";
 import { caseTool } from "../catalog";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, HudWord, StepStrip, Verdict } from "../frame";
@@ -115,9 +116,13 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
     shownAt.current = Date.now();
   }, [at]);
   const title = entry?.title ?? "Practice";
-  const key = def.steps[at];
-  const total = def.steps.length;
-  const graded = def.steps.filter((k) => k.pub.kind !== "read" && !k.selfCheck).length;
+  // A split OSCE station: its after-part is fetched once the clock and the checklist are done.
+  const later = useOsceLater(def, at >= 1);
+  const steps = later.steps.length ? [...def.steps, ...later.steps] : def.steps;
+  const leaving = React.useRef(false);
+  const key = steps[at];
+  const total = steps.length;
+  const graded = steps.filter((k) => k.pub.kind !== "read" && !k.selfCheck).length;
   const pct = scores.length ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 100) : 100;
 
   const step: ToolStep = key?.pub ?? NO_READ;
@@ -155,15 +160,24 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
     setReveal(null);
     setPicked(null);
     first.current = null;
-    if (at + 1 >= total) finish();
+    if (at + 1 >= total && later.pending) {
+      // The after-station steps are still on their way: carry on when they come (or finish without them).
+      if (leaving.current) return;
+      leaving.current = true;
+      void later.ready().then((extra) => {
+        leaving.current = false;
+        if (extra.length) setAt(at + 1);
+        else finish();
+      });
+    } else if (at + 1 >= total) finish();
     else {
       // The small things walk keeps its place, as the website's (saveCaseProgress("mse-small", "walk", { at })).
-      const walk = def.steps[at + 1]?.raw?.walk;
+      const walk = steps[at + 1]?.raw?.walk;
       if (def.id === "small-things" && typeof walk === "string") saveCase("mse-small", "walk", { at: walk });
       setAt(at + 1);
     }
   };
-  const nextLabel = at + 1 < total ? (step.kind === "moment" ? "Next observation" : "Next") : "Finish the case";
+  const nextLabel = at + 1 < total || later.pending ? (step.kind === "moment" ? "Next observation" : "Next") : "Finish the case";
   // "Pick one" steps play in the shared player: choose, Check, the verdict rises, then every option's reason.
   const isPick = step.kind === "pick";
   const first = React.useRef<number | null>(null);
@@ -173,7 +187,7 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
     ids: { option: "tool-option", next: "tool-next" },
     seed: at,
     nextLabel,
-    win: at + 1 >= total,
+    win: at + 1 >= total && !later.pending,
     onNext: next,
     check: (chosen) => {
       if (!key) return null;

@@ -69,7 +69,15 @@ function library(tool: string, ids: string[]): C.CaseLibrary {
 
 const tool = (id: C.PractiseToolId, title: string, howTo: string[], data: Record<string, unknown>, cases: C.CaseLibrary | null = null, records: C.PractiseRecordKind[] = []): C.PractiseTool => ({ v: 1, tool: id, title, howTo, data, cases, moves: [], records });
 
-export function practiseTool(id: string): C.PractiseTool {
+/** The server's split OSCE payload (?split=1): stations without the after-part, which play osce.debrief sends. */
+const OSCE_LATER = ["role_brief", "cues", "walk"] as const;
+export function osceDebrief(id: unknown): Record<string, unknown> | null {
+  const s = (M.osce.stations as Record<string, unknown>[]).find((x) => x.id === id);
+  return s ? { id: s.id, ...Object.fromEntries(OSCE_LATER.filter((k) => s[k] !== undefined).map((k) => [k, s[k]])) } : null;
+}
+const osceSplit = () => ({ ...M.osce, debriefLater: true, stations: (M.osce.stations as Record<string, unknown>[]).map((s) => Object.fromEntries(Object.entries(s).filter(([k]) => !(OSCE_LATER as readonly string[]).includes(k)))) });
+
+export function practiseTool(id: string, q: URLSearchParams = new URLSearchParams()): C.PractiseTool {
   const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
   switch (id) {
     case "wwyd":
@@ -85,7 +93,7 @@ export function practiseTool(id: string): C.PractiseTool {
     case "landmark":
       return tool("landmark", "Landmark cases", ["Read what was believed, then what held up."], M.landmark, library("landmark", ids(M.landmark.cases)));
     case "osce":
-      return tool("osce", "OSCE stations", ["One task against the clock, like the real exam.", "Voice works best."], M.osce, library("osce", ids(M.osce.stations)), ["osce", "competency", "quiz"]);
+      return tool("osce", "OSCE stations", ["One task against the clock, like the real exam.", "Voice works best."], q.get("split") === "1" ? osceSplit() : M.osce, library("osce", ids(M.osce.stations)), ["osce", "competency", "quiz"]);
     case "two-minute":
       return tool("two-minute", "Two-minute clinic", ["Read the line, then start the clock.", "Type your top diagnoses and the one question you would ask next."], { start: 0, clinics: M.twoMinute.clinics }, library("two-minute", ids(M.twoMinute.clinics)), ["clinic"]);
     case "formulation":

@@ -28,6 +28,7 @@ import { ETHICS_QUIZ } from "@/lib/practice/ethics-quiz";
 import { OUT_OF_DEPTH_SCENARIOS } from "@/lib/out-of-depth/scenarios";
 import { LANDMARK_CASES } from "@/lib/landmark/cases";
 import { SEED_OSCE_STATIONS } from "@/lib/practice/osce";
+import { osceStartOf } from "@/lib/practice/osce-split";
 import { QUIZ_BANK } from "@/lib/quiz/quiz-bank";
 import { loadMseLadderContent } from "@/lib/practice/mse-content";
 import { loadFormulationCases } from "@/lib/practice/formulation-load";
@@ -79,13 +80,15 @@ export function wwydContext(ctx: CaseContext): CaseContext {
 // ------------------------------------------------------------------ tools
 
 type Loaded = { data: Record<string, unknown>; cases?: CaseLibrary | null };
+/** What the app said it can do (query flags on GET /practise/tools/:tool). Older builds send none. */
+export type ToolOpts = { split?: boolean };
 type ToolDef = {
   gate: ApiGate;
   title: string;
   howTo: string[];
   moves: string[];
   records?: PractiseRecordKind[];
-  load: (profile: Profile) => Promise<Loaded>;
+  load: (profile: Profile, opts: ToolOpts) => Promise<Loaded>;
 };
 
 const learnGate = (path: string): ApiGate => ({ path, flag: "learn" });
@@ -231,7 +234,8 @@ export const TOOLS: Record<PractiseToolId, ToolDef> = {
     howTo: ["One task against the clock, like the real exam.", "Voice works best."],
     moves: ["cases.mark", "save.answers"],
     records: ["osce", "competency", "quiz"],
-    load: async (p) => ({ data: { stations: SEED_OSCE_STATIONS, quiz: QUIZ_BANK.slice(6, 12) }, cases: await library("osce", SEED_OSCE_STATIONS, (s) => s.id, "osce", p.id) }),
+    // With split (newer app builds), stations come without the role brief, the cues and the walk-through: the app asks for them (play osce.debrief) at self-assessment. Older builds get whole stations.
+    load: async (p, o) => ({ data: { stations: o.split ? SEED_OSCE_STATIONS.map(osceStartOf) : SEED_OSCE_STATIONS, quiz: QUIZ_BANK.slice(6, 12), ...(o.split ? { debriefLater: true } : {}) }, cases: await library("osce", SEED_OSCE_STATIONS, (s) => s.id, "osce", p.id) }),
   },
   mse: {
     gate: flagGate("/practice/mse", "mse"),
@@ -264,8 +268,8 @@ export const TOOLS: Record<PractiseToolId, ToolDef> = {
 
 export const isToolId = (x: string): x is PractiseToolId => Object.hasOwn(TOOLS, x);
 
-export async function practiseTool(id: PractiseToolId, profile: Profile): Promise<PractiseTool> {
+export async function practiseTool(id: PractiseToolId, profile: Profile, opts: ToolOpts = {}): Promise<PractiseTool> {
   const t = TOOLS[id];
-  const { data, cases } = await t.load(profile);
+  const { data, cases } = await t.load(profile, opts);
   return { v: 1, tool: id, title: t.title, howTo: t.howTo, data, cases: cases ?? null, moves: t.moves, records: t.records ?? [] };
 }

@@ -155,6 +155,41 @@ describe("GET /practise/tools/:tool", () => {
   });
 });
 
+describe("OSCE: the debrief stays on the server until self-assessment", () => {
+  const getOsce = (q = "") => tool(appReq(`/practise/tools/osce${q}`), params({ tool: "osce" }));
+  const hidden = (s: Record<string, unknown>) => "role_brief" in s || "cues" in s || "walk" in s;
+
+  it("older app builds (no flag) still get whole stations", async () => {
+    const r = await read(await getOsce());
+    const stations = r.data.data.stations as Record<string, unknown>[];
+    expect(stations.some(hidden)).toBe(true);
+    expect(r.data.data.debriefLater).toBeUndefined();
+  });
+
+  it("with ?split=1 the stations come without the role brief, cues and walk-through", async () => {
+    const r = await read(await getOsce("?split=1"));
+    const stations = r.data.data.stations as Record<string, unknown>[];
+    expect(stations.length).toBeGreaterThan(0);
+    expect(stations.some(hidden)).toBe(false);
+    expect(stations[0]).toMatchObject({ id: expect.any(String), task: expect.any(String), checklist: expect.any(Array) });
+    expect(r.data.data.debriefLater).toBe(true);
+    expect(r.data.cases.items.length).toBe(stations.length);
+  });
+
+  it("play osce.debrief sends one station's after-part, behind the OSCE gate", async () => {
+    const whole = (await read(await getOsce())).data.data.stations as { id: string; role_brief?: string }[];
+    const s = whole.find((x) => x.role_brief)!;
+    const r = await read(await play(appReq("/play/osce/debrief", { body: { args: [s.id] } }), params({ game: "osce", action: "debrief" })));
+    expect(r.data.kind).toBe("osce.debrief");
+    expect(r.data.data).toMatchObject({ id: s.id, role_brief: s.role_brief });
+    expect(r.data.data).not.toHaveProperty("checklist");
+    expect((await read(await play(appReq("/play/osce/debrief", { body: { args: ["nope"] } }), params({ game: "osce", action: "debrief" })))).data.data).toBeNull();
+    expect((await read(await play(appReq("/play/osce/debrief", { body: { args: [s.id, 2] } }), params({ game: "osce", action: "debrief" })))).status).toBe(400);
+    G.flags.osce = "off";
+    expect((await read(await play(appReq("/play/osce/debrief", { body: { args: [s.id] } }), params({ game: "osce", action: "debrief" })))).error?.code).toBe("feature_off");
+  });
+});
+
 describe("records, duel, moves", () => {
   it("records go through the website's own route; its answer and its errors come back", async () => {
     const r = await read(await record(appReq("/practise/records/judgment", { body: { item_id: "x", response: 1 } }), params({ kind: "judgment" })));

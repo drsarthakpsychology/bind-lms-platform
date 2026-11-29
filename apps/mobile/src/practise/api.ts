@@ -8,6 +8,7 @@ import { outbox } from "@/api/outbox";
 import { queueWrite } from "@/api/queued";
 import type { PractiseRecordKind, PractiseTool, PractiseToolId, PrepSet } from "./contract";
 import { queryClient } from "@/api/queries";
+import type { OscePart } from "./tools/engine";
 
 /**
  * Every Practise move goes through one route: POST /play/:game/:action with
@@ -103,9 +104,16 @@ export function useLoad<T>(fn: () => Promise<T>, key: string): { data: T | null;
 /* ------------------------------------------------ first screens and saves */
 
 /** GET /practise/tools/:tool: a game's or tool's first screen (data, case library, how-to). */
-export const toolQuery = (tool: PractiseToolId) => queryOptions({ queryKey: ["practise", "tool", tool], queryFn: () => api.get<PractiseTool>(`/practise/tools/${encodeURIComponent(tool)}`), staleTime: 30_000 });
+// split=1: OSCE stations come without the after-part, fetched at self-assessment (osceDebriefPart). Servers before it ignore the flag.
+export const toolQuery = (tool: PractiseToolId) => queryOptions({ queryKey: ["practise", "tool", tool], queryFn: () => api.get<PractiseTool>(`/practise/tools/${encodeURIComponent(tool)}`, { query: { split: tool === "osce" ? 1 : undefined } }), staleTime: 30_000 });
 export function useTool(tool: PractiseToolId) {
   return useQuery(toolQuery(tool));
+}
+
+/** One OSCE station's after-part (role brief, cues, walk-through), or null when the server has none for it. */
+export async function osceDebriefPart(id: string): Promise<OscePart | null> {
+  const d = await play<OscePart | null>("osce", "debrief", id);
+  return d && typeof d === "object" && typeof d.id === "string" ? d : null;
 }
 
 /** A plain read of the Practise routes (hub, Exam Prep, boards), as a ready-made query (the prefetcher uses it too). */
