@@ -7,7 +7,7 @@ import { CASES, caseById } from "@/lib/games/daily/cases";
 import {
   apply,
   cleanLog,
-  dailyIndex,
+  dailyPick,
   dailyStreak,
   hintUsesAllowance,
   MAX_HINTS,
@@ -75,7 +75,7 @@ function caseNumber(day: string) {
 }
 
 function todaysCase(day: string) {
-  return CASES[dailyIndex(day, CASES.length)];
+  return dailyPick(day, CASES);
 }
 
 type Row = { log: unknown; hints: number; status: string };

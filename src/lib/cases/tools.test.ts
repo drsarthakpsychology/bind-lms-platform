@@ -19,7 +19,7 @@ import { EXCERPTS } from "@/lib/games-sims/mse/excerpts";
 import { pickExcerpt } from "@/lib/games-sims/mse/grade";
 import { makeRng } from "@/lib/games-sims/common";
 import { CASES as DAILY } from "@/lib/games/daily/cases";
-import { pickPractice, type PracticeRecord } from "@/lib/games/daily/engine";
+import { pickPractice, targetDifficulty, type PracticeRecord } from "@/lib/games/daily/engine";
 import { seededRng } from "@/lib/history/order";
 
 const NOW = Date.parse("2026-11-18T06:30:00Z");
@@ -112,9 +112,11 @@ describe("rounds and deals hold new cases only", () => {
     const played: PracticeRecord[] = DAILY.slice(0, -4).map((c) => ({ id: c.id, score: 80, difficulty: c.difficulty, solved: true }));
     const left = new Set(DAILY.slice(-4).map((c) => c.id));
     for (const roll of [0, 0.3, 0.7, 0.99]) expect(left.has(pickPractice(DAILY, played, "none", roll)!)).toBe(true);
-    const prefer = new Set([DAILY[DAILY.length - 1].id]);
-    const same = DAILY.filter((c) => left.has(c.id) && c.difficulty === DAILY[DAILY.length - 1].difficulty);
-    if (same.length > 1) expect(pickPractice(DAILY, played, "none", 0, prefer)).toBe(DAILY[DAILY.length - 1].id);
+    // A preferred new case leads among the unplayed ones at the level the picker is aiming for.
+    const target = targetDifficulty(played);
+    const near = [0, 1, 2].map((gap) => DAILY.filter((c) => left.has(c.id) && Math.abs(c.difficulty - target) === gap)).find((x) => x.length)!;
+    const want = near[near.length - 1].id;
+    expect(pickPractice(DAILY, played, "none", 0, new Set([want]))).toBe(want);
   });
 });
 

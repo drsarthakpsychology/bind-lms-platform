@@ -5,7 +5,10 @@ import {
   apply,
   canOpenClue,
   cleanLog,
+  DAILY_POOL,
   dailyIndex,
+  dailyPick,
+  dailyPoolSize,
   dailyStreak,
   HINT_COST,
   hintPoints,
@@ -249,6 +252,22 @@ describe("daily rotation, streak, cohort, practice", () => {
     const seen = new Set<number>();
     for (let i = 0; i < n; i++) seen.add(dailyIndex(new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), n));
     expect(seen.size).toBe(n);
+  });
+
+  it("adding cases never changes a day's case that has already started", () => {
+    expect(dailyPoolSize("2026-11-29", CASES.length)).toBe(55);
+    expect(dailyIndex("2026-11-29", 55)).toBe(27);
+    expect(dailyPick("2026-11-29", CASES)).toBe(CASES[27]);
+    expect(dailyPoolSize("2026-11-30", CASES.length)).toBe(79);
+    expect(dailyPick("2026-11-30", CASES)).toBe(CASES[70]);
+    // The pool only grows, rows are in date order, and every pooled case exists.
+    for (let i = 1; i < DAILY_POOL.length; i++) {
+      expect(DAILY_POOL[i].from > DAILY_POOL[i - 1].from).toBe(true);
+      expect(DAILY_POOL[i].count).toBeGreaterThan(DAILY_POOL[i - 1].count);
+    }
+    expect(DAILY_POOL[DAILY_POOL.length - 1].count).toBeLessThanOrEqual(CASES.length);
+    // The first 55 are the original cases, so older days still land on the same ids.
+    expect(CASES.slice(0, 55).map((c) => c.id)).toEqual(Array.from({ length: 55 }, (_, i) => `dc-${String(i + 1).padStart(3, "0")}`));
   });
 
   it("streak counts back from today or yesterday", () => {
