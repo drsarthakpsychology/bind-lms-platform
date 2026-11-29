@@ -719,6 +719,50 @@ const E: Record<string, Entry> = {
       "Choose between a neurocognitive disorder due to a medical condition, Alzheimer's disease and vascular neurocognitive disorder.",
     ],
   ],
+  "dc-065": [
+    "Murugan, 38, a truck driver",
+    "He is not like before, he forgets everything.",
+    "About six months",
+    ["Thin, walks with his feet apart", "Answers slowly and seems unbothered", "His wife keeps checking the door is closed"],
+    [
+      "Slowing and forgetfulness in a young man with a medical illness: think of medical causes of decline.",
+      "He stopped his long-term treatment a year ago; his slowing, apathy and clumsiness fit that illness affecting the brain.",
+      "Choose between neurocognitive disorder due to HIV, major depressive disorder and a decline from another medical condition.",
+    ],
+  ],
+  "dc-066": [
+    "Farah, 36, a teacher, on a kidney ward",
+    "I have never felt better. I am going to open a school.",
+    "About a week",
+    ["Talks fast and loudly", "Puffy face and ankles", "Surrounded by plans and printouts"],
+    [
+      "A sudden high in someone who has never had one: think of the high mood disorders and of medicines.",
+      "It began four days after a new, high-dose tablet for her kidneys, with no past highs or lows.",
+      "Choose between a medicine-induced bipolar disorder, bipolar I disorder and delirium.",
+    ],
+  ],
+  "dc-067": [
+    "Aftab, 26, on a neurology ward",
+    "I am a messenger of God.",
+    "Since yesterday",
+    ["Cannula in his arm, hands raised in prayer", "Stops to listen, then laughs", "His brother and a ward attendant sit beside him"],
+    [
+      "Psychosis in someone with a brain illness: think of medical causes first.",
+      "The timeline: missed tablets, a cluster of seizures, a clear day, then psychosis, as happened once before.",
+      "Choose between a psychotic disorder due to a medical condition, brief psychotic disorder and delirium.",
+    ],
+  ],
+  "dc-068": [
+    "Aarav, 18, a coaching student",
+    "Papa's money has sunk.",
+    "Days, since the exam result",
+    ["Thin and tired, a cannula in his hand", "Stares at his phone without unlocking it", "Eyes fill when his parents are mentioned"],
+    [
+      "Distress and self-harm after a setback: think of the stress-related disorders, and of risk first.",
+      "His low mood began after the result, only days before the overdose; check how long and how full the low mood has been.",
+      "Choose between adjustment disorder, major depressive disorder and acute stress disorder.",
+    ],
+  ],
 };
 
 export function openingFor(id: string): { opening: Opening; guide: GuideHints } | null {
