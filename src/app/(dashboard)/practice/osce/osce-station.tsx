@@ -7,9 +7,9 @@ import { showEndReaction } from "@/components/reactions/store";
 import { moodForScore } from "@/lib/reactions/stickers";
 import { ArrowRight, Mic, Square, Timer } from "lucide-react";
 import { haptic } from "@/lib/haptics";
-import type { OsceStation } from "@/lib/practice/osce";
+import type { OsceDebrief, OsceStart } from "@/lib/practice/osce-split";
 import type { OsceCard } from "@/lib/practice/osce-cards";
-import { loadOsceStation } from "./actions";
+import { loadOsceDebrief, loadOsceStation } from "./actions";
 import { createWebStt, webSttSupported } from "@/lib/voice/stt";
 import { OSCE_COMPETENCY_KEYS, recordCompetencyEvent } from "@/lib/practice/competency-client";
 import { noteAnswer, useHistoryPrefetch, useToolHistory } from "@/lib/history/client";
@@ -38,8 +38,10 @@ const NO_CASES: CaseContext = { student: "", history: [], progress: { owner: nul
 
 export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]; cases?: CaseContext }) {
   // Only the open station is in the browser, fetched from the server when it is opened.
-  const [station, setStation] = React.useState<OsceStation | null>(null);
+  const [station, setStation] = React.useState<OsceStart | null>(null);
   const stationId = station?.id ?? "";
+  // The role player's side and the walk-through come from the server only at self-assessment.
+  const [debrief, setDebrief] = React.useState<OsceDebrief | null>(null);
   const [opening, setOpening] = React.useState<string | null>(null);
   const [openError, setOpenError] = React.useState(false);
   useHistoryPrefetch("osce");
@@ -115,11 +117,26 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
     return () => clearTimeout(t);
   }, [phase, deadline]);
 
-  /** The full station from the server, or null (shown as a short error on the list). */
-  async function fetchStation(id: string): Promise<OsceStation | null> {
+  React.useEffect(() => {
+    if (phase !== "selfassess" || !stationId || debrief?.id === stationId) return;
+    let live = true;
+    loadOsceDebrief(stationId)
+      .then((d) => {
+        if (live && d) setDebrief(d);
+      })
+      .catch(() => {
+        /* the checklist still works without the debrief */
+      });
+    return () => {
+      live = false;
+    };
+  }, [phase, stationId, debrief]);
+
+  /** The station from the server (no debrief yet), or null (shown as a short error on the list). */
+  async function fetchStation(id: string): Promise<OsceStart | null> {
     setOpening(id);
     setOpenError(false);
-    let st: OsceStation | null = null;
+    let st: OsceStart | null = null;
     try {
       st = await loadOsceStation(id);
     } catch {
@@ -130,7 +147,7 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
     return st;
   }
 
-  function start(st: OsceStation) {
+  function start(st: OsceStart) {
     startHowTo("osce");
     setStation(st);
     setSeconds(0);
@@ -337,7 +354,7 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
         </div>
       </div>
 
-      <StationDebrief station={station} />
+      <StationDebrief station={station} debrief={debrief?.id === station.id ? debrief : null} />
 
       <div className="grid grid-cols-3 gap-2">
         <div className="rounded-lg border-2 border-border bg-background p-3">
@@ -404,7 +421,8 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
 }
 
 /** After the station: the role player's side (with what they only said when asked) and a strong performance. */
-function StationDebrief({ station }: { station: OsceStation }) {
+function StationDebrief({ station: start, debrief }: { station: OsceStart; debrief: OsceDebrief | null }) {
+  const station = { ...start, ...debrief };
   const who = station.role === "relative" ? "The relative's side" : station.role === "colleague" ? "Your colleague's side" : station.role === "examiner" ? "What the examiner was looking for" : "The patient's side";
   if (!station.role_brief && !station.cues?.length && !station.walk?.length && !station.model_points?.length) return null;
   return (

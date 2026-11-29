@@ -30,9 +30,15 @@ vi.mock("@/lib/history/client", () => ({
   historyFor: () => EMPTY_HISTORY,
 }));
 const EMPTY_HISTORY = new Map();
+const osceDebrief = vi.hoisted(() => vi.fn());
 vi.mock("./osce/actions", async () => {
   const { SEED_OSCE_STATIONS } = await import("@/lib/practice/osce");
-  return { loadOsceStation: vi.fn(async (id: string) => SEED_OSCE_STATIONS.find((s) => s.id === id) ?? null) };
+  const { osceDebriefOf, osceStartOf } = await import("@/lib/practice/osce-split");
+  const find = (id: string) => SEED_OSCE_STATIONS.find((s) => s.id === id);
+  return {
+    loadOsceStation: vi.fn(async (id: string) => (find(id) ? osceStartOf(find(id)!) : null)),
+    loadOsceDebrief: osceDebrief,
+  };
 });
 vi.mock("@/lib/practice/competency-client", async (orig) => ({ ...(await orig<object>()), recordCompetencyEvent: vi.fn(async () => {}) }));
 
@@ -78,7 +84,22 @@ describe("finish sticker in the Practice tools", () => {
     expect(showEndReaction).toHaveBeenCalledWith("wrong");
   });
 
+  it("OSCE: the role player's side and the walk-through load only at self-assessment", async () => {
+    const { osceDebriefOf } = await import("@/lib/practice/osce-split");
+    osceDebrief.mockReset().mockImplementation(async (id: string) => osceDebriefOf(SEED_OSCE_STATIONS.find((s) => s.id === id)!));
+    render(<OsceStationView cards={toCards(SEED_OSCE_STATIONS)} />);
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole("button", { name: /Station/ })[0]);
+    });
+    expect(osceDebrief).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /self-assess/ }));
+    });
+    expect(osceDebrief).toHaveBeenCalledTimes(1);
+  });
+
   it("OSCE: a full checklist is happy, an empty one is sad", async () => {
+    osceDebrief.mockReset().mockResolvedValue(null);
     render(<OsceStationView cards={toCards(SEED_OSCE_STATIONS)} />);
     await act(async () => {
       fireEvent.click(screen.getAllByRole("button", { name: /Station/ })[0]);
