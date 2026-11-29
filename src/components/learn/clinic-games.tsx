@@ -4,7 +4,7 @@ import * as React from "react";
 import { startHowTo } from "@/components/help/how-to";
 
 import { emptyState, finishLesson, istToday, type LearnState, type Payout } from "@/lib/learn/engine";
-import { SCENARIOS, type Choice, type Scenario } from "@/lib/learn/scenarios";
+import { SCENARIOS, scenarioById, scenarioId, type Choice, type FactKind, type Grade, type Scenario } from "@/lib/learn/scenarios";
 import { initLearnStore, setLearnState, useLearnState } from "@/lib/learn/store";
 import { haptic } from "@/lib/haptics";
 import { historyFor, noteAnswer, pickRoundFor, useHistoryPrefetch } from "@/lib/history/client";
@@ -34,10 +34,29 @@ function shuffle<T>(a: readonly T[]): T[] {
   return [...a].sort(() => roll() - 0.5);
 }
 
-const BADGE: Record<Choice["outcome"], { label: string; cls: string; mood: "cheer" | "think" | "sad" }> = {
+type Badge = { label: string; cls: string; mood: "cheer" | "think" | "sad" };
+const BADGE: Record<Choice["outcome"], Badge> = {
   best: { label: "Best response", cls: "bg-primary text-primary-foreground", mood: "cheer" },
   ok: { label: "Okay, but…", cls: "bg-brand text-brand-foreground", mood: "think" },
   harm: { label: "Risky choice", cls: "bg-foreground text-background", mood: "sad" },
+};
+/** Deep cases name four grades. A weak choice scores as wrong, like a harmful one, but is not called dangerous. */
+const GRADE_BADGE: Record<Grade, Badge> = {
+  best: BADGE.best,
+  acceptable: { label: "Acceptable, not best", cls: BADGE.ok.cls, mood: "think" },
+  poor: { label: "Weak choice", cls: BADGE.harm.cls, mood: "think" },
+  harmful: { label: "Harmful choice", cls: BADGE.harm.cls, mood: "sad" },
+};
+function badge(c: Choice): Badge {
+  return c.grade ? GRADE_BADGE[c.grade] : BADGE[c.outcome];
+}
+const FACT_LABEL: Record<FactKind, string> = {
+  setting: "Where you are",
+  present: "Who is here",
+  history: "The story so far",
+  collateral: "What the family says",
+  observed: "What you notice",
+  culture: "Culture and beliefs",
 };
 
 /* ======================================================= What would you do? */
@@ -61,7 +80,8 @@ export function ScenarioGame({ serverState, save, noteId, ctx }: { serverState: 
   const progress = useCaseProgress("wwyd", ctx?.progress);
   const slot = noteId ? `note:${noteId}` : "round";
   const saved = progress.get<SavedRound>(slot);
-  const savedDeck = saved && Array.isArray(saved.deck) ? saved.deck.map((id) => SCENARIOS.find((x) => x.id === id)).filter((x): x is Scenario => !!x) : [];
+  // A merged-away case in a saved round resolves to the case that kept its lesson.
+  const savedDeck = saved && Array.isArray(saved.deck) ? saved.deck.map((id) => scenarioById(id)).filter((x): x is Scenario => !!x) : [];
   const resumable = saved && savedDeck.length === saved.deck.length && savedDeck.length > 0 && saved.si < savedDeck.length && savedDeck[saved.si] && saved.bi < savedDeck[saved.si].beats.length ? saved : null;
 
   // Keep the round's place saved while it is open (the step is saved before its answer is shown).
@@ -74,7 +94,7 @@ export function ScenarioGame({ serverState, save, noteId, ctx }: { serverState: 
     startHowTo("what-would-you-do");
     const pool = noteId ? SCENARIOS.filter((x) => x.noteId === noteId) : SCENARIOS;
     // Fresh cases (src/lib/cases/fresh.ts): only patients never played while any are left, new this week first.
-    const history = mergeHistory(fromRows(ctx?.history ?? []), historyFor("wwyd"));
+    const history = mergeHistory(fromRows((ctx?.history ?? []).map((r) => ({ ...r, item: scenarioId(r.item) }))), historyFor("wwyd"));
     const r = ctx ? freshRound(pool, (x) => x.id, 5, { history, now: Date.now(), student: ctx.student, rng: roll }) : { round: pickRoundFor("wwyd", pool, (x) => x.id, 5, roll), recycled: false };
     setDeck(r.round);
     setRecycled(r.recycled);
@@ -123,6 +143,7 @@ export function ScenarioGame({ serverState, save, noteId, ctx }: { serverState: 
     if (picked) return;
     setPicked(c);
     haptic(c.outcome === "best" ? "success" : "warning");
+    // Scoring reads only the outcome (best, ok, harm), as before; the grade is for the words.
     const id = `${sc.id}-${bi}`;
     // Two or more hints: a best answer is a near miss, not full marks.
     const full = c.outcome === "best" && hints < 2;
@@ -160,17 +181,18 @@ export function ScenarioGame({ serverState, save, noteId, ctx }: { serverState: 
           {si + 1}
         </span>
       </div>
-      {bi === 0 && sc.opening ? <OpeningCard o={sc.opening} /> : null}
+      {bi === 0 && sc.facts?.length ? <CaseFile facts={sc.facts} /> : bi === 0 && sc.opening ? <OpeningCard o={sc.opening} /> : null}
       <Options key={`${sc.id}-${bi}`} beat={beat} picked={picked} onChoose={choose} hideContext={bi === 0 && !!sc.opening?.lines.includes(beat.context ?? "")} />
       {beat.hints && !picked ? <StepHints hints={beat.hints} used={hints} onMore={() => setHints((h) => Math.min(3, h + 1))} /> : null}
       {beat.hints && picked && hints > 0 ? <StepHints hints={beat.hints} used={hints} locked /> : null}
       {picked ? (
-        <div className={cn("rounded-3xl border-2 border-foreground p-4 hard-shadow-md", BADGE[picked.outcome].cls, s.rise)}>
+        <div className={cn("rounded-3xl border-2 border-foreground p-4 hard-shadow-md", badge(picked).cls, s.rise)}>
           <div className="flex items-start gap-3">
-            <Chai mood={BADGE[picked.outcome].mood} size={60} className="shrink-0" />
+            <Chai mood={badge(picked).mood} size={60} className="shrink-0" />
             <div>
-              <p className="text-lg font-bold">{BADGE[picked.outcome].label}</p>
-              <p className="text-sm font-semibold">What happens: {picked.consequence}</p>
+              <p className="text-lg font-bold">{badge(picked).label}</p>
+              <p className="text-sm font-semibold">What happens: {picked.result ?? picked.consequence}</p>
+              {picked.why && picked.result ? <p className="mt-1 text-sm">Why: {picked.why}</p> : null}
               {picked.outcome !== "best" ? <p className="mt-2 text-sm">Best: {beat.choices.find((c) => c.outcome === "best")!.text}</p> : null}
               {picked.outcome === "best" && hints >= 2 ? <p className="mt-2 text-sm">Counted as a near miss, because you opened {hints} hints.</p> : null}
             </div>
@@ -194,6 +216,22 @@ function OpeningCard({ o }: { o: NonNullable<Scenario["opening"]> }) {
       {o.lines.map((l, i) => (
         <p key={i}>{l}</p>
       ))}
+    </section>
+  );
+}
+
+/** A deep case's file: short labelled parts to scan before the first decision. */
+function CaseFile({ facts }: { facts: NonNullable<Scenario["facts"]> }) {
+  return (
+    <section aria-label="The case" className={cn("rounded-2xl border-2 border-foreground bg-card p-4 text-sm leading-snug", s.rise)}>
+      <dl className="space-y-3">
+        {facts.map((f) => (
+          <div key={f.kind}>
+            <dt className="text-eyebrow text-link">{FACT_LABEL[f.kind]}</dt>
+            <dd className={cn("mt-0.5", f.kind === "setting" && "font-bold")}>{f.text}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
@@ -228,7 +266,7 @@ function EveryChoice({ beat, picked }: { beat: Scenario["beats"][number]; picked
     <ul className="mt-3 space-y-2 rounded-2xl bg-background p-3 text-sm text-foreground" aria-label="Every choice">
       {rest.map((c) => (
         <li key={c.text}>
-          <span className="font-bold">{BADGE[c.outcome].label} </span>
+          <span className="font-bold">{badge(c).label} </span>
           {c.text}. <span className="text-muted-foreground">{c.consequence}</span>
         </li>
       ))}
@@ -242,11 +280,20 @@ function TakeAway({ learn }: { learn: NonNullable<Scenario["learn"]> }) {
       <p className="font-bold">{learn.concept}</p>
       <p>{learn.point}</p>
       {learn.errors.length ? (
-        <ul className="list-disc pl-5">
-          {learn.errors.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
-        </ul>
+        <>
+          <p className="pt-1 font-bold">Common errors</p>
+          <ul className="list-disc pl-5">
+            {learn.errors.map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {learn.debrief ? (
+        <>
+          <p className="pt-1 font-bold">Debrief</p>
+          <p>{learn.debrief}</p>
+        </>
       ) : null}
     </div>
   );
@@ -271,7 +318,7 @@ function Options({ beat, picked, onChoose, hideContext }: { beat: Scenario["beat
           onClick={() => onChoose(c)}
           className={cn(
             "w-full rounded-2xl border-2 border-foreground px-4 py-3 text-left font-semibold hard-shadow-sm transition-transform active:translate-y-0.5",
-            picked ? (c === picked ? BADGE[c.outcome].cls : c.outcome === "best" ? "bg-primary/40" : "bg-card opacity-60") : "bg-card",
+            picked ? (c === picked ? badge(c).cls : c.outcome === "best" ? "bg-primary/40" : "bg-card opacity-60") : "bg-card",
           )}
         >
           {c.text}

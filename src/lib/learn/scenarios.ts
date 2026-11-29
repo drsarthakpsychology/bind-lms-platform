@@ -7,16 +7,26 @@
 import type { PrepExam } from "@/lib/prep/types";
 import { SCENARIO_BANK } from "./scenario-bank";
 import { withGuides } from "./scenario-guides";
-import { MERGED_AWAY, RICH_SCENARIOS } from "./scenario-rich";
+import { MERGED_INTO, NEW_SCENARIOS, RICH_SCENARIOS } from "./scenario-rich";
+/** Scoring stays on these three (older app builds read only this): best full marks, ok a near miss, harm wrong. */
 export type Outcome = "best" | "ok" | "harm";
-/** `why`: the reason this choice is right or wrong here (rich cases); `consequence` is what happens next. */
-export type Choice = { text: string; outcome: Outcome; consequence: string; why?: string };
+/** The finer grade a deep case shows: poor scores as harm (wrong) but is named as a weak, not a dangerous, choice. */
+export type Grade = "best" | "acceptable" | "poor" | "harmful";
+/**
+ * `consequence` is what happens and why in one line (every player reads it).
+ * Deep cases also carry `result` (what happens next) and `why` (the reason
+ * this choice is right or wrong here) apart, and the finer `grade`.
+ */
+export type Choice = { text: string; outcome: Outcome; consequence: string; grade?: Grade; result?: string; why?: string };
 /** `hints`: 1 the area to think in, 2 the key detail and why, 3 narrow the choice. Every beat has them once guides are added. */
 export type Beat = { says: string; context?: string; choices: Choice[]; hints?: [string, string, string] };
 /** The free starting picture: where you are and your role, then the story so far. */
 export type Opening = { setting: string; lines: string[] };
-/** What to take away (rich cases): the principle by name, the clinical point, common errors. */
-export type Learn = { concept: string; point: string; errors: string[] };
+/** What to take away (rich cases): the principle by name, the clinical point, common errors, and a short debrief of the reasoning. */
+export type Learn = { concept: string; point: string; errors: string[]; debrief?: string };
+/** One labelled part of the case file (deep cases): where you are, who is here, the story so far, what the family says, what you notice, culture and beliefs. */
+export type FactKind = "setting" | "present" | "history" | "collateral" | "observed" | "culture";
+export type Fact = { kind: FactKind; text: string };
 /** Where the decision sits in clinical work. */
 export type Area = "assessment" | "risk" | "emergency" | "crisis" | "treatment" | "liaison" | "child-family" | "boundaries";
 /** Difficulty ladder: 1 recognise, 2 recall, 3 apply, 4 tell look-alikes apart, 5 full case. */
@@ -36,6 +46,8 @@ export type Scenario = {
   /** Study module for "Learn this". */
   moduleId: string;
   opening?: Opening;
+  /** The case file in labelled parts (deep cases). `opening` carries the same text for older players. */
+  facts?: Fact[];
   learn?: Learn;
 };
 
@@ -278,12 +290,23 @@ const SCENARIOS_CORE: Scenario[] = [
 ];
 
 /** Core scenarios plus the authored bank; ids are stable. */
-export const SCENARIOS: Scenario[] = [...SCENARIOS_CORE, ...SCENARIO_BANK]
+export const SCENARIOS: Scenario[] = [...SCENARIOS_CORE, ...SCENARIO_BANK, ...NEW_SCENARIOS]
   // The most used cases, rebuilt in the rich shape (same id, so answer history carries on).
   .map((x) => RICH_SCENARIOS.get(x.id) ?? x)
   // Near-duplicates folded into a rich case are no longer dealt.
-  .filter((x) => !MERGED_AWAY.has(x.id))
+  .filter((x) => !MERGED_INTO.has(x.id))
   .map(withGuides);
+
+/** The id a case is dealt under now: a merged-away id maps to the case that kept its lesson. */
+export function scenarioId(id: string): string {
+  return MERGED_INTO.get(id) ?? id;
+}
+
+/** A case by id, following merges (a saved round or old answer history may hold a removed id). */
+export function scenarioById(id: string): Scenario | undefined {
+  const want = scenarioId(id);
+  return SCENARIOS.find((x) => x.id === want);
+}
 
 /** "Words matter": pick the better way to say it. */
 export const WORDS: { worse: string; better: string; why: string }[] = [

@@ -18,6 +18,7 @@ import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, HudWo
 import { keyFromReveal, stepFromPick } from "../player/adapt";
 import { useStepPlay } from "../player/step";
 import type { Step } from "../player/types";
+import { CaseStone } from "../player/parts";
 import { markWord, Story, Tag, Tile, AnswerRow } from "../parts";
 import type { ToolId, ToolReveal, ToolStep } from "../types";
 
@@ -186,7 +187,9 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
       const k = keyFromReveal(isPick ? step.options : [], r, j, tool === "ethics" ? "The law" : "More");
       // Every choice's own result shows after the answer, and the case's take-away on its last step.
       if (key.notes) for (const [i, note] of key.notes.entries()) if (note && k.options[String(i)] && !k.options[String(i)]!.feedback) k.options[String(i)]!.feedback = note;
-      if (key.learn) k.explanation = { ...k.explanation, concept: key.learn.concept, implication: key.learn.point, commonErrors: key.learn.errors };
+      // A deep case names four grades: a weak pick reads as weak, not as harmful (the score is unchanged).
+      if (key.grades) for (const [i, g] of key.grades.entries()) if (g && k.options[String(i)] && k.options[String(i)]!.grade !== "best" && g !== "best") k.options[String(i)]!.grade = g;
+      if (key.learn) k.explanation = { ...k.explanation, concept: key.learn.concept, implication: key.learn.point, commonErrors: key.learn.errors, ...(key.learn.debrief ? { more: { label: "Debrief", text: key.learn.debrief } } : {}) };
       return k;
     },
   });
@@ -216,7 +219,9 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
       />
     </View>
   );
-  const intro = def.intro ? (
+  const intro = def.blocks?.length ? (
+    <CaseStone blocks={def.blocks} startFolded={at > 0} />
+  ) : def.intro ? (
     <Story kicker={def.setting ?? "The case"}>
       <Rich text={def.intro} v="reading" />
     </Story>

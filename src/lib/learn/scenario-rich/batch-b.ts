@@ -1,5 +1,5 @@
 import type { Scenario } from "../scenarios";
-import { rich } from "./make";
+import { legacyRich as rich } from "./make";
 
 /** Rich cases, batch B. */
 export const RICH_B: Scenario[] = [
