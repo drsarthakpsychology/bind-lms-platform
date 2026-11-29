@@ -1,5 +1,6 @@
 import { exams } from "@/lib/library/exams";
 import { SCENARIO_BANK } from "../scenario-bank";
+import { SCENARIOS_CORE } from "../scenario-core";
 import type { Area, Beat, Choice, Fact, FactKind, Grade, Outcome, Scenario, ScenarioDifficulty } from "../scenarios";
 
 /**
@@ -71,7 +72,7 @@ function body(id: string, o: DeepBody): Pick<Scenario, "opening" | "facts" | "be
  * and replaces what the student reads.
  */
 export function rich(id: string, o: DeepBody): Scenario {
-  const base = SCENARIO_BANK.find((x) => x.id === id);
+  const base = SCENARIO_BANK.find((x) => x.id === id) ?? SCENARIOS_CORE.find((x) => x.id === id);
   if (!base) throw new Error(`rich: unknown case ${id}`);
   return { ...base, who: o.who ?? base.who, objective: o.objective ?? base.objective, ...body(id, o) };
 }

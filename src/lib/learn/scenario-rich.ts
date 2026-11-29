@@ -3,6 +3,7 @@ import { RICH_A } from "./scenario-rich/batch-a";
 import { RICH_B } from "./scenario-rich/batch-b";
 import { RICH_C } from "./scenario-rich/batch-c";
 import { RICH_D } from "./scenario-rich/batch-d";
+import { RICH_E } from "./scenario-rich/batch-e";
 import { NEW_A } from "./scenario-rich/new-a";
 import { NEW_B } from "./scenario-rich/new-b";
 
@@ -13,7 +14,7 @@ import { NEW_B } from "./scenario-rich/new-b";
  * point, common errors and a debrief. Same ids as the cases they replace, so
  * answer history carries on.
  */
-const ALL: Scenario[] = [...RICH_A, ...RICH_B, ...RICH_C, ...RICH_D];
+const ALL: Scenario[] = [...RICH_A, ...RICH_B, ...RICH_C, ...RICH_D, ...RICH_E];
 
 export const RICH_SCENARIOS = new Map(ALL.map((s) => [s.id, s]));
 
