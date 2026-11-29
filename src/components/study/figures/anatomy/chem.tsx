@@ -34,6 +34,7 @@ const arrow = (u: FigureUid, ink = false) => `url(#${u(ink ? "arrowInk" : "arrow
 
 export const dopaminePathways: FigureDef = {
   id: "dopamine-pathways",
+  textScale: 1.21,
   title: "The four dopamine pathways",
   viewBox: "60 30 510 410",
   summary: "The midline brain with the substantia nigra and ventral tegmental area and the four dopamine pathways: nigrostriatal, mesolimbic, mesocortical and tuberoinfundibular.",
@@ -237,6 +238,7 @@ export const sleepCentres: FigureDef = {
  */
 export const hypothalamus: FigureDef = {
   id: "hypothalamus",
+  textScale: 1.24,
   title: "The nuclei of the hypothalamus",
   viewBox: "20 20 520 400",
   summary: "A close-up of the hypothalamus on the wall of the third ventricle, front on the left, with its main nuclei, the optic chiasm, the pituitary stalk and gland and the mammillary body.",
@@ -269,7 +271,7 @@ export const hypothalamus: FigureDef = {
       ).map(([id, x, y, rx, ry, f]) => (
         <path key={id} d={sm(ell(x, y, rx, ry, 12))} fill={f} stroke={C.ink} strokeWidth={1.4} strokeDasharray={id === "lateral" ? "5 4" : undefined} data-part={id} />
       ))}
-      <Note x={96} y={130} size={13}>Anterior commissure</Note>
+      <Note x={24} y={130} size={13} anchor="start">Anterior commissure</Note>
       <Note x={60} y={40} anchor="start" size={13}>Front</Note>
     </g>
   ),

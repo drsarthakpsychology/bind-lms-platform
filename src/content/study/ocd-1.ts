@@ -588,6 +588,13 @@ Q: Which antidepressant has the strongest evidence among tricyclics for OCD?
 {"title": "Building Lakshmi's ERP plan", "steps": [{"q": "Step 1: what does she fear, exactly?", "a": "That germs will make her children seriously ill, and it will be her fault. Rate belief and distress."}, {"q": "Step 2: list her triggers and rituals.", "a": "Triggers: shoes, door handles, market bags, money, outside clothes. Rituals: handwashing (60 times), bathing, making family change, soaping vegetables, reassurance ('Are the children safe?')."}, {"q": "Step 3: build the hierarchy (0 to 100).", "a": "Touch own shoe and wait 10 minutes before washing (30); touch the main door handle and cook without washing (50); handle money and touch her children's toys (70); let her husband come in without changing (80); go to the market and hug the children on return without bathing (95)."}, {"q": "Step 4: how is each exposure done?", "a": "Touch the trigger, then response prevention: no washing, cleaning or reassurance for an agreed time, or ideally until the next normal wash (before meals, after the toilet). Notice the prediction ('my children will fall ill') and what actually happens."}, {"q": "Step 5: what about the family?", "a": "Agree with her husband and mother-in-law, with her consent, to stop accommodating step by step: he stops changing at the door when she reaches that step; nobody answers reassurance questions, but they respond kindly: 'I know it's hard. What would your therapist say?'"}, {"q": "Step 6: how do we know it's working?", "a": "Y-BOCS each month; diary of washing; she rates distress during exposures. Expect anxiety to rise first and fall with practice."}], "yourTurn": [{"q": "Farah checks the gas twelve times. Write three steps of her ERP hierarchy.", "a": "For example: check the gas once and leave (40); leave without checking and without taking a photo (65); leave the house without checking anything, and do not call her mother for reassurance (85)."}]}
 :::
 
+Why does ERP work, and why does it feel so hard at first? Compare the lines. With a ritual, anxiety drops fast but the urge returns again and again. Staying with the fear without the ritual, anxiety peaks, and then falls on its own. With practice the peak gets lower. Explaining this picture before the first exposure is often what makes a person willing to try.
+
+:::widget figure
+{"id": "ocd-ritual-vs-exposure"}
+:::
+
+
 ### Key principles
 - **Response prevention is the active ingredient.** Exposure without dropping rituals rarely helps.
 - **Rituals include the hidden ones**: mental reviewing, counting, praying, reassurance-seeking, and subtle avoidance (using an elbow to open doors).

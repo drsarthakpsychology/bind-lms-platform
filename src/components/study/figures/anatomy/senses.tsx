@@ -1,6 +1,7 @@
 import type { FigureDef } from "../types";
 import { C, Mirror, Note, Shade, Solid, ell, sm, tube } from "./kit";
 import { CORONAL } from "./sections";
+import { fz } from "../text-size";
 
 /*
  * The senses: eye, visual pathway with field defects, ear, auditory pathway,
@@ -17,6 +18,7 @@ import { CORONAL } from "./sections";
 
 export const eye: FigureDef = {
   id: "eye",
+  textScale: 1.18,
   title: "The eye cut across",
   viewBox: "60 40 500 340",
   summary: "A horizontal section of the eyeball with cornea, iris, pupil, lens, ciliary body, the chambers, sclera, choroid, retina, fovea, optic disc and optic nerve.",
@@ -105,6 +107,7 @@ function FieldPair({ y, black }: { y: number; black: (eye: "L" | "R") => string 
 
 export const visualPathway: FigureDef = {
   id: "visual-pathway",
+  textScale: 1.41,
   title: "The visual pathway and field defects",
   viewBox: "40 20 600 520",
   summary: "The route from both eyes through the optic nerves, chiasm, tracts, lateral geniculate nuclei and optic radiations to the visual cortex, seen from above, with six lesion sites and the visual field loss each causes.",
@@ -139,20 +142,20 @@ export const visualPathway: FigureDef = {
       {[["A", 315, 152], ["B", 260, 198], ["C", 304, 248], ["D", 406, 380], ["E", 322, 400], ["F", 290, 492]].map(([k, x, y]) => (
         <g key={k as string}>
           <path d={`M${(x as number) - 9} ${(y as number) - 9} l18 18 m0 -18 l-18 18`} stroke={C.ink} strokeWidth={4} />
-          <text x={(x as number) + 12} y={(y as number) - 8} fontSize={15} fontWeight={700} fill={C.ink}>
+          <text x={(x as number) + 12} y={(y as number) - 8} style={fz(15)} fontWeight={700} fill={C.ink}>
             {k}
           </text>
         </g>
       ))}
       {FIELDS.map((f) => (
         <g key={f.key}>
-          <text x={520} y={f.y + 5} fontSize={16} fontWeight={700} fill={C.ink}>
+          <text x={520} y={f.y + 5} style={fz(16)} fontWeight={700} fill={C.ink}>
             {f.key}
           </text>
           <FieldPair y={f.y} black={f.black} />
         </g>
       ))}
-      <Note x={584} y={58} size={13}>Left eye, right eye</Note>
+      <Note x={636} y={58} size={13} anchor="end">Left eye, right eye</Note>
       <Note x={260} y={34} size={13}>Front</Note>
     </g>
   ),
@@ -171,6 +174,7 @@ export const visualPathway: FigureDef = {
 /* ---- The ear ---- */
 export const ear: FigureDef = {
   id: "ear",
+  textScale: 1.41,
   title: "The ear: outer, middle and inner",
   viewBox: "20 40 600 340",
   summary: "A cut through the ear showing the pinna, ear canal, eardrum, the three ossicles in the middle ear, the Eustachian tube, and the cochlea, vestibule, semicircular canals and the eighth nerve in the inner ear.",
@@ -240,6 +244,7 @@ export const ear: FigureDef = {
 /* ---- Auditory pathway on a coronal outline ---- */
 export const auditoryPathway: FigureDef = {
   id: "auditory-pathway",
+  textScale: 1.28,
   title: "The auditory pathway",
   viewBox: "30 20 540 520",
   summary: "A front view of the brain and brainstem showing the hearing pathway from the cochlea to the cochlear nuclei, superior olive, lateral lemniscus, inferior colliculus, medial geniculate nucleus and auditory cortex, with crossing at every level.",
@@ -300,6 +305,7 @@ export const auditoryPathway: FigureDef = {
 /* ---- Smell ---- */
 export const olfaction: FigureDef = {
   id: "olfaction",
+  textScale: 1.38,
   title: "The sense of smell",
   viewBox: "20 30 580 380",
   summary: "A side view of the nose and the underside of the front of the brain with the olfactory epithelium, receptor neurons passing through the cribriform plate, the olfactory bulb with glomeruli and mitral cells, the olfactory tract, and the cortex it reaches.",
@@ -335,7 +341,7 @@ export const olfaction: FigureDef = {
       <path d="M312 154 C360 160 410 176 440 200" stroke={C.ink} strokeWidth={9} fill="none" />
       <path d="M312 154 C360 160 410 176 440 200" stroke={C.t2} strokeWidth={6} fill="none" data-line="tract" />
       <path d="M300 160 C340 120 380 110 420 108" stroke={C.line} strokeWidth={2.6} fill="none" strokeDasharray="5 4" markerEnd={`url(#${u("arrow")})`} data-line="ofc" />
-      <Note x={40} y={330} size={13}>Air in</Note>
+      <Note x={24} y={330} size={13} anchor="start">Air in</Note>
       <path d="M40 310 C60 300 80 296 104 290" stroke={C.ink} strokeWidth={1.4} fill="none" markerEnd={`url(#${u("arrowInk")})`} />
     </g>
   ),
@@ -359,6 +365,7 @@ export const olfaction: FigureDef = {
 /* ---- Taste ---- */
 export const taste: FigureDef = {
   id: "taste",
+  textScale: 1.7,
   title: "Taste: the tongue and a taste bud",
   viewBox: "20 20 720 400",
   summary: "The upper surface of the tongue with its papillae and the nerves that carry taste from each part, and a single taste bud with its pore, receptor cells and nerve fibres.",

@@ -18,6 +18,7 @@ const W0 = 70;
 const W1 = 390; // 320 units = 1 second
 const eegWaves: FigureDef = {
   id: "eeg-rhythms",
+  textScale: 1.62,
   title: "The four EEG rhythms, one second each",
   viewBox: "0 0 420 300",
   summary: "One second of each EEG rhythm: fast low beta, alpha at about 10 per second, slower theta, and slow tall delta.",
@@ -66,6 +67,7 @@ const sleepC = callouts(
 );
 const sleepTraces: FigureDef = {
   id: "sleep-stage-eeg",
+  textScale: 1.15,
   title: "What each sleep stage looks like on EEG",
   viewBox: "0 0 300 300",
   summary: "EEG through the night: alpha when drowsy, theta and vertex waves in N1, spindles and K complexes in N2, tall slow delta in N3, and low fast sawtooth waves with eye movements in REM.",
@@ -112,6 +114,7 @@ const swC = callouts(
 );
 const spikeWave: FigureDef = {
   id: "spike-wave",
+  textScale: 1.15,
   title: "Absence seizure: 3 per second spike and wave",
   viewBox: "0 0 300 260",
   summary: "During a typical absence seizure, every EEG channel suddenly shows spike and slow wave complexes at about 3 per second, then stops as suddenly.",
@@ -275,6 +278,7 @@ const ectLabels = [
 ];
 const ect: FigureDef = {
   id: "ect-from-above",
+  textScale: 1.62,
   title: "ECT electrode placements, seen from above",
   viewBox: "0 0 420 186",
   summary: "The three ECT electrode placements: bitemporal on both temples, bifrontal on the forehead, and right unilateral on the right temple and near the top of the head.",
@@ -328,6 +332,7 @@ const twoB = callouts(
 );
 const twoProcess: FigureDef = {
   id: "two-process-sleep",
+  textScale: 1.15,
   title: "Why we sleep when we do, and five habits that help",
   viewBox: "0 0 300 214",
   summary: "Sleep pressure builds through the day while the body clock keeps us alert until evening; sleep comes when the two lines meet. Five habits line up with this daily cycle.",

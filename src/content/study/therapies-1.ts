@@ -802,6 +802,13 @@ Q: Habit reversal training is used mainly for:
 :::
 
 ## 2.2 Cognitive behavioural therapy (CBT) [core][beginner]
+
+The five areas picture is the first thing many CBT therapists draw with a client. Fill it in with the person's own words from one recent, specific moment, not a general summary. Then ask: which of these could you change this week? Behaviour and thoughts are usually the easiest doors in.
+
+:::widget figure
+{"id": "cbt-hot-cross-bun"}
+:::
+
 ### The cognitive model
 Aaron Beck noticed that his depressed patients had a stream of quick, negative thoughts. CBT is built on the idea that **it is not only events, but how we interpret them, that shapes how we feel and act**.
 

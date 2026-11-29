@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { FigureDef, FigureUid } from "../types";
 import { C, MedialBrain, Mirror, Note, Shade, Solid, ell, sm, tube } from "./kit";
+import { fz } from "../text-size";
 
 /*
  * Body systems: the autonomic nervous system, the HPA axis, the endocrine
@@ -78,8 +79,9 @@ const ORGANS: { kind: string; y: number; id: string }[] = [
 
 export const autonomic: FigureDef = {
   id: "autonomic",
+  textScale: 1.84,
   title: "The autonomic nervous system",
-  viewBox: "0 10 660 600",
+  viewBox: "0 10 660 634",
   summary: "The brain and spinal cord in the middle, the parasympathetic outflow from the brainstem and sacral cord to the organs on the left, and the sympathetic outflow from the thoracic and lumbar cord through the chain ganglia to the organs on the right.",
   art: (u) => (
     <g>
@@ -88,7 +90,7 @@ export const autonomic: FigureDef = {
       <path d={sm(ell(330, 92, 16, 9, 8))} fill={C.t3} stroke={C.ink} strokeWidth={1.2} data-part="hypo" />
       <path d={tube([[330, 100], [330, 160], [330, 300], [330, 460], [330, 580]], [30, 24, 20, 18, 12])} fill={C.t2} stroke={C.ink} strokeWidth={1.8} data-part="cord" />
       {[["Cervical", 140], ["Thoracic", 270], ["Lumbar", 450], ["Sacral", 540]].map(([t, y]) => (
-        <text key={t} x={330} y={y as number} fontSize={11} textAnchor="middle" fill={C.ink} transform={`rotate(-90 330 ${y})`} pointerEvents="none">{t}</text>
+        <text key={t} x={330} y={y as number} style={fz(11)} textAnchor="middle" fill={C.ink} transform={`rotate(-90 330 ${y})`} pointerEvents="none">{t}</text>
       ))}
       {/* Sympathetic chain */}
       {Array.from({ length: 16 }, (_, i) => 150 + i * 24).map((y) => (
@@ -121,12 +123,14 @@ export const autonomic: FigureDef = {
       {[[136, 70], [136, 130], [136, 196], [136, 258], [134, 320], [134, 438], [134, 500], [134, 560]].map(([x, y]) => (
         <circle key={`${x}${y}`} cx={x} cy={y} r={4.5} fill={C.blueMid} stroke={C.ink} strokeWidth={1} />
       ))}
-      <Note x={110} y={600} size={14}>Parasympathetic: rest and digest</Note>
-      <Note x={550} y={600} size={14}>Sympathetic: fight or flight</Note>
+      <Note x={140} y={614} size={14}>Parasympathetic:</Note>
+      <Note x={140} y={640} size={14}>rest and digest</Note>
+      <Note x={550} y={614} size={14}>Sympathetic:</Note>
+      <Note x={550} y={640} size={14}>fight or flight</Note>
     </g>
   ),
   labels: [
-    { id: "hypo", name: "Hypothalamus", x: 330, y: 92, about: "The top controller of the autonomic system, linking emotion and stress to the body." },
+    { id: "hypo", name: "Hypothalamus", x: 300, y: 92, about: "The top controller of the autonomic system, linking emotion and stress to the body." },
     { id: "cn3", name: "Oculomotor (III)", x: 220, y: 78, about: "Parasympathetic fibres narrow the pupil; opioids cause pinpoint pupils by this route." },
     { id: "vagus", name: "Vagus nerve (X)", x: 230, y: 230, about: "Carries most parasympathetic outflow: slows the heart, narrows the airways and drives digestion. About four fifths of its fibres carry signals back from the body to the brain." },
     { id: "sacral", name: "Sacral outflow (S2 to S4)", x: 220, y: 540, about: "Parasympathetic supply to the bladder, lower bowel and genitals: empties the bladder and causes erection." },
@@ -151,6 +155,7 @@ const hb = (x: number, y: number) => ({ x: Math.round(HX + x * HS), y: Math.roun
 
 export const hpaAxis: FigureDef = {
   id: "hpa-axis",
+  textScale: 1.32,
   title: "The HPA axis: the stress hormone system",
   viewBox: "0 0 560 480",
   summary: "The brain with the amygdala, hippocampus, hypothalamus and pituitary, and the torso with the kidneys and adrenal glands, showing CRH, ACTH and cortisol and the feedback loop that switches the system off.",
@@ -305,6 +310,7 @@ export const pituitary: FigureDef = {
 /* ---------------------------------------------------------- Gut-brain ---- */
 export const gutBrain: FigureDef = {
   id: "gut-brain",
+  textScale: 1.24,
   title: "The gut-brain axis",
   viewBox: "40 0 520 560",
   summary: "A body with the brain, brainstem, vagus nerve, stomach and intestines, and a close-up of the gut wall with bacteria, the lining cells, serotonin-making cells, immune cells and the gut's own nerve network.",

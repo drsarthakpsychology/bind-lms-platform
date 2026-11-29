@@ -202,6 +202,13 @@ Q: A woman told you she was very anxious last month. Today she is calm and smili
 > The MSE records the present. Last month's anxiety belongs in the history.
 :::
 
+The same eight areas, in the order you write them, grouped by how you gather each one: most you see and hear, some you ask about, cognition you test, and insight you weigh up from everything else.
+
+:::widget figure
+{"id": "mse-overview"}
+:::
+
+
 ## 0.4 Helping someone talk [core][starting]
 People rarely tell their most painful facts in the first five minutes. They test you first. Do you rush? Do you judge? Do you look shocked? What you do with small disclosures decides whether the big ones follow.
 

@@ -1027,6 +1027,13 @@ The MHCA prefers that people are treated in the **community** and, if admitted, 
 {"id": "mhca-time-limits"}
 :::
 
+The routes into hospital under the Mental Healthcare Act 2017. Start at the top: the first question is always whether the person can make the decision, with support if needed. Only when they cannot, and the illness is severe with recent risk, does supported admission come in, and then for a limited time with the Review Board told.
+
+:::widget figure
+{"id": "mhca-admission-pathways"}
+:::
+
+
 ### During supported admission
 - The **nominated representative** may give temporary consent to the treatment plan if the person needs near-total support.
 - **Capacity is reviewed** at least every seven days; when it returns, the person decides.

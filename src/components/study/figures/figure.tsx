@@ -44,6 +44,7 @@ export function Figure({ d }: { d: FigureData }) {
   const px = (boxPx || 360) * z;
   const L = layoutLabels(f.viewBox, f.labels, px);
   const byId = new Map(f.labels.map((l) => [l.id, l]));
+  const num = new Map(L.placed.map((p) => [p.id, p.n]));
   const focus = new Set(d.focus ?? []);
   const named = (id: string) => !d.quiz || shown.has(id);
   const cur = open ? byId.get(open) : undefined;
@@ -107,10 +108,12 @@ export function Figure({ d }: { d: FigureData }) {
           viewBox={`${vx} ${vy} ${vw} ${vh}`}
           data-fig={uid}
           className="block h-auto text-foreground"
-          style={{ width: z > 1 ? `${px}px` : "100%", maxWidth: z > 1 ? "none" : undefined }}
+          style={{ width: z > 1 ? `${px}px` : "100%", maxWidth: z > 1 ? "none" : undefined, ["--fk" as string]: f.textScale ?? 1 }}
           role="img"
           aria-label={f.summary}
         >
+          {/* The summary is the name; the title becomes the description, so nothing is read twice. */}
+          <title>{d.title ?? f.title}</title>
           {rules.length ? <style>{rules.join("")}</style> : null}
           <g onClick={onArt} className="cursor-pointer">
             {art}
@@ -153,7 +156,7 @@ export function Figure({ d }: { d: FigureData }) {
         ) : null}
       </p>
       <ol className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
-        {f.labels.map((l, i) => (
+        {[...f.labels].sort((a, b) => (num.get(a.id) ?? 0) - (num.get(b.id) ?? 0)).map((l) => (
           <li key={l.id}>
             <button
               type="button"
@@ -161,7 +164,7 @@ export function Figure({ d }: { d: FigureData }) {
               onClick={() => pick(l.id)}
               className={`min-h-11 w-full rounded-[10px] px-2 text-left ${open === l.id ? "bg-primary font-semibold text-primary-foreground" : focus.has(l.id) ? "bg-muted" : "hover:bg-accent"}`}
             >
-              {i + 1}. {named(l.id) ? l.name : "Hidden"}
+              {num.get(l.id)}. {named(l.id) ? l.name : "Hidden"}
             </button>
           </li>
         ))}

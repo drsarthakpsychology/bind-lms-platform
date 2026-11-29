@@ -3,6 +3,13 @@ export const part2 = String.raw`
 # Part III · Advanced: synthesis, plans, records and a full case sheet
 
 ## 3.1 The summary and the formulation [core][advanced]
+
+Here is a 5 Ps formulation drawn as a picture rather than a table. Time runs from top to bottom: what made the person vulnerable, what set it off, and the problem now. Underneath, what keeps it going sits beside what helps. The arrows show why perpetuating factors matter most for the plan: they feed the problem and it feeds them.
+
+:::widget figure
+{"id": "formulation-5ps"}
+:::
+
 ### The summary
 A summary is **one paragraph** that lets a busy reader understand the case in thirty seconds: who the person is, the main problems with duration and course, key positives and negatives from history and MSE, and risk.
 

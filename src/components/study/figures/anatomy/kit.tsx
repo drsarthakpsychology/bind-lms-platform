@@ -1,5 +1,6 @@
 import * as React from "react";
 import type { FigureUid } from "../types";
+import { fz } from "../text-size";
 
 /**
  * Shared drawing kit for the anatomy figures: the palette names, soft shading
@@ -110,7 +111,7 @@ export function Path({ d, u, w = 4, part, ink, dash, o = 1 }: { d: string; u: Fi
 /** Small caption text inside a drawing (for orientation words like "Front"). */
 export function Note({ x, y, children, anchor = "middle", size = 16, o = 0.75 }: { x: number; y: number; children: React.ReactNode; anchor?: "start" | "middle" | "end"; size?: number; o?: number }) {
   return (
-    <text x={x} y={y} textAnchor={anchor} fontSize={size} fill={C.ink} fillOpacity={o} fontStyle="italic" pointerEvents="none">
+    <text x={x} y={y} textAnchor={anchor} style={fz(size)} fill={C.ink} fillOpacity={o} fontStyle="italic" pointerEvents="none">
       {children}
     </text>
   );

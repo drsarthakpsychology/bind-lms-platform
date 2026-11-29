@@ -469,6 +469,13 @@ Q: In Ehlers and Clark's model, a trauma memory that is fragmented and poorly li
 :::
 
 ## 1.4 Assessing trauma: the trauma-informed interview [core][beginner]
+
+Keep the window of tolerance in mind during every trauma interview. If the person tips above it (panic, anger, flashback) or below it (blank, frozen, far away), stop asking about the event and help them back with grounding first. A person outside the window cannot take in or give information, and pushing on can harm them.
+
+:::widget figure
+{"id": "window-of-tolerance"}
+:::
+
 ### Principles
 - **Safety**: physical and emotional; check current danger first.
 - **Trust and transparency**: explain why you are asking and what happens with the information.

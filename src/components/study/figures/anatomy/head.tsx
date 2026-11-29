@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { FigureDef, FigureUid } from "../types";
 import { C, LateralBrain, Note, Shade, Solid, ell, sm } from "./kit";
+import { fz } from "../text-size";
 
 /*
  * The head: EEG 10-20 electrode positions, rTMS coil placement, ECT electrode
@@ -41,6 +42,7 @@ const PART: Record<string, string> = { Fp1: "fp", Fp2: "fp", F7: "f", F3: "f3", 
 
 export const eeg1020: FigureDef = {
   id: "eeg-1020",
+  textScale: 1.13,
   title: "EEG electrode positions: the 10-20 system",
   viewBox: "20 30 480 480",
   summary: "The head seen from above, nose at the top, with the 19 standard EEG electrodes of the 10-20 system named by brain region and side, and the ear reference points.",
@@ -59,14 +61,14 @@ export const eeg1020: FigureDef = {
         return (
           <g key={n}>
             <circle cx={cx} cy={cy} r={19} fill={n === "F3" ? C.hiSoft : n.endsWith("z") ? C.blueSoft : C.paper} stroke={C.ink} strokeWidth={1.8} data-part={PART[n]} />
-            <text x={cx} y={cy + 5} textAnchor="middle" fontSize={13} fontWeight={700} fill={C.ink} pointerEvents="none">
+            <text x={cx} y={cy + 5} textAnchor="middle" style={fz(13)} fontWeight={700} fill={C.ink} pointerEvents="none">
               {n}
             </text>
           </g>
         );
       })}
       {[["A1", HX - R - 8], ["A2", HX + R + 8]].map(([n, x]) => (
-        <text key={n} x={x as number} y={HY + 5} textAnchor="middle" fontSize={13} fontWeight={700} fill={C.ink} pointerEvents="none">
+        <text key={n} x={x as number} y={HY + 5} textAnchor="middle" style={fz(13)} fontWeight={700} fill={C.ink} pointerEvents="none">
           {n}
         </text>
       ))}
@@ -109,6 +111,7 @@ function SideHead({ u }: { u: FigureUid }) {
 
 export const tms: FigureDef = {
   id: "tms",
+  textScale: 1.24,
   title: "rTMS for depression: where the coil goes",
   viewBox: "60 0 520 480",
   summary: "A head from the left side with the brain inside, the figure-of-eight coil over the left dorsolateral prefrontal cortex, the motor hotspot used to set the dose, the 5 cm rule, and the shallow field the coil induces in the cortex.",
@@ -161,6 +164,7 @@ const Pad = ({ x, y, part }: { x: number; y: number; part: string }) => <circle 
 
 export const ectPlacements: FigureDef = {
   id: "ect-placements",
+  textScale: 1.59,
   title: "ECT electrode placements",
   viewBox: "0 10 720 290",
   summary: "Three heads seen from above, nose at the top, showing bitemporal, bifrontal and right unilateral (d'Elia) ECT electrode positions and the main path of the current between them.",
@@ -189,7 +193,7 @@ export const ectPlacements: FigureDef = {
   labels: [
     { id: "bt", name: "Bitemporal electrodes", x: 34, y: 118, about: "One on each temple, about 2.5 centimetres above the midpoint of a line from the outer corner of the eye to the ear. The fastest and most reliable placement, used when speed matters (severe suicidality, catatonia, not eating)." },
     { id: "btpath", name: "Bitemporal current path", x: 120, y: 132, about: "The current crosses both temporal lobes, so memory side effects are greatest with this placement." },
-    { id: "bf", name: "Bifrontal electrodes", x: 404, y: 66, about: "About 5 centimetres above the outer corner of each eye socket. About as effective as bitemporal, with the current kept further from the temporal lobes." },
+    { id: "bf", name: "Bifrontal electrodes", x: 316, y: 66, about: "About 5 centimetres above the outer corner of each eye socket. About as effective as bitemporal, with the current kept further from the temporal lobes." },
     { id: "bfpath", name: "Bifrontal current path", x: 360, y: 84, about: "The current runs mainly through the frontal lobes; the seizure threshold tends to be higher." },
     { id: "rultemp", name: "Right temple electrode", x: 688, y: 118, about: "For right unilateral (d'Elia) ECT one electrode sits at the same right temple position as bitemporal ECT." },
     { id: "rulvertex", name: "Right of the vertex", x: 618, y: 140, about: "The second electrode sits just to the right of the top of the head, keeping the current in the non-dominant hemisphere." },
@@ -200,6 +204,7 @@ export const ectPlacements: FigureDef = {
 /* ---- Embryonic brain vesicles ---- */
 export const brainVesicles: FigureDef = {
   id: "brain-vesicles",
+  textScale: 1.15,
   title: "How the brain develops from the neural tube",
   viewBox: "40 20 520 420",
   summary: "The neural tube seen from the back at the three-vesicle stage (forebrain, midbrain, hindbrain) and the five-vesicle stage (telencephalon, diencephalon, mesencephalon, metencephalon, myelencephalon), with the fluid space inside that becomes the ventricles.",

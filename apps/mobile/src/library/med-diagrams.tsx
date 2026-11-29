@@ -67,6 +67,8 @@ export function MedicineDiagram({ d, k }: { d: MedDiagram; k: string }) {
       return widget("brainmap", { title: d.title, focus: d.focus, notes: d.notes, ...(d.caption ? { caption: d.caption } : {}) }, k);
     case "hypnogram":
       return widget("hypnogram", { title: d.title, ...(d.caption ? { caption: d.caption } : {}) }, k);
+    case "figure":
+      return widget("figure", { id: d.id, ...(d.title ? { title: d.title } : {}) }, k);
     default:
       return null;
   }

@@ -33,6 +33,7 @@ const ROWS: [string, string, string, (string | number)[]][] = [
 ];
 const normal: FigureDef = {
   id: "normal-curve-scales",
+  textScale: 1.32,
   title: "The normal curve and the score scales built on it",
   viewBox: "70 0 345 300",
   summary: "A normal curve divided by standard deviations, with z scores, T scores, IQ scores, percentiles and Wechsler scaled scores lined up beneath it.",
@@ -89,6 +90,7 @@ const sdtB = callouts(
 );
 const sdt: FigureDef = {
   id: "signal-detection",
+  textScale: 1.62,
   title: "Signal detection: two curves and a cut-off",
   viewBox: "0 0 420 206",
   summary: "Noise alone and signal plus noise form two overlapping curves; a criterion splits them into hits, misses, false alarms and correct rejections, and d prime is the distance between the peaks.",
@@ -143,9 +145,9 @@ const rocFig: FigureDef = {
       <P d={plot(roc(2), 0, 1, RX, RYY, 100)} tone="acc" w={2.5} />
       <Dot x={RX(0.03)} y={RYY(roc(2)(0.03))} r={4} />
       <Dot x={RX(0.6)} y={RYY(roc(2)(0.6))} r={4} />
-      <Axes x={40} y={250} w={210} h={210} xl="false alarm rate (1 minus specificity)" yl="hit rate (sensitivity)" />
+      <Axes x={40} y={250} w={210} h={210} xl="false alarm rate (1 minus specificity)" yl="hit rate (sensitivity)" ylGap={28} />
       {[0, 0.5, 1].map((v) => <T key={v} x={RX(v)} y={262} size={9} muted>{v}</T>)}
-      {[0.5, 1].map((v) => <T key={v} x={34} y={RYY(v) + 3} size={9} anchor="end" muted>{v}</T>)}
+      {[0.5, 1].map((v) => <T key={v} x={37} y={RYY(v) + 3} size={9} anchor="end" muted>{v}</T>)}
     </g>
   ),
   labels: rocC.labels,
@@ -159,6 +161,7 @@ const BX = (s: number) => 40 + s * 17;
 const BY = (v: number) => 200 - v * 11;
 const abab: FigureDef = {
   id: "abab-design",
+  textScale: 1.43,
   title: "ABAB reversal design",
   viewBox: "0 0 420 250",
   summary: "Behaviour is measured across four phases: baseline, treatment, withdrawal of treatment and treatment again; if the behaviour changes each time the phase changes, the treatment is the likely cause.",
@@ -172,7 +175,7 @@ const abab: FigureDef = {
         </g>
       ))}
       {[5.5, 10.5, 15.5].map((s) => <Line key={s} x1={BX(s)} y1={34} x2={BX(s)} y2={200} tone="grey" dash />)}
-      <Axes x={40} y={200} w={370} h={170} xl="session" yl="tantrums per day" />
+      <Axes x={40} y={200} w={370} h={170} xl="session" yl="tantrums per day" xlGap={34} />
       {[1, 5, 10, 15, 20].map((s) => <T key={s} x={BX(s)} y={212} size={9} muted>{s}</T>)}
     </g>
   ),
@@ -193,6 +196,7 @@ const mbData = (start: number, k: number) => Array.from({ length: 15 }, (_, i) =
 const MBX = (s: number) => 60 + s * 21;
 const multiBase: FigureDef = {
   id: "multiple-baseline",
+  textScale: 1.43,
   title: "Multiple baseline design",
   viewBox: "0 0 420 330",
   summary: "Treatment starts at a different time for each of three people; behaviour changes only when treatment reaches each one, which shows the treatment caused it.",
@@ -232,6 +236,7 @@ const FX = (i: number) => 110 + i * 200;
 const FY = (v: number) => 210 - v * 8;
 const factorial: FigureDef = {
   id: "factorial-interaction",
+  textScale: 1.43,
   title: "A 2 by 2 factorial design: main effects and interaction",
   viewBox: "0 0 420 250",
   summary: "Two factors crossed, plotted as lines of cell means: different heights show main effects, and lines that are not parallel show an interaction.",
@@ -267,17 +272,18 @@ const PX = (i: number) => 50 + i * 17.5;
 const PY = (v: number) => 210 - v * 1.8;
 const serial: FigureDef = {
   id: "serial-position",
+  textScale: 1.43,
   title: "The serial position curve",
-  viewBox: "0 0 420 250",
+  viewBox: "0 0 420 256",
   summary: "When a list is recalled straight away, the first and last items are remembered best; after a short distracting delay the advantage for the last items disappears.",
   art: (
     <g>
-      <Axes x={40} y={210} w={370} h={190} xl="position of the word in the list" yl="% recalled" />
+      <Axes x={40} y={210} w={370} h={190} xl="position of the word in the list" yl="% recalled" ylGap={28} xlGap={34} />
       <P d={SP.map((v, i) => `${i ? "L" : "M"}${PX(i + 1)},${PY(v)}`).join(" ")} tone="acc" w={2.5} />
       <P d={SPD.map((v, i) => `${i ? "L" : "M"}${PX(i + 1)},${PY(v)}`).join(" ")} tone="red" w={2} dash />
       {SP.map((v, i) => <Dot key={i} x={PX(i + 1)} y={PY(v)} r={2.5} tone="acc" />)}
       {[1, 5, 10, 15, 20].map((s) => <T key={s} x={PX(s)} y={222} size={9} muted>{s}</T>)}
-      {[0, 50, 100].map((v) => <T key={v} x={34} y={PY(v) + 3} size={9} anchor="end" muted>{v}</T>)}
+      {[0, 50, 100].map((v) => <T key={v} x={37} y={PY(v) + 3} size={9} anchor="end" muted>{v}</T>)}
     </g>
   ),
   labels: [
@@ -296,17 +302,19 @@ const EX = (h: number) => 50 + (Math.log10(h + 0.1) + 1) * 86;
 const EY = (v: number) => 210 - v * 1.8;
 const forgetting: FigureDef = {
   id: "forgetting-curve",
+  textScale: 1.51,
   title: "The forgetting curve",
-  viewBox: "0 0 420 250",
+  viewBox: "0 0 420 254",
   summary: "Ebbinghaus found that most forgetting of nonsense syllables happens within the first hour or day, after which the curve flattens; spaced reviews slow it.",
   art: (
     <g>
       <P d={EB.map(([h, v], i) => `${i ? "L" : "M"}${EX(h)},${EY(v)}`).join(" ")} tone="acc" w={2.5} />
       {EB.slice(1).map(([h, v], i) => <Dot key={i} x={EX(h)} y={EY(v)} r={3.5} tone="acc" />)}
       <P d={`M${EX(24)},${EY(34)} L${EX(24)},${EY(95)} L${EX(48)},${EY(80)} L${EX(144)},${EY(70)} L${EX(144)},${EY(97)} L${EX(744)},${EY(88)}`} tone="red" w={1.8} dash />
-      <Axes x={40} y={210} w={370} h={190} xl="time since learning (log scale)" yl="% saved" />
+      <Axes x={40} y={210} w={370} h={190} yl="% saved" ylGap={28} />
+      <T x={225} y={244} size={10} muted>time since learning (log scale)</T>
       {[[0.33, "20 min"], [1, "1 h"], [9, "9 h"], [24, "1 day"], [144, "6 d"], [744, "31 d"]].map(([h, t]) => <T key={t as string} x={EX(h as number)} y={222} size={8.5} muted>{t}</T>)}
-      {[0, 50, 100].map((v) => <T key={v} x={34} y={EY(v) + 3} size={9} anchor="end" muted>{v}</T>)}
+      {[0, 50, 100].map((v) => <T key={v} x={37} y={EY(v) + 3} size={9} anchor="end" muted>{v}</T>)}
     </g>
   ),
   labels: [
@@ -324,6 +332,7 @@ const YX = (a: number) => 50 + a * 340;
 const YY = (v: number) => 210 - v * 160;
 const yerkes: FigureDef = {
   id: "yerkes-dodson",
+  textScale: 1.43,
   title: "The Yerkes-Dodson curve",
   viewBox: "0 0 420 250",
   summary: "Performance rises with arousal up to a point and then falls; the best level of arousal is lower for difficult tasks than for simple ones.",
@@ -355,6 +364,7 @@ const VYY = (s: number) => 210 - s * 170;
 const thr = (v: number) => Math.min(1.05, 0.08 / (v + 0.02) + 0.02);
 const stressVuln: FigureDef = {
   id: "stress-vulnerability",
+  textScale: 1.3,
   title: "The stress vulnerability model",
   viewBox: "0 0 420 250",
   summary: "A threshold curve: people with high vulnerability fall ill with little stress, people with low vulnerability need a great deal of stress, and staying below the curve keeps a person well.",
@@ -409,6 +419,7 @@ const atR = (pts: [number, number][], t: number) => near(pts, t)[1];
 const line = (pts: [number, number][]) => pts.map(([t, r], i) => `${i ? "L" : "M"}${SCX(t)},${SCY(r)}`).join(" ");
 const schedules: FigureDef = {
   id: "reinforcement-schedules",
+  textScale: 1.3,
   title: "Schedules of reinforcement: cumulative records",
   viewBox: "0 0 420 250",
   summary: "Cumulative response records for the four partial schedules: ratio schedules give fast responding, fixed schedules give pauses or scallops, and variable schedules give steady responding.",

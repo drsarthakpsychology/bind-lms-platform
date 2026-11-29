@@ -356,6 +356,13 @@ Dopamine travels along four main pathways. An antipsychotic blocks D2 receptors 
 {"id": "d2-occupancy"}
 :::
 
+An antipsychotic cannot pick a pathway. Whatever it does to D2 receptors in the reward pathway, where it helps psychosis, it also does in the other three. Read each row from left to right: what the pathway normally does, and what happens when its D2 receptors are blocked. This one picture explains most of what people complain about on these medicines, and what you should ask about at every visit: feeling flat or slowed, stiffness or restlessness, and missed periods or breast milk.
+
+:::widget figure
+{"id": "d2-block-pathways"}
+:::
+
+
 ### Why second-generation drugs differ
 - Most second-generation (atypical) drugs block **serotonin 5-HT2A** as well as D2. Serotonin acting at 5-HT2A normally brakes dopamine release in the striatum and cortex. Block that brake and a little more dopamine is released in exactly the places we did not want to block: **fewer movement side effects** and less prolactin rise (except risperidone, paliperidone and amisulpride).
 - Many also block H1 (sedation, weight gain), muscarinic (anticholinergic effects) and alpha-1 receptors (dizziness on standing), and affect insulin and lipids: hence **metabolic side effects**.
@@ -960,6 +967,13 @@ Q: After calm talk and oral medicine fail, a man is about to hit staff. Which IM
 :::
 
 ## 3.4 Starting clozapine step by step [core][beginner]
+
+Clozapine works when other medicines have failed, but it needs the closest watch of any psychiatric medicine. The timeline shows what is checked and when. Blood counts never stop while it is taken, the heart needs the closest watch in the first two months, and constipation is a risk for as long as the person takes it. Many people in India stop clozapine because the blood tests feel endless; explaining why each one matters is real, useful psychoeducation.
+
+:::widget figure
+{"id": "clozapine-monitoring"}
+:::
+
 ### Before
 1. Confirm **treatment resistance**: two antipsychotics, each at an adequate dose for long enough, with good adherence (consider levels or a depot trial).
 2. Consent: explain benefits (often dramatic), blood tests and side effects.

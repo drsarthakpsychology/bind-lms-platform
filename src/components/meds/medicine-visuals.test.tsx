@@ -8,7 +8,7 @@
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MEDS } from "@/lib/meds";
-import { mechanismOf } from "@/lib/meds/mechanisms";
+import { mechanismFigure, mechanismOf } from "@/lib/meds/mechanisms";
 import { medVisuals } from "@/lib/meds/visuals";
 import { MedicineSketches } from "./medicine-visuals";
 import { labelProblems } from "@/components/sketch/check";
@@ -21,7 +21,10 @@ describe("medicine pictures", () => {
       const mech = mechanismOf(med.id);
       const visuals = medVisuals(med.id);
       const { container, unmount } = render(<MedicineSketches med={med} mech={mech} visuals={visuals} />);
-      const figures = container.querySelectorAll("figure");
+      // The labelled study figure (svg[data-fig]) is counted apart from the hand-drawn sketches.
+      const all = [...container.querySelectorAll("figure")];
+      const figures = all.filter((f) => !f.querySelector("svg[data-fig]"));
+      expect(all.length - figures.length, `${med.id} study figure`).toBe(mech && mechanismFigure(med.id) ? 1 : 0);
       const receptor = mech && mech.receptor.name !== "a receptor" ? 1 : 0;
       expect(figures.length, med.id).toBe(receptor + (mech ? 1 : 0) + visuals.length);
       for (const f of figures) expect(f.querySelector("svg[data-sketch]"), `${med.id}: ${f.querySelector("figcaption")?.textContent}`).toBeTruthy();

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { fz } from "../text-size";
 
 /**
  * Small drawing kit for the charts library. Everything uses the design tokens
@@ -27,7 +28,7 @@ const DOT = { ink: "fill-foreground", acc: "fill-chart-1", red: "fill-chart-5", 
 /** Scaffolding text; never smaller than 8 units so it stays legible on a phone. */
 export function T({ x, y, children, size = 10, anchor = "middle", muted, bold, italic }: { x: number; y: number; children: ReactNode; size?: number; anchor?: "start" | "middle" | "end"; muted?: boolean; bold?: boolean; italic?: boolean }) {
   return (
-    <text x={x} y={y} textAnchor={anchor} fontSize={Math.max(size, 8)} fontWeight={bold ? 700 : undefined} fontStyle={italic ? "italic" : undefined} className={muted ? "fill-muted-foreground" : "fill-foreground"}>
+    <text x={x} y={y} textAnchor={anchor} style={fz(Math.max(size, 8))} fontWeight={bold ? 700 : undefined} fontStyle={italic ? "italic" : undefined} className={muted ? "fill-muted-foreground" : "fill-foreground"}>
       {children}
     </text>
   );
@@ -84,14 +85,14 @@ export function Dot({ x, y, r = 3, tone = "ink" }: { x: number; y: number; r?: n
 }
 
 /** Axes with arrowheads and optional titles. (x, y) is the origin; the y axis runs up by h. */
-export function Axes({ x, y, w, h, xl, yl }: { x: number; y: number; w: number; h: number; xl?: string; yl?: string }) {
+export function Axes({ x, y, w, h, xl, yl, xlGap = 24, ylGap = 14 }: { x: number; y: number; w: number; h: number; xl?: string; yl?: string; xlGap?: number; ylGap?: number }) {
   return (
     <g>
       <Arrow x1={x} y1={y} x2={x + w} y2={y} size={6} />
       <Arrow x1={x} y1={y} x2={x} y2={y - h} size={6} />
-      {xl ? <T x={x + w / 2} y={y + 24} size={10} muted>{xl}</T> : null}
+      {xl ? <T x={x + w / 2} y={y + xlGap} size={10} muted>{xl}</T> : null}
       {yl ? (
-        <text x={x - 14} y={y - h / 2} textAnchor="middle" fontSize={10} className="fill-muted-foreground" transform={`rotate(-90 ${x - 14} ${y - h / 2})`}>
+        <text x={x - ylGap} y={y - h / 2} textAnchor="middle" style={fz(10)} className="fill-muted-foreground" transform={`rotate(-90 ${x - ylGap} ${y - h / 2})`}>
           {yl}
         </text>
       ) : null}

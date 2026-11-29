@@ -7,7 +7,7 @@
  * Pure, so it is tested.
  */
 import type { Med } from "./types";
-import type { Mechanism, Route } from "./mechanisms";
+import { mechanismFigure, type Mechanism, type Route } from "./mechanisms";
 import type { MedVisual } from "./visuals";
 
 export type SynapseAction = "reuptake" | "gaba" | "calcium" | "enzyme" | "nmda" | "glutamate";
@@ -34,7 +34,9 @@ export type MedDiagram =
   | { kind: "neuron"; medName: string; title: string; caption: string | null }
   | { kind: "nervous"; medName: string; title: string; caption: string | null }
   | { kind: "brainmap"; title: string; focus: string[]; notes: Record<string, string>; caption: string | null }
-  | { kind: "hypnogram"; title: string; caption: string | null };
+  | { kind: "hypnogram"; title: string; caption: string | null }
+  /** A labelled study figure (src/components/study/figures) by id. Older app builds skip kinds they do not know. */
+  | { kind: "figure"; id: string; title: string | null };
 
 /** Which synapse picture fits each medicine that is not a reuptake blocker or a GABA medicine. */
 const SYNAPSE: Record<string, SynapseAction> = { pregabalin: "calcium", donepezil: "enzyme", memantine: "nmda", acamprosate: "glutamate" };
@@ -99,6 +101,8 @@ export function medicineDiagrams(med: Pick<Med, "id" | "name">, mech: Mechanism 
   if (mech && !receptor) out.push({ kind: "note", text: mech.receptor.note });
   if (receptor?.messenger) out.push({ kind: "messenger", messenger: receptor.messenger, receptor: receptor.name, note: receptor.note });
   else if (receptor) out.push({ kind: "receptor", medName: med.name, receptor: receptor.name, pick: receptor.pick, note: receptor.note });
+  const fig = mech ? mechanismFigure(med.id) : undefined;
+  if (fig) out.push({ kind: "figure", id: fig, title: null });
   if (mech) out.push({ kind: "journey", medName: med.name, target: mech.site, routes: [...mech.routes], notes: mech.notes ? { ...mech.notes } : null });
   for (const v of visuals) out.push(visualDiagram(v, med, atypical, partial));
   return out;
