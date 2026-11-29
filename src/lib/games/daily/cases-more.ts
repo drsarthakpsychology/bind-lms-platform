@@ -175,7 +175,7 @@ export const CASES_MORE: DailyCase[] = [
       ["prolonged-grief", "He grieves his wife, but guilt, slowing and weight loss after his son left point to a depressive episode."],
     ],
     "How did the memory problem start, and how does he try on tests?",
-    "Depression in later life often presents with memory complaints, slowing, weight loss and body complaints. Clues against dementia: onset over weeks, more complaint than others notice, many \"don't know\" answers, poor effort and help from cues. Older men living alone after a loss have the highest suicide rates: ask about stored tablets. Recheck memory after the mood improves.",
+    "Depression in later life often presents with memory complaints, slowing, weight loss and body complaints. Clues against dementia: onset over weeks, more complaint than others notice, many \"don't know\" answers, poor effort and help from cues. Older men living alone after a loss are among the groups at highest suicide risk: ask about stored tablets. Recheck memory after the mood improves.",
     "Tell depression in later life from dementia, and recognise high suicide risk in older men.",
     "core",
     ["DSM-5-TR major depressive disorder", "NICE NG222 depression in adults"],

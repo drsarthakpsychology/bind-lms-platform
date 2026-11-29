@@ -44,7 +44,7 @@ export const LATE_LIFE: Record<string, Src> = {
       n: "Eating one meal a day, 7 kg weight loss, bills unpaid.",
       v: "Lives alone; children in other cities; stopped going out.",
       lv: "high",
-      why: "An older widowed man living alone, with severe depression, guilt, weight loss, a death wish and tablets kept by the bed. Older men have the highest suicide rates. High: remove the tablets and the psychiatrist today.",
+      why: "An older widowed man living alone, with severe depression, guilt, weight loss, a death wish and tablets kept by the bed. Older men are among the groups at highest suicide risk. High: remove the tablets and the psychiatrist today.",
       act: [
         ["b", "Tell the psychiatrist today, remove the tablets, and keep him with family", "Depression in an older man living alone, with a death wish and stored tablets, is high risk."],
         ["u", "Record low risk, as the main problem is memory loss from early dementia", "Unsafe: it under-calls the risk and misreads the picture. This is depression with a death wish."],
@@ -99,7 +99,7 @@ export const LATE_LIFE: Record<string, Src> = {
       "Haripada has six months of low mood, loss of interest, early waking, weight loss, slowing, guilt and a death wish, after his son moved away and two years after his wife's death. That is a major depressive episode, with marked memory complaints.",
       "The memory pattern points to depression: it began over weeks with the mood, he complains more than the family notices, gives up on tests and improves with cues, and keeps family details. This picture used to be called pseudodementia.",
       "Still recheck memory once the mood lifts. Depression in later life can come before dementia, and the two can sit together.",
-      "His risk is high: an older widowed man living alone, with a death wish and stored tablets. Older men have the highest suicide rates. Remove the tablets and get the psychiatrist today.",
+      "His risk is high: an older widowed man living alone, with a death wish and stored tablets. Older men are among the groups at highest suicide risk. Remove the tablets and get the psychiatrist today.",
       "Grief is part of it, but this is more than grief: guilt, weight loss and slowing, and a new episode after his son left.",
     ],
     err: [
@@ -112,7 +112,7 @@ export const LATE_LIFE: Record<string, Src> = {
     learn: [
       "Depression in later life often shows as memory complaints, slowing, weight loss and body complaints.",
       "Clues to depression rather than dementia: onset over weeks, many \"don't know\" answers, complaints greater than the losses others see, and help from cues.",
-      "Older men living alone after a loss carry the highest suicide risk; ask about stored tablets.",
+      "Older men living alone after a loss are among the groups at highest suicide risk; ask about stored tablets.",
       "Recheck memory after the mood improves.",
     ],
     tl: [
@@ -212,7 +212,7 @@ export const LATE_LIFE: Record<string, Src> = {
       "pc Neighbours asking to buy part of her plot",
       "pp Living alone and stopping the temple group",
       "pp Night noises she cannot hear clearly",
-      "pp Police visits that confirm a fight",
+      "pp Police visits that keep the conflict going",
       "pt A good memory and independent daily life",
       "pt A nephew who visits and cares",
     ],
@@ -304,13 +304,13 @@ export const LATE_LIFE: Record<string, Src> = {
       o: "Accuses her husband of poisoning her; no threats so far.",
       n: "!Refusing food and drink her husband touches; slow pulse; untreated underactive thyroid.",
       v: "Confused at times, refusing food.",
-      lv: "moderate",
-      why: "A severe untreated underactive thyroid with a slow pulse, confusion and refusal of food and drink is a medical risk. No threats to others yet. Moderate: an urgent medical review today.",
+      lv: "high",
+      why: "A severe untreated underactive thyroid with a pulse of 52, drowsiness, confusion and refusal of food and drink can become life threatening. No threats to others yet. High: an urgent medical review now.",
       act: [
-        ["b", "Ask the physician to see her today for her thyroid, and the psychiatrist", "Matches the risk: this is a medical illness causing psychosis, with a slow pulse and poor intake."],
-        ["u", "Record low risk, since she has no thoughts of harming herself", "Unsafe: it under-calls the risk. A severe underactive thyroid with poor intake is dangerous."],
-        ["u", "Tell her husband to give her food secretly mixed with her tablets", "Unsafe: it confirms her fear if found and is not consented treatment."],
-        ["o", "Ask her son to give her sealed food and water until she sees the physician", "Helps with intake, but she still needs the physician today."],
+        ["b", "Ask the physician to see her now, before she leaves the OPD, for her thyroid, and the psychiatrist", "Matches the risk: a medical illness causing psychosis, with a slow pulse, drowsiness and poor intake, needs a doctor now."],
+        ["u", "Record low risk, since she has no thoughts of harming herself or anyone else", "Unsafe: it under-calls the risk. A severe underactive thyroid with poor intake is dangerous."],
+        ["u", "Tell her husband to mix her tablets secretly into her food at home, so that she eats and is treated", "Unsafe: it confirms her fear if found and is not consented treatment."],
+        ["u", "Ask her son to give her sealed food and water at home and bring her back to the OPD later today", "Unsafe: too little for this level of risk. A slow pulse with drowsiness and confusion needs a doctor now."],
       ],
     },
     t: [
@@ -345,7 +345,7 @@ export const LATE_LIFE: Record<string, Src> = {
       "pt A treatable cause",
     ],
     p: [
-      ["c", "Ask the physician to see her today for thyroid treatment", "The thyroid is the cause and treatment is medical."],
+      ["c", "Ask the physician to see her now, before she leaves, for thyroid treatment", "The thyroid is the cause and treatment is medical."],
       ["c", "Raise the psychosis with the psychiatrist for short-term help", "Psychosis may need short-term treatment while the thyroid is corrected."],
       ["c", "Explain to the family that her illness is medical, and her suspicion is part of it", "Lifts the hurt and blame between husband and wife."],
       ["o", "Plan a gentle, trusted person, such as her son, to give her food and tablets", "Helps her accept care while the belief lasts."],
@@ -357,15 +357,15 @@ export const LATE_LIFE: Record<string, Src> = {
     walk: [
       "Rupa developed delusions and voices after six months of slowing, cold, weight gain, constipation and a hoarse voice, two years after radioactive iodine with no follow up. Her TSH is very high. That is a psychotic disorder due to another medical condition: a severe underactive thyroid.",
       "A first psychosis in middle age with clear body signs needs a medical cause ruled out first.",
-      "Her slow pulse, low sodium and poor intake make this medically urgent.",
+      "Her slow pulse, drowsiness, confusion, low sodium and poor intake are warning signs of a life-threatening underactive thyroid. That makes the risk high: the physician sees her now, before she leaves the OPD.",
       "Treatment of the thyroid usually lifts the psychosis, though it can take weeks.",
       "Why her husband? People with psychosis often fix their fears on the closest person. He cooks her food, so the poisoning idea lands on him. The family needs to hear that this is the illness speaking, not what she truly thinks of him.",
-      "Watch for danger signs of a very severe underactive thyroid: growing drowsiness, a low body temperature, a very slow pulse or low sodium. These need emergency care. The doctors start thyroxine carefully because her heart is slow.",
+      "Watch for danger signs of a very severe underactive thyroid: growing drowsiness, a low body temperature, a very slow pulse or low sodium. These need emergency care. The doctors choose the thyroxine dose; in severe, long-standing cases they often start low to protect the heart.",
       "The missed follow up is the real lesson. After radioactive iodine, many people become underactive over months to years. A simple yearly blood test would have caught it.",
     ],
     err: [
       "Calling it schizophrenia without checking the thyroid.",
-      "Missing the slow pulse and poor intake.",
+      "Missing the slow pulse and poor intake, and sending her away to come back later.",
       "Offering therapy for the delusion before medical treatment.",
       "Not asking about past thyroid treatment.",
       "Reading the shawl on a warm day, the puffy face and the hoarse voice as unimportant.",
@@ -387,7 +387,7 @@ export const LATE_LIFE: Record<string, Src> = {
       ["Today", "Medicine OPD"],
     ],
     g: [
-      "gf:m:0::Grandfather|mo:f:1:a:Mother, underactive thyroid|fa:m:1::Father|pt:f:2:p:Rupa, 48|hu:m:2::Dipen, husband|so:m:3::Son, 22",
+      "mo:f:1:a:Mother, underactive thyroid|fa:m:1::Father|pt:f:2:p:Rupa, 48|hu:m:2::Dipen, husband|so:m:3::Son, 22",
       "fa+mo>pt;pt+hu>so",
     ],
   },
