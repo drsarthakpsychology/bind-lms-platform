@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   start: vi.fn(),
   answer: vi.fn(),
   progress: vi.fn(),
+  wardStart: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -20,7 +21,7 @@ vi.mock("@/app/(dashboard)/games/blitz/actions", () => ({ startBlitz: h.start, a
 vi.mock("@/app/(dashboard)/games/sort/actions", () => ({ loadSort: vi.fn(), checkSort: vi.fn() }));
 vi.mock("@/app/(dashboard)/games/rx/actions", () => ({ dealRxRun: vi.fn(), pickRxAnswer: vi.fn(), finishRxRun: vi.fn() }));
 vi.mock("@/app/(dashboard)/games/mse/actions", () => ({ dealMseRound: vi.fn(), tagMseFinding: vi.fn() }));
-vi.mock("@/app/(dashboard)/games/ward/actions", () => ({ startWardSolo: vi.fn(), resumeWardSolo: vi.fn(), pickWardSolo: vi.fn(), createWardTeam: vi.fn(), joinWardTeam: vi.fn(), wardTeamView: vi.fn(), castWardVote: vi.fn() }));
+vi.mock("@/app/(dashboard)/games/ward/actions", () => ({ startWardSolo: h.wardStart, resumeWardSolo: vi.fn(), pickWardSolo: vi.fn(), createWardTeam: vi.fn(), joinWardTeam: vi.fn(), wardTeamView: vi.fn(), castWardVote: vi.fn() }));
 vi.mock("@/app/(dashboard)/games/escape/actions", () => ({ startEscapePractice: vi.fn(), resumeEscapePractice: vi.fn(), answerEscapePractice: vi.fn(), createEscapeTeam: vi.fn(), joinEscapeTeam: vi.fn(), escapeView: vi.fn(), startEscapeTeam: vi.fn(), answerEscape: vi.fn() }));
 vi.mock("@/app/(dashboard)/games/comorbid/actions", () => ({ finishComorbid: vi.fn() }));
 vi.mock("@/app/(dashboard)/leaderboard/actions", () => ({ saveAlias: vi.fn(), buyItem: vi.fn(), wearLook: vi.fn() }));
@@ -54,6 +55,18 @@ describe("POST /play/:game/:action", () => {
     expect((await read(await call("nope", "start"))).status).toBe(404);
     expect((await read(await call("blitz", "constructor"))).status).toBe(404);
     expect((await read(await call("toString", "x"))).status).toBe(404);
+  });
+
+  it("ward: older builds get the papers in the story; builds that show papers get them apart", async () => {
+    const scene = { papers: [{ kind: "handover", from: "Night nurse", lines: ["Slept 2 hours."] }], beats: ["Monday."] };
+    h.wardStart.mockResolvedValue({ ok: true, token: "t", scene });
+    const old = await read(await call("ward", "start", ["wk-parmar"]));
+    expect(h.wardStart).toHaveBeenLastCalledWith("wk-parmar");
+    expect(old.data.data.scene.beats).toEqual(["Handover sheet, Night nurse:", "Slept 2 hours.", "Monday."]);
+    const now = await read(await call("ward", "start", ["wk-parmar", { papers: true }]));
+    expect(h.wardStart).toHaveBeenLastCalledWith("wk-parmar");
+    expect(now.data.data.scene.beats).toEqual(["Monday."]);
+    expect(now.data.data.scene.papers).toEqual(scene.papers);
   });
 
   it("refuses more arguments than the action takes", async () => {

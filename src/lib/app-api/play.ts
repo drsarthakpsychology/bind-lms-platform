@@ -15,6 +15,8 @@ import * as comorbid from "@/app/(dashboard)/games/comorbid/actions";
 import * as league from "@/app/(dashboard)/leaderboard/actions";
 import { z } from "zod";
 import { replay, type Setup } from "@/lib/games-sims/comorbid/game";
+import { papersInBeats } from "@/lib/games-sims/ward/deal";
+import type { Scene } from "@/lib/games-sims/ward/rules";
 
 /**
  * Practise for the app: the website's own server-dealt games and practice
@@ -42,14 +44,15 @@ export const PLAY: Record<string, PlayGame> = {
   mse: { gate: { path: "/games/mse", flag: "learn" }, actions: { deal: a(mse.dealMseRound, 1), tag: a(mse.tagMseFinding, 1) } },
   ward: {
     gate: { path: "/games/ward", flag: "learn" },
+    // A trailing `{ papers: true }` says the app shows the ward papers; older builds don't send it.
     actions: {
-      start: a(ward.startWardSolo, 1),
-      resume: a(ward.resumeWardSolo, 1),
-      pick: a(ward.pickWardSolo, 1),
+      start: a(wardPapers(ward.startWardSolo), 2),
+      resume: a(wardPapers(ward.resumeWardSolo), 2),
+      pick: a(wardPapers(ward.pickWardSolo), 2),
       createTeam: a(ward.createWardTeam, 1),
       joinTeam: a(ward.joinWardTeam, 1),
-      teamView: a(ward.wardTeamView, 1, false),
-      vote: a(ward.castWardVote, 1),
+      teamView: a(wardPapers(ward.wardTeamView), 2, false),
+      vote: a(wardPapers(ward.castWardVote), 2),
     },
   },
   escape: {
@@ -81,6 +84,26 @@ export const PLAY: Record<string, PlayGame> = {
   comorbid: { gate: { path: "/games/comorbid", flag: "learn" }, actions: { state: a(comorbidState, 1, false), finish: a(comorbid.finishComorbid, 1) } },
   league: { gate: { path: "/leaderboard" }, actions: { alias: a(league.saveAlias, 1), buy: a(league.buyItem, 1), wear: a(league.wearLook, 2) } },
 };
+
+/** The app said it shows the ward papers. Pure. */
+export function showsPapers(x: unknown): boolean {
+  return !!x && typeof x === "object" && (x as { papers?: unknown }).papers === true;
+}
+
+/**
+ * A Ward Week action for the app: it takes the website action's one argument
+ * plus an optional `{ papers: true }`. Without it (app builds from before
+ * the ward papers), the papers are also put at the start of the scene's
+ * beats, so campaigns that say "read the papers" still make sense.
+ */
+export function wardPapers<A>(run: (arg: A) => Promise<unknown>): Action {
+  return (async (arg: A, opts?: unknown) => {
+    const data = await run(arg);
+    if (showsPapers(opts) || !data || typeof data !== "object") return data;
+    const d = data as { scene?: Scene };
+    return d.scene && typeof d.scene === "object" ? { ...d, scene: papersInBeats(d.scene) } : data;
+  }) as unknown as Action;
+}
 
 const comorbidSchema = z.object({
   seed: z.string().min(4).max(40),

@@ -41,6 +41,9 @@ function Dials({ vars, before }: { vars: WardVars; before?: WardVars }) {
   );
 }
 
+/** Tells the server this build shows the papers (older builds get them in the story instead). */
+const PAPERS = { papers: true } as const;
+
 const PAPER: Record<string, string> = { handover: "Handover sheet", round: "Ward round notes", family: "Family meeting", team: "Team note", note: "Note", chart: "Chart" };
 
 /** The session's ward papers (newer servers send them; older ones do not). */
@@ -88,7 +91,7 @@ export function WardGame() {
   const begin = async (id: string, resume: boolean) => {
     mv.reset();
     react.reset();
-    const r = await mv.run(() => (resume ? play<WardSolo>("ward", "resume", saved.get(id) ? { token: saved.get(id) } : { campaign: id }) : play<WardSolo>("ward", "start", id)));
+    const r = await mv.run(() => (resume ? play<WardSolo>("ward", "resume", saved.get(id) ? { token: saved.get(id) } : { campaign: id }, PAPERS) : play<WardSolo>("ward", "start", id, PAPERS)));
     if (!r) return;
     setSolo(r);
     setReveal(null);
@@ -183,7 +186,7 @@ export function WardGame() {
 
   const choose = async (option: string) => {
     if (reveal || mv.pending) return;
-    const r = await mv.run(() => play<WardSolo>("ward", "pick", { token: solo.token, option }));
+    const r = await mv.run(() => play<WardSolo>("ward", "pick", { token: solo.token, option }, PAPERS));
     if (!r) return;
     // Keep the place on the server, as the website does (saveCaseProgress("ward", campaign, { token })).
     if (campaign) saveCase("ward", campaign, r.end ? null : { token: r.token });
@@ -290,7 +293,7 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
     setView(v);
     setSeen((s) => (s === null ? Math.min(SEEN.get(teamId) ?? v.reveals.length, v.reveals.length) : s));
   };
-  usePoll(!view?.scene.done, 4000, () => play<WardTeamView | null>("ward", "teamView", teamId), apply);
+  usePoll(!view?.scene.done, 4000, () => play<WardTeamView | null>("ward", "teamView", teamId, PAPERS), apply);
 
   if (missing && !view) {
     return (
@@ -316,7 +319,7 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
     if (busy || view.myVote) return;
     setBusy(true);
     haptic.tap();
-    const v = await play<WardTeamView | null>("ward", "vote", { teamId, step: scene.step, choice }).catch(() => undefined);
+    const v = await play<WardTeamView | null>("ward", "vote", { teamId, step: scene.step, choice }, PAPERS).catch(() => undefined);
     setBusy(false);
     setLost(v === undefined);
     if (v) {
