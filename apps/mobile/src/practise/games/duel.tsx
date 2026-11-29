@@ -2,9 +2,9 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { api } from "@/auth";
-import { Button, ProgressLine, T } from "@/ds";
+import { Button, T } from "@/ds";
 import { Swap } from "@/motion";
-import { fonts, space, useTheme } from "@/theme";
+import { space } from "@/theme";
 import { moveError, useTool } from "../api";
 import { diagnosisName } from "../data";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudBar, HudLine, HudWord, MoveError, StartScreen, StepStrip, Verdict } from "../frame";
@@ -62,9 +62,11 @@ export function DuelGame() {
 
 /* ------------------------------------------------------------- the board */
 
-function Board({ how, round, total, marks, score, opp, left, reveal, waiting, busy, error, onAnswer, onNext, nextLabel }: { how: string[]; round: Round; total: number; marks: ("ok" | "miss" | null)[]; score: { you: number; opp: number }; opp: string; left: number; reveal: Reveal | null; waiting: boolean; busy: boolean; error: string | null; onAnswer: (dx: number, f: number) => void; onNext?: () => void; nextLabel?: string }) {
-  const c = useTheme();
+function Board({ how, round, total, marks, score, opp, left, reveal, waiting, busy, error, stalled, onAnswer, onNext, nextLabel }: { /** The match has not been heard from for a few seconds. */ stalled?: boolean; how: string[]; round: Round; total: number; marks: ("ok" | "miss" | null)[]; score: { you: number; opp: number }; opp: string; left: number; reveal: Reveal | null; waiting: boolean; busy: boolean; error: string | null; onAnswer: (dx: number, f: number) => void; onNext?: () => void; nextLabel?: string }) {
   const [dx, setDx] = React.useState<number | null>(null);
+  /** The feature you tapped, kept so the reveal can mark it "Your answer". */
+  const [feat, setFeat] = React.useState<number | null>(null);
+  const dxRight = reveal ? dx === reveal.dx : null;
   const hud = (
     <View style={{ gap: space[2] }}>
       <StepStrip at={round.n} total={total} marks={marks} />
@@ -81,7 +83,7 @@ function Board({ how, round, total, marks, score, opp, left, reveal, waiting, bu
   );
   const thumb = reveal ? (onNext ? <Button label={nextLabel ?? "Next round"} onPress={onNext} testID="duel-next" /> : <T v="small" tone="muted" center>The next round starts in a moment.</T>) : waiting ? <T v="small" tone="muted" center>Answer in. Waiting for {opp}.</T> : undefined;
   return (
-    <GameFrame testID="game-duel" title="Differential duel" howTo={how} hud={hud} confirmLeave thumb={thumb}>
+    <GameFrame testID="game-duel" title="Differential duel" howTo={how} hud={hud} confirmLeave thumb={thumb} scrollKey={round.n}>
       <Swap k={round.n} style={{ gap: space[4] }}>
         <Story kicker={round.topic}>
           <T v="reading">{round.vignette}</T>
@@ -95,17 +97,27 @@ function Board({ how, round, total, marks, score, opp, left, reveal, waiting, bu
           </View>
         ) : (
           <View style={{ gap: space[3] }}>
-            <T v="small" tone="muted">
-              Your diagnosis: {dx !== null && dx >= 0 ? round.options[dx] : "none"}
-              {reveal ? ` · The answer: ${round.options[reveal.dx]}` : ""}
+            <T v="small" tone="muted" testID="duel-dx-line">
+              {reveal
+                ? dx === null || dx < 0
+                  ? `No diagnosis in time. It is ${round.options[reveal.dx]}.`
+                  : dxRight
+                    ? `Your diagnosis: ${round.options[dx]}. Right.`
+                    : `Your diagnosis: ${round.options[dx]}. It is ${round.options[reveal.dx]}.`
+                : `Your diagnosis: ${dx !== null && dx >= 0 ? round.options[dx] : "none"}`}
             </T>
             {round.features.map((o, j) => (
-              <AnswerRow key={j} index={j} text={o} testID={`duel-feature-${j}`} disabled={!!reveal || busy || waiting} state={!reveal ? "idle" : j === reveal.feature ? "right" : "dim"} onPress={() => dx !== null && onAnswer(dx, j)} />
+              <AnswerRow key={j} index={j} text={o} testID={`duel-feature-${j}`} disabled={!!reveal || busy || waiting} sending={busy} state={!reveal ? (waiting && feat === j ? "picked" : "idle") : j === reveal.feature ? "right" : j === feat ? "wrong" : "dim"} onPress={() => { if (dx === null) return; setFeat(j); onAnswer(dx, j); }} />
             ))}
             {!reveal && !waiting ? <Button kind="text" label="Change diagnosis" onPress={() => setDx(null)} /> : null}
           </View>
         )}
         <MoveError text={error} />
+        {stalled && !reveal ? (
+          <T v="small" tone="muted" accessibilityLiveRegion="polite" testID="duel-stalled">
+            Connection lost. Trying again.
+          </T>
+        ) : null}
         {reveal ? <Verdict right={reveal.dxOk} partial={reveal.dxOk && !reveal.featureOk} title={`You +${reveal.points} · ${opp} +${reveal.opp}`} why={reveal.why} seed={round.n} /> : null}
       </Swap>
     </GameFrame>
@@ -132,6 +144,9 @@ function LiveDuel({ how, profile }: { how: string[]; profile: Profile }) {
   const seen = React.useRef(-1);
   const order = React.useRef(latestOnly()).current;
   const polling = React.useRef(false);
+  /** Polls that failed in a row: after three the screen says the line is down instead of standing still. */
+  const misses = React.useRef(0);
+  const [stalled, setStalled] = React.useState(false);
   const post = React.useCallback(async (body: Record<string, unknown>) => {
     const n = order.next();
     const r = await api.post<Answer>("/practise/duel", body);
@@ -166,7 +181,14 @@ function LiveDuel({ how, profile }: { how: string[]; profile: Profile }) {
       if (polling.current) return;
       polling.current = true;
       void post({ op: "poll", matchId })
-        .catch(() => undefined)
+        .then(() => {
+          misses.current = 0;
+          setStalled(false);
+        })
+        .catch(() => {
+          misses.current += 1;
+          if (misses.current >= 3) setStalled(true);
+        })
         .finally(() => {
           polling.current = false;
         });
@@ -207,7 +229,7 @@ function LiveDuel({ how, profile }: { how: string[]; profile: Profile }) {
       setBusy(false);
     }
   };
-  return <Board key={view.round} how={how} round={{ n: view.round, topic: shownClosed?.topic ?? "", vignette: q.vignette, options: q.options, features: q.features }} total={view.totalRounds} marks={marks} score={view.score} opp={view.opp.name} left={view.phase === "round" ? left : ROUND_MS} reveal={reveal} waiting={view.youAnswered && !reveal} busy={busy} error={error} onAnswer={(d, f) => void answer(d, f)} />;
+  return <Board key={view.round} how={how} round={{ n: view.round, topic: shownClosed?.topic ?? "", vignette: q.vignette, options: q.options, features: q.features }} total={view.totalRounds} marks={marks} score={view.score} opp={view.opp.name} left={view.phase === "round" ? left : ROUND_MS} reveal={reveal} waiting={view.youAnswered && !reveal} busy={busy} error={error} stalled={stalled} onAnswer={(d, f) => void answer(d, f)} />;
 }
 
 /* ------------------------------------- offline practice, on the phone */

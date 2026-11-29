@@ -8,11 +8,11 @@ import { haptic } from "@/lib/haptics";
 import { dur, presets, staggerDelay, Swap } from "@/motion";
 import { fonts, space, useTheme } from "@/theme";
 import { play, saveCase, useMove, useTool } from "../api";
-import { EndPanel, EndThumb, FrameLoading, GameFrame, HudLine, MoveError, StartScreen, StepStrip, Verdict } from "../frame";
+import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, MoveError, StartScreen, StepStrip, Verdict } from "../frame";
 import { Story, AnswerRow } from "../parts";
 import { useReactions } from "../reactions";
 import { TEAM_LIMITS, WARD_KIND, WARD_QUALITY, WARD_VAR, type TeamJoin, type TeamListItem, type WardCampaign, type WardEnd, type WardPaper, type WardReveal, type WardSolo, type WardTeamView, type WardVars } from "../types";
-import { Members, TeamCode, TeamsBlock, usePoll } from "./team";
+import { Members, PollDown, TeamCode, TeamsBlock, usePoll } from "./team";
 
 const HOW = ["One patient over several sessions. Read what happens, then make the call.", "Each choice moves five dials: risk, trust, insight, family support and sticking with care.", "After each call you see how strong it was and what the strongest call would have been.", "Your place is saved after every call. The ending depends on your choices."];
 
@@ -120,6 +120,8 @@ export function WardGame() {
 
   if (!solo) {
     if (list.isLoading) return <FrameLoading title="Ward Week" />;
+    // Offline or a failed answer: say so with a way on (it used to show a start screen with no patients and a Start that did nothing).
+    if (list.isError && !list.data) return <FrameError title="Ward Week" error={list.error} onRetry={() => void list.refetch()} />;
     const teamsOn = !!list.data?.data.teamsOn;
     const teams = (list.data?.data.teams as TeamListItem[] | undefined) ?? [];
     const createTeam = async () => {
@@ -304,7 +306,7 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
     setView(v);
     setSeen((s) => (s === null ? Math.min(SEEN.get(teamId) ?? v.reveals.length, v.reveals.length) : s));
   };
-  usePoll(!view?.scene.done, 4000, () => play<WardTeamView | null>("ward", "teamView", teamId, PAPERS), apply);
+  const poll = usePoll(!view?.scene.done, 4000, () => play<WardTeamView | null>("ward", "teamView", teamId, PAPERS), apply);
 
   if (missing && !view) {
     return (
@@ -313,7 +315,16 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
       </GameFrame>
     );
   }
-  if (!view || seen === null) return <FrameLoading title="Ward Week" />;
+  if (!view || seen === null) {
+    // The team never arrived and the line is down: a way back, not a skeleton for ever.
+    if (poll.down)
+      return (
+        <GameFrame title="Ward Week" testID="ward-team-offline">
+          <QuietEmpty title="The team didn't load" body="Check your internet. It keeps trying while this is open." action={{ label: "Back to Ward Week", onPress: onExit }} />
+        </GameFrame>
+      );
+    return <FrameLoading title="Ward Week" />;
+  }
   const scene = view.scene;
   const pending = seen < view.reveals.length ? view.reveals[seen]! : null;
   const markSeen = () => {
@@ -356,6 +367,7 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
   return (
     <GameFrame testID="ward-team" title={scene.title} howTo={HOW} hud={hud} saves confirmLeave scrollKey={`${scene.step}-${seen}`} thumb={pending ? <Button label={nextLabel} onPress={markSeen} testID="ward-next" /> : undefined}>
       {header}
+      <PollDown down={poll.down} />
       <Swap k={`${scene.step}-${seen}`} style={{ gap: space[5] }}>
         <T v="h2">{pending ? pending.chapterTitle : scene.chapterTitle}</T>
         {!pending || pending.chapter === scene.chapter ? <Papers papers={scene.papers} /> : null}

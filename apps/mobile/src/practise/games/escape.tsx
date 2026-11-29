@@ -14,7 +14,7 @@ import { Story, Tile, TileTick, AnswerRow } from "../parts";
 import { useReactions } from "../reactions";
 import { say } from "../say";
 import { ESC_PENALTY_S, ESC_STAGE, TEAM_LIMITS, type EscDoor, type EscResult, type EscRoomCard, type EscTeamView, type RaceRow, type TeamJoin, type TeamListItem } from "../types";
-import { Members, TeamCode, TeamsBlock, usePoll } from "./team";
+import { Members, PollDown, TeamCode, TeamsBlock, usePoll } from "./team";
 
 const HOW = ["One patient's case, behind a row of locked doors. Each door is one step: mental state, diagnosis, risk, plan.", "Answer to open the door. A wrong answer adds 20 seconds to your time.", "After two wrong tries a hint appears.", "Your place is saved. Leave and carry on later."];
 
@@ -344,7 +344,7 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
     setView(v);
   };
   const live = !view || view.status !== "done";
-  usePoll(live, 2000, () => play<EscTeamView | null>("escape", "view", teamId), apply);
+  const poll = usePoll(live, 2000, () => play<EscTeamView | null>("escape", "view", teamId), apply);
   React.useEffect(() => {
     if (!view || view.status !== "playing") return;
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -358,7 +358,16 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
       </GameFrame>
     );
   }
-  if (!view) return <FrameLoading title="Escape Room" />;
+  if (!view) {
+    // The team never arrived and the line is down: a way back, not a skeleton for ever.
+    if (poll.down)
+      return (
+        <GameFrame title="Escape Room" testID="escape-team-offline">
+          <QuietEmpty title="The team didn't load" body="Check your internet. It keeps trying while this is open." action={{ label: "Back to the rooms", onPress: onExit }} />
+        </GameFrame>
+      );
+    return <FrameLoading title="Escape Room" />;
+  }
   const room = view.view;
   const st = view.state;
   const start = view.startedAt ? Date.parse(view.startedAt) : 0;
@@ -429,6 +438,7 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
   return (
     <GameFrame testID="escape-team" title={room.title} howTo={HOW} hud={hud} confirmLeave saves thumb={openedDoor ? <Button label={st.done ? "Out!" : "Next door"} onPress={() => setFeedback(null)} testID="escape-next" /> : undefined}>
       {header}
+      <PollDown down={poll.down} />
       {openedDoor ? (
         <Animated.View entering={reduce ? undefined : presets.fadeState()} style={{ gap: space[3] }}>
           <Verdict right title={feedback?.by && feedback.by !== "You" ? `${feedback.by} opened the door` : "The door opens"} why={`${openedDoor.why}\n\n${openedDoor.unlock}`} seed={stage} />

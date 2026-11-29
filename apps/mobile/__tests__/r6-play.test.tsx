@@ -4,11 +4,18 @@ import * as React from "react";
 import { AccessibilityInfo, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { ApiFailure } from "@/api/errors";
 import { mock } from "@/api/mock/server";
-import { session } from "@/auth";
+import { api, session } from "@/auth";
+import { haptic } from "@/lib/haptics";
+import { play } from "@/practise/api";
+import type * as C from "@/practise/contract";
 import { DailyCase } from "@/practise/cases/daily";
 import { DetectiveCase } from "@/practise/cases/detective";
-import { EndPanel, GameFrame, MoveError, Verdict } from "@/practise/frame";
+import { EndPanel, GameFrame, MoveError, resetMoveWarn, Verdict } from "@/practise/frame";
+import { DuelGame } from "@/practise/games/duel";
+import { WardGame, WardTeam } from "@/practise/games/ward";
+import { MockResultScreen } from "@/practise/prep/mock";
 import { SortGame } from "@/practise/games/sort";
 import { AnswerRow, AskFirst, Tile, TileTick } from "@/practise/parts";
 import { RichCaseScreen } from "@/practise/player/rich";
@@ -88,8 +95,8 @@ describe("answers and tiles", () => {
     const [busy, setBusy] = React.useState(false);
     return (
       <>
-        <AnswerRow index={0} text="Panic disorder" testID="row-0" disabled={busy} onPress={() => setBusy(true)} />
-        <AnswerRow index={1} text="Social anxiety" testID="row-1" disabled={busy} />
+        <AnswerRow index={0} text="Panic disorder" testID="row-0" disabled={busy} sending={busy} onPress={() => setBusy(true)} />
+        <AnswerRow index={1} text="Social anxiety" testID="row-1" disabled={busy} sending={busy} />
       </>
     );
   }
@@ -98,6 +105,16 @@ describe("answers and tiles", () => {
     await fireEvent.press(screen.getByTestId("row-0"));
     await waitFor(() => expect(screen.getByTestId("row-0").props.accessibilityState).toMatchObject({ selected: true, disabled: true }));
     expect(screen.getByTestId("row-1").props.accessibilityState).toMatchObject({ selected: false });
+  });
+  it("a row never shows as sent unless the screen says it is sending", async () => {
+    function Locks() {
+      const [off, setOff] = React.useState(false);
+      return <AnswerRow index={0} text="Panic disorder" testID="row-0" disabled={off} onPress={() => setOff(true)} />;
+    }
+    await render(<Locks />);
+    await fireEvent.press(screen.getByTestId("row-0"));
+    await waitFor(() => expect(screen.getByTestId("row-0").props.accessibilityState).toMatchObject({ disabled: true }));
+    expect(screen.getByTestId("row-0").props.accessibilityState).toMatchObject({ selected: false });
   });
   it("a ticked row keeps its words readable when the tile turns ink", async () => {
     await render(
@@ -153,5 +170,142 @@ describe("games", () => {
     await press("daily-giveup-no");
     expect(screen.queryByTestId("game-over")).toBeNull();
     expect(screen.getByTestId("daily-guess")).toBeTruthy();
+  });
+});
+
+describe("failed moves", () => {
+  it("warn the hand at most once in five seconds, however many fail", async () => {
+    resetMoveWarn();
+    const warn = jest.spyOn(haptic, "warn").mockImplementation(() => undefined);
+    const now = jest.spyOn(Date, "now");
+    now.mockReturnValue(100_000);
+    const view = await render(<MoveError text="Connection lost. Your answer was not sent. Try again." />);
+    now.mockReturnValue(102_000);
+    await view.rerender(<MoveError text="That didn't work. Try again." />);
+    // Every failure is still said.
+    await waitFor(() => expect(said).toHaveBeenCalledTimes(2));
+    expect(warn).toHaveBeenCalledTimes(1);
+    now.mockReturnValue(105_500);
+    await view.rerender(<MoveError text="Connection lost. Your answer was not sent. Try again." />);
+    await waitFor(() => expect(warn).toHaveBeenCalledTimes(2));
+    warn.mockRestore();
+    now.mockRestore();
+  });
+});
+
+describe("with the network off", () => {
+  const offline = () => jest.spyOn(api, "post").mockRejectedValue(new ApiFailure("network", "No internet. Check your connection and try again."));
+
+  it("Clinic detective: a guess that cannot be sent says so, keeps the round, and works when the line is back", async () => {
+    await render(<DetectiveCase />);
+    await press("start-play");
+    await waitFor(() => expect(screen.getByTestId("detective-option-0")).toBeTruthy());
+    const down = offline();
+    await fireEvent.press(screen.getByTestId("detective-option-0"));
+    await waitFor(() => expect(screen.getByTestId("move-error")).toBeTruthy());
+    expect(screen.getByText(/Your answer was not sent/)).toBeTruthy();
+    // Nothing was counted and the answers can be tapped again.
+    expect(screen.getByText(/clue 1 of 4/)).toBeTruthy();
+    expect(screen.getByTestId("detective-option-0").props.accessibilityState).toMatchObject({ disabled: false });
+    down.mockRestore();
+    await fireEvent.press(screen.getByTestId("detective-option-0"));
+    await waitFor(() => expect(screen.queryByTestId("move-error")).toBeNull());
+    await waitFor(() => expect(screen.getByText(/clue 2 of 4|on clue 1/)).toBeTruthy());
+  });
+
+  it("Daily case: a move that cannot be sent keeps the case open", async () => {
+    await render(<DailyCase />);
+    await waitFor(() => expect(screen.getByTestId("daily-clue")).toBeTruthy());
+    const down = offline();
+    await fireEvent.press(screen.getByTestId("daily-clue"));
+    await waitFor(() => expect(screen.getByTestId("move-error")).toBeTruthy());
+    expect(screen.getByTestId("daily-guess")).toBeTruthy();
+    expect(screen.queryByTestId("game-over")).toBeNull();
+    down.mockRestore();
+  });
+
+  it("Criteria sort: a check that cannot be sent keeps all sixteen cards where they were put", async () => {
+    await render(
+      <GestureHandlerRootView>
+        <SortGame />
+      </GestureHandlerRootView>,
+    );
+    await press("start-play");
+    for (let i = 0; i < 16; i++) {
+      await waitFor(() => expect(screen.getAllByTestId(/^sort-tile-/).length).toBe(1));
+      await fireEvent.press(screen.getAllByTestId(/^sort-tile-/)[0]!);
+      await fireEvent.press(screen.getByTestId(`sort-bin-${Math.floor(i / 4)}`));
+    }
+    const down = offline();
+    await press("sort-check");
+    await waitFor(() => expect(screen.getByTestId("move-error")).toBeTruthy());
+    expect(screen.getByText("16 of 16 placed")).toBeTruthy();
+    expect(screen.getByTestId("sort-check").props.accessibilityState).toMatchObject({ disabled: false });
+    down.mockRestore();
+  });
+
+  it("Ward Week: patients that do not load give a way on, not a Start that does nothing", async () => {
+    mock.setScenario("error");
+    await render(<WardGame />);
+    await waitFor(() => expect(screen.getByTestId("frame-error")).toBeTruthy());
+    expect(screen.queryByTestId("start-play")).toBeNull();
+    mock.setScenario("default");
+    await fireEvent.press(screen.getByText("Try again"));
+    await waitFor(() => expect(screen.getByTestId("ward-start")).toBeTruthy());
+  });
+
+  it("Ward Week team: a team that never arrives gives a way back, not a skeleton for ever", async () => {
+    const down = offline();
+    const back = jest.fn();
+    await render(<WardTeam teamId="t-none" onExit={back} />);
+    expect(screen.getByTestId("frame-loading")).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("ward-team-offline")).toBeTruthy(), { timeout: 9000 });
+    await fireEvent.press(screen.getByText("Back to Ward Week"));
+    expect(back).toHaveBeenCalled();
+    down.mockRestore();
+  }, 15000);
+});
+
+describe("coming back", () => {
+  it("Ward Week: a patient left half way offers Carry on and opens at the saved session", async () => {
+    const tool = await api.get<C.PractiseTool>("/practise/tools/ward");
+    const id = (tool.data.campaigns as { id: string }[])[0]!.id;
+    const start = await play<{ token: string; scene: { decision: { options: { id: string }[] } | null } }>("ward", "start", id, { papers: true });
+    const moved = await play<{ token: string }>("ward", "pick", { token: start.token, option: start.scene.decision!.options[0]!.id }, { papers: true });
+    await play("cases", "mark", "ward", id, { token: moved.token });
+    await render(<WardGame />);
+    await waitFor(() => expect(screen.getByTestId("start-play")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Carry on")).toBeTruthy());
+    await press("start-play");
+    await waitFor(() => expect(screen.getByTestId("game-ward")).toBeTruthy());
+  });
+});
+
+describe("the last skimmed screens", () => {
+  it("Differential duel: after the reveal your own pick is marked in words", async () => {
+    await render(<DuelGame />);
+    await press("start-play");
+    await press("duel-dx-0");
+    await press("duel-feature-0");
+    await waitFor(() => expect(String(screen.getByTestId("duel-feature-0").props.accessibilityLabel)).toMatch(/Your answer|Correct answer/), { timeout: 9000 });
+    expect(screen.getByTestId("duel-dx-line").props.children).toBeTruthy();
+    expect(screen.getByText(/Your diagnosis: .*(Right\.|It is )/)).toBeTruthy();
+  }, 15000);
+
+  it("a saved mock result shows its score (it has no game frame to hold the number)", async () => {
+    const specs = await api.get<C.PrepMocks>("/prep/mock");
+    const spec = (specs.specs as unknown as { id: string }[])[0]!;
+    const paper = await play<{ specId: string; attemptId: string; sections: { title: string; questions: { id: string }[] }[] }>("prep", "mockStart", spec.id);
+    await play("prep", "mockSubmit", { specId: paper.specId, attemptId: paper.attemptId, sections: paper.sections.map((x) => ({ title: x.title, ids: x.questions.map((q) => q.id) })), answers: {}, marked: [], times: {} });
+    const after = await api.get<C.PrepMocks>("/prep/mock");
+    const saved = (after.history as unknown as { id: string }[])[0]!;
+    params.mockReturnValue({ id: saved.id });
+    await render(<MockResultScreen />);
+    await waitFor(() => expect(screen.getByTestId("mock-saved")).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId("end-score")).toBeTruthy());
+    // Reviewing "Blank" steps through the blank ones only.
+    await fireEvent.press(screen.getByText(/^Blank \d+/));
+    await press("mock-review-1");
+    await waitFor(() => expect(screen.getByTestId("mock-review-prev").props.accessibilityState).toMatchObject({ disabled: true }));
   });
 });

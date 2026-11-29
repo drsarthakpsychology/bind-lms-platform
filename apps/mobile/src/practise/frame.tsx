@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { Check, CircleHelp, FileText, X } from "lucide-react-native";
 import * as React from "react";
-import { type ScrollView, useWindowDimensions, View } from "react-native";
+import { type ScrollView, View } from "react-native";
 import Animated, { type SharedValue, useAnimatedProps, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -33,7 +33,7 @@ export function leave(): void {
 }
 
 /** The frame's screen-wide effects and its field slot, for parts deep in the scroll (confetti must cover the screen; a result's big number sits on the field). */
-const FrameFx = React.createContext<{ confetti: () => void; setHero: (n: React.ReactNode) => void }>({ confetti: () => undefined, setHero: () => undefined });
+const FrameFx = React.createContext<{ confetti: () => void; setHero: (n: React.ReactNode) => void; /** Inside a GameFrame (it has a field for the big number). */ framed?: boolean }>({ confetti: () => undefined, setHero: () => undefined });
 
 /**
  * How far the layer has scrolled, and where the case ends in it: the frame's
@@ -120,7 +120,7 @@ export function GameFrame({ title, howTo, score, scoreLabel = "Score", hud, head
   const [confetti, setConfetti] = React.useState(0);
   const [hero, setHero] = React.useState<React.ReactNode>(null);
   const tier = useMotionTier();
-  const fx = React.useMemo(() => ({ confetti: () => setConfetti((n) => n + 1), setHero }), []);
+  const fx = React.useMemo(() => ({ confetti: () => setConfetti((n) => n + 1), setHero, framed: true }), []);
   const body = <View style={{ gap: space[5], width: "100%", maxWidth: layout.readingWidth, alignSelf: "center" }}>{children}</View>;
   // Typing an answer: the keyboard must not cover the box or the Check button.
   const { ref: kbRef, pad: kbPad, onLayout: kbLayout } = useKeyboardPad();
@@ -204,7 +204,7 @@ export function GameFrame({ title, howTo, score, scoreLabel = "Score", hud, head
         <HowToSheet open={help} onClose={closeHelp} steps={howTo ?? []} />
         {peek ? (
           <Sheet open={peeking} onClose={closePeek} title={peek.label} testID="peek-sheet">
-            <PeekBody>{peek.content}</PeekBody>
+            {peek.content}
           </Sheet>
         ) : null}
         <Sheet open={asking} onClose={closeAsk} title="Leave this round?">
@@ -253,16 +253,6 @@ function PeekPill({ label, y, caseEnd, onPress }: { label: string; y: SharedValu
         </T>
       </Press>
     </Animated.View>
-  );
-}
-
-/** The case again, in a sheet: it scrolls by itself and never grows past most of the screen. */
-function PeekBody({ children }: { children: React.ReactNode }) {
-  const { height } = useWindowDimensions();
-  return (
-    <Animated.ScrollView style={{ maxHeight: Math.round(height * 0.62) }} showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: space[4], paddingBottom: space[2] }}>
-      {children}
-    </Animated.ScrollView>
   );
 }
 
@@ -620,11 +610,13 @@ export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, r
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const dipStyle = useAnimatedStyle(() => ({ transform: [{ translateY: dip.value }] }));
-  const big = { fontFamily: fonts.big, fontSize: 46, lineHeight: 50, letterSpacing: -1.2, color: c.onField };
+  // On a plain screen (a saved mock result) there is no field to hold the number: it sits at the top of the panel, in ink.
+  const onLayer = !fx.framed;
+  const big = { fontFamily: fonts.big, fontSize: 46, lineHeight: 50, letterSpacing: -1.2, color: onLayer ? c.ink : c.onField };
   const hero = (
     <Animated.View entering={reduce ? presets.fade() : presets.rise()} style={{ flexDirection: "row", alignItems: "center", gap: space[4], paddingTop: space[1] }} testID="game-over">
       <View style={{ flex: 1, minWidth: 0, gap: space[1] }}>
-        <T v="label" tone="onFieldMuted">
+        <T v="label" tone={onLayer ? "muted" : "onFieldMuted"}>
           {kicker}
         </T>
         <View style={{ flexDirection: "row", alignItems: "baseline", gap: space[2], flexWrap: "wrap" }}>
@@ -643,18 +635,18 @@ export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, r
             )}
           </Animated.View>
           {scoreOf ? (
-            <T v="h3" tone="onFieldMuted" num>
+            <T v="h3" tone={onLayer ? "muted" : "onFieldMuted"} num>
               {scoreOf}
             </T>
           ) : null}
         </View>
         {line ? (
-          <T v="h3" tone="onField">
+          <T v="h3" tone={onLayer ? "ink" : "onField"}>
             {line}
           </T>
         ) : null}
       </View>
-      {ratio !== null && (total ?? 0) > 1 ? <ProgressRing pct={Math.round(ratio * 100)} size={64} stroke={7} color={c.lime} track={c.fieldTint} label={`${Math.round(ratio * 100)} percent right`} /> : null}
+      {ratio !== null && (total ?? 0) > 1 ? <ProgressRing pct={Math.round(ratio * 100)} size={64} stroke={7} color={onLayer ? (c.dark ? c.lime : c.brand) : c.lime} track={onLayer ? c.hairline : c.fieldTint} label={`${Math.round(ratio * 100)} percent right`} /> : null}
     </Animated.View>
   );
   // The big number belongs on the field: hand it to the frame, take it back on the way out.
@@ -666,6 +658,7 @@ export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, r
   React.useLayoutEffect(() => () => fx.setHero(null), [fx]);
   return (
     <View style={{ gap: space[5] }}>
+      {onLayer ? hero : null}
       {stats?.length ? (
         <View style={{ flexDirection: "row", gap: space[2] }}>
           {stats.map((s, i) => {
@@ -747,11 +740,21 @@ export function FrameError({ title, error, onRetry, web = "/practice" }: { title
 }
 
 /** A small inline error line under the answers (a lost connection). */
+/** A failed move warns the hand at most once in this long, however many moves fail (a bad line in a fast game). */
+export const MOVE_WARN_GAP_MS = 5000;
+let lastMoveWarn = -MOVE_WARN_GAP_MS;
+/** Tests only. */
+export const resetMoveWarn = () => void (lastMoveWarn = -MOVE_WARN_GAP_MS);
+
 export function MoveError({ text }: { text: string | null }) {
-  // A move that did not go through: one warning bump, and VoiceOver hears why (TalkBack reads the live region).
+  // A move that did not go through: one warning bump (at most one every five seconds), and VoiceOver hears why (TalkBack reads the live region).
   React.useEffect(() => {
     if (!text) return;
-    haptic.warn();
+    const t = Date.now();
+    if (t - lastMoveWarn >= MOVE_WARN_GAP_MS) {
+      lastMoveWarn = t;
+      haptic.warn();
+    }
     sayOnIos(text);
   }, [text]);
   if (!text) return null;

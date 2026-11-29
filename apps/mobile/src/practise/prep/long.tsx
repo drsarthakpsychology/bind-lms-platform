@@ -102,7 +102,7 @@ function LongQuestion({ q, subject, topic }: { q: LongQ; subject: string; topic:
     <Button label="Show answer" onPress={() => setOpen(true)} testID="long-show" />
   );
   return (
-    <GameFrame testID="long-question" title={`${item.marks} marks`} thumb={thumb}>
+    <GameFrame testID="long-question" title={`${item.marks} marks`} thumb={thumb} peek={open ? { label: "The question", content: <T v="h3">{item.question}</T> } : null}>
       <T v="h2">{item.question}</T>
       {item.plan.length ? (
         <Section title="How to plan it" quiet>
@@ -128,7 +128,7 @@ function LongQuestion({ q, subject, topic }: { q: LongQ; subject: string; topic:
             {item.keyPoints.map((p, k) => {
               const on = ticked.includes(k);
               return (
-                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={p} onPress={() => { haptic.select(); setTicked((t) => (on ? t.filter((x) => x !== k) : [...t, k])); }} style={{ flexDirection: "row", gap: space[3], minHeight: layout.target, alignItems: "center" }}>
+                <Pressable key={k} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={p.replace(/[*`]/g, "")} onPress={() => { haptic.select(); setTicked((t) => (on ? t.filter((x) => x !== k) : [...t, k])); }} style={({ pressed }) => ({ flexDirection: "row", gap: space[3], minHeight: layout.target, alignItems: "center", paddingVertical: space[1], opacity: pressed ? 0.7 : 1 })}>
                   <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: c.ink, backgroundColor: on ? c.ink : "transparent", alignItems: "center", justifyContent: "center" }}>{on ? <Check size={14} color={c.bg} strokeWidth={3} /> : null}</View>
                   <Rich text={p} style={{ flex: 1 }} />
                 </Pressable>

@@ -35,7 +35,7 @@ export function RxGame() {
   const [score, setScore] = React.useState(0);
   const [streak, setStreak] = React.useState(0);
   const [log, setLog] = React.useState<{ title: string; ok: boolean; page: { id: string; name: string } | null }[]>([]);
-  const [over, setOver] = React.useState<{ xp: number } | null>(null);
+  const [over, setOver] = React.useState<{ xp: number | null } | null>(null);
 
   const start = async () => {
     mv.reset();
@@ -54,7 +54,8 @@ export function RxGame() {
   };
   const finish = async (token: string) => {
     const r = await mv.run(() => play<{ ok: true; xp: number }>("rx", "finish", token));
-    setOver({ xp: r?.xp ?? 0 });
+    // No reply (the line dropped): the round still ends, without claiming an XP number nobody sent.
+    setOver({ xp: r ? r.xp : null });
   };
 
   if (!run) return <StartScreen testID="rx-start" title="Rx Detective" line="Medicines, receptors and risky mixes. Three lives." howTo={HOW} choiceLabel="Cases" choices={MODES} choice={mode} onChoice={setMode} onPlay={() => void start()} busy={mv.pending} error={mv.error} />;
@@ -64,7 +65,15 @@ export function RxGame() {
     const right = log.filter((l) => l.ok).length;
     return (
       <GameFrame testID="game-rx" title="Rx Detective" thumb={<EndThumb again={() => void start()} />}>
-        <EndPanel score={String(score)} line={lives > 0 ? "Every case done." : "Out of lives."} right={right} total={Math.max(1, log.length)} stats={[{ label: "Right", value: `${right}/${log.length}` }, { label: "XP", value: `+${over?.xp ?? 0}` }]}>
+        <EndPanel score={String(score)} line={lives > 0 ? "Every case done." : "Out of lives."} right={right} total={Math.max(1, log.length)} stats={[{ label: "Right", value: `${right}/${log.length}` }, ...(typeof over?.xp === "number" ? [{ label: "XP", value: `+${over.xp}` }] : [])]}>
+          {over && over.xp === null ? (
+            <View style={{ gap: space[2] }}>
+              <T v="small" tone="muted" testID="rx-unsaved">
+                This round has not reached the server yet. Check your internet.
+              </T>
+              <Button kind="quiet" label="Send it again" busy={mv.pending} onPress={() => void finish(run.token)} testID="rx-resend" />
+            </View>
+          ) : null}
           <Section title="Look again">
             <RowList>
               {log.map((l, k) => (
@@ -125,7 +134,7 @@ export function RxGame() {
   );
   const page = answered?.pages[0];
   return (
-    <GameFrame testID="game-rx" title="Rx Detective" howTo={HOW} score={String(score)} hud={hud} confirmLeave thumb={answered ? <Button label={lives <= 0 || i + 1 >= run.cases.length ? "See my score" : "Next case"} onPress={next} testID="rx-next" /> : undefined}>
+    <GameFrame testID="game-rx" title="Rx Detective" howTo={HOW} score={String(score)} hud={hud} confirmLeave scrollKey={i} thumb={answered ? <Button label={lives <= 0 || i + 1 >= run.cases.length ? "See my score" : "Next case"} onPress={next} testID="rx-next" /> : undefined}>
       <Swap k={i} style={{ gap: space[4] }}>
         <T v="label" tone="muted">
           {cs.title}
@@ -173,7 +182,7 @@ export function RxGame() {
                   {RX_STEPS[k]!.label}
                 </T>
                 <T v="bodyStrong" tone={m.right ? "ink" : "danger"}>
-                  {m.right ? m.correct : `${m.chosen}: no. It is ${m.correct}.`}
+                  {m.right ? `${m.correct}. Right.` : `${m.chosen}: no. It is ${m.correct}.`}
                 </T>
               </View>
             ))}
@@ -185,7 +194,7 @@ export function RxGame() {
         {cs.kind !== "chain" || !answered ? (
           <View style={{ gap: space[3] }}>
             {options.map((o, j) => (
-              <AnswerRow key={`${chainAt}-${o.id}`} index={j} text={o.label} testID={`rx-option-${j}`} disabled={!!answered || mv.pending} state={stateOf(o.id)} onPress={() => void pick(o.id)} />
+              <AnswerRow key={`${chainAt}-${o.id}`} index={j} text={o.label} testID={`rx-option-${j}`} disabled={!!answered || mv.pending} sending={mv.pending} state={stateOf(o.id)} onPress={() => void pick(o.id)} />
             ))}
           </View>
         ) : null}

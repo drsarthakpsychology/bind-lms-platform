@@ -49,16 +49,18 @@ type RowState = "idle" | "picked" | "right" | "wrong" | "dim";
  * "Correct answer", a wrong pick turns warm with "Your answer", the rest dim.
  * It sinks under the thumb, pops when its state lands and a wrong one shakes
  * once. Colour is never the only sign. Where a tap answers at once (no Check
- * button), the tapped row holds ink while the server replies.
+ * button), the screen passes `sending` and the tapped row holds ink while the
+ * server replies.
  */
-export function AnswerRow({ index, text, state: given = "idle", onPress, testID, disabled, note }: { index: number; text: string; state?: RowState; onPress?: () => void; testID?: string; disabled?: boolean; /** Under the text after checking: why this option is right or wrong. */ note?: string | null }) {
+export function AnswerRow({ index, text, state: given = "idle", onPress, testID, disabled, note, sending }: { index: number; text: string; state?: RowState; onPress?: () => void; testID?: string; disabled?: boolean; /** The screen is sending the answer that was just tapped (a move is on its way): the tapped row holds ink until this ends. */ sending?: boolean; /** Under the text after checking: why this option is right or wrong. */ note?: string | null }) {
   const c = useTheme();
   const press = usePressScale(0.98);
-  // A tap that sends the answer straight to the server: this row turns ink at once and stays so
-  // while the rows are locked waiting for the reply, so a slow connection never looks like a dead tap.
-  const [sent, setSent] = React.useState(false);
-  if (sent && (!disabled || given !== "idle")) setSent(false);
-  const state: RowState = sent && disabled && given === "idle" ? "picked" : given;
+  // A tap that sends the answer straight to the server: when the screen says it is sending, the row
+  // that was tapped holds ink until the reply, so a slow connection never looks like a dead tap.
+  // Nothing shows unless the screen passes `sending`.
+  const [tapped, setTapped] = React.useState(false);
+  if (tapped && (!sending || given !== "idle")) setTapped(false);
+  const state: RowState = tapped && sending && given === "idle" ? "picked" : given;
   const word = state === "right" ? "Correct answer" : state === "wrong" ? "Your answer" : null;
   const bg = state === "right" ? c.lime : state === "wrong" ? c.missBg : state === "picked" ? c.ink : c.card;
   const fg = state === "right" ? c.onLime : state === "picked" ? c.bg : c.ink;
@@ -74,7 +76,7 @@ export function AnswerRow({ index, text, state: given = "idle", onPress, testID,
         {...press.handlers}
         onPress={() => {
           haptic.select();
-          setSent(true);
+          if (sending !== undefined) setTapped(true);
           onPress?.();
         }}
       >
