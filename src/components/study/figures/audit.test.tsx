@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FIGURES } from "./registry";
-import { outside, overlaps, smallestTextPx, textBoxes } from "./audit";
+import { calloutsOutside, outside, overlaps, smallestTextPx, textBoxes } from "./audit";
 
 /**
  * Drawing checks for every figure: text inside the drawing, no two pieces of
@@ -43,5 +43,9 @@ describe("figure audit", () => {
   it("every figure's own text reads on a 390px phone without zooming (7.5px or more)", () => {
     const small = rows.filter((r) => r.px < (SMALL_OK[r.id] ?? 7.5)).map((r) => `${r.id} ${r.px.toFixed(1)}px`);
     expect(small).toEqual([]);
+  });
+  it("no number circle or name is cut off by the frame, on a phone or a laptop", () => {
+    const bad = Object.values(FIGURES).flatMap((f) => [...calloutsOutside(f, 270), ...calloutsOutside(f, 330), ...calloutsOutside(f, 900)].map((b) => `${f.id}: ${b}`));
+    expect(bad).toEqual([]);
   });
 });

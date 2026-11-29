@@ -72,6 +72,33 @@ export function smallestTextPx(f: FigureDef, boxes: TextBox[], screen = 390): nu
   return Math.min(...boxes.map((b) => b.fs)) / L.upp;
 }
 
+/**
+ * Number circles (and, on a wide screen, the names beside them) that would
+ * be cut off by the figure's frame, for a drawing `px` pixels wide. Mirrors
+ * the placement in figure.tsx.
+ */
+export function calloutsOutside(f: FigureDef, px: number): string[] {
+  const L = layoutLabels(f.viewBox, f.labels, px);
+  const u = L.upp;
+  const r = (L.wide ? 10 : 12) * u;
+  const pad = 1.6 * u;
+  const [vx, , vw] = L.viewBox;
+  const bad: string[] = [];
+  for (const p of L.placed) {
+    const left = p.side === "left";
+    const cx = left ? L.leftEdge - r : L.rightEdge + r;
+    let lo = cx - r - pad;
+    let hi = cx + r + pad;
+    if (L.wide) {
+      const w = Math.max(...p.lines.map((t) => t.length * 7.3)) * u;
+      if (left) lo = cx - r - 6 * u - w;
+      else hi = cx + r + 6 * u + w;
+    }
+    if (lo < vx - 0.5 || hi > vx + vw + 0.5) bad.push(`${p.id} callout cut off at ${px}px`);
+  }
+  return bad;
+}
+
 /** Text that runs past the left or right edge of the drawing. */
 export function outside(f: FigureDef, boxes: TextBox[]): string[] {
   const [x, , w] = parseViewBox(f.viewBox);

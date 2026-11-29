@@ -270,14 +270,14 @@ const occC = callouts(
 );
 const d2occ: FigureDef = {
   id: "d2-occupancy",
-  textScale: 1.38,
+  textScale: 1.43,
   title: "D2 occupancy: the therapeutic window",
-  viewBox: "0 0 420 250",
+  viewBox: "0 0 420 256",
   summary: "Response appears at about 60 to 65 percent D2 occupancy; above about 80 percent, movement side effects and prolactin rise.",
   art: (
     <g>
       <rect x={OX(65)} y={40} width={OX(80) - OX(65)} height={170} className={FILL.b} />
-      <Axes x={40} y={210} w={350} h={180} xl="D2 receptors occupied (%)" yl="effect" />
+      <Axes x={40} y={210} w={350} h={180} xl="D2 receptors occupied (%)" yl="effect" xlGap={34} />
       {[0, 20, 40, 60, 80, 100].map((o) => <T key={o} x={OX(o)} y={222} size={9} muted>{o}</T>)}
       <P d={plot(sig(58, 4), 0, 100, OX, OY)} tone="acc" w={2.5} />
       <P d={plot(sig(76, 5), 0, 100, OX, (v) => 210 - v * 140)} tone="grey" w={2} dash />
@@ -307,8 +307,8 @@ const partial: FigureDef = {
   summary: "A partial agonist can switch a receptor on only part of the way, so it lowers signalling when transmitter is high and raises it when transmitter is low.",
   art: (
     <g>
-      <Axes x={40} y={210} w={232} h={190} xl="drug concentration (log scale)" yl="receptor signal" />
-      {[0, 50, 100].map((v) => <T key={v} x={34} y={RY(v) + 3} size={9} anchor="end" muted>{v}</T>)}
+      <Axes x={40} y={210} w={232} h={190} xl="drug concentration (log scale)" yl="receptor signal" ylGap={28} />
+      {[0, 50, 100].map((v) => <T key={v} x={37} y={RY(v) + 3} size={9} anchor="end" muted>{v}</T>)}
       <Line x1={40} y1={RY(80)} x2={262} y2={RY(80)} tone="grey" dash w={1} />
       <Line x1={40} y1={RY(10)} x2={262} y2={RY(10)} tone="grey" dash w={1} />
       <P d={plot(hill(100), 0, 10, CX, RY)} tone="acc" w={2.5} />

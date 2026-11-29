@@ -18,7 +18,7 @@ import { fz } from "../text-size";
 
 export const eye: FigureDef = {
   id: "eye",
-  textScale: 1.14,
+  textScale: 1.18,
   title: "The eye cut across",
   viewBox: "60 40 500 340",
   summary: "A horizontal section of the eyeball with cornea, iris, pupil, lens, ciliary body, the chambers, sclera, choroid, retina, fovea, optic disc and optic nerve.",
@@ -107,7 +107,7 @@ function FieldPair({ y, black }: { y: number; black: (eye: "L" | "R") => string 
 
 export const visualPathway: FigureDef = {
   id: "visual-pathway",
-  textScale: 1.36,
+  textScale: 1.41,
   title: "The visual pathway and field defects",
   viewBox: "40 20 600 520",
   summary: "The route from both eyes through the optic nerves, chiasm, tracts, lateral geniculate nuclei and optic radiations to the visual cortex, seen from above, with six lesion sites and the visual field loss each causes.",
@@ -174,7 +174,7 @@ export const visualPathway: FigureDef = {
 /* ---- The ear ---- */
 export const ear: FigureDef = {
   id: "ear",
-  textScale: 1.36,
+  textScale: 1.41,
   title: "The ear: outer, middle and inner",
   viewBox: "20 40 600 340",
   summary: "A cut through the ear showing the pinna, ear canal, eardrum, the three ossicles in the middle ear, the Eustachian tube, and the cochlea, vestibule, semicircular canals and the eighth nerve in the inner ear.",
@@ -244,7 +244,7 @@ export const ear: FigureDef = {
 /* ---- Auditory pathway on a coronal outline ---- */
 export const auditoryPathway: FigureDef = {
   id: "auditory-pathway",
-  textScale: 1.23,
+  textScale: 1.28,
   title: "The auditory pathway",
   viewBox: "30 20 540 520",
   summary: "A front view of the brain and brainstem showing the hearing pathway from the cochlea to the cochlear nuclei, superior olive, lateral lemniscus, inferior colliculus, medial geniculate nucleus and auditory cortex, with crossing at every level.",
@@ -305,7 +305,7 @@ export const auditoryPathway: FigureDef = {
 /* ---- Smell ---- */
 export const olfaction: FigureDef = {
   id: "olfaction",
-  textScale: 1.31,
+  textScale: 1.38,
   title: "The sense of smell",
   viewBox: "20 30 580 380",
   summary: "A side view of the nose and the underside of the front of the brain with the olfactory epithelium, receptor neurons passing through the cribriform plate, the olfactory bulb with glomeruli and mitral cells, the olfactory tract, and the cortex it reaches.",
@@ -365,7 +365,7 @@ export const olfaction: FigureDef = {
 /* ---- Taste ---- */
 export const taste: FigureDef = {
   id: "taste",
-  textScale: 1.64,
+  textScale: 1.7,
   title: "Taste: the tongue and a taste bud",
   viewBox: "20 20 720 400",
   summary: "The upper surface of the tongue with its papillae and the nerves that carry taste from each part, and a single taste bud with its pore, receptor cells and nerve fibres.",

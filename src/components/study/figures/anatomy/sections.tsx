@@ -46,6 +46,7 @@ export const CORONAL = {
 
 export const coronalSection: FigureDef = {
   id: "coronal-section",
+  textScale: 1.04,
   title: "A coronal slice through the basal ganglia and thalamus",
   viewBox: "30 20 540 390",
   summary: "A front-to-back cut through the middle of the brain showing grey and white matter, the corpus callosum, ventricles, thalamus, caudate, putamen, globus pallidus, internal capsule, insula and hippocampus.",
@@ -372,7 +373,7 @@ function Strip({ segs, mirror, fill }: { segs: Seg[]; mirror: boolean; fill: str
 
 export const homunculus: FigureDef = {
   id: "homunculus",
-  textScale: 1.3,
+  textScale: 1.38,
   title: "The motor and sensory homunculus",
   viewBox: "-30 -10 680 450",
   summary: "Two coronal strips of cortex: on the left the motor strip (precentral gyrus) and on the right the sensory strip (postcentral gyrus), with each body part drawn as a bar sized by how much cortex it gets.",

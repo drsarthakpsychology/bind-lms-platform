@@ -205,7 +205,7 @@ const vcB = callouts(
 );
 const cliff: FigureDef = {
   id: "visual-cliff",
-  textScale: 1.38,
+  textScale: 1.43,
   title: "The visual cliff",
   viewBox: "0 0 420 236",
   summary: "Side view of the visual cliff: a glass table with a checkerboard just under the glass on one side and far below on the other; a baby on the centre board will not crawl over the apparent drop.",
@@ -308,7 +308,7 @@ const milC = callouts(
 const milLabels = [...milA.labels, ...milB.labels, ...milC.labels];
 const milgram: FigureDef = {
   id: "milgram-setup",
-  textScale: 1.54,
+  textScale: 1.62,
   title: "Milgram's obedience study: the set-up",
   viewBox: "0 0 420 226",
   summary: "Plan of Milgram's study: the teacher sits at a 30-switch shock generator with the experimenter beside him, and the learner is strapped into a chair in the next room; below, the generator's switches from 15 to 450 volts.",
@@ -326,8 +326,8 @@ const milgram: FigureDef = {
       <T x={210} y={28} size={8} muted>room 1</T>
       <T x={276} y={28} size={8} muted>room 2</T>
       <rect x={20} y={164} width={384} height={60} rx={4} {...fillS("a", 1.5)} />
-      {Array.from({ length: 30 }, (_, i) => <rect key={i} x={SWX(i)} y={196} width={8} height={18} rx={1.5} {...fillS(i >= 28 ? "c" : "n", 1)} />)}
-      {[0, 4, 7].map((k) => <T key={k} x={SWX(k * 4) + (k === 7 ? 10 : 22)} y={182} size={9}>{GROUPS[k]}</T>)}
+      {Array.from({ length: 30 }, (_, i) => <rect key={i} x={SWX(i)} y={199} width={8} height={16} rx={1.5} {...fillS(i >= 28 ? "c" : "n", 1)} />)}
+      {[0, 4, 7].map((k) => <T key={k} x={SWX(k * 4) + (k === 7 ? 10 : 22)} y={178} size={9}>{GROUPS[k]}</T>)}
       {[0, 9, 19, 29].map((i) => <T key={i} x={SWX(i) + 4} y={193} size={8} muted>{(i + 1) * 15}</T>)}
       <T x={212} y={158} size={8} muted>the shock generator panel (volts)</T>
     </g>
@@ -533,7 +533,7 @@ const laB = callouts(
 );
 const albert: FigureDef = {
   id: "little-albert",
-  textScale: 1.54,
+  textScale: 1.62,
   title: "The Little Albert study",
   viewBox: "0 0 420 252",
   summary: "Baby Albert sits on a mattress with a white rat in front of him while, behind him, an experimenter strikes a steel bar with a hammer; later Albert fears the rat and similar furry things.",

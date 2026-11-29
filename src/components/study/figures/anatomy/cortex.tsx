@@ -43,6 +43,7 @@ const AREAS: Area[] = [
 
 export const brodmann: FigureDef = {
   id: "brodmann",
+  textScale: 1.04,
   title: "The main Brodmann areas",
   viewBox: "60 30 510 410",
   summary: "The side of the left hemisphere divided into its main Brodmann areas, numbered, from the primary motor and sensory strips to the prefrontal, language, auditory and visual areas.",
@@ -137,7 +138,7 @@ const S = 0.62;
 const MX = 300;
 export const prefrontal: FigureDef = {
   id: "prefrontal",
-  textScale: 1.29,
+  textScale: 1.34,
   title: "The parts of the prefrontal cortex",
   viewBox: "40 20 610 260",
   summary: "Two views of the frontal lobe: from the side with the dorsolateral, ventrolateral, frontopolar and lateral orbitofrontal regions, and from the midline with the dorsomedial, anterior cingulate, subgenual, ventromedial and medial orbitofrontal regions.",
@@ -192,7 +193,7 @@ export const prefrontal: FigureDef = {
  */
 export const arterialTerritories: FigureDef = {
   id: "arterial-territories",
-  textScale: 1.29,
+  textScale: 1.34,
   title: "The territories of the cerebral arteries",
   viewBox: "40 20 610 260",
   summary: "The side and midline surfaces of the hemisphere shaded by blood supply: the anterior cerebral artery along the top and the inner surface, the middle cerebral artery over most of the side, and the posterior cerebral artery at the back and underneath.",

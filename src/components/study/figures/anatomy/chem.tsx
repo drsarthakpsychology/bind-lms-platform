@@ -34,7 +34,7 @@ const arrow = (u: FigureUid, ink = false) => `url(#${u(ink ? "arrowInk" : "arrow
 
 export const dopaminePathways: FigureDef = {
   id: "dopamine-pathways",
-  textScale: 1.15,
+  textScale: 1.21,
   title: "The four dopamine pathways",
   viewBox: "60 30 510 410",
   summary: "The midline brain with the substantia nigra and ventral tegmental area and the four dopamine pathways: nigrostriatal, mesolimbic, mesocortical and tuberoinfundibular.",
@@ -238,7 +238,7 @@ export const sleepCentres: FigureDef = {
  */
 export const hypothalamus: FigureDef = {
   id: "hypothalamus",
-  textScale: 1.19,
+  textScale: 1.24,
   title: "The nuclei of the hypothalamus",
   viewBox: "20 20 520 400",
   summary: "A close-up of the hypothalamus on the wall of the third ventricle, front on the left, with its main nuclei, the optic chiasm, the pituitary stalk and gland and the mammillary body.",
