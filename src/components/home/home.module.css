@@ -274,8 +274,10 @@
   border-radius: 3px;
 }
 .textLink {
-  display: inline-block;
-  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
   font-weight: 800;
   color: var(--lime) !important;
   text-decoration: underline;
@@ -386,7 +388,7 @@
   --sweep-text: var(--ink);
 }
 .btnSm {
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 16px;
   font-size: 0.92rem;
 }
@@ -475,6 +477,8 @@
 .brand {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
   text-decoration: none;
   line-height: 1;
   flex: 0 0 auto;
@@ -607,7 +611,7 @@
 }
 /* `.btn > span[aria-hidden]` (the arrow nudge) is more specific than a bare
    class, so these need the `.btn >` prefix or both labels show at once. */
-.btn > span.ctaShort[aria-hidden] {
+.btn > span.ctaShort {
   display: none;
 }
 @media (max-width: 479px) {
@@ -617,7 +621,7 @@
   .btn > .ctaLong {
     display: none;
   }
-  .btn > span.ctaShort[aria-hidden] {
+  .btn > span.ctaShort {
     display: inline-block;
   }
 }
@@ -4137,8 +4141,10 @@ details[open] > summary .chev {
   box-shadow: var(--shadow);
 }
 .phone {
-  display: inline-block;
-  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0;
   font-stretch: 125%;
   font-weight: 900;
   font-size: clamp(1.5rem, 4vw, 2.2rem);
@@ -4217,13 +4223,13 @@ details[open] > summary .chev {
 .footer ul {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
   margin-top: 8px;
 }
 .footer ul a {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 44px;
   text-decoration: none;
   color: var(--w85);
   word-break: break-word;
