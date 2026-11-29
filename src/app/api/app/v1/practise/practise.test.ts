@@ -155,6 +155,29 @@ describe("GET /practise/tools/:tool", () => {
   });
 });
 
+describe("What would you do: grades stay on the server for newer app builds", () => {
+  const getW = (q = "") => tool(appReq(`/practise/tools/wwyd${q}`), params({ tool: "wwyd" }));
+  const GRADED = /"(outcome|consequence|grade|result|why|learn)"/;
+
+  it("older app builds (no flag) still get every case with its grades and the words", async () => {
+    const r = await read(await getW());
+    expect(r.data.data.scenarios).toHaveLength(SCENARIOS.length);
+    expect(JSON.stringify(r.data.data.scenarios)).toMatch(GRADED);
+    expect(r.data.data.words).toBeDefined();
+    expect(r.data.data.dealt).toBeUndefined();
+    expect(r.data.moves).toEqual(["cases.mark", "study.state", "save.answers"]);
+  });
+
+  it("with ?split=1 no cases and no grades come, only the case marks and the saved round", async () => {
+    const r = await read(await getW("?split=1"));
+    expect(r.data.data).toEqual({ dealt: true });
+    expect(JSON.stringify(r.data)).not.toMatch(GRADED);
+    expect(JSON.stringify(r.data)).not.toContain(SCENARIOS[0]!.beats[0]!.says);
+    expect(r.data.cases.items).toHaveLength(new Set(SCENARIOS.map((s) => s.id)).size);
+    expect(Array.isArray(r.data.cases.progress)).toBe(true);
+  });
+});
+
 describe("OSCE: the debrief stays on the server until self-assessment", () => {
   const getOsce = (q = "") => tool(appReq(`/practise/tools/osce${q}`), params({ tool: "osce" }));
   const hidden = (s: Record<string, unknown>) => "role_brief" in s || "cues" in s || "walk" in s;

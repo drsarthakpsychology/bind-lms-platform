@@ -10,6 +10,7 @@ import * as detective from "@/app/(dashboard)/practice/detective/actions";
 import * as casefile from "@/app/(dashboard)/practice/detective/casefile-actions";
 import * as daily from "@/app/(dashboard)/practice/daily/actions";
 import * as osce from "@/app/(dashboard)/practice/osce/actions";
+import * as wwyd from "@/app/(dashboard)/practice/scenarios/actions";
 import * as prep from "@/app/(dashboard)/prep/actions";
 import * as cases from "@/lib/cases/progress-actions";
 import * as comorbid from "@/app/(dashboard)/games/comorbid/actions";
@@ -79,6 +80,8 @@ export const PLAY: Record<string, PlayGame> = {
   },
   // The after-station part of one OSCE station (role brief, cues, walk-through), asked for at self-assessment.
   osce: { gate: { path: "/practice/osce", flag: "osce" }, actions: { debrief: a(osce.loadOsceDebrief, 1, false) } },
+  // What would you do, dealt and graded on the server: a round in a signed token, one step graded at a time (first answer final), XP paid there.
+  wwyd: { gate: { path: "/practice/scenarios", flag: "learn" }, actions: { deal: a(wwyd.dealScenarioRound, 1), resume: a(wwyd.resumeScenarioRound, 1), answer: a(wwyd.answerScenarioBeat, 1) } },
   prep: {
     gate: { path: "/prep", flag: "learn" },
     actions: { check: a(prep.checkAnswer, 1), reveal: a(prep.revealAnswer, 1, false), save: a(prep.toggleSaved, 1), mockStart: a(prep.startMock, 1), mockSubmit: a(prep.submitMock, 1), interviewReveal: a(prep.revealInterview, 1, false), interviewFeedback: a(prep.interviewFeedback, 1), interviewSave: a(prep.saveInterviewSession, 1) },

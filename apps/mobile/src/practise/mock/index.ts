@@ -11,15 +11,17 @@ import { DOSE_NOTE, PSYCHOLOGIST_PARTS, SECTION_NAMES, shownSections, splitTell,
 import { CASES, resetCases } from "./cases";
 import * as R from "./routes";
 import { GAMES, resetGames } from "./games";
+import { resetWwyd, WWYD } from "./wwyd";
 import { CONTENT, PlayError, resetSeeds } from "./kit";
 
 const ok = <T,>(data: T): RawResponse => ({ status: 200, json: { ok: true, data } });
-const fail = (status: number, code: string, message: string): RawResponse => ({ status, json: { ok: false, error: { code, message } } });
+const fail = (status: number, code: string, message: string, details?: Record<string, unknown>): RawResponse => ({ status, json: { ok: false, error: { code, message, ...(details ? { details } : {}) } } });
 
 const HANDLERS: Record<string, Record<string, (...args: never[]) => unknown>> = {
   ...GAMES,
   ...CASES,
   osce: { debrief: (id: unknown) => R.osceDebrief(id) },
+  wwyd: WWYD,
   league: R.league as unknown as Record<string, (...args: never[]) => unknown>,
   prep: { ...CASES.prep, save: (i: { id?: string; saved?: boolean }) => (i?.id ? (R.toggleSaved(i.id, !!i.saved), { ok: true }) : { ok: false }) },
 };
@@ -189,7 +191,7 @@ export function practiseRoute(method: string, path: string, body: unknown, kind:
   try {
     return ok({ kind: `${game}.${action}`, v: 1, data: (fn as (...a: unknown[]) => unknown)(...args) });
   } catch (e) {
-    if (e instanceof PlayError) return fail(e.status, e.code, e.message);
+    if (e instanceof PlayError) return fail(e.status, e.code, e.message, e.details);
     return fail(400, "bad_request", "That didn't work. Try again.");
   }
 }
@@ -199,4 +201,5 @@ export function resetPractiseMock() {
   resetSeeds();
   resetCases();
   resetGames();
+  resetWwyd();
 }

@@ -8,6 +8,7 @@ import { CASE_TOOLS } from "../catalog";
 import type { CaseMark } from "../contract";
 import { API_TOOL, arrange, buildDefs } from "../tools/engine";
 import { toolQuery } from "../api";
+import { isDealt, ROUND_SLOT, savedRound } from "../tools/wwyd-round";
 import { EntryIcon } from "../icons";
 import { markWord, Tag } from "../parts";
 
@@ -28,6 +29,12 @@ export function CaseLibrary() {
   const rows = TOOLS.flatMap((t, i) => {
     const d = qs[i]?.data;
     if (!d) return [];
+    // Newer servers deal What would you do there: one entry that opens the round (carried on when one is saved).
+    if (t.toolId === "wwyd" && isDealt(d.data)) {
+      const saved = savedRound(d.cases);
+      const left = d.cases?.items.some((x) => x.mark !== "done") ?? true;
+      return [{ id: ROUND_SLOT, title: saved ? "Your round of patients" : "New patients", line: saved ? "Carry on where you left off" : "", mark: (saved ? "started" : left ? "new" : "done") as CaseMark, tool: t }];
+    }
     return arrange(buildDefs(t.toolId!, d.data), d.cases).map(({ def, mark }) => ({ id: def.id, title: def.title, line: def.line, mark: (mark ?? "new") as CaseMark, tool: t }));
   });
   const shown = rows.filter((r) => filter === "all" || r.mark === filter);

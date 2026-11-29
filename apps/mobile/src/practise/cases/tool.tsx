@@ -13,6 +13,8 @@ import type { CaseMark, PractiseRecordKind } from "../contract";
 import { formatDomainKey } from "../tools/mse";
 import { API_TOOL, arrange, buildDefs, countsRight, grade, HISTORY_TOOL, PROGRESS_TOOL, recordsFor, type Def } from "../tools/engine";
 import { useOsceLater } from "../tools/osce-later";
+import { isDealt, savedRound } from "../tools/wwyd-round";
+import { WwydRound } from "./wwyd";
 import { Feel, Flip, Rise, Stagger } from "../fx";
 import { caseTool } from "../catalog";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, HudWord, StepStrip, Verdict } from "../frame";
@@ -61,6 +63,8 @@ export function ToolCaseScreen({ tool }: { tool: ToolId }) {
   if (q.isError && q.data === undefined) return <FrameError title={title} error={q.error} onRetry={() => void q.refetch()} />;
   if (!list || !q.data) return <FrameLoading title={title} />;
   const howTo = q.data.howTo.length ? q.data.howTo : HOW[tool];
+  // Newer servers deal and grade What would you do there: no cases on the phone.
+  if (tool === "wwyd" && isDealt(q.data.data)) return <WwydRound howTo={[...HOW.wwyd, "Your first answer to each step is the one that counts."]} saved={savedRound(q.data.cases)} />;
   return <ToolCases tool={tool} title={title} line={entry?.line ?? ""} howTo={howTo} list={list} records={q.data.records} recycleLine={q.data.cases?.recycleLine ?? null} first={params.item ?? null} />;
 }
 

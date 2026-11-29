@@ -7,6 +7,8 @@ const h = vi.hoisted(() => ({
   answer: vi.fn(),
   progress: vi.fn(),
   wardStart: vi.fn(),
+  wwydDeal: vi.fn(),
+  wwydAnswer: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -29,6 +31,7 @@ vi.mock("@/app/(dashboard)/practice/detective/actions", () => ({ dealDetective: 
 vi.mock("@/app/(dashboard)/practice/detective/casefile-actions", () => ({ dealCaseFile: vi.fn(), openCaseDoc: vi.fn(), closeCaseFile: vi.fn(), submitCaseFile: vi.fn() }));
 vi.mock("@/app/(dashboard)/practice/daily/actions", () => ({ dailyRest: vi.fn(), dailyMove: vi.fn(), nextPractice: vi.fn() }));
 vi.mock("@/app/(dashboard)/prep/actions", () => ({ checkAnswer: vi.fn(), revealAnswer: vi.fn(), toggleSaved: vi.fn(), startMock: vi.fn(), submitMock: vi.fn(), revealInterview: vi.fn(), saveInterviewSession: vi.fn(), interviewFeedback: vi.fn() }));
+vi.mock("@/app/(dashboard)/practice/scenarios/actions", () => ({ dealScenarioRound: h.wwydDeal, resumeScenarioRound: vi.fn(), answerScenarioBeat: h.wwydAnswer }));
 vi.mock("@/lib/cases/progress-actions", () => ({ loadMyProgress: h.progress, saveMyProgress: vi.fn() }));
 
 import { clearDeviceCache } from "@/lib/app-api/devices";
@@ -103,6 +106,23 @@ describe("POST /play/:game/:action", () => {
     const r = await read(await call("cases", "progress", ["detective"]));
     expect(r.data.kind).toBe("cases.progress");
     expect(h.progress).toHaveBeenCalledWith("detective");
+  });
+
+  it("What would you do: deal and answer run the website actions behind its gate; an ended round says so", async () => {
+    h.wwydDeal.mockResolvedValue({ ok: true, token: "t", deck: [], at: 0, recycled: false });
+    const d = await read(await call("wwyd", "deal", [{}]));
+    expect(d.data.kind).toBe("wwyd.deal");
+    expect(h.wwydDeal).toHaveBeenCalledWith({});
+    const input = { token: "t", si: 0, bi: 0, pick: 1, hints: 0 };
+    h.wwydAnswer.mockResolvedValue({ ok: false, error: "This round has ended. Start a new one.", ended: true });
+    const e = await read(await call("wwyd", "answer", [input]));
+    expect(h.wwydAnswer).toHaveBeenCalledWith(input);
+    expect(e.error).toMatchObject({ code: "bad_request", message: "This round has ended. Start a new one.", details: { ended: true } });
+    h.wwydAnswer.mockResolvedValue({ ok: false, error: "That didn't load. Try again." });
+    expect((await read(await call("wwyd", "answer", [input]))).error?.details).toBeUndefined();
+    expect((await read(await call("wwyd", "answer", [input, 2]))).status).toBe(400);
+    G.flags = { learn: "off" };
+    expect((await read(await call("wwyd", "deal", [{}]))).error?.code).toBe("feature_off");
   });
 
   it("playFailure", () => {

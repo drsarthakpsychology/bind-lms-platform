@@ -81,6 +81,8 @@ export function practiseTool(id: string, q: URLSearchParams = new URLSearchParam
   const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
   switch (id) {
     case "wwyd":
+      // ?split=1 (newer app builds): no cases and no grades; the round is dealt and graded through play wwyd.* (./wwyd.ts).
+      if (q.get("split") === "1") return tool("wwyd", "What would you do?", ["Read what the patient says, then pick your response."], { dealt: true }, library("wwyd", ids([...T.wwyd, ...M.wwyd.scenarios])));
       return tool("wwyd", "What would you do?", ["Read what the patient says, then pick your response."], { scenarios: [...T.wwyd, ...M.wwyd.scenarios.filter((s: { id: string }) => !T.wwyd.some((t: { id: string }) => t.id === s.id))], words: M.wwyd.words }, library("wwyd", ids([...T.wwyd, ...M.wwyd.scenarios])));
     case "terms":
       return tool("terms", "Say it clinically", ["Pick the clinical term for the everyday phrase."], M.terms);
