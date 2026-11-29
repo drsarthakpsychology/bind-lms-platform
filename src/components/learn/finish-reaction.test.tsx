@@ -40,9 +40,7 @@ vi.mock("@/app/(dashboard)/practice/detective/actions", async () => {
 });
 vi.mock("@/app/(dashboard)/practice/detective/casefile-actions", () => ({ dealCaseFile: vi.fn(), openCaseDoc: vi.fn(), closeCaseFile: vi.fn(), submitCaseFile: vi.fn() }));
 vi.mock("@/lib/hints/actions", () => ({ askHint: vi.fn(async () => ({ ok: false })), getHintStatus: vi.fn(async () => null), buyHintsAction: vi.fn() }));
-// The round is the first items of the pool, so the test knows the answers.
 vi.mock("@/lib/history/client", () => ({
-  pickRoundFor: <T,>(_t: string, pool: readonly T[], _id: unknown, n: number) => pool.slice(0, n),
   noteAnswer: vi.fn(),
   useHistoryPrefetch: () => {},
   historyFor: () => new Map(),
@@ -56,6 +54,7 @@ import { SCENARIOS } from "@/lib/learn/scenarios";
 import { CASES } from "@/lib/learn/detective";
 import { conceptById } from "@/lib/learn/concepts";
 import { resetHowTo } from "@/components/help/how-to";
+import { fakeScenarioActions } from "@/lib/learn/scenario-play-fake";
 
 const save = vi.fn(async () => null);
 
@@ -69,28 +68,30 @@ afterEach(() => {
   resetHowTo();
 });
 
-function playScenarios(outcome: "best" | "harm") {
-  render(<ScenarioGame serverState={null} save={save} />);
-  fireEvent.click(screen.getByRole("button", { name: "Start" }));
+// The server deals the first cases of the bank, so the test knows the answers.
+const tap = (name: string | RegExp) => act(async () => void fireEvent.click(screen.getByRole("button", { name })));
+async function playScenarios(outcome: "best" | "harm") {
+  render(<ScenarioGame serverState={null} save={save} {...fakeScenarioActions(() => SCENARIOS.slice(0, 5))} />);
+  await tap("Start");
   for (const sc of SCENARIOS.slice(0, 5)) {
     for (const beat of sc.beats) {
       const c = beat.choices.find((x) => x.outcome === outcome) ?? beat.choices.find((x) => x.outcome !== "best")!;
-      fireEvent.click(screen.getByRole("button", { name: c.text }));
-      fireEvent.click(screen.getByRole("button", { name: /What happens next|Next patient|Finish/ }));
+      await tap(c.text);
+      await tap(/What happens next|Next patient|Finish/);
     }
   }
 }
 
 describe("finish sticker in the Learn games", () => {
-  it("What would you do: every best response pops a happy sticker", () => {
-    playScenarios("best");
+  it("What would you do: every best response pops a happy sticker", async () => {
+    await playScenarios("best");
     expect(screen.getByText(/What would you do\? complete/)).toBeTruthy();
     expect(showEndReaction).toHaveBeenCalledTimes(1);
     expect(showEndReaction).toHaveBeenCalledWith("streak");
   });
 
-  it("What would you do: risky choices pop a sad sticker", () => {
-    playScenarios("harm");
+  it("What would you do: risky choices pop a sad sticker", async () => {
+    await playScenarios("harm");
     expect(showEndReaction).toHaveBeenCalledWith("wrong");
   });
 
