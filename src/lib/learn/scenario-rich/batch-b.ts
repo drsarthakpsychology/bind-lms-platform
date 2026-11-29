@@ -173,7 +173,7 @@ export const RICH_B: Scenario[] = [
           ["p", "Accept her explanation, advise rest, and ask her to call you if she starts to feel low", "That weekend she tries again.", "Testing a ligature is a serious warning sign. Waiting for her to call under-calls the risk."],
           ["h", "Report her to the college for breaking hostel rules about safety in the rooms", "She is suspended, goes home alone and is admitted after an attempt.", "Disciplinary action punishes distress and raises the risk."],
           ["p", "Ask her roommate to keep an eye on her and tell you at once if anything happens", "The roommate cannot stay awake every night.", "A roommate cannot carry this risk. Assessment and a review are needed today."],
-          ["a", "Assess her risk carefully now, then book her with the college psychiatrist for tomorrow morning", "She is seen the next day, but spends one more night alone.", "Assessing now is right, but rehearsal with these signs needs review today, and a safety plan for tonight."],
+          ["p", "Assess her risk carefully now, then book her with the college psychiatrist for tomorrow morning", "She is seen the next day, but spends one more night alone.", "Assessing now is right, but waiting a night under-calls the risk. Rehearsal with these signs needs review today."],
         ],
       },
     ],

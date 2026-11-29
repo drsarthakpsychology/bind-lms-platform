@@ -4,6 +4,7 @@ import { RICH_B } from "./scenario-rich/batch-b";
 import { RICH_C } from "./scenario-rich/batch-c";
 import { RICH_D } from "./scenario-rich/batch-d";
 import { NEW_A } from "./scenario-rich/new-a";
+import { NEW_B } from "./scenario-rich/new-b";
 
 /**
  * The most used "What would you do?" cases, rebuilt as deep case
@@ -17,7 +18,7 @@ const ALL: Scenario[] = [...RICH_A, ...RICH_B, ...RICH_C, ...RICH_D];
 export const RICH_SCENARIOS = new Map(ALL.map((s) => [s.id, s]));
 
 /** New deep cases on gaps in the bank (crisis calls, minors and confidentiality, telehealth and more), with their own ids. */
-export const NEW_SCENARIOS: Scenario[] = [...NEW_A];
+export const NEW_SCENARIOS: Scenario[] = [...NEW_A, ...NEW_B];
 
 /**
  * Near-duplicates folded into another case: the removed id is no longer

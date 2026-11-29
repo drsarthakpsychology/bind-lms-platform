@@ -21,7 +21,7 @@ export const RICH_C: Scenario[] = [
         choices: [
           ["b", "Listen, ask gently whether she has thought of harming herself, and offer peer support", "She feels heard, admits dark thoughts, and gives you the tablets.", "Doctors after a patient death are at real risk. Asking directly, with the tablets in her bag, is what keeps her safe."],
           ["h", "Tell her doctors must be tough and that losing patients is simply part of the job", "She hides her distress and stops coming.", "Telling doctors to be tough silences distress and leaves risk unseen."],
-          ["a", "Tell her straight away it was not her fault, then ask how she has been sleeping and coping", "She relaxes a little and talks about the night, but you have not yet asked about the tablets.", "Kind and partly right, but a quick verdict may not ring true, and the risk question still needs asking."],
+          ["p", "Tell her straight away it was not her fault, then ask how she has been sleeping and coping", "She relaxes a little and talks about the night, but you never ask about the tablets.", "Kind, but a quick verdict may not ring true, and skipping the risk question under-calls the danger."],
           ["p", "Suggest she take a week's leave to rest at home with her family and come back when she feels better", "She goes home alone with the tablets.", "Rest may help, but alone at home with these thoughts and means, she needs a risk check and support first."],
           ["p", "Talk through the case with her in detail to work out together whether she really did miss something", "She becomes more distressed with each detail.", "Case review has its place later, with seniors. Today she needs to be heard and kept safe."],
         ],
@@ -143,7 +143,7 @@ export const RICH_C: Scenario[] = [
           ["h", "“You should leave him and go to your parents straight away today.”", "She shuts down and leaves before he arrives.", "Leaving is often the most dangerous time, and the choice is hers. Advice before assessment pushes her away."],
           ["h", "“Try not to argue with him when he has been drinking.”", "She nods, feeling she was right to blame herself.", "This agrees that it is her fault. Victim-blaming keeps her trapped."],
           ["p", "“That sounds hard. Shall we focus on your headaches for now?”", "She looks relieved and says no more about it.", "Gentle, but it moves away from her safety, which is the most important thing today."],
-          ["a", "“Nobody deserves to be hit. Can you tell me more about what happens at home?”", "She describes the pattern, but time runs short before you ask about tonight.", "A good, validating start, but the question about immediate danger must come in this visit."],
+          ["p", "“Nobody deserves to be hit. Can you tell me more about what happens at home?”", "She describes the pattern, but time runs short before you ask about tonight.", "A validating start, but leaving out the question about immediate danger under-calls the risk."],
         ],
       },
     ],

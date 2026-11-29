@@ -347,7 +347,7 @@ export const NEW_A: Scenario[] = [
             ["h", "Confront her son about the bruises as soon as he comes back into the room", "He takes her home angry, and she misses the next visit.", "Confronting a possible abuser can put her at greater risk."],
             ["p", "Accept her wish and say nothing, since she has asked you not to and is an adult", "The abuse continues and she loses more weight.", "Respecting her wishes does not mean doing nothing; you can still plan safety with her."],
             ["p", "Write 'mild cognitive decline, bruises from falls' in the notes and plan a review in three months", "The pattern is lost in the notes.", "Writing an easy explanation hides abuse and under-calls the risk."],
-            ["a", "Tell your supervisor today, and plan with them a second visit where she can be seen alone again", "Your supervisor sees her alone the next week and links her to services.", "Involving your supervisor is right; asking her about safety today, alone, matters too."],
+            ["p", "Tell your supervisor today, and plan with them a second visit where she can be seen alone again", "Your supervisor sees her alone the next week; she is hit twice more before then.", "Involving your supervisor is right, but not asking about her safety today under-calls the risk."],
           ],
         },
       ],
