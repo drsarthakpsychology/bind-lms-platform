@@ -224,4 +224,22 @@ export const BOARDS_CORE: SortBoard[] = [
     thresholds: null,
     refs: ["James 1884; Cannon 1927; Schachter and Singer 1962; Lazarus 1984; Dutton and Aron 1974"],
   },
+  // History and schools
+  {
+    id: "sb-core-13",
+    title: "Which school of psychology?",
+    topic: "history",
+    difficulty: 2,
+    module: "foundations",
+    objective: "Sort people, ideas and methods into structuralism, functionalism, behaviourism and Gestalt psychology.",
+    exams: exams("basic"),
+    groups: [
+      g("sch-structural", "Structuralism", [it("Trained introspection of elements of experience", "Its method."), it("Titchener at Cornell", "Titchener named and led it in America."), it("Sensations, images and feelings as elements", "The elements it looked for."), it("Faded after Titchener died in 1927", "It had few followers after him.")]),
+      g("sch-functional", "Functionalism", [it("What consciousness is for, not what it is made of", "Its central question."), it("William James and the stream of consciousness", "James inspired it."), it("Dewey's reflex arc paper", "A founding paper of the Chicago school."), it("Shaped by Darwin's idea of adaptation", "Mind as a tool for adapting.")]),
+      g("sch-behaviour", "Behaviourism", [it("Watson's 1913 manifesto", "Watson launched it."), it("Only observable behaviour counts", "Its rule about what to study."), it("Little Albert's conditioned fear", "Watson and Rayner's study."), it("Skinner's radical version", "Skinner extended it.")]),
+      g("sch-gestalt", "Gestalt", [it("The whole is different from the sum of its parts", "Its central claim."), it("Wertheimer's phi phenomenon", "The study that began it."), it("Kohler's chimps solving problems by insight", "Insight learning on Tenerife."), it("Laws of proximity, similarity and closure", "Its laws of grouping.")]),
+    ],
+    thresholds: null,
+    refs: ["Standard history of psychology texts"],
+  },
 ];
