@@ -33,7 +33,7 @@ const EMPTY_HISTORY = new Map();
 const osceDebrief = vi.hoisted(() => vi.fn());
 vi.mock("./osce/actions", async () => {
   const { SEED_OSCE_STATIONS } = await import("@/lib/practice/osce");
-  const { osceDebriefOf, osceStartOf } = await import("@/lib/practice/osce-split");
+  const { osceStartOf } = await import("@/lib/practice/osce-split");
   const find = (id: string) => SEED_OSCE_STATIONS.find((s) => s.id === id);
   return {
     loadOsceStation: vi.fn(async (id: string) => (find(id) ? osceStartOf(find(id)!) : null)),
