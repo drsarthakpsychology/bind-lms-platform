@@ -76,10 +76,11 @@ export function CaseFileCase({ onExit }: { onExit: () => void }) {
     setResult(null);
   }, [mv, react]);
 
+  // Deal once when the screen opens, after the first paint.
+  const startRef = React.useRef(start);
   React.useEffect(() => {
-    void start();
-    // Deal once when the screen opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const id = setTimeout(() => void startRef.current(), 0);
+    return () => clearTimeout(id);
   }, []);
 
   if (!deal) {
