@@ -4,7 +4,7 @@ import { awardXp, XP_SOURCES } from "@/lib/leagues/xp";
 import { admin, cohortPeers, isMissing, namesFor } from "../server";
 import { sign, secretSeed, verify } from "../token";
 import { BLITZ_MS, blitzXp, emptyRun, plausible, step, timing, type RunState } from "./engine";
-import { blitzDeck, promptOf, questionAt, type BlitzPrompt } from "./questions";
+import { blitzBank, blitzDeck, promptOf, questionAt, type BlitzPrompt } from "./questions";
 import { loadHistory, record } from "@/lib/history/server";
 import { mulberry32 } from "../rng";
 import { after } from "next/server";
@@ -19,8 +19,12 @@ import { referenceHref } from "@/lib/reference/href";
 
 const TABLE = "blitz_results";
 
-/** `deck`: bank indexes in answer-history order (absent on old tokens and when there is no history yet). */
-type Token = { v: 1; run: string; uid: string; seed: number; start: number; last: number; s: RunState; stored: boolean; deck?: number[] };
+/**
+ * `deck`: bank indexes in answer-history order (absent on old tokens and when there is no history yet).
+ * `plain`: the client can't show patient pictures (older app builds), so the run deals from the plain bank.
+ * Absent means the picture bank, which is what every token before this field was dealt from.
+ */
+type Token = { v: 1; run: string; uid: string; seed: number; start: number; last: number; s: RunState; stored: boolean; deck?: number[]; plain?: true };
 
 /** Run after the response when possible (never delays an answer), else in the background. */
 function later(task: () => Promise<unknown>) {
@@ -68,7 +72,10 @@ function readToken(raw: unknown, uid: string): Token | null {
   return t;
 }
 
-export async function startRun(uid: string): Promise<StartResult> {
+/** `pictures`: the client shows the patient picture (`case`). The website and newer app builds say so. */
+export async function startRun(uid: string, opts: { pictures?: boolean } = {}): Promise<StartResult> {
+  const plain = opts.pictures !== true;
+  const bank = blitzBank(!plain);
   const run = crypto.randomUUID();
   const seed = secretSeed("blitz", run);
   const now = Date.now();
@@ -84,9 +91,9 @@ export async function startRun(uid: string): Promise<StartResult> {
   }
   // Answer history: never-seen questions first, then missed ones, right ones last.
   const history = await loadHistory(uid, "blitz");
-  const deck = history.ready && history.map.size ? blitzDeck(history.map, now, mulberry32(seed)) : undefined;
-  const token: Token = { v: 1, run, uid, seed, start: now, last: now, s: emptyRun(), stored, ...(deck ? { deck } : {}) };
-  return { ok: true, token: sign(token), question: promptOf(questionAt(seed, 0, undefined, deck), 0), msLeft: BLITZ_MS };
+  const deck = history.ready && history.map.size ? blitzDeck(history.map, now, mulberry32(seed), undefined, bank) : undefined;
+  const token: Token = { v: 1, run, uid, seed, start: now, last: now, s: emptyRun(), stored, ...(deck ? { deck } : {}), ...(plain ? { plain: true as const } : {}) };
+  return { ok: true, token: sign(token), question: promptOf(questionAt(seed, 0, bank, deck), 0), msLeft: BLITZ_MS };
 }
 
 export async function answerRun(uid: string, raw: unknown, n: number, choice: number): Promise<AnswerResult> {
@@ -96,7 +103,8 @@ export async function answerRun(uid: string, raw: unknown, n: number, choice: nu
   const now = Date.now();
   const tm = timing(t.start, t.last, now);
   if (!tm.ok) return tm.reason === "over" ? { ok: false, error: "Time's up.", over: true } : { ok: false, error: "Too fast. Read the question first." };
-  const q = questionAt(t.seed, n, undefined, t.deck);
+  const bank = blitzBank(t.plain !== true);
+  const q = questionAt(t.seed, n, bank, t.deck);
   if (!Number.isInteger(choice) || choice < 0 || choice >= q.options.length) return { ok: false, error: "Pick one of the answers." };
   const right = choice === q.answer;
   const { state, gained, levelUp } = step(t.s, right);
@@ -131,7 +139,7 @@ export async function answerRun(uid: string, raw: unknown, n: number, choice: nu
     gained,
     levelUp,
     state,
-    next: msLeft > 0 ? promptOf(questionAt(t.seed, state.answered, undefined, t.deck), state.answered) : null,
+    next: msLeft > 0 ? promptOf(questionAt(t.seed, state.answered, bank, t.deck), state.answered) : null,
     msLeft,
   };
 }

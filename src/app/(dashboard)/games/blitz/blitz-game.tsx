@@ -109,7 +109,7 @@ export function BlitzGame({ bests, serverState, save }: { bests: Bests; serverSt
 
   const begin = React.useCallback(async () => {
     setError(null);
-    const res = await startBlitz().catch(() => ({ ok: false as const, error: "Connection lost. Try again." }));
+    const res = await startBlitz({ pictures: true }).catch(() => ({ ok: false as const, error: "Connection lost. Try again." }));
     if (!res.ok) {
       setError(res.error);
       setPhase("ready");

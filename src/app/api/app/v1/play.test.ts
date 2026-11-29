@@ -57,7 +57,7 @@ describe("POST /play/:game/:action", () => {
   });
 
   it("refuses more arguments than the action takes", async () => {
-    expect((await read(await call("blitz", "start", [1]))).status).toBe(400);
+    expect((await read(await call("blitz", "start", [{ pictures: true }, 2]))).status).toBe(400);
     expect(h.start).not.toHaveBeenCalled();
   });
 

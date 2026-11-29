@@ -36,7 +36,7 @@ export type PlayGame = { gate: ApiGate; actions: Record<string, { run: Action; a
 const a = (run: Action, args: number, write = true) => ({ run, args, write });
 
 export const PLAY: Record<string, PlayGame> = {
-  blitz: { gate: { path: "/games/blitz", flag: "learn" }, actions: { start: a(blitz.startBlitz, 0), answer: a(blitz.answerBlitz, 3), finish: a(blitz.finishBlitz, 1) } },
+  blitz: { gate: { path: "/games/blitz", flag: "learn" }, actions: { start: a(blitz.startBlitz, 1), answer: a(blitz.answerBlitz, 3), finish: a(blitz.finishBlitz, 1) } },
   sort: { gate: { path: "/games/sort", flag: "learn" }, actions: { load: a(sort.loadSort, 1, false), check: a(sort.checkSort, 1) } },
   rx: { gate: { path: "/games/rx", flag: "learn" }, actions: { deal: a(rx.dealRxRun, 1), pick: a(rx.pickRxAnswer, 1), finish: a(rx.finishRxRun, 1) } },
   mse: { gate: { path: "/games/mse", flag: "learn" }, actions: { deal: a(mse.dealMseRound, 1), tag: a(mse.tagMseFinding, 1) } },

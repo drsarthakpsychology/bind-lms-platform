@@ -99,9 +99,24 @@ function pictured(q: BlitzQuestion): BlitzQuestion {
   return { ...q, case: pic.case, why: pic.more ? `${q.why} ${pic.more}` : q.why };
 }
 
-export const BLITZ_FACTS: BlitzQuestion[] = [...FACTS_1, ...FACTS_2, ...FACTS_3, ...FACTS_4, ...FACTS_5].map(pictured).concat(FACTS_6);
+const EARLIER_FACTS: BlitzQuestion[] = [...FACTS_1, ...FACTS_2, ...FACTS_3, ...FACTS_4, ...FACTS_5];
+
+export const BLITZ_FACTS: BlitzQuestion[] = EARLIER_FACTS.map(pictured).concat(FACTS_6);
 
 export const BLITZ_QUESTIONS: BlitzQuestion[] = [...fromLearn(), ...fromDiagnoses(), ...BLITZ_FACTS];
+
+/**
+ * The bank for clients that cannot show the patient picture (app builds from
+ * before the `case` field): the earlier facts without their pictures (their
+ * prompts stand on their own) and none of the case-based facts, which need
+ * the picture to be answered.
+ */
+export const BLITZ_PLAIN: BlitzQuestion[] = [...fromLearn(), ...fromDiagnoses(), ...EARLIER_FACTS.filter((q) => !q.case)];
+
+/** The bank a run deals from: with pictures unless the client said it can't show them. */
+export function blitzBank(pictures: boolean): BlitzQuestion[] {
+  return pictures ? BLITZ_QUESTIONS : BLITZ_PLAIN;
+}
 
 /**
  * Question `n` of a run: a seeded deck order, then the options shuffled per
