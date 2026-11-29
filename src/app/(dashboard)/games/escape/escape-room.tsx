@@ -168,8 +168,8 @@ function Pick({ arranged, startErr, teamsOn, teams, onPractice, onCreate, onJoin
       <ul className={cn("grid gap-4 md:grid-cols-3", m.stagger)}>
         {arranged.list.slice(0, shown).map(({ item: r, mark }, i) => (
           <li key={r.id} className={cn("flex min-w-0 flex-col rounded-xl border-2 border-foreground bg-card p-4 hard-shadow-sm", mark === "done" && !arranged.recycled && "border-foreground/40 shadow-none", m.rise)} style={{ "--i": i % PICK_PAGE } as React.CSSProperties}>
-            <div className="flex items-start justify-between gap-2">
-              <p className="min-w-0 flex-1 text-caption text-muted-foreground [overflow-wrap:anywhere]">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <p className="min-w-[7rem] flex-1 text-caption text-muted-foreground [overflow-wrap:anywhere]">
                 <MapPin className="mr-1.5 inline-block size-3.5 align-[-2px]" aria-hidden />
                 {r.place}
               </p>
