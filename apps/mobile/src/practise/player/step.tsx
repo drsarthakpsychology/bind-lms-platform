@@ -75,24 +75,27 @@ export function useStepPlay({ step, check, onDone, onNext, nextLabel = "Next", r
       setBusy(false);
     }
     if (!k) return;
+    // A first answer kept on the server is the one that counts: it is shown as the pick.
+    const chosen = !multi && k.chosen && k.options[k.chosen] ? [k.chosen] : picked;
+    if (chosen !== picked) setPicked(chosen);
     const n = tries + 1;
     setTries(n);
     const best = bestOf(k);
-    const allRight = multi ? best.length === picked.length && best.every((b) => picked.includes(b)) : best.includes(picked[0]!);
-    const mine = k.options[picked[0]!];
+    const allRight = multi ? best.length === chosen.length && best.every((b) => chosen.includes(b)) : best.includes(chosen[0]!);
+    const mine = k.options[chosen[0]!];
     const e = k.explanation;
     if (allRight) {
       setSheet({ tone: "right", title: RIGHT[seed % RIGHT.length]!, why: e.whyCorrect || mine?.feedback || null, final: true });
-      settle(k, picked, n, "right");
+      settle(k, chosen, n, "right");
     } else if (!multi && mine?.grade === "acceptable") {
       setSheet({ tone: "partial", title: "Acceptable, not best", why: mine.consequence || mine.feedback || e.whyCorrect || null, final: true });
-      settle(k, picked, n, "partial");
+      settle(k, chosen, n, "partial");
     } else if (retry && n < 2 && optIds.length - tried.length >= 4) {
       setHeld(k);
       setSheet({ tone: "wrong", title: "Not quite", why: step.hints.length > hints ? "Have one more go. The hint beside the question may help." : "Read the case once more, then have one more go.", final: false });
     } else {
       setSheet({ tone: "wrong", title: mine?.grade === "harmful" ? "This could harm" : multi ? "Not all of them" : "Not this one", why: mine?.consequence || mine?.feedback || e.whyCorrect || null, final: true });
-      settle(k, picked, n, "wrong");
+      settle(k, chosen, n, "wrong");
     }
     setOpen(true);
   };

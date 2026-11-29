@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { ApiFailure } from "@/api/errors";
@@ -7,6 +7,7 @@ import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
 import * as PA from "@/practise/api";
 import type * as C from "@/practise/contract";
+import { CaseLibrary } from "@/practise/cases/library";
 import { ToolCaseScreen } from "@/practise/cases/tool";
 import { endWwydRound, WWYD } from "@/practise/mock/wwyd";
 import { keyFromServer, savedRound, type WwydReveal } from "@/practise/tools/wwyd-round";
@@ -87,6 +88,42 @@ describe("What would you do, graded on the server", () => {
     await waitFor(() => expect(screen.getByTestId("verdict")).toBeTruthy());
     // The HUD sits behind the open verdict sheet.
     expect(screen.getByText("+30 XP", { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it("an earlier first answer kept on the server is marked as the pick, not the one tapped now", async () => {
+    const real = PA.play;
+    let kept = -1;
+    jest.spyOn(PA, "play").mockImplementation(async (game: string, action: string, ...args: unknown[]) => {
+      const out = (await real(game, action, ...args)) as { reveal?: WwydReveal };
+      if (action !== "answer" || !out.reveal) return out as never;
+      const tapped = (args[0] as { pick: number }).pick;
+      kept = out.reveal.choices.findIndex((c, i) => i !== tapped && c.outcome !== "best");
+      return { ...out, reveal: { ...out.reveal, pick: kept } } as never;
+    });
+    await render(<ToolCaseScreen tool="wwyd" />);
+    await press("start-play");
+    await press("wwyd-option-0");
+    await press("player-check");
+    await waitFor(() => expect(screen.getByTestId("verdict")).toBeTruthy());
+    expect(kept).toBeGreaterThan(0);
+    const label = (j: number) => String(screen.getByTestId(`wwyd-option-${j}`, { includeHiddenElements: true }).props.accessibilityLabel);
+    expect(label(kept)).toContain("Your answer");
+    expect(label(0)).not.toContain("Your answer");
+    expect(screen.getByTestId("wwyd-kept", { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it("All cases shows one What would you do entry that opens the round", async () => {
+    await render(<CaseLibrary />);
+    await press("library-wwyd-round");
+    expect(screen.getByText("New patients")).toBeTruthy();
+    expect(router.push).toHaveBeenCalledWith("/case/wwyd?item=round");
+  });
+
+  it("All cases shows a saved round as half way", async () => {
+    const d = WWYD.deal();
+    await api.post("/play/cases/mark", { args: ["wwyd", "round", { deck: d.deck.map((x) => x.id), si: 0, bi: 1, answers: [], token: d.token }] });
+    await render(<CaseLibrary />);
+    await waitFor(() => expect(screen.getAllByText("Your round of patients").length).toBeGreaterThan(0));
   });
 
   it("a round that has ended says so and offers new patients", async () => {

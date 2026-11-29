@@ -55,6 +55,8 @@ export type OptionKey = { grade: Grade; /** Why right, or why wrong here. */ fee
 export type StepKey = {
   /** Per option id. */
   options: Record<string, OptionKey>;
+  /** The server kept an earlier first answer for this step: the option that counts, shown as the pick. */
+  chosen?: string;
   explanation: {
     /** The principle, by name. */
     concept?: string | null;

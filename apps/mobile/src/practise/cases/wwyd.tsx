@@ -198,9 +198,14 @@ function WwydPlay({ deal, start, howTo, onEnded, onNew, onFinish, busy, newError
       const id = `${sc.id}-${bi}`;
       setAnswers((a) => (a.some((x) => x.id === id) ? a : [...a, { id, correct: rv.mark === 2 }]));
       if (rv.done && rv.done.xp > 0) setXp((x) => x + rv.done!.xp);
-      if (rv.pick !== pick && rv.choices[rv.pick]) setKept(rv.choices[rv.pick]!.text);
+      const key = keyFromServer(rv, used);
+      if (rv.pick !== pick && rv.choices[rv.pick]) {
+        // An earlier first answer counts: the player marks that one as the pick.
+        setKept(rv.choices[rv.pick]!.text);
+        key.chosen = String(rv.pick);
+      }
       haptic.select();
-      return keyFromServer(rv, used);
+      return key;
     },
   });
   React.useEffect(() => {
