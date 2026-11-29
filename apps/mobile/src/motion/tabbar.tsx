@@ -1,6 +1,6 @@
 import type { BottomTabBarProps, BottomTabNavigationOptions } from "expo-router/build/layouts/Tabs";
 import * as React from "react";
-import { Platform, Pressable, StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from "react-native";
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import Animated, { interpolate, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
@@ -55,13 +55,13 @@ function useKeyboardBar(barH: number) {
   return { up, style };
 }
 
-function TabItem({ label, Icon, focused, onPress, onLongPress, a11y, onPlace, glide }: { label: string; Icon?: TabIcon; focused: boolean; onPress: () => void; onLongPress: () => void; a11y?: string; /** Reports where this tab sits in the bar, so the pill can slide to it. */ onPlace: (x: number, w: number) => void; /** Neighbours glide aside when the current tab widens (off with Reduce Motion and on low-end Android). */ glide: boolean }) {
+function TabItem({ label, Icon, focused, onPress, onLongPress, a11y, onPlace, glide, narrow }: { /** A phone under 360 wide: tighter, so five tabs and the open name still fit. */ narrow?: boolean; label: string; Icon?: TabIcon; focused: boolean; onPress: () => void; onLongPress: () => void; a11y?: string; /** Reports where this tab sits in the bar, so the pill can slide to it. */ onPlace: (x: number, w: number) => void; /** Neighbours glide aside when the current tab widens (off with Reduce Motion and on low-end Android). */ glide: boolean }) {
   const c = useTheme();
   const reduce = useReducedMotion();
   const press = useSharedValue(0);
   const iconStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: 1 + press.value * 0.05 }, { scaleY: 1 - press.value * 0.1 }] }));
   return (
-    <Animated.View layout={glide ? presets.layout() : undefined} onLayout={(e: LayoutChangeEvent) => onPlace(e.nativeEvent.layout.x, e.nativeEvent.layout.width)} style={{ flexGrow: focused ? 0 : 1, flexShrink: 0, minWidth: PILL_H, height: PILL_H }}>
+    <Animated.View layout={glide ? presets.layout() : undefined} onLayout={(e: LayoutChangeEvent) => onPlace(e.nativeEvent.layout.x, e.nativeEvent.layout.width)} style={{ flexGrow: focused ? 0 : 1, flexShrink: focused ? 1 : 0, minWidth: narrow ? PILL_H - 4 : PILL_H, height: PILL_H }}>
       <Pressable
         accessibilityRole="tab"
         accessibilityState={{ selected: focused }}
@@ -78,11 +78,12 @@ function TabItem({ label, Icon, focused, onPress, onLongPress, a11y, onPlace, gl
         style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
       >
         {/* The current tab sits on the lime pill and is the only one that shows its name; the others are icons (their names are still read aloud). */}
-        <Animated.View testID={focused ? "tab-current" : undefined} style={[{ height: PILL_H, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingLeft: focused ? 12 : 0, paddingRight: focused ? 15 : 0 }, iconStyle]}>
+        <Animated.View testID={focused ? "tab-current" : undefined} style={[{ height: PILL_H, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: narrow ? 5 : 6, paddingLeft: focused ? (narrow ? 10 : 12) : 0, paddingRight: focused ? (narrow ? 12 : 15) : 0 }, iconStyle]}>
           {Icon ? <Icon size={20} color={focused ? c.onLime : BAR_FG} strokeWidth={focused ? 2.3 : 2} /> : null}
           {focused ? (
-            <Animated.View entering={reduce ? undefined : presets.fadeState(60)}>
-              <T allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: 13, lineHeight: 17, color: c.onLime }}>
+            <Animated.View entering={reduce ? undefined : presets.fadeState(60)} style={{ flexShrink: 1 }}>
+              {/* Follows the phone's text size as far as the bar has room: 1.3x, or 1.1x on a narrow phone. */}
+              <T maxFontSizeMultiplier={narrow ? 1.1 : 1.3} numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: 13, lineHeight: 17, color: c.onLime }}>
                 {label}
               </T>
             </Animated.View>
@@ -106,6 +107,8 @@ function TabItem({ label, Icon, focused, onPress, onLongPress, a11y, onPlace, gl
  */
 export function MotionTabBar({ state, descriptors, emitter, navigateToTab, insets, icons }: BottomTabBarProps & { icons: Record<string, TabIcon>; /** Kept for older callers; the bar no longer wears area colours. */ areas?: Record<string, Area | undefined> }) {
   const c = useTheme();
+  const narrow = useWindowDimensions().width < 360;
+  const side = narrow ? 12 : 20;
   const kb = useKeyboardBar(BAR_H + insets.bottom);
   // Tell the toast how tall the bar is (nothing while it is behind the keyboard).
   React.useEffect(() => {
@@ -137,8 +140,8 @@ export function MotionTabBar({ state, descriptors, emitter, navigateToTab, inset
   const pill = useAnimatedStyle(() => ({ width: w.value, opacity: w.value > 0 ? 1 : 0, transform: [{ translateX: x.value }] }));
   if (kb.up) return null;
   return (
-    <Animated.View onLayout={(e: LayoutChangeEvent) => reportTabBar(Math.round(e.nativeEvent.layout.height))} pointerEvents="box-none" style={[{ position: "absolute", left: 0, right: 0, bottom: 0, paddingBottom: Math.max(insets.bottom, 12), paddingTop: 6, paddingLeft: Math.max(insets.left, 20), paddingRight: Math.max(insets.right, 20), alignItems: "center" }, kb.style]}>
-      <View accessibilityRole="tablist" testID="tab-bar" style={[{ flexDirection: "row", alignItems: "center", gap: 2, height: BAR_H, width: "100%", maxWidth: 340, paddingHorizontal: 7, borderRadius: BAR_H / 2, backgroundColor: c.dark ? "#2a2e3b" : "#12131a" }, barShadow]}>
+    <Animated.View onLayout={(e: LayoutChangeEvent) => reportTabBar(Math.round(e.nativeEvent.layout.height))} pointerEvents="box-none" style={[{ position: "absolute", left: 0, right: 0, bottom: 0, paddingBottom: Math.max(insets.bottom, 12), paddingTop: 6, paddingLeft: Math.max(insets.left, side), paddingRight: Math.max(insets.right, side), alignItems: "center" }, kb.style]}>
+      <View accessibilityRole="tablist" testID="tab-bar" style={[{ flexDirection: "row", alignItems: "center", gap: 2, height: BAR_H, width: "100%", maxWidth: 340, paddingHorizontal: narrow ? 5 : 7, borderRadius: BAR_H / 2, backgroundColor: c.dark ? "#2a2e3b" : "#12131a" }, barShadow]}>
         <Animated.View pointerEvents="none" testID="tab-pill" style={[{ position: "absolute", left: 0, top: (BAR_H - PILL_H) / 2, height: PILL_H, borderRadius: PILL_H / 2, backgroundColor: c.lime }, pill]} />
         {state.routes.map((route, index) => {
           const focused = index === state.index;
@@ -153,6 +156,7 @@ export function MotionTabBar({ state, descriptors, emitter, navigateToTab, inset
               Icon={icons[route.name]}
               focused={focused}
               glide={!reduce && !low}
+              narrow={narrow}
               onPlace={focused ? place : noPlace}
               a11y={options?.tabBarAccessibilityLabel}
               onPress={() => {

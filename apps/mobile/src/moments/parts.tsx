@@ -5,7 +5,7 @@ import Svg, { Path, Rect } from "react-native-svg";
 
 import { T } from "@/ds/text";
 import { finite, safePath } from "@/lib/svg-safe";
-import { curves, dur, pathLength, Sprite, sprites } from "@/motion";
+import { curves, dur, pathLength, Sprite, sprites, stagger } from "@/motion";
 import { inkPaths, type InkOpts, type Shape } from "@/sketch/ink";
 import { fixed, useTheme } from "@/theme";
 
@@ -72,14 +72,17 @@ function FlameCell({ x, y, row, cell, p, flick, tone }: { x: number; y: number; 
   return <AnimatedRect x={x * cell} y={y * cell} width={cell} height={cell} fill={tone} animatedProps={props} />;
 }
 
+/** Six rows, one and a half stagger steps apart (360ms). */
+const FLAME_BUILD = 6 * stagger.step * 1.5;
+
 /** The pixel flame: builds from the bottom row up, flickers twice and stops. */
 export function PixelFlame({ size = 72, delay = 0, still = false, ink = fixed.ink as string, core = fixed.blue as string }: { size?: number; delay?: number; still?: boolean; ink?: string; core?: string }) {
   const reduce = useReducedMotion();
-  const p = useRun(delay, 6 * 60, still, curves.standard);
+  const p = useRun(delay, FLAME_BUILD, still, curves.standard);
   const flick = useSharedValue(0);
   React.useEffect(() => {
     if (reduce || still) return;
-    flick.set(withDelay(delay + 6 * 60, withTiming(2, { duration: 2 * dur.enter })));
+    flick.set(withDelay(delay + FLAME_BUILD, withTiming(2, { duration: 2 * dur.enter })));
   }, [reduce, still, delay, flick]);
   const cell = size / 8;
   const tones = ["", ink, core];

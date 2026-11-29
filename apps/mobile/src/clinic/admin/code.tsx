@@ -10,7 +10,7 @@ import Svg, { Circle } from "react-native-svg";
 
 import { ApiFailure, messageOf } from "@/api/errors";
 import { Button, IconButton, T } from "@/ds";
-import { Swap } from "@/motion";
+import { dur, Swap } from "@/motion";
 import { fixed, fonts, layout, space, useTheme } from "@/theme";
 import { adminClinicCalls, useSessionDetail } from "../api";
 import type { ShowCode } from "../contract";
@@ -38,7 +38,7 @@ export function CountdownRing({ seconds, period, size = 64 }: { seconds: number;
       return;
     }
     v.set(start);
-    v.set(withTiming(Math.max(0, (seconds - 1) / period), { duration: 1000, easing: Easing.linear }));
+    v.set(withTiming(Math.max(0, (seconds - 1) / period), { duration: dur.tick, easing: Easing.linear }));
   }, [seconds, period, reduce, v]);
   const props = useAnimatedProps(() => ({ strokeDashoffset: len * (1 - v.value) }));
   return (

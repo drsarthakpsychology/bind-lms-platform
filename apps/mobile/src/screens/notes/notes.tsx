@@ -155,9 +155,8 @@ export function NotesBody({ d }: { d: RevisionNoteList }) {
 
 export function NotesScreen() {
   const q = useNotes();
-  const n = q.data?.notes.length;
   return (
-    <Screen area="library" testID="notes" title="Revision notes" lead={n ? `${n} one-page summaries` : "One page per topic"} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen area="library" testID="notes" title="Revision notes" lead="One page per topic" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Loads q={q} soon="/study/notes" what="your notes" skeleton={<RowsSkeleton rows={6} />}>
         {(d) => (
           <View style={{ gap: space[5] }}>
@@ -182,7 +181,7 @@ function FlipCard({ lay, term, i }: { lay: string; term: string; i: number }) {
   const flip = () => {
     const next = !on;
     setOn(next);
-    turn.value = reduce ? (next ? 1 : 0) : withSpring(next ? 1 : 0, springs.snappy);
+    turn.set(reduce ? (next ? 1 : 0) : withSpring(next ? 1 : 0, springs.snappy));
   };
   const face = { position: "absolute" as const, top: 0, left: 0, right: 0, bottom: 0, borderRadius: layout.radius, padding: space[3], justifyContent: "space-between" as const, backfaceVisibility: "hidden" as const };
   return (

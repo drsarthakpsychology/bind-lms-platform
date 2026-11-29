@@ -14,6 +14,14 @@ type ToastState = { id: number; text: string | null };
 const store = createStore<ToastState>({ id: 0, text: null });
 let timer: ReturnType<typeof setTimeout> | undefined;
 
+/** "Back online" shows at most this often. */
+export const BACK_GAP_MS = 30_000;
+let lastBack = -BACK_GAP_MS;
+/** Tests: forget when "Back online" was last shown. */
+export function resetBackOnline(): void {
+  lastBack = -BACK_GAP_MS;
+}
+
 /** One short line that confirms something ("Saved", "Sent"). Goes away by itself. */
 /**
  * How long a toast stays: long enough to read. Short lines keep the usual
@@ -51,7 +59,11 @@ export function ToastHost() {
   const offline = useOffline();
   const wasOffline = React.useRef(offline);
   React.useEffect(() => {
-    if (wasOffline.current && !offline) toast.show("Back online");
+    // At most once in 30 seconds: a connection that keeps dropping must not keep talking.
+    if (wasOffline.current && !offline && Date.now() - lastBack >= BACK_GAP_MS) {
+      lastBack = Date.now();
+      toast.show("Back online");
+    }
     wasOffline.current = offline;
   }, [offline]);
   return (

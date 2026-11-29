@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Text, type TextProps } from "react-native";
+import { Platform, Text, type TextProps } from "react-native";
 
 import { type as scale, useAreaName, useTheme, type Palette, type TypeName } from "@/theme";
 
@@ -55,6 +55,9 @@ export function glue(children: React.ReactNode): React.ReactNode {
   return children;
 }
 
+/** How far each kind of text follows the phone's text size setting. */
+export const CAPS = { title: 1.3, body: 1.6, reading: 2 } as const;
+
 export type TProps = TextProps & {
   /** One of the eight sizes. Default: body. */
   v?: TypeName;
@@ -79,10 +82,13 @@ export function T({ v = "body", tone = "ink", num, center, style, maxFontSizeMul
   // Headings grow half as much, so a title never pushes the action off the screen.
   const k = reading ? (big ? 1 + (reading.scale - 1) / 2 : reading.scale) : 1;
   const sized = reading && (k !== 1 || reading.line !== 1) ? { fontSize: Math.round(base.fontSize * k), lineHeight: Math.round(base.lineHeight * k * (big ? 1 : reading.line)) } : null;
+  const cap = rest.allowFontScaling === false ? 1 : (maxFontSizeMultiplier ?? (big ? CAPS.title : v === "reading" ? CAPS.reading : CAPS.body));
   return (
     <Text
       accessibilityRole={v === "display" || v === "h1" || v === "h2" || v === "h3" ? "header" : undefined}
-      maxFontSizeMultiplier={maxFontSizeMultiplier ?? (big ? 1.3 : v === "reading" ? 2 : 1.6)}
+      maxFontSizeMultiplier={cap}
+      // The web build (screenshots and scripts/layout-check.mjs) cannot scale text itself: it reads the cap from here.
+      {...(Platform.OS === "web" ? ({ dataSet: { cap: String(cap) } } as object) : null)}
       {...rest}
       style={[base, sized, { color: toneColor(c, tone, area) }, num ? { fontVariant: ["tabular-nums"] } : null, center ? { textAlign: "center" } : null, style]}
     >

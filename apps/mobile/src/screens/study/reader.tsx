@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Card as RecallCard, Mcq, SectionContent } from "@/api/contract";
 import { useMarks } from "@/api/learn";
 import { keys, useModule, useSection } from "@/api/queries";
-import { Button, Chips, HintText, Label, OptionList, ProgressLine, QuietEmpty, RoundButton, Sheet, Skeleton, StillTrying, T } from "@/ds";
+import { Button, Chips, HintText, Label, OfflineLine, OptionList, ProgressLine, QuietEmpty, RoundButton, Sheet, Skeleton, StillTrying, T } from "@/ds";
 import { reasonOf } from "@/api/errors";
 import { Burst, Enter, Press, StaggerList, Swap } from "@/motion";
 import { Pill, StateMark, Tile } from "@/screens/learn/parts";
@@ -51,7 +51,10 @@ function RecallCards({ cards }: { cards: RecallCard[] }) {
           <Rich text={card.q} v="bodyStrong" />
           {open.has(i) ? (
             <Enter>
-              <Rich text={card.a} v="reading" tone="muted" />
+              {/* Read out when it opens (Android); the card's "expanded" state tells iPhone. */}
+              <View accessibilityLiveRegion="polite">
+                <Rich text={card.a} v="reading" tone="muted" />
+              </View>
             </Enter>
           ) : (
             <T v="small" tone="link">
@@ -145,7 +148,7 @@ export function ReaderBody({ s, view, part, finished }: { s: SectionContent; vie
  */
 function BarButton({ name, label, onPress, testID, children, named, selected }: { name: string; label: string; onPress: () => void; testID?: string; children: React.ReactNode; named: boolean; selected?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={selected === undefined ? undefined : { selected }} onPress={onPress} testID={testID} style={{ minWidth: layout.target, minHeight: layout.target, paddingHorizontal: named ? 2 : 0, alignItems: "center", justifyContent: "center" }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={selected === undefined ? undefined : { selected }} onPress={onPress} testID={testID} style={({ pressed }) => ({ minWidth: layout.target, minHeight: layout.target, paddingHorizontal: named ? 2 : 0, alignItems: "center", justifyContent: "center" , opacity: pressed ? 0.55 : 1 })}>
       {children}
       {named ? (
         <T v="caption" tone="muted" maxFontSizeMultiplier={1.2} importantForAccessibility="no" accessibilityElementsHidden>
@@ -264,6 +267,7 @@ export function ReaderScreen() {
     <TermPress.Provider value={setWord}>
     <View testID="reader" style={{ flex: 1, backgroundColor: c.bg }}>
       <View style={{ paddingTop: insets.top, backgroundColor: c.bg }}>
+        <OfflineLine />
         <View style={{ minHeight: 56, flexDirection: "row", alignItems: "center", paddingLeft: space[3], paddingRight: space[1], gap: space[1] }}>
           <RoundButton label="Back" onPress={back} testID="reader-back">
             <ChevronLeft size={22} color={c.ink} />
@@ -314,15 +318,16 @@ export function ReaderScreen() {
       {action ? (
         <View style={{ paddingHorizontal: layout.gutter, paddingTop: space[2], paddingBottom: insets.bottom + space[3], gap: space[2], backgroundColor: c.bg }}>
           {s && !finished && total > 1 ? (
-            <View accessible accessibilityLabel={`Part ${part + 1} of ${total}`} style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[3], minHeight: 28 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[3], minHeight: 28 }}>
               {part > 0 ? (
-                <Press testID="reader-prev" accessibilityRole="button" accessibilityLabel="Previous part" hitSlop={12} onPress={() => { setPart((p) => Math.max(0, p - 1)); toTop(); }} innerStyle={{ paddingHorizontal: space[2] }}>
+                <Press testID="reader-prev" accessibilityRole="button" accessibilityLabel="Previous part" hitSlop={14} onPress={() => { setPart((p) => Math.max(0, p - 1)); toTop(); }} innerStyle={{ paddingHorizontal: space[2] }}>
                   <T v="small" tone="link">
                     Back a part
                   </T>
                 </Press>
               ) : null}
-              <View style={{ flexDirection: "row", gap: 5 }}>
+              {/* The dots are one thing to a screen reader; "Back a part" beside them stays its own button. */}
+              <View accessible accessibilityRole="text" accessibilityLabel={`Part ${part + 1} of ${total}`} style={{ flexDirection: "row", gap: 5 }}>
                 {Array.from({ length: Math.min(total, 12) }, (_, k) => (
                   <View key={k} style={{ width: k === Math.min(part, 11) ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: k <= part ? c.ink : c.hairline }} />
                 ))}

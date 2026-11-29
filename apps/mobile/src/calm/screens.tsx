@@ -9,7 +9,7 @@ import { Button, Field, Label, Layer, pebbleShape, QuietEmpty, Row, RowList, Sto
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
 import { BackBar, EntryCard, IconPatch, leave, OwnHeader, Page, PlayShell, type IconType } from "@/lab/shell";
-import { curves, Enter, GrowIn, Press, Swap } from "@/motion";
+import { curves, dur, Enter, GrowIn, Press, Swap } from "@/motion";
 import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
 import { BreathingScreen, BreathPebble } from "./breath";
 import { CALM_TOOLS, CRISIS, MUSCLE_GROUPS, RELEASE_SECS, SENSES, TENSE_SECS, type CalmId } from "./data";
@@ -179,11 +179,11 @@ export function MusclesScreen() {
   const [name, how] = MUSCLE_GROUPS[g]!;
   React.useEffect(() => {
     if (reduce) return;
-    if (state !== "running") p.set(withTiming(0.3, { duration: 600, easing: curves.out }));
+    if (state !== "running") p.set(withTiming(0.3, { duration: dur.calm, easing: curves.out }));
     // Tense: the pebble tightens quickly. Release: it opens slowly for the whole fifteen seconds.
     else if (tense) {
       haptic.select();
-      p.set(withTiming(0, { duration: 900, easing: curves.out }));
+      p.set(withTiming(0, { duration: dur.rest, easing: curves.out }));
     } else p.set(withTiming(1, { duration: RELEASE_SECS * 1000, easing: Easing.out(Easing.quad) }));
   }, [state, tense, g, reduce, p]);
   const left = tense ? TENSE_SECS - within : per - within;
@@ -233,7 +233,7 @@ function FloatAway({ text }: { text: string }) {
   const reduce = useReducedMotion();
   const v = useSharedValue(0);
   React.useEffect(() => {
-    v.set(withDelay(500, withTiming(1, { duration: reduce ? 400 : 2600, easing: Easing.out(Easing.quad) })));
+    v.set(withDelay(2 * dur.enter, withTiming(1, { duration: reduce ? 2 * dur.state : dur.drift, easing: curves.out })));
   }, [reduce, v]);
   const style = useAnimatedStyle(() => ({ opacity: 1 - v.value, transform: [{ translateY: reduce ? 0 : -70 * v.value }, { scale: 1 - 0.12 * v.value }] }));
   return (

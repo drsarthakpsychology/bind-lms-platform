@@ -79,6 +79,12 @@ export const dur = {
   flood: 560,
   /** One ring of a "live" pulse spreading and fading. Plays twice, then rests. */
   pulse: 800,
+  /** Slow on purpose, for the calm tools only: a soft change (600), a pebble coming to rest (900), a worry floating away (2600). */
+  calm: 600,
+  rest: 900,
+  drift: 2600,
+  /** One second of a countdown ring, linear (the attendance code). A clock, not a flourish. */
+  tick: 1000,
   /** Screen arrival: the header lands first, the body follows `bodyDelay` behind. */
   head: 220,
   body: 240,

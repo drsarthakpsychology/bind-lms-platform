@@ -1,7 +1,9 @@
 // Layout checker for the app's react-native-web export (mock API).
 // Build:  EXPO_PUBLIC_API_MODE=mock npx expo export -p web --clear --output-dir <webroot>
 // Run:    node scripts/layout-check.mjs <webroot> <outdir> <width>x<height> <light|dark> [stress|font13|stress+font13] [filter] [--noshots]
-//   stress = long names and titles, large numbers (?stress=1 in the mock); font13 = every text 1.3x (Android large font).
+//   stress = long names and titles, large numbers (?stress=1 in the mock); font13 = the phone's text size at 1.3x (Android large font).
+//   Any size works: font16 = 1.6x, font20 = 2x. Each text grows up to its own cap (the app's `T` writes it as data-cap on the web build),
+//   so the check sees what a phone would show: titles stop earlier than body text, the tab label earlier still.
 //   filter = comma list of screen-name parts (s-home,a-admin-students). Playwright comes from the website's node_modules.
 // For every screen: loads it, checks the top view, scrolls the main scroller to the end,
 // checks again, and saves a JPEG of both. Issues go to <outdir>/issues.json.
@@ -18,7 +20,9 @@ const [ROOT, OUT, VP, THEME, STRESS, ONLY] = args.filter((a) => a !== "--noshots
 const [W, H] = VP.split("x").map(Number);
 const stress = (STRESS ?? "").includes("stress");
 // "font13": every text 1.3x bigger, as with Android's largest common font size setting.
-const font13 = (STRESS ?? "").includes("font13");
+const fontM = /font(\d\d)/.exec(STRESS ?? "");
+const fontK = fontM ? Number(fontM[1]) / 10 : 1;
+const font13 = fontK > 1;
 const PORT = 9100 + Math.floor(Math.random() * 800);
 const types = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".png": "image/png", ".ttf": "font/ttf", ".json": "application/json", ".webp": "image/webp", ".svg": "image/svg+xml", ".jpg": "image/jpeg" };
 const server = http.createServer((req, res) => { const p = decodeURIComponent(req.url.split("?")[0]); let f = path.join(ROOT, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = fs.existsSync(f + ".html") ? f + ".html" : path.join(ROOT, "index.html"); res.setHeader("content-type", types[path.extname(f)] ?? "application/octet-stream"); fs.createReadStream(f).pipe(res); }).listen(PORT);
@@ -155,11 +159,11 @@ function inspect(phase) {
   return out.filter((o) => { const k = o.kind + o.txt; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
-const pw = "/opt/pw-browsers"; const exe = fs.readdirSync(pw).find((d) => d.startsWith("chromium_headless_shell"));
+const pw = "/opt/pw-browsers"; const exe = fs.readdirSync(pw).find((d) => d.startsWith("chromium_headless_shell-"));
 const browser = await chromium.launch({ executablePath: path.join(pw, exe, fs.readdirSync(path.join(pw, exe)).find((d) => d.startsWith("chrome")), "chrome-headless-shell") });
 fs.mkdirSync(OUT, { recursive: true });
 const report = [];
-const tag = `${W}-${THEME}${stress ? "-stress" : ""}${font13 ? "-font13" : ""}`;
+const tag = `${W}-${THEME}${stress ? "-stress" : ""}${font13 ? `-font${fontM[1]}` : ""}`;
 const list = S.filter(([name]) => !ONLY || ONLY.split(",").some((o) => name.includes(o)));
 async function one([name, p, as, extra]) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, colorScheme: THEME, isMobile: true, hasTouch: true });
@@ -170,7 +174,7 @@ async function one([name, p, as, extra]) {
     await page.goto(`http://localhost:${PORT}${p}${p.includes("?") ? "&" : "?"}${q}`, { waitUntil: "load" });
     await page.waitForTimeout(3000);
     if (font13) {
-      await page.evaluate(() => { const els = [...document.querySelectorAll("body *")].filter((el) => [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())); const sizes = els.map((el) => { const s = getComputedStyle(el); return [parseFloat(s.fontSize), parseFloat(s.lineHeight)]; }); els.forEach((el, i) => { const [f, l] = sizes[i]; el.style.fontSize = f * 1.3 + "px"; if (l) el.style.lineHeight = l * 1.3 + "px"; }); });
+      await page.evaluate((K) => { const els = [...document.querySelectorAll("body *")].filter((el) => [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())); const sizes = els.map((el) => { const s = getComputedStyle(el); return [parseFloat(s.fontSize), parseFloat(s.lineHeight)]; }); els.forEach((el, i) => { const [f, l] = sizes[i]; const capEl = el.closest("[data-cap]"); const cap = capEl ? Number(capEl.getAttribute("data-cap")) || K : K; const k = Math.min(K, cap); el.style.fontSize = f * k + "px"; if (l) el.style.lineHeight = l * k + "px"; }); }, fontK);
       await page.waitForTimeout(400);
     }
     const top = await page.evaluate(inspect, "top");

@@ -379,9 +379,9 @@ export function ResultSheet({ open, right, win, title, why, action, testID = "re
       }));
     }
   }, [open, right, reduce, v]);
-  // Read out as it lands (iPhone has no live regions): the verdict, then why.
+  // Read out as it lands, once: Android reads the live region below; iPhone has no live regions, so it is announced.
   React.useEffect(() => {
-    if (!open) return;
+    if (!open || Platform.OS !== "ios") return;
     try {
       AccessibilityInfo.announceForAccessibility?.(why ? `${title}. ${why}` : title);
     } catch {
@@ -398,7 +398,7 @@ export function ResultSheet({ open, right, win, title, why, action, testID = "re
   }, [open, right, win]);
   if (!shown) return null;
   return (
-    <Animated.View testID={testID} accessibilityLiveRegion="polite" accessibilityViewIsModal style={[{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: c.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: space[5], paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right), paddingBottom: Math.max(space[5], insets.bottom + space[3]), gap: space[2], ...layerShadow(c) }, style]}>
+    <Animated.View testID={testID} accessibilityLiveRegion={Platform.OS === "android" ? "polite" : undefined} accessibilityViewIsModal style={[{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: c.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: space[5], paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right), paddingBottom: Math.max(space[5], insets.bottom + space[3]), gap: space[2], ...layerShadow(c) }, style]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
         {right ? (
           <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.right, alignItems: "center", justifyContent: "center" }}>
