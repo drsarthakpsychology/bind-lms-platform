@@ -4,12 +4,11 @@ import * as React from "react";
 import { startHowTo } from "@/components/help/how-to";
 
 import { emptyState, finishLesson, istToday, type LearnState, type Payout } from "@/lib/learn/engine";
-import { SCENARIOS, scenarioById, scenarioId, type Choice, type FactKind, type Grade, type Scenario } from "@/lib/learn/scenarios";
+import { SCENARIOS, savedRound, scenarioHistory, type Choice, type FactKind, type Grade, type Scenario } from "@/lib/learn/scenarios";
 import { initLearnStore, setLearnState, useLearnState } from "@/lib/learn/store";
 import { haptic } from "@/lib/haptics";
 import { historyFor, noteAnswer, pickRoundFor, useHistoryPrefetch } from "@/lib/history/client";
 import { freshRound } from "@/lib/cases/fresh";
-import { fromRows, mergeHistory } from "@/lib/history/order";
 import type { CaseContext } from "@/lib/cases/server";
 import { clearCaseProgress, saveCaseProgress, useCaseProgress } from "@/lib/cases/progress-client";
 import { RecycleNote } from "@/components/cases/case-mark";
@@ -80,9 +79,10 @@ export function ScenarioGame({ serverState, save, noteId, ctx }: { serverState: 
   const progress = useCaseProgress("wwyd", ctx?.progress);
   const slot = noteId ? `note:${noteId}` : "round";
   const saved = progress.get<SavedRound>(slot);
-  // A merged-away case in a saved round resolves to the case that kept its lesson.
-  const savedDeck = saved && Array.isArray(saved.deck) ? saved.deck.map((id) => scenarioById(id)).filter((x): x is Scenario => !!x) : [];
-  const resumable = saved && savedDeck.length === saved.deck.length && savedDeck.length > 0 && saved.si < savedDeck.length && savedDeck[saved.si] && saved.bi < savedDeck[saved.si].beats.length ? saved : null;
+  // A merged-away case in a saved round resolves to the case that kept its lesson, shown once.
+  const back = saved ? savedRound(saved.deck, saved.si) : null;
+  const savedDeck = back?.deck ?? [];
+  const resumable = saved && back && back.deck[back.at] && saved.bi < back.deck[back.at]!.beats.length ? saved : null;
 
   // Keep the round's place saved while it is open (the step is saved before its answer is shown).
   React.useEffect(() => {
@@ -94,7 +94,8 @@ export function ScenarioGame({ serverState, save, noteId, ctx }: { serverState: 
     startHowTo("what-would-you-do");
     const pool = noteId ? SCENARIOS.filter((x) => x.noteId === noteId) : SCENARIOS;
     // Fresh cases (src/lib/cases/fresh.ts): only patients never played while any are left, new this week first.
-    const history = mergeHistory(fromRows((ctx?.history ?? []).map((r) => ({ ...r, item: scenarioId(r.item) }))), historyFor("wwyd"));
+    // Server rows and this browser's rows both fold merged-away ids into the kept case.
+    const history = scenarioHistory(ctx?.history ?? [], historyFor("wwyd"));
     const r = ctx ? freshRound(pool, (x) => x.id, 5, { history, now: Date.now(), student: ctx.student, rng: roll }) : { round: pickRoundFor("wwyd", pool, (x) => x.id, 5, roll), recycled: false };
     setDeck(r.round);
     setRecycled(r.recycled);
@@ -111,7 +112,7 @@ export function ScenarioGame({ serverState, save, noteId, ctx }: { serverState: 
     setDeck(savedDeck);
     setRecycled(!!s.recycled);
     reaction.reset();
-    setSi(s.si);
+    setSi(back?.at ?? 0);
     setBi(s.bi);
     setPicked(null);
     setAnswers(Array.isArray(s.answers) ? s.answers : []);

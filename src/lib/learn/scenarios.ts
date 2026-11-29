@@ -7,6 +7,7 @@
 import type { PrepExam } from "@/lib/prep/types";
 import { SCENARIO_BANK } from "./scenario-bank";
 import { SCENARIOS_CORE } from "./scenario-core";
+import { fromRows, mergeHistory, type History, type HistoryRow } from "@/lib/history/order";
 import { withGuides } from "./scenario-guides";
 import { MERGED_INTO, NEW_SCENARIOS, RICH_SCENARIOS } from "./scenario-rich";
 /** Scoring stays on these three (older app builds read only this): best full marks, ok a near miss, harm wrong. */
@@ -87,6 +88,31 @@ export function foldMergedHistory<R extends ItemRow>(rows: readonly R[]): R[] {
     out.set(item, { ...late, item, seen: had.seen + r.seen });
   }
   return [...out.values()];
+}
+
+/** The answer history a round is dealt from: the server's rows and this browser's, both folded through merges. */
+export function scenarioHistory(server: readonly HistoryRow[], local: History): Map<string, HistoryRow> {
+  return mergeHistory(fromRows(foldMergedHistory(server)), fromRows(foldMergedHistory([...local.values()])));
+}
+
+/**
+ * A saved round's patients now: ids follow merges, and a kept case that
+ * appears twice (a round held both the removed id and the kept one) shows
+ * once. `at` is where the saved place lands in the new list. Null when any
+ * id no longer resolves.
+ */
+export function savedRound(ids: unknown, at: number): { deck: Scenario[]; at: number } | null {
+  if (!Array.isArray(ids) || !ids.length) return null;
+  const deck: Scenario[] = [];
+  let place = -1;
+  for (const [i, id] of ids.entries()) {
+    const sc = typeof id === "string" ? scenarioById(id) : undefined;
+    if (!sc) return null;
+    let k = deck.indexOf(sc);
+    if (k < 0) k = deck.push(sc) - 1;
+    if (i === at) place = k;
+  }
+  return place < 0 ? null : { deck, at: place };
 }
 
 /** A case by id, following merges (a saved round or old answer history may hold a removed id). */

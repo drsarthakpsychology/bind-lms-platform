@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SCENARIOS, scenarioById, scenarioId, type Grade, type Scenario } from "./scenarios";
+import { SCENARIOS, savedRound, scenarioById, scenarioHistory, scenarioId, type Grade, type Scenario } from "./scenarios";
 import { MERGED_INTO, NEW_SCENARIOS, RICH_SCENARIOS } from "./scenario-rich";
 import { textProblems } from "@/lib/library/checks";
 
@@ -109,6 +109,27 @@ describe("merged near-duplicates", () => {
       expect(scenarioById(gone)?.id).toBe(kept);
     }
     expect(scenarioById("sc-dep-1")?.id).toBe("sc-dep-1");
+  });
+});
+
+describe("merged ids in the browser", () => {
+  const row = (item: string, at: number, seen = 1) => ({ item, seen, ok: true, at, due: null });
+
+  it("this browser's cached answers on a removed case count for the kept case", () => {
+    const h = scenarioHistory([], new Map([["wy-r008", row("wy-r008", 100, 2)]]));
+    expect(h.has("wy-r008")).toBe(false);
+    expect(h.get("wy-r009")?.seen).toBe(2);
+    const both = scenarioHistory([row("wy-r009", 50)], new Map([["wy-g043", row("wy-g043", 200)]]));
+    expect(both.get("wy-r009")?.at).toBe(200);
+  });
+
+  it("a saved round holding a removed id and its kept case shows the kept case once, with the place kept", () => {
+    const r = savedRound(["sc-dep-1", "wy-r008", "wy-r009", "wy-a002"], 3);
+    expect(r?.deck.map((x) => x.id)).toEqual(["sc-dep-1", "wy-r009", "wy-a002"]);
+    expect(r?.at).toBe(2);
+    expect(savedRound(["sc-dep-1", "wy-r008", "wy-r009"], 2)?.at).toBe(1);
+    expect(savedRound(["sc-dep-1", "no-such-case"], 0)).toBeNull();
+    expect(savedRound("x", 0)).toBeNull();
   });
 });
 
