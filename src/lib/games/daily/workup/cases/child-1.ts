@@ -233,7 +233,7 @@ export const CHILD_1: Record<string, Src> = {
     err: [
       "Waiting because boys talk late.",
       "Skipping the hearing test, which must come first in any child with delayed speech.",
-      "Blaming the mother or screen time for causing his autism.",
+      "Blaming the mother or screen time for causing his autism, which adds guilt and delays help.",
       "Missing wandering as a risk, when he has already walked out of the gate twice.",
       "Ignoring his sleep problem, which wears out the whole family.",
     ],
