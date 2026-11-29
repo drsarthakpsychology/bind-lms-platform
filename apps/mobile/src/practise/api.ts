@@ -104,8 +104,9 @@ export function useLoad<T>(fn: () => Promise<T>, key: string): { data: T | null;
 /* ------------------------------------------------ first screens and saves */
 
 /** GET /practise/tools/:tool: a game's or tool's first screen (data, case library, how-to). */
-// split=1: OSCE stations come without the after-part, fetched at self-assessment (osceDebriefPart). Servers before it ignore the flag.
-export const toolQuery = (tool: PractiseToolId) => queryOptions({ queryKey: ["practise", "tool", tool], queryFn: () => api.get<PractiseTool>(`/practise/tools/${encodeURIComponent(tool)}`, { query: { split: tool === "osce" ? 1 : undefined } }), staleTime: 30_000 });
+// split=1: OSCE stations come without the after-part, fetched at self-assessment (osceDebriefPart); What would you do comes without its cases, dealt and graded through play wwyd.*. Servers before it ignore the flag.
+const SPLIT: readonly PractiseToolId[] = ["osce", "wwyd"];
+export const toolQuery = (tool: PractiseToolId) => queryOptions({ queryKey: ["practise", "tool", tool], queryFn: () => api.get<PractiseTool>(`/practise/tools/${encodeURIComponent(tool)}`, { query: { split: SPLIT.includes(tool) ? 1 : undefined } }), staleTime: 30_000 });
 export function useTool(tool: PractiseToolId) {
   return useQuery(toolQuery(tool));
 }

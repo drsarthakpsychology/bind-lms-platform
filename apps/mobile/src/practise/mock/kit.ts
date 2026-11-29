@@ -13,6 +13,7 @@ export class PlayError extends Error {
     public status: number,
     public code: "not_found" | "bad_request" | "forbidden",
     message: string,
+    public details?: Record<string, unknown>,
   ) {
     super(message);
   }

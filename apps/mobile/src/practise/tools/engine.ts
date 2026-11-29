@@ -154,7 +154,7 @@ type Scenario = {
 /** The server's case-file parts as the player's blocks. Unknown kinds are left out, so a newer server cannot break this build. */
 const FACT_BLOCK: Record<string, ContextBlock["kind"]> = { setting: "setting", present: "present", history: "history", collateral: "collateral", observed: "observation", culture: "culture" };
 const GRADES = new Set<string>(["best", "acceptable", "poor", "harmful"]);
-function factBlocks(facts: unknown): ContextBlock[] {
+export function factBlocks(facts: unknown): ContextBlock[] {
   return arr<{ kind?: unknown; text?: unknown }>(facts).flatMap((f): ContextBlock[] => {
     const kind = typeof f?.kind === "string" ? FACT_BLOCK[f.kind] : undefined;
     if (!kind || typeof f.text !== "string" || !f.text) return [];

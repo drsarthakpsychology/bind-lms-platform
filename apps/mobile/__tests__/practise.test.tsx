@@ -285,7 +285,10 @@ describe("Case tools", () => {
     expect(screen.getByTestId("casefile-next")).toBeTruthy();
   });
 
-  it("What would you do: opens on the next case, All cases lists them with marks, finish", async () => {
+  it("What would you do (an older server, no split): opens on the next case, All cases lists them with marks, finish", async () => {
+    // A server from before the round was dealt there ignores ?split=1 and sends every case.
+    const get = api.get.bind(api);
+    const spy = jest.spyOn(api, "get").mockImplementation(((p: string, o?: unknown) => get(p, p.startsWith("/practise/tools/wwyd") ? undefined : (o as never))) as never);
     await render(<ToolCaseScreen tool="wwyd" />);
     await press("tool-all-cases");
     await waitFor(() => expect(screen.getAllByLabelText("Done").length).toBeGreaterThan(0));
@@ -301,6 +304,7 @@ describe("Case tools", () => {
       }
     }
     await waitFor(() => expect(screen.getByText(/case done/i)).toBeTruthy());
+    spy.mockRestore();
   });
 
   it("Formulation: sorts every factor and checks", async () => {
