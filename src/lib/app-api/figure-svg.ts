@@ -1,6 +1,7 @@
 import "server-only";
 import { createElement, type ReactNode } from "react";
 import { FIGURES } from "@/components/study/figures/registry";
+import { labelNumbers } from "@/components/study/figures/layout";
 import { FZ_RE } from "@/components/study/figures/text-size";
 import type { Figure } from "./contract";
 
@@ -172,5 +173,8 @@ export async function figureData(id: string): Promise<Figure | null> {
   const inner = plainFontSizes(renderToStaticMarkup(createElement("g", null, art)), f.textScale ?? 1);
   const doc = (theme: "light" | "dark") =>
     nativeSafe(classesToAttrs(resolveVars(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f.viewBox}"><title>${esc(f.title)}</title><desc>${esc(f.summary)}</desc>${inner}</svg>`, figurePalette(theme)), theme));
-  return { v: 1, id: f.id, title: f.title, summary: f.summary, viewBox: f.viewBox, labels: f.labels.map((l) => ({ ...l })), svg: { light: doc("light"), dark: doc("dark") } };
+  return { v: 1, id: f.id, title: f.title, summary: f.summary, viewBox: f.viewBox, labels: (() => {
+      const num = labelNumbers(f.viewBox, f.labels);
+      return f.labels.map((l) => ({ ...l, n: num.get(l.id) })).sort((a, b) => (a.n ?? 0) - (b.n ?? 0));
+    })(), svg: { light: doc("light"), dark: doc("dark") } };
 }

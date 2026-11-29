@@ -58,4 +58,32 @@ describe("study figures in the app", () => {
     expect(screen.queryByTestId("w-figure")).toBeNull();
     expect(screen.queryByTestId("med-diagrams")).toBeNull();
   });
+
+  it("numbers labels the way the website does when the server sends n, and keeps the old order when it does not", async () => {
+    const two = { ...FIG, id: "two", labels: [
+      { id: "b", name: "Bravo part", x: 1, y: 1, about: "second on the website", n: 2 },
+      { id: "a", name: "Alpha part", x: 2, y: 2, about: "first on the website", n: 1 },
+    ] };
+    const old = { ...FIG, id: "old", labels: [
+      { id: "b", name: "Bravo part", x: 1, y: 1, about: "x" },
+      { id: "a", name: "Alpha part", x: 2, y: 2, about: "y" },
+    ] };
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity, staleTime: Infinity } } });
+    client.setQueryData(keys.figure("two"), two);
+    client.setQueryData(keys.figure("old"), old);
+    const wrap = (ui: React.ReactElement) => (
+      <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
+        <QueryClientProvider client={client}>
+          <ThemeProvider force="light">{ui}</ThemeProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    );
+    const a = await rtlRender(wrap(<FigureWidget d={{ id: "two" }} />));
+    expect(screen.getByText("1. Alpha part")).toBeTruthy();
+    expect(screen.getByText("2. Bravo part")).toBeTruthy();
+    a.unmount();
+    await rtlRender(wrap(<FigureWidget d={{ id: "old" }} />));
+    expect(screen.getByText("1. Bravo part")).toBeTruthy();
+    expect(screen.getByText("2. Alpha part")).toBeTruthy();
+  });
 });

@@ -778,7 +778,8 @@ export type WidgetDataByKind = {
 export type WidgetBlock = { [K in WidgetKind]: { t: "widget"; kind: K; v: 1; data: WidgetDataByKind[K] } }[WidgetKind];
 
 /** One labelled point of a figure. x and y are inside the viewBox. */
-export type FigureLabel = { id: string; name: string; x: number; y: number; about: string };
+/** `n`: the label's number as the website shows it (left column top to bottom, then right). Optional: older servers do not send it. */
+export type FigureLabel = { id: string; name: string; x: number; y: number; about: string; n?: number };
 
 /** GET /study/figures/:id: a labelled drawing as data. */
 export type Figure = {

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { FIGURES } from "@/components/study/figures/registry";
+import { layoutLabels } from "@/components/study/figures/layout";
 import { classesToAttrs, figureData, nativeSafe, plainFontSizes } from "./figure-svg";
 
 /**
@@ -52,6 +53,18 @@ describe("figure SVG for the app", () => {
     for (const id of Object.keys(FIGURES)) {
       const f = await figureData(id);
       expect(f!.svg.light, id).not.toMatch(/--fk|calc\(/);
+    }
+  }, 60_000);
+
+  it("sends each label's website number, in that order, the same at every screen width", async () => {
+    for (const id of Object.keys(FIGURES)) {
+      const f = await figureData(id);
+      const fig = FIGURES[id];
+      expect(f!.labels.map((l) => l.n), id).toEqual(f!.labels.map((_, i) => i + 1));
+      for (const px of [270, 330, 900]) {
+        const web = new Map(layoutLabels(fig.viewBox, fig.labels, px).placed.map((p) => [p.id, p.n]));
+        for (const l of f!.labels) expect(web.get(l.id), `${id} ${l.id} at ${px}`).toBe(l.n);
+      }
     }
   }, 60_000);
 });

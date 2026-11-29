@@ -38,6 +38,11 @@ export function wrapName(name: string, max = 17): string[] {
  * lines rarely cross, and pushed apart so no two labels overlap.
  * `px` is the drawing's width on screen in pixels (already multiplied by zoom).
  */
+/** Each label's number as the figure shows it: left column top to bottom, then the right column. The same for every screen width. */
+export function labelNumbers(viewBox: string, labels: FigureLabel[]): Map<string, number> {
+  return new Map(layoutLabels(viewBox, labels, 360).placed.map((p) => [p.id, p.n]));
+}
+
 export function layoutLabels(viewBox: string, labels: FigureLabel[], px: number): Layout {
   const [x0, y0, w, h] = parseViewBox(viewBox);
   const width = Math.max(px, 240);

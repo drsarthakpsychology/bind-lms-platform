@@ -352,7 +352,10 @@ export function FigureWidget({ d }: { d: FigureData }) {
   }
   const f = q.data;
   const [, , vw, vh] = String(f.viewBox ?? "").split(/\s+/).map(Number);
-  const labels = Array.isArray(f.labels) ? f.labels.filter((l) => l && typeof l.id === "string") : [];
+  // The server sends each label's website number (n); sort by it so web and app agree. Older answers have no n: keep their order.
+  const labels = (Array.isArray(f.labels) ? f.labels.filter((l) => l && typeof l.id === "string") : [])
+    .map((l, i) => ({ ...l, num: typeof l.n === "number" && Number.isFinite(l.n) ? l.n : i + 1 }))
+    .sort((a, b) => a.num - b.num);
   const ratio = finite(vw) > 0 && finite(vh) > 0 ? vw! / vh! : 320 / 180;
   return (
     <WidgetFrame label={d.quiz ? "Name the parts" : "Figure"} title={d.title ?? f.title} caption={d.caption ?? f.summary} testID="w-figure">
@@ -360,12 +363,12 @@ export function FigureWidget({ d }: { d: FigureData }) {
         {xml ? <SvgXml xml={xml} width="100%" height="100%" /> : null}
       </View>
       <RowList>
-        {labels.map((l, i) => {
+        {labels.map((l) => {
           const hidden = d.quiz && !shown.has(l.id);
           return (
             <Row
               key={l.id}
-              title={hidden ? `Part ${i + 1}: tap to name it` : l.name}
+              title={hidden ? `Part ${l.num}: tap to name it` : `${l.num}. ${l.name}`}
               meta={hidden ? undefined : l.about}
               current={on === l.id}
               chevron={false}
