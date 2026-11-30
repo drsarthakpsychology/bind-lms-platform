@@ -602,6 +602,10 @@ Q: The probability of rolling two sixes with two dice is:
 | **Reject H0** | **Type I error** (false positive); probability = α | Correct decision; probability = **power** (1 − β) |
 | **Fail to reject H0** | Correct decision; probability = 1 − α | **Type II error** (false negative); probability = β |
 
+:::widget figure
+{"id": "error-types-grid"}
+:::
+
 - Lowering α (from .05 to .01) **reduces Type I errors** but **raises Type II errors** (lowers power), other things equal.
 - **Power** is the probability of detecting an effect that is really there. Conventionally we want at least 0.80. It rises with a **larger sample, larger effect size, larger α, a one-tailed test (in the right direction), less variability and more reliable measures**.
 

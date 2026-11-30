@@ -5,13 +5,14 @@ import { CLINICAL } from "./clinical";
 import { FIGS } from "./figures";
 import type { Concept } from "./kit";
 import { MIND } from "./mind";
+import { METHOD_FIGS } from "./methods";
 import { MISC } from "./misc";
 import { PEOPLE } from "./people";
 import { PHARM } from "./pharm";
 import { QUANT } from "./quant";
 
 /** Every shared Exam Prep diagram. Add new ones in the subject files. */
-export const CONCEPTS: Concept[] = [...BIO, ...PHARM, ...MIND, ...PEOPLE, ...CLINICAL, ...QUANT, ...MISC, ...FIGS];
+export const CONCEPTS: Concept[] = [...BIO, ...PHARM, ...MIND, ...PEOPLE, ...CLINICAL, ...QUANT, ...MISC, ...FIGS, ...METHOD_FIGS];
 
 const BY_ID: ReadonlyMap<string, PrepVisual> = new Map(CONCEPTS.map((c) => [c.id, c.v]));
 
