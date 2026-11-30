@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Send, Users } from "lucide-react";
+import { ArrowLeft, Send, Users } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +24,8 @@ export function RolePlayRoom({ sessionId, myRole, myId }: { sessionId: string; m
   const [draft, setDraft] = React.useState("");
   const [sending, setSending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  /** False until the thread has loaded once, so an old room does not open looking empty. */
+  const [loaded, setLoaded] = React.useState(false);
   const endRef = React.useRef<HTMLDivElement>(null);
 
   const load = React.useCallback(async () => {
@@ -36,20 +38,27 @@ export function RolePlayRoom({ sessionId, myRole, myId }: { sessionId: string; m
       if (!res.ok) return;
       const j = (await res.json()) as { messages: Message[] };
       setMessages(j.messages);
+      setLoaded(true);
     } catch {
       /* transient: next poll retries */
     }
   }, [sessionId, router]);
 
-  // Poll the thread every 2s (the first tick loads the initial messages).
+  // Load the thread straight away, then poll it every 2s.
   React.useEffect(() => {
+    const first = setTimeout(load, 0);
     const id = setInterval(load, 2000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
   }, [load]);
 
-  // Auto-scroll to newest.
+  // Keep the newest line in view (no glide for Reduce Motion).
   React.useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (!messages.length) return;
+    const calm = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    endRef.current?.scrollIntoView?.({ behavior: calm ? "auto" : "smooth", block: "nearest" });
   }, [messages.length]);
 
   async function send(e: React.FormEvent) {
@@ -66,14 +75,14 @@ export function RolePlayRoom({ sessionId, myRole, myId }: { sessionId: string; m
       });
       if (!res.ok) {
         const j = (await res.json().catch(() => null)) as { error?: string } | null;
-        setError(j?.error ?? "Could not send.");
+        setError(j?.error ?? "That did not send. Your line is still here. Try again.");
         return;
       }
       setDraft("");
       haptic("success");
       await load(); // immediate refresh
     } catch {
-      setError("Network error.");
+      setError("Connection lost. Your line is still here. Try again.");
     } finally {
       setSending(false);
     }
@@ -81,11 +90,11 @@ export function RolePlayRoom({ sessionId, myRole, myId }: { sessionId: string; m
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <Link href="/practice/role-play" className="text-caption font-medium text-link hover:underline">
-          ← Back to sessions
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <Link href="/practice/role-play" className="-ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-small font-semibold text-link hover:underline">
+          <ArrowLeft className="size-4" aria-hidden /> All sessions
         </Link>
-        <span className="flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-caption font-medium text-muted-foreground">
+        <span className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-caption font-medium text-muted-foreground">
           <Users className="size-3.5" aria-hidden />
           You play the <span className="font-semibold">{myRole}</span>
         </span>
@@ -93,10 +102,12 @@ export function RolePlayRoom({ sessionId, myRole, myId }: { sessionId: string; m
 
       {/* thread: one scroll container per screen (T67): the page scrolls the
           whole thread instead of a bounded inner scroll. */}
-      <div className="space-y-2 rounded-lg border-2 border-border bg-card p-4">
-        {messages.length === 0 ? (
+      <div role="log" aria-label="Conversation" aria-live="polite" className="space-y-2 rounded-lg border-2 border-border bg-card p-4">
+        {!loaded ? (
+          <p className="py-10 text-center text-small text-muted-foreground">Opening the room</p>
+        ) : messages.length === 0 ? (
           <p className="py-10 text-center text-small text-muted-foreground">
-            The room is empty. Send the first line: pick up the role you&apos;re playing.
+            No lines yet. Send the first one as the {myRole}.
           </p>
         ) : (
           messages.map((m) => {
@@ -105,11 +116,14 @@ export function RolePlayRoom({ sessionId, myRole, myId }: { sessionId: string; m
               <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
                 <div
                   className={cn(
-                    "max-w-[80%] rounded-md border-2 border-border px-3 py-2",
+                    "max-w-[85%] rounded-md border-2 border-border px-3 py-2 [overflow-wrap:anywhere]",
                     mine ? "bg-primary text-primary-foreground" : "bg-background",
                   )}
                 >
-                  <p className="text-small">{m.content}</p>
+                  <p className="text-small">
+                    <span className="sr-only">{mine ? "You: " : "Classmate: "}</span>
+                    {m.content}
+                  </p>
                   <p className={cn("mt-1 text-caption", mine ? "text-primary-foreground/70" : "text-muted-foreground")}>
                     {new Date(m.created_at).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })}
                   </p>
@@ -122,21 +136,24 @@ export function RolePlayRoom({ sessionId, myRole, myId }: { sessionId: string; m
       </div>
 
       {/* composer */}
-      <form onSubmit={send} className="flex items-center gap-2">
+      <form onSubmit={send} className="sticky bottom-[calc(var(--nav-h,0px)+0.5rem)] z-10 flex items-center gap-2 rounded-lg bg-background py-1 lg:bottom-2">
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="In character, in role…"
+          aria-label={`Your line as the ${myRole}`}
+          placeholder={`Speak as the ${myRole}`}
+          enterKeyHint="send"
+          autoComplete="off"
           maxLength={2000}
-          className="flex-1 rounded-md border-2 border-border bg-background px-3 py-2 text-small focus:outline-none focus:ring-2 focus:ring-ring"
+          className="min-h-11 min-w-0 flex-1 rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring"
         />
         <button
           type="submit"
           disabled={sending || !draft.trim()}
-          className="flex items-center gap-1 min-h-11 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px disabled:opacity-50"
+          className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px disabled:opacity-50"
         >
-          <Send className="size-3.5" aria-hidden />
-          Send
+          <Send className="size-4" aria-hidden />
+          {sending ? "Sending" : "Send"}
         </button>
       </form>
       {error ? <p className="text-small text-destructive" role="alert">{error}</p> : null}

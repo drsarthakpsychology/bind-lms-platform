@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { Check } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 import { istToday } from "@/lib/practice/streaks";
+import { formatDateIST } from "@/lib/format";
 
 export interface SupervisionEntry {
   id: string;
@@ -43,6 +45,8 @@ export function SupervisionLog({
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [requestingId, setRequestingId] = React.useState<string | null>(null);
+  /** Said after a save or a request, so the form clearing is not the only sign it worked. */
+  const [notice, setNotice] = React.useState<string | null>(null);
 
   const totalHours = entries.reduce((a, e) => a + (e.signoffStatus === "rejected" ? 0 : e.hours), 0);
   const signedHours = entries.filter((e) => e.signoffStatus === "signed").reduce((a, e) => a + e.hours, 0);
@@ -58,13 +62,14 @@ export function SupervisionLog({
       });
       if (!res.ok) {
         const j = (await res.json().catch(() => null)) as { error?: string } | null;
-        setError(j?.error ?? "Could not request sign-off.");
+        setError(j?.error ?? "The request did not go through. Try again.");
         return;
       }
+      setNotice("Sign-off requested.");
       haptic("success");
       router.refresh();
     } catch {
-      setError("Network error.");
+      setError("Connection lost. Nothing was sent. Try again.");
     } finally {
       setRequestingId(null);
     }
@@ -75,6 +80,7 @@ export function SupervisionLog({
     if (busy || !activity.trim()) return;
     setBusy(true);
     setError(null);
+    setNotice(null);
     haptic("tap");
     try {
       const res = await fetch("/api/practice/supervision", {
@@ -93,7 +99,7 @@ export function SupervisionLog({
       });
       if (!res.ok) {
         const j = (await res.json().catch(() => null)) as { error?: string } | null;
-        setError(j?.error ?? "Could not save.");
+        setError(j?.error ?? "That did not save. What you typed is still here. Try again.");
         return;
       }
       setActivity("");
@@ -102,10 +108,11 @@ export function SupervisionLog({
       setEmail("");
       setCompetency("");
       setTransferNote("");
+      setNotice("Hours logged.");
       haptic("success");
       router.refresh();
     } catch {
-      setError("Network error.");
+      setError("Connection lost. Nothing was sent. Try again.");
     } finally {
       setBusy(false);
     }
@@ -136,7 +143,7 @@ export function SupervisionLog({
             onChange={(e) => setActivity(e.target.value)}
             maxLength={1000}
             placeholder="e.g. Case review with Dr. Rao: formulation of the OCD case"
-            className="mt-1 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring"
+            className="mt-1 min-h-11 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -150,7 +157,7 @@ export function SupervisionLog({
               step={0.5}
               value={hours}
               onChange={(e) => setHours(e.target.value)}
-              className="mt-1 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-numeric text-base focus:outline-none focus:ring-2 focus:ring-ring"
+              className="mt-1 min-h-11 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-numeric text-base focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
           <div>
@@ -160,7 +167,7 @@ export function SupervisionLog({
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="mt-1 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring"
+              className="mt-1 min-h-11 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
           <div>
@@ -169,7 +176,7 @@ export function SupervisionLog({
               id="sup-comp"
               value={competency}
               onChange={(e) => setCompetency(e.target.value)}
-              className="mt-1 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring"
+              className="mt-1 min-h-11 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring"
             >
               <option value="">None</option>
               {competencies.map((c) => (
@@ -184,7 +191,7 @@ export function SupervisionLog({
               value={supervisor}
               onChange={(e) => setSupervisor(e.target.value)}
               placeholder="Name"
-              className="mt-1 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring"
+              className="mt-1 min-h-11 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
         </div>
@@ -203,37 +210,41 @@ export function SupervisionLog({
             placeholder="e.g. I used the open-question funnel from the Decoder in a real intake. The client opened up about the debt within two questions."
             className="mt-1 w-full resize-none rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring"
           />
-          <label className="mt-2 flex items-start gap-2 text-caption text-muted-foreground">
-            <input type="checkbox" checked={consentPromo} onChange={(e) => setConsentPromo(e.target.checked)} className="mt-0.5" />
-            I consent to my transfer note being used anonymised in course materials (this is also the best marketing we will ever have).
+          <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-caption text-muted-foreground">
+            <input type="checkbox" checked={consentPromo} onChange={(e) => setConsentPromo(e.target.checked)} className="size-5 shrink-0 accent-[var(--foreground)]" />
+            <span>You may use this note in course materials, without my name.</span>
           </label>
         </div>
 
-        {error ? <p className="text-small text-status-alert-fg" role="alert">{error}</p> : null}
+        {error ? <p className="text-small font-semibold text-status-alert-fg" role="alert">{error}</p> : null}
+        <p role="status" className={notice ? "flex items-center gap-1.5 text-small font-semibold" : "sr-only"}>
+          {notice ? <Check className="size-4 shrink-0" aria-hidden /> : null}
+          {notice ?? ""}
+        </p>
         <button
           type="submit"
           disabled={busy || !activity.trim()}
           className="min-h-11 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none disabled:opacity-50"
         >
-          {busy ? "Saving…" : "Log hours"}
+          {busy ? "Saving" : "Log hours"}
         </button>
       </form>
 
       {/* history */}
       {entries.length === 0 ? (
         <p className="text-small text-muted-foreground">
-          No supervision hours logged yet. RCI-track supervision hours build your passport.
+          No hours logged yet. Your first entry will show here.
         </p>
       ) : (
         <ul className="space-y-2">
           {entries.map((e) => {
             const so = SIGN_OFF[e.signoffStatus];
             return (
-              <li key={e.id} className="flex items-center justify-between gap-3 rounded-lg border-2 border-border bg-card px-4 py-3">
-                <div className="min-w-0">
-                  <p className="truncate text-small font-medium">{e.activity}</p>
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border-2 border-border bg-card px-4 py-3">
+                <div className="min-w-0 flex-1 basis-48">
+                  <p className="text-small font-medium [overflow-wrap:anywhere]">{e.activity}</p>
                   <p className="text-caption text-muted-foreground">
-                    {e.date} · {e.hours}h{e.supervisorName ? ` · ${e.supervisorName}` : ""}
+                    {formatDateIST(e.date)} · {e.hours}h{e.supervisorName ? ` · ${e.supervisorName}` : ""}
                     {e.competencyName ? ` · ${e.competencyName}` : ""}
                   </p>
                 </div>
@@ -244,9 +255,9 @@ export function SupervisionLog({
                       type="button"
                       disabled={requestingId === e.id}
                       onClick={() => void requestSignoff(e.id)}
-                      className="rounded-md border border-border px-2 py-1 text-caption font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:opacity-50"
+                      className="min-h-11 rounded-md border-2 border-border bg-background px-3 py-1 text-caption font-semibold text-foreground transition-colors hover:bg-secondary disabled:opacity-50"
                     >
-                      {requestingId === e.id ? "Requesting…" : "Request sign-off"}
+                      {requestingId === e.id ? "Requesting" : "Request sign-off"}
                     </button>
                   ) : null}
                 </div>
