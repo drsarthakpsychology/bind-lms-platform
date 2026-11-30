@@ -95,16 +95,16 @@ export function MobileNumberPrompt({
             <label htmlFor="mobile-number" className={labelClass}>
               Mobile number
             </label>
-            <input id="mobile-number" type="tel" inputMode="numeric" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="98765 43210" autoComplete="tel" className={fieldClass} />
+            <input id="mobile-number" type="tel" inputMode="numeric" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="98765 43210" autoComplete="tel" aria-invalid={error ? true : undefined} aria-describedby={error ? "mobile-number-error" : undefined} className={fieldClass} />
           </div>
           <div className="flex min-w-0 flex-col gap-1.5">
             <label htmlFor="confirm-mobile" className={labelClass}>
               Type it again
             </label>
-            <input id="confirm-mobile" type="tel" inputMode="numeric" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="98765 43210" autoComplete="off" className={fieldClass} />
+            <input id="confirm-mobile" type="tel" inputMode="numeric" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="98765 43210" autoComplete="off" aria-invalid={error ? true : undefined} aria-describedby={error ? "mobile-number-error" : undefined} className={fieldClass} />
           </div>
           {error ? (
-            <p role="alert" className="type-small font-semibold text-status-alert-fg">
+            <p id="mobile-number-error" role="alert" className="type-small font-semibold text-status-alert-fg">
               {error}
             </p>
           ) : null}

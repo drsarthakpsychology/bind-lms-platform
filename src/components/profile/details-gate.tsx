@@ -32,10 +32,31 @@ export function DetailsGate({ initial }: { initial: Partial<Details> }) {
   // Lock the page behind the form; on phones the form fits above the keyboard.
   useBodyScrollLock(true);
   const kb = useKeyboardViewport();
+  // Bumped when the check finds mistakes, so the cursor lands on the first field to fix.
+  const [fixTick, setFixTick] = React.useState(0);
   React.useEffect(() => {
+    const bad = top.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    if (bad) {
+      bad.focus({ preventScroll: true });
+      bad.scrollIntoView({ block: "center" });
+      return;
+    }
     top.current?.scrollTo({ top: 0 });
     top.current?.querySelector<HTMLElement>("input, select, button")?.focus();
-  }, [step]);
+  }, [step, fixTick]);
+  // The form covers the page and cannot be closed, so Tab stays inside it.
+  const keepTabInside = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab") return;
+    const stops = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("input, select, button, a[href]")).filter((el) => !el.hasAttribute("disabled"));
+    if (!stops.length) return;
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    const at = document.activeElement;
+    if (e.shiftKey ? at === first || !e.currentTarget.contains(at) : at === last || !e.currentTarget.contains(at)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  };
 
   const set = (k: keyof Details) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setD({ ...d, [k]: e.target.value });
@@ -51,6 +72,7 @@ export function DetailsGate({ initial }: { initial: Partial<Details> }) {
       if (r.errors) {
         setErrors(r.errors);
         setMsg("Some details need fixing.");
+        setFixTick((n) => n + 1);
         return;
       }
       setMsg(null);
@@ -158,7 +180,7 @@ export function DetailsGate({ initial }: { initial: Partial<Details> }) {
     );
     const footer = "sticky bottom-0 z-10 -mx-5 mt-2 flex gap-3 border-t border-[var(--ds-hairline)] bg-background px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:-mx-8 md:px-8";
     return (
-      <div className="fixed inset-0 z-[100] flex items-stretch justify-center bg-background md:items-center md:bg-foreground/50 md:p-6" role="dialog" aria-modal="true" aria-labelledby="details-title" style={kb ? { top: kb.top, height: kb.height, bottom: "auto" } : undefined}>
+      <div className="fixed inset-0 z-[100] flex items-stretch justify-center bg-background md:items-center md:bg-foreground/50 md:p-6" role="dialog" aria-modal="true" onKeyDown={keepTabInside} aria-labelledby="details-title" style={kb ? { top: kb.top, height: kb.height, bottom: "auto" } : undefined}>
         <div ref={top} className="flex max-h-[100dvh] w-full min-w-0 flex-col overflow-y-auto bg-background px-5 pt-[max(1.5rem,env(safe-area-inset-top))] md:max-h-[90vh] md:max-w-xl md:rounded-[var(--ds-radius)] md:border-[1.5px] md:border-[var(--ds-card-line)] md:px-8 md:pt-8">
           <header className="flex min-w-0 flex-col gap-2 pb-6">
             {step !== "done" ? (
@@ -218,7 +240,7 @@ export function DetailsGate({ initial }: { initial: Partial<Details> }) {
                   ))}
               </dl>
               <label className="flex min-h-12 min-w-0 cursor-pointer items-start gap-3">
-                <input type="checkbox" className="mt-0.5 size-6 shrink-0 accent-[#1d44d8]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+                <input type="checkbox" className="mt-0.5 size-6 shrink-0 accent-brand dark:accent-primary" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
                 <span className="type-body font-semibold">I have checked these details and they are correct.</span>
               </label>
               <p className="flex items-center gap-1.5 type-small text-muted-foreground">
@@ -249,7 +271,7 @@ export function DetailsGate({ initial }: { initial: Partial<Details> }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-foreground/60 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="details-title" style={kb ? { top: kb.top, height: kb.height, bottom: "auto" } : undefined}>
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-foreground/60 sm:items-center sm:p-6" role="dialog" aria-modal="true" onKeyDown={keepTabInside} aria-labelledby="details-title" style={kb ? { top: kb.top, height: kb.height, bottom: "auto" } : undefined}>
       <div ref={top} className="max-h-[100dvh] w-full overflow-y-auto rounded-t-3xl border-2 border-foreground bg-background sm:max-h-[90vh] sm:max-w-xl sm:rounded-3xl" style={kb ? { maxHeight: kb.height } : undefined}>
         <div className="sticky top-0 z-10 border-b-2 border-foreground bg-brand px-5 py-4 text-brand-foreground">
           <p className="text-xs font-semibold uppercase tracking-wide opacity-90">{step === "review" ? "Step 2 of 2" : step === "form" ? "Step 1 of 2" : "Done"}</p>
@@ -300,7 +322,7 @@ export function DetailsGate({ initial }: { initial: Partial<Details> }) {
                 ))}
             </dl>
             <label className="flex items-start gap-3 rounded-2xl border-2 border-foreground bg-card p-4">
-              <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[#1d44d8]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+              <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-brand dark:accent-primary" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
               <span className="text-sm font-semibold">I have checked these details and they are correct.</span>
             </label>
             {msg ? (
