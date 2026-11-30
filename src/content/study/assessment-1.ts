@@ -285,6 +285,10 @@ Q: Two clinicians independently rate the same patient with PANSS and agree close
 A clock that is always exactly ten minutes fast is **reliable** (consistent) but not **valid** (not accurate). A test can be reliable without being valid. But an unreliable test cannot be valid, because a score that jumps around cannot be accurate.
 :::
 
+:::widget figure
+{"id": "reliability-validity-target"}
+:::
+
 ### Types of validity
 | Type | The question | Example |
 |---|---|---|

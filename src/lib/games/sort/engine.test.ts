@@ -14,13 +14,13 @@ describe("boards", () => {
       const dxs = new Set(b.groups.map((g) => g.dx));
       expect(dxs.size, b.id).toBe(4);
       for (const g of b.groups) {
-        expect(diagnosisById(g.dx), `${b.id} ${g.dx}`).toBeTruthy();
+        expect(g.label ? g.label.length > 1 : diagnosisById(g.dx), `${b.id} ${g.dx}`).toBeTruthy();
         expect(g.items).toHaveLength(4);
         for (const i of g.items) {
           expect(allTileIds.has(i.id)).toBe(false);
           allTileIds.add(i.id);
-          // Case boards ("k" tiles) are short patient pictures; criteria tiles stay short.
-          expect(i.text.length).toBeLessThan(i.id.startsWith("k") ? 110 : 70);
+          // Case boards ("k" tiles) and methods boards ("m" tiles, short study pictures) may run longer; criteria tiles stay short.
+          expect(i.text.length).toBeLessThan(/^[km]/.test(i.id) ? 110 : 70);
         }
         if (b.thresholds) expect(b.thresholds, `${b.id} ${g.dx}`).toContain(g.threshold);
         else expect(g.threshold).toBeNull();
