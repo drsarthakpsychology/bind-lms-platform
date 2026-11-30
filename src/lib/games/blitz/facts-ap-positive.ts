@@ -1,0 +1,10 @@
+import type { BlitzFact } from "./facts";
+import { cp, ct } from "./facts-applied-kit";
+
+/** Positive psychology fast facts (f:950 to f:953). */
+export const FACTS_AP_POSITIVE: BlitzFact[] = [
+  cp("f:950", "positive-psych", 3, "Noida. After one failed interview a man says, 'I always mess up, I ruin everything, it is all my fault.'", "His explanatory style is:", ["Permanent, pervasive, personal", "Temporary, specific, external", "Permanent, specific, external", "Temporary, pervasive, personal"], 0, "'Always', 'everything' and 'my fault' are permanent, pervasive and personal, the pessimistic style. Disputation helps him test each belief.", "Explanatory style", "Spot a pessimistic explanatory style.", "basic", "applied"),
+  cp("f:951", "positive-psych", 3, "Dehradun. A girl wants to be a nurse and believes she can work hard, but sees no way to pay the fees.", "Which part of hope is weakest?", ["Pathways thinking", "Agency thinking", "Her goal itself", "Positive feelings"], 0, "She has a goal and the will (agency) but no routes (pathways). Mapping scholarships and loans builds pathways.", "Hope theory", "Find the weak part of hope.", "core", "applied"),
+  ct("f:952", "positive-psych", 4, "A girl with severe depression and suicidal thoughts says the class gratitude journal makes her feel worse.", "She should keep writing, since gratitude journals help on average.", false, "False. Positive interventions are not treatment for severe depression and can backfire. Her suicidal thoughts need a risk assessment now and urgent referral.", "Positive interventions", "Know the limits of positive interventions.", "core", "suicide"),
+  ct("f:953", "positive-psych", 2, "Manipal. A student who failed a test tells herself, 'Everyone struggles. This hurts. What would I say to a friend?'", "This shows self-compassion.", true, "True. Self-kindness, common humanity and mindful noticing of pain are Neff's three parts. Self-esteem, by contrast, judges one's worth.", "Self-compassion", "Recognise self-compassion.", "basic", "applied"),
+];

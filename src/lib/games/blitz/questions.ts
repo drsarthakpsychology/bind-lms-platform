@@ -16,6 +16,10 @@ import { FACTS_3 } from "./facts-3";
 import { FACTS_4 } from "./facts-4";
 import { FACTS_5 } from "./facts-5";
 import { FACTS_6 } from "./facts-6";
+import { FACTS_APPLIED } from "./facts-applied";
+import { FACTS_PMA } from "./facts-pma";
+import { FACTS_RM } from "./facts-rm";
+import { FACTS_ST } from "./facts-st";
 import { PICTURES } from "./pictures";
 
 export type BlitzQuestion = {
@@ -101,7 +105,7 @@ function pictured(q: BlitzQuestion): BlitzQuestion {
 
 const EARLIER_FACTS: BlitzQuestion[] = [...FACTS_1, ...FACTS_2, ...FACTS_3, ...FACTS_4, ...FACTS_5];
 
-export const BLITZ_FACTS: BlitzQuestion[] = EARLIER_FACTS.map(pictured).concat(FACTS_6);
+export const BLITZ_FACTS: BlitzQuestion[] = EARLIER_FACTS.map(pictured).concat(FACTS_6, FACTS_RM, FACTS_ST, FACTS_PMA, FACTS_APPLIED);
 
 export const BLITZ_QUESTIONS: BlitzQuestion[] = [...fromLearn(), ...fromDiagnoses(), ...BLITZ_FACTS];
 
