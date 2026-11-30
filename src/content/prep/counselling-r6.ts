@@ -34,7 +34,7 @@ export const PART: PrepQuestion[] = [
     "Arjun, 19, an engineering student in Hyderabad, says: 'My father chose this branch for me. I sit in every lecture hating it, but I can't tell him.' Which counsellor reply is closest to an interchangeable, level 3 response on Carkhuff's empathy scale?",
     [
       "You should talk to your father openly about this soon.",
-      "You feel trapped in a course you never chose and scared to say so.",
+      "You feel trapped in his choice and scared to tell him.",
       "Many students feel like this in the first year of college.",
       "Deep down you are angry with your father for controlling you.",
     ],
@@ -68,7 +68,7 @@ export const PART: PrepQuestion[] = [
     "NMS",
     "A counsellor at a state Tele-MANAS cell takes several distressing calls in one shift. In supervision the next morning, the supervisor gives her time to talk about how the calls affected her and how she is sleeping. In Proctor's model this is mainly the:",
     [
-      "Normative function",
+      "Normative function of supervision",
       "Formative function",
       "Evaluative function",
       "Restorative function",
@@ -132,7 +132,7 @@ export const PART: PrepQuestion[] = [
     "NMS",
     "Before her board exams, Sana, 17, in Indore, says she cannot make herself study. The counsellor asks, 'Tell me about a day this week when you did manage to study, even a little. What was different?' This is:",
     [
-      "A scaling question",
+      "A scaling question from 0 to 10",
       "An exception question",
       "A miracle question",
       "A Socratic dispute",
@@ -148,7 +148,7 @@ export const PART: PrepQuestion[] = [
     "NMS",
     "Karthik, 21, says, 'I must get into a top college or I am a complete failure.' The counsellor asks, 'Where is it written that you must? And does one result make a whole person a failure?' Which approach, and which target, does this show?",
     [
-      "Reality therapy, testing his wants",
+      "Reality therapy, testing what he really wants",
       "Person-centred work, reflecting worth",
       "REBT, disputing a demand and self-rating",
       "Gestalt work, finishing an old business",

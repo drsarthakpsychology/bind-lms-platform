@@ -28,10 +28,10 @@ export const PART: PrepQuestion[] = [
     "NMS",
     "Ritu, 19, in Dehradun, clearly wants to become a nurse and believes she can work hard, but says, 'I just don't see any way to get the fees.' On Snyder's hope theory, what is weakest?",
     [
-      "Her goals",
+      "Her goal of nursing",
       "Her agency thinking",
       "Her pathways thinking",
-      "Her positive affect",
+      "Her positive affect today",
     ],
     2,
     "Snyder's hope has goals, agency (the will, 'I can do it') and pathways (the ways, routes to the goal). Ritu has a clear goal and strong agency, but cannot see routes, so pathways thinking is weakest; work could map scholarships, loans and part-time options. Positive affect is not a part of the model.",
@@ -60,8 +60,8 @@ export const PART: PrepQuestion[] = [
     "NMS",
     "A counsellor in Bengaluru helps a bored bank employee find that his top strengths are curiosity and love of learning, and they plan new ways to use them at work each week. Which approach is this?",
     [
-      "Signature strengths use from the VIA classification",
-      "Exposure and response prevention",
+      "Signature strengths, from the VIA",
+      "Exposure and response prevention work",
       "Hygiene factor improvement",
       "Psychodynamic interpretation",
     ],
@@ -77,7 +77,7 @@ export const PART: PrepQuestion[] = [
     "Which finding best fits Fredrickson's broaden and build theory?",
     [
       "Fear narrows attention to the threat",
-      "Joy widens thinking and builds lasting resources",
+      "Joy widens thinking and builds resources",
       "Happiness returns to a set point after change",
       "Money raises happiness without any limit",
     ],
@@ -94,11 +94,11 @@ export const PART: PrepQuestion[] = [
     [
       "Ask her to keep going, since it works on average",
       "Increase her entries from three to five a day",
-      "Assess her risk and refer for treatment of depression",
+      "Assess her risk now and get her urgent care",
       "Tell her to focus only on positive thoughts",
     ],
     2,
-    "Positive interventions show small average benefits, mainly for well or mildly low people; they are not treatment for severe depression and can backfire if they deepen a sense of failure. Suicidal thoughts need a risk assessment and referral today. More entries or pushing 'only positive thoughts' ignores the risk and can feel invalidating.",
+    "Positive interventions show small average benefits, mainly for well or mildly low people; they are not treatment for severe depression and can backfire if they deepen a sense of failure. Suicidal thoughts need a risk assessment now and urgent referral. More entries or pushing 'only positive thoughts' ignores the risk and can feel invalidating.",
     { ref: "Positive interventions: fit and limits" },
   ),
   q.ar(

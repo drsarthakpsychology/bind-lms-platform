@@ -111,7 +111,7 @@ export const APPLIED_HEALTH: Theory[] = [
     example: {
       title: "A bidi smoker who is 'not ready'",
       lines: [
-        "Suresh, 45, Kanpur: 'I should quit, maybe next year. It is the only thing that relaxes me.'",
+        "Suresh, 45, Kanpur: 'I should quit, maybe in a few months. It is the only thing that relaxes me.'",
         "Stage: contemplation. He sees a reason but has no plan within a month.",
         "Step: explore what he likes about bidis and what worries him; ask how his family sees it.",
         "Two weeks later he picks a date after Holi and asks the doctor about help to quit: now preparation.",

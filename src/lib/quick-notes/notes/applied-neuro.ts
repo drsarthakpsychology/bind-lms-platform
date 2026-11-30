@@ -36,7 +36,7 @@ export const APPLIED_NEURO: (Theory | Assessment)[] = [
             ["Medial temporal", "Cannot lay down new memories; old memories kept"],
             ["Bilateral temporal (amygdala)", "Kluver-Bucy: placidity, mouthing objects, loss of fear, sexual change"],
             ["Occipitotemporal", "Prosopagnosia: cannot recognise faces, knows people by voice"],
-            ["Occipital", "Cortical blindness; Anton syndrome when the person denies being blind"],
+            ["Both occipital lobes", "Cortical blindness; Anton syndrome when the person denies being blind"],
             ["Both parieto-occipital areas", "Balint: sees one thing at a time, poor reaching, cannot shift gaze at will"],
           ],
         },

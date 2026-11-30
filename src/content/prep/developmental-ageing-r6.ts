@@ -32,8 +32,8 @@ export const QUESTIONS: PrepQuestion[] = [
     [
       "Disengagement theory",
       "Socioemotional selectivity theory",
-      "Activity theory",
-      "Erikson's stage of generativity",
+      "Activity theory of ageing well",
+      "Erikson's stage of generativity in midlife",
     ],
     1,
     "Carstensen's socioemotional selectivity theory says that as time feels more limited, people choose fewer, emotionally close relationships and focus on positive experiences, which is linked to stable or better wellbeing. Disengagement theory predicts a mutual withdrawal that lowers wellbeing, which does not fit her happiness. Activity theory says staying busy in many roles is key. Generativity, caring for the next generation, is the stage of middle adulthood.",
@@ -84,7 +84,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Book a memory test at next month's clinic",
       "Teach the daughter sleep hygiene for her mother",
       "Tell the daughter to stop the tablet tonight",
-      "Advise urgent medical review today for delirium",
+      "Advise urgent medical review now for delirium",
     ],
     3,
     "A sudden change in confusion and alertness in an older person, with a new sedative and an infection, suggests delirium, a medical emergency that needs a doctor now. A psychologist never changes medicines, so stopping the tablet is a question for the doctor, raised today. A memory test next month delays urgent care, and sleep hygiene misses the cause.",
@@ -98,7 +98,7 @@ export const QUESTIONS: PrepQuestion[] = [
     "Mrs Kaur, 76, in Ludhiana, comes with her son, who answers for her and holds her pension card. When he steps out, she cries and says he takes her money and shouts at her, but begs you not to say anything. What is the best next step?",
     [
       "Tell the son at once exactly what she has told you about him",
-      "Keep it secret, as she asked",
+      "Keep it all secret, exactly as she has asked",
       "Assess her safety and capacity alone, and plan with her",
       "Advise her to move out of the house tonight",
     ],
@@ -141,7 +141,7 @@ export const QUESTIONS: PrepQuestion[] = [
     "In a day centre for older people in Chennai, a psychologist runs weekly groups where members share and make sense of memories from their whole lives, including painful ones. This is based mainly on:",
     [
       "Butler's life review and Erikson's integrity stage",
-      "Piaget's formal operational stage of thinking",
+      "Piaget's formal operational stage of adolescent thinking",
       "Kohlberg's conventional stage of moral reasoning",
       "Freud's genital stage of psychosexual growth",
     ],

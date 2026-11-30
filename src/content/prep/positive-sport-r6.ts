@@ -32,7 +32,7 @@ export const PART: PrepQuestion[] = [
     "CNS",
     "A badminton player in Hyderabad leads comfortably, then starts worrying about losing. Her heart races, and her game suddenly collapses; even when she calms down, she cannot simply get back to her earlier level. Which model fits best?",
     [
-      "Drive theory",
+      "Hull's drive theory",
       "The inverted-U hypothesis",
       "Hardy's catastrophe model",
       "Social facilitation",
@@ -48,8 +48,8 @@ export const PART: PrepQuestion[] = [
     "CNS",
     "Two sprinters at a state meet in Kerala: one runs her best when calm, the other when highly anxious. A coach who builds each athlete's own best range of anxiety is using:",
     [
-      "The individual zones of optimal functioning",
-      "Hardy's catastrophe model of anxiety",
+      "Individual zones of optimal functioning",
+      "Hardy's catastrophe model of anxiety in sport",
       "Apter's reversal theory of arousal",
       "Hull's drive theory of performance",
     ],
@@ -83,7 +83,7 @@ export const PART: PrepQuestion[] = [
       "Systematic desensitisation",
       "The PETTLEP model of imagery",
       "Progressive muscle relaxation",
-      "Thought stopping",
+      "Thought stopping during practice",
     ],
     1,
     "PETTLEP stands for physical, environment, task, timing, learning, emotion and perspective: imagery works best when it matches the real performance closely, as here. Systematic desensitisation pairs relaxation with feared images to reduce fear. Progressive muscle relaxation tenses and relaxes muscle groups. Thought stopping interrupts unwanted thoughts and is not an imagery method.",

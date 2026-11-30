@@ -42,7 +42,7 @@ export const BOARDS_APPLIED: SortBoard[] = [
       { dx: "malingering", threshold: null, items: [
         it("A man seeking compensation scores far below chance on a two-choice memory test", "Below-chance scores mean choosing wrong answers on purpose. With a clear gain, this suggests malingering."),
         it("After a minor bump, a claimant says he forgot his own name but drives himself home", "Claimed loss far out of line with a minor injury and with what he can do points to feigning. Courts ask for validity testing."),
-        it("A worker's symptoms worsen before each insurance hearing and ease after", "Symptoms that track an outside gain, not the illness, suggest malingering. Look at the pattern over time."),
+        it("A worker's claimed memory loss is severe at each insurance hearing but absent at his cricket club", "Symptoms that track an outside gain, not the illness, suggest malingering. Look at the pattern over time."),
         it("A man says he cannot count to ten in clinic but runs his shop's accounts", "A claimed loss that does not match daily life is a sign of feigning. Collateral history shows the mismatch."),
       ] },
     ],
@@ -65,8 +65,8 @@ export const BOARDS_APPLIED: SortBoard[] = [
         it("A clerk's ulcer pain flares when work deadlines pile up and he eats nothing all day", "Stress and eating habits worsening a real illness fit psychological factors. Treat the stress and the habit together."),
       ] },
       { dx: "adjustment", threshold: null, items: [
-        it("Weeks after a cancer diagnosis, a teacher cries often but still works and sleeps", "Distress beyond what is expected, starting within weeks of the diagnosis and short of depression, fits adjustment disorder."),
-        it("A young man starting dialysis is tense and irritable, but eats, sleeps and laughs", "Emotional strain soon after a major medical stressor, without a full depressive episode, is adjustment disorder."),
+        it("Weeks after a cancer diagnosis, a teacher cries most days and has stopped going to school", "Distress beyond what is expected, starting within weeks of the diagnosis and short of depression, fits adjustment disorder."),
+        it("A young man starting dialysis is tense, irritable and fighting with his family, but eats and sleeps", "Emotional strain soon after a major medical stressor, without a full depressive episode, is adjustment disorder."),
         it("After a heart attack, a shopkeeper worries and snaps at family for a month", "Worry and irritability that began with the illness and do not meet other criteria fit adjustment disorder."),
         it("A girl newly told she has epilepsy skips college for a few weeks out of shame", "Distress and avoidance tied to a recent diagnosis, of short duration, fit adjustment disorder."),
       ] },
@@ -104,8 +104,8 @@ export const BOARDS_APPLIED: SortBoard[] = [
       { dx: "mdd", threshold: null, items: [
         it("A widower of 70 says his memory is gone, answers 'I don't know' and feels a burden", "Loud memory complaints, giving up on tests and feeling a burden point to depression with cognitive symptoms. Ask about suicide."),
         it("A woman of 68 has woken at 3 am for a month, lost weight and lost all interest in her grandchildren", "Early waking, weight loss and loss of interest for weeks form a depressive episode."),
-        it("A man of 75 complains of aches everywhere, sleeps badly and says life has no point", "In older people depression often shows through body complaints and hopelessness."),
-        it("A woman of 80 stopped her prayers and meals after a fall, and feels worthless", "Worthlessness and loss of interest after a life change, lasting weeks, fit depression."),
+        it("A man of 75 complains of aches everywhere, sleeps badly and says life has no point", "In older people depression often shows through body complaints and hopelessness. 'Life has no point' means ask about suicide."),
+        it("A woman of 80 stopped her prayers and meals for a month after a fall, and feels worthless", "Worthlessness and loss of interest after a life change, lasting weeks, fit depression."),
       ] },
       { dx: "bereavement", threshold: null, items: [
         it("Two months after her husband died, a woman of 72 cries in waves but enjoys her grandson", "Waves of sadness tied to the loss, with pleasure and self-worth kept, are normal grief."),

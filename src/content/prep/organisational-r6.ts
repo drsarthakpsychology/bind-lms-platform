@@ -63,8 +63,8 @@ export const PART: PrepQuestion[] = [
     "The head of a district hospital in Odisha shares a clear vision of 'no mother dies in childbirth here', challenges staff to rethink old routines, and mentors each nurse on her own goals. Which leadership style, and which parts, does this show?",
     [
       "Transactional: contingent reward and management by exception",
-      "Laissez-faire: leaving staff to decide",
-      "Transformational: inspiration, intellectual stimulation, individual consideration",
+      "Laissez-faire: leaving staff to decide everything for themselves",
+      "Transformational: vision, new thinking, individual care",
       "Autocratic: deciding everything alone and directing each step of the work closely",
     ],
     2,
@@ -148,8 +148,8 @@ export const PART: PrepQuestion[] = [
       [
         "The artefact: the posters and the award",
         "The espoused value: open feedback",
-        "The basic assumption: disagreeing is dangerous",
-        "The mission statement on the website",
+        "The assumption: disagreeing is dangerous",
+        "The mission statement printed on the website",
       ],
       2,
       "Schein's three levels are artefacts (what you can see), espoused values (what the organisation says it values) and basic underlying assumptions (taken-for-granted beliefs that really drive behaviour). Here the posters and award are artefacts and open feedback is the espoused value, but the true, deepest level is the shared assumption that disagreeing is dangerous. A mission statement is an artefact too.",

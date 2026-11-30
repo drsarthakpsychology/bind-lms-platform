@@ -141,11 +141,11 @@ export const APPLIED_SCHOOL: (Theory | Assessment)[] = [
       },
     ],
     sections: [
-      { title: "Inclusion in practice", points: ["Admission without discrimination, and reasonable accommodation", "An individual education plan with goals the class teacher can use", "A resource room or special educator, registered with the RCI", "Exam help after certification: extra time, a reader or scribe, as the board allows", "Free education for children with benchmark disability, roughly 6 to 18 years"] },
+      { title: "Inclusion in practice", points: ["Admission without discrimination, and reasonable accommodation", "An individual education plan with goals the class teacher can use", "A resource room or special educator, registered with the RCI", "Exam help after certification: extra time, a reader or scribe, as the board allows", "Free education for children with benchmark disability, from 6 to 18 years"] },
       { title: "School mental health in tiers", points: ["All students: life skills, anti-bullying rules, a named adult to talk to", "Some students: small groups for exam stress, grief or anger", "Few students: counselling, referral to a child psychiatrist or clinical psychologist", "Teachers trained as gatekeepers who notice and refer"] },
     ],
     useWhen: ["Parents ask about a certificate, accommodations or school support; a child shows distress or risk"],
-    cautions: ["A note or talk about wanting to die is acted on the same day: stay with the child, inform the counsellor and parents", "Sexual abuse disclosures are reported to the police or SJPU without delay, under POCSO", "Do not label a child in front of classmates"],
+    cautions: ["A note or talk about wanting to die is acted on the same day: stay with the child, inform the counsellor and parents", "If there is a plan or means, get urgent medical help now", "Sexual abuse disclosures are reported to the police or SJPU without delay, under POCSO", "Do not label a child in front of classmates"],
     more: [
       { title: "Common confusion", points: ["Integration admits the child; inclusion changes the teaching and the building to fit", "A psychologist's report supports a certificate; the authorised board issues it", "A slow learner without a specific disability is not covered as SLD"] },
       { title: "Indian settings", points: ["Board results season brings a rise in distress; plan support before, not after", "Many schools share one counsellor across hundreds of students: train teachers too", "Rural schools may have no special educator; block resource persons can help"] },

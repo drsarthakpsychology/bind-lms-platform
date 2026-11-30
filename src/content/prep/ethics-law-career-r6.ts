@@ -13,7 +13,7 @@ export const QUESTIONS: PrepQuestion[] = [
     "Neha has an MA in Psychology from a university in Indore and plans to put up a board saying 'Clinical Psychologist' outside her new counselling room. What is the correct position?",
     [
       "Any psychology master's degree allows this title",
-      "The title needs an RCI-recognised qualification and registration",
+      "It needs an RCI-recognised qualification and registration",
       "The title is free to use if she has a clinic licence",
       "Only psychiatrists may call themselves clinical psychologists",
     ],
@@ -46,7 +46,7 @@ export const QUESTIONS: PrepQuestion[] = [
     [
       "She can issue the certificate herself after testing",
       "No certificate is possible for intellectual disability",
-      "Her report goes to the authorised board, which issues it",
+      "Her report goes to the board that issues it",
       "Only the school principal can certify a child",
     ],
     2,
@@ -79,7 +79,7 @@ export const QUESTIONS: PrepQuestion[] = [
     [
       "Give a firm custody opinion to help the court",
       "Ask the child which parent she prefers and report it",
-      "Explain the limits of her role and suggest a trained assessor",
+      "Explain her limited role and suggest a trained assessor",
       "Refuse to share any information even if the court orders it",
     ],
     2,
@@ -104,9 +104,9 @@ export const QUESTIONS: PrepQuestion[] = [
     "CNMS",
     "Which career path most often requires registration with the Rehabilitation Council of India?",
     [
-      "HR analyst in a software company",
-      "Clinical psychologist in a district mental health team",
-      "Market researcher for a consumer brand",
+      "HR analyst in a large software company in Pune",
+      "Clinical psychologist in a district team",
+      "Market researcher for a national consumer brand",
       "Sports psychologist working with a private club",
     ],
     1,

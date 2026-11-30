@@ -44,7 +44,7 @@ export const APPLIED_COMMUNITY: (Theory | Assessment)[] = [
       lines: [
         "A man of 35 calls 14416 at night: no sleep for weeks, hopeless, has thought of dying but no plan.",
         "Tier 1 counsellor listens, checks risk, agrees a safety plan, and asks who is at home.",
-        "He is passed to a tier 2 psychologist next morning for a tele-consult.",
+        "The counsellor transfers him on the same call to a tier 2 psychologist for a tele-consult.",
         "He is linked to the district team clinic, and the ASHA visits that week.",
       ],
     },

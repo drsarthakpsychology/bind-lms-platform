@@ -49,7 +49,7 @@ export const APPLIED_AGEING: Theory[] = [
       "In older people, depression often shows as body aches, poor sleep and memory complaints",
       "Older men who are bereaved, live alone or drink have raised suicide risk: ask directly",
       "See the older person alone at some point in every visit",
-      "New confusion after a new medicine or an infection goes to the doctor today; psychologists never change medicines",
+      "New confusion after a new medicine or an infection goes to a doctor now; psychologists never change medicines",
     ],
     limits: ["Most theories come from Western samples; joint families and migration of children change the picture in India", "Successful ageing ideas can blame people for illness they cannot help"],
     more: [
