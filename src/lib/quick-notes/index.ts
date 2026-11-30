@@ -16,6 +16,7 @@ import { TESTING } from "./notes/testing";
 import { LAW_NOTES } from "./notes/law";
 import { CRISIS_CULTURE } from "./notes/crisis-culture";
 import { THERAPIES_MORE } from "./notes/therapy-more";
+import { APPLIED_NOTES } from "./notes/applied";
 import { METHODS_NOTES } from "./notes/methods";
 import { QUICK_ID, type QuickNote } from "./types";
 
@@ -32,7 +33,7 @@ const ORDER = [
 ];
 
 /** The bedside library added after the first 40: scripts, scales, testing, law, crisis, culture, therapy skills. */
-const MORE: QuickNote[] = [...SCRIPTS, ...SCALES, ...TESTING, ...LAW_NOTES, ...CRISIS_CULTURE, ...THERAPIES_MORE, ...METHODS_NOTES];
+const MORE: QuickNote[] = [...SCRIPTS, ...SCALES, ...TESTING, ...LAW_NOTES, ...CRISIS_CULTURE, ...THERAPIES_MORE, ...METHODS_NOTES, ...APPLIED_NOTES];
 export const FIRST_40 = ORDER;
 
 /** Each note with its bedside depth (./notes/deepen) merged on. */
