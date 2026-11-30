@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import type { Journey, JourneyStat } from "@/api/contract";
 import { useJourney } from "@/api/learn";
-import { RowsSkeleton, Screen, Stone, T } from "@/ds";
+import { RowsSkeleton, Screen, Stone, T, useBigText } from "@/ds";
 import { PixelStar } from "@/moments/parts";
 import { Enter, PixelBurst, ProgressRing, RollingNumber, useNewWins } from "@/motion";
 import { space, useTheme } from "@/theme";
@@ -29,6 +29,7 @@ function statValue(s: JourneyStat): string {
 /** The level stone. With `onPress` it opens the leaderboard. */
 export function LevelStone({ j, onPress }: { j: Journey; onPress?: () => void }) {
   const c = useTheme();
+  const big = useBigText();
   const pct = Math.round(j.levelPct * 100);
   const levelUp = useNewWins("journey-level", j.level > 1 ? [`level-${j.level}`] : null);
   return (
@@ -57,7 +58,8 @@ export function LevelStone({ j, onPress }: { j: Journey; onPress?: () => void })
             </T>
           ) : null}
         </View>
-        {onPress ? <ArrowRight size={20} color={c.muted} /> : null}
+        {/* Large text: the words take the arrow's room (the whole stone is the button). */}
+        {onPress && !big ? <ArrowRight size={20} color={c.muted} /> : null}
       </View>
     </Stone>
   );

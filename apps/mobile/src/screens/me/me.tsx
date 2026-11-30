@@ -7,7 +7,7 @@ import type { Journey, Progress } from "@/api/contract";
 import { useJourney } from "@/api/learn";
 import { go } from "@/api/prefetch";
 import { useAchievements, useMe, useProgress } from "@/api/queries";
-import { FieldCard, Label, pebbleShape, ProgressLine, Row, Screen, Skeleton, Stone, T } from "@/ds";
+import { FieldCard, Label, pebbleShape, ProgressLine, Row, Screen, Skeleton, Stone, T, useBigText } from "@/ds";
 import { Enter, Press, ProgressRing, RollingNumber } from "@/motion";
 import { TabTop } from "@/nav/top";
 import { space, useTheme } from "@/theme";
@@ -56,6 +56,7 @@ function Doing({ p, lecturesOnly }: { p: Progress; lecturesOnly: boolean }) {
   const c = useTheme();
   const lect = p.lectures.reduce((a, l) => ({ done: a.done + l.completed, total: a.total + l.total }), { done: 0, total: 0 });
   const pct = overallPct(p);
+  const big = useBigText();
   return (
     <Stone grow={() => go("/progress")} testID="me-progress" accessibilityLabel={`How you are doing: ${pct} percent of the course done. Open your progress`} pad={space[5]}>
       <View style={{ gap: space[4] }}>
@@ -69,7 +70,7 @@ function Doing({ p, lecturesOnly }: { p: Progress; lecturesOnly: boolean }) {
               {pct > 0 ? "Of the whole course, lectures and reading together" : "Your first lecture starts the ring"}
             </T>
           </View>
-          <ArrowRight size={20} color={c.muted} />
+          {big ? null : <ArrowRight size={20} color={c.muted} />}
         </View>
         <View testID="me-summary" style={{ flexDirection: "row", gap: space[3] }}>
           {lect.total ? <Number3 value={lect.done} of={lect.total} label="Lectures" /> : null}

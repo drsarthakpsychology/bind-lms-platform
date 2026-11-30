@@ -59,6 +59,8 @@ the student wins something.
 | `dur.flood` | 560 | a colour flooding its area when a mark is confirmed |
 | `dur.pulse` | 800 | one ring of a "live" dot; plays twice, then rests |
 | `dur.head` / `body` / `bodyDelay` | 220 / 240 / 70 | screen arrival: header, then body |
+| `dur.calm` / `rest` / `drift` | 600 / 900 / 2600 | slow on purpose, the calm tools only: a soft change, the pebble coming to rest, a worry floating away |
+| `dur.tick` | 1000 | one second of a countdown ring, linear (the attendance code) |
 | `shakeMove` | steps -1, 1, -0.66, 0.42, 0 over 45, 70, 60, 55, 50ms; reach form 9, pin 12, row 6 (px) | the one "no" shake, through `shakeX(reach)` |
 | `shift.*` | swapOut 6, swapIn 8, reveal 6, toast 12, tab 8, drop 14 (px) | distances |
 | `beats.*` | result 0, haptic 280, particles 320, sticker 640, stats 900 (ms) | the order of a celebration |
@@ -251,7 +253,9 @@ Worked out once per launch: low-end is Android with 2GB RAM or less, Android
   glide aside; the current tab shows its name. Icons squish under the thumb.
   The screens themselves switch at once (`tabSceneOptions` returns no
   animation): tabs are peers used all day. Reduce Motion and low-end Android:
-  the pill jumps. The other tabs render in the background 1.2s after the first
+  the pill jumps. On a phone under 360 wide the bar tightens (12px side
+  margin, 38px smallest tab) so five tabs and the open name fit; the name
+  follows the phone's text size to 1.3x (1.1x on a narrow phone). The other tabs render in the background 1.2s after the first
   one settles, so a first visit never shows an empty frame. The bar slides
   down behind the keyboard frame by frame and comes back as it closes.
 - **A card grows into its screen** (`src/motion/grow.tsx`): `Stone grow` notes

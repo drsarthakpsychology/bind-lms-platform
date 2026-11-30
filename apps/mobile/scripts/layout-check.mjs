@@ -171,7 +171,7 @@ async function one([name, p, as, extra]) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, colorScheme: THEME, isMobile: true, hasTouch: true });
   const page = await ctx.newPage(); const errs = [];
   page.on("pageerror", (e) => errs.push("PAGEERR " + e.message.slice(0, 160)));
-  const q = [as ? `as=${as}` : "", `theme=${THEME}`, stress ? "stress=1" : "", extra ?? ""].filter(Boolean).join("&");
+  const q = [as ? `as=${as}` : "", `theme=${THEME}`, stress ? "stress=1" : "", fontK >= 1.3 ? "bigtext=1" : "", extra ?? ""].filter(Boolean).join("&");
   try {
     await page.goto(`http://localhost:${PORT}${p}${p.includes("?") ? "&" : "?"}${q}`, { waitUntil: "load" });
     await page.waitForTimeout(3000);

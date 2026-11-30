@@ -70,7 +70,10 @@ export const TextCap = React.createContext<number | null>(null);
  * hide or cut text.
  */
 export function useBigText(): boolean {
-  return useWindowDimensions().fontScale >= 1.3;
+  const big = useWindowDimensions().fontScale >= 1.3;
+  // The web build cannot read a text size setting: scripts/layout-check.mjs asks for it with ?bigtext=1.
+  if (Platform.OS === "web") return /[?&]bigtext=1/.test((globalThis as { location?: { search?: string } }).location?.search ?? "");
+  return big;
 }
 
 export type TProps = TextProps & {
