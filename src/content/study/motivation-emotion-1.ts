@@ -323,6 +323,10 @@ Cannon and Bard proposed that the **thalamus** sends signals **at the same time*
 **J**ames-Lange: **J**ust the body first. **C**annon-Bard: **C**oncurrent, at the same time. The two-factor theory (next level): **S**chachter-**S**inger needs **S**ome thinking: arousal plus a label.
 :::
 
+:::widget figure
+{"id": "emotion-theories"}
+:::
+
 :::widget sort
 {
   "prompt": "Which theory is speaking?",

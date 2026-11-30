@@ -1,6 +1,7 @@
 import { BOARDS_MORE } from "./boards-more";
 import { BOARDS_THIRD } from "./boards-third";
 import { BOARDS_CASES } from "./boards-cases";
+import { BOARDS_CORE } from "./boards-core";
 import { BOARDS_APPLIED } from "./boards-applied";
 import { BOARDS_METHODS } from "./boards-methods";
 import { exams, type Exam, type ExamSet } from "../tags";
@@ -226,6 +227,7 @@ for (const b of BOARDS) {
 BOARDS.push(...BOARDS_MORE, ...BOARDS_THIRD, ...BOARDS_CASES);
 BOARDS.push(...BOARDS_METHODS);
 BOARDS.push(...BOARDS_APPLIED);
+BOARDS.push(...BOARDS_CORE);
 
 const BY_ID = new Map(BOARDS.map((b) => [b.id, b]));
 export function boardById(id: string): SortBoard | undefined {

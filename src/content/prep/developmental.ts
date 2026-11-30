@@ -9,6 +9,7 @@ import { QUESTIONS_X01 } from "./developmental-x01";
 import { QUESTIONS_X02 } from "./developmental-x02";
 import { QUESTIONS_X03 } from "./developmental-x03";
 import { QUESTIONS_X04 } from "./developmental-x04";
+import { QUESTIONS_R6 } from "./developmental-r6";
 import { QUESTIONS as eduR6 } from "./developmental-school-r6";
 import { QUESTIONS as geriR6 } from "./developmental-ageing-r6";
 
@@ -23,4 +24,4 @@ function byLevel(qs: PrepQuestion[]): PrepQuestion[] {
 }
 
 /** Question bank · developmental. Parts are split by topic; ids are stable. */
-export const QUESTIONS: PrepQuestion[] = byLevel([...part1, ...part2, ...part3, ...part4, ...part5, ...part6, ...QUESTIONS_X01, ...QUESTIONS_X02, ...QUESTIONS_X03, ...QUESTIONS_X04, ...eduR6, ...geriR6]);
+export const QUESTIONS: PrepQuestion[] = byLevel([...part1, ...part2, ...part3, ...part4, ...part5, ...part6, ...QUESTIONS_X01, ...QUESTIONS_X02, ...QUESTIONS_X03, ...QUESTIONS_X04, ...eduR6, ...geriR6, ...QUESTIONS_R6]);

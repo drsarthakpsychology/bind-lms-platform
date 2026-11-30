@@ -430,6 +430,10 @@ All three are always present; their balance shifts with food, habits, company an
 4. **Vijnanamaya kosha**: the discerning intellect and wisdom.
 5. **Anandamaya kosha**: the layer of bliss, closest to the self.
 
+:::widget figure
+{"id": "panchakosha"}
+:::
+
 
 :::widget layers
 {

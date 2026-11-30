@@ -9,6 +9,7 @@ import { PHARM } from "./pharm";
 import { PHARM2 } from "./pharm2";
 import { STUDIES } from "./studies";
 import { THERAPY } from "./therapy";
+import { CORE_FIELD_CHARTS } from "./core-fields";
 
 /** Clinical and psychology charts and schematics. Add files and spread them in. */
-export const CHARTS: FigureDef[] = [...PHARM, ...PHARM2, ...EEG, ...CURVES, ...STUDIES, ...CLASSICS, ...COURSE, ...THERAPY, ...CLINICAL, ...METHODS];
+export const CHARTS: FigureDef[] = [...PHARM, ...PHARM2, ...EEG, ...CURVES, ...STUDIES, ...CLASSICS, ...COURSE, ...THERAPY, ...CLINICAL, ...METHODS, ...CORE_FIELD_CHARTS];
