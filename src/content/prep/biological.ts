@@ -14,6 +14,7 @@ import { QUESTIONS as x1e } from "./biological-x1e";
 import { QUESTIONS as x1f } from "./biological-x1f";
 import { QUESTIONS as x1g } from "./biological-x1g";
 import { QUESTIONS_R6 } from "./biological-r6";
+import { QUESTIONS as neuroR6 } from "./biological-neuro-r6";
 
 /**
  * Foundations first: topics keep their order, and within each topic easier
@@ -26,4 +27,4 @@ function byLevel(qs: PrepQuestion[]): PrepQuestion[] {
 }
 
 /** Question bank · biological. Parts are split by topic; ids are stable. */
-export const QUESTIONS: PrepQuestion[] = byLevel([...part1, ...part2, ...part3, ...part4, ...part5, ...part6, ...part7, ...x1a, ...x1b, ...x1c, ...x1d, ...x1e, ...x1f, ...x1g, ...QUESTIONS_R6]);
+export const QUESTIONS: PrepQuestion[] = byLevel([...part1, ...part2, ...part3, ...part4, ...part5, ...part6, ...part7, ...x1a, ...x1b, ...x1c, ...x1d, ...x1e, ...x1f, ...x1g, ...neuroR6, ...QUESTIONS_R6]);
