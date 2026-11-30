@@ -53,7 +53,7 @@ describe("MobileChoiceList", () => {
         label="Pick"
       />,
     );
-    expect(screen.getByLabelText("Correct")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /Ink.*Correct/ })).toBeInTheDocument();
   });
 
   it("locks options after reveal without dropping keyboard focus", () => {
@@ -74,9 +74,10 @@ describe("MobileChoiceList", () => {
 
   it("marks the wrong pick and the right answer with words and an icon", () => {
     render(<MobileChoiceList options={options} correct={[0]} picked={[1]} revealed={true} onPick={() => {}} label="Pick" />);
-    expect(screen.getByText("Not this")).toBeInTheDocument();
-    expect(screen.getByLabelText("Your answer, not right")).toBeInTheDocument();
-    expect(screen.getByText("Right answer")).toBeInTheDocument();
+    // The words are part of each row's name, so a screen reader hears them (an icon label alone is skipped by some).
+    const wrong = screen.getByRole("radio", { name: /Peach.*Your answer.*Not this/ });
+    expect(wrong.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("radio", { name: /Right answer/ })).toBeInTheDocument();
     // Rows nobody picked stay fully opaque.
     expect(screen.getByRole("radio", { name: /Cream/ }).className).not.toMatch(/opacity-/);
   });

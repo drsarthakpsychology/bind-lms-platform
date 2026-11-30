@@ -99,14 +99,16 @@ export function MobileChoiceList({
             <span className="min-w-0 flex-1">{option}</span>
             {showCorrect ? (
               <span className="inline-flex shrink-0 items-center gap-1 text-caption font-bold text-foreground">
-                <span aria-hidden>{isPicked ? "Correct" : "Right answer"}</span>
-                <CheckCircle2 className="size-4 shrink-0" aria-label="Correct" />
+                <span>{isPicked ? "Correct" : "Right answer"}</span>
+                <CheckCircle2 className="size-4 shrink-0" aria-hidden />
               </span>
             ) : null}
             {showWrong ? (
               <span className="inline-flex shrink-0 items-center gap-1 text-caption font-bold">
-                <span aria-hidden>Not this</span>
-                <CircleX className="size-4 shrink-0" aria-label="Your answer, not right" />
+                <span>
+                  <span className="sr-only">Your answer. </span>Not this
+                </span>
+                <CircleX className="size-4 shrink-0" aria-hidden />
               </span>
             ) : null}
           </button>

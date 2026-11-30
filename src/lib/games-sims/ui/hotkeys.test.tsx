@@ -42,6 +42,24 @@ describe("useHotkeys", () => {
     expect(onEnter).toHaveBeenCalledTimes(3);
   });
 
+  it("buttons in the app's bars, menus and dialogs keep Enter and Space without a scope", () => {
+    const onEnter = vi.fn();
+    render(
+      <>
+        <header data-chrome><button type="button">Search</button></header>
+        <aside><nav><button type="button">Menu</button></nav></aside>
+        <div role="dialog"><button type="button">Close</button></div>
+        <Game onEnter={onEnter} />
+      </>,
+    );
+    for (const name of ["Search", "Menu", "Close"]) {
+      const b = screen.getByRole("button", { name });
+      expect(fireEvent.keyDown(b, { key: "Enter" })).toBe(true);
+      expect(fireEvent.keyDown(b, { key: " " })).toBe(true);
+    }
+    expect(onEnter).not.toHaveBeenCalled();
+  });
+
   it("with a scope, buttons outside the game keep Enter; marked areas always do", () => {
     const onEnter = vi.fn();
     render(<Game onEnter={onEnter} scoped />);

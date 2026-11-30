@@ -202,10 +202,14 @@ export function Stat({ label, value, className }: { label: string; value: React.
   );
 }
 
+/** The app's own bars, menus and dialogs: never part of a game. */
+const SHELL = '[data-chrome], aside, nav, [role="navigation"], [role="dialog"], [role="menu"]';
+
 /**
  * True when Enter or Space belongs to the focused control, not to the game:
  * a link always keeps Enter; a button, summary or link-like control keeps both
- * keys when it sits outside the game's controls.
+ * keys when it sits outside the game's controls (outside `scope`, inside
+ * anything marked data-hotkeys="off", or in the app's bars, menus and dialogs).
  */
 export function hotkeyPassesThrough(target: HTMLElement, key: string, scope: HTMLElement | null = null): boolean {
   const control = target.closest<HTMLElement>('a[href], button, summary, [role="button"], [role="link"], [role="tab"], [role="menuitem"]');
@@ -213,7 +217,9 @@ export function hotkeyPassesThrough(target: HTMLElement, key: string, scope: HTM
   const isLink = control.tagName === "A" || control.getAttribute("role") === "link";
   if (isLink) return key === "Enter";
   if (control.closest('[data-hotkeys="off"]')) return true;
-  return scope ? !scope.contains(control) : false;
+  if (scope) return !scope.contains(control);
+  // No scope given: the app's own bars, menus and dialogs are never part of a game.
+  return Boolean(control.closest(SHELL));
 }
 
 /**
