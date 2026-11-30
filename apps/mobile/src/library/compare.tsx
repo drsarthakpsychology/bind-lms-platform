@@ -133,8 +133,10 @@ export function CompareScreen() {
   const rows = both ? both.map(rowsOf) : null;
   const big = useBigText();
   const two = width > 360 && !big;
-  // Large text: the two sides go one under the other, so each name has the full width.
-  const stacked = big;
+  // Large text, or a name too long for half the width even at 13px: the two sides go one under the other, so each name has the full width.
+  const half = (Math.min(width, layout.readingWidth) - layout.gutter * 2 - space[2] * 2 - 48) / 2 - space[3] * 2;
+  const longWord = Math.max(1, ...[sa, sb].flatMap((x) => (x ? x.med.name.split(/\s+/).map((w) => w.length) : [])));
+  const stacked = big || longWord * 0.66 * 13 > half;
   const set = (next: { a?: string; b?: string }) => router.setParams({ a: next.a ?? a, b: next.b ?? b });
   return (
     <Screen area="library" testID="compare" title="Compare" lead={both ? `${both[0]!.med.name} and ${both[1]!.med.name}` : "Two medicines, side by side"} gap={space[5]}>

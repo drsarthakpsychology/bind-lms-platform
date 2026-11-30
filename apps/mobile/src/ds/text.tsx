@@ -83,6 +83,27 @@ export function useBigText(): boolean {
   return big;
 }
 
+/**
+ * The largest of `sizes` (biggest first) at which the longest word of `text`
+ * still fits in `room` px at the phone's text size, so a long one-word title
+ * (Escitalopram) steps down a size instead of breaking inside the word. The
+ * width is an estimate (0.62 of the size a letter); the last size is the floor.
+ */
+export function useWordFit(text: string, room: number, sizes: TypeName[]): TypeName {
+  const { fontScale } = useWindowDimensions();
+  const web = Platform.OS === "web" ? (webBigText() ? 2 : 1) : fontScale || 1;
+  const longest = Math.max(1, ...text.split(/\s+/).map((w) => w.length));
+  for (const v of sizes) {
+    const titleSize = v === "display" || v === "h1" || v === "h2";
+    const k = Math.min(web, titleSize ? CAPS.title : CAPS.body);
+    if (longest * 0.62 * scale[v].fontSize * k <= room) return v;
+  }
+  return sizes[sizes.length - 1] ?? "h2";
+}
+function webBigText(): boolean {
+  return /[?&]bigtext=1/.test((globalThis as { location?: { search?: string } }).location?.search ?? "");
+}
+
 export type TProps = TextProps & {
   /** One of the eight sizes. Default: body. */
   v?: TypeName;

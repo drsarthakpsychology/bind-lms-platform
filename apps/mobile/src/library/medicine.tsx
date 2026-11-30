@@ -213,7 +213,7 @@ export function MedicinePageView({ page, jump }: { page: MedicinePage; jump?: st
         pin={<PinButton list={pinnedMeds} id={page.id} name={page.name} />}
       >
         <View style={{ gap: space[4] }}>
-          <View accessibilityRole="radiogroup" accessibilityLabel="How much detail" style={{ alignSelf: "flex-start", flexDirection: "row", backgroundColor: c.card, borderRadius: 26, padding: 4 }}>
+          <View accessibilityRole="radiogroup" accessibilityLabel="How much detail" style={{ alignSelf: "flex-start", flexDirection: "row", flexWrap: "wrap", backgroundColor: c.card, borderRadius: 26, padding: 4 }}>
             {(["student", "clinician"] as const).map((v) => (
               <Pressable key={v} accessibilityRole="radio" accessibilityState={{ selected: view === v, checked: view === v }} onPress={() => setView(v)} testID={`med-view-${v}`} style={{ minHeight: layout.target - 8, paddingHorizontal: space[4], justifyContent: "center", borderRadius: 22, backgroundColor: view === v ? c.ink : "transparent" }}>
                 <T v="small" tone={view === v ? "onInk" : "ink"} style={{ fontFamily: fonts.semibold }}>

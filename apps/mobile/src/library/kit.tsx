@@ -1,7 +1,7 @@
 import { Stack } from "expo-router";
 import { ChevronRight, Pin, Search, X } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, RefreshControl, ScrollView, TextInput, View, type ScrollViewInstance, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable, RefreshControl, ScrollView, TextInput, useWindowDimensions, View, type ScrollViewInstance, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -10,7 +10,7 @@ import type { Recent } from "@/lib/recent";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { ApiFailure, isClosed, reasonOf } from "@/api/errors";
-import { ComingSoon, layerShadow, OfflineLine, QuietEmpty, RowsSkeleton, StillTrying, T, toast, WaitingForInternet } from "@/ds";
+import { ComingSoon, layerShadow, OfflineLine, QuietEmpty, RowsSkeleton, StillTrying, T, toast, useWordFit, WaitingForInternet } from "@/ds";
 import { LoadSwap, Press, presets, useFromRow, useGrowIn, useMotionTier } from "@/motion";
 import { layout, space, type as scale, useLightStatusBar, useTheme } from "@/theme";
 import { pinsShown } from "./pins";
@@ -81,6 +81,10 @@ export function LookupScreen({ testID, tag, title, sub, field, children, onRefre
   const grow = useGrowIn();
   const head = reduce ? undefined : presets.head(tier.low);
   const fromRow = useFromRow(title, head);
+  // A long one-word name (Escitalopram, Trihexyphenidyl) steps down a size at large text instead of breaking inside the word.
+  const { width: screenW } = useWindowDimensions();
+  const titleRoom = Math.min(screenW, layout.readingWidth) - layout.gutter * 2 - (pin ? 48 : 0);
+  const titleV = useWordFit(title ?? "", titleRoom, (title ?? "").length > 22 ? ["h1", "h2"] : ["display", "h1", "h2"]);
   const [pulled, setPulled] = React.useState(false);
   if (pulled && !refreshing) setPulled(false);
   const column: ViewStyle = { width: "100%", maxWidth: layout.readingWidth + layout.gutter * 2, alignSelf: "center" };
@@ -119,7 +123,7 @@ export function LookupScreen({ testID, tag, title, sub, field, children, onRefre
                 {tag ? <Animated.View entering={head}>{typeof tag === "string" ? <T v="small" tone="onFieldMuted">{tag}</T> : tag}</Animated.View> : null}
                 {title ? (
                   <Animated.View entering={fromRow}>
-                    <T v={title.length > 22 ? "h1" : "display"} tone="onField">
+                    <T v={titleV} tone="onField">
                       {title}
                     </T>
                   </Animated.View>

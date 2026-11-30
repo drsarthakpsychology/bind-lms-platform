@@ -12,9 +12,9 @@ import { clockOf, dateLabel, hoursLine, relDay, todayIST } from "../logic";
 import { Line, StatePill, StoneList } from "../ui";
 
 /** One count in its own small stone: the number rolls in, the word under it. */
-function Count({ value, label, testID }: { value: number; label: string; testID?: string }) {
+function Count({ value, label, testID, big }: { value: number; label: string; testID?: string; /** Large text: two a row. */ big?: boolean }) {
   return (
-    <Stone pad={space[3]} style={{ flex: 1 }} testID={testID}>
+    <Stone pad={space[3]} style={big ? { flexBasis: "45%", flexGrow: 1 } : { flex: 1 }} testID={testID}>
       <View accessible accessibilityLabel={`${label}: ${value}`}>
         <RollingNumber v="h2" value={value} />
         <T v="caption" tone="muted" numberOfLines={1} maxFontSizeMultiplier={1.3}>
@@ -47,11 +47,12 @@ function Body({ d }: { d: MyAttendance }) {
   return (
     <View style={{ gap: space[5] }}>
       <Stone pad={space[5]}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: space[5] }}>
+        {/* Large text: the ring sits over the words, so they keep the stone's width. */}
+        <View style={{ flexDirection: big ? "column" : "row", alignItems: big ? "flex-start" : "center", gap: space[5] }}>
           <ProgressRing pct={pct} size={104} stroke={9} color={c.dark ? c.lime : c.brand} track={c.dark ? c.fieldTint : c.hairline} label={d.pct === null ? "No sessions yet" : `${d.pct} percent present`}>
             <RollingNumber v="h2" value={pct} suffix="%" testID="att-pct" />
           </ProgressRing>
-          <View style={{ flex: 1, minWidth: 0, gap: space[1] }}>
+          <View style={big ? { alignSelf: "stretch", gap: space[1] } : { flex: 1, minWidth: 0, gap: space[1] }}>
             <T v="h3">{d.pct === null ? "No sessions yet" : "Present"}</T>
             <T v="small" tone="muted" num>
               {d.pct === null ? "Your percent starts with your first session." : `Came to ${d.came} of ${d.counted} sessions that count.`}
@@ -67,11 +68,11 @@ function Body({ d }: { d: MyAttendance }) {
           </View>
         </View>
       </Stone>
-      <View style={{ flexDirection: "row", gap: space[2] }}>
-        <Count value={d.present} label="Present" />
-        <Count value={d.late} label="Late" />
-        <Count value={d.onLeave} label="On leave" testID="att-leave" />
-        <Count value={d.missed} label="Absent" testID="att-absent" />
+      <View style={{ flexDirection: "row", flexWrap: big ? "wrap" : "nowrap", gap: space[2] }}>
+        <Count big={big} value={d.present} label="Present" />
+        <Count big={big} value={d.late} label="Late" />
+        <Count big={big} value={d.onLeave} label="On leave" testID="att-leave" />
+        <Count big={big} value={d.missed} label="Absent" testID="att-absent" />
       </View>
       {d.leftEarly ? (
         <T v="small" tone="muted" style={{ paddingHorizontal: space[1] }} num testID="att-left-early">

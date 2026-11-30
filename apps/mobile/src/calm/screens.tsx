@@ -5,7 +5,7 @@ import { useWindowDimensions, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Button, Field, Label, Layer, pebbleShape, QuietEmpty, Row, RowList, Stone, T } from "@/ds";
+import { Button, Field, Label, Layer, pebbleShape, QuietEmpty, Row, RowList, Stone, T, useBigText } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
 import { BackBar, EntryCard, IconPatch, leave, OwnHeader, Page, PlayShell, type IconType } from "@/lab/shell";
@@ -30,15 +30,17 @@ export function HelpLine({ urgent }: { urgent?: boolean }) {
 export function CalmHomeScreen() {
   const c = useTheme();
   const first = CALM_TOOLS[0]!;
+  // Large text: the pebble sits over the words, so "Guided breathing" keeps the card's width.
+  const big = useBigText();
   return (
     <Page testID="calm-home" home="/home" title="Calm" lead="Short exercises for a hard moment. Nothing is saved." area="me">
       <Enter i={0}>
         <Stone testID="calm-breathing-card" accessibilityLabel={`${first.title}. ${first.minutes}`} grow={() => router.push("/calm/breathing")} pad={space[5]}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}>
+          <View style={{ flexDirection: big ? "column" : "row", alignItems: big ? "flex-start" : "center", gap: space[4] }}>
             <View style={[{ width: 76, height: 76, backgroundColor: c.lime, alignItems: "center", justifyContent: "center" }, pebbleShape(2), { borderTopLeftRadius: 36, borderTopRightRadius: 41, borderBottomRightRadius: 35, borderBottomLeftRadius: 40 }]}>
               <Wind size={28} color={c.onLime} strokeWidth={1.9} />
             </View>
-            <View style={{ flex: 1, minWidth: 0, gap: space[1] }}>
+            <View style={big ? { alignSelf: "stretch", gap: space[1] } : { flex: 1, minWidth: 0, gap: space[1] }}>
               <T v="h2">{first.title}</T>
               <T v="small" tone="muted">
                 {first.text}
