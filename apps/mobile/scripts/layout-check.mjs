@@ -34,7 +34,8 @@ const student = ["/home", "/learn", "/practise", "/library", "/me", "/assignment
   "/saved", "/search", "/search?q=dep", "/settings", "/study/m02/s1", "/study/m02/checkpoint/1", "/study/m02", "/study/m01/test", "/study", "/wall", "/shop", "/game/leaderboard", "/case/library",
   "/game/blitz", "/game/sort", "/game/mse", "/game/ward", "/game/rx", "/game/duel", "/game/escape", "/game/comorbid", "/case/daily", "/case/detective", "/case/wwyd", "/case/osce", "/case/formulation",
   "/case/judgment", "/case/ethics", "/case/landmark", "/case/say-it", "/case/two-minute", "/case/mse-trainer", "/case/weak-spots", "/case/out-of-depth",
-  "/practise/games", "/practise/cases", "/prep", "/prep/statistics", "/prep/set?subject=statistics", "/prep/long?subject=statistics", "/prep/mock", "/medicine/escitalopram", "/medicine/compare?a=escitalopram&b=sertraline"];
+  "/practise/games", "/practise/cases", "/prep", "/prep/statistics", "/prep/set?subject=statistics", "/prep/long?subject=statistics", "/prep/mock", "/medicine/escitalopram", "/medicine/compare?a=escitalopram&b=sertraline",
+  "/clinic/attendance", "/clinic/schedule", "/clinic/opd", "/clinic/leave", "/calm"];
 const S = [
   ["v-welcome", "/welcome"], ["v-request", "/request"], ["v-sign-in", "/sign-in"], ["v-forgot", "/forgot-password"], ["v-setup", "/setup?token=abcdef"], ["v-verify", "/verify/VIBHA-C2-0123-M1"],
   ["g-setpin", "/home", "student", "pin=0"], ["g-lock", "/home", "student", "lock=1"], ["g-other", "/home", "student", "notice=device_replaced"], ["g-paused", "/home", "student", "mock=paused"], ["g-update", "/home", "student", "mock=update"],

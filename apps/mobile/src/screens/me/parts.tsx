@@ -115,8 +115,10 @@ export function IconPatch({ icon: Icon, area = "me", size = 40 }: { icon: IconTy
 /** A stone tapped as a whole, for a two-column shelf: icon patch, name, one quiet line. It grows into the screen it opens. */
 export function Tile({ title, meta, icon, area, open, badge, testID }: { title: string; meta?: string; icon: IconType; area?: Area; /** Pass the `router.push`. */ open: () => void; /** A small lime count (unread). */ badge?: number; testID?: string }) {
   const c = useTheme();
+  // Large text: one tile a row, and the words are never cut.
+  const big = useBigText();
   return (
-    <Stone grow={open} testID={testID} accessibilityLabel={[title, meta, badge ? `${badge} new` : null].filter(Boolean).join(". ")} style={{ flexBasis: "47%", flexGrow: 1 }}>
+    <Stone grow={open} testID={testID} accessibilityLabel={[title, meta, badge ? `${badge} new` : null].filter(Boolean).join(". ")} style={{ flexBasis: big ? "100%" : "47%", flexGrow: 1 }}>
       <View style={{ gap: space[3], minHeight: 92 }}>
         <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" }}>
           <IconPatch icon={icon} area={area} />
@@ -129,11 +131,11 @@ export function Tile({ title, meta, icon, area, open, badge, testID }: { title: 
           ) : null}
         </View>
         <View style={{ gap: 2 }}>
-          <T v="bodyStrong" numberOfLines={1}>
+          <T v="bodyStrong" numberOfLines={big ? undefined : 1}>
             {title}
           </T>
           {meta ? (
-            <T v="small" tone="muted" numberOfLines={2}>
+            <T v="small" tone="muted" numberOfLines={big ? undefined : 2}>
               {meta}
             </T>
           ) : null}

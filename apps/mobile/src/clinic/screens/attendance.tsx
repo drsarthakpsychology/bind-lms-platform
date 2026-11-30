@@ -2,7 +2,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { go } from "@/api/prefetch";
-import { BackBar, OwnHeader, Label, QuietEmpty, Skeleton, Screen, Stone, T } from "@/ds";
+import { BackBar, OwnHeader, Label, QuietEmpty, Skeleton, Screen, Stone, T, useBigText } from "@/ds";
 import { ProgressRing, RollingNumber } from "@/motion";
 import { AreaProvider, space, useTheme } from "@/theme";
 import { useMyAttendance } from "../api";
@@ -42,6 +42,7 @@ function AttendanceSkeleton() {
 function Body({ d }: { d: MyAttendance }) {
   const c = useTheme();
   const today = todayIST();
+  const big = useBigText();
   const pct = d.pct ?? 0;
   return (
     <View style={{ gap: space[5] }}>
@@ -96,8 +97,13 @@ function Body({ d }: { d: MyAttendance }) {
                     {r.outAt ? ` · Out ${clockOf(r.outAt)}` : ""}
                     {r.missedOpd ? " · Missed OPD day, counted as a leave" : ""}
                   </T>
+                  {big ? (
+                    <View style={{ alignSelf: "flex-start", marginTop: space[1] }}>
+                      <StatePill s={r.state} late={r.late} />
+                    </View>
+                  ) : null}
                 </View>
-                <StatePill s={r.state} late={r.late} />
+                {big ? null : <StatePill s={r.state} late={r.late} />}
               </Line>
             ))}
           </StoneList>

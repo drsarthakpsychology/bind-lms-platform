@@ -65,6 +65,13 @@ export const CAPS = { title: 1.5, body: 1.8, reading: 2 } as const;
 export const TextCap = React.createContext<number | null>(null);
 
 /**
+ * For a raw `Text` that keeps its size on purpose (`allowFontScaling={false}`:
+ * the wordmark, a hero line already sized to the screen). Spread it on the
+ * Text: on the web build it tells scripts/layout-check.mjs not to grow it.
+ */
+export const fixedSize: object = Platform.OS === "web" ? { dataSet: { cap: "1" } } : {};
+
+/**
  * True when the phone's text size is set large (1.3x or more). Use it to give
  * words more room: three things in a row become two, two become one. Never to
  * hide or cut text.

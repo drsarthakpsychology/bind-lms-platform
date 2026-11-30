@@ -5,7 +5,7 @@ import Animated, { cancelAnimation, Easing, LinearTransition, useAnimatedStyle, 
 import Svg, { Path } from "react-native-svg";
 
 import type { Tone } from "@/admin/format";
-import { Flame, HOLD_MS, T } from "@/ds";
+import { Flame, HOLD_MS, T, useBigText } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { curves, dur, Press, presets, staggerDelay, useMotionTier } from "@/motion";
 import { fonts, layout, space, useTheme, type Palette } from "@/theme";
@@ -103,6 +103,9 @@ export function SessionLine2({ s, onPress, testID }: { s: ClinicSession; onPress
   const cancelled = s.status === "cancelled";
   const where = s.place || (s.link || s.kind === "online_class" ? "Online" : "");
   const label = `${sessionTitle(s)}, ${rangeLabel(s.start, s.end)}${where ? `, ${where}` : ""}${cancelled ? ", cancelled" : ""}${s.mine ? `, ${stateWord(s.mine.state, s.mine.late)}` : ""}`;
+  // Large text: the state goes under the words, so the title keeps the width and never breaks inside a word.
+  const big = useBigText();
+  const pill = s.mine && !cancelled ? <StatePill s={s.mine.state} late={s.mine.late} /> : null;
   return (
     <Line testID={testID} onPress={onPress} label={label}>
       <View style={{ width: 62 }}>
@@ -124,8 +127,9 @@ export function SessionLine2({ s, onPress, testID }: { s: ClinicSession; onPress
             {s.note ? `. ${s.note}` : ""}
           </T>
         ) : null}
+        {big && pill ? <View style={{ alignSelf: "flex-start", marginTop: space[1] }}>{pill}</View> : null}
       </View>
-      {s.mine && !cancelled ? <StatePill s={s.mine.state} late={s.mine.late} /> : null}
+      {big ? null : pill}
     </Line>
   );
 }

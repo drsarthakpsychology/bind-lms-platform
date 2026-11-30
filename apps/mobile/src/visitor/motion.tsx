@@ -24,6 +24,7 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 
+import { fixedSize } from "@/ds/text";
 import { curves, springs } from "@/motion";
 
 /** The brand's two colours, fixed in both themes (the website's blue and lime panels). */
@@ -153,7 +154,7 @@ export function DigitRoll({ value, size = 44, color, lag = 0 }: { value: string;
         const d = Number(ch);
         if (Number.isNaN(d) || ch === " ") {
           return (
-            <Text key={i} allowFontScaling={false} style={text}>
+            <Text key={i} allowFontScaling={false} {...fixedSize} style={text}>
               {ch}
             </Text>
           );
@@ -175,7 +176,7 @@ function Digit({ d, i, lh, text, p, reduce }: { d: number; i: number; lh: number
   return (
     <Animated.View style={anim} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       {Array.from({ length: 10 }, (_, n) => (
-        <Text key={n} allowFontScaling={false} style={text}>
+        <Text key={n} allowFontScaling={false} {...fixedSize} style={text}>
           {n}
         </Text>
       ))}
