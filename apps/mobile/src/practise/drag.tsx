@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 import { scheduleOnRN } from "react-native-worklets";
 
 import { haptic } from "@/lib/haptics";
-import { springs } from "@/motion";
+import { dur, springs } from "@/motion";
 
 /**
  * Drag and drop, native: Gesture Handler moves the card on the UI thread
@@ -69,7 +69,7 @@ export function Draggable({ children, onDrop, onLift, enabled = true, style, tes
     minDistance: 4,
     onActivate: () => {
       "worklet";
-      lift.value = withTiming(1, { duration: 120 });
+      lift.value = withTiming(1, { duration: dur.press });
       scheduleOnRN(liftOn);
     },
     onUpdate: (e) => {
@@ -82,10 +82,10 @@ export function Draggable({ children, onDrop, onLift, enabled = true, style, tes
       scheduleOnRN(settle, e.absoluteX, e.absoluteY);
       x.value = withSpring(0, springs.dropBack);
       y.value = withSpring(0, springs.dropBack);
-      lift.value = withTiming(0, { duration: 160 });
+      lift.value = withTiming(0, { duration: dur.exit });
     },
   });
-  const moved = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { translateY: y.value }, { scale: reduce ? 1 : 1 + lift.value * 0.04 }, { rotate: `${lift.value * -2}deg` }], zIndex: lift.value > 0 ? 10 : 0, shadowOpacity: lift.value * 0.25 }));
+  const moved = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { translateY: y.value }, { scale: reduce ? 1 : 1 + lift.value * 0.04 }, { rotate: `${reduce ? 0 : lift.value * -2}deg` }], zIndex: lift.value > 0 ? 10 : 0, shadowOpacity: lift.value * 0.25 }));
   return (
     <GestureDetector gesture={pan}>
       <Animated.View testID={testID} style={[{ shadowColor: "#000", shadowOffset: { width: 3, height: 3 }, shadowRadius: 0, elevation: 0 }, style, moved]}>

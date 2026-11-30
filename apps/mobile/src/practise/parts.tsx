@@ -1,11 +1,11 @@
-import { Check } from "lucide-react-native";
+import { Check, X as XMark } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
 
 import Animated from "react-native-reanimated";
 
-import { DrawMark, T } from "@/ds";
-import { usePressScale } from "@/motion";
+import { Button, DrawMark, Sheet, T } from "@/ds";
+import { Press, usePressScale } from "@/motion";
 import { Rich } from "@/study/rich";
 import { Feel } from "./fx";
 import { haptic } from "@/lib/haptics";
@@ -48,11 +48,19 @@ type RowState = "idle" | "picked" | "right" | "wrong" | "dim";
  * Picked turns ink; after checking the right one turns lime with the words
  * "Correct answer", a wrong pick turns warm with "Your answer", the rest dim.
  * It sinks under the thumb, pops when its state lands and a wrong one shakes
- * once. Colour is never the only sign.
+ * once. Colour is never the only sign. Where a tap answers at once (no Check
+ * button), the screen passes `sending` and the tapped row holds ink while the
+ * server replies.
  */
-export function AnswerRow({ index, text, state = "idle", onPress, testID, disabled, note }: { index: number; text: string; state?: RowState; onPress?: () => void; testID?: string; disabled?: boolean; /** Under the text after checking: why this option is right or wrong. */ note?: string | null }) {
+export function AnswerRow({ index, text, state: given = "idle", onPress, testID, disabled, note, sending }: { index: number; text: string; state?: RowState; onPress?: () => void; testID?: string; disabled?: boolean; /** The screen is sending the answer that was just tapped (a move is on its way): the tapped row holds ink until this ends. */ sending?: boolean; /** Under the text after checking: why this option is right or wrong. */ note?: string | null }) {
   const c = useTheme();
   const press = usePressScale(0.98);
+  // A tap that sends the answer straight to the server: when the screen says it is sending, the row
+  // that was tapped holds ink until the reply, so a slow connection never looks like a dead tap.
+  // Nothing shows unless the screen passes `sending`.
+  const [tapped, setTapped] = React.useState(false);
+  if (tapped && (!sending || given !== "idle")) setTapped(false);
+  const state: RowState = tapped && sending && given === "idle" ? "picked" : given;
   const word = state === "right" ? "Correct answer" : state === "wrong" ? "Your answer" : null;
   const bg = state === "right" ? c.lime : state === "wrong" ? c.missBg : state === "picked" ? c.ink : c.card;
   const fg = state === "right" ? c.onLime : state === "picked" ? c.bg : c.ink;
@@ -68,6 +76,7 @@ export function AnswerRow({ index, text, state = "idle", onPress, testID, disabl
         {...press.handlers}
         onPress={() => {
           haptic.select();
+          if (sending !== undefined) setTapped(true);
           onPress?.();
         }}
       >
@@ -117,11 +126,17 @@ export function Tile({ text, onPress, state = "idle", disabled, testID, lines, c
       >
         <Animated.View style={[{ minHeight: layout.row, justifyContent: "center", paddingHorizontal: space[4], paddingVertical: space[3], borderRadius: layout.radius, backgroundColor: bg, opacity: state === "dim" ? 0.5 : state === "gone" ? 0.4 : 1 }, disabled ? null : press.style]}>
           <TileInk.Provider value={fg}>
-            {children ?? (
-              <T v="bodyStrong" numberOfLines={lines} style={{ color: fg }}>
-                {text}
-              </T>
-            )}
+            <TilePaper.Provider value={bg}>
+              {children ?? (
+                // Right and wrong carry a mark as well as a colour.
+                <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
+                  <T v="bodyStrong" numberOfLines={lines} style={{ color: fg, flex: 1 }}>
+                    {text}
+                  </T>
+                  {state === "right" ? <DrawMark kind="tick" color={fg} size={18} /> : state === "wrong" ? <XMark size={18} color={fg} strokeWidth={2.5} /> : null}
+                </View>
+              )}
+            </TilePaper.Provider>
           </TileInk.Provider>
         </Animated.View>
       </Pressable>
@@ -132,6 +147,29 @@ export function Tile({ text, onPress, state = "idle", disabled, testID, lines, c
 /** The text colour inside the nearest Tile (it changes when the tile turns ink or lime). */
 const TileInk = React.createContext<string | null>(null);
 export const useTileInk = () => React.useContext(TileInk);
+const TilePaper = React.createContext<string | null>(null);
+
+/**
+ * A tick row inside a Tile ("tick all that fit"): the box, the words and an
+ * optional note. Everything takes the tile's own ink, so a ticked row (ink)
+ * and a marked one (lime, warm) stay readable in light and dark.
+ */
+export function TileTick({ ticked, text, note }: { ticked: boolean; text: string; note?: string | null }) {
+  const c = useTheme();
+  const ink = useTileInk() ?? c.ink;
+  const paper = React.useContext(TilePaper) ?? c.card;
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+      <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: ink, backgroundColor: ticked ? ink : "transparent", alignItems: "center", justifyContent: "center" }}>{ticked ? <Check size={14} color={paper} strokeWidth={3} /> : null}</View>
+      <T style={{ flex: 1, color: ink }}>{text}</T>
+      {note ? (
+        <T v="caption" style={{ color: ink, fontFamily: fonts.bold, flexShrink: 1, maxWidth: "40%" }}>
+          {note}
+        </T>
+      ) : null}
+    </View>
+  );
+}
 
 /**
  * A block of story text: the patient, the setting, the clue. A stone that
@@ -153,3 +191,38 @@ export function Story({ kicker, children }: { kicker?: string; children: React.R
 
 /** "A", "B", "C" for option n. */
 export const letter = (n: number) => String.fromCharCode(65 + n);
+
+/**
+ * A way out that ends the round (give up, stop here): a quiet underlined line
+ * that asks once in a sheet before it does it, so a stray thumb at the bottom
+ * of a long case never throws the case away. The sheet says what is kept.
+ */
+export function AskFirst({ label, title, body, yes, onYes, disabled, testID }: { label: string; title: string; /** What happens, in one line. */ body: string; /** The button that does it. */ yes: string; onYes: () => void; disabled?: boolean; testID: string }) {
+  const [open, setOpen] = React.useState(false);
+  const close = React.useCallback(() => setOpen(false), []);
+  return (
+    <>
+      <Press accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={() => setOpen(true)} scale={0.97} testID={testID} style={{ alignSelf: "center" }} innerStyle={{ minHeight: layout.target, justifyContent: "center", paddingHorizontal: space[3] }}>
+        <T v="small" tone="muted" style={{ textDecorationLine: "underline" }}>
+          {label}
+        </T>
+      </Press>
+      <Sheet open={open} onClose={close} title={title} testID={`${testID}-sheet`}>
+        <View style={{ gap: space[3] }}>
+          <T tone="muted">{body}</T>
+          <Button
+            kind="quiet"
+            label={yes}
+            onPress={() => {
+              haptic.warn();
+              setOpen(false);
+              onYes();
+            }}
+            testID={`${testID}-yes`}
+          />
+          <Button kind="text" label="Keep going" onPress={close} testID={`${testID}-no`} />
+        </View>
+      </Sheet>
+    </>
+  );
+}

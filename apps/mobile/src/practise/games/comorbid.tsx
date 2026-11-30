@@ -1,15 +1,17 @@
+import { X as XIcon } from "lucide-react-native";
 import * as React from "react";
 import { ScrollView, View } from "react-native";
-import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { Button, RowList, Section, T } from "@/ds";
-import { layout, motion, space, useTheme } from "@/theme";
+import { layout, space, useTheme } from "@/theme";
 import { play, useMove } from "../api";
 import { EndPanel, EndThumb, GameFrame, HudLine, MoveError, StartScreen } from "../frame";
 import appData from "../data/app-data.json";
-import { Press } from "@/motion";
+import { presets, Press } from "@/motion";
 import { Story } from "../parts";
 import { useReactions } from "../reactions";
+import { say } from "../say";
 import type { CoCard, CoView } from "../types";
 
 const HOW = ["You and Dr Bot each hold a secret diagnosis. Yours is shown to you.", "Play **symptom** cards that belong to your diagnosis to build it. Enough of them, with a core one, and you win.", "Play a **rule-out** on your rival to block them; a **Tests normal** card clears a block on you.", "A card you can't use: swap it for a new one. One move a turn."];
@@ -96,6 +98,9 @@ export function ComorbidGame() {
     }
     setV(view);
     setSel(null);
+    // Dr Bot's reply happens off to the side of where the eyes are: say it.
+    const theirs = [...view.log].reverse().find((l) => l.who === "rival");
+    if (theirs && !view.winner) say(`Dr Bot: ${theirs.text}`);
   };
 
   if (!v) return <StartScreen testID="comorbid-start" title="Comorbid" line="A card duel. Build your diagnosis; block your rival with rule-outs." howTo={HOW} choiceLabel="Rival" choices={LEVELS} choice={level} onChoice={setLevel} onPlay={() => void start()} playLabel="Deal the cards" busy={mv.pending} error={mv.error} />;
@@ -154,6 +159,7 @@ export function ComorbidGame() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: on }}
                 accessibilityLabel={`${KIND_LABEL[h.kind]}: ${h.label}. ${h.line}`}
+                feel="select"
                 onPress={() => setSel(on ? null : h.uid)}
                 testID={`co-card-${h.uid}`}
                 style={{ width: 148, transform: [{ translateY: on ? -8 : 0 }] }}
@@ -179,10 +185,15 @@ export function ComorbidGame() {
               .slice(-4)
               .reverse()
               .map((l, k) => (
-                <Animated.View key={`${v.log.length}-${k}`} entering={reduce || k ? undefined : FadeInDown.duration(motion.state)} style={{ paddingVertical: space[2] }}>
-                  <T v="small" tone={l.ok ? "ink" : "danger"}>
-                    {l.who === "you" ? "You" : "Dr Bot"}: {l.text}
-                  </T>
+                <Animated.View key={`${v.log.length}-${k}`} entering={reduce || k ? undefined : presets.rise()} style={{ paddingVertical: space[2] }}>
+                  {/* A move that did nothing carries a cross and the words, not only the warm colour. */}
+                  <View accessible accessibilityLabel={`${l.who === "you" ? "You" : "Dr Bot"}${l.ok ? "" : ", no effect"}: ${l.text}`} style={{ flexDirection: "row", alignItems: "flex-start", gap: space[2] }}>
+                    {l.ok ? null : <XIcon size={16} color={c.danger} strokeWidth={2.5} style={{ marginTop: 2 }} />}
+                    <T v="small" tone={l.ok ? "ink" : "danger"} style={{ flex: 1 }}>
+                      {l.who === "you" ? "You" : "Dr Bot"}
+                      {l.ok ? "" : " (no effect)"}: {l.text}
+                    </T>
+                  </View>
                 </Animated.View>
               ))}
           </RowList>

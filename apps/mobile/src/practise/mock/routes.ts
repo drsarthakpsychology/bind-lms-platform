@@ -61,7 +61,7 @@ function library(tool: string, ids: string[]): C.CaseLibrary {
   const items = ids.map((id, i) => ({ id, mark: (doneItems.has(`${tool}:${id}`) ? "done" : i % 3 === 1 ? "week" : "new") as C.CaseMark }));
   items.sort((a, b) => Number(a.mark === "done") - Number(b.mark === "done"));
   const progress = [...started.entries()].filter(([k]) => k.startsWith(`${tool}:`)).map(([k, v]) => ({ item: k.slice(tool.length + 1), state: JSON.parse(v.token) as unknown, at: 0 }));
-  if (tool === "ward") progress.push(...wardSaved().map((item) => ({ item, state: { token: "saved" } as unknown, at: 0 })));
+  if (tool === "ward") progress.push(...wardSaved().filter(([item]) => !progress.some((p) => p.item === item)).map(([item, token]) => ({ item, state: { token } as unknown, at: 0 })));
   if (tool === "escape") progress.push(...escapeSaved().map(([item, token]) => ({ item, state: { token } as unknown, at: 0 })));
   const fresh = items.filter((x) => x.mark !== "done").length;
   return { items, recycled: fresh === 0, fresh, progress, recycleLine: fresh === 0 ? "You have done every case. They come round again, oldest first." : null };

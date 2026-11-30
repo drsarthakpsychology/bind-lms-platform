@@ -257,7 +257,10 @@ describe("Case tools", () => {
     await fireEvent.changeText(screen.getByTestId("guess-input"), "panic");
     await press("guess-panic");
     await waitFor(() => expect(screen.getByText(/Your guesses/i)).toBeTruthy());
+    // Giving up asks first: a stray tap at the end of a long case must not close today's case.
     await press("daily-giveup");
+    expect(screen.queryByTestId("game-over")).toBeNull();
+    await press("daily-giveup-yes");
     await waitFor(() => expect(screen.getByTestId("game-over")).toBeTruthy());
     expect(screen.getByText("Why not the look-alikes")).toBeTruthy();
   });

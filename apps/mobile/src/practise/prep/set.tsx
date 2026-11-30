@@ -210,7 +210,7 @@ function PrepQuestion({ set, q, i, marks, saved, onSave, onChecked, onNext, erro
         left={`Question ${i + 1} of ${set.questions.length}`}
         right={
           set.canSave ? (
-            <Press accessibilityRole="button" accessibilityLabel={saved ? "Saved. Tap to unsave" : "Save this question"} accessibilityState={{ selected: saved }} onPress={() => void toggleSave()} hitSlop={12} scale={0.85} squish testID="prep-save">
+            <Press accessibilityRole="button" accessibilityLabel={saved ? "Saved. Tap to unsave" : "Save this question"} accessibilityState={{ selected: saved }} onPress={() => void toggleSave()} hitSlop={14} scale={0.85} squish testID="prep-save">
               <Bookmark size={20} color={c.onField} fill={saved ? c.onField : "transparent"} />
             </Press>
           ) : undefined
@@ -219,7 +219,7 @@ function PrepQuestion({ set, q, i, marks, saved, onSave, onChecked, onNext, erro
     </View>
   );
   return (
-    <GameFrame testID="prep-set" title={set.title} howTo={HOW} score={`${marks.filter((m) => m === "ok").length}`} hud={hud} confirmLeave={i > 0} thumb={player.thumb} over={player.over}>
+    <GameFrame testID="prep-set" title={set.title} howTo={HOW} score={`${marks.filter((m) => m === "ok").length}`} hud={hud} confirmLeave={i > 0} thumb={player.thumb} over={player.over} scrollKey={q.id}>
       <Swap k={q.id} style={{ gap: space[4] }}>
         <QuestionBody q={q} bare />
         {player.body}

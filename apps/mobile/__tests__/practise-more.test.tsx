@@ -59,7 +59,7 @@ describe("Exam Prep timed mocks", () => {
     expect(JSON.stringify(body)).not.toMatch(/"score"/);
     expect(screen.getByTestId("mock-standing")).toBeTruthy();
     await press("mock-review-1");
-    await waitFor(() => expect(screen.getByText("WHY")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Why")).toBeTruthy());
   });
 });
 

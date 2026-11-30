@@ -20,9 +20,9 @@
  */
 import * as React from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 
-import { dur, springs, StaggerList } from "@/motion";
+import { curves, dur, presets, springs, StaggerList } from "@/motion";
 
 /** Children rise in one after another (the kit's StaggerList), `gap` apart. */
 export function Stagger({ children, gap = 0 }: { children: React.ReactNode; gap?: number }) {
@@ -31,7 +31,7 @@ export function Stagger({ children, gap = 0 }: { children: React.ReactNode; gap?
 
 export type FeelState = "idle" | "right" | "wrong" | string;
 
-/** A bouncy pop when `state` turns "right", one short sideways shake when it turns "wrong". */
+/** A bouncy pop when `state` turns "right", one short sideways shake when it turns "wrong" (or a near miss, "away..."). */
 export function Feel({ state, children, style }: { state: FeelState; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   const reduce = useReducedMotion();
   const scale = useSharedValue(1);
@@ -42,7 +42,7 @@ export function Feel({ state, children, style }: { state: FeelState; children: R
     last.current = state;
     if (reduce) return;
     if (state === "right") scale.set(withSequence(withTiming(1.04, { duration: dur.micro }), withSpring(1, springs.bouncy)));
-    if (state === "wrong") x.set(withSequence(withTiming(-7, { duration: 45 }), withTiming(7, { duration: 70 }), withTiming(-4, { duration: 60 }), withTiming(0, { duration: 60 })));
+    if (state === "wrong" || (typeof state === "string" && state.startsWith("away"))) x.set(withSequence(withTiming(-7, { duration: 45 }), withTiming(7, { duration: 70 }), withTiming(-4, { duration: 60 }), withTiming(0, { duration: 60 })));
   }, [state, reduce, scale, x]);
   const a = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { scale: scale.value }] }));
   return <Animated.View style={[style, a]}>{children}</Animated.View>;
@@ -70,7 +70,7 @@ export function Flip({ flipped, front, back, style }: { flipped: boolean; front:
   const reduce = useReducedMotion();
   const t = useSharedValue(flipped ? 1 : 0);
   React.useEffect(() => {
-    t.set(reduce ? (flipped ? 1 : 0) : withTiming(flipped ? 1 : 0, { duration: 420, easing: Easing.inOut(Easing.cubic) }));
+    t.set(reduce ? (flipped ? 1 : 0) : withTiming(flipped ? 1 : 0, { duration: dur.sheetIn + dur.press, easing: curves.inOut }));
   }, [flipped, reduce, t]);
   const f = useAnimatedStyle(() => ({ opacity: t.value < 0.5 ? 1 : 0, transform: [{ perspective: 900 }, { rotateY: `${t.value * 180}deg` }] }));
   const b = useAnimatedStyle(() => ({ opacity: t.value >= 0.5 ? 1 : 0, transform: [{ perspective: 900 }, { rotateY: `${t.value * 180 - 180}deg` }] }));
@@ -90,7 +90,7 @@ export function Flip({ flipped, front, back, style }: { flipped: boolean; front:
 export function Rise({ children, testID }: { children: React.ReactNode; testID?: string }) {
   const reduce = useReducedMotion();
   return (
-    <Animated.View testID={testID} entering={reduce ? undefined : FadeInDown.springify().stiffness(springs.smooth.stiffness).damping(springs.smooth.damping).mass(springs.smooth.mass)}>
+    <Animated.View testID={testID} entering={reduce ? undefined : presets.rise()}>
       {children}
     </Animated.View>
   );

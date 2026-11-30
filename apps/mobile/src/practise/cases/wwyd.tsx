@@ -225,7 +225,7 @@ function WwydPlay({ deal, start, howTo, onEnded, onNew, onFinish, busy, newError
     </View>
   );
   return (
-    <GameFrame testID="wwyd-play" title={sc.who} howTo={howTo} hud={hud} confirmLeave over={ended ? undefined : player.over} thumb={ended ? <Button label="New patients" onPress={onNew} busy={busy} testID="wwyd-new-patients" /> : player.thumb}>
+    <GameFrame testID="wwyd-play" title={sc.who} howTo={howTo} hud={hud} confirmLeave scrollKey={`${si}-${bi}`} peek={blocks.length ? { label: "The case", content: <CaseStone blocks={blocks} foldable={false} testID="peek-case" /> } : null} over={ended ? undefined : player.over} thumb={ended ? <Button label="New patients" onPress={onNew} busy={busy} testID="wwyd-new-patients" /> : player.thumb}>
       {deal.recycled && si === 0 && bi === 0 && !player.answered ? (
         <T v="small" tone="link" testID="wwyd-recycled">
           {RECYCLED}

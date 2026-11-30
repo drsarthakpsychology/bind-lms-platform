@@ -1,9 +1,10 @@
 import * as React from "react";
 import { View } from "react-native";
-import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { Button, T } from "@/ds";
-import { motion, space } from "@/theme";
+import { presets } from "@/motion";
+import { space } from "@/theme";
 import { play, useMove } from "../api";
 import { EndPanel, EndThumb, GameFrame, HudLine, MoveError, StartScreen, StepStrip, Verdict } from "../frame";
 import { Story, Tag, AnswerRow } from "../parts";
@@ -36,6 +37,8 @@ export function DetectiveCase() {
   const [all, setAll] = React.useState<string[] | null>(null);
   const [over, setOver] = React.useState(false);
   const [tips, setTips] = React.useState<string[]>([]);
+  /** The answer that was tapped and is on its way: it turns ink at once, before the server replies. */
+  const [sent, setSent] = React.useState<string | null>(null);
 
   const start = async () => {
     if (family === "files") {
@@ -73,7 +76,9 @@ export function DetectiveCase() {
   const guess = async (g: string) => {
     if (result || mv.pending) return;
     const final = clues.length >= DET_CLUES;
+    setSent(g);
     const res = await mv.run(() => play<{ ok: true; right: boolean; answer: string | null }>("detective", "guess", deal.token, r, g, final));
+    setSent(null);
     if (!res) return;
     react.answer(res.right);
     if (res.right) {
@@ -125,7 +130,7 @@ export function DetectiveCase() {
     </View>
   );
   return (
-    <GameFrame testID="case-detective" title="Clinic detective" howTo={HOW} score={String(score)} hud={hud} confirmLeave thumb={result ? <Button label={r + 1 >= deal.rounds.length ? "See my score" : "Next case"} onPress={next} testID="detective-next" /> : undefined}>
+    <GameFrame testID="case-detective" title="Clinic detective" howTo={HOW} score={String(score)} hud={hud} confirmLeave scrollKey={r} thumb={result ? <Button label={r + 1 >= deal.rounds.length ? "See my score" : "Next case"} onPress={next} testID="detective-next" /> : undefined}>
       {mark === "new" || mark === "week" ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[1] }}>
           <Tag tag={mark} />
@@ -143,7 +148,7 @@ export function DetectiveCase() {
       ) : null}
       <View style={{ gap: space[3] }}>
         {(all ?? clues).map((cl, k) => (
-          <Animated.View key={k} entering={reduce || k === 0 ? undefined : FadeInDown.duration(motion.state)} style={{ flexDirection: "row", gap: space[3], opacity: all && k >= clues.length ? 0.6 : 1 }}>
+          <Animated.View key={k} entering={reduce || k === 0 ? undefined : presets.rise()} style={{ flexDirection: "row", gap: space[3], opacity: all && k >= clues.length ? 0.6 : 1 }}>
             <T v="score" style={{ width: 20 }} num>
               {k + 1}
             </T>
@@ -155,7 +160,7 @@ export function DetectiveCase() {
       </View>
       <View style={{ gap: space[3] }}>
         {round.options.map((o, j) => (
-          <AnswerRow key={o} index={j} text={name(o)} testID={`detective-option-${j}`} disabled={!!result || wrong.includes(o) || mv.pending} state={result ? (o === result.answer ? "right" : wrong.includes(o) ? "wrong" : "dim") : wrong.includes(o) ? "wrong" : "idle"} onPress={() => void guess(o)} />
+          <AnswerRow key={o} index={j} text={name(o)} testID={`detective-option-${j}`} disabled={!!result || wrong.includes(o) || mv.pending} state={result ? (o === result.answer ? "right" : wrong.includes(o) ? "wrong" : "dim") : wrong.includes(o) ? "wrong" : sent === o ? "picked" : "idle"} onPress={() => void guess(o)} />
         ))}
       </View>
       {tips.length ? (

@@ -160,11 +160,11 @@ export function MseGame() {
           “{quote}”
         </T>
         {!domain && !reveal ? (
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }} accessibilityRole="radiogroup" accessibilityLabel="Part of the mental state">
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }} accessibilityLabel="Part of the mental state">
             {MSE_DOMAINS.map((d) => (
               <Pressable
                 key={d.id}
-                accessibilityRole="radio"
+                accessibilityRole="button"
                 accessibilityLabel={d.label}
                 onPress={() => {
                   haptic.select();
@@ -181,9 +181,9 @@ export function MseGame() {
         {domain && !reveal ? (
           <View style={{ gap: space[3] }}>
             {options.map((t, j) => (
-              <AnswerRow key={t} index={j} text={termLabel(t)} testID={`mse-term-${j}`} disabled={mv.pending} onPress={() => void tag(t)} />
+              <AnswerRow key={t} index={j} text={termLabel(t)} testID={`mse-term-${j}`} disabled={mv.pending} sending={mv.pending} onPress={() => void tag(t)} />
             ))}
-            <Button kind="text" label="Change part" onPress={() => setDomain(null)} />
+            <Button kind="text" label={`Part: ${MSE_DOMAINS.find((d) => d.id === domain)?.short ?? ""}. Change it`} onPress={() => setDomain(null)} testID="mse-change-part" />
           </View>
         ) : null}
         <MoveError text={mv.error} />
