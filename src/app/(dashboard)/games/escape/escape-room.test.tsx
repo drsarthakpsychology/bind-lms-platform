@@ -114,7 +114,10 @@ describe("Escape Room practice, dealt on the server", () => {
     for (let k = 0; k < 2; k++) {
       await click(screen.getByRole("button", { name: new RegExp(escapeRe(first.options[wrong])) }));
       await click(screen.getByRole("button", { name: /Unlock with/ }));
-      expect(screen.getByText(/Not that\. \+20 seconds/)).toBeTruthy();
+      // The reason sits on the door itself, and the door keeps keyboard focus after it redraws.
+      const miss = screen.getByText(/Not that\. \+20 seconds/);
+      expect(miss.closest("[aria-live]")).toBe(document.activeElement);
+      expect(document.activeElement?.textContent).toContain(first.prompt);
       if (k === 0) expect(document.body.textContent).not.toContain(first.hint);
       // Untick for the next try.
       await click(screen.getByRole("button", { name: new RegExp(escapeRe(first.options[wrong])) }));
@@ -127,7 +130,7 @@ describe("Escape Room practice, dealt on the server", () => {
       if (i + 1 < room.puzzles.length) expect(document.body.textContent).not.toContain(room.puzzles[i + 1].why);
       await click(screen.getByRole("button", { name: /Next door|Out!/ }));
     }
-    expect(screen.getByText("The doors open.")).toBeTruthy();
+    expect(screen.getByText("The doors open.")).toBe(document.activeElement);
     expect(screen.getByText(room.outro)).toBeTruthy();
     expect(screen.getByText("+" + escapeXp(340000, 2))).toBeTruthy();
     // Every answer went to the server.

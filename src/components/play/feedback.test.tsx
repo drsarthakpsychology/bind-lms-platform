@@ -2,7 +2,7 @@
 import * as React from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { ResultWord, SrStatus, useFocusOnStep, useFocusWhen } from "./feedback";
+import { ResultWord, SrStatus, useFocusOnMount, useFocusOnStep, useFocusWhen } from "./feedback";
 
 afterEach(cleanup);
 
@@ -37,7 +37,33 @@ function Drill() {
   );
 }
 
+function EndScreen() {
+  const head = useFocusOnMount();
+  return (
+    <h1 ref={head} tabIndex={-1}>
+      You win.
+    </h1>
+  );
+}
+
+function Game() {
+  const [over, setOver] = React.useState(false);
+  return over ? (
+    <EndScreen />
+  ) : (
+    <button type="button" onClick={() => setOver(true)}>
+      Last card
+    </button>
+  );
+}
+
 describe("drill feedback helpers", () => {
+  it("gives focus to an end screen's heading when it replaces the game", () => {
+    render(<Game />);
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "Last card" })));
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "You win." }));
+  });
+
   it("does not take focus on first paint", () => {
     render(<Drill />);
     expect(document.activeElement).toBe(document.body);

@@ -13,6 +13,8 @@ import s from "./moments.module.css";
  *                    when it appears (the answer buttons switch off at that
  *                    moment, which would otherwise drop focus to the page)
  *   useFocusOnStep   moves focus to the new question when the step changes
+ *   useFocusOnMount  moves focus to a screen's heading when the screen opens
+ *                    (an end screen that replaces the game)
  *   ResultWord       the verdict in words with an icon, never colour alone
  *   SrStatus         a line only screen readers hear (a result, time left)
  *   moments          the small signature motions (transform and opacity only,
@@ -43,6 +45,19 @@ export function useFocusOnStep<T extends HTMLElement = HTMLDivElement>(step: unk
     // A long case can leave the reader far down the page: bring the new step to the top.
     if (typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, [step]);
+  return ref;
+}
+
+/** A ref for the heading to focus once, when its screen appears. */
+export function useFocusOnMount<T extends HTMLElement = HTMLHeadingElement>() {
+  const ref = React.useRef<T | null>(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    // The game above it was longer: start the new screen from its top.
+    if (typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "start", behavior: "auto" });
+  }, []);
   return ref;
 }
 

@@ -9,6 +9,7 @@ import { deltaSign, KIND_LABEL, LOWER_IS_BETTER, QUALITY_LABEL, VAR_LABEL, type 
 import { TEAM_LIMITS } from "@/lib/games-sims/teams";
 import { Btn, buzz, Kbd, motionCss as m, Panel, Pill, readLocal, Stat, useHotkeys, writeLocal, type Tone } from "@/lib/games-sims/ui/kit";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
+import { FOCUS_BLOCK, useFocusOnMount, useFocusWhen } from "@/components/play/feedback";
 import { JoinBox, Members, TeamCode, usePoll } from "@/lib/games-sims/ui/team";
 import type { WardSolo, WardTeamView } from "./actions";
 import { creditServerPlay } from "@/lib/learn/credit-play";
@@ -455,6 +456,8 @@ function Stage({
     keys[" "] = onNext;
   }
   useHotkeys(keys);
+  // After Next the story takes focus and comes back into view (the notes on the last call can be long).
+  const storyRef = useFocusWhen<HTMLDivElement>(!reveal);
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -472,7 +475,7 @@ function Stage({
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]">
         <div className="min-w-0 space-y-4">
-          <Panel key={chapter} className={cn("space-y-3", m.slide)}>
+          <Panel key={chapter} ref={storyRef} tabIndex={-1} className={cn("space-y-3", FOCUS_BLOCK, m.slide)}>
             <h2 className="text-h3">{chapterTitle}</h2>
             {papers.length ? <WardPapers papers={papers} /> : null}
             <div className={cn("space-y-2", m.stagger)}>
@@ -625,10 +628,11 @@ function EndScreen({ title, end, xp, onAgain, onNext, onExit, teamLine }: { titl
   const strong = end.log.filter((l) => l.q === "best").length;
   const primary = onNext ?? onAgain;
   useHotkeys(primary ? { Enter: primary } : {});
+  const headRef = useFocusOnMount();
   return (
     <div className={cn("mx-auto max-w-3xl space-y-5", m.rise)}>
       <div className="flex flex-wrap items-end gap-3">
-        <h1 className="text-h1">{end.title}</h1>
+        <h1 ref={headRef} tabIndex={-1} className="text-h1 outline-none">{end.title}</h1>
         <Pill tone={tone} className={m.stamp}>
           {tone === "good" ? "Good outcome" : tone === "part" ? "Mixed outcome" : "Poor outcome"}
         </Pill>

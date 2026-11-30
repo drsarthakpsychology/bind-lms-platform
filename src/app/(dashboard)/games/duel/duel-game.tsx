@@ -9,6 +9,7 @@ import { emptyState, type LearnState } from "@/lib/learn/engine";
 import { initLearnStore, useLearnState } from "@/lib/learn/store";
 import { trackLearn } from "@/lib/learn/track";
 import { haptic } from "@/lib/haptics";
+import { FOCUS_BLOCK, SrStatus, useFocusOnMount, useFocusWhen } from "@/components/play/feedback";
 import { cn } from "@/lib/utils";
 import { canAnswer, matchState, ROUND_MS, WIN_XP, type AnswerRec, type MatchRec } from "@/lib/games/duel/engine";
 import type { DuelItem } from "@/lib/games/duel/items";
@@ -455,7 +456,10 @@ function Arena({ view: v, clock, err, onAnswer, onQuit, onBack, onAgain }: { vie
             <PickCard who={v.opp.name} bot={v.bot} r={last.opp} />
           </div>
           <p className="text-sm text-muted-foreground">{last.why}</p>
-          <p className="text-sm font-semibold">Next round in {Math.ceil(left / 1000)}…</p>
+          {/* Counts down every second: kept out of the spoken result. */}
+          <p className="text-sm font-semibold" aria-live="off">
+            Next round in {Math.ceil(left / 1000)}…
+          </p>
         </div>
       )}
 
@@ -466,10 +470,10 @@ function Arena({ view: v, clock, err, onAnswer, onQuit, onBack, onAgain }: { vie
           {confirmQuit ? (
             <div className="flex flex-wrap items-center gap-2 rounded-md border-2 border-foreground bg-status-alert-bg p-2 text-sm text-status-alert-fg">
               <span className="font-bold">{v.ranked ? "Quitting counts as a loss." : "Quit this match?"}</span>
-              <button type="button" className={cn(btnSecondary, "min-h-10 text-sm")} onClick={onQuit}>
+              <button type="button" className={cn(btnSecondary, "min-h-11 text-sm")} onClick={onQuit}>
                 <Flag className="size-4" aria-hidden /> Quit
               </button>
-              <button type="button" className={cn(btnSecondary, "min-h-10 text-sm")} onClick={() => setConfirmQuit(false)}>
+              <button type="button" autoFocus className={cn(btnSecondary, "min-h-11 text-sm")} onClick={() => setConfirmQuit(false)}>
                 Keep playing
               </button>
             </div>
@@ -595,9 +599,14 @@ function RoundPlay({ v, left, onAnswer }: { v: DuelView; left: number; onAnswer:
 
   const pct = Math.max(0, Math.min(1, left / ROUND_MS));
   const urgent = left < 5000;
+  const secs = Math.ceil(left / 1000);
+  // Step 2 opens under four answers and the case: bring it into view and give it focus, the clock is running.
+  const stepTwo = useFocusWhen<HTMLFieldSetElement>(dx !== null && !locked);
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2" aria-label={`${Math.ceil(left / 1000)} seconds left`}>
+      {/* Said at 10 and 5 seconds, not every second. */}
+      <SrStatus>{locked ? "" : secs <= 5 ? "5 seconds left" : secs <= 10 ? "10 seconds left" : ""}</SrStatus>
+      <div className="flex items-center gap-2" role="timer" aria-label={`${secs} seconds left`}>
         <Timer className={cn("size-5 shrink-0", urgent && reduce === false && fx.pulse)} aria-hidden />
         <div className="h-3 flex-1 overflow-hidden rounded-sm border-2 border-foreground bg-background">
           <div className={cn("h-full origin-left transition-transform duration-200 ease-linear", urgent ? "bg-destructive" : "bg-primary")} style={{ transform: `scaleX(${pct})` }} />
@@ -618,7 +627,7 @@ function RoundPlay({ v, left, onAnswer }: { v: DuelView; left: number; onAnswer:
               ))}
             </div>
           </fieldset>
-          <fieldset disabled={dx === null} className={cn(dx === null ? "opacity-50" : reduce === false && fx.rise)} key={dx === null ? "wait" : "go"}>
+          <fieldset ref={stepTwo} tabIndex={-1} disabled={dx === null} className={cn(FOCUS_BLOCK, "scroll-mb-24", dx === null ? "opacity-50" : reduce === false && fx.rise)} key={dx === null ? "wait" : "go"}>
             <StepHead n={2} text="What tells it apart?" pts="+50" done={false} />
             {dx !== null && (
               <div className="mt-2 grid gap-2">
@@ -735,8 +744,9 @@ function Final({ v, onBack, onAgain }: { v: DuelView; onBack: () => void; onAgai
   const rated = v.ranked && r.delta !== null && r.rating !== null;
   const dxRight = v.closed.filter((c) => c.you.dxOk).length;
   const whyRight = v.closed.filter((c) => c.you.featureOk).length;
+  const headRef = useFocusOnMount<HTMLElement>();
   return (
-    <section className="space-y-4" aria-label="Match result">
+    <section ref={headRef} tabIndex={-1} className="space-y-4 outline-none" aria-label={`Match result: ${word}. ${why}`}>
       <div className={cn(card, "p-6 text-center hard-shadow-md", r.outcome === "win" ? "bg-primary text-primary-foreground" : r.outcome === "loss" ? "bg-foreground text-background" : "bg-card", anim(fx.land))}>
         <p className={cn("inline-flex items-center gap-2 font-pix text-3xl uppercase sm:text-4xl", anim(fx.stamp))}>
           {r.outcome === "win" ? <Crown className="size-8" aria-hidden /> : r.outcome === "loss" ? <X className="size-8" aria-hidden /> : <Swords className="size-8" aria-hidden />}
@@ -756,7 +766,8 @@ function Final({ v, onBack, onAgain }: { v: DuelView; onBack: () => void; onAgai
         {rated ? <RatingChange delta={r.delta!} rating={r.rating!} /> : v.ranked ? <p className="mt-3 text-sm">Rating updating…</p> : null}
         {v.ranked && !v.bot && r.outcome === "win" && <p className={cn(chip, "mt-3 border-current bg-transparent", anim(fx.pop))}>+{WIN_XP} league XP</p>}
       </div>
-      <div className={cn(card, "p-4")}>
+      {/* A match left before the first round has nothing to review. */}
+      <div className={cn(card, "p-4", !v.closed.length && "hidden")}>
         <h3 className="font-bold">What you got right and wrong</h3>
         <ol className="mt-2 divide-y-2 divide-foreground/10">
           {v.closed.map((c, i) => (
