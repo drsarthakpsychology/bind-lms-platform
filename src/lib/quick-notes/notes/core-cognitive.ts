@@ -18,7 +18,7 @@ export const CORE_COGNITIVE: Theory[] = [
     coreIdea: "The debate is where the bottleneck sits, and whether attention is a filter or a resource.",
     tables: [
       {
-        title: "Four classic models",
+        title: "Five classic models",
         table: {
           head: ["Model", "Who", "Main claim"],
           rows: [
@@ -458,7 +458,7 @@ export const CORE_COGNITIVE: Theory[] = [
       { term: "Mental age", means: "Binet's level of performance compared with average children of an age" },
       { term: "Ratio IQ", means: "Mental age divided by actual age, times 100: Stern and Terman" },
       { term: "Deviation IQ", means: "Score against same age peers, mean 100 and SD 15: Wechsler" },
-      { term: "Flynn effect", means: "Average IQ scores rose across generations, about 3 points a decade" },
+      { term: "Flynn effect", means: "Average IQ scores rose about 3 points a decade; gains have slowed or reversed in some countries since the 1990s" },
       { term: "Emotional intelligence", means: "Salovey and Mayer; made popular by Goleman: seeing and managing emotions" },
       { term: "Heritability", means: "Share of score differences in a group linked to genes; not true of one person" },
     ],

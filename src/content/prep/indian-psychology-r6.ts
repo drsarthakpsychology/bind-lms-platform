@@ -24,7 +24,7 @@ export const QUESTIONS_R6: PrepQuestion[] = [
   },
   mcq("ip-r6-03", "sufism", 2,
     "In Sufi psychology, the nafs refers mainly to",
-    ["the lower, desiring self that must be disciplined", "the soul's final union with God", "a ritual of whirling dance", "the community of disciples around a teacher"], 0,
+    ["the lower, desiring self", "the soul's final union with God", "a ritual of whirling dance", "the community of disciples around a teacher"], 0,
     "The nafs is the ego or lower self, driven by desire, which the Sufi path works to refine through stages such as the commanding self and the self at peace. Union with God is fana or baqa. The whirling dance is the sama of the Mevlevi order. A teacher's circle of disciples is linked to the pir and murid relationship, not the nafs.",
     { ...NET, ref: "Frager, Heart, Self and Soul 1999" }),
   mcq("ip-r6-04", "consciousness", 3,
@@ -40,7 +40,7 @@ export const QUESTIONS_R6: PrepQuestion[] = [
     { ref: "Pande and Naidu 1992" }),
   mcq("ip-r6-06", "karma", 2,
     "In the Bhagavad Gita, nishkama karma means",
-    ["giving up all action and leaving society", "acting according to one's duty without craving its fruits", "performing rituals to win rewards in the next life", "accepting fate so that no effort is needed"], 1,
+    ["giving up all action and leaving society", "doing one's duty without craving its fruits", "performing rituals to win rewards in the next life", "accepting fate so that no effort is needed"], 1,
     "Nishkama karma is desireless action: doing one's duty fully while letting go of attachment to the result, as in Gita 2.47. Giving up all action is renunciation of the kind the Gita warns against. Ritual for reward is sakama karma. Passive acceptance of fate is not the Gita's teaching, which stresses action.",
     { ref: "Bhagavad Gita 2.47, 3.19" }),
 ];

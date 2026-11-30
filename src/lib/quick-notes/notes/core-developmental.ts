@@ -186,7 +186,7 @@ export const CORE_DEVELOPMENTAL: Theory[] = [
           head: ["Level", "Stage", "Answer to the Heinz dilemma sounds like"],
           rows: [
             ["Preconventional", "1 Punishment and obedience", "'He should not steal, he will go to jail'"],
-            ["Preconventional", "2 Self interest", "'He should, his wife will cook for him later'"],
+            ["Preconventional", "2 Self interest", "'He should, she will repay him later'"],
             ["Conventional", "3 Good boy, good girl", "'A good husband would do it'"],
             ["Conventional", "4 Law and order", "'Laws keep society together, so no'"],
             ["Postconventional", "5 Social contract", "'Life matters more than property; laws should allow for this'"],

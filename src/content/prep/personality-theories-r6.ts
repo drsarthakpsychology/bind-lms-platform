@@ -22,7 +22,7 @@ export const QUESTIONS_R6: PrepQuestion[] = [
     { exams: ALL, ref: "Murray 1938, Explorations in Personality" }),
   mcq("pers-r6-04", "mischel", 3,
     "In Mischel and Shoda's cognitive affective personality system (CAPS), the stable part of personality is",
-    ["the average level of a trait across all settings", "a person's typical pattern of if-then reactions to situations", "the unconscious conflicts formed in early childhood", "the inherited type set at birth"], 1,
+    ["the average level of a trait across all settings", "a stable set of if-then reactions", "the unconscious conflicts formed in early childhood", "the inherited type set at birth"], 1,
     "CAPS says a person is consistent in how they vary: for example, aggressive when warned by an adult but gentle with peers. This if-then signature is stable over time. A single average trait level is what classic trait theory measures and what Mischel criticised. Unconscious conflicts are a psychodynamic idea. Inherited types belong to type theories.",
     { ref: "Mischel and Shoda 1995" }),
   ar("pers-r6-05", "trait-theories", 2,

@@ -62,7 +62,7 @@ export const CORE_INDIAN: Theory[] = [
       { term: "Kleshas", means: "Patanjali's five afflictions: ignorance, I-sense, attachment, aversion, clinging to life" },
       { term: "Dukkha", means: "Suffering or unsatisfactoriness, the first noble truth" },
       { term: "Anasakti", means: "Non-attachment: studied by Indian psychologists as a buffer against stress" },
-      { term: "Rasa", means: "Aesthetic emotion in Bharata's Natyashastra: nine rasas such as love, fear, peace" },
+      { term: "Rasa", means: "Aesthetic emotion in Bharata's Natyashastra: eight rasas such as love and fear; later writers added peace (shanta) as a ninth" },
     ],
     inTheClinic: [
       "Many Indian clients describe distress in guna, karma or dosha terms; work within their language",
@@ -76,7 +76,7 @@ export const CORE_INDIAN: Theory[] = [
     ],
     more: [
       confusions([
-        "Gunas (sattva, rajas, tamas) are qualities of prakriti; doshas (vata, pitta, kapha) are Ayurvedic body types",
+        "Gunas (sattva, rajas, tamas) are qualities of prakriti; doshas (vata, pitta, kapha) are Ayurvedic body principles",
         "In Samkhya, buddhi is part of matter (prakriti), not consciousness; only purusha is conscious",
         "Yoga in Patanjali is a discipline of the mind, not mainly physical postures",
         "Advaita says one reality; Samkhya says two. Both are Indian, but they disagree",
@@ -182,7 +182,7 @@ export const CORE_INDIAN: Theory[] = [
     title: "Psychology in India: history and indigenisation",
     aka: ["Psychology in India", "N. N. Sengupta", "Girindrasekhar Bose", "Indian Psychoanalytical Society", "Indigenisation", "Durganand Sinha", "J. B. P. Sinha", "Udai Pareek", "Sudhir Kakar", "Ashis Nandy", "Indian Psychology Manifesto", "NIMHANS", "Central Institute of Psychiatry"],
     topic: "theory",
-    oneLine: "Psychology came to India from the West in 1915, then moved from borrowing to building theory from Indian life and thought.",
+    oneLine: "Modern academic psychology began in India in 1915, then moved from borrowing to building theory from Indian life and thought.",
     who: "N. N. Sengupta, Girindrasekhar Bose, Durganand Sinha, J. B. P. Sinha, Udai Pareek, Sudhir Kakar, Ashis Nandy, K. R. Rao",
     coreIdea: "Psychology in India is moving from copying Western findings to studying Indian minds in their own setting.",
     tables: [
@@ -193,7 +193,7 @@ export const CORE_INDIAN: Theory[] = [
           rows: [
             ["1915", "First psychology department at the University of Calcutta, with N. N. Sengupta"],
             ["1922", "Girindrasekhar Bose founds the Indian Psychoanalytical Society; he wrote to Freud"],
-            ["1918 onwards", "Central Institute of Psychiatry, Ranchi, began as the European Mental Hospital"],
+            ["1918 onwards", "Central Institute of Psychiatry, Ranchi, began as the Ranchi European Lunatic Asylum, later the European Mental Hospital"],
             ["1954", "All India Institute of Mental Health, Bangalore, later NIMHANS (1974)"],
             ["1950s to 1960s", "Departments spread; much research copied Western designs"],
             ["1970s to 1980s", "Calls for indigenisation and problem focused research"],
@@ -254,6 +254,6 @@ export const CORE_INDIAN: Theory[] = [
     },
     links: { moduleId: "foundations", related: ["theory-indian-thought", "theory-schools", "assess-iq-india", "assess-law-mhca"] },
     source: SRC,
-    keywords: ["Sengupta", "Calcutta", "Bose", "Kakar", "Nandy", "Sinha", "Pareek", "indigenisation", "NIMHANS", "Ranchi", "RCI", "Indian Psychology Manifesto", "Pondicherry", "deprivation", "Pandey"],
+    keywords: ["Sengupta", "Calcutta", "Bose", "Kakar", "Nandy", "Sinha", "Pareek", "indigenisation", "NIMHANS", "Ranchi", "RCI", "Indian Psychology Manifesto", "Pondicherry", "deprivation", "Pande"],
   },
 ];

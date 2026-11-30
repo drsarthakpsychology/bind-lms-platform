@@ -7,7 +7,7 @@ const { mcq, ar } = qx("cognitive", NMS, "learning-memory");
 export const QUESTIONS_R6: PrepQuestion[] = [
   mcq("cog-r6-01", "sensory-memory", 2,
     "In Sperling's partial report task, people shown a grid of 12 letters for a split second could report almost any one row when a tone signalled it at once. This showed that",
-    ["short term memory holds about twelve items", "iconic memory briefly holds most of the display", "letters are stored by sound from the start", "attention filters the grid before it is seen"], 1,
+    ["short term memory holds about twelve items", "iconic memory holds most of the display", "letters are stored by sound from the start", "attention filters the grid before it is seen"], 1,
     "Partial report showed that nearly the whole display is briefly available in iconic memory, but it fades within about a second, before it can all be reported. Short term memory holds far fewer than twelve items, which is why whole report gave only about four. Storage by sound comes later, after the letters are read. The finding is that much more is seen than can be reported, the opposite of filtering before sight.",
     { exams: ALL, ref: "Sperling 1960" }),
   mcq("cog-r6-02", "sensory-memory", 3,
@@ -28,12 +28,12 @@ export const QUESTIONS_R6: PrepQuestion[] = [
     { exams: ALL, ref: "Rubin, Wetzler and Nebes 1986" }),
   mcq("cog-r6-05", "prospective-memory", 2,
     "Remembering to take a tablet when you see your toothbrush in the morning is an example of",
-    ["time based prospective memory", "retrospective episodic memory", "event based prospective memory", "procedural memory"], 2,
+    ["time based prospective memory", "retrospective memory for past events", "event based prospective memory", "procedural memory for skills"], 2,
     "Prospective memory is remembering to do something in the future. When a cue in the world, here the toothbrush, triggers it, it is event based. Time based prospective memory relies on a clock time, such as 'at 9 pm', and is usually harder. Retrospective memory is for past events. Procedural memory is for skills.",
     { exams: ALL, ref: "Einstein and McDaniel 1990" }),
   mcq("cog-r6-06", "autobiographical-memory", 3,
     "Flashbulb memories, such as where people were when they heard shocking national news, are best described as",
-    ["perfectly accurate records that never change", "vivid and held with confidence, but often inaccurate", "memories that are lost within a few days", "purely semantic facts with no personal detail"], 1,
+    ["perfectly accurate records that never change", "vivid and confident, but often wrong", "memories that are lost within a few days", "purely semantic facts with no personal detail"], 1,
     "Studies that tested people soon after an event and again years later found that details often changed, while vividness and confidence stayed high. So they are not perfectly accurate records. They last for years, not days. They are full of personal context, such as where one was and who told one, so they are not purely semantic.",
     { exams: ALL, ref: "Brown and Kulik 1977; Neisser and Harsch 1992" }),
 ];
