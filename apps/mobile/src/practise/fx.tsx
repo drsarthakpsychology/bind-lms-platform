@@ -22,7 +22,7 @@ import * as React from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 
-import { curves, dur, presets, springs, StaggerList } from "@/motion";
+import { curves, dur, presets, shakeMove, shakeX, springs, StaggerList } from "@/motion";
 
 /** Children rise in one after another (the kit's StaggerList), `gap` apart. */
 export function Stagger({ children, gap = 0 }: { children: React.ReactNode; gap?: number }) {
@@ -42,7 +42,7 @@ export function Feel({ state, children, style }: { state: FeelState; children: R
     last.current = state;
     if (reduce) return;
     if (state === "right") scale.set(withSequence(withTiming(1.04, { duration: dur.micro }), withSpring(1, springs.bouncy)));
-    if (state === "wrong" || (typeof state === "string" && state.startsWith("away"))) x.set(withSequence(withTiming(-7, { duration: 45 }), withTiming(7, { duration: 70 }), withTiming(-4, { duration: 60 }), withTiming(0, { duration: 60 })));
+    if (state === "wrong" || (typeof state === "string" && state.startsWith("away"))) x.set(shakeX(shakeMove.reach.row));
   }, [state, reduce, scale, x]);
   const a = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { scale: scale.value }] }));
   return <Animated.View style={[style, a]}>{children}</Animated.View>;

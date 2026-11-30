@@ -7,7 +7,7 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { Button, HintBubble, HintText, Label, layerShadow, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Burst, curves, Enter, Press, springs } from "@/motion";
+import { beats, Burst, curves, dur, Enter, Press, springs } from "@/motion";
 import { Rich } from "@/study/rich";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { useCaseEnd } from "../frame";
@@ -293,7 +293,7 @@ export function VerdictSheet({ open, tone, title, why, action, secondary, win, t
       v.set(
         reduce
           ? 0
-          : withTiming(0, { duration: 220, easing: curves.out }, (done) => {
+          : withTiming(0, { duration: dur.sheetOut, easing: curves.out }, (done) => {
               if (done) scheduleOnRN(setShown, false);
             }),
       );
@@ -305,7 +305,7 @@ export function VerdictSheet({ open, tone, title, why, action, secondary, win, t
   const [fire, setFire] = React.useState(0);
   React.useEffect(() => {
     if (!open || tone !== "right" || !win) return;
-    const id = setTimeout(() => setFire((n) => n + 1), 320);
+    const id = setTimeout(() => setFire((n) => n + 1), beats.particles);
     return () => clearTimeout(id);
   }, [open, tone, win]);
   if (!shown) return null;
