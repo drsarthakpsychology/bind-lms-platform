@@ -13,6 +13,7 @@ import { sendLoginLink } from "../cohorts/actions";
 import { LoginQuick } from "../students/login-quick";
 import type { StudentRowLite } from "../students/student-table";
 import { cn } from "@/lib/utils";
+import { mobileDisplay, waNumber } from "@/lib/crm/views";
 import { Empty, Meter, Status, Tag, btn, control, link, table, toneOf, type Tone } from "./kit";
 
 const PRESENCE_LABEL: Record<Presence, string> = { now: "On now", today: "Today", week: "This week", quiet: "Quiet 7+ days", never: "Never" };
@@ -278,7 +279,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                       <tr>
                         <td colSpan={cols + 1} className="border-b border-[var(--ds-hairline)] pt-1 pb-4 pl-11 lg:pl-8">
                           <dl className="flex flex-wrap gap-x-10 gap-y-2 type-small">
-                            <div><dt className="type-caption text-muted-foreground">Mobile</dt><dd className="font-semibold">{r.mobile ? <a className={link} href={`https://wa.me/91${r.mobile}`} target="_blank" rel="noopener noreferrer">+91 {r.mobile}</a> : "Not given"}</dd></div>
+                            <div><dt className="type-caption text-muted-foreground">Mobile</dt><dd className="font-semibold">{r.mobile ? <a className={link} href={`https://wa.me/${waNumber(r.mobile)}`} target="_blank" rel="noopener noreferrer">{mobileDisplay(r.mobile)}</a> : "Not given"}</dd></div>
                             <div><dt className="type-caption text-muted-foreground">Access</dt><dd className="font-semibold">{r.scope === "full" ? "Full platform" : "Lectures only"}</dd></div>
                             <div><dt className="type-caption text-muted-foreground">Last 7 days</dt><dd className="font-semibold type-num">{r.min7} min on VIBHA</dd></div>
                             <div><dt className="type-caption text-muted-foreground">Access ends</dt><dd className="font-semibold">{r.expiresAt ? new Date(r.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "No end date"}</dd></div>

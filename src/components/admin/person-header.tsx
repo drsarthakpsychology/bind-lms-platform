@@ -2,6 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Lightbulb } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { mobileDisplay, waNumber } from "@/lib/crm/views";
 import { cn } from "@/lib/utils";
 
 export type PersonHeaderProps = {
@@ -48,8 +49,8 @@ export function PersonHeader(p: PersonHeaderProps) {
             <span className="font-mono font-semibold text-foreground">{p.roll ?? "No roll number"}</span>
             <span className="min-w-0 break-all">· {p.email}</span>
             {p.mobile ? (
-              <a className="font-semibold text-link underline" href={`https://wa.me/91${p.mobile}`} target="_blank" rel="noopener noreferrer">
-                · WhatsApp +91 {p.mobile}
+              <a className="font-semibold text-link underline" href={`https://wa.me/${waNumber(p.mobile)}`} target="_blank" rel="noopener noreferrer">
+                · WhatsApp {mobileDisplay(p.mobile)}
               </a>
             ) : (
               <span>· No mobile</span>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CheckCircle2, Circle, ShieldAlert } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { mobileDisplay, waNumber } from "@/lib/crm/views";
 import { AdminPage, Block, Empty, Facts, Figures, Meter, Status, Tag, ViewTabs, btn, link, table, type Tone } from "./kit";
 
 /**
@@ -46,8 +47,8 @@ export function StudentProfileV2({ head, tabs, tab, children }: { head: ProfileH
           {p.email}
           {" · "}
           {p.mobile ? (
-            <a className={link} href={`https://wa.me/91${p.mobile}`} target="_blank" rel="noopener noreferrer">
-              WhatsApp +91 {p.mobile}
+            <a className={link} href={`https://wa.me/${waNumber(p.mobile)}`} target="_blank" rel="noopener noreferrer">
+              WhatsApp {mobileDisplay(p.mobile)}
             </a>
           ) : (
             "No mobile"

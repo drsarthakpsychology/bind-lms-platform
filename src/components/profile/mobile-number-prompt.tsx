@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Loader2, MessageCircle } from "lucide-react";
 import { saveMobileNumber, skipMobileNumber } from "@/app/(dashboard)/dashboard/actions";
-import { normalizeIndianMobile } from "@/lib/phone";
+import { normalizeMobile } from "@/lib/phone";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,12 +45,12 @@ export function MobileNumberPrompt({
 
   function handleSave() {
     setError(null);
-    const normalized = normalizeIndianMobile(mobile);
+    const normalized = normalizeMobile(mobile);
     if (!normalized) {
-      setError("Enter a valid 10-digit mobile number.");
+      setError("Enter a valid mobile number. Outside India, include the country code, e.g. +971 58 695 3353.");
       return;
     }
-    if (normalizeIndianMobile(confirm) !== normalized) {
+    if (normalizeMobile(confirm) !== normalized) {
       setError("The two numbers don't match.");
       return;
     }
@@ -80,7 +80,7 @@ export function MobileNumberPrompt({
           if (!o && !isPending) handleLater();
         }}
         title="Add your WhatsApp number"
-        description="Your faculty uses this to reach you. Only you can see or change it."
+        description="Your faculty uses this to reach you. Outside India, include your country code. Only you can see or change it."
         className="mx-auto max-w-xl"
       >
         <form
@@ -95,13 +95,13 @@ export function MobileNumberPrompt({
             <label htmlFor="mobile-number" className={labelClass}>
               Mobile number
             </label>
-            <input id="mobile-number" type="tel" inputMode="numeric" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="98765 43210" autoComplete="tel" aria-invalid={error ? true : undefined} aria-describedby={error ? "mobile-number-error" : undefined} className={fieldClass} />
+            <input id="mobile-number" type="tel" inputMode="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="98765 43210 or +971 58 695 3353" autoComplete="tel" aria-invalid={error ? true : undefined} aria-describedby={error ? "mobile-number-error" : undefined} className={fieldClass} />
           </div>
           <div className="flex min-w-0 flex-col gap-1.5">
             <label htmlFor="confirm-mobile" className={labelClass}>
               Type it again
             </label>
-            <input id="confirm-mobile" type="tel" inputMode="numeric" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="98765 43210" autoComplete="off" aria-invalid={error ? true : undefined} aria-describedby={error ? "mobile-number-error" : undefined} className={fieldClass} />
+            <input id="confirm-mobile" type="tel" inputMode="tel" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="98765 43210 or +971 58 695 3353" autoComplete="off" aria-invalid={error ? true : undefined} aria-describedby={error ? "mobile-number-error" : undefined} className={fieldClass} />
           </div>
           {error ? (
             <p id="mobile-number-error" role="alert" className="type-small font-semibold text-status-alert-fg">
@@ -131,7 +131,7 @@ export function MobileNumberPrompt({
           <div>
             <h2 className="text-h3">Add your WhatsApp number</h2>
             <p className="mt-0.5 text-caption text-muted-foreground">
-              Your faculty uses this to reach you. Only you can see or change it.
+              Your faculty uses this to reach you. Outside India, include your country code. Only you can see or change it.
             </p>
           </div>
 
@@ -141,10 +141,10 @@ export function MobileNumberPrompt({
               <Input
                 id="mobile-number"
                 type="tel"
-                inputMode="numeric"
+                inputMode="tel"
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
-                placeholder="98765 43210"
+                placeholder="98765 43210 or +971 58 695 3353"
                 autoComplete="tel"
               />
             </div>
@@ -153,10 +153,10 @@ export function MobileNumberPrompt({
               <Input
                 id="confirm-mobile"
                 type="tel"
-                inputMode="numeric"
+                inputMode="tel"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                placeholder="98765 43210"
+                placeholder="98765 43210 or +971 58 695 3353"
                 autoComplete="tel"
               />
             </div>

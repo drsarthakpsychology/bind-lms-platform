@@ -13,6 +13,7 @@ import type { Presence } from "@/lib/people/presence";
 import { setAccountStatus } from "./actions";
 import { sendLoginLink } from "../cohorts/actions";
 import { LoginQuick } from "./login-quick";
+import { mobileDisplay, waNumber } from "@/lib/crm/views";
 import { cn } from "@/lib/utils";
 
 export type StudentRowLite = {
@@ -305,7 +306,7 @@ export function StudentTable({ rows, cohorts, canWrite, initialCohort = "", init
                   ) : null}
                   {isOpen ? (
                     <dl className="grid grid-cols-2 gap-x-4 gap-y-2 border-t-2 border-foreground/10 bg-background px-4 py-3 text-sm sm:grid-cols-4 sm:pl-[3.75rem]">
-                      <div><dt className="text-eyebrow text-muted-foreground">Mobile</dt><dd className="font-semibold">{r.mobile ? <a className="text-link underline" href={`https://wa.me/91${r.mobile}`} target="_blank" rel="noopener noreferrer">+91 {r.mobile}</a> : "Not given"}</dd></div>
+                      <div><dt className="text-eyebrow text-muted-foreground">Mobile</dt><dd className="font-semibold">{r.mobile ? <a className="text-link underline" href={`https://wa.me/${waNumber(r.mobile)}`} target="_blank" rel="noopener noreferrer">{mobileDisplay(r.mobile)}</a> : "Not given"}</dd></div>
                       <div><dt className="text-eyebrow text-muted-foreground">Access</dt><dd className="font-semibold">{r.scope === "full" ? "Full platform" : "Lectures only"}</dd></div>
                       <div><dt className="text-eyebrow text-muted-foreground">Last 7 days</dt><dd className="font-semibold">{r.min7} min on VIBHA</dd></div>
                       <div><dt className="text-eyebrow text-muted-foreground">Access ends</dt><dd className="font-semibold">{r.expiresAt ? new Date(r.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "No end date"}</dd></div>

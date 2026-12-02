@@ -3,19 +3,20 @@
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
-import { normalizeIndianMobile } from "@/lib/phone";
+import { normalizeMobile } from "@/lib/phone";
 
 /**
  * Save the student's WhatsApp mobile number (first-login capture). Only ever
  * updates their OWN row; the protect_profile_columns trigger lets students
- * change mobile_number but nothing privilege-bearing.
+ * change mobile_number but nothing privilege-bearing. Accepts a plain Indian
+ * number or an international one typed with its country code.
  */
 export async function saveMobileNumber(raw: string): Promise<{ error: string | null }> {
   const profile = await requireSession();
   if (!profile) return { error: "Not signed in." };
 
-  const number = normalizeIndianMobile(raw);
-  if (!number) return { error: "Enter a valid 10-digit mobile number." };
+  const number = normalizeMobile(raw);
+  if (!number) return { error: "Enter a valid mobile number. Outside India, include the country code." };
 
   const supabase = await createClient();
   const { error } = await supabase
