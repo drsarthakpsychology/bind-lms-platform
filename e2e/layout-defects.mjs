@@ -102,7 +102,7 @@ function scan({ touch }) {
   const hidden = (el) =>
     !!el.closest("[aria-hidden=true], [inert], .sr-only, [hidden], template, noscript") ||
     srOnly(el) ||
-    (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+    (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true }));
   const name = (el) => {
     const parts = [];
     let e = el;
@@ -399,7 +399,7 @@ function barScan({ atEnd }) {
       for (let t = tw.nextNode(); t; t = tw.nextNode()) {
         if (!t.textContent.trim() || !t.parentElement || fixedOf(t.parentElement)) continue;
         const p = t.parentElement;
-        if (p.closest("[aria-hidden=true], .sr-only, [hidden]") || (p.checkVisibility && !p.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) continue;
+        if (p.closest("[aria-hidden=true], .sr-only, [hidden]") || (p.checkVisibility && !p.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true }))) continue;
         const rg = document.createRange(); rg.selectNodeContents(t);
         const rr = rg.getBoundingClientRect();
         if (rr.height < 1 || rr.width < 1) continue;

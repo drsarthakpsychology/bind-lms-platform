@@ -45,12 +45,12 @@ export function LoadingV2({ rows = 5, numbers = false }: { rows?: number; number
   );
 }
 
-function StateFrame({ title, children, actions, note, heading = "h1" }: { title: string; children: React.ReactNode; actions: React.ReactNode; note?: React.ReactNode; heading?: "h1" | "h2" }) {
+function StateFrame({ title, children, actions, note, heading = "h1", alert = false }: { title: string; children: React.ReactNode; actions: React.ReactNode; note?: React.ReactNode; heading?: "h1" | "h2"; /** Read out at once (an error that replaced the page). */ alert?: boolean }) {
   const H = heading;
   return (
     <PageMotion>
     <div className={cn(!HAS_VIEW_TRANSITION && "ds-page", "mx-auto flex min-h-[50vh] w-full min-w-0 max-w-5xl flex-col justify-center gap-6 px-1 sm:px-0")}>
-      <div className="flex min-w-0 max-w-xl flex-col gap-2">
+      <div role={alert ? "alert" : undefined} className="flex min-w-0 max-w-xl flex-col gap-2">
         <H className="type-h1 [overflow-wrap:anywhere]">{title}</H>
         <p className="type-body text-muted-foreground">{children}</p>
       </div>
@@ -65,7 +65,7 @@ function StateFrame({ title, children, actions, note, heading = "h1" }: { title:
 export function ErrorV2({ onRetry, digest, homeHref }: { onRetry: () => void; digest?: string; homeHref?: string }) {
   return (
     <StateFrame
-      heading="h2"
+      alert
       title="Something went wrong"
       note={
         digest ? (

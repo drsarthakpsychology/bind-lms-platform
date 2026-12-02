@@ -202,8 +202,31 @@ export function Stat({ label, value, className }: { label: string; value: React.
   );
 }
 
-/** Keyboard shortcuts (desktop). Ignored while typing in a field. */
-export function useHotkeys(map: Record<string, () => void>, enabled = true) {
+/** The app's own bars, menus and dialogs: never part of a game. */
+const SHELL = '[data-chrome], aside, nav, [role="navigation"], [role="dialog"], [role="menu"]';
+
+/**
+ * True when Enter or Space belongs to the focused control, not to the game:
+ * a link always keeps Enter; a button, summary or link-like control keeps both
+ * keys when it sits outside the game's controls (outside `scope`, inside
+ * anything marked data-hotkeys="off", or in the app's bars, menus and dialogs).
+ */
+export function hotkeyPassesThrough(target: HTMLElement, key: string, scope: HTMLElement | null = null): boolean {
+  const control = target.closest<HTMLElement>('a[href], button, summary, [role="button"], [role="link"], [role="tab"], [role="menuitem"]');
+  if (!control) return false;
+  const isLink = control.tagName === "A" || control.getAttribute("role") === "link";
+  if (isLink) return key === "Enter";
+  if (control.closest('[data-hotkeys="off"]')) return true;
+  if (scope) return !scope.contains(control);
+  // No scope given: the app's own bars, menus and dialogs are never part of a game.
+  return Boolean(control.closest(SHELL));
+}
+
+/**
+ * Keyboard shortcuts (desktop). Ignored while typing in a field. Pass `scope`
+ * (the game's own element) so buttons outside it keep Enter and Space.
+ */
+export function useHotkeys(map: Record<string, () => void>, enabled = true, scope?: React.RefObject<HTMLElement | null>) {
   const ref = React.useRef(map);
   React.useEffect(() => {
     ref.current = map;
@@ -214,6 +237,9 @@ export function useHotkeys(map: Record<string, () => void>, enabled = true) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      // Enter or Space on a link (the frame's Back link), or on a button outside the game
+      // (anything marked data-hotkeys="off", or outside `scope` when one is given), does its own job.
+      if (t && (e.key === "Enter" || e.key === " ") && hotkeyPassesThrough(t, e.key, scope?.current ?? null)) return;
       const fn = ref.current[e.key.length === 1 ? e.key.toLowerCase() : e.key];
       if (fn) {
         e.preventDefault();
@@ -222,7 +248,7 @@ export function useHotkeys(map: Record<string, () => void>, enabled = true) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [enabled]);
+  }, [enabled, scope]);
 }
 
 /** A small keyboard hint, desktop only. */

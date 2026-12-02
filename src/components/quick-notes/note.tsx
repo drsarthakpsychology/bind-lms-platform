@@ -114,9 +114,9 @@ export function QuickNotePage({ v, owner }: { v: QuickNoteView; owner: string | 
         </div>
         <p className="type-body text-muted-foreground">{v.oneLine}</p>
         {v.sections.length > 4 ? (
-          <nav aria-label="On this page" className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 pt-1 type-small">
+          <nav aria-label="On this page" className="flex min-w-0 flex-wrap gap-x-4 pt-1 type-small">
             {v.sections.map((s) => (
-              <a key={s.id} href={`#${s.id}`} className="font-semibold underline decoration-[var(--ds-card-line)] underline-offset-4 hover:decoration-foreground">
+              <a key={s.id} href={`#${s.id}`} className="inline-flex min-h-11 min-w-11 items-center font-semibold underline decoration-[var(--ds-card-line)] underline-offset-4 hover:decoration-foreground">
                 {s.title}
               </a>
             ))}

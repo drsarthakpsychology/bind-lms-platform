@@ -511,6 +511,7 @@ export function Carousel({ children, label }: { children: React.ReactNode; label
         ref={ref}
         className={s.carTrack}
         aria-label={label}
+        tabIndex={0}
         onScroll={update}
         onPointerDown={(e) => {
           if (e.pointerType !== "mouse" || !ref.current) return;

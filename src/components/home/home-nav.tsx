@@ -65,9 +65,10 @@ export function HomeNav() {
   return (
     <header className={s.navBar}>
       <div className={`${s.wrap} ${s.navInner}`}>
-        <a href="/go/home" className={s.brand} aria-label="VIBHA School of Psychology, home">
+        <a href="/go/home" className={s.brand}>
           <span className={s.brandMark}>VIBHA</span>
-          <span className={s.brandSub}>School of Psychology</span>
+          <span className={s.brandSub}> School of Psychology</span>
+          <span className="sr-only">, home</span>
         </a>
 
         <nav aria-label="Main" className={s.navLinks}>
@@ -82,11 +83,9 @@ export function HomeNav() {
           <Link href={LINKS.login} className={`${s.btn} ${s.btnGhost} ${s.btnSm} ${s.hideSm}`}>
             Login
           </Link>
-          <Link href={LINKS.apply} data-funnel="home-nav" className={`${s.btn} ${s.btnLime} ${s.btnSm}`} aria-label="Request an invitation">
+          <Link href={LINKS.apply} data-funnel="home-nav" className={`${s.btn} ${s.btnLime} ${s.btnSm}`}>
             <span className={s.ctaLong}>Request an invitation</span>
-            <span className={s.ctaShort} aria-hidden>
-              Apply
-            </span>
+            <span className={s.ctaShort}>Apply</span>
           </Link>
           <button
             ref={buttonRef}

@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Card, Hero, PageFrame, Row, RowList, Section, Stat, Tint } from "./index";
 import { SheetRow } from "./sheet";
-import { CountUp, PageMotion, SuccessMark } from "./motion";
+import { CountUp, MOMENT, Moment, momentStyle, PageMotion, SuccessMark } from "./motion";
 import { StatItem } from "./parts";
 
 describe("ds parts", () => {
@@ -122,5 +122,20 @@ describe("ds parts", () => {
     expect(screen.getByRole("link", { name: "A" }).className).toContain("ds-press");
     expect(container.querySelector(".ds-fill")).not.toBeNull();
     expect(container.querySelector(".ds-success-mark")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("Moment carries its class and knobs, and the content is in the page at once", () => {
+    const { container } = render(<Moment kind="stamp" i={2} delayMs={80} tiltDeg={-6}>Passed</Moment>);
+    const el = container.firstElementChild as HTMLElement;
+    expect(el.className).toContain(MOMENT.stamp);
+    expect(el.style.getPropertyValue("--ds-i")).toBe("2");
+    expect(el.style.getPropertyValue("--ds-moment-delay")).toBe("80ms");
+    expect(el.style.getPropertyValue("--ds-stamp-tilt")).toBe("-6deg");
+    expect(screen.getByText("Passed")).toBeVisible();
+  });
+
+  it("momentStyle keeps a group small and sets nothing it was not given", () => {
+    expect(momentStyle()).toEqual({});
+    expect(momentStyle({ i: 40 })).toEqual({ "--ds-i": 8 });
   });
 });

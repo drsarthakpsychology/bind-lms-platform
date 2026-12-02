@@ -240,9 +240,9 @@ export function CommandPalette({ entries }: { entries: PaletteEntry[] }) {
             value={query}
             onChange={onQuery}
             onKeyDown={onKeyDown}
-            placeholder="Search lectures, notes, medicines, cases…"
+            placeholder="Lectures, notes, medicines…"
             enterKeyHint="search"
-            className="min-h-11 w-full bg-transparent text-base focus:outline-none lg:text-small"
+            className="min-h-11 w-full min-w-0 bg-transparent text-base text-ellipsis placeholder:text-ellipsis focus:outline-none lg:text-small"
             aria-label="Search"
           />
           <button

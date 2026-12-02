@@ -31,6 +31,7 @@ export function LoginForm({ defaultEmail }: { defaultEmail?: string } = {}) {
   const widgetBox = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
   const prevError = useRef(state.error);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   // The script loads with render=explicit, so the widget has to be drawn by
   // hand (a function in a data- attribute is dropped by React, and the box
@@ -55,6 +56,8 @@ export function LoginForm({ defaultEmail }: { defaultEmail?: string } = {}) {
     if (prevError.current === state.error) return;
     prevError.current = state.error;
     if (state.error) trackEvent("login_failed");
+    // Wrong email or password: put the cursor back in the password box, ready to retype.
+    if (state.error === "Incorrect email or password.") passwordRef.current?.focus();
     // A check token works once: after a failed try, ask for a fresh one.
     if (state.error && widgetId.current) {
       if (turnstileRef.current) turnstileRef.current.value = "";
@@ -76,6 +79,12 @@ export function LoginForm({ defaultEmail }: { defaultEmail?: string } = {}) {
       onSubmit={() => trackEvent("login_attempt")}
       className="space-y-4"
     >
+      {/* Read out by screen readers the moment a sign-in fails; the fields below say which box to check. */}
+      {credentialError && (
+        <p role="alert" className="rounded-md border-2 border-status-alert-fg bg-status-alert-bg px-3 py-2 text-small font-semibold text-status-alert-fg">
+          {state.error === "Enter your email and password." ? "Enter your email and password." : "That email or password is not right. Try again."}
+        </p>
+      )}
       <div className="space-y-1.5">
         <Label htmlFor="email">Email</Label>
         <Input
@@ -107,6 +116,7 @@ export function LoginForm({ defaultEmail }: { defaultEmail?: string } = {}) {
         <div className="relative">
           <Input
             id="password"
+            ref={passwordRef}
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"

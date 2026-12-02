@@ -58,14 +58,16 @@ function Today({ goal, quests }: { goal: NonNullable<HomeV2Props["goal"]>; quest
   const pct = Math.min(100, Math.round((goal.points / Math.max(1, goal.goal)) * 100));
   const hit = goal.points >= goal.goal;
   const questLine = quests ? (quests.done ? "quests done" : `${quests.quests.filter((q) => q.done).length} of 3 quests`) : null;
+  const headline = hit ? "Today's goal met" : `${Math.min(goal.points, goal.goal)} of ${goal.goal} points today`;
+  const streakLine = `${goal.streak} day${goal.streak === 1 ? "" : "s"} in a row`;
   const line = (
     <>
       <GoalRing pct={pct} />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="type-body font-semibold type-num">{hit ? "Today's goal met" : `${Math.min(goal.points, goal.goal)} of ${goal.goal} points today`}</span>
+        <span className="type-body font-semibold type-num">{headline}</span>
         <span className="flex min-w-0 flex-wrap items-center gap-x-1 type-small text-muted-foreground type-num">
           <Flame className="size-4 shrink-0" aria-hidden />
-          {goal.streak} day{goal.streak === 1 ? "" : "s"} in a row
+          {streakLine}
           {questLine ? <span>· {questLine}</span> : null}
         </span>
       </span>
@@ -74,7 +76,8 @@ function Today({ goal, quests }: { goal: NonNullable<HomeV2Props["goal"]>; quest
   if (!quests) return <div className="flex min-h-14 min-w-0 items-center gap-3">{line}</div>;
   return (
     <SheetRow
-      label={`Today: ${Math.min(goal.points, goal.goal)} of ${goal.goal} points, ${goal.streak} day streak. Open today's quests`}
+      // The row's own words are its name, so voice control and screen readers agree with the eye.
+      hint="Open today's quests"
       title="Today's quests"
       trigger={
         <>

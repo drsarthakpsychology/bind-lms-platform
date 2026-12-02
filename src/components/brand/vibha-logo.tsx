@@ -1,5 +1,4 @@
 import { cn } from "@/lib/utils";
-import { BRAND } from "@/lib/brand";
 
 /**
  * The VIBHA mark: an abstract "observation eye".
@@ -85,12 +84,14 @@ export function VibhaWordmark({
   const word = tone === "lime" ? "text-primary" : tone === "white" ? "text-white" : "text-foreground";
   const sub = tone === "ink" ? "text-muted-foreground" : "text-white/85";
   return (
-    <span className={cn("inline-flex flex-col leading-none", className)} aria-label={BRAND.name}>
+    <span className={cn("inline-flex flex-col leading-none", className)}>
       <span className={cn("font-black tracking-tight [font-stretch:125%]", word)} style={{ fontSize: Math.round(size * 0.66) }}>
         VIBHA
       </span>
       {compact ? null : (
-        <span className={cn("mt-[3px] font-pix uppercase tracking-[0.06em]", sub)} style={{ fontSize: Math.max(8, Math.round(size * 0.28)) }}>
+        // 12px or more, in the sans (the pixel face is unreadable under 12px): the same line as the app's top bar.
+        <span className={cn("mt-[3px] font-semibold tracking-[0.02em]", sub)} style={{ fontSize: Math.max(12, Math.round(size * 0.3)) }}>
+          {" "}
           School of Psychology
         </span>
       )}

@@ -8,6 +8,21 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUiV2 } from "@/components/ds/v2";
 
+/** Controls that use the arrow keys themselves: answer rows, tabs, sliders, menus, lists, open sheets, the player. */
+const ARROW_OWNERS = 'input, textarea, select, video, [contenteditable="true"], [role="radiogroup"], [role="radio"], [role="tablist"], [role="tab"], [role="slider"], [role="menu"], [role="listbox"], [role="dialog"], [data-arrows="own"]';
+
+/**
+ * True when a left or right arrow press may change the lesson: no modifier
+ * key (Alt and Left is the browser's Back), nothing else has used the key, and
+ * focus is not on a control that moves with the arrows.
+ */
+export function lessonArrowKey(e: Pick<KeyboardEvent, "key" | "altKey" | "ctrlKey" | "metaKey" | "shiftKey" | "defaultPrevented" | "target">): boolean {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return false;
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return false;
+  const t = e.target;
+  return !(t instanceof Element && t.closest(ARROW_OWNERS));
+}
+
 /**
  * Persistent Previous / Next lesson controls, with left/right arrow-key
  * navigation (ignored while the video element has focus so the player's own
@@ -29,10 +44,7 @@ export function LessonNav({
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      // Ignore when the <video> is focused (its own seek/volume keys win).
-      if (e.target instanceof HTMLVideoElement) return;
+      if (!lessonArrowKey(e)) return;
 
       if (e.key === "ArrowLeft" && prevHref) {
         e.preventDefault();

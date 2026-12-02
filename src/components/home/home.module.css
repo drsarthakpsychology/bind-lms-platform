@@ -233,7 +233,7 @@
 .pixLabelLime {
   display: block;
   font-family: var(--pix);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   line-height: 1.35;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -274,8 +274,10 @@
   border-radius: 3px;
 }
 .textLink {
-  display: inline-block;
-  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
   font-weight: 800;
   color: var(--lime) !important;
   text-decoration: underline;
@@ -386,7 +388,7 @@
   --sweep-text: var(--ink);
 }
 .btnSm {
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 16px;
   font-size: 0.92rem;
 }
@@ -475,6 +477,8 @@
 .brand {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
   text-decoration: none;
   line-height: 1;
   flex: 0 0 auto;
@@ -487,7 +491,7 @@
 }
 .brandSub {
   font-family: var(--pix);
-  font-size: 0.56rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-top: 3px;
@@ -607,7 +611,7 @@
 }
 /* `.btn > span[aria-hidden]` (the arrow nudge) is more specific than a bare
    class, so these need the `.btn >` prefix or both labels show at once. */
-.btn > span.ctaShort[aria-hidden] {
+.btn > span.ctaShort {
   display: none;
 }
 @media (max-width: 479px) {
@@ -617,7 +621,7 @@
   .btn > .ctaLong {
     display: none;
   }
-  .btn > span.ctaShort[aria-hidden] {
+  .btn > span.ctaShort {
     display: inline-block;
   }
 }
@@ -661,7 +665,7 @@
   align-items: center;
   gap: 10px;
   font-family: var(--pix);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   background: var(--lime);
@@ -879,7 +883,7 @@
 .windowBar span {
   margin-left: 8px;
   font-family: var(--pix);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
 }
 .windowBody {
@@ -981,7 +985,7 @@
 }
 .facts dt {
   font-family: var(--pix);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   color: var(--lime);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1009,7 +1013,7 @@
 }
 .quickLabel {
   font-family: var(--pix);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--lime);
   margin-bottom: 10px;
@@ -1466,7 +1470,7 @@
 }
 .gFacts dt {
   font-family: var(--pix);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--lime);
 }
@@ -1607,7 +1611,7 @@
     grid-template-columns: 64px 1fr 56px 1.15fr;
     margin-top: clamp(40px, 6vw, 72px);
     font-family: var(--pix);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     padding-bottom: 10px;
@@ -1750,7 +1754,7 @@
 }
 .jHint {
   font-family: var(--pix);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--lime);
 }
@@ -1777,7 +1781,7 @@
 }
 .jKey {
   font-family: var(--pix);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   background: var(--ink);
   color: var(--lime);
@@ -1843,7 +1847,7 @@
 }
 .jSteps li {
   font-family: var(--pix);
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--white);
   opacity: 0.45;
@@ -1891,7 +1895,7 @@
 }
 .pickerAsk {
   font-family: var(--pix);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--blue);
 }
@@ -1960,7 +1964,7 @@
   margin-top: 8px;
   font-family: var(--pix);
   font-weight: 400;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   line-height: 1.4;
   color: var(--blue);
 }
@@ -2021,7 +2025,7 @@
 }
 .pickerRow dt {
   font-family: var(--pix);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   line-height: 1.35;
   text-transform: uppercase;
   color: var(--blue);
@@ -2144,7 +2148,7 @@
 }
 .mixWhen {
   font-family: var(--pix);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--lime);
 }
@@ -2370,7 +2374,7 @@
   gap: 10px;
   padding: 6px 8px 12px;
   font-family: var(--pix);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--lime);
 }
@@ -2394,7 +2398,7 @@
 .gameAsk {
   margin: 16px 0 10px;
   font-family: var(--pix);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--lime);
 }
@@ -2486,7 +2490,7 @@
   display: grid;
   place-items: center;
   font-family: var(--pix);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   border: 2px solid currentColor;
   border-radius: 7px;
 }
@@ -2616,7 +2620,7 @@
 }
 .matchColHead {
   font-family: var(--pix);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--lime);
 }
@@ -3242,7 +3246,7 @@
 .tlWeek {
   display: block;
   font-family: var(--pix);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--blue);
   margin-bottom: 4px;
@@ -3415,7 +3419,8 @@ details[open] > summary .chev {
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
-  opacity: 0.6;
+  /* Not chosen: quieter, but still 4.5:1 (opacity 0.6 took the blue numeral to 3:1). */
+  opacity: 0.78;
   transition: opacity 150ms ease;
 }
 .dtTab:hover,
@@ -3427,7 +3432,7 @@ details[open] > summary .chev {
 }
 .dtNum {
   font-family: var(--pix);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--blue);
 }
 .dtLine {
@@ -3589,7 +3594,7 @@ details[open] > summary .chev {
 }
 .sheetRow dt {
   font-family: var(--pix);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   color: var(--blue);
   text-transform: uppercase;
 }
@@ -3962,7 +3967,7 @@ details[open] > summary .chev {
   text-align: center;
   font-family: var(--pix);
   font-weight: 700;
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   line-height: 1.25;
   color: var(--white);
   text-transform: uppercase;
@@ -4136,8 +4141,10 @@ details[open] > summary .chev {
   box-shadow: var(--shadow);
 }
 .phone {
-  display: inline-block;
-  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0;
   font-stretch: 125%;
   font-weight: 900;
   font-size: clamp(1.5rem, 4vw, 2.2rem);
@@ -4205,7 +4212,7 @@ details[open] > summary .chev {
 }
 .footSub {
   font-family: var(--pix);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   margin-top: 4px;
 }
@@ -4216,13 +4223,13 @@ details[open] > summary .chev {
 .footer ul {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
   margin-top: 8px;
 }
 .footer ul a {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 44px;
   text-decoration: none;
   color: var(--w85);
   word-break: break-word;
@@ -4243,6 +4250,8 @@ details[open] > summary .chev {
 }
 .footBottom a {
   color: var(--lime);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ===================================================== SMALL SCREENS */
@@ -4411,7 +4420,7 @@ details[open] > summary .chev {
 .freeItem small {
   display: block;
   font-family: var(--pix);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   color: var(--blue);
   margin-top: 2px;

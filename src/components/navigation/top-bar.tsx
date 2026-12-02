@@ -87,14 +87,15 @@ export function TopBar({
         <Link
           href={homeHref}
           className="group/logo flex min-h-11 shrink-0 items-center gap-2 rounded-full pr-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
-          aria-label="VIBHA home"
         >
           <span className="leading-none">
             <span className="block text-[1.35rem] font-black tracking-tight [font-stretch:125%]">VIBHA</span>
             <span className={cn("block text-muted-foreground", v2Chrome ? "type-caption" : "mt-[3px] text-[0.56rem] font-pix uppercase tracking-[0.06em]")}>
+              {" "}
               {isAdminView ? "Admin" : "School of Psychology"}
             </span>
           </span>
+          <span className="sr-only">, home</span>
         </Link>
 
         {/* Search: a real-looking box on tablet/desktop, an icon on phones. */}

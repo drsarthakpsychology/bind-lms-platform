@@ -25,7 +25,7 @@ export function SwitchRow({
       <button
         type="button"
         role="switch"
-        aria-checked={checked}
+        aria-checked={Boolean(checked)}
         onClick={() => onChange(!checked)}
         className="group/sw -mx-2 flex min-h-14 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center gap-4 rounded-lg px-2 py-2 text-left outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring active:bg-[var(--ds-tint)]"
       >

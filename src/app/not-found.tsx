@@ -14,7 +14,9 @@ export default function NotFound() {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <SiteHeader />
-      <NotFoundState className="flex-1 py-16" />
+      <main id="main" className="flex flex-1 flex-col">
+        <NotFoundState className="flex-1 py-16" />
+      </main>
     </div>
   );
 }

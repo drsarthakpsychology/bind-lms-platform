@@ -1786,3 +1786,113 @@ html[data-cvd="on"] .bg-destructive {
     animation: 320ms var(--ds-ease-strong) 260ms both ds-tick;
   }
 }
+
+/* =============================================================================
+   SIGNATURE MOMENTS (docs/design/MOTION_2026_11.md)
+   =============================================================================
+   The shared pieces a surface builds its one small signature moment from: a
+   reveal, a stamp, a settle, a flip, a nudge, a ring. Every game and screen
+   picks from these, so they feel related; each tunes the knobs below, so they
+   are not identical. One-shot, transform and opacity only, never a loop.
+   Reduced motion: the global rule ends each one at once (the thing is simply
+   there); nothing here hides content when motion is off.
+   Knobs (set on the element or a parent):
+     --ds-i            place in a group (0, 1, 2 ...): delays by --ds-stagger each
+     --ds-moment-delay extra wait before it starts
+     --ds-from-y       how far a reveal or settle travels (default 8px / -10px)
+     --ds-stamp-tilt   the angle a stamp lands at (default -4deg)
+     --ds-stamp-from   the size a stamp falls from (default 1.35)
+   ============================================================================= */
+:root {
+  /* One beat: how long a signature moment may take. Short is for small parts. */
+  --ds-moment: 420ms;
+  --ds-moment-short: 260ms;
+  /* Gap between the parts of a small group (five at most). */
+  --ds-stagger: 40ms;
+  /* A small spring (4% past, then home): things that land. */
+  --ds-ease-spring: linear(0, 0.094, 0.28, 0.494, 0.685, 0.83, 0.935, 0.998, 1.031, 1.044, 1.043, 1.036, 1.026, 1.017, 1.01, 1.005, 1.001, 0.999, 0.998, 1);
+  /* The rubber stamp: one firm overshoot. The only thing that bounces. */
+  --ds-ease-stamp: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes ds-m-reveal { from { opacity: 0; translate: 0 var(--ds-from-y, 8px); } }
+@keyframes ds-m-settle { from { opacity: 0; translate: 0 var(--ds-from-y, -10px); scale: 1.02; } }
+@keyframes ds-m-stamp {
+  from { opacity: 0; scale: var(--ds-stamp-from, 1.35); rotate: calc(var(--ds-stamp-tilt, -4deg) * 2.5); }
+  to { opacity: 1; scale: 1; rotate: var(--ds-stamp-tilt, -4deg); }
+}
+@keyframes ds-m-flip { from { opacity: 0; transform: perspective(600px) rotateX(-70deg); } }
+@keyframes ds-m-nudge {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -4px 0; }
+  60% { translate: 3px 0; }
+  85% { translate: -1px 0; }
+}
+@keyframes ds-m-ring { from { opacity: 0.55; scale: 0.9; } to { opacity: 0; scale: 1.6; } }
+
+/* Shared timing: the place in a group and any extra wait. */
+.ds-reveal,
+.ds-settle,
+.ds-stamp,
+.ds-flip,
+.ds-nudge {
+  animation-delay: calc(var(--ds-i, 0) * var(--ds-stagger) + var(--ds-moment-delay, 0ms));
+  animation-fill-mode: both;
+}
+/* A stamp keeps its tilt with motion on or off. */
+.ds-stamp {
+  rotate: var(--ds-stamp-tilt, -4deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Reveal: something new arrives (an explanation, a result, the next card). */
+  .ds-reveal {
+    animation-name: ds-m-reveal;
+    animation-duration: var(--ds-moment-short);
+    animation-timing-function: var(--ds-ease-strong);
+  }
+  /* Settle: a card or a verdict drops into its place and comes to rest. */
+  .ds-settle {
+    animation-name: ds-m-settle;
+    animation-duration: var(--ds-moment);
+    animation-timing-function: var(--ds-ease-spring);
+  }
+  /* Stamp: a mark hits the page (passed, solved, filed). One per result. */
+  .ds-stamp {
+    animation-name: ds-m-stamp;
+    animation-duration: var(--ds-moment);
+    animation-timing-function: var(--ds-ease-stamp);
+  }
+  /* Flip: a card turns over to show its other side. */
+  .ds-flip {
+    transform-origin: center top;
+    animation-name: ds-m-flip;
+    animation-duration: var(--ds-moment);
+    animation-timing-function: var(--ds-ease-strong);
+  }
+  /* Nudge: not quite. A short sideways shake, never alone: words say what was wrong. */
+  .ds-nudge {
+    animation-name: ds-m-nudge;
+    animation-duration: var(--ds-moment-short);
+    animation-timing-function: var(--ds-ease);
+  }
+  /* Ring: one soft ring leaves a thing that just turned right. Put it on a positioned element. */
+  .ds-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid var(--area-deep, var(--ring));
+    pointer-events: none;
+    opacity: 0;
+    animation: ds-m-ring var(--ds-moment) var(--ds-ease-strong) calc(var(--ds-i, 0) * var(--ds-stagger) + var(--ds-moment-delay, 0ms)) both;
+  }
+}
+
+/* One focus look for hand-built controls: the 2px ring, never animated, kept in forced colours. */
+@utility ds-focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  &:focus-visible {
+    outline-color: var(--ring);
+  }
+}
