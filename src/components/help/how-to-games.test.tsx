@@ -81,18 +81,18 @@ describe("how-to in real games", () => {
     const box = screen.getAllByRole("textbox")[0];
     fireEvent.change(box, { target: { value: "Major depression" } });
     act(() => vi.advanceTimersByTime(2000));
-    expect(screen.getByText("118s")).toBeInTheDocument();
+    expect(screen.getByLabelText("118 seconds left")).toBeInTheDocument();
 
     const sheet = openSheet();
     expect(sheet).toHaveTextContent("Read the line, then start the clock.");
     act(() => vi.advanceTimersByTime(5000));
-    expect(screen.getByText("118s")).toBeInTheDocument();
+    expect(screen.getByLabelText("118 seconds left")).toBeInTheDocument();
 
     fireEvent.keyDown(sheet, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getAllByRole("textbox")[0]).toHaveValue("Major depression");
     act(() => vi.advanceTimersByTime(1000));
-    expect(screen.getByText("117s")).toBeInTheDocument();
+    expect(screen.getByLabelText("117 seconds left")).toBeInTheDocument();
   });
 
   it("Blitz: Start the clock closes the how-to, and the button stays away while the clock runs", async () => {
