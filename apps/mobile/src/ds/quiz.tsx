@@ -1,13 +1,13 @@
 import { Check, X } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
-import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 
 import { Rich } from "@/study/rich";
 import { haptic } from "@/lib/haptics";
 import { settingsStore } from "@/lib/settings";
-import { dur, presets, springs, usePressScale } from "@/motion";
+import { curves, dur, presets, shakeMove, shakeX, springs, usePressScale } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { T } from "./text";
 
@@ -21,7 +21,7 @@ export function DrawMark({ kind, color, size = 20 }: { kind: "tick" | "cross"; c
   const len = kind === "tick" ? 20 : 26;
   const t = useSharedValue(reduce ? 1 : 0);
   React.useEffect(() => {
-    if (!reduce) t.set(withTiming(1, { duration: 160, easing: Easing.out(Easing.cubic) }));
+    if (!reduce) t.set(withTiming(1, { duration: dur.state, easing: curves.out }));
   }, [reduce, t]);
   const props = useAnimatedProps(() => ({ strokeDashoffset: len * (1 - t.value) }));
   return (
@@ -49,7 +49,7 @@ export function OptionRow({ index, text, state = "idle", onPress, testID, disabl
     last.current = state;
     if (reduce) return;
     if (state === "picked" || state === "right" || state === "wrong") pop.set(withSequence(withTiming(1.12, { duration: dur.micro }), withSpring(1, springs.bouncy)));
-    if (state === "wrong") x.set(withSequence(withTiming(-6, { duration: 45 }), withTiming(6, { duration: 70 }), withTiming(-3, { duration: 60 }), withTiming(0, { duration: 60 })));
+    if (state === "wrong") x.set(shakeX(shakeMove.reach.row));
   }, [state, reduce, pop, x]);
   const shake = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const disc = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
@@ -62,7 +62,7 @@ export function OptionRow({ index, text, state = "idle", onPress, testID, disabl
         <Pressable
           testID={testID}
           accessibilityRole="radio"
-          accessibilityState={{ selected: state === "picked" || state === "right" || state === "wrong", disabled: !!disabled }}
+          accessibilityState={{ selected: state === "picked" || state === "right" || state === "wrong", checked: state === "picked" || state === "right" || state === "wrong", disabled: !!disabled }}
           accessibilityLabel={`${letter}. ${text.replace(/[*`]/g, "")}${state === "right" ? ". Right answer" : state === "wrong" ? ". Wrong" : ""}`}
           disabled={disabled}
           {...press.handlers}

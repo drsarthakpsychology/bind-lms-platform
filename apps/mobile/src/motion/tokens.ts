@@ -71,6 +71,24 @@ export const dur = {
   /** Tab switch, Material "fade through": out in the first 35%, in after. */
   tabOut: 70,
   tabIn: 150,
+  /** Something going back to rest: a hold let go early, a result band leaving, a nudge undone. */
+  settle: 200,
+  /** Two things trading space on screen (the IN and OUT pebbles when one is picked). */
+  reflow: 380,
+  /** A colour flooding its area when a mark is confirmed. Same length as a burst: both are "it landed". */
+  flood: 560,
+  /** One ring of a "live" pulse spreading and fading. Plays twice, then rests. */
+  pulse: 800,
+  /** Slow on purpose, for the calm tools only: a soft change (600), a pebble coming to rest (900), a worry floating away (2600). */
+  calm: 600,
+  rest: 900,
+  drift: 2600,
+  /** One second of a countdown ring, linear (the attendance code). A clock, not a flourish. */
+  tick: 1000,
+  /** Screen arrival: the header lands first, the body follows `bodyDelay` behind. */
+  head: 220,
+  body: 240,
+  bodyDelay: 70,
 } as const;
 
 /** Distances in px for the swap, toast and reveal moves. */
@@ -83,7 +101,17 @@ export const shift = {
   reveal: 6,
   toast: 12,
   tab: 8,
+  /** A piece falls this far into its place (`presets.drop`). */
+  drop: 14,
 } as const;
+
+/**
+ * The one "no" shake: a wrong PIN, a wrong password, a wrong answer. Five
+ * short moves that die away, 280ms in all. `steps` are shares of the distance
+ * (`shakeX(12)` moves 12px at most); `ms` is how long each move takes.
+ * Use `shakeX` from `@/motion` instead of writing the sequence out.
+ */
+export const shakeMove = { steps: [-1, 1, -0.66, 0.42, 0], ms: [45, 70, 60, 55, 50], reach: { form: 9, pin: 12, row: 6 } } as const;
 
 /** Strong curves: ease-out for anything entering or leaving, ease-in-out for moves on screen. */
 export const curves = {

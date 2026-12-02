@@ -12,6 +12,7 @@ import { haptic } from "@/lib/haptics";
 import { Burst, Confetti, presets, RollingNumber, Stamp } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { moveError, play, useRead } from "./api";
+import { say, sayOnIos } from "./say";
 import type { BuyResult, XpShop } from "./contract";
 import { Stagger } from "./fx";
 
@@ -100,6 +101,7 @@ export function ShopScreen() {
         return;
       }
       haptic.success();
+      say(`Bought ${pending.kind === "item" ? pending.item.label : pending.look.label}.${typeof r.balance === "number" ? ` ${r.balance} XP left.` : ""}`);
       if (typeof r.balance === "number") setBalance(r.balance);
       if (pending.kind === "look") {
         const look = pending.look;
@@ -126,8 +128,11 @@ export function ShopScreen() {
     setWorn({ ...wearing, [l.kind]: on ? l.id : null });
     const r = await play<{ error: string | null }>("league", "wear", l.kind, on ? l.id : null).catch(() => ({ error: "Couldn't change it. Try again." }));
     if (r.error) {
+      // The message sits at the top of the screen, far from the row: bump and say it too.
       setWorn(before);
       setError(r.error);
+      haptic.warn();
+      sayOnIos(r.error);
     }
   };
 

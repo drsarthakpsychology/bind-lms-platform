@@ -300,7 +300,8 @@ const ward = {
     return { ok: true, token, scene: scene(c, after), reveal, end, ...(end ? { xp: 10 + Math.round(end.score / 5), saved: true } : {}) };
   },
 };
-export const wardSaved = () => [...saved.keys()];
+/** Each started campaign with its real token (a made-up token here made Carry on fail in the mock build). */
+export const wardSaved = () => [...saved.entries()];
 
 /* ------------------------------------------------- teams (ward, escape) */
 type Team = { id: string; code: string; name: string; game: "ward" | "escape"; scenario: string; status: "lobby" | "playing" | "done"; members: string[]; version: number; ward?: WState; votes?: Map<number, Map<string, string>>; reveals?: P.WardReveal[]; esc?: EscRun; startedAt: string | null; finishedAt: string | null };

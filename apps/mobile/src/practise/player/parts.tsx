@@ -7,10 +7,12 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { Button, HintBubble, HintText, Label, layerShadow, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Burst, curves, Enter, Press, springs } from "@/motion";
+import { beats, Burst, curves, dur, Enter, Press, springs } from "@/motion";
 import { Rich } from "@/study/rich";
 import { fonts, layout, space, useTheme } from "@/theme";
+import { useCaseEnd } from "../frame";
 import { AnswerRow } from "../parts";
+import { sayOnIos } from "../say";
 import { BLOCK_LABEL, GRADE_WORD, HINT_CAP, type ContextBlock, type Grade, type Option, type StepKey } from "./types";
 
 /* ---------------------------------------------------------------- the case */
@@ -80,31 +82,35 @@ export function CaseStone({ blocks, title = "The case", foldable = true, startFo
   const c = useTheme();
   const [folded, setFolded] = React.useState(startFolded);
   const [opened, setOpened] = React.useState<number[]>([]);
+  // The frame keeps "The case" one tap away once this has scrolled off the top.
+  const caseEnd = useCaseEnd();
   if (!blocks.length) return null;
   const canFold = foldable && blocks.length > 2;
   const shown = folded ? blocks.slice(0, 1) : blocks;
   return (
-    <Stone testID={testID} pad={space[4]} style={{ gap: space[4] }}>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 24 }}>
-        <T v="label" style={{ color: c.link }} accessibilityRole="header">
-          {title}
-        </T>
-        {canFold ? (
-          <Press accessibilityRole="button" accessibilityLabel={folded ? "Show the whole case" : "Fold the case"} accessibilityState={{ expanded: !folded }} onPress={() => setFolded((f) => !f)} hitSlop={12} scale={0.94} testID="case-fold" innerStyle={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 32, paddingLeft: space[3] }}>
-            <T v="caption" tone="muted">
-              {folded ? "Show all" : "Fold"}
-            </T>
-            {folded ? <ChevronDown size={16} color={c.muted} /> : <ChevronUp size={16} color={c.muted} />}
-          </Press>
+    <View onLayout={foldable && caseEnd ? (e) => caseEnd(e.nativeEvent.layout.y + e.nativeEvent.layout.height) : undefined}>
+      <Stone testID={testID} pad={space[4]} style={{ gap: space[4] }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 24 }}>
+          <T v="label" style={{ color: c.link }} accessibilityRole="header">
+            {title}
+          </T>
+          {canFold ? (
+            <Press accessibilityRole="button" accessibilityLabel={folded ? "Show the whole case" : "Fold the case"} accessibilityState={{ expanded: !folded }} onPress={() => setFolded((f) => !f)} hitSlop={12} scale={0.94} testID="case-fold" innerStyle={{ flexDirection: "row", alignItems: "center", gap: 4, minHeight: 32, paddingLeft: space[3] }}>
+              <T v="caption" tone="muted">
+                {folded ? "Show all" : "Fold"}
+              </T>
+              {folded ? <ChevronDown size={16} color={c.muted} /> : <ChevronUp size={16} color={c.muted} />}
+            </Press>
+          ) : null}
+        </View>
+        {shown.map((b, k) => (
+          <Block key={k} b={b} opened={opened.includes(k)} onOpen={() => setOpened((o) => [...o, k])} />
+        ))}
+        {folded ? (
+          <T v="small" tone="muted">{`${blocks.length - 1} more ${blocks.length - 1 === 1 ? "part" : "parts"} folded away.`}</T>
         ) : null}
-      </View>
-      {shown.map((b, k) => (
-        <Block key={k} b={b} opened={opened.includes(k)} onOpen={() => setOpened((o) => [...o, k])} />
-      ))}
-      {folded ? (
-        <T v="small" tone="muted">{`${blocks.length - 1} more ${blocks.length - 1 === 1 ? "part" : "parts"} folded away.`}</T>
-      ) : null}
-    </Stone>
+      </Stone>
+    </View>
   );
 }
 
@@ -280,22 +286,26 @@ export function VerdictSheet({ open, tone, title, why, action, secondary, win, t
     if (open) {
       if (tone === "right") haptic.success();
       else haptic.warn();
+      // TalkBack reads the live region; VoiceOver needs the verdict said.
+      sayOnIos(why ? `${title}. ${why}` : title);
       v.set(reduce ? 1 : withSpring(1, springs.sheet));
     } else {
       v.set(
         reduce
           ? 0
-          : withTiming(0, { duration: 220, easing: curves.out }, (done) => {
+          : withTiming(0, { duration: dur.sheetOut, easing: curves.out }, (done) => {
               if (done) scheduleOnRN(setShown, false);
             }),
       );
     }
+    // The words belong to this opening of the sheet.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, tone, reduce, v]);
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: `${(1 - v.value) * 105}%` }] }));
   const [fire, setFire] = React.useState(0);
   React.useEffect(() => {
     if (!open || tone !== "right" || !win) return;
-    const id = setTimeout(() => setFire((n) => n + 1), 320);
+    const id = setTimeout(() => setFire((n) => n + 1), beats.particles);
     return () => clearTimeout(id);
   }, [open, tone, win]);
   if (!shown) return null;

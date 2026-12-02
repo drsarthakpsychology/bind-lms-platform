@@ -5,7 +5,7 @@ import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Button, Label, LAYER_OVERLAP, layerShadow, Row, RowList, Sheet, Stone, T } from "@/ds";
+import { Button, fixedSize, Label, LAYER_OVERLAP, layerShadow, Row, RowList, Sheet, Stone, T } from "@/ds";
 import { openLink } from "@/lib/open";
 import { MaskLine, Press, springs, Swap, useMotionTier } from "@/motion";
 import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
@@ -179,7 +179,7 @@ function DropLetter({ ch, i }: { ch: string; i: number }) {
   const t = useIntroSpring(60 + i * 70, springs.bouncy);
   const anim = useAnimatedStyle(() => ({ opacity: Math.min(1, t.value * 2), transform: [{ translateY: (1 - t.value) * -28 }, { rotate: `${(1 - t.value) * (i % 2 ? 12 : -12)}deg` }] }));
   return (
-    <Animated.Text allowFontScaling={false} style={[{ fontFamily: fonts.wordmark, fontSize: 26, lineHeight: 30, color: c.onField, letterSpacing: -0.4 }, anim]}>
+    <Animated.Text allowFontScaling={false} {...fixedSize} style={[{ fontFamily: fonts.wordmark, fontSize: 26, lineHeight: 30, color: c.onField, letterSpacing: -0.4 }, anim]}>
       {ch}
     </Animated.Text>
   );
@@ -195,7 +195,7 @@ function Dock({ onHeight }: { onHeight: (h: number) => void }) {
     <Animated.View onLayout={(e) => onHeight(e.nativeEvent.layout.height)} style={[{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: c.raised, borderTopLeftRadius: layout.radiusLayer, borderTopRightRadius: layout.radiusLayer, paddingTop: space[4], paddingHorizontal: G, paddingBottom: Math.max(insets.bottom, space[2]) + space[1] }, layerShadow(c), anim]}>
       <View style={{ width: "100%", maxWidth: 480, alignSelf: "center" }}>
         <Button label="Sign in" onPress={() => router.push("/sign-in")} testID="welcome-sign-in" accessibilityHint="For students with a VIBHA account" />
-        <Press onPress={() => router.push("/request")} testID="welcome-request" accessibilityRole="button" accessibilityLabel="New here? Request an invitation" hitSlop={4} innerStyle={{ minHeight: layout.target, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: space[1] }}>
+        <Press onPress={() => router.push("/request")} testID="welcome-request" accessibilityRole="button" accessibilityLabel="New here? Request an invitation" hitSlop={4} innerStyle={{ minHeight: layout.target, alignItems: "center", justifyContent: "center", flexDirection: "row", flexWrap: "wrap", columnGap: space[1] }}>
           <T v="small" tone="muted">
             New here?
           </T>
@@ -276,17 +276,17 @@ function Headline({ big }: { big: number }) {
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={HERO.lines.join(" ")} style={{ gap: 2 }}>
       <MaskLine delay={380} h={Math.round(small * 1.2)}>
-        <Text allowFontScaling={false} style={{ fontFamily: fonts.display, fontSize: small, lineHeight: Math.round(small * 1.2), color: c.onFieldMuted }}>
+        <Text allowFontScaling={false} {...fixedSize} style={{ fontFamily: fonts.display, fontSize: small, lineHeight: Math.round(small * 1.2), color: c.onFieldMuted }}>
           {HERO.lines[0]}
         </Text>
       </MaskLine>
       <MaskLine delay={500} h={Math.round(big * 1.08)}>
-        <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonts.display, fontSize: big, lineHeight: Math.round(big * 1.08), letterSpacing: -big * 0.025, color: c.onField }}>
+        <Text allowFontScaling={false} {...fixedSize} numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonts.display, fontSize: big, lineHeight: Math.round(big * 1.08), letterSpacing: -big * 0.025, color: c.onField }}>
           {HERO.lines[1]}
         </Text>
       </MaskLine>
       <MaskLine delay={640} h={Math.round(big * 1.12)}>
-        <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonts.display, fontSize: big, lineHeight: Math.round(big * 1.12), letterSpacing: -big * 0.025, color: c.onField }}>
+        <Text allowFontScaling={false} {...fixedSize} numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonts.display, fontSize: big, lineHeight: Math.round(big * 1.12), letterSpacing: -big * 0.025, color: c.onField }}>
           {HERO.lines[2]}
         </Text>
       </MaskLine>
@@ -411,7 +411,7 @@ function Initials({ text, size = 44 }: { text: string; size?: number }) {
   const a = c.areas.learn;
   return (
     <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: a.wash, alignItems: "center", justifyContent: "center" }}>
-      <Text allowFontScaling={false} style={{ fontFamily: fonts.bold, fontSize: Math.round(size * 0.34), color: a.deep }}>
+      <Text allowFontScaling={false} {...fixedSize} style={{ fontFamily: fonts.bold, fontSize: Math.round(size * 0.34), color: a.deep }}>
         {text}
       </Text>
     </View>

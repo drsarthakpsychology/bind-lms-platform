@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Chips, Label, Layer, SwitchRow, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { BackBar, OwnHeader } from "@/lab/shell";
-import { curves, GrowIn } from "@/motion";
+import { curves, dur, GrowIn } from "@/motion";
 import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
 import { PATTERNS, phaseAt, type PatternId } from "./data";
 
@@ -86,7 +86,7 @@ export function BreathingScreen() {
   React.useEffect(() => {
     if (state !== "running") {
       cancelAnimation(p);
-      p.set(reduce ? REST : withTiming(REST, { duration: 900, easing: curves.out }));
+      p.set(reduce ? REST : withTiming(REST, { duration: dur.rest, easing: curves.out }));
       return;
     }
     if (ticks && !reduce) haptic.select();

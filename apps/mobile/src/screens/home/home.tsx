@@ -319,6 +319,9 @@ export function HomeView({ data }: { data: HomeData }) {
   const NextIcon = next ? (UP_ICON[next.kind as keyof typeof UP_ICON] ?? Play) : Play;
   // Notes live on the Study tab, which accounts without modules do not have.
   const study = hasStudy(useMe().data);
+  // One lime thing at a time: when the now pill on the field already offers the scan, the Scan pebble steps back.
+  const clinic = useClinicToday().data;
+  const scanOnField = !!clinic?.sessions.some((s) => s.status !== "cancelled" && s.mine && (s.mine.state === "open" || s.mine.state === "in"));
   return (
     <>
       <Enter i={0}>
@@ -329,7 +332,7 @@ export function HomeView({ data }: { data: HomeData }) {
           <Label>Quick</Label>
           <Pebbles
             items={[
-              { label: "Scan", icon: QrCode, live: true, onPress: () => go("/clinic/scan"), testID: "quick-scan" },
+              { label: "Scan", icon: QrCode, live: !scanOnField, onPress: () => go("/clinic/scan"), testID: "quick-scan" },
               { label: "Medicines", icon: Pill, onPress: () => go("/medicines"), testID: "quick-medicines" },
               ...(study ? [{ label: "Notes", icon: NotebookText, onPress: () => router.push(STUDY_NOTES), testID: "quick-notes" }] : []),
               { label: "Leave", icon: CalendarOff, onPress: () => go("/clinic/leave"), testID: "quick-leave" },

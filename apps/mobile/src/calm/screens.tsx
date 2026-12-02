@@ -5,11 +5,11 @@ import { useWindowDimensions, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Button, Field, Label, Layer, pebbleShape, QuietEmpty, Row, RowList, Stone, T } from "@/ds";
+import { Button, Field, Label, Layer, pebbleShape, QuietEmpty, Row, RowList, Stone, T, useBigText } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
 import { BackBar, EntryCard, IconPatch, leave, OwnHeader, Page, PlayShell, type IconType } from "@/lab/shell";
-import { curves, Enter, GrowIn, Press, Swap } from "@/motion";
+import { curves, dur, Enter, GrowIn, Press, Swap } from "@/motion";
 import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
 import { BreathingScreen, BreathPebble } from "./breath";
 import { CALM_TOOLS, CRISIS, MUSCLE_GROUPS, RELEASE_SECS, SENSES, TENSE_SECS, type CalmId } from "./data";
@@ -30,15 +30,17 @@ export function HelpLine({ urgent }: { urgent?: boolean }) {
 export function CalmHomeScreen() {
   const c = useTheme();
   const first = CALM_TOOLS[0]!;
+  // Large text: the pebble sits over the words, so "Guided breathing" keeps the card's width.
+  const big = useBigText();
   return (
     <Page testID="calm-home" home="/home" title="Calm" lead="Short exercises for a hard moment. Nothing is saved." area="me">
       <Enter i={0}>
         <Stone testID="calm-breathing-card" accessibilityLabel={`${first.title}. ${first.minutes}`} grow={() => router.push("/calm/breathing")} pad={space[5]}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}>
+          <View style={{ flexDirection: big ? "column" : "row", alignItems: big ? "flex-start" : "center", gap: space[4] }}>
             <View style={[{ width: 76, height: 76, backgroundColor: c.lime, alignItems: "center", justifyContent: "center" }, pebbleShape(2), { borderTopLeftRadius: 36, borderTopRightRadius: 41, borderBottomRightRadius: 35, borderBottomLeftRadius: 40 }]}>
               <Wind size={28} color={c.onLime} strokeWidth={1.9} />
             </View>
-            <View style={{ flex: 1, minWidth: 0, gap: space[1] }}>
+            <View style={big ? { alignSelf: "stretch", gap: space[1] } : { flex: 1, minWidth: 0, gap: space[1] }}>
               <T v="h2">{first.title}</T>
               <T v="small" tone="muted">
                 {first.text}
@@ -179,11 +181,11 @@ export function MusclesScreen() {
   const [name, how] = MUSCLE_GROUPS[g]!;
   React.useEffect(() => {
     if (reduce) return;
-    if (state !== "running") p.set(withTiming(0.3, { duration: 600, easing: curves.out }));
+    if (state !== "running") p.set(withTiming(0.3, { duration: dur.calm, easing: curves.out }));
     // Tense: the pebble tightens quickly. Release: it opens slowly for the whole fifteen seconds.
     else if (tense) {
       haptic.select();
-      p.set(withTiming(0, { duration: 900, easing: curves.out }));
+      p.set(withTiming(0, { duration: dur.rest, easing: curves.out }));
     } else p.set(withTiming(1, { duration: RELEASE_SECS * 1000, easing: Easing.out(Easing.quad) }));
   }, [state, tense, g, reduce, p]);
   const left = tense ? TENSE_SECS - within : per - within;
@@ -233,7 +235,7 @@ function FloatAway({ text }: { text: string }) {
   const reduce = useReducedMotion();
   const v = useSharedValue(0);
   React.useEffect(() => {
-    v.set(withDelay(500, withTiming(1, { duration: reduce ? 400 : 2600, easing: Easing.out(Easing.quad) })));
+    v.set(withDelay(2 * dur.enter, withTiming(1, { duration: reduce ? 2 * dur.state : dur.drift, easing: curves.out })));
   }, [reduce, v]);
   const style = useAnimatedStyle(() => ({ opacity: 1 - v.value, transform: [{ translateY: reduce ? 0 : -70 * v.value }, { scale: 1 - 0.12 * v.value }] }));
   return (

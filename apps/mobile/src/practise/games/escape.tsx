@@ -1,19 +1,20 @@
 import { useLocalSearchParams } from "expo-router";
-import { ArrowDown, ArrowUp, Check, Check as CheckIcon, Minus, Play, Plus, X as XIcon } from "lucide-react-native";
+import { ArrowDown, ArrowUp, Check as CheckIcon, Minus, Play, Plus, X as XIcon } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
-import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { Button, QuietEmpty, RowList, Section, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Swap } from "@/motion";
-import { fonts, layout, motion, space, useTheme } from "@/theme";
+import { presets, Swap } from "@/motion";
+import { fonts, layout, space, useTheme } from "@/theme";
 import { play, saveCase, useMove, useTool } from "../api";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudBar, HudLine, HudWord, MoveError, StartScreen, StepStrip, Verdict } from "../frame";
-import { Story, Tile, AnswerRow } from "../parts";
+import { Story, Tile, TileTick, AnswerRow } from "../parts";
 import { useReactions } from "../reactions";
+import { say } from "../say";
 import { ESC_PENALTY_S, ESC_STAGE, TEAM_LIMITS, type EscDoor, type EscResult, type EscRoomCard, type EscTeamView, type RaceRow, type TeamJoin, type TeamListItem } from "../types";
-import { Members, TeamCode, TeamsBlock, usePoll } from "./team";
+import { Members, PollDown, TeamCode, TeamsBlock, usePoll } from "./team";
 
 const HOW = ["One patient's case, behind a row of locked doors. Each door is one step: mental state, diagnosis, risk, plan.", "Answer to open the door. A wrong answer adds 20 seconds to your time.", "After two wrong tries a hint appears.", "Your place is saved. Leave and carry on later."];
 
@@ -172,7 +173,7 @@ export function EscapeGame() {
         </Story>
       ) : null}
       {opened && last ? (
-        <Animated.View entering={reduce ? undefined : FadeIn.duration(motion.state)} style={{ gap: space[3] }}>
+        <Animated.View entering={reduce ? undefined : presets.fadeState()} style={{ gap: space[3] }}>
           <Verdict right title="The door opens" why={`${last.why}\n\n${last.unlock}`} seed={st.stage} />
         </Animated.View>
       ) : v.door ? (
@@ -195,10 +196,13 @@ export function EscapeGame() {
 /** One door: pick one, tick all, put in order, or a number. */
 function Door({ door, disabled, onSubmit }: { door: EscDoor; disabled: boolean; onSubmit: (raw: string) => void }) {
   const c = useTheme();
+  const reduce = useReducedMotion();
+  const [sent, setSent] = React.useState<number | null>(null);
   const [multi, setMulti] = React.useState<number[]>([]);
   const [order, setOrder] = React.useState<number[]>(() => (door.kind === "order" ? door.items.map((_, i) => i) : []));
   const [num, setNum] = React.useState(door.kind === "number" ? Math.round((door.min + door.max) / 2) : 0);
-  if (door.kind === "pick") return <View style={{ gap: space[3] }}>{door.options.map((o, j) => <AnswerRow key={j} index={j} text={o} disabled={disabled} testID={`escape-option-${j}`} onPress={() => onSubmit(String(j))} />)}</View>;
+  // The tapped answer turns ink at once and stays so while the server tries the door.
+  if (door.kind === "pick") return <View style={{ gap: space[3] }}>{door.options.map((o, j) => <AnswerRow key={j} index={j} text={o} disabled={disabled} state={disabled && sent === j ? "picked" : "idle"} testID={`escape-option-${j}`} onPress={() => { setSent(j); onSubmit(String(j)); }} />)}</View>;
   if (door.kind === "multi")
     return (
       <View style={{ gap: space[3] }}>
@@ -207,10 +211,7 @@ function Door({ door, disabled, onSubmit }: { door: EscDoor; disabled: boolean; 
         </T>
         {door.options.map((o, j) => (
           <Tile key={j} testID={`escape-tick-${j}`} state={multi.includes(j) ? "on" : "idle"} disabled={disabled} accessibilityLabel={`${o}${multi.includes(j) ? ", ticked" : ""}`} onPress={() => setMulti((m) => (m.includes(j) ? m.filter((x) => x !== j) : [...m, j]))}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
-              <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: c.ink, backgroundColor: multi.includes(j) ? c.ink : "transparent", alignItems: "center", justifyContent: "center" }}>{multi.includes(j) ? <Check size={14} color={c.bg} strokeWidth={3} /> : null}</View>
-              <T style={{ flex: 1 }}>{o}</T>
-            </View>
+            <TileTick ticked={multi.includes(j)} text={o} />
           </Tile>
         ))}
         <Button label="Try this door" disabled={disabled || !multi.length} onPress={() => onSubmit([...multi].sort((a, b) => a - b).join(","))} testID="escape-submit" />
@@ -224,6 +225,8 @@ function Door({ door, disabled, onSubmit }: { door: EscDoor; disabled: boolean; 
       const next = [...order];
       [next[k], next[j]] = [next[j]!, next[k]!];
       setOrder(next);
+      // The row has moved under the finger: say where it is now.
+      say(`${door.items[order[k]!]}, now number ${j + 1} of ${order.length}`);
     };
     return (
       <View style={{ gap: space[2] }}>
@@ -231,7 +234,8 @@ function Door({ door, disabled, onSubmit }: { door: EscDoor; disabled: boolean; 
           Put them in order, first at the top.
         </T>
         {order.map((pos, k) => (
-          <View key={pos} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: layout.row, paddingLeft: space[4], borderRadius: layout.radius, backgroundColor: c.card }}>
+          // The rows glide past each other when one moves (the kit's row slide).
+          <Animated.View key={pos} layout={reduce ? undefined : presets.layout()} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: layout.row, paddingLeft: space[4], borderRadius: layout.radius, backgroundColor: c.card }}>
             <T v="score" style={{ width: 18 }} num>
               {k + 1}
             </T>
@@ -242,7 +246,7 @@ function Door({ door, disabled, onSubmit }: { door: EscDoor; disabled: boolean; 
             <Pressable accessibilityRole="button" accessibilityLabel={`Move ${door.items[pos]} down`} disabled={k === order.length - 1} onPress={() => move(k, 1)} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center", opacity: k === order.length - 1 ? 0.3 : 1 }}>
               <ArrowDown size={20} color={c.ink} />
             </Pressable>
-          </View>
+          </Animated.View>
         ))}
         <Button label="Try this order" disabled={disabled} onPress={() => onSubmit(order.join(","))} testID="escape-submit" style={{ marginTop: space[2] }} />
       </View>
@@ -340,7 +344,7 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
     setView(v);
   };
   const live = !view || view.status !== "done";
-  usePoll(live, 2000, () => play<EscTeamView | null>("escape", "view", teamId), apply);
+  const poll = usePoll(live, 2000, () => play<EscTeamView | null>("escape", "view", teamId), apply);
   React.useEffect(() => {
     if (!view || view.status !== "playing") return;
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -354,7 +358,16 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
       </GameFrame>
     );
   }
-  if (!view) return <FrameLoading title="Escape Room" />;
+  if (!view) {
+    // The team never arrived and the line is down: a way back, not a skeleton for ever.
+    if (poll.down)
+      return (
+        <GameFrame title="Escape Room" testID="escape-team-offline">
+          <QuietEmpty title="The team didn't load" body="Check your internet. It keeps trying while this is open." action={{ label: "Back to the rooms", onPress: onExit }} />
+        </GameFrame>
+      );
+    return <FrameLoading title="Escape Room" />;
+  }
   const room = view.view;
   const st = view.state;
   const start = view.startedAt ? Date.parse(view.startedAt) : 0;
@@ -425,8 +438,9 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
   return (
     <GameFrame testID="escape-team" title={room.title} howTo={HOW} hud={hud} confirmLeave saves thumb={openedDoor ? <Button label={st.done ? "Out!" : "Next door"} onPress={() => setFeedback(null)} testID="escape-next" /> : undefined}>
       {header}
+      <PollDown down={poll.down} />
       {openedDoor ? (
-        <Animated.View entering={reduce ? undefined : FadeIn.duration(motion.state)} style={{ gap: space[3] }}>
+        <Animated.View entering={reduce ? undefined : presets.fadeState()} style={{ gap: space[3] }}>
           <Verdict right title={feedback?.by && feedback.by !== "You" ? `${feedback.by} opened the door` : "The door opens"} why={`${openedDoor.why}\n\n${openedDoor.unlock}`} seed={stage} />
         </Animated.View>
       ) : room.door ? (

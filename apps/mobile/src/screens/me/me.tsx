@@ -7,7 +7,7 @@ import type { Journey, Progress } from "@/api/contract";
 import { useJourney } from "@/api/learn";
 import { go } from "@/api/prefetch";
 import { useAchievements, useMe, useProgress } from "@/api/queries";
-import { FieldCard, Label, pebbleShape, ProgressLine, Row, Screen, Skeleton, Stone, T } from "@/ds";
+import { FieldCard, Label, pebbleShape, ProgressLine, Row, Screen, Skeleton, Stone, T, useBigText } from "@/ds";
 import { Enter, Press, ProgressRing, RollingNumber } from "@/motion";
 import { TabTop } from "@/nav/top";
 import { space, useTheme } from "@/theme";
@@ -33,9 +33,9 @@ export function overallPct(p: Progress): number {
   return total ? Math.round((done / total) * 100) : 0;
 }
 
-function Number3({ value, of, label }: { value: number; of?: number; label: string }) {
+function Number3({ value, of, label, big }: { value: number; of?: number; label: string; /** Large text: two a row. */ big?: boolean }) {
   return (
-    <View accessible accessibilityLabel={of !== undefined ? `${label}: ${value} of ${of}` : `${label}: ${value}`} style={{ flex: 1, minWidth: 0 }}>
+    <View accessible accessibilityLabel={of !== undefined ? `${label}: ${value} of ${of}` : `${label}: ${value}`} style={big ? { flexBasis: "45%", flexGrow: 1 } : { flex: 1, minWidth: 0 }}>
       <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
         <RollingNumber v="h2" value={value} />
         {of !== undefined ? (
@@ -44,7 +44,7 @@ function Number3({ value, of, label }: { value: number; of?: number; label: stri
           </T>
         ) : null}
       </View>
-      <T v="caption" tone="muted" numberOfLines={1}>
+      <T v="caption" tone="muted" numberOfLines={big ? undefined : 2}>
         {label}
       </T>
     </View>
@@ -56,25 +56,27 @@ function Doing({ p, lecturesOnly }: { p: Progress; lecturesOnly: boolean }) {
   const c = useTheme();
   const lect = p.lectures.reduce((a, l) => ({ done: a.done + l.completed, total: a.total + l.total }), { done: 0, total: 0 });
   const pct = overallPct(p);
+  const big = useBigText();
   return (
     <Stone grow={() => go("/progress")} testID="me-progress" accessibilityLabel={`How you are doing: ${pct} percent of the course done. Open your progress`} pad={space[5]}>
       <View style={{ gap: space[4] }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}>
+        {/* Large text: the ring sits over the words so they keep the stone's width. */}
+        <View style={{ flexDirection: big ? "column" : "row", alignItems: big ? "flex-start" : "center", gap: space[4] }}>
           <ProgressRing pct={pct} size={76} stroke={7} delay={150} label={`${pct} percent of the course done`}>
             <RollingNumber v="h2" value={pct} suffix="%" />
           </ProgressRing>
-          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <View style={big ? { alignSelf: "stretch", gap: 2 } : { flex: 1, minWidth: 0, gap: 2 }}>
             <T v="h2">{pct >= 100 ? "Course finished" : pct > 0 ? "You are on your way" : "Ready when you are"}</T>
             <T v="small" tone="muted">
               {pct > 0 ? "Of the whole course, lectures and reading together" : "Your first lecture starts the ring"}
             </T>
           </View>
-          <ArrowRight size={20} color={c.muted} />
+          {big ? null : <ArrowRight size={20} color={c.muted} />}
         </View>
-        <View testID="me-summary" style={{ flexDirection: "row", gap: space[3] }}>
-          {lect.total ? <Number3 value={lect.done} of={lect.total} label="Lectures" /> : null}
-          {!lecturesOnly && p.study ? <Number3 value={p.study.modulesDone} of={p.study.modulesTotal} label="Modules" /> : null}
-          {!lecturesOnly && p.study ? <Number3 value={p.study.streak} label={p.study.streak === 1 ? "Day in a row" : "Days in a row"} /> : null}
+        <View testID="me-summary" style={{ flexDirection: "row", flexWrap: big ? "wrap" : "nowrap", gap: space[3] }}>
+          {lect.total ? <Number3 big={big} value={lect.done} of={lect.total} label="Lectures" /> : null}
+          {!lecturesOnly && p.study ? <Number3 big={big} value={p.study.modulesDone} of={p.study.modulesTotal} label="Modules" /> : null}
+          {!lecturesOnly && p.study ? <Number3 big={big} value={p.study.streak} label={p.study.streak === 1 ? "Day in a row" : "Days in a row"} /> : null}
         </View>
       </View>
     </Stone>

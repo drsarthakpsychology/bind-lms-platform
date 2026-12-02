@@ -116,9 +116,10 @@ export function Sheet({ open, onClose, title, children, testID }: { open: boolea
           <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={{ flex: 1 }} />
         </Animated.View>
         <GestureDetector gesture={bodyPan}>
-          <Animated.View testID={testID} onLayout={onLayout} accessibilityViewIsModal accessibilityLabel={title} style={[{ maxHeight: "85%", width: "100%", maxWidth: 640, alignSelf: "center", backgroundColor: c.raised, borderTopLeftRadius: 20, borderTopRightRadius: 20 }, panel]}>
+          <Animated.View testID={testID} onLayout={onLayout} accessibilityViewIsModal accessibilityLabel={title} onAccessibilityEscape={onClose} style={[{ maxHeight: "85%", width: "100%", maxWidth: 640, alignSelf: "center", backgroundColor: c.raised, borderTopLeftRadius: 20, borderTopRightRadius: 20 }, panel]}>
             <GestureDetector gesture={grabPan}>
-              <View style={{ alignItems: "center", paddingTop: space[2], paddingBottom: space[3] }} accessibilityLabel="Drag down to close">
+              {/* For a screen reader the grabber is a Close button (the scrim behind is hidden from it while the sheet is modal). */}
+              <View testID={testID ? `${testID}-close` : undefined} accessible accessibilityRole="button" accessibilityLabel={title ? `Close ${title}` : "Close"} accessibilityActions={[{ name: "activate" }]} onAccessibilityAction={(e) => (e.nativeEvent.actionName === "activate" ? onClose() : undefined)} onAccessibilityTap={onClose} style={{ alignItems: "center", paddingTop: space[2], paddingBottom: space[3] }}>
                 <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: c.fieldLine }} />
               </View>
             </GestureDetector>

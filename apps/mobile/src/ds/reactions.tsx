@@ -10,7 +10,7 @@ import { GOOD_MOODS, moodForScore, type Mood } from "@/lib/reactions/stickers";
 import { decide, newRun, type AnswerCtx, type Run } from "@/lib/reactions/trigger";
 import { settingsStore, updateSettings } from "@/lib/settings";
 import { createStore } from "@/lib/store";
-import { curves } from "@/motion";
+import { curves, dur } from "@/motion";
 import { useTheme } from "@/theme";
 import { T } from "./text";
 
@@ -150,7 +150,7 @@ export function ReactionLayer({ above }: { above?: number }) {
 }
 
 const STICKER_H = 96;
-const EXIT_MS = 180;
+const EXIT_MS = dur.exit;
 
 function Popup({ r, bottom }: { r: Shown; bottom: number }) {
   const c = useTheme();
@@ -172,8 +172,8 @@ function Popup({ r, bottom }: { r: Shown; bottom: number }) {
   }, [out, gone]);
 
   React.useEffect(() => {
-    art.set(withTiming(1, { duration: reduce ? 200 : 380, easing: curves.out }));
-    bub.set(reduce ? withTiming(1, { duration: 200 }) : withDelay(150, withTiming(1, { duration: 260, easing: curves.out })));
+    art.set(withTiming(1, { duration: reduce ? dur.state : dur.reflow, easing: curves.out }));
+    bub.set(reduce ? withTiming(1, { duration: dur.state }) : withDelay(150, withTiming(1, { duration: dur.enter, easing: curves.out })));
     const t = setTimeout(leave, SHOW_MS);
     return () => clearTimeout(t);
   }, [art, bub, reduce, leave]);

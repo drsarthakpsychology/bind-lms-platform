@@ -24,8 +24,9 @@ export const normaliseCode = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g
  * Poll `load` every `ms` while `on` and the app is in front; once at once.
  * The result is handed to `apply` from the timer, never during render.
  */
-export function usePoll<T>(on: boolean, ms: number, load: () => Promise<T>, apply: (v: T) => void) {
+export function usePoll<T>(on: boolean, ms: number, load: () => Promise<T>, apply: (v: T) => void): { /** Two or more polls in a row have failed: the line is down, the view on screen may be old. */ down: boolean } {
   const ref = React.useRef({ load, apply });
+  const [down, setDown] = React.useState(false);
   React.useEffect(() => {
     ref.current = { load, apply };
   });
@@ -33,13 +34,22 @@ export function usePoll<T>(on: boolean, ms: number, load: () => Promise<T>, appl
     if (!on) return;
     let alive = true;
     let busy = false;
+    let misses = 0;
     const tick = () => {
       if (busy || AppState.currentState === "background") return;
       busy = true;
       ref.current
         .load()
-        .then((v) => alive && ref.current.apply(v))
-        .catch(() => undefined)
+        .then((v) => {
+          if (!alive) return;
+          misses = 0;
+          setDown(false);
+          ref.current.apply(v);
+        })
+        .catch(() => {
+          misses += 1;
+          if (alive && misses >= 2) setDown(true);
+        })
         .finally(() => {
           busy = false;
         });
@@ -54,6 +64,17 @@ export function usePoll<T>(on: boolean, ms: number, load: () => Promise<T>, appl
       sub.remove();
     };
   }, [on, ms]);
+  return { down };
+}
+
+/** A team screen whose view has stopped arriving: said once, quietly, above the play area. */
+export function PollDown({ down }: { down: boolean }) {
+  if (!down) return null;
+  return (
+    <T v="small" tone="muted" accessibilityLiveRegion="polite" testID="team-down">
+      Connection lost. This may be out of date. Trying again.
+    </T>
+  );
 }
 
 /** The team's name and its code, big, with Share. The code stamps in the first time. */
@@ -88,7 +109,7 @@ export function Members({ members, max }: { members: MemberLine[]; max: number }
   const reduce = useReducedMotion();
   return (
     <View style={{ gap: space[2] }} testID="team-members">
-      <T v="caption" tone="muted" num>{`TEAM ${members.length}/${max}`}</T>
+      <T v="caption" tone="muted" num>{`Team, ${members.length} of ${max}`}</T>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
         {members.map((m, i) => (
           <Animated.View key={`${m.name}-${i}`} entering={reduce ? undefined : presets.pop(i * 40)} layout={reduce ? undefined : presets.layout()} accessible accessibilityLabel={`${m.name}${m.me ? ", you" : ""}${m.done === undefined ? "" : m.done ? `, ${m.doneWord ?? "done"}` : `, ${m.waitWord ?? "waiting"}`}`} style={{ flexDirection: "row", alignItems: "center", gap: space[1], minHeight: 32, paddingHorizontal: space[3], borderRadius: 16, borderWidth: 1.5, borderColor: m.me ? c.ink : c.cardLine, backgroundColor: m.done ? c.successBg : c.card }}>

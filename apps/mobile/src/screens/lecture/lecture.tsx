@@ -11,7 +11,7 @@ import { messageOf } from "@/api/errors";
 import { outbox } from "@/api/outbox";
 import { keys, useLecture } from "@/api/queries";
 import { api } from "@/auth";
-import { Button, Field, Label, QuietEmpty, Sheet, Skeleton, StillTrying, Stone, T, TabRow } from "@/ds";
+import { Button, Field, Label, OfflineLine, QuietEmpty, Sheet, Skeleton, StillTrying, Stone, T, TabRow } from "@/ds";
 import { layerShadow } from "@/ds/layers";
 import { toast } from "@/ds/toast";
 import { streakMoment } from "@/moments/host";
@@ -342,6 +342,7 @@ export function LectureScreen() {
 
       {/* The layer rises under the video. Kept mounted (a half-written answer survives), just out of the way in full screen. */}
       <View style={[{ flex: 1, display: fs.full ? "none" : "flex", marginTop: space[2], backgroundColor: c.bg, borderTopLeftRadius: layout.radiusLayer, borderTopRightRadius: layout.radiusLayer, overflow: "hidden" }, layerShadow(c)]}>
+      <OfflineLine />
       {l && gate.phase === "content" ? (
         <Reveal style={{ flex: 1 }}>
           <ScrollView ref={scroller} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: layout.gutter, paddingTop: space[5], paddingBottom: space[7], gap: space[4], width: "100%", maxWidth: layout.readingWidth + layout.gutter * 2, alignSelf: "center" }}>
@@ -401,7 +402,7 @@ export function LectureScreen() {
             ) : !watched || done ? (
               // The button's face turns into a drawn tick and "Watched" in place (same size, no jump).
               <Swap k={done ? "watched" : "mark"}>
-                {done ? <WatchedFace /> : <Button label={blockedByAssignment ? "Hand in the assignment first" : "Mark as watched"} disabled={blockedByAssignment} busy={busy} onPress={() => void complete(l)} testID="lecture-complete" />}
+                {done ? <WatchedFace /> : <Button label={blockedByAssignment ? "Hand in the assignment first" : "Mark as watched"} disabled={blockedByAssignment} busy={busy} needsServer onPress={() => void complete(l)} testID="lecture-complete" />}
               </Swap>
             ) : l.next ? (
               <Button label={`Next: ${l.next.title}`} icon={<ArrowRight size={20} color={c.onPrimary} />} onPress={() => go(l.next!.id)} testID="lecture-next-primary" />

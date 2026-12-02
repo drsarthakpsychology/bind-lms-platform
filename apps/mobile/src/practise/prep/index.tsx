@@ -116,7 +116,7 @@ export function PrepSubject() {
   const q = useRead<PrepSubjectDetail>(`/prep/subjects/${enc(subject)}`);
   const d = q.data;
   return (
-    <Screen testID="prep-subject" area="practise" title={d?.title ?? " "} lead={d ? statLine(d.stats) : undefined}>
+    <Screen testID="prep-subject" area="practise" title={d?.title ?? " "} lead={d ? statLine(d.stats) : undefined} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       {(q.isError && q.data === undefined) ? (
         <QuietEmpty testID="load-error" title="That didn't load" body={loadLine(q.error)} action={{ label: "Try again", onPress: () => void q.refetch() }} />
       ) : !d ? (

@@ -8,7 +8,7 @@
 import { Check as CheckIcon, Search, X } from "lucide-react-native";
 import * as React from "react";
 import { AccessibilityInfo, Animated as RNAnimated, PanResponder, Pressable, ScrollView, TextInput, View, type StyleProp, type ViewStyle } from "react-native";
-import Reanimated, { FadeIn, useReducedMotion } from "react-native-reanimated";
+import Reanimated, { useReducedMotion } from "react-native-reanimated";
 
 import type { UseQueryResult } from "@tanstack/react-query";
 
@@ -16,7 +16,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { Button, Field, Sheet, TabRow, T } from "@/ds";
 import { PlainLoaded as DsLoaded } from "./ui";
-import { Swap, usePressScale } from "@/motion";
+import { presets, Swap, usePressScale } from "@/motion";
 import { haptic } from "@/lib/haptics";
 import { layout, space, type as scale, useTheme, type Palette } from "@/theme";
 import type { Tone } from "./format";
@@ -265,7 +265,7 @@ export function OptionRow({ label, meta, on, onPress, testID }: { label: string;
     <Pressable
       testID={testID}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
+      accessibilityState={{ selected: on, checked: on }}
       accessibilityLabel={meta ? `${label}. ${meta}` : label}
       onPress={() => {
         haptic.select();
@@ -516,7 +516,7 @@ function Chip({ on, name, count, onPress, testID }: { on: boolean; name: string;
     <Pressable
       testID={testID}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
+      accessibilityState={{ selected: on, checked: on }}
       accessibilityLabel={count !== undefined ? `${name}, ${count}` : name}
       onPressIn={() => to(0.94)}
       onPressOut={() => to(1)}
@@ -527,7 +527,7 @@ function Chip({ on, name, count, onPress, testID }: { on: boolean; name: string;
     >
       <RNAnimated.View style={{ transform: [{ scale }], minHeight: 36, paddingHorizontal: space[3], flexDirection: "row", alignItems: "center", gap: space[1], borderRadius: 18, borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }}>
         {on ? (
-          <Reanimated.View entering={reduce ? undefined : FadeIn.duration(160)}>
+          <Reanimated.View entering={reduce ? undefined : presets.fadeState()}>
             <CheckIcon size={14} color={c.bg} strokeWidth={3} />
           </Reanimated.View>
         ) : null}

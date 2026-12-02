@@ -1,11 +1,11 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { ArrowLeftRight, Plus } from "lucide-react-native";
+import { ArrowLeftRight, ArrowUpDown, Plus } from "lucide-react-native";
 import * as React from "react";
 import { useWindowDimensions, View } from "react-native";
 
-import { Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, Sheet, StillTrying, T } from "@/ds";
+import { Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, Sheet, StillTrying, T, CAPS, useBigText } from "@/ds";
 import { Enter, Press } from "@/motion";
-import { layout, space, useTheme } from "@/theme";
+import { layout, space, type as scale, useTheme } from "@/theme";
 import { QuietError, SearchField } from "./kit";
 import { useMedicineList, useMedicinePage } from "./list";
 import { ClassMark } from "./marks";
@@ -70,11 +70,17 @@ function MedPicker({ open, onClose, onPick, title, not }: { open: boolean; onClo
 }
 
 /** One side of the pair at the top: the medicine, or an empty place to choose one. */
-function Slot({ side, which, onChange }: { side: Side | null; which: "a" | "b"; onChange: () => void }) {
+function Slot({ side, which, onChange, stacked }: { side: Side | null; which: "a" | "b"; onChange: () => void; /** One under the other (large text): the name has the full width. */ stacked?: boolean }) {
   const c = useTheme();
   const word = which === "a" ? "First" : "Second";
+  // Side by side a long name (Escitalopram, Desvenlafaxine) is wider than its half: it steps down in size to stay one word, never broken in the middle.
+  const [room, setRoom] = React.useState(0);
+  const grow = Math.min(useWindowDimensions().fontScale || 1, CAPS.body);
+  const name = side?.med.name ?? "";
+  const longest = Math.max(1, ...name.split(/\s+/).map((w) => w.length));
+  const fit = !stacked && room > 0 ? Math.max(13, Math.min(scale.h3.fontSize, Math.floor(room / (longest * 0.66 * grow)))) : scale.h3.fontSize;
   return (
-    <Press testID={`compare-slot-${which}`} accessibilityRole="button" accessibilityLabel={side ? `${side.med.name}. Change the ${word.toLowerCase()} medicine` : `Choose the ${word.toLowerCase()} medicine`} onPress={onChange} style={{ flex: 1, alignSelf: "stretch" }} scale={0.97} innerStyle={{ flexGrow: 1, minHeight: 112, padding: space[4], gap: space[1], justifyContent: "space-between", borderRadius: layout.radiusLg, backgroundColor: side ? c.card : "transparent", borderWidth: side ? 0 : 1.5, borderColor: c.card }}>
+    <Press testID={`compare-slot-${which}`} accessibilityRole="button" accessibilityLabel={side ? `${side.med.name}. Change the ${word.toLowerCase()} medicine` : `Choose the ${word.toLowerCase()} medicine`} onPress={onChange} style={{ flex: stacked ? undefined : 1, alignSelf: "stretch" }} scale={0.97} innerStyle={{ flexGrow: 1, minHeight: stacked ? 0 : 112, paddingVertical: space[4], paddingHorizontal: stacked ? space[4] : space[3], gap: space[1], justifyContent: "space-between", borderRadius: layout.radiusLg, backgroundColor: side ? c.card : "transparent", borderWidth: side ? 0 : 1.5, borderColor: c.card }}>
       {side ? (
         <>
           <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
@@ -83,7 +89,9 @@ function Slot({ side, which, onChange }: { side: Side | null; which: "a" | "b"; 
               {side.med.cls}
             </T>
           </View>
-          <T v="h3">{side.med.name}</T>
+          <T v="h3" onLayout={(e) => setRoom(Math.round(e.nativeEvent.layout.width))} style={fit !== scale.h3.fontSize ? { fontSize: fit, lineHeight: fit + 6 } : null}>
+            {side.med.name}
+          </T>
           <T v="caption" tone="link">
             Change
           </T>
@@ -123,17 +131,22 @@ export function CompareScreen() {
   const sb = side(qb.data);
   const both = sa && sb ? [sa, sb] : null;
   const rows = both ? both.map(rowsOf) : null;
-  const two = width > 360;
+  const big = useBigText();
+  const two = width > 360 && !big;
+  // Large text, or a name too long for half the width even at 13px: the two sides go one under the other, so each name has the full width.
+  const half = (Math.min(width, layout.readingWidth) - layout.gutter * 2 - space[2] * 2 - 48) / 2 - space[3] * 2;
+  const longWord = Math.max(1, ...[sa, sb].flatMap((x) => (x ? x.med.name.split(/\s+/).map((w) => w.length) : [])));
+  const stacked = big || longWord * 0.66 * 13 > half;
   const set = (next: { a?: string; b?: string }) => router.setParams({ a: next.a ?? a, b: next.b ?? b });
   return (
     <Screen area="library" testID="compare" title="Compare" lead={both ? `${both[0]!.med.name} and ${both[1]!.med.name}` : "Two medicines, side by side"} gap={space[5]}>
       <Stack.Screen options={{ title: "" }} />
-      <View style={{ flexDirection: "row", alignItems: "stretch", gap: space[2] }}>
-        <Slot side={sa} which="a" onChange={() => setPicking("a")} />
-        <Press testID="compare-swap" style={{ alignSelf: "center" }} accessibilityRole="button" accessibilityLabel="Swap the two sides" disabled={!a || !b} onPress={() => set({ a: b, b: a })} squish scale={0.9} hitSlop={4} innerStyle={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: c.card, opacity: a && b ? 1 : 0.5 }}>
-          <ArrowLeftRight size={18} color={c.ink} />
+      <View style={{ flexDirection: stacked ? "column" : "row", alignItems: "stretch", gap: space[2] }}>
+        <Slot side={sa} which="a" stacked={stacked} onChange={() => setPicking("a")} />
+        <Press testID="compare-swap" style={{ alignSelf: "center" }} accessibilityRole="button" accessibilityLabel="Swap the two sides" disabled={!a || !b} onPress={() => set({ a: b, b: a })} squish scale={0.9} hitSlop={4} innerStyle={{ width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: c.card, opacity: a && b ? 1 : 0.5 }}>
+          {stacked ? <ArrowUpDown size={18} color={c.ink} /> : <ArrowLeftRight size={18} color={c.ink} />}
         </Press>
-        <Slot side={sb} which="b" onChange={() => setPicking("b")} />
+        <Slot side={sb} which="b" stacked={stacked} onChange={() => setPicking("b")} />
       </View>
       {failed ? (
         <QuietError

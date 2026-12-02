@@ -183,7 +183,7 @@ const casefile = {
 /* ---------------------------------------------------------- case progress */
 const cases = {
   progress(t: unknown): P.ProgressSnapshot {
-    if (t === "ward") return { owner: "mock", rows: wardSaved().map((item) => ({ item, state: { step: "saved" }, at: Date.now() })) };
+    if (t === "ward") return { owner: "mock", rows: wardSaved().map(([item]) => ({ item, state: { step: "saved" }, at: Date.now() })) };
     if (t === "escape") return { owner: "mock", rows: escapeSaved().map(([item, token]) => ({ item, state: { token }, at: Date.now() })) };
     const rows = [...started.entries()].filter(([k]) => k.startsWith(`${t}:`)).map(([k, v]) => ({ item: k.split(":")[1]!, state: { step: v.step }, at: Date.now() }));
     return { owner: "mock", rows };

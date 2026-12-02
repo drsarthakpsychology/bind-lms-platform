@@ -5,9 +5,9 @@ import Animated, { cancelAnimation, Easing, LinearTransition, useAnimatedStyle, 
 import Svg, { Path } from "react-native-svg";
 
 import type { Tone } from "@/admin/format";
-import { Flame, HOLD_MS, T } from "@/ds";
+import { Flame, HOLD_MS, T, useBigText } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { curves, Press, presets, staggerDelay, useMotionTier } from "@/motion";
+import { curves, dur, Press, presets, staggerDelay, useMotionTier } from "@/motion";
 import { fonts, layout, space, useTheme, type Palette } from "@/theme";
 import type { AttendState, ClinicSession, LeaveStatus, OpdVisitStatus } from "./contract";
 import { LEAVE_WORD, rangeLabel, sessionTitle, stateWord, timeLabel, VISIT_WORD } from "./logic";
@@ -103,6 +103,9 @@ export function SessionLine2({ s, onPress, testID }: { s: ClinicSession; onPress
   const cancelled = s.status === "cancelled";
   const where = s.place || (s.link || s.kind === "online_class" ? "Online" : "");
   const label = `${sessionTitle(s)}, ${rangeLabel(s.start, s.end)}${where ? `, ${where}` : ""}${cancelled ? ", cancelled" : ""}${s.mine ? `, ${stateWord(s.mine.state, s.mine.late)}` : ""}`;
+  // Large text: the state goes under the words, so the title keeps the width and never breaks inside a word.
+  const big = useBigText();
+  const pill = s.mine && !cancelled ? <StatePill s={s.mine.state} late={s.mine.late} /> : null;
   return (
     <Line testID={testID} onPress={onPress} label={label}>
       <View style={{ width: 62 }}>
@@ -124,8 +127,9 @@ export function SessionLine2({ s, onPress, testID }: { s: ClinicSession; onPress
             {s.note ? `. ${s.note}` : ""}
           </T>
         ) : null}
+        {big && pill ? <View style={{ alignSelf: "flex-start", marginTop: space[1] }}>{pill}</View> : null}
       </View>
-      {s.mine && !cancelled ? <StatePill s={s.mine.state} late={s.mine.late} /> : null}
+      {big ? null : pill}
     </Line>
   );
 }
@@ -153,7 +157,7 @@ export function ChoicePair({ value, onChange, options, locked, height = 200 }: {
   const c = useTheme();
   const reduce = useReducedMotion();
   const { low } = useMotionTier();
-  const move = reduce || low ? undefined : LinearTransition.duration(380).easing(curves.sheet);
+  const move = reduce || low ? undefined : LinearTransition.duration(dur.reflow).easing(curves.sheet);
   return (
     <View style={{ gap: space[3] }}>
       <View accessibilityRole="radiogroup" accessibilityLabel="Arriving or leaving" style={{ flexDirection: "row", gap: 10, height }}>
@@ -167,7 +171,7 @@ export function ChoicePair({ value, onChange, options, locked, height = 200 }: {
               <Press
                 testID={`scan-choose-${d}`}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: on, disabled: !o.allowed || !!locked }}
+                accessibilityState={{ selected: on, checked: on, disabled: !o.allowed || !!locked }}
                 accessibilityLabel={`Mark ${WORD[d]}`}
                 accessibilityHint={o.allowed ? SUB[d] : (o.reason ?? undefined)}
                 disabled={!o.allowed || !!locked}
@@ -285,7 +289,7 @@ export function HoldToMark({ dir, onConfirm, disabled, busy, testID = "scan-conf
     if (tap || fired.current) return;
     setDown(false);
     cancelAnimation(v);
-    v.set(withTiming(0, { duration: 200, easing: curves.out }));
+    v.set(withTiming(0, { duration: dur.settle, easing: curves.out }));
   };
   // A circle wide enough to cover the pill from wherever the thumb is.
   const r = Math.max(w, 1);
@@ -338,7 +342,7 @@ export function MarkFlood({ dir, from, children, testID = "scan-done", accessibi
   const [box, setBox] = React.useState<{ w: number; h: number; x: number; y: number } | null>(null);
   const ref = React.useRef<React.ComponentRef<typeof View>>(null);
   React.useEffect(() => {
-    v.set(still ? 1 : withTiming(1, { duration: 560, easing: curves.sheet }));
+    v.set(still ? 1 : withTiming(1, { duration: dur.flood, easing: curves.sheet }));
   }, [still, v]);
   const k = dirColors(c, dir);
   const ox = box ? Math.max(0, Math.min(box.w, from ? from.x - box.x : box.w / 2)) : 0;

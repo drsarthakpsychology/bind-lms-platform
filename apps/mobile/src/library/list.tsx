@@ -78,6 +78,7 @@ export function LibraryScreen() {
       icon={<ClassMark group={m.group} spine />}
       title={m.name}
       meta={qualifier ? `${m.cls} · ${qualifier}` : `${m.cls}${m.dose ? ` · usual ${m.dose}` : ""}${m.brands.length ? ` · ${m.brands.slice(0, 2).join(", ")}` : ""}`}
+      accessibilityLabel={`${m.name}. ${qualifier ? `${m.cls}, ${qualifier}` : `${m.cls}${m.dose ? `, usual ${m.dose}` : ""}`}${pinned.includes(m.id) ? ". Pinned" : ""}`}
       trailing={pinned.includes(m.id) ? <Pin size={16} color={c.muted} fill={c.muted} accessibilityLabel="Pinned" /> : undefined}
       chevron={false}
       onPress={() => router.push(`/medicine/${encodeURIComponent(m.id)}`)}
@@ -120,8 +121,8 @@ export function LibraryScreen() {
       ) : searching ? (
         found.length ? (
           <View style={{ gap: space[2] }}>
-            <T v="label" tone="muted" num testID="library-count" style={{ paddingHorizontal: space[1] }}>
-              {`${found.length} match`}
+            <T v="label" tone="muted" num testID="library-count" accessibilityLiveRegion="polite" style={{ paddingHorizontal: space[1] }}>
+              {`${found.length} ${found.length === 1 ? "match" : "matches"}`}
             </T>
             <MedRows rows={found} still row={row} />
           </View>

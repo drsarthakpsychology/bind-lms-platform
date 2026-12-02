@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import type { Journey, JourneyStat } from "@/api/contract";
 import { useJourney } from "@/api/learn";
-import { RowsSkeleton, Screen, Stone, T } from "@/ds";
+import { RowsSkeleton, Screen, Stone, T, useBigText } from "@/ds";
 import { PixelStar } from "@/moments/parts";
 import { Enter, PixelBurst, ProgressRing, RollingNumber, useNewWins } from "@/motion";
 import { space, useTheme } from "@/theme";
@@ -29,11 +29,13 @@ function statValue(s: JourneyStat): string {
 /** The level stone. With `onPress` it opens the leaderboard. */
 export function LevelStone({ j, onPress }: { j: Journey; onPress?: () => void }) {
   const c = useTheme();
+  const big = useBigText();
   const pct = Math.round(j.levelPct * 100);
   const levelUp = useNewWins("journey-level", j.level > 1 ? [`level-${j.level}`] : null);
   return (
     <Stone testID="journey-level" pad={space[5]} onPress={onPress} accessibilityLabel={`Level ${j.level}, ${j.title}. ${pct}% of the way to the next level.${j.rank ? ` Number ${j.rank} on the leaderboard.` : ""}`}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}>
+      {/* Large text: the ring sits over the words, so a long title ("Keen Observer") keeps the stone's width. */}
+      <View style={{ flexDirection: big ? "column" : "row", alignItems: big ? "flex-start" : "center", gap: space[4] }}>
         <View>
           <ProgressRing pct={pct} size={84} stroke={7} delay={150} label={`${pct}% to the next level`}>
             <View style={{ alignItems: "center" }}>
@@ -46,7 +48,7 @@ export function LevelStone({ j, onPress }: { j: Journey; onPress?: () => void })
           <PixelStar fire={levelUp} size={104} />
           <PixelBurst fire={levelUp} reach={58} />
         </View>
-        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <View style={big ? { alignSelf: "stretch", gap: 2 } : { flex: 1, minWidth: 0, gap: 2 }}>
           <T v="h2">{j.title || "Curious Mind"}</T>
           <T v="small" tone="muted" num>
             {pct}% of the way to level {j.level + 1}
@@ -57,7 +59,8 @@ export function LevelStone({ j, onPress }: { j: Journey; onPress?: () => void })
             </T>
           ) : null}
         </View>
-        {onPress ? <ArrowRight size={20} color={c.muted} /> : null}
+        {/* Large text: the words take the arrow's room (the whole stone is the button). */}
+        {onPress && !big ? <ArrowRight size={20} color={c.muted} /> : null}
       </View>
     </Stone>
   );

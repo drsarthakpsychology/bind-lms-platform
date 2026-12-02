@@ -1,14 +1,15 @@
 import { ChevronDown, ChevronUp, Clock, Lightbulb } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
-import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
+import { View } from "react-native";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { Button, Chips, Label, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { motion, space, useTheme } from "@/theme";
+import { presets, Press } from "@/motion";
+import { layout, space, useTheme } from "@/theme";
 import { useMove } from "../api";
 import { EndPanel, GameFrame, HudLine, leave, MoveError } from "../frame";
-import { Story, Tile } from "../parts";
+import { AskFirst, Story, Tile } from "../parts";
 import { useReactions } from "../reactions";
 import type { DailyMove, WorkupAction, WorkupView } from "../types";
 import { dailyMoveOrReload } from "./daily-move";
@@ -77,6 +78,7 @@ export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, st
       hud={<HudLine left={`${w.stage + 1} of ${w.stages.length}: ${stage?.label ?? ""}`} right={w.setting} />}
       saves
       confirmLeave={false}
+      scrollKey={w.stage}
       thumb={thumb}
     >
       <StageStrip w={w} />
@@ -91,11 +93,7 @@ export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, st
       {w.stage === 6 ? <Formulation w={w} draft={draft} setDraft={setDraft} /> : null}
       {w.stage === 7 ? <Plan w={w} draft={draft} setDraft={setDraft} /> : null}
       {w.stage <= 5 ? <Hints w={w} act={act} pending={pending} /> : null}
-      <Pressable accessibilityRole="button" onPress={() => act({ t: "giveup" })} disabled={pending} hitSlop={8} style={{ minHeight: 44, alignSelf: "center", justifyContent: "center", paddingHorizontal: space[3] }} testID="workup-giveup">
-        <T v="small" tone="muted" style={{ textDecorationLine: "underline" }}>
-          Stop here and see the debrief
-        </T>
-      </Pressable>
+      <AskFirst label="Stop here and see the debrief" title="Stop the work-up here?" body="The work-up ends here and you see the debrief." yes="Stop and see the debrief" onYes={() => act({ t: "giveup" })} disabled={pending} testID="workup-giveup" />
     </GameFrame>
   );
 }
@@ -133,7 +131,7 @@ function Thumb({ w, draft, pending, act }: { w: WorkupView; draft: Draft; pendin
 function StageStrip({ w }: { w: WorkupView }) {
   const c = useTheme();
   return (
-    <View accessible accessibilityLabel={`Stage ${w.stage + 1} of ${w.stages.length}`} style={{ flexDirection: "row", gap: 4 }}>
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={`Stage ${w.stage + 1} of ${w.stages.length}: ${w.stages[w.stage]?.label ?? ""}`} accessibilityValue={{ min: 0, max: w.stages.length, now: w.stage + 1 }} style={{ flexDirection: "row", gap: 4 }}>
       {w.stages.map((s, i) => (
         <View key={s.id} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i < w.stage ? c.ink : i === w.stage ? c.lime : c.cardLine }} />
       ))}
@@ -151,14 +149,14 @@ function CaseSoFar({ w }: { w: WorkupView }) {
   const tests = w.tests?.items.filter((t) => t.ordered) ?? [];
   return (
     <View style={{ gap: space[2] }}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen((o) => !o)} testID="workup-notes" style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[2] }}>
+      <Press accessibilityRole="button" accessibilityLabel="The case so far" accessibilityState={{ expanded: open }} onPress={() => setOpen((o) => !o)} scale={0.98} testID="workup-notes" innerStyle={{ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[2] }}>
         {open ? <ChevronUp size={18} color={c.link} /> : <ChevronDown size={18} color={c.link} />}
         <T v="bodyStrong" tone="link">
           {open ? "Hide the case so far" : "The case so far"}
         </T>
-      </Pressable>
+      </Press>
       {open ? (
-        <Stone style={{ gap: space[3] }}>
+        <Stone style={{ gap: space[3] }} testID="workup-notes-body">
           <T v="small">{`${w.referral.from}. ${w.referral.whyNow}`}</T>
           {asked.map((a) => (
             <View key={a.id} style={{ gap: 2 }}>
@@ -238,7 +236,7 @@ function History({ w, act, pending }: { w: WorkupView; act: Act; pending: boolea
       </T>
       {h.areas.map((a) =>
         a.asked ? (
-          <Animated.View key={a.id} entering={reduce ? undefined : FadeInDown.duration(motion.state)}>
+          <Animated.View key={a.id} entering={reduce ? undefined : presets.rise()}>
             <Stone style={{ gap: space[2] }}>
               <T v="bodyStrong">{a.label}</T>
               <T v="reading">{a.text ?? ""}</T>

@@ -4,7 +4,7 @@ import { View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 
 import { isClosed, reasonOf } from "@/api/errors";
-import { Button, Label, RowList, RowsSkeleton, StillTrying, Stone, T } from "@/ds";
+import { Button, Label, RowList, RowsSkeleton, StillTrying, Stone, T, useBigText } from "@/ds";
 import { LoadSwap, RollingNumber, useFill } from "@/motion";
 import { fonts, layout, space, useTheme, type Area } from "@/theme";
 
@@ -115,8 +115,10 @@ export function IconPatch({ icon: Icon, area = "me", size = 40 }: { icon: IconTy
 /** A stone tapped as a whole, for a two-column shelf: icon patch, name, one quiet line. It grows into the screen it opens. */
 export function Tile({ title, meta, icon, area, open, badge, testID }: { title: string; meta?: string; icon: IconType; area?: Area; /** Pass the `router.push`. */ open: () => void; /** A small lime count (unread). */ badge?: number; testID?: string }) {
   const c = useTheme();
+  // Large text: one tile a row, and the words are never cut.
+  const big = useBigText();
   return (
-    <Stone grow={open} testID={testID} accessibilityLabel={[title, meta, badge ? `${badge} new` : null].filter(Boolean).join(". ")} style={{ flexBasis: "47%", flexGrow: 1 }}>
+    <Stone grow={open} testID={testID} accessibilityLabel={[title, meta, badge ? `${badge} new` : null].filter(Boolean).join(". ")} style={{ flexBasis: big ? "100%" : "47%", flexGrow: 1 }}>
       <View style={{ gap: space[3], minHeight: 92 }}>
         <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" }}>
           <IconPatch icon={icon} area={area} />
@@ -129,11 +131,11 @@ export function Tile({ title, meta, icon, area, open, badge, testID }: { title: 
           ) : null}
         </View>
         <View style={{ gap: 2 }}>
-          <T v="bodyStrong" numberOfLines={1}>
+          <T v="bodyStrong" numberOfLines={big ? undefined : 1}>
             {title}
           </T>
           {meta ? (
-            <T v="small" tone="muted" numberOfLines={2}>
+            <T v="small" tone="muted" numberOfLines={big ? undefined : 2}>
               {meta}
             </T>
           ) : null}
@@ -147,8 +149,10 @@ export function Tile({ title, meta, icon, area, open, badge, testID }: { title: 
 export function StatStone({ value, label, sub, testID }: { value: string; label: string; sub?: string | null; testID?: string }) {
   const frac = /^(\d+)\/(\d+)$/.exec(value);
   const plain = /^(\d{1,3}(?:,\d{3})*|\d+)(\D{0,3})$/.exec(value);
+  // Large text: two stones a row instead of three, so a label never breaks inside a word.
+  const big = useBigText();
   return (
-    <Stone testID={testID} style={{ flexBasis: "30%", flexGrow: 1 }} pad={space[3]}>
+    <Stone testID={testID} style={{ flexBasis: big ? "45%" : "30%", flexGrow: 1 }} pad={space[3]}>
       <View accessible accessibilityLabel={`${label}: ${value}${sub ? `, ${sub}` : ""}`} style={{ gap: 2 }}>
         {frac ? (
           <View style={{ flexDirection: "row", alignItems: "flex-end" }}>

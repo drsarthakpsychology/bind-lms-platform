@@ -1,20 +1,21 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { ArrowLeft, ArrowRight, Check, Clock, Flag, Grid3x3, History, Send, TriangleAlert } from "lucide-react-native";
+import { ArrowLeft, ArrowRight, Check, Clock, Flag, Grid3x3, History, Send, TriangleAlert, X as XMark } from "lucide-react-native";
 import * as React from "react";
 import { AppState, Pressable, View } from "react-native";
-import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { day } from "@/admin/format";
-import { Button, Chips, QuietEmpty, Row, RowList, RowsSkeleton, Screen, Section, Sheet, T } from "@/ds";
+import { Button, Chips, QuietEmpty, Row, RowList, RowsSkeleton, Screen, Section, Sheet, T, StillTrying } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Burst, ProgressFill, Swap } from "@/motion";
+import { Burst, presets, ProgressFill, Swap } from "@/motion";
 import { PixelLoader, useSlow } from "@/moments/parts";
 import { pathFromLink } from "@/nav/targets";
 import { Rich } from "@/study/rich";
-import { fonts, layout, motion, space, useTheme } from "@/theme";
+import { fonts, layout, space, useTheme } from "@/theme";
 import { moveError, play, useRead } from "../api";
 import type { PrepMockResult, PrepMocks } from "../contract";
 import { EndPanel, FrameError, FrameLoading, GameFrame, MoveError, loadLine } from "../frame";
+import { sayOnIos } from "../say";
 import { Stagger } from "../fx";
 import { AnswerRow } from "../parts";
 import { reactions } from "../reactions";
@@ -291,11 +292,22 @@ export function MockExamScreen() {
   // The clock: one tick a second, from the server's deadline. Coming back
   // from the background reads the time again, so it never drifts.
   const live = !!paper && !result;
+  const warned = React.useRef(99);
   React.useEffect(() => {
     if (!live || !paper) return;
     const tick = () => {
       const t = Date.now();
       setNow(t);
+      // Five minutes and one minute left: one warning bump each, and VoiceOver hears it (TalkBack reads the live line).
+      const leftNow = paper.deadline - (t + skew);
+      for (const m of [5, 1] as const) {
+        if (leftNow > 0 && leftNow <= m * 60_000 && warned.current > m) {
+          warned.current = m;
+          haptic.warn();
+          sayOnIos(m === 5 ? "5 minutes left" : "1 minute left");
+          break;
+        }
+      }
       if (paper.deadline - (t + skew) <= 0 && !autoFired.current) {
         autoFired.current = true;
         haptic.warn();
@@ -331,7 +343,7 @@ export function MockExamScreen() {
   if (!paper) {
     return (
       <GameFrame testID="mock-intro" title="" thumb={<Button label="Start the mock" busy={starting} onPress={() => void start()} testID="mock-start" />}>
-        <Animated.View entering={reduce ? undefined : FadeIn.duration(motion.page)} style={{ gap: space[4], paddingTop: space[4] }}>
+        <Animated.View entering={reduce ? undefined : presets.fade()} style={{ gap: space[4], paddingTop: space[4] }}>
           <T v="display">{spec.title}</T>
           <Facts spec={spec} />
           <T v="small" tone="muted">
@@ -377,11 +389,11 @@ export function MockExamScreen() {
           </T>
         </View>
         <View style={{ flex: 1 }} />
-        <Pressable accessibilityRole="button" accessibilityLabel="All questions" onPress={() => setPalette(true)} testID="mock-palette" style={({ pressed }) => ({ minHeight: 40, flexDirection: "row", alignItems: "center", gap: space[1], paddingHorizontal: space[3], borderRadius: 20, backgroundColor: c.fieldTint, opacity: pressed ? 0.8 : 1 })}>
+        <Pressable accessibilityRole="button" accessibilityLabel="All questions" onPress={() => setPalette(true)} hitSlop={4} testID="mock-palette" style={({ pressed }) => ({ minHeight: 40, flexDirection: "row", alignItems: "center", gap: space[1], paddingHorizontal: space[3], borderRadius: 20, backgroundColor: c.fieldTint, opacity: pressed ? 0.8 : 1 })}>
           <Grid3x3 size={16} color={c.onField} />
           <T v="small" num tone="onField" style={{ fontFamily: fonts.semibold }}>{`${counts.answered}/${flat.length}`}</T>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Submit" onPress={() => setConfirm(true)} testID="mock-submit-open" style={({ pressed }) => ({ minHeight: 40, flexDirection: "row", alignItems: "center", gap: space[1], paddingHorizontal: space[3], borderRadius: 10, backgroundColor: c.ink, opacity: pressed ? 0.85 : 1 })}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Submit" onPress={() => setConfirm(true)} hitSlop={4} testID="mock-submit-open" style={({ pressed }) => ({ minHeight: 40, flexDirection: "row", alignItems: "center", gap: space[1], paddingHorizontal: space[3], borderRadius: 10, backgroundColor: c.ink, opacity: pressed ? 0.85 : 1 })}>
           <Send size={15} color={c.bg} />
           <T v="small" style={{ fontFamily: fonts.semibold, color: c.bg }}>
             Submit
@@ -403,6 +415,7 @@ export function MockExamScreen() {
       title={spec.title}
       hud={hud}
       confirmLeave
+      scrollKey={at}
       thumb={
         <View style={{ flexDirection: "row", gap: space[2] }}>
           <Button kind="quiet" full={false} label="Back" icon={<ArrowLeft size={18} color={c.ink} />} disabled={at === 0} onPress={() => go(at - 1)} testID="mock-back" />
@@ -524,6 +537,10 @@ export function MockResultBody({ r, fresh }: { r: MockResult; fresh?: boolean })
   const standing = !r.saved ? "This attempt wasn't saved, so it has no rank." : r.standing && r.standing.of > 1 ? `#${r.standing.rank} of ${r.standing.of}${r.standing.percentile !== null ? `, ahead of ${r.standing.percentile}%` : ""}` : "You're the first VIBHA student to finish this mock. Your rank appears as others take it.";
   const perQ = r.rows.length ? Math.round(r.totalMs / 1000 / r.rows.length) : 0;
   const shown = open !== null ? r.rows[open] : null;
+  // Previous and Next stay inside what is filtered (reviewing "Wrong" steps through the wrong ones only).
+  const pos = open === null ? -1 : rows.findIndex((x) => x.i === open);
+  const before = pos > 0 ? rows[pos - 1]!.i : null;
+  const after = pos >= 0 && pos + 1 < rows.length ? rows[pos + 1]!.i : null;
   return (
     <View style={{ gap: space[6] }}>
       <View>
@@ -600,13 +617,13 @@ export function MockResultBody({ r, fresh }: { r: MockResult; fresh?: boolean })
         )}
       </Section>
 
-      <Sheet open={shown !== null} onClose={() => setOpen(null)} title={open !== null ? `Question ${open + 1}` : undefined} testID="mock-review-sheet">
+      <Sheet open={shown !== null} onClose={() => setOpen(null)} title={open !== null ? `Question ${open + 1}${filter !== "all" && pos >= 0 ? ` · ${pos + 1} of ${rows.length} ${filter}` : ""}` : undefined} testID="mock-review-sheet">
         {shown ? <ReviewQuestion row={shown} /> : null}
         {open !== null ? (
           <View style={{ flexDirection: "row", gap: space[2], marginTop: space[4] }}>
-            <Button kind="quiet" full={false} label="Previous" disabled={open === 0} onPress={() => setOpen(open - 1)} />
+            <Button kind="quiet" full={false} label="Previous" disabled={before === null} onPress={() => setOpen(before)} testID="mock-review-prev" />
             <View style={{ flex: 1 }}>
-              <Button kind="quiet" label="Next" disabled={open + 1 >= r.rows.length} onPress={() => setOpen(open + 1)} testID="mock-review-next" />
+              <Button kind="quiet" label="Next" disabled={after === null} onPress={() => setOpen(after)} testID="mock-review-next" />
             </View>
           </View>
         ) : null}
@@ -628,9 +645,8 @@ function ReviewLine({ n, row, onPress }: { n: number; row: MockReviewRow; onPres
         ) : row.correct ? (
           <Check size={16} color={c.successFg} strokeWidth={3} />
         ) : (
-          <T v="caption" style={{ color: c.alertFg }} num>
-            {n}
-          </T>
+          // Wrong: a cross, as right has a tick (the number is in the row's label and the sheet's title).
+          <XMark size={16} color={c.alertFg} strokeWidth={3} />
         )}
       </View>
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
@@ -655,8 +671,8 @@ function ReviewQuestion({ row }: { row: MockReviewRow }) {
       </View>
       {row.chosen === null ? <T v="small" tone="muted">You left this one blank.</T> : null}
       <View style={{ gap: space[1] }}>
-        <T v="caption" tone="muted">
-          WHY
+        <T v="label" tone="muted" accessibilityRole="header">
+          Why
         </T>
         <Rich text={row.explanation} v="reading" />
       </View>
@@ -675,7 +691,10 @@ export function MockResultScreen() {
       {(q.isError && q.data === undefined) ? (
         <QuietEmpty testID="load-error" title="That didn't load" body={loadLine(q.error)} action={{ label: "Try again", onPress: () => void q.refetch() }} />
       ) : !d ? (
-        <RowsSkeleton rows={6} />
+        <View style={{ gap: space[3] }}>
+          <RowsSkeleton rows={6} />
+          <StillTrying failed={q.failureCount > 0} />
+        </View>
       ) : d.result ? (
         <MockResultBody r={d.result as unknown as MockResult} />
       ) : (

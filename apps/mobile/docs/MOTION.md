@@ -54,7 +54,15 @@ the student wins something.
 | `dur.toastIn` / `toastOut` | 180 / 140 | toast |
 | `dur.tabOut` / `tabIn` | 70 / 150 | tab fade through |
 | `dur.sheetIn` / `sheetOut` | 300 / 200 | sheet timing fallbacks (the sheet itself springs in) |
-| `shift.*` | swapOut 6, swapIn 8, reveal 6, toast 12, tab 8 (px) | distances |
+| `dur.settle` | 200 | something going back to rest: a hold let go early, a result band leaving |
+| `dur.reflow` | 380 | two things trading space (the IN and OUT pebbles) |
+| `dur.flood` | 560 | a colour flooding its area when a mark is confirmed |
+| `dur.pulse` | 800 | one ring of a "live" dot; plays twice, then rests |
+| `dur.head` / `body` / `bodyDelay` | 220 / 240 / 70 | screen arrival: header, then body |
+| `dur.calm` / `rest` / `drift` | 600 / 900 / 2600 | slow on purpose, the calm tools only: a soft change, the pebble coming to rest, a worry floating away |
+| `dur.tick` | 1000 | one second of a countdown ring, linear (the attendance code) |
+| `shakeMove` | steps -1, 1, -0.66, 0.42, 0 over 45, 70, 60, 55, 50ms; reach form 9, pin 12, row 6 (px) | the one "no" shake, through `shakeX(reach)` |
+| `shift.*` | swapOut 6, swapIn 8, reveal 6, toast 12, tab 8, drop 14 (px) | distances |
 | `beats.*` | result 0, haptic 280, particles 320, sticker 640, stats 900 (ms) | the order of a celebration |
 | `curves.standard` | cubic-bezier(0.2, 0, 0, 1) | colour and opacity, button press |
 | `curves.sheet` | cubic-bezier(0.32, 0.72, 0, 1) | Vaul's drawer curve |
@@ -63,6 +71,18 @@ the student wins something.
 | `stagger` | 40ms a row, at most 8 steps, 10px rise | list entry |
 
 Springs are `{ stiffness, damping, mass }` for `withSpring`.
+
+**Which spring.** Six do almost all the work: `press` (under a thumb),
+`snappy` (between two places), `bouncy` (a small lively settle), `smooth`
+(content arriving), `sheet` and `layer` (big surfaces). The rest (`digit`,
+`dot`, `wave`, `art`, `room`, `dropBack`, `morph`, `toggle`) each belong to
+one part; reuse them only for the same kind of thing. Do not add a spring
+for a new screen: pick from the six.
+
+**The ladder.** 100 (micro) < 120 (press) < 180 (state) < 260 (enter); leaving
+is 180 or less; going back to rest is 200. `__tests__/r6-shell.test.tsx` checks
+the order, and that the kit, sign-in and navigation files hold no raw
+`duration: 123` (add a token here first, then use it).
 
 ## Parts
 
@@ -73,7 +93,10 @@ const { style, handlers } = usePressScale(0.97); // for your own Pressable
 <Pressable {...handlers} onPress={...}><Animated.View style={style}>...</Animated.View></Pressable>
 ```
 `Row`, `Card`, `Chips`, `IconButton` and `Button` already have it. `feel`:
-`"select"` (picking, default), `"tap"` (an action), `"none"`.
+`"none"` (default: opening things has no haptic), `"select"` (picking a
+choice), `"tap"` (an action that commits). With Reduce Motion a pressed thing
+dims instead of shrinking (`Press`, `usePressScale` and `Button` all do), so
+a press always shows within 100ms.
 
 ### List and block entry
 ```tsx
@@ -153,6 +176,33 @@ certificate): dotted rings of square cells in lime, blue and ink (lime, light
 blue and white in dark), up to 3 bursts 380ms apart, 24 cells each, half on
 low-end phones. Nothing with Reduce Motion.
 
+### Signature moments (games and practice screens)
+Each game or surface gets one small move of its own, so they feel related but
+not the same. Build it from these, do not write new numbers:
+
+| Move | Part | What it says | Reduce Motion |
+|---|---|---|---|
+| Settle | `entering={presets.settle(delay)}` | a card, tile or chip has just been placed: lands at 1.06 and settles on `springs.bouncy` | appears in place |
+| Drop | `entering={presets.drop(delay)}` | a piece falls the last 14px into a slot or onto a pile | appears in place |
+| Reveal | `entering={presets.reveal(delay)}` | something hidden is shown (the answer, the next clue): fade and 6px rise, 260ms, no spring. Calm enough for inside a case | appears in place |
+| Stamp | `<Stamp fire={n} rotate={-3}>` | a verdict or a mark pressed onto the page | still |
+| Draw | `<DrawInk>` / `DrawMark` | a tick, an underline or a circle drawn by hand | drawn in full |
+| No | `x.set(shakeX(shakeMove.reach.row))` | wrong: five short moves, 280ms | no move: colour and words say it |
+| Roll | `<RollingNumber>` | a score changing | the number changes |
+| Flood | `<Flood>` | a mark confirmed: the colour takes the area | simply there |
+
+Rules for a signature moment:
+1. One per surface, and it plays on the event the student caused (placed,
+   revealed, confirmed), never on arrival by itself.
+2. It finishes inside 600ms and never blocks the next tap.
+3. Pass `undefined` for `entering` when `useReducedMotion()` is true (or use
+   `useEnter`, which does it for you). The words and colour carry the meaning.
+4. The haptic, if any, fires on the causal frame: `haptic.select()` when the
+   piece is picked, `haptic.success()` or `haptic.warn()` when the result
+   lands (through `useCelebrate` for a win). Never on the entrance.
+5. Stagger with `staggerDelay(i)`: 40ms apart, 8 steps at most.
+6. Inside a case or patient story: Reveal and Draw only. No bounce, no sparks.
+
 ### Celebrations in order
 ```tsx
 const celebrate = useCelebrate();
@@ -203,7 +253,9 @@ Worked out once per launch: low-end is Android with 2GB RAM or less, Android
   glide aside; the current tab shows its name. Icons squish under the thumb.
   The screens themselves switch at once (`tabSceneOptions` returns no
   animation): tabs are peers used all day. Reduce Motion and low-end Android:
-  the pill jumps. The other tabs render in the background 1.2s after the first
+  the pill jumps. On a phone under 360 wide the bar tightens (12px side
+  margin, 38px smallest tab) so five tabs and the open name fit; the name
+  follows the phone's text size to 1.3x (1.1x on a narrow phone). The other tabs render in the background 1.2s after the first
   one settles, so a first visit never shows an empty frame. The bar slides
   down behind the keyboard frame by frame and comes back as it closes.
 - **A card grows into its screen** (`src/motion/grow.tsx`): `Stone grow` notes
@@ -273,12 +325,16 @@ the keyboard up it sits on top of it (`useKeyboardPad`).
 way (140ms); a new toast pushes the old one out. It sits above the front
 screen's pinned footer and the tab bar, both measured (`Screen` and
 `MotionTabBar` report them to `src/ds/bottom-chrome.ts`), and rides up with
-the keyboard, so it never covers a footer button.
+the keyboard, so it never covers a footer button. It stays long enough to
+read: 2.8s for a short line, about 60ms a letter more for a longer one, 7s at
+most (`toastTime`). When the internet comes back after the offline pill, one
+"Back online" toast says so.
 
 ### Pull to refresh
 `Screen` handles it: pass `onRefresh` and `refreshing` as before. The spinner
 only shows for the person's own pull (not for quiet background refreshes) and
-stays at least 500ms. No haptic (a pull is scrolling). `useRefresh(...refetch)`
+stays at least 500ms. Pressing the tab you are already on scrolls a tab screen
+back to the top (it jumps with Reduce Motion). No haptic (a pull is scrolling). `useRefresh(...refetch)`
 gives the same for screens that do not use `Screen`.
 
 ## Performance

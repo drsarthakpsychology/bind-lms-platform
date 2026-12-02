@@ -11,7 +11,7 @@ import type { StateMood } from "@/lib/reactions/stickers";
 import { layout, space, useAccent, useTheme } from "@/theme";
 import { Button } from "./button";
 import { Meme } from "./meme";
-import { T } from "./text";
+import { T, useBigText } from "./text";
 
 /* ------------------------------------------------------------- Section */
 
@@ -106,6 +106,8 @@ export type RowProps = {
  */
 export function Row({ title, meta, icon, trailing, onPress, chevron, unread, current, danger, below, testID, accessibilityLabel }: RowProps) {
   const c = useTheme();
+  // Large text: a written value moves under the title, so the title keeps the width and never breaks inside a word.
+  const under = useBigText() && typeof trailing === "string";
   const body = (
     <>
       {icon ? <View style={{ minWidth: 24, alignItems: "center" }}>{icon}</View> : null}
@@ -121,9 +123,14 @@ export function Row({ title, meta, icon, trailing, onPress, chevron, unread, cur
             {meta}
           </T>
         ) : null}
+        {under ? (
+          <T v="small" tone="ink" num>
+            {trailing as string}
+          </T>
+        ) : null}
         {below}
       </View>
-      {typeof trailing === "string" ? (
+      {under ? null : typeof trailing === "string" ? (
         // A long value (a long name) wraps on the right and never runs over the title.
         <T v="small" tone="muted" num style={{ flexShrink: 1, maxWidth: "55%", textAlign: "right" }}>
           {trailing}
@@ -149,7 +156,7 @@ export function Row({ title, meta, icon, trailing, onPress, chevron, unread, cur
       </View>
     );
   return (
-    <PressRow testID={testID} title={title} label={accessibilityLabel ?? (meta ? `${title}. ${meta}` : title)} current={!!current} onPress={onPress} base={base}>
+    <PressRow testID={testID} title={title} label={accessibilityLabel ?? `${unread ? "Unread. " : ""}${meta ? `${title}. ${meta}` : title}`} current={!!current} onPress={onPress} base={base}>
       {body}
     </PressRow>
   );
@@ -417,7 +424,7 @@ function Chip({ name, on, onPress, mark }: { name: string; on: boolean; onPress:
   const onFill = a.on ? a.onDeep : c.bg;
   const { style, handlers } = usePressScale(0.94);
   return (
-    <Pressable accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={name} onPress={onPress} {...handlers} style={{ minHeight: layout.target, justifyContent: "center", maxWidth: "100%" }}>
+    <Pressable accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={name} onPress={onPress} {...handlers} style={{ minHeight: layout.target, justifyContent: "center", maxWidth: "100%" }}>
       <Animated.View
         style={[
           {

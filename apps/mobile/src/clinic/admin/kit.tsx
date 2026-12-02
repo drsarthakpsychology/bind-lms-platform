@@ -58,7 +58,7 @@ export function Pills<V extends string>({ options, value, onChange, label, testI
               key={o.id}
               testID={testID ? `${testID}-${o.id}` : undefined}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ selected: on, checked: on }}
               onPress={() => {
                 haptic.select();
                 onChange(o.id);

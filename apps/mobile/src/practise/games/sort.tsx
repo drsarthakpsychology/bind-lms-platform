@@ -5,11 +5,13 @@ import { Pressable, ScrollView, View } from "react-native";
 import { Button, Row, RowList, Section, Sheet, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Swap } from "@/motion";
-import { layout, space, useTheme } from "@/theme";
+import { fonts, layout, space, useTheme } from "@/theme";
 import { play, useLoad, useMove } from "../api";
 import { Draggable, useZones } from "../drag";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, Lives, MoveError, StartScreen, Verdict } from "../frame";
+import { Feel } from "../fx";
 import { useReactions } from "../reactions";
+import { say } from "../say";
 import { SORT_MAX_TRIES, type SortCheck, type SortLoad, type SortReveal, type SortTier, type SortView } from "../types";
 
 const HOW = ["Sixteen cards, four look-alike diagnoses. Each diagnosis has exactly four cards.", "**Drag** a card onto a diagnosis, or tap the card and then tap the diagnosis.", "Tap a diagnosis to see its cards and take one back out.", "When all sixteen are placed, tap **Check**. You have four checks. A diagnosis with three right says **One away**."];
@@ -86,6 +88,8 @@ function Board({ view, again }: { view: SortView; again: () => void }) {
     if (place.filter((p) => p === g).length >= 4) return false;
     setPlace((p) => p.map((x, i) => (i === tile ? g : x)));
     setSel(null);
+    // Said for a screen reader: the card has left the deck and nothing else tells them where it went.
+    say(`Placed in ${view.groups[g]}`);
     return true;
   };
   const takeOut = (tile: number) => setPlace((p) => p.map((x, i) => (i === tile ? null : x)));
@@ -151,11 +155,13 @@ function Board({ view, again }: { view: SortView; again: () => void }) {
           const away = !ok && check?.oneAway.includes(gi);
           const target = (sel !== null || lifted) && !ok && inBin.length < 4;
           return (
+            // A diagnosis that comes back right settles with one pop; "one away" gets the short shake.
+            <Feel key={gi} state={ok ? "right" : away ? `away-${tries}` : "idle"} style={{ width: "48.5%" }}>
             <Pressable
-              key={gi}
               ref={measure(`g${gi}`)}
               accessibilityRole="button"
-              accessibilityLabel={`${g}, ${inBin.length} of 4${ok ? ", right" : ""}`}
+              accessibilityLabel={`${g}, ${inBin.length} of 4${ok ? ", right" : away ? ", one away" : ""}`}
+              accessibilityHint={sel !== null ? "Puts the card here" : inBin.length ? "Shows its cards" : undefined}
               testID={`sort-bin-${gi}`}
               onPress={() => {
                 // A tap on an empty diagnosis with a card showing puts that card there:
@@ -165,17 +171,17 @@ function Board({ view, again }: { view: SortView; again: () => void }) {
                   if (put(card, gi)) haptic.success();
                 } else setOpen(gi);
               }}
-              style={({ pressed }) => ({ width: "48.5%", minHeight: 112, padding: space[3], gap: space[2], borderRadius: layout.radiusLg, borderWidth: target ? 2 : 0, borderStyle: "dashed", borderColor: c.accent, backgroundColor: ok ? c.lime : pressed ? c.tint : c.card })}
+              style={({ pressed }) => ({ minHeight: 112, padding: space[3], gap: space[2], borderRadius: layout.radiusLg, borderWidth: 2, borderStyle: "dashed", borderColor: target ? c.accent : "transparent", backgroundColor: ok ? c.lime : pressed ? c.tint : c.card })}
             >
               <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space[1] }}>
-                <T v="small" style={{ flex: 1, fontWeight: "700" }} numberOfLines={3}>
+                <T v="small" style={{ flex: 1, fontFamily: fonts.bold, color: ok ? c.onLime : c.ink }} numberOfLines={3}>
                   {g}
                 </T>
-                {ok ? <Check size={16} color={c.ink} /> : null}
+                {ok ? <Check size={16} color={c.onLime} strokeWidth={2.5} /> : null}
               </View>
               <View style={{ flexDirection: "row", gap: 3 }}>
                 {[0, 1, 2, 3].map((k) => (
-                  <View key={k} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: k < inBin.length ? (ok ? c.ink : c.accent) : c.fieldLine }} />
+                  <View key={k} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: k < inBin.length ? (ok ? c.onLime : c.accent) : c.fieldLine }} />
                 ))}
               </View>
               {away ? (
@@ -184,21 +190,27 @@ function Board({ view, again }: { view: SortView; again: () => void }) {
                 </T>
               ) : null}
               {view.thresholds ? (
-                <T v="caption" tone={picks[gi] ? "ink" : "link"} onPress={() => setRulePick(gi)} suppressHighlighting>
-                  {picks[gi] ? `Rule: ${picks[gi]}` : "Pick the rule"}
-                </T>
+                <Pressable accessibilityRole="button" accessibilityLabel={picks[gi] ? `Rule for ${g}: ${picks[gi]}. Change it` : `Pick the rule for ${g}`} onPress={() => setRulePick(gi)} hitSlop={{ top: 10, bottom: 12, left: 12, right: 12 }} testID={`sort-rule-${gi}`} style={{ minHeight: 28, justifyContent: "center" }}>
+                  <T v="caption" tone={picks[gi] ? "ink" : "link"} style={{ textDecorationLine: picks[gi] ? "none" : "underline" }}>
+                    {picks[gi] ? `Rule: ${picks[gi]}` : "Pick the rule"}
+                  </T>
+                </Pressable>
               ) : null}
             </Pressable>
+            </Feel>
           );
         })}
       </View>
       <View style={{ flex: 1, justifyContent: "center", gap: space[3] }}>
+        {/* The last check comes first: it is what the student is waiting to read. */}
+        {check && !check.done ? <Verdict right={false} title={`${check.groupsDone.filter(Boolean).length} of 4 right`} why={check.oneAway.length ? "One away means three of its four cards are right." : "The cards that were not right are back in the deck."} seed={tries} /> : null}
         {top !== null ? (
           <Swap k={top} style={{ gap: space[3] }}>
             <Draggable onDrop={(x, y) => { const z = hit(x, y); return z ? put(top, Number(z.slice(1))) : false; }} onLift={setLifted} testID="sort-card">
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Card: ${view.tiles[top]}. ${sel === top ? "Selected. Now tap a diagnosis." : "Tap to pick it up."}`}
+                accessibilityLabel={`Card: ${view.tiles[top]}. ${deck.length} left. ${sel === top ? "Selected. Now tap a diagnosis." : "Tap to pick it up."}`}
+                accessibilityState={{ selected: sel === top }}
                 onPress={() => {
                   haptic.select();
                   setSel(sel === top ? null : top);
@@ -206,7 +218,8 @@ function Board({ view, again }: { view: SortView; again: () => void }) {
                 testID={`sort-tile-${top}`}
                 style={{ minHeight: 120, padding: space[5], justifyContent: "center", borderRadius: layout.radiusLg, backgroundColor: sel === top ? c.ink : c.card }}
               >
-                <T v="h3" center>
+                {/* Ink when picked up: the words turn with it, or they vanish into the card. */}
+                <T v="h3" center style={{ color: sel === top ? c.bg : c.ink }}>
                   {view.tiles[top]}
                 </T>
               </Pressable>
@@ -221,7 +234,6 @@ function Board({ view, again }: { view: SortView; again: () => void }) {
         ) : (
           <Verdict right title="All sixteen placed" why={view.tier === "advanced" && !picks.every(Boolean) ? "Pick a rule for each diagnosis, then check." : "Check when you are ready. Tap a diagnosis to move a card."} />
         )}
-        {check && !check.done ? <Verdict right={false} title={`${check.groupsDone.filter(Boolean).length} of 4 right`} why={check.oneAway.length ? "One away means three of its four cards are right." : "The cards that were not right are back in the deck."} seed={tries} /> : null}
         <MoveError text={mv.error} />
       </View>
       <Sheet open={open !== null} onClose={() => setOpen(null)} title={open !== null ? view.groups[open] : undefined}>

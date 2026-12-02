@@ -1,39 +1,44 @@
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { Button, ProgressLine, QuietEmpty, RowList, Section, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Swap } from "@/motion";
-import { space, useTheme } from "@/theme";
+import { dur, presets, staggerDelay, Swap } from "@/motion";
+import { fonts, space, useTheme } from "@/theme";
 import { play, saveCase, useMove, useTool } from "../api";
-import { EndPanel, EndThumb, FrameLoading, GameFrame, HudLine, MoveError, StartScreen, StepStrip, Verdict } from "../frame";
+import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, MoveError, StartScreen, StepStrip, Verdict } from "../frame";
 import { Story, AnswerRow } from "../parts";
 import { useReactions } from "../reactions";
 import { TEAM_LIMITS, WARD_KIND, WARD_QUALITY, WARD_VAR, type TeamJoin, type TeamListItem, type WardCampaign, type WardEnd, type WardPaper, type WardReveal, type WardSolo, type WardTeamView, type WardVars } from "../types";
-import { Members, TeamCode, TeamsBlock, usePoll } from "./team";
+import { Members, PollDown, TeamCode, TeamsBlock, usePoll } from "./team";
 
 const HOW = ["One patient over several sessions. Read what happens, then make the call.", "Each choice moves five dials: risk, trust, insight, family support and sticking with care.", "After each call you see how strong it was and what the strongest call would have been.", "Your place is saved after every call. The ending depends on your choices."];
 
 /** The five dials: a thin line each; risk is better low. */
 function Dials({ vars, before }: { vars: WardVars; before?: WardVars }) {
   const c = useTheme();
+  const reduce = useReducedMotion();
   return (
     <View style={{ gap: space[2] }} accessibilityLabel="Dials">
-      {(Object.keys(WARD_VAR) as (keyof WardVars)[]).map((k) => {
+      {(Object.keys(WARD_VAR) as (keyof WardVars)[]).map((k, i) => {
         const d = before ? vars[k] - before[k] : 0;
         const better = k === "risk" ? d < 0 : d > 0;
         return (
-          <View key={k} style={{ flexDirection: "row", alignItems: "center", gap: space[3] }} accessible accessibilityLabel={`${WARD_VAR[k]} ${vars[k]}${d ? `, ${d > 0 ? "up" : "down"} ${Math.abs(d)}` : ""}`}>
-            <T v="small" tone="muted" style={{ width: 112 }} numberOfLines={1}>
+          <View key={k} style={{ flexDirection: "row", alignItems: "center", gap: space[3] }} accessible accessibilityLabel={`${WARD_VAR[k]} ${vars[k]}${d ? `, ${d > 0 ? "up" : "down"} ${Math.abs(d)}, ${better ? "better" : "worse"}` : ""}`}>
+            <T v="small" tone="muted" style={{ width: 112 }}>
               {WARD_VAR[k]}
             </T>
             <View style={{ flex: 1 }}>
               <ProgressLine value={vars[k]} height={4} />
             </View>
-            <T v="small" num style={{ width: 40, textAlign: "right", color: d ? (better ? c.ink : c.danger) : c.muted }}>
-              {d ? `${d > 0 ? "+" : ""}${d}` : String(vars[k])}
-            </T>
+            {/* The call lands on the dials: each change pops in, one after another, as its line moves. */}
+            <Animated.View key={d ? "d" : "v"} entering={d && !reduce ? presets.pop(staggerDelay(i, dur.state)) : undefined} style={{ width: 44 }}>
+              <T v="small" num style={{ textAlign: "right", color: d ? (better ? c.ink : c.danger) : c.muted, fontFamily: d ? fonts.bold : undefined }}>
+                {d ? `${d > 0 ? "+" : ""}${d}` : String(vars[k])}
+              </T>
+            </Animated.View>
           </View>
         );
       })}
@@ -81,6 +86,8 @@ export function WardGame() {
   const [team, setTeam] = React.useState<string | null>(params.team ?? null);
   const [teamBusy, setTeamBusy] = React.useState(false);
   const [teamError, setTeamError] = React.useState<string | null>(null);
+  /** The call that was tapped and is on its way: it turns ink at once, before the server replies. */
+  const [sent, setSent] = React.useState<string | null>(null);
   const lib = list.data?.cases;
   const saved = new Map((lib?.progress ?? []).filter((r) => r.state).map((r) => [r.item, (r.state as { token?: string }).token]));
   const savedIds = new Set(saved.keys());
@@ -113,6 +120,8 @@ export function WardGame() {
 
   if (!solo) {
     if (list.isLoading) return <FrameLoading title="Ward Week" />;
+    // Offline or a failed answer: say so with a way on (it used to show a start screen with no patients and a Start that did nothing).
+    if (list.isError && !list.data) return <FrameError title="Ward Week" error={list.error} onRetry={() => void list.refetch()} />;
     const teamsOn = !!list.data?.data.teamsOn;
     const teams = (list.data?.data.teams as TeamListItem[] | undefined) ?? [];
     const createTeam = async () => {
@@ -186,7 +195,9 @@ export function WardGame() {
 
   const choose = async (option: string) => {
     if (reveal || mv.pending) return;
+    setSent(option);
     const r = await mv.run(() => play<WardSolo>("ward", "pick", { token: solo.token, option }, PAPERS));
+    setSent(null);
     if (!r) return;
     // Keep the place on the server, as the website does (saveCaseProgress("ward", campaign, { token })).
     if (campaign) saveCase("ward", campaign, r.end ? null : { token: r.token });
@@ -206,7 +217,7 @@ export function WardGame() {
     </View>
   );
   return (
-    <GameFrame testID="game-ward" title={s.title} howTo={HOW} hud={hud} confirmLeave saves thumb={reveal ? <Button label={solo.end ? "See the ending" : "Next"} onPress={next} testID="ward-next" /> : undefined}>
+    <GameFrame testID="game-ward" title={s.title} howTo={HOW} hud={hud} confirmLeave saves scrollKey={`${s.step}-${!!reveal}`} thumb={reveal ? <Button label={solo.end ? "See the ending" : "Next"} onPress={next} testID="ward-next" /> : undefined}>
       <Swap k={`${s.step}-${!!reveal}`} style={{ gap: space[5] }}>
         <T v="h2">{shown.chapterTitle}</T>
         {!reveal || reveal.chapter === s.chapter ? <Papers papers={s.papers} /> : null}
@@ -235,7 +246,7 @@ export function WardGame() {
             </T>
             <T v="h3">{s.decision.prompt}</T>
             {s.decision.options.map((o, j) => (
-              <AnswerRow key={o.id} index={j} text={o.text} testID={`ward-option-${j}`} disabled={mv.pending} onPress={() => void choose(o.id)} />
+              <AnswerRow key={o.id} index={j} text={o.text} testID={`ward-option-${j}`} disabled={mv.pending} state={sent === o.id ? "picked" : sent ? "dim" : "idle"} onPress={() => void choose(o.id)} />
             ))}
             <Dials vars={s.vars} />
           </View>
@@ -284,6 +295,8 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
   const [seen, setSeen] = React.useState<number | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [lost, setLost] = React.useState(false);
+  /** The vote that was tapped and is on its way: it turns ink at once. */
+  const [sentVote, setSentVote] = React.useState<string | null>(null);
   const apply = (v: WardTeamView | null) => {
     if (!v) {
       setMissing(true);
@@ -293,7 +306,7 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
     setView(v);
     setSeen((s) => (s === null ? Math.min(SEEN.get(teamId) ?? v.reveals.length, v.reveals.length) : s));
   };
-  usePoll(!view?.scene.done, 4000, () => play<WardTeamView | null>("ward", "teamView", teamId, PAPERS), apply);
+  const poll = usePoll(!view?.scene.done, 4000, () => play<WardTeamView | null>("ward", "teamView", teamId, PAPERS), apply);
 
   if (missing && !view) {
     return (
@@ -302,7 +315,16 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
       </GameFrame>
     );
   }
-  if (!view || seen === null) return <FrameLoading title="Ward Week" />;
+  if (!view || seen === null) {
+    // The team never arrived and the line is down: a way back, not a skeleton for ever.
+    if (poll.down)
+      return (
+        <GameFrame title="Ward Week" testID="ward-team-offline">
+          <QuietEmpty title="The team didn't load" body="Check your internet. It keeps trying while this is open." action={{ label: "Back to Ward Week", onPress: onExit }} />
+        </GameFrame>
+      );
+    return <FrameLoading title="Ward Week" />;
+  }
   const scene = view.scene;
   const pending = seen < view.reveals.length ? view.reveals[seen]! : null;
   const markSeen = () => {
@@ -318,9 +340,11 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
   const vote = async (choice: string) => {
     if (busy || view.myVote) return;
     setBusy(true);
+    setSentVote(choice);
     haptic.tap();
     const v = await play<WardTeamView | null>("ward", "vote", { teamId, step: scene.step, choice }, PAPERS).catch(() => undefined);
     setBusy(false);
+    setSentVote(null);
     setLost(v === undefined);
     if (v) {
       apply(v);
@@ -341,8 +365,9 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
     </View>
   );
   return (
-    <GameFrame testID="ward-team" title={scene.title} howTo={HOW} hud={hud} saves confirmLeave thumb={pending ? <Button label={nextLabel} onPress={markSeen} testID="ward-next" /> : undefined}>
+    <GameFrame testID="ward-team" title={scene.title} howTo={HOW} hud={hud} saves confirmLeave scrollKey={`${scene.step}-${seen}`} thumb={pending ? <Button label={nextLabel} onPress={markSeen} testID="ward-next" /> : undefined}>
       {header}
+      <PollDown down={poll.down} />
       <Swap k={`${scene.step}-${seen}`} style={{ gap: space[5] }}>
         <T v="h2">{pending ? pending.chapterTitle : scene.chapterTitle}</T>
         {!pending || pending.chapter === scene.chapter ? <Papers papers={scene.papers} /> : null}
@@ -374,7 +399,7 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
             </T>
             <T v="h3">{scene.decision.prompt}</T>
             {scene.decision.options.map((o, j) => (
-              <AnswerRow key={o.id} index={j} text={view.myVote === o.id ? `${o.text}  (your vote)` : o.text} testID={`ward-vote-${j}`} disabled={busy || !!view.myVote} state={view.myVote === o.id ? "picked" : view.myVote ? "dim" : "idle"} onPress={() => void vote(o.id)} />
+              <AnswerRow key={o.id} index={j} text={view.myVote === o.id ? `${o.text}  (your vote)` : o.text} testID={`ward-vote-${j}`} disabled={busy || !!view.myVote} state={view.myVote === o.id || sentVote === o.id ? "picked" : view.myVote || sentVote ? "dim" : "idle"} onPress={() => void vote(o.id)} />
             ))}
             {view.myVote ? (
               <T v="small" tone="muted" accessibilityLiveRegion="polite" testID="ward-waiting">
