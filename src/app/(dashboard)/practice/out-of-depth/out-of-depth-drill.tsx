@@ -9,6 +9,8 @@ import { AlertTriangle, Siren, CheckCircle2 } from "lucide-react";
 import { MobileChoiceList } from "@/components/mobile/mobile-choice-list";
 import { OUT_OF_DEPTH_SCENARIOS, scoreReferralDecision, type ReferralOption } from "@/lib/out-of-depth/scenarios";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
+import { ProgressLine } from "@/components/ds";
+import { FOCUS_BLOCK, moments as mo, useFocusOnStep, useFocusWhen } from "@/components/play/feedback";
 
 /**
  * Out of Depth (v5.1 A4): the refer/escalate drill.
@@ -26,6 +28,9 @@ export function OutOfDepthDrill() {
   const total = OUT_OF_DEPTH_SCENARIOS.length;
   const isLast = idx + 1 >= total;
   const s = OUT_OF_DEPTH_SCENARIOS[idx];
+  // The choices switch off once one is picked: focus goes to the reasoning, then to the next client after Next.
+  const reasonRef = useFocusWhen(chosen !== null);
+  const clientRef = useFocusOnStep<HTMLParagraphElement>(idx);
 
   function pick(o: ReferralOption) {
     if (chosen !== null) return;
@@ -62,11 +67,11 @@ export function OutOfDepthDrill() {
 
   if (done) {
     return (
-      <div className="rounded-lg border-2 border-border bg-card p-6 hard-shadow-sm">
+      <div role="status" className={cn("rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm sm:p-6", mo.settle)}>
         <EndReaction right={right} total={total} />
-        <p className="flex items-center gap-2 text-base font-semibold">
+        <h2 className="flex items-center gap-2 text-base font-semibold">
           <CheckCircle2 className="size-4" aria-hidden /> All scenarios done
-        </p>
+        </h2>
         <p className="mt-2 text-small text-muted-foreground">
           Over-referrals this session:{" "}
           <span className="font-semibold text-numeric">{overReferrals}</span>
@@ -77,7 +82,7 @@ export function OutOfDepthDrill() {
         <button
           type="button"
           onClick={restart}
-          className="mt-4 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
+          className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px sm:w-auto"
         >
           Run the drill again
         </button>
@@ -94,14 +99,17 @@ export function OutOfDepthDrill() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between text-small text-muted-foreground">
+      <ProgressLine pct={((idx + (chosen !== null ? 1 : 0)) / total) * 100} label="Scenarios done" />
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-small text-muted-foreground">
         <span>Scenario {idx + 1}</span>
-        <span className="text-caption">Over-referrals this session: {overReferrals}</span>
+        <span className="text-caption">Over-referrals: {overReferrals}</span>
       </div>
 
-      <div className="rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
-        <p className="text-eyebrow text-muted-foreground">Your client</p>
-        <p className="mt-2 text-small">{s.vignette}</p>
+      <div className="rounded-lg border-2 border-border bg-card p-4 hard-shadow-sm sm:p-5">
+        <p className="text-caption font-semibold uppercase tracking-wider text-muted-foreground">Your client</p>
+        <p ref={clientRef} tabIndex={-1} className={cn("mt-2 rounded-sm text-body", FOCUS_BLOCK)}>
+          {s.vignette}
+        </p>
       </div>
 
       <MobileChoiceList
@@ -114,15 +122,17 @@ export function OutOfDepthDrill() {
       />
 
       {result ? (
-        <div className="rounded-lg border-2 border-border bg-card p-5">
+        <div ref={reasonRef} tabIndex={-1} className={cn("rounded-lg border-2 border-border bg-card p-4 sm:p-5", FOCUS_BLOCK, mo.settle)}>
           <p className={cn("flex items-center gap-2 text-base font-semibold", result.correct ? "text-status-success-fg" : "text-destructive")}>
-            {result.correct ? <CheckCircle2 className="size-4" aria-hidden /> : <AlertTriangle className="size-4" aria-hidden />}
+            <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-full border-2 border-foreground text-foreground", result.correct ? "bg-primary text-primary-foreground" : "bg-card", mo.knock)}>
+              {result.correct ? <CheckCircle2 className="size-4" /> : result.overReferral ? <Siren className="size-4" /> : <AlertTriangle className="size-4" />}
+            </span>
             {result.correct ? "Right call" : result.overReferral ? "Over-referral: a real harm too" : "Missing the call"}
           </p>
           <p className="mt-2 text-small">{s.reasoning}</p>
           {s.over_referral_trap ? (
-            <p className="mt-2 flex items-center gap-1.5 text-caption text-status-pending-fg">
-              <Siren className="size-3.5" aria-hidden />
+            <p className="mt-2 flex items-start gap-1.5 text-caption text-status-pending-fg">
+              <Siren className="mt-px size-3.5 shrink-0" aria-hidden />
               Anxious novices refer everything. Abandoning a client you can serve is also a failure.
             </p>
           ) : null}
@@ -131,7 +141,7 @@ export function OutOfDepthDrill() {
             <button
               type="button"
               onClick={next}
-              className="min-h-12 w-full text-base md:min-h-0 md:w-auto md:text-small rounded-md border-2 border-border bg-primary px-4 py-2 font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
+              className="min-h-12 w-full rounded-md border-2 border-border bg-primary px-4 py-2 text-base font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px md:min-h-11 md:w-auto md:text-small"
             >
               {isLast ? "Finish" : "Next scenario"}
             </button>

@@ -12,6 +12,11 @@ import { CLINICS } from "@/lib/practice/clinic";
 import { EndReaction } from "@/components/reactions/graphics";
 import type { Mood } from "@/lib/reactions/stickers";
 import { trySave } from "@/lib/save/client";
+import { Timer } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { FOCUS_BLOCK, moments as mo, SrStatus, useFocusOnStep, useFocusWhen } from "@/components/play/feedback";
+
+const PRIMARY = "inline-flex min-h-11 items-center justify-center rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-[transform,translate,scale] duration-fast ease-snappy active:translate-y-px active:hard-shadow-none";
 
 const SKIP = new Set(["disorder", "disorders", "syndrome", "related", "induced", "other", "without", "major", "acute", "chronic", "primary", "secondary", "presentation", "features", "reconsider", "atypical", "early", "onset", "illness", "state"]);
 /** Word stems that name a diagnosis (first 6 letters of 5+ letter words, minus filler like "disorder"). */
@@ -105,26 +110,51 @@ export function TwoMinuteClinic({ start = 0, order, ctx }: { start?: number; ord
     return () => clearInterval(id);
   }, [phase, paused]);
 
+  // Focus follows the three steps: the first box when the clock starts, the comparison when it shows, the new line after Next.
+  const diffRef = useFocusWhen<HTMLTextAreaElement>(phase === "type");
+  const compareRef = useFocusWhen(phase === "compare");
+  const lineRef = useFocusOnStep<HTMLParagraphElement>(itemIdx);
+
+  const mmss = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  // Said aloud only at the marks that matter, never every second.
+  const spoken = phase !== "type" ? "" : seconds === 60 ? "One minute left" : seconds === 30 ? "30 seconds left" : seconds === 10 ? "10 seconds left" : "";
+  const low = seconds <= 30;
+
   return (
     <div className="space-y-4">
       {mark === "done" && marks.recycled && phase === "read" ? <RecycleNote /> : null}
-      <div className="rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
-        <div className="flex items-center justify-between">
+      <div className="rounded-lg border-2 border-border bg-card p-4 hard-shadow-sm sm:p-5">
+        <div className="flex min-h-8 items-center justify-between gap-2">
           <span className="flex items-center gap-2">
-            <span className="text-eyebrow text-muted-foreground">One-liner {itemIdx + 1}</span>
+            <span className="text-caption font-semibold uppercase tracking-wider text-muted-foreground">One-liner {itemIdx + 1}</span>
             {mark === "week" || mark === "started" ? <CaseMarkTag mark={mark} /> : null}
           </span>
           {phase === "type" ? (
-            <span className="text-numeric text-small" aria-live="polite">{seconds}s</span>
+            <span
+              key={seconds === 30 || seconds === 10 ? seconds : "clock"}
+              role="timer"
+              aria-label={`${seconds} seconds left`}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-md border-2 border-foreground px-2 py-0.5 font-pix text-body tabular-nums",
+                low ? "bg-foreground text-background" : "bg-card",
+                (seconds === 30 || seconds === 10) && mo.bump,
+              )}
+            >
+              <Timer className="size-4" aria-hidden />
+              {mmss}
+            </span>
           ) : null}
         </div>
-        <p className="mt-3 text-base font-medium">{item.line}</p>
+        <SrStatus>{spoken}</SrStatus>
+        <p ref={lineRef} tabIndex={-1} className={cn("mt-3 rounded-sm text-body font-medium", FOCUS_BLOCK)}>
+          {item.line}
+        </p>
 
         {phase === "read" ? (
           <button
             type="button"
             onClick={() => { startHowTo("two-minute-clinic"); setPhase("type"); setSeconds(120); haptic("tap"); }}
-            className="mt-4 min-h-11 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none"
+            className={cn(PRIMARY, "mt-4")}
           >
             Start the clock
           </button>
@@ -132,16 +162,17 @@ export function TwoMinuteClinic({ start = 0, order, ctx }: { start?: number; ord
       </div>
 
       {phase === "type" ? (
-        <div className="space-y-3 rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
+        <div className="space-y-3 rounded-lg border-2 border-border bg-card p-4 hard-shadow-sm sm:p-5">
           <div>
             <label className="text-small font-medium" htmlFor="diff">Your differential (top 2-3)</label>
             <textarea enterKeyHint="enter"
               id="diff"
+              ref={diffRef}
               value={differential}
               onChange={(e) => setDifferential(e.target.value)}
               rows={2}
               placeholder="e.g. Depression, adjustment disorder, anaemia"
-              className="mt-1 w-full resize-none rounded-md border-2 border-border bg-background px-3 py-2 text-small focus:outline-none focus:ring-2 focus:ring-ring"
+              className="mt-1 w-full resize-none rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring sm:text-small"
             />
           </div>
           <div>
@@ -152,7 +183,7 @@ export function TwoMinuteClinic({ start = 0, order, ctx }: { start?: number; ord
               onChange={(e) => setNextQuestion(e.target.value)}
               rows={2}
               placeholder="e.g. 'How have you been sleeping lately?'"
-              className="mt-1 w-full resize-none rounded-md border-2 border-border bg-background px-3 py-2 text-small focus:outline-none focus:ring-2 focus:ring-ring"
+              className="mt-1 w-full resize-none rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring sm:text-small"
             />
           </div>
           <button
@@ -166,7 +197,7 @@ export function TwoMinuteClinic({ start = 0, order, ctx }: { start?: number; ord
               // Retention loop: completing the daily drill keeps the streak alive.
               void trySave(() => fetch("/api/practice/clinic/complete", { method: "POST" }), "Clinic streak");
             }}
-            className="w-full rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none"
+            className={cn(PRIMARY, "w-full")}
           >
             Compare with the expert
           </button>
@@ -174,26 +205,32 @@ export function TwoMinuteClinic({ start = 0, order, ctx }: { start?: number; ord
       ) : null}
 
       {phase === "compare" ? (
-        <div className="space-y-3 rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
+        <div ref={compareRef} tabIndex={-1} className={cn("space-y-3 rounded-lg border-2 border-border bg-card p-4 hard-shadow-sm sm:p-5", FOCUS_BLOCK, mo.step)}>
           <EndReaction mood={clinicMood(differential, item.expertDifferential)} seed={item.id} />
+          {seconds === 0 ? (
+            <p className="flex items-center gap-1.5 text-small font-semibold">
+              <Timer className="size-4" aria-hidden />
+              Time is up.
+            </p>
+          ) : null}
           <h2 className="text-base font-semibold">Expert comparison</h2>
-          <div>
+          <div style={{ ["--i" as string]: 1 }}>
             <p className="text-small font-medium text-muted-foreground">Your differential</p>
-            <p className="text-small">{differential || "(blank)"}</p>
+            <p className="text-small">{differential || "Nothing typed"}</p>
           </div>
-          <div>
+          <div style={{ ["--i" as string]: 2 }}>
             <p className="text-small font-medium text-muted-foreground">Expert differential</p>
-            <ul className="mt-1 space-y-1 text-small">
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-small">
               {item.expertDifferential.map((d, i) => (
-                <li key={i}>• {d}</li>
+                <li key={i}>{d}</li>
               ))}
             </ul>
           </div>
-          <div>
+          <div style={{ ["--i" as string]: 3 }}>
             <p className="text-small font-medium text-muted-foreground">Best next question</p>
             <p className="text-small">{item.expertNext}</p>
           </div>
-          <div className="rounded-md border border-border bg-secondary/60 p-3 text-small">
+          <div className="rounded-md border border-border bg-secondary/60 p-3 text-small" style={{ ["--i" as string]: 4 }}>
             <span className="font-semibold">The lesson: </span>{item.lesson}
           </div>
           <button
@@ -209,7 +246,7 @@ export function TwoMinuteClinic({ start = 0, order, ctx }: { start?: number; ord
               setDifferential(""); setNextQuestion("");
               haptic("tap");
             }}
-            className="w-full rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none"
+            className={cn(PRIMARY, "w-full")}
           >
             Next one-liner
           </button>

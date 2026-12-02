@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { startHowTo } from "@/components/help/how-to";
-import { ArrowDown, ArrowRight, ArrowUp, Check, DoorOpen, FileText, Flag, Lightbulb, Lock, LockOpen, MapPin, Play, Timer, Trophy, Users, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowRight, ArrowUp, Check, DoorOpen, FileText, Flag, Lightbulb, Lock, LockOpen, MapPin, Play, Timer, Trophy, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LearnLink } from "@/lib/games/ui/learn-link";
 import { clock } from "@/lib/games-sims/common";
@@ -11,6 +11,7 @@ import { STAGE_LABEL, type OpenedDoor, type PublicDoor, type RoomCard, type Room
 import { TEAM_LIMITS } from "@/lib/games-sims/teams";
 import { Btn, buzz, Kbd, motionCss as m, Panel, Pill, Stat, useHotkeys } from "@/lib/games-sims/ui/kit";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
+import { FOCUS_BLOCK, useFocusOnMount, useFocusOnStep } from "@/components/play/feedback";
 import { JoinBox, Members, TeamCode, usePoll } from "@/lib/games-sims/ui/team";
 import type { EscapeView, PracticeResult } from "./actions";
 import { creditServerPlay } from "@/lib/learn/credit-play";
@@ -42,6 +43,9 @@ type Mode = { kind: "pick" } | { kind: "practice"; room: string; run: number; st
 const FAIL = "That didn't load. Try again.";
 
 const LETTERS = ["a", "b", "c", "d", "e", "f"];
+
+/** Rooms per screenful in the picker. */
+const PICK_PAGE = 9;
 
 export function EscapeRoom({ rooms, cases, teamsOn, openTeam, teams, actions }: { rooms: RoomCard[]; cases: CaseContext; teamsOn: boolean; openTeam: string | null; teams: TeamItem[]; actions: Actions }) {
   const [mode, setMode] = React.useState<Mode>(openTeam ? { kind: "team", teamId: openTeam } : { kind: "pick" });
@@ -131,13 +135,21 @@ function Pick({ arranged, startErr, teamsOn, teams, onPractice, onCreate, onJoin
   const [err, setErr] = React.useState<string | null>(startErr);
   const [busy, setBusy] = React.useState<string | null>(null);
   const resume = arranged.list.filter((x) => x.mark === "started");
+  /** The card the error belongs to, so it shows where the student tapped, not far below the list. */
+  const [errAt, setErrAt] = React.useState<string | null>(null);
+  /** The picker shows a screenful at a time; the rest opens on request. */
+  const [shown, setShown] = React.useState(PICK_PAGE);
   async function open(id: string) {
     if (busy) return;
     setBusy(`practice:${id}`);
     setErr(null);
+    setErrAt(null);
     const e = await onPractice(id).catch(() => FAIL);
     setBusy(null);
-    if (e) setErr(e);
+    if (e) {
+      setErr(e);
+      setErrAt(id);
+    }
   }
   return (
     <div className={cn("mx-auto max-w-3xl space-y-6", m.rise)}>
@@ -155,43 +167,61 @@ function Pick({ arranged, startErr, teamsOn, teams, onPractice, onCreate, onJoin
       ))}
       {arranged.recycled ? <RecycleNote /> : null}
       <ul className={cn("grid gap-4 md:grid-cols-3", m.stagger)}>
-        {arranged.list.map(({ item: r, mark }, i) => (
-          <li key={r.id} className={cn("flex min-w-0 flex-col rounded-xl border-2 border-foreground bg-card p-4 hard-shadow-sm", mark === "done" && !arranged.recycled && "border-foreground/40 shadow-none", m.rise)} style={{ "--i": i } as React.CSSProperties}>
-            <div className="flex items-start justify-between gap-2">
-              <p className="min-w-0 flex-1 text-caption text-muted-foreground [overflow-wrap:anywhere]">
+        {arranged.list.slice(0, shown).map(({ item: r, mark }, i) => (
+          <li key={r.id} className={cn("flex min-w-0 flex-col rounded-xl border-2 border-foreground bg-card p-4 hard-shadow-sm", mark === "done" && !arranged.recycled && "border-foreground/40 shadow-none", m.rise)} style={{ "--i": i % PICK_PAGE } as React.CSSProperties}>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <p className="min-w-[7rem] flex-1 text-caption text-muted-foreground [overflow-wrap:anywhere]">
                 <MapPin className="mr-1.5 inline-block size-3.5 align-[-2px]" aria-hidden />
                 {r.place}
               </p>
               <CaseMarkTag mark={mark} />
             </div>
-            <h2 className="mt-1 text-h3">{r.title}</h2>
+            <h2 id={`room-${r.id}`} className="mt-1 text-h3">{r.title}</h2>
             <p className="text-small font-semibold">{r.patient}</p>
             <p className="mt-2 flex-1 text-small">{r.intro}</p>
             <div className="mt-3 grid gap-2">
               {teamsOn ? (
                 <Btn
-                  variant="primary"
+                  variant={i === 0 ? "primary" : "outline"}
                   disabled={busy !== null}
+                  aria-describedby={`room-${r.id}`}
                   onClick={async () => {
                     setBusy(r.id);
                     setErr(null);
+                    setErrAt(null);
                     const e = await onCreate(r.id).catch(() => "Couldn't start a team. Try again.");
                     setBusy(null);
-                    if (e) setErr(e);
+                    if (e) {
+                      setErr(e);
+                      setErrAt(r.id);
+                    }
                   }}
                 >
                   <Users aria-hidden /> {busy === r.id ? "Starting…" : "Start a team"}
                 </Btn>
               ) : null}
-              <Btn variant={teamsOn || mark === "done" ? "outline" : "primary"} disabled={busy !== null} onClick={() => void open(r.id)}>
+              {/* One lime button on the screen: the room at the top of the list. The rest are quiet. */}
+              <Btn variant={teamsOn || mark === "done" || i > 0 ? "outline" : "primary"} disabled={busy !== null} aria-describedby={`room-${r.id}`} onClick={() => void open(r.id)}>
                 <Play aria-hidden /> {busy === `practice:${r.id}` ? "Starting…" : mark === "started" ? "Carry on alone" : mark === "done" ? "Play again alone" : "Practice alone"}
               </Btn>
+              {err && errAt === r.id ? (
+                <p className="flex items-start gap-1.5 rounded-md border-2 border-foreground bg-status-alert-bg px-3 py-2 text-small font-semibold text-status-alert-fg" role="alert">
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  {err}
+                </p>
+              ) : null}
             </div>
           </li>
         ))}
       </ul>
-      {err ? (
-        <p className="text-small text-destructive" role="alert">
+      {shown < arranged.list.length ? (
+        <Btn className="w-full border-dashed" onClick={() => setShown((n) => n + PICK_PAGE)}>
+          Show more rooms
+        </Btn>
+      ) : null}
+      {err && !arranged.list.slice(0, shown).some((x) => x.id === errAt) ? (
+        <p className="flex items-start gap-1.5 rounded-md border-2 border-foreground bg-status-alert-bg px-3 py-2 text-small font-semibold text-status-alert-fg" role="alert">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           {err}
         </p>
       ) : null}
@@ -259,8 +289,13 @@ function Doors({ room, st, feedback }: { room: RoomView; st: EscState; feedback:
             <div key={`${i}-${isOpen}`} className={cn("mx-auto grid size-9 place-items-center rounded-md border-2 border-foreground sm:size-11", isOpen ? "bg-foreground text-background" : now ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground", justOpened && m.unlock, now && feedback && !feedback.ok && feedback.stage === i && m.shake)}>
               {isOpen ? <LockOpen className="size-4 sm:size-5" aria-hidden /> : <Lock className="size-4 sm:size-5" aria-hidden />}
             </div>
-            <span className="mt-1 block truncate text-caption">{STAGE_LABEL[stage]}</span>
-            <span className="sr-only">{isOpen ? "open" : now ? "current" : "locked"}</span>
+            {/* Seven names do not fit a phone (they were cut to "Ment..."): there the current door's name is on the door itself. */}
+            <span className="mt-1 hidden truncate text-caption sm:block" aria-hidden>
+              {STAGE_LABEL[stage]}
+            </span>
+            <span className="sr-only">
+              {STAGE_LABEL[stage]}: {isOpen ? "open" : now ? "current" : "locked"}
+            </span>
           </li>
         );
       })}
@@ -289,7 +324,13 @@ function CaseFile({ room }: { room: RoomView }) {
 }
 
 /** One door: the puzzle with tap controls for every kind; `locked` after a right answer while the next loads. */
-function Door({ p, hint, tries, feedback, disabled, onSubmit }: { p: PublicDoor; hint: string | null; tries: number; feedback: Feedback; disabled: boolean; onSubmit: (raw: string) => void }) {
+function Door({ p, hint, tries, feedback, disabled, miss, onSubmit }: { p: PublicDoor; hint: string | null; tries: number; feedback: Feedback; disabled: boolean; /** The line after a wrong try, shown at the top of the door. */ miss?: React.ReactNode; onSubmit: (raw: string) => void }) {
+  // A wrong try redraws the door (for the shake): keep keyboard focus on it, with the reason in view.
+  const doorRef = useFocusOnStep<HTMLDivElement>(tries);
+  // A new door takes focus too: the button that led here (Start, Next door) is gone by now.
+  React.useEffect(() => {
+    doorRef.current?.focus();
+  }, [doorRef]);
   const [picked, setPicked] = React.useState<number[]>([]);
   // An order door's items arrive shuffled by the server; the answer is the shown positions in the chosen order.
   const [order, setOrder] = React.useState<number[]>(() => (p.kind === "order" ? p.items.map((_, i) => i) : []));
@@ -313,7 +354,7 @@ function Door({ p, hint, tries, feedback, disabled, onSubmit }: { p: PublicDoor;
   }
 
   return (
-    <Panel className={cn("space-y-3 bg-muted/40", feedback && !feedback.ok && feedback.stage >= 0 && m.shake)} aria-live="polite" key={`${p.id}-${tries}`}>
+    <Panel ref={doorRef} tabIndex={-1} className={cn("space-y-3 bg-muted/40", FOCUS_BLOCK, feedback && !feedback.ok && feedback.stage >= 0 && m.shake)} aria-live="polite" key={`${p.id}-${tries}`}>
       <div className="flex flex-wrap items-center gap-2">
         <Pill tone="info">{STAGE_LABEL[p.stage]}</Pill>
         {tries ? (
@@ -330,6 +371,11 @@ function Door({ p, hint, tries, feedback, disabled, onSubmit }: { p: PublicDoor;
       {hint ? (
         <p className={cn("flex items-start gap-2 rounded-md border-2 border-foreground bg-status-pending-bg p-2 text-small text-status-pending-fg", m.rise)} role="status">
           <Lightbulb className="mt-0.5 size-4 shrink-0" aria-hidden /> <span className="min-w-0">{hint}</span>
+        </p>
+      ) : null}
+      {miss ? (
+        <p className="flex items-start gap-1.5 rounded-md border-2 border-foreground bg-status-alert-bg px-3 py-2 text-small font-semibold text-status-alert-fg" role="status">
+          <X className="mt-0.5 size-4 shrink-0" aria-hidden /> <span className="min-w-0">{miss}</span>
         </p>
       ) : null}
       <p className="text-body-strong">{p.prompt}</p>
@@ -376,10 +422,10 @@ function Door({ p, hint, tries, feedback, disabled, onSubmit }: { p: PublicDoor;
                 <span className="font-mono text-caption font-semibold">{pos + 1}</span>
                 <span className="min-w-0 flex-1 text-small">{p.items[itemIdx]}</span>
                 <span className="flex flex-col gap-0.5 sm:flex-row">
-                  <Btn variant="ghost" className="min-h-9 min-w-9 px-1" disabled={disabled || pos === 0} onClick={() => move(pos, -1)} aria-label={`Move up: ${p.items[itemIdx]}`}>
+                  <Btn variant="ghost" className="min-h-11 min-w-11 px-1" disabled={disabled || pos === 0} onClick={() => move(pos, -1)} aria-label={`Move up: ${p.items[itemIdx]}`}>
                     <ArrowUp aria-hidden />
                   </Btn>
-                  <Btn variant="ghost" className="min-h-9 min-w-9 px-1" disabled={disabled || pos === order.length - 1} onClick={() => move(pos, 1)} aria-label={`Move down: ${p.items[itemIdx]}`}>
+                  <Btn variant="ghost" className="min-h-11 min-w-11 px-1" disabled={disabled || pos === order.length - 1} onClick={() => move(pos, 1)} aria-label={`Move down: ${p.items[itemIdx]}`}>
                     <ArrowDown aria-hidden />
                   </Btn>
                 </span>
@@ -525,15 +571,11 @@ function Practice({ room: roomId, start, startedAt, actions, onExit, onAgain, on
           {shown ? (
             <OpenedCard p={shown} onNext={() => setOpened(null)} nextLabel={st.done ? "Out!" : "Next door"} />
           ) : door ? (
-            <Door key={door.id} p={door} hint={room.hint} tries={st.tries[st.stage] ?? 0} feedback={feedback?.stage === st.stage ? feedback : null} disabled={busy} onSubmit={submit} />
+            <Door key={door.id} p={door} hint={room.hint} tries={st.tries[st.stage] ?? 0} feedback={feedback?.stage === st.stage ? feedback : null} disabled={busy} miss={!lost && feedback && !feedback.ok && opened === null ? `Not that. +${PENALTY_S} seconds. Try again.` : null} onSubmit={submit} />
           ) : null}
           {lost ? (
             <p className="text-small font-semibold" role="status">
               {lost}
-            </p>
-          ) : feedback && !feedback.ok && opened === null ? (
-            <p className="flex items-center gap-1.5 text-small font-semibold" role="status">
-              <X className="size-4" aria-hidden /> Not that. +{PENALTY_S} seconds. Try again.
             </p>
           ) : null}
         </div>
@@ -666,15 +708,11 @@ function TeamRun({ teamId, actions, onExit }: { teamId: string; actions: Actions
               nextLabel={st.done ? "Out!" : "Next door"}
             />
           ) : door ? (
-            <Door key={`${door.id}-${seenStage}`} p={door} hint={room.hint} tries={st.tries[stage] ?? 0} feedback={feedback?.stage === stage ? feedback : null} disabled={busy} onSubmit={submit} />
+            <Door key={`${door.id}-${seenStage}`} p={door} hint={room.hint} tries={st.tries[stage] ?? 0} feedback={feedback?.stage === stage ? feedback : null} disabled={busy} miss={!lost && feedback && !feedback.ok && !showOpened ? `Not that. +${PENALTY_S} seconds for the team. Try again.` : null} onSubmit={submit} />
           ) : null}
           {lost ? (
             <p className="text-small font-semibold" role="status">
               Connection lost. Your answer was not sent. Try again.
-            </p>
-          ) : feedback && !feedback.ok && !showOpened ? (
-            <p className="flex items-center gap-1.5 text-small font-semibold" role="status">
-              <X className="size-4" aria-hidden /> Not that. +{PENALTY_S} seconds for the team. Try again.
             </p>
           ) : null}
           <RecentTries log={st.log} />
@@ -737,10 +775,11 @@ function Escaped({ room, ms, wrong, xp, onExit, onAgain, onNext, race, teamLine 
   const primary = onNext ?? onAgain;
   useHotkeys(primary ? { Enter: primary } : {});
   const n = room.doors;
+  const headRef = useFocusOnMount();
   return (
     <div className={cn("mx-auto max-w-3xl space-y-5", m.rise)}>
       <div className="flex flex-wrap items-end gap-3">
-        <h1 className="text-h1">The doors open.</h1>
+        <h1 ref={headRef} tabIndex={-1} className="text-h1 outline-none">The doors open.</h1>
         <Pill tone="good" className={m.stamp}>
           Out in {clock(ms)}
         </Pill>

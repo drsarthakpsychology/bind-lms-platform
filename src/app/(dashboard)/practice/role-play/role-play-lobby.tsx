@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Check } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 import { formatDateIST } from "@/lib/format";
 
@@ -45,14 +46,14 @@ export function RolePlayLobby({
       });
       if (!res.ok) {
         const j = (await res.json().catch(() => null)) as { error?: string } | null;
-        setError(j?.error ?? "Could not create the session.");
+        setError(j?.error ?? "That did not start. Check the email and try again.");
         return;
       }
       const j = (await res.json()) as { sessionId: string };
       haptic("success");
       router.push(`/practice/role-play?session=${j.sessionId}`);
     } catch {
-      setError("Network error.");
+      setError("Connection lost. Nothing was sent. Try again.");
     } finally {
       setBusy(false);
     }
@@ -62,7 +63,7 @@ export function RolePlayLobby({
     <div className="space-y-6">
       {/* Skill-matched partner suggestion */}
       {recommendedPeer ? (
-        <div className="rounded-md border-2 border-primary bg-primary/5 p-4">
+        <div className="rounded-lg border-2 border-border bg-secondary/40 p-4">
           <p className="text-base font-semibold">A partner matched to your gaps</p>
           <p className="mt-1 text-small text-muted-foreground">{recommendedPeer.reason}</p>
           <button
@@ -70,10 +71,12 @@ export function RolePlayLobby({
             onClick={() => {
               setPeerEmail(recommendedPeer.email);
               haptic("tap");
+              // The email is filled in below: go there, so the next step is in view.
+              document.getElementById("peer-email")?.focus();
             }}
-            className="mt-3 rounded-md border-2 border-primary bg-primary px-3 py-1.5 text-caption font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
+            className="mt-3 min-h-11 max-w-full rounded-md border-2 border-foreground bg-card px-3 py-1.5 text-left text-small font-semibold [overflow-wrap:anywhere] transition-transform active:translate-y-px"
           >
-            Invite {recommendedPeer.email} →
+            Use {recommendedPeer.email}
           </button>
         </div>
       ) : null}
@@ -81,7 +84,7 @@ export function RolePlayLobby({
       <form onSubmit={create} className="space-y-3 rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
         <p className="text-base font-semibold">Start a session</p>
         <div>
-          <label htmlFor="peer-email" className="text-caption font-medium text-muted-foreground">
+          <label htmlFor="peer-email" className="text-small font-medium">
             Your classmate&apos;s email
           </label>
           <input
@@ -89,21 +92,25 @@ export function RolePlayLobby({
             type="email"
             value={peerEmail}
             onChange={(e) => setPeerEmail(e.target.value)}
-            placeholder="classmate@vibha.test"
-            className="mt-1 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-small focus:outline-none focus:ring-2 focus:ring-ring"
+            placeholder="name@example.com"
+            autoComplete="off"
+            autoCapitalize="none"
+            inputMode="email"
+            className="mt-1 min-h-11 w-full rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Your part">
           {(["clinician", "patient"] as const).map((r) => (
             <button
               key={r}
               type="button"
               onClick={() => { setRole(r); haptic("tap"); }}
               aria-pressed={role === r}
-              className={`flex-1 rounded-md border-2 border-border px-3 py-2 text-small font-medium transition-transform active:translate-y-px ${
-                role === r ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground"
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border-2 px-3 py-2 text-small transition-transform active:translate-y-px ${
+                role === r ? "border-foreground bg-primary font-semibold text-primary-foreground" : "border-border bg-background font-medium text-muted-foreground"
               }`}
             >
+              {role === r ? <Check className="size-4 shrink-0" aria-hidden /> : null}
               I&apos;ll play the {r}
             </button>
           ))}
@@ -112,9 +119,9 @@ export function RolePlayLobby({
         <button
           type="submit"
           disabled={busy || !peerEmail.trim()}
-          className="w-full rounded-md border-2 border-border bg-primary px-4 py-2.5 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none disabled:opacity-50"
+          className="min-h-11 w-full rounded-md border-2 border-border bg-primary px-4 py-2.5 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none disabled:opacity-50"
         >
-          {busy ? "Starting…" : "Start role-play"}
+          {busy ? "Starting" : "Start role-play"}
         </button>
       </form>
 
@@ -126,16 +133,16 @@ export function RolePlayLobby({
               <li key={s.id}>
                 <Link
                   href={`/practice/role-play?session=${s.id}`}
-                  className="flex items-center justify-between rounded-lg border-2 border-border bg-card px-4 py-3 transition-transform hover:-translate-y-px active:translate-y-px"
+                  className="flex min-h-14 items-center justify-between gap-3 rounded-lg border-2 border-border bg-card px-4 py-3 transition-transform hover:-translate-y-px active:translate-y-px"
                 >
-                  <div>
-                    <p className="text-small font-medium">{s.peerEmail}</p>
+                  <div className="min-w-0">
+                    <p className="text-small font-medium [overflow-wrap:anywhere]">{s.peerEmail}</p>
                     <p className="text-caption text-muted-foreground">
                       You play {s.role} · {formatDateIST(s.createdAt)}
                     </p>
                   </div>
-                  <span className={`rounded-full px-2 py-0.5 text-caption font-medium ${s.status === "active" ? "bg-status-success-bg text-status-success-fg" : "bg-secondary text-muted-foreground"}`}>
-                    {s.status}
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-caption font-medium ${s.status === "active" ? "bg-status-success-bg text-status-success-fg" : "bg-secondary text-muted-foreground"}`}>
+                    {s.status === "active" ? "Open" : s.status === "closed" || s.status === "ended" ? "Ended" : s.status.charAt(0).toUpperCase() + s.status.slice(1)}
                   </span>
                 </Link>
               </li>

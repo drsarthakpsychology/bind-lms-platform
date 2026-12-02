@@ -12,6 +12,7 @@ import { noteAnswer, orderFor, useHistoryPrefetch } from "@/lib/history/client";
 import { apply, botMove, newGame, progress, runBots, type Card, type Event, type Game, type Level, type Move, type Seat, type Setup } from "@/lib/games-sims/comorbid/game";
 import { AccuracyBoard, type AccuracyBoardData } from "@/lib/games-sims/ui/board";
 import { Btn, buzz, ChoiceCard, Kbd, PickHeading, motionCss as m, Panel, Pill, Stat, useHotkeys } from "@/lib/games-sims/ui/kit";
+import { useFocusOnMount } from "@/components/play/feedback";
 import { creditServerPlay } from "@/lib/learn/credit-play";
 import { HintBar, useHintStatus } from "@/components/hints/hint-chip";
 import { askHint } from "@/lib/hints/actions";
@@ -188,13 +189,25 @@ function Table({ play, setPlay, xp, onDone, onAgain, onExit, board }: { play: Pl
         </Panel>
       ) : (
         <section className="space-y-3" aria-label="Your hand">
-          {botTurn ? (
-            <p className="flex items-center gap-2 text-small font-semibold" role="status">
-              <Bot className="size-4" aria-hidden /> {g.seats[g.turn].name} is thinking…
-            </p>
-          ) : (
-            <p className="text-small font-semibold">Your turn.</p>
-          )}
+          {/* The table is a screen above the hand on a phone: say what the last card did here too. */}
+          <div role="status" className="space-y-1 text-small">
+            {last ? (
+              <p key={g.log.length} className={cn("flex items-start gap-1.5 lg:hidden", m.rise)}>
+                {last.action === "swap" ? <RefreshCw className="mt-0.5 size-4 shrink-0" aria-hidden /> : last.ok ? <Check className="mt-0.5 size-4 shrink-0" aria-hidden /> : <X className="mt-0.5 size-4 shrink-0" aria-hidden />}
+                <span className="min-w-0">
+                  <span className="font-semibold">{g.seats[last.seat].name}: </span>
+                  {last.action === "swap" ? "swapped a card." : last.ok ? last.reason : `Bounced. ${last.reason}`}
+                </span>
+              </p>
+            ) : null}
+            {botTurn ? (
+              <p className="flex items-center gap-2 font-semibold">
+                <Bot className="size-4" aria-hidden /> {g.seats[g.turn].name} is thinking…
+              </p>
+            ) : (
+              <p className="font-semibold">Your turn.</p>
+            )}
+          </div>
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
             {hand.map((c, i) => (
               <li key={c.uid}>
@@ -371,10 +384,11 @@ function End({ play, xp, onAgain, onExit, board }: { play: Play; xp: number | nu
   const mine = replayMine(play);
   const right = mine.filter((e) => e.ok).length;
   const title = g.winner === "draw" ? "A draw." : pass ? `${g.seats[g.winner as 0 | 1].name} wins.` : g.winner === 0 ? "You win." : `${g.seats[1].name} wins.`;
+  const headRef = useFocusOnMount();
   return (
     <div className={cn("mx-auto max-w-3xl space-y-5", m.rise)}>
       <div className="flex flex-wrap items-end gap-3">
-        <h1 className="text-h1">{title}</h1>
+        <h1 ref={headRef} tabIndex={-1} className="text-h1 outline-none">{title}</h1>
         <Pill tone={g.winner === 0 ? "good" : g.winner === "draw" ? "part" : "bad"} className={m.stamp}>
           {g.winner === "draw" ? "Even" : g.winner === 0 ? (pass ? "Player 1" : "Diagnosis complete") : pass ? "Player 2" : "Rival complete"}
         </Pill>

@@ -45,12 +45,20 @@ export function WorkupBoard({ w, pending, error, onMove, hints, header, end }: {
       <header className={cn(card, "space-y-3 p-4 hard-shadow-sm")}>
         {header}
         <Stepper w={w} />
-        {!over ? (
-          <p className="text-sm">
+      </header>
+
+      {/* A long case: who it is, the stage and the points stay in view while the page scrolls. */}
+      {!over ? (
+        <div className="sticky top-0 z-10 -mx-1 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-0.5 rounded-md border-2 border-foreground bg-card px-3 py-1.5 text-sm md:top-[var(--top-h)]">
+          <p className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+            <strong>{name}</strong>
+            <span className="text-muted-foreground"> · Stage {Math.min(w.stage + 1, w.stages.length)} of {w.stages.length}: {w.stages[w.stage]?.label}</span>
+          </p>
+          <p className="shrink-0">
             Points so far <strong className="tabular-nums">{w.score.total}</strong> of 100
           </p>
-        ) : null}
-      </header>
+        </div>
+      ) : null}
 
       {error ? (
         <p role="status" className={cn(card, "p-3 text-sm")}>

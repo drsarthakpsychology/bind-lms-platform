@@ -18,6 +18,7 @@ import { creditPlay, istToday, recordBlitzRound, type LearnState } from "@/lib/l
 import { getLearnState, initLearnStore, setLearnState } from "@/lib/learn/store";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { EndReaction } from "@/components/reactions/graphics";
+import { SrStatus, useFocusOnMount } from "@/components/play/feedback";
 
 type Phase = "ready" | "countdown" | "run" | "finishing" | "done";
 type Miss = { prompt: string; answer: string; why: string; learn: { label: string; href: string } };
@@ -43,6 +44,8 @@ export function BlitzGame({ bests, serverState, save }: { bests: Bests; serverSt
   const [run, setRun] = React.useState<RunState>(emptyRun);
   const [left, setLeft] = React.useState(BLITZ_MS);
   const [reveal, setReveal] = React.useState<Reveal | null>(null);
+  /** The last answer in words, for screen readers (the colours and the tick say it to the eye). */
+  const [said, setSaid] = React.useState("");
   const [gain, setGain] = React.useState<{ n: number; key: number } | null>(null);
   const [burst, setBurst] = React.useState<{ mult: number; key: number } | null>(null);
   const [misses, setMisses] = React.useState<Miss[]>([]);
@@ -137,6 +140,7 @@ export function BlitzGame({ bests, serverState, save }: { bests: Bests; serverSt
     setReveal(null);
     setBurst(null);
     setGain(null);
+    setSaid("");
     setLeft(BLITZ_MS);
     setError(null);
     haptic("tap");
@@ -174,6 +178,7 @@ export function BlitzGame({ bests, serverState, save }: { bests: Bests; serverSt
         if (Math.abs(serverEnd - endAt.current) > 400) endAt.current = serverEnd;
         setRun(res.state);
         setReveal({ picked: choice, answer: res.answer, right: res.right });
+        setSaid(res.right ? `Right. Plus ${res.gained}.` : `Not right. It is ${asked.options[res.answer]}.`);
         // The clock runs: counted, never a pop-up. The end screen gets the reaction.
         reaction.onAnswer(res.right, { timed: true });
         if (res.right) {
@@ -242,13 +247,17 @@ export function BlitzGame({ bests, serverState, save }: { bests: Bests; serverSt
   const urgent = phase === "run" && left <= 10_000;
   const mult = multiplier(run.combo);
   const step = nextStep(run.combo);
+  // The clock is said at 30, 10 and 5 seconds, not every second.
+  const mark = phase !== "run" ? "" : secs <= 5 ? "5 seconds left" : secs <= 10 ? "10 seconds left" : secs <= 30 ? "30 seconds left" : "";
 
   return (
     <div className="relative mx-auto w-full max-w-2xl space-y-4">
+      <SrStatus>{mark}</SrStatus>
+      <SrStatus>{said}</SrStatus>
       {/* Clock, score and combo */}
       <div className={cn(card, "space-y-3 p-3 hard-shadow-sm sm:p-4")}>
         <div className="flex items-center justify-between gap-3">
-          <p className="flex items-center gap-2" aria-label={`${secs} seconds left`}>
+          <p className="flex items-center gap-2" role="timer" aria-label={`${secs} seconds left`}>
             <Timer className={cn("size-6", urgent && anim(fx.pulse))} aria-hidden />
             <span className="font-pix text-3xl tabular-nums sm:text-4xl">{secs}</span>
             <span className="text-sm font-bold">s</span>
@@ -444,9 +453,11 @@ function Ready({ bests, error, onStart }: { bests: Bests; error: string | null; 
 function Result({ done, run, misses, bests, error, pending, onAgain }: { done: Done | null; run: RunState; misses: Miss[]; bests: Bests; error: string | null; pending: boolean; onAgain: () => void }) {
   const reduce = useReducedMotion();
   const anim = (cls: string) => (reduce === false ? cls : undefined);
+  // Time is up: the question that had focus is gone, so the result takes it.
+  const headRef = useFocusOnMount<HTMLElement>();
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
-      <section className={cn(card, "relative overflow-hidden p-6 text-center hard-shadow-md", done?.newBest ? "bg-status-success-bg" : "bg-card", anim(fx.land))} aria-label="Round result">
+      <section ref={headRef} tabIndex={-1} className={cn(card, "relative overflow-hidden p-6 text-center outline-none hard-shadow-md", done?.newBest ? "bg-status-success-bg" : "bg-card", anim(fx.land))} aria-label="Round result">
         <p className={cn("mx-auto inline-flex items-center gap-2 rounded-md border-2 border-foreground bg-foreground px-3 py-1 font-pix text-lg uppercase text-background", anim(fx.stamp))}>
           <Timer className="size-5" aria-hidden /> Time
         </p>
@@ -460,7 +471,8 @@ function Result({ done, run, misses, bests, error, pending, onAgain }: { done: D
               <CountUp value={run.score} duration={1.1} className="font-pix text-6xl tabular-nums" />
               <span className="ml-1 text-sm font-bold">points</span>
             </p>
-            <p className="mt-1 text-sm font-semibold">
+            <p className="mt-1 text-sm font-semibold" role="status">
+              <span className="sr-only">{run.score} points. </span>
               {run.correct} right of {run.answered} · best combo {run.best}
             </p>
             <EndReaction right={run.correct} total={Math.max(run.answered, 1)} seed={run.score} className="mx-auto mt-4 w-fit max-w-full justify-center" />

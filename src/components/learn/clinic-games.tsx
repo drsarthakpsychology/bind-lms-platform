@@ -19,6 +19,8 @@ import s from "./learn.module.css";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { HalftoneCorner } from "@/components/reactions/graphics";
 import { moodForScore } from "@/lib/reactions/stickers";
+import { Kbd, useHotkeys } from "@/lib/games-sims/ui/kit";
+import { FOCUS_BLOCK } from "@/components/play/feedback";
 
 /** The finish sticker: happy for a good round, sad for a poor one. */
 function roundMood(answers: { correct: boolean }[]) {
@@ -266,8 +268,8 @@ export function ScenarioGame({
         <p className="flex-1 font-bold">
           {sc.topic} · <span className="text-muted-foreground">{sc.who}</span>
         </p>
-        <span className="font-pix text-xs">
-          {si + 1}
+        <span className="rounded-md border-2 border-foreground bg-card px-2 py-0.5 text-xs font-bold">
+          Patient <span className="font-pix">{si + 1}</span>
         </span>
       </div>
       {bi === 0 && sc.facts?.length ? <CaseFile facts={sc.facts} /> : bi === 0 && sc.opening ? <OpeningCard o={sc.opening} /> : null}
@@ -279,7 +281,8 @@ export function ScenarioGame({
         <div className={cn("rounded-3xl border-2 border-foreground p-4 hard-shadow-md", badge(shown).cls, s.rise)}>
           <div className="flex items-start gap-3">
             <Chai mood={badge(shown).mood} size={60} className="shrink-0" />
-            <div>
+            {/* Read out when it lands: focus goes to the Next button below it. */}
+            <div role="status">
               <p className="text-lg font-bold">{badge(shown).label}</p>
               <p className="text-sm font-semibold">What happens: {shown.result ?? shown.consequence}</p>
               {shown.why && shown.result ? <p className="mt-1 text-sm">Why: {shown.why}</p> : null}
@@ -391,14 +394,21 @@ function TakeAway({ learn }: { learn: Learn }) {
 
 /** The choices in the order the server dealt them. */
 function Options({ beat, picked, reveal, onChoose, hideContext }: { beat: BeatView; picked: number | null; reveal: BeatReveal | null; onChoose: (k: number) => void; hideContext?: boolean }) {
+  // Keys 1 to 4 pick a response (desktop).
+  useHotkeys(Object.fromEntries(beat.choices.slice(0, 9).map((_, k) => [String(k + 1), () => onChoose(k)])), picked === null);
+  // Each new moment starts at what the patient says (this block is keyed per moment, so it runs once).
+  const saysRef = React.useRef<HTMLParagraphElement | null>(null);
+  React.useEffect(() => {
+    if (document.activeElement === document.body) saysRef.current?.focus({ preventScroll: true });
+  }, []);
   return (
     <div className={cn("space-y-3", s.rise)}>
       {beat.context && !hideContext ? <p className="rounded-xl border-2 border-dashed border-foreground/40 px-3 py-2 text-sm">{beat.context}</p> : null}
-      <p className="relative isolate overflow-hidden rounded-3xl border-2 border-foreground bg-card p-4 text-lg font-bold leading-snug hard-shadow-sm">
+      <p ref={saysRef} tabIndex={-1} className={cn("relative isolate overflow-hidden rounded-3xl border-2 border-foreground bg-card p-4 text-lg font-bold leading-snug hard-shadow-sm", FOCUS_BLOCK)}>
         <HalftoneCorner />
         {beat.says}
       </p>
-      <p className="text-eyebrow text-link">Your response</p>
+      <p id="wwyd-q" className="text-eyebrow text-link">Your response</p>
       {beat.choices.map((c, k) => {
         const fb = reveal?.choices[k];
         return (
@@ -409,11 +419,19 @@ function Options({ beat, picked, reveal, onChoose, hideContext }: { beat: BeatVi
             aria-busy={picked === k && !reveal}
             onClick={() => onChoose(k)}
             className={cn(
-              "w-full rounded-2xl border-2 border-foreground px-4 py-3 text-left font-semibold hard-shadow-sm transition-transform active:translate-y-0.5",
-              reveal && fb ? (k === reveal.pick ? badge(fb).cls : fb.outcome === "best" ? "bg-primary/40" : "bg-card opacity-60") : picked === k ? "bg-card opacity-80" : "bg-card",
+              "flex min-h-12 w-full items-start gap-2 rounded-2xl border-2 border-foreground px-4 py-3 text-left font-semibold hard-shadow-sm transition-transform active:translate-y-0.5",
+              reveal && fb ? (k === reveal.pick ? badge(fb).cls : fb.outcome === "best" ? "bg-primary/40" : "bg-card text-muted-foreground") : picked === k ? "bg-card opacity-80" : "bg-card",
             )}
           >
-            {c.text}
+            <span className="min-w-0 flex-1">{c.text}</span>
+            {/* Words, not only a fill, say which was yours and which was best. */}
+            {reveal && fb && k === reveal.pick ? <span className="shrink-0 rounded-full border-2 border-current px-2 text-xs font-bold">Your pick</span> : null}
+            {reveal && fb && k !== reveal.pick && fb.outcome === "best" ? <span className="shrink-0 rounded-full border-2 border-current px-2 text-xs font-bold">Best</span> : null}
+            {picked === null ? (
+              <span aria-hidden>
+                <Kbd>{k + 1}</Kbd>
+              </span>
+            ) : null}
           </button>
         );
       })}

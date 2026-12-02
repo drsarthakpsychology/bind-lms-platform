@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Check, ClipboardList, Flame, FlaskConical, Heart, HeartCrack, Pill as PillIcon, Plus, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LearnLink } from "@/lib/games/ui/learn-link";
+import { FOCUS_BLOCK, useFocusOnStep } from "@/components/play/feedback";
 import { DOSE_NOTE, pct } from "@/lib/games-sims/common";
 import { costsLife, LIVES, nextStreak, pointsFor, rxXp, STEPS, type Answered, type LearnItem, type Mode, type Opt, type PublicCase, type Reveal } from "@/lib/games-sims/rx/rules";
 import { AccuracyBoard, type AccuracyBoardData } from "@/lib/games-sims/ui/board";
@@ -187,6 +188,8 @@ function Round({ r, setR, pickOnServer, onEnd }: { r: Run; setR: React.Dispatch<
   const g = shown?.graded ?? null;
   const last = r.lives <= 0 || r.idx + 1 >= r.cases.length;
   const onPick = (v: string) => void pick(v);
+  // A new case takes focus and comes to the top: the last answer's notes can leave the reader far down the page.
+  const caseRef = useFocusOnStep<HTMLDivElement>(`${r.run}-${r.idx}`);
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
@@ -209,7 +212,7 @@ function Round({ r, setR, pickOnServer, onEnd }: { r: Run; setR: React.Dispatch<
         </span>
       </div>
 
-      <div key={`${r.run}-${r.idx}`} className={m.slide}>
+      <div key={`${r.run}-${r.idx}`} ref={caseRef} tabIndex={-1} aria-label={`Case ${r.idx + 1}`} className={cn(FOCUS_BLOCK, m.slide)}>
         {q.kind === "chain" ? <ChainCase q={q} picks={r.picks} steps={r.steps} graded={g} busy={busy} onPick={onPick} gone={gone} /> : null}
         {q.kind === "mystery" ? <MysteryCase q={q} options={options} pickVal={r.picks[0] ?? null} answer={shown?.answer ?? ""} revealed={!!shown} busy={busy} onPick={onPick} /> : null}
         {q.kind === "puzzle" ? <PuzzleCase q={q} options={options} pickVal={r.picks[0] ?? null} answer={shown?.answer ?? ""} revealed={!!shown} busy={busy} onPick={onPick} /> : null}

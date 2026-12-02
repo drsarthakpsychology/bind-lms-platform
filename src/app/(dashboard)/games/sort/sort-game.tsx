@@ -19,6 +19,7 @@ import { checkSort, loadSort, type SortReveal, type SortView } from "./actions";
 import { creditServerPlay } from "@/lib/learn/credit-play";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { EndReaction } from "@/components/reactions/graphics";
+import { useFocusOnMount } from "@/components/play/feedback";
 
 const EMPTY = emptyState();
 type Save = (s: LearnState) => Promise<unknown>;
@@ -71,6 +72,9 @@ export function SortGame({ serverState, save, initial }: { serverState: LearnSta
   const allPlaced = !!p && p.placement.every((x) => x !== null);
   const picksDone = !!p && (!v?.thresholds || p.picks.every((x, g) => x !== null || p.locked[g]));
 
+  const toPlace = React.useRef<HTMLUListElement | null>(null);
+  const checkBtn = React.useRef<HTMLButtonElement | null>(null);
+
   const place = React.useCallback(
     (g: number) => {
       if (selected === null || !p || p.done || p.locked[g]) return;
@@ -84,6 +88,13 @@ export function SortGame({ serverState, save, initial }: { serverState: LearnSta
       setPlay({ ...p, placement, message: null, oneAway: [] });
       setSelected(null);
       haptic("tap");
+      // The tile that had focus has moved into its group: carry on from the next tile still to place.
+      if (document.activeElement === document.body || toPlace.current?.contains(document.activeElement)) {
+        window.requestAnimationFrame(() => {
+          const next = toPlace.current?.querySelector<HTMLElement>("button") ?? checkBtn.current;
+          next?.focus({ preventScroll: true });
+        });
+      }
     },
     [selected, p],
   );
@@ -181,6 +192,12 @@ export function SortGame({ serverState, save, initial }: { serverState: LearnSta
           {error}
         </p>
       )}
+      {/* No board on screen: a way forward instead of an empty page. */}
+      {error && !p ? (
+        <button type="button" disabled={pending} onClick={() => load("daily", "basic")} className={cn(btnPrimary, "w-full sm:w-auto")}>
+          {pending ? "Loading" : "Try again"}
+        </button>
+      ) : null}
 
       {p && v && (
         <>
@@ -211,7 +228,10 @@ export function SortGame({ serverState, save, initial }: { serverState: LearnSta
                         )}
                       >
                         <span className="hidden size-6 shrink-0 place-items-center rounded border-2 border-current font-pix text-xs lg:grid">{g + 1}</span>
-                        <span className="min-w-0 flex-1 leading-tight">{name}</span>
+                        <span className="min-w-0 flex-1 leading-tight">
+                          {selected !== null && !p.locked[g] ? <span className="sr-only">Put it in </span> : null}
+                          {name}
+                        </span>
                         {p.locked[g] && <Check className="size-5 shrink-0" aria-label="Right" />}
                       </button>
                       {p.oneAway.includes(g) && !p.locked[g] && (
@@ -233,7 +253,7 @@ export function SortGame({ serverState, save, initial }: { serverState: LearnSta
                                   picks[g] = picks[g] === t ? null : t;
                                   setPlay({ ...p, picks, thresholdWrong: p.thresholdWrong.filter((x) => x !== g) });
                                 }}
-                                className={cn("min-h-9 rounded-md border-2 border-foreground px-2 py-1 text-left text-xs font-semibold", p.picks[g] === t ? "bg-brand text-brand-foreground" : "bg-card hover:bg-accent")}
+                                className={cn("min-h-11 rounded-md border-2 border-foreground px-2.5 py-1 text-left text-xs font-semibold", p.picks[g] === t ? "bg-brand text-brand-foreground" : "bg-card hover:bg-accent")}
                               >
                                 {p.picks[g] === t && <Check className="mr-1 inline size-3" aria-hidden />}
                                 {t}
@@ -248,6 +268,7 @@ export function SortGame({ serverState, save, initial }: { serverState: LearnSta
                             <button
                               type="button"
                               disabled={p.locked[g]}
+                              aria-pressed={selected === i}
                               onClick={() => setSelected(selected === i ? null : i)}
                               className={cn(
                                 "min-h-11 w-full rounded-md border-2 border-foreground px-2.5 py-2 text-left text-sm leading-snug",
@@ -304,7 +325,7 @@ export function SortGame({ serverState, save, initial }: { serverState: LearnSta
                 <h3 className="font-bold">
                   Tiles to place ({p.placement.filter((x) => x === null).length})
                 </h3>
-                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                <ul ref={toPlace} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {v.tiles.map((t, i) =>
                     p.placement[i] === null ? (
                       <li key={i}>
@@ -331,7 +352,7 @@ export function SortGame({ serverState, save, initial }: { serverState: LearnSta
                 </p>
               )}
 
-              <button type="button" className={cn(btnPrimary, "w-full sm:w-auto")} disabled={!allPlaced || !picksDone || pending} onClick={submit}>
+              <button ref={checkBtn} type="button" className={cn(btnPrimary, "w-full sm:w-auto")} disabled={!allPlaced || !picksDone || pending} onClick={submit}>
                 {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <LayoutGrid className="size-4" aria-hidden />}
                 {allPlaced ? (picksDone ? "Check my board" : "Pick every time rule") : `Place ${p.placement.filter((x) => x === null).length} more`}
               </button>
@@ -354,7 +375,7 @@ function Segmented({ label, value, options, onChange, disabled }: { label: strin
           aria-checked={value === k}
           disabled={disabled}
           onClick={() => onChange(k)}
-          className={cn("min-h-10 rounded-[6px] px-3 text-sm font-bold", value === k ? "bg-foreground text-background" : "hover:bg-accent")}
+          className={cn("min-h-11 rounded-[6px] px-3 text-sm font-bold", value === k ? "bg-foreground text-background" : "hover:bg-accent")}
         >
           {text}
         </button>
@@ -366,12 +387,14 @@ function Segmented({ label, value, options, onChange, disabled }: { label: strin
 function Tries({ used }: { used: number }) {
   const left = Math.max(0, MAX_TRIES - used);
   return (
-    <div className="flex items-center gap-2" aria-label={`${left} of ${MAX_TRIES} tries left`}>
+    <div className="flex items-center gap-2">
       <span className="text-sm font-bold">Tries</span>
       {Array.from({ length: MAX_TRIES }, (_, i) => (
-        <span key={i} className={cn("size-4 rounded-sm border-2 border-foreground", i < left ? "bg-primary" : "bg-background")} />
+        <span key={i} aria-hidden className={cn("size-4 rounded-sm border-2 border-foreground", i < left ? "bg-primary" : "bg-background")} />
       ))}
-      <span className="text-sm tabular-nums">{left} left</span>
+      <span className="text-sm tabular-nums">
+        {left} <span className="sr-only">of {MAX_TRIES} </span>left
+      </span>
     </div>
   );
 }
@@ -380,8 +403,10 @@ function Done({ p, gain, onPractice, onAdvanced }: { p: Play; gain: number; onPr
   const d = p.done!;
   const v = p.view;
   const reduce = useReducedMotion();
+  // The board is replaced by the result: give it focus so a keyboard or screen reader lands on it.
+  const headRef = useFocusOnMount<HTMLElement>();
   return (
-    <section className="space-y-4" aria-label="Result">
+    <section ref={headRef} tabIndex={-1} className="space-y-4 outline-none" aria-label={`Result: ${d.solved ? `sorted in ${p.tries}` : "out of tries"}, ${d.score} points`}>
       <div className={cn(card, "p-5 text-center hard-shadow-md", d.solved ? "bg-status-success-bg" : "bg-card", reduce === false && fx.land)}>
         <p className={cn("mx-auto inline-flex items-center gap-2 rounded-md border-2 border-foreground px-3 py-1 font-pix text-lg uppercase", d.solved ? "bg-primary text-primary-foreground" : "bg-foreground text-background", reduce === false && fx.stamp)}>
           {d.solved ? <Check className="size-5" aria-hidden /> : <X className="size-5" aria-hidden />} {d.solved ? `Sorted in ${p.tries}` : "Out of tries"}

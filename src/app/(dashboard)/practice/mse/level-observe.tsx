@@ -85,15 +85,15 @@ export function ObserveLevel({
   return (
     <div className="space-y-4 rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
       {fresh !== undefined && idx >= fresh ? <RecycleNote /> : null}
-      <div className="flex items-center justify-between">
-        <p className="text-eyebrow text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="text-caption font-semibold uppercase tracking-wider text-muted-foreground">
           Level 1 · Observe · stimulus {idx + 1}
         </p>
         <p className="text-caption text-muted-foreground">{wordCount} words · {result.score} score</p>
       </div>
 
       <div className="rounded-md border border-border bg-background p-4">
-        <p className="text-small leading-relaxed">{stimulus.content}</p>
+        <p className="text-body leading-relaxed">{stimulus.content}</p>
       </div>
 
       <div>
@@ -108,7 +108,7 @@ export function ObserveLevel({
           onChange={(e) => setText(e.target.value)}
           rows={6}
           placeholder="Sits slumped, voice soft, avoids eye contact when the marriage is mentioned…"
-          className="mt-3 w-full resize-none rounded-md border-2 border-border bg-background px-3 py-2 text-small focus:outline-none focus:ring-2 focus:ring-ring"
+          className="mt-3 w-full resize-none rounded-md border-2 border-border bg-background px-3 py-2 text-base sm:text-small focus:outline-none focus:ring-2 focus:ring-ring"
           aria-label="Your observation description"
         />
       </div>
@@ -151,11 +151,14 @@ export function ObserveLevel({
               the silences are doing.
             </p>
           ) : null}
-          <div className="flex gap-2">
+          {!(result.labels.length === 0 && wordCount >= 80) && onComplete ? (
+            <p className="text-small font-semibold">To finish Level 1: 80 words or more, with no labels.</p>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={next}
-              className="rounded-md border-2 border-border bg-primary px-4 py-1.5 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
+              className="min-h-11 rounded-md border-2 border-border bg-primary px-4 py-1.5 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
             >
               Next stimulus
             </button>
@@ -166,7 +169,7 @@ export function ObserveLevel({
                   onComplete();
                   void persist();
                 }}
-                className="rounded-md border-2 border-border bg-secondary px-4 py-1.5 text-small font-semibold text-foreground hard-shadow-sm transition-transform active:translate-y-px"
+                className="min-h-11 rounded-md border-2 border-border bg-secondary px-4 py-1.5 text-small font-semibold text-foreground hard-shadow-sm transition-transform active:translate-y-px"
               >
                 Mark Level 1 complete
               </button>

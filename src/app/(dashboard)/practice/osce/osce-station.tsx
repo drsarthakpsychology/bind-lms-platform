@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { cn } from "@/lib/utils";
+import { FOCUS_BLOCK, moments as mo, SrStatus, useFocusWhen } from "@/components/play/feedback";
 import { startHowTo } from "@/components/help/how-to";
 import { OnceHint } from "@/components/help/once-hint";
 import { showEndReaction } from "@/components/reactions/store";
@@ -186,6 +188,14 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
     haptic("tap");
   }
 
+  // Focus follows the station: the task when it opens, the checklist when time is called.
+  const taskRef = useFocusWhen<HTMLParagraphElement>(phase === "active");
+  const assessRef = useFocusWhen<HTMLHeadingElement>(phase === "selfassess");
+  const left = Math.max(0, (station?.duration_seconds ?? 0) - seconds);
+  const leftText = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  // Said aloud only at the marks that matter, never every second.
+  const spokenLeft = phase !== "active" ? "" : left === 120 ? "2 minutes left" : left === 60 ? "1 minute left" : left === 30 ? "30 seconds left" : "";
+  const timedOut = !!station && seconds >= station.duration_seconds - 2;
   const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
   const ss = String(seconds % 60).padStart(2, "0");
   const checklistWithDone = (station?.checklist ?? []).map((c) => ({ ...c, done: !!checked[c.item] }));
@@ -222,10 +232,10 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
                 onClick={() => void open(s.id)}
                 disabled={opening !== null}
                 aria-busy={opening === s.id}
-                className={`w-full rounded-lg border-2 bg-card p-5 text-left transition-transform active:translate-y-px active:hard-shadow-none ${mark === "done" && !arranged.recycled ? "border-border" : "border-border hard-shadow-sm"}`}
+                className={`w-full rounded-lg border-2 bg-card p-4 text-left transition-[transform,translate,scale] duration-fast ease-snappy hover:-translate-y-0.5 active:translate-y-px active:hard-shadow-none disabled:hover:translate-y-0 motion-reduce:hover:translate-y-0 sm:p-5 ${mark === "done" && !arranged.recycled ? "border-border" : "border-border hard-shadow-sm"}`}
               >
                 <span className="flex items-start justify-between gap-2">
-                  <span className="text-eyebrow text-muted-foreground">Station {s.number}</span>
+                  <span className="text-caption font-semibold uppercase tracking-wider text-muted-foreground">Station {s.number}</span>
                   <CaseMarkTag mark={mark} />
                 </span>
                 <span className="block text-base font-semibold">{s.title}</span>
@@ -254,12 +264,27 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
     return (
       <div className="space-y-4">
         <div className="rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-eyebrow text-muted-foreground">Station {stationNumber} · {station.title}</span>
-            <span className="text-numeric text-h3" aria-live="polite">{mm}:{ss}</span>
+          <div className="flex items-start justify-between gap-3">
+            <span className="min-w-0 text-caption font-semibold uppercase tracking-wider text-muted-foreground [overflow-wrap:anywhere]">Station {stationNumber} · {station.title}</span>
+            <span
+              key={left === 60 || left === 30 ? left : "clock"}
+              role="timer"
+              aria-label={`${leftText} left`}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1.5 rounded-md border-2 border-foreground px-2 py-0.5 font-pix text-h3 tabular-nums",
+                left <= 60 ? "bg-foreground text-background" : "bg-card",
+                (left === 60 || left === 30) && mo.bump,
+              )}
+            >
+              <Timer className="size-4" aria-hidden />
+              {leftText}
+            </span>
           </div>
+          <SrStatus>{spokenLeft}</SrStatus>
           {station.setting ? <p className="mt-3 text-small text-muted-foreground">{station.setting}</p> : null}
-          <p className="mt-3 text-base font-medium">{station.task}</p>
+          <p ref={taskRef} tabIndex={-1} className={cn("mt-3 rounded-sm text-base font-medium", FOCUS_BLOCK)}>
+            {station.task}
+          </p>
           <OnceHint id="osce-speak" className="mt-2 flex items-center gap-1 text-caption text-muted-foreground">
             <Mic className="size-3.5" aria-hidden /> Speak your station: delivery is what&apos;s being assessed.
           </OnceHint>
@@ -302,7 +327,7 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
           <button
             type="button"
             onClick={() => { setPhase("selfassess"); haptic("tap"); }}
-            className="mt-4 rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none"
+            className="mt-4 min-h-11 w-full rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none sm:w-auto"
           >
             I&apos;m done: self-assess
           </button>
@@ -313,20 +338,30 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
 
   // selfassess
   return (
-    <div className="space-y-4 rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
-      <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">Self-assess the checklist</h2>
+    <div className={cn("space-y-4 rounded-lg border-2 border-border bg-card p-4 hard-shadow-sm sm:p-5", mo.settle)}>
+      {timedOut ? (
+        <p role="status" className="flex items-center gap-2 text-small font-semibold">
+          <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-full border-2 border-foreground bg-foreground text-background", mo.knock)}>
+            <Timer className="size-4" />
+          </span>
+          Time is up.
+        </p>
+      ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 ref={assessRef} tabIndex={-1} className={cn("rounded-sm text-base font-semibold", FOCUS_BLOCK)}>
+          Self-assess the checklist
+        </h2>
         <span className="text-numeric text-small">{mm}:{ss} used</span>
       </div>
       <ul className="space-y-2">
         {station.checklist.map((c) => (
           <li key={c.item}>
-            <label className="flex items-start gap-2 rounded-md border border-border bg-background p-2 text-small">
+            <label className={cn("flex min-h-11 cursor-pointer items-center gap-3 rounded-md border bg-background px-3 py-2 text-small transition-colors duration-fast has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring", checked[c.item] ? "border-foreground" : "border-border")}>
               <input
                 type="checkbox"
                 checked={!!checked[c.item]}
                 onChange={() => toggleItem(c.item)}
-                className="mt-0.5"
+                className="size-5 shrink-0 accent-[var(--foreground)]"
               />
               <span className="min-w-0 flex-1">{c.item}</span>
               {c.weight >= 2 ? <span className="shrink-0 rounded-full border border-foreground px-2 text-caption font-semibold">{c.weight >= 3 ? "key" : "x2"}</span> : null}
@@ -336,16 +371,16 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
       </ul>
 
       <div>
-        <p className="text-small font-medium">{station.global_rating.label}</p>
-        <div className="mt-2 flex gap-1">
+        <p id="osce-global" className="text-small font-medium">{station.global_rating.label}</p>
+        <div role="group" aria-labelledby="osce-global" className="mt-2 flex gap-1.5">
           {Array.from({ length: station.global_rating.max }, (_, i) => (
             <button
               key={i}
               type="button"
               onClick={() => { setSelfGlobal(i + 1); haptic("tap"); }}
               aria-pressed={selfGlobal === i + 1}
-              className={`flex-1 rounded-md border-2 border-border px-2 py-1.5 text-caption font-semibold transition-transform active:translate-y-px ${
-                selfGlobal === i + 1 ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground"
+              className={`min-h-11 flex-1 rounded-md border-2 px-2 py-1.5 text-small font-semibold transition-transform active:translate-y-px ${
+                selfGlobal === i + 1 ? "border-foreground bg-primary text-primary-foreground" : "border-border bg-background text-foreground"
               }`}
             >
               {i + 1}
@@ -412,7 +447,7 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
           clearCaseProgress("osce", station.id);
           haptic("success");
         }}
-        className="w-full rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none"
+        className="min-h-12 w-full rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none"
       >
         {done ? "Practise another station" : "Save & pick another"}
       </button>
@@ -429,7 +464,7 @@ function StationDebrief({ station: start, debrief }: { station: OsceStart; debri
     <div className="space-y-3">
       {station.role_brief || station.cues?.length ? (
         <details className="rounded-lg border-2 border-border bg-background p-3">
-          <summary className="cursor-pointer text-small font-semibold">{who}</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-small font-semibold">{who}</summary>
           {station.role_brief ? <p className="mt-2 text-small leading-relaxed">{station.role_brief}</p> : null}
           {station.cues?.length ? (
             <>
@@ -448,7 +483,7 @@ function StationDebrief({ station: start, debrief }: { station: OsceStart; debri
       ) : null}
       {station.walk?.length || station.model_points?.length ? (
         <details className="rounded-lg border-2 border-border bg-background p-3">
-          <summary className="cursor-pointer text-small font-semibold">A strong station, step by step</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-small font-semibold">A strong station, step by step</summary>
           {station.walk?.length ? (
             <ol className="mt-2 space-y-2">
               {station.walk.map((w, i) => (

@@ -14,6 +14,11 @@ import { OnceHint } from "@/components/help/once-hint";
 import { showEndReaction } from "@/components/reactions/store";
 import { moodForScore } from "@/lib/reactions/stickers";
 import { trySave } from "@/lib/save/client";
+import { cn } from "@/lib/utils";
+import { FOCUS_BLOCK, moments as mo, SrStatus, useFocusWhen } from "@/components/play/feedback";
+
+const INPUT = "w-full resize-none rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring sm:text-small";
+const PRIMARY = "min-h-11 w-full rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none disabled:opacity-50";
 
 /** The finish sticker for a word diff: happy when most of the model's words are there. */
 function diffMood(d: { missing: string[]; present: string[] }) {
@@ -45,6 +50,11 @@ export function FormulationForge({ seed = SEED_FORMULATION, progress: server, ne
   // The attempt window starts when the forge opens.
   const [startedAt] = React.useState(() => new Date());
   const restored = React.useRef(false);
+  /** The last card placed, said aloud for screen readers. */
+  const [said, setSaid] = React.useState("");
+  // Focus follows the steps: the writing box on step 2, the comparison on step 3.
+  const writeRef = useFocusWhen<HTMLTextAreaElement>(stage === 2);
+  const compareRef = useFocusWhen<HTMLHeadingElement>(stage === 3);
 
   // Restore the saved step after first paint (deferred past hydration): the
   // saved progress (server and this browser, src/lib/cases), else the old
@@ -116,6 +126,8 @@ export function FormulationForge({ seed = SEED_FORMULATION, progress: server, ne
   function assign(factorId: string, bucket: FiveP) {
     setAttempt((a) => a.map((x) => (x.factorId === factorId ? { ...x, bucket } : x)));
     setSelected(null);
+    const text = seed.factors.find((f) => f.id === factorId)?.text ?? "Card";
+    setSaid(`${text}: placed in ${bucket}.`);
     haptic("tap");
   }
 
@@ -132,6 +144,7 @@ export function FormulationForge({ seed = SEED_FORMULATION, progress: server, ne
 
   return (
     <div className="space-y-4">
+      <SrStatus>{said}</SrStatus>
       {/* stage indicator: four numbered steps, the current one filled */}
       <ol className="grid grid-cols-4 gap-1.5" aria-label="Steps">
         {[1, 2, 3, 4].map((s) => (
@@ -165,6 +178,7 @@ export function FormulationForge({ seed = SEED_FORMULATION, progress: server, ne
                 key={p}
                 type="button"
                 onClick={() => placeSelected(p)}
+                aria-label={`${p}: ${placed(p).length} placed${selected ? ". Put the picked card here" : ""}`}
                 className={`min-h-16 rounded-[10px] border-2 border-dashed p-3 text-left transition-[transform,translate,scale,background-color] duration-fast ease-snappy active:translate-y-px sm:min-h-[120px] ${selected ? "border-foreground bg-primary/30" : "border-foreground/40 bg-card"}`}
               >
                 <span className="text-caption font-semibold uppercase text-link">{p}</span>
@@ -172,7 +186,7 @@ export function FormulationForge({ seed = SEED_FORMULATION, progress: server, ne
                   {placed(p).map((a) => {
                     const f = seed.factors.find((x) => x.id === a.factorId);
                     return (
-                      <span key={a.factorId} className="rounded-md border-2 border-foreground bg-background px-2 py-1 text-small leading-snug">
+                      <span key={a.factorId} className={cn("rounded-md border-2 border-foreground bg-background px-2 py-1 text-small leading-snug", mo.settle)}>
                         {f?.text}
                       </span>
                     );
@@ -184,7 +198,7 @@ export function FormulationForge({ seed = SEED_FORMULATION, progress: server, ne
 
           {/* unplaced + distractor cards */}
           <div>
-            <OnceHint id="formulation-sort" className="text-caption text-muted-foreground">Tap a card, then tap a bucket. Or drag.</OnceHint>
+            <OnceHint id="formulation-sort" className="text-caption text-muted-foreground">Tap a card, then tap a bucket.</OnceHint>
             <div className="mt-2 flex flex-wrap gap-2">
               {seed.factors.map((f) => {
                 const placedIn = attempt.find((a) => a.factorId === f.id)?.bucket;
@@ -232,7 +246,7 @@ export function FormulationForge({ seed = SEED_FORMULATION, progress: server, ne
             type="button"
             onClick={() => { setStage(2); haptic("tap"); }}
             disabled={unplaced.length > 0}
-            className="min-h-11 w-full rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none disabled:opacity-50"
+            className={PRIMARY}
           >
             {unplaced.length ? `${unplaced.length} cards left to sort` : "Write the story →"}
           </button>
@@ -241,17 +255,25 @@ export function FormulationForge({ seed = SEED_FORMULATION, progress: server, ne
 
       {/* STAGE 2: narrative */}
       {stage === 2 ? (
-        <div className="space-y-3 rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
-          <p className="text-small text-muted-foreground">
+        <div className="space-y-3 rounded-lg border-2 border-border bg-card p-4 hard-shadow-sm sm:p-5">
+          <label htmlFor="forge-story" className="block text-small text-muted-foreground">
             Write a 3-6 sentence formulation linking the factors you sorted.
-          </p>
+          </label>
           <textarea enterKeyHint="enter"
+            id="forge-story"
+            ref={writeRef}
             value={narrative}
             onChange={(e) => setNarrative(e.target.value)}
             rows={8}
             placeholder="Ravi presents with…"
-            className="w-full resize-none rounded-md border-2 border-border bg-background px-3 py-2 text-small focus:outline-none focus:ring-2 focus:ring-ring"
+            aria-describedby={narrative.trim().length < 40 ? "forge-story-more" : undefined}
+            className={INPUT}
           />
+          {narrative.trim().length < 40 ? (
+            <p id="forge-story-more" className="text-caption text-muted-foreground">
+              Write a little more to compare.
+            </p>
+          ) : null}
           <button
             type="button"
             onClick={() => {
@@ -265,7 +287,7 @@ export function FormulationForge({ seed = SEED_FORMULATION, progress: server, ne
               showEndReaction(moodForScore(Math.round(score * 100), 100));
             }}
             disabled={narrative.trim().length < 40}
-            className="w-full rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none disabled:opacity-50"
+            className={PRIMARY}
           >
             Compare with the answer →
           </button>
@@ -274,8 +296,10 @@ export function FormulationForge({ seed = SEED_FORMULATION, progress: server, ne
 
       {/* STAGE 3: diff */}
       {stage === 3 && diff ? (
-        <div className="space-y-3 rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
-          <h2 className="text-base font-semibold">Your formulation vs the model</h2>
+        <div className={cn("space-y-3 rounded-lg border-2 border-border bg-card p-4 hard-shadow-sm sm:p-5", mo.step)}>
+          <h2 ref={compareRef} tabIndex={-1} className={cn("rounded-sm text-base font-semibold", FOCUS_BLOCK)}>
+            Your formulation vs the model
+          </h2>
           <div className="rounded-md border border-border bg-background p-3 text-small">
             <span className="font-semibold text-muted-foreground">The answer: </span>
             <span className="italic">{seed.modelNarrative}</span>
@@ -286,9 +310,7 @@ export function FormulationForge({ seed = SEED_FORMULATION, progress: server, ne
           <p className="text-small text-muted-foreground">
             Words you got: <span className="text-status-success-fg">{diff.present.join(", ") || "(none yet)"}</span>
           </p>
-          <p className="text-small text-muted-foreground">
-            This is a diff, not a grade. The structure is the skill.
-          </p>
+          <p className="text-small text-muted-foreground">The structure is the skill.</p>
           <div className="mt-1 flex flex-wrap gap-2">
             {nextHref ? (
               <Link
@@ -306,6 +328,17 @@ export function FormulationForge({ seed = SEED_FORMULATION, progress: server, ne
               Formulate from your own session →
             </button>
           </div>
+        </div>
+      ) : null}
+
+      {/* Step 3 opened before there is anything to compare: say what to do first. */}
+      {stage === 3 && !diff ? (
+        <div className="rounded-lg border-2 border-dashed border-border bg-card p-5 text-center">
+          <p className="text-base font-medium">Nothing to compare yet</p>
+          <p className="mt-1 text-small text-muted-foreground">Sort the cards and write your story first.</p>
+          <button type="button" onClick={() => { setStage(unplaced.length ? 1 : 2); haptic("tap"); }} className={cn(PRIMARY, "mt-4 sm:w-auto")}>
+            {unplaced.length ? "Go to Sort" : "Go to Write"}
+          </button>
         </div>
       ) : null}
 
@@ -357,16 +390,30 @@ function OwnTranscriptForge() {
     return () => { alive = false; };
   }, []);
 
-  if (loading) return <p className="text-small text-muted-foreground">Loading your sessions…</p>;
-  if (error) return <p className="text-small text-destructive">{error}</p>;
+  if (loading)
+    return (
+      <p role="status" className="text-small text-muted-foreground">
+        Loading your sessions…
+      </p>
+    );
+  if (error)
+    return (
+      <div role="alert" className="rounded-lg border-2 border-border bg-card p-4">
+        <p className="text-small font-semibold">{error}</p>
+        <p className="mt-1 text-small text-muted-foreground">Check your connection, then open this step again.</p>
+      </div>
+    );
   if (!data || data.count === 0) {
     return (
       <div className="rounded-lg border-2 border-dashed border-border bg-card p-6 text-center">
         <p className="text-base font-medium">No sessions to formulate from yet</p>
         <p className="mt-1 text-small text-muted-foreground">
           Run a Consulting Room session and finish its debrief, then come back here
-          and write the formulation from your own transcript. That loop is the point.
+          and write the formulation from your own transcript.
         </p>
+        <Link href="/practice/consulting-room" className="mt-4 inline-flex min-h-11 items-center rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px">
+          Open the Consulting Room
+        </Link>
       </div>
     );
   }
@@ -418,12 +465,12 @@ function OwnTranscriptForge() {
 
   return (
     <div className="space-y-3 rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm">
-      <h2 className="text-base font-semibold">Stage 4: formulate your own session</h2>
+      <h2 className="text-base font-semibold">Formulate your own session</h2>
       <p className="text-small text-muted-foreground">
         Session: <span className="font-medium text-foreground">{data.full?.title ?? "Untitled"}</span> ({data.count} completed
         session{data.count === 1 ? "" : "s"}; the most recent is shown).
       </p>
-      <div className="max-h-40 overflow-y-auto rounded-md border border-border bg-background p-3 text-small">
+      <div tabIndex={0} role="group" aria-label="The end of your session" className="max-h-40 overflow-y-auto rounded-md border border-border bg-background p-3 text-small outline-none focus-visible:ring-2 focus-visible:ring-ring">
         {(data.full?.turns ?? []).slice(-14).map((t, i) => (
           <p key={i} className={t.role === "patient" ? "italic text-muted-foreground" : ""}>
             <span className="font-semibold text-caption">{t.role === "student" ? "S: " : "P: "}</span>
@@ -435,22 +482,23 @@ function OwnTranscriptForge() {
         ) : null}
       </div>
       <textarea enterKeyHint="enter"
+        aria-label="Your formulation of this session"
         value={narrative}
         onChange={(e) => setNarrative(e.target.value)}
         rows={6}
         placeholder="From your own transcript: what was this patient's 5P picture, predisposing, precipitating, perpetuating, protective, presenting?"
-        className="w-full resize-none rounded-md border-2 border-border bg-background px-3 py-2 text-small focus:outline-none focus:ring-2 focus:ring-ring"
+        className={INPUT}
       />
       <button
         type="button"
         onClick={diffIt}
         disabled={narrative.trim().length < 40}
-        className="w-full rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none disabled:opacity-50"
+        className={PRIMARY}
       >
         Compare with what the patient really said →
       </button>
       {diff ? (
-        <div className="rounded-md border border-border bg-background p-3 text-small">
+        <div role="status" className={cn("rounded-md border border-border bg-background p-3 text-small", mo.settle)}>
           {modelNarrative ? (
             <p>
               <span className="font-semibold text-muted-foreground">The patient&apos;s presentation: </span>
@@ -463,9 +511,7 @@ function OwnTranscriptForge() {
           <p className="text-muted-foreground">
             Presentation words you captured: <span className="text-status-success-fg">{diff.present.join(", ") || "(none yet)"}</span>
           </p>
-          <p className="mt-1 text-caption text-muted-foreground">
-            Same patient, your ears. This is the loop the programme exists for.
-          </p>
+          <p className="mt-1 text-caption text-muted-foreground">Same patient, your ears.</p>
         </div>
       ) : null}
     </div>

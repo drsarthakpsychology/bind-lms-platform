@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Search, StickyNote } from "lucide-react";
+import Link from "next/link";
+import { ExternalLink, Search, StickyNote } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { haptic } from "@/lib/haptics";
 import { MobileListItem } from "@/components/mobile/mobile-list-item";
@@ -97,6 +98,9 @@ export function LibraryList({
       setNotes((n) => { const next = { ...n }; delete next[docId]; return next; });
       void loadNotes(docId);
       clearNoteDraft();
+    } catch {
+      // Offline: the note stays in the box (it is kept as a draft), with a way forward.
+      setNoteError("Connection lost. Your note is still here. Try again.");
     } finally {
       setSavingNote(null);
     }
@@ -118,11 +122,13 @@ export function LibraryList({
       <form onSubmit={submit} className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <input
+          type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           enterKeyHint="search"
-          placeholder={`Search ${totalCount} case reports…`}
-          className="w-full rounded-md border-2 border-border bg-background py-2 pl-9 pr-3 text-small focus:outline-none focus:ring-2 focus:ring-ring"
+          aria-label="Search case reports"
+          placeholder={`Search ${totalCount} case reports`}
+          className="min-h-11 w-full rounded-md border-2 border-border bg-background py-2 pl-9 pr-3 text-base focus:outline-none focus:ring-2 focus:ring-ring"
         />
       </form>
 
@@ -132,6 +138,11 @@ export function LibraryList({
           <p className="mt-1 text-small text-muted-foreground">
             Try a condition, a symptom, or a drug name.
           </p>
+          {query || sp.get("tag") ? (
+            <Link href="/practice/library" className="mt-3 inline-flex min-h-11 items-center rounded-md border-2 border-foreground bg-card px-4 text-small font-semibold">
+              Show all reports
+            </Link>
+          ) : null}
         </div>
       ) : (
         <>
@@ -151,10 +162,12 @@ export function LibraryList({
                     title={d.title}
                     subtitle={d.abstract.slice(0, 90) + (d.abstract.length > 90 ? "…" : "")}
                     trailing={
-                      <StickyNote
-                        className={hasOwnNote ? "size-4 text-link" : "size-4 text-muted-foreground"}
-                        aria-hidden
-                      />
+                      hasOwnNote ? (
+                        <span className="inline-flex items-center gap-1 text-caption font-semibold text-link">
+                          <StickyNote className="size-4" aria-hidden />
+                          <span className="sr-only">You wrote a note</span>
+                        </span>
+                      ) : undefined
                     }
                   />
                 </li>
@@ -176,9 +189,10 @@ export function LibraryList({
                 href={readDoc.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block text-center text-caption font-medium text-link hover:underline"
+                className="flex min-h-11 items-center justify-center gap-1.5 text-small font-semibold text-link hover:underline"
               >
-                Open the original →
+                Open the original <ExternalLink className="size-4" aria-hidden />
+                <span className="sr-only">(opens in a new tab)</span>
               </a>
             ) : null}
             <button
@@ -190,7 +204,7 @@ export function LibraryList({
                 if (id) void loadNotes(id);
                 haptic("tap");
               }}
-              className="w-full rounded-md border-2 border-foreground bg-primary px-4 py-2.5 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
+              className="min-h-11 w-full rounded-md border-2 border-foreground bg-primary px-4 py-2.5 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px"
             >
               Add your note
             </button>
@@ -219,9 +233,9 @@ export function LibraryList({
               type="button"
               onClick={() => noteDocId && void saveNote(noteDocId, displayNote)}
               disabled={savingNote === noteDocId || !displayNote.trim()}
-              className="w-full rounded-md border-2 border-foreground bg-primary px-4 py-2.5 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px disabled:opacity-50"
+              className="min-h-11 w-full rounded-md border-2 border-foreground bg-primary px-4 py-2.5 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px disabled:opacity-50"
             >
-              {savingNote === noteDocId ? "Saving…" : notes[noteDocId ?? ""]?.own ? "Update note" : "Save note"}
+              {savingNote === noteDocId ? "Saving" : notes[noteDocId ?? ""]?.own ? "Update note" : "Save note"}
             </button>
           </div>
         }
@@ -229,7 +243,8 @@ export function LibraryList({
         <div className="space-y-3">
           <MobileTextarea
             rows={4}
-            placeholder="Highlight the teaching point for yourself…"
+            aria-label="Your note"
+            placeholder="What does this case teach?"
             value={displayNote}
             onChange={(e) => setNoteDraftValue(e.target.value)}
           />

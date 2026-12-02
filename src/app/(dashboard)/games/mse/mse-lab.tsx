@@ -14,6 +14,7 @@ import { DOMAINS, TERMS, domainLabel, type Domain } from "@/lib/games-sims/mse/t
 import { AccuracyBoard, type AccuracyBoardData } from "@/lib/games-sims/ui/board";
 import { Btn, buzz, ChoiceCard, Kbd, PickHeading, motionCss as m, Panel, Pill, readLocal, Stat, toneFor, useGameXp, useHotkeys, Verdict, verdictWord, writeLocal } from "@/lib/games-sims/ui/kit";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
+import { FOCUS_BLOCK, useFocusOnStep } from "@/components/play/feedback";
 import { HintBar, useHintStatus } from "@/components/hints/hint-chip";
 import { askHint } from "@/lib/hints/actions";
 import { hintedPoints, POINTS_KEPT } from "@/lib/hints/rules";
@@ -203,6 +204,9 @@ function Round({ play, setPlay, tagOnServer, onFinish }: { play: Play; setPlay: 
   }
   useHotkeys(keys);
 
+  // A new excerpt takes focus and comes to the top; a new finding, or the word list after a part is picked, takes focus in place.
+  const excerptRef = useFocusOnStep<HTMLDivElement>(play.seen.length);
+  const findingRef = useFocusOnStep<HTMLDivElement>(`${play.seen.length}.${play.idx}.${play.revealed ? "" : (play.pick ?? "")}`);
   const quotes = e.quotes;
   const levelLabel = LEVELS.find((l) => l.id === play.level)!.label;
 
@@ -220,7 +224,8 @@ function Round({ play, setPlay, tagOnServer, onFinish }: { play: Play; setPlay: 
       </div>
 
       {e.again && play.idx === 0 && !play.revealed ? <RecycleNote /> : null}
-      <Panel className={cn("space-y-3", m.rise)} key={play.seen.length}>
+      <div ref={excerptRef} tabIndex={-1} aria-label={`Excerpt ${play.seen.length + 1}`} className={FOCUS_BLOCK} key={play.seen.length}>
+      <Panel className={cn("space-y-3", m.rise)}>
         <div>
           <p className="text-body-strong">{e.who}</p>
           <p className="text-caption text-muted-foreground">{e.place}</p>
@@ -244,12 +249,15 @@ function Round({ play, setPlay, tagOnServer, onFinish }: { play: Play; setPlay: 
           </p>
         </div>
       </Panel>
+      </div>
 
       <Panel className="space-y-3 bg-muted/40" aria-live="polite">
+        <div ref={findingRef} tabIndex={-1} className={cn(FOCUS_BLOCK, "space-y-3")}>
         <p className="text-caption font-semibold uppercase">
           Finding {play.idx + 1}
         </p>
         <p className="border-l-4 border-primary pl-3 text-body-strong">“{quote}”</p>
+        </div>
 
         {!play.revealed && !play.pick ? (
           <fieldset>

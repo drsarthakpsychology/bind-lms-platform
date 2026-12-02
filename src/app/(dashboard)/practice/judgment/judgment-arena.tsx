@@ -12,6 +12,9 @@ import { ChevronDown, ChevronsDown, ChevronsUp, ChevronUp, Minus, type LucideIco
 import { cn } from "@/lib/utils";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { EndReaction } from "@/components/reactions/graphics";
+import { ProgressLine } from "@/components/ds";
+import { useHotkeys } from "@/lib/games-sims/ui/kit";
+import { FOCUS_BLOCK, moments as mo, useFocusOnStep, useFocusWhen } from "@/components/play/feedback";
 
 const RESPONSE_LABELS: Record<SctResponse, string> = {
   [-2]: "Much less likely",
@@ -37,6 +40,11 @@ export function JudgmentArena({ items }: { items: SctItem[] }) {
   const [seconds, setSeconds] = React.useState(0);
   const creditedRef = React.useRef(false);
   const reaction = useReaction();
+  // The five answers switch off once one is picked: focus goes to the panel, then to the next case after Next.
+  const panelRef = useFocusWhen(showPanel);
+  const caseRef = useFocusOnStep<HTMLParagraphElement>(idx);
+  // Keys 1 to 5, in the order shown (desktop).
+  useHotkeys(Object.fromEntries(RESPONSES.map((r, k) => [String(k + 1), () => answer(r)])), !showPanel && idx < items.length);
 
   React.useEffect(() => {
     const id = setInterval(() => setSeconds((s) => s + 1), 1000);
@@ -120,6 +128,7 @@ export function JudgmentArena({ items }: { items: SctItem[] }) {
   return (
     <div className="space-y-4">
       {/* progress + timer */}
+      <ProgressLine pct={((idx + (showPanel ? 1 : 0)) / items.length) * 100} label="Judgment calls done" />
       <div className="flex items-center justify-between text-small text-muted-foreground">
         <span>Judgment call {idx + 1}</span>
         <span className="text-numeric">{mm}:{ss}</span>
@@ -127,7 +136,9 @@ export function JudgmentArena({ items }: { items: SctItem[] }) {
 
       {/* the item */}
       <div className="rounded-[10px] border-2 border-foreground bg-card p-4 hard-shadow-sm sm:p-5">
-        <p className="text-body">{item.vignette}</p>
+        <p ref={caseRef} tabIndex={-1} className={cn("rounded-sm text-body", FOCUS_BLOCK)}>
+          {item.vignette}
+        </p>
         <p className="mt-3 rounded-md border-2 border-foreground/20 bg-secondary/60 p-3 text-body">
           <span className="font-semibold">Hypothesis: </span>{item.hypothesis}
         </p>
@@ -168,18 +179,18 @@ export function JudgmentArena({ items }: { items: SctItem[] }) {
 
       {/* panel reveal */}
       {showPanel ? (
-        <div role="status" className="rounded-[10px] border-2 border-foreground bg-card p-4 hard-shadow-sm sm:p-5">
+        <div ref={panelRef} tabIndex={-1} className={cn("rounded-[10px] border-2 border-foreground bg-card p-4 hard-shadow-sm sm:p-5", FOCUS_BLOCK, mo.settle)}>
           <h3 className="text-body-strong">What the expert panel said</h3>
           <div className="mt-3 flex h-28 items-end gap-2">
-            {dist.map((d) => {
+            {dist.map((d, di) => {
               const Icon = RESPONSE_ICONS[d.response as SctResponse];
               const mine = answered[answered.length - 1]?.response === d.response;
               return (
                 <div key={d.response} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
                   <span className="text-caption text-numeric">{d.count}</span>
                   <div
-                    className={cn("w-full rounded-t-md border-2 border-b-0 border-foreground", mine ? "bg-brand" : "bg-primary")}
-                    style={{ height: `${Math.max(8, (d.count / Math.max(1, ...dist.map((x) => x.count))) * 100)}%` }}
+                    className={cn("w-full rounded-t-md border-2 border-b-0 border-foreground", mine ? "bg-brand" : "bg-primary", mo.bar)}
+                    style={{ ["--i" as string]: di, height: `${Math.max(8, (d.count / Math.max(1, ...dist.map((x) => x.count))) * 100)}%` }}
                   />
                   <span className="flex items-center text-caption text-muted-foreground" title={RESPONSE_LABELS[d.response as SctResponse]}>
                     <Icon className="size-4" aria-hidden />
@@ -190,7 +201,7 @@ export function JudgmentArena({ items }: { items: SctItem[] }) {
               );
             })}
           </div>
-          <p className="mt-3 text-body">
+          <p role="status" className="mt-3 text-body">
             Your call matched the panel <span className="font-semibold text-numeric">{(answered[answered.length - 1]?.score * 100).toFixed(0)}%</span>.
           </p>
           {/* Phones: Next sits low, in thumb reach. */}

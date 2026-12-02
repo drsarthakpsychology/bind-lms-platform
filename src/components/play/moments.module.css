@@ -1,0 +1,125 @@
+/* Small signature moments for the practice tools. One per tool, all built
+   from the shared motion tokens (globals.css: --duration-*, --ease-*), so
+   they feel related. Transform and opacity only. The resting state is the
+   base: with Reduce Motion nothing here runs and everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The verdict disc lands (every drill's result word). */
+  .land {
+    animation: land 320ms var(--ease-springy) both;
+  }
+  /* A feedback card settles under the answer. */
+  .settle {
+    animation: settle var(--duration-slow) var(--ease-out-expo) both;
+  }
+  /* Children arrive one after another (set --i on each). */
+  .step > * {
+    animation: settle var(--duration-slow) var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+  /* Small things: the read turns over like a card. */
+  .turn {
+    animation: turn 460ms var(--ease-out-expo) both;
+    transform-origin: 50% 0;
+  }
+  /* Ethics: the scales tip, then come to rest. */
+  .tip {
+    animation: tip 620ms var(--ease-out-expo) both;
+    transform-origin: 50% 20%;
+  }
+  /* Out of depth: the siren or tick knocks once. */
+  .knock {
+    animation: knock 380ms var(--ease-out-expo) both;
+  }
+  /* Two-minute clinic: the clock bumps at the last half minute and the last ten seconds. */
+  .bump {
+    animation: bump 300ms var(--ease-out-expo) both;
+  }
+  /* Landmark cases: then slides out of the way of now. */
+  .then {
+    animation: fromLeft var(--duration-slow) var(--ease-out-expo) both;
+  }
+  .now {
+    animation: fromRight var(--duration-slow) var(--ease-out-expo) 120ms both;
+  }
+  /* Judgment calls: the panel's bars grow from the floor, one after another. */
+  .bar {
+    animation: bar var(--duration-slower) var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+    transform-origin: 50% 100%;
+  }
+  /* A level opens: the lock gives way (MSE ladder). */
+  .open {
+    animation: open 520ms var(--ease-out-expo) both;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: perspective(700px) rotateX(-70deg);
+  }
+}
+@keyframes tip {
+  0% {
+    transform: rotate(-16deg);
+  }
+  55% {
+    transform: rotate(9deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes knock {
+  0% {
+    transform: scale(0.8) rotate(-10deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.1) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes bump {
+  40% {
+    transform: scale(1.14);
+  }
+}
+@keyframes fromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+@keyframes fromRight {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+@keyframes bar {
+  from {
+    transform: scaleY(0.05);
+  }
+}
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(6px);
+  }
+}
