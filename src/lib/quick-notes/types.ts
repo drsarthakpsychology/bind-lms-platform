@@ -203,5 +203,5 @@ export const CRITERIA_SOURCE_LINE = "Study summary in our own words, based on DS
 export const FOR_LEARNING_LINE = "For learning. Real treatment is decided by the treating clinician.";
 
 /** Typed note ids start with their type's word, so an old summary id can never clash with one. */
-export const ID_PREFIX: Partial<Record<NoteType, string>> = { criteria: "criteria-", differential: "diff-", distinction: "compare-", theory: "theory-", therapy: "therapy-", pharm: "pharm-", assessment: "assess-", methods: "methods-", exam: "exam-" };
+export const ID_PREFIX: Partial<Record<NoteType, string>> = { criteria: "criteria-", differential: "diff-", distinction: "compare-", theory: "theory-", therapy: "therapy-", pharm: "pharm-", assessment: "assess-", methods: "assess-", exam: "exam-" };
 export const QUICK_ID = /^(criteria|diff|compare|theory|therapy|pharm|assess|methods|exam)-[a-z0-9-]+$/;
