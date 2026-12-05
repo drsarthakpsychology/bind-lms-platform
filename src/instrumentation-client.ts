@@ -9,6 +9,7 @@
  * init.
  */
 import * as Sentry from "@sentry/nextjs";
+import { navStart } from "@/lib/nav/pending";
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
@@ -32,5 +33,21 @@ if (dsn && !Sentry.getClient()) {
   }
 }
 
-/** App Router navigation spans (no-op when Sentry is not initialised). */
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+/**
+ * Every App Router page change: show the loading bar and mark the pressed
+ * link at once (lib/nav/pending.ts), then the Sentry navigation span (no-op
+ * when Sentry is not initialised). Each part is guarded so one can never
+ * break the other or the page change.
+ */
+export function onRouterTransitionStart(url: string, navigationType: "push" | "replace" | "traverse") {
+  try {
+    navStart(url);
+  } catch {
+    /* feedback only */
+  }
+  try {
+    Sentry.captureRouterTransitionStart(url, navigationType);
+  } catch {
+    /* monitoring must never break the app */
+  }
+}

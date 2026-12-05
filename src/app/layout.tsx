@@ -10,6 +10,7 @@ import { appPixel, appPixelDigits, appSans } from "./app-fonts";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { PageViewTracker } from "@/components/analytics/page-view";
+import { NavProgress } from "@/components/navigation/nav-progress";
 import { BRAND } from "@/lib/brand";
 
 const geistSans = Geist({
@@ -91,6 +92,8 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
+          {/* A thin bar the moment a page change starts (pressed links dim too). */}
+          <NavProgress />
           {children}
           <Toaster />
           {/* Vercel Web Analytics (traffic stats) + Speed Insights (real-user

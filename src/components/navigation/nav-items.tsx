@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Home, Play, LayoutDashboard, Users, BookOpen, Inbox, Mail, Wrench, Pill, Stethoscope, Mic, NotebookPen, MessageSquare, Gauge, HeartPulse, ClipboardCheck, ClipboardList, Radar, IdCard, Languages, ToggleLeft, Target, Layers, Flag, ShieldCheck, FileCheck, ListFilter, Activity, Copyright, Sparkles, Sun, Gamepad2, Trophy, Route, MessageCircleQuestion, KeyRound, Award, Medal, BarChart3, Bell, Settings, UserRound, Menu, CalendarDays, CalendarX2, ScanLine, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { activeNavHref } from "./sections";
+import { shownPlace, usePendingNav } from "./nav-progress";
 
 /**
  * Icon name → component map. Icon components are functions, so they can't be
@@ -100,6 +101,10 @@ export function NavItems({
   const from = useSearchParams()?.get("from");
   // One item lights up: the section that owns this page (navigation/sections.ts).
   const activeHref = activeNavHref(items, pathname, from);
+  // The pressed item lights up at once, while its page is still loading.
+  const pending = usePendingNav();
+  const shown = shownPlace(pathname, from, pending);
+  const litHref = pending ? activeNavHref(items, shown.path, shown.from) : activeHref;
 
   // An item opens a section when it carries a `section` different from the
   // item before it. Pure, so the render stays deterministic.
@@ -111,7 +116,8 @@ export function NavItems({
   return (
     <nav aria-label="Primary" className={cn("flex flex-col gap-1", className)}>
       {rows.map(({ item, showHeader }) => {
-        const active = item.href === activeHref;
+        const current = item.href === activeHref;
+        const active = item.href === litHref;
         const Icon = NAV_ICONS[item.icon] ?? LayoutDashboard;
         return (
           <React.Fragment key={item.href}>
@@ -123,7 +129,7 @@ export function NavItems({
             <Link
               href={item.href}
               onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
+              aria-current={current ? "page" : undefined}
               // The name stays readable to screen readers in every sidebar size.
               aria-label={item.label}
               title={item.label}
