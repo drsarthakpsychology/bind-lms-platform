@@ -52,9 +52,25 @@ const choice = z.number().int().min(0).max(3).nullable();
 
 /** Answers come back only outside a live mock, and not in a flood (a script could page the whole bank). */
 async function guardReveal(userId: string, qid: string): Promise<PrepRefusal | null> {
-  if (!(await rateLimitWrite(`prepreveal:${userId}`, 120, 60_000))) return refusal("limited");
-  if (await liveMockHolds(userId, qid)) return refusal("in_mock");
+  // Both checks run at once; the rate limit still answers first.
+  const [allowed, held] = await Promise.all([rateLimitWrite(`prepreveal:${userId}`, 120, 60_000), liveMockHolds(userId, qid)]);
+  if (!allowed) return refusal("limited");
+  if (held) return refusal("in_mock");
   return null;
+}
+
+/**
+ * who() and guardReveal() for one answer, with the section check, the rate
+ * limit and the live mock check all running at once after the sign-in check.
+ * Refusals come in the same order as before: sign in, then limited, then in a mock.
+ */
+async function whoForReveal(qid: string): Promise<{ me: { id: string; learner: boolean } } | PrepRefusal> {
+  const s = await getSession();
+  if (s.status !== "ok") return refusal("signin");
+  const [denied, no] = await Promise.all([denyUnlessGate(s.profile, { path: "/prep" }), guardReveal(s.profile.id, qid)]);
+  if (denied) return refusal("signin");
+  if (no) return no;
+  return { me: { id: s.profile.id, learner: s.profile.role === "student" || s.profile.role === "alumni" } };
 }
 
 const checkSchema = z.object({ id, choice: z.number().int().min(0).max(3), ms: z.number().min(0).max(3_600_000).optional() });
@@ -72,16 +88,17 @@ export async function checkAnswer(input: { id: string; choice: number; ms?: numb
   const parsed = checkSchema.safeParse(input);
   const q = parsed.success ? KEY.get(parsed.data.id) : undefined;
   if (!parsed.success || !q) throw new Error("Unknown question");
-  const me = await who();
-  if (!me) return refusal("signin");
-  const no = await guardReveal(me.id, q.id);
-  if (no) return no;
+  const ok = await whoForReveal(q.id);
+  if (!("me" in ok)) return ok;
+  const { me } = ok;
   const correct = parsed.data.choice === q.answer;
-  if (me?.learner) {
-    // The bank's record (percent right, Wrong list, resume) is saved before the reply; the model update after it.
+  if (me.learner) {
+    // The bank's record (percent right, Wrong list, resume) and the model are
+    // saved once the verdict has gone back: the reply does not wait for them.
     const learner = me.id;
-    later(() => recordPrep(learner, [{ q, outcome: correct ? 1 : 0, ms: parsed.data.ms }]));
-    await saveAnswer(me.id, q.id, parsed.data.choice, correct);
+    const { choice: picked, ms } = parsed.data;
+    later(() => saveAnswer(learner, q.id, picked, correct));
+    later(() => recordPrep(learner, [{ q, outcome: correct ? 1 : 0, ms }]));
   }
   return { ...reveal(q), correct };
 }
