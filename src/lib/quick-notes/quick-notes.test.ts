@@ -27,13 +27,14 @@ describe("Quick Notes data", () => {
     for (const n of NOTES) expect(QUICK_ID.test(n.id), n.id).toBe(false);
   });
 
-  it("statistics, psychometrics and research methods notes are typed Methods, ids unchanged", () => {
+  it("statistics, psychometrics and research methods notes are typed Methods, ids unchanged", async () => {
     const methods = QUICK_NOTES.filter((n) => n.type === "methods");
     expect(methods.length).toBeGreaterThanOrEqual(26);
     for (const n of methods) {
       expect(quickNoteView(n).typeLabel).toBe("Methods");
     }
     expect(quickNoteById("assess-stats-levels")?.type).toBe("methods");
+    const { quickLibrary } = await import("./library");
     const lib = quickLibrary();
     expect(lib.types.find((t) => t.id === "methods")?.label).toBe("Methods");
     expect(lib.items.find((i) => i.key === "assess-stats-levels")?.type).toBe("methods");
