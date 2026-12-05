@@ -21,7 +21,7 @@ const pending = vi.hoisted(() => ({ tasks: [] as (() => unknown)[] }));
 vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), after: (t: () => unknown) => void pending.tasks.push(t) }));
 
 import { installFakeSupabase, type Harness } from "@/lib/app-api/perf-harness";
-import { DEVICE, STUDENT_ID, profileRow, token } from "@/lib/app-api/test-kit";
+import { DEVICE, STUDENT_ID, profileRow } from "@/lib/app-api/test-kit";
 import { MODULES } from "@/lib/study";
 import { checkpointQuestions, checkpoints } from "@/lib/study/checkpoints";
 import { testSection } from "@/lib/study/plan";
@@ -30,7 +30,8 @@ import { mcqKey } from "@/lib/study/test-grade";
 
 const URL_ = "http://sb.perf.test";
 const DELAY = 15;
-const STUDENT = token("perf-student", false, STUDENT_ID);
+// A real signed token, made in beforeAll (the guard checks the signature locally).
+let STUDENT = "";
 
 const m = MODULES.find((x) => testSection(x) && checkpoints(x).some((cp) => checkpointQuestions(x, cp).mcq.length > 1))!;
 const cp = checkpoints(m).find((c) => checkpointQuestions(m, c).mcq.length > 1)!;
@@ -59,7 +60,7 @@ let h: Harness;
 type Row = { name: string; status: number; q: number; d: number; after: number; ms: number; waves: string };
 const results: Row[] = [];
 
-beforeAll(() => {
+beforeAll(async () => {
   process.env.NEXT_PUBLIC_SUPABASE_URL = URL_;
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "service";
@@ -75,6 +76,7 @@ beforeAll(() => {
       learn_progress: [{ user_id: STUDENT_ID, state: null, xp: 0, updated_at: new Date().toISOString() }],
     },
   });
+  STUDENT = await h.token(STUDENT_ID, "asha@example.com");
 });
 
 afterAll(() => {
