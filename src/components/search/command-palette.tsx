@@ -300,7 +300,7 @@ export function CommandPalette({ entries }: { entries: PaletteEntry[] }) {
                         e.preventDefault();
                         choose(item);
                       }}
-                      onMouseEnter={() => setIdx(row)}
+                      onPointerEnter={(e) => e.pointerType === "mouse" && setIdx(row)}
                       className={cn(
                         "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-left",
                         active && "bg-secondary",

@@ -509,9 +509,11 @@
   border-radius: 999px;
   transition: background-color 160ms ease;
 }
-.navLink:hover {
-  background: var(--ink);
-  color: var(--lime);
+@media (hover: hover) {
+  .navLink:hover {
+    background: var(--ink);
+    color: var(--lime);
+  }
 }
 .navActions {
   display: flex;
@@ -1042,10 +1044,12 @@
     box-shadow 160ms ease,
     background-color 160ms ease;
 }
-.quickCard:hover {
-  transform: translate(-2px, -3px) rotate(-0.6deg);
-  box-shadow: 5px 6px 0 var(--ink);
-  background: var(--lime);
+@media (hover: hover) {
+  .quickCard:hover {
+    transform: translate(-2px, -3px) rotate(-0.6deg);
+    box-shadow: 5px 6px 0 var(--ink);
+    background: var(--lime);
+  }
 }
 .quickCard:active {
   transform: translate(2px, 2px);
@@ -1055,8 +1059,10 @@
 .quickGo {
   transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-.quickCard:hover .quickGo {
-  transform: translateX(5px);
+@media (hover: hover) {
+  .quickCard:hover .quickGo {
+    transform: translateX(5px);
+  }
 }
 .quickQ {
   font-weight: 900;
@@ -1112,8 +1118,10 @@
 .marqueeReverse {
   animation-direction: reverse;
 }
-.tickerBand:hover .marqueeTrack {
-  animation-play-state: paused;
+@media (hover: hover) {
+  .tickerBand:hover .marqueeTrack {
+    animation-play-state: paused;
+  }
 }
 .marqueeGroup {
   display: flex;
@@ -1920,10 +1928,12 @@
     transform 150ms ease,
     box-shadow 150ms ease;
 }
-.pickerChip:hover {
-  transform: translate(-1px, -2px);
-  box-shadow: var(--shadow-sm);
-  background: var(--lime);
+@media (hover: hover) {
+  .pickerChip:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: var(--shadow-sm);
+    background: var(--lime);
+  }
 }
 .pickerChip:active {
   transform: translate(2px, 2px);
@@ -2095,9 +2105,11 @@
   text-align: left;
   cursor: pointer;
 }
-.mixTab:hover:not([aria-selected="true"]) {
-  border-color: var(--lime);
-  color: var(--lime);
+@media (hover: hover) {
+  .mixTab:hover:not([aria-selected="true"]) {
+    border-color: var(--lime);
+    color: var(--lime);
+  }
 }
 .mixTab[aria-selected="true"] {
   color: var(--ink);
@@ -2434,12 +2446,14 @@
   justify-content: center;
   text-align: center;
 }
-.gameOpt:hover:not(:disabled) {
-  background: var(--white);
-  color: var(--blue);
-  border-color: var(--ink);
-  transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 var(--ink);
+@media (hover: hover) {
+  .gameOpt:hover:not(:disabled) {
+    background: var(--white);
+    color: var(--blue);
+    border-color: var(--ink);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
 }
 .gameOpt:active:not(:disabled) {
   transform: translate(2px, 2px);
@@ -3125,10 +3139,12 @@
     transform 150ms ease,
     opacity 150ms ease;
 }
-.carBtn:hover:not(:disabled) {
-  transform: translate(-1px, -2px);
-  background: var(--lime);
-  box-shadow: 4px 5px 0 var(--ink);
+@media (hover: hover) {
+  .carBtn:hover:not(:disabled) {
+    transform: translate(-1px, -2px);
+    background: var(--lime);
+    box-shadow: 4px 5px 0 var(--ink);
+  }
 }
 .carBtn:active:not(:disabled) {
   transform: translate(2px, 2px);
@@ -3659,9 +3675,11 @@ details[open] > summary .chev {
     background-color 150ms ease,
     transform 150ms ease;
 }
-.therapy:hover {
-  background: var(--lime);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .therapy:hover {
+    background: var(--lime);
+    transform: translateY(-2px);
+  }
 }
 .therapy h4 {
   font-weight: 900;
@@ -3697,8 +3715,10 @@ details[open] > summary .chev {
   background: var(--lime);
   transition: transform 150ms ease;
 }
-.chips li:hover {
-  transform: rotate(-3deg) scale(1.06);
+@media (hover: hover) {
+  .chips li:hover {
+    transform: rotate(-3deg) scale(1.06);
+  }
 }
 
 /* ========================================================= HOW IT RUNS */
@@ -3912,8 +3932,10 @@ details[open] > summary .chev {
   padding: 20px;
   transition: transform 200ms ease;
 }
-.beyondCard:hover {
-  transform: translateY(-4px);
+@media (hover: hover) {
+  .beyondCard:hover {
+    transform: translateY(-4px);
+  }
 }
 .beyondCard h3 {
   font-weight: 900;
@@ -4017,15 +4039,19 @@ details[open] > summary .chev {
     transform 180ms ease,
     box-shadow 180ms ease;
 }
-.faqItem:hover {
-  transform: translate(-1px, -2px);
-  box-shadow: 5px 5px 0 var(--ink);
+@media (hover: hover) {
+  .faqItem:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
 }
 .faqItem > summary .chev {
   transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease;
 }
-.faqItem:hover > summary .chev {
-  transform: scale(1.15);
+@media (hover: hover) {
+  .faqItem:hover > summary .chev {
+    transform: scale(1.15);
+  }
 }
 .faqItem[open] > summary {
   border-bottom: 1.5px dashed var(--i15);
@@ -4236,8 +4262,10 @@ details[open] > summary .chev {
   color: var(--w85);
   word-break: break-word;
 }
-.footer ul a:hover {
-  color: var(--lime);
+@media (hover: hover) {
+  .footer ul a:hover {
+    color: var(--lime);
+  }
 }
 .footBottom {
   margin-top: 40px;
@@ -4406,9 +4434,11 @@ details[open] > summary .chev {
     transform 140ms ease,
     box-shadow 140ms ease;
 }
-.freeItem:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--ink);
+@media (hover: hover) {
+  .freeItem:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
 }
 .freeItem:active {
   transform: translate(2px, 2px);

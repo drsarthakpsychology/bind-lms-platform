@@ -12,6 +12,7 @@ import { openNavDrawer } from "./sidebar-state";
 import { activeNavHref, isRunPath } from "./sections";
 import { NAV_ICONS } from "./nav-items";
 import { ADMIN_V2_TABS, v2Tabs } from "./v2-config";
+import { shownPlace, usePendingNav } from "./nav-progress";
 
 interface Tab {
   href: string;
@@ -83,6 +84,7 @@ export function BottomTabBar({
   const pathname = usePathname() ?? "";
   const from = useSearchParams()?.get("from");
   const reduce = useReducedMotion();
+  const pending = usePendingNav();
   const base =
     mode === "admin" ? ADMIN_TABS : scope === "lectures_only" ? LECTURE_ONLY_TABS : showStudy ? STUDENT_TABS : STUDENT_TABS_NO_STUDY;
   const v2Student = v2 && mode === "student";
@@ -102,6 +104,9 @@ export function BottomTabBar({
   const focusedPath = isImmersiveSessionPath(pathname) || /^\/courses\/[^/]+\/(?:lessons|materials)\//.test(pathname) || (mode === "student" && isRunPath(pathname));
   if (focusedPath) return null;
   const activeHref = activeNavHref(tabs, pathname, from);
+  // The tapped tab lights up at once, while its page is still loading.
+  const shown = shownPlace(pathname, from, pending);
+  const litHref = pending ? activeNavHref(tabs, shown.path, shown.from) : activeHref;
 
   const cell =
     "group/tab flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-0.5 pt-2 pb-1.5 text-xs font-bold leading-none outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/60";
@@ -117,12 +122,13 @@ export function BottomTabBar({
       <div className="mx-auto flex max-w-xl items-stretch">
         {tabs.map((t) => {
           const Icon = t.icon;
-          const active = t.href === activeHref;
+          const current = t.href === activeHref;
+          const active = t.href === litHref;
           return (
             <Link
               key={t.href}
               href={t.href}
-              aria-current={active ? "page" : undefined}
+              aria-current={current ? "page" : undefined}
               className={cn(cell, active ? "text-foreground" : "text-muted-foreground")}
             >
               <span className={cn(pill, active && !v2Bar ? "border-foreground" : "border-transparent")}>

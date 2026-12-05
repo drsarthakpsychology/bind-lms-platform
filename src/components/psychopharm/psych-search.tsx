@@ -180,7 +180,7 @@ export function PsychSearch({
               key={item}
               role="option"
               aria-selected={i === highlight}
-              onMouseEnter={() => setHighlight(i)}
+              onPointerEnter={(e) => e.pointerType === "mouse" && setHighlight(i)}
               onMouseDown={(e) => {
                 e.preventDefault();
                 pick(item);

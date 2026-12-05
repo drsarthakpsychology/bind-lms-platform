@@ -51,6 +51,8 @@ export function BlitzGame({ bests, serverState, save }: { bests: Bests; serverSt
   const [misses, setMisses] = React.useState<Miss[]>([]);
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+  // The option just tapped, held pressed in while the server checks it.
+  const [sent, setSent] = React.useState<number | null>(null);
   const [done, setDone] = React.useState<Done | null>(null);
   const [shown, setShown] = React.useState(bests);
   // The clock is kept on the server and cannot pause: no how-to button while it runs.
@@ -161,6 +163,7 @@ export function BlitzGame({ bests, serverState, save }: { bests: Bests; serverSt
     (choice: number) => {
       if (phase !== "run" || !q || busy || reveal || !token.current) return;
       setBusy(true);
+      setSent(choice);
       const asked = q;
       const mine = gen.current;
       const p = answerBlitz(token.current, asked.n, choice).then((res) => {
@@ -317,7 +320,7 @@ export function BlitzGame({ bests, serverState, save }: { bests: Bests; serverSt
           )}
         </div>
       ) : (
-        <Question q={q} reveal={reveal} disabled={busy || !!reveal} onAnswer={answer} />
+        <Question q={q} reveal={reveal} disabled={busy || !!reveal} sent={busy && !reveal ? sent : null} onAnswer={answer} />
       )}
 
       {burst && (
@@ -333,7 +336,7 @@ export function BlitzGame({ bests, serverState, save }: { bests: Bests; serverSt
   );
 }
 
-function Question({ q, reveal, disabled, onAnswer }: { q: BlitzPrompt; reveal: Reveal | null; disabled: boolean; onAnswer: (i: number) => void }) {
+export function Question({ q, reveal, disabled, sent = null, onAnswer }: { q: BlitzPrompt; reveal: Reveal | null; disabled: boolean; sent?: number | null; onAnswer: (i: number) => void }) {
   const reduce = useReducedMotion();
   // Each new question takes focus (the Start button or the last answers are gone), without moving the page.
   const promptRef = React.useRef<HTMLHeadingElement | null>(null);
@@ -351,16 +354,20 @@ function Question({ q, reveal, disabled, onAnswer }: { q: BlitzPrompt; reveal: R
         {q.options.map((o, i) => {
           const isAnswer = reveal && i === reveal.answer;
           const isWrongPick = reveal && !reveal.right && i === reveal.picked;
+          // Tapped and being checked: it stays pressed in, so the tap clearly counted.
+          const isSent = !reveal && sent === i;
           return (
             <button
               key={`${q.n}:${o}`}
               type="button"
               disabled={disabled}
+              aria-busy={isSent || undefined}
+              data-sent={isSent ? "" : undefined}
               onClick={() => onAnswer(i)}
               className={cn(
                 "flex w-full items-center gap-3 rounded-md border-2 border-foreground px-3 py-3 text-left font-semibold leading-snug transition-[transform,translate,scale,background-color] duration-150 active:translate-y-px disabled:cursor-default",
                 q.kind === "tf" ? "min-h-20 justify-center text-xl" : "min-h-14",
-                isAnswer ? "bg-status-success-bg hard-shadow-xs" : isWrongPick ? "bg-status-alert-bg text-status-alert-fg" : "bg-card hover:-translate-y-0.5 hard-shadow-xs",
+                isAnswer ? "bg-status-success-bg hard-shadow-xs" : isWrongPick ? "bg-status-alert-bg text-status-alert-fg" : isSent ? "translate-y-px bg-accent shadow-none" : "bg-card hover:-translate-y-0.5 hard-shadow-xs",
               )}
             >
               {q.kind === "pick" && <span className="hidden size-6 shrink-0 place-items-center rounded border-2 border-current font-pix text-xs lg:grid">{i + 1}</span>}

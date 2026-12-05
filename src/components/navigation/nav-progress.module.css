@@ -1,0 +1,59 @@
+/* The page-change bar: a thin blue line across the top while the next page
+   is on its way. Transform and opacity only. It fades in after a short wait,
+   so a page that opens at once never flashes it. */
+.bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  height: 3px;
+  pointer-events: none;
+  background: var(--brand);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+/* On its way: creeps towards 90% (never reaches the end until the page lands). */
+.bar[data-state="loading"] {
+  animation:
+    nav-bar-in 160ms var(--ease-snappy) 100ms forwards,
+    nav-bar-grow 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+
+/* Landed: fill to the end, then fade. */
+.bar[data-state="done"] {
+  transform: scaleX(1);
+  opacity: 0;
+  transition:
+    transform 160ms var(--ease-snappy),
+    opacity 200ms var(--ease-snappy) 120ms;
+}
+
+@keyframes nav-bar-in {
+  to { opacity: 1; }
+}
+@keyframes nav-bar-grow {
+  0% { transform: scaleX(0.08); }
+  100% { transform: scaleX(0.9); }
+}
+
+/* The link that was pressed dims a little while its page loads, so the tap
+   clearly counted. Global because every Link in the app gets it. */
+:global(a[data-nav-pending]) {
+  animation: nav-link-pending 140ms var(--ease-snappy) 60ms forwards;
+}
+@keyframes nav-link-pending {
+  to { opacity: 0.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Still says "loading", without the moving fill. */
+  .bar[data-state="loading"] {
+    transform: scaleX(1);
+    animation: nav-bar-in 1ms linear 100ms forwards;
+    opacity: 0;
+  }
+  .bar[data-state="done"] {
+    transition: opacity 120ms linear;
+  }
+}

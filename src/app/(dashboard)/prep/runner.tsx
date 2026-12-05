@@ -139,23 +139,46 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
     setRefused(null);
   }
 
-  const savingIds = React.useRef(new Set<string>());
+  // Saved / not saved, as the server last confirmed it, and whether a send is on its way.
+  const confirmed = React.useRef(new Map<string, boolean>());
+  const sending = React.useRef(new Set<string>());
+  const wanted = React.useRef(new Map<string, boolean>());
   async function flipSave(id: string) {
-    // One save at a time per question: a second tap while the first is on its way is ignored.
-    if (savingIds.current.has(id)) return;
-    savingIds.current.add(id);
-    const on = !saved.has(id);
-    const set = (v: boolean) =>
-      setSaved((s) => {
-        const n = new Set(s);
-        if (v) n.add(id);
-        else n.delete(id);
-        return n;
-      });
-    set(on);
-    const r = await toggleSaved({ id, saved: on }).catch(() => ({ ok: false }));
-    savingIds.current.delete(id);
-    if (!r.ok) set(!on);
+    // Every tap flips the star at once. A tap while a send is on its way is
+    // not lost: when that send lands, the latest choice is sent if it differs.
+    const on = !(wanted.current.get(id) ?? saved.has(id));
+    if (!confirmed.current.has(id)) confirmed.current.set(id, saved.has(id));
+    wanted.current.set(id, on);
+    setSaved((s) => {
+      const n = new Set(s);
+      if (on) n.add(id);
+      else n.delete(id);
+      return n;
+    });
+    if (sending.current.has(id)) return;
+    sending.current.add(id);
+    try {
+      for (;;) {
+        const want = wanted.current.get(id)!;
+        if (want === confirmed.current.get(id)) break;
+        const r = await toggleSaved({ id, saved: want }).catch(() => ({ ok: false }));
+        if (!r.ok) {
+          // Not stored: show what the server has.
+          const back = confirmed.current.get(id)!;
+          wanted.current.set(id, back);
+          setSaved((s) => {
+            const n = new Set(s);
+            if (back) n.add(id);
+            else n.delete(id);
+            return n;
+          });
+          break;
+        }
+        confirmed.current.set(id, want);
+      }
+    } finally {
+      sending.current.delete(id);
+    }
   }
 
   // The first answer closes the Keys how-to (it folds into its button).

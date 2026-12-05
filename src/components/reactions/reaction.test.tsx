@@ -57,6 +57,22 @@ describe("funny reactions in the browser", () => {
     expect(popup()).toBe(null);
   });
 
+  it("when it can only sit on the Next button, taps go through it to the button", async () => {
+    // Every box fills the screen: both corners cover the button.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ x: 0, y: 0, top: 0, left: 0, right: 400, bottom: 800, width: 400, height: 800, toJSON: () => ({}) } as DOMRect);
+    setup();
+    act(() => api!.onAnswer(true));
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect((popup() as HTMLElement).style.pointerEvents).toBe("none");
+  });
+
+  it("where it covers nothing, it can still be tapped away", async () => {
+    setup();
+    act(() => api!.onAnswer(true));
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect((popup() as HTMLElement).style.pointerEvents).toBe("");
+  });
+
   it("is dismissed by a tap", async () => {
     setup();
     act(() => api!.onAnswer(true));
