@@ -10,6 +10,7 @@
  */
 import * as Sentry from "@sentry/nextjs";
 import { navStart } from "@/lib/nav/pending";
+import { installTapThroughViewTransitions } from "@/lib/nav/view-transition-taps";
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
@@ -31,6 +32,13 @@ if (dsn && !Sentry.getClient()) {
   } catch {
     /* monitoring must never break the app */
   }
+}
+
+// A tap while a page animation runs must reach the button under the finger.
+try {
+  installTapThroughViewTransitions();
+} catch {
+  /* feedback only: never break the app */
 }
 
 /**
