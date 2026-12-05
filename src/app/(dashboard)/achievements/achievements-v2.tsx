@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { formatDateIST } from "@/lib/format";
 import { MemeArt } from "@/components/reactions/graphics";
 import { PageFrame, Section, EmptyLine, quietButton, StatusWord, textButton } from "@/components/ds";
+import { IdleArt } from "@/components/motion/idle-art";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { downloadMyCertificate, type MyCredential, type MyProgress } from "./actions";
 
@@ -121,7 +122,7 @@ export function AchievementsV2({ earned, progress, rollNumber, siteUrl }: { earn
           </p>
         ) : null}
         {certificates.length ? (
-          <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+          <ul data-ds-list className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
             {certificates.map((c) => (
               <li key={c.credential_id} className="flex min-w-0 flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between md:gap-6">
                 <div className="min-w-0">
@@ -154,7 +155,7 @@ export function AchievementsV2({ earned, progress, rollNumber, siteUrl }: { earn
 
       <Section id="badges" title="Badges">
         {badges.length ? (
-          <ul className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
+          <ul data-ds-list className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
             {badges.map((b) => (
               <li key={b.credential_id} className="min-w-0">
                 <button
@@ -182,13 +183,13 @@ export function AchievementsV2({ earned, progress, rollNumber, siteUrl }: { earn
             ))}
           </ul>
         ) : (
-          <EmptyLine title="No badges yet">Finish a module to earn your first one.</EmptyLine>
+          <EmptyLine art={<IdleArt kind="page" />} title="No badges yet">Finish a module to earn your first one.</EmptyLine>
         )}
       </Section>
 
       {upNext.length ? (
         <Section id="next" title="Still to earn">
-          <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+          <ul data-ds-list className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
             {upNext.map((p) => (
               <li key={p.id} className="flex min-h-14 min-w-0 items-center gap-4 py-2">
                 <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-xl text-lg opacity-60 grayscale", TONE[p.tone] ?? TONE.lime)}>

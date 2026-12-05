@@ -24,7 +24,7 @@ const actionPotential: FigureDef = {
       <T x={40} y={AY(0) + 3} size={9} anchor="end" muted>0</T>
       <T x={40} y={AY(-55) + 3} size={9} anchor="end" muted>-55</T>
       <T x={40} y={AY(-70) + 8} size={9} anchor="end" muted>-70</T>
-      <P d={AP_PATH} tone="acc" w={2.6} />
+      <P d={AP_PATH} tone="acc" w={2.6} draw />
     </g>
   ),
   labels: [

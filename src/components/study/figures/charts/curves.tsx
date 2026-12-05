@@ -279,9 +279,9 @@ const serial: FigureDef = {
   art: (
     <g>
       <Axes x={40} y={210} w={370} h={190} xl="position of the word in the list" yl="% recalled" ylGap={28} xlGap={34} />
-      <P d={SP.map((v, i) => `${i ? "L" : "M"}${PX(i + 1)},${PY(v)}`).join(" ")} tone="acc" w={2.5} />
-      <P d={SPD.map((v, i) => `${i ? "L" : "M"}${PX(i + 1)},${PY(v)}`).join(" ")} tone="red" w={2} dash />
-      {SP.map((v, i) => <Dot key={i} x={PX(i + 1)} y={PY(v)} r={2.5} tone="acc" />)}
+      <P d={SP.map((v, i) => `${i ? "L" : "M"}${PX(i + 1)},${PY(v)}`).join(" ")} tone="acc" w={2.5} draw />
+      <P d={SPD.map((v, i) => `${i ? "L" : "M"}${PX(i + 1)},${PY(v)}`).join(" ")} tone="red" w={2} dash draw={1200} />
+      {SP.map((v, i) => <Dot key={i} x={PX(i + 1)} y={PY(v)} r={2.5} tone="acc" pop={120 + i * 70} />)}
       {[1, 5, 10, 15, 20].map((s) => <T key={s} x={PX(s)} y={222} size={9} muted>{s}</T>)}
       {[0, 50, 100].map((v) => <T key={v} x={37} y={PY(v) + 3} size={9} anchor="end" muted>{v}</T>)}
     </g>
@@ -308,9 +308,9 @@ const forgetting: FigureDef = {
   summary: "Ebbinghaus found that most forgetting of nonsense syllables happens within the first hour or day, after which the curve flattens; spaced reviews slow it.",
   art: (
     <g>
-      <P d={EB.map(([h, v], i) => `${i ? "L" : "M"}${EX(h)},${EY(v)}`).join(" ")} tone="acc" w={2.5} />
-      {EB.slice(1).map(([h, v], i) => <Dot key={i} x={EX(h)} y={EY(v)} r={3.5} tone="acc" />)}
-      <P d={`M${EX(24)},${EY(34)} L${EX(24)},${EY(95)} L${EX(48)},${EY(80)} L${EX(144)},${EY(70)} L${EX(144)},${EY(97)} L${EX(744)},${EY(88)}`} tone="red" w={1.8} dash />
+      <P d={EB.map(([h, v], i) => `${i ? "L" : "M"}${EX(h)},${EY(v)}`).join(" ")} tone="acc" w={2.5} draw />
+      {EB.slice(1).map(([h, v], i) => <Dot key={i} x={EX(h)} y={EY(v)} r={3.5} tone="acc" pop={260 + i * 130} />)}
+      <P d={`M${EX(24)},${EY(34)} L${EX(24)},${EY(95)} L${EX(48)},${EY(80)} L${EX(144)},${EY(70)} L${EX(144)},${EY(97)} L${EX(744)},${EY(88)}`} tone="red" w={1.8} dash draw={1300} />
       <Axes x={40} y={210} w={370} h={190} yl="% saved" ylGap={28} />
       <T x={225} y={244} size={10} muted>time since learning (log scale)</T>
       {[[0.33, "20 min"], [1, "1 h"], [9, "9 h"], [24, "1 day"], [144, "6 d"], [744, "31 d"]].map(([h, t]) => <T key={t as string} x={EX(h as number)} y={222} size={8.5} muted>{t}</T>)}
@@ -338,8 +338,8 @@ const yerkes: FigureDef = {
   summary: "Performance rises with arousal up to a point and then falls; the best level of arousal is lower for difficult tasks than for simple ones.",
   art: (
     <g>
-      <P d={plot(gauss(0.62, 0.22), 0, 1, YX, (v) => YY(v), 100)} tone="acc" w={2.5} />
-      <P d={plot(gauss(0.38, 0.18), 0, 1, YX, (v) => YY(v * 0.92), 100)} tone="red" w={2.5} dash />
+      <P d={plot(gauss(0.62, 0.22), 0, 1, YX, (v) => YY(v), 100)} tone="acc" w={2.5} draw />
+      <P d={plot(gauss(0.38, 0.18), 0, 1, YX, (v) => YY(v * 0.92), 100)} tone="red" w={2.5} dash draw={1100} />
       <Line x1={YX(0.62)} y1={YY(1)} x2={YX(0.62)} y2={210} tone="grey" dash w={1} />
       <Line x1={YX(0.38)} y1={YY(0.92)} x2={YX(0.38)} y2={210} tone="grey" dash w={1} />
       <Axes x={50} y={210} w={355} h={190} xl="arousal or anxiety" yl="performance" />

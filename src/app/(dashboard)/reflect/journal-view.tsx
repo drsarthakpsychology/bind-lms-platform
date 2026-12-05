@@ -12,6 +12,7 @@ import { StatusPill } from "@/components/mobile/status-pill";
 import { useOffline } from "@/lib/hooks/use-offline";
 import { EmptyState } from "@/components/design-system/empty-state";
 import { chipClass, EmptyLine, primaryButton } from "@/components/ds";
+import { IdleArt } from "@/components/motion/idle-art";
 
 /** Kept per student: on a shared phone one student's private draft must never open for the next. */
 const LEGACY_DRAFT_KEY = "journal:draft";
@@ -360,7 +361,7 @@ export function JournalView({ initialEntries, userId, initialShares = {}, v2 = f
         <h2 className={v2 ? "type-h3" : "text-base font-semibold"}>Your entries</h2>
         {entries.length === 0 ? (
           v2 ? (
-            <EmptyLine title="No entries yet" className="mt-3">
+            <EmptyLine art={<IdleArt kind="page" />} title="No entries yet" className="mt-3">
               Write your first one. It stays private to you unless you share it.
             </EmptyLine>
           ) : (

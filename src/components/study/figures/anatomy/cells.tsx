@@ -70,6 +70,13 @@ export const neuron: FigureDef = {
           <circle key={x + y} cx={x} cy={y} r={8} fill={C.hiSoft} stroke={C.ink} strokeWidth={1.8} data-part="bouton" />
         ))}
       </g>
+      {/* The signal: a spark at the hillock, then at each node in turn, then the endings. Hidden unless it is playing. */}
+      {[212, 246, 310, 374, 438, 502, 566].map((x, i) => (
+        <circle key={x} cx={x} cy={150} r={7} fill={C.hi} stroke={C.ink} strokeWidth={1.6} opacity={0} pointerEvents="none" data-fire="" style={{ ["--fd" as string]: 500 + i * 120 }} />
+      ))}
+      {[[654, 102], [669, 136], [669, 173], [650, 207]].map(([x, y]) => (
+        <circle key={`f${x}${y}`} cx={x} cy={y} r={8} fill={C.hi} stroke={C.ink} strokeWidth={1.8} opacity={0} pointerEvents="none" data-fire="" style={{ ["--fd" as string]: 500 + 7 * 120 }} />
+      ))}
       <Note x={420} y={210}>Signal travels this way</Note>
       <path d="M340 220 H500" stroke={C.ink} strokeWidth={1.6} markerEnd={`url(#${u("arrowInk")})`} />
     </g>

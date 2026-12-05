@@ -1909,3 +1909,21 @@ html[data-cvd="on"] .bg-destructive {
     outline-color: var(--ring);
   }
 }
+
+/* =============================================================================
+   ROUND 8 MOTION (docs/design/MOTION_2026_11.md, section 8)
+   =============================================================================
+   Two wayfinding fills for the shared parts. The brand-shape graphics (burst,
+   drawn rule, stamp badge, sketch marks, tab glide, idle art) live with their
+   components in src/components/motion/graphics.module.css. */
+/* A progress ring fills from empty when it first paints (ProgressRing). Paint only. */
+@keyframes ds-ring-fill { from { stroke-dashoffset: var(--ds-ring-c); } }
+/* A fold's body arrives when it opens (Fold, and any <details> body given the class). */
+@media (prefers-reduced-motion: no-preference) {
+  .ds-ring-fill {
+    animation: var(--ds-fill) var(--ds-ease-strong) 120ms both ds-ring-fill;
+  }
+  details[open] > .ds-fold-body {
+    animation: var(--ds-moment-short) var(--ds-ease-strong) both ds-m-reveal;
+  }
+}

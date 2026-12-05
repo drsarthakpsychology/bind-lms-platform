@@ -5,6 +5,7 @@ import { Minus, Plus, RotateCcw } from "lucide-react";
 import type { FigureData } from "@/lib/study/types";
 import { FIGURES } from "./registry";
 import { layoutLabels } from "./layout";
+import { useLive } from "@/components/motion/live";
 import s from "./figure.module.css";
 
 const ZOOMS = [1, 1.6, 2.4, 3.2];
@@ -21,6 +22,9 @@ export function Figure({ d }: { d: FigureData }) {
   const f = FIGURES[d.id];
   const uid = safe(React.useId());
   const boxRef = React.useRef<HTMLDivElement>(null);
+  // Plays the figure's own motion (a curve drawing, a signal firing) once, when it scrolls into view.
+  const figRef = React.useRef<HTMLElement>(null);
+  useLive(figRef, { once: true });
   const [boxPx, setBoxPx] = React.useState(0);
   const [zoom, setZoom] = React.useState(0);
   const [open, setOpen] = React.useState<string | null>(null);
@@ -86,7 +90,7 @@ export function Figure({ d }: { d: FigureData }) {
   const [vx, vy, vw, vh] = L.viewBox;
 
   return (
-    <figure className={`${s.fig} my-4 rounded-2xl border-2 border-foreground bg-card p-3`}>
+    <figure ref={figRef} className={`${s.fig} my-4 rounded-2xl border-2 border-foreground bg-card p-3`}>
       <div className="mb-2 flex items-start justify-between gap-2">
         <figcaption className="pt-2 font-bold">{d.title ?? f.title}</figcaption>
         <div className="flex shrink-0 gap-1" role="group" aria-label="Zoom">

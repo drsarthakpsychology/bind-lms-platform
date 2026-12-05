@@ -1,3 +1,4 @@
+import type * as React from "react";
 import type { ReactNode } from "react";
 import { fz } from "../text-size";
 
@@ -76,12 +77,36 @@ export function Line({ x1, y1, x2, y2, tone = "ink", dash, w = 1.5 }: { x1: numb
   return <line x1={x1} y1={y1} x2={x2} y2={y2} className={LINE[tone]} strokeWidth={w} strokeDasharray={dash ? "4 3" : undefined} />;
 }
 
-export function P({ d, tone = "ink", w = 2, dash, fill }: { d: string; tone?: LineTone; w?: number; dash?: boolean; fill?: Tone }) {
-  return <path d={d} className={`${fill ? FILL[fill] : "fill-none"} ${LINE[tone]}`} strokeWidth={w} strokeDasharray={dash ? "4 3" : undefined} strokeLinejoin="round" strokeLinecap="round" />;
+/** The wait before a part of a figure plays, as the CSS knob the figure styles read (figure.module.css). */
+const wait = (ms: number | true | undefined) => (typeof ms === "number" && ms > 0 ? ({ ["--fd" as string]: ms } as React.CSSProperties) : undefined);
+
+/**
+ * A line or curve. `draw` makes it draw itself once when the figure scrolls
+ * into view (a number is the wait in ms); a dashed line fades in instead,
+ * since its dashes cannot also be the drawing. With Reduce Motion, and in
+ * the exported picture, it is simply there.
+ */
+export function P({ d, tone = "ink", w = 2, dash, fill, draw }: { d: string; tone?: LineTone; w?: number; dash?: boolean; fill?: Tone; draw?: boolean | number }) {
+  const on = draw !== undefined && draw !== false;
+  return (
+    <path
+      d={d}
+      className={`${fill ? FILL[fill] : "fill-none"} ${LINE[tone]}`}
+      strokeWidth={w}
+      strokeDasharray={dash ? "4 3" : undefined}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      pathLength={on && !dash ? 1 : undefined}
+      data-draw={on && !dash ? "" : undefined}
+      data-fade={on && dash ? "" : undefined}
+      style={on ? wait(draw) : undefined}
+    />
+  );
 }
 
-export function Dot({ x, y, r = 3, tone = "ink" }: { x: number; y: number; r?: number; tone?: LineTone }) {
-  return <circle cx={x} cy={y} r={r} className={DOT[tone]} />;
+/** A point. `pop` (a wait in ms) makes it land once when the figure scrolls into view. */
+export function Dot({ x, y, r = 3, tone = "ink", pop }: { x: number; y: number; r?: number; tone?: LineTone; pop?: number }) {
+  return <circle cx={x} cy={y} r={r} className={DOT[tone]} data-pop={pop === undefined ? undefined : ""} style={pop === undefined ? undefined : wait(pop)} />;
 }
 
 /** Axes with arrowheads and optional titles. (x, y) is the origin; the y axis runs up by h. */

@@ -12,6 +12,7 @@ import { checkpointKnown, checkpointRound } from "@/lib/study/checkpoints";
 import { backLinkClass } from "@/components/design-system/back-link";
 import { EndReaction, ScoreDial } from "@/components/reactions/graphics";
 import { useUiV2 } from "@/components/ds/v2";
+import { DrawnRule } from "@/components/motion/graphics";
 import { BackLink, SuccessMark, HAS_VIEW_TRANSITION, PageMotion } from "@/components/ds";
 import { cn } from "@/lib/utils";
 
@@ -143,6 +144,7 @@ export function CheckpointView({
               <SuccessMark size={28} className="border-primary" />
               Checkpoint {n} done
             </p>
+            <DrawnRule delayMs={200} className="mt-3" />
             {score ? (
               <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <div className="text-foreground">
