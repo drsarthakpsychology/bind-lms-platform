@@ -119,7 +119,7 @@ export function StampBadge({
       data-stamp
       style={style}
       className={cn(
-        "ds-stamp pointer-events-none inline-flex shrink-0 items-center gap-1 rounded-md border-2 border-foreground px-2.5 py-1 font-mono text-[0.7rem] leading-none font-bold tracking-[0.18em] uppercase outline-2 outline-offset-2 outline-foreground select-none [&_svg]:size-3.5",
+        "ds-stamp pointer-events-none inline-flex shrink-0 items-center gap-1 rounded-md border-2 border-foreground px-2.5 py-1 font-mono text-xs leading-none font-bold tracking-[0.16em] uppercase outline-2 outline-offset-2 outline-foreground select-none [&_svg]:size-3.5",
         tone === "lime" ? "bg-primary text-primary-foreground" : "bg-foreground text-background",
         className,
       )}

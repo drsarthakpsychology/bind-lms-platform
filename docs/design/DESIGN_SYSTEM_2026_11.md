@@ -313,6 +313,28 @@ modern-web-guidance `same-document-transitions`, `motion`,
 13, captured 2026-02-20) for the success landing. Mobbin needs a paid plan and
 was not used.
 
+### Motion, round 8 (5 December)
+
+More motion on results, wayfinding, figures and empty states, from one kit:
+`src/components/motion` (`Burst`, `DrawnRule`, `StampBadge`, `SketchUnderline`,
+`Sparks`, `TabGlide`, `IdleArt`, `useLive`). The map, the rules and where each
+part is used are in [MOTION_2026_11.md](MOTION_2026_11.md), section 8.
+
+| moment | what happens | where it comes from |
+|---|---|---|
+| strong result | brand squares and rules fly out once from the score | `ScoreDial` (4 in 5 or better), `StreakMeter` (3 and 5), level-up card: `Burst` |
+| finished | the closing rule draws itself, the lime square lands | `DrawnRule` |
+| earned | a rubber stamp lands tilted | `StampBadge` |
+| tabs | one underline slides to the chosen tab | `TabGlide` round a `TabRow` |
+| ring | fills from empty when it first paints | `ProgressRing` |
+| fold | the body rises in when opened | `Fold` |
+| empty | a small slow drawing, paused off screen and in a hidden tab | `IdleArt` in `EmptyLine` |
+| figure | a curve draws itself or a signal fires once in view | `<P draw />`, `<Dot pop />`, `data-fire` |
+
+"Nothing loops" now has one exception: `IdleArt`. Page changes already use the
+View Transitions API through React `<ViewTransition>` (`PageMotion`), so no
+second system was added.
+
 ## 15. Area colour (16 November, round 10)
 
 Owner: "a little bit of colour and our theme", Gen Z aesthetic yet minimal.
