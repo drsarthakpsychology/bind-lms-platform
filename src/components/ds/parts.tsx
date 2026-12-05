@@ -111,7 +111,7 @@ export function ProgressRing({ pct, label, size = 44, className }: { pct: number
     <span role="img" aria-label={`${label}: ${v}%`} className={cn("relative inline-grid shrink-0 place-items-center", className)} style={{ width: size, height: size }}>
       <svg aria-hidden width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} style={{ stroke: "var(--area-wash, var(--ds-hairline))" }} />
-        {v > 0 ? <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v / 100)} style={{ stroke: "var(--area-deep, var(--link))" }} /> : null}
+        {v > 0 ? <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v / 100)} className="ds-ring-fill" style={{ stroke: "var(--area-deep, var(--link))", ["--ds-ring-c" as string]: c }} /> : null}
       </svg>
       <span aria-hidden className="absolute inset-0 grid place-items-center text-[0.75rem] leading-none font-bold type-num">{v}</span>
     </span>
@@ -247,7 +247,7 @@ export function Fold({ title, children, className }: { title: React.ReactNode; c
         <span className="min-w-0 [overflow-wrap:anywhere]">{title}</span>
         <ChevronDown aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform duration-[var(--ds-state)] ease-[var(--ds-ease)] group-open/fold:rotate-180" />
       </summary>
-      <div className="pb-4">{children}</div>
+      <div className="ds-fold-body pb-4">{children}</div>
     </details>
   );
 }

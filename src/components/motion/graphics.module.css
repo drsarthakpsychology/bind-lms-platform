@@ -1,0 +1,261 @@
+/* Motion graphics kit (round 8, docs/design/MOTION_2026_11.md, section 8).
+   Small brand-shape graphics for results, wayfinding and quiet states. Built
+   from the --ds-* motion tokens in globals.css.
+
+   Rules every class here keeps:
+   - transform (translate, scale, rotate) and opacity only. The one exception
+     is a line drawing itself (stroke-dashoffset on a small SVG: paint only,
+     no layout), the same way SuccessMark draws its tick.
+   - decoration is pointer-events: none and never sits in the tab order, so a
+     button under or beside it works from the first frame.
+   - with Reduce Motion nothing moves: one-shots show their end state, bursts
+     are not drawn at all, loops stand still.
+   - loops run only while the wrapper has data-live (on screen and the tab is
+     showing); see live.tsx. */
+
+/* ------------------------------------------------------------------ burst */
+/* A one-shot burst of brand shapes (lime and blue squares, ink rules) from a
+   point. The parent must be `relative`. Hidden before and after it plays. */
+.burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 1;
+  contain: layout style;
+}
+.piece {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--w, 8px);
+  height: var(--h, 8px);
+  margin: calc(var(--h, 8px) / -2) 0 0 calc(var(--w, 8px) / -2);
+  border: 1.5px solid var(--foreground);
+  background: var(--primary);
+  opacity: 0;
+}
+.pieceBlue {
+  background: var(--brand);
+}
+.pieceInk {
+  border: 0;
+  background: var(--foreground);
+}
+.pieceOpen {
+  background: transparent;
+}
+@keyframes burst-fly {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 0.4;
+    rotate: 0deg;
+  }
+  12% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--x) var(--y);
+    scale: 1;
+    rotate: var(--r);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .piece {
+    animation: burst-fly 720ms var(--ds-ease-strong) var(--d, 0ms) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .burst {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------ drawn rule */
+/* The closing rule: a 2px ink line that draws itself left to right and ends
+   in a lime square that lands. */
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.ruleLine {
+  height: 2px;
+  flex: 1 1 0;
+  background: currentColor;
+  transform-origin: left center;
+}
+.ruleEnd {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  background: var(--primary);
+}
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rule-end {
+  from {
+    opacity: 0;
+    scale: 2.2;
+    rotate: 45deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ruleLine {
+    animation: rule-draw var(--ds-fill) var(--ds-ease-strong) var(--ds-moment-delay, 0ms) both;
+  }
+  .ruleEnd {
+    animation: rule-end var(--ds-moment-short) var(--ds-ease-stamp) calc(var(--ds-moment-delay, 0ms) + 440ms) both;
+  }
+}
+
+/* ------------------------------------------------------------ sketch marks */
+/* A hand-drawn underline or a few emphasis strokes that draw themselves. */
+.sketch {
+  pointer-events: none;
+  overflow: visible;
+}
+.sketch path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* A round line cap paints a dot where a line is about to start: it stays unseen until the line begins. */
+@keyframes sketch-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sketch path {
+    stroke-dasharray: 1;
+    animation: sketch-draw var(--ds-moment) var(--ds-ease-strong) calc(var(--ds-moment-delay, 0ms) + var(--k, 0) * 70ms) both;
+  }
+}
+
+/* ------------------------------------------------------------ tab glide */
+/* One underline that slides between tabs (glide.tsx). Until the script has
+   measured the row, each tab keeps its own underline, so nothing flashes. */
+.glide {
+  position: relative;
+  min-width: 0;
+}
+.glideBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 2px;
+  background: var(--foreground);
+  transform-origin: left center;
+  pointer-events: none;
+  opacity: 0;
+}
+.glide[data-ready] .glideBar {
+  opacity: 1;
+}
+.glide[data-ready="go"] .glideBar {
+  transition: transform var(--ds-moment-short) var(--ds-ease-strong);
+}
+.glide[data-ready] :is([role="tab"], a)::after {
+  background-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glide[data-ready="go"] .glideBar {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------ idle art */
+/* Small drawings for empty, waiting and idle states. They move only while
+   data-live is set on the wrapper, slowly, and stand still otherwise. */
+.idle {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--foreground);
+}
+.idle * {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-play-state: paused;
+}
+.idle[data-live] * {
+  animation-play-state: running;
+}
+@keyframes idle-bob {
+  from {
+    translate: 0 1.5px;
+  }
+  to {
+    translate: 0 -1.5px;
+  }
+}
+@keyframes idle-tilt {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 2deg;
+  }
+}
+@keyframes idle-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0.15;
+  }
+}
+@keyframes idle-scan {
+  from {
+    translate: -7px 3px;
+  }
+  to {
+    translate: 9px -3px;
+  }
+}
+@keyframes idle-beat {
+  0%,
+  100% {
+    opacity: 0.25;
+    scale: 0.8;
+  }
+  40% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bob {
+    animation: idle-bob 2.6s ease-in-out infinite alternate;
+  }
+  .tilt {
+    animation: idle-tilt 3.4s ease-in-out infinite alternate;
+  }
+  .blink {
+    animation: idle-blink 1.6s steps(1, end) infinite;
+  }
+  .scan {
+    animation: idle-scan 2.8s ease-in-out infinite alternate;
+  }
+  .beat {
+    animation: idle-beat 1.2s var(--ds-ease) calc(var(--k, 0) * 160ms) infinite;
+  }
+}

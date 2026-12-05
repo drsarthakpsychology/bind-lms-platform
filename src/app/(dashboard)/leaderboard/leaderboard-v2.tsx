@@ -7,6 +7,7 @@ import { BOARDS, type BoardKey } from "@/lib/standing/boards";
 import { cn } from "@/lib/utils";
 import { PageFrame, Row, RowList, Section, chipClass, chipRow, StatItem, StatRow } from "@/components/ds";
 import { parseLook } from "@/lib/leagues/shop";
+import { StampBadge } from "@/components/motion/graphics";
 import { AliasFormV2 } from "./alias-form-v2";
 
 /** League, Quiz, Overall: hop between the boards. */
@@ -53,6 +54,13 @@ export function LeaderboardV2({ data }: { data: MyLeague }) {
           <StatItem value={data.me.points} sub="pts" label="This week" />
           <StatItem value={data.league.myRank ?? "No place yet"} sub={data.league.myRank ? `of ${data.groupSize}` : undefined} label="Your place" />
         </StatRow>
+        {last?.result === "promoted" ? (
+          <p className="py-1">
+            <StampBadge decorative delayMs={300}>
+              <ArrowUp aria-hidden strokeWidth={3} /> Moved up to {tierName(last.nextTier)}
+            </StampBadge>
+          </p>
+        ) : null}
         <p className={cn("max-w-[60ch] type-body font-semibold [overflow-wrap:anywhere]", z.kind === "drop" && "text-status-alert-fg")}>{z.text}</p>
         <p className="max-w-[60ch] type-small text-muted-foreground [overflow-wrap:anywhere]">
           {data.percentile.line}
@@ -64,7 +72,7 @@ export function LeaderboardV2({ data }: { data: MyLeague }) {
 
       <Section id="group" title="Your group" action={data.groupSize > 1 ? <span className="text-muted-foreground type-num">{data.groupSize} players</span> : undefined}>
         {data.league.view.length ? (
-          <ol className="flex min-w-0 flex-col border-y border-[var(--ds-hairline)]">
+          <ol data-ds-list className="flex min-w-0 flex-col border-y border-[var(--ds-hairline)]">
             {data.league.view.map((v, i) =>
               v.kind === "gap" ? (
                 <li key={`gap${i}`} className="border-t border-[var(--ds-hairline)] py-2 pl-12 type-small text-muted-foreground type-num first:border-t-0">
@@ -178,7 +186,7 @@ function BoardList({ id, title, note, entries }: { id: string; title: string; no
     <Section id={id} title={title}>
       <p className="-mt-2 type-small text-muted-foreground type-num">{note}</p>
       {entries.length ? (
-        <ol className="flex min-w-0 flex-col border-y border-[var(--ds-hairline)]">
+        <ol data-ds-list className="flex min-w-0 flex-col border-y border-[var(--ds-hairline)]">
           {entries.map((e) => (
             <Fragment key={e.key}>
               {e.gapBefore ? (
@@ -217,7 +225,7 @@ function BatchWarV2({ war }: { war: MyLeague["war"] }) {
               </span>
             </div>
             <span className="block h-1.5 overflow-hidden rounded-full bg-[var(--ds-hairline)]" aria-hidden>
-              <span className={cn("block h-full rounded-full", w.mine ? "bg-brand dark:bg-primary" : "bg-foreground/50")} style={{ width: `${Math.round((w.average / max) * 100)}%` }} />
+              <span className={cn("ds-fill block h-full origin-left rounded-full", w.mine ? "bg-brand dark:bg-primary" : "bg-foreground/50")} style={{ width: `${Math.round((w.average / max) * 100)}%` }} />
             </span>
           </li>
         ))}

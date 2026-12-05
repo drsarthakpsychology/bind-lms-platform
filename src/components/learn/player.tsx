@@ -17,6 +17,8 @@ import { useExplainView, ViewToggle } from "./view-toggle";
 import s from "./learn.module.css";
 import { useReaction, useReactionsOn } from "@/components/reactions/use-reaction";
 import { EndReaction, MemeArt, StreakMeter } from "@/components/reactions/graphics";
+import { Burst } from "@/components/motion/graphics";
+import { momentStyle } from "@/components/ds/motion";
 import type { Mood } from "@/lib/reactions/stickers";
 
 const RIGHT = ["Nice!", "Spot on.", "Exactly.", "You've got it.", "Clinician brain!", "Sharp.", "Yes!", "Perfect."];
@@ -299,7 +301,8 @@ export function Summary({
       </ul>
 
       {result.levelUp ? (
-        <div className={cn("rounded-3xl border-2 border-foreground bg-primary p-5 text-primary-foreground hard-shadow-md", s.pulse)}>
+        <div className={cn("relative rounded-3xl border-2 border-foreground bg-primary p-5 text-primary-foreground hard-shadow-md", s.pulse)}>
+          <Burst k={result.levelUp.to} seed={result.levelUp.to} count={14} spread={120} />
           <p className="text-eyebrow">Level up!</p>
           <p className="text-3xl font-black">
             Level {result.levelUp.to}: {result.levelUp.title}
@@ -314,7 +317,7 @@ export function Summary({
             {result.newBadges
               .filter((b) => BADGES[b])
               .map((b) => (
-                <li key={b} className={cn("rounded-2xl border-2 border-foreground bg-brand px-3 py-2 text-brand-foreground", s.pulse)}>
+                <li key={b} className="ds-stamp rounded-2xl border-2 border-foreground bg-brand px-3 py-2 text-brand-foreground" style={momentStyle({ i: result.newBadges.indexOf(b), delayMs: 200, tiltDeg: result.newBadges.indexOf(b) % 2 ? 2 : -2 })}>
                   <span className="mr-1" aria-hidden>
                     {BADGES[b].icon}
                   </span>

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { BookOpen, Check, Flame, X } from "lucide-react";
 import { moodForScore, stickerById, stickerSrc, type Mood } from "@/lib/reactions/stickers";
 import { cn } from "@/lib/utils";
+import { Burst } from "@/components/motion/graphics";
 import { useReactionsOn } from "./use-reaction";
 import { showEndReaction } from "./store";
 import s from "./reactions.module.css";
@@ -74,6 +75,8 @@ export function ScoreDial({ right, total, label = "right", size = "md", classNam
   const px = size === "lg" ? "size-36 sm:size-40" : "size-28 sm:size-32";
   return (
     <div role="img" aria-label={`${right} of ${total} ${label}`} className={cn("relative shrink-0", px, className)}>
+      {/* A strong result (four in five or better) throws a few brand shapes, once. */}
+      {total > 0 && pct >= 0.8 ? <Burst k={`${right}/${total}`} seed={right + total} spread={size === "lg" ? 96 : 80} /> : null}
       <svg viewBox="0 0 120 120" className="absolute inset-0 size-full overflow-visible" aria-hidden>
         <circle cx="64" cy="64" r="54" fill="var(--hard-shadow-color)" />
         <circle cx="60" cy="60" r="54" fill="var(--card)" stroke="var(--foreground)" strokeWidth="2.5" />
@@ -133,8 +136,10 @@ export function StreakMeter({ streak, className }: { streak: number; className?:
     <span
       role="img"
       aria-label={`Streak: ${streak} right in a row`}
-      className={cn("inline-flex h-9 items-center gap-1.5 rounded-md border-2 border-foreground px-2 hard-shadow-xs", hot ? "bg-foreground text-background" : "bg-card text-foreground", className)}
+      className={cn("relative inline-flex h-9 items-center gap-1.5 rounded-md border-2 border-foreground px-2 hard-shadow-xs", hot ? "bg-foreground text-background" : "bg-card text-foreground", className)}
     >
+      {/* Three in a row, then five: a few shapes jump off the meter. */}
+      {streak === 3 || streak === 5 ? <Burst k={streak} count={7} spread={34} seed={streak} /> : null}
       <Flame className={cn("size-4", hot ? "text-primary" : "opacity-50")} aria-hidden />
       <span className="flex items-end gap-[3px]" aria-hidden>
         {[0, 1, 2, 3, 4].map((k) => (

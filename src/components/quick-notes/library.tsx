@@ -4,6 +4,7 @@ import Link from "next/link";
 import * as React from "react";
 import { Pin, Search, X } from "lucide-react";
 import { chipClass, chipRow, EmptyLine, Row, RowList, Section } from "@/components/ds";
+import { IdleArt } from "@/components/motion/idle-art";
 import type { QuickItem, QuickLibrary, QuickSearch, QuickType } from "@/lib/quick-notes/view-types";
 import { useQuickPins } from "./pins";
 
@@ -186,7 +187,7 @@ export function QuickNotesLibrary({ lib, owner, initialQuery = "", initialType =
               ))}
             </RowList>
           ) : searching ? null : (
-            <EmptyLine title="Nothing matches">Try a shorter word or another spelling, or show All.</EmptyLine>
+            <EmptyLine art={<IdleArt kind="search" />} title="Nothing matches">Try a shorter word or another spelling, or show All.</EmptyLine>
           )}
         </Section>
       ) : (

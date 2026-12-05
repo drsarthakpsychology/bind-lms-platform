@@ -5,6 +5,7 @@ import { Check, ChevronDown, MessageCircleQuestion, Play } from "lucide-react";
 import { MobileStickyAction } from "@/components/mobile/mobile-sticky-action";
 import { cn } from "@/lib/utils";
 import { BackLink, TabRow, HAS_VIEW_TRANSITION, PageMotion } from "@/components/ds";
+import { TabGlide } from "@/components/motion/glide";
 import s from "./lesson.module.css";
 
 export type LessonTab = "watch" | "materials" | "assignment";
@@ -107,7 +108,11 @@ export function LessonScreenV2({
           {cohorts.length ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{cohorts.map((c) => c.name).join(", ")}</p> : null}
         </header>
 
-        {tabs.length > 1 ? <TabRow label="Lecture sections" tabs={tabs} current={tab} /> : null}
+        {tabs.length > 1 ? (
+          <TabGlide>
+            <TabRow label="Lecture sections" tabs={tabs} current={tab} />
+          </TabGlide>
+        ) : null}
 
         {tab === "watch" ? (
           <div className="flex min-w-0 flex-col gap-6">
@@ -123,7 +128,7 @@ export function LessonScreenV2({
                   <span className="min-w-0 flex-1 type-body font-semibold">Check what stuck</span>
                   <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform duration-[var(--ds-state)] ease-[var(--ds-ease)] group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
                 </summary>
-                <div className="pt-2 pb-6">{quiz}</div>
+                <div className="ds-fold-body pt-2 pb-6">{quiz}</div>
               </details>
               {showDoubts ? (
                 <Link
@@ -138,8 +143,8 @@ export function LessonScreenV2({
           </div>
         ) : null}
 
-        {tab === "materials" ? <section aria-label="Materials" className="flex min-w-0 flex-col gap-4">{materials}</section> : null}
-        {tab === "assignment" ? <section aria-label="Assignment" className="flex min-w-0 flex-col gap-4">{assignment}</section> : null}
+        {tab === "materials" ? <section aria-label="Materials" className="ds-reveal flex min-w-0 flex-col gap-4">{materials}</section> : null}
+        {tab === "assignment" ? <section aria-label="Assignment" className="ds-reveal flex min-w-0 flex-col gap-4">{assignment}</section> : null}
 
         {/* Desktop: Previous / Next in the page. Phones and tablets: pinned low. */}
         <div className="mt-4 hidden border-t border-[var(--ds-hairline)] pt-6 lg:block">{nav}</div>

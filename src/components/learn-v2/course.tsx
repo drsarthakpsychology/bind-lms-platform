@@ -6,6 +6,7 @@ import { ArrowRight, BookOpen, Check, ChevronRight, FileText, Lock, Play } from 
 
 import { STATE_LABEL, type OverviewLesson, type OverviewModel } from "@/components/course/course-overview-view";
 import { HeroButton, PageFrame, Row, RowList, Section, Choices, BackLink, ProgressLine, ProgressRing, EmptyLine, TabRow } from "@/components/ds";
+import { IdleArt, TabGlide } from "@/components/motion";
 import { cn } from "@/lib/utils";
 
 type Tab = "lectures" | "materials" | "assignments";
@@ -141,7 +142,11 @@ export function CourseV2({ model }: { model: OverviewModel }) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-6 md:order-1">
-          {tabs.length > 1 ? <TabRow label="Course content" tabs={tabs} current={tab} onSelect={setTab} /> : null}
+          {tabs.length > 1 ? (
+            <TabGlide>
+              <TabRow label="Course content" tabs={tabs} current={tab} onSelect={setTab} />
+            </TabGlide>
+          ) : null}
 
           {tab === "lectures" ? (
             <>
@@ -184,13 +189,13 @@ export function CourseV2({ model }: { model: OverviewModel }) {
               ))}
               {weeks.length === 0 ? (
                 model.empty ? (
-                  <EmptyLine title="No lectures yet">Lectures appear here as soon as they are added.</EmptyLine>
+                  <EmptyLine art={<IdleArt kind="page" />} title="No lectures yet">Lectures appear here as soon as they are added.</EmptyLine>
                 ) : cohort && filter === "all" ? (
-                  <EmptyLine title="No lectures here yet">Lectures for this cohort appear here as they are added.</EmptyLine>
+                  <EmptyLine art={<IdleArt kind="page" />} title="No lectures here yet">Lectures for this cohort appear here as they are added.</EmptyLine>
                 ) : filter === "watched" ? (
-                  <EmptyLine title="Nothing watched yet">Lectures you finish show up here.</EmptyLine>
+                  <EmptyLine art={<IdleArt kind="page" />} title="Nothing watched yet">Lectures you finish show up here.</EmptyLine>
                 ) : (
-                  <EmptyLine title="All caught up">You have watched everything that is open.</EmptyLine>
+                  <EmptyLine art={<IdleArt kind="done" />} title="All caught up">You have watched everything that is open.</EmptyLine>
                 )
               ) : null}
             </>
@@ -231,7 +236,7 @@ export function LecturesListV2({ models }: { models: OverviewModel[] }) {
   return (
     <PageFrame title="Lectures" area="learn" className="!gap-6 md:!gap-8">
       {models.length === 0 ? (
-        <EmptyLine title="No courses yet">Your course appears here when it is available.</EmptyLine>
+        <EmptyLine art={<IdleArt kind="page" />} title="No courses yet">Your course appears here when it is available.</EmptyLine>
       ) : (
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[minmax(0,1fr)_19rem] md:gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
           {lead ? (

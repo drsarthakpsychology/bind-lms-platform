@@ -451,7 +451,7 @@ const pkSingle: FigureDef = {
       <Line x1={40} y1={CY(1.15)} x2={TX(36)} y2={CY(1.15)} tone="red" dash w={1.2} />
       <Line x1={40} y1={CY(0.3)} x2={TX(36)} y2={CY(0.3)} tone="grey" dash w={1.2} />
       <path d={`${plot(conc, 0, 36, TX, CY)} L${TX(36)},210 L40,210 Z`} className={FILL.a} />
-      <P d={plot(conc, 0, 36, TX, CY)} tone="acc" w={2.5} />
+      <P d={plot(conc, 0, 36, TX, CY)} tone="acc" w={2.5} draw />
       <Axes x={40} y={210} w={236} h={190} xl="hours after one dose" yl="blood level" />
       {[0, 6, 12, 18, 24, 30, 36].map((t) => <T key={t} x={TX(t)} y={222} size={9} muted>{t}</T>)}
       <Line x1={TX(2.15)} y1={CY(1)} x2={TX(2.15)} y2={210} tone="ink" dash w={1} />

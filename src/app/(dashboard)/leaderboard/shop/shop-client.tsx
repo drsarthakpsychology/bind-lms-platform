@@ -9,6 +9,8 @@ import { LOOKS, parseLook, SHOP, SHOP_READY, type LookId } from "@/lib/leagues/s
 import { cn } from "@/lib/utils";
 import { buyItem, wearLook } from "../actions";
 import { Avatar, NameLine } from "../look";
+import { CountUp } from "@/lib/games/ui/count-up";
+import { Sparks } from "@/components/motion/graphics";
 
 type Props = {
   ready: boolean;
@@ -70,7 +72,9 @@ export function ShopClient(p: Props) {
       <section aria-label="Your XP" className="flex items-center justify-between gap-3 rounded-xl border-2 border-foreground bg-card p-4 hard-shadow-sm">
         <span>
           <span className="block text-caption text-muted-foreground">You can spend</span>
-          <span className="text-h2 tabular-nums">{balance} XP</span>
+          <span className="text-h2 tabular-nums">
+            <CountUp value={balance} from={p.balance} duration={0.6} /> XP
+          </span>
         </span>
         <span className="flex items-center gap-1.5 text-sm font-bold">
           <Flame className="size-4" aria-hidden /> {p.streak.alive ? `${p.streak.count}-day streak` : "No live streak"}
@@ -79,9 +83,10 @@ export function ShopClient(p: Props) {
 
       <p aria-live="polite" className={cn("min-h-5 text-sm", msg && !msg.ok && "text-status-alert-fg")}>
         {msg ? (
-          <span className="inline-flex items-center gap-1.5">
+          <span key={msg.text} className={cn("inline-flex items-center gap-1.5", msg.ok ? "ds-reveal" : "ds-nudge")}>
             {msg.ok ? <Check className="size-4" aria-hidden /> : null}
             {msg.text}
+            {msg.ok ? <Sparks size={18} delayMs={160} className="text-link" /> : null}
           </span>
         ) : null}
       </p>

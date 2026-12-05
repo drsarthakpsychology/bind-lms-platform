@@ -17,6 +17,7 @@ import { CopyLink } from "./copy-link";
 import { uiV2Role } from "@/lib/ui/v2-server";
 import { BackLink, PageFrame, primaryButton, quietButton } from "@/components/ds";
 import { cn } from "@/lib/utils";
+import { DrawnRule, StampBadge } from "@/components/motion/graphics";
 
 export const metadata: Metadata = { title: "Certificate" };
 export const dynamic = "force-dynamic";
@@ -64,6 +65,15 @@ export default async function MyCertificatePage({ params }: { params: Promise<{ 
           <p className={cn("type-small font-semibold", tone)}>{line}</p>
           {status === "revoked" ? <p className="max-w-[60ch] type-small text-muted-foreground">This certificate was withdrawn and can no longer be downloaded or shared. Ask your admin if you think this is a mistake.</p> : null}
           {status === "not_issued" ? <p className="max-w-[60ch] type-small text-muted-foreground">This certificate has not been issued yet.</p> : null}
+          {/* The certificate motif: the closing rule draws itself, and a valid one is stamped. */}
+          <div className="flex max-w-4xl items-center gap-4 pt-2">
+            <DrawnRule className="min-w-0 flex-1" />
+            {status === "valid" ? (
+              <StampBadge decorative delayMs={520} className="mr-1">
+                Valid
+              </StampBadge>
+            ) : null}
+          </div>
         </header>
 
         {drawn ? (

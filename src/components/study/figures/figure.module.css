@@ -40,6 +40,62 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* Figures that play once when they scroll into view (figure.tsx sets data-live
+   on the figure). A curve draws itself (stroke-dashoffset, paint only), a
+   dashed line fades in, a point lands, a signal sparks from node to node.
+   --fd is the wait in ms. With Reduce Motion, before it is in view, without
+   JavaScript and in the exported picture, the finished drawing is simply there. */
+@keyframes fig-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+}
+@keyframes fig-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fig-pop {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+}
+@keyframes fig-fire {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.6;
+  }
+  35% {
+    opacity: 1;
+    scale: 1.15;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fig[data-live] [data-draw] {
+    stroke-dasharray: 1;
+    animation: fig-draw 1100ms var(--ds-ease-out) calc(var(--fd, 0) * 1ms) both;
+  }
+  .fig[data-live] [data-fade] {
+    animation: fig-fade 420ms var(--ds-ease-strong) calc(var(--fd, 0) * 1ms) both;
+  }
+  .fig[data-live] [data-pop] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fig-pop 260ms var(--ds-ease-stamp) calc(var(--fd, 0) * 1ms) both;
+  }
+  .fig[data-live] [data-fire] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fig-fire 420ms var(--ds-ease-strong) calc(var(--fd, 0) * 1ms) 1 both;
+  }
+}
+
 .part {
   transition:
     fill var(--duration-base) var(--ease-snappy),

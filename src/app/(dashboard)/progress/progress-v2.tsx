@@ -1,5 +1,6 @@
 import { ArrowRight, Check, Map as MapIcon, Route } from "lucide-react";
 import { Hero, PageFrame, Row, RowList, Section, EmptyLine, ProgressLine, StatItem, StatRow, StatusWord } from "@/components/ds";
+import { IdleArt } from "@/components/motion/idle-art";
 import { pct, type StrengthsWeaknesses, type TopicScore } from "@/lib/progress/strengths-core";
 
 export type ProgressModule = {
@@ -70,7 +71,7 @@ export function ProgressV2({
         </div>
       ) : (
         <Section id="topics" title="Your topics">
-          <EmptyLine title="No topics to show yet">Answer a few questions in Study or Exam Prep. Your weakest and strongest topics show here.</EmptyLine>
+          <EmptyLine art={<IdleArt kind="page" />} title="No topics to show yet">Answer a few questions in Study or Exam Prep. Your weakest and strongest topics show here.</EmptyLine>
         </Section>
       )}
 
