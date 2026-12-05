@@ -449,7 +449,7 @@ export function ScrollTabs<V extends string>({ tabs, value, onChange }: { tabs: 
   };
   return (
     <View style={{ marginHorizontal: -layout.gutter }}>
-      <ScrollView
+      <ScrollView keyboardShouldPersistTaps="handled"
         ref={ref}
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -494,7 +494,7 @@ export function ScrollTabs<V extends string>({ tabs, value, onChange }: { tabs: 
  */
 export function FilterChips<V extends string>({ options, value, onChange, label, testID }: { options: { id: V; name: string; count?: number }[]; value: V; onChange: (v: V) => void; label: string; testID?: string }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -layout.gutter, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: layout.gutter }} testID={testID}>
+    <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -layout.gutter, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: layout.gutter }} testID={testID}>
       <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: "row", gap: space[2] }}>
         {options.map((o) => (
           <Chip key={o.id} on={o.id === value} name={o.name} count={o.count} onPress={() => onChange(o.id)} testID={testID ? `${testID}-${o.id || "all"}` : undefined} />

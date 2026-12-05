@@ -1,5 +1,5 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { ArrowLeft, BookA, CirclePlay, Clock, Dices, HeartPulse, NotebookText, Pill, Search as SearchIcon, Settings, Stethoscope, X } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "@/auth";
 import { useNotes, useTerms } from "@/api/learn";
 import { useOffline } from "@/api/online";
+import { pushOnce } from "@/api/prefetch";
 import { courseQuery, useCourses, useLibraryMedicines, useMe, useStudyHome } from "@/api/queries";
 import { Chips, Label, OfflineLine, QuietEmpty, RoundButton, Row, RowList, Skeleton, T, layerShadow } from "@/ds";
 import { CALM_TOOLS } from "@/calm/data";
@@ -194,7 +195,7 @@ export function SearchScreen() {
   const shown = filter === "all" || !present.some((g) => g.id === filter) ? present : present.filter((g) => g.id === filter);
   const open = (href: string) => {
     if (q.trim().length >= 2) recentSearches.add(q.trim());
-    router.push(href);
+    pushOnce(href);
   };
   const shortcuts = [
     { id: "lectures", name: "Lectures", href: "/lectures", show: can?.lectures !== false },
@@ -250,7 +251,7 @@ export function SearchScreen() {
                 <Label>Go to</Label>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
                   {shortcuts.map((x) => (
-                    <Press key={x.id} testID={`shortcut-${x.id}`} accessibilityRole="button" accessibilityLabel={x.name} onPress={() => router.push(x.href)} scale={0.94} style={{ minHeight: layout.target, justifyContent: "center" }} innerStyle={{ minHeight: 40, paddingHorizontal: space[4], justifyContent: "center", borderRadius: 20, backgroundColor: c.card }}>
+                    <Press key={x.id} testID={`shortcut-${x.id}`} accessibilityRole="button" accessibilityLabel={x.name} onPress={() => pushOnce(x.href)} scale={0.94} style={{ minHeight: layout.target, justifyContent: "center" }} innerStyle={{ minHeight: 40, paddingHorizontal: space[4], justifyContent: "center", borderRadius: 20, backgroundColor: c.card }}>
                       <T v="small">{x.name}</T>
                     </Press>
                   ))}

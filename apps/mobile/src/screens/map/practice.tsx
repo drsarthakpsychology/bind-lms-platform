@@ -10,7 +10,7 @@ import { answerMap, mapWallKeys, useMapRound } from "@/api/map-wall";
 import { BlueField, Button, FieldProgress, Layer, OptionList, QuietEmpty, ResultSheet, RoundButton, Skeleton, Stone, StillTrying, T } from "@/ds";
 import { reasonOf } from "@/api/errors";
 import { Pill } from "@/screens/learn/parts";
-import { EndReaction, ReactionLayer, useReactions } from "@/ds/reactions";
+import { EndReaction, ReactionLayer, reactions, useReactions } from "@/ds/reactions";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { useHardwareBack } from "@/nav/back";
@@ -120,7 +120,7 @@ export function RoundRunner({ round, onAgain, onDone }: { round: MapPractice; on
   const why = q ? (readAs === "clinician" ? q.clinician || q.student : q.student || q.clinician) : null;
 
   return (
-    <View testID="map-round" style={{ flex: 1, backgroundColor: c.field }}>
+    <View testID="map-round" onTouchStart={reactions.touched} style={{ flex: 1, backgroundColor: c.field }}>
       <BlueField style={{ gap: space[4] }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
           <RoundButton onField label="Close" onPress={onDone} testID="map-round-close">
@@ -156,7 +156,7 @@ export function RoundRunner({ round, onAgain, onDone }: { round: MapPractice; on
         )}
       </BlueField>
       <Layer style={{ paddingHorizontal: 0, paddingTop: 0, gap: 0 }}>
-        <ScrollView ref={scroll} showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: layout.gutter, paddingTop: space[5], paddingBottom: checked && !done ? 220 : space[5], gap: space[4], width: "100%", maxWidth: layout.readingWidth + layout.gutter * 2, alignSelf: "center" }}>
+        <ScrollView keyboardShouldPersistTaps="handled" ref={scroll} showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: layout.gutter, paddingTop: space[5], paddingBottom: checked && !done ? 220 : space[5], gap: space[4], width: "100%", maxWidth: layout.readingWidth + layout.gutter * 2, alignSelf: "center" }}>
           {done ? (
             <Stone>
               <T v="h3">{round.saving ? "Your map is updated" : "Staff answers are not saved"}</T>

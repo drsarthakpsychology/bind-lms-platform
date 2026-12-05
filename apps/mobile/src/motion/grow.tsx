@@ -44,6 +44,9 @@ const WINDOW = 600;
 export const GROW_MS = 220;
 /** The longest the open waits for the card to say where it is (one frame and a little). */
 export const MEASURE_WAIT_MS = 24;
+/** A second tap on the same card within this is the same tap twice. */
+const AGAIN_MS = 500;
+const opened = new WeakMap<object, number>();
 
 function pending(): Rect | null {
   return mark && Date.now() - mark.at < WINDOW ? mark.rect : null;
@@ -56,6 +59,12 @@ export function growFrom(ref: React.RefObject<Measurable | null>, open: () => vo
     open();
     return;
   }
+  // The same card again this soon is one tap landing twice: open once (a second push stacked the
+  // same screen twice, so Back seemed to need two presses).
+  const now = Date.now();
+  const before = opened.get(node);
+  if (before !== undefined && now - before < AGAIN_MS) return;
+  opened.set(node, now);
   let done = false;
   const go = () => {
     if (done) return;

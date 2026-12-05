@@ -153,7 +153,7 @@ export function QuizRunner({ title, questions, submit, onDone, doneLabel }: { ti
         )}
       </BlueField>
       <Layer style={{ paddingHorizontal: 0, paddingTop: 0, gap: 0 }}>
-        <ScrollView ref={scroll} showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: layout.gutter, paddingTop: space[5], gap: space[4], width: "100%", maxWidth: layout.readingWidth + layout.gutter * 2, alignSelf: "center" }}>
+        <ScrollView keyboardShouldPersistTaps="handled" ref={scroll} showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: layout.gutter, paddingTop: space[5], gap: space[4], width: "100%", maxWidth: layout.readingWidth + layout.gutter * 2, alignSelf: "center" }}>
           {result ? (
             <>
               {perfect ? (

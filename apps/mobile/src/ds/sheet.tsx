@@ -63,6 +63,10 @@ export function Sheet({ open, onClose, title, children, testID }: { open: boolea
         if (done) scheduleOnRN(setShown, false);
       }),
     );
+    // The sheet is a window over the whole app: if its slide-away is cut short and never reports
+    // the end, an invisible sheet would take every tap. It goes away just after the slide regardless.
+    const t = setTimeout(() => setShown(false), dur.sheetOut + 80);
+    return () => clearTimeout(t);
   }, [open, reduce, p, h, want, rise]);
   const onLayout = React.useCallback(
     (e: LayoutChangeEvent) => {
@@ -100,8 +104,9 @@ export function Sheet({ open, onClose, title, children, testID }: { open: boolea
       else p.value = withSpring(1, springs.snappy);
     },
   });
-  const grabPan = usePanGesture(config(true));
-  const bodyPan = usePanGesture(config(atTop));
+  // Closed (sliding away): no drag, so a touch cannot catch it mid-slide and leave it half open.
+  const grabPan = usePanGesture(config(open));
+  const bodyPan = usePanGesture(config(open && atTop));
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const top = e.nativeEvent.contentOffset.y <= 0;
     if (top !== atTop) setAtTop(top);
@@ -111,7 +116,7 @@ export function Sheet({ open, onClose, title, children, testID }: { open: boolea
   return (
     <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <View ref={kbRef} onLayout={kbLayout} style={{ flex: 1, justifyContent: "flex-end", paddingBottom: kbPad }}>
+        <View ref={kbRef} onLayout={kbLayout} pointerEvents={open ? "auto" : "none"} style={{ flex: 1, justifyContent: "flex-end", paddingBottom: kbPad }}>
         <Animated.View style={[{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.scrim }, scrim]}>
           <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={{ flex: 1 }} />
         </Animated.View>

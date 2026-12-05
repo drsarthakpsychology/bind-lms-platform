@@ -56,7 +56,7 @@ function Table({ head, rows }: { head: string[]; rows: string[][] }) {
   const c = useTheme();
   const col = 168;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Table, scroll sideways for more" contentContainerStyle={{ paddingRight: space[4] }}>
+    <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Table, scroll sideways for more" contentContainerStyle={{ paddingRight: space[4] }}>
       <View accessibilityRole="list">
         <View style={{ flexDirection: "row", borderBottomWidth: 1.5, borderColor: c.ink }}>
           {head.map((h, i) => (

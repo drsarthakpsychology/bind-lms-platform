@@ -150,7 +150,7 @@ export function ComorbidGame() {
         <Built items={v.rival.built} blocked={v.rival.blocked?.label ?? null} empty="Nothing yet" />
       </Section>
       <Section title="Your hand">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -layout.gutter }} contentContainerStyle={{ paddingHorizontal: layout.gutter, gap: space[3] }}>
+        <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -layout.gutter }} contentContainerStyle={{ paddingHorizontal: layout.gutter, gap: space[3] }}>
           {v.you.hand.map((h) => {
             const on = h.uid === sel;
             return (

@@ -193,10 +193,26 @@ export function guessRoute(href: string | null | undefined): void {
   }
 }
 
-/** Open a screen and start loading its data in the same moment (the tap's handler). */
-export function go(href: string): void {
-  prefetchRoute(href);
+/** A second open of the same screen this soon is the same tap landing twice (a double tap). */
+export const SAME_OPEN_MS = 500;
+let lastOpen: { href: string; at: number } | null = null;
+
+/**
+ * Push a screen at once, but only once per tap: a double tap on a row used to stack the
+ * same screen twice, so Back then seemed to need two presses. Returns false when skipped.
+ */
+export function pushOnce(href: string): boolean {
+  const now = Date.now();
+  if (lastOpen && lastOpen.href === href && now - lastOpen.at < SAME_OPEN_MS) return false;
+  lastOpen = { href, at: now };
   router.push(href);
+  return true;
+}
+
+/** Open a screen and start loading its data in the same moment (the tap's handler). Navigation never waits for the data. */
+export function go(href: string): void {
+  if (!pushOnce(href)) return;
+  prefetchRoute(href);
 }
 
 /** The screen an AppTarget opens, as an address (the few the prefetcher knows). */

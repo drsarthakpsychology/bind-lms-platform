@@ -3,6 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { AccessibilityInfo, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import * as Reanimated from "react-native-reanimated";
 
 import { ApiFailure } from "@/api/errors";
 import { mock } from "@/api/mock/server";
@@ -70,6 +71,13 @@ describe("screen readers hear the result", () => {
 });
 
 describe("the frame", () => {
+  // The "The case" pill takes taps only once the case has scrolled away: stand in for that scroll.
+  beforeEach(() => {
+    jest.spyOn(Reanimated, "useAnimatedReaction").mockImplementation(((_prepare: unknown, react: (on: boolean, was: boolean | null) => void) => {
+      React.useEffect(() => react(true, false), [react]);
+    }) as never);
+  });
+  afterEach(() => jest.restoreAllMocks());
   it("the title is a heading and a long case stays one tap away", async () => {
     await render(
       <GameFrame title="A long case" peek={{ label: "The case", content: <View testID="the-case-again" /> }}>

@@ -471,7 +471,7 @@ export function Chips<V extends string>({ options, value, onChange, label, scrol
   );
   if (!scroll) return row;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -layout.gutter }} contentContainerStyle={{ paddingHorizontal: layout.gutter }}>
+    <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -layout.gutter }} contentContainerStyle={{ paddingHorizontal: layout.gutter }}>
       {row}
     </ScrollView>
   );
@@ -548,7 +548,7 @@ export function TabRow<V extends string>({ tabs, value, onChange, scroll = true 
     );
   // Slides sideways when the names do not fit (a narrow phone with large text), instead of cutting the last tab off.
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" style={{ flexGrow: 0 }} contentContainerStyle={[rowStyle, { minWidth: "100%" }]}>
+    <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist" style={{ flexGrow: 0 }} contentContainerStyle={[rowStyle, { minWidth: "100%" }]}>
       {items}
     </ScrollView>
   );

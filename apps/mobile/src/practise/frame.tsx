@@ -2,7 +2,8 @@ import { router } from "expo-router";
 import { Check, CircleHelp, FileText, X } from "lucide-react-native";
 import * as React from "react";
 import { type ScrollView, View } from "react-native";
-import Animated, { type SharedValue, useAnimatedProps, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { type SharedValue, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BlueField, Button, leave as kitLeave, Label, Layer, LAYER_OVERLAP, pebbleShape, ProgressLine, QuietEmpty, RoundButton, Sheet, Skeleton, Stone, T } from "@/ds";
@@ -145,7 +146,8 @@ export function GameFrame({ title, howTo, score, scoreLabel = "Score", hud, head
   const scoreN = score !== undefined && /^-?\d+$/.test(score) ? Number(score) : null;
   return (
     <FrameFx.Provider value={fx}>
-      <View ref={kbRef} onLayout={kbLayout} testID={testID} style={{ flex: 1, backgroundColor: c.field, paddingBottom: kbPad }}>
+      {/* Any touch closes a reaction sticker; the touch itself still reaches the button under it. */}
+      <View ref={kbRef} onLayout={kbLayout} onTouchStart={reactions.touched} testID={testID} style={{ flex: 1, backgroundColor: c.field, paddingBottom: kbPad }}>
         <BlueField style={{ gap: space[3], paddingBottom: space[4] + LAYER_OVERLAP }}>
           <View style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[3] }}>
             <RoundButton onField label="Close" onPress={close} testID="game-close">
@@ -243,9 +245,18 @@ function PeekPill({ label, y, caseEnd, onPress }: { label: string; y: SharedValu
     const t = Math.min(1, Math.max(0, (y.value - from) / 40));
     return { opacity: reduce ? (t > 0.5 ? 1 : 0) : t, transform: [{ translateY: reduce ? 0 : (1 - t) * -shift.swapIn }] };
   });
-  const props = useAnimatedProps(() => ({ pointerEvents: (y.value > (caseEnd.value || PEEK_AFTER) - 24 ? "auto" : "none") as "auto" | "none" }));
+  // Pressable only once it shows. Set from JS when the scroll crosses the line (not per frame): a
+  // pointerEvents value that never reached the native view left an invisible full-width strip over
+  // the top of the case that took taps. Only the pill itself takes them (box-none).
+  const [live, setLive] = React.useState(false);
+  useAnimatedReaction(
+    () => y.value > (caseEnd.value || PEEK_AFTER) - 24,
+    (on, was) => {
+      if (on !== was) scheduleOnRN(setLive, on);
+    },
+  );
   return (
-    <Animated.View animatedProps={props} style={[{ position: "absolute", top: space[2], left: 0, right: 0, alignItems: "center" }, style]}>
+    <Animated.View pointerEvents={live ? "box-none" : "none"} style={[{ position: "absolute", top: space[2], left: 0, right: 0, alignItems: "center" }, style]}>
       <Press accessibilityRole="button" accessibilityLabel={`${label}. Read it again`} onPress={onPress} scale={0.96} testID="peek" innerStyle={{ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[2], paddingHorizontal: space[4], borderRadius: layout.target / 2, backgroundColor: c.ink }}>
         <FileText size={16} color={c.bg} />
         <T v="small" style={{ color: c.bg, fontFamily: fonts.bold }}>
