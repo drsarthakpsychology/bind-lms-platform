@@ -18,7 +18,7 @@ export const PHARM_B: PharmPoint[] = [
     topic: "medicines",
     oneLine: "They calm fast, but tolerance and dependence build within weeks: use short term, never mix with alcohol, never stop suddenly after long use.",
     facts: [
-      { label: "Usual limit", value: "About 2 to 4 weeks for anxiety; shorter spells for sleep" },
+      { label: "Usual limit", value: "No more than about 2 to 4 weeks, including the taper, for anxiety or sleep" },
       { label: "Psychologist's role", value: "Notice misuse and side effects, support CBT, raise concerns; never change the dose" },
     ],
     tables: [
@@ -78,8 +78,8 @@ export const PHARM_B: PharmPoint[] = [
     topic: "medicines",
     oneLine: "Stimulants work within an hour and help most; atomoxetine takes weeks; growth, sleep, appetite, pulse and blood pressure are watched.",
     facts: [
-      { label: "Children", value: "Medicine is considered from age 5 when ADHD still harms daily life after school and home changes" },
-      { label: "Adults", value: "Medicine is usually offered first, with support" },
+      { label: "Children", value: "Medicine is considered from age 5 (most medicines are licensed from 6) when ADHD still harms daily life after school and home changes" },
+      { label: "Adults", value: "Medicine is offered when ADHD still harms daily life after changes at work and home; support continues" },
     ],
     tables: [
       {
@@ -96,8 +96,8 @@ export const PHARM_B: PharmPoint[] = [
       },
     ],
     monitoring: ["Height and weight on a growth chart at regular visits", "Pulse and blood pressure before starting and after dose changes", "Heart history first: fainting with exercise, a family history of sudden death", "Rating forms from parents and teachers before and after"],
-    interactions: ["Atomoxetine levels rise with fluoxetine or paroxetine", "Stimulants and MAOI antidepressants must not be combined"],
-    emergencies: [{ name: "Chest pain, fainting, or new psychosis or mania", signs: "On a stimulant or atomoxetine", firstStep: "Stop and contact the doctor today" }],
+    interactions: ["Atomoxetine levels rise with fluoxetine or paroxetine", "Stimulants or atomoxetine are not combined with MAOI antidepressants, or started within 2 weeks of one"],
+    emergencies: [{ name: "Chest pain, fainting, or new psychosis or mania", signs: "On a stimulant or atomoxetine", firstStep: "Chest pain or fainting: call 112. If not, doctor today" }],
     points: [
       { title: "What medicine does not replace", points: ["Parent training and classroom plans continue", "Learning disorders need their own help", "ADHD is not a listed disability under the RPwD Act on its own"] },
     ],
@@ -131,7 +131,7 @@ export const PHARM_B: PharmPoint[] = [
         table: {
           head: ["Group", "Medicines", "Used in", "Common effects"],
           rows: [
-            ["Cholinesterase inhibitors", "Donepezil, rivastigmine (tablet or patch), galantamine", "Mild to moderate Alzheimer's; Lewy body and Parkinson's dementia", "Nausea, diarrhoea, poor appetite, slow pulse, vivid dreams"],
+            ["Cholinesterase inhibitors", "Donepezil, rivastigmine (tablet or patch), galantamine", "Mild to moderate Alzheimer's; donepezil or rivastigmine also in Lewy body and Parkinson's dementia", "Nausea, diarrhoea, poor appetite, slow pulse, vivid dreams"],
             ["NMDA blocker", "Memantine", "Moderate to severe Alzheimer's, alone or added", "Dizziness, headache, constipation, sleepiness"],
           ],
         },
@@ -202,7 +202,7 @@ export const PHARM_B: PharmPoint[] = [
     interactions: ["Alcohol, benzodiazepines and other sedatives with opioids: the main cause of overdose deaths", "Some medicines change methadone levels; the doctor checks"],
     emergencies: [{ name: "Overdose", signs: "Pinpoint pupils, slow or no breathing, cannot be woken", firstStep: "Call 112; naloxone if available; start rescue breathing if trained" }],
     points: [
-      { title: "In India", points: ["OST centres and government drug treatment clinics give it free in many districts", "Buprenorphine is the most used; methadone is offered at some centres", "These are controlled medicines, given only through licensed centres"] },
+      { title: "In India", points: ["OST centres and government drug treatment clinics give it free in many districts", "Buprenorphine is the most used; methadone is offered at some centres", "Controlled medicines: methadone only at licensed centres, buprenorphine only on a doctor's prescription"] },
     ],
     more: [
       watch(["Drowsy or slurred speech at sessions", "Missed doses or using on top", "Selling or giving away doses", "Low mood, suicidal thoughts", "Pregnancy: needs the doctor's plan, not stopping"]),
@@ -276,7 +276,7 @@ export const PHARM_B: PharmPoint[] = [
     oneLine: "A controlled seizure under anaesthesia and muscle relaxant; fast in severe depression and catatonia, with short-term memory effects.",
     facts: [
       { label: "Course", value: "Usually 2 or 3 sessions a week; often about 6 to 12 in all" },
-      { label: "Law in India", value: "Only modified ECT (with anaesthesia and muscle relaxant); minors only under strict rules" },
+      { label: "Law in India", value: "Only modified ECT; for minors, only with guardian consent and the Review Board's prior permission" },
     ],
     tables: [
       {
