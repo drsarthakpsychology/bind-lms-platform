@@ -22,8 +22,9 @@ import type { PrepChecked, PrepQView } from "../types";
 const HOW = ["One question at a time. Choose your answer, then press **Check**.", "The why comes after each answer. Questions you miss come back first next time."];
 const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
 
-/** The question body: passage, statements, two lists, then the stem. */
-export function QuestionBody({ q, bare }: { q: PrepQView; /** Leave the stem out (the player draws it as the question). */ bare?: boolean }) {
+/** The question body: passage, statements, two lists, then the stem. Memoised: an answer tap does not redraw the passage. */
+export const QuestionBody = React.memo(QuestionBodyBase);
+function QuestionBodyBase({ q, bare }: { q: PrepQView; /** Leave the stem out (the player draws it as the question). */ bare?: boolean }) {
   const c = useTheme();
   return (
     <View style={{ gap: space[4] }}>

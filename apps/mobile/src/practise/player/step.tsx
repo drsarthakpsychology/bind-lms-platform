@@ -55,10 +55,15 @@ export function useStepPlay({ step, check, onDone, onNext, nextLabel = "Next", r
   const multi = step.kind === "multi";
   const optIds = step.options.map((o) => o.id);
 
-  const pick = (id: string) => {
-    if (key || busy) return;
-    setPicked((p) => (multi ? (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]) : [id]));
-  };
+  const locked = !!key || busy;
+  // Steady while choosing, so the answer rows that did not change are not redrawn on a tap.
+  const pick = React.useCallback(
+    (id: string) => {
+      if (locked) return;
+      setPicked((p) => (multi ? (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]) : [id]));
+    },
+    [locked, multi],
+  );
 
   const settle = (k: StepKey, mine: string[], n: number, outcome: StepResult["outcome"]) => {
     setKey(k);

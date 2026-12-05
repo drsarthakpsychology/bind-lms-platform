@@ -16,28 +16,41 @@ import { render } from "./utils";
  * Round 7: the clocks redraw only themselves. Each answer row and the mock's
  * question body count their renders; a running clock must not add any.
  */
-const mockRenders = { answer: 0, tile: 0, question: 0 };
+const mockRenders = { answer: 0, tile: 0, question: 0, rich: 0 };
+jest.mock("@/study/rich", () => {
+  const React = jest.requireActual("react");
+  const actual = jest.requireActual("@/study/rich");
+  return {
+    ...actual,
+    Rich: (p: object) => {
+      mockRenders.rich++;
+      return React.createElement(actual.Rich, p);
+    },
+  };
+});
 jest.mock("@/practise/parts", () => {
+  const React = jest.requireActual("react");
   const actual = jest.requireActual("@/practise/parts");
   return {
     ...actual,
     AnswerRow: (p: object) => {
       mockRenders.answer++;
-      return actual.AnswerRow(p);
+      return React.createElement(actual.AnswerRow, p);
     },
     Tile: (p: object) => {
       mockRenders.tile++;
-      return actual.Tile(p);
+      return React.createElement(actual.Tile, p);
     },
   };
 });
 jest.mock("@/practise/prep/set", () => {
+  const React = jest.requireActual("react");
   const actual = jest.requireActual("@/practise/prep/set");
   return {
     ...actual,
     QuestionBody: (p: object) => {
       mockRenders.question++;
-      return actual.QuestionBody(p);
+      return React.createElement(actual.QuestionBody, p);
     },
   };
 });
@@ -55,6 +68,7 @@ beforeEach(() => {
   mockRenders.answer = 0;
   mockRenders.tile = 0;
   mockRenders.question = 0;
+  mockRenders.rich = 0;
 });
 
 const press = async (id: string) => {
@@ -99,9 +113,11 @@ describe("mock test clock", () => {
       expect(mockRenders.question).toBe(q0);
       expect(mockRenders.answer).toBe(a0);
 
-      // A tap still shows at once.
+      // A tap shows at once, and redraws only the row that changed (not the stem, not the other options).
+      const r0 = mockRenders.rich;
       await press("mock-option-1");
       expect(screen.getByTestId("mock-option-1").props.accessibilityState).toMatchObject({ selected: true });
+      expect(mockRenders.rich - r0).toBe(1);
 
       // Five minutes left: the line shows through that minute.
       await tick(5 * 60_000 - 4_000);

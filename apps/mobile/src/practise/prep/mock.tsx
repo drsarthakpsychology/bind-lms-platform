@@ -369,6 +369,14 @@ export function MockExamScreen() {
       sub.remove();
     };
   }, [live, paper, skew, ticker]);
+  // One steady handler for the answer rows: a tap redraws only the rows that change.
+  const curId = flat[at]?.q.id;
+  const pickAt = React.useCallback(
+    (j: number) => {
+      if (curId) setAnswers((a) => ({ ...a, [curId]: j }));
+    },
+    [curId],
+  );
   /** Time is up (redraws this screen once, when it flips). */
   const over = useTick(ticker, (t) => !!paper && paper.deadline - (t + skew) <= 0);
 
@@ -409,10 +417,6 @@ export function MockExamScreen() {
   const cur = flat[at];
   const q = cur?.q;
   const isMarked = q ? !!marked[q.id] : false;
-  const pick = (j: number) => {
-    if (!q) return;
-    setAnswers((a) => ({ ...a, [q.id]: j }));
-  };
   const toggleMark = () => {
     if (!q) return;
     haptic.select();
@@ -464,7 +468,7 @@ export function MockExamScreen() {
           <QuestionBody q={q} />
           <View style={{ gap: space[3] }} accessibilityRole="radiogroup">
             {q.options.map((o, j) => (
-              <AnswerRow key={j} index={j} text={o} testID={`mock-option-${j}`} state={answers[q.id] === j ? "picked" : "idle"} onPress={() => pick(j)} />
+              <AnswerRow key={j} index={j} text={o} testID={`mock-option-${j}`} state={answers[q.id] === j ? "picked" : "idle"} onPick={pickAt} />
             ))}
           </View>
           {answers[q.id] != null ? (
