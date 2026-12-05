@@ -1,4 +1,5 @@
 /* Module · Substance use and addictive disorders, Q&A banks. Original text written for VIBHA School of Psychology. */
+import * as qa2 from "./substance-qa-2";
 export const qa = String.raw`
 ## 4.2 Q&A bank · Starting [core][starting]
 
@@ -76,6 +77,8 @@ No. Relapse is common in all long-term conditions, including addiction. It is a 
 4. Strengthen the plan: medicines, support, coping skills, avoiding triggers.
 5. Remember progress made before the relapse.
 :::
+
+${qa2.starting}
 
 ## 4.3 Q&A bank · Beginner [core][beginner]
 :::qa Apply the eleven criteria to a case and rate the severity: a 30-year-old man smokes ganja daily, has failed to cut down twice, misses college, has stopped football, keeps using despite his mother's distress, feels irritable and sleepless when he stops, and needs more to get high. [beginner]
@@ -159,6 +162,8 @@ Use motivational interviewing: explore his views, share accurate information abo
 6. **Plan together**: cut down, stop, switch to less frequent use, avoid strong products, or a trial of stopping, with support.
 7. **Treat the psychosis** in parallel, and involve family if he agrees.
 :::
+
+${qa2.beginner}
 
 ## 4.4 Q&A bank · Advanced [core][advanced]
 :::qa Compare methadone, buprenorphine and naltrexone for opioid dependence at the receptor level and in outcomes. [advanced]
@@ -256,5 +261,7 @@ Animal studies, large observational studies and small to medium randomised trial
 | Secondary | Abstinence, liver tests, weight, quality of life, adverse events, effects after stopping |
 | Safety | Gastrointestinal effects, malnutrition, eating disorder screening, pancreatitis |
 :::
+
+${qa2.advanced}
 
 `;
