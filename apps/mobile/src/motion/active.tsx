@@ -13,8 +13,9 @@ import { AppState } from "react-native";
 const Active = React.createContext(true);
 
 function subscribe(cb: () => void): () => void {
-  const sub = AppState.addEventListener("change", cb);
-  return () => sub.remove();
+  // Guarded: a stand-in for AppState (a test, an odd platform) may hand back nothing.
+  const sub = AppState.addEventListener("change", cb) as { remove?: () => void } | undefined;
+  return () => sub?.remove?.();
 }
 const inFront = () => AppState.currentState !== "background";
 
