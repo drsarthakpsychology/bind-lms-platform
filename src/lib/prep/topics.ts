@@ -194,7 +194,7 @@ export const TOPIC_GROUPS: Record<Subject, readonly TopicGroup[]> = {
     g("pni", "Body, immunity and illness", /^(pni|conditioned-immuno|wound|common-cold|vaccine|telomeres|inflammation|glucocorticoid|early-adversity|type-|interheart|whitehall|takotsubo|stress-cardiovascular|stress-immunity)/, "applied/2-1"),
     g("behaviour-change", "Health behaviour models", /^(hbm|tpb|ttm|hapa|com-b|self-efficacy|unrealistic|health-|habit|implementation|intention|decisional|fear-appeals|model-|exercise|restraint|tobacco|relapse-prevention|pmt|screening|advanced-integration)/, "applied/1-2"),
     g("pain", "Pain", /^(gate-control|mcgill|pain|neuromatrix|operant-pain|fear-avoidance|catastrophising|chronic-primary|beecher|placebo)/, "applied/2-1"),
-    g("illness", "Illness, adherence and care", /^(sick-role|adherence|intentional|necessity|ley|doctor-patient|common-sense|illness-|acute-chronic|adjustment-tasks|kubler|caregiver|collaborative|self-management|surgery|diabetes|hiv|depression-medical|group-therapy-cancer|response-shift|whoqol|mbsr|biopsychosocial|social-determinants|ice$|ema$|mediation|reverse-causation)/, "applied/2-1"),
+    g("illness", "Illness, adherence and care", /^(sick-role|adherence|intentional|necessity|ley|doctor-patient|common-sense|illness-|acute-chronic|adjustment-tasks|kubler|caregiver|collaborative|self-management|surgery|diabetes|hiv|depression-medical|group-therapy-cancer|response-shift|whoqol|mbsr|biopsychosocial|social-determinants|ice$|ema$|mediation|reverse-causation|palliative|whoqol)/, "applied/2-1"),
     g("community", "Community psychology and mental health services", /^(community-|prevention-levels|task-sharing|tele-manas|dmhp|treatment-gap|stigma$|sense-of-community)/, "applied/2-4"),
   ],
   positive: [

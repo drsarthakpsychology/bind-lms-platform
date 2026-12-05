@@ -7,6 +7,7 @@ import { PART as r6 } from "./health-r6";
 import { PART as commR6 } from "./health-community-r6";
 import { PART as p05 } from "./health-05";
 import { PART as p06 } from "./health-06";
+import { PART as p07 } from "./health-07";
 
 /** Question bank · health. Ordered from foundations (difficulty 1) to entrance-topper level (difficulty 4). Content lives in health-NN.ts part files. */
-export const QUESTIONS: PrepQuestion[] = [...p01, ...p02, ...p03, ...p04, ...r6, ...commR6, ...p05, ...p06].sort((a, b) => a.difficulty - b.difficulty);
+export const QUESTIONS: PrepQuestion[] = [...p01, ...p02, ...p03, ...p04, ...r6, ...commR6, ...p05, ...p06, ...p07].sort((a, b) => a.difficulty - b.difficulty);
