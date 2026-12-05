@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { appContext } from "@/lib/app-api/context";
+import { verifyClaims } from "./claims";
 
 export const SESSION_COOKIE = "plms_session";
 /**
@@ -85,18 +86,19 @@ export const getSession = cache(async (): Promise<SessionResult> => {
 
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Checked here with the project's public keys, not by asking Supabase Auth
+  // (that was a network call on every page). Revocation is still ours: the
+  // profile's status, expiry and one-browser token below, on every request.
+  const { claims } = await verifyClaims(supabase.auth);
 
-  if (!user) {
+  if (!claims) {
     return { status: "unauthenticated" };
   }
 
   const { data: profile } = await supabase
     .from("profiles")
     .select("id, email, role, scope, status, block_reason, active_session_token, expires_at, mobile_number, mobile_prompt_skipped_at, roll_number")
-    .eq("id", user.id)
+    .eq("id", claims.sub)
     .single();
 
   if (!profile) {
