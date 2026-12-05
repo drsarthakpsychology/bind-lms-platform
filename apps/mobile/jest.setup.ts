@@ -7,6 +7,27 @@ process.env.EXPO_PUBLIC_API_MODE = "mock";
 
 require("react-native-gesture-handler/jestSetup");
 
+// FlashList draws a window of rows from measured layout, and there is no layout in Node: here it
+// draws every row, header and footer in a plain ScrollView, so tests can find any row.
+// __tests__/r7-lists.test.tsx runs the real FlashList to check that it draws only a window.
+type MockFlashProps = { data?: readonly unknown[] | null; renderItem?: (a: { item: unknown; index: number; target: string }) => unknown; keyExtractor?: (item: unknown, index: number) => string; ListHeaderComponent?: unknown; ListFooterComponent?: unknown; ListEmptyComponent?: unknown; [k: string]: unknown };
+jest.mock("@shopify/flash-list", () => {
+  const React = require("react");
+  const RN = require("react-native");
+  const part = (P: unknown) => (P == null ? null : React.isValidElement(P) ? P : React.createElement(P));
+  const FlashList = React.forwardRef(function FlashList({ data, renderItem, keyExtractor, ListHeaderComponent, ListFooterComponent, ListEmptyComponent, ...rest }: MockFlashProps, ref: unknown) {
+    const rows = data ?? [];
+    return React.createElement(
+      RN.ScrollView,
+      { ...rest, ref },
+      part(ListHeaderComponent),
+      rows.length ? rows.map((item, index) => React.createElement(React.Fragment, { key: keyExtractor ? keyExtractor(item, index) : String(index) }, renderItem?.({ item, index, target: "Cell" }))) : part(ListEmptyComponent),
+      part(ListFooterComponent),
+    );
+  });
+  return { FlashList };
+});
+
 jest.mock("react-native-worklets", () => ({ scheduleOnRN: (fn: Function, ...rest: unknown[]) => fn(...rest), scheduleOnUI: (fn: Function, ...rest: unknown[]) => fn(...rest), runOnJS: (fn: unknown) => fn, runOnUI: (fn: unknown) => fn }));
 // A small stand-in for Reanimated: values are plain, animations finish at once.
 jest.mock("react-native-reanimated", () => {
