@@ -227,6 +227,8 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
     ["expo-video", { supportsBackgroundPlayback: false, supportsPictureInPicture: false }],
     ["expo-screen-orientation", { initialOrientation: "DEFAULT" }],
     ["expo-build-properties", { android: { minSdkVersion: 24, targetSdkVersion: TARGET_SDK } }],
+    // Android: up to 16 requests at a time to the server instead of OkHttp's 5, so a tap never waits behind loading ahead.
+    "./plugins/with-http-lanes",
   ],
   experiments: { typedRoutes: false },
   extra: {
