@@ -39,6 +39,7 @@ import { Slider } from "@/ds/slider";
 import { T } from "@/ds/text";
 import { haptic } from "@/lib/haptics";
 import { Arrow, C, Cv, E, L, Label, P, R, SketchSheet, plain } from "@/sketch/ink";
+import { Seen, TraceInk } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { JourneyArt } from "@/sketch/journey-art";
 import { ReceptorArt, SIGNAL, type LigandId } from "@/sketch/receptor-art";
@@ -586,6 +587,9 @@ const STAGE_TEXT = {
   REM: "REM sleep: the brain is busy and vivid dreams happen, but the muscles are paralysed. REM periods get longer towards morning. Most antidepressants reduce REM; in depression REM comes early.",
 } as const;
 
+const HY_LINE = { stroke: C.blue, sw: 2, single: true, rough: 0.3 };
+const AP_LINE = { stroke: C.blue, sw: 2.4, single: true, rough: 0.4 };
+
 export function HypnogramWidget({ d }: { d: HypnogramData }) {
   const total = SLEEP.reduce((s, x) => s + x.mins, 0);
   const [at, setAt] = React.useState(60);
@@ -597,6 +601,8 @@ export function HypnogramWidget({ d }: { d: HypnogramData }) {
     acc += s.mins;
     pts.push([x(acc), STAGE_Y[s.stage]]);
   });
+  const nightD = pts.map(([px, py], i) => `${i ? "L" : "M"}${px} ${py}`).join(" ");
+  const night = React.useMemo(() => ({ t: "path" as const, d: nightD }), [nightD]);
   let cur: (typeof SLEEP)[number] = SLEEP[0]!;
   acc = 0;
   const minute = (at / 100) * total;
@@ -607,13 +613,15 @@ export function HypnogramWidget({ d }: { d: HypnogramData }) {
   const hh = Math.floor(minute / 60);
   return (
     <WidgetFrame label="A night of sleep" title={d.title ?? "The stages of sleep through one night"} caption={d.caption} testID="w-hypnogram">
+      <Seen>
       <SketchSheet name="hypnogram" w={320} h={150} label={`A night's sleep stages. At ${hh} hours ${Math.round(minute % 60)} minutes: ${cur.stage}`}>
         {(Object.keys(STAGE_Y) as (keyof typeof STAGE_Y)[]).map((s) => (
           <Label key={s} x={4} y={STAGE_Y[s] + 4} size={12} bold={false} color={C.soft}>
             {s}
           </Label>
         ))}
-        <P k="hy-line" d={pts.map(([px, py], i) => `${i ? "L" : "M"}${px} ${py}`).join(" ")} stroke={C.blue} sw={2} single rough={0.3} />
+        {/* The night draws itself from bedtime to morning the first time it is on screen. */}
+        <TraceInk k="hy-line" shape={night} o={HY_LINE} />
         <L k={`hy-now`} x1={x(minute)} y1={10} x2={x(minute)} y2={134} stroke={C.ink} sw={1.2} dash="4 4" single />
         <E k="hy-dot" cx={x(minute)} cy={STAGE_Y[cur.stage]} w={10} h={10} fill={C.lime} fillStyle="solid" sw={1.4} />
         <Label x={40} y={148} size={11} bold={false} color={C.soft}>
@@ -623,6 +631,7 @@ export function HypnogramWidget({ d }: { d: HypnogramData }) {
           morning
         </Label>
       </SketchSheet>
+      </Seen>
       <Slider value={at} min={0} max={100} onChange={setAt} label="Time of night" format={() => `${hh} h ${Math.round(minute % 60)} min after bedtime`} />
       <T v="small" tone="muted" num>
         {hh} h {Math.round(minute % 60)} min after bedtime
@@ -765,15 +774,19 @@ export function ActionPotentialWidget({ d }: { d: ActionPotentialData }) {
   const X = (tt: number) => 40 + (tt / 40) * 270;
   const Y = (mv: number) => 20 + ((40 - mv) / 130) * 140;
   const ph = AP_PHASES[i]!;
+  const traceD = TRACE.map(([tt, v], k) => `${k ? "L" : "M"}${X(tt)} ${Y(v)}`).join(" ");
+  const trace = React.useMemo(() => ({ t: "path" as const, d: traceD }), [traceD]);
   return (
     <WidgetFrame label="The action potential" title={d.title} caption={d.caption} testID="w-actionpotential">
+      <Seen>
       <SketchSheet name="ap" w={320} h={180} label={`Voltage over time. ${ph.name}`}>
         <L k="ap-thr" x1={36} y1={Y(-55)} x2={314} y2={Y(-55)} stroke={C.red} sw={1.2} dash="5 4" single />
         <Label x={312} y={Y(-55) - 5} size={11} anchor="end" color={C.red} bold={false}>
           threshold
         </Label>
         <R k={`ap-band-${ph.id}`} x={X(ph.t[0]!)} y={14} w={Math.max(4, X(ph.t[1]!) - X(ph.t[0]!))} h={150} fill={C.lime} fillStyle="solid" stroke="none" sw={0} />
-        <P k="ap-trace" d={TRACE.map(([tt, v], k) => `${k ? "L" : "M"}${X(tt)} ${Y(v)}`).join(" ")} stroke={C.blue} sw={2.4} single rough={0.4} />
+        {/* The spike draws itself once, left to right, the first time it is on screen. */}
+        <TraceInk k="ap-trace" shape={trace} o={AP_LINE} />
         <Label x={4} y={Y(30) + 4} size={11} bold={false}>
           +30
         </Label>
@@ -781,6 +794,7 @@ export function ActionPotentialWidget({ d }: { d: ActionPotentialData }) {
           −70
         </Label>
       </SketchSheet>
+      </Seen>
       <StepPickerLite n={AP_PHASES.length} i={i} onPick={setI} names={AP_PHASES.map((p) => p.name)} />
       <StepText text={ph.text} k={ph.id} />
     </WidgetFrame>

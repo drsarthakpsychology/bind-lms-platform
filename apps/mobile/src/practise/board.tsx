@@ -6,6 +6,7 @@ import { View } from "react-native";
 
 import { Button, Chips, Field, FieldCard, QuietEmpty, RowsSkeleton, Screen, StillTrying, Stone, T } from "@/ds";
 import { RollingNumber } from "@/motion";
+import { RankUp, useRankUp } from "./rank-up";
 import { IconPatch, QuietError, Rise } from "@/screens/me/parts";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { useMe } from "@/api/queries";
@@ -102,8 +103,15 @@ export function BoardScreen() {
   const podium = !admin && d && d.rows.length >= 3 && d.rows[0]?.rank === 1;
   const rest = d ? (podium ? d.rows.slice(3) : d.rows) : [];
   const mine = d && !admin && d.me.rank ? { title: `You are number ${d.me.rank} of ${d.me.total}`, meta: d.period } : null;
+  // Climbed since the last look at this board (same week): said once, under the student's place.
+  const up = useRankUp(board, mine && d ? d.period : null, mine && d ? d.me.rank : null);
   return (
-    <Screen testID="board" title={d?.label ?? "Leaderboard"} lead={d ? [mine ? null : d.period, d.scope].filter(Boolean).join(" · ") || undefined : undefined} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} field={mine ? <FieldCard testID="board-mine" live title={mine.title} meta={mine.meta} /> : undefined}>
+    <Screen testID="board" title={d?.label ?? "Leaderboard"} lead={d ? [mine ? null : d.period, d.scope].filter(Boolean).join(" · ") || undefined : undefined} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} field={mine ? (
+        <View style={{ gap: space[3] }}>
+          <FieldCard testID="board-mine" live title={mine.title} meta={mine.meta} />
+          <RankUp key={`${board}-${up}`} places={up} />
+        </View>
+      ) : undefined}>
       <Stack.Screen options={{ title: "" }} />
       <Chips scroll label="Board" options={BOARDS.map((b) => ({ id: b.id, name: b.name }))} value={board} onChange={setBoard} />
       {admin ? (

@@ -5,6 +5,7 @@ import Svg, { Circle } from "react-native-svg";
 
 import { TextCap } from "@/ds/text";
 import { useTheme } from "@/theme";
+import { useFirstActive } from "./active";
 import { curves, dur } from "./tokens";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -14,15 +15,19 @@ const clamp = (n: number) => Math.max(0, Math.min(100, n));
 /**
  * The fill value for a progress part: starts at 0 and eases to `pct` on
  * mount (700ms, strong ease-out), then eases between later values.
+ * On a screen that was drawn out of sight (a tab made ready ahead of time)
+ * it waits at 0 and fills the first time the screen is in front.
  * Instant with Reduce Motion.
  */
 export function useFill(pct: number, delay = 0) {
   const reduce = useReducedMotion();
   const target = clamp(pct) / 100;
+  const seen = useFirstActive();
   const v = useSharedValue(reduce ? target : 0);
   React.useEffect(() => {
+    if (!reduce && !seen) return;
     v.set(reduce ? target : withDelay(delay, withTiming(target, { duration: dur.fill, easing: curves.out })));
-  }, [target, reduce, delay, v]);
+  }, [target, reduce, delay, seen, v]);
   return v;
 }
 

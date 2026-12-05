@@ -13,7 +13,7 @@ import { BlueField, Button, FieldProgress, HintText, Jyo, Label, Layer, OptionLi
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { streakMoment } from "@/moments/host";
-import { Confetti, Enter, Press, ProgressRing, RollingNumber, StaggerList, Swap } from "@/motion";
+import { beats, ClosingRule, Confetti, Enter, Press, ProgressRing, RollingNumber, StaggerList, StampMark, Swap } from "@/motion";
 import { useHardwareBack } from "@/nav/back";
 import { Pill } from "@/screens/learn/parts";
 import { plainText, Rich } from "@/study/rich";
@@ -125,8 +125,8 @@ export function QuizRunner({ title, questions, submit, onDone, doneLabel }: { ti
           <View style={{ flex: 1 }}>{result ? <T v="small" tone="onFieldMuted" numberOfLines={1}>{title}</T> : <FieldProgress done={answered} total={Math.max(1, questions.length)} label={`${Math.min(i + 1, questions.length)} of ${questions.length}`} />}</View>
         </View>
         {result ? (
-          <Enter testID="quiz-result">
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space[4], paddingBottom: space[2] }}>
+          <Enter testID="quiz-result" style={{ gap: space[3] }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}>
               <ProgressRing pct={pct} size={84} stroke={8} delay={250} color={c.lime} track={c.fieldTint} label={`${pct}%`}>
                 <T v="bodyStrong" tone="onField" num>
                   {pct}%
@@ -143,8 +143,16 @@ export function QuizRunner({ title, questions, submit, onDone, doneLabel }: { ti
                   {perfect ? "Every one right" : good ? "A good result" : "Worth another read"}
                 </T>
                 {result.best !== undefined ? <Pill tone="field">{`Your best: ${result.best} of ${result.total}`}</Pill> : null}
+                {/* Full marks: the stamp is pressed on as the success haptic lands. The words above already say it. */}
+                {perfect ? (
+                  <View style={{ paddingTop: space[2] }}>
+                    <StampMark label="Full marks" tone="field" decorative delay={beats.haptic} testID="quiz-stamp" />
+                  </View>
+                ) : null}
               </View>
             </View>
+            {/* The test is closed: the rule draws itself and ends in the lime square. */}
+            <ClosingRule tone="field" delay={beats.sticker} testID="quiz-rule" />
           </Enter>
         ) : (
           <T v="small" tone="onFieldMuted" numberOfLines={1}>

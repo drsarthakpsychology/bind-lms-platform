@@ -12,7 +12,8 @@ import { Slider } from "@/ds/slider";
 import { T } from "@/ds/text";
 import { haptic } from "@/lib/haptics";
 import { finite, safeSvgXml } from "@/lib/svg-safe";
-import { Arrow, C, Cv, E, L, Label, P, R, SketchSheet, fit, plain, wrap } from "@/sketch/ink";
+import { Seen, TraceInk } from "@/motion";
+import { Arrow, C, E, L, Label, P, R, SketchSheet, fit, plain, wrap } from "@/sketch/ink";
 import { useTheme } from "@/theme";
 import { Rich } from "../rich";
 import { WidgetFrame } from "./frame";
@@ -27,23 +28,35 @@ const W = 320;
 
 /* --------------------------------------------------------------- moodline */
 
-export function Moodline({ series, labels }: { series: number[]; labels?: string[] }) {
-  const h = 150;
+const ML_LINE = { stroke: C.blue, sw: 2.2 };
+
+const ML_H = 150;
+const mlX = (i: number, n: number) => 28 + (i * (W - 48)) / Math.max(1, n - 1);
+function moodPoints(series: number[]): [number, number][] {
   const max = Math.max(...series, 1);
   const min = Math.min(...series, 0);
-  const x = (i: number) => 28 + (i * (W - 48)) / Math.max(1, series.length - 1);
-  const y = (v: number) => 20 + ((max - v) / Math.max(1, max - min)) * (h - 50);
-  const pts = series.map((v, i) => [x(i), y(v)] as [number, number]);
+  return series.map((v, i) => [mlX(i, series.length), 20 + ((max - v) / Math.max(1, max - min)) * (ML_H - 50)]);
+}
+
+export function Moodline({ series, labels }: { series: number[]; labels?: string[] }) {
+  const h = ML_H;
+  const x = (i: number) => mlX(i, series.length);
+  // Kept while the numbers are the same list, so the line that draws itself is not rebuilt.
+  const line = React.useMemo(() => ({ t: "curve" as const, pts: moodPoints(series) }), [series]);
+  const pts = line.pts;
   return (
+    <Seen>
     <SketchSheet name="moodline" w={W} h={h} label={`A mood chart over ${series.length} points`}>
       <L k="ml-axis" x1={20} y1={h - 26} x2={W - 12} y2={h - 26} stroke={C.soft} sw={1.2} />
       <L k="ml-y" x1={20} y1={14} x2={20} y2={h - 26} stroke={C.soft} sw={1.2} />
-      <Cv k="ml-line" pts={pts} stroke={C.blue} sw={2.2} />
+      {/* The mood line draws itself left to right the first time it is on screen. */}
+      <TraceInk k="ml-line" shape={line} o={ML_LINE} />
       {pts.map(([px, py], i) => (
         <E key={i} k={`ml-p${i}`} cx={px} cy={py} w={6} h={6} fill={C.blue} fillStyle="solid" stroke={C.blue} sw={1} />
       ))}
       {(labels ?? []).map((l, i) => (i < series.length ? <Label key={l + i} x={x(i)} y={h - 8} size={11} anchor="middle" bold={false} color={C.soft}>{l}</Label> : null))}
     </SketchSheet>
+    </Seen>
   );
 }
 
@@ -227,13 +240,23 @@ export function curvePoints(kind: CurveData["kind"]): { a: [number, number][]; b
   }
 }
 
+const CV_H = 200;
+const CV_PAD = { l: 34, r: 12, t: 16, b: 34 };
+const cvX = (x: number) => CV_PAD.l + x * (W - CV_PAD.l - CV_PAD.r);
+const cvY = (y: number) => CV_PAD.t + (1 - y) * (CV_H - CV_PAD.t - CV_PAD.b);
+const CV_A = { stroke: C.blue, sw: 2.4 };
+const CV_B = { stroke: C.red, sw: 2.4 };
+
 export function CurveWidget({ d }: { d: CurveData }) {
-  const h = 200;
-  const pad = { l: 34, r: 12, t: 16, b: 34 };
+  const h = CV_H;
+  const pad = CV_PAD;
   const { a, b, xLabel, yLabel } = React.useMemo(() => curvePoints(d.kind), [d.kind]);
   const [m, setM] = React.useState(50);
-  const sx = (x: number) => pad.l + x * (W - pad.l - pad.r);
-  const sy = (y: number) => pad.t + (1 - y) * (h - pad.t - pad.b);
+  const sx = cvX;
+  const sy = cvY;
+  // The curves as drawn, steady while the slider moves, so the line that draws itself is not rebuilt.
+  const lineA = React.useMemo(() => ({ t: "curve" as const, pts: a.map(([x, y]) => [cvX(x), cvY(y)] as [number, number]) }), [a]);
+  const lineB = React.useMemo(() => (b ? { t: "curve" as const, pts: b.map(([x, y]) => [cvX(x), cvY(y)] as [number, number]) } : null), [b]);
   const mx = m / 100;
   const at = (pts: [number, number][]) => pts.reduce((best, p) => (Math.abs(p[0] - mx) < Math.abs(best[0] - mx) ? p : best), pts[0]!);
   const here = at(a);
@@ -241,11 +264,13 @@ export function CurveWidget({ d }: { d: CurveData }) {
     d.kind === "half-life" ? `After ${(mx * 4).toFixed(1)} half-lives, ${Math.round(Math.pow(0.5, mx * 4) * 100)}% is left.` : d.kind === "sdt" ? "Move the line: further right means fewer false alarms but more misses." : d.kind === "forgetting" ? `About ${Math.round(here[1] * 100)}% is remembered at this point without revision.` : `Here: ${Math.round(here[1] * 100)}% of the peak.`;
   return (
     <WidgetFrame label="Curve" title={d.title} caption={d.caption} testID="w-curve">
+      <Seen>
       <SketchSheet name={`curve-${d.kind}`} w={W} h={h} label={`${d.title ? plain(d.title) : d.kind} curve: ${yLabel} against ${xLabel}`}>
         <L k="cv-x" x1={pad.l} y1={h - pad.b} x2={W - pad.r} y2={h - pad.b} sw={1.4} />
         <L k="cv-y" x1={pad.l} y1={pad.t} x2={pad.l} y2={h - pad.b} sw={1.4} />
-        <Cv k={`cv-a-${d.kind}`} pts={a.map(([x, y]) => [sx(x), sy(y)])} stroke={C.blue} sw={2.4} />
-        {b ? <Cv k={`cv-b-${d.kind}`} pts={b.map(([x, y]) => [sx(x), sy(y)])} stroke={C.red} sw={2.4} /> : null}
+        {/* The curve draws itself the first time it is on screen; with two, the second follows the first. */}
+        <TraceInk k={`cv-a-${d.kind}`} shape={lineA} o={CV_A} to={lineB ? 0.6 : 1} />
+        {lineB ? <TraceInk k={`cv-b-${d.kind}`} shape={lineB} o={CV_B} from={0.4} /> : null}
         <L k={`cv-m`} x1={sx(mx)} y1={pad.t} x2={sx(mx)} y2={h - pad.b} stroke={C.ink} sw={1.2} dash="4 4" single />
         {d.kind !== "sdt" ? <E k="cv-dot" cx={sx(here[0])} cy={sy(here[1])} w={9} h={9} fill={C.lime} fillStyle="solid" sw={1.4} /> : null}
         <Label x={(pad.l + W - pad.r) / 2} y={h - 10} size={12} anchor="middle" bold={false} color={C.soft}>
@@ -255,6 +280,7 @@ export function CurveWidget({ d }: { d: CurveData }) {
           {yLabel}
         </Label>
       </SketchSheet>
+      </Seen>
       <Slider value={m} min={0} max={100} onChange={setM} label={`Move along ${xLabel}`} />
       <T v="small" tone="muted">
         {reading}

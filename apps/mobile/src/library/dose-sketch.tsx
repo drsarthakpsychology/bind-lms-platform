@@ -12,7 +12,8 @@
 import * as React from "react";
 
 import { T } from "@/ds";
-import { C, Cv, L, Label, R, SketchSheet } from "@/sketch/ink";
+import { Seen, TraceInk } from "@/motion";
+import { C, L, Label, R, SketchSheet } from "@/sketch/ink";
 import { WidgetFrame } from "@/study/widgets/frame";
 
 export type DoseShape = "window" | "targets" | "ceiling";
@@ -51,10 +52,25 @@ function Axes({ k, yTitle }: { k: string; yTitle: string }) {
   );
 }
 
+const lv = (v: number) => X0 + v * 150;
+const curve = (pts: [number, number][]) => ({ t: "curve" as const, pts });
+const BLUE = { stroke: C.blue, sw: 2.6, single: true, rough: 0.5 };
+const RED = { stroke: C.red, sw: 2.6, single: true, rough: 0.5 };
+const INK = { stroke: C.ink, sw: 2.6, single: true, rough: 0.5 };
+/** The curves, worked out once: each draws itself the first time the picture is on screen, the second after the first. */
+const CURVES = {
+  benefit: curve(sCurve(lv(0.3), lv(0.9), 0.85)),
+  harm: curve(sCurve(lv(1.0), lv(1.8), 1, lv(0.8))),
+  sleep: curve(sCurve(X0 + 10, 170, 0.9)),
+  mood: curve(sCurve(210, 340, 0.75)),
+  full: curve(sCurve(90, 330, 1)),
+  part: curve(sCurve(80, 230, 0.42)),
+};
+
 export function DoseSketch({ title, shape, caption }: { title: string; shape: DoseShape; caption?: string }) {
-  const lv = (v: number) => X0 + v * 150;
   return (
     <WidgetFrame label="Diagram" title={title} caption={caption} testID={`d-dose-${shape}`}>
+      <Seen>
       <SketchSheet name={`dose-${shape}`} w={380} h={250} label={title}>
         {shape === "window" ? (
           <>
@@ -62,8 +78,8 @@ export function DoseSketch({ title, shape, caption }: { title: string; shape: Do
             <R k="band-some" x={lv(0.8)} y={TOP} w={lv(1) - lv(0.8)} h={Y0 - TOP} stroke="none" fill={C.lime} gap={10} fw={1} />
             <R k="toxic" x={lv(1.5)} y={TOP} w={lv(2) - lv(1.5)} h={Y0 - TOP} stroke="none" fill={C.red} gap={6} fw={1} />
             <Axes k="li" yTitle="effect" />
-            <Cv k="benefit" pts={sCurve(lv(0.3), lv(0.9), 0.85)} stroke={C.blue} sw={2.6} single rough={0.5} />
-            <Cv k="harm" pts={sCurve(lv(1.0), lv(1.8), 1, lv(0.8))} stroke={C.red} sw={2.6} single rough={0.5} />
+            <TraceInk k="benefit" shape={CURVES.benefit} o={BLUE} to={0.6} />
+            <TraceInk k="harm" shape={CURVES.harm} o={RED} from={0.4} />
             {[0.6, 0.8, 1, 1.5, 2].map((v) => (
               <Label key={v} x={lv(v)} y={Y0 + 18} size={13} anchor="middle" bold={false}>
                 {v.toFixed(1)}
@@ -92,8 +108,8 @@ export function DoseSketch({ title, shape, caption }: { title: string; shape: Do
         {shape === "targets" ? (
           <>
             <Axes k="tz" yTitle="effect" />
-            <Cv k="sleep" pts={sCurve(X0 + 10, 170, 0.9)} stroke={C.blue} sw={2.6} single rough={0.5} />
-            <Cv k="mood" pts={sCurve(210, 340, 0.75)} stroke={C.ink} sw={2.6} single rough={0.5} />
+            <TraceInk k="sleep" shape={CURVES.sleep} o={BLUE} to={0.6} />
+            <TraceInk k="mood" shape={CURVES.mood} o={INK} from={0.4} />
             {(
               [
                 [25, 80],
@@ -119,8 +135,8 @@ export function DoseSketch({ title, shape, caption }: { title: string; shape: Do
         {shape === "ceiling" ? (
           <>
             <Axes k="bp" yTitle="effect, with slowed breathing" />
-            <Cv k="full" pts={sCurve(90, 330, 1)} stroke={C.red} sw={2.6} single rough={0.5} />
-            <Cv k="part" pts={sCurve(80, 230, 0.42)} stroke={C.blue} sw={2.6} single rough={0.5} />
+            <TraceInk k="full" shape={CURVES.full} o={RED} to={0.6} />
+            <TraceInk k="part" shape={CURVES.part} o={BLUE} from={0.4} />
             <L k="ceil" x1={X0} y1={Y0 - 0.42 * 150} x2={X1} y2={Y0 - 0.42 * 150} stroke={C.blue} sw={1.2} single dash="6 5" />
             <Label x={X1} y={Y0 - 0.42 * 150 - 8} size={14} anchor="end" color={C.blue}>
               ceiling
@@ -135,6 +151,7 @@ export function DoseSketch({ title, shape, caption }: { title: string; shape: Do
           </>
         ) : null}
       </SketchSheet>
+      </Seen>
       <T v="reading">{SAY_DOSE[shape]}</T>
     </WidgetFrame>
   );

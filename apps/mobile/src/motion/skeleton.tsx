@@ -1,9 +1,10 @@
 import * as React from "react";
 import { View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from "react-native-reanimated";
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { useTheme } from "@/theme";
+import { useMotionActive } from "./active";
 import { presets } from "./enter";
 import { curves, dur, shift } from "./tokens";
 
@@ -13,17 +14,22 @@ const BAND = 140;
  * A soft light band that sweeps across a skeleton shape, left to right,
  * every 1.3s. Transform only, on the UI thread. Every skeleton mounted in
  * the same frame sweeps in step, so a whole screen shimmers as one.
- * Nothing moves with Reduce Motion.
+ * It rests while its screen is under another one or the app is in the
+ * background. Nothing moves with Reduce Motion.
  */
 export function Shimmer() {
   const c = useTheme();
   const reduce = useReducedMotion();
   const w = useSharedValue(0);
   const t = useSharedValue(0);
+  // The sweep runs only while its screen is in front and the app is open.
+  const active = useMotionActive();
   React.useEffect(() => {
-    if (reduce) return;
+    if (reduce || !active) return;
+    t.set(0);
     t.set(withRepeat(withDelay(200, withTiming(1, { duration: dur.shimmer, easing: Easing.inOut(Easing.quad) })), -1, false));
-  }, [reduce, t]);
+    return () => cancelAnimation(t);
+  }, [reduce, active, t]);
   const band = useAnimatedStyle(() => ({
     transform: [{ translateX: -BAND + t.value * (w.value + BAND * 2) }],
   }));

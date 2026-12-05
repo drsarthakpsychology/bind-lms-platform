@@ -3,6 +3,7 @@ import { View, type LayoutChangeEvent, type StyleProp, type TextStyle } from "re
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from "react-native-reanimated";
 
 import { T, type TProps } from "@/ds/text";
+import { useFirstActive } from "./active";
 import { springs } from "./tokens";
 
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
@@ -11,10 +12,13 @@ const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 function Column({ digit, from, delay, v, tone, style }: { digit: number; from: number; delay: number; v: TProps["v"]; tone: TProps["tone"]; style?: StyleProp<TextStyle> }) {
   const reduce = useReducedMotion();
   const h = useSharedValue(0);
+  // On a screen drawn out of sight the digit waits, and rolls the first time the screen is in front.
+  const seen = useFirstActive();
   const d = useSharedValue(reduce ? digit : from);
   React.useEffect(() => {
+    if (!reduce && !seen) return;
     d.set(reduce ? digit : withDelay(delay, withSpring(digit, springs.digit)));
-  }, [digit, delay, reduce, d]);
+  }, [digit, delay, reduce, seen, d]);
   const roll = useAnimatedStyle(() => ({ transform: [{ translateY: -d.value * h.value }] }));
   return (
     <View style={{ overflow: "hidden" }}>

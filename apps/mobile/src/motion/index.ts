@@ -22,6 +22,10 @@
  *   tier       useMotionTier, scaled        low-end Android budget
  *   sprite     Sprite, sprites              small pixel animations (loader, tick, star, flame)
  *   celebrate  useCelebrate, momentBeats    one order for every win
+ *   active     MotionActive, useMotionActive, useFirstActive   loops rest and fills wait while a screen is out of sight
+ *   first-rows RowIn, makeRowClock          the first screenful of a virtual list rises in
+ *   marks      ClosingRule, StampMark       the rule that ends in a lime square, the rubber stamp
+ *   seen       Seen, TraceInk               a study figure draws itself the first time it is on screen
  *
  * Rules: transform and opacity only; worklets on the UI thread; every part
  * checks Reduce Motion and keeps the meaning without the movement.
@@ -46,3 +50,7 @@ export * from "./sprite";
 export * from "./celebrate";
 export * from "./continuity";
 export * from "./grow";
+export * from "./active";
+export * from "./first-rows";
+export * from "./marks";
+export * from "./seen";

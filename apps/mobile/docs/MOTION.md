@@ -190,6 +190,23 @@ not the same. Build it from these, do not write new numbers:
 | No | `x.set(shakeX(shakeMove.reach.row))` | wrong: five short moves, 280ms | no move: colour and words say it |
 | Roll | `<RollingNumber>` | a score changing | the number changes |
 | Flood | `<Flood>` | a mark confirmed: the colour takes the area | simply there |
+| Close | `<ClosingRule delay={beats.sticker} />` | a result is closed: a 2px rule draws itself left to right (450ms) and ends in a lime square that pops on. `tone="field"` on the blue field | drawn in full |
+| Stamp mark | `<StampMark label="Watched" />` | the rubber stamp itself (lime, double ink ring, hard 3px shadow) pressed on at a tilt. `feel="success"` only when the screen gives no haptic of its own; `decorative` when the words beside it already say it; `fire={0}` shows it pressed and still | pressed, still |
+| Trace | `<Seen><SketchSheet><TraceInk .../></SketchSheet></Seen>` | a study figure's line draws itself the first time it is really on screen (880ms), a second line after the first (`from`, `to`) | drawn in full |
+| Climb | `<RankUp places={n} />` (src/practise/rank-up.tsx) | "Up 2 places since you last looked": a lime arrow square drops in with six square sparks, the number rolls, one success haptic | simply there, the haptic stays |
+
+Where each one is used (round 8):
+
+| Screen | Moment |
+|---|---|
+| Checkpoint, module test, re-test result | the closing rule on the field after the score; "FULL MARKS" stamp lands with the success haptic on a perfect score |
+| Any finished set, case, game or mock (`EndPanel`) | the closing rule draws after the last number has risen in |
+| Lecture | "WATCHED" stamp pressed beside the title when the lecture is marked; a lecture watched before shows it still |
+| Module page | "MODULE DONE" stamp and closing rule, pressed once per phone the first time the module is seen finished (`useNewWins`), still after that |
+| Leaderboard | the Climb line under "You are number N", once per climb inside the same period |
+| Medicines, Quick reference, Notifications, Doubts | the first screenful of rows rises in (see "Long lists") |
+| Study curves, a night of sleep, the action potential, the mood line, the medicine dose picture | Trace |
+| Every tab screen | rings, bars and rolling numbers fill the first time the tab is opened (see "In front") |
 
 Rules for a signature moment:
 1. One per surface, and it plays on the event the student caused (placed,
@@ -202,6 +219,25 @@ Rules for a signature moment:
    lands (through `useCelebrate` for a win). Never on the entrance.
 5. Stagger with `staggerDelay(i)`: 40ms apart, 8 steps at most.
 6. Inside a case or patient story: Reveal and Draw only. No bounce, no sparks.
+
+### In front (`active.tsx`)
+`Screen` wraps its content in `MotionActive`: inside it `useMotionActive()` is
+true only while that screen has focus and the app is open.
+- Loops rest while it is false: the skeleton sweep and a `Sprite` with
+  `loops={-1}` (the pixel loader). Gate any new loop the same way.
+- One-shot fills wait for it: `useFill` (rings, bars), `RollingNumber`,
+  `ClosingRule` and `StampMark` hold their start until the screen is first in
+  front (`useFirstActive`), so a tab that was drawn ahead of time fills when it
+  is opened, not out of sight.
+Outside a `Screen` the answer is true, as before.
+
+### Long lists (`first-rows.tsx`)
+`Screen list={...}` (FlashList) wraps each row in `RowIn`: the first 8 rows
+that mount within 600ms of the list's first row rise 10px and fade in, 40ms
+apart, from one shared value each. No `entering` (a recycled cell would replay
+it); rows scrolled to later, rows after a filter change and recycled cells are
+plain Views. Low-end Android: a fade. Reduce Motion: plain Views. A row can be
+pressed from its first frame.
 
 ### Celebrations in order
 ```tsx
@@ -339,9 +375,13 @@ gives the same for screens that do not use `Screen`.
 
 ## Performance
 - All motion runs in worklets on the UI thread; JS only starts it.
-- Rows are plain Views inside `RowList`; FlashList is not installed. Lists are
-  short except the medicine library, where per-row layout springs switch off
-  above 40 rows and entry is capped at the first 12.
+- Rows are plain Views inside `RowList` (per-row layout springs switch off
+  above 40 rows, entry is capped at the first 12). The long lists (medicines,
+  quick reference, notifications, doubts) use FlashList through
+  `Screen list`, with `RowIn` for the first screenful only.
+- A `Seen` figure checks where it is on screen every 300ms until it is seen
+  (40 tries at most, never while its screen is out of sight). That is a check;
+  the drawing is one shared value on the UI thread.
 - Bursts and confetti use one shared value each; particles compute their place
   from it (no per-particle timers).
 
