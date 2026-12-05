@@ -1,5 +1,4 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
 import { dehydrate, MutationCache, QueryCache, QueryClient, queryOptions, type Query, type QueryCache as QC, useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 
@@ -126,9 +125,103 @@ export function fitCache(client: PersistedClient, max = PERSIST_MAX_CHARS): Pers
   return { ...client, clientState: { ...client.clientState, queries: queries.filter((q) => keep.has(q)) } };
 }
 
-export const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: "vibha.cache.v1", throttleTime: 1500, serialize: (c) => JSON.stringify(fitCache(c)) });
+/**
+ * The copy to write, as text, turning the data into text only once: each query is written out
+ * once, its size counted from that, and the kept ones joined into the whole. Same choice of
+ * queries as `fitCache`.
+ */
+export function serializeCache(client: PersistedClient, max = PERSIST_MAX_CHARS): string {
+  const MARK = "__vibha_queries__";
+  const shell = JSON.stringify({ ...client, clientState: { ...client.clientState, queries: [MARK] } });
+  const slot = `"queries":["${MARK}"]`;
+  const at = shell.lastIndexOf(slot);
+  const queries = client.clientState.queries;
+  const parts = queries.map((q) => JSON.stringify(q));
+  const base = shell.length - (MARK.length + 2);
+  let total = base + Math.max(0, parts.length - 1);
+  for (const t of parts) total += t.length;
+  let kept = parts;
+  if (total > max) {
+    const order = queries.map((q, i) => i).sort((a, b) => {
+      const qa = queries[a]!;
+      const qb = queries[b]!;
+      const ra = qa.queryKey.length === 1 ? 0 : 1;
+      const rb = qb.queryKey.length === 1 ? 0 : 1;
+      return ra - rb || qb.state.dataUpdatedAt - qa.state.dataUpdatedAt;
+    });
+    let used = base;
+    const keep = new Set<number>();
+    for (const i of order) {
+      const n = parts[i]!.length + 1;
+      if (used + n > max) continue;
+      used += n;
+      keep.add(i);
+    }
+    kept = parts.filter((_, i) => keep.has(i));
+  }
+  if (at < 0) return JSON.stringify(fitCache(client, max));
+  return shell.slice(0, at) + `"queries":[${kept.join(",")}]` + shell.slice(at + slot.length);
+}
+
+/** How often the phone's copy of the cache is written while answers keep arriving (and at once when the app leaves the front). */
+export const SAVE_EVERY_MS = 8_000;
+
+type Storage = { getItem: (k: string) => Promise<string | null>; setItem: (k: string, v: string) => Promise<void>; removeItem: (k: string) => Promise<void> };
+
+/**
+ * Keeps the cache on the phone. Saving turns up to 1.5 MB into text, which holds up taps while
+ * it runs, so it happens at most every SAVE_EVERY_MS (with the latest copy), and at once when
+ * the app goes to the background (`flush`), so nothing recent is lost if the phone closes it.
+ * Writes go one after another; sign-out's remove drops a waiting save.
+ */
+export function createCachePersister(storage: Storage, key: string, every = SAVE_EVERY_MS) {
+  let latest: PersistedClient | null = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let chain: Promise<void> = Promise.resolve();
+  const stop = () => {
+    if (timer) clearTimeout(timer);
+    timer = null;
+  };
+  const flush = (): Promise<void> => {
+    stop();
+    const c = latest;
+    latest = null;
+    if (!c) return chain;
+    chain = chain.then(async () => {
+      try {
+        await storage.setItem(key, serializeCache(c));
+      } catch {
+        /* the next save writes it again */
+      }
+    });
+    return chain;
+  };
+  return {
+    persistClient: (c: PersistedClient): Promise<void> => {
+      latest = c;
+      if (!timer) timer = setTimeout(() => void flush(), every);
+      return Promise.resolve();
+    },
+    restoreClient: async (): Promise<PersistedClient | undefined> => {
+      const text = await storage.getItem(key);
+      return text ? (JSON.parse(text) as PersistedClient) : undefined;
+    },
+    removeClient: (): Promise<void> => {
+      stop();
+      latest = null;
+      chain = chain.then(() => storage.removeItem(key)).catch(() => undefined);
+      return chain;
+    },
+    /** Write the waiting copy now (the app is leaving the front). */
+    flush,
+  };
+}
+
+export const persister = createCachePersister(AsyncStorage, "vibha.cache.v1");
 /** Keys that must never be written to the phone's cache. */
 const NEVER_PERSIST = new Set(["stream", "checkpoint", "config", "game", "prepSet", "setup"]);
+/** Also not written: the medicine library (large, and loaded again in the background when needed). */
+const isMedicines = (key: readonly unknown[]) => key[0] === "library" && key[1] === "medicines";
 export const persistOptions = {
   persister,
   maxAge: 7 * DAY,
@@ -136,7 +229,7 @@ export const persistOptions = {
   // (the version stays 1.0.0 across many uploads, so the build number is part of it).
   buster: `c3-${config.appVersion}-${config.appBuild}`,
   dehydrateOptions: {
-    shouldDehydrateQuery: (q: { queryKey: readonly unknown[]; state: { status: string } }) => q.state.status === "success" && !NEVER_PERSIST.has(String(q.queryKey[0])),
+    shouldDehydrateQuery: (q: { queryKey: readonly unknown[]; state: { status: string } }) => q.state.status === "success" && !NEVER_PERSIST.has(String(q.queryKey[0])) && !isMedicines(q.queryKey),
     // Queued writes still waiting for the internet are kept on the phone and sent after a restart.
     shouldDehydrateMutation: (m: { options: { mutationKey?: readonly unknown[] }; state: { isPaused: boolean } }) => m.state.isPaused && m.options.mutationKey?.[0] === "write",
   },
@@ -162,7 +255,10 @@ export async function dropCachedAnswers(): Promise<void> {
   queryClient.getQueryCache().clear();
   const clientState = dehydrate(queryClient, { shouldDehydrateQuery: () => false, shouldDehydrateMutation: persistOptions.dehydrateOptions.shouldDehydrateMutation });
   try {
-    if (clientState.mutations.length) await persister.persistClient({ timestamp: Date.now(), buster: persistOptions.buster, clientState });
+    if (clientState.mutations.length) {
+      await persister.persistClient({ timestamp: Date.now(), buster: persistOptions.buster, clientState });
+      await persister.flush();
+    }
     else await persister.removeClient();
   } catch {
     /* the next save writes it again */
@@ -220,6 +316,8 @@ export const useConfig = () => useQuery(qo.config());
 
 const enc = encodeURIComponent;
 const MIN = 60_000;
+/** How long loaded-ahead checkpoint questions stay in memory. */
+export const CHECKPOINT_KEEP_MS = 5 * MIN;
 
 /**
  * Every read as a ready-made query (key, how to load it, how long it stays
@@ -247,6 +345,23 @@ export const qo = {
   learn: () => queryOptions({ queryKey: keys.learn, queryFn: () => api.get<C.LearnStateResult>("/study/state") }),
   progress: () => queryOptions({ queryKey: keys.progress, queryFn: async () => L.progressView(await api.get<unknown>("/progress")) }),
   achievements: () => queryOptions({ queryKey: keys.achievements, queryFn: async () => L.achievementsView(await api.get<unknown>("/achievements")) }),
+  /**
+   * A checkpoint sitting's questions (never their answers). Loaded ahead from the module and kept in
+   * memory only, for a few minutes (never written to the phone: "checkpoint" is in NEVER_PERSIST).
+   * Never refreshed under an open quiz: the questions must not change while the student answers.
+   * The quiz screen drops it after an answer is sent, so the next sitting is fresh.
+   */
+  checkpoint: (m: string, n: number) =>
+    queryOptions({
+      queryKey: keys.checkpoint(m, n),
+      queryFn: () => api.get<C.CheckpointContent>(`/study/modules/${enc(m)}/checkpoints/${n}`),
+      enabled: m.length > 0 && Number.isFinite(n),
+      staleTime: CHECKPOINT_KEEP_MS,
+      gcTime: CHECKPOINT_KEEP_MS,
+      refetchOnMount: false,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+    }),
   medicines: () => queryOptions({ queryKey: ["library", "medicines"] as const, queryFn: () => api.get<C.MedicineList>("/library/medicines"), staleTime: 60 * MIN }),
   material: (id: string) => queryOptions({ queryKey: keys.material(id), queryFn: () => api.get<C.Material>(`/materials/${enc(id)}`) }),
 };
@@ -266,7 +381,7 @@ export const useStudyHome = (enabled = true) => useQuery({ ...qo.study(), enable
 export const useModule = (id: string) => useQuery(qo.module(id));
 export const useSection = (m: string, s: string) => useQuery(qo.section(m, s));
 export const useLearnState = () => useQuery(qo.learn());
-export const useCheckpoint = (m: string, n: number) => useQuery({ queryKey: keys.checkpoint(m, n), queryFn: () => api.get<C.CheckpointContent>(`/study/modules/${enc(m)}/checkpoints/${n}`), staleTime: 0, gcTime: 0 });
+export const useCheckpoint = (m: string, n: number) => useQuery(qo.checkpoint(m, n));
 export const useFigure = (id: string) => useQuery({ queryKey: keys.figure(id), queryFn: () => api.get<C.Figure>(`/study/figures/${enc(id)}`), staleTime: 24 * 60 * MIN });
 export const useProgress = () => useQuery(qo.progress());
 export const useAchievements = () => useQuery(qo.achievements());

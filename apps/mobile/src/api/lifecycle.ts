@@ -3,6 +3,7 @@ import { AppState, Platform, type AppStateStatus } from "react-native";
 
 import { setForeground } from "./online";
 import { outbox } from "./outbox";
+import { persister } from "./queries";
 import { resumeWrites } from "./queued";
 
 /**
@@ -18,6 +19,8 @@ export function onAppState(status: AppStateStatus, signedIn: boolean): void {
   focusManager.setFocused(active);
   // No server checks while the app is away; one at once on return if it was offline.
   setForeground(active);
+  // Leaving the front: write the cache copy now (saves otherwise wait a few seconds), the phone may close the app.
+  if (!active) void persister.flush().catch(() => undefined);
   if (active && signedIn) {
     void outbox.flush().catch(() => undefined);
     void resumeWrites();
