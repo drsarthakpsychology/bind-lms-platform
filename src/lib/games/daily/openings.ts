@@ -1,4 +1,5 @@
 import type { DailyCase, GuideHints, Opening } from "./types";
+import { OPENINGS_THIN } from "./cases-thin";
 
 /**
  * The free starting picture and the three guided hints for every written
@@ -885,6 +886,8 @@ const E: Record<string, Entry> = {
     ],
   ],
 };
+
+Object.assign(E, OPENINGS_THIN);
 
 export function openingFor(id: string): { opening: Opening; guide: GuideHints } | null {
   const e = E[id];
