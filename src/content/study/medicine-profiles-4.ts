@@ -1,4 +1,5 @@
 /* Module · Medicines one by one, Part IV (Exam zone and Q&A banks). Original text written for VIBHA School of Psychology. */
+import * as qa2 from "./medicine-profiles-qa-2";
 export const part4 = String.raw`
 # Part IV · Exam zone
 
@@ -121,6 +122,8 @@ Check that the new product contains the **same ingredient, the same strength and
 Quality generics with the same ingredient, dose and release form work the same. Tell the prescriber whenever the product changes.
 :::
 
+${qa2.starting}
+
 ## 4.3 Q&A bank · Beginner [core][beginner]
 :::qa Compare haloperidol, olanzapine and aripiprazole at the receptor level, and explain how each profile predicts its side effects. [beginner]
 ### Short answer
@@ -210,6 +213,8 @@ Review every medicine for anticholinergic, sedative, hyponatraemic, and interact
 ### Then act
 Stop or reduce the likely culprits one at a time, correct sodium, treat causes, and review cognition after recovery.
 :::
+
+${qa2.beginner}
 
 ## 4.4 Q&A bank · Advanced [core][advanced]
 :::qa Critically evaluate the monoamine hypothesis of depression in the light of how antidepressants and newer rapid-acting drugs work. [advanced]
@@ -327,6 +332,8 @@ A pragmatic randomised controlled trial comparing genotype-guided prescribing (C
 - Positive in actionable genotypes only: targeted rather than universal testing.
 - Negative overall: genotype explains a small part of response; clinical factors dominate.
 :::
+
+${qa2.advanced}
 
 ## 4.5 Module test [core]
 :::mcq

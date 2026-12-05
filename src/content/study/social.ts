@@ -25,7 +25,7 @@ export const meta: ModuleMeta = {
   activities: [
     act.coach("ethics", "Coach: ethics", "Deception, debriefing and consent in the classic studies."),
     act.coach("counselling", "Coach: counselling", "Using influence and persuasion ethically with clients."),
-    act.lesson("cs-1", "Case files: clinic morning", "Spot attribution errors in how people explain a patient."),
+    act.lesson("so-1", "Quiz: social psychology", "Attribution, influence, groups and prejudice."),
   ],
 };
 

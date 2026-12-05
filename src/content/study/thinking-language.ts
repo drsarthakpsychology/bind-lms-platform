@@ -26,7 +26,7 @@ export const meta: ModuleMeta = {
   activities: [
     act.coach("psychopathology", "Coach: psychology terms", "Reasoning, language and intelligence terms you mix up."),
     act.coach("assessment", "Coach: assessment", "Intelligence and creativity tests you confuse."),
-    act.lesson("ls-1", "Quiz: childhood", "Intellectual disability and learning disorders."),
+    act.lesson("tl-1", "Quiz: thinking and language", "Heuristics, language and intelligence."),
   ],
 };
 

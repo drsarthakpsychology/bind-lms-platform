@@ -24,7 +24,7 @@ export const meta: ModuleMeta = {
   activities: [
     act.coach("ethics", "Coach: ethics", "Research ethics and integrity items."),
     act.terms("Term match", "Pramanas, models, bodies and acronyms against their meanings."),
-    act.lesson("cs-1", "Case files: clinic morning", "Read a case like a comprehension passage."),
+    act.lesson("gp-1", "Quiz: general paper", "Teaching, reasoning, communication and higher education."),
   ],
 };
 

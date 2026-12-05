@@ -1,4 +1,5 @@
 /* Module · Personality disorders, Q&A banks. Original text written for VIBHA School of Psychology. */
+import * as qa2 from "./personality-qa-2";
 export const qa = String.raw`
 ## 4.2 Q&A bank · Starting [core][starting]
 
@@ -79,6 +80,8 @@ Remission means no longer meeting enough criteria for the diagnosis for a sustai
 - It supports offering active treatment and planning for recovery, not just containment.
 - Recovery of daily functioning (work, study, relationships) is slower and needs support.
 :::
+
+${qa2.starting}
 
 ## 4.3 Q&A bank · Beginner [core][beginner]
 :::qa A man in his forties is admitted with severe depression and appears hostile, dependent and hopeless. How would you assess his personality without confusing state and trait? [beginner]
@@ -171,6 +174,8 @@ Antisocial personality disorder is defined mainly by behaviour (repeated violati
 4. **Adolescents**: traits are less stable; avoid adult labels.
 5. **Dual roles**: clinicians assessing for courts must be clear they are not acting as the person's therapist.
 :::
+
+${qa2.beginner}
 
 ## 4.4 Q&A bank · Advanced [core][advanced]
 :::qa Critically compare categorical and dimensional models of personality disorder. Which would you use in an Indian clinic, and why? [advanced]
@@ -289,5 +294,7 @@ Train generalists to deliver good basic care, offer brief structured interventio
 ### Evaluation
 A stepped-wedge rollout across blocks, measuring reductions in self-harm and emergency use, with cost and acceptability data.
 :::
+
+${qa2.advanced}
 
 `;

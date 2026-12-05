@@ -1,4 +1,5 @@
 /* Module · Delirium and dementia, Q&A banks. Original text written for VIBHA School of Psychology. */
+import * as qa2 from "./neurocognitive-qa-2";
 export const qa = String.raw`
 ## 4.2 Q&A bank · Starting [core][starting]
 
@@ -77,6 +78,8 @@ Many people believe memory loss is a normal part of growing old, so they do not 
 3. **Give reasons to assess**: treatable causes (thyroid, B12, depression, medicines), medicines that help some symptoms, safety planning, support for carers, legal and financial planning.
 4. **Offer a clear next step**: a memory assessment at a nearby clinic.
 :::
+
+${qa2.starting}
 
 ## 4.3 Q&A bank · Beginner [core][beginner]
 :::qa Construct a table comparing delirium and dementia, and explain how you would apply it at the bedside. [beginner]
@@ -170,6 +173,8 @@ Describe the behaviour, Investigate causes, Create a plan with the family, and E
 ### Medicine
 Only if severe distress or danger persists after this: a short, low-dose trial with clear review and stopping plan, because antipsychotics raise stroke and death risk in dementia.
 :::
+
+${qa2.beginner}
 
 ## 4.4 Q&A bank · Advanced [core][advanced]
 :::qa Critically evaluate anti-amyloid antibodies for Alzheimer's disease. [advanced]
@@ -275,5 +280,7 @@ Target the risk factors with the largest population impact in India (low educati
 ### Evaluation
 Track risk factor prevalence, dementia incidence in long-term cohort studies, and equity across states, gender and rural or urban areas.
 :::
+
+${qa2.advanced}
 
 `;

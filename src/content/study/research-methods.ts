@@ -24,7 +24,7 @@ export const meta: ModuleMeta = {
   activities: [
     act.coach("assessment", "Coach: assessment", "Reliability, validity and measures you mix up."),
     act.coach("ethics", "Coach: ethics", "Consent, confidentiality and dilemmas."),
-    act.lesson("cs-1", "Case files: clinic morning", "Spot the research question hiding in each case."),
+    act.lesson("rm-1", "Quiz: research methods", "Variables, designs, sampling and validity."),
   ],
 };
 

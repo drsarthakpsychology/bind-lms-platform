@@ -1,4 +1,5 @@
 /* Module · Child and adolescent mental health, Q&A banks. Original text written for VIBHA School of Psychology. */
+import * as qa2 from "./child-qa-2";
 export const qa = String.raw`
 ## 4.2 Q&A bank · Starting [core][starting]
 
@@ -78,6 +79,8 @@ Find out whether this is anxiety, low mood, a problem at school, a problem at ho
 ### Then
 Most cases are anxiety-driven school refusal, which improves with a calm, planned, step-by-step return to school, with parents and teachers working together.
 :::
+
+${qa2.starting}
 
 ## 4.3 Q&A bank · Beginner [core][beginner]
 :::qa Work through the differential diagnosis of a nine-year-old referred for "attention problems". [beginner]
@@ -173,6 +176,8 @@ A calm, firm, step-by-step return agreed with the child, parents and school, wit
 ### When to add more
 If anxiety is severe or not improving, add structured CBT, and consider an SSRI (for example sertraline) for moderate to severe anxiety.
 :::
+
+${qa2.beginner}
 
 ## 4.4 Q&A bank · Advanced [core][advanced]
 :::qa Critically evaluate the claim that there is an "autism epidemic". [advanced]
@@ -289,5 +294,7 @@ A tiered, whole-school programme: universal promotion for all students, targeted
 ### Lessons from Indian trials
 Lay-counsellor programmes in Goa and Delhi schools showed that trained non-specialists can reduce psychosocial problems, but fidelity and supervision are critical.
 :::
+
+${qa2.advanced}
 
 `;
