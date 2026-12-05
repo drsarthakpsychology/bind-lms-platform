@@ -139,6 +139,8 @@ export type Palette = {
   onFieldMuted: string;
   /** A soft see-through patch on the field (the "now" pill, round buttons, a progress track). */
   fieldTint: string;
+  /** The field at full strength, for a full-screen flood that must stand apart from the layer (the OUT flood). `onField` text on it. */
+  fieldFlood: string;
   /** The soft white layer that rises over the field (same as `bg`). */
   layer: string;
   /** Stone: a surface resting on a layer (same as `card`). */
@@ -175,6 +177,8 @@ export type Palette = {
   line: string;
   shadow: string;
   danger: string;
+  /** Text and icons on a `danger` fill (the stop square on the record button): 4.5:1 or more. */
+  onDanger: string;
   alertBg: string;
   alertFg: string;
   successBg: string;
@@ -210,6 +214,8 @@ export type Palette = {
   /** A printed page (PDF, certificate preview): white in light, dimmed in dark so it does not glare. */
   paper: string;
   onPaper: string;
+  /** A quiet line on a printed page (a page count): 4.5:1 or more on `paper`. */
+  onPaperMuted: string;
   paperLine: string;
   /** Hand-drawn diagram palette (the web's --sk-* values). */
   sk: { ink: string; soft: string; paper: string; blue: string; lime: string; red: string; wash: string };
@@ -222,6 +228,7 @@ export const light: Palette = {
   // 90% white: 6.2:1 on the field and 4.75:1 on a field patch (the "now" pill's second line). 80% was 4.1:1 there.
   onFieldMuted: "rgba(255,255,255,0.9)",
   fieldTint: "rgba(255,255,255,0.14)",
+  fieldFlood: "#1d44d8",
   layer: "#fbfaf6",
   stone: "#efede6",
   lime: "#cdf24b",
@@ -252,6 +259,7 @@ export const light: Palette = {
   line: "#12131a",
   shadow: "#12131a",
   danger: "#c4271b",
+  onDanger: "#ffffff",
   alertBg: "#fdecea",
   alertFg: "#b42318",
   successBg: "#eaf6b8",
@@ -276,6 +284,7 @@ export const light: Palette = {
   warnFg: "#7a4a00",
   paper: "#ffffff",
   onPaper: "#111111",
+  onPaperMuted: "#4d4d4d",
   paperLine: "rgba(17,17,17,0.12)",
   sk: { ink: "#1a1a1a", soft: "#8a8a8a", paper: "#ffffff", blue: "#1d44d8", lime: "#cdf24b", red: "#c4271b", wash: "#e8edff" },
 };
@@ -286,6 +295,8 @@ export const dark: Palette = {
   onField: "#ffffff",
   onFieldMuted: "rgba(255,255,255,0.78)",
   fieldTint: "rgba(255,255,255,0.12)",
+  // Brighter than the dark field, so the flood reads as a colour on the dark layer. White on it 8.7:1.
+  fieldFlood: "#2b3fae",
   layer: "#13151d",
   stone: "#21242f",
   lime: "#cdf24b",
@@ -316,6 +327,8 @@ export const dark: Palette = {
   line: "#f2f3f7",
   shadow: "#000000",
   danger: "#ff6b5e",
+  // White on the dark theme's light red is 2.8:1; ink is 6.6:1.
+  onDanger: "#12131a",
   alertBg: "#3b1513",
   alertFg: "#ff9a90",
   successBg: "#27300d",
@@ -340,6 +353,7 @@ export const dark: Palette = {
   warnFg: "#f5c46b",
   paper: "#e6e6e6",
   onPaper: "#111111",
+  onPaperMuted: "#4d4d4d",
   paperLine: "rgba(17,17,17,0.14)",
   sk: { ink: "#f2f2f2", soft: "#8f8f8f", paper: "#161616", blue: "#8fa6ff", lime: "#cdf24b", red: "#ff7b6e", wash: "#1d2547" },
 };

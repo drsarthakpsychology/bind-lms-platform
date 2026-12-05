@@ -92,6 +92,11 @@
   --status-info-fg: #1d44d8;
   --status-alert-bg: #fdecea;
   --status-alert-fg: #b42318;
+  /* Status dots and thin marks (the word is always written beside them): 3:1 or more on card, canvas and the hover wash. */
+  --status-ok: #1f7a35; /* 5.4:1 on white */
+  --status-warn: #b25e00; /* 4.7:1 on white */
+  /* A lecture's "screen": ink in both themes, as the video player is. Lime on it 14.75:1. */
+  --screen: #111111;
 
   /* --- Radius --- */
   --radius: 0.875rem; /* 14px — cards/dialogs */
@@ -170,6 +175,8 @@
   --status-info-fg: #ffffff;
   --status-alert-bg: #3b1513;
   --status-alert-fg: #ff9a90;
+  --status-ok: #cdf24b; /* 13.9:1 on card */
+  --status-warn: #f0a43a; /* 8.5:1 on card */
 
   --chart-1: #cdf24b;
   --chart-2: #6f8cff;
@@ -220,6 +227,9 @@
   --color-status-info-fg: var(--status-info-fg);
   --color-status-alert-bg: var(--status-alert-bg);
   --color-status-alert-fg: var(--status-alert-fg);
+  --color-status-ok: var(--status-ok);
+  --color-status-warn: var(--status-warn);
+  --color-screen: var(--screen);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -935,6 +945,7 @@ html[data-cvd="on"] {
   --status-success-fg: #0b3a9e;
   --status-alert-bg: #fff0e0;
   --status-alert-fg: #9a3d00;
+  --status-ok: #0b3a9e;
   --destructive: #b54a00; /* white on it 4.9:1 */
   --destructive-foreground: #ffffff;
   --chart-5: #e69f00;
@@ -944,6 +955,7 @@ html[data-cvd="on"].dark {
   --status-success-fg: #9dbcff;
   --status-alert-bg: #3a2208;
   --status-alert-fg: #ffb366;
+  --status-ok: #9dbcff;
   --destructive: #ff9a3d;
   --destructive-foreground: #111111;
   --chart-5: #e69f00;

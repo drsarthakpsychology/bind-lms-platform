@@ -118,7 +118,7 @@ export function CourseLibrary({ model }: { model: OverviewModel }) {
                 onClick={() => setFilter(id)}
                 className={cn(
                   "inline-flex h-9 cursor-pointer items-center rounded-full border-2 border-foreground px-3.5 text-sm font-bold transition-[transform,translate,scale,box-shadow] duration-fast ease-snappy hover:-translate-y-px hover:hard-shadow-xs active:translate-y-px active:shadow-none",
-                  filter === id ? "bg-[#111111] text-primary dark:bg-white dark:text-[#111111]" : "bg-card",
+                  filter === id ? "bg-foreground text-primary dark:text-primary-foreground" : "bg-card",
                 )}
               >
                 {label}
@@ -136,7 +136,7 @@ export function CourseLibrary({ model }: { model: OverviewModel }) {
                   onClick={() => setCohort(c.id)}
                   className={cn(
                     "inline-flex h-9 cursor-pointer items-center rounded-full border-2 border-foreground px-3.5 text-sm font-bold transition-[transform,translate,scale,box-shadow] duration-fast ease-snappy hover:-translate-y-px hover:hard-shadow-xs active:translate-y-px active:shadow-none",
-                    cohort === c.id ? "bg-[#111111] text-primary dark:bg-white dark:text-[#111111]" : "bg-card",
+                    cohort === c.id ? "bg-foreground text-primary dark:text-primary-foreground" : "bg-card",
                   )}
                 >
                   {i === 0 && mine.length > 2 ? "All" : c.name}

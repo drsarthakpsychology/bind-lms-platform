@@ -32,14 +32,14 @@ export function LessonThumb({
           ? "border-dashed border-foreground/50 bg-muted text-muted-foreground"
           : state === "next"
             ? "border-foreground bg-brand text-primary"
-            : "border-foreground bg-[#111111] text-primary",
+            : "border-foreground bg-screen text-primary",
         !locked && "group-hover/thumb:-translate-x-0.5 group-hover/thumb:-translate-y-0.5 group-hover/thumb:hard-shadow-md",
         className,
       )}
     >
       {/* dot texture */}
       {!locked ? (
-        <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.13)_1.2px,transparent_1.3px)] [background-size:12px_12px]" />
+        <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(color-mix(in_oklab,var(--brand-foreground)_13%,transparent)_1.2px,transparent_1.3px)] [background-size:12px_12px]" />
       ) : null}
       <span className="absolute top-2 left-2.5 font-pix text-[0.55rem] uppercase tracking-wide opacity-90">
         Lecture{hero && num ? ` ${num}` : ""}

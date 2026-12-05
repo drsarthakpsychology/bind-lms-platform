@@ -643,10 +643,7 @@ export default async function LessonPage({
                     >
                       <span
                         aria-hidden
-                        className={
-                          "flex aspect-video w-20 shrink-0 items-center justify-center rounded-lg border-2 border-foreground font-pix text-sm " +
-                          (current ? "bg-[#111111] text-primary" : "bg-[#111111] text-primary")
-                        }
+                        className="flex aspect-video w-20 shrink-0 items-center justify-center rounded-lg border-2 border-foreground bg-screen font-pix text-sm text-primary"
                       >
                         {current ? <Play className="size-4 fill-current" /> : String(i + 1).padStart(2, "0")}
                       </span>

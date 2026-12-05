@@ -10,6 +10,9 @@
   opacity: 0;
   animation: in 320ms var(--ds-ease-out) 140ms forwards;
 }
+.bone.round {
+  border-radius: 999px;
+}
 .soft {
   opacity: 0;
   animation: inSoft 320ms var(--ds-ease-out) 140ms forwards;
@@ -47,6 +50,23 @@
   }
 }
 
+/* A soft panel behind a group of shapes (Home's Continue card): fades in with them. */
+.panel {
+  opacity: 0;
+  animation: in 320ms var(--ds-ease-out) 140ms forwards;
+}
+
+/* The second moment of a load: the same shapes are already on screen, so they are simply there. */
+.still .bone,
+.still .panel {
+  animation: none;
+  opacity: 1;
+}
+.still .soft {
+  animation: none;
+  opacity: 0.6;
+}
+
 @keyframes in {
   to {
     opacity: 1;
@@ -65,6 +85,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bone,
+  .panel,
   .screen {
     animation: none;
     opacity: 1;

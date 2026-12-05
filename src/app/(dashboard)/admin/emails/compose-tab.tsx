@@ -25,15 +25,25 @@ export type ComposeTemplate = {
   hint: string;
 };
 
+/**
+ * The sent email's own colours (the same values as the email shell in
+ * src/lib/email/templates.ts and rich-html.ts). An email cannot read the
+ * site's design tokens and is always light, so these are fixed on purpose and
+ * live only here: the blank email, the plain-text preview, and the paper
+ * behind the preview. Ink on paper is 16.6:1. They never style the admin
+ * screen itself.
+ */
+const EMAIL = { paper: "#FFF9F0", card: "#ffffff", ink: "#1a1a1a" } as const;
+
 /** The starting point for a fully custom (blank) email: a minimal shell the admin edits. */
 const BLANK_HTML = `<!DOCTYPE html>
 <html>
-<body style="margin:0;padding:0;background:#FFF9F0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFF9F0;"><tr><td align="center" style="padding:32px 16px;">
+<body style="margin:0;padding:0;background:${EMAIL.paper};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${EMAIL.paper};"><tr><td align="center" style="padding:32px 16px;">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
-    <tr><td style="background:#ffffff;border:2px solid #1a1a1a;border-radius:10px;padding:32px;">
-      <h1 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:#1a1a1a;">Write your email here</h1>
-      <p style="margin:0;font-size:15px;line-height:1.6;color:#1a1a1a;">Use inline styles for email-safe rendering.</p>
+    <tr><td style="background:${EMAIL.card};border:2px solid ${EMAIL.ink};border-radius:10px;padding:32px;">
+      <h1 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:${EMAIL.ink};">Write your email here</h1>
+      <p style="margin:0;font-size:15px;line-height:1.6;color:${EMAIL.ink};">Use inline styles for email-safe rendering.</p>
     </td></tr>
   </table>
 </td></tr></table>
@@ -114,7 +124,7 @@ export function ComposeTab({
     designed
       ? ""
       : mode === "text"
-      ? `<pre style="margin:0;padding:24px;font:15px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;white-space:pre-wrap;color:#1a1a1a;background:#fff">${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>`
+      ? `<pre style="margin:0;padding:24px;font:15px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;white-space:pre-wrap;color:${EMAIL.ink};background:${EMAIL.card}">${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>`
       : html,
   );
 
@@ -356,7 +366,7 @@ export function ComposeTab({
             <Eye className="size-3.5 text-muted-foreground" aria-hidden />
             Live preview
           </Label>
-          <div className="overflow-hidden rounded-md border-2 border-border bg-[#FFF9F0]">
+          <div className="overflow-hidden rounded-md border-2 border-border" style={{ backgroundColor: EMAIL.paper }}>
             <iframe
               title="Email preview"
               sandbox=""

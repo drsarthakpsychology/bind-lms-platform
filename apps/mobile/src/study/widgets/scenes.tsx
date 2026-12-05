@@ -155,9 +155,9 @@ export function JourneyWidget({ d }: { d: JourneyData }) {
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-function Spark({ t: tv, from, to, color }: { t: { value: number }; from: number; to: number; color: string }) {
+function Spark({ t: tv, from, to, color, line }: { t: { value: number }; from: number; to: number; color: string; line: string }) {
   const props = useAnimatedProps(() => ({ cx: from + (to - from) * tv.value, opacity: tv.value > 0 && tv.value < 1 ? 1 : 0.0001 }));
-  return <AnimatedCircle cy={88} r={7} fill={color} stroke="#111111" strokeWidth={1.6} animatedProps={props} />;
+  return <AnimatedCircle cy={88} r={7} fill={color} stroke={line} strokeWidth={1.6} animatedProps={props} />;
 }
 
 export function NeuronWidget({ d }: { d: NeuronData }) {
@@ -191,7 +191,7 @@ export function NeuronWidget({ d }: { d: NeuronData }) {
         {myelin ? [116, 160, 204, 248, 292].map((x) => <R key={x} k={`n-my${x}`} x={x} y={79} w={30} h={18} sw={1.6} fill={C.paper} fillStyle="solid" />) : null}
         <P k="n-term" d="M318 88 L344 68 M318 88 L350 88 M318 88 L344 110" sw={1.8} single />
         {[66, 88, 112].map((y) => <E key={y} k={`n-bout${y}`} cx={y === 88 ? 354 : 348} cy={y} w={11} h={11} sw={1.4} fill={C.lime} fillStyle="solid" />)}
-        <Spark t={tv} from={100} to={340} color={c.sk.lime} />
+        <Spark t={tv} from={100} to={340} color={c.sk.lime} line={c.sk.ink} />
         <Label x={10} y={20} size={14} bold={false}>
           {myelin ? "myelin: the signal jumps from gap to gap" : "no myelin: the signal creeps along"}
         </Label>

@@ -172,7 +172,7 @@ function MockPages({ title }: { title: string }) {
           {Array.from({ length: 9 }, (_, i) => (
             <View key={i} style={{ height: 8, width: `${[92, 80, 96, 70, 88, 60, 94, 76, 50][i]}%`, borderRadius: 4, backgroundColor: c.paperLine }} />
           ))}
-          <T v="caption" style={{ color: "#4d4d4d", marginTop: "auto" }}>
+          <T v="caption" style={{ color: c.onPaperMuted, marginTop: "auto" }}>
             Page {p} of 2 · sample
           </T>
         </View>

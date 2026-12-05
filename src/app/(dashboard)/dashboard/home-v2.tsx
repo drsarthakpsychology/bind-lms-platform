@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Hero, PageFrame, Row, RowList, Section } from "@/components/ds";
 import { SheetRow } from "@/components/ds/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
+import { HomeLoading } from "@/components/ds/loading";
 import type { QuestCard } from "@/lib/hints/server";
 import { QUEST_XP } from "@/lib/hints/quests";
 import type { ContinueStep, UpNextRow } from "./next-step";
@@ -174,26 +174,10 @@ export function HomeV2({ adminPreview, welcomeBack, dateLine, step, progress, al
   );
 }
 
-/** Home while it loads: the hero and three rows, in their real places. */
+/**
+ * Home while its data comes: the same shape the route's loading screen has
+ * just drawn (HomeLoading), held still so nothing blinks between the two.
+ */
 export function HomeV2Skeleton() {
-  return (
-    <div role="status" aria-label="Loading" className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-1 sm:px-0 md:gap-[var(--ds-section)]">
-      <Skeleton className="border-0 h-5 w-48" />
-      <div className="grid min-w-0 gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-12">
-        <div className="flex flex-col gap-4">
-          <Skeleton className="border-0 h-5 w-32" />
-          <Skeleton className="border-0 h-10 w-full max-w-md" />
-          <Skeleton className="border-0 h-10 w-2/3 max-w-sm" />
-          <Skeleton className="border-0 h-1.5 w-full rounded-full" />
-          <Skeleton className="border-0 h-[3.25rem] w-full rounded-[var(--ds-radius)] md:w-60" />
-        </div>
-        <div className="flex flex-col gap-3">
-          <Skeleton className="border-0 h-6 w-20" />
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="border-0 h-14 w-full" />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+  return <HomeLoading still />;
 }

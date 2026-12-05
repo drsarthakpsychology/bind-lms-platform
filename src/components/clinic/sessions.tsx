@@ -12,8 +12,8 @@ import { BATCH_LABEL, KIND_LABEL, STATUS_LABEL, STATUS_TONE, dayLong, dayShort, 
  */
 
 const DOT: Record<StatusTone, string> = {
-  ok: "bg-[#2f9e44] dark:bg-status-success-fg",
-  warn: "bg-[#e8910c]",
+  ok: "bg-status-ok",
+  warn: "bg-status-warn",
   alert: "bg-status-alert-fg",
   info: "bg-link",
   quiet: "bg-foreground/25",
