@@ -12,7 +12,7 @@ vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => db }));
 import { batchIdFor, sendNotifications } from "./send";
 import { inChunks } from "@/lib/leagues/jobs";
 
-vi.mock("@/lib/standing/board", () => ({ loadStanding: vi.fn() }));
+vi.mock("@/lib/standing/board", () => ({ loadStanding: vi.fn(), loadStandingFresh: vi.fn() }));
 vi.mock("@/lib/achievements/server", () => ({ awardEligibleBadges: vi.fn(), ensureBadgeCatalog: vi.fn() }));
 vi.mock("@/lib/achievements/merit", () => ({ issueMeritCertificate: vi.fn(), meritAchievement: vi.fn() }));
 

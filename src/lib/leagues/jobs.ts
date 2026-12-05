@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { addDays } from "@/lib/learn/engine";
 import { istToday } from "@/lib/practice/streaks";
-import { loadStanding } from "@/lib/standing/board";
+import { loadStandingFresh } from "@/lib/standing/board";
 import { batchIdFor, sendNotifications } from "@/lib/notify/send";
 import { awardEligibleBadges, ensureBadgeCatalog } from "@/lib/achievements/server";
 import { issueMeritCertificate, meritAchievement } from "@/lib/achievements/merit";
@@ -111,7 +111,7 @@ export async function runStandingJob(now: Date = new Date(), opts: { notify?: bo
 
   // 3. Percentiles (private) on all-time overall points.
   const by = new Map(students.map((s) => [s.id, s]));
-  const standing = await loadStanding().catch((e: unknown) => {
+  const standing = await loadStandingFresh().catch((e: unknown) => {
     errors.push(`standing: ${e instanceof Error ? e.message : String(e)}`);
     return { rows: [] as { userId: string; points: number }[] };
   });

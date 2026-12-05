@@ -47,7 +47,7 @@ async function signToken(keys: Keys, sub: string, email: string): Promise<string
 
 type Rows = Record<string, Record<string, unknown>[]>;
 
-export function installFakeSupabase(opts: { url: string; delayMs: number; user: { id: string; email: string }; rows: Rows }): Harness {
+export function installFakeSupabase(opts: { url: string; delayMs: number; user: { id: string; email: string }; rows: Rows; /** Answers for RPC calls by function name (default null). */ rpc?: Record<string, unknown> }): Harness {
   const real = globalThis.fetch;
   const hits: Hit[] = [];
   let user = opts.user;
@@ -73,7 +73,7 @@ export function installFakeSupabase(opts: { url: string; delayMs: number; user: 
     if (u.pathname === "/auth/v1/.well-known/jwks.json") return Response.json((await keys).jwks);
     if (u.pathname.startsWith("/auth/")) return Response.json({});
     if (u.pathname.startsWith("/storage/")) return Response.json({ signedURL: "/object/sign/x?token=t", signedUrl: `${opts.url}/x` });
-    if (u.pathname.startsWith("/rest/v1/rpc/")) return Response.json(null);
+    if (u.pathname.startsWith("/rest/v1/rpc/")) return Response.json(opts.rpc?.[u.pathname.slice("/rest/v1/rpc/".length)] ?? null);
 
     let rows = opts.rows[table] ?? [];
     // eq filters on the columns the guard reads (id, user_id), so the profile and phone rows match.

@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/server";
-import { rateLimitResult } from "@/lib/rate-limit";
+import { rateLimitFast } from "@/lib/rate-limit-fast";
 import { clampToNow, trimOverlap } from "@/lib/analytics/visit-slice";
 
 export const runtime = "nodejs";
@@ -28,6 +28,10 @@ const done = () => new NextResponse(null, { status: 204 });
  * Honest hours: rate limited per student, a slice cannot end in the future,
  * and time already stored (another tab, a replay) is trimmed off, so the
  * same minute never counts twice.
+ *
+ * Speed: the rate limit is this server's own counter (as /api/save), and the
+ * overlap check and the insert run after the reply (the reply is the same
+ * empty 204 either way), so the ping waits only for the sign-in check.
  */
 export async function POST(req: Request) {
   const session = await getSession();
@@ -51,31 +55,47 @@ export async function POST(req: Request) {
   if (entered > now + 60_000 || entered < now - 86400000) return new NextResponse(null, { status: 400 });
 
   const userId = session.profile.id;
-  if ((await rateLimitResult(`visit:${userId}`, SLICES_PER_MINUTE)) === "limited") return new NextResponse(null, { status: 429 });
+  if (!rateLimitFast(`visit:${userId}`, SLICES_PER_MINUTE)) return new NextResponse(null, { status: 429 });
 
-  let slice = clampToNow({ enteredMs: entered, seconds }, now);
+  const slice = clampToNow({ enteredMs: entered, seconds }, now);
   if (!slice) return done();
 
+  later(() => storeSlice(userId, path, slice));
+  return done();
+}
+
+/** Run after the reply has gone out (else in the background). */
+function later(task: () => Promise<unknown>) {
+  try {
+    after(task);
+  } catch {
+    void task().catch(() => {});
+  }
+}
+
+/** Trim off time already stored (another tab, a replay), then store the rest. */
+async function storeSlice(userId: string, path: string, first: { enteredMs: number; seconds: number }): Promise<void> {
+  let slice: ReturnType<typeof trimOverlap> = first;
   try {
     const db = createAdminClient();
-    const startIso = new Date(slice.enteredMs).toISOString();
-    const endIso = new Date(slice.enteredMs + slice.seconds * 1000).toISOString();
+    const startIso = new Date(first.enteredMs).toISOString();
+    const endIso = new Date(first.enteredMs + first.seconds * 1000).toISOString();
     const { data: overlaps, error: readErr } = await db
       .from("page_visits")
       .select("left_at")
       .eq("user_id", userId)
       .lt("entered_at", endIso)
       // A stored slice is at most 30 minutes long, so this bounds the index scan.
-      .gte("entered_at", new Date(slice.enteredMs - 1800_000).toISOString())
+      .gte("entered_at", new Date(first.enteredMs - 1800_000).toISOString())
       .gt("left_at", startIso)
       .order("left_at", { ascending: false })
       .limit(1);
     if (readErr) {
       console.error("visit overlap read:", readErr.message);
-      return done();
+      return;
     }
-    slice = trimOverlap(slice, (overlaps ?? []).map((r: { left_at: string | null }) => (r.left_at ? Date.parse(r.left_at) : 0)));
-    if (!slice) return done();
+    slice = trimOverlap(first, (overlaps ?? []).map((r: { left_at: string | null }) => (r.left_at ? Date.parse(r.left_at) : 0)));
+    if (!slice) return;
 
     const { error } = await db.from("page_visits").insert({
       user_id: userId,
@@ -88,5 +108,4 @@ export async function POST(req: Request) {
   } catch (e) {
     console.error("visit:", e instanceof Error ? e.message : e);
   }
-  return done();
 }

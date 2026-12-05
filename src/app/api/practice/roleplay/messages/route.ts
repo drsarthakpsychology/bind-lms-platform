@@ -25,15 +25,13 @@ export async function GET(req: Request) {
   const parsed = getSchema.safeParse({ sessionId: url.searchParams.get("sessionId") });
   if (!parsed.success) return NextResponse.json({ error: "invalid body" }, { status: 400 });
 
-  const allowed = await rateLimit(`roleplay:list:${user.id}`, 60);
+  // The rate limit and the read run together; an over-limit poll still gets only the 429.
+  const [allowed, { data: messages, error }] = await Promise.all([
+    rateLimit(`roleplay:list:${user.id}`, 60),
+    supabase.from("pair_messages").select("id, sender_id, content, created_at").eq("session_id", parsed.data.sessionId).order("created_at", { ascending: true }).limit(200),
+  ]);
   if (!allowed) return NextResponse.json({ error: "slow down" }, { status: 429 });
 
-  const { data: messages, error } = await supabase
-    .from("pair_messages")
-    .select("id, sender_id, content, created_at")
-    .eq("session_id", parsed.data.sessionId)
-    .order("created_at", { ascending: true })
-    .limit(200);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   return NextResponse.json({ messages: messages ?? [] });

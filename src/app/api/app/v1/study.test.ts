@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
   push: vi.fn(),
 }));
 
+const nextRowRef = vi.hoisted(() => ({ fn: null as unknown as (...a: unknown[]) => unknown }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
 vi.mock("@/lib/supabase/server", async () => (await import("@/lib/app-api/test-guard")).supabaseMock());
@@ -22,7 +23,11 @@ vi.mock("@/lib/access/blocks", async () => (await import("@/lib/app-api/test-gua
 vi.mock("@/lib/rate-limit", async () => (await import("@/lib/app-api/test-guard")).rateMock());
 vi.mock("@/lib/rate-limit-fast", async () => (await import("@/lib/app-api/test-guard")).fastRateMock());
 vi.mock("@/app/(dashboard)/study/actions", () => ({ loadLearnState: h.load, saveLearnState: h.save, submitModuleTest: h.submit }));
+vi.mock("@/lib/learn/save-state", () => ({ writeLearnState: (s: unknown) => h.save(s) }));
 vi.mock("@/lib/history/server", () => ({
+  isWholeBook: (b: { ready: boolean }) => b.ready,
+  plannedRows: (had: Map<string, unknown>, answers: { item: string; correct: boolean | null }[], now = new Date()) =>
+    answers.map((a) => nextRowRef.fn(had.get(a.item), a.item, a.correct, now.getTime())),
   loadHistory: async () => ({ ready: true, map: h.history }),
   recordHistory: async (_u: string, tool: string, answers: { item: string; correct: boolean | null }[]) => {
     h.recorded.push({ tool, answers });
@@ -33,6 +38,7 @@ vi.mock("@/lib/history/server", () => ({
 vi.mock("@/lib/study/marks-actions", () => ({ pullMarks: h.pull, pushMarks: h.push }));
 
 import { clearDeviceCache } from "@/lib/app-api/devices";
+import { nextRow } from "@/lib/history/order";
 import { normalise } from "@/lib/learn/engine";
 import { MODULES } from "@/lib/study";
 import { checkpointQuestions, checkpoints } from "@/lib/study/checkpoints";
@@ -53,6 +59,8 @@ import { GET as figure } from "./study/figures/[figureId]/route";
 
 const m = MODULES.find((x) => testSection(x) && checkpoints(x).some((cp) => checkpointQuestions(x, cp).mcq.length > 1))!;
 const cp = checkpoints(m).find((c) => checkpointQuestions(m, c).mcq.length > 1)!;
+
+nextRowRef.fn = nextRow as unknown as (...a: unknown[]) => unknown;
 
 beforeEach(() => {
   resetGuard();
@@ -155,6 +163,29 @@ describe("checkpoints (graded on the server)", () => {
     expect(a.data.state.study.tests[cp.key]).toMatchObject({ best: 1, total: qs.length });
   });
 
+  it("saves the answers and the score together and answers the saved state without reading it again", async () => {
+    const qs = checkpointQuestions(m, cp).mcq;
+    h.save.mockImplementation(async (s: unknown) => ((h.state = s), { ok: true, clamped: false, state: s }));
+    const picks = Object.fromEntries(qs.map((q) => [mcqKey(cp.key, q), q.answer]));
+    const a = await read(await answers(appReq(`/study/modules/${m.id}/checkpoints/${cp.n}/answers`, { body: { picks } }), params({ moduleId: m.id, n: String(cp.n) })));
+    expect(a.status).toBe(200);
+    expect(a.data).toMatchObject({ right: qs.length, asked: qs.length, known: { right: qs.length, total: qs.length } });
+    // Saved data: every answer in the history, the score in the progress.
+    expect(h.recorded).toEqual([{ tool: "study-check", answers: qs.map((q) => ({ item: mcqKey(cp.key, q), correct: true })) }]);
+    expect((h.state as { study: { tests: Record<string, unknown> } }).study.tests[cp.key]).toMatchObject({ best: qs.length, total: qs.length });
+    // The reply's state is the saved one, and progress was read once (before grading).
+    expect(a.data.state).toEqual(JSON.parse(JSON.stringify(h.state)));
+    expect(a.data.saved).toBeUndefined();
+    expect(h.load).toHaveBeenCalledTimes(1);
+  });
+
+  it("answers 404 for an unknown checkpoint without saving anything", async () => {
+    const a = await read(await answers(appReq(`/study/modules/${m.id}/checkpoints/999/answers`, { body: { picks: {} } }), params({ moduleId: m.id, n: "999" })));
+    expect(a.status).toBe(404);
+    expect(h.save).not.toHaveBeenCalled();
+    expect(h.recorded).toEqual([]);
+  });
+
   it("refuses picks that are not numbers", async () => {
     const a = await read(await answers(appReq(`/study/modules/${m.id}/checkpoints/${cp.n}/answers`, { body: { picks: { x: "1" } } }), params({ moduleId: m.id, n: String(cp.n) })));
     expect(a.status).toBe(400);
@@ -175,6 +206,20 @@ describe("module test", () => {
     expect(r.data).toMatchObject({ right: 1, total: mcq.length, best: 1, tries: 1 });
     expect(r.data.review).toHaveLength(mcq.length);
     expect(h.recorded[0].tool).toBe("module-test");
+  });
+
+  it("adds the points through the clamped save and answers the saved state without reading it again", async () => {
+    const mcq = splitSection(testSection(m)!).mcq;
+    h.submit.mockResolvedValue({ ok: true, right: mcq.length, total: mcq.length });
+    h.save.mockImplementation(async (s: unknown) => ((h.state = s), { ok: true, clamped: false, state: s }));
+    const picks = Object.fromEntries(mcq.map((q) => [mcqKey(m.id, q), q.answer]));
+    const r = await read(await test(appReq(`/study/modules/${m.id}/test`, { body: { picks } }), params({ moduleId: m.id })));
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ right: mcq.length, total: mcq.length });
+    expect(h.save).toHaveBeenCalledTimes(1);
+    expect(r.data.state).toEqual(JSON.parse(JSON.stringify(h.state)));
+    expect(h.load).toHaveBeenCalledTimes(1);
+    expect(h.recorded).toEqual([{ tool: "module-test", answers: mcq.map((q) => ({ item: mcqKey(m.id, q), correct: true })) }]);
   });
 
   it("answers server_error when grading fails, and 404 for a module without a test", async () => {

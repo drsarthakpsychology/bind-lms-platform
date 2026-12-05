@@ -18,13 +18,21 @@ export const POST = appRoute<{ game: string; action: string }>({ auth: "bearer" 
   const game = Object.hasOwn(PLAY, params.game) ? PLAY[params.game] : undefined;
   const action = game && Object.hasOwn(game.actions, params.action) ? game.actions[params.action] : undefined;
   if (!game || !action) throw new ApiFail("not_found");
-  // This game's own gate (scope, switched-off sections, flags), as its website page.
-  const gate = await evaluate(user.profile, [game.gate]);
+  // This game's own gate (scope, switched-off sections, flags), as its website
+  // page. It loads while the body is read and the rate limit counts; its
+  // refusal still answers first, as before.
+  const gateP = evaluate(user.profile, [game.gate]);
+  const ready = (async () => {
+    const { args } = await body(schema, 128_000);
+    if (args.length > action.args) throw new ApiFail("bad_request", undefined, { fields: ["args"] });
+    if (action.write) await limitWrite(`app:play:${user.profile.id}`, 240);
+    return args;
+  })();
+  ready.catch(() => undefined);
+  const gate = await gateP;
   if (!gate.ok) throw new ApiFail(gate.reason === "account_blocked" ? "account_blocked" : gate.reason);
-  const { args } = await body(schema, 128_000);
-  if (args.length > action.args) throw new ApiFail("bad_request", undefined, { fields: ["args"] });
-  if (action.write) await limitWrite(`app:play:${user.profile.id}`, 240);
-  else limitFast(`app:playread:${user.profile.id}`, 240);
+  const args = await ready;
+  if (!action.write) limitFast(`app:playread:${user.profile.id}`, 240);
   const data = await (action.run as (...a: unknown[]) => Promise<unknown>)(...args);
   const failed = playFailure(data);
   // A round that can no longer be answered says so (details.ended), so the app can offer a new one.

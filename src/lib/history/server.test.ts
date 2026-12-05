@@ -25,7 +25,7 @@ vi.mock("@/lib/supabase/server", () => ({
   },
 }));
 
-import { loadHistory, order, record, recordHistory } from "./server";
+import { isWholeBook, loadHistory, order, plannedRows, record, recordHistory } from "./server";
 import { seededRng } from "./order";
 
 beforeEach(() => {
@@ -64,6 +64,21 @@ describe("answer history server", () => {
     expect(await recordHistory("u1", "rx", [{ item: "a", correct: false }, { item: "a", correct: true }, { item: "", correct: true }])).toBe(true);
     expect(state.upserts).toHaveLength(1);
     expect(state.upserts[0]).toMatchObject({ user_id: "u1", tool: "rx", item: "a", seen_count: 4, last_correct: true });
+  });
+
+  it("a whole history passed in gives the same rows without reading again; plannedRows matches what is written", async () => {
+    const now = new Date("2026-11-08T10:00:00Z");
+    state.rows = [{ item: "a", seen_count: 3, last_correct: false, last_seen_at: "2026-11-07T10:00:00Z", next_due: null }];
+    const answers = [{ item: "a", correct: true }, { item: "b", correct: false }];
+    expect(await recordHistory("u1", "rx", answers, now)).toBe(true);
+    const plain = state.upserts.splice(0);
+    const book = await loadHistory("u1", "rx");
+    state.rows = []; // a fresh read would now see nothing, so equal rows prove the passed history was used
+    expect(await recordHistory("u1", "rx", answers, now, { had: book })).toBe(true);
+    expect(state.upserts).toEqual(plain);
+    expect(plannedRows(book.map, answers, now).map((r) => r.seen)).toEqual([4, 1]);
+    // A cut-off or failed read is not trusted: recordHistory reads for itself.
+    expect(isWholeBook({ ready: false, map: new Map() })).toBe(false);
   });
 
   it("ignores unknown tools", async () => {
