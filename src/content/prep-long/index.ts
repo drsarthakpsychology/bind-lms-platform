@@ -49,6 +49,7 @@ import { LEARNING_MOTIVATION_EMOTION_L02 } from "./learning-motivation-emotion-l
 import { LEARNING_MOTIVATION_EMOTION_L03 } from "./learning-motivation-emotion-l03";
 import { LEARNING_MOTIVATION_EMOTION_L04 } from "./learning-motivation-emotion-l04";
 import { LEARNING_MOTIVATION_EMOTION_L05 } from "./learning-motivation-emotion-l05";
+import { ORGANISATIONAL_L01 } from "./organisational-l01";
 import { PERCEPTION_ATTENTION_L01 } from "./perception-attention-l01";
 import { PERCEPTION_ATTENTION_L02 } from "./perception-attention-l02";
 import { PERCEPTION_ATTENTION_L03 } from "./perception-attention-l03";
@@ -147,6 +148,7 @@ export const LONG_QA: LongQA[] = [
   ...LEARNING_MOTIVATION_EMOTION_L03,
   ...LEARNING_MOTIVATION_EMOTION_L04,
   ...LEARNING_MOTIVATION_EMOTION_L05,
+  ...ORGANISATIONAL_L01,
   ...PERCEPTION_ATTENTION_L01,
   ...PERCEPTION_ATTENTION_L02,
   ...PERCEPTION_ATTENTION_L03,
