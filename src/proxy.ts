@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { DB_TIMEOUT_MS, fetchWithTimeout } from "@/lib/supabase/timeout-fetch";
 import { decideHost } from "@/lib/seo/canonical-host";
+import { verifyClaims } from "@/lib/auth/claims";
 
 /**
  * Next.js 16 renamed `middleware.ts` to `proxy.ts` and narrowed its job to a
@@ -101,9 +102,14 @@ async function route(request: NextRequest): Promise<NextResponse> {
     });
   }
 
-  // The mobile app's API (bearer token, no cookies): nothing to refresh here,
-  // its routes check the token themselves (src/lib/app-api/guard.ts).
-  if (pathname.startsWith("/api/app/")) return NextResponse.next({ request });
+  // No sign-in work here for API routes and Server Action posts. The app's API
+  // (bearer token, no cookies) checks its token in src/lib/app-api/guard.ts.
+  // Every other API route and every Server Action makes its Supabase client
+  // with createClient() (src/lib/supabase/server.ts), which can write cookies
+  // there, so a sign-in that has run out is renewed inside the handler itself,
+  // and each handler checks the account with getSession(). Page views (and
+  // their prefetches) still renew here: Server Components cannot write cookies.
+  if (skipsAuth(pathname, request.headers, request.method)) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });
 
@@ -140,12 +146,14 @@ async function route(request: NextRequest): Promise<NextResponse> {
     },
   );
 
-  // Refreshes the auth token if it's expired. Required — Server Components
+  // Refreshes the auth token if it's expired. Required: Server Components
   // can't write cookies themselves, so this is the only place a stale
-  // session gets renewed before it reaches a page.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // session gets renewed before it reaches a page. getClaims() renews the
+  // session first when it has run out (one call to Supabase Auth, about once
+  // an hour), then checks the token here with the project's public keys, with
+  // no network call. It used to be getUser(), a network call on every request.
+  const { claims } = await verifyClaims(supabase.auth);
+  const user = claims ? { id: claims.sub } : null;
 
   const isProtectedPath =
     request.nextUrl.pathname.startsWith("/dashboard") ||
@@ -158,6 +166,16 @@ async function route(request: NextRequest): Promise<NextResponse> {
   }
 
   return response;
+}
+
+/**
+ * Requests the proxy passes straight through without touching the sign-in:
+ * every /api route and every Server Action post (Next.js marks those with the
+ * Next-Action header). Their handlers renew and check the sign-in themselves.
+ */
+export function skipsAuth(pathname: string, headers: Headers, method = "POST"): boolean {
+  if (pathname === "/api" || pathname.startsWith("/api/")) return true;
+  return method === "POST" && headers.has("next-action");
 }
 
 export const config = {

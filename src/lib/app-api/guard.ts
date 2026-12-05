@@ -11,6 +11,7 @@ import { loadMyBlocks } from "@/lib/access/blocks";
 import { readFlags } from "@/lib/flags";
 import { gatesNeedFlags } from "@/lib/auth/api-gate";
 import { accountProblem, authFailureCode, bearerToken, jwtExpired, jwtSubject } from "./guard-rules";
+import { userFromClaims, verifyClaims } from "@/lib/auth/claims";
 
 export type { ApiGate } from "@/lib/auth/api-guard";
 
@@ -104,14 +105,20 @@ export async function requireAppUser(req: Request, gates: ApiGate | readonly Api
   const platform = platformOf(req);
   const list = Array.isArray(gates) ? (gates as readonly ApiGate[]) : [gates as ApiGate];
 
-  // One round trip instead of four: the token check (Supabase Auth), the
-  // profile row, this phone's row and the switched-off sections all start at
-  // once, keyed by the id the token names. Every answer below is still taken
-  // in the old order, and only once Auth has confirmed that same id: a token
-  // whose id does not match is refused, and the phone check writes nothing
-  // until the account has passed (see checkDevice).
+  // The token check is local: getClaims() checks the signature with the
+  // project's public keys (kept in memory for ten minutes), the expiry, and
+  // here the audience. No call to Supabase Auth per request (it was getUser(),
+  // one network call each time). A sign-in ended early is still refused: the
+  // app's sign-out turns this phone off (device_replaced below), and a removed
+  // account is blocked in profiles.
+  //
+  // The profile row, this phone's row and the switched-off sections start at
+  // the same time, keyed by the id the token names. Every answer below is
+  // still taken in the old order, and only once the token is verified for
+  // that same id; the phone check writes nothing until the account has passed
+  // (see checkDevice).
   const sub = jwtSubject(token);
-  const userP = createStatelessAuthClient().auth.getUser(token);
+  const userP = verifyClaims(createStatelessAuthClient().auth, token);
   const profileP = sub ? loadProfileRow(sub) : null;
   const blocksP = sub && list.length ? loadMyBlocks(sub) : null;
   if (list.length && gatesNeedFlags(list)) void readFlags().catch(() => undefined);
@@ -128,11 +135,12 @@ export async function requireAppUser(req: Request, gates: ApiGate | readonly Api
   for (const p of [profileP, blocksP, deviceP]) p?.catch(() => undefined);
 
   try {
-    const { data, error } = await userP;
-    const user = data?.user;
-    if (error || !user) {
-      throw new ApiFail(authFailureCode(error));
+    const { claims, error } = await userP;
+    if (!claims) {
+      // A token for someone else (wrong audience, no user id) is a plain refusal.
+      throw new ApiFail(error ? authFailureCode(error as Parameters<typeof authFailureCode>[0]) : "unauthenticated");
     }
+    const user = userFromClaims(claims);
     const sameId = sub !== null && user.id === sub;
     const loaded = await (sameId && profileP ? profileP : loadProfileRow(user.id));
     // Auth user without a profile row: fail closed, as the website does.
@@ -155,7 +163,7 @@ export async function requireAppUser(req: Request, gates: ApiGate | readonly Api
 
     const context: AppRequestContext = {
       accessToken: token,
-      user: user as unknown as AppRequestContext["user"],
+      user,
       session: { status: "ok", profile },
       profile,
       deviceId,

@@ -1,4 +1,5 @@
 import { readFlags } from "@/lib/flags";
+import { requireSession } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { computePracticeStates, type SurfaceState } from "@/lib/practice/practice-state";
 import { lastPracticePlace } from "@/lib/practice/resume";
@@ -19,7 +20,8 @@ import { uiV2 } from "@/lib/ui/v2-server";
  */
 export default async function PracticeHubPage() {
   const supabase = await createClient();
-  const [flags, { data: { user } }] = await Promise.all([readFlags(), supabase.auth.getUser()]);
+  // The signed-in profile getSession already read for this request (no extra sign-in check).
+  const [flags, user] = await Promise.all([readFlags(), requireSession()]);
 
   const [states, blocked] = user
     ? await Promise.all([computePracticeStates(supabase, user.id), loadMyBlocks(user.id)])

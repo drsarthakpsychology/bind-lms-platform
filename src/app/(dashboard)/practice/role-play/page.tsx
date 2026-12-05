@@ -1,6 +1,7 @@
 import { GameFrame } from "@/components/play/game-frame";
 import { uiV2 } from "@/lib/ui/v2-server";
 import { ToolHeader } from "@/components/help/tool-header";
+import { requireSession } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { analyzeWeakSpots, type WeakSpot } from "@/lib/practice/weak-spots";
@@ -23,9 +24,8 @@ export default async function RolePlayPage(props: {
   await requireFeature("peer_roleplay");
   const sp = await props.searchParams;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // The signed-in profile getSession already read for this request (no extra sign-in check).
+  const user = await requireSession();
   if (!user) return null;
 
   // Load this student's active + recent sessions.

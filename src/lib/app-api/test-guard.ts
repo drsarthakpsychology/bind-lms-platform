@@ -46,11 +46,24 @@ export function supabaseMock() {
   return { createAdminClient: client, createClient: async () => client() };
 }
 
+/**
+ * What getClaims() answers for a token in `users`: the claims of a verified
+ * signed-in user's token. Any other token is refused the way auth-js refuses
+ * a bad signature. Shared with tests that mock the stateless client inline.
+ */
+export function claimsFor(users: Record<string, { id: string; email: string }>, t: string, authDown = false) {
+  if (authDown) return { data: null, error: { name: "AuthRetryableFetchError", status: 0, message: "fetch failed" } };
+  const u = users[t];
+  if (!u) return { data: null, error: { name: "AuthInvalidJwtError", status: 400, message: "Invalid JWT signature" } };
+  const exp = Math.floor(Date.now() / 1000) + 3600;
+  return { data: { claims: { sub: u.id, email: u.email, aud: "authenticated", role: "authenticated", exp }, header: {}, signature: new Uint8Array() }, error: null };
+}
+
 export function statelessMock() {
   return {
     createStatelessAuthClient: () => ({
       auth: {
-        getUser: async (t: string) => (G.authDown ? { data: { user: null }, error: { name: "AuthRetryableFetchError", status: 0, message: "fetch failed" } } : G.users[t] ? { data: { user: G.users[t] }, error: null } : { data: { user: null }, error: { message: "invalid JWT" } }),
+        getClaims: async (t: string) => claimsFor(G.users, t, G.authDown),
       },
     }),
   };

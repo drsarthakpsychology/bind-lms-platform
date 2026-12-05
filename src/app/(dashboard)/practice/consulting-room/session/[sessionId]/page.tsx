@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireSession } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { provisionalKeys } from "@/lib/practice/rubric";
 import { SimSessionView } from "./session-view";
@@ -27,10 +27,8 @@ export default async function SimSessionPage({
   if (!/^[0-9a-f-]{36}$/i.test(sessionId)) {
     notFound();
   }
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // The signed-in profile getSession already read for this request (no extra sign-in check).
+  const user = await requireSession();
   if (!user) notFound();
 
   const admin = createAdminClient();

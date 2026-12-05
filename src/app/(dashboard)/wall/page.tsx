@@ -14,9 +14,8 @@ export const dynamic = "force-dynamic";
  */
 export default async function WallPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // The signed-in profile getSession already read for this request (no extra sign-in check).
+  const user = await requireSession();
   if (!user) return null;
 
   const { data: profile } = await supabase

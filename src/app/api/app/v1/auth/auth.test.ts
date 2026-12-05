@@ -24,7 +24,7 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("@/lib/app-api/supabase", () => ({
   createStatelessAuthClient: () => ({
     auth: {
-      getUser: async (t: string) => (h.users[t] ? { data: { user: h.users[t] }, error: null } : { data: { user: null }, error: { message: "invalid JWT" } }),
+      getClaims: async (t: string) => (await import("@/lib/app-api/test-guard")).claimsFor(h.users, t),
       signInWithPassword: h.signIn,
       refreshSession: h.refresh,
     },

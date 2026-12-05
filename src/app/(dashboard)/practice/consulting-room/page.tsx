@@ -1,6 +1,7 @@
 import { GameFrame } from "@/components/play/game-frame";
 import { uiV2 } from "@/lib/ui/v2-server";
 import { Row, RowList } from "@/components/ds";
+import { requireSession } from "@/lib/auth/guards";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 
 import { CasePicker, ConsultingRoomHeader } from "./case-picker";
@@ -31,9 +32,8 @@ export default async function ConsultingRoomPage() {
     .order("created_at", { ascending: true });
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // The signed-in profile getSession already read for this request (no extra sign-in check).
+  const user = await requireSession();
 
   // Per-case session state for this student: any active session → in
   // progress; else the best completed debrief score.

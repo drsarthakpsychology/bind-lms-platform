@@ -71,7 +71,7 @@ export default async function LessonPage({
 
   // Everything this page reads up front, at the same time (access, cohorts and
   // flags used to wait for the lesson reads to finish first).
-  const [{ data: lesson }, { data: course }, { data: courseLessonsAll }, { data: userData }, { data: assignment }, { data: materialsAll }, { data: progress }, access, myCohortsAll, flags] =
+  const [{ data: lesson }, { data: course }, { data: courseLessonsAll }, { data: assignment }, { data: materialsAll }, { data: progress }, access, myCohortsAll, flags] =
     await Promise.all([
       supabase
         .from("lessons")
@@ -84,7 +84,6 @@ export default async function LessonPage({
         .select("id, title, order_index, video_storage_path, week")
         .eq("course_id", courseId)
         .order("order_index", { ascending: true }),
-      supabase.auth.getUser(),
       supabase
         .from("assignments")
         .select(
@@ -178,8 +177,9 @@ export default async function LessonPage({
 
   const hdrs = await headers();
   const ip = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  const user = userData?.user;
-  const watermarkLabel = `${user?.email ?? "unknown"} · ${user?.id.slice(0, 8) ?? "unknown"} · ${ip}`;
+  // From the profile getSession already read (the same id and email as the
+  // sign-in), not a second call to Supabase Auth.
+  const watermarkLabel = `${profile.email ?? "unknown"} · ${profile.id.slice(0, 8)} · ${ip}`;
 
   const completedIds = new Set(
     (progress ?? []).filter((p) => p.is_completed).map((p) => p.lesson_id),

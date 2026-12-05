@@ -1,4 +1,5 @@
 import "server-only";
+import { requireSession } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { analyzeWeakSpots, generateDrill } from "@/lib/practice/weak-spots";
 import { loadHistory } from "@/lib/history/server";
@@ -12,9 +13,8 @@ import { readFlags, type FeatureKey } from "@/lib/flags";
  */
 export async function loadWeakSpots() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // The signed-in profile getSession already read for this request (no extra sign-in check).
+  const user = await requireSession();
   if (!user) return null;
 
   const { data: scores } = await supabase

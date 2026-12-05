@@ -20,12 +20,13 @@ vi.mock("next/headers", () => ({
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn, revalidatePath: () => undefined, revalidateTag: () => undefined, updateTag: () => undefined }));
 
 import { installFakeSupabase, type Harness } from "@/lib/app-api/perf-harness";
-import { ADMIN_ID, DEVICE, STUDENT_ID, profileRow, token } from "@/lib/app-api/test-kit";
+import { ADMIN_ID, DEVICE, STUDENT_ID, profileRow } from "@/lib/app-api/test-kit";
 
 const URL_ = "http://sb.perf.test";
 const DELAY = 15;
-const STUDENT = token("perf-student", false, STUDENT_ID);
-const ADMIN = token("perf-admin", false, ADMIN_ID);
+// Real signed tokens, made in beforeAll (the guard checks the signature locally).
+let STUDENT = "";
+let ADMIN = "";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Mod = { GET: (req: Request, ctx: any) => Promise<Response> };
@@ -56,7 +57,7 @@ let h: Harness;
 type Row = { name: string; status: number; loadMs: number; firstMs: number; warmMs: number; q: number; d: number; bytes: number; etag304: boolean };
 const results: Row[] = [];
 
-beforeAll(() => {
+beforeAll(async () => {
   process.env.NEXT_PUBLIC_SUPABASE_URL = URL_;
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "service";
@@ -71,6 +72,8 @@ beforeAll(() => {
       feature_flags: ["learn", "osce", "ethics", "mse", "formulation"].map((key) => ({ key, status: "unlocked" })),
     },
   });
+  STUDENT = await h.token(STUDENT_ID, "asha@example.com");
+  ADMIN = await h.token(ADMIN_ID, "owner@example.com");
 });
 
 afterAll(() => {
