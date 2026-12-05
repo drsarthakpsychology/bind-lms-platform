@@ -45,7 +45,7 @@
 import { addDays, daysBetween, dueItems, labRechecksDue, studyKey, testDays, type LearnState } from "@/lib/learn/engine";
 import { topConfusions } from "@/lib/learn/adaptive";
 import { DOMAINS, conceptById, type Domain } from "@/lib/learn/concepts";
-import { labEntry } from "@/lib/lab/entries";
+import { labEntryLight } from "@/lib/lab/entry-light";
 import { RETEST_GAPS } from "@/lib/study/plan";
 import type { StudyModule } from "@/lib/study/types";
 
@@ -285,10 +285,10 @@ function coachItems(state: LearnState, today: string): ReviseItem[] {
   return out;
 }
 
-function labItems(state: LearnState, today: string): { now: ReviseItem[]; soon: LaterItem[] } {
+function labItems(state: LearnState, today: string, caseTitles: Record<string, string>): { now: ReviseItem[]; soon: LaterItem[] } {
   const now: ReviseItem[] = labRechecksDue(state, today).map((id) => {
     const r = state.lab[id];
-    const entry = labEntry(id);
+    const entry = labEntryLight(id, caseTitles);
     const title = entry?.title ?? id;
     return {
       id: `lab:${id}`,
@@ -308,9 +308,9 @@ function labItems(state: LearnState, today: string): { now: ReviseItem[]; soon: 
       id: `lab:${id}`,
       kind: "lab" as const,
       topic: "lab",
-      title: `Re-check: ${labEntry(id)?.title ?? id}`,
+      title: `Re-check: ${labEntryLight(id, caseTitles)?.title ?? id}`,
       why: "Lab check questions come back.",
-      href: labEntry(id)?.href ?? `/games/lab`,
+      href: labEntryLight(id, caseTitles)?.href ?? `/games/lab`,
       minutes: 3,
       priority: 70,
       due: r.recheck.due,
@@ -401,6 +401,8 @@ function weekOf(state: LearnState, today: string, modules: ReviseModule[]): Revi
 export type RevisionOptions = {
   /** Include Psychology Lab re-checks (only when the Lab is open). Default true. */
   lab?: boolean;
+  /** Casebook titles by case id, passed from the server so the browser never loads the Casebook. */
+  caseTitles?: Record<string, string>;
 };
 
 export function buildRevisionPlan(state: LearnState, today: string, modules: ReviseModule[], opts: RevisionOptions = {}): RevisionPlan {
@@ -408,7 +410,7 @@ export function buildRevisionPlan(state: LearnState, today: string, modules: Rev
   if (isNew(state)) return { status: "new", today: [], minutes: 0, later: [], week };
 
   const mods = moduleItems(state, today, modules);
-  const lab = opts.lab === false ? { now: [], soon: [] } : labItems(state, today);
+  const lab = opts.lab === false ? { now: [], soon: [] } : labItems(state, today, opts.caseTitles ?? {});
   const review = reviewItems(state, today);
   const candidates = [...review.now, ...mods.now, ...coachItems(state, today), ...lab.now];
 

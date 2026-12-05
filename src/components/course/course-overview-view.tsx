@@ -83,7 +83,6 @@ export function ContinueCard({ model }: { model: OverviewModel }) {
   return (
     <Link
       href={model.next.href}
-      prefetch
       className="group/thumb grid gap-4 rounded-2xl border-2 border-foreground bg-card p-3 outline-none transition-[transform,translate,scale,box-shadow] duration-fast ease-snappy hard-shadow-sm hover:-translate-x-0.5 hover:-translate-y-0.5 hover:hard-shadow-lg focus-visible:ring-[3px] focus-visible:ring-ring/60 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] sm:p-4"
     >
       {model.next.kind === "lesson" ? (
@@ -301,7 +300,7 @@ export function LectureCard({ lesson, tile = false }: { lesson: OverviewLesson; 
     );
   }
   return (
-    <Link href={lesson.href} prefetch className={cn(base, "focus-visible:ring-[3px] focus-visible:ring-ring/60 active:scale-[0.98]")}>
+    <Link href={lesson.href} className={cn(base, "focus-visible:ring-[3px] focus-visible:ring-ring/60 active:scale-[0.98]")}>
       {inner}
     </Link>
   );

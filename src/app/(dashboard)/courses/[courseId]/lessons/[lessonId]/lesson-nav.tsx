@@ -75,7 +75,6 @@ export function LessonNav({
         )}
         <Link
           href={nextHref}
-          prefetch
           className="inline-flex min-h-[3.25rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-[var(--ds-radius)] border-2 border-foreground bg-primary px-5 text-center type-body font-bold text-primary-foreground hard-shadow-sm outline-none transition-[transform,translate,scale,box-shadow] duration-[var(--ds-press)] ease-[var(--ds-ease)] hover:-translate-y-0.5 hover:hard-shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/60 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none motion-reduce:hover:translate-y-0 lg:ml-auto lg:min-w-60 lg:flex-none"
         >
           <span className="min-w-0 [overflow-wrap:anywhere]">{nextLabel}</span>
@@ -102,7 +101,7 @@ export function LessonNav({
       )}
 
       <Button asChild variant="secondary" size="lg">
-        <Link href={nextHref} prefetch>
+        <Link href={nextHref}>
           {nextLabel}
           <ArrowRight className="size-4" aria-hidden />
         </Link>

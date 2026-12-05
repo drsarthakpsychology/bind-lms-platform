@@ -51,10 +51,10 @@ export function RolePlayRoom({ sessionId, myRole, myId }: { sessionId: string; m
     }
   }, [sessionId, router]);
 
-  // Load the thread straight away, then poll it every 2s.
+  // Load the thread straight away, then poll it every 4s.
   React.useEffect(() => {
     const first = setTimeout(load, 0);
-    const id = setInterval(load, 2000);
+    const id = setInterval(load, 4000);
     return () => {
       clearTimeout(first);
       clearInterval(id);

@@ -32,6 +32,7 @@ import { tapClientX, tapAction, TOUCH_CONTROLS_HIDE_MS } from "./player-touch";
 import { Watermark } from "./watermark";
 import { AttentionCheckCard, useAttentionCheck } from "./attention-check";
 import { saveProgress } from "./save-progress";
+import { startProgressPing } from "./progress-ping";
 
 /** Element plus the vendor-prefixed fullscreen methods (Safari/iOS/old Edge). */
 type FsElement = HTMLElement & {
@@ -519,7 +520,7 @@ export function VideoPlayer({
     };
     const onPause = () => {
       setIsPaused(true);
-      // Remember where they stopped (the 10 s ping may be up to 10 s behind).
+      // Remember where they stopped (the 30 s ping may be up to 30 s behind).
       if (video.duration && !video.ended) saveProgress(lessonId, video.currentTime, video.duration);
     };
     const onTimeUpdate = () => setCurrentTime(video.currentTime);
@@ -574,22 +575,16 @@ export function VideoPlayer({
     // needs to re-wire when the lesson changes (a fresh <video>).
   }, [lessonId]);
 
-  // ---- Ping progress every 10s while playing ----
+  // ---- Save the lecture position every 30s while playing, and on hide / leave ----
   useEffect(() => {
-    const interval = setInterval(() => {
-      const video = videoRef.current;
-      if (!video || video.paused || !video.duration) return;
-      // While a "Still watching?" check is open, minutes aren't counted yet.
-      if (askingRef.current) return;
-      saveProgress(lessonId, video.currentTime, video.duration);
-    }, 10000);
-    // Leaving the lecture (another page, closing the tab): save the last position too.
-    const video = videoRef.current;
-    const asking = askingRef; // a flag, read when leaving (not a DOM node)
-    return () => {
-      clearInterval(interval);
-      if (video && video.duration && video.currentTime > 0 && !asking.current) saveProgress(lessonId, video.currentTime, video.duration, { now: true });
-    };
+    // The element is kept: React empties the ref before this cleanup runs, and the
+    // last position still has to be saved when the student leaves.
+    const element = videoRef.current;
+    return startProgressPing({
+      getVideo: () => videoRef.current ?? element,
+      isAsking: () => askingRef.current, // a flag, read when saving (not a DOM node)
+      save: (watched, duration, opts) => saveProgress(lessonId, watched, duration, opts),
+    });
   }, [lessonId, askingRef]);
 
   // ---- Pause when the tab isn't visible ----

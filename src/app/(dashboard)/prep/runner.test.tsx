@@ -117,6 +117,35 @@ describe("QuestionRunner", () => {
     expect(toggleSaved).toHaveBeenCalledWith({ id: "s1", saved: true });
   });
 
+  it("ignores a second tap on Save while the first save is on its way", async () => {
+    toggleSaved.mockClear();
+    let release: (v: { ok: boolean }) => void = () => undefined;
+    toggleSaved.mockImplementationOnce(() => new Promise((r) => (release = r)));
+    render(<QuestionRunner {...props} />);
+    const save = screen.getByRole("button", { name: "Save" });
+    fireEvent.click(save);
+    fireEvent.click(screen.getByRole("button", { name: "Saved" }));
+    fireEvent.click(screen.getByRole("button", { name: "Saved" }));
+    expect(toggleSaved).toHaveBeenCalledTimes(1);
+    release({ ok: true });
+    await screen.findByRole("button", { name: "Saved" });
+  });
+
+  it("sends Check answer once, shows Checking and disables the button while it waits", async () => {
+    vi.mocked(checkAnswer).mockClear();
+    let release: (v: never) => void = () => undefined;
+    vi.mocked(checkAnswer).mockImplementationOnce(() => new Promise((r) => (release = r as never)));
+    render(<QuestionRunner {...props} />);
+    fireEvent.click(screen.getByRole("radio", { name: /1 and 2 only/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    const pending = screen.getByRole("button", { name: "Checking…" });
+    expect(pending).toBeDisabled();
+    fireEvent.click(pending);
+    expect(checkAnswer).toHaveBeenCalledTimes(1);
+    release({ id: "s1", answer: 1, explanation: "Because two.", learnHref: "/study/statistics/2-5", correct: false } as never);
+    expect(await screen.findByText("Wrong")).toBeInTheDocument();
+  });
+
   it("can show the answer without answering", async () => {
     render(<QuestionRunner {...props} />);
     fireEvent.click(screen.getByRole("button", { name: /Show the answer/ }));

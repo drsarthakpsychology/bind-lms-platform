@@ -139,7 +139,11 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
     setRefused(null);
   }
 
+  const savingIds = React.useRef(new Set<string>());
   async function flipSave(id: string) {
+    // One save at a time per question: a second tap while the first is on its way is ignored.
+    if (savingIds.current.has(id)) return;
+    savingIds.current.add(id);
     const on = !saved.has(id);
     const set = (v: boolean) =>
       setSaved((s) => {
@@ -150,6 +154,7 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
       });
     set(on);
     const r = await toggleSaved({ id, saved: on }).catch(() => ({ ok: false }));
+    savingIds.current.delete(id);
     if (!r.ok) set(!on);
   }
 

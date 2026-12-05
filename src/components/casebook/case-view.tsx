@@ -7,7 +7,7 @@ import { emptyState, istToday, recordLabCheck, recordLabRun, type LearnState } f
 import { getLearnState, initLearnStore, setLearnState, useLearnState } from "@/lib/learn/store";
 import { FORMAT_LABEL, type CaseActivity } from "@/lib/casebook/types";
 import { nextTier, TIER_LABEL, type Tier } from "@/lib/casebook/rounds";
-import { caseKey } from "@/content/casebook";
+import { caseKey } from "@/lib/casebook/key";
 import { Bars, LabButton, Panel } from "@/components/lab/lab-ui";
 import { CasePlayer } from "./case-player";
 import { backLinkClass } from "@/components/design-system/back-link";

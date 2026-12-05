@@ -5,8 +5,8 @@ import Link from "next/link";
 import { ArrowLeft, Search } from "lucide-react";
 import { emptyState, istToday, type LearnState } from "@/lib/learn/engine";
 import { initLearnStore, useLearnState } from "@/lib/learn/store";
-import { CASEBOOK, caseKey } from "@/content/casebook";
-import { FORMAT_LABEL, LEVEL_ORDER, type CaseFormat } from "@/lib/casebook/types";
+import { caseKey } from "@/lib/casebook/key";
+import { FORMAT_LABEL, LEVEL_ORDER, type CaseFormat, type CaseSummary } from "@/lib/casebook/types";
 import { cn } from "@/lib/utils";
 import { CaseCard } from "./casebook-shelf";
 import { backLinkClass } from "@/components/design-system/back-link";
@@ -28,10 +28,11 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
  * status, searchable, shown a page at a time so the library can grow without
  * a cap and the screen stays calm.
  */
-export function CasebookIndex({ moduleTitles, serverState, save }: { moduleTitles: Record<string, string>; serverState: LearnState | null; save: (s: LearnState) => Promise<unknown> }) {
+export function CasebookIndex({ cases, moduleTitles, serverState, save }: { cases: CaseSummary[]; moduleTitles: Record<string, string>; serverState: LearnState | null; save: (s: LearnState) => Promise<unknown> }) {
   initLearnStore(serverState, save);
   const st = useLearnState(serverState ?? EMPTY);
   const today = istToday();
+  const CASEBOOK = cases;
   const [q, setQ] = React.useState("");
   const [mod, setMod] = React.useState<string>("all");
   const [fmt, setFmt] = React.useState<CaseFormat | "all">("all");
@@ -49,7 +50,7 @@ export function CasebookIndex({ moduleTitles, serverState, save }: { moduleTitle
     if (show === "new" && r) return false;
     if (show === "done" && !r) return false;
     if (show === "due" && !due) return false;
-    return !needle || `${c.title} ${c.hook} ${c.objective} ${moduleTitles[c.module] ?? ""}`.toLowerCase().includes(needle);
+    return !needle || c.search.includes(needle);
   }).sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.title.localeCompare(b.title));
   const startHereId = CASEBOOK.filter((c) => c.level === "Foundation" && !st.lab[caseKey(c.id)]).sort((a, b) => a.title.localeCompare(b.title))[0]?.id;
   const reset = () => setN(PAGE);

@@ -268,8 +268,8 @@ export function InterviewPanel({ questions: initial, saving }: { questions: Pane
       {stage === "answer" ? (
         <>
           <AnswerBox id={`a-${q.id}`} label="Your answer" value={main} onChange={setMain} />
-          <button type="button" className={cn(btnPrimary, "w-full")} disabled={words(main) < 3} onClick={() => (q.followUp ? setStage("follow") : void toRubric())}>
-            I&apos;ve answered <ArrowRight className="size-4" aria-hidden />
+          <button type="button" className={cn(btnPrimary, "w-full")} disabled={words(main) < 3 || busy} onClick={() => (q.followUp ? setStage("follow") : void toRubric())}>
+            {busy ? "Loading…" : <>I&apos;ve answered</>} <ArrowRight className="size-4" aria-hidden />
           </button>
         </>
       ) : null}
