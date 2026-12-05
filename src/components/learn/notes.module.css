@@ -19,8 +19,10 @@
   transform: rotate(var(--tilt, -2deg));
   transition: transform 160ms ease;
 }
-.sticker:hover {
-  transform: rotate(0deg) scale(1.05);
+@media (hover: hover) {
+  .sticker:hover {
+    transform: rotate(0deg) scale(1.05);
+  }
 }
 
 .reveal {

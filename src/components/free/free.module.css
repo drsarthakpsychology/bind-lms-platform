@@ -149,9 +149,11 @@
     background-color 140ms ease;
   -webkit-tap-highlight-color: transparent;
 }
-.btn:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 var(--ink);
+@media (hover: hover) {
+  .btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
 }
 .btn:active {
   transform: translate(2px, 2px);
@@ -295,9 +297,11 @@
     transform 160ms ease,
     box-shadow 160ms ease;
 }
-a.card:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 9px 9px 0 var(--ink);
+@media (hover: hover) {
+  a.card:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0 var(--ink);
+  }
 }
 a.card:active {
   transform: translate(2px, 2px);
@@ -486,9 +490,11 @@ a.card:active {
     box-shadow 120ms ease,
     background-color 120ms ease;
 }
-.opt:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 var(--ink);
+@media (hover: hover) {
+  .opt:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
 }
 .opt[aria-checked="true"] {
   background: var(--lime);

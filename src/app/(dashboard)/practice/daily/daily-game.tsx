@@ -675,7 +675,7 @@ function GuessBox({ disabled, guessed, onGuess }: { disabled: boolean; guessed: 
               <button
                 type="button"
                 disabled={disabled}
-                onMouseEnter={() => setHi(i)}
+                onPointerEnter={(e) => e.pointerType === "mouse" && setHi(i)}
                 onClick={() => pick(d)}
                 className={cn(
                   "flex min-h-11 w-full items-center gap-3 rounded-md border-2 border-foreground px-3 py-2 text-left transition-transform active:translate-y-px",
