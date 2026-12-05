@@ -45,7 +45,7 @@ No. Dyslexia is a specific learning disability in reading and spelling, in a chi
 | Strengths | Many children are strong in speaking, reasoning or creative work |
 ### Help in India
 - **Remedial teaching**: structured phonics, multisensory methods, regular practice.
-- **Certification**: specific learning disability is a listed disability under the RPwD Act 2016; a certificate from an authorised board can be used to request accommodations.
+- **Certification**: specific learning disability is a listed disability under the RPwD Act 2016; a certificate from the authorised medical authority can be used to request accommodations.
 - **Accommodations**: extra time, a reader or scribe, exemption from a third language in some boards, oral tests.
 - **Home**: read together daily, praise effort, reduce comparison with siblings.
 :::
@@ -59,7 +59,7 @@ These are probably tics: sudden, repeated movements or sounds that are hard to c
 | Simple motor | Blinking, nose wrinkling, shrugging |
 | Simple vocal | Sniffing, throat clearing, grunting |
 | Complex | Touching, jumping, repeating words |
-When both motor and vocal tics last more than a year, it is called Tourette syndrome.
+When several motor tics and at least one vocal tic have lasted more than a year, starting before 18, it is called Tourette syndrome.
 ### Advice
 - Ignore the tics; do not draw attention to them.
 - Tell the teacher, so other children are not allowed to tease him.
@@ -78,7 +78,7 @@ Teenagers with depression are often irritable and angry rather than visibly sad.
 | Sleep | Oversleeping common | Early waking common |
 | Body | Headaches, stomach aches | Tiredness, appetite change |
 | School and friends | Marks fall, quits activities, conflict | Work performance falls |
-| Risk | Self-harm, substance use | Suicide risk |
+| Risk | Self-harm, suicide, substance use | Suicide, substance use |
 ### What to do
 - Ask directly and privately about mood, self-harm and suicide.
 - Check for bullying, exam stress, relationship break-ups, abuse and family conflict.
@@ -95,18 +95,18 @@ Assess intellectual functioning with a standardised test suitable for the child'
 | Area | Examples of tools used in India |
 |---|---|
 | Intelligence | Binet-Kamat Test, Malin's Intelligence Scale for Indian Children, WISC adapted versions |
-| Adaptive behaviour | Vineland Social Maturity Scale (Indian adaptation), NIMH-DDS behaviour scales |
+| Adaptive behaviour | Vineland Social Maturity Scale (Indian adaptation), BASIC-MR behaviour scales (NIEPID) |
 | Development (young children) | Developmental Screening Test, Bayley scales |
 | Medical | Hearing, vision, thyroid, genetic tests, epilepsy |
 ### Severity
-| Level | Rough IQ range | Daily life |
+| Level | Older IQ guide | Daily life |
 |---|---|---|
 | Mild | About 50 to 69 | Can learn basic academics, live with some support |
 | Moderate | About 35 to 49 | Needs support for many tasks, can learn self-care |
 | Severe | About 20 to 34 | Needs extensive support |
 | Profound | Below about 20 | Needs constant support |
 ### Points
-- Do not diagnose from IQ alone; adaptive behaviour decides.
+- Diagnosis needs both low intellectual and low adaptive functioning; in DSM-5-TR, adaptive functioning sets severity.
 - Certification under the RPwD Act opens benefits, education and concessions.
 :::
 

@@ -396,7 +396,7 @@ Assess and manage pain; both spontaneous awakening and breathing trials; choice 
 Survivors may have lasting memory and attention problems, depression and PTSD; follow-up clinics help.
 :::
 
-:::qa Discuss the role of blood biomarkers in diagnosing Alzheimer's disease, as of Nov 2026, and the ethical issues they raise. [advanced]
+:::qa Discuss the role of blood biomarkers in diagnosing Alzheimer's disease, and the ethical issues they raise. [advanced]
 ### Short answer
 Blood tests that measure phosphorylated tau (especially p-tau217) and amyloid ratios can now detect Alzheimer's disease pathology with good accuracy in memory clinics, approaching spinal fluid and PET scans. They should be used for people with symptoms, alongside clinical assessment, and not as a screening test for healthy people.
 ### Strengths and limits

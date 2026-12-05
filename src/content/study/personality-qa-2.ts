@@ -292,7 +292,7 @@ Separate chronic risk, which is raised all the time, from acute risk, which rise
 4. Avoid long admissions as a routine response, which can increase dependence on the ward.
 5. Document clearly.
 ### Remember
-Long-term studies suggest that up to about one in ten people with BPD die by suicide; the risk is real.
+Long-term studies suggest that between about one in twenty and one in ten people with BPD die by suicide; the risk is real.
 :::
 `;
 
@@ -306,7 +306,7 @@ Neha, 26, has unstable relationships, repeated self-harm, intense anger and feel
 | Step | Application |
 |---|---|
 | Is there a disorder? | Yes: long-standing problems in self (identity, self-worth) and relationships |
-| Severity | Moderate: marked problems in several areas, self-harm without life-threatening harm to others |
+| Severity | Moderate: marked problems in several areas, self-harm that has not caused lasting damage or endangered life |
 | Trait domains | Negative affectivity (prominent), disinhibition (impulsive self-harm) |
 | Borderline pattern | Yes: instability of relationships, self-image and emotion, self-harm, emptiness |
 ### Five trait domains

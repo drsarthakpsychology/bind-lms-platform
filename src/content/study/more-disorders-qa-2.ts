@@ -142,7 +142,7 @@ Refeeding syndrome is a dangerous shift of minerals and fluid when a starved per
 |---|---|
 | Check bloods first | Phosphate, potassium, magnesium, sodium, glucose |
 | Thiamine | Before and during refeeding |
-| Start feeding carefully, then increase steadily | Recent practice starts higher than old cautious plans in most patients, with close monitoring |
+| Start feeding carefully, then increase steadily | Recent practice starts higher than old cautious plans in most patients, with close monitoring; people at highest risk still start low |
 | Monitor | Bloods daily for the first week, pulse, oedema, ECG where needed |
 | Replace minerals | As soon as they fall |
 ### Team point
@@ -217,7 +217,7 @@ CBT that reduces checking, internet searching and reassurance seeking, with sche
 
 :::qa A woman is found at Howrah station, unable to say her name or where she lives. She has no head injury. How do you think about dissociative amnesia? [beginner]
 ### Short answer
-Dissociative amnesia is loss of personal memory, usually for a stressful or traumatic event, that is too great for ordinary forgetting and is not explained by a brain disorder or substances. When the person also travels away from home and loses her identity, it is called dissociative fugue in DSM-5. ICD-11 includes fugue within dissociative amnesia.
+Dissociative amnesia is loss of personal memory, usually for a stressful or traumatic event, that is too great for ordinary forgetting and is not explained by a brain disorder or substances. When the person also travels away from home and loses her identity, both DSM-5-TR and ICD-11 call it dissociative amnesia with dissociative fugue.
 ### First rule out
 | Cause | Clue |
 |---|---|

@@ -22,7 +22,7 @@ Tobacco smoke speeds up the liver enzyme CYP1A2, which breaks down clozapine and
 |---|---|
 | What causes the effect | Tar compounds in smoke, not nicotine |
 | Nicotine patches | Do not induce the enzyme, so they do not prevent the rise |
-| Timing | Levels rise over about one to two weeks |
+| Timing | Levels start rising within a few days and keep rising for about a week |
 | What the doctor may do | Check a clozapine level and lower the dose |
 | Restarting smoking | Levels fall again, with relapse risk |
 ### Also affected
@@ -76,7 +76,7 @@ A depot or long-acting injection releases an antipsychotic slowly over two weeks
 | Haloperidol decanoate | Every four weeks |
 | Fluphenazine decanoate | Every two to four weeks |
 | Flupentixol decanoate | Every two to four weeks |
-| Paliperidone palmitate | Monthly or three-monthly |
+| Paliperidone palmitate | Monthly, three-monthly or six-monthly |
 | Aripiprazole long-acting | Monthly or two-monthly |
 ### Benefits
 - Clear record of whether the dose was received.
@@ -108,7 +108,7 @@ Nausea and anxiety early, sexual dysfunction, bleeding risk with NSAIDs or antic
 
 :::qa Compare mirtazapine, bupropion and tricyclic antidepressants, and explain when each is chosen. [beginner]
 ### Short answer
-Each has a distinct mechanism that explains both its uses and its problems: mirtazapine is sedating and appetite-raising, bupropion is activating with no sexual side effects, and tricyclics are effective but dangerous in overdose.
+Each has a distinct mechanism that explains both its uses and its problems: mirtazapine is sedating and appetite-raising, bupropion is activating with few sexual side effects, and tricyclics are effective but dangerous in overdose.
 ### Comparison
 | Medicine | Mechanism | Useful when | Main cautions |
 |---|---|---|---|
@@ -131,7 +131,7 @@ Starting lamotrigine too fast raises the risk of serious skin reactions, includi
 Carbamazepine speeds breakdown, so higher doses are needed with it.
 ### Patient advice
 - Report any rash, fever, mouth ulcers or eye redness at once.
-- If more than about five half-lives of doses are missed, the slow titration usually needs restarting.
+- If doses are missed for more than about five half-lives (roughly five days), the slow titration usually needs restarting.
 ### Uses
 Mainly preventing bipolar depression; little effect on mania. It has fewer weight and pregnancy concerns than valproate, so it is often considered for women.
 :::
@@ -238,12 +238,12 @@ Carbamazepine is a strong inducer of CYP3A4 and other enzymes. Over one to three
 ### Management, by the doctor
 Consider whether another mood stabiliser fits better, use contraception that is not affected (such as a copper IUD), and monitor levels and response. When carbamazepine is stopped, levels of the other drugs rise again.
 ### Genetics
-HLA-B*15:02 strongly predicts Stevens-Johnson syndrome with carbamazepine in these populations; a positive result means avoiding the drug.
+HLA-B*15:02 is strongly linked with Stevens-Johnson syndrome from carbamazepine, most clearly in Han Chinese and South-East Asian people; evidence in Indians is smaller but supports testing where available; a positive result means avoiding the drug.
 :::
 
-:::qa Critically appraise xanomeline-trospium for schizophrenia, as of Nov 2026. [advanced]
+:::qa Critically appraise xanomeline-trospium for schizophrenia. [advanced]
 ### Short answer
-Xanomeline-trospium is the first antipsychotic that does not work by blocking dopamine D2 receptors. Xanomeline stimulates M1 and M4 muscarinic receptors in the brain, which indirectly reduces dopamine release in the striatum; trospium blocks muscarinic receptors outside the brain to reduce side effects. Trials showed improvement in positive and negative symptoms with few movement or prolactin effects.
+Xanomeline-trospium is the first medicine for schizophrenia that does not work by blocking dopamine D2 receptors. Xanomeline stimulates M1 and M4 muscarinic receptors in the brain, which indirectly reduces dopamine release in the striatum; trospium blocks muscarinic receptors outside the brain to reduce side effects. Trials showed improvement in positive and negative symptoms with few movement or prolactin effects.
 ### Strengths
 | Point | Detail |
 |---|---|
@@ -257,7 +257,7 @@ Xanomeline-trospium is the first antipsychotic that does not work by blocking do
 | Dosing | Twice daily, on an empty stomach |
 | Evidence | Short trials; long-term data, comparisons with other antipsychotics and use in treatment resistance are limited |
 | Cautions | Urinary retention, liver disease, narrow-angle glaucoma |
-| Access | Expensive and not widely available in India at the time of writing |
+| Access | Expensive; check whether it is approved and available in India before discussing it |
 ### Overall
 A real advance in mechanism, but its place relative to established antipsychotics and clozapine is still being defined.
 :::

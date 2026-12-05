@@ -14,7 +14,7 @@ Smokeless tobacco is not safe. Gutka, khaini and similar products cause mouth ca
 1. Ask if he would like to cut down or stop.
 2. Set a quit date; remove supplies.
 3. Plan for cravings: chewing saunf, clove or sugar-free gum, delaying.
-4. Nicotine replacement, if a doctor advises, and the national quitline (1800-112-356).
+4. Nicotine replacement, if a doctor advises, and the national quitline (1800-11-2356).
 5. Check his mouth or refer for an oral check.
 :::
 
@@ -93,7 +93,7 @@ Codeine is an opioid. Large amounts of codeine syrup lead to opioid dependence w
 
 :::qa What is a standard drink, and how much alcohol is risky? [starting]
 ### Short answer
-In India, one standard drink is about 10 grams of pure alcohol. That is roughly one small peg (30 ml) of whisky, rum or vodka, or about half a bottle of strong beer. Any amount carries some risk, and the risk rises steeply with more drinks.
+In India, one standard drink is about 10 grams of pure alcohol. That is roughly one small peg (30 ml) of whisky, rum or vodka, or about a quarter of a large (650 ml) bottle of strong beer. Any amount carries some risk, and the risk rises steeply with more drinks.
 ### Approximate standard drinks
 | Drink | Amount | Standard drinks |
 |---|---|---|
@@ -275,7 +275,7 @@ Depressive symptoms are very common during heavy drinking and early abstinence a
 | Timing | Began during heavy use | Before use, or during long sober periods |
 | After stopping | Improves within weeks | Persists past about four weeks |
 | Family history | Less informative | Depression in relatives |
-| Severity | Out of proportion to use is less likely | Can be severe whatever the use |
+| Severity | Usually in step with the amount used | Can be severe whatever the use |
 ### Why it matters
 - Avoid starting antidepressants too early, when mood may lift naturally.
 - Do not miss a real depression, which raises relapse and suicide risk.
@@ -452,7 +452,7 @@ India's main drug law, the NDPS Act 1985, criminalises use and possession, but a
 | NDPS Act 1985 | Use and possession are offences; section 64A gives immunity to those who seek treatment |
 | Mental Healthcare Act 2017 | Right to care; section 95 bans chaining and unmodified ECT; treatment facilities must be registered |
 | Cigarettes and Other Tobacco Products Act 2003 | Bans smoking in public places and sale to minors |
-| Juvenile Justice Act | Offence to give intoxicants to a child |
+| Juvenile Justice Act 2015 | Offence to give intoxicants to a child |
 ### Illegal centres
 Reports describe beating, chaining, forced labour, deaths and forcible "pickups" by families. Clinicians should refer only to registered services and report abuse.
 ### Public system
@@ -461,14 +461,14 @@ Government de-addiction centres, drug treatment clinics offering buprenorphine, 
 Criminalising use pushes people away from care; many advocate a public health approach with treatment rather than punishment.
 :::
 
-:::qa Critically evaluate psychedelic-assisted therapy for depression, PTSD and addiction, as of Nov 2026. [advanced]
+:::qa Critically evaluate psychedelic-assisted therapy for depression, PTSD and addiction. [advanced]
 ### Short answer
 Trials of psilocybin for depression and of MDMA-assisted therapy for PTSD showed promising short-term results, with early work in alcohol and tobacco dependence. Concerns about trial blinding, therapist conduct, durability and safety have slowed approval, and these treatments are not approved for routine clinical use in India.
 ### Evidence
 | Treatment | Findings | Concerns |
 |---|---|---|
 | Psilocybin for depression | Rapid improvement after one or two sessions with therapy | Blinding hard, small samples, durability |
-| MDMA for PTSD | Large effects in trials | Regulatory rejection in 2024 over trial design and conduct |
+| MDMA for PTSD | Large effects in trials | US regulator declined approval in 2024 over trial design and conduct |
 | Psilocybin for alcohol use | Fewer heavy drinking days | Early stage |
 ### Risks
 - Acute anxiety, paranoia, rises in blood pressure.
