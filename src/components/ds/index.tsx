@@ -317,7 +317,6 @@ export function HeroButton({ href, icon, children, className }: { href: string; 
   return (
     <Link
       href={href}
-      prefetch
       transitionTypes={NAV_FORWARD}
       className={cn(
         "inline-flex min-h-[3.25rem] w-full min-w-0 items-center justify-center gap-2 rounded-[var(--ds-radius)] border-2 border-foreground bg-primary px-5 py-3 text-center type-body font-bold text-primary-foreground hard-shadow-sm outline-hidden transition-[translate,box-shadow] duration-[var(--ds-press)] ease-[var(--ds-ease)] hover:-translate-y-0.5 hover:hard-shadow-md focus-visible:ring-[3px] focus-visible:ring-ring/60 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none motion-reduce:hover:translate-y-0 md:w-fit md:min-w-60",

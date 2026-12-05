@@ -38,7 +38,6 @@ export function ContinueCard({ step, stacked = false }: { step: ContinueStep; st
   return (
     <Link
       href={step.href}
-      prefetch
       className={cn(
         "group/continue flex min-w-0 flex-col gap-4 rounded-2xl border-2 border-foreground bg-primary p-5 text-primary-foreground hard-shadow-md outline-none transition-[transform,translate,scale,box-shadow] duration-fast ease-snappy hover:-translate-y-0.5 hover:hard-shadow-lg focus-visible:ring-[3px] focus-visible:ring-ring/60 active:translate-y-px active:shadow-none motion-reduce:hover:translate-y-0 sm:flex-row sm:items-center sm:p-6",
         stacked && "lg:flex-col lg:items-stretch lg:justify-between lg:gap-6",

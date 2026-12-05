@@ -84,7 +84,6 @@ function LectureRow({ lesson }: { lesson: OverviewLesson }) {
     <li className="min-w-0">
       <Link
         href={lesson.href!}
-        prefetch
         // Every word on the row is in its name (title, where it stands), so what is read out matches what is seen.
         aria-label={["Lecture", num, lesson.title, note.join(" · "), lesson.state === "done" ? "Watched" : null].filter(Boolean).join(" ")}
         className={cn(inner, "group/row -mx-2 rounded-lg px-2 outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring active:bg-[var(--ds-tint)]")}

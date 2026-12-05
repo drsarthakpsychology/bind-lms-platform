@@ -36,6 +36,13 @@ const nextConfig: NextConfig = {
   // export far more than any page imports). Shrinks the shared client chunk.
   experimental: {
     optimizePackageImports: ["lucide-react", "motion", "radix-ui"],
+    // Keep a visited page in the browser for 30 seconds, so Back and a quick
+    // return show it at once instead of asking the server again. Anything a
+    // student saves goes through a server action that calls revalidatePath or
+    // sets a cookie, and Next clears this whole cache when that happens, so a
+    // page changed by the student's own action is never shown stale. Only a
+    // change made by someone else can wait up to 30 seconds to appear.
+    staleTimes: { dynamic: 30 },
   },
   async redirects() {
     return [
