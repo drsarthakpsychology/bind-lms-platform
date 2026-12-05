@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   learn: vi.fn(async () => ({ ok: true, clamped: false })),
   history: vi.fn(async () => ({ ok: true })),
   events: vi.fn(async () => "ok" as const),
+  practice: vi.fn(async () => ({ ok: true, saved: true })),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -14,6 +15,8 @@ vi.mock("@/lib/auth/session", () => ({ getSession: async () => h.session }));
 vi.mock("@/app/(dashboard)/courses/[courseId]/lessons/[lessonId]/actions", () => ({ pingProgress: h.ping, markLessonComplete: h.complete }));
 vi.mock("@/app/(dashboard)/study/actions", () => ({ saveLearnState: h.learn }));
 vi.mock("@/lib/history/actions", () => ({ recordMyAnswers: h.history }));
+vi.mock("@/app/(dashboard)/study/map/actions", () => ({ answerPractice: h.practice }));
+vi.mock("@/lib/learn/model/topics", () => ({ bankItem: (id: string) => (id === "m1" ? { item: { id } } : null) }));
 vi.mock("@/lib/learn/events-store", async () => {
   const { z } = await import("zod");
   return { learnEventsSchema: z.object({ events: z.array(z.unknown()).max(50), path: z.string() }), storeLearnEvents: h.events };
@@ -28,7 +31,7 @@ const me = () => ownerTag("user-1");
 
 beforeEach(() => {
   h.session = { status: "ok", profile: { id: "user-1", role: "student" } };
-  for (const f of [h.ping, h.complete, h.learn, h.history, h.events]) f.mockClear();
+  for (const f of [h.ping, h.complete, h.learn, h.history, h.events, h.practice]) f.mockClear();
 });
 
 describe("POST /api/save", () => {
@@ -138,5 +141,23 @@ describe("POST /api/save", () => {
     const j = await (await POST(req({ owner: me(), items: [{ id: "a", kind: "events", payload: { path: "/study", events: [] } }] }))).json();
     expect(j.results[0].status).toBe("ok");
     expect(h.events).not.toHaveBeenCalled();
+  });
+
+  it("stores a practice answer sent through the outbox (no Server Action, so taps never wait behind it)", async () => {
+    const j = await (
+      await POST(
+        req({
+          owner: me(),
+          items: [
+            { id: "a", kind: "practice", payload: { item: "m1", choice: 2, ms: 900 } },
+            { id: "b", kind: "practice", payload: { item: "gone", choice: 1 } },
+            { id: "c", kind: "practice", payload: { item: "m1", choice: 99 } },
+          ],
+        }),
+      )
+    ).json();
+    expect(j.results.map((r: { status: string }) => r.status)).toEqual(["ok", "drop", "drop"]);
+    expect(h.practice).toHaveBeenCalledTimes(1);
+    expect(h.practice).toHaveBeenCalledWith({ item: "m1", choice: 2, ms: 900 });
   });
 });

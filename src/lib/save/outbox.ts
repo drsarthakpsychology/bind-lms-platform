@@ -11,7 +11,7 @@
  * outbox carries on in memory for this tab.
  */
 
-export const SAVE_KINDS = ["progress", "complete", "learn", "history", "events"] as const;
+export const SAVE_KINDS = ["progress", "complete", "learn", "history", "events", "practice"] as const;
 export type SaveKind = (typeof SAVE_KINDS)[number];
 
 export type OutboxItem = {

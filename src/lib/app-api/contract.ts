@@ -607,7 +607,7 @@ export type CompleteLectureResult = { completed: true; next: { id: string; title
 // The save outbox (same shapes as the website's /api/save)
 // ---------------------------------------------------------------------------
 
-export type SaveKind = "progress" | "complete" | "learn" | "history" | "events";
+export type SaveKind = "progress" | "complete" | "learn" | "history" | "events" | "practice";
 
 export type SaveItem =
   | { id: string; kind: "progress"; payload: { lessonId: string; watched: number; duration: number } }

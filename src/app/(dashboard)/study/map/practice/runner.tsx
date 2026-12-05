@@ -12,7 +12,7 @@ import { btnPlain, btnPrimary } from "../ui";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { EmptySticker, EndReaction, ScoreDial, StreakMeter } from "@/components/reactions/graphics";
-import { trySave } from "@/lib/save/client";
+import { queueSave, trySave } from "@/lib/save/client";
 
 export type PracticeQ = QView & { answer: number | boolean; student: string; clinician: string; label: string };
 
@@ -95,7 +95,11 @@ export function PracticeRunner({ questions, title, saving }: { questions: Practi
     setStreak((n) => (isRight ? n + 1 : 0));
     reaction.onAnswer(isRight);
     const ms = Math.max(0, Math.min(3_600_000, Date.now() - startedAt.current));
-    void trySave(() => answerPractice({ item: q.id, choice: p, ms }), "Practice answer");
+    // Saved through the outbox (a plain fetch), not a Server Action: Next runs
+    // Server Actions one at a time, so a save still on its way would hold up
+    // the next tap that needs the server ("Another round"). Old path as fallback.
+    const save = { item: q.id, choice: p, ms: Math.round(ms) };
+    if (!queueSave("practice", `${q.id}:${Date.now()}`, save)) void trySave(() => answerPractice(save), "Practice answer");
   }
 
   function next() {

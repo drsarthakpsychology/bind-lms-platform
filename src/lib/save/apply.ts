@@ -3,6 +3,8 @@ import { SAVE_KINDS } from "@/lib/save/outbox";
 import { learnEventsSchema, storeLearnEvents } from "@/lib/learn/events-store";
 import { markLessonComplete, pingProgress } from "@/app/(dashboard)/courses/[courseId]/lessons/[lessonId]/actions";
 import { saveLearnState } from "@/app/(dashboard)/study/actions";
+import { answerPractice } from "@/app/(dashboard)/study/map/actions";
+import { bankItem } from "@/lib/learn/model/topics";
 import { recordMyAnswers } from "@/lib/history/actions";
 import { isHistoryTool } from "@/lib/history/order";
 import type { LearnState } from "@/lib/learn/engine";
@@ -24,6 +26,8 @@ const payloads = {
   learn: z.object({ state: z.record(z.string(), z.unknown()) }),
   history: z.object({ tool: z.string().min(1).max(40), answers: z.array(z.object({ item: z.string().min(1).max(200), correct: z.boolean().nullable() })).max(100) }),
   events: learnEventsSchema,
+  // One answer from a study map practice round (the website's answerPractice).
+  practice: z.object({ item: z.string().min(1).max(20), choice: z.union([z.number().int().min(0).max(10), z.boolean(), z.literal("skip")]), ms: z.number().int().min(0).max(3_600_000).optional() }),
 } as const;
 
 export const saveItemsSchema = z.array(z.object({ id: z.string().min(1).max(80), kind: z.enum(SAVE_KINDS), payload: z.unknown() })).max(25);
@@ -75,6 +79,17 @@ export async function applySaves(profile: { id: string; role: string }, items: r
           }
           const r = await recordMyAnswers(p.tool, p.answers);
           results.push({ id: item.id, status: r.ok ? "ok" : "retry" });
+          break;
+        }
+        case "practice": {
+          // Graded and stored on the server; staff previews are graded, not stored.
+          const p = parsed.data as z.infer<typeof payloads.practice>;
+          if (!bankItem(p.item)) {
+            results.push({ id: item.id, status: "drop" });
+            break;
+          }
+          await answerPractice(p);
+          results.push({ id: item.id, status: "ok" });
           break;
         }
         case "events": {
