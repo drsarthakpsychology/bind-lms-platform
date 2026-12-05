@@ -101,17 +101,17 @@ export function OfflineLine() {
  * Pressing the tab you are already on scrolls its page back to the top (the
  * tab bar sends "tabPress" every time). Jumps with Reduce Motion. Draws nothing.
  */
-function TabPressTop({ target }: { target: React.RefObject<React.ComponentRef<typeof ScrollView> | null> }) {
+function TabPressTop({ toTop }: { toTop: (animated: boolean) => void }) {
   const reduce = useReducedMotion();
   const nav = useNavigation() as unknown as { addListener?: (name: string, fn: () => void) => unknown; isFocused?: () => boolean } | undefined;
   React.useEffect(() => {
     const off = nav?.addListener?.("tabPress", () => {
       // The press that switches to this tab arrives before it is in front: leave its place alone.
       if (nav.isFocused?.() === false) return;
-      target.current?.scrollTo({ y: 0, animated: !reduce });
+      toTop(!reduce);
     });
     return typeof off === "function" ? (off as () => void) : undefined;
-  }, [nav, reduce, target]);
+  }, [nav, reduce, toTop]);
   return null;
 }
 
@@ -203,6 +203,11 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
   }, [onRefresh]);
   // A tab screen: pressing its tab again brings the page back to the top.
   const scroller = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const lister = React.useRef<{ scrollToOffset: (p: { offset: number; animated?: boolean }) => void } | null>(null);
+  const toTop = React.useCallback((animated: boolean) => {
+    if (lister.current) lister.current.scrollToOffset({ offset: 0, animated });
+    else scroller.current?.scrollTo({ y: 0, animated });
+  }, []);
   const spinning = pulled && (hold || refreshing);
   // The keyboard covers the bottom: lift the footer (a reply box) and shorten the list above it.
   const { ref: root, pad: kb, onLayout: kbLayout } = useKeyboardPad();
@@ -268,6 +273,8 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
   // shows the field below its end.
   const listed = scroll && list ? (
     <FlashList
+      ref={lister as never}
+      accessibilityRole="list"
       data={list.data}
       keyExtractor={list.keyOf}
       getItemType={list.typeOf}
@@ -304,7 +311,7 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
   return (
     <AreaProvider area={area}>
       <Animated.View ref={root} onLayout={kbLayout} testID={testID} style={[{ flex: 1, backgroundColor: onField ? c.field : c.bg, paddingTop: safeTop ? insets.top : 0, paddingBottom: kb }, grow]}>
-        {tab && scroll && !list ? <TabPressTop target={scroller} /> : null}
+        {tab && scroll ? <TabPressTop toTop={toTop} /> : null}
         {top}
         <OfflineLine />
         <View style={{ flex: 1 }}>
