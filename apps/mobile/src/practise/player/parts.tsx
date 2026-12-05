@@ -174,6 +174,12 @@ export function QuestionHead({ prompt, hints, used, onHint, locked, kicker }: { 
  * are dimmed and cannot be picked again.
  */
 export function Options({ options, picked, onPick, answerKey, tried = [], disabled, testPrefix = "player-option" }: { options: Option[]; picked: string[]; onPick: (id: string) => void; answerKey?: StepKey | null; tried?: string[]; disabled?: boolean; testPrefix?: string }) {
+  // One steady handler for every row, so a tap redraws only the rows whose state changed.
+  const ids = options.map((o) => o.id).join("\u0001");
+  const pickAt = React.useCallback((j: number) => {
+    const id = ids.split("\u0001")[j];
+    if (id !== undefined) onPick(id);
+  }, [ids, onPick]);
   return (
     <View accessibilityRole="radiogroup" style={{ gap: space[2] }} testID="player-options">
       {options.map((o, j) => {
@@ -181,7 +187,7 @@ export function Options({ options, picked, onPick, answerKey, tried = [], disabl
         const k = answerKey?.options[o.id];
         const state = k ? (k.grade === "best" ? "right" : mine ? "wrong" : "idle") : tried.includes(o.id) ? "dim" : mine ? "picked" : "idle";
         const note = k ? [k.grade !== "best" && mine && k.grade !== "poor" ? GRADE_WORD[k.grade] + "." : null, k.consequence, k.feedback].filter(Boolean).join(" ") : null;
-        return <AnswerRow key={o.id} index={j} text={o.text} testID={`${testPrefix}-${j}`} state={state} note={note || null} disabled={!!answerKey || disabled || tried.includes(o.id)} onPress={() => onPick(o.id)} />;
+        return <AnswerRow key={o.id} index={j} text={o.text} testID={`${testPrefix}-${j}`} state={state} note={note || null} disabled={!!answerKey || disabled || tried.includes(o.id)} onPick={pickAt} />;
       })}
     </View>
   );

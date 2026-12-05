@@ -52,7 +52,14 @@ type RowState = "idle" | "picked" | "right" | "wrong" | "dim";
  * button), the screen passes `sending` and the tapped row holds ink while the
  * server replies.
  */
-export function AnswerRow({ index, text, state: given = "idle", onPress, testID, disabled, note, sending }: { index: number; text: string; state?: RowState; onPress?: () => void; testID?: string; disabled?: boolean; /** The screen is sending the answer that was just tapped (a move is on its way): the tapped row holds ink until this ends. */ sending?: boolean; /** Under the text after checking: why this option is right or wrong. */ note?: string | null }) {
+export const AnswerRow = React.memo(AnswerRowBase);
+
+/**
+ * Memoised: a tap redraws only the rows whose state changes. For that the
+ * screen passes a steady `onPick` (called with the row's index) instead of a
+ * new `onPress` closure each render.
+ */
+function AnswerRowBase({ index, text, state: given = "idle", onPress, onPick, testID, disabled, note, sending }: { index: number; text: string; state?: RowState; onPress?: () => void; /** Called with `index`; pass one steady function to every row. */ onPick?: (index: number) => void; testID?: string; disabled?: boolean; /** The screen is sending the answer that was just tapped (a move is on its way): the tapped row holds ink until this ends. */ sending?: boolean; /** Under the text after checking: why this option is right or wrong. */ note?: string | null }) {
   const c = useTheme();
   const press = usePressScale(0.98);
   // A tap that sends the answer straight to the server: when the screen says it is sending, the row
@@ -78,6 +85,7 @@ export function AnswerRow({ index, text, state: given = "idle", onPress, testID,
           haptic.select();
           if (sending !== undefined) setTapped(true);
           onPress?.();
+          onPick?.(index);
         }}
       >
         <Animated.View style={[{ minHeight: layout.row, borderRadius: layout.radius, backgroundColor: bg, paddingVertical: space[3], paddingHorizontal: space[4], gap: space[1], opacity: state === "dim" ? 0.5 : 1 }, disabled ? null : press.style]}>

@@ -13,6 +13,7 @@ import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudBar, HudLin
 import { Story, Tile, TileTick, AnswerRow } from "../parts";
 import { useReactions } from "../reactions";
 import { say } from "../say";
+import { type Ticker, useTick, useTicker } from "../ticker";
 import { ESC_PENALTY_S, ESC_STAGE, TEAM_LIMITS, type EscDoor, type EscResult, type EscRoomCard, type EscTeamView, type RaceRow, type TeamJoin, type TeamListItem } from "../types";
 import { Members, PollDown, TeamCode, TeamsBlock, usePoll } from "./team";
 
@@ -41,7 +42,10 @@ export function EscapeGame() {
   const [opened, setOpened] = React.useState<boolean | null>(null);
   const [wrongFlash, setWrongFlash] = React.useState(0);
   const [startAt, setStartAt] = React.useState(0);
-  const [now, setNow] = React.useState(0);
+  // The running time lives in a ticker read by the HUD's time alone, so the door does not redraw each second.
+  const nowT = useTicker();
+  /** The time when the room was escaped (the ticker stops then); 0 while playing. */
+  const doneNow = useTick(nowT, (n) => (res?.state.done ? n : 0));
   const lib = rooms.data?.cases;
   const saved = new Map((lib?.progress ?? []).filter((r) => r.state).map((r) => [r.item, (r.state as { token?: string }).token]));
   const list = ((rooms.data?.data.rooms as EscRoomCard[] | undefined) ?? []).slice().sort((a, b) => (lib ? lib.items.findIndex((x) => x.id === a.id) - lib.items.findIndex((x) => x.id === b.id) : 0));
@@ -49,9 +53,9 @@ export function EscapeGame() {
 
   React.useEffect(() => {
     if (!res || res.state.done) return;
-    const id = setInterval(() => setNow(clock()), 1000);
+    const id = setInterval(() => nowT.set(clock()), 1000);
     return () => clearInterval(id);
-  }, [res]);
+  }, [res, nowT]);
 
   const begin = async (id: string) => {
     mv.reset();
@@ -63,7 +67,7 @@ export function EscapeGame() {
     setOpened(null);
     const t = clock();
     setStartAt(t);
-    setNow(t);
+    nowT.set(t);
   };
 
   if (team) {
@@ -126,7 +130,7 @@ export function EscapeGame() {
   if (st.done && opened === null) {
     return (
       <GameFrame testID="game-escape" title={v.title} thumb={<EndThumb again={() => setRes(null)} againLabel="Choose another room" />}>
-        <EndPanel kicker="You escaped" score={mmss(res.ms ?? now - startAt)} line={st.wrong ? `${st.wrong} wrong ${st.wrong === 1 ? "try" : "tries"}, ${st.wrong * ESC_PENALTY_S} seconds added.` : "No wrong tries."} outcome={st.wrong <= 1 ? "won" : "mixed"} stats={[{ label: "Doors", value: String(v.doors) }, ...(res.xp ? [{ label: "XP", value: `+${res.xp}` }] : [])]}>
+        <EndPanel kicker="You escaped" score={mmss(res.ms ?? doneNow - startAt)} line={st.wrong ? `${st.wrong} wrong ${st.wrong === 1 ? "try" : "tries"}, ${st.wrong * ESC_PENALTY_S} seconds added.` : "No wrong tries."} outcome={st.wrong <= 1 ? "won" : "mixed"} stats={[{ label: "Doors", value: String(v.doors) }, ...(res.xp ? [{ label: "XP", value: `+${res.xp}` }] : [])]}>
           {v.outro ? <T v="reading">{v.outro}</T> : null}
           <Section title="What each door taught">
             <RowList>
@@ -158,11 +162,11 @@ export function EscapeGame() {
     setRes(r);
   };
   const last = opened ? v.opened[v.opened.length - 1] : null;
-  const elapsed = (res.ms ?? now - startAt) + (res.ms ? 0 : st.wrong * ESC_PENALTY_S * 1000);
+  const elapsed = (n: number) => (res.ms ?? n - startAt) + (res.ms ? 0 : st.wrong * ESC_PENALTY_S * 1000);
   const hud = (
     <View style={{ gap: space[2] }}>
       <StepStrip at={Math.min(st.stage, v.doors - 1)} total={v.doors} marks={v.stages.map((_, k) => (k < st.stage ? "ok" : null))} />
-      <HudLine left={`Door ${Math.min(st.stage + (opened ? 0 : 1), v.doors)} of ${v.doors}${v.door ? ` · ${ESC_STAGE[v.door.stage]}` : ""}`} right={<HudWord accessibilityRole="timer">{mmss(elapsed)}</HudWord>} />
+      <HudLine left={`Door ${Math.min(st.stage + (opened ? 0 : 1), v.doors)} of ${v.doors}${v.door ? ` · ${ESC_STAGE[v.door.stage]}` : ""}`} right={<Elapsed t={nowT} at={elapsed} />} />
     </View>
   );
   return (
@@ -318,7 +322,9 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
   const [view, setView] = React.useState<EscTeamView | null>(null);
   const [missing, setMissing] = React.useState(false);
   const [skew, setSkew] = React.useState(0);
-  const [now, setNow] = React.useState(0);
+  const nowT = useTicker();
+  /** The time when the team got out (the ticker stops then); 0 while playing. */
+  const doneNow = useTick(nowT, (n) => (view?.state.done ? n : 0));
   const [feedback, setFeedback] = React.useState<{ stage: number; ok: boolean; by?: string } | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [lost, setLost] = React.useState(false);
@@ -332,7 +338,7 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
     const t = Date.now();
     setMissing(false);
     setSkew(v.now - t);
-    setNow(t);
+    nowT.set(t);
     const old = shown.current;
     if (old && (old.state.stage !== v.state.stage || old.state.done !== v.state.done)) {
       // A teammate opened the door: show what it revealed.
@@ -347,9 +353,9 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
   const poll = usePoll(live, 2000, () => play<EscTeamView | null>("escape", "view", teamId), apply);
   React.useEffect(() => {
     if (!view || view.status !== "playing") return;
-    const id = setInterval(() => setNow(Date.now()), 1000);
+    const id = setInterval(() => nowT.set(Date.now()), 1000);
     return () => clearInterval(id);
-  }, [view]);
+  }, [view, nowT]);
 
   if (missing && !view) {
     return (
@@ -371,8 +377,7 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
   const room = view.view;
   const st = view.state;
   const start = view.startedAt ? Date.parse(view.startedAt) : 0;
-  const end = view.finishedAt ? Date.parse(view.finishedAt) : now + skew;
-  const ms = start ? Math.max(0, end - start) + st.wrong * ESC_PENALTY_S * 1000 : 0;
+  const msAt = (n: number) => (start ? Math.max(0, (view.finishedAt ? Date.parse(view.finishedAt) : n + skew) - start) + st.wrong * ESC_PENALTY_S * 1000 : 0);
   const header = (
     <View style={{ gap: space[3] }}>
       <TeamCode code={view.code} name={view.name} message={`Join my VIBHA escape room (${room.title}).`} />
@@ -401,7 +406,7 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
   if (st.done && !showOpened) {
     return (
       <GameFrame testID="escape-team-end" title={room.title} thumb={<EndThumb again={onExit} againLabel="Back to the rooms" />}>
-        <EndPanel kicker="Your team escaped" score={mmss(ms)} line={st.wrong ? `${st.wrong} wrong ${st.wrong === 1 ? "try" : "tries"}, ${st.wrong * ESC_PENALTY_S} seconds added.` : "No wrong tries."} outcome={st.wrong <= 1 ? "won" : "mixed"} stats={[{ label: "Doors", value: String(room.doors) }, ...(view.xp ? [{ label: "XP each", value: `+${view.xp}` }] : [])]}>
+        <EndPanel kicker="Your team escaped" score={mmss(msAt(doneNow))} line={st.wrong ? `${st.wrong} wrong ${st.wrong === 1 ? "try" : "tries"}, ${st.wrong * ESC_PENALTY_S} seconds added.` : "No wrong tries."} outcome={st.wrong <= 1 ? "won" : "mixed"} stats={[{ label: "Doors", value: String(room.doors) }, ...(view.xp ? [{ label: "XP each", value: `+${view.xp}` }] : [])]}>
           <T v="bodyStrong">{`${view.name}: ${view.members.map((x) => x.name).join(", ")}`}</T>
           {room.outro ? <T v="reading">{room.outro}</T> : null}
           <RaceBoard rows={view.race} />
@@ -432,7 +437,7 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
   const hud = (
     <View style={{ gap: space[2] }}>
       <StepStrip at={Math.min(st.stage, room.doors - 1)} total={room.doors} marks={room.stages.map((_, k) => (k < st.stage ? "ok" : null))} />
-      <HudLine left={`Door ${Math.min(stage + 1, room.doors)} of ${room.doors}${room.door ? ` · ${ESC_STAGE[room.door.stage]}` : ""}`} right={<HudWord accessibilityRole="timer">{mmss(ms)}</HudWord>} />
+      <HudLine left={`Door ${Math.min(stage + 1, room.doors)} of ${room.doors}${room.door ? ` · ${ESC_STAGE[room.door.stage]}` : ""}`} right={<Elapsed t={nowT} at={msAt} />} />
     </View>
   );
   return (
@@ -468,4 +473,10 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
       <RaceBoard rows={view.race} />
     </GameFrame>
   );
+}
+
+/** The HUD's running time. It alone redraws each second. */
+function Elapsed({ t, at }: { t: Ticker; at: (now: number) => number }) {
+  const text = useTick(t, (n) => mmss(at(n)));
+  return <HudWord accessibilityRole="timer">{text}</HudWord>;
 }

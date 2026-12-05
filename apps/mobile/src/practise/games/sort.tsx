@@ -68,7 +68,7 @@ function Board({ view, again }: { view: SortView; again: () => void }) {
   const c = useTheme();
   const mv = useMove();
   const react = useReactions();
-  const { hit, measure } = useZones();
+  const { hit, measure, refresh } = useZones();
   const n = view.tiles.length;
   const [place, setPlace] = React.useState<(number | null)[]>(() => Array(n).fill(null));
   const [picks, setPicks] = React.useState<(string | null)[]>([null, null, null, null]);
@@ -206,7 +206,7 @@ function Board({ view, again }: { view: SortView; again: () => void }) {
         {check && !check.done ? <Verdict right={false} title={`${check.groupsDone.filter(Boolean).length} of 4 right`} why={check.oneAway.length ? "One away means three of its four cards are right." : "The cards that were not right are back in the deck."} seed={tries} /> : null}
         {top !== null ? (
           <Swap k={top} style={{ gap: space[3] }}>
-            <Draggable onDrop={(x, y) => { const z = hit(x, y); return z ? put(top, Number(z.slice(1))) : false; }} onLift={setLifted} testID="sort-card">
+            <Draggable onDrop={(x, y) => { const z = hit(x, y); return z ? put(top, Number(z.slice(1))) : false; }} onLift={(on) => { if (on) refresh(); setLifted(on); }} testID="sort-card">
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Card: ${view.tiles[top]}. ${deck.length} left. ${sel === top ? "Selected. Now tap a diagnosis." : "Tap to pick it up."}`}

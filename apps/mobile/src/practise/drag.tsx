@@ -17,32 +17,36 @@ export type Zones = React.MutableRefObject<Record<string, LayoutRectangle>>;
 
 type Measurable = { measureInWindow?: (cb: (x: number, y: number, width: number, height: number) => void) => void } | null;
 
-export function useZones(): { zones: Zones; hit: (x: number, y: number) => string | null; measure: (id: string) => (ref: unknown) => void } {
+export function useZones(): { zones: Zones; hit: (x: number, y: number) => string | null; measure: (id: string) => (ref: unknown) => void; refresh: () => void } {
   const zones = React.useRef<Record<string, LayoutRectangle>>({});
   const refs = React.useRef<Record<string, Measurable>>({});
+  /** One ref callback per zone, kept: a new one each render would make React detach and measure again every render. */
+  const setters = React.useRef<Record<string, (node: unknown) => void>>({});
   const hit = React.useCallback((x: number, y: number) => {
-    // Measure again on drop: the board may have scrolled or reflowed.
     for (const [id, r] of Object.entries(zones.current)) if (x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height) return id;
     return null;
   }, []);
+  const read = React.useCallback((id: string, ref: Measurable) => ref?.measureInWindow?.((x, y, width, height) => (zones.current[id] = { x, y, width, height })), []);
   const measure = React.useCallback(
-    (id: string) => (node: unknown) => {
-      const ref = node as Measurable;
-      refs.current[id] = ref;
-      if (!ref) {
-        delete zones.current[id];
-        return;
-      }
-      requestAnimationFrame(() => ref.measureInWindow?.((x, y, width, height) => (zones.current[id] = { x, y, width, height })));
-    },
-    [],
+    (id: string) =>
+      (setters.current[id] ??= (node: unknown) => {
+        const ref = node as Measurable;
+        refs.current[id] = ref;
+        if (!ref) {
+          delete zones.current[id];
+          return;
+        }
+        requestAnimationFrame(() => read(id, ref));
+      }),
+    [read],
   );
-  React.useEffect(() => {
-    const again = () => Object.entries(refs.current).forEach(([id, ref]) => ref?.measureInWindow?.((x, y, width, height) => (zones.current[id] = { x, y, width, height })));
-    const t = setInterval(again, 800);
-    return () => clearInterval(t);
-  }, []);
-  return { zones, hit, measure };
+  /**
+   * Measures every zone again. Called when a card is lifted (the board may
+   * have scrolled or reflowed since it was drawn), so the boxes are fresh by
+   * the time it is dropped. No timer: nothing runs while nobody drags.
+   */
+  const refresh = React.useCallback(() => Object.entries(refs.current).forEach(([id, ref]) => read(id, ref)), [read]);
+  return { zones, hit, measure, refresh };
 }
 
 /** A card that follows the finger and springs back unless dropped on a zone. */
