@@ -7,7 +7,8 @@ import { emptyState, istToday, labRechecksDue, type LearnState } from "@/lib/lea
 import { initLearnStore, useLearnState } from "@/lib/learn/store";
 import { EXPERIMENTS, type LabExperiment } from "@/lib/lab/experiments";
 import { cn } from "@/lib/utils";
-import { labEntry } from "@/lib/lab/entries";
+import { labEntryLight } from "@/lib/lab/entry-light";
+import type { CaseSummary } from "@/lib/casebook/types";
 import { CasebookShelf } from "@/components/casebook/casebook-shelf";
 import { backLinkClass } from "@/components/design-system/back-link";
 
@@ -15,10 +16,10 @@ const EMPTY = emptyState();
 const AREA_ICON = { Memory: Brain, Attention: Eye, Perception: Eye, Learning: Sparkles, Thinking: Lightbulb, Methods: Microscope, Development: Baby, Social: Users } as const;
 
 /** The single next step: a due re-check first, then the next experiment not yet done. */
-function nextStep(st: LearnState): { href: string; title: string; why: string; recheck: boolean } | null {
+function nextStep(st: LearnState, caseTitles: Record<string, string>): { href: string; title: string; why: string; recheck: boolean } | null {
   const due = labRechecksDue(st, istToday());
   if (due.length) {
-    const e = due.map(labEntry).find((x) => x !== null);
+    const e = due.map((k) => labEntryLight(k, caseTitles)).find((x) => x !== null);
     if (e) return { href: e.recheckHref, title: `${e.kind === "case" ? "Play again" : "Re-check"}: ${e.title}`, why: `${e.kind === "case" ? "A quick round" : "Three quick questions"}. ${due.length > 1 ? `${due.length} re-checks are due.` : "Recalling it now makes it last."}`, recheck: true };
   }
   const todo = EXPERIMENTS.find((e) => !st.lab[e.id]);
@@ -57,10 +58,10 @@ function headline(e: LabExperiment, r: Record<string, number>): string | null {
   }
 }
 
-export function LabHome({ serverState, save }: { serverState: LearnState | null; save: (s: LearnState) => Promise<unknown> }) {
+export function LabHome({ cases, serverState, save }: { cases: CaseSummary[]; serverState: LearnState | null; save: (s: LearnState) => Promise<unknown> }) {
   initLearnStore(serverState, save);
   const st = useLearnState(serverState ?? EMPTY);
-  const next = nextStep(st);
+  const next = nextStep(st, Object.fromEntries(cases.map((c) => [c.id, c.title])));
   const doneCount = EXPERIMENTS.filter((e) => st.lab[e.id]).length;
   const levels = ["Foundation", "Intermediate", "Advanced"] as const;
 
@@ -161,7 +162,7 @@ export function LabHome({ serverState, save }: { serverState: LearnState | null;
         );
       })}
 
-      <CasebookShelf st={st} today={istToday()} />
+      <CasebookShelf cases={cases} st={st} today={istToday()} />
 
       <p className="rounded-2xl border-2 border-dashed border-foreground/50 p-4 text-sm text-muted-foreground">
         For learning, not diagnosis. One run is a rough measure.

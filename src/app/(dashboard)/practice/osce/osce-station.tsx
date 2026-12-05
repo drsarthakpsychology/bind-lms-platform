@@ -54,6 +54,7 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
   /** When the station's time runs out (epoch ms), set when it starts or resumes. */
   const [deadline, setDeadline] = React.useState<number | null>(null);
   const [done, setDone] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
   const [checked, setChecked] = React.useState<Record<string, boolean>>({});
   const [selfGlobal, setSelfGlobal] = React.useState(0);
   const [startedAt, setStartedAt] = React.useState<Date | null>(null);
@@ -418,7 +419,10 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
 
       <button
         type="button"
+        disabled={saving}
         onClick={async () => {
+          if (saving) return;
+          setSaving(true);
           if (!done) {
             // The finish sticker: happy or sad by the checklist score.
             showEndReaction(moodForScore(checklistWithDone.filter((c) => c.done).length, checklistWithDone.length));
@@ -446,10 +450,11 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
           setPhase("choose");
           clearCaseProgress("osce", station.id);
           haptic("success");
+          setSaving(false);
         }}
-        className="min-h-12 w-full rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none"
+        className="min-h-12 w-full rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px active:hard-shadow-none disabled:opacity-60"
       >
-        {done ? "Practise another station" : "Save & pick another"}
+        {saving ? "Saving…" : done ? "Practise another station" : "Save & pick another"}
       </button>
     </div>
   );

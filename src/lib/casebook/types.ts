@@ -82,3 +82,9 @@ export const URGENCY_LABEL: Record<Urgency, string> = {
   soon: "Soon: tell the prescriber this week",
   urgent: "Urgent: same-day medical help",
 };
+
+/**
+ * What a Casebook card and the search box need about a game. The questions and
+ * answers are not in it, so a list never sends the whole Casebook to the browser.
+ */
+export type CaseSummary = { id: string; title: string; hook: string; module: string; level: Level; format: CaseFormat; search: string };

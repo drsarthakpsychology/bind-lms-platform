@@ -16,5 +16,4 @@ export function caseById(id: string): CaseActivity | undefined {
   return CASEBOOK.find((c) => c.id === id);
 }
 
-/** Key under which a Casebook activity is stored in the learn state's lab record. */
-export const caseKey = (id: string) => `cb-${id}`;
+export { caseKey } from "@/lib/casebook/key";

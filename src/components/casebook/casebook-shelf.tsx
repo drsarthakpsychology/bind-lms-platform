@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Check, RotateCcw } from "lucide-react";
 import type { LearnState } from "@/lib/learn/engine";
-import { CASEBOOK, caseKey } from "@/content/casebook";
-import { FORMAT_LABEL, LEVEL_ORDER, type CaseActivity } from "@/lib/casebook/types";
+import { caseKey } from "@/lib/casebook/key";
+import { FORMAT_LABEL, LEVEL_ORDER, type CaseSummary } from "@/lib/casebook/types";
 import { cn } from "@/lib/utils";
 
-export function CaseCard({ c, st, today, startHere = false }: { c: CaseActivity; st: LearnState; today: string; startHere?: boolean }) {
+export function CaseCard({ c, st, today, startHere = false }: { c: CaseSummary; st: LearnState; today: string; startHere?: boolean }) {
   const r = st.lab[caseKey(c.id)];
   const due = !!r && r.check !== null && r.recheck.due <= today;
   return (
@@ -49,7 +49,8 @@ export function CaseCard({ c, st, today, startHere = false }: { c: CaseActivity;
  * start, then a link to the full, filterable library. Keeps the Lab home short
  * however large the Casebook grows.
  */
-export function CasebookShelf({ st, today, show = 4 }: { st: LearnState; today: string; show?: number }) {
+export function CasebookShelf({ cases, st, today, show = 4 }: { cases: CaseSummary[]; st: LearnState; today: string; show?: number }) {
+  const CASEBOOK = cases;
   if (!CASEBOOK.length) return null;
   const due = CASEBOOK.filter((c) => {
     const r = st.lab[caseKey(c.id)];

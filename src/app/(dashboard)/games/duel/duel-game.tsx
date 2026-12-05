@@ -219,6 +219,7 @@ function Queue({ matchId, since, rating, onMatch, onCancel, onBot }: { matchId: 
   const [err, setErr] = React.useState<string | null>(null);
   const botStarted = React.useRef(false);
   const reduce = useReducedMotion();
+  const [leaving, setLeaving] = React.useState(false);
   const cbs = React.useRef({ onMatch, onCancel, onBot });
   React.useEffect(() => {
     cbs.current = { onMatch, onCancel, onBot };
@@ -268,12 +269,18 @@ function Queue({ matchId, since, rating, onMatch, onCancel, onBot }: { matchId: 
         <button
           type="button"
           className={btnSecondary}
+          disabled={leaving}
           onClick={async () => {
-            await api({ op: "leave", matchId });
-            onCancel();
+            if (leaving) return;
+            setLeaving(true);
+            try {
+              await api({ op: "leave", matchId });
+            } finally {
+              onCancel();
+            }
           }}
         >
-          <ArrowLeft className="size-4" aria-hidden /> Cancel
+          <ArrowLeft className="size-4" aria-hidden /> {leaving ? "Leaving…" : "Cancel"}
         </button>
         <button type="button" className={btnSecondary} onClick={onBot}>
           <Bot className="size-4" aria-hidden /> Play the bot now
