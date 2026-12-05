@@ -1,4 +1,5 @@
 /* Module · Eating, sleep, body, dissociative, sexual and impulse disorders, Q&A banks. Original text written for VIBHA School of Psychology. */
+import * as qa2 from "./more-disorders-qa-2";
 export const qa = String.raw`
 ## 4.2 Q&A bank · Starting [core][starting]
 
@@ -68,6 +69,8 @@ Ask routinely, privately, in plain words, and normalise the question, so the per
 ### What can help
 Waiting a few weeks, reducing the dose, switching to a medicine with fewer sexual effects (such as bupropion or mirtazapine), or adding a treatment for the side effect.
 :::
+
+${qa2.starting}
 
 ## 4.3 Q&A bank · Beginner [core][beginner]
 :::qa How do you assess medical risk in a young adult with anorexia nervosa? [beginner]
@@ -145,6 +148,8 @@ They differ in whether symptoms are produced intentionally, and why. Somatic sym
 | A mental disorder? | Yes | Yes | Yes | No |
 | Approach | Validation, CBT, scheduled visits | Positive diagnosis, physiotherapy, therapy | Team approach, non-punitive confrontation, safety | Objective documentation |
 :::
+
+${qa2.beginner}
 
 ## 4.4 Q&A bank · Advanced [core][advanced]
 :::qa Explain how anorexia nervosa keeps itself going, integrating psychological and biological mechanisms. [advanced]
@@ -244,5 +249,7 @@ Some countries (England, Sweden, Finland) restricted puberty blockers outside re
 5. **Non-maleficence**: weigh irreversible interventions carefully.
 6. **Justice**: transgender young people face discrimination; support schooling, safety and family acceptance.
 :::
+
+${qa2.advanced}
 
 `;
