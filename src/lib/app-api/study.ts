@@ -6,7 +6,7 @@ import { splitSection } from "@/lib/study/chunk";
 import { checkpointKnown, checkpointQuestions, checkpointRound, checkpointStatus, checkpoints, laterSectionIds, type Checkpoint } from "@/lib/study/checkpoints";
 import { mcqKey } from "@/lib/study/test-grade";
 import { istToday, liveStreak, recordTest, studyKey, type LearnState as WebLearnState } from "@/lib/learn/engine";
-import { loadHistory, recordHistory } from "@/lib/history/server";
+import { isWholeBook, loadHistory, plannedRows, recordHistory, type HistoryBook } from "@/lib/history/server";
 import type {
   Block,
   CheckpointContent,
@@ -195,20 +195,44 @@ export async function gradeCheckpoint(
   cp: Checkpoint,
   picks: Readonly<Record<string, number>>,
   state: WebLearnState,
-  save: (s: WebLearnState) => Promise<{ ok: boolean }>,
+  save: (s: WebLearnState) => Promise<{ ok: boolean; state?: WebLearnState }>,
   today = istToday(),
-): Promise<Omit<CheckpointResult, "state"> & { saved: boolean }> {
+  opts: { history?: HistoryBook; now?: Date } = {},
+): Promise<Omit<CheckpointResult, "state"> & { saved: boolean; state?: WebLearnState }> {
   const q = checkpointQuestions(m, cp);
   const idOf = (x: WebMcq) => mcqKey(cp.key, x);
   const asked = new Set(Object.keys(picks).filter((k) => q.mcq.some((x) => idOf(x) === k)));
   const rev = review(cp.key, q.mcq, picks, asked);
-  if (rev.length) await recordHistory(userId, "study-check", rev.map((r) => ({ item: r.key, correct: r.correct })));
+  const answers = rev.map((r) => ({ item: r.key, correct: r.correct }));
+  const now = opts.now ?? new Date();
+  const out = (known: CheckpointResult["known"], saved: boolean, stored?: WebLearnState) => ({ right: rev.filter((r) => r.correct).length, asked: rev.length, known, review: rev, saved, ...(stored ? { state: stored } : {}) });
+
+  // Fast path: the caller read this student's whole checkpoint history already
+  // (alongside the rate limit and the progress). The history after this sitting
+  // is that plus these answers, so the answer write and the score save go out
+  // together instead of write, read again, then save.
+  if (opts.history && isWholeBook(opts.history)) {
+    const after = new Map(opts.history.map);
+    for (const row of plannedRows(opts.history.map, answers, now)) after.set(row.item, row);
+    const known = checkpointKnown(q.mcq, idOf, after);
+    const write = rev.length ? recordHistory(userId, "study-check", answers, now, { had: opts.history }) : Promise.resolve(false);
+    const scored = known.total > 0 && rev.length ? save(recordTest(state, cp.key, known.right, known.total, today)) : Promise.resolve(null);
+    const [, r] = await Promise.all([write, scored]);
+    return out(known, r ? r.ok : true, r?.ok ? r.state : undefined);
+  }
+
+  if (rev.length) await recordHistory(userId, "study-check", answers, now);
   const history = (await loadHistory(userId, "study-check")).map;
   const known = checkpointKnown(q.mcq, idOf, history);
   // A checkpoint with no case questions is scored on its cards (by the app), never here.
   let saved = true;
-  if (known.total > 0 && rev.length) saved = (await save(recordTest(state, cp.key, known.right, known.total, today))).ok;
-  return { right: rev.filter((r) => r.correct).length, asked: rev.length, known, review: rev, saved };
+  let stored: WebLearnState | undefined;
+  if (known.total > 0 && rev.length) {
+    const r = await save(recordTest(state, cp.key, known.right, known.total, today));
+    saved = r.ok;
+    if (r.ok) stored = r.state;
+  }
+  return out(known, saved, stored);
 }
 
 /** The module test's questions and the review after grading (the grading itself is submitModuleTest). */

@@ -69,38 +69,66 @@ export async function loadHistory(userId: string, tool: HistoryTool, items?: rea
 
 export type Answered = { item: string; correct: boolean | null };
 
-/**
- * Record answers (one row per student, tool and item; a repeat updates the
- * row). The same item twice in one call counts once, with its last answer.
- * Returns false when nothing could be stored.
- */
-export async function recordHistory(userId: string, tool: HistoryTool, answers: readonly Answered[], now = new Date()): Promise<boolean> {
-  if (!userId || !isHistoryTool(tool)) return false;
+/** The last answer per item (the same item twice counts once, with its last answer), at most MAX_WRITE items. */
+function lastAnswers(answers: readonly Answered[]): Map<string, boolean | null> {
   const last = new Map<string, boolean | null>();
   for (const a of answers) {
     const item = cleanItem(a?.item);
     if (item) last.set(item, a.correct === true ? true : a.correct === false ? false : null);
   }
-  const list = [...last.keys()].slice(0, MAX_WRITE);
+  return new Map([...last].slice(0, MAX_WRITE));
+}
+
+/** True when a book is a complete read of the tool (not cut off at MAX_READ, not a failed read). */
+export function isWholeBook(b: HistoryBook): boolean {
+  return b.ready && b.map.size < MAX_READ;
+}
+
+/** The rows recordHistory writes for these answers, given the rows already stored. */
+export function plannedRows(had: ReadonlyMap<string, HistoryRow>, answers: readonly Answered[], now = new Date()): HistoryRow[] {
+  const t = now.getTime();
+  return [...lastAnswers(answers)].map(([item, ok]) => nextRow(had.get(item), item, ok, t));
+}
+
+/**
+ * Record answers (one row per student, tool and item; a repeat updates the
+ * row). The same item twice in one call counts once, with its last answer.
+ * Returns false when nothing could be stored.
+ */
+export async function recordHistory(userId: string, tool: HistoryTool, answers: readonly Answered[], now = new Date(), opts: { had?: HistoryBook } = {}): Promise<boolean> {
+  if (!userId || !isHistoryTool(tool)) return false;
+  const last = lastAnswers(answers);
+  const list = [...last.keys()];
   if (!list.length) return false;
   const db = admin();
   if (!db) return false;
   try {
-    const { data, error } = await withRetry(() => db.from(TABLE).select("item, seen_count, last_correct, last_seen_at, next_due").eq("user_id", userId).eq("tool", tool).in("item", list));
-    if (error) {
-      console.error("recordHistory: answer_history read failed:", error.code, error.message);
-      return false;
+    // A caller that already holds this student's whole history in this tool
+    // (a complete read) passes it, which saves the read here.
+    let had: ReadonlyMap<string, HistoryRow>;
+    if (opts.had && isWholeBook(opts.had)) had = opts.had.map;
+    else {
+      const { data, error } = await withRetry(() => db.from(TABLE).select("item, seen_count, last_correct, last_seen_at, next_due").eq("user_id", userId).eq("tool", tool).in("item", list));
+      if (error) {
+        console.error("recordHistory: answer_history read failed:", error.code, error.message);
+        return false;
+      }
+      const read = new Map<string, HistoryRow>();
+      for (const r of (data ?? []) as Record<string, unknown>[]) {
+        const row = toHistoryRow(r);
+        if (row) read.set(row.item, row);
+      }
+      had = read;
     }
-    const had = new Map<string, HistoryRow>();
-    for (const r of (data ?? []) as Record<string, unknown>[]) {
-      const row = toHistoryRow(r);
-      if (row) had.set(row.item, row);
-    }
-    const t = now.getTime();
-    const rows = list.map((item) => {
-      const n = nextRow(had.get(item), item, last.get(item) ?? null, t);
-      return { user_id: userId, tool, item, seen_count: n.seen, last_correct: n.ok, last_seen_at: new Date(n.at).toISOString(), next_due: n.due === null ? null : new Date(n.due).toISOString() };
-    });
+    const rows = plannedRows(had, answers, now).map((n) => ({
+      user_id: userId,
+      tool,
+      item: n.item,
+      seen_count: n.seen,
+      last_correct: n.ok,
+      last_seen_at: new Date(n.at).toISOString(),
+      next_due: n.due === null ? null : new Date(n.due).toISOString(),
+    }));
     const { error: upErr } = await withRetry(() => db.from(TABLE).upsert(rows, { onConflict: "user_id,tool,item" }));
     if (upErr) console.error("recordHistory: answer_history write failed:", upErr.code, upErr.message);
     return !upErr;
