@@ -303,7 +303,7 @@ export const CRITERIA_C: Criteria[] = [
     id: "criteria-somatic-symptom",
     type: "criteria",
     title: "Somatic symptom disorder",
-    aka: ["SSD", "Bodily distress disorder", "Somatisation", "Illness anxiety disorder"],
+    aka: ["SSD", "Bodily distress disorder", "Somatisation"],
     topic: "body",
     oneLine: "Real, distressing body symptoms with too much thought, worry or time spent on them, usually for more than 6 months.",
     facts: {
@@ -391,7 +391,7 @@ export const CRITERIA_C: Criteria[] = [
     id: "criteria-conduct-odd",
     type: "criteria",
     title: "Oppositional defiant disorder and conduct disorder",
-    aka: ["ODD", "Conduct disorder", "CD", "Disruptive behaviour", "Juvenile delinquency"],
+    aka: ["ODD", "Conduct disorder", "CD", "Disruptive behaviour"],
     topic: "child",
     oneLine: "ODD is angry, defiant, spiteful behaviour toward adults; conduct disorder breaks others' rights and major rules.",
     facts: {
@@ -476,7 +476,7 @@ export const CRITERIA_C: Criteria[] = [
       title: "Gurpreet, 26, Amritsar",
       lines: [
         "Smokes heroin for three years, injects for the last six months; once shared a needle",
-        "Uses more than planned, spends most of his wages on it, lost his job; strong craving",
+        "Uses more than planned, spends most of his days and wages on it, lost his job; strong craving; needs more for the same effect",
         "Aches, runny nose and diarrhoea by evening if he has not used",
         "Seven signs present: severe",
         "Plan: refer to the OST centre for buprenorphine, HIV and hepatitis tests, MI with him and his mother",
