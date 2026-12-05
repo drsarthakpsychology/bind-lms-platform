@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * Exam Prep "Check": the section check, the rate limit and the live mock check
- * run at the same time, and the answer record is saved after the reply. The
- * reply and the saved data are the same as before.
+ * run at the same time. The answer record is saved before the reply (a quick
+ * bookmark must not land between its read and write); the model update after.
  */
 const STEP = 25;
 const h = vi.hoisted(() => ({
@@ -59,12 +59,11 @@ describe("prep check speed", () => {
     expect(r).toEqual({ id: q.id, answer: q.answer, explanation: q.explanation, learnHref: learnHrefForQuestion(q), ...(q.visual ? { visual: q.visual } : {}), correct: true });
   });
 
-  it("saves the same answer record and model update, after the reply", async () => {
+  it("saves the answer record before the reply and the model update after it", async () => {
     const wrong = (q.answer + 1) % 4;
     const r = await checkAnswer({ id: q.id, choice: wrong, ms: 900 });
     expect(r).toMatchObject({ correct: false });
-    // Nothing saved before the reply went back.
-    expect(h.saved).toEqual([]);
+    expect(h.saved).toEqual([["stu", q.id, wrong, false]]);
     expect(h.recorded).toEqual([]);
     for (const task of h.after) await task();
     expect(h.saved).toEqual([["stu", q.id, wrong, false]]);

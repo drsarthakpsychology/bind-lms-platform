@@ -93,11 +93,12 @@ export async function checkAnswer(input: { id: string; choice: number; ms?: numb
   const { me } = ok;
   const correct = parsed.data.choice === q.answer;
   if (me.learner) {
-    // The bank's record (percent right, Wrong list, resume) and the model are
-    // saved once the verdict has gone back: the reply does not wait for them.
+    // The student model is saved once the verdict has gone back.
     const learner = me.id;
     const { choice: picked, ms } = parsed.data;
-    later(() => saveAnswer(learner, q.id, picked, correct));
+    // Saved before the reply: it reads then writes the row (counts and the saved
+    // mark), so a quick bookmark or second Check must not land in between.
+    await saveAnswer(learner, q.id, picked, correct);
     later(() => recordPrep(learner, [{ q, outcome: correct ? 1 : 0, ms }]));
   }
   return { ...reveal(q), correct };
