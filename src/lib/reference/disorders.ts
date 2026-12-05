@@ -12,6 +12,8 @@
  */
 
 import { DISORDER_DEPTH, type DisorderDepth } from "./disorder-depth";
+import { DISORDER_MORE } from "./disorder-more";
+import { DISORDERS_EXTRA } from "./disorders-extra";
 
 export type LookAlike = { name: string; tell: string; slug?: string };
 
@@ -231,7 +233,7 @@ export const DISORDERS: DisorderRef[] = [
     duration: "At least 1 month.",
     lookAlikes: [
       { name: "OCD or body dysmorphic disorder with absent insight", tell: "Beliefs centre on obsessions or appearance with compulsions.", slug: "obsessive-compulsive-disorder" },
-      { name: "Paranoid personality disorder", tell: "Long-standing suspiciousness without a fixed delusion." },
+      { name: "Paranoid personality disorder", tell: "Long-standing suspiciousness without a fixed delusion.", slug: "paranoid-personality-disorder" },
     ],
     firstLine: ["Build trust first; do not argue with the belief", "Antipsychotic medication; CBT for psychosis"],
     noteId: "dsm-psychosis",
@@ -509,7 +511,7 @@ export const DISORDERS: DisorderRef[] = [
     duration: "No minimum duration (current episode: past 3 months for type).",
     lookAlikes: [
       { name: "Medical causes of weight loss", tell: "Thyroid, diabetes, coeliac, cancer, TB: no fear of weight gain." },
-      { name: "ARFID", tell: "Restricts because of texture, fear of choking or low interest, not body image." },
+      { name: "ARFID", tell: "Restricts because of texture, fear of choking or low interest, not body image.", slug: "avoidant-restrictive-food-intake-disorder" },
     ],
     firstLine: ["Adults: eating-disorder-focused CBT, MANTRA or SSCM", "Young people: family-based treatment", "Medical monitoring (ECG, electrolytes); watch for refeeding syndrome", "No medicine treats the core illness"],
     noteId: "eating",
@@ -572,7 +574,7 @@ export const DISORDERS: DisorderRef[] = [
     duration: "Persistent; from the early developmental period.",
     lookAlikes: [
       { name: "Social anxiety disorder", tell: "Social skills are there but fear stops their use.", slug: "social-anxiety-disorder" },
-      { name: "Intellectual disability", tell: "Social skills match overall developmental level." },
+      { name: "Intellectual disability", tell: "Social skills match overall developmental level.", slug: "intellectual-disability" },
       { name: "Social (pragmatic) communication disorder", tell: "No restricted or repetitive behaviours." },
     ],
     firstLine: ["Early, structured behavioural and communication support; speech and occupational therapy", "No medicine treats the core features", "Treat co-occurring problems (e.g. risperidone or aripiprazole for severe irritability)"],
@@ -732,7 +734,7 @@ export const DISORDERS: DisorderRef[] = [
     duration: "At least 3 nights a week for at least 3 months.",
     lookAlikes: [
       { name: "Depression", tell: "Early-morning waking with low mood.", slug: "major-depressive-disorder" },
-      { name: "Obstructive sleep apnoea", tell: "Snoring, gasping, daytime sleepiness." },
+      { name: "Obstructive sleep apnoea", tell: "Snoring, gasping, daytime sleepiness.", slug: "obstructive-sleep-apnoea" },
     ],
     firstLine: ["CBT for insomnia (CBT-I) first", "Short-term hypnotic only if needed (2 to 4 weeks)"],
     noteId: "dsm-elimination-sleep",
@@ -796,7 +798,7 @@ export const DISORDERS: DisorderRef[] = [
     duration: "Enduring pattern from early adulthood.",
     lookAlikes: [
       { name: "Social anxiety disorder", tell: "Overlaps heavily; avoidant PD is broader and more lifelong.", slug: "social-anxiety-disorder" },
-      { name: "Schizoid personality disorder", tell: "Doesn't want relationships; avoidant PD does but fears rejection." },
+      { name: "Schizoid personality disorder", tell: "Doesn't want relationships; avoidant PD does but fears rejection.", slug: "schizoid-personality-disorder" },
     ],
     firstLine: ["CBT or schema therapy; social skills work"],
     noteId: "personality",
@@ -844,8 +846,16 @@ export const DISORDERS: DisorderRef[] = [
   }),
 ];
 
-// The deeper half of each card lives in ./disorder-depth, keyed by slug.
+DISORDERS.push(...DISORDERS_EXTRA);
+// The deeper half of each card lives in ./disorder-depth, keyed by slug; the
+// second layer of features, criteria and look-alikes in ./disorder-more.
 for (const x of DISORDERS) {
   const deep = DISORDER_DEPTH[x.slug];
   if (deep) x.deep = deep;
+  const more = DISORDER_MORE[x.slug];
+  if (!more) continue;
+  if (more.aka) x.aka = [...(x.aka ?? []), ...more.aka];
+  if (more.features) x.features = [...x.features, ...more.features];
+  if (more.criteria) x.criteria = [...x.criteria, ...more.criteria];
+  if (more.lookAlikes) x.lookAlikes = [...x.lookAlikes, ...more.lookAlikes];
 }

@@ -228,6 +228,7 @@ export function dailyIndex(day: string, count: number): number {
 export const DAILY_POOL: readonly { from: string; count: number }[] = [
   { from: "0000-00-00", count: 55 },
   { from: "2026-11-30", count: 79 },
+  { from: "2026-12-08", count: 119 },
 ];
 
 export function dailyPoolSize(day: string, total: number): number {

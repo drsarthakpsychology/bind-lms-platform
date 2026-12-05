@@ -10,9 +10,11 @@
  * clinic never gives you time for.
  */
 
+import { ETHICS_MORE } from "./ethics-more";
+
 export interface EthicDilemma {
   id: string;
-  tag: "MHCA 2017" | "POCSO" | "Confidentiality" | "RCI scope" | "Consent" | "Minor";
+  tag: "MHCA 2017" | "POCSO" | "Confidentiality" | "RCI scope" | "Consent" | "Minor" | "Research" | "School" | "Workplace" | "Forensic" | "Online practice";
   setting: string;
   vignette: string;
   options: Array<{
@@ -814,6 +816,8 @@ export const ETHICS_DILEMMAS: EthicDilemma[] = [
     law: "Supervision confidentiality has the same limits as therapy confidentiality: relatives are a hard stop.",
   },
 ];
+
+ETHICS_DILEMMAS.push(...ETHICS_MORE);
 
 /** Randomised daily set, seeded deterministically so the day's set is stable. */
 export function todaysDilemmas(daySeed: number, count = 3): EthicDilemma[] {
