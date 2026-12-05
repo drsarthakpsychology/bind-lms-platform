@@ -1,6 +1,6 @@
 import type { Source, Theory } from "../types";
 
-/** Motivation and emotion. */
+/** Motivation and emotion, and self-control. */
 const SRC: Source = { basis: ["Textbook"], checkedBy: "Quick Notes builder, against standard motivation and emotion textbooks", checkedOn: "2026-11-29", clinician: "pending" };
 
 const confusions = (points: string[]) => ({ title: "Common confusions", points });
@@ -164,5 +164,60 @@ export const CORE_MOTIVATION: Theory[] = [
     links: { moduleId: "motivation-emotion", related: ["theory-motivation", "theory-hormones-stress", "theory-brain-regions"] },
     source: SRC,
     keywords: ["James", "Lange", "Cannon", "Bard", "Schachter", "Singer", "Lazarus", "Zajonc", "Ekman", "Plutchik", "Gross", "reappraisal", "suppression", "Dutton and Aron", "amygdala", "LeDoux", "Goleman", "Salovey", "Mayer"],
+  },
+  {
+    id: "theory-self-control",
+    type: "theory",
+    title: "Self-control, goals and procrastination",
+    aka: ["Self-control", "Self-regulation", "Delay of gratification", "Marshmallow test", "Ego depletion", "Implementation intentions", "If-then plans", "Procrastination", "Temporal motivation theory", "Habits", "Grit"],
+    topic: "theory",
+    oneLine: "Self-control works best through plans, habits and changing the situation, not through willpower alone; some famous findings have weakened.",
+    who: "Walter Mischel, Roy Baumeister, Peter Gollwitzer, Piers Steel, Wendy Wood, Angela Duckworth",
+    coreIdea: "People reach long-term goals by planning ahead, building cues and habits, and lowering temptations, more than by resisting in the moment.",
+    tables: [
+      {
+        title: "Ideas and how they have held up",
+        table: {
+          head: ["Idea", "Who", "Claim", "Status now"],
+          rows: [
+            ["Delay of gratification", "Mischel", "Children who waited for a bigger treat did better later", "Much of the link is explained by family background"],
+            ["Ego depletion", "Baumeister", "Self-control is a limited resource used up by effort", "Large repeat studies found little or no effect"],
+            ["Implementation intentions", "Gollwitzer", "'If X happens, then I will do Y' plans close the gap from goal to action", "Well supported"],
+            ["Temporal motivation", "Steel", "We delay tasks that feel low in value, unlikely to succeed, and far off", "Useful model of procrastination"],
+            ["Habits", "Wood", "Repeated actions in a stable setting become automatic", "Well supported"],
+            ["Grit", "Duckworth", "Passion and persistence for long-term goals", "Overlaps heavily with conscientiousness"],
+          ],
+        },
+      },
+    ],
+    keyTerms: [
+      { term: "Situation selection", means: "Avoiding temptation in advance, such as studying with the phone in another room" },
+      { term: "Precommitment", means: "Locking in a choice early, such as telling a friend the deadline" },
+      { term: "Procrastination", means: "Delaying an intended task despite expecting to be worse off" },
+      { term: "Replication", means: "Repeating a study to see if the finding holds; some famous ones did not" },
+    ],
+    inTheClinic: [
+      "Procrastination often hides fear of failure or perfectionism; ask what finishing would mean",
+      "Replace 'try harder' with if-then plans and changes to the setting",
+      "Relapse prevention in addiction uses if-then plans for high-risk situations",
+      "Shame about 'no willpower' keeps people stuck; explain how habits and situations work",
+    ],
+    limits: ["Many lab studies used students and short tasks", "Poverty and stress limit choices; self-control advice must not blame people for their circumstances"],
+    more: [
+      { title: "Common confusions", points: ["The marshmallow test does not show that self-control alone decides life success", "Ego depletion is now doubtful; do not teach it as settled fact", "Procrastination is a problem with managing feelings, not time alone"] },
+    ],
+    example: {
+      title: "A student who starts at midnight",
+      lines: [
+        "Rohan, 19, Bengaluru, starts every assignment the night before and feels ashamed",
+        "He fears his work will not be good enough, so starting feels threatening",
+        "If-then plan: 'If it is 6 pm on a weekday, then I sit at the library desk and write for 25 minutes'",
+        "Phone stays in his locker; he tells a friend his draft date",
+        "Four weeks on, drafts are done two days early; his worry about quality is worked on in therapy",
+      ],
+    },
+    links: { moduleId: "motivation-emotion", related: ["theory-motivation", "theory-emotion", "therapy-problem-solving"] },
+    source: SRC,
+    keywords: ["self control", "self regulation", "Mischel", "marshmallow", "Baumeister", "ego depletion", "Gollwitzer", "implementation intentions", "procrastination", "Steel", "habits", "Wood", "grit", "Duckworth", "replication"],
   },
 ];
