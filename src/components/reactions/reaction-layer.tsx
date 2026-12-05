@@ -15,7 +15,7 @@ export const SHOW_MS = 10_000;
 const OUT_EXPO = "cubic-bezier(0.16, 1, 0.3, 1)";
 const SNAPPY = "cubic-bezier(0.2, 0, 0, 1)";
 
-/** Things a reaction must never sit on: answers, Next/Check buttons, inputs. */
+/** Things a reaction must never sit on (or, when it must, never block): answers, Next/Check buttons, inputs. */
 const AVOID = "main button, main a[href], main [role=radio], main input, main textarea, main select, [data-reaction-avoid]";
 
 function reducedMotion(): boolean {
@@ -47,6 +47,7 @@ function overlap(box: DOMRect, skip: Element): number {
 function place(el: HTMLElement) {
   el.style.top = "";
   el.style.bottom = "";
+  el.style.pointerEvents = "";
   const low = overlap(el.getBoundingClientRect(), el);
   if (low === 0) return;
   el.style.top = "calc(var(--top-h, 3.5rem) + 0.75rem)";
@@ -56,6 +57,10 @@ function place(el: HTMLElement) {
     el.style.top = "";
     el.style.bottom = "";
   }
+  // Both corners cover something (a narrow phone with a full-width Next
+  // button): taps go through to what is underneath, so the first tap on
+  // Next is never spent closing the sticker. It still leaves on its own.
+  if (Math.min(low, high) > 0) el.style.pointerEvents = "none";
 }
 
 /** The app-wide reaction pop-up. Mounted once in the app shell. */
