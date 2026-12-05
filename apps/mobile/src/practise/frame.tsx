@@ -17,7 +17,7 @@ import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
 import { ApiFailure } from "@/api/errors";
 import { isSoon } from "./api";
 import { SoonState } from "./soon";
-import { beats, Confetti, curves, dur, PixelBurst, presets, Press, shift, ProgressRing, RollingNumber, scaled, springs, staggerDelay, useCelebrate, useMotionTier } from "@/motion";
+import { beats, ClosingRule, Confetti, curves, dur, PixelBurst, presets, Press, shift, ProgressRing, RollingNumber, scaled, springs, staggerDelay, useCelebrate, useMotionTier } from "@/motion";
 import { MaskUp, PixelLoader, useSlow } from "@/moments/parts";
 import { emblemOn, useGameAccent } from "./accents";
 import { ALL_ENTRIES, type Icon } from "./catalog";
@@ -681,6 +681,8 @@ export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, r
           })}
         </View>
       ) : null}
+      {/* The round is closed: the rule draws itself after the numbers and ends in the lime square. */}
+      {stats?.length ? <ClosingRule delay={END_AT.stats + stats.length * END_AT.statStep} testID="end-rule" /> : null}
       <QuestMoment />
       {children}
     </View>

@@ -23,7 +23,7 @@ import { countWatched } from "@/lecture/watched";
 import { config } from "@/lib/config";
 import { createStore } from "@/lib/store";
 import { haptic } from "@/lib/haptics";
-import { beats, DrawInk, Enter, Press, Reveal, StaggerList, Swap, useLoadGate } from "@/motion";
+import { beats, DrawInk, Enter, Press, Reveal, StaggerList, StampMark, Swap, useLoadGate } from "@/motion";
 import { enablePush, pushStatus } from "@/push";
 import { Group, Pill, Tile } from "@/screens/learn/parts";
 import { fixed, layout, space, useLightStatusBar, useTheme } from "@/theme";
@@ -314,6 +314,7 @@ export function LectureScreen() {
     : [];
   const watched = l ? l.progress.completed || done : false;
   const blockedByAssignment = !!l?.requiresAssignment && !l.assignment?.submission;
+  const metaParts = l ? [l.courseTitle, l.durationSeconds ? `${Math.round(l.durationSeconds / 60)} min` : null].filter((x): x is string => !!x) : [];
 
   return (
     <View testID="lecture" style={{ flex: 1, backgroundColor: fixed.black }}>
@@ -350,9 +351,14 @@ export function LectureScreen() {
               <T v={l.title.length > 34 ? "h2" : "h1"} accessibilityRole="header">
                 {l.title}
               </T>
-              <T v="small" tone="muted" num>
-                {[l.courseTitle, l.durationSeconds ? `${Math.round(l.durationSeconds / 60)} min` : null, watched ? "Watched" : l.progress.watchedSeconds > 0 ? `Stopped at ${clock(l.progress.watchedSeconds)}` : null].filter(Boolean).join(" · ")}
-              </T>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+                {/* The stamp shows "Watched"; a screen reader hears the word in this line instead. */}
+                <T v="small" tone="muted" num style={{ flex: 1 }} accessibilityLabel={watched ? [...metaParts, "Watched"].join(", ") : undefined}>
+                  {(watched ? metaParts : [...metaParts, l.progress.watchedSeconds > 0 ? `Stopped at ${clock(l.progress.watchedSeconds)}` : null]).filter(Boolean).join(" · ")}
+                </T>
+                {/* Watched: a stamp on the page. It is pressed on when the lecture is marked just now; a lecture watched before shows it still. */}
+                {watched ? <StampMark label="Watched" decorative fire={done ? 1 : 0} rotate={-3} testID="lecture-stamp" /> : null}
+              </View>
             </View>
             <TabRow
               tabs={tabs}

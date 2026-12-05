@@ -7,7 +7,7 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useOffline } from "@/api/online";
-import { FlowGap, presets, useFromRow, useGrowIn, useMotionTier, usePressScale } from "@/motion";
+import { FlowGap, makeRowClock, MotionActive, presets, RowIn, useFromRow, useGrowIn, useMotionTier, usePressScale } from "@/motion";
 
 import { AreaProvider, fonts, layout, space, useAccent, useLightStatusBar, useTheme, type Area } from "@/theme";
 import { Button } from "./button";
@@ -222,6 +222,8 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
   // Arrival choreography (UI thread layout animations): header, then body. Low-end Android: fades only.
   const head = reduce ? undefined : presets.head(tier.low);
   const bodyIn = reduce ? undefined : presets.body(tier.low);
+  // List mode: the first screenful of rows rises in once (see RowIn); rows scrolled to later are still.
+  const [rowClock] = React.useState(makeRowClock);
   const fromRow = useFromRow(title);
   const grow = useGrowIn();
   const own = StyleSheet.flatten(contentStyle)?.gap;
@@ -279,9 +281,9 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
       keyExtractor={list.keyOf}
       getItemType={list.typeOf}
       renderItem={({ item, index }) => (
-        <View style={{ backgroundColor: c.bg }}>
+        <RowIn index={index} clock={rowClock} style={{ backgroundColor: c.bg }}>
           <View style={[column, { paddingLeft: padL, paddingRight: padR }]}>{list.render(item, index)}</View>
-        </View>
+        </RowIn>
       )}
       ListHeaderComponent={
         <View style={{ backgroundColor: onField ? c.field : c.bg }}>
@@ -310,6 +312,8 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
   ) : null;
   return (
     <AreaProvider area={area}>
+      {/* Loops inside rest and fills wait while this screen is under another one or the app is in the background. */}
+      <MotionActive>
       <Animated.View ref={root} onLayout={kbLayout} testID={testID} style={[{ flex: 1, backgroundColor: onField ? c.field : c.bg, paddingTop: safeTop ? insets.top : 0, paddingBottom: kb }, grow]}>
         {tab && scroll ? <TabPressTop toTop={toTop} /> : null}
         {top}
@@ -349,6 +353,7 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
           </View>
         ) : null}
       </Animated.View>
+      </MotionActive>
     </AreaProvider>
   );
 }

@@ -10,7 +10,7 @@ import { keys, useModule } from "@/api/queries";
 import { Button, FieldProgress, Label, Screen, Stone, T, TabRow, useBigText } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
-import { Enter, StaggerList, Swap } from "@/motion";
+import { beats, ClosingRule, Enter, StaggerList, StampMark, Swap, useNewWins } from "@/motion";
 import { openTarget } from "@/nav/targets";
 import { ModuleQuickNotes } from "@/library/quick-module";
 import { Fetched, Group, Pill, StateMark, Tile, TilesSkeleton } from "@/screens/learn/parts";
@@ -86,8 +86,19 @@ export function ModuleBody({ m }: { m: ModuleDetail }) {
     { id: "about", name: "About" },
   ];
   const word = m.next.kind === "test" || m.next.kind === "retest" ? "Take the test" : m.next.kind === "checkpoint" ? "Open the checkpoint" : "Carry on";
+  // Every step of the module done: the stamp is pressed on once per phone, the first time it is seen done.
+  const finished = m.next.kind === "done";
+  const won = useNewWins("module-done", finished ? [m.id] : null);
   return (
     <>
+      {finished ? (
+        <Enter i={0}>
+          <View testID="module-done" style={{ gap: space[3] }}>
+            <StampMark label="Module done" fire={won} />
+            <ClosingRule fire={won} delay={beats.haptic} />
+          </View>
+        </Enter>
+      ) : null}
       {m.next.kind !== "done" ? (
         <Enter i={0}>
           <Group>

@@ -4,6 +4,7 @@ import Svg, { Rect } from "react-native-svg";
 
 import { finite } from "@/lib/svg-safe";
 import { useTheme } from "@/theme";
+import { useMotionActive } from "./active";
 
 const ARect = Animated.createAnimatedComponent(Rect);
 
@@ -68,8 +69,11 @@ export function Sprite({ frames, cell = 6, gap = 1, frameMs = 120, loops = 2, co
   const rows = Math.min(8, Math.max(0, ...frames.map((fr) => fr.length)));
   const cols = Math.min(8, Math.max(0, ...frames.flatMap((fr) => fr.map((r) => r.length))));
   const f = useSharedValue(reduce ? n - 1 : 0);
+  // A loader that loops until unmounted rests while its screen is not in front.
+  const active = useMotionActive();
+  const run = playing && (loops >= 0 || active);
   React.useEffect(() => {
-    if (reduce || !playing || n < 2) {
+    if (reduce || !run || n < 2) {
       f.set(n - 1);
       return;
     }
@@ -77,7 +81,7 @@ export function Sprite({ frames, cell = 6, gap = 1, frameMs = 120, loops = 2, co
     // Counts 0..n (exclusive) once per loop; the last loop ends on the last frame.
     f.set(withRepeat(withTiming(n - 0.001, { duration: n * finite(frameMs, 120), easing: Easing.linear }), loops < 0 ? -1 : Math.max(1, loops), false));
     return () => cancelAnimation(f);
-  }, [reduce, playing, n, frameMs, loops, f]);
+  }, [reduce, run, n, frameMs, loops, f]);
   const fill = color ?? (c.dark ? c.primary : c.ink);
   const step = cell + gap;
   const cells: { x: number; y: number; on: number[] }[] = [];
