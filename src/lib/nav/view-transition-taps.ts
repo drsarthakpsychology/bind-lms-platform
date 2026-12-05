@@ -17,7 +17,7 @@
  */
 
 type VT = { skipTransition: () => void; finished: Promise<unknown> };
-type DocWithVT = Document & { startViewTransition?: (...args: unknown[]) => VT };
+type VTStart = { startViewTransition?: (...args: unknown[]) => VT };
 
 const INTERACTIVE = 'a[href],button,[role="button"],[role="tab"],[role="option"],[role="menuitem"],[role="checkbox"],[role="radio"],[role="switch"],input,select,textarea,label,summary';
 /** How long after an ended transition a stray root click is still handed on. */
@@ -25,14 +25,15 @@ const HAND_ON_MS = 800;
 
 let installed = false;
 
-export function installTapThroughViewTransitions(doc: DocWithVT = document as DocWithVT, win: Window = window): boolean {
-  if (installed || typeof doc.startViewTransition !== "function") return false;
+export function installTapThroughViewTransitions(doc: Document = document, win: Window = window): boolean {
+  const vt = doc as unknown as VTStart;
+  if (installed || typeof vt.startViewTransition !== "function") return false;
   installed = true;
-  const original = doc.startViewTransition.bind(doc);
+  const original = vt.startViewTransition.bind(doc);
   let active: VT | null = null;
   let skipped: { x: number; y: number; at: number } | null = null;
 
-  doc.startViewTransition = (...args: unknown[]) => {
+  vt.startViewTransition = (...args: unknown[]) => {
     const t = original(...args);
     active = t;
     const clear = () => {
