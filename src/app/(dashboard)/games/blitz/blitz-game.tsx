@@ -335,12 +335,17 @@ export function BlitzGame({ bests, serverState, save }: { bests: Bests; serverSt
 
 function Question({ q, reveal, disabled, onAnswer }: { q: BlitzPrompt; reveal: Reveal | null; disabled: boolean; onAnswer: (i: number) => void }) {
   const reduce = useReducedMotion();
+  // Each new question takes focus (the Start button or the last answers are gone), without moving the page.
+  const promptRef = React.useRef<HTMLHeadingElement | null>(null);
+  React.useEffect(() => {
+    promptRef.current?.focus({ preventScroll: true });
+  }, [q.n]);
   return (
     <section key={q.n} className={cn("space-y-3", reduce === false && fx.rise)} aria-label={`Question ${q.n + 1}`}>
       <div className={cn(card, "p-4 sm:p-5", reveal && !reveal.right && reduce === false && fx.shake)}>
         {q.case ? <p className="mb-3 border-l-2 border-foreground/40 pl-3 leading-snug">{q.case}</p> : null}
         <p className="text-eyebrow text-link">{q.kind === "tf" ? "True or false" : "Pick one"}</p>
-        <h2 className="mt-1 text-xl font-bold leading-snug sm:text-2xl">{q.prompt}</h2>
+        <h2 ref={promptRef} tabIndex={-1} className="mt-1 text-xl font-bold leading-snug outline-none sm:text-2xl">{q.prompt}</h2>
       </div>
       <div className={cn("grid gap-2", q.kind === "tf" ? "grid-cols-2" : "sm:grid-cols-2")}>
         {q.options.map((o, i) => {

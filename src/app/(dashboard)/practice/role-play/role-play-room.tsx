@@ -26,6 +26,8 @@ export function RolePlayRoom({ sessionId, myRole, myId }: { sessionId: string; m
   const [error, setError] = React.useState<string | null>(null);
   /** False until the thread has loaded once, so an old room does not open looking empty. */
   const [loaded, setLoaded] = React.useState(false);
+  /** True while the thread cannot be reached, so "Opening" never hangs without a word. */
+  const [unreachable, setUnreachable] = React.useState(false);
   const endRef = React.useRef<HTMLDivElement>(null);
 
   const load = React.useCallback(async () => {
@@ -35,12 +37,17 @@ export function RolePlayRoom({ sessionId, myRole, myId }: { sessionId: string; m
         router.push("/login");
         return;
       }
-      if (!res.ok) return;
+      if (!res.ok) {
+        setUnreachable(true);
+        return;
+      }
       const j = (await res.json()) as { messages: Message[] };
       setMessages(j.messages);
       setLoaded(true);
+      setUnreachable(false);
     } catch {
-      /* transient: next poll retries */
+      // Transient: the next poll retries.
+      setUnreachable(true);
     }
   }, [sessionId, router]);
 
@@ -104,7 +111,7 @@ export function RolePlayRoom({ sessionId, myRole, myId }: { sessionId: string; m
           whole thread instead of a bounded inner scroll. */}
       <div role="log" aria-label="Conversation" aria-live="polite" className="space-y-2 rounded-lg border-2 border-border bg-card p-4">
         {!loaded ? (
-          <p className="py-10 text-center text-small text-muted-foreground">Opening the room</p>
+          <p className="py-10 text-center text-small text-muted-foreground">{unreachable ? "Cannot reach the room. Trying again." : "Opening the room"}</p>
         ) : messages.length === 0 ? (
           <p className="py-10 text-center text-small text-muted-foreground">
             No lines yet. Send the first one as the {myRole}.

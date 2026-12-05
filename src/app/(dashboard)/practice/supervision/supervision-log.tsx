@@ -205,9 +205,9 @@ export function SupervisionLog({
             id="transfer-note"
             value={transferNote}
             onChange={(e) => setTransferNote(e.target.value)}
-            rows={2}
+            rows={4}
             maxLength={2000}
-            placeholder="e.g. I used the open-question funnel from the Decoder in a real intake. The client opened up about the debt within two questions."
+            placeholder="e.g. I used open questions in a real intake. The client spoke about the debt within two questions."
             className="mt-1 w-full resize-none rounded-md border-2 border-border bg-background px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-ring"
           />
           <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-caption text-muted-foreground">
