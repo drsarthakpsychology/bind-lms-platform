@@ -216,7 +216,7 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
           innerStyle={{ width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", backgroundColor: rec.isRecording ? c.danger : c.ink }}
           testID="record-toggle"
         >
-          {rec.isRecording ? <Square size={26} color="#ffffff" fill="#ffffff" /> : uri ? <Circle size={26} color={c.bg} fill={c.danger} /> : <Mic size={28} color={c.bg} />}
+          {rec.isRecording ? <Square size={26} color={c.onDanger} fill={c.onDanger} /> : uri ? <Circle size={26} color={c.bg} fill={c.danger} /> : <Mic size={28} color={c.bg} />}
         </Press>
         <T v="small" tone="muted" center>
           {rec.isRecording ? "Recording. Tap to stop." : uri ? "Listen back, record again, or hand it in." : "Tap to start. Find a quiet place first."}

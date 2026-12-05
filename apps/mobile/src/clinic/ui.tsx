@@ -143,7 +143,7 @@ const SUB: Record<Dir, string> = { in: "I am arriving", out: "I am leaving" };
 
 /** The colour a direction floods with: lime for arriving, the field blue for leaving. */
 export function dirColors(c: Palette, dir: Dir): { bg: string; fg: string } {
-  return dir === "in" ? { bg: c.lime, fg: c.onLime } : { bg: c.dark ? "#2b3fae" : c.field, fg: c.onField };
+  return dir === "in" ? { bg: c.lime, fg: c.onLime } : { bg: c.fieldFlood, fg: c.onField };
 }
 
 /**
