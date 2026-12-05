@@ -24,7 +24,7 @@ export const meta: ModuleMeta = {
   activities: [
     act.coach("assessment", "Coach: assessment", "Reliability, validity and scores you mix up."),
     act.terms("Term match", "Statistics words against their meanings, fast."),
-    act.lesson("cs-1", "Case files: clinic morning", "Which number would you collect, and how would you test it?"),
+    act.lesson("st-1", "Quiz: statistics", "Pick the right average, test and reading of p."),
   ],
 };
 

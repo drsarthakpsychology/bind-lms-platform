@@ -23,7 +23,7 @@ export const meta: ModuleMeta = {
   activities: [
     act.coach("neuroscience", "Coach: neuroscience", "Amygdala, hypothalamus and stress hormones."),
     act.coach("therapy", "Coach: therapies", "Relaxation, mindfulness and CBT techniques."),
-    act.lesson("anx-1", "Quiz: anxiety disorders", "Where stress and fear become a disorder."),
+    act.lesson("me-1", "Quiz: motivation and emotion", "Drives, needs, emotion theories and stress."),
     act.scenarios("substance", "Patient case: “I can stop anytime”", "Motivation and ambivalence in practice."),
   ],
 };
