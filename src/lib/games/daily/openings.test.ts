@@ -39,6 +39,25 @@ describe("every daily case opens with a fair, free starting picture", () => {
     }
   });
 
+  it("hint 3 does not always name the answer first (cases dc-080 on)", () => {
+    const pos = [0, 0, 0];
+    for (const c of CASES.filter((x) => x.id >= "dc-080")) {
+      const m = /between (.+)\.$/.exec(c.guide![2]);
+      if (!m) continue;
+      const [a, rest] = m[1].split(/, (.+)/);
+      const cut = rest.lastIndexOf(" and ");
+      const items = [a, rest.slice(0, cut), rest.slice(cut + 5)].map(normaliseName);
+      const dx = diagnosisById(c.answer)!;
+      const names = [dx.name, ...dx.aka].map(normaliseName);
+      const at = items.findIndex((it) => names.some((n) => it === n || it.includes(n) || n.includes(it)));
+      if (at >= 0) pos[at]++;
+    }
+    const total = pos[0] + pos[1] + pos[2];
+    expect(total).toBeGreaterThanOrEqual(30);
+    for (const n of pos) expect(n / total).toBeGreaterThan(0.2);
+    expect(pos[0] / total).toBeLessThan(0.5);
+  });
+
   it("the opening never names the answer", () => {
     for (const c of CASES) {
       const dx = diagnosisById(c.answer)!;

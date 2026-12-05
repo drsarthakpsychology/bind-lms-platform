@@ -21,7 +21,7 @@ export const CASES_THIN: DailyCase[] = [
     ["collateral", "Ask his brother", "'Even as a boy he thought friends were laughing at him. He never trusted anyone fully.'"],
     ["scale", "A personality interview", "Meets several criteria for a long-standing suspicious pattern; nothing pointing to odd beliefs or magical thinking."],
   ], [
-    ["delusional", "His suspicions are a general style that bends with events, not one fixed false belief; work is unaffected."],
+    ["delusional", "His suspicions are a general style that bends with events, not one fixed false belief."],
     ["schizophrenia", "No hallucinations, disorganisation or decline across 6 months."],
     ["schizotypal-pd", "No odd beliefs, magical thinking or unusual perceptions."],
   ], "Is the suspicion a lifelong style, or one fixed belief?",
@@ -184,7 +184,7 @@ export const CASES_THIN: DailyCase[] = [
     ["lab", "Urine drug screen and thyroid", "Both normal."],
     ["scale", "A mania rating scale", "Severe range."],
   ], [
-    ["bipolar-2", "Eight days with marked impairment and admission needed: this is mania, not hypomania."],
+    ["bipolar-2", "Eight days with marked impairment: fees spent and brought to emergency at night: this is mania, not hypomania."],
     ["substance-bipolar", "No drugs or medicines started; the urine screen is clear."],
     ["schizoaffective", "No psychosis outside the mood episode."],
   ], "How long, and how much has it harmed his life?",
@@ -388,13 +388,13 @@ export const CASES_THIN: DailyCase[] = [
     ["bdd", "His concern is about weight and fatness, which an eating disorder better explains."],
     ["mdd", "His appetite loss is deliberate restriction with fear of weight gain."],
   ], "Why is he not eating, and what does he think of his body?",
-  "Anorexia nervosa is restricted intake leading to significantly low weight, intense fear of weight gain or behaviour that stops it, and disturbed body image or denial of how serious the low weight is. It occurs in boys and men too, often in sport. A BMI of 15 to 15.99 is severe. Watch for slow pulse and refeeding syndrome; family-based treatment for adolescents.",
+  "Anorexia nervosa is restricted intake leading to significantly low weight, intense fear of weight gain or behaviour that stops it, and disturbed body image or denial of how serious the low weight is. It occurs in boys and men too, often in sport. In adults a BMI of 15 to 15.99 is severe; at 17, BMI-for-age percentiles guide severity. A pulse of 44, fainting and low phosphate need urgent medical review and usually admission; restart eating under medical care to avoid refeeding syndrome, then family-based treatment.",
   "Recognise anorexia in a young man in sport.", "clin", ["DSM-5-TR anorexia nervosa criteria and severity"]),
   // ── Sleep ───────────────────────────────────────────────────────────────
   k("dc-101", 1, "insomnia", "Chandigarh · general practice", [
     "Mr Bedi, 50, a shopkeeper, has struggled to fall and stay asleep for six months.",
     "He lies awake for two hours most nights, four or five nights a week, and dreads bedtime.",
-    "He watches the clock, naps in the afternoon and drinks coffee at 7 p.m. to stay alert in the shop.",
+    "He watches the clock, naps in the afternoon and has one coffee in the morning.",
     "He is tired and irritable in the day but does not fall asleep while driving.",
     "His wife says he does not snore or stop breathing in his sleep.",
     "His mood is otherwise fine and he enjoys his grandchildren.",
@@ -407,7 +407,7 @@ export const CASES_THIN: DailyCase[] = [
     ["mdd", "Mood and interest are normal."],
     ["gad", "He worries about sleep only, not many things."],
   ], "Does he get the chance to sleep, and what keeps the problem going?",
-  "Insomnia disorder is difficulty starting or keeping sleep, or early waking, at least three nights a week for at least three months despite the chance to sleep, with daytime effects. Naps, evening caffeine, clock watching and worry about sleep keep it going. CBT for insomnia is first line; hypnotics only short term.",
+  "Insomnia disorder is difficulty starting or keeping sleep, or early waking, at least three nights a week for at least three months despite the chance to sleep, with daytime effects. Naps, clock watching and worry about sleep keep it going. CBT for insomnia is first line; hypnotics only short term.",
   "Recognise chronic insomnia and what maintains it.", "core", ["DSM-5-TR insomnia disorder criteria"]),
   k("dc-102", 1, "nrem-arousal", "Kolkata · child guidance", [
     "Ananya, 7, sits up screaming about an hour after falling asleep, two or three times a week.",
@@ -529,7 +529,7 @@ export const CASES_THIN: DailyCase[] = [
     "He does not wet the bed.",
   ], [
     ["collateral", "Ask his mother", "'Since he started big school he holds it in. Now it leaks out.'"],
-    ["lab", "Abdominal examination by the doctor", "Hard stool felt in the lower abdomen; thyroid normal."],
+    ["lab", "Abdominal examination by the doctor", "Hard stool felt in the lower abdomen."],
     ["mse", "Mood", "Embarrassed, otherwise normal."],
   ], [
     ["enuresis", "He soils with stool; he does not wet."],
@@ -570,7 +570,7 @@ export const CASES_THIN: DailyCase[] = [
     ["collateral", "Ask his mother", "'When marks are bad, he stops insulin. When he is happy, his sugars are perfect.'"],
   ], [
     ["mdd", "His low mood does not reach a two-week episode."],
-    ["anorexia", "He does not skip insulin to lose weight."],
+    ["bulimia", "He does not skip insulin to lose weight, which would be a compensatory behaviour."],
     ["adjustment", "The focus is how stress harms his diabetes, which this diagnosis names directly."],
   ], "Is there a medical illness, and how are his feelings affecting it?",
   "Psychological factors affecting other medical conditions is diagnosed when a medical illness is present and psychological or behavioural factors, such as stress-related insulin skipping, worsen its course, treatment or risk. It is not used when another mental disorder better explains the behaviour. Work with the diabetes team on stress coping and routines.",
@@ -666,14 +666,14 @@ export const CASES_THIN: DailyCase[] = [
     ["gad", "His restlessness comes only when he stops tobacco."],
     ["stimulant-use", "Gutka contains tobacco; no other stimulants are used."],
   ], "What does he use, and how many problems has it caused?",
-  "Tobacco use disorder is a problem pattern of tobacco use with two or more of eleven criteria in twelve months, including craving, failed attempts to quit, use despite harm and withdrawal (irritability, restlessness, poor concentration). Smokeless forms such as gutka and khaini are common in India and cause oral cancer. Offer brief advice, nicotine replacement or varenicline through the doctor, and follow-up.",
+  "Tobacco use disorder is a problem pattern of tobacco use with two or more of eleven criteria in twelve months, including failed attempts to quit, use despite harm and withdrawal (irritability, restlessness, poor concentration). Smokeless forms such as gutka and khaini are common in India and cause oral cancer. Offer brief advice, nicotine replacement or varenicline through the doctor, and follow-up.",
   "Recognise dependence on smokeless tobacco.", "core", ["DSM-5-TR tobacco use disorder criteria"]),
   // ── Others ──────────────────────────────────────────────────────────────
   k("dc-116", 2, "early-ejaculation", "Patna · sexual health clinic", [
-    "Sanjay, 26, married eight months, comes alone and is very anxious.",
+    "Sanjay, 26, married eight months, comes alone, very anxious about sex but not worried about other things.",
     "On almost every occasion he ejaculates within about thirty seconds of penetration, before he wishes.",
     "It has happened since his first sexual experiences.",
-    "He gets and keeps erections normally.",
+    "He gets and keeps erections normally and does not blame semen loss for any weakness.",
     "He has spent a lot on herbal pills advertised on walls and now avoids intimacy.",
     "His wife is supportive but they are both distressed.",
   ], [
@@ -685,7 +685,7 @@ export const CASES_THIN: DailyCase[] = [
     ["dhat", "He does not believe semen loss causes weakness."],
     ["gad", "His anxiety is limited to sexual performance."],
   ], "What is the time to ejaculation, and is erection affected?",
-  "Premature (early) ejaculation is ejaculation within about one minute of vaginal penetration and before the person wishes, on almost all occasions (75 to 100 percent) for about six months, causing distress. Lifelong types start with first experiences. Sex education, couple-based therapy and stop-start techniques help; medicines such as SSRIs or dapoxetine are prescribed by the doctor.",
+  "Premature (early) ejaculation is ejaculation within about one minute of vaginal penetration and before the person wishes, on almost all occasions (75 to 100 percent) for at least six months, causing distress. Lifelong types start with first experiences. Sex education, couple-based therapy and stop-start techniques help; medicines such as SSRIs or dapoxetine are prescribed by the doctor.",
   "Recognise lifelong early ejaculation and its treatment.", "clin", ["DSM-5-TR premature (early) ejaculation criteria"]),
   k("dc-117", 2, "excoriation", "Hyderabad · dermatology referral", [
     "Farhan, 23, an MBA student, is sent by a dermatologist for scars on his face and arms.",
@@ -721,7 +721,7 @@ export const CASES_THIN: DailyCase[] = [
     ["provisional-tic", "Tics have lasted more than a year."],
     ["ocd", "His actions follow an urge in the body, not an obsessional thought."],
   ], "What kinds of tics, and for how long?",
-  "Persistent (chronic) motor or vocal tic disorder is motor tics or vocal tics, but never both, for more than one year since the first tic, starting before eighteen. Tourette's disorder needs both kinds. Psychoeducation and habit reversal (CBIT) help; medicines only if severe.",
+  "Persistent (chronic) motor or vocal tic disorder is motor tics or vocal tics, but never both, for more than one year since the first tic, starting before eighteen. Tourette's disorder needs both kinds. Psychoeducation and habit reversal training help; medicines only if severe.",
   "Classify tics by type and duration.", "core", ["DSM-5-TR tic disorders"]),
   k("dc-119", 3, "exhibitionistic", "Bhubaneswar · court referral", [
     "A 35-year-old clerk is referred by the court after being arrested for exposing himself near a women's college.",
@@ -754,11 +754,11 @@ export const OPENINGS_THIN: Record<string, Entry> = {
   "dc-081": ["Vinay, 32, a database engineer", "I just like being alone. Is that a crime?", "Since childhood, says his mother", ["Polite but brief answers", "Little change in expression", "Came only because HR asked"], [
     "Lifelong distance from people: think of the personality patterns, and check early development.",
     "He does not want closeness and fear has no part in it; his early talk and play were normal.",
-    "Choose between schizoid personality disorder, avoidant personality disorder and autism spectrum disorder."]],
+    "Choose between avoidant personality disorder, schizoid personality disorder and autism spectrum disorder."]],
   "dc-082": ["Gopal, 27, runs his father's shop", "I can feel people's thoughts when they pass. It is a gift.", "Since his teens", ["Mismatched layers of clothes", "Vague, roundabout answers", "Uneasy, looks away often"], [
     "Odd beliefs and odd ways since the teens: think of the personality patterns at the edge of psychosis.",
     "His unusual beliefs are not fixed, the shadow comes with insight, and there has been no decline.",
-    "Choose between schizotypal personality disorder, schizophrenia and schizoid personality disorder."]],
+    "Choose between schizophrenia, schizoid personality disorder and schizotypal personality disorder."]],
   "dc-083": ["Riya, 30, an events manager", "Nobody takes my feelings seriously, ever!", "Since school, says her sister", ["Striking clothes and jewellery", "Speaks warmly to the receptionist as an old friend", "Tears come and go quickly"], [
     "A dramatic, lifelong style: think of the dramatic personality patterns.",
     "She needs to be the centre, her feelings shift fast and look shallow, and there is no self-harm or emptiness.",
@@ -766,11 +766,11 @@ export const OPENINGS_THIN: Record<string, Entry> = {
   "dc-084": ["Mr Malhotra, 41, a sales director", "My wife does not appreciate what she has.", "Since his twenties, says his wife", ["Arrives late and complains about the wait", "Talks over his wife", "Expensive watch, checks it often"], [
     "Constant grandiosity in a couple crisis: think of the dramatic personality patterns, after mood episodes.",
     "He needs admiration, feels entitled and shows little empathy; there have never been spells of less sleep or racing thoughts.",
-    "Choose between narcissistic personality disorder, bipolar I disorder and antisocial personality disorder."]],
+    "Choose between bipolar I disorder, narcissistic personality disorder and antisocial personality disorder."]],
   "dc-085": ["Kavita, 35, a homemaker", "I cannot decide anything without Mummy.", "Since her teens", ["Asks the counsellor where she should sit", "Checks her phone for messages from her mother", "Soft voice, agrees quickly"], [
     "Leaning on others for everyday choices: think of the anxious personality patterns.",
     "She seeks care rather than avoiding people, never disagrees for fear of losing support and quickly found a new partner in college.",
-    "Choose between dependent personality disorder, avoidant personality disorder and borderline personality disorder."]],
+    "Choose between avoidant personality disorder, borderline personality disorder and dependent personality disorder."]],
   "dc-086": ["Sneha, 20, a commerce student", "He did not reply. I could not breathe. I had to cut.", "Since her mid-teens", ["Fresh cuts on the forearm", "Shifts from tears to anger in minutes", "Checks her phone repeatedly"], [
     "Self-harm after a relationship trigger: think of the personality patterns, after mood episodes.",
     "Her moods last hours and follow slights, with emptiness, identity confusion and fear of abandonment.",
@@ -778,11 +778,11 @@ export const OPENINGS_THIN: Record<string, Entry> = {
   "dc-087": ["Mr Raghavan, 52, an accounts officer", "If they did things properly I would not need to redo them.", "As long as his family can remember", ["Brings a typed list of concerns", "Corrects the counsellor's spelling of his name", "Sits upright, precise speech"], [
     "Rules, lists and control that the person feels are right: think of the personality patterns, after OCD.",
     "His perfectionism makes reports late, he cannot delegate and keeps broken things, yet none of it feels unwanted to him.",
-    "Choose between obsessive-compulsive personality disorder, OCD and hoarding disorder."]],
+    "Choose between OCD, obsessive-compulsive personality disorder and hoarding disorder."]],
   "dc-088": ["Pooja, 26, a software tester", "This is my third time feeling this low. Nothing works.", "Two weeks for this episode", ["Slow speech", "Tearful", "Her sister came along"], [
     "Recurrent low mood: before calling it unipolar, ask about any high spell.",
     "Five days of little sleep and feeling brilliant, noticed by family, without admission or psychosis.",
-    "Choose between bipolar II disorder, major depressive disorder and bipolar I disorder."]],
+    "Choose between major depressive disorder, bipolar I disorder and bipolar II disorder."]],
   "dc-089": ["Arjun, 23, a law student", "I am going to be Chief Justice. Nobody understands my plans!", "Eight days", ["Talks very fast", "Brightly dressed at 2 a.m.", "Friends look worried"], [
     "Raised mood with little sleep: think of the bipolar disorders.",
     "Eight days, fees spent, studies stopped and he needs care tonight; no drugs on the screen.",
@@ -790,11 +790,11 @@ export const OPENINGS_THIN: Record<string, Entry> = {
   "dc-090": ["Ann, 19, a design student", "My mood flips like a switch. I never know which Ann will wake up.", "Since Class 10", ["Bright and talkative today", "Sketchbook full of half-finished work", "Brings a mood diary"], [
     "Ups and downs for years: think of the bipolar spectrum, and measure how big they are.",
     "Many highs and lows for over two years, never reaching a full episode, never two months well.",
-    "Choose between cyclothymic disorder, bipolar II disorder and borderline personality disorder."]],
+    "Choose between bipolar II disorder, cyclothymic disorder and borderline personality disorder."]],
   "dc-091": ["Mr Rizvi, 58, a shop owner", "I feel wonderful! I will buy three more shops.", "Five days", ["Inhaler beside the bed", "Talks loudly to the whole ward", "Has not slept, nurses say"], [
     "A first high in late middle age in hospital: look at the medicine chart.",
     "The high began within days of high-dose steroids, with no earlier mood history and normal attention.",
-    "Choose between substance-induced bipolar disorder, bipolar I disorder and delirium."]],
+    "Choose between bipolar I disorder, delirium and substance-induced bipolar disorder."]],
   "dc-092": ["Nisha, 34, a school administrator", "I have so much to do, I do not need sleep.", "Two weeks", ["Fine tremor of the hands", "Sweating in a cool room", "Neck looks full"], [
     "A first high with body signs: think of medical causes of raised mood.",
     "Weight loss, tremor, sweating, fast pulse and a full neck with no past mood history.",
@@ -802,11 +802,11 @@ export const OPENINGS_THIN: Record<string, Entry> = {
   "dc-093": ["Aman, 12, a Class 7 student", "I will not go near the needle. I will fall.", "Since age 7", ["Turns pale when the nurse passes", "Covers his arm", "Calm otherwise"], [
     "Fear of one thing, with fainting: think of the anxiety disorders with a single trigger.",
     "Blood, injury and injections only, every time, with a racing heart then fainting.",
-    "Choose between specific phobia, panic disorder and social anxiety disorder."]],
+    "Choose between panic disorder, specific phobia and social anxiety disorder."]],
   "dc-094": ["Mr Arora, 38, a bank manager", "My heart will stop one day. The doctors are missing something.", "Two months", ["Holds his wrist to check his pulse", "Carries reports from four emergency visits", "Sweaty palms"], [
     "Sudden attacks with normal heart tests: think of the anxiety disorders.",
     "Attacks come out of the blue, peak in minutes, and he now worries about the next one and avoids exercise.",
-    "Choose between panic disorder, agoraphobia and illness anxiety disorder."]],
+    "Choose between agoraphobia, illness anxiety disorder and panic disorder."]],
   "dc-095": ["Shruti, 19, a B.Sc. student", "Everyone will see my hands shake and laugh at me.", "Since Class 9", ["Blushes when greeted", "Speaks softly", "Relaxes when talking about friends at home"], [
     "Fear that comes with being watched: think of the anxiety disorders.",
     "She fears showing anxiety and being humiliated, avoids eating and speaking before others, and is easy with close friends.",
@@ -814,11 +814,11 @@ export const OPENINGS_THIN: Record<string, Entry> = {
   "dc-096": ["Mrs Desai, 44, a homemaker", "I keep thinking something bad will happen to someone.", "More than a year", ["Rubs her neck often", "Talks about many worries in one breath", "Looks tired"], [
     "Worry plus body tension: think of the anxiety disorders, after the thyroid.",
     "Worry jumps across family, money and health, more days than not for over a year, with tension and poor sleep.",
-    "Choose between generalised anxiety disorder, panic disorder and major depressive disorder."]],
+    "Choose between panic disorder, generalised anxiety disorder and major depressive disorder."]],
   "dc-097": ["Mrs Kharkongor, 49, a teacher", "My heart races and my head bursts. Then it goes.", "Three months", ["Thin", "Calm today", "Brings her blood pressure readings"], [
     "Attacks of fear in midlife with abnormal signs: think of medical causes before calling it anxiety.",
     "Very high blood pressure during attacks, normal between, with weight loss and a raised urine test.",
-    "Choose between anxiety disorder due to another medical condition, panic disorder and generalised anxiety disorder."]],
+    "Choose between panic disorder, generalised anxiety disorder and anxiety disorder due to another medical condition."]],
   "dc-098": ["Rohit, 31, a call-centre worker", "I want to lose weight but at night I cannot stop eating.", "Six months", ["BMI 32", "Looks ashamed when asked about food", "Brings a food diary"], [
     "Eating with loss of control: think of the eating disorders, and ask what happens after.",
     "Weekly episodes of eating a lot, fast and alone, with disgust after, and nothing done to undo them.",
@@ -826,23 +826,23 @@ export const OPENINGS_THIN: Record<string, Entry> = {
   "dc-099": ["Munni, 5, from a village near Varanasi", "She does not eat food, only mud.", "About four months", ["Pale", "Plays happily with blocks", "Mud under her nails"], [
     "A child eating things that are not food: think of the feeding disorders, and check the blood.",
     "Mud and chalk daily for months, at age five, not a family custom, with anaemia and worms.",
-    "Choose between pica, ARFID and intellectual developmental disorder."]],
+    "Choose between ARFID, pica and intellectual developmental disorder."]],
   "dc-100": ["Karan, 17, a state-level swimmer", "I just want to be lean. My stomach is still flabby.", "Eight months", ["Very thin under a loose hoodie", "Slow pulse on the monitor", "Says he feels fine"], [
     "Weight loss in a young athlete: think of the eating disorders, whatever the sex.",
     "Deliberate restriction, very low BMI, fear of gaining weight and a distorted view of his body.",
-    "Choose between anorexia nervosa, ARFID and body dysmorphic disorder."]],
-  "dc-101": ["Mr Bedi, 50, a shopkeeper", "I lie awake for hours. I dread going to bed.", "Six months", ["Yawning", "Holds a coffee cup", "Mood bright when talking of grandchildren"], [
+    "Choose between ARFID, body dysmorphic disorder and anorexia nervosa."]],
+  "dc-101": ["Mr Bedi, 50, a shopkeeper", "I lie awake for hours. I dread going to bed.", "Six months", ["Yawning", "Rubs his eyes often", "Mood bright when talking of grandchildren"], [
     "Poor sleep with daytime effects: think of the sleep disorders, then check mood and breathing.",
-    "Trouble sleeping on most nights for six months despite the chance, kept going by naps, coffee and clock watching.",
+    "Trouble sleeping on most nights for six months despite the chance, kept going by naps and clock watching.",
     "Choose between insomnia disorder, obstructive sleep apnoea and major depressive disorder."]],
   "dc-102": ["Ananya, 7, a Class 2 student", "She screams at night and does not know me.", "Two months", ["Cheerful in the clinic", "Draws a picture of her family", "Parents look exhausted"], [
     "Night-time events in a child: think of the parasomnias, and note the timing.",
     "Spells come early in the night, she cannot be comforted and remembers nothing, with no dream recall.",
-    "Choose between non-REM sleep arousal disorder, nightmare disorder and separation anxiety disorder."]],
+    "Choose between nightmare disorder, non-REM sleep arousal disorder and separation anxiety disorder."]],
   "dc-103": ["Yash, 9, a Class 4 student", "He argues with everyone in charge.", "About a year", ["Rolls his eyes at his mother", "Answers the counsellor's questions politely", "Plays well with a puzzle"], [
     "Arguing with adults: think of the disruptive behaviour disorders, and check his mood between.",
     "Temper, arguing and annoying others for a year, without aggression, theft or destruction, and normal mood between.",
-    "Choose between oppositional defiant disorder, conduct disorder and DMDD."]],
+    "Choose between conduct disorder, DMDD and oppositional defiant disorder."]],
   "dc-104": ["Harpreet, 24, a mechanic", "Something small happens and I explode. Then I feel terrible.", "Six months", ["Bruised knuckles", "Quiet and polite in the room", "Apologises for his employer's letter"], [
     "Rage far out of proportion to the trigger: think of the impulse-control disorders, after mood and drugs.",
     "Outbursts twice a week for six months, unplanned, for no gain, with shame after and no drugs.",
@@ -850,11 +850,11 @@ export const OPENINGS_THIN: Record<string, Entry> = {
   "dc-105": ["Ruma, 28, an office assistant", "I find things I do not remember buying. People say I was someone else.", "Several years", ["Looks puzzled about a date", "Speaks quietly", "Holds a notebook in different handwriting"], [
     "Lost time and changes in who she is: think of the dissociative disorders, after drugs and seizures.",
     "Different identity states noticed by others, everyday memory gaps, and severe childhood abuse.",
-    "Choose between dissociative identity disorder, schizophrenia and dissociative amnesia."]],
+    "Choose between schizophrenia, dissociative identity disorder and dissociative amnesia."]],
   "dc-106": ["Lakshmi, 22, newly married", "I do not know what happens. They say I become someone else.", "Four months", ["Quiet, eyes down", "Mother-in-law speaks for her", "New mangalsutra"], [
     "Episodes of becoming another identity: think of the dissociative disorders, and of culture.",
     "The episodes are unwanted, happen after quarrels rather than at festivals, and her own family says they differ from accepted temple practice.",
-    "Choose between possession trance disorder, dissociative identity disorder and schizophrenia."]],
+    "Choose between dissociative identity disorder, schizophrenia and possession trance disorder."]],
   "dc-107": ["Rohan, 8, a Class 3 student", "He still wets the bed. We are tired of washing.", "Since always", ["Looks at the floor when it is mentioned", "Plays cricket in the waiting area", "Father nods knowingly"], [
     "A school-age child wet at night: think of the elimination disorders, after a medical check.",
     "Four nights a week at age eight, never dry for long, normal urine and sugar, and a family history.",
@@ -862,23 +862,23 @@ export const OPENINGS_THIN: Record<string, Entry> = {
   "dc-108": ["Kunal, 6, a Class 1 student", "He dirties his shorts at school.", "Five months", ["Shy", "Sits uncomfortably", "Mother has spare clothes in her bag"], [
     "A young child dirtying clothes with stool: think of the elimination disorders, and ask about bowels.",
     "Hard stools twice a week, holding in at school, and leaking he does not notice.",
-    "Choose between encopresis, enuresis and oppositional defiant disorder."]],
+    "Choose between enuresis, encopresis and oppositional defiant disorder."]],
   "dc-109": ["Mrs Kumari, 45, a homemaker", "The pain is everywhere. Doctors say nothing is wrong but I know something is.", "Two years", ["A thick file of reports", "Rubs her feet while talking", "Smiles when her grandchild runs in"], [
     "Body symptoms with many normal tests: think of the somatic disorders.",
     "Real symptoms, with worry, checking and time spent that are far out of proportion, and reassurance helps only briefly.",
-    "Choose between somatic symptom disorder, illness anxiety disorder and major depressive disorder."]],
+    "Choose between illness anxiety disorder, major depressive disorder and somatic symptom disorder."]],
   "dc-110": ["Ajay, 19, a B.Com student", "When things go bad I just stop the injections.", "This year", ["Insulin pen in his pocket", "Thin but not underweight", "Shrugs when admissions are mentioned"], [
     "A medical illness made worse by behaviour: think of the somatic chapter, after mood and eating.",
     "He skips insulin under stress, not to lose weight and not from a depressive episode, and his diabetes suffers.",
-    "Choose between psychological factors affecting other medical conditions, major depressive disorder and anorexia nervosa."]],
+    "Choose between psychological factors affecting other medical conditions, major depressive disorder and bulimia nervosa."]],
   "dc-111": ["Sushma, 23, lives in a shelter", "I am dirty. Nobody will ever respect me.", "Three years since her rescue", ["Sits near the door", "Startles at a man's voice", "Flat expression"], [
     "Long, repeated trauma: think of the trauma disorders, and ask what goes beyond fear.",
     "Flashbacks and avoidance plus lasting anger control problems, a sense of worthlessness and cutting people off.",
-    "Choose between complex PTSD, PTSD and borderline personality disorder."]],
+    "Choose between PTSD, complex PTSD and borderline personality disorder."]],
   "dc-112": ["Riya, 4, adopted six months ago", "She does not come to me even when she is hurt.", "Since adoption", ["Plays alone in the corner", "Watches adults closely", "Does not go to the counsellor"], [
     "A young child after neglect: think of the attachment disorders, after development.",
     "She rarely seeks or accepts comfort, shows little positive feeling and does not go to strangers.",
-    "Choose between reactive attachment disorder, disinhibited social engagement disorder and autism spectrum disorder."]],
+    "Choose between disinhibited social engagement disorder, autism spectrum disorder and reactive attachment disorder."]],
   "dc-113": ["Mr Nair, 70, a retired engineer", "My father has become slow, like a different man.", "About a year", ["Short, shuffling steps", "Answers slowly but correctly", "Asks for the toilet twice"], [
     "Decline in late life after illness: think of the neurocognitive disorders, and how the decline unfolded.",
     "Step-like worsening after strokes, slow thinking and poor planning more than memory, with gait and bladder signs.",
@@ -886,11 +886,11 @@ export const OPENINGS_THIN: Record<string, Entry> = {
   "dc-114": ["Sameer, 19, a B.A. student", "I can stop any time. It just relaxes me.", "Two years", ["Red eyes", "Restless leg", "Father sits silently beside him"], [
     "Daily use of a substance: think of the use disorders, and count the problems.",
     "Tolerance, withdrawal, failed attempts to stop, missed exams and continuing despite harm, without psychosis.",
-    "Choose between cannabis use disorder, cannabis withdrawal and substance-induced psychotic disorder."]],
+    "Choose between cannabis withdrawal, cannabis use disorder and substance-induced psychotic disorder."]],
   "dc-115": ["Ramesh, 45, a truck driver", "Without it I cannot drive straight.", "Twenty years", ["Stained teeth", "Packet in his shirt pocket", "White patch inside the cheek"], [
     "Daily use despite a warning: think of the use disorders, and what he uses.",
     "First use within minutes of waking, restless and irritable when he stops, and use despite a precancerous patch.",
-    "Choose between tobacco use disorder, alcohol use disorder and stimulant use disorder."]],
+    "Choose between alcohol use disorder, stimulant use disorder and tobacco use disorder."]],
   "dc-116": ["Sanjay, 26, an accountant", "It is over before it starts. I have tried every medicine.", "Since his first experiences", ["Very anxious", "Brings herbal pill wrappers", "Came alone"], [
     "A sexual concern in a young man: think of the sexual dysfunctions, and ask about timing and erection.",
     "Ejaculation within about thirty seconds on almost every occasion since the start, with normal erections.",
@@ -898,11 +898,11 @@ export const OPENINGS_THIN: Record<string, Entry> = {
   "dc-117": ["Farhan, 23, an MBA student", "I know I should stop. Every night I end up at the mirror.", "Several years", ["Scars on the cheeks and forearms", "Short nails", "Avoids eye contact"], [
     "A repeated behaviour that damages the body: think of the body-focused repetitive behaviours.",
     "Tension then relief with picking, many attempts to stop, and no wish to fix his appearance.",
-    "Choose between excoriation disorder, body dysmorphic disorder and OCD."]],
+    "Choose between body dysmorphic disorder, excoriation disorder and OCD."]],
   "dc-118": ["Abhay, 11, a Class 6 student", "My eyes and shoulder move by themselves. I can stop them for a bit.", "About two years", ["Hard blinking", "Shoulder jerks", "No sounds during the visit"], [
     "Sudden, repeated movements in a child: think of the tic disorders, and sort them by type and time.",
     "Only motor tics, never a sound, for more than a year, starting at age nine.",
-    "Choose between persistent motor or vocal tic disorder, Tourette's disorder and provisional tic disorder."]],
+    "Choose between Tourette's disorder, provisional tic disorder and persistent motor or vocal tic disorder."]],
   "dc-119": ["A 35-year-old clerk", "I do not want this to happen again. I need help.", "About two years", ["Escorted by a court officer", "Looks down, ashamed", "Speaks quietly"], [
     "Sexual urges acted on with strangers: think of the paraphilic disorders, after mania and brain disease.",
     "Urges to show himself to unsuspecting women, for two years, acted on, with normal brain tests and no mood episodes.",

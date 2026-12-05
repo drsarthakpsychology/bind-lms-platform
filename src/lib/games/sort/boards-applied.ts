@@ -259,7 +259,7 @@ BOARDS_APPLIED.push(
       fg("sc-accom", "Accommodation", [
         ft("Extra time in exams for a girl with dyslexia", "Changing how a student shows learning, not what is learnt, is accommodation."),
         ft("A reader for a boy with a reading disability", "A reader removes the barrier without changing the content."),
-        ft("Exemption from a third language for a child with SLD", "Boards allow exemptions as accommodations."),
+        ft("A calculator in maths exams for a child with dyscalculia", "Boards allow such aids as accommodations."),
         ft("Seating near the front for a child with ADHD", "A change in setting that helps access is an accommodation."),
       ]),
       fg("sc-remed", "Remediation", [
@@ -559,7 +559,7 @@ BOARDS_APPLIED.push(
         ft("Feeling relaxed on a beach holiday", "Pleasant feelings in the moment."),
       ]),
       fg("po-eudaimonic", "Eudaimonic well-being", [
-        ft("A teacher feels fulfilled helping slum children read", "Meaning and purpose are eudaimonic."),
+        ft("A teacher feels fulfilled helping children from low-income homes read", "Meaning and purpose are eudaimonic."),
         ft("Growth from learning a hard new skill", "Personal growth is eudaimonic."),
         ft("Living by one's values even when it is hard", "Authenticity marks eudaimonic well-being."),
         ft("Feeling one's life matters to others", "Purpose beyond pleasure."),

@@ -33,7 +33,7 @@ export const ETHICS_MORE: EthicDilemma[] = [
     ["Report the 42 honestly and discuss the shortfall with your guide.", "Correct. A smaller honest sample can still be analysed and its limits named. Fabrication is research misconduct and can cost you the degree."],
     ["Fill in the 18 forms; the overall results will come out the same anyway.", "Invented data is fabrication, the most serious form of research misconduct. Universities can cancel a degree for it, even years later."],
     ["Copy some real forms with small changes so the sample reaches 60.", "Copying and altering responses is still fabrication. It also inflates your statistics and makes every result false."],
-  ], "Research integrity: fabrication and falsification are misconduct; UGC regulations on academic integrity (2018) allow penalties up to cancelling the degree."),
+  ], "Research integrity: fabrication and falsification are misconduct; universities can withdraw a degree for it."),
   m("res-plagiarism", "Research", "Literature review", "A friend sends you her published review on student stress and says you can 'borrow' whole paragraphs for your thesis since you are both from the same department.", 1, [
     ["Copy the paragraphs as they are, since the author has given permission.", "Permission from the author does not make copying without quotation honest. The examiner and the similarity check will treat it as plagiarism."],
     ["Write it in your own words and cite her paper for her ideas.", "Correct. Ideas used from another work are cited and the words are your own. That is both honest and stronger writing."],
@@ -100,9 +100,9 @@ export const ETHICS_MORE: EthicDilemma[] = [
     ["Say nothing about it, since it is not your classroom and not your decision to make.", "Silence lets a banned practice continue and leaves the child unprotected."],
     ["Tell the child's parents they should file a police case on their own.", "Parents can act, but you skipped the school's own child protection duty and your own record of what you saw."],
   ], "Right of Children to Free and Compulsory Education Act 2009, section 17: no physical punishment or mental harassment of children."),
-  m("sch-iq-labelling", "School", "Admission screening", "A private school asks you to give IQ tests to 4-year-olds applying for nursery and reject those who score low.", 1, [
-    ["Agree, since IQ scores help the school choose suitable children.", "Screening young children for admission is not allowed under the RTE Act, and IQ scores at 4 are unstable and unfair to use this way."],
-    ["Decline: screening children for admission is barred and IQ at 4 is unfair.", "Correct. The law bars screening procedures for admission. Testing is for helping a child, not for excluding one."],
+  m("sch-iq-labelling", "School", "Admission screening", "A private school asks you to give IQ tests to 6-year-olds applying for Class 1 and reject those who score low.", 1, [
+    ["Agree, since IQ scores help the school choose suitable children.", "Screening young children for admission is not allowed under the RTE Act, and IQ scores at 6 are unstable and unfair to use this way."],
+    ["Decline: screening children for admission is barred and IQ at 6 is unfair.", "Correct. The law bars screening procedures for admission. Testing is for helping a child, not for excluding one."],
     ["Do the tests, but tell the school to use the scores only as a rough guide for now.", "Giving the test still feeds a banned selection process, and a 'guide' becomes a decision."],
   ], "RTE Act 2009, section 13: no screening procedure for admission; testing must serve the child."),
   m("sch-sld-accommodation", "School", "Board exams", "You have assessed a Class 10 girl and found a specific learning disorder. Her parents ask you to also 'add ADHD' so she gets more concessions.", 2, [
@@ -114,12 +114,12 @@ export const ETHICS_MORE: EthicDilemma[] = [
     ["Assess his risk now, explain safety overrides secrecy, involve parents.", "Correct. A minor with suicidal thoughts needs a risk assessment and his parents involved. You tell him honestly why."],
     ["Promise him complete secrecy so that he keeps on talking to you in sessions.", "A promise you cannot keep puts him at risk and teaches him adults break their word."],
     ["Return the notebook to him and keep a close eye on him for a week.", "Waiting without assessment at possible high risk is doing too little. Risk is assessed the same day."],
-  ], "Safety exception to confidentiality; parents or guardians are involved for minors at risk. MHCA 2017 section 115 presumes severe stress in a suicide attempt and bars punishing it."),
+  ], "Safety exception to confidentiality; parents or guardians are involved for minors at risk."),
   m("sch-same-sex-relationship", "School", "Class 12", "A Class 12 boy tells you he is gay and worried about his family. The vice principal, who heard a rumour, asks you to 'counsel him out of it'.", 1, [
     ["Agree to the request and work on changing his sexual orientation.", "Attempting to change sexual orientation is harmful conversion practice and is treated as professional misconduct in India."],
     ["Decline, keep his disclosure private and support his worry.", "Correct. Sexual orientation is not a disorder. Your role is support and safety, and his disclosure is his to share."],
     ["Tell the vice principal you will look into it and report back to him.", "Agreeing to report back breaks confidentiality and signals that his orientation is a problem to be fixed."],
-  ], "Navtej Singh Johar v Union of India (2018) decriminalised same-sex relations; conversion practices are professional misconduct; MHCA 2017 section 21 bars discrimination on sexual orientation."),
+  ], "Navtej Singh Johar v Union of India (2018) decriminalised same-sex relations; conversion practices are professional misconduct; sexual orientation is not a mental illness."),
   m("sch-exam-pressure-parent", "School", "Parent meeting", "A father insists his daughter study 14 hours a day for medical entrance coaching. She has panic attacks. He asks you to 'make her mentally strong'.", 2, [
     ["Teach her coping skills so she can manage the 14-hour routine.", "Treating the symptom while the cause continues sets her up to fail and blames her."],
     ["Tell the father he is harming his child and end the meeting there.", "Blaming him shuts down the one person who can change the routine."],
@@ -139,7 +139,7 @@ export const ETHICS_MORE: EthicDilemma[] = [
     ["Sign them, since the online test does all the real work anyway.", "Signing blank reports puts your name on assessments you never did. That is professional misconduct."],
     ["Sign a few as samples and let the centre's own staff copy the format for the rest.", "Any signed blank report is a false document under your name."],
     ["Decline; sign only reports for tests you supervised and interpreted.", "Correct. Your signature means you checked the test, the scoring and the interpretation for that student."],
-  ], "RCI code of ethics: responsibility for every assessment signed; no lending of name or signature."),
+  ], "Professional ethics: responsibility for every assessment signed; no lending of name or signature."),
   m("sch-child-disability-exclusion", "School", "Inclusion", "A school wants to expel a Class 4 boy with autism because 'other parents complain'. They ask you to certify he 'needs a special school'.", 0, [
     ["Assess his needs honestly and recommend supports in his own school.", "Correct. Inclusive education is his right. Your report recommends what helps him, not what eases complaints."],
     ["Certify that he needs a special school, as the school has asked.", "A report written to support exclusion, not his needs, misuses your assessment against him."],
@@ -154,8 +154,8 @@ export const ETHICS_MORE: EthicDilemma[] = [
     ["Agree, since you already know the school context very well.", "Being her therapist and her work colleague creates a dual relationship that can harm both roles."],
     ["Agree, but hold all of your sessions off the school grounds.", "Moving the room does not remove the dual relationship."],
     ["Refer her to an outside professional and help her find one.", "Correct. Avoiding a dual relationship protects her privacy and your professional work together."],
-  ], "RCI code of ethics: avoid dual relationships that could impair objectivity or harm the client."),
-  m("sch-transgender-student", "School", "Name and pronouns", "A Class 10 student asks to be called Arjun and use 'he'. Her parents do not know. A teacher asks you what to do.", 0, [
+  ], "Professional ethics: avoid dual relationships that could impair objectivity or harm the client."),
+  m("sch-transgender-student", "School", "Name and pronouns", "A Class 10 student asks to be called Arjun and use 'he'. His parents do not know. A teacher asks you what to do.", 0, [
     ["Support him, plan with him how to involve parents, and guide staff.", "Correct. Respect his identity, plan safety with him, and help staff act respectfully. Parents are involved with care and timing."],
     ["Tell the parents straight away, since they have the right to know.", "Outing a student without planning can put him at risk at home. Safety and timing come first."],
     ["Tell the teacher to ignore the request for now, until the student turns 18.", "Ignoring his identity adds to distress and goes against the law's protection of transgender persons."],
@@ -187,10 +187,10 @@ export const ETHICS_MORE: EthicDilemma[] = [
     ["Support employees only and decline to report on legal intentions.", "Correct. Your role is support for employees. Reporting on them would be a conflict of interest."],
   ], "Professional ethics: avoid conflicts of interest and roles that use clients' trust against them."),
   m("work-colleague-impaired", "Workplace", "Clinic colleague", "A fellow psychologist in your clinic is often drunk at work and has missed a client's risk disclosure.", 0, [
-    ["Speak to her privately first, then escalate to leadership if needed.", "Correct. Begin with a direct, private conversation. Client safety means escalating if it does not change."],
-    ["Ignore it, since her drinking is part of her personal life outside of work.", "Impairment at work puts clients at risk. Saying nothing makes you part of the harm."],
+    ["Check the missed client is safe now, then speak to her and escalate if needed.", "Correct. First make sure the client whose risk was missed is safe. Then talk to her directly and privately, and escalate if it does not change."],
+    ["Ignore it, since her drinking is part of her own personal life outside work hours.", "Impairment at work puts clients at risk. Saying nothing makes you part of the harm."],
     ["Post about it anonymously in a professional group online.", "Public posting shames without solving anything and may identify her clients."],
-  ], "RCI code of ethics: duty to act on a colleague's impairment that harms clients, starting informally where safe."),
+  ], "Professional ethics: duty to act on a colleague's impairment that harms clients, starting informally where safe."),
   m("work-reasonable-adjustment", "Workplace", "Return to work", "An employee recovering from bipolar disorder asks you to write to HR requesting flexible hours for three months. HR wants the diagnosis named.", 1, [
     ["Name the diagnosis in the letter, since HR needs it to approve.", "Naming the diagnosis without his consent goes beyond what is needed."],
     ["With consent, describe the need and the adjustment, not the label.", "Correct. HR needs to know what adjustment and for how long. The diagnosis is his to share."],
@@ -305,7 +305,7 @@ export const ETHICS_MORE: EthicDilemma[] = [
   // ── Online practice ─────────────────────────────────────────────────────
   m("onl-verify-location", "Online practice", "Video therapy", "A new client books an online session. Halfway through, she says she is in Dubai. You have no emergency contacts for her.", 1, [
     ["Continue as normal, since online work does not have any borders or limits.", "Not knowing where she is or who to call in a crisis is unsafe. Laws of her location may apply too."],
-    ["Finish safely, then take her address, emergency contacts and consent.", "Correct. Online work needs the client's location, an emergency plan and informed consent about its limits."],
+    ["Get her location and emergency contact now, then finish and take consent.", "Correct. Online work needs the client's location, an emergency plan and informed consent about its limits."],
     ["End the session immediately as soon as you learn where she is.", "Abrupt ending abandons the client mid-session."],
   ], "Online practice: verify identity and location, plan for emergencies, and obtain informed consent to remote therapy."),
   m("onl-instagram-dm", "Online practice", "Social media", "A follower sends you a direct message on Instagram describing self-harm and asks for advice right there.", 2, [
@@ -317,7 +317,7 @@ export const ETHICS_MORE: EthicDilemma[] = [
     ["Turn it off unless the client gives specific, informed consent.", "Correct. Recording and processing session audio needs explicit consent. Defaults do not count as consent."],
     ["Leave it on, since the client agreed to the platform's terms.", "Platform terms are not your client's informed consent to recorded therapy."],
     ["Leave it on without telling clients, so that they speak freely.", "Secret recording breaks trust and may break data protection law."],
-  ], "Digital Personal Data Protection Act 2023: clear, specific consent for processing personal data; IT Act 2000 section 72 on breach of confidentiality."),
+  ], "Digital Personal Data Protection Act 2023: clear, specific consent for processing personal data."),
   m("onl-supervisee-zoom", "Online practice", "Online supervision", "A trainee shares her screen in supervision showing a client's full name and video clip, while you sit in a café.", 1, [
     ["Carry on, since it is only on the screen for a minute or so.", "Identifying client material in a public place risks a breach even if brief."],
     ["Stop, move somewhere private, and agree no identifying material.", "Correct. Both ends must be private, and supervision uses only the details needed."],
@@ -342,7 +342,7 @@ export const ETHICS_MORE: EthicDilemma[] = [
     ["Agree, since your name gives the product real credibility.", "Lending your name to care you do not oversee misleads users into thinking a professional is responsible."],
     ["Agree, as long as they pay you a fixed monthly fee for your name.", "Payment does not change that you would be vouching for care you never checked."],
     ["Decline unless you have real oversight of content and safety.", "Correct. Your registration means responsibility. Without oversight, your name should not be on it."],
-  ], "RCI Act 1992 and code of ethics: professionals are responsible for services offered under their name and registration."),
+  ], "RCI Act 1992 and professional ethics: professionals are responsible for services offered under their name and registration."),
   m("onl-unregistered-practice", "Online practice", "Online listing", "A friend with an MA in psychology but no RCI registration lists herself as 'clinical psychologist' on a therapy app.", 0, [
     ["Tell her the title needs RCI registration and suggest an accurate one.", "Correct. Using the title 'clinical psychologist' without RCI registration is not allowed. An honest title protects clients and her."],
     ["Leave it, since many people use that title online without registration.", "Common misuse does not make it lawful. Clients may trust her with problems she is not trained for."],
@@ -362,7 +362,7 @@ export const ETHICS_MORE: EthicDilemma[] = [
     ["Move notes to a secure system not shared with family devices.", "Correct. Clinical records need reasonable security. A shared family device is not secure."],
     ["Keep using it, since your family will not read your notes.", "Trusting family is not a security measure. Records are exposed to anyone using the tablet."],
     ["Delete all the notes so that there is nothing left to expose.", "Keeping no records is poor practice and leaves no account of care."],
-  ], "IT Act 2000 section 43A and the Digital Personal Data Protection Act 2023: reasonable security for sensitive personal data; record-keeping duties."),
+  ], "Data protection law (Digital Personal Data Protection Act 2023): reasonable security for sensitive personal data; record-keeping duties."),
   m("onl-overseas-client-law", "Online practice", "International client", "A client in Canada wants weekly sessions with you because you speak Gujarati. You are registered only in India.", 1, [
     ["Accept, since Indian registration covers online work in any country.", "Many countries regulate practice by where the client is. You may be practising there without a licence."],
     ["Check the law where she lives, explain limits, refer if needed.", "Correct. The law of the client's location often applies. Be clear about your status and keep a local emergency plan."],
@@ -372,5 +372,5 @@ export const ETHICS_MORE: EthicDilemma[] = [
     ["Agree, since a live stream like this raises public awareness.", "Diagnosing someone you have not assessed is misleading and stigmatising."],
     ["Agree, but say clearly that your view is only a guess.", "Speculating about a named person's health still harms them and the profession."],
     ["Decline to discuss the person; speak on the topic generally.", "Correct. Discuss mental health generally without diagnosing anyone you have not assessed."],
-  ], "Professional ethics: no public diagnosis of people not assessed; MHCA 2017 section 24 limits release of information about a person's mental illness."),
+  ], "Professional ethics: no public diagnosis of people not assessed."),
 ];

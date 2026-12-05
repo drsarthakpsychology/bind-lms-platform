@@ -134,7 +134,7 @@ export const DISORDER_MORE: Record<string, DisorderMore> = {
   "prolonged-grief-disorder": {
     aka: ["Complicated grief", "PGD"],
     features: ["Difficulty moving on: avoiding plans, friends or rituals", "Higher risk of suicide, sleep problems and poor physical health"],
-    criteria: ["Clear distress or impairment", "ICD-11 sets the time at at least 6 months after the loss, not 12"],
+    criteria: ["Clear distress or impairment", "ICD-11 sets at least 6 months after the loss at any age; DSM-5-TR uses 12 months for adults"],
   },
   "somatic-symptom-disorder": {
     aka: ["Bodily distress disorder (ICD-11)", "Somatization disorder (DSM-IV)"],

@@ -375,7 +375,7 @@ export const DISORDERS_EXTRA: DisorderRef[] = [
     duration: "At least 3 times a week over the past 3 months.",
     lookAlikes: [
       { name: "Obstructive sleep apnoea", tell: "Snoring, gasps and obesity; no cataplexy.", slug: "obstructive-sleep-apnoea" },
-      { name: "Insufficient sleep", tell: "Sleepiness settles with a week of longer nights.", slug: "insomnia-disorder" },
+      { name: "Insufficient sleep", tell: "Sleepiness settles with a week of longer nights." },
       { name: "Epilepsy or functional seizures", tell: "Cataplexy keeps awareness; seizures do not." },
     ],
     firstLine: ["Planned short naps and regular sleep times", "Modafinil or other wake-promoting medicine, by the doctor", "Sodium oxybate or an antidepressant for cataplexy", "Safety advice on driving and machines"],
@@ -560,7 +560,7 @@ export const DISORDERS_EXTRA: DisorderRef[] = [
       assessment: ["Pattern across relationships; cultural norms", "Depression, anxiety and abuse screen"],
       psychologist: ["Assertiveness and problem-solving skills", "Avoid making therapy itself the new dependency", "Raise with the psychiatrist: depression after a loss"],
       prognosis: "Responds fairly well to therapy, especially when depression is treated.",
-      case: "Kavita, 35, in Surat, cannot choose a sari or a school for her son without calling her mother several times, and stays with a husband who hits her because 'I cannot manage alone'.",
+      case: "Kavita, 35, in Surat, cannot choose a sari or a school for her son without calling her mother several times, and panics when her husband travels for work because 'I cannot manage alone'.",
     },
   }),
   // ── Neurocognitive ──────────────────────────────────────────────────────
@@ -721,7 +721,7 @@ export const DISORDERS_EXTRA: DisorderRef[] = [
     chapter: "Paraphilic disorders",
     core: "Intense, persistent unusual sexual interest that causes distress or harm, or involves people who have not consented.",
     features: ["A paraphilia alone is not a disorder; distress, impairment or harm to others makes it one", "DSM-5-TR lists eight: voyeuristic, exhibitionistic, frotteuristic, masochism, sadism, pedophilic, fetishistic, transvestic", "Acting on non-consenting people (watching, exposing, touching in crowds) is a crime as well", "Often co-occur with other paraphilias, depression and substance use"],
-    criteria: ["Recurrent intense sexual urges, fantasies or behaviour of the specific kind", "Acted on with a non-consenting person, or causes clear distress or impairment", "Pedophilic disorder: person at least 16 and at least 5 years older than the child", "ICD-11 keeps only patterns involving non-consenting others or distress and drops consensual fetish and masochism"],
+    criteria: ["Recurrent intense sexual urges, fantasies or behaviour of the specific kind", "Acted on with a non-consenting person, or causes clear distress or impairment", "Pedophilic disorder: person at least 16 and at least 5 years older than the child", "ICD-11 centres on non-consenting others; fetishism and consensual masochism are no longer named disorders, though solitary or consenting patterns count with marked distress or risk"],
     duration: "At least 6 months.",
     lookAlikes: [
       { name: "Normal sexual variety", tell: "Consensual, not distressing, no harm: not a disorder." },

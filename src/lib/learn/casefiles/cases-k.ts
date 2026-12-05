@@ -63,7 +63,7 @@ export const CASES_K: CaseFile[] = [
       { id: "c5", doc: "lab", ok: true, text: "Drug screen negative", why: "Rules out a drug cause." },
       { id: "c6", doc: "police", ok: false, text: "Walked out slowly with the phone", why: "Describes the act, not his present ability to follow a trial." },
       { id: "c7", doc: "nurse", ok: false, text: "Eats if food is brought", why: "Background care detail only." },
-      { id: "c8", doc: "fam", ok: false, text: "Works when he takes medicine", why: "Tells us about the future, not his fitness now." },
+      { id: "c8", doc: "fam", ok: false, text: "Works when he takes medicine", why: "Tells us about past response to treatment, not his fitness now." },
     ],
     chain: [
       { doc: "Interview", finding: "Cannot explain the charge, the lawyer's role or a plea", meaning: "Fails the test of fitness now." },
@@ -75,7 +75,7 @@ export const CASES_K: CaseFile[] = [
     formulation: [
       "Predisposing: schizophrenia for three years.",
       "Precipitating: stopping medicine eight months ago.",
-      "Perpetuating: no treatment in jail, no family visits.",
+      "Perpetuating: no treatment since stopping medicine eight months ago.",
       "Protective: good response to medicine in the past, a supportive sister.",
       "Presenting: delusions and voices that take in the court itself.",
     ],
@@ -180,7 +180,7 @@ export const CASES_K: CaseFile[] = [
     topic: "forensic",
     level: 4,
     opening: [
-      "Board's request: 'The child, 17, is accused in a serious assault. Assess his mental and physical capacity, ability to understand consequences and circumstances of the alleged offence.'",
+      "Board's request: 'The child, 17, is accused in an assault charged as a heinous offence. Assess his mental and physical capacity, ability to understand consequences and circumstances of the alleged offence.'",
       "Probation officer: 'He says the older boys made him do it.'",
     ],
     moves: 5,
@@ -220,7 +220,7 @@ export const CASES_K: CaseFile[] = [
     ],
     answer: "idd",
     claims: [
-      { id: "c1", doc: "iq", ok: true, text: "IQ 62 with low adaptive skills", why: "Both parts of the diagnosis are met." },
+      { id: "c1", doc: "iq", ok: true, text: "IQ 62 with low adaptive skills", why: "Low ability and low adaptive skills, two of the three criteria." },
       { id: "c2", doc: "school", ok: true, text: "Failed Class 6 twice, easily led", why: "Long-standing limits, seen before the offence." },
       { id: "c3", doc: "mom", ok: true, text: "Late milestones; cannot count change", why: "Onset in the developmental period; practical skill limits." },
       { id: "c4", doc: "int", ok: true, text: "Cannot explain bail or hearing", why: "Limited understanding of the process." },
@@ -315,7 +315,7 @@ export const CASES_K: CaseFile[] = [
     ],
     risk: "She and her son remain at risk if she returns home. Her sleep loss and self-blame raise suicide risk. The son needs a child protection review. Your report must be balanced: findings, not advocacy.",
     formulation: [
-      "Predisposing: isolation from her family; financial dependence.",
+      "Predisposing: isolation from her family.",
       "Precipitating: years of escalating violence.",
       "Perpetuating: ongoing threat, no safe place, shame.",
       "Protective: a supportive sister, her love for her son.",
@@ -483,7 +483,7 @@ export const CASES_K: CaseFile[] = [
     ],
     plan: [
       "Consistent ward limits, with the team agreed on one approach.",
-      "Treat opioid dependence; plan agonist treatment and naloxone for overdose.",
+      "Refer to the psychiatrist for opioid treatment, including agonist medicine and naloxone.",
       "Offer structured group programmes; set realistic goals.",
     ],
     errors: [
@@ -633,7 +633,7 @@ export const CASES_K: CaseFile[] = [
     risk: "Low. Watch for burnout and depression if job loss follows; marital strain is likely.",
     formulation: [
       "Predisposing: strict upbringing, high standards rewarded at school.",
-      "Precipitating: promotion with more delegation needed.",
+      "Precipitating: firm's warning about missed deadlines.",
       "Perpetuating: belief that mistakes are unacceptable.",
       "Protective: insight into cost, motivated to keep job.",
       "Presenting: missed deadlines and team conflict.",
@@ -1271,7 +1271,7 @@ export const CASES_K: CaseFile[] = [
     plan: [
       "Explain the condition clearly: common, not dangerous, not madness.",
       "CBT to reduce checking and catastrophic beliefs; grounding.",
-      "Reduce sleep loss and avoid cannabis; review mood.",
+      "Avoid cannabis; review mood.",
     ],
     errors: [
       "Calling it psychosis.",
@@ -1296,7 +1296,7 @@ export const CASES_K: CaseFile[] = [
         "EEG during attacks: normal background, no seizure activity.",
       ] },
       { id: "int", kind: "interview", title: "Private interview", from: "Clinical psychologist", key: true, lines: [
-        "Alone, she says her uncle touched her at night two years ago and still visits.",
+        "Alone, she says her uncle touched her at night two years ago, when she was 17 and still visits.",
         "Attacks began a month after; she remembers parts of them.",
         "Feels she has no control over the attacks.",
       ] },
@@ -1359,7 +1359,7 @@ export const CASES_K: CaseFile[] = [
   },
   {
     id: "cf-78",
-    title: "The goddess on Tuesdays",
+    title: "The goddess after quarrels",
     patient: "Mrs Kamla Devi, 26, homemaker",
     setting: "Psychiatry OPD, district hospital, Ballia",
     topic: "dissociative",
@@ -1552,7 +1552,7 @@ export const CASES_K: CaseFile[] = [
       ] },
     ],
     options: [
-      { id: "adj", label: "Adjustment disorder after job loss", why: "Right. Low mood and worry starting within three months of a clear stressor, out of proportion to expectations enough to stop job applications, without meeting full criteria for a depressive episode or another disorder, is adjustment disorder with mixed anxiety and depressed mood. Problem-solving and brief CBT help." },
+      { id: "adj", label: "Adjustment disorder after job loss", why: "Right. Low mood and worry starting within three months of a clear stressor, impairing enough to stop job applications, without meeting full criteria for a depressive episode or another disorder, is adjustment disorder with mixed anxiety and depressed mood. Problem-solving and brief CBT help." },
       { id: "mdd", label: "Major depression after the layoff", why: "He keeps pleasure, has no death thoughts and scores below an episode." },
       { id: "gad", label: "Worry about many things for six months", why: "His worry centres on the layoff and has lasted two months." },
       { id: "ptsd", label: "Trauma reaction to the layoff", why: "A layoff is not a life-threatening event and there are no intrusions of the PTSD type." },
