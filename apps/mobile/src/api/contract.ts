@@ -404,7 +404,7 @@ export type TestModeResetResult = { reset: true; cleared: number };
 
 /** PATCH /me */
 export type UpdateMeBody = {
-  /** 10-digit Indian mobile, or null with `skipMobilePrompt` to choose Later. */
+  /** Indian mobile, or an international number with its country code, or null with `skipMobilePrompt` to choose Later. */
   mobileNumber?: string;
   skipMobilePrompt?: boolean;
 };

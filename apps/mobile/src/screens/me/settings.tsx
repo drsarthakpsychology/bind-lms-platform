@@ -66,8 +66,8 @@ function ChoiceStone({ title, icon, children, testID }: { title: string; icon: R
 export function numberProblem(value: string): string | null {
   const digits = value.replace(/\D/g, "");
   if (!digits.length) return "Enter your WhatsApp number.";
-  if (digits.length < 10) return "Enter the full number, 10 digits.";
-  if (digits.length > 13) return "That number is too long.";
+  if (digits.length < 10) return "Enter the full number. Outside India, add the country code.";
+  if (digits.length > 15) return "That number is too long.";
   return null;
 }
 
@@ -110,7 +110,7 @@ function EditProfile({ open, onClose, number }: { open: boolean; onClose: () => 
   return (
     <Sheet open={open} onClose={onClose} title="Your WhatsApp number" testID="profile-sheet">
       <View style={{ gap: space[4] }}>
-        <T tone="muted">We use it for class updates and to help you sign in. Only the school sees it.</T>
+        <T tone="muted">We use it for class updates and to help you sign in. Outside India, add your country code, like +971. Only the school sees it.</T>
         <Field label="WhatsApp number" value={value} onChangeText={setValue} keyboardType="phone-pad" autoComplete="tel" maxLength={16} error={error ?? undefined} returnKeyType="done" onSubmitEditing={() => void save()} testID="profile-number" />
         <Button label="Save" busy={busy} needsServer disabled={!digits.length || value.trim() === (number ?? "")} onPress={() => void save()} testID="profile-save" />
         <T v="small" tone="muted">

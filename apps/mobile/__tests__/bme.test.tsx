@@ -73,8 +73,10 @@ describe("Settings", () => {
 
   it("a WhatsApp number is checked before it is sent", async () => {
     expect(numberProblem("")).toBe("Enter your WhatsApp number.");
-    expect(numberProblem("98")).toBe("Enter the full number, 10 digits.");
+    expect(numberProblem("98")).toBe("Enter the full number. Outside India, add the country code.");
     expect(numberProblem("+91 98123 45678")).toBeNull();
+    expect(numberProblem("+971 58 695 3353")).toBeNull();
+    expect(numberProblem("1234567890123456")).toBe("That number is too long.");
     await render(<SettingsScreen />);
     await fireEvent.press(await screen.findByTestId("settings-number"));
     expect(await screen.findByTestId("profile-number")).toBeTruthy();

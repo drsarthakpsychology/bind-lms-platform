@@ -10,5 +10,5 @@ not yet scheduled.
   (e.g. `+971 58 695 3353`) and it saves. A plain 10-digit number still works
   exactly as before. Admin's "WhatsApp" links for students now show and open
   the right number either way.
-  Still open: the same fix has not been made in the phone app yet
-  (`apps/mobile`) — a student on the app still can't save a foreign number.
+  App fixed 2026-12-05: the app's number box now accepts a country code too
+  (goes live with the next app build).
