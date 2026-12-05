@@ -119,7 +119,7 @@ describe("checkpoint and test questions load ahead", () => {
     expect(o.refetchOnWindowFocus).toBe(false);
     const save = Q.persistOptions.dehydrateOptions.shouldDehydrateQuery;
     expect(save({ queryKey: ["checkpoint", "m02", 2], state: { status: "success" } })).toBe(false);
-    expect(save({ queryKey: ["library", "medicines"], state: { status: "success" } })).toBe(false);
+    expect(save({ queryKey: ["library", "medicines"], state: { status: "success" } })).toBe(true);
     expect(save({ queryKey: ["home"], state: { status: "success" } })).toBe(true);
   });
 
