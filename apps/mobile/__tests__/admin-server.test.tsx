@@ -9,6 +9,8 @@ import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { adminCalls } from "@/admin/api";
+import * as adminLive from "@/admin/live";
+import * as clinicApi from "@/clinic/api";
 import { adminMock } from "@/admin/mock";
 import { behindFrom, certFrom, formFrom, inboxFrom, safeActivity, safeDetail, safeHome, safeRow, safeStudent, submissionsFrom, todoHref } from "@/admin/safe";
 import { AdminCertificatesScreen, correctHref } from "@/admin/screens/certificates";
@@ -62,7 +64,16 @@ describe("never crash on what the server sends", () => {
 
   it("Home draws from an almost empty answer", async () => {
     await signInAs("admin@example.com");
+    // The side lists (clinic, failed emails, wall reports) answer empty too, so the
+    // result does not depend on whether the mock server answered them yet.
+    const empty = (data: unknown) => ({ data }) as never;
+    const spies = [
+      jest.spyOn(clinicApi, "useAdminClinicToday").mockReturnValue(empty({ pendingLeaves: 0, logsDue: 0 })),
+      jest.spyOn(adminLive, "useFailedEmails").mockReturnValue(empty({ items: [] })),
+      jest.spyOn(adminLive, "useWallReports").mockReturnValue(empty([])),
+    ];
     await render(<AdminHomeView data={safeHome({ counts: {} })} />);
+    spies.forEach((sp) => sp.mockRestore());
     expect(screen.getByText("All clear today")).toBeTruthy();
     expect(screen.getByText("Nobody on VIBHA right now")).toBeTruthy();
   });
