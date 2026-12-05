@@ -46,16 +46,24 @@ export async function POST(request: Request) {
 
   // Rate limit the media-token minting per user (and per IP as a fallback key).
   // The per-IP cap is wide: a whole classroom can share one wifi address.
+  // Both limits, the enrolment re-check and the media lookup run at the same
+  // time; every one of them is still checked, in the same order, before a
+  // token is minted (nothing is sent until all have passed).
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (!(await rateLimit(`media:${profile.id}`, 60)) || !(await rateLimit(`media:ip:${ip}`, MEDIA_PER_IP_PER_MINUTE))) {
+  const { canAccessLesson } = await import("@/lib/enrollment");
+  const [userOk, ipOk, access, media] = await Promise.all([
+    rateLimit(`media:${profile.id}`, 60),
+    rateLimit(`media:ip:${ip}`, MEDIA_PER_IP_PER_MINUTE),
+    canAccessLesson(lessonId),
+    playbackMedia(lessonId, profile.id).catch((e: unknown) => e as Error),
+  ]);
+  if (!userOk || !ipOk) {
     return NextResponse.json({ error: "Too many requests. Slow down." }, { status: 429 });
   }
 
   // Enrollment + publish re-check at request time (admin bypasses). A
   // non-enrolled authenticated user gets nothing, even if they know the lesson
   // id: this closes the gap where video URLs were gated on publish only.
-  const { canAccessLesson } = await import("@/lib/enrollment");
-  const access = await canAccessLesson(lessonId);
   if (!access.ok || !access.profile) {
     return NextResponse.json(
       { error: access.ok ? "Not authorized." : "This course isn't available to you." },
@@ -64,7 +72,7 @@ export async function POST(request: Request) {
   }
 
   // Media shape and resume position (src/lib/media/playback.ts, shared with the mobile app).
-  const media = await playbackMedia(lessonId, profile.id);
+  if (media instanceof Error) throw media;
   if (!media.ok) {
     return NextResponse.json({ error: media.error }, { status: media.status });
   }
