@@ -12,6 +12,7 @@ import { Bump } from "../fx";
 import { AnswerRow, Story } from "../parts";
 import { useReactions } from "../reactions";
 import { shuffled } from "../tools/engine";
+import { type Ticker, useTick, useTicker } from "../ticker";
 import { latestOnly } from "./latest";
 
 const ROUND_MS = 20_000;
@@ -62,7 +63,14 @@ export function DuelGame() {
 
 /* ------------------------------------------------------------- the board */
 
-function Board({ how, round, total, marks, score, opp, left, reveal, waiting, busy, error, stalled, onAnswer, onNext, nextLabel }: { /** The match has not been heard from for a few seconds. */ stalled?: boolean; how: string[]; round: Round; total: number; marks: ("ok" | "miss" | null)[]; score: { you: number; opp: number }; opp: string; left: number; reveal: Reveal | null; waiting: boolean; busy: boolean; error: string | null; onAnswer: (dx: number, f: number) => void; onNext?: () => void; nextLabel?: string }) {
+function RoundBar({ left }: { left: number }) {
+  return <HudBar value={(left / ROUND_MS) * 100} label={`${Math.ceil(left / 1000)} seconds left`} />;
+}
+function TickedRoundBar({ left }: { left: Ticker }) {
+  return <RoundBar left={useTick(left, (l) => l)} />;
+}
+
+function Board({ how, round, total, marks, score, opp, left, reveal, waiting, busy, error, stalled, onAnswer, onNext, nextLabel }: { /** The match has not been heard from for a few seconds. */ stalled?: boolean; how: string[]; round: Round; total: number; marks: ("ok" | "miss" | null)[]; score: { you: number; opp: number }; opp: string; /** Time left: a number, or the running clock (then only the bar redraws as it runs). */ left: number | Ticker; reveal: Reveal | null; waiting: boolean; busy: boolean; error: string | null; onAnswer: (dx: number, f: number) => void; onNext?: () => void; nextLabel?: string }) {
   const [dx, setDx] = React.useState<number | null>(null);
   /** The feature you tapped, kept so the reveal can mark it "Your answer". */
   const [feat, setFeat] = React.useState<number | null>(null);
@@ -70,7 +78,7 @@ function Board({ how, round, total, marks, score, opp, left, reveal, waiting, bu
   const hud = (
     <View style={{ gap: space[2] }}>
       <StepStrip at={round.n} total={total} marks={marks} />
-      {!reveal ? <HudBar value={(left / ROUND_MS) * 100} label={`${Math.ceil(left / 1000)} seconds left`} /> : null}
+      {!reveal ? typeof left === "number" ? <RoundBar left={left} /> : <TickedRoundBar left={left} /> : null}
       <HudLine
         left={`Round ${round.n + 1} of ${total} · You : ${opp}`}
         right={
@@ -247,7 +255,8 @@ function LocalDuel({ how, items }: { how: string[]; items: Item[] }) {
   const [reveal, setReveal] = React.useState<Reveal | null>(null);
   const [score, setScore] = React.useState({ you: 0, opp: 0 });
   const [marks, setMarks] = React.useState<("ok" | "miss" | null)[]>([]);
-  const [left, setLeft] = React.useState(ROUND_MS);
+  // The round clock, read only by the time bar: the vignette and options do not redraw four times a second.
+  const left = useTicker(ROUND_MS);
   const [done, setDone] = React.useState(false);
   const until = React.useRef(0);
   const start = () => {
@@ -267,7 +276,7 @@ function LocalDuel({ how, items }: { how: string[]; items: Item[] }) {
     setMarks([]);
     setDone(false);
     until.current = Date.now() + ROUND_MS;
-    setLeft(ROUND_MS);
+    left.set(ROUND_MS);
   };
   const round = game?.rounds[at];
   const answer = React.useCallback(
@@ -289,14 +298,14 @@ function LocalDuel({ how, items }: { how: string[]; items: Item[] }) {
     if (!round || reveal) return;
     const id = setInterval(() => {
       const l = Math.max(0, until.current - Date.now());
-      setLeft(l);
+      left.set(l);
       if (l <= 0) {
         clearInterval(id);
         answer(-1, -1);
       }
     }, 250);
     return () => clearInterval(id);
-  }, [round, reveal, answer]);
+  }, [round, reveal, answer, left]);
 
   if (!game) return <StartScreen testID="duel-start" title="Differential duel" line="Look-alike diagnoses, five rounds, against Dr Bot." howTo={how} onPlay={start} playLabel="Start the duel" />;
   if (done || !round) return <End won={score.you > score.opp} draw={score.you === score.opp} you={score.you} opp={score.opp} oppName="Dr Bot" right={marks.filter((m) => m === "ok").length} total={game.rounds.length} again={start} />;
@@ -323,7 +332,7 @@ function LocalDuel({ how, items }: { how: string[]; items: Item[] }) {
           setAt(at + 1);
           setReveal(null);
           until.current = Date.now() + ROUND_MS;
-          setLeft(ROUND_MS);
+          left.set(ROUND_MS);
         }
       }}
     />

@@ -19,6 +19,7 @@ import { Feel, Flip, Rise, Stagger } from "../fx";
 import { caseTool } from "../catalog";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, HudWord, StepStrip, Verdict } from "../frame";
 import { say } from "../say";
+import { type Ticker, useTick, useTicker } from "../ticker";
 import { keyFromReveal, stepFromPick } from "../player/adapt";
 import { useStepPlay } from "../player/step";
 import type { Step } from "../player/types";
@@ -392,6 +393,40 @@ function StepView({ step, reveal, picked, disabled, onAnswer }: { step: ToolStep
   }
 }
 
+const mmssOf = (left: number) => `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+
+/** Counts the ticker down a second at a time while `running`, stopping at 0. */
+function useCountDown(t: Ticker, running: boolean) {
+  React.useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => {
+      const l = t.get();
+      const next = l <= 1 ? 0 : l - 1;
+      t.set(next);
+      if (next === 0) clearInterval(id);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [running, t]);
+}
+
+/**
+ * The big clock digits and its bar read the ticker themselves, so a tick
+ * redraws them and not the step's options or the text being typed.
+ */
+function ClockText({ t, label, red, maxScale }: { t: Ticker; label: (left: number) => string; red?: (left: number) => boolean; maxScale?: number }) {
+  const c = useTheme();
+  const left = useTick(t, (l) => l);
+  return (
+    <T style={{ fontFamily: fonts.big, fontSize: 32, lineHeight: 40, color: red?.(left) ? c.danger : c.ink }} num maxFontSizeMultiplier={maxScale} accessibilityRole="timer" accessibilityLabel={label(left)}>
+      {mmssOf(left)}
+    </T>
+  );
+}
+function ClockBar({ t, total }: { t: Ticker; total: number }) {
+  const left = useTick(t, (l) => l);
+  return <ProgressLine value={(left / total) * 100} height={4} />;
+}
+
 /** The clock has run out: one warning bump, and it is said for a screen reader. */
 function useTimeUp(up: boolean) {
   React.useEffect(() => {
@@ -402,30 +437,26 @@ function useTimeUp(up: boolean) {
 }
 
 function Ticks({ step, reveal, disabled, onAnswer }: { step: Extract<ToolStep, { kind: "multi" | "checklist" }>; reveal: ToolReveal | null; disabled: boolean; onAnswer: (a: unknown) => void }) {
-  const c = useTheme();
   const items = step.kind === "multi" ? step.options : step.items;
   const [on, setOn] = React.useState<number[]>([]);
-  const [left, setLeft] = React.useState(step.kind === "checklist" ? step.seconds : 0);
+  const t = useTicker(step.kind === "checklist" ? step.seconds : 0);
   const [running, setRunning] = React.useState(false);
-  React.useEffect(() => {
-    if (!running) return;
-    const id = setInterval(() => setLeft((l) => (l <= 1 ? (clearInterval(id), 0) : l - 1)), 1000);
-    return () => clearInterval(id);
-  }, [running]);
-  useTimeUp(running && left === 0);
+  useCountDown(t, running);
   const total = step.kind === "checklist" ? Math.max(1, step.seconds || 0) : 1;
+  // Redraws this step only when these flip, not every second.
+  const out = useTick(t, (l) => l === 0);
+  const begun = useTick(t, (l) => l < total);
+  useTimeUp(running && out);
   return (
     <View style={{ gap: space[3] }}>
       <Rich text={step.ask} v="h3" />
       {step.kind === "checklist" ? (
         <View style={{ gap: space[2] }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-            <T style={{ fontFamily: fonts.big, fontSize: 32, lineHeight: 40, color: c.ink }} num maxFontSizeMultiplier={1.3} accessibilityRole="timer" accessibilityLabel={`${left} seconds left`}>
-              {`${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}
-            </T>
-            {!reveal ? <Button kind="quiet" full={false} label={running ? "Pause" : left < total ? "Carry on" : "Start the clock"} onPress={() => setRunning((r) => !r)} testID="tool-clock" /> : null}
+            <ClockText t={t} maxScale={1.3} label={(l) => `${l} seconds left`} />
+            {!reveal ? <Button kind="quiet" full={false} label={running ? "Pause" : begun ? "Carry on" : "Start the clock"} onPress={() => setRunning((r) => !r)} testID="tool-clock" /> : null}
           </View>
-          <ProgressLine value={(left / total) * 100} height={4} />
+          <ClockBar t={t} total={total} />
         </View>
       ) : null}
       {items.map((t, j) => {
@@ -551,25 +582,21 @@ function Buckets({ step, reveal, disabled, onAnswer }: { step: Extract<ToolStep,
 
 /** Free text against an optional clock, then the model answer to compare. */
 function Write({ step, reveal, onAnswer }: { step: Extract<ToolStep, { kind: "write" }>; reveal: ToolReveal | null; onAnswer: (a: unknown) => void }) {
-  const c = useTheme();
   const [text, setText] = React.useState<string[]>(() => step.fields.map(() => ""));
-  const [left, setLeft] = React.useState(step.seconds ?? 0);
+  const t = useTicker(step.seconds ?? 0);
   const [running, setRunning] = React.useState(false);
-  React.useEffect(() => {
-    if (!running) return;
-    const id = setInterval(() => setLeft((l) => (l <= 1 ? (clearInterval(id), 0) : l - 1)), 1000);
-    return () => clearInterval(id);
-  }, [running]);
-  useTimeUp(running && left === 0);
+  useCountDown(t, running);
+  // Redraws the fields only when these flip, not every second while the student types.
+  const out = useTick(t, (l) => l === 0);
+  const fresh = useTick(t, (l) => l === step.seconds);
+  useTimeUp(running && out);
   const clock = step.seconds ? (
     <View style={{ gap: space[2] }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <T style={{ fontFamily: fonts.big, fontSize: 32, lineHeight: 40, color: left === 0 ? c.danger : c.ink }} num maxFontSizeMultiplier={1.3} accessibilityRole="timer" accessibilityLabel={`${left} seconds left`}>
-          {`${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}
-        </T>
-        {!reveal && !running && left === step.seconds ? <Button kind="quiet" full={false} label="Start the clock" onPress={() => setRunning(true)} testID="tool-clock" /> : null}
+        <ClockText t={t} maxScale={1.3} label={(l) => `${l} seconds left`} red={(l) => l === 0} />
+        {!reveal && !running && fresh ? <Button kind="quiet" full={false} label="Start the clock" onPress={() => setRunning(true)} testID="tool-clock" /> : null}
       </View>
-      <ProgressLine value={(left / step.seconds) * 100} height={4} />
+      <ClockBar t={t} total={step.seconds} />
     </View>
   ) : null;
   return (
@@ -632,19 +659,18 @@ function Rate({ step, reveal, picked, onAnswer }: { step: Extract<ToolStep, { ki
 
 /** MSE Level 4: the case, then one line per domain under a ten-minute clock that keeps the meaning without motion. */
 function FullMse({ step, reveal, onAnswer }: { step: Extract<ToolStep, { kind: "fullmse" }>; reveal: ToolReveal | null; onAnswer: (a: unknown) => void }) {
-  const c = useTheme();
   const [text, setText] = React.useState<Record<string, string>>({});
   const total = Math.max(1, step.seconds || 0);
-  const [left, setLeft] = React.useState(total);
+  const t = useTicker(total);
   // The clock runs on the wall clock: a phone's timers stop while the app is
   // in the background, so counting ticks gave free minutes to anyone who
   // switched apps.
   React.useEffect(() => {
     if (reveal) return;
-    const end = Date.now() + left * 1000;
+    const end = Date.now() + t.get() * 1000;
     const tick = () => {
       const l = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-      setLeft(l);
+      t.set(l);
       if (l === 0) clearInterval(id);
     };
     const id = setInterval(tick, 1000);
@@ -653,22 +679,19 @@ function FullMse({ step, reveal, onAnswer }: { step: Extract<ToolStep, { kind: "
       clearInterval(id);
       sub.remove();
     };
-    // `left` is read once, when the clock starts.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reveal]);
-  useTimeUp(!reveal && left === 0);
+  }, [reveal, t]);
+  // Redraws the fields only when time runs out, not every second while the student types.
+  const out = useTick(t, (l) => l === 0);
+  useTimeUp(!reveal && out);
   const filled = step.domains.filter((d) => (text[d] ?? "").trim()).length;
-  const urgent = left < 120;
   return (
     <View style={{ gap: space[3] }}>
       <View style={{ gap: space[2] }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <T style={{ fontFamily: fonts.big, fontSize: 32, lineHeight: 40, color: urgent ? c.danger : c.ink }} num accessibilityRole="timer" accessibilityLabel={`${Math.floor(left / 60)} minutes ${left % 60} seconds left`}>
-            {`${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}
-          </T>
+          <ClockText t={t} label={(l) => `${Math.floor(l / 60)} minutes ${l % 60} seconds left`} red={(l) => l < 120} />
           <T v="small" tone="muted" num>{`${filled} of ${step.domains.length} domains`}</T>
         </View>
-        <ProgressLine value={(left / total) * 100} height={4} />
+        <ClockBar t={t} total={total} />
       </View>
       <Story kicker={step.ask}>
         <T v="reading">{step.context}</T>
@@ -676,7 +699,7 @@ function FullMse({ step, reveal, onAnswer }: { step: Extract<ToolStep, { kind: "
       {step.domains.map((d) => (
         <Field key={d} label={formatDomainKey(d)} value={text[d] ?? ""} editable={!reveal} placeholder="e.g. flat, congruent" onChangeText={(v) => setText((t) => ({ ...t, [d]: v }))} testID={`tool-mse-${d}`} />
       ))}
-      {!reveal ? <Button label={left === 0 ? "Time's up: submit" : "Submit MSE"} disabled={!filled} onPress={() => onAnswer(text)} testID="tool-submit" /> : null}
+      {!reveal ? <Button label={out ? "Time's up: submit" : "Submit MSE"} disabled={!filled} onPress={() => onAnswer(text)} testID="tool-submit" /> : null}
     </View>
   );
 }

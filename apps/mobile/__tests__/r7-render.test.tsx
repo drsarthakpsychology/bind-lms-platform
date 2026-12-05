@@ -5,7 +5,9 @@ import * as React from "react";
 import { mock } from "@/api/mock/server";
 import { session } from "@/auth";
 import { useZones } from "@/practise/drag";
+import { ToolCaseScreen } from "@/practise/cases/tool";
 import { BlitzGame } from "@/practise/games/blitz";
+import { DuelGame } from "@/practise/games/duel";
 import { MockExamScreen } from "@/practise/prep/mock";
 import { makeTicker } from "@/practise/ticker";
 import { render } from "./utils";
@@ -138,6 +140,44 @@ describe("Blitz clock", () => {
       expect(mockRenders.answer + mockRenders.tile).toBe(before);
       await tick(61_000);
       await waitFor(() => expect(screen.getByTestId("game-over")).toBeTruthy());
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});
+
+describe("Duel against the bot", () => {
+  it("the round clock runs without redrawing the options, and time up still ends the round", async () => {
+    jest.useFakeTimers();
+    try {
+      await render(<DuelGame />);
+      await press("start-play");
+      await waitFor(() => expect(screen.getByTestId("duel-dx-0")).toBeTruthy());
+      await tick(300);
+      const before = mockRenders.answer;
+      await tick(2_000);
+      expect(mockRenders.answer).toBe(before);
+      await tick(20_000);
+      await waitFor(() => expect(screen.getByTestId("duel-next")).toBeTruthy());
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});
+
+describe("MSE Level 4 clock", () => {
+  it("counts down on its own and says time is up on the button", async () => {
+    jest.useFakeTimers();
+    try {
+      params.mockReturnValue({ item: "mse4-sandeep" });
+      await render(<ToolCaseScreen tool="mse-trainer" />);
+      await waitFor(() => expect(screen.getByTestId("tool-mse-appearance")).toBeTruthy());
+      const first = screen.getByRole("timer").props.accessibilityLabel as string;
+      await tick(2_000);
+      expect(screen.getByRole("timer").props.accessibilityLabel).not.toBe(first);
+      await tick(2 * 60 * 60_000);
+      expect(screen.getByRole("timer").props.accessibilityLabel).toBe("0 minutes 0 seconds left");
+      expect(screen.getByText("Time's up: submit")).toBeTruthy();
     } finally {
       jest.useRealTimers();
     }
