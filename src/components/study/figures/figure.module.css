@@ -46,8 +46,12 @@
    --fd is the wait in ms. With Reduce Motion, before it is in view, without
    JavaScript and in the exported picture, the finished drawing is simply there. */
 @keyframes fig-draw {
-  from {
+  0% {
     stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
   }
 }
 @keyframes fig-fade {

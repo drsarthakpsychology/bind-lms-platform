@@ -121,7 +121,6 @@
 /* ------------------------------------------------------------ sketch marks */
 /* A hand-drawn underline or a few emphasis strokes that draw themselves. */
 .sketch {
-  display: block;
   pointer-events: none;
   overflow: visible;
 }
@@ -131,9 +130,14 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* A round line cap paints a dot where a line is about to start: it stays unseen until the line begins. */
 @keyframes sketch-draw {
-  from {
+  0% {
     stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

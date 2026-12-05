@@ -136,7 +136,7 @@ export function StampBadge({
 /** A hand-drawn underline that draws itself, left to right. Put it under a word; it takes the text colour. */
 export function SketchUnderline({ delayMs, className }: { delayMs?: number; className?: string }) {
   return (
-    <svg aria-hidden data-sketch viewBox="0 0 120 8" preserveAspectRatio="none" className={cn(s.sketch, "h-2 w-full", className)} style={delayMs ? ({ "--ds-moment-delay": `${Math.round(delayMs)}ms` } as React.CSSProperties) : undefined}>
+    <svg aria-hidden data-sketch viewBox="0 0 120 8" preserveAspectRatio="none" className={cn(s.sketch, "block h-2 w-full", className)} style={delayMs ? ({ "--ds-moment-delay": `${Math.round(delayMs)}ms` } as React.CSSProperties) : undefined}>
       <path d="M2,5.2 C22,2.4 40,6.4 60,4.2 S100,2.6 118,4.8" pathLength={1} strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
     </svg>
   );
@@ -145,7 +145,7 @@ export function SketchUnderline({ delayMs, className }: { delayMs?: number; clas
 /** Three short hand-drawn strokes, the mark a pen makes beside something that matters. */
 export function Sparks({ size = 20, delayMs, className }: { size?: number; delayMs?: number; className?: string }) {
   return (
-    <svg aria-hidden data-sketch viewBox="0 0 24 24" width={size} height={size} className={cn(s.sketch, "shrink-0", className)} style={delayMs ? ({ "--ds-moment-delay": `${Math.round(delayMs)}ms` } as React.CSSProperties) : undefined}>
+    <svg aria-hidden data-sketch viewBox="0 0 24 24" width={size} height={size} className={cn(s.sketch, "inline-block shrink-0 align-[-0.15em]", className)} style={delayMs ? ({ "--ds-moment-delay": `${Math.round(delayMs)}ms` } as React.CSSProperties) : undefined}>
       <path d="M5,20 L9.5,13.6" pathLength={1} strokeWidth={2.4} style={{ ["--k" as string]: 0 }} />
       <path d="M12.5,11 L14,3.2" pathLength={1} strokeWidth={2.4} style={{ ["--k" as string]: 1 }} />
       <path d="M16,14.5 L22,11.4" pathLength={1} strokeWidth={2.4} style={{ ["--k" as string]: 2 }} />
