@@ -11,6 +11,10 @@ import { toast } from "./toast";
 
 const TALL = 56;
 const ease = curves.standard;
+/** The longest the double-tap guard holds when nothing redraws after a press. */
+export const LOCK_MS = 500;
+/** The longest a press on a greyed "needs the internet" button waits for the connection check. */
+export const NET_WAIT_MS = 1500;
 
 type ButtonProps = {
   label: string;
@@ -44,13 +48,15 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   const reduce = useReducedMotion();
   const down = useSharedValue(0);
   const offline = useOffline();
-  const waitNet = !!needsServer && offline;
+  // A press on a greyed button checks the connection first; meanwhile it shows a spinner, like `busy`.
+  const [checking, setChecking] = React.useState(false);
+  const waitNet = !!needsServer && offline && !checking;
   // Greyed while offline, but still pressable: a press checks the connection at once and goes
   // ahead if it is back, so a short drop never leaves the button dead.
-  const blocked = disabled || busy || waitNet;
+  const spinning = !!busy || checking;
+  const blocked = disabled || spinning || waitNet;
   const stopped = !!disabled || !!busy;
-  const rechecking = React.useRef(false);
-  const hint = needsServer && offline ? "Needs the internet" : accessibilityHint;
+  const hint = needsServer && offline && !checking ? "Needs the internet" : accessibilityHint;
   // Reduce Motion: no shrink; the pill dims a little instead, so a press still shows.
   const sunk = useAnimatedStyle(() => (reduce ? { opacity: 1 - down.value * 0.25 } : { transform: [{ scale: 1 - down.value * 0.03 }] }));
   const faded = useAnimatedStyle(() => ({ opacity: 1 - down.value * 0.35, transform: [{ scale: reduce ? 1 : 1 - down.value * 0.03 }] }));
@@ -62,37 +68,57 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   };
   // A button that sends something (it has a `busy` state) takes one press until the screen has
   // drawn again: a quick second tap lands before `busy` has drawn, and used to post a doubt or a
-  // reply twice. Presses after a new draw (the next question) go through as before.
+  // reply twice. The guard lets go on the next draw, or after LOCK_MS when nothing redraws (a press
+  // that changed nothing, a screen opened on top and closed again), or at once if the action throws:
+  // it must never outlive its purpose and leave the button dead.
   const locked = React.useRef(false);
-  React.useEffect(() => {
+  const unlock = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const release = React.useCallback(() => {
     locked.current = false;
+    if (unlock.current) clearTimeout(unlock.current);
+    unlock.current = null;
+  }, []);
+  React.useEffect(() => {
+    release();
   });
+  React.useEffect(() => release, [release]);
+  const run = () => {
+    crumb.action(label);
+    onPress?.();
+  };
   const press = () => {
-    if (stopped) return;
-    if (waitNet) {
-      if (rechecking.current) return;
-      rechecking.current = true;
-      void recheckNow()
-        .then((back) => {
-          if (back) {
-            crumb.action(label);
-            onPress?.();
-          } else toast.show("No internet. Check your connection and try again.");
-        })
-        .catch(() => undefined)
-        .finally(() => {
-          rechecking.current = false;
-        });
+    if (stopped || checking) return;
+    if (needsServer && offline) {
+      setChecking(true);
+      // The check never holds a press for long: past NET_WAIT_MS the action goes ahead and its own
+      // request says what went wrong (and a request that gets through marks the phone online).
+      let settled = false;
+      const finish = (go: boolean) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(cap);
+        setChecking(false);
+        if (go) run();
+        else toast.show("No internet. Check your connection and try again.");
+      };
+      const cap = setTimeout(() => finish(true), NET_WAIT_MS);
+      void recheckNow().then(finish, () => finish(true));
       return;
     }
     if (busy !== undefined) {
       if (locked.current) return;
       locked.current = true;
+      if (unlock.current) clearTimeout(unlock.current);
+      unlock.current = setTimeout(release, LOCK_MS);
     }
-    crumb.action(label);
-    onPress?.();
+    try {
+      run();
+    } catch (e) {
+      release();
+      throw e;
+    }
   };
-  const a11y = { accessibilityRole: "button" as const, accessibilityLabel: label, accessibilityHint: hint, accessibilityState: { disabled: !!blocked, busy: !!busy } };
+  const a11y = { accessibilityRole: "button" as const, accessibilityLabel: label, accessibilityHint: hint, accessibilityState: { disabled: !!blocked, busy: spinning } };
 
   if (kind === "text" || kind === "danger") {
     return (
@@ -101,7 +127,7 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
           <T v="button" tone={kind === "danger" ? "danger" : "link"}>
             {label}
           </T>
-          {busy ? <ActivityIndicator size="small" color={c.muted} /> : icon}
+          {spinning ? <ActivityIndicator size="small" color={c.muted} /> : icon}
         </Animated.View>
       </Pressable>
     );
@@ -117,7 +143,7 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
         <T v={small ? "small" : "button"} tone={tone} center style={[{ flexShrink: 1 }, small ? { fontFamily: fonts.bold } : null]}>
           {label}
         </T>
-        {busy ? <ActivityIndicator size="small" color={c.muted} /> : icon}
+        {spinning ? <ActivityIndicator size="small" color={c.muted} /> : icon}
       </Animated.View>
     </Pressable>
   );

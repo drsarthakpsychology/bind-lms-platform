@@ -151,7 +151,7 @@ function PdfReader({ m }: { m: Material }) {
     </View>
   );
   return zoom ? (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false}>
       {pages}
     </ScrollView>
   ) : (

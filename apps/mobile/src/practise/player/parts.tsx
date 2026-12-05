@@ -316,7 +316,8 @@ export function VerdictSheet({ open, tone, title, why, action, secondary, win, t
   }, [open, tone, win]);
   if (!shown) return null;
   return (
-    <Animated.View testID={testID} accessibilityLiveRegion="polite" accessibilityViewIsModal style={[{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: tone === "wrong" ? c.missBg : c.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: space[5], paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + space[4], gap: space[2], ...layerShadow(c) }, style]}>
+    // While it slides away it takes no taps: the Next button it uncovers is usable from the first frame.
+    <Animated.View testID={testID} pointerEvents={open ? "auto" : "none"} accessibilityLiveRegion="polite" accessibilityViewIsModal={open} style={[{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: tone === "wrong" ? c.missBg : c.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: space[5], paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + space[4], gap: space[2], ...layerShadow(c) }, style]}>
       <View style={{ width: "100%", maxWidth: layout.readingWidth, alignSelf: "center", gap: space[2] }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
           {tone === "right" ? (

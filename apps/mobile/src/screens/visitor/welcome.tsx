@@ -84,7 +84,7 @@ export function WelcomeScreen() {
     <HomeWordsCtx.Provider value={words}>
       <StageCtx.Provider value={stage}>
         <View testID="welcome" style={{ flex: 1, backgroundColor: c.field }}>
-          <Animated.ScrollView
+          <Animated.ScrollView keyboardShouldPersistTaps="handled"
             ref={scroll}
             testID="welcome-scroll"
             onScroll={onScroll}
@@ -226,7 +226,7 @@ function Opening({ minHeight }: { minHeight: number }) {
       </View>
       {/* What the sixteen weeks hold, as a row you can flick through. */}
       <FadeUp delay={1000}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: G, gap: space[2] }} accessibilityLabel={`In the programme: ${STICKERS.join(", ")}`}>
+        <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: G, gap: space[2] }} accessibilityLabel={`In the programme: ${STICKERS.join(", ")}`}>
           {STICKERS.map((s) => (
             <View key={s} style={{ minHeight: 36, paddingHorizontal: space[4], borderRadius: 18, backgroundColor: c.fieldTint, justifyContent: "center" }}>
               <T v="small" tone="onField">
@@ -386,7 +386,7 @@ function Step({ n, title, text }: { n: number; title: string; text?: string }) {
 /** A sideways row of cards that stop one at a time. */
 function Cards({ children, width, label }: { children: React.ReactNode; width: number; label: string }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={width + space[3]} snapToAlignment="start" accessibilityLabel={label} contentContainerStyle={{ paddingHorizontal: G, gap: space[3] }}>
+    <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={width + space[3]} snapToAlignment="start" accessibilityLabel={label} contentContainerStyle={{ paddingHorizontal: G, gap: space[3] }}>
       {children}
     </ScrollView>
   );

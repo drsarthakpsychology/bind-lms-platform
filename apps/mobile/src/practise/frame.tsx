@@ -145,7 +145,8 @@ export function GameFrame({ title, howTo, score, scoreLabel = "Score", hud, head
   const scoreN = score !== undefined && /^-?\d+$/.test(score) ? Number(score) : null;
   return (
     <FrameFx.Provider value={fx}>
-      <View ref={kbRef} onLayout={kbLayout} testID={testID} style={{ flex: 1, backgroundColor: c.field, paddingBottom: kbPad }}>
+      {/* Any touch closes a reaction sticker; the touch itself still reaches the button under it. */}
+      <View ref={kbRef} onLayout={kbLayout} onTouchStart={reactions.touched} testID={testID} style={{ flex: 1, backgroundColor: c.field, paddingBottom: kbPad }}>
         <BlueField style={{ gap: space[3], paddingBottom: space[4] + LAYER_OVERLAP }}>
           <View style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[3] }}>
             <RoundButton onField label="Close" onPress={close} testID="game-close">

@@ -137,7 +137,7 @@ export function CrashScreen({ crash, onRetry }: { crash: Crash; onRetry: () => v
             <Text style={{ fontSize: 14, fontWeight: "700", color: c.link }}>{open ? "Hide details" : "Show details"}</Text>
           </Pressable>
           {open ? (
-            <ScrollView style={{ maxHeight: 220, borderRadius: 18, backgroundColor: c.card }} contentContainerStyle={{ padding: 16 }}>
+            <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 220, borderRadius: 18, backgroundColor: c.card }} contentContainerStyle={{ padding: 16 }}>
               <Text selectable testID="crash-details" style={{ fontFamily: mono, fontSize: 12, lineHeight: 17, color: c.ink }}>
                 {`${crash.message}\n(${crash.where})${where ? `\nScreen: ${where}` : ""}${crash.detail ? `\n\n${crash.detail}` : ""}`}
               </Text>

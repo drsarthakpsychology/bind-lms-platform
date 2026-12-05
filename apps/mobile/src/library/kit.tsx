@@ -286,7 +286,7 @@ export function JumpChips({ items, onJump, label = "Jump to" }: { items: { id: s
   const c = useTheme();
   if (items.length < 2) return null;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={label} style={{ marginHorizontal: -layout.gutter, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: layout.gutter, gap: space[2] }}>
+    <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={label} style={{ marginHorizontal: -layout.gutter, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: layout.gutter, gap: space[2] }}>
       {items.map((x) => (
         <Press key={x.id} testID={`jump-${x.id}`} accessibilityRole="button" accessibilityLabel={`Go to ${x.name}`} onPress={() => onJump(x.id)} scale={0.95} innerStyle={{ minHeight: 44, justifyContent: "center", paddingHorizontal: space[4], borderRadius: 22, backgroundColor: c.card }}>
           <T v="small">{x.name}</T>

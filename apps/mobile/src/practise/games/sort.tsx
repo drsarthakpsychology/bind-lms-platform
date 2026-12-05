@@ -252,7 +252,7 @@ function Board({ view, again }: { view: SortView; again: () => void }) {
         ) : null}
       </Sheet>
       <Sheet open={rulePick !== null} onClose={() => setRulePick(null)} title="Pick the rule">
-        <ScrollView>
+        <ScrollView keyboardShouldPersistTaps="handled">
           <RowList>
             {(view.thresholds ?? []).map((t) => (
               <Row key={t} title={t} onPress={() => { setPicks((p) => p.map((x, k) => (k === rulePick ? t : x))); setRulePick(null); }} chevron={false} />

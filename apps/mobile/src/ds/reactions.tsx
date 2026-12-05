@@ -21,8 +21,10 @@ import { T } from "./text";
  * 3, 5 and 10, two wrong in a row, a comeback, else about 1 in 4; never more
  * than one in 15 seconds, never while a clock runs) and the same lines and
  * stickers are picked. A round's end always shows one. It stays 10 seconds; a
- * tap closes it, and the small button turns reactions off (Settings has the
- * same switch).
+ * tap anywhere on the screen closes it, and the small button turns reactions
+ * off (Settings has the same switch). The sticker and its words never take a
+ * tap themselves: they sit over the lower part of the round (answers, links),
+ * and a tap that only closed the sticker made those buttons need two taps.
  */
 
 export type { AnswerCtx, Mood };
@@ -34,6 +36,8 @@ let lastAt = 0;
 let seq = 0;
 /** Bumped by a full dismiss, so a reaction still waiting never lands afterwards. */
 let gen = 0;
+/** The fade-out of the sticker on screen, by key (set while it is shown). */
+const leaveNow = new Map<number, () => void>();
 
 /** A sticker stays this long (the website's 10 seconds); a tap removes it at once. */
 export const SHOW_MS = 10_000;
@@ -68,6 +72,14 @@ export const reactions = {
     store.set({ shown: null });
   },
   current: () => store.get().shown,
+  /**
+   * A finger touched the screen (`onTouchStart` on the screen's root): the sticker on screen
+   * fades away while the tap itself goes through to what is under it.
+   */
+  touched() {
+    const cur = store.get().shown;
+    if (cur) leaveNow.get(cur.key)?.();
+  },
   /** Tests only. */
   reset() {
     gen++;
@@ -172,6 +184,10 @@ function Popup({ r, bottom }: { r: Shown; bottom: number }) {
   }, [out, gone]);
 
   React.useEffect(() => {
+    leaveNow.set(r.key, leave);
+    return () => void leaveNow.delete(r.key);
+  }, [r.key, leave]);
+  React.useEffect(() => {
     art.set(withTiming(1, { duration: reduce ? dur.state : dur.reflow, easing: curves.out }));
     bub.set(reduce ? withTiming(1, { duration: dur.state }) : withDelay(150, withTiming(1, { duration: dur.enter, easing: curves.out })));
     const t = setTimeout(leave, SHOW_MS);
@@ -194,12 +210,14 @@ function Popup({ r, bottom }: { r: Shown; bottom: number }) {
   const bg = good ? c.successBg : c.card;
   return (
     <Animated.View testID="reaction" style={[{ position: "absolute", right: 12, bottom, left: 12, flexDirection: "row", alignItems: "flex-end", justifyContent: "flex-end" }, boxStyle]} pointerEvents="box-none">
-      <Animated.View style={[{ marginBottom: 20, flexShrink: 1 }, bubStyle]}>
+      <Animated.View style={[{ marginBottom: 20, flexShrink: 1 }, bubStyle]} pointerEvents="box-none">
+        {/* The words let a tap through to the round below; a screen reader can still close them. */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Close: ${r.line}`}
           onPress={leave}
           testID="reaction-line"
+          pointerEvents="none"
           style={{ maxWidth: 224, borderWidth: 2, borderColor: c.ink, borderRadius: 10, backgroundColor: bg, paddingVertical: 8, paddingLeft: 18, paddingRight: 12, shadowColor: c.shadow, shadowOffset: { width: 2, height: 2 }, shadowOpacity: 1, shadowRadius: 0, elevation: 2 }}
         >
           <T v="small" style={{ fontWeight: "700", color: c.ink }}>
@@ -223,7 +241,7 @@ function Popup({ r, bottom }: { r: Shown; bottom: number }) {
         </Pressable>
       </Animated.View>
       {/* Tapping the sticker closes it too. */}
-      <Animated.View style={[{ marginLeft: 4 }, artStyle]}>
+      <Animated.View testID="reaction-art" pointerEvents="none" style={[{ marginLeft: 4 }, artStyle]}>
         <Pressable accessible={false} importantForAccessibility="no" onPress={leave} testID="sticker">
           <Image source={r.sticker.src} style={{ width: w, height: STICKER_H }} resizeMode="contain" accessibilityIgnoresInvertColors />
         </Pressable>

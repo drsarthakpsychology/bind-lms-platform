@@ -401,7 +401,8 @@ export function ResultSheet({ open, right, win, title, why, action, testID = "re
   }, [open, right, win]);
   if (!shown) return null;
   return (
-    <Animated.View testID={testID} accessibilityLiveRegion={announce ? undefined : "polite"} accessibilityViewIsModal style={[{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: c.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: space[5], paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right), paddingBottom: Math.max(space[5], insets.bottom + space[3]), gap: space[2], ...layerShadow(c) }, style]}>
+    // While it slides away it takes no taps, so the next question is usable at once.
+    <Animated.View testID={testID} pointerEvents={open ? "auto" : "none"} accessibilityLiveRegion={announce ? undefined : "polite"} accessibilityViewIsModal={open} style={[{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: c.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: space[5], paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right), paddingBottom: Math.max(space[5], insets.bottom + space[3]), gap: space[2], ...layerShadow(c) }, style]}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
         {right ? (
           <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.right, alignItems: "center", justifyContent: "center" }}>

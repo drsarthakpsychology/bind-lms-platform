@@ -1,7 +1,6 @@
-import { router } from "expo-router";
 
 import type { AppTarget, Me } from "@/api/contract";
-import { prefetchRoute } from "@/api/prefetch";
+import { prefetchRoute, pushOnce } from "@/api/prefetch";
 import { toast } from "@/ds/toast";
 import { openWebsite } from "@/ds/query";
 import { STUDY_MODULES, STUDY_NOTES } from "./study";
@@ -189,8 +188,7 @@ export function openTarget(t: AppTarget | null | undefined): void {
   }
   if (href) {
     // Its data starts loading now, while the screen is still on its way.
-    prefetchRoute(href);
-    router.push(href);
+    if (pushOnce(href)) prefetchRoute(href);
   }
   // Not in the app yet: open the same page on the website rather than a dead end.
   else if (t && typeof t === "object" && typeof t.web === "string" && t.web) openWebsite(t.web);
