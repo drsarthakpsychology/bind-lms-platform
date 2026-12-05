@@ -149,8 +149,8 @@ export function ViewTabs({ label, tabs, current }: { label: string; tabs: { id: 
 
 export type Tone = "ok" | "warn" | "alert" | "info" | "quiet";
 const DOT: Record<Tone, string> = {
-  ok: "bg-[#2f9e44] dark:bg-status-success-fg",
-  warn: "bg-[#e8910c]",
+  ok: "bg-status-ok",
+  warn: "bg-status-warn",
   alert: "bg-status-alert-fg",
   info: "bg-link",
   quiet: "bg-foreground/25",
@@ -195,7 +195,7 @@ export function Meter({ pct, label, tone = "info", className }: { pct: number; l
     <span className={cn("flex min-w-0 items-center gap-2", className)}>
       {label ? <span className="shrink-0 type-small type-num">{label}</span> : null}
       <span aria-hidden className="h-1 min-w-8 flex-1 overflow-hidden rounded-full bg-[var(--area-wash,var(--ds-hairline))]">
-        <span className={cn("block h-full rounded-full", tone === "warn" ? "bg-[#e8910c]" : "bg-[var(--area-deep,var(--link))]")} style={{ width: `${p}%` }} />
+        <span className={cn("block h-full rounded-full", tone === "warn" ? "bg-status-warn" : "bg-[var(--area-deep,var(--link))]")} style={{ width: `${p}%` }} />
       </span>
     </span>
   );

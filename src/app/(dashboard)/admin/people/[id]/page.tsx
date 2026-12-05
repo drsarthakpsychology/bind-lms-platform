@@ -126,7 +126,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                     aria-hidden
                     className={cn(
                       "absolute top-3 -left-[1.72rem] size-3.5 rounded-full border-2 border-foreground",
-                      t.tone === "blue" ? "bg-brand" : t.tone === "red" ? "bg-destructive" : t.tone === "ink" ? "bg-[#111111]" : "bg-primary",
+                      t.tone === "blue" ? "bg-brand" : t.tone === "red" ? "bg-destructive" : t.tone === "ink" ? "bg-screen" : "bg-primary",
                     )}
                   />
                   <div className="rounded-xl border-2 border-foreground/15 bg-card px-4 py-3">

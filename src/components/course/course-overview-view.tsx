@@ -100,7 +100,7 @@ export function ContinueCard({ model }: { model: OverviewModel }) {
           {model.next.number ? ` · Lecture ${model.next.number}` : ""}
           {model.next.kind === "assignment" ? " · Assignment" : ""}
         </span>
-        <span className="mt-2 inline-flex h-11 w-fit items-center gap-2 rounded-full border-2 border-foreground bg-primary px-5 text-sm font-bold text-primary-foreground transition-colors duration-fast group-hover/thumb:bg-[#111111] group-hover/thumb:text-primary dark:group-hover/thumb:bg-white dark:group-hover/thumb:text-[#111111]">
+        <span className="mt-2 inline-flex h-11 w-fit items-center gap-2 rounded-full border-2 border-foreground bg-primary px-5 text-sm font-bold text-primary-foreground transition-colors duration-fast group-hover/thumb:bg-foreground group-hover/thumb:text-primary dark:group-hover/thumb:text-primary-foreground">
           <Play className="size-4 fill-current" aria-hidden />
           {model.started ? "Resume" : "Start"}
         </span>
