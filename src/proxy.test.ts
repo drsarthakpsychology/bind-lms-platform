@@ -64,6 +64,7 @@ describe("skipsAuth", () => {
 
   it("does not skip pages (or paths that only start with 'api')", () => {
     expect(skipsAuth("/dashboard", new Headers())).toBe(false);
+    expect(skipsAuth("/dashboard", new Headers({ "next-action": "abc123" }), "GET")).toBe(false);
     expect(skipsAuth("/apiary", new Headers())).toBe(false);
     expect(skipsAuth("/login", new Headers())).toBe(false);
   });

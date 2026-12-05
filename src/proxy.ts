@@ -109,7 +109,7 @@ async function route(request: NextRequest): Promise<NextResponse> {
   // there, so a sign-in that has run out is renewed inside the handler itself,
   // and each handler checks the account with getSession(). Page views (and
   // their prefetches) still renew here: Server Components cannot write cookies.
-  if (skipsAuth(pathname, request.headers)) return NextResponse.next({ request });
+  if (skipsAuth(pathname, request.headers, request.method)) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });
 
@@ -173,9 +173,9 @@ async function route(request: NextRequest): Promise<NextResponse> {
  * every /api route and every Server Action post (Next.js marks those with the
  * Next-Action header). Their handlers renew and check the sign-in themselves.
  */
-export function skipsAuth(pathname: string, headers: Headers): boolean {
+export function skipsAuth(pathname: string, headers: Headers, method = "POST"): boolean {
   if (pathname === "/api" || pathname.startsWith("/api/")) return true;
-  return headers.has("next-action");
+  return method === "POST" && headers.has("next-action");
 }
 
 export const config = {
