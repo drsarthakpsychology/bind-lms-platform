@@ -594,8 +594,8 @@ export const PART: PrepQuestion[] = [
       "3. Locke's goal-setting theory",
       "4. Herzberg's two-factor theory",
     ],
-    options: ["1 and 2 only", "1, 2 and 3 only", "2, 3 and 4 only", "1, 2, 3 and 4"],
-    answer: 1,
+    options: ["1, 2 and 3 only", "1 and 2 only", "2, 3 and 4 only", "1, 2, 3 and 4"],
+    answer: 0,
     explanation:
       "Expectancy, equity and goal-setting theories explain the cognitive processes by which motivation is aroused and directed, so they are process theories (1 to 3). Herzberg's theory, like Maslow's, Alderfer's and McClelland's, is a content theory because it identifies the factors or needs that motivate (4 is not a process theory).",
     ref: "Campbell et al. 1970",
