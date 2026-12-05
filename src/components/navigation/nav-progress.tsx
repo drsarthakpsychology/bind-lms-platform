@@ -68,7 +68,15 @@ export function NavProgress() {
 
   React.useEffect(() => {
     document.addEventListener("click", onLinkPressCapture, true);
-    return () => document.removeEventListener("click", onLinkPressCapture, true);
+    // A page restored by the browser's Back keeps this module's state: clear it.
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) navDone();
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => {
+      document.removeEventListener("click", onLinkPressCapture, true);
+      window.removeEventListener("pageshow", onShow);
+    };
   }, []);
 
   // "done" is also the resting state: invisible, and the fade only plays
