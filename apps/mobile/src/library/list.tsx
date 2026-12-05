@@ -6,8 +6,8 @@ import { View } from "react-native";
 
 import { ApiFailure } from "@/api/errors";
 import { api } from "@/auth";
-import { Chips, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, StillTrying, T, TabRow, useProgressive } from "@/ds";
-import { Enter, Swap } from "@/motion";
+import { Chips, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, screenList, StillTrying, T, TabRow } from "@/ds";
+import { Enter } from "@/motion";
 import { SoonState } from "@/practise/soon";
 import type { MedicineList } from "@/practise/types";
 import type { MedicinePage, ReferenceHome } from "@/practise/contract";
@@ -53,11 +53,28 @@ export const useMedicinePage = (id: string) => useQuery({ queryKey: libraryKeys.
 type MedRow = MedicineList["rows"][number];
 type By = "class" | "how";
 
+/** One line of the medicine list: a heading (a class, or what they act on) or a medicine row. */
+type Item = { k: "head"; key: string; el: React.ReactElement; first: boolean } | { k: "med"; key: string; m: MedRow; prefix: string; q?: string; first: boolean };
+
+/** The six families, then any group the server adds, each under its name. */
+function classItems(groups: string[], rows: MedRow[], group: string): Item[] {
+  const names = group === "All" ? [...groups, ...Array.from(new Set(rows.map((r) => r.group))).filter((g) => !groups.includes(g))] : [group];
+  const out: Item[] = [];
+  for (const g of names) {
+    const items = rows.filter((r) => r.group === g);
+    if (!items.length) continue;
+    out.push({ k: "head", key: `class-${g}`, first: !out.length, el: <View testID={`class-${g}`}><Label>{`${g} · ${items.length}`}</Label></View> });
+    items.forEach((m, i) => out.push({ k: "med", key: `med-${m.id}`, m, prefix: "med", first: i === 0 }));
+  }
+  return out;
+}
+
 /**
  * Medicines, opened from the Notes tab (route /medicines). Search first, then
  * browse two ways: by class (the six families) or by how they work (what each
  * medicine acts on). Pinned and recently opened sit on top. Nothing is hidden
- * or cut, and nothing in a dose line moves.
+ * or cut, and nothing in a dose line moves. The rows are one virtualised list
+ * (the library is long): only the rows on screen are drawn.
  */
 export function LibraryScreen() {
   const c = useTheme();
@@ -71,6 +88,9 @@ export function LibraryScreen() {
   const found = React.useMemo(() => searchMeds(all, text), [all, text]);
   const soon = q.error instanceof ApiFailure && q.error.code === "not_found";
   const searching = !!text.trim();
+  const browsing = !!q.data && !!all.length && !searching;
+  const how = useByMechanism(browsing && by === "how");
+  const howGroups = React.useMemo(() => mechanismGroups(how.data, all), [how.data, all]);
   const row = (m: MedRow, prefix = "med", qualifier?: string) => (
     <Row
       key={`${prefix}-${m.id}`}
@@ -90,8 +110,47 @@ export function LibraryScreen() {
     .filter((r) => !pinned.includes(r.id))
     .slice(0, 3);
   const n = q.data?.rows.length;
+  const howReady = by === "how" && !how.isLoading && !(how.isError && !how.data) && howGroups.length > 0;
+
+  const items = React.useMemo((): Item[] => {
+    if (!q.data || !all.length) return [];
+    if (searching) return found.map((m, i) => ({ k: "med", key: `med-${m.id}`, m, prefix: "med", first: i === 0 }));
+    if (by === "class") return classItems(q.data.groups, all, group);
+    if (!howReady) return [];
+    const out: Item[] = [];
+    howGroups.forEach((g, i) => {
+      out.push({
+        k: "head",
+        key: `how-${i}`,
+        first: i === 0,
+        el: (
+          <View testID={`how-${i}`} style={{ backgroundColor: c.card, borderRadius: layout.radius, paddingVertical: space[3], paddingHorizontal: space[4], gap: 2 }}>
+            <T v="bodyStrong" accessibilityRole="header">
+              {g.tag}
+            </T>
+          </View>
+        ),
+      });
+      g.items.forEach((x, j) => out.push({ k: "med", key: `how-${i}-${x.m.id}`, m: x.m, prefix: `how-${i}`, q: x.q ?? undefined, first: j === 0 }));
+    });
+    return out;
+  }, [q.data, all, searching, found, by, group, howReady, howGroups, c.card]);
+
+  const list = screenList<Item>({
+    data: items,
+    keyOf: (x) => x.key,
+    typeOf: (x) => x.k,
+    render: (x) =>
+      x.k === "head" ? (
+        <View style={{ paddingTop: x.first ? 0 : space[5], paddingBottom: space[2] }}>{x.el}</View>
+      ) : (
+        <View style={x.first ? null : { borderTopWidth: 1, borderColor: c.hairline }}>{row(x.m, x.prefix, x.q)}</View>
+      ),
+    after: browsing ? <LinkCard items={[{ testID: "library-compare", title: "Compare two medicines", meta: "Side by side, fact by fact", icon: <GitCompareArrows size={20} color={c.ink} />, onPress: () => router.push("/medicine/compare") }]} /> : undefined,
+  });
+
   return (
-    <Screen area="library" title="Medicines" lead={n ? `${n} medicines, for learning` : "Doses, cautions and how they work"} testID="library" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen area="library" title="Medicines" lead={n ? `${n} medicines, for learning` : "Doses, cautions and how they work"} testID="library" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} list={list}>
       <View style={{ gap: space[3] }}>
         <SearchField testID="library-search" value={text} onChange={setText} placeholder="Name, brand, group or condition" label="Search medicines by name, brand, group or use" />
         {q.data && !searching ? (
@@ -120,12 +179,9 @@ export function LibraryScreen() {
         <QuietEmpty title="The medicine library opens soon" body="Medicine pages show up here as they are added." testID="library-none" />
       ) : searching ? (
         found.length ? (
-          <View style={{ gap: space[2] }}>
-            <T v="label" tone="muted" num testID="library-count" accessibilityLiveRegion="polite" style={{ paddingHorizontal: space[1] }}>
-              {`${found.length} ${found.length === 1 ? "match" : "matches"}`}
-            </T>
-            <MedRows rows={found} still row={row} />
-          </View>
+          <T v="label" tone="muted" num testID="library-count" accessibilityLiveRegion="polite" style={{ paddingHorizontal: space[1] }}>
+            {`${found.length} ${found.length === 1 ? "match" : "matches"}`}
+          </T>
         ) : (
           <QuietEmpty title="No medicine by that name" body="Check the spelling, or try the brand name or the condition." action={{ label: "Clear the search", onPress: () => setText("") }} testID="library-empty" />
         )
@@ -143,71 +199,21 @@ export function LibraryScreen() {
               <RowList bare>{recent.map((m) => row(m, "recent"))}</RowList>
             </Enter>
           ) : null}
-          <Swap k={by} style={{ gap: space[5] }}>
-            {by === "class" ? <ByClass groups={q.data.groups} rows={all} group={group} setGroup={setGroup} row={row} /> : <ByHow rows={all} row={row} />}
-          </Swap>
-          <LinkCard items={[{ testID: "library-compare", title: "Compare two medicines", meta: "Side by side, fact by fact", icon: <GitCompareArrows size={20} color={c.ink} />, onPress: () => router.push("/medicine/compare") }]} />
+          {by === "class" ? (
+            <Chips scroll label="Class" options={[{ id: "All", name: "All" }, ...q.data.groups.map((g) => ({ id: g, name: g, mark: <ClassMark group={g} size={10} /> }))]} value={group} onChange={setGroup} />
+          ) : how.isLoading ? (
+            <RowsSkeleton />
+          ) : how.isError && !how.data ? (
+            <QuietError what="the groups" error={how.error} onRetry={() => void how.refetch()} testID="how-error" />
+          ) : !howGroups.length ? (
+            <QuietEmpty title="Not grouped yet" body="Browse by class for now. Each medicine page has How it works at the end." testID="how-empty" />
+          ) : (
+            <T v="small" tone="muted" testID="how-note">
+              Grouped by what each medicine acts on. A medicine with more than one target shows under each.
+            </T>
+          )}
         </>
       )}
     </Screen>
-  );
-}
-
-/** The six families: one row of chips, then each family under its name. */
-function ByClass({ groups, rows, group, setGroup, row }: { groups: string[]; rows: MedRow[]; group: string; setGroup: (g: string) => void; row: (m: MedRow) => React.ReactNode }) {
-  const names = group === "All" ? [...groups, ...Array.from(new Set(rows.map((r) => r.group))).filter((g) => !groups.includes(g))] : [group];
-  return (
-    <>
-      <Chips scroll label="Class" options={[{ id: "All", name: "All" }, ...groups.map((g) => ({ id: g, name: g, mark: <ClassMark group={g} size={10} /> }))]} value={group} onChange={setGroup} />
-      {names.map((g) => {
-        const items = rows.filter((r) => r.group === g);
-        if (!items.length) return null;
-        return (
-          <View key={g} style={{ gap: space[2] }} testID={`class-${g}`}>
-            <Label>{`${g} · ${items.length}`}</Label>
-            <MedRows rows={items} still={rows.length > 40} row={row} />
-          </View>
-        );
-      })}
-    </>
-  );
-}
-
-/** What each medicine acts on. A medicine sits under every target it has, so the same name can show twice. */
-function ByHow({ rows, row }: { rows: MedRow[]; row: (m: MedRow, prefix?: string, qualifier?: string) => React.ReactNode }) {
-  const c = useTheme();
-  const q = useByMechanism(true);
-  const groups = React.useMemo(() => mechanismGroups(q.data, rows), [q.data, rows]);
-  if (q.isLoading) return <RowsSkeleton />;
-  if (q.isError && !q.data) return <QuietError what="the groups" error={q.error} onRetry={() => void q.refetch()} testID="how-error" />;
-  if (!groups.length) return <QuietEmpty title="Not grouped yet" body="Browse by class for now. Each medicine page has How it works at the end." testID="how-empty" />;
-  return (
-    <>
-      <T v="small" tone="muted" testID="how-note">
-        Grouped by what each medicine acts on. A medicine with more than one target shows under each.
-      </T>
-      {groups.map((g, i) => (
-        <View key={g.tag} style={{ gap: space[2] }} testID={`how-${i}`}>
-          <View style={{ backgroundColor: c.card, borderRadius: layout.radius, paddingVertical: space[3], paddingHorizontal: space[4], gap: 2 }}>
-            <T v="bodyStrong" accessibilityRole="header">
-              {g.tag}
-            </T>
-          </View>
-          <RowList bare still>
-            {g.items.map((x) => row(x.m, `how-${i}`, x.q ?? undefined))}
-          </RowList>
-        </View>
-      ))}
-    </>
-  );
-}
-
-/** The medicine rows, drawn a part at a time (the library is long). */
-function MedRows({ rows, still, row }: { rows: MedRow[]; still: boolean; row: (m: MedRow) => React.ReactNode }) {
-  const shown = useProgressive(rows.length);
-  return (
-    <RowList bare still={still}>
-      {rows.slice(0, shown).map((m) => row(m))}
-    </RowList>
   );
 }

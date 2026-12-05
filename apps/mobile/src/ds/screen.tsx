@@ -1,3 +1,4 @@
+import { FlashList } from "@shopify/flash-list";
 import { Bell, CloudOff, Search } from "lucide-react-native";
 import { useNavigation } from "expo-router";
 import * as React from "react";
@@ -114,6 +115,24 @@ function TabPressTop({ target }: { target: React.RefObject<React.ComponentRef<ty
   return null;
 }
 
+/**
+ * A long list (a library, notifications, doubts) drawn by the screen's own
+ * scroller a window of rows at a time, so a mid-range phone never lays out
+ * hundreds of rows at once. Build it with `screenList`. The screen's
+ * `children` sit above the rows; `after` sits below them, still on the layer.
+ */
+export type ScreenList = {
+  data: readonly unknown[];
+  render: (item: unknown, index: number) => React.ReactElement | null;
+  keyOf: (item: unknown, index: number) => string;
+  /** Rows of different shapes (a heading, a row) get different types, so they are recycled apart. */
+  typeOf?: (item: unknown, index: number) => string;
+  after?: React.ReactNode;
+};
+export function screenList<I>(l: { data: readonly I[]; render: (item: I, index: number) => React.ReactElement | null; keyOf: (item: I, index: number) => string; typeOf?: (item: I, index: number) => string; after?: React.ReactNode }): ScreenList {
+  return l as unknown as ScreenList;
+}
+
 export type ScreenProps = {
   children?: React.ReactNode;
   /** The screen's one H1. */
@@ -143,6 +162,8 @@ export type ScreenProps = {
   field?: React.ReactNode;
   /** The whole screen is the layer colour, with no blue field (long forms, the reader, admin lists). */
   plain?: boolean;
+  /** A long list under `children`, virtualised. Needs `scroll` (the default). */
+  list?: ScreenList;
 };
 
 /**
@@ -153,7 +174,7 @@ export type ScreenProps = {
  * refresh, an optional pinned footer, and a centred column on wide screens.
  * When a card grew into this screen (`growFrom`), it opens out of that card.
  */
-export function Screen({ children, title, lead, top, footer, onRefresh, refreshing = false, scroll = true, safeTop, tab, bleed, gap = layout.section, testID, contentStyle, area, field, plain }: ScreenProps) {
+export function Screen({ children, title, lead, top, footer, onRefresh, refreshing = false, scroll = true, safeTop, tab, bleed, gap = layout.section, testID, contentStyle, area, field, plain, list }: ScreenProps) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
@@ -241,16 +262,55 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
       </View>
     </Animated.View>
   );
+  const refresher = onRefresh ? <RefreshControl refreshing={spinning} onRefresh={pull} tintColor={onField ? "transparent" : c.muted} colors={[onField ? c.lime : c.brand]} progressBackgroundColor={onField ? c.field : c.raised} /> : undefined;
+  // List mode: the field and the top of the layer scroll away as the list's header, and the rows
+  // follow on the layer colour. The list's own background is the layer, so a short list never
+  // shows the field below its end.
+  const listed = scroll && list ? (
+    <FlashList
+      data={list.data}
+      keyExtractor={list.keyOf}
+      getItemType={list.typeOf}
+      renderItem={({ item, index }) => (
+        <View style={{ backgroundColor: c.bg }}>
+          <View style={[column, { paddingLeft: padL, paddingRight: padR }]}>{list.render(item, index)}</View>
+        </View>
+      )}
+      ListHeaderComponent={
+        <View style={{ backgroundColor: onField ? c.field : c.bg }}>
+          {headBlock}
+          <Animated.View testID="layer" entering={onField && !reduce ? presets.layer(tier.low) : undefined} style={[{ backgroundColor: c.bg }, onField ? { borderTopLeftRadius: layout.radiusLayer, borderTopRightRadius: layout.radiusLayer, ...layerShadow(c) } : null]}>
+            <View style={[column, { paddingLeft: padL, paddingRight: padR, paddingTop: space[5], paddingBottom: list.data.length ? flowGap : 0 }, contentStyle]}>
+              <Animated.View entering={hasHead ? bodyIn : head} style={{ gap: flowGap }}>
+                <FlowGap.Provider value={flowGap}>{children}</FlowGap.Provider>
+              </Animated.View>
+            </View>
+          </Animated.View>
+        </View>
+      }
+      ListFooterComponent={
+        <View style={{ backgroundColor: c.bg }}>
+          <View style={[column, { paddingLeft: padL, paddingRight: padR, paddingTop: list.after ? flowGap : 0, paddingBottom: padBottom, gap: flowGap }]}>{list.after}</View>
+        </View>
+      }
+      style={{ backgroundColor: c.bg }}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      contentInsetAdjustmentBehavior="automatic"
+      showsVerticalScrollIndicator={false}
+      refreshControl={refresher}
+    />
+  ) : null;
   return (
     <AreaProvider area={area}>
       <Animated.View ref={root} onLayout={kbLayout} testID={testID} style={[{ flex: 1, backgroundColor: onField ? c.field : c.bg, paddingTop: safeTop ? insets.top : 0, paddingBottom: kb }, grow]}>
-        {tab && scroll ? <TabPressTop target={scroller} /> : null}
+        {tab && scroll && !list ? <TabPressTop target={scroller} /> : null}
         {top}
         <OfflineLine />
         <View style={{ flex: 1 }}>
           {/* The layer colour under the lower half, so a pull at the end never shows the field below the layer. */}
           {onField ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "45%", backgroundColor: c.bg }} /> : null}
-          {scroll ? (
+          {listed ?? (scroll ? (
             <ScrollView
               ref={scroller}
               keyboardShouldPersistTaps="handled"
@@ -259,7 +319,7 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ flexGrow: 1 }}
               // On the field the wait is shown by Jyo's flame (below); the system spinner is tinted to match.
-              refreshControl={onRefresh ? <RefreshControl refreshing={spinning} onRefresh={pull} tintColor={onField ? "transparent" : c.muted} colors={[onField ? c.lime : c.brand]} progressBackgroundColor={onField ? c.field : c.raised} /> : undefined}
+              refreshControl={refresher}
             >
               {headBlock}
               {layer}
@@ -269,7 +329,7 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
               {headBlock}
               {layer}
             </View>
-          )}
+          ))}
         </View>
         {onField && spinning ? (
           <Animated.View pointerEvents="none" entering={reduce ? undefined : presets.pop(0)} exiting={reduce ? undefined : presets.out()} style={{ position: "absolute", left: 0, right: 0, top: (safeTop || top ? insets.top : 0) + 10, alignItems: "center" }}>

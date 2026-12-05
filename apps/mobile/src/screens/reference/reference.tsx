@@ -6,7 +6,7 @@ import { Pressable, View } from "react-native";
 import type { RefEntry, RefIndexItem, RefKind } from "@/api/adapt-learn";
 import { useTerm, useTerms } from "@/api/learn";
 import { go } from "@/api/prefetch";
-import { Button, Chips, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, Sheet, Skeleton, Stone, T, useProgressive } from "@/ds";
+import { Button, Chips, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, screenList, Sheet, Skeleton, Stone, T } from "@/ds";
 import { Block, Bullets, FactStrip, LinkCard, Loads, LookupScreen, QuietError, PairTable, PinButton, SearchField, type Fact } from "@/library/kit";
 import { pinnedRefs, recentRefs } from "@/library/pins";
 import { ReadingSize } from "@/lib/reading";
@@ -71,6 +71,24 @@ function KindMark({ kind }: { kind: RefKind }) {
   );
 }
 
+/** A line of the reference list: a letter (or the match count), or one card's row. */
+type RefLine = { k: "head"; key: string; text: string; first: boolean } | { k: "row"; key: string; r: RefIndexItem; first: boolean };
+
+/** Browsing: every entry by letter. Searching: the best 60 matches, best first. */
+export function refLines(rows: RefIndexItem[], searching: boolean): RefLine[] {
+  if (searching) return [{ k: "head", key: "count", text: `${rows.length} ${rows.length === 1 ? "match" : "matches"}`, first: true }, ...rows.slice(0, 60).map((r, i): RefLine => ({ k: "row", key: r.slug, r, first: i === 0 }))];
+  const out: RefLine[] = [];
+  let at = "";
+  for (const r of [...rows].sort((a, b) => a.label.localeCompare(b.label))) {
+    const L = /[a-z]/i.test(r.letter) ? r.letter.toUpperCase() : "#";
+    const first = L !== at;
+    if (first) out.push({ k: "head", key: `letter-${L}`, text: L, first: !out.length });
+    at = L;
+    out.push({ k: "row", key: r.slug, r, first });
+  }
+  return out;
+}
+
 export function ReferenceScreen() {
   const c = useTheme();
   const params = useLocalSearchParams<{ q?: string }>();
@@ -93,8 +111,26 @@ export function ReferenceScreen() {
       onPress={() => open(r)}
     />
   );
+  const searching = !!q.trim();
+  const all = query.data?.items;
+  const found = React.useMemo(() => (all ? searchRefs(all, q, kind) : []), [all, q, kind]);
+  const lines = React.useMemo(() => refLines(found, searching), [found, searching]);
+  // The rows are one virtualised list (the full A to Z is long): only the rows on screen are drawn.
+  const list = screenList<RefLine>({
+    data: found.length ? lines : [],
+    keyOf: (x) => x.key,
+    typeOf: (x) => x.k,
+    render: (x) =>
+      x.k === "head" ? (
+        <View style={{ paddingTop: x.first ? 0 : space[5], paddingBottom: searching ? space[2] : space[1] }}>
+          <Label>{x.text}</Label>
+        </View>
+      ) : (
+        <View style={x.first ? null : { borderTopWidth: 1, borderColor: c.hairline }}>{searching ? row(x.r) : row(x.r, "ref", kind === "all")}</View>
+      ),
+  });
   return (
-    <Screen area="library" testID="reference" title="Quick reference" lead={n ? `${n} cards, A to Z` : "Disorders, medicines and words"} gap={space[5]} onRefresh={() => void query.refetch()} refreshing={query.isRefetching}>
+    <Screen area="library" testID="reference" title="Quick reference" lead={n ? `${n} cards, A to Z` : "Disorders, medicines and words"} gap={space[5]} onRefresh={() => void query.refetch()} refreshing={query.isRefetching} list={list}>
       <View style={{ gap: space[3] }}>
         <SearchField testID="reference-search" value={q} onChange={setQ} placeholder="Search a disorder, medicine or word" label="Search the Quick reference" />
         <Chips
@@ -112,24 +148,15 @@ export function ReferenceScreen() {
       </View>
       <Loads q={query} soon="/study/reference" what="the Quick reference" skeleton={<RowsSkeleton rows={8} />}>
         {(d) => {
-          const rows = searchRefs(d.items, q, kind);
           if (!d.items.length) return <QuietEmpty title="The Quick reference opens soon" body="Disorder cards, medicines and words show up here." testID="reference-none" />;
-          if (!rows.length) return <QuietEmpty title="Nothing by that name" body="Try a shorter word, or the everyday word for it." action={{ label: "Clear the search", onPress: () => setQ("") }} testID="reference-empty" />;
-          // Searching: one plain list, best match first. Browsing: grouped by letter.
-          if (q.trim())
-            return (
-              <View style={{ gap: space[2] }}>
-                <Label>{`${rows.length} ${rows.length === 1 ? "match" : "matches"}`}</Label>
-                <RowList bare still>
-                  {rows.slice(0, 60).map((r) => row(r))}
-                </RowList>
-              </View>
-            );
+          if (!found.length) return <QuietEmpty title="Nothing by that name" body="Try a shorter word, or the everyday word for it." action={{ label: "Clear the search", onPress: () => setQ("") }} testID="reference-empty" />;
+          if (searching) return null;
           const byId = (ids: string[]) => ids.map((id) => d.items.find((r) => r.slug === id)).filter((r): r is RefIndexItem => !!r && (kind === "all" || r.kind === kind));
           const pins = byId(pinned);
           const recents = byId(recent)
             .filter((r) => !pinned.includes(r.slug))
             .slice(0, 3);
+          if (!pins.length && !recents.length) return null;
           return (
             <View style={{ gap: space[5] }}>
               {pins.length ? (
@@ -144,37 +171,11 @@ export function ReferenceScreen() {
                   <RowList bare>{recents.map((r) => row(r, "recent"))}</RowList>
                 </Enter>
               ) : null}
-              <AToZ key={kind} rows={rows} row={(r) => row(r, "ref", kind === "all")} />
             </View>
           );
         }}
       </Loads>
     </Screen>
-  );
-}
-
-/** Browsing: every entry by letter, drawn a part at a time (the full list is long). */
-function AToZ({ rows, row }: { rows: RefIndexItem[]; row: (r: RefIndexItem) => React.ReactNode }) {
-  const sorted = React.useMemo(() => [...rows].sort((a, b) => a.label.localeCompare(b.label)), [rows]);
-  const shown = useProgressive(sorted.length);
-  const letters: { letter: string; items: RefIndexItem[] }[] = [];
-  for (const r of sorted.slice(0, shown)) {
-    const L = /[a-z]/i.test(r.letter) ? r.letter.toUpperCase() : "#";
-    const last = letters[letters.length - 1];
-    if (last && last.letter === L) last.items.push(r);
-    else letters.push({ letter: L, items: [r] });
-  }
-  return (
-    <>
-      {letters.map((g) => (
-        <View key={g.letter} style={{ gap: space[1] }}>
-          <Label>{g.letter}</Label>
-          <RowList bare still={sorted.length > 40}>
-            {g.items.map((r) => row(r))}
-          </RowList>
-        </View>
-      ))}
-    </>
   );
 }
 

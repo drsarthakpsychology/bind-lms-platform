@@ -11,11 +11,11 @@ import { go } from "@/api/prefetch";
 import { queueWrite } from "@/api/queued";
 import { keys, useNotifications } from "@/api/queries";
 import { api } from "@/auth";
-import { FieldCard, Jyo, QuietEmpty, Row, RowsSkeleton, Screen } from "@/ds";
+import { FieldCard, Jyo, Label, QuietEmpty, Row, RowsSkeleton, Screen, screenList } from "@/ds";
 import { MoreButton, useMorePages } from "@/ds/more";
 import { toast } from "@/ds/toast";
 import { Group, IconPatch, Load } from "@/screens/me/parts";
-import { space, type Area } from "@/theme";
+import { layout, space, useTheme, type Area } from "@/theme";
 
 /** "Today 12:40", "Yesterday", "12 Nov". */
 export function when(iso: string | null | undefined, now = Date.now()): string {
@@ -58,27 +58,56 @@ export function NotificationGroups({ items, now }: { items: NotificationRow[]; n
   );
 }
 
+/** One notification row. */
+function NotificationLine({ n }: { n: NotificationRow }) {
+  const k = KIND[n.type] ?? { icon: Bell, area: "me" as const };
+  return <Row testID={`notification-${n.id}`} unread={!n.readAt} title={n.title} meta={n.body} icon={<IconPatch icon={k.icon} area={k.area} size={36} />} trailing={when(n.createdAt)} chevron={false} onPress={() => go(`/notification/${encodeURIComponent(n.id)}`)} accessibilityLabel={`${n.readAt ? "" : "Unread. "}${n.title}. ${n.body}`} />;
+}
+
 export function NotificationRows({ items, title }: { items: NotificationRow[]; title?: string }) {
   return (
     <Group title={title}>
-      {items.map((n) => {
-        const k = KIND[n.type] ?? { icon: Bell, area: "me" as const };
-        return <Row key={n.id} testID={`notification-${n.id}`} unread={!n.readAt} title={n.title} meta={n.body} icon={<IconPatch icon={k.icon} area={k.area} size={36} />} trailing={when(n.createdAt)} chevron={false} onPress={() => go(`/notification/${encodeURIComponent(n.id)}`)} accessibilityLabel={`${n.readAt ? "" : "Unread. "}${n.title}. ${n.body}`} />;
-      })}
+      {items.map((n) => (
+        <NotificationLine key={n.id} n={n} />
+      ))}
     </Group>
   );
 }
 
-/** Every notification, 50 at a time, under the day headings; "Show older" brings the next 50 into them. */
-function AllNotifications({ first, now }: { first: NotificationList; now: number }) {
-  const m = useMorePages(first, async (cursor) => notificationListView(await api.get<unknown>("/notifications", { query: { limit: 50, cursor } })));
+/** A line of the virtualised list: a day heading, or a row on its group's stone (first and last round the stone's corners). */
+type Line = { k: "head"; key: string; title: string; first: boolean } | { k: "row"; key: string; n: NotificationRow; first: boolean; last: boolean };
+
+/** Today, This week and Earlier, flattened for the list. */
+export function notificationLines(items: NotificationRow[], now: number): Line[] {
+  const out: Line[] = [];
+  for (const g of ["Today", "This week", "Earlier"] as const) {
+    const rows = items.filter((n) => dayGroup(n.createdAt, now) === g);
+    if (!rows.length) continue;
+    out.push({ k: "head", key: `head-${g}`, title: g, first: !out.length });
+    rows.forEach((n, i) => out.push({ k: "row", key: n.id, n, first: i === 0, last: i === rows.length - 1 }));
+  }
+  return out;
+}
+
+function LineView({ x }: { x: Line }) {
+  const c = useTheme();
+  if (x.k === "head")
+    return (
+      <View style={{ paddingTop: x.first ? 0 : space[5], paddingBottom: space[2] }}>
+        <Label>{x.title}</Label>
+      </View>
+    );
+  // The same stone as Group: card colour, 26px corners, rows inset, hairlines between.
   return (
-    <View style={{ gap: space[5] }}>
-      <NotificationGroups items={m.items} now={now} />
-      <MoreButton more={m.more} busy={m.busy} error={m.error} onPress={() => void m.loadMore()} testID="notifications-more" />
+    <View style={{ backgroundColor: c.card, paddingHorizontal: space[4], paddingTop: x.first ? space[1] : 0, paddingBottom: x.last ? space[1] : 0, borderTopLeftRadius: x.first ? layout.radiusLg : 0, borderTopRightRadius: x.first ? layout.radiusLg : 0, borderBottomLeftRadius: x.last ? layout.radiusLg : 0, borderBottomRightRadius: x.last ? layout.radiusLg : 0 }}>
+      <View style={x.first ? null : { borderTopWidth: 1, borderColor: c.hairline }}>
+        <NotificationLine n={x.n} />
+      </View>
     </View>
   );
 }
+
+const NO_PAGE: NotificationList = { items: [], nextCursor: null, unread: 0 };
 
 /**
  * Notifications: newest first under Today, This week and Earlier; a dot and a
@@ -110,6 +139,28 @@ export function NotificationsScreen() {
   };
   const unread = q.data?.unread ?? 0;
   const [now] = React.useState(() => Date.now());
+  // Every notification, 50 at a time, under the day headings; "Show older" brings the next 50 into them.
+  const m = useMorePages(q.data ?? NO_PAGE, async (cursor) => notificationListView(await api.get<unknown>("/notifications", { query: { limit: 50, cursor } })));
+  const lines = React.useMemo(() => notificationLines(m.items, now), [m.items, now]);
+  const settings = (
+    <Group>
+      <Row testID="notifications-settings" title="Choose what you get" meta="Messages, doubt answers, badges, a daily reminder" icon={<IconPatch icon={SlidersHorizontal} area="me" size={36} />} onPress={() => router.push("/notification-settings")} />
+    </Group>
+  );
+  const has = !!q.data?.items.length;
+  // The rows are one virtualised list: only the rows on screen are drawn, however many pages are open.
+  const list = screenList<Line>({
+    data: has ? lines : [],
+    keyOf: (x) => x.key,
+    typeOf: (x) => x.k,
+    render: (x) => <LineView x={x} />,
+    after: (
+      <>
+        {has ? <MoreButton more={m.more} busy={m.busy} error={m.error} onPress={() => void m.loadMore()} testID="notifications-more" /> : null}
+        {settings}
+      </>
+    ),
+  });
   return (
     <Screen
       testID="notifications"
@@ -118,15 +169,15 @@ export function NotificationsScreen() {
       gap={space[5]}
       onRefresh={() => void q.refetch()}
       refreshing={q.isRefetching}
+      list={list}
       field={unread ? <FieldCard testID="notifications-unread" live title={`${unread} unread`} meta="Open one to read it" action={{ label: busy ? "Marking" : "Mark all read", onPress: () => void readAll(), testID: "read-all" }} /> : undefined}
     >
       <Stack.Screen options={{ title: "", headerRight: undefined }} />
-      <Load q={q} what="your notifications" skeleton={<RowsSkeleton rows={5} />}>
-        {(d) => (d.items.length ? <AllNotifications first={d} now={now} /> : <QuietEmpty testID="notifications-empty" title="Nothing new" body="Messages from the school and answers to your doubts show up here." art={<Jyo pose="resting" size={56} />} />)}
-      </Load>
-      <Group>
-        <Row testID="notifications-settings" title="Choose what you get" meta="Messages, doubt answers, badges, a daily reminder" icon={<IconPatch icon={SlidersHorizontal} area="me" size={36} />} onPress={() => router.push("/notification-settings")} />
-      </Group>
+      {has ? null : (
+        <Load q={q} what="your notifications" skeleton={<RowsSkeleton rows={5} />}>
+          {() => <QuietEmpty testID="notifications-empty" title="Nothing new" body="Messages from the school and answers to your doubts show up here." art={<Jyo pose="resting" size={56} />} />}
+        </Load>
+      )}
     </Screen>
   );
 }
