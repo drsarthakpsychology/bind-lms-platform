@@ -11,7 +11,7 @@ const links = (related: string[]) => ({ moduleId: "assessment", summaryId: "asse
 export const PSYCHOMETRIC_NOTES: Assessment[] = [
   {
     id: "assess-psy-reliability",
-    type: "assessment",
+    type: "methods",
     title: "Reliability: kinds and numbers",
     aka: ["Test-retest", "Parallel forms", "Split-half", "Spearman-Brown", "Cronbach's alpha", "KR-20", "Cohen's kappa", "Inter-rater reliability"],
     topic: "assessment",
@@ -66,7 +66,7 @@ export const PSYCHOMETRIC_NOTES: Assessment[] = [
   },
   {
     id: "assess-psy-validity",
-    type: "assessment",
+    type: "methods",
     title: "Validity: kinds of evidence",
     aka: ["Content validity", "Criterion validity", "Concurrent validity", "Predictive validity", "Construct validity", "Convergent validity", "Discriminant validity", "MTMM"],
     topic: "assessment",
@@ -111,7 +111,7 @@ export const PSYCHOMETRIC_NOTES: Assessment[] = [
   },
   {
     id: "assess-psy-sem-norms",
-    type: "assessment",
+    type: "methods",
     title: "Norms and the standard error of measurement",
     aka: ["SEM", "Standard error of measurement", "Confidence band", "True score", "Norm group", "Percentile rank", "Local norms"],
     topic: "assessment",
@@ -141,7 +141,7 @@ export const PSYCHOMETRIC_NOTES: Assessment[] = [
   },
   {
     id: "assess-psy-item-analysis",
-    type: "assessment",
+    type: "methods",
     title: "Item analysis",
     aka: ["Item difficulty", "Difficulty index", "Discrimination index", "Distractor analysis", "Item-total correlation", "Item response theory"],
     topic: "assessment",
@@ -183,7 +183,7 @@ export const PSYCHOMETRIC_NOTES: Assessment[] = [
   },
   {
     id: "assess-psy-construction",
-    type: "assessment",
+    type: "methods",
     title: "Building and adapting a test",
     aka: ["Test construction", "Blueprint", "Content validity ratio", "Pilot study", "Translation", "Back translation", "Test adaptation"],
     topic: "assessment",
@@ -212,7 +212,7 @@ export const PSYCHOMETRIC_NOTES: Assessment[] = [
   },
   {
     id: "assess-psy-personality-tests",
-    type: "assessment",
+    type: "methods",
     title: "Personality tests in use in India",
     aka: ["MMPI-2", "16PF", "EPQ-R", "NEO-FFI", "Big Five", "Objective personality tests", "Validity scales"],
     topic: "assessment",
@@ -254,7 +254,7 @@ export const PSYCHOMETRIC_NOTES: Assessment[] = [
   },
   {
     id: "assess-psy-fairness",
-    type: "assessment",
+    type: "methods",
     title: "Cultural fairness in testing",
     aka: ["Test bias", "Culture-fair tests", "Differential item functioning", "DIF", "Measurement invariance", "Culture-free"],
     topic: "assessment",
@@ -299,7 +299,7 @@ export const PSYCHOMETRIC_NOTES: Assessment[] = [
   },
   {
     id: "assess-psy-reporting",
-    type: "assessment",
+    type: "methods",
     title: "Explaining scores to clients and families",
     aka: ["Feedback session", "Test feedback", "Reporting scores", "Percentile in plain words", "Communicating results"],
     topic: "assessment",

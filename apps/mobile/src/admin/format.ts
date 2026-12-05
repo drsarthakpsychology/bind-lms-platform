@@ -148,9 +148,31 @@ export function minutes(m: number): string {
   return r ? `${h} h ${r} min` : `${h} h`;
 }
 
-/** A WhatsApp link for an Indian mobile number. */
+/** The WhatsApp form of a number: 10 digits is Indian (91 added); 11 to 15 digits already has a country code. Same rule as the website. */
+export function waNumber(mobile: string | null | undefined): string | null {
+  const d = String(mobile ?? "").replace(/\D/g, "").replace(/^0+/, "");
+  if (d.length === 10) return `91${d}`;
+  if (d.length >= 11 && d.length <= 15) return d;
+  return null;
+}
+
+/** A WhatsApp link for a mobile number, Indian or with a country code. */
 export function whatsapp(mobile: string): string {
-  return `https://wa.me/91${mobile.replace(/\D/g, "").slice(-10)}`;
+  const n = waNumber(mobile);
+  return n ? `https://wa.me/${n}` : `https://wa.me/${mobile.replace(/\D/g, "")}`;
+}
+
+/** How to show a number: "+91 98765 43210" for an Indian one, "+971586953353" with its own country code. */
+export function mobileDisplay(mobile: string | null | undefined): string | null {
+  const n = waNumber(mobile);
+  if (!n) return null;
+  return n.length === 12 && n.startsWith("91") ? `+91 ${n.slice(2)}` : `+${n}`;
+}
+
+/** A tap-to-call link for the same number. */
+export function callLink(mobile: string): string {
+  const n = waNumber(mobile);
+  return `tel:+${n ?? mobile.replace(/\D/g, "")}`;
 }
 
 /** Group the Needs a look students by flag, in a fixed order, biggest worries first. */

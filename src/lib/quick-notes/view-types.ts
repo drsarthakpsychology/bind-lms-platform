@@ -8,7 +8,7 @@
  *   GET /api/app/v1/study/quick-notes/{id}        QuickNoteView
  */
 
-export type QuickType = "criteria" | "summary" | "differential" | "distinction" | "theory" | "therapy" | "pharm" | "assessment" | "term" | "exam";
+export type QuickType = "criteria" | "summary" | "differential" | "distinction" | "theory" | "therapy" | "pharm" | "assessment" | "methods" | "term" | "exam";
 
 /** Where a link goes in the app. Same shape as the app's AppTarget, so the app can open it directly. */
 export type QuickTarget =

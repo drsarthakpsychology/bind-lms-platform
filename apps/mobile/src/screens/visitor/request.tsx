@@ -22,11 +22,19 @@ const STATUS: { id: Status; name: string }[] = [
   { id: "other", name: "Other" },
 ];
 
+/** 10 digits starting 6-9 is an Indian mobile; 11 to 15 digits is a number with its country code (same rule as the server). */
+function validMobile(raw: string): boolean {
+  const digits = raw.replace(/\D/g, "").replace(/^0+/, "");
+  if (digits.length === 12 && digits.startsWith("91")) return /^[6-9]\d{9}$/.test(digits.slice(2));
+  if (digits.length === 10) return /^[6-9]\d{9}$/.test(digits);
+  return digits.length >= 11 && digits.length <= 15;
+}
+
 export function validateRequest(v: { name: string; email: string; phone: string; agreed: boolean }): Partial<Record<"name" | "email" | "phone" | "agreed", string>> {
   const e: Partial<Record<"name" | "email" | "phone" | "agreed", string>> = {};
   if (v.name.trim().length < 2) e.name = "Enter your name.";
   if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) e.email = "Enter a valid email address.";
-  if (v.phone.trim() && !/^[6-9]\d{9}$/.test(v.phone.replace(/[\s-]/g, "").replace(/^\+?91/, ""))) e.phone = "Enter a 10-digit mobile number, or leave it empty.";
+  if (v.phone.trim() && !validMobile(v.phone)) e.phone = "Enter a 10-digit mobile number, or add your country code if you are outside India. You can also leave it empty.";
   if (!v.agreed) e.agreed = "Tick the box to carry on.";
   return e;
 }

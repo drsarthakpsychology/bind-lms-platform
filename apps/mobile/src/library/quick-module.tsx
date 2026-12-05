@@ -6,7 +6,7 @@ import { Label } from "@/ds";
 import { Group, Tile } from "@/screens/learn/parts";
 import { quickForModule, useQuickLibrary } from "./quick-notes";
 
-const TAG: Record<string, string> = { criteria: "Criteria", distinction: "Compare", differential: "Differential", pharm: "Medicines", therapy: "Therapy", theory: "Theory", assessment: "Assessment" };
+const TAG: Record<string, string> = { criteria: "Criteria", distinction: "Compare", differential: "Differential", pharm: "Medicines", therapy: "Therapy", theory: "Theory", assessment: "Assessment", methods: "Methods" };
 
 /** A study module's Quick Notes: each note links back here, so the module links to them too. Nothing while loading or when there are none. */
 export function ModuleQuickNotes({ moduleId }: { moduleId: string }) {

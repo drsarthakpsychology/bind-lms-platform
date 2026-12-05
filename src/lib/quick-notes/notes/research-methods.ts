@@ -13,7 +13,7 @@ const links = (related: string[]) => ({ moduleId: "research-methods", related })
 export const RESEARCH_NOTES: Assessment[] = [
   {
     id: "assess-rm-variables",
-    type: "assessment",
+    type: "methods",
     title: "Variables and hypotheses",
     aka: ["IV and DV", "Independent variable", "Dependent variable", "Confounding variable", "Operational definition", "Moderator and mediator"],
     topic: "basics",
@@ -61,7 +61,7 @@ export const RESEARCH_NOTES: Assessment[] = [
   },
   {
     id: "assess-rm-sampling",
-    type: "assessment",
+    type: "methods",
     title: "Sampling: who gets into the study",
     aka: ["Probability sampling", "Random sampling", "Stratified sampling", "Cluster sampling", "Snowball sampling", "Purposive sampling"],
     topic: "basics",
@@ -108,7 +108,7 @@ export const RESEARCH_NOTES: Assessment[] = [
   },
   {
     id: "assess-rm-designs",
-    type: "assessment",
+    type: "methods",
     title: "Research designs: experimental, quasi and non-experimental",
     aka: ["True experiment", "Quasi-experiment", "Correlational design", "Between subjects", "Within subjects", "Solomon four-group", "Factorial design"],
     topic: "basics",
@@ -165,7 +165,7 @@ export const RESEARCH_NOTES: Assessment[] = [
   },
   {
     id: "assess-rm-validity",
-    type: "assessment",
+    type: "methods",
     title: "Threats to validity",
     aka: ["Internal validity", "External validity", "Campbell and Stanley", "Regression to the mean", "Hawthorne effect", "Attrition"],
     topic: "basics",
@@ -212,7 +212,7 @@ export const RESEARCH_NOTES: Assessment[] = [
   },
   {
     id: "assess-rm-single-case",
-    type: "assessment",
+    type: "methods",
     title: "Single-case designs",
     aka: ["Single subject design", "N of 1", "AB design", "ABAB", "Reversal design", "Multiple baseline", "Changing criterion"],
     topic: "basics",
@@ -256,7 +256,7 @@ export const RESEARCH_NOTES: Assessment[] = [
   },
   {
     id: "assess-rm-qualitative",
-    type: "assessment",
+    type: "methods",
     title: "Qualitative methods",
     aka: ["Thematic analysis", "IPA", "Interpretative phenomenological analysis", "Grounded theory", "Narrative analysis", "Focus group", "Trustworthiness"],
     topic: "basics",
@@ -313,7 +313,7 @@ export const RESEARCH_NOTES: Assessment[] = [
   },
   {
     id: "assess-rm-ethics-india",
-    type: "assessment",
+    type: "methods",
     title: "Research ethics in India",
     aka: ["ICMR guidelines", "Ethics committee", "Institutional ethics committee", "Informed consent", "Assent", "CTRI", "Debriefing"],
     topic: "law",

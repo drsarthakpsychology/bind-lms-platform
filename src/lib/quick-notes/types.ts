@@ -8,7 +8,7 @@
  * that the website and the phone both draw), so the two never drift.
  */
 
-export type NoteType = "criteria" | "summary" | "differential" | "distinction" | "theory" | "therapy" | "pharm" | "assessment" | "term" | "exam";
+export type NoteType = "criteria" | "summary" | "differential" | "distinction" | "theory" | "therapy" | "pharm" | "assessment" | "methods" | "term" | "exam";
 
 export type Topic = "mood" | "anxiety" | "psychosis" | "trauma" | "child" | "personality" | "substance" | "eating" | "older" | "body" | "medicines" | "therapy" | "assessment" | "theory" | "basics" | "law";
 
@@ -145,8 +145,9 @@ export type PharmPoint = Base & {
 };
 
 // 8. Assessment concept or tool
+// Statistics, psychometrics and research methods notes use this same shape but are shown as "Methods".
 export type Assessment = Base & {
-  type: "assessment";
+  type: "assessment" | "methods";
   measures: string;
   /** The label for `measures` in the top strip, when "Measures" does not fit (guides, law, scripts). */
   measuresLabel?: string;
@@ -173,6 +174,7 @@ export const TYPE_LABEL: Record<NoteType, string> = {
   therapy: "Therapy",
   pharm: "Medicines",
   assessment: "Assessment",
+  methods: "Methods",
   term: "Word",
   exam: "Exam points",
 };
@@ -201,5 +203,5 @@ export const CRITERIA_SOURCE_LINE = "Study summary in our own words, based on DS
 export const FOR_LEARNING_LINE = "For learning. Real treatment is decided by the treating clinician.";
 
 /** Typed note ids start with their type's word, so an old summary id can never clash with one. */
-export const ID_PREFIX: Partial<Record<NoteType, string>> = { criteria: "criteria-", differential: "diff-", distinction: "compare-", theory: "theory-", therapy: "therapy-", pharm: "pharm-", assessment: "assess-", exam: "exam-" };
-export const QUICK_ID = /^(criteria|diff|compare|theory|therapy|pharm|assess|exam)-[a-z0-9-]+$/;
+export const ID_PREFIX: Partial<Record<NoteType, string>> = { criteria: "criteria-", differential: "diff-", distinction: "compare-", theory: "theory-", therapy: "therapy-", pharm: "pharm-", assessment: "assess-", methods: "methods-", exam: "exam-" };
+export const QUICK_ID = /^(criteria|diff|compare|theory|therapy|pharm|assess|methods|exam)-[a-z0-9-]+$/;

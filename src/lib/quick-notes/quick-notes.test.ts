@@ -21,10 +21,22 @@ describe("Quick Notes data", () => {
     expect(new Set(QUICK_NOTES.map((n) => n.id)).size).toBe(QUICK_NOTES.length);
     for (const n of QUICK_NOTES) {
       expect(QUICK_ID.test(n.id), n.id).toBe(true);
-      expect(n.id.startsWith(n.type === "distinction" ? "compare-" : n.type === "differential" ? "diff-" : n.type === "assessment" ? "assess-" : `${n.type}-`), n.id).toBe(true);
+      expect(n.id.startsWith(n.type === "distinction" ? "compare-" : n.type === "differential" ? "diff-" : n.type === "assessment" || n.type === "methods" ? "assess-" : `${n.type}-`), n.id).toBe(true);
     }
     // Old summary ids never look like typed ids, so one address can open either.
     for (const n of NOTES) expect(QUICK_ID.test(n.id), n.id).toBe(false);
+  });
+
+  it("statistics, psychometrics and research methods notes are typed Methods, ids unchanged", () => {
+    const methods = QUICK_NOTES.filter((n) => n.type === "methods");
+    expect(methods.length).toBeGreaterThanOrEqual(26);
+    for (const n of methods) {
+      expect(quickNoteView(n).typeLabel).toBe("Methods");
+    }
+    expect(quickNoteById("assess-stats-levels")?.type).toBe("methods");
+    const lib = quickLibrary();
+    expect(lib.types.find((t) => t.id === "methods")?.label).toBe("Methods");
+    expect(lib.items.find((i) => i.key === "assess-stats-levels")?.type).toBe("methods");
   });
 
   it("every one of the first 40 has bedside depth: an extra section and a worked example", () => {
