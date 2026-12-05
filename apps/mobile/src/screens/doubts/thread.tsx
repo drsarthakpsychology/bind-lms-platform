@@ -108,14 +108,17 @@ function Reply({ r, thread, onThread }: { r: DoubtReply; thread: DoubtThread; on
 function Compose({ value, onChange, busy, onSend }: { value: string; onChange: (s: string) => void; busy: boolean; onSend: () => void }) {
   const c = useTheme();
   const offline = useOffline();
-  const can = !!value.trim() && !busy && !offline;
+  // Offline it looks waiting but still takes a press: the phone's idea of "offline" can lag behind a
+  // connection that is back, and the send itself says when there really is no internet.
+  const can = !!value.trim() && !busy;
+  const lit = can && !offline;
   return (
     <View style={{ gap: space[1] }}>
       <View style={{ flexDirection: "row", alignItems: "flex-end", gap: space[2] }}>
         <View style={{ flex: 1, minHeight: 48, maxHeight: 132, borderRadius: 24, backgroundColor: c.card, paddingHorizontal: space[4], justifyContent: "center" }}>
           <TextInput testID="reply-text" accessibilityLabel="Your answer" value={value} onChangeText={onChange} multiline maxLength={10000} placeholder="Write an answer" placeholderTextColor={c.faint} selectionColor={c.accent} cursorColor={c.link} keyboardAppearance={c.dark ? "dark" : "light"} maxFontSizeMultiplier={1.4} style={[type.body, { color: c.ink, paddingVertical: space[3] }, { outlineStyle: "none" } as object]} />
         </View>
-        <Press testID="reply-send" accessibilityRole="button" accessibilityLabel={offline ? "Post answer. Waiting for the internet" : "Post answer"} accessibilityState={{ disabled: !can, busy }} disabled={!can} onPress={onSend} squish scale={0.9} innerStyle={{ width: 48, height: 48, borderRadius: 24, backgroundColor: c.lime, alignItems: "center", justifyContent: "center", opacity: can || busy ? 1 : 0.45 }}>
+        <Press testID="reply-send" accessibilityRole="button" accessibilityLabel={offline ? "Post answer. Waiting for the internet" : "Post answer"} accessibilityState={{ disabled: !can, busy }} disabled={!can} onPress={onSend} squish scale={0.9} innerStyle={{ width: 48, height: 48, borderRadius: 24, backgroundColor: c.lime, alignItems: "center", justifyContent: "center", opacity: lit || busy ? 1 : 0.45 }}>
           {busy ? <Flame size={22} /> : <ArrowUp size={22} color={c.onLime} strokeWidth={2.6} />}
         </Press>
       </View>
