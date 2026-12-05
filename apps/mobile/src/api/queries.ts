@@ -220,8 +220,6 @@ export function createCachePersister(storage: Storage, key: string, every = SAVE
 export const persister = createCachePersister(AsyncStorage, "vibha.cache.v1");
 /** Keys that must never be written to the phone's cache. */
 const NEVER_PERSIST = new Set(["stream", "checkpoint", "config", "game", "prepSet", "setup"]);
-/** Also not written: the medicine library (large, and loaded again in the background when needed). */
-const isMedicines = (key: readonly unknown[]) => key[0] === "library" && key[1] === "medicines";
 export const persistOptions = {
   persister,
   maxAge: 7 * DAY,
@@ -229,7 +227,7 @@ export const persistOptions = {
   // (the version stays 1.0.0 across many uploads, so the build number is part of it).
   buster: `c3-${config.appVersion}-${config.appBuild}`,
   dehydrateOptions: {
-    shouldDehydrateQuery: (q: { queryKey: readonly unknown[]; state: { status: string } }) => q.state.status === "success" && !NEVER_PERSIST.has(String(q.queryKey[0])) && !isMedicines(q.queryKey),
+    shouldDehydrateQuery: (q: { queryKey: readonly unknown[]; state: { status: string } }) => q.state.status === "success" && !NEVER_PERSIST.has(String(q.queryKey[0])),
     // Queued writes still waiting for the internet are kept on the phone and sent after a restart.
     shouldDehydrateMutation: (m: { options: { mutationKey?: readonly unknown[] }; state: { isPaused: boolean } }) => m.state.isPaused && m.options.mutationKey?.[0] === "write",
   },
@@ -356,7 +354,9 @@ export const qo = {
       queryKey: keys.checkpoint(m, n),
       queryFn: () => api.get<C.CheckpointContent>(`/study/modules/${enc(m)}/checkpoints/${n}`),
       enabled: m.length > 0 && Number.isFinite(n),
-      staleTime: CHECKPOINT_KEEP_MS,
+      // Never stale while open, so a load-ahead cannot swap questions under a sitting;
+      // gcTime still drops an unused copy after a few minutes.
+      staleTime: Infinity,
       gcTime: CHECKPOINT_KEEP_MS,
       refetchOnMount: false,
       refetchOnWindowFocus: false,

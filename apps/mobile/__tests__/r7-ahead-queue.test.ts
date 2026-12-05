@@ -112,7 +112,7 @@ describe("checkpoint and test questions load ahead", () => {
 
   it("checkpoint questions stay in memory a few minutes, are never saved to the phone and never refresh under a quiz", () => {
     const o = Q.qo.checkpoint("m02", 2);
-    expect(o.staleTime).toBe(Q.CHECKPOINT_KEEP_MS);
+    expect(o.staleTime).toBe(Infinity);
     expect(o.gcTime).toBe(Q.CHECKPOINT_KEEP_MS);
     expect(Q.CHECKPOINT_KEEP_MS).toBeLessThanOrEqual(10 * 60_000);
     expect(o.refetchOnMount).toBe(false);
