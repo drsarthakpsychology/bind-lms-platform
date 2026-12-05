@@ -37,6 +37,7 @@ import { ETHICS_LAW_L01 } from "./ethics-law-l01";
 import { ETHICS_LAW_L02 } from "./ethics-law-l02";
 import { ETHICS_LAW_L03 } from "./ethics-law-l03";
 import { ETHICS_LAW_L04 } from "./ethics-law-l04";
+import { HEALTH_L01 } from "./health-l01";
 import { HISTORY_SYSTEMS_L01 } from "./history-systems-l01";
 import { HISTORY_SYSTEMS_L02 } from "./history-systems-l02";
 import { HISTORY_SYSTEMS_L03 } from "./history-systems-l03";
@@ -48,6 +49,7 @@ import { LEARNING_MOTIVATION_EMOTION_L02 } from "./learning-motivation-emotion-l
 import { LEARNING_MOTIVATION_EMOTION_L03 } from "./learning-motivation-emotion-l03";
 import { LEARNING_MOTIVATION_EMOTION_L04 } from "./learning-motivation-emotion-l04";
 import { LEARNING_MOTIVATION_EMOTION_L05 } from "./learning-motivation-emotion-l05";
+import { ORGANISATIONAL_L01 } from "./organisational-l01";
 import { PERCEPTION_ATTENTION_L01 } from "./perception-attention-l01";
 import { PERCEPTION_ATTENTION_L02 } from "./perception-attention-l02";
 import { PERCEPTION_ATTENTION_L03 } from "./perception-attention-l03";
@@ -57,6 +59,7 @@ import { PERSONALITY_THEORIES_L01 } from "./personality-theories-l01";
 import { PERSONALITY_THEORIES_L02 } from "./personality-theories-l02";
 import { PERSONALITY_THEORIES_L03 } from "./personality-theories-l03";
 import { PERSONALITY_THEORIES_L04 } from "./personality-theories-l04";
+import { POSITIVE_L01 } from "./positive-l01";
 import { PSYCHOMETRICS_ASSESSMENT_L01 } from "./psychometrics-assessment-l01";
 import { PSYCHOMETRICS_ASSESSMENT_L02 } from "./psychometrics-assessment-l02";
 import { PSYCHOMETRICS_ASSESSMENT_L03 } from "./psychometrics-assessment-l03";
@@ -92,6 +95,7 @@ import { STATISTICS_L02 } from "./statistics-l02";
 import { STATISTICS_L03 } from "./statistics-l03";
 import { STATISTICS_L04 } from "./statistics-l04";
 import { STATISTICS_L05 } from "./statistics-l05";
+import { UGC_PAPER1_L01 } from "./ugc-paper1-l01";
 
 /** Every hand-written long answer. Writers add part files and spread them in here. */
 export const LONG_QA: LongQA[] = [
@@ -133,6 +137,7 @@ export const LONG_QA: LongQA[] = [
   ...ETHICS_LAW_L02,
   ...ETHICS_LAW_L03,
   ...ETHICS_LAW_L04,
+  ...HEALTH_L01,
   ...HISTORY_SYSTEMS_L01,
   ...HISTORY_SYSTEMS_L02,
   ...HISTORY_SYSTEMS_L03,
@@ -144,6 +149,7 @@ export const LONG_QA: LongQA[] = [
   ...LEARNING_MOTIVATION_EMOTION_L03,
   ...LEARNING_MOTIVATION_EMOTION_L04,
   ...LEARNING_MOTIVATION_EMOTION_L05,
+  ...ORGANISATIONAL_L01,
   ...PERCEPTION_ATTENTION_L01,
   ...PERCEPTION_ATTENTION_L02,
   ...PERCEPTION_ATTENTION_L03,
@@ -153,6 +159,7 @@ export const LONG_QA: LongQA[] = [
   ...PERSONALITY_THEORIES_L02,
   ...PERSONALITY_THEORIES_L03,
   ...PERSONALITY_THEORIES_L04,
+  ...POSITIVE_L01,
   ...PSYCHOMETRICS_ASSESSMENT_L01,
   ...PSYCHOMETRICS_ASSESSMENT_L02,
   ...PSYCHOMETRICS_ASSESSMENT_L03,
@@ -188,4 +195,5 @@ export const LONG_QA: LongQA[] = [
   ...STATISTICS_L03,
   ...STATISTICS_L04,
   ...STATISTICS_L05,
+  ...UGC_PAPER1_L01,
 ];

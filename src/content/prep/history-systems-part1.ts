@@ -67,16 +67,16 @@ export const QUESTIONS: PrepQuestion[] = [
     exams: [N, M, S],
     difficulty: 3,
     type: "mcq",
-    stem: "Johannes Müller's doctrine of specific nerve energies states that:",
+    stem: "Johannes Müller noted that pressing on a closed eye makes a person see flashes of light. Historically, his doctrine of specific nerve energies mattered most because it:",
     options: [
-      "All nerves carry the same kind of energy and produce the same sensation",
-      "Sensation depends on which nerve is stimulated, not on what stimulates it",
-      "Nerve impulses travel instantly, so sensation and stimulus are simultaneous",
-      "Each part of the skull reflects a mental faculty",
+      "Showed that the mind can be studied only through trained introspection",
+      "Encouraged the search for where functions sit in the nervous system",
+      "Proved that nerve impulses travel instantly from sense organ to brain",
+      "Supported Gall's claim that bumps on the skull reveal mental faculties",
     ],
     answer: 1,
     explanation:
-      "Pressing on the closed eye produces flashes of light, because whatever stimulates the optic nerve is experienced as light. Müller concluded that we are aware of the state of our nerves, not of the world directly. This idea encouraged the search for localisation of function in the brain. The claim that all nerves carry the same energy and give the same sensation is the opposite of his doctrine. Helmholtz later measured nerve conduction speed, showing it is not instantaneous. The skull-faculty idea is Gall's phrenology.",
+      "Müller argued that whatever excites the optic nerve is felt as light, so we know the state of our nerves, not the world directly. If the kind of sensation depends on the nerve, it becomes natural to ask which nerves and brain regions serve which functions, and this pushed physiology toward localisation of function and paved the way for experimental psychology. It said nothing about introspection being the only method. Helmholtz, his student, later measured nerve conduction speed and showed it is not instantaneous. Skull bumps and faculties belong to Gall's phrenology, which Müller's physiology did not support.",
     ref: "Hergenhahn, ch. 8; Boring 1950",
   }),
   h({
