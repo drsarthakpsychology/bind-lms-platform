@@ -37,10 +37,10 @@ export function LessonTabs({
     { id: "watch", label: "Watch" },
   ];
   if (hasMaterials) {
-    tabs.push({ id: "materials", label: <span className="inline-flex items-center gap-1.5"><Paperclip className="size-3.5" aria-hidden />Materials</span> });
+    tabs.push({ id: "materials", label: <span className="inline-flex items-center gap-1.5"><Paperclip className="size-3.5 max-sm:hidden" aria-hidden />Materials</span> });
   }
   if (hasAssignment) {
-    tabs.push({ id: "assignment", label: <span className="inline-flex items-center gap-1.5"><FileText className="size-3.5" aria-hidden />Assignment</span> });
+    tabs.push({ id: "assignment", label: <span className="inline-flex items-center gap-1.5"><FileText className="size-3.5 max-sm:hidden" aria-hidden />Assignment</span> });
   }
 
   if (tabs.length <= 1) {
@@ -69,7 +69,7 @@ export function LessonTabs({
             href={hrefFor(t.id)}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "relative inline-flex h-11 items-center justify-center gap-1.5 px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 lg:h-9",
+              "relative inline-flex h-11 flex-auto items-center justify-center gap-1.5 px-2 text-sm sm:flex-none sm:px-3 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 lg:h-9",
               isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
             )}
           >

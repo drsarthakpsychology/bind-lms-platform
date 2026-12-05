@@ -214,31 +214,35 @@ export function WaitlistForm() {
       {/* Terms acceptance: required and unticked. The browser blocks submit
           until it's checked, and the server action re-validates before saving
           the acceptance time and policy version with the request. */}
-      <label className="flex cursor-pointer items-start gap-3 rounded-md border-2 border-foreground/15 bg-background p-3 text-small leading-relaxed text-foreground has-[:checked]:border-foreground">
-        <input
-          type="checkbox"
-          name="policyAccepted"
-          value="true"
-          required
-          aria-required="true"
-          className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[var(--brand)]"
-        />
-        <span>
-          I accept the{" "}
-          <a href="/policies/terms" target="_blank" rel="noopener noreferrer" className={linkCls}>
+      <div className="rounded-md border-2 border-foreground/15 bg-background has-[:checked]:border-foreground">
+        <label className="flex min-h-11 cursor-pointer items-start gap-3 p-3 pb-1 text-small leading-relaxed text-foreground">
+          <input
+            type="checkbox"
+            name="policyAccepted"
+            value="true"
+            required
+            aria-required="true"
+            aria-describedby="policy-links"
+            className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[var(--brand)]"
+          />
+          <span>
+            I accept the Terms, the Refund and Cancellation Policy and the Privacy Policy, and I understand fees are non-refundable.
+          </span>
+        </label>
+        {/* The links sit outside the tick box, so a tap on one never ticks or unticks it. */}
+        <p id="policy-links" className="flex flex-wrap gap-x-4 px-3 pb-1 pl-11 text-small">
+          <span className="sr-only">Read them: </span>
+          <a href="/policies/terms" target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 min-w-11 items-center ${linkCls}`}>
             Terms
           </a>
-          ,{" "}
-          <a href="/policies/refund" target="_blank" rel="noopener noreferrer" className={linkCls}>
+          <a href="/policies/refund" target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center ${linkCls}`}>
             Refund and Cancellation Policy
-          </a>{" "}
-          and{" "}
-          <a href="/policies/privacy" target="_blank" rel="noopener noreferrer" className={linkCls}>
+          </a>
+          <a href="/policies/privacy" target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center ${linkCls}`}>
             Privacy Policy
           </a>
-          , and I understand fees are non-refundable.
-        </span>
-      </label>
+        </p>
+      </div>
 
       {/* Honeypot: hidden from humans, bots fill it. */}
       <input

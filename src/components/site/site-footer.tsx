@@ -28,26 +28,26 @@ export function SiteFooter() {
     <footer className="relative border-t-2 border-foreground bg-surface-2 print:hidden">
       <div className="rail flex flex-col gap-6 py-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <Link href="/go/home" aria-label="VIBHA home"><VibhaWordmark size={32} /></Link>
+          <Link href="/go/home" aria-label="VIBHA home" className="inline-flex min-h-11 min-w-11 items-center self-start"><VibhaWordmark size={32} /></Link>
           <nav
-            className="flex flex-wrap items-center gap-x-5 gap-y-1 text-caption text-muted-foreground"
+            className="flex flex-wrap items-center gap-x-5 text-caption text-muted-foreground"
             aria-label="Footer"
           >
             <Link
               href="/"
-              className="inline-flex min-h-8 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground"
+              className="inline-flex min-h-11 min-w-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground"
             >
               Homepage
             </Link>
             <Link
               href="/login"
-              className="inline-flex min-h-8 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground"
+              className="inline-flex min-h-11 min-w-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground"
             >
               Login
             </Link>
             <Link
               href="/waitlist"
-              className="inline-flex min-h-8 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground"
+              className="inline-flex min-h-11 min-w-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground"
             >
               Request an invitation
             </Link>
@@ -60,12 +60,12 @@ export function SiteFooter() {
         <div className="border-t border-foreground/15 pt-5">
           <p className="text-eyebrow text-link">Legal</p>
           <nav aria-label="Legal" className="mt-3">
-            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            <ul className="flex flex-wrap gap-x-6">
               {LEGAL_LINKS.map((l) => (
                 <li key={l.href}>
                   <Link
                     href={l.href}
-                    className="inline-flex min-h-8 items-center text-caption text-muted-foreground transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-link"
+                    className="inline-flex min-h-11 min-w-11 items-center text-caption text-muted-foreground transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-link"
                   >
                     {l.label}
                   </Link>

@@ -1065,7 +1065,8 @@ html[data-cvd="on"] .bg-destructive {
 /* Small uppercase label — pixel type, same voice as the homepage tags. */
 @utility text-eyebrow {
   font-family: var(--font-pixel-digits), var(--font-pixel), var(--font-geist-mono), monospace;
-  font-size: 0.66rem;
+  /* 12px floor: the pixel face below this is hard to read on a phone. */
+  font-size: 0.75rem;
   font-weight: 400;
   line-height: 1.35;
   letter-spacing: 0.04em;

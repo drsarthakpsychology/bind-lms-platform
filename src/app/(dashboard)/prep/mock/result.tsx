@@ -87,7 +87,7 @@ export function MockResult({ view }: { view: MockResultView }) {
           </p>
         )}
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Clock className="size-4" aria-hidden /> {clock(view.totalMs)} on the paper{answered ? `, about ${Math.round(view.totalMs / 1000 / Math.max(1, view.rows.length))} s a question` : ""}.
+          <Clock className="size-4" aria-hidden /> {clock(view.totalMs)} on the paper{answered ? `, about ${clock(view.totalMs / Math.max(1, view.rows.length))} a question` : ""}.
         </p>
         {view.late ? (
           <p className="flex items-center gap-2 text-sm font-semibold">
@@ -225,8 +225,8 @@ function ReviewItem({ row, n }: { row: ReviewRow; n: number }) {
             <Flag className="size-3.5" aria-hidden /> Marked
           </span>
         ) : null}
-        <span className="min-w-0 flex-1 truncate text-sm">{row.q.stem}</span>
-        {row.ms !== null ? <span className="font-mono text-xs text-muted-foreground">{clock(row.ms)}</span> : null}
+        <span className="order-last line-clamp-2 min-w-0 basis-full text-sm sm:order-none sm:flex-1 sm:basis-0" title={row.q.stem}>{row.q.stem}</span>
+        {row.ms !== null ? <span className="ml-auto font-mono text-xs text-muted-foreground sm:ml-0">{clock(row.ms)}</span> : null}
       </summary>
       <div className="space-y-3 border-t-2 border-foreground p-3">
         <QuestionBody q={row.q} />
