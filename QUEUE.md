@@ -1299,9 +1299,10 @@ UNTOUCHED. Preserve VIBHA identity; desktop must not regress.
   memory from unnecessary personal data and provide appropriate retention and
   deletion controls
 
-- [ ] T210  Longitudinal learning engine — connect lessons, assessments,
+- [x] T210  Longitudinal learning engine — connect lessons, assessments,
   practice, patient simulations, debriefs, and mistakes into one learning
   profile rather than treating every activity as an isolated event
+  Evidence (2026-12-05): src/lib/progress/strengths.ts joins skill_state, learn_progress and computeLearningProfile (src/lib/practice/learning-profile.ts, built from sim_scores) into one profile shown on /progress.
 
 - [x] T211  Learning signal extraction — after each activity identify useful
   learning signals such as concepts understood, concepts missed, reasoning
@@ -1462,18 +1463,20 @@ UNTOUCHED. Preserve VIBHA identity; desktop must not regress.
   "best model for realtime voice"; use appropriate models for each mode while
   maintaining one shared conversation state
 
-- [ ] T248  AI cost controls — implement server-side limits, token/audio
+- [x] T248  AI cost controls — implement server-side limits, token/audio
   accounting, session limits, timeout handling, and abuse protection without
   exposing technical cost information to students
+  Evidence (2026-12-05): src/lib/ai/guards.ts (kill switch, daily and session caps, no-train provider check); src/lib/ai/client.ts (20 s AbortSignal timeout, tokens logged per call to ai_usage_log).
 
 - [ ] T249  AI latency instrumentation — internally measure time to first
   response, time to first audio, turn latency, interruption latency, provider
   failures, and reconnects to identify why the experience feels slow
 
-- [ ] T250  AI observability dashboard — provide technical AI diagnostics only
+- [x] T250  AI observability dashboard — provide technical AI diagnostics only
   in an appropriate internal/admin operational area; keep provider logs,
   latency numbers, token counts, request IDs, and infrastructure information
   away from normal student screens
+  Evidence (2026-12-05): src/app/(dashboard)/admin/infra/page.tsx is admin-only (requireAdmin) and holds provider latency, token and failure numbers; student screens show none.
 
 - [ ] T251  Admin AI test console — create a small internal test tool that lets
   authorised admins/developers start a patient session and verify whether the
@@ -1504,22 +1507,26 @@ UNTOUCHED. Preserve VIBHA identity; desktop must not regress.
   actual conversation transcript, configured learning objectives, and actual
   student behaviour
 
-- [ ] T258  Debrief learning loop — connect debrief findings back into the
+- [x] T258  Debrief learning loop — connect debrief findings back into the
   student's learning profile so future recommendations and simulations can
   improve
+  Evidence (2026-12-05): src/lib/practice/learning-profile.ts reads debrief rubric scores (sim_scores) into weak dimensions and a next focus, surfaced through src/lib/progress/strengths.ts.
 
-- [ ] T259  Student progress intelligence — stop showing meaningless progress
+- [x] T259  Student progress intelligence — stop showing meaningless progress
   numbers; show useful information such as what is complete, what needs work,
   and what the student should practise next
+  Evidence (2026-12-05): src/app/(dashboard)/progress/page.tsx shows one next step ("Next for your certificate") plus the strengths and weak-topics panel instead of raw numbers.
 
-- [ ] T260  Rebuild lesson interaction model — review the current lesson page
+- [x] T260  Rebuild lesson interaction model — review the current lesson page
   shown in the screenshots and simplify it; avoid showing video, assessment,
   course completion, persistent navigation, and unrelated controls all at
   once when they compete for attention
+  Evidence (2026-12-05): Lesson page (courses/[courseId]/lessons/[lessonId]/page.tsx) splits Watch / Materials / Assignment into URL tabs with one continue control and an inline lesson nav.
 
-- [ ] T261  Lesson focus mode — when a student is watching a lesson, enter a
+- [x] T261  Lesson focus mode — when a student is watching a lesson, enter a
   focused learning state where the content is primary and navigation is
   secondary
+  Evidence (2026-12-05): src/components/navigation/bottom-tab-bar.tsx:102 hides the bottom bar on lesson pages; sections.ts isFocusPath folds the sidebar on reading and practice pages.
 
 - [x] T262  Lesson assessment progression — do not show all assessment
   questions at once on mobile when sequential interaction is more appropriate;
@@ -1529,22 +1536,26 @@ UNTOUCHED. Preserve VIBHA identity; desktop must not regress.
   application: show the current task first, reveal the result next, then
   provide explanation/details only when useful
 
-- [ ] T264  Remove persistent bottom navigation from focused learning — hide
+- [x] T264  Remove persistent bottom navigation from focused learning — hide
   the global bottom navigation during full-screen video, immersive voice,
   patient conversation, focused assessments, and other flows where it causes
   overlap or distraction
+  Evidence (2026-12-05): bottom-tab-bar.tsx:102 hides the bottom bar on lessons, immersive sessions and run paths (isRunPath in sections.ts).
 
-- [ ] T265  Fixed footer audit — remove fixed "Finish course" or similar bars
+- [x] T265  Fixed footer audit — remove fixed "Finish course" or similar bars
   when they overlap content or compete with the global navigation; use a
   contextual action that belongs to the current learning flow
+  Evidence (2026-12-05): Lesson "Finish course" is an inline LessonNav inside the lesson flow (lesson-nav.tsx has no fixed or sticky bar), page.tsx:247.
 
-- [ ] T266  Video fullscreen rebuild — fix the video player so entering
+- [x] T266  Video fullscreen rebuild — fix the video player so entering
   fullscreen uses the browser Fullscreen API correctly and requests landscape
   orientation where the browser/device permits it
+  Evidence (2026-12-05): video-player.tsx:38-60 uses the Fullscreen API with webkit/ms fallbacks and requests a landscape lock (lockLandscape).
 
-- [ ] T267  Video fullscreen fallback — if orientation locking is not supported
+- [x] T267  Video fullscreen fallback — if orientation locking is not supported
   by a browser, maintain correct fullscreen playback and provide a sensible
   orientation experience without breaking the player
+  Evidence (2026-12-05): video-player.tsx lockLandscape is best effort: unsupported browsers (iOS Safari) keep playing fullscreen in portrait without error.
 
 - [ ] T268  Video controls mobile QA — verify play/pause, seek, volume,
   captions, fullscreen, orientation, buffering, resume position, exit
@@ -1591,9 +1602,10 @@ UNTOUCHED. Preserve VIBHA identity; desktop must not regress.
   screen-reader labels, visible focus states, reduced-motion behaviour,
   permission feedback, and non-voice alternatives for every realtime control
 
-- [ ] T279  Reduced-motion voice UI — the realtime orb and listening/speaking
+- [x] T279  Reduced-motion voice UI — the realtime orb and listening/speaking
   animations must respect prefers-reduced-motion and remain understandable
   without animation
+  Evidence (2026-12-05): src/components/sim/livekit-voice-screen.tsx uses useReducedMotion to drop the pulse and ping animations; the phase text stays.
 
 - [x] T280  Realtime connection security — keep provider secrets server-side,
   issue short-lived/session-scoped realtime credentials where required,
