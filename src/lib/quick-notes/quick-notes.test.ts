@@ -8,8 +8,9 @@ import { NOTES } from "@/lib/learn/notes";
 import { MEDS } from "@/lib/meds";
 import { DISORDERS } from "@/lib/reference/disorders";
 import { MODULES } from "@/lib/study";
-import { FIRST_40, QUICK_ID, QUICK_NOTES, CRITERIA_SOURCE_LINE, quickNoteById, quickNotesForModule, REPLACED_SLUGS } from "./index";
+import { BEDSIDE_LIBRARY, FIRST_40, QUICK_ID, QUICK_NOTES, CRITERIA_SOURCE_LINE, quickNoteById, quickNotesForModule, REPLACED_SLUGS } from "./index";
 import { quickNoteText, quickNoteView } from "./view";
+import { DEEPEN_B } from "./notes/deepen-b";
 
 const views = QUICK_NOTES.map((n) => ({ n, v: quickNoteView(n) }));
 
@@ -40,8 +41,11 @@ describe("Quick Notes data", () => {
     expect(lib.items.find((i) => i.key === "assess-stats-levels")?.type).toBe("methods");
   });
 
-  it("every one of the first 40 has bedside depth: an extra section and a worked example", () => {
-    for (const id of FIRST_40) {
+  it("the first 40, the bedside library, and every criteria and medicine note have bedside depth: an extra section and a worked example", () => {
+    expect(BEDSIDE_LIBRARY.length).toBe(51);
+    for (const id of Object.keys(DEEPEN_B)) expect(BEDSIDE_LIBRARY, `deepen-b key ${id}`).toContain(id);
+    const typed = QUICK_NOTES.filter((n) => n.type === "criteria" || n.type === "pharm").map((n) => n.id);
+    for (const id of new Set([...FIRST_40, ...BEDSIDE_LIBRARY, ...typed])) {
       const n = quickNoteById(id)!;
       expect(n.more?.length ?? 0, id).toBeGreaterThan(0);
       expect(n.example?.lines.length ?? 0, id).toBeGreaterThanOrEqual(3);

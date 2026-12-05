@@ -4,12 +4,15 @@
  */
 import { CRITERIA_A } from "./notes/criteria-a";
 import { CRITERIA_B } from "./notes/criteria-b";
+import { CRITERIA_C } from "./notes/criteria-c";
 import { DIFFERENTIALS, DISTINCTIONS } from "./notes/compare";
 import { PHARM } from "./notes/pharm";
+import { PHARM_B } from "./notes/pharm-b";
 import { ASSESSMENTS } from "./notes/assessment";
 import { THERAPIES } from "./notes/therapy";
 import { THEORIES } from "./notes/theory";
 import { DEEPEN } from "./notes/deepen";
+import { DEEPEN_B } from "./notes/deepen-b";
 import { SCRIPTS } from "./notes/scripts";
 import { SCALES } from "./notes/scales";
 import { TESTING } from "./notes/testing";
@@ -33,13 +36,16 @@ const ORDER = [
   "theory-defences", "theory-development", "theory-learning",
 ];
 
-/** The bedside library added after the first 40: scripts, scales, testing, law, crisis, culture, therapy skills. */
-const MORE: QuickNote[] = [...SCRIPTS, ...SCALES, ...TESTING, ...LAW_NOTES, ...CRISIS_CULTURE, ...THERAPIES_MORE, ...METHODS_NOTES, ...APPLIED_NOTES, ...CORE_FIELDS];
+/** The bedside library added after the first 40: scripts, scales, testing, law, crisis, culture, therapy skills, more criteria and medicines. */
+const MORE: QuickNote[] = [...SCRIPTS, ...SCALES, ...TESTING, ...LAW_NOTES, ...CRISIS_CULTURE, ...THERAPIES_MORE, ...CRITERIA_C, ...PHARM_B, ...METHODS_NOTES, ...APPLIED_NOTES, ...CORE_FIELDS];
 export const FIRST_40 = ORDER;
+
+/** The bedside library right after the first 40: each carries the same bedside depth (./notes/deepen-b). */
+export const BEDSIDE_LIBRARY: string[] = [...SCRIPTS, ...SCALES, ...TESTING, ...LAW_NOTES, ...CRISIS_CULTURE, ...THERAPIES_MORE].map((n) => n.id);
 
 /** Each note with its bedside depth (./notes/deepen) merged on. */
 function deepen(n: QuickNote): QuickNote {
-  const d = DEEPEN[n.id];
+  const d = DEEPEN[n.id] ?? DEEPEN_B[n.id];
   if (!d) return n;
   return { ...n, more: [...(n.more ?? []), ...d.more], example: n.example ?? d.example, keywords: [...(n.keywords ?? []), ...(d.keywords ?? [])] };
 }
