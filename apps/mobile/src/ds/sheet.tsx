@@ -123,7 +123,7 @@ export function Sheet({ open, onClose, title, children, testID }: { open: boolea
                 <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: c.fieldLine }} />
               </View>
             </GestureDetector>
-            <ScrollView bounces={false} onScroll={onScroll} scrollEventThrottle={32} contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + space[5], gap: space[3] }}>
+            <ScrollView bounces={false} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={32} contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: insets.bottom + space[5], gap: space[3] }}>
               {title ? <T v="h2">{title}</T> : null}
               <View>{children}</View>
             </ScrollView>

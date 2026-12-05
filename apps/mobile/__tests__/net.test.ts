@@ -59,7 +59,7 @@ describe("online state", () => {
   });
 
   it("checks less often the longer the phone stays offline", () => {
-    expect([probeDelay(0), probeDelay(1), probeDelay(2), probeDelay(9)]).toEqual([15_000, 30_000, 60_000, 60_000]);
+    expect([probeDelay(0), probeDelay(1), probeDelay(2), probeDelay(3), probeDelay(9)]).toEqual([2_500, 15_000, 30_000, 60_000, 60_000]);
   });
 });
 

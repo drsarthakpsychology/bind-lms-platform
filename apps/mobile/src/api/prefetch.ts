@@ -6,10 +6,11 @@ import { clinicAdminQo, clinicQo, clinicRouteReads } from "@/clinic/api";
 import { session } from "@/auth";
 import { prepSetPathOf, prepSetQuery, readQuery } from "@/practise/api";
 import type * as C from "./contract";
+import { createLaneQueue, LANE, type Lane } from "./lanes";
 import { learnQo } from "./learn";
 import { isQuickId, quickQo } from "@/library/quick-notes";
 import { isSlow, netStore } from "./online";
-import { qo, queryClient } from "./queries";
+import { keys, qo, queryClient } from "./queries";
 
 /**
  * Load before it is asked for, so screens open on data that is already here
@@ -28,13 +29,37 @@ import { qo, queryClient } from "./queries";
  * Kind to data and battery: nothing is loaded ahead while the phone is
  * offline, and while the connection is too slow only what was tapped loads
  * (moment 2); the guesses (1 and 3) wait for a better connection.
+ *
+ * Guesses (1 and 3) go through a small queue (src/api/lanes.ts), a few at a
+ * time, the next step first and the medicine library last, so they never take
+ * every connection to the server: a tap (2) goes out at once, ahead of them.
  */
 
 /** A ready-made query of any shape (each one's own types are checked where it is made). */
 type Read = { queryKey: QueryKey };
 
+const idOf = (r: Read) => JSON.stringify(r.queryKey);
+const isHeavy = (r: Read) => r.queryKey[0] === "library" && r.queryKey[1] === "medicines";
+
+/** Loads ahead on a guess, a few at a time (exported for tests). */
+export const ahead = createLaneQueue();
+
+/** Load now (a tap): ahead of every guess, and out of the queue if it was waiting there. */
 function load(reads: (Read | null | undefined | false)[]): void {
-  for (const r of reads) if (r) void queryClient.prefetchQuery(r as FetchQueryOptions);
+  for (const r of reads) {
+    if (!r) continue;
+    ahead.drop(idOf(r));
+    void queryClient.prefetchQuery(r as FetchQueryOptions);
+  }
+}
+
+/** Load on a guess, through the queue. */
+function guess(reads: (Read | null | undefined | false)[], lane: Lane): void {
+  for (const r of reads) {
+    if (!r) continue;
+    // One try: a failed guess frees its place for the next (the screen asks again with its own retries).
+    ahead.add(idOf(r), isHeavy(r) ? LANE.heavy : lane, () => queryClient.prefetchQuery({ ...(r as FetchQueryOptions), retry: false }));
+  }
 }
 
 /** Loading ahead on a guess is worth it now (online, and not on a crawling connection). */
@@ -94,7 +119,16 @@ export function routeReads(href: string): Read[] {
     case "study":
       if (!b) return [qo.study()];
       if (!c) return [qo.module(b)];
-      if (c === "checkpoint" || c === "test") return [qo.module(b)];
+      if (c === "checkpoint") {
+        const n = Number(p[3]);
+        return Number.isInteger(n) && n > 0 ? [qo.checkpoint(b, n), qo.module(b)] : [qo.module(b)];
+      }
+      if (c === "test") {
+        // The test's questions too, when the module (which names the test section) is already here.
+        const m = queryClient.getQueryData<C.ModuleDetail>(keys.module(b));
+        const test = m?.sections?.find((x) => x.isTest);
+        return test ? [qo.module(b), qo.section(b, test.id)] : [qo.module(b)];
+      }
       return [qo.section(b, c), qo.module(b), learnQo.marks()];
     case "notes":
       return b ? [isQuickId(b) ? quickQo.note(b) : learnQo.note(b)] : [quickQo.library()];
@@ -149,6 +183,16 @@ export function prefetchRoute(href: string | null | undefined): void {
   }
 }
 
+/** Load what the screen at `href` shows on a guess (the next step), through the queue. */
+export function guessRoute(href: string | null | undefined): void {
+  if (!href || !session.hasTokens() || netStore.get().offline) return;
+  try {
+    guess(routeReads(href), LANE.next);
+  } catch {
+    /* a guess never breaks anything */
+  }
+}
+
 /** Open a screen and start loading its data in the same moment (the tap's handler). */
 export function go(href: string): void {
   prefetchRoute(href);
@@ -171,6 +215,8 @@ function targetHref(t: C.AppTarget | null | undefined): string | null {
       return `/study/${encodeURIComponent(t.moduleId)}`;
     case "studySection":
       return `/study/${encodeURIComponent(t.moduleId)}/${encodeURIComponent(t.sectionId)}`;
+    case "studyCheckpoint":
+      return `/study/${encodeURIComponent(t.moduleId)}/checkpoint/${t.n}`;
     case "studyNote":
       return `/notes/${encodeURIComponent(t.noteId)}`;
     default:
@@ -192,9 +238,17 @@ export function nextReads(key: QueryKey, data: unknown): string[] {
     case "study":
       out.push(targetHref((d as Partial<C.StudyHome>).next?.target));
       break;
-    case "module":
-      out.push(targetHref((d as Partial<C.ModuleDetail>).next?.target));
+    case "module": {
+      const m = d as Partial<C.ModuleDetail>;
+      out.push(targetHref(m.next?.target));
+      // Checkpoints open to take, and the module test when it is next: the questions are there on the tap.
+      const id = typeof key[1] === "string" ? key[1] : "";
+      if (id) {
+        for (const cp of Array.isArray(m.checkpoints) ? m.checkpoints : []) if (cp?.status === "ready") out.push(`/study/${encodeURIComponent(id)}/checkpoint/${cp.n}`);
+        if (m.next?.kind === "test" || m.next?.kind === "retest") out.push(`/study/${encodeURIComponent(id)}/test`);
+      }
       break;
+    }
     case "courses": {
       const first = (d as Partial<C.CourseList>).courses?.[0];
       if (first) out.push(`/course/${encodeURIComponent(first.id)}`);
@@ -247,7 +301,10 @@ export function installPrefetch(): () => void {
   const onSession = () => {
     const s = session.store.get();
     if (s.phase === "visitor" || s.phase === "loading" || !s.me) {
-      if (s.phase === "visitor") opened = null;
+      if (s.phase === "visitor") {
+        opened = null;
+        ahead.clear();
+      }
       return;
     }
     const id = `${s.me.id}:${s.me.role}:${s.me.access.lecturesOnly ? 1 : 0}`;
@@ -256,7 +313,7 @@ export function installPrefetch(): () => void {
     try {
       // Offline: nothing would arrive (the screens show their saved copies). Crawling: Home first, the rest on tap.
       if (netStore.get().offline) opened = null;
-      else load(isSlow() ? tabReads(s.me).slice(0, 1) : tabReads(s.me));
+      else guess(isSlow() ? tabReads(s.me).slice(0, 1) : tabReads(s.me), LANE.tabs);
     } catch {
       /* never break the opening */
     }
@@ -264,7 +321,9 @@ export function installPrefetch(): () => void {
   const offSession = session.store.subscribe(onSession);
   // Back online after opening offline: load the tabs then.
   const offNet = netStore.subscribe(() => {
-    if (!netStore.get().offline && opened === null) onSession();
+    // Offline: guesses still waiting would only fail; the screens ask again themselves.
+    if (netStore.get().offline) ahead.clear();
+    else if (opened === null) onSession();
   });
   onSession();
   const offCache = queryClient.getQueryCache().subscribe((e) => {
@@ -272,7 +331,7 @@ export function installPrefetch(): () => void {
     // Only answers from the server, not copies restored from the phone or written by a screen.
     if (e.action.manual) return;
     if (!canGuess()) return;
-    for (const href of nextReads(e.query.queryKey, e.query.state.data)) prefetchRoute(href);
+    for (const href of nextReads(e.query.queryKey, e.query.state.data)) guessRoute(href);
   });
   return () => {
     offSession();

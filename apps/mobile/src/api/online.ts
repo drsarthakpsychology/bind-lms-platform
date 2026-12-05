@@ -14,8 +14,11 @@ import { ApiFailure } from "./errors";
  * out buttons and showed the offline line while the internet was fine. So a
  * failed call starts one light check of the server, and only when that check
  * cannot reach it either does the phone count as offline. While offline the
- * check runs again after 15 s, then 30 s, then every minute (never while the
- * app is in the background), so the line goes away by itself.
+ * check runs again after 2.5 s (most drops are a few seconds long), then 15 s,
+ * 30 s, and then every minute (never while the app is in the background), so
+ * the line goes away by itself. A press on a greyed "needs internet" button
+ * checks at once (`recheckNow`), so a button is never left dead while the
+ * connection is fine.
  *
  * `slow` is set for two minutes after a call ran out of time: the
  * prefetcher then loads only what the student asked for.
@@ -31,12 +34,12 @@ export const useOffline = (): boolean => netStore.use((s) => s.offline);
 let probe: (() => Promise<unknown>) | null = null;
 let onBack: (() => void) | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
-let checking = false;
+let checking: Promise<void> | null = null;
 let misses = 0;
 let paused = false;
 let slowUntil = 0;
 const SLOW_MS = 2 * 60_000;
-const PROBE_MS = [15_000, 30_000, 60_000];
+const PROBE_MS = [2_500, 15_000, 30_000, 60_000];
 
 /** How long until the next check while offline (grows so a phone left offline does not keep waking up). */
 export function probeDelay(n: number): number {
@@ -56,23 +59,38 @@ function schedule(): void {
     timer = null;
     if (!netStore.get().offline) return;
     misses += 1;
-    check();
+    void check();
   }, probeDelay(misses));
 }
 
 /** Ask the server once. Reaching it (any answer) means online; only "could not reach" means offline. */
-function check(): void {
-  if (!probe || checking) return;
-  checking = true;
-  probe()
+function check(): Promise<void> {
+  if (!probe) return Promise.resolve();
+  if (checking) return checking;
+  const run = probe()
     .then(() => markOnline())
     .catch((e: unknown) => {
       if (e instanceof ApiFailure && e.code === "network") markOffline();
       else markOnline();
     })
     .finally(() => {
-      checking = false;
+      if (checking === run) checking = null;
     });
+  checking = run;
+  return run;
+}
+
+/**
+ * Check now, without waiting for the next timed check (a press on a greyed button).
+ * Resolves true when the server can be reached.
+ */
+export async function recheckNow(): Promise<boolean> {
+  if (!netStore.get().offline) return true;
+  if (!probe) return false;
+  clearTimer();
+  await check();
+  if (netStore.get().offline) schedule();
+  return !netStore.get().offline;
 }
 
 /** Offline for sure (the check failed too). Tests and the web build call this directly. */
@@ -112,7 +130,7 @@ export function noteUnreached(timedOut = false): void {
     markOffline();
     return;
   }
-  check();
+  void check();
 }
 
 /** True while the connection has recently been too slow: load only what is asked for. */
@@ -129,7 +147,7 @@ export function setForeground(active: boolean): void {
     clearTimer();
     return;
   }
-  if (netStore.get().offline) check();
+  if (netStore.get().offline) void check();
 }
 
 /** Every call goes through this, so the online state follows real answers, not only screen reads. */
@@ -155,7 +173,7 @@ export function configureOnline(opts: { probe: () => Promise<unknown>; onBack: (
 /** Tests: back to a clean start. */
 export function resetOnline(): void {
   clearTimer();
-  checking = false;
+  checking = null;
   misses = 0;
   paused = false;
   slowUntil = 0;

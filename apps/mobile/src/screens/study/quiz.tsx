@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { ArrowLeft, Check, ChevronDown, X } from "lucide-react-native";
 import * as React from "react";
@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { CheckpointResult, LearnStateResult, ModuleTestResult, QuestionReview, TestQuestion } from "@/api/contract";
 import { messageOf, reasonOf } from "@/api/errors";
-import { keys, useCheckpoint, useModule, useSection } from "@/api/queries";
+import { keys, qo, useCheckpoint, useModule } from "@/api/queries";
 import { api } from "@/auth";
 import { BlueField, Button, FieldProgress, HintText, Jyo, Label, Layer, OptionList, QuietEmpty, RoundButton, Sheet, Skeleton, StillTrying, T } from "@/ds";
 import { toast } from "@/ds/toast";
@@ -248,6 +248,14 @@ export function CheckpointScreen() {
   const moduleId = String(p.moduleId ?? "");
   const n = Number(p.n ?? 1);
   const q = useCheckpoint(moduleId, n);
+  // Once answers are sent this sitting is used up: drop its questions when the screen closes, so the next one is fresh.
+  const sent = React.useRef(false);
+  React.useEffect(
+    () => () => {
+      if (sent.current) qc.removeQueries({ queryKey: keys.checkpoint(moduleId, n), exact: true });
+    },
+    [qc, moduleId, n],
+  );
   const done = () => router.replace(`/study/${encodeURIComponent(moduleId)}`);
   const close = () => (router.canGoBack() ? router.back() : done());
   if (!q.data) return <QuizWait what="this checkpoint" failed={q.failureCount > 0} error={q.isError ? q.error : null} onRetry={() => void q.refetch()} onClose={close} />;
@@ -259,6 +267,7 @@ export function CheckpointScreen() {
       onDone={done}
       submit={async (picks) => {
         const r = await api.post<CheckpointResult>(`/study/modules/${encodeURIComponent(moduleId)}/checkpoints/${n}/answers`, { picks });
+        sent.current = true;
         qc.setQueryData<LearnStateResult>(keys.learn, (old) => (old ? { ...old, state: r.state } : old));
         void qc.invalidateQueries({ queryKey: keys.module(moduleId) });
         return { right: r.right, total: r.asked, review: r.review };
@@ -272,11 +281,17 @@ export function ModuleTestScreen() {
   const p = useLocalSearchParams<{ moduleId: string }>();
   const moduleId = String(p.moduleId ?? "");
   const mod = useModule(moduleId);
-  const testId = mod.data?.sections.find((s) => s.isTest)?.id ?? "test";
-  const q = useSection(moduleId, testId);
+  // The module names its test section. Ask for the test only once that is known (asking for a
+  // made-up id first cost a wasted round trip and a second wait); both are usually loaded ahead.
+  const testId = mod.data?.sections.find((s) => s.isTest)?.id ?? null;
+  const q = useQuery({ ...qo.section(moduleId, testId ?? ""), enabled: !!testId });
   const done = () => router.replace(`/study/${encodeURIComponent(moduleId)}`);
   const close = () => (router.canGoBack() ? router.back() : done());
-  if (!q.data?.test) return <QuizWait what="the module test" failed={q.failureCount > 0} error={q.isError ? q.error : q.data && !q.data.test ? new Error("not found") : null} onRetry={() => void q.refetch()} onClose={close} />;
+  if (!q.data?.test) {
+    const noTest = (q.data && !q.data.test) || (mod.data && !testId);
+    const error = q.isError ? q.error : mod.isError && !mod.data ? mod.error : noTest ? new Error("not found") : null;
+    return <QuizWait what="the module test" failed={q.failureCount > 0 || mod.failureCount > 0} error={error} onRetry={() => void (testId ? q.refetch() : mod.refetch())} onClose={close} />;
+  }
   return (
     <QuizRunner
       title={`Module ${q.data.moduleNum} test`}

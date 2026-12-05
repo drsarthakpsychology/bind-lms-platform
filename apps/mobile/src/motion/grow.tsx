@@ -40,8 +40,10 @@ export function useCardRef() {
 
 let mark: { rect: Rect; at: number } | null = null;
 const WINDOW = 600;
-/** How long a card takes to become the screen. */
-export const GROW_MS = 420;
+/** How long a card takes to become the screen (the screen is in full view by about 250 ms after the tap). */
+export const GROW_MS = 220;
+/** The longest the open waits for the card to say where it is (one frame and a little). */
+export const MEASURE_WAIT_MS = 24;
 
 function pending(): Rect | null {
   return mark && Date.now() - mark.at < WINDOW ? mark.rect : null;
@@ -64,8 +66,8 @@ export function growFrom(ref: React.RefObject<Measurable | null>, open: () => vo
     if (w > 0 && h > 0 && [x, y, w, h].every(Number.isFinite)) mark = { rect: { x, y, w, h }, at: Date.now() };
     go();
   });
-  // A view that never answers (off screen, unmounted) must not swallow the tap.
-  setTimeout(go, 80);
+  // A view that never answers (off screen, unmounted) must not swallow the tap, nor hold it up.
+  setTimeout(go, MEASURE_WAIT_MS);
 }
 
 const decided = new Map<string, boolean>();

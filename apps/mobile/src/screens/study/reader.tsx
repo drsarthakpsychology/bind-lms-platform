@@ -294,7 +294,7 @@ export function ReaderScreen() {
           <ProgressLine value={pct} height={4} label={`Part ${Math.min(part + 1, total)} of ${total}`} />
         </View>
       </View>
-      <ScrollView ref={scroll} contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: space[7], width: "100%", maxWidth: layout.readingWidth + layout.gutter * 2, alignSelf: "center" }}>
+      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: space[7], width: "100%", maxWidth: layout.readingWidth + layout.gutter * 2, alignSelf: "center" }}>
         {s ? (
           <ReadingSize>
             {/* One part swaps for the next; the words themselves never move. */}

@@ -2,11 +2,12 @@ import * as React from "react";
 import { ActivityIndicator, Pressable, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { useOffline } from "@/api/online";
+import { recheckNow, useOffline } from "@/api/online";
 import { crumb } from "@/lib/breadcrumb";
 import { curves, dur } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { T } from "./text";
+import { toast } from "./toast";
 
 const TALL = 56;
 const ease = curves.standard;
@@ -43,7 +44,12 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   const reduce = useReducedMotion();
   const down = useSharedValue(0);
   const offline = useOffline();
-  const blocked = disabled || busy || (!!needsServer && offline);
+  const waitNet = !!needsServer && offline;
+  // Greyed while offline, but still pressable: a press checks the connection at once and goes
+  // ahead if it is back, so a short drop never leaves the button dead.
+  const blocked = disabled || busy || waitNet;
+  const stopped = !!disabled || !!busy;
+  const rechecking = React.useRef(false);
   const hint = needsServer && offline ? "Needs the internet" : accessibilityHint;
   // Reduce Motion: no shrink; the pill dims a little instead, so a press still shows.
   const sunk = useAnimatedStyle(() => (reduce ? { opacity: 1 - down.value * 0.25 } : { transform: [{ scale: 1 - down.value * 0.03 }] }));
@@ -62,7 +68,23 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
     locked.current = false;
   });
   const press = () => {
-    if (blocked) return;
+    if (stopped) return;
+    if (waitNet) {
+      if (rechecking.current) return;
+      rechecking.current = true;
+      void recheckNow()
+        .then((back) => {
+          if (back) {
+            crumb.action(label);
+            onPress?.();
+          } else toast.show("No internet. Check your connection and try again.");
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          rechecking.current = false;
+        });
+      return;
+    }
     if (busy !== undefined) {
       if (locked.current) return;
       locked.current = true;
@@ -74,7 +96,7 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
 
   if (kind === "text" || kind === "danger") {
     return (
-      <Pressable {...a11y} testID={testID} onPress={press} onPressIn={pressIn} onPressOut={pressOut} disabled={blocked} hitSlop={8} style={[{ minHeight: layout.target, justifyContent: "center", alignSelf: full ? "stretch" : "flex-start", alignItems: full ? "center" : "flex-start", opacity: blocked ? 0.5 : 1 }, style]}>
+      <Pressable {...a11y} testID={testID} onPress={press} onPressIn={pressIn} onPressOut={pressOut} disabled={stopped} hitSlop={8} style={[{ minHeight: layout.target, justifyContent: "center", alignSelf: full ? "stretch" : "flex-start", alignItems: full ? "center" : "flex-start", opacity: blocked ? 0.5 : 1 }, style]}>
         <Animated.View style={[{ flexDirection: "row", alignItems: "center", gap: space[2] }, faded]}>
           <T v="button" tone={kind === "danger" ? "danger" : "link"}>
             {label}
@@ -90,7 +112,7 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   const fill = kind === "raised" ? c.raised : blocked ? c.card : kind === "primary" ? c.primary : kind === "ink" ? c.ink : c.card;
   const tone = blocked ? "muted" : kind === "primary" ? "onPrimary" : kind === "ink" ? "onInk" : "ink";
   return (
-    <Pressable {...a11y} testID={testID} onPress={press} onPressIn={pressIn} onPressOut={pressOut} disabled={blocked} hitSlop={small ? 4 : 0} style={[{ alignSelf: full === false || small ? "flex-start" : "stretch", opacity: blocked && kind !== "primary" ? 0.6 : 1 }, style]}>
+    <Pressable {...a11y} testID={testID} onPress={press} onPressIn={pressIn} onPressOut={pressOut} disabled={stopped} hitSlop={small ? 4 : 0} style={[{ alignSelf: full === false || small ? "flex-start" : "stretch", opacity: blocked && kind !== "primary" ? 0.6 : 1 }, style]}>
       <Animated.View style={[{ minHeight: small ? 44 : tall ? TALL : kind === "primary" || kind === "ink" ? layout.primary : layout.target, paddingHorizontal: small ? space[4] : space[5], paddingVertical: small ? space[2] : space[3], borderRadius: 999, backgroundColor: fill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2] }, sunk]}>
         <T v={small ? "small" : "button"} tone={tone} center style={[{ flexShrink: 1 }, small ? { fontFamily: fonts.bold } : null]}>
           {label}
