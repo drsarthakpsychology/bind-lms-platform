@@ -143,7 +143,7 @@ Age, gender, education, intelligence and physical attractiveness have small link
 - How money is spent matters: spending on experiences, on others and on buying time is linked to more happiness than buying objects.
 
 ## Adaptation and set points
-Brickman's study of lottery winners and people with paralysis suggested that people adapt to circumstances, the hedonic treadmill. Later long-term studies showed that adaptation is often incomplete, for example after unemployment, disability or widowhood, and that set points can change. Circumstances therefore matter, though less than people expect, a pattern called the focusing illusion.
+Brickman's study of lottery winners and people with paralysis suggested that people adapt to circumstances, the hedonic treadmill. Later long-term studies showed that adaptation is often incomplete, for example after unemployment, disability or divorce, and that set points can change. Circumstances therefore matter, though less than people expect, a pattern called the focusing illusion.
 
 ## Indian findings
 Studies of Kolkata slum dwellers found that, despite poverty, many were satisfied with family and self, though pavement dwellers were much less satisfied. Indian studies also stress family relationships, religion and contentment as sources of wellbeing.

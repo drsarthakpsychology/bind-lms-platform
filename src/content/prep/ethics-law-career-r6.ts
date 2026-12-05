@@ -220,7 +220,7 @@ export const QUESTIONS: PrepQuestion[] = [
     "A school counsellor in Bhopal is asked by the principal to share everything a Class 9 student said in counselling. The best course is to:",
     ["Tell the whole class so others can help the student", "Hand over all session notes to the principal", "Refuse to say anything even if the student is at risk", "Share only what safety needs, with the student told"],
     3,
-    "School counsellors balance the student's confidentiality with the school's and parents' responsibilities. They share what is needed to keep the student safe, such as a risk of suicide or abuse, which must be reported under POCSO, and tell the student what will be shared. Handing over all notes breaches trust, refusing to act on risk is unsafe, and telling classmates is a serious breach.",
+    "School counsellors balance the student's confidentiality with the school's and parents' responsibilities. They share what is needed to keep the student safe, such as a risk of suicide, or sexual abuse, which must be reported to the police or Special Juvenile Police Unit without delay under POCSO, and tell the student what will be shared. Handing over all notes breaches trust, refusing to act on risk is unsafe, and telling classmates is a serious breach.",
     { ref: "School counselling ethics; POCSO Act 2012 s19" },
   ),
   q.mcq(

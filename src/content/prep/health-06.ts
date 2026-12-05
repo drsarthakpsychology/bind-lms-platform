@@ -238,7 +238,7 @@ export const PART: PrepQuestion[] = [
     "intention-behaviour-india",
     3,
     "NS",
-    "In a trial with adults with type 2 diabetes in Chennai, both groups received the same health talk and formed strong intentions to walk daily. One group also wrote where and when they would walk and what they would do on rainy days. After three months, that group walked on many more days.",
+    "A diabetes clinic in Chennai compared two groups of adults with type 2 diabetes. Both groups received the same health talk and formed strong intentions to walk daily. One group also wrote where and when they would walk and what they would do on rainy days. After three months, that group walked on many more days.",
     "Which explanation fits best?",
     ["The second group simply had stronger attitudes towards exercise to start with", "Planning helped turn existing intentions into action", "The health talk alone caused the difference", "Rain had no effect on either group"],
     1,

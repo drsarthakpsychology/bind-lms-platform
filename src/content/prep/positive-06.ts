@@ -46,7 +46,7 @@ export const PART: PrepQuestion[] = [
     "Positive psychotherapy, as developed by Rashid and Seligman, differs from many traditional therapies mainly because it:",
     ["Refuses to discuss any symptoms, problems or past hurts at all", "Uses medicines to raise positive emotions quickly", "Builds strengths alongside work on problems and symptoms", "Lasts for many years with no session structure"],
     2,
-    "Positive psychotherapy holds that building strengths, positive emotions and meaning is as much a part of therapy as reducing symptoms. Clients work through exercises such as a 'positive introduction', signature strengths and gratitude, while still talking about troubles and grievances. It does not ignore problems, psychologists never prescribe or change medicines, and it is usually a structured course of about 14 sessions.",
+    "Positive psychotherapy holds that building strengths, positive emotions and meaning is as much a part of therapy as reducing symptoms. Clients work through exercises such as a 'positive introduction', signature strengths and gratitude, while still talking about troubles and grievances. It does not ignore problems, psychologists never prescribe or change medicines, and it is usually a structured course of about 14 to 15 sessions.",
     { ref: "Rashid & Seligman 2018" },
   ),
   q.mcq(

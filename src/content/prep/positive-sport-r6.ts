@@ -223,7 +223,7 @@ export const PART: PrepQuestion[] = [
     "Across many sports, home teams win more than half of their games. Which cause has the strongest support?",
     ["Home players are always more skilled than visitors", "The home team is given extra time to play", "Crowd influence, partly through referee decisions", "Visitors are not allowed to train before games"],
     2,
-    "Studies point to the crowd, familiarity and travel, with crowd pressure on referees as a well-supported route: referees give more favourable calls to home sides under crowd noise. When football was played in empty stadiums during the pandemic, home advantage and referee bias both shrank. Home players are not always better, no extra time is given, and visitors may train before games.",
+    "Studies point to the crowd, familiarity and travel, with crowd pressure on referees as a well-supported route: referees give more favourable calls to home sides under crowd noise. When football was played in empty stadiums during the pandemic, referees' bias towards home sides shrank, and most studies found home advantage fell too. Home players are not always better, no extra time is given, and visitors may train before games.",
     { ref: "Pollard 2008; Bryson et al. 2021" },
   ),
   q.mcq(

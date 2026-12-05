@@ -318,7 +318,7 @@ export const PART: PrepQuestion[] = [
     "Which statements about disability and employment under India's RPwD Act 2016 are correct?",
     [
       "Government establishments must reserve at least 4 percent of vacancies for persons with benchmark disabilities",
-      "Employers must provide reasonable accommodation, such as adapted equipment or schedules",
+      "Government establishments must provide reasonable accommodation, such as adapted equipment or schedules",
       "Every private company must meet the same fixed quota as government establishments",
       "Government establishments must not discriminate against persons with disabilities in employment",
     ],

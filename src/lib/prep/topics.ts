@@ -107,7 +107,7 @@ export const TOPIC_GROUPS: Record<Subject, readonly TopicGroup[]> = {
     g("context", "Ecological systems and research designs", /^(bronfenbrenner|research-designs|lifespan)$/, "lifespan/1-2", "lifespan/1-3"),
     g("adolescence", "Adolescence and adulthood", /^(adolescence|adulthood)/, "lifespan/3-1", "lifespan/3-2"),
     g("ageing", "Ageing, death and grief", /^(ageing|cognitive-ageing|death-grief|soc-model|socioemotional-selectivity|fluid-crystallised|late-life-depression|delirium-older|elder-abuse|caregiver-burden|cognitive-reserve|life-review)$|^ageing-/, "lifespan/3-3", "lifespan/3-4", "lifespan/3-5"),
-    g("school", "Development and learning in school", /^(school-|bloom$|criterion-referenced|fba$|formative-assessment|inclusive-education|kounin|mindset-praise|overjustification|rpwd-school|zpd-scaffolding|intelligence$|attribution$)/, "lifespan/3-6"),
+    g("school", "Development and learning in school", /^(school-|bloom$|criterion-referenced|fba$|formative-assessment|inclusive-education|kounin|mindset-praise|overjustification|rpwd-school|zpd-scaffolding|attribution$)/, "lifespan/3-6"),
   ],
   social: [
     g("social-cognition", "Social cognition and the self", /^(social-cognition|self)$/, "social/1-2"),

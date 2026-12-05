@@ -299,7 +299,7 @@ export const QUESTIONS: PrepQuestion[] = [
     "After a stroke, a retired teacher in Jaipur can write a letter but cannot read what she has just written. This rare pattern is called:",
     ["Global aphasia affecting all language", "Broca's aphasia with halting speech", "Alexia without agraphia", "Developmental dyslexia from childhood"],
     2,
-    "Alexia without agraphia, or pure alexia, usually follows a left occipital stroke that also damages the back of the corpus callosum, cutting visual input from the language areas. Writing, which does not need that pathway, is preserved. Broca's and global aphasia affect speech, and developmental dyslexia starts in childhood and also affects spelling.",
+    "Alexia without agraphia, or pure alexia, usually follows a left occipital stroke that also damages the back of the corpus callosum, cutting the language areas off from visual input. Writing, which does not need that pathway, is preserved. Broca's and global aphasia affect speech, and developmental dyslexia starts in childhood and also affects spelling.",
     { ref: "Dejerine 1892; Geschwind 1965" },
   ),
   q.mcq(
@@ -321,7 +321,7 @@ export const QUESTIONS: PrepQuestion[] = [
     "In traumatic brain injury, the length of post-traumatic amnesia, the period after injury when the person cannot form continuous new memories, is useful because it:",
     ["Shows exactly where the brain was hurt", "Predicts severity and long-term outcome", "Replaces the need for any brain scan", "Measures only the person's IQ before injury"],
     1,
-    "Longer post-traumatic amnesia goes with more severe injury and poorer cognitive and functional outcome; for example, more than a week is generally considered severe. It is assessed with scales such as the Westmead scale. It does not show the location of damage, it does not replace imaging, and it does not measure premorbid IQ.",
+    "Longer post-traumatic amnesia goes with more severe injury and poorer cognitive and functional outcome; for example, more than a day is usually classed as at least moderate, and more than a week as very severe. It is assessed with scales such as the Westmead scale. It does not show the location of damage, it does not replace imaging, and it does not measure premorbid IQ.",
     { ref: "Russell & Smith 1961; Ponsford et al. 2016" },
   ),
   q.mcq(

@@ -177,10 +177,10 @@ export const PART: PrepQuestion[] = [
     "hofstede-india",
     3,
     "NS",
-    "In Hofstede's country scores, India is relatively:",
+    "In Hofstede's original published country scores, India is relatively:",
     ["High on power distance and moderate on individualism", "Low on power distance and very high on uncertainty avoidance", "Low on long-term orientation and very individualistic", "Extremely feminine and very low on masculinity"],
     0,
-    "India scores high on power distance, about 77, and in the middle on individualism, about 48, reflecting a mix of collectivist family ties and individual striving. It is moderately masculine, fairly low on uncertainty avoidance, and moderate on long-term orientation. These scores are averages that hide large regional and generational differences.",
+    "In the original published scores, India is high on power distance, about 77, and in the middle on individualism, about 48, reflecting a mix of collectivist family ties and individual striving. It is moderately masculine, fairly low on uncertainty avoidance, and moderate on long-term orientation. These scores are averages that hide large regional and generational differences.",
     { ref: "Hofstede, Hofstede & Minkov 2010" },
   ),
   q.mcq(

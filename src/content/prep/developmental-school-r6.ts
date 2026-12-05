@@ -218,7 +218,7 @@ export const QUESTIONS: PrepQuestion[] = [
     2,
     "CNMS",
     "Arjun, 8, in Lucknow, has ADHD and finds it hard to stay seated and finish written work. Which classroom strategy is best supported?",
-    ["Seating him at the back so he disturbs fewer", "Short tasks, clear routines and praise", "Taking away all breaks until work is done", "Long written tasks to build his attention"],
+    ["Seating him at the back so he disturbs fewer pupils", "Short tasks, clear routines and praise", "Taking away all breaks until work is done", "Long written tasks to build his attention"],
     1,
     "Evidence-based classroom support for ADHD includes breaking work into short chunks, clear routines and instructions, seating near the teacher and away from distractions, movement breaks, and frequent specific praise or a daily report card. Seating at the back increases distraction, removing breaks backfires, and long tasks set him up to fail.",
     { ref: "DuPaul & Stoner 2014" },

@@ -98,7 +98,7 @@ export const PART: PrepQuestion[] = [
     "keyes-change",
     3,
     "NS",
-    "Keyes followed adults over about ten years, measuring both mental illness and positive mental health. Which findings are correct?",
+    "Keyes studied adults' mental illness and positive mental health, including a ten-year follow-up. Which findings are correct?",
     [
       "Losing flourishing over time predicted a higher risk of later mental illness",
       "Gaining positive mental health predicted a lower risk of later mental illness",
@@ -191,7 +191,7 @@ export const PART: PrepQuestion[] = [
     "Long-term panel studies in Germany followed thousands of people before and after they lost their jobs. On average, their life satisfaction:",
     ["Fell and then fully returned to its old level within a year", "Rose, because people gained more free time for family", "Stayed the same throughout, showing a fixed set-point", "Fell and stayed lower for years, even after a new job"],
     3,
-    "Lucas and colleagues found that unemployment lowered life satisfaction and that, on average, people did not fully return to their earlier level even after they found work again. Similar incomplete adaptation was found for disability and widowhood. This led to a revised set-point view: set-points are not fixed, people differ in how much they adapt, and some events change wellbeing for years. Full recovery within a year, a rise, or no change all contradict the data.",
+    "Lucas and colleagues found that unemployment lowered life satisfaction and that, on average, people did not fully return to their earlier level even after they found work again. Similar incomplete adaptation was found for disability and divorce. This led to a revised set-point view: set-points are not fixed, people differ in how much they adapt, and some events change wellbeing for years. Full recovery within a year, a rise, or no change all contradict the data.",
     { ref: "Lucas, Clark, Georgellis & Diener 2004; Diener, Lucas & Scollon 2006" },
   ),
   q.ar(

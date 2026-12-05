@@ -199,7 +199,7 @@ export const PART: PrepQuestion[] = [
     "stress-exam-india",
     2,
     "CNS",
-    "A survey of Class 12 students in Kota found that those who slept less than six hours, compared themselves constantly with peers and felt their parents' expectations were very high reported the most stress. Students who had a friend to talk to and kept some time for play reported less stress despite the same study hours.",
+    "A school counsellor in Kota surveyed her Class 12 students and found that those who slept less than six hours, compared themselves constantly with peers and felt their parents' expectations were very high reported the most stress. Students who had a friend to talk to and kept some time for play reported less stress despite the same study hours.",
     "Which conclusion fits these findings best?",
     ["Study hours alone decide how stressed a student feels", "Appraisal and resources shape stress, not only the demand", "Friends and play increase stress by wasting time", "Parental expectations have no link at all with student stress"],
     1,

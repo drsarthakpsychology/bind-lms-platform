@@ -576,7 +576,7 @@ India is highly vulnerable, with Himalayan glacier retreat, coastal risks in pla
 - Later conferences of the parties, such as at Glasgow, set further goals, including a fund for loss and damage agreed at Sharm el-Sheikh.
 
 ## India's actions
-India's updated commitments include reducing the emissions intensity of its GDP and achieving about half of its installed electric power capacity from non-fossil sources by 2030, and reaching net zero emissions by 2070. The National Action Plan on Climate Change includes missions on solar energy, energy efficiency, sustainable habitat, water and the Himalayan ecosystem. India co-founded the International Solar Alliance and promotes Mission LiFE, Lifestyle for Environment.
+India's updated commitments include reducing the emissions intensity of its GDP by 45 percent from 2005 levels and achieving about half of its installed electric power capacity from non-fossil sources by 2030, and reaching net zero emissions by 2070. The National Action Plan on Climate Change includes missions on solar energy, energy efficiency, sustainable habitat, water and the Himalayan ecosystem. India co-founded the International Solar Alliance and promotes Mission LiFE, Lifestyle for Environment.
 
 ## Psychological and social dimensions
 Climate change also affects mental health through disasters and displacement, and many young people report climate anxiety. Behaviour change, such as energy saving, depends on beliefs, norms and convenience, so psychology contributes to communication and policy design.`,
@@ -669,7 +669,7 @@ Successful implementation will depend on adequate funding, institutional autonom
 ## Accreditation and ranking
 - National Assessment and Accreditation Council: set up by the UGC in 1994 to assess and accredit institutions using criteria such as curriculum, teaching, research, infrastructure and governance, awarding grades.
 - National Board of Accreditation: accredits technical programmes.
-- National Institutional Ranking Framework: launched in 2015 by the Ministry of Education to rank institutions on teaching, learning and resources; research and professional practice; graduation outcomes; outreach and inclusivity; and perception.
+- National Institutional Ranking Framework: launched in 2015 by the Ministry of Human Resource Development, now the Ministry of Education to rank institutions on teaching, learning and resources; research and professional practice; graduation outcomes; outreach and inclusivity; and perception.
 
 ## Reform plans
 The National Education Policy 2020 proposes a single Higher Education Commission of India with separate verticals for regulation, accreditation, funding and academic standards, to reduce overlapping regulation.`,
