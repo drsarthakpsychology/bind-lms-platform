@@ -286,7 +286,7 @@ export function SubmissionReviewRow({
 function V2Status({ graded, late }: { graded: boolean; late: boolean }) {
   return (
     <span className="inline-flex items-center gap-1.5 type-small font-medium text-foreground">
-      <span aria-hidden className={"size-2 shrink-0 rounded-full " + (graded ? "bg-[#2f9e44] dark:bg-status-success-fg" : "bg-[#e8910c]")} />
+      <span aria-hidden className={"size-2 shrink-0 rounded-full " + (graded ? "bg-status-ok" : "bg-status-warn")} />
       {graded ? "Graded" : "Waiting"}
       {late ? <span className="text-status-alert-fg">· Late</span> : null}
     </span>

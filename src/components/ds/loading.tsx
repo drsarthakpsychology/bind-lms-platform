@@ -13,8 +13,8 @@ import s from "./loading.module.css";
  */
 
 /** One grey shape. Width and height are Tailwind classes or inline sizes. */
-export function Bone({ className, style }: { className?: string; style?: React.CSSProperties }) {
-  return <span aria-hidden className={cn(s.bone, className)} style={style} />;
+export function Bone({ className, style, round = false }: { className?: string; style?: React.CSSProperties; /** A circle (an icon's place, a ring). */ round?: boolean }) {
+  return <span aria-hidden className={cn(s.bone, round && s.round, className)} style={style} />;
 }
 
 /** The page title: real words when the screen's title is known, a bar when not. Always with the lime stroke. */
@@ -98,18 +98,135 @@ function Frame({ width = "default", className, children }: { width?: "reading" |
 
 /* ------------------------------------------------------------- screens */
 
-/** A hub or list (Learn, Practise, Prep): the title, then groups of rows. */
-export function HubLoading({ title, groups = 2 }: { title?: string; groups?: number }) {
+/** Thin cards in a grid (the shape of the games and the main practice tools). */
+function Cards({ n = 6 }: { n?: number }) {
+  return (
+    <div aria-hidden className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: n }).map((_, i) => (
+        <div key={i} className="flex min-h-[4.5rem] min-w-0 items-center gap-4 rounded-[var(--ds-radius)] bg-[var(--ds-tint)] p-4">
+          <Bone className="size-11 shrink-0 rounded-lg" />
+          <span className="flex min-w-0 flex-1 flex-col gap-2">
+            <Bone className="h-4" style={{ width: `${WIDTHS[i % WIDTHS.length] - 10}%` }} />
+            <Bone className={cn("h-3", s.soft)} style={{ width: `${WIDTHS[(i + 2) % WIDTHS.length]}%` }} />
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A hub or list (Learn, Practise, Prep): the title, then groups of rows. `cards` draws that many leading groups as thin cards (Games, Practice). */
+export function HubLoading({ title, groups = 2, cards = 0 }: { title?: string; groups?: number; cards?: number }) {
   return (
     <Frame>
       <Title text={title} />
       {Array.from({ length: groups }).map((_, g) => (
         <div key={g} className="flex min-w-0 flex-col gap-3">
           <Heading w={g ? "6rem" : "9rem"} />
-          <Rows n={g ? 3 : 4} />
+          {g < cards ? <Cards n={g ? 3 : 6} /> : <Rows n={g ? 3 : 4} />}
         </div>
       ))}
     </Frame>
+  );
+}
+
+/**
+ * Home: the greeting line, the Continue card on its wash, then Today and Up
+ * next as rows (a side column from 768px). The same shape as HomeV2, so the
+ * page lands in place. `still` draws it at once with no fade: for the second
+ * moment, when the page's own data is still coming and this shape is already
+ * on screen.
+ */
+export function HomeLoading({ still = false }: { still?: boolean }) {
+  return (
+    <div
+      role="status"
+      aria-label="Loading"
+      aria-busy="true"
+      data-area="home"
+      className={cn("mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-6 px-1 sm:px-0 md:gap-[var(--ds-section)]", still && s.still)}
+    >
+      <div aria-hidden className="flex h-5 items-center">
+        <Bone className="h-3.5 w-44" />
+      </div>
+      <div className="grid min-w-0 gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-12">
+        <div aria-hidden className={cn("flex min-w-0 flex-col gap-4 rounded-[1.25rem] bg-[var(--area-wash)] p-[var(--ds-5)]", s.panel)}>
+          <div className="flex flex-col gap-2">
+            <span className="flex h-4 items-center">
+              <Bone className="h-3 w-36" />
+            </span>
+            {[92, 64].map((w) => (
+              <span key={w} className="flex h-[2.125rem] items-center md:h-[3.25rem]">
+                <Bone className="h-6 md:h-9" style={{ width: `${w}%` }} />
+              </span>
+            ))}
+            <span className="flex h-[1.5625rem] items-center md:h-[1.6875rem]">
+              <Bone className={cn("h-4 w-40", s.soft)} />
+            </span>
+          </div>
+          <Bone className="h-1.5 w-full rounded-full" />
+          <Bone className="h-[3.25rem] w-full rounded-[var(--ds-radius)] md:w-60" />
+        </div>
+        <div aria-hidden className="flex min-w-0 flex-col gap-6">
+          <div className="flex min-w-0 flex-col gap-3">
+            <Heading w="4rem" />
+            <div className="flex min-h-14 items-center gap-3 border-y border-[var(--ds-hairline)]">
+              <Bone round className="size-7 shrink-0" />
+              <span className="flex min-w-0 flex-1 flex-col gap-2">
+                <Bone className="h-4 w-[70%]" />
+                <Bone className={cn("h-3 w-[55%]", s.soft)} />
+              </span>
+              <Bone className="h-4 w-4 shrink-0 rounded-full" />
+            </div>
+          </div>
+          <div className="flex min-w-0 flex-col gap-3">
+            <Heading w="5rem" />
+            <ul className="min-w-0 border-t border-[var(--ds-hairline)]">
+              {[0, 1, 2].map((i) => (
+                <li key={i} className="flex min-h-14 items-center gap-4 border-b border-[var(--ds-hairline)] py-2">
+                  <Bone round className="size-9 shrink-0" />
+                  <span className="flex min-w-0 flex-1 flex-col gap-2">
+                    <Bone className="h-4" style={{ width: `${WIDTHS[i] - 6}%` }} />
+                    <Bone className={cn("h-3", s.soft)} style={{ width: `${WIDTHS[i + 3] - 14}%` }} />
+                  </span>
+                  <Bone className="h-4 w-4 shrink-0 rounded-full" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+      <SlowState className="rounded-none border-0 bg-transparent px-0 py-0" />
+    </div>
+  );
+}
+
+/** A game or practice tool (GameFrame): the Back row and the name, then the start screen's line and choices. */
+export function GameLoading() {
+  return (
+    <div aria-busy="true" className="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-4">
+      <div aria-hidden className="flex min-h-11 min-w-0 items-center gap-2">
+        <span className="-ml-2.5 grid size-11 shrink-0 place-items-center">
+          <Bone round className="size-5" />
+        </span>
+        <Bone className="h-5 w-[min(13rem,60%)]" />
+      </div>
+      <SlowState className="rounded-none border-0 bg-transparent px-0 py-0" />
+      <div aria-hidden className="flex min-w-0 flex-col gap-4">
+        <Bone className={cn("h-3.5 w-24", s.soft)} />
+        <div className="flex flex-col gap-2.5">
+          <Bone className="h-5 w-full" />
+          <Bone className="h-5 w-[62%]" />
+        </div>
+        <div className="flex flex-col gap-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="flex min-h-14 items-center rounded-[var(--ds-radius)] bg-[var(--ds-tint)] px-4">
+              <Bone className="h-4" style={{ width: `${WIDTHS[i] - 8}%` }} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 

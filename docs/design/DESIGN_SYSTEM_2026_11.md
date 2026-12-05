@@ -91,8 +91,9 @@ are removed in phase 5. `ThumbBar`, bottom sheets, the verdict band,
 `ChoiceCard`, reactions, `OnceHint`, How to play, the sketch kit and the video
 player are kept as they are.
 
-`GameFrame` from the plan is not built yet; it belongs with the Practise agent,
-who knows the game shells.
+`GameFrame` lives in `src/components/play/game-frame.tsx` (see
+[V2_play.md](V2_play.md)); `PlayFrame` and `ActivityFrame` hand every game and
+tool to it when the new design is on.
 
 ## 5. Page patterns
 
@@ -110,7 +111,7 @@ who knows the game shells.
 - **Split / detail:** list on the left, detail on the right from 1024px; on
   phones the list, then the detail as its own screen.
 - **Game frame:** one frame for every tool (Back row, How to play, the play
-  area, ThumbBar). To be built by the Practise agent as `GameFrame`.
+  area, ThumbBar): `GameFrame`.
 
 ## 6. Motion and feedback
 
@@ -228,9 +229,20 @@ Principles taken, nothing copied. Captured dates are the tools' own.
   zero defects at 320, 360, 390, 412, 768, 1024, 1440, light and dark.
 - Progress already has the strongest and weakest topics; v2 Home no longer
   shows them. WhatsApp help is on Me.
-- Not done here: `GameFrame`, the route-level `loading.tsx` for Home still has
-  the old shape for the first moment (the v2 skeleton shows after the session
-  check), and the desktop Me screen is the same single column as the phone.
+- Finished on 5 December (round 7): `GameFrame` is built
+  (`src/components/play/game-frame.tsx`, every game and tool sits in it) and
+  now has its own loading shape (`GameLoading`; `/games` and `/practice` pick
+  the hub or the game shape by address, `components/play/play-loading.tsx`).
+  Home's route-level `loading.tsx` draws the Home shape (`HomeLoading`), and
+  the page's own skeleton is the same shape held still, so nothing blinks
+  between the two. Desktop Me is two columns once the page column is 768px
+  wide (`me/me-view.tsx`): places on the left; help, display and account on
+  the right.
+- Colour tokens added in round 7: `--status-ok` and `--status-warn` (status
+  dots, 3:1 or more on every surface, `bg-status-ok`, `bg-status-warn`) and
+  `--screen` (a lecture tile's ink "screen", the same in both themes,
+  `bg-screen`). A chosen chip on an old screen is `bg-foreground text-primary
+  dark:text-primary-foreground`. Do not write hex colours in screens.
 
 ## 13. Brand accents (15 November)
 

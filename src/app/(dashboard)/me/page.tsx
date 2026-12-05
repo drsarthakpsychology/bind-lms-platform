@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { MessageCircle } from "lucide-react";
 import { loadNavAccess } from "@/lib/ui/access";
 import { createClient } from "@/lib/supabase/server";
 import { LEGAL } from "@/lib/legal-constants";
 import { ME_GROUPS, visibleGroups } from "@/components/navigation/v2-config";
-import { PageFrame, Row, RowList, Section } from "@/components/ds";
-import { HubGroups } from "@/components/ds/hub";
-import { MeAccountRows, MeDisplayRows } from "./me-controls";
+import { MeView } from "./me-view";
 
 export const metadata: Metadata = { title: "Me" };
 
@@ -26,36 +23,15 @@ export default async function MePage() {
   const roleWord = preview ? "Admin, seeing the student side" : profile.role === "alumni" ? "Alumni" : profile.role === "student" ? "Student" : "Admin";
 
   return (
-    <PageFrame area="me">
-      <header className="ds-band flex min-w-0 items-center gap-4">
-        <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-[var(--area-deep)] type-h2 text-[var(--area-on-deep)]">
-          {((name ?? profile.email ?? "V").trim()[0] ?? "V").toUpperCase()}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h1 className="type-h2 [overflow-wrap:anywhere]">{name ?? "Me"}</h1>
-          {profile.email ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{profile.email}</p> : null}
-          <p className="type-caption text-muted-foreground">
-            {roleWord}
-            {profile.roll_number ? <> · <span className="type-num">{profile.roll_number}</span></> : null}
-          </p>
-        </div>
-      </header>
-
-      <HubGroups groups={groups} />
-
-      <Section id="contact" title="Need a hand?">
-        <RowList>
-          <Row href={whatsapp} external icon={<MessageCircle />} title="Message us on WhatsApp" meta="Login, video or payment trouble" />
-        </RowList>
-      </Section>
-
-      <Section id="display" title="Display">
-        <MeDisplayRows student={profile.role === "student"} />
-      </Section>
-
-      <Section id="account" title="Account">
-        <MeAccountRows preview={preview} />
-      </Section>
-    </PageFrame>
+    <MeView
+      name={name}
+      email={profile.email ?? null}
+      roleWord={roleWord}
+      rollNumber={profile.roll_number ?? null}
+      groups={groups}
+      whatsappHref={whatsapp}
+      student={profile.role === "student"}
+      preview={preview}
+    />
   );
 }
