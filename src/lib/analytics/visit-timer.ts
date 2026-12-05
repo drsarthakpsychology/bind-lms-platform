@@ -5,7 +5,8 @@
  * or closed. Total time stays the same; there are just far fewer requests.
  */
 
-export const FLUSH_EVERY_MS = 5 * 60 * 1000;
+// Under the 5-minute "Active now" window in src/lib/people/presence.ts.
+export const FLUSH_EVERY_MS = 4 * 60 * 1000;
 export const MAX_SLICE_SECONDS = 1800;
 const MAX_QUEUED = 8;
 

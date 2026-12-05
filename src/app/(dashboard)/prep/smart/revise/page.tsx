@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth/session";
 import { MODULES } from "@/lib/study";
 import { toReviseModule } from "@/lib/revise/plan";
 import { ReviseHome } from "@/components/revise/revise-home";
+import { caseSummaries } from "@/lib/casebook/summaries";
 import { loadLearnState, saveLearnState } from "@/app/(dashboard)/study/actions";
 
 export const metadata: Metadata = { title: "Revise" };
@@ -15,5 +16,6 @@ export default async function RevisePage() {
   const isAdmin = session.status === "ok" && session.profile.role === "admin";
   // Lab re-checks are listed only when the Lab is open (same rule as the Lab card on /games).
   const lab = isAdmin || labStatus === "unlocked";
-  return <ReviseHome modules={MODULES.map(toReviseModule)} serverState={serverState} save={saveLearnState} lab={lab} />;
+  const caseTitles = lab ? Object.fromEntries(caseSummaries().map((c) => [c.id, c.title])) : {};
+  return <ReviseHome modules={MODULES.map(toReviseModule)} serverState={serverState} save={saveLearnState} lab={lab} caseTitles={caseTitles} />;
 }

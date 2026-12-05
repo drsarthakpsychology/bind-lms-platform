@@ -30,7 +30,7 @@ describe("visit timer", () => {
     advance(30_000);
     timer.hidden();
     expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ path: "/b", seconds: 30 }));
-    expect(FLUSH_EVERY_MS).toBe(300_000);
+    expect(FLUSH_EVERY_MS).toBe(240_000);
   });
 
   it("sends when the tab is hidden and counts nothing while hidden", () => {
