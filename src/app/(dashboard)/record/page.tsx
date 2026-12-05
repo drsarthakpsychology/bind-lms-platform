@@ -29,9 +29,8 @@ export default async function RecordPage() {
     redirect("/practice/not-available");
   }
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // The signed-in profile getSession already read for this request (no extra sign-in check).
+  const user = await requireSession();
   if (!user) return null;
 
   // Monday of the current India-time week: one check-in per week. (The server

@@ -17,9 +17,8 @@ export const dynamic = "force-dynamic";
 export default async function ReflectPage() {
   await requireFeature("journal");
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // The signed-in profile getSession already read for this request (no extra sign-in check).
+  const user = await requireSession();
   if (!user) return null;
 
   const [{ data: entries }, { data: shares }] = await Promise.all([
