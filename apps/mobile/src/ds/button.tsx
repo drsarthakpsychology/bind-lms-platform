@@ -81,14 +81,25 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   React.useEffect(() => {
     release();
   });
-  React.useEffect(() => release, [release]);
+  // The connection check: a ref stops a second tap before the spinner has drawn, and a press
+  // whose button has left the screen is dropped, not sent late.
+  const checkingNow = React.useRef(false);
+  const gone = React.useRef(false);
+  React.useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+      release();
+    };
+  }, [release]);
   const run = () => {
     crumb.action(label);
     onPress?.();
   };
   const press = () => {
-    if (stopped || checking) return;
+    if (stopped || checking || checkingNow.current) return;
     if (needsServer && offline) {
+      checkingNow.current = true;
       setChecking(true);
       // The check never holds a press for long: past NET_WAIT_MS the action goes ahead and its own
       // request says what went wrong (and a request that gets through marks the phone online).
@@ -97,6 +108,8 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
         if (settled) return;
         settled = true;
         clearTimeout(cap);
+        checkingNow.current = false;
+        if (gone.current) return;
         setChecking(false);
         if (go) run();
         else toast.show("No internet. Check your connection and try again.");
