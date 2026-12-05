@@ -351,7 +351,7 @@ export function LectureScreen() {
               <T v={l.title.length > 34 ? "h2" : "h1"} accessibilityRole="header">
                 {l.title}
               </T>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: space[3], minHeight: 32 }}>
                 {/* The stamp shows "Watched"; a screen reader hears the word in this line instead. */}
                 <T v="small" tone="muted" num style={{ flex: 1 }} accessibilityLabel={watched ? [...metaParts, "Watched"].join(", ") : undefined}>
                   {(watched ? metaParts : [...metaParts, l.progress.watchedSeconds > 0 ? `Stopped at ${clock(l.progress.watchedSeconds)}` : null]).filter(Boolean).join(" · ")}
