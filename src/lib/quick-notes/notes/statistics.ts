@@ -12,7 +12,7 @@ const links = (related: string[]) => ({ moduleId: "statistics", related });
 export const STATS_NOTES: Assessment[] = [
   {
     id: "assess-stats-levels",
-    type: "assessment",
+    type: "methods",
     title: "Levels of measurement",
     aka: ["NOIR", "Nominal", "Ordinal", "Interval", "Ratio", "Scales of measurement"],
     topic: "basics",
@@ -51,7 +51,7 @@ export const STATS_NOTES: Assessment[] = [
   },
   {
     id: "assess-stats-descriptives",
-    type: "assessment",
+    type: "methods",
     title: "Describing scores: averages and spread",
     aka: ["Mean", "Median", "Mode", "Standard deviation", "Variance", "Range", "Skewness"],
     topic: "basics",
@@ -93,7 +93,7 @@ export const STATS_NOTES: Assessment[] = [
   },
   {
     id: "assess-stats-z-scores",
-    type: "assessment",
+    type: "methods",
     title: "The normal curve and standard scores",
     aka: ["z score", "T score", "Percentile", "Normal distribution", "68 95 99.7 rule", "Stanine", "Sten"],
     topic: "basics",
@@ -145,7 +145,7 @@ export const STATS_NOTES: Assessment[] = [
   },
   {
     id: "assess-stats-hypothesis",
-    type: "assessment",
+    type: "methods",
     title: "Hypothesis testing, errors and power",
     aka: ["p value", "Alpha", "Type I error", "Type II error", "Power", "Null hypothesis", "Bonferroni"],
     topic: "basics",
@@ -187,7 +187,7 @@ export const STATS_NOTES: Assessment[] = [
   },
   {
     id: "assess-stats-effect-size",
-    type: "assessment",
+    type: "methods",
     title: "Effect size",
     aka: ["Cohen's d", "Eta squared", "r squared", "Odds ratio", "Practical significance"],
     topic: "basics",
@@ -229,7 +229,7 @@ export const STATS_NOTES: Assessment[] = [
   },
   {
     id: "assess-stats-t-tests",
-    type: "assessment",
+    type: "methods",
     title: "t tests",
     aka: ["Independent samples t test", "Paired t test", "One-sample t test", "Student's t", "Levene's test", "Welch's t"],
     topic: "basics",
@@ -283,7 +283,7 @@ export const STATS_NOTES: Assessment[] = [
   },
   {
     id: "assess-stats-anova",
-    type: "assessment",
+    type: "methods",
     title: "Analysis of variance (ANOVA)",
     aka: ["One-way ANOVA", "F ratio", "Post hoc tests", "Tukey", "Factorial ANOVA", "Repeated measures ANOVA", "Interaction"],
     topic: "basics",
@@ -327,7 +327,7 @@ export const STATS_NOTES: Assessment[] = [
   },
   {
     id: "assess-stats-correlation",
-    type: "assessment",
+    type: "methods",
     title: "Correlation and regression",
     aka: ["Pearson r", "Regression line", "Coefficient of determination", "Multiple regression", "Scatterplot", "Spearman rho"],
     topic: "basics",
@@ -358,7 +358,7 @@ export const STATS_NOTES: Assessment[] = [
   },
   {
     id: "assess-stats-chi-square",
-    type: "assessment",
+    type: "methods",
     title: "Chi-square tests",
     aka: ["Chi-square test of independence", "Goodness of fit", "Contingency table", "Expected frequency", "Fisher's exact test", "McNemar"],
     topic: "basics",
@@ -388,7 +388,7 @@ export const STATS_NOTES: Assessment[] = [
   },
   {
     id: "assess-stats-nonparametric",
-    type: "assessment",
+    type: "methods",
     title: "Non-parametric tests",
     aka: ["Mann-Whitney U", "Wilcoxon signed-rank", "Kruskal-Wallis", "Friedman test", "Spearman rho", "Distribution-free tests"],
     topic: "basics",
@@ -440,7 +440,7 @@ export const STATS_NOTES: Assessment[] = [
   },
   {
     id: "assess-stats-choose-test",
-    type: "assessment",
+    type: "methods",
     title: "Choosing a test and reading the output",
     aka: ["Which test", "Test selection", "SPSS output", "APA reporting", "Statistical decision tree"],
     topic: "basics",

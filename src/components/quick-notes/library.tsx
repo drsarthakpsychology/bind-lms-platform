@@ -26,7 +26,7 @@ function quickScore(i: QuickItem, q: string): number {
   return 0;
 }
 
-const TYPE_TAG: Record<QuickType, string> = { criteria: "Criteria", summary: "Summary", differential: "Differential", distinction: "Compare", theory: "Theory", therapy: "Therapy", pharm: "Medicine", assessment: "Assessment", term: "Word", exam: "Exam points" };
+const TYPE_TAG: Record<QuickType, string> = { criteria: "Criteria", summary: "Summary", differential: "Differential", distinction: "Compare", theory: "Theory", therapy: "Therapy", pharm: "Medicine", assessment: "Assessment", methods: "Methods", term: "Word", exam: "Exam points" };
 
 /** Inside a topic: the typed Quick Notes first, then one-page summaries, older cards and medicines, words last. */
 const rank = (i: QuickItem) => (i.type === "term" ? 3 : !i.key.includes(":") ? 0 : i.key.startsWith("note:") ? 1 : 2);

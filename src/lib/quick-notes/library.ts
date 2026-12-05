@@ -33,9 +33,9 @@ const CHAPTER_TOPIC: [RegExp, Topic][] = [
 const chapterTopic = (ch: string): Topic => CHAPTER_TOPIC.find(([re]) => re.test(ch))?.[1] ?? "body";
 
 const TOPIC_ORDER: Topic[] = ["mood", "anxiety", "psychosis", "trauma", "child", "personality", "substance", "eating", "older", "body", "medicines", "therapy", "assessment", "theory", "basics", "law"];
-const TYPE_ORDER: QuickType[] = ["criteria", "distinction", "differential", "pharm", "therapy", "theory", "assessment", "summary", "term", "exam"];
+const TYPE_ORDER: QuickType[] = ["criteria", "distinction", "differential", "pharm", "therapy", "theory", "assessment", "methods", "summary", "term", "exam"];
 
-const CHIP: Record<QuickType, string> = { criteria: "Criteria", distinction: "Compare", differential: "Differentials", pharm: "Medicines", therapy: "Therapies", theory: "Theories", assessment: "Assessment", summary: "Summaries", term: "Words", exam: "Exam points" };
+const CHIP: Record<QuickType, string> = { criteria: "Criteria", distinction: "Compare", differential: "Differentials", pharm: "Medicines", therapy: "Therapies", theory: "Theories", assessment: "Assessment", methods: "Methods", summary: "Summaries", term: "Words", exam: "Exam points" };
 
 const cut = (s: string, n = 120) => (s.length > n ? `${s.slice(0, n - 1).replace(/\s+\S*$/, "")}...` : s);
 const noteText = (n: Note) => [n.title, n.tagline, pick(n.tldr, "student"), pick(n.tldr, "clinician"), ...n.sections.flatMap((s) => [s.title, ...s.points.flatMap((p) => (typeof p === "string" ? [p] : p))]), ...(n.terms ?? []).flat()];

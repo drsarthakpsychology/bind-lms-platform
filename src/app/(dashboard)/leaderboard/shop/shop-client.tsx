@@ -90,7 +90,9 @@ export function ShopClient(p: Props) {
         <h2 id="help-h" className="text-h3">Help</h2>
         <Item icon={<Wrench className="size-5" aria-hidden />} title={SHOP.streak_repair.label} text={repair.ok ? repair.text : `${SHOP.streak_repair.text} ${repair.text}`} cost={SHOP.streak_repair.cost} balance={balance} disabled={!repair.ok || pending} onBuy={() => buy("streak_repair", SHOP.streak_repair.label)} />
         <Item icon={<Lightbulb className="size-5" aria-hidden />} title={SHOP.hints_3.label} text={SHOP.hints_3.text} cost={SHOP.hints_3.cost} balance={balance} soon={!SHOP_READY.hints_3} disabled={pending} onBuy={() => buy("hints_3", SHOP.hints_3.label)} />
-        <Item icon={<Sparkles className="size-5" aria-hidden />} title={SHOP.bonus_case.label} text={SHOP.bonus_case.text} cost={SHOP.bonus_case.cost} balance={balance} soon={!SHOP_READY.bonus_case} disabled={pending} onBuy={() => buy("bonus_case", SHOP.bonus_case.label)} />
+        {SHOP_READY.bonus_case ? (
+          <Item icon={<Sparkles className="size-5" aria-hidden />} title={SHOP.bonus_case.label} text={SHOP.bonus_case.text} cost={SHOP.bonus_case.cost} balance={balance} soon={!SHOP_READY.bonus_case} disabled={pending} onBuy={() => buy("bonus_case", SHOP.bonus_case.label)} />
+        ) : null}
       </section>
 
       <section aria-labelledby="looks-h" className="space-y-3">

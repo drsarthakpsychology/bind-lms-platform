@@ -30,8 +30,8 @@ describe("GET /leaderboards/shop", () => {
     expect(r.status).toBe(200);
     expect(h.shop).toHaveBeenCalledWith(STUDENT_ID);
     expect(r.data).toMatchObject({ v: 1, ready: true, balance: 420, streak: { count: 3, alive: true }, repair: { ok: false } });
-    expect(r.data.items.map((i: { id: string }) => i.id)).toEqual(["streak_repair", "hints_3", "bonus_case"]);
-    expect(r.data.items.find((i: { id: string }) => i.id === "bonus_case").ready).toBe(false);
+    expect(r.data.items.map((i: { id: string }) => i.id)).toEqual(["streak_repair", "hints_3"]);
+    expect(r.data.items.every((i: { ready: boolean }) => i.ready)).toBe(true);
     const blue = r.data.looks.find((l: { id: string }) => l.id === "frame-blue");
     expect(blue).toMatchObject({ owned: true, worn: true, kind: "frame" });
     expect(r.data.looks.find((l: { id: string }) => l.id === "title-blue")).toMatchObject({ owned: false, worn: false });

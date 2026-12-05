@@ -2,8 +2,10 @@ import "server-only";
 /**
  * The question bank's per-student record (table prep_answers, see
  * supabase/migrations_pending/2026_11_prep_bank.sql): last answer, right and
- * wrong counts, and the Saved flag. Every call is wrapped: before the table
- * exists, reads say `ready: false` and writes are dropped quietly.
+ * wrong counts, and the Saved flag. Every call is wrapped: when the database
+ * cannot be reached, reads say `ready: false` and writes are dropped quietly.
+ * A read that fails for a passing reason (dropped connection, timeout) is tried
+ * again, and a lasting failure is logged, so "not ready" always has a trace.
  */
 import { createAdminClient } from "@/lib/supabase/server";
 import type { AnswerState } from "./progress";
@@ -30,13 +32,15 @@ export async function loadAnswers(userId: string): Promise<AnswerBook> {
   const db = admin();
   if (!db || !userId) return { ready: false, map };
   const page = (from: number) =>
-    db
-      .from("prep_answers")
-      .select("item, last_choice, last_ok, right_n, wrong_n, saved, last_at")
-      .eq("user_id", userId)
-      .order("last_at", { ascending: false })
-      .order("item")
-      .range(from, from + PAGE - 1);
+    withRetry(() =>
+      db
+        .from("prep_answers")
+        .select("item, last_choice, last_ok, right_n, wrong_n, saved, last_at")
+        .eq("user_id", userId)
+        .order("last_at", { ascending: false })
+        .order("item")
+        .range(from, from + PAGE - 1),
+    );
   const add = (data: Record<string, unknown>[] | null) => {
     for (const r of data ?? []) {
       if (map.has(String(r.item))) continue;
@@ -53,19 +57,27 @@ export async function loadAnswers(userId: string): Promise<AnswerBook> {
   try {
     // The first page, then the rest four pages at a time in parallel (not one after another).
     const first = await page(0);
-    if (first.error) return { ready: false, map };
+    if (first.error) {
+      console.error("loadAnswers: prep_answers read failed:", first.error.code, first.error.message);
+      return { ready: false, map };
+    }
     add(first.data);
     if ((first.data?.length ?? 0) >= PAGE) {
       for (let from = PAGE; from < MAX_ROWS; from += PAGE * 4) {
         const starts = [0, 1, 2, 3].map((k) => from + k * PAGE).filter((x) => x < MAX_ROWS);
         const got = await Promise.all(starts.map(page));
-        if (got.some((g) => g.error)) return { ready: false, map };
+        const bad = got.find((g) => g.error);
+        if (bad?.error) {
+          console.error("loadAnswers: prep_answers read failed:", bad.error.code, bad.error.message);
+          return { ready: false, map };
+        }
         for (const g of got) add(g.data);
         if (got.some((g) => (g.data?.length ?? 0) < PAGE)) break;
       }
     }
     return { ready: true, map };
-  } catch {
+  } catch (e) {
+    console.error("loadAnswers failed:", e instanceof Error ? e.message : e);
     return { ready: false, map };
   }
 }

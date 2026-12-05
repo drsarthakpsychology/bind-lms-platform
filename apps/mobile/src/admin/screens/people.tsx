@@ -12,7 +12,7 @@ import { space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useEnquiries, usePeople, usePerson, useRefreshAdmin } from "../api";
 import { emailReportLine } from "../safe";
 import { PEOPLE_VIEWS, STAGE_LABEL, STAGES, type EmailPreview, type LoginLinkResult, type PeopleView, type PersonRow, type StageId } from "../extra";
-import { ago, day, followUpDate, followUpLine, inPeopleView, plural, whatsapp, type Tone } from "../format";
+import { ago, callLink, day, followUpDate, followUpLine, inPeopleView, plural, whatsapp, type Tone } from "../format";
 import { ActionBar, Check, Dot, Facts, FilterChips, Loaded, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SelectRow, SmallButton, Status, SwipeRow, TabSwap, Tag } from "../kit";
 import { openStudent } from "../nav";
 import { useAdminRole, VIEW_ONLY_LINE } from "../role";
@@ -380,7 +380,7 @@ export function AdminPersonScreen() {
             </View>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
               {p.whatsappUrl || p.phone ? <SmallButton label="WhatsApp" icon={<MessageCircle {...icon} />} onPress={() => void openLink(p.whatsappUrl ?? whatsapp(p.phone!))} testID="person-whatsapp" /> : null}
-              {p.phone ? <SmallButton label="Call" icon={<Phone {...icon} />} onPress={() => void openLink(`tel:+91${p.phone!.replace(/\D/g, "").slice(-10)}`)} /> : null}
+              {p.phone ? <SmallButton label="Call" icon={<Phone {...icon} />} onPress={() => void openLink(callLink(p.phone!))} /> : null}
               <SmallButton label="Email" icon={<Mail {...icon} />} onPress={() => void openLink(`mailto:${p.email}`)} />
               {p.studentId ? <SmallButton label="Open student" onPress={() => openStudent(p.studentId!)} /> : null}
             </View>

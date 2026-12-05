@@ -10,7 +10,7 @@ import type { QuickItem, QuickLibrary, QuickNoteView, QuickSearch } from "./quic
  * words), read from /study/quick-notes. The list is small enough to keep;
  * search asks the server, which reads the text inside every note.
  */
-export const QUICK_ID = /^(criteria|diff|compare|theory|therapy|pharm|assess|exam)-[a-z0-9-]+$/;
+export const QUICK_ID = /^(criteria|diff|compare|theory|therapy|pharm|assess|methods|exam)-[a-z0-9-]+$/;
 export const isQuickId = (id: string) => QUICK_ID.test(id);
 
 export const quickKeys = {

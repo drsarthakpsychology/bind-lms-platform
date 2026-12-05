@@ -11,12 +11,12 @@ import { KindTag, Loads, LookupScreen, SearchField } from "./kit";
 import { nameScore, normQuery, pinnedQuick, recentQuick, useQuickLibrary, useQuickSearch } from "./quick-notes";
 import type { QuickItem, QuickLibrary, QuickType } from "./quick-notes-types";
 
-const TAG: Record<QuickType, string> = { criteria: "Criteria", summary: "Summary", differential: "Differential", distinction: "Compare", theory: "Theory", therapy: "Therapy", pharm: "Medicine", assessment: "Assessment", term: "Word", exam: "Exam points" };
+const TAG: Record<QuickType, string> = { criteria: "Criteria", summary: "Summary", differential: "Differential", distinction: "Compare", theory: "Theory", therapy: "Therapy", pharm: "Medicine", assessment: "Assessment", methods: "Methods", term: "Word", exam: "Exam points" };
 /** Long types show a first slice here; the rest are a tap away. */
 const CAP = 24;
 
 function ItemRow({ i, snippet, testID, tag = true }: { i: QuickItem; snippet?: string | null; testID?: string; /** Off inside a one-type shelf, where it would repeat the chip. */ tag?: boolean }) {
-  return <Row testID={testID ?? `qn-row-${i.key}`} title={i.title} meta={snippet ?? i.line} trailing={tag ? <KindTag>{TAG[i.type]}</KindTag> : undefined} onPress={() => go(i.app)} chevron accessibilityLabel={`${i.title}. ${TAG[i.type]}. ${snippet ?? i.line}`} />;
+  return <Row testID={testID ?? `qn-row-${i.key}`} title={i.title} meta={snippet ?? i.line} trailing={tag ? <KindTag>{TAG[i.type] ?? "Quick Note"}</KindTag> : undefined} onPress={() => go(i.app)} chevron accessibilityLabel={`${i.title}. ${TAG[i.type] ?? "Quick Note"}. ${snippet ?? i.line}`} />;
 }
 
 function useDebounced(v: string, ms = 180) {
@@ -196,7 +196,7 @@ export function QuickBrowse({ initialType, initialQuery = "", also = true }: { i
   );
 }
 
-const TYPES: QuickType[] = ["criteria", "summary", "differential", "distinction", "theory", "therapy", "pharm", "assessment", "term", "exam"];
+const TYPES: QuickType[] = ["criteria", "summary", "differential", "distinction", "theory", "therapy", "pharm", "assessment", "methods", "term", "exam"];
 
 /** /notes: Quick Notes on its own screen (old links to the revision notes list land here). Takes ?type= and ?q=. */
 export function QuickNotesScreen() {

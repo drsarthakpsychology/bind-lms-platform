@@ -16,7 +16,8 @@ export const GET = appRoute({ auth: "bearer", gates: { path: "/leaderboard/shop"
     balance: s.balance,
     streak: s.streak,
     repair: s.repair,
-    items: (Object.keys(SHOP) as (keyof typeof SHOP)[]).map((id) => ({ id, label: SHOP[id].label, cost: SHOP[id].cost, text: SHOP[id].text, ready: SHOP_READY[id] })),
+    // Only things that can be bought are listed; an item whose game side is off stays out of the shop.
+    items: (Object.keys(SHOP) as (keyof typeof SHOP)[]).filter((id) => SHOP_READY[id]).map((id) => ({ id, label: SHOP[id].label, cost: SHOP[id].cost, text: SHOP[id].text, ready: SHOP_READY[id] })),
     looks: (Object.keys(LOOKS) as LookId[]).map((id) => ({ id, label: LOOKS[id].label, kind: LOOKS[id].kind, cost: LOOKS[id].cost, owned: owned.has(id), worn: worn.frame === id || worn.title === id })),
     note: "Spending XP never lowers your level or this week's league points.",
   };
