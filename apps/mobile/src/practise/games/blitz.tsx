@@ -12,6 +12,7 @@ import { EndPanel, EndThumb, GameFrame, HudBar, HudLine, MoveError, StartScreen 
 import { Tile, AnswerRow } from "../parts";
 import { useReactions } from "../reactions";
 import { say } from "../say";
+import { type Ticker, useTick, useTicker } from "../ticker";
 import { BLITZ_MS, multiplier, type BlitzAnswer, type BlitzFinish, type BlitzPrompt, type BlitzStart } from "../types";
 
 const HOW = ["You have **60 seconds**. The clock is the server's: it does not pause.", "Tap the answer. The next question comes at once.", "Three right in a row doubles your points, six triples them, ten makes it four times.", "A wrong answer only resets the streak. Nothing is taken away."];
@@ -47,7 +48,8 @@ export function BlitzGame() {
   const [q, setQ] = React.useState<BlitzPrompt | null>(null);
   const [run, setRun] = React.useState({ score: 0, combo: 0, correct: 0, answered: 0, best: 0 });
   const [reveal, setReveal] = React.useState<{ picked: number; answer: number } | null>(null);
-  const [left, setLeft] = React.useState(BLITZ_MS);
+  /** Time left. Written five times a second and read only by the HUD, so the question and options never redraw for the clock. */
+  const left = useTicker(BLITZ_MS);
   const [misses, setMisses] = React.useState<Miss[]>([]);
   const token = React.useRef<string | null>(null);
   const endAt = React.useRef(0);
@@ -59,11 +61,11 @@ export function BlitzGame() {
   const finish = React.useCallback(async () => {
     if (finishing.current) return;
     finishing.current = true;
-    setLeft(0);
+    left.set(0);
     const t = token.current;
     const done = t ? await play<BlitzFinish>("blitz", "finish", t).catch(() => null) : null;
     setPhase({ t: "end", done });
-  }, []);
+  }, [left]);
 
   /** The round ended with the line down: try the same finish again from the end screen. */
   const [resending, setResending] = React.useState(false);
@@ -82,7 +84,7 @@ export function BlitzGame() {
     if (phase.t !== "run") return;
     const id = setInterval(() => {
       const l = Math.max(0, endAt.current - clock());
-      setLeft(l);
+      left.set(l);
       // Ten seconds left: one warning bump, and it is said for a screen reader.
       if (l > 0 && l <= 10_000 && !lastTen.current) {
         lastTen.current = true;
@@ -95,7 +97,7 @@ export function BlitzGame() {
       }
     }, 200);
     return () => clearInterval(id);
-  }, [phase.t, finish]);
+  }, [phase.t, finish, left]);
 
   // 3, 2, 1, Go. The round is dealt while the count runs, so the wait for the server hides inside it;
   // a slow deal holds on "Go" and the round starts the moment it lands.
@@ -149,7 +151,7 @@ export function BlitzGame() {
     }
     token.current = r.token;
     setQ(r.question);
-    setLeft(r.msLeft);
+    left.set(r.msLeft);
     setDealt(true);
   };
 
@@ -222,13 +224,7 @@ export function BlitzGame() {
   }
 
   const mult = multiplier(run.combo);
-  const secs = Math.ceil(left / 1000);
-  const hud = (
-    <View>
-      <HudBar value={(left / BLITZ_MS) * 100} label={`${secs} seconds left`} />
-      <HudLine left={`${run.correct} right · ${secs}s`} right={mult > 1 ? <Stamp fire={mult} rotate={-4}><View accessible accessibilityLabel={`Points times ${mult}`} style={{ backgroundColor: c.onField, borderRadius: 999, paddingHorizontal: space[3], paddingVertical: 2 }}><T v="small" num testID="blitz-mult" style={{ color: c.field, fontFamily: fonts.bold }}>{`x${mult}`}</T></View></Stamp> : undefined} />
-    </View>
-  );
+  const hud = <BlitzHud left={left} correct={run.correct} right={mult > 1 ? <Stamp fire={mult} rotate={-4}><View accessible accessibilityLabel={`Points times ${mult}`} style={{ backgroundColor: c.onField, borderRadius: 999, paddingHorizontal: space[3], paddingVertical: 2 }}><T v="small" num testID="blitz-mult" style={{ color: c.field, fontFamily: fonts.bold }}>{`x${mult}`}</T></View></Stamp> : undefined} />;
   return (
     <GameFrame testID="game-blitz" title="Blitz" score={String(run.score)} hud={hud} hideHowTo confirmLeave>
       {phase.t === "count" ? (
@@ -269,5 +265,17 @@ export function BlitzGame() {
         </Swap>
       ) : null}
     </GameFrame>
+  );
+}
+
+/** The time bar and the line under it. Only this redraws as the clock runs. */
+function BlitzHud({ left: ticker, correct, right }: { left: Ticker; correct: number; right?: React.ReactNode }) {
+  const left = useTick(ticker, (l) => l);
+  const secs = Math.ceil(left / 1000);
+  return (
+    <View>
+      <HudBar value={(left / BLITZ_MS) * 100} label={`${secs} seconds left`} />
+      <HudLine left={`${correct} right · ${secs}s`} right={right} />
+    </View>
   );
 }

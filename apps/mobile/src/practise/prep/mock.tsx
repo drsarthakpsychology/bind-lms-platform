@@ -16,6 +16,7 @@ import { moveError, play, useRead } from "../api";
 import type { PrepMockResult, PrepMocks } from "../contract";
 import { EndPanel, FrameError, FrameLoading, GameFrame, MoveError, loadLine } from "../frame";
 import { sayOnIos } from "../say";
+import { type Ticker, useTick, useTicker } from "../ticker";
 import { Stagger } from "../fx";
 import { AnswerRow } from "../parts";
 import { reactions } from "../reactions";
@@ -181,6 +182,41 @@ function Cell({ n, st, current, onPress }: { n: number; st: CellState; current: 
   );
 }
 
+type ClockProps = { ticker: Ticker; deadline: number; skew: number };
+
+/** The clock pill. It alone redraws each second; the question and options do not. */
+function MockClock({ ticker, deadline, skew }: ClockProps) {
+  const c = useTheme();
+  // Whole seconds left: the pill redraws once a second, never more.
+  const secs = useTick(ticker, (t) => Math.ceil((deadline - (t + skew)) / 1000));
+  const left = secs * 1000;
+  const warn = left <= WARN_MS;
+  return (
+    <View accessible accessibilityRole="timer" accessibilityLabel={`Time left ${clock(left)}`} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 40, paddingHorizontal: space[3], borderRadius: 20, backgroundColor: warn ? c.missBg : c.fieldTint }} testID="mock-clock">
+      {warn ? <TriangleAlert size={16} color={c.ink} /> : <Clock size={16} color={c.onField} />}
+      <T style={{ fontFamily: fonts.bold, fontSize: 18, lineHeight: 22, color: warn ? c.ink : c.onField }} num>
+        {clock(left)}
+      </T>
+    </View>
+  );
+}
+
+/** "5 minutes left" and "1 minute left", each shown through its minute (TalkBack reads it). */
+function MockWarnLine({ ticker, deadline, skew }: ClockProps) {
+  const minute = useTick(ticker, (t) => {
+    const left = deadline - (t + skew);
+    if (left > WARN_MS) return 0;
+    const m = Math.ceil(left / 60000);
+    return m === 5 || m === 1 ? m : 0;
+  });
+  if (!minute) return null;
+  return (
+    <T v="small" tone="alert" accessibilityLiveRegion="polite">
+      {minute === 5 ? "5 minutes left" : "1 minute left"}
+    </T>
+  );
+}
+
 /** /prep/mock/:spec: intro, then the paper under the clock, then the result. */
 export function MockExamScreen() {
   const { spec: specId = "" } = useLocalSearchParams<{ spec: string }>();
@@ -197,7 +233,8 @@ export function MockExamScreen() {
   const [visited, setVisited] = React.useState<Record<string, boolean>>({});
   const [at, setAt] = React.useState(0);
   const [dir, setDir] = React.useState<1 | -1>(1);
-  const [now, setNow] = React.useState(0);
+  // The time lives in a ticker, not in state: a tick redraws the clock pill only, never the question.
+  const ticker = useTicker();
   const [skew, setSkew] = React.useState(0);
   const [palette, setPalette] = React.useState(false);
   const [confirm, setConfirm] = React.useState(false);
@@ -213,6 +250,17 @@ export function MockExamScreen() {
   const submitRef = React.useRef<(auto: boolean) => void>(() => undefined);
 
   const flat = React.useMemo(() => (paper ? paper.sections.flatMap((s, si) => s.questions.map((q) => ({ q, si, title: s.title }))) : []), [paper]);
+  const counts = React.useMemo(() => {
+    const n = { answered: 0, marked: 0, notAnswered: 0, notVisited: 0 };
+    for (const x of flat) {
+      const st = cellState(answers[x.q.id] != null, !!marked[x.q.id], !!visited[x.q.id]);
+      if (st === "answered" || st === "answered-marked") n.answered++;
+      if (st === "marked" || st === "answered-marked") n.marked++;
+      if (st === "not-answered") n.notAnswered++;
+      if (st === "not-visited") n.notVisited++;
+    }
+    return n;
+  }, [flat, answers, marked, visited]);
 
   /** Adds the time on the open question to its total (called on every move and at hand-in). */
   const stopClock = () => {
@@ -243,7 +291,7 @@ export function MockExamScreen() {
       }
       const t = Date.now();
       setSkew(r.serverNow - t);
-      setNow(t);
+      ticker.set(t);
       setPaper(r);
       const first = r.sections.flatMap((s) => s.questions)[0];
       if (first) {
@@ -297,7 +345,7 @@ export function MockExamScreen() {
     if (!live || !paper) return;
     const tick = () => {
       const t = Date.now();
-      setNow(t);
+      ticker.set(t);
       // Five minutes and one minute left: one warning bump each, and VoiceOver hears it (TalkBack reads the live line).
       const leftNow = paper.deadline - (t + skew);
       for (const m of [5, 1] as const) {
@@ -320,7 +368,9 @@ export function MockExamScreen() {
       clearInterval(id);
       sub.remove();
     };
-  }, [live, paper, skew]);
+  }, [live, paper, skew, ticker]);
+  /** Time is up (redraws this screen once, when it flips). */
+  const over = useTick(ticker, (t) => !!paper && paper.deadline - (t + skew) <= 0);
 
   if (list.isError && list.data === undefined) return <FrameError title="Mock test" web="/prep/mock" error={list.error} onRetry={() => void list.refetch()} />;
   if (!list.data) return <FrameLoading title="Mock test" />;
@@ -356,17 +406,7 @@ export function MockExamScreen() {
     );
   }
 
-  const left = paper.deadline - (now + skew);
-  const warn = left <= WARN_MS;
   const cur = flat[at];
-  const counts = { answered: 0, marked: 0, notAnswered: 0, notVisited: 0 };
-  for (const x of flat) {
-    const st = cellState(answers[x.q.id] != null, !!marked[x.q.id], !!visited[x.q.id]);
-    if (st === "answered" || st === "answered-marked") counts.answered++;
-    if (st === "marked" || st === "answered-marked") counts.marked++;
-    if (st === "not-answered") counts.notAnswered++;
-    if (st === "not-visited") counts.notVisited++;
-  }
   const q = cur?.q;
   const isMarked = q ? !!marked[q.id] : false;
   const pick = (j: number) => {
@@ -378,16 +418,10 @@ export function MockExamScreen() {
     haptic.select();
     setMarked((m) => ({ ...m, [q.id]: !m[q.id] }));
   };
-  const minute = Math.ceil(left / 60000);
   const hud = (
     <View style={{ gap: space[2] }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
-        <View accessible accessibilityRole="timer" accessibilityLabel={`Time left ${clock(left)}`} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 40, paddingHorizontal: space[3], borderRadius: 20, backgroundColor: warn ? c.missBg : c.fieldTint }} testID="mock-clock">
-          {warn ? <TriangleAlert size={16} color={c.ink} /> : <Clock size={16} color={c.onField} />}
-          <T style={{ fontFamily: fonts.bold, fontSize: 18, lineHeight: 22, color: warn ? c.ink : c.onField }} num>
-            {clock(left)}
-          </T>
-        </View>
+        <MockClock ticker={ticker} deadline={paper.deadline} skew={skew} />
         <View style={{ flex: 1 }} />
         <Pressable accessibilityRole="button" accessibilityLabel="All questions" onPress={() => setPalette(true)} hitSlop={4} testID="mock-palette" style={({ pressed }) => ({ minHeight: 40, flexDirection: "row", alignItems: "center", gap: space[1], paddingHorizontal: space[3], borderRadius: 20, backgroundColor: c.fieldTint, opacity: pressed ? 0.8 : 1 })}>
           <Grid3x3 size={16} color={c.onField} />
@@ -401,11 +435,7 @@ export function MockExamScreen() {
         </Pressable>
       </View>
       <ProgressFill pct={(counts.answered / Math.max(1, flat.length)) * 100} height={3} />
-      {warn && (minute === 5 || minute === 1) ? (
-        <T v="small" tone="alert" accessibilityLiveRegion="polite">
-          {minute === 5 ? "5 minutes left" : "1 minute left"}
-        </T>
-      ) : null}
+      <MockWarnLine ticker={ticker} deadline={paper.deadline} skew={skew} />
     </View>
   );
 
@@ -503,15 +533,15 @@ export function MockExamScreen() {
               </View>
             ))}
           </View>
-          {!submitting && left > 0 ? (
+          {!submitting && !over ? (
             <T v="small" tone="muted">
               The clock keeps running.
             </T>
           ) : null}
           <MoveError text={error} />
           {slowSubmit ? <PixelLoader label="Marking your paper" /> : null}
-          <Button label={error ? "Try again" : "Submit now"} icon={<Send size={18} color={c.onPrimary} />} busy={!!submitting} onPress={() => void submit(left <= 0)} testID="mock-submit" />
-          {!submitting && left > 0 ? <Button kind="text" label="Keep going" onPress={() => setConfirm(false)} testID="mock-keep" /> : null}
+          <Button label={error ? "Try again" : "Submit now"} icon={<Send size={18} color={c.onPrimary} />} busy={!!submitting} onPress={() => void submit(over)} testID="mock-submit" />
+          {!submitting && !over ? <Button kind="text" label="Keep going" onPress={() => setConfirm(false)} testID="mock-keep" /> : null}
         </View>
       </Sheet>
     </GameFrame>
