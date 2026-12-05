@@ -95,6 +95,7 @@ import { STATISTICS_L02 } from "./statistics-l02";
 import { STATISTICS_L03 } from "./statistics-l03";
 import { STATISTICS_L04 } from "./statistics-l04";
 import { STATISTICS_L05 } from "./statistics-l05";
+import { UGC_PAPER1_L01 } from "./ugc-paper1-l01";
 
 /** Every hand-written long answer. Writers add part files and spread them in here. */
 export const LONG_QA: LongQA[] = [
@@ -194,4 +195,5 @@ export const LONG_QA: LongQA[] = [
   ...STATISTICS_L03,
   ...STATISTICS_L04,
   ...STATISTICS_L05,
+  ...UGC_PAPER1_L01,
 ];
