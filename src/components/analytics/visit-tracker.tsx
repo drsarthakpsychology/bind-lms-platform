@@ -2,51 +2,48 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
+import { createVisitTimer, FLUSH_EVERY_MS, type VisitSlice } from "@/lib/analytics/visit-timer";
 
-const SLICE_MS = 2 * 60 * 1000;
+function post(slice: VisitSlice) {
+  const payload = JSON.stringify(slice);
+  try {
+    if (navigator.sendBeacon?.("/api/visit", new Blob([payload], { type: "application/json" }))) return;
+  } catch {
+    /* fall through */
+  }
+  void fetch("/api/visit", { method: "POST", body: payload, keepalive: true, headers: { "Content-Type": "application/json" } }).catch(() => {});
+}
 
 /**
- * Reports time on each page in 2-minute slices while the tab is visible, and
- * the last slice when the student moves on or hides the tab. Renders nothing.
+ * Reports time on each page. A page change sends nothing by itself; finished
+ * pages are sent together every 5 minutes while the tab is visible, and when
+ * the tab is hidden or closed. Renders nothing.
  */
 export function VisitTracker() {
   const pathname = usePathname();
+  const timerRef = React.useRef<ReturnType<typeof createVisitTimer> | null>(null);
 
   React.useEffect(() => {
-    let start = document.visibilityState === "visible" ? Date.now() : 0;
-
-    const send = () => {
-      if (!start) return;
-      const seconds = Math.round((Date.now() - start) / 1000);
-      const payload = JSON.stringify({ path: pathname, enteredAt: new Date(start).toISOString(), seconds: Math.min(seconds, 1800) });
-      start = 0;
-      if (seconds < 2) return;
-      try {
-        if (navigator.sendBeacon?.("/api/visit", new Blob([payload], { type: "application/json" }))) return;
-      } catch {
-        /* fall through */
-      }
-      void fetch("/api/visit", { method: "POST", body: payload, keepalive: true, headers: { "Content-Type": "application/json" } }).catch(() => {});
-    };
-
-    const tick = window.setInterval(() => {
-      if (!start) return;
-      send();
-      start = Date.now();
-    }, SLICE_MS);
-    const onVis = () => {
-      if (document.visibilityState === "hidden") send();
-      else if (!start) start = Date.now();
-    };
+    const timer = createVisitTimer({ now: Date.now, send: post, visible: document.visibilityState === "visible", path: pathname });
+    timerRef.current = timer;
+    const tick = window.setInterval(() => timer.tick(), FLUSH_EVERY_MS);
+    const onVis = () => (document.visibilityState === "hidden" ? timer.hidden() : timer.visible());
+    const onHide = () => timer.stop();
     document.addEventListener("visibilitychange", onVis);
-    window.addEventListener("pagehide", send);
-
+    window.addEventListener("pagehide", onHide);
     return () => {
-      send();
+      timer.stop();
+      timerRef.current = null;
       window.clearInterval(tick);
       document.removeEventListener("visibilitychange", onVis);
-      window.removeEventListener("pagehide", send);
+      window.removeEventListener("pagehide", onHide);
     };
+    // Started once; page changes go through setPath below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  React.useEffect(() => {
+    timerRef.current?.setPath(pathname);
   }, [pathname]);
 
   return null;
