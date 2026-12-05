@@ -201,7 +201,7 @@ export const TOPIC_GROUPS: Record<Subject, readonly TopicGroup[]> = {
     g("foundations", "What positive psychology is", /^(origins|three-pillars|jahoda|authentic|perma|second-wave|criticisms|keyes|hedonic-eudaimonic)/, "applied/1-3"),
     g("wellbeing", "Happiness and wellbeing", /^(swb|swls|sdt|ryff|wellbeing|subjective|set-point|hedonic|genetics-wellbeing|gene-expression|very-happy|money|income|u-curve|culture-happiness|indian-wellbeing|panas|happiness|affective-forecasting|experiencing|esm|nun-study|perma-measure)/, "applied/1-3"),
     g("emotions", "Positive emotions and flow", /^(broaden|undo|positivity-ratio|savouring|awe|duchenne|flow|autotelic|gratitude|prosocial|acr$)/, "applied/1-3"),
-    g("strengths", "Strengths and virtues", /^(via|signature|strengths|wisdom|grit|mindset|hope|forgiveness|self-compassion|meaning|emotional-intelligence|maas|anasakti|triguna)/, "applied/1-3"),
+    g("strengths", "Strengths and virtues", /^(via|signature|strengths|wisdom|grit|mindset|hope|forgiveness|self-compassion|meaning|emotional-intelligence|maas|mindfulness|anasakti|triguna)/, "applied/1-3"),
     g("optimism", "Optimism, resilience and interventions", /^(dispositional-optimism|learned-optimism|explanatory|optimism|defensive|resilience|bonanno|kauai|steeling|ptg|penn|socioemotional|ppi|positive-|person-activity)/, "applied/2-2"),
     g("sport", "Sport and performance psychology", /^(sport-|arousal-performance|catastrophe-model|izof|goal-types|imagery$|attention-nideffer|choking|injury-psych)/, "applied/3-3"),
   ],
