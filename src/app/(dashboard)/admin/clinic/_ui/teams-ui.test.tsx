@@ -98,7 +98,7 @@ describe("TeamPanel (student)", () => {
     render(<TeamPanel data={mine} actions={{ ask, withdraw: noop }} />);
     expect(screen.getByText("Team Cortex")).toBeTruthy();
     expect(screen.getByText("Bina")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Ask to come on one day only" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ask to come on the same day every week" }));
     fireEvent.click(screen.getByRole("radio", { name: "Tue" }));
     fireEvent.change(screen.getByLabelText("Why"), { target: { value: "College on other days" } });
     await act(async () => {

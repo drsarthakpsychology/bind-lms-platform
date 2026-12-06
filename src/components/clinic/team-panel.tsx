@@ -97,7 +97,7 @@ function FixedDay({ data, actions }: { data: ClinicMyTeam; actions: TeamActions 
   return (
     <section aria-labelledby="opd-fixed" className="flex min-w-0 flex-col gap-3">
       <h2 id="opd-fixed" className="type-h3">
-        Fixed day
+        Same day every week
       </h2>
       {r ? (
         <div className="flex min-w-0 flex-col gap-1">
@@ -116,7 +116,7 @@ function FixedDay({ data, actions }: { data: ClinicMyTeam; actions: TeamActions 
       ) : null}
       {data.canRequest && !open ? (
         <button type="button" className={cn(quietButton, "sm:self-start")} onClick={() => setOpen(true)}>
-          Ask to come on one day only
+          Ask to come on the same day every week
         </button>
       ) : null}
       {data.canRequest && open ? (

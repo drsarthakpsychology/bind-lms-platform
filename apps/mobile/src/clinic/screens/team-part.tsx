@@ -107,7 +107,7 @@ function FixedDay({ data }: { data: W.ClinicMyTeam }) {
   };
   return (
     <View style={{ gap: space[2] }}>
-      <Label>Fixed day</Label>
+      <Label>Same day every week</Label>
       {r ? (
         <StoneList>
           <Line testID="opd-fixed-request">
@@ -127,8 +127,8 @@ function FixedDay({ data }: { data: W.ClinicMyTeam }) {
       {r && (r.status === "pending" || r.status === "approved") ? (
         <Button kind="text" full={false} label="Withdraw" busy={busy} needsServer onPress={() => void run(() => teamCalls.withdraw(r.id), "Request withdrawn")} testID="opd-fixed-withdraw" />
       ) : null}
-      {data.canRequest ? <Button kind="quiet" label="Ask to come on one day only" onPress={() => setOpen(true)} testID="opd-fixed-open" /> : null}
-      <Sheet open={open} onClose={() => setOpen(false)} title="Ask for a fixed day" testID="opd-fixed-sheet">
+      {data.canRequest ? <Button kind="quiet" label="Ask to come on the same day every week" onPress={() => setOpen(true)} testID="opd-fixed-open" /> : null}
+      <Sheet open={open} onClose={() => setOpen(false)} title="Ask for the same day every week" testID="opd-fixed-sheet">
         <View style={{ gap: space[4] }}>
           <Pills label="Day" value={day} onChange={setDay} options={[1, 2, 3, 4, 5, 6].map((d) => ({ id: String(d), name: WEEKDAY_SHORT[d]! }))} testID="opd-fixed-day" />
           <Field label="Why" value={reason} onChangeText={setReason} maxLength={300} testID="opd-fixed-reason" />
