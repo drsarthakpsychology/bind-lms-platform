@@ -93,7 +93,7 @@ describe("TeamPanel (student)", () => {
     team: { id: "t1", name: "Team Cortex", batch: "morning", lead: { userId: "a", name: "Asha" }, members: [{ userId: "a", name: "Asha", lead: true }, { userId: "b", name: "Bina", lead: false }] },
     request: null, canRequest: true,
   };
-  it("shows my team and asks for a fixed day once", async () => {
+  it("shows my team and asks for the same day every week once", async () => {
     const ask = vi.fn(async () => ({ ok: true as const, data: null }));
     render(<TeamPanel data={mine} actions={{ ask, withdraw: noop }} />);
     expect(screen.getByText("Team Cortex")).toBeTruthy();

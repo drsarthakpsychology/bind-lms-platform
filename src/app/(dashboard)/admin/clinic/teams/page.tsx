@@ -14,7 +14,7 @@ export const metadata = { title: "OPD teams" };
 
 const VIEWS = [
   { id: "teams", label: "Teams" },
-  { id: "requests", label: "Day requests" },
+  { id: "requests", label: "Same day every week requests" },
   { id: "schedule", label: "Schedule" },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
@@ -56,7 +56,7 @@ async function RequestsBody({ cohortId, status, canWrite, href }: { cohortId: st
           {status === "all" ? "Show waiting only" : "Show all"}
         </Link>
       </p>
-      {res.ok ? <DayRequestQueue data={res.data} decide={decideFixedDay} canWrite={canWrite} /> : <ClinicLoadError res={res} what="day requests" />}
+      {res.ok ? <DayRequestQueue data={res.data} decide={decideFixedDay} canWrite={canWrite} /> : <ClinicLoadError res={res} what="same day every week requests" />}
     </>
   );
 }

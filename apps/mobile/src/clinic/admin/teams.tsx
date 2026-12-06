@@ -217,10 +217,10 @@ function RequestsTab() {
   return (
     <View style={{ gap: space[3] }}>
       <FilterChips label="Show" value={status} onChange={setStatus} testID="dayreq-filter" options={[{ id: "pending", name: "Waiting" }, { id: "all", name: "All" }]} />
-      <ClinicLoaded admin q={q} what="day requests" skeleton={<RowsSkeleton rows={3} />}>
+      <ClinicLoaded admin q={q} what="same day every week requests" skeleton={<RowsSkeleton rows={3} />}>
         {(d) =>
           !d.ready ? (
-            <NotReady what="Day requests" />
+            <NotReady what="Same day every week requests" />
           ) : d.requests.length ? (
             <View>
               {d.requests.map((r) => (
@@ -339,7 +339,7 @@ export function AdminTeamsScreen() {
   const { refresh, refreshing } = useRefreshAdmin();
   return (
     <Screen testID="admin-teams" title="OPD teams" onRefresh={refresh} refreshing={refreshing}>
-      <ScrollTabs<Tab> tabs={[{ id: "teams", name: "Teams" }, { id: "requests", name: "Day requests" }, { id: "schedule", name: "Schedule" }]} value={tab} onChange={setTab} />
+      <ScrollTabs<Tab> tabs={[{ id: "teams", name: "Teams" }, { id: "requests", name: "Same day every week requests" }, { id: "schedule", name: "Schedule" }]} value={tab} onChange={setTab} />
       {tab === "teams" ? <TeamsTab /> : tab === "requests" ? <RequestsTab /> : <ScheduleTab />}
     </Screen>
   );

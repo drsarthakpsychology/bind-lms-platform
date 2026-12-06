@@ -48,7 +48,7 @@ describe("OPD teams: student", () => {
     expect(screen.queryByTestId("opd-team-part")).toBeNull();
   });
 
-  it("shows my team and sends one fixed day request", async () => {
+  it("shows my team and sends one same day every week request", async () => {
     const post = jest.spyOn(api, "post").mockImplementation((async () => ({ ...MINE, canRequest: false, request: { id: "r1", weekday: 2, reason: "College", status: "pending", decisionNote: null, createdAt: "", decidedAt: null } })) as never);
     await render(<TeamPart data={MINE} />);
     expect(screen.getByTestId("opd-team-name")).toBeTruthy();
@@ -132,7 +132,7 @@ describe("OPD teams: admin", () => {
   it("day requests and the schedule", async () => {
     const post = jest.spyOn(api, "post").mockImplementation((async () => ({})) as never);
     await render(<AdminTeamsScreen />);
-    await fireEvent.press(screen.getByText("Day requests"));
+    await fireEvent.press(screen.getByText("Same day every week requests"));
     await wf(() => expect(screen.getByTestId("dayreq-r1")).toBeTruthy());
     expect(screen.getByText(/Every Tuesday/)).toBeTruthy();
     await fireEvent.press(screen.getByTestId("dayreq-r1-approve"));

@@ -17,10 +17,10 @@ const STATUS_LABEL = { pending: "Waiting", approved: "Approved", rejected: "Not 
 type Req = ClinicDayRequestQueue["requests"][number];
 
 export function DayRequestQueue({ data, decide, canWrite }: { data: ClinicDayRequestQueue; decide: (id: string, body: ClinicDayDecisionBody) => Promise<Res<unknown>>; canWrite: boolean }) {
-  if (!data.ready) return <Notice>Day requests are not switched on yet. They start once the OPD teams database update is run.</Notice>;
+  if (!data.ready) return <Notice>Same day every week requests are not switched on yet. They start once the OPD teams database update is run.</Notice>;
   if (!data.requests.length) return <Empty>Nothing here.</Empty>;
   return (
-    <Rows label="Fixed day requests">
+    <Rows label="Same day every week requests">
       {data.requests.map((r) => (
         <RequestRow key={r.id} r={r} decide={decide} canWrite={canWrite} />
       ))}
