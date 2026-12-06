@@ -1,0 +1,236 @@
+"use client";
+
+import * as React from "react";
+import { ChevronLeft } from "lucide-react";
+import { Section } from "@/components/ds";
+import { textButton } from "@/components/ds/parts";
+import { noteAnswer, useToolHistory } from "@/lib/history/client";
+import type { HistoryRow } from "@/lib/history/order";
+import { historyItem, type ConvertPublic, type InterpretPublic, type ProtocolPublic, type ToolPublic } from "@/lib/testing/types";
+import { cn } from "@/lib/utils";
+import { checkAdministration, checkConversion, checkInterpretation, checkReport, checkScoring, loadStep } from "@/app/(dashboard)/practice/testing/actions";
+import { Administer } from "./administer";
+import { ProtocolScorer } from "./protocol-scorer";
+import { ConvertStep } from "./norms-table";
+import { ReportWriter } from "./report-writer";
+
+/**
+ * One Testing Lab tool: give the test (the script and the checks), then
+ * work through filled protocols, each in three steps: score, convert,
+ * interpret and report. A step opens once the one before it is marked, on
+ * this visit or an earlier one (answer history, tool "testing").
+ */
+
+type Step = "score" | "convert" | "report";
+const STEPS: { id: Step; label: string }[] = [
+  { id: "score", label: "Score" },
+  { id: "convert", label: "Convert" },
+  { id: "report", label: "Interpret and report" },
+];
+const LEVEL = { 1: "Starter", 2: "Tricky", 3: "Hard" } as const;
+
+function caseStatus(id: string, seen: (item: string) => boolean | null | undefined): string | undefined {
+  const report = seen(historyItem.step(id, "report"));
+  if (report === true) return "Done";
+  if (report !== undefined || seen(historyItem.step(id, "score")) !== undefined) return "Started";
+  return undefined;
+}
+
+function CaseRun({ toolId, protocol, history, onBack }: { toolId: string; protocol: ProtocolPublic; history: ReadonlyMap<string, HistoryRow>; onBack: () => void }) {
+  const [step, setStep] = React.useState<Step>("score");
+  const [convert, setConvert] = React.useState<ConvertPublic | null>(null);
+  const [interpret, setInterpret] = React.useState<InterpretPublic | null>(null);
+  const [missing, setMissing] = React.useState<string | null>(null);
+  const heading = React.useRef<HTMLHeadingElement>(null);
+  React.useEffect(() => heading.current?.focus(), []);
+
+  const seen = (s: "score" | "convert" | "interpret" | "report") => history.has(historyItem.step(protocol.id, s));
+  const open: Record<Step, boolean> = { score: true, convert: Boolean(convert) || seen("score"), report: Boolean(interpret) || seen("convert") };
+
+  async function go(s: Step) {
+    setMissing(null);
+    setStep(s);
+    if (s === "convert" && !convert) {
+      const c = await loadStep(protocol.id, "convert").catch(() => null);
+      if (c && "tables" in c) setConvert(c);
+      else setMissing("Score this case first. The next step opens once your scoring is checked.");
+    }
+    if (s === "report" && !interpret) {
+      const c = await loadStep(protocol.id, "interpret").catch(() => null);
+      if (c && "prompt" in c) setInterpret(c);
+      else setMissing("Convert the score first. This step opens once that is checked.");
+    }
+  }
+
+  const mark = (s: "score" | "convert" | "interpret" | "report", ok: boolean) => noteAnswer("testing", historyItem.step(protocol.id, s), ok, { server: false });
+
+  return (
+    <div className="flex min-w-0 flex-col gap-6">
+      <button type="button" className={cn(textButton, "-ml-1 self-start text-muted-foreground")} onClick={onBack}>
+        <ChevronLeft aria-hidden />
+        All cases
+      </button>
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="type-small text-muted-foreground">{LEVEL[protocol.level]}</p>
+        <h2 ref={heading} tabIndex={-1} className="type-h2 outline-hidden [overflow-wrap:anywhere]">
+          {protocol.title}
+        </h2>
+      </div>
+      <nav aria-label="Steps" className="min-w-0 border-b border-[var(--ds-hairline)]">
+        <ol className="flex min-w-0 gap-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {STEPS.map((s, i) => (
+            <li key={s.id} className="shrink-0">
+              <button
+                type="button"
+                aria-current={step === s.id ? "step" : undefined}
+                disabled={!open[s.id]}
+                onClick={() => void go(s.id)}
+                className={cn(
+                  "ds-press relative inline-flex h-12 cursor-pointer items-center gap-2 px-1 type-small font-semibold outline-hidden transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+                  "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full",
+                  step === s.id ? "text-foreground after:bg-foreground" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <span className="type-num">{i + 2}</span>
+                {s.label}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      {missing ? (
+        <p role="status" className="type-body">
+          {missing}
+        </p>
+      ) : null}
+
+      {step === "score" ? (
+        <ProtocolScorer
+          key={protocol.id}
+          protocol={protocol}
+          hasNext
+          check={async (given) => {
+            const r = await checkScoring(protocol.id, given);
+            if (!r) return null;
+            setConvert(r.next);
+            mark("score", r.result.passed);
+            return r.result;
+          }}
+          onNext={() => void go("convert")}
+        />
+      ) : null}
+      {step === "convert" && convert ? (
+        <ConvertStep
+          key={protocol.id}
+          sheet={convert}
+          check={async (given) => {
+            const r = await checkConversion(protocol.id, given);
+            if (!r) return null;
+            setInterpret(r.next);
+            mark("convert", r.result.passed);
+            return r.result;
+          }}
+          onNext={() => void go("report")}
+        />
+      ) : null}
+      {step === "report" && interpret ? (
+        <ReportWriter
+          key={protocol.id}
+          client={protocol.client}
+          sheet={interpret}
+          interpreted={seen("interpret")}
+          draftKey={`vibha-testing-draft:${toolId}:${protocol.id}`}
+          checkReading={async (choice) => {
+            const r = await checkInterpretation(protocol.id, choice);
+            if (r) mark("interpret", r.ok);
+            return r;
+          }}
+          checkReport={async (text) => {
+            const r = await checkReport(protocol.id, text);
+            if (r) mark("report", r.passed);
+            return r;
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+export function TestingTool({ tool, rows, initialCase }: { tool: ToolPublic; rows: HistoryRow[]; initialCase?: string | null }) {
+  const history = useToolHistory("testing", rows);
+  const [openId, setOpenId] = React.useState<string | null>(tool.protocols.some((p) => p.id === initialCase) ? (initialCase as string) : null);
+  const lastOpened = React.useRef<string | null>(null);
+  const listRef = React.useRef<HTMLUListElement>(null);
+  const seen = (item: string) => {
+    const r = history.get(item);
+    return r ? r.ok : undefined;
+  };
+
+  const openCase = (id: string | null) => {
+    if (id) lastOpened.current = id;
+    setOpenId(id);
+    try {
+      const url = new URL(window.location.href);
+      if (id) url.searchParams.set("case", id);
+      else url.searchParams.delete("case");
+      window.history.replaceState(window.history.state, "", url);
+    } catch {
+      /* no history API */
+    }
+    window.scrollTo({ top: 0 });
+  };
+
+  // Back from a case: focus returns to the case that was open.
+  React.useEffect(() => {
+    if (openId || !lastOpened.current) return;
+    listRef.current?.querySelector<HTMLButtonElement>(`[data-case="${lastOpened.current}"]`)?.focus();
+  }, [openId]);
+
+  const current = tool.protocols.find((p) => p.id === openId);
+  if (current) return <CaseRun toolId={tool.id} protocol={current} history={history} onBack={() => openCase(null)} />;
+
+  const adminDone = seen(historyItem.admin(tool.id)) === true;
+  return (
+    <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
+      <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{tool.source}</p>
+      <Section id="give" n={1} title="Give the test">
+        <Administer
+          script={tool.script}
+          checks={tool.checks}
+          done={adminDone}
+          check={async (answers) => {
+            const r = await checkAdministration(tool.id, answers);
+            if (r) noteAnswer("testing", historyItem.admin(tool.id), r.passed, { server: false });
+            return r;
+          }}
+        />
+      </Section>
+      <Section id="cases" n={2} title="Score, convert, report">
+        <ul ref={listRef} className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+          {tool.protocols.map((p) => {
+            const status = caseStatus(p.id, seen);
+            return (
+              <li key={p.id} className="min-w-0">
+                <button
+                  type="button"
+                  data-case={p.id}
+                  onClick={() => openCase(p.id)}
+                  className="ds-press ds-press-row group/row -mx-2 flex min-h-14 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center gap-4 rounded-lg px-2 py-2 text-left outline-hidden hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring active:bg-[var(--ds-tint)]"
+                >
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="type-body font-semibold [overflow-wrap:anywhere]">{p.title}</span>
+                    <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">
+                      {LEVEL[p.level]}. {p.client.setting}
+                    </span>
+                  </span>
+                  {status ? <span className="shrink-0 type-small text-muted-foreground">{status}</span> : null}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </Section>
+    </div>
+  );
+}

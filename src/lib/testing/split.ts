@@ -3,7 +3,7 @@
  * and model paragraphs off the content before it leaves the server. Server
  * only (it imports the content).
  */
-import type { Field, ProtocolPublic, ToolCard, ToolDef, ToolPublic } from "./types";
+import type { ConvertPublic, Field, InterpretPublic, ProtocolPublic, ToolCard, ToolDef, ToolPublic } from "./types";
 import { TOOLS, type AnyProtocol } from "./tools";
 import { convertSheet, scoreSheet, type Keyed } from "./score";
 
@@ -11,7 +11,6 @@ const bare = (k: Keyed): Field => ({ id: k.id, label: k.label, shows: k.shows, n
 
 export function protocolPublic(tool: ToolDef, p: AnyProtocol): ProtocolPublic {
   const s = scoreSheet(tool, p);
-  const c = convertSheet(tool, p);
   return {
     id: p.id,
     title: p.title,
@@ -20,9 +19,16 @@ export function protocolPublic(tool: ToolDef, p: AnyProtocol): ProtocolPublic {
     intro: p.intro,
     record: s.record,
     score: s.groups.map((g) => ({ title: g.title, fields: g.fields.map(bare) })),
-    convert: { tables: c.tables, fields: c.fields.map(bare) },
-    interpret: { prompt: p.interpret.prompt, options: p.interpret.options.map((o) => ({ id: o.id, text: o.text })) },
   };
+}
+
+export function convertPublic(tool: ToolDef, p: AnyProtocol): ConvertPublic {
+  const c = convertSheet(tool, p);
+  return { tables: c.tables, fields: c.fields.map(bare) };
+}
+
+export function interpretPublic(p: AnyProtocol): InterpretPublic {
+  return { prompt: p.interpret.prompt, options: p.interpret.options.map((o) => ({ id: o.id, text: o.text })) };
 }
 
 const byLevel = <T extends { level: number }>(a: readonly T[]) => [...a].sort((x, y) => x.level - y.level);

@@ -17,7 +17,7 @@ import {
   tScore,
 } from "./score";
 import type { AdaptiveProtocol, AdaptiveTool, AnchorProtocol, AnchorTool, ProfileProtocol, ProfileTool, RatingProtocol, RatingTool, SpanProtocol, SpanTool } from "./types";
-import { protocolPublic, toolPublic } from "./split";
+import { convertPublic, interpretPublic, protocolPublic, toolPublic } from "./split";
 
 describe("content shape", () => {
   it("every tool has a script, 3 to 5 checks and at least 3 protocols of varied level", () => {
@@ -190,7 +190,13 @@ describe("what the browser gets", () => {
       for (const p of t.protocols) {
         const pub = protocolPublic(t, p);
         expect(pub.score.flatMap((g) => g.fields.map((f) => f.id))).toEqual(allKeyed(scoreSheet(t, p)).map((k) => k.id));
-        expect(pub.convert.fields.map((f) => f.id)).toEqual(convertSheet(t, p).fields.map((k) => k.id));
+        expect(convertPublic(t, p).fields.map((f) => f.id)).toEqual(convertSheet(t, p).fields.map((k) => k.id));
+        expect(JSON.stringify(convertPublic(t, p))).not.toMatch(/"(answer|why|tol|show)":/);
+        expect(JSON.stringify(interpretPublic(p))).not.toMatch(/"(ok|why)":/);
+        // Step 2's page carries nothing from steps 3 and 4.
+        const json = JSON.stringify(pub);
+        expect(json).not.toContain(p.interpret.prompt);
+        for (const f of convertSheet(t, p).fields) expect(json).not.toContain(f.label);
       }
   });
 

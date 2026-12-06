@@ -229,9 +229,13 @@ export type ProtocolPublic = {
   /** The filled form, as lines to read, before the fields. */
   record?: { title: string; lines: string[] }[];
   score: FieldGroup[];
-  convert: { tables: NormsTable[]; fields: Field[] };
-  interpret: { prompt: string; options: Choice[] };
 };
+
+/** Step 3, sent only once step 2 is marked (its labels carry the keyed total). */
+export type ConvertPublic = { tables: NormsTable[]; fields: Field[] };
+
+/** Step 4, sent only once step 3 is marked (its options name bands). */
+export type InterpretPublic = { prompt: string; options: Choice[] };
 
 export type ToolPublic = {
   id: ToolId;
