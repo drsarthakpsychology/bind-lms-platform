@@ -41,6 +41,45 @@ export type TestItem = {
   /** 2 needed here, 1 reasonable, 0 not needed now. */
   need: 0 | 1 | 2;
   why: string;
+  /** What it costs the family in rupees and how many days until the result. Defaults by kind and name (investigate.ts). */
+  cost?: { rs: number; days: number };
+  /** How much it adds to the thinking here: 2 high, 1 some, 0 low. Defaults to `need`. */
+  yield?: 0 | 1 | 2;
+  /** Set when leaving this test out is unsafe here; the text says why. */
+  unsafeSkip?: string;
+};
+
+/** Someone to ask or something to read beyond the patient: an informant or a document. */
+export type CollateralSource = {
+  id: string;
+  kind: "person" | "doc";
+  /** Who it is or where it comes from ("His wife, Sana", "School report, Class 8"). */
+  who: string;
+  /** What the student asks or reads, as shown before it is opened. */
+  label: string;
+  /** What they learn. */
+  text: string;
+  /** Minutes it takes. */
+  cost: number;
+  /** 2 changes the picture, 1 adds something, 0 adds little. */
+  yield: 0 | 1 | 2;
+  why: string;
+};
+
+export type Collateral = { budget: number; sources: CollateralSource[] };
+
+/** A differential as a clinician would hold it at one point: top three and rough confidence (they need not add to 100). */
+export type IdealSnap = { ids: string[]; conf: number[]; why: string };
+
+/** The consultant's path through the case, step by step, with why each step matters. */
+export type Ideal = {
+  /** The key history questions (area ids or follow-up ids), in a sensible order. */
+  ask: { id: string; why: string }[];
+  mse: { id: MseDomainId; why: string }[];
+  /** Test ids worth ordering, most important first. */
+  tests: { id: string; why: string }[];
+  /** The differential expected after history (h), after the mental state (m) and after tests (t). */
+  ddx: { h: IdealSnap; m: IdealSnap; t: IdealSnap };
 };
 
 export type Factor = { id: string; text: string; p: FiveP };
@@ -92,6 +131,12 @@ export type Workup = {
   };
   factors: Factor[];
   plan: PlanItem[];
+  /** The ideal path (optional; cases without one keep the plain debrief). */
+  ideal?: Ideal;
+  /** Informants and documents to choose from, on their own time budget (optional). */
+  collateral?: Collateral;
+  /** Rupees the family can spend on tests (optional; worked out from the tests when missing). */
+  testBudget?: number;
   debrief: {
     walk: string[];
     errors: string[];

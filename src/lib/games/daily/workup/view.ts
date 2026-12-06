@@ -26,6 +26,8 @@ import {
   type WStatus,
 } from "./engine";
 import { hintUsesAllowance } from "../engine";
+import { MOVE_LABEL, SNAP_LABEL, SNAP_POINTS, type Move, type SnapAt } from "./ddx-track";
+import { collateralUsed, costOf, reasoningOf, spentOn, testBudget, yieldOf } from "./investigate";
 import {
   AREA_COST,
   FIVE_PS,
@@ -72,7 +74,23 @@ export type WorkupView = {
   } | null;
   tests: {
     max: number;
-    items: { id: string; kind: string; label: string; ordered: boolean; result: string | null; need: 0 | 1 | 2 | null; why: string | null }[];
+    items: {
+      id: string;
+      kind: string;
+      label: string;
+      ordered: boolean;
+      result: string | null;
+      need: 0 | 1 | 2 | null;
+      why: string | null;
+      /** Rupees and days until the result (shown from the start). */
+      cost: { rs: number; days: number };
+      /** How much it added, and why skipping it was unsafe: only once tests are sent. */
+      yield: 0 | 1 | 2 | null;
+      unsafe: string | null;
+    }[];
+    /** The family's budget for tests, in an investigation; null otherwise. */
+    budget: number | null;
+    spent: { rs: number; days: number };
   } | null;
   ddx: {
     pool: { id: string; name: string }[];
@@ -101,8 +119,42 @@ export type WorkupView = {
     module: string;
     lookAlikes: { name: string; whyNot: string }[];
   } | null;
+  /** The investigation layer; null when the case is played without it (older screens, or started before it). */
+  investigation: InvestigationView | null;
   score: WScore;
   hints: { used: number; steps: string[]; max: number; next: { n: number; points: number; usesHint: boolean } | null };
+};
+
+export type SnapView = { at: SnapAt; label: string; items: { id: string; name: string; c: number }[] };
+
+export type PathRow = { label: string; why: string; done: boolean };
+
+export type InvestigationView = {
+  /** A differential is due now, before the stage goes on. */
+  snapNow: "h" | "m" | null;
+  /** The diagnoses to choose from for the running differential (no marking). */
+  pool: { id: string; name: string }[] | null;
+  /** The student's own committed differentials. */
+  snaps: SnapView[];
+  collateral: {
+    budget: number;
+    used: number;
+    sources: { id: string; kind: "person" | "doc"; who: string; label: string; cost: number; opened: boolean; text: string | null; yield: 0 | 1 | 2 | null; why: string | null }[];
+  } | null;
+  /** Once the case is over. */
+  debrief: {
+    /** How each update moved. */
+    steps: { from: string; to: string; move: Move; label: string; before: number; after: number }[];
+    fit: { at: SnapAt; label: string; fit: number | null }[];
+    parts: { order: number; ddx: number; invest: number; safety: number };
+    /** The ideal path beside the student's, step by step; null for cases without one. */
+    path: {
+      ask: { ideal: PathRow[]; yours: string[] };
+      mse: { ideal: PathRow[]; yours: string[] };
+      tests: { ideal: PathRow[]; yours: string[] };
+      ddx: { at: SnapAt; label: string; ideal: { name: string; c: number }[]; why: string; yours: { name: string; c: number }[] | null }[];
+    } | null;
+  } | null;
 };
 
 /** A fixed shuffle per case and list, so the right answer is never always first. */
@@ -176,8 +228,21 @@ export function buildWorkupView(c: WorkupCase, p: WProgress): WorkupView {
         max: TEST_PICKS,
         items: w.tests.map((t) => {
           const ordered = p.tests.includes(t.id);
-          return { id: t.id, kind: t.kind, label: t.label, ordered, result: ordered || over ? t.result : null, need: passed(4) ? t.need : null, why: passed(4) ? t.why : null };
+          return {
+            id: t.id,
+            kind: t.kind,
+            label: t.label,
+            ordered,
+            result: ordered || over ? t.result : null,
+            need: passed(4) ? t.need : null,
+            why: passed(4) ? t.why : null,
+            cost: costOf(t),
+            yield: passed(4) ? yieldOf(t) : null,
+            unsafe: passed(4) ? (t.unsafeSkip ?? null) : null,
+          };
         }),
+        budget: p.inv ? testBudget(w) : null,
+        spent: spentOn(w, p.tests),
       }
     : null;
 
@@ -248,9 +313,67 @@ export function buildWorkupView(c: WorkupCase, p: WProgress): WorkupView {
     formulation,
     plan,
     debrief,
+    investigation: investigationOf(c, p),
     score,
     hints: { used: p.hints, steps: guide.slice(0, over ? MAX_HINTS : p.hints), max: MAX_HINTS, next: hintsOpen ? { n: p.hints + 1, points: HINT_COST[p.hints], usesHint: hintUsesAllowance(p.hints + 1) } : null },
   };
+}
+
+function askLabel(w: WorkupCase["workup"], id: string): string {
+  if ((HISTORY_AREAS as readonly string[]).includes(id)) return AREA_LABEL[id as (typeof HISTORY_AREAS)[number]];
+  for (const a of HISTORY_AREAS) {
+    const f = w.history[a].follow?.find((x) => x.id === id);
+    if (f) return f.ask;
+  }
+  return id;
+}
+
+function investigationOf(c: WorkupCase, p: WProgress): InvestigationView | null {
+  if (!p.inv) return null;
+  const w = c.workup;
+  const over = p.stage >= DEBRIEF;
+  const snapNow = p.stage === 2 && p.examined.length === 0 && !p.snaps.h ? "h" : p.stage === 3 && p.rq.length === 0 && p.risk === null && !p.snaps.m ? "m" : null;
+  const snaps: SnapView[] = SNAP_POINTS.flatMap((at) => {
+    const s = p.snaps[at];
+    return s ? [{ at, label: SNAP_LABEL[at], items: s.ids.map((id, i) => ({ id, name: dxName(id), c: s.c[i] })) }] : [];
+  });
+  const coll = w.collateral;
+  const collateral: InvestigationView["collateral"] =
+    coll && p.stage >= 1
+      ? {
+          budget: coll.budget,
+          used: collateralUsed(w, p.coll),
+          sources: coll.sources.map((s) => {
+            const opened = p.coll.includes(s.id);
+            return { id: s.id, kind: s.kind, who: s.who, label: s.label, cost: s.cost, opened, text: opened || over ? s.text : null, yield: p.stage > 1 ? s.yield : null, why: p.stage > 1 ? s.why : null };
+          }),
+        }
+      : null;
+
+  let debrief: InvestigationView["debrief"] = null;
+  if (over) {
+    const r = reasoningOf(w, c.answer, c.synonyms, p);
+    const ideal = w.ideal;
+    const testLabel = (id: string) => w.tests.find((t) => t.id === id)?.label ?? id;
+    debrief = {
+      steps: r.track.steps.map((x) => ({ from: SNAP_LABEL[x.from], to: SNAP_LABEL[x.to], move: x.move, label: MOVE_LABEL[x.move], before: x.before, after: x.after })),
+      fit: SNAP_POINTS.map((at) => ({ at, label: SNAP_LABEL[at], fit: r.track.fit[at] })),
+      parts: { order: r.order, ddx: r.ddx, invest: r.invest, safety: r.safety },
+      path: ideal
+        ? {
+            ask: { ideal: ideal.ask.map((x) => ({ label: askLabel(w, x.id), why: x.why, done: p.asked.includes(x.id) })), yours: p.asked.map((id) => askLabel(w, id)) },
+            mse: { ideal: ideal.mse.map((x) => ({ label: MSE_LABEL[x.id], why: x.why, done: p.examined.includes(x.id) })), yours: p.examined.map((d) => MSE_LABEL[d]) },
+            tests: { ideal: ideal.tests.map((x) => ({ label: testLabel(x.id), why: x.why, done: p.tests.includes(x.id) })), yours: p.tests.map(testLabel) },
+            ddx: SNAP_POINTS.map((at) => {
+              const e = ideal.ddx[at];
+              const s = p.snaps[at];
+              return { at, label: SNAP_LABEL[at], ideal: e.ids.map((id, i) => ({ name: dxName(id), c: e.conf[i] ?? 0 })), why: e.why, yours: s ? s.ids.map((id, i) => ({ name: dxName(id), c: s.c[i] })) : null };
+            }),
+          }
+        : null,
+    };
+  }
+  return { snapNow, pool: p.stage >= 2 ? seeded(w.ddx.pool, `${c.id}:ddx`).map((id) => ({ id, name: dxName(id) })) : null, snaps, collateral, debrief };
 }
 
 /** What the student missed, in plain words, from their own choices. */
