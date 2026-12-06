@@ -4,6 +4,8 @@ import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { appContext } from "@/lib/app-api/context";
 import { verifyClaims } from "./claims";
+import { allowsManyDevices } from "./admin-browsers-rules";
+import { adminBrowserVerdict } from "./admin-browsers";
 
 export const SESSION_COOKIE = "plms_session";
 /**
@@ -139,6 +141,21 @@ export const getSession = cache(async (): Promise<SessionResult> => {
   if (!cookieToken) {
     await supabase.auth.signOut(LOCAL_SIGN_OUT);
     return { status: "unauthenticated" };
+  }
+
+  // Admins only (Super Admin, View Admin): up to five browsers at once, each
+  // with its own token on a server-side list (admin-browsers.ts). The role is
+  // read fresh on every request, so an account moved back to student skips
+  // this and meets the one-browser rule below at once. Blocked and expired
+  // were checked above, for every browser and phone alike.
+  if (allowsManyDevices(profile.role)) {
+    const verdict = await adminBrowserVerdict(profile.id, cookieToken);
+    if (verdict === "ok") return { status: "ok", profile: { ...built(), active_session_token: cookieToken } };
+    if (verdict === "refused") {
+      await supabase.auth.signOut(LOCAL_SIGN_OUT);
+      return { status: "session_replaced" };
+    }
+    // "legacy": no list yet (not signed in since this shipped): the old rule.
   }
 
   // No active_session_token yet (shouldn't happen post-login, but fail

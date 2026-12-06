@@ -18,6 +18,8 @@ import { LEGAL } from "@/lib/legal-constants";
 import { SettingsV2 } from "./settings-v2";
 import { ReminderSwitches } from "@/components/settings/reminder-switches";
 import { loadReminderPrefs } from "@/lib/reminders/prefs";
+import { loadMyDevices } from "@/lib/auth/my-devices";
+import { DevicesSection } from "./devices-section";
 
 /**
  * /settings: grouped progressive account screen (T41).
@@ -44,6 +46,9 @@ export default async function SettingsPage() {
   const { email, role } = session.profile;
   const roleLabel = ROLE_LABEL[role] ?? role;
   const reminders = role === "student" ? (await loadReminderPrefs(session.profile.id)).prefs : null;
+  // Admins only: their browsers and phones (students never see this).
+  const myDevices = await loadMyDevices(session.profile).catch(() => null);
+  const devices = myDevices ? <DevicesSection lines={myDevices.lines} browsersReady={myDevices.browsersReady} /> : null;
 
   if (await uiV2Role(role)) {
     return (
@@ -54,6 +59,7 @@ export default async function SettingsPage() {
         student={role === "student"}
         whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`}
         reminders={reminders}
+        devices={devices}
       />
     );
   }
@@ -98,6 +104,8 @@ export default async function SettingsPage() {
             </div>
           </MobileSection>
         ) : null}
+
+        {devices}
 
         <MobileSection title="Notifications">
           <MobileListItem

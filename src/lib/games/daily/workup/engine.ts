@@ -13,6 +13,8 @@
  */
 
 import { cleanLog, HINT_COST, hintPoints, MAX_HINTS } from "../engine";
+import type { Snap, SnapAt } from "./ddx-track";
+import { budgetOn, collateralSource, collateralUsed, reasoningOf, REASONING_MAX, spentOn, testBudget } from "./investigate";
 import type { DailyCase } from "../types";
 import {
   AREA_COST,
@@ -41,14 +43,21 @@ export const DEBRIEF = 8;
 export const MAX_WLOG = 160;
 
 export type WAction =
-  | { t: "w"; k: "next" }
+  /** `inv` on the first "next" (the referral) starts the case as an investigation in one move. */
+  | { t: "w"; k: "next"; inv?: true }
   | { t: "w"; k: "ask"; id: string }
   | { t: "w"; k: "exam"; id: string }
   | { t: "w"; k: "mse"; ids: string[] }
   | { t: "w"; k: "rq"; id: string }
   | { t: "w"; k: "risk"; lv: string; i: number }
   | { t: "w"; k: "test"; id: string }
-  | { t: "w"; k: "ddx"; ids: string[] }
+  | { t: "w"; k: "ddx"; ids: string[]; c?: number[] }
+  /** Investigation (newer web screens): turn on the running differential, test costs and collateral. Only at the referral. */
+  | { t: "w"; k: "inv" }
+  /** A committed differential after the history (h, before any examining) or after the mental state (m, before any risk question). */
+  | { t: "w"; k: "ddx-snap"; at: "h" | "m"; ids: string[]; c: number[] }
+  /** Ask an informant or read a document, during the history. */
+  | { t: "w"; k: "coll"; id: string }
   | { t: "w"; k: "form"; m: Record<string, string> }
   | { t: "w"; k: "plan"; ids: string[] }
   | { t: "hint" }
@@ -70,6 +79,12 @@ export type WProgress = {
   plan: string[] | null;
   hints: number;
   status: WStatus;
+  /** Played as an investigation (running differential, costs, collateral, Reasoning score). */
+  inv: boolean;
+  /** The committed differentials; t is the final ranking. */
+  snaps: Partial<Record<SnapAt, Snap>>;
+  /** Collateral sources opened, in order. */
+  coll: string[];
 };
 
 export type WorkupCase = DailyCase & { workup: Workup };
@@ -79,7 +94,7 @@ export function hasWorkup(c: DailyCase): c is WorkupCase {
 }
 
 export function startW(): WProgress {
-  return { stage: 0, asked: [], examined: [], marked: null, rq: [], risk: null, tests: [], ddx: null, form: null, plan: null, hints: 0, status: "playing" };
+  return { stage: 0, asked: [], examined: [], marked: null, rq: [], risk: null, tests: [], ddx: null, form: null, plan: null, hints: 0, status: "playing", inv: false, snaps: {}, coll: [] };
 }
 
 /** Minutes used so far in history taking. */
@@ -113,10 +128,24 @@ export function applyW(c: WorkupCase, p: WProgress, a: WAction): WProgress {
   if (a.t === "hint") return p.hints >= MAX_HINTS || p.stage > 5 ? p : { ...p, hints: p.hints + 1 };
   if (a.t === "giveup") return finish(c, p, true);
   switch (a.k) {
+    case "inv":
+      return p.stage !== 0 || p.inv ? p : { ...p, inv: true };
+    case "ddx-snap": {
+      if (!p.inv || p.snaps[a.at]) return p;
+      if (a.at === "h" ? p.stage !== 2 || p.examined.length > 0 : p.stage !== 3 || p.rq.length > 0 || p.risk !== null) return p;
+      const snap = snapOf(w, a.ids, a.c);
+      return snap ? { ...p, snaps: { ...p.snaps, [a.at]: snap } } : p;
+    }
+    case "coll": {
+      if (!p.inv || p.stage !== 1 || p.coll.includes(a.id)) return p;
+      const src = collateralSource(w, a.id);
+      if (!src || collateralUsed(w, p.coll) + src.cost > w.collateral!.budget) return p;
+      return { ...p, coll: [...p.coll, a.id] };
+    }
     case "next":
       // Stages with a written answer move on by submitting it.
       if (![0, 1, 4].includes(p.stage)) return p;
-      return { ...p, stage: p.stage + 1 };
+      return { ...p, stage: p.stage + 1, ...(p.stage === 0 && a.inv ? { inv: true } : {}) };
     case "ask": {
       if (p.stage !== 1 || p.asked.includes(a.id)) return p;
       const isArea = (HISTORY_AREAS as readonly string[]).includes(a.id);
@@ -148,13 +177,17 @@ export function applyW(c: WorkupCase, p: WProgress, a: WAction): WProgress {
     }
     case "test": {
       if (p.stage !== 4 || p.tests.includes(a.id) || p.tests.length >= TEST_PICKS || !w.tests.some((x) => x.id === a.id)) return p;
+      // In an investigation the family's money runs out too (older screens never had a budget).
+      if (p.inv && budgetOn(w) && spentOn(w, [...p.tests, a.id]).rs > testBudget(w)) return p;
       return { ...p, tests: [...p.tests, a.id] };
     }
     case "ddx": {
       if (p.stage !== 5) return p;
       const ids = [...new Set(a.ids)].filter((x) => w.ddx.pool.includes(x));
       if (ids.length !== 3) return p;
-      return { ...p, ddx: ids, stage: 6 };
+      const t = p.inv ? snapOf(w, ids, a.c) : null;
+      const snaps = t ? { ...p.snaps, t } : p.snaps;
+      return { ...p, ddx: ids, snaps, stage: 6 };
     }
     case "form": {
       if (p.stage !== 6) return p;
@@ -175,6 +208,19 @@ export function applyW(c: WorkupCase, p: WProgress, a: WAction): WProgress {
   return p;
 }
 
+/** Three distinct pool ids and three confidences (1 to 9; missing ones fall back to rank order). */
+function snapOf(w: Workup, raw: string[], c?: number[]): Snap | null {
+  const ids = [...new Set(raw)].filter((x) => w.ddx.pool.includes(x));
+  if (ids.length !== 3 || raw.length !== 3) return null;
+  const conf = ids.map((_, i) => {
+    const v = c?.[i];
+    return typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 9 ? v : [5, 3, 2][i];
+  });
+  return { ids, c: conf };
+}
+
+const nums = (x: unknown): number[] | null => (Array.isArray(x) && x.length <= 3 && x.every((n) => typeof n === "number" && Number.isFinite(n)) ? (x as number[]) : null);
+
 /** Keep only well-formed work-up moves (the log may come from the browser). Classic moves are dropped, except hints. */
 export function cleanWLog(raw: unknown): WAction[] {
   if (!Array.isArray(raw)) return [];
@@ -193,16 +239,29 @@ export function cleanWLog(raw: unknown): WAction[] {
     const ids = strs(r.ids);
     switch (r.k) {
       case "next":
-        out.push({ t: "w", k: "next" });
+        out.push(r.inv === true ? { t: "w", k: "next", inv: true } : { t: "w", k: "next" });
         break;
+      case "inv":
+        out.push({ t: "w", k: "inv" });
+        break;
+      case "ddx-snap": {
+        const c = nums(r.c);
+        if (ids && c && (r.at === "h" || r.at === "m")) out.push({ t: "w", k: "ddx-snap", at: r.at, ids, c });
+        break;
+      }
       case "ask":
+      case "coll":
       case "exam":
       case "rq":
       case "test":
         if (id) out.push({ t: "w", k: r.k, id });
         break;
+      case "ddx": {
+        const c = nums(r.c);
+        if (ids) out.push(c ? { t: "w", k: "ddx", ids, c } : { t: "w", k: "ddx", ids });
+        break;
+      }
       case "mse":
-      case "ddx":
       case "plan":
         if (ids) out.push({ t: "w", k: r.k, ids });
         break;
@@ -256,7 +315,12 @@ export function replayW(c: WorkupCase, log: WAction[]): { progress: WProgress; l
 
 export type PartId = "history" | "mse" | "risk" | "tests" | "ddx" | "formulation" | "plan";
 export type Part = { id: PartId; label: string; got: number; max: number; done: boolean; notes: string[] };
-export type WScore = { parts: Part[]; hintLoss: number; total: number };
+/**
+ * `total` (out of 100) is the seven parts minus hints, the same for the same
+ * moves on every screen: it is what is saved, paid and compared. Reasoning
+ * (investigations only) is a separate score beside it, never added in.
+ */
+export type WScore = { parts: Part[]; hintLoss: number; total: number; reasoning?: { got: number; max: number; done: boolean; notes: string[] } | null };
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
@@ -362,9 +426,16 @@ export function scoreW(c: WorkupCase, p: WProgress): WScore {
     parts.push({ id: "plan", label: "Plan", got: clamp(got, 0, 15), max: 15, done, notes: avoid ? ["A step you chose should be left out."] : [] });
   }
 
+  // Reasoning (investigations only): how the student got there, scored on its own.
+  let reasoning: WScore["reasoning"] = null;
+  if (p.inv) {
+    const r = over ? reasoningOf(w, c.answer, c.synonyms, p) : null;
+    reasoning = { got: r?.got ?? 0, max: REASONING_MAX, done: over, notes: r?.notes ?? [] };
+  }
+
   const hintLoss = hintPoints(p.hints);
   const sum = parts.reduce((a, x) => a + x.got, 0);
-  return { parts, hintLoss, total: over || sum ? Math.max(0, sum - hintLoss) : 0 };
+  return { parts, hintLoss, total: over || sum ? Math.max(0, sum - hintLoss) : 0, ...(reasoning ? { reasoning } : {}) };
 }
 
 export const AREA_LABEL: Record<HistoryAreaId, string> = {

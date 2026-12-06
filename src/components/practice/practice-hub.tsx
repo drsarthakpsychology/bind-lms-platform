@@ -11,6 +11,7 @@ import {
   MessagesSquare,
   RotateCcw,
   Scale,
+  Route,
   Search,
   Stethoscope,
   Timer,
@@ -51,6 +52,7 @@ export const THINK_TOOLS: HubTool[] = [
   { href: "/practice/terms", title: "Say it clinically", text: "Everyday words into case-sheet words.", icon: Languages, flag: "learn", tone: "plain" },
   { href: "/practice/judgment", title: "Judgment calls", text: "New facts change the odds.", icon: Gauge, flag: "judgment", tone: "plain" },
   { href: "/practice/ethics", title: "Ethics, law & referral", text: "What to do, then the law behind it.", icon: Scale, flag: "ethics", tone: "plain" },
+  { href: "/practice/daily?investigate=1", title: "Investigate any case", text: "Work up any case again and set your path beside the consultant's.", icon: Route, flag: "learn", tone: "plain" },
 ];
 
 export const MORE_TOOLS: HubTool[] = [
