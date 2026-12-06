@@ -8,6 +8,8 @@ import { SIGN_IN_BUSY, signInFailure } from "@/lib/app-api/guard-rules";
 import { rateLimitResult } from "@/lib/rate-limit";
 import { rateLimitFast } from "@/lib/rate-limit-fast";
 import { tryMasterLogin } from "@/lib/auth/master-login";
+import { allowsManyDevices, browserLabel } from "@/lib/auth/admin-browsers-rules";
+import { endThisAdminBrowser, recordAdminSignIn } from "@/lib/auth/admin-browsers";
 
 /** `email` comes back with an error so the box keeps what was typed (React empties a form after its action). */
 export type LoginState = { error: string | null; email?: string };
@@ -93,7 +95,7 @@ export async function login(
   // Check expiry before handing out a session, not just after.
   const { data: profile } = await supabase
     .from("profiles")
-    .select("expires_at, role")
+    .select("expires_at, role, active_session_token")
     .eq("id", data.user.id)
     .single();
 
@@ -107,6 +109,22 @@ export async function login(
   // browser holding the previous token gets logged out the next time
   // getSession() runs there (see src/lib/auth/session.ts).
   const sessionToken = crypto.randomUUID();
+
+  // Admins (Super Admin, View Admin) keep their other browsers: this one is
+  // added to their list of up to five (the oldest drops off). Students never
+  // come here: for them the overwrite below is the whole rule.
+  if (allowsManyDevices(profile?.role)) {
+    const recorded = await recordAdminSignIn({
+      userId: data.user.id,
+      token: sessionToken,
+      label: browserLabel((await headers()).get("user-agent")),
+      previousToken: (profile?.active_session_token as string | null | undefined) ?? null,
+    });
+    if (recorded === "failed") {
+      await supabase.auth.signOut(LOCAL_SIGN_OUT);
+      return fail("Something went wrong signing you in. Try again.");
+    }
+  }
 
   const { error: updateError } = await supabase
     .from("profiles")
@@ -151,6 +169,9 @@ export async function logout(): Promise<void> {
   // clearing it signed the student out.
   if (user && mine && !master) {
     await supabase.from("profiles").update({ active_session_token: null }).eq("id", user.id).eq("active_session_token", mine);
+    // An admin's other browsers stay signed in: only this browser leaves their list.
+    const { data: me } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+    if (allowsManyDevices(me?.role as string | undefined)) await endThisAdminBrowser(user.id, mine).catch(() => undefined);
   }
 
   // This browser only: the student's phone app and other sign-ins stay.
