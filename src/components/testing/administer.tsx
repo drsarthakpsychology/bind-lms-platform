@@ -125,9 +125,12 @@ export function Administer({
           <div className="flex min-w-0 flex-col gap-3">
             <div className="flex min-w-0 items-center gap-3">
               {result.passed ? <SuccessMark size={36} /> : null}
-              <p role="status" className="type-body font-semibold">
-                {result.right} of {result.of} right.
-              </p>
+              <span className="flex min-w-0 flex-col">
+                <span role="status" className="type-body font-semibold">
+                  {result.right} of {result.of} right.
+                </span>
+                {result.practice ? <span className="type-small text-muted-foreground">Practice try. Your first result is the one kept.</span> : null}
+              </span>
             </div>
             <button
               type="button"

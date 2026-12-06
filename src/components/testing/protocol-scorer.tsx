@@ -138,9 +138,12 @@ export function StepTally({ result, pass }: { result: StepResult; pass: string }
   return (
     <Moment kind="settle" k={`${result.right}/${result.of}`} className="flex min-w-0 items-center gap-3" as="div">
       {result.passed ? <SuccessMark size={36} /> : null}
-      <p className="type-body font-semibold" role="status">
-        {result.right} of {result.of} right. {result.passed ? pass : "Look at the lines marked below."}
-      </p>
+      <span className="flex min-w-0 flex-col">
+        <span className="type-body font-semibold" role="status">
+          {result.right} of {result.of} right. {result.passed ? pass : "Look at the lines marked below."}
+        </span>
+        {result.practice ? <span className="type-small text-muted-foreground">Practice try. Your first result is the one kept.</span> : null}
+      </span>
     </Moment>
   );
 }

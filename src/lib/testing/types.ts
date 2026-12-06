@@ -265,13 +265,18 @@ export type FieldResult = {
   why?: string;
 };
 
-export type StepResult = { right: number; of: number; rows: FieldResult[]; passed: boolean };
+/** `practice`: an earlier attempt was already marked, so this one is not kept. */
+export type StepResult = { right: number; of: number; rows: FieldResult[]; passed: boolean; practice?: boolean };
 
-export type InterpretResult = { ok: boolean; picked: string; rows: { id: string; text: string; ok: boolean; why: string }[] };
+export type InterpretResult = { ok: boolean; picked: string; rows: { id: string; text: string; ok: boolean; why: string }[]; practice?: boolean };
 
 export type RubricLine = { id: string; label: string; ok: boolean; tip: string };
 
-export type ReportResult = { lines: RubricLine[]; met: number; of: number; passed: boolean; model: string; flags: string[] };
+export type ReportResult = { lines: RubricLine[]; met: number; of: number; passed: boolean; model: string; flags: string[]; practice?: boolean };
+
+/** A step that is not open yet for this student. */
+export type Locked = { locked: true };
+export const isLocked = (x: unknown): x is Locked => Boolean(x && typeof x === "object" && (x as { locked?: unknown }).locked === true);
 
 export type StepId = "admin" | "score" | "convert" | "interpret" | "report";
 

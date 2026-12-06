@@ -85,7 +85,11 @@ function Interpret({ sheet, check, onDone }: { sheet: InterpretPublic; check: (c
         <p role="status" className="type-body font-semibold">
           {result.ok ? "That reading holds up." : "Not that one. Read why, then write the report."}
         </p>
-      ) : (
+      ) : null}
+      {result?.practice ? (
+        <p className="type-small text-muted-foreground">Practice try. Your first result is the one kept.</p>
+      ) : null}
+      {result ? null : (
         <button type="submit" className={primaryButton} disabled={!pick || busy}>
           {busy ? "Checking" : "Check my reading"}
         </button>
@@ -174,9 +178,12 @@ function Report({ client, check, draftKey }: { client: Client; check: (text: str
         <Moment kind="reveal" className="flex min-w-0 flex-col gap-4" as="div" k={result.met}>
           <div className="flex min-w-0 items-center gap-3">
             {result.passed ? <SuccessMark size={36} /> : null}
-            <p role="status" className="type-body font-semibold">
-              {result.met} of {result.of} checks met.{result.passed ? " A sound paragraph." : ""}
-            </p>
+            <span className="flex min-w-0 flex-col">
+              <span role="status" className="type-body font-semibold">
+                {result.met} of {result.of} checks met.{result.passed ? " A sound paragraph." : ""}
+              </span>
+              {result.practice ? <span className="type-small text-muted-foreground">Practice try. Your first result is the one kept.</span> : null}
+            </span>
           </div>
           <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
             {result.lines.map((l) => (

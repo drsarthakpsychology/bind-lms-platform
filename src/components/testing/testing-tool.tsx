@@ -6,7 +6,7 @@ import { Section } from "@/components/ds";
 import { textButton } from "@/components/ds/parts";
 import { noteAnswer, useToolHistory } from "@/lib/history/client";
 import type { HistoryRow } from "@/lib/history/order";
-import { historyItem, type ConvertPublic, type InterpretPublic, type ProtocolPublic, type ToolPublic } from "@/lib/testing/types";
+import { historyItem, isLocked, type ConvertPublic, type InterpretPublic, type ProtocolPublic, type ToolPublic } from "@/lib/testing/types";
 import { cn } from "@/lib/utils";
 import { checkAdministration, checkConversion, checkInterpretation, checkReport, checkScoring, loadStep } from "@/app/(dashboard)/practice/testing/actions";
 import { Administer } from "./administer";
@@ -41,28 +41,44 @@ function CaseRun({ toolId, protocol, history, onBack }: { toolId: string; protoc
   const [convert, setConvert] = React.useState<ConvertPublic | null>(null);
   const [interpret, setInterpret] = React.useState<InterpretPublic | null>(null);
   const [missing, setMissing] = React.useState<string | null>(null);
+  const [loading, setLoading] = React.useState<Step | null>(null);
   const heading = React.useRef<HTMLHeadingElement>(null);
   React.useEffect(() => heading.current?.focus(), []);
 
   const seen = (s: "score" | "convert" | "interpret" | "report") => history.has(historyItem.step(protocol.id, s));
   const open: Record<Step, boolean> = { score: true, convert: Boolean(convert) || seen("score"), report: Boolean(interpret) || seen("convert") };
 
+  const LOCKED: Record<"convert" | "report", string> = {
+    convert: "Score this case first. The next step opens once your scoring is checked.",
+    report: "Convert the score first. This step opens once that is checked.",
+  };
+
   async function go(s: Step) {
+    // The tap answers at once: the step changes now, and a loading line shows while the server replies.
     setMissing(null);
     setStep(s);
-    if (s === "convert" && !convert) {
-      const c = await loadStep(protocol.id, "convert").catch(() => null);
-      if (c && "tables" in c) setConvert(c);
-      else setMissing("Score this case first. The next step opens once your scoring is checked.");
-    }
-    if (s === "report" && !interpret) {
-      const c = await loadStep(protocol.id, "interpret").catch(() => null);
-      if (c && "prompt" in c) setInterpret(c);
-      else setMissing("Convert the score first. This step opens once that is checked.");
+    if ((s === "convert" && convert) || (s === "report" && interpret) || s === "score") return;
+    setLoading(s);
+    try {
+      const r = await loadStep(protocol.id, s === "convert" ? "convert" : "interpret");
+      if (r && "sheet" in r) {
+        if ("tables" in r.sheet) setConvert(r.sheet);
+        else setInterpret(r.sheet);
+      } else if (isLocked(r)) setMissing(LOCKED[s]);
+      else setMissing("error");
+    } catch {
+      setMissing("error");
+    } finally {
+      setLoading(null);
     }
   }
 
-  const mark = (s: "score" | "convert" | "interpret" | "report", ok: boolean) => noteAnswer("testing", historyItem.step(protocol.id, s), ok, { server: false });
+  /** The browser's copy of the history keeps the first marked attempt, like the server. */
+  const mark = (s: "score" | "convert" | "interpret" | "report", ok: boolean, practice?: boolean) => {
+    const item = historyItem.step(protocol.id, s);
+    if (practice || history.has(item)) return;
+    noteAnswer("testing", item, ok, { server: false });
+  };
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -99,7 +115,19 @@ function CaseRun({ toolId, protocol, history, onBack }: { toolId: string; protoc
         </ol>
       </nav>
 
-      {missing ? (
+      {loading ? (
+        <p role="status" aria-busy="true" className="type-body text-muted-foreground">
+          Opening
+        </p>
+      ) : null}
+      {missing === "error" ? (
+        <div role="alert" className="flex min-w-0 flex-col items-start gap-2">
+          <p className="type-body">Could not load. Try again.</p>
+          <button type="button" className={textButton} onClick={() => void go(step)}>
+            Try again
+          </button>
+        </div>
+      ) : missing ? (
         <p role="status" className="type-body">
           {missing}
         </p>
@@ -114,7 +142,7 @@ function CaseRun({ toolId, protocol, history, onBack }: { toolId: string; protoc
             const r = await checkScoring(protocol.id, given);
             if (!r) return null;
             setConvert(r.next);
-            mark("score", r.result.passed);
+            mark("score", r.result.passed, r.result.practice);
             return r.result;
           }}
           onNext={() => void go("convert")}
@@ -126,9 +154,12 @@ function CaseRun({ toolId, protocol, history, onBack }: { toolId: string; protoc
           sheet={convert}
           check={async (given) => {
             const r = await checkConversion(protocol.id, given);
-            if (!r) return null;
+            if (!r || isLocked(r)) {
+              if (isLocked(r)) setMissing(LOCKED.convert);
+              return null;
+            }
             setInterpret(r.next);
-            mark("convert", r.result.passed);
+            mark("convert", r.result.passed, r.result.practice);
             return r.result;
           }}
           onNext={() => void go("report")}
@@ -143,12 +174,20 @@ function CaseRun({ toolId, protocol, history, onBack }: { toolId: string; protoc
           draftKey={`vibha-testing-draft:${toolId}:${protocol.id}`}
           checkReading={async (choice) => {
             const r = await checkInterpretation(protocol.id, choice);
-            if (r) mark("interpret", r.ok);
+            if (!r || isLocked(r)) {
+              if (isLocked(r)) setMissing(LOCKED.report);
+              return null;
+            }
+            mark("interpret", r.ok, r.practice);
             return r;
           }}
           checkReport={async (text) => {
             const r = await checkReport(protocol.id, text);
-            if (r) mark("report", r.passed);
+            if (!r || isLocked(r)) {
+              if (isLocked(r)) setMissing(LOCKED.report);
+              return null;
+            }
+            mark("report", r.passed, r.practice);
             return r;
           }}
         />
@@ -201,7 +240,7 @@ export function TestingTool({ tool, rows, initialCase }: { tool: ToolPublic; row
           done={adminDone}
           check={async (answers) => {
             const r = await checkAdministration(tool.id, answers);
-            if (r) noteAnswer("testing", historyItem.admin(tool.id), r.passed, { server: false });
+            if (r && !r.practice && !history.has(historyItem.admin(tool.id))) noteAnswer("testing", historyItem.admin(tool.id), r.passed, { server: false });
             return r;
           }}
         />

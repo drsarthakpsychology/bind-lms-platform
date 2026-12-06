@@ -99,6 +99,16 @@ describe("Testing Lab tool", () => {
     await waitFor(() => expect(screen.getByText(/of 3 right/)).toBeInTheDocument());
   });
 
+  it("opening a step answers at once, and a failed load says so", async () => {
+    const tool = toolPublic(toolById("phq9")!);
+    const rows = [{ item: "phq9-neha:score", seen: 1, ok: true, at: Date.now(), due: null }];
+    render(<TestingTool tool={tool} rows={rows} initialCase="phq9-neha" />);
+    fireEvent.click(await screen.findByRole("button", { name: /Convert/ }));
+    expect(screen.getByText("Opening")).toBeInTheDocument();
+    expect(await screen.findByText("Could not load. Try again.")).toBeInTheDocument();
+    expect(screen.queryByText(/Score this case first/)).toBeNull();
+  });
+
   it("shows practice tables with the practice line", async () => {
     const tool = toolPublic(toolById("digit-span")!);
     render(<TestingTool tool={tool} rows={[]} initialCase="ds-rohan" />);
