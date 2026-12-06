@@ -1,0 +1,117 @@
+// @vitest-environment jsdom
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { TeamPanel } from "@/components/clinic/team-panel";
+import type { ClinicMyTeam, ClinicTeamSchedule, ClinicTeamsView } from "@/lib/app-api/contract";
+import { TeamScheduleView } from "./team-schedule";
+import { TeamsAdmin } from "./teams";
+import { clock12, dayKeyLabel, scheduleSyncLine } from "./teams-logic";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined }) }));
+
+const TIMES = { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } };
+const view = (over: Partial<ClinicTeamsView> = {}): ClinicTeamsView => ({
+  v: 1,
+  ready: true,
+  cohortId: "c1",
+  times: TIMES,
+  rule: { min: 5, target: 6, max: 7 },
+  teams: [],
+  students: Array.from({ length: 12 }, (_, i) => ({ userId: `u${i}`, name: `Student ${i}`, roll: null, batch: "morning" as const, teamId: null })),
+  waiting: [
+    { batch: "morning", count: 12, suggestedLeads: 2, leadsNeeded: 2, hasTeams: false },
+    { batch: "evening", count: 0, suggestedLeads: 0, leadsNeeded: 0, hasTeams: false },
+  ],
+  ...over,
+});
+const noop = async () => ({ ok: true as const, data: undefined as never });
+
+describe("teams words", () => {
+  it("times and lines", () => {
+    expect(clock12("11:00")).toBe("11 am");
+    expect(clock12("14:00")).toBe("2 pm");
+    expect(clock12("17:30")).toBe("5:30 pm");
+    expect(dayKeyLabel("2026-12-08|morning")).toBe("Tue 8 Dec, morning");
+    expect(scheduleSyncLine({ added: 4, removed: 2, moved: 0, notified: 3, newTeams: ["Team Pons"] })).toBe("New team: Team Pons. Schedule updated: 4 OPD days added, 2 removed. 3 students told.");
+    expect(scheduleSyncLine({ added: 0, removed: 0, moved: 0, notified: 0, newTeams: [] })).toBe("Saved. The schedule did not need to change.");
+  });
+});
+
+describe("TeamsAdmin", () => {
+  it("shows the times, suggests leads and blocks too few", async () => {
+    const make = vi.fn(async () => ({ ok: false as const, error: "x" }));
+    render(<TeamsAdmin data={view()} actions={{ make, change: noop, saveTimes: noop }} canWrite />);
+    expect(screen.getByText("Morning, 11 am to 2 pm")).toBeTruthy();
+    expect(screen.getByText(/Tick about 2 leads \(at least 2\)/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Student 0"));
+    expect(screen.getByText("Too many in each team. Pick 1 more.")).toBeTruthy();
+    const button = screen.getByRole("button", { name: "Make 1 team" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText("Student 5"));
+    expect(screen.getByText("About 6 in each team.")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Make 2 teams" }));
+      fireEvent.click(screen.getByRole("button", { name: /Mak/ }));
+    });
+    expect(make).toHaveBeenCalledTimes(1);
+    expect(make).toHaveBeenCalledWith({ cohortId: "c1", batch: "morning", leadIds: ["u0", "u5"] });
+  });
+
+  it("says not ready before the database step", () => {
+    render(<TeamsAdmin data={view({ ready: false })} actions={{ make: noop, change: noop, saveTimes: noop }} canWrite />);
+    expect(screen.getByText(/not switched on yet/)).toBeTruthy();
+  });
+
+  it("flags a team with no lead", () => {
+    const team = { id: "t1", name: "Team Pons", batch: "morning" as const, position: 0, leadId: null, members: [{ userId: "u1", name: "Late", roll: null, lead: false, fixedWeekday: 2, batchMismatch: false }], days: 3, small: true, big: false };
+    render(<TeamsAdmin data={view({ teams: [team], waiting: [] })} actions={{ make: noop, change: noop, saveTimes: noop }} canWrite={false} />);
+    expect(screen.getByText("Pick a lead")).toBeTruthy();
+    expect(screen.getByText("Comes on Tue")).toBeTruthy();
+  });
+});
+
+describe("TeamScheduleView", () => {
+  const sched: ClinicTeamSchedule = {
+    v: 1, ready: true, cohortId: "c1", teamsOn: true, today: "2026-12-07", freezeUntil: "2026-12-14",
+    days: [{ date: "2026-12-07", weekday: 1, batch: "morning", seats: 6, team: { id: "t1", name: "Team Cortex" }, frozen: true, people: [{ userId: "a", name: "Asha", teamName: "Team Cortex", extra: false }, { userId: "b", name: "Bina", teamName: "Team Pons", extra: true }] }],
+    pending: [{ userId: "a", name: "Asha", added: ["2026-12-15|morning"], removed: [] }],
+    overflow: [], short: [], unplaced: 0,
+  };
+  it("shows the team of each day, extra students, and what would change", () => {
+    render(<TeamScheduleView data={sched} update={noop} canWrite />);
+    expect(screen.getByText("Team Cortex")).toBeTruthy();
+    expect(screen.getByText(/Bina \(extra, Team Pons\)/)).toBeTruthy();
+    expect(screen.getByText("Gets: Tue 15 Dec, morning")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Update schedule" })).toBeTruthy();
+  });
+});
+
+describe("TeamPanel (student)", () => {
+  const mine: ClinicMyTeam = {
+    v: 1, ready: true, cohortId: "c1", batch: "morning", times: TIMES,
+    team: { id: "t1", name: "Team Cortex", batch: "morning", lead: { userId: "a", name: "Asha" }, members: [{ userId: "a", name: "Asha", lead: true }, { userId: "b", name: "Bina", lead: false }] },
+    request: null, canRequest: true,
+  };
+  it("shows my team and asks for a fixed day once", async () => {
+    const ask = vi.fn(async () => ({ ok: true as const, data: null }));
+    render(<TeamPanel data={mine} actions={{ ask, withdraw: noop }} />);
+    expect(screen.getByText("Team Cortex")).toBeTruthy();
+    expect(screen.getByText("Bina")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Ask to come on one day only" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Tue" }));
+    fireEvent.change(screen.getByLabelText("Why"), { target: { value: "College on other days" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Send request" }));
+    });
+    expect(ask).toHaveBeenCalledWith({ weekday: 2, reason: "College on other days" });
+  });
+  it("shows nothing before OPD teams are switched on, and the status of a request", () => {
+    const { container } = render(<TeamPanel data={{ ...mine, ready: false }} actions={{ ask: noop, withdraw: noop }} />);
+    expect(container.textContent).toBe("");
+    render(<TeamPanel data={{ ...mine, canRequest: false, request: { id: "r", weekday: 4, reason: "Work", status: "pending", decisionNote: null, createdAt: "", decidedAt: null } }} actions={{ ask: noop, withdraw: noop }} />);
+    expect(screen.getByText("Every Thursday")).toBeTruthy();
+    expect(screen.getByText("Waiting")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Withdraw" })).toBeTruthy();
+  });
+});
