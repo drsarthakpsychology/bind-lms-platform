@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-import { emptyState, normalise, recordLabPractical, recordLabRun } from "@/lib/learn/engine";
+import { emptyState, LAB_XP, normalise, recordLabPractical, recordLabRun } from "@/lib/learn/engine";
 import { moduleById } from "@/lib/study";
 import { EXPERIMENTS } from "../experiments";
 import { EXPERIMENTS_3, WEB_EXPERIMENTS, webExperimentById } from "../experiments3";
@@ -434,5 +434,29 @@ describe("saved record: older records still load", () => {
     expect(unpaid.xp).toBe(0);
     expect(recordLabRun(emptyState(), "stroop", STROOP.headline(s), "2026-12-06").xp).toBeGreaterThan(0);
     expect(recordLabRun(unpaid, "stroop", STROOP.headline(s), "2026-12-08", { paid: false }).xp).toBe(0);
+  });
+
+  it("a sample data set does not use up the first-run points or that day's run points", () => {
+    const s = sample(STROOP);
+    const day = "2026-12-06";
+    const unpaid = recordLabRun(emptyState(), "stroop", STROOP.headline(s), day, { paid: false });
+    expect(unpaid.lab.stroop.paidOn).toBeNull();
+    const real = recordLabRun(unpaid, "stroop", STROOP.headline(s), day);
+    expect(real.xp).toBe(LAB_XP.firstRun);
+    // A sample on a later day keeps the paid day, so a real run that day still earns the re-run points.
+    const later = recordLabRun(real, "stroop", STROOP.headline(s), "2026-12-07", { paid: false });
+    expect(later.lab.stroop.paidOn).toBe(day);
+    expect(recordLabRun(later, "stroop", STROOP.headline(s), "2026-12-07").xp).toBe(LAB_XP.firstRun + LAB_XP.rerun);
+    // Same day as a paid run: nothing more.
+    expect(recordLabRun(real, "stroop", STROOP.headline(s), day).xp).toBe(LAB_XP.firstRun);
+    // Saved and loaded again, the paid day is kept.
+    expect(normalise(JSON.parse(JSON.stringify(unpaid))).lab.stroop.paidOn).toBeNull();
+  });
+
+  it("records saved before the paid day existed are read as paid on their last day", () => {
+    const old = normalise({ lab: { stroop: { runs: 1, first: "2026-12-01", last: "2026-12-05", result: {}, check: null, recheck: { step: 0, due: "2026-12-04" }, reflected: false } } });
+    expect(old.lab.stroop.paidOn).toBeUndefined();
+    expect(recordLabRun(old, "stroop", {}, "2026-12-05").xp).toBe(0);
+    expect(recordLabRun(old, "stroop", {}, "2026-12-06").xp).toBe(LAB_XP.rerun);
   });
 });

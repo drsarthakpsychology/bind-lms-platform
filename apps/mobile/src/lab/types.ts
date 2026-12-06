@@ -41,8 +41,8 @@ export type LabLists = {
   CORR_SCENARIOS: CorrScenario[];
 };
 /** One stored Lab record (server: src/lib/app-api/lab.ts LabRecordOut). */
-export type LabRecord = { runs: number; last: string; result: Record<string, number>; check: { right: number; total: number } | null; recheckDue: string | null; reflected: boolean };
+export type LabRecord = { runs: number; last: string; result: Record<string, number>; check: { right: number; total: number } | null; recheckDue: string | null; reflected: boolean; /** Six-stage practicals: the furthest stage reached, 1 to 6. */ stage?: number };
 /** GET /lab */
-export type LabHome = { v: 1; today: string; experiments: LabExperiment[]; data: LabLists; records: Record<string, LabRecord> };
+export type LabHome = { v: 1; today: string; experiments: LabExperiment[]; data: LabLists; records: Record<string, LabRecord>; /** The experiments that run as six-stage practicals (sent to builds that ask for them). */ practicals?: string[] };
 /** POST /lab/:id/run, /check, /reflect and /casebook/:id/done */
 export type LabWrite = { v: 1; record: LabRecord };
