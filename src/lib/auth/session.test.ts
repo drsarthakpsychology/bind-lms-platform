@@ -8,6 +8,8 @@ const h = vi.hoisted(() => ({
   aud: "authenticated" as unknown,
   profile: null as Record<string, unknown> | null,
   signOut: vi.fn(async (...args: unknown[]) => ({ error: null, args })),
+  adb: null as unknown,
+  adminTables: [] as string[],
 }));
 
 vi.mock("server-only", () => ({}));
@@ -15,6 +17,7 @@ vi.mock("react", async (orig) => ({ ...(await orig<typeof import("react")>()), c
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: (n: string) => (h.jar.has(n) ? { value: h.jar.get(n) } : undefined) }) }));
 vi.mock("@/lib/app-api/context", () => ({ appContext: () => null }));
 vi.mock("@/lib/supabase/server", () => ({
+  createAdminClient: () => ({ from: (t: string) => (h.adminTables.push(t), (h.adb as TestDb).from(t)) }),
   createClient: async () => ({
     auth: {
       getClaims: async () => (h.user ? { data: { claims: { sub: h.user.id, aud: h.aud, email: "a@x.com" } }, error: null } : { data: null, error: { name: "AuthSessionMissingError", message: "Auth session missing!" } }),
@@ -28,6 +31,8 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 import { getSession, SESSION_COOKIE } from "./session";
+import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
+import { endThisAdminBrowser, recordAdminSignIn } from "./admin-browsers";
 
 const U1 = "11111111-1111-4111-8111-111111111111";
 
@@ -40,6 +45,9 @@ beforeEach(() => {
   h.queried = [];
   h.profile = row();
   h.signOut.mockClear();
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "test";
+  h.adb = makeTestDb({ admin_settings: [], profiles: [] }, [], { admin_settings: [["key"]] });
+  h.adminTables = [];
 });
 
 describe("getSession", () => {
@@ -112,5 +120,125 @@ describe("getSession", () => {
   it("a mismatched one-browser token is refused", async () => {
     h.jar.set(SESSION_COOKIE, "tok-b");
     expect((await getSession()).status).toBe("session_replaced");
+  });
+});
+
+/* ------------------------------------------------ several browsers (admins) */
+
+const admin = (over: Record<string, unknown> = {}) => row({ role: "admin", active_session_token: "tok-newest", ...over });
+const signIn = (token: string, previousToken: string | null = null) => recordAdminSignIn({ userId: U1, token, label: "Chrome on Windows", previousToken });
+
+describe("getSession: admins on several browsers", () => {
+  it("two admin browsers are both signed in; each keeps its own token", async () => {
+    await signIn("tok-1");
+    await signIn("tok-2");
+    h.profile = admin({ active_session_token: "tok-2" });
+    for (const t of ["tok-1", "tok-2"]) {
+      h.jar.set(SESSION_COOKIE, t);
+      const r = await getSession();
+      expect(r.status).toBe("ok");
+      // The video fast path binds to THIS browser's token.
+      if (r.status === "ok") expect(r.profile.active_session_token).toBe(t);
+    }
+    expect(h.signOut).not.toHaveBeenCalled();
+  });
+
+  it("view admins too", async () => {
+    await signIn("tok-1");
+    await signIn("tok-2");
+    h.profile = admin({ role: "view_admin" });
+    h.jar.set(SESSION_COOKIE, "tok-1");
+    expect((await getSession()).status).toBe("ok");
+  });
+
+  it("a browser not on the list (signed out, ended, oldest dropped) is refused and only it is signed out", async () => {
+    await signIn("tok-1");
+    h.profile = admin({ active_session_token: "tok-stolen" });
+    h.jar.set(SESSION_COOKIE, "tok-stolen");
+    expect((await getSession()).status).toBe("session_replaced");
+    expect(h.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("token reuse after sign-out is refused", async () => {
+    await signIn("tok-1");
+    await signIn("tok-2");
+    await endThisAdminBrowser(U1, "tok-1");
+    h.profile = admin();
+    h.jar.set(SESSION_COOKIE, "tok-1");
+    expect((await getSession()).status).toBe("session_replaced");
+    h.jar.set(SESSION_COOKIE, "tok-2");
+    expect((await getSession()).status).toBe("ok");
+  });
+
+  it("the sixth browser drops the oldest", async () => {
+    for (let i = 0; i < 6; i++) await signIn(`tok-${i}`);
+    h.profile = admin();
+    h.jar.set(SESSION_COOKIE, "tok-0");
+    expect((await getSession()).status).toBe("session_replaced");
+    h.jar.set(SESSION_COOKIE, "tok-5");
+    expect((await getSession()).status).toBe("ok");
+  });
+
+  it("no list yet (signed in before this shipped): the old one-browser rule", async () => {
+    h.profile = admin({ active_session_token: "tok-a" });
+    h.jar.set(SESSION_COOKIE, "tok-a");
+    expect((await getSession()).status).toBe("ok");
+    h.jar.set(SESSION_COOKIE, "tok-other");
+    expect((await getSession()).status).toBe("session_replaced");
+  });
+
+  it("removed access (blocked) and expiry still end every admin browser", async () => {
+    await signIn("tok-1");
+    await signIn("tok-2");
+    h.profile = admin({ status: "blocked" });
+    for (const t of ["tok-1", "tok-2"]) {
+      h.jar.set(SESSION_COOKIE, t);
+      expect((await getSession()).status).toBe("blocked");
+    }
+    h.profile = admin({ expires_at: "2020-01-01T00:00:00Z" });
+    for (const t of ["tok-1", "tok-2"]) {
+      h.jar.set(SESSION_COOKIE, t);
+      expect((await getSession()).status).toBe("expired");
+    }
+  });
+
+  it("moved back to student: the one-browser rule applies on the very next request", async () => {
+    await signIn("tok-1");
+    await signIn("tok-2");
+    h.profile = row({ role: "student", active_session_token: "tok-2" });
+    h.jar.set(SESSION_COOKIE, "tok-1");
+    expect((await getSession()).status).toBe("session_replaced");
+    h.jar.set(SESSION_COOKIE, "tok-2");
+    expect((await getSession()).status).toBe("ok");
+  });
+
+  it("the store failing is never a pass and never a sign-out", async () => {
+    await signIn("tok-1");
+    h.adb = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: { code: "57014", message: "timeout" } }) }) }) }) };
+    h.profile = admin({ active_session_token: "tok-1" });
+    h.jar.set(SESSION_COOKIE, "tok-1");
+    await expect(getSession()).rejects.toThrow();
+    expect(h.signOut).not.toHaveBeenCalled();
+  });
+});
+
+describe("getSession: students are unchanged", () => {
+  it("a student never reads the admin list, even if one exists for the id", async () => {
+    await signIn("tok-1");
+    await signIn("tok-2");
+    h.adminTables = [];
+    h.profile = row({ active_session_token: "tok-2" });
+    h.jar.set(SESSION_COOKIE, "tok-1");
+    expect((await getSession()).status).toBe("session_replaced");
+    h.jar.set(SESSION_COOKIE, "tok-2");
+    expect((await getSession()).status).toBe("ok");
+    expect(h.adminTables).toEqual([]);
+  });
+
+  it("alumni keep one browser too", async () => {
+    h.profile = row({ role: "alumni", active_session_token: "tok-a" });
+    h.jar.set(SESSION_COOKIE, "tok-b");
+    expect((await getSession()).status).toBe("session_replaced");
+    expect(h.adminTables).toEqual([]);
   });
 });
