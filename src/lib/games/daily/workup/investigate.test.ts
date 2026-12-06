@@ -335,7 +335,9 @@ describe("what the browser sees", () => {
   });
 
   it("a case without an ideal path still shows the trail, with no path", () => {
-    const k = ALL.find((x) => !x.workup.ideal)!;
+    // Every written case now has an ideal path, so test one with the path taken away.
+    const base = ALL.find((x) => !x.workup.ideal) ?? ALL[0];
+    const k: WorkupCase = { ...base, workup: { ...base.workup, ideal: undefined } };
     let p = applyW(k, applyW(k, startW(), { t: "w", k: "inv" }), { t: "w", k: "next" });
     p = applyW(k, p, { t: "w", k: "next" });
     const ids = k.workup.ddx.pool.slice(0, 3);
