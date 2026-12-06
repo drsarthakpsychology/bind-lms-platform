@@ -2,12 +2,14 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { LOCAL_SIGN_OUT, MASTER_COOKIE, SESSION_COOKIE, SESSION_COOKIE_MAX_AGE } from "@/lib/auth/session";
 import { SIGN_IN_BUSY, signInFailure } from "@/lib/app-api/guard-rules";
 import { rateLimitResult } from "@/lib/rate-limit";
 import { rateLimitFast } from "@/lib/rate-limit-fast";
 import { tryMasterLogin } from "@/lib/auth/master-login";
+import { allowsManyDevices, browserLabel } from "@/lib/auth/admin-browsers-rules";
+import { endThisAdminBrowser, forgetAdminBrowsers, recordAdminSignIn } from "@/lib/auth/admin-browsers";
 
 /** `email` comes back with an error so the box keeps what was typed (React empties a form after its action). */
 export type LoginState = { error: string | null; email?: string };
@@ -93,7 +95,7 @@ export async function login(
   // Check expiry before handing out a session, not just after.
   const { data: profile } = await supabase
     .from("profiles")
-    .select("expires_at, role")
+    .select("expires_at, role, active_session_token")
     .eq("id", data.user.id)
     .single();
 
@@ -108,13 +110,46 @@ export async function login(
   // getSession() runs there (see src/lib/auth/session.ts).
   const sessionToken = crypto.randomUUID();
 
-  const { error: updateError } = await supabase
+  const many = allowsManyDevices(profile?.role);
+  const previousToken = (profile?.active_session_token as string | null | undefined) ?? null;
+
+  // Students: written with their own sign-in, exactly as before. Admins (Super
+  // Admin, View Admin): written by the server, because the own-row rule on
+  // profiles refuses rows whose role is admin or view_admin (a View Admin's
+  // own write failed, so they could not sign in on the website). The row is
+  // the one the password check just verified (data.user.id), never anything
+  // the browser sent.
+  const writer = many ? (serverWriter() ?? supabase) : supabase;
+  const { error: updateError } = await writer
     .from("profiles")
     .update({ active_session_token: sessionToken })
     .eq("id", data.user.id);
 
   if (updateError) {
     return fail("Something went wrong signing you in. Try again.");
+  }
+
+  if (many) {
+    // Admins keep their other browsers: this one joins their list of up to
+    // five (the oldest drops off). Only after the write above worked, so a
+    // failed sign-in never adds a token nobody holds.
+    const recorded = await recordAdminSignIn({
+      userId: data.user.id,
+      token: sessionToken,
+      label: browserLabel((await headers()).get("user-agent")),
+      previousToken,
+    });
+    if (recorded === "failed") {
+      // Put the column back, so it never names a browser nobody has.
+      await writer.from("profiles").update({ active_session_token: previousToken }).eq("id", data.user.id).eq("active_session_token", sessionToken);
+      await supabase.auth.signOut(LOCAL_SIGN_OUT);
+      return fail("Something went wrong signing you in. Try again.");
+    }
+  } else {
+    // A one-device account (student, alumni): forget any admin list from an
+    // earlier admin period, so it cannot come back if the account is made an
+    // admin again. Best effort; it never blocks the sign-in.
+    await forgetAdminBrowsers(data.user.id).catch(() => undefined);
   }
 
   const cookieStore = await cookies();
@@ -134,6 +169,15 @@ export async function login(
   redirect("/dashboard");
 }
 
+/** The server-only (service role) client, or null where it is not set up. */
+function serverWriter(): ReturnType<typeof createAdminClient> | null {
+  try {
+    return process.env.SUPABASE_SERVICE_ROLE_KEY ? createAdminClient() : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function logout(): Promise<void> {
   const supabase = await createClient();
   const cookieStore = await cookies();
@@ -150,7 +194,14 @@ export async function logout(): Promise<void> {
   // master-password visit: that browser borrows the student's own token, and
   // clearing it signed the student out.
   if (user && mine && !master) {
-    await supabase.from("profiles").update({ active_session_token: null }).eq("id", user.id).eq("active_session_token", mine);
+    const { data: me } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+    const many = allowsManyDevices(me?.role as string | undefined);
+    // Admins: written by the server (the own-row rule refuses admin rows), for
+    // the signed-in user only. Students: their own sign-in, as before.
+    const writer = many ? (serverWriter() ?? supabase) : supabase;
+    await writer.from("profiles").update({ active_session_token: null }).eq("id", user.id).eq("active_session_token", mine);
+    // An admin's other browsers stay signed in: only this browser leaves their list.
+    if (many) await endThisAdminBrowser(user.id, mine).catch(() => undefined);
   }
 
   // This browser only: the student's phone app and other sign-ins stay.
