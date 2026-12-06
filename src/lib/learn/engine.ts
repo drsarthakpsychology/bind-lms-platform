@@ -67,6 +67,12 @@ export type LabRecord = {
   /** The student wrote a reflection at least once. */
   reflected: boolean;
   /**
+   * The last day a run earned points; null when no run has earned any yet
+   * (only sample data sets so far). Missing on records saved before this
+   * existed: those runs were paid, so `last` stands in for it.
+   */
+  paidOn?: string | null;
+  /**
    * Six-stage practicals only (src/lib/lab/practical.ts): the latest run's
    * summary and how far the student got. Optional, so records saved before
    * practicals existed, and records written by the app, load unchanged.
@@ -93,7 +99,16 @@ export type LabPractical = {
   report?: { met: number; total: number };
   /** Furthest stage reached, 0 to 6. */
   stage?: number;
+  /**
+   * Marking kept on the server for the app (src/lib/app-api/lab-practical.ts):
+   * the first answer to each design part, and each statistics step's state.
+   * The website keeps these in the page instead, so they are optional.
+   */
+  marks?: LabMarks;
 };
+
+export type LabStepMark = { done: boolean; shown: boolean; hints: number; missed?: boolean };
+export type LabMarks = { design?: Record<string, boolean>; walk?: Record<string, LabStepMark> };
 
 export type StudyProgress = {
   /** "module/section" → day the section was finished. */
@@ -221,6 +236,7 @@ function normaliseLab(raw: unknown): Record<string, LabRecord> {
     const check = r.check && typeof r.check.right === "number" && typeof r.check.total === "number" ? { right: r.check.right, total: r.check.total } : null;
     const recheck = r.recheck && typeof r.recheck.step === "number" && typeof r.recheck.due === "string" && DAY_RE.test(r.recheck.due) ? { step: r.recheck.step, due: r.recheck.due } : { step: 0, due: addDays(r.last, LAB_RECHECK_DAYS[0]) };
     out[id] = { runs: typeof r.runs === "number" && r.runs > 0 ? Math.floor(r.runs) : 1, first: r.first, last: r.last, result, check, recheck, reflected: r.reflected === true };
+    if (r.paidOn === null || (typeof r.paidOn === "string" && DAY_RE.test(r.paidOn))) out[id].paidOn = r.paidOn;
     const practical = normalisePractical(r.practical);
     if (practical) out[id].practical = practical;
   }
@@ -261,7 +277,34 @@ function normalisePractical(raw: unknown): LabPractical | undefined {
   const rep = score(p.report);
   if (rep) out.report = { met: count(rep.met), total: count(rep.total) };
   if (fin(p.stage)) out.stage = Math.max(0, Math.min(6, Math.floor(p.stage)));
+  const marks = normaliseMarks(p.marks);
+  if (marks) out.marks = marks;
   return out;
+}
+
+const MARK_KEY = /^[a-zA-Z0-9_-]{1,24}$/;
+
+function normaliseMarks(raw: unknown): LabMarks | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const m = raw as Record<string, unknown>;
+  const out: LabMarks = {};
+  if (m.design && typeof m.design === "object") {
+    const d = Object.entries(m.design as Record<string, unknown>).filter(([k, v]) => MARK_KEY.test(k) && typeof v === "boolean").slice(0, 8);
+    if (d.length) out.design = Object.fromEntries(d) as Record<string, boolean>;
+  }
+  if (m.walk && typeof m.walk === "object") {
+    const w = Object.entries(m.walk as Record<string, unknown>)
+      .filter(([k, v]) => MARK_KEY.test(k) && !!v && typeof v === "object")
+      .slice(0, 24)
+      .map(([k, v]) => {
+        const x = v as Record<string, unknown>;
+        const mark: LabStepMark = { done: x.done === true, shown: x.shown === true, hints: Math.min(9, count(x.hints)) };
+        if (x.missed === true) mark.missed = true;
+        return [k, mark] as const;
+      });
+    if (w.length) out.walk = Object.fromEntries(w);
+  }
+  return out.design || out.walk ? out : undefined;
 }
 
 function strMap(x: unknown): Record<string, string> {
@@ -692,13 +735,17 @@ export function recordBlitzRound(s: LearnState, right: number): LearnState {
 
 export function recordLabRun(s: LearnState, id: string, result: Record<string, number>, today: string, opts: { /** false for a run that is not the student's own work (a sample data set): recorded, never paid. */ paid?: boolean } = {}): LearnState {
   const prev = s.lab[id];
+  // The last day a run earned points. Older records have no paidOn: their runs were all paid.
+  const paidBefore = prev ? (prev.paidOn === undefined ? prev.last : prev.paidOn) : null;
+  const paid = opts.paid !== false;
   const rec: LabRecord = prev
-    ? { ...prev, runs: prev.runs + 1, last: today, result }
-    : { runs: 1, first: today, last: today, result, check: null, recheck: { step: 0, due: addDays(today, LAB_RECHECK_DAYS[0]) }, reflected: false };
+    ? { ...prev, runs: prev.runs + 1, last: today, result, paidOn: paid ? today : paidBefore }
+    : { runs: 1, first: today, last: today, result, check: null, recheck: { step: 0, due: addDays(today, LAB_RECHECK_DAYS[0]) }, reflected: false, paidOn: paid ? today : null };
   const next = { ...s, lab: { ...s.lab, [id]: rec } };
-  if (opts.paid === false) return next;
-  if (!prev) return gainXp(next, LAB_XP.firstRun, today);
-  return prev.last === today ? next : gainXp(next, LAB_XP.rerun, today);
+  // A sample data set is recorded but never paid, and never uses up the first-run or the day's points.
+  if (!paid) return next;
+  if (paidBefore === null) return gainXp(next, LAB_XP.firstRun, today);
+  return paidBefore === today ? next : gainXp(next, LAB_XP.rerun, today);
 }
 
 /**

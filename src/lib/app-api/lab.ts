@@ -3,6 +3,8 @@ import { z } from "zod";
 import { saveLearnState } from "@/app/(dashboard)/study/actions";
 import { istToday, recordLabCheck, recordLabReflection, recordLabRun, type LabRecord, type LearnState } from "@/lib/learn/engine";
 import { BIAS_CASES, BIASES, EXPERIMENTS, experimentById, type LabExperiment } from "@/lib/lab/experiments";
+import { EXPERIMENTS_3, forStudent, webExperimentById } from "@/lib/lab/experiments3";
+import { PRACTICALS } from "@/lib/lab/practicals";
 import { ATTRIBUTION_CASES, CONS_ITEMS, CONS_REASONS, CONS_STAGES, CONS_TASK_TEXT, CORR_READINGS, CORR_SCENARIOS } from "@/lib/lab/experiments2";
 import { CASEBOOK, caseById, caseKey } from "@/content/casebook";
 import { nextTier } from "@/lib/casebook/rounds";
@@ -24,7 +26,7 @@ import { ApiFail } from "./respond";
 export const LAB_GATE = { path: "/games/lab", flag: "lab" } as const;
 
 /** One stored record, as the app reads it. */
-export type LabRecordOut = { runs: number; last: string; result: Record<string, number>; check: { right: number; total: number } | null; recheckDue: string | null; reflected: boolean };
+export type LabRecordOut = { runs: number; last: string; result: Record<string, number>; check: { right: number; total: number } | null; recheckDue: string | null; reflected: boolean; /** Six-stage practicals: the furthest stage reached, 1 to 6. */ stage?: number };
 export type LabExperimentOut = Omit<LabExperiment, "bookRefs">;
 export type LabHome = {
   v: 1;
@@ -44,6 +46,8 @@ export type LabHome = {
   };
   /** By experiment id: only what this student has run. */
   records: Record<string, LabRecordOut>;
+  /** Builds that run the six-stage practicals (GET /lab?practicals=1): their ids. Older builds get the twelve experiments and no list. */
+  practicals?: string[];
 };
 type Shown<A> = A extends unknown ? Omit<A, "bookRef" | "reviewFlags"> : never;
 export type CaseOut = Shown<CaseActivity>;
@@ -51,7 +55,9 @@ export type CasebookHome = { v: 1; today: string; cases: CaseOut[]; modules: Rec
 export type LabWrite = { v: 1; record: LabRecordOut };
 
 export function recordOut(r: LabRecord): LabRecordOut {
-  return { runs: r.runs, last: r.last, result: r.result, check: r.check, recheckDue: r.check ? r.recheck.due : null, reflected: r.reflected };
+  const out: LabRecordOut = { runs: r.runs, last: r.last, result: r.result, check: r.check, recheckDue: r.check ? r.recheck.due : null, reflected: r.reflected };
+  if (r.practical?.stage) out.stage = r.practical.stage;
+  return out;
 }
 
 export function experimentOut(e: LabExperiment): LabExperimentOut {
@@ -69,16 +75,20 @@ export function caseOut(c: CaseActivity): CaseOut {
 
 const isCaseKey = (k: string) => k.startsWith("cb-");
 
-export function labHome(s: LearnState): LabHome {
+/** `practicals`: the build runs the six-stage practicals, so it also gets the two practicals that exist only in that form. */
+export function labHome(s: LearnState, opts: { practicals?: boolean } = {}): LabHome {
+  const known = opts.practicals ? webExperimentById : experimentById;
   const records: Record<string, LabRecordOut> = {};
-  for (const [id, r] of Object.entries(s.lab)) if (!isCaseKey(id) && experimentById(id)) records[id] = recordOut(r);
-  return {
+  for (const [id, r] of Object.entries(s.lab)) if (!isCaseKey(id) && known(id)) records[id] = recordOut(r);
+  const out: LabHome = {
     v: 1,
     today: istToday(),
-    experiments: EXPERIMENTS.map(experimentOut),
+    experiments: [...EXPERIMENTS.map(experimentOut), ...(opts.practicals ? EXPERIMENTS_3.map((e) => experimentOut(forStudent(e))) : [])],
     data: { BIASES, BIAS_CASES, CONS_TASK_TEXT, CONS_ITEMS, CONS_STAGES, CONS_REASONS, ATTRIBUTION_CASES, CORR_READINGS, CORR_SCENARIOS },
     records,
   };
+  if (opts.practicals) out.practicals = PRACTICALS.map((p) => p.id);
+  return out;
 }
 
 export function casebookHome(s: LearnState): CasebookHome {
@@ -136,8 +146,9 @@ export function applyCaseDone(s: LearnState, c: CaseActivity, right: number, tot
   return recordLabCheck(ran, key, right, total, today);
 }
 
+/** Any experiment the Lab has, the two practical-only ones included (their check questions are asked after the report). */
 export function experimentOr404(id: string): LabExperiment {
-  const e = experimentById(id);
+  const e = webExperimentById(id);
   if (!e) throw new ApiFail("not_found");
   return e;
 }
