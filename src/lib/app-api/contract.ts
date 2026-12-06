@@ -1749,3 +1749,103 @@ export type ClinicStudentDetail = {
 };
 /** POST /clinic/admin/opd/remind: a notice to everyone with a case log due. */
 export type ClinicRemindResult = { notified: number };
+
+/* ---------------------------------------------------------------------------
+ * OPD by teams (docs/app/API_CONTRACT_CLINIC.md, "OPD teams"). Every field is
+ * new; older apps never ask for these routes. `ready: false` means the
+ * database step for teams is not run yet: students see nothing new, the
+ * admin sees "not ready yet".
+ * ------------------------------------------------------------------------- */
+
+/** Clock times of each time of day ("HH:MM", 24 hour). */
+export type ClinicBatchTimes = { morning: { start: string; end: string }; evening: { start: string; end: string } };
+export type ClinicDayRequestStatus = "pending" | "approved" | "rejected" | "withdrawn";
+/** A fixed weekday request ("I can only come on Tuesdays"). weekday: 0 Sunday to 6 Saturday. */
+export type ClinicDayRequest = {
+  id: string;
+  weekday: number;
+  reason: string | null;
+  status: ClinicDayRequestStatus;
+  decisionNote: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+};
+export type ClinicTeamPerson = { userId: string; name: string | null; lead: boolean };
+/** GET /clinic/opd/team: my time of day (with its times), my team and my fixed weekday request. */
+export type ClinicMyTeam = {
+  v: 1;
+  ready: boolean;
+  cohortId: string | null;
+  batch: ClinicBatch | null;
+  times: ClinicBatchTimes;
+  team: { id: string; name: string; batch: ClinicBatch; lead: { userId: string; name: string | null } | null; members: ClinicTeamPerson[] } | null;
+  /** The newest request (waiting, approved, or the last one decided). */
+  request: ClinicDayRequest | null;
+  /** False while a request is waiting or approved. */
+  canRequest: boolean;
+};
+/** POST /clinic/opd/day-request */
+export type ClinicDayRequestBody = { weekday: number; reason: string; cohortId?: string };
+
+export type ClinicTeamMember = { userId: string; name: string | null; roll: string | null; lead: boolean; fixedWeekday: number | null; batchMismatch: boolean };
+export type ClinicTeam = { id: string; name: string; batch: ClinicBatch; position: number; leadId: string | null; members: ClinicTeamMember[]; days: number; small: boolean; big: boolean };
+export type ClinicTeamStudent = { userId: string; name: string | null; roll: string | null; batch: ClinicBatch | null; teamId: string | null };
+/** GET /clinic/admin/opd/teams?cohort= */
+export type ClinicTeamsView = {
+  v: 1;
+  ready: boolean;
+  cohortId: string;
+  times: ClinicBatchTimes;
+  rule: { min: number; target: number; max: number };
+  teams: ClinicTeam[];
+  /** Every student of the cohort, with their time of day and team. */
+  students: ClinicTeamStudent[];
+  /** Per time of day: students not in a team yet, and the leads suggested for them. */
+  waiting: { batch: ClinicBatch; count: number; suggestedLeads: number; leadsNeeded: number; hasTeams: boolean }[];
+};
+/** POST /clinic/admin/opd/teams: make teams from the students of one time of day not in a team yet. */
+export type ClinicBuildTeamsBody = { cohortId: string; batch: ClinicBatch; leadIds: string[] };
+/** PATCH /clinic/admin/opd/teams: one change by hand. */
+export type ClinicTeamEditBody =
+  | { cohortId: string; action: "move"; userId: string; teamId: string }
+  | { cohortId: string; action: "lead"; teamId: string; userId: string }
+  | { cohortId: string; action: "rename"; teamId: string; name: string };
+export type ClinicTeamsResult = { view: ClinicTeamsView; sync: ClinicScheduleSync | null };
+/** PUT /clinic/admin/opd/times */
+export type ClinicTimesBody = { cohortId: string; times: ClinicBatchTimes };
+
+/** GET /clinic/admin/opd/day-requests?cohort=&status= */
+export type ClinicDayRequestQueue = { v: 1; ready: boolean; requests: (ClinicDayRequest & { userId: string; name: string | null; roll: string | null; batch: ClinicBatch | null; teamName: string | null; warning: string | null })[] };
+/** POST /clinic/admin/opd/day-requests/:id */
+export type ClinicDayDecisionBody = { decision: "approve" | "reject"; note?: string };
+
+export type ClinicScheduleDay = {
+  date: string;
+  weekday: number;
+  batch: ClinicBatch;
+  seats: number;
+  team: { id: string; name: string } | null;
+  /** Inside the freeze window: changes by hand only. */
+  frozen: boolean;
+  people: { userId: string; name: string | null; teamName: string | null; extra: boolean }[];
+};
+export type ClinicScheduleChange = { userId: string; name: string | null; added: string[]; removed: string[] };
+/** GET /clinic/admin/opd/schedule?cohort= */
+export type ClinicTeamSchedule = {
+  v: 1;
+  ready: boolean;
+  cohortId: string;
+  /** True once the cohort has teams (OPD is planned by teams). */
+  teamsOn: boolean;
+  today: string;
+  freezeUntil: string;
+  days: ClinicScheduleDay[];
+  /** What "Update schedule" would change now (days after the freeze window, and empty days in it). */
+  pending: ClinicScheduleChange[];
+  overflow: { date: string; batch: ClinicBatch; seats: number; people: number }[];
+  short: { userId: string; name: string | null; missing: number }[];
+  /** Students in a time of day with teams but not in a team yet: "Update schedule" puts them in a new team. */
+  unplaced: number;
+};
+/** POST /clinic/admin/opd/schedule { cohortId, notify? }: apply the changes. */
+export type ClinicScheduleSync = { added: number; removed: number; moved: number; notified: number; newTeams: string[] };

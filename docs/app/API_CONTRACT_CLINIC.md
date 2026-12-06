@@ -86,3 +86,29 @@ One step scan errors: 400 `bad_request` (code or token wrong, too old, already s
 - Published visits from today on are kept (that is "Generate again": only the gaps are filled). A kept visit is dropped only if its day is now a holiday, cancelled or on approved leave, or the student needs fewer visits (the latest ones go first, never inside `freezeDays`).
 - New visits are spread evenly over each student's remaining days and over the days' free seats. When seats run out the students left short are listed in `short`.
 - The draft replaces any earlier draft. Publish swaps the published days from today on for the draft; past days never change.
+
+## OPD teams (src/lib/clinic/teams.ts, team-plan.ts, day-requests.ts)
+
+SQL: `supabase/migrations_pending/2026_12_06_opd_teams.sql`. Before it runs, every read answers `ready: false` (students see nothing new) and every write answers 503 `unavailable`. Types: the `Clinic*Team*`, `ClinicDayRequest*`, `ClinicTeamSchedule` and `ClinicScheduleSync` blocks at the end of the contract. All new; older apps never call these.
+
+| Method | Path | Body / query | Answer | Who |
+| --- | --- | --- | --- | --- |
+| GET | `/clinic/opd/team` | `?cohort=` | `ClinicMyTeam` (my time of day with times, my team only, my request) | student |
+| POST | `/clinic/opd/day-request` | `ClinicDayRequestBody` (409 when one is waiting or approved) | `ClinicMyTeam` | student |
+| DELETE | `/clinic/opd/day-request/:id` | (own waiting or approved request) | `ClinicMyTeam` | student |
+| GET | `/clinic/admin/opd/teams` | `?cohort=` | `ClinicTeamsView` | any admin |
+| POST | `/clinic/admin/opd/teams` | `ClinicBuildTeamsBody` (409 with "Pick N more" when a team would be over 7) | `ClinicTeamsResult` | Super Admin |
+| PATCH | `/clinic/admin/opd/teams` | `ClinicTeamEditBody` (move, lead, rename) | `ClinicTeamsResult` | Super Admin |
+| PUT | `/clinic/admin/opd/times` | `ClinicTimesBody` | `ClinicBatchTimes` | Super Admin |
+| GET | `/clinic/admin/opd/day-requests` | `?cohort=&status=pending\|approved\|rejected\|withdrawn\|all` | `ClinicDayRequestQueue` | any admin |
+| POST | `/clinic/admin/opd/day-requests/:id` | `ClinicDayDecisionBody` | `ClinicDayRequest` | Super Admin |
+| GET | `/clinic/admin/opd/schedule` | `?cohort=` | `ClinicTeamSchedule` | any admin |
+| POST | `/clinic/admin/opd/schedule` | `{ cohortId, notify? }` ("Update schedule") | `{ sync, schedule }` | Super Admin |
+
+Rules:
+- Teams are per time of day. One team per lead; the rest are dealt evenly (sizes differ by at most one), aiming for 6, never over 7. Too few leads: refused with how many more are needed. Making teams only uses students not in a team, so existing members never move. Students added later go into a new team with the next name and no lead (flagged), when the owner makes it or taps Update schedule.
+- Names: brain parts in a fixed order (`TEAM_NAMES`, 36 of them), never reused in a cohort; after the list, "Team Cortex 2".
+- Rotation: per time of day, the open OPD days (settings dates, seats, holidays, cancelled OPD sessions) go to the teams in turn, carrying on from the last team that came. A student on approved leave that day, or before they joined, is left out.
+- Fixed weekday: an approved request places the student on that weekday instead of their team's days, as many times as the team comes (the nearest free day of that weekday to each team turn). Fewer such weekdays than turns is reported in `short`. Seats are not a hard limit: days with more people than seats are reported in `overflow`.
+- Automatic, never a surprise: making teams, moving a student and deciding or withdrawing a request update the published OPD days at once, but only from the end of the freeze window (`freeze_days`) on. Inside the freeze window nothing that is published changes; making teams and "Update schedule" also fill days in it that nobody has yet. Logged days never change. Students whose days change get a notice ("Your OPD days changed", with their next days). Settings changes (seats, holidays, dates) show as "would change" on the schedule until the owner taps Update schedule.
+- While a cohort has teams, the case based "Generate" is refused (409), so the two planners never undo each other.

@@ -4,9 +4,10 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { ProgressLine, fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
+import type { ClinicBatchTimes } from "@/lib/app-api/contract";
 import type { ClinicBatch, ClinicBatchBody, ClinicCaseLogBody, ClinicMyOpd, ClinicVisit } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
-import { BATCH_LABEL, cases, dayLong, timeRange } from "./format";
+import { BATCH_LABEL, cases, clock, dayLong, timeRange } from "./format";
 import type { Res } from "./result";
 import { StatusText } from "./sessions";
 
@@ -35,7 +36,11 @@ export function needsLog(v: ClinicVisit): boolean {
   return v.state === "today" || v.state === "due";
 }
 
-export function OpdPanel({ data, actions }: { data: ClinicMyOpd; actions: OpdActions }) {
+/**
+ * `times`: the clock times of morning and evening (from the team answer), shown with the choice.
+ * `teamMode`: the student is in an OPD team, so days follow the team and the cases-a-visit estimate is left out.
+ */
+export function OpdPanel({ data, actions, times, teamMode = false, children }: { data: ClinicMyOpd; actions: OpdActions; times?: ClinicBatchTimes; teamMode?: boolean; children?: React.ReactNode }) {
   const router = useRouter();
   const q = data.quota;
   const pct = q.total ? (q.done / q.total) * 100 : 0;
@@ -52,11 +57,13 @@ export function OpdPanel({ data, actions }: { data: ClinicMyOpd; actions: OpdAct
         <ProgressLine pct={pct} label={`${q.done} of ${q.total} cases done`} />
         <p className="type-small text-muted-foreground type-num">
           {q.pending ? `${cases(q.pending)} to go` : "All cases done"}
-          {q.extras.length ? `, including ${cases(q.extras.reduce((n, e) => n + e.count, 0))} added` : ""}. About {cases(data.casesPerVisit)} a visit.
+          {q.extras.length ? `, including ${cases(q.extras.reduce((n, e) => n + e.count, 0))} added` : ""}.{teamMode ? "" : ` About ${cases(data.casesPerVisit)} a visit.`}
         </p>
       </div>
 
-      <BatchChoice batch={data.batch} canChoose={data.canChooseBatch} choose={actions.chooseBatch} onDone={() => router.refresh()} />
+      <BatchChoice batch={data.batch} canChoose={data.canChooseBatch} choose={actions.chooseBatch} onDone={() => router.refresh()} times={times} />
+
+      {children}
 
       {now.length ? (
         <section aria-labelledby="opd-now" className="flex min-w-0 flex-col gap-2">
@@ -82,7 +89,7 @@ export function OpdPanel({ data, actions }: { data: ClinicMyOpd; actions: OpdAct
             ))}
           </ul>
         ) : (
-          <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">{data.batch ? "No OPD days given yet." : "Pick a batch first. The admin then gives you OPD days."}</p>
+          <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">{data.batch ? "No OPD days given yet." : "Pick morning or evening first. Your OPD days then show here."}</p>
         )}
       </section>
 
@@ -102,14 +109,18 @@ export function OpdPanel({ data, actions }: { data: ClinicMyOpd; actions: OpdAct
   );
 }
 
-function BatchChoice({ batch, canChoose, choose, onDone }: { batch: ClinicBatch | null; canChoose: boolean; choose: OpdActions["chooseBatch"]; onDone: () => void }) {
+function batchWords(b: ClinicBatch, times?: ClinicBatchTimes): string {
+  return times ? `${BATCH_LABEL[b]}, ${clock(times[b].start)} to ${clock(times[b].end)}` : BATCH_LABEL[b];
+}
+
+function BatchChoice({ batch, canChoose, choose, onDone, times }: { batch: ClinicBatch | null; canChoose: boolean; choose: OpdActions["chooseBatch"]; onDone: () => void; times?: ClinicBatchTimes }) {
   const [pick, setPick] = React.useState<ClinicBatch | null>(batch);
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
   if (!canChoose) {
     return (
       <p className="type-body">
-        Batch: <span className="font-semibold">{batch ? BATCH_LABEL[batch] : "not set"}</span>
+        Time of day: <span className="font-semibold">{batch ? batchWords(batch, times) : "not set"}</span>
         <span className="block type-small text-muted-foreground">To change it, ask the admin.</span>
       </p>
     );
@@ -117,7 +128,7 @@ function BatchChoice({ batch, canChoose, choose, onDone }: { batch: ClinicBatch 
   return (
     <section aria-labelledby="opd-batch" className="flex min-w-0 flex-col gap-3">
       <h2 id="opd-batch" className="type-h3">
-        Your batch
+        Time of day
       </h2>
       <p className="type-small text-muted-foreground">You pick once. After that only the admin can change it.</p>
       <div role="radiogroup" aria-labelledby="opd-batch" className="grid min-w-0 grid-cols-2 gap-2 sm:flex">
@@ -133,7 +144,16 @@ function BatchChoice({ batch, canChoose, choose, onDone }: { batch: ClinicBatch 
               pick === b ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] hover:border-foreground",
             )}
           >
-            {BATCH_LABEL[b]}
+            {times ? (
+              <span className="flex flex-col items-center">
+                <span>{BATCH_LABEL[b]}</span>
+                <span className="type-small font-normal type-num">
+                  {clock(times[b].start)} to {clock(times[b].end)}
+                </span>
+              </span>
+            ) : (
+              BATCH_LABEL[b]
+            )}
           </button>
         ))}
       </div>
@@ -150,7 +170,7 @@ function BatchChoice({ batch, canChoose, choose, onDone }: { batch: ClinicBatch 
           else onDone();
         }}
       >
-        {busy ? "Saving" : "Save batch"}
+        {busy ? "Saving" : "Save"}
       </button>
       {err ? (
         <p role="alert" className="type-small text-status-alert-fg">

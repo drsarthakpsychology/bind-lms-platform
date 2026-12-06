@@ -4,10 +4,10 @@ import type * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import jsQR from "@/vendor/jsqr/jsqr";
-import type { ClinicMySession, ClinicScanConfirm, ClinicScanIdentify } from "@/lib/clinic/types";
+import type { ClinicMyOpd, ClinicMySession, ClinicScanConfirm, ClinicScanIdentify } from "@/lib/clinic/types";
 import { addDays, cleanCode, clock, dayShort, duration, instantClock, scanFailure, scanText, timeRange } from "./format";
 import { leaveable, overLimitLine } from "./leave-panel";
-import { needsLog } from "./opd-panel";
+import { OpdPanel, needsLog } from "./opd-panel";
 import { qrPath } from "./qr";
 import { ScanPanel } from "./scan-panel";
 import { myLine, TodayBlock } from "./sessions";
@@ -328,5 +328,19 @@ describe("scan screen: scan, choose, confirm, result", () => {
     fireEvent.click(screen.getByRole("button", { name: "Check the code" }));
     expect(screen.getByRole("alert")).toHaveTextContent("The code has 6 letters and numbers.");
     expect(identify).not.toHaveBeenCalled();
+  });
+});
+
+describe("OPD cases", () => {
+  const opd: ClinicMyOpd = { v: 1, cohortId: "c1", batch: "morning", canChooseBatch: false, casesPerVisit: 3, quota: { base: 30, extras: [], total: 30, done: 6, pending: 24 }, visits: [] };
+  const actions = { chooseBatch: async () => ({ ok: true as const, data: null }), log: async () => ({ ok: true as const, data: null }) };
+
+  it("gives the cases a visit estimate only when the student is not in an OPD team", () => {
+    const { unmount } = render(<OpdPanel data={opd} actions={actions} />);
+    expect(screen.getByText(/About 3 cases a visit/)).toBeTruthy();
+    unmount();
+    render(<OpdPanel data={opd} actions={actions} teamMode />);
+    expect(screen.queryByText(/a visit/)).toBeNull();
+    expect(screen.getByText(/24 cases to go/)).toBeTruthy();
   });
 });
