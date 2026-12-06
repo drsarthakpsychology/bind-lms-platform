@@ -55,6 +55,17 @@ describe("trial runner: timing marks", () => {
     expect(s.rows[1]).toEqual({ c: "match", b: 0, rt: 600, ok: true, s: "red/blue", r: "red" });
   });
 
+  it("a reset (the page was hidden) drops the trial in progress without recording it", () => {
+    let s = play(plan, [{ type: "begin" }, { type: "present" }, { type: "shown", t: 100 }, { type: "reset" }]);
+    expect(s).toMatchObject({ phase: "wait", shownAt: null, at: 0, rows: [] });
+    s = play(plan, [{ type: "timeout" }, { type: "answer", pad: "blue", t: 99999 }], s);
+    expect(s.rows).toHaveLength(0);
+    s = play(plan, [{ type: "present" }, { type: "shown", t: 50_000 }, { type: "answer", pad: "blue", t: 50_450 }], s);
+    expect(s.rows[0].rt).toBe(450);
+    const gap = play(plan, [{ type: "reset" }], s);
+    expect(gap).toBe(s);
+  });
+
   it("never changes the state it was given", () => {
     const before = JSON.stringify(RUN_START);
     play(plan, [{ type: "begin" }, { type: "present" }, { type: "shown", t: 0 }, { type: "answer", pad: "blue", t: 400, via: "mouse" }]);

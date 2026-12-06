@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { emptyState, normalise, recordLabPractical, recordLabRun } from "@/lib/learn/engine";
 import { moduleById } from "@/lib/study";
 import { EXPERIMENTS } from "../experiments";
-import { EXPERIMENTS_3, WEB_EXPERIMENTS, webExperimentById } from "../experiments3";
+import { EXPERIMENTS_3, forStudent, WEB_EXPERIMENTS, webExperimentById } from "../experiments3";
 import type { Planned, Practical, RunSummary, TrialRow } from "../practical";
 import { STAGES } from "../practical";
 import { gradeReport } from "../report";
@@ -46,6 +46,15 @@ describe("practicals: the catalogue", () => {
         expect(t, t).not.toMatch(DASH);
         expect(t, t).not.toMatch(/\(\d{4}\)|et al/);
       }
+    }
+  });
+
+  it("a student's browser never gets the sources or review notes", () => {
+    for (const e of WEB_EXPERIMENTS) {
+      const s = forStudent(e);
+      expect(s).toMatchObject({ refs: [], bookRefs: [], review: [] });
+      expect(s.checks).toBe(e.checks);
+      expect(JSON.stringify(s)).not.toContain(e.refs[0]);
     }
   });
 
@@ -412,5 +421,14 @@ describe("saved record: older records still load", () => {
     expect(st.lab.stroop.practical?.stage).toBe(1);
     expect(st.lab.stroop.practical?.design).toBeUndefined();
     expect(recordLabPractical(emptyState(), "stroop", { stage: 3 })).toEqual(emptyState());
+  });
+
+  it("a sample data set is recorded but earns no points; a real run does", () => {
+    const s = sample(STROOP);
+    const unpaid = recordLabRun(emptyState(), "stroop", STROOP.headline(s), "2026-12-06", { paid: false });
+    expect(unpaid.lab.stroop.runs).toBe(1);
+    expect(unpaid.xp).toBe(0);
+    expect(recordLabRun(emptyState(), "stroop", STROOP.headline(s), "2026-12-06").xp).toBeGreaterThan(0);
+    expect(recordLabRun(unpaid, "stroop", STROOP.headline(s), "2026-12-08", { paid: false }).xp).toBe(0);
   });
 });

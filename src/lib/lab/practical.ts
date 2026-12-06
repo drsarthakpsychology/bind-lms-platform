@@ -153,7 +153,7 @@ export type ClassSpec = {
   dp: number;
   /** What a score above zero means. */
   meaning: string;
-  /** A made-up class, used until at least 5 real students have run it. */
+  /** A made-up class, used until at least 10 real students have run it. */
   sample: number[];
 };
 

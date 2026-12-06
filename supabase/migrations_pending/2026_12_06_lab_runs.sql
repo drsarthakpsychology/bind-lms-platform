@@ -7,10 +7,12 @@
 -- Class data stage shows a sample class that is labelled as one.
 --
 -- Privacy:
---  * Students read and write only their own rows.
+--  * Students can read only their own rows and cannot write to this table at
+--    all. Every write goes through the website's server, which checks the run
+--    and works its summary out again from the trials.
 --  * Class data comes only from lab_class_totals(), which returns totals
---    (count, mean, spread, quartiles) and returns nothing at all when fewer
---    than 5 students have a timed run.
+--    (count, mean, spread, quartiles), each rounded to a coarse step, and
+--    returns nothing at all when fewer than 10 students have a timed run.
 --  * Only timed runs with enough clean trials count. Untimed runs and sample
 --    data sets are stored for the student but never enter class totals.
 --  * Only each student's own difference score is compared (for example clash
@@ -46,20 +48,19 @@ drop policy if exists "lab_runs_own_select" on public.lab_runs;
 create policy "lab_runs_own_select" on public.lab_runs
   for select to authenticated using ((select auth.uid()) = user_id);
 
+-- No insert, update or delete for students: the server writes with the service
+-- role. The drops below remove the policies an earlier copy of this file made.
 drop policy if exists "lab_runs_own_insert" on public.lab_runs;
-create policy "lab_runs_own_insert" on public.lab_runs
-  for insert to authenticated with check ((select auth.uid()) = user_id);
-
 drop policy if exists "lab_runs_own_update" on public.lab_runs;
-create policy "lab_runs_own_update" on public.lab_runs
-  for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
--- No delete for students; rows go when the account goes (on delete cascade).
-revoke all on public.lab_runs from anon;
-revoke delete on public.lab_runs from authenticated;
-grant select, insert, update on public.lab_runs to authenticated;
+revoke all on public.lab_runs from authenticated, anon;
+grant select on public.lab_runs to authenticated;
 
--- Class totals for one practical. Totals only, and only with 5 or more students.
+-- Class totals for one practical. Totals only, and only with 10 or more students.
+-- With very few students, a mean, a spread and three quartiles together could
+-- give back each student's score. So the minimum is 10, and the mean, spread
+-- and quartiles are rounded to a coarse step for each measure (5 ms, 5 ms per
+-- bit, 5 points, 0.1 of d prime, 0.5 of a percent) and the share to 5%.
 -- p_cohort null means every student. A signed-in caller may ask only about a
 -- cohort they belong to (admins: any). The website calls this from the server.
 create or replace function public.lab_class_totals(p_exp text, p_cohort uuid default null)
@@ -71,6 +72,7 @@ set search_path = public, pg_temp
 as $$
 declare
   caller uuid := auth.uid();
+  step numeric := case p_exp when 'signal-detection' then 0.1 when 'muller-lyer' then 0.5 else 5 end;
 begin
   if caller is not null and p_cohort is not null and not public.is_admin() then
     if not exists (select 1 from public.cohort_members m where m.user_id = caller and m.cohort_id = p_cohort) then
@@ -92,14 +94,14 @@ begin
   )
   select
     count(*)::integer,
-    round(avg(l.diff), 2),
-    round(coalesce(stddev_samp(l.diff), 0), 2),
-    round((percentile_cont(0.25) within group (order by l.diff))::numeric, 2),
-    round((percentile_cont(0.5) within group (order by l.diff))::numeric, 2),
-    round((percentile_cont(0.75) within group (order by l.diff))::numeric, 2),
-    round(100.0 * count(*) filter (where l.diff > 0) / count(*))::integer
+    round(avg(l.diff) / step) * step,
+    round(coalesce(stddev_samp(l.diff), 0) / step) * step,
+    round((percentile_cont(0.25) within group (order by l.diff))::numeric / step) * step,
+    round((percentile_cont(0.5) within group (order by l.diff))::numeric / step) * step,
+    round((percentile_cont(0.75) within group (order by l.diff))::numeric / step) * step,
+    (round(20.0 * count(*) filter (where l.diff > 0) / count(*)) * 5)::integer
   from latest l
-  having count(*) >= 5;
+  having count(*) >= 10;
 end;
 $$;
 

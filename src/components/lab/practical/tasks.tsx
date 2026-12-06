@@ -64,6 +64,16 @@ export function RecallTask({ plan, untimed, onFinish }: { plan: Planned[]; untim
     return () => window.clearTimeout(id);
   }, [phase, untimed, left]);
 
+  // If the page is hidden while words or sums are showing, the list would be missed. Go back to its start.
+  React.useEffect(() => {
+    if (untimed) return;
+    function onHide() {
+      if (document.hidden) setPhase((p) => (p === "show" || p === "sums" ? "ready" : p));
+    }
+    document.addEventListener("visibilitychange", onHide);
+    return () => document.removeEventListener("visibilitychange", onHide);
+  }, [untimed]);
+
   function show() {
     setText("");
     setWi(0);

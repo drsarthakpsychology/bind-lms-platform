@@ -9,12 +9,17 @@ import "server-only";
  * the labelled sample class.
  *
  * The summary is worked out again here from the trials, so a browser cannot
- * send a made-up difference score into the class totals.
+ * send a made-up difference score into the class totals. Students cannot
+ * write to the table themselves; this file (service role) is the only writer.
+ *
+ * Storage is bounded: each student keeps their latest KEEP_RUNS runs of each
+ * practical, and can save at most DAILY_SAVES runs in 24 hours.
  */
 import { createAdminClient } from "@/lib/supabase/server";
 import { parseClassTotals } from "./class";
 import type { ClassTotals, DeviceType, InputType, PracticalRun, RunMode, TrialRow } from "./practical";
 import { practicalById } from "./practicals";
+import { clipBytes, REPORT_SECTION_BYTES } from "./report";
 import { capTrials, MAX_TRIAL_BYTES } from "./trials";
 
 const TABLE = "lab_runs";
@@ -101,61 +106,133 @@ export function cleanProgress(raw: unknown): RunProgress {
   if (rep) {
     out.report = { met: n(rep.met), total: n(rep.total) };
     const t = part(rep.text);
-    if (t) out.report.text = Object.fromEntries(["aim", "method", "results", "discussion"].map((k) => [k, (text(t[k], 20_000) ?? "").slice(0, 4000)]));
+    if (t) out.report.text = Object.fromEntries(["aim", "method", "results", "discussion"].map((k) => [k, clipBytes(typeof t[k] === "string" ? (t[k] as string).slice(0, 20_000) : "", REPORT_SECTION_BYTES)]));
   }
   return out;
 }
 
-async function cohortOf(db: Admin, userId: string): Promise<string | null> {
-  try {
+export const KEEP_RUNS = 5;
+export const DAILY_SAVES = 40;
+
+/** What saving needs from the database. The real one is Supabase; tests pass a small in-memory one. */
+export type RunStore = {
+  /** Who owns the run with this id; null when there is none. */
+  ownerOf: (id: string) => Promise<string | null>;
+  /** Runs this student has saved since the given time. */
+  savedSince: (userId: string, sinceIso: string) => Promise<number>;
+  cohortOf: (userId: string) => Promise<string | null>;
+  insert: (row: Record<string, unknown>) => Promise<void>;
+  /** This student's run ids for one practical, newest first. */
+  idsNewestFirst: (userId: string, exp: string) => Promise<string[]>;
+  remove: (userId: string, ids: string[]) => Promise<void>;
+  summaryOf: (userId: string, id: string) => Promise<Record<string, unknown> | null>;
+  setSummary: (userId: string, id: string, summary: Record<string, unknown>) => Promise<void>;
+  classTotals: (exp: string, cohort: string | null) => Promise<unknown>;
+};
+
+const must = <T,>(r: { data: T; error: unknown }): T => {
+  if (r.error) throw new Error("lab_runs query failed");
+  return r.data;
+};
+
+function supabaseStore(db: Admin): RunStore {
+  const cohortOf = async (userId: string) => {
+    // No cohort table, or no cohort: the run is saved without one.
     const { data, error } = await db.from("cohort_members").select("cohort_id, added_at").eq("user_id", userId).order("added_at", { ascending: false }).limit(1);
-    if (error || !Array.isArray(data) || !data.length) return null;
-    const id = (data[0] as { cohort_id?: unknown }).cohort_id;
+    const id = !error && Array.isArray(data) && data.length ? (data[0] as { cohort_id?: unknown }).cohort_id : null;
     return typeof id === "string" ? id : null;
-  } catch {
-    return null;
-  }
+  };
+  return {
+    cohortOf,
+    ownerOf: async (id) => {
+      const rows = must(await db.from(TABLE).select("user_id").eq("id", id).limit(1)) as { user_id?: unknown }[] | null;
+      return rows?.length && typeof rows[0].user_id === "string" ? rows[0].user_id : null;
+    },
+    savedSince: async (userId, sinceIso) => {
+      const r = await db.from(TABLE).select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", sinceIso);
+      if (r.error) throw new Error("lab_runs query failed");
+      return r.count ?? 0;
+    },
+    insert: async (row) => {
+      must(await db.from(TABLE).insert(row));
+    },
+    idsNewestFirst: async (userId, exp) => {
+      const rows = must(await db.from(TABLE).select("id").eq("user_id", userId).eq("exp_id", exp).order("created_at", { ascending: false }).limit(200)) as { id: string }[] | null;
+      return (rows ?? []).map((r) => r.id);
+    },
+    remove: async (userId, ids) => {
+      must(await db.from(TABLE).delete().eq("user_id", userId).in("id", ids));
+    },
+    summaryOf: async (userId, id) => {
+      const rows = must(await db.from(TABLE).select("summary").eq("id", id).eq("user_id", userId).limit(1)) as { summary?: Record<string, unknown> }[] | null;
+      return rows?.length ? (rows[0].summary ?? {}) : null;
+    },
+    setSummary: async (userId, id, summary) => {
+      must(await db.from(TABLE).update({ summary, updated_at: new Date().toISOString() }).eq("id", id).eq("user_id", userId));
+    },
+    classTotals: async (exp, cohort) => must(await db.rpc("lab_class_totals", { p_exp: exp, p_cohort: cohort })),
+  };
 }
 
-/** Save (or re-save) one run for its owner. Never overwrites another student's row. */
-export async function saveRun(userId: string, raw: unknown): Promise<{ stored: boolean }> {
-  const run = cleanRun(raw);
+function store(): RunStore | null {
   const db = admin();
-  if (!run || !db || !userId) return { stored: false };
+  return db ? supabaseStore(db) : null;
+}
+
+/**
+ * Save (or re-save) one run for its owner. Never overwrites another student's
+ * row. Refuses once the daily cap is reached, and after a save removes this
+ * student's runs of the same practical beyond the latest KEEP_RUNS.
+ */
+export async function saveRunIn(db: RunStore, userId: string, raw: unknown, now: number = Date.now()): Promise<{ stored: boolean }> {
+  const run = cleanRun(raw);
+  if (!run || !userId) return { stored: false };
   try {
-    const { data: existing, error: readError } = await db.from(TABLE).select("user_id").eq("id", run.id).limit(1);
-    if (readError) return { stored: false };
-    if (Array.isArray(existing) && existing.length) return { stored: (existing[0] as { user_id?: unknown }).user_id === userId };
-    const { error } = await db.from(TABLE).insert({ id: run.id, user_id: userId, exp_id: run.exp, cohort_id: await cohortOf(db, userId), device: run.device, input_type: run.input, mode: run.mode, variant: run.variant, trials: run.trials, summary: run.summary });
-    return { stored: !error };
+    const owner = await db.ownerOf(run.id);
+    if (owner !== null) return { stored: owner === userId };
+    if ((await db.savedSince(userId, new Date(now - 24 * 60 * 60 * 1000).toISOString())) >= DAILY_SAVES) return { stored: false };
+    await db.insert({ id: run.id, user_id: userId, exp_id: run.exp, cohort_id: await db.cohortOf(userId), device: run.device, input_type: run.input, mode: run.mode, variant: run.variant, trials: run.trials, summary: run.summary });
+    try {
+      const old = (await db.idsNewestFirst(userId, run.exp)).slice(KEEP_RUNS);
+      if (old.length) await db.remove(userId, old);
+    } catch {
+      // The run is saved; tidying older ones can wait for the next save.
+    }
+    return { stored: true };
   } catch {
     return { stored: false };
   }
 }
 
 /** Add stage scores and the report to the student's own run. The run's numbers are never changed here. */
-export async function saveProgress(userId: string, runId: string, raw: unknown): Promise<{ stored: boolean }> {
-  const db = admin();
-  if (!db || !userId || !UUID.test(runId)) return { stored: false };
+export async function saveProgressIn(db: RunStore, userId: string, runId: string, raw: unknown): Promise<{ stored: boolean }> {
+  if (!userId || !UUID.test(runId)) return { stored: false };
   try {
-    const { data, error } = await db.from(TABLE).select("summary").eq("id", runId).eq("user_id", userId).limit(1);
-    if (error || !Array.isArray(data) || !data.length) return { stored: false };
-    const summary = { ...((data[0] as { summary?: Record<string, unknown> }).summary ?? {}), ...cleanProgress(raw) };
-    const { error: writeError } = await db.from(TABLE).update({ summary, updated_at: new Date().toISOString() }).eq("id", runId).eq("user_id", userId);
-    return { stored: !writeError };
+    const summary = await db.summaryOf(userId, runId);
+    if (!summary) return { stored: false };
+    await db.setSummary(userId, runId, { ...summary, ...cleanProgress(raw) });
+    return { stored: true };
   } catch {
     return { stored: false };
   }
 }
 
-/** Class totals for this student's cohort (every student when they are in none). Null until 5 students have a timed run. */
+export async function saveRun(userId: string, raw: unknown): Promise<{ stored: boolean }> {
+  const db = store();
+  return db ? saveRunIn(db, userId, raw) : { stored: false };
+}
+
+export async function saveProgress(userId: string, runId: string, raw: unknown): Promise<{ stored: boolean }> {
+  const db = store();
+  return db ? saveProgressIn(db, userId, runId, raw) : { stored: false };
+}
+
+/** Class totals for this student's cohort (every student when they are in none). Null until enough students have a timed run. */
 export async function classTotals(userId: string, exp: string): Promise<ClassTotals | null> {
-  const db = admin();
+  const db = store();
   if (!db || !userId || !practicalById(exp)) return null;
   try {
-    const { data, error } = await db.rpc("lab_class_totals", { p_exp: exp, p_cohort: await cohortOf(db, userId) });
-    if (error) return null;
-    return parseClassTotals(data);
+    return parseClassTotals(await db.classTotals(exp, await db.cohortOf(userId)));
   } catch {
     return null;
   }

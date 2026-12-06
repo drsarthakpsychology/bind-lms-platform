@@ -204,7 +204,7 @@ function PracticalFlow({ exp, moduleTitles, serverState, recheck, practical }: P
 
   function ran(run: PracticalRun) {
     const today = istToday();
-    change((s) => recordLabPractical(recordLabRun(s, exp.id, practical.headline(run.summary), today), exp.id, { ...run.summary, input: run.input, device: run.device, runId: run.id, stage: 1 }));
+    change((s) => recordLabPractical(recordLabRun(s, exp.id, practical.headline(run.summary), today, { paid: run.mode !== "sample" }), exp.id, { ...run.summary, input: run.input, device: run.device, runId: run.id, stage: 1 }));
     setTotals(undefined);
     // Kept with the run's trials once the lab_runs table exists; until then the summary above is the record.
     void saveLabRun(run).catch(() => undefined);
@@ -290,7 +290,8 @@ function PracticalFlow({ exp, moduleTitles, serverState, recheck, practical }: P
               summary={summary}
               onChecked={(grade, text) => {
                 progress({ report: { met: grade.met, total: grade.total }, stage: 6 }, { report: { met: grade.met, total: grade.total, text } });
-                change((s) => recordLabReflection(s, exp.id, istToday()));
+                // Points for the report only when the check found at least one real part in it.
+                if (grade.met > 0) change((s) => recordLabReflection(s, exp.id, istToday()));
               }}
             >
               <div className="flex min-w-0 flex-col gap-4">

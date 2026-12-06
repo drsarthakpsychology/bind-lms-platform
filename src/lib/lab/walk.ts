@@ -1,8 +1,8 @@
 /**
  * Checking a typed answer in the statistics walk-through. Honest about
  * rounding: an answer is right when it is within half a unit of the last
- * decimal place asked for, or within 2% (for a student who carried more
- * decimals than we did).
+ * decimal place asked for, or within 2% for answers up to 100 and 0.5% above
+ * that (for a student who carried more decimals than we did).
  */
 import type { StatStep } from "./practical";
 
@@ -18,7 +18,8 @@ export function parseNumber(text: string): number | null {
 }
 
 export function tolerance(answer: number, dp: number): number {
-  return Math.max(0.51 * 10 ** -dp, Math.abs(answer) * 0.02);
+  const size = Math.abs(answer);
+  return Math.max(0.51 * 10 ** -dp, size * (size <= 100 ? 0.02 : 0.005));
 }
 
 export type StepCheck = "right" | "wrong" | "sign" | "unreadable";
@@ -34,15 +35,19 @@ export function checkStep(step: StatStep, input: string | number): StepCheck {
   return "wrong";
 }
 
-/** Score for the record: a step counts when it was answered right without the answer being shown. */
-export function walkScore(steps: readonly StatStep[], state: Record<string, { done: boolean; shown: boolean; hints: number }>): { right: number; total: number; hints: number } {
+/**
+ * Score for the record: a step counts when it was answered right without the
+ * answer being shown. A choice step counts only when the FIRST pick was right
+ * (`missed` marks a wrong first pick); trying again is allowed, for learning.
+ */
+export function walkScore(steps: readonly StatStep[], state: Record<string, { done: boolean; shown: boolean; hints: number; missed?: boolean }>): { right: number; total: number; hints: number } {
   let right = 0;
   let hints = 0;
   for (const s of steps) {
     const st = state[s.id];
     if (!st) continue;
     hints += st.hints;
-    if (st.done && !st.shown) right++;
+    if (st.done && !st.shown && !(s.kind === "choice" && st.missed)) right++;
   }
   return { right, total: steps.length, hints };
 }

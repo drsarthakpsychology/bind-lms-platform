@@ -118,6 +118,11 @@ describe("statistics walk-through: checking a typed answer", () => {
     expect(checkStep(step, "-3.21")).toBe("sign");
     expect(checkStep(step, "three")).toBe("unreadable");
     expect(checkStep({ ...step, answer: 7, dp: 0 }, "8")).toBe("wrong");
+    // Up to 100 the margin is 2%; above 100 it is 0.5%, so a big number cannot be far out.
+    expect(checkStep({ ...step, answer: 90, dp: 0 }, "91.7")).toBe("right");
+    expect(checkStep({ ...step, answer: 2000, dp: 2 }, "2009")).toBe("right");
+    expect(checkStep({ ...step, answer: 2000, dp: 2 }, "2030")).toBe("wrong");
+    expect(checkStep({ ...step, answer: 712, dp: 0 }, "720")).toBe("wrong");
     expect(checkStep({ id: "c", kind: "choice", prompt: "", options: ["a", "b"], answer: 1, hints: [], working: "" }, 1)).toBe("right");
   });
 
@@ -125,15 +130,21 @@ describe("statistics walk-through: checking a typed answer", () => {
     const steps = [step, { ...step, id: "y" }, { ...step, id: "z" }];
     expect(walkScore(steps, { x: { done: true, shown: false, hints: 1 }, y: { done: true, shown: true, hints: 2 } })).toEqual({ right: 1, total: 3, hints: 3 });
   });
+
+  it("a choice step counts only when the first pick was right; a number step may be retried", () => {
+    const choice = { id: "c", kind: "choice" as const, prompt: "", options: ["a", "b"], answer: 1, hints: [], working: "" };
+    expect(walkScore([choice, step], { c: { done: true, shown: false, hints: 0, missed: true }, x: { done: true, shown: false, hints: 0, missed: true } })).toEqual({ right: 1, total: 2, hints: 0 });
+    expect(walkScore([choice], { c: { done: true, shown: false, hints: 0 } }).right).toBe(1);
+  });
 });
 
 describe("class data", () => {
-  it("totals come only with at least five students", () => {
-    expect(CLASS_MIN).toBe(5);
-    expect(parseClassTotals({ n: 4, mean: 1, sd: 1, p25: 1, median: 1, p75: 1, share_above: 50 })).toBeNull();
-    expect(parseClassTotals([{ n: 5, mean: "80.5", sd: 20, p25: 60, median: 82, p75: 95, share_above: 80 }])).toEqual({ n: 5, mean: 80.5, sd: 20, p25: 60, median: 82, p75: 95, shareAbove: 80 });
+  it("totals come only with at least ten students", () => {
+    expect(CLASS_MIN).toBe(10);
+    expect(parseClassTotals({ n: 9, mean: 1, sd: 1, p25: 1, median: 1, p75: 1, share_above: 50 })).toBeNull();
+    expect(parseClassTotals([{ n: 10, mean: "80.5", sd: 20, p25: 60, median: 82, p75: 95, share_above: 80 }])).toEqual({ n: 10, mean: 80.5, sd: 20, p25: 60, median: 82, p75: 95, shareAbove: 80 });
     expect(parseClassTotals(null)).toBeNull();
-    expect(parseClassTotals({ n: 9 })).toBeNull();
+    expect(parseClassTotals({ n: 12 })).toBeNull();
     expect(parseClassTotals([])).toBeNull();
   });
 

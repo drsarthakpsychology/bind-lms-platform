@@ -95,6 +95,8 @@ export type RunEvent =
   | { type: "shown"; t: number }
   | { type: "answer"; pad: string; t: number; via?: string }
   | { type: "timeout" }
+  /** The page was hidden: drop the trial in progress, unrecorded, and show it afresh later. */
+  | { type: "reset" }
   | { type: "next" };
 
 export const RUN_START: RunState = { at: 0, phase: "idle", shownAt: null, rows: [], falseStarts: 0, via: {}, last: null };
@@ -142,6 +144,8 @@ export function runStep(state: RunState, plan: readonly Planned[], ev: RunEvent)
       if (trial.p) row.p = true;
       return { ...state, phase: "gap", rows: [...state.rows, row], last: false };
     }
+    case "reset":
+      return state.phase === "stim" || state.phase === "wait" ? { ...state, phase: "wait", shownAt: null } : state;
     case "next": {
       if (state.phase !== "gap") return state;
       const at = state.at + 1;

@@ -137,6 +137,14 @@ export const EXPERIMENTS_3: LabExperiment[] = [
 /** Everything the website's Lab shows: the twelve the app also knows, plus the web-only practicals. */
 export const WEB_EXPERIMENTS: LabExperiment[] = [...EXPERIMENTS, ...EXPERIMENTS_3];
 
+/**
+ * The experiment as a student's browser may receive it: sources and review
+ * notes (for admins checking the content) are left out.
+ */
+export function forStudent(e: LabExperiment): LabExperiment {
+  return { ...e, refs: [], bookRefs: [], review: [] };
+}
+
 export function webExperimentById(id: string): LabExperiment | undefined {
   return WEB_EXPERIMENTS.find((e) => e.id === id);
 }

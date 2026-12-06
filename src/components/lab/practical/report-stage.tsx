@@ -4,7 +4,7 @@ import * as React from "react";
 import { Check, Minus } from "lucide-react";
 import { fieldClass, primaryButton, quietButton, Section } from "@/components/ds";
 import type { Practical, ReportSection, ReportText, RunSummary } from "@/lib/lab/practical";
-import { EMPTY_REPORT, gradeReport, REPORT_LIMITS, reportAsText, RUBRIC, SECTIONS, wordCount, type ReportGrade, type RubricGroup } from "@/lib/lab/report";
+import { clippedSections, EMPTY_REPORT, gradeReport, REPORT_LIMITS, reportAsText, RUBRIC, SECTIONS, wordCount, type ReportGrade, type RubricGroup } from "@/lib/lab/report";
 import { cn } from "@/lib/utils";
 
 /**
@@ -123,6 +123,11 @@ export function ReportStage({ title, practical, summary, onChecked, children }: 
               </div>
             );
           })}
+          {clippedSections(text).length ? (
+            <p className="type-small font-semibold" role="status">
+              {clippedSections(text).map((id) => SECTIONS.find((s) => s.id === id)?.title).join(", ")}: this is longer than can be kept with your record, so only the first part is saved there. The full text stays on this device. Copy the report to keep all of it.
+            </p>
+          ) : null}
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" className={primaryButton} onClick={check}>
               {grade ? "Check again" : "Check my report"}

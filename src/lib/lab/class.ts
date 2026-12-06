@@ -11,7 +11,8 @@
 import type { ClassSpec, ClassTotals, RunSummary } from "./practical";
 import { round, spread } from "./stats";
 
-export const CLASS_MIN = 5;
+/** With fewer students, a mean, a spread and quartiles together could give back single scores. */
+export const CLASS_MIN = 10;
 
 export function totalsOf(values: readonly number[], dp: number): ClassTotals {
   const s = spread(values, dp);

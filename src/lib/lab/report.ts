@@ -14,6 +14,29 @@ export const SECTIONS: { id: ReportSection; title: string; minWords: number }[] 
   { id: "discussion", title: "Discussion", minWords: 25 },
 ];
 
+/** How much of each section is kept with the run, in bytes (not letters: Gujarati and Hindi letters take three bytes each). */
+export const REPORT_SECTION_BYTES = 4500;
+
+/** Cut a text to at most `max` bytes of UTF-8 without splitting a letter. */
+export function clipBytes(text: string, max: number): string {
+  const enc = new TextEncoder();
+  if (enc.encode(text).length <= max) return text;
+  let out = "";
+  let used = 0;
+  for (const ch of text) {
+    const size = enc.encode(ch).length;
+    if (used + size > max) break;
+    out += ch;
+    used += size;
+  }
+  return out;
+}
+
+/** Sections too long to be kept whole with the run. */
+export function clippedSections(text: ReportText): ReportSection[] {
+  return SECTIONS.map((s) => s.id).filter((id) => clipBytes(text[id], REPORT_SECTION_BYTES) !== text[id]);
+}
+
 export const EMPTY_REPORT: ReportText = { aim: "", method: "", results: "", discussion: "" };
 
 export type RubricGroup = "Structure" | "Numbers" | "Conclusion";

@@ -17,7 +17,7 @@ function StatItem({ value, label }: { value: React.ReactNode; label: string }) {
 
 /**
  * Stage 4: the student's difference score against the class. Real class
- * totals show only when at least five students have a timed run; otherwise a
+ * totals show only when at least ten students have a timed run; otherwise a
  * sample class, clearly labelled, so the stage still teaches.
  */
 export function ClassStage({ spec, summary, view, onNext }: { spec: ClassSpec; summary: RunSummary; view: ClassView | null; onNext: () => void }) {

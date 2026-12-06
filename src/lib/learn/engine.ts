@@ -690,12 +690,13 @@ export function recordBlitzRound(s: LearnState, right: number): LearnState {
   return { ...s, blitzBest: Math.max(s.blitzBest, n), badges };
 }
 
-export function recordLabRun(s: LearnState, id: string, result: Record<string, number>, today: string): LearnState {
+export function recordLabRun(s: LearnState, id: string, result: Record<string, number>, today: string, opts: { /** false for a run that is not the student's own work (a sample data set): recorded, never paid. */ paid?: boolean } = {}): LearnState {
   const prev = s.lab[id];
   const rec: LabRecord = prev
     ? { ...prev, runs: prev.runs + 1, last: today, result }
     : { runs: 1, first: today, last: today, result, check: null, recheck: { step: 0, due: addDays(today, LAB_RECHECK_DAYS[0]) }, reflected: false };
   const next = { ...s, lab: { ...s.lab, [id]: rec } };
+  if (opts.paid === false) return next;
   if (!prev) return gainXp(next, LAB_XP.firstRun, today);
   return prev.last === today ? next : gainXp(next, LAB_XP.rerun, today);
 }

@@ -150,6 +150,8 @@ function pauseBefore(plan: readonly Planned[], i: number): { title: string; body
   return null;
 }
 
+const AWAY = { title: "Paused", body: "You left this page, so the run stopped. The trial you were on will be shown again and nothing was counted against you.", go: "Carry on" };
+
 function TimedTrials({ practical, plan, mode, onFinish }: { practical: Practical; plan: Planned[]; mode: RunMode; onFinish: (rows: TrialRow[], via: Record<string, number>) => void }) {
   const [state, dispatch] = React.useReducer((s: RunState, ev: RunEvent) => runStep(s, plan, ev), RUN_START, (s) => runStep(s, plan, { type: "begin" }));
   /** The trial whose pause screen has been passed. */
@@ -160,7 +162,9 @@ function TimedTrials({ practical, plan, mode, onFinish }: { practical: Practical
   const finished = React.useRef(false);
 
   const trial = plan[Math.min(state.at, plan.length - 1)];
-  const pause = state.phase === "wait" && passed !== state.at ? pauseBefore(plan, state.at) : null;
+  /** The page was hidden mid-run: wait for the student before showing the next trial. */
+  const [away, setAway] = React.useState(false);
+  const pause = state.phase !== "wait" ? null : away ? AWAY : passed !== state.at ? pauseBefore(plan, state.at) : null;
   const waiting = state.phase === "wait" && !pause;
   const untimed = mode === "untimed";
   const flash = !untimed && practical.kind === "detect" ? (practical.flashMs ?? 150) : 0;
@@ -177,13 +181,29 @@ function TimedTrials({ practical, plan, mode, onFinish }: { practical: Practical
     return () => window.clearTimeout(id);
   }, [waiting, state.at, early, fore]);
 
+  // Leaving the page (another tab, a call, the screen locking) must not turn into slow answers or
+  // misses. The trial in progress is dropped unrecorded and shown afresh when the student comes back.
+  React.useEffect(() => {
+    if (untimed) return;
+    function onHide() {
+      if (!document.hidden) return;
+      dispatch({ type: "reset" });
+      setAway(true);
+    }
+    document.addEventListener("visibilitychange", onHide);
+    return () => document.removeEventListener("visibilitychange", onHide);
+  }, [untimed]);
+
   // The stimulus is in the page. Start the clock two frames on, when it has been painted.
+  // The time limit also runs from that moment, not from when the stimulus was put in the page.
   React.useLayoutEffect(() => {
     if (state.phase !== "stim") return;
+    let out = 0;
     let raf = requestAnimationFrame(() => {
       raf = requestAnimationFrame(() => {
         const t0 = performance.now();
         dispatch({ type: "shown", t: t0 });
+        if (limit) out = window.setTimeout(() => dispatch({ type: "timeout" }), limit);
         if (!flash) return;
         const tick = () => {
           if (performance.now() - t0 >= flash) setCovered(true);
@@ -192,7 +212,6 @@ function TimedTrials({ practical, plan, mode, onFinish }: { practical: Practical
         raf = requestAnimationFrame(tick);
       });
     });
-    const out = limit ? window.setTimeout(() => dispatch({ type: "timeout" }), limit + 40) : 0;
     return () => {
       cancelAnimationFrame(raf);
       if (out) window.clearTimeout(out);
@@ -250,7 +269,7 @@ function TimedTrials({ practical, plan, mode, onFinish }: { practical: Practical
       <div className="flex min-h-64 flex-col items-start justify-center gap-3 rounded-[var(--ds-radius)] bg-[var(--ds-tint)] p-5">
         <h3 className="type-h3">{pause.title}</h3>
         <p className="type-body">{pause.body}</p>
-        <button type="button" autoFocus className={primaryButton} onClick={() => setPassed(state.at)}>
+        <button type="button" autoFocus className={primaryButton} onClick={() => (away ? setAway(false) : setPassed(state.at))}>
           {pause.go}
         </button>
       </div>

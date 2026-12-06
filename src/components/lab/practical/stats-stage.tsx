@@ -16,7 +16,7 @@ import { DataTable } from "./charts";
  * are part of the teaching and are free: they do not use the daily game hints.
  */
 
-type StepState = { done: boolean; shown: boolean; hints: number };
+type StepState = { done: boolean; shown: boolean; hints: number; missed?: boolean };
 type Score = { right: number; total: number; hints: number };
 
 const show = (step: StatStep) => (step.kind === "number" ? `${step.answer.toFixed(step.dp)}${step.unit ?? ""}` : step.options[step.answer]);
@@ -29,6 +29,8 @@ function Current({ step, state, onState }: { step: StatStep; state: StepState; o
   function check(input: string | number) {
     const r = checkStep(step, input);
     if (r === "right") return onState({ ...state, done: true });
+    // A wrong pick can be tried again, but only a first pick counts for the record.
+    if (step.kind === "choice" && !state.missed) onState({ ...state, missed: true });
     setSaid(r === "unreadable" ? "Type a number, like 12.5." : r === "sign" ? "Right size, wrong sign. Check which number you took from which." : step.kind === "choice" ? "Not that one. Look again, or open a hint." : "Not yet. Check your working, or open a hint.");
   }
 
