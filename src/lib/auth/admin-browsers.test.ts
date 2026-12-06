@@ -23,7 +23,7 @@ import {
   withSignIn,
   withoutBrowser,
 } from "./admin-browsers-rules";
-import { adminBrowserVerdict, AdminBrowsersUnavailable, endAdminBrowser, endOtherAdminBrowsers, endThisAdminBrowser, listAdminBrowsers, recordAdminSignIn } from "./admin-browsers";
+import { adminBrowserVerdict, AdminBrowsersUnavailable, endAdminBrowser, endOtherAdminBrowsers, endThisAdminBrowser, forgetAdminBrowsers, listAdminBrowsers, recordAdminSignIn } from "./admin-browsers";
 
 const U = "22222222-2222-4222-8222-222222222222";
 const T0 = Date.parse("2026-12-01T10:00:00Z");
@@ -176,5 +176,77 @@ describe("store", () => {
     };
     await expect(adminBrowserVerdict(U, "a")).rejects.toBeInstanceOf(AdminBrowsersUnavailable);
     expect(await sign("b", 1)).toBe("failed");
+  });
+});
+
+/** admin_settings writes fail (reads still work). */
+function failWrites(kind: "error" | "conflict") {
+  const real = db.from.bind(db);
+  db.from = (t: string) => {
+    const q = real(t);
+    if (t !== "admin_settings") return q;
+    const anyQ = q as unknown as Record<string, (...a: unknown[]) => unknown> & { then: unknown };
+    for (const op of ["update", "insert"]) {
+      const orig = anyQ[op].bind(q);
+      anyQ[op] = (...a: unknown[]) => {
+        orig(...a);
+        anyQ.then = (ok: (v: unknown) => unknown) => Promise.resolve(kind === "error" ? { data: null, error: { code: "57014", message: "timeout" } } : { data: [], error: null }).then(ok);
+        return q;
+      };
+    }
+    return q;
+  };
+}
+
+describe("review fixes", () => {
+  it("Settings: a sign-out that could not be saved is not reported as done", async () => {
+    await sign("a", 0);
+    await sign("b", 1);
+    failWrites("error");
+    expect(await endAdminBrowser(U, browserId({ h: tokenHash("b") }), "a")).toBe(false);
+  });
+
+  it("Settings: a sign-out that lost every retry is not reported as done", async () => {
+    await sign("a", 0);
+    await sign("b", 1);
+    failWrites("conflict");
+    expect(await endAdminBrowser(U, browserId({ h: tokenHash("b") }), "a")).toBe(false);
+    failWrites("error");
+  });
+
+  it("sign out all others: says failed when the list could not be saved, legacy when there is no store", async () => {
+    await sign("a", 0);
+    await sign("b", 1);
+    expect(await endOtherAdminBrowsers(U, "a")).toBe("ok");
+    failWrites("error");
+    expect(await endOtherAdminBrowsers(U, "b")).toBe("failed");
+    db.missing.add("admin_settings");
+    expect(await endOtherAdminBrowsers(U, "b")).toBe("legacy");
+  });
+
+  it("a list left from before a demotion is forgotten at the next student sign-in", async () => {
+    await sign("a", 0);
+    await forgetAdminBrowsers(U);
+    expect(await adminBrowserVerdict(U, "a")).toBe("legacy");
+  });
+
+  it("a list that no longer matches the account's last sign-in (demoted, signed in as a student, promoted) starts over", async () => {
+    await sign("a", 0);
+    await sign("b", 1, "a");
+    // While a student, the account signed in with "student-tok" (not on the admin list).
+    expect(await sign("new", 2, "student-tok")).toBe("ok");
+    expect(await adminBrowserVerdict(U, "a")).toBe("refused");
+    expect(await adminBrowserVerdict(U, "b")).toBe("refused");
+    expect(await adminBrowserVerdict(U, "new")).toBe("ok");
+    expect(await adminBrowserVerdict(U, "student-tok")).toBe("ok");
+  });
+
+  it("a normal second sign-in keeps the list (the last sign-in is on it)", async () => {
+    await sign("a", 0, null);
+    expect(await sign("b", 1, "a")).toBe("ok");
+    expect(await adminBrowserVerdict(U, "a")).toBe("ok");
+    // After the newest browser logged out the column is empty: nothing is reset.
+    expect(await sign("c", 2, null)).toBe("ok");
+    expect(await adminBrowserVerdict(U, "a")).toBe("ok");
   });
 });

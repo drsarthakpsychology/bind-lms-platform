@@ -18,6 +18,7 @@ import { signOutAllPhones, signOutPhoneById } from "@/lib/app-api/devices";
 
 type R = { error: string | null };
 
+const NOT_DONE = "Could not sign that device out. Try again.";
 const BROWSER_ID = /^[0-9a-f]{16}$/;
 const PHONE_ID = /^[A-Za-z0-9._-]{1,80}$/;
 
@@ -34,14 +35,15 @@ export async function signOutOneDevice(kind: "browser" | "phone", id: string): P
   if (!m) return { error: "Please sign in again." };
   if (!(await rateLimitWrite(`web:devices:${m.profile.id}`, 30))) return { error: "Slow down a moment and try again." };
   if (kind === "browser") {
-    if (!BROWSER_ID.test(id)) return { error: "That device is not on the list." };
-    const ok = await endAdminBrowser(m.profile.id, id, m.token);
-    if (!ok) return { error: "That device is not on the list." };
+    if (!BROWSER_ID.test(id)) return { error: NOT_DONE };
+    // True only once the saved list no longer has it.
+    const ok = await endAdminBrowser(m.profile.id, id, m.token).catch(() => false);
+    if (!ok) return { error: NOT_DONE };
     await clearProfileTokenIfBrowser(m.profile.id, id).catch(() => undefined);
   } else {
-    if (!PHONE_ID.test(id)) return { error: "That device is not on the list." };
-    const ok = await signOutPhoneById(m.profile.id, id);
-    if (!ok) return { error: "That device is not on the list." };
+    if (!PHONE_ID.test(id)) return { error: NOT_DONE };
+    const ok = await signOutPhoneById(m.profile.id, id).catch(() => false);
+    if (!ok) return { error: NOT_DONE };
   }
   revalidatePath("/settings");
   return { error: null };
@@ -55,7 +57,10 @@ export async function signOutOtherDevices(): Promise<R> {
   const m = await me();
   if (!m) return { error: "Please sign in again." };
   if (!(await rateLimitWrite(`web:devices:${m.profile.id}`, 30))) return { error: "Slow down a moment and try again." };
-  await endOtherAdminBrowsers(m.profile.id, m.token);
+  // The list must be saved before anything else changes; "legacy" (no list
+  // store here) falls back to the one-browser token set just below.
+  const browsers = await endOtherAdminBrowsers(m.profile.id, m.token).catch(() => "failed" as const);
+  if (browsers === "failed") return { error: "Could not sign the other devices out. Try again." };
   await setProfileToken(m.profile.id, m.token).catch(() => undefined);
   await signOutAllPhones(m.profile.id);
   const supabase = await createClient();

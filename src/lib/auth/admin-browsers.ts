@@ -75,24 +75,32 @@ async function save(d: Db, userId: string, prev: Loaded, list: AdminBrowser[], b
   return (data ?? []).length ? "ok" : "conflict";
 }
 
+type Mutated = { status: "ok"; list: AdminBrowser[] } | { status: "legacy" } | { status: "failed" };
+
 /**
  * Read, change, write with retries. `change` answers the new list, or null for
- * "nothing to write". Answers the list now stored, or null when the store is
- * not there (or could not be written).
+ * "nothing to write". "ok" carries the list now stored; "legacy" means there is
+ * no store here (no table, no service key); "failed" means the database
+ * answered with an error or every try lost the race: nothing was changed.
  */
-async function mutate(userId: string, change: (cur: Loaded) => AdminBrowser[] | null): Promise<AdminBrowser[] | null> {
+async function mutate(userId: string, change: (cur: Loaded) => AdminBrowser[] | null): Promise<Mutated> {
   const d = db();
-  if (!d) return null;
+  if (!d) return { status: "legacy" };
   for (let i = 0; i < TRIES; i++) {
-    const cur = await load(d, userId).catch(() => null);
-    if (!cur) return null;
+    let cur: Loaded | null;
+    try {
+      cur = await load(d, userId);
+    } catch {
+      return { status: "failed" };
+    }
+    if (!cur) return { status: "legacy" };
     const next = change(cur);
-    if (!next) return cur.list;
-    const r = await save(d, userId, cur, next, userId);
-    if (r === "ok") return next;
-    if (r === "error") return null;
+    if (!next) return { status: "ok", list: cur.list };
+    const r = await save(d, userId, cur, next, userId).catch(() => "error" as const);
+    if (r === "ok") return { status: "ok", list: next };
+    if (r === "error") return { status: "failed" };
   }
-  return null;
+  return { status: "failed" };
 }
 
 export type AdminBrowserVerdict = "ok" | "refused" | "legacy";
@@ -121,20 +129,38 @@ async function touchAdminBrowser(userId: string, token: string): Promise<void> {
 }
 
 /**
- * A new admin sign-in on this browser. `previousToken` is the token that was in
- * profiles.active_session_token before this sign-in: when the admin has no
- * list yet, that browser is kept (turning this on signs nobody out).
- * Answers false when the store is there but could not be written (the sign-in
- * must then fail, or this browser would be refused on its next page).
+ * A new admin sign-in on this browser, recorded AFTER profiles.active_session_token
+ * was written. `previousToken` is the token that was in that column before
+ * this sign-in.
+ *
+ * While an account stays admin, that column is always the newest browser on
+ * the list, or empty (its browser signed out). So a previous token that is
+ * set but NOT on the list means the list is from an earlier admin period (the
+ * account was a student in between and signed in as one): the old list is
+ * dropped and starts over. Either way the browser named by the previous token
+ * is kept when a list starts (turning this on signs nobody out).
+ * "failed": the store is there but could not be written (the sign-in must fail).
  */
 export async function recordAdminSignIn(input: { userId: string; token: string; label: string; previousToken: string | null; now?: number }): Promise<"ok" | "legacy" | "failed"> {
+  const out = await mutate(input.userId, (cur) => {
+    const stale = cur.exists && input.previousToken !== null && input.previousToken !== input.token && !findToken(cur.list, input.previousToken);
+    const base = stale ? [] : cur.list;
+    return withSignIn(base, input.token, input.now ?? Date.now(), input.label, { token: input.previousToken, fresh: !cur.exists || stale }).list;
+  });
+  if (out.status !== "ok") return out.status;
+  return findToken(out.list, input.token) ? "ok" : "failed";
+}
+
+/**
+ * The account signed in with a role that has one device (student, alumni):
+ * any admin list it had is forgotten, so it cannot come back to life if the
+ * account is made an admin again. Best effort.
+ */
+export async function forgetAdminBrowsers(userId: string): Promise<void> {
   const d = db();
-  if (!d) return "legacy";
-  const probe = await load(d, input.userId).catch(() => undefined);
-  if (probe === null) return "legacy";
-  if (probe === undefined) return "failed";
-  const out = await mutate(input.userId, (cur) => withSignIn(cur.list, input.token, input.now ?? Date.now(), input.label, { token: input.previousToken, fresh: !cur.exists }).list);
-  return out && findToken(out, input.token) ? "ok" : "failed";
+  if (!d) return;
+  const { error } = await d.from("admin_settings").delete().eq("key", keyOf(userId));
+  if (error && !tableMissing(error)) console.error("admin_settings delete failed:", error.code, error.message);
 }
 
 /** Sign-out on this browser: only this browser's entry goes. */
@@ -142,27 +168,36 @@ export async function endThisAdminBrowser(userId: string, token: string): Promis
   await mutate(userId, (cur) => (cur.exists && findToken(cur.list, token) ? withoutBrowser(cur.list, findToken(cur.list, token)!.h) : null));
 }
 
-/** "Sign out" on one other browser from Settings. Never this browser. */
+/**
+ * "Sign out" on one other browser from Settings. Never this browser. True
+ * only when the saved list no longer has it (a failed or lost write is false).
+ */
 export async function endAdminBrowser(userId: string, id: string, myToken: string): Promise<boolean> {
-  let removed = false;
-  await mutate(userId, (cur) => {
+  let targetHash: string | null = null;
+  const out = await mutate(userId, (cur) => {
     const mine = findToken(cur.list, myToken);
     const target = cur.list.find((e) => browserId(e) === id) ?? null;
-    if (!cur.exists || !target || (mine && mine.h === target.h)) return null;
-    removed = true;
+    if (!cur.exists || !target || (mine && mine.h === target.h)) {
+      targetHash = null;
+      return null;
+    }
+    targetHash = target.h;
     return withoutBrowser(cur.list, target.h);
   });
-  return removed;
+  const h = targetHash as string | null;
+  return out.status === "ok" && h !== null && !out.list.some((e) => e.h === h);
 }
 
-/** "Sign out all other devices": only this browser stays. */
-export async function endOtherAdminBrowsers(userId: string, myToken: string): Promise<AdminBrowser[] | null> {
-  return mutate(userId, (cur) => {
+/** "Sign out all other devices": only this browser stays. "legacy": no store here (the caller falls back to the one-browser token). */
+export async function endOtherAdminBrowsers(userId: string, myToken: string): Promise<"ok" | "legacy" | "failed"> {
+  const out = await mutate(userId, (cur) => {
     const next = onlyThis(cur.list, myToken);
     // Before the first list: start one with just this browser, so the others are refused from now on.
     if (!cur.exists) return next.length ? next : withSignIn([], myToken, Date.now(), "This browser").list;
     return next;
   });
+  if (out.status !== "ok") return out.status;
+  return out.list.length === 1 && findToken(out.list, myToken) ? "ok" : "failed";
 }
 
 export type BrowserView = { id: string; label: string; signedInAt: string; lastSeenAt: string | null; current: boolean };

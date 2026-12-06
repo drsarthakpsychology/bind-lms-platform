@@ -5,7 +5,7 @@ const h = vi.hoisted(() => ({
   me: null as { id: string; role: string } | null,
   jar: new Map<string, string>(),
   endOne: vi.fn(async () => true),
-  endOthers: vi.fn(async () => []),
+  endOthers: vi.fn<() => Promise<"ok" | "legacy" | "failed">>(async () => "ok"),
   clearTok: vi.fn(async () => undefined),
   setTok: vi.fn(async () => undefined),
   phoneOne: vi.fn(async () => true),
@@ -29,7 +29,9 @@ beforeEach(() => {
   h.me = { id: "adm", role: "admin" };
   h.jar.clear();
   h.jar.set("plms_session", "tok-mine");
-  for (const f of [h.endOne, h.endOthers, h.clearTok, h.setTok, h.phoneOne, h.phonesAll, h.supaSignOut]) f.mockClear();
+  for (const f of [h.endOne, h.clearTok, h.setTok, h.phoneOne, h.phonesAll, h.supaSignOut]) f.mockClear();
+  h.endOthers.mockClear().mockResolvedValue("ok");
+  h.endOne.mockResolvedValue(true);
 });
 
 describe("device actions", () => {
@@ -66,5 +68,27 @@ describe("device actions", () => {
     expect(h.setTok).toHaveBeenCalledWith("adm", "tok-mine");
     expect(h.phonesAll).toHaveBeenCalledWith("adm");
     expect(h.supaSignOut).toHaveBeenCalledWith({ scope: "others" });
+  });
+});
+
+describe("review fixes", () => {
+  it("a browser sign-out that was not saved says so plainly, and nothing else is changed", async () => {
+    h.endOne.mockResolvedValue(false);
+    expect((await signOutOneDevice("browser", "0123456789abcdef")).error).toBe("Could not sign that device out. Try again.");
+    expect(h.clearTok).not.toHaveBeenCalled();
+  });
+
+  it("sign out all others that could not be saved is an error, with nothing else signed out", async () => {
+    h.endOthers.mockResolvedValue("failed");
+    expect((await signOutOtherDevices()).error).toBe("Could not sign the other devices out. Try again.");
+    expect(h.setTok).not.toHaveBeenCalled();
+    expect(h.phonesAll).not.toHaveBeenCalled();
+    expect(h.supaSignOut).not.toHaveBeenCalled();
+  });
+
+  it("no list store here: falls back to the one-browser token and still signs the others out", async () => {
+    h.endOthers.mockResolvedValue("legacy");
+    expect((await signOutOtherDevices()).error).toBeNull();
+    expect(h.setTok).toHaveBeenCalledWith("adm", "tok-mine");
   });
 });
