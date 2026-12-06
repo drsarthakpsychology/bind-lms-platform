@@ -7,10 +7,12 @@
  * - Explanations are original. References are to the original studies and
  *   are listed for educator verification; nothing is quoted.
  * - `evidence` separates well-replicated findings from debated ones.
- * - `review` lists what a qualified educator should check before the Lab
+ * - The studies, the review notes and the textbook references live in
+ *   ./sources (server only), so the student's browser never downloads them.
+ *   `review` lists what a qualified educator should check before the Lab
  *   flag is switched on for students (see docs/transformation/CURRICULUM_MAP.md).
  * - Textbook page references are left empty on purpose: the source books were
- *   not available when this was written. Fill `bookRefs` during review.
+ *   not available when this was written. Fill `bookRefs` in ./sources.
  */
 
 import { EXPERIMENTS_2 } from "./experiments2";
@@ -18,6 +20,16 @@ import { EXPERIMENTS_2 } from "./experiments2";
 export type LabLevel = "Foundation" | "Intermediate" | "Advanced";
 
 export type LabCheck = { q: string; options: string[]; answer: number; why: string };
+
+/** The educator-only side of an experiment. Lives in ./sources (server only), never in the browser. */
+export type LabSources = {
+  /** Original studies, for educator verification. */
+  refs: string[];
+  /** Textbook references, filled in during educator review. */
+  bookRefs: string[];
+  /** For the educator before publishing. */
+  review: string[];
+};
 
 export type LabExperiment = {
   id: string;
@@ -41,16 +53,10 @@ export type LabExperiment = {
   clinic: string[];
   /** How strong the evidence is, honestly. */
   evidence: { status: "Well established" | "Established, details debated" | "Debated"; note: string };
-  /** Original studies, for educator verification. */
-  refs: string[];
-  /** Textbook references, filled in during educator review. */
-  bookRefs: string[];
   checks: LabCheck[];
   reflect: string;
   /** Notes modules this connects to (ids in src/content/study). */
   related: string[];
-  /** For the educator before publishing. */
-  review: string[];
 };
 
 const EXPERIMENTS_1: LabExperiment[] = [
@@ -79,11 +85,6 @@ const EXPERIMENTS_1: LabExperiment[] = [
       status: "Well established",
       note: "Typical adult ranges are well replicated. The exact capacity limit (about 4 chunks vs 7 items) is still discussed.",
     },
-    refs: [
-      "Miller, G. A. (1956). The magical number seven, plus or minus two. Psychological Review, 63(2), 81 to 97.",
-      "Cowan, N. (2001). The magical number 4 in short-term memory. Behavioral and Brain Sciences, 24(1), 87 to 114.",
-    ],
-    bookRefs: [],
     checks: [
       {
         q: "A patient repeats 7 digits forwards but only 3 backwards. What is the most useful first thought?",
@@ -106,7 +107,6 @@ const EXPERIMENTS_1: LabExperiment[] = [
     ],
     reflect: "Did you use a strategy (grouping, saying them aloud, picturing them)? How would anxiety in a real assessment change your score?",
     related: ["interview-mse", "neurocognitive", "assessment"],
-    review: ["Confirm the stop rule wording matches the intelligence battery your students are trained on."],
   },
   {
     id: "serial-position",
@@ -133,11 +133,6 @@ const EXPERIMENTS_1: LabExperiment[] = [
       status: "Established, details debated",
       note: "The U-shaped curve is very robust. Whether it proves two separate memory stores is debated.",
     },
-    refs: [
-      "Murdock, B. B. (1962). The serial position effect of free recall. Journal of Experimental Psychology, 64(5), 482 to 488.",
-      "Glanzer, M., & Cunitz, A. R. (1966). Two storage mechanisms in free recall. Journal of Verbal Learning and Verbal Behavior, 5(4), 351 to 360.",
-    ],
-    bookRefs: [],
     checks: [
       {
         q: "A 30-second distraction task is added before recall. Which part of the curve drops?",
@@ -160,7 +155,6 @@ const EXPERIMENTS_1: LabExperiment[] = [
     ],
     reflect: "Look at your own curve. Did it look like the classic U? If not, what did you do differently (grouping, a story, recalling the last words first)?",
     related: ["neurocognitive", "assessment"],
-    review: ["Word pool is everyday English nouns; check suitability for students whose first language is not English."],
   },
   {
     id: "stroop",
@@ -186,11 +180,6 @@ const EXPERIMENTS_1: LabExperiment[] = [
       status: "Well established",
       note: "The colour-word Stroop effect is one of the most replicated findings in psychology. The emotional Stroop is less reliable at the individual level.",
     },
-    refs: [
-      "Stroop, J. R. (1935). Studies of interference in serial verbal reactions. Journal of Experimental Psychology, 18(6), 643 to 662.",
-      "MacLeod, C. M. (1991). Half a century of research on the Stroop effect: An integrative review. Psychological Bulletin, 109(2), 163 to 203.",
-    ],
-    bookRefs: [],
     checks: [
       {
         q: "Why are mismatched trials slower?",
@@ -213,7 +202,6 @@ const EXPERIMENTS_1: LabExperiment[] = [
     ],
     reflect: "Where in daily life do you have to override an automatic habit? What makes it easier or harder?",
     related: ["assessment", "brain", "anxiety"],
-    review: ["Colour set avoids red/green-only contrasts but students with colour-vision differences should be offered the text-label option (built in)."],
   },
   {
     id: "change-detection",
@@ -239,11 +227,6 @@ const EXPERIMENTS_1: LabExperiment[] = [
       status: "Established, details debated",
       note: "The 3 to 4 item estimate is well replicated. Whether memory holds a fixed number of slots or a flexible pool of resource is actively debated.",
     },
-    refs: [
-      "Luck, S. J., & Vogel, E. K. (1997). The capacity of visual working memory for features and conjunctions. Nature, 390, 279 to 281.",
-      "Cowan, N. (2001). The magical number 4 in short-term memory. Behavioral and Brain Sciences, 24(1), 87 to 114.",
-    ],
-    bookRefs: [],
     checks: [
       {
         q: "Someone says \"changed\" on every trial. Their hit rate is 100%. What is their K?",
@@ -266,7 +249,6 @@ const EXPERIMENTS_1: LabExperiment[] = [
     ],
     reflect: "Did you try to name the colours in your head? Would saying them aloud help or hurt, and why?",
     related: ["assessment"],
-    review: ["Colour palette chosen to be distinguishable; check with students who have colour-vision differences."],
   },
   {
     id: "muller-lyer",
@@ -293,11 +275,6 @@ const EXPERIMENTS_1: LabExperiment[] = [
       status: "Debated",
       note: "The illusion itself is robust. Its cause, and the cultural differences, are debated.",
     },
-    refs: [
-      "Müller-Lyer, F. C. (1889). Optische Urteilstäuschungen. Archiv für Physiologie, Supplement, 263 to 270.",
-      "Segall, M. H., Campbell, D. T., & Herskovits, M. J. (1966). The influence of culture on visual perception. Bobbs-Merrill.",
-    ],
-    bookRefs: [],
     checks: [
       {
         q: "After learning the lines are equal, the illusion…",
@@ -320,7 +297,6 @@ const EXPERIMENTS_1: LabExperiment[] = [
     ],
     reflect: "Think of a time you were sure you saw or heard something that turned out to be different. What filled the gap?",
     related: ["defences", "case-sheet"],
-    review: ["Cross-cultural claims are marked as debated; educator may want to add a local (Indian) research note."],
   },
   {
     id: "schedules",
@@ -349,11 +325,6 @@ const EXPERIMENTS_1: LabExperiment[] = [
       status: "Well established",
       note: "Schedule effects are among the most replicated findings in learning. Clinical applications vary in strength; contingency management has strong evidence in substance use.",
     },
-    refs: [
-      "Ferster, C. B., & Skinner, B. F. (1957). Schedules of reinforcement. Appleton-Century-Crofts.",
-      "Skinner, B. F. (1938). The behavior of organisms. Appleton-Century.",
-    ],
-    bookRefs: [],
     checks: [
       {
         q: "Which schedule makes behaviour most resistant to stopping?",
@@ -376,7 +347,6 @@ const EXPERIMENTS_1: LabExperiment[] = [
     ],
     reflect: "Pick one habit of your own (checking your phone, snacking). What schedule keeps it going?",
     related: ["therapies", "substance", "child"],
-    review: ["Simulation is labelled as a teaching model. Check the extinction-burst wording matches the therapies module."],
   },
   {
     id: "bias-spotter",
@@ -404,12 +374,6 @@ const EXPERIMENTS_1: LabExperiment[] = [
       status: "Established, details debated",
       note: "The heuristics are well described. How much training reduces clinical error is still being studied.",
     },
-    refs: [
-      "Tversky, A., & Kahneman, D. (1974). Judgment under uncertainty: Heuristics and biases. Science, 185(4157), 1124 to 1131.",
-      "Croskerry, P. (2003). The importance of cognitive errors in diagnosis and strategies to minimize them. Academic Medicine, 78(8), 775 to 780.",
-      "Reiss, S., Levitan, G. W., & Szyszko, J. (1982). Emotional disturbance and mental retardation: Diagnostic overshadowing. American Journal of Mental Deficiency, 86(6), 567 to 574.",
-    ],
-    bookRefs: [],
     checks: [
       {
         q: "Which habit has the best support for reducing diagnostic error?",
@@ -432,7 +396,6 @@ const EXPERIMENTS_1: LabExperiment[] = [
     ],
     reflect: "Which trap do you think you are most prone to? What one habit will you use in your next case?",
     related: ["case-sheet", "interview-mse", "ethics-law"],
-    review: ["Vignettes are fictional. Check they are culturally appropriate and do not stigmatise."],
   },
 ];
 

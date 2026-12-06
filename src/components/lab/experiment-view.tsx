@@ -8,7 +8,7 @@ import { MobileChoiceList } from "@/components/mobile/mobile-choice-list";
 import { motion, useReducedMotion } from "@/lib/motion";
 import { emptyState, istToday, recordLabCheck, recordLabPractical, recordLabReflection, recordLabRun, type LearnState } from "@/lib/learn/engine";
 import { getLearnState, initLearnStore, setLearnState, useLearnState } from "@/lib/learn/store";
-import type { LabExperiment } from "@/lib/lab/experiments";
+import type { LabExperiment, LabSources } from "@/lib/lab/experiments";
 import { classView } from "@/lib/lab/class";
 import { STAGES, type ClassTotals, type Practical, type PracticalRun, type RunSummary, type StageId } from "@/lib/lab/practical";
 import { LAB_KIND_LABEL, labKind, practicalById } from "@/lib/lab/practicals";
@@ -59,6 +59,8 @@ const REFLECT_KEY = (id: string) => `vibha-lab-reflect-${id}`;
 
 type Props = {
   exp: LabExperiment;
+  /** Sources and review notes, sent for admins only. */
+  sources?: LabSources;
   moduleTitles: Record<string, string>;
   serverState: LearnState | null;
   save: (s: LearnState) => Promise<unknown>;
@@ -83,7 +85,7 @@ export function ExperimentView(props: Props) {
       </div>
 
       {/* Sourcing and review notes are for admins only; students see the teaching. */}
-      {props.isAdmin && (
+      {props.isAdmin && props.sources && (
         <Fold
           title={
             <span className="flex items-center gap-2">
@@ -92,12 +94,12 @@ export function ExperimentView(props: Props) {
           }
         >
           <ul className="list-disc space-y-1 pl-5 type-small">
-            {props.exp.review.map((r) => (
+            {props.sources.review.map((r) => (
               <li key={r}>{r}</li>
             ))}
             <li>Evidence: {props.exp.evidence.note}</li>
-            <li>Original studies: {props.exp.refs.join("; ")}</li>
-            <li>Textbook references: {props.exp.bookRefs.length ? props.exp.bookRefs.join("; ") : "not yet added."}</li>
+            <li>Original studies: {props.sources.refs.join("; ")}</li>
+            <li>Textbook references: {props.sources.bookRefs.length ? props.sources.bookRefs.join("; ") : "not yet added."}</li>
           </ul>
         </Fold>
       )}

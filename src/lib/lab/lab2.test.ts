@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 import { seeded } from "./scoring";
+import { sourcesFor } from "./sources";
 import {
   attributionSummary,
   COND_PARAMS,
@@ -217,8 +220,8 @@ describe("batch 2 catalogue", () => {
     expect(EXPERIMENTS_2.map((e) => e.num)).toEqual([8, 9, 10, 11, 12]);
     for (const e of EXPERIMENTS_2) {
       expect(experimentById(e.id)).toBe(e);
-      expect(e.bookRefs).toEqual([]);
-      expect(e.review.length).toBeGreaterThan(0);
+      expect(sourcesFor(e.id).bookRefs).toEqual([]);
+      expect(sourcesFor(e.id).review.length).toBeGreaterThan(0);
       expect(e.steps.length).toBeLessThanOrEqual(3);
     }
     expect(EXPERIMENTS).toHaveLength(12);
