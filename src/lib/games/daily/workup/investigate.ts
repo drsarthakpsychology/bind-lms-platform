@@ -65,10 +65,11 @@ const WHOLE: [RegExp, number, number][] = [
   [/ultrasound|abdominal scan/, 1500, 1],
   [/x-ray/, 500, 0],
   [/smell test/, 1000, 1],
-  [/hearing/, 800, 3],
+  [/hearing/, 2500, 3],
   [/vision|eye check/, 500, 1],
   [/dental/, 500, 1],
-  [/ados|scid|autism assessment|structured|intelligence|battery|learning assessment|developmental assessment|psychopathy checklist|executive tests|memory tests|cognitive testing/, 2500, 7],
+  [/ados|autism assessment/, 6000, 7],
+  [/scid|structured|intelligence|battery|learning assessment|developmental assessment|psychopathy checklist|executive tests|memory tests|cognitive testing/, 2500, 7],
 ];
 
 function weeksIn(label: string): number | null {

@@ -166,7 +166,7 @@ export const IDEAL_B: Record<string, IdealSrc> = {
     h: [["adhd", 6], ["sld", 2], ["autism", 2], "Inattention, restlessness and impulsivity from age 4, at home and school, with good social understanding."],
     m: [["adhd", 7], ["sld", 2], ["autism", 1], "Restless, distractible and impulsive in the room."],
     t: [["adhd", 8], ["sld", 1], ["autism", 1], "Scales positive from both settings, normal hearing and vision, and average learning."],
-    budget: 4000,
+    budget: 5500,
     coll: [
       12,
       ["doc", "His school diary", "Read the teacher's diary notes", "Notes most days: \"left seat\", \"did not finish\", \"hit a child in the line\". Good marks in oral tests.", 4, 2, "Shows the problems in a second setting, which ADHD needs."],
