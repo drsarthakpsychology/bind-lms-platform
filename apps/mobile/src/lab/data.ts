@@ -22,7 +22,8 @@ export type CasebookHome = { v: 1; today: string; cases: Case[]; modules: Record
 
 export const labKeys = { lab: ["lab", "home"] as const, casebook: ["lab", "casebook"] as const };
 
-export const useLabHome = (enabled = true) => useQuery({ queryKey: labKeys.lab, queryFn: () => api.get<LabHome>("/lab"), staleTime: 10 * 60_000, enabled });
+// practicals=1: this build runs the six-stage practicals, so the server also sends the two that exist only in that form.
+export const useLabHome = (enabled = true) => useQuery({ queryKey: labKeys.lab, queryFn: () => api.get<LabHome>("/lab", { query: { practicals: 1 } }), staleTime: 10 * 60_000, enabled });
 export const useCasebook = (enabled = true) => useQuery({ queryKey: labKeys.casebook, queryFn: () => api.get<CasebookHome>("/casebook"), staleTime: 10 * 60_000, enabled });
 
 const NO_LISTS: LabLists = { BIASES: [], BIAS_CASES: [], CONS_TASK_TEXT: {}, CONS_ITEMS: [], CONS_STAGES: [], CONS_REASONS: [], ATTRIBUTION_CASES: [], CORR_READINGS: [], CORR_SCENARIOS: [] };

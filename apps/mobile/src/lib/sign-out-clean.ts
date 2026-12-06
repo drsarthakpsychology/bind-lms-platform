@@ -10,6 +10,8 @@ import { forgetRecents, RECENT_PREFIX } from "./recent";
  * the keys are removed even when the screens that wrote them were never opened this run.
  */
 export const ACCOUNT_KEYS = ["vibha.lab.shown", "vibha.moments.certs"];
+/** Lab practicals: report drafts and runs not yet saved (src/lab/practical/api.ts). */
+export const LAB_PRACTICAL_PREFIX = "vibha.lab.p.";
 
 export async function clearAccountKeys(): Promise<void> {
   forgetRecents();
@@ -19,7 +21,7 @@ export async function clearAccountKeys(): Promise<void> {
   } catch {
     all = [];
   }
-  const gone = [...ACCOUNT_KEYS, ...all.filter((k) => k.startsWith(RECENT_PREFIX))];
+  const gone = [...ACCOUNT_KEYS, ...all.filter((k) => k.startsWith(RECENT_PREFIX) || k.startsWith(LAB_PRACTICAL_PREFIX))];
   await AsyncStorage.multiRemove(gone).catch(() => undefined);
 }
 

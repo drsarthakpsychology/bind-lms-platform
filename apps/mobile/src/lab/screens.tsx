@@ -14,6 +14,7 @@ import { QuestionRun } from "./run";
 import type { LabResult } from "./runners-a";
 import { RUNNERS } from "./runners-b";
 import { EntryCard, IconPatch, Page, Tag } from "./shell";
+import { PracticalScreen } from "./practical/screen";
 
 type Filter = "all" | LabArea;
 
@@ -171,6 +172,8 @@ export function ExperimentScreen() {
         <QuietEmpty title="That experiment is not here" body="Choose one from the Lab." action={{ label: "All experiments", onPress: () => router.replace("/lab") }} />
       </Page>
     );
+  // Builds with the six-stage practicals run those as the website does (the server lists them).
+  if (q.data.practicals?.includes(e.id)) return <PracticalScreen exp={e} />;
   const Runner = RUNNERS[e.id];
   if (stage === "run" && Runner)
     return (
