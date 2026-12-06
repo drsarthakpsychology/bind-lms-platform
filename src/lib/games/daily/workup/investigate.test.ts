@@ -53,7 +53,7 @@ function playIdeal(c: WorkupCase): WProgress {
   return go(c, p, { t: "w", k: "plan", ids: w.plan.filter((x) => x.grade === "core").map((x) => x.id) });
 }
 
-const NO_DASH = /[–—]/;
+const NO_DASH = /[\u2013\u2014]/;
 
 describe("ideal paths", () => {
   it("are written for at least 20 work-ups across many chapters", () => {

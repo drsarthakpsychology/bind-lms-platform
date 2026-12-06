@@ -9,7 +9,7 @@ describe("bottom bars step aside for the phone keyboard", () => {
   it("the typing rule hides .kb-hide bars (unless the field is inside the bar)", () => {
     const css = read("src/app/globals.css");
     const rule = css.slice(css.indexOf("Typing on a phone"), css.indexOf("ThumbBar (components/mobile/thumb-bar.tsx)"));
-    expect(rule).toContain(".kb-hide:not(:focus-within)");
+    expect(rule).toContain(".kb-hide:not(:focus-within, [data-kb-keep])");
     expect(rule).toContain("display: none");
   });
 
