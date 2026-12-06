@@ -5,7 +5,7 @@ import { Button, Chips, Field, Label, Slider, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Press } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
-import { parseRecall, recalledPositions } from "../scoring";
+import { freshList, parseRecall, recalledPositions } from "../scoring";
 import { PlayShell } from "../shell";
 import { pauseBefore, positionsToText, RUN_START, runStep, type RunEvent, type RunState } from "./engine";
 import { MullerFigure, ShapeMark, StimPanel, stimWords } from "./stimuli";
@@ -278,7 +278,14 @@ export function RecallTask({ spec, plan, untimed, onFinish, onClose }: { spec: P
 
   const trial = plan[li]!;
   const stim = trial.stim.t === "list" ? trial.stim : { t: "list" as const, words: [] as string[], delayed: false, sums: [] as { text: string; right: boolean }[] };
-  const words = stim.words;
+  // A list that had to start again shows new words, never the ones already seen.
+  const [fresh, setFresh] = React.useState<string[] | null>(null);
+  const seenWords = React.useRef<Set<string> | null>(null);
+  const phaseNow = React.useRef(phase);
+  React.useEffect(() => {
+    phaseNow.current = phase;
+  });
+  const words = fresh ?? stim.words;
   const scoredLists = plan.filter((t) => !t.p).length;
   const scoredAt = plan.slice(0, li + 1).filter((t) => !t.p).length;
 
@@ -312,7 +319,15 @@ export function RecallTask({ spec, plan, untimed, onFinish, onClose }: { spec: P
   }, [phase, untimed, left]);
 
   // Leaving the app while words or sums are showing would miss the list: back to its start.
-  useAway(!untimed, () => setPhase((p) => (p === "show" || p === "sums" ? "ready" : p)));
+  const stimWords = stim.words;
+  useAway(!untimed, () => {
+    if (phaseNow.current !== "show" && phaseNow.current !== "sums") return;
+    if (!seenWords.current) seenWords.current = new Set(plan.flatMap((t) => (t.stim.t === "list" ? t.stim.words : [])));
+    const next = freshList(stimWords, seenWords.current);
+    next.forEach((w) => seenWords.current!.add(w));
+    setFresh(next);
+    setPhase("ready");
+  });
 
   const show = () => {
     setText("");
@@ -336,6 +351,7 @@ export function RecallTask({ spec, plan, untimed, onFinish, onClose }: { spec: P
   const next = () => {
     if (li + 1 >= plan.length) return onFinish(rows, { touch: 1 });
     setLi(li + 1);
+    setFresh(null);
     setPhase("ready");
   };
   const lastRow = rows[rows.length - 1];

@@ -82,6 +82,40 @@ export const WORD_POOL = [
   "blanket", "camera", "dragon", "engine", "forest", "hammer", "jacket", "kitten",
 ] as const;
 
+/**
+ * Spare words for a list that has to start again (the page was hidden while it showed).
+ * None is in WORD_POOL or in the serial practical's own extras, so a fresh list is never
+ * one the student has already seen. Keep them at least two letters apart from every other word.
+ */
+export const RESERVE_WORDS = [
+  "spoon", "carrot", "bridge", "trumpet", "pumpkin", "shovel", "lantern", "teapot",
+  "donkey", "sandal", "bagel", "cactus", "goblet", "thimble", "walrus", "zipper",
+  "pickle", "whistle", "hornet", "kennel", "saucer", "sponge", "ostrich", "scarf",
+] as const;
+
+/**
+ * A new list of the same length for a restarted list: spare words nobody has been shown yet.
+ * `taken` holds every word already used or planned. If too few spare words are left, the same
+ * words come back in a different order (never the order already seen). Pure given `rand`.
+ */
+export function freshList(words: readonly string[], taken: ReadonlySet<string>, rand: () => number = Math.random): string[] {
+  const free = RESERVE_WORDS.filter((w) => !taken.has(w));
+  const pick = (from: readonly string[]) => {
+    const a = [...from];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [a[i], a[j]] = [a[j]!, a[i]!];
+    }
+    return a;
+  };
+  if (free.length >= words.length) return pick(free).slice(0, words.length);
+  for (let tries = 0; tries < 8; tries++) {
+    const again = pick(words);
+    if (again.some((w, i) => w !== words[i])) return again;
+  }
+  return [...words].reverse();
+}
+
 /** Normalise a typed recall list: lower-case, unique, letters only. */
 export function parseRecall(text: string): string[] {
   const seen = new Set<string>();

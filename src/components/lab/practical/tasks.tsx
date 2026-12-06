@@ -5,7 +5,7 @@ import { fieldClass, primaryButton, ProgressLine, quietButton } from "@/componen
 import type { Planned, TrialRow } from "@/lib/lab/practical";
 import { ML_MAX, ML_MIN } from "@/lib/lab/practicals/muller";
 import { DELAY_MS, positionsToText, WORD_GAP_MS, WORD_MS } from "@/lib/lab/practicals/serial";
-import { parseRecall, recalledPositions } from "@/lib/lab/scoring";
+import { freshList, parseRecall, recalledPositions } from "@/lib/lab/scoring";
 import { cn } from "@/lib/utils";
 import { MullerFigure } from "./stimuli";
 
@@ -29,7 +29,14 @@ export function RecallTask({ plan, untimed, onFinish }: { plan: Planned[]; untim
 
   const trial = plan[li];
   const stim = trial.stim.t === "list" ? trial.stim : { t: "list" as const, words: [], delayed: false, sums: [] };
-  const words = stim.words;
+  // A list that had to start again shows new words, never the ones already seen.
+  const [fresh, setFresh] = React.useState<string[] | null>(null);
+  const seenWords = React.useRef<Set<string> | null>(null);
+  const phaseNow = React.useRef(phase);
+  React.useEffect(() => {
+    phaseNow.current = phase;
+  });
+  const words = fresh ?? stim.words;
   const scoredLists = plan.filter((t) => !t.p).length;
   const scoredAt = plan.slice(0, li + 1).filter((t) => !t.p).length;
 
@@ -64,15 +71,21 @@ export function RecallTask({ plan, untimed, onFinish }: { plan: Planned[]; untim
     return () => window.clearTimeout(id);
   }, [phase, untimed, left]);
 
-  // If the page is hidden while words or sums are showing, the list would be missed. Go back to its start.
+  // If the page is hidden while words or sums are showing, the list would be missed. Start it again with new words.
+  const stimWords = stim.words;
   React.useEffect(() => {
     if (untimed) return;
     function onHide() {
-      if (document.hidden) setPhase((p) => (p === "show" || p === "sums" ? "ready" : p));
+      if (!document.hidden || (phaseNow.current !== "show" && phaseNow.current !== "sums")) return;
+      if (!seenWords.current) seenWords.current = new Set(plan.flatMap((t) => (t.stim.t === "list" ? t.stim.words : [])));
+      const next = freshList(stimWords, seenWords.current);
+      next.forEach((w) => seenWords.current!.add(w));
+      setFresh(next);
+      setPhase("ready");
     }
     document.addEventListener("visibilitychange", onHide);
     return () => document.removeEventListener("visibilitychange", onHide);
-  }, [untimed]);
+  }, [untimed, plan, stimWords]);
 
   function show() {
     setText("");
@@ -103,6 +116,7 @@ export function RecallTask({ plan, untimed, onFinish }: { plan: Planned[]; untim
   function next() {
     if (li + 1 >= plan.length) return onFinish(rows, {});
     setLi(li + 1);
+    setFresh(null);
     setPhase("ready");
   }
 
