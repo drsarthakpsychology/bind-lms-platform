@@ -40,7 +40,7 @@ function StageRow({ spec, current, reached, onGo }: { spec: PracticalSpec; curre
   return (
     <View style={{ gap: space[1] }}>
       <T v="caption" tone="muted" num>{`Stage ${at + 1} of ${ORDER.length}`}</T>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
+      <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
         {ORDER.map((id, k) => {
           const open = k <= reached;
           const on = id === current;

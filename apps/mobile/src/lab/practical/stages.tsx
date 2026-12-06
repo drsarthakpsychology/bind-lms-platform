@@ -56,7 +56,7 @@ export function DataTable({ table }: { table: Table }) {
       <T v="label" tone="muted">
         {table.caption}
       </T>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false}>
         <View>
           {[table.head, ...table.rows].map((row, r) => (
             <View key={r} style={{ flexDirection: "row", borderBottomWidth: 1, borderColor: c.hairline }}>

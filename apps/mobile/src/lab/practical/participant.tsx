@@ -29,7 +29,9 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** Calls `onAway` when the app leaves the foreground. */
 function useAway(on: boolean, onAway: () => void) {
   const ref = React.useRef(onAway);
-  ref.current = onAway;
+  React.useEffect(() => {
+    ref.current = onAway;
+  });
   React.useEffect(() => {
     if (!on) return;
     const sub = AppState.addEventListener("change", (s) => {
