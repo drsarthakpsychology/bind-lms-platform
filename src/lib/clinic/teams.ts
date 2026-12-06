@@ -19,7 +19,7 @@ import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
 import { assertSandbox, chunk, cohortStudents, loadBundle, loadSettings, must, namesOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
 import { opdDays, seatsOn } from "./opd";
-import { TEAM_RULE, buildTeams, changedUsers, diffPlan, leadsNeeded, planTeams, suggestedLeads, type PlanDiff, type RotResult, type RotTeam } from "./team-plan";
+import { TEAM_RULE, buildTeams, changedUsers, diffPlan, leadsNeeded, nextTeamNames, planTeams, suggestedLeads, type PlanDiff, type RotResult, type RotTeam } from "./team-plan";
 import { addDays, weekday } from "./time";
 import { batchOfKind } from "./timetable";
 import type { OpdSettingsRow } from "./types";
@@ -295,9 +295,11 @@ export async function editTeam(db: Db, body: ClinicTeamEditBody, actor: string, 
 
 /**
  * The admin changed a student's time of day. With teams: the student leaves a
- * team of the other time of day (and stops being its lead), is placed like a
- * newly added student (a new team of the new time of day), and the schedule
- * follows the normal freeze rule. Null when there are no teams (or before the SQL).
+ * team of the other time of day (and stops being its lead) and joins the
+ * smallest team of the new time of day that is under the team size limit
+ * (ties: the earliest made). A new team is made only when every team of that
+ * time of day is full or there is none. Then only that student's days change,
+ * from the end of the freeze window on. Null when there are no teams (or before the SQL).
  */
 export async function teamsAfterBatchChange(db: Db, cohortId: string, userId: string, batch: ClinicBatch, actor: string, now: number): Promise<ClinicScheduleSync | null> {
   const loaded = await loadTeams(db, cohortId);
@@ -309,7 +311,21 @@ export async function teamsAfterBatchChange(db: Db, cohortId: string, userId: st
     if (old?.lead_id === userId) must(await db.from("clinic_teams").update({ lead_id: null }).eq("id", old.id), null);
     must(await db.from("clinic_team_members").delete().eq("cohort_id", cohortId).eq("user_id", userId), null);
   }
-  return syncSchedule(db, cohortId, actor, now, { placeNew: true });
+  const size = (id: string) => loaded.members.filter((m) => m.team_id === id && m.user_id !== userId).length;
+  // loadTeams sorts by position, then when made: the first of the smallest is the earliest made.
+  let target: TeamRow | null = null;
+  for (const t of loaded.teams) if (t.batch === batch && size(t.id) < TEAM_RULE.max && (!target || size(t.id) < size(target.id))) target = t;
+  const newTeams: string[] = [];
+  if (target) {
+    must(await db.from("clinic_team_members").insert({ cohort_id: cohortId, user_id: userId, team_id: target.id, added_by: actor }), null);
+  } else {
+    const [name] = nextTeamNames(loaded.teams.map((t) => t.name), 1);
+    const start = loaded.teams.reduce((n, t) => Math.max(n, t.position + 1), 0);
+    await insertTeams(db, cohortId, batch, [{ name: name!, leadId: null, members: [userId] }], start, actor);
+    newTeams.push(name!);
+  }
+  const sync = await syncSchedule(db, cohortId, actor, now, { onlyUsers: [userId], placeNew: false });
+  return { ...sync, newTeams };
 }
 
 export async function saveTimes(db: Db, body: ClinicTimesBody, actor: string, now: number): Promise<ClinicBatchTimes> {

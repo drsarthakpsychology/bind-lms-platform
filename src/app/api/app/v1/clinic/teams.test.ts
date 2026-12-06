@@ -233,32 +233,55 @@ describe("OPD teams: making teams", () => {
     expect(rows().some((a) => a.state === "draft")).toBe(false);
   });
 
-  it("changing a student's time of day moves them out of the old team into a team of the new time of day", async () => {
+  it("changing a student's time of day moves them into the smallest team of the new time of day; only their days change", async () => {
     await build([STUDENT_ID, sid(6)]);
     await build([sid(20)], "evening");
-    const before = (G.db.tables.clinic_opd_assignments as { user_id: string; date: string; batch: string; state: string }[]).filter((a) => a.user_id === STUDENT_ID && a.state === "published");
+    const rows = () => (G.db.tables.clinic_opd_assignments as { user_id: string; date: string; batch: string; state: string }[]).filter((a) => a.state === "published");
+    const key = (a: { user_id: string; date: string; batch: string }) => `${a.user_id}|${a.date}|${a.batch}`;
+    const before = rows();
+    const n0 = (G.db.tables.notifications as unknown[]).length;
     const r = await send(setBatch, "/clinic/admin/opd/batch", T.admin, { cohortId: COHORT, userId: STUDENT_ID, batch: "evening" }, "PUT");
     expect(r.status).toBe(200);
     expect(r.data.batch).toBe("evening");
-    expect(r.data.sync.newTeams).toHaveLength(1);
+    expect(r.data.sync.newTeams).toEqual([]);
     const v = await get(teams, `/clinic/admin/opd/teams?cohort=${COHORT}`, T.admin);
     const list = v.data.teams as { name: string; batch: string; leadId: string | null; members: { userId: string }[] }[];
+    expect(list).toHaveLength(3);
     const cortex = list.find((t) => t.name === "Team Cortex")!;
     expect(cortex.members.some((m) => m.userId === STUDENT_ID)).toBe(false);
     expect(cortex.leadId).toBeNull();
-    const mine = list.find((t) => t.members.some((m) => m.userId === STUDENT_ID))!;
-    expect(mine.batch).toBe("evening");
-    // Inside the freeze window nothing changes; from its end on, only evening days.
-    const after = (G.db.tables.clinic_opd_assignments as { user_id: string; date: string; batch: string; state: string }[]).filter((a) => a.user_id === STUDENT_ID && a.state === "published");
+    const evening = list.find((t) => t.batch === "evening")!;
+    expect(evening.members.map((m) => m.userId).sort()).toEqual([STUDENT_ID, ...EVENING].sort());
+    // Nobody else's days change, and nobody else is told.
+    const after = rows();
+    expect(after.filter((a) => a.user_id !== STUDENT_ID).map(key).sort()).toEqual(before.filter((a) => a.user_id !== STUDENT_ID).map(key).sort());
+    const told = (G.db.tables.notifications as { user_id: string }[]).slice(n0).map((x) => x.user_id);
+    expect(told.every((u) => u === STUDENT_ID)).toBe(true);
+    // Inside the freeze window the student's days stay; from its end on, they come with the evening team.
     const freezeEnd = "2026-11-23";
-    const key = (a: { date: string; batch: string }) => `${a.date}|${a.batch}`;
-    expect(after.filter((a) => a.date < freezeEnd).map(key).sort()).toEqual(before.filter((a) => a.date < freezeEnd).map(key).sort());
-    const later = after.filter((a) => a.date >= freezeEnd);
+    const mine = (list: typeof after) => list.filter((a) => a.user_id === STUDENT_ID);
+    expect(mine(after).filter((a) => a.date < freezeEnd).map(key).sort()).toEqual(mine(before).filter((a) => a.date < freezeEnd).map(key).sort());
+    const later = mine(after).filter((a) => a.date >= freezeEnd);
     expect(later.length).toBeGreaterThan(0);
-    expect(later.every((a) => a.batch === "evening")).toBe(true);
+    const team = after.filter((a) => a.user_id === sid(20) && a.date >= freezeEnd).map((a) => `${a.date}|${a.batch}`).sort();
+    expect(later.map((a) => `${a.date}|${a.batch}`).sort()).toEqual(team);
     // The same time of day again changes nothing.
     const same = await send(setBatch, "/clinic/admin/opd/batch", T.admin, { cohortId: COHORT, userId: STUDENT_ID, batch: "evening" }, "PUT");
     expect(same.data.sync).toBeUndefined();
+  });
+
+  it("ties go to the earliest made team; a new team only when there is none of that time of day", async () => {
+    await build([STUDENT_ID, sid(6)]);
+    // Two morning teams of 6: the evening student joins Team Cortex, the earlier one.
+    const r = await send(setBatch, "/clinic/admin/opd/batch", T.admin, { cohortId: COHORT, userId: sid(20), batch: "morning" }, "PUT");
+    expect(r.data.sync.newTeams).toEqual([]);
+    let list = (await get(teams, `/clinic/admin/opd/teams?cohort=${COHORT}`, T.admin)).data.teams as { name: string; batch: string; members: { userId: string }[] }[];
+    expect(list.find((t) => t.name === "Team Cortex")!.members.some((m) => m.userId === sid(20))).toBe(true);
+    // No evening team yet: a new one is made.
+    const e = await send(setBatch, "/clinic/admin/opd/batch", T.admin, { cohortId: COHORT, userId: sid(3), batch: "evening" }, "PUT");
+    expect(e.data.sync.newTeams).toEqual(["Team Hippocampus"]);
+    list = (await get(teams, `/clinic/admin/opd/teams?cohort=${COHORT}`, T.admin)).data.teams;
+    expect(list.find((t) => t.name === "Team Hippocampus")).toMatchObject({ batch: "evening", members: [{ userId: sid(3) }] });
   });
 
   it("times are a cohort setting", async () => {
