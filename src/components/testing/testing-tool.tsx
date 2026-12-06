@@ -6,6 +6,7 @@ import { Section } from "@/components/ds";
 import { textButton } from "@/components/ds/parts";
 import { noteAnswer, useToolHistory } from "@/lib/history/client";
 import type { HistoryRow } from "@/lib/history/order";
+import { caseProgress } from "@/lib/testing/gate";
 import { historyItem, isLocked, type ConvertPublic, type InterpretPublic, type ProtocolPublic, type ToolPublic } from "@/lib/testing/types";
 import { cn } from "@/lib/utils";
 import { checkAdministration, checkConversion, checkInterpretation, checkReport, checkScoring, loadStep } from "@/app/(dashboard)/practice/testing/actions";
@@ -29,11 +30,10 @@ const STEPS: { id: Step; label: string }[] = [
 ];
 const LEVEL = { 1: "Starter", 2: "Tricky", 3: "Hard" } as const;
 
-function caseStatus(id: string, seen: (item: string) => boolean | null | undefined): string | undefined {
-  const report = seen(historyItem.step(id, "report"));
-  if (report === true) return "Done";
-  if (report !== undefined || seen(historyItem.step(id, "score")) !== undefined) return "Started";
-  return undefined;
+function caseStatus(id: string, history: ReadonlyMap<string, HistoryRow>): { word?: string; note?: string } {
+  const p = caseProgress(id, (item) => history.get(item));
+  if (p.state === "done") return { word: "Done", note: p.firstReport === false ? "First try: needs work" : undefined };
+  return { word: p.state === "started" ? "Started" : undefined };
 }
 
 function CaseRun({ toolId, protocol, history, onBack }: { toolId: string; protocol: ProtocolPublic; history: ReadonlyMap<string, HistoryRow>; onBack: () => void }) {
@@ -248,7 +248,7 @@ export function TestingTool({ tool, rows, initialCase }: { tool: ToolPublic; row
       <Section id="cases" n={2} title="Score, convert, report">
         <ul ref={listRef} className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
           {tool.protocols.map((p) => {
-            const status = caseStatus(p.id, seen);
+            const status = caseStatus(p.id, history);
             return (
               <li key={p.id} className="min-w-0">
                 <button
@@ -262,8 +262,9 @@ export function TestingTool({ tool, rows, initialCase }: { tool: ToolPublic; row
                     <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">
                       {LEVEL[p.level]}. {p.client.setting}
                     </span>
+                    {status.note ? <span className="type-small font-semibold text-status-alert-fg">{status.note}</span> : null}
                   </span>
-                  {status ? <span className="shrink-0 type-small text-muted-foreground">{status}</span> : null}
+                  {status.word ? <span className="shrink-0 type-small text-muted-foreground">{status.word}</span> : null}
                 </button>
               </li>
             );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstTry, itemsFor, stepOpen } from "./gate";
+import { caseProgress, firstTry, itemsFor, stepOpen } from "./gate";
 
 const book = (ready: boolean, items: string[]) => ({ ready, map: new Map(items.map((i) => [i, true])) });
 
@@ -26,5 +26,14 @@ describe("Testing Lab step order", () => {
   it("reads the step and the one before it", () => {
     expect(itemsFor("p", "score")).toEqual(["p:score"]);
     expect(itemsFor("p", "report")).toEqual(["p:interpret", "p:report"]);
+  });
+
+  it("a case is done once every step is marked, whatever the first report scored", () => {
+    const rows = (m: Record<string, boolean>) => (item: string) => (item in m ? { ok: m[item] } : undefined);
+    expect(caseProgress("p", rows({}))).toEqual({ state: "new", firstReport: null });
+    expect(caseProgress("p", rows({ "p:score": false }))).toEqual({ state: "started", firstReport: null });
+    const all = { "p:score": false, "p:convert": true, "p:interpret": false };
+    expect(caseProgress("p", rows({ ...all, "p:report": false }))).toEqual({ state: "done", firstReport: false });
+    expect(caseProgress("p", rows({ ...all, "p:report": true }))).toEqual({ state: "done", firstReport: true });
   });
 });

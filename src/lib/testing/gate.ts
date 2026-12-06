@@ -31,3 +31,20 @@ export function itemsFor(protocolId: string, step: CaseStep): string[] {
   const own = historyItem.step(protocolId, step);
   return step === "score" ? [own] : [historyItem.step(protocolId, BEFORE[step]), own];
 }
+
+export type CaseProgress = { state: "new" | "started" | "done"; firstReport: boolean | null };
+
+const CASE_STEPS: CaseStep[] = ["score", "convert", "interpret", "report"];
+
+/**
+ * Where a case stands, from the saved (first) results. Done means every
+ * step has been marked at least once, whatever the result; `firstReport`
+ * is how the first report attempt was marked (null before one).
+ */
+export function caseProgress(protocolId: string, saved: (item: string) => { ok: boolean | null } | undefined): CaseProgress {
+  const rows = CASE_STEPS.map((s) => saved(historyItem.step(protocolId, s)));
+  const report = rows[3];
+  const firstReport = report ? report.ok : null;
+  if (rows.every(Boolean)) return { state: "done", firstReport };
+  return { state: rows.some(Boolean) ? "started" : "new", firstReport };
+}

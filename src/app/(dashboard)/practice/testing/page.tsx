@@ -5,7 +5,7 @@ import { requireFeature } from "@/lib/flags";
 import { requireSession } from "@/lib/auth/guards";
 import { loadHistory } from "@/lib/history/server";
 import { toolCards } from "@/lib/testing/split";
-import { historyItem } from "@/lib/testing/types";
+import { caseProgress } from "@/lib/testing/gate";
 
 export const dynamic = "force-dynamic";
 
@@ -20,9 +20,10 @@ export default async function TestingLabPage() {
   const book = user ? await loadHistory(user.id, "testing") : { ready: false, map: new Map() };
   const cards = toolCards();
   const status = (protocols: { id: string }[]) => {
-    const done = protocols.filter((p) => book.map.get(historyItem.step(p.id, "report"))?.ok === true).length;
-    if (done === protocols.length) return "Done";
-    if (done > 0 || protocols.some((p) => book.map.has(historyItem.step(p.id, "score")))) return "Started";
+    // Done once every step of every case has been marked, whatever the first result.
+    const states = protocols.map((p) => caseProgress(p.id, (item) => book.map.get(item)).state);
+    if (states.every((x) => x === "done")) return "Done";
+    if (states.some((x) => x !== "new")) return "Started";
     return undefined;
   };
 

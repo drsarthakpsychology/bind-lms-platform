@@ -109,6 +109,25 @@ describe("Testing Lab tool", () => {
     expect(screen.queryByText(/Score this case first/)).toBeNull();
   });
 
+  it("a case is Done once every step is marked, with a note when the first report needed work", () => {
+    const tool = toolPublic(toolById("phq9")!);
+    const row = (item: string, ok: boolean) => ({ item, seen: 1, ok, at: Date.now(), due: null });
+    const rows = [
+      ...["score", "convert", "interpret"].map((s) => row(`phq9-neha:${s}`, true)),
+      row("phq9-neha:report", false),
+      ...["score", "convert", "interpret", "report"].map((s) => row(`phq9-ramesh:${s}`, true)),
+      row("phq9-fatima:score", false),
+    ];
+    render(<TestingTool tool={tool} rows={rows} />);
+    const neha = screen.getByRole("button", { name: /Neha, tired all the time/ });
+    expect(within(neha).getByText("Done")).toBeInTheDocument();
+    expect(within(neha).getByText("First try: needs work")).toBeInTheDocument();
+    const ramesh = screen.getByRole("button", { name: /Ramesh, at the diabetes clinic/ });
+    expect(within(ramesh).getByText("Done")).toBeInTheDocument();
+    expect(within(ramesh).queryByText("First try: needs work")).toBeNull();
+    expect(within(screen.getByRole("button", { name: /Fatima/ })).getByText("Started")).toBeInTheDocument();
+  });
+
   it("shows practice tables with the practice line", async () => {
     const tool = toolPublic(toolById("digit-span")!);
     render(<TestingTool tool={tool} rows={[]} initialCase="ds-rohan" />);
