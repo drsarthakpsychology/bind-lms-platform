@@ -46,16 +46,16 @@ export function Rings({ gaps, covered }: { gaps: readonly number[]; covered: boo
 
 /** The Müller-Lyer figure: the standard with outward fins on top, the plain line the student sets below. */
 export function MullerFigure({ standard, value }: { standard: number; value: number }) {
-  const cx = 300;
-  const f = 22;
-  const fins = (x: number, dir: 1 | -1) => `M ${x} 60 l ${dir * f} ${-f} M ${x} 60 l ${dir * f} ${f}`;
+  const cx = 170;
+  const f = 20;
+  const fins = (x: number, dir: 1 | -1) => `M ${x} 45 l ${dir * f} ${-f} M ${x} 45 l ${dir * f} ${f}`;
   return (
-    <svg viewBox="0 0 600 190" className="h-auto w-full text-foreground" role="img" aria-label="A line with fins above a plain line. Change the plain line until the two look equal.">
-      <g stroke="currentColor" strokeWidth={3} fill="none" strokeLinecap="round">
-        <line x1={cx - standard / 2} y1={60} x2={cx + standard / 2} y2={60} />
+    <svg viewBox="0 0 340 150" className="h-auto w-full max-w-xl text-foreground" role="img" aria-label="A line with fins above a plain line. Change the plain line until the two look equal.">
+      <g stroke="currentColor" strokeWidth={2.5} fill="none" strokeLinecap="round">
+        <line x1={cx - standard / 2} y1={45} x2={cx + standard / 2} y2={45} />
         <path d={fins(cx - standard / 2, -1)} />
         <path d={fins(cx + standard / 2, 1)} />
-        <line x1={cx - value / 2} y1={140} x2={cx + value / 2} y2={140} />
+        <line x1={cx - value / 2} y1={115} x2={cx + value / 2} y2={115} />
       </g>
     </svg>
   );

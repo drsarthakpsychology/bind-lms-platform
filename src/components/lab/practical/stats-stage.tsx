@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Check } from "lucide-react";
-import { fieldClass, primaryButton, ProgressLine, quietButton, textButton } from "@/components/ds";
+import { fieldClass, Fold, primaryButton, ProgressLine, quietButton, textButton } from "@/components/ds";
 import { MobileChoiceList } from "@/components/mobile/mobile-choice-list";
 import type { StatsPlan, StatStep } from "@/lib/lab/practical";
 import { checkStep, walkScore } from "@/lib/lab/walk";
@@ -112,9 +112,16 @@ export function StatsStage({ plan, onDone }: { plan: StatsPlan; onDone: (score: 
 
       <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
         <div className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-24">
-          {plan.tables.map((t) => (
-            <DataTable key={t.caption} table={t} />
-          ))}
+          {plan.tables.map((t, i) =>
+            i === 0 ? (
+              <DataTable key={t.caption} table={t} />
+            ) : (
+              // A look-up table opens when it is needed, so the steps stay close to the data.
+              <Fold key={t.caption} title={`Open the ${t.caption}`}>
+                <DataTable table={t} />
+              </Fold>
+            ),
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-5">

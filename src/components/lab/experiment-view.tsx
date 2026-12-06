@@ -112,6 +112,13 @@ export function ExperimentView(props: Props) {
 
 function StageNav<T extends string>({ stages, current, reached, onGo }: { stages: readonly { id: T; label: string }[]; current: T | null; reached: number; onGo: (id: T) => void }) {
   const at = stages.findIndex((s) => s.id === current);
+  const listRef = React.useRef<HTMLOListElement>(null);
+  // Keep the current stage in view in the row (it scrolls sideways on phones). Only the row moves, never the page.
+  React.useEffect(() => {
+    const list = listRef.current;
+    const tab = list?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (list && tab) list.scrollLeft = tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2;
+  }, [current]);
   return (
     <nav aria-label="Stages" className="flex min-w-0 flex-col gap-1">
       {at >= 0 ? (
@@ -119,7 +126,7 @@ function StageNav<T extends string>({ stages, current, reached, onGo }: { stages
           Stage {at + 1} of {stages.length}
         </p>
       ) : null}
-      <ol className="-mx-1 flex min-w-0 gap-1 overflow-x-auto border-b border-[var(--ds-hairline)] px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ol ref={listRef} className="relative -mx-1 flex min-w-0 gap-1 overflow-x-auto border-b border-[var(--ds-hairline)] px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {stages.map((s, k) => {
           const open = k <= reached;
           const on = s.id === current;
@@ -128,7 +135,6 @@ function StageNav<T extends string>({ stages, current, reached, onGo }: { stages
               <button
                 type="button"
                 disabled={!open}
-                data-stage={s.id}
                 aria-current={on ? "step" : undefined}
                 onClick={() => onGo(s.id)}
                 className={cn(
@@ -150,16 +156,15 @@ function StageNav<T extends string>({ stages, current, reached, onGo }: { stages
   );
 }
 
-/** Move focus and the page to the top of the new stage, and bring its tab into view. */
+/** Move focus and the page to the top of the new stage. */
 function useStageFocus() {
   const topRef = React.useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const land = React.useCallback(
-    (id: string) => {
+    () => {
       window.setTimeout(() => {
         topRef.current?.focus({ preventScroll: true });
         topRef.current?.scrollIntoView({ block: "start", behavior: reduce === false ? "smooth" : "auto" });
-        document.querySelector(`[data-stage="${id}"]`)?.scrollIntoView({ block: "nearest", inline: "center" });
       }, 0);
     },
     [reduce],
@@ -189,7 +194,7 @@ function PracticalFlow({ exp, moduleTitles, serverState, recheck, practical }: P
   function go(s: PracticalStage) {
     setMoved(true);
     setStage(s);
-    land(s);
+    land();
   }
 
   function change(fn: (s: LearnState) => LearnState) {
@@ -376,7 +381,7 @@ function ClassicFlow({ exp, moduleTitles, serverState, recheck }: Props) {
   function go(s: ClassicStage) {
     setMoved(true);
     setStage(s);
-    land(s);
+    land();
   }
 
   function done(r: LabResult) {

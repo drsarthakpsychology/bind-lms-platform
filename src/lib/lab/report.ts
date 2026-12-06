@@ -39,7 +39,7 @@ export function wordCount(text: string): number {
   return (text.trim().match(/[\p{L}\p{N}][\p{L}\p{N}'.-]*/gu) ?? []).length;
 }
 
-const lower = (t: string) => t.toLowerCase().replace(/[−–—]/g, "-").replace(/[′’']/g, "'");
+const lower = (t: string) => t.toLowerCase().replace(/[\u2212\u2013\u2014]/g, "-").replace(/[\u2032\u2019']/g, "'");
 
 /** True when the text holds any of the words (whole words, or phrases). */
 export function mentions(text: string, words: readonly string[]): boolean {

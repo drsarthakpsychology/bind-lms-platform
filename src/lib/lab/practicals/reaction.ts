@@ -134,8 +134,8 @@ export const REACTION: Practical = {
       tables: [
         {
           caption: "Your trials",
-          head: ["Choices", "Bits", "Trials", "Kept", "Mean (ms)", "SD (ms)", "Errors"],
-          rows: s.conditions.map((c, i) => [CHOICES[i], BITS[i], c.n, c.kept, c.kept ? c.mean : "none", c.kept > 1 ? c.sd : "none", c.errors]),
+          head: ["Condition", "Bits", "Trials", "Kept", "Mean (ms)", "SD (ms)", "Errors"],
+          rows: s.conditions.map((c, i) => [c.label, BITS[i], c.n, c.kept, c.kept ? c.mean : "none", c.kept > 1 ? c.sd : "none", c.errors]),
           note: "Bits are log2 of the number of choices: 1 choice is 0 bits, 2 choices is 1 bit, 4 choices is 2 bits.",
         },
       ],

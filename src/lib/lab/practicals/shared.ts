@@ -52,7 +52,8 @@ export function pairedPlan(o: PairedOpts): StatsPlan {
   const table: Table = {
     caption: "Lab group",
     head: ["Participant", `${o.first}${o.unit ? ` (${o.unit.trim()})` : ""}`, `${o.second}${o.unit ? ` (${o.unit.trim()})` : ""}`, "Difference"],
-    rows: rows.map((r, i) => [name(i), r[0], r[1], i < 2 ? "you work it out" : fmt(t.value.diffs[i], 0)]),
+    rows: rows.map((r, i) => [name(i), r[0], r[1], i < 2 ? "?" : fmt(t.value.diffs[i], 0)]),
+    note: "You work out the two differences marked with a question mark.",
   };
   const d = t.value;
   const steps: StatStep[] = [

@@ -44,6 +44,13 @@ export function TrialStage({ practical, last, today, onDone }: Props) {
   const [variant, setVariant] = React.useState<string | undefined>(practical.variants?.[0]?.id);
   const [live, setLive] = React.useState<{ seed: number; mode: RunMode; plan: Planned[] } | null>(null);
 
+  const taskRef = React.useRef<HTMLElement>(null);
+  const running = live !== null;
+  // When the task starts, bring it to the top so the answer buttons sit on screen, clear of the header.
+  React.useEffect(() => {
+    if (running) taskRef.current?.scrollIntoView?.({ block: "start" });
+  }, [running]);
+
   function finish(mode: RunMode, seed: number, rows: TrialRow[], via: Record<string, number>) {
     const trials = capTrials(rows);
     onDone({ v: 1, id: newId(), exp: practical.id, seed, mode, variant, input: mode === "sample" ? "none" : inputType(via), device: deviceType(), at: today, trials, summary: practical.summarise(trials, mode, variant) });
@@ -58,7 +65,7 @@ export function TrialStage({ practical, last, today, onDone }: Props) {
   if (live) {
     const done = (rows: TrialRow[], via: Record<string, number>) => finish(live.mode, live.seed, rows, via);
     return (
-      <section aria-label="The task" className="flex min-w-0 flex-col gap-4">
+      <section ref={taskRef} aria-label="The task" className="scroll-mt-shell flex min-w-0 flex-col gap-4">
         {live.mode === "untimed" ? <p className="type-small font-semibold text-muted-foreground">Untimed version. This run is yours to learn from and is not added to class totals.</p> : null}
         {practical.kind === "recall" ? (
           <RecallTask plan={live.plan} untimed={live.mode === "untimed"} onFinish={done} />

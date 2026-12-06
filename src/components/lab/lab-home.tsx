@@ -8,7 +8,7 @@ import { initLearnStore, useLearnState } from "@/lib/learn/store";
 import type { LabExperiment } from "@/lib/lab/experiments";
 import { WEB_EXPERIMENTS } from "@/lib/lab/experiments3";
 import { STAGES } from "@/lib/lab/practical";
-import { labKind, type LabKind } from "@/lib/lab/practicals";
+import { labKind, PRACTICALS, type LabKind } from "@/lib/lab/practicals";
 import { labEntryLight } from "@/lib/lab/entry-light";
 import type { CaseSummary } from "@/lib/casebook/types";
 import { CasebookShelf } from "@/components/casebook/casebook-shelf";
@@ -72,6 +72,9 @@ const GROUPS: { kind: LabKind; title: string; lead: string }[] = [
   { kind: "exercise", title: "Method exercises", lead: "Judge designs, claims and cases. You pick answers here, you do not collect data." },
 ];
 
+/** All six stages of a practical, start to finish. */
+const PRACTICAL_MINUTES = 25;
+
 /** What a practical row says on the right: how far the student has got. */
 function practicalProgress(st: LearnState, id: string): string | null {
   const p = st.lab[id]?.practical;
@@ -112,7 +115,9 @@ export function LabHome({ cases, serverState, save }: { cases: CaseSummary[]; se
       )}
 
       {GROUPS.map((g) => {
-        const items = WEB_EXPERIMENTS.filter((e) => labKind(e.id) === g.kind);
+        const order = (id: string) => PRACTICALS.findIndex((p) => p.id === id);
+        // Practicals run in their teaching order; the rest keep their catalogue order.
+        const items = WEB_EXPERIMENTS.filter((e) => labKind(e.id) === g.kind).sort((a, b) => (g.kind === "practical" ? order(a.id) - order(b.id) : a.num - b.num));
         if (!items.length) return null;
         return (
           <Section key={g.kind} title={g.title}>
@@ -123,7 +128,7 @@ export function LabHome({ cases, serverState, save }: { cases: CaseSummary[]; se
                 const Icon = AREA_ICON[e.area];
                 const status = g.kind === "practical" ? practicalProgress(st, e.id) : r ? "Done" : null;
                 const h = r ? headline(e, r.result) : null;
-                return <Row key={e.id} href={`/games/lab/${e.id}`} icon={<Icon />} title={e.title} meta={h ? `${e.hook} Last time: ${h}.` : e.hook} trailing={status ?? `${e.minutes} min`} />;
+                return <Row key={e.id} href={`/games/lab/${e.id}`} icon={<Icon />} title={e.title} meta={h ? `${e.hook} Last time: ${h}.` : e.hook} trailing={status ?? `${g.kind === "practical" ? PRACTICAL_MINUTES : e.minutes} min`} />;
               })}
             </RowList>
           </Section>

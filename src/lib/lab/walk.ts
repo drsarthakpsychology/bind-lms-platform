@@ -6,9 +6,9 @@
  */
 import type { StatStep } from "./practical";
 
-/** Read a typed number: "1,234.5", "12,5" (decimal comma), "−3" (a typed minus sign), spaces. */
+/** Read a typed number: "1,234.5", "12,5" (decimal comma), "\u22123" (a typed minus sign), spaces. */
 export function parseNumber(text: string): number | null {
-  let t = text.trim().replace(/[−–—]/g, "-").replace(/\s+/g, "");
+  let t = text.trim().replace(/[\u2212\u2013\u2014]/g, "-").replace(/\s+/g, "");
   if (!t) return null;
   if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, "");
   else if (/^-?\d+,\d+$/.test(t)) t = t.replace(",", ".");

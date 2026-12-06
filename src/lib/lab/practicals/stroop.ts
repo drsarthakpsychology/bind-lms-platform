@@ -73,7 +73,7 @@ function sampleRows(seed: number): TrialRow[] {
   const rows: TrialRow[] = [];
   for (let i = 0; i < PER_CONDITION * 2; i++) {
     const clash = i % 2 === 1;
-    const rt = Math.round((clash ? 760 : 650) + gaussian(rand) * 90 + (rand() < 0.05 ? 900 : 0));
+    const rt = Math.round((clash ? 735 : 650) + gaussian(rand) * 80 + (rand() < 0.04 ? 500 : 0));
     rows.push({ c: clash ? "clash" : "match", b: 0, rt: Math.max(250, rt), ok: rand() > (clash ? 0.1 : 0.03) });
   }
   return rows;
