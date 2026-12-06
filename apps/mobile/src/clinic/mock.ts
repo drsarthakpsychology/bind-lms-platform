@@ -660,6 +660,28 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       if (body.scope === "expected") changed += bulk(x, rows.filter((r) => !r.inAt && (r.status === "upcoming" || r.status === "absent")).map((r) => r.userId), "in", s.tracking?.[x.id]?.startedAt ?? iso(x.date, x.start), true, "Marked present by the admin");
       return ok<W.ClinicBulkMarkResult>({ changed, skipped: 0, live: live(x) });
     }
+    if ((m = is("POST", "/clinic/admin/sessions/:id/attendance/check-out-all"))) {
+      const x = findS(m[0]!);
+      if (!x) return fail(404, "not_found", "That session is not here.");
+      const rows = live(x).rows.filter((r) => r.inAt && !r.outAt);
+      const ids = rows.filter((r) => r.status !== "on_leave" && !r.earlyLeaveAt).map((r) => r.userId);
+      const at = typeof body.at === "string" ? body.at : x.date === today ? nowIso() : iso(x.date, x.end);
+      const changed = bulk(x, ids, "out", at, undefined, null);
+      return ok<W.ClinicBulkMarkResult>({ changed, skipped: rows.length - changed, live: live(x) });
+    }
+    if ((m = is("POST", "/clinic/admin/sessions/:id/attendance/full"))) {
+      const x = findS(m[0]!);
+      if (!x) return fail(404, "not_found", "That session is not here.");
+      const rows = live(x).rows.filter((r) => r.status !== "on_leave" && !r.earlyLeaveAt && (body.scope === "checked_in" ? !!r.inAt : r.status !== "not_required"));
+      const touched = new Set<string>();
+      for (const r of rows) {
+        const key = sk(x.id, r.userId);
+        const cur = s.scans[key];
+        s.scans[key] = { inAt: cur?.inAt ?? iso(x.date, x.start), outAt: cur?.outAt ?? iso(x.date, x.end), manual: true, note: cur?.note ?? "Full attendance by the admin", onTime: cur?.onTime ?? { by: "admin", at: nowIso() } };
+        if (!cur?.outAt || !cur.onTime || !cur.inAt) touched.add(r.userId);
+      }
+      return ok<W.ClinicBulkMarkResult>({ changed: touched.size, skipped: 0, live: live(x), onTimeSaved: true });
+    }
     if ((m = is("GET", "/clinic/admin/sessions/:id/attendance/csv"))) {
       const x = findS(m[0]!);
       if (!x) return fail(404, "not_found", "That session is not here.");

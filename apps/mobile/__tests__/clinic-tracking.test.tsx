@@ -115,3 +115,72 @@ describe("attendance by session", () => {
     await wf(() => expect(screen.getByText("No sessions match.")).toBeTruthy());
   });
 });
+
+describe("end of session presses", () => {
+  const scanned = (sessionId: string, user: string) => {
+    clinicMock.state().scans[`${sessionId}|${user}`] = { inAt: new Date(Date.now() - 3600_000).toISOString(), outAt: null, manual: false, note: null };
+  };
+
+  it("Check everyone out asks first with the count, fires once, and checks them out", async () => {
+    const c = classToday();
+    params.mockReturnValue({ id: c.id });
+    scanned(c.id, "u-student");
+    const call = jest.spyOn(adminClinicCalls, "checkOutAll");
+    try {
+      await render(<AdminSessionScreen />);
+      await wf(() => expect(screen.getByTestId("session-checkout-all")).toBeTruthy());
+      expect(screen.getByText("Check everyone out (1)")).toBeTruthy();
+      await fireEvent.press(screen.getByTestId("session-checkout-all"));
+      await wf(() => expect(screen.getByText("Check out 1 student")).toBeTruthy());
+      expect(call).not.toHaveBeenCalled();
+      const go = screen.getByTestId("end-go");
+      await act(async () => {
+        void fireEvent.press(go);
+        void fireEvent.press(go);
+      });
+      await wf(() => expect(clinicMock.state().scans[`${c.id}|u-student`]?.outAt).toBeTruthy());
+      expect(call).toHaveBeenCalledTimes(1);
+      expect(clinicMock.state().scans[`${c.id}|u-student`]?.manual).toBe(true);
+    } finally {
+      call.mockRestore();
+    }
+  });
+
+  it("Give full attendance to everyone expected: in at the start, out at the end, on time", async () => {
+    const c = classToday();
+    params.mockReturnValue({ id: c.id });
+    await render(<AdminSessionScreen />);
+    await wf(() => expect(screen.getByTestId("session-full")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("session-full"));
+    await wf(() => expect(screen.getByTestId("end-expected")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("end-expected"));
+    await fireEvent.press(screen.getByTestId("end-go"));
+    await wf(() => expect(clinicMock.state().scans[`${c.id}|u-student`]).toMatchObject({ inAt: clinicMoment(c.date, c.start), outAt: clinicMoment(c.date, c.end), manual: true }));
+    expect(clinicMock.state().scans[`${c.id}|u-student`]?.onTime).toBeTruthy();
+  });
+
+  it("an older server's answer (no onTimeSaved) reads as saved", () => {
+    expect(S.bulkResult({ changed: 1, skipped: 0, live: { session: {}, rows: [] } }).onTimeSaved).toBe(true);
+    expect(S.bulkResult({ changed: 1, onTimeSaved: false, live: {} }).onTimeSaved).toBe(false);
+  });
+});
+
+describe("a View Admin", () => {
+  beforeAll(async () => {
+    await signInAs("viewadmin@example.com");
+  });
+  afterAll(async () => {
+    await signInAs("admin@example.com");
+  });
+
+  it("cannot check everyone out or give full attendance, and sees neither button", async () => {
+    const c = classToday();
+    await expect(adminClinicCalls.checkOutAll(c.id)).rejects.toMatchObject({ code: "forbidden" });
+    await expect(adminClinicCalls.fullAttendance(c.id, "expected")).rejects.toMatchObject({ code: "forbidden" });
+    params.mockReturnValue({ id: c.id });
+    await render(<AdminSessionScreen />);
+    await wf(() => expect(screen.getByTestId("session-csv")).toBeTruthy());
+    expect(screen.queryByTestId("session-checkout-all")).toBeNull();
+    expect(screen.queryByTestId("session-full")).toBeNull();
+  });
+});

@@ -194,6 +194,10 @@ export const adminClinicCalls = {
   bulk: async (sessionId: string, body: W.ClinicBulkMarkBody) => S.bulkResult(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/attendance/bulk`, body)),
   /** Everyone who checked in, or everyone expected, present and on time. */
   onTimeAll: async (sessionId: string, scope: W.ClinicOnTimeAllBody["scope"]) => S.bulkResult(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/attendance/on-time`, { scope } satisfies W.ClinicOnTimeAllBody)),
+  /** Everyone checked in with no check-out gets one (`at` default: the planned end, or now while running). */
+  checkOutAll: async (sessionId: string, at?: string) => S.bulkResult(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/attendance/check-out-all`, (at ? { at } : {}) satisfies W.ClinicCheckOutAllBody)),
+  /** In at the planned start and out at the planned end where missing, counted on time. */
+  fullAttendance: async (sessionId: string, scope: W.ClinicOnTimeAllBody["scope"]) => S.bulkResult(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/attendance/full`, { scope } satisfies W.ClinicOnTimeAllBody)),
   csv: async (sessionId: string) => S.csvFile(await get(`/clinic/admin/sessions/${enc(sessionId)}/attendance/csv`)),
   decide: (id: string, body: W.ClinicLeaveDecisionBody) => api.post<unknown>(`/clinic/admin/leave/${enc(id)}`, body),
   setLeaves: (cohortId: string, set: number, note: string, userIds?: string[]) => api.put<W.ClinicAllowanceResult>("/clinic/admin/allowances", { cohortId, userIds, set, note } satisfies W.ClinicAllowanceBody),

@@ -63,6 +63,8 @@ One step scan errors: 400 `bad_request` (code or token wrong, too old, already s
 | POST | `/clinic/admin/sessions/:id/tracking` | `ClinicTrackingBody` (`start`, `stop` check-in, `resume`); 409 `reason: "not_ready"` before the database step | `ClinicLiveAttendance` | built |
 | POST | `/clinic/admin/sessions/:id/attendance/bulk` | `ClinicBulkMarkBody` (many students: in, out, clear, on_time, late_rule; `at`, `onTime`) | `ClinicBulkMarkResult` | built |
 | POST | `/clinic/admin/sessions/:id/attendance/on-time` | `ClinicOnTimeAllBody` (`checked_in` or `expected`) | `ClinicBulkMarkResult` | built |
+| POST | `/clinic/admin/sessions/:id/attendance/check-out-all` | `ClinicCheckOutAllBody` (`at` default: planned end, or now while running); works before the database step | `ClinicBulkMarkResult` | built |
+| POST | `/clinic/admin/sessions/:id/attendance/full` | `ClinicOnTimeAllBody`; in at the planned start and out at the planned end where missing, on time; approved leave and early leave untouched; `onTimeSaved: false` before the database step | `ClinicBulkMarkResult` | built |
 | GET | `/clinic/admin/sessions/:id/attendance/csv` | | `ClinicAttendanceCsv` | built |
 | GET | `/clinic/admin/attendance/sessions` | `?cohort=&from=&to=&q=&kind=` (default: last 30 days and next 7) | `ClinicSessionAttendanceList` | built |
 | GET | `/clinic/admin/leave` | `?cohort=&status=pending\|approved\|rejected\|all` | `ClinicLeaveQueue` | built |

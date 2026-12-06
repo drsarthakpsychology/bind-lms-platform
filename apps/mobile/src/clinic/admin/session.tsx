@@ -9,7 +9,7 @@ import { Button, Field, RowsSkeleton, Sheet, T } from "@/ds";
 import { Screen, Locked, Panel, Tiles } from "@/admin/ui";
 import { StaggerList } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
-import { BulkTimeSheet, clinicMoment, OnTimeSheet, PickedBar, ShareCsv, TrackingPanel, useOnce } from "./tracking";
+import { BulkTimeSheet, clinicMoment, endCounts, EndSheet, OnTimeSheet, PickedBar, ShareCsv, TrackingPanel, useOnce } from "./tracking";
 import { adminClinicCalls, useSessionDetail } from "../api";
 import { ClinicLoaded } from "./kit";
 import type { AdminSessionDetail, MarkState, RosterRow } from "../contract";
@@ -144,6 +144,7 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
   const [picked, setPicked] = React.useState<string[]>([]);
   const [timeFor, setTimeFor] = React.useState<"in" | "out" | null>(null);
   const [onTimeAll, setOnTimeAll] = React.useState(false);
+  const [end, setEnd] = React.useState<"out" | "full" | null>(null);
   const s = d.session;
   const pick = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   const rows = filterRoster(d.roster, f);
@@ -197,6 +198,8 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
             testID="session-pick"
           />
         ) : null}
+        {canWrite && s.status !== "cancelled" ? <SmallButton label={`Check everyone out (${endCounts(d).out})`} onPress={() => setEnd("out")} testID="session-checkout-all" /> : null}
+        {canWrite && s.status !== "cancelled" ? <SmallButton label="Give full attendance" onPress={() => setEnd("full")} testID="session-full" /> : null}
         <ShareCsv sessionId={s.id} />
       </View>
       {picking ? (
@@ -224,6 +227,7 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
       <MarkSheet row={mark} d={d} onClose={() => setMark(null)} />
       <BulkTimeSheet action={timeFor} ids={picked} d={d} onClose={() => setTimeFor(null)} onDone={() => setTimeFor(null)} />
       <OnTimeSheet open={onTimeAll} onClose={() => setOnTimeAll(false)} d={d} />
+      <EndSheet kind={end} d={d} onClose={() => setEnd(null)} />
     </View>
   );
 }

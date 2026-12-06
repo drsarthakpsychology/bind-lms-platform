@@ -173,6 +173,56 @@ export function PickedBar({ ids, d, onClear, onTime }: { ids: string[]; d: Admin
   );
 }
 
+const students = (n: number) => `${n} ${n === 1 ? "student" : "students"}`;
+
+/** Who the end-of-session presses act on (the server decides; these are for the counts shown). */
+export function endCounts(d: AdminSessionDetail) {
+  const free = d.roster.filter((r) => r.state !== "leave" && !r.leaveAt);
+  return { out: free.filter((r) => r.inAt && !r.outAt).length, came: free.filter((r) => r.inAt).length, all: free.length };
+}
+
+/** Check everyone out, or Give full attendance: asks first, naming how many students. */
+export function EndSheet({ kind, d, onClose }: { kind: "out" | "full" | null; d: AdminSessionDetail; onClose: () => void }) {
+  const [scope, setScope] = React.useState<"checked_in" | "expected">("checked_in");
+  const [time, setTime] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
+  const { run, busy } = useAdminAction();
+  const once = useOnce();
+  const n = endCounts(d);
+  const count = kind === "out" ? n.out : scope === "checked_in" ? n.came : n.all;
+  const line = (x: { changed: number; skipped: number; onTimeSaved: boolean }) => `Done for ${students(x.changed)}${x.skipped ? `, ${x.skipped} left as they were` : ""}${x.onTimeSaved ? "" : ". On time starts once the database update is run"}`;
+  const save = () =>
+    void once(async () => {
+      if (!kind) return;
+      const at = kind === "out" && time.trim() ? clinicMoment(d.session.date, time) : null;
+      if (kind === "out" && time.trim() && !at) return setError("Write the time like 9:55 am or 09:55.");
+      setError(null);
+      const r = await run("clinic", () => (kind === "out" ? adminClinicCalls.checkOutAll(d.session.id, at ?? undefined) : adminClinicCalls.fullAttendance(d.session.id, scope)), { done: line, tag: "end" });
+      if (r) {
+        setTime("");
+        onClose();
+      }
+    });
+  return (
+    <Sheet open={!!kind} onClose={onClose} title={kind === "out" ? "Check everyone out" : "Give full attendance"} testID="end-sheet">
+      <View style={{ gap: space[4] }}>
+        {kind === "out" ? (
+          <Field label="Check-out time" hint="Leave empty for the planned end (or now, if it is still on)" value={time} onChangeText={setTime} error={error} maxLength={8} placeholder="9:55 am" testID="end-time" />
+        ) : (
+          <View accessibilityRole="radiogroup">
+            <OptionRow label={`Everyone who checked in (${n.came})`} on={scope === "checked_in"} onPress={() => setScope("checked_in")} testID="end-checked-in" />
+            <OptionRow label={`Everyone expected (${n.all})`} meta="Also those who did not scan" on={scope === "expected"} onPress={() => setScope("expected")} testID="end-expected" />
+          </View>
+        )}
+        <T v="small" tone="muted">
+          {kind === "out" ? `${students(count)} get a check-out by hand.` : `${students(count)} get a check-in at the start and a check-out at the end where missing, counted on time. Students on leave are left as they are.`}
+        </T>
+        <Button label={kind === "out" ? `Check out ${students(count)}` : `Give full attendance to ${students(count)}`} busy={busy === "end"} disabled={!!busy || !count} onPress={save} testID="end-go" />
+      </View>
+    </Sheet>
+  );
+}
+
 /** Share this session's list as a spreadsheet (CSV text). */
 export function ShareCsv({ sessionId }: { sessionId: string }) {
   const c = useTheme();

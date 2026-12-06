@@ -298,9 +298,9 @@ export function sessionDetail(v: unknown): C.AdminSessionDetail {
 }
 
 /** POST .../attendance/bulk and .../attendance/on-time: how many changed, and the list now. */
-export function bulkResult(v: unknown): { changed: number; skipped: number; live: C.AdminSessionDetail } {
+export function bulkResult(v: unknown): { changed: number; skipped: number; live: C.AdminSessionDetail; onTimeSaved: boolean } {
   const r = obj(v);
-  return { changed: num(r.changed), skipped: num(r.skipped), live: sessionDetail(r.live) };
+  return { changed: num(r.changed), skipped: num(r.skipped), live: sessionDetail(r.live), onTimeSaved: r.onTimeSaved !== false };
 }
 
 /** GET /clinic/admin/attendance/sessions */
