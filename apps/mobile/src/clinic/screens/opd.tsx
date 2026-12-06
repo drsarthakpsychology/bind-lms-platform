@@ -13,10 +13,13 @@ import { clinicCalls, clinicKeys, opdQuery, useOpd } from "../api";
 import { ClinicLoaded } from "../loaded";
 import type { Batch, OpdPage, OpdVisit } from "../contract";
 import { BATCH_NAME, casesLine, pct, rangeLabel, relDay, todayIST, visitsNeeded } from "../logic";
+import { DEFAULT_TIMES, timesLine, useMyTeam } from "../teams";
 import { Line, StoneList, VisitPill } from "../ui";
+import { TeamPart } from "./team-part";
+import type { ClinicBatchTimes } from "@/api/contract";
 
 /** Morning or Evening, chosen once: two soft pebbles that squish under the thumb. */
-function BatchChoice({ onPick }: { onPick: (b: Batch) => void }) {
+function BatchChoice({ onPick, times }: { onPick: (b: Batch) => void; times: ClinicBatchTimes }) {
   const c = useTheme();
   const card = (b: Batch, Icon: typeof Sun, when: string, i: number) => (
     <Press
@@ -40,13 +43,13 @@ function BatchChoice({ onPick }: { onPick: (b: Batch) => void }) {
   );
   return (
     <View style={{ gap: space[2] }}>
-      <Label>Pick your OPD batch</Label>
+      <Label>Pick a time of day for OPD</Label>
       <T v="small" tone="muted" style={{ paddingHorizontal: space[1] }}>
         You choose once. After that, only the admin can change it.
       </T>
       <View style={{ flexDirection: "row", gap: space[3] }}>
-        {card("morning", Sun, "OPD visits in the morning", 0)}
-        {card("evening", Moon, "OPD visits in the evening", 1)}
+        {card("morning", Sun, timesLine(times, "morning"), 0)}
+        {card("evening", Moon, timesLine(times, "evening"), 1)}
       </View>
     </View>
   );
@@ -142,6 +145,8 @@ function OpdSkeleton() {
 /** OPD: my batch (picked once), cases done of total, my visit days and the case log after each one. */
 export function OpdScreen() {
   const q = useOpd();
+  const team = useMyTeam();
+  const times = team.data?.times ?? DEFAULT_TIMES;
   const qc = useQueryClient();
   const [logging, setLogging] = React.useState<OpdVisit | null>(null);
   const [batch, setBatch] = React.useState<Batch | null>(null);
@@ -158,7 +163,7 @@ export function OpdScreen() {
     try {
       await clinicCalls.setBatch(b);
       haptic.success();
-      toast.show(`${BATCH_NAME[b]} batch saved`);
+      toast.show(`${BATCH_NAME[b]} saved`);
       setBatch(null);
       refresh();
     } catch (e) {
@@ -202,13 +207,14 @@ export function OpdScreen() {
                       </T>
                       {p.batch ? (
                         <T v="small" tone="muted" testID="opd-batch">
-                          {BATCH_NAME[p.batch]} batch{p.batchLocked ? ". Ask the admin to change it." : ""}
+                          {BATCH_NAME[p.batch]}, {timesLine(times, p.batch)}{p.batchLocked ? ". Ask the admin to change it." : ""}
                         </T>
                       ) : null}
                     </View>
                   </View>
                 </Stone>
-                {!p.batch ? <BatchChoice onPick={setBatch} /> : null}
+                {!p.batch ? <BatchChoice onPick={setBatch} times={times} /> : null}
+                <TeamPart data={team.data} />
                 {toLog.length ? (
                   <View style={{ gap: space[2] }}>
                     <Label>Log your cases</Label>
@@ -263,7 +269,7 @@ export function OpdScreen() {
         <ConfirmSheet
           open={!!batch}
           onClose={() => setBatch(null)}
-          title={batch ? `${BATCH_NAME[batch]} batch?` : ""}
+          title={batch ? `${BATCH_NAME[batch]}, ${timesLine(times, batch)}?` : ""}
           body="You can pick only once. After this, only the admin can change it."
           confirm={batch ? `Yes, ${BATCH_NAME[batch].toLowerCase()}` : "Yes"}
           busy={busy}

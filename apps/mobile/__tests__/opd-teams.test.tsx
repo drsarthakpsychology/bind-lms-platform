@@ -1,0 +1,145 @@
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import * as React from "react";
+
+import type * as W from "@/api/contract";
+import { mock } from "@/api/mock/server";
+import { api, session } from "@/auth";
+import { AdminTeamsScreen } from "@/clinic/admin/teams";
+import { TeamPart } from "@/clinic/screens/team-part";
+import { clock12, dayKeyLabel, readMyTeam, readQueue, readSchedule, readTeams, syncLine, timesLine } from "@/clinic/teams";
+import { render } from "./utils";
+
+const wf = (fn: () => void) => waitFor(fn, { timeout: 8000 });
+jest.setTimeout(20_000);
+
+const TIMES = { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } };
+
+describe("OPD teams: reading the server", () => {
+  it("an older server or a missing database step reads as not ready, with the default times", () => {
+    const t = readMyTeam({ ready: false });
+    expect(t).toMatchObject({ ready: false, team: null, request: null, times: TIMES });
+    expect(readMyTeam(null).ready).toBe(false);
+    expect(readTeams({}).teams).toEqual([]);
+    expect(readQueue(undefined).requests).toEqual([]);
+    expect(readSchedule({ ready: true, days: [{ date: "2026-12-07", batch: "morning", team: null, people: null }] }).days[0]).toMatchObject({ team: null, people: [], seats: 0 });
+  });
+  it("keeps good times and drops bad ones", () => {
+    expect(readMyTeam({ ready: true, times: { morning: { start: "10:30", end: "13:30" }, evening: { start: "x", end: 5 } } }).times).toEqual({ morning: { start: "10:30", end: "13:30" }, evening: TIMES.evening });
+  });
+  it("words", () => {
+    expect(clock12("14:00")).toBe("2 pm");
+    expect(timesLine(TIMES, "evening")).toBe("5 pm to 8 pm");
+    expect(dayKeyLabel("2026-12-08|morning")).toBe("Tue 8 Dec, morning");
+    expect(syncLine({ added: 3, removed: 1, moved: 0, notified: 2, newTeams: [] })).toBe("3 OPD days added, 1 removed. 2 told");
+  });
+});
+
+const MINE: W.ClinicMyTeam = {
+  v: 1, ready: true, cohortId: "c1", batch: "morning", times: TIMES,
+  team: { id: "t1", name: "Team Cortex", batch: "morning", lead: { userId: "a", name: "Asha" }, members: [{ userId: "a", name: "Asha", lead: true }, { userId: "b", name: "Bina", lead: false }] },
+  request: null, canRequest: true,
+};
+
+describe("OPD teams: student", () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it("shows nothing before OPD teams are on", async () => {
+    await render(<TeamPart data={{ ...MINE, ready: false }} />);
+    expect(screen.queryByTestId("opd-team-part")).toBeNull();
+  });
+
+  it("shows my team and sends one fixed day request", async () => {
+    const post = jest.spyOn(api, "post").mockImplementation((async () => ({ ...MINE, canRequest: false, request: { id: "r1", weekday: 2, reason: "College", status: "pending", decisionNote: null, createdAt: "", decidedAt: null } })) as never);
+    await render(<TeamPart data={MINE} />);
+    expect(screen.getByTestId("opd-team-name")).toBeTruthy();
+    expect(screen.getByText("Bina")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("opd-fixed-open"));
+    await fireEvent.press(screen.getByTestId("opd-fixed-day-2"));
+    await fireEvent.changeText(screen.getByTestId("opd-fixed-reason"), "College on other days");
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("opd-fixed-send"));
+      fireEvent.press(screen.getByTestId("opd-fixed-send"));
+    });
+    await wf(() => expect(post).toHaveBeenCalledTimes(1));
+    expect(post).toHaveBeenCalledWith("/clinic/opd/day-request", { weekday: 2, reason: "College on other days" });
+  });
+
+  it("shows the request and its status", async () => {
+    await render(<TeamPart data={{ ...MINE, canRequest: false, request: { id: "r1", weekday: 4, reason: "Work", status: "approved", decisionNote: null, createdAt: "", decidedAt: null } }} />);
+    expect(screen.getByText("Every Thursday")).toBeTruthy();
+    expect(screen.getByText("Approved")).toBeTruthy();
+    expect(screen.getByTestId("opd-fixed-withdraw")).toBeTruthy();
+    expect(screen.queryByTestId("opd-fixed-open")).toBeNull();
+  });
+});
+
+const VIEW: W.ClinicTeamsView = {
+  v: 1, ready: true, cohortId: "c2", times: TIMES, rule: { min: 5, target: 6, max: 7 },
+  teams: [{ id: "t1", name: "Team Cortex", batch: "evening", position: 0, leadId: null, members: [{ userId: "e1", name: "Esha", roll: null, lead: false, fixedWeekday: 2, batchMismatch: false }], days: 4, small: true, big: false }],
+  students: [...Array.from({ length: 12 }, (_, i) => ({ userId: `m${i}`, name: `Student ${i}`, roll: null, batch: "morning" as const, teamId: null })), { userId: "e1", name: "Esha", roll: null, batch: "evening" as const, teamId: "t1" }],
+  waiting: [{ batch: "morning", count: 12, suggestedLeads: 2, leadsNeeded: 2, hasTeams: false }, { batch: "evening", count: 0, suggestedLeads: 0, leadsNeeded: 0, hasTeams: true }],
+};
+const SCHEDULE: W.ClinicTeamSchedule = {
+  v: 1, ready: true, cohortId: "c2", teamsOn: true, today: "2026-12-07", freezeUntil: "2026-12-14",
+  days: [{ date: "2026-12-07", weekday: 1, batch: "evening", seats: 6, team: { id: "t1", name: "Team Cortex" }, frozen: true, people: [{ userId: "e1", name: "Esha", teamName: "Team Cortex", extra: false }] }],
+  pending: [{ userId: "e1", name: "Esha", added: ["2026-12-15|evening"], removed: [] }], overflow: [], short: [], unplaced: 0,
+};
+
+describe("OPD teams: admin", () => {
+  let ready = true;
+  beforeEach(async () => {
+    ready = true;
+    mock.reset();
+    if (session.store.get().phase !== "visitor" && session.store.get().phase !== "loading") await session.signOut();
+    await session.signIn("admin@example.com", "pw");
+    await session.choosePin("2580");
+    const get = api.get.bind(api);
+    jest.spyOn(api, "get").mockImplementation((async (path: string, opts?: never) => {
+      if (path === "/clinic/admin/opd/teams") return ready ? VIEW : { ready: false };
+      if (path === "/clinic/admin/opd/schedule") return SCHEDULE;
+      if (path === "/clinic/admin/opd/day-requests") return { v: 1, ready: true, requests: [{ id: "r1", userId: "e1", weekday: 2, reason: "College", status: "pending", decisionNote: null, createdAt: "", decidedAt: null, name: "Esha", roll: null, batch: "evening", teamName: "Team Cortex", warning: null }] };
+      return get(path, opts);
+    }) as never);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it("shows not ready before the database step", async () => {
+    ready = false;
+    await render(<AdminTeamsScreen />);
+    await wf(() => expect(screen.getByTestId("teams-not-ready")).toBeTruthy());
+  });
+
+  it("teams: the times, a team with no lead, and picking leads (too few blocked, one send)", async () => {
+    const post = jest.spyOn(api, "post").mockImplementation((async () => ({ view: VIEW, sync: { added: 10, removed: 0, moved: 0, notified: 12, newTeams: [] } })) as never);
+    await render(<AdminTeamsScreen />);
+    await wf(() => expect(screen.getByText("Evening, 5 pm to 8 pm")).toBeTruthy());
+    expect(screen.getByText("Pick a lead")).toBeTruthy();
+    expect(screen.getByText("Comes on Tue")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("make-morning"));
+    await wf(() => expect(screen.getByTestId("lead-sheet")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("lead-m0"));
+    expect(screen.getByTestId("lead-line").props.children).toBe("Too many in each team. Pick 1 more.");
+    await fireEvent.press(screen.getByTestId("lead-m6"));
+    expect(screen.getByTestId("lead-line").props.children).toBe("About 6 in each team.");
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("lead-make"));
+      fireEvent.press(screen.getByTestId("lead-make"));
+    });
+    await wf(() => expect(post).toHaveBeenCalledTimes(1));
+    expect(post).toHaveBeenCalledWith("/clinic/admin/opd/teams", { cohortId: "c2", batch: "morning", leadIds: ["m0", "m6"] });
+  });
+
+  it("day requests and the schedule", async () => {
+    const post = jest.spyOn(api, "post").mockImplementation((async () => ({})) as never);
+    await render(<AdminTeamsScreen />);
+    await fireEvent.press(screen.getByText("Day requests"));
+    await wf(() => expect(screen.getByTestId("dayreq-r1")).toBeTruthy());
+    expect(screen.getByText(/Every Tuesday/)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("dayreq-r1-approve"));
+    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/opd/day-requests/r1", { decision: "approve" }));
+    await fireEvent.press(screen.getByText("Schedule"));
+    await wf(() => expect(screen.getByTestId("sched-2026-12-07-evening")).toBeTruthy());
+    expect(screen.getByTestId("sched-waiting")).toBeTruthy();
+    expect(screen.getByText("Team Cortex")).toBeTruthy();
+  });
+});
