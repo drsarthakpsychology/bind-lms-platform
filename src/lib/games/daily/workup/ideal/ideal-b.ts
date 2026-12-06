@@ -53,7 +53,7 @@ export const IDEAL_B: Record<string, IdealSrc> = {
       ["t2", "Finds the infection."],
       ["t3", "Sugar, sodium and kidneys: more causes to correct."],
     ],
-    h: [["delirium", 7], ["alzheimers", 2], ["lewy-ncd", 1], "Sudden confusion that comes and goes, with fever, a urine infection and a new sleeping tablet, in a woman who was sharp last week."],
+    h: [["delirium", 7], ["alzheimers", 2], ["lewy-ncd", 1], "Sudden confusion that comes and goes, with fever, burning urine and a new sleeping tablet, in a woman who was sharp last week."],
     m: [["delirium", 8], ["lewy-ncd", 1], ["alzheimers", 1], "Inattention, changing alertness and night-time visual hallucinations."],
     t: [["delirium", 9], ["alzheimers", 1], ["lewy-ncd", 1], "A positive 4AT, a urine infection, high sugar and dehydration: delirium with several causes."],
     unsafe: {
@@ -63,8 +63,8 @@ export const IDEAL_B: Record<string, IdealSrc> = {
     coll: [
       12,
       ["doc", "Her medicine chart and the local doctor's slip", "Read her medicine list", "A new sleeping tablet started three days ago, along with her usual diabetes and blood pressure tablets.", 4, 2, "A new sedative in an older woman is a common cause of delirium."],
-      ["doc", "Night nursing notes", "Read the night nursing notes", "Alert and chatting at 10 a.m. Drowsy at 4 p.m. Agitated at midnight, pulled the drip, saw children at the window.", 4, 2, "Shows the fluctuation that marks delirium."],
-      ["person", "Her grandson", "Ask her grandson", "\"Ba helps me with Gujarati homework. She was fine on Sunday.\"", 8, 1, "Confirms her baseline from someone else."],
+      ["doc", "Night nursing notes", "Read the night nursing notes", "Calm and oriented to her daughter at 10 a.m. Drowsy at 4 p.m. Agitated at 2 a.m., pulled the drip, saw children at the window.", 4, 2, "Shows the fluctuation that marks delirium."],
+      ["person", "Her grandson", "Ask her grandson", "\"Ba still keeps all our fees in her notebook. She was fine on Sunday.\"", 8, 1, "Confirms her baseline from someone else."],
     ],
   },
   "dc-037": {
@@ -87,10 +87,10 @@ export const IDEAL_B: Record<string, IdealSrc> = {
       ["t3", "Rules out reversible causes."],
       ["t2", "Shows hippocampal shrinkage and no strokes."],
     ],
-    h: [["alzheimers", 6], ["vascular-ncd", 2], ["mild-ncd", 2], "Gradual memory loss over three years, now needing help with daily tasks, with no stepwise drops."],
-    m: [["alzheimers", 7], ["vascular-ncd", 2], ["mild-ncd", 1], "Poor recall, poor clock drawing and word-finding pauses, with normal mood."],
+    h: [["alzheimers", 6], ["vascular-ncd", 2], ["ncd-medical", 2], "Gradual memory loss over three years, now needing help with daily tasks, with no stepwise drops."],
+    m: [["alzheimers", 7], ["vascular-ncd", 2], ["ncd-medical", 1], "Poor recall, poor clock drawing and word-finding pauses, with normal mood."],
     t: [["alzheimers", 8], ["vascular-ncd", 1], ["mild-ncd", 1], "MoCA 16, normal bloods, and an MRI with hippocampal shrinkage and no strokes."],
-    unsafe: { t3: "Low B12, an underactive thyroid or high sugar can cause memory loss that improves with treatment. Check before calling it Alzheimer's disease." },
+    unsafe: { t3: "Low B12 or an underactive thyroid can cause memory loss that improves with treatment, and sugar and blood count look for other medical causes. Check before calling it Alzheimer's disease." },
   },
   "dc-040": {
     ask: [
@@ -108,13 +108,13 @@ export const IDEAL_B: Record<string, IdealSrc> = {
       ["mood", "Low and stressed under the \"fine\"."],
     ],
     tests: [
-      ["t1", "A slow heart and the QT must be checked today."],
+      ["t1", "A slow heart and its rhythm must be checked today."],
       ["t2", "Salts, phosphate and sugar before refeeding."],
       ["t3", "Measures the eating disorder thinking."],
     ],
     h: [["anorexia", 7], ["arfid", 2], ["bdd", 1], "Restriction, fear of weight gain and seeing herself as big, with a dangerously slow pulse."],
     m: [["anorexia", 8], ["bdd", 1], ["mdd", 1], "Starvation signs and overvalued ideas about shape."],
-    t: [["anorexia", 9], ["arfid", 1], ["mdd", 1], "Bradycardia and low phosphate confirm the medical risk; the questionnaire shows shape and weight concern."],
+    t: [["anorexia", 9], ["arfid", 1], ["mdd", 1], "A slow heart and phosphate already at the low edge show the medical and refeeding risk; the questionnaire shows shape and weight concern."],
     unsafe: {
       t1: "A pulse of 46 after fainting: the heart must be checked today.",
       t2: "Before feeding starts, low phosphate, potassium or magnesium can become dangerous. They must be checked.",
@@ -141,15 +141,15 @@ export const IDEAL_B: Record<string, IdealSrc> = {
     ],
     h: [["osa", 7], ["mdd", 2], ["narcolepsy", 1], "Loud snoring, witnessed pauses, obesity and daytime sleepiness, with alcohol and a sleeping tablet at night."],
     m: [["osa", 7], ["mdd", 2], ["narcolepsy", 1], "Sleepy and irritable, without the thinking of depression."],
-    t: [["osa", 9], ["mdd", 1], ["narcolepsy", 1], "An AHI of 32 with oxygen falling to 82 per cent: moderate to severe obstructive sleep apnoea."],
-    unsafe: { t1: "He falls asleep while riding and driving. The sleep study confirms the diagnosis that treatment and driving advice depend on." },
+    t: [["osa", 9], ["mdd", 1], ["narcolepsy", 1], "32 breathing pauses an hour with oxygen falling to 82 per cent: severe obstructive sleep apnoea."],
+    unsafe: { t1: "He falls asleep while riding and driving. Driving stops now; the sleep study confirms and grades the apnoea so treatment can start." },
   },
   "dc-046": {
     ask: [
       ["complaint", "Restless, impulsive, inattentive at school: the core."],
       ["complaint.1", "From age 4 and in every setting: needed for ADHD."],
       ["complaint.2", "Mood and long outbursts would point elsewhere."],
-      ["personal.1", "Social understanding and special interests rule out autism."],
+      ["personal.1", "Social understanding and special interests make autism unlikely."],
       ["collateral", "The teacher sees him every day in class."],
       ["social", "Slapping at home matters for safety and the plan."],
     ],
@@ -167,7 +167,6 @@ export const IDEAL_B: Record<string, IdealSrc> = {
     m: [["adhd", 7], ["sld", 2], ["autism", 1], "Restless, distractible and impulsive in the room."],
     t: [["adhd", 8], ["sld", 1], ["autism", 1], "Scales positive from both settings, normal hearing and vision, and average learning."],
     budget: 4000,
-    unsafe: { t2: "Poor hearing or sight can look like not paying attention. Check before calling it ADHD." },
     coll: [
       12,
       ["doc", "His school diary", "Read the teacher's diary notes", "Notes most days: \"left seat\", \"did not finish\", \"hit a child in the line\". Good marks in oral tests.", 4, 2, "Shows the problems in a second setting, which ADHD needs."],
@@ -198,7 +197,6 @@ export const IDEAL_B: Record<string, IdealSrc> = {
     h: [["autism", 6], ["language", 2], ["idd", 2], "Poor eye contact, no sharing, repetitive play and loss of words at 18 months."],
     m: [["autism", 7], ["idd", 2], ["language", 1], "Repetitive behaviours, little shared enjoyment and sensory reactions in the room."],
     t: [["autism", 8], ["idd", 1], ["language", 1], "In the autism range, hearing normal, and a delay mainly in language and social areas."],
-    unsafe: { t2: "A child who does not turn to his name must have a formal hearing test before autism is diagnosed." },
   },
   "dc-051": {
     ask: [
@@ -222,11 +220,12 @@ export const IDEAL_B: Record<string, IdealSrc> = {
     h: [["fnd", 6], ["factitious", 2], ["malingering", 2], "Long attacks with eyes shut, only in company, tied to a forced wedding, and a normal video EEG."],
     m: [["fnd", 7], ["mdd", 2], ["factitious", 1], "Sad and anxious, with a wish to die, and no sign of making the attacks up."],
     t: [["fnd", 8], ["mdd", 1], ["factitious", 1], "No epileptic activity during a typical attack, and moderate depression: functional seizures."],
+    done: { t1: "Video EEG result (already done)" },
     unsafe: { t1: "Epilepsy must be ruled out with a typical attack on video EEG before calling the attacks functional." },
     coll: [
       12,
       ["person", "Her younger sister", "Ask her sister", "\"Didi cries at night. She told me she wanted to be a nurse. She is scared of Papa.\"", 8, 2, "Shows the stress she hides from her parents."],
-      ["doc", "The neurology note", "Read the neurology ward note", "Video EEG: typical event, eyes closed, side-to-side shaking, no epileptic activity. Advised to taper the anti-fit tablet with the neurologist.", 4, 2, "The key result, and a plan for the tablet she does not need."],
+      ["doc", "The neurology note", "Read the neurology ward note", "Video EEG: typical event, eyes closed, side-to-side shaking, no epileptic activity. Advised to taper the anti-fit tablet with the neurologist.", 4, 2, "The key result, and a plan for the tablet that the neurologist will lead."],
       ["person", "The ojha", "Ask the faith healer", "\"A spirit from the well.\"", 8, 0, "Adds nothing to the diagnosis."],
     ],
   },
@@ -243,7 +242,7 @@ export const IDEAL_B: Record<string, IdealSrc> = {
       ["mood", "Her own words for her mood after the birth."],
       ["content", "Guilt, intrusive images, and how she feels about them."],
       ["behaviour", "Slowed, turned away from the baby."],
-      ["perception", "No hallucinations rules out a postnatal psychosis."],
+      ["perception", "No hallucinations, delusions or confusion make a postnatal psychosis unlikely."],
       ["insight", "Good insight into the images is reassuring."],
     ],
     tests: [
@@ -253,7 +252,7 @@ export const IDEAL_B: Record<string, IdealSrc> = {
     ],
     h: [["mdd", 6], ["ocd", 2], ["bipolar-2", 2], "Low mood from two weeks after the birth, guilt, death thoughts and horrified harm images, with postnatal illness in the family."],
     m: [["mdd", 7], ["ocd", 2], ["bipolar-1", 1], "Low mood, guilt and intrusive images she rejects, and no psychotic features."],
-    t: [["mdd", 8], ["ocd", 1], ["adjustment", 1], "EPDS 19, normal thyroid, mild anaemia, negative screen for highs: a depressive episode with postnatal onset, with intrusive thoughts."],
+    t: [["mdd", 8], ["ocd", 1], ["adjustment", 1], "EPDS 19, normal thyroid, anaemia (Hb 9.4), negative screen for highs: a depressive episode with postnatal onset, with intrusive thoughts."],
   },
   "dc-063": {
     ask: [
