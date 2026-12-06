@@ -62,6 +62,8 @@ import { newSecret, showCode as codeNow } from "./qr";
 import { teamsActive, teamsAfterBatchChange } from "./teams";
 import { addDays, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
 import { batchOfKind, bySchedule, expandTimetable, toSession, toSlot } from "./timetable";
+import { PRESS_START_MESSAGE, scanGate, trackingOf } from "./tracking";
+import { endCounts, onTimeOf, trackingWire } from "./tracking-view";
 import type { AllowanceLogRow, AssignmentRow, AttendanceRow, LeaveRow, SecretRow, SessionRow, SlotRow } from "./types";
 
 /**
@@ -83,7 +85,7 @@ export async function overview(db: Db, cohort: string | null | undefined, canWri
   const todays = b.sessions.filter((s) => s.date === today);
   const sessions = todays.map((row) => {
     const live = liveRows(b, row, people, now);
-    return { ...toSession(row), counts: { expected: live.counts.expected, in: live.counts.in, out: live.counts.out, late: live.counts.late, onLeave: live.counts.onLeave } };
+    return { ...toSession(row), tracking: trackingWire(row, now, b.settings.late_minutes), counts: { expected: live.counts.expected, in: live.counts.in, out: live.counts.out, late: live.counts.late, onLeave: live.counts.onLeave } };
   });
   const pendingLeave = b.leaves.filter((l) => l.status === "pending").length;
   const logsDue = people.reduce((n, p) => n + myVisits(b, p.userId, today).filter((v) => v.state === "due").length, 0);
@@ -287,7 +289,9 @@ export async function showSessionCode(db: Db, sessionId: string, actor: string, 
   if (!row) throw new ApiFail("not_found");
   const s = toSession(row);
   if (s.status === "cancelled") throw new ApiFail("conflict", "This session was cancelled.");
-  if (!isOpen(s, now)) throw new ApiFail("conflict", `The code opens 30 minutes before the session and closes an hour after it ends.`);
+  const tracking = trackingOf(row);
+  if (tracking.ready && scanGate(s, tracking, now).state === "not_started") throw new ApiFail("conflict", PRESS_START_MESSAGE, { reason: "not_started" });
+  if (!isOpen(s, now, tracking)) throw new ApiFail("conflict", tracking.ready ? "Marking for this session has closed." : `The code opens 30 minutes before the session and closes an hour after it ends.`);
   let secret = must(await db.from("clinic_session_secrets").select("*").eq("session_id", sessionId).maybeSingle(), null as SecretRow | null);
   if (!secret) {
     if (!canWrite) throw new ApiFail("forbidden", "The owner opens the code first.");
@@ -301,7 +305,7 @@ export async function showSessionCode(db: Db, sessionId: string, actor: string, 
 
 /* -------------------------------------------------------- attendance */
 
-function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], now: number): { rows: ClinicAttendanceRow[]; counts: ClinicLiveAttendance["counts"] } {
+export function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], now: number): { rows: ClinicAttendanceRow[]; counts: ClinicLiveAttendance["counts"] } {
   const s = toSession(row);
   const batch = s.batch;
   const assigned = new Set(b.assignments.filter((a) => batch && a.date === s.date && a.batch === batch).map((a) => a.user_id));
@@ -323,7 +327,7 @@ function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], now: nu
     if (!required && !att && !onLeave.has(p.userId) && batch) continue; // OPD: only the assigned and anyone who came
     // A past assigned OPD day missed with no approved leave counts as a leave (the same rule as the student's own page).
     const missedOpd = Boolean(batch && required && !att?.in_at && !onLeave.has(p.userId) && s.date < today && missedOpdSessions(b, p.userId, today).has(s.id));
-    const st = myStatus({ session: s, now, required, att, onLeave: onLeave.has(p.userId), missedOpdLeave: missedOpd, lateMinutes: b.settings.late_minutes });
+    const st = myStatus({ session: s, now, required, att, onLeave: onLeave.has(p.userId), missedOpdLeave: missedOpd, lateMinutes: b.settings.late_minutes, startedAt: trackingOf(row).startedAt });
     if (required) counts.expected++;
     if (att?.in_at) counts.in++;
     if (att?.out_at) counts.out++;
@@ -344,6 +348,7 @@ function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], now: nu
       earlyLeaveAt: early.get(p.userId) ?? null,
       mark: markOf({ status: st.status, required, minutes: st.minutes, late: st.late, earlyLeaveAt: early.get(p.userId) ?? null }),
       missedOpd: st.status === "on_leave" && missedOpd,
+      ...onTimeOf(att),
     });
   }
   const order = (r: ClinicAttendanceRow) => (r.inAt ? 1 : r.status === "on_leave" ? 2 : 0);
@@ -368,7 +373,10 @@ export async function liveAttendance(db: Db, sessionId: string, now: number): Pr
   b.att = must(await db.from("clinic_attendance").select("*").eq("session_id", sessionId), [] as AttendanceRow[]);
   const people = await studentsOfCohorts(db, row.cohort_ids);
   const { rows, counts } = liveRows(b, row, people, now);
-  return { v: 1, session: toSession(row), open: isOpen(toSession(row), now), lateMinutes: b.settings.late_minutes, rows, counts };
+  // "Counted on time by": the admin's name, not an id.
+  const by = await namesOf(db, rows.map((r) => r.onTimeBy).filter((x): x is string => Boolean(x)));
+  for (const r of rows) if (r.onTimeBy) r.onTimeBy = by.get(r.onTimeBy)?.name ?? "Admin";
+  return { v: 1, session: toSession(row), open: isOpen(toSession(row), now, trackingOf(row)), lateMinutes: b.settings.late_minutes, rows, counts, tracking: trackingWire(row, now, b.settings.late_minutes), endCounts: endCounts(rows) };
 }
 
 export async function manualMark(db: Db, sessionId: string, body: ClinicManualMarkBody, actor: string, now: number): Promise<ClinicLiveAttendance> {
@@ -386,7 +394,8 @@ export async function manualMark(db: Db, sessionId: string, body: ClinicManualMa
   let at = body.at ? Date.parse(body.at) : body.direction === "in" ? Math.min(Math.max(now, t.startsAt), t.endsAt) : Math.min(Math.max(now, t.startsAt), t.endsAt);
   if (Number.isNaN(at)) throw new ApiFail("bad_request", "That time is not right.", { fields: ["at"] });
   at = Math.round(at / 1000) * 1000;
-  if (at < t.opensAt || at > t.closesAt) throw new ApiFail("bad_request", "Pick a time during the session.", { fields: ["at"] });
+  const started = trackingOf(row).startedAt;
+  if (at < Math.min(t.opensAt, started ? Date.parse(started) : t.opensAt) || at > t.closesAt) throw new ApiFail("bad_request", "Pick a time during the session.", { fields: ["at"] });
   const iso = new Date(at).toISOString();
   const note = body.note?.trim() || existing?.note || null;
   const stamp = new Date(now).toISOString();

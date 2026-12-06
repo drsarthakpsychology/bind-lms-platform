@@ -1,26 +1,18 @@
 import type { ClinicAttendanceSummary, ClinicDirection, ClinicMyStatus, ClinicSession } from "@/lib/app-api/contract";
-import { instant } from "./time";
+import { gateOpen, lateAt, NOT_STARTED_MESSAGE, scanGate, sessionTimes, STOPPED_MESSAGE, type OnTimeColumns, type SessionTracking } from "./tracking";
 import type { AttendanceRow } from "./types";
 
-/** Scanning opens 30 minutes before start and closes 60 minutes after end. */
-export const OPEN_BEFORE_MIN = 30;
-export const CLOSE_AFTER_MIN = 60;
+/** The open window and the late rule live in tracking.ts; these names stay for every caller. */
+export { CLOSE_AFTER_MIN, OPEN_BEFORE_MIN, sessionTimes } from "./tracking";
 
-export function sessionTimes(s: Pick<ClinicSession, "date" | "start" | "end">) {
-  const startsAt = instant(s.date, s.start);
-  const endsAt = instant(s.date, s.end);
-  return { startsAt, endsAt, opensAt: startsAt - OPEN_BEFORE_MIN * 60_000, closesAt: endsAt + CLOSE_AFTER_MIN * 60_000 };
+/** Takes scans now. `tracking` from trackingOf(row); without it, the old window (before the database step). */
+export function isOpen(s: Pick<ClinicSession, "date" | "start" | "end" | "status">, now: number, tracking?: SessionTracking | null): boolean {
+  return gateOpen(scanGate(s, tracking, now));
 }
 
-export function isOpen(s: Pick<ClinicSession, "date" | "start" | "end" | "status">, now: number): boolean {
-  if (s.status === "cancelled") return false;
-  const t = sessionTimes(s);
-  return now >= t.opensAt && now <= t.closesAt;
-}
-
-export function isLate(inAt: string | null, s: Pick<ClinicSession, "date" | "start">, lateMinutes: number): boolean {
-  if (!inAt) return false;
-  return Date.parse(inAt) > instant(s.date, s.start) + lateMinutes * 60_000;
+/** Late or not: one rule (tracking.ts lateAt). `startedAt` is the Start press; `onTime` the admin's override. */
+export function isLate(inAt: string | null, s: Pick<ClinicSession, "date" | "start">, lateMinutes: number, startedAt?: string | null, onTime?: boolean | null): boolean {
+  return lateAt({ inAt, session: s, lateMinutes, startedAt, onTime });
 }
 
 /** Minutes between in and out; null without both. */
@@ -41,12 +33,16 @@ export function decideScan(input: {
   memberOf: readonly string[];
   existing: Pick<AttendanceRow, "in_at" | "out_at"> | null;
   direction?: ClinicDirection;
+  tracking?: SessionTracking | null;
 }): ScanDecision {
   const { session, now, existing } = input;
   if (!session.cohortIds.some((c) => input.memberOf.includes(c))) return { ok: false, code: "forbidden", message: "This session is not for your cohort." };
   if (session.status === "cancelled") return { ok: false, code: "conflict", message: "This session was cancelled." };
-  if (!isOpen(session, now)) return { ok: false, code: "conflict", message: "Scanning is closed for this session." };
+  const gate = scanGate(session, input.tracking, now);
+  if (gate.state === "not_started") return { ok: false, code: "conflict", message: NOT_STARTED_MESSAGE };
+  if (!gateOpen(gate)) return { ok: false, code: "conflict", message: "Scanning is closed for this session." };
   const direction: ClinicDirection = input.direction ?? (existing?.in_at ? "out" : "in");
+  if (direction === "in" && !gate.in && !existing?.in_at) return { ok: false, code: "conflict", message: STOPPED_MESSAGE };
   if (direction === "in" && existing?.in_at) return { ok: false, code: "bad_request", message: "You already scanned in." };
   if (direction === "out") {
     if (!existing?.in_at) return { ok: false, code: "bad_request", message: "Scan in first." };
@@ -59,7 +55,9 @@ export type MyStatusInput = {
   session: Pick<ClinicSession, "date" | "start" | "end" | "status">;
   now: number;
   required: boolean;
-  att: Pick<AttendanceRow, "in_at" | "out_at"> | null;
+  att: (Pick<AttendanceRow, "in_at" | "out_at"> & Pick<OnTimeColumns, "on_time">) | null;
+  /** The admin's Start tracking press (lateness counts from it); null or absent: the planned start. */
+  startedAt?: string | null;
   /** An APPROVED leave covers this session (pending or rejected ones do not). */
   onLeave: boolean;
   /**
@@ -78,7 +76,7 @@ export type MyStatusInput = {
 export function myStatus(i: MyStatusInput): { status: ClinicMyStatus; late: boolean; minutes: number | null } {
   if (i.session.status === "cancelled") return { status: "cancelled", late: false, minutes: null };
   if (i.onLeave) return { status: "on_leave", late: false, minutes: null };
-  const late = isLate(i.att?.in_at ?? null, i.session, i.lateMinutes);
+  const late = isLate(i.att?.in_at ?? null, i.session, i.lateMinutes, i.startedAt, i.att?.on_time);
   const minutes = minutesPresent(i.att?.in_at ?? null, i.att?.out_at ?? null);
   const { endsAt, closesAt } = sessionTimes(i.session);
   if (i.att?.in_at) {

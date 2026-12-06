@@ -648,9 +648,12 @@ describe("admin clinic screens", () => {
     await signInAs("admin@example.com");
   });
 
-  it("Today lists the sessions with Show code and the clinic places", async () => {
+  it("Today lists the sessions with Start tracking, then Show code, and the clinic places", async () => {
     await render(<AdminClinicScreen />);
     const c = classToday();
+    await wf(() => expect(screen.getByTestId(`a-s-${c.id}-start`)).toBeTruthy());
+    expect(screen.queryByTestId(`a-s-${c.id}-code`)).toBeNull();
+    await fireEvent.press(screen.getByTestId(`a-s-${c.id}-start`));
     await wf(() => expect(screen.getByTestId(`a-s-${c.id}-code`)).toBeTruthy());
     expect(screen.getByTestId("clinic-leaves")).toBeTruthy();
     expect(screen.getByTestId("clinic-cohort-c1")).toBeTruthy();

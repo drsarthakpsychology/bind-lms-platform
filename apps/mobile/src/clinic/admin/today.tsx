@@ -1,9 +1,10 @@
-import { CalendarClock, CalendarOff, ChartColumn, Hospital, QrCode, SlidersHorizontal, StickyNote } from "lucide-react-native";
+import { CalendarClock, CalendarOff, ChartColumn, ClipboardList, Hospital, Play, QrCode, SlidersHorizontal, StickyNote } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
 import { go } from "@/api/prefetch";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
+import { useAdminRole } from "@/admin/role";
 import { BarAction, EmptyState, Group, Locked, Panel, Screen, Tiles } from "@/admin/ui";
 import { Button, Field, IconDot, Row, RowsSkeleton, Sheet, T } from "@/ds";
 import { Enter } from "@/motion";
@@ -49,6 +50,19 @@ export function SessionCard({ s, current, prefix }: { s: AdminSession; current: 
   const Icon = KIND_ICON[s.kind] ?? CalendarClock;
   const cancelled = s.status === "cancelled";
   const n = s.counts;
+  const { canWrite } = useAdminRole();
+  const { run, busy } = useAdminAction();
+  const lock = React.useRef(false);
+  const notStarted = !!s.tracking?.ready && s.tracking.state === "not_started";
+  const start = async () => {
+    if (lock.current) return;
+    lock.current = true;
+    try {
+      await run("clinic", () => adminClinicCalls.track(s.id, "start"), { done: "Tracking started" });
+    } finally {
+      lock.current = false;
+    }
+  };
   return (
     <Panel testID={`${prefix}-${s.id}-card`} style={{ gap: space[3] }}>
       <View style={{ flexDirection: "row", gap: space[3], alignItems: "flex-start" }}>
@@ -78,7 +92,21 @@ export function SessionCard({ s, current, prefix }: { s: AdminSession; current: 
       <T v="small" tone={cancelled ? "muted" : "ink"} num>
         {countsLine(s)}
       </T>
-      {!cancelled ? (
+      {!cancelled && s.tracking?.ready ? (
+        <T v="small" tone="muted" num testID={`${prefix}-${s.id}-tracking`}>
+          {s.tracking.line}
+        </T>
+      ) : null}
+      {!cancelled && notStarted ? (
+        <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
+          {canWrite && s.tracking?.canStart ? (
+            <View style={{ flex: 1 }}>
+              <Button small label="Start tracking" icon={<Play size={18} color={c.onPrimary} />} busy={!!busy} onPress={() => void start()} testID={`${prefix}-${s.id}-start`} />
+            </View>
+          ) : null}
+          <SmallButton label="Who is in" onPress={() => openSession(s.id)} testID={`${prefix}-${s.id}-list`} />
+        </View>
+      ) : !cancelled ? (
         <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
           {current ? (
             <View style={{ flex: 1 }}>
@@ -163,6 +191,7 @@ export function AdminClinicScreen() {
               </Group>
               <Group title="Run the clinic">
                 <Panel rows>
+                  <Row title="Attendance by session" meta="Find a session by name, see who came, download the list" icon={<IconDot icon={ClipboardList} />} onPress={() => go("/admin/clinic/sessions")} testID="clinic-sessions" />
                   <Row title="Leave requests" meta="Approve or turn down, with a reason" icon={<IconDot icon={CalendarOff} />} trailing={d.pendingLeaves ? `${d.pendingLeaves} waiting` : undefined} onPress={() => go("/admin/clinic/leaves")} testID="clinic-leaves" />
                   <Row title="Allowances" meta="Leaves and OPD cases for each student" icon={<IconDot icon={SlidersHorizontal} />} onPress={() => go("/admin/clinic/allowances")} testID="clinic-allowances" />
                   <Row title="Timetable" meta="Weekly slots and one-off sessions" icon={<IconDot icon={CalendarClock} />} onPress={() => go("/admin/clinic/timetable")} testID="clinic-timetable" />

@@ -1388,6 +1388,8 @@ export type ClinicSession = {
   movedFrom: string | null;
   /** OPD sessions only. */
   batch: ClinicBatch | null;
+  /** The admin's Start tracking (admin answers only; absent in older ones). */
+  tracking?: ClinicTracking;
 };
 
 /** A session as one student sees it. */
@@ -1652,6 +1654,10 @@ export type ClinicAttendanceRow = {
   mark?: "present" | "late" | "on_leave" | "absent" | "left_early" | null;
   /** On leave because the assigned OPD day was missed (counted as one leave). */
   missedOpd?: boolean;
+  /** The admin counted this IN as on time, who (name) and when. */
+  onTime?: boolean;
+  onTimeBy?: string | null;
+  onTimeAt?: string | null;
 };
 /** GET /clinic/admin/sessions/:id/attendance */
 export type ClinicLiveAttendance = {
@@ -1661,6 +1667,9 @@ export type ClinicLiveAttendance = {
   lateMinutes: number;
   rows: ClinicAttendanceRow[];
   counts: { expected: number; in: number; out: number; late: number; onLeave: number; missing: number };
+  tracking?: ClinicTracking;
+  /** How many students Check everyone out and Give full attendance would act on now. */
+  endCounts?: { checkOut: number; checkedIn: number; expected: number };
 };
 /** POST /clinic/admin/sessions/:id/attendance: mark by hand. `at` defaults to now (or session start for "in" after it ended). */
 export type ClinicManualMarkBody = { userId: string; direction: ClinicDirection | "clear"; at?: string; note?: string };
@@ -1749,6 +1758,48 @@ export type ClinicStudentDetail = {
 };
 /** POST /clinic/admin/opd/remind: a notice to everyone with a case log due. */
 export type ClinicRemindResult = { notified: number };
+
+/* ---------------------------------------- attendance tracking (12/2026) */
+/**
+ * The admin's Start tracking. Every field is optional on older answers; a
+ * build that does not know it keeps working. `ready` is false until the
+ * database step runs (then the old 30/60 minute window applies and there is
+ * no Start button).
+ */
+export type ClinicTrackingState = "legacy" | "not_started" | "tracking" | "stopped" | "closed" | "cancelled";
+export type ClinicTracking = {
+  ready: boolean;
+  state: ClinicTrackingState;
+  startedAt: string | null;
+  stoppedAt: string | null;
+  /** "Tracking since 8:12 am", "Not started", "Ended". */
+  line: string;
+  /** The last IN moment that is still on time, when it is known. */
+  onTimeUntil: string | null;
+  /** The Start button makes sense now (the session's day, not over, not cancelled, not started). */
+  canStart: boolean;
+};
+/** POST /clinic/admin/sessions/:id/tracking: start (or start again after a stop), stop check-ins. */
+export type ClinicTrackingBody = { action: "start" | "stop" | "resume" };
+/**
+ * POST /clinic/admin/sessions/:id/attendance/bulk: one action for the students picked.
+ * in/out: mark by hand at `at` (default now); onTime true counts IN as on time, false uses the late rule.
+ * on_time / late_rule: change only how IN counts. clear: remove the marks. clear_out: remove only a check-out added by hand.
+ */
+export type ClinicBulkMarkBody = { userIds: string[]; action: "in" | "out" | "clear" | "clear_out" | "on_time" | "late_rule"; at?: string; note?: string; onTime?: boolean };
+/** POST /clinic/admin/sessions/:id/attendance/on-time: everyone who checked in, or everyone expected, present and on time. */
+export type ClinicOnTimeAllBody = { scope: "checked_in" | "expected"; note?: string };
+/** `onTimeSaved` (give full attendance only): false before the database step, when the times were filled but "on time" could not be saved yet. */
+/** `outLater` (give full attendance only): the session is still running, so no check-outs were written. */
+export type ClinicBulkMarkResult = { changed: number; skipped: number; live: ClinicLiveAttendance; onTimeSaved?: boolean; outLater?: boolean };
+/** POST /clinic/admin/sessions/:id/attendance/check-out-all: everyone checked in with no check-out, out at `at` (default the planned end, or now while running). */
+export type ClinicCheckOutAllBody = { at?: string; note?: string };
+/** POST /clinic/admin/sessions/:id/attendance/full: in at the planned start and out at the planned end where missing, counted on time. Body: ClinicOnTimeAllBody. */
+/** GET /clinic/admin/attendance/sessions?cohort=&from=&to=&q=&kind=: attendance by session, by the title the admin gave it. */
+export type ClinicSessionAttendanceRow = ClinicSession & { tracking?: ClinicTracking; counts: { expected: number; in: number; out: number; late: number; onLeave: number; missing: number } };
+export type ClinicSessionAttendanceList = { v: 1; cohorts: ClinicCohortRef[]; cohortId: string | null; from: string; to: string; sessions: ClinicSessionAttendanceRow[] };
+/** GET /clinic/admin/sessions/:id/attendance/csv */
+export type ClinicAttendanceCsv = { filename: string; csv: string };
 
 /* ---------------------------------------------------------------------------
  * OPD by teams (docs/app/API_CONTRACT_CLINIC.md, "OPD teams"). Every field is

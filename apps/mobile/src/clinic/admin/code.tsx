@@ -115,7 +115,9 @@ export function ShowCodeScreen() {
         const closed = e instanceof ApiFailure && e.code === "conflict";
         const refused = e instanceof ApiFailure && e.code === "forbidden";
         if (closed || refused) setCode(null);
-        setError(closed ? `${messageOf(e)} Scanning is open from 30 minutes before the start to an hour after the end.` : refused ? `${messageOf(e)} A Super Admin opens the code first; after that it shows here too.` : messageOf(e));
+        // Tracking not started (newer servers say why): the server's own line is all there is to say.
+        const notStarted = closed && e instanceof ApiFailure && e.details.reason === "not_started";
+        setError(notStarted ? messageOf(e) : closed ? `${messageOf(e)} Scanning is open from 30 minutes before the start to an hour after the end.` : refused ? `${messageOf(e)} A Super Admin opens the code first; after that it shows here too.` : messageOf(e));
         timer = setTimeout(() => void load(), closed || refused ? 30_000 : 5000);
       }
     };

@@ -5,6 +5,7 @@ import { KIND_LABEL, timeRange } from "@/components/clinic/format";
 import type { ClinicAdminOverview, ClinicCohortRef } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Figures, Rows, RowItem, Status, btn, nameLink } from "../../_v2/kit";
+import { StartButton, type ToolsApi } from "./attendance-tools";
 
 /** Picks the cohort (links, so each cohort has an address). Hidden with one cohort. */
 export function CohortSwitch({ cohorts, current, hrefFor }: { cohorts: ClinicCohortRef[]; current: string | null; hrefFor: (id: string) => string }) {
@@ -21,7 +22,7 @@ export function CohortSwitch({ cohorts, current, hrefFor }: { cohorts: ClinicCoh
 }
 
 /** Admin Clinic, today: each session with its live counts, Show code and attendance. */
-export function ClinicToday({ data, q }: { data: ClinicAdminOverview; q: string }) {
+export function ClinicToday({ data, q, track }: { data: ClinicAdminOverview; q: string; track?: ToolsApi["track"] }) {
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       <Figures
@@ -55,12 +56,17 @@ export function ClinicToday({ data, q }: { data: ClinicAdminOverview; q: string 
                           {c.onLeave ? `, ${c.onLeave} on leave` : ""}
                         </span>
                       )}
+                      {!off && s.tracking?.ready ? <span className="type-small text-muted-foreground">{s.tracking.line}</span> : null}
                     </span>
                     {!off ? (
                       <span className="flex shrink-0 flex-wrap gap-2">
-                        <Link href={`/admin/clinic/session/${s.id}/code${q}`} className={btn.ink}>
-                          <QrCode aria-hidden /> Show code
-                        </Link>
+                        {s.tracking?.ready && s.tracking.state === "not_started" ? (
+                          data.canWrite && track && s.tracking.canStart ? <StartButton sessionId={s.id} track={track} /> : null
+                        ) : (
+                          <Link href={`/admin/clinic/session/${s.id}/code${q}`} className={btn.ink}>
+                            <QrCode aria-hidden /> Show code
+                          </Link>
+                        )}
                         <Link href={`/admin/clinic/session/${s.id}${q}`} className={btn.quiet}>
                           Attendance
                         </Link>

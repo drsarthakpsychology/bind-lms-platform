@@ -71,6 +71,16 @@ export type {
   ClinicTrackers,
   ClinicStudentDetail,
   ClinicRemindResult,
+  ClinicTracking,
+  ClinicTrackingState,
+  ClinicTrackingBody,
+  ClinicBulkMarkBody,
+  ClinicOnTimeAllBody,
+  ClinicBulkMarkResult,
+  ClinicCheckOutAllBody,
+  ClinicSessionAttendanceRow,
+  ClinicSessionAttendanceList,
+  ClinicAttendanceCsv,
 } from "@/lib/app-api/contract";
 
 import type { ClinicBatch, ClinicKind, ClinicSeats } from "@/lib/app-api/contract";

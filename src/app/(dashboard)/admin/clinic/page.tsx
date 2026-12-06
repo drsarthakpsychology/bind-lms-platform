@@ -1,4 +1,5 @@
 import { loadOverview } from "../../_clinic/bridge";
+import { setTracking } from "../../_clinic/tracking-bridge";
 import { AdminPage } from "../_v2/kit";
 import { ClinicToday, CohortSwitch } from "./_ui/overview";
 import { clinicAdmin } from "./_ui/page-bits";
@@ -14,7 +15,7 @@ export default async function ClinicTodayPage({ searchParams }: { searchParams: 
   const res = await loadOverview(cohort);
   return (
     <AdminPage title="Clinic" actions={res.ok ? <CohortSwitch cohorts={res.data.cohorts} current={res.data.cohortId} hrefFor={(id) => `/admin/clinic?cohort=${id}`} /> : null}>
-      {res.ok ? <ClinicToday data={res.data} q={res.data.cohortId ? `?cohort=${res.data.cohortId}` : q} /> : <ClinicLoadError res={res} what="the clinic" href={`/admin/clinic${q}`} />}
+      {res.ok ? <ClinicToday data={res.data} track={setTracking} q={res.data.cohortId ? `?cohort=${res.data.cohortId}` : q} /> : <ClinicLoadError res={res} what="the clinic" href={`/admin/clinic${q}`} />}
     </AdminPage>
   );
 }

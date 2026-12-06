@@ -175,13 +175,46 @@ export type MyAttendance = {
 
 export type Ref = { id: string; name: string };
 export type SessionCounts = { expected: number; in: number; out: number; missing: number; late: number; leave: number };
-export type AdminSession = ClinicSession & { counts: SessionCounts };
+/**
+ * The admin's Start tracking for a session. `ready` is false until the
+ * server's database step runs: then the old window applies and no Start.
+ */
+export type Tracking = { ready: boolean; state: "legacy" | "not_started" | "tracking" | "stopped" | "closed" | "cancelled"; startedAt: string | null; stoppedAt: string | null; line: string; onTimeUntil: string | null; canStart: boolean };
+export type AdminSession = ClinicSession & { counts: SessionCounts; tracking: Tracking | null };
 
 export type AdminClinicToday = { cohorts: Ref[]; cohortId: string | null; date: string; note: string | null; sessions: AdminSession[]; pendingLeaves: number; logsDue: number; canWrite: boolean };
 
 export type RosterState = "in" | "out" | "missing" | "leave" | "no_out" | "left_early";
-export type RosterRow = { studentId: string; name: string; state: RosterState; inAt: string | null; outAt: string | null; late: boolean; manual: boolean; note: string | null; leaveAt: string | null };
-export type AdminSessionDetail = { session: AdminSession; roster: RosterRow[]; /** Scanning is open now. */ open: boolean; lateMinutes: number };
+export type RosterRow = {
+  studentId: string;
+  name: string;
+  state: RosterState;
+  inAt: string | null;
+  outAt: string | null;
+  late: boolean;
+  manual: boolean;
+  note: string | null;
+  leaveAt: string | null;
+  /** Counted on time by the admin: by whom (a name) and when. */
+  onTime?: boolean;
+  onTimeBy?: string | null;
+  onTimeAt?: string | null;
+};
+export type AdminSessionDetail = {
+  session: AdminSession;
+  roster: RosterRow[];
+  /** Scanning is open now. */
+  open: boolean;
+  lateMinutes: number;
+  tracking: Tracking | null;
+  /** The server's counts for Check everyone out and Give full attendance (null from an older server). */
+  endCounts: { checkOut: number; checkedIn: number; expected: number } | null;
+};
+/** One action for the students picked (the server's ClinicBulkMarkBody). */
+export type BulkAction = "in" | "out" | "clear" | "clear_out" | "on_time" | "late_rule";
+/** Attendance by session: each by its own title, newest first. */
+export type SessionListItem = AdminSession;
+export type SessionList = { from: string; to: string; sessions: SessionListItem[] };
 /** Mark by hand: present (in), left (out), or clear the scans. */
 export type MarkState = "in" | "out" | "missing";
 

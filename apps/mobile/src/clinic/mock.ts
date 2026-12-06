@@ -24,7 +24,7 @@ const C1: W.ClinicCohortRef = { id: "c1", name: "Cohort One" };
 type Student = { id: string; name: string; roll: string; cohortId: string; batch: Batch | null; batchLocked: boolean; leaveAllowance: number; base: number; extras: { count: number; note: string | null; at: string }[]; allowanceLog: { old: number | null; new: number; note: string | null; at: string }[] };
 type Sess = { id: string; date: string; start: string; end: string; kind: SessionKind; title: string; place: string | null; link: string | null; compulsory: boolean; cancelled: boolean; movedFrom: string | null; note: string | null; cohortIds: string[]; oneOff: boolean; slotId: string | null };
 type Slot = { id: string; weekday: Weekday; kind: SessionKind; title: string; start: string; end: string; place: string | null; link: string | null; cohortIds: string[]; compulsory: boolean };
-type Scan = { inAt: string | null; outAt: string | null; manual: boolean; note: string | null; inAttempt?: string; outAttempt?: string };
+type Scan = { inAt: string | null; outAt: string | null; manual: boolean; note: string | null; inAttempt?: string; outAttempt?: string; onTime?: { by: string; at: string } | null };
 type Log = { cases: number; absent: boolean; note: string | null };
 type Leave = W.ClinicLeaveRequest;
 type Plan = Record<string, Record<Batch, string[]>>;
@@ -43,6 +43,8 @@ type State = {
   draft: Plan | null;
   published: Plan;
   seq: number;
+  /** Start tracking per session (the mock still takes scans all day, so the screens can be tried at any hour). */
+  tracking?: Record<string, { startedAt: string; stoppedAt: string | null }>;
 };
 
 const TIMES: Record<Batch, { start: string; end: string }> = { morning: { start: "08:00", end: "10:00" }, evening: { start: "17:00", end: "20:00" } };
@@ -208,7 +210,8 @@ function myOf(s: State, x: Sess, userId: string): W.ClinicMySession["my"] {
   const scan = s.scans[sk(x.id, userId)];
   const early = approvedLeave(s, x.id, userId, "early");
   const leave = approvedLeave(s, x.id, userId);
-  const late = !!scan?.inAt && Date.parse(scan.inAt) > Date.parse(iso(x.date, x.start)) + s.settings.lateMinutes * 60_000;
+  const started = s.tracking?.[x.id]?.startedAt;
+  const late = !!scan?.inAt && !scan.onTime && Date.parse(scan.inAt) > Date.parse(started ?? iso(x.date, x.start)) + s.settings.lateMinutes * 60_000;
   const minutes = scan?.inAt && scan.outAt ? Math.round((Date.parse(scan.outAt) - Date.parse(scan.inAt)) / 60_000) : null;
   const required = expected(s, x).some((p) => p.id === userId);
   const today = todayIST(now());
@@ -483,16 +486,66 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
         .map((p) => {
           const my = myOf(s, x, p.id);
           const scan = s.scans[sk(x.id, p.id)];
-          return { userId: p.id, name: p.name, roll: p.roll, status: my.status, inAt: my.inAt, outAt: my.outAt, late: my.late, minutes: my.minutes, manual: !!scan?.manual, note: scan?.note ?? null, earlyLeaveAt: my.earlyLeaveAt, mark: my.mark, missedOpd: my.missedOpd };
+          return { userId: p.id, name: p.name, roll: p.roll, status: my.status, inAt: my.inAt, outAt: my.outAt, late: my.late, minutes: my.minutes, manual: !!scan?.manual, note: scan?.note ?? null, earlyLeaveAt: my.earlyLeaveAt, mark: my.mark, missedOpd: my.missedOpd, onTime: !!scan?.onTime, onTimeBy: scan?.onTime ? "Admin" : null, onTimeAt: scan?.onTime?.at ?? null };
         })
         .sort((a, b) => a.name.localeCompare(b.name)),
       counts: liveCounts(s, x),
+      tracking: trackingOf(x),
+      endCounts: (() => {
+        const rows = expected(s, x).map((p) => ({ id: p.id, my: myOf(s, x, p.id) }));
+        const free = rows.filter((r) => r.my.status !== "on_leave" && !r.my.earlyLeaveAt);
+        return { checkOut: free.filter((r) => r.my.inAt && !r.my.outAt).length, checkedIn: free.filter((r) => r.my.inAt).length, expected: free.filter((r) => r.my.status !== "not_required" && r.my.status !== "cancelled").length };
+      })(),
     });
+    const trackingOf = (x: Sess): W.ClinicTracking => {
+      const t = s.tracking?.[x.id];
+      const state: W.ClinicTrackingState = x.cancelled ? "cancelled" : x.date < today ? "closed" : !t ? "not_started" : t.stoppedAt ? "stopped" : "tracking";
+      const clock = (v: string) => new Date(Date.parse(v) + 5.5 * 3600_000).toISOString().slice(11, 16);
+      const line = state === "tracking" ? `Tracking since ${clock(t!.startedAt)}` : state === "stopped" ? `Check-in ended at ${clock(t!.stoppedAt!)}, check-out still open` : state === "not_started" ? "Not started" : state === "cancelled" ? "Cancelled" : t ? "Ended" : "Not tracked";
+      return { ready: true, state, startedAt: t?.startedAt ?? null, stoppedAt: t?.stoppedAt ?? null, line, onTimeUntil: t ? new Date(Date.parse(t.startedAt) + s.settings.lateMinutes * 60_000).toISOString() : null, canStart: !t && !x.cancelled && x.date === today };
+    };
+    const bulk = (x: Sess, ids: string[], action: string, at: string | null, onTime: boolean | undefined, note: string | null) => {
+      let changed = 0;
+      for (const id of ids) {
+        const key = sk(x.id, id);
+        const cur = s.scans[key];
+        const ot = onTime === undefined ? cur?.onTime ?? null : onTime ? { by: "admin", at: nowIso() } : null;
+        if (action === "clear") {
+          if (cur) {
+            delete s.scans[key];
+            changed++;
+          }
+        } else if (action === "in") {
+          const t = at ?? (x.date === today ? nowIso() : iso(x.date, x.start));
+          if (cur?.outAt && cur.outAt < t) continue;
+          s.scans[key] = { inAt: t, outAt: cur?.outAt ?? null, manual: true, note: note ?? cur?.note ?? null, onTime: ot };
+          changed++;
+        } else if (action === "out") {
+          const t = at ?? (x.date === today ? nowIso() : iso(x.date, x.end));
+          if (!cur?.inAt || cur.inAt > t) continue;
+          s.scans[key] = { ...cur, outAt: t, manual: true, note: note ?? cur.note };
+          changed++;
+        } else if (action === "on_time") {
+          if (!cur?.inAt) continue;
+          cur.onTime = { by: "admin", at: nowIso() };
+          changed++;
+        } else if (action === "clear_out") {
+          if (!cur?.outAt || !cur.manual) continue;
+          cur.outAt = null;
+          changed++;
+        } else if (action === "late_rule") {
+          if (!cur?.onTime) continue;
+          cur.onTime = null;
+          changed++;
+        }
+      }
+      return changed;
+    };
 
     if (is("GET", "/clinic/admin/overview")) {
       const sessions = sortT(cohortSessions(s, cohortId).filter((x) => x.date === today)).map((x) => {
         const c = liveCounts(s, x);
-        return { ...wire(x), counts: { expected: c.expected, in: c.in, out: c.out, late: c.late, onLeave: c.onLeave } };
+        return { ...wire(x), tracking: trackingOf(x), counts: { expected: c.expected, in: c.in, out: c.out, late: c.late, onLeave: c.onLeave } };
       });
       return ok<W.ClinicAdminOverview>({ v: 1, cohorts: [C2, C1], cohortId, today, sessions, pendingLeave: s.leaves.filter((l) => l.status === "pending" && people.some((p) => p.id === l.userId)).length, logsDue: people.reduce((n, p) => n + visits(s, p.id).filter((v) => v.state === "due").length, 0), canWrite: who === "admin" });
     }
@@ -584,6 +637,74 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       const w = windowNow();
       const next = (w + 1) * 30_000;
       return ok<W.ClinicShowCode>({ sessionId: x.id, qr: qrText(s, x.id, w), code: code(s, x.id, w), window: w, validUntil: new Date(next).toISOString(), refreshInMs: next - now() });
+    }
+    if ((m = is("POST", "/clinic/admin/sessions/:id/tracking"))) {
+      const x = findS(m[0]!);
+      if (!x) return fail(404, "not_found", "That session is not here.");
+      const t = (s.tracking ??= {});
+      const cur = t[x.id];
+      if (body.action === "start") {
+        if (cur) cur.stoppedAt = null;
+        else if (x.cancelled || x.date !== today) return fail(409, "conflict", "You can start tracking on the day of the session.");
+        else t[x.id] = { startedAt: nowIso(), stoppedAt: null };
+      } else if (body.action === "stop" || body.action === "resume") {
+        if (!cur) return fail(409, "conflict", "Tracking has not started.");
+        cur.stoppedAt = body.action === "stop" ? (cur.stoppedAt ?? nowIso()) : null;
+      } else return fail(400, "bad_request", "Say start, stop or resume.");
+      return ok(live(x));
+    }
+    if ((m = is("POST", "/clinic/admin/sessions/:id/attendance/bulk"))) {
+      const x = findS(m[0]!);
+      if (!x) return fail(404, "not_found", "That session is not here.");
+      const ids = Array.isArray(body.userIds) ? (body.userIds as string[]) : [];
+      if (!ids.length || ids.some((id) => !studentOf(s, id))) return fail(400, "bad_request", "One of those students is not in this session's cohort.");
+      const changed = bulk(x, ids, String(body.action), typeof body.at === "string" ? body.at : null, typeof body.onTime === "boolean" ? body.onTime : undefined, typeof body.note === "string" && body.note.trim() ? body.note.trim() : null);
+      return ok<W.ClinicBulkMarkResult>({ changed, skipped: ids.length - changed, live: live(x) });
+    }
+    if ((m = is("POST", "/clinic/admin/sessions/:id/attendance/on-time"))) {
+      const x = findS(m[0]!);
+      if (!x) return fail(404, "not_found", "That session is not here.");
+      const rows = live(x).rows;
+      let changed = bulk(x, rows.filter((r) => r.inAt && !r.onTime).map((r) => r.userId), "on_time", null, undefined, null);
+      if (body.scope === "expected") changed += bulk(x, rows.filter((r) => !r.inAt && (r.status === "upcoming" || r.status === "absent")).map((r) => r.userId), "in", s.tracking?.[x.id]?.startedAt ?? iso(x.date, x.start), true, "Marked present by the admin");
+      return ok<W.ClinicBulkMarkResult>({ changed, skipped: 0, live: live(x) });
+    }
+    if ((m = is("POST", "/clinic/admin/sessions/:id/attendance/check-out-all"))) {
+      const x = findS(m[0]!);
+      if (!x) return fail(404, "not_found", "That session is not here.");
+      const rows = live(x).rows.filter((r) => r.inAt && !r.outAt);
+      const ids = rows.filter((r) => r.status !== "on_leave" && !r.earlyLeaveAt).map((r) => r.userId);
+      const at = typeof body.at === "string" ? body.at : x.date === today ? nowIso() : iso(x.date, x.end);
+      const changed = bulk(x, ids, "out", at, undefined, null);
+      return ok<W.ClinicBulkMarkResult>({ changed, skipped: rows.length - changed, live: live(x) });
+    }
+    if ((m = is("POST", "/clinic/admin/sessions/:id/attendance/full"))) {
+      const x = findS(m[0]!);
+      if (!x) return fail(404, "not_found", "That session is not here.");
+      if (x.cancelled || x.date > today || now() < Date.parse(iso(x.date, x.start))) return fail(409, "conflict", "This session has not started yet. Give full attendance once it has.");
+      const running = now() < Date.parse(iso(x.date, x.end));
+      const rows = live(x).rows.filter((r) => r.status !== "on_leave" && !r.earlyLeaveAt && (body.scope === "checked_in" ? !!r.inAt : r.status !== "not_required"));
+      const touched = new Set<string>();
+      for (const r of rows) {
+        const key = sk(x.id, r.userId);
+        const cur = s.scans[key];
+        s.scans[key] = { inAt: cur?.inAt ?? iso(x.date, x.start), outAt: cur?.outAt ?? (running ? null : iso(x.date, x.end)), manual: true, note: cur?.note ?? "Full attendance by the admin", onTime: cur?.onTime ?? { by: "admin", at: nowIso() } };
+        if (!cur?.outAt || !cur.onTime || !cur.inAt) touched.add(r.userId);
+      }
+      return ok<W.ClinicBulkMarkResult>({ changed: touched.size, skipped: 0, live: live(x), onTimeSaved: true, ...(running ? { outLater: true } : {}) });
+    }
+    if ((m = is("GET", "/clinic/admin/sessions/:id/attendance/csv"))) {
+      const x = findS(m[0]!);
+      if (!x) return fail(404, "not_found", "That session is not here.");
+      const rows = live(x).rows.map((r) => [x.title, x.date, r.name, r.roll, r.mark ?? r.status, r.inAt ?? "", r.outAt ?? "", r.late ? "Yes" : "No"].join(","));
+      return ok<W.ClinicAttendanceCsv>({ filename: `${x.date} ${x.title}.csv`, csv: ["Session,Date,Student,Roll,Status,In,Out,Late", ...rows].join("\n") });
+    }
+    if (is("GET", "/clinic/admin/attendance/sessions")) {
+      const from = query.from || addDays(today, -30);
+      const to = query.to || addDays(today, 7);
+      const q = (query.q ?? "").toLowerCase();
+      const rows = sortT(cohortSessions(s, cohortId).filter((x) => x.date >= from && x.date <= to && (!query.kind || x.kind === query.kind) && (!q || x.title.toLowerCase().includes(q)))).reverse();
+      return ok<W.ClinicSessionAttendanceList>({ v: 1, cohorts: [C2, C1], cohortId, from, to, sessions: rows.map((x) => ({ ...wire(x), tracking: trackingOf(x), counts: liveCounts(s, x) })) });
     }
     if ((m = is("GET", "/clinic/admin/sessions/:id/attendance"))) {
       const x = findS(m[0]!);

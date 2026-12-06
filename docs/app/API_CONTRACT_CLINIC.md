@@ -60,6 +60,13 @@ One step scan errors: 400 `bad_request` (code or token wrong, too old, already s
 | GET | `/clinic/admin/sessions/:id/code` | (call again when `refreshInMs` runs out) | `ClinicShowCode` | built |
 | GET | `/clinic/admin/sessions/:id/attendance` | | `ClinicLiveAttendance` | built |
 | POST | `/clinic/admin/sessions/:id/attendance` | `ClinicManualMarkBody` | `ClinicLiveAttendance` | built |
+| POST | `/clinic/admin/sessions/:id/tracking` | `ClinicTrackingBody` (`start`, `stop` check-in, `resume`); 409 `reason: "not_ready"` before the database step | `ClinicLiveAttendance` | built |
+| POST | `/clinic/admin/sessions/:id/attendance/bulk` | `ClinicBulkMarkBody` (many students: in, out, clear, on_time, late_rule; `at`, `onTime`) | `ClinicBulkMarkResult` | built |
+| POST | `/clinic/admin/sessions/:id/attendance/on-time` | `ClinicOnTimeAllBody` (`checked_in` or `expected`) | `ClinicBulkMarkResult` | built |
+| POST | `/clinic/admin/sessions/:id/attendance/check-out-all` | `ClinicCheckOutAllBody` (`at` default: planned end, or now while running); works before the database step | `ClinicBulkMarkResult` | built |
+| POST | `/clinic/admin/sessions/:id/attendance/full` | `ClinicOnTimeAllBody`; in at the planned start and out at the planned end where missing, on time; approved leave and early leave untouched; `onTimeSaved: false` before the database step | `ClinicBulkMarkResult` | built |
+| GET | `/clinic/admin/sessions/:id/attendance/csv` | | `ClinicAttendanceCsv` | built |
+| GET | `/clinic/admin/attendance/sessions` | `?cohort=&from=&to=&q=&kind=` (default: last 30 days and next 7) | `ClinicSessionAttendanceList` | built |
 | GET | `/clinic/admin/leave` | `?cohort=&status=pending\|approved\|rejected\|all` | `ClinicLeaveQueue` | built |
 | POST | `/clinic/admin/leave/:id` | `ClinicLeaveDecisionBody` | `ClinicLeaveRequest` | built |
 | GET | `/clinic/admin/allowances` | `?cohort=` | `ClinicAllowances` | built |
@@ -78,6 +85,17 @@ One step scan errors: 400 `bad_request` (code or token wrong, too old, already s
 | POST | `/clinic/admin/opd/remind` | `{ cohortId }` | `ClinicRemindResult` | built |
 | GET | `/clinic/admin/trackers` | `?cohort=` | `ClinicTrackers` | built |
 | GET | `/clinic/admin/students/:id` | `?cohort=` | `ClinicStudentDetail` | built |
+
+## Attendance tracking (src/lib/clinic/tracking.ts)
+
+After `supabase/migrations_pending/2026_12_06_attendance_tracking.sql`: a session takes no scans until
+the admin presses Start tracking (students are told "Attendance has not started yet. Wait for your
+teacher to start it."). Late = IN more than the cohort's `lateMinutes` after the Start press (the
+planned start when nobody pressed it). Stop ends IN; OUT stays open until 60 minutes after the end.
+An admin's "count as on time" on a row always wins. Before the SQL: the old 30/60 minute window and
+lateness from the planned start; `tracking.ready` is false and the Start and on-time actions answer
+409 `not_ready`. Every view (scan answer, live list, student's attendance, trackers, CSV) uses the one
+rule in `tracking.ts`.
 
 ## The OPD generator (src/lib/clinic/opd.ts, `generatePlan`)
 

@@ -3,6 +3,7 @@ import { QrCode } from "lucide-react";
 
 import { KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
 import { loadLiveAttendance, markAttendance } from "../../../../_clinic/bridge";
+import { bulkMark, checkOutAll, giveFullAttendance, loadAttendanceCsv, markAllOnTime, setTracking } from "../../../../_clinic/tracking-bridge";
 import { AdminPage, btn } from "../../../_v2/kit";
 import { LiveAttendance } from "../../_ui/live-attendance";
 import { clinicAdmin } from "../../_ui/page-bits";
@@ -24,14 +25,15 @@ export default async function SessionAttendancePage({ params, searchParams }: { 
       title={s ? s.title || KIND_LABEL[s.kind] : "Attendance"}
       lead={s ? `${dayLong(s.date)}, ${timeRange(s.start, s.end)}${s.place ? `, ${s.place}` : ""}` : undefined}
       actions={
-        s && s.status !== "cancelled" && res.ok && res.data.open ? (
+        // Once tracking is ready, Show code sits with Start tracking below.
+        s && s.status !== "cancelled" && res.ok && res.data.open && !res.data.tracking?.ready ? (
           <Link href={`/admin/clinic/session/${id}/code${q}`} className={btn.primary}>
             <QrCode aria-hidden /> Show code
           </Link>
         ) : null
       }
     >
-      {res.ok ? <LiveAttendance first={res} sessionId={id} load={loadLiveAttendance} mark={markAttendance} canWrite={canWrite} /> : <ClinicLoadError res={res} what="this session" href={`/admin/clinic/session/${id}${q}`} />}
+      {res.ok ? <LiveAttendance first={res} sessionId={id} load={loadLiveAttendance} mark={markAttendance} canWrite={canWrite} tools={{ track: setTracking, bulk: bulkMark, onTimeAll: markAllOnTime, csv: loadAttendanceCsv, checkOutAll, full: giveFullAttendance }} codeHref={`/admin/clinic/session/${id}/code${q}`} /> : <ClinicLoadError res={res} what="this session" href={`/admin/clinic/session/${id}${q}`} />}
     </AdminPage>
   );
 }
