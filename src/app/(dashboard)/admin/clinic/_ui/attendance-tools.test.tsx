@@ -89,6 +89,18 @@ describe("attendance tools", () => {
     expect(await screen.findByText(/On time starts once the database update is run/)).toBeTruthy();
   });
 
+  it("Remove check-out for the students picked", async () => {
+    const { tools } = setup();
+    fireEvent.click(screen.getAllByRole("checkbox", { name: "Pick Asha" })[0]!);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove check-out" })));
+    expect(tools.bulk).toHaveBeenCalledWith("s", { userIds: ["1"], action: "clear_out" });
+  });
+
+  it("uses the server's counts when it sends them", () => {
+    setup(live({ endCounts: { checkOut: 7, checkedIn: 8, expected: 9 } }));
+    expect(screen.getByRole("button", { name: "Check everyone out (7)" })).toBeTruthy();
+  });
+
   it("clinic time to a moment", () => {
     expect(clinicMoment("2026-11-16", "08:50")).toBe("2026-11-16T03:20:00.000Z");
   });

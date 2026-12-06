@@ -491,6 +491,11 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
         .sort((a, b) => a.name.localeCompare(b.name)),
       counts: liveCounts(s, x),
       tracking: trackingOf(x),
+      endCounts: (() => {
+        const rows = expected(s, x).map((p) => ({ id: p.id, my: myOf(s, x, p.id) }));
+        const free = rows.filter((r) => r.my.status !== "on_leave" && !r.my.earlyLeaveAt);
+        return { checkOut: free.filter((r) => r.my.inAt && !r.my.outAt).length, checkedIn: free.filter((r) => r.my.inAt).length, expected: free.filter((r) => r.my.status !== "not_required" && r.my.status !== "cancelled").length };
+      })(),
     });
     const trackingOf = (x: Sess): W.ClinicTracking => {
       const t = s.tracking?.[x.id];
@@ -523,6 +528,10 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
         } else if (action === "on_time") {
           if (!cur?.inAt) continue;
           cur.onTime = { by: "admin", at: nowIso() };
+          changed++;
+        } else if (action === "clear_out") {
+          if (!cur?.outAt || !cur.manual) continue;
+          cur.outAt = null;
           changed++;
         } else if (action === "late_rule") {
           if (!cur?.onTime) continue;
@@ -672,15 +681,17 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
     if ((m = is("POST", "/clinic/admin/sessions/:id/attendance/full"))) {
       const x = findS(m[0]!);
       if (!x) return fail(404, "not_found", "That session is not here.");
+      if (x.cancelled || x.date > today || now() < Date.parse(iso(x.date, x.start))) return fail(409, "conflict", "This session has not started yet. Give full attendance once it has.");
+      const running = now() < Date.parse(iso(x.date, x.end));
       const rows = live(x).rows.filter((r) => r.status !== "on_leave" && !r.earlyLeaveAt && (body.scope === "checked_in" ? !!r.inAt : r.status !== "not_required"));
       const touched = new Set<string>();
       for (const r of rows) {
         const key = sk(x.id, r.userId);
         const cur = s.scans[key];
-        s.scans[key] = { inAt: cur?.inAt ?? iso(x.date, x.start), outAt: cur?.outAt ?? iso(x.date, x.end), manual: true, note: cur?.note ?? "Full attendance by the admin", onTime: cur?.onTime ?? { by: "admin", at: nowIso() } };
+        s.scans[key] = { inAt: cur?.inAt ?? iso(x.date, x.start), outAt: cur?.outAt ?? (running ? null : iso(x.date, x.end)), manual: true, note: cur?.note ?? "Full attendance by the admin", onTime: cur?.onTime ?? { by: "admin", at: nowIso() } };
         if (!cur?.outAt || !cur.onTime || !cur.inAt) touched.add(r.userId);
       }
-      return ok<W.ClinicBulkMarkResult>({ changed: touched.size, skipped: 0, live: live(x), onTimeSaved: true });
+      return ok<W.ClinicBulkMarkResult>({ changed: touched.size, skipped: 0, live: live(x), onTimeSaved: true, ...(running ? { outLater: true } : {}) });
     }
     if ((m = is("GET", "/clinic/admin/sessions/:id/attendance/csv"))) {
       const x = findS(m[0]!);

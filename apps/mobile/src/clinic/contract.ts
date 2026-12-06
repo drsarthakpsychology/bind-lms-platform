@@ -200,9 +200,18 @@ export type RosterRow = {
   onTimeBy?: string | null;
   onTimeAt?: string | null;
 };
-export type AdminSessionDetail = { session: AdminSession; roster: RosterRow[]; /** Scanning is open now. */ open: boolean; lateMinutes: number; tracking: Tracking | null };
+export type AdminSessionDetail = {
+  session: AdminSession;
+  roster: RosterRow[];
+  /** Scanning is open now. */
+  open: boolean;
+  lateMinutes: number;
+  tracking: Tracking | null;
+  /** The server's counts for Check everyone out and Give full attendance (null from an older server). */
+  endCounts: { checkOut: number; checkedIn: number; expected: number } | null;
+};
 /** One action for the students picked (the server's ClinicBulkMarkBody). */
-export type BulkAction = "in" | "out" | "clear" | "on_time" | "late_rule";
+export type BulkAction = "in" | "out" | "clear" | "clear_out" | "on_time" | "late_rule";
 /** Attendance by session: each by its own title, newest first. */
 export type SessionListItem = AdminSession;
 export type SessionList = { from: string; to: string; sessions: SessionListItem[] };

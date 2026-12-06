@@ -1660,6 +1660,8 @@ export type ClinicLiveAttendance = {
   rows: ClinicAttendanceRow[];
   counts: { expected: number; in: number; out: number; late: number; onLeave: number; missing: number };
   tracking?: ClinicTracking;
+  /** How many students Check everyone out and Give full attendance would act on now. */
+  endCounts?: { checkOut: number; checkedIn: number; expected: number };
 };
 /** POST /clinic/admin/sessions/:id/attendance: mark by hand. `at` defaults to now (or session start for "in" after it ended). */
 export type ClinicManualMarkBody = { userId: string; direction: ClinicDirection | "clear"; at?: string; note?: string };
@@ -1774,13 +1776,14 @@ export type ClinicTrackingBody = { action: "start" | "stop" | "resume" };
 /**
  * POST /clinic/admin/sessions/:id/attendance/bulk: one action for the students picked.
  * in/out: mark by hand at `at` (default now); onTime true counts IN as on time, false uses the late rule.
- * on_time / late_rule: change only how IN counts. clear: remove the marks.
+ * on_time / late_rule: change only how IN counts. clear: remove the marks. clear_out: remove only a check-out added by hand.
  */
-export type ClinicBulkMarkBody = { userIds: string[]; action: "in" | "out" | "clear" | "on_time" | "late_rule"; at?: string; note?: string; onTime?: boolean };
+export type ClinicBulkMarkBody = { userIds: string[]; action: "in" | "out" | "clear" | "clear_out" | "on_time" | "late_rule"; at?: string; note?: string; onTime?: boolean };
 /** POST /clinic/admin/sessions/:id/attendance/on-time: everyone who checked in, or everyone expected, present and on time. */
 export type ClinicOnTimeAllBody = { scope: "checked_in" | "expected"; note?: string };
 /** `onTimeSaved` (give full attendance only): false before the database step, when the times were filled but "on time" could not be saved yet. */
-export type ClinicBulkMarkResult = { changed: number; skipped: number; live: ClinicLiveAttendance; onTimeSaved?: boolean };
+/** `outLater` (give full attendance only): the session is still running, so no check-outs were written. */
+export type ClinicBulkMarkResult = { changed: number; skipped: number; live: ClinicLiveAttendance; onTimeSaved?: boolean; outLater?: boolean };
 /** POST /clinic/admin/sessions/:id/attendance/check-out-all: everyone checked in with no check-out, out at `at` (default the planned end, or now while running). */
 export type ClinicCheckOutAllBody = { at?: string; note?: string };
 /** POST /clinic/admin/sessions/:id/attendance/full: in at the planned start and out at the planned end where missing, counted on time. Body: ClinicOnTimeAllBody. */

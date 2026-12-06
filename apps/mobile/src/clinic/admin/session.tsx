@@ -9,7 +9,7 @@ import { Button, Field, RowsSkeleton, Sheet, T } from "@/ds";
 import { Screen, Locked, Panel, Tiles } from "@/admin/ui";
 import { StaggerList } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
-import { BulkTimeSheet, clinicMoment, endCounts, EndSheet, OnTimeSheet, PickedBar, ShareCsv, TrackingPanel, useOnce } from "./tracking";
+import { BulkTimeSheet, clinicMoment, endCounts, EndSheet, OnTimeSheet, PickedBar, sessionPhase, ShareCsv, TrackingPanel, useOnce } from "./tracking";
 import { adminClinicCalls, useSessionDetail } from "../api";
 import { ClinicLoaded } from "./kit";
 import type { AdminSessionDetail, MarkState, RosterRow } from "../contract";
@@ -198,8 +198,8 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
             testID="session-pick"
           />
         ) : null}
-        {canWrite && s.status !== "cancelled" ? <SmallButton label={`Check everyone out (${endCounts(d).out})`} onPress={() => setEnd("out")} testID="session-checkout-all" /> : null}
-        {canWrite && s.status !== "cancelled" ? <SmallButton label="Give full attendance" onPress={() => setEnd("full")} testID="session-full" /> : null}
+        {canWrite && s.status !== "cancelled" ? <SmallButton label={endCounts(d) ? `Check everyone out (${endCounts(d)!.out})` : "Check everyone out"} onPress={() => setEnd("out")} testID="session-checkout-all" /> : null}
+        {canWrite && s.status !== "cancelled" && sessionPhase(d) !== "before" ? <SmallButton label="Give full attendance" onPress={() => setEnd("full")} testID="session-full" /> : null}
         <ShareCsv sessionId={s.id} />
       </View>
       {picking ? (

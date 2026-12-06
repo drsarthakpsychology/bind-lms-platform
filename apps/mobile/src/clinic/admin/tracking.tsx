@@ -19,18 +19,24 @@ import { clockOf, parseClock } from "../logic";
  * once, and a second tap while it works does nothing.
  */
 
-/** One press at a time, even two taps in the same frame. */
-export function useOnce() {
-  const lock = React.useRef(false);
-  return React.useCallback(async <T,>(fn: () => Promise<T>): Promise<T | undefined> => {
-    if (lock.current) return undefined;
-    lock.current = true;
+/** A gate that lets one call run at a time; a call while one runs does nothing. */
+export function makeOnce() {
+  let lock = false;
+  return async <T,>(fn: () => Promise<T>): Promise<T | undefined> => {
+    if (lock) return undefined;
+    lock = true;
     try {
       return await fn();
     } finally {
-      lock.current = false;
+      lock = false;
     }
-  }, []);
+  };
+}
+
+/** One press at a time, even two taps in the same frame. */
+export function useOnce() {
+  const [once] = React.useState(makeOnce);
+  return once;
 }
 
 /** "08:50" typed on a session's day, as an ISO moment in India time. */
@@ -167,6 +173,7 @@ export function PickedBar({ ids, d, onClear, onTime }: { ids: string[]; d: Admin
       <SmallButton label="Check out" onPress={() => onTime("out")} testID="picked-out" />
       {ready ? <SmallButton label="On time" busy={busy === "on_time"} onPress={() => void go("on_time")} testID="picked-ontime" /> : null}
       {ready ? <SmallButton label="Use late rule" busy={busy === "late_rule"} onPress={() => void go("late_rule")} testID="picked-late" /> : null}
+      <SmallButton label="Remove check-out" busy={busy === "clear_out"} onPress={() => void go("clear_out")} testID="picked-clear-out" />
       <SmallButton label="Clear" danger busy={busy === "clear"} onPress={() => setSureClear(true)} testID="picked-clear" />
     </ActionBar>
     </>
@@ -175,10 +182,16 @@ export function PickedBar({ ids, d, onClear, onTime }: { ids: string[]; d: Admin
 
 const students = (n: number) => `${n} ${n === 1 ? "student" : "students"}`;
 
-/** Who the end-of-session presses act on (the server decides; these are for the counts shown). */
-export function endCounts(d: AdminSessionDetail) {
-  const free = d.roster.filter((r) => r.state !== "leave" && !r.leaveAt);
-  return { out: free.filter((r) => r.inAt && !r.outAt).length, came: free.filter((r) => r.inAt).length, all: free.length };
+/** The server's counts for the end-of-session presses; null from an older server (then no number is shown). */
+export function endCounts(d: AdminSessionDetail): { out: number; came: number; all: number } | null {
+  return d.endCounts ? { out: d.endCounts.checkOut, came: d.endCounts.checkedIn, all: d.endCounts.expected } : null;
+}
+
+/** Where the session is now: not started, running, or over (India time). */
+export function sessionPhase(d: Pick<AdminSessionDetail, "session">, now = Date.now()): "before" | "running" | "over" {
+  const start = Date.parse(clinicMoment(d.session.date, d.session.start) ?? "");
+  const end = Date.parse(clinicMoment(d.session.date, d.session.end) ?? "");
+  return now < start ? "before" : now < end ? "running" : "over";
 }
 
 /** Check everyone out, or Give full attendance: asks first, naming how many students. */
@@ -189,8 +202,11 @@ export function EndSheet({ kind, d, onClose }: { kind: "out" | "full" | null; d:
   const { run, busy } = useAdminAction();
   const once = useOnce();
   const n = endCounts(d);
-  const count = kind === "out" ? n.out : scope === "checked_in" ? n.came : n.all;
-  const line = (x: { changed: number; skipped: number; onTimeSaved: boolean }) => `Done for ${students(x.changed)}${x.skipped ? `, ${x.skipped} left as they were` : ""}${x.onTimeSaved ? "" : ". On time starts once the database update is run"}`;
+  const count = n ? (kind === "out" ? n.out : scope === "checked_in" ? n.came : n.all) : null;
+  const running = sessionPhase(d) === "running";
+  const who = count === null ? (kind === "out" ? "Everyone checked in" : scope === "checked_in" ? "Everyone who checked in" : "Everyone expected") : students(count);
+  const line = (x: { changed: number; skipped: number; onTimeSaved: boolean; outLater: boolean }) =>
+    `Done for ${students(x.changed)}${x.skipped ? `, ${x.skipped} left as they were` : ""}${x.outLater ? ". Check-outs are left for the end" : ""}${x.onTimeSaved ? "" : ". On time starts once the database update is run"}`;
   const save = () =>
     void once(async () => {
       if (!kind) return;
@@ -210,14 +226,24 @@ export function EndSheet({ kind, d, onClose }: { kind: "out" | "full" | null; d:
           <Field label="Check-out time" hint="Leave empty for the planned end (or now, if it is still on)" value={time} onChangeText={setTime} error={error} maxLength={8} placeholder="9:55 am" testID="end-time" />
         ) : (
           <View accessibilityRole="radiogroup">
-            <OptionRow label={`Everyone who checked in (${n.came})`} on={scope === "checked_in"} onPress={() => setScope("checked_in")} testID="end-checked-in" />
-            <OptionRow label={`Everyone expected (${n.all})`} meta="Also those who did not scan" on={scope === "expected"} onPress={() => setScope("expected")} testID="end-expected" />
+            <OptionRow label={n ? `Everyone who checked in (${n.came})` : "Everyone who checked in"} on={scope === "checked_in"} onPress={() => setScope("checked_in")} testID="end-checked-in" />
+            <OptionRow label={n ? `Everyone expected (${n.all})` : "Everyone expected"} meta="Also those who did not scan" on={scope === "expected"} onPress={() => setScope("expected")} testID="end-expected" />
           </View>
         )}
         <T v="small" tone="muted">
-          {kind === "out" ? `${students(count)} get a check-out by hand.` : `${students(count)} get a check-in at the start and a check-out at the end where missing, counted on time. Students on leave are left as they are.`}
+          {kind === "out"
+            ? `${who} with no check-out get one by hand.`
+            : running
+              ? `${who} get a check-in at the start where missing, counted on time. Check-outs are left for the end of the session. Students on leave are left as they are.`
+              : `${who} get a check-in at the start and a check-out at the end where missing, counted on time. Students on leave are left as they are.`}
         </T>
-        <Button label={kind === "out" ? `Check out ${students(count)}` : `Give full attendance to ${students(count)}`} busy={busy === "end"} disabled={!!busy || !count} onPress={save} testID="end-go" />
+        <Button
+          label={kind === "out" ? (count === null ? "Check everyone out" : `Check out ${students(count)}`) : count === null ? "Give full attendance" : `Give full attendance to ${students(count)}`}
+          busy={busy === "end"}
+          disabled={!!busy || count === 0}
+          onPress={save}
+          testID="end-go"
+        />
       </View>
     </Sheet>
   );

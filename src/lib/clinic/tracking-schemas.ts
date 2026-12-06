@@ -7,7 +7,7 @@ const note = z.string().trim().max(300);
 export const trackingSchema = z.object({ action: z.enum(["start", "stop", "resume"]) });
 export const bulkMarkSchema = z.object({
   userIds: z.array(uuid).min(1).max(2000),
-  action: z.enum(["in", "out", "clear", "on_time", "late_rule"]),
+  action: z.enum(["in", "out", "clear", "clear_out", "on_time", "late_rule"]),
   at: z.string().datetime({ offset: true }).optional(),
   note: note.optional(),
   onTime: z.boolean().optional(),

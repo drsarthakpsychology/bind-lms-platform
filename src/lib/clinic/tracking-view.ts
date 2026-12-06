@@ -43,6 +43,11 @@ export function fullTargets<R extends Live>(rows: readonly R[], scope: "checked_
   return rows.filter((r) => !untouchable(r) && (scope === "checked_in" ? Boolean(r.inAt) : r.status !== "not_required" && r.status !== "cancelled"));
 }
 
+/** The counts the end-of-session presses act on (so every screen shows the server's numbers). */
+export function endCounts<R extends Live>(rows: readonly R[]): { checkOut: number; checkedIn: number; expected: number } {
+  return { checkOut: checkOutTargets(rows).length, checkedIn: fullTargets(rows, "checked_in").length, expected: fullTargets(rows, "expected").length };
+}
+
 /* ----------------------------------------------------------------- CSV */
 
 const cell = (v: string | number | null | undefined): string => {

@@ -333,6 +333,48 @@ describe("end of session: check everyone out, give full attendance", () => {
     expect(row({ data: r.data.live }, PEER).inAt).toBeNull();
   });
 
+  it("give full attendance is refused before the start and on a future day; while running it writes no check-out", async () => {
+    at(ist("07:00"));
+    const early = await full(T.admin, "expected");
+    expect(early.status).toBe(409);
+    expect(early.error!.message).toBe("This session has not started yet. Give full attendance once it has.");
+    const tomorrow = "5e5e5e5e-0000-4000-8000-000000000009";
+    G.db.tables.clinic_sessions!.push({ ...G.db.tables.clinic_sessions!.find((x) => x.id === CLASS)!, id: tomorrow, date: "2026-11-17" });
+    expect((await full(T.admin, "expected", tomorrow)).status).toBe(409);
+    at(ist("08:00"));
+    await track("start");
+    at(ist("09:00"));
+    const r = await full(T.admin, "expected");
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ changed: 3, outLater: true });
+    for (const u of [STUDENT_ID, PEER, THIRD]) expect(row({ data: r.data.live }, u)).toMatchObject({ inAt: start, outAt: null, onTime: true });
+    expect(G.db.tables.clinic_attendance!.every((x) => !x.out_at)).toBe(true);
+  });
+
+  it("the live answer carries the counts the presses act on", async () => {
+    G.db.tables.clinic_leave_requests!.push(leaveFor(THIRD, CLASS));
+    at(ist("08:00"));
+    await track("start");
+    await scanIn(T.student);
+    expect((await live()).data.endCounts).toEqual({ checkOut: 1, checkedIn: 1, expected: 2 });
+  });
+
+  it("Remove check-out: only a check-out added by hand, the scan in stays", async () => {
+    at(ist("08:00"));
+    await track("start");
+    await scanIn(T.student);
+    await scanIn(T.peer);
+    at(ist("09:00"));
+    const out = await post(identifyRoute, "/clinic/scan/identify", T.peer, { token: qr(CLASS) });
+    await post(confirmRoute, "/clinic/scan/confirm", T.peer, { ticket: out.data.ticket, direction: "out", attemptId: "attempt-peer-out" });
+    await coa(T.admin);
+    const r = await post(bulkRoute, `/clinic/admin/sessions/${CLASS}/attendance/bulk`, T.admin, { userIds: [STUDENT_ID, PEER], action: "clear_out" }, CLASS);
+    expect(r.data).toMatchObject({ changed: 1, skipped: 1 });
+    expect(row({ data: r.data.live }, STUDENT_ID)).toMatchObject({ inAt: start, outAt: null });
+    expect(row({ data: r.data.live }, PEER).outAt).toBe(new Date(ist("09:00")).toISOString());
+    for (const t of [T.student, T.view]) expect((await post(bulkRoute, `/clinic/admin/sessions/${CLASS}/attendance/bulk`, t, { userIds: [STUDENT_ID], action: "clear_out" }, CLASS)).status).toBe(403);
+  });
+
   it("before the database step: check everyone out works; full attendance fills the times and says on time is not saved", async () => {
     await scanIn(T.student, OLD);
     at(ist("11:00"));

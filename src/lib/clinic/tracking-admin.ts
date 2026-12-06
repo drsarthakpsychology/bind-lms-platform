@@ -158,6 +158,11 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
         if (!e?.in_at) return false;
         wrote(await db.from("clinic_attendance").update({ ...onTimePatch(true), ...(note ? { note } : {}), updated_at: stamp }).eq("id", e.id), null);
         return true;
+      case "clear_out":
+        // Only a check-out added by hand; the student's own scan in stays.
+        if (!e?.out_at || e.out_method !== "manual") return false;
+        wrote(await db.from("clinic_attendance").update({ out_at: null, out_method: null, marked_by: actor, updated_at: stamp }).eq("id", e.id), null);
+        return true;
       case "late_rule":
         if (!e?.on_time) return false;
         wrote(await db.from("clinic_attendance").update({ ...onTimePatch(false), updated_at: stamp }).eq("id", e.id), null);
@@ -266,6 +271,9 @@ export async function checkOutAll(db: Db, sessionId: string, body: ClinicCheckOu
 export async function giveFullAttendance(db: Db, sessionId: string, body: ClinicOnTimeAllBody, actor: string, now: number): Promise<ClinicBulkMarkResult> {
   const row = await sessionRow(db, sessionId);
   const ready = trackingOf(row).ready;
+  const s0 = toSession(row);
+  if (s0.status === "cancelled") throw new ApiFail("conflict", "This session was cancelled.");
+  if (s0.date > todayOf(now) || now < sessionTimes(s0).startsAt) throw new ApiFail("conflict", "This session has not started yet. Give full attendance once it has.");
   const live = await liveAttendance(db, sessionId, now);
   const targets = fullTargets(live.rows, body.scope);
   const left = (body.scope === "checked_in" ? live.rows.filter((r) => r.inAt) : live.rows.filter((r) => r.status !== "not_required" && r.status !== "cancelled")).length - targets.length;
@@ -278,7 +286,9 @@ export async function giveFullAttendance(db: Db, sessionId: string, body: Clinic
   if (noIn.length) add(await markMany(db, row, { userIds: noIn, action: "in", at: new Date(t.startsAt).toISOString(), ...(ready ? { onTime: true } : {}), note: note ?? "Full attendance by the admin" }, actor, now));
   const late = targets.filter((r) => r.inAt && !r.onTime).map((r) => r.userId);
   if (ready && late.length) add(await markMany(db, row, { userIds: late, action: "on_time" }, actor, now));
-  const noOut = targets.filter((r) => !r.outAt).map((r) => r.userId);
+  // Still running: no check-out in the future. They are left for the end (Check everyone out then).
+  const running = now < t.endsAt;
+  const noOut = running ? [] : targets.filter((r) => !r.outAt).map((r) => r.userId);
   if (noOut.length) add(await markMany(db, row, { userIds: noOut, action: "out", at: new Date(t.endsAt).toISOString(), ...(note ? { note } : {}) }, actor, now));
-  return { changed: changed.size, skipped: left + targets.length - changed.size, live: await liveAttendance(db, sessionId, now), onTimeSaved: ready };
+  return { changed: changed.size, skipped: left + targets.length - changed.size, live: await liveAttendance(db, sessionId, now), onTimeSaved: ready, ...(running ? { outLater: true } : {}) };
 }

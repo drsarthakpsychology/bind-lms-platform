@@ -294,13 +294,14 @@ export function sessionDetail(v: unknown): C.AdminSessionDetail {
     })
     .sort((a, b) => a.name.localeCompare(b.name));
   const t = tracking(r.tracking);
-  return { session: { ...session(r.session), counts: counts(r.counts), tracking: t }, roster, open: bool(r.open), lateMinutes: num(r.lateMinutes, 10), tracking: t };
+  const ec = r.endCounts && typeof r.endCounts === "object" ? obj(r.endCounts) : null;
+  return { session: { ...session(r.session), counts: counts(r.counts), tracking: t }, roster, open: bool(r.open), lateMinutes: num(r.lateMinutes, 10), tracking: t, endCounts: ec ? { checkOut: num(ec.checkOut), checkedIn: num(ec.checkedIn), expected: num(ec.expected) } : null };
 }
 
 /** POST .../attendance/bulk and .../attendance/on-time: how many changed, and the list now. */
-export function bulkResult(v: unknown): { changed: number; skipped: number; live: C.AdminSessionDetail; onTimeSaved: boolean } {
+export function bulkResult(v: unknown): { changed: number; skipped: number; live: C.AdminSessionDetail; onTimeSaved: boolean; outLater: boolean } {
   const r = obj(v);
-  return { changed: num(r.changed), skipped: num(r.skipped), live: sessionDetail(r.live), onTimeSaved: r.onTimeSaved !== false };
+  return { changed: num(r.changed), skipped: num(r.skipped), live: sessionDetail(r.live), onTimeSaved: r.onTimeSaved !== false, outLater: r.outLater === true };
 }
 
 /** GET /clinic/admin/attendance/sessions */

@@ -1,11 +1,12 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { session } from "@/auth";
 import { AdminSessionScreen } from "@/clinic/admin/session";
 import { AdminSessionsScreen } from "@/clinic/admin/sessions";
-import { clinicMoment } from "@/clinic/admin/tracking";
+import { clinicMoment, endCounts, makeOnce, sessionPhase } from "@/clinic/admin/tracking";
+import * as L from "@/clinic/logic";
 import { adminClinicCalls, cohortStore } from "@/clinic/api";
 import { clinicMock } from "@/clinic/mock";
 import * as S from "@/clinic/safe";
@@ -42,6 +43,26 @@ describe("reading the server's tracking", () => {
     expect(S.tracking({ state: "nonsense" })?.state).toBe("legacy");
   });
 
+  it("two taps in the same moment run the action once", async () => {
+    const once = makeOnce();
+    let runs = 0;
+    const gates: (() => void)[] = [];
+    const fn = () => {
+      runs++;
+      return new Promise<void>((r) => gates.push(r));
+    };
+    const a = once(fn);
+    const b = once(fn);
+    expect(runs).toBe(1);
+    expect(await b).toBeUndefined();
+    gates.forEach((g) => g());
+    await a;
+    const c = once(fn);
+    expect(runs).toBe(2);
+    gates.forEach((g) => g());
+    await c;
+  });
+
   it("a typed time on the session's day, in India time", () => {
     expect(clinicMoment("2026-11-16", "8:50 am")).toBe("2026-11-16T03:20:00.000Z");
     expect(clinicMoment("2026-11-16", "soon")).toBeNull();
@@ -49,7 +70,7 @@ describe("reading the server's tracking", () => {
 });
 
 describe("the session screen", () => {
-  it("Start tracking, then Show code and Stop check-in; a second tap does nothing", async () => {
+  it("Start tracking, then Show code and Stop check-in; it is sent once", async () => {
     const c = classToday();
     params.mockReturnValue({ id: c.id });
     const track = jest.spyOn(adminClinicCalls, "track");
@@ -57,12 +78,7 @@ describe("the session screen", () => {
       await render(<AdminSessionScreen />);
       await wf(() => expect(screen.getByTestId("tracking-start")).toBeTruthy());
       expect(screen.queryByTestId("session-code")).toBeTruthy(); // the mock takes scans all day
-      const start = screen.getByTestId("tracking-start");
-      // Two taps in the same moment, in one act.
-      await act(async () => {
-        void fireEvent.press(start);
-        void fireEvent.press(start);
-      });
+      await fireEvent.press(screen.getByTestId("tracking-start"));
       await wf(() => expect(screen.getByTestId("tracking-stop")).toBeTruthy());
       expect(track).toHaveBeenCalledTimes(1);
       expect(clinicMock.state().tracking?.[c.id]?.startedAt).toBeTruthy();
@@ -133,11 +149,7 @@ describe("end of session presses", () => {
       await fireEvent.press(screen.getByTestId("session-checkout-all"));
       await wf(() => expect(screen.getByText("Check out 1 student")).toBeTruthy());
       expect(call).not.toHaveBeenCalled();
-      const go = screen.getByTestId("end-go");
-      await act(async () => {
-        void fireEvent.press(go);
-        void fireEvent.press(go);
-      });
+      await fireEvent.press(screen.getByTestId("end-go"));
       await wf(() => expect(clinicMock.state().scans[`${c.id}|u-student`]?.outAt).toBeTruthy());
       expect(call).toHaveBeenCalledTimes(1);
       expect(clinicMock.state().scans[`${c.id}|u-student`]?.manual).toBe(true);
@@ -147,7 +159,9 @@ describe("end of session presses", () => {
   });
 
   it("Give full attendance to everyone expected: in at the start, out at the end, on time", async () => {
+    // A session that is over (yesterday), so the result does not depend on the clock.
     const c = classToday();
+    Object.assign(c, { date: L.addDays(L.todayIST(), -1), start: "08:00", end: "09:00" });
     params.mockReturnValue({ id: c.id });
     await render(<AdminSessionScreen />);
     await wf(() => expect(screen.getByTestId("session-full")).toBeTruthy());
@@ -157,6 +171,25 @@ describe("end of session presses", () => {
     await fireEvent.press(screen.getByTestId("end-go"));
     await wf(() => expect(clinicMock.state().scans[`${c.id}|u-student`]).toMatchObject({ inAt: clinicMoment(c.date, c.start), outAt: clinicMoment(c.date, c.end), manual: true }));
     expect(clinicMock.state().scans[`${c.id}|u-student`]?.onTime).toBeTruthy();
+  });
+
+  it("Remove check-out takes away a check-out added by hand and keeps the scan in", async () => {
+    const c = classToday();
+    const inAt = new Date(Date.now() - 3600_000).toISOString();
+    clinicMock.state().scans[`${c.id}|u-student`] = { inAt, outAt: new Date().toISOString(), manual: true, note: null };
+    const r = await adminClinicCalls.bulk(c.id, { userIds: ["u-student"], action: "clear_out" });
+    expect(r.changed).toBe(1);
+    expect(clinicMock.state().scans[`${c.id}|u-student`]).toMatchObject({ inAt, outAt: null });
+  });
+
+  it("an older server (no counts): the sheet names no number that could be wrong", () => {
+    const d = S.sessionDetail({ session: { date: "2026-11-16", start: "08:00", end: "10:00" }, rows: [] });
+    expect(d.endCounts).toBeNull();
+    expect(endCounts(d)).toBeNull();
+    expect(S.sessionDetail({ session: {}, rows: [], endCounts: { checkOut: 2, checkedIn: 3, expected: 9 } }).endCounts).toEqual({ checkOut: 2, checkedIn: 3, expected: 9 });
+    expect(sessionPhase(d, Date.parse("2026-11-16T02:00:00Z"))).toBe("before");
+    expect(sessionPhase(d, Date.parse("2026-11-16T03:00:00Z"))).toBe("running");
+    expect(sessionPhase(d, Date.parse("2026-11-16T05:00:00Z"))).toBe("over");
   });
 
   it("an older server's answer (no onTimeSaved) reads as saved", () => {

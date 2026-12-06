@@ -63,7 +63,7 @@ import { teamsActive, teamsAfterBatchChange } from "./teams";
 import { addDays, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
 import { batchOfKind, bySchedule, expandTimetable, toSession, toSlot } from "./timetable";
 import { PRESS_START_MESSAGE, scanGate, trackingOf } from "./tracking";
-import { onTimeOf, trackingWire } from "./tracking-view";
+import { endCounts, onTimeOf, trackingWire } from "./tracking-view";
 import type { AllowanceLogRow, AssignmentRow, AttendanceRow, LeaveRow, SecretRow, SessionRow, SlotRow } from "./types";
 
 /**
@@ -376,7 +376,7 @@ export async function liveAttendance(db: Db, sessionId: string, now: number): Pr
   // "Counted on time by": the admin's name, not an id.
   const by = await namesOf(db, rows.map((r) => r.onTimeBy).filter((x): x is string => Boolean(x)));
   for (const r of rows) if (r.onTimeBy) r.onTimeBy = by.get(r.onTimeBy)?.name ?? "Admin";
-  return { v: 1, session: toSession(row), open: isOpen(toSession(row), now, trackingOf(row)), lateMinutes: b.settings.late_minutes, rows, counts, tracking: trackingWire(row, now, b.settings.late_minutes) };
+  return { v: 1, session: toSession(row), open: isOpen(toSession(row), now, trackingOf(row)), lateMinutes: b.settings.late_minutes, rows, counts, tracking: trackingWire(row, now, b.settings.late_minutes), endCounts: endCounts(rows) };
 }
 
 export async function manualMark(db: Db, sessionId: string, body: ClinicManualMarkBody, actor: string, now: number): Promise<ClinicLiveAttendance> {

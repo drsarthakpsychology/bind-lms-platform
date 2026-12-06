@@ -197,6 +197,9 @@ export function BulkBar({ d, sessionId, picked, api, onDone }: { d: ClinicLiveAt
         <button type="button" disabled={busy !== null} onClick={() => go("out")} className={btn.quiet}>
           {label("out", "Check out")}
         </button>
+        <button type="button" disabled={busy !== null} onClick={() => go("clear_out")} className={btn.quiet}>
+          {label("clear_out", "Remove check-out")}
+        </button>
         {ready ? (
           <>
             <button type="button" disabled={busy !== null} onClick={() => go("on_time")} className={btn.quiet}>
@@ -299,16 +302,27 @@ export function EndOfSession({ d, sessionId, api, onLive }: { d: ClinicLiveAtten
   const [ask, setAsk] = React.useState<"out" | "checked_in" | "expected" | null>(null);
   const [time, setTime] = React.useState("");
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+  // The time now, to the minute: enough to word the choice (before, during or after the session).
+  const [nowMs, setNowMs] = React.useState(() => Date.now());
+  React.useEffect(() => {
+    const t = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(t);
+  }, []);
   if (!api.checkOutAll || !api.full || d.session.status === "cancelled") return null;
-  const out = checkOutTargets(d.rows).length;
-  const came = fullTargets(d.rows, "checked_in").length;
-  const all = fullTargets(d.rows, "expected").length;
+  const out = d.endCounts?.checkOut ?? checkOutTargets(d.rows).length;
+  const came = d.endCounts?.checkedIn ?? fullTargets(d.rows, "checked_in").length;
+  const all = d.endCounts?.expected ?? fullTargets(d.rows, "expected").length;
+  // Before the start, no full attendance; while it runs, check-outs wait for the end.
+  const startsAt = Date.parse(clinicMoment(d.session.date, d.session.start) ?? "");
+  const endsAt = Date.parse(clinicMoment(d.session.date, d.session.end) ?? "");
+  const notYet = nowMs < startsAt;
+  const running = !notYet && nowMs < endsAt;
   const done = (r: Res<ClinicBulkMarkResult>) => {
     if (!r.ok) return setMsg({ ok: false, text: r.error });
     onLive(r.data.live);
     setAsk(null);
     setTime("");
-    const extra = r.data.onTimeSaved === false ? " Times filled. On time starts once the database update is run." : "";
+    const extra = `${r.data.outLater ? " Check-outs are left for the end of the session." : ""}${r.data.onTimeSaved === false ? " Times filled. On time starts once the database update is run." : ""}`;
     setMsg({ ok: true, text: `Done for ${students(r.data.changed)}.${r.data.skipped ? ` ${r.data.skipped} left as they were.` : ""}${extra}` });
   };
   const go = () =>
@@ -328,7 +342,7 @@ export function EndOfSession({ d, sessionId, api, onLive }: { d: ClinicLiveAtten
         <button type="button" className={btn.quiet} disabled={busy !== null || !out} aria-expanded={ask === "out"} onClick={() => setAsk(ask === "out" ? null : "out")}>
           Check everyone out ({out})
         </button>
-        <button type="button" className={btn.quiet} disabled={busy !== null} aria-expanded={ask === "checked_in" || ask === "expected"} onClick={() => setAsk(ask && ask !== "out" ? null : "checked_in")}>
+        <button type="button" className={btn.quiet} disabled={busy !== null || notYet} title={notYet ? "Once the session has started" : undefined} aria-expanded={ask === "checked_in" || ask === "expected"} onClick={() => setAsk(ask && ask !== "out" ? null : "checked_in")}>
           Give full attendance
         </button>
       </div>
@@ -352,7 +366,9 @@ export function EndOfSession({ d, sessionId, api, onLive }: { d: ClinicLiveAtten
           <p className="type-small text-muted-foreground">
             {ask === "out"
               ? `${students(n)} get a check-out${time ? ` at ${time}` : " at the planned end (or now, if the session is still on)"}.`
-              : `${students(n)} get a check-in at ${d.session.start} and a check-out at ${d.session.end} where missing, counted on time. Students on leave are left as they are.`}
+              : running
+                ? `${students(n)} get a check-in at ${d.session.start} where missing, counted on time. Check-outs are left for the end of the session. Students on leave are left as they are.`
+                : `${students(n)} get a check-in at ${d.session.start} and a check-out at ${d.session.end} where missing, counted on time. Students on leave are left as they are.`}
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={btn.ink} disabled={busy !== null || !n} aria-busy={busy !== null} onClick={go}>
