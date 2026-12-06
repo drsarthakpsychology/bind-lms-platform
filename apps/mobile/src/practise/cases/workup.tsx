@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Clock, Lightbulb } from "lucide-react-native";
+import { ChevronDown, ChevronUp, Clock, Lightbulb, Route } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
@@ -7,18 +7,22 @@ import { Button, Chips, Label, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { presets, Press } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
+import { pushOnce } from "@/api/prefetch";
 import { useMove } from "../api";
-import { EndPanel, GameFrame, HudLine, leave, MoveError } from "../frame";
+import { EndPanel, GameFrame, HudLine, MoveError } from "../frame";
 import { AskFirst, Story, Tile } from "../parts";
 import { useReactions } from "../reactions";
 import type { DailyMove, WorkupAction, WorkupView } from "../types";
 import { dailyMoveOrReload } from "./daily-move";
 import { CaseGenogram, CaseTimeline } from "./workup-diagrams";
+import { BudgetLine, canPay, CollateralPanel, InvestigationDebrief, RankPicker, SnapStep, testLine } from "./workup-investigation";
 
 const HOW = [
   "Work the case up the way you would in the OPD: referral, history, mental state, risk, tests, differentials, formulation and plan.",
   "History has a time limit, so choose what this patient most needs. Some details only come out with the right follow-up question.",
+  "After the history and again after the mental state, commit your three most likely diagnoses and how likely each is. Tests cost the family money and take days.",
   "Each stage is marked once you send it. Unsafe choices cost points. Your work saves after every step, so you can leave and come back.",
+  "The debrief scores your reasoning on its own: the order of your questions, how your list changed, what you chose to find out, and safety.",
   "Up to 3 hints before you rank the diagnoses: the first is free, the next two cost 5 points each.",
 ];
 const GRADE = { best: "Best", ok: "Acceptable", unsafe: "Unsafe" } as const;
@@ -46,7 +50,7 @@ export function WorkupCase({ first, mode, caseId, another }: { first: DailyMove 
 type Act = (a: WorkupAction) => void;
 
 /** The board itself, separate from the server calls so it can be tested with any view. */
-export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, streak = null }: { w: WorkupView; title: string; pending: boolean; error: string | null; act: Act; another: () => void; xp?: number; streak?: number | null }) {
+export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, streak = null, replay }: { w: WorkupView; title: string; pending: boolean; error: string | null; act: Act; another: () => void; xp?: number; streak?: number | null; /** Investigate any case: kept on this phone only, never saved or paid. */ replay?: { restart: () => void } }) {
   const [draft, setDraft] = React.useState<Draft>(EMPTY);
   const [draftStage, setDraftStage] = React.useState(w.stage);
   if (draftStage !== w.stage) {
@@ -54,13 +58,31 @@ export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, st
     setDraftStage(w.stage);
     setDraft(EMPTY);
   }
+  const c = useTheme();
   const stage = w.stages[w.stage];
+  const snapNow = w.investigation?.snapNow ?? null;
   const name = (w.opening?.who ?? "The patient").split(",")[0] ?? "The patient";
 
   if (w.stage >= 8 && w.debrief) {
     return (
-      <GameFrame testID="case-workup" title={title} thumb={<><Button label="Work up another case" onPress={another} testID="workup-another" /><Button kind="text" label="Back to Practise" onPress={leave} /></>}>
-        <EndPanel quiet kicker="Debrief" score={String(w.score.total)} scoreOf="100" line={w.ddx?.answer?.name} outcome={w.status === "solved" ? (w.score.total >= 70 ? "won" : "mixed") : "lost"} stats={[...(xp ? [{ label: "XP", value: `+${xp}` }] : []), ...(streak !== null ? [{ label: "Days in a row", value: String(streak) }] : [])]}>
+      <GameFrame
+        testID="case-workup"
+        title={title}
+        thumb={
+          replay ? (
+            <>
+              <Button label="Investigate another case" onPress={another} testID="workup-another" />
+              <Button kind="text" label="Play this case again" onPress={replay.restart} testID="workup-restart" />
+            </>
+          ) : (
+            <>
+              <Button label="Work up another case" onPress={another} testID="workup-another" />
+              <Button kind="text" label="Investigate any case" onPress={() => pushOnce(INVESTIGATE)} icon={<Route size={16} color={c.link} />} testID="workup-any" />
+            </>
+          )
+        }
+      >
+        <EndPanel quiet kicker="Debrief" score={String(w.score.total)} scoreOf="100" line={w.ddx?.answer?.name} outcome={w.status === "solved" ? (w.score.total >= 70 ? "won" : "mixed") : "lost"} stats={[...(w.score.reasoning ? [{ label: "Reasoning", value: `${w.score.reasoning.got}/${w.score.reasoning.max}` }] : []), ...(xp ? [{ label: "XP", value: `+${xp}` }] : []), ...(streak !== null ? [{ label: "Days in a row", value: String(streak) }] : [])]}>
           <Debrief w={w} name={name} />
         </EndPanel>
       </GameFrame>
@@ -76,7 +98,7 @@ export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, st
       score={String(w.score.total)}
       scoreLabel="Points so far"
       hud={<HudLine left={`${w.stage + 1} of ${w.stages.length}: ${stage?.label ?? ""}`} right={w.setting} />}
-      saves
+      saves={!replay}
       confirmLeave={false}
       scrollKey={w.stage}
       thumb={thumb}
@@ -86,29 +108,43 @@ export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, st
       <MoveError text={error} />
       {w.stage === 0 ? <Referral w={w} /> : null}
       {w.stage === 1 ? <History w={w} act={act} pending={pending} /> : null}
-      {w.stage === 2 ? <Mse w={w} act={act} pending={pending} draft={draft} setDraft={setDraft} /> : null}
-      {w.stage === 3 ? <Risk w={w} act={act} pending={pending} draft={draft} setDraft={setDraft} /> : null}
+      {(w.stage === 2 || w.stage === 3) && snapNow && w.investigation ? <SnapStep inv={w.investigation} at={snapNow} rank={draft.rank} conf={draft.conf} onChange={(r) => setDraft((s) => ({ ...s, ...r }))} /> : null}
+      {w.stage === 2 && !snapNow ? <Mse w={w} act={act} pending={pending} draft={draft} setDraft={setDraft} /> : null}
+      {w.stage === 3 && !snapNow ? <Risk w={w} act={act} pending={pending} draft={draft} setDraft={setDraft} /> : null}
       {w.stage === 4 ? <Tests w={w} act={act} pending={pending} /> : null}
       {w.stage === 5 ? <Ddx w={w} draft={draft} setDraft={setDraft} /> : null}
       {w.stage === 6 ? <Formulation w={w} draft={draft} setDraft={setDraft} /> : null}
       {w.stage === 7 ? <Plan w={w} draft={draft} setDraft={setDraft} /> : null}
       {w.stage <= 5 ? <Hints w={w} act={act} pending={pending} /> : null}
       <AskFirst label="Stop here and see the debrief" title="Stop the work-up here?" body="The work-up ends here and you see the debrief." yes="Stop and see the debrief" onYes={() => act({ t: "giveup" })} disabled={pending} testID="workup-giveup" />
+      {replay ? (
+        <AskFirst label="Start this case again" title="Start this case again?" body="Your moves on this case are cleared from this phone." yes="Start again" onYes={replay.restart} disabled={pending} testID="workup-restart" />
+      ) : (
+        <Button kind="text" label="Investigate any case" onPress={() => pushOnce(INVESTIGATE)} icon={<Route size={16} color={c.link} />} testID="workup-any" />
+      )}
     </GameFrame>
   );
 }
 
-type Draft = { marked: string[]; level: string | null; act: number | null; rank: string[]; form: Record<string, string>; plan: string[] };
-const EMPTY: Draft = { marked: [], level: null, act: null, rank: [], form: {}, plan: [] };
+/** Where Investigate any case opens. */
+export const INVESTIGATE = "/case/investigate";
+
+/** `conf`: the confidence beside each pick in `rank` (investigations only). */
+type Draft = { marked: string[]; level: string | null; act: number | null; rank: string[]; conf: number[]; form: Record<string, string>; plan: string[] };
+const EMPTY: Draft = { marked: [], level: null, act: null, rank: [], conf: [], form: {}, plan: [] };
 type DraftProps = { draft: Draft; setDraft: React.Dispatch<React.SetStateAction<Draft>> };
 
 function Thumb({ w, draft, pending, act }: { w: WorkupView; draft: Draft; pending: boolean; act: Act }) {
   const examined = w.mse?.domains.filter((d) => d.examined).length ?? 0;
   const factors = w.formulation?.factors.length ?? 0;
   const b = (label: string, a: WorkupAction | null, testID: string) => <Button label={label} onPress={() => a && act(a)} disabled={pending || !a} busy={pending} testID={testID} />;
+  const inv = w.investigation;
+  const snapNow = inv?.snapNow ?? null;
+  if ((w.stage === 2 || w.stage === 3) && snapNow) return b(draft.rank.length === 3 ? "Commit this list" : `Pick ${3 - draft.rank.length} more`, draft.rank.length === 3 ? { t: "w", k: "ddx-snap", at: snapNow, ids: draft.rank, c: draft.conf } : null, "workup-snap");
   switch (w.stage) {
     case 0:
-      return b("Start the history", { t: "w", k: "next" }, "workup-next");
+      // Newer screens play every work-up as an investigation (older builds never send inv).
+      return b("Start the history", { t: "w", k: "next", inv: true }, "workup-next");
     case 1:
       return b("Done with the history", { t: "w", k: "next" }, "workup-next");
     case 2:
@@ -118,7 +154,7 @@ function Thumb({ w, draft, pending, act }: { w: WorkupView; draft: Draft; pendin
     case 4:
       return b("Done with tests", { t: "w", k: "next" }, "workup-next");
     case 5:
-      return b(draft.rank.length === 3 ? "Send my ranking" : `Pick ${3 - draft.rank.length} more`, draft.rank.length === 3 ? { t: "w", k: "ddx", ids: draft.rank } : null, "workup-ddx");
+      return b(draft.rank.length === 3 ? "Send my ranking" : `Pick ${3 - draft.rank.length} more`, draft.rank.length === 3 ? (inv ? { t: "w", k: "ddx", ids: draft.rank, c: draft.conf } : { t: "w", k: "ddx", ids: draft.rank }) : null, "workup-ddx");
     case 6:
       return b("Send my formulation", Object.keys(draft.form).length === factors ? { t: "w", k: "form", m: draft.form } : null, "workup-form");
     case 7:
@@ -258,6 +294,7 @@ function History({ w, act, pending }: { w: WorkupView; act: Act; pending: boolea
           <Tile key={a.id} testID={`workup-ask-${a.id}`} text={`${a.label} (${a.cost} min)`} disabled={pending || left < a.cost} state={left < a.cost ? "dim" : "idle"} onPress={() => act({ t: "w", k: "ask", id: a.id })} />
         ),
       )}
+      {w.investigation?.collateral ? <CollateralPanel c={w.investigation.collateral} now act={act} pending={pending} /> : null}
     </View>
   );
 }
@@ -320,6 +357,7 @@ function Tests({ w, act, pending }: { w: WorkupView; act: Act; pending: boolean 
   return (
     <View style={{ gap: space[3] }}>
       <T v="small" tone="muted">{`Order up to ${t.max} (${left} left). Order what will change your thinking.`}</T>
+      <BudgetLine t={t} />
       {t.items.map((x) =>
         x.ordered ? (
           <Stone key={x.id} style={{ gap: space[1] }}>
@@ -327,7 +365,7 @@ function Tests({ w, act, pending }: { w: WorkupView; act: Act; pending: boolean 
             <T v="body">{x.result ?? ""}</T>
           </Stone>
         ) : (
-          <Tile key={x.id} testID={`workup-test-${x.id}`} text={x.label} disabled={pending || left <= 0} state={left <= 0 ? "dim" : "idle"} onPress={() => act({ t: "w", k: "test", id: x.id })} />
+          <Tile key={x.id} testID={`workup-test-${x.id}`} text={testLine(x, t)} disabled={pending || left <= 0 || !canPay(x, t)} state={left <= 0 || !canPay(x, t) ? "dim" : "idle"} onPress={() => act({ t: "w", k: "test", id: x.id })} />
         ),
       )}
     </View>
@@ -336,6 +374,16 @@ function Tests({ w, act, pending }: { w: WorkupView; act: Act; pending: boolean 
 
 function Ddx({ w, draft, setDraft }: { w: WorkupView } & DraftProps) {
   const d = w.ddx!;
+  if (w.investigation) {
+    return (
+      <View style={{ gap: space[2] }}>
+        <T v="small" tone="muted">
+          Your final three, most likely first, and how likely each is now.
+        </T>
+        <RankPicker pool={d.pool} rank={draft.rank} conf={draft.conf} onChange={(r) => setDraft((s) => ({ ...s, ...r }))} testPrefix="workup-dx" />
+      </View>
+    );
+  }
   const toggle = (id: string) => setDraft((s) => ({ ...s, rank: s.rank.includes(id) ? s.rank.filter((x) => x !== id) : s.rank.length < 3 ? [...s.rank, id] : s.rank }));
   return (
     <View style={{ gap: space[2] }}>
@@ -415,6 +463,7 @@ function Debrief({ w, name }: { w: WorkupView; name: string }) {
         ))}
         {w.score.hintLoss ? <T v="small" tone="muted">{`Hints: minus ${w.score.hintLoss}`}</T> : null}
       </View>
+      {w.investigation?.debrief ? <InvestigationDebrief inv={w.investigation} reasoning={w.score.reasoning} /> : null}
       {w.ddx?.answer ? (
         <Stone style={{ gap: 2 }}>
           <T v="bodyStrong">{`The diagnosis: ${w.ddx.answer.name}`}</T>
@@ -437,6 +486,8 @@ function Debrief({ w, name }: { w: WorkupView; name: string }) {
       {w.risk?.truth ? <Block title={`Risk was ${w.risk.truth.level}`} items={[w.risk.truth.why, ...w.risk.actions.filter((a) => a.grade).map((a) => `${GRADE[a.grade!]}${w.risk!.picked?.act === a.i ? ", your choice" : ""}: ${a.text}. ${a.why ?? ""}`)]} /> : null}
       {w.ddx?.why ? <Block title="Why each diagnosis is or is not it" items={w.ddx.why.filter((x) => x.text).map((x) => `${x.name}: ${x.text}`)} /> : null}
       {w.tests ? <Block title="The tests" items={w.tests.items.filter((t) => t.need !== null).map((t) => `${t.label}, ${NEED[t.need!].toLowerCase()}. ${t.why ?? ""}`)} /> : null}
+      {w.tests?.items.some((t) => t.unsafe && !t.ordered) ? <Block title="Unsafe to skip" items={w.tests.items.filter((t) => t.unsafe && !t.ordered).map((t) => `${t.label}. ${t.unsafe}`)} /> : null}
+      {w.investigation?.collateral ? <CollateralPanel c={w.investigation.collateral} now={false} act={() => undefined} pending /> : null}
       {w.formulation?.factors[0]?.truth ? <FiveBoard w={w} /> : null}
       {w.plan?.submitted ? <Block title="Your plan, marked" items={w.plan.items.map((x) => `${x.grade ? PLAN[x.grade] : ""}${x.picked ? ", you chose it" : ""}: ${x.text}. ${x.why ?? ""}`)} /> : null}
       <Block title="Common errors" items={d.errors} />

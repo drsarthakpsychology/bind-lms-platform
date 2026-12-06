@@ -5,7 +5,7 @@ import { forgetRecents, RECENT_PREFIX } from "./recent";
 
 /**
  * What this phone keeps for one account outside the server's copy: recently opened and
- * pinned lists, the Lab's last drawn results, which certificates were already celebrated.
+ * pinned lists, the Lab's last drawn results, replays of daily cases, which certificates were already celebrated.
  * On a shared phone the next person used to see them. Imported once by the root layout;
  * the keys are removed even when the screens that wrote them were never opened this run.
  */
@@ -19,7 +19,8 @@ export async function clearAccountKeys(): Promise<void> {
   } catch {
     all = [];
   }
-  const gone = [...ACCOUNT_KEYS, ...all.filter((k) => k.startsWith(RECENT_PREFIX))];
+  // vibha.replay.<case>: Investigate any case logs (src/practise/cases/investigate.tsx).
+  const gone = [...ACCOUNT_KEYS, ...all.filter((k) => k.startsWith(RECENT_PREFIX) || k.startsWith("vibha.replay."))];
   await AsyncStorage.multiRemove(gone).catch(() => undefined);
 }
 
