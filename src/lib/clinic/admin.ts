@@ -709,11 +709,14 @@ export async function getPlan(db: Db, cohort: string | null | undefined, state: 
   const logged = new Set(b.logs.map((l) => l.assignment_id));
   const short: ClinicPlan["short"] = [];
   const noBatch: ClinicPlan["noBatch"] = [];
+  // OPD by teams: days follow the team, not the cases left, so nobody is "short" of visits.
+  const byTeams = await teamsActive(db, cohortId);
   for (const p of people) {
     if (!batchOf(b, p.userId)) {
       noBatch.push({ userId: p.userId, name: p.name });
       continue;
     }
+    if (byTeams) continue;
     const pending = quotaFor(b, p.userId, myVisits(b, p.userId, today)).pending;
     const planned = rows.filter((r) => r.user_id === p.userId && r.date >= today && !logged.has(r.id)).length;
     const gap = visitsNeeded(pending, s.cases_per_visit) - planned;

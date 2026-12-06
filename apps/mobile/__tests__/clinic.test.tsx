@@ -616,6 +616,16 @@ describe("student clinic screens", () => {
     expect(screen.getByText("Log your cases")).toBeTruthy();
   });
 
+  it("OPD in a team leaves out the visits estimate", async () => {
+    const real = api.get.bind(api);
+    const team = { v: 1, ready: true, cohortId: "c1", batch: "morning", times: { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } }, team: { id: "t1", name: "Team Cortex", batch: "morning", lead: null, members: [] }, request: null, canRequest: true };
+    spy(api, "get").mockImplementation(((path: string, o?: unknown) => (path === "/clinic/opd/team" ? Promise.resolve(team) : real(path, o as never))) as never);
+    await render(<OpdScreen />);
+    await wf(() => expect(screen.getByTestId("opd-team-name")).toBeTruthy());
+    expect(screen.getByTestId("opd-cases-line")).toBeTruthy();
+    expect(screen.queryByTestId("opd-visits-left")).toBeNull();
+  });
+
   it("Before the clinic is set up (503) the screens say so calmly, and Home shows nothing", async () => {
     clinicMock.setOff(true);
     const v = await render(<LeaveScreen />);

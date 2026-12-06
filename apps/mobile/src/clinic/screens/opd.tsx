@@ -180,6 +180,8 @@ export function OpdScreen() {
         <ClinicLoaded q={q} what="your OPD cases" skeleton={<OpdSkeleton />}>
           {(p: OpdPage) => {
             const needed = visitsNeeded(p.total, p.done, p.casesPerVisit);
+            // In an OPD team the days follow the team, not the cases left: no visits estimate.
+            const inTeam = Boolean(team.data?.ready && team.data.team);
             const toLog = p.visits.filter((v) => v.status === "to_log");
             const coming = p.visits.filter((v) => v.status === "upcoming" || v.status === "today");
             const past = p.visits.filter((v) => !["upcoming", "today", "to_log"].includes(v.status)).reverse();
@@ -202,9 +204,15 @@ export function OpdScreen() {
                           Includes {p.extras} extra {p.extras === 1 ? "case" : "cases"}
                         </T>
                       ) : null}
-                      <T v="small" tone="muted" num>
-                        {p.done >= p.total ? "All your cases are done." : `About ${needed} more ${needed === 1 ? "visit" : "visits"} at ${p.casesPerVisit} a visit`}
-                      </T>
+                      {p.done >= p.total ? (
+                        <T v="small" tone="muted">
+                          All your cases are done.
+                        </T>
+                      ) : inTeam ? null : (
+                        <T v="small" tone="muted" num testID="opd-visits-left">
+                          {`About ${needed} more ${needed === 1 ? "visit" : "visits"} at ${p.casesPerVisit} a visit`}
+                        </T>
+                      )}
                       {p.batch ? (
                         <T v="small" tone="muted" testID="opd-batch">
                           {BATCH_NAME[p.batch]}, {timesLine(times, p.batch)}{p.batchLocked ? ". Ask the admin to change it." : ""}

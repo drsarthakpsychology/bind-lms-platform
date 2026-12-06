@@ -18,7 +18,7 @@ export default async function OpdPage() {
   return (
     <PageFrame title="OPD cases">
       {res.ok ? (
-        <OpdPanel data={res.data} actions={{ chooseBatch, log: sendCaseLog }} times={team.ok ? team.data.times : undefined}>
+        <OpdPanel data={res.data} actions={{ chooseBatch, log: sendCaseLog }} times={team.ok ? team.data.times : undefined} teamMode={Boolean(t?.team)}>
           {t ? <TeamPanel data={t} actions={{ ask: askFixedDay, withdraw: withdrawFixedDay }} /> : null}
         </OpdPanel>
       ) : (

@@ -26,7 +26,7 @@ import { GET as schedule, POST as update } from "./admin/opd/schedule/route";
 import { POST as generate } from "./admin/opd/generate/route";
 import { POST as publish } from "./admin/opd/publish/route";
 import { POST as movePlan } from "./admin/opd/move/route";
-import { DELETE as discard } from "./admin/opd/plan/route";
+import { DELETE as discard, GET as plan } from "./admin/opd/plan/route";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const VIEW_ID = "99999999-9999-4999-8999-999999999999";
@@ -175,6 +175,15 @@ describe("OPD teams: making teams", () => {
     expect(dup.status).toBe(409);
     const ren = await send(editTeam, "/clinic/admin/opd/teams", T.admin, { cohortId: COHORT, action: "rename", name: "Night Owls", teamId: b!.id }, "PATCH");
     expect(ren.data.view.teams[1].name).toBe("Night Owls");
+  });
+
+  it("the admin plan lists students short of visits only before teams", async () => {
+    (G.db.tables.clinic_case_quotas as Record<string, unknown>[]).push({ user_id: STUDENT_ID, cohort_id: COHORT, base: 60 });
+    const before = await get(plan, `/clinic/admin/opd/plan?cohort=${COHORT}`, T.admin);
+    expect(before.data.short.some((x: { userId: string }) => x.userId === STUDENT_ID)).toBe(true);
+    await build([STUDENT_ID, sid(6)]);
+    const after = await get(plan, `/clinic/admin/opd/plan?cohort=${COHORT}`, T.admin);
+    expect(after.data.short).toEqual([]);
   });
 
   it("the old case plan is refused once there are teams", async () => {

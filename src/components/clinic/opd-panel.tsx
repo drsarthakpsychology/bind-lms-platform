@@ -36,8 +36,11 @@ export function needsLog(v: ClinicVisit): boolean {
   return v.state === "today" || v.state === "due";
 }
 
-/** `times`: the clock times of morning and evening (from the team answer), shown with the choice. */
-export function OpdPanel({ data, actions, times, children }: { data: ClinicMyOpd; actions: OpdActions; times?: ClinicBatchTimes; children?: React.ReactNode }) {
+/**
+ * `times`: the clock times of morning and evening (from the team answer), shown with the choice.
+ * `teamMode`: the student is in an OPD team, so days follow the team and the cases-a-visit estimate is left out.
+ */
+export function OpdPanel({ data, actions, times, teamMode = false, children }: { data: ClinicMyOpd; actions: OpdActions; times?: ClinicBatchTimes; teamMode?: boolean; children?: React.ReactNode }) {
   const router = useRouter();
   const q = data.quota;
   const pct = q.total ? (q.done / q.total) * 100 : 0;
@@ -54,7 +57,7 @@ export function OpdPanel({ data, actions, times, children }: { data: ClinicMyOpd
         <ProgressLine pct={pct} label={`${q.done} of ${q.total} cases done`} />
         <p className="type-small text-muted-foreground type-num">
           {q.pending ? `${cases(q.pending)} to go` : "All cases done"}
-          {q.extras.length ? `, including ${cases(q.extras.reduce((n, e) => n + e.count, 0))} added` : ""}. About {cases(data.casesPerVisit)} a visit.
+          {q.extras.length ? `, including ${cases(q.extras.reduce((n, e) => n + e.count, 0))} added` : ""}.{teamMode ? "" : ` About ${cases(data.casesPerVisit)} a visit.`}
         </p>
       </div>
 
