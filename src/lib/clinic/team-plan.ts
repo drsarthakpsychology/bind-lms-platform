@@ -117,6 +117,8 @@ export type RotResult = {
   want: RotWant[];
   /** "date|batch" keys the plan may change. */
   planned: string[];
+  /** The planned keys inside the freeze window, planned only because nobody had them yet (fill only, never remove). */
+  filled: string[];
   /** Planned days with more people than seats. */
   overflow: { date: string; batch: ClinicBatch; seats: number; people: number }[];
   /** Fixed weekday students who could not get as many days as their team. */
@@ -146,6 +148,7 @@ export function planTeams(input: RotInput): RotResult {
   const turns: RotResult["turns"] = [];
   const want: RotWant[] = [];
   const planned: string[] = [];
+  const filled: string[] = [];
   const overflow: RotResult["overflow"] = [];
   const short: RotResult["short"] = [];
 
@@ -178,6 +181,7 @@ export function planTeams(input: RotInput): RotResult {
       next = (next + 1) % order.length;
       turns.push({ date: d.date, batch, teamId: t.id, planned: true });
       planned.push(dk(d.date, batch));
+      if (d.date < input.syncFrom) filled.push(dk(d.date, batch));
       plannedDays.push(d);
       teamDays.set(t.id, [...(teamDays.get(t.id) ?? []), d]);
     }
@@ -217,7 +221,7 @@ export function planTeams(input: RotInput): RotResult {
     }
   }
   want.sort((a, b) => a.date.localeCompare(b.date) || a.batch.localeCompare(b.batch) || a.userId.localeCompare(b.userId));
-  return { turns: turns.sort((a, b) => a.date.localeCompare(b.date) || a.batch.localeCompare(b.batch)), want, planned, overflow, short };
+  return { turns: turns.sort((a, b) => a.date.localeCompare(b.date) || a.batch.localeCompare(b.batch)), want, planned, filled, overflow, short };
 }
 
 /* --------------------------------------------------------------- diff */
@@ -234,12 +238,17 @@ export type PlanDiff = {
  * Only rows on planned days (and of students in a team, or of a time of day
  * that has teams) are touched; logged days are never touched. `onlyUsers`
  * limits the change to some students (one student's request or move).
+ * `filled` days (empty days inside the freeze window) only get new rows:
+ * the other time of day on that date is never looked at, so nothing
+ * published inside the freeze window is removed or moved by filling it.
  */
-export function diffPlan(input: { want: readonly RotWant[]; live: readonly LiveRow[]; planned: readonly string[]; teamUsers: ReadonlySet<string>; teamBatches: ReadonlySet<ClinicBatch>; onlyUsers?: readonly string[] | null }): PlanDiff {
+export function diffPlan(input: { want: readonly RotWant[]; live: readonly LiveRow[]; planned: readonly string[]; filled?: readonly string[]; teamUsers: ReadonlySet<string>; teamBatches: ReadonlySet<ClinicBatch>; onlyUsers?: readonly string[] | null }): PlanDiff {
   const planned = new Set(input.planned);
+  const filled = new Set(input.filled ?? []);
   const only = input.onlyUsers ? new Set(input.onlyUsers) : null;
   const inScope = (u: string) => !only || only.has(u);
-  const plannedDate = new Set(input.planned.map((k) => k.slice(0, 10)));
+  // A row on a planned date in the other time of day may move (the student switched), but not on a filled date.
+  const plannedDate = new Set(input.planned.filter((k) => !filled.has(k)).map((k) => k.slice(0, 10)));
   const considered = input.live.filter((r) => !r.logged && inScope(r.userId) && (planned.has(dk(r.date, r.batch)) || plannedDate.has(r.date)) && (input.teamUsers.has(r.userId) || input.teamBatches.has(r.batch)));
   const consideredIds = new Set(considered.map((r) => r.id));
   const blockedDay = new Set(input.live.filter((r) => !consideredIds.has(r.id)).map((r) => `${r.userId}|${r.date}`));

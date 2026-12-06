@@ -239,6 +239,8 @@ export async function buildTeamsFor(db: Db, body: ClinicBuildTeamsBody, actor: s
   }
   const start = loaded.teams.reduce((n, t) => Math.max(n, t.position + 1), 0);
   await insertTeams(db, cohortId, body.batch, r.teams, start, actor);
+  // A leftover case-based draft could later be published over the team schedule: it goes now.
+  must(await db.from("clinic_opd_assignments").delete().eq("cohort_id", cohortId).eq("state", "draft"), null);
   const sync = await syncSchedule(db, cohortId, actor, now, { fillEmpty: true });
   return { view: await teamsView(db, cohortId, now), sync };
 }
@@ -367,7 +369,7 @@ function compute(ctx: Ctx, fillEmpty: boolean, onlyUsers?: readonly string[] | n
   const live = b.assignments.filter((a) => a.date >= today).map((a) => ({ id: a.id, userId: a.user_id, date: a.date, batch: a.batch, logged: ctx.logged.has(a.id) }));
   const teamUsers = new Set(teams.flatMap((t) => t.members.map((m) => m.userId)));
   const teamBatches = new Set(teams.filter((t) => t.members.length).map((t) => t.batch));
-  const diff = diffPlan({ want: rot.want, live, planned: rot.planned, teamUsers, teamBatches, onlyUsers });
+  const diff = diffPlan({ want: rot.want, live, planned: rot.planned, filled: rot.filled, teamUsers, teamBatches, onlyUsers });
   return { rot, diff };
 }
 

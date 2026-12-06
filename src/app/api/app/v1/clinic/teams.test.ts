@@ -24,6 +24,9 @@ import { GET as queue } from "./admin/opd/day-requests/route";
 import { POST as decide } from "./admin/opd/day-requests/[id]/route";
 import { GET as schedule, POST as update } from "./admin/opd/schedule/route";
 import { POST as generate } from "./admin/opd/generate/route";
+import { POST as publish } from "./admin/opd/publish/route";
+import { POST as movePlan } from "./admin/opd/move/route";
+import { DELETE as discard } from "./admin/opd/plan/route";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const VIEW_ID = "99999999-9999-4999-8999-999999999999";
@@ -178,6 +181,30 @@ describe("OPD teams: making teams", () => {
     await build([STUDENT_ID, sid(6)]);
     const r = await send(generate, "/clinic/admin/opd/generate", T.admin, { cohortId: COHORT });
     expect(r.status).toBe(409);
+  });
+
+  it("making teams clears an old case draft; publishing or moving the old plan is refused, discarding still works", async () => {
+    // A case-based draft made before teams.
+    const rows = () => G.db.tables.clinic_opd_assignments as { id: string; user_id: string; date: string; batch: string; state: string }[];
+    rows().push({ id: "dddddddd-0000-4000-8000-000000000000", user_id: sid(3), date: "2026-11-18", batch: "evening", state: "draft", cohort_id: COHORT, source: "new" } as never);
+    expect(rows().some((a) => a.state === "draft")).toBe(true);
+    await build([STUDENT_ID, sid(6)]);
+    expect(rows().some((a) => a.state === "draft")).toBe(false);
+    const team = assigned(STUDENT_ID);
+    // A draft that slipped in later (an old client) can never be published over the team schedule.
+    rows().push({ id: "dddddddd-0000-4000-8000-000000000001", user_id: STUDENT_ID, date: "2026-12-30", batch: "evening", state: "draft", cohort_id: COHORT, source: "new" } as never);
+    const pub = await send(publish, "/clinic/admin/opd/publish", T.admin, { cohortId: COHORT });
+    expect(pub.status).toBe(409);
+    expect(pub.error!.message).toContain("by teams");
+    expect(assigned(STUDENT_ID)).toEqual(team);
+    const live = rows().find((a) => a.user_id === STUDENT_ID && a.state === "published")!;
+    live.id = "eeeeeeee-0000-4000-8000-000000000001";
+    const mv = await send(movePlan, "/clinic/admin/opd/move", T.admin, { assignmentId: live.id, date: "2026-12-29", batch: "morning" });
+    expect(mv.status).toBe(409);
+    expect(assigned(STUDENT_ID)).toEqual(team);
+    const del = await send(discard, `/clinic/admin/opd/plan?cohort=${COHORT}`, T.admin, undefined, "DELETE");
+    expect(del.status).toBe(200);
+    expect(rows().some((a) => a.state === "draft")).toBe(false);
   });
 
   it("times are a cohort setting", async () => {

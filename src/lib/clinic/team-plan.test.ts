@@ -198,3 +198,50 @@ describe("diffPlan", () => {
     expect(d.insert.map((x) => x.userId)).toEqual(["a2"]);
   });
 });
+
+describe("freeze window: filling an empty slot only adds", () => {
+  const days = ["2026-12-08", "2026-12-09", "2026-12-15"].flatMap((d) => [
+    { date: d, batch: "morning" as const, seats: 10 },
+    { date: d, batch: "evening" as const, seats: 10 },
+  ]);
+  const teams: RotTeam[] = [
+    { id: "m1", batch: "morning", position: 0, members: [{ userId: "a" }, { userId: "b" }] },
+    { id: "e1", batch: "evening", position: 1, members: [{ userId: "c" }, { userId: "d" }] },
+  ];
+  const all = { teamUsers: new Set(["a", "b", "c", "d"]), teamBatches: new Set(["morning", "evening"] as const) };
+
+  it("keeps the published morning when the empty evening of the same date is filled", () => {
+    // Frozen until 12-14. Morning 12-08 already published for a and b. Evening 12-08 empty.
+    const published = [
+      { userId: "a", date: "2026-12-08", batch: "morning" as const },
+      { userId: "b", date: "2026-12-08", batch: "morning" as const },
+    ];
+    const rot = planTeams({ today: "2026-12-07", syncFrom: "2026-12-14", days, teams, published, fillEmpty: true });
+    expect(rot.filled).toContain("2026-12-08|evening");
+    const live = published.map((p, i) => ({ id: `r${i}`, ...p, logged: false }));
+    const d = diffPlan({ want: rot.want, live, planned: rot.planned, filled: rot.filled, ...all });
+    expect(d.remove).toEqual([]);
+    expect(d.rebatch).toEqual([]);
+    expect(d.insert.filter((x) => x.date === "2026-12-08").every((x) => x.batch === "evening")).toBe(true);
+  });
+
+  it("does not move a student already published that date into the filled slot", () => {
+    // c already has the 12-08 morning; filling the empty 12-08 evening must not move or double them.
+    const published = [{ userId: "c", date: "2026-12-08", batch: "morning" as const }];
+    const rot = planTeams({ today: "2026-12-07", syncFrom: "2026-12-14", days, teams, published, fillEmpty: true });
+    const live = published.map((p, i) => ({ id: `r${i}`, ...p, logged: false }));
+    const d = diffPlan({ want: rot.want, live, planned: rot.planned, filled: rot.filled, ...all });
+    expect(d.remove).toEqual([]);
+    expect(d.rebatch).toEqual([]);
+    expect(d.insert.some((x) => x.userId === "c" && x.date === "2026-12-08")).toBe(false);
+  });
+
+  it("still moves a student to the other time of day after the freeze window", () => {
+    const published = [{ userId: "c", date: "2026-12-15", batch: "morning" as const }];
+    const rot = planTeams({ today: "2026-12-07", syncFrom: "2026-12-14", days, teams, published, fillEmpty: true });
+    const live = published.map((p, i) => ({ id: `r${i}`, ...p, logged: false }));
+    const d = diffPlan({ want: rot.want, live, planned: rot.planned, filled: rot.filled, ...all });
+    // e1 is the only evening team, so it comes every evening and c belongs on 12-15 evening.
+    expect(d.rebatch.map((r) => [r.id, r.to])).toEqual([["r0", "evening"]]);
+  });
+});
