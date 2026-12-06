@@ -204,9 +204,18 @@ let lastOpen: { href: string; at: number } | null = null;
 export function pushOnce(to: Parameters<typeof router.push>[0]): boolean {
   const href = typeof to === "string" ? to : JSON.stringify(to);
   const now = Date.now();
-  if (lastOpen && lastOpen.href === href && now - lastOpen.at < SAME_OPEN_MS) return false;
+  // A clock that went backwards must never swallow a tap, so a negative gap counts as "long ago".
+  const gap = lastOpen ? now - lastOpen.at : Infinity;
+  if (lastOpen && lastOpen.href === href && gap >= 0 && gap < SAME_OPEN_MS) return false;
+  const before = lastOpen;
   lastOpen = { href, at: now };
-  router.push(to);
+  try {
+    router.push(to);
+  } catch (e) {
+    // The screen did not open: the next tap on it must go through.
+    lastOpen = before;
+    throw e;
+  }
   return true;
 }
 
