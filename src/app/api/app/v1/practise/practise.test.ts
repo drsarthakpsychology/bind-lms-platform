@@ -39,7 +39,7 @@ vi.mock("@/lib/games/duel/server", () => ({ profile: h.duelProfile, offlineRound
 vi.mock("@/lib/games-sims/server/results", () => ({ loadAccuracyBoard: h.board }));
 vi.mock("@/lib/games-sims/server/teams", () => ({ teamsReady: async () => false, myTeams: async () => [] }));
 vi.mock("@/app/(dashboard)/games/sort/actions", () => ({ loadSort: h.sort, checkSort: vi.fn() }));
-vi.mock("@/app/(dashboard)/practice/daily/actions", () => ({ dailyMove: h.daily, dailyRest: vi.fn(), nextPractice: vi.fn() }));
+vi.mock("@/app/(dashboard)/practice/daily/actions", () => ({ dailyMove: h.daily, dailyRest: vi.fn(), nextPractice: vi.fn(), investigateList: vi.fn() }));
 vi.mock("@/lib/practice/mse-content", () => ({ loadMseLadderContent: async () => ({ observe: [] }) }));
 vi.mock("@/lib/practice/formulation-load", () => ({ loadFormulationCases: vi.fn() }));
 vi.mock("@/lib/practice/weak-spots-load", () => ({ loadWeakSpots: async () => null }));

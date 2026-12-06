@@ -7,6 +7,7 @@ import { caseTool } from "../catalog";
 import { GameFrame } from "../frame";
 import { DailyCase } from "./daily";
 import { DetectiveCase } from "./detective";
+import { InvestigateScreen } from "./investigate";
 import { ToolCaseScreen } from "./tool";
 import { RichCaseScreen } from "../player/rich";
 import { SHOWN } from "@/lib/shown";
@@ -20,6 +21,13 @@ export function CaseRoute() {
     return (
       <AccentProvider value={accentFor("rich")}>
         <RichCaseScreen />
+      </AccentProvider>
+    );
+  // Investigate any case: daily work-ups played again, kept on this phone (opened from the daily case).
+  if (id === "investigate")
+    return (
+      <AccentProvider value={accentFor("daily")}>
+        <InvestigateScreen />
       </AccentProvider>
     );
   const screen = t?.kind === "daily" ? <DailyCase /> : t?.kind === "detective" ? <DetectiveCase /> : t?.kind === "tool" && t.toolId ? <ToolCaseScreen key={t.toolId} tool={t.toolId} /> : null;

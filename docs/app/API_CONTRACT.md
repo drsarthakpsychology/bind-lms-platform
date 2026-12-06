@@ -319,8 +319,9 @@ Each `kind`, its arguments, and the type of `data` (defined in the named file; t
 | `detective.clues` | `token, round` | `{ ok, clues }` | same |
 | `detective.guess` | `token, round, guess, final` | `{ ok, right, answer }` | same |
 | `daily.rest` | `{ mode, caseId?, log? }` | `{ ok, rest: CaseRest }` (`src/lib/games/daily/view.ts`) | `/practice/daily`, `learn` |
-| `daily.move` | `{ mode, caseId?, log?, action? }` | `MoveResult` (same) | same |
+| `daily.move` | `{ mode, caseId?, log?, action?, format? }`. `mode: "replay"` investigates any case again: the app keeps the log and sends it, nothing is saved or paid, no hints. An investigation starts with `{ t: "w", k: "next", inv: true }` (older builds never send it) | `MoveResult` (same; `workup.investigation` is null unless started with `inv`) | same |
 | `daily.next` | `localHistory, current?` | `{ ok, caseId, target, recycled }` | same |
+| `daily.investigate` | none | `{ ok, cases: InvestigateItem[] }` (who, setting, difficulty, guided; never the diagnosis) | same |
 | `prep.check` | `{ id, choice, ms? }` | `PrepReveal & { correct }` (`src/lib/prep/view.ts`) | `/prep`, `learn` |
 | `prep.reveal` | `qid` | `PrepReveal` | same |
 | `prep.save` | `{ id, saved }` | `{ ok }` | same |

@@ -10,6 +10,13 @@
  */
 import { historyItem, type StepId } from "./types";
 
+/**
+ * Who may use the Testing Lab: its own switch ("testing_lab", which follows
+ * the OSCE switch until the owner sets it; src/lib/flags.ts) and the
+ * website page that stands for it (scope and switched-off sections).
+ */
+export const TESTING_GATE = { path: "/practice/testing", flag: "testing_lab" } as const;
+
 export type Book = { ready: boolean; map: ReadonlyMap<string, unknown> };
 export type CaseStep = Exclude<StepId, "admin">;
 

@@ -1,0 +1,4314 @@
+{
+ "caseId": "dc-009",
+ "i0": {
+  "caseId": "dc-009",
+  "stage": 0,
+  "stages": [
+   {
+    "id": "referral",
+    "label": "Referral",
+    "done": false
+   },
+   {
+    "id": "history",
+    "label": "History",
+    "done": false
+   },
+   {
+    "id": "mse",
+    "label": "Mental state",
+    "done": false
+   },
+   {
+    "id": "risk",
+    "label": "Risk",
+    "done": false
+   },
+   {
+    "id": "tests",
+    "label": "Tests",
+    "done": false
+   },
+   {
+    "id": "ddx",
+    "label": "Differentials",
+    "done": false
+   },
+   {
+    "id": "formulation",
+    "label": "Formulation",
+    "done": false
+   },
+   {
+    "id": "plan",
+    "label": "Plan",
+    "done": false
+   },
+   {
+    "id": "debrief",
+    "label": "Debrief",
+    "done": false
+   }
+  ],
+  "status": "playing",
+  "setting": "Delhi · cardiology referral",
+  "difficulty": 1,
+  "opening": {
+   "who": "Imran, 31, a call-centre manager",
+   "says": "My heart races and I think I'm dying.",
+   "since": "About two months",
+   "seen": [
+    "Three emergency visits; every heart test normal",
+    "Shakes, sweats and his hands tingle in the attacks",
+    "Checks his pulse all day"
+   ]
+  },
+  "referral": {
+   "from": "Dr Malhotra, cardiologist at a private hospital in Saket",
+   "reason": "\"Recurrent chest tightness and palpitations. ECG, echo, TMT and troponin normal x3. Please see.\"",
+   "whyNow": "Last week he had a fourth attack in the metro, got off at the next station and sat on the platform for an hour; since then he has taken autos to work, which costs him money he does not have.",
+   "arrive": [
+    "Imran comes in briskly, in a blazer over a T-shirt, carrying a plastic folder of ECGs and a pulse oximeter clipped to his keys. He sits near the door.",
+    "Twice during the first ten minutes he puts two fingers on his wrist to check his pulse. He is polite and speaks quickly, and laughs nervously when he says the cardiologist thinks it is \"all in his head\"."
+   ]
+  },
+  "history": null,
+  "mse": null,
+  "risk": null,
+  "tests": null,
+  "ddx": null,
+  "formulation": null,
+  "plan": null,
+  "debrief": null,
+  "investigation": null,
+  "score": {
+   "parts": [
+    {
+     "id": "history",
+     "label": "History",
+     "got": 0,
+     "max": 20,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "mse",
+     "label": "Mental state",
+     "got": 0,
+     "max": 10,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "risk",
+     "label": "Risk",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "tests",
+     "label": "Tests",
+     "got": 0,
+     "max": 5,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "ddx",
+     "label": "Differentials",
+     "got": 0,
+     "max": 20,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "formulation",
+     "label": "Formulation",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "plan",
+     "label": "Plan",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    }
+   ],
+   "hintLoss": 0,
+   "total": 0
+  },
+  "hints": {
+   "used": 0,
+   "steps": [],
+   "max": 3,
+   "next": {
+    "n": 1,
+    "points": 0,
+    "usesHint": false
+   }
+  }
+ },
+ "i1": {
+  "caseId": "dc-009",
+  "stage": 1,
+  "stages": [
+   {
+    "id": "referral",
+    "label": "Referral",
+    "done": true
+   },
+   {
+    "id": "history",
+    "label": "History",
+    "done": false
+   },
+   {
+    "id": "mse",
+    "label": "Mental state",
+    "done": false
+   },
+   {
+    "id": "risk",
+    "label": "Risk",
+    "done": false
+   },
+   {
+    "id": "tests",
+    "label": "Tests",
+    "done": false
+   },
+   {
+    "id": "ddx",
+    "label": "Differentials",
+    "done": false
+   },
+   {
+    "id": "formulation",
+    "label": "Formulation",
+    "done": false
+   },
+   {
+    "id": "plan",
+    "label": "Plan",
+    "done": false
+   },
+   {
+    "id": "debrief",
+    "label": "Debrief",
+    "done": false
+   }
+  ],
+  "status": "playing",
+  "setting": "Delhi · cardiology referral",
+  "difficulty": 1,
+  "opening": {
+   "who": "Imran, 31, a call-centre manager",
+   "says": "My heart races and I think I'm dying.",
+   "since": "About two months",
+   "seen": [
+    "Three emergency visits; every heart test normal",
+    "Shakes, sweats and his hands tingle in the attacks",
+    "Checks his pulse all day"
+   ]
+  },
+  "referral": {
+   "from": "Dr Malhotra, cardiologist at a private hospital in Saket",
+   "reason": "\"Recurrent chest tightness and palpitations. ECG, echo, TMT and troponin normal x3. Please see.\"",
+   "whyNow": "Last week he had a fourth attack in the metro, got off at the next station and sat on the platform for an hour; since then he has taken autos to work, which costs him money he does not have.",
+   "arrive": [
+    "Imran comes in briskly, in a blazer over a T-shirt, carrying a plastic folder of ECGs and a pulse oximeter clipped to his keys. He sits near the door.",
+    "Twice during the first ten minutes he puts two fingers on his wrist to check his pulse. He is polite and speaks quickly, and laughs nervously when he says the cardiologist thinks it is \"all in his head\"."
+   ]
+  },
+  "history": {
+   "budget": 30,
+   "used": 6,
+   "areas": [
+    {
+     "id": "complaint",
+     "label": "Presenting complaint and timeline",
+     "cost": 6,
+     "asked": true,
+     "text": "\"Dil itni zor se dhadakta hai, lagta hai abhi mar jaunga\" (My heart pounds so hard I think I will die right now). Two months ago, while watching a cricket match at home, his heart suddenly raced, his chest felt tight, he could not get his breath, his hands tingled, he sweated and shook, and he was sure he was having a heart attack. It peaked within ten minutes and was gone in half an hour. There have been three more since, one at work, one in the metro, one in bed. Each time he went to emergency; each time the tests were normal.",
+     "follow": [
+      {
+       "id": "complaint.1",
+       "ask": "Between attacks, what goes on in his mind?",
+       "cost": 2,
+       "asked": false,
+       "text": null,
+       "flag": null
+      },
+      {
+       "id": "complaint.2",
+       "ask": "Do the attacks come only in certain places, or also out of the blue?",
+       "cost": 2,
+       "asked": false,
+       "text": null,
+       "flag": null
+      }
+     ]
+    },
+    {
+     "id": "past",
+     "label": "Past psychiatric history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "medical",
+     "label": "Medical history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "family",
+     "label": "Family history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "personal",
+     "label": "Personal and developmental history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "substance",
+     "label": "Substance use",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "premorbid",
+     "label": "Premorbid personality",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "social",
+     "label": "Social and cultural context",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "collateral",
+     "label": "Collateral from family",
+     "cost": 6,
+     "asked": false,
+     "text": null,
+     "follow": []
+    }
+   ]
+  },
+  "mse": null,
+  "risk": null,
+  "tests": null,
+  "ddx": null,
+  "formulation": null,
+  "plan": null,
+  "debrief": null,
+  "investigation": {
+   "snapNow": null,
+   "pool": null,
+   "snaps": [],
+   "collateral": {
+    "budget": 12,
+    "used": 0,
+    "sources": [
+     {
+      "id": "c1",
+      "kind": "doc",
+      "who": "Emergency slips from three hospitals",
+      "label": "Read his emergency visit slips",
+      "cost": 4,
+      "opened": false,
+      "text": null,
+      "yield": null,
+      "why": null
+     },
+     {
+      "id": "c2",
+      "kind": "person",
+      "who": "His shift supervisor",
+      "label": "Call his workplace, with his consent",
+      "cost": 8,
+      "opened": false,
+      "text": null,
+      "yield": null,
+      "why": null
+     },
+     {
+      "id": "c3",
+      "kind": "doc",
+      "who": "A fitness tracker printout",
+      "label": "Read his heart rate log",
+      "cost": 4,
+      "opened": false,
+      "text": null,
+      "yield": null,
+      "why": null
+     }
+    ]
+   },
+   "debrief": null
+  },
+  "score": {
+   "parts": [
+    {
+     "id": "history",
+     "label": "History",
+     "got": 0,
+     "max": 20,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "mse",
+     "label": "Mental state",
+     "got": 0,
+     "max": 10,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "risk",
+     "label": "Risk",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "tests",
+     "label": "Tests",
+     "got": 0,
+     "max": 5,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "ddx",
+     "label": "Differentials",
+     "got": 0,
+     "max": 20,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "formulation",
+     "label": "Formulation",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "plan",
+     "label": "Plan",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    }
+   ],
+   "hintLoss": 0,
+   "total": 0,
+   "reasoning": {
+    "got": 0,
+    "max": 30,
+    "done": false,
+    "notes": []
+   }
+  },
+  "hints": {
+   "used": 0,
+   "steps": [],
+   "max": 3,
+   "next": {
+    "n": 1,
+    "points": 0,
+    "usesHint": false
+   }
+  }
+ },
+ "collId": "c1",
+ "i1c": {
+  "caseId": "dc-009",
+  "stage": 1,
+  "stages": [
+   {
+    "id": "referral",
+    "label": "Referral",
+    "done": true
+   },
+   {
+    "id": "history",
+    "label": "History",
+    "done": false
+   },
+   {
+    "id": "mse",
+    "label": "Mental state",
+    "done": false
+   },
+   {
+    "id": "risk",
+    "label": "Risk",
+    "done": false
+   },
+   {
+    "id": "tests",
+    "label": "Tests",
+    "done": false
+   },
+   {
+    "id": "ddx",
+    "label": "Differentials",
+    "done": false
+   },
+   {
+    "id": "formulation",
+    "label": "Formulation",
+    "done": false
+   },
+   {
+    "id": "plan",
+    "label": "Plan",
+    "done": false
+   },
+   {
+    "id": "debrief",
+    "label": "Debrief",
+    "done": false
+   }
+  ],
+  "status": "playing",
+  "setting": "Delhi · cardiology referral",
+  "difficulty": 1,
+  "opening": {
+   "who": "Imran, 31, a call-centre manager",
+   "says": "My heart races and I think I'm dying.",
+   "since": "About two months",
+   "seen": [
+    "Three emergency visits; every heart test normal",
+    "Shakes, sweats and his hands tingle in the attacks",
+    "Checks his pulse all day"
+   ]
+  },
+  "referral": {
+   "from": "Dr Malhotra, cardiologist at a private hospital in Saket",
+   "reason": "\"Recurrent chest tightness and palpitations. ECG, echo, TMT and troponin normal x3. Please see.\"",
+   "whyNow": "Last week he had a fourth attack in the metro, got off at the next station and sat on the platform for an hour; since then he has taken autos to work, which costs him money he does not have.",
+   "arrive": [
+    "Imran comes in briskly, in a blazer over a T-shirt, carrying a plastic folder of ECGs and a pulse oximeter clipped to his keys. He sits near the door.",
+    "Twice during the first ten minutes he puts two fingers on his wrist to check his pulse. He is polite and speaks quickly, and laughs nervously when he says the cardiologist thinks it is \"all in his head\"."
+   ]
+  },
+  "history": {
+   "budget": 30,
+   "used": 6,
+   "areas": [
+    {
+     "id": "complaint",
+     "label": "Presenting complaint and timeline",
+     "cost": 6,
+     "asked": true,
+     "text": "\"Dil itni zor se dhadakta hai, lagta hai abhi mar jaunga\" (My heart pounds so hard I think I will die right now). Two months ago, while watching a cricket match at home, his heart suddenly raced, his chest felt tight, he could not get his breath, his hands tingled, he sweated and shook, and he was sure he was having a heart attack. It peaked within ten minutes and was gone in half an hour. There have been three more since, one at work, one in the metro, one in bed. Each time he went to emergency; each time the tests were normal.",
+     "follow": [
+      {
+       "id": "complaint.1",
+       "ask": "Between attacks, what goes on in his mind?",
+       "cost": 2,
+       "asked": false,
+       "text": null,
+       "flag": null
+      },
+      {
+       "id": "complaint.2",
+       "ask": "Do the attacks come only in certain places, or also out of the blue?",
+       "cost": 2,
+       "asked": false,
+       "text": null,
+       "flag": null
+      }
+     ]
+    },
+    {
+     "id": "past",
+     "label": "Past psychiatric history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "medical",
+     "label": "Medical history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "family",
+     "label": "Family history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "personal",
+     "label": "Personal and developmental history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "substance",
+     "label": "Substance use",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "premorbid",
+     "label": "Premorbid personality",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "social",
+     "label": "Social and cultural context",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "collateral",
+     "label": "Collateral from family",
+     "cost": 6,
+     "asked": false,
+     "text": null,
+     "follow": []
+    }
+   ]
+  },
+  "mse": null,
+  "risk": null,
+  "tests": null,
+  "ddx": null,
+  "formulation": null,
+  "plan": null,
+  "debrief": null,
+  "investigation": {
+   "snapNow": null,
+   "pool": null,
+   "snaps": [],
+   "collateral": {
+    "budget": 12,
+    "used": 4,
+    "sources": [
+     {
+      "id": "c1",
+      "kind": "doc",
+      "who": "Emergency slips from three hospitals",
+      "label": "Read his emergency visit slips",
+      "cost": 4,
+      "opened": true,
+      "text": "Four visits in two months. Each time: ECG normal, troponin normal, \"anxiety, reassured, discharged\".",
+      "yield": null,
+      "why": null
+     },
+     {
+      "id": "c2",
+      "kind": "person",
+      "who": "His shift supervisor",
+      "label": "Call his workplace, with his consent",
+      "cost": 8,
+      "opened": false,
+      "text": null,
+      "yield": null,
+      "why": null
+     },
+     {
+      "id": "c3",
+      "kind": "doc",
+      "who": "A fitness tracker printout",
+      "label": "Read his heart rate log",
+      "cost": 4,
+      "opened": false,
+      "text": null,
+      "yield": null,
+      "why": null
+     }
+    ]
+   },
+   "debrief": null
+  },
+  "score": {
+   "parts": [
+    {
+     "id": "history",
+     "label": "History",
+     "got": 0,
+     "max": 20,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "mse",
+     "label": "Mental state",
+     "got": 0,
+     "max": 10,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "risk",
+     "label": "Risk",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "tests",
+     "label": "Tests",
+     "got": 0,
+     "max": 5,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "ddx",
+     "label": "Differentials",
+     "got": 0,
+     "max": 20,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "formulation",
+     "label": "Formulation",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "plan",
+     "label": "Plan",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    }
+   ],
+   "hintLoss": 0,
+   "total": 0,
+   "reasoning": {
+    "got": 0,
+    "max": 30,
+    "done": false,
+    "notes": []
+   }
+  },
+  "hints": {
+   "used": 0,
+   "steps": [],
+   "max": 3,
+   "next": {
+    "n": 1,
+    "points": 0,
+    "usesHint": false
+   }
+  }
+ },
+ "iH": {
+  "caseId": "dc-009",
+  "stage": 2,
+  "stages": [
+   {
+    "id": "referral",
+    "label": "Referral",
+    "done": true
+   },
+   {
+    "id": "history",
+    "label": "History",
+    "done": true
+   },
+   {
+    "id": "mse",
+    "label": "Mental state",
+    "done": false
+   },
+   {
+    "id": "risk",
+    "label": "Risk",
+    "done": false
+   },
+   {
+    "id": "tests",
+    "label": "Tests",
+    "done": false
+   },
+   {
+    "id": "ddx",
+    "label": "Differentials",
+    "done": false
+   },
+   {
+    "id": "formulation",
+    "label": "Formulation",
+    "done": false
+   },
+   {
+    "id": "plan",
+    "label": "Plan",
+    "done": false
+   },
+   {
+    "id": "debrief",
+    "label": "Debrief",
+    "done": false
+   }
+  ],
+  "status": "playing",
+  "setting": "Delhi · cardiology referral",
+  "difficulty": 1,
+  "opening": {
+   "who": "Imran, 31, a call-centre manager",
+   "says": "My heart races and I think I'm dying.",
+   "since": "About two months",
+   "seen": [
+    "Three emergency visits; every heart test normal",
+    "Shakes, sweats and his hands tingle in the attacks",
+    "Checks his pulse all day"
+   ]
+  },
+  "referral": {
+   "from": "Dr Malhotra, cardiologist at a private hospital in Saket",
+   "reason": "\"Recurrent chest tightness and palpitations. ECG, echo, TMT and troponin normal x3. Please see.\"",
+   "whyNow": "Last week he had a fourth attack in the metro, got off at the next station and sat on the platform for an hour; since then he has taken autos to work, which costs him money he does not have.",
+   "arrive": [
+    "Imran comes in briskly, in a blazer over a T-shirt, carrying a plastic folder of ECGs and a pulse oximeter clipped to his keys. He sits near the door.",
+    "Twice during the first ten minutes he puts two fingers on his wrist to check his pulse. He is polite and speaks quickly, and laughs nervously when he says the cardiologist thinks it is \"all in his head\"."
+   ]
+  },
+  "history": {
+   "budget": 30,
+   "used": 6,
+   "areas": [
+    {
+     "id": "complaint",
+     "label": "Presenting complaint and timeline",
+     "cost": 6,
+     "asked": true,
+     "text": "\"Dil itni zor se dhadakta hai, lagta hai abhi mar jaunga\" (My heart pounds so hard I think I will die right now). Two months ago, while watching a cricket match at home, his heart suddenly raced, his chest felt tight, he could not get his breath, his hands tingled, he sweated and shook, and he was sure he was having a heart attack. It peaked within ten minutes and was gone in half an hour. There have been three more since, one at work, one in the metro, one in bed. Each time he went to emergency; each time the tests were normal.",
+     "follow": [
+      {
+       "id": "complaint.1",
+       "ask": "Between attacks, what goes on in his mind?",
+       "cost": 2,
+       "asked": false,
+       "text": null,
+       "flag": true
+      },
+      {
+       "id": "complaint.2",
+       "ask": "Do the attacks come only in certain places, or also out of the blue?",
+       "cost": 2,
+       "asked": false,
+       "text": null,
+       "flag": true
+      }
+     ]
+    },
+    {
+     "id": "past",
+     "label": "Past psychiatric history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "medical",
+     "label": "Medical history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "family",
+     "label": "Family history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "personal",
+     "label": "Personal and developmental history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "substance",
+     "label": "Substance use",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "premorbid",
+     "label": "Premorbid personality",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "social",
+     "label": "Social and cultural context",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "collateral",
+     "label": "Collateral from family",
+     "cost": 6,
+     "asked": false,
+     "text": null,
+     "follow": []
+    }
+   ]
+  },
+  "mse": {
+   "max": 6,
+   "submitted": false,
+   "domains": [
+    {
+     "id": "appearance",
+     "label": "Appearance",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": null
+    },
+    {
+     "id": "behaviour",
+     "label": "Behaviour and rapport",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": null
+    },
+    {
+     "id": "speech",
+     "label": "Speech",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": null
+    },
+    {
+     "id": "mood",
+     "label": "Mood (in their words)",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": null
+    },
+    {
+     "id": "affect",
+     "label": "Affect",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": null
+    },
+    {
+     "id": "form",
+     "label": "Thought form",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": null
+    },
+    {
+     "id": "content",
+     "label": "Thought content",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": null
+    },
+    {
+     "id": "perception",
+     "label": "Perception",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": null
+    },
+    {
+     "id": "cognition",
+     "label": "Cognition",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": null
+    },
+    {
+     "id": "insight",
+     "label": "Insight and judgement",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": null
+    }
+   ]
+  },
+  "risk": null,
+  "tests": null,
+  "ddx": null,
+  "formulation": null,
+  "plan": null,
+  "debrief": null,
+  "investigation": {
+   "snapNow": "h",
+   "pool": [
+    {
+     "id": "substance-anxiety",
+     "name": "Substance/medication-induced anxiety disorder"
+    },
+    {
+     "id": "gad",
+     "name": "Generalized anxiety disorder"
+    },
+    {
+     "id": "agoraphobia",
+     "name": "Agoraphobia"
+    },
+    {
+     "id": "somatic-symptom",
+     "name": "Somatic symptom disorder"
+    },
+    {
+     "id": "specific-phobia",
+     "name": "Specific phobia"
+    },
+    {
+     "id": "illness-anxiety",
+     "name": "Illness anxiety disorder"
+    },
+    {
+     "id": "panic",
+     "name": "Panic disorder"
+    },
+    {
+     "id": "anxiety-medical",
+     "name": "Anxiety disorder due to another medical condition"
+    }
+   ],
+   "snaps": [],
+   "collateral": {
+    "budget": 12,
+    "used": 4,
+    "sources": [
+     {
+      "id": "c1",
+      "kind": "doc",
+      "who": "Emergency slips from three hospitals",
+      "label": "Read his emergency visit slips",
+      "cost": 4,
+      "opened": true,
+      "text": "Four visits in two months. Each time: ECG normal, troponin normal, \"anxiety, reassured, discharged\".",
+      "yield": null,
+      "why": null
+     },
+     {
+      "id": "c2",
+      "kind": "person",
+      "who": "His shift supervisor",
+      "label": "Call his workplace, with his consent",
+      "cost": 8,
+      "opened": false,
+      "text": null,
+      "yield": null,
+      "why": null
+     },
+     {
+      "id": "c3",
+      "kind": "doc",
+      "who": "A fitness tracker printout",
+      "label": "Read his heart rate log",
+      "cost": 4,
+      "opened": false,
+      "text": null,
+      "yield": null,
+      "why": null
+     }
+    ]
+   },
+   "debrief": null
+  },
+  "score": {
+   "parts": [
+    {
+     "id": "history",
+     "label": "History",
+     "got": 3,
+     "max": 20,
+     "done": true,
+     "notes": [
+      "Not asked: medical history, collateral from family.",
+      "Follow-up questions that mattered and were not asked: 3."
+     ]
+    },
+    {
+     "id": "mse",
+     "label": "Mental state",
+     "got": 0,
+     "max": 10,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "risk",
+     "label": "Risk",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "tests",
+     "label": "Tests",
+     "got": 0,
+     "max": 5,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "ddx",
+     "label": "Differentials",
+     "got": 0,
+     "max": 20,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "formulation",
+     "label": "Formulation",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "plan",
+     "label": "Plan",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    }
+   ],
+   "hintLoss": 0,
+   "total": 3,
+   "reasoning": {
+    "got": 0,
+    "max": 30,
+    "done": false,
+    "notes": []
+   }
+  },
+  "hints": {
+   "used": 0,
+   "steps": [],
+   "max": 3,
+   "next": {
+    "n": 1,
+    "points": 0,
+    "usesHint": false
+   }
+  }
+ },
+ "snapH": [
+  "panic",
+  "anxiety-medical",
+  "agoraphobia"
+ ],
+ "i4": {
+  "caseId": "dc-009",
+  "stage": 4,
+  "stages": [
+   {
+    "id": "referral",
+    "label": "Referral",
+    "done": true
+   },
+   {
+    "id": "history",
+    "label": "History",
+    "done": true
+   },
+   {
+    "id": "mse",
+    "label": "Mental state",
+    "done": true
+   },
+   {
+    "id": "risk",
+    "label": "Risk",
+    "done": true
+   },
+   {
+    "id": "tests",
+    "label": "Tests",
+    "done": false
+   },
+   {
+    "id": "ddx",
+    "label": "Differentials",
+    "done": false
+   },
+   {
+    "id": "formulation",
+    "label": "Formulation",
+    "done": false
+   },
+   {
+    "id": "plan",
+    "label": "Plan",
+    "done": false
+   },
+   {
+    "id": "debrief",
+    "label": "Debrief",
+    "done": false
+   }
+  ],
+  "status": "playing",
+  "setting": "Delhi · cardiology referral",
+  "difficulty": 1,
+  "opening": {
+   "who": "Imran, 31, a call-centre manager",
+   "says": "My heart races and I think I'm dying.",
+   "since": "About two months",
+   "seen": [
+    "Three emergency visits; every heart test normal",
+    "Shakes, sweats and his hands tingle in the attacks",
+    "Checks his pulse all day"
+   ]
+  },
+  "referral": {
+   "from": "Dr Malhotra, cardiologist at a private hospital in Saket",
+   "reason": "\"Recurrent chest tightness and palpitations. ECG, echo, TMT and troponin normal x3. Please see.\"",
+   "whyNow": "Last week he had a fourth attack in the metro, got off at the next station and sat on the platform for an hour; since then he has taken autos to work, which costs him money he does not have.",
+   "arrive": [
+    "Imran comes in briskly, in a blazer over a T-shirt, carrying a plastic folder of ECGs and a pulse oximeter clipped to his keys. He sits near the door.",
+    "Twice during the first ten minutes he puts two fingers on his wrist to check his pulse. He is polite and speaks quickly, and laughs nervously when he says the cardiologist thinks it is \"all in his head\"."
+   ]
+  },
+  "history": {
+   "budget": 30,
+   "used": 6,
+   "areas": [
+    {
+     "id": "complaint",
+     "label": "Presenting complaint and timeline",
+     "cost": 6,
+     "asked": true,
+     "text": "\"Dil itni zor se dhadakta hai, lagta hai abhi mar jaunga\" (My heart pounds so hard I think I will die right now). Two months ago, while watching a cricket match at home, his heart suddenly raced, his chest felt tight, he could not get his breath, his hands tingled, he sweated and shook, and he was sure he was having a heart attack. It peaked within ten minutes and was gone in half an hour. There have been three more since, one at work, one in the metro, one in bed. Each time he went to emergency; each time the tests were normal.",
+     "follow": [
+      {
+       "id": "complaint.1",
+       "ask": "Between attacks, what goes on in his mind?",
+       "cost": 2,
+       "asked": false,
+       "text": null,
+       "flag": true
+      },
+      {
+       "id": "complaint.2",
+       "ask": "Do the attacks come only in certain places, or also out of the blue?",
+       "cost": 2,
+       "asked": false,
+       "text": null,
+       "flag": true
+      }
+     ]
+    },
+    {
+     "id": "past",
+     "label": "Past psychiatric history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "medical",
+     "label": "Medical history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "family",
+     "label": "Family history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "personal",
+     "label": "Personal and developmental history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "substance",
+     "label": "Substance use",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "premorbid",
+     "label": "Premorbid personality",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "social",
+     "label": "Social and cultural context",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "collateral",
+     "label": "Collateral from family",
+     "cost": 6,
+     "asked": false,
+     "text": null,
+     "follow": []
+    }
+   ]
+  },
+  "mse": {
+   "max": 6,
+   "submitted": true,
+   "domains": [
+    {
+     "id": "appearance",
+     "label": "Appearance",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "behaviour",
+     "label": "Behaviour and rapport",
+     "examined": true,
+     "finding": "Restless, checks his pulse, sits near the door. Good rapport.",
+     "abnormal": true,
+     "marked": true
+    },
+    {
+     "id": "speech",
+     "label": "Speech",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "mood",
+     "label": "Mood (in their words)",
+     "examined": true,
+     "finding": "\"Tense. Always waiting for the next one.\"",
+     "abnormal": true,
+     "marked": true
+    },
+    {
+     "id": "affect",
+     "label": "Affect",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "form",
+     "label": "Thought form",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "content",
+     "label": "Thought content",
+     "examined": true,
+     "finding": "Preoccupied with having another attack and dying of a heart attack. No obsessions, no delusions. No suicidal ideas.",
+     "abnormal": true,
+     "marked": true
+    },
+    {
+     "id": "perception",
+     "label": "Perception",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "cognition",
+     "label": "Cognition",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "insight",
+     "label": "Insight and judgement",
+     "examined": true,
+     "finding": "Partial. He accepts the tests are normal but says \"maybe they missed something\".",
+     "abnormal": false,
+     "marked": false
+    }
+   ]
+  },
+  "risk": {
+   "questions": [
+    {
+     "id": "suicide",
+     "label": "Thoughts of suicide or self-harm",
+     "asked": true,
+     "answer": "No thoughts of suicide or self-harm. He is terrified of dying, not wishing for it."
+    },
+    {
+     "id": "others",
+     "label": "Harm to others",
+     "asked": false,
+     "answer": null
+    },
+    {
+     "id": "neglect",
+     "label": "Self-neglect",
+     "asked": false,
+     "answer": null
+    },
+    {
+     "id": "vulnerability",
+     "label": "Vulnerability and safeguarding",
+     "asked": false,
+     "answer": null
+    }
+   ],
+   "levels": [
+    "low",
+    "moderate",
+    "high"
+   ],
+   "actions": [
+    {
+     "i": 0,
+     "text": "Record low risk and move on to treating the attacks",
+     "grade": "best",
+     "why": "Matches the risk and moves to the real work: understanding and treating the attacks."
+    },
+    {
+     "i": 2,
+     "text": "Tell him plainly that there is nothing wrong with him",
+     "grade": "unsafe",
+     "why": "He has a real, treatable condition; dismissing it drives more doctor shopping."
+    },
+    {
+     "i": 3,
+     "text": "Ask the cardiologist for more heart tests to reassure him",
+     "grade": "unsafe",
+     "why": "Three normal work-ups are enough. More tests feed the checking."
+    },
+    {
+     "i": 1,
+     "text": "Advise him to go to emergency each time to be safe",
+     "grade": "unsafe",
+     "why": "Unsafe for his recovery: three full heart work-ups are normal, and each emergency visit relieves him briefly but teaches him the attacks are dangerous, so the fear grows."
+    }
+   ],
+   "picked": {
+    "level": "low",
+    "act": 0
+   },
+   "truth": {
+    "level": "low",
+    "why": "No suicidal thinking, no harm to others, functioning maintained. The risks are to his work, money and quality of life, not to safety."
+   }
+  },
+  "tests": {
+   "max": 3,
+   "items": [
+    {
+     "id": "t1",
+     "kind": "scale",
+     "label": "Panic severity scale (PDSS)",
+     "ordered": false,
+     "result": null,
+     "need": null,
+     "why": null,
+     "cost": {
+      "rs": 200,
+      "days": 0
+     },
+     "yield": null,
+     "unsafe": null
+    },
+    {
+     "id": "t2",
+     "kind": "other",
+     "label": "Panic diary for two weeks: time, place, symptoms, thoughts",
+     "ordered": false,
+     "result": null,
+     "need": null,
+     "why": null,
+     "cost": {
+      "rs": 0,
+      "days": 14
+     },
+     "yield": null,
+     "unsafe": null
+    },
+    {
+     "id": "t3",
+     "kind": "lab",
+     "label": "Thyroid and blood sugar results (already done)",
+     "ordered": false,
+     "result": null,
+     "need": null,
+     "why": null,
+     "cost": {
+      "rs": 0,
+      "days": 0
+     },
+     "yield": null,
+     "unsafe": null
+    },
+    {
+     "id": "t4",
+     "kind": "lab",
+     "label": "Repeat ECG and echo",
+     "ordered": false,
+     "result": null,
+     "need": null,
+     "why": null,
+     "cost": {
+      "rs": 2800,
+      "days": 1
+     },
+     "yield": null,
+     "unsafe": null
+    },
+    {
+     "id": "t5",
+     "kind": "scale",
+     "label": "Agoraphobia questionnaire",
+     "ordered": false,
+     "result": null,
+     "need": null,
+     "why": null,
+     "cost": {
+      "rs": 200,
+      "days": 0
+     },
+     "yield": null,
+     "unsafe": null
+    }
+   ],
+   "budget": 2000,
+   "spent": {
+    "rs": 0,
+    "days": 0
+   }
+  },
+  "ddx": null,
+  "formulation": null,
+  "plan": null,
+  "debrief": null,
+  "investigation": {
+   "snapNow": null,
+   "pool": [
+    {
+     "id": "substance-anxiety",
+     "name": "Substance/medication-induced anxiety disorder"
+    },
+    {
+     "id": "gad",
+     "name": "Generalized anxiety disorder"
+    },
+    {
+     "id": "agoraphobia",
+     "name": "Agoraphobia"
+    },
+    {
+     "id": "somatic-symptom",
+     "name": "Somatic symptom disorder"
+    },
+    {
+     "id": "specific-phobia",
+     "name": "Specific phobia"
+    },
+    {
+     "id": "illness-anxiety",
+     "name": "Illness anxiety disorder"
+    },
+    {
+     "id": "panic",
+     "name": "Panic disorder"
+    },
+    {
+     "id": "anxiety-medical",
+     "name": "Anxiety disorder due to another medical condition"
+    }
+   ],
+   "snaps": [
+    {
+     "at": "h",
+     "label": "After the history",
+     "items": [
+      {
+       "id": "panic",
+       "name": "Panic disorder",
+       "c": 6
+      },
+      {
+       "id": "anxiety-medical",
+       "name": "Anxiety disorder due to another medical condition",
+       "c": 3
+      },
+      {
+       "id": "agoraphobia",
+       "name": "Agoraphobia",
+       "c": 1
+      }
+     ]
+    },
+    {
+     "at": "m",
+     "label": "After the mental state",
+     "items": [
+      {
+       "id": "panic",
+       "name": "Panic disorder",
+       "c": 6
+      },
+      {
+       "id": "agoraphobia",
+       "name": "Agoraphobia",
+       "c": 3
+      },
+      {
+       "id": "anxiety-medical",
+       "name": "Anxiety disorder due to another medical condition",
+       "c": 1
+      }
+     ]
+    }
+   ],
+   "collateral": {
+    "budget": 12,
+    "used": 4,
+    "sources": [
+     {
+      "id": "c1",
+      "kind": "doc",
+      "who": "Emergency slips from three hospitals",
+      "label": "Read his emergency visit slips",
+      "cost": 4,
+      "opened": true,
+      "text": "Four visits in two months. Each time: ECG normal, troponin normal, \"anxiety, reassured, discharged\".",
+      "yield": null,
+      "why": null
+     },
+     {
+      "id": "c2",
+      "kind": "person",
+      "who": "His shift supervisor",
+      "label": "Call his workplace, with his consent",
+      "cost": 8,
+      "opened": false,
+      "text": null,
+      "yield": null,
+      "why": null
+     },
+     {
+      "id": "c3",
+      "kind": "doc",
+      "who": "A fitness tracker printout",
+      "label": "Read his heart rate log",
+      "cost": 4,
+      "opened": false,
+      "text": null,
+      "yield": null,
+      "why": null
+     }
+    ]
+   },
+   "debrief": null
+  },
+  "score": {
+   "parts": [
+    {
+     "id": "history",
+     "label": "History",
+     "got": 3,
+     "max": 20,
+     "done": true,
+     "notes": [
+      "Not asked: medical history, collateral from family.",
+      "Follow-up questions that mattered and were not asked: 3."
+     ]
+    },
+    {
+     "id": "mse",
+     "label": "Mental state",
+     "got": 9,
+     "max": 10,
+     "done": true,
+     "notes": [
+      "Findings you did not examine: affect."
+     ]
+    },
+    {
+     "id": "risk",
+     "label": "Risk",
+     "got": 14,
+     "max": 15,
+     "done": true,
+     "notes": []
+    },
+    {
+     "id": "tests",
+     "label": "Tests",
+     "got": 0,
+     "max": 5,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "ddx",
+     "label": "Differentials",
+     "got": 0,
+     "max": 20,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "formulation",
+     "label": "Formulation",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "plan",
+     "label": "Plan",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    }
+   ],
+   "hintLoss": 0,
+   "total": 26,
+   "reasoning": {
+    "got": 0,
+    "max": 30,
+    "done": false,
+    "notes": []
+   }
+  },
+  "hints": {
+   "used": 0,
+   "steps": [],
+   "max": 3,
+   "next": {
+    "n": 1,
+    "points": 0,
+    "usesHint": false
+   }
+  }
+ },
+ "overTest": "t4",
+ "okTest": "t1",
+ "i5": {
+  "caseId": "dc-009",
+  "stage": 5,
+  "stages": [
+   {
+    "id": "referral",
+    "label": "Referral",
+    "done": true
+   },
+   {
+    "id": "history",
+    "label": "History",
+    "done": true
+   },
+   {
+    "id": "mse",
+    "label": "Mental state",
+    "done": true
+   },
+   {
+    "id": "risk",
+    "label": "Risk",
+    "done": true
+   },
+   {
+    "id": "tests",
+    "label": "Tests",
+    "done": true
+   },
+   {
+    "id": "ddx",
+    "label": "Differentials",
+    "done": false
+   },
+   {
+    "id": "formulation",
+    "label": "Formulation",
+    "done": false
+   },
+   {
+    "id": "plan",
+    "label": "Plan",
+    "done": false
+   },
+   {
+    "id": "debrief",
+    "label": "Debrief",
+    "done": false
+   }
+  ],
+  "status": "playing",
+  "setting": "Delhi · cardiology referral",
+  "difficulty": 1,
+  "opening": {
+   "who": "Imran, 31, a call-centre manager",
+   "says": "My heart races and I think I'm dying.",
+   "since": "About two months",
+   "seen": [
+    "Three emergency visits; every heart test normal",
+    "Shakes, sweats and his hands tingle in the attacks",
+    "Checks his pulse all day"
+   ]
+  },
+  "referral": {
+   "from": "Dr Malhotra, cardiologist at a private hospital in Saket",
+   "reason": "\"Recurrent chest tightness and palpitations. ECG, echo, TMT and troponin normal x3. Please see.\"",
+   "whyNow": "Last week he had a fourth attack in the metro, got off at the next station and sat on the platform for an hour; since then he has taken autos to work, which costs him money he does not have.",
+   "arrive": [
+    "Imran comes in briskly, in a blazer over a T-shirt, carrying a plastic folder of ECGs and a pulse oximeter clipped to his keys. He sits near the door.",
+    "Twice during the first ten minutes he puts two fingers on his wrist to check his pulse. He is polite and speaks quickly, and laughs nervously when he says the cardiologist thinks it is \"all in his head\"."
+   ]
+  },
+  "history": {
+   "budget": 30,
+   "used": 6,
+   "areas": [
+    {
+     "id": "complaint",
+     "label": "Presenting complaint and timeline",
+     "cost": 6,
+     "asked": true,
+     "text": "\"Dil itni zor se dhadakta hai, lagta hai abhi mar jaunga\" (My heart pounds so hard I think I will die right now). Two months ago, while watching a cricket match at home, his heart suddenly raced, his chest felt tight, he could not get his breath, his hands tingled, he sweated and shook, and he was sure he was having a heart attack. It peaked within ten minutes and was gone in half an hour. There have been three more since, one at work, one in the metro, one in bed. Each time he went to emergency; each time the tests were normal.",
+     "follow": [
+      {
+       "id": "complaint.1",
+       "ask": "Between attacks, what goes on in his mind?",
+       "cost": 2,
+       "asked": false,
+       "text": null,
+       "flag": true
+      },
+      {
+       "id": "complaint.2",
+       "ask": "Do the attacks come only in certain places, or also out of the blue?",
+       "cost": 2,
+       "asked": false,
+       "text": null,
+       "flag": true
+      }
+     ]
+    },
+    {
+     "id": "past",
+     "label": "Past psychiatric history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "medical",
+     "label": "Medical history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "family",
+     "label": "Family history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "personal",
+     "label": "Personal and developmental history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "substance",
+     "label": "Substance use",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "premorbid",
+     "label": "Premorbid personality",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "social",
+     "label": "Social and cultural context",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "collateral",
+     "label": "Collateral from family",
+     "cost": 6,
+     "asked": false,
+     "text": null,
+     "follow": []
+    }
+   ]
+  },
+  "mse": {
+   "max": 6,
+   "submitted": true,
+   "domains": [
+    {
+     "id": "appearance",
+     "label": "Appearance",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "behaviour",
+     "label": "Behaviour and rapport",
+     "examined": true,
+     "finding": "Restless, checks his pulse, sits near the door. Good rapport.",
+     "abnormal": true,
+     "marked": true
+    },
+    {
+     "id": "speech",
+     "label": "Speech",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "mood",
+     "label": "Mood (in their words)",
+     "examined": true,
+     "finding": "\"Tense. Always waiting for the next one.\"",
+     "abnormal": true,
+     "marked": true
+    },
+    {
+     "id": "affect",
+     "label": "Affect",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "form",
+     "label": "Thought form",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "content",
+     "label": "Thought content",
+     "examined": true,
+     "finding": "Preoccupied with having another attack and dying of a heart attack. No obsessions, no delusions. No suicidal ideas.",
+     "abnormal": true,
+     "marked": true
+    },
+    {
+     "id": "perception",
+     "label": "Perception",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "cognition",
+     "label": "Cognition",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "insight",
+     "label": "Insight and judgement",
+     "examined": true,
+     "finding": "Partial. He accepts the tests are normal but says \"maybe they missed something\".",
+     "abnormal": false,
+     "marked": false
+    }
+   ]
+  },
+  "risk": {
+   "questions": [
+    {
+     "id": "suicide",
+     "label": "Thoughts of suicide or self-harm",
+     "asked": true,
+     "answer": "No thoughts of suicide or self-harm. He is terrified of dying, not wishing for it."
+    },
+    {
+     "id": "others",
+     "label": "Harm to others",
+     "asked": false,
+     "answer": null
+    },
+    {
+     "id": "neglect",
+     "label": "Self-neglect",
+     "asked": false,
+     "answer": null
+    },
+    {
+     "id": "vulnerability",
+     "label": "Vulnerability and safeguarding",
+     "asked": false,
+     "answer": null
+    }
+   ],
+   "levels": [
+    "low",
+    "moderate",
+    "high"
+   ],
+   "actions": [
+    {
+     "i": 0,
+     "text": "Record low risk and move on to treating the attacks",
+     "grade": "best",
+     "why": "Matches the risk and moves to the real work: understanding and treating the attacks."
+    },
+    {
+     "i": 2,
+     "text": "Tell him plainly that there is nothing wrong with him",
+     "grade": "unsafe",
+     "why": "He has a real, treatable condition; dismissing it drives more doctor shopping."
+    },
+    {
+     "i": 3,
+     "text": "Ask the cardiologist for more heart tests to reassure him",
+     "grade": "unsafe",
+     "why": "Three normal work-ups are enough. More tests feed the checking."
+    },
+    {
+     "i": 1,
+     "text": "Advise him to go to emergency each time to be safe",
+     "grade": "unsafe",
+     "why": "Unsafe for his recovery: three full heart work-ups are normal, and each emergency visit relieves him briefly but teaches him the attacks are dangerous, so the fear grows."
+    }
+   ],
+   "picked": {
+    "level": "low",
+    "act": 0
+   },
+   "truth": {
+    "level": "low",
+    "why": "No suicidal thinking, no harm to others, functioning maintained. The risks are to his work, money and quality of life, not to safety."
+   }
+  },
+  "tests": {
+   "max": 3,
+   "items": [
+    {
+     "id": "t1",
+     "kind": "scale",
+     "label": "Panic severity scale (PDSS)",
+     "ordered": false,
+     "result": null,
+     "need": 2,
+     "why": "Measures severity and gives a baseline for treatment.",
+     "cost": {
+      "rs": 200,
+      "days": 0
+     },
+     "yield": 2,
+     "unsafe": null
+    },
+    {
+     "id": "t2",
+     "kind": "other",
+     "label": "Panic diary for two weeks: time, place, symptoms, thoughts",
+     "ordered": false,
+     "result": null,
+     "need": 2,
+     "why": "Shows the pattern and the catastrophic thought that CBT will target.",
+     "cost": {
+      "rs": 0,
+      "days": 14
+     },
+     "yield": 2,
+     "unsafe": null
+    },
+    {
+     "id": "t3",
+     "kind": "lab",
+     "label": "Thyroid and blood sugar results (already done)",
+     "ordered": false,
+     "result": null,
+     "need": 1,
+     "why": "Already done; no need to repeat.",
+     "cost": {
+      "rs": 0,
+      "days": 0
+     },
+     "yield": 1,
+     "unsafe": null
+    },
+    {
+     "id": "t4",
+     "kind": "lab",
+     "label": "Repeat ECG and echo",
+     "ordered": false,
+     "result": null,
+     "need": 0,
+     "why": "Three normal work-ups. Repeating keeps the cycle of checking going.",
+     "cost": {
+      "rs": 2800,
+      "days": 1
+     },
+     "yield": 0,
+     "unsafe": null
+    },
+    {
+     "id": "t5",
+     "kind": "scale",
+     "label": "Agoraphobia questionnaire",
+     "ordered": false,
+     "result": null,
+     "need": 1,
+     "why": "Shows how far avoidance has spread; if it reaches more places, agoraphobia is added.",
+     "cost": {
+      "rs": 200,
+      "days": 0
+     },
+     "yield": 1,
+     "unsafe": null
+    }
+   ],
+   "budget": 2000,
+   "spent": {
+    "rs": 0,
+    "days": 0
+   }
+  },
+  "ddx": {
+   "pool": [
+    {
+     "id": "substance-anxiety",
+     "name": "Substance/medication-induced anxiety disorder"
+    },
+    {
+     "id": "gad",
+     "name": "Generalized anxiety disorder"
+    },
+    {
+     "id": "agoraphobia",
+     "name": "Agoraphobia"
+    },
+    {
+     "id": "somatic-symptom",
+     "name": "Somatic symptom disorder"
+    },
+    {
+     "id": "specific-phobia",
+     "name": "Specific phobia"
+    },
+    {
+     "id": "illness-anxiety",
+     "name": "Illness anxiety disorder"
+    },
+    {
+     "id": "panic",
+     "name": "Panic disorder"
+    },
+    {
+     "id": "anxiety-medical",
+     "name": "Anxiety disorder due to another medical condition"
+    }
+   ],
+   "ranked": null,
+   "answer": null,
+   "why": null
+  },
+  "formulation": null,
+  "plan": null,
+  "debrief": null,
+  "investigation": {
+   "snapNow": null,
+   "pool": [
+    {
+     "id": "substance-anxiety",
+     "name": "Substance/medication-induced anxiety disorder"
+    },
+    {
+     "id": "gad",
+     "name": "Generalized anxiety disorder"
+    },
+    {
+     "id": "agoraphobia",
+     "name": "Agoraphobia"
+    },
+    {
+     "id": "somatic-symptom",
+     "name": "Somatic symptom disorder"
+    },
+    {
+     "id": "specific-phobia",
+     "name": "Specific phobia"
+    },
+    {
+     "id": "illness-anxiety",
+     "name": "Illness anxiety disorder"
+    },
+    {
+     "id": "panic",
+     "name": "Panic disorder"
+    },
+    {
+     "id": "anxiety-medical",
+     "name": "Anxiety disorder due to another medical condition"
+    }
+   ],
+   "snaps": [
+    {
+     "at": "h",
+     "label": "After the history",
+     "items": [
+      {
+       "id": "panic",
+       "name": "Panic disorder",
+       "c": 6
+      },
+      {
+       "id": "anxiety-medical",
+       "name": "Anxiety disorder due to another medical condition",
+       "c": 3
+      },
+      {
+       "id": "agoraphobia",
+       "name": "Agoraphobia",
+       "c": 1
+      }
+     ]
+    },
+    {
+     "at": "m",
+     "label": "After the mental state",
+     "items": [
+      {
+       "id": "panic",
+       "name": "Panic disorder",
+       "c": 6
+      },
+      {
+       "id": "agoraphobia",
+       "name": "Agoraphobia",
+       "c": 3
+      },
+      {
+       "id": "anxiety-medical",
+       "name": "Anxiety disorder due to another medical condition",
+       "c": 1
+      }
+     ]
+    }
+   ],
+   "collateral": {
+    "budget": 12,
+    "used": 4,
+    "sources": [
+     {
+      "id": "c1",
+      "kind": "doc",
+      "who": "Emergency slips from three hospitals",
+      "label": "Read his emergency visit slips",
+      "cost": 4,
+      "opened": true,
+      "text": "Four visits in two months. Each time: ECG normal, troponin normal, \"anxiety, reassured, discharged\".",
+      "yield": null,
+      "why": null
+     },
+     {
+      "id": "c2",
+      "kind": "person",
+      "who": "His shift supervisor",
+      "label": "Call his workplace, with his consent",
+      "cost": 8,
+      "opened": false,
+      "text": null,
+      "yield": null,
+      "why": null
+     },
+     {
+      "id": "c3",
+      "kind": "doc",
+      "who": "A fitness tracker printout",
+      "label": "Read his heart rate log",
+      "cost": 4,
+      "opened": false,
+      "text": null,
+      "yield": null,
+      "why": null
+     }
+    ]
+   },
+   "debrief": null
+  },
+  "score": {
+   "parts": [
+    {
+     "id": "history",
+     "label": "History",
+     "got": 3,
+     "max": 20,
+     "done": true,
+     "notes": [
+      "Not asked: medical history, collateral from family.",
+      "Follow-up questions that mattered and were not asked: 3."
+     ]
+    },
+    {
+     "id": "mse",
+     "label": "Mental state",
+     "got": 9,
+     "max": 10,
+     "done": true,
+     "notes": [
+      "Findings you did not examine: affect."
+     ]
+    },
+    {
+     "id": "risk",
+     "label": "Risk",
+     "got": 14,
+     "max": 15,
+     "done": true,
+     "notes": []
+    },
+    {
+     "id": "tests",
+     "label": "Tests",
+     "got": 0,
+     "max": 5,
+     "done": true,
+     "notes": []
+    },
+    {
+     "id": "ddx",
+     "label": "Differentials",
+     "got": 0,
+     "max": 20,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "formulation",
+     "label": "Formulation",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "plan",
+     "label": "Plan",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    }
+   ],
+   "hintLoss": 0,
+   "total": 26,
+   "reasoning": {
+    "got": 0,
+    "max": 30,
+    "done": false,
+    "notes": []
+   }
+  },
+  "hints": {
+   "used": 0,
+   "steps": [],
+   "max": 3,
+   "next": {
+    "n": 1,
+    "points": 0,
+    "usesHint": false
+   }
+  }
+ },
+ "pool": [
+  "substance-anxiety",
+  "gad",
+  "agoraphobia"
+ ],
+ "i8": {
+  "caseId": "dc-009",
+  "stage": 8,
+  "stages": [
+   {
+    "id": "referral",
+    "label": "Referral",
+    "done": true
+   },
+   {
+    "id": "history",
+    "label": "History",
+    "done": true
+   },
+   {
+    "id": "mse",
+    "label": "Mental state",
+    "done": true
+   },
+   {
+    "id": "risk",
+    "label": "Risk",
+    "done": true
+   },
+   {
+    "id": "tests",
+    "label": "Tests",
+    "done": true
+   },
+   {
+    "id": "ddx",
+    "label": "Differentials",
+    "done": true
+   },
+   {
+    "id": "formulation",
+    "label": "Formulation",
+    "done": true
+   },
+   {
+    "id": "plan",
+    "label": "Plan",
+    "done": true
+   },
+   {
+    "id": "debrief",
+    "label": "Debrief",
+    "done": false
+   }
+  ],
+  "status": "solved",
+  "setting": "Delhi · cardiology referral",
+  "difficulty": 1,
+  "opening": {
+   "who": "Imran, 31, a call-centre manager",
+   "says": "My heart races and I think I'm dying.",
+   "since": "About two months",
+   "seen": [
+    "Three emergency visits; every heart test normal",
+    "Shakes, sweats and his hands tingle in the attacks",
+    "Checks his pulse all day"
+   ]
+  },
+  "referral": {
+   "from": "Dr Malhotra, cardiologist at a private hospital in Saket",
+   "reason": "\"Recurrent chest tightness and palpitations. ECG, echo, TMT and troponin normal x3. Please see.\"",
+   "whyNow": "Last week he had a fourth attack in the metro, got off at the next station and sat on the platform for an hour; since then he has taken autos to work, which costs him money he does not have.",
+   "arrive": [
+    "Imran comes in briskly, in a blazer over a T-shirt, carrying a plastic folder of ECGs and a pulse oximeter clipped to his keys. He sits near the door.",
+    "Twice during the first ten minutes he puts two fingers on his wrist to check his pulse. He is polite and speaks quickly, and laughs nervously when he says the cardiologist thinks it is \"all in his head\"."
+   ]
+  },
+  "history": {
+   "budget": 30,
+   "used": 6,
+   "areas": [
+    {
+     "id": "complaint",
+     "label": "Presenting complaint and timeline",
+     "cost": 6,
+     "asked": true,
+     "text": "\"Dil itni zor se dhadakta hai, lagta hai abhi mar jaunga\" (My heart pounds so hard I think I will die right now). Two months ago, while watching a cricket match at home, his heart suddenly raced, his chest felt tight, he could not get his breath, his hands tingled, he sweated and shook, and he was sure he was having a heart attack. It peaked within ten minutes and was gone in half an hour. There have been three more since, one at work, one in the metro, one in bed. Each time he went to emergency; each time the tests were normal.",
+     "follow": [
+      {
+       "id": "complaint.1",
+       "ask": "Between attacks, what goes on in his mind?",
+       "cost": 2,
+       "asked": false,
+       "text": "He worries almost all day that another will come, checks his pulse \"maybe fifty times a day\", and has stopped the gym because a fast heart rate frightens him. He sleeps with the oximeter.",
+       "flag": true
+      },
+      {
+       "id": "complaint.2",
+       "ask": "Do the attacks come only in certain places, or also out of the blue?",
+       "cost": 2,
+       "asked": false,
+       "text": "The first came on the sofa with nothing going on. Since then he avoids crowded trains and lifts, but he can still go to work and the market.",
+       "flag": true
+      }
+     ]
+    },
+    {
+     "id": "past",
+     "label": "Past psychiatric history",
+     "cost": 4,
+     "asked": false,
+     "text": "No previous mental health treatment. He remembers \"exam nerves\" in Class 12 with a fast heart, nothing more. No depression, no self-harm.",
+     "follow": []
+    },
+    {
+     "id": "medical",
+     "label": "Medical history",
+     "cost": 4,
+     "asked": false,
+     "text": "Fit, no known illness. All cardiac tests normal three times, including echo and treadmill test. Thyroid normal. Blood sugar normal.",
+     "follow": [
+      {
+       "id": "medical.1",
+       "ask": "Any caffeine, energy drinks, inhalers, slimming pills or decongestants?",
+       "cost": 2,
+       "asked": false,
+       "text": "He drank three to four energy drinks a day during night shifts until the first attack; now none. Tea twice a day. No other medicines.",
+       "flag": true
+      }
+     ]
+    },
+    {
+     "id": "family",
+     "label": "Family history",
+     "cost": 4,
+     "asked": false,
+     "text": "His father, 58, had a heart attack at 52 and had a stent placed, which Imran witnessed in the hospital. His mother is \"a worrier\" and takes a tablet for \"nerves\". No suicide in the family.",
+     "follow": []
+    },
+    {
+     "id": "personal",
+     "label": "Personal and developmental history",
+     "cost": 4,
+     "asked": false,
+     "text": "Grew up in Old Delhi, B.Com from a city college, joined a call centre at 21 and became a shift manager at 28. Married for three years; his wife, Sana, is a schoolteacher. No children yet.",
+     "follow": []
+    },
+    {
+     "id": "substance",
+     "label": "Substance use",
+     "cost": 4,
+     "asked": false,
+     "text": "No alcohol (religious reasons), no smoking now; he smoked a few cigarettes a day in college. No cannabis or other drugs. The energy drinks stopped two months ago.",
+     "follow": []
+    },
+    {
+     "id": "premorbid",
+     "label": "Premorbid personality",
+     "cost": 4,
+     "asked": false,
+     "text": "Sociable, hardworking, \"the one who solves problems at work\". A bit of a worrier about health since his father's heart attack, but nothing that stopped him.",
+     "follow": []
+    },
+    {
+     "id": "social",
+     "label": "Social and cultural context",
+     "cost": 4,
+     "asked": false,
+     "text": "Night shifts for two years, often twelve hours. A promotion target this quarter. Money is tight: they are paying for his father's treatment. The autos now cost him ₹400 a day.",
+     "follow": []
+    },
+    {
+     "id": "collateral",
+     "label": "Collateral from family",
+     "cost": 6,
+     "asked": false,
+     "text": "His wife, Sana: \"He checks his pulse all day now. He won't climb stairs in case it starts again, he won't sit in the back of a car. He asked me to learn CPR.\" She is frightened too and has started to check on him at night.",
+     "follow": []
+    }
+   ]
+  },
+  "mse": {
+   "max": 6,
+   "submitted": true,
+   "domains": [
+    {
+     "id": "appearance",
+     "label": "Appearance",
+     "examined": false,
+     "finding": "Neatly dressed, a pulse oximeter on his key ring.",
+     "abnormal": false,
+     "marked": false
+    },
+    {
+     "id": "behaviour",
+     "label": "Behaviour and rapport",
+     "examined": true,
+     "finding": "Restless, checks his pulse, sits near the door. Good rapport.",
+     "abnormal": true,
+     "marked": true
+    },
+    {
+     "id": "speech",
+     "label": "Speech",
+     "examined": false,
+     "finding": "Slightly fast, coherent.",
+     "abnormal": false,
+     "marked": false
+    },
+    {
+     "id": "mood",
+     "label": "Mood (in their words)",
+     "examined": true,
+     "finding": "\"Tense. Always waiting for the next one.\"",
+     "abnormal": true,
+     "marked": true
+    },
+    {
+     "id": "affect",
+     "label": "Affect",
+     "examined": false,
+     "finding": "Anxious, reactive, laughs nervously.",
+     "abnormal": true,
+     "marked": false
+    },
+    {
+     "id": "form",
+     "label": "Thought form",
+     "examined": false,
+     "finding": "Logical.",
+     "abnormal": false,
+     "marked": false
+    },
+    {
+     "id": "content",
+     "label": "Thought content",
+     "examined": true,
+     "finding": "Preoccupied with having another attack and dying of a heart attack. No obsessions, no delusions. No suicidal ideas.",
+     "abnormal": true,
+     "marked": true
+    },
+    {
+     "id": "perception",
+     "label": "Perception",
+     "examined": false,
+     "finding": "No abnormal perceptions.",
+     "abnormal": false,
+     "marked": false
+    },
+    {
+     "id": "cognition",
+     "label": "Cognition",
+     "examined": false,
+     "finding": "Intact.",
+     "abnormal": false,
+     "marked": false
+    },
+    {
+     "id": "insight",
+     "label": "Insight and judgement",
+     "examined": true,
+     "finding": "Partial. He accepts the tests are normal but says \"maybe they missed something\".",
+     "abnormal": false,
+     "marked": false
+    }
+   ]
+  },
+  "risk": {
+   "questions": [
+    {
+     "id": "suicide",
+     "label": "Thoughts of suicide or self-harm",
+     "asked": true,
+     "answer": "No thoughts of suicide or self-harm. He is terrified of dying, not wishing for it."
+    },
+    {
+     "id": "others",
+     "label": "Harm to others",
+     "asked": false,
+     "answer": "No anger towards others, no aggression."
+    },
+    {
+     "id": "neglect",
+     "label": "Self-neglect",
+     "asked": false,
+     "answer": "Eating and sleeping a little less, still working and caring for himself."
+    },
+    {
+     "id": "vulnerability",
+     "label": "Vulnerability and safeguarding",
+     "asked": false,
+     "answer": "Spending money he does not have on autos and repeated emergency visits. Night shifts."
+    }
+   ],
+   "levels": [
+    "low",
+    "moderate",
+    "high"
+   ],
+   "actions": [
+    {
+     "i": 0,
+     "text": "Record low risk and move on to treating the attacks",
+     "grade": "best",
+     "why": "Matches the risk and moves to the real work: understanding and treating the attacks."
+    },
+    {
+     "i": 2,
+     "text": "Tell him plainly that there is nothing wrong with him",
+     "grade": "unsafe",
+     "why": "He has a real, treatable condition; dismissing it drives more doctor shopping."
+    },
+    {
+     "i": 3,
+     "text": "Ask the cardiologist for more heart tests to reassure him",
+     "grade": "unsafe",
+     "why": "Three normal work-ups are enough. More tests feed the checking."
+    },
+    {
+     "i": 1,
+     "text": "Advise him to go to emergency each time to be safe",
+     "grade": "unsafe",
+     "why": "Unsafe for his recovery: three full heart work-ups are normal, and each emergency visit relieves him briefly but teaches him the attacks are dangerous, so the fear grows."
+    }
+   ],
+   "picked": {
+    "level": "low",
+    "act": 0
+   },
+   "truth": {
+    "level": "low",
+    "why": "No suicidal thinking, no harm to others, functioning maintained. The risks are to his work, money and quality of life, not to safety."
+   }
+  },
+  "tests": {
+   "max": 3,
+   "items": [
+    {
+     "id": "t1",
+     "kind": "scale",
+     "label": "Panic severity scale (PDSS)",
+     "ordered": false,
+     "result": "Score 15, moderate to severe.",
+     "need": 2,
+     "why": "Measures severity and gives a baseline for treatment.",
+     "cost": {
+      "rs": 200,
+      "days": 0
+     },
+     "yield": 2,
+     "unsafe": null
+    },
+    {
+     "id": "t2",
+     "kind": "other",
+     "label": "Panic diary for two weeks: time, place, symptoms, thoughts",
+     "ordered": false,
+     "result": "Four attacks, two in crowded places, two at rest; each with the thought \"my heart will stop\".",
+     "need": 2,
+     "why": "Shows the pattern and the catastrophic thought that CBT will target.",
+     "cost": {
+      "rs": 0,
+      "days": 14
+     },
+     "yield": 2,
+     "unsafe": null
+    },
+    {
+     "id": "t3",
+     "kind": "lab",
+     "label": "Thyroid and blood sugar results (already done)",
+     "ordered": false,
+     "result": "Normal on three visits.",
+     "need": 1,
+     "why": "Already done; no need to repeat.",
+     "cost": {
+      "rs": 0,
+      "days": 0
+     },
+     "yield": 1,
+     "unsafe": null
+    },
+    {
+     "id": "t4",
+     "kind": "lab",
+     "label": "Repeat ECG and echo",
+     "ordered": false,
+     "result": "Not repeated.",
+     "need": 0,
+     "why": "Three normal work-ups. Repeating keeps the cycle of checking going.",
+     "cost": {
+      "rs": 2800,
+      "days": 1
+     },
+     "yield": 0,
+     "unsafe": null
+    },
+    {
+     "id": "t5",
+     "kind": "scale",
+     "label": "Agoraphobia questionnaire",
+     "ordered": false,
+     "result": "Mild avoidance of crowded trains and lifts.",
+     "need": 1,
+     "why": "Shows how far avoidance has spread; if it reaches more places, agoraphobia is added.",
+     "cost": {
+      "rs": 200,
+      "days": 0
+     },
+     "yield": 1,
+     "unsafe": null
+    }
+   ],
+   "budget": 2000,
+   "spent": {
+    "rs": 0,
+    "days": 0
+   }
+  },
+  "ddx": {
+   "pool": [
+    {
+     "id": "substance-anxiety",
+     "name": "Substance/medication-induced anxiety disorder"
+    },
+    {
+     "id": "gad",
+     "name": "Generalized anxiety disorder"
+    },
+    {
+     "id": "agoraphobia",
+     "name": "Agoraphobia"
+    },
+    {
+     "id": "somatic-symptom",
+     "name": "Somatic symptom disorder"
+    },
+    {
+     "id": "specific-phobia",
+     "name": "Specific phobia"
+    },
+    {
+     "id": "illness-anxiety",
+     "name": "Illness anxiety disorder"
+    },
+    {
+     "id": "panic",
+     "name": "Panic disorder"
+    },
+    {
+     "id": "anxiety-medical",
+     "name": "Anxiety disorder due to another medical condition"
+    }
+   ],
+   "ranked": [
+    "panic",
+    "agoraphobia",
+    "anxiety-medical"
+   ],
+   "answer": {
+    "id": "panic",
+    "name": "Panic disorder",
+    "chapter": "Anxiety disorders"
+   },
+   "why": [
+    {
+     "id": "panic",
+     "name": "Panic disorder",
+     "text": "Recurrent unexpected attacks peaking within minutes, with a month or more of worry about further attacks and a change in behaviour. That is panic disorder.",
+     "correct": true,
+     "key": false
+    },
+    {
+     "id": "gad",
+     "name": "Generalized anxiety disorder",
+     "text": "GAD is ongoing worry about many things. His fear is about sudden attacks themselves.",
+     "correct": false,
+     "key": false
+    },
+    {
+     "id": "illness-anxiety",
+     "name": "Illness anxiety disorder",
+     "text": "His fear follows real, unexpected panic attacks. Illness anxiety has few or no symptoms.",
+     "correct": false,
+     "key": false
+    },
+    {
+     "id": "agoraphobia",
+     "name": "Agoraphobia",
+     "text": "He avoids exertion, not two or more of the five agoraphobic situations.",
+     "correct": false,
+     "key": true
+    },
+    {
+     "id": "specific-phobia",
+     "name": "Specific phobia",
+     "text": "The attacks are unexpected, not triggered by one object or situation.",
+     "correct": false,
+     "key": false
+    },
+    {
+     "id": "anxiety-medical",
+     "name": "Anxiety disorder due to another medical condition",
+     "text": "Three full cardiac work-ups and thyroid tests are normal.",
+     "correct": false,
+     "key": true
+    },
+    {
+     "id": "substance-anxiety",
+     "name": "Substance/medication-induced anxiety disorder",
+     "text": "The energy drinks stopped two months ago and the attacks continue without them.",
+     "correct": false,
+     "key": false
+    },
+    {
+     "id": "somatic-symptom",
+     "name": "Somatic symptom disorder",
+     "text": "His fear is of the next attack, not lasting worry about ongoing symptoms; between attacks his body is well.",
+     "correct": false,
+     "key": false
+    }
+   ]
+  },
+  "formulation": {
+   "ps": [
+    {
+     "id": "presenting",
+     "label": "Presenting"
+    },
+    {
+     "id": "predisposing",
+     "label": "Predisposing"
+    },
+    {
+     "id": "precipitating",
+     "label": "Precipitating"
+    },
+    {
+     "id": "perpetuating",
+     "label": "Perpetuating"
+    },
+    {
+     "id": "protective",
+     "label": "Protective"
+    }
+   ],
+   "factors": [
+    {
+     "id": "f2",
+     "text": "Seeing his father's heart attack at 52",
+     "placed": "predisposing",
+     "truth": "predisposing"
+    },
+    {
+     "id": "f9",
+     "text": "No alcohol or drug use",
+     "placed": "protective",
+     "truth": "protective"
+    },
+    {
+     "id": "f7",
+     "text": "Repeated emergency visits, which reassure only briefly",
+     "placed": "perpetuating",
+     "truth": "perpetuating"
+    },
+    {
+     "id": "f4",
+     "text": "Night shifts, energy drinks and work pressure before the first attack",
+     "placed": "precipitating",
+     "truth": "precipitating"
+    },
+    {
+     "id": "f1",
+     "text": "Four sudden attacks of a racing heart and fear of dying, with constant worry about the next",
+     "placed": "presenting",
+     "truth": "presenting"
+    },
+    {
+     "id": "f8",
+     "text": "A caring wife and steady work",
+     "placed": "protective",
+     "truth": "protective"
+    },
+    {
+     "id": "f6",
+     "text": "Avoiding the gym, stairs and crowded trains",
+     "placed": "perpetuating",
+     "truth": "perpetuating"
+    },
+    {
+     "id": "f5",
+     "text": "Checking his pulse many times a day, which keeps attention on his heart",
+     "placed": "perpetuating",
+     "truth": "perpetuating"
+    },
+    {
+     "id": "f3",
+     "text": "A mother who is a worrier",
+     "placed": "predisposing",
+     "truth": "predisposing"
+    }
+   ]
+  },
+  "plan": {
+   "submitted": true,
+   "items": [
+    {
+     "id": "p4",
+     "text": "Raise with the psychiatrist: panic disorder, heart causes ruled out",
+     "picked": true,
+     "grade": "core",
+     "why": "Medicine choices sit with the psychiatrist."
+    },
+    {
+     "id": "p5",
+     "text": "A session with his wife on how to respond to attacks",
+     "picked": false,
+     "grade": "ok",
+     "why": "Helps her stop reassuring and checking with him."
+    },
+    {
+     "id": "p6",
+     "text": "Teach him to breathe into a paper bag during attacks",
+     "picked": false,
+     "grade": "avoid",
+     "why": "Not recommended and can be unsafe if a real medical problem is present."
+    },
+    {
+     "id": "p1",
+     "text": "Explain panic as the body's alarm going off without real danger",
+     "picked": true,
+     "grade": "core",
+     "why": "Understanding the alarm is the first step of CBT for panic."
+    },
+    {
+     "id": "p7",
+     "text": "Advise him to carry a tablet for attacks from a friend",
+     "picked": false,
+     "grade": "avoid",
+     "why": "Medicines without a prescriber are unsafe and outside your role."
+    },
+    {
+     "id": "p3",
+     "text": "Agree to stop pulse checks and emergency visits, with a plan",
+     "picked": true,
+     "grade": "core",
+     "why": "Reduces the safety behaviours that keep panic going."
+    },
+    {
+     "id": "p2",
+     "text": "CBT for panic, with exposure and dropping the checking",
+     "picked": true,
+     "grade": "core",
+     "why": "The best-evidence psychological treatment for panic disorder."
+    }
+   ]
+  },
+  "debrief": {
+   "overview": "Panic disorder needs recurrent unexpected panic attacks (a surge of fear peaking within minutes, with four or more body or mind symptoms) and at least 1 month of worry about more attacks or a change in behaviour to avoid them. Rule out heart, thyroid and substance causes once, then stop repeating tests.",
+   "walk": [
+    "Imran's attacks are textbook: a sudden surge of fear peaking within minutes, with racing heart, chest tightness, breathlessness, tingling, sweating, shaking and fear of dying. The first came out of the blue on his sofa.",
+    "Two things turn panic attacks into panic disorder: they recur unexpectedly, and for a month or more he worries about the next one and changes what he does. Both are clear: pulse checks, the oximeter, no gym, no stairs.",
+    "The medical work-up has been done three times. The job now is not more tests but to stop feeding the fear: checking and emergency visits reassure for an hour and keep the cycle going.",
+    "His father's heart attack gives the fear its shape. The energy drinks and night shifts may have set off the first attack, but they are gone and the attacks continue. His avoidance of trains and lifts should be watched: if it spreads, agoraphobia is diagnosed too."
+   ],
+   "errors": [
+    "Ordering more cardiac tests to reassure him.",
+    "Calling it generalised anxiety: his worry is about the attacks, not many everyday things.",
+    "Telling him it is all in his head.",
+    "Missing the stimulant history before deciding it is primary panic."
+   ],
+   "learn": [
+    "Panic disorder: recurrent unexpected attacks, plus a month or more of worry about further attacks or a change in behaviour.",
+    "An attack peaks within minutes, with four or more physical or mental symptoms.",
+    "Rule out cardiac, thyroid and stimulant causes once, then stop testing.",
+    "CBT for panic targets catastrophic thoughts, safety behaviours and avoidance."
+   ],
+   "missed": [
+    "Not asked: medical history, collateral from family.",
+    "Findings you did not examine: affect.",
+    "You did not ask: \"Between attacks, what goes on in his mind?\" He worries almost all day that another will come, checks his pulse \"maybe fifty times a day\", and has stopped the gym because a fast heart rate frightens him. He sleeps with the oximeter.",
+    "You did not ask: \"Do the attacks come only in certain places, or also out of the blue?\" The first came on the sofa with nothing going on. Since then he avoids crowded trains and lifts, but he can still go to work and the market.",
+    "You did not ask: \"Any caffeine, energy drinks, inhalers, slimming pills or decongestants?\" He drank three to four energy drinks a day during night shifts until the first attack; now none. Tea twice a day. No other medicines.",
+    "Panic severity scale (PDSS) was worth ordering. Measures severity and gives a baseline for treatment.",
+    "Panic diary for two weeks: time, place, symptoms, thoughts was worth ordering. Shows the pattern and the catastrophic thought that CBT will target."
+   ],
+   "timeline": [
+    {
+     "when": "Six years ago",
+     "what": "Father's heart attack; Imran at the hospital"
+    },
+    {
+     "when": "Two years ago",
+     "what": "Night shifts begin; energy drinks"
+    },
+    {
+     "when": "Two months ago",
+     "what": "First attack on the sofa; first emergency visit"
+    },
+    {
+     "when": "Last week",
+     "what": "Fourth attack in the metro"
+    },
+    {
+     "when": "Today",
+     "what": "Referred by the cardiologist"
+    }
+   ],
+   "genogram": {
+    "people": [
+     {
+      "id": "fa",
+      "sex": "m",
+      "gen": 1,
+      "label": "Father, 58, heart attack at 52",
+      "affected": true
+     },
+     {
+      "id": "mo",
+      "sex": "f",
+      "gen": 1,
+      "label": "Mother, 54, \"nerves\"",
+      "affected": true
+     },
+     {
+      "id": "pt",
+      "sex": "m",
+      "gen": 2,
+      "label": "Imran, 31",
+      "patient": true
+     },
+     {
+      "id": "wi",
+      "sex": "f",
+      "gen": 2,
+      "label": "Sana, 29"
+     },
+     {
+      "id": "si",
+      "sex": "f",
+      "gen": 2,
+      "label": "Sister, 27"
+     }
+    ],
+    "links": [
+     {
+      "couple": [
+       "fa",
+       "mo"
+      ],
+      "kids": [
+       "pt",
+       "si"
+      ]
+     },
+     {
+      "couple": [
+       "pt",
+       "wi"
+      ],
+      "kids": []
+     }
+    ]
+   },
+   "file": [
+    {
+     "area": "Presenting complaint and timeline",
+     "text": "\"Dil itni zor se dhadakta hai, lagta hai abhi mar jaunga\" (My heart pounds so hard I think I will die right now). Two months ago, while watching a cricket match at home, his heart suddenly raced, his chest felt tight, he could not get his breath, his hands tingled, he sweated and shook, and he was sure he was having a heart attack. It peaked within ten minutes and was gone in half an hour. There have been three more since, one at work, one in the metro, one in bed. Each time he went to emergency; each time the tests were normal.",
+     "asked": true
+    },
+    {
+     "area": "Past psychiatric history",
+     "text": "No previous mental health treatment. He remembers \"exam nerves\" in Class 12 with a fast heart, nothing more. No depression, no self-harm.",
+     "asked": false
+    },
+    {
+     "area": "Medical history",
+     "text": "Fit, no known illness. All cardiac tests normal three times, including echo and treadmill test. Thyroid normal. Blood sugar normal.",
+     "asked": false
+    },
+    {
+     "area": "Family history",
+     "text": "His father, 58, had a heart attack at 52 and had a stent placed, which Imran witnessed in the hospital. His mother is \"a worrier\" and takes a tablet for \"nerves\". No suicide in the family.",
+     "asked": false
+    },
+    {
+     "area": "Personal and developmental history",
+     "text": "Grew up in Old Delhi, B.Com from a city college, joined a call centre at 21 and became a shift manager at 28. Married for three years; his wife, Sana, is a schoolteacher. No children yet.",
+     "asked": false
+    },
+    {
+     "area": "Substance use",
+     "text": "No alcohol (religious reasons), no smoking now; he smoked a few cigarettes a day in college. No cannabis or other drugs. The energy drinks stopped two months ago.",
+     "asked": false
+    },
+    {
+     "area": "Premorbid personality",
+     "text": "Sociable, hardworking, \"the one who solves problems at work\". A bit of a worrier about health since his father's heart attack, but nothing that stopped him.",
+     "asked": false
+    },
+    {
+     "area": "Social and cultural context",
+     "text": "Night shifts for two years, often twelve hours. A promotion target this quarter. Money is tight: they are paying for his father's treatment. The autos now cost him ₹400 a day.",
+     "asked": false
+    },
+    {
+     "area": "Collateral from family",
+     "text": "His wife, Sana: \"He checks his pulse all day now. He won't climb stairs in case it starts again, he won't sit in the back of a car. He asked me to learn CPR.\" She is frightened too and has started to check on him at night.",
+     "asked": false
+    },
+    {
+     "area": "Presenting complaint and timeline: Between attacks, what goes on in his mind?",
+     "text": "He worries almost all day that another will come, checks his pulse \"maybe fifty times a day\", and has stopped the gym because a fast heart rate frightens him. He sleeps with the oximeter.",
+     "asked": false
+    },
+    {
+     "area": "Presenting complaint and timeline: Do the attacks come only in certain places, or also out of the blue?",
+     "text": "The first came on the sofa with nothing going on. Since then he avoids crowded trains and lifts, but he can still go to work and the market.",
+     "asked": false
+    },
+    {
+     "area": "Medical history: Any caffeine, energy drinks, inhalers, slimming pills or decongestants?",
+     "text": "He drank three to four energy drinks a day during night shifts until the first attack; now none. Tea twice a day. No other medicines.",
+     "asked": false
+    }
+   ],
+   "module": "anxiety",
+   "lookAlikes": [
+    {
+     "name": "Generalized anxiety disorder",
+     "whyNot": "GAD is ongoing worry about many things. His fear is about sudden attacks themselves."
+    },
+    {
+     "name": "Illness anxiety disorder",
+     "whyNot": "His fear follows real, unexpected panic attacks. Illness anxiety has few or no symptoms."
+    },
+    {
+     "name": "Agoraphobia",
+     "whyNot": "He avoids exertion, not two or more of the five agoraphobic situations."
+    },
+    {
+     "name": "Specific phobia",
+     "whyNot": "The attacks are unexpected, not triggered by one object or situation."
+    }
+   ]
+  },
+  "investigation": {
+   "snapNow": null,
+   "pool": [
+    {
+     "id": "substance-anxiety",
+     "name": "Substance/medication-induced anxiety disorder"
+    },
+    {
+     "id": "gad",
+     "name": "Generalized anxiety disorder"
+    },
+    {
+     "id": "agoraphobia",
+     "name": "Agoraphobia"
+    },
+    {
+     "id": "somatic-symptom",
+     "name": "Somatic symptom disorder"
+    },
+    {
+     "id": "specific-phobia",
+     "name": "Specific phobia"
+    },
+    {
+     "id": "illness-anxiety",
+     "name": "Illness anxiety disorder"
+    },
+    {
+     "id": "panic",
+     "name": "Panic disorder"
+    },
+    {
+     "id": "anxiety-medical",
+     "name": "Anxiety disorder due to another medical condition"
+    }
+   ],
+   "snaps": [
+    {
+     "at": "h",
+     "label": "After the history",
+     "items": [
+      {
+       "id": "panic",
+       "name": "Panic disorder",
+       "c": 6
+      },
+      {
+       "id": "anxiety-medical",
+       "name": "Anxiety disorder due to another medical condition",
+       "c": 3
+      },
+      {
+       "id": "agoraphobia",
+       "name": "Agoraphobia",
+       "c": 1
+      }
+     ]
+    },
+    {
+     "at": "m",
+     "label": "After the mental state",
+     "items": [
+      {
+       "id": "panic",
+       "name": "Panic disorder",
+       "c": 6
+      },
+      {
+       "id": "agoraphobia",
+       "name": "Agoraphobia",
+       "c": 3
+      },
+      {
+       "id": "anxiety-medical",
+       "name": "Anxiety disorder due to another medical condition",
+       "c": 1
+      }
+     ]
+    },
+    {
+     "at": "t",
+     "label": "After the tests",
+     "items": [
+      {
+       "id": "panic",
+       "name": "Panic disorder",
+       "c": 6
+      },
+      {
+       "id": "agoraphobia",
+       "name": "Agoraphobia",
+       "c": 3
+      },
+      {
+       "id": "anxiety-medical",
+       "name": "Anxiety disorder due to another medical condition",
+       "c": 1
+      }
+     ]
+    }
+   ],
+   "collateral": {
+    "budget": 12,
+    "used": 4,
+    "sources": [
+     {
+      "id": "c1",
+      "kind": "doc",
+      "who": "Emergency slips from three hospitals",
+      "label": "Read his emergency visit slips",
+      "cost": 4,
+      "opened": true,
+      "text": "Four visits in two months. Each time: ECG normal, troponin normal, \"anxiety, reassured, discharged\".",
+      "yield": 2,
+      "why": "Shows the pattern of repeated emergency visits that the plan must stop."
+     },
+     {
+      "id": "c2",
+      "kind": "person",
+      "who": "His shift supervisor",
+      "label": "Call his workplace, with his consent",
+      "cost": 8,
+      "opened": false,
+      "text": "\"He is good at his job. Lately he leaves the floor to check his pulse and asks for day shifts.\"",
+      "yield": 1,
+      "why": "Shows the effect on work, which matters for the plan."
+     },
+     {
+      "id": "c3",
+      "kind": "doc",
+      "who": "A fitness tracker printout",
+      "label": "Read his heart rate log",
+      "cost": 4,
+      "opened": false,
+      "text": "Heart rate peaks during attacks, normal otherwise.",
+      "yield": 0,
+      "why": "Adds little after three normal heart work-ups, and feeds the checking."
+     }
+    ]
+   },
+   "debrief": {
+    "steps": [
+     {
+      "from": "After the history",
+      "to": "After the mental state",
+      "move": "held",
+      "label": "Held a good list",
+      "before": 0.8,
+      "after": 0.9
+     },
+     {
+      "from": "After the mental state",
+      "to": "After the tests",
+      "move": "held",
+      "label": "Held a good list",
+      "before": 0.8,
+      "after": 0.8
+     }
+    ],
+    "fit": [
+     {
+      "at": "h",
+      "label": "After the history",
+      "fit": 0.9
+     },
+     {
+      "at": "m",
+      "label": "After the mental state",
+      "fit": 0.9
+     },
+     {
+      "at": "t",
+      "label": "After the tests",
+      "fit": 0.8
+     }
+    ],
+    "parts": {
+     "order": 1,
+     "ddx": 12,
+     "invest": 2,
+     "safety": 8
+    },
+    "path": {
+     "ask": {
+      "ideal": [
+       {
+        "label": "Presenting complaint and timeline",
+        "why": "The shape of the attacks: sudden, peaking in minutes, with fear of dying.",
+        "done": true
+       },
+       {
+        "label": "Do the attacks come only in certain places, or also out of the blue?",
+        "why": "Attacks out of the blue are what make this panic disorder.",
+        "done": false
+       },
+       {
+        "label": "Between attacks, what goes on in his mind?",
+        "why": "Worry between attacks and pulse checking show what keeps it going.",
+        "done": false
+       },
+       {
+        "label": "Medical history",
+        "why": "Three normal heart work-ups matter; you should not order a fourth.",
+        "done": false
+       },
+       {
+        "label": "Any caffeine, energy drinks, inhalers, slimming pills or decongestants?",
+        "why": "Energy drinks can trigger attacks and must be asked about.",
+        "done": false
+       },
+       {
+        "label": "Collateral from family",
+        "why": "His wife describes the avoidance and the checking at home.",
+        "done": false
+       }
+      ],
+      "yours": [
+       "Presenting complaint and timeline"
+      ]
+     },
+     "mse": {
+      "ideal": [
+       {
+        "label": "Thought content",
+        "why": "Preoccupation with the next attack and with dying is the core thinking.",
+        "done": true
+       },
+       {
+        "label": "Behaviour and rapport",
+        "why": "Pulse checking and sitting near the door show safety behaviours.",
+        "done": true
+       },
+       {
+        "label": "Mood (in their words)",
+        "why": "Tense, waiting for the next one.",
+        "done": true
+       },
+       {
+        "label": "Insight and judgement",
+        "why": "Partial insight tells you how to explain the plan.",
+        "done": true
+       }
+      ],
+      "yours": [
+       "Thought content",
+       "Behaviour and rapport",
+       "Mood (in their words)",
+       "Insight and judgement"
+      ]
+     },
+     "tests": {
+      "ideal": [
+       {
+        "label": "Panic diary for two weeks: time, place, symptoms, thoughts",
+        "why": "A diary shows how often attacks come, where, and the thoughts with them.",
+        "done": false
+       },
+       {
+        "label": "Panic severity scale (PDSS)",
+        "why": "A severity baseline for treatment.",
+        "done": false
+       },
+       {
+        "label": "Agoraphobia questionnaire",
+        "why": "Measures how much he has started to avoid.",
+        "done": false
+       }
+      ],
+      "yours": []
+     },
+     "ddx": [
+      {
+       "at": "h",
+       "label": "After the history",
+       "ideal": [
+        {
+         "name": "Panic disorder",
+         "c": 6
+        },
+        {
+         "name": "Anxiety disorder due to another medical condition",
+         "c": 2
+        },
+        {
+         "name": "Agoraphobia",
+         "c": 2
+        }
+       ],
+       "why": "Sudden attacks, some out of the blue, with constant worry about the next one. Energy drinks and avoidance still need weighing.",
+       "yours": [
+        {
+         "name": "Panic disorder",
+         "c": 6
+        },
+        {
+         "name": "Anxiety disorder due to another medical condition",
+         "c": 3
+        },
+        {
+         "name": "Agoraphobia",
+         "c": 1
+        }
+       ]
+      },
+      {
+       "at": "m",
+       "label": "After the mental state",
+       "ideal": [
+        {
+         "name": "Panic disorder",
+         "c": 7
+        },
+        {
+         "name": "Agoraphobia",
+         "c": 2
+        },
+        {
+         "name": "Anxiety disorder due to another medical condition",
+         "c": 1
+        }
+       ],
+       "why": "Fear of another attack and safety behaviours on examination, and no medical signs.",
+       "yours": [
+        {
+         "name": "Panic disorder",
+         "c": 6
+        },
+        {
+         "name": "Agoraphobia",
+         "c": 3
+        },
+        {
+         "name": "Anxiety disorder due to another medical condition",
+         "c": 1
+        }
+       ]
+      },
+      {
+       "at": "t",
+       "label": "After the tests",
+       "ideal": [
+        {
+         "name": "Panic disorder",
+         "c": 8
+        },
+        {
+         "name": "Agoraphobia",
+         "c": 1
+        },
+        {
+         "name": "Anxiety disorder due to another medical condition",
+         "c": 1
+        }
+       ],
+       "why": "The diary shows attacks at rest and in crowds. Avoidance is mild, so panic disorder leads.",
+       "yours": [
+        {
+         "name": "Panic disorder",
+         "c": 6
+        },
+        {
+         "name": "Agoraphobia",
+         "c": 3
+        },
+        {
+         "name": "Anxiety disorder due to another medical condition",
+         "c": 1
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "score": {
+   "parts": [
+    {
+     "id": "history",
+     "label": "History",
+     "got": 3,
+     "max": 20,
+     "done": true,
+     "notes": [
+      "Not asked: medical history, collateral from family.",
+      "Follow-up questions that mattered and were not asked: 3."
+     ]
+    },
+    {
+     "id": "mse",
+     "label": "Mental state",
+     "got": 9,
+     "max": 10,
+     "done": true,
+     "notes": [
+      "Findings you did not examine: affect."
+     ]
+    },
+    {
+     "id": "risk",
+     "label": "Risk",
+     "got": 14,
+     "max": 15,
+     "done": true,
+     "notes": []
+    },
+    {
+     "id": "tests",
+     "label": "Tests",
+     "got": 0,
+     "max": 5,
+     "done": true,
+     "notes": []
+    },
+    {
+     "id": "ddx",
+     "label": "Differentials",
+     "got": 20,
+     "max": 20,
+     "done": true,
+     "notes": []
+    },
+    {
+     "id": "formulation",
+     "label": "Formulation",
+     "got": 15,
+     "max": 15,
+     "done": true,
+     "notes": [
+      "9 of 9 factors placed well."
+     ]
+    },
+    {
+     "id": "plan",
+     "label": "Plan",
+     "got": 15,
+     "max": 15,
+     "done": true,
+     "notes": []
+    }
+   ],
+   "hintLoss": 0,
+   "total": 76,
+   "reasoning": {
+    "got": 23,
+    "max": 30,
+    "done": true,
+    "notes": []
+   }
+  },
+  "hints": {
+   "used": 0,
+   "steps": [
+    "Think of the anxiety disorders, where the body's alarm goes off.",
+    "The attacks come out of nowhere, even while watching TV, and now he worries about the next one: unexpected attacks plus worry about them is the key.",
+    "Choose between panic disorder, generalised anxiety disorder and agoraphobia."
+   ],
+   "max": 3,
+   "next": null
+  }
+ },
+ "nb4": {
+  "caseId": "dc-010",
+  "stage": 4,
+  "stages": [
+   {
+    "id": "referral",
+    "label": "Referral",
+    "done": true
+   },
+   {
+    "id": "history",
+    "label": "History",
+    "done": true
+   },
+   {
+    "id": "mse",
+    "label": "Mental state",
+    "done": true
+   },
+   {
+    "id": "risk",
+    "label": "Risk",
+    "done": true
+   },
+   {
+    "id": "tests",
+    "label": "Tests",
+    "done": false
+   },
+   {
+    "id": "ddx",
+    "label": "Differentials",
+    "done": false
+   },
+   {
+    "id": "formulation",
+    "label": "Formulation",
+    "done": false
+   },
+   {
+    "id": "plan",
+    "label": "Plan",
+    "done": false
+   },
+   {
+    "id": "debrief",
+    "label": "Debrief",
+    "done": false
+   }
+  ],
+  "status": "playing",
+  "setting": "Toronto · family doctor",
+  "difficulty": 1,
+  "opening": {
+   "who": "Anita, 45, a homemaker, seen by her family doctor",
+   "says": "My mind never switches off.",
+   "since": "Most days for over a year",
+   "seen": [
+    "Worries about her children, money, her mother and the car",
+    "Tense shoulders, tired and irritable",
+    "Sleeps badly"
+   ]
+  },
+  "referral": {
+   "from": "Her family doctor in Brampton, by letter",
+   "reason": "\"Long-standing worry, poor sleep, muscle tension. Thyroid normal. Please assess.\"",
+   "whyNow": "She broke down at the doctor's office when asked about her blood pressure, saying she cannot remember the last day she did not worry.",
+   "arrive": [
+    "Anita arrives early, in a salwar suit and a winter jacket, and apologises for being early. She has made a list of her questions on the back of a pharmacy receipt.",
+    "She rubs her neck and shoulders often, sits upright and tense, and asks twice whether this appointment will take long because her son finishes school at three.",
+    "Her phone buzzes twice; both times she glances at it and says it is her husband checking in, then corrects herself: she had texted him first, to make sure he reached work safely in the snow."
+   ]
+  },
+  "history": {
+   "budget": 30,
+   "used": 0,
+   "areas": [
+    {
+     "id": "complaint",
+     "label": "Presenting complaint and timeline",
+     "cost": 6,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "past",
+     "label": "Past psychiatric history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "medical",
+     "label": "Medical history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "family",
+     "label": "Family history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "personal",
+     "label": "Personal and developmental history",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "substance",
+     "label": "Substance use",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "premorbid",
+     "label": "Premorbid personality",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "social",
+     "label": "Social and cultural context",
+     "cost": 4,
+     "asked": false,
+     "text": null,
+     "follow": []
+    },
+    {
+     "id": "collateral",
+     "label": "Collateral from family",
+     "cost": 6,
+     "asked": false,
+     "text": null,
+     "follow": []
+    }
+   ]
+  },
+  "mse": {
+   "max": 6,
+   "submitted": true,
+   "domains": [
+    {
+     "id": "appearance",
+     "label": "Appearance",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "behaviour",
+     "label": "Behaviour and rapport",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "speech",
+     "label": "Speech",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "mood",
+     "label": "Mood (in their words)",
+     "examined": true,
+     "finding": "\"Tense, always tense.\"",
+     "abnormal": true,
+     "marked": false
+    },
+    {
+     "id": "affect",
+     "label": "Affect",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "form",
+     "label": "Thought form",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "content",
+     "label": "Thought content",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "perception",
+     "label": "Perception",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "cognition",
+     "label": "Cognition",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    },
+    {
+     "id": "insight",
+     "label": "Insight and judgement",
+     "examined": false,
+     "finding": null,
+     "abnormal": null,
+     "marked": false
+    }
+   ]
+  },
+  "risk": {
+   "questions": [
+    {
+     "id": "suicide",
+     "label": "Thoughts of suicide or self-harm",
+     "asked": false,
+     "answer": null
+    },
+    {
+     "id": "others",
+     "label": "Harm to others",
+     "asked": false,
+     "answer": null
+    },
+    {
+     "id": "neglect",
+     "label": "Self-neglect",
+     "asked": false,
+     "answer": null
+    },
+    {
+     "id": "vulnerability",
+     "label": "Vulnerability and safeguarding",
+     "asked": false,
+     "answer": null
+    }
+   ],
+   "levels": [
+    "low",
+    "moderate",
+    "high"
+   ],
+   "actions": [
+    {
+     "i": 0,
+     "text": "Record low risk and flag the nightly tablets to her doctor",
+     "grade": "best",
+     "why": "Proportionate, and it does not miss the medication issue."
+    },
+    {
+     "i": 1,
+     "text": "Give her crisis numbers and end the risk questions",
+     "grade": "ok",
+     "why": "Fine information, but it misses the medication and isolation issues."
+    },
+    {
+     "i": 3,
+     "text": "Tell her to stop the pharmacy sleeping tablets tonight",
+     "grade": "unsafe",
+     "why": "Medication advice belongs to her doctor."
+    },
+    {
+     "i": 2,
+     "text": "Skip risk questions: anxious people do not harm themselves",
+     "grade": "unsafe",
+     "why": "Anxiety disorders do carry suicide risk; always ask."
+    }
+   ],
+   "picked": {
+    "level": "low",
+    "act": 0
+   },
+   "truth": {
+    "level": "low",
+    "why": "No suicidal thinking, functioning intact. Isolation and nightly over-the-counter tablets are worth noting and addressing in the plan."
+   }
+  },
+  "tests": {
+   "max": 3,
+   "items": [
+    {
+     "id": "t1",
+     "kind": "scale",
+     "label": "Anxiety scale (GAD-7)",
+     "ordered": false,
+     "result": null,
+     "need": null,
+     "why": null,
+     "cost": {
+      "rs": 200,
+      "days": 0
+     },
+     "yield": null,
+     "unsafe": null
+    },
+    {
+     "id": "t2",
+     "kind": "scale",
+     "label": "Depression scale (PHQ-9)",
+     "ordered": false,
+     "result": null,
+     "need": null,
+     "why": null,
+     "cost": {
+      "rs": 200,
+      "days": 0
+     },
+     "yield": null,
+     "unsafe": null
+    },
+    {
+     "id": "t3",
+     "kind": "lab",
+     "label": "Thyroid result (already done)",
+     "ordered": false,
+     "result": null,
+     "need": null,
+     "why": null,
+     "cost": {
+      "rs": 0,
+      "days": 0
+     },
+     "yield": null,
+     "unsafe": null
+    },
+    {
+     "id": "t4",
+     "kind": "other",
+     "label": "Worry diary for two weeks",
+     "ordered": false,
+     "result": null,
+     "need": null,
+     "why": null,
+     "cost": {
+      "rs": 0,
+      "days": 14
+     },
+     "yield": null,
+     "unsafe": null
+    },
+    {
+     "id": "t5",
+     "kind": "imaging",
+     "label": "Brain scan",
+     "ordered": false,
+     "result": null,
+     "need": null,
+     "why": null,
+     "cost": {
+      "rs": 3000,
+      "days": 1
+     },
+     "yield": null,
+     "unsafe": null
+    }
+   ],
+   "budget": null,
+   "spent": {
+    "rs": 0,
+    "days": 0
+   }
+  },
+  "ddx": null,
+  "formulation": null,
+  "plan": null,
+  "debrief": null,
+  "investigation": {
+   "snapNow": null,
+   "pool": [
+    {
+     "id": "illness-anxiety",
+     "name": "Illness anxiety disorder"
+    },
+    {
+     "id": "panic",
+     "name": "Panic disorder"
+    },
+    {
+     "id": "mdd",
+     "name": "Major depressive disorder"
+    },
+    {
+     "id": "anxiety-medical",
+     "name": "Anxiety disorder due to another medical condition"
+    },
+    {
+     "id": "social-anxiety",
+     "name": "Social anxiety disorder"
+    },
+    {
+     "id": "gad",
+     "name": "Generalized anxiety disorder"
+    },
+    {
+     "id": "ocd",
+     "name": "Obsessive-compulsive disorder"
+    },
+    {
+     "id": "adjustment",
+     "name": "Adjustment disorder"
+    }
+   ],
+   "snaps": [
+    {
+     "at": "h",
+     "label": "After the history",
+     "items": [
+      {
+       "id": "gad",
+       "name": "Generalized anxiety disorder",
+       "c": 6
+      },
+      {
+       "id": "ocd",
+       "name": "Obsessive-compulsive disorder",
+       "c": 3
+      },
+      {
+       "id": "panic",
+       "name": "Panic disorder",
+       "c": 1
+      }
+     ]
+    },
+    {
+     "at": "m",
+     "label": "After the mental state",
+     "items": [
+      {
+       "id": "gad",
+       "name": "Generalized anxiety disorder",
+       "c": 6
+      },
+      {
+       "id": "ocd",
+       "name": "Obsessive-compulsive disorder",
+       "c": 3
+      },
+      {
+       "id": "panic",
+       "name": "Panic disorder",
+       "c": 1
+      }
+     ]
+    }
+   ],
+   "collateral": null,
+   "debrief": null
+  },
+  "score": {
+   "parts": [
+    {
+     "id": "history",
+     "label": "History",
+     "got": 0,
+     "max": 20,
+     "done": true,
+     "notes": [
+      "Not asked: presenting complaint and timeline, social and cultural context, collateral from family.",
+      "Follow-up questions that mattered and were not asked: 3."
+     ]
+    },
+    {
+     "id": "mse",
+     "label": "Mental state",
+     "got": 1,
+     "max": 10,
+     "done": true,
+     "notes": [
+      "Findings you did not examine: behaviour and rapport, affect, thought content, cognition."
+     ]
+    },
+    {
+     "id": "risk",
+     "label": "Risk",
+     "got": 10,
+     "max": 15,
+     "done": true,
+     "notes": [
+      "Suicide was not asked about."
+     ]
+    },
+    {
+     "id": "tests",
+     "label": "Tests",
+     "got": 0,
+     "max": 5,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "ddx",
+     "label": "Differentials",
+     "got": 0,
+     "max": 20,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "formulation",
+     "label": "Formulation",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    },
+    {
+     "id": "plan",
+     "label": "Plan",
+     "got": 0,
+     "max": 15,
+     "done": false,
+     "notes": []
+    }
+   ],
+   "hintLoss": 0,
+   "total": 11,
+   "reasoning": {
+    "got": 0,
+    "max": 30,
+    "done": false,
+    "notes": []
+   }
+  },
+  "hints": {
+   "used": 0,
+   "steps": [],
+   "max": 3,
+   "next": {
+    "n": 1,
+    "points": 0,
+    "usesHint": false
+   }
+  }
+ }
+}

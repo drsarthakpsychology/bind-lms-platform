@@ -26,7 +26,8 @@ describe("Daily case work-up on the phone", () => {
     expect(screen.getByTestId("workup-referral")).toBeTruthy();
     expect(screen.getByText(F.s0.referral.arrive[0]!)).toBeTruthy();
     await press("workup-next");
-    expect(sent).toEqual([{ t: "w", k: "next" }]);
+    // Newer screens start every work-up as an investigation.
+    expect(sent).toEqual([{ t: "w", k: "next", inv: true }]);
   });
 
   it("history shows the time left, what was asked, and asks the next area", async () => {

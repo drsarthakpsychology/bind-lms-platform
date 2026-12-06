@@ -33,9 +33,25 @@ export type FeatureKey =
   | "modules"
   | "knowledge_tutor"
   | "learn"
-  | "lab";
+  | "lab"
+  | "testing_lab";
 
 export type FlagStatus = "off" | "live" | "unlocked";
+
+/**
+ * Switches that follow another one until the owner sets them: a missing row
+ * takes the other switch's state, so nothing changes before the SQL is run
+ * (supabase/migrations_pending/2026_12_07_testing_lab_flag.sql).
+ */
+export const FOLLOWS: Partial<Record<FeatureKey, FeatureKey>> = { testing_lab: "osce" };
+
+/** Fill in the switches that have no row of their own. Pure. */
+export function withDefaults(flags: Record<string, FlagStatus>): Record<string, FlagStatus> {
+  for (const [key, from] of Object.entries(FOLLOWS)) {
+    if (!(key in flags) && from && flags[from]) flags[key] = flags[from];
+  }
+  return flags;
+}
 
 const CACHE_TTL_MS = 30_000;
 let cache: { at: number; flags: Record<string, FlagStatus> } | null = null;
@@ -51,6 +67,7 @@ export async function readFlags(): Promise<Record<string, FlagStatus>> {
       const { data } = await admin.from("feature_flags").select("key, status");
       const flags: Record<string, FlagStatus> = {};
       for (const f of data ?? []) flags[String(f.key)] = (f.status as FlagStatus) ?? "unlocked";
+      withDefaults(flags);
       cache = { at: Date.now(), flags };
       return flags;
     } finally {

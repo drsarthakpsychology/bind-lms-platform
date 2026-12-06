@@ -7,7 +7,8 @@ export const STALE_MOVE = "Please try that again.";
 
 export const isStaleMove = (e: unknown): boolean => e instanceof ApiFailure && e.code === "bad_request" && e.message === STALE_MOVE;
 
-type MoveInput = { mode: "daily" | "practice"; caseId?: string; action: DailyAction | WorkupAction; format?: "workup" };
+/** `replay` (Investigate any case): the phone keeps the log and sends it with each move; nothing is saved on the server. */
+type MoveInput = { mode: "daily" | "practice" | "replay"; caseId?: string; action: DailyAction | WorkupAction; format?: "workup"; log?: unknown[] };
 
 /**
  * One Daily case move. When the server refuses it as stale (two moves at
@@ -19,7 +20,7 @@ export async function dailyMoveOrReload(input: MoveInput, reload: (fresh: DailyM
     return await play<DailyMove>("daily", "move", input);
   } catch (e) {
     if (isStaleMove(e)) {
-      await play<DailyMove>("daily", "move", { mode: input.mode, caseId: input.caseId, ...(input.format ? { format: input.format } : {}) }).then(reload, () => undefined);
+      await play<DailyMove>("daily", "move", { mode: input.mode, caseId: input.caseId, ...(input.format ? { format: input.format } : {}), ...(input.log ? { log: input.log } : {}) }).then(reload, () => undefined);
     }
     throw e;
   }

@@ -33,6 +33,8 @@ vi.mock("@/lib/history/server", () => ({
 import { checkAdministration, checkConversion, checkInterpretation, checkReport, checkScoring, loadStep } from "./actions";
 import { findProtocol } from "@/lib/testing/tools";
 import { allKeyed, convertSheet, scoreSheet } from "@/lib/testing/score";
+import { sign } from "@/lib/games/token";
+import { PASS_LABEL, passOk } from "@/lib/testing/server";
 
 const ID = "phq9-neha";
 const right = () => {
@@ -127,5 +129,21 @@ describe("Testing Lab actions", () => {
   it("refuses unknown cases", async () => {
     expect(await checkScoring("nope", {})).toBeNull();
     expect(await loadStep(ID, "report" as never)).toBeNull();
+  });
+
+  it("a pass carries the Testing Lab label: the same fields signed without it, or with another label, are refused", async () => {
+    const t = Date.now();
+    const bare = sign({ u: "u1", p: ID, s: "score", t });
+    const other = sign({ k: "game-run", u: "u1", p: ID, s: "score", t });
+    const real = sign({ k: PASS_LABEL, u: "u1", p: ID, s: "score", t });
+    expect(passOk(bare, "u1", ID, "score")).toBe(false);
+    expect(passOk(other, "u1", ID, "score")).toBe(false);
+    expect(passOk(real, "u1", ID, "score")).toBe(true);
+    expect(passOk(real, "u2", ID, "score")).toBe(false);
+    expect(passOk(sign({ k: PASS_LABEL, u: "u1", p: ID, s: "score", t: t - 25 * 3600_000 }), "u1", ID, "score")).toBe(false);
+    writeFails = true;
+    expect(await checkConversion(ID, {}, bare)).toEqual({ locked: true });
+    expect(await checkConversion(ID, {}, other)).toEqual({ locked: true });
+    expect(await checkConversion(ID, {}, real)).toHaveProperty("result");
   });
 });

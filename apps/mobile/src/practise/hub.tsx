@@ -49,7 +49,25 @@ const APP: Record<string, { href: string; icon: Icon }> = {
   league: { href: "/game/leaderboard?board=league", icon: "trophy" },
   quiz: { href: "/game/leaderboard?board=quiz", icon: "trophy" },
   overall: { href: "/game/leaderboard?board=overall", icon: "trophy" },
+  testing: { href: "/testing", icon: "list" },
 };
+
+/**
+ * Rows the server still sends as "web" so older builds keep opening the
+ * website, which this build draws natively (the Testing Lab). Kept as the
+ * same object per answer, so memoised children do not redraw.
+ */
+const NATIVE_HERE = new Set(["testing"]);
+const owned = new WeakMap<PractiseHubData, PractiseHubData>();
+export function ownScreens(s: PractiseHubData | undefined): PractiseHubData | undefined {
+  if (!s) return s;
+  const had = owned.get(s);
+  if (had) return had;
+  const fix = (rows: PractiseRow[]) => rows.map((r) => (NATIVE_HERE.has(r.id) && r.play === "web" ? { ...r, play: "native" as const } : r));
+  const out = { ...s, cases: fix(s.cases), games: fix(s.games) };
+  owned.set(s, out);
+  return out;
+}
 
 /** Where a row opens: the app's own screen, or the website for the few parts that need voice or live peers. */
 export function openRow(r: PractiseRow): void {
@@ -59,7 +77,7 @@ export function openRow(r: PractiseRow): void {
   }
   recentPractise.add(r.id);
   const own = APP[r.id];
-  if (r.play === "native" && own) {
+  if ((r.play === "native" || NATIVE_HERE.has(r.id)) && own) {
     router.push(own.href);
     return;
   }
@@ -356,7 +374,7 @@ export function PractiseHub() {
   const q = useRead<PractiseHubData>("/practise");
   const prep = useRead<PrepHome>("/prep");
   const shop = useRead<XpShop>("/leaderboards/shop");
-  const s = q.data;
+  const s = ownScreens(q.data);
   const daily = s?.cases.find((r) => r.id === "daily" && !r.locked);
   const solved = daily?.trailing === "Done today";
   const resume = s?.resume ? hrefFor(s.resume.target) : null;
@@ -463,7 +481,7 @@ const GROUPS: Record<string, string> = { cases: "Cases", games: "Games", boards:
  */
 export function PractiseGroup({ group }: { group: string }) {
   const q = useRead<PractiseHubData>("/practise");
-  const s = q.data;
+  const s = ownScreens(q.data);
   const level = LEVELS.find((l) => l.id === group && !(group in GROUPS));
   const key = level ? level.id : group in GROUPS ? group : "cases";
   const title = level ? level.name : GROUPS[key]!;
