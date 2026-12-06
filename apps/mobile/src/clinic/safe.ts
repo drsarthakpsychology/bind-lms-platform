@@ -235,7 +235,16 @@ const counts = (v: unknown): C.SessionCounts => {
   return { expected, in: inn, out, late: num(r.late), leave, missing: r.missing !== undefined ? num(r.missing) : Math.max(0, expected - inn - out - leave) };
 };
 
-export const adminSession = (v: unknown): C.AdminSession => ({ ...session(v), counts: counts(obj(v).counts) });
+const TRACK_STATES: C.Tracking["state"][] = ["legacy", "not_started", "tracking", "stopped", "closed", "cancelled"];
+/** The admin's Start tracking, or null from an older server. */
+export function tracking(v: unknown): C.Tracking | null {
+  if (!v || typeof v !== "object") return null;
+  const r = obj(v);
+  const state = TRACK_STATES.includes(r.state as C.Tracking["state"]) ? (r.state as C.Tracking["state"]) : "legacy";
+  return { ready: bool(r.ready), state, startedAt: strOr(r.startedAt), stoppedAt: strOr(r.stoppedAt), line: str(r.line), onTimeUntil: strOr(r.onTimeUntil), canStart: bool(r.canStart) };
+}
+
+export const adminSession = (v: unknown): C.AdminSession => ({ ...session(v), counts: counts(obj(v).counts), tracking: tracking(obj(v).tracking) });
 
 /** GET /clinic/admin/overview, with today's note from GET /clinic/admin/sessions. */
 export function adminToday(v: unknown, sessions?: unknown): C.AdminClinicToday {
@@ -281,10 +290,29 @@ export function sessionDetail(v: unknown): C.AdminSessionDetail {
     .map((o) => {
       const inAt = strOr(o.inAt);
       const outAt = strOr(o.outAt);
-      return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt) };
+      return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt), onTime: bool(o.onTime), onTimeBy: strOr(o.onTimeBy), onTimeAt: strOr(o.onTimeAt) };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
-  return { session: { ...session(r.session), counts: counts(r.counts) }, roster, open: bool(r.open), lateMinutes: num(r.lateMinutes, 10) };
+  const t = tracking(r.tracking);
+  return { session: { ...session(r.session), counts: counts(r.counts), tracking: t }, roster, open: bool(r.open), lateMinutes: num(r.lateMinutes, 10), tracking: t };
+}
+
+/** POST .../attendance/bulk and .../attendance/on-time: how many changed, and the list now. */
+export function bulkResult(v: unknown): { changed: number; skipped: number; live: C.AdminSessionDetail } {
+  const r = obj(v);
+  return { changed: num(r.changed), skipped: num(r.skipped), live: sessionDetail(r.live) };
+}
+
+/** GET /clinic/admin/attendance/sessions */
+export function sessionList(v: unknown): C.SessionList {
+  const r = obj(v);
+  return { from: str(r.from), to: str(r.to), sessions: arr(r.sessions).map(adminSession) };
+}
+
+/** GET .../attendance/csv */
+export function csvFile(v: unknown): { filename: string; csv: string } {
+  const r = obj(v);
+  return { filename: str(r.filename, "attendance.csv"), csv: str(r.csv) };
 }
 
 export function showCode(v: unknown): C.ShowCode {

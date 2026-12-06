@@ -104,6 +104,8 @@ export const clinicAdminQo = {
       return S.adminToday(o, s);
     },
   }),
+  /** Attendance by session: by its own title, a name to find and a date range (default the last 30 days and the next 7). */
+  sessionList: (f: { q?: string; from?: string; to?: string; kind?: string } = {}) => ({ queryKey: ak("session-list", JSON.stringify(f)), queryFn: async () => S.sessionList(await get("/clinic/admin/attendance/sessions", cq({ q: f.q || undefined, from: f.from || undefined, to: f.to || undefined, kind: f.kind || undefined }))) }),
   session: (id: string) => ({ queryKey: ak("session", id), queryFn: async () => S.sessionDetail(await get(`/clinic/admin/sessions/${enc(id)}/attendance`)) }),
   leaves: (status: "pending" | "all") => ({ queryKey: ak("leaves", status), queryFn: async () => S.adminLeaves(await get("/clinic/admin/leave", cq({ status }))) }),
   trackers: () => ({ queryKey: ak("trackers"), queryFn: async () => S.trackers(await get("/clinic/admin/trackers", cq())) }),
@@ -133,6 +135,11 @@ export function useCohortId(): string | null {
   const picked = cohortStore.use((s) => s.id);
   const o = useAdminClinicToday();
   return picked ?? o.data?.cohortId ?? null;
+}
+
+export function useSessionList(f: { q?: string; from?: string; to?: string; kind?: string }) {
+  cohortStore.use((s) => s.id);
+  return useQuery({ ...clinicAdminQo.sessionList(f), placeholderData: (prev) => prev });
 }
 
 /** The list refreshes every 10 seconds while the screen is open, so scans show as they come in. */
@@ -168,6 +175,7 @@ export function clinicRouteReads(path: string[]): { queryKey: readonly unknown[]
     if (!c) return [clinicAdminQo.today()];
     if ((c === "session" || c === "code") && d) return [clinicAdminQo.session(d)];
     if (c === "leaves") return [clinicAdminQo.leaves("pending")];
+    if (c === "sessions") return [clinicAdminQo.sessionList()];
     if (c === "allowances" || c === "trackers") return [clinicAdminQo.trackers()];
     if (c === "timetable") return [clinicAdminQo.timetable()];
     if (c === "opd") return [clinicAdminQo.opd()];
@@ -180,6 +188,13 @@ const slotBody = (d: C.SlotDraft): W.ClinicSlotBody => ({ cohortIds: d.cohortIds
 export const adminClinicCalls = {
   code: async (sessionId: string) => S.showCode(await get(`/clinic/admin/sessions/${enc(sessionId)}/code`)),
   mark: async (sessionId: string, studentId: string, state: C.MarkState, note: string) => S.sessionDetail(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/attendance`, { userId: studentId, direction: state === "missing" ? "clear" : state, note } satisfies W.ClinicManualMarkBody)),
+  /** Start tracking (scans are taken only after it), stop check-in, or start check-in again. */
+  track: async (sessionId: string, action: W.ClinicTrackingBody["action"]) => S.sessionDetail(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/tracking`, { action } satisfies W.ClinicTrackingBody)),
+  /** One action for many students: in or out at a time (counted on time or not), on time, late rule, clear. */
+  bulk: async (sessionId: string, body: W.ClinicBulkMarkBody) => S.bulkResult(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/attendance/bulk`, body)),
+  /** Everyone who checked in, or everyone expected, present and on time. */
+  onTimeAll: async (sessionId: string, scope: W.ClinicOnTimeAllBody["scope"]) => S.bulkResult(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/attendance/on-time`, { scope } satisfies W.ClinicOnTimeAllBody)),
+  csv: async (sessionId: string) => S.csvFile(await get(`/clinic/admin/sessions/${enc(sessionId)}/attendance/csv`)),
   decide: (id: string, body: W.ClinicLeaveDecisionBody) => api.post<unknown>(`/clinic/admin/leave/${enc(id)}`, body),
   setLeaves: (cohortId: string, set: number, note: string, userIds?: string[]) => api.put<W.ClinicAllowanceResult>("/clinic/admin/allowances", { cohortId, userIds, set, note } satisfies W.ClinicAllowanceBody),
   setCases: (cohortId: string, base: number, userIds?: string[]) => api.put<{ changed: number }>("/clinic/admin/opd/quotas", { cohortId, userIds, base } satisfies W.ClinicQuotaBody),
