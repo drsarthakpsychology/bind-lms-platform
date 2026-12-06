@@ -21,6 +21,12 @@ describe("report rubric", () => {
     expect(diagnosisClaim("She has depression.")).toBeTruthy();
     expect(diagnosisClaim("The screen cannot show whether she has depression.")).toBeNull();
     expect(diagnosisClaim("This neither supports nor rules out ADHD.")).toBeNull();
+    expect(diagnosisClaim("Priya has a score in the moderate depression range.")).toBeNull();
+    expect(diagnosisClaim("she has symptoms of depression most days")).toBeNull();
+    expect(diagnosisClaim("This confirms the need for assessment for depression.")).toBeNull();
+    expect(diagnosisClaim("He has depression.")).toBeTruthy();
+    expect(diagnosisClaim("This confirms alcohol dependence.")).toBeTruthy();
+    expect(diagnosisClaim("She has major depressive disorder.")).toBeTruthy();
   });
 
   it("catches medicine advice", () => {

@@ -22,12 +22,21 @@ const word = (text: string, w: string) => new RegExp(`(^|[^a-z0-9])${esc(w.toLow
 
 const NEGATION = /\b(not|whether|if|cannot|can't|no|rule out|rules out|neither|nor|without|before)\b/;
 
-/** A diagnosis stated as fact from the score ("she has depression", "confirms dementia"). */
+/**
+ * Words between the verb and the condition that make it a description, not
+ * a diagnosis: "has a score in the moderate depression range", "has
+ * symptoms of depression", "confirms the need for assessment for
+ * depression".
+ */
+const HEDGE = /\b(score|scores|range|band|symptom|symptoms|sign|signs|feature|features|need|needs|assessment|screen|screening|risk|level|levels|possible|possibility|questions?|concern|concerns)\b/;
+
+/** A diagnosis stated as fact from the score ("he has depression", "this confirms alcohol dependence"). */
 export function diagnosisClaim(text: string): string | null {
-  const re = /\b(has|have|is suffering from|suffers from|diagnosed with|confirms?|proves?)\b[^.;]{0,30}?\b(disorder|depression|dementia|disability|schizophrenia|psychosis|adhd|dependence|alcoholism|anxiety disorder)\b/gi;
+  const re = /\b(has|have|is suffering from|suffers from|diagnosed with|confirms?|proves?)\b([^.;]{0,30}?)\b(disorder|depression|dementia|disability|schizophrenia|psychosis|adhd|dependence|alcoholism|anxiety disorder)\b/gi;
   for (const m of text.matchAll(re)) {
     const before = text.slice(Math.max(0, (m.index ?? 0) - 30), m.index).toLowerCase();
-    if (!NEGATION.test(before)) return m[0];
+    if (NEGATION.test(before) || HEDGE.test(m[2].toLowerCase())) continue;
+    return m[0];
   }
   return null;
 }
