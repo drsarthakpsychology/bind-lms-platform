@@ -31,8 +31,8 @@ export const ADAPTIVE: ToolDef = {
   ],
   bands: [
     { min: 90, max: 200, label: "Within the expected range", meaning: "Everyday skills are about where expected for age." },
-    { min: 70, max: 89, label: "Below the expected range", meaning: "Some delay. Look at which areas, and at the reasons." },
-    { min: 0, max: 69, label: "Well below the expected range", meaning: "Marked delay. Needs a full assessment of thinking and everyday skills." },
+    { min: 70, max: 89, label: "Below the expected range", meaning: "Some everyday skills are below what is expected for age. Look at which areas, and at the reasons." },
+    { min: 0, max: 69, label: "Well below the expected range", meaning: "Everyday skills well below what is expected for age. Needs a full assessment of thinking and everyday skills." },
   ],
   script: [
     {

@@ -1,10 +1,11 @@
 import type { ToolDef } from "../types";
 
 /**
- * HAM-D 17 (Hamilton Rating Scale for Depression, 17 items). REAL: the item
- * list, each item's score range (0 to 4 or 0 to 2) and the meaning of each
- * anchor, from the public-domain 1960 scale; the anchor words here are
- * shortened and paraphrased. The severity bands (0 to 7 none, 8 to 13 mild,
+ * HAM-D 17 (Hamilton Rating Scale for Depression). REAL: the item list, each
+ * item's score range (0 to 4 or 0 to 2) and the meaning of each anchor, from
+ * the public-domain scale: the 17-item Hamilton scale in its later, widely
+ * used form (agitation 0 to 4, total 52). The anchor words here are
+ * shortened and paraphrased. The severity bands (0 to 7 normal, 8 to 13 mild,
  * 14 to 18 moderate, 19 to 22 severe, 23 and above very severe) are one
  * widely used published set; other sets exist. SELF-WRITTEN: the interview
  * extracts, the clients, the keyed ratings and reasons, the checks and the
@@ -27,19 +28,19 @@ export const HAMD17: ToolDef = {
     { id: "5", text: "Insomnia, middle (during the night)", anchors: four(["No difficulty", "Restless and disturbed during the night", "Wakes in the night; any getting out of bed (not to pass urine) rates 2"]) },
     { id: "6", text: "Insomnia, late (early morning)", anchors: four(["No difficulty", "Wakes in the early hours but goes back to sleep", "Cannot get back to sleep after getting up"]) },
     { id: "7", text: "Work and activities", anchors: four(["No difficulty", "Feels unable, tired or weak at work or hobbies", "Loss of interest in work or hobbies, told or seen as listlessness and indecision", "Less time spent on activities or less done", "Stopped working because of the present illness"]) },
-    { id: "8", text: "Retardation (slowness of thought, speech and movement)", anchors: four(["Normal speech and thought", "Slight slowing in the interview", "Obvious slowing in the interview", "Interview difficult", "Complete stupor"]) },
+    { id: "8", text: "Slowing of thought, speech and movement", anchors: four(["Normal speech and thought", "Slight slowing in the interview", "Obvious slowing in the interview", "Interview difficult", "Complete stupor"]) },
     { id: "9", text: "Agitation", anchors: four(["None", "Fidgety", "Playing with hands, hair and so on", "Moving about, cannot sit still", "Hand wringing, nail biting, hair pulling, lip biting"]) },
     { id: "10", text: "Anxiety, psychic", anchors: four(["No difficulty", "Feeling tense and irritable", "Worrying about small matters", "Fearful look in face or speech", "Fears spoken without being asked"]) },
     { id: "11", text: "Anxiety, somatic (body signs such as dry mouth, palpitations, sighing, sweating)", anchors: four(["Absent", "Mild", "Moderate", "Severe", "Disabling"]) },
     { id: "12", text: "Somatic symptoms, gastrointestinal", anchors: four(["None", "Poor appetite but eats without being urged; heavy feeling in the abdomen", "Has trouble eating without urging; asks for or needs laxatives or medicine for the stomach"]) },
     { id: "13", text: "Somatic symptoms, general", anchors: four(["None", "Heaviness in limbs, back or head; aches; loss of energy and tiring easily", "Any clear-cut symptom"]) },
     { id: "14", text: "Genital symptoms (loss of sexual interest, menstrual changes)", anchors: four(["Absent", "Mild", "Severe"]) },
-    { id: "15", text: "Hypochondriasis", anchors: four(["Not present", "Taken up with own body", "Preoccupied with health", "Frequent complaints, asking for help", "Hypochondriacal delusions"]) },
+    { id: "15", text: "Health worry", anchors: four(["Not present", "Taken up with own body", "Preoccupied with health", "Frequent complaints, asking for help", "Hypochondriacal delusions"]) },
     { id: "16", text: "Loss of weight (by history)", anchors: four(["No weight loss", "Probable weight loss with the present illness", "Definite weight loss, as the patient tells it"]) },
     { id: "17", text: "Insight", anchors: four(["Knows they are depressed and ill", "Knows they are ill but blames food, weather, overwork, a virus, needing rest", "Denies being ill at all"]) },
   ],
   bands: [
-    { min: 0, max: 7, label: "No depression", meaning: "Within the normal range." },
+    { min: 0, max: 7, label: "Normal range", meaning: "Within the normal range." },
     { min: 8, max: 13, label: "Mild", meaning: "Mild depression." },
     { min: 14, max: 18, label: "Moderate", meaning: "Moderate depression." },
     { min: 19, max: 22, label: "Severe", meaning: "Severe depression." },
@@ -67,7 +68,7 @@ export const HAMD17: ToolDef = {
       title: "Safety",
       lines: [
         "Any score above 0 on item 3 means a risk assessment the same day and telling your supervisor the same day.",
-        "Delusions of guilt (item 2, a 3 or 4) or no insight (item 17, a 2) also need urgent discussion with the team.",
+        "Guilt beliefs that may be delusional (item 2, a 3 or 4) or no insight (item 17, a 2) also need urgent discussion with the team.",
       ],
     },
     {
@@ -132,7 +133,7 @@ export const HAMD17: ToolDef = {
         "\"I feel I am a burden on my son. I have let him down.\" No ideas of sin or punishment.",
         "Asked about death: \"Some days I feel, what is the point of living?\" No wish to die, no plans.",
         "\"I lie awake for an hour or more every night before sleep comes.\"",
-        "\"I wake up two or three times, turn over, and sleep again.\" She does not get up.",
+        "\"My sleep is light and restless, I keep turning over.\" She does not get up.",
         "\"I wake at four and lie there, but I usually doze off again.\"",
         "\"I have stopped going to the bhajan group. I don't feel like it.\" She still cooks and keeps house.",
         "Answers came after a short delay. Speech a little slow, but the interview was easy.",
@@ -148,11 +149,11 @@ export const HAMD17: ToolDef = {
       ],
       ratings: [2, 1, 1, 2, 1, 1, 2, 1, 0, 1, 1, 1, 1, 1, 0, 1, 0],
       why: [
-        "She told her sadness without being asked; one cry is not sadness shown in almost everything.",
+        "She told her sadness without being asked. Apart from one cry about her late husband she was composed, so sadness was not shown in face, posture and voice through the interview: 2.",
         "Feeling she has let her son down is self-blame, the first level.",
         "Life not worth living, with no wish to die, is a 1.",
         "Every night, over half an hour: 2.",
-        "Waking and turning over without getting up: restless and disturbed, 1.",
+        "Restless and disturbed in the night, without getting up: 1.",
         "Wakes early, goes back to sleep: 1.",
         "Loss of interest in an activity she enjoyed, without less work done overall: 2.",
         "Slight slowing, interview easy: 1.",
@@ -201,7 +202,7 @@ export const HAMD17: ToolDef = {
         "\"Two or three nights a week I take a while to fall asleep, maybe forty minutes.\"",
         "\"I sleep through now.\"",
         "\"I wake around five and then I am up. I can't sleep again, so I make tea.\"",
-        "\"Work is fine, but I get tired by evening and skip cricket.\" He has not stopped anything else.",
+        "\"Work is fine, but I get tired by evening and often feel too tired for cricket, though I still go.\"",
         "Normal pace of speech and thought.",
         "He tapped his pen through most of the interview.",
         "\"I feel a bit tense before meetings.\"",
@@ -221,7 +222,7 @@ export const HAMD17: ToolDef = {
         "Some nights, over half an hour: 1.",
         "Sleeps through: 0.",
         "Wakes early and cannot sleep again once up: 2.",
-        "Tired by evening and dropping cricket: feeling unable or tired at hobbies, 1.",
+        "Too tired for cricket but still goes: feeling tired at hobbies, 1.",
         "Normal pace: 0.",
         "Fidgety (pen tapping): 1.",
         "Feeling tense: 1.",
@@ -261,7 +262,7 @@ export const HAMD17: ToolDef = {
         observations: "Kamla sat very still, answered in a whisper after long pauses and often looked at the floor. Her daughter said she has hardly eaten for two weeks.",
       },
       extract: [
-        "She whispered, \"Everything is dark,\" and kept her eyes down. She seemed sad in every answer and gesture, but she did smile briefly when her granddaughter was named.",
+        "Her face, posture and voice were sad for most of the interview, but she brightened clearly when her granddaughter was named.",
         "\"God is punishing me for my sins. That is why this has happened.\" She hears no voices.",
         "\"I wish God would take me now.\" No plans; denies ever acting on it.",
         "\"Sleep does not come at night.\" Nurses confirm she lies awake every night.",
@@ -270,7 +271,7 @@ export const HAMD17: ToolDef = {
         "She has not cooked or done any work at home for six weeks. Her daughter does everything.",
         "Long pauses before every answer, but she could take part in the interview.",
         "Sat very still through the interview.",
-        "\"What if my daughter's family suffers for my sins?\" She looked fearful as she said it.",
+        "Asked about worries: \"What if my daughter's family suffers for my sins?\" She looked fearful as she said it.",
         "\"My mouth is dry.\" No other body signs.",
         "Her daughter has to urge her to eat at every meal.",
         "\"My whole body aches, every day.\"",
@@ -282,7 +283,7 @@ export const HAMD17: ToolDef = {
       ratings: [3, 3, 2, 2, 2, 2, 4, 2, 0, 3, 1, 2, 2, 1, 1, 2, 2],
       why: [
         "Sadness shown in face, posture and voice. Not quite everything (she smiled), so 3, not 4.",
-        "Illness as a punishment, a delusion of guilt, with no voices: 3.",
+        "Sees the present illness as a punishment, with no voices: 3. Whether the belief is a delusion is for the full assessment.",
         "Wishes to be dead, no ideas of acting: 2.",
         "Every night: 2.",
         "Gets out of bed at night, not to pass urine: 2.",
@@ -303,9 +304,9 @@ export const HAMD17: ToolDef = {
       interpret: {
         prompt: "Which reading holds up, and what comes first?",
         options: [
-          { id: "a", text: "Very severe depression on the HAM-D with delusions of guilt, a wish to die, poor intake and no insight; same-day risk assessment and urgent team discussion come first.", ok: true, why: "It gives the band and puts the risks the scale picks up first." },
-          { id: "b", text: "Very severe range, so she has psychotic depression.", ok: false, why: "The clinician's diagnosis needs the full assessment. The HAM-D records the guilt delusion; it does not diagnose." },
-          { id: "c", text: "Her guilt is religious belief, so item 2 should be lower.", ok: false, why: "Faith is not the issue. A fixed belief that the illness is a punishment for her sins, out of keeping with her past, is rated as written." },
+          { id: "a", text: "Very severe depression on the HAM-D with guilt beliefs that may be delusional, a wish to die, poor intake and no insight; same-day risk assessment and urgent team discussion come first.", ok: true, why: "It gives the band and puts the risks the scale picks up first." },
+          { id: "b", text: "Very severe range, so she has psychotic depression.", ok: false, why: "The clinician's diagnosis needs the full assessment. The HAM-D records the guilt belief; it does not diagnose." },
+          { id: "c", text: "Her guilt is religious belief, so item 2 should be lower.", ok: false, why: "Item 2 rates the belief that the illness is a punishment, which is the 3 anchor. Faith is respected; whether the belief is delusional is judged in the full assessment against her background." },
         ],
       },
       report: {

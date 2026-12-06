@@ -12,7 +12,45 @@ export const MIN_WORDS = 50;
 export const MAX_WORDS = 260;
 export const MAX_CHARS = 4000;
 
-const LIMITS = ["screen", "does not diagnose", "not a diagnosis", "does not make", "cannot", "can't", "self-report", "self report", "practice norm", "practice number", "one task", "on its own", "alone", "limit", "not interpreted"];
+/** Real limit phrases. Single words like "alone" or "cannot" are not enough ("she came alone"). */
+const LIMITS = [
+  "a screen",
+  "screens for",
+  "screening",
+  "does not diagnose",
+  "not a diagnosis",
+  "does not make a diagnosis",
+  "does not make the diagnosis",
+  "does not make that diagnosis",
+  "cannot diagnose",
+  "cannot make a diagnosis",
+  "cannot say",
+  "cannot tell",
+  "cannot show",
+  "cannot answer",
+  "cannot settle",
+  "cannot decide",
+  "cannot rule",
+  "cannot predict",
+  "cannot name",
+  "cannot be read",
+  "self-report",
+  "self report",
+  "practice norm",
+  "practice number",
+  "one task",
+  "a single",
+  "score alone",
+  "profile alone",
+  "result alone",
+  "on its own",
+  "not interpreted",
+  "limitation",
+  "limits of",
+  "does not say",
+  "measures severity",
+  "not a measure",
+];
 const NEXT = ["recommend", "refer", "follow up", "follow-up", "repeat", "review", "suggest", "next step", "plan", "further"];
 const SEEN = ["observed", "appeared", "during the session", "in the session", "during testing", "in the room"];
 
@@ -30,13 +68,23 @@ const NEGATION = /\b(not|whether|if|cannot|can't|no|rule out|rules out|neither|n
  */
 const HEDGE = /\b(score|scores|range|band|symptom|symptoms|sign|signs|feature|features|need|needs|assessment|screen|screening|risk|level|levels|possible|possibility|questions?|concern|concerns)\b/;
 
-/** A diagnosis stated as fact from the score ("he has depression", "this confirms alcohol dependence"). */
+const CONDITION = "disorder|depression|dementia|disability|schizophrenia|psychosis|adhd|gad|mdd|ocd|ptsd|dependence|alcoholism|anxiety disorder";
+
+const negated = (text: string, at: number) => NEGATION.test(text.slice(Math.max(0, at - 30), at).toLowerCase());
+
+/**
+ * A diagnosis stated as fact from the score: "he has depression", "this
+ * confirms alcohol dependence", "she is depressed", "meets criteria for",
+ * "consistent with major depressive disorder", "has GAD".
+ */
 export function diagnosisClaim(text: string): string | null {
-  const re = /\b(has|have|is suffering from|suffers from|diagnosed with|confirms?|proves?)\b([^.;]{0,30}?)\b(disorder|depression|dementia|disability|schizophrenia|psychosis|adhd|dependence|alcoholism|anxiety disorder)\b/gi;
-  for (const m of text.matchAll(re)) {
-    const before = text.slice(Math.max(0, (m.index ?? 0) - 30), m.index).toLowerCase();
-    if (NEGATION.test(before) || HEDGE.test(m[2].toLowerCase())) continue;
+  const verb = new RegExp(`\\b(has|have|is suffering from|suffers from|diagnosed with|confirms?|proves?|consistent with|indicative of|diagnostic of)\\b([^.;]{0,30}?)\\b(${CONDITION})\\b`, "gi");
+  for (const m of text.matchAll(verb)) {
+    if (negated(text, m.index ?? 0) || HEDGE.test(m[2].toLowerCase())) continue;
     return m[0];
+  }
+  for (const re of [/\b(is|are|was|were) (clinically |severely |moderately |mildly )?depressed\b/gi, /\bmeets? (the )?(full |diagnostic )?criteria for\b[^.;]{0,40}/gi]) {
+    for (const m of text.matchAll(re)) if (!negated(text, m.index ?? 0)) return m[0];
   }
   return null;
 }

@@ -19,7 +19,7 @@ const OPTIONS = [
 export const GAD7: ToolDef = {
   id: "gad7",
   name: "GAD-7",
-  short: "Seven questions on worry and tension over the last two weeks.",
+  short: "Questions on worry and tension over the last two weeks.",
   source: "Real items and real cut-offs. Free to use. The clients are made up.",
   kind: "rating",
   stem: "Over the last 2 weeks, how often have you been bothered by the following problems?",

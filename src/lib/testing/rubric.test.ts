@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { TOOLS, findProtocol } from "./tools";
+import { ALL_TOOLS as TOOLS, findProtocol as findAny } from "./tools";
+const findProtocol = (id: string) => findAny(id, { includeOff: true });
 import { summary } from "./score";
 import { diagnosisClaim, markReport, medicineAdvice } from "./rubric";
 
@@ -27,6 +28,19 @@ describe("report rubric", () => {
     expect(diagnosisClaim("He has depression.")).toBeTruthy();
     expect(diagnosisClaim("This confirms alcohol dependence.")).toBeTruthy();
     expect(diagnosisClaim("She has major depressive disorder.")).toBeTruthy();
+    expect(diagnosisClaim("She is depressed.")).toBeTruthy();
+    expect(diagnosisClaim("He meets criteria for a depressive episode.")).toBeTruthy();
+    expect(diagnosisClaim("The profile is consistent with major depressive disorder.")).toBeTruthy();
+    expect(diagnosisClaim("Arjun has GAD.")).toBeTruthy();
+    expect(diagnosisClaim("A full interview will show whether she meets criteria for a depressive disorder.")).toBeNull();
+  });
+
+  it("needs a real limit, not just the word alone or cannot", () => {
+    const { tool, protocol } = findProtocol("phq9-neha")!;
+    const line = (t: string) => markReport(t, protocol.report, summary(tool, protocol)).lines.find((l) => l.id === "limits")!.ok;
+    expect(line("Neha came alone and cannot sleep.")).toBe(false);
+    expect(line("The PHQ-9 is a self-report screen.")).toBe(true);
+    expect(line("This score alone does not make a diagnosis.")).toBe(true);
   });
 
   it("catches medicine advice", () => {

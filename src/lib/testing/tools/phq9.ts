@@ -5,8 +5,8 @@ import type { ToolDef } from "../types";
  * not-scored difficulty question, and the severity bands (0 to 4, 5 to 9,
  * 10 to 14, 15 to 19, 20 to 27) are the published instrument, which its
  * copyright holder states may be reproduced and used without permission.
- * Item 8 is printed with a comma in place of the original dash (house text
- * rule). SELF-WRITTEN: the clients, the filled forms, the administration
+ * Items 6 and 8 are printed with a comma in place of the original dash
+ * (house text rule). SELF-WRITTEN: the clients, the filled forms, the administration
  * checks, the interpretations and the model paragraphs. The same-day risk
  * step for any positive item 9 is this school's practice rule.
  */
@@ -21,7 +21,7 @@ const OPTIONS = [
 export const PHQ9: ToolDef = {
   id: "phq9",
   name: "PHQ-9",
-  short: "Nine questions on low mood over the last two weeks.",
+  short: "Questions on low mood over the last two weeks.",
   source: "Real items and real cut-offs. Free to use. The clients are made up.",
   kind: "rating",
   stem: "Over the last 2 weeks, how often have you been bothered by any of the following problems?",
@@ -41,7 +41,7 @@ export const PHQ9: ToolDef = {
     { min: 5, max: 9, label: "Mild", meaning: "Some symptoms. Watch and repeat the check at follow up." },
     { min: 10, max: 14, label: "Moderate", meaning: "Clear symptoms. A full clinical assessment is needed." },
     { min: 15, max: 19, label: "Moderately severe", meaning: "Many symptoms. A full assessment and a treatment plan are needed soon." },
-    { min: 20, max: 27, label: "Severe", meaning: "Most symptoms nearly every day. Prompt full assessment and treatment plan." },
+    { min: 20, max: 27, label: "Severe", meaning: "Many symptoms on more than half the days. Prompt full assessment and treatment plan." },
   ],
   extras: ["safety"],
   script: [

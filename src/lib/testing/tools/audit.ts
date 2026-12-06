@@ -4,8 +4,10 @@ import type { ToolDef } from "../types";
  * AUDIT. REAL: the ten items, the answer options and points (items 1 to 8
  * scored 0 to 4; items 9 and 10 scored 0, 2 or 4), the interview skip rules,
  * the four risk zones (0 to 7, 8 to 15, 16 to 19, 20 to 40) and the action
- * for each zone, from the World Health Organization's manual, which may be
- * used freely. The standard drink is 10 g of pure alcohol, the manual's
+ * for each zone, from the World Health Organization's manual. LICENCE: the
+ * WHO allows free reproduction but not use in conjunction with commercial
+ * purposes; this is a paid course, so the tool stays OFF (tools/index.ts)
+ * until the owner has WHO permission. The standard drink is 10 g of pure alcohol, the manual's
  * default. SELF-WRITTEN: the Indian drink conversions (worked from volume,
  * strength and 0.789 g per ml), the clients, the checks, the interpretations
  * and the model paragraphs.
@@ -41,8 +43,8 @@ const HARM = [
 export const AUDIT: ToolDef = {
   id: "audit",
   name: "AUDIT",
-  short: "Ten questions on drinking, asked as an interview.",
-  source: "Real items, real zones, from the World Health Organization. Free to use. The clients are made up.",
+  short: "Questions on drinking, asked as an interview.",
+  source: "Real items and real zones from the World Health Organization, used with permission. The clients are made up.",
   kind: "rating",
   stem: "Interview form. One standard drink is 10 g of pure alcohol. Turn what the client says into standard drinks before you choose an answer.",
   items: [
@@ -75,7 +77,7 @@ export const AUDIT: ToolDef = {
       title: "Before you start",
       lines: [
         "Ask in a plain, non-judging way. Say you ask everyone these questions.",
-        "Items 1 to 3 are about a usual pattern. Items 4 to 10 ask about the last year, except that items 9 and 10 have their own answers for earlier.",
+        "Start by saying the questions are about the past year. Items 9 and 10 also have an answer for earlier than that.",
         "Have the drink table ready. People say pegs, quarters, bottles and glasses, not standard drinks.",
       ],
     },
@@ -87,7 +89,7 @@ export const AUDIT: ToolDef = {
         "Beer at 5%: a 330 ml can is about 1.3 drinks. A 650 ml bottle is about 2.5.",
         "Strong beer at 8%: a 650 ml bottle is about 4 drinks.",
         "Wine at 12%: a 150 ml glass is about 1.4 drinks.",
-        "Country liquor varies a lot in strength. Ask the brand or read the label, then work it out: ml times strength times 0.789 gives grams.",
+        "Country liquor varies a lot in strength. Ask the brand or read the label, then work it out: ml times strength as a decimal (42.8% is 0.428) times 0.789 gives grams. Divide by 10 for standard drinks.",
       ],
     },
     {
