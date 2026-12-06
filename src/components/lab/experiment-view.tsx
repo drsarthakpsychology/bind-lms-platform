@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Check, FlaskConical, RotateCcw, ShieldAlert } from "lucide-react";
 import { BackLink, Fold, PageFrame, primaryButton, quietButton } from "@/components/ds";
+import { MobileChoiceList } from "@/components/mobile/mobile-choice-list";
 import { motion, useReducedMotion } from "@/lib/motion";
 import { emptyState, istToday, recordLabCheck, recordLabPractical, recordLabReflection, recordLabRun, type LearnState } from "@/lib/learn/engine";
 import { getLearnState, initLearnStore, setLearnState, useLearnState } from "@/lib/learn/store";
@@ -536,52 +537,44 @@ function CheckStage({ exp, recheck, onDone }: { exp: LabExperiment; recheck: boo
   const [picked, setPicked] = React.useState<number | null>(null);
   const [right, setRight] = React.useState(0);
   const c = exp.checks[i];
+  const last = i + 1 >= exp.checks.length;
   return (
-    <Panel className="space-y-4">
-      <p className="text-sm font-semibold tabular-nums text-muted-foreground">
+    <div className="flex max-w-[65ch] flex-col gap-4">
+      <p className="type-small font-semibold type-num text-muted-foreground">
         {recheck ? "Re-check · " : ""}Question {i + 1} of {exp.checks.length}
       </p>
-      <h2 className="text-xl font-bold leading-snug">{c.q}</h2>
-      <div className="grid gap-2" role="group" aria-label="Answers">
-        {c.options.map((o, k) => (
-          <button
-            key={o}
-            type="button"
-            aria-pressed={picked === k}
-            onClick={() => {
-              if (picked !== null) return;
-              setPicked(k);
-              if (k === c.answer) setRight((n) => n + 1);
-            }}
-            className={cn(
-              "min-h-12 rounded-xl border-2 border-foreground px-4 py-2 text-left font-semibold",
-              picked === null && "bg-card hover:-translate-y-0.5",
-              picked !== null && k === c.answer && "bg-primary text-primary-foreground",
-              picked === k && k !== c.answer && "bg-foreground text-background",
-              picked !== null && k !== picked && k !== c.answer && "opacity-50",
-            )}
-          >
-            {o}
-          </button>
-        ))}
-      </div>
+      <h2 className="type-h3">{c.q}</h2>
+      <MobileChoiceList
+        key={i}
+        label="Answers"
+        options={c.options}
+        correct={[c.answer]}
+        picked={picked === null ? [] : [picked]}
+        revealed={picked !== null}
+        onPick={(k) => {
+          setPicked(k);
+          if (k === c.answer) setRight((n) => n + 1);
+        }}
+      />
       {picked !== null && (
-        <div className="space-y-3" role="status">
-          <p>
+        <div className="flex flex-col items-start gap-3" role="status">
+          <p className="type-body">
             <b>{picked === c.answer ? "Right." : "Not quite."}</b> {c.why}
           </p>
-          <LabButton
+          <button
+            type="button"
+            className={primaryButton}
             onClick={() => {
-              if (i + 1 >= exp.checks.length) return onDone(right);
+              if (last) return onDone(right);
               setI(i + 1);
               setPicked(null);
             }}
           >
-            {i + 1 >= exp.checks.length ? `Done · ${right} of ${exp.checks.length}` : "Next"}
-          </LabButton>
+            {last ? `Done · ${right} of ${exp.checks.length}` : "Next"}
+          </button>
         </div>
       )}
-    </Panel>
+    </div>
   );
 }
 
