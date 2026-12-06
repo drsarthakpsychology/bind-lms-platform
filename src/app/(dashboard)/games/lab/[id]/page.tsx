@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ExperimentView } from "@/components/lab/experiment-view";
-import { forStudent, webExperimentById } from "@/lib/lab/experiments3";
+import { webExperimentById } from "@/lib/lab/experiments3";
+import { sourcesFor } from "@/lib/lab/sources";
 import { moduleById } from "@/lib/study";
 import { loadLearnState, saveLearnState } from "../../../study/actions";
 import { requireLab } from "../gate";
@@ -22,6 +23,6 @@ export default async function ExperimentPage({ params, searchParams }: Params) {
   if (!exp) notFound();
   const moduleTitles = Object.fromEntries(exp.related.map((m) => [m, moduleById(m)?.title ?? m]));
   const serverState = await loadLearnState();
-  // Sources and review notes go to the browser for admins only.
-  return <ExperimentView exp={isAdmin ? exp : forStudent(exp)} moduleTitles={moduleTitles} serverState={serverState} save={saveLearnState} recheck={recheck === "1"} isAdmin={isAdmin} />;
+  // Sources and review notes are joined in on the server and go to the browser for admins only.
+  return <ExperimentView exp={exp} sources={isAdmin ? sourcesFor(exp.id) : undefined} moduleTitles={moduleTitles} serverState={serverState} save={saveLearnState} recheck={recheck === "1"} isAdmin={isAdmin} />;
 }

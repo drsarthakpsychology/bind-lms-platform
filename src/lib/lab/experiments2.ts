@@ -36,15 +36,6 @@ export const EXPERIMENTS_2: LabExperiment[] = [
       status: "Well established",
       note: "Acquisition, extinction, spontaneous recovery and generalisation are among the most replicated findings in psychology. The Rescorla-Wagner model explains many results but not all (for example, some effects of pre-exposure to the tone).",
     },
-    refs: [
-      "Pavlov, I. P. (1927). Conditioned reflexes (G. V. Anrep, Trans.). Oxford University Press.",
-      "Rescorla, R. A., & Wagner, A. R. (1972). A theory of Pavlovian conditioning: Variations in the effectiveness of reinforcement and nonreinforcement. In A. H. Black & W. F. Prokasy (Eds.), Classical conditioning II: Current research and theory (pp. 64 to 99). Appleton-Century-Crofts.",
-      "Bouton, M. E. (2004). Context and behavioral processes in extinction. Learning & Memory, 11(5), 485 to 494.",
-      "Watson, J. B., & Rayner, R. (1920). Conditioned emotional reactions. Journal of Experimental Psychology, 3(1), 1 to 14.",
-      "Garcia, J., & Koelling, R. A. (1966). Relation of cue to consequence in avoidance learning. Psychonomic Science, 4(3), 123 to 124.",
-      "Bernstein, I. L. (1978). Learned taste aversions in children receiving chemotherapy. Science, 200(4347), 1302 to 1303.",
-    ],
-    bookRefs: [],
     checks: [
       {
         q: "After extinction, the bell is rung again the next day and the dog salivates a little. What is this?",
@@ -67,11 +58,6 @@ export const EXPERIMENTS_2: LabExperiment[] = [
     ],
     reflect: "Think of one cue (a smell, a song, a place) that triggers a feeling in you. Can you trace the pairing that taught it? Has it ever faded and come back?",
     related: ["therapies", "anxiety", "trauma"],
-    review: [
-      "Teaching model only: fixed learning rates (0.30 pairing, 0.25 extinction, 50% of extinction fades after a rest). Check wording does not imply real data.",
-      "Little Albert is described as an ethics lesson. Who Albert was is still disputed; the text avoids naming him.",
-      "Check the chemotherapy example matches what oncology and liaison psychiatry teaching uses locally.",
-    ],
   },
   {
     id: "design-study",
@@ -100,12 +86,6 @@ export const EXPERIMENTS_2: LabExperiment[] = [
       status: "Well established",
       note: "These principles of research design are standard. The scores in this activity are a simplified teaching scheme; real judgement weighs threats differently in different studies.",
     },
-    refs: [
-      "Shadish, W. R., Cook, T. D., & Campbell, D. T. (2002). Experimental and quasi-experimental designs for generalized causal inference. Houghton Mifflin.",
-      "Orne, M. T. (1962). On the social psychology of the psychological experiment: With particular reference to demand characteristics and their implications. American Psychologist, 17(11), 776 to 783.",
-      "Barnett, A. G., van der Pols, J. C., & Dobson, A. J. (2005). Regression to the mean: What it is and how to deal with it. International Journal of Epidemiology, 34(1), 215 to 220.",
-    ],
-    bookRefs: [],
     checks: [
       {
         q: "Students with the highest anxiety this week join a programme. Next month they score lower. What else could explain the drop?",
@@ -128,10 +108,6 @@ export const EXPERIMENTS_2: LabExperiment[] = [
     ],
     reflect: "Think of a health claim you saw recently (a reel, an advert, a forward). Which of the eight threats would you ask about first?",
     related: ["therapies", "assessment", "ethics-law"],
-    review: [
-      "The eight threats and the rule for closing each are a simplified scheme for teaching. Check they match the research methods syllabus.",
-      "The claim is fictional and is not a comment on any real app.",
-    ],
   },
   {
     id: "correlation-cause",
@@ -161,12 +137,6 @@ export const EXPERIMENTS_2: LabExperiment[] = [
       status: "Well established",
       note: "These are basic statistical facts. How large a sample is needed for a stable r depends on the true size of the link; a few hundred is a common rough guide.",
     },
-    refs: [
-      "Shadish, W. R., Cook, T. D., & Campbell, D. T. (2002). Experimental and quasi-experimental designs for generalized causal inference. Houghton Mifflin.",
-      "Schönbrodt, F. D., & Perugini, M. (2013). At what sample size do correlations stabilize? Journal of Research in Personality, 47(5), 609 to 612.",
-      "Simmons, J. P., Nelson, L. D., & Simonsohn, U. (2011). False-positive psychology. Psychological Science, 22(11), 1359 to 1366.",
-    ],
-    bookRefs: [],
     checks: [
       {
         q: "Across towns, more hospitals go with more deaths. What is the best reading?",
@@ -189,10 +159,6 @@ export const EXPERIMENTS_2: LabExperiment[] = [
     ],
     reflect: "Which trap fooled you most? Think of a mental health headline you have seen. Which trap could explain it?",
     related: ["assessment", "therapies", "depression"],
-    review: [
-      "All data are simulated with a known structure, and each run differs. Headlines are fictional.",
-      "The small-sample example is deliberately chosen from many draws to look striking; the text explains this.",
-    ],
   },
   {
     id: "conservation",
@@ -221,12 +187,6 @@ export const EXPERIMENTS_2: LabExperiment[] = [
       status: "Established, details debated",
       note: "The basic pattern (younger children judge by appearance) is robust. Piaget's age norms and his strict stage boundaries are debated: simpler, more natural tasks show earlier competence, and timing varies across cultures and schooling.",
     },
-    refs: [
-      "Piaget, J. (1952). The child's conception of number. Routledge & Kegan Paul.",
-      "McGarrigle, J., & Donaldson, M. (1974). Conservation accidents. Cognition, 3(4), 341 to 350.",
-      "Donaldson, M. (1978). Children's minds. Fontana.",
-    ],
-    bookRefs: [],
     checks: [
       {
         q: "A 5-year-old says the flattened clay has more \"because it's bigger now\". Which idea fits?",
@@ -249,10 +209,6 @@ export const EXPERIMENTS_2: LabExperiment[] = [
     ],
     reflect: "Think of a child you know. How would you explain a hospital visit or a blood test to them, using what you learned about how they reason?",
     related: ["child", "assessment"],
-    review: [
-      "Transcripts and names are fictional and written for teaching. Check they read naturally for Indian children and families.",
-      "Age bands are Piaget's and are given as rough guides with the debate noted. Consider adding cross-cultural Piagetian work (for example Dasen) after checking the citation.",
-    ],
   },
   {
     id: "attribution",
@@ -281,14 +237,6 @@ export const EXPERIMENTS_2: LabExperiment[] = [
       status: "Established, details debated",
       note: "Correspondence bias is well replicated in Western samples. Its size depends on culture, task and motivation, and a related idea (that people explain their own behaviour by situation but others' by character) is weaker than once thought.",
     },
-    refs: [
-      "Jones, E. E., & Harris, V. A. (1967). The attribution of attitudes. Journal of Experimental Social Psychology, 3(1), 1 to 24.",
-      "Ross, L. (1977). The intuitive psychologist and his shortcomings: Distortions in the attribution process. In L. Berkowitz (Ed.), Advances in experimental social psychology (Vol. 10, pp. 173 to 220). Academic Press.",
-      "Miller, J. G. (1984). Culture and the development of everyday social explanation. Journal of Personality and Social Psychology, 46(5), 961 to 978.",
-      "Gilbert, D. T., & Malone, P. S. (1995). The correspondence bias. Psychological Bulletin, 117(1), 21 to 38.",
-      "Malle, B. F. (2006). The actor-observer asymmetry in attribution: A (surprising) meta-analysis. Psychological Bulletin, 132(6), 895 to 919.",
-    ],
-    bookRefs: [],
     checks: [
       {
         q: "The case notes say a patient is \"non-compliant\" after missing three appointments. What is the first useful step?",
@@ -311,10 +259,6 @@ export const EXPERIMENTS_2: LabExperiment[] = [
     ],
     reflect: "Think of the last time someone annoyed you. What situation might they have been in that you could not see?",
     related: ["case-sheet", "interview-mse", "ethics-law"],
-    review: [
-      "Vignettes are fictional. Check they are culturally appropriate and that the language case does not read as a comment on any group.",
-      "The slider is a teaching device, not a validated measure of attribution style.",
-    ],
   },
 ];
 

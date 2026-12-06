@@ -37,12 +37,6 @@ export const EXPERIMENTS_3: LabExperiment[] = [
       status: "Well established",
       note: "The rise of choice reaction time with the number of alternatives is very well replicated. The exact form of the law, and its exceptions with practice and highly compatible responses, are still studied.",
     },
-    refs: [
-      "Hick, W. E. (1952). On the rate of gain of information. Quarterly Journal of Experimental Psychology, 4(1), 11 to 26.",
-      "Hyman, R. (1953). Stimulus information as a determinant of reaction time. Journal of Experimental Psychology, 45(3), 188 to 196.",
-      "Proctor, R. W., & Schneider, D. W. (2018). Hick's law for choice reaction time: A review. Quarterly Journal of Experimental Psychology, 71(6), 1281 to 1299.",
-    ],
-    bookRefs: [],
     checks: [
       {
         q: "Going from 2 choices to 4 choices adds how much information?",
@@ -65,11 +59,6 @@ export const EXPERIMENTS_3: LabExperiment[] = [
     ],
     reflect: "Where in daily life does having more options slow you down? What would make the choice faster?",
     related: ["assessment", "neurocognitive", "statistics"],
-    review: [
-      "Clinical lines on slowed processing (head injury, dementia, depression, sedating medicines) are general statements; educator to confirm wording.",
-      "Uses log2(N) for bits (Hyman's form), with 1 choice as 0 bits. Hick's original form used log2(N + 1).",
-      "Touch screens add movement time with four lamps; the slope is a rough classroom estimate, not a clinical measure.",
-    ],
   },
   {
     id: "signal-detection",
@@ -97,13 +86,6 @@ export const EXPERIMENTS_3: LabExperiment[] = [
       status: "Established, details debated",
       note: "Signal detection theory is a standard, well-tested framework. The finding of a looser criterion in people who hear voices comes from group studies and varies between them.",
     },
-    refs: [
-      "Green, D. M., & Swets, J. A. (1966). Signal detection theory and psychophysics. Wiley.",
-      "Stanislaw, H., & Todorov, N. (1999). Calculation of signal detection theory measures. Behavior Research Methods, Instruments, & Computers, 31(1), 137 to 149.",
-      "Macmillan, N. A., & Kaplan, H. L. (1985). Detection theory analysis of group data. Psychological Bulletin, 98(1), 185 to 199.",
-      "Brookwell, M. L., Bentall, R. P., & Varese, F. (2013). Externalizing biases and hallucinations in source-monitoring, self-monitoring and signal detection studies: a meta-analytic review. Psychological Medicine, 43(12), 2465 to 2475.",
-    ],
-    bookRefs: [],
     checks: [
       {
         q: "A screening questionnaire's cut-off score is lowered so that more people screen positive. What changes?",
@@ -126,24 +108,11 @@ export const EXPERIMENTS_3: LabExperiment[] = [
     ],
     reflect: "Think of a decision where a miss and a false alarm cost very different amounts. Where would you set the criterion, and why?",
     related: ["sensation-perception", "statistics", "assessment"],
-    review: [
-      "Clinical lines to verify: cut-off scores trade misses for false alarms; a deliberately loose criterion when asking about suicide risk; group finding of a looser criterion in voice hearing (Brookwell et al., 2013).",
-      "Rates of 0 or 1 are replaced by 1/(2N) and 1 - 1/(2N) (formulas as given in Stanislaw and Todorov, 1999).",
-      "Task difficulty (12 rings, 150 ms flash, then a cover) has not been piloted with students; d′ may run high or low on some screens.",
-    ],
   },
 ];
 
 /** Everything the website's Lab shows: the twelve the app also knows, plus the web-only practicals. */
 export const WEB_EXPERIMENTS: LabExperiment[] = [...EXPERIMENTS, ...EXPERIMENTS_3];
-
-/**
- * The experiment as a student's browser may receive it: sources and review
- * notes (for admins checking the content) are left out.
- */
-export function forStudent(e: LabExperiment): LabExperiment {
-  return { ...e, refs: [], bookRefs: [], review: [] };
-}
 
 export function webExperimentById(id: string): LabExperiment | undefined {
   return WEB_EXPERIMENTS.find((e) => e.id === id);

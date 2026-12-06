@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+import { sourcesFor } from "./sources";
 import {
   checkScore,
   cowanK,
@@ -198,7 +201,7 @@ describe("catalogue integrity", () => {
     for (const e of EXPERIMENTS) {
       expect(e.checks.length).toBeGreaterThanOrEqual(3);
       for (const c of e.checks) expect(c.answer).toBeLessThan(c.options.length);
-      expect(e.refs.length).toBeGreaterThan(0);
+      expect(sourcesFor(e.id).refs.length).toBeGreaterThan(0);
       for (const r of e.related) expect(moduleById(r), `${e.id} → ${r}`).toBeDefined();
     }
   });
@@ -296,6 +299,6 @@ describe("lab: students see the teaching, not the sourcing", () => {
     for (const t of ["(Miller, 1956)", "Jones & Harris showed", "In 1920 Watson and Rayner", "Cowan, N. (2001)"]) expect(AUTHOR_YEAR.test(t), t).toBe(true);
   });
   it("refs stay as data for admins", () => {
-    for (const e of EXPERIMENTS) expect(e.refs.length, e.id).toBeGreaterThan(0);
+    for (const e of EXPERIMENTS) expect(sourcesFor(e.id).refs.length, e.id).toBeGreaterThan(0);
   });
 });

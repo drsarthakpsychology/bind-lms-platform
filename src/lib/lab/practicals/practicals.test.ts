@@ -1,11 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 import { emptyState, normalise, recordLabPractical, recordLabRun } from "@/lib/learn/engine";
 import { moduleById } from "@/lib/study";
 import { EXPERIMENTS } from "../experiments";
-import { EXPERIMENTS_3, forStudent, WEB_EXPERIMENTS, webExperimentById } from "../experiments3";
+import { EXPERIMENTS_3, WEB_EXPERIMENTS, webExperimentById } from "../experiments3";
 import type { Planned, Practical, RunSummary, TrialRow } from "../practical";
 import { STAGES } from "../practical";
 import { gradeReport } from "../report";
+import { LAB_SOURCES, sourcesFor } from "../sources";
 import { checkStep } from "../walk";
 import { labKind, METHOD_EXERCISES, practicalById, PRACTICALS } from "./index";
 import { MULLER, ML_STANDARD } from "./muller";
@@ -39,7 +42,7 @@ describe("practicals: the catalogue", () => {
     for (const e of EXPERIMENTS_3) {
       expect(e.checks).toHaveLength(3);
       for (const c of e.checks) expect(c.answer).toBeLessThan(c.options.length);
-      expect(e.refs.length).toBeGreaterThan(0);
+      expect(sourcesFor(e.id).refs.length).toBeGreaterThan(0);
       for (const r of e.related) expect(moduleById(r), `${e.id} to ${r}`).toBeDefined();
       const seen = [e.title, e.hook, e.question, ...e.steps, e.finding, ...e.theory, ...e.clinic, ...e.checks.flatMap((c) => [c.q, ...c.options, c.why]), e.reflect];
       for (const t of seen) {
@@ -49,13 +52,14 @@ describe("practicals: the catalogue", () => {
     }
   });
 
-  it("a student's browser never gets the sources or review notes", () => {
+  it("the experiment lists carry no sources or review notes, they live in the server-only file", () => {
     for (const e of WEB_EXPERIMENTS) {
-      const s = forStudent(e);
-      expect(s).toMatchObject({ refs: [], bookRefs: [], review: [] });
-      expect(s.checks).toBe(e.checks);
-      expect(JSON.stringify(s)).not.toContain(e.refs[0]);
+      expect(e).not.toHaveProperty("refs");
+      expect(e).not.toHaveProperty("bookRefs");
+      expect(e).not.toHaveProperty("review");
+      expect(JSON.stringify(e)).not.toContain(sourcesFor(e.id).refs[0]);
     }
+    expect(WEB_EXPERIMENTS.map((e) => e.id).sort()).toEqual(Object.keys(LAB_SOURCES).sort());
   });
 
   it("option-picking activities are method exercises, not practicals", () => {
