@@ -203,9 +203,13 @@ function CaseRun({ toolId, protocol, marked }: { toolId: string; protocol: Proto
   const open: Record<Step, boolean> = { score: true, convert: !!convert || seen("score"), report: !!interpret || seen("convert") };
 
   // The tap answers at once: the step changes now, and a line shows while the server replies.
+  // Only the latest tap's answer is used: an older reply that lands late must not show its note.
+  const latest = React.useRef(0);
   async function go(s: Step) {
+    const mine = ++latest.current;
     setNote(null);
     setStep(s);
+    setLoading(false);
     if (s === "score" || (s === "convert" && convert) || (s === "report" && interpret)) return;
     if (!open[s]) {
       setNote(LOCKED[s]);
@@ -213,6 +217,7 @@ function CaseRun({ toolId, protocol, marked }: { toolId: string; protocol: Proto
     }
     setLoading(true);
     const r = await openStep(protocol.id, s === "convert" ? "convert" : "interpret", s === "convert" ? passes.score : passes.convert);
+    if (mine !== latest.current) return;
     setLoading(false);
     if (!r) setNote("error");
     else if (isLocked(r)) setNote(LOCKED[s]);
