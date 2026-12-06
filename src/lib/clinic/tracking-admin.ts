@@ -1,5 +1,5 @@
 import "server-only";
-import type { ClinicAttendanceCsv, ClinicBulkMarkBody, ClinicBulkMarkResult, ClinicKind, ClinicLiveAttendance, ClinicOnTimeAllBody, ClinicSessionAttendanceList, ClinicTrackingBody } from "@/lib/app-api/contract";
+import type { ClinicAttendanceCsv, ClinicBulkMarkBody, ClinicCheckOutAllBody, ClinicBulkMarkResult, ClinicKind, ClinicLiveAttendance, ClinicOnTimeAllBody, ClinicSessionAttendanceList, ClinicTrackingBody } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { liveAttendance, liveRows } from "./admin";
 import { adminCohort, assertSandbox, chunk, cohortStudents, loadBundle, must, todayOf, type Db, type Person } from "./data";
@@ -7,7 +7,7 @@ import { newSecret } from "./qr";
 import { addDays, daysBetween, isDate } from "./time";
 import { bySchedule, toSession } from "./timetable";
 import { canStart, lateBase, sessionTimes, trackingOf } from "./tracking";
-import { attendanceCsv, csvName, trackingWire } from "./tracking-view";
+import { attendanceCsv, checkOutTargets, csvName, fullTargets, trackingWire } from "./tracking-view";
 import type { AttendanceRow, SessionRow } from "./types";
 
 /**
@@ -107,6 +107,14 @@ function markTime(row: SessionRow, at: string | undefined, now: number): number 
  */
 export async function bulkMark(db: Db, sessionId: string, body: ClinicBulkMarkBody, actor: string, now: number): Promise<ClinicBulkMarkResult> {
   const row = await sessionRow(db, sessionId);
+  const ids = [...new Set(body.userIds)];
+  const changed = await markMany(db, row, body, actor, now);
+  return { changed: changed.size, skipped: ids.length - changed.size, live: await liveAttendance(db, sessionId, now) };
+}
+
+/** The marks themselves: the ids of the students whose row changed. */
+async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor: string, now: number): Promise<Set<string>> {
+  const sessionId = row.id;
   const ready = trackingOf(row).ready;
   const wantsOnTime = body.action === "on_time" || body.action === "late_rule" || body.onTime !== undefined;
   if (wantsOnTime && !ready) throw notReady();
@@ -157,9 +165,9 @@ export async function bulkMark(db: Db, sessionId: string, body: ClinicBulkMarkBo
     }
   };
 
-  let changed = 0;
-  for (const part of chunk(ids, 20)) changed += (await Promise.all(part.map(one))).filter(Boolean).length;
-  return { changed, skipped: ids.length - changed, live: await liveAttendance(db, sessionId, now) };
+  const changed = new Set<string>();
+  for (const part of chunk(ids, 20)) (await Promise.all(part.map(async (id) => ((await one(id)) ? id : null)))).forEach((id) => id && changed.add(id));
+  return changed;
 }
 
 /**
@@ -224,4 +232,53 @@ export async function sessionAttendanceList(db: Db, cohort: string | null | unde
 export async function attendanceCsvFor(db: Db, sessionId: string, now: number): Promise<ClinicAttendanceCsv> {
   const live = await liveAttendance(db, sessionId, now);
   return { filename: csvName(live), csv: attendanceCsv(live) };
+}
+
+/* ------------------------------------------- check everyone out, full */
+
+/**
+ * Check everyone out: every student checked in with no check-out gets one by
+ * hand, at `at` (default: the planned end, or now while the session is still
+ * running), saved with who did it and when. Nobody ends as "No scan out".
+ * Students on approved leave or approved early leave are left as they are.
+ * Needs no new columns, so it works before the database step too.
+ */
+export async function checkOutAll(db: Db, sessionId: string, body: ClinicCheckOutAllBody, actor: string, now: number): Promise<ClinicBulkMarkResult> {
+  const row = await sessionRow(db, sessionId);
+  const live = await liveAttendance(db, sessionId, now);
+  const ids = checkOutTargets(live.rows).map((r) => r.userId);
+  const skipped = live.rows.filter((r) => r.inAt && !r.outAt).length - ids.length;
+  if (!ids.length) return { changed: 0, skipped, live };
+  const end = sessionTimes(toSession(row)).endsAt;
+  const at = body.at ?? new Date(Math.min(now, end)).toISOString();
+  const changed = await markMany(db, row, { userIds: ids, action: "out", at, ...(body.note ? { note: body.note } : {}) }, actor, now);
+  return { changed: changed.size, skipped: skipped + ids.length - changed.size, live: await liveAttendance(db, sessionId, now) };
+}
+
+/**
+ * Give full attendance: for the students chosen (who checked in, or everyone
+ * expected), a check-in at the planned start if missing, a check-out at the
+ * planned end if missing, and counted on time, all by hand with who and when.
+ * Approved leave and approved early leave are never touched. Before the
+ * database step the times are still filled; only "on time" waits
+ * (`onTimeSaved: false`).
+ */
+export async function giveFullAttendance(db: Db, sessionId: string, body: ClinicOnTimeAllBody, actor: string, now: number): Promise<ClinicBulkMarkResult> {
+  const row = await sessionRow(db, sessionId);
+  const ready = trackingOf(row).ready;
+  const live = await liveAttendance(db, sessionId, now);
+  const targets = fullTargets(live.rows, body.scope);
+  const left = (body.scope === "checked_in" ? live.rows.filter((r) => r.inAt) : live.rows.filter((r) => r.status !== "not_required" && r.status !== "cancelled")).length - targets.length;
+  const s = toSession(row);
+  const t = sessionTimes(s);
+  const note = body.note?.trim() || undefined;
+  const changed = new Set<string>();
+  const add = (x: Set<string>) => x.forEach((id) => changed.add(id));
+  const noIn = targets.filter((r) => !r.inAt).map((r) => r.userId);
+  if (noIn.length) add(await markMany(db, row, { userIds: noIn, action: "in", at: new Date(t.startsAt).toISOString(), ...(ready ? { onTime: true } : {}), note: note ?? "Full attendance by the admin" }, actor, now));
+  const late = targets.filter((r) => r.inAt && !r.onTime).map((r) => r.userId);
+  if (ready && late.length) add(await markMany(db, row, { userIds: late, action: "on_time" }, actor, now));
+  const noOut = targets.filter((r) => !r.outAt).map((r) => r.userId);
+  if (noOut.length) add(await markMany(db, row, { userIds: noOut, action: "out", at: new Date(t.endsAt).toISOString(), ...(note ? { note } : {}) }, actor, now));
+  return { changed: changed.size, skipped: left + targets.length - changed.size, live: await liveAttendance(db, sessionId, now), onTimeSaved: ready };
 }

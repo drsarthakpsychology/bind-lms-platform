@@ -1779,7 +1779,11 @@ export type ClinicTrackingBody = { action: "start" | "stop" | "resume" };
 export type ClinicBulkMarkBody = { userIds: string[]; action: "in" | "out" | "clear" | "on_time" | "late_rule"; at?: string; note?: string; onTime?: boolean };
 /** POST /clinic/admin/sessions/:id/attendance/on-time: everyone who checked in, or everyone expected, present and on time. */
 export type ClinicOnTimeAllBody = { scope: "checked_in" | "expected"; note?: string };
-export type ClinicBulkMarkResult = { changed: number; skipped: number; live: ClinicLiveAttendance };
+/** `onTimeSaved` (give full attendance only): false before the database step, when the times were filled but "on time" could not be saved yet. */
+export type ClinicBulkMarkResult = { changed: number; skipped: number; live: ClinicLiveAttendance; onTimeSaved?: boolean };
+/** POST /clinic/admin/sessions/:id/attendance/check-out-all: everyone checked in with no check-out, out at `at` (default the planned end, or now while running). */
+export type ClinicCheckOutAllBody = { at?: string; note?: string };
+/** POST /clinic/admin/sessions/:id/attendance/full: in at the planned start and out at the planned end where missing, counted on time. Body: ClinicOnTimeAllBody. */
 /** GET /clinic/admin/attendance/sessions?cohort=&from=&to=&q=&kind=: attendance by session, by the title the admin gave it. */
 export type ClinicSessionAttendanceRow = ClinicSession & { tracking?: ClinicTracking; counts: { expected: number; in: number; out: number; late: number; onLeave: number; missing: number } };
 export type ClinicSessionAttendanceList = { v: 1; cohorts: ClinicCohortRef[]; cohortId: string | null; from: string; to: string; sessions: ClinicSessionAttendanceRow[] };

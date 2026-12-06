@@ -13,3 +13,4 @@ export const bulkMarkSchema = z.object({
   onTime: z.boolean().optional(),
 });
 export const onTimeAllSchema = z.object({ scope: z.enum(["checked_in", "expected"]), note: note.optional() });
+export const checkOutAllSchema = z.object({ at: z.string().datetime({ offset: true }).optional(), note: note.optional() });

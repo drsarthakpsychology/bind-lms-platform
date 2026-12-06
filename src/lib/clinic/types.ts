@@ -77,6 +77,7 @@ export type {
   ClinicBulkMarkBody,
   ClinicOnTimeAllBody,
   ClinicBulkMarkResult,
+  ClinicCheckOutAllBody,
   ClinicSessionAttendanceRow,
   ClinicSessionAttendanceList,
   ClinicAttendanceCsv,

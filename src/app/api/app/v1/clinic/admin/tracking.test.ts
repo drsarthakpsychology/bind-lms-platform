@@ -25,6 +25,8 @@ import { POST as trackingRoute } from "./sessions/[id]/tracking/route";
 import { POST as bulkRoute } from "./sessions/[id]/attendance/bulk/route";
 import { POST as onTimeRoute } from "./sessions/[id]/attendance/on-time/route";
 import { GET as csvRoute } from "./sessions/[id]/attendance/csv/route";
+import { POST as checkOutAllRoute } from "./sessions/[id]/attendance/check-out-all/route";
+import { POST as fullRoute } from "./sessions/[id]/attendance/full/route";
 import { GET as liveRoute } from "./sessions/[id]/attendance/route";
 import { GET as codeRoute } from "./sessions/[id]/code/route";
 import { GET as listRoute } from "./attendance/sessions/route";
@@ -255,6 +257,101 @@ describe("marks by the admin", () => {
     expect(bad.status).toBe(400);
     const outside = await post(bulkRoute, `/clinic/admin/sessions/${CLASS}/attendance/bulk`, T.admin, { userIds: [PEER], action: "in", at: new Date(ist("06:00")).toISOString() }, CLASS);
     expect(outside.status).toBe(400);
+  });
+});
+
+describe("end of session: check everyone out, give full attendance", () => {
+  const leaveFor = (u: string, id: string) => ({ id: `lv-${u}`, user_id: u, cohort_id: COHORT, kind: "leave", session_ids: [id], leave_at: null, reason: "Ill", status: "approved", over_limit: false, assignment_id: null, decided_by: ADMIN_ID, decided_at: "2026-11-15T00:00:00Z", decision_note: null, created_at: "2026-11-14T00:00:00Z" });
+  const coa = (t: string, body: unknown = {}, id = CLASS) => post(checkOutAllRoute, `/clinic/admin/sessions/${id}/attendance/check-out-all`, t, body, id);
+  const full = (t: string, scope: string, id = CLASS) => post(fullRoute, `/clinic/admin/sessions/${id}/attendance/full`, t, { scope }, id);
+  const end = new Date(ist("10:00")).toISOString();
+  const start = new Date(ist("08:00")).toISOString();
+
+  it("check everyone out: at the planned end once it is over, by hand with who; leave untouched; nobody left with no scan out", async () => {
+    at(ist("08:00"));
+    await track("start");
+    at(ist("08:05"));
+    await scanIn(T.student);
+    await scanIn(T.peer);
+    await scanIn(T.third);
+    G.db.tables.clinic_leave_requests!.push(leaveFor(THIRD, CLASS));
+    at(ist("11:30"));
+    const r = await coa(T.admin);
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ changed: 2, skipped: 1 });
+    for (const u of [STUDENT_ID, PEER]) expect(row({ data: r.data.live }, u)).toMatchObject({ outAt: end, manual: true, status: "present" });
+    expect(G.db.tables.clinic_attendance!.find((a) => a.user_id === PEER)).toMatchObject({ out_method: "manual", marked_by: ADMIN_ID });
+    expect(G.db.tables.clinic_attendance!.find((a) => a.user_id === THIRD)!.out_at ?? null).toBeNull();
+    expect(r.data.live.rows.some((x: { status: string }) => x.status === "no_scan_out")).toBe(false);
+    // A second press finds nothing left to do.
+    expect((await coa(T.admin)).data).toMatchObject({ changed: 0 });
+  });
+
+  it("check everyone out while running: now, or the time chosen", async () => {
+    at(ist("08:00"));
+    await track("start");
+    await scanIn(T.student);
+    await scanIn(T.peer);
+    at(ist("09:00"));
+    const one = await post(bulkRoute, `/clinic/admin/sessions/${CLASS}/attendance/bulk`, T.admin, { userIds: [PEER], action: "out", at: new Date(ist("08:30")).toISOString() }, CLASS);
+    expect(one.status).toBe(200);
+    const r = await coa(T.admin, { at: new Date(ist("08:50")).toISOString() });
+    expect(r.data.changed).toBe(1);
+    expect(row({ data: r.data.live }, STUDENT_ID).outAt).toBe(new Date(ist("08:50")).toISOString());
+    expect(row({ data: r.data.live }, PEER).outAt).toBe(new Date(ist("08:30")).toISOString());
+  });
+
+  it("give full attendance to everyone expected: in at the start, out at the end, on time; leave untouched; undo with late rule and clear", async () => {
+    G.db.tables.clinic_leave_requests!.push(leaveFor(THIRD, CLASS));
+    at(ist("08:00"));
+    await track("start");
+    at(ist("08:30"));
+    await scanIn(T.peer); // late
+    at(ist("11:00"));
+    const r = await full(T.admin, "expected");
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ changed: 2, onTimeSaved: true });
+    const l = { data: r.data.live };
+    expect(row(l, STUDENT_ID)).toMatchObject({ inAt: start, outAt: end, late: false, onTime: true, mark: "present" });
+    expect(row(l, PEER)).toMatchObject({ inAt: new Date(ist("08:30")).toISOString(), outAt: end, late: false, onTime: true });
+    expect(row(l, THIRD)).toMatchObject({ status: "on_leave", inAt: null });
+    expect(r.data.live.counts).toMatchObject({ late: 0, missing: 0 });
+    const undo = await post(bulkRoute, `/clinic/admin/sessions/${CLASS}/attendance/bulk`, T.admin, { userIds: [PEER], action: "late_rule" }, CLASS);
+    expect(row({ data: undo.data.live }, PEER)).toMatchObject({ late: true });
+    const clear = await post(bulkRoute, `/clinic/admin/sessions/${CLASS}/attendance/bulk`, T.admin, { userIds: [STUDENT_ID], action: "clear" }, CLASS);
+    expect(row({ data: clear.data.live }, STUDENT_ID).inAt).toBeNull();
+  });
+
+  it("give full attendance to who checked in only", async () => {
+    at(ist("08:00"));
+    await track("start");
+    await scanIn(T.student);
+    at(ist("11:00"));
+    const r = await full(T.admin, "checked_in");
+    expect(r.data.changed).toBe(1);
+    expect(row({ data: r.data.live }, STUDENT_ID)).toMatchObject({ outAt: end, onTime: true });
+    expect(row({ data: r.data.live }, PEER).inAt).toBeNull();
+  });
+
+  it("before the database step: check everyone out works; full attendance fills the times and says on time is not saved", async () => {
+    await scanIn(T.student, OLD);
+    at(ist("11:00"));
+    const c = await coa(T.admin, {}, OLD);
+    expect(c.status).toBe(200);
+    expect(c.data.changed).toBe(1);
+    const f = await full(T.admin, "expected", OLD);
+    expect(f.status).toBe(200);
+    expect(f.data).toMatchObject({ changed: 2, onTimeSaved: false });
+    expect(row({ data: f.data.live }, PEER)).toMatchObject({ inAt: start, outAt: end });
+    expect(G.db.tables.clinic_attendance!.some((a) => "on_time" in a)).toBe(false);
+  });
+
+  it("students and View Admin cannot use either", async () => {
+    for (const t of [T.student, T.view]) {
+      expect((await coa(t)).status).toBe(403);
+      expect((await full(t, "expected")).status).toBe(403);
+    }
+    expect(G.db.tables.clinic_attendance).toHaveLength(0);
   });
 });
 

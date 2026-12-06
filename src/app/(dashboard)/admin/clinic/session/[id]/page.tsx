@@ -3,7 +3,7 @@ import { QrCode } from "lucide-react";
 
 import { KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
 import { loadLiveAttendance, markAttendance } from "../../../../_clinic/bridge";
-import { bulkMark, loadAttendanceCsv, markAllOnTime, setTracking } from "../../../../_clinic/tracking-bridge";
+import { bulkMark, checkOutAll, giveFullAttendance, loadAttendanceCsv, markAllOnTime, setTracking } from "../../../../_clinic/tracking-bridge";
 import { AdminPage, btn } from "../../../_v2/kit";
 import { LiveAttendance } from "../../_ui/live-attendance";
 import { clinicAdmin } from "../../_ui/page-bits";
@@ -33,7 +33,7 @@ export default async function SessionAttendancePage({ params, searchParams }: { 
         ) : null
       }
     >
-      {res.ok ? <LiveAttendance first={res} sessionId={id} load={loadLiveAttendance} mark={markAttendance} canWrite={canWrite} tools={{ track: setTracking, bulk: bulkMark, onTimeAll: markAllOnTime, csv: loadAttendanceCsv }} codeHref={`/admin/clinic/session/${id}/code${q}`} /> : <ClinicLoadError res={res} what="this session" href={`/admin/clinic/session/${id}${q}`} />}
+      {res.ok ? <LiveAttendance first={res} sessionId={id} load={loadLiveAttendance} mark={markAttendance} canWrite={canWrite} tools={{ track: setTracking, bulk: bulkMark, onTimeAll: markAllOnTime, csv: loadAttendanceCsv, checkOutAll, full: giveFullAttendance }} codeHref={`/admin/clinic/session/${id}/code${q}`} /> : <ClinicLoadError res={res} what="this session" href={`/admin/clinic/session/${id}${q}`} />}
     </AdminPage>
   );
 }

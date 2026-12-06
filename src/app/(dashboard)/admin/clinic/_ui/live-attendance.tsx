@@ -7,7 +7,7 @@ import type { Res } from "@/components/clinic/result";
 import type { ClinicAttendanceRow, ClinicLiveAttendance, ClinicManualMarkBody } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Figures, Notice, Status, btn, control, table } from "../../_v2/kit";
-import { BulkBar, CsvButton, OnTimeAll, TrackingBar, clinicMoment, clock, usePress, type ToolsApi } from "./attendance-tools";
+import { BulkBar, CsvButton, EndOfSession, OnTimeAll, TrackingBar, clinicMoment, clock, usePress, type ToolsApi } from "./attendance-tools";
 
 /**
  * One session's attendance as it happens: who is in, who left, who is late,
@@ -126,7 +126,14 @@ export function LiveAttendance({
 
       {tools ? (
         <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-start md:justify-between">
-          {canWrite ? <OnTimeAll d={d} sessionId={sessionId} api={tools} onLive={setLive} /> : <span />}
+          {canWrite ? (
+            <div className="flex min-w-0 flex-col gap-3">
+              <OnTimeAll d={d} sessionId={sessionId} api={tools} onLive={setLive} />
+              <EndOfSession d={d} sessionId={sessionId} api={tools} onLive={setLive} />
+            </div>
+          ) : (
+            <span />
+          )}
           <CsvButton sessionId={sessionId} api={tools} />
         </div>
       ) : null}

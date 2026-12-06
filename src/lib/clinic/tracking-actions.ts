@@ -13,7 +13,7 @@ import type { ClinicActionResult } from "./actions";
 import { clinicDb } from "./db";
 import { idOrNull, isUuid } from "./schemas";
 import * as T from "./tracking-admin";
-import { bulkMarkSchema, onTimeAllSchema, trackingSchema } from "./tracking-schemas";
+import { bulkMarkSchema, checkOutAllSchema, onTimeAllSchema, trackingSchema } from "./tracking-schemas";
 
 async function run<T>(write: boolean, fn: (userId: string) => Promise<T>): Promise<ClinicActionResult<T>> {
   try {
@@ -55,4 +55,10 @@ export async function clinicSessionAttendanceList(cohortId?: string | null, opts
 }
 export async function clinicAttendanceCsv(sessionId: string) {
   return run(false, () => T.attendanceCsvFor(clinicDb(), id(sessionId), Date.now()));
+}
+export async function clinicCheckOutAll(sessionId: string, input: unknown) {
+  return run(true, (me) => T.checkOutAll(clinicDb(), id(sessionId), parse(checkOutAllSchema, input), me, Date.now()));
+}
+export async function clinicGiveFullAttendance(sessionId: string, input: unknown) {
+  return run(true, (me) => T.giveFullAttendance(clinicDb(), id(sessionId), parse(onTimeAllSchema, input), me, Date.now()));
 }

@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { Download, Play, QrCode, Square } from "lucide-react";
 
 import type { Res } from "@/components/clinic/result";
-import type { ClinicAttendanceCsv, ClinicBulkMarkBody, ClinicBulkMarkResult, ClinicLiveAttendance, ClinicOnTimeAllBody, ClinicTracking, ClinicTrackingBody } from "@/lib/clinic/types";
+import type { ClinicAttendanceCsv, ClinicBulkMarkBody, ClinicBulkMarkResult, ClinicCheckOutAllBody, ClinicLiveAttendance, ClinicOnTimeAllBody, ClinicTracking, ClinicTrackingBody } from "@/lib/clinic/types";
+import { checkOutTargets, fullTargets } from "@/lib/clinic/tracking-view";
 import { cn } from "@/lib/utils";
 import { Status, btn, control } from "../../_v2/kit";
 
@@ -21,6 +22,8 @@ export type ToolsApi = {
   bulk: (sessionId: string, body: ClinicBulkMarkBody) => Promise<Res<ClinicBulkMarkResult>>;
   onTimeAll: (sessionId: string, body: ClinicOnTimeAllBody) => Promise<Res<ClinicBulkMarkResult>>;
   csv: (sessionId: string) => Promise<Res<ClinicAttendanceCsv>>;
+  checkOutAll?: (sessionId: string, body: ClinicCheckOutAllBody) => Promise<Res<ClinicBulkMarkResult>>;
+  full?: (sessionId: string, body: ClinicOnTimeAllBody) => Promise<Res<ClinicBulkMarkResult>>;
 };
 
 const FAIL = { ok: false as const, error: "Could not reach the server. Try again." };
@@ -282,5 +285,90 @@ export function StartButton({ sessionId, track }: { sessionId: string; track: To
         </span>
       ) : null}
     </span>
+  );
+}
+
+const students = (n: number) => `${n} ${n === 1 ? "student" : "students"}`;
+
+/**
+ * The two end-of-session presses: Check everyone out, and Give full
+ * attendance. Each asks first, naming how many students.
+ */
+export function EndOfSession({ d, sessionId, api, onLive }: { d: ClinicLiveAttendance; sessionId: string; api: ToolsApi; onLive: (l: ClinicLiveAttendance) => void }) {
+  const { busy, press } = usePress();
+  const [ask, setAsk] = React.useState<"out" | "checked_in" | "expected" | null>(null);
+  const [time, setTime] = React.useState("");
+  const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+  if (!api.checkOutAll || !api.full || d.session.status === "cancelled") return null;
+  const out = checkOutTargets(d.rows).length;
+  const came = fullTargets(d.rows, "checked_in").length;
+  const all = fullTargets(d.rows, "expected").length;
+  const done = (r: Res<ClinicBulkMarkResult>) => {
+    if (!r.ok) return setMsg({ ok: false, text: r.error });
+    onLive(r.data.live);
+    setAsk(null);
+    setTime("");
+    const extra = r.data.onTimeSaved === false ? " Times filled. On time starts once the database update is run." : "";
+    setMsg({ ok: true, text: `Done for ${students(r.data.changed)}.${r.data.skipped ? ` ${r.data.skipped} left as they were.` : ""}${extra}` });
+  };
+  const go = () =>
+    press(ask ?? "x", async () => {
+      setMsg(null);
+      if (ask === "out") {
+        const at = time ? clinicMoment(d.session.date, time) : undefined;
+        done(await api.checkOutAll!(sessionId, at ? { at } : {}).catch(() => FAIL));
+      } else if (ask) {
+        done(await api.full!(sessionId, { scope: ask }).catch(() => FAIL));
+      }
+    });
+  const n = ask === "out" ? out : ask === "checked_in" ? came : all;
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={btn.quiet} disabled={busy !== null || !out} aria-expanded={ask === "out"} onClick={() => setAsk(ask === "out" ? null : "out")}>
+          Check everyone out ({out})
+        </button>
+        <button type="button" className={btn.quiet} disabled={busy !== null} aria-expanded={ask === "checked_in" || ask === "expected"} onClick={() => setAsk(ask && ask !== "out" ? null : "checked_in")}>
+          Give full attendance
+        </button>
+      </div>
+      {ask ? (
+        <div role="group" aria-label="Confirm" className="flex min-w-0 flex-col gap-2 rounded-[10px] border border-[var(--ds-card-line)] p-3">
+          {ask === "out" ? (
+            <label className="flex items-center gap-2 type-small">
+              Check-out time
+              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} aria-label="Check-out time (leave empty for the planned end, or now if it is still on)" className={cn(control, "w-32")} />
+            </label>
+          ) : (
+            <div role="radiogroup" aria-label="Who" className="flex flex-wrap gap-2">
+              <button type="button" role="radio" aria-checked={ask === "checked_in"} className={cn(btn.ghost, ask === "checked_in" && "bg-[var(--ds-tint)] text-foreground")} onClick={() => setAsk("checked_in")}>
+                Everyone who checked in ({came})
+              </button>
+              <button type="button" role="radio" aria-checked={ask === "expected"} className={cn(btn.ghost, ask === "expected" && "bg-[var(--ds-tint)] text-foreground")} onClick={() => setAsk("expected")}>
+                Everyone expected ({all})
+              </button>
+            </div>
+          )}
+          <p className="type-small text-muted-foreground">
+            {ask === "out"
+              ? `${students(n)} get a check-out${time ? ` at ${time}` : " at the planned end (or now, if the session is still on)"}.`
+              : `${students(n)} get a check-in at ${d.session.start} and a check-out at ${d.session.end} where missing, counted on time. Students on leave are left as they are.`}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={btn.ink} disabled={busy !== null || !n} aria-busy={busy !== null} onClick={go}>
+              {busy !== null ? "Saving..." : ask === "out" ? `Check out ${students(n)}` : `Give full attendance to ${students(n)}`}
+            </button>
+            <button type="button" className={btn.ghost} disabled={busy !== null} onClick={() => setAsk(null)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {msg ? (
+        <p role={msg.ok ? "status" : "alert"} className={cn("type-small", msg.ok ? "text-muted-foreground" : "text-status-alert-fg")}>
+          {msg.text}
+        </p>
+      ) : null}
+    </div>
   );
 }

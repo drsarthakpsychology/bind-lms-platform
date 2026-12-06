@@ -27,6 +27,22 @@ export function onTimeOf(att: (OnTimeColumns & object) | null): Pick<ClinicAtten
   return { onTime: att.on_time === true, onTimeBy: att.on_time ? (att.on_time_by ?? null) : null, onTimeAt: att.on_time ? (att.on_time_at ?? null) : null };
 }
 
+/* ------------------------------------------------- who the one-press acts on */
+
+type Live = Pick<ClinicAttendanceRow, "userId" | "status" | "inAt" | "outAt" | "earlyLeaveAt" | "onTime">;
+/** Never touched by the one-press actions: approved leave, approved early leave (it keeps its own status). */
+const untouchable = (r: Live) => r.status === "on_leave" || Boolean(r.earlyLeaveAt);
+
+/** Check everyone out: checked in, no check-out yet. */
+export function checkOutTargets<R extends Live>(rows: readonly R[]): R[] {
+  return rows.filter((r) => r.inAt && !r.outAt && !untouchable(r));
+}
+
+/** Give full attendance: everyone who checked in, or everyone expected (not "not your day", not cancelled). */
+export function fullTargets<R extends Live>(rows: readonly R[], scope: "checked_in" | "expected"): R[] {
+  return rows.filter((r) => !untouchable(r) && (scope === "checked_in" ? Boolean(r.inAt) : r.status !== "not_required" && r.status !== "cancelled"));
+}
+
 /* ----------------------------------------------------------------- CSV */
 
 const cell = (v: string | number | null | undefined): string => {

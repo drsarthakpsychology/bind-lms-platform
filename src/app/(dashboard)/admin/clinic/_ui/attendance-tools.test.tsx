@@ -27,6 +27,8 @@ function setup(first = live()) {
     bulk: vi.fn(async () => ({ ok: true as const, data: { changed: 2, skipped: 0, live: first } })),
     onTimeAll: vi.fn(async () => ({ ok: true as const, data: { changed: 0, skipped: 0, live: first } })),
     csv: vi.fn(async () => ({ ok: true as const, data: { filename: "a.csv", csv: "" } })),
+    checkOutAll: vi.fn(async () => ({ ok: true as const, data: { changed: 1, skipped: 0, live: first } })),
+    full: vi.fn(async () => ({ ok: true as const, data: { changed: 2, skipped: 0, live: first, onTimeSaved: false } })),
   };
   render(<LiveAttendance first={{ ok: true, data: first }} sessionId="s" load={vi.fn()} mark={vi.fn()} canWrite tools={tools} />);
   return { tools, release: () => release(null) };
@@ -62,6 +64,29 @@ describe("attendance tools", () => {
     expect(screen.queryByRole("button", { name: /Start tracking/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Mark everyone on time" })).toBeNull();
     expect(screen.getByText(/not ready yet/)).toBeTruthy();
+  });
+
+  it("check everyone out asks first, naming how many, and fires once", async () => {
+    const { tools } = setup(live({ rows: [row({ userId: "1", name: "Asha", status: "in", inAt: "2026-11-16T02:35:00Z" }), row({ userId: "2", name: "Dev", status: "on_leave", inAt: "2026-11-16T02:35:00Z" })] }));
+    fireEvent.click(screen.getByRole("button", { name: "Check everyone out (1)" }));
+    expect(tools.checkOutAll).not.toHaveBeenCalled();
+    const go = screen.getByRole("button", { name: "Check out 1 student" });
+    await act(async () => {
+      fireEvent.click(go);
+      fireEvent.click(go);
+    });
+    expect(tools.checkOutAll).toHaveBeenCalledTimes(1);
+    expect(tools.checkOutAll).toHaveBeenCalledWith("s", {});
+    expect(await screen.findByText("Done for 1 student.")).toBeTruthy();
+  });
+
+  it("give full attendance: pick who, confirm with the count, says when on time is not saved yet", async () => {
+    const { tools } = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Give full attendance" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Everyone expected (2)" }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Give full attendance to 2 students" })));
+    expect(tools.full).toHaveBeenCalledWith("s", { scope: "expected" });
+    expect(await screen.findByText(/On time starts once the database update is run/)).toBeTruthy();
   });
 
   it("clinic time to a moment", () => {
