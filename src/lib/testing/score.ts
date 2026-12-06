@@ -239,7 +239,10 @@ export function spanMarks(form: [string, string][], said: [string | null, string
       const want = backward ? digits(seq).split("").reverse().join("") : digits(seq);
       return digits(s) === want ? 1 : 0;
     });
-    if (!stopped && marks.every((m) => m === 0)) stopped = true;
+    // The stop rule: no trial of this length passed and at least one failed.
+    // A trial that was not given earns nothing, so one failed trial plus one
+    // not given stops the form too; anything after it is not counted.
+    if (!stopped && marks.every((m) => m !== 1) && marks.some((m) => m === 0)) stopped = true;
     return marks;
   });
 }
@@ -347,8 +350,12 @@ export function adaptiveScores(tool: AdaptiveTool, p: AdaptiveProtocol) {
   for (let l = p.from; l <= p.to; l++) levels.push(l);
   const passed = (id: string) => p.reports[id]?.pass === true;
   const full = (l: number) => tool.items.filter((i) => i.level === l).every((i) => passed(i.id));
-  let basal = p.from - 1;
-  for (const l of levels) {
+  // The basal level must be found among the levels asked: the starting level
+  // has to be fully passed (the interviewer goes lower until one is). Nothing
+  // below `from` is assumed.
+  if (!full(p.from)) throw new Error(`Adaptive case ${p.id}: level ${p.from} is not fully passed, so no basal level is established.`);
+  let basal = p.from;
+  for (const l of levels.slice(1)) {
     if (full(l)) basal = l;
     else break;
   }

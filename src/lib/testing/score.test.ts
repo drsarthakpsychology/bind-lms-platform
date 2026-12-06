@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { TOOLS, findProtocol, toolById } from "./tools";
+import { ALL_TOOLS as TOOLS, TOOLS as OPEN_TOOLS, findProtocol as findAny, isEnabled, toolById as toolAny } from "./tools";
+const findProtocol = (id: string) => findAny(id, { includeOff: true });
+const toolById = (id: string) => toolAny(id, { includeOff: true });
 import {
   adaptiveScores,
   allKeyed,
@@ -17,7 +19,7 @@ import {
   tScore,
 } from "./score";
 import type { AdaptiveProtocol, AdaptiveTool, AnchorProtocol, AnchorTool, ProfileProtocol, ProfileTool, RatingProtocol, RatingTool, SpanProtocol, SpanTool } from "./types";
-import { convertPublic, interpretPublic, protocolPublic, toolPublic } from "./split";
+import { convertPublic, interpretPublic, protocolPublic, toolCards, toolPublic } from "./split";
 
 describe("content shape", () => {
   it("every tool has a script, 3 to 5 checks and at least 3 protocols of varied level", () => {
@@ -34,6 +36,16 @@ describe("content shape", () => {
         expect(p.report.model.length, p.id).toBeGreaterThan(200);
       }
     }
+  });
+
+  it("a tool that is off is kept but cannot be opened (AUDIT until WHO permission)", () => {
+    expect(TOOLS.map((t) => t.id)).toContain("audit");
+    expect(isEnabled("audit")).toBe(false);
+    expect(OPEN_TOOLS.map((t) => t.id)).not.toContain("audit");
+    expect(toolAny("audit")).toBeNull();
+    expect(findAny("audit-anil")).toBeNull();
+    expect(toolCards().map((t) => t.id)).not.toContain("audit");
+    expect(toolAny("phq9")?.id).toBe("phq9");
   });
 
   it("ids are unique and findable", () => {
@@ -127,6 +139,28 @@ describe("scoring rules", () => {
     ];
     expect(spanMarks(form, [["1 2", "4 3"], ["7 6 5", "1 9 8"], ["2 3 4 5", null]], false)).toEqual([[1, 0], [0, 0], ["x", "x"]]);
     expect(spanMarks(form, [["2 1", "4 3"], ["7 6 5", "8 9 1"], ["5 4 3 2", "9 8 7 6"]], true)).toEqual([[1, 1], [1, 0], [1, 1]]);
+  });
+
+  it("digit span: one failed trial and one not given stops the form", () => {
+    const form: [string, string][] = [
+      ["1 2", "3 4"],
+      ["5 6 7", "8 9 1"],
+      ["2 3 4 5", "6 7 8 9"],
+    ];
+    expect(spanMarks(form, [["1 2", "3 4"], ["5 7 6", null], ["2 3 4 5", "6 7 8 9"]], false)).toEqual([[1, 1], [0, "x"], ["x", "x"]]);
+    // One passed and one not given does not stop it.
+    expect(spanMarks(form, [["1 2", null], ["5 6 7", "8 9 1"], ["2 3 4 5", "6 7 8 9"]], false)).toEqual([[1, "x"], [1, 1], [1, 1]]);
+  });
+
+  it("adaptive: every case passes its starting level in full, and the scorer never assumes a lower one", () => {
+    const ad = toolById("adaptive") as unknown as AdaptiveTool;
+    for (const p of ad.protocols as AdaptiveProtocol[]) {
+      const start = ad.items.filter((i) => i.level === p.from);
+      expect(start.every((i) => p.reports[i.id]?.pass === true), p.id).toBe(true);
+    }
+    const first = ad.protocols[0] as AdaptiveProtocol;
+    const broken = { ...first, reports: { ...first.reports, [`y${first.from}-1`]: { said: "No.", pass: false } } };
+    expect(() => adaptiveScores(ad, broken)).toThrow(/no basal level/);
   });
 
   it("practice scaled scores stay in 1 to 19 and T-scores follow the formula", () => {
