@@ -99,7 +99,7 @@ export function StimPanel({ stim, visible, covered, drawKey, onDrawn, h = 200 }:
           +
         </T>
       ) : (
-        <View key={drawKey} onLayout={onDrawn} style={{ width: "100%", height: "100%", alignItems: "center", justifyContent: "center" }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View key={drawKey} testID="lab-stim" onLayout={onDrawn} style={{ width: "100%", height: "100%", alignItems: "center", justifyContent: "center" }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {stim.t === "word" ? (
             <T maxFontSizeMultiplier={1} style={{ fontFamily: fonts.big, fontSize: 52, lineHeight: 58, letterSpacing: 1, textTransform: "uppercase", color: stim.ink }}>
               {stim.text}

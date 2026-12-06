@@ -219,7 +219,7 @@ export function TimedTrials({ spec, plan, mode, onFinish, onClose }: { spec: Pra
       </T>
       {lamp ? (
         <View style={{ minHeight: 200, borderRadius: layout.radiusLg, backgroundColor: c.card, alignItems: "center", justifyContent: "center", paddingHorizontal: space[3] }}>
-          <View key={`${state.at}-${state.phase === "stim" ? "on" : "off"}`} onLayout={state.phase === "stim" ? onDrawn : undefined} style={{ flexDirection: "row", gap: space[3], justifyContent: "center", width: "100%" }}>
+          <View key={`${state.at}-${state.phase === "stim" ? "on" : "off"}`} testID={state.phase === "stim" ? "lab-stim" : undefined} onLayout={state.phase === "stim" ? onDrawn : undefined} style={{ flexDirection: "row", gap: space[3], justifyContent: "center", width: "100%" }}>
             {pads.map((p, i) => {
               const lit = state.phase === "stim" && lamp.lit === i;
               return (
