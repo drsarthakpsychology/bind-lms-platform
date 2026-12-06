@@ -39,6 +39,7 @@
 
 /* The link that was pressed dims a little while its page loads, so the tap
    clearly counted. Global because every Link in the app gets it. */
+/* cssmodules-pure-ignore */
 :global(a[data-nav-pending]) {
   animation: nav-link-pending 140ms var(--ease-snappy) 60ms forwards;
 }
