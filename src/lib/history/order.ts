@@ -40,6 +40,7 @@ export const HISTORY_TOOLS = [
   "two-minute",
   "weak-spots",
   "long",
+  "testing",
 ] as const;
 export type HistoryTool = (typeof HISTORY_TOOLS)[number];
 
