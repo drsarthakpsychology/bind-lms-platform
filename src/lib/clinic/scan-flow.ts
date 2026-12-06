@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { ClinicDirection, ClinicScanChoice, ClinicScanConfirm, ClinicScanConfirmBody, ClinicScanIdentify, ClinicScanIdentifyBody, ClinicScanReason, ClinicSession } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { isLate, isOpen, minutesPresent, sessionTimes } from "./attendance";
+import { NOT_STARTED_MESSAGE, scanGate, STOPPED_MESSAGE, trackingOf, type OnTimeColumns, type SessionTracking } from "./tracking";
 import { must, todayOf, type Db } from "./data";
 import { codeFor, normalizeCode, parseQr, tokenFor, verifyCode, verifyToken, windowOf } from "./qr";
 import { addDays, localTime } from "./time";
@@ -82,13 +83,15 @@ export function choicesFor(att: Marks): { state: ClinicScanIdentify["state"]; in
 }
 
 /** Is this session one the student may mark at all? Throws the reason when not. */
-function checkSession(s: ClinicSession, memberOf: readonly string[], testCohortId: string | null | undefined, now: number, open: boolean): void {
+function checkSession(s: ClinicSession, memberOf: readonly string[], testCohortId: string | null | undefined, now: number, open: boolean, tracking: SessionTracking): void {
   // The test student only ever marks in its own test cohort; a real student is never a member of one.
   const mine = s.cohortIds.some((c) => memberOf.includes(c)) && (testCohortId === undefined || (testCohortId !== null && s.cohortIds.includes(testCohortId)));
   if (!mine) throw refuse("forbidden", "wrong_cohort", "This code is for another group's session. Check you are in the right room, then scan the code there.");
   if (s.status === "cancelled") throw refuse("conflict", "cancelled", `${s.title} was cancelled. There is nothing to mark.`);
-  if (!open || isOpen(s, now)) return;
+  if (!open || isOpen(s, now, tracking)) return;
   const t = sessionTimes(s);
+  // The admin has not pressed Start tracking yet (after the database step this is the only way in).
+  if (scanGate(s, tracking, now).state === "not_started") throw refuse("conflict", "not_open_yet", NOT_STARTED_MESSAGE);
   if (now < t.opensAt) throw refuse("conflict", "not_open_yet", `${s.title} is not open yet. Marking opens at ${clockAt(t.opensAt)}. Scan again then.`);
   throw refuse("conflict", "closed", `Marking for ${s.title} closed at ${clockAt(t.closesAt)}. Ask the admin to mark you.`);
 }
@@ -145,7 +148,7 @@ export async function identify(db: Db, userId: string, body: ClinicScanIdentifyB
     const today = todayOf(now);
     const day = must(await db.from("clinic_sessions").select("*").in("date", [addDays(today, -1), today, addDays(today, 1)]), [] as SessionRow[]);
     // A typed code is matched against the student's own open sessions only.
-    const candidates = day.filter((s) => s.cohort_ids.some((c) => memberOf.includes(c)) && isOpen(toSession(s), now));
+    const candidates = day.filter((s) => s.cohort_ids.some((c) => memberOf.includes(c)) && isOpen(toSession(s), now, trackingOf(s)));
     let wasOld = false;
     for (const s of candidates) {
       const sec = await secretOf(db, s.id);
@@ -164,9 +167,13 @@ export async function identify(db: Db, userId: string, body: ClinicScanIdentifyB
   }
 
   const s = toSession(row);
-  checkSession(s, memberOf, testCohortId, now, true);
+  const tracking = trackingOf(row);
+  checkSession(s, memberOf, testCohortId, now, true, tracking);
   const att = await rowOf(db, s.id, userId);
   const { ticket, exp } = makeTicket(secret.secret, userId, s.id, method, now);
+  const choices = choicesFor(att);
+  // Check-in ended (Stop tracking): OUT only.
+  if (!scanGate(s, tracking, now).in && choices.in.allowed) choices.in = { allowed: false, reason: STOPPED_MESSAGE };
   return {
     ticket,
     ticketExpiresAt: new Date(exp).toISOString(),
@@ -174,7 +181,7 @@ export async function identify(db: Db, userId: string, body: ClinicScanIdentifyB
     session: { id: s.id, title: s.title, kind: s.kind, date: s.date, start: s.start, end: s.end, place: s.place },
     inAt: att?.in_at ?? null,
     outAt: att?.out_at ?? null,
-    ...choicesFor(att),
+    ...choices,
   };
 }
 
@@ -218,9 +225,10 @@ export async function confirm(db: Db, userId: string, body: ClinicScanConfirmBod
   if (now > t.exp || t.exp - now > TICKET_MS + 5_000) throw refuse("bad_request", "ticket_expired", again);
 
   const s = toSession(row);
+  const tracking = trackingOf(row);
   const { memberOf, testCohortId } = await membership(db, userId);
   // The ticket proves the session was open at scan time; a cancellation since then still stops the mark.
-  checkSession(s, memberOf, testCohortId, now, false);
+  checkSession(s, memberOf, testCohortId, now, false, tracking);
 
   const direction = body.direction;
   const word = direction === "in" ? "IN" : "OUT";
@@ -236,12 +244,14 @@ export async function confirm(db: Db, userId: string, body: ClinicScanConfirmBod
       at,
       already,
       message: already ? `Already marked ${word} at ${clockAt(at)}. Nothing was changed.` : `Marked ${word} at ${clockAt(at)}.`,
-      late: isLate(att.in_at, s, settings?.late_minutes ?? 10),
+      late: isLate(att.in_at, s, settings?.late_minutes ?? 10, tracking.startedAt, (att as OnTimeColumns).on_time),
       minutes: direction === "out" ? minutesPresent(att.in_at, att.out_at) : null,
     };
   };
   const attemptOf = (att: AttendanceRow) => (direction === "in" ? att.in_attempt : att.out_attempt) ?? null;
 
+  // Stop tracking ends IN: a ticket made after the stop never marks IN (one made before it still may, for its 2 minutes).
+  if (direction === "in" && !existing?.in_at && tracking.stoppedAt && Date.parse(tracking.stoppedAt) <= t.exp - TICKET_MS) throw refuse("conflict", "closed", STOPPED_MESSAGE);
   if (direction === "out" && !existing?.in_at) throw refuse("bad_request", "out_before_in", `You have not marked IN for ${s.title}. Mark IN first.`);
   // Already there: the same answer again for the same Confirm press, "already marked" for any other. The time never moves.
   if (existing && (direction === "in" ? existing.in_at : existing.out_at)) return answer(existing, attemptOf(existing) !== body.attemptId);

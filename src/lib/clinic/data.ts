@@ -10,6 +10,7 @@ import { quotaOf, toVisit, visitTally, countsAsLeave } from "./cases";
 import { approvedLeaveMap, balance, earlyLeaveMap } from "./leave";
 import { localDate } from "./time";
 import { batchOfKind, toSession } from "./timetable";
+import { trackingOf } from "./tracking";
 import {
   DEFAULT_OPD_SETTINGS,
   type AllowanceRow,
@@ -241,13 +242,14 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
     const required = s.batch ? isAssigned : s.compulsory;
     const att = attBy.get(s.id) ?? null;
     const missedOpd = !leaveMap.has(s.id) && missed.has(s.id);
-    const st = myStatus({ session: s, now, required, att, onLeave: leaveMap.has(s.id), missedOpdLeave: missedOpd, lateMinutes: b.settings.late_minutes });
+    const tracking = trackingOf(row);
+    const st = myStatus({ session: s, now, required, att, onLeave: leaveMap.has(s.id), missedOpdLeave: missedOpd, lateMinutes: b.settings.late_minutes, startedAt: tracking.startedAt });
     const earlyLeaveAt = early.get(s.id) ?? null;
     return {
       ...s,
       required,
       assigned: isAssigned,
-      open: isOpen(s, now),
+      open: isOpen(s, now, tracking),
       my: {
         status: st.status,
         inAt: att?.in_at ?? null,

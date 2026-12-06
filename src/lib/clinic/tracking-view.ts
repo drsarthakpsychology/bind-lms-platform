@@ -1,0 +1,79 @@
+import type { ClinicAttendanceRow, ClinicLiveAttendance, ClinicTracking } from "@/lib/app-api/contract";
+import { MARK_LABEL } from "./attendance";
+import { canStart, onTimeUntil, scanGate, trackingLine, trackingOf, type OnTimeColumns } from "./tracking";
+import { hhmm, localDate, localTime } from "./time";
+import type { SessionRow } from "./types";
+
+/** The tracking a session answers with (admin screens). Pure: no database. */
+export function trackingWire(row: SessionRow, now: number, lateMinutes?: number): ClinicTracking {
+  const t = trackingOf(row);
+  const s = { date: row.date, start: hhmm(row.start_time), end: hhmm(row.end_time), status: row.status };
+  const g = scanGate(s, t, now);
+  const until = lateMinutes === undefined ? null : new Date(onTimeUntil(s, lateMinutes, t.startedAt)).toISOString();
+  return {
+    ready: t.ready,
+    state: g.state,
+    startedAt: t.startedAt,
+    stoppedAt: t.stoppedAt,
+    line: trackingLine(t, g),
+    onTimeUntil: t.ready && !t.startedAt ? null : until,
+    canStart: t.ready && !t.startedAt && canStart(s, now).ok,
+  };
+}
+
+/** The on-time fields of one live row (ids; liveAttendance swaps in names). */
+export function onTimeOf(att: (OnTimeColumns & object) | null): Pick<ClinicAttendanceRow, "onTime" | "onTimeBy" | "onTimeAt"> {
+  if (!att || !("on_time" in att)) return {};
+  return { onTime: att.on_time === true, onTimeBy: att.on_time ? (att.on_time_by ?? null) : null, onTimeAt: att.on_time ? (att.on_time_at ?? null) : null };
+}
+
+/* ----------------------------------------------------------------- CSV */
+
+const cell = (v: string | number | null | undefined): string => {
+  const s = v === null || v === undefined ? "" : String(v);
+  // A cell that starts like a formula is kept as text in a spreadsheet.
+  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+};
+
+/** Rows that do not count (yet): the plain word. */
+const OTHER: Partial<Record<ClinicAttendanceRow["status"], string>> = { upcoming: "Not yet", in: "In", cancelled: "Cancelled", not_required: "Not required" };
+
+const clock = (iso: string | null) => (iso ? localTime(Date.parse(iso)) : "");
+
+/** "2026-11-16 OPD morning.csv": the session's own title, safe as a file name. */
+export function csvName(live: Pick<ClinicLiveAttendance, "session">): string {
+  const title = (live.session.title || "Session").replace(/[^A-Za-z0-9 _()-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "Session";
+  return `${live.session.date} ${title}.csv`;
+}
+
+/** One row per student: in and out times (clinic time), late, by hand, on time by, note. */
+export function attendanceCsv(live: ClinicLiveAttendance): string {
+  const head = ["Session", "Date", "Planned", "Started", "Student", "Roll", "Status", "In", "Out", "Minutes", "Late", "By hand", "Counted on time by", "Note"];
+  const s = live.session;
+  const started = live.tracking?.startedAt ? `${localDate(Date.parse(live.tracking.startedAt))} ${clock(live.tracking.startedAt)}` : "";
+  const lines = [head.map(cell).join(",")];
+  for (const r of live.rows) {
+    lines.push(
+      [
+        s.title,
+        s.date,
+        `${s.start} to ${s.end}`,
+        started,
+        r.name ?? "Student",
+        r.roll,
+        r.mark ? MARK_LABEL[r.mark] : (OTHER[r.status] ?? r.status),
+        clock(r.inAt),
+        clock(r.outAt),
+        r.minutes,
+        r.late ? "Yes" : "No",
+        r.manual ? "Yes" : "No",
+        r.onTime ? `${r.onTimeBy ?? "Admin"}${r.onTimeAt ? ` at ${clock(r.onTimeAt)}` : ""}` : "",
+        r.note,
+      ]
+        .map(cell)
+        .join(","),
+    );
+  }
+  return `${lines.join("\r\n")}\r\n`;
+}

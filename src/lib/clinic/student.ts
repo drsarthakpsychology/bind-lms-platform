@@ -18,6 +18,7 @@ import type {
 } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { decideScan, isLate, isOpen, minutesPresent, summarize } from "./attendance";
+import { trackingOf, type OnTimeColumns } from "./tracking";
 import {
   balanceOf,
   batchOf,
@@ -139,7 +140,7 @@ export async function scan(db: Db, userId: string, body: ClinicScanBody, now: nu
     if (!memberOf.length) throw new ApiFail("forbidden", "This session is not for your cohort.");
     const today = todayOf(now);
     const day = must(await db.from("clinic_sessions").select("*").in("date", [addDays(today, -1), today, addDays(today, 1)]), [] as SessionRow[]);
-    const candidates = day.filter((s) => s.cohort_ids.some((c) => memberOf.includes(c)) && isOpen(toSession(s), now));
+    const candidates = day.filter((s) => s.cohort_ids.some((c) => memberOf.includes(c)) && isOpen(toSession(s), now, trackingOf(s)));
     for (const s of candidates) {
       const secret = await secretOf(db, s.id);
       if (secret && verifyCode(secret.secret, s.id, code, now) !== null) {
@@ -154,7 +155,8 @@ export async function scan(db: Db, userId: string, body: ClinicScanBody, now: nu
 
   const s = toSession(session);
   const existing = must(await db.from("clinic_attendance").select("*").eq("session_id", s.id).eq("user_id", userId).maybeSingle(), null as AttendanceRow | null);
-  const d = decideScan({ session: s, now, memberOf, existing, direction: body.direction });
+  const tracking = trackingOf(session);
+  const d = decideScan({ session: s, now, memberOf, existing, direction: body.direction, tracking });
   if (!d.ok) throw new ApiFail(d.code, d.message);
   // Older app versions send no direction. A second scan right after IN is a repeat, not a goodbye: it never marks OUT.
   if (!body.direction && d.direction === "out" && existing?.in_at && now - Date.parse(existing.in_at) < QUICK_REPEAT_MS) throw new ApiFail("bad_request", "You already scanned in. Scan again when you leave.");
@@ -186,7 +188,7 @@ export async function scan(db: Db, userId: string, body: ClinicScanBody, now: nu
     title: s.title,
     direction: d.direction as ClinicDirection,
     at: saved,
-    late: isLate(inAt, s, settings?.late_minutes ?? 10),
+    late: isLate(inAt, s, settings?.late_minutes ?? 10, tracking.startedAt, (existing as OnTimeColumns | null)?.on_time),
     minutes: d.direction === "out" ? minutesPresent(inAt, saved) : null,
   };
 }
