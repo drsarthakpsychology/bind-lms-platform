@@ -43,7 +43,8 @@ export const DEBRIEF = 8;
 export const MAX_WLOG = 160;
 
 export type WAction =
-  | { t: "w"; k: "next" }
+  /** `inv` on the first "next" (the referral) starts the case as an investigation in one move. */
+  | { t: "w"; k: "next"; inv?: true }
   | { t: "w"; k: "ask"; id: string }
   | { t: "w"; k: "exam"; id: string }
   | { t: "w"; k: "mse"; ids: string[] }
@@ -144,7 +145,7 @@ export function applyW(c: WorkupCase, p: WProgress, a: WAction): WProgress {
     case "next":
       // Stages with a written answer move on by submitting it.
       if (![0, 1, 4].includes(p.stage)) return p;
-      return { ...p, stage: p.stage + 1 };
+      return { ...p, stage: p.stage + 1, ...(p.stage === 0 && a.inv ? { inv: true } : {}) };
     case "ask": {
       if (p.stage !== 1 || p.asked.includes(a.id)) return p;
       const isArea = (HISTORY_AREAS as readonly string[]).includes(a.id);
@@ -237,7 +238,7 @@ export function cleanWLog(raw: unknown): WAction[] {
     const ids = strs(r.ids);
     switch (r.k) {
       case "next":
-        out.push({ t: "w", k: "next" });
+        out.push(r.inv === true ? { t: "w", k: "next", inv: true } : { t: "w", k: "next" });
         break;
       case "inv":
         out.push({ t: "w", k: "inv" });

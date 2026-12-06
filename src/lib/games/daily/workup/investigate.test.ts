@@ -170,6 +170,14 @@ describe("investigation moves", () => {
     expect(p.coll.length).toBeLessThan(c.workup.collateral!.sources.length + 1);
   });
 
+  it("the first next can start the investigation in one move", () => {
+    const p = applyW(c, startW(), cleanWLog([{ t: "w", k: "next", inv: true }])[0]);
+    expect(p.inv).toBe(true);
+    expect(p.stage).toBe(1);
+    const later = applyW(c, { ...startW(), stage: 4 }, { t: "w", k: "next", inv: true });
+    expect(later.inv).toBe(false);
+  });
+
   it("survive cleaning and replay", () => {
     const log = cleanWLog([
       { t: "w", k: "inv" },

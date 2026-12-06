@@ -86,7 +86,11 @@ export function costOf(t: Pick<TestItem, "kind" | "label" | "cost">): { rs: numb
   if (t.kind === "lab") {
     let rs = 0;
     let days = 0;
-    for (const [re, r, d] of LAB) if (re.test(l)) ((rs += r), (days = Math.max(days, d)));
+    for (const [re, r, d] of LAB)
+      if (re.test(l)) {
+        rs += r;
+        days = Math.max(days, d);
+      }
     return rs ? { rs, days } : { rs: 800, days: 1 };
   }
   if (t.kind === "imaging") {

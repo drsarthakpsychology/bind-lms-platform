@@ -16,6 +16,7 @@ import { LearnLink } from "@/lib/games/ui/learn-link";
 import type { WorkupView } from "@/lib/games/daily/workup/view";
 import type { WAction } from "@/lib/games/daily/workup/engine";
 import { CaseTimeline, Genogram } from "./case-diagrams";
+import { BudgetLine, CollateralPanel, daysWord, InvestigationDebrief, RankPicker, rupees, SnapStep } from "./investigation-parts";
 
 type Move = (a: WAction) => void;
 
@@ -68,7 +69,7 @@ export function WorkupBoard({ w, pending, error, onMove, hints, header, end }: {
 
       <Stage n={0} w={w} title="Referral and first look">
         <Referral w={w} />
-        {w.stage === 0 ? <Next label="Start the history" onClick={() => onMove({ t: "w", k: "next" })} pending={pending} /> : null}
+        {w.stage === 0 ? <Next label="Start the history" onClick={() => onMove({ t: "w", k: "next", inv: true })} pending={pending} /> : null}
       </Stage>
 
       {w.history ? (
@@ -286,6 +287,7 @@ function History({ w, onMove, pending }: { w: WorkupView; onMove: Move; pending:
             </li>
           ))}
       </ul>
+      {w.investigation?.collateral ? <CollateralPanel c={w.investigation.collateral} now={now} onMove={onMove} pending={pending} /> : null}
       {now ? <Next label="Done with the history" onClick={() => onMove({ t: "w", k: "next" })} pending={pending} /> : null}
     </div>
   );
@@ -296,6 +298,7 @@ function Mse({ w, onMove, pending }: { w: WorkupView; onMove: Move; pending: boo
   const now = w.stage === 2;
   const [marked, setMarked] = React.useState<string[]>([]);
   const examined = m.domains.filter((d) => d.examined);
+  if (now && w.investigation?.snapNow === "h") return <SnapStep inv={w.investigation} at="h" onMove={onMove} pending={pending} />;
   return (
     <div className="space-y-3">
       {now ? (
@@ -353,6 +356,7 @@ function Risk({ w, onMove, pending }: { w: WorkupView; onMove: Move; pending: bo
   const [level, setLevel] = React.useState<string | null>(null);
   const [act, setAct] = React.useState<number | null>(null);
   const shown = r.picked?.level ?? level;
+  if (now && w.investigation?.snapNow === "m") return <SnapStep inv={w.investigation} at="m" onMove={onMove} pending={pending} />;
   return (
     <div className="space-y-4">
       <ul className="space-y-2">
@@ -424,9 +428,11 @@ function Tests({ w, onMove, pending }: { w: WorkupView; onMove: Move; pending: b
   const t = w.tests!;
   const now = w.stage === 4;
   const ordered = t.items.filter((x) => x.ordered).length;
+  const left = t.budget === null ? Infinity : t.budget - t.spent.rs;
   return (
     <div className="space-y-3">
       {now ? <p className="text-sm text-muted-foreground">Order up to {t.max} ({t.max - ordered} left). Order what will change your thinking.</p> : null}
+      {now || t.budget !== null ? <BudgetLine t={t} /> : null}
       <ul className="space-y-2">
         {t.items.map((x) => (
           <li key={x.id} className={cn("rounded-md border-2 p-3", x.ordered ? "border-foreground bg-background" : "border-dashed border-foreground")}>
@@ -438,8 +444,16 @@ function Tests({ w, onMove, pending }: { w: WorkupView; onMove: Move; pending: b
                 {!x.ordered ? <p className="text-sm text-muted-foreground">Not ordered.</p> : null}
               </div>
             ) : now ? (
-              <button type="button" className="flex min-h-11 w-full items-center gap-2 text-left font-semibold disabled:opacity-50" disabled={pending || ordered >= t.max} onClick={() => onMove({ t: "w", k: "test", id: x.id })}>
-                <span className="min-w-0 flex-1">{x.label}</span>
+              <button type="button" className="flex min-h-11 w-full items-center gap-2 text-left font-semibold disabled:opacity-50" disabled={pending || ordered >= t.max || x.cost.rs > left} onClick={() => onMove({ t: "w", k: "test", id: x.id })}>
+                <span className="min-w-0 flex-1">
+                  {x.label}
+                  {t.budget !== null ? (
+                    <span className="block text-sm font-normal text-muted-foreground">
+                      {x.cost.rs ? rupees(x.cost.rs) : "No charge"} · result {daysWord(x.cost.days)}
+                      {x.cost.rs > left ? ", over what is left" : ""}
+                    </span>
+                  ) : null}
+                </span>
                 <span className="shrink-0 text-sm text-link">Order</span>
               </button>
             ) : (
@@ -449,6 +463,12 @@ function Tests({ w, onMove, pending }: { w: WorkupView; onMove: Move; pending: b
               <p className="mt-1 text-sm text-muted-foreground">
                 <span className="font-bold text-foreground">{NEED_WORD[x.need]}. </span>
                 {x.why}
+              </p>
+            ) : null}
+            {x.unsafe && !x.ordered ? (
+              <p className="mt-1 rounded-md bg-status-alert-bg p-2 text-sm text-status-alert-fg">
+                <span className="font-bold">Unsafe to skip. </span>
+                {x.unsafe}
               </p>
             ) : null}
           </li>
@@ -463,7 +483,17 @@ function Ddx({ w, onMove, pending }: { w: WorkupView; onMove: Move; pending: boo
   const d = w.ddx!;
   const now = w.stage === 5;
   const [rank, setRank] = React.useState<string[]>([]);
+  const [conf, setConf] = React.useState<number[]>([]);
   const ranked = d.ranked ?? rank;
+  if (now && w.investigation) {
+    return (
+      <div className="space-y-3">
+        <p className="text-sm text-muted-foreground">Your final three, most likely first, and how likely each is now.</p>
+        <RankPicker pool={d.pool} ranked={rank} conf={conf} onRank={setRank} onConf={setConf} disabled={pending} label="Diagnoses to rank" />
+        <Next label="Send my ranking" onClick={() => onMove({ t: "w", k: "ddx", ids: rank, c: conf })} pending={pending} disabled={rank.length !== 3} />
+      </div>
+    );
+  }
   const toggle = (id: string) => setRank((r) => (r.includes(id) ? r.filter((x) => x !== id) : r.length < 3 ? [...r, id] : r));
   const why = new Map((d.why ?? []).map((x) => [x.id, x]));
   return (
@@ -655,6 +685,9 @@ function Debrief({ w, name, end }: { w: WorkupView; name: string; end: React.Rea
           ) : null}
         </tbody>
       </table>
+      {s.outOf !== 100 ? <p className="text-sm text-muted-foreground">Your parts add up to {s.parts.reduce((a, p) => a + p.got, 0)} of {s.outOf}, counted out of 100.</p> : null}
+
+      {w.investigation?.debrief ? <InvestigationDebrief inv={w.investigation} /> : null}
 
       <Block title="The consultant's walkthrough">
         {d.walk.map((p, i) => (
