@@ -371,9 +371,12 @@
    viewport shrinks, interactiveWidget: resizes-content), so the bottom tab bar
    and any thumb bar step aside while a text field has focus. iPhone Safari
    does not shrink the page, so a fixed bottom bar would sit behind the
-   keyboard: page bars opt in with `kb-hide` (kept if the field is in the bar). */
+   keyboard: page bars opt in with `kb-hide` (kept if the field is in the bar).
+   `data-kb-hold` keeps this layout for a moment after a tap takes focus out of
+   the field, so the tapped button does not move before its click
+   (lib/nav/keyboard-tap-hold.ts; `data-kb-keep` marks the bar that held it). */
 @media (max-width: 767px) {
-  :root:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="file"]), textarea, [contenteditable="true"]):focus) {
+  :root:is(:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="file"]), textarea, [contenteditable="true"]):focus), [data-kb-hold]) {
     --nav-h: 0px;
     --thumb-h: 0px;
     --sticky-h: 0px;
@@ -381,7 +384,7 @@
     & .bottom-tabs,
     & .thumb-bar,
     & .sticky-action,
-    & .kb-hide:not(:focus-within) {
+    & .kb-hide:not(:focus-within, [data-kb-keep]) {
       display: none;
     }
   }

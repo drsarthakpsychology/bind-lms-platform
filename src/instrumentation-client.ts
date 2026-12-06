@@ -10,6 +10,7 @@
  */
 import * as Sentry from "@sentry/nextjs";
 import { navStart } from "@/lib/nav/pending";
+import { installKeyboardTapHold } from "@/lib/nav/keyboard-tap-hold";
 import { installTapThroughViewTransitions } from "@/lib/nav/view-transition-taps";
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
@@ -37,6 +38,13 @@ if (dsn && !Sentry.getClient()) {
 // A tap while a page animation runs must reach the button under the finger.
 try {
   installTapThroughViewTransitions();
+} catch {
+  /* feedback only: never break the app */
+}
+
+// A tap on a button while typing must not lose its click to the bars coming back.
+try {
+  installKeyboardTapHold();
 } catch {
   /* feedback only: never break the app */
 }
