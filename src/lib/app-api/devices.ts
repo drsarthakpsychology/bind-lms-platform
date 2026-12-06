@@ -4,6 +4,7 @@ import { APP_RULES } from "./config";
 import type { DeviceInfo, DeviceState } from "./contract";
 import { countRecentChanges, DEVICE_ID_RE, isExempt, isReviewAccount, nextChangeAt, type ChangeRow } from "./device-rules";
 import { allRowsIn } from "@/lib/db/all-rows";
+import { MAX_ADMIN_PHONES } from "@/lib/auth/admin-browsers-rules";
 
 /**
  * The app's phones (table app_devices) and the one-phone rule.
@@ -141,7 +142,19 @@ export async function registerDevice(input: { userId: string; role: string; emai
     return { ok: true, state: UNENFORCED };
   }
   forget(input.userId);
-  const merged = [data as DeviceRow, ...rows.filter((r) => r.device_id !== d.id).map((r) => (exempt ? r : { ...r, active: false }))];
+  // Admins: several phones, but at most MAX_ADMIN_PHONES at once. Past that
+  // the phone signed in longest ago is signed out, so a leaked admin sign-in
+  // cannot pile up phones unseen. (activePhone keeps the same bound on every
+  // request, even if two sign-ins raced past this.)
+  let dropped = new Set<string>();
+  if (exempt) {
+    const extra = newestFirst(rows.filter((r) => r.active && r.device_id !== d.id)).slice(MAX_ADMIN_PHONES - 1);
+    if (extra.length) {
+      dropped = new Set(extra.map((r) => r.id));
+      await db.from("app_devices").update({ active: false, replaced_at: iso, push_token: null }).in("id", [...dropped]);
+    }
+  }
+  const merged = [data as DeviceRow, ...rows.filter((r) => r.device_id !== d.id).map((r) => (exempt && !dropped.has(r.id) ? r : { ...r, active: false }))];
   return { ok: true, state: stateFrom(merged, d.id, input.role, changes, now, input.email) };
 }
 
@@ -151,15 +164,22 @@ export async function registerDevice(input: { userId: string; role: string; emai
 const CHECK_TTL_MS = 20_000;
 const SEEN_EVERY_MS = 10 * 60_000;
 const okCache = new Map<string, number>();
+/** Cached "ok" answers given under an admin role: re-decided if the role is no longer admin. */
+const okAsMany = new Set<string>();
 const seenAt = new Map<string, number>();
 
 function forget(userId: string) {
-  for (const k of okCache.keys()) if (k.startsWith(`${userId}:`)) okCache.delete(k);
+  for (const k of okCache.keys()) {
+    if (!k.startsWith(`${userId}:`)) continue;
+    okCache.delete(k);
+    okAsMany.delete(k);
+  }
 }
 
 /** For tests. */
 export function clearDeviceCache() {
   okCache.clear();
+  okAsMany.clear();
   seenAt.clear();
 }
 
@@ -174,10 +194,16 @@ export function activePhone(rows: DeviceRow[], isThis: (r: DeviceRow) => boolean
   const mine = rows.find(isThis) ?? null;
   if (!mine || !mine.active) return null;
   if (!isExempt(role) && APP_RULES.onePhoneAtATime) {
-    const newest = rows.filter((r) => r.active).sort((a, b) => String(b.activated_at ?? "").localeCompare(String(a.activated_at ?? "")))[0];
+    const newest = newestFirst(rows.filter((r) => r.active))[0];
     if (newest && !isThis(newest)) return null;
   }
+  // Admins: only the MAX_ADMIN_PHONES newest active phones count.
+  if (isExempt(role) && !newestFirst(rows.filter((r) => r.active)).slice(0, MAX_ADMIN_PHONES).some(isThis)) return null;
   return mine;
+}
+
+function newestFirst(rows: DeviceRow[]): DeviceRow[] {
+  return [...rows].sort((a, b) => String(b.activated_at ?? "").localeCompare(String(a.activated_at ?? "")));
 }
 
 /**
@@ -206,7 +232,14 @@ export async function phoneStillActive(userId: string, role: string, matches: (d
 export async function checkDevice(input: { userId: string; role: string | PromiseLike<string>; deviceId: string; platform?: "android" | "ios"; now?: number; fresh?: boolean }): Promise<DeviceCheck> {
   const now = input.now ?? Date.now();
   const key = `${input.userId}:${input.deviceId}`;
-  if (!input.fresh && (okCache.get(key) ?? 0) > now) return "ok";
+  if (!input.fresh && (okCache.get(key) ?? 0) > now) {
+    if (!okAsMany.has(key)) return "ok";
+    // Remembered while the account was an admin: still one? Else decide again
+    // now (moved back to student: the one-phone rule on this very request).
+    if (isExempt(await input.role)) return "ok";
+    okCache.delete(key);
+    okAsMany.delete(key);
+  }
   const db = admin();
   if (!db) return "unenforced";
   const loaded = await loadRows(db, input.userId);
@@ -225,7 +258,15 @@ async function decideDevice(db: Admin, input: { userId: string; role: string; de
   const mine = activePhone(rows, (r) => r.device_id === input.deviceId, input.role);
   if (!mine) return "replaced";
   okCache.set(key, now + CHECK_TTL_MS);
-  if (okCache.size > 20_000) for (const [k, until] of okCache) if (until <= now) okCache.delete(k);
+  if (isExempt(input.role)) okAsMany.add(key);
+  else okAsMany.delete(key);
+  if (okCache.size > 20_000) {
+    for (const [k, until] of okCache) {
+      if (until > now) continue;
+      okCache.delete(k);
+      okAsMany.delete(k);
+    }
+  }
   if ((seenAt.get(key) ?? 0) + SEEN_EVERY_MS < now) {
     seenAt.set(key, now);
     void db.from("app_devices").update({ last_seen_at: new Date(now).toISOString() }).eq("id", mine.id).then(() => undefined, () => undefined);
@@ -314,4 +355,37 @@ export async function studentDeviceState(userId: string, role: string, now = Dat
   if (!ready) return UNENFORCED;
   const active = rows.find((r) => r.active) ?? null;
   return stateFrom(rows, active?.device_id ?? null, role, await loadChanges(db, userId, now), now);
+}
+
+/* ---------------------------------------------------- admin: own phones */
+
+export type PhoneView = { id: string; name: string; platform: "android" | "ios"; signedInAt: string | null; lastSeenAt: string | null };
+
+/** For Settings (admins): their signed-in phones, newest first. ready=false before the app_devices step. */
+export async function listActivePhones(userId: string, role: string): Promise<{ ready: boolean; phones: PhoneView[] }> {
+  const db = admin();
+  if (!db) return { ready: false, phones: [] };
+  const { rows, ready } = await loadRows(db, userId);
+  if (!ready) return { ready: false, phones: [] };
+  const live = newestFirst(rows.filter((r) => r.active)).filter((r) => activePhone(rows, (x) => x.id === r.id, role));
+  return { ready: true, phones: live.map((r) => ({ id: r.id, name: r.name ?? "Phone", platform: r.platform === "ios" ? "ios" : "android", signedInAt: r.activated_at, lastSeenAt: r.last_seen_at })) };
+}
+
+/** Sign out one of this person's phones by its row id (only their own rows). */
+export async function signOutPhoneById(userId: string, rowId: string): Promise<boolean> {
+  const db = admin();
+  if (!db) return false;
+  forget(userId);
+  const { data, error } = await db.from("app_devices").update({ active: false, signed_out_at: new Date().toISOString(), push_token: null }).eq("user_id", userId).eq("id", rowId).select("id");
+  if (error && !tableMissing(error)) console.error("app_devices sign-out failed:", error.code, error.message);
+  return Boolean(data && (data as unknown[]).length);
+}
+
+/** Sign out every phone of this person ("Sign out all other devices" on the website). */
+export async function signOutAllPhones(userId: string): Promise<void> {
+  const db = admin();
+  if (!db) return;
+  forget(userId);
+  const { error } = await db.from("app_devices").update({ active: false, signed_out_at: new Date().toISOString(), push_token: null }).eq("user_id", userId).eq("active", true);
+  if (error && !tableMissing(error)) console.error("app_devices sign-out failed:", error.code, error.message);
 }
