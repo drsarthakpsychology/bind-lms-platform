@@ -13,6 +13,7 @@ import { overallPct } from "@/screens/me/me";
 import { initials } from "@/screens/me/parts";
 import { ProgressScreen } from "@/screens/me/progress";
 import { numberProblem, SettingsScreen } from "@/screens/me/settings";
+import { resetPushOnce } from "@/api/prefetch";
 import { NotificationsScreen } from "@/screens/notifications/list";
 import { NotificationSettingsScreen } from "@/screens/notifications/prefs";
 import { render } from "./utils";
@@ -25,6 +26,7 @@ beforeAll(async () => {
   await session.choosePin("2580");
 });
 beforeEach(() => {
+  resetPushOnce();
   mock.reset();
   (useLocalSearchParams as jest.Mock).mockReturnValue({});
   (router.push as jest.Mock).mockClear();

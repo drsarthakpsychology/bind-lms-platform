@@ -210,6 +210,11 @@ export function pushOnce(to: Parameters<typeof router.push>[0]): boolean {
   return true;
 }
 
+/** Forget the last open (tests only: each test is a new session of taps). */
+export function resetPushOnce(): void {
+  lastOpen = null;
+}
+
 /** Open a screen and start loading its data in the same moment (the tap's handler). Navigation never waits for the data. */
 export function go(href: string): void {
   if (!pushOnce(href)) return;
