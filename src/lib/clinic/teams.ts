@@ -280,6 +280,25 @@ export async function editTeam(db: Db, body: ClinicTeamEditBody, actor: string, 
   return { view: await teamsView(db, cohortId, now), sync };
 }
 
+/**
+ * The admin changed a student's time of day. With teams: the student leaves a
+ * team of the other time of day (and stops being its lead), is placed like a
+ * newly added student (a new team of the new time of day), and the schedule
+ * follows the normal freeze rule. Null when there are no teams (or before the SQL).
+ */
+export async function teamsAfterBatchChange(db: Db, cohortId: string, userId: string, batch: ClinicBatch, actor: string, now: number): Promise<ClinicScheduleSync | null> {
+  const loaded = await loadTeams(db, cohortId);
+  if (!loaded || !loaded.teams.length) return null;
+  const was = loaded.members.find((m) => m.user_id === userId);
+  const old = was ? loaded.teams.find((t) => t.id === was.team_id) : undefined;
+  if (old?.batch === batch) return null;
+  if (was) {
+    if (old?.lead_id === userId) must(await db.from("clinic_teams").update({ lead_id: null }).eq("id", old.id), null);
+    must(await db.from("clinic_team_members").delete().eq("cohort_id", cohortId).eq("user_id", userId), null);
+  }
+  return syncSchedule(db, cohortId, actor, now, { placeNew: true });
+}
+
 export async function saveTimes(db: Db, body: ClinicTimesBody, actor: string, now: number): Promise<ClinicBatchTimes> {
   const cohortId = await requireCohort(db, body.cohortId);
   await assertSandbox([cohortId]);

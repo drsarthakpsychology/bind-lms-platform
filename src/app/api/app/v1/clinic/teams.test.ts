@@ -25,6 +25,7 @@ import { POST as decide } from "./admin/opd/day-requests/[id]/route";
 import { GET as schedule, POST as update } from "./admin/opd/schedule/route";
 import { POST as generate } from "./admin/opd/generate/route";
 import { POST as publish } from "./admin/opd/publish/route";
+import { PUT as setBatch } from "./admin/opd/batch/route";
 import { POST as movePlan } from "./admin/opd/move/route";
 import { DELETE as discard, GET as plan } from "./admin/opd/plan/route";
 
@@ -214,6 +215,34 @@ describe("OPD teams: making teams", () => {
     const del = await send(discard, `/clinic/admin/opd/plan?cohort=${COHORT}`, T.admin, undefined, "DELETE");
     expect(del.status).toBe(200);
     expect(rows().some((a) => a.state === "draft")).toBe(false);
+  });
+
+  it("changing a student's time of day moves them out of the old team into a team of the new time of day", async () => {
+    await build([STUDENT_ID, sid(6)]);
+    await build([sid(20)], "evening");
+    const before = (G.db.tables.clinic_opd_assignments as { user_id: string; date: string; batch: string; state: string }[]).filter((a) => a.user_id === STUDENT_ID && a.state === "published");
+    const r = await send(setBatch, "/clinic/admin/opd/batch", T.admin, { cohortId: COHORT, userId: STUDENT_ID, batch: "evening" }, "PUT");
+    expect(r.status).toBe(200);
+    expect(r.data.batch).toBe("evening");
+    expect(r.data.sync.newTeams).toHaveLength(1);
+    const v = await get(teams, `/clinic/admin/opd/teams?cohort=${COHORT}`, T.admin);
+    const list = v.data.teams as { name: string; batch: string; leadId: string | null; members: { userId: string }[] }[];
+    const cortex = list.find((t) => t.name === "Team Cortex")!;
+    expect(cortex.members.some((m) => m.userId === STUDENT_ID)).toBe(false);
+    expect(cortex.leadId).toBeNull();
+    const mine = list.find((t) => t.members.some((m) => m.userId === STUDENT_ID))!;
+    expect(mine.batch).toBe("evening");
+    // Inside the freeze window nothing changes; from its end on, only evening days.
+    const after = (G.db.tables.clinic_opd_assignments as { user_id: string; date: string; batch: string; state: string }[]).filter((a) => a.user_id === STUDENT_ID && a.state === "published");
+    const freezeEnd = "2026-11-23";
+    const key = (a: { date: string; batch: string }) => `${a.date}|${a.batch}`;
+    expect(after.filter((a) => a.date < freezeEnd).map(key).sort()).toEqual(before.filter((a) => a.date < freezeEnd).map(key).sort());
+    const later = after.filter((a) => a.date >= freezeEnd);
+    expect(later.length).toBeGreaterThan(0);
+    expect(later.every((a) => a.batch === "evening")).toBe(true);
+    // The same time of day again changes nothing.
+    const same = await send(setBatch, "/clinic/admin/opd/batch", T.admin, { cohortId: COHORT, userId: STUDENT_ID, batch: "evening" }, "PUT");
+    expect(same.data.sync).toBeUndefined();
   });
 
   it("times are a cohort setting", async () => {
