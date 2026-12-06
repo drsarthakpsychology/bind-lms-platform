@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
+
 import { GitCompareArrows, Pin } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -101,7 +102,7 @@ export function LibraryScreen() {
       accessibilityLabel={`${m.name}. ${qualifier ? `${m.cls}, ${qualifier}` : `${m.cls}${m.dose ? `, usual ${m.dose}` : ""}`}${pinned.includes(m.id) ? ". Pinned" : ""}`}
       trailing={pinned.includes(m.id) ? <Pin size={16} color={c.muted} fill={c.muted} accessibilityLabel="Pinned" /> : undefined}
       chevron={false}
-      onPress={() => router.push(`/medicine/${encodeURIComponent(m.id)}`)}
+      onPress={() => pushOnce(`/medicine/${encodeURIComponent(m.id)}`)}
     />
   );
   const byId = (ids: string[]) => ids.map((id) => all.find((r) => r.id === id)).filter((r): r is MedRow => !!r);
@@ -146,7 +147,7 @@ export function LibraryScreen() {
       ) : (
         <View style={x.first ? null : { borderTopWidth: 1, borderColor: c.hairline }}>{row(x.m, x.prefix, x.q)}</View>
       ),
-    after: browsing ? <LinkCard items={[{ testID: "library-compare", title: "Compare two medicines", meta: "Side by side, fact by fact", icon: <GitCompareArrows size={20} color={c.ink} />, onPress: () => router.push("/medicine/compare") }]} /> : undefined,
+    after: browsing ? <LinkCard items={[{ testID: "library-compare", title: "Compare two medicines", meta: "Side by side, fact by fact", icon: <GitCompareArrows size={20} color={c.ink} />, onPress: () => pushOnce("/medicine/compare") }]} /> : undefined,
   });
 
   return (

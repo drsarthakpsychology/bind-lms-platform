@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -53,7 +54,7 @@ function RichRun({ cs, again }: { cs: KeyedCase; again: () => void }) {
     const pct = results.length ? Math.round((results.reduce((a, r) => a + r.score, 0) / results.length) * 100) : 0;
     const hints = results.reduce((a, r) => a + r.hints, 0);
     return (
-      <GameFrame testID="rich-end" title={cs.title} thumb={<EndThumb again={again} againLabel="Do it again" extra={cs.links?.quickNote ? { label: "Read the note", onPress: () => router.push(`/notes/${cs.links!.quickNote}`) } : undefined} />}>
+      <GameFrame testID="rich-end" title={cs.title} thumb={<EndThumb again={again} againLabel="Do it again" extra={cs.links?.quickNote ? { label: "Read the note", onPress: () => pushOnce(`/notes/${cs.links!.quickNote}`) } : undefined} />}>
         <EndPanel quiet kicker="Case done" score={`${pct}%`} right={pct} total={100} line={pct >= 85 ? "Clear reasoning." : pct >= 60 ? "Mostly there." : "Worth another look."} stats={[{ label: "Steps", value: String(total) }, { label: "First try", value: `${results.filter((r) => r.firstRight).length}/${total}` }, { label: "Hints", value: String(hints) }]}>
           <View style={{ gap: space[2] }}>
             <Label>What this case was about</Label>

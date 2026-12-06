@@ -1,4 +1,5 @@
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { ArrowRight, Award, Flame, Medal } from "lucide-react-native";
 import * as React from "react";
 import { openLink } from "@/lib/open";
@@ -120,7 +121,7 @@ export function CertificatesScreen() {
                     <Label>Earned</Label>
                     {certs.map((x, i) => (
                       <Enter key={x.credentialId} i={i}>
-                        <Stone grow={() => router.push(`/certificate/${encodeURIComponent(x.credentialId)}`)} testID={`cert-${x.credentialId}`} accessibilityLabel={`${x.title}. ${x.status === "revoked" ? "Withdrawn" : `Issued ${issued(x.issuedAt)}`}. Open it`}>
+                        <Stone grow={() => pushOnce(`/certificate/${encodeURIComponent(x.credentialId)}`)} testID={`cert-${x.credentialId}`} accessibilityLabel={`${x.title}. ${x.status === "revoked" ? "Withdrawn" : `Issued ${issued(x.issuedAt)}`}. Open it`}>
                           <View style={{ flexDirection: "row", gap: space[3], alignItems: "center" }}>
                             <IconPatch icon={Award} area="me" size={48} />
                             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
@@ -136,7 +137,7 @@ export function CertificatesScreen() {
                     ))}
                   </View>
                 ) : (
-                  <QuietEmpty testID="certs-empty" title="No certificates yet" body="Finish a module and pass its test to earn your first one." art={<Jyo pose="resting" size={56} />} action={{ label: "Open your modules", onPress: () => router.push(STUDY_MODULES) }} />
+                  <QuietEmpty testID="certs-empty" title="No certificates yet" body="Finish a module and pass its test to earn your first one." art={<Jyo pose="resting" size={56} />} action={{ label: "Open your modules", onPress: () => pushOnce(STUDY_MODULES) }} />
                 )}
 
                 {!badgesOnly && certsToEarn.length ? (

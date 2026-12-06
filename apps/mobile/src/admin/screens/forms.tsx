@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { Mail } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -27,8 +28,8 @@ export function AdminFormsScreen() {
           d.items.length ? (
             <RowList>
               {d.items.map((f) => (
-                <SwipeRow key={f.id} enabled={canWrite && f.responses > 0} action={{ label: "Email all", onPress: () => router.push(`/admin/form/${f.id}?email=all` as never) }} testID={`swipe-form-${f.id}`}>
-                  <Row testID={`form-${f.id}`} title={f.title} meta={[plural(f.responses, "answer"), f.updatedAt ? `last ${ago(f.updatedAt).toLowerCase()}` : ""].filter(Boolean).join(" · ")} trailing={<Status tone={f.open ? "ok" : "quiet"}>{f.open ? "Open" : "Closed"}</Status>} onPress={() => router.push(`/admin/form/${f.id}`)} />
+                <SwipeRow key={f.id} enabled={canWrite && f.responses > 0} action={{ label: "Email all", onPress: () => pushOnce(`/admin/form/${f.id}?email=all` as never) }} testID={`swipe-form-${f.id}`}>
+                  <Row testID={`form-${f.id}`} title={f.title} meta={[plural(f.responses, "answer"), f.updatedAt ? `last ${ago(f.updatedAt).toLowerCase()}` : ""].filter(Boolean).join(" · ")} trailing={<Status tone={f.open ? "ok" : "quiet"}>{f.open ? "Open" : "Closed"}</Status>} onPress={() => pushOnce(`/admin/form/${f.id}`)} />
                 </SwipeRow>
               ))}
             </RowList>

@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { pushOnce } from "@/api/prefetch";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { ArrowLeft, ArrowRight, ChevronLeft, FileText, NotebookPen, Play } from "lucide-react-native";
 import * as React from "react";
@@ -67,7 +68,7 @@ function MaterialRows({ items, courseId }: { items: Material[]; courseId: string
   return (
     <StaggerList style={{ gap: space[2] }}>
       {items.map((m) => (
-        <Tile key={m.id} testID={`lecture-material-${m.id}`} icon={FileText} title={m.title} meta={[m.format?.toUpperCase(), sizeLabel(m.sizeBytes)].filter(Boolean).join(" · ") || undefined} onPress={() => router.push(`/material/${encodeURIComponent(m.id)}${courseId ? `?course=${encodeURIComponent(courseId)}` : ""}`)} />
+        <Tile key={m.id} testID={`lecture-material-${m.id}`} icon={FileText} title={m.title} meta={[m.format?.toUpperCase(), sizeLabel(m.sizeBytes)].filter(Boolean).join(" · ") || undefined} onPress={() => pushOnce(`/material/${encodeURIComponent(m.id)}${courseId ? `?course=${encodeURIComponent(courseId)}` : ""}`)} />
       ))}
     </StaggerList>
   );

@@ -1,4 +1,5 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { ArrowRight, Bookmark, BookmarkCheck, Check, X } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -44,7 +45,7 @@ function CaseLoading({ q, testID }: { q: ReturnType<typeof useCasebook>; testID:
 function CaseCard({ c, best, saved }: { c: Case; best?: { right: number; total: number }; saved: boolean }) {
   const t = useTheme();
   return (
-    <Stone testID={`case-${c.id}`} accessibilityLabel={`${c.title}. ${FORMAT_LABEL[c.format]}, ${c.level}${saved ? ", saved" : ""}`} grow={() => router.push(`/casebook/${encodeURIComponent(c.id)}`)}>
+    <Stone testID={`case-${c.id}`} accessibilityLabel={`${c.title}. ${FORMAT_LABEL[c.format]}, ${c.level}${saved ? ", saved" : ""}`} grow={() => pushOnce(`/casebook/${encodeURIComponent(c.id)}`)}>
       <View style={{ gap: space[2] }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
           <Tag>{FORMAT_LABEL[c.format]}</Tag>

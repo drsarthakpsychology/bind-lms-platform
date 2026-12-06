@@ -5,7 +5,7 @@ import { Pressable, View } from "react-native";
 
 import type { RefEntry, RefIndexItem, RefKind } from "@/api/adapt-learn";
 import { useTerm, useTerms } from "@/api/learn";
-import { go } from "@/api/prefetch";
+import { go, pushOnce } from "@/api/prefetch";
 import { Button, Chips, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, screenList, Sheet, Skeleton, Stone, T } from "@/ds";
 import { Block, Bullets, FactStrip, LinkCard, Loads, LookupScreen, QuietError, PairTable, PinButton, SearchField, type Fact } from "@/library/kit";
 import { pinnedRefs, recentRefs } from "@/library/pins";
@@ -398,7 +398,7 @@ export function ReferenceEntryScreen() {
           entry ? (
             <ReadingSize>
               <View style={{ gap: space[6] }}>
-                <EntryBody e={entry} labelOf={labelOf} onOpen={(p) => router.push(p)} />
+                <EntryBody e={entry} labelOf={labelOf} onOpen={(p) => pushOnce(p)} />
               </View>
             </ReadingSize>
           ) : (
@@ -422,7 +422,7 @@ export function TermSheet({ word, onClose }: { word: string | null; onClose: () 
   const entry = useTerm(hit?.slug ?? "");
   const open = (path: string) => {
     onClose();
-    router.push(path);
+    pushOnce(path);
   };
   return (
     <Sheet open={word !== null} onClose={onClose} title={hit?.label ?? word ?? ""} testID="term-sheet">

@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { BookOpen, Bookmark, RotateCcw, Sparkles, Timer } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -8,7 +8,7 @@ import { Enter, ProgressRing, StaggerList } from "@/motion";
 import { loadLine } from "../frame";
 import { recentPrep } from "@/lib/recent";
 import { hrefFor } from "@/nav/targets";
-import { canGuess, go, prefetchRoute } from "@/api/prefetch";
+import { canGuess, go, prefetchRoute, pushOnce } from "@/api/prefetch";
 import { space, useTheme } from "@/theme";
 import { useRead } from "../api";
 import type { PrepHome as Home, PrepStats, PrepSubjectDetail } from "../contract";
@@ -41,7 +41,7 @@ export function PrepHome() {
         { label: "Smart set", icon: Sparkles, onPress: () => go("/prep/set?list=smart"), testID: "prep-smart", live: !d.resume },
         ...(d.wrong ? [{ label: "Try again", icon: RotateCcw, onPress: () => go("/prep/set?list=wrong"), testID: "prep-wrong" }] : []),
         { label: "Mock tests", icon: Timer, onPress: () => go("/prep/mock"), testID: "prep-more-mock" },
-        { label: "Long answers", icon: BookOpen, onPress: () => router.push("/prep/long"), testID: "prep-long" },
+        { label: "Long answers", icon: BookOpen, onPress: () => pushOnce("/prep/long"), testID: "prep-long" },
       ].slice(0, 4)
     : [];
   return (
@@ -133,7 +133,7 @@ export function PrepSubject() {
           </RowList>
           {d.long ? (
             <RowList>
-              <Row testID="prep-subject-long" title="Long answers" meta="Exam questions with a model answer" onPress={() => router.push(`/prep/long?subject=${enc(subject)}`)} />
+              <Row testID="prep-subject-long" title="Long answers" meta="Exam questions with a model answer" onPress={() => pushOnce(`/prep/long?subject=${enc(subject)}`)} />
             </RowList>
           ) : null}
         </Stagger>

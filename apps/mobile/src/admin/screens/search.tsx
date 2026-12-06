@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { ChevronLeft, Search as SearchIcon, X } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
@@ -93,7 +94,7 @@ export function AdminSearchScreen() {
               <Section title="People" quiet>
                 <RowList still>
                   {hits.people.map((p) => (
-                    <Row key={p.key} testID={`hit-person-${p.key}`} title={p.name} meta={p.email || p.phone || undefined} trailing={<Status tone={stageTone(p.stage)}>{STAGE_LABEL[p.stage]}</Status>} onPress={() => router.push(`/admin/person/${encodeURIComponent(p.key)}`)} />
+                    <Row key={p.key} testID={`hit-person-${p.key}`} title={p.name} meta={p.email || p.phone || undefined} trailing={<Status tone={stageTone(p.stage)}>{STAGE_LABEL[p.stage]}</Status>} onPress={() => pushOnce(`/admin/person/${encodeURIComponent(p.key)}`)} />
                   ))}
                 </RowList>
               </Section>
@@ -102,7 +103,7 @@ export function AdminSearchScreen() {
               <Section title="Cohorts" quiet>
                 <RowList still>
                   {hits.cohorts.map((x) => (
-                    <Row key={x.id} testID={`hit-cohort-${x.id}`} title={x.name} meta={[x.course, plural(x.members, "student")].filter(Boolean).join(" · ")} onPress={() => router.push(`/admin/cohort/${encodeURIComponent(x.id)}`)} />
+                    <Row key={x.id} testID={`hit-cohort-${x.id}`} title={x.name} meta={[x.course, plural(x.members, "student")].filter(Boolean).join(" · ")} onPress={() => pushOnce(`/admin/cohort/${encodeURIComponent(x.id)}`)} />
                   ))}
                 </RowList>
               </Section>

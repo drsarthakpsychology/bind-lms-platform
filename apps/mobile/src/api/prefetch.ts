@@ -201,12 +201,18 @@ let lastOpen: { href: string; at: number } | null = null;
  * Push a screen at once, but only once per tap: a double tap on a row used to stack the
  * same screen twice, so Back then seemed to need two presses. Returns false when skipped.
  */
-export function pushOnce(href: string): boolean {
+export function pushOnce(to: Parameters<typeof router.push>[0]): boolean {
+  const href = typeof to === "string" ? to : JSON.stringify(to);
   const now = Date.now();
   if (lastOpen && lastOpen.href === href && now - lastOpen.at < SAME_OPEN_MS) return false;
   lastOpen = { href, at: now };
-  router.push(href);
+  router.push(to);
   return true;
+}
+
+/** Forget the last open (tests only: each test is a new session of taps). */
+export function resetPushOnce(): void {
+  lastOpen = null;
 }
 
 /** Open a screen and start loading its data in the same moment (the tap's handler). Navigation never waits for the data. */

@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { ShieldAlert, Sparkles } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -53,7 +54,7 @@ export function AdminDoubtsScreen() {
             <RowList>
               {items.map((x) => {
                 const st = doubtState(x);
-                return <Row key={x.id} testID={`doubt-${x.id}`} icon={x.kind === "complaint" ? <ShieldAlert size={18} color={c.alertFg} accessibilityLabel="Private concern" /> : undefined} title={x.title} meta={`${x.author} · ${ago(x.createdAt)}${x.replies ? ` · ${x.replies} ${x.replies === 1 ? "reply" : "replies"}` : ""}`} trailing={<Status tone={st.tone}>{st.label}</Status>} onPress={() => router.push(`/admin/doubt/${x.id}`)} />;
+                return <Row key={x.id} testID={`doubt-${x.id}`} icon={x.kind === "complaint" ? <ShieldAlert size={18} color={c.alertFg} accessibilityLabel="Private concern" /> : undefined} title={x.title} meta={`${x.author} · ${ago(x.createdAt)}${x.replies ? ` · ${x.replies} ${x.replies === 1 ? "reply" : "replies"}` : ""}`} trailing={<Status tone={st.tone}>{st.label}</Status>} onPress={() => pushOnce(`/admin/doubt/${x.id}`)} />;
               })}
             </RowList>
           ) : (

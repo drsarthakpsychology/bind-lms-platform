@@ -11,7 +11,7 @@ import { PractiseExtras, WellbeingExtras } from "@/lab/entries";
 import { config } from "@/lib/config";
 import { SHOWN } from "@/lib/shown";
 import { recentPractise, recentPrep } from "@/lib/recent";
-import { canGuess, go, prefetchRoute } from "@/api/prefetch";
+import { canGuess, go, prefetchRoute, pushOnce } from "@/api/prefetch";
 import { hrefFor } from "@/nav/targets";
 import { TabTop } from "@/nav/top";
 import { fonts, space, useTheme } from "@/theme";
@@ -78,7 +78,7 @@ export function openRow(r: PractiseRow): void {
   recentPractise.add(r.id);
   const own = APP[r.id];
   if ((r.play === "native" || NATIVE_HERE.has(r.id)) && own) {
-    router.push(own.href);
+    pushOnce(own.href);
     return;
   }
   const href = r.play === "native" ? hrefFor(r.target) : null;
@@ -379,9 +379,9 @@ export function PractiseHub() {
   const solved = daily?.trailing === "Done today";
   const resume = s?.resume ? hrefFor(s.resume.target) : null;
   const field = !s ? null : daily ? (
-    <FieldCard live={!solved} title={solved ? "Today's patient is solved" : "Today's patient"} meta={solved ? "A new one comes at midnight." : "Name the diagnosis in as few clues as you can."} action={{ label: solved ? "Practice case" : "Open", onPress: () => router.push(solved ? "/case/daily?mode=practice" : "/case/daily"), testID: "hub-daily" }} />
+    <FieldCard live={!solved} title={solved ? "Today's patient is solved" : "Today's patient"} meta={solved ? "A new one comes at midnight." : "Name the diagnosis in as few clues as you can."} action={{ label: solved ? "Practice case" : "Open", onPress: () => pushOnce(solved ? "/case/daily?mode=practice" : "/case/daily"), testID: "hub-daily" }} />
   ) : s.resume && resume ? (
-    <FieldCard title={s.resume.title} meta="Pick up where you left off." action={{ label: "Carry on", onPress: () => router.push(resume), testID: "hub-carry-on" }} />
+    <FieldCard title={s.resume.title} meta="Pick up where you left off." action={{ label: "Carry on", onPress: () => pushOnce(resume), testID: "hub-carry-on" }} />
   ) : null;
 
   // Pick up again: the last tool (when it is not already on the field) and what is half done, two at most.
@@ -443,7 +443,7 @@ export function PractiseHub() {
                 <TileGrid rows={levels[l.id]} />
                 {l.id === "cases" && SHOWN.fullCasePlayer ? (
                   // The full case player on its design sample: shown only in mock builds until the rich cases are connected.
-                  <Stone quiet grow={() => router.push("/case/full")} testID="hub-full-case" accessibilityLabel="Full case player. A sample case in the new format">
+                  <Stone quiet grow={() => pushOnce("/case/full")} testID="hub-full-case" accessibilityLabel="Full case player. A sample case in the new format">
                     <T v="bodyStrong">Full case player</T>
                     <T v="small" tone="muted">
                       A sample case in the new format: context, hints, graded options.
@@ -498,7 +498,7 @@ export function PractiseGroup({ group }: { group: string }) {
         <>
           <TileGrid rows={rows} testPrefix="all" />
           {key === "cases" && !level ? (
-            <Stone quiet onPress={() => router.push("/case/library")} testID="hub-library" accessibilityLabel="Every case in one list. What you have done and what is new">
+            <Stone quiet onPress={() => pushOnce("/case/library")} testID="hub-library" accessibilityLabel="Every case in one list. What you have done and what is new">
               <T v="bodyStrong">Every case in one list</T>
               <T v="small" tone="muted">
                 What you have done and what is new

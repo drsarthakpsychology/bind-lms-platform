@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { ArrowRight, BookOpenText, Check, FlaskConical } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -21,7 +22,7 @@ type Filter = "all" | LabArea;
 function ExperimentCard({ e, done }: { e: LabExperiment; done: boolean }) {
   const c = useTheme();
   return (
-    <Stone testID={`lab-${e.id}`} accessibilityLabel={`${e.title}. ${e.area}, ${e.minutes} minutes${done ? ", done" : ""}`} grow={() => router.push(`/lab/${encodeURIComponent(e.id)}`)}>
+    <Stone testID={`lab-${e.id}`} accessibilityLabel={`${e.title}. ${e.area}, ${e.minutes} minutes${done ? ", done" : ""}`} grow={() => pushOnce(`/lab/${encodeURIComponent(e.id)}`)}>
       <View style={{ gap: space[2] }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
           <Tag>{e.area}</Tag>
@@ -74,7 +75,7 @@ function LabHome({ experiments: EXPERIMENTS, done }: { experiments: LabExperimen
         <Enter i={0}>
           <View style={{ gap: space[2] }}>
             <Label>{n ? "Up next" : "Start here"}</Label>
-            <Stone testID="lab-next" accessibilityLabel={`${next.title}. ${next.minutes} minutes`} grow={() => router.push(`/lab/${next.id}`)} pad={space[5]}>
+            <Stone testID="lab-next" accessibilityLabel={`${next.title}. ${next.minutes} minutes`} grow={() => pushOnce(`/lab/${next.id}`)} pad={space[5]}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}>
                 <IconPatch icon={FlaskConical} size={56} />
                 <View style={{ flex: 1, minWidth: 0, gap: space[1] }}>

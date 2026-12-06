@@ -1,5 +1,6 @@
-import { router } from "expo-router";
+
 import * as React from "react";
+import { pushOnce } from "@/api/prefetch";
 import { View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
@@ -186,7 +187,7 @@ export function BlitzGame() {
     const d = phase.done;
     const s = d?.state ?? run;
     return (
-      <GameFrame testID="game-blitz" title="Blitz" thumb={<EndThumb again={() => void start()} extra={{ label: "This week's board", onPress: () => router.push("/game/leaderboard?game=blitz") }} />}>
+      <GameFrame testID="game-blitz" title="Blitz" thumb={<EndThumb again={() => void start()} extra={{ label: "This week's board", onPress: () => pushOnce("/game/leaderboard?game=blitz") }} />}>
         <EndPanel score={String(s.score)} best={!!d?.newBest} line={d?.newBest ? "A new best." : d ? `Your best before today: ${d.bests.mine}` : "Not saved yet."} right={s.correct} total={Math.max(1, s.answered)} stats={[{ label: "Right", value: `${s.correct}/${s.answered}` }, { label: "Best streak", value: String(s.best) }, ...(d ? [{ label: "XP", value: `+${d.xp}` }] : [])]}>
           {!d ? (
             <View style={{ gap: space[2] }}>

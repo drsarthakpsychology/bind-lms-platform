@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { ArrowRight, ShoppingBag } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -129,7 +130,7 @@ export function BoardScreen() {
           <StillTrying failed={q.failureCount > 0} />
         </View>
       ) : !d.rows.length ? (
-        admin ? <QuietEmpty title={admin.q ? "No student matches" : "No students here yet"} body={admin.q ? `Nobody called "${admin.q}" on this board.` : "Add students to this cohort and they show up here."} /> : <QuietEmpty testID="board-empty" title="Nobody on the board yet" body="Play this week and your name shows up here." action={{ label: "Open Practise", onPress: () => router.push("/practise") }} />
+        admin ? <QuietEmpty title={admin.q ? "No student matches" : "No students here yet"} body={admin.q ? `Nobody called "${admin.q}" on this board.` : "Add students to this cohort and they show up here."} /> : <QuietEmpty testID="board-empty" title="Nobody on the board yet" body="Play this week and your name shows up here." action={{ label: "Open Practise", onPress: () => pushOnce("/practise") }} />
       ) : (
         <View style={{ gap: space[4] }}>
           {podium ? <Podium rows={d.rows} /> : null}
@@ -180,7 +181,7 @@ export function BoardScreen() {
         </T>
       ) : null}
       {canShop && !admin ? (
-        <Stone quiet grow={() => router.push("/shop")} testID="board-shop" accessibilityLabel="XP shop. Spend what you earn on name frames, titles and a streak repair">
+        <Stone quiet grow={() => pushOnce("/shop")} testID="board-shop" accessibilityLabel="XP shop. Spend what you earn on name frames, titles and a streak repair">
           <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
             <IconPatch icon={ShoppingBag} area="home" />
             <View style={{ flex: 1, minWidth: 0 }}>

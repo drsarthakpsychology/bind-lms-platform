@@ -4,7 +4,7 @@ import * as React from "react";
 import { Pressable, View, type LayoutChangeEvent } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 
-import { go } from "@/api/prefetch";
+import { go, pushOnce } from "@/api/prefetch";
 import { useMe, useStudyHome } from "@/api/queries";
 import { IconDot, Jyo, QuietEmpty, Screen, Stone, T } from "@/ds";
 import { springs, Swap, useMotionTier } from "@/motion";
@@ -146,7 +146,7 @@ export function StudyTab() {
   if (!on) {
     return (
       <Screen tab area="library" top={<TabTop />} title="Study" testID="study-tab">
-        <QuietEmpty testID="study-off" art={<Jyo pose="resting" size={64} />} title="Modules are not open for you" body="Your lectures are in Learn." action={{ label: "Open Learn", onPress: () => router.push("/learn") }} />
+        <QuietEmpty testID="study-off" art={<Jyo pose="resting" size={64} />} title="Modules are not open for you" body="Your lectures are in Learn." action={{ label: "Open Learn", onPress: () => pushOnce("/learn") }} />
       </Screen>
     );
   }

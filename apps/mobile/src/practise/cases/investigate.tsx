@@ -35,12 +35,34 @@ export async function readReplayLog(caseId: string): Promise<unknown[]> {
   }
 }
 
-export function writeReplayLog(caseId: string, log: unknown[]): Promise<void> {
-  return prefs.set(`${REPLAY_PREFIX}${caseId}`, JSON.stringify(log.slice(0, MAX_LOG))).catch(() => undefined);
+/**
+ * Saves and clears of one case's log run one after another, in the order asked, so an older
+ * save can never land after "Start again" has cleared the log. A save that was started before
+ * a clear (its server reply came back late) is dropped: `epoch` says which round it belongs to.
+ */
+const queues = new Map<string, Promise<unknown>>();
+const epochs = new Map<string, number>();
+
+export function replayEpoch(caseId: string): number {
+  return epochs.get(caseId) ?? 0;
+}
+
+function enqueue(caseId: string, job: () => Promise<void>): Promise<void> {
+  const next = (queues.get(caseId) ?? Promise.resolve()).then(job, job).catch(() => undefined);
+  queues.set(caseId, next);
+  return next;
+}
+
+export function writeReplayLog(caseId: string, log: unknown[], epoch?: number): Promise<void> {
+  return enqueue(caseId, async () => {
+    if (epoch !== undefined && epoch !== replayEpoch(caseId)) return;
+    await prefs.set(`${REPLAY_PREFIX}${caseId}`, JSON.stringify(log.slice(0, MAX_LOG))).catch(() => undefined);
+  });
 }
 
 export function clearReplayLog(caseId: string): Promise<void> {
-  return prefs.remove(`${REPLAY_PREFIX}${caseId}`).catch(() => undefined);
+  epochs.set(caseId, replayEpoch(caseId) + 1);
+  return enqueue(caseId, () => prefs.remove(`${REPLAY_PREFIX}${caseId}`).catch(() => undefined));
 }
 
 /** Filter the list by who and where, and to cases with the consultant's path. Pure. */
@@ -119,10 +141,13 @@ function ReplayBoard({ first, caseId, back, restart }: { first: DailyMove & { wo
   const react = useReactions();
   const [res, setRes] = React.useState(first);
   const act = async (action: WorkupAction) => {
+    const epoch = replayEpoch(caseId);
     const r = await mv.run(() => dailyMoveOrReload({ mode: "replay", caseId, action, format: "workup", log: res.log }, (fresh) => fresh.workup && setRes({ ...fresh, workup: fresh.workup })));
     if (!r?.workup) return;
+    // "Start again" while this move was out: its answer belongs to the old round.
+    if (epoch !== replayEpoch(caseId)) return;
     // The log lives on this phone only.
-    void writeReplayLog(caseId, r.log);
+    void writeReplayLog(caseId, r.log, epoch);
     if (action.t === "w" && action.k === "risk") react.answer(r.workup.risk?.actions.find((a) => a.i === action.i)?.grade === "best");
     else if (action.t === "w" && action.k === "ddx") react.answer(r.workup.ddx?.why?.find((x) => x.id === action.ids[0])?.correct === true);
     else haptic.select();

@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { FileCheck, MessageCircleQuestion, Trophy, Video } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -71,7 +72,7 @@ function StudentList({ d }: { d: Learning }) {
                 meta={learnerLine(r)}
                 trailing={r.behind ? <Status tone="warn">Behind</Status> : r.account !== "active" ? <Status tone="quiet">Paused</Status> : undefined}
                 below={r.weak.length ? <T v="caption" tone="muted">Weak: {r.weak.slice(0, 2).join(", ")}</T> : undefined}
-                onPress={() => router.push(`/admin/learning/${r.id}`)}
+                onPress={() => pushOnce(`/admin/learning/${r.id}`)}
               />
             ))}
           </Panel>
@@ -145,9 +146,9 @@ function StudentWork() {
   return (
     <Group title="Student work">
       <Panel rows>
-        <Row title="Doubts and concerns" meta="Questions students asked you" icon={<IconDot icon={MessageCircleQuestion} />} onPress={() => router.push("/admin/doubts")} testID="learn-doubts" />
-        <Row title="Assignments to mark" meta="Work students handed in" icon={<IconDot icon={FileCheck} />} onPress={() => router.push("/admin/review")} testID="learn-review" />
-        <Row title="Leaderboard" meta="Points, every student" icon={<IconDot icon={Trophy} />} onPress={() => router.push("/admin/leaderboard")} testID="learn-board" />
+        <Row title="Doubts and concerns" meta="Questions students asked you" icon={<IconDot icon={MessageCircleQuestion} />} onPress={() => pushOnce("/admin/doubts")} testID="learn-doubts" />
+        <Row title="Assignments to mark" meta="Work students handed in" icon={<IconDot icon={FileCheck} />} onPress={() => pushOnce("/admin/review")} testID="learn-review" />
+        <Row title="Leaderboard" meta="Points, every student" icon={<IconDot icon={Trophy} />} onPress={() => pushOnce("/admin/leaderboard")} testID="learn-board" />
         <Row title="Courses and lectures" meta="Add or edit them on the website" icon={<IconDot icon={Video} />} onPress={() => void openLink(`${config.site}/admin/courses`)} testID="learn-courses" />
       </Panel>
     </Group>

@@ -1,4 +1,5 @@
-import { router, Stack } from "expo-router";
+import { Stack } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { AlertTriangle, BookOpen, Check, Repeat2, RotateCcw, Shuffle, Zap } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -112,7 +113,7 @@ function TopicSheet({ t, m, onClose }: { t: MapTopic | null; m: StudyMap; onClos
             icon={<Zap size={20} color={c.onPrimary} />}
             onPress={() => {
               onClose();
-              router.push({ pathname: "/map/practice", params: { topic: t.id } });
+              pushOnce({ pathname: "/map/practice", params: { topic: t.id } });
             }}
             testID="map-topic-practise"
           />
@@ -137,7 +138,7 @@ export function MapBody({ m }: { m: StudyMap }) {
   const c = useTheme();
   const [open, setOpen] = React.useState<MapTopic | null>(null);
   const label = (s: MapStateKey) => m.states.find((x) => x.key === s)?.label ?? s;
-  const practise = (topic?: string | null) => router.push(topic ? { pathname: "/map/practice", params: { topic } } : "/map/practice");
+  const practise = (topic?: string | null) => pushOnce(topic ? { pathname: "/map/practice", params: { topic } } : "/map/practice");
   return (
     <>
       {!m.learner ? (

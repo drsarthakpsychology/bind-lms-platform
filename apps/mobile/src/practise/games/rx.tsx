@@ -1,5 +1,6 @@
-import { router } from "expo-router";
+
 import * as React from "react";
+import { pushOnce } from "@/api/prefetch";
 import { View } from "react-native";
 
 import { Button, Row, RowList, Section, T } from "@/ds";
@@ -20,7 +21,7 @@ const MODES: { id: RxMode; name: string; line: string }[] = [
   { id: "review", name: "Check the prescription", line: "Spot what to raise with the psychiatrist" },
 ];
 
-const howItWorks = (id: string) => router.push(`/medicine/${encodeURIComponent(id)}?section=how-it-works`);
+const howItWorks = (id: string) => pushOnce(`/medicine/${encodeURIComponent(id)}?section=how-it-works`);
 
 /** Rx Detective: medicines, receptors and risky mixes. Each pick is checked on the server. */
 export function RxGame() {

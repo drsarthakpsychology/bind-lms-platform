@@ -1,4 +1,5 @@
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { Download, Share2 } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -76,7 +77,7 @@ export function CertificateScreen() {
       <Load q={q} what="this certificate" skeleton={<Skeleton r={layout.radius} style={{ width: "100%", aspectRatio: 842 / 595 }} />}>
         {(a) => {
           const x = a.earned.find((e) => e.credentialId === id);
-          if (!x) return <QuietNote testID="cert-missing" title="Certificate not found" body="It may have been withdrawn. Message us if you think this is wrong." action={{ label: "Open help", onPress: () => router.push("/help") }} />;
+          if (!x) return <QuietNote testID="cert-missing" title="Certificate not found" body="It may have been withdrawn. Message us if you think this is wrong." action={{ label: "Open help", onPress: () => pushOnce("/help") }} />;
           return (
             <View style={{ gap: space[5] }}>
               <Enter i={0} kind="pop">

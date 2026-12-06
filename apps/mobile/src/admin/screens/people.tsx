@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { openLink } from "@/lib/open";
 import { Mail, MessageCircle, Phone } from "lucide-react-native";
 import * as React from "react";
@@ -193,11 +194,11 @@ function Pipeline({ initialView, picked, setPicked, sheet, setSheet }: { initial
                           }
                         >
                           <SwipeRow enabled={!p.paid} action={{ label: "Mark paid", onPress: () => void run("mark-paid", () => adminCalls.markPaid(p.key, true), { done: `${p.name} marked as paid` }) }} testID={`swipe-${p.key}`}>
-                            <PersonLine p={p} onPress={() => router.push(`/admin/person/${encodeURIComponent(p.key)}`)} />
+                            <PersonLine p={p} onPress={() => pushOnce(`/admin/person/${encodeURIComponent(p.key)}`)} />
                           </SwipeRow>
                         </SelectRow>
                       ) : (
-                        <PersonLine p={p} onPress={() => router.push(`/admin/person/${encodeURIComponent(p.key)}`)} />
+                        <PersonLine p={p} onPress={() => pushOnce(`/admin/person/${encodeURIComponent(p.key)}`)} />
                       )}
                     </View>
                   ))}
@@ -286,7 +287,7 @@ function Enquiries() {
         d.items.length ? (
           <RowList>
             {d.items.map((e) => (
-              <Row key={e.id} testID={`enquiry-${e.id}`} unread={!e.answered} title={e.name} meta={`${ago(e.at)}${e.source ? ` · ${e.source}` : ""} · ${e.message}`} trailing={<Status tone={e.answered ? "quiet" : "warn"}>{e.answered ? "Answered" : "New"}</Status>} onPress={() => router.push(`/admin/person/${encodeURIComponent(e.personKey)}`)} />
+              <Row key={e.id} testID={`enquiry-${e.id}`} unread={!e.answered} title={e.name} meta={`${ago(e.at)}${e.source ? ` · ${e.source}` : ""} · ${e.message}`} trailing={<Status tone={e.answered ? "quiet" : "warn"}>{e.answered ? "Answered" : "New"}</Status>} onPress={() => pushOnce(`/admin/person/${encodeURIComponent(e.personKey)}`)} />
             ))}
           </RowList>
         ) : (

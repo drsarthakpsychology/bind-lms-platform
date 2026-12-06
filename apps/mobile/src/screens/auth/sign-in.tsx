@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { ChevronLeft, Info, Lock, Mail, MessageCircle, TriangleAlert } from "lucide-react-native";
 import * as React from "react";
 import { Keyboard, Pressable, ScrollView, TextInput, View, useWindowDimensions } from "react-native";
@@ -192,7 +193,7 @@ export function SignInScreen({ defaultEmail = "" }: { defaultEmail?: string }) {
                   <Animated.View style={[{ gap: space[4] }, shake]}>
                     <AuthField label="Email" icon={Mail} value={email} onChangeText={(v) => { setEmail(v); if (errors.email) setErrors((x) => ({ ...x, email: undefined })); }} error={errors.email} autoComplete="email" textContentType="username" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} returnKeyType="next" onSubmitEditing={() => passwordRef.current?.focus()} placeholder="you@example.com" testID="sign-in-email" />
                     <AuthField inputRef={passwordRef} label="Password" icon={Lock} value={password} onChangeText={(v) => { setPassword(v); if (errors.password) setErrors((x) => ({ ...x, password: undefined })); }} error={errors.password} secret autoComplete="current-password" textContentType="password" autoCapitalize="none" returnKeyType="go" onSubmitEditing={() => void submit()} testID="sign-in-password" />
-                    <Pressable onPress={() => router.push("/forgot-password")} testID="sign-in-forgot" accessibilityRole="link" hitSlop={6} style={{ alignSelf: "flex-end", minHeight: layout.target, paddingHorizontal: space[1], justifyContent: "center", marginTop: -space[2] }}>
+                    <Pressable onPress={() => pushOnce("/forgot-password")} testID="sign-in-forgot" accessibilityRole="link" hitSlop={6} style={{ alignSelf: "flex-end", minHeight: layout.target, paddingHorizontal: space[1], justifyContent: "center", marginTop: -space[2] }}>
                       <T v="small" tone="link" style={{ fontFamily: fonts.bold }}>
                         Forgot your password?
                       </T>
@@ -208,7 +209,7 @@ export function SignInScreen({ defaultEmail = "" }: { defaultEmail?: string }) {
                   ) : null}
                   <SubmitButton label="Sign in" busyLabel="Signing in" doneLabel="Signed in" state={state} onPress={() => void submit()} testID="sign-in-submit" />
                   <View style={{ flex: 1 }} />
-                  <Press onPress={() => router.push("/request")} accessibilityRole="button" accessibilityLabel="New here? Request an invitation" testID="sign-in-request" innerStyle={{ minHeight: layout.target, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[1] }}>
+                  <Press onPress={() => pushOnce("/request")} accessibilityRole="button" accessibilityLabel="New here? Request an invitation" testID="sign-in-request" innerStyle={{ minHeight: layout.target, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[1] }}>
                     <T v="small" tone="muted">
                       New here?
                     </T>

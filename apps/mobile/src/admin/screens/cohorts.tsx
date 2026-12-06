@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { PenLine } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -37,7 +38,7 @@ export function AdminCohortsScreen() {
                   meta={[c.course, c.status === "upcoming" ? `starts ${day(c.starts)}` : plural(c.members, "student")].filter(Boolean).join(" · ")}
                   trailing={<Status tone={COHORT_STATUS[c.status].tone}>{COHORT_STATUS[c.status].label}</Status>}
                   below={c.status === "upcoming" ? undefined : <View style={{ paddingTop: space[1] }}><Meter pct={c.pct} label={`${c.pct}%`} /></View>}
-                  onPress={() => router.push(`/admin/cohort/${c.id}`)}
+                  onPress={() => pushOnce(`/admin/cohort/${c.id}`)}
                 />
               ))}
             </RowList>
@@ -81,7 +82,7 @@ export function AdminCohortScreen() {
                 { value: String(d.people.length), label: "students" },
                 { value: String(d.activeWeek), label: "active this week" },
                 { value: `${d.pct}%`, label: "lectures finished" },
-                { value: String(d.behind), label: "behind", onPress: d.behind ? () => router.push(`/admin/activity?view=behind`) : undefined },
+                { value: String(d.behind), label: "behind", onPress: d.behind ? () => pushOnce(`/admin/activity?view=behind`) : undefined },
               ]}
             />
             {d.sessions.length ? (

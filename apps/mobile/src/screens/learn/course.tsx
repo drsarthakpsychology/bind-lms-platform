@@ -1,10 +1,10 @@
-import { Stack, router, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { FileText, NotebookPen, Play } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
 import type { CourseDetail, CourseLesson } from "@/api/contract";
-import { go } from "@/api/prefetch";
+import { go, pushOnce } from "@/api/prefetch";
 import { useCourse } from "@/api/queries";
 import { FieldProgress, Label, QuietEmpty, Screen, Stone, T, TabRow } from "@/ds";
 import { toast } from "@/ds/toast";
@@ -134,7 +134,7 @@ export function CourseBody({ course }: { course: CourseDetail }) {
                 meta={`Week ${a.week} · ${a.lessonTitle}`}
                 trailing={a.status === "graded" ? <Pill>Marked</Pill> : a.status === "submitted" ? <Pill>Handed in</Pill> : a.isNext ? <Pill tone="ink">To do</Pill> : undefined}
                 dim={!(a.lessonId && a.openable)}
-                onPress={a.lessonId && a.openable ? () => router.push(`/assignment/${encodeURIComponent(a.lessonId!)}`) : () => toast.show("This opens with its lecture.")}
+                onPress={a.lessonId && a.openable ? () => pushOnce(`/assignment/${encodeURIComponent(a.lessonId!)}`) : () => toast.show("This opens with its lecture.")}
               />
             ))}
           </StaggerList>

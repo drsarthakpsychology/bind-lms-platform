@@ -1,4 +1,5 @@
-import { router, Stack } from "expo-router";
+import { Stack } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { ArrowLeft, ArrowRight, X } from "lucide-react-native";
 import * as React from "react";
 import { ScrollView, View } from "react-native";
@@ -100,7 +101,7 @@ export function IconPatch({ icon: Icon, area = "practise", size = 48 }: { icon: 
 export function EntryCard({ title, meta, icon, href, area = "practise", tall, testID }: { title: string; meta?: string; icon: IconType; href: string; area?: Area; tall?: boolean; testID?: string }) {
   const c = useTheme();
   return (
-    <Stone testID={testID} accessibilityLabel={meta ? `${title}. ${meta}` : title} grow={() => router.push(href)} style={tall ? { flex: 1 } : undefined}>
+    <Stone testID={testID} accessibilityLabel={meta ? `${title}. ${meta}` : title} grow={() => pushOnce(href)} style={tall ? { flex: 1 } : undefined}>
       <View style={{ minHeight: tall ? 132 : 0, flexDirection: tall ? "column" : "row", alignItems: tall ? "flex-start" : "center", justifyContent: "space-between", gap: space[3] }}>
         <IconPatch icon={icon} area={area} />
         <View style={{ flex: tall ? undefined : 1, minWidth: 0, gap: 2 }}>
