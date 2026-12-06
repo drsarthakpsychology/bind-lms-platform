@@ -16,6 +16,7 @@ import {
   Flag,
   Flame,
   FlaskConical,
+  Route,
   LoaderCircle,
   MessageCircle,
   RotateCw,
@@ -47,6 +48,7 @@ import { RecycleNote } from "@/components/cases/case-mark";
 import { dailyMove, dailyRest, flagAiCaseAction, nextAiCase, nextPractice, type AnyAction, type DailyMeta, type MoveResult } from "./actions";
 import type { WorkupView } from "@/lib/games/daily/workup/view";
 import { WorkupBoard } from "./workup-board";
+import { InvestigatePicker } from "./investigate-picker";
 import { creditServerPlay } from "@/lib/learn/credit-play";
 import { type HintUse } from "@/components/hints/hint-chip";
 import { outOfHints } from "@/lib/hints/rules";
@@ -58,7 +60,8 @@ const EMPTY = emptyState();
 type Save = (s: LearnState) => Promise<unknown>;
 type Game = { view: CaseView; workup?: WorkupView; meta: DailyMeta; log: AnyAction[] };
 type Ok = Extract<MoveResult, { ok: true }>;
-type Tab = "daily" | "practice" | "ai";
+/** "any": investigate any case again (a replay kept in this browser, never saved or paid). */
+type Tab = "daily" | "practice" | "ai" | "any";
 type AiChoice = { topic: string };
 
 const KIND_ICON: Record<InvestigationKind, typeof Brain> = { mse: Brain, collateral: Users, scale: ClipboardList, lab: FlaskConical };
@@ -66,6 +69,8 @@ const KIND_WORD: Record<InvestigationKind, string> = { mse: "Mental state", coll
 
 const LOCAL_LOG = (mode: string, day: string, id: string) => `vibha-daily-log:${mode}:${day}:${id}`;
 const LOCAL_DAYS = "vibha-daily-days";
+const LOCAL_REPLAY = (id: string) => `vibha-daily-replay:${id}`;
+const modeOf = (t: Tab) => (t === "daily" ? "daily" : t === "any" ? "replay" : "practice");
 const LOCAL_PRACTICE = "vibha-daily-practice";
 const LOCAL_AI_SEEN = "vibha-ai-cases-seen";
 const NO_DAYS: string[] = [];
@@ -80,10 +85,11 @@ function worth(v: CaseView) {
   return Math.max(0, Math.max(10, 100 - 15 * v.points) - hintPoints(v.hints.used));
 }
 
-export function DailyGame({ serverState, save, initial }: { serverState: LearnState | null; save: Save; initial: MoveResult }) {
+export function DailyGame({ serverState, save, initial, startTab = "daily" }: { serverState: LearnState | null; save: Save; initial: MoveResult; startTab?: Tab }) {
   initLearnStore(serverState, save);
   const state = useLearnState(serverState ?? EMPTY);
-  const [tab, setTab] = React.useState<Tab>("daily");
+  const [tab, setTab] = React.useState<Tab>(startTab);
+  const [anyGame, setAnyGame] = React.useState<Game | null>(null);
   const [daily, setDaily] = React.useState<Game | null>(initial.ok ? { view: initial.view, workup: initial.workup, meta: initial.meta, log: initial.log } : null);
   const [practice, setPractice] = React.useState<Game | null>(null);
   /** Every practice case is played: they come round again (fresh cases, src/lib/cases). */
@@ -111,7 +117,8 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
     });
   }, [initial]);
 
-  const game = tab === "daily" ? daily : tab === "practice" ? practice : aiGame;
+  const gameOf = (t: Tab) => (t === "daily" ? daily : t === "practice" ? practice : t === "any" ? anyGame : aiGame);
+  const game = gameOf(tab);
   /** Errors belong to the tab they happened on, so switching tabs never shows a stale one. */
   const setError = (text: string | null, on: Tab = tab) => setErrorRaw(text ? { tab: on, text } : null);
   const shownError = error && error.tab === tab ? error.text : null;
@@ -119,6 +126,13 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
   function after(t: Tab, res: Ok, action?: AnyAction) {
     const mode = t === "daily" ? "daily" : "practice";
     const g = { view: res.view, workup: res.workup, meta: res.meta, log: res.log };
+    if (t === "any") {
+      // A replay lives in this browser only; it pays nothing and counts for no streak or history.
+      setAnyGame(g);
+      writeLocal(LOCAL_REPLAY(res.view.caseId), res.log);
+      if (action?.t === "w" && res.workup && action.k === "risk" && !res.justFinished) reaction.onAnswer(res.workup.risk?.actions.find((a) => a.i === action.i)?.grade === "best");
+      return;
+    }
     if (t === "daily") setDaily(g);
     else if (t === "practice") setPractice(g);
     else setAiGame(g);
@@ -166,11 +180,11 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
 
   function move(action?: AnyAction) {
     const t = tab;
-    const cur = t === "daily" ? daily : t === "practice" ? practice : aiGame;
+    const cur = gameOf(t);
     if (!cur) return;
     setError(null);
     startTransition(async () => {
-      const res = await dailyMove({ mode: t === "daily" ? "daily" : "practice", caseId: cur.view.caseId, log: cur.log, action, format: "workup" }).catch(() => ({ ok: false as const, error: "Connection lost. Try that again." }));
+      const res = await dailyMove({ mode: modeOf(t), caseId: cur.view.caseId, log: cur.log, action, format: "workup" }).catch(() => ({ ok: false as const, error: "Connection lost. Try that again." }));
       if (!res.ok) {
         setError(res.error, t);
         if ("stale" in res && res.stale) await reload(t, cur);
@@ -182,19 +196,19 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
 
   /** Another move on this case was saved first: show the case as the server has it now. */
   async function reload(t: Tab, cur: Game) {
-    const fresh = await dailyMove({ mode: t === "daily" ? "daily" : "practice", caseId: cur.view.caseId, log: cur.log, format: "workup" }).catch(() => null);
+    const fresh = await dailyMove({ mode: modeOf(t), caseId: cur.view.caseId, log: cur.log, format: "workup" }).catch(() => null);
     if (fresh?.ok) after(t, fresh);
   }
 
   /** One hint on the open case: the server charges it and sends the hint back in the view. */
   function takeHint(): Promise<HintUse> {
     const t = tab;
-    const cur = t === "daily" ? daily : t === "practice" ? practice : aiGame;
+    const cur = gameOf(t);
     return new Promise((resolve) => {
       if (!cur) return resolve({ ok: false, error: LOAD_FAIL });
       setError(null);
       startTransition(async () => {
-        const res = await dailyMove({ mode: t === "daily" ? "daily" : "practice", caseId: cur.view.caseId, log: cur.log, action: { t: "hint" }, format: "workup" }).catch(() => null);
+        const res = await dailyMove({ mode: modeOf(t), caseId: cur.view.caseId, log: cur.log, action: { t: "hint" }, format: "workup" }).catch(() => null);
         if (!res) return resolve({ ok: false, error: "Couldn't get a hint. Try again." });
         if (!res.ok) {
           if (res.stale) await reload(t, cur);
@@ -212,6 +226,22 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
     setDaily(upd);
     setPractice(upd);
     setAiGame(upd);
+    setAnyGame(upd);
+  }
+
+  /** Open one case to investigate again; `fresh` starts it over. */
+  function openAny(caseId: string, fresh = false) {
+    setError(null, "any");
+    setTab("any");
+    if (fresh) writeLocal(LOCAL_REPLAY(caseId), []);
+    startTransition(async () => {
+      const res = await dailyMove({ mode: "replay", caseId, log: fresh ? [] : readLocal<AnyAction[]>(LOCAL_REPLAY(caseId), []), format: "workup" }).catch(() => ({ ok: false as const, error: LOAD_FAIL }));
+      if (!res.ok) {
+        setError(res.error, "any");
+        return;
+      }
+      after("any", res);
+    });
   }
 
   function newAi(choice: AiChoice = aiChoice) {
@@ -280,8 +310,18 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
       <ModeSwitch tab={tab} onPick={openTab} />
+      {tab !== "any" ? (
+        <button type="button" className={cn(btnSecondary, "w-full justify-center")} onClick={() => setTab("any")}>
+          <Route className="size-4" aria-hidden /> Investigate any case
+        </button>
+      ) : null}
 
-      {tab === "ai" && (making || !aiGame) ? (
+      {tab === "any" && !anyGame ? (
+        <>
+          {shownError ? <CalmLine text={shownError} /> : null}
+          <InvestigatePicker onPick={(id) => openAny(id)} busy={pending} />
+        </>
+      ) : tab === "ai" && (making || !aiGame) ? (
         <AiStart choice={aiChoice} onChoice={setAiChoice} making={making} error={shownError} onStart={() => newAi()} />
       ) : !game ? (
         shownError ? (
@@ -302,8 +342,14 @@ export function DailyGame({ serverState, save, initial }: { serverState: LearnSt
             error={shownError}
             onMove={move}
             header={<WorkupHeader game={game} streak={streak} />}
-            hints={<GuidedHints view={game.workup} status={game.meta.hints} onStatus={setHints} onUse={takeHint} disabled={pending} />}
-            end={<WorkupEnd game={game} gain={gain} onNextPractice={tab === "ai" ? () => newAi() : newPractice} pending={pending} />}
+            hints={tab === "any" ? null : <GuidedHints view={game.workup} status={game.meta.hints} onStatus={setHints} onUse={takeHint} disabled={pending} />}
+            end={
+              tab === "any" ? (
+                <ReplayEnd onAgain={() => openAny(game.view.caseId, true)} onOther={() => setAnyGame(null)} pending={pending} />
+              ) : (
+                <WorkupEnd game={game} gain={gain} onNextPractice={tab === "ai" ? () => newAi() : newPractice} pending={pending} />
+              )
+            }
           />
         ) : (
         <CaseBoard
@@ -1065,7 +1111,7 @@ function WorkupHeader({ game, streak }: { game: Game; streak: number }) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-eyebrow text-link">{v.mode === "daily" ? `Case #${meta.number} · ${dayLabel(meta.day)}` : "Practice case"}</p>
+        <p className="text-eyebrow text-link">{v.mode === "daily" ? `Case #${meta.number} · ${dayLabel(meta.day)}` : meta.stored ? "Practice case" : "Investigation"}</p>
         <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-muted-foreground">
           {v.mode === "daily" && streak > 0 && (
             <span className={cn(chip, "bg-card text-foreground")} title="Days in a row">
@@ -1077,6 +1123,19 @@ function WorkupHeader({ game, streak }: { game: Game; streak: number }) {
       </div>
       <p className="text-sm text-muted-foreground">{v.setting}</p>
     </>
+  );
+}
+
+function ReplayEnd({ onAgain, onOther, pending }: { onAgain: () => void; onOther: () => void; pending: boolean }) {
+  return (
+    <div className="flex flex-wrap gap-2 border-t-2 border-foreground pt-4">
+      <button type="button" className={btnPrimary} disabled={pending} onClick={onOther}>
+        <Route className="size-4" aria-hidden /> Investigate another case
+      </button>
+      <button type="button" className={btnSecondary} disabled={pending} onClick={onAgain}>
+        <RotateCw className="size-4" aria-hidden /> Start this case again
+      </button>
+    </div>
   );
 }
 
