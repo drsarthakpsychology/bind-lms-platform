@@ -12,10 +12,10 @@ export const dynamic = "force-dynamic";
 /**
  * /practice/testing: the Testing Lab. Each tool is practised the way it is
  * used: give it, score a filled form, convert the score, interpret and
- * report. Lives under the OSCE switch with the other assessment practice.
+ * report. Behind its own switch, testing_lab (it follows the OSCE switch until set).
  */
 export default async function TestingLabPage() {
-  await requireFeature("osce");
+  await requireFeature("testing_lab");
   const user = await requireSession();
   const book = user ? await loadHistory(user.id, "testing") : { ready: false, map: new Map() };
   const cards = toolCards();

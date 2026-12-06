@@ -30,6 +30,7 @@ const LABELS: Record<string, string> = {
   modules: "Modules",
   mse: "MSE",
   osce: "OSCE",
+  testing_lab: "Testing Lab",
   peer_roleplay: "Role-Play",
   rounds: "Rounds",
   skills_passport: "Skills Passport",
@@ -48,13 +49,14 @@ const EXTRA: Record<string, string> = {
   supervision: "Students log supervised hours; you sign them off.",
   skills_passport: "Competencies with evidence, as a PDF.",
   weak_spots: "Where each student keeps slipping, from their answers.",
+  testing_lab: "Give, score, convert and report on tests. Follows OSCE until you set it.",
   ui_v2: "The new look. Hidden = nobody. Live = admins only (to check it first). Unlock = everyone.",
 };
 
 const GROUPS: { title: string; keys: string[] }[] = [
   { title: "Design", keys: ["ui_v2"] },
   { title: "Learning", keys: ["learn", "lab"] },
-  { title: "Practice tools", keys: PRACTICE_TOOLS.map((t) => t.flag as string) },
+  { title: "Practice tools", keys: [...PRACTICE_TOOLS.map((t) => t.flag as string), "testing_lab"] },
   { title: "Reflection & records", keys: ["journal", "checkin", "supervision", "skills_passport", "weak_spots"] },
 ];
 

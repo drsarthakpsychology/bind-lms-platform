@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
  * (./actions.ts). `?case=` reopens a case.
  */
 export default async function TestingToolPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ case?: string | string[] }> }) {
-  await requireFeature("osce");
+  await requireFeature("testing_lab");
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const tool = toolById(id);
   if (!tool) notFound();

@@ -58,7 +58,7 @@ export const THINK_TOOLS: HubTool[] = [
 
 export const MORE_TOOLS: HubTool[] = [
   { href: "/practice/osce", title: "OSCE stations", text: "One task, out loud, against the clock.", icon: Timer, flag: "osce", tone: "plain" },
-  { href: "/practice/testing", title: "Testing Lab", text: "Give, score and report on tests.", icon: ClipboardCheck, flag: "osce", tone: "plain" },
+  { href: "/practice/testing", title: "Testing Lab", text: "Give, score and report on tests.", icon: ClipboardCheck, flag: "testing_lab", tone: "plain" },
   { href: "/practice/role-play", title: "Practise with a classmate", text: "One of you is the patient.", icon: Users, flag: "peer_roleplay", tone: "plain" },
   { href: "/practice/landmark", title: "Landmark cases", text: "Famous cases: what was believed, and what held up.", icon: GraduationCap, flag: "landmark", tone: "plain" },
 ];

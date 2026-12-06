@@ -38,6 +38,9 @@ const practiseMock: typeof import("@/practise/mock") | null = process.env.EXPO_P
 // The Lab, the Casebook and the mock interview on samples (./lab), mock builds only.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const labMock: typeof import("./lab") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("./lab") : null;
+// The Testing Lab on a sample (./testing), mock builds only.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const testingMock: typeof import("./testing") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("./testing") : null;
 
 export type Scenario = "default" | "new" | "done" | "empty" | "error" | "slow" | "update" | "paused";
 
@@ -90,6 +93,7 @@ export const mock = {
     resetLearnMock();
     resetMapWallMock();
     labMock?.resetLabMock();
+    testingMock?.resetTestingMock();
   },
   setScenario(s: Scenario) {
     state.scenario = s;
@@ -214,6 +218,8 @@ async function route(req: RawRequest): Promise<RawResponse> {
   if (state.scenario === "error") return fail(500, "server_error", "Something went wrong on our side. Try again in a minute.");
   const labbed = labMock?.labRoute(req.method, req.path, req.body, kind);
   if (labbed) return labbed;
+  const tested = testingMock?.testingRoute(req.method, req.path, req.body);
+  if (tested) return tested;
   const practise = practiseMock?.practiseRoute(req.method, req.path, req.body, kind);
   if (practise) return practise;
 
