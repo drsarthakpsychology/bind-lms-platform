@@ -133,6 +133,16 @@ describe("the experimenter stage", () => {
     expect(mockSendDesign).toHaveBeenCalledWith("stroop", { part: "design", pick: 0 });
   });
 
+  it("a double tap on the answers sends one answer", async () => {
+    mockSendDesign.mockReset().mockImplementation(() => new Promise(() => undefined));
+    const run = { stage: 1, designDone: {}, design: null } as unknown as RunOut;
+    await render(<DesignStage exp="stroop" spec={SPEC} run={run} onNext={() => undefined} />);
+    await fireEvent.press(screen.getByTestId("lab-d-iv-0"));
+    await fireEvent.press(screen.getByTestId("lab-d-iv-1"));
+    await fireEvent.press(screen.getByTestId("lab-d-dv-1"));
+    expect(mockSendDesign).toHaveBeenCalledTimes(1);
+  });
+
   it("shows a part answered before with its reason, and opens the next stage when all five are in", async () => {
     const onNext = jest.fn();
     const r = (part: string) => ({ part, right: true, answer: 1, why: `Why ${part}.` });

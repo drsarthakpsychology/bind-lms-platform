@@ -28,6 +28,8 @@ import { POST as step } from "./[id]/practical/step/route";
 import { POST as report } from "./[id]/practical/report/route";
 import { GET as klass } from "./[id]/practical/class/route";
 import { POST as check } from "./[id]/check/route";
+import { POST as classicRun } from "./[id]/run/route";
+import { POST as reflect } from "./[id]/reflect/route";
 
 const state = () => h.state as LearnState;
 const ID = "stroop";
@@ -194,5 +196,41 @@ describe("Lab practical", () => {
     const r = await read(await check(appReq("/lab/reaction-time/check", { body: { answers: [0, 0, 0, 0] } }), params({ id: "reaction-time" })));
     expect(r.error?.code === "bad_request" || r.ok).toBe(true);
     expect(r.error?.code).not.toBe("not_found");
+  });
+
+  it("older builds get exactly the answers they got before, even for a student with a practical", async () => {
+    await timedRun();
+    const r = state().lab.stroop;
+    // main's recordOut, field for field and in its order.
+    const before = { runs: r.runs, last: r.last, result: r.result, check: r.check, recheckDue: r.check ? r.recheck.due : null, reflected: r.reflected };
+    const old = await read(await home(appReq("/lab"), noParams));
+    expect(JSON.stringify(old.data.records.stroop)).toBe(JSON.stringify(before));
+    expect(Object.keys(old.data)).toEqual(["v", "today", "experiments", "data", "records"]);
+    const c = await read(await check(appReq(`/lab/${ID}/check`, { body: { answers: [0, 0, 0] } }), p));
+    if (c.ok) expect(Object.keys(c.data.record)).toEqual(Object.keys(before));
+    const w = await read(await classicRun(appReq(`/lab/${ID}/run`, { body: { numbers: { effect: 1 } } }), p));
+    expect(Object.keys(w.data.record)).toEqual(Object.keys(before));
+    const fresh = await read(await home(appReq("/lab?practicals=1"), noParams));
+    expect(fresh.data.records.stroop.stage).toBe(1);
+  });
+
+  it("a run sent twice is kept once, with its later stages", async () => {
+    const s = await read(await spec(appReq(`/lab/${ID}/practical`), p));
+    const body = { run: { id: uuid(), mode: "timed", variant: "colour", input: "touch", device: "phone", trials: rowsFor(s.data.spec.plans.colour.plan) } };
+    await post(run, "run", body);
+    await post(design, "design", { part: "design", pick: STROOP.design.design.answer });
+    const xp = state().xp;
+    const again = await post(run, "run", body);
+    expect(again.ok).toBe(true);
+    expect(state().lab.stroop.runs).toBe(1);
+    expect(state().xp).toBe(xp);
+    expect(again.data.run.designDone.design).toBeTruthy();
+  });
+
+  it("the two practical-only experiments pay for writing only through a checked report; older ones are unchanged", async () => {
+    const rec = { runs: 1, first: "2026-12-01", last: "2026-12-01", result: {}, check: null, recheck: { step: 0, due: "2026-12-04" }, reflected: false };
+    h.state = normalise({ lab: { "reaction-time": rec, stroop: rec } });
+    expect((await read(await reflect(appReq("/lab/reaction-time/reflect", { body: {} }), params({ id: "reaction-time" })))).error?.code).toBe("conflict");
+    expect((await read(await reflect(appReq("/lab/stroop/reflect", { body: {} }), p))).data.record.reflected).toBe(true);
   });
 });

@@ -55,9 +55,10 @@ export type CaseOut = Shown<CaseActivity>;
 export type CasebookHome = { v: 1; today: string; cases: CaseOut[]; modules: Record<string, string>; records: Record<string, LabRecordOut & { tier: 1 | 2 | 3 }> };
 export type LabWrite = { v: 1; record: LabRecordOut };
 
-export function recordOut(r: LabRecord): LabRecordOut {
+/** `stage` only for builds with the practicals (GET /lab?practicals=1 and the practical routes): older answers stay exactly as they were. */
+export function recordOut(r: LabRecord, opts: { stage?: boolean } = {}): LabRecordOut {
   const out: LabRecordOut = { runs: r.runs, last: r.last, result: r.result, check: r.check, recheckDue: r.check ? r.recheck.due : null, reflected: r.reflected };
-  if (r.practical?.stage) out.stage = r.practical.stage;
+  if (opts.stage && r.practical?.stage) out.stage = r.practical.stage;
   return out;
 }
 
@@ -81,7 +82,7 @@ const isCaseKey = (k: string) => k.startsWith("cb-");
 export function labHome(s: LearnState, opts: { practicals?: boolean } = {}): LabHome {
   const known = opts.practicals ? webExperimentById : experimentById;
   const records: Record<string, LabRecordOut> = {};
-  for (const [id, r] of Object.entries(s.lab)) if (!isCaseKey(id) && known(id)) records[id] = recordOut(r);
+  for (const [id, r] of Object.entries(s.lab)) if (!isCaseKey(id) && known(id)) records[id] = recordOut(r, { stage: opts.practicals });
   const out: LabHome = {
     v: 1,
     today: istToday(),
@@ -134,8 +135,11 @@ export const applyCheck = (s: LearnState, id: string, right: number, total: numb
   if (!s.lab[id]) throw new ApiFail("conflict", "Run the experiment first, then check yourself.");
   return recordLabCheck(s, id, right, total, today);
 };
+/** The two practical-only experiments pay for writing through their lab report, never through this route alone. */
+const PRACTICAL_ONLY = new Set(EXPERIMENTS_3.map((e) => e.id));
 export const applyReflect = (s: LearnState, id: string, today: string) => {
   if (!s.lab[id]) throw new ApiFail("conflict", "Run the experiment first.");
+  if (PRACTICAL_ONLY.has(id) && !((s.lab[id].practical?.report?.met ?? 0) > 0)) throw new ApiFail("conflict", "Check your lab report first.");
   return recordLabReflection(s, id, today);
 };
 /** One finished play of a case: the tier is the server's (from the stored record), the score is checked against the case's size. */

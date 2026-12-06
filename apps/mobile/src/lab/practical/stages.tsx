@@ -20,8 +20,11 @@ import type { Chart, DesignPart, DesignReveal, PracticalSpec, ReportGrade, Repor
 /** Runs one server call at a time; a press while one is running does nothing. */
 function useSend() {
   const [busy, setBusy] = React.useState<string | null>(null);
+  // Set at once on the first tap (state would only change on the next render), so a double tap sends one answer.
+  const lock = React.useRef(false);
   const run = React.useCallback(async <R,>(what: string, fn: () => Promise<R>): Promise<R | null> => {
-    if (busy) return null;
+    if (lock.current) return null;
+    lock.current = true;
     setBusy(what);
     try {
       return await fn();
@@ -29,9 +32,10 @@ function useSend() {
       saveFailed(e);
       return null;
     } finally {
+      lock.current = false;
       setBusy(null);
     }
-  }, [busy]);
+  }, []);
   return { busy, run };
 }
 
@@ -149,7 +153,13 @@ export function DesignStage({ exp, spec, run, onNext }: { exp: string; spec: Pra
   const [hypo, setHypo] = React.useState("");
   const [hypoNow, setHypoNow] = React.useState<Extract<DesignReveal, { part: "hypothesis" }> | null>(null);
   const done = run.designDone;
-  const answer = (a: DesignAnswer) => void send(a.part, () => sendDesign(exp, a)).then((r) => r && r.part === "hypothesis" && setHypoNow(r));
+  /** Parts whose first answer is on its way: a second tap on another option is ignored. */
+  const sent = React.useRef(new Set<string>());
+  const answer = (a: DesignAnswer, onFail?: () => void) =>
+    void send(a.part, () => sendDesign(exp, a)).then((r) => {
+      if (!r) return onFail?.();
+      if (r.part === "hypothesis") setHypoNow(r);
+    });
 
   const one = (part: "design" | "iv" | "dv", title: string, q: { q: string; options: string[] }) => {
     const r = done[part];
@@ -164,9 +174,10 @@ export function DesignStage({ exp, spec, run, onNext }: { exp: string; spec: Pra
           checked={!!r}
           answer={r && "answer" in r ? r.answer : undefined}
           onPick={(i) => {
-            if (r || busy) return;
+            if (r || busy || sent.current.has(part)) return;
+            sent.current.add(part);
             setPicked((p) => ({ ...p, [part]: i }));
-            answer({ part, pick: i });
+            answer({ part, pick: i }, () => sent.current.delete(part));
           }}
         />
         {r ? <RevealText r={r} /> : null}

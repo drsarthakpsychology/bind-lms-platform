@@ -286,7 +286,7 @@ export function runOut(p: Practical, rec: LabPractical): RunOut {
 
 export function practicalView(p: Practical, e: LabExperiment, s: LearnState): PracticalView {
   const rec = s.lab[p.id];
-  return { v: 1, id: p.id, spec: practicalSpec(p, e), record: rec ? recordOut(rec) : null, run: rec?.practical ? runOut(p, rec.practical) : null };
+  return { v: 1, id: p.id, spec: practicalSpec(p, e), record: rec ? recordOut(rec, { stage: true }) : null, run: rec?.practical ? runOut(p, rec.practical) : null };
 }
 
 /* ------------------------------------------------------------------ */
@@ -303,6 +303,8 @@ const withMarks = (prac: LabPractical, marks: LabMarks): LabMarks => ({ ...(prac
 
 /** A finished run: the summary worked out here from the trials, recorded and (unless it is sample data) paid as on the website. */
 export function applyPracticalRun(s: LearnState, p: Practical, run: CleanRun, today: string): LearnState {
+  // The same run sent again (a retry after a lost answer): nothing changes, later stages are kept.
+  if (s.lab[p.id]?.practical?.runId === run.id) return s;
   const ran = recordLabRun(s, p.id, p.headline(run.summary), today, { paid: run.mode !== "sample" });
   return recordLabPractical(ran, p.id, { ...run.summary, variant: run.variant ?? undefined, input: run.input, device: run.device, runId: run.id, stage: 1 });
 }
@@ -427,5 +429,5 @@ export async function writePractical<X>(p: Practical, change: (s: LearnState, to
   if (!r.ok) throw new ApiFail(r.retry === false ? "too_large" : "server_error", r.retry === false ? undefined : "Couldn't save. Try again.");
   const stored = (await myLearnState()).lab[p.id] ?? state.lab[p.id];
   if (!stored?.practical) throw new ApiFail("server_error", "Couldn't save. Try again.");
-  return { run: runOut(p, stored.practical), record: recordOut(stored), extra };
+  return { run: runOut(p, stored.practical), record: recordOut(stored, { stage: true }), extra };
 }

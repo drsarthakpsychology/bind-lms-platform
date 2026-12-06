@@ -1,7 +1,9 @@
 import { router } from "expo-router";
 import { Check } from "lucide-react-native";
 import * as React from "react";
-import { ScrollView, View } from "react-native";
+import { Alert, ScrollView, View } from "react-native";
+
+import { ApiFailure } from "@/api/errors";
 
 import { Button, Label, RowsSkeleton, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
@@ -12,7 +14,7 @@ import { recordCheck } from "../progress";
 import { QuestionRun } from "../run";
 import { Page } from "../shell";
 import type { LabExperiment } from "../types";
-import { heldRun, holdRun, saveFailed, sendRun, usePractical } from "./api";
+import { dropRun, heldRun, holdRun, saveFailed, sendRun, usePractical } from "./api";
 import { capRows, newRunId } from "./engine";
 import { AdjustTask, ParticipantIntro, RecallTask, TimedTrials } from "./participant";
 import { ClassStage, DataStage, DesignStage, ReportStage, StatsStage } from "./stages";
@@ -72,6 +74,9 @@ function StageRow({ spec, current, reached, onGo }: { spec: PracticalSpec; curre
   );
 }
 
+/** Answers that will not change on a retry: the run can only be discarded. */
+const REFUSED = new Set([400, 404, 413, 422]);
+
 type Live = { mode: RunMode; variant: string | null; seed: number };
 
 export function PracticalScreen({ exp }: { exp: LabExperiment }) {
@@ -82,7 +87,8 @@ export function PracticalScreen({ exp }: { exp: LabExperiment }) {
   const [stage, setStage] = React.useState<StageId | null>(null);
   const [live, setLive] = React.useState<Live | null>(null);
   const [saving, setSaving] = React.useState<DoneRun | null>(null);
-  const [failed, setFailed] = React.useState(false);
+  /** retry: the connection failed, try again. final: the server refused this run for good, so it can be discarded. */
+  const [failed, setFailed] = React.useState<false | "retry" | "final">(false);
   const [checking, setChecking] = React.useState(false);
   const [reading, setReading] = React.useState(false);
 
@@ -92,7 +98,7 @@ export function PracticalScreen({ exp }: { exp: LabExperiment }) {
     void heldRun(exp.id).then((r) => {
       if (alive && r) {
         setSaving(r);
-        setFailed(true);
+        setFailed("retry");
       }
     });
     return () => {
@@ -115,7 +121,7 @@ export function PracticalScreen({ exp }: { exp: LabExperiment }) {
         setStage("design");
       } catch (e) {
         saveFailed(e);
-        setFailed(true);
+        setFailed(e instanceof ApiFailure && REFUSED.has(e.status) ? "final" : "retry");
       }
     },
     [exp.id],
@@ -151,8 +157,44 @@ export function PracticalScreen({ exp }: { exp: LabExperiment }) {
 
   if (saving)
     return (
-      <Page testID="lab-practical-saving" home="/lab" title={exp.title} area="practise" footer={failed ? <Button label="Try again" testID="lab-p-retry" needsServer onPress={() => void save(saving)} /> : undefined}>
-        {failed ? (
+      <Page testID="lab-practical-saving" home="/lab" title={exp.title} area="practise" footer={
+          failed ? (
+            <>
+              <Button label="Try again" testID="lab-p-retry" needsServer onPress={() => void save(saving)} />
+              {failed === "final" ? (
+                <Button
+                  kind="danger"
+                  label="Discard this run"
+                  testID="lab-p-discard"
+                  onPress={() =>
+                    Alert.alert("Discard this run?", "The server could not take it. It will be removed from this phone.", [
+                      { text: "Keep it", style: "cancel" },
+                      {
+                        text: "Discard",
+                        style: "destructive",
+                        onPress: () => {
+                          void dropRun(exp.id);
+                          setSaving(null);
+                          setFailed(false);
+                          setLive(null);
+                        },
+                      },
+                    ])
+                  }
+                />
+              ) : null}
+            </>
+          ) : undefined
+        }
+      >
+        {failed === "final" ? (
+          <View style={{ gap: space[2] }}>
+            <T v="h2" accessibilityRole="header">
+              This run could not be saved
+            </T>
+            <T>The server did not accept it. You can try once more, or discard it and run the task again.</T>
+          </View>
+        ) : failed ? (
           <View style={{ gap: space[2] }}>
             <T v="h2" accessibilityRole="header">
               Your run is kept on this phone

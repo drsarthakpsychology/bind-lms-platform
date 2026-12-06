@@ -53,6 +53,11 @@ export async function heldRun(exp: string): Promise<DoneRun | null> {
   }
 }
 
+/** A run the server refused for good, removed from the phone at the student's choice. */
+export async function dropRun(exp: string): Promise<void> {
+  await prefs.remove(PENDING(exp)).catch(() => undefined);
+}
+
 export async function sendRun(exp: string, run: DoneRun): Promise<RunOut> {
   const r = await api.post<{ v: 1; run: RunOut; record: LabRecordLite }>(`/lab/${seg(exp)}/practical/run`, { run });
   await prefs.remove(PENDING(exp)).catch(() => undefined);
