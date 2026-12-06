@@ -236,7 +236,7 @@ export const IDEAL_B: Record<string, IdealSrc> = {
       ["complaint.1", "Harm images she is horrified by are intrusive, not intent."],
       ["family", "Her mother and aunt had illness after childbirth."],
       ["past", "Ask about highs; postnatal illness can be bipolar."],
-      ["social", "Night feeds alone and her mother-in-law's words keep it going."],
+      ["social", "A husband on night shifts and a mother-in-law who wanted a boy keep it going."],
     ],
     mse: [
       ["mood", "Her own words for her mood after the birth."],
