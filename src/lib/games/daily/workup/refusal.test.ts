@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CASES } from "../cases";
 import { applyW, startW, type WAction, type WorkupCase, type WProgress } from "./engine";
 import { costOf, testBudget } from "./investigate";
-import { NO_COLL_TIME, NO_MONEY, NO_PICKS, NO_TIME, NOT_NOW, refusalW } from "./refusal";
+import { DONE_ALREADY, NO_COLL_TIME, NO_MONEY, NO_PICKS, NO_TIME, NOT_NOW, refusalW } from "./refusal";
 
 const ALL = CASES.filter((c): c is WorkupCase => !!c.workup);
 const run = (c: WorkupCase, moves: WAction[], from: WProgress = startW()) => moves.reduce((p, a) => applyW(c, p, a), from);
@@ -53,5 +53,19 @@ describe("why a work-up move was refused", () => {
     }
     expect(refusalW(c, startW(), { t: "w", k: "plan", ids: [] })).toBe(NOT_NOW);
     expect(refusalW(c, startW(), { t: "hint" })).toBe(NOT_NOW);
+  });
+
+  it("a repeated exam or a repeated test says it was already done", () => {
+    const c = ALL[0];
+    const exam: WAction = { t: "w", k: "exam", id: "mood" };
+    const atExam = run(c, [{ t: "w", k: "next" }, { t: "w", k: "next" }, exam]);
+    expect(atExam.stage).toBe(2);
+    expect(applyW(c, atExam, exam)).toBe(atExam);
+    expect(refusalW(c, atExam, exam)).toBe(DONE_ALREADY);
+    const p0 = run(c, toTests(c, false));
+    const t: WAction = { t: "w", k: "test", id: c.workup.tests[0].id };
+    const p = applyW(c, p0, t);
+    expect(applyW(c, p, t)).toBe(p);
+    expect(refusalW(c, p, t)).toBe(DONE_ALREADY);
   });
 });
