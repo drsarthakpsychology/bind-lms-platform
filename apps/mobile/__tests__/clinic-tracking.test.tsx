@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
@@ -49,6 +49,28 @@ describe("reading the server's tracking", () => {
 });
 
 describe("the session screen", () => {
+  it("Start tracking, then Show code and Stop check-in; a second tap does nothing", async () => {
+    const c = classToday();
+    params.mockReturnValue({ id: c.id });
+    const track = jest.spyOn(adminClinicCalls, "track");
+    try {
+      await render(<AdminSessionScreen />);
+      await wf(() => expect(screen.getByTestId("tracking-start")).toBeTruthy());
+      expect(screen.queryByTestId("session-code")).toBeTruthy(); // the mock takes scans all day
+      const start = screen.getByTestId("tracking-start");
+      // Two taps in the same moment, in one act.
+      await act(async () => {
+        void fireEvent.press(start);
+        void fireEvent.press(start);
+      });
+      await wf(() => expect(screen.getByTestId("tracking-stop")).toBeTruthy());
+      expect(track).toHaveBeenCalledTimes(1);
+      expect(clinicMock.state().tracking?.[c.id]?.startedAt).toBeTruthy();
+    } finally {
+      track.mockRestore();
+    }
+  });
+
   it("Mark everyone on time: everyone expected is checked in, on time", async () => {
     const c = classToday();
     params.mockReturnValue({ id: c.id });
@@ -91,22 +113,5 @@ describe("attendance by session", () => {
     expect(screen.getAllByText("Psychopathology").length).toBeGreaterThan(0);
     await fireEvent.changeText(screen.getByTestId("sessions-search"), "no session has this name");
     await wf(() => expect(screen.getByText("No sessions match.")).toBeTruthy());
-  });
-});
-
-// Last in the file: after the double tap, a later render in the same file came out empty in the test
-// renderer (the screen itself is fine), so nothing follows it here.
-describe("Start tracking on the session screen", () => {
-  it("Start tracking, then Show code and Stop check-in; a second tap does nothing", async () => {
-    const c = classToday();
-    params.mockReturnValue({ id: c.id });
-    await render(<AdminSessionScreen />);
-    await wf(() => expect(screen.getByTestId("tracking-start")).toBeTruthy());
-    expect(screen.queryByTestId("session-code")).toBeTruthy(); // the mock takes scans all day
-    const start = screen.getByTestId("tracking-start");
-    // Two taps in the same moment.
-    await Promise.all([fireEvent.press(start), fireEvent.press(start)]);
-    await wf(() => expect(screen.getByTestId("tracking-stop")).toBeTruthy());
-    expect(clinicMock.state().tracking?.[c.id]?.startedAt).toBeTruthy();
   });
 });
