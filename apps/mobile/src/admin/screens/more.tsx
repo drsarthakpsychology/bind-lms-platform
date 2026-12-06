@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { go } from "@/api/prefetch";
-import { router } from "expo-router";
+import { go, pushOnce } from "@/api/prefetch";
+
 import { Award, BellRing, CircleHelp, ShieldCheck, ClipboardList, FileCheck, Flag, FlaskConical, Gauge, GraduationCap, KeyRound, LogOut, MailWarning, Megaphone, MessageCircleQuestion, Radar, Settings, ToggleRight, Trophy, UserX, Users } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -57,42 +57,42 @@ export function AdminMoreScreen() {
       </Panel>
       <Group title="Messages and queues">
         <Panel rows>
-          <Row title="Announcements" meta="Send a notice, and see who opened it" icon={<IconDot icon={Megaphone} />} onPress={() => router.push("/admin/messages")} testID="more-messages" />
-          <Row title="Doubts and concerns" meta="Questions and private worries students sent" icon={<IconDot icon={MessageCircleQuestion} />} trailing={n(waiting.data?.items.filter(isWaiting).length)} onPress={() => router.push("/admin/doubts")} testID="more-doubts" />
-          <Row title="Wall reports" meta="Posts students reported on the class wall" icon={<IconDot icon={Flag} />} trailing={n(wall.data?.length)} onPress={() => router.push("/admin/wall-reports")} testID="more-wall" />
-          <Row title="Failed emails" meta="Emails that did not arrive, and why" icon={<IconDot icon={MailWarning} />} trailing={n(failed.data?.items.length)} onPress={() => router.push("/admin/failed-emails")} testID="more-failed" />
-          <Row title="Assignments to mark" meta="Work students handed in" icon={<IconDot icon={FileCheck} />} trailing={n(toGrade.data?.pending)} onPress={() => router.push("/admin/review")} testID="more-review" />
+          <Row title="Announcements" meta="Send a notice, and see who opened it" icon={<IconDot icon={Megaphone} />} onPress={() => pushOnce("/admin/messages")} testID="more-messages" />
+          <Row title="Doubts and concerns" meta="Questions and private worries students sent" icon={<IconDot icon={MessageCircleQuestion} />} trailing={n(waiting.data?.items.filter(isWaiting).length)} onPress={() => pushOnce("/admin/doubts")} testID="more-doubts" />
+          <Row title="Wall reports" meta="Posts students reported on the class wall" icon={<IconDot icon={Flag} />} trailing={n(wall.data?.length)} onPress={() => pushOnce("/admin/wall-reports")} testID="more-wall" />
+          <Row title="Failed emails" meta="Emails that did not arrive, and why" icon={<IconDot icon={MailWarning} />} trailing={n(failed.data?.items.length)} onPress={() => pushOnce("/admin/failed-emails")} testID="more-failed" />
+          <Row title="Assignments to mark" meta="Work students handed in" icon={<IconDot icon={FileCheck} />} trailing={n(toGrade.data?.pending)} onPress={() => pushOnce("/admin/review")} testID="more-review" />
         </Panel>
       </Group>
       <Group title="Records">
         <Panel rows>
-          <Row title="Cohorts" icon={<IconDot icon={Users} />} onPress={() => router.push("/admin/cohorts")} testID="more-cohorts" />
-          <Row title="Enquiries" meta="People who asked about joining, and who to contact next" icon={<IconDot icon={Radar} />} onPress={() => router.push("/admin/people")} testID="more-people" />
-          <Row title="Forms" meta="Answers, and email who answered" icon={<IconDot icon={ClipboardList} />} onPress={() => router.push("/admin/forms")} testID="more-forms" />
-          <Row title="Certificates" meta="Give certificates and badges, and see the ones given" icon={<IconDot icon={Award} />} onPress={() => router.push("/admin/certificates")} testID="more-certificates" />
-          <Row title="Leaderboard" meta="Student points, by cohort" icon={<IconDot icon={Trophy} />} onPress={() => router.push("/admin/leaderboard")} testID="more-leaderboards" />
+          <Row title="Cohorts" icon={<IconDot icon={Users} />} onPress={() => pushOnce("/admin/cohorts")} testID="more-cohorts" />
+          <Row title="Enquiries" meta="People who asked about joining, and who to contact next" icon={<IconDot icon={Radar} />} onPress={() => pushOnce("/admin/people")} testID="more-people" />
+          <Row title="Forms" meta="Answers, and email who answered" icon={<IconDot icon={ClipboardList} />} onPress={() => pushOnce("/admin/forms")} testID="more-forms" />
+          <Row title="Certificates" meta="Give certificates and badges, and see the ones given" icon={<IconDot icon={Award} />} onPress={() => pushOnce("/admin/certificates")} testID="more-certificates" />
+          <Row title="Leaderboard" meta="Student points, by cohort" icon={<IconDot icon={Trophy} />} onPress={() => pushOnce("/admin/leaderboard")} testID="more-leaderboards" />
         </Panel>
       </Group>
       <Group title="People" testID="more-people-tools">
         <Panel rows>
-          {canWrite ? <Row title="Admins" meta="Who can use the admin side, and what they may change" icon={<IconDot icon={ShieldCheck} />} onPress={() => router.push("/admin/admins")} testID="more-admins" /> : null}
-          <Row title="Add students" meta="Give new students an account and a cohort" icon={<IconDot icon={Users} />} onPress={() => router.push("/admin/students/new")} testID="more-add-students" />
-          <Row title="Remove people" meta="Take someone off VIBHA, or bring them back" icon={<IconDot icon={UserX} />} onPress={() => router.push("/admin/remove")} testID="more-remove" />
+          {canWrite ? <Row title="Admins" meta="Who can use the admin side, and what they may change" icon={<IconDot icon={ShieldCheck} />} onPress={() => pushOnce("/admin/admins")} testID="more-admins" /> : null}
+          <Row title="Add students" meta="Give new students an account and a cohort" icon={<IconDot icon={Users} />} onPress={() => pushOnce("/admin/students/new")} testID="more-add-students" />
+          <Row title="Remove people" meta="Take someone off VIBHA, or bring them back" icon={<IconDot icon={UserX} />} onPress={() => pushOnce("/admin/remove")} testID="more-remove" />
         </Panel>
       </Group>
       <Group title="Controls">
         <Panel rows>
-          <Row title="Features for students" meta="Choose what students can see and open" icon={<IconDot icon={ToggleRight} />} trailing={open === null ? undefined : `${open} open`} onPress={() => router.push("/admin/switches")} testID="more-switches" />
-          <Row title="Access for many" meta="Open or close parts of VIBHA for a whole cohort" icon={<IconDot icon={KeyRound} />} onPress={() => router.push("/admin/access")} testID="more-access" />
-          <Row title="Test mode" meta="Try the student side safely, as a hidden test student" icon={<IconDot icon={FlaskConical} />} trailing={test ? "On" : "Off"} onPress={() => router.push("/admin/test-mode")} testID="more-test-mode" />
-          <Row title="System" meta="Keys for outside helpers, and how full storage is" icon={<IconDot icon={Gauge} />} onPress={() => router.push("/admin/system")} testID="more-system" />
+          <Row title="Features for students" meta="Choose what students can see and open" icon={<IconDot icon={ToggleRight} />} trailing={open === null ? undefined : `${open} open`} onPress={() => pushOnce("/admin/switches")} testID="more-switches" />
+          <Row title="Access for many" meta="Open or close parts of VIBHA for a whole cohort" icon={<IconDot icon={KeyRound} />} onPress={() => pushOnce("/admin/access")} testID="more-access" />
+          <Row title="Test mode" meta="Try the student side safely, as a hidden test student" icon={<IconDot icon={FlaskConical} />} trailing={test ? "On" : "Off"} onPress={() => pushOnce("/admin/test-mode")} testID="more-test-mode" />
+          <Row title="System" meta="Keys for outside helpers, and how full storage is" icon={<IconDot icon={Gauge} />} onPress={() => pushOnce("/admin/system")} testID="more-system" />
         </Panel>
       </Group>
       <Group title="This phone">
         <Panel rows>
-          <Row title="Admin alerts" meta="New doubts and enquiries, as notifications" icon={<IconDot icon={BellRing} />} onPress={() => router.push("/admin/alerts")} testID="more-alerts" />
-          <Row title="Settings" icon={<IconDot icon={Settings} />} onPress={() => router.push("/settings")} testID="more-settings" />
-          <Row title="Help" icon={<IconDot icon={CircleHelp} />} onPress={() => router.push("/help")} />
+          <Row title="Admin alerts" meta="New doubts and enquiries, as notifications" icon={<IconDot icon={BellRing} />} onPress={() => pushOnce("/admin/alerts")} testID="more-alerts" />
+          <Row title="Settings" icon={<IconDot icon={Settings} />} onPress={() => pushOnce("/settings")} testID="more-settings" />
+          <Row title="Help" icon={<IconDot icon={CircleHelp} />} onPress={() => pushOnce("/help")} />
         </Panel>
       </Group>
       <Group title="Account">

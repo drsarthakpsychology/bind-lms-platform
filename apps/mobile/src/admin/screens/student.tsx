@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { config } from "@/lib/config";
 import { openLink } from "@/lib/open";
 import { Bell, CheckCircle2, Circle, Mail, MessageSquare, Reply } from "lucide-react-native";
@@ -71,7 +72,7 @@ function Overview({ r, d }: { r: AdminStudentRow; d: StudentDetail | null }) {
         {doubts.data?.items.length ? (
           <RowList>
             {doubts.data.items.map((x) => (
-              <Row key={x.id} title={x.title} meta={`${x.kind === "complaint" ? "Private concern · " : ""}${ago(x.createdAt)}`} trailing={<Status tone={x.status === "solved" ? "ok" : x.replies ? "quiet" : "warn"}>{x.status === "solved" ? "Solved" : x.replies ? "Open" : "No answer yet"}</Status>} onPress={() => router.push(`/admin/doubt/${x.id}`)} />
+              <Row key={x.id} title={x.title} meta={`${x.kind === "complaint" ? "Private concern · " : ""}${ago(x.createdAt)}`} trailing={<Status tone={x.status === "solved" ? "ok" : x.replies ? "quiet" : "warn"}>{x.status === "solved" ? "Solved" : x.replies ? "Open" : "No answer yet"}</Status>} onPress={() => pushOnce(`/admin/doubt/${x.id}`)} />
             ))}
           </RowList>
         ) : (
@@ -189,13 +190,13 @@ function Credentials({ r }: { r: AdminStudentRow }) {
   const q = useStudentCredentials(r.id);
   const { canWrite } = useAdminRole();
   return (
-    <Block title="Credentials" count={q.data?.items.length || undefined} action={canWrite ? { label: "Issue one", onPress: () => router.push(`/admin/certificates/new?to=${r.id}`), testID: "issue-for-student" } : undefined}>
+    <Block title="Credentials" count={q.data?.items.length || undefined} action={canWrite ? { label: "Issue one", onPress: () => pushOnce(`/admin/certificates/new?to=${r.id}`), testID: "issue-for-student" } : undefined}>
       <Loaded q={q} soon what="credentials">
         {(d) =>
           d.items.length ? (
             <RowList>
               {d.items.map((x) => (
-                <CertLine key={x.credentialId} x={x} onPress={() => router.push(`/admin/certificates?open=${x.credentialId}`)} />
+                <CertLine key={x.credentialId} x={x} onPress={() => pushOnce(`/admin/certificates?open=${x.credentialId}`)} />
               ))}
             </RowList>
           ) : (

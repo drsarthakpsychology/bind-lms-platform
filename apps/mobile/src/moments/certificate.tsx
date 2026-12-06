@@ -1,5 +1,6 @@
-import { router } from "expo-router";
+
 import * as React from "react";
+import { pushOnce } from "@/api/prefetch";
 import { Pressable, useWindowDimensions, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -166,7 +167,7 @@ export function CertificateMoment({ cert, onClose, onShare }: { cert: Credential
         <Animated.View style={[{ width: cardW, gap: space[2], paddingTop: space[3] }, afterStyle]} pointerEvents={still || landed ? "auto" : "none"}>
           <Button
             label="View certificate"
-            onPress={() => leave(() => router.push(`/certificate/${encodeURIComponent(cert.credentialId)}`))}
+            onPress={() => leave(() => pushOnce(`/certificate/${encodeURIComponent(cert.credentialId)}`))}
             testID="moment-cert-view"
           />
           <View style={{ flexDirection: "row", justifyContent: "space-between" }}>

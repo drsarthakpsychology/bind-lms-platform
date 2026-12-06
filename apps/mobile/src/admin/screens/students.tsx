@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { router, useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
+import { useLocalSearchParams } from "expo-router";
 import { ChevronRight, KeyRound, ListFilter, Lock, MessageSquare, Share2, SlidersHorizontal, Unlock, UserPlus, X } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, Share, View } from "react-native";
@@ -204,7 +205,7 @@ export function AdminStudentsScreen() {
           <SmallButton label="Send login link" icon={<KeyRound {...icon} />} busy={busy === "links"} onPress={() => void bulk("links")} testID="bulk-links" />
           <SmallButton label="Pause" icon={<Lock {...icon} />} onPress={() => setConfirmLock(true)} testID="bulk-lock" />
           <SmallButton label="Resume" icon={<Unlock {...icon} />} busy={busy === "unlock"} onPress={() => void bulk("unlock")} testID="bulk-unlock" />
-          <SmallButton label="Access" icon={<SlidersHorizontal {...icon} />} onPress={() => router.push(`/admin/access?ids=${pickedRows.map((r) => r.id).join(",")}`)} testID="bulk-access" />
+          <SmallButton label="Access" icon={<SlidersHorizontal {...icon} />} onPress={() => pushOnce(`/admin/access?ids=${pickedRows.map((r) => r.id).join(",")}`)} testID="bulk-access" />
           <SmallButton label="Message" icon={<MessageSquare {...icon} />} onPress={() => openCompose({ to: pickedRows.map((r) => r.id) })} testID="bulk-message" />
         </View>
       </Locked>
@@ -213,7 +214,7 @@ export function AdminStudentsScreen() {
   ) : undefined;
 
   return (
-    <Screen tab title="People" lead={q.data ? `${shown.length} of ${rows.length} students` : undefined} right={<><BarAction label="Access for many students" icon={SlidersHorizontal} onPress={() => router.push("/admin/access")} testID="students-access" /><BarAction label="Add a student" icon={UserPlus} onPress={() => router.push("/admin/students/new")} testID="students-add" /></>} testID="admin-students" gap={space[4]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={bar}>
+    <Screen tab title="People" lead={q.data ? `${shown.length} of ${rows.length} students` : undefined} right={<><BarAction label="Access for many students" icon={SlidersHorizontal} onPress={() => pushOnce("/admin/access")} testID="students-access" /><BarAction label="Add a student" icon={UserPlus} onPress={() => pushOnce("/admin/students/new")} testID="students-add" /></>} testID="admin-students" gap={space[4]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={bar}>
       <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
         <SearchBox value={f.search} onChange={(search) => setF((x) => ({ ...x, search }))} placeholder="Name, email, roll, mobile" label="Search students" testID="students-search" />
         <Pressable

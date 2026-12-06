@@ -12,6 +12,7 @@
  * EmptyState, LoadError, Loaded   the plain ones (no sticker)
  */
 import type { UseQueryResult } from "@tanstack/react-query";
+import { pushOnce } from "@/api/prefetch";
 import { router, Stack } from "expo-router";
 import { ArrowLeft, Bell, FlaskConical, Inbox, Lock, Search } from "lucide-react-native";
 import * as React from "react";
@@ -91,10 +92,10 @@ function Bar({ title, lead, tab, back, right }: { title?: string; lead?: string;
         {right}
         {tab ? (
           <>
-            <BarButton label="Search students, people and cohorts" onPress={() => router.push("/admin/search")} testID="top-search">
+            <BarButton label="Search students, people and cohorts" onPress={() => pushOnce("/admin/search")} testID="top-search">
               <Search size={20} color={c.ink} />
             </BarButton>
-            <BarButton label={unread ? `Notifications, ${unread} unread` : "Notifications"} onPress={() => router.push("/notifications")} dot={unread > 0} testID="top-bell">
+            <BarButton label={unread ? `Notifications, ${unread} unread` : "Notifications"} onPress={() => pushOnce("/notifications")} dot={unread > 0} testID="top-bell">
               <Bell size={20} color={c.ink} />
             </BarButton>
           </>
@@ -114,7 +115,7 @@ function Strips() {
   return (
     <View style={{ paddingHorizontal: layout.gutter, paddingTop: space[2], gap: space[2] }}>
       {test ? (
-        <Press testID="test-strip" accessibilityRole="button" accessibilityLabel="Test mode is on. Nothing you send reaches real students. Open test mode" onPress={() => router.push("/admin/test-mode")} innerStyle={{ flexDirection: "row", alignItems: "center", gap: space[2], borderRadius: 12, paddingHorizontal: space[3], minHeight: 36, backgroundColor: c.warnBg }}>
+        <Press testID="test-strip" accessibilityRole="button" accessibilityLabel="Test mode is on. Nothing you send reaches real students. Open test mode" onPress={() => pushOnce("/admin/test-mode")} innerStyle={{ flexDirection: "row", alignItems: "center", gap: space[2], borderRadius: 12, paddingHorizontal: space[3], minHeight: 36, backgroundColor: c.warnBg }}>
           <FlaskConical size={16} color={c.warnFg} />
           <T v="caption" style={{ color: c.warnFg, flex: 1 }}>
             Test mode is on. Nothing you send reaches real students.

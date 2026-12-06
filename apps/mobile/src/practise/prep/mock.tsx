@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { ArrowLeft, ArrowRight, Check, Clock, Flag, Grid3x3, History, Send, TriangleAlert, X as XMark } from "lucide-react-native";
 import * as React from "react";
 import { AppState, Pressable, View } from "react-native";
@@ -99,7 +100,7 @@ export function MocksScreen() {
             </T>
             <T v="h2">{full.title}</T>
             <Facts spec={full} />
-            <Button label="Open" icon={<ArrowRight size={18} color={c.onPrimary} />} onPress={() => router.push(`/prep/mock/${enc(full.id)}`)} testID={`mock-open-${full.id}`} />
+            <Button label="Open" icon={<ArrowRight size={18} color={c.onPrimary} />} onPress={() => pushOnce(`/prep/mock/${enc(full.id)}`)} testID={`mock-open-${full.id}`} />
           </View>
           {parts.length ? (
             <Section title="Shorter sectional tests">
@@ -108,7 +109,7 @@ export function MocksScreen() {
               </T>
               <RowList>
                 {parts.map((s) => (
-                  <Row key={s.id} testID={`mock-open-${s.id}`} title={s.title} meta={`${s.minutes} minutes`} icon={<Clock size={20} color={c.muted} />} onPress={() => router.push(`/prep/mock/${enc(s.id)}`)} />
+                  <Row key={s.id} testID={`mock-open-${s.id}`} title={s.title} meta={`${s.minutes} minutes`} icon={<Clock size={20} color={c.muted} />} onPress={() => pushOnce(`/prep/mock/${enc(s.id)}`)} />
                 ))}
               </RowList>
             </Section>
@@ -128,7 +129,7 @@ export function MocksScreen() {
                         {`${h.score ?? 0}/${h.max ?? 0}`}
                       </T>
                     }
-                    onPress={() => router.push(`/prep/mock/result/${enc(h.id)}`)}
+                    onPress={() => pushOnce(`/prep/mock/result/${enc(h.id)}`)}
                   />
                 ))}
               </RowList>
@@ -621,7 +622,7 @@ export function MockResultBody({ r, fresh }: { r: MockResult; fresh?: boolean })
         <Section title="By subject">
           <RowList>
             {r.subjects.map((s) => (
-              <Row key={s.subject} title={s.title} meta={`${s.right} right · ${s.wrong} wrong · ${s.blank} blank`} trailing={<T v="small" num>{`${s.score}/${s.max}`}</T>} onPress={s.learnHref ? () => router.push(pathFromLink(s.learnHref) as never) : undefined} testID={`mock-subject-${s.subject}`} />
+              <Row key={s.subject} title={s.title} meta={`${s.right} right · ${s.wrong} wrong · ${s.blank} blank`} trailing={<T v="small" num>{`${s.score}/${s.max}`}</T>} onPress={s.learnHref ? () => pushOnce(pathFromLink(s.learnHref) as never) : undefined} testID={`mock-subject-${s.subject}`} />
             ))}
           </RowList>
         </Section>
@@ -710,7 +711,7 @@ function ReviewQuestion({ row }: { row: MockReviewRow }) {
         </T>
         <Rich text={row.explanation} v="reading" />
       </View>
-      {row.learnHref ? <Button kind="text" label="Learn this" onPress={() => router.push(pathFromLink(row.learnHref) as never)} /> : null}
+      {row.learnHref ? <Button kind="text" label="Learn this" onPress={() => pushOnce(pathFromLink(row.learnHref) as never)} /> : null}
     </View>
   );
 }

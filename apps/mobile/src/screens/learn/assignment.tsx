@@ -1,4 +1,5 @@
 import { Stack, router, useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { CirclePlay } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -64,7 +65,7 @@ export function AssignmentScreen() {
               <Enter i={2}>
                 <Group>
                   <Label>From this lecture</Label>
-                  <Tile testID="assignment-lecture" icon={CirclePlay} title={d.title} meta={`${d.number ? `Lecture ${d.number} · ` : ""}Week ${d.week}`} grow={() => router.push(`/lecture/${encodeURIComponent(d.id)}`)} />
+                  <Tile testID="assignment-lecture" icon={CirclePlay} title={d.title} meta={`${d.number ? `Lecture ${d.number} · ` : ""}Week ${d.week}`} grow={() => pushOnce(`/lecture/${encodeURIComponent(d.id)}`)} />
                 </Group>
               </Enter>
             </>

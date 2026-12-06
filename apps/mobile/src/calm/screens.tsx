@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { ArrowRight, Check, Hand, Phone, Shuffle, StretchVertical, Wind } from "lucide-react-native";
 import * as React from "react";
 import { useWindowDimensions, View } from "react-native";
@@ -35,7 +36,7 @@ export function CalmHomeScreen() {
   return (
     <Page testID="calm-home" home="/home" title="Calm" lead="Short exercises for a hard moment. Nothing is saved." area="me">
       <Enter i={0}>
-        <Stone testID="calm-breathing-card" accessibilityLabel={`${first.title}. ${first.minutes}`} grow={() => router.push("/calm/breathing")} pad={space[5]}>
+        <Stone testID="calm-breathing-card" accessibilityLabel={`${first.title}. ${first.minutes}`} grow={() => pushOnce("/calm/breathing")} pad={space[5]}>
           <View style={{ flexDirection: big ? "column" : "row", alignItems: big ? "flex-start" : "center", gap: space[4] }}>
             <View style={[{ width: 76, height: 76, backgroundColor: c.lime, alignItems: "center", justifyContent: "center" }, pebbleShape(2), { borderTopLeftRadius: 36, borderTopRightRadius: 41, borderBottomRightRadius: 35, borderBottomLeftRadius: 40 }]}>
               <Wind size={28} color={c.onLime} strokeWidth={1.9} />

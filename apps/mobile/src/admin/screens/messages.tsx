@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { openLink } from "@/lib/open";
 import { PenLine } from "lucide-react-native";
 import * as React from "react";
@@ -16,7 +17,7 @@ import { useAdminRole, VIEW_ONLY_LINE } from "../role";
 
 export function InboxLine({ i }: { i: InboxItem }) {
   const tag = i.kind === "enquiry" ? "Enquiry" : i.kind === "concern" ? "Concern" : i.kind === "doubt" ? "Doubt" : null;
-  return <Row testID={`inbox-${i.id}`} unread={i.unread} title={i.from} meta={[i.subject, i.preview].filter(Boolean).join(" · ")} trailing={tag ? <Tag tone={i.kind === "concern" ? "alert" : undefined}>{tag}</Tag> : ago(i.at)} onPress={() => router.push((i.href ?? `/admin/thread/${i.id}`) as never)} />;
+  return <Row testID={`inbox-${i.id}`} unread={i.unread} title={i.from} meta={[i.subject, i.preview].filter(Boolean).join(" · ")} trailing={tag ? <Tag tone={i.kind === "concern" ? "alert" : undefined}>{tag}</Tag> : ago(i.at)} onPress={() => pushOnce((i.href ?? `/admin/thread/${i.id}`) as never)} />;
 }
 
 function InboxList() {
@@ -117,7 +118,7 @@ export function AdminThreadScreen() {
               </T>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2], paddingTop: space[1] }}>
                 {t.studentId ? <SmallButton label="Open student" onPress={() => openStudent(t.studentId!)} /> : null}
-                {t.email ? <SmallButton label="Open in People" onPress={() => router.push(`/admin/person/${encodeURIComponent(t.email)}`)} /> : null}
+                {t.email ? <SmallButton label="Open in People" onPress={() => pushOnce(`/admin/person/${encodeURIComponent(t.email)}`)} /> : null}
                 {t.phone ? <SmallButton label="WhatsApp" onPress={() => void openLink(whatsapp(t.phone!))} /> : null}
               </View>
             </View>

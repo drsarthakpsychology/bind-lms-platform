@@ -1,5 +1,6 @@
-import { router } from "expo-router";
+
 import * as React from "react";
+import { pushOnce } from "@/api/prefetch";
 import { useQueries } from "@tanstack/react-query";
 
 import { Chips, QuietEmpty, Row, RowList, RowsSkeleton, Screen, Section } from "@/ds";
@@ -39,7 +40,7 @@ export function CaseLibrary() {
   });
   const shown = rows.filter((r) => filter === "all" || r.mark === filter);
   const carry = rows.filter((r) => r.mark === "started");
-  const open = (toolHref: string, id: string) => router.push(`${toolHref}?item=${encodeURIComponent(id)}`);
+  const open = (toolHref: string, id: string) => pushOnce(`${toolHref}?item=${encodeURIComponent(id)}`);
   return (
     <Screen testID="case-library" title="All cases">
       <Chips

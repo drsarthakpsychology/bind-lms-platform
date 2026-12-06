@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+
 import { ArrowRight, BookOpen, CalendarOff, Check, ChevronRight, Circle, Dumbbell, Flame, NotebookText, Pill, Play, QrCode, Stethoscope } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
@@ -6,7 +6,7 @@ import { useReducedMotion } from "react-native-reanimated";
 
 import { outbox } from "@/api/outbox";
 import { TodayBlock } from "@/clinic/today";
-import { go } from "@/api/prefetch";
+import { go, pushOnce } from "@/api/prefetch";
 import { useHome, useMe, type HomeData } from "@/api/queries";
 import { useClinicToday } from "@/clinic/api";
 import { opdLine, sessionMeta, sessionTitle } from "@/clinic/logic";
@@ -288,7 +288,7 @@ function KeepGoing({ data }: { data: HomeData }) {
   const title = allDone ? "Nothing left to do today" : step?.title || "Carry on";
   const meta = allDone ? "Revise a weak topic or try a case." : [!welcomeBack && step?.kind === "lecture" ? "Start your first lecture" : step?.eyebrow, step?.meta].filter(Boolean).join(" · ");
   const pct = !allDone && progress ? progress.pct : allDone ? 100 : 0;
-  const open = () => (step && !allDone ? openTarget(step.target) : router.push("/practise"));
+  const open = () => (step && !allDone ? openTarget(step.target) : pushOnce("/practise"));
   return (
     <View style={{ gap: space[2] }}>
       <Label>{allDone ? "All caught up" : "Keep going"}</Label>
@@ -334,7 +334,7 @@ export function HomeView({ data }: { data: HomeData }) {
             items={[
               { label: "Scan", icon: QrCode, live: !scanOnField, onPress: () => go("/clinic/scan"), testID: "quick-scan" },
               { label: "Medicines", icon: Pill, onPress: () => go("/medicines"), testID: "quick-medicines" },
-              ...(study ? [{ label: "Notes", icon: NotebookText, onPress: () => router.push(STUDY_NOTES), testID: "quick-notes" }] : []),
+              ...(study ? [{ label: "Notes", icon: NotebookText, onPress: () => pushOnce(STUDY_NOTES), testID: "quick-notes" }] : []),
               { label: "Leave", icon: CalendarOff, onPress: () => go("/clinic/leave"), testID: "quick-leave" },
             ]}
           />

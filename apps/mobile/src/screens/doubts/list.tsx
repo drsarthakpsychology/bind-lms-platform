@@ -1,11 +1,11 @@
-import { router, Stack } from "expo-router";
+import { Stack } from "expo-router";
 import { Check, MessagesSquare, Plus } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
 import { doubtListView } from "@/api/adapt-learn";
 import type { DoubtList, DoubtRow } from "@/api/contract";
-import { go } from "@/api/prefetch";
+import { go, pushOnce } from "@/api/prefetch";
 import { useDoubts } from "@/api/queries";
 import { api } from "@/auth";
 import { Button, Chips, Jyo, QuietEmpty, Screen, screenList, Stone, T, type ScreenList } from "@/ds";
@@ -72,7 +72,7 @@ function useDoubtsBody(): { head: React.ReactNode; list: ScreenList } {
       <Fetched q={q} what="doubts" skeleton={<TilesSkeleton rows={4} />}>
         {(d) => (
           <>
-            {d.wall ? <Tile testID="doubts-wall" quiet icon={MessagesSquare} title="Class wall" meta="Talk with your batch, with or without your name" onPress={() => router.push("/wall")} /> : null}
+            {d.wall ? <Tile testID="doubts-wall" quiet icon={MessagesSquare} title="Class wall" meta="Talk with your batch, with or without your name" onPress={() => pushOnce("/wall")} /> : null}
             {d.items.length ? null : <QuietEmpty testID="doubts-empty" art={<Jyo pose="resting" size={64} />} title={mine === "mine" ? "You have not asked anything yet" : "No doubts yet"} body="Ask about anything from the lectures or the reading. The faculty and your batch answer here." />}
           </>
         )}
@@ -93,7 +93,7 @@ function useDoubtsBody(): { head: React.ReactNode; list: ScreenList } {
   return { head, list };
 }
 
-const ask = (c: ReturnType<typeof useTheme>) => <Button label="Ask a doubt" icon={<Plus size={20} color={c.onPrimary} />} onPress={() => router.push("/doubts/ask")} testID="doubts-ask" />;
+const ask = (c: ReturnType<typeof useTheme>) => <Button label="Ask a doubt" icon={<Plus size={20} color={c.onPrimary} />} onPress={() => pushOnce("/doubts/ask")} testID="doubts-ask" />;
 
 /** Doubts, opened from Learn or Me: read and ask. Ask is the one lime button, pinned low. */
 export function DoubtsScreen() {

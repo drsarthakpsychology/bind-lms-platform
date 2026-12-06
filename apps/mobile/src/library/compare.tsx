@@ -1,4 +1,5 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { ArrowLeftRight, ArrowUpDown, Plus } from "lucide-react-native";
 import * as React from "react";
 import { useWindowDimensions, View } from "react-native";
@@ -201,7 +202,7 @@ export function CompareScreen() {
             <Label>Open the full page</Label>
             <RowList bare>
               {both.map((s) => (
-                <Row key={s.med.id} testID={`compare-open-${s.med.id}`} icon={<ClassMark group={s.med.group} spine />} title={s.med.name} meta={s.med.cls} onPress={() => router.push(`/medicine/${encodeURIComponent(s.med.id)}`)} />
+                <Row key={s.med.id} testID={`compare-open-${s.med.id}`} icon={<ClassMark group={s.med.group} spine />} title={s.med.name} meta={s.med.cls} onPress={() => pushOnce(`/medicine/${encodeURIComponent(s.med.id)}`)} />
               ))}
             </RowList>
           </View>

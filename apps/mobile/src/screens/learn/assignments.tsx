@@ -1,4 +1,5 @@
-import { router, Stack } from "expo-router";
+import { Stack } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { Check, Clock, NotebookPen } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -33,7 +34,7 @@ export function dueWord(at: string | null, now: number): string | null {
   return `Due ${date}`;
 }
 
-const openAssignment = (a: AssignmentRow) => router.push(`/assignment/${encodeURIComponent(a.lessonId)}`);
+const openAssignment = (a: AssignmentRow) => pushOnce(`/assignment/${encodeURIComponent(a.lessonId)}`);
 
 export function AssignmentsBody({ items, now }: { items: AssignmentRow[]; now: number }) {
   const c = useTheme();

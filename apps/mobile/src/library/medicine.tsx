@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { ArrowLeftRight, BookOpen, Dumbbell } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
@@ -237,14 +238,14 @@ export function MedicinePageView({ page, jump }: { page: MedicinePage; jump?: st
             items={[
               { testID: "med-compare", title: "Compare with another medicine", meta: "Side by side, fact by fact", icon: <ArrowLeftRight size={20} color={c.ink} />, onPress: () => setComparing(true) },
               page.study ? { testID: "med-study", title: `Learn it in Study: ${page.study.title}`, icon: <BookOpen size={20} color={c.ink} />, onPress: () => openTarget(page.study!.target) } : null,
-              { testID: "med-practise", title: "Rx Detective", meta: "Practise medicines, receptors and risky mixes", icon: <Dumbbell size={20} color={c.ink} />, onPress: () => router.push("/game/rx") },
+              { testID: "med-practise", title: "Rx Detective", meta: "Practise medicines, receptors and risky mixes", icon: <Dumbbell size={20} color={c.ink} />, onPress: () => pushOnce("/game/rx") },
             ]}
           />
         </View>
         {page.related.length ? (
           <View style={{ gap: space[2] }}>
             <Label>Related</Label>
-            <PairTable rows={page.related.map((r) => ({ label: r.name, value: r.cls, testID: `med-related-${r.id}`, onPress: () => router.push(`/medicine/${encodeURIComponent(r.id)}`) }))} />
+            <PairTable rows={page.related.map((r) => ({ label: r.name, value: r.cls, testID: `med-related-${r.id}`, onPress: () => pushOnce(`/medicine/${encodeURIComponent(r.id)}`) }))} />
           </View>
         ) : null}
 
@@ -263,7 +264,7 @@ function ComparePicker({ open, onClose, from }: { open: boolean; onClose: () => 
   const others = searchMeds(rows, from.cls).filter((r) => r.id !== from.id && !from.related.includes(r.id));
   const pick = (id: string) => {
     onClose();
-    router.push(`/medicine/compare?a=${encodeURIComponent(from.id)}&b=${encodeURIComponent(id)}`);
+    pushOnce(`/medicine/compare?a=${encodeURIComponent(from.id)}&b=${encodeURIComponent(id)}`);
   };
   return (
     <Sheet open={open} onClose={onClose} title={`Compare ${from.name} with`} testID="compare-picker">

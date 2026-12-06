@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { openLink as openUrl } from "@/lib/open";
 import { Award, FileDown, Medal, PenLine, Plus, UserRoundPlus } from "lucide-react-native";
 import * as React from "react";
@@ -99,7 +100,7 @@ function CertSheet({ x, onClose, onRevoke }: { x: CertRow | null; onClose: () =>
                 label="Correct and reissue"
                 onPress={() => {
                   onClose();
-                  router.push(correctHref(x) as never);
+                  pushOnce(correctHref(x) as never);
                 }}
                 testID="cert-reissue"
               />
@@ -200,7 +201,7 @@ function Find() {
       <View style={{ flexDirection: "row" }}>
         <SearchBox value={search} onChange={setSearch} placeholder="Name, email or roll number" label="Find a student" testID="find-search" />
       </View>
-      <Locked><Row icon={<UserRoundPlus size={20} color={c.ink} />} title="Someone without an account" meta="A guest speaker or a volunteer" onPress={() => router.push("/admin/certificates/anyone" as never)} testID="find-anyone" /></Locked>
+      <Locked><Row icon={<UserRoundPlus size={20} color={c.ink} />} title="Someone without an account" meta="A guest speaker or a volunteer" onPress={() => pushOnce("/admin/certificates/anyone" as never)} testID="find-anyone" /></Locked>
       <Loaded q={q} soon what="students" skeleton={<RowsSkeleton rows={5} />}>
         {(d) =>
           d.items.length ? (
@@ -217,7 +218,7 @@ function Find() {
       <Sheet open={!!who} onClose={() => setWho(null)} title={who?.name} testID="find-sheet">
         {who ? (
           <View style={{ gap: space[2] }}>
-            <Button label="Issue a certificate" onPress={() => { const id = who.id; setWho(null); router.push(`/admin/certificates/new?to=${encodeURIComponent(id)}` as never); }} testID="find-issue" />
+            <Button label="Issue a certificate" onPress={() => { const id = who.id; setWho(null); pushOnce(`/admin/certificates/new?to=${encodeURIComponent(id)}` as never); }} testID="find-issue" />
             <Button kind="quiet" label="Give a badge" onPress={() => { const id = who.id; setWho(null); setBadgeFor([id]); }} testID="find-badge" />
             <Button kind="text" full label="See what they have" onPress={() => { const id = who.id; setWho(null); openStudent(id, "credentials"); }} />
           </View>
@@ -537,7 +538,7 @@ export function AdminCertificatesScreen() {
   const { canWrite } = useAdminRole();
   const { refresh, refreshing } = useRefreshAdmin();
   return (
-    <Screen title="Certificates" testID="admin-certificates" gap={space[4]} onRefresh={refresh} refreshing={refreshing} footer={<Locked><Button label="Issue certificates" icon={<Plus size={20} color={c.onPrimary} />} onPress={() => router.push("/admin/certificates/new")} testID="certs-issue" /></Locked>}>
+    <Screen title="Certificates" testID="admin-certificates" gap={space[4]} onRefresh={refresh} refreshing={refreshing} footer={<Locked><Button label="Issue certificates" icon={<Plus size={20} color={c.onPrimary} />} onPress={() => pushOnce("/admin/certificates/new")} testID="certs-issue" /></Locked>}>
       <ScrollTabs tabs={TABS} value={tab} onChange={setTab} />
       <TabSwap tabs={TABS} value={tab} gap={space[4]}>
         {tab === "issued" ? <Issued openId={params.open} /> : tab === "find" ? <Find /> : tab === "types" ? <Types /> : <Settings />}

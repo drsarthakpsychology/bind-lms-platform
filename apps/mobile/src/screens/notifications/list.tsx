@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { router, Stack } from "expo-router";
+import { Stack } from "expo-router";
 import { Award, Bell, BellRing, Mail, Medal, MessageCircleQuestionMark, SlidersHorizontal } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -7,7 +7,7 @@ import { View } from "react-native";
 import type { NotificationList, NotificationRow, ReadAllResult } from "@/api/contract";
 import { notificationListView } from "@/api/adapt-learn";
 import { ApiFailure } from "@/api/errors";
-import { go } from "@/api/prefetch";
+import { go, pushOnce } from "@/api/prefetch";
 import { queueWrite } from "@/api/queued";
 import { keys, useNotifications } from "@/api/queries";
 import { api } from "@/auth";
@@ -144,7 +144,7 @@ export function NotificationsScreen() {
   const lines = React.useMemo(() => notificationLines(m.items, now), [m.items, now]);
   const settings = (
     <Group>
-      <Row testID="notifications-settings" title="Choose what you get" meta="Messages, doubt answers, badges, a daily reminder" icon={<IconPatch icon={SlidersHorizontal} area="me" size={36} />} onPress={() => router.push("/notification-settings")} />
+      <Row testID="notifications-settings" title="Choose what you get" meta="Messages, doubt answers, badges, a daily reminder" icon={<IconPatch icon={SlidersHorizontal} area="me" size={36} />} onPress={() => pushOnce("/notification-settings")} />
     </Group>
   );
   const has = !!q.data?.items.length;

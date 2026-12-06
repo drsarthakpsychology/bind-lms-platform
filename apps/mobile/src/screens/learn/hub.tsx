@@ -1,11 +1,11 @@
-import { router } from "expo-router";
+
 import { ArrowRight, CirclePlay, ClipboardList, LibraryBig, MessageCircleQuestion, Play } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
 import type { CourseSummary, CourseWeek } from "@/api/contract";
 import { useAssignments } from "@/api/learn";
-import { go } from "@/api/prefetch";
+import { go, pushOnce } from "@/api/prefetch";
 import { useCourse, useCourses, useMe, useStudyHome } from "@/api/queries";
 import { Button, IconDot, Jyo, Label, Pebbles, QuietEmpty, Screen, Skeleton, Stone, T } from "@/ds";
 import { toast } from "@/ds/toast";
@@ -95,7 +95,7 @@ function ThisWeek({ courseId }: { courseId: string }) {
           />
         ))}
         {due.map((a) => (
-          <Tile key={a.id} testID={`learn-due-${a.id}`} icon={ClipboardList} title={a.title} meta="Assignment to hand in" below={dueWord(a.dueAt, now) ? <View style={{ paddingTop: space[1] }}><Pill tone="warm">{dueWord(a.dueAt, now)!}</Pill></View> : undefined} onPress={() => router.push(`/assignment/${encodeURIComponent(a.lessonId)}`)} />
+          <Tile key={a.id} testID={`learn-due-${a.id}`} icon={ClipboardList} title={a.title} meta="Assignment to hand in" below={dueWord(a.dueAt, now) ? <View style={{ paddingTop: space[1] }}><Pill tone="warm">{dueWord(a.dueAt, now)!}</Pill></View> : undefined} onPress={() => pushOnce(`/assignment/${encodeURIComponent(a.lessonId)}`)} />
         ))}
       </StaggerList>
     </Group>
@@ -156,7 +156,7 @@ export function LearnHub() {
         <Enter i={3}>
           <Group>
             <Label>Modules and notes</Label>
-            <Stone quiet testID="learn-to-study" accessibilityLabel="Modules and revision notes are on the Study tab" onPress={() => router.push(STUDY_MODULES)}>
+            <Stone quiet testID="learn-to-study" accessibilityLabel="Modules and revision notes are on the Study tab" onPress={() => pushOnce(STUDY_MODULES)}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
                 <IconDot icon={LibraryBig} />
                 <View style={{ flex: 1, minWidth: 0, gap: 1 }}>

@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { ArrowRight, ListChecks, Scale, TriangleAlert } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -55,7 +56,7 @@ export function EthicsHomeScreen() {
                 {dilemmas.length ? (
                   <StaggerList style={{ gap: space[3] }}>
                     {dilemmas.map((x) => (
-                      <Stone key={x.id} testID={`dilemma-${x.id}`} accessibilityLabel={`${x.tag}. ${x.setting}`} grow={() => router.push(`/ethics/${encodeURIComponent(x.id)}`)}>
+                      <Stone key={x.id} testID={`dilemma-${x.id}`} accessibilityLabel={`${x.tag}. ${x.setting}`} grow={() => pushOnce(`/ethics/${encodeURIComponent(x.id)}`)}>
                         <View style={{ gap: space[2] }}>
                           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space[2] }}>
                             <Tag>{x.tag}</Tag>
@@ -77,8 +78,8 @@ export function EthicsHomeScreen() {
                 <View style={{ gap: space[2] }}>
                   <Label>Also here</Label>
                   <RowList bare>
-                    {quiz.length ? <Row testID="ethics-quiz" title="Quick check" meta={`${quiz.length} questions on law and referral`} icon={<IconPatch icon={ListChecks} size={40} />} onPress={() => router.push("/ethics/quiz")} chevron /> : null}
-                    <Row testID="ethics-depth" title="Out of depth" meta="When to refer, escalate or stop" icon={<IconPatch icon={TriangleAlert} size={40} />} onPress={() => router.push("/case/out-of-depth")} chevron />
+                    {quiz.length ? <Row testID="ethics-quiz" title="Quick check" meta={`${quiz.length} questions on law and referral`} icon={<IconPatch icon={ListChecks} size={40} />} onPress={() => pushOnce("/ethics/quiz")} chevron /> : null}
+                    <Row testID="ethics-depth" title="Out of depth" meta="When to refer, escalate or stop" icon={<IconPatch icon={TriangleAlert} size={40} />} onPress={() => pushOnce("/case/out-of-depth")} chevron />
                   </RowList>
                 </View>
               </Enter>

@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
+
 import * as React from "react";
 import { View } from "react-native";
 
@@ -87,7 +88,7 @@ export function WallReportsScreen() {
               ))}
             </View>
           ) : (
-            <EmptyState title="No reports waiting" body="When a student reports a post on the class wall, it shows here." action={{ label: "Open the class wall", onPress: () => router.push("/wall") }} />
+            <EmptyState title="No reports waiting" body="When a student reports a post on the class wall, it shows here." action={{ label: "Open the class wall", onPress: () => pushOnce("/wall") }} />
           )
         }
       </Loaded>

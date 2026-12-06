@@ -1,4 +1,5 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { BookOpen, Dumbbell } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -43,7 +44,7 @@ function SectionBody({ s, i }: { s: QuickSection; i: number }) {
       {s.bullets?.length ? <Bullets items={s.bullets} /> : null}
       {s.steps?.length ? <Bullets items={s.steps} steps /> : null}
       {s.table ? <StackedTable t={s.table} testID={`qn-table-${i}`} /> : null}
-      {s.pairs?.length ? <PairTable rows={s.pairs.map((p, k) => ({ label: p.label, value: p.value, testID: `qn-pair-${i}-${k}`, onPress: p.noteId ? () => router.push(`/notes/${encodeURIComponent(p.noteId!)}`) : undefined }))} /> : null}
+      {s.pairs?.length ? <PairTable rows={s.pairs.map((p, k) => ({ label: p.label, value: p.value, testID: `qn-pair-${i}-${k}`, onPress: p.noteId ? () => pushOnce(`/notes/${encodeURIComponent(p.noteId!)}`) : undefined }))} /> : null}
     </>
   );
 }

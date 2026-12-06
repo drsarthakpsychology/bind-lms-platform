@@ -1,5 +1,6 @@
-import { router } from "expo-router";
+
 import { openLink } from "@/lib/open";
+import { pushOnce } from "@/api/prefetch";
 import { Lock, PenLine } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -42,7 +43,7 @@ function TodoRow({ count, label, detail, urgent, onPress, testID }: { count: num
 /** A Home to-do: the app's own screen when it has one, the website otherwise. */
 function openTodo(web: string) {
   const to = todoHref(web);
-  if ("app" in to) router.push(to.app as never);
+  if ("app" in to) pushOnce(to.app as never);
   else void openLink(`${config.site}${to.web}`);
 }
 
@@ -61,14 +62,14 @@ export function AdminHomeView({ data }: { data: AdminHome }) {
   // The server's own list (the website's Home, same words and counts) when it sends one.
   const fromServer = data.todo.map((t) => ({ key: t.id, count: t.count, label: t.label, detail: t.detail, urgent: t.urgent, go: () => openTodo(t.target.web) }));
   const todo = fromServer.length ? fromServer : [
-    ...groups.map((g) => ({ key: g.flag as string, count: g.students.length, label: g.label, detail: names(g.students), urgent: false, go: () => (g.students.length === 1 ? openStudent(g.students[0]!.id) : router.push(`/admin/students?flag=${g.flag}`)) })),
-    ...(data.counts.openComplaints ? [{ key: "concerns", count: data.counts.openComplaints, label: "Private concerns", detail: "Students raised a concern. Answer them first.", urgent: true, go: () => router.push("/admin/doubts?view=complaint") }] : []),
-    ...(toGrade ? [{ key: "grade", count: toGrade, label: "Waiting for a grade", detail: "Hand-ins students sent in.", urgent: false, go: () => router.push("/admin/review") }] : []),
+    ...groups.map((g) => ({ key: g.flag as string, count: g.students.length, label: g.label, detail: names(g.students), urgent: false, go: () => (g.students.length === 1 ? openStudent(g.students[0]!.id) : pushOnce(`/admin/students?flag=${g.flag}`)) })),
+    ...(data.counts.openComplaints ? [{ key: "concerns", count: data.counts.openComplaints, label: "Private concerns", detail: "Students raised a concern. Answer them first.", urgent: true, go: () => pushOnce("/admin/doubts?view=complaint") }] : []),
+    ...(toGrade ? [{ key: "grade", count: toGrade, label: "Waiting for a grade", detail: "Hand-ins students sent in.", urgent: false, go: () => pushOnce("/admin/review") }] : []),
   ];
-  if (clinic?.pendingLeaves) todo.push({ key: "leave", count: clinic.pendingLeaves, label: "Leave requests", detail: "Students asked for leave. Approve or turn down.", urgent: false, go: () => router.push("/admin/clinic/leaves") });
-  if (clinic?.logsDue) todo.push({ key: "logs", count: clinic.logsDue, label: "Case logs due", detail: "OPD days with no cases logged yet.", urgent: false, go: () => router.push("/admin/clinic/trackers") });
-  if (reports && !todo.some((t) => t.key.includes("wall"))) todo.push({ key: "wall", count: reports, label: "Wall reports", detail: "Posts students reported. Read and mark handled.", urgent: false, go: () => router.push("/admin/wall-reports") });
-  if (failed && !todo.some((t) => t.key.includes("email") && t.label.toLowerCase().includes("fail"))) todo.push({ key: "failed-emails", count: failed, label: "Emails that did not arrive", detail: "Send them again, or clear them.", urgent: false, go: () => router.push("/admin/failed-emails") });
+  if (clinic?.pendingLeaves) todo.push({ key: "leave", count: clinic.pendingLeaves, label: "Leave requests", detail: "Students asked for leave. Approve or turn down.", urgent: false, go: () => pushOnce("/admin/clinic/leaves") });
+  if (clinic?.logsDue) todo.push({ key: "logs", count: clinic.logsDue, label: "Case logs due", detail: "OPD days with no cases logged yet.", urgent: false, go: () => pushOnce("/admin/clinic/trackers") });
+  if (reports && !todo.some((t) => t.key.includes("wall"))) todo.push({ key: "wall", count: reports, label: "Wall reports", detail: "Posts students reported. Read and mark handled.", urgent: false, go: () => pushOnce("/admin/wall-reports") });
+  if (failed && !todo.some((t) => t.key.includes("email") && t.label.toLowerCase().includes("fail"))) todo.push({ key: "failed-emails", count: failed, label: "Emails that did not arrive", detail: "Send them again, or clear them.", urgent: false, go: () => pushOnce("/admin/failed-emails") });
   const total = todo.reduce((n, t) => n + t.count, 0);
   return (
     <>
@@ -91,9 +92,9 @@ export function AdminHomeView({ data }: { data: AdminHome }) {
       <Group title="Numbers">
         <Tiles
           items={[
-            { value: data.counts.students, label: "students", onPress: () => router.push("/admin/students"), testID: "home-students" },
-            { value: data.counts.activeThisWeek, label: "active this week", onPress: () => router.push("/admin/activity") },
-            { value: data.counts.locked, label: "paused", tone: "warn", onPress: () => router.push("/admin/students?account=locked"), testID: "home-locked" },
+            { value: data.counts.students, label: "students", onPress: () => pushOnce("/admin/students"), testID: "home-students" },
+            { value: data.counts.activeThisWeek, label: "active this week", onPress: () => pushOnce("/admin/activity") },
+            { value: data.counts.locked, label: "paused", tone: "warn", onPress: () => pushOnce("/admin/students?account=locked"), testID: "home-locked" },
           ]}
         />
         <Panel rows>
@@ -102,16 +103,16 @@ export function AdminHomeView({ data }: { data: AdminHome }) {
             title={data.live.length ? `${data.live.length} on VIBHA now` : "Nobody on VIBHA right now"}
             meta={data.live.length ? "See who and what they are doing" : "See this week in Activity"}
             icon={<Dot tone={data.live.length ? "ok" : "quiet"} />}
-            onPress={() => router.push(data.live.length ? "/admin/activity?view=live" : "/admin/activity")}
+            onPress={() => pushOnce(data.live.length ? "/admin/activity?view=live" : "/admin/activity")}
           />
-          <Row testID="home-insights" title="Learning" meta="Who is behind, and what the class finds hard" onPress={() => router.push("/admin/teaching")} />
+          <Row testID="home-insights" title="Learning" meta="Who is behind, and what the class finds hard" onPress={() => pushOnce("/admin/teaching")} />
         </Panel>
       </Group>
       {data.cohorts.length ? (
-        <Group title="Cohorts" action={{ label: "All cohorts", onPress: () => router.push("/admin/cohorts") }}>
+        <Group title="Cohorts" action={{ label: "All cohorts", onPress: () => pushOnce("/admin/cohorts") }}>
           <Panel rows>
             {data.cohorts.map((x) => (
-              <Row key={x.id} title={x.name} meta={`${x.week} active this week${x.behind ? ` · ${x.behind} behind` : ""}`} trailing={`${x.members} students`} below={<View style={{ paddingTop: space[1] }}><Meter pct={x.pct} label={`${x.pct}%`} /></View>} onPress={() => router.push(`/admin/cohort/${x.id}`)} />
+              <Row key={x.id} title={x.name} meta={`${x.week} active this week${x.behind ? ` · ${x.behind} behind` : ""}`} trailing={`${x.members} students`} below={<View style={{ paddingTop: space[1] }}><Meter pct={x.pct} label={`${x.pct}%`} /></View>} onPress={() => pushOnce(`/admin/cohort/${x.id}`)} />
             ))}
           </Panel>
         </Group>
@@ -131,7 +132,7 @@ export function AdminHomeScreen() {
       testID="admin-home"
       onRefresh={() => void q.refetch()}
       refreshing={q.isRefetching}
-      right={canWrite ? <BarAction label="Send a message" icon={PenLine} onPress={() => openCompose()} testID="admin-compose" /> : <BarAction label={`Send a message. ${VIEW_ONLY_LINE}`} icon={Lock} onPress={() => router.push("/admin/messages")} testID="admin-compose-locked" />}
+      right={canWrite ? <BarAction label="Send a message" icon={PenLine} onPress={() => openCompose()} testID="admin-compose" /> : <BarAction label={`Send a message. ${VIEW_ONLY_LINE}`} icon={Lock} onPress={() => pushOnce("/admin/messages")} testID="admin-compose-locked" />}
     >
       <AdminTodayBlock />
       <Loaded q={q} soon what="today" skeleton={<RowsSkeleton rows={6} />}>

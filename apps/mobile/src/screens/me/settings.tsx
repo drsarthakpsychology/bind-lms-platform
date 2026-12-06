@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { router, Stack } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
+import { Stack } from "expo-router";
 import { Bell, CircleHelp, FileText, LogOut, Moon, ShieldCheck, Smartphone, Trash2, Type, Vibrate } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -250,7 +251,7 @@ export function SettingsScreen() {
       </Group>
 
       <Group title="Notifications">
-        <Row testID="settings-notifications" title="What you get" meta={noteLine} icon={<IconPatch icon={Bell} area="me" size={36} />} onPress={() => router.push("/notification-settings")} />
+        <Row testID="settings-notifications" title="What you get" meta={noteLine} icon={<IconPatch icon={Bell} area="me" size={36} />} onPress={() => pushOnce("/notification-settings")} />
       </Group>
       <PermissionsSection />
 
@@ -276,7 +277,7 @@ export function SettingsScreen() {
       </Group>
 
       <Group title="Help and about" note={`${config.appName} ${config.appVersion}`}>
-        <Row testID="settings-help" title="Help" meta="Message us on WhatsApp" icon={<CircleHelp size={20} color={c.ink} />} onPress={() => router.push("/help")} />
+        <Row testID="settings-help" title="Help" meta="Message us on WhatsApp" icon={<CircleHelp size={20} color={c.ink} />} onPress={() => pushOnce("/help")} />
       </Group>
 
       <SignOut />

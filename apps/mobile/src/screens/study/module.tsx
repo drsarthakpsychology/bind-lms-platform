@@ -5,7 +5,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type { CheckpointSummary, ModuleDetail, ModuleStatus, SectionToc } from "@/api/contract";
-import { go } from "@/api/prefetch";
+import { go, pushOnce } from "@/api/prefetch";
 import { keys, useModule } from "@/api/queries";
 import { Button, FieldProgress, Label, Screen, Stone, T, TabRow, useBigText } from "@/ds";
 import { toast } from "@/ds/toast";
@@ -166,7 +166,7 @@ export function ModuleBody({ m }: { m: ModuleDetail }) {
                         trailing={cp.best !== null && cp.total ? <Pill tone="ink">{`${cp.best} of ${cp.total}`}</Pill> : undefined}
                         quiet={!open}
                         plain
-                        onPress={open ? () => router.push(`/study/${encodeURIComponent(m.id)}/checkpoint/${cp.n}`) : () => toast.show("Read the sections it covers first.")}
+                        onPress={open ? () => pushOnce(`/study/${encodeURIComponent(m.id)}/checkpoint/${cp.n}`) : () => toast.show("Read the sections it covers first.")}
                       />
                     );
                   })}

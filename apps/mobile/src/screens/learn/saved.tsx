@@ -1,5 +1,6 @@
 import { useQueries, useQueryClient } from "@tanstack/react-query";
-import { router, Stack } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
+import { Stack } from "expo-router";
 import { Bookmark, NotebookPen } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -125,7 +126,7 @@ export function SavedScreen() {
                   <RowList>
                     {bookmarks.map((k) => {
                       const t = titleOf(k.key);
-                      return <Row key={k.key} testID={`saved-${k.key}`} title={t.title} meta={t.meta} icon={<Bookmark size={20} color={c.link} fill={c.link} />} onPress={() => router.push(`/study/${k.key.split("/").map(encodeURIComponent).join("/")}`)} />;
+                      return <Row key={k.key} testID={`saved-${k.key}`} title={t.title} meta={t.meta} icon={<Bookmark size={20} color={c.link} fill={c.link} />} onPress={() => pushOnce(`/study/${k.key.split("/").map(encodeURIComponent).join("/")}`)} />;
                     })}
                   </RowList>
                 </Section>

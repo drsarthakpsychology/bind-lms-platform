@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { pushOnce } from "@/api/prefetch";
 import { Check } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
@@ -37,7 +38,7 @@ export function LongScreen() {
   const q = useRead<PrepLong>(path);
   const d = q.data;
   if (d?.level === "question") return <LongQuestion key={p.id} q={d.data as unknown as LongQ} subject={p.subject!} topic={p.topic!} />;
-  const go = (qs: string) => router.push(`/prep/long?${qs}`);
+  const go = (qs: string) => pushOnce(`/prep/long?${qs}`);
   const title = d?.level === "subject" ? longTitle((d.data as unknown as LongSubject).title) : d?.level === "topic" ? (d.data as unknown as LongTopic).title : "Long answers";
   return (
     <Screen testID="prep-long" title={title} lead={d?.level === "home" || !d ? "Write your answer first, on paper or in your head. Then see the model answer." : undefined}>

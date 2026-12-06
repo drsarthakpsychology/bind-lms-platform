@@ -1,11 +1,11 @@
-import { router } from "expo-router";
+
 import { ArrowRight, Award, Bell, CalendarCheck, CalendarDays, CalendarOff, CircleHelp, ClipboardList, MessageCircleQuestionMark, MessagesSquare, QrCode, Settings, ShoppingBag, Trophy } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
 import type { Journey, Progress } from "@/api/contract";
 import { useJourney } from "@/api/learn";
-import { go } from "@/api/prefetch";
+import { go, pushOnce } from "@/api/prefetch";
 import { useAchievements, useMe, useProgress } from "@/api/queries";
 import { FieldCard, Label, pebbleShape, ProgressLine, Row, Screen, Skeleton, Stone, T, useBigText } from "@/ds";
 import { Enter, Press, ProgressRing, RollingNumber } from "@/motion";
@@ -209,9 +209,9 @@ export function MeScreen() {
         <Label>Yours</Label>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[3] }}>
           {can?.achievements !== false ? <Tile testID="me-certificates" title="Certificates" meta={certs ? `${certs} earned, and your badges` : "And your badges"} icon={Award} area="me" open={() => go("/certificates")} /> : null}
-          {board ? <Tile testID="me-leaderboard" title="Leaderboard" meta={j.data?.rank ? `You are number ${j.data.rank}` : "Your league and the boards"} icon={Trophy} area="practise" open={() => router.push("/game/leaderboard")} /> : null}
-          {board ? <Tile testID="me-shop" title="XP shop" meta="Name frames, titles, a streak repair" icon={ShoppingBag} area="home" open={() => router.push("/shop")} /> : null}
-          {!lecturesOnly && !me?.access?.blocks?.includes("wall") ? <Tile testID="me-wall" title="Class wall" meta="Posts from your batch" icon={MessagesSquare} area="learn" open={() => router.push("/wall")} /> : null}
+          {board ? <Tile testID="me-leaderboard" title="Leaderboard" meta={j.data?.rank ? `You are number ${j.data.rank}` : "Your league and the boards"} icon={Trophy} area="practise" open={() => pushOnce("/game/leaderboard")} /> : null}
+          {board ? <Tile testID="me-shop" title="XP shop" meta="Name frames, titles, a streak repair" icon={ShoppingBag} area="home" open={() => pushOnce("/shop")} /> : null}
+          {!lecturesOnly && !me?.access?.blocks?.includes("wall") ? <Tile testID="me-wall" title="Class wall" meta="Posts from your batch" icon={MessagesSquare} area="learn" open={() => pushOnce("/wall")} /> : null}
           {!lecturesOnly && can?.doubts !== false ? <Tile testID="me-doubts" title="Doubts" meta="Ask and see answers" icon={MessageCircleQuestionMark} area="library" open={() => go("/doubts")} /> : null}
           <Tile testID="me-notifications" title="Notifications" meta={me?.unreadNotifications ? `${me.unreadNotifications} new` : "Nothing new"} badge={me?.unreadNotifications || undefined} icon={Bell} area="me" open={() => go("/notifications")} />
         </View>
@@ -219,7 +219,7 @@ export function MeScreen() {
       <Enter i={3}>
         <Group title="Account">
           <Row testID="me-settings" title="Settings" meta="Look, text size, PIN, notifications" icon={<Settings size={20} color={c.ink} />} onPress={() => go("/settings")} />
-          <Row testID="me-help" title="Help and about" meta="Message us on WhatsApp" icon={<CircleHelp size={20} color={c.ink} />} onPress={() => router.push("/help")} />
+          <Row testID="me-help" title="Help and about" meta="Message us on WhatsApp" icon={<CircleHelp size={20} color={c.ink} />} onPress={() => pushOnce("/help")} />
         </Group>
       </Enter>
     </Screen>

@@ -1,11 +1,11 @@
-import { router, Stack } from "expo-router";
+import { Stack } from "expo-router";
 import { ArrowRight, Map as MapIcon } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
 
 import type { Achievements, BadgeProgress, Credential, Progress, TopicScore } from "@/api/contract";
 import { useJourney } from "@/api/learn";
-import { go } from "@/api/prefetch";
+import { go, pushOnce } from "@/api/prefetch";
 import { useAchievements, useMe, useProgress } from "@/api/queries";
 import { Button, FieldCard, Label, ProgressLine, Row, Screen, Sheet, Stone, T } from "@/ds";
 import { Enter, ProgressRing } from "@/motion";
@@ -210,7 +210,7 @@ export function ProgressScreen() {
               {showJourney && j.data ? (
                 <>
                   <Enter i={0}>
-                    <LevelStone j={j.data} onPress={showBoard ? () => router.push("/game/leaderboard") : undefined} />
+                    <LevelStone j={j.data} onPress={showBoard ? () => pushOnce("/game/leaderboard") : undefined} />
                   </Enter>
                   <Enter i={1}>
                     <JourneyStats stats={j.data.stats} />
@@ -260,7 +260,7 @@ export function ProgressScreen() {
                     <QuietNote testID="topics-empty" title="Your topics show up soon" body="Answer a few practice questions and we will show where you are strong and what needs work." action={{ label: "Practise now", onPress: () => go("/practise") }} />
                   </>
                 )}
-                <Stone grow={() => router.push("/map")} testID="progress-map" accessibilityLabel="Your full map. Every topic and how well you know it">
+                <Stone grow={() => pushOnce("/map")} testID="progress-map" accessibilityLabel="Your full map. Every topic and how well you know it">
                   <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
                     <IconPatch icon={MapIcon} area="learn" />
                     <View style={{ flex: 1, minWidth: 0 }}>

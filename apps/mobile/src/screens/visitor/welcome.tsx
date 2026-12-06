@@ -1,5 +1,6 @@
-import { router } from "expo-router";
+
 import { ArrowRight, BookOpen, ChevronDown, ClipboardList, Eye, MessageCircle, Phone, Pill, Puzzle, RefreshCw, TriangleAlert, Users } from "lucide-react-native";
+import { pushOnce } from "@/api/prefetch";
 import * as React from "react";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, type SharedValue } from "react-native-reanimated";
@@ -194,8 +195,8 @@ function Dock({ onHeight }: { onHeight: (h: number) => void }) {
   return (
     <Animated.View onLayout={(e) => onHeight(e.nativeEvent.layout.height)} style={[{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: c.raised, borderTopLeftRadius: layout.radiusLayer, borderTopRightRadius: layout.radiusLayer, paddingTop: space[4], paddingHorizontal: G, paddingBottom: Math.max(insets.bottom, space[2]) + space[1] }, layerShadow(c), anim]}>
       <View style={{ width: "100%", maxWidth: 480, alignSelf: "center" }}>
-        <Button label="Sign in" onPress={() => router.push("/sign-in")} testID="welcome-sign-in" accessibilityHint="For students with a VIBHA account" />
-        <Press onPress={() => router.push("/request")} testID="welcome-request" accessibilityRole="button" accessibilityLabel="New here? Request an invitation" hitSlop={4} innerStyle={{ minHeight: layout.target, alignItems: "center", justifyContent: "center", flexDirection: "row", flexWrap: "wrap", columnGap: space[1] }}>
+        <Button label="Sign in" onPress={() => pushOnce("/sign-in")} testID="welcome-sign-in" accessibilityHint="For students with a VIBHA account" />
+        <Press onPress={() => pushOnce("/request")} testID="welcome-request" accessibilityRole="button" accessibilityLabel="New here? Request an invitation" hitSlop={4} innerStyle={{ minHeight: layout.target, alignItems: "center", justifyContent: "center", flexDirection: "row", flexWrap: "wrap", columnGap: space[1] }}>
           <T v="small" tone="muted">
             New here?
           </T>
@@ -783,7 +784,7 @@ function Closing() {
         </T>
         <T v="display">{CLOSING.b}</T>
       </View>
-      <Stone onPress={() => router.push("/request")} accessibilityLabel="Request an invitation" testID="welcome-closing-request">
+      <Stone onPress={() => pushOnce("/request")} accessibilityLabel="Request an invitation" testID="welcome-closing-request">
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
           <View style={{ flex: 1, gap: 2 }}>
             <T v="h3">Request an invitation</T>
