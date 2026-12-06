@@ -112,7 +112,7 @@ export function yieldOf(t: Pick<TestItem, "need" | "yield">): 0 | 1 | 2 {
 export function testBudget(w: Pick<Workup, "tests" | "testBudget">): number {
   if (w.testBudget) return w.testBudget;
   const needed = w.tests.filter((t) => t.need === 2).reduce((a, t) => a + costOf(t).rs, 0);
-  return Math.max(1500, Math.ceil((needed * 1.25 + 500) / 500) * 500);
+  return Math.max(2000, Math.ceil((needed * 1.25 + 1500) / 500) * 500);
 }
 
 export function spentOn(w: Pick<Workup, "tests">, ids: string[]): { rs: number; days: number } {
@@ -179,7 +179,9 @@ export function reasoningOf(w: Workup, answer: string, synonyms: string[], p: WP
 
   // Question order: the key questions asked, and asked early (within the first few).
   const key = keyQuestions(w);
-  const window = key.length + 2;
+  // A follow-up needs its area asked first, so those areas get room in the window too.
+  const parents = new Set(key.filter((id) => id.includes(".")).map((id) => id.split(".")[0]).filter((a) => !key.includes(a)));
+  const window = key.length + parents.size + 2;
   let o = 0;
   const late: string[] = [];
   for (const id of key) {
