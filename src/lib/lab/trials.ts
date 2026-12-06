@@ -220,7 +220,12 @@ export function capTrials(rows: readonly TrialRow[], maxBytes = MAX_TRIAL_BYTES)
   if (size(out) <= maxBytes) return out;
   out = out.filter((r) => !r.p);
   if (size(out) <= maxBytes) return out;
-  out = out.map(({ s: _s, r: _r, ...rest }) => rest);
+  out = out.map((row) => {
+    const rest = { ...row };
+    delete rest.s;
+    delete rest.r;
+    return rest;
+  });
   while (out.length > 1 && size(out) > maxBytes) out = out.slice(0, Math.floor(out.length * 0.8));
   return out;
 }
