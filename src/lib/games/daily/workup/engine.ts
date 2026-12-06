@@ -14,7 +14,7 @@
 
 import { cleanLog, HINT_COST, hintPoints, MAX_HINTS } from "../engine";
 import type { Snap, SnapAt } from "./ddx-track";
-import { collateralSource, collateralUsed, reasoningOf, REASONING_MAX, spentOn, testBudget } from "./investigate";
+import { budgetOn, collateralSource, collateralUsed, reasoningOf, REASONING_MAX, spentOn, testBudget } from "./investigate";
 import type { DailyCase } from "../types";
 import {
   AREA_COST,
@@ -178,14 +178,15 @@ export function applyW(c: WorkupCase, p: WProgress, a: WAction): WProgress {
     case "test": {
       if (p.stage !== 4 || p.tests.includes(a.id) || p.tests.length >= TEST_PICKS || !w.tests.some((x) => x.id === a.id)) return p;
       // In an investigation the family's money runs out too (older screens never had a budget).
-      if (p.inv && spentOn(w, [...p.tests, a.id]).rs > testBudget(w)) return p;
+      if (p.inv && budgetOn(w) && spentOn(w, [...p.tests, a.id]).rs > testBudget(w)) return p;
       return { ...p, tests: [...p.tests, a.id] };
     }
     case "ddx": {
       if (p.stage !== 5) return p;
       const ids = [...new Set(a.ids)].filter((x) => w.ddx.pool.includes(x));
       if (ids.length !== 3) return p;
-      const snaps = p.inv ? { ...p.snaps, t: snapOf(w, ids, a.c)! } : p.snaps;
+      const t = p.inv ? snapOf(w, ids, a.c) : null;
+      const snaps = t ? { ...p.snaps, t } : p.snaps;
       return { ...p, ddx: ids, snaps, stage: 6 };
     }
     case "form": {
@@ -312,10 +313,14 @@ export function replayW(c: WorkupCase, log: WAction[]): { progress: WProgress; l
   return { progress: p, log: kept };
 }
 
-export type PartId = "history" | "mse" | "risk" | "tests" | "ddx" | "formulation" | "plan" | "reasoning";
+export type PartId = "history" | "mse" | "risk" | "tests" | "ddx" | "formulation" | "plan";
 export type Part = { id: PartId; label: string; got: number; max: number; done: boolean; notes: string[] };
-/** `outOf`: the points the parts add up to (100, or 130 with Reasoning); `total` is always out of 100. */
-export type WScore = { parts: Part[]; hintLoss: number; total: number; outOf: number };
+/**
+ * `total` (out of 100) is the seven parts minus hints, the same for the same
+ * moves on every screen: it is what is saved, paid and compared. Reasoning
+ * (investigations only) is a separate score beside it, never added in.
+ */
+export type WScore = { parts: Part[]; hintLoss: number; total: number; reasoning?: { got: number; max: number; done: boolean; notes: string[] } | null };
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
 
@@ -421,17 +426,16 @@ export function scoreW(c: WorkupCase, p: WProgress): WScore {
     parts.push({ id: "plan", label: "Plan", got: clamp(got, 0, 15), max: 15, done, notes: avoid ? ["A step you chose should be left out."] : [] });
   }
 
-  // Reasoning (investigations only): how the student got there, weighted above the final label.
+  // Reasoning (investigations only): how the student got there, scored on its own.
+  let reasoning: WScore["reasoning"] = null;
   if (p.inv) {
-    const r = reasoningOf(w, c.answer, c.synonyms, p);
-    parts.push({ id: "reasoning", label: "Reasoning", got: over ? r.got : 0, max: REASONING_MAX, done: over, notes: over ? r.notes : [] });
+    const r = over ? reasoningOf(w, c.answer, c.synonyms, p) : null;
+    reasoning = { got: r?.got ?? 0, max: REASONING_MAX, done: over, notes: r?.notes ?? [] };
   }
 
   const hintLoss = hintPoints(p.hints);
-  const outOf = parts.reduce((a, x) => a + x.max, 0);
   const sum = parts.reduce((a, x) => a + x.got, 0);
-  const scaled = Math.round((100 * sum) / outOf);
-  return { parts, hintLoss, total: over || sum ? Math.max(0, scaled - hintLoss) : 0, outOf };
+  return { parts, hintLoss, total: over || sum ? Math.max(0, sum - hintLoss) : 0, ...(reasoning ? { reasoning } : {}) };
 }
 
 export const AREA_LABEL: Record<HistoryAreaId, string> = {

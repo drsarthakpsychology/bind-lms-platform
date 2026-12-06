@@ -114,7 +114,7 @@ export function WorkupBoard({ w, pending, error, onMove, hints, header, end }: {
         </Stage>
       ) : null}
 
-      {!over && w.stage <= 5 ? <section className={cn(card, "space-y-2 p-4")} aria-label="Hints">{hints}</section> : null}
+      {!over && w.stage <= 5 && hints ? <section className={cn(card, "space-y-2 p-4")} aria-label="Hints">{hints}</section> : null}
 
       {!over ? (
         <p className="text-center text-sm text-muted-foreground">
@@ -685,9 +685,8 @@ function Debrief({ w, name, end }: { w: WorkupView; name: string; end: React.Rea
           ) : null}
         </tbody>
       </table>
-      {s.outOf !== 100 ? <p className="text-sm text-muted-foreground">Your parts add up to {s.parts.reduce((a, p) => a + p.got, 0)} of {s.outOf}, counted out of 100.</p> : null}
 
-      {w.investigation?.debrief ? <InvestigationDebrief inv={w.investigation} /> : null}
+      {w.investigation?.debrief ? <InvestigationDebrief inv={w.investigation} reasoning={s.reasoning ?? null} /> : null}
 
       <Block title="The consultant's walkthrough">
         {d.walk.map((p, i) => (

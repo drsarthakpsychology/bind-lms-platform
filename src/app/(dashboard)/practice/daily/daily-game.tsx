@@ -342,7 +342,7 @@ export function DailyGame({ serverState, save, initial, startTab = "daily" }: { 
             error={shownError}
             onMove={move}
             header={<WorkupHeader game={game} streak={streak} />}
-            hints={<GuidedHints view={game.workup} status={game.meta.hints} onStatus={setHints} onUse={takeHint} disabled={pending} />}
+            hints={tab === "any" ? null : <GuidedHints view={game.workup} status={game.meta.hints} onStatus={setHints} onUse={takeHint} disabled={pending} />}
             end={
               tab === "any" ? (
                 <ReplayEnd onAgain={() => openAny(game.view.caseId, true)} onOther={() => setAnyGame(null)} pending={pending} />

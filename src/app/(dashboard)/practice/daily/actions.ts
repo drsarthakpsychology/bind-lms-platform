@@ -1,6 +1,6 @@
 "use server";
 
-import { istToday } from "@/lib/learn/engine";
+import { addDays, istToday } from "@/lib/learn/engine";
 import { weeklyDrip } from "@/lib/cases/fresh";
 import { ownerTag } from "@/lib/cases/progress";
 import { CASES, caseById } from "@/lib/games/daily/cases";
@@ -311,16 +311,20 @@ async function payXp(userId: string, r: { justFinished: boolean; mode: string; s
  * slot. Nothing is saved and no XP is paid: the browser keeps the log and the
  * server only replays and scores it. Today's daily case stays dated and
  * private until the student has finished it as today's case, so a replay can
- * never spoil it, change the streak or pay daily XP.
+ * never spoil it, change the streak or pay daily XP. The daily cases of the
+ * coming fortnight are held back too, and replays have no hints (they would
+ * spend the student's real hints for nothing).
  */
 async function replayMove(me: { id: string; admin: boolean }, day: string, input: { caseId?: string; log?: unknown; action?: AnyAction }): Promise<MoveResult> {
   const c = typeof input.caseId === "string" ? caseById(input.caseId) : undefined;
-  if (!c || !hasWorkup(c)) return { ok: false, error: "That case isn't available." };
+  if (!c || !hasWorkup(c) || upcomingDaily(day).has(c.id)) return { ok: false, error: "That case isn't available." };
   if (c.id === todaysCase(day).id) {
     const { row } = await loadRow(me.id, "daily", day, c.id);
     if (!row || row.status === "playing") return { ok: false, error: "That's today's case. Finish it as today's case first, then you can investigate it again." };
   }
-  if (input.action && (input.action as { t?: string }).t !== "w" && (input.action as { t?: string }).t !== "hint" && (input.action as { t?: string }).t !== "giveup") return { ok: false, error: "That move isn't allowed." };
+  const t = (input.action as { t?: string } | undefined)?.t;
+  if (t === "hint") return { ok: false, error: "Hints are not used when you investigate a case again." };
+  if (input.action && t !== "w" && t !== "giveup") return { ok: false, error: "That move isn't allowed." };
   return workupMove(me, { c, mode: "practice", isAi: false, day, rowDay: day, stored: false, row: null, hintItem: itemKey("daily", "replay", day, c.id), rawLog: input.log, action: input.action, replay: true });
 }
 
@@ -328,9 +332,19 @@ async function replayMove(me: { id: string; admin: boolean }, day: string, input
 export async function investigateList(): Promise<{ ok: true; cases: InvestigateItem[] } | { ok: false; error: string }> {
   const me = await currentPlayer({ path: "/practice" });
   if (!me) return { ok: false, error: "Please sign in again." };
-  const today = todaysCase(istToday()).id;
-  const cases = CASES.filter((c) => hasWorkup(c) && c.id !== today).map((c) => ({ id: c.id, who: c.opening?.who ?? "A patient", setting: c.setting, difficulty: c.difficulty, guided: !!c.workup?.ideal }));
+  const day = istToday();
+  const held = upcomingDaily(day);
+  const today = todaysCase(day).id;
+  const cases = CASES.filter((c) => hasWorkup(c) && c.id !== today && !held.has(c.id)).map((c) => ({ id: c.id, who: c.opening?.who ?? "A patient", setting: c.setting, difficulty: c.difficulty, guided: !!c.workup?.ideal }));
   return { ok: true, cases };
+}
+
+/** The daily cases of the next fortnight (not today's): kept out of replays so none is seen before its day. */
+const HOLD_DAYS = 14;
+function upcomingDaily(day: string): Set<string> {
+  const out = new Set<string>();
+  for (let i = 1; i <= HOLD_DAYS; i++) out.add(todaysCase(addDays(day, i)).id);
+  return out;
 }
 
 export type InvestigateItem = { id: string; who: string; setting: string; difficulty: 1 | 2 | 3; guided: boolean };
@@ -342,7 +356,8 @@ async function workupMove(
 ): Promise<MoveResult> {
   const { c, mode, stored, hintItem } = x;
   let baseLog = cleanWLog(x.rawLog);
-  if (!stored) {
+  if (x.replay) baseLog = baseLog.filter((a) => a.t !== "hint");
+  else if (!stored) {
     const granted = (await hintedItems(me.id, hintItem).catch(() => new Map<string, number>())).get(hintItem) ?? 0;
     let seen = 0;
     baseLog = baseLog.filter((a) => a.t !== "hint" || ++seen <= granted + 1);
@@ -377,7 +392,8 @@ async function workupMove(
   if (x.replay) {
     // A replay is never saved and never pays.
     const m = await meta(me.id, x.day, false, false);
-    return { ok: true, view: classicOfWorkup(c, progress, mode, me.admin, false), workup: buildWorkupView(c, progress), meta: m, log, justFinished, xp: 0, xpSaved: false };
+    const wv = buildWorkupView(c, progress);
+    return { ok: true, view: classicOfWorkup(c, progress, mode, me.admin, false), workup: { ...wv, hints: { ...wv.hints, next: null } }, meta: m, log, justFinished, xp: 0, xpSaved: false };
   }
   const xp = justFinished ? xpFor(mode, cols.score) : 0;
   // Nothing is saved until the first work-up move, so loading alone leaves an older clue game untouched.

@@ -27,7 +27,7 @@ import {
 } from "./engine";
 import { hintUsesAllowance } from "../engine";
 import { MOVE_LABEL, SNAP_LABEL, SNAP_POINTS, type Move, type SnapAt } from "./ddx-track";
-import { collateralUsed, costOf, reasoningOf, spentOn, testBudget, yieldOf } from "./investigate";
+import { budgetOn, collateralUsed, costOf, reasoningOf, spentOn, testBudget, yieldOf } from "./investigate";
 import {
   AREA_COST,
   FIVE_PS,
@@ -241,7 +241,7 @@ export function buildWorkupView(c: WorkupCase, p: WProgress): WorkupView {
             unsafe: over ? (t.unsafeSkip ?? null) : null,
           };
         }),
-        budget: p.inv ? testBudget(w) : null,
+        budget: p.inv && budgetOn(w) ? testBudget(w) : null,
         spent: spentOn(w, p.tests),
       }
     : null;

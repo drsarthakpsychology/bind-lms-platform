@@ -20,8 +20,10 @@ export type IdealSrc = {
   m: Snap3;
   t: Snap3;
   unsafe?: Record<string, string>;
-  /** Rupees for tests, when the default (investigate.ts) is not right for the case. */
+  /** Rupees for tests, when the default (investigate.ts) is not right for the case; 0 turns the budget off (a case set outside India). */
   budget?: number;
+  /** Tests already done before the visit: test id to the label of the result to read. They cost nothing now. */
+  done?: Record<string, string>;
   coll?: [number, ...CollSrc[]];
 };
 
@@ -43,7 +45,13 @@ export function withIdeal(w: Workup, s: IdealSrc): Workup {
     ...w,
     ideal: ideal(s),
     ...(s.budget ? { testBudget: s.budget } : {}),
-    tests: w.tests.map((t) => (s.unsafe?.[t.id] ? { ...t, unsafeSkip: s.unsafe[t.id] } : t)),
+    ...(s.budget === 0 ? { noBudget: true } : {}),
+    tests: w.tests.map((t) => {
+      let x = t;
+      if (s.done?.[t.id]) x = { ...x, label: s.done[t.id], cost: { rs: 0, days: 0 } };
+      if (s.unsafe?.[t.id]) x = { ...x, unsafeSkip: s.unsafe[t.id] };
+      return x;
+    }),
     ...(s.coll
       ? {
           collateral: {

@@ -137,6 +137,8 @@ export type Workup = {
   collateral?: Collateral;
   /** Rupees the family can spend on tests (optional; worked out from the tests when missing). */
   testBudget?: number;
+  /** No rupee budget or prices shown (a case set outside India). */
+  noBudget?: boolean;
   debrief: {
     walk: string[];
     errors: string[];

@@ -77,11 +77,12 @@ vi.mock("@/lib/db/all-rows", () => ({ allRows: async (f: () => PromiseLike<unkno
 
 import { CASES } from "@/lib/games/daily/cases";
 import { dailyPick } from "@/lib/games/daily/engine";
-import { istToday } from "@/lib/learn/engine";
+import { addDays, istToday } from "@/lib/learn/engine";
 import { dailyMove, investigateList, type AnyAction } from "./actions";
 
 const today = dailyPick(istToday(), CASES);
-const c = CASES.find((x) => x.id !== today.id && !!x.workup?.ideal)!;
+const held = new Set(Array.from({ length: 14 }, (_, i) => dailyPick(addDays(istToday(), i + 1), CASES).id));
+const c = CASES.find((x) => x.id !== today.id && !held.has(x.id) && !!x.workup?.ideal)!;
 
 beforeEach(() => {
   h.state.rows = [];
@@ -132,6 +133,25 @@ describe("investigate any case", () => {
     expect(h.state.rows).toHaveLength(1);
   });
 
+  it("holds back the daily cases of the next fortnight, and offers no hints", async () => {
+    const soon = [...new Set(Array.from({ length: 14 }, (_, i) => dailyPick(addDays(istToday(), i + 1), CASES)))].filter((x) => x.id !== today.id && x.workup);
+    const list = await investigateList();
+    if (!list.ok) throw new Error(list.error);
+    for (const x of soon) {
+      expect(list.cases.some((y) => y.id === x.id), x.id).toBe(false);
+      expect((await dailyMove({ mode: "replay", caseId: x.id, format: "workup" })).ok, x.id).toBe(false);
+    }
+    const open = list.cases[0];
+    const start = await dailyMove({ mode: "replay", caseId: open.id, format: "workup" });
+    if (!start.ok) throw new Error(start.error);
+    expect(start.workup?.hints.next).toBeNull();
+    expect((await dailyMove({ mode: "replay", caseId: open.id, log: [], action: { t: "hint" }, format: "workup" })).ok).toBe(false);
+    // Hints slipped into the browser's log are dropped.
+    const sneaky = await dailyMove({ mode: "replay", caseId: open.id, log: [{ t: "hint" }, { t: "hint" }], format: "workup" });
+    if (!sneaky.ok) throw new Error(sneaky.error);
+    expect(sneaky.workup?.hints.used).toBe(0);
+  });
+
   it("lists cases by who and where, never by diagnosis, and leaves out today's", async () => {
     const res = await investigateList();
     if (!res.ok) throw new Error(res.error);
@@ -139,7 +159,7 @@ describe("investigate any case", () => {
     expect(res.cases.some((x) => x.id === today.id)).toBe(false);
     const json = JSON.stringify(res.cases);
     expect(json).not.toContain('"answer"');
-    expect(res.cases.filter((x) => x.guided).length).toBeGreaterThanOrEqual(20);
+    expect(res.cases.filter((x) => x.guided).length).toBe(CASES.filter((x) => x.workup?.ideal && x.id !== today.id && !held.has(x.id)).length);
   });
 
   it("an older client's daily move gets no investigation layer and the same scoring", async () => {
@@ -147,7 +167,7 @@ describe("investigate any case", () => {
     const res = await dailyMove({ mode: "practice", caseId: p.id, action: { t: "w", k: "next" }, format: "workup" });
     if (!res.ok) throw new Error(res.error);
     expect(res.workup?.investigation).toBeNull();
-    expect(res.workup?.score.outOf).toBe(100);
+    expect(res.workup?.score.reasoning).toBeUndefined();
     expect(res.workup?.tests).toBeNull();
   });
 });

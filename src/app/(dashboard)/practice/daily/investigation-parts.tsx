@@ -214,13 +214,21 @@ export function BudgetLine({ t }: { t: NonNullable<WorkupView["tests"]> }) {
 const MOVE_TONE = { toward: "bg-status-success-bg text-status-success-fg", held: "bg-status-success-bg text-status-success-fg", flat: "bg-status-pending-bg", stuck: "bg-status-pending-bg", away: "bg-status-alert-bg text-status-alert-fg" } as const;
 
 /** The student's trail, and the consultant's path beside it when the case has one. */
-export function InvestigationDebrief({ inv }: { inv: InvestigationView }) {
+export function InvestigationDebrief({ inv, reasoning }: { inv: InvestigationView; reasoning: { got: number; max: number; notes: string[] } | null }) {
   const d = inv.debrief;
   if (!d) return null;
   return (
     <div className="space-y-5">
       <div className="min-w-0 space-y-2">
-        <h3 className="text-eyebrow text-link">Your reasoning</h3>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <h3 className="text-eyebrow text-link">Your reasoning</h3>
+          {reasoning ? (
+            <p className="font-pix text-2xl tabular-nums" aria-label={`Reasoning ${reasoning.got} out of ${reasoning.max}`}>
+              {reasoning.got}
+              <span className="text-base text-muted-foreground">/{reasoning.max}</span>
+            </p>
+          ) : null}
+        </div>
         <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
           {(
             [
@@ -239,6 +247,13 @@ export function InvestigationDebrief({ inv }: { inv: InvestigationView }) {
             </div>
           ))}
         </dl>
+        {reasoning?.notes.length ? (
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            {reasoning.notes.map((n, i) => (
+              <li key={i}>{n}</li>
+            ))}
+          </ul>
+        ) : null}
       </div>
 
       <div className="min-w-0 space-y-2">

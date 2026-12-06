@@ -3,7 +3,8 @@ import { CASES } from "../cases";
 import { CHAPTERS } from "../../diagnoses";
 import { applyW, cleanWLog, isAnswer, replayW, scoreW, startW, type WAction, type WorkupCase, type WProgress } from "./engine";
 import { buildWorkupView } from "./view";
-import { costOf, keyQuestions, reasoningOf, spentOn, testBudget } from "./investigate";
+import { budgetOn, costOf, keyQuestions, reasoningOf, spentOn, testBudget } from "./investigate";
+import { fitOf, FULL_FIT, SNAP_POINTS } from "./ddx-track";
 import { AREA_COST, FIVE_PS, FOLLOW_COST, HISTORY_AREAS, HISTORY_BUDGET, MSE_DOMAINS, RISK_AREAS, TEST_PICKS, type HistoryAreaId } from "./types";
 
 const ALL = CASES.filter((c): c is WorkupCase => !!c.workup);
@@ -101,9 +102,43 @@ describe("ideal paths", () => {
     expect(r.got, `${c.id}: ${r.notes.join(" | ")}`).toBeGreaterThanOrEqual(27);
     expect(r.track.steps.every((s) => s.move === "toward" || s.move === "held")).toBe(true);
     const s = scoreW(c, p);
-    expect(s.outOf).toBe(130);
+    expect(s.reasoning?.got).toBe(r.got);
+    expect(s.parts.map((x) => x.id)).not.toContain("reasoning");
     expect(s.total).toBeGreaterThanOrEqual(85);
     expect(s.total).toBeLessThanOrEqual(100);
+  });
+
+  it.each(IDEAL.map((c) => [c.id, c] as const))("%s: the consultant's lists, given with the three confidence words, earn full points", (_, c) => {
+    const word = (v: number) => (v >= 5 ? 6 : v >= 2 ? 3 : 1);
+    for (const at of SNAP_POINTS) {
+      const e = c.workup.ideal!.ddx[at];
+      expect(fitOf({ ids: e.ids, c: e.conf.map(word) }, e), `${c.id} ${at}`).toBeGreaterThanOrEqual(FULL_FIT);
+    }
+  });
+
+  it("collateral is a real choice: no case lets every source be opened", () => {
+    for (const c of ALL.filter((x) => x.workup.collateral)) {
+      const all = c.workup.collateral!.sources.reduce((a, s) => a + s.cost, 0);
+      expect(all, c.id).toBeGreaterThan(c.workup.collateral!.budget);
+    }
+  });
+
+  it("results already in hand cost nothing and are labelled as results to read", () => {
+    for (const [id, t] of [["dc-001", "t2"], ["dc-009", "t3"], ["dc-010", "t3"], ["dc-051", "t1"]] as const) {
+      const x = byId(id).workup.tests.find((y) => y.id === t)!;
+      expect(costOf(x), id).toEqual({ rs: 0, days: 0 });
+      expect(x.label, id).toMatch(/result/i);
+    }
+    expect(byId("dc-001").workup.tests.find((y) => y.id === "t2")!.unsafeSkip).toBeTruthy();
+    expect(byId("dc-046").workup.tests.find((y) => y.id === "t2")!.unsafeSkip).toBeUndefined();
+    expect(byId("dc-047").workup.tests.find((y) => y.id === "t2")!.unsafeSkip).toBeUndefined();
+  });
+
+  it("a case set outside India has no rupee budget", () => {
+    const k = byId("dc-010");
+    expect(budgetOn(k.workup)).toBe(false);
+    const p = { ...applyW(k, startW(), { t: "w", k: "next", inv: true }), stage: 4 };
+    expect(buildWorkupView(k, p).tests!.budget).toBeNull();
   });
 });
 
@@ -229,12 +264,18 @@ describe("investigation moves", () => {
     expect(progress.snaps.h?.ids).toEqual(["panic", "gad", "agoraphobia"]);
   });
 
-  it("an older screen's run scores out of the same 100 as before", () => {
+  it("an older screen's run scores out of the same 100 as before, with no Reasoning", () => {
     const p = { ...playIdeal(c), inv: false, snaps: {}, coll: [] };
     const s = scoreW(c, p);
-    expect(s.outOf).toBe(100);
-    expect(s.parts.map((x) => x.id)).not.toContain("reasoning");
+    expect(s.reasoning).toBeUndefined();
     expect(s.total).toBe(s.parts.reduce((a, x) => a + x.got, 0) - s.hintLoss);
+  });
+
+  it.each(IDEAL.map((k) => [k.id, k] as const))("%s: the saved score is the same for the same moves with or without the investigation", (_, k) => {
+    const inv = playIdeal(k);
+    const old = { ...inv, inv: false, snaps: {}, coll: [] };
+    expect(scoreW(k, inv).total).toBe(scoreW(k, old).total);
+    expect(scoreW(k, inv).parts).toEqual(scoreW(k, old).parts);
   });
 
   it("skipping an unsafe-to-skip test costs safety points", () => {
@@ -290,7 +331,7 @@ describe("what the browser sees", () => {
     expect(d.path!.ddx.map((x) => x.at)).toEqual(["h", "m", "t"]);
     expect(d.path!.ddx.every((x) => x.yours !== null)).toBe(true);
     expect(v.investigation!.snaps).toHaveLength(3);
-    expect(v.score.parts.find((x) => x.id === "reasoning")!.done).toBe(true);
+    expect(v.score.reasoning?.done).toBe(true);
   });
 
   it("a case without an ideal path still shows the trail, with no path", () => {

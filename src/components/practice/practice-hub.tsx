@@ -47,12 +47,12 @@ export const MAIN_TOOLS: HubTool[] = [
  * one cases library (the raw journal-article Case library stays off).
  */
 export const THINK_TOOLS: HubTool[] = [
-  { href: "/practice/daily?investigate=1", title: "Investigate any case", text: "Work up any case again and set your path beside the consultant's.", icon: Route, flag: "learn", tone: "plain" },
   { href: "/practice/detective", title: "Clinic detective", text: "Name the disorder or medicine from clues.", icon: Search, flag: "learn", tone: "plain" },
   { href: "/practice/scenarios", title: "What would you do", text: "Tricky patient moments, real consequences.", icon: MessagesSquare, flag: "learn", tone: "plain" },
   { href: "/practice/terms", title: "Say it clinically", text: "Everyday words into case-sheet words.", icon: Languages, flag: "learn", tone: "plain" },
   { href: "/practice/judgment", title: "Judgment calls", text: "New facts change the odds.", icon: Gauge, flag: "judgment", tone: "plain" },
   { href: "/practice/ethics", title: "Ethics, law & referral", text: "What to do, then the law behind it.", icon: Scale, flag: "ethics", tone: "plain" },
+  { href: "/practice/daily?investigate=1", title: "Investigate any case", text: "Work up any case again and set your path beside the consultant's.", icon: Route, flag: "learn", tone: "plain" },
 ];
 
 export const MORE_TOOLS: HubTool[] = [

@@ -119,6 +119,11 @@ export function testBudget(w: Pick<Workup, "tests" | "testBudget">): number {
   return Math.max(2000, Math.ceil((needed * 1.25 + 1500) / 500) * 500);
 }
 
+/** Whether this case plays with a rupee budget for tests. */
+export function budgetOn(w: Pick<Workup, "noBudget">): boolean {
+  return !w.noBudget;
+}
+
 export function spentOn(w: Pick<Workup, "tests">, ids: string[]): { rs: number; days: number } {
   let rs = 0;
   let days = 0;

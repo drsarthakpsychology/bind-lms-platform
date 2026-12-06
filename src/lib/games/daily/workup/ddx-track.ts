@@ -45,6 +45,8 @@ export type Track = {
 };
 
 export const FIT_POINTS = 2;
+/** A list this close to the expected one earns full points (three confidence words cannot match 9, 1, 1 exactly). */
+export const FULL_FIT = 0.75;
 export const STEP_POINTS = 3;
 export const DDX_TRACK_MAX = FIT_POINTS * SNAP_POINTS.length + STEP_POINTS * 2;
 
@@ -96,8 +98,8 @@ export function trackDdx(snaps: Partial<Record<SnapAt, Snap>>, expected: Record<
     const s = snaps[at];
     if (!s) continue;
     fit[at] = fitOf(s, expected[at]);
-    // Full points from 0.8 up: a fair working list need not match the consultant's exactly.
-    points += FIT_POINTS * Math.min(1, fit[at]! / 0.8);
+    // Full points from FULL_FIT up: a fair working list need not match the consultant's exactly.
+    points += FIT_POINTS * Math.min(1, fit[at]! / FULL_FIT);
   }
   if (!snaps.h) notes.push("No differential was committed after the history.");
   if (!snaps.m) notes.push("No differential was committed after the mental state examination.");

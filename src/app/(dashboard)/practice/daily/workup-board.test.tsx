@@ -59,6 +59,6 @@ describe("investigation on the work-up board", () => {
     expect(screen.getByText("Your reasoning")).toBeTruthy();
     expect(screen.getByText("The consultant's path beside yours")).toBeTruthy();
     expect(screen.getByText(ideal.ddx.h.why)).toBeTruthy();
-    expect(screen.getByText(/counted out of 100/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Reasoning \d+ out of 30$/)).toBeTruthy();
   });
 });
