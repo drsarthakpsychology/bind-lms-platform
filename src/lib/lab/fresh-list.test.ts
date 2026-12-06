@@ -7,7 +7,7 @@ describe("a restarted word list", () => {
   const taken = new Set(plan.flatMap((t) => (t.stim.t === "list" ? t.stim.words : [])));
 
   it("spare words are new and never mistaken for a planned word", () => {
-    const planned = [...taken, ...WORD_POOL];
+    const planned = [...taken, ...WORD_POOL, "marble", "bottle", "cotton", "spider", "pocket", "ribbon", "turtle", "walnut"];
     for (const w of RESERVE_WORDS) {
       expect(planned.includes(w)).toBe(false);
       for (const p of planned) expect(editDistanceAtMostOne(w, p)).toBe(false);

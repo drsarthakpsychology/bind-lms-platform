@@ -88,8 +88,8 @@ export const WORD_POOL = [
  * one the student has already seen. Keep them at least two letters apart from every other word.
  */
 export const RESERVE_WORDS = [
-  "spoon", "carrot", "bridge", "trumpet", "pumpkin", "shovel", "lantern", "teapot",
-  "donkey", "sandal", "bagel", "cactus", "goblet", "thimble", "walrus", "zipper",
+  "spoon", "turnip", "bridge", "trumpet", "pumpkin", "shovel", "lantern", "teapot",
+  "goose", "sandal", "bagel", "cactus", "goblet", "thimble", "walrus", "zipper",
   "pickle", "whistle", "hornet", "kennel", "saucer", "sponge", "ostrich", "scarf",
 ] as const;
 

@@ -33,3 +33,24 @@ describe("taps open a screen once", () => {
     expect(bad).toEqual([]);
   });
 });
+
+import { clearReplayLog, readReplayLog, replayEpoch, writeReplayLog } from "@/practise/cases/investigate";
+
+describe("the replay log", () => {
+  it("an older save that lands after Start again does not bring the old moves back", async () => {
+    const id = "case-r11";
+    const epoch = replayEpoch(id);
+    await writeReplayLog(id, [1, 2], epoch);
+    expect(await readReplayLog(id)).toEqual([1, 2]);
+    // A move is out on the network, the student taps Start again, then the move's answer arrives.
+    const late = writeReplayLog(id, [1, 2, 3], epoch);
+    const cleared = clearReplayLog(id);
+    await Promise.all([late, cleared]);
+    expect(await readReplayLog(id)).toEqual([]);
+    // A save that began before the clear is dropped; one from the new round is kept.
+    await writeReplayLog(id, [9], epoch);
+    expect(await readReplayLog(id)).toEqual([]);
+    await writeReplayLog(id, [4], replayEpoch(id));
+    expect(await readReplayLog(id)).toEqual([4]);
+  });
+});
