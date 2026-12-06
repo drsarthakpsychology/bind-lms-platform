@@ -1,4 +1,4 @@
-import { experimentById } from "./experiments";
+import { webExperimentById } from "./experiments3";
 
 export type LabEntry = { title: string; href: string; recheckHref: string; kind: "experiment" | "case" };
 
@@ -12,6 +12,6 @@ export function labEntryLight(key: string, caseTitles: Record<string, string>): 
     const title = caseTitles[id];
     return title ? { title, href: `/games/lab/cases/${id}`, recheckHref: `/games/lab/cases/${id}`, kind: "case" } : null;
   }
-  const e = experimentById(key);
+  const e = webExperimentById(key);
   return e ? { title: e.title, href: `/games/lab/${e.id}`, recheckHref: `/games/lab/${e.id}?recheck=1`, kind: "experiment" } : null;
 }

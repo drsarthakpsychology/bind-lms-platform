@@ -1,16 +1,17 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { ArrowLeft, ArrowRight, Baby, Brain, Check, Eye, FlaskConical, Lightbulb, Microscope, RotateCcw, Sparkles, Timer, Users } from "lucide-react";
+import { Baby, Brain, Eye, Lightbulb, Microscope, Sparkles, Users } from "lucide-react";
+import { BackLink, NextStep, PageFrame, Row, RowList, Section, EmptyLine } from "@/components/ds";
 import { emptyState, istToday, labRechecksDue, type LearnState } from "@/lib/learn/engine";
 import { initLearnStore, useLearnState } from "@/lib/learn/store";
-import { EXPERIMENTS, type LabExperiment } from "@/lib/lab/experiments";
-import { cn } from "@/lib/utils";
+import type { LabExperiment } from "@/lib/lab/experiments";
+import { WEB_EXPERIMENTS } from "@/lib/lab/experiments3";
+import { STAGES } from "@/lib/lab/practical";
+import { labKind, PRACTICALS, type LabKind } from "@/lib/lab/practicals";
 import { labEntryLight } from "@/lib/lab/entry-light";
 import type { CaseSummary } from "@/lib/casebook/types";
 import { CasebookShelf } from "@/components/casebook/casebook-shelf";
-import { backLinkClass } from "@/components/design-system/back-link";
 
 const EMPTY = emptyState();
 const AREA_ICON = { Memory: Brain, Attention: Eye, Perception: Eye, Learning: Sparkles, Thinking: Lightbulb, Methods: Microscope, Development: Baby, Social: Users } as const;
@@ -22,7 +23,10 @@ function nextStep(st: LearnState, caseTitles: Record<string, string>): { href: s
     const e = due.map((k) => labEntryLight(k, caseTitles)).find((x) => x !== null);
     if (e) return { href: e.recheckHref, title: `${e.kind === "case" ? "Play again" : "Re-check"}: ${e.title}`, why: `${e.kind === "case" ? "A quick round" : "Three quick questions"}. ${due.length > 1 ? `${due.length} re-checks are due.` : "Recalling it now makes it last."}`, recheck: true };
   }
-  const todo = EXPERIMENTS.find((e) => !st.lab[e.id]);
+  // A practical that was started but not finished comes first, then the next practical, then the rest.
+  const open = WEB_EXPERIMENTS.find((e) => labKind(e.id) === "practical" && st.lab[e.id]?.practical && (st.lab[e.id].practical?.stage ?? 0) < STAGES.length);
+  if (open) return { href: `/games/lab/${open.id}`, title: open.title, why: "Pick up where you stopped.", recheck: false };
+  const todo = WEB_EXPERIMENTS.find((e) => labKind(e.id) === "practical" && !st.lab[e.id]?.practical) ?? WEB_EXPERIMENTS.find((e) => !st.lab[e.id]);
   if (todo) return { href: `/games/lab/${todo.id}`, title: todo.title, why: todo.hook, recheck: false };
   return null;
 }
@@ -39,6 +43,10 @@ function headline(e: LabExperiment, r: Record<string, number>): string | null {
       return r.k !== undefined ? `About ${r.k} squares held` : null;
     case "muller-lyer":
       return r.finsOut !== undefined ? `Fooled by ${r.finsOut}%` : null;
+    case "reaction-time":
+      return r.slope !== undefined ? `${r.slope} ms per bit` : null;
+    case "signal-detection":
+      return r.dprime !== undefined ? `d\u2032 ${r.dprime}` : null;
     case "bias-spotter":
       return r.biasRight !== undefined ? `${r.biasRight} of ${r.of} traps named` : null;
     case "schedules":
@@ -58,115 +66,78 @@ function headline(e: LabExperiment, r: Record<string, number>): string | null {
   }
 }
 
+const GROUPS: { kind: LabKind; title: string; lead: string }[] = [
+  { kind: "practical", title: "Practicals", lead: "Take part, name the design, work with your own data, do the statistics and write the report." },
+  { kind: "experiment", title: "Experiments", lead: "Run it on yourself and read why it happens." },
+  { kind: "exercise", title: "Method exercises", lead: "Judge designs, claims and cases. You pick answers here, you do not collect data." },
+];
+
+/** All six stages of a practical, start to finish. */
+const PRACTICAL_MINUTES = 25;
+
+/** What a practical row says on the right: how far the student has got. */
+function practicalProgress(st: LearnState, id: string): string | null {
+  const p = st.lab[id]?.practical;
+  if (!p) return null;
+  const stage = p.stage ?? 1;
+  return stage >= STAGES.length ? "Report checked" : `Stage ${Math.min(stage + 1, STAGES.length)} of ${STAGES.length}`;
+}
+
 export function LabHome({ cases, serverState, save }: { cases: CaseSummary[]; serverState: LearnState | null; save: (s: LearnState) => Promise<unknown> }) {
   initLearnStore(serverState, save);
   const st = useLearnState(serverState ?? EMPTY);
   const next = nextStep(st, Object.fromEntries(cases.map((c) => [c.id, c.title])));
-  const doneCount = EXPERIMENTS.filter((e) => st.lab[e.id]).length;
-  const levels = ["Foundation", "Intermediate", "Advanced"] as const;
+  const doneCount = WEB_EXPERIMENTS.filter((e) => st.lab[e.id]).length;
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-4xl space-y-8">
-      <Link href="/games" className={backLinkClass}>
-        <ArrowLeft className="size-4" aria-hidden /> Back to Games
-      </Link>
-
-      <header className="flex items-start gap-4">
-        <span className="grid size-14 shrink-0 place-items-center rounded-2xl border-2 border-foreground bg-primary text-primary-foreground hard-shadow-sm">
-          <FlaskConical className="size-7" aria-hidden />
-        </span>
-        <div className="min-w-0">
-          <p className="text-eyebrow text-link">Psychology Lab</p>
-          <h1 className="text-h1">
-            Do the experiment. <span className="font-serif italic font-normal">Then</span> read why.
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">Classic experiments you run on yourself.</p>
-        </div>
-      </header>
-
-      <div className="flex items-center gap-3" aria-label={`${doneCount} of ${EXPERIMENTS.length} experiments done`}>
-        <div className="flex gap-1.5" aria-hidden>
-          {EXPERIMENTS.map((e) => (
-            <span key={e.id} className={cn("size-3 rounded-full border-2 border-foreground", st.lab[e.id] ? "bg-primary" : "bg-background")} />
-          ))}
-        </div>
-        <span className="text-sm font-semibold tabular-nums">
-          {doneCount} of {EXPERIMENTS.length} done
-        </span>
+    <PageFrame area="practise">
+      <div className="flex min-w-0 flex-col gap-3">
+        <BackLink href="/games">Games</BackLink>
+        <header className="space-y-1">
+          <h1 className="type-h1">Psychology Lab</h1>
+          <p className="type-small text-muted-foreground">Be the participant first. Then be the experimenter.</p>
+        </header>
       </div>
 
       {next ? (
-        <Link href={next.href} className="btn-sweep flex items-center gap-4 rounded-3xl border-2 border-foreground bg-primary p-5 text-primary-foreground hard-shadow-md transition-transform active:translate-y-0.5">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl border-2 border-foreground bg-card text-foreground">
-            {next.recheck ? <RotateCcw className="size-6" aria-hidden /> : <FlaskConical className="size-6" aria-hidden />}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-xs font-semibold uppercase tracking-wide opacity-80">{next.recheck ? "Due now" : doneCount ? "Next experiment" : "Start here"}</span>
-            <span className="block text-xl font-bold leading-tight">{next.title}</span>
-            <span className="block text-sm opacity-85">{next.why}</span>
-          </span>
-          <ArrowRight className="size-6 shrink-0" aria-hidden />
-        </Link>
+        <NextStep
+          label={next.recheck ? "Due now" : doneCount ? "Next" : "Start here"}
+          title={next.title}
+          sub={next.why}
+          pct={(doneCount / WEB_EXPERIMENTS.length) * 100}
+          pctLabel="Lab activities done"
+          pctText={`${doneCount} of ${WEB_EXPERIMENTS.length} done`}
+          href={next.href}
+          action={next.recheck ? "Re-check" : "Open"}
+        />
       ) : (
-        <div className="rounded-3xl border-2 border-foreground bg-card p-5">
-          <p className="font-bold">All experiments done, and nothing due.</p>
-          <p className="text-sm text-muted-foreground">Re-checks show up here when due.</p>
-        </div>
+        <EmptyLine title="Everything is done, and nothing is due.">Re-checks show up here when they are due.</EmptyLine>
       )}
 
-      {levels.map((lvl) => {
-        const items = EXPERIMENTS.filter((e) => e.level === lvl);
+      {GROUPS.map((g) => {
+        const order = (id: string) => PRACTICALS.findIndex((p) => p.id === id);
+        // Practicals run in their teaching order; the rest keep their catalogue order.
+        const items = WEB_EXPERIMENTS.filter((e) => labKind(e.id) === g.kind).sort((a, b) => (g.kind === "practical" ? order(a.id) - order(b.id) : a.num - b.num));
         if (!items.length) return null;
         return (
-          <section key={lvl} aria-labelledby={`lvl-${lvl}`} className="space-y-3">
-            <h2 id={`lvl-${lvl}`} className="flex items-center gap-2 text-lg font-bold">
-              <span className="size-2 rounded-full bg-primary ring-2 ring-foreground" aria-hidden /> {lvl}
-            </h2>
-            <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
+          <Section key={g.kind} title={g.title}>
+            <p className="max-w-[65ch] type-small text-muted-foreground">{g.lead}</p>
+            <RowList label={g.title}>
               {items.map((e) => {
                 const r = st.lab[e.id];
                 const Icon = AREA_ICON[e.area];
+                const status = g.kind === "practical" ? practicalProgress(st, e.id) : r ? "Done" : null;
                 const h = r ? headline(e, r.result) : null;
-                return (
-                  <li key={e.id}>
-                    <Link href={`/games/lab/${e.id}`} className="group flex h-full flex-col gap-3 rounded-2xl border-2 border-foreground bg-card p-4 transition-transform hover:-translate-y-0.5 hover:hard-shadow-sm active:translate-y-0.5">
-                      <span className="flex items-start gap-3">
-                        <span className="grid size-10 shrink-0 place-items-center rounded-xl border-2 border-foreground bg-background">
-                          <Icon className="size-5" aria-hidden />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-mono text-xs font-bold text-link">
-                            {String(e.num).padStart(2, "0")} · {e.area}
-                          </span>
-                          <span className="block font-bold leading-tight">{e.title}</span>
-                        </span>
-                        {r && (
-                          <span className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-foreground bg-primary text-primary-foreground" aria-label="Done">
-                            <Check className="size-4" aria-hidden />
-                          </span>
-                        )}
-                      </span>
-                      <span className="text-sm leading-snug text-muted-foreground">{e.hook}</span>
-                      <span className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold">
-                        <span className="inline-flex items-center gap-1">
-                          <Timer className="size-3.5" aria-hidden /> {e.minutes} min
-                        </span>
-                        {h && <span className="rounded-full border-2 border-foreground bg-background px-2 py-0.5">{h}</span>}
-                      </span>
-                    </Link>
-                  </li>
-                );
+                return <Row key={e.id} href={`/games/lab/${e.id}`} icon={<Icon />} title={e.title} meta={h ? `${e.hook} Last time: ${h}.` : e.hook} trailing={status ?? `${g.kind === "practical" ? PRACTICAL_MINUTES : e.minutes} min`} />;
               })}
-            </ul>
-          </section>
+            </RowList>
+          </Section>
         );
       })}
 
       <CasebookShelf cases={cases} st={st} today={istToday()} />
 
-      <p className="rounded-2xl border-2 border-dashed border-foreground/50 p-4 text-sm text-muted-foreground">
-        For learning, not diagnosis. One run is a rough measure.
-      </p>
-    </div>
+      <p className="type-small text-muted-foreground">For learning, not diagnosis. One run is a rough measure.</p>
+    </PageFrame>
   );
 }

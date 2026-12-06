@@ -66,6 +66,33 @@ export type LabRecord = {
   recheck: { step: number; due: string };
   /** The student wrote a reflection at least once. */
   reflected: boolean;
+  /**
+   * Six-stage practicals only (src/lib/lab/practical.ts): the latest run's
+   * summary and how far the student got. Optional, so records saved before
+   * practicals existed, and records written by the app, load unchanged.
+   */
+  practical?: LabPractical;
+};
+
+/** The saved part of a practical: small numbers only, never the trial list. */
+export type LabPractical = {
+  mode: "timed" | "untimed" | "sample";
+  variant?: string;
+  input?: string;
+  device?: string;
+  /** The run this belongs to (matches lab_runs.id once that table exists). */
+  runId?: string;
+  conditions: { id: string; label: string; n: number; kept: number; errors: number; tooFast: number; tooSlow: number; mean: number; sd: number }[];
+  measures: Record<string, number>;
+  series?: Record<string, number[]>;
+  /** The within-student difference score compared across the class. */
+  diff: number | null;
+  usable: boolean;
+  design?: { right: number; total: number };
+  stats?: { right: number; total: number; hints: number };
+  report?: { met: number; total: number };
+  /** Furthest stage reached, 0 to 6. */
+  stage?: number;
 };
 
 export type StudyProgress = {
@@ -194,7 +221,46 @@ function normaliseLab(raw: unknown): Record<string, LabRecord> {
     const check = r.check && typeof r.check.right === "number" && typeof r.check.total === "number" ? { right: r.check.right, total: r.check.total } : null;
     const recheck = r.recheck && typeof r.recheck.step === "number" && typeof r.recheck.due === "string" && DAY_RE.test(r.recheck.due) ? { step: r.recheck.step, due: r.recheck.due } : { step: 0, due: addDays(r.last, LAB_RECHECK_DAYS[0]) };
     out[id] = { runs: typeof r.runs === "number" && r.runs > 0 ? Math.floor(r.runs) : 1, first: r.first, last: r.last, result, check, recheck, reflected: r.reflected === true };
+    const practical = normalisePractical(r.practical);
+    if (practical) out[id].practical = practical;
   }
+  return out;
+}
+
+const fin = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
+const shortText = (x: unknown, max = 40): string | undefined => (typeof x === "string" && x.length > 0 && x.length <= max ? x : undefined);
+const count = (x: unknown): number => (fin(x) && x >= 0 ? Math.floor(x) : 0);
+
+/** Anything that is not a well-formed practical is dropped; the rest of the record still loads. */
+function normalisePractical(raw: unknown): LabPractical | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const p = raw as Record<string, unknown>;
+  if (p.mode !== "timed" && p.mode !== "untimed" && p.mode !== "sample") return undefined;
+  const conditions = (Array.isArray(p.conditions) ? p.conditions : [])
+    .filter((c): c is Record<string, unknown> => !!c && typeof c === "object" && !!shortText((c as Record<string, unknown>).id) && !!shortText((c as Record<string, unknown>).label))
+    .slice(0, 6)
+    .map((c) => ({ id: c.id as string, label: c.label as string, n: count(c.n), kept: count(c.kept), errors: count(c.errors), tooFast: count(c.tooFast), tooSlow: count(c.tooSlow), mean: fin(c.mean) ? c.mean : 0, sd: fin(c.sd) ? c.sd : 0 }));
+  const measures = Object.fromEntries(Object.entries((p.measures && typeof p.measures === "object" ? p.measures : {}) as Record<string, unknown>).filter(([k, v]) => k.length <= 40 && fin(v)).slice(0, 24)) as Record<string, number>;
+  const series = Object.fromEntries(
+    Object.entries((p.series && typeof p.series === "object" ? p.series : {}) as Record<string, unknown>)
+      .filter(([k, v]) => k.length <= 40 && Array.isArray(v))
+      .slice(0, 4)
+      .map(([k, v]) => [k, (v as unknown[]).filter(fin).slice(0, 16)]),
+  ) as Record<string, number[]>;
+  const out: LabPractical = { mode: p.mode, conditions, measures, diff: fin(p.diff) ? p.diff : null, usable: p.usable === true };
+  if (Object.keys(series).length) out.series = series;
+  for (const k of ["variant", "input", "device", "runId"] as const) {
+    const v = shortText(p[k], 64);
+    if (v) out[k] = v;
+  }
+  const score = (x: unknown) => (x && typeof x === "object" && fin((x as { total?: unknown }).total) ? (x as Record<string, unknown>) : null);
+  const d = score(p.design);
+  if (d) out.design = { right: count(d.right), total: count(d.total) };
+  const st = score(p.stats);
+  if (st) out.stats = { right: count(st.right), total: count(st.total), hints: count(st.hints) };
+  const rep = score(p.report);
+  if (rep) out.report = { met: count(rep.met), total: count(rep.total) };
+  if (fin(p.stage)) out.stage = Math.max(0, Math.min(6, Math.floor(p.stage)));
   return out;
 }
 
@@ -624,12 +690,13 @@ export function recordBlitzRound(s: LearnState, right: number): LearnState {
   return { ...s, blitzBest: Math.max(s.blitzBest, n), badges };
 }
 
-export function recordLabRun(s: LearnState, id: string, result: Record<string, number>, today: string): LearnState {
+export function recordLabRun(s: LearnState, id: string, result: Record<string, number>, today: string, opts: { /** false for a run that is not the student's own work (a sample data set): recorded, never paid. */ paid?: boolean } = {}): LearnState {
   const prev = s.lab[id];
   const rec: LabRecord = prev
     ? { ...prev, runs: prev.runs + 1, last: today, result }
     : { runs: 1, first: today, last: today, result, check: null, recheck: { step: 0, due: addDays(today, LAB_RECHECK_DAYS[0]) }, reflected: false };
   const next = { ...s, lab: { ...s.lab, [id]: rec } };
+  if (opts.paid === false) return next;
   if (!prev) return gainXp(next, LAB_XP.firstRun, today);
   return prev.last === today ? next : gainXp(next, LAB_XP.rerun, today);
 }
@@ -657,6 +724,24 @@ export function recordLabReflection(s: LearnState, id: string, today: string): L
   const prev = s.lab[id];
   if (!prev || prev.reflected) return s;
   return gainXp({ ...s, lab: { ...s.lab, [id]: { ...prev, reflected: true } } }, LAB_XP.reflect, today);
+}
+
+/**
+ * Keep a practical's summary and progress on the record. The run itself is
+ * recorded (and paid) by recordLabRun; this adds no points, so re-saving a
+ * stage can never be farmed. `stage` only ever moves forward.
+ */
+export function recordLabPractical(s: LearnState, id: string, patch: Partial<LabPractical>): LearnState {
+  const prev = s.lab[id];
+  if (!prev) return s;
+  const before = prev.practical;
+  // A new run (a summary comes with the patch) starts the later stages afresh.
+  const fresh = patch.conditions !== undefined;
+  const base: Partial<LabPractical> = fresh ? {} : (before ?? {});
+  const merged = { ...base, ...patch } as LabPractical;
+  if (!merged.mode || !merged.conditions || !merged.measures) return s;
+  merged.stage = Math.max(fresh ? 0 : (before?.stage ?? 0), patch.stage ?? 0);
+  return { ...s, lab: { ...s.lab, [id]: { ...prev, practical: merged } } };
 }
 
 /** Experiments whose check questions are due again (oldest due first). */
