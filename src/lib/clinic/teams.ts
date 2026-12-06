@@ -97,6 +97,15 @@ export function clockWords(t: string): string {
   return `${h12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
 }
 
+/** "Next: Tue 1 Dec, 11 am to 2 pm; ...; and 3 more." from sorted "date|batch" keys. */
+export function nextDaysLine(keys: readonly string[], times: ClinicBatchTimes): string {
+  const line = (k: string) => {
+    const batch = k.slice(11) as ClinicBatch;
+    return `${fmtDay(k.slice(0, 10))}, ${clockWords(times[batch].start)} to ${clockWords(times[batch].end)}`;
+  };
+  return `Next: ${keys.slice(0, 5).map(line).join("; ")}${keys.length > 5 ? `; and ${keys.length - 5} more` : ""}.`;
+}
+
 const fmtDay = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
 /* ------------------------------------------------------------- reads */
@@ -216,7 +225,11 @@ async function insertTeams(db: Db, cohortId: string, batch: ClinicBatch, made: {
     const row = ready(soft(r, [] as TeamRow[]))[0];
     if (!row) throw new ApiFail("server_error");
     const m = await db.from("clinic_team_members").insert(t.members.map((u) => ({ cohort_id: cohortId, user_id: u, team_id: row.id, added_by: actor })));
-    if (m.error?.code === "23505") throw new ApiFail("conflict", "A student is already in a team. Reload and try again.");
+    if (m.error) {
+      // No empty team left behind: its name stays free for the next try.
+      await db.from("clinic_teams").delete().eq("id", row.id);
+      if (m.error.code === "23505") throw new ApiFail("conflict", "A student is already in a team. Reload and try again.");
+    }
     ready(soft(m, null));
   }
 }
@@ -505,11 +518,7 @@ export async function syncSchedule(db: Db, cohortId: string, actor: string | nul
     for (const x of diff.insert) after.set(x.userId, [...(after.get(x.userId) ?? []), `${x.date}|${x.batch}`]);
     for (const u of changedUsers(diff)) {
       const list = (after.get(u) ?? []).sort();
-      const line = (k: string) => {
-        const batch = k.slice(11) as ClinicBatch;
-        return `${fmtDay(k.slice(0, 10))}, ${clockWords(times[batch].start)} to ${clockWords(times[batch].end)}`;
-      };
-      const text = list.length ? `Your OPD days changed. Next: ${list.slice(0, 5).map(line).join("; ")}${list.length > 5 ? `; and ${list.length - 5} more` : ""}.` : "Your OPD days changed. You have no OPD days planned now.";
+      const text = list.length ? `Your OPD days changed. ${nextDaysLine(list, times)}` : "Your OPD days changed. You have no OPD days planned now.";
       notified += await notifyClinic({ userIds: [u], title: "Your OPD days changed", text, sentBy: actor, link: "/opd" });
     }
   }

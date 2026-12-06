@@ -4,8 +4,8 @@ import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
 import { assertSandbox, loadSettings, must, namesOf, requireCohort, studentCohort, todayOf, type Db } from "./data";
 import { opdDays } from "./opd";
-import { NOT_READY, WEEKDAY_NAMES, loadTeams, myTeam, requestsOf, soft, syncSchedule, toDayRequest, type DayRequestRow } from "./teams";
-import { weekday } from "./time";
+import { NOT_READY, WEEKDAY_NAMES, loadTeams, myTeam, nextDaysLine, requestsOf, soft, syncSchedule, timesOf, toDayRequest, type DayRequestRow } from "./teams";
+import { addDays, weekday } from "./time";
 
 /**
  * Fixed weekday requests: a student asks to always come on one weekday
@@ -88,11 +88,37 @@ export async function decideDayRequest(db: Db, id: string, body: ClinicDayDecisi
   await assertSandbox([row.cohort_id]);
   if (row.status !== "pending") throw new ApiFail("conflict", "This request was already decided.");
   const approve = body.decision === "approve";
+  const settings = await loadSettings(db, row.cohort_id);
+  if (approve) {
+    // No OPD on that weekday at the student's time of day: approving would take away all their days.
+    const pref = must(await db.from("clinic_opd_prefs").select("batch").eq("user_id", row.user_id).eq("cohort_id", row.cohort_id).maybeSingle(), null as { batch: ClinicBatch } | null);
+    const from = addDays(todayOf(now), Math.max(0, settings.freeze_days));
+    const open = opdDays({ seats: settings.seats, startDate: settings.start_date, endDate: settings.end_date, holidays: settings.holidays, from });
+    if (pref && !open.some((d) => d.batch === pref.batch && weekday(d.date) === row.weekday)) {
+      throw new ApiFail("conflict", `There is no ${pref.batch} OPD on ${plural(row.weekday)}, so this cannot be approved. Tap Not approve, or add OPD on ${plural(row.weekday)} first.`);
+    }
+  }
   const patch = { status: approve ? "approved" : "rejected", decided_by: actor, decided_at: new Date(now).toISOString(), decision_note: body.note?.trim() || null };
   const done = must(await db.from("clinic_day_requests").update(patch).eq("id", id).eq("status", "pending").select("*"), [] as DayRequestRow[])[0];
   if (!done) throw new ApiFail("conflict", "This request was already decided.");
   const what = `Your request to come on ${plural(row.weekday)}`;
-  await notifyClinic({ userIds: [row.user_id], title: approve ? "OPD day request approved" : "OPD day request not approved", text: `${what}: ${approve ? "approved" : "not approved"}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor, link: "/opd" });
-  if (approve) await syncSchedule(db, row.cohort_id, actor, now, { onlyUsers: [row.user_id], placeNew: false });
+  const note = patch.decision_note ? ` ${patch.decision_note}` : "";
+  if (!approve) {
+    await notifyClinic({ userIds: [row.user_id], title: "OPD day request not approved", text: `${what}: not approved.${note}`, sentBy: actor, link: "/opd" });
+    return toDayRequest(done);
+  }
+  // The schedule first (no separate notice), then one notice: approved, with the new days.
+  const synced = await syncSchedule(db, row.cohort_id, actor, now, { onlyUsers: [row.user_id], placeNew: false, notify: false }).then(
+    () => true,
+    () => false,
+  );
+  let days = "";
+  if (synced) {
+    const rows = must(await db.from("clinic_opd_assignments").select("date, batch").eq("cohort_id", row.cohort_id).eq("user_id", row.user_id).eq("state", "published").gte("date", todayOf(now)), [] as { date: string; batch: ClinicBatch }[]);
+    const keys = rows.map((r) => `${r.date}|${r.batch}`).sort();
+    days = keys.length ? ` ${nextDaysLine(keys, timesOf(settings))}` : "";
+  }
+  await notifyClinic({ userIds: [row.user_id], title: "OPD day request approved", text: `${what}: approved.${note}${days}`, sentBy: actor, link: "/opd" });
+  if (!synced) throw new ApiFail("conflict", "Approved. The schedule did not update. Press Update schedule.", { approved: true, scheduleUpdated: false });
   return toDayRequest(done);
 }

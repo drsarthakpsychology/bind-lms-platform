@@ -137,6 +137,22 @@ describe("OPD teams: making teams", () => {
     expect(assigned(STUDENT_ID)).toEqual(a);
   });
 
+  it("when adding members fails, no empty team is left behind", async () => {
+    const from = G.db.from;
+    G.db.from = ((t: string) => {
+      const q = from(t) as unknown as { insert: (...a: unknown[]) => unknown };
+      if (t === "clinic_team_members") q.insert = () => ({ then: (ok: (v: unknown) => unknown) => ok({ data: null, error: { code: "XX000", message: "write failed" } }) });
+      return q;
+    }) as typeof G.db.from;
+    const r = await build([STUDENT_ID, sid(6)]);
+    G.db.from = from;
+    expect(r.status).toBeGreaterThanOrEqual(400);
+    expect(G.db.tables.clinic_teams).toHaveLength(0);
+    // The names are free: the next try uses Team Cortex again.
+    const again = await build([STUDENT_ID, sid(6)]);
+    expect((again.data.view.teams as { name: string }[])[0]!.name).toBe("Team Cortex");
+  });
+
   it("too few leads: says how many more", async () => {
     const r = await build([STUDENT_ID]);
     expect(r.status).toBe(409);
@@ -316,6 +332,54 @@ describe("OPD teams: fixed weekday requests", () => {
     await send(askDay, "/clinic/opd/day-request", T.student, { weekday: 0, reason: "Only Sundays" });
     const q = await get(queue, `/clinic/admin/opd/day-requests?cohort=${COHORT}`, T.admin);
     expect(q.data.requests[0].warning).toContain("Sundays");
+  });
+
+  it("approving sends one notice: approved, with the new days", async () => {
+    await build([STUDENT_ID, sid(6)]);
+    await send(askDay, "/clinic/opd/day-request", T.student, { weekday: 4, reason: "College on other days" });
+    const id = (G.db.tables.clinic_day_requests![0] as { id: string }).id;
+    const notes = () => (G.db.tables.notifications as { title?: string; body?: string; text?: string; user_id?: string }[]).length;
+    const n0 = notes();
+    expect((await send(decide, `/clinic/admin/opd/day-requests/${id}`, T.admin, { decision: "approve" }, "POST", { id })).status).toBe(200);
+    const added = (G.db.tables.notifications as Record<string, unknown>[]).slice(n0);
+    expect(added).toHaveLength(1);
+    const text = JSON.stringify(added[0]);
+    expect(text).toContain("approved");
+    expect(text).toContain("Thu, 26 Nov, 11 am to 2 pm");
+  });
+
+  it("approving a weekday with no OPD at that time of day is refused; nothing changes", async () => {
+    await build([STUDENT_ID, sid(6)]);
+    const before = assigned(STUDENT_ID);
+    await send(askDay, "/clinic/opd/day-request", T.student, { weekday: 0, reason: "Only Sundays" });
+    const id = (G.db.tables.clinic_day_requests![0] as { id: string }).id;
+    const r = await send(decide, `/clinic/admin/opd/day-requests/${id}`, T.admin, { decision: "approve" }, "POST", { id });
+    expect(r.status).toBe(409);
+    expect(r.error!.message).toContain("no morning OPD on Sundays");
+    expect((G.db.tables.clinic_day_requests![0] as { status: string }).status).toBe("pending");
+    expect(assigned(STUDENT_ID)).toEqual(before);
+  });
+
+  it("when the schedule cannot update after approving, the admin is told plainly and the student gets no days notice", async () => {
+    await build([STUDENT_ID, sid(6)]);
+    await send(askDay, "/clinic/opd/day-request", T.student, { weekday: 4, reason: "College on other days" });
+    const id = (G.db.tables.clinic_day_requests![0] as { id: string }).id;
+    const from = G.db.from;
+    G.db.from = ((t: string) => {
+      const q = from(t) as unknown as { insert: (...a: unknown[]) => unknown };
+      if (t === "clinic_opd_assignments") q.insert = () => ({ then: (ok: (v: unknown) => unknown) => ok({ data: null, error: { code: "XX000", message: "write failed" } }) });
+      return q;
+    }) as typeof G.db.from;
+    const n0 = (G.db.tables.notifications as unknown[]).length;
+    const r = await send(decide, `/clinic/admin/opd/day-requests/${id}`, T.admin, { decision: "approve" }, "POST", { id });
+    G.db.from = from;
+    expect(r.status).toBe(409);
+    expect(r.error!.message).toBe("Approved. The schedule did not update. Press Update schedule.");
+    expect((G.db.tables.clinic_day_requests![0] as { status: string }).status).toBe("approved");
+    const added = (G.db.tables.notifications as unknown[]).slice(n0);
+    expect(added).toHaveLength(1);
+    expect(JSON.stringify(added[0])).not.toContain("Next:");
+    expect(JSON.stringify(added[0])).not.toContain("days changed");
   });
 });
 
