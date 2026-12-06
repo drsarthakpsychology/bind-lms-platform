@@ -32,7 +32,7 @@ export const IDEAL_C: Record<string, IdealSrc> = {
       ["complaint", "Her third low spell, and antidepressants that made her wired: the pattern to explain."],
       ["complaint.1", "Recurrent depression that reacts badly to antidepressants means you must ask about highs."],
       ["complaint.2", "How long and how harmful the highs were decides between the two types of bipolar illness."],
-      ["past", "An overdose she never told anyone about changes the risk picture."],
+      ["past", "An overdose at 24 that she kept secret until last month changes the risk picture."],
       ["family", "Highs and lows in her mother and lithium in an aunt are strong family loading."],
       ["family.1", "A possible suicide in the family adds to her risk."],
       ["collateral", "Highs are often missed by the person; her sister has seen them."],
@@ -94,7 +94,7 @@ export const IDEAL_C: Record<string, IdealSrc> = {
       ["substance", "She drinks more in the bad week, which matters for risk and the plan."],
     ],
     mse: [
-      ["mood", "A normal mood in the week after her period is part of the diagnosis."],
+      ["mood", "A normal mood in her good week is part of the diagnosis."],
       ["affect", "A full, reactive affect today."],
       ["content", "Shame and worry about her job, and no death wishes today."],
       ["insight", "She has tracked her cycle herself, which helps the daily ratings."],
@@ -230,12 +230,12 @@ export const IDEAL_C: Record<string, IdealSrc> = {
     ask: [
       ["complaint", "A year of checking, photographing and comparing his nose: the core."],
       ["complaint.1", "How sure he is about his nose sets the insight, which shapes treatment."],
-      ["complaint.2", "No concern about weight or shape keeps an eating disorder off the list."],
+      ["complaint.2", "No concern about weight or shape makes an eating disorder unlikely."],
       ["collateral", "His brother sees the hours at the mirror and the photographs."],
       ["collateral.1", "Suicide searches and a wish not to live if surgery fails: the key risk fact."],
       ["past", "Hiding his face over acne at 16 shows an earlier version of the same fear."],
-      ["medical", "The surgeon found a small hump and a good result, so the flaw is not visible to others."],
-      ["social", "Dropping out, going out only after dark and secret money for surgery show the harm."],
+      ["medical", "The surgeon found only a small hump and a good result: others do not see the flaw he sees."],
+      ["social", "Dropping out, refusing the shop counter and going out only after dark show the harm."],
     ],
     mse: [
       ["appearance", "A mask and cap hiding a nose that looks normal."],
@@ -308,7 +308,7 @@ export const IDEAL_C: Record<string, IdealSrc> = {
       ["affect", "Blunted and anxious."],
     ],
     tests: [
-      ["t2", "Her pregnancy must be checked after the trauma and missed meals."],
+      ["t2", "Her pregnancy must be checked after the trauma and days of eating little."],
       ["t1", "A severity score helps sort who in the camp needs follow-up."],
       ["t3", "A baseline for low mood."],
     ],
@@ -370,7 +370,7 @@ export const IDEAL_C: Record<string, IdealSrc> = {
     ],
     h: [["prolonged-grief", 6], ["mdd", 2], ["bereavement", 2], "Intense yearning and avoidance for fourteen months, worse after the mourning year, with pleasure kept for her grandson and no wider worthlessness."],
     m: [["prolonged-grief", 7], ["mdd", 2], ["bereavement", 1], "Yearning and disbelief with a passive wish to join him, and an affect that still lifts."],
-    t: [["prolonged-grief", 8], ["mdd", 1], ["bereavement", 1], "A grief score above the cut-off with a moderate depression score, and a raised HbA1c to act on."],
+    t: [["prolonged-grief", 7], ["mdd", 2], ["bereavement", 1], "A grief score above the cut-off with a moderate depression score, and a raised HbA1c to act on."],
   },
   "dc-022": {
     ask: [
@@ -416,7 +416,7 @@ export const IDEAL_C: Record<string, IdealSrc> = {
       ["collateral", "His brother has seen the voices between the lows."],
       ["collateral.1", "An overdose when the voices said he deserved to die is the key risk fact."],
       ["family", "His mother's depressions add mood loading."],
-      ["substance", "No drugs and negative screens make a drug cause unlikely."],
+      ["medical", "About 12 kg gained on treatment and a borderline sugar need the psychiatrist's attention."],
     ],
     mse: [
       ["perception", "Voices today, with a normal mood, are psychosis outside a mood episode."],
@@ -441,7 +441,7 @@ export const IDEAL_C: Record<string, IdealSrc> = {
     ask: [
       ["complaint", "Ideas of reference, thoughts taken, a commenting voice and jumbled speech, now easing."],
       ["complaint.1", "Dating the first change, including the quiet period, gives the total length."],
-      ["complaint.2", "A level mood throughout keeps mood disorders off the list."],
+      ["complaint.2", "A level mood throughout makes a mood disorder unlikely."],
       ["family", "A grandfather with one long breakdown and a good recovery."],
       ["substance", "Drugs can cause psychosis in a young person."],
       ["substance.1", "No use at all and a negative screen make a drug cause unlikely."],
@@ -471,7 +471,7 @@ export const IDEAL_C: Record<string, IdealSrc> = {
   "dc-027": {
     ask: [
       ["complaint", "Fraud, false names and assault, with no remorse: the adult pattern."],
-      ["complaint.1", "No voices, odd beliefs, highs or lows make a mental illness cause unlikely."],
+      ["complaint.1", "No voices, odd beliefs, highs or lows make a psychotic or mood illness unlikely."],
       ["complaint.2", "Blaming victims and no remorse is a core feature."],
       ["personal", "The diagnosis needs conduct problems before 15."],
       ["personal.1", "Theft, expulsion, fire setting and cruelty before 15 are those problems."],
@@ -583,8 +583,8 @@ export const IDEAL_C: Record<string, IdealSrc> = {
     ],
     unsafe: { t3: "He has shared needles and has never been tested: HIV and hepatitis must be checked." },
     h: [["opioid-withdrawal", 6], ["opioid-use", 3], ["sedative-withdrawal", 1], "Typical withdrawal symptoms fourteen hours after two years of daily injected heroin, with only occasional sleeping tablets."],
-    m: [["opioid-withdrawal", 7], ["opioid-use", 2], ["sedative-withdrawal", 1], "Wide pupils, goosebumps, yawning and restlessness fit opioid withdrawal."],
-    t: [["opioid-withdrawal", 8], ["opioid-use", 1], ["sedative-withdrawal", 1], "A moderate withdrawal score and only opiates on the screen. Hepatitis C needs care too."],
+    m: [["opioid-withdrawal", 6], ["opioid-use", 3], ["sedative-withdrawal", 1], "Wide pupils, goosebumps, yawning and restlessness fit opioid withdrawal."],
+    t: [["opioid-withdrawal", 6], ["opioid-use", 3], ["sedative-withdrawal", 1], "A moderate withdrawal score and only opiates on the screen, with an opioid use disorder behind it. Hepatitis C needs care too."],
     coll: [
       12,
       ["person", "The friend who found him last year", "Ask the friend what happened that night", "\"He was blue and breathing badly in the field. I shook him and threw water till he woke. We had both used after a week off.\"", 8, 2, "An overdose after a week off shows the danger of lost tolerance after this detox."],
@@ -596,12 +596,12 @@ export const IDEAL_C: Record<string, IdealSrc> = {
     ask: [
       ["complaint", "Four days of fear of being killed and threatening voices after the festival."],
       ["complaint.1", "A week of the heaviest cannabis use of his life, up to this afternoon."],
-      ["complaint.2", "Completely well before the festival points to the drug as the cause."],
+      ["complaint.2", "Completely well before the festival makes the drug a likely cause."],
       ["family", "Family psychosis raises his risk for the future."],
       ["family.1", "An uncle with schizophrenia matters for the follow-up plan."],
       ["substance", "The pattern of use before the festival matters for relapse."],
       ["collateral", "His friends saw the use, the change and the stick on the ghat."],
-      ["medical", "No fever, injury or other pills make a medical cause less likely."],
+      ["past", "A few hours of suspicion after heavy ganja six months ago is an early warning sign."],
     ],
     mse: [
       ["content", "A belief that people plan to kill him."],
@@ -629,7 +629,7 @@ export const IDEAL_C: Record<string, IdealSrc> = {
       ["social.1", "Threats to shame him at work raise the suicide risk."],
       ["collateral", "His wife has found the second phone and the loans."],
       ["family", "A father who gambled away the savings is family loading."],
-      ["substance", "Drinking on match nights makes him bet bigger."],
+      ["substance", "Drinking on match nights adds risk."],
     ],
     mse: [
       ["content", "Chasing losses, debts and recent thoughts of death."],
@@ -645,7 +645,7 @@ export const IDEAL_C: Record<string, IdealSrc> = {
       ["t3", "His drinking while betting needs measuring."],
     ],
     h: [["gambling", 6], ["mdd", 3], ["bipolar-1", 1], "Eighteen months of rising bets, chasing losses, failed attempts to stop and lying, with no highs, and recent suicidal thoughts."],
-    m: [["gambling", 7], ["mdd", 2], ["bipolar-1", 1], "Preoccupied with losses and debts, low and anxious, with no grandiosity."],
+    m: [["gambling", 6], ["mdd", 3], ["bipolar-1", 1], "Preoccupied with losses and debts, low and anxious, with no grandiosity."],
     t: [["gambling", 7], ["mdd", 2], ["bipolar-1", 1], "Problem gambling confirmed, with a depression score that needs treatment alongside it."],
   },
   "dc-034": {
@@ -657,7 +657,7 @@ export const IDEAL_C: Record<string, IdealSrc> = {
       ["medical.1", "No bleed or stroke on the scan after the fall."],
       ["substance", "Thirty years of a bottle a day, often instead of meals."],
       ["collateral", "The ward doctor and his brother give the before and after."],
-      ["social", "Alone on the third floor with unopened bills: the discharge question."],
+      ["social", "Alone on the third floor with no carers: the discharge question."],
     ],
     mse: [
       ["cognition", "Poor new learning with intact attention and old memories."],
@@ -708,10 +708,11 @@ export const IDEAL_C: Record<string, IdealSrc> = {
       ["t2", "Shows the liver damage from alcohol."],
       ["t3", "Withdrawal must be assessed before he stops, given what happened last year."],
     ],
+    done: { t2: "Liver test report (brought by his brother)" },
     unsafe: { t3: "He saw things after a day without a drink last year: withdrawal must be assessed before he stops, or it could become dangerous." },
     h: [["alcohol-use", 6], ["mdd", 2], ["alcohol-withdrawal", 2], "Most of the criteria for a severe alcohol use disorder, with withdrawal when he stops and low mood since his family left."],
     m: [["alcohol-use", 6], ["alcohol-withdrawal", 2], ["mdd", 2], "Tremor and jaundice, with low mood and thoughts of death when drunk."],
-    t: [["alcohol-use", 6], ["alcohol-withdrawal", 2], ["mdd", 2], "A very high drinking score, alcohol liver damage and a moderate depression score to reassess after he stops."],
+    t: [["alcohol-use", 7], ["alcohol-withdrawal", 2], ["mdd", 1], "A very high drinking score, alcohol liver damage and a depression score to reassess after he stops."],
     coll: [
       12,
       ["person", "His wife", "Call his wife at her parents' home", "\"I will come back when he stops. He has never hit us. But at night he says he will drink the spray and finish it.\"", 8, 2, "She has heard him threaten to drink the pesticide, which raises the risk and makes removing it urgent."],
@@ -792,7 +793,7 @@ export const IDEAL_C: Record<string, IdealSrc> = {
       ["social", "Away from home, with a mother who comments on weight."],
       ["social.1", "Scratching after a binge and thoughts of being better off gone."],
       ["collateral", "Her roommate has seen the night eating and the bathroom after meals."],
-      ["substance", "Laxatives, slimming tea and heavy drinking at parties."],
+      ["substance", "Heavy drinking at parties, and pills or teas for weight."],
     ],
     mse: [
       ["appearance", "Swollen glands and scars on the knuckles are signs of vomiting."],
@@ -807,7 +808,10 @@ export const IDEAL_C: Record<string, IdealSrc> = {
       ["t2", "An ECG checks what the low potassium is doing to the heart."],
       ["t3", "Measures how often she binges and purges."],
     ],
-    unsafe: { t1: "Palpitations and a low potassium last month, and she is still purging: her salts must be checked today." },
+    unsafe: {
+      t1: "Palpitations and a low potassium last month, and she is still purging: her salts must be checked today.",
+      t2: "Palpitations and near-fainting with low potassium: the heart rhythm must be checked today.",
+    },
     h: [["bulimia", 6], ["binge-eating", 2], ["anorexia", 2], "A year of binges with loss of control and regular purging, self-worth tied to weight, at a normal weight."],
     m: [["bulimia", 7], ["binge-eating", 2], ["anorexia", 1], "Signs of vomiting at a normal weight and strong shape concern."],
     t: [["bulimia", 8], ["binge-eating", 1], ["anorexia", 1], "Low potassium with ECG changes, and binges and purges about twice a week with high shape concern."],
@@ -835,10 +839,10 @@ export const IDEAL_C: Record<string, IdealSrc> = {
       ["t1", "Shows the nutritional harm already done."],
       ["t3", "Coeliac disease and thyroid problems are medical causes to check."],
     ],
-    done: { t1: "Iron, vitamin D and blood count results (sent by the clinic)", t3: "Coeliac and thyroid results (already done)" },
+    done: { t1: "Iron and vitamin D results (sent by the clinic)", t3: "Coeliac and thyroid results (already done)" },
     h: [["arfid", 6], ["specific-phobia", 3], ["autism", 1], "A narrow diet since choking at 7, with weight loss and deficiencies, no concern about weight or shape and easy friendships."],
     m: [["arfid", 7], ["specific-phobia", 2], ["anorexia", 1], "Gagging at textures and a fear of choking, with no body image concern."],
-    t: [["arfid", 8], ["anorexia", 1], ["autism", 1], "Falling centiles with low iron and vitamin D, and normal checks for other causes."],
+    t: [["arfid", 8], ["anorexia", 1], ["autism", 1], "Falling centiles with low iron and vitamin D, and normal checks for other causes: the weight loss and deficiencies make this more than a fear of choking."],
   },
   "dc-043": {
     ask: [
@@ -846,10 +850,10 @@ export const IDEAL_C: Record<string, IdealSrc> = {
       ["complaint.1", "Knees buckling when he laughs, while fully aware, is cataplexy."],
       ["complaint.2", "Being unable to move and seeing a figure at sleep onset fit the same picture."],
       ["medical", "Weight gain and no snoring matter for the look-alikes."],
-      ["medical.1", "Flu a month before the start is a known trigger."],
+      ["medical.1", "Flu a month before the start has been linked to this illness."],
       ["social", "Exams, being called lazy and dozing on his bicycle."],
       ["collateral", "His mother has seen him sink to the floor laughing."],
-      ["substance", "Coffee and energy drinks, and the school's worry about drugs."],
+      ["substance", "Coffee to stay awake, and the school's worry about drugs."],
     ],
     mse: [
       ["appearance", "Dozing off during the interview."],
@@ -901,7 +905,7 @@ export const IDEAL_C: Record<string, IdealSrc> = {
   "dc-048": {
     ask: [
       ["complaint", "Chatty at home, silent at school for four months."],
-      ["complaint.1", "Normal speech at home in both languages means language is not the problem."],
+      ["complaint.1", "Fluent Khasi at home and good understanding of English mean language is not the problem."],
       ["complaint.2", "Silence with strangers since nursery shows it is about the setting."],
       ["family", "A mother who was very quiet in school adds anxiety loading."],
       ["personal", "Milestones and early speech were normal."],
@@ -922,7 +926,7 @@ export const IDEAL_C: Record<string, IdealSrc> = {
       ["t1", "Hearing loss must be excluded in any child who does not speak."],
       ["t3", "A questionnaire shows the places she talks and the places she stays silent."],
     ],
-    done: { t1: "Hearing test result (already done)" },
+    done: { t1: "Hearing test result (already done)", t2: "Home video of her speech (already made)" },
     h: [["selective-mutism", 6], ["social-anxiety", 3], ["autism", 1], "Silent at school for four months but fluent at home, with normal language, warm play and a slow-to-warm-up temperament."],
     m: [["selective-mutism", 7], ["social-anxiety", 2], ["autism", 1], "Silent and tense with you, whispering and smiling with her mother."],
     t: [["selective-mutism", 8], ["social-anxiety", 1], ["autism", 1], "Normal hearing, normal speech on the home video and silence only in some places."],
@@ -936,7 +940,7 @@ export const IDEAL_C: Record<string, IdealSrc> = {
       ["social.1", "How he speaks of harm and of his family shows his capacity for remorse."],
       ["collateral", "His teacher and the probation officer show the pattern outside home."],
       ["personal", "Falling marks, suspensions and bullying for money."],
-      ["substance", "Gutkha and sniffing whitener add risk."],
+      ["personal.1", "Reading at about a Class 4 level helps explain school failure and truancy."],
     ],
     mse: [
       ["behaviour", "Guarded at first, warming up over cricket."],
@@ -949,16 +953,17 @@ export const IDEAL_C: Record<string, IdealSrc> = {
     tests: [
       ["t1", "Shows the conduct problem at home and school and checks for hidden anxiety or low mood."],
       ["t2", "School records fix the age the trouble began."],
-      ["t4", "ADHD is common alongside conduct problems and would change the treatment plan."],
+      ["t3", "Ability and reading tests show whether a reading problem feeds the truancy, which changes the plan."],
     ],
+    budget: 3000,
     h: [["conduct", 6], ["adhd", 2], ["odd", 2], "Many conduct behaviours in the past year, starting after 10, with violence at home and older youths using him."],
     m: [["conduct", 7], ["odd", 2], ["adhd", 1], "Minimising the harm and poor insight, but warmth towards his mother and sister."],
-    t: [["conduct", 8], ["odd", 1], ["adhd", 1], "Very high conduct scores from home and school, ADHD below the cut-off, and no trouble before Class 6."],
+    t: [["conduct", 8], ["odd", 1], ["adhd", 1], "Very high conduct scores from home and school, no trouble before Class 6, and reading far behind his class with average ability."],
     coll: [
       12,
       ["person", "His elder brother", "Talk to his elder brother", "\"Abba hits Ammi when he drinks. Sameer stands in front of her. Then he goes out and does not come back till morning.\"", 8, 2, "Shows why he stays out at night and that he still protects his mother, which shapes the formulation and the plan."],
       ["doc", "The probation officer's report", "Read the probation officer's report", "Father drinks and is violent at home. The two older co-accused have earlier theft cases. Sameer has no earlier record.", 4, 1, "Confirms the home violence and that older youths led the break-in."],
-      ["person", "The shopkeeper", "Call the shopkeeper", "\"Three boys. The small one was keeping watch at the window.\"", 8, 0, "Confirms his role but adds little to the assessment."],
+      ["person", "The shopkeeper", "Call the shopkeeper", "\"Three boys. The small one climbed in through the window.\"", 8, 0, "Confirms his role but adds little to the assessment."],
     ],
   },
   "dc-050": {
