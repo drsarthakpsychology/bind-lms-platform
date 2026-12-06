@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const SRC = path.resolve(import.meta.dirname, "../..");
-const FORBIDDEN = /^lib\/testing\/(tools\/[a-z0-9-]+|score|rubric|split)\.ts$/;
+const FORBIDDEN = /^lib\/testing\/(tools\/[a-z0-9-]+|score|rubric|split|server)\.ts$/;
 const EXT = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];
 
 function resolve(from: string, spec: string): string | null {

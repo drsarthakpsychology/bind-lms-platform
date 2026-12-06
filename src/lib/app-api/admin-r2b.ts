@@ -154,7 +154,7 @@ export async function clearFailedEmails(admin: SupabaseClient, ids: string[] | n
 const RETIRED = new Set(["modules", "rounds", "learning_profile", "personalised_patients", "decoder", "knowledge_tutor"]);
 const LABELS: Record<string, string> = {
   case_library: "Case library", checkin: "Weekly check-in", consulting_room: "Consulting room", ethics: "Ethics, law and referral", formulation: "Formulation", journal: "Journal",
-  learn: "Notes and Games", lab: "Psychology Lab", judgment: "Judgment", landmark: "Landmark cases", mse: "MSE practice", osce: "OSCE stations", peer_roleplay: "Role-play",
+  learn: "Notes and Games", lab: "Psychology Lab", judgment: "Judgment", landmark: "Landmark cases", mse: "MSE practice", osce: "OSCE stations", testing_lab: "Testing Lab", peer_roleplay: "Role-play",
   skills_passport: "Skills passport", supervision: "Supervision hours", two_minute_clinic: "Two-minute clinic", weak_spots: "Weak spots", ui_v2: "New website look",
 };
 const ABOUT: Record<string, string> = {
@@ -166,11 +166,12 @@ const ABOUT: Record<string, string> = {
   supervision: "Students log supervised hours and you sign them off.",
   skills_passport: "Skills with evidence, as a PDF.",
   weak_spots: "Where each student keeps slipping, from their answers.",
+  testing_lab: "Give, score, convert and report on tests. Follows OSCE until you set it.",
   ui_v2: "The new website look. Hidden: nobody. Shown: admins only. Open: everyone.",
 };
 const GROUPS: { title: string; keys: string[] }[] = [
   { title: "Learning", keys: ["learn", "lab"] },
-  { title: "Practice tools", keys: PRACTICE_TOOLS.map((t) => t.flag as string) },
+  { title: "Practice tools", keys: [...PRACTICE_TOOLS.map((t) => t.flag as string), "testing_lab"] },
   { title: "Reflection and records", keys: ["journal", "checkin", "supervision", "skills_passport", "weak_spots"] },
   { title: "Website", keys: ["ui_v2"] },
 ];
