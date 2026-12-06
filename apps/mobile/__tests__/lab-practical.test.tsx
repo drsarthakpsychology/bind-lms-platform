@@ -133,14 +133,37 @@ describe("the experimenter stage", () => {
     expect(mockSendDesign).toHaveBeenCalledWith("stroop", { part: "design", pick: 0 });
   });
 
-  it("a double tap on the answers sends one answer", async () => {
+  it("a double tap on one part sends one answer", async () => {
     mockSendDesign.mockReset().mockImplementation(() => new Promise(() => undefined));
     const run = { stage: 1, designDone: {}, design: null } as unknown as RunOut;
     await render(<DesignStage exp="stroop" spec={SPEC} run={run} onNext={() => undefined} />);
     await fireEvent.press(screen.getByTestId("lab-d-iv-0"));
+    await fireEvent.press(screen.getByTestId("lab-d-iv-0"));
+    await fireEvent.press(screen.getByTestId("lab-d-iv-1"));
+    expect(mockSendDesign).toHaveBeenCalledTimes(1);
+    expect(mockSendDesign).toHaveBeenLastCalledWith("stroop", { part: "iv", pick: 0 });
+  });
+
+  it("an answer to another part made while one is on its way is sent next, never dropped", async () => {
+    const order: unknown[] = [];
+    let release: () => void = () => undefined;
+    mockSendDesign.mockReset().mockImplementation((_exp: string, a: { part: string }) => {
+      order.push(a);
+      if (a.part === "iv") return new Promise((res) => (release = () => res({ part: "iv", right: true, answer: 1, why: "Because." })));
+      return Promise.resolve({ part: a.part, right: true, answer: 1, why: "Because." });
+    });
+    const run = { stage: 1, designDone: {}, design: null } as unknown as RunOut;
+    await render(<DesignStage exp="stroop" spec={SPEC} run={run} onNext={() => undefined} />);
     await fireEvent.press(screen.getByTestId("lab-d-iv-1"));
     await fireEvent.press(screen.getByTestId("lab-d-dv-1"));
-    expect(mockSendDesign).toHaveBeenCalledTimes(1);
+    expect(order).toEqual([{ part: "iv", pick: 1 }]);
+    await act(async () => {
+      release();
+    });
+    expect(order).toEqual([
+      { part: "iv", pick: 1 },
+      { part: "dv", pick: 1 },
+    ]);
   });
 
   it("shows a part answered before with its reason, and opens the next stage when all five are in", async () => {

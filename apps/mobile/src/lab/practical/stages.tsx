@@ -17,24 +17,31 @@ import type { Chart, DesignPart, DesignReveal, PracticalSpec, ReportGrade, Repor
  * its own spinner, so a press always shows at once and never needs a second tap.
  */
 
-/** Runs one server call at a time; a press while one is running does nothing. */
+/**
+ * Server calls for one stage, sent one at a time in the order they were made.
+ * A call made while another is on its way waits its turn; none is dropped.
+ */
 function useSend() {
   const [busy, setBusy] = React.useState<string | null>(null);
-  // Set at once on the first tap (state would only change on the next render), so a double tap sends one answer.
-  const lock = React.useRef(false);
-  const run = React.useCallback(async <R,>(what: string, fn: () => Promise<R>): Promise<R | null> => {
-    if (lock.current) return null;
-    lock.current = true;
+  const tail = React.useRef<Promise<unknown>>(Promise.resolve());
+  const waiting = React.useRef(0);
+  const run = React.useCallback(<R,>(what: string, fn: () => Promise<R>): Promise<R | null> => {
+    waiting.current += 1;
     setBusy(what);
-    try {
-      return await fn();
-    } catch (e) {
-      saveFailed(e);
-      return null;
-    } finally {
-      lock.current = false;
-      setBusy(null);
-    }
+    const p = tail.current.then(async () => {
+      setBusy(what);
+      try {
+        return await fn();
+      } catch (e) {
+        saveFailed(e);
+        return null;
+      } finally {
+        waiting.current -= 1;
+        if (!waiting.current) setBusy(null);
+      }
+    });
+    tail.current = p.catch(() => undefined);
+    return p;
   }, []);
   return { busy, run };
 }
@@ -153,7 +160,7 @@ export function DesignStage({ exp, spec, run, onNext }: { exp: string; spec: Pra
   const [hypo, setHypo] = React.useState("");
   const [hypoNow, setHypoNow] = React.useState<Extract<DesignReveal, { part: "hypothesis" }> | null>(null);
   const done = run.designDone;
-  /** Parts whose first answer is on its way: a second tap on another option is ignored. */
+  /** Parts whose first answer is on its way: another tap on the same part is ignored; other parts queue behind it. */
   const sent = React.useRef(new Set<string>());
   const answer = (a: DesignAnswer, onFail?: () => void) =>
     void send(a.part, () => sendDesign(exp, a)).then((r) => {
@@ -174,10 +181,14 @@ export function DesignStage({ exp, spec, run, onNext }: { exp: string; spec: Pra
           checked={!!r}
           answer={r && "answer" in r ? r.answer : undefined}
           onPick={(i) => {
-            if (r || busy || sent.current.has(part)) return;
+            // A part whose first answer is sent (or waiting to be sent) keeps that answer.
+            if (r || sent.current.has(part)) return;
             sent.current.add(part);
             setPicked((p) => ({ ...p, [part]: i }));
-            answer({ part, pick: i }, () => sent.current.delete(part));
+            answer({ part, pick: i }, () => {
+              sent.current.delete(part);
+              setPicked((p) => ({ ...p, [part]: undefined }));
+            });
           }}
         />
         {r ? <RevealText r={r} /> : null}
@@ -406,14 +417,19 @@ function CurrentStep({ exp, step }: { exp: string; step: StepOut }) {
   const [typed, setTyped] = React.useState("");
   const [picked, setPicked] = React.useState<number | null>(null);
   const [said, setSaid] = React.useState("");
-  const check = (answer: string | number) =>
+  const sending = React.useRef(false);
+  const check = (answer: string | number) => {
+    if (sending.current) return;
+    sending.current = true;
     void send("check", () => sendStep(exp, step.id, { answer })).then((r) => {
+      sending.current = false;
       if (r === "right") haptic.success();
       else if (r) {
         haptic.warn();
         setSaid(SAID[r](step.kind === "choice"));
       }
     });
+  };
   const more = step.hints.length < step.hintCount;
   return (
     <View style={{ gap: space[3] }}>
@@ -431,7 +447,8 @@ function CurrentStep({ exp, step }: { exp: string; step: StepOut }) {
             options={step.options ?? []}
             picked={picked}
             onPick={(i) => {
-              if (busy) return;
+              // One pick at a time for a step: the next waits for this one's answer.
+              if (sending.current) return;
               setPicked(i);
               check(i);
             }}
