@@ -36,6 +36,7 @@ export function hub(): C.PractiseHubData {
       row("ethics", "Ethics, law & referral", "What to do, then the law behind it.", "case", practice("ethics", "/practice/ethics")),
       row("out-of-depth", "Know when to refer", "Know when a case needs someone else.", "case", practice("out-of-depth", "/practice/out-of-depth")),
       row("weak-spots", "Weak spots", "A short drill on what you miss most.", "case", practice("weak-spots", "/practice/weak-spots")),
+      row("testing", "Testing Lab", "Give, score and report on tests.", "case", practice("testing", "/practice/testing"), { play: "web" }),
       row("consulting-room", "Consulting Room", "Interview a patient out loud.", "case", { screen: "unknown", web: "/practice/consulting-room" }, { play: "web" }),
     ],
     games: [
