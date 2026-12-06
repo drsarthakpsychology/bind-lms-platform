@@ -138,6 +138,32 @@ export async function recordHistory(userId: string, tool: HistoryTool, answers: 
   }
 }
 
+/**
+ * Write one answer only if the student has no row for that item yet (insert
+ * that does nothing on conflict), so two submissions at once cannot replace
+ * a kept first try. "inserted": this was the first; "exists": a row was
+ * already there; "failed": nothing could be stored (no table, an error).
+ */
+export async function recordFirst(userId: string, tool: HistoryTool, itemId: string, correct: boolean | null, now = new Date()): Promise<"inserted" | "exists" | "failed"> {
+  const item = cleanItem(itemId);
+  if (!userId || !isHistoryTool(tool) || !item) return "failed";
+  const db = admin();
+  if (!db) return "failed";
+  try {
+    const n = nextRow(undefined, item, correct, now.getTime());
+    const row = { user_id: userId, tool, item, seen_count: n.seen, last_correct: n.ok, last_seen_at: new Date(n.at).toISOString(), next_due: n.due === null ? null : new Date(n.due).toISOString() };
+    const { data, error } = await db.from(TABLE).upsert(row, { onConflict: "user_id,tool,item", ignoreDuplicates: true }).select("item");
+    if (error) {
+      console.error("recordFirst: answer_history write failed:", error.code, error.message);
+      return "failed";
+    }
+    return Array.isArray(data) && data.length > 0 ? "inserted" : "exists";
+  } catch (e) {
+    console.error("recordFirst failed:", e instanceof Error ? e.message : e);
+    return "failed";
+  }
+}
+
 /** One answer (see recordHistory). */
 export function record(userId: string, tool: HistoryTool, itemId: string, correct: boolean | null, now = new Date()): Promise<boolean> {
   return recordHistory(userId, tool, [{ item: itemId, correct }], now);

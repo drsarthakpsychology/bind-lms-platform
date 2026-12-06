@@ -6,7 +6,7 @@ import { saveLearnState } from "@/app/(dashboard)/study/actions";
 import { answerPractice } from "@/app/(dashboard)/study/map/actions";
 import { bankItem } from "@/lib/learn/model/topics";
 import { recordMyAnswers } from "@/lib/history/actions";
-import { isHistoryTool } from "@/lib/history/order";
+import { isHistoryTool, isServerMarked } from "@/lib/history/order";
 import type { LearnState } from "@/lib/learn/engine";
 
 /**
@@ -73,7 +73,8 @@ export async function applySaves(profile: { id: string; role: string }, items: r
         }
         case "history": {
           const p = parsed.data as z.infer<typeof payloads.history>;
-          if (!isHistoryTool(p.tool) || !p.answers.length) {
+          // Server-marked tools are written by their own actions only: drop, never retry.
+          if (!isHistoryTool(p.tool) || isServerMarked(p.tool) || !p.answers.length) {
             results.push({ id: item.id, status: "drop" });
             break;
           }
