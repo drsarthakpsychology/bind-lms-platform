@@ -81,7 +81,9 @@ describe("lab report: the rubric", () => {
   it("a conclusion that goes against the student's own data is not accepted", () => {
     expect(STROOP.report.supported(run)).toBe(true);
     const g = gradeReport({ ...good, discussion: good.discussion.replace("was supported", "was not supported") }, STROOP.report, run);
-    expect(g.items.find((i) => i.id === "conclusion")?.met).toBe(false);
+    const c = g.items.find((i) => i.id === "conclusion")!;
+    expect(c.met).toBe(false);
+    expect(c.feedback).toContain(STROOP.report.basis);
   });
 
   it("a missing limitation, statistic or control is flagged on its own line", () => {

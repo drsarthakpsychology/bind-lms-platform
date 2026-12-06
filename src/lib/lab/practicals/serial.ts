@@ -15,6 +15,8 @@ export const DELAY_MS = 20_000;
 export const WORD_MS = 1000;
 export const WORD_GAP_MS = 300;
 const PRACTICE_LEN = 4;
+/** One word out of the six end-of-list words across two lists, in percentage points. */
+export const SERIAL_MARGIN = 17;
 const ORDER = ["immediate", "delayed", "delayed", "immediate"] as const;
 const CONDITIONS = [
   { id: "immediate", label: "Straight away" },
@@ -96,7 +98,7 @@ function paired(s: RunSummary): PairedOpts {
     own: s.usable ? { first: s.measures.recencyDelayed, second: s.measures.recency } : null,
     group: GROUP,
     positiveMeans: "more of the last three words recalled straight away than after the delay",
-    ifReliable: "In this group, the delay cut recall of the last words.",
+    ifReliable: "In this practice group, the delay cut recall of the last words.",
     ifNot: "That does not show the delay has no effect, only that this small group did not show it clearly.",
   };
 }
@@ -189,7 +191,7 @@ export const SERIAL: Practical = {
       aim: "One or two sentences. What was changed, what was measured, and what you expected.",
       method: "Who took part, the design, the two conditions, the lists and words, and what was kept the same.",
       results: "Your recall of the last three words in each condition, and the t test from the lab group with its df.",
-      discussion: "Was the hypothesis supported? What does it say about short-term and long-term memory? Give one limitation.",
+      discussion: "Did your own recall support the hypothesis? What does it say about short-term and long-term memory? Give one limitation.",
     },
     ivWords: ["delay*", "immediate*", "straight away", "sums", "wait*", "20 seconds", "distract*"],
     dvWords: ["recall*", "remember*", "word*", "recency", "memory", "position*"],
@@ -207,9 +209,8 @@ export const SERIAL: Practical = {
       ];
     },
     statWords: ["t", "t test", "t-test", "paired"],
-    supported: (s) => {
-      const t = pairedNumbers(paired(s));
-      return t.reliable && t.t > 0;
-    },
+    // The student's own difference, never the made-up lab group.
+    supported: (s) => s.usable && s.measures.recencyDrop >= SERIAL_MARGIN,
+    basis: `Counted as supported when you recalled at least ${SERIAL_MARGIN} points more of the last three words straight away than after the delay (one word in six). The lab group t is not used for this, because that group is made up.`,
   },
 };

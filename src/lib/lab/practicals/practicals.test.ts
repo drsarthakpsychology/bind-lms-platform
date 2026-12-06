@@ -10,10 +10,10 @@ import { checkStep } from "../walk";
 import { labKind, METHOD_EXERCISES, practicalById, PRACTICALS } from "./index";
 import { MULLER, ML_STANDARD } from "./muller";
 import { REACTION } from "./reaction";
-import { LIST_LEN, positionsToText, SERIAL } from "./serial";
+import { LIST_LEN, positionsToText, SERIAL, SERIAL_MARGIN } from "./serial";
 import { pairedPlan } from "./shared";
 import { RINGS, SIGNAL, zTable } from "./signal";
-import { STROOP } from "./stroop";
+import { STROOP, STROOP_MARGIN_MS } from "./stroop";
 
 const scored = (p: Planned[]) => p.filter((t) => !t.p);
 const count = (p: Planned[], c: string) => scored(p).filter((t) => t.c === c).length;
@@ -337,6 +337,50 @@ describe("Müller-Lyer", () => {
     const read = MULLER.stats(s).steps.find((x) => x.id === "read");
     expect(read?.kind === "choice" && read.answer).toBe(0);
     expect(MULLER.report.supported(s)).toBe(true);
+  });
+});
+
+describe("is the hypothesis supported: the student's own data decides, never the made-up group", () => {
+  const stroop = (match: number, clash: number) =>
+    STROOP.summarise([...Array.from({ length: 20 }, () => ({ c: "match", b: 0, rt: match, ok: true })), ...Array.from({ length: 20 }, () => ({ c: "clash", b: 0, rt: clash, ok: true }))], "timed");
+  const serial = (now: string, later: string) => SERIAL.summarise([{ c: "immediate", b: 1, s: now }, { c: "immediate", b: 4, s: now }, { c: "delayed", b: 2, s: later }, { c: "delayed", b: 3, s: later }], "timed");
+
+  it("Stroop: a gap under the margin is not supported, even though the lab group t is reliable", () => {
+    const small = stroop(650, 650 + STROOP_MARGIN_MS - 1);
+    const decide = STROOP.stats(small).steps.find((x) => x.id === "decide");
+    expect(decide?.kind === "choice" && decide.answer).toBe(0);
+    expect(STROOP.report.supported(small)).toBe(false);
+    expect(STROOP.report.supported(stroop(650, 650 + STROOP_MARGIN_MS))).toBe(true);
+    expect(STROOP.report.supported(stroop(700, 640))).toBe(false);
+    expect(STROOP.report.supported(STROOP.summarise([], "timed"))).toBe(false);
+  });
+
+  it("serial position: needs at least one word in six fewer after the delay", () => {
+    expect(SERIAL_MARGIN).toBe(17);
+    expect(SERIAL.report.supported(serial("1110000111", "1110000110"))).toBe(true);
+    expect(SERIAL.report.supported(serial("1110000111", "1110000111"))).toBe(false);
+    expect(SERIAL.report.supported(serial("1110000100", "1110000111"))).toBe(false);
+  });
+
+  it("every practical says on screen what the verdict is based on", () => {
+    for (const p of PRACTICALS) expect(p.report.basis.length, p.id).toBeGreaterThan(30);
+    expect(STROOP.report.basis).toContain("made up");
+    expect(SERIAL.report.basis).toContain("made up");
+  });
+
+  it("the lab group is never called evidence about people, and its size is not hard-coded", () => {
+    const withOwn = STROOP.stats(stroop(650, 740));
+    const read = withOwn.steps.find((x) => x.id === "read")!;
+    expect(read.working).toContain("shows how the test works, not what is true of people");
+    expect(read.working).toContain("the other 7 are made up for practice");
+    expect(read.kind === "choice" && read.options[1]).toBe("It shows how the test works; a real class sample is needed to test the hypothesis");
+    expect(withOwn.dataNote).toBe("Row one is your own run. P1 to P7 are sample participants, made up for practice.");
+    const none = STROOP.stats(STROOP.summarise([], "timed"));
+    expect(none.steps.find((x) => x.id === "read")!.working).toContain("All rows are made up for practice");
+    const text = JSON.stringify([withOwn, none, SERIAL.stats(serial("1110000111", "1110000100"))]);
+    expect(text).not.toMatch(/eight people/);
+    expect(text).toContain("statistically significant, p < .05, two-tailed");
+    expect(text).toContain("at least as big as");
   });
 });
 

@@ -80,13 +80,13 @@ const T_05: Record<number, number> = {
   1: 12.71, 2: 4.3, 3: 3.18, 4: 2.78, 5: 2.57, 6: 2.45, 7: 2.36, 8: 2.31, 9: 2.26, 10: 2.23,
   11: 2.2, 12: 2.18, 13: 2.16, 14: 2.14, 15: 2.13, 16: 2.12, 17: 2.11, 18: 2.1, 19: 2.09, 20: 2.09,
   21: 2.08, 22: 2.07, 23: 2.07, 24: 2.06, 25: 2.06, 26: 2.06, 27: 2.05, 28: 2.05, 29: 2.05, 30: 2.04,
+  31: 2.04, 32: 2.037, 33: 2.035, 34: 2.032, 35: 2.03, 36: 2.028, 37: 2.026, 38: 2.024, 39: 2.023, 40: 2.021,
 };
 
 export function tCritical(df: number): number {
   const d = Math.floor(df);
   if (d < 1) return Infinity;
-  if (d <= 30) return T_05[d];
-  if (d <= 40) return 2.02;
+  if (d <= 40) return T_05[d];
   if (d <= 60) return 2.0;
   if (d <= 120) return 1.98;
   return 1.96;
@@ -110,7 +110,7 @@ export function pairedT(a: readonly number[], b: readonly number[], dp = 2): Wor
   const df = n - 1;
   const critical = tCritical(df);
   return {
-    value: { diffs: d.value, meanD: m.value, sdD: s.value, se, t, df, critical, reliable: Math.abs(t) > critical },
+    value: { diffs: d.value, meanD: m.value, sdD: s.value, se, t, df, critical, reliable: Math.abs(t) >= critical },
     steps: [
       ...d.steps,
       { ...m.steps[2], id: "meanD", label: "Mean of the differences" },

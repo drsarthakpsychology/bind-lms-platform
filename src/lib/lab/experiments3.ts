@@ -17,7 +17,7 @@ export const EXPERIMENTS_3: LabExperiment[] = [
     area: "Attention",
     level: "Foundation",
     minutes: 12,
-    hook: "One lamp, then two, then four. Measure what each extra choice costs you.",
+    hook: "One lamp, two lamps, four lamps. Measure what each extra choice costs you.",
     question: "Does it take longer to react when there are more things you might have to do?",
     steps: ["Press the lamp that lights up.", "Three blocks: one, two and four lamps.", "Then work out your own slope."],
     finding:
@@ -25,6 +25,7 @@ export const EXPERIMENTS_3: LabExperiment[] = [
     theory: [
       "With one lamp you only have to notice the light and press. With several you must also work out which lamp it is and pick the matching response. That extra deciding takes time.",
       "Hick's law says the time rises in a straight line with the information in the choice, counted in bits. Each doubling of the choices adds one bit, and about the same number of milliseconds.",
+      "Simple reaction time is often off the line: going from one lamp to two costs more than going from two to four.",
       "The law has limits. With a lot of practice, or when the response is very natural (pressing the lamp that lights), the slope gets flatter.",
     ],
     clinic: [
@@ -89,7 +90,7 @@ export const EXPERIMENTS_3: LabExperiment[] = [
     ],
     clinic: [
       "Every screening test and every diagnostic decision has hits, misses and false alarms. Moving a cut-off score trades misses for false alarms. It does not make the test better at telling people apart.",
-      "Where a miss is dangerous, as in asking about suicide risk, a loose criterion is chosen on purpose: more false alarms are accepted so that fewer people at risk are missed.",
+      "Where a miss could cost a life, as in asking about suicide risk, a loose criterion is chosen on purpose. More people are asked follow-up questions and assessed more fully, so that fewer people at risk are missed. Asking directly about suicide does not put the idea in someone's head.",
       "Research on people who hear voices has often found a looser criterion for reporting a voice in noise, not sharper hearing. This is a finding about groups and is not a test for one person.",
     ],
     evidence: {
@@ -127,7 +128,7 @@ export const EXPERIMENTS_3: LabExperiment[] = [
     related: ["sensation-perception", "statistics", "assessment"],
     review: [
       "Clinical lines to verify: cut-off scores trade misses for false alarms; a deliberately loose criterion when asking about suicide risk; group finding of a looser criterion in voice hearing (Brookwell et al., 2013).",
-      "Rates of 0 or 1 are replaced by 1/(2N) and 1 - 1/(2N) (Macmillan and Kaplan, 1985).",
+      "Rates of 0 or 1 are replaced by 1/(2N) and 1 - 1/(2N) (formulas as given in Stanislaw and Todorov, 1999).",
       "Task difficulty (12 rings, 150 ms flash, then a cover) has not been piloted with students; d′ may run high or low on some screens.",
     ],
   },

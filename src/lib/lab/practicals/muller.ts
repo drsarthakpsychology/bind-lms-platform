@@ -84,11 +84,12 @@ export const MULLER: Practical = {
       answer: 0,
       why: "In the method of adjustment the participant controls the comparison and stops when it matches the standard.",
     },
+    ivTitle: "What is compared",
     iv: {
-      q: "What did the experimenter change on purpose from run to run (the independent variable)?",
-      options: ["The length of the line with fins", "Where the plain line started: clearly too short (ascending) or clearly too long (descending)", "The colour of the lines", "The length you chose"],
-      answer: 1,
-      why: "The standard never changed. Only the starting point of the plain line did.",
+      q: "What does this practical compare?",
+      options: ["The length you set the plain line to, against the true length of the line with fins", "Ascending against descending runs", "The colour of the lines", "The time you took"],
+      answer: 0,
+      why: "The fins are what might change how long the line looks. Your PSE is compared with the true length, 160 units. Starting short or long is a control that cancels the habit of stopping early.",
     },
     dv: {
       q: "What was measured (the dependent variable)?",
@@ -100,7 +101,7 @@ export const MULLER: Practical = {
       q: "Which of these were kept the same or balanced in the run you just did? Pick every one that applies.",
       options: [
         { text: "The line with fins was the same length on every run", ok: true, why: "Always 160 units." },
-        { text: "Half the runs started too short and half too long", ok: true, why: "People tend to stop early. In an ascending run that makes the setting too short, in a descending run too long. Using both cancels it out." },
+        { text: "Half the runs started too short and half too long", ok: true, why: "People often stop a little early (some go a little too far instead). Starting short, stopping early leaves the line too short; starting long, too long. Using both kinds of run cancels either habit out." },
         { text: "Ascending and descending runs came in a balanced order", ok: true, why: "A D D A D A A D, so neither kind was always first." },
         { text: "The starting length changed a little each time", ok: true, why: "So you could not count taps to reach the same place." },
         { text: "The size of your screen and how far you sat from it", ok: false, why: "Not controlled. That is why lengths are in screen units and the error is also given as a percentage." },
@@ -175,10 +176,10 @@ export const MULLER: Practical = {
         id: "runs",
         kind: "choice",
         prompt: `Your descending mean minus your ascending mean is ${fmt(gap)} units. Why use both kinds of run?`,
-        options: ["To make the task longer", "Because stopping too early pushes ascending settings down and descending settings up, and using both cancels that out", "Because ascending runs are more accurate", "To measure reaction time"],
+        options: ["To make the task longer", "Because stopping early or late pushes ascending and descending settings apart, and using both cancels that out", "Because ascending runs are more accurate", "To measure reaction time"],
         answer: 1,
         hints: ["Think about what happens if you stop as soon as the lines look roughly equal."],
-        working: "People tend to stop a little early. Starting short, that leaves the line too short. Starting long, it leaves it too long. Averaging the two removes this error from the PSE.",
+        working: "People often stop a little early (some go a little too far instead). Starting short, stopping early leaves the line too short; starting long, too long. Averaging the two kinds of run cancels either habit out of the PSE.",
       },
     ];
     return {
@@ -211,5 +212,6 @@ export const MULLER: Practical = {
     ],
     statWords: ["pse", "point of subjective equality", "constant error"],
     supported: (s) => s.measures.cePct >= 1,
+    basis: "Counted as supported when your own constant error is 1% of the standard or more.",
   },
 };

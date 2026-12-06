@@ -111,6 +111,8 @@ export type PickMany = { q: string; options: { text: string; ok: boolean; why: s
 export type DesignSpec = {
   design: PickOne;
   iv: PickOne;
+  /** Heading for the second question when "independent variable" does not fit (a measurement practical). */
+  ivTitle?: string;
   dv: PickOne;
   controls: PickMany;
   hypothesis: {
@@ -193,8 +195,10 @@ export type ReportSpec = {
   numbers: (s: RunSummary) => { label: string; value: number; dp: number; /** The same value written another way (a rate as a percentage). */ alt?: number }[];
   /** The name of the statistic that must appear ("t", "slope", "d prime"). */
   statWords: string[];
-  /** Did the student's own data go the predicted way? Decides which conclusion words fit. */
+  /** Did the student's OWN data go the predicted way? Decides which conclusion words fit. Never based on made-up participants. */
   supported: (s: RunSummary) => boolean;
+  /** The rule behind `supported`, said on screen. */
+  basis: string;
 };
 
 /* ------------------------------------------------------------------ */

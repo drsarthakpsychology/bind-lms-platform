@@ -68,20 +68,22 @@ export function pairedPlan(o: PairedOpts): StatsPlan {
     {
       id: "decide",
       kind: "choice",
-      prompt: `For df = ${d.df}, t must be bigger than ${fmt(d.critical)} (ignoring the sign) to be reliable at the 5% level. Your t is ${fmt(d.t)}. What do you conclude?`,
+      prompt: `For df = ${d.df}, t must be at least as big as ${fmt(d.critical)} (ignoring the sign) to be reliable at the 5% level (this is what reports call statistically significant, p < .05, two-tailed). Your t is ${fmt(d.t)}. What do you conclude?`,
       options: ["The difference is reliable at the 5% level", "The difference is not reliable at the 5% level", "A t test cannot be used on these scores"],
       answer: d.reliable ? 0 : 1,
-      hints: [`Compare ${fmt(Math.abs(d.t))} with ${fmt(d.critical)}. Which is bigger?`],
-      working: d.reliable ? `${fmt(Math.abs(d.t))} is bigger than ${fmt(d.critical)}, so a difference this size would be rare if there were no real effect. ${o.ifReliable}` : `${fmt(Math.abs(d.t))} is not bigger than ${fmt(d.critical)}, so this group does not show a reliable difference. ${o.ifNot}`,
+      hints: [`Compare ${fmt(Math.abs(d.t))} with ${fmt(d.critical)}. Is the first at least as big as the second?`],
+      working: d.reliable ? `${fmt(Math.abs(d.t))} is at least as big as ${fmt(d.critical)}, so a difference this size would be rare if there were no real effect. ${o.ifReliable}` : `${fmt(Math.abs(d.t))} is smaller than ${fmt(d.critical)}, so this group does not show a reliable difference. ${o.ifNot}`,
     },
     {
       id: "read",
       kind: "choice",
       prompt: "How far can this result be trusted?",
-      options: ["It proves the effect for everyone", "It fits the hypothesis for this small group, and needs a bigger real sample", "It tells us nothing at all"],
+      options: ["It proves the effect for everyone", "It shows how the test works; a real class sample is needed to test the hypothesis", "It tells us nothing at all"],
       answer: 1,
       hints: ["Think about how many people are in the table, and who they are."],
-      working: `A reliable t in a group of ${n} is evidence, not proof. ${o.own ? "Only your row is real data here." : "None of these rows is your own timed data."} A real practical would pool the whole class.`,
+      working: o.own
+        ? `A reliable t in a real group of ${n} would be evidence, not proof. Here only your row is real; the other ${n - 1} are made up for practice, so this t shows how the test works, not what is true of people. A real practical would pool the whole class.`
+        : "All rows are made up for practice, so this t shows how the test works, not what is true of people. A real practical would pool the whole class.",
     },
   ];
   return {

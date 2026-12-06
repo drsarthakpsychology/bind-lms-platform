@@ -159,6 +159,7 @@ export function ReportStage({ title, practical, summary, onChecked, children }: 
                           {got?.met ? <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-status-success-fg" /> : <Minus aria-hidden className={cn("mt-0.5 size-4 shrink-0", got ? "text-status-alert-fg" : "text-muted-foreground")} />}
                           <span className="min-w-0">
                             <span className="font-semibold">{r.label}</span>
+                            {r.id === "conclusion" ? <span className="block text-muted-foreground">{practical.report.basis}</span> : null}
                             {got ? (
                               <span className={cn("block", !got.met && "text-status-alert-fg")}>
                                 <span className="sr-only">{got.met ? "Met. " : "Not met. "}</span>

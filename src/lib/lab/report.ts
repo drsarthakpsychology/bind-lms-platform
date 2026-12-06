@@ -25,7 +25,7 @@ export const RUBRIC: { id: string; group: RubricGroup; label: string }[] = [
   { id: "method", group: "Structure", label: "The method gives the design, the trials and a control" },
   { id: "values", group: "Numbers", label: "The results give your numbers correctly" },
   { id: "stat", group: "Numbers", label: "The results name the statistic" },
-  { id: "conclusion", group: "Conclusion", label: "The discussion says if the hypothesis was supported, and that fits your data" },
+  { id: "conclusion", group: "Conclusion", label: "The discussion says if the hypothesis was supported, and that fits your own data" },
   { id: "limit", group: "Conclusion", label: "The discussion gives a limitation" },
 ];
 
@@ -117,8 +117,8 @@ export function gradeReport(text: ReportText, spec: ReportSpec, s: RunSummary): 
       : got === want
         ? "Your conclusion fits your data."
         : want === "for"
-          ? "Your numbers went the predicted way and passed the test, but your discussion reads as not supported. Check it."
-          : "Your numbers did not clearly support the hypothesis, but your discussion reads as supported. Say what your own data showed.",
+          ? `Your own numbers went the predicted way, but your discussion reads as not supported. ${spec.basis}`
+          : `Your own numbers did not clearly support the hypothesis, but your discussion reads as supported. ${spec.basis}`,
   );
 
   add("limit", mentions(text.discussion, LIMIT_WORDS), mentions(text.discussion, LIMIT_WORDS) ? "A limitation is given." : "Add one thing that limits what this run can tell you (for example the number of trials, the device, or practice).");

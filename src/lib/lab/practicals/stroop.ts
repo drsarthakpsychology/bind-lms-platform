@@ -18,6 +18,8 @@ export const STROOP_SHAPES: ShapeId[] = ["circle", "square", "triangle", "star"]
 
 const PRACTICE = 6;
 const PER_CONDITION = 20;
+/** A gap smaller than this between the two means is too small to call either way in one run. */
+export const STROOP_MARGIN_MS = 20;
 const CUT = { fastMs: 200, slowMs: 3000, timeoutMs: 4000 };
 const CONDITIONS = [
   { id: "match", label: "Match" },
@@ -98,8 +100,8 @@ function paired(s: RunSummary): PairedOpts {
     own: s.usable ? { first: s.measures.congruent, second: s.measures.incongruent } : null,
     group: GROUP,
     positiveMeans: "slower on clash trials",
-    ifReliable: "In this group, people were slower on clash trials.",
-    ifNot: "That does not show there is no effect, only that eight people were too few to see it clearly.",
+    ifReliable: "In this practice group, people were slower on clash trials.",
+    ifNot: "That does not show there is no effect, only that a group this small may be too few to see it clearly.",
   };
 }
 
@@ -108,8 +110,8 @@ export const STROOP: Practical = {
   kind: "choice",
   conditions: CONDITIONS,
   variants: [
-    { id: "colour", label: "Colours", note: "Say the ink colour of a colour word." },
-    { id: "shape", label: "Shapes", note: "No colour needed. Say the shape, not the word inside it." },
+    { id: "colour", label: "Colours", note: "Press the ink colour of a colour word." },
+    { id: "shape", label: "Shapes", note: "No colour needed. Press the shape, not the word inside it." },
   ],
   pads: PADS,
   cutoffs: CUT,
@@ -200,7 +202,7 @@ export const STROOP: Practical = {
       aim: "One or two sentences. What was changed, what was measured, and what you expected.",
       method: "Who took part, the design, the two conditions, how many trials, and what was kept the same.",
       results: "Your mean reaction time in each condition, the difference, and the t test from the lab group with its df.",
-      discussion: "Was the hypothesis supported? What explains it? Give one limitation of this run.",
+      discussion: "Did your own means support the hypothesis? What explains it? Give one limitation of this run.",
     },
     ivWords: ["clash*", "match*", "mismatch*", "congruent", "incongruent", "word", "ink", "colour*", "color*", "shape*", "interference"],
     dvWords: ["reaction time*", "time*", "speed", "rt", "slower", "faster", "millisecond*", "ms", "error*"],
@@ -218,9 +220,8 @@ export const STROOP: Practical = {
       ];
     },
     statWords: ["t", "t test", "t-test", "paired"],
-    supported: (s) => {
-      const t = pairedNumbers(paired(s));
-      return t.reliable && t.t > 0;
-    },
+    // The student's own difference, never the made-up lab group.
+    supported: (s) => s.usable && s.measures.effect >= STROOP_MARGIN_MS,
+    basis: `Counted as supported when your own clash mean is ${STROOP_MARGIN_MS} ms or more above your match mean. The lab group t is not used for this, because that group is made up.`,
   },
 };

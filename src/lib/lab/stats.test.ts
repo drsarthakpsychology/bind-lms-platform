@@ -63,6 +63,14 @@ describe("lab stats: paired t", () => {
     expect(pairedT([1, 2, 3], [2, 3, 4]).value.t).toBe(0);
   });
 
+  it("a t exactly on the critical value counts as reliable", () => {
+    // d = 1 2 3: mean 2, SD 1, SE 1 / 1.73 = 0.58, t = 3.45; critical for df 2 is 4.30, so not reliable.
+    expect(pairedT([0, 0, 0], [1, 2, 3]).value.reliable).toBe(false);
+    const r = pairedT([1, 2, 3, 4, 5], [2, 4, 6, 6, 7]).value;
+    expect(Math.abs(r.t) >= r.critical).toBe(r.reliable);
+    expect(Math.abs(2.78) >= tCritical(4)).toBe(true);
+  });
+
   it("difference scores are second minus first", () => {
     expect(diffScores([600, 650], [700, 640]).value).toEqual([100, -10]);
   });
@@ -70,6 +78,9 @@ describe("lab stats: paired t", () => {
   it("critical t falls as df rises", () => {
     expect(tCritical(7)).toBe(2.36);
     expect(tCritical(30)).toBe(2.04);
+    expect(tCritical(31)).toBe(2.04);
+    expect(tCritical(35)).toBe(2.03);
+    expect(tCritical(40)).toBe(2.021);
     expect(tCritical(45)).toBe(2.0);
     expect(tCritical(500)).toBe(1.96);
     expect(tCritical(0)).toBe(Infinity);

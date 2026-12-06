@@ -65,7 +65,7 @@ function sampleRows(seed: number): TrialRow[] {
   const rand = seeded(seed);
   const rows: TrialRow[] = [];
   CHOICES.forEach((n, b) => {
-    for (let i = 0; i < PER_BLOCK; i++) rows.push({ c: `c${n}`, b, rt: Math.max(160, Math.round(290 + 140 * Math.log2(n) + gaussian(rand) * 45)), ok: n === 1 || rand() > 0.05 });
+    for (let i = 0; i < PER_BLOCK; i++) rows.push({ c: `c${n}`, b, rt: Math.max(160, Math.round(290 + 95 * Math.log2(n) + gaussian(rand) * 40)), ok: n === 1 || rand() > 0.05 });
   });
   return rows;
 }
@@ -77,7 +77,7 @@ export const REACTION: Practical = {
   pads: PADS,
   cutoffs: CUT,
   intro: {
-    task: ["Lamps sit in a row. When one lights up, press it as fast as you can.", "First there is one lamp, then two, then four. The order of the three blocks is shuffled.", "Wait for the light. Pressing early does not count. On a keyboard: Space for one lamp, F and J for two, D F J K for four."],
+    task: ["Lamps sit in a row. When one lights up, press it as fast as you can.", "There are three blocks: one lamp, two lamps and four lamps, in a shuffled order.", "Wait for the light. Pressing early does not count. On a keyboard: Space for one lamp, F and J for two, D F J K for four."],
     size: "Three blocks. Each has 3 practice trials, then 12 that count. About 3 minutes.",
     untimed: "No rush. Each lamp stays lit until you press it, and slow answers are kept.",
   },
@@ -107,7 +107,7 @@ export const REACTION: Practical = {
     controls: {
       q: "Which of these were kept the same or balanced in the run you just did? Pick every one that applies.",
       options: [
-        { text: "The wait before the light changed from trial to trial", ok: true, why: "So you could not time your press to a rhythm." },
+        { text: "The wait before the light varied at random, the same way in every block", ok: true, why: "So you could not time your press to a rhythm." },
         { text: "Each lamp lit up equally often within a block", ok: true, why: "Every choice was equally likely, which is what makes 2 lamps one bit and 4 lamps two bits." },
         { text: "The order of the three blocks was shuffled", ok: true, why: "So practice and tiredness do not always help or hurt the same condition." },
         { text: "The same number of scored trials in each block", ok: true, why: "12 in each." },
@@ -157,7 +157,7 @@ export const REACTION: Practical = {
     unit: " ms per bit",
     dp: 0,
     meaning: "Above zero means each extra bit of choice cost time.",
-    sample: [138, 162, 121, 149, 177, 95, 156, 133, 188, 142, 110, 165, 151, 127, 172, 84, 146, 159, 118, 201, 137, 154, 129, 168],
+    sample: [96, 118, 74, 102, 131, 58, 109, 88, 142, 97, 66, 121, 104, 81, 127, 43, 99, 113, 71, 149, 92, 107, 84, 124],
   },
   stats: (s) => {
     const y = [s.measures.rt1, s.measures.rt2, s.measures.rt4];
@@ -195,7 +195,7 @@ export const REACTION: Practical = {
           options: ["Each time the number of choices doubles, your reaction time changes by about this much", "It is your fastest possible reaction time", "It is the number of mistakes per block", "It is the delay added by your screen"],
           answer: 0,
           hints: ["One more bit is one more doubling of the choices."],
-          working: `Going from 1 to 2 choices, or from 2 to 4, adds one bit. ${v.slope > 0 ? "A positive slope fits Hick's law: more choice, more time." : "A slope of zero or below does not fit Hick's law for this run."} A line through three points from one person is a rough estimate.`,
+          working: `Going from 1 to 2 choices, or from 2 to 4, adds one bit. ${v.slope > 0 ? "A positive slope fits Hick's law: more choice, more time." : "A slope of zero or below does not fit Hick's law for this run."} This task uses a natural response, so a flatter slope than in textbook studies is expected. A line through three points from one person is a rough estimate.`,
         },
       ],
     };
@@ -222,5 +222,6 @@ export const REACTION: Practical = {
     ],
     statWords: ["slope", "ms per bit", "per bit", "gradient"],
     supported: (s) => s.measures.slope > 0 && s.measures.rt4 > s.measures.rt1,
+    basis: "Counted as supported when your own slope is above zero, so four choices took you longer than one.",
   },
 };

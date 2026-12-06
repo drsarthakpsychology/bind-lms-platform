@@ -62,7 +62,7 @@ export function DesignStage({ spec, onDone }: { spec: DesignSpec; onDone: (score
       </div>
 
       <One title="The design" spec={spec.design} picked={design} onPick={setDesign} />
-      <One title="Independent variable" spec={spec.iv} picked={iv} onPick={setIv} />
+      <One title={spec.ivTitle ?? "Independent variable"} spec={spec.iv} picked={iv} onPick={setIv} />
       <One title="Dependent variable" spec={spec.dv} picked={dv} onPick={setDv} />
 
       <Section title="Controls">

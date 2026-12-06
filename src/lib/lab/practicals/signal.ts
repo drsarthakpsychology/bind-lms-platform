@@ -118,9 +118,9 @@ export const SIGNAL: Practical = {
     controls: {
       q: "Which of these were kept the same or balanced in the run you just did? Pick every one that applies.",
       options: [
-        { text: "The same number of trials with and without a target", ok: true, why: "20 of each, so guessing yes every time gets you nowhere." },
+        { text: "The same number of trials with and without a target", ok: true, why: "20 of each, so a gap was as likely as no gap and the odds did not push you towards yes or no." },
         { text: "The rings stayed up for the same short time on every trial", ok: true, why: "The same flash each time, then the cover." },
-        { text: "A cover came up after every display", ok: true, why: "It wipes the after-image, so everyone gets the same short look." },
+        { text: "A cover came up after every display", ok: true, why: "It stops the picture lingering after it goes, so everyone gets the same short look." },
         { text: "The gap could be in any ring and point any way", ok: true, why: "So you could not stare at one spot." },
         { text: "How bright your screen was", ok: false, why: "Not controlled. A dim screen makes the gap harder to see and lowers d′." },
         { text: "How willing you were to say yes when unsure", ok: false, why: "Not controlled, and it does not need to be. Signal detection measures it: that is the criterion." },
@@ -223,5 +223,6 @@ export const SIGNAL: Practical = {
     ],
     statWords: ["d'", "d prime", "d-prime", "dprime", "sensitivity"],
     supported: (s) => s.measures.dprime > 0,
+    basis: "Counted as supported when your own d\u2032 is above zero.",
   },
 };
