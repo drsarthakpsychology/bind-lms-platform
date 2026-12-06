@@ -3,8 +3,9 @@ import { z } from "zod";
 import { saveLearnState } from "@/app/(dashboard)/study/actions";
 import { istToday, recordLabCheck, recordLabReflection, recordLabRun, type LabRecord, type LearnState } from "@/lib/learn/engine";
 import { BIAS_CASES, BIASES, EXPERIMENTS, experimentById, type LabExperiment } from "@/lib/lab/experiments";
-import { EXPERIMENTS_3, forStudent, webExperimentById } from "@/lib/lab/experiments3";
+import { EXPERIMENTS_3, webExperimentById } from "@/lib/lab/experiments3";
 import { PRACTICALS } from "@/lib/lab/practicals";
+import { withSources, type LabExperimentFull } from "@/lib/lab/sources";
 import { ATTRIBUTION_CASES, CONS_ITEMS, CONS_REASONS, CONS_STAGES, CONS_TASK_TEXT, CORR_READINGS, CORR_SCENARIOS } from "@/lib/lab/experiments2";
 import { CASEBOOK, caseById, caseKey } from "@/content/casebook";
 import { nextTier } from "@/lib/casebook/rounds";
@@ -27,7 +28,7 @@ export const LAB_GATE = { path: "/games/lab", flag: "lab" } as const;
 
 /** One stored record, as the app reads it. */
 export type LabRecordOut = { runs: number; last: string; result: Record<string, number>; check: { right: number; total: number } | null; recheckDue: string | null; reflected: boolean; /** Six-stage practicals: the furthest stage reached, 1 to 6. */ stage?: number };
-export type LabExperimentOut = Omit<LabExperiment, "bookRefs">;
+export type LabExperimentOut = Omit<LabExperimentFull, "bookRefs">;
 export type LabHome = {
   v: 1;
   today: string;
@@ -61,7 +62,8 @@ export function recordOut(r: LabRecord): LabRecordOut {
 }
 
 export function experimentOut(e: LabExperiment): LabExperimentOut {
-  const { bookRefs: _b, ...rest } = e;
+  // The sources live in a server-only file; the app still gets refs and review, as before.
+  const { bookRefs: _b, ...rest } = withSources(e);
   void _b;
   return rest;
 }
@@ -83,7 +85,7 @@ export function labHome(s: LearnState, opts: { practicals?: boolean } = {}): Lab
   const out: LabHome = {
     v: 1,
     today: istToday(),
-    experiments: [...EXPERIMENTS.map(experimentOut), ...(opts.practicals ? EXPERIMENTS_3.map((e) => experimentOut(forStudent(e))) : [])],
+    experiments: [...EXPERIMENTS.map(experimentOut), ...(opts.practicals ? EXPERIMENTS_3.map((e) => ({ ...experimentOut(e), refs: [], review: [] })) : [])],
     data: { BIASES, BIAS_CASES, CONS_TASK_TEXT, CONS_ITEMS, CONS_STAGES, CONS_REASONS, ATTRIBUTION_CASES, CORR_READINGS, CORR_SCENARIOS },
     records,
   };

@@ -4,13 +4,13 @@ import { isHiddenAccount } from "@/lib/people/hidden";
 import { conceptById } from "@/lib/learn/concepts";
 import { istToday } from "@/lib/learn/engine";
 import { MODULES } from "@/lib/study";
-import { EXPERIMENTS } from "@/lib/lab/experiments";
+import { WEB_EXPERIMENTS } from "@/lib/lab/experiments3";
 import { computeLearningInsights, type InsightCatalog, type InsightRow, type LearningInsights } from "./learning";
 import { allRows } from "@/lib/db/all-rows";
 
 export const LEARNING_CATALOG: InsightCatalog = {
   modules: MODULES.map((m) => ({ id: m.id, num: m.num, title: m.title, sections: m.sections.map((s) => s.id) })),
-  experiments: EXPERIMENTS.map((e) => ({ id: e.id, num: e.num, title: e.title })),
+  experiments: WEB_EXPERIMENTS.map((e) => ({ id: e.id, num: e.num, title: e.title })),
   conceptLabel: (id) => conceptById(id)?.term,
 };
 

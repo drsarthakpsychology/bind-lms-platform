@@ -223,7 +223,7 @@ export const ADMIN_MORE_MATCH = [
 export const ADMIN_V2_TABS: NavItem[] = [
   { href: "/admin", label: "Home", icon: "home", exact: true },
   { href: "/admin/students", label: "Students", icon: "users", match: ["/admin/access", "/admin/roster"] },
-  { href: "/admin/activity", label: "Activity", icon: "activity", match: ["/admin/pulse", "/admin/learning", "/admin/checkins"] },
+  { href: "/admin/activity", label: "Activity", icon: "activity", match: ["/admin/pulse", "/admin/learning", "/admin/lab", "/admin/checkins"] },
   { href: "/admin/emails", label: "Messages", icon: "mail" },
   { href: "/admin/more", label: "More", icon: "more", match: ADMIN_MORE_MATCH },
 ];

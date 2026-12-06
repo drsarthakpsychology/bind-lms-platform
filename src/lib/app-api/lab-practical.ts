@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { saveLearnState } from "@/app/(dashboard)/study/actions";
 import { istToday, recordLabPractical, recordLabReflection, recordLabRun, type LabMarks, type LabPractical, type LabRecord, type LabStepMark, type LearnState } from "@/lib/learn/engine";
-import { forStudent, webExperimentById } from "@/lib/lab/experiments3";
+import { webExperimentById } from "@/lib/lab/experiments3";
 import type { LabExperiment } from "@/lib/lab/experiments";
 import { CLASS_MIN, classView, placeInClass, type ClassView, type Place } from "@/lib/lab/class";
 import { STAGES, type ClassSpec, type Cutoffs, type DataView, type DesignSpec, type Pad, type Planned, type Practical, type ReportSection, type RunMode, type RunSummary, type StatStep, type Table, type TaskKind } from "@/lib/lab/practical";
@@ -151,7 +151,7 @@ export function practicalSpec(p: Practical, e: LabExperiment, seed: () => number
   void _sample;
   return {
     id: p.id,
-    title: forStudent(e).title,
+    title: e.title,
     kind: p.kind,
     conditions: p.conditions,
     variants: p.variants ?? null,
