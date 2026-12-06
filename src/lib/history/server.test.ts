@@ -11,9 +11,12 @@ function query() {
   for (const k of ["select", "eq", "in", "order"]) q[k] = vi.fn(self);
   q.limit = vi.fn(async () => (state.fail ? { data: null, error: { code: "42P01", message: "relation does not exist" } } : { data: state.rows, error: null }));
   q.then = (res: (v: unknown) => void) => res(state.fail ? { data: null, error: { code: "42P01" } } : { data: state.rows, error: null });
-  q.upsert = vi.fn(async (rows: Rows) => {
-    state.upserts.push(...rows);
-    return { error: state.fail ? { message: "x" } : null };
+  q.upsert = vi.fn((rows: Rows | Record<string, unknown>, opts?: { ignoreDuplicates?: boolean }) => {
+    const list = Array.isArray(rows) ? rows : [rows];
+    const dup = Boolean(opts?.ignoreDuplicates) && list.every((r) => state.rows.some((x) => x.item === r.item));
+    if (!dup) state.upserts.push(...list);
+    const done = Promise.resolve({ error: state.fail ? { message: "x" } : null });
+    return Object.assign(done, { select: vi.fn(async () => (state.fail ? { data: null, error: { code: "42P01", message: "x" } } : { data: dup ? [] : list.map((r) => ({ item: r.item })), error: null })) });
   });
   return q;
 }
@@ -25,7 +28,7 @@ vi.mock("@/lib/supabase/server", () => ({
   },
 }));
 
-import { isWholeBook, loadHistory, order, plannedRows, record, recordHistory } from "./server";
+import { isWholeBook, loadHistory, order, plannedRows, record, recordFirst, recordHistory } from "./server";
 import { seededRng } from "./order";
 
 beforeEach(() => {
@@ -33,6 +36,24 @@ beforeEach(() => {
   state.fail = false;
   state.throws = false;
   state.upserts = [];
+});
+
+describe("recordFirst", () => {
+  it("inserts only when no row exists, and never replaces one", async () => {
+    expect(await recordFirst("u1", "testing", "p:score", false)).toBe("inserted");
+    expect(state.upserts).toHaveLength(1);
+    state.rows = [{ item: "p:score" }];
+    expect(await recordFirst("u1", "testing", "p:score", true)).toBe("exists");
+    expect(state.upserts).toHaveLength(1);
+  });
+
+  it("reports a failed write", async () => {
+    state.fail = true;
+    expect(await recordFirst("u1", "testing", "p:score", true)).toBe("failed");
+    state.fail = false;
+    state.throws = true;
+    expect(await recordFirst("u1", "testing", "p:score", true)).toBe("failed");
+  });
 });
 
 describe("answer history server", () => {

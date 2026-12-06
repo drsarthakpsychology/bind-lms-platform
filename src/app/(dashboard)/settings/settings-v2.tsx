@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { Bell, MessageCircle } from "lucide-react";
 import { PageFrame, Row, RowList, Section } from "@/components/ds";
 import { MiddleTruncate } from "@/components/ui/middle-truncate";
@@ -18,6 +19,7 @@ export function SettingsV2({
   student,
   whatsappHref,
   reminders,
+  devices = null,
 }: {
   email: string | null;
   roleLabel: string;
@@ -25,6 +27,8 @@ export function SettingsV2({
   student: boolean;
   whatsappHref: string;
   reminders: ReminderPrefs | null;
+  /** Admins: the "Devices signed in" section. */
+  devices?: React.ReactNode;
 }) {
   return (
     <PageFrame title="Settings" width="reading">
@@ -65,6 +69,8 @@ export function SettingsV2({
           <ReminderSwitches initial={reminders} />
         </Section>
       ) : null}
+
+      {devices}
 
       <Section id="updates" title="Updates and help">
         <RowList>

@@ -3,6 +3,7 @@ import { NewCasesLine } from "@/components/cases/case-mark";
 import {
   ArrowRight,
   Brain,
+  ClipboardCheck,
   ClipboardList,
   Gauge,
   GraduationCap,
@@ -11,6 +12,7 @@ import {
   MessagesSquare,
   RotateCcw,
   Scale,
+  Route,
   Search,
   Stethoscope,
   Timer,
@@ -51,10 +53,12 @@ export const THINK_TOOLS: HubTool[] = [
   { href: "/practice/terms", title: "Say it clinically", text: "Everyday words into case-sheet words.", icon: Languages, flag: "learn", tone: "plain" },
   { href: "/practice/judgment", title: "Judgment calls", text: "New facts change the odds.", icon: Gauge, flag: "judgment", tone: "plain" },
   { href: "/practice/ethics", title: "Ethics, law & referral", text: "What to do, then the law behind it.", icon: Scale, flag: "ethics", tone: "plain" },
+  { href: "/practice/daily?investigate=1", title: "Investigate any case", text: "Work up any case again and set your path beside the consultant's.", icon: Route, flag: "learn", tone: "plain" },
 ];
 
 export const MORE_TOOLS: HubTool[] = [
   { href: "/practice/osce", title: "OSCE stations", text: "One task, out loud, against the clock.", icon: Timer, flag: "osce", tone: "plain" },
+  { href: "/practice/testing", title: "Testing Lab", text: "Give, score and report on tests.", icon: ClipboardCheck, flag: "osce", tone: "plain" },
   { href: "/practice/role-play", title: "Practise with a classmate", text: "One of you is the patient.", icon: Users, flag: "peer_roleplay", tone: "plain" },
   { href: "/practice/landmark", title: "Landmark cases", text: "Famous cases: what was believed, and what held up.", icon: GraduationCap, flag: "landmark", tone: "plain" },
 ];

@@ -10,8 +10,14 @@ const h = vi.hoisted(() => ({
   signIn: vi.fn(),
   signOut: vi.fn(async (...args: unknown[]) => ({ error: null, args })),
   user: { id: "u1" } as { id: string } | null,
-  updates: [] as { values: Record<string, unknown>; filters: [string, unknown][] }[],
+  updates: [] as { client: "user" | "admin"; values: Record<string, unknown>; filters: [string, unknown][] }[],
+  updateError: null as null | { code: string; message: string },
+  order: [] as string[],
+  forget: vi.fn<(...a: unknown[]) => Promise<undefined>>(async () => undefined),
   master: vi.fn(async () => false),
+  role: "student",
+  record: vi.fn<(...a: unknown[]) => Promise<"ok" | "legacy" | "failed">>(async () => "ok"),
+  endThis: vi.fn<(...a: unknown[]) => Promise<undefined>>(async () => undefined),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -24,7 +30,7 @@ vi.mock("next/headers", () => ({
     },
     delete: (n: string) => h.jar.delete(n),
   }),
-  headers: async () => ({ get: () => "9.9.9.9" }),
+  headers: async () => ({ get: (n: string) => (n === "user-agent" ? "Mozilla/5.0 (Windows NT 10.0) Chrome/131.0 Safari/537.36" : "9.9.9.9") }),
 }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
@@ -34,32 +40,39 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/rate-limit", () => ({ rateLimitResult: async () => "allowed" }));
 vi.mock("@/lib/rate-limit-fast", () => ({ rateLimitFast: () => true }));
 vi.mock("@/lib/auth/master-login", () => ({ tryMasterLogin: h.master }));
+vi.mock("@/lib/auth/admin-browsers", () => ({ recordAdminSignIn: (...a: unknown[]) => (h.order.push("record"), h.record(...a)), endThisAdminBrowser: h.endThis, forgetAdminBrowsers: h.forget }));
 vi.mock("react", async (orig) => ({ ...(await orig<typeof import("react")>()), cache: <T,>(f: T) => f }));
 vi.mock("@/lib/app-api/context", () => ({ appContext: () => null }));
+function table(client: "user" | "admin") {
+  return () => {
+    const q = {
+      client,
+      values: {} as Record<string, unknown>,
+      filters: [] as [string, unknown][],
+      select: () => q,
+      single: async () => ({ data: { expires_at: null, role: h.role, active_session_token: "tok-before" } }),
+      update(v: Record<string, unknown>) {
+        q.values = v;
+        h.updates.push(q);
+        h.order.push(`update:${client}`);
+        return q;
+      },
+      eq(c: string, v: unknown) {
+        q.filters.push([c, v]);
+        return q;
+      },
+      then(ok: (r: { error: unknown }) => unknown) {
+        return Promise.resolve({ error: h.updateError }).then(ok);
+      },
+    };
+    return q;
+  };
+}
 vi.mock("@/lib/supabase/server", () => ({
+  createAdminClient: () => ({ from: table("admin") }),
   createClient: async () => ({
     auth: { signInWithPassword: h.signIn, signOut: h.signOut, getUser: async () => ({ data: { user: h.user } }) },
-    from: () => {
-      const q = {
-        values: {} as Record<string, unknown>,
-        filters: [] as [string, unknown][],
-        select: () => q,
-        single: async () => ({ data: { expires_at: null, role: "student" } }),
-        update(v: Record<string, unknown>) {
-          q.values = v;
-          h.updates.push(q);
-          return q;
-        },
-        eq(c: string, v: unknown) {
-          q.filters.push([c, v]);
-          return q;
-        },
-        then(ok: (r: { error: null }) => unknown) {
-          return Promise.resolve({ error: null }).then(ok);
-        },
-      };
-      return q;
-    },
+    from: table("user"),
   }),
 }));
 
@@ -82,6 +95,13 @@ beforeEach(() => {
   h.signOut.mockClear();
   h.master.mockClear().mockResolvedValue(false);
   h.signIn.mockReset().mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+  h.role = "student";
+  h.record.mockClear().mockResolvedValue("ok");
+  h.endThis.mockClear();
+  h.forget.mockClear();
+  h.updateError = null;
+  h.order = [];
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "test";
 });
 
 describe("login", () => {
@@ -137,5 +157,112 @@ describe("logout", () => {
     expect(h.updates).toHaveLength(0);
     expect(h.signOut).toHaveBeenCalledWith({ scope: "local" });
     expect(h.jar.has(MASTER_COOKIE)).toBe(false);
+  });
+});
+
+describe("admins on several browsers", () => {
+  it("a student's sign-in is unchanged: the token is overwritten, no admin list is touched", async () => {
+    await expect(login({ error: null }, form())).rejects.toThrow("REDIRECT /dashboard");
+    expect(h.record).not.toHaveBeenCalled();
+    expect(h.updates).toHaveLength(1);
+    expect(h.updates[0].filters).toEqual([["id", "u1"]]);
+    const set = h.setCalls.find((c) => c.name === SESSION_COOKIE);
+    expect(h.updates[0].values).toEqual({ active_session_token: set?.value });
+  });
+
+  it("an admin's sign-in adds this browser to their list (keeping the one before) and signs nobody out", async () => {
+    h.role = "admin";
+    await expect(login({ error: null }, form())).rejects.toThrow("REDIRECT /dashboard");
+    const set = h.setCalls.find((c) => c.name === SESSION_COOKIE);
+    expect(h.record).toHaveBeenCalledWith({ userId: "u1", token: set?.value, label: "Chrome on Windows", previousToken: "tok-before" });
+    expect(h.signOut).not.toHaveBeenCalled();
+  });
+
+  it("an admin's sign-in that cannot be recorded fails instead of half signing in", async () => {
+    h.role = "view_admin";
+    h.record.mockResolvedValue("failed");
+    expect((await login({ error: null }, form())).error).toBe("Something went wrong signing you in. Try again.");
+    expect(h.setCalls.find((c) => c.name === SESSION_COOKIE)).toBeUndefined();
+    expect(h.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("an admin's log out ends only this browser", async () => {
+    h.role = "admin";
+    h.jar.set(SESSION_COOKIE, "tok-a");
+    await expect(logout()).rejects.toThrow("REDIRECT /login");
+    expect(h.endThis).toHaveBeenCalledWith("u1", "tok-a");
+    expect(h.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("a student's log out never touches the admin list", async () => {
+    h.jar.set(SESSION_COOKIE, "tok-a");
+    await expect(logout()).rejects.toThrow("REDIRECT /login");
+    expect(h.endThis).not.toHaveBeenCalled();
+  });
+});
+
+describe("review fixes: login order, view admins, demoted lists", () => {
+  it("an admin's token is written first; the browser list is only touched after that write worked", async () => {
+    h.role = "admin";
+    await expect(login({ error: null }, form())).rejects.toThrow("REDIRECT /dashboard");
+    expect(h.order).toEqual(["update:admin", "record"]);
+  });
+
+  it("a failed token write never adds a token nobody holds to the admin list", async () => {
+    h.role = "admin";
+    h.updateError = { code: "57014", message: "timeout" };
+    expect((await login({ error: null }, form())).error).toBe("Something went wrong signing you in. Try again.");
+    expect(h.record).not.toHaveBeenCalled();
+  });
+
+  it("a view admin's token is written by the server (the own-row rule refuses admins), keyed by the verified sign-in", async () => {
+    h.role = "view_admin";
+    h.signIn.mockResolvedValue({ data: { user: { id: "va-1" } }, error: null });
+    await expect(login({ error: null }, form())).rejects.toThrow("REDIRECT /dashboard");
+    const tokenWrites = h.updates.filter((u) => "active_session_token" in u.values);
+    expect(tokenWrites).toHaveLength(1);
+    expect(tokenWrites[0].client).toBe("admin");
+    expect(tokenWrites[0].filters).toEqual([["id", "va-1"]]);
+  });
+
+  it("students: the token is still written with their own sign-in, exactly as before", async () => {
+    await expect(login({ error: null }, form())).rejects.toThrow("REDIRECT /dashboard");
+    expect(h.updates.map((u) => u.client)).toEqual(["user"]);
+    expect(h.updates[0].filters).toEqual([["id", "u1"]]);
+  });
+
+  it("a list that failed to record puts the column back, so it never names a browser nobody has", async () => {
+    h.role = "admin";
+    h.record.mockResolvedValue("failed");
+    expect((await login({ error: null }, form())).error).toBe("Something went wrong signing you in. Try again.");
+    const back = h.updates.at(-1)!;
+    expect(back.values).toEqual({ active_session_token: "tok-before" });
+    expect(back.filters[0]).toEqual(["id", "u1"]);
+  });
+
+  it("a student or alumni sign-in forgets any admin list from an earlier admin period", async () => {
+    await expect(login({ error: null }, form())).rejects.toThrow("REDIRECT /dashboard");
+    expect(h.forget).toHaveBeenCalledWith("u1");
+    h.forget.mockClear();
+    h.role = "admin";
+    await expect(login({ error: null }, form())).rejects.toThrow("REDIRECT /dashboard");
+    expect(h.forget).not.toHaveBeenCalled();
+  });
+});
+
+describe("review fixes: log out", () => {
+  it("a view admin's log out clears the column through the server, for their own row only", async () => {
+    h.role = "view_admin";
+    h.jar.set(SESSION_COOKIE, "tok-a");
+    await expect(logout()).rejects.toThrow("REDIRECT /login");
+    expect(h.updates).toHaveLength(1);
+    expect(h.updates[0].client).toBe("admin");
+    expect(h.updates[0].filters).toEqual([["id", "u1"], ["active_session_token", "tok-a"]]);
+  });
+
+  it("a student's log out still uses their own sign-in", async () => {
+    h.jar.set(SESSION_COOKIE, "tok-a");
+    await expect(logout()).rejects.toThrow("REDIRECT /login");
+    expect(h.updates.map((u) => u.client)).toEqual(["user"]);
   });
 });

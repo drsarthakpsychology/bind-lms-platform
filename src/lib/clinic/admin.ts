@@ -18,6 +18,7 @@ import type {
   ClinicPublishResult,
   ClinicQuotaRow,
   ClinicQuotas,
+  ClinicScheduleSync,
   ClinicSession,
   ClinicSessionBody,
   ClinicSessionPatch,
@@ -58,6 +59,7 @@ import {
 import { approvedLeaveMap, earlyLeaveMap, overLimitOnApprove, toLeaveRequest } from "./leave";
 import { generatePlan, opdDays, seatsOn, visitsNeeded } from "./opd";
 import { newSecret, showCode as codeNow } from "./qr";
+import { teamsActive, teamsAfterBatchChange } from "./teams";
 import { addDays, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
 import { batchOfKind, bySchedule, expandTimetable, toSession, toSlot } from "./timetable";
 import { PRESS_START_MESSAGE, scanGate, trackingOf } from "./tracking";
@@ -629,11 +631,13 @@ export async function addExtra(db: Db, body: ClinicExtraBody, actor: string, now
   return quotaRow(b, p!, todayOf(now));
 }
 
-export async function setBatch(db: Db, body: { cohortId: string; userId: string; batch: ClinicBatch }, actor: string, now: number): Promise<{ batch: ClinicBatch }> {
+export async function setBatch(db: Db, body: { cohortId: string; userId: string; batch: ClinicBatch }, actor: string, now: number): Promise<{ batch: ClinicBatch; sync?: ClinicScheduleSync }> {
   const cohortId = await requireCohort(db, body.cohortId);
   await targets(db, cohortId, [body.userId]);
   must(await db.from("clinic_opd_prefs").upsert({ user_id: body.userId, cohort_id: cohortId, batch: body.batch, set_by: actor, updated_at: new Date(now).toISOString() }, { onConflict: "user_id,cohort_id" }), null);
-  return { batch: body.batch };
+  // OPD by teams: out of the old team, into a team of the new time of day, then the schedule.
+  const sync = await teamsAfterBatchChange(db, cohortId, body.userId, body.batch, actor, now);
+  return sync ? { batch: body.batch, sync } : { batch: body.batch };
 }
 
 /* --------------------------------------------------------- generator */
@@ -651,8 +655,14 @@ function closedKeys(b: Bundle): string[] {
   return [...out];
 }
 
+/** OPD by teams: the team schedule updates itself (src/lib/clinic/teams.ts); the case-based plan would undo it. */
+async function refuseInTeamMode(db: Db, cohortId: string): Promise<void> {
+  if (await teamsActive(db, cohortId)) throw new ApiFail("conflict", "This cohort plans OPD by teams. Open OPD teams and tap Update schedule.");
+}
+
 export async function generate(db: Db, cohort: string, actor: string, now: number): Promise<ClinicPlan> {
   const cohortId = await requireCohort(db, cohort);
+  await refuseInTeamMode(db, cohortId);
   const today = todayOf(now);
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);
@@ -711,11 +721,14 @@ export async function getPlan(db: Db, cohort: string | null | undefined, state: 
   const logged = new Set(b.logs.map((l) => l.assignment_id));
   const short: ClinicPlan["short"] = [];
   const noBatch: ClinicPlan["noBatch"] = [];
+  // OPD by teams: days follow the team, not the cases left, so nobody is "short" of visits.
+  const byTeams = await teamsActive(db, cohortId);
   for (const p of people) {
     if (!batchOf(b, p.userId)) {
       noBatch.push({ userId: p.userId, name: p.name });
       continue;
     }
+    if (byTeams) continue;
     const pending = quotaFor(b, p.userId, myVisits(b, p.userId, today)).pending;
     const planned = rows.filter((r) => r.user_id === p.userId && r.date >= today && !logged.has(r.id)).length;
     const gap = visitsNeeded(pending, s.cases_per_visit) - planned;
@@ -729,6 +742,7 @@ export async function moveAssignment(db: Db, body: ClinicMoveBody, actor: string
   const found = must(await db.from("clinic_opd_assignments").select("*").eq("id", body.assignmentId).maybeSingle(), null as AssignmentRow | null);
   if (!found) throw new ApiFail("not_found");
   await assertSandbox([found.cohort_id]);
+  await refuseInTeamMode(db, found.cohort_id);
   const a = { ...found };
   if (a.date < today) throw new ApiFail("conflict", "Past OPD days stay as they were.");
   if (body.date < today) throw new ApiFail("bad_request", "Pick today or a later day.", { fields: ["date"] });
@@ -747,6 +761,7 @@ export async function moveAssignment(db: Db, body: ClinicMoveBody, actor: string
 
 export async function publishPlan(db: Db, body: { cohortId: string; notify?: boolean }, actor: string, now: number): Promise<ClinicPublishResult> {
   const cohortId = await requireCohort(db, body.cohortId);
+  await refuseInTeamMode(db, cohortId);
   const today = todayOf(now);
   const drafts = await fetchAll<AssignmentRow>(() => db.from("clinic_opd_assignments").select("*").eq("cohort_id", cohortId).eq("state", "draft"));
   if (!drafts.length) throw new ApiFail("conflict", "Nothing to publish. Generate first.");
