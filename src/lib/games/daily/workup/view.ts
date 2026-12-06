@@ -238,7 +238,7 @@ export function buildWorkupView(c: WorkupCase, p: WProgress): WorkupView {
             why: passed(4) ? t.why : null,
             cost: costOf(t),
             yield: passed(4) ? yieldOf(t) : null,
-            unsafe: passed(4) ? (t.unsafeSkip ?? null) : null,
+            unsafe: over ? (t.unsafeSkip ?? null) : null,
           };
         }),
         budget: p.inv ? testBudget(w) : null,
@@ -345,7 +345,7 @@ function investigationOf(c: WorkupCase, p: WProgress): InvestigationView | null 
           used: collateralUsed(w, p.coll),
           sources: coll.sources.map((s) => {
             const opened = p.coll.includes(s.id);
-            return { id: s.id, kind: s.kind, who: s.who, label: s.label, cost: s.cost, opened, text: opened || over ? s.text : null, yield: p.stage > 1 ? s.yield : null, why: p.stage > 1 ? s.why : null };
+            return { id: s.id, kind: s.kind, who: s.who, label: s.label, cost: s.cost, opened, text: opened || over ? s.text : null, yield: over ? s.yield : null, why: over ? s.why : null };
           }),
         }
       : null;

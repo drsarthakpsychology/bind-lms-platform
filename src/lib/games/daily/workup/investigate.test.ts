@@ -10,9 +10,12 @@ const ALL = CASES.filter((c): c is WorkupCase => !!c.workup);
 const IDEAL = ALL.filter((c) => !!c.workup.ideal);
 const byId = (id: string) => ALL.find((c) => c.id === id)!;
 
+let watch: ((p: WProgress) => void) | null = null;
+
 function go(c: WorkupCase, p: WProgress, a: WAction): WProgress {
   const next = applyW(c, p, a);
   expect(next, `${c.id}: ${JSON.stringify(a)} at stage ${p.stage}`).not.toBe(p);
+  watch?.(next);
   return next;
 }
 
@@ -101,6 +104,37 @@ describe("ideal paths", () => {
     expect(s.outOf).toBe(130);
     expect(s.total).toBeGreaterThanOrEqual(85);
     expect(s.total).toBeLessThanOrEqual(100);
+  });
+});
+
+describe("answer protection", () => {
+  it.each(IDEAL.map((c) => [c.id, c] as const))("%s: no marking text reaches the browser before the debrief", (_, c) => {
+    const w = c.workup;
+    const secret = [
+      ...(w.collateral?.sources.map((s) => s.why) ?? []),
+      ...w.tests.flatMap((t) => (t.unsafeSkip ? [t.unsafeSkip] : [])),
+      ...w.ideal!.ask.map((x) => x.why),
+      ...w.ideal!.mse.map((x) => x.why),
+      ...w.ideal!.tests.map((x) => x.why),
+      w.ideal!.ddx.h.why,
+      w.ideal!.ddx.m.why,
+      w.ideal!.ddx.t.why,
+    ];
+    const states: WProgress[] = [startW()];
+    watch = (p) => states.push(p);
+    try {
+      playIdeal(c);
+    } finally {
+      watch = null;
+    }
+    for (const p of states.filter((x) => x.stage < 8)) {
+      const v = buildWorkupView(c, p);
+      const json = JSON.stringify(v);
+      for (const t of secret) expect(json.includes(t), `${c.id} stage ${p.stage} leaks: ${t}`).toBe(false);
+      for (const s of v.investigation?.collateral?.sources ?? []) expect(s.yield === null && s.why === null, `${c.id} stage ${p.stage}`).toBe(true);
+      for (const t of v.tests?.items ?? []) expect(t.unsafe, `${c.id} stage ${p.stage}`).toBeNull();
+      expect(v.investigation?.debrief ?? null).toBeNull();
+    }
   });
 });
 

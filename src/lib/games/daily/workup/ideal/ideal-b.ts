@@ -130,7 +130,7 @@ export const IDEAL_B: Record<string, IdealSrc> = {
       ["collateral", "Her recording shows the pauses."],
     ],
     mse: [
-      ["appearance", "Obese, thick neck, sleepy."],
+      ["appearance", "His build, neck size and sleepiness in the room are signs to look for."],
       ["mood", "Irritable and tired, not a depressive picture."],
       ["cognition", "Poor afternoon concentration."],
     ],
@@ -240,7 +240,7 @@ export const IDEAL_B: Record<string, IdealSrc> = {
       ["social", "Night feeds alone and her mother-in-law's words keep it going."],
     ],
     mse: [
-      ["mood", "Empty and heavy."],
+      ["mood", "Her own words for her mood after the birth."],
       ["content", "Guilt, intrusive images, and how she feels about them."],
       ["behaviour", "Slowed, turned away from the baby."],
       ["perception", "No hallucinations rules out a postnatal psychosis."],

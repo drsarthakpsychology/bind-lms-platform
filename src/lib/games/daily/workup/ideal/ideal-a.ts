@@ -59,7 +59,7 @@ export const IDEAL_A: Record<string, IdealSrc> = {
     coll: [
       16,
       ["person", "His mother", "Ask about the tablet two years ago", "She brings the old strip: an antidepressant. \"Within a week he was talking all the time and not sleeping, so we stopped it.\"", 8, 2, "A switch into a high on an antidepressant points to bipolar illness."],
-      ["doc", "His uncle's treatment card", "Read the uncle's prescription card", "Lithium for twenty years, with two admissions in his thirties for a manic episode.", 4, 1, "Confirms the family history the father described."],
+      ["doc", "His uncle's treatment card", "Read the uncle's prescription card", "Lithium for twenty years. Two admissions in his thirties, noted as \"talking too much, not sleeping\".", 4, 1, "Confirms the family history the father described."],
       ["doc", "His college attendance sheet", "Read his attendance this term", "Full attendance until two weeks ago, then none.", 4, 0, "Shows the change, but adds little to what the parents said."],
     ],
   },
