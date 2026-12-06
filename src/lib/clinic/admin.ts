@@ -58,6 +58,7 @@ import {
 import { approvedLeaveMap, earlyLeaveMap, overLimitOnApprove, toLeaveRequest } from "./leave";
 import { generatePlan, opdDays, seatsOn, visitsNeeded } from "./opd";
 import { newSecret, showCode as codeNow } from "./qr";
+import { teamsActive } from "./teams";
 import { addDays, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
 import { batchOfKind, bySchedule, expandTimetable, toSession, toSlot } from "./timetable";
 import type { AllowanceLogRow, AssignmentRow, AttendanceRow, LeaveRow, SecretRow, SessionRow, SlotRow } from "./types";
@@ -644,6 +645,8 @@ function closedKeys(b: Bundle): string[] {
 
 export async function generate(db: Db, cohort: string, actor: string, now: number): Promise<ClinicPlan> {
   const cohortId = await requireCohort(db, cohort);
+  // OPD by teams: the team schedule updates itself (src/lib/clinic/teams.ts); this case-based plan would undo it.
+  if (await teamsActive(db, cohortId)) throw new ApiFail("conflict", "This cohort plans OPD by teams. Open OPD teams and tap Update schedule.");
   const today = todayOf(now);
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);

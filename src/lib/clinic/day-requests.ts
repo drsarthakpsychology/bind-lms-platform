@@ -1,0 +1,98 @@
+import "server-only";
+import type { ClinicBatch, ClinicDayDecisionBody, ClinicDayRequest, ClinicDayRequestBody, ClinicDayRequestQueue, ClinicMyTeam } from "@/lib/app-api/contract";
+import { ApiFail } from "@/lib/app-api/respond";
+import { notifyClinic } from "@/lib/notify/clinic";
+import { assertSandbox, loadSettings, must, namesOf, requireCohort, studentCohort, todayOf, type Db } from "./data";
+import { opdDays } from "./opd";
+import { NOT_READY, WEEKDAY_NAMES, loadTeams, myTeam, requestsOf, soft, syncSchedule, toDayRequest, type DayRequestRow } from "./teams";
+import { weekday } from "./time";
+
+/**
+ * Fixed weekday requests: a student asks to always come on one weekday
+ * ("I can only come on Tuesdays"), the owner approves or rejects. One waiting
+ * or approved request per student. An approved request moves the student's
+ * OPD days (from the freeze window on) to that weekday, as many as their
+ * team gets. The student can withdraw it at any time.
+ */
+
+const plural = (w: number) => `${WEEKDAY_NAMES[w]}s`;
+
+export async function requestDay(db: Db, userId: string, body: ClinicDayRequestBody, now: number): Promise<ClinicMyTeam> {
+  const c = await studentCohort(db, userId, body.cohortId);
+  if (!c) throw new ApiFail("forbidden", "You are not in a cohort yet.");
+  const mine = soft(await db.from("clinic_day_requests").select("*").eq("cohort_id", c.cohortId).eq("user_id", userId), [] as DayRequestRow[]);
+  if (mine === null) throw new ApiFail("unavailable", "This is not open yet.");
+  if (mine.some((r) => r.status === "pending" || r.status === "approved")) throw new ApiFail("conflict", "You already have a request. Withdraw it first to ask for another day.");
+  const r = await db.from("clinic_day_requests").insert({ id: crypto.randomUUID(), cohort_id: c.cohortId, user_id: userId, weekday: body.weekday, reason: body.reason.trim() || null, status: "pending", created_at: new Date(now).toISOString() });
+  if (r.error?.code === "23505") throw new ApiFail("conflict", "You already have a request. Withdraw it first to ask for another day.");
+  must(r, null);
+  return myTeam(db, userId, c.cohortId);
+}
+
+/** The student takes back their waiting or approved request. An approved one gives their team's days back. */
+export async function withdrawDay(db: Db, userId: string, id: string, now: number): Promise<ClinicMyTeam> {
+  const row = soft(await db.from("clinic_day_requests").select("*").eq("id", id).eq("user_id", userId).maybeSingle(), null as DayRequestRow | null);
+  if (!row) throw new ApiFail("not_found");
+  if (row.status !== "pending" && row.status !== "approved") throw new ApiFail("conflict", "This request is already closed.");
+  const wasApproved = row.status === "approved";
+  must(await db.from("clinic_day_requests").update({ status: "withdrawn" }).eq("id", id).eq("user_id", userId).in("status", ["pending", "approved"]), null);
+  if (wasApproved) await syncSchedule(db, row.cohort_id, null, now, { onlyUsers: [userId], placeNew: false }).catch(() => null);
+  return myTeam(db, userId, row.cohort_id);
+}
+
+/** A warning for the owner before approving: no OPD on that weekday at that time of day. */
+function warningFor(r: DayRequestRow, batch: ClinicBatch | null, open: readonly { date: string; batch: ClinicBatch }[]): string | null {
+  if (!batch) return "This student has not picked morning or evening yet.";
+  if (!open.some((d) => d.batch === batch && weekday(d.date) === r.weekday)) return `There is no ${batch} OPD on ${plural(r.weekday)} in the OPD dates.`;
+  return null;
+}
+
+export async function dayRequestQueue(db: Db, cohort: string | null | undefined, status: string | null, now: number): Promise<ClinicDayRequestQueue> {
+  const cohortId = await requireCohort(db, cohort);
+  const rows = await requestsOf(db, cohortId);
+  if (rows === null) return { v: 1, ready: false, requests: [] };
+  const want = status === "all" ? null : status && ["pending", "approved", "rejected", "withdrawn"].includes(status) ? status : "pending";
+  const list = rows.filter((r) => !want || r.status === want).sort((a, b) => (want === "pending" ? a.created_at.localeCompare(b.created_at) : b.created_at.localeCompare(a.created_at)));
+  const names = await namesOf(db, list.map((r) => r.user_id));
+  const prefs = must(await db.from("clinic_opd_prefs").select("user_id, batch").eq("cohort_id", cohortId), [] as { user_id: string; batch: ClinicBatch }[]);
+  const batchOf = new Map(prefs.map((p) => [p.user_id, p.batch]));
+  const loaded = await loadTeams(db, cohortId);
+  const teamName = new Map<string, string>();
+  if (loaded) for (const m of loaded.members) teamName.set(m.user_id, loaded.teams.find((t) => t.id === m.team_id)?.name ?? "");
+  const s = await loadSettings(db, cohortId);
+  const today = todayOf(now);
+  const open = opdDays({ seats: s.seats, startDate: s.start_date, endDate: s.end_date, holidays: s.holidays, from: today });
+  return {
+    v: 1,
+    ready: true,
+    requests: list.map((r) => ({
+      ...toDayRequest(r),
+      userId: r.user_id,
+      name: names.get(r.user_id)?.name ?? null,
+      roll: names.get(r.user_id)?.roll ?? null,
+      batch: batchOf.get(r.user_id) ?? null,
+      teamName: teamName.get(r.user_id) || null,
+      warning: r.status === "pending" ? warningFor(r, batchOf.get(r.user_id) ?? null, open) : null,
+    })),
+  };
+}
+
+export async function decideDayRequest(db: Db, id: string, body: ClinicDayDecisionBody, actor: string, now: number): Promise<ClinicDayRequest> {
+  const row = soft(await db.from("clinic_day_requests").select("*").eq("id", id).maybeSingle(), null as DayRequestRow | null);
+  if (row === null) {
+    // Either not found, or the table is not there yet: tell them apart.
+    const probe = soft(await db.from("clinic_day_requests").select("id").limit(1), [] as { id: string }[]);
+    if (probe === null) throw new ApiFail("unavailable", NOT_READY);
+    throw new ApiFail("not_found");
+  }
+  await assertSandbox([row.cohort_id]);
+  if (row.status !== "pending") throw new ApiFail("conflict", "This request was already decided.");
+  const approve = body.decision === "approve";
+  const patch = { status: approve ? "approved" : "rejected", decided_by: actor, decided_at: new Date(now).toISOString(), decision_note: body.note?.trim() || null };
+  const done = must(await db.from("clinic_day_requests").update(patch).eq("id", id).eq("status", "pending").select("*"), [] as DayRequestRow[])[0];
+  if (!done) throw new ApiFail("conflict", "This request was already decided.");
+  const what = `Your request to come on ${plural(row.weekday)}`;
+  await notifyClinic({ userIds: [row.user_id], title: approve ? "OPD day request approved" : "OPD day request not approved", text: `${what}: ${approve ? "approved" : "not approved"}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor, link: "/opd" });
+  if (approve) await syncSchedule(db, row.cohort_id, actor, now, { onlyUsers: [row.user_id], placeNew: false });
+  return toDayRequest(done);
+}

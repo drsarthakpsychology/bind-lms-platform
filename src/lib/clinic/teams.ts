@@ -1,0 +1,510 @@
+import "server-only";
+import type {
+  ClinicBatch,
+  ClinicBatchTimes,
+  ClinicBuildTeamsBody,
+  ClinicDayRequest,
+  ClinicMyTeam,
+  ClinicScheduleChange,
+  ClinicScheduleSync,
+  ClinicTeam,
+  ClinicTeamEditBody,
+  ClinicTeamSchedule,
+  ClinicTeamsResult,
+  ClinicTeamsView,
+  ClinicTimesBody,
+} from "@/lib/app-api/contract";
+import { tableMissing } from "@/lib/app-api/devices";
+import { ApiFail } from "@/lib/app-api/respond";
+import { notifyClinic } from "@/lib/notify/clinic";
+import { assertSandbox, chunk, cohortStudents, loadBundle, loadSettings, must, namesOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
+import { opdDays, seatsOn } from "./opd";
+import { TEAM_RULE, buildTeams, changedUsers, diffPlan, leadsNeeded, planTeams, suggestedLeads, type PlanDiff, type RotResult, type RotTeam } from "./team-plan";
+import { addDays, weekday } from "./time";
+import { batchOfKind } from "./timetable";
+import type { OpdSettingsRow } from "./types";
+
+/**
+ * OPD by teams, the database side (the pure parts are in ./team-plan.ts).
+ *
+ * Before supabase/migrations_pending/2026_12_06_opd_teams.sql runs, every read
+ * here answers `ready: false` (students see nothing new, the admin sees "not
+ * ready yet") and every write answers 503 `unavailable`.
+ *
+ * The schedule is automatic: making teams, moving a student, and deciding a
+ * fixed weekday request update the published OPD days at once, but only from
+ * the end of the freeze window on (settings "freeze days"). Days inside the
+ * freeze window never change by themselves; the admin's "Update schedule"
+ * also fills days in it that nobody has yet. Students whose days change get a
+ * notice.
+ */
+
+export type TeamRow = { id: string; cohort_id: string; batch: ClinicBatch; name: string; position: number; lead_id: string | null; created_at: string };
+export type MemberRow = { cohort_id: string; user_id: string; team_id: string };
+export type DayRequestRow = {
+  id: string;
+  cohort_id: string;
+  user_id: string;
+  weekday: number;
+  reason: string | null;
+  status: "pending" | "approved" | "rejected" | "withdrawn";
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_note: string | null;
+  created_at: string;
+};
+
+export const NOT_READY = "OPD teams are not switched on yet. Run the OPD teams database step first.";
+export const DEFAULT_TIMES: ClinicBatchTimes = { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } };
+export const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+
+type Res<T> = { data: T | null; error: { code?: string; message?: string } | null };
+
+/** A table or column of the teams step is not in the database yet. */
+export function stepMissing(e: { code?: string; message?: string } | null | undefined): boolean {
+  if (!e) return false;
+  return tableMissing(e) || e.code === "42703" || e.code === "PGRST204" || (/clinic_teams|clinic_team_members|clinic_day_requests|batch_times/.test(e.message ?? "") && /does not exist|schema cache|could not find/i.test(e.message ?? ""));
+}
+
+/** The rows, or null when the teams step is not in the database yet. */
+export function soft<T>(r: Res<T>, fallback: T): T | null {
+  if (r.error && stepMissing(r.error)) return null;
+  return must(r, fallback);
+}
+
+const ready = <T>(v: T | null): T => {
+  if (v === null) throw new ApiFail("unavailable", NOT_READY);
+  return v;
+};
+
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+/** The times saved for the cohort, or the defaults (11 to 2, 5 to 8). */
+export function timesOf(settings: unknown): ClinicBatchTimes {
+  const raw = (settings as { batch_times?: unknown } | null)?.batch_times as Partial<Record<ClinicBatch, { start?: unknown; end?: unknown }>> | undefined;
+  const one = (b: ClinicBatch) => {
+    const r = raw?.[b];
+    const start = typeof r?.start === "string" && HHMM.test(r.start) ? r.start : DEFAULT_TIMES[b].start;
+    const end = typeof r?.end === "string" && HHMM.test(r.end) ? r.end : DEFAULT_TIMES[b].end;
+    return { start, end };
+  };
+  return { morning: one("morning"), evening: one("evening") };
+}
+
+/** "11:00" as "11 am", "14:00" as "2 pm", "17:30" as "5:30 pm". */
+export function clockWords(t: string): string {
+  const [h, m] = t.split(":").map(Number) as [number, number];
+  const h12 = h % 12 || 12;
+  return `${h12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
+}
+
+const fmtDay = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+/* ------------------------------------------------------------- reads */
+
+export async function loadTeams(db: Db, cohortId: string): Promise<{ teams: TeamRow[]; members: MemberRow[] } | null> {
+  const teams = soft(await db.from("clinic_teams").select("*").eq("cohort_id", cohortId).order("position"), [] as TeamRow[]);
+  if (teams === null) return null;
+  const members = soft(await db.from("clinic_team_members").select("cohort_id, user_id, team_id").eq("cohort_id", cohortId), [] as MemberRow[]);
+  if (members === null) return null;
+  return { teams: [...teams].sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at)), members };
+}
+
+/** True when the cohort plans OPD by teams (it has at least one team). False before the SQL. */
+export async function teamsActive(db: Db, cohortId: string): Promise<boolean> {
+  const r = soft(await db.from("clinic_teams").select("id").eq("cohort_id", cohortId).limit(1), [] as { id: string }[]);
+  return Boolean(r?.length);
+}
+
+async function loadRequests(db: Db, cohortId: string, userId?: string): Promise<DayRequestRow[] | null> {
+  let q = db.from("clinic_day_requests").select("*").eq("cohort_id", cohortId);
+  if (userId) q = q.eq("user_id", userId);
+  return soft(await q.order("created_at", { ascending: false }), [] as DayRequestRow[]);
+}
+
+export function toDayRequest(r: DayRequestRow): ClinicDayRequest {
+  return { id: r.id, weekday: r.weekday, reason: r.reason, status: r.status, decisionNote: r.decision_note, createdAt: r.created_at, decidedAt: r.decided_at };
+}
+
+/** Approved fixed weekdays by student. */
+export function fixedDays(rows: readonly DayRequestRow[]): Map<string, number> {
+  return new Map(rows.filter((r) => r.status === "approved").map((r) => [r.user_id, r.weekday]));
+}
+
+/* ----------------------------------------------------------- student */
+
+const EMPTY_TEAM = (cohortId: string | null, times: ClinicBatchTimes = DEFAULT_TIMES, batch: ClinicBatch | null = null, isReady = false): ClinicMyTeam => ({ v: 1, ready: isReady, cohortId, batch, times, team: null, request: null, canRequest: false });
+
+/** My time of day (with its times), my team (its name, lead and members) and my fixed weekday request. Never an error before the SQL. */
+export async function myTeam(db: Db, userId: string, cohort: string | null | undefined): Promise<ClinicMyTeam> {
+  const c = await studentCohort(db, userId, cohort);
+  if (!c) return EMPTY_TEAM(null);
+  let settings: OpdSettingsRow;
+  let batch: ClinicBatch | null = null;
+  try {
+    settings = await loadSettings(db, c.cohortId);
+    batch = must(await db.from("clinic_opd_prefs").select("batch").eq("user_id", userId).eq("cohort_id", c.cohortId).maybeSingle(), null as { batch: ClinicBatch } | null)?.batch ?? null;
+  } catch (e) {
+    if (e instanceof ApiFail && e.code === "unavailable") return EMPTY_TEAM(c.cohortId);
+    throw e;
+  }
+  const times = timesOf(settings);
+  const mine = soft(await db.from("clinic_team_members").select("team_id").eq("cohort_id", c.cohortId).eq("user_id", userId).maybeSingle(), null as { team_id: string } | null);
+  const requests = await loadRequests(db, c.cohortId, userId);
+  if (mine === null || requests === null) return EMPTY_TEAM(c.cohortId, times, batch);
+  let team: ClinicMyTeam["team"] = null;
+  if (mine) {
+    const row = must(await db.from("clinic_teams").select("*").eq("id", mine.team_id).maybeSingle(), null as TeamRow | null);
+    if (row) {
+      const ms = must(await db.from("clinic_team_members").select("user_id").eq("team_id", row.id), [] as { user_id: string }[]);
+      const names = await namesOf(db, ms.map((m) => m.user_id));
+      const members = ms
+        .map((m) => ({ userId: m.user_id, name: names.get(m.user_id)?.name ?? null, lead: m.user_id === row.lead_id }))
+        .sort((a, b) => Number(b.lead) - Number(a.lead) || (a.name ?? "").localeCompare(b.name ?? ""));
+      const lead = members.find((m) => m.lead) ?? null;
+      team = { id: row.id, name: row.name, batch: row.batch, lead: lead ? { userId: lead.userId, name: lead.name } : null, members };
+    }
+  }
+  const active = requests.find((r) => r.status === "pending" || r.status === "approved");
+  const request = active ?? requests[0] ?? null;
+  return { v: 1, ready: true, cohortId: c.cohortId, batch, times, team, request: request ? toDayRequest(request) : null, canRequest: !active };
+}
+
+/* ------------------------------------------------------------- admin */
+
+export async function teamsView(db: Db, cohort: string | null | undefined, now: number): Promise<ClinicTeamsView> {
+  const cohortId = await requireCohort(db, cohort);
+  const settings = await loadSettings(db, cohortId);
+  const times = timesOf(settings);
+  const people = await cohortStudents(db, cohortId);
+  const prefs = must(await db.from("clinic_opd_prefs").select("user_id, batch").eq("cohort_id", cohortId), [] as { user_id: string; batch: ClinicBatch }[]);
+  const batchOf = new Map(prefs.map((p) => [p.user_id, p.batch]));
+  const loaded = await loadTeams(db, cohortId);
+  const requests = await loadRequests(db, cohortId);
+  const rule = { ...TEAM_RULE };
+  if (!loaded || !requests) {
+    return { v: 1, ready: false, cohortId, times, rule, teams: [], students: people.map((p) => ({ userId: p.userId, name: p.name, roll: p.roll, batch: batchOf.get(p.userId) ?? null, teamId: null })), waiting: [] };
+  }
+  const known = new Set(people.map((p) => p.userId));
+  const teamOf = new Map(loaded.members.filter((m) => known.has(m.user_id)).map((m) => [m.user_id, m.team_id]));
+  const fixed = fixedDays(requests);
+  let turns: Map<string, number> = new Map();
+  try {
+    const ctx = await scheduleCtx(db, cohortId, now);
+    if (ctx) for (const t of compute(ctx, false).rot.turns) if (t.teamId) turns.set(t.teamId, (turns.get(t.teamId) ?? 0) + 1);
+  } catch {
+    turns = new Map();
+  }
+  const teams: ClinicTeam[] = loaded.teams.map((t) => {
+    const members = people
+      .filter((p) => teamOf.get(p.userId) === t.id)
+      .map((p) => ({ userId: p.userId, name: p.name, roll: p.roll, lead: p.userId === t.lead_id, fixedWeekday: fixed.get(p.userId) ?? null, batchMismatch: (batchOf.get(p.userId) ?? t.batch) !== t.batch }))
+      .sort((a, b) => Number(b.lead) - Number(a.lead) || (a.name ?? "").localeCompare(b.name ?? ""));
+    return { id: t.id, name: t.name, batch: t.batch, position: t.position, leadId: t.lead_id, members, days: turns.get(t.id) ?? 0, small: members.length < TEAM_RULE.min, big: members.length > TEAM_RULE.max };
+  });
+  const students = people.map((p) => ({ userId: p.userId, name: p.name, roll: p.roll, batch: batchOf.get(p.userId) ?? null, teamId: teamOf.get(p.userId) ?? null }));
+  const waiting = (["morning", "evening"] as const).map((batch) => {
+    const count = students.filter((s) => s.batch === batch && !s.teamId).length;
+    return { batch, count, suggestedLeads: suggestedLeads(count), leadsNeeded: leadsNeeded(count), hasTeams: teams.some((t) => t.batch === batch) };
+  });
+  return { v: 1, ready: true, cohortId, times, rule, teams, students, waiting };
+}
+
+async function insertTeams(db: Db, cohortId: string, batch: ClinicBatch, made: { name: string; leadId: string | null; members: string[] }[], startPosition: number, actor: string | null): Promise<void> {
+  for (const [i, t] of made.entries()) {
+    const r = await db.from("clinic_teams").insert({ id: crypto.randomUUID(), cohort_id: cohortId, batch, name: t.name, position: startPosition + i, lead_id: t.leadId, created_by: actor }).select("*");
+    if (r.error?.code === "23505") throw new ApiFail("conflict", "Teams just changed. Reload and try again.");
+    const row = ready(soft(r, [] as TeamRow[]))[0];
+    if (!row) throw new ApiFail("server_error");
+    const m = await db.from("clinic_team_members").insert(t.members.map((u) => ({ cohort_id: cohortId, user_id: u, team_id: row.id, added_by: actor })));
+    if (m.error?.code === "23505") throw new ApiFail("conflict", "A student is already in a team. Reload and try again.");
+    ready(soft(m, null));
+  }
+}
+
+/** Makes teams from the students of one time of day who are not in a team yet, then updates the schedule. */
+export async function buildTeamsFor(db: Db, body: ClinicBuildTeamsBody, actor: string, now: number): Promise<ClinicTeamsResult> {
+  const cohortId = await requireCohort(db, body.cohortId);
+  await assertSandbox([cohortId]);
+  const loaded = ready(await loadTeams(db, cohortId));
+  const people = await cohortStudents(db, cohortId);
+  const prefs = must(await db.from("clinic_opd_prefs").select("user_id, batch").eq("cohort_id", cohortId).eq("batch", body.batch), [] as { user_id: string }[]);
+  const inBatch = new Set(prefs.map((p) => p.user_id));
+  const placed = new Set(loaded.members.map((m) => m.user_id));
+  const free = people.filter((p) => inBatch.has(p.userId) && !placed.has(p.userId));
+  const r = buildTeams({ people: free.map((p) => ({ userId: p.userId, name: p.name })), leadIds: body.leadIds, usedNames: loaded.teams.map((t) => t.name) });
+  if (!r.ok) {
+    if (r.reason === "no_students") throw new ApiFail("conflict", "Every student of this time of day is already in a team.");
+    if (r.reason === "bad_lead") throw new ApiFail("bad_request", "A lead you picked is already in a team or not in this time of day.", { fields: ["leadIds"] });
+    throw new ApiFail("conflict", `${r.students} students need at least ${r.leadsNeeded} leads (at most ${TEAM_RULE.max} in a team). Pick ${r.more} more.`, { leadsNeeded: r.leadsNeeded, more: r.more });
+  }
+  const start = loaded.teams.reduce((n, t) => Math.max(n, t.position + 1), 0);
+  await insertTeams(db, cohortId, body.batch, r.teams, start, actor);
+  const sync = await syncSchedule(db, cohortId, actor, now, { fillEmpty: true });
+  return { view: await teamsView(db, cohortId, now), sync };
+}
+
+/** One change by hand: move a student, change a lead, or rename a team. */
+export async function editTeam(db: Db, body: ClinicTeamEditBody, actor: string, now: number): Promise<ClinicTeamsResult> {
+  const cohortId = await requireCohort(db, body.cohortId);
+  await assertSandbox([cohortId]);
+  const loaded = ready(await loadTeams(db, cohortId));
+  const team = loaded.teams.find((t) => t.id === body.teamId);
+  if (!team) throw new ApiFail("not_found", "That team was not found.");
+  let sync: ClinicScheduleSync | null = null;
+  if (body.action === "rename") {
+    const name = body.name.trim().replace(/\s+/g, " ");
+    if (!name) throw new ApiFail("bad_request", "Give the team a name.", { fields: ["name"] });
+    if (loaded.teams.some((t) => t.id !== team.id && t.name.toLowerCase() === name.toLowerCase())) throw new ApiFail("conflict", "Another team has that name.");
+    const r = await db.from("clinic_teams").update({ name }).eq("id", team.id);
+    if (r.error?.code === "23505") throw new ApiFail("conflict", "Another team has that name.");
+    must(r, null);
+  } else if (body.action === "lead") {
+    if (!loaded.members.some((m) => m.team_id === team.id && m.user_id === body.userId)) throw new ApiFail("bad_request", "The lead must be in the team.", { fields: ["userId"] });
+    must(await db.from("clinic_teams").update({ lead_id: body.userId }).eq("id", team.id), null);
+  } else {
+    const people = await cohortStudents(db, cohortId);
+    if (!people.some((p) => p.userId === body.userId)) throw new ApiFail("not_found", "That student is not in this cohort.");
+    const was = loaded.members.find((m) => m.user_id === body.userId);
+    if (was?.team_id === team.id) return { view: await teamsView(db, cohortId, now), sync: null };
+    if (was) {
+      const old = loaded.teams.find((t) => t.id === was.team_id);
+      if (old?.lead_id === body.userId) must(await db.from("clinic_teams").update({ lead_id: null }).eq("id", old.id), null);
+    }
+    must(await db.from("clinic_team_members").upsert({ cohort_id: cohortId, user_id: body.userId, team_id: team.id, added_by: actor, added_at: new Date(now).toISOString() }, { onConflict: "cohort_id,user_id" }), null);
+    // The team's time of day is the student's time of day.
+    must(await db.from("clinic_opd_prefs").upsert({ user_id: body.userId, cohort_id: cohortId, batch: team.batch, set_by: actor, updated_at: new Date(now).toISOString() }, { onConflict: "user_id,cohort_id" }), null);
+    sync = await syncSchedule(db, cohortId, actor, now, { onlyUsers: [body.userId], placeNew: false });
+  }
+  return { view: await teamsView(db, cohortId, now), sync };
+}
+
+export async function saveTimes(db: Db, body: ClinicTimesBody, actor: string, now: number): Promise<ClinicBatchTimes> {
+  const cohortId = await requireCohort(db, body.cohortId);
+  await assertSandbox([cohortId]);
+  for (const b of ["morning", "evening"] as const) {
+    const t = body.times[b];
+    if (!HHMM.test(t.start) || !HHMM.test(t.end) || t.end <= t.start) throw new ApiFail("bad_request", "Each end time must be after its start time.", { fields: [`times.${b}`] });
+  }
+  const r = await db.from("clinic_opd_settings").upsert({ cohort_id: cohortId, batch_times: body.times, updated_by: actor, updated_at: new Date(now).toISOString() }, { onConflict: "cohort_id" });
+  ready(soft(r, null));
+  return timesOf(await loadSettings(db, cohortId));
+}
+
+/* ---------------------------------------------------------- schedule */
+
+type Ctx = {
+  cohortId: string;
+  b: Bundle;
+  people: Person[];
+  teams: TeamRow[];
+  members: MemberRow[];
+  requests: DayRequestRow[];
+  prefs: Map<string, ClinicBatch>;
+  today: string;
+  freezeEnd: string;
+  logged: Set<string>;
+};
+
+function closedKeys(b: Bundle): string[] {
+  const out = new Set<string>(b.settings.holidays);
+  const byKey = new Map<string, boolean>();
+  for (const s of b.sessions) {
+    const batch = batchOfKind(s.kind);
+    if (!batch) continue;
+    const k = `${s.date}|${batch}`;
+    byKey.set(k, (byKey.get(k) ?? true) && s.status === "cancelled");
+  }
+  for (const [k, allCancelled] of byKey) if (allCancelled) out.add(k);
+  return [...out];
+}
+
+async function scheduleCtx(db: Db, cohortId: string, now: number): Promise<Ctx | null> {
+  const loaded = await loadTeams(db, cohortId);
+  const requests = await loadRequests(db, cohortId);
+  if (!loaded || !requests) return null;
+  const b = await loadBundle(db, cohortId);
+  const people = await cohortStudents(db, cohortId);
+  const today = todayOf(now);
+  return {
+    cohortId,
+    b,
+    people,
+    teams: loaded.teams,
+    members: loaded.members,
+    requests,
+    prefs: new Map(b.prefs.map((p) => [p.user_id, p.batch])),
+    today,
+    freezeEnd: addDays(today, Math.max(0, b.settings.freeze_days)),
+    logged: new Set(b.logs.map((l) => l.assignment_id)),
+  };
+}
+
+function compute(ctx: Ctx, fillEmpty: boolean, onlyUsers?: readonly string[] | null): { rot: RotResult; diff: PlanDiff } {
+  const { b, today } = ctx;
+  const s = b.settings;
+  const closed = closedKeys(b);
+  const days = opdDays({ seats: s.seats, startDate: s.start_date, endDate: s.end_date, holidays: s.holidays, cancelled: closed.filter((k) => k.includes("|")), from: today });
+  const known = new Map(ctx.people.map((p) => [p.userId, p]));
+  const fixed = fixedDays(ctx.requests);
+  const leaveDates = new Map<string, string[]>();
+  for (const l of b.leaves) {
+    if (l.status !== "approved" || l.kind !== "leave") continue;
+    for (const id of l.session_ids) {
+      const ss = b.sessionById.get(id);
+      if (ss) leaveDates.set(l.user_id, [...(leaveDates.get(l.user_id) ?? []), ss.date]);
+    }
+  }
+  const teams: RotTeam[] = ctx.teams.map((t) => ({
+    id: t.id,
+    batch: t.batch,
+    position: t.position,
+    members: ctx.members
+      .filter((m) => m.team_id === t.id && known.has(m.user_id))
+      .map((m) => ({ userId: m.user_id, joinedOn: known.get(m.user_id)!.joinedOn, blockedDates: leaveDates.get(m.user_id) ?? [], fixedWeekday: fixed.get(m.user_id) ?? null })),
+  }));
+  const published = b.assignments.map((a) => ({ userId: a.user_id, date: a.date, batch: a.batch }));
+  const rot = planTeams({ today, syncFrom: ctx.freezeEnd, days, teams, published, fillEmpty });
+  const live = b.assignments.filter((a) => a.date >= today).map((a) => ({ id: a.id, userId: a.user_id, date: a.date, batch: a.batch, logged: ctx.logged.has(a.id) }));
+  const teamUsers = new Set(teams.flatMap((t) => t.members.map((m) => m.userId)));
+  const teamBatches = new Set(teams.filter((t) => t.members.length).map((t) => t.batch));
+  const diff = diffPlan({ want: rot.want, live, planned: rot.planned, teamUsers, teamBatches, onlyUsers });
+  return { rot, diff };
+}
+
+function changes(diff: PlanDiff, names: Map<string, string | null>): ClinicScheduleChange[] {
+  return changedUsers(diff).map((u) => ({
+    userId: u,
+    name: names.get(u) ?? null,
+    added: [...diff.insert.filter((x) => x.userId === u).map((x) => `${x.date}|${x.batch}`), ...diff.rebatch.filter((x) => x.userId === u).map((x) => `${x.date}|${x.to}`)].sort(),
+    removed: [...diff.remove.filter((x) => x.userId === u).map((x) => `${x.date}|${x.batch}`), ...diff.rebatch.filter((x) => x.userId === u).map((x) => `${x.date}|${x.batch}`)].sort(),
+  }));
+}
+
+/** Students in a time of day that has teams, with that time of day picked, but in no team yet. */
+function unplacedOf(ctx: Ctx): Map<ClinicBatch, Person[]> {
+  const placed = new Set(ctx.members.map((m) => m.user_id));
+  const out = new Map<ClinicBatch, Person[]>();
+  for (const batch of ["morning", "evening"] as const) {
+    if (!ctx.teams.some((t) => t.batch === batch)) continue;
+    const list = ctx.people.filter((p) => ctx.prefs.get(p.userId) === batch && !placed.has(p.userId));
+    if (list.length) out.set(batch, list);
+  }
+  return out;
+}
+
+/** The schedule by day: which team comes, and who else (fixed weekday students), plus what "Update schedule" would change. */
+export async function teamSchedule(db: Db, cohort: string | null | undefined, now: number): Promise<ClinicTeamSchedule> {
+  const cohortId = await requireCohort(db, cohort);
+  const today = todayOf(now);
+  const ctx = await scheduleCtx(db, cohortId, now);
+  if (!ctx) return { v: 1, ready: false, cohortId, teamsOn: false, today, freezeUntil: today, days: [], pending: [], overflow: [], short: [], unplaced: 0 };
+  const { rot, diff } = compute(ctx, true);
+  const names = new Map<string, string | null>(ctx.people.map((p) => [p.userId, p.name]));
+  const missing = await namesOf(db, ctx.b.assignments.map((a) => a.user_id).filter((u) => !names.has(u)));
+  for (const [id, n] of missing) names.set(id, n.name);
+  const teamById = new Map(ctx.teams.map((t) => [t.id, t]));
+  const teamOfUser = new Map(ctx.members.map((m) => [m.user_id, m.team_id]));
+  const s = ctx.b.settings;
+  const days = rot.turns.map((t) => {
+    const team = t.teamId ? teamById.get(t.teamId) ?? null : null;
+    const people = ctx.b.assignments
+      .filter((a) => a.date === t.date && a.batch === t.batch)
+      .map((a) => {
+        const tid = teamOfUser.get(a.user_id) ?? null;
+        return { userId: a.user_id, name: names.get(a.user_id) ?? null, teamName: tid ? teamById.get(tid)?.name ?? null : null, extra: !team || tid !== team.id };
+      })
+      .sort((x, y) => Number(x.extra) - Number(y.extra) || (x.name ?? "").localeCompare(y.name ?? ""));
+    return { date: t.date, weekday: weekday(t.date), batch: t.batch, seats: seatsOn(s.seats, t.date, t.batch), team: team ? { id: team.id, name: team.name } : null, frozen: t.date < ctx.freezeEnd, people };
+  });
+  let unplaced = 0;
+  for (const list of unplacedOf(ctx).values()) unplaced += list.length;
+  return {
+    v: 1,
+    ready: true,
+    cohortId,
+    teamsOn: ctx.teams.length > 0,
+    today,
+    freezeUntil: ctx.freezeEnd,
+    days,
+    pending: ctx.teams.length ? changes(diff, names) : [],
+    overflow: rot.overflow,
+    short: rot.short.map((x) => ({ userId: x.userId, name: names.get(x.userId) ?? null, missing: x.missing })),
+    unplaced,
+  };
+}
+
+/**
+ * Brings the published OPD days in line with the teams. Days inside the
+ * freeze window are never changed; `fillEmpty` (the owner tapped Update, or
+ * teams were just made) also plans days in it that nobody has. `onlyUsers`
+ * changes only those students (a move or a fixed weekday decision).
+ * `placeNew` first puts students not in a team yet into a new team.
+ */
+export async function syncSchedule(db: Db, cohortId: string, actor: string | null, now: number, opts: { fillEmpty?: boolean; onlyUsers?: string[]; placeNew?: boolean; notify?: boolean } = {}): Promise<ClinicScheduleSync> {
+  let ctx = await scheduleCtx(db, cohortId, now);
+  if (!ctx) throw new ApiFail("unavailable", NOT_READY);
+  const newTeams: string[] = [];
+  if (opts.placeNew !== false && !opts.onlyUsers) {
+    const waiting = unplacedOf(ctx);
+    if (waiting.size) {
+      let start = ctx.teams.reduce((n, t) => Math.max(n, t.position + 1), 0);
+      const used = ctx.teams.map((t) => t.name);
+      for (const [batch, list] of waiting) {
+        const r = buildTeams({ people: list.map((p) => ({ userId: p.userId, name: p.name })), leadIds: [], usedNames: [...used, ...newTeams] });
+        if (!r.ok) continue;
+        await insertTeams(db, cohortId, batch, r.teams, start, actor);
+        start += r.teams.length;
+        newTeams.push(...r.teams.map((t) => t.name));
+      }
+      ctx = (await scheduleCtx(db, cohortId, now))!;
+    }
+  }
+  if (!ctx.teams.length) return { added: 0, removed: 0, moved: 0, notified: 0, newTeams };
+  const { diff } = compute(ctx, Boolean(opts.fillEmpty), opts.onlyUsers ?? null);
+  const stamp = new Date(now).toISOString();
+  // New days first, then batch changes, then removals: a failure half way never leaves a student with fewer days.
+  for (const part of chunk(diff.insert, 500)) {
+    const r = await db.from("clinic_opd_assignments").insert(part.map((x) => ({ cohort_id: cohortId, user_id: x.userId, date: x.date, batch: x.batch, state: "published", source: "new", published_at: stamp, created_by: actor })));
+    if (r.error?.code === "23505") throw new ApiFail("conflict", "The schedule just changed. Reload and try again.");
+    must(r, null);
+  }
+  for (const batch of ["morning", "evening"] as const) {
+    const ids = diff.rebatch.filter((x) => x.to === batch).map((x) => x.id);
+    for (const part of chunk(ids)) must(await db.from("clinic_opd_assignments").update({ batch, source: "moved", published_at: stamp }).in("id", part).eq("state", "published"), null);
+  }
+  for (const part of chunk(diff.remove.map((x) => x.id))) must(await db.from("clinic_opd_assignments").delete().in("id", part).eq("state", "published"), null);
+
+  let notified = 0;
+  if (opts.notify !== false) {
+    const times = timesOf(ctx.b.settings);
+    const after = new Map<string, string[]>();
+    const removedIds = new Set(diff.remove.map((x) => x.id));
+    const rebatched = new Map(diff.rebatch.map((x) => [x.id, x.to]));
+    for (const a of ctx.b.assignments) if (a.date >= ctx.today && !removedIds.has(a.id)) after.set(a.user_id, [...(after.get(a.user_id) ?? []), `${a.date}|${rebatched.get(a.id) ?? a.batch}`]);
+    for (const x of diff.insert) after.set(x.userId, [...(after.get(x.userId) ?? []), `${x.date}|${x.batch}`]);
+    for (const u of changedUsers(diff)) {
+      const list = (after.get(u) ?? []).sort();
+      const line = (k: string) => {
+        const batch = k.slice(11) as ClinicBatch;
+        return `${fmtDay(k.slice(0, 10))}, ${clockWords(times[batch].start)} to ${clockWords(times[batch].end)}`;
+      };
+      const text = list.length ? `Your OPD days changed. Next: ${list.slice(0, 5).map(line).join("; ")}${list.length > 5 ? `; and ${list.length - 5} more` : ""}.` : "Your OPD days changed. You have no OPD days planned now.";
+      notified += await notifyClinic({ userIds: [u], title: "Your OPD days changed", text, sentBy: actor, link: "/opd" });
+    }
+  }
+  return { added: diff.insert.length, removed: diff.remove.length, moved: diff.rebatch.length, notified, newTeams };
+}
+
+/** The owner's "Update schedule": new students into a new team, then every change from the freeze window on (and empty days in it). */
+export async function updateSchedule(db: Db, body: { cohortId: string; notify?: boolean }, actor: string, now: number): Promise<{ sync: ClinicScheduleSync; schedule: ClinicTeamSchedule }> {
+  const cohortId = await requireCohort(db, body.cohortId);
+  await assertSandbox([cohortId]);
+  const sync = await syncSchedule(db, cohortId, actor, now, { fillEmpty: true, notify: body.notify });
+  return { sync, schedule: await teamSchedule(db, cohortId, now) };
+}
+
+/** Every request row of a cohort, for the admin queue (null before the SQL). */
+export async function requestsOf(db: Db, cohortId: string): Promise<DayRequestRow[] | null> {
+  return loadRequests(db, cohortId);
+}
+

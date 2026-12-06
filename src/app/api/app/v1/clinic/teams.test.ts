@@ -1,0 +1,268 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { G, resetGuard } from "@/lib/app-api/test-guard";
+import { ADMIN_ID, DEVICE, STUDENT_ID, appReq, noParams, params, profileRow, read } from "@/lib/app-api/test-kit";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: () => undefined, unstable_cache: (fn: unknown) => fn }));
+vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), after: (fn: () => unknown) => void fn() }));
+vi.mock("@/lib/supabase/server", async () => (await import("@/lib/app-api/test-guard")).supabaseMock());
+vi.mock("@/lib/app-api/supabase", async () => (await import("@/lib/app-api/test-guard")).statelessMock());
+vi.mock("@/lib/flags", async () => (await import("@/lib/app-api/test-guard")).flagsMock());
+vi.mock("@/lib/access/blocks", async () => (await import("@/lib/app-api/test-guard")).blocksMock());
+vi.mock("@/lib/rate-limit", async () => (await import("@/lib/app-api/test-guard")).rateMock());
+vi.mock("@/lib/rate-limit-fast", async () => (await import("@/lib/app-api/test-guard")).fastRateMock());
+vi.mock("@/lib/app-api/push", () => ({ queuePush: () => undefined }));
+
+import { clearDeviceCache } from "@/lib/app-api/devices";
+import { weekday } from "@/lib/clinic/time";
+import { GET as myTeam } from "./opd/team/route";
+import { POST as askDay } from "./opd/day-request/route";
+import { DELETE as withdraw } from "./opd/day-request/[id]/route";
+import { GET as teams, PATCH as editTeam, POST as buildTeams } from "./admin/opd/teams/route";
+import { PUT as saveTimes } from "./admin/opd/times/route";
+import { GET as queue } from "./admin/opd/day-requests/route";
+import { POST as decide } from "./admin/opd/day-requests/[id]/route";
+import { GET as schedule, POST as update } from "./admin/opd/schedule/route";
+import { POST as generate } from "./admin/opd/generate/route";
+
+const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
+const VIEW_ID = "99999999-9999-4999-8999-999999999999";
+/** Monday 16 Nov 2026, 08:05 in India. */
+const NOW = Date.parse("2026-11-16T02:35:00Z");
+const tok = (name: string) => `${Buffer.from(name).toString("base64url")}xxxxxxxxxx.${Buffer.from(JSON.stringify({ exp: Math.floor(NOW / 1000) + 3 * 86400 })).toString("base64url")}.sig`;
+
+/** Twelve morning students (the first is the signed-in student) and two evening ones. */
+const sid = (i: number) => (i === 0 ? STUDENT_ID : `5a5a5a5a-0000-4000-8000-${String(i).padStart(12, "0")}`);
+const MORNING = Array.from({ length: 12 }, (_, i) => sid(i));
+const EVENING = [sid(20), sid(21)];
+let T: { student: string; admin: string; view: string; other: string };
+
+function seed(missing: string[] = []) {
+  const everyone = [...MORNING, ...EVENING];
+  resetGuard(
+    {
+      profiles: [
+        ...everyone.map((id, i) => (id === STUDENT_ID ? profileRow() : profileRow({ id, email: `s${i}@example.com`, name: `Student ${String(i).padStart(2, "0")}`, roll_number: `R${i}` }))),
+        profileRow({ id: ADMIN_ID, email: "owner@example.com", name: "Owner", role: "admin", roll_number: null }),
+        profileRow({ id: VIEW_ID, email: "view@example.com", name: "Viewer", role: "view_admin", roll_number: null }),
+      ],
+      app_devices: [STUDENT_ID, ADMIN_ID, VIEW_ID, sid(11)].map((u, i) => ({ id: `d${i}`, user_id: u, device_id: DEVICE, name: "Phone", platform: "android", push_token: null, active: true, activated_at: "2026-11-01T00:00:00.000Z", last_seen_at: null })),
+      cohorts: [{ id: COHORT, name: "Cohort 2", created_at: "2026-10-01T00:00:00Z" }],
+      cohort_members: everyone.map((u) => ({ cohort_id: COHORT, user_id: u, added_at: "2026-11-01T00:00:00Z" })),
+      clinic_sessions: [],
+      clinic_attendance: [],
+      clinic_leave_allowances: [],
+      clinic_leave_requests: [],
+      clinic_opd_settings: [
+        {
+          cohort_id: COHORT,
+          seats: Object.fromEntries([1, 2, 3, 4, 5].map((d) => [String(d), { morning: 7, evening: 7 }])),
+          cases_per_visit: 2, start_date: "2026-11-16", end_date: "2026-12-31", late_minutes: 10, holidays: [], freeze_days: 7,
+        },
+      ],
+      clinic_opd_prefs: [...MORNING.map((u) => ({ user_id: u, cohort_id: COHORT, batch: "morning" })), ...EVENING.map((u) => ({ user_id: u, cohort_id: COHORT, batch: "evening" }))],
+      clinic_case_quotas: [],
+      clinic_case_extras: [],
+      clinic_opd_assignments: [],
+      clinic_case_logs: [],
+      clinic_teams: [],
+      clinic_team_members: [],
+      clinic_day_requests: [],
+    },
+    missing,
+  );
+  T = { student: tok("s"), admin: tok("a"), view: tok("v"), other: tok("o") };
+  G.users[T.student] = { id: STUDENT_ID, email: "asha@example.com" };
+  G.users[T.admin] = { id: ADMIN_ID, email: "owner@example.com" };
+  G.users[T.view] = { id: VIEW_ID, email: "view@example.com" };
+  G.users[T.other] = { id: sid(11), email: "s11@example.com" };
+}
+
+const get = (fn: (r: Request, c: never) => Promise<Response>, path: string, t: string, p?: Record<string, string>) => fn(appReq(path, { token: t }), (p ? params(p) : noParams) as never).then(read);
+const send = (fn: (r: Request, c: never) => Promise<Response>, path: string, t: string, body: unknown, method = "POST", p?: Record<string, string>) =>
+  fn(appReq(path, { token: t, body, method }), (p ? params(p) : noParams) as never).then(read);
+const build = (leadIds: string[], batch = "morning") => send(buildTeams, "/clinic/admin/opd/teams", T.admin, { cohortId: COHORT, batch, leadIds });
+const assigned = (u: string) => (G.db.tables.clinic_opd_assignments as { user_id: string; date: string; batch: string; state: string }[]).filter((a) => a.user_id === u && a.state === "published").map((a) => a.date).sort();
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+  clearDeviceCache();
+  seed();
+});
+afterEach(() => vi.useRealTimers());
+
+describe("OPD teams before the database step", () => {
+  beforeEach(() => seed(["clinic_teams", "clinic_team_members", "clinic_day_requests"]));
+
+  it("a student sees no error: no team, default times", async () => {
+    const r = await get(myTeam, "/clinic/opd/team", T.student);
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ ready: false, team: null, batch: "morning", times: { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } } });
+  });
+
+  it("the admin sees not ready; writes answer unavailable", async () => {
+    expect((await get(teams, `/clinic/admin/opd/teams?cohort=${COHORT}`, T.admin)).data.ready).toBe(false);
+    expect((await get(schedule, `/clinic/admin/opd/schedule?cohort=${COHORT}`, T.admin)).data.ready).toBe(false);
+    expect((await get(queue, `/clinic/admin/opd/day-requests?cohort=${COHORT}`, T.admin)).data.ready).toBe(false);
+    expect((await build([STUDENT_ID, sid(1)])).status).toBe(503);
+    expect((await send(askDay, "/clinic/opd/day-request", T.student, { weekday: 2, reason: "College on other days" })).status).toBe(503);
+  });
+
+  it("the old case plan still works", async () => {
+    const r = await send(generate, "/clinic/admin/opd/generate", T.admin, { cohortId: COHORT });
+    expect(r.status).toBe(200);
+  });
+});
+
+describe("OPD teams: making teams", () => {
+  it("one team per lead, evenly, with brain part names, and the schedule fills itself", async () => {
+    const r = await build([STUDENT_ID, sid(6)]);
+    expect(r.status).toBe(200);
+    const list = r.data.view.teams as { name: string; leadId: string; members: unknown[] }[];
+    expect(list.map((t) => [t.name, t.members.length])).toEqual([["Team Cortex", 6], ["Team Amygdala", 6]]);
+    expect(r.data.sync.added).toBeGreaterThan(0);
+    // Teams take turns: the first OPD day is one team's, the next the other's.
+    const a = assigned(STUDENT_ID);
+    expect(a[0]).toBe("2026-11-16");
+    expect(a).not.toContain("2026-11-17");
+    expect(G.db.tables.notifications!.length).toBeGreaterThan(0);
+    // Running again with nobody waiting is refused, nothing reshuffled.
+    const again = await build([sid(1)]);
+    expect(again.status).toBe(409);
+    expect(assigned(STUDENT_ID)).toEqual(a);
+  });
+
+  it("too few leads: says how many more", async () => {
+    const r = await build([STUDENT_ID]);
+    expect(r.status).toBe(409);
+    expect(r.error!.message).toContain("Pick 1 more");
+    expect(G.db.tables.clinic_teams).toHaveLength(0);
+  });
+
+  it("a student who joins later goes into a new team with the next name", async () => {
+    await build([STUDENT_ID, sid(6)]);
+    const late = "5a5a5a5a-0000-4000-8000-000000000099";
+    (G.db.tables.profiles as Record<string, unknown>[]).push(profileRow({ id: late, email: "late@example.com", name: "Late Joiner", roll_number: "R99" }));
+    (G.db.tables.cohort_members as Record<string, unknown>[]).push({ cohort_id: COHORT, user_id: late, added_at: "2026-11-16T00:00:00Z" });
+    (G.db.tables.clinic_opd_prefs as Record<string, unknown>[]).push({ user_id: late, cohort_id: COHORT, batch: "morning" });
+    const before = await get(schedule, `/clinic/admin/opd/schedule?cohort=${COHORT}`, T.admin);
+    expect(before.data.unplaced).toBe(1);
+    const r = await send(update, "/clinic/admin/opd/schedule", T.admin, { cohortId: COHORT });
+    expect(r.status).toBe(200);
+    expect(r.data.sync.newTeams).toEqual(["Team Hippocampus"]);
+    const v = await get(teams, `/clinic/admin/opd/teams?cohort=${COHORT}`, T.admin);
+    const t = (v.data.teams as { name: string; leadId: string | null; members: { userId: string }[] }[]).find((x) => x.name === "Team Hippocampus")!;
+    expect(t.leadId).toBeNull();
+    expect(t.members.map((m) => m.userId)).toEqual([late]);
+  });
+
+  it("move, change lead, rename", async () => {
+    const r = await build([STUDENT_ID, sid(6)]);
+    const [a, b] = r.data.view.teams as { id: string; members: { userId: string }[] }[];
+    const mover = a!.members.find((m) => m.userId !== STUDENT_ID)!.userId;
+    const moved = await send(editTeam, "/clinic/admin/opd/teams", T.admin, { cohortId: COHORT, action: "move", userId: mover, teamId: b!.id }, "PATCH");
+    expect(moved.status).toBe(200);
+    expect(moved.data.view.teams[1].members.some((m: { userId: string }) => m.userId === mover)).toBe(true);
+    const lead = await send(editTeam, "/clinic/admin/opd/teams", T.admin, { cohortId: COHORT, action: "lead", userId: mover, teamId: b!.id }, "PATCH");
+    expect(lead.data.view.teams[1].leadId).toBe(mover);
+    const notMember = await send(editTeam, "/clinic/admin/opd/teams", T.admin, { cohortId: COHORT, action: "lead", userId: STUDENT_ID, teamId: b!.id }, "PATCH");
+    expect(notMember.status).toBe(400);
+    const dup = await send(editTeam, "/clinic/admin/opd/teams", T.admin, { cohortId: COHORT, action: "rename", name: "team cortex", teamId: b!.id }, "PATCH");
+    expect(dup.status).toBe(409);
+    const ren = await send(editTeam, "/clinic/admin/opd/teams", T.admin, { cohortId: COHORT, action: "rename", name: "Night Owls", teamId: b!.id }, "PATCH");
+    expect(ren.data.view.teams[1].name).toBe("Night Owls");
+  });
+
+  it("the old case plan is refused once there are teams", async () => {
+    await build([STUDENT_ID, sid(6)]);
+    const r = await send(generate, "/clinic/admin/opd/generate", T.admin, { cohortId: COHORT });
+    expect(r.status).toBe(409);
+  });
+
+  it("times are a cohort setting", async () => {
+    const bad = await send(saveTimes, "/clinic/admin/opd/times", T.admin, { cohortId: COHORT, times: { morning: { start: "14:00", end: "11:00" }, evening: { start: "17:00", end: "20:00" } } }, "PUT");
+    expect(bad.status).toBe(400);
+    const ok = await send(saveTimes, "/clinic/admin/opd/times", T.admin, { cohortId: COHORT, times: { morning: { start: "10:30", end: "13:30" }, evening: { start: "17:00", end: "20:00" } } }, "PUT");
+    expect(ok.data.morning).toEqual({ start: "10:30", end: "13:30" });
+    expect((await get(myTeam, "/clinic/opd/team", T.student)).data.times.morning.start).toBe("10:30");
+  });
+});
+
+describe("OPD teams: who sees what", () => {
+  it("a student sees only their own team", async () => {
+    await build([STUDENT_ID, sid(6)]);
+    const me = await get(myTeam, "/clinic/opd/team", T.student);
+    expect(me.data.team.name).toBe("Team Cortex");
+    expect(me.data.team.lead.userId).toBe(STUDENT_ID);
+    expect(me.data.team.members).toHaveLength(6);
+    const ids = me.data.team.members.map((m: { userId: string }) => m.userId);
+    const other = await get(myTeam, "/clinic/opd/team", T.other);
+    expect(other.data.team.name).not.toBe("Team Cortex");
+    expect(other.data.team.members.some((m: { userId: string }) => ids.includes(m.userId))).toBe(false);
+  });
+
+  it("students cannot read all teams, make teams, or decide requests; a View Admin reads only", async () => {
+    expect((await get(teams, `/clinic/admin/opd/teams?cohort=${COHORT}`, T.student)).status).toBe(403);
+    expect((await get(schedule, `/clinic/admin/opd/schedule?cohort=${COHORT}`, T.student)).status).toBe(403);
+    expect((await get(queue, `/clinic/admin/opd/day-requests?cohort=${COHORT}`, T.student)).status).toBe(403);
+    expect((await send(buildTeams, "/clinic/admin/opd/teams", T.student, { cohortId: COHORT, batch: "morning", leadIds: [STUDENT_ID, sid(6)] })).status).toBe(403);
+    await send(askDay, "/clinic/opd/day-request", T.student, { weekday: 4, reason: "College on other days" });
+    const id = (G.db.tables.clinic_day_requests![0] as { id: string }).id;
+    expect((await send(decide, `/clinic/admin/opd/day-requests/${id}`, T.student, { decision: "approve" }, "POST", { id })).status).toBe(403);
+    expect((await send(decide, `/clinic/admin/opd/day-requests/${id}`, T.view, { decision: "approve" }, "POST", { id })).status).toBe(403);
+    expect((await get(teams, `/clinic/admin/opd/teams?cohort=${COHORT}`, T.view)).status).toBe(200);
+    // Another student cannot withdraw it.
+    expect((await send(withdraw, `/clinic/opd/day-request/${id}`, T.other, undefined, "DELETE", { id })).status).toBe(404);
+  });
+});
+
+describe("OPD teams: fixed weekday requests", () => {
+  it("ask, one at a time, approve: the student comes on that weekday from the freeze window on", async () => {
+    await build([STUDENT_ID, sid(6)]);
+    const before = assigned(STUDENT_ID);
+    const ask = await send(askDay, "/clinic/opd/day-request", T.student, { weekday: 4, reason: "College on other days" });
+    expect(ask.status).toBe(200);
+    expect(ask.data).toMatchObject({ canRequest: false, request: { weekday: 4, status: "pending" } });
+    expect((await send(askDay, "/clinic/opd/day-request", T.student, { weekday: 2, reason: "Another" })).status).toBe(409);
+    const q = await get(queue, `/clinic/admin/opd/day-requests?cohort=${COHORT}`, T.admin);
+    expect(q.data.requests).toHaveLength(1);
+    expect(q.data.requests[0]).toMatchObject({ name: "Asha Rao", teamName: "Team Cortex", warning: null });
+    const id = q.data.requests[0].id;
+    const ok = await send(decide, `/clinic/admin/opd/day-requests/${id}`, T.admin, { decision: "approve" }, "POST", { id });
+    expect(ok.status).toBe(200);
+    const after = assigned(STUDENT_ID);
+    const freezeEnd = "2026-11-23";
+    expect(after.filter((d) => d < freezeEnd)).toEqual(before.filter((d) => d < freezeEnd));
+    const later = after.filter((d) => d >= freezeEnd);
+    expect(later.length).toBeGreaterThan(0);
+    expect(later.every((d) => weekday(d) === 4)).toBe(true);
+    // Two teams come every other day, more often than there are Thursdays: every Thursday, and the gap is reported.
+    expect(later).toEqual(["2026-11-26", "2026-12-03", "2026-12-10", "2026-12-17", "2026-12-24", "2026-12-31"]);
+    const s = await get(schedule, `/clinic/admin/opd/schedule?cohort=${COHORT}`, T.admin);
+    expect(s.data.short).toEqual([{ userId: STUDENT_ID, name: "Asha Rao", missing: before.filter((d) => d >= freezeEnd).length - 6 }]);
+    // Withdraw: back to the team's days.
+    const w = await send(withdraw, `/clinic/opd/day-request/${id}`, T.student, undefined, "DELETE", { id });
+    expect(w.data).toMatchObject({ canRequest: true, request: { status: "withdrawn" } });
+    expect(assigned(STUDENT_ID)).toEqual(before);
+  });
+
+  it("the queue warns when there is no OPD on that weekday", async () => {
+    await send(askDay, "/clinic/opd/day-request", T.student, { weekday: 0, reason: "Only Sundays" });
+    const q = await get(queue, `/clinic/admin/opd/day-requests?cohort=${COHORT}`, T.admin);
+    expect(q.data.requests[0].warning).toContain("Sundays");
+  });
+});
+
+describe("OPD teams: schedule view", () => {
+  it("shows the team of each day, nothing waiting after an update", async () => {
+    await build([STUDENT_ID, sid(6)]);
+    const s = await get(schedule, `/clinic/admin/opd/schedule?cohort=${COHORT}`, T.admin);
+    expect(s.data.teamsOn).toBe(true);
+    expect(s.data.pending).toEqual([]);
+    const first = s.data.days.find((d: { batch: string }) => d.batch === "morning");
+    expect(first).toMatchObject({ date: "2026-11-16", team: { name: "Team Cortex" }, frozen: true });
+    expect(first.people).toHaveLength(6);
+    expect(s.data.overflow).toEqual([]);
+  });
+});
