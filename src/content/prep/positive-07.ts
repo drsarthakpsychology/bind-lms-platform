@@ -24,7 +24,7 @@ export const PART: PrepQuestion[] = [
     "Seligman argued that after the Second World War psychology narrowed its focus to repairing damage. The main reason he gave was that:",
     ["Behaviourists had banned all study of emotion", "Freud's death ended interest in human growth", "Experiments had proved that happiness could never be measured", "Funding and jobs went mostly to treating mental illness"],
     3,
-    "Seligman pointed to the founding of the Veterans Administration and the National Institute of Mental Health in the late 1940s. Psychologists found they could earn a living treating illness and win grants for research on disorders, so the other aims of psychology, making ordinary lives more fulfilling and nurturing talent, were largely set aside. He also credited this disease model with real gains, such as effective treatments for several disorders. Behaviourism never banned emotion research, Freud's death was not the cause, and no experiment showed happiness to be unmeasurable.",
+    "Seligman pointed to the growth of the Veterans Administration after the war and the founding of the National Institute of Mental Health in the late 1940s. Psychologists found they could earn a living treating illness and win grants for research on disorders, so the other aims of psychology, making ordinary lives more fulfilling and nurturing talent, were largely set aside. He also credited this disease model with real gains, such as effective treatments for several disorders. Behaviourism never banned emotion research, Freud's death was not the cause, and no experiment showed happiness to be unmeasurable.",
     { ref: "Seligman & Csikszentmihalyi 2000" },
   ),
   q.mcq(
@@ -46,7 +46,7 @@ export const PART: PrepQuestion[] = [
     "A: Critics such as Barbara Ehrenreich argued that a culture of compulsory positive thinking can make people feel to blame for their own illness or misfortune.",
     "R: Research has shown that keeping a positive attitude reliably cures cancer.",
     2,
-    "A is true and R is false. Ehrenreich, writing after her own treatment for breast cancer, described how patients were told that a cheerful attitude would help them survive, so those who felt sad or angry could feel at fault. Large studies have not found that emotional state or a fighting spirit changes survival from cancer. Positive emotions can make illness easier to live with, but they are not a cure.",
+    "A is true and R is false. Ehrenreich, writing after her own treatment for breast cancer, described how patients were told that a cheerful attitude would help them survive, so those who felt sad or angry could feel at fault. Large studies have not found that a fighting spirit or a positive attitude changes survival from cancer. Positive emotions can make illness easier to live with, but they are not a cure.",
     { ref: "Ehrenreich 2009; Coyne et al. 2007" },
   ),
   q.mcq(
@@ -76,10 +76,10 @@ export const PART: PrepQuestion[] = [
     "broaden-global-local",
     3,
     "NS",
-    "After watching amusing or peaceful film clips, people listed more things they wanted to do right then, and matched figures by overall shape rather than small details, compared with people who watched clips that made them anxious or angry. These results support the idea that positive emotions:",
+    "After watching amusing or peaceful film clips, people listed more things they wanted to do right then, and matched figures by overall shape rather than small details, compared with people who watched a neutral clip. These results support the idea that positive emotions:",
     ["Narrow attention onto the most urgent threat nearby", "Make people more careless and lower their accuracy", "Widen attention and the range of urges to act", "Have no effect on thinking, only on bodily arousal"],
     2,
-    "Fredrickson and Branigan used a global and local figure task and a list of things people felt like doing. Positive emotions led to more global matching and longer lists, showing a broadened scope of attention and of thought and action urges. Narrowing onto threat is what anxiety and anger did in the comparison clips. The task measured attention scope, not careless errors. A change in attention and urges shows an effect on thinking, not only on arousal.",
+    "Fredrickson and Branigan used a global and local figure task and a list of things people felt like doing. Positive emotions led to more global matching and longer lists, showing a broadened scope of attention and of thought and action urges. Negative emotions were expected to narrow attention, but this study found little evidence that they did, and it did not measure attention to threat. The task measured attention scope, not careless errors. A change in attention and urges shows an effect on thinking, not only on arousal.",
     { ref: "Fredrickson & Branigan 2005" },
   ),
   q.mcq(
@@ -123,7 +123,7 @@ export const PART: PrepQuestion[] = [
     "People were told to prepare a stressful speech. Those high in trait resilience showed faster return of heart rate and blood pressure to normal afterwards. This faster recovery was partly explained by:",
     ["Their lower heart rate before any stress began", "Their positive emotions during the stressful task", "Their success in hiding every outward sign of distress", "Their refusal to take part in the speech task"],
     1,
-    "Tugade and Fredrickson found that resilient people felt more positive emotion alongside their anxiety, and that this positive emotion helped account for their quicker cardiovascular recovery, in line with the undo effect. The groups did not simply differ in resting heart rate. Hiding distress, or suppression, tends to raise physiological arousal rather than speed recovery. All participants faced the task, so refusal cannot explain the result.",
+    "Tugade and Fredrickson found that resilient people felt more positive emotion alongside their anxiety, and that this positive emotion helped account for their quicker cardiovascular recovery, in line with the undo effect. Recovery was measured against each person's own resting level, so a lower starting heart rate does not explain it. Hiding distress, or suppression, tends to raise physiological arousal rather than speed recovery. All participants faced the task, so refusal cannot explain the result.",
     { ref: "Tugade & Fredrickson 2004" },
   ),
   q.mcq(
@@ -207,7 +207,7 @@ export const PART: PrepQuestion[] = [
     "Kasser and Ryan compared people whose most important life goals were wealth, fame and an attractive image with people who put personal growth, close relationships and community first. The first group tended to report:",
     ["Higher wellbeing and less anxiety", "Lower wellbeing and more distress", "Exactly the same level of wellbeing", "Better health but worse friendships"],
     1,
-    "Kasser and Ryan found that giving extrinsic aspirations high importance, relative to intrinsic ones, went with lower self-actualisation and vitality and more anxiety and depression. In self-determination theory, intrinsic goals satisfy the basic needs for autonomy, competence and relatedness, while extrinsic goals do so less directly. Later studies in many countries, including India, found a similar pattern. Extrinsic goals were not linked to higher wellbeing, equal wellbeing, or better health.",
+    "Kasser and Ryan found that giving extrinsic aspirations high importance, relative to intrinsic ones, went with lower self-actualisation and vitality and more anxiety and depression. In self-determination theory, intrinsic goals satisfy the basic needs for autonomy, competence and relatedness, while extrinsic goals do so less directly. Later studies in many countries found a similar pattern. Extrinsic goals were not linked to higher wellbeing, equal wellbeing, or better health.",
     { ref: "Kasser & Ryan 1993, 1996" },
   ),
   q.ar(
@@ -229,7 +229,7 @@ export const PART: PrepQuestion[] = [
     "Lyubomirsky and Ross had students solve puzzles next to a peer who did either better or worse than them. Compared with unhappy students, happy students:",
     ["Were less shaken when the peer did better", "Copied the peer's answers more often", "Were more upset when the peer did better", "Refused to look at how well the peer had done"],
     0,
-    "Happy students' views of their own ability were affected little by a peer who did better, while unhappy students felt worse after that comparison and felt better only when the peer did worse. This suggests that happy people rely more on their own standards than on how others do. The study did not find more copying among happy students, and they did not avoid information about the peer, they simply were less affected by it.",
+    "Happy students were hardly affected by a peer who did better, though they felt somewhat better next to a slower peer. Unhappy students felt worse and rated their ability lower next to a faster peer, and felt better next to a slower one, so they were swayed both ways. This suggests that happy people rely more on their own standards than on how others do. The study did not find more copying among happy students, and they did not avoid information about the peer, they simply were less affected by it.",
     { ref: "Lyubomirsky & Ross 1997" },
   ),
   q.mcq(
@@ -251,7 +251,7 @@ export const PART: PrepQuestion[] = [
     "In a large study of British adults, life satisfaction was predicted better by one measure of income than by the others. That measure was:",
     ["Total income in pounds, regardless of what others earn", "Income rank among people of similar background", "The amount of income saved each month", "The income a person expected to earn later"],
     1,
-    "Boyce, Brown and Moore found that a person's rank in income within a comparison group, such as people of similar age, sex and region, predicted life satisfaction better than absolute income, which added little once rank was known. This fits the idea that people judge their position by comparison, which helps explain why a whole country getting richer does not always make it happier. The key contrast in the study was rank against absolute income; monthly savings and expected future earnings were not the measures it found to matter.",
+    "Boyce, Brown and Moore found that a person's rank in income within a comparison group, such as people of similar age, sex and region, predicted life satisfaction better than absolute income, which added little once rank was known. This fits the idea that people judge their position by comparison, which helps explain why a whole country getting richer does not always make it happier. The key contrast in the study was rank against absolute income; monthly savings and expected future earnings were not tested in the study.",
     { ref: "Boyce, Brown & Moore 2010" },
   ),
   q.mcq(
@@ -313,7 +313,7 @@ export const PART: PrepQuestion[] = [
     "A young javelin thrower in Panipat doubts she can throw well in competition. According to Bandura, the strongest way to build her self-efficacy is:",
     ["Succeeding at graded tasks herself", "Watching a rival throw very well", "Hearing her coach say she can do it", "Calming her racing heart before throws"],
     0,
-    "Bandura named four sources of self-efficacy: mastery experiences, vicarious experience, verbal persuasion, and physical and emotional states. Mastery, actually succeeding, often through steps that grow harder, is the strongest because it gives direct proof. Watching others is vicarious experience and works best when the model is similar to the person. Encouragement from a coach helps but fades if not backed by success. Reading bodily arousal as readiness helps but is the weakest source.",
+    "Bandura named four sources of self-efficacy: mastery experiences, vicarious experience, verbal persuasion, and physical and emotional states. Mastery, actually succeeding, often through steps that grow harder, is the strongest because it gives direct proof. Watching others is vicarious experience and works best when the model is similar to the person. Encouragement from a coach helps but fades if not backed by success. Reading bodily arousal as readiness helps but is usually seen as the weakest source.",
     { ref: "Bandura 1977, 1997" },
   ),
 ];
