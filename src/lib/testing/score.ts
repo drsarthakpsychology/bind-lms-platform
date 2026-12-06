@@ -532,7 +532,7 @@ export function convertSheet(tool: ToolDef, p: AnyProtocol): ConvertSheet {
 }
 
 /** What a report must state: the key numbers, the band words, and whether a risk step is due. */
-export function summary(tool: ToolDef, p: AnyProtocol): { numbers: string[]; band: string[]; safety: boolean } {
+export function summary(tool: ToolDef, p: AnyProtocol): { numbers: string[]; band: string[]; safety: boolean; severityScale?: boolean } {
   switch (tool.kind) {
     case "rating": {
       const rp = p as RatingProtocol;
@@ -542,7 +542,7 @@ export function summary(tool: ToolDef, p: AnyProtocol): { numbers: string[]; ban
     case "anchors": {
       const ap = p as AnchorProtocol;
       const total = anchorTotal(ap);
-      return { numbers: [String(total)], band: [bandOf(tool.bands, total)!.label], safety: ap.ratings[2] > 0 };
+      return { numbers: [String(total)], band: [bandOf(tool.bands, total)!.label], safety: ap.ratings[2] > 0, severityScale: true };
     }
     case "span": {
       const s = spanScores(tool, p as SpanProtocol);

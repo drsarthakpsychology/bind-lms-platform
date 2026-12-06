@@ -16,7 +16,6 @@ export const MAX_CHARS = 4000;
 const LIMITS = [
   "a screen",
   "screens for",
-  "screening",
   "does not diagnose",
   "not a diagnosis",
   "does not make a diagnosis",
@@ -39,7 +38,9 @@ const LIMITS = [
   "practice norm",
   "practice number",
   "one task",
-  "a single",
+  "a single score",
+  "a single task",
+  "a single rating",
   "score alone",
   "profile alone",
   "result alone",
@@ -77,10 +78,13 @@ const negated = (text: string, at: number) => NEGATION.test(text.slice(Math.max(
  * confirms alcohol dependence", "she is depressed", "meets criteria for",
  * "consistent with major depressive disorder", "has GAD".
  */
-export function diagnosisClaim(text: string): string | null {
+export function diagnosisClaim(text: string, opts: { severityScale?: boolean } = {}): string | null {
   const verb = new RegExp(`\\b(has|have|is suffering from|suffers from|diagnosed with|confirms?|proves?|consistent with|indicative of|diagnostic of)\\b([^.;]{0,30}?)\\b(${CONDITION})\\b`, "gi");
   for (const m of text.matchAll(verb)) {
     if (negated(text, m.index ?? 0) || HEDGE.test(m[2].toLowerCase())) continue;
+    // A severity scale (HAM-D) is used with people already known to be
+    // depressed: "consistent with moderate depression" describes the total.
+    if (opts.severityScale && /^(consistent with|indicative of)$/i.test(m[1]) && /\b(minimal|mild|moderate|severe|very severe)\b/i.test(m[2]) && /^depression$/i.test(m[3])) continue;
     return m[0];
   }
   for (const re of [/\b(is|are|was|were) (clinically |severely |moderately |mildly )?depressed\b/gi, /\bmeets? (the )?(full |diagnostic )?criteria for\b[^.;]{0,40}/gi]) {
@@ -103,10 +107,10 @@ export function countWords(text: string): number {
  * Mark a report paragraph.
  * `numbers`: any one must appear (the score); `band`: any one must appear.
  */
-export function markReport(raw: string, spec: ReportSpec, key: { numbers: string[]; band: string[]; safety: boolean }): ReportResult {
+export function markReport(raw: string, spec: ReportSpec, key: { numbers: string[]; band: string[]; safety: boolean; severityScale?: boolean }): ReportResult {
   const text = (typeof raw === "string" ? raw : "").slice(0, MAX_CHARS);
   const low = text.toLowerCase();
-  const dx = diagnosisClaim(text);
+  const dx = diagnosisClaim(text, { severityScale: key.severityScale });
   const meds = medicineAdvice(text);
   const lines: RubricLine[] = [
     { id: "score", label: "States the score", ok: key.numbers.some((n) => word(low, n)), tip: `Give the number itself (${key.numbers[0]}).` },

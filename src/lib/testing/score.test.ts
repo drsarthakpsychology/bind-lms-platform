@@ -18,7 +18,7 @@ import {
   spanScores,
   tScore,
 } from "./score";
-import type { AdaptiveProtocol, AdaptiveTool, AnchorProtocol, AnchorTool, ProfileProtocol, ProfileTool, RatingProtocol, RatingTool, SpanProtocol, SpanTool } from "./types";
+import type { ToolDef, AdaptiveProtocol, AdaptiveTool, AnchorProtocol, AnchorTool, ProfileProtocol, ProfileTool, RatingProtocol, RatingTool, SpanProtocol, SpanTool } from "./types";
 import { convertPublic, interpretPublic, protocolPublic, toolCards, toolPublic } from "./split";
 
 describe("content shape", () => {
@@ -161,6 +161,10 @@ describe("scoring rules", () => {
     const first = ad.protocols[0] as AdaptiveProtocol;
     const broken = { ...first, reports: { ...first.reports, [`y${first.from}-1`]: { said: "No.", pass: false } } };
     expect(() => adaptiveScores(ad, broken)).toThrow(/no basal level/);
+    // The tool page lists it as not available instead of failing.
+    const pub = toolPublic({ ...(ad as unknown as ToolDef), protocols: [broken, ...ad.protocols.slice(1)] } as ToolDef);
+    expect(pub.protocols.find((x) => x.id === first.id)?.unavailable).toBe(true);
+    expect(pub.protocols.filter((x) => !x.unavailable)).toHaveLength(ad.protocols.length - 1);
   });
 
   it("practice scaled scores stay in 1 to 19 and T-scores follow the formula", () => {

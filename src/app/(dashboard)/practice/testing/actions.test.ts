@@ -6,7 +6,16 @@ let ready = true;
 const writes: { item: string; correct: boolean | null }[] = [];
 
 vi.mock("@/lib/games-sims/server/results", () => ({ currentUser: async () => ({ id: "u1", role: "student" }) }));
+vi.mock("server-only", () => ({}));
+let writeFails = false;
 vi.mock("@/lib/history/server", () => ({
+  recordFirst: async (_u: string, _t: string, item: string, correct: boolean | null) => {
+    if (writeFails || !ready) return "failed";
+    if (store.has(item)) return "exists";
+    writes.push({ item, correct });
+    store.set(item, correct);
+    return "inserted";
+  },
   loadHistory: async (_u: string, _t: string, items?: string[]) => {
     const map = new Map<string, { item: string; ok: boolean | null }>();
     if (ready) for (const i of items ?? [...store.keys()]) if (store.has(i)) map.set(i, { item: i, ok: store.get(i)! });
@@ -35,6 +44,7 @@ beforeEach(() => {
   store.clear();
   writes.length = 0;
   ready = true;
+  writeFails = false;
 });
 
 describe("Testing Lab actions", () => {
@@ -82,6 +92,27 @@ describe("Testing Lab actions", () => {
     expect(a2?.passed).toBe(true);
     expect(a2?.practice).toBe(true);
     expect(store.get("phq9:admin")).toBe(false);
+  });
+
+  it("a failed history write does not lock the next step: the pass opens it", async () => {
+    writeFails = true;
+    const first = await checkScoring(ID, right());
+    expect(store.size).toBe(0);
+    expect(await checkConversion(ID, {})).toEqual({ locked: true });
+    const pass = first!.result.pass!;
+    expect(await loadStep(ID, "convert", pass)).toHaveProperty("sheet");
+    const c = await checkConversion(ID, {}, pass);
+    expect(c && "result" in c).toBe(true);
+    // A pass only opens the step right after it, for this case.
+    expect(await checkInterpretation(ID, "b", pass)).toEqual({ locked: true });
+    expect(await checkConversion("phq9-ramesh", {}, pass)).toEqual({ locked: true });
+    expect(await checkConversion(ID, {}, "forged.token")).toEqual({ locked: true });
+  });
+
+  it("two submissions at once keep one first try", async () => {
+    const [a, b] = await Promise.all([checkScoring(ID, {}), checkScoring(ID, right())]);
+    expect(writes).toHaveLength(1);
+    expect([a!.result.practice, b!.result.practice].sort()).toEqual([false, true]);
   });
 
   it("refuses a tool that is off", async () => {

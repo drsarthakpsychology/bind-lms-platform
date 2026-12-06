@@ -35,6 +35,24 @@ describe("report rubric", () => {
     expect(diagnosisClaim("A full interview will show whether she meets criteria for a depressive disorder.")).toBeNull();
   });
 
+  it("on the HAM-D, severity wording about the total passes; on a screen it does not", () => {
+    const line = "Her total is consistent with moderate depression. ";
+    expect(diagnosisClaim(line, { severityScale: true })).toBeNull();
+    expect(diagnosisClaim(line)).toBeTruthy();
+    expect(diagnosisClaim("This is consistent with major depressive disorder.", { severityScale: true })).toBeTruthy();
+    const h = findProtocol("hamd-sushila")!;
+    const p = findProtocol("phq9-neha")!;
+    expect(markReport(h.protocol.report.model + " " + line, h.protocol.report, summary(h.tool, h.protocol)).lines.find((l) => l.id === "nodx")!.ok).toBe(true);
+    expect(markReport(p.protocol.report.model + " " + line, p.protocol.report, summary(p.tool, p.protocol)).lines.find((l) => l.id === "nodx")!.ok).toBe(false);
+  });
+
+  it("limits: no bare screening or a single", () => {
+    const { tool, protocol } = findProtocol("phq9-neha")!;
+    const ok = (t: string) => markReport(t, protocol.report, summary(tool, protocol)).lines.find((l) => l.id === "limits")!.ok;
+    expect(ok("She came for screening. A single visit.")).toBe(false);
+    expect(ok("A single score cannot settle it.")).toBe(true);
+  });
+
   it("needs a real limit, not just the word alone or cannot", () => {
     const { tool, protocol } = findProtocol("phq9-neha")!;
     const line = (t: string) => markReport(t, protocol.report, summary(tool, protocol)).lines.find((l) => l.id === "limits")!.ok;

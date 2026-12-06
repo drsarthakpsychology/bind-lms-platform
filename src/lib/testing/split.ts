@@ -41,7 +41,15 @@ export function toolPublic(tool: ToolDef): ToolPublic {
     source: tool.source,
     script: tool.script,
     checks: tool.checks.map((c) => ({ id: c.id, prompt: c.prompt, options: c.options })),
-    protocols: byLevel(tool.protocols as readonly AnyProtocol[]).map((p) => protocolPublic(tool, p)),
+    protocols: byLevel(tool.protocols as readonly AnyProtocol[]).map((p) => {
+      try {
+        return protocolPublic(tool, p);
+      } catch (e) {
+        // One bad content edit must not break the whole tool page.
+        console.error("Testing Lab case unavailable:", p.id, e instanceof Error ? e.message : e);
+        return { id: p.id, title: p.title, level: p.level, client: p.client, score: [], unavailable: true };
+      }
+    }),
   };
 }
 

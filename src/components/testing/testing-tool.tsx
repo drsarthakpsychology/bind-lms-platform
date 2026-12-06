@@ -42,6 +42,11 @@ function CaseRun({ toolId, protocol, history, onBack }: { toolId: string; protoc
   const [interpret, setInterpret] = React.useState<InterpretPublic | null>(null);
   const [missing, setMissing] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState<Step | null>(null);
+  // Signed proof from the server that a step was marked; opens the next one even if the history write failed.
+  const [passes, setPasses] = React.useState<Partial<Record<"score" | "convert" | "interpret", string>>>({});
+  const keepPass = (s: "score" | "convert" | "interpret", pass?: string) => {
+    if (pass) setPasses((p) => ({ ...p, [s]: pass }));
+  };
   const heading = React.useRef<HTMLHeadingElement>(null);
   React.useEffect(() => heading.current?.focus(), []);
 
@@ -60,7 +65,7 @@ function CaseRun({ toolId, protocol, history, onBack }: { toolId: string; protoc
     if ((s === "convert" && convert) || (s === "report" && interpret) || s === "score") return;
     setLoading(s);
     try {
-      const r = await loadStep(protocol.id, s === "convert" ? "convert" : "interpret");
+      const r = await loadStep(protocol.id, s === "convert" ? "convert" : "interpret", s === "convert" ? passes.score : passes.convert);
       if (r && "sheet" in r) {
         if ("tables" in r.sheet) setConvert(r.sheet);
         else setInterpret(r.sheet);
@@ -142,6 +147,7 @@ function CaseRun({ toolId, protocol, history, onBack }: { toolId: string; protoc
             const r = await checkScoring(protocol.id, given);
             if (!r) return null;
             setConvert(r.next);
+            keepPass("score", r.result.pass);
             mark("score", r.result.passed, r.result.practice);
             return r.result;
           }}
@@ -153,12 +159,13 @@ function CaseRun({ toolId, protocol, history, onBack }: { toolId: string; protoc
           key={protocol.id}
           sheet={convert}
           check={async (given) => {
-            const r = await checkConversion(protocol.id, given);
+            const r = await checkConversion(protocol.id, given, passes.score);
             if (!r || isLocked(r)) {
               if (isLocked(r)) setMissing(LOCKED.convert);
               return null;
             }
             setInterpret(r.next);
+            keepPass("convert", r.result.pass);
             mark("convert", r.result.passed, r.result.practice);
             return r.result;
           }}
@@ -173,16 +180,17 @@ function CaseRun({ toolId, protocol, history, onBack }: { toolId: string; protoc
           interpreted={seen("interpret")}
           draftKey={`vibha-testing-draft:${toolId}:${protocol.id}`}
           checkReading={async (choice) => {
-            const r = await checkInterpretation(protocol.id, choice);
+            const r = await checkInterpretation(protocol.id, choice, passes.convert);
             if (!r || isLocked(r)) {
               if (isLocked(r)) setMissing(LOCKED.report);
               return null;
             }
+            keepPass("interpret", r.pass);
             mark("interpret", r.ok, r.practice);
             return r;
           }}
           checkReport={async (text) => {
-            const r = await checkReport(protocol.id, text);
+            const r = await checkReport(protocol.id, text, passes.interpret);
             if (!r || isLocked(r)) {
               if (isLocked(r)) setMissing(LOCKED.report);
               return null;
@@ -226,7 +234,7 @@ export function TestingTool({ tool, rows, initialCase }: { tool: ToolPublic; row
     listRef.current?.querySelector<HTMLButtonElement>(`[data-case="${lastOpened.current}"]`)?.focus();
   }, [openId]);
 
-  const current = tool.protocols.find((p) => p.id === openId);
+  const current = tool.protocols.find((p) => p.id === openId && !p.unavailable);
   if (current) return <CaseRun toolId={tool.id} protocol={current} history={history} onBack={() => openCase(null)} />;
 
   const adminDone = seen(historyItem.admin(tool.id)) === true;
@@ -254,8 +262,9 @@ export function TestingTool({ tool, rows, initialCase }: { tool: ToolPublic; row
                 <button
                   type="button"
                   data-case={p.id}
+                  disabled={p.unavailable}
                   onClick={() => openCase(p.id)}
-                  className="ds-press ds-press-row group/row -mx-2 flex min-h-14 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center gap-4 rounded-lg px-2 py-2 text-left outline-hidden hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring active:bg-[var(--ds-tint)]"
+                  className="ds-press ds-press-row group/row -mx-2 flex min-h-14 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center gap-4 rounded-lg px-2 py-2 text-left outline-hidden hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring active:bg-[var(--ds-tint)] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent"
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="type-body font-semibold [overflow-wrap:anywhere]">{p.title}</span>
@@ -264,7 +273,7 @@ export function TestingTool({ tool, rows, initialCase }: { tool: ToolPublic; row
                     </span>
                     {status.note ? <span className="type-small font-semibold text-status-alert-fg">{status.note}</span> : null}
                   </span>
-                  {status.word ? <span className="shrink-0 type-small text-muted-foreground">{status.word}</span> : null}
+                  {p.unavailable ? <span className="shrink-0 type-small text-muted-foreground">Not available</span> : status.word ? <span className="shrink-0 type-small text-muted-foreground">{status.word}</span> : null}
                 </button>
               </li>
             );

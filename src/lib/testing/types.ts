@@ -229,6 +229,8 @@ export type ProtocolPublic = {
   /** The filled form, as lines to read, before the fields. */
   record?: { title: string; lines: string[] }[];
   score: FieldGroup[];
+  /** The case's content does not hold together (a bad edit): listed, but it cannot be opened. */
+  unavailable?: boolean;
 };
 
 /** Step 3, sent only once step 2 is marked (its labels carry the keyed total). */
@@ -266,9 +268,10 @@ export type FieldResult = {
 };
 
 /** `practice`: an earlier attempt was already marked, so this one is not kept. */
-export type StepResult = { right: number; of: number; rows: FieldResult[]; passed: boolean; practice?: boolean };
+/** `pass`: signed proof for the next step that this one was marked (works even if the history write failed). */
+export type StepResult = { right: number; of: number; rows: FieldResult[]; passed: boolean; practice?: boolean; pass?: string };
 
-export type InterpretResult = { ok: boolean; picked: string; rows: { id: string; text: string; ok: boolean; why: string }[]; practice?: boolean };
+export type InterpretResult = { ok: boolean; picked: string; rows: { id: string; text: string; ok: boolean; why: string }[]; practice?: boolean; pass?: string };
 
 export type RubricLine = { id: string; label: string; ok: boolean; tip: string };
 
