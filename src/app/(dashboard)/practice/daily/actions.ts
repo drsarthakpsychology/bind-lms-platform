@@ -26,6 +26,7 @@ import { nextVersion, STALE_MOVE } from "@/lib/games/daily/save";
 import { buildView, restOf, type CaseRest, type CaseView } from "@/lib/games/daily/view";
 import { classicColumns, cleanWLog, hasWorkup, isWorkupLog, playsAsWorkup, replayW, type WAction, type WorkupCase, type WProgress } from "@/lib/games/daily/workup/engine";
 import { buildWorkupView, type WorkupView } from "@/lib/games/daily/workup/view";
+import { refusalW } from "@/lib/games/daily/workup/refusal";
 import { admin, cohortPeers, currentPlayer, isMissing } from "@/lib/games/server";
 import { hintedItems, hintStatus, spendHint, type HintStatus } from "@/lib/hints/server";
 import { itemKey } from "@/lib/hints/rules";
@@ -378,11 +379,8 @@ async function workupMove(
       }
     }
     const next = replayW(c, [...log, action]);
-    if (next.log.length === log.length) {
-      if (action.t === "w" && action.k === "ask") return { ok: false, error: "Not enough time left for that question." };
-      if (action.t === "w" && (action.k === "exam" || action.k === "test")) return { ok: false, error: "You have used all your picks here." };
-      return { ok: false, error: "That move isn't allowed now." };
-    }
+    // Over the family's test budget in an investigation is its own message, not "no picks left".
+    if (next.log.length === log.length) return { ok: false, error: refusalW(c, progress, action) };
     progress = next.progress;
     log = next.log;
   }

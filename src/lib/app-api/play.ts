@@ -76,7 +76,8 @@ export const PLAY: Record<string, PlayGame> = {
   },
   daily: {
     gate: { path: "/practice/daily", flag: "learn" },
-    actions: { rest: a(daily.dailyRest, 1, false), move: a(daily.dailyMove, 1), next: a(daily.nextPractice, 2, false) },
+    // move also takes mode "replay" (Investigate any case: the app keeps the log, nothing saved or paid). investigate: the cases to choose from.
+    actions: { rest: a(daily.dailyRest, 1, false), move: a(daily.dailyMove, 1), next: a(daily.nextPractice, 2, false), investigate: a(daily.investigateList, 0, false) },
   },
   // The after-station part of one OSCE station (role brief, cues, walk-through), asked for at self-assessment.
   osce: { gate: { path: "/practice/osce", flag: "osce" }, actions: { debrief: a(osce.loadOsceDebrief, 1, false) } },

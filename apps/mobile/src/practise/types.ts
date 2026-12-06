@@ -166,9 +166,14 @@ export type DailyMove = { ok: true; view: DailyView; meta: DailyMeta; log: Daily
 
 /** src/lib/games/daily/workup/engine.ts: moves of the staged work-up. */
 export type WorkupAction =
-  | { t: "w"; k: "next" }
-  | { t: "w"; k: "ask" | "exam" | "rq" | "test"; id: string }
-  | { t: "w"; k: "mse" | "ddx" | "plan"; ids: string[] }
+  /** `inv` on the first "next" starts the case as an investigation (newer screens). */
+  | { t: "w"; k: "next"; inv?: true }
+  | { t: "w"; k: "ask" | "exam" | "rq" | "test" | "coll"; id: string }
+  | { t: "w"; k: "mse" | "plan"; ids: string[] }
+  /** `c`: confidence per pick (investigations only). */
+  | { t: "w"; k: "ddx"; ids: string[]; c?: number[] }
+  /** A committed differential after the history (h) or after the mental state (m). */
+  | { t: "w"; k: "ddx-snap"; at: "h" | "m"; ids: string[]; c: number[] }
   | { t: "w"; k: "risk"; lv: string; i: number }
   | { t: "w"; k: "form"; m: Record<string, string> }
   | { t: "hint" }
@@ -188,7 +193,14 @@ export type WorkupView = {
   history: null | { budget: number; used: number; areas: { id: string; label: string; cost: number; asked: boolean; text: string | null; follow: { id: string; ask: string; cost: number; asked: boolean; text: string | null; flag: boolean | null }[] }[] };
   mse: null | { max: number; submitted: boolean; domains: { id: string; label: string; examined: boolean; finding: string | null; abnormal: boolean | null; marked: boolean | null }[] };
   risk: null | { questions: { id: string; label: string; asked: boolean; answer: string | null }[]; levels: string[]; actions: { i: number; text: string; grade: "best" | "ok" | "unsafe" | null; why: string | null }[]; picked: { level: string; act: number } | null; truth: { level: string; why: string } | null };
-  tests: null | { max: number; items: { id: string; kind: string; label: string; ordered: boolean; result: string | null; need: 0 | 1 | 2 | null; why: string | null }[] };
+  tests: null | {
+    max: number;
+    /** cost, yield and unsafe: newer servers. `unsafe` only at the debrief. */
+    items: { id: string; kind: string; label: string; ordered: boolean; result: string | null; need: 0 | 1 | 2 | null; why: string | null; cost?: { rs: number; days: number }; yield?: 0 | 1 | 2 | null; unsafe?: string | null }[];
+    /** The family's rupees for tests, in an investigation; null when the case has no budget. Missing on older servers. */
+    budget?: number | null;
+    spent?: { rs: number; days: number };
+  };
   ddx: null | { pool: { id: string; name: string }[]; ranked: string[] | null; answer: { id: string; name: string; chapter: string } | null; why: { id: string; name: string; text: string; correct: boolean; key: boolean }[] | null };
   formulation: null | { ps: { id: FiveP; label: string }[]; factors: { id: string; text: string; placed: FiveP | null; truth: FiveP | null }[] };
   plan: null | { submitted: boolean; items: { id: string; text: string; picked: boolean; grade: "core" | "ok" | "avoid" | null; why: string | null }[] };
@@ -204,9 +216,40 @@ export type WorkupView = {
     module: string;
     lookAlikes: { name: string; whyNot: string }[];
   };
-  score: { parts: { id: string; label: string; got: number; max: number; done: boolean; notes: string[] }[]; hintLoss: number; total: number };
+  /** Reasoning: investigations only, a score of its own beside the total. */
+  score: { parts: { id: string; label: string; got: number; max: number; done: boolean; notes: string[] }[]; hintLoss: number; total: number; reasoning?: { got: number; max: number; done: boolean; notes: string[] } | null };
   hints: { used: number; steps: string[]; max: number; next: { n: number; points: number; usesHint: boolean } | null };
+  /** The investigation layer; null when played without it, missing on older servers. */
+  investigation?: InvestigationView | null;
 };
+
+export type SnapAt = "h" | "m" | "t";
+export type SnapMove = "toward" | "held" | "flat" | "stuck" | "away";
+export type PathRow = { label: string; why: string; done: boolean };
+/** src/lib/games/daily/workup/view.ts InvestigationView */
+export type InvestigationView = {
+  snapNow: "h" | "m" | null;
+  pool: { id: string; name: string }[] | null;
+  snaps: { at: SnapAt; label: string; items: { id: string; name: string; c: number }[] }[];
+  collateral: null | {
+    budget: number;
+    used: number;
+    sources: { id: string; kind: "person" | "doc"; who: string; label: string; cost: number; opened: boolean; text: string | null; yield: 0 | 1 | 2 | null; why: string | null }[];
+  };
+  debrief: null | {
+    steps: { from: string; to: string; move: SnapMove; label: string; before: number; after: number }[];
+    fit: { at: SnapAt; label: string; fit: number | null }[];
+    parts: { order: number; ddx: number; invest: number; safety: number };
+    path: null | {
+      ask: { ideal: PathRow[]; yours: string[] };
+      mse: { ideal: PathRow[]; yours: string[] };
+      tests: { ideal: PathRow[]; yours: string[] };
+      ddx: { at: SnapAt; label: string; ideal: { name: string; c: number }[]; why: string; yours: { name: string; c: number }[] | null }[];
+    };
+  };
+};
+/** src/app/(dashboard)/practice/daily/actions.ts InvestigateItem: who and where, never the diagnosis. */
+export type InvestigateItem = { id: string; who: string; setting: string; difficulty: 1 | 2 | 3; guided: boolean };
 
 /* ------------------------------------------------------------------- prep */
 /** src/lib/prep/view.ts */

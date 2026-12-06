@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   wardStart: vi.fn(),
   wwydDeal: vi.fn(),
   wwydAnswer: vi.fn(),
+  investigate: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -29,7 +30,7 @@ vi.mock("@/app/(dashboard)/games/comorbid/actions", () => ({ finishComorbid: vi.
 vi.mock("@/app/(dashboard)/leaderboard/actions", () => ({ saveAlias: vi.fn(), buyItem: vi.fn(), wearLook: vi.fn() }));
 vi.mock("@/app/(dashboard)/practice/detective/actions", () => ({ dealDetective: vi.fn(), detectiveClue: vi.fn(), detectiveAllClues: vi.fn(), detectiveGuess: vi.fn(), detectiveHint: vi.fn() }));
 vi.mock("@/app/(dashboard)/practice/detective/casefile-actions", () => ({ dealCaseFile: vi.fn(), openCaseDoc: vi.fn(), closeCaseFile: vi.fn(), submitCaseFile: vi.fn() }));
-vi.mock("@/app/(dashboard)/practice/daily/actions", () => ({ dailyRest: vi.fn(), dailyMove: vi.fn(), nextPractice: vi.fn() }));
+vi.mock("@/app/(dashboard)/practice/daily/actions", () => ({ dailyRest: vi.fn(), dailyMove: vi.fn(), nextPractice: vi.fn(), investigateList: h.investigate }));
 vi.mock("@/app/(dashboard)/prep/actions", () => ({ checkAnswer: vi.fn(), revealAnswer: vi.fn(), toggleSaved: vi.fn(), startMock: vi.fn(), submitMock: vi.fn(), revealInterview: vi.fn(), saveInterviewSession: vi.fn(), interviewFeedback: vi.fn() }));
 vi.mock("@/app/(dashboard)/practice/scenarios/actions", () => ({ dealScenarioRound: h.wwydDeal, resumeScenarioRound: vi.fn(), answerScenarioBeat: h.wwydAnswer }));
 vi.mock("@/lib/cases/progress-actions", () => ({ loadMyProgress: h.progress, saveMyProgress: vi.fn() }));
@@ -131,5 +132,12 @@ describe("POST /play/:game/:action", () => {
     expect(playFailure({ error: null, alias: "x" })).toBeNull();
     expect(playFailure({ ok: false, reason: "Full." })).toBe("Full.");
     expect(playFailure(null)).toBeNull();
+  });
+
+  it("daily.investigate lists the cases to investigate again and takes no arguments", async () => {
+    h.investigate.mockResolvedValue({ ok: true, cases: [{ id: "dc-002", who: "A man of 40", setting: "OPD", difficulty: 2, guided: true }] });
+    const r = await read(await call("daily", "investigate"));
+    expect(r.data).toEqual({ kind: "daily.investigate", v: 1, data: { ok: true, cases: [{ id: "dc-002", who: "A man of 40", setting: "OPD", difficulty: 2, guided: true }] } });
+    expect((await read(await call("daily", "investigate", [1]))).status).toBe(400);
   });
 });

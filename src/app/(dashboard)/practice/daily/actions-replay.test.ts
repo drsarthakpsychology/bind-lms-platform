@@ -79,6 +79,8 @@ import { CASES } from "@/lib/games/daily/cases";
 import { dailyPick } from "@/lib/games/daily/engine";
 import { addDays, istToday } from "@/lib/learn/engine";
 import { dailyMove, investigateList, type AnyAction } from "./actions";
+import { costOf, testBudget } from "@/lib/games/daily/workup/investigate";
+import { NO_MONEY } from "@/lib/games/daily/workup/refusal";
 
 const today = dailyPick(istToday(), CASES);
 const held = new Set(Array.from({ length: 14 }, (_, i) => dailyPick(addDays(istToday(), i + 1), CASES).id));
@@ -169,5 +171,28 @@ describe("investigate any case", () => {
     expect(res.workup?.investigation).toBeNull();
     expect(res.workup?.score.reasoning).toBeUndefined();
     expect(res.workup?.tests).toBeNull();
+  });
+
+  it("an over-budget test in an investigation says the money ran out, not that the picks are used", async () => {
+    // A case with a rupee budget and a test that alone costs more than it.
+    const pick = CASES.filter((x) => x.id !== today.id && !held.has(x.id) && x.workup && !x.workup.noBudget)
+      .map((x) => ({ x, t: x.workup!.tests.find((t) => costOf(t).rs > testBudget(x.workup!)) }))
+      .find((y) => y.t);
+    expect(pick).toBeTruthy();
+    if (!pick) return;
+    const moves: AnyAction[] = [
+      { t: "w", k: "next", inv: true },
+      { t: "w", k: "next" },
+      { t: "w", k: "ddx-snap", at: "h", ids: pick.x.workup!.ddx.pool.slice(0, 3), c: [6, 3, 1] },
+      { t: "w", k: "exam", id: "mood" },
+      { t: "w", k: "mse", ids: [] },
+      { t: "w", k: "ddx-snap", at: "m", ids: pick.x.workup!.ddx.pool.slice(0, 3), c: [6, 3, 1] },
+      { t: "w", k: "risk", lv: "low", i: 0 },
+    ];
+    const at4 = await play(pick.x.id, moves);
+    if (!at4.ok) throw new Error(at4.error);
+    expect(at4.workup?.stage).toBe(4);
+    const res = await dailyMove({ mode: "replay", caseId: pick.x.id, log: at4.log, action: { t: "w", k: "test", id: pick.t!.id }, format: "workup" });
+    expect(res).toEqual({ ok: false, error: NO_MONEY });
   });
 });
