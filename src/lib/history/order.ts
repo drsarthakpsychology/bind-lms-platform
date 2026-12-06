@@ -44,6 +44,14 @@ export const HISTORY_TOOLS = [
 ] as const;
 export type HistoryTool = (typeof HISTORY_TOOLS)[number];
 
+/**
+ * Tools whose rows only their own server actions may write (the browser may
+ * read them). Their rows unlock steps or hold a kept first try, so a student
+ * must not be able to write them from the browser (recordMyAnswers refuses).
+ */
+export const SERVER_MARKED: ReadonlySet<HistoryTool> = new Set<HistoryTool>(["testing"]);
+export const isServerMarked = (x: unknown): boolean => SERVER_MARKED.has(x as HistoryTool);
+
 export function isHistoryTool(x: unknown): x is HistoryTool {
   return typeof x === "string" && (HISTORY_TOOLS as readonly string[]).includes(x);
 }

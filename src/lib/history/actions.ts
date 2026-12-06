@@ -4,7 +4,7 @@
  * for one tool, and record answers. Both fail open (empty rows, `false`).
  */
 import { getSession } from "@/lib/auth/session";
-import { fromRows, isHistoryTool, toRows, type HistoryRow } from "./order";
+import { fromRows, isHistoryTool, isServerMarked, toRows, type HistoryRow } from "./order";
 import { loadHistory, recordHistory } from "./server";
 
 async function me(): Promise<string | null> {
@@ -30,8 +30,9 @@ export async function loadMyHistory(tool: string): Promise<{ owner: string | nul
   return { owner: ownerTag(id), ready: book.ready, rows: toRows(book.map) };
 }
 
-/** Record answers in one tool: [{ item, correct }]. */
+/** Record answers in one tool: [{ item, correct }]. Tools marked on the server (SERVER_MARKED) are refused. */
 export async function recordMyAnswers(tool: string, answers: { item: string; correct: boolean | null }[]): Promise<{ ok: boolean }> {
+  if (isServerMarked(tool)) return { ok: false };
   const id = await me();
   if (!id || !isHistoryTool(tool) || !Array.isArray(answers)) return { ok: false };
   // Same shape check as the browser copy (drops anything that isn't an id).
