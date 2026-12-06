@@ -28,4 +28,16 @@ begin
   end if;
 end $$;
 
+-- 3. Sessions already running when this is pasted keep working: without this they would stop taking
+--    scans until someone pressed Start. They count as started at their planned start (or now, if
+--    that is earlier), so lateness stays as it was. Only sessions open right now (30 minutes before
+--    the start to 60 minutes after the end, India time). Running it again changes nothing: it only
+--    touches sessions not started yet.
+update public.clinic_sessions
+   set tracking_started_at = least(now(), (date + start_time) at time zone 'Asia/Kolkata')
+ where tracking_started_at is null
+   and status = 'scheduled'
+   and now() >= ((date + start_time) at time zone 'Asia/Kolkata') - interval '30 minutes'
+   and now() <= ((date + end_time)   at time zone 'Asia/Kolkata') + interval '60 minutes';
+
 notify pgrst, 'reload schema';

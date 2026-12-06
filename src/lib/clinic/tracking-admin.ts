@@ -58,6 +58,7 @@ export async function setTracking(db: Db, sessionId: string, body: ClinicTrackin
   if (body.action === "start") {
     if (t.startedAt) {
       // A second press (another phone, a double tap): nothing moves. After a stop, Start means start check-in again.
+      if (t.stoppedAt && now > sessionTimes(s).closesAt) throw new ApiFail("conflict", "This session is over. Mark students by hand instead.");
       if (t.stoppedAt) wrote(await db.from("clinic_sessions").update({ tracking_stopped_at: null, tracking_stopped_by: null }).eq("id", sessionId), null);
       return liveAttendance(db, sessionId, now);
     }
@@ -209,7 +210,8 @@ export async function sessionAttendanceList(db: Db, cohort: string | null | unde
   const to = opts.to && isDate(opts.to) ? opts.to : addDays(today, 7);
   const { cohorts, cohortId } = await adminCohort(db, cohort);
   if (!cohortId) return { v: 1, cohorts, cohortId: null, from, to, sessions: [] };
-  if (to < from || daysBetween(from, to) > 400) throw new ApiFail("bad_request", "Pick a shorter date range.");
+  if (to < from) throw new ApiFail("bad_request", "The end date is before the start date.", { fields: ["to"] });
+  if (daysBetween(from, to) > 400) throw new ApiFail("bad_request", "Pick a shorter date range.");
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);
   const needle = (opts.q ?? "").trim().toLowerCase();

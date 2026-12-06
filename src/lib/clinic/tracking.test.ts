@@ -35,6 +35,14 @@ describe("tracking: the late rule (one place)", () => {
     expect(new Date(onTimeUntil(S, 10, startedAt)).toISOString()).toBe(iso("08:40"));
   });
 
+  it("an early Start: lateness still counts from the planned start (whichever is later)", () => {
+    const startedAt = iso("07:45");
+    expect(lateAt({ inAt: iso("07:56"), session: S, lateMinutes: 10, startedAt })).toBe(false);
+    expect(lateAt({ inAt: iso("08:10"), session: S, lateMinutes: 10, startedAt })).toBe(false);
+    expect(lateAt({ inAt: iso("08:11"), session: S, lateMinutes: 10, startedAt })).toBe(true);
+    expect(new Date(onTimeUntil(S, 10, startedAt)).toISOString()).toBe(iso("08:10"));
+  });
+
   it("the admin's on time always wins; no IN is never late", () => {
     expect(lateAt({ inAt: iso("09:30"), session: S, lateMinutes: 10, onTime: true })).toBe(false);
     expect(lateAt({ inAt: null, session: S, lateMinutes: 10 })).toBe(false);

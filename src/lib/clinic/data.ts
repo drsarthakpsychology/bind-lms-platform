@@ -10,7 +10,7 @@ import { quotaOf, toVisit, visitTally, countsAsLeave } from "./cases";
 import { approvedLeaveMap, balance, earlyLeaveMap } from "./leave";
 import { localDate } from "./time";
 import { batchOfKind, toSession } from "./timetable";
-import { trackingOf } from "./tracking";
+import { scanGate, trackingOf } from "./tracking";
 import {
   DEFAULT_OPD_SETTINGS,
   type AllowanceRow,
@@ -249,7 +249,8 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
       ...s,
       required,
       assigned: isAssigned,
-      open: isOpen(s, now, tracking),
+      // Open for THIS student: after Stop check-in, only someone already IN can still scan (OUT).
+      open: isOpen(s, now, tracking) && (scanGate(s, tracking, now).in || Boolean(att?.in_at)),
       my: {
         status: st.status,
         inAt: att?.in_at ?? null,

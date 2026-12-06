@@ -15,11 +15,12 @@ vi.mock("@/lib/app-api/push", () => ({ queuePush: () => undefined }));
 
 import { clearDeviceCache } from "@/lib/app-api/devices";
 import { showCode } from "@/lib/clinic/qr";
-import { NOT_STARTED_MESSAGE } from "@/lib/clinic/tracking";
+import { NOT_STARTED_MESSAGE, PRESS_START_MESSAGE } from "@/lib/clinic/tracking";
 import { POST as identifyRoute } from "../scan/identify/route";
 import { POST as confirmRoute } from "../scan/confirm/route";
 import { POST as legacyScan } from "../scan/route";
 import { GET as myAttendance } from "../attendance/route";
+import { GET as todayRoute } from "../today/route";
 import { POST as trackingRoute } from "./sessions/[id]/tracking/route";
 import { POST as bulkRoute } from "./sessions/[id]/attendance/bulk/route";
 import { POST as onTimeRoute } from "./sessions/[id]/attendance/on-time/route";
@@ -122,7 +123,10 @@ describe("Start tracking", () => {
     const old = await post(legacyScan, "/clinic/scan", T.student, { token: qr(CLASS), direction: "in" });
     expect(old.status).toBe(409);
     expect(old.error!.message).toBe(NOT_STARTED_MESSAGE);
-    expect((await get(codeRoute, `/clinic/admin/sessions/${CLASS}/code`, T.admin, CLASS)).status).toBe(409);
+    const code = await get(codeRoute, `/clinic/admin/sessions/${CLASS}/code`, T.admin, CLASS);
+    expect(code.status).toBe(409);
+    expect(code.error!.message).toBe(PRESS_START_MESSAGE);
+    expect(code.error!.details!.reason).toBe("not_started");
     expect(G.db.tables.clinic_attendance).toHaveLength(0);
     const l = await live();
     expect(l.data.tracking).toMatchObject({ ready: true, state: "not_started", canStart: true, line: "Not started" });
@@ -179,8 +183,33 @@ describe("Start tracking", () => {
     const out = await post(identifyRoute, "/clinic/scan/identify", T.student, { token: qr(CLASS) });
     expect(out.data.out).toMatchObject({ allowed: true });
     expect((await post(confirmRoute, "/clinic/scan/confirm", T.student, { ticket: out.data.ticket, direction: "out", attemptId: "attempt-stud-out" })).status).toBe(200);
+    // Students: someone not in yet sees nothing to scan; someone in can still scan out.
+    const open = async (t: string) => (await get(todayRoute, "/clinic/today", t)).data.sessions.find((x: { id: string }) => x.id === CLASS).open;
+    expect(await open(T.peer)).toBe(false);
+    expect(await open(T.student)).toBe(true);
     expect((await track("resume")).data.tracking.state).toBe("tracking");
+    expect(await open(T.peer)).toBe(true);
     expect((await scanIn(T.peer)).status).toBe(200);
+  });
+
+  it("an early Start never makes anyone late before the planned start", async () => {
+    at(ist("07:45"));
+    await track("start");
+    at(ist("07:56"));
+    expect((await scanIn(T.student)).data.late).toBe(false);
+    at(ist("08:12"));
+    expect((await scanIn(T.peer)).data.late).toBe(true);
+  });
+
+  it("Start again after Stop is refused once the session is over", async () => {
+    at(ist("08:30"));
+    await track("start");
+    await track("stop");
+    at(ist("11:30"));
+    const r = await track("start");
+    expect(r.status).toBe(409);
+    expect(r.error!.message).toBe("This session is over. Mark students by hand instead.");
+    expect((await track("resume")).status).toBe(409);
   });
 });
 
@@ -260,6 +289,9 @@ describe("attendance by session", () => {
     expect(r.data.sessions.find((s: { id: string }) => s.id === CLASS).counts).toMatchObject({ expected: 3 });
     const q = await get(listRoute, "/clinic/admin/attendance/sessions?q=seminar", T.admin);
     expect(q.data.sessions.map((s: { id: string }) => s.id)).toEqual([YESTERDAY]);
+    const back = await get(listRoute, "/clinic/admin/attendance/sessions?from=2026-11-16&to=2026-11-10", T.admin);
+    expect(back.status).toBe(400);
+    expect(back.error!.message).toBe("The end date is before the start date.");
     const k = await get(listRoute, "/clinic/admin/attendance/sessions?kind=online_class&from=2026-11-15&to=2026-11-15", T.admin);
     expect(k.data.sessions.map((s: { id: string }) => s.id)).toEqual([YESTERDAY]);
     const ov = await get(overviewRoute, "/clinic/admin/overview", T.admin);

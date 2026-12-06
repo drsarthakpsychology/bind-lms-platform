@@ -11,8 +11,8 @@ import { instant, localDate, localTime } from "./time";
  *   from the planned start. Nothing changes for anyone.
  *
  *   After it: no scans until the admin presses Start tracking. Late means IN
- *   more than the cohort's grace minutes after that press (or after the planned
- *   start when nobody pressed it, for marks made by hand). Stop tracking ends
+ *   more than the cohort's grace minutes after that press or the planned start,
+ *   whichever is later (the planned start when nobody pressed it). Stop tracking ends
  *   IN; OUT stays open until the usual close (60 minutes after the end).
  *   An admin's "count as on time" on a student's row always wins.
  *
@@ -24,6 +24,8 @@ export const OPEN_BEFORE_MIN = 30;
 export const CLOSE_AFTER_MIN = 60;
 
 export const NOT_STARTED_MESSAGE = "Attendance has not started yet. Wait for your teacher to start it.";
+/** The admin's Show code before Start (no word about the old 30 minute window). */
+export const PRESS_START_MESSAGE = "Attendance has not started yet. Press Start tracking first.";
 export const STOPPED_MESSAGE = "Check-in has ended for this session. Ask the admin to mark you.";
 
 type Times = { date: string; start: string; end: string };
@@ -69,10 +71,15 @@ export type OnTimeColumns = { on_time?: boolean | null; on_time_by?: string | nu
 
 /* ------------------------------------------------------------ lateness */
 
-/** The moment lateness counts from: the Start press, else the planned start. */
+/**
+ * The moment lateness counts from: whichever is later, the Start press or the
+ * planned start. A late Start moves it later; an early Start never makes
+ * anyone late before the planned start.
+ */
 export function lateBase(s: Pick<Times, "date" | "start">, startedAt?: string | null): number {
+  const planned = instant(s.date, s.start);
   const pressed = startedAt ? Date.parse(startedAt) : NaN;
-  return Number.isNaN(pressed) ? instant(s.date, s.start) : pressed;
+  return Number.isNaN(pressed) ? planned : Math.max(pressed, planned);
 }
 
 /** The last IN time that is still on time. */

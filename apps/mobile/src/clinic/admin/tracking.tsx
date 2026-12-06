@@ -3,7 +3,7 @@ import * as React from "react";
 import { Share, View } from "react-native";
 
 import { useAdminAction } from "@/admin/api";
-import { ActionBar, OptionRow, SmallButton, Status } from "@/admin/kit";
+import { ActionBar, ConfirmSheet, OptionRow, SmallButton, Status } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { Panel } from "@/admin/ui";
 import { Button, Field, Sheet, T, toast } from "@/ds";
@@ -145,16 +145,31 @@ export function PickedBar({ ids, d, onClear, onTime }: { ids: string[]; d: Admin
   const { run, busy } = useAdminAction();
   const once = useOnce();
   const ready = !!d.tracking?.ready;
-  const go = (action: BulkAction) => void once(() => run("clinic", () => adminClinicCalls.bulk(d.session.id, { userIds: ids, action }), { done: (x) => `Done for ${x.changed}${x.skipped ? `, ${x.skipped} left as they were` : ""}`, tag: action }));
+  const [sureClear, setSureClear] = React.useState(false);
+  const go = (action: BulkAction) => once(() => run("clinic", () => adminClinicCalls.bulk(d.session.id, { userIds: ids, action }), { done: (x) => `Done for ${x.changed}${x.skipped ? `, ${x.skipped} left as they were` : ""}`, tag: action }));
   if (!ids.length) return null;
+  const many = `${ids.length} ${ids.length === 1 ? "student" : "students"}`;
   return (
+    <>
+    <ConfirmSheet
+      open={sureClear}
+      onClose={() => setSureClear(false)}
+      title={`Clear ${many}?`}
+      body={`This removes the check-in and check-out of ${many}.`}
+      confirm={`Clear ${many}`}
+      danger
+      busy={busy === "clear"}
+      onConfirm={() => void go("clear").then(() => setSureClear(false))}
+      testID="picked-clear-sheet"
+    />
     <ActionBar count={ids.length} onClear={onClear} testID="picked-bar">
       <SmallButton label="Check in" onPress={() => onTime("in")} testID="picked-in" />
       <SmallButton label="Check out" onPress={() => onTime("out")} testID="picked-out" />
-      {ready ? <SmallButton label="On time" busy={busy === "on_time"} onPress={() => go("on_time")} testID="picked-ontime" /> : null}
-      {ready ? <SmallButton label="Use late rule" busy={busy === "late_rule"} onPress={() => go("late_rule")} testID="picked-late" /> : null}
-      <SmallButton label="Clear" danger busy={busy === "clear"} onPress={() => go("clear")} testID="picked-clear" />
+      {ready ? <SmallButton label="On time" busy={busy === "on_time"} onPress={() => void go("on_time")} testID="picked-ontime" /> : null}
+      {ready ? <SmallButton label="Use late rule" busy={busy === "late_rule"} onPress={() => void go("late_rule")} testID="picked-late" /> : null}
+      <SmallButton label="Clear" danger busy={busy === "clear"} onPress={() => setSureClear(true)} testID="picked-clear" />
     </ActionBar>
+    </>
   );
 }
 

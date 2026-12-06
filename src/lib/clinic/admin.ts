@@ -60,7 +60,7 @@ import { generatePlan, opdDays, seatsOn, visitsNeeded } from "./opd";
 import { newSecret, showCode as codeNow } from "./qr";
 import { addDays, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
 import { batchOfKind, bySchedule, expandTimetable, toSession, toSlot } from "./timetable";
-import { NOT_STARTED_MESSAGE, scanGate, trackingOf } from "./tracking";
+import { PRESS_START_MESSAGE, scanGate, trackingOf } from "./tracking";
 import { onTimeOf, trackingWire } from "./tracking-view";
 import type { AllowanceLogRow, AssignmentRow, AttendanceRow, LeaveRow, SecretRow, SessionRow, SlotRow } from "./types";
 
@@ -288,7 +288,7 @@ export async function showSessionCode(db: Db, sessionId: string, actor: string, 
   const s = toSession(row);
   if (s.status === "cancelled") throw new ApiFail("conflict", "This session was cancelled.");
   const tracking = trackingOf(row);
-  if (tracking.ready && scanGate(s, tracking, now).state === "not_started") throw new ApiFail("conflict", `${NOT_STARTED_MESSAGE.split(".")[0]}. Press Start tracking first.`);
+  if (tracking.ready && scanGate(s, tracking, now).state === "not_started") throw new ApiFail("conflict", PRESS_START_MESSAGE, { reason: "not_started" });
   if (!isOpen(s, now, tracking)) throw new ApiFail("conflict", tracking.ready ? "Marking for this session has closed." : `The code opens 30 minutes before the session and closes an hour after it ends.`);
   let secret = must(await db.from("clinic_session_secrets").select("*").eq("session_id", sessionId).maybeSingle(), null as SecretRow | null);
   if (!secret) {

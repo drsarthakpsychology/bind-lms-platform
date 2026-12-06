@@ -157,9 +157,11 @@ export function BulkBar({ d, sessionId, picked, api, onDone }: { d: ClinicLiveAt
   const { busy, press } = usePress();
   const [time, setTime] = React.useState("");
   const [onTime, setOnTime] = React.useState(false);
+  const [sureClear, setSureClear] = React.useState(false);
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
   const ready = Boolean(d.tracking?.ready);
   if (!picked.length) return null;
+  const many = `${picked.length} ${picked.length === 1 ? "student" : "students"}`;
   const go = (action: ClinicBulkMarkBody["action"]) =>
     press(action, async () => {
       setMsg(null);
@@ -168,6 +170,7 @@ export function BulkBar({ d, sessionId, picked, api, onDone }: { d: ClinicLiveAt
       const r = await api.bulk(sessionId, body).catch(() => FAIL);
       if (!r.ok) return setMsg({ ok: false, text: r.error });
       onDone(r.data.live);
+      setSureClear(false);
       setMsg({ ok: true, text: `Done for ${r.data.changed}.${r.data.skipped ? ` ${r.data.skipped} left as they were.` : ""}` });
     });
   const label = (key: string, idle: string) => (busy === key ? "Saving..." : idle);
@@ -201,10 +204,22 @@ export function BulkBar({ d, sessionId, picked, api, onDone }: { d: ClinicLiveAt
             </button>
           </>
         ) : null}
-        <button type="button" disabled={busy !== null} onClick={() => go("clear")} className={btn.danger}>
-          {label("clear", "Clear")}
-        </button>
+        {sureClear ? (
+          <>
+            <button type="button" disabled={busy !== null} onClick={() => go("clear")} className={btn.danger}>
+              {label("clear", `Yes, clear ${many}`)}
+            </button>
+            <button type="button" disabled={busy !== null} onClick={() => setSureClear(false)} className={btn.ghost}>
+              Keep
+            </button>
+          </>
+        ) : (
+          <button type="button" disabled={busy !== null} onClick={() => setSureClear(true)} className={btn.danger}>
+            Clear
+          </button>
+        )}
       </div>
+      {sureClear ? <p className="type-small text-status-alert-fg">This removes the check-in and check-out of {many}.</p> : null}
       {msg ? (
         <p role={msg.ok ? "status" : "alert"} className={cn("type-small", msg.ok ? "text-muted-foreground" : "text-status-alert-fg")}>
           {msg.text}
