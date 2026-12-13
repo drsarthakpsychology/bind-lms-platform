@@ -74,7 +74,14 @@ Without this the app works, but nobody gets notifications.
 5. Back in Firebase: the **gear** next to "Project Overview" > **Project settings** > **Service accounts** tab > **Generate new private key** > **Generate key**. A `.json` file downloads. Keep it private.
 6. In expo.dev, your project > **Credentials** (left menu) > **Add an Android app** (or the `+`) > Application identifier `com.vibhapsychology.app` > **Save**. Open it > **FCM V1 service account key** > **Add a service account key** > upload the `.json` file from step 5 > **Save**.
 
-## Part 4. Google Play Console (after your organisation account is approved)
+## Part 4. Google Play Console
+
+Choose one account path first (Google decides which rules apply from the kind of account):
+
+- **Organisation account.** Needs a D-U-N-S number for the business and a website. The business name and address are shown publicly on the store page. No closed test is needed: go from internal testing straight to production (step 4.4).
+- **Personal account.** Shows your legal name on the store page. Before production you must run a closed test: Test and release > Testing > Closed testing > add at least 12 testers by Gmail address > send them the join link. They must stay joined for 14 days in a row. Then open the Dashboard and press **Apply for production**, and carry on with step 4.4 item 5.
+
+Your business is listed as a sole proprietorship, so check first whether you can get a D-U-N-S number. If not, use the personal path and start asking 12 students for their Gmail addresses now.
 
 ### 4.1 A login for Google's reviewers (5 minutes)
 
@@ -116,7 +123,9 @@ Google checks the app before it goes live and needs a student login.
 4. Open the **Copy link** under Testers on your phone, accept, install from Play, and check it works.
 5. When happy: **Test and release** > **Production** > **Create new release** > **Add from library** > choose the same bundle > **Next** > **Save and publish**. Countries: pick **India** (add more any time).
 
-Organisation accounts do not need the "12 testers for 14 days" closed test that new personal accounts need, so you can go straight from internal testing to production.
+Organisation accounts do not need the "12 testers for 14 days" closed test. Personal accounts do: see the start of Part 4.
+
+Tell every tester who installed the test file (the `.apk` from GitHub) to uninstall it before installing the app from Google Play. Play cannot install over it.
 
 ### 4.5 After Play accepts it (Claude)
 
