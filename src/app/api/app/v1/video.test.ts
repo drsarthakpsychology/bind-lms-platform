@@ -93,6 +93,14 @@ describe("POST /lectures/:id/stream", () => {
     expect((await read(await stream(appReq(`/lectures/${L}/stream`, { body: {} }), params({ lessonId: L })))).status).toBe(404);
   });
 
+  it("ignores bindHeader: false: the address is always bound to this phone (SEC-2)", async () => {
+    const r = await read(await stream(appReq(`/lectures/${L}/stream`, { body: { bindHeader: false } }), params({ lessonId: L })));
+    expect(r.status).toBe(200);
+    expect(r.data.headers).toEqual({ "X-App-Device-Id": DEVICE });
+    const token = decodeURIComponent(new URL(r.data.url).searchParams.get("st")!);
+    expect(verifyAppStreamToken(token)).toMatchObject({ bh: true });
+  });
+
   it("uses the website's video limit per student", async () => {
     G.limited.add(`media:${STUDENT_ID}`);
     expect((await read(await stream(appReq(`/lectures/${L}/stream`, { body: {} }), params({ lessonId: L })))).status).toBe(429);
@@ -130,11 +138,21 @@ describe("the stream proxy with an app token", () => {
     expect(res.status).toBe(401);
     res = await proxy(proxyReq(`/api/media/stream/${L}?st=${encodeURIComponent(appToken())}`), rest());
     expect(res.status).toBe(401);
-    // Not bound to the header: still refused once another phone is the active one.
+    // A replaced phone is refused even with its own header.
     G.db.tables.app_devices[0].active = false;
     G.db.tables.app_devices.push({ id: "d3", user_id: STUDENT_ID, device_id: OTHER_DEVICE, name: "New", platform: "android", push_token: null, active: true, activated_at: "2026-11-10T00:00:00.000Z", last_seen_at: null });
-    res = await proxy(proxyReq(`/api/media/stream/${L}?st=${encodeURIComponent(appToken(false))}`), rest());
+    res = await proxy(proxyReq(`/api/media/stream/${L}?st=${encodeURIComponent(appToken())}`, { "x-app-device-id": DEVICE }), rest());
     expect(res.status).toBe(401);
+  });
+
+  it("an old token minted without the header rule still needs the phone header (SEC-2)", async () => {
+    h.text.mockResolvedValue("#EXTM3U\n");
+    let res = await proxy(proxyReq(`/api/media/stream/${L}?st=${encodeURIComponent(appToken(false))}`), rest());
+    expect(res.status).toBe(401);
+    res = await proxy(proxyReq(`/api/media/stream/${L}/__key__?st=${encodeURIComponent(appToken(false))}`), rest("__key__"));
+    expect(res.status).toBe(401);
+    res = await proxy(proxyReq(`/api/media/stream/${L}?st=${encodeURIComponent(appToken(false))}`, { "x-app-device-id": DEVICE }), rest());
+    expect(res.status).toBe(200);
   });
 
   it("stops a paused account", async () => {

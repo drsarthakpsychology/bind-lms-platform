@@ -1,5 +1,19 @@
 import * as Sentry from "@sentry/nextjs";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+
+/**
+ * True when the request carries `Authorization: Bearer $CRON_SECRET`.
+ * Fails closed with no secret set. Compared in constant time (both sides
+ * hashed to the same length first), so the answer time says nothing about
+ * how much of a guess was right.
+ */
+export function cronAuthorized(authorization: string | null, secret: string | undefined = process.env.CRON_SECRET): boolean {
+  if (!secret) return false;
+  const want = createHash("sha256").update(`Bearer ${secret}`).digest();
+  const got = createHash("sha256").update(authorization ?? "").digest();
+  return timingSafeEqual(want, got);
+}
 
 /**
  * How every scheduled job answers. Any error inside the job makes it answer

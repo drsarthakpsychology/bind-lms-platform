@@ -4,7 +4,15 @@ import { revalidatePath } from "next/cache";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { requireAdmin, requireSuperAdmin } from "@/lib/auth/guards";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { signR2UploadUrl, headR2Object } from "@/lib/media/r2";
+import {
+  signR2UploadUrl,
+  headR2Object,
+  createR2MultipartUpload,
+  signR2UploadPartUrl,
+  listR2UploadedParts,
+  completeR2MultipartUpload,
+  abortR2MultipartUpload,
+} from "@/lib/media/r2";
 import { policyVersion } from "@/lib/legal-constants";
 import { loadCourseCohorts } from "@/lib/cohorts/admin-data";
 import { resolveRecordingShare, type RecordingShare } from "@/lib/cohorts/rules";
@@ -12,6 +20,54 @@ import { resolveRecordingShare, type RecordingShare } from "@/lib/cohorts/rules"
 export type SignedUploadResult =
   | { ok: true; url: string; key: string }
   | { ok: false; error: string };
+
+/** Upload messages the owner sees: plain words, no storage names, no codes. */
+const UPLOAD_ERRORS = {
+  notSetUp: "Video storage is not set up on this site yet. Tell your developer.",
+  prepare: "Could not start the upload. Check your internet and press Try again.",
+  notArrived: "The video did not finish uploading. Choose the file again.",
+  notSaved: "The video uploaded, but it could not be saved to the lesson. Press Try again.",
+  partsMissing: "Some of the video is still missing. Press Try again to carry on.",
+  finish: "The video uploaded, but it could not be put together. Press Try again.",
+  link: "Could not get the next part ready. Check your internet and press Try again.",
+} as const;
+
+/** How a new upload will travel: one request, or in parts that can resume. */
+export type StartUploadResult =
+  | { ok: true; mode: "single"; url: string; key: string }
+  | { ok: true; mode: "parts"; key: string; uploadId: string; partSize: number; partCount: number }
+  | { ok: false; error: string };
+
+const MIB = 1024 * 1024;
+/** Files from this size go in parts, so a dropped connection loses one part at most. */
+const PARTS_FROM_BYTES = 32 * MIB;
+const MIN_PART_BYTES = 16 * MIB;
+/** Storage allows 10,000 parts; stay well under it. */
+const MAX_PARTS = 9000;
+/** Part links are signed in small batches, just before use, and expire fast. */
+const MAX_SIGN_BATCH = 12;
+const PART_LINK_SECONDS = 600;
+const VIDEO_TYPES = new Set(["video/mp4", "video/quicktime", "video/webm", "video/x-matroska"]);
+
+function planParts(size: number): { partSize: number; partCount: number } {
+  const partSize = Math.max(MIN_PART_BYTES, Math.ceil(size / MAX_PARTS / MIB) * MIB);
+  return { partSize, partCount: Math.ceil(size / partSize) };
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A fresh upload key in this course's folder, or null for a bad course id. */
+function sourceKey(courseId: string, fileName: string): string | null {
+  if (!UUID_RE.test(courseId)) return null;
+  let safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-120);
+  if (!safeName || safeName === "." || safeName === "..") safeName = "video";
+  return `lessons/${courseId}/source/${crypto.randomUUID()}-${safeName}`;
+}
+
+/** An upload id as storage hands it out: printable, bounded. */
+function isUploadId(id: unknown): id is string {
+  return typeof id === "string" && id.length > 0 && id.length <= 1024 && /^[\x21-\x7e]+$/.test(id);
+}
 
 /** Enroll one student (by user id) in a course. Idempotent. */
 export async function enrollStudent(
@@ -138,21 +194,166 @@ export async function prepareVideoUpload(
   // the Supabase Free-plan global 50MB file cap made large source uploads fail.
   // R2 has no such per-file cap, and R2 is the canonical video store anyway.
   const bucket = process.env.R2_BUCKET_NAME;
-  if (!bucket) return { ok: false, error: "R2 bucket isn't configured on this deployment." };
+  if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
 
-  const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const key = `lessons/${courseId}/source/${crypto.randomUUID()}-${safeName}`;
+  const key = sourceKey(courseId, fileName);
+  if (!key) return { ok: false, error: UPLOAD_ERRORS.prepare };
 
   try {
     const url = await signR2UploadUrl(bucket, key);
     return { ok: true, url, key };
-  } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Could not prepare the upload." };
+  } catch {
+    return { ok: false, error: UPLOAD_ERRORS.prepare };
   }
 }
 
-/** `notice` says who can see the new lecture ("Uploaded for Cohort 2 only."). */
-export type CreateLessonState = { error: string | null; notice?: string | null };
+/**
+ * Start a lecture upload. Small files get one short-lived link (as before);
+ * large files start an upload in parts, so a dropped connection carries on
+ * from the last finished part instead of from zero. Links for the parts are
+ * signed later, a few at a time, by `signVideoUploadParts`.
+ */
+export async function startVideoUpload(
+  courseId: string,
+  fileName: string,
+  fileSize: number,
+  contentType: string,
+): Promise<StartUploadResult> {
+  if (!(await requireSuperAdmin())) return { ok: false, error: "Not authorized." };
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
+  if (!Number.isFinite(fileSize) || fileSize <= 0) return { ok: false, error: UPLOAD_ERRORS.prepare };
+
+  const key = sourceKey(courseId, String(fileName ?? ""));
+  if (!key) return { ok: false, error: UPLOAD_ERRORS.prepare };
+  try {
+    if (fileSize < PARTS_FROM_BYTES) {
+      return { ok: true, mode: "single", url: await signR2UploadUrl(bucket, key), key };
+    }
+    const type = VIDEO_TYPES.has(contentType) ? contentType : undefined;
+    const uploadId = await createR2MultipartUpload(bucket, key, type);
+    return { ok: true, mode: "parts", key, uploadId, ...planParts(fileSize) };
+  } catch {
+    return { ok: false, error: UPLOAD_ERRORS.prepare };
+  }
+}
+
+/** Sign short-lived links for a few parts of an upload this course started. */
+export async function signVideoUploadParts(
+  courseId: string,
+  key: string,
+  uploadId: string,
+  partNumbers: number[],
+): Promise<{ ok: true; urls: Record<number, string> } | { ok: false; error: string }> {
+  if (!(await requireSuperAdmin())) return { ok: false, error: "Not authorized." };
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
+  const nums = Array.isArray(partNumbers) ? Array.from(new Set(partNumbers)) : [];
+  if (
+    !isSourceKeyFor(courseId, key) ||
+    !isUploadId(uploadId) ||
+    nums.length === 0 ||
+    nums.length > MAX_SIGN_BATCH ||
+    !nums.every((n) => Number.isInteger(n) && n >= 1 && n <= 10000)
+  ) {
+    return { ok: false, error: UPLOAD_ERRORS.link };
+  }
+  try {
+    const urls: Record<number, string> = {};
+    for (const n of nums) urls[n] = await signR2UploadPartUrl(bucket, key, uploadId, n, PART_LINK_SECONDS);
+    return { ok: true, urls };
+  } catch {
+    return { ok: false, error: UPLOAD_ERRORS.link };
+  }
+}
+
+/** Which parts are already stored, so a retry carries on where it stopped. */
+export async function listVideoUploadParts(
+  courseId: string,
+  key: string,
+  uploadId: string,
+): Promise<{ ok: true; parts: number[] } | { ok: false; error: string }> {
+  if (!(await requireSuperAdmin())) return { ok: false, error: "Not authorized." };
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
+  if (!isSourceKeyFor(courseId, key) || !isUploadId(uploadId)) return { ok: false, error: UPLOAD_ERRORS.link };
+  try {
+    const parts = await listR2UploadedParts(bucket, key, uploadId);
+    return { ok: true, parts: parts.map((p) => p.partNumber) };
+  } catch {
+    return { ok: false, error: UPLOAD_ERRORS.link };
+  }
+}
+
+/** Join every part into the final file, once all of them are stored. */
+export async function finishVideoUpload(
+  courseId: string,
+  key: string,
+  uploadId: string,
+  partCount: number,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!(await requireSuperAdmin())) return { ok: false, error: "Not authorized." };
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
+  if (!isSourceKeyFor(courseId, key) || !isUploadId(uploadId) || !Number.isInteger(partCount) || partCount < 1 || partCount > 10000) {
+    return { ok: false, error: UPLOAD_ERRORS.finish };
+  }
+  try {
+    const stored = await listR2UploadedParts(bucket, key, uploadId);
+    const byNumber = new Map(stored.map((p) => [p.partNumber, p]));
+    const parts = [];
+    for (let n = 1; n <= partCount; n++) {
+      const p = byNumber.get(n);
+      if (!p) return { ok: false, error: UPLOAD_ERRORS.partsMissing };
+      parts.push({ partNumber: n, etag: p.etag });
+    }
+    await completeR2MultipartUpload(bucket, key, uploadId, parts);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: UPLOAD_ERRORS.finish };
+  }
+}
+
+/**
+ * Is the finished file in storage? Used when a retry cannot list the stored
+ * parts: either the join already worked (reply lost) or the unfinished upload
+ * is gone and the client should start the same file afresh.
+ */
+export async function videoUploadArrived(
+  courseId: string,
+  key: string,
+): Promise<{ ok: true; exists: boolean } | { ok: false; error: string }> {
+  if (!(await requireSuperAdmin())) return { ok: false, error: "Not authorized." };
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
+  if (!isSourceKeyFor(courseId, key)) return { ok: false, error: UPLOAD_ERRORS.link };
+  return { ok: true, exists: (await headR2Object(bucket, key)) !== null };
+}
+
+/** Abandon an upload in parts (Cancel, or a new file picked). Best effort. */
+export async function cancelVideoUpload(courseId: string, key: string, uploadId: string): Promise<{ ok: boolean }> {
+  if (!(await requireSuperAdmin())) return { ok: false };
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket || !isSourceKeyFor(courseId, key) || !isUploadId(uploadId)) return { ok: false };
+  try {
+    await abortR2MultipartUpload(bucket, key, uploadId);
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/**
+ * `notice` says who can see the new lecture ("Uploaded for Cohort 2 only.").
+ * `lessonId` and `lessonStatus` let the form say plainly whether students can
+ * watch it now, and offer one tap to unlock it.
+ */
+export type CreateLessonState = {
+  error: string | null;
+  notice?: string | null;
+  lessonId?: string | null;
+  lessonStatus?: "hidden" | "live" | "unlocked" | null;
+};
 
 export async function createLessonWithVideo(
   courseId: string,
@@ -197,9 +398,10 @@ export async function createLessonWithVideo(
   // path, and never create a row that points at nothing. The source now lives
   // in R2 (pre-signed PUT), so we HEAD the R2 object.
   const bucket = process.env.R2_BUCKET_NAME ?? "";
-  const size = await headR2Object(bucket, videoPath);
+  if (!bucket) return { error: UPLOAD_ERRORS.notSetUp };
+  const size = isSourceKeyFor(courseId, videoPath) ? await headR2Object(bucket, videoPath) : null;
   if (size === null) {
-    return { error: "Upload didn't reach R2. Re-upload the video." };
+    return { error: UPLOAD_ERRORS.notArrived };
   }
 
   const supabase = await createClient();
@@ -270,7 +472,26 @@ export async function createLessonWithVideo(
 
   revalidatePath(`/admin/courses/${courseId}`);
   for (const id of share.cohortIds) revalidatePath(`/admin/cohorts/${id}`);
-  return { error: null, notice: share.notice };
+  return { error: null, notice: share.notice, lessonId: lesson.id, lessonStatus: await readLessonStatus(lesson.id) };
+}
+
+/**
+ * What students see for a lesson right now. The insert sets no status, so the
+ * database default decides; read it back instead of guessing. A missing value
+ * means unlocked (the lesson list treats it the same way); an unreadable one
+ * is reported as unknown (null) so the form never claims something false.
+ */
+async function readLessonStatus(lessonId: string): Promise<"hidden" | "live" | "unlocked" | null> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("lessons").select("status").eq("id", lessonId).maybeSingle();
+    if (error || !data) return null;
+    const status = (data as { status?: unknown }).status;
+    if (status === "hidden" || status === "live" || status === "unlocked") return status;
+    return status == null ? "unlocked" : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function attachVideoToLesson(
@@ -282,17 +503,15 @@ export async function attachVideoToLesson(
 
   // Verify the bytes actually landed (the source now lives in R2) before
   // marking the lesson playable.
+  // A missing object changes nothing on the lesson: the old video (if any)
+  // is still in place and still plays, so its status must stay as it was.
+  // Marking it "failed" here used to show a broken lesson that still worked.
   const bucket = process.env.R2_BUCKET_NAME ?? "";
+  if (!bucket) return { error: UPLOAD_ERRORS.notSetUp };
+  if (!isSourceKeyFor(courseId, path)) return { error: UPLOAD_ERRORS.notArrived };
   const size = await headR2Object(bucket, path);
+  if (size === null) return { error: UPLOAD_ERRORS.notArrived };
   const supabase = await createClient();
-  if (size === null) {
-    await supabase
-      .from("lessons")
-      .update({ video_status: "failed" })
-      .eq("id", lessonId);
-    revalidatePath(`/admin/courses/${courseId}`);
-    return { error: "Upload didn't reach R2. Re-upload the video." };
-  }
 
   const { error } = await supabase
     .from("lessons")
@@ -304,7 +523,7 @@ export async function attachVideoToLesson(
     })
     .eq("id", lessonId);
 
-  if (error) return { error: "Upload succeeded, but saving the video path failed." };
+  if (error) return { error: UPLOAD_ERRORS.notSaved };
 
   // Record the source object on media_assets (R2 legacy single-file) so the
   // stream proxy resolves it correctly; publish-lecture promotes it to HLS.
@@ -318,6 +537,15 @@ export async function attachVideoToLesson(
 
   revalidatePath(`/admin/courses/${courseId}`);
   return { error: null };
+}
+
+/** Only a source key this course's upload step could have made. */
+function isSourceKeyFor(courseId: string, key: string): boolean {
+  if (typeof key !== "string" || !UUID_RE.test(courseId)) return false;
+  const prefix = `lessons/${courseId}/source/`;
+  if (!key.startsWith(prefix)) return false;
+  const name = key.slice(prefix.length);
+  return name !== "." && name !== ".." && /^[a-zA-Z0-9._-]+$/.test(name);
 }
 
 export async function deleteLesson(
