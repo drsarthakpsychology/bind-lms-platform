@@ -413,3 +413,17 @@ export function requestTitle(r: { kind: "leave" | "early" | "missed"; sessions: 
   if (r.kind === "missed") return "Missed OPD day";
   return r.sessions.length > 1 ? `Leave for ${r.sessions.length} sessions` : "Leave";
 }
+
+/**
+ * The times a student can pick to leave a session early: every half hour strictly inside its
+ * hours (every quarter hour for a session of an hour or less), as "HH:MM".
+ */
+export function earlyTimes(start: string, end: string): string[] {
+  const a = minutesOf(start);
+  const b = minutesOf(end);
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b - a < 30) return [];
+  const step = b - a <= 60 ? 15 : 30;
+  const out: string[] = [];
+  for (let m = Math.ceil((a + 1) / step) * step; m < b; m += step) out.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
+  return out;
+}
