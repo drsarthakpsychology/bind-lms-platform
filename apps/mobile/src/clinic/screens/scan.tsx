@@ -13,7 +13,7 @@ import { Swap } from "@/motion";
 import { AreaProvider, fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
 import { clinicCalls, clinicKeys } from "../api";
 import type { MarkResult, ScanStep } from "../contract";
-import { cleanCode, clockOf, dateLabel, hoursLine, isCode, isUnsent, newAttemptId, rangeLabel, scanBody, scanError, scanStateLine } from "../logic";
+import { cleanCode, clockOf, dateLabel, hoursLine, inIndia, isCode, isUnsent, newAttemptId, rangeLabel, scanBody, scanError, scanStateLine } from "../logic";
 import { CodeScanner } from "../scanner";
 import { ChoicePair, dirColors, FloodAction, HoldToMark, MarkFlood, type Dir } from "../ui";
 
@@ -30,12 +30,12 @@ type Phase =
 const WORD: Record<Dir, string> = { in: "IN", out: "OUT" };
 const TOO_LONG = { title: "That took too long", body: "Scan the code again." };
 
-const sessionWhen = (s: ScanStep["session"]) => [dateLabel(s.date), rangeLabel(s.start, s.end), s.place].filter(Boolean).join(", ");
+const sessionWhen = (s: ScanStep["session"]) => [dateLabel(s.date), inIndia(rangeLabel(s.start, s.end)), s.place].filter(Boolean).join(", ");
 
 /** The lines of a result, shared by the flood (a new mark) and the quiet result (already marked). */
 function doneLabel(r: MarkResult): string {
   const word = WORD[r.direction];
-  return `${r.already ? "Already marked" : "Marked"} ${word} at ${clockOf(r.at)}. ${r.session.title}.${r.already ? " Nothing was changed." : ""}${r.late && r.direction === "in" ? " Marked late." : ""}`;
+  return `${r.already ? "Already marked" : "Marked"} ${word} at ${inIndia(clockOf(r.at))}. ${r.session.title}.${r.already ? " Nothing was changed." : ""}${r.late && r.direction === "in" ? " Marked late." : ""}`;
 }
 
 function DoneLines({ r, color }: { r: MarkResult; color?: string }) {
@@ -45,7 +45,7 @@ function DoneLines({ r, color }: { r: MarkResult; color?: string }) {
   return (
     <>
       <T v="bodyStrong" center style={tint} testID="scan-done-title">
-        {r.already ? "Already marked" : "Marked"} {WORD[r.direction]} at {clockOf(r.at)}
+        {r.already ? "Already marked" : "Marked"} {WORD[r.direction]} at {inIndia(clockOf(r.at))}
       </T>
       <T v="small" center tone={color ? undefined : "muted"} style={soft}>
         {r.session.title}
@@ -145,7 +145,7 @@ export function ScanScreen() {
       try {
         const step = await clinicCalls.identify(body);
         setTyped("");
-        setPhase({ k: "choose", step, deadline: Date.now() + step.ticketMs, readAt: clockOf(new Date().toISOString()), direction: null, attemptId: "", sending: false });
+        setPhase({ k: "choose", step, deadline: Date.now() + step.ticketMs, readAt: inIndia(clockOf(new Date().toISOString())), direction: null, attemptId: "", sending: false });
       } catch (e) {
         refuse(scanError(e));
       } finally {

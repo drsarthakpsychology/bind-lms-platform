@@ -14,6 +14,86 @@ export function todayIST(now = Date.now()): string {
   return new Date(now + IST_MS).toISOString().slice(0, 10);
 }
 
+/* ------------------------------------------------- India time, one rule */
+/*
+ * The one date and time rule for the app: days and clock times are India's.
+ * "Today", "Yesterday", dates, clinic hours and scan times are all India time.
+ * On a phone that is not on India time, clock times carry the words
+ * "India time" (`inIndia`), and the session sheet also shows the student's own
+ * time (`localRange`). On a phone in India nothing extra is shown. The
+ * greeting alone follows the phone's clock: it is about the student's morning.
+ */
+
+export const INDIA_OFFSET_MIN = 330;
+export const INDIA_TIME = "India time";
+
+let offsetForTest: number | null = null;
+/** Tests only: pretend the phone is this many minutes ahead of UTC (null = the real phone). */
+export function setPhoneOffsetForTest(minutes: number | null): void {
+  offsetForTest = minutes;
+}
+
+/** Minutes the phone's clock is ahead of UTC at that moment (India: 330, Dubai: 240, New York: -300). */
+export function phoneOffset(at = Date.now()): number {
+  if (offsetForTest !== null) return offsetForTest;
+  const o = -new Date(at).getTimezoneOffset();
+  return Number.isFinite(o) ? o : INDIA_OFFSET_MIN;
+}
+
+/** Is the phone set to a time other than India's? */
+export const phoneAbroad = (at = Date.now()): boolean => phoneOffset(at) !== INDIA_OFFSET_MIN;
+
+/** A clock time with "India time" after it on a phone abroad; unchanged in India. */
+export function inIndia(text: string, at = Date.now()): string {
+  return text && phoneAbroad(at) ? `${text} ${INDIA_TIME}` : text;
+}
+
+/** An India date and time as the phone's own "YYYY-MM-DD" and "HH:MM". */
+function toPhone(date: string, time: string): { date: string; time: string } | null {
+  const x = /^(\d{1,2}):(\d{2})/.exec(time ?? "");
+  const t = Date.parse(`${date}T00:00:00Z`);
+  if (!x || !Number.isFinite(t)) return null;
+  const utc = t + (Number(x[1]) * 60 + Number(x[2])) * 60_000 - IST_MS;
+  const d = new Date(utc + phoneOffset(utc) * 60_000).toISOString();
+  return { date: d.slice(0, 10), time: d.slice(11, 16) };
+}
+
+/**
+ * A session's hours in the student's own time, for a phone abroad: "11:30 pm to 2:30 am",
+ * with the phone's day first when it is not the India day ("Sun 15 Dec, 6:30 to 9:30 am").
+ * Null on a phone in India, or when the times cannot be read.
+ */
+export function localRange(date: string, start: string, end: string): string | null {
+  const a = toPhone(date, start);
+  const b = toPhone(date, end);
+  if (!a || !b || !phoneAbroad(Date.parse(`${date}T12:00:00Z`))) return null;
+  const range = rangeLabel(a.time, b.time);
+  return a.date === date ? range : `${dateLabel(a.date)}, ${range}`;
+}
+
+/** "16 November 2026" for a "YYYY-MM-DD" day. */
+export function longDate(day: string): string {
+  const [y, m, d] = day.split("-").map(Number);
+  return y && m && d ? `${d} ${MONTHS[m - 1] ?? ""} ${y}` : day;
+}
+
+/** "12 Nov" for a "YYYY-MM-DD" day. */
+export function shortDate(day: string): string {
+  const [, m, d] = day.split("-").map(Number);
+  return m && d ? `${d} ${(MONTHS[m - 1] ?? "").slice(0, 3)}` : day;
+}
+
+/** The India day an ISO moment falls on, "YYYY-MM-DD", or "" when it cannot be read. */
+export function indiaDayOf(iso: string | null | undefined): string {
+  const t = iso ? Date.parse(iso) : NaN;
+  return Number.isFinite(t) ? todayIST(t) : "";
+}
+
+/** Whole India days from `day` to `today` (0 = same day, 1 = yesterday). */
+export function daysBetween(day: string, today: string): number {
+  return Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`)) / 86400_000);
+}
+
 /** A date moved by whole days ("2026-11-16" + 1 = "2026-11-17"). */
 export function addDays(date: string, days: number): string {
   const t = Date.parse(`${date}T00:00:00Z`);
@@ -95,9 +175,10 @@ export function rangeLabel(start: string, end: string): string {
 
 export const BATCH_NAME: Record<Batch, string> = { morning: "Morning", evening: "Evening" };
 
-/** "Today is your OPD day, evening 5 to 8". */
+/** "Today is your OPD day, evening 5 to 8" (on a phone abroad, "evening 5 to 8 pm India time"). */
 export function opdLine(opd: { batch: Batch; start: string; end: string }): string {
-  return `Today is your OPD day, ${opd.batch} ${rangeLabel(opd.start, opd.end).replace(/ (am|pm)$/, "")}`;
+  const hours = rangeLabel(opd.start, opd.end);
+  return `Today is your OPD day, ${opd.batch} ${phoneAbroad() ? inIndia(hours) : hours.replace(/ (am|pm)$/, "")}`;
 }
 
 export const KIND_NAME: Record<SessionKind, string> = {
@@ -116,10 +197,11 @@ export function sessionTitle(s: Pick<ClinicSession, "title" | "kind">): string {
   return s.title?.trim() || KIND_NAME[s.kind] || "Session";
 }
 
-/** One line under a session's title: time and place, or "Online". */
+/** One line under a session's title: time and place, or "Online". "India time" on a phone abroad. */
 export function sessionMeta(s: Pick<ClinicSession, "start" | "end" | "place" | "link" | "kind">): string {
   const where = s.place || (s.link || s.kind === "online_class" ? "Online" : "");
-  return where ? `${rangeLabel(s.start, s.end)} · ${where}` : rangeLabel(s.start, s.end);
+  const when = inIndia(rangeLabel(s.start, s.end));
+  return where ? `${when} · ${where}` : when;
 }
 
 /** A clock time from an ISO moment, in India time ("5:04 pm"). */
@@ -232,8 +314,8 @@ export function scanError(e: unknown): { title: string; body: string } {
 /** Where I stand in the session, in one line. */
 export function scanStateLine(s: { state: "none" | "in" | "out"; inAt: string | null; outAt: string | null }): string {
   if (s.state === "none") return "You have not marked IN yet.";
-  if (s.state === "in") return `You are IN since ${clockOf(s.inAt ?? "")}.`;
-  return `You marked IN at ${clockOf(s.inAt ?? "")} and OUT at ${clockOf(s.outAt ?? "")}. Nothing more to do.`;
+  if (s.state === "in") return `You are IN since ${inIndia(clockOf(s.inAt ?? ""))}.`;
+  return `You marked IN at ${clockOf(s.inAt ?? "")} and OUT at ${inIndia(clockOf(s.outAt ?? ""))}. Nothing more to do.`;
 }
 
 /** A new id for one Confirm press (sent again unchanged on Try again). */

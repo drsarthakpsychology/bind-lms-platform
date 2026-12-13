@@ -379,7 +379,7 @@ export function PractiseHub() {
   const solved = daily?.trailing === "Done today";
   const resume = s?.resume ? hrefFor(s.resume.target) : null;
   const field = !s ? null : daily ? (
-    <FieldCard live={!solved} title={solved ? "Today's patient is solved" : "Today's patient"} meta={solved ? "A new one comes at midnight." : "Name the diagnosis in as few clues as you can."} action={{ label: solved ? "Practice case" : "Open", onPress: () => pushOnce(solved ? "/case/daily?mode=practice" : "/case/daily"), testID: "hub-daily" }} />
+    <FieldCard live={!solved} title={solved ? "Today's patient is solved" : "Today's patient"} meta={solved ? "A new one comes at midnight, India time." : "Name the diagnosis in as few clues as you can."} action={{ label: solved ? "Practice case" : "Open", onPress: () => pushOnce(solved ? "/case/daily?mode=practice" : "/case/daily"), testID: "hub-daily" }} />
   ) : s.resume && resume ? (
     <FieldCard title={s.resume.title} meta="Pick up where you left off." action={{ label: "Carry on", onPress: () => pushOnce(resume), testID: "hub-carry-on" }} />
   ) : null;
