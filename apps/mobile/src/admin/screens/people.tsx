@@ -133,7 +133,6 @@ function PersonLine({ p, onPress }: { p: PersonRow; onPress: () => void }) {
 type Picked = { picked: Set<string>; setPicked: React.Dispatch<React.SetStateAction<Set<string>>>; sheet: "email" | "whatsapp" | null; setSheet: (s: "email" | "whatsapp" | null) => void };
 
 function Pipeline({ initialView, picked, setPicked, sheet, setSheet }: { initialView: PeopleView } & Picked) {
-  const c = useTheme();
   const { canWrite } = useAdminRole();
   const { run, busy } = useAdminAction();
   const [view, setView] = React.useState<PeopleView>(initialView);
