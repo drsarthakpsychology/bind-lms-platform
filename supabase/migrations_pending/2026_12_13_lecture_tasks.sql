@@ -5,6 +5,12 @@
 -- after their own checks); this file adds the new columns and makes the
 -- database's own rules match the server's.
 --
+-- Run first (already live on 13 Dec): 2026_11_cohorts.sql (cohort tables),
+-- profiles_access_scope.sql (profiles.scope), 2026_11_rbac.sql (is_admin,
+-- is_super_admin), 2026_11_14_security.sql (the protect_submission_grading
+-- trigger this file updates). Any order after those; this file does not
+-- need the enrolment backfill.
+--
 -- What it does, in order:
 --   1. New task settings on assignments (must do, objectives, prompts,
 --      guidelines, word limits, rubric, max marks, resubmission rule).
@@ -149,6 +155,7 @@ grant execute on function public.can_open_course(uuid) to authenticated, service
 -- 5. Read rules for tasks and handouts
 -- -----------------------------------------------------------------------------
 drop policy if exists "assignments_select_published_and_enrolled" on public.assignments;
+drop policy if exists "assignments_select_via_lesson" on public.assignments;
 drop policy if exists "assignments_select_published_and_allowed" on public.assignments;
 create policy "assignments_select_published_and_allowed" on public.assignments
   for select using (
@@ -158,7 +165,7 @@ create policy "assignments_select_published_and_allowed" on public.assignments
       and exists (
         select 1 from public.lessons l
         join public.courses c on c.id = l.course_id
-        where l.id = assignments.lesson_id and c.is_published = true and coalesce(l.status, '') <> 'hidden'
+        where l.id = assignments.lesson_id and c.is_published = true and coalesce(l.status, '') not in ('hidden', 'live')
       )
       and public.can_open_lesson(assignments.lesson_id)
     )
@@ -181,20 +188,23 @@ create policy "materials_select_published_and_allowed" on public.materials
 -- -----------------------------------------------------------------------------
 -- 6. Hand-in rules
 -- -----------------------------------------------------------------------------
--- Insert: own row, a published task of a published course, and a lecture
--- this person may watch (no hand-ins to another cohort's lecture).
+-- Insert: own row, waiting for review, a published task of a published
+-- course, and an open lecture this person may watch (no hand-ins to another
+-- cohort's lecture, none marked accepted by the student).
+drop policy if exists "submissions_insert_own" on public.submissions;
 drop policy if exists "submissions_insert_published_lesson" on public.submissions;
 drop policy if exists "submissions_insert_allowed_lesson" on public.submissions;
 create policy "submissions_insert_allowed_lesson" on public.submissions
   for insert with check (
     (select auth.uid()) = user_id
+    and status = 'pending_review'
     and exists (
       select 1 from public.assignments a
       join public.lessons l on l.id = a.lesson_id
       join public.courses c on c.id = l.course_id
       where a.id = submissions.assignment_id
         and c.is_published = true
-        and (a.is_published = true or public.is_admin())
+        and (public.is_admin() or (a.is_published = true and coalesce(l.status, '') not in ('hidden', 'live')))
         and public.can_open_lesson(a.lesson_id)
     )
   );
@@ -245,6 +255,8 @@ begin
     if due is not null and due < now() and not late_ok then
       raise exception 'The due time has passed.' using errcode = '23514';
     end if;
+    -- A student's own new hand-in always waits for review.
+    new.status := 'pending_review';
     new.score := null;
     new.feedback := null;
     new.returned_at := null;
@@ -256,6 +268,10 @@ begin
     new.submitted_at := now();
     new.is_late := coalesce(due < now(), false);
     return new;
+  end if;
+  -- A student may only move their hand-in (back) to waiting for review.
+  if new.status is distinct from old.status and new.status <> 'pending_review' then
+    raise exception 'Only a reviewer can change this.' using errcode = '42501';
   end if;
   new.user_id := old.user_id;
   new.assignment_id := old.assignment_id;
