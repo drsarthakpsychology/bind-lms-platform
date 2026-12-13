@@ -25,6 +25,8 @@ const h = vi.hoisted(() => ({
   withFiles: vi.fn(),
   audio: vi.fn(),
   unsubmit: vi.fn(),
+  submitLink: vi.fn(),
+  submitQuiz: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -40,7 +42,7 @@ vi.mock("@/components/course/course-overview", () => ({ loadCourseOverview: h.ov
 vi.mock("@/lib/course/mine", () => ({ loadMyCourses: h.mine }));
 vi.mock("@/lib/course/lecture", () => ({ loadLecture: h.lecture }));
 vi.mock("@/lib/course/complete", () => ({ completionBlock: h.block }));
-vi.mock("@/lib/course/assignment", () => ({ loadAssignment: h.assignment }));
+vi.mock("@/lib/course/assignment", async (orig) => ({ ...(await orig<typeof import("@/lib/course/assignment")>()), loadAssignment: h.assignment }));
 vi.mock("@/lib/save/apply", async () => {
   const { z } = await import("zod");
   return { MAX_SAVE_BYTES: 256 * 1024, applySaves: h.saves, saveItemsSchema: z.array(z.object({ id: z.string(), kind: z.string(), payload: z.unknown() })).max(25) };
@@ -55,6 +57,8 @@ vi.mock("@/app/(dashboard)/courses/[courseId]/lessons/[lessonId]/actions", () =>
   submitWithFiles: h.withFiles,
   submitAudioAssignment: h.audio,
   unsubmitAssignment: h.unsubmit,
+  submitLinkAssignment: h.submitLink,
+  submitQuizAssignment: h.submitQuiz,
 }));
 
 import { clearDeviceCache } from "@/lib/app-api/devices";
@@ -74,6 +78,8 @@ import { POST as submitText } from "./assignments/[assignmentId]/text/route";
 import { POST as uploads } from "./assignments/[assignmentId]/uploads/route";
 import { POST as files } from "./assignments/[assignmentId]/files/route";
 import { DELETE as unsubmit } from "./assignments/[assignmentId]/submission/route";
+import { POST as submitLink } from "./assignments/[assignmentId]/link/route";
+import { POST as submitQuiz } from "./assignments/[assignmentId]/quiz/route";
 
 const overview = {
   courseId: C,
@@ -282,11 +288,49 @@ describe("materials and submission files", () => {
 
 describe("assignments", () => {
   it("lists assignments with due dates and scores", async () => {
-    G.db.tables.assignments = [{ id: A, lesson_id: L, due_at: "2026-12-01T00:00:00Z" }];
-    G.db.tables.submissions = [{ assignment_id: A, user_id: STUDENT_ID, score: "8.5" }];
+    // Tasks come from the lectures the student may open (not from the overview's task list, which the table rule can hide).
+    G.db.tables.assignments = [{ id: A, lesson_id: L, title: "Case write-up", submission_type: "linkedin", due_at: "2026-12-01T00:00:00Z", is_published: true }];
+    G.db.tables.submissions = [{ assignment_id: A, user_id: STUDENT_ID, status: "approved", score: "8.5" }];
+    h.overview.mockResolvedValue({ ...overview, weeks: overview.weeks.map((w) => ({ ...w, assignments: [] })) });
     const r = await read(await assignments(appReq("/assignments"), noParams));
-    expect(r.data.items).toEqual([{ id: A, lessonId: L, courseId: C, title: "Case write-up", lessonTitle: "Lecture 2", week: 1, dueAt: "2026-12-01T00:00:00Z", status: "not_started", score: 8.5 }]);
+    expect(r.data.items).toEqual([{ id: A, lessonId: L, courseId: C, title: "Case write-up", lessonTitle: "Lecture 2", week: 1, dueAt: "2026-12-01T00:00:00Z", status: "graded", score: 8.5, kind: "linkedin", state: "accepted", required: true, maxMarks: null, isLate: false }]);
     expect(r.data.nextCursor).toBeNull();
+  });
+
+  it("a redo sits under 'To hand in' for older builds, and drafts are left out", async () => {
+    G.db.tables.assignments = [{ id: A, lesson_id: L, title: "T", submission_type: "linkedin", due_at: null, is_published: true }, { id: "draft", lesson_id: L, is_published: false }];
+    G.db.tables.submissions = [{ assignment_id: A, user_id: STUDENT_ID, status: "redo", score: null }];
+    const r = await read(await assignments(appReq("/assignments"), noParams));
+    expect(r.data.items).toHaveLength(1);
+    expect(r.data.items[0]).toMatchObject({ id: A, status: "not_started", state: "redo" });
+  });
+
+  it("link route sends through the website action and answers the stored hand-in", async () => {
+    h.submitLink.mockResolvedValue({ error: null });
+    const sent = { id: "s9", status: "pending_review", state: "sent", submittedAt: null, isLate: false, text: "https://www.linkedin.com/feed/update/urn:li:activity:7273727372737273727", note: null, hasAudio: false, files: [], score: null, feedback: null, editable: true, linkUrl: "https://www.linkedin.com/feed/update/urn:li:activity:7273727372737273727" };
+    h.assignment.mockResolvedValueOnce(assignmentView).mockResolvedValueOnce({ ...assignmentView, submission: sent });
+    const r = await read(await submitLink(appReq(`/assignments/${A}/link`, { body: { link: " https://lnkd.in/x " } }), params({ assignmentId: A })));
+    expect(h.submitLink).toHaveBeenCalledWith(A, "https://lnkd.in/x");
+    expect(r.data.submission).toMatchObject({ id: "s9", state: "sent", linkUrl: sent.linkUrl });
+  });
+
+  it("link route: a bad link is a 400 with the plain sentence; a locked one 409", async () => {
+    h.submitLink.mockResolvedValue({ error: "This is not a post. Open the post itself and copy its link." });
+    const r = await read(await submitLink(appReq(`/assignments/${A}/link`, { body: { link: "https://www.linkedin.com/in/x" } }), params({ assignmentId: A })));
+    expect(r).toMatchObject({ status: 400, error: { code: "bad_request", message: "This is not a post. Open the post itself and copy its link." } });
+    h.submitLink.mockResolvedValue({ error: "This task has already been accepted and can't be edited." });
+    expect((await read(await submitLink(appReq(`/assignments/${A}/link`, { body: { link: "https://x.org/a" } }), params({ assignmentId: A })))).status).toBe(409);
+    h.submitLink.mockResolvedValue({ error: "The due time has passed." });
+    expect((await read(await submitLink(appReq(`/assignments/${A}/link`, { body: { link: "https://x.org/a" } }), params({ assignmentId: A })))).status).toBe(409);
+  });
+
+  it("quiz route marks through the website action and answers result and hand-in", async () => {
+    h.submitQuiz.mockResolvedValue({ error: null, result: { right: 2, total: 3, marks: 7 } });
+    h.assignment.mockResolvedValueOnce(assignmentView).mockResolvedValueOnce({ ...assignmentView, submission: { id: "s9", status: "approved", state: "accepted", submittedAt: null, isLate: false, text: null, note: null, hasAudio: false, files: [], score: 7, feedback: null, editable: false } });
+    const r = await read(await submitQuiz(appReq(`/assignments/${A}/quiz`, { body: { answers: [1, 0, null] } }), params({ assignmentId: A })));
+    expect(h.submitQuiz).toHaveBeenCalledWith(A, [1, 0, null]);
+    expect(r.data).toMatchObject({ result: { right: 2, total: 3, marks: 7 }, submission: { score: 7, state: "accepted" } });
+    expect((await read(await submitQuiz(appReq(`/assignments/${A}/quiz`, { body: { answers: "1" } }), params({ assignmentId: A })))).status).toBe(400);
   });
 
   it("an assignment the student cannot open is not found, and nothing is written", async () => {
