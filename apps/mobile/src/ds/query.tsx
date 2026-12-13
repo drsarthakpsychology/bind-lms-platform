@@ -8,7 +8,7 @@ import { View } from "react-native";
 import { ApiFailure, isClosed } from "@/api/errors";
 import { useOffline } from "@/api/online";
 import { config } from "@/lib/config";
-import { LoadSwap } from "@/motion";
+import { dur, LoadSwap, OFFLINE_LINE, STILL_TRYING } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { Button } from "./button";
 import { EmptyState, LoadError, RowsSkeleton } from "./parts";
@@ -50,20 +50,20 @@ export function StillTrying({ failed }: { failed: boolean }) {
   const [late, setLate] = React.useState(false);
   const offline = useOffline();
   React.useEffect(() => {
-    const t = setTimeout(() => setLate(true), 4000);
+    const t = setTimeout(() => setLate(true), dur.waitLate);
     return () => clearTimeout(t);
   }, []);
   // Offline: say so plainly (the read waits and opens by itself), never a skeleton that seems to hang.
   if (offline)
     return (
       <T v="small" tone="muted" accessibilityLiveRegion="polite" testID="still-trying">
-        You are offline. This opens when you are back online.
+        {OFFLINE_LINE}
       </T>
     );
   if (!late && !failed) return null;
   return (
     <T v="small" tone="muted" accessibilityLiveRegion="polite" testID="still-trying">
-      Still trying...
+      {STILL_TRYING}...
     </T>
   );
 }
