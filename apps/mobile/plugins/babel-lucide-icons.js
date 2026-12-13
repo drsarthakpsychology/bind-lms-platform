@@ -30,7 +30,8 @@ let cached = null;
 function iconTable() {
   if (cached) return cached;
   // `exports` hides package.json, so resolve the CommonJS entry and step to the ESM index.
-  const main = require.resolve(PKG, { paths: [path.join(__dirname, "..")] });
+  // Resolved from this file, so it finds apps/mobile/node_modules like the app does.
+  const main = require.resolve(PKG);
   const index = path.join(path.dirname(main), "..", "esm", "lucide-react-native.mjs");
   const src = fs.readFileSync(index, "utf8");
   const table = new Map();
