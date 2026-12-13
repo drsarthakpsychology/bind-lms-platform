@@ -10,6 +10,11 @@ const h = vi.hoisted(() => ({
   signThrows: false,
   lessonDefault: null as string | null,
   superAdmin: true,
+  parts: new Map<string, { partNumber: number; etag: string; size: number }[]>(),
+  completed: [] as { key: string; parts: { partNumber: number; etag: string }[] }[],
+  aborted: [] as string[],
+  signed: [] as { n: number; expires: number }[],
+  created: [] as { key: string; type?: string }[],
 }));
 vi.mock("@/lib/auth/guards", () => ({
   requireSuperAdmin: async () => (h.superAdmin ? { id: "me", role: "admin" } : null),
@@ -32,9 +37,33 @@ vi.mock("@/lib/media/r2", () => ({
     if (h.signThrows) throw new Error("InvalidAccessKeyId: R2 said 403");
     return `https://signed.example/${key}`;
   },
+  createR2MultipartUpload: async (_b: string, key: string, type?: string) => {
+    h.created.push({ key, type });
+    return "upload-1";
+  },
+  signR2UploadPartUrl: async (_b: string, key: string, uploadId: string, n: number, expires: number) => {
+    h.signed.push({ n, expires });
+    return `https://signed.example/${key}?uploadId=${uploadId}&partNumber=${n}`;
+  },
+  listR2UploadedParts: async (_b: string, _key: string, uploadId: string) => h.parts.get(uploadId) ?? [],
+  completeR2MultipartUpload: async (_b: string, key: string, _u: string, parts: { partNumber: number; etag: string }[]) => {
+    h.completed.push({ key, parts });
+  },
+  abortR2MultipartUpload: async (_b: string, _key: string, uploadId: string) => {
+    h.aborted.push(uploadId);
+  },
 }));
 
-import { attachVideoToLesson, createLessonWithVideo, prepareVideoUpload } from "./actions";
+import {
+  attachVideoToLesson,
+  cancelVideoUpload,
+  createLessonWithVideo,
+  finishVideoUpload,
+  listVideoUploadParts,
+  prepareVideoUpload,
+  signVideoUploadParts,
+  startVideoUpload,
+} from "./actions";
 
 const OLD = "lessons/c1/source/old-lecture.mp4";
 const NEW = "lessons/c1/source/new-lecture.mp4";
@@ -46,6 +75,11 @@ beforeEach(() => {
   h.signThrows = false;
   h.lessonDefault = null;
   h.superAdmin = true;
+  h.parts = new Map();
+  h.completed = [];
+  h.aborted = [];
+  h.signed = [];
+  h.created = [];
   h.db = makeTestDb({
     lessons: [{ id: "l1", course_id: "c1", video_storage_path: OLD, video_status: "ready", status: "unlocked" }],
     media_assets: [{ id: "m1", lesson_id: "l1", key_prefix: OLD, master_playlist: "hls/master.m3u8" }],
@@ -126,5 +160,76 @@ describe("createLessonWithVideo says whether students can watch it", () => {
     expect(r.error).toBeTruthy();
     noTech(r.error);
     expect(h.db.tables.lessons).toHaveLength(1);
+  });
+});
+
+describe("upload in parts (server side)", () => {
+  const MB = 1024 * 1024;
+  it("small files keep the single link; large ones start parts sized for storage limits", async () => {
+    const small = await startVideoUpload("c1", "a.mp4", 5 * MB, "video/mp4");
+    expect(small).toMatchObject({ ok: true, mode: "single" });
+    const large = await startVideoUpload("c1", "b.mp4", 1000 * MB, "video/mp4");
+    expect(large).toMatchObject({ ok: true, mode: "parts", uploadId: "upload-1", partSize: 16 * MB, partCount: 63 });
+    expect(h.created[0].type).toBe("video/mp4");
+    const huge = await startVideoUpload("c1", "c.mp4", 300 * 1024 * MB, "text/html");
+    if (!huge.ok || huge.mode !== "parts") throw new Error("expected parts");
+    expect(huge.partCount).toBeLessThanOrEqual(9000);
+    expect(huge.partSize * huge.partCount).toBeGreaterThanOrEqual(300 * 1024 * MB);
+    expect(h.created[1].type).toBeUndefined(); // only video types are passed on
+  });
+
+  it("every step needs a Super Admin", async () => {
+    h.superAdmin = false;
+    expect(await startVideoUpload("c1", "b.mp4", 100 * MB, "video/mp4")).toEqual({ ok: false, error: "Not authorized." });
+    expect(await signVideoUploadParts("c1", NEW, "upload-1", [1])).toEqual({ ok: false, error: "Not authorized." });
+    expect(await listVideoUploadParts("c1", NEW, "upload-1")).toEqual({ ok: false, error: "Not authorized." });
+    expect(await finishVideoUpload("c1", NEW, "upload-1", 1)).toEqual({ ok: false, error: "Not authorized." });
+    expect(await cancelVideoUpload("c1", NEW, "upload-1")).toEqual({ ok: false });
+    expect(h.signed).toEqual([]);
+    expect(h.aborted).toEqual([]);
+  });
+
+  it("signs a few short-lived part links, only for this course's keys", async () => {
+    const r = await signVideoUploadParts("c1", NEW, "upload-1", [1, 2, 2, 3]);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(Object.keys(r.urls)).toEqual(["1", "2", "3"]);
+    expect(h.signed.every((s) => s.expires <= 900)).toBe(true);
+    const signedBefore = h.signed.length;
+    expect((await signVideoUploadParts("c2", NEW, "upload-1", [1])).ok).toBe(false);
+    expect((await signVideoUploadParts("c1", "lessons/c1/source/../../x", "upload-1", [1])).ok).toBe(false);
+    expect((await signVideoUploadParts("c1", NEW, "upload-1", Array.from({ length: 50 }, (_, i) => i + 1))).ok).toBe(false);
+    expect((await signVideoUploadParts("c1", NEW, "upload-1", [0])).ok).toBe(false);
+    expect((await signVideoUploadParts("c1", NEW, "bad id\n", [1])).ok).toBe(false);
+    expect(h.signed.length).toBe(signedBefore);
+  });
+
+  it("finish joins only when every part is stored, using the stored receipts", async () => {
+    h.parts.set("upload-1", [
+      { partNumber: 1, etag: '"e1"', size: 10 },
+      { partNumber: 3, etag: '"e3"', size: 10 },
+    ]);
+    const missing = await finishVideoUpload("c1", NEW, "upload-1", 3);
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) noTech(missing.error);
+    expect(h.completed).toEqual([]);
+    expect(await listVideoUploadParts("c1", NEW, "upload-1")).toEqual({ ok: true, parts: [1, 3] });
+
+    h.parts.get("upload-1")!.push({ partNumber: 2, etag: '"e2"', size: 10 });
+    h.parts.get("upload-1")!.sort((a, b) => a.partNumber - b.partNumber);
+    expect(await finishVideoUpload("c1", NEW, "upload-1", 3)).toEqual({ ok: true });
+    expect(h.completed[0]).toEqual({
+      key: NEW,
+      parts: [
+        { partNumber: 1, etag: '"e1"' },
+        { partNumber: 2, etag: '"e2"' },
+        { partNumber: 3, etag: '"e3"' },
+      ],
+    });
+  });
+
+  it("cancel abandons the upload", async () => {
+    expect(await cancelVideoUpload("c1", NEW, "upload-1")).toEqual({ ok: true });
+    expect(h.aborted).toEqual(["upload-1"]);
+    expect(await cancelVideoUpload("c9", NEW, "upload-1")).toEqual({ ok: false });
   });
 });

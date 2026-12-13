@@ -4,13 +4,39 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, CircleAlert, Loader2, RotateCcw, Upload, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { prepareVideoUpload, attachVideoToLesson } from "./actions";
-import { formatBytes, percentOf, progressLabel, useVideoUploader, type UploaderState } from "./upload-client";
+import {
+  prepareVideoUpload,
+  attachVideoToLesson,
+  startVideoUpload,
+  signVideoUploadParts,
+  listVideoUploadParts,
+  finishVideoUpload,
+  cancelVideoUpload,
+} from "./actions";
+import { formatBytes, percentOf, progressLabel, useVideoUploader, type UploadDeps, type UploaderState } from "./upload-client";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 
 const ACCEPT = "video/mp4,video/quicktime,video/webm,video/x-matroska";
+
+/**
+ * The server steps for a lecture upload in this course. Large files go in
+ * parts that can resume; every link is signed on the server after its Super
+ * Admin check and lasts minutes, not hours.
+ */
+export function lectureUploadDeps(courseId: string): UploadDeps {
+  return {
+    prepare: (name) => prepareVideoUpload(courseId, name),
+    parts: {
+      start: (file) => startVideoUpload(courseId, file.name, file.size, file.type),
+      signParts: (key, uploadId, nums) => signVideoUploadParts(courseId, key, uploadId, nums),
+      listParts: (key, uploadId) => listVideoUploadParts(courseId, key, uploadId),
+      finish: (key, uploadId, count) => finishVideoUpload(courseId, key, uploadId, count),
+      cancel: (key, uploadId) => cancelVideoUpload(courseId, key, uploadId),
+    },
+  };
+}
 
 /**
  * Upload or replace one lesson's video.
@@ -51,10 +77,7 @@ export function VideoUpload({
     });
   }
 
-  const uploader = useVideoUploader(
-    { prepare: (name) => prepareVideoUpload(courseId, name) },
-    (key) => save(key),
-  );
+  const uploader = useVideoUploader(lectureUploadDeps(courseId), (key) => save(key));
   const { state } = uploader;
   const busy = state.phase === "uploading" || isSaving;
 
@@ -215,6 +238,11 @@ export function UploadProgress({
         {state.error}
         {errorSuffix ? ` ${errorSuffix}` : ""}
       </p>
+      {state.loaded > 0 ? (
+        <p className="w-full text-caption text-muted-foreground">
+          Kept so far: {progressLabel(state.loaded, state.total)}.
+        </p>
+      ) : null}
       <Button type="button" variant="outline" size="sm" onClick={onRetry}>
         <RotateCcw className="size-3.5" aria-hidden />
         Try again

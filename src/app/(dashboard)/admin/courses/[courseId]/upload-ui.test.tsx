@@ -9,6 +9,11 @@ const actions = vi.hoisted(() => ({
   attachVideoToLesson: vi.fn(),
   createLessonWithVideo: vi.fn(),
   setLessonStatus: vi.fn(),
+  startVideoUpload: vi.fn(),
+  signVideoUploadParts: vi.fn(),
+  listVideoUploadParts: vi.fn(),
+  finishVideoUpload: vi.fn(),
+  cancelVideoUpload: vi.fn(),
 }));
 vi.mock("./actions", () => actions);
 
@@ -37,13 +42,16 @@ describe("UploadProgress", () => {
 describe("Replace video asks first", () => {
   it("does not upload until Replace video is confirmed", async () => {
     actions.prepareVideoUpload.mockReset();
+    actions.startVideoUpload.mockReset();
     const { container } = render(<VideoUpload lessonId="l1" courseId="c1" hasVideo />);
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(["x"], "new.mp4", { type: "video/mp4" })] } });
     expect(await screen.findByText("Replace this lesson's video?")).toBeInTheDocument();
     expect(actions.prepareVideoUpload).not.toHaveBeenCalled();
+    expect(actions.startVideoUpload).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Keep the old video" }));
     expect(actions.prepareVideoUpload).not.toHaveBeenCalled();
+    expect(actions.startVideoUpload).not.toHaveBeenCalled();
   });
 });
 

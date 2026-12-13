@@ -3,9 +3,9 @@
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, ChevronDown, CircleAlert, Loader2, Upload, Video as VideoIcon } from "lucide-react";
-import { prepareVideoUpload, createLessonWithVideo, setLessonStatus, type CreateLessonState } from "./actions";
+import { createLessonWithVideo, setLessonStatus, type CreateLessonState } from "./actions";
 import { useVideoUploader } from "./upload-client";
-import { UploadProgress } from "./video-upload";
+import { UploadProgress, lectureUploadDeps } from "./video-upload";
 import { SUBMISSION_TYPE_OPTIONS } from "@/lib/media/registry";
 import { ALL_COHORTS } from "@/lib/cohorts/rules";
 import { cn } from "@/lib/utils";
@@ -51,7 +51,7 @@ export function LessonForm({
 
   // Upload: picking a new file stops the earlier one; Cancel, Try again and a
   // leave-page warning live in the uploader (upload-client.ts).
-  const uploader = useVideoUploader({ prepare: (name) => prepareVideoUpload(courseId, name) });
+  const uploader = useVideoUploader(lectureUploadDeps(courseId));
   const upload = uploader.state;
   const resetUpload = uploader.reset;
   const uploadStatus = upload.phase;

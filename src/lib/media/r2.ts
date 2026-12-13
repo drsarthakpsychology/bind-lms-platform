@@ -1,6 +1,13 @@
 import "server-only";
 
 import { S3Client, GetObjectCommand, PutObjectCommand, DeleteObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
+import {
+  CreateMultipartUploadCommand,
+  UploadPartCommand,
+  ListPartsCommand,
+  CompleteMultipartUploadCommand,
+  AbortMultipartUploadCommand,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import type { MediaProvider, SignedPlaybackResult, UploadResult } from "./provider";
 import { R2_CONNECT_TIMEOUT_MS, R2_REQUEST_TIMEOUT_MS } from "@/lib/supabase/timeout-fetch";
@@ -146,4 +153,77 @@ export async function headR2Object(bucket: string, key: string): Promise<number 
   } catch {
     return null;
   }
+}
+
+/*
+ * Upload in parts (multipart), for large lecture files. Upload signing only:
+ * nothing here reads, signs or serves playback. The server creates the upload,
+ * signs one short-lived PUT link per part just before the browser needs it,
+ * and finishes or abandons it. Part receipts (ETags) are read back here with
+ * ListParts, so the browser never needs to see them.
+ */
+
+/** Start an upload in parts; returns its upload id. */
+export async function createR2MultipartUpload(bucket: string, key: string, contentType?: string): Promise<string> {
+  const out = await makeR2Client().send(
+    new CreateMultipartUploadCommand({ Bucket: bucket, Key: key, ...(contentType ? { ContentType: contentType } : {}) }),
+  );
+  if (!out.UploadId) throw new Error("No upload id returned.");
+  return out.UploadId;
+}
+
+/** Short-lived PUT link for one part (default 10 minutes). */
+export async function signR2UploadPartUrl(
+  bucket: string,
+  key: string,
+  uploadId: string,
+  partNumber: number,
+  expiresIn = 600,
+): Promise<string> {
+  return getSignedUrl(
+    makeR2Client(),
+    new UploadPartCommand({ Bucket: bucket, Key: key, UploadId: uploadId, PartNumber: partNumber }),
+    { expiresIn },
+  );
+}
+
+export type R2UploadedPart = { partNumber: number; etag: string; size: number };
+
+/** Every part already stored for an upload, in order (follows pagination). */
+export async function listR2UploadedParts(bucket: string, key: string, uploadId: string): Promise<R2UploadedPart[]> {
+  const parts: R2UploadedPart[] = [];
+  let marker: string | undefined;
+  for (let page = 0; page < 20; page++) {
+    const out = await makeR2Client().send(
+      new ListPartsCommand({ Bucket: bucket, Key: key, UploadId: uploadId, ...(marker ? { PartNumberMarker: marker } : {}) }),
+    );
+    for (const p of out.Parts ?? []) {
+      if (typeof p.PartNumber === "number" && p.ETag) parts.push({ partNumber: p.PartNumber, etag: p.ETag, size: p.Size ?? 0 });
+    }
+    if (!out.IsTruncated || !out.NextPartNumberMarker) break;
+    marker = String(out.NextPartNumberMarker);
+  }
+  return parts.sort((a, b) => a.partNumber - b.partNumber);
+}
+
+/** Join the stored parts into the final object. */
+export async function completeR2MultipartUpload(
+  bucket: string,
+  key: string,
+  uploadId: string,
+  parts: { partNumber: number; etag: string }[],
+): Promise<void> {
+  await makeR2Client().send(
+    new CompleteMultipartUploadCommand({
+      Bucket: bucket,
+      Key: key,
+      UploadId: uploadId,
+      MultipartUpload: { Parts: parts.map((p) => ({ PartNumber: p.partNumber, ETag: p.etag })) },
+    }),
+  );
+}
+
+/** Abandon an upload in parts and free its stored parts. */
+export async function abortR2MultipartUpload(bucket: string, key: string, uploadId: string): Promise<void> {
+  await makeR2Client().send(new AbortMultipartUploadCommand({ Bucket: bucket, Key: key, UploadId: uploadId }));
 }
