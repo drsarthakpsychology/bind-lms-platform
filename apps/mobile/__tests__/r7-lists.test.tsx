@@ -10,7 +10,7 @@ import { AdminActivityScreen } from "@/admin/screens/activity";
 import { AdminPeopleScreen } from "@/admin/screens/people";
 import { AdminStudentsScreen } from "@/admin/screens/students";
 import { BoardScreen } from "@/practise/board";
-import { WallScreen } from "@/screens/wall/wall";
+import { PostView, WallScreen, type ReplyDraft } from "@/screens/wall/wall";
 import { render } from "./utils";
 
 /**
@@ -47,9 +47,10 @@ jest.mock("@/admin/api", () => {
     useRefreshAdmin: () => ({ refresh: () => undefined, refreshing: false }),
   };
 });
+const mockWrite = { value: true };
 jest.mock("@/admin/role", () => {
   const actual = jest.requireActual("@/admin/role");
-  return { ...actual, useAdminRole: () => ({ role: "owner", canWrite: true }) };
+  return { ...actual, useAdminRole: () => ({ role: mockWrite.value ? "owner" : "viewer", canWrite: mockWrite.value }) };
 });
 jest.mock("@/api/map-wall", () => {
   const actual = jest.requireActual("@/api/map-wall");
@@ -66,7 +67,10 @@ jest.mock("@/practise/api", () => {
 const drawn = (re: RegExp) => screen.queryAllByTestId(re).length;
 
 describe("500 rows, a window drawn", () => {
-  beforeEach(() => (useLocalSearchParams as jest.Mock).mockReturnValue({}));
+  beforeEach(() => {
+    mockWrite.value = true;
+    (useLocalSearchParams as jest.Mock).mockReturnValue({});
+  });
 
   it("admin students: a window of rows; select mode and the action bar still work", async () => {
     await render(<AdminStudentsScreen />);
@@ -83,6 +87,16 @@ describe("500 rows, a window drawn", () => {
     expect(screen.getByTestId("student-s0-check").props.accessibilityState.checked).toBe(true);
     expect(screen.getByTestId("student-s1-check").props.accessibilityState.checked).toBe(false);
     expect(drawn(/^student-s\d+$/)).toBeLessThan(60);
+  });
+
+  it("admin students, read-only role: the same window, rows open the profile and cannot be swiped", async () => {
+    mockWrite.value = false;
+    await render(<AdminStudentsScreen />);
+    await waitFor(() => expect(screen.getByTestId("student-s0")).toBeTruthy());
+    expect(drawn(/^student-s\d+$/)).toBeLessThan(60);
+    expect(screen.queryByTestId("student-s499")).toBeNull();
+    expect(screen.getByTestId("students-select")).toBeTruthy();
+    expect(screen.queryByTestId("action-bar")).toBeNull();
   });
 
   it("admin people: a window of rows, each with a tick box and a swipe", async () => {
@@ -109,6 +123,27 @@ describe("500 rows, a window drawn", () => {
     expect(drawn(/^post-w\d+$/)).toBeLessThan(60);
     expect(screen.queryByTestId("post-w499")).toBeNull();
     expect(screen.getByTestId("wall-write")).toBeTruthy();
+  });
+
+  it("the wall: a reply being written survives its post leaving the screen and coming back", async () => {
+    const post = { id: "w9", content: "Hello", isAnonymous: false, isFaculty: false, createdAt: new Date().toISOString(), reactions: {}, mine: [], isPinned: false, replies: [] } as never;
+    function Harness() {
+      const [on, setOn] = React.useState(true);
+      const [drafts, setDrafts] = React.useState<Record<string, ReplyDraft>>({});
+      return (
+        <>
+          <Text testID="toggle" onPress={() => setOn((v) => !v)}>toggle</Text>
+          {on ? <PostView p={post} draft={drafts.w9} onDraft={(id, patch) => setDrafts((d) => ({ ...d, [id]: { open: false, text: "", anon: false, ...d[id], ...patch } }))} onReact={() => undefined} onReply={async () => true} onMore={() => undefined} /> : null}
+        </>
+      );
+    }
+    await render(<Harness />);
+    fireEvent.press(screen.getByTestId("post-replies-w9"));
+    fireEvent.changeText(screen.getByTestId("reply-field-w9"), "Thank you for this");
+    fireEvent.press(screen.getByTestId("toggle"));
+    await waitFor(() => expect(screen.queryByTestId("post-w9")).toBeNull());
+    fireEvent.press(screen.getByTestId("toggle"));
+    await waitFor(() => expect(screen.getByTestId("reply-field-w9").props.value).toBe("Thank you for this"));
   });
 
   it("the leaderboard: a window of ranks, with the end below", async () => {

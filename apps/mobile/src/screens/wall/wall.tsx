@@ -109,11 +109,13 @@ function Byline({ x, pinned }: { x: WallReplyItem; pinned?: boolean }) {
   );
 }
 
-function PostView({ p, onReact, onReply, onMore }: { p: WallPostItem; onReact: (t: { postId?: string; replyId?: string }, k: WallReactionKey) => void; onReply: (postId: string, text: string, anon: boolean) => Promise<boolean>; onMore: (p: WallPostItem) => void }) {
+/** A reply being written under a post: kept by post id in the screen, so a post scrolled off and back keeps it. */
+export type ReplyDraft = { open: boolean; text: string; anon: boolean };
+const NO_DRAFT: ReplyDraft = { open: false, text: "", anon: false };
+
+export function PostView({ p, draft = NO_DRAFT, onDraft, onReact, onReply, onMore }: { p: WallPostItem; draft?: ReplyDraft; onDraft: (postId: string, patch: Partial<ReplyDraft> | null) => void; onReact: (t: { postId?: string; replyId?: string }, k: WallReactionKey) => void; onReply: (postId: string, text: string, anon: boolean) => Promise<boolean>; onMore: (p: WallPostItem) => void }) {
   const c = useTheme();
-  const [open, setOpen] = React.useState(false);
-  const [text, setText] = React.useState("");
-  const [anon, setAnon] = React.useState(false);
+  const { open, text, anon } = draft;
   const [busy, setBusy] = React.useState(false);
   const n = p.replies.length;
   return (
@@ -128,7 +130,7 @@ function PostView({ p, onReact, onReply, onMore }: { p: WallPostItem; onReact: (
       </View>
       <T v="reading">{p.content}</T>
       <Reactions item={p} onReact={(k) => onReact({ postId: p.id }, k)} />
-      <Press testID={`post-replies-${p.id}`} onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }} innerStyle={{ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[2], alignSelf: "flex-start" }}>
+      <Press testID={`post-replies-${p.id}`} onPress={() => onDraft(p.id, { open: !open })} accessibilityRole="button" accessibilityState={{ expanded: open }} innerStyle={{ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[2], alignSelf: "flex-start" }}>
         <MessageCircle size={18} color={c.link} />
         <T v="small" tone="link">
           {open ? "Hide replies" : n === 0 ? "Reply" : n === 1 ? "1 reply" : `${n} replies`}
@@ -145,8 +147,8 @@ function PostView({ p, onReact, onReply, onMore }: { p: WallPostItem; onReact: (
               </View>
             ))}
           </StaggerList>
-          <Field label="Your reply" area value={text} onChangeText={setText} maxLength={2000} testID={`reply-field-${p.id}`} />
-          <SwitchRow title="Reply without your name" value={anon} onChange={setAnon} />
+          <Field label="Your reply" area value={text} onChangeText={(t) => onDraft(p.id, { text: t })} maxLength={2000} testID={`reply-field-${p.id}`} />
+          <SwitchRow title="Reply without your name" value={anon} onChange={(v) => onDraft(p.id, { anon: v })} />
           <Button
             kind="quiet"
             label="Send reply"
@@ -157,7 +159,7 @@ function PostView({ p, onReact, onReply, onMore }: { p: WallPostItem; onReact: (
               setBusy(true);
               const sent = await onReply(p.id, text.trim(), anon);
               setBusy(false);
-              if (sent) setText("");
+              if (sent) onDraft(p.id, null);
             }}
             testID={`reply-send-${p.id}`}
           />
@@ -240,7 +242,19 @@ function useWallActions() {
       setBusy(false);
     }
   };
-  return { react, reply, report, more, setMore, busy };
+  // Replies being written, by post id: a post that scrolls off the screen and back keeps its box, text and switch.
+  const [drafts, setDrafts] = React.useState<Record<string, ReplyDraft>>({});
+  const draft = React.useCallback((postId: string, patch: Partial<ReplyDraft> | null) => {
+    setDrafts((d) => {
+      if (!patch) {
+        const rest = { ...d };
+        delete rest[postId];
+        return rest;
+      }
+      return { ...d, [postId]: { ...(d[postId] ?? NO_DRAFT), ...patch } };
+    });
+  }, []);
+  return { react, reply, report, more, setMore, busy, drafts, draft };
 }
 
 export function WallScreen() {
@@ -255,7 +269,7 @@ export function WallScreen() {
     keyOf: (p) => p.id,
     render: (p) => (
       <View style={{ paddingBottom: space[3] }}>
-        <PostView key={p.id} p={p} onReact={(t, k) => void a.react(t, k)} onReply={a.reply} onMore={a.setMore} />
+        <PostView key={p.id} p={p} draft={a.drafts[p.id]} onDraft={a.draft} onReact={(t, k) => void a.react(t, k)} onReply={a.reply} onMore={a.setMore} />
       </View>
     ),
   });

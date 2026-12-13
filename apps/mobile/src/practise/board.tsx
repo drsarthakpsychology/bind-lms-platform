@@ -144,7 +144,7 @@ export function BoardScreen() {
   // The ranks are one virtualised list: only the rows on screen are drawn, however many students a board has.
   const list = screenList<LeaderboardRow>({
     data: rest,
-    keyOf: (r, i) => `${r.rank}-${r.name}-${i}`,
+    keyOf: (r) => `${r.rank}-${r.name}`,
     render: (r, i) => (
       <BoardLine r={r} board={board} admin={!!admin} first={i === 0} last={i === rest.length - 1} />
     ),
