@@ -18,6 +18,8 @@ import { GET as overviewRoute } from "./overview/route";
 import { POST as createRoute, GET as listRoute } from "./sessions/route";
 import { DELETE as removeRoute } from "./sessions/[id]/route";
 import { POST as stopRoute } from "./timetable/[id]/stop/route";
+import { POST as applyRoute } from "./timetable/apply/route";
+import { PUT as putSlotRoute } from "./timetable/[id]/route";
 import { GET as weekRoute } from "../week/route";
 import { GET as myAttendance } from "../attendance/route";
 import { POST as bulkRoute } from "./sessions/[id]/attendance/bulk/route";
@@ -120,7 +122,7 @@ describe("New session is for one day", () => {
     const r = await call(createRoute, "/clinic/admin/sessions", T.admin, "POST", { ...NEW, checkOverlap: true });
     expect(r.status).toBe(409);
     expect(r.error!.details!.reason).toBe("overlap");
-    expect(r.error!.message).toBe("DAY 1, 9:00 to 11:00, is already on this day. Add anyway?");
+    expect(r.error!.message).toBe("DAY 1, 9:00 am to 11:00 am, is already on this day. Add anyway?");
     expect(sessions().filter((s) => s.title === "DAY 3")).toHaveLength(0);
     // Not overlapping in time: no warning.
     expect((await call(createRoute, "/clinic/admin/sessions", T.admin, "POST", { ...NEW, start: "11:00", end: "12:00", checkOverlap: true })).status).toBe(200);
@@ -170,26 +172,79 @@ describe("Admin day view", () => {
   });
 });
 
+/** The pending clinic_skip_dates step is in: the slot row has skip_dates. */
+const withSkipDates = () => {
+  G.db.tables.clinic_timetable_slots![0]!.skip_dates = [];
+};
+const apply = (from: string, to: string) => call(applyRoute, "/clinic/admin/timetable/apply", T.admin, "POST", { cohortId: COHORT, from, to });
+const onDate = (date: string) => sessions().filter((x) => x.slot_id === SLOT && x.date === date);
+
 describe("Remove this session", () => {
-  it("removes a session nobody marked: students stop seeing it and are told when it was still to come", async () => {
-    const r = await call(removeRoute, `/clinic/admin/sessions/${DAY1_B}`, T.admin, "DELETE", undefined, DAY1_B);
+  it("after the database step: a middle session of a repeating slot goes for good and Make sessions never makes it again", async () => {
+    withSkipDates();
+    const r = await call(removeRoute, `/clinic/admin/sessions/${DAY1_C}`, T.admin, "DELETE", undefined, DAY1_C);
     expect(r.status).toBe(200);
-    expect(r.data.removed).toBe(true);
-    expect(sessions().some((s) => s.id === DAY1_B)).toBe(false);
+    expect(r.data).toMatchObject({ removed: true, cancelled: false });
+    expect(sessions().some((x) => x.id === DAY1_C)).toBe(false);
+    expect(G.db.tables.clinic_timetable_slots![0]!.skip_dates).toEqual(["2026-12-20"]);
     expect(G.db.tables.notifications!.map((n) => n.title)).toEqual(["Cancelled: DAY 1", "Cancelled: DAY 1"]);
-    const week = await get(weekRoute, "/clinic/week?start=2026-12-07", T.student);
-    const ids = week.data.days.flatMap((d: { sessions: { id: string }[] }) => d.sessions.map((s) => s.id));
-    expect(ids).not.toContain(DAY1_B);
-    expect(ids).toContain(DAY2);
+    const made = await apply("2026-12-13", "2027-01-10");
+    expect(made.status).toBe(200);
+    expect(onDate("2026-12-20")).toHaveLength(0);
+    expect(onDate("2027-01-10")).toHaveLength(1); // the slot still repeats on other days
+    const week = await get(weekRoute, "/clinic/week?start=2026-12-14", T.student);
+    expect(week.data.days.flatMap((d: { sessions: { id: string }[] }) => d.sessions.map((x) => x.id))).not.toContain(DAY1_C);
   });
 
-  it("a past session goes quietly, and is never marked absent; the weekly slot does not make it again", async () => {
-    expect((await call(removeRoute, `/clinic/admin/sessions/${DAY1_A}`, T.admin, "DELETE", undefined, DAY1_A)).status).toBe(200);
+  it("before the database step: it stays in the list as Cancelled, so Make sessions cannot make it again", async () => {
+    const r = await call(removeRoute, `/clinic/admin/sessions/${DAY1_C}`, T.admin, "DELETE", undefined, DAY1_C);
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ removed: false, cancelled: true, keptBecause: "repeats" });
+    expect(sessions().find((x) => x.id === DAY1_C)!.status).toBe("cancelled");
+    await apply("2026-12-13", "2027-01-10");
+    expect(onDate("2026-12-20").map((x) => x.id)).toEqual([DAY1_C]);
+    // The day view says Remove will keep it as Cancelled.
+    const day = await get(overviewRoute, `/clinic/admin/overview?cohort=${COHORT}&date=2026-12-27`);
+    expect(day.data.sessions[0]).toMatchObject({ removable: false });
+    const day20 = await get(overviewRoute, `/clinic/admin/overview?cohort=${COHORT}&date=2026-12-13`);
+    expect(day20.data.sessions.find((x: { id: string }) => x.id === DAY1_B)).toMatchObject({ removable: true, removeKeeps: "repeats" });
+  });
+
+  it("a one day session is deleted, and a past one goes quietly and is never marked absent", async () => {
+    const made = await call(createRoute, "/clinic/admin/sessions", T.admin, "POST", { ...NEW, date: "2026-12-10", start: "15:00", end: "16:00", title: "Stray", notify: false });
+    G.db.tables.notifications = [];
+    const r = await call(removeRoute, `/clinic/admin/sessions/${made.data.id}`, T.admin, "DELETE", undefined, made.data.id);
+    expect(r.data).toMatchObject({ removed: true, notified: 0 });
+    expect(sessions().some((x) => x.id === made.data.id)).toBe(false);
     expect(G.db.tables.notifications).toHaveLength(0);
-    // It was the slot's first session: the slot now starts after it.
-    expect(G.db.tables.clinic_timetable_slots![0]!.valid_from).toBe("2026-12-07");
     const mine = await get(myAttendance, "/clinic/attendance", T.peer);
-    expect(mine.data.sessions.map((s: { id: string }) => s.id)).not.toContain(DAY1_A);
+    expect(mine.data.sessions.map((x: { id: string }) => x.id)).not.toContain(made.data.id);
+  });
+
+  it("a session running now (or with tracking started) is never deleted: it is kept as Cancelled", async () => {
+    withSkipDates();
+    vi.setSystemTime(ist("2026-12-13", "08:40")); // DAY 1 at 9:00: scans open from 8:30
+    const r = await call(removeRoute, `/clinic/admin/sessions/${DAY1_B}`, T.admin, "DELETE", undefined, DAY1_B);
+    expect(r.data).toMatchObject({ removed: false, cancelled: true, keptBecause: "open" });
+    expect(sessions().find((x) => x.id === DAY1_B)!.status).toBe("cancelled");
+    G.db.tables.clinic_sessions!.find((x) => x.id === DAY1_C)!.tracking_started_at = "2026-12-13T03:00:00.000Z";
+    expect((await call(removeRoute, `/clinic/admin/sessions/${DAY1_C}`, T.admin, "DELETE", undefined, DAY1_C)).data.keptBecause).toBe("open");
+    expect(sessions().some((x) => x.id === DAY1_C)).toBe(true);
+  });
+
+  it("after the database step the database's own refusal (a mark that landed at that moment) counts as marked", async () => {
+    const made = await call(createRoute, "/clinic/admin/sessions", T.admin, "POST", { ...NEW, date: "2026-12-22", title: "Race", notify: false });
+    const from = G.db.from.bind(G.db);
+    G.db.from = ((t: string) => {
+      const q = from(t);
+      if (t === "clinic_sessions") (q as unknown as { delete: () => unknown }).delete = () => ({ eq: async () => ({ data: null, error: { code: "23503", message: "violates foreign key constraint" } }) });
+      return q;
+    }) as typeof G.db.from;
+    const r = await call(removeRoute, `/clinic/admin/sessions/${made.data.id}`, T.admin, "DELETE", undefined, made.data.id);
+    G.db.from = from;
+    expect(r.status).toBe(409);
+    expect(r.error!.details!.reason).toBe("has_marks");
+    expect(sessions().some((x) => x.id === made.data.id)).toBe(true);
   });
 
   it("is refused when anyone has a mark or a leave request on it, and nothing changes", async () => {
@@ -198,14 +253,15 @@ describe("Remove this session", () => {
     expect(r.status).toBe(409);
     expect(r.error!.details!.reason).toBe("has_marks");
     expect((await call(removeRoute, `/clinic/admin/sessions/${DAY1_D}`, T.admin, "DELETE", undefined, DAY1_D)).status).toBe(409);
-    expect(sessions().some((s) => s.id === DAY2)).toBe(true);
-    expect(sessions().some((s) => s.id === DAY1_D)).toBe(true);
+    expect(sessions().some((x) => x.id === DAY2)).toBe(true);
+    expect(sessions().some((x) => x.id === DAY1_D)).toBe(true);
     expect(JSON.stringify(G.db.tables.clinic_attendance)).toBe(before);
   });
 });
 
 describe("Stop repeating", () => {
-  it("counts first (dry run) without changing anything", async () => {
+  it("counts first (dry run) without changing anything, finding leave by session even from another cohort", async () => {
+    G.db.tables.clinic_leave_requests![0]!.cohort_id = "c0c0c0c0-0000-4000-8000-000000000009";
     const r = await call(stopRoute, `/clinic/admin/timetable/${SLOT}/stop`, T.admin, "POST", { dryRun: true }, SLOT);
     expect(r.status).toBe(200);
     // Today's DAY 1 (not started) and 20 Dec go; 27 Dec (leave asked) and 3 Jan (a mark) stay.
@@ -213,26 +269,66 @@ describe("Stop repeating", () => {
     expect(sessions()).toHaveLength(6);
   });
 
-  it("removes future untouched sessions, ends the slot, keeps past sessions and every mark byte for byte", async () => {
+  it("removes future untouched sessions, ends the slot, keeps past sessions and every mark byte for byte; Make sessions makes none of them again", async () => {
     const before = JSON.stringify(G.db.tables.clinic_attendance);
     const r = await call(stopRoute, `/clinic/admin/timetable/${SLOT}/stop`, T.admin, "POST", {}, SLOT);
     expect(r.status).toBe(200);
-    expect(r.data).toMatchObject({ dryRun: false, removed: 2, kept: 2 });
-    expect(sessions().map((s) => s.id).sort()).toEqual([DAY1_A, DAY1_D, DAY1_E, DAY2].sort());
+    expect(r.data).toMatchObject({ dryRun: false, removed: 2, kept: 2, endsOn: "2027-01-03" });
+    expect(sessions().map((x) => x.id).sort()).toEqual([DAY1_A, DAY1_D, DAY1_E, DAY2].sort());
     expect(JSON.stringify(G.db.tables.clinic_attendance)).toBe(before);
-    expect(G.db.tables.clinic_timetable_slots![0]!.valid_to).toBe("2027-01-03");
+    // Ends the day before the first removed one, so no removed day comes back.
+    expect(G.db.tables.clinic_timetable_slots![0]!.valid_to).toBe("2026-12-12");
+    await apply("2026-12-13", "2027-01-31");
+    expect(sessions().map((x) => x.id).sort()).toEqual([DAY1_A, DAY1_D, DAY1_E, DAY2].sort());
     expect(G.db.tables.notifications!.map((n) => n.title)).toEqual(["Cancelled: DAY 1", "Cancelled: DAY 1"]);
-    // A second press finds nothing more to remove.
     expect((await call(stopRoute, `/clinic/admin/timetable/${SLOT}/stop`, T.admin, "POST", {}, SLOT)).data).toMatchObject({ removed: 0 });
   });
 
-  it("with nothing kept ahead, the slot ends on its last past session day", async () => {
+  it("after the database step the removed days are also skipped", async () => {
+    withSkipDates();
+    await call(stopRoute, `/clinic/admin/timetable/${SLOT}/stop`, T.admin, "POST", {}, SLOT);
+    expect(G.db.tables.clinic_timetable_slots![0]!.skip_dates).toEqual(["2026-12-13", "2026-12-20"]);
+  });
+
+  it("a mark that arrives after the count keeps that session; a running session is kept", async () => {
+    await call(stopRoute, `/clinic/admin/timetable/${SLOT}/stop`, T.admin, "POST", { dryRun: true }, SLOT);
+    const late = { ...EARLY_MARK, id: "a0000000-0000-4000-8000-000000000003", session_id: DAY1_C, user_id: STUDENT_ID };
+    G.db.tables.clinic_attendance!.push(late);
+    vi.setSystemTime(ist("2026-12-13", "08:45")); // today's DAY 1 is open for scans now
+    const r = await call(stopRoute, `/clinic/admin/timetable/${SLOT}/stop`, T.admin, "POST", {}, SLOT);
+    expect(r.data).toMatchObject({ removed: 0, kept: 4 });
+    expect(sessions().some((x) => x.id === DAY1_B)).toBe(true);
+    expect(sessions().some((x) => x.id === DAY1_C)).toBe(true);
+    expect(G.db.tables.clinic_attendance!.find((a) => a.id === late.id)).toEqual(late);
+  });
+
+  it("with nothing kept ahead, the slot ends yesterday", async () => {
     G.db.tables.clinic_attendance = [MARK];
     G.db.tables.clinic_leave_requests = [];
     const r = await call(stopRoute, `/clinic/admin/timetable/${SLOT}/stop`, T.admin, "POST", {}, SLOT);
     expect(r.data).toMatchObject({ removed: 4, kept: 0, endsOn: "2026-12-06" });
     expect(G.db.tables.clinic_timetable_slots![0]!.valid_to).toBe("2026-12-12");
-    expect(sessions().map((s) => s.id).sort()).toEqual([DAY1_A, DAY2].sort());
+    expect(sessions().map((x) => x.id).sort()).toEqual([DAY1_A, DAY2].sort());
+  });
+});
+
+describe("Changing a weekly slot", () => {
+  const body = { cohortIds: [COHORT], weekday: 0, start: "09:00", end: "11:00", kind: "class", title: "DAY 1", compulsory: true };
+  it("an older app that sends no dates never wipes the last day; the new app sets it on purpose", async () => {
+    G.db.tables.clinic_timetable_slots![0]!.valid_from = "2026-12-06";
+    G.db.tables.clinic_timetable_slots![0]!.valid_to = "2027-02-28";
+    const old = await call(putSlotRoute, `/clinic/admin/timetable/${SLOT}`, T.admin, "PUT", { ...body, title: "DAY 1 again", validFrom: null, validTo: null }, SLOT);
+    expect(old.status).toBe(200);
+    expect(G.db.tables.clinic_timetable_slots![0]).toMatchObject({ title: "DAY 1 again", valid_from: "2026-12-06", valid_to: "2027-02-28", active: true });
+    const now = await call(putSlotRoute, `/clinic/admin/timetable/${SLOT}`, T.admin, "PUT", { ...body, validFrom: "2026-12-06", validTo: "2027-01-31", datesSet: true }, SLOT);
+    expect(now.status).toBe(200);
+    expect(G.db.tables.clinic_timetable_slots![0]!.valid_to).toBe("2027-01-31");
+  });
+
+  it("a stopped slot stays stopped when an older app changes it", async () => {
+    G.db.tables.clinic_timetable_slots![0]!.active = false;
+    await call(putSlotRoute, `/clinic/admin/timetable/${SLOT}`, T.admin, "PUT", body, SLOT);
+    expect(G.db.tables.clinic_timetable_slots![0]!.active).toBe(false);
   });
 });
 

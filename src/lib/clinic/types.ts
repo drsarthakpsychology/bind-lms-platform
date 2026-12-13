@@ -107,6 +107,8 @@ export type SlotRow = {
   valid_from: string | null;
   valid_to: string | null;
   active: boolean;
+  /** Days this slot never makes again (removed sessions). Absent before the 2026_12_13 clinic_skip_dates step. */
+  skip_dates?: string[];
 };
 
 export type SessionRow = {

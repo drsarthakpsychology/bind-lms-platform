@@ -55,6 +55,7 @@ export const slotSchema = z.object({
   validFrom: date.nullable().optional(),
   validTo: date.nullable().optional(),
   active: z.boolean().optional(),
+  datesSet: z.boolean().optional(),
 });
 export const applySchema = z.object({ cohortId: uuid, from: date, to: date });
 
