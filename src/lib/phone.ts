@@ -62,6 +62,9 @@ export function normalizeMobile(raw: string): string | null {
   // "+91" that is not a real Indian mobile is a typing mistake, not a foreign number.
   if (intl !== null) return INTL.test(intl) && !intl.startsWith("91") ? `+${intl}` : null;
   const digits = String(raw ?? "").replace(/\D/g, "").replace(/^0+/, "");
+  // "91" and 10 digits that are not a real Indian mobile is a mistake, not a foreign number
+  // (the app's request form refuses it the same way).
+  if (digits.length === 12 && digits.startsWith("91")) return null;
   return digits.length >= 11 && digits.length <= 15 ? `+${digits}` : null;
 }
 
