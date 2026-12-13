@@ -71,7 +71,7 @@ describe("words", () => {
     expect(removeBody(s)).toContain("It goes from every list and students stop seeing it.");
     expect(removeBody({ ...s, removeKeeps: "repeats" })).toContain("It stays in the list as Cancelled so it is not made again.");
     expect(removeBody({ ...s, removeKeeps: "repeats" })).not.toContain("goes from every list");
-    expect(removeBody({ ...s, removeKeeps: "open" })).toContain("It is running now, so it stays in the list as Cancelled.");
+    expect(removeBody({ ...s, removeKeeps: "open" })).toContain("Students can scan for it right now, so it stays in the list as Cancelled.");
     expect(removedLine({ removed: true })).toBe("Session removed");
     expect(removedLine({ removed: false, cancelled: true, keptBecause: "repeats" })).toBe("Cancelled. It stays in the list as Cancelled so it is not made again.");
   });

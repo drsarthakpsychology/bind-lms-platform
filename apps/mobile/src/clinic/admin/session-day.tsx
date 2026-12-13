@@ -311,7 +311,7 @@ export function StopRepeating({ slotId, title, testID }: { slotId: string; title
 /** What Remove will do, said truthfully before the tap. */
 export function removeBody(s: Pick<AdminSession, "title" | "kind" | "date" | "start" | "end" | "removeKeeps">): string {
   const head = `${sessionTitle(s)}, ${dateLabel(s.date)}, ${rangeLabel(s.start, s.end)}.`;
-  if (s.removeKeeps === "open") return `${head} It is running now, so it stays in the list as Cancelled. Nothing else changes.`;
+  if (s.removeKeeps === "open") return `${head} Students can scan for it right now, so it stays in the list as Cancelled. Nothing else changes.`;
   if (s.removeKeeps === "repeats") return `${head} Nobody has a mark on it. It stays in the list as Cancelled so it is not made again.`;
   return `${head} Nobody has a mark on it. It goes from every list and students stop seeing it.`;
 }
@@ -319,7 +319,7 @@ export function removeBody(s: Pick<AdminSession, "title" | "kind" | "date" | "st
 /** The line after Remove, from what the server actually did. */
 export function removedLine(r: { removed: boolean; cancelled?: boolean; keptBecause?: "open" | "repeats" }): string {
   if (r.removed) return "Session removed";
-  if (r.keptBecause === "open") return "Cancelled. It is running now, so it stays in the list as Cancelled.";
+  if (r.keptBecause === "open") return "Cancelled. Students can scan for it right now, so it stays in the list as Cancelled.";
   return "Cancelled. It stays in the list as Cancelled so it is not made again.";
 }
 

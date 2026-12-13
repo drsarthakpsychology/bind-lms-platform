@@ -1581,7 +1581,7 @@ export type ClinicAdminOverview = {
   /** Days near `date` that have a session that is on, for the calendar dots (absent in older answers). */
   sessionDays?: string[];
   /** `removable`: nobody has an attendance mark or a leave request on it, so "Remove this session" works (absent in older answers). */
-  sessions: (ClinicSession & { counts: { expected: number; in: number; out: number; late: number; onLeave: number }; removable?: boolean; /** Remove keeps it as Cancelled ("open": running now; "repeats": before the database step). */ removeKeeps?: "open" | "repeats" })[];
+  sessions: (ClinicSession & { counts: { expected: number; in: number; out: number; late: number; onLeave: number }; removable?: boolean; /** Remove keeps it as Cancelled ("open": students can scan for it right now; "repeats": before the database step). */ removeKeeps?: "open" | "repeats" })[];
   pendingLeave: number;
   logsDue: number;
   canWrite: boolean;
@@ -1637,7 +1637,7 @@ export type ClinicSessionBody = {
 /** PATCH /clinic/admin/sessions/:id: move, edit, cancel or restore, note. */
 export type ClinicSessionPatch = Partial<Omit<ClinicSessionBody, "cohortIds" | "checkOverlap" | "repeatUntil">> & { status?: "scheduled" | "cancelled" };
 /** DELETE /clinic/admin/sessions/:id: remove a mistaken session nobody has a mark on (409 otherwise: cancel it instead). */
-/** `cancelled`: kept in the list as Cancelled instead ("open": it is running now; "repeats": its weekly slot would make it again before the database step). */
+/** `cancelled`: kept in the list as Cancelled instead ("open": students can scan for it right now; "repeats": its weekly slot would make it again before the database step). */
 export type ClinicRemoveSessionResult = { removed: boolean; cancelled?: boolean; keptBecause?: "open" | "repeats"; notified: number };
 /** POST /clinic/admin/timetable/:id/stop: end a weekly slot and remove its future sessions nobody has a mark on. dryRun: only count. */
 export type ClinicStopRepeatBody = { dryRun?: boolean };
