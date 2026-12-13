@@ -394,6 +394,23 @@ describe("lecture tasks (r12)", () => {
       expect(h.db.tables.submission_files).toEqual([]);
       expect(h.removed).toEqual([[`${A}/s1/1-a.pdf`]]);
     });
+    it("a change whose hand-in is taken back in another tab meanwhile: refused, no new hand-in, uploads removed", async () => {
+      row("pending_review");
+      // The student takes it back in another tab right after the file rows go in.
+      const realFrom = h.db.from;
+      h.db.from = (t: string) => {
+        const q = realFrom(t);
+        if (t === "submissions" && h.db.tables.submission_files.length > 0) {
+          h.db.tables.submissions = [];
+          h.db.tables.submission_files = [];
+        }
+        return q;
+      };
+      expect((await submitWithFiles(A, "", [f("a.pdf")])).error).toMatch(/changed in the meantime/);
+      expect(subs()).toEqual([]);
+      expect(h.db.tables.submission_files).toEqual([]);
+      expect(h.removed).toEqual([[`${A}/s1/1-a.pdf`]]);
+    });
     it("a change after Do it again with files: rows go in, then it waits for review", async () => {
       row("redo");
       expect((await submitWithFiles(A, "", [f("a.pdf")])).error).toBeNull();

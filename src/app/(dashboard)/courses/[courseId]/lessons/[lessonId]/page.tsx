@@ -7,10 +7,11 @@ import { CheckCircle2, ChevronDown, ChevronLeft, FileText, Paperclip, Play } fro
 import { getSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { loadMyCohorts, loadStudentAccess } from "@/lib/cohorts/access";
-import { canWatch, filterLessons, myCohortsFor } from "@/lib/cohorts/rules";
+import { myCohortsFor } from "@/lib/cohorts/rules";
 import { lectureNeighbours } from "@/lib/course/lecture-order";
 import { taskDb } from "@/lib/course/assignment";
 import { mayOpenCourseContent } from "@/lib/course/content-access";
+import { lecturePageView, oldLectureRule } from "@/lib/course/lecture-access";
 import { DEFAULT_ACCEPTED_FORMATS } from "@/lib/media/registry";
 import { VIEW_MODE_COOKIE } from "@/app/(dashboard)/view-mode-constants";
 // Lazy wrapper: the player pulls in hls.js (~500KB min / ~150KB gzip). The
@@ -106,13 +107,27 @@ export default async function LessonPage({
   // get content for a `hidden` (doesn't exist for them) or `live` (locked,
   // "yet to be live") lesson. Admins can still preview either from the
   // builder, whose Watch link resolves here.
+  // The old rule (enrolment or a lectures-only account) for people in no
+  // cohort, worked out, never assumed: a student with only a single-lecture
+  // grant must get that lecture only (src/lib/course/lecture-access.ts).
+  const oldRule = await oldLectureRule(profile, courseId);
+  const view = lecturePageView({
+    access,
+    oldRule,
+    isAdmin: profile.role === "admin",
+    courseId,
+    lessonId,
+    lessons: courseLessonsAll ?? [],
+    handouts: [] as { lesson_id: string | null; course_id: string | null }[],
+  });
+
   if (profile.role !== "admin") {
     if (lesson.status === "hidden") {
       notFound();
     }
-    // Cohorts: a lecture not shared with this person's cohort (or given to
-    // them) does not exist for them.
-    if (!canWatch(access, lessonId, true)) {
+    // Cohorts and grants: a lecture this person may not open does not exist
+    // for them.
+    if (!view.allowed) {
       notFound();
     }
     if (lesson.status === "live") {
@@ -144,13 +159,17 @@ export default async function LessonPage({
   const adminSubs = shownRow && isAdmin ? ((await db.from("submissions").select("id").eq("assignment_id", shownRow.id)).data ?? []) : [];
   const assignment = shownRow ? { ...shownRow, submissions: adminSubs } : null;
 
-  // The picker and Next/Previous only list lectures this person can watch.
-  const courseLessons = filterLessons(access, courseLessonsAll ?? [], true, isAdmin);
-  // Materials on a lecture this person can't watch don't show here either.
-  const visibleLessonIds = new Set(courseLessons.map((l) => l.id));
-  const materials = (materialsAll ?? [])
-    .filter((m) => m.course_id === courseId || m.lesson_id === lessonId)
-    .filter((m) => !m.lesson_id || m.lesson_id === lessonId || visibleLessonIds.has(m.lesson_id));
+  // The picker and Next/Previous only list lectures this person may open, and
+  // only handouts that are course-wide or tied to such a lecture are passed on.
+  const { lessons: courseLessons, handouts: materials } = lecturePageView({
+    access,
+    oldRule,
+    isAdmin,
+    courseId,
+    lessonId,
+    lessons: courseLessonsAll ?? [],
+    handouts: materialsAll ?? [],
+  });
   // A student in 2+ cohorts sees which of their own cohorts this lecture is for.
   const myCohorts = myCohortsAll.filter((c) => access.cohortIds.includes(c.id));
   const lessonCohorts = myCohorts.length > 1 ? myCohortsFor(lessonId, access.cohortsByLesson, myCohorts) : [];

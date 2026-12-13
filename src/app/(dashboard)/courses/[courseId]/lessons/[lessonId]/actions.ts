@@ -376,9 +376,12 @@ async function sendOwn(
   content: Record<string, unknown>,
   extras: Record<string, unknown> = {},
   status: "pending_review" | "approved" = "pending_review",
+  /** Only change this existing row: never make a new one (a change that must not turn into a first send). */
+  mustBe?: string,
 ): Promise<{ error: string | null; submissionId?: string; created?: boolean }> {
   const { profile, task, db } = gate;
   const existing = await readExisting(db, task.id, profile.id);
+  if (mustBe && existing?.id !== mustBe) return { error: CHANGED };
   const rules = { kind: task.kind, resubmit: task.settings.resubmit, dueAt: task.dueAt, allowLate: task.allowLate };
   const check = canSend(rules, existing ? { status: existing.status, resends: existing.resends } : null);
   if (!check.ok) return { error: check.message };
@@ -629,7 +632,8 @@ export async function submitWithFiles(
       return { error: NOT_SAVED };
     }
     const added = ((ins.data ?? []) as { id: string }[]).map((r) => r.id);
-    const sent = await sendOwn(gate, { note: (typeof note === "string" ? note.slice(0, 5000) : "") || null });
+    // Taken back in another tab in the meantime: refused, never a new hand-in without its files.
+    const sent = await sendOwn(gate, { note: (typeof note === "string" ? note.slice(0, 5000) : "") || null }, {}, "pending_review", existing.id);
     if (sent.error || !sent.submissionId) {
       if (added.length) await admin.from("submission_files").delete().in("id", added);
       await dropUploads();

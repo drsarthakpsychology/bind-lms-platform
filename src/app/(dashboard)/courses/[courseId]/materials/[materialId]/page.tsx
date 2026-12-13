@@ -8,7 +8,7 @@ import { taskDb } from "@/lib/course/assignment";
 import { mayOpenCourseContent } from "@/lib/course/content-access";
 import { cleanMaterialTitle } from "@/lib/media/title";
 import { loadStudentAccess } from "@/lib/cohorts/access";
-import { canWatch } from "@/lib/cohorts/rules";
+import { handoutOpen, oldLectureRule } from "@/lib/course/lecture-access";
 import { MaterialViewer } from "./viewer";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 
@@ -65,8 +65,13 @@ export default async function MaterialViewerPage({
   // Cohorts: a material on a lecture this person can't watch doesn't exist for
   // them, and prev/next skips those too. Lectures with no cohort rules apply
   // the old rule (the course layout already checked it).
-  const access = profile.role === "admin" ? null : await loadStudentAccess(profile.id);
-  const canSee = (lessonId: string | null) => !access || !lessonId || canWatch(access, lessonId, true);
+  // The old rule (enrolment or lectures-only) is worked out, never assumed, so
+  // a student with only a single-lecture grant sees only that lecture's
+  // handouts (and course-wide ones) here and in Previous / Next.
+  const isAdmin = profile.role === "admin";
+  const access = isAdmin ? null : await loadStudentAccess(profile.id);
+  const oldRule = isAdmin ? true : await oldLectureRule(profile, courseId);
+  const canSee = (lessonId: string | null) => !access || handoutOpen(access, oldRule, isAdmin, lessonId);
   if (!canSee(material.lesson_id)) notFound();
   if (profile.role !== "admin") {
     const may = await mayOpenCourseContent(profile, { courseId, coursePublished: true, lessonId: material.lesson_id ?? null });
