@@ -114,7 +114,7 @@ export function WeeklyTimetable({ cohortId, slots, actions, canWrite, today }: {
     if (!draft.validTo) return setMsg({ ok: false, text: "Pick the last day it repeats." });
     setBusy(true);
     // The first and last day stay with the slot: a change never makes it repeat for ever.
-    const body: ClinicSlotBody = { cohortIds: [cohortId], weekday: draft.weekday, start: draft.start, end: draft.end, kind: draft.kind, title: draft.title.trim() || KIND_LABEL[draft.kind], place: draft.place.trim() || null, onlineLink: draft.onlineLink.trim() || null, compulsory: draft.compulsory, validFrom: draft.validFrom ?? null, validTo: draft.validTo };
+    const body: ClinicSlotBody = { cohortIds: [cohortId], weekday: draft.weekday, start: draft.start, end: draft.end, kind: draft.kind, title: draft.title.trim() || KIND_LABEL[draft.kind], place: draft.place.trim() || null, onlineLink: draft.onlineLink.trim() || null, compulsory: draft.compulsory, validFrom: draft.validFrom ?? null, validTo: draft.validTo, datesSet: true };
     const x = await actions.saveSlot(editId, body).catch(fail);
     setBusy(false);
     if (!x.ok) return setMsg({ ok: false, text: x.error });

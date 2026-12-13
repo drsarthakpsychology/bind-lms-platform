@@ -304,11 +304,12 @@ type Ask = { kind: "remove" | "cancel"; text: string } | { kind: "stop"; text: s
  * decides and says so), else Cancel; Stop repeating for a weekly one. Each asks
  * first on the page; one press at a time.
  */
-export function SessionActions({ s, removable, api }: { s: ClinicSession; removable?: boolean; api: Pick<SessionDayActions, "removeSession" | "patchSession" | "stopRepeating"> }) {
+export function SessionActions({ s, removable, removeKeeps, api }: { s: ClinicSession; removable?: boolean; /** From the day view: Remove keeps it as Cancelled. Absent (timetable): unknown, the text says both. */ removeKeeps?: "open" | "repeats" | null; api: Pick<SessionDayActions, "removeSession" | "patchSession" | "stopRepeating"> }) {
   const router = useRouter();
   const [ask, setAsk] = React.useState<Ask>(null);
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
+  const [done, setDone] = React.useState<string | null>(null);
   const lock = React.useRef(false);
   const title = s.title || KIND_LABEL[s.kind];
   const when = `${title}, ${dayShort(s.date)}, ${timeRange(s.start, s.end)}.`;
@@ -324,6 +325,8 @@ export function SessionActions({ s, removable, api }: { s: ClinicSession; remova
     lock.current = false;
     setBusy(false);
     if (!x.ok) return setErr(x.error);
+    const r = x.data as Partial<ClinicRemoveSessionResult> | null;
+    if (ask?.kind === "remove" && r && r.removed === false) setDone(r.keptBecause === "open" ? "Cancelled. It is running now, so it stays in the list as Cancelled." : "Cancelled. It stays in the list as Cancelled so it is not made again.");
     setAsk(null);
     router.refresh();
   };
@@ -362,7 +365,7 @@ export function SessionActions({ s, removable, api }: { s: ClinicSession; remova
         <div className="flex flex-wrap gap-2">
           {!off ? (
             removable !== false ? (
-              <button type="button" className={btn.danger} onClick={() => setAsk({ kind: "remove", text: `${when} It goes from every list and students stop seeing it. Only when nobody has a mark on it.` })}>
+              <button type="button" className={btn.danger} onClick={() => setAsk({ kind: "remove", text: removeText(when, removeKeeps) })}>
                 Remove this session
               </button>
             ) : (
@@ -383,6 +386,19 @@ export function SessionActions({ s, removable, api }: { s: ClinicSession; remova
           {err}
         </p>
       ) : null}
+      {done ? (
+        <p role="status" className="type-small font-semibold">
+          {done}
+        </p>
+      ) : null}
     </div>
   );
+}
+
+/** What Remove will do, said truthfully before the click. `keeps` undefined: not known on this page. */
+export function removeText(when: string, keeps: "open" | "repeats" | null | undefined): string {
+  if (keeps === "open") return `${when} It is running now, so it stays in the list as Cancelled. Nothing else changes.`;
+  if (keeps === "repeats") return `${when} Nobody has a mark on it. It stays in the list as Cancelled so it is not made again.`;
+  if (keeps === undefined) return `${when} If nobody has a mark on it, it goes and students stop seeing it. If it is running now or its weekly timetable would make it again, it stays in the list as Cancelled instead.`;
+  return `${when} Nobody has a mark on it. It goes from every list and students stop seeing it.`;
 }

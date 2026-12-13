@@ -86,7 +86,7 @@ export function ClinicToday({ data, q, track, actions }: { data: ClinicAdminOver
                   </div>
                   {data.canWrite && actions ? (
                     <div className="mt-3">
-                      <SessionActions s={s} removable={s.removable} api={actions} />
+                      <SessionActions s={s} removable={s.removable} removeKeeps={s.removeKeeps ?? null} api={actions} />
                     </div>
                   ) : null}
                 </RowItem>

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ClinicAttendanceRow, ClinicLiveAttendance, ClinicSession } from "@/lib/clinic/types";
 import { OnTimeQuick } from "./live-attendance";
-import { DayControl, NewSession, SessionActions, checkDraft, repeatLine, repeatTag, stopLine } from "./session-day";
+import { DayControl, NewSession, SessionActions, checkDraft, removeText, repeatLine, repeatTag, stopLine } from "./session-day";
 
 const push = vi.fn();
 const refresh = vi.fn();
@@ -27,6 +27,21 @@ describe("words", () => {
     const d = { title: "DAY 3", date: "2026-12-20", start: "09:00", end: "11:00", kind: "class" as const, place: "", onlineLink: "", compulsory: true, repeat: true, until: "" };
     expect(checkDraft(d)).toBe("Pick the last day it repeats.");
     expect(checkDraft({ ...d, until: "2027-01-10" })).toBeNull();
+  });
+});
+
+describe("remove wording", () => {
+  it("never promises the session goes when it will stay as Cancelled, and says so after", async () => {
+    expect(removeText("DAY 1.", "repeats")).toBe("DAY 1. Nobody has a mark on it. It stays in the list as Cancelled so it is not made again.");
+    expect(removeText("DAY 1.", "open")).toContain("It is running now");
+    expect(removeText("DAY 1.", null)).toContain("It goes from every list");
+    expect(removeText("DAY 1.", undefined)).toContain("it stays in the list as Cancelled instead");
+    const api = { removeSession: vi.fn(async () => ok({ removed: false, cancelled: true, keptBecause: "repeats" as const, notified: 0 })), patchSession: vi.fn(), stopRepeating: vi.fn() };
+    render(<SessionActions s={session()} removable removeKeeps="repeats" api={api as never} />);
+    fireEvent.click(screen.getByRole("button", { name: "Remove this session" }));
+    expect(screen.getByText(/It stays in the list as Cancelled so it is not made again\./)).toBeTruthy();
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Yes, remove it" })));
+    expect(screen.getByRole("status").textContent).toBe("Cancelled. It stays in the list as Cancelled so it is not made again.");
   });
 });
 
