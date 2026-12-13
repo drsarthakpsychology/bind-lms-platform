@@ -18,6 +18,7 @@ import type {
   ClinicPublishResult,
   ClinicQuotaRow,
   ClinicQuotas,
+  ClinicRemoveSessionResult,
   ClinicScheduleSync,
   ClinicSession,
   ClinicSessionBody,
@@ -25,6 +26,7 @@ import type {
   ClinicShowCode,
   ClinicSlot,
   ClinicSlotBody,
+  ClinicStopRepeatResult,
   ClinicStudentDetail,
   ClinicTrackers,
 } from "@/lib/app-api/contract";
@@ -60,7 +62,7 @@ import { approvedLeaveMap, earlyLeaveMap, overLimitOnApprove, toLeaveRequest } f
 import { generatePlan, opdDays, seatsOn, visitsNeeded } from "./opd";
 import { newSecret, showCode as codeNow } from "./qr";
 import { teamsActive, teamsAfterBatchChange } from "./teams";
-import { addDays, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
+import { addDays, dateRange, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
 import { batchOfKind, bySchedule, expandTimetable, toSession, toSlot } from "./timetable";
 import { PRESS_START_MESSAGE, scanGate, trackingOf } from "./tracking";
 import { endCounts, onTimeOf, trackingWire } from "./tracking-view";
@@ -76,20 +78,33 @@ const fmtDay = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateStrin
 
 /* ---------------------------------------------------------- overview */
 
-export async function overview(db: Db, cohort: string | null | undefined, canWrite: boolean, now: number): Promise<ClinicAdminOverview> {
+/**
+ * The admin Clinic screen for one day: today unless `date` names another day
+ * (any day, India time). Its sessions with their counts, and the days near it
+ * that have sessions (the calendar's dots).
+ */
+export async function overview(db: Db, cohort: string | null | undefined, canWrite: boolean, now: number, date?: string | null): Promise<ClinicAdminOverview> {
   const today = todayOf(now);
+  const day = date && isDate(date) ? date : today;
   const { cohorts, cohortId } = await adminCohort(db, cohort);
-  if (!cohortId) return { v: 1, cohorts, cohortId: null, today, sessions: [], pendingLeave: 0, logsDue: 0, canWrite };
+  if (!cohortId) return { v: 1, cohorts, cohortId: null, today, date: day, sessionDays: [], sessions: [], pendingLeave: 0, logsDue: 0, canWrite };
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);
-  const todays = b.sessions.filter((s) => s.date === today);
-  const sessions = todays.map((row) => {
-    const live = liveRows(b, row, people, now);
-    return { ...toSession(row), tracking: trackingWire(row, now, b.settings.late_minutes), counts: { expected: live.counts.expected, in: live.counts.in, out: live.counts.out, late: live.counts.late, onLeave: live.counts.onLeave } };
-  });
+  const sessions = b.sessions
+    .filter((s) => s.date === day)
+    .map((row) => {
+      const live = liveRows(b, row, people, now);
+      return { ...toSession(row), tracking: trackingWire(row, now, b.settings.late_minutes), counts: { expected: live.counts.expected, in: live.counts.in, out: live.counts.out, late: live.counts.late, onLeave: live.counts.onLeave }, removable: !hasMarks(b.att, b.leaves, row.id) };
+    });
+  const sessionDays = [...new Set(b.sessions.filter((s) => s.status === "scheduled" && Math.abs(daysBetween(day, s.date)) <= 120).map((s) => s.date))].sort();
   const pendingLeave = b.leaves.filter((l) => l.status === "pending").length;
   const logsDue = people.reduce((n, p) => n + myVisits(b, p.userId, today).filter((v) => v.state === "due").length, 0);
-  return { v: 1, cohorts, cohortId, today, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite };
+  return { v: 1, cohorts, cohortId, today, date: day, sessionDays, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite };
+}
+
+/** Someone has an attendance mark on the session, or a leave request for it that still counts. */
+function hasMarks(att: readonly Pick<AttendanceRow, "session_id">[], leaves: readonly Pick<LeaveRow, "session_ids" | "status">[], sessionId: string): boolean {
+  return att.some((a) => a.session_id === sessionId) || leaves.some((l) => (l.status === "pending" || l.status === "approved") && l.session_ids.includes(sessionId));
 }
 
 /* --------------------------------------------------------- timetable */
@@ -205,9 +220,48 @@ async function notifySession(db: Db, s: SessionRow, title: string, text: string,
 
 const when = (s: { date: string; start_time: string; end_time: string }) => `${fmtDay(s.date)}, ${hhmm(s.start_time)} to ${hhmm(s.end_time)}`;
 
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+/** "9:00" for "09:00:00". */
+const clock = (t: string) => hhmm(t).replace(/^0(\d)/, "$1");
+
+/** Sessions that are on, of any of these cohorts, on one of these days, at a time that overlaps start to end. */
+async function overlapsFor(db: Db, cohortIds: readonly string[], dates: readonly string[], start: string, end: string): Promise<SessionRow[]> {
+  if (!dates.length) return [];
+  const want = new Set(dates);
+  const found = new Map<string, SessionRow>();
+  for (const c of new Set(cohortIds)) {
+    const rows = must(await db.from("clinic_sessions").select("*").contains("cohort_ids", [c]).gte("date", dates[0]!).lte("date", dates[dates.length - 1]!), [] as SessionRow[]);
+    for (const r of rows) if (r.status === "scheduled" && want.has(r.date) && hhmm(r.start_time) < end && start < hhmm(r.end_time)) found.set(r.id, r);
+  }
+  return [...found.values()].sort((a, b) => (a.date + a.start_time).localeCompare(b.date + b.start_time));
+}
+
+/** "DAY 1, 9:00 to 11:00, is already on this day. Add anyway?" */
+export function overlapMessage(rows: readonly Pick<SessionRow, "title" | "date" | "start_time" | "end_time">[], repeating: boolean): string {
+  const shown = rows.slice(0, 3).map((r) => `${r.title}, ${repeating ? `${fmtDay(r.date)}, ` : ""}${clock(r.start_time)} to ${clock(r.end_time)},`);
+  const more = rows.length > 3 ? " and others" : "";
+  const list = shown.length > 1 ? `${shown.slice(0, -1).join(" ")} and ${shown[shown.length - 1]}` : shown[0];
+  return `${list}${more} ${shown.length > 1 || more ? "are" : "is"} already on ${repeating ? "one of these days" : "this day"}. Add anyway?`;
+}
+
+/**
+ * A new session. Without `repeatUntil`: ONE session on `date` (the default).
+ * With it: "Repeat every week", a weekly slot on the date's weekday from
+ * `date` until `repeatUntil`, and its sessions. Answers the first session.
+ */
 export async function createSession(db: Db, body: ClinicSessionBody, actor: string, now: number): Promise<ClinicSession> {
   if (hhmm(body.end) <= hhmm(body.start)) throw new ApiFail("bad_request", "End must be after start.", { fields: ["end"] });
+  if (body.repeatUntil !== undefined) {
+    if (body.repeatUntil < body.date) throw new ApiFail("bad_request", "The last day is before the first day.", { fields: ["repeatUntil"] });
+    if (daysBetween(body.date, body.repeatUntil) > 366) throw new ApiFail("bad_request", "Repeat for at most a year at a time.", { fields: ["repeatUntil"] });
+  }
   await checkCohorts(db, body.cohortIds);
+  const dates = body.repeatUntil !== undefined ? dateRange(body.date, body.repeatUntil).filter((d) => weekday(d) === weekday(body.date)) : [body.date];
+  if (body.checkOverlap) {
+    const clash = await overlapsFor(db, body.cohortIds, dates, hhmm(body.start), hhmm(body.end));
+    if (clash.length) throw new ApiFail("conflict", overlapMessage(clash, dates.length > 1), { reason: "overlap" });
+  }
+  if (body.repeatUntil !== undefined) return createRepeating(db, body, body.repeatUntil, actor, now);
   const row = must(
     await db
       .from("clinic_sessions")
@@ -235,6 +289,112 @@ export async function createSession(db: Db, body: ClinicSessionBody, actor: stri
   )!;
   if (body.notify !== false && row.date >= todayOf(now)) await notifySession(db, row, `New session: ${row.title}`, `${row.title} added on ${when(row)}${row.place ? `, ${row.place}` : ""}.`, actor);
   return toSession(row);
+}
+
+async function createRepeating(db: Db, body: ClinicSessionBody, until: string, actor: string, now: number): Promise<ClinicSession> {
+  const slot = must(
+    await db
+      .from("clinic_timetable_slots")
+      .insert({
+        id: crypto.randomUUID(),
+        cohort_ids: [...new Set(body.cohortIds)],
+        weekday: weekday(body.date),
+        start_time: hhmm(body.start),
+        end_time: hhmm(body.end),
+        kind: body.kind,
+        title: body.title.trim(),
+        place: body.place?.trim() || null,
+        online_link: body.onlineLink?.trim() || null,
+        compulsory: body.compulsory ?? !batchOfKind(body.kind),
+        valid_from: body.date,
+        valid_to: until,
+        active: true,
+        created_by: actor,
+      })
+      .select("*")
+      .single(),
+    null as SlotRow | null,
+  )!;
+  const { sessions } = expandTimetable([slot], body.date, until, []);
+  const note = body.note?.trim() || null;
+  for (const part of chunk(sessions, 500)) must(await db.from("clinic_sessions").insert(part.map((s) => ({ id: crypto.randomUUID(), ...s, note, created_by: actor }))), null);
+  const first = must(await db.from("clinic_sessions").select("*").eq("slot_id", slot.id).order("date").limit(1), [] as SessionRow[])[0];
+  if (!first) throw new ApiFail("server_error");
+  if (body.notify !== false && until >= todayOf(now)) {
+    const from = first.date < todayOf(now) ? todayOf(now) : first.date;
+    await notifySession(db, first, `New weekly session: ${first.title}`, `${first.title} every ${WEEKDAYS[slot.weekday]}, ${hhmm(first.start_time)} to ${hhmm(first.end_time)}, from ${fmtDay(from)} until ${fmtDay(until)}${first.place ? `, ${first.place}` : ""}.`, actor);
+  }
+  return toSession(first);
+}
+
+/**
+ * "Remove this session": a mistaken session nobody has a mark on goes for
+ * good (students stop seeing it; nobody can be marked absent for it). With a
+ * mark or a leave request on it, the admin cancels it instead. Students are
+ * told only when it was still to come and on.
+ */
+export async function removeSession(db: Db, id: string, actor: string, now: number): Promise<ClinicRemoveSessionResult> {
+  const row = await sandboxRow(must(await db.from("clinic_sessions").select("*").eq("id", id).maybeSingle(), null as SessionRow | null));
+  if (!row) throw new ApiFail("not_found");
+  const att = must(await db.from("clinic_attendance").select("session_id").eq("session_id", id), [] as { session_id: string }[]);
+  const leaves = must(await db.from("clinic_leave_requests").select("session_ids, status").contains("session_ids", [id]), [] as Pick<LeaveRow, "session_ids" | "status">[]);
+  if (hasMarks(att, leaves, id)) throw new ApiFail("conflict", "Someone already has a mark or a leave request on this session, so it cannot be removed. Cancel it instead.", { reason: "has_marks" });
+  must(await db.from("clinic_sessions").delete().eq("id", id), null);
+  if (row.slot_id) await keepSlotFromRemaking(db, row.slot_id, row.date);
+  let notified = 0;
+  if (row.status === "scheduled" && instant(row.date, row.end_time) > now) notified = await notifySession(db, row, `Cancelled: ${row.title}`, `${row.title} on ${when(row)} is cancelled.`, actor);
+  return { removed: true, notified };
+}
+
+/**
+ * A removed session of a weekly slot must not come back the next time the
+ * timetable makes sessions: when it was the slot's first one, the slot now
+ * starts the day after it.
+ */
+async function keepSlotFromRemaking(db: Db, slotId: string, date: string): Promise<void> {
+  const slot = must(await db.from("clinic_timetable_slots").select("*").eq("id", slotId).maybeSingle(), null as SlotRow | null);
+  if (!slot) return;
+  const earlier = must(await db.from("clinic_sessions").select("id").eq("slot_id", slotId).lt("date", date).limit(1), [] as { id: string }[]);
+  if (earlier.length || (slot.valid_from && slot.valid_from > date)) return;
+  const from = addDays(date, 1);
+  if (slot.valid_to && slot.valid_to < from) must(await db.from("clinic_timetable_slots").update({ active: false }).eq("id", slotId), null);
+  else must(await db.from("clinic_timetable_slots").update({ valid_from: from }).eq("id", slotId), null);
+}
+
+/**
+ * "Stop repeating": the weekly slot ends, and its sessions still to come that
+ * nobody has a mark or leave request on are removed. Past sessions and any
+ * with marks stay. `dryRun` only counts (for the confirm).
+ */
+export async function stopRepeating(db: Db, slotId: string, body: { dryRun?: boolean }, actor: string, now: number): Promise<ClinicStopRepeatResult> {
+  const slot = await sandboxRow(must(await db.from("clinic_timetable_slots").select("*").eq("id", slotId).maybeSingle(), null as SlotRow | null));
+  if (!slot) throw new ApiFail("not_found");
+  const today = todayOf(now);
+  const rows = must(await db.from("clinic_sessions").select("*").eq("slot_id", slotId).gte("date", today).order("date"), [] as SessionRow[]);
+  const coming = rows.filter((r) => instant(r.date, r.end_time) > now);
+  const ids = coming.map((r) => r.id);
+  const att: { session_id: string }[] = [];
+  for (const part of chunk(ids)) att.push(...must(await db.from("clinic_attendance").select("session_id").in("session_id", part), [] as { session_id: string }[]));
+  const leaves: Pick<LeaveRow, "session_ids" | "status">[] = [];
+  for (const c of slot.cohort_ids) leaves.push(...must(await db.from("clinic_leave_requests").select("session_ids, status").eq("cohort_id", c).in("status", ["pending", "approved"]), [] as Pick<LeaveRow, "session_ids" | "status">[]));
+  const go = coming.filter((r) => !hasMarks(att, leaves, r.id));
+  const goIds = new Set(go.map((r) => r.id));
+  const keptRows = coming.filter((r) => !goIds.has(r.id));
+  // The slot ends on its last kept session, else yesterday (never before it starts).
+  const stays = rows.filter((r) => !goIds.has(r.id)); // today's finished ones count as kept too
+  const lastKept = stays.length ? stays[stays.length - 1]!.date : null;
+  const lastPast = must(await db.from("clinic_sessions").select("date").eq("slot_id", slotId).lt("date", today).order("date", { ascending: false }).limit(1), [] as { date: string }[])[0]?.date ?? null;
+  const endsOn = lastKept ?? lastPast;
+  const result = { removed: go.length, kept: keptRows.length, endsOn };
+  if (body.dryRun) return { dryRun: true, ...result };
+  for (const part of chunk([...goIds])) must(await db.from("clinic_sessions").delete().in("id", part), null);
+  const end = lastKept ?? addDays(today, -1);
+  const stamp = new Date(now).toISOString();
+  if (slot.valid_from && end < slot.valid_from) must(await db.from("clinic_timetable_slots").update({ active: false, updated_at: stamp }).eq("id", slotId), null);
+  else must(await db.from("clinic_timetable_slots").update({ valid_to: slot.valid_to && slot.valid_to < end ? slot.valid_to : end, updated_at: stamp }).eq("id", slotId), null);
+  const shown = go.filter((r) => r.status === "scheduled");
+  if (shown.length) await notifySession(db, shown[0]!, `Cancelled: ${slot.title}`, `${slot.title} no longer repeats every ${WEEKDAYS[slot.weekday]}. It is cancelled from ${fmtDay(shown[0]!.date)}.`, actor);
+  return { dryRun: false, ...result };
 }
 
 export async function patchSession(db: Db, id: string, patch: ClinicSessionPatch, actor: string, now: number): Promise<ClinicSession> {

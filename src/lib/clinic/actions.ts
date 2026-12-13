@@ -103,8 +103,8 @@ export async function clinicSubmitCaseLog(input: unknown) {
 
 /* ------------------------------------------------------------ admin */
 
-export async function clinicAdminOverview(cohortId?: string | null) {
-  return run("admin", (p) => admin.overview(clinicDb(), cohort(cohortId), isSuperAdmin(p), Date.now()));
+export async function clinicAdminOverview(cohortId?: string | null, date?: string | null) {
+  return run("admin", (p) => admin.overview(clinicDb(), cohort(cohortId), isSuperAdmin(p), Date.now(), typeof date === "string" ? date : null));
 }
 export async function clinicListSlots(cohortId?: string | null) {
   return run("admin", () => admin.listSlots(clinicDb(), cohort(cohortId)));
@@ -129,6 +129,12 @@ export async function clinicCreateSession(input: unknown) {
 }
 export async function clinicPatchSession(sessionId: string, input: unknown) {
   return run("super", (p) => admin.patchSession(clinicDb(), id(sessionId), parse(s.sessionPatchSchema, input), p.id, Date.now()), "clinic-admin");
+}
+export async function clinicRemoveSession(sessionId: string) {
+  return run("super", (p) => admin.removeSession(clinicDb(), id(sessionId), p.id, Date.now()), "clinic-admin");
+}
+export async function clinicStopRepeating(slotId: string, input: unknown) {
+  return run("super", (p) => admin.stopRepeating(clinicDb(), id(slotId), parse(s.stopRepeatSchema, input), p.id, Date.now()), "clinic-admin");
 }
 export async function clinicSetDayNote(input: unknown) {
   return run("super", (p) => admin.setDayNote(clinicDb(), parse(s.dayNoteSchema, input), p.id, Date.now()), "clinic-admin");

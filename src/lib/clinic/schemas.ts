@@ -70,7 +70,10 @@ export const sessionSchema = z.object({
   compulsory: z.boolean().optional(),
   note: text(500).nullable().optional(),
   notify: z.boolean().optional(),
+  checkOverlap: z.boolean().optional(),
+  repeatUntil: date.optional(),
 });
+export const stopRepeatSchema = z.object({ dryRun: z.boolean().optional() });
 export const sessionPatchSchema = z.object({
   date: date.optional(),
   start: time.optional(),
