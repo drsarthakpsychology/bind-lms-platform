@@ -1,7 +1,7 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
-import { Text } from "react-native";
+import { Pressable, Text } from "react-native";
 
 import { Screen, screenList } from "@/ds";
 import { notificationLines } from "@/screens/notifications/list";
@@ -132,17 +132,21 @@ describe("500 rows, a window drawn", () => {
       const [drafts, setDrafts] = React.useState<Record<string, ReplyDraft>>({});
       return (
         <>
-          <Text testID="toggle" onPress={() => setOn((v) => !v)}>toggle</Text>
+          <Pressable testID="toggle" onPress={() => setOn((v) => !v)}><Text>toggle</Text></Pressable>
           {on ? <PostView p={post} draft={drafts.w9} onDraft={(id, patch) => setDrafts((d) => ({ ...d, [id]: { open: false, text: "", anon: false, ...d[id], ...patch } }))} onReact={() => undefined} onReply={async () => true} onMore={() => undefined} /> : null}
         </>
       );
     }
     await render(<Harness />);
     fireEvent.press(screen.getByTestId("post-replies-w9"));
-    fireEvent.changeText(screen.getByTestId("reply-field-w9"), "Thank you for this");
-    fireEvent.press(screen.getByTestId("toggle"));
-    await waitFor(() => expect(screen.queryByTestId("post-w9")).toBeNull());
-    fireEvent.press(screen.getByTestId("toggle"));
+    fireEvent.changeText(await screen.findByTestId("reply-field-w9"), "Thank you for this");
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("toggle"));
+    });
+    expect(screen.queryByTestId("post-w9")).toBeNull();
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("toggle"));
+    });
     await waitFor(() => expect(screen.getByTestId("reply-field-w9").props.value).toBe("Thank you for this"));
   });
 

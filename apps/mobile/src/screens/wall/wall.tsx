@@ -159,7 +159,7 @@ export function PostView({ p, draft = NO_DRAFT, onDraft, onReact, onReply, onMor
               setBusy(true);
               const sent = await onReply(p.id, text.trim(), anon);
               setBusy(false);
-              if (sent) onDraft(p.id, null);
+              if (sent) onDraft(p.id, { text: "", anon: false });
             }}
             testID={`reply-send-${p.id}`}
           />
