@@ -35,6 +35,22 @@ the student wins something.
    become plain fades. Everything else stays.
 12. **Every animated SVG path goes through `safePath` / `finite`** from
    `src/lib/svg-safe.ts`, so a NaN in data can never crash the native view.
+13. **The 100ms tap rule.** A visible answer starts on press-in, on the UI
+   thread, with no wait for JS, the network or navigation. If the result
+   takes longer than 100ms the pressed thing shows busy; it never looks idle.
+14. **Fast vs slow.** Anything the student caused uses the ladder (100 to
+   260ms). Only waits the student cannot shorten (launch, a lecture getting
+   ready, marking, sending) use the calm values (`calm`, `breath`).
+15. **Stagger**: 40ms, 8 steps at most, the first screenful only; never on a
+   refresh, never on search results, never on a list over 40 rows.
+16. **UI thread only** for press, drag, sheet, scrub, shimmer, progress fill
+   and every loop. JS only starts things. No core `Animated`, no
+   `PanResponder` (`__tests__/motion-kit.test.tsx` checks; `src/admin/kit.tsx`
+   is the one file allowed until its rebuild).
+17. **Do not animate** typing results, tab switches, scroll, recycled list
+   cells, anything repeated many times a minute, anything under a keyboard.
+18. **Reduce Motion**: movement becomes a fade or nothing; the meaning, the
+   haptic and the words stay.
 
 ## Tokens (`tokens.ts`)
 
@@ -61,6 +77,11 @@ the student wins something.
 | `dur.head` / `body` / `bodyDelay` | 220 / 240 / 70 | screen arrival: header, then body |
 | `dur.calm` / `rest` / `drift` | 600 / 900 / 2600 | slow on purpose, the calm tools only: a soft change, the pebble coming to rest, a worry floating away |
 | `dur.tick` | 1000 | one second of a countdown ring, linear (the attendance code) |
+| `dur.waitHint` | 1000 | a wait this long gets the brand wait (`Wait`, `useSlow`) |
+| `dur.waitLate` | 4000 | a wait this long says "Still trying" (`Wait`, `StillTrying`) |
+| `dur.breath` | 1800 | one slow in-and-out of the brand wait mark, ease in-out; waits only |
+| `dur.splashOut` | 260 | the splash fading into the app (same as `enter`) |
+| `dur.done` | 1200 | how long a button's done face stays (`useDoneFlash`) |
 | `shakeMove` | steps -1, 1, -0.66, 0.42, 0 over 45, 70, 60, 55, 50ms; reach form 9, pin 12, row 6 (px) | the one "no" shake, through `shakeX(reach)` |
 | `shift.*` | swapOut 6, swapIn 8, reveal 6, toast 12, tab 8, drop 14 (px) | distances |
 | `beats.*` | result 0, haptic 280, particles 320, sticker 640, stats 900 (ms) | the order of a celebration |
@@ -140,6 +161,64 @@ rows skip the slide). `<RowList still>` turns it off.
 - `Reveal` settles freshly loaded content in with a fade and a 6px rise. Wrap
   one block, not a fragment (it is a View, so the parent's `gap` no longer
   spaces the children inside it).
+
+### Waits: three levels by length
+1. **Under 120ms**: nothing.
+2. **120ms to about 1s**: a skeleton in the real shape (`Loaded`, `LoadSwap`).
+   Compose the shapes from `@/ds` inside one `SkeletonGroup`, matching the
+   loaded page's first screenful (heights, corners, gaps), so nothing moves
+   more than 8px when content lands:
+   ```tsx
+   <SkeletonGroup>
+     <SkeletonTitle sub />
+     <SkeletonChips n={4} />
+     <SkeletonStatRow n={3} />
+     <SkeletonCard h={132} />
+     <SkeletonTile />
+     <SkeletonRow icon /><SkeletonRow i={1} />
+   </SkeletonGroup>
+   ```
+   `RowsSkeleton` is only for screens that really are a plain list.
+3. **Over 1s**: the brand wait, `Wait` from `@/motion`: the pixel arrows
+   running left to right while the whole mark breathes (`dur.breath`), with
+   one plain line naming what is happening. `size="inline"` (a row, under a
+   button or in a card) or `size="stage"` (centred, bigger: player, launch).
+   `field` on the blue field. After `dur.waitLate` the line becomes "Still
+   trying" (`late={false}` for waits that are long by nature: marking, an
+   upload with a bar); offline it says so. Reduce Motion: a still mark, the
+   same words.
+   ```tsx
+   {checking ? <Wait after={dur.waitHint} label="Reading your paragraph" /> : null}
+   <Wait size="stage" label="Getting your lecture ready" />
+   <Wait size="stage" after={600} />   // buffering: the mark alone
+   ```
+   Lines: launch "Opening VIBHA"; first sync "Getting your lessons ready";
+   lecture "Getting your lecture ready"; marking "Marking your paper", the
+   report "Reading your paragraph"; upload "Sending, 42%" with a real bar.
+   `PixelLoader` and `useSlow` still import from `@/moments/parts`.
+
+**Stale then fresh.** Saved data shows at once and still; the refresh is
+silent: no spinner, no skeleton, no reveal on fresh data; changed numbers
+roll; added rows fade in. Pull to refresh is the only visible refresh.
+
+**Progress.** Determinate whenever bytes or steps are known (`ProgressFill`),
+with the percentage in words.
+
+**Saves.** The button goes busy at once, then shows its done face for
+`dur.done`:
+```tsx
+const [saved, flashSaved] = useDoneFlash();
+<Button label="Save" busy={m.isPending} done={saved} doneLabel="Saved" onPress={() => m.mutate(v, { onSuccess: flashSaved })} />
+```
+The done face (a tick that draws itself and the words) cross-fades in place,
+never changes the button's size, and never blocks a press. The screen still
+gives its own success haptic.
+
+**Empty and error.** Student empty states may carry a small drawing:
+`<QuietEmpty sketch="tray" .../>` or `<EmptyState sketch="book" .../>`
+(`tray`, `tick`, `search`, `book`, `calendar`), plus one action wherever a
+sensible next step exists. Errors stay plain with "Try again", no drawing,
+no mascot. Admin screens stay plain.
 
 ### Numbers
 ```tsx
@@ -278,8 +357,10 @@ else. Mount Confetti at the screen root, not inside a scroll.
 const tier = useMotionTier();          // { low, particles, pageBehind }
 <Confetti count={scaled(36, tier)} />
 ```
-Worked out once per launch: low-end is Android with 2GB RAM or less, Android
-10 or older, or a screen density of 2 or less. Reduce Motion is separate.
+Worked out once per launch: low-end is Android with about 2GB RAM or less
+(`LOW_MEMORY`, 2.2GB) or Android 10 or older. Screen density no longer counts
+(owner, round 12): an ordinary 720p phone gets the full motion. The rule is
+`isLowEnd()` in `tier.ts`, tested for sample phones. Reduce Motion is separate.
 
 ### Tab bar and screen transitions
 - `src/nav/tabs.tsx` uses `MotionTabBar` (the Layers look, docs/DESIGN.md): a
