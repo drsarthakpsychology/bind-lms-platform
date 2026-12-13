@@ -1,8 +1,11 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, ChevronDown, CircleAlert, Loader2, Upload, Video as VideoIcon } from "lucide-react";
-import { prepareVideoUpload, createLessonWithVideo, type CreateLessonState, type SignedUploadResult } from "./actions";
+import { prepareVideoUpload, createLessonWithVideo, setLessonStatus, type CreateLessonState } from "./actions";
+import { useVideoUploader } from "./upload-client";
+import { UploadProgress } from "./video-upload";
 import { SUBMISSION_TYPE_OPTIONS } from "@/lib/media/registry";
 import { ALL_COHORTS } from "@/lib/cohorts/rules";
 import { cn } from "@/lib/utils";
@@ -46,10 +49,14 @@ export function LessonForm({
   const formRef = useRef<HTMLFormElement>(null);
   const wasPending = useRef(false);
 
-  const [uploadStatus, setUploadStatus] = useState<"idle" | "uploading" | "done" | "error">("idle");
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const [videoPath, setVideoPath] = useState<string | null>(null);
-  const [fileName, setFileName] = useState<string | null>(null);
+  // Upload: picking a new file stops the earlier one; Cancel, Try again and a
+  // leave-page warning live in the uploader (upload-client.ts).
+  const uploader = useVideoUploader({ prepare: (name) => prepareVideoUpload(courseId, name) });
+  const upload = uploader.state;
+  const resetUpload = uploader.reset;
+  const uploadStatus = upload.phase;
+  const videoPath = upload.phase === "done" ? upload.key : null;
+  const fileName = upload.phase === "idle" ? null : upload.fileName;
   const [requiresAssignment, setRequiresAssignment] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -60,9 +67,7 @@ export function LessonForm({
   useEffect(() => {
     if (wasPending.current && !pending && !state.error) {
       formRef.current?.reset();
-      setUploadStatus("idle");
-      setVideoPath(null);
-      setFileName(null);
+      resetUpload();
       setRequiresAssignment(false);
       setTitle("");
       setDescription("");
@@ -70,49 +75,13 @@ export function LessonForm({
       setShareWith(initialCohort ?? "");
     }
     wasPending.current = pending;
-  }, [pending, state.error, defaultWeek, initialCohort]);
+  }, [pending, state.error, defaultWeek, initialCohort, resetUpload]);
 
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = ""; // the same file can be picked again later
     if (!file) return;
-
-    setFileName(file.name);
-    setUploadStatus("uploading");
-    setUploadError(null);
-    setVideoPath(null);
-
-    let signed: SignedUploadResult;
-    try {
-      signed = await prepareVideoUpload(courseId, file.name);
-    } catch {
-      setUploadStatus("error");
-      setUploadError("Could not prepare the upload. Check your connection and try again.");
-      return;
-    }
-
-    if (!signed.ok) {
-      setUploadStatus("error");
-      setUploadError(signed.error);
-      return;
-    }
-
-    try {
-      // Upload DIRECTLY to the R2 pre-signed PUT URL, no Supabase byte, so the
-      // 50MB Free-plan cap can't block large source videos.
-      const res = await fetch(signed.url, { method: "PUT", body: file });
-      if (!res.ok) {
-        setUploadStatus("error");
-        setUploadError(`Upload failed (${res.status}).`);
-        return;
-      }
-    } catch {
-      setUploadStatus("error");
-      setUploadError("The upload failed. Check your connection and try again.");
-      return;
-    }
-
-    setVideoPath(signed.key);
-    setUploadStatus("done");
+    void uploader.start(file);
   }
 
   const canSubmit = uploadStatus === "done" && !pending && (!needsCohort || Boolean(shareWith));
@@ -158,40 +127,22 @@ export function LessonForm({
         <Label>Video</Label>
         <div className="flex flex-wrap items-center gap-3">
           <label
-            className={buttonVariants({ variant: "secondary", size: "default" }) + " cursor-pointer"}
+            className={buttonVariants({ variant: "secondary", size: "default" }) + " cursor-pointer focus-within:ring-[3px] focus-within:ring-ring/60"}
           >
-            {uploadStatus === "uploading" ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-            ) : (
-              <Upload className="size-4" aria-hidden />
-            )}
+            <Upload className="size-4" aria-hidden />
             {fileName ? "Choose a different file" : "Choose video file"}
             <input
               type="file"
               accept="video/mp4,video/quicktime,video/webm,video/x-matroska"
-              className="hidden"
+              className="sr-only"
               onChange={handleFile}
             />
           </label>
           {fileName && (
-            <span className="truncate text-small text-muted-foreground">{fileName}</span>
+            <span className="min-w-0 truncate text-small text-muted-foreground">{fileName}</span>
           )}
         </div>
-        {uploadStatus === "uploading" && (
-          <p className="text-caption text-status-pending-fg">Uploading in the background…</p>
-        )}
-        {uploadStatus === "done" && (
-          <p className="flex items-center gap-1.5 text-caption text-status-success-fg">
-            <CheckCircle2 className="size-3.5" aria-hidden />
-            Upload complete.
-          </p>
-        )}
-        {uploadStatus === "error" && (
-          <p role="alert" className="flex items-center gap-1.5 text-caption text-status-alert-fg">
-            <CircleAlert className="size-3.5" aria-hidden />
-            {uploadError}
-          </p>
-        )}
+        <UploadProgress state={upload} onCancel={uploader.cancel} onRetry={uploader.retry} />
       </div>
 
       <div className="flex flex-wrap items-end gap-4">
@@ -309,10 +260,7 @@ export function LessonForm({
       )}
 
       {state.notice && !pending && (
-        <p role="status" className="flex items-center gap-2 rounded-md border-2 border-foreground bg-status-success-bg px-3 py-2 text-sm font-bold text-status-success-fg">
-          <CheckCircle2 className="size-4 shrink-0" aria-hidden />
-          {state.notice}
-        </p>
+        <AddedLessonNotice key={state.lessonId ?? state.notice} courseId={courseId} state={state} />
       )}
 
       {state.error && (
@@ -332,5 +280,64 @@ export function LessonForm({
         {pending ? "Creating…" : needsCohort && shareName ? `Add lesson for ${shareName}` : "Add lesson"}
       </Button>
     </form>
+  );
+}
+
+/** Plain answer to "can students watch it now?" after Add lesson. */
+export function visibilityLine(status: CreateLessonState["lessonStatus"]): string {
+  if (status === "unlocked") return "Students can watch it now.";
+  if (status === "live") return "Students see it as Yet to be live. They cannot watch it yet.";
+  if (status === "hidden") return "It is hidden. Students cannot see it yet.";
+  return "Check its status in the list below before telling students.";
+}
+
+function AddedLessonNotice({ courseId, state }: { courseId: string; state: CreateLessonState }) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [status, setStatus] = useState(state.lessonStatus ?? null);
+  const [error, setError] = useState<string | null>(null);
+  const lessonId = state.lessonId;
+  const canUnlock = Boolean(lessonId) && (status === "live" || status === "hidden");
+
+  function unlock() {
+    if (!lessonId || isPending) return;
+    setError(null);
+    startTransition(async () => {
+      try {
+        const res = await setLessonStatus(lessonId, courseId, "unlocked");
+        if (res.error) setError(res.error);
+        else {
+          setStatus("unlocked");
+          router.refresh();
+        }
+      } catch {
+        setError("Could not unlock it. Check your internet and try again.");
+      }
+    });
+  }
+
+  const open = status === "unlocked";
+  return (
+    <div
+      role="status"
+      className={cn(
+        "space-y-2 rounded-md border-2 border-foreground px-3 py-2.5",
+        open ? "bg-status-success-bg text-status-success-fg" : "bg-status-pending-bg text-status-pending-fg",
+      )}
+    >
+      <p className="flex items-start gap-2 text-sm font-bold">
+        {open ? <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden /> : <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />}
+        <span>
+          {state.notice} {visibilityLine(status)}
+        </span>
+      </p>
+      {canUnlock ? (
+        <Button type="button" size="sm" onClick={unlock} disabled={isPending}>
+          {isPending ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
+          {isPending ? "Unlocking…" : "Unlock it for students now"}
+        </Button>
+      ) : null}
+      {error ? <p role="alert" className="text-caption font-semibold text-status-alert-fg">{error}</p> : null}
+    </div>
   );
 }

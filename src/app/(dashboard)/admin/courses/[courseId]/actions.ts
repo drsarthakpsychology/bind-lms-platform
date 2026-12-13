@@ -13,6 +13,14 @@ export type SignedUploadResult =
   | { ok: true; url: string; key: string }
   | { ok: false; error: string };
 
+/** Upload messages the owner sees: plain words, no storage names, no codes. */
+const UPLOAD_ERRORS = {
+  notSetUp: "Video storage is not set up on this site yet. Tell your developer.",
+  prepare: "Could not start the upload. Check your internet and press Try again.",
+  notArrived: "The video did not finish uploading. Choose the file again.",
+  notSaved: "The video uploaded, but it could not be saved to the lesson. Press Try again.",
+} as const;
+
 /** Enroll one student (by user id) in a course. Idempotent. */
 export async function enrollStudent(
   courseId: string,
@@ -138,7 +146,7 @@ export async function prepareVideoUpload(
   // the Supabase Free-plan global 50MB file cap made large source uploads fail.
   // R2 has no such per-file cap, and R2 is the canonical video store anyway.
   const bucket = process.env.R2_BUCKET_NAME;
-  if (!bucket) return { ok: false, error: "R2 bucket isn't configured on this deployment." };
+  if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
 
   const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
   const key = `lessons/${courseId}/source/${crypto.randomUUID()}-${safeName}`;
@@ -146,13 +154,22 @@ export async function prepareVideoUpload(
   try {
     const url = await signR2UploadUrl(bucket, key);
     return { ok: true, url, key };
-  } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Could not prepare the upload." };
+  } catch {
+    return { ok: false, error: UPLOAD_ERRORS.prepare };
   }
 }
 
-/** `notice` says who can see the new lecture ("Uploaded for Cohort 2 only."). */
-export type CreateLessonState = { error: string | null; notice?: string | null };
+/**
+ * `notice` says who can see the new lecture ("Uploaded for Cohort 2 only.").
+ * `lessonId` and `lessonStatus` let the form say plainly whether students can
+ * watch it now, and offer one tap to unlock it.
+ */
+export type CreateLessonState = {
+  error: string | null;
+  notice?: string | null;
+  lessonId?: string | null;
+  lessonStatus?: "hidden" | "live" | "unlocked" | null;
+};
 
 export async function createLessonWithVideo(
   courseId: string,
@@ -197,9 +214,10 @@ export async function createLessonWithVideo(
   // path, and never create a row that points at nothing. The source now lives
   // in R2 (pre-signed PUT), so we HEAD the R2 object.
   const bucket = process.env.R2_BUCKET_NAME ?? "";
-  const size = await headR2Object(bucket, videoPath);
+  if (!bucket) return { error: UPLOAD_ERRORS.notSetUp };
+  const size = isSourceKeyFor(courseId, videoPath) ? await headR2Object(bucket, videoPath) : null;
   if (size === null) {
-    return { error: "Upload didn't reach R2. Re-upload the video." };
+    return { error: UPLOAD_ERRORS.notArrived };
   }
 
   const supabase = await createClient();
@@ -270,7 +288,26 @@ export async function createLessonWithVideo(
 
   revalidatePath(`/admin/courses/${courseId}`);
   for (const id of share.cohortIds) revalidatePath(`/admin/cohorts/${id}`);
-  return { error: null, notice: share.notice };
+  return { error: null, notice: share.notice, lessonId: lesson.id, lessonStatus: await readLessonStatus(lesson.id) };
+}
+
+/**
+ * What students see for a lesson right now. The insert sets no status, so the
+ * database default decides; read it back instead of guessing. A missing value
+ * means unlocked (the lesson list treats it the same way); an unreadable one
+ * is reported as unknown (null) so the form never claims something false.
+ */
+async function readLessonStatus(lessonId: string): Promise<"hidden" | "live" | "unlocked" | null> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("lessons").select("status").eq("id", lessonId).maybeSingle();
+    if (error || !data) return null;
+    const status = (data as { status?: unknown }).status;
+    if (status === "hidden" || status === "live" || status === "unlocked") return status;
+    return status == null ? "unlocked" : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function attachVideoToLesson(
@@ -282,17 +319,15 @@ export async function attachVideoToLesson(
 
   // Verify the bytes actually landed (the source now lives in R2) before
   // marking the lesson playable.
+  // A missing object changes nothing on the lesson: the old video (if any)
+  // is still in place and still plays, so its status must stay as it was.
+  // Marking it "failed" here used to show a broken lesson that still worked.
   const bucket = process.env.R2_BUCKET_NAME ?? "";
+  if (!bucket) return { error: UPLOAD_ERRORS.notSetUp };
+  if (!isSourceKeyFor(courseId, path)) return { error: UPLOAD_ERRORS.notArrived };
   const size = await headR2Object(bucket, path);
+  if (size === null) return { error: UPLOAD_ERRORS.notArrived };
   const supabase = await createClient();
-  if (size === null) {
-    await supabase
-      .from("lessons")
-      .update({ video_status: "failed" })
-      .eq("id", lessonId);
-    revalidatePath(`/admin/courses/${courseId}`);
-    return { error: "Upload didn't reach R2. Re-upload the video." };
-  }
 
   const { error } = await supabase
     .from("lessons")
@@ -304,7 +339,7 @@ export async function attachVideoToLesson(
     })
     .eq("id", lessonId);
 
-  if (error) return { error: "Upload succeeded, but saving the video path failed." };
+  if (error) return { error: UPLOAD_ERRORS.notSaved };
 
   // Record the source object on media_assets (R2 legacy single-file) so the
   // stream proxy resolves it correctly; publish-lecture promotes it to HLS.
@@ -318,6 +353,12 @@ export async function attachVideoToLesson(
 
   revalidatePath(`/admin/courses/${courseId}`);
   return { error: null };
+}
+
+/** Only a source key this course's upload step could have made. */
+function isSourceKeyFor(courseId: string, key: string): boolean {
+  const prefix = `lessons/${courseId}/source/`;
+  return key.startsWith(prefix) && /^[a-zA-Z0-9._-]+$/.test(key.slice(prefix.length));
 }
 
 export async function deleteLesson(
