@@ -32,10 +32,17 @@ export function onAppState(status: AppStateStatus, signedIn: boolean): void {
   setForeground(active);
   // Leaving the front: write the cache copy now (saves otherwise wait a few seconds), the phone may close the app.
   if (!active) void persister.flush().catch(() => undefined);
-  if (active) refreshFrontFirst();
+  // Saved offline writes go first, and a refresh that fails must never stop them being sent.
   if (active && signedIn) {
     void outbox.flush().catch(() => undefined);
     void resumeWrites();
+  }
+  if (active) {
+    try {
+      refreshFrontFirst();
+    } catch {
+      // The screens still refresh on their own next read.
+    }
   }
 }
 
