@@ -363,19 +363,100 @@ export function Skeleton({ w = "100%", h = 16, r = 6, style }: { w?: number | `$
   );
 }
 
-/** A list of rows while it loads. */
+/** A list of rows while it loads. Prefer composing shapes in a `SkeletonGroup` in the shape of the real page. */
 export function RowsSkeleton({ rows = 4 }: { rows?: number }) {
   return (
+    <SkeletonGroup gap={space[1]}>
+      {Array.from({ length: rows }, (_, i) => (
+        <SkeletonRow key={i} i={i} />
+      ))}
+    </SkeletonGroup>
+  );
+}
+
+/*
+ * Skeleton shapes. Compose them inside one `SkeletonGroup` so the grey page
+ * has the same heights, corners and gaps as the loaded page's first
+ * screenful: nothing should move more than 8px when the content lands.
+ *
+ *   <SkeletonGroup>
+ *     <SkeletonTitle sub />
+ *     <SkeletonStatRow n={3} />
+ *     <SkeletonCard h={132} />
+ *     <SkeletonRow /><SkeletonRow i={1} />
+ *   </SkeletonGroup>
+ */
+
+/** The wrapper for composed skeleton shapes: waits 120ms before it shows (inside `Loaded` it shows at once), one "Loading" for screen readers, the column's gap. */
+export function SkeletonGroup({ children, gap = space[3], label = "Loading", style, testID = "skeleton" }: { children?: React.ReactNode; gap?: number; label?: string; style?: StyleProp<ViewStyle>; testID?: string }) {
+  return (
     <SkeletonIn>
-      <View accessibilityRole="progressbar" accessibilityLabel="Loading" style={{ gap: space[1] }}>
-        {Array.from({ length: rows }, (_, i) => (
-          <View key={i} style={{ minHeight: layout.row, justifyContent: "center", gap: space[2] }}>
-            <Skeleton w={i % 2 ? "58%" : "72%"} h={16} />
-            <Skeleton w={i % 2 ? "34%" : "44%"} h={12} />
-          </View>
-        ))}
+      <View accessible accessibilityRole="progressbar" accessibilityLabel={label} testID={testID} style={[{ gap }, style]}>
+        {children}
       </View>
     </SkeletonIn>
+  );
+}
+
+/** A page or section title (h2 line), with an optional muted line under it. */
+export function SkeletonTitle({ w = "62%", sub }: { w?: number | `${number}%`; /** A short muted line under the title. */ sub?: boolean }) {
+  return (
+    <View style={{ gap: space[2], paddingVertical: space[1] }}>
+      <Skeleton w={w} h={24} r={8} />
+      {sub ? <Skeleton w="40%" h={14} /> : null}
+    </View>
+  );
+}
+
+/** One list row (`Row`): 56px tall, a title line and a meta line. `i` varies the widths so a list does not look stamped. */
+export function SkeletonRow({ i = 0, icon }: { i?: number; /** A round icon dot on the left, as rows with an `icon` have. */ icon?: boolean }) {
+  const lines = (
+    <View style={{ flex: 1, gap: space[2] }}>
+      <Skeleton w={i % 2 ? "58%" : "72%"} h={16} />
+      <Skeleton w={i % 2 ? "34%" : "44%"} h={12} />
+    </View>
+  );
+  return (
+    <View style={{ minHeight: layout.row, justifyContent: "center", flexDirection: icon ? "row" : "column", alignItems: icon ? "center" : "stretch", gap: space[3] }}>
+      {icon ? <Skeleton w={36} h={36} r={18} /> : null}
+      {lines}
+    </View>
+  );
+}
+
+/** A stone card (`Card`, `Stone`): 26px corners, the card's own height (default 120). */
+export function SkeletonCard({ h = 120, w = "100%" }: { h?: number; w?: number | `${number}%` }) {
+  return <Skeleton w={w} h={h} r={layout.radiusLg} />;
+}
+
+/** A tile in a list of tiles (lectures, courses, practise): 68px, 22px corners. */
+export function SkeletonTile({ h = 68 }: { h?: number }) {
+  return <Skeleton h={h} r={22} />;
+}
+
+/** A row of numbers with labels (`Stat`): a number line and a caption line each. */
+export function SkeletonStatRow({ n = 3 }: { n?: number }) {
+  return (
+    <View style={{ flexDirection: "row", gap: space[5], flexWrap: "wrap" }}>
+      {Array.from({ length: n }, (_, i) => (
+        <View key={i} style={{ gap: space[1] }}>
+          <Skeleton w={i % 2 ? 44 : 56} h={28} r={8} />
+          <Skeleton w={64} h={12} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** A row of filter chips (`Chips`): 36px pills on a 48px touch line. */
+export function SkeletonChips({ n = 4 }: { n?: number }) {
+  const widths = [64, 88, 72, 96, 80];
+  return (
+    <View style={{ flexDirection: "row", gap: space[2], minHeight: layout.target, alignItems: "center", overflow: "hidden" }}>
+      {Array.from({ length: n }, (_, i) => (
+        <Skeleton key={i} w={widths[i % widths.length]} h={36} r={18} />
+      ))}
+    </View>
   );
 }
 
