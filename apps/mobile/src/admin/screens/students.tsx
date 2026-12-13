@@ -6,7 +6,7 @@ import * as React from "react";
 import { Pressable, Share, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { Button, Chips, RowsSkeleton, Sheet, SwitchRow, T } from "@/ds";
+import { Button, Chips, RowsSkeleton, screenList, Sheet, SwitchRow, T } from "@/ds";
 import { BarAction, EmptyState, Locked, Screen } from "../ui";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
@@ -213,8 +213,31 @@ export function AdminStudentsScreen() {
     </ActionBar>
   ) : undefined;
 
+  // The rows are one virtualised list: only the rows on screen are drawn, however many students there are.
+  // A swipe row is keyed by its student, so a recycled cell never keeps another student's open swipe.
+  const list = screenList<AdminStudentRow>({
+    data: q.data ? shown : [],
+    keyOf: (r) => r.id,
+    typeOf: () => (selecting ? "pick" : "swipe"),
+    render: (r, i) => (
+      <View key={r.id} style={{ borderTopWidth: i === 0 ? 1 : 0, borderBottomWidth: 1, borderColor: c.hairline }}>
+        {selecting ? (
+          <SelectRow on={picked.has(r.id)} onToggle={() => toggle(r.id)} label={`Select ${r.name}`} testID={`student-${r.id}`}>
+            <StudentLine r={r} selecting onPress={() => toggle(r.id)} />
+          </SelectRow>
+        ) : (
+          <View style={{ marginHorizontal: -space[2] }}>
+            <SwipeRow key={r.id} enabled={canWrite} action={{ label: "Message", onPress: () => openCompose({ to: [r.id] }) }} testID={`swipe-${r.id}`}>
+              <StudentLine r={r} onPress={() => openStudent(r.id)} onLongPress={() => startWith(r.id)} />
+            </SwipeRow>
+          </View>
+        )}
+      </View>
+    ),
+  });
+
   return (
-    <Screen tab title="People" lead={q.data ? `${shown.length} of ${rows.length} students` : undefined} right={<><BarAction label="Access for many students" icon={SlidersHorizontal} onPress={() => pushOnce("/admin/access")} testID="students-access" /><BarAction label="Add a student" icon={UserPlus} onPress={() => pushOnce("/admin/students/new")} testID="students-add" /></>} testID="admin-students" gap={space[4]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={bar}>
+    <Screen tab title="People" lead={q.data ? `${shown.length} of ${rows.length} students` : undefined} right={<><BarAction label="Access for many students" icon={SlidersHorizontal} onPress={() => pushOnce("/admin/access")} testID="students-access" /><BarAction label="Add a student" icon={UserPlus} onPress={() => pushOnce("/admin/students/new")} testID="students-add" /></>} testID="admin-students" gap={space[4]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={bar} list={list}>
       <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
         <SearchBox value={f.search} onChange={(search) => setF((x) => ({ ...x, search }))} placeholder="Name, email, roll, mobile" label="Search students" testID="students-search" />
         <Pressable
@@ -260,25 +283,7 @@ export function AdminStudentsScreen() {
             </View>
             {shown.length === 0 ? (
               <EmptyState mood={rows.length ? "missing" : "empty"} title={rows.length ? "No one matches" : "No students yet"} body={rows.length ? "Try fewer filters." : "Students appear here once they are added on the website."} />
-            ) : (
-              <View style={{ borderTopWidth: 1, borderColor: c.hairline }}>
-                {shown.map((r) => (
-                  <View key={r.id} style={{ borderBottomWidth: 1, borderColor: c.hairline }}>
-                    {selecting ? (
-                      <SelectRow on={picked.has(r.id)} onToggle={() => toggle(r.id)} label={`Select ${r.name}`} testID={`student-${r.id}`}>
-                        <StudentLine r={r} selecting onPress={() => toggle(r.id)} />
-                      </SelectRow>
-                    ) : (
-                      <View style={{ marginHorizontal: -space[2] }}>
-                        <SwipeRow enabled={canWrite} action={{ label: "Message", onPress: () => openCompose({ to: [r.id] }) }} testID={`swipe-${r.id}`}>
-                          <StudentLine r={r} onPress={() => openStudent(r.id)} onLongPress={() => startWith(r.id)} />
-                        </SwipeRow>
-                      </View>
-                    )}
-                  </View>
-                ))}
-              </View>
-            )}
+            ) : null}
           </View>
         )}
       </Loaded>

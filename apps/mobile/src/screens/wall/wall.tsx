@@ -9,10 +9,10 @@ import type { WallFeed, WallPostItem, WallReactionKey, WallReplyItem } from "@/a
 import { messageOf } from "@/api/errors";
 import { mapWallKeys, useWall, wallApi } from "@/api/map-wall";
 import { queueWrite } from "@/api/queued";
-import { Button, Field, IconButton, Jyo, QuietEmpty, RowsSkeleton, Screen, Sheet, SwitchRow, T } from "@/ds";
+import { Button, Field, IconButton, Jyo, QuietEmpty, RowsSkeleton, Screen, screenList, Sheet, SwitchRow, T } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
-import { Enter, Press, RollingNumber, StaggerList, Stamp, presets } from "@/motion";
+import { Press, RollingNumber, StaggerList, Stamp, presets } from "@/motion";
 import { Load } from "@/screens/me/parts";
 import { when } from "@/screens/notifications/list";
 import { fonts, layout, space, useTheme } from "@/theme";
@@ -198,7 +198,8 @@ function Composer({ open, onClose, onSent }: { open: boolean; onClose: () => voi
   );
 }
 
-export function WallBody({ feed }: { feed: WallFeed }) {
+/** What a post can do (react, reply, report), and the "more" sheet that belongs to it. */
+function useWallActions() {
   const qc = useQueryClient();
   const [more, setMore] = React.useState<WallPostItem | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -239,29 +240,7 @@ export function WallBody({ feed }: { feed: WallFeed }) {
       setBusy(false);
     }
   };
-
-  return (
-    <>
-      {feed.posts.length ? (
-        <View style={{ gap: space[3] }}>
-          {feed.posts.map((p, i) => (
-            <Enter key={p.id} i={i}>
-              <PostView p={p} onReact={(t, k) => void react(t, k)} onReply={reply} onMore={setMore} />
-            </Enter>
-          ))}
-        </View>
-      ) : (
-        <QuietEmpty title="Nothing on the wall yet" body="Start the conversation. You can post without your name." art={<Jyo pose="resting" size={56} />} testID="wall-empty" />
-      )}
-      <Sheet open={more !== null} onClose={() => setMore(null)} title="This post" testID="wall-more">
-        <View style={{ gap: space[3] }}>
-          <T tone="muted">Faculty will look at it.</T>
-          <Button kind="danger" label="Report this post" busy={busy} onPress={() => more && void report(more)} testID="wall-report" />
-          <Button kind="text" full label="Cancel" onPress={() => setMore(null)} />
-        </View>
-      </Sheet>
-    </>
-  );
+  return { react, reply, report, more, setMore, busy };
 }
 
 export function WallScreen() {
@@ -269,12 +248,32 @@ export function WallScreen() {
   const qc = useQueryClient();
   const q = useWall();
   const [compose, setCompose] = React.useState(false);
+  const a = useWallActions();
+  // The posts are one virtualised list: only the posts on screen are drawn, however many there are.
+  const list = screenList<WallPostItem>({
+    data: q.data?.posts ?? [],
+    keyOf: (p) => p.id,
+    render: (p) => (
+      <View style={{ paddingBottom: space[3] }}>
+        <PostView key={p.id} p={p} onReact={(t, k) => void a.react(t, k)} onReply={a.reply} onMore={a.setMore} />
+      </View>
+    ),
+  });
   return (
-    <Screen testID="wall" title="Class wall" lead="Posts from your batch. You can post without your name." onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={q.data ? <Button label="Write a post" icon={<Plus size={20} color={c.onLime} />} onPress={() => setCompose(true)} testID="wall-write" /> : undefined}>
+    <Screen testID="wall" title="Class wall" lead="Posts from your batch. You can post without your name." onRefresh={() => void q.refetch()} refreshing={q.isRefetching} list={list} footer={q.data ? <Button label="Write a post" icon={<Plus size={20} color={c.onLime} />} onPress={() => setCompose(true)} testID="wall-write" /> : undefined}>
       <Stack.Screen options={{ title: "" }} />
-      <Load q={q} what="the wall" skeleton={<RowsSkeleton rows={5} />}>
-        {(feed) => <WallBody feed={feed} />}
-      </Load>
+      {q.data?.posts.length ? null : (
+        <Load q={q} what="the wall" skeleton={<RowsSkeleton rows={5} />}>
+          {() => <QuietEmpty title="Nothing on the wall yet" body="Start the conversation. You can post without your name." art={<Jyo pose="resting" size={56} />} testID="wall-empty" />}
+        </Load>
+      )}
+      <Sheet open={a.more !== null} onClose={() => a.setMore(null)} title="This post" testID="wall-more">
+        <View style={{ gap: space[3] }}>
+          <T tone="muted">Faculty will look at it.</T>
+          <Button kind="danger" label="Report this post" busy={a.busy} onPress={() => a.more && void a.report(a.more)} testID="wall-report" />
+          <Button kind="text" full label="Cancel" onPress={() => a.setMore(null)} />
+        </View>
+      </Sheet>
       <Composer open={compose} onClose={() => setCompose(false)} onSent={() => void qc.invalidateQueries({ queryKey: mapWallKeys.wall })} />
     </Screen>
   );

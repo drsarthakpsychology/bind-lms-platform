@@ -5,8 +5,8 @@ import { Mail, MessageCircle, Phone } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Chips, Field, Row, RowList, RowsSkeleton, Sheet, T } from "@/ds";
-import { EmptyState, Screen, Locked } from "../ui";
+import { Button, Chips, Field, Row, RowList, RowsSkeleton, screenList, Sheet, T } from "@/ds";
+import { EmptyState, ListRow, Screen, SlotRows, Locked } from "../ui";
 import { messageOf } from "@/api/errors";
 import { toast } from "@/ds/toast";
 import { space, useTheme } from "@/theme";
@@ -177,32 +177,37 @@ function Pipeline({ initialView, picked, setPicked, sheet, setSheet }: { initial
                       {plural(shown.length, "person", "people")}
                     </T>
                   </View></Locked>
-                <View style={{ borderTopWidth: 1, borderColor: c.hairline }}>
-                  {shown.map((p) => (
-                    <View key={p.key} style={{ borderBottomWidth: 1, borderColor: c.hairline }}>
-                      {canWrite ? (
-                        <SelectRow
-                          on={picked.has(p.key)}
-                          label={`Select ${p.name}`}
-                          onToggle={() =>
-                            setPicked((s) => {
-                              const n = new Set(s);
-                              if (n.has(p.key)) n.delete(p.key);
-                              else n.add(p.key);
-                              return n;
-                            })
-                          }
-                        >
-                          <SwipeRow enabled={!p.paid} action={{ label: "Mark paid", onPress: () => void run("mark-paid", () => adminCalls.markPaid(p.key, true), { done: `${p.name} marked as paid` }) }} testID={`swipe-${p.key}`}>
-                            <PersonLine p={p} onPress={() => pushOnce(`/admin/person/${encodeURIComponent(p.key)}`)} />
-                          </SwipeRow>
-                        </SelectRow>
-                      ) : (
-                        <PersonLine p={p} onPress={() => pushOnce(`/admin/person/${encodeURIComponent(p.key)}`)} />
-                      )}
-                    </View>
-                  ))}
-                </View>
+                <SlotRows
+                  list={screenList<PersonRow>({
+                    data: shown,
+                    keyOf: (p) => p.key,
+                    typeOf: () => (canWrite ? "pick" : "plain"),
+                    render: (p, i) => (
+                      <ListRow index={i}>
+                        {canWrite ? (
+                          <SelectRow
+                            on={picked.has(p.key)}
+                            label={`Select ${p.name}`}
+                            onToggle={() =>
+                              setPicked((s) => {
+                                const n = new Set(s);
+                                if (n.has(p.key)) n.delete(p.key);
+                                else n.add(p.key);
+                                return n;
+                              })
+                            }
+                          >
+                            <SwipeRow key={p.key} enabled={!p.paid} action={{ label: "Mark paid", onPress: () => void run("mark-paid", () => adminCalls.markPaid(p.key, true), { done: `${p.name} marked as paid` }) }} testID={`swipe-${p.key}`}>
+                              <PersonLine p={p} onPress={() => pushOnce(`/admin/person/${encodeURIComponent(p.key)}`)} />
+                            </SwipeRow>
+                          </SelectRow>
+                        ) : (
+                          <PersonLine p={p} onPress={() => pushOnce(`/admin/person/${encodeURIComponent(p.key)}`)} />
+                        )}
+                      </ListRow>
+                    ),
+                  })}
+                />
               </View>
             ) : (
               <EmptyState mood="empty" title="Nobody here" body={view === "all" ? "People who enquire show here." : "No one is in this view right now."} />
@@ -310,6 +315,7 @@ export function AdminPeopleScreen() {
   const initialView = (PEOPLE_VIEWS.some((v) => v.id === params.view) ? params.view : "all") as PeopleView;
   return (
     <Screen
+      listSlot
       title="People"
       testID="admin-people"
       gap={space[4]}
