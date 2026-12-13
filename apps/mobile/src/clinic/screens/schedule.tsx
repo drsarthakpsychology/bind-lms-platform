@@ -9,7 +9,7 @@ import { AreaProvider, fonts, space, useTheme } from "@/theme";
 import { useClinicWeek } from "../api";
 import { ClinicLoaded } from "../loaded";
 import type { ClinicSession, ClinicWeek } from "../contract";
-import { addDays, BATCH_NAME, dateLabel, dayShort, mondayOf, rangeLabel, relDay, todayIST, weekdayOf } from "../logic";
+import { addDays, BATCH_NAME, dateLabel, dayShort, inIndia, mondayOf, rangeLabel, relDay, todayIST, weekdayOf } from "../logic";
 import { SessionSheet } from "../session-sheet";
 import { SessionLine2, StoneList } from "../ui";
 
@@ -76,7 +76,7 @@ function DayBody({ week, day, today, onOpen }: { week: ClinicWeek; day: string; 
     <View style={{ gap: space[3] }}>
       <Label>{relDay(day, today) === dateLabel(day) ? dateLabel(day, true) : `${relDay(day, today)}, ${dateLabel(day)}`}</Label>
       {opd ? (
-        <Stone testID="day-opd" onPress={() => go("/clinic/opd")} accessibilityLabel={`Your OPD day, ${BATCH_NAME[opd.batch].toLowerCase()} batch, ${rangeLabel(opd.start, opd.end)}. Opens OPD cases`}>
+        <Stone testID="day-opd" onPress={() => go("/clinic/opd")} accessibilityLabel={`Your OPD day, ${BATCH_NAME[opd.batch].toLowerCase()} batch, ${inIndia(rangeLabel(opd.start, opd.end))}. Opens OPD cases`}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
             <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.lime, alignItems: "center", justifyContent: "center" }}>
               <Hospital size={18} color={c.onLime} />
@@ -84,7 +84,7 @@ function DayBody({ week, day, today, onOpen }: { week: ClinicWeek; day: string; 
             <View style={{ flex: 1, minWidth: 0 }}>
               <T v="bodyStrong">Your OPD day</T>
               <T v="small" tone="muted" num>
-                {BATCH_NAME[opd.batch]} batch, {rangeLabel(opd.start, opd.end)}
+                {BATCH_NAME[opd.batch]} batch, {inIndia(rangeLabel(opd.start, opd.end))}
               </T>
             </View>
             <ChevronRight size={18} color={c.muted} />
@@ -191,7 +191,7 @@ export function ScheduleScreen() {
                 {w.opdDays.length ? (
                   <RowList bare>
                     {w.opdDays.map((o) => (
-                      <Row key={o.date + o.batch} title={relDay(o.date, today)} meta={`${BATCH_NAME[o.batch]}, ${rangeLabel(o.start, o.end)}`} icon={<IconDot icon={Hospital} />} onPress={() => pick(o.date)} chevron={false} testID={`opd-day-${o.date}`} />
+                      <Row key={o.date + o.batch} title={relDay(o.date, today)} meta={`${BATCH_NAME[o.batch]}, ${inIndia(rangeLabel(o.start, o.end))}`} icon={<IconDot icon={Hospital} />} onPress={() => pick(o.date)} chevron={false} testID={`opd-day-${o.date}`} />
                     ))}
                   </RowList>
                 ) : (

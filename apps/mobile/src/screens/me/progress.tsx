@@ -11,6 +11,7 @@ import { Button, FieldCard, Label, ProgressLine, Row, Screen, Sheet, Stone, T } 
 import { Enter, ProgressRing } from "@/motion";
 import { openTarget } from "@/nav/targets";
 import { layout, space, useTheme } from "@/theme";
+import { dateLabel } from "@/clinic/logic";
 import { Badge, issued } from "./certificates";
 import { JourneyStats, LevelStone } from "./journey";
 import { Group, HubSkeleton, IconPatch, Load, QuietNote, Rise, StatStone } from "./parts";
@@ -36,8 +37,8 @@ function hours(sec: number): string {
 
 function dayName(day: string, today: boolean): string {
   if (today) return "Today";
-  const t = Date.parse(day);
-  return Number.isFinite(t) ? new Date(t).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) : day;
+  // The server's day ("YYYY-MM-DD", an India day) read as a calendar date, never moved by the phone's zone.
+  return dateLabel(day);
 }
 
 /** Fourteen bars: points per day, oldest first, with a light average line. Tap a bar for that day's points. */
