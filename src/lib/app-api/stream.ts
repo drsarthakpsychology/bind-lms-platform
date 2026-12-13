@@ -16,7 +16,7 @@ import { ApiFail } from "./respond";
  * website's own stream proxy, which serves the same playlists, the same
  * per-viewer key and the same encrypted chunks.
  */
-export async function appStreamAccess(input: { user: AppUser; lessonId: string; deviceCompromised: boolean; bindHeader: boolean; origin?: string }): Promise<StreamAccess> {
+export async function appStreamAccess(input: { user: AppUser; lessonId: string; deviceCompromised: boolean; origin?: string }): Promise<StreamAccess> {
   const { user, lessonId } = input;
   if (input.deviceCompromised && APP_RULES.refuseVideoOnRootedDevice) throw new ApiFail("video_refused");
 
@@ -34,7 +34,8 @@ export async function appStreamAccess(input: { user: AppUser; lessonId: string; 
       lessonId,
       courseId: lecture.lecture.courseId,
       deviceId: user.deviceId,
-      bindHeader: input.bindHeader,
+      // Always bound to this phone: every request must carry its id.
+      bindHeader: true,
       ttlSeconds: streamTtlSeconds(lecture.lecture.durationSeconds, APP_RULES.streamTtl),
     });
   } catch {
@@ -48,7 +49,7 @@ export async function appStreamAccess(input: { user: AppUser; lessonId: string; 
   return {
     url: `${base}${path}?st=${encodeURIComponent(minted.token)}`,
     mediaType: media.mediaType,
-    headers: input.bindHeader ? { [APP_HEADERS.deviceId]: user.deviceId } : {},
+    headers: { [APP_HEADERS.deviceId]: user.deviceId },
     expiresIn,
     expiresAt: new Date(minted.exp).toISOString(),
     resumeSeconds: Math.max(0, Math.floor(media.resumeSeconds)),
