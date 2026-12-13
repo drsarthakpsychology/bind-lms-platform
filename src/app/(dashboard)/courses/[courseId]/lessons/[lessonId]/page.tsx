@@ -9,6 +9,8 @@ import { createClient } from "@/lib/supabase/server";
 import { loadMyCohorts, loadStudentAccess } from "@/lib/cohorts/access";
 import { canWatch, filterLessons, myCohortsFor } from "@/lib/cohorts/rules";
 import { lectureNeighbours } from "@/lib/course/lecture-order";
+import { taskDb } from "@/lib/course/assignment";
+import { mayOpenCourseContent } from "@/lib/course/content-access";
 import { DEFAULT_ACCEPTED_FORMATS } from "@/lib/media/registry";
 import { VIEW_MODE_COOKIE } from "@/app/(dashboard)/view-mode-constants";
 // Lazy wrapper: the player pulls in hls.js (~500KB min / ~150KB gzip). The
@@ -71,7 +73,7 @@ export default async function LessonPage({
 
   // Everything this page reads up front, at the same time (access, cohorts and
   // flags used to wait for the lesson reads to finish first).
-  const [{ data: lesson }, { data: course }, { data: courseLessonsAll }, { data: assignment }, { data: materialsAll }, { data: progress }, access, myCohortsAll, flags] =
+  const [{ data: lesson }, { data: course }, { data: courseLessonsAll }, { data: progress }, access, myCohortsAll, flags] =
     await Promise.all([
       supabase
         .from("lessons")
@@ -84,18 +86,6 @@ export default async function LessonPage({
         .select("id, title, order_index, video_storage_path, week")
         .eq("course_id", courseId)
         .order("order_index", { ascending: true }),
-      supabase
-        .from("assignments")
-        .select(
-          "id, prompt_text, submission_type, title, instructions, due_at, allow_late, is_published, max_files, max_file_mb, accepted_formats, submissions(id)",
-        )
-        .eq("lesson_id", lessonId)
-        .maybeSingle(),
-      supabase
-        .from("materials")
-        .select("id, title, kind, format, size_bytes, url, storage_path, sort_order, lesson_id")
-        .or(`lesson_id.eq.${lessonId},course_id.eq.${courseId}`)
-        .order("sort_order", { ascending: true }),
       supabase
         .from("progress")
         .select("lesson_id, is_completed")
@@ -130,11 +120,37 @@ export default async function LessonPage({
     }
   }
 
+  // Past the gate: the task and the handouts are read with the server key
+  // (their table rules still ask for an enrolment row that students in a
+  // cohort often lack). A student sees the task only when it is published and
+  // the shared lecture rule lets them open this lecture.
+  const isAdmin = profile.role === "admin";
+  const db = await taskDb();
+  const [{ data: assignmentRow }, { data: materialsAll }, mayOpen] = await Promise.all([
+    db
+      .from("assignments")
+      .select("id, prompt_text, submission_type, title, instructions, due_at, allow_late, is_published, max_files, max_file_mb, accepted_formats")
+      .eq("lesson_id", lessonId)
+      .maybeSingle(),
+    db
+      .from("materials")
+      .select("id, title, kind, format, size_bytes, url, storage_path, sort_order, lesson_id, course_id")
+      .or(`lesson_id.eq.${lessonId},course_id.eq.${courseId}`)
+      .order("sort_order", { ascending: true }),
+    isAdmin ? Promise.resolve(true as const) : mayOpenCourseContent(profile, { courseId, coursePublished: true, lessonId }),
+  ]);
+  const shownRow = assignmentRow && (isAdmin || (assignmentRow.is_published && mayOpen === true)) ? assignmentRow : null;
+  // The hand-in count is for the admin editor only (never read for a student).
+  const adminSubs = shownRow && isAdmin ? ((await db.from("submissions").select("id").eq("assignment_id", shownRow.id)).data ?? []) : [];
+  const assignment = shownRow ? { ...shownRow, submissions: adminSubs } : null;
+
   // The picker and Next/Previous only list lectures this person can watch.
-  const courseLessons = filterLessons(access, courseLessonsAll ?? [], true, profile.role === "admin");
+  const courseLessons = filterLessons(access, courseLessonsAll ?? [], true, isAdmin);
   // Materials on a lecture this person can't watch don't show here either.
   const visibleLessonIds = new Set(courseLessons.map((l) => l.id));
-  const materials = (materialsAll ?? []).filter((m) => !m.lesson_id || m.lesson_id === lessonId || visibleLessonIds.has(m.lesson_id));
+  const materials = (materialsAll ?? [])
+    .filter((m) => m.course_id === courseId || m.lesson_id === lessonId)
+    .filter((m) => !m.lesson_id || m.lesson_id === lessonId || visibleLessonIds.has(m.lesson_id));
   // A student in 2+ cohorts sees which of their own cohorts this lecture is for.
   const myCohorts = myCohortsAll.filter((c) => access.cohortIds.includes(c.id));
   const lessonCohorts = myCohorts.length > 1 ? myCohortsFor(lessonId, access.cohortsByLesson, myCohorts) : [];

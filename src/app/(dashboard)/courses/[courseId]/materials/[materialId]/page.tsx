@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronLeft } from "lucide-react";
 
 import { getSession } from "@/lib/auth/session";
-import { createClient } from "@/lib/supabase/server";
+import { taskDb } from "@/lib/course/assignment";
+import { mayOpenCourseContent } from "@/lib/course/content-access";
 import { cleanMaterialTitle } from "@/lib/media/title";
 import { loadStudentAccess } from "@/lib/cohorts/access";
 import { canWatch } from "@/lib/cohorts/rules";
@@ -32,7 +33,10 @@ export default async function MaterialViewerPage({
   if (session.status !== "ok") return leaveWithoutSession(session);
   const { profile } = session;
 
-  const supabase = await createClient();
+  // Handouts are read with the server key: their table rule still asks for an
+  // enrolment row that students in a cohort often lack. Nothing is shown
+  // unless the shared rule (mayOpenCourseContent) lets this person open it.
+  const supabase = await taskDb();
 
   // Forensic watermark label: the viewer's own identity, so any screenshot of
   // the material is traceable to the account that took it.
@@ -64,6 +68,10 @@ export default async function MaterialViewerPage({
   const access = profile.role === "admin" ? null : await loadStudentAccess(profile.id);
   const canSee = (lessonId: string | null) => !access || !lessonId || canWatch(access, lessonId, true);
   if (!canSee(material.lesson_id)) notFound();
+  if (profile.role !== "admin") {
+    const may = await mayOpenCourseContent(profile, { courseId, coursePublished: true, lessonId: material.lesson_id ?? null });
+    if (may !== true) notFound();
+  }
 
   const ordered = (allCourseMaterials ?? []).filter((m) => canSee(m.lesson_id));
   const idx = ordered.findIndex((m) => m.id === materialId);

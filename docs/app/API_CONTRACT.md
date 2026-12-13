@@ -192,14 +192,14 @@ Handing in files: `POST .../uploads` once per file answers `uploadUrl` and `head
 
 #### Lecture tasks (r12)
 
-An assignment is a lecture's task. Who sees it: the same rule as the lecture (cohorts, single lecture grants, enrolment, lectures-only accounts; `mayOpenCourseContent`, `src/lib/course/content-access.ts`). Tasks and hand-ins are read and written with the server key strictly after that check, so students in a cohort with no enrolment row see and send them before the database step `2026_12_13_lecture_tasks.sql` is pasted. All new fields are optional; older builds keep working unchanged.
+An assignment is a lecture's task. A task of a hidden or locked (live, not yet unlocked) lecture is not shown and takes no hand-ins. Who sees it: the same rule as the lecture (cohorts, single lecture grants, enrolment, lectures-only accounts; `mayOpenCourseContent`, `src/lib/course/content-access.ts`). Tasks and hand-ins are read and written with the server key strictly after that check, so students in a cohort with no enrolment row see and send them before the database step `2026_12_13_lecture_tasks.sql` is pasted. All new fields are optional; older builds keep working unchanged.
 
 Kinds (`Assignment.kind`; stored in `assignments.submission_type`, rules in `src/lib/course/task.ts`):
 
 | kind | Student sends | Route | `submissionType` for older builds |
 |---|---|---|---|
 | `linkedin` (default) | a LinkedIn post, activity or article link | `/link` (or `/text`) | `text` |
-| `link` | any public https link | `/link` (or `/text`) | `text` |
+| `link` | any public https link (its query string is kept, e.g. a video's `?v=`) | `/link` (or `/text`) | `text` |
 | `text` | written work, within `minWords`..`maxWords` | `/text` | `text` |
 | `file` | PDF or Word files (old values such as `pdf,docx` and `audio` are file tasks) | `/uploads` + `/files` | `file` (or `audio`) |
 | `quiz` | one pick per question in `Assignment.quiz` | `/quiz` | `quiz` (older builds cannot take it; `/text` and `/files` answer a plain sentence) |
@@ -224,7 +224,7 @@ States:
 
 Quiz: one attempt, two when `resubmit` is `once`; a reviewer's "Do it again" always opens one more. Marked on the server and saved as accepted with `score` = right answers scaled to `maxMarks` (none when `maxMarks` is null). `POST /quiz` answers `{ submission, result: { right, total, marks } }`.
 
-Errors on every send: 400 `bad_request` with the plain sentence (bad link, word limits, wrong kind); 409 `conflict` when locked ("can't be edited"), past the due time, or changed in the meantime; 404 when the task is not one the student can open; 500 `server_error` "Run the database step 2026_12_13_lecture_tasks.sql first." when a write needs it.
+Errors on every send: 400 `bad_request` with the plain sentence (bad link, word limits, wrong kind); 409 `conflict` when locked ("can't be edited"), past the due time, or changed in the meantime; 404 when the task is not one the student can open; 500 `server_error` "Could not save your submission. Try again." when a write fails (when it needs the database step 2026_12_13_lecture_tasks.sql, that is written to the server log only, never shown to students). A quiz attempt or a change under "once" counts in the same write as the work, so of two sent at the same time only one lands; the other answers 409 with "already taken" or "already changed".
 
 ### 2.7 Study
 
