@@ -8,7 +8,7 @@ import { AreaProvider, space, useTheme } from "@/theme";
 import { useMyAttendance } from "../api";
 import { ClinicLoaded } from "../loaded";
 import type { MyAttendance } from "../contract";
-import { clockOf, dateLabel, hoursLine, relDay, todayIST } from "../logic";
+import { clockOf, dateLabel, hoursLine, rangeLabel, relDay, todayIST } from "../logic";
 import { Line, StatePill, StoneList } from "../ui";
 
 /** One count in its own small stone: the number rolls in, the word under it. */
@@ -89,11 +89,12 @@ function Body({ d }: { d: MyAttendance }) {
         {d.rows.length ? (
           <StoneList>
             {d.rows.map((r) => (
-              <Line key={r.sessionId} testID={`att-${r.sessionId}`} label={`${r.title}, ${r.date === today ? "today" : dateLabel(r.date)}${r.inAt ? `, in ${clockOf(r.inAt)}` : ""}${r.outAt ? `, out ${clockOf(r.outAt)}` : ""}`}>
+              <Line key={r.sessionId} testID={`att-${r.sessionId}`} label={`${r.title}, ${r.date === today ? "today" : dateLabel(r.date)}${r.start && r.end ? `, ${rangeLabel(r.start, r.end)}` : ""}${r.inAt ? `, in ${clockOf(r.inAt)}` : ""}${r.outAt ? `, out ${clockOf(r.outAt)}` : ""}`}>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <T v="bodyStrong">{r.title}</T>
                   <T v="small" tone="muted" num>
-                    {r.date === today ? relDay(r.date, today) : dateLabel(r.date)}
+                    {r.date === today ? `${relDay(r.date, today)}, ${dateLabel(r.date)}` : dateLabel(r.date)}
+                    {r.start && r.end ? `, ${rangeLabel(r.start, r.end)}` : ""}
                     {r.inAt ? ` · In ${clockOf(r.inAt)}` : ""}
                     {r.outAt ? ` · Out ${clockOf(r.outAt)}` : ""}
                     {r.missedOpd ? " · Missed OPD day, counted as a leave" : ""}

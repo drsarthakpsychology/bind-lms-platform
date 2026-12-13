@@ -23,7 +23,7 @@ const C1: W.ClinicCohortRef = { id: "c1", name: "Cohort One" };
 
 type Student = { id: string; name: string; roll: string; cohortId: string; batch: Batch | null; batchLocked: boolean; leaveAllowance: number; base: number; extras: { count: number; note: string | null; at: string }[]; allowanceLog: { old: number | null; new: number; note: string | null; at: string }[] };
 type Sess = { id: string; date: string; start: string; end: string; kind: SessionKind; title: string; place: string | null; link: string | null; compulsory: boolean; cancelled: boolean; movedFrom: string | null; note: string | null; cohortIds: string[]; oneOff: boolean; slotId: string | null };
-type Slot = { id: string; weekday: Weekday; kind: SessionKind; title: string; start: string; end: string; place: string | null; link: string | null; cohortIds: string[]; compulsory: boolean };
+type Slot = { id: string; weekday: Weekday; kind: SessionKind; title: string; start: string; end: string; place: string | null; link: string | null; cohortIds: string[]; compulsory: boolean; validFrom?: string | null; validTo?: string | null };
 type Scan = { inAt: string | null; outAt: string | null; manual: boolean; note: string | null; inAttempt?: string; outAttempt?: string; onTime?: { by: string; at: string } | null };
 type Log = { cases: number; absent: boolean; note: string | null };
 type Leave = W.ClinicLeaveRequest;
@@ -79,7 +79,7 @@ const fromSlot = (sl: Slot, date: string): Sess => ({ id: `${sl.id}-${date}`, da
 
 function sessionsFromSlots(slots: Slot[], from: string, to: string): Sess[] {
   const out: Sess[] = [];
-  for (let date = from; date <= to; date = addDays(date, 1)) for (const sl of slots.filter((x) => x.weekday === weekdayOf(date))) out.push(fromSlot(sl, date));
+  for (let date = from; date <= to; date = addDays(date, 1)) for (const sl of slots.filter((x) => x.weekday === weekdayOf(date) && (!x.validFrom || date >= x.validFrom) && (!x.validTo || date <= x.validTo))) out.push(fromSlot(sl, date));
   return out;
 }
 
@@ -229,7 +229,7 @@ function myOf(s: State, x: Sess, userId: string): W.ClinicMySession["my"] {
   return { status, inAt: scan?.inAt ?? null, outAt: scan?.outAt ?? null, late, minutes, leaveId: leave?.id ?? null, earlyLeaveAt, mark, missedOpd: false };
 }
 
-const wire = (x: Sess): W.ClinicSession => ({ id: x.id, cohortIds: x.cohortIds, date: x.date, start: x.start, end: x.end, kind: x.kind, title: x.title, place: x.place, onlineLink: x.link, compulsory: x.compulsory, status: x.cancelled ? "cancelled" : "scheduled", origin: x.oneOff ? "one_off" : "timetable", note: x.note, movedFrom: x.movedFrom, batch: x.kind === "opd_morning" ? "morning" : x.kind === "opd_evening" ? "evening" : null });
+const wire = (x: Sess): W.ClinicSession => ({ id: x.id, cohortIds: x.cohortIds, date: x.date, start: x.start, end: x.end, kind: x.kind, title: x.title, place: x.place, onlineLink: x.link, compulsory: x.compulsory, status: x.cancelled ? "cancelled" : "scheduled", origin: x.oneOff ? "one_off" : "timetable", note: x.note, movedFrom: x.movedFrom, batch: x.kind === "opd_morning" ? "morning" : x.kind === "opd_evening" ? "evening" : null, slotId: x.slotId });
 const mine = (s: State, x: Sess, userId: string): W.ClinicMySession => {
   const required = expected(s, x).some((p) => p.id === userId);
   return { ...wire(x), required, assigned: isOpd(x.kind) && required, open: isOpen(x), my: myOf(s, x, userId) };
@@ -442,7 +442,7 @@ const clockAt = (iso: string) => {
 };
 const TICKET_MS = 120_000;
 
-const slotOut = (x: Slot): W.ClinicSlot => ({ id: x.id, cohortIds: x.cohortIds, weekday: weekdayNumber(x.weekday), start: x.start, end: x.end, kind: x.kind, title: x.title, place: x.place, onlineLink: x.link, compulsory: x.compulsory, validFrom: null, validTo: null, active: true });
+const slotOut = (x: Slot): W.ClinicSlot => ({ id: x.id, cohortIds: x.cohortIds, weekday: weekdayNumber(x.weekday), start: x.start, end: x.end, kind: x.kind, title: x.title, place: x.place, onlineLink: x.link, compulsory: x.compulsory, validFrom: x.validFrom ?? null, validTo: x.validTo ?? null, active: true });
 
 /**
  * Answers a clinic route, or null when the path is not one. `who` is the
@@ -542,12 +542,16 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       return changed;
     };
 
+    /** Nobody has a scan or a leave request on it (the server's "removable"). */
+    const untouched = (x: Sess) => !Object.keys(s.scans).some((k) => k.startsWith(`${x.id}|`)) && !s.leaves.some((l) => (l.status === "pending" || l.status === "approved") && l.sessions.some((y) => y.id === x.id));
     if (is("GET", "/clinic/admin/overview")) {
-      const sessions = sortT(cohortSessions(s, cohortId).filter((x) => x.date === today)).map((x) => {
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(query.date ?? "") ? query.date! : today;
+      const sessions = sortT(cohortSessions(s, cohortId).filter((x) => x.date === day)).map((x) => {
         const c = liveCounts(s, x);
-        return { ...wire(x), tracking: trackingOf(x), counts: { expected: c.expected, in: c.in, out: c.out, late: c.late, onLeave: c.onLeave } };
+        return { ...wire(x), tracking: trackingOf(x), counts: { expected: c.expected, in: c.in, out: c.out, late: c.late, onLeave: c.onLeave }, removable: untouched(x) };
       });
-      return ok<W.ClinicAdminOverview>({ v: 1, cohorts: [C2, C1], cohortId, today, sessions, pendingLeave: s.leaves.filter((l) => l.status === "pending" && people.some((p) => p.id === l.userId)).length, logsDue: people.reduce((n, p) => n + visits(s, p.id).filter((v) => v.state === "due").length, 0), canWrite: who === "admin" });
+      const sessionDays = [...new Set(cohortSessions(s, cohortId).filter((x) => !x.cancelled).map((x) => x.date))].sort();
+      return ok<W.ClinicAdminOverview>({ v: 1, cohorts: [C2, C1], cohortId, today, date: day, sessionDays, sessions, pendingLeave: s.leaves.filter((l) => l.status === "pending" && people.some((p) => p.id === l.userId)).length, logsDue: people.reduce((n, p) => n + visits(s, p.id).filter((v) => v.state === "due").length, 0), canWrite: who === "admin" });
     }
     if (is("GET", "/clinic/admin/timetable")) return ok({ slots: s.slots.filter((x) => x.cohortIds.includes(cohortId)).map(slotOut) });
     const slotIn = (b: Record<string, unknown>): Slot | string => {
@@ -556,7 +560,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       if (!Number.isInteger(wd) || wd < 0 || wd > 6 || !kind || typeof b.start !== "string" || typeof b.end !== "string") return "Give the day, kind, start and end.";
       if (minutesOf(b.end) <= minutesOf(b.start)) return "The end must be after the start.";
       const w: Weekday = WEEKDAYS[(wd + 6) % 7]!;
-      return { id: "", weekday: w, kind, title: String(b.title ?? ""), start: b.start, end: b.end, place: (b.place as string) || null, link: (b.onlineLink as string) || null, cohortIds: Array.isArray(b.cohortIds) && b.cohortIds.length ? (b.cohortIds as string[]) : [cohortId], compulsory: b.compulsory !== false };
+      return { id: "", weekday: w, kind, title: String(b.title ?? ""), start: b.start, end: b.end, place: (b.place as string) || null, link: (b.onlineLink as string) || null, cohortIds: Array.isArray(b.cohortIds) && b.cohortIds.length ? (b.cohortIds as string[]) : [cohortId], compulsory: b.compulsory !== false, validFrom: (b.validFrom as string) || null, validTo: (b.validTo as string) || null };
     };
     if (is("POST", "/clinic/admin/timetable")) {
       const v = slotIn(body);
@@ -604,6 +608,19 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       const b = body as Partial<W.ClinicSessionBody>;
       if (!b.date || !b.start || !b.end || !b.kind) return fail(400, "bad_request", "Give the date, start, end and kind.");
       if (minutesOf(b.end) <= minutesOf(b.start)) return fail(400, "bad_request", "The end must be after the start.");
+      const dates = b.repeatUntil ? sessionsFromSlots([{ id: "x", weekday: weekdayOf(b.date), kind: b.kind, title: "", start: b.start, end: b.end, place: null, link: null, cohortIds: [], compulsory: true }], b.date, b.repeatUntil).map((x) => x.date) : [b.date];
+      if (b.checkOverlap) {
+        const ids = b.cohortIds?.length ? b.cohortIds : [cohortId];
+        const clash = s.sessions.filter((x) => !x.cancelled && dates.includes(x.date) && x.cohortIds.some((c) => ids.includes(c)) && x.start < b.end! && b.start! < x.end);
+        if (clash.length) return fail(409, "conflict", `${clash[0]!.title || "A session"}, ${clash[0]!.start} to ${clash[0]!.end}, is already on this day. Add anyway?`, "overlap" as W.ClinicScanReason);
+      }
+      if (b.repeatUntil) {
+        const sl: Slot = { id: `sl${100 + s.seq++}`, weekday: weekdayOf(b.date), kind: b.kind, title: b.title ?? "", start: b.start, end: b.end, place: b.place ?? null, link: b.onlineLink ?? null, cohortIds: b.cohortIds?.length ? b.cohortIds : [cohortId], compulsory: b.compulsory ?? !isOpd(b.kind), validFrom: b.date, validTo: b.repeatUntil };
+        s.slots.push(sl);
+        const made = sessionsFromSlots([sl], b.date, b.repeatUntil);
+        s.sessions.push(...made);
+        return ok(wire(made[0]!));
+      }
       const x = oneOff({ id: `one-${s.seq++}`, date: b.date, start: b.start, end: b.end, kind: b.kind, title: b.title ?? "", place: b.place ?? null, link: b.onlineLink ?? null, compulsory: b.compulsory ?? !isOpd(b.kind), note: b.note ?? null, cohortIds: b.cohortIds?.length ? b.cohortIds : [cohortId] });
       s.sessions.push(x);
       return ok(wire(x));
@@ -621,6 +638,26 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       }
       if (b.note !== undefined && b.status !== "cancelled") x.note = b.note;
       return ok(wire(x));
+    }
+    if ((m = is("DELETE", "/clinic/admin/sessions/:id"))) {
+      const x = findS(m[0]!);
+      if (!x) return fail(404, "not_found", "That session is not here.");
+      if (!untouched(x)) return fail(409, "conflict", "Someone already has a mark or a leave request on this session, so it cannot be removed. Cancel it instead.", "has_marks" as W.ClinicScanReason);
+      s.sessions = s.sessions.filter((y) => y.id !== x.id);
+      return ok<W.ClinicRemoveSessionResult>({ removed: true, notified: 0 });
+    }
+    if ((m = is("POST", "/clinic/admin/timetable/:id/stop"))) {
+      const sl = s.slots.find((x) => x.id === m![0]);
+      if (!sl) return fail(404, "not_found", "That slot is not here.");
+      const coming = s.sessions.filter((x) => x.slotId === sl.id && x.date >= today);
+      const go = coming.filter(untouched);
+      const kept = coming.filter((x) => !go.includes(x));
+      const endsOn = kept.length ? kept[kept.length - 1]!.date : null;
+      if (!body.dryRun) {
+        s.sessions = s.sessions.filter((x) => !go.includes(x));
+        sl.validTo = endsOn ?? addDays(today, -1);
+      }
+      return ok<W.ClinicStopRepeatResult>({ dryRun: !!body.dryRun, removed: go.length, kept: kept.length, endsOn });
     }
     if (is("PUT", "/clinic/admin/notes")) {
       const date = String(body.date ?? "");

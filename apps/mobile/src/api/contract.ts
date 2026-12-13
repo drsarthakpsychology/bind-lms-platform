@@ -1382,6 +1382,8 @@ export type ClinicSession = {
   batch: ClinicBatch | null;
   /** The admin's Start tracking (admin answers only; absent in older ones). */
   tracking?: ClinicTracking;
+  /** The weekly slot that made it: null for a one day session (absent in older answers). */
+  slotId?: string | null;
 };
 
 /** A session as one student sees it. */
@@ -1568,13 +1570,18 @@ export type ClinicCaseLogBody = { assignmentId: string; cases: number; absent?: 
 
 export type ClinicCohortRef = { id: string; name: string };
 
-/** GET /clinic/admin/overview?cohort= */
+/** GET /clinic/admin/overview?cohort=&date= (date: any day, default today, India time) */
 export type ClinicAdminOverview = {
   v: 1;
   cohorts: ClinicCohortRef[];
   cohortId: string | null;
   today: string;
-  sessions: (ClinicSession & { counts: { expected: number; in: number; out: number; late: number; onLeave: number } })[];
+  /** The day shown (absent in older answers: today). */
+  date?: string;
+  /** Days near `date` that have a session that is on, for the calendar dots (absent in older answers). */
+  sessionDays?: string[];
+  /** `removable`: nobody has an attendance mark or a leave request on it, so "Remove this session" works (absent in older answers). */
+  sessions: (ClinicSession & { counts: { expected: number; in: number; out: number; late: number; onLeave: number }; removable?: boolean })[];
   pendingLeave: number;
   logsDue: number;
   canWrite: boolean;
@@ -1620,9 +1627,18 @@ export type ClinicSessionBody = {
   compulsory?: boolean;
   note?: string | null;
   notify?: boolean;
+  /** True: refuse (409, reason "overlap", the message names the sessions) when another session of the same cohort is on that day at the same time. Send again without it to add anyway. */
+  checkOverlap?: boolean;
+  /** "Repeat every week" until this day (included): makes a weekly slot on the date's weekday and its sessions. Absent: one session on `date` only. */
+  repeatUntil?: string;
 };
 /** PATCH /clinic/admin/sessions/:id: move, edit, cancel or restore, note. */
-export type ClinicSessionPatch = Partial<Omit<ClinicSessionBody, "cohortIds">> & { status?: "scheduled" | "cancelled" };
+export type ClinicSessionPatch = Partial<Omit<ClinicSessionBody, "cohortIds" | "checkOverlap" | "repeatUntil">> & { status?: "scheduled" | "cancelled" };
+/** DELETE /clinic/admin/sessions/:id: remove a mistaken session nobody has a mark on (409 otherwise: cancel it instead). */
+export type ClinicRemoveSessionResult = { removed: true; notified: number };
+/** POST /clinic/admin/timetable/:id/stop: end a weekly slot and remove its future sessions nobody has a mark on. dryRun: only count. */
+export type ClinicStopRepeatBody = { dryRun?: boolean };
+export type ClinicStopRepeatResult = { dryRun: boolean; removed: number; kept: number; endsOn: string | null };
 
 /** PUT /clinic/admin/notes */
 export type ClinicDayNoteBody = { cohortId: string; date: string; note: string };
