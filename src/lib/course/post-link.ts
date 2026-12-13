@@ -129,15 +129,19 @@ function checkAnyLink(url: URL, schoolHosts: string[]): PostLinkResult {
     return fail(LINK_MESSAGES.notPublicSite);
   }
   if (schoolHosts.some((s) => host === s || host.endsWith(`.${s}`))) return fail(LINK_MESSAGES.ownSite);
+  // The query stays for other sites (a video link needs its ?v=); only the fragment goes.
   const path = url.pathname.replace(/\/+$/, "");
-  const clean = `https://${host}${path}`;
-  return { ok: true, url: clean, key: `${host.replace(/^www\./, "")}${path}`.toLowerCase(), handle: null };
+  const query = url.search && url.search !== "?" ? url.search : "";
+  const clean = `https://${host}${path}${query}`;
+  if (clean.length > POST_LINK_MAX) return fail(LINK_MESSAGES.tooLong);
+  return { ok: true, url: clean, key: `${host.replace(/^www\./, "")}${path}${query}`.toLowerCase(), handle: null };
 }
 
 /**
  * Check a pasted link for a task of this kind. Never throws.
  * `linkedin`: a LinkedIn post, activity or article link only.
- * `link`: any public https page (not an address, not this school's site).
+ * `link`: any public https page (not an address, not this school's site);
+ * its query string is kept. LinkedIn links drop theirs (share-button tracking).
  */
 export function checkPostLink(raw: unknown, kind: PostLinkKind, schoolHosts: string[] = SCHOOL_HOSTS): PostLinkResult {
   const p = parse(raw);

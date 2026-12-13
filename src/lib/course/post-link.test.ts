@@ -83,7 +83,9 @@ describe("checkPostLink: linkedin", () => {
 });
 
 const anyLink: Case[] = [
-  ["a blog post", "https://medium.com/@asha/what-i-learned-1234?source=x", { url: "https://medium.com/@asha/what-i-learned-1234", key: "medium.com/@asha/what-i-learned-1234" }],
+  ["a blog post keeps its query", "https://medium.com/@asha/what-i-learned-1234?source=x#top", { url: "https://medium.com/@asha/what-i-learned-1234?source=x", key: "medium.com/@asha/what-i-learned-1234?source=x" }],
+  ["a video link keeps ?v=", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", key: "youtube.com/watch?v=dqw4w9wgxcq" }],
+  ["a long query still meets the cap", `https://example.org/a?q=${"x".repeat(590)}`, { message: M.tooLong }],
   ["www dropped from the key only", "https://www.example.org/Post/1/", { url: "https://www.example.org/Post/1", key: "example.org/post/1" }],
   ["a linkedin post is a link too", `https://www.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd`, { key: `linkedin.com/posts/asha-rao_x-activity-${ID}-abcd` }],
   ["http upgraded", "http://example.org/a", { url: "https://example.org/a" }],
