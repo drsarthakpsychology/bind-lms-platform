@@ -15,6 +15,7 @@ import type * as X from "./extra";
 import { PEOPLE_VIEWS, STAGES } from "./extra";
 import { inPeopleView } from "./format";
 import { liveMock, liveRoute } from "./mock-live";
+import { opsMock, opsRoute } from "./mock-ops";
 
 const MIN = 60_000;
 const ago = (min: number) => new Date(Date.now() - min * MIN).toISOString();
@@ -203,6 +204,7 @@ export const adminMock = {
   reset() {
     s = fresh();
     liveMock.reset();
+    opsMock.reset();
   },
   state: () => s,
 };
@@ -304,7 +306,8 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
   const mine = path.startsWith("/admin") || /^\/doubts\/[^/]+$/.test(path);
   if (!mine) return null;
   // Personal alert settings are each admin's own; everything else that writes needs the Super Admin.
-  const write = req.method !== "GET" && !path.startsWith("/admin/push-preferences");
+  // Own devices too (round 12): any admin signs out their own, as on the website.
+  const write = req.method !== "GET" && !path.startsWith("/admin/push-preferences") && !path.startsWith("/admin/devices/mine");
   if (write && role !== "admin") return fail(403, "forbidden", "Only a Super Admin can do this.");
   const empty = scenario === "empty";
   let m: string[] | null;
@@ -772,6 +775,8 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
     s.prefs = { ...s.prefs, ...(body as Partial<X.AdminPushPrefs>) };
     return ok(s.prefs);
   }
+  const r12 = opsRoute(is, body, role, ok, fail);
+  if (r12) return r12;
   const connected = liveRoute(is, body, s.students, ok, fail, empty);
   if (connected) return connected;
   return path.startsWith("/admin") ? notFound() : null;

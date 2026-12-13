@@ -689,3 +689,30 @@ export type ActivityData = {
   totals: { students: number; active7: number; activeNow: number; hours30: number; lecturesDone: number };
   live: LiveRow[];
 };
+
+// ------------------------------------------- round 12: admin on the phone
+// The shapes of the round 12 routes (src/lib/app-api/admin-ops.ts,
+// admin-devices.ts and src/lib/ops/pending-steps.ts). Read through ./ops.ts.
+
+/** POST /admin/cohorts/create. */
+export type CohortCreateBody = { name: string; startsOn?: string | null; status?: "upcoming" | "active" | "ended"; courseId?: string | null };
+/** PATCH /admin/cohorts/:id/settings: only the fields that change. */
+export type CohortEditBody = { name?: string; status?: "upcoming" | "active" | "ended"; startsOn?: string | null; endsOn?: string | null };
+
+export type LessonStatus = "hidden" | "live" | "unlocked";
+export type AdminLessonRow = { id: string; title: string; week: number | null; status: LessonStatus; hasVideo: boolean };
+export type AdminLessonCourse = { id: string; title: string; published: boolean; lessons: AdminLessonRow[] };
+/** GET /admin/lessons. statusReady=false: the go-live step is not pasted, every lesson is open. */
+export type AdminLessons = { courses: AdminLessonCourse[]; statusReady: boolean; canWrite: boolean };
+/** PATCH /admin/lessons/:id. */
+export type LessonEditBody = { status?: LessonStatus; title?: string };
+
+/** GET /admin/devices/mine. */
+export type MyDeviceLine = { kind: "browser" | "phone"; id: string; name: string; detail: string; current: boolean };
+export type MyDevicesData = { lines: MyDeviceLine[]; browsersReady: boolean; phonesReady: boolean };
+/** POST /admin/devices/mine/sign-out. */
+export type SignOutDeviceBody = { kind: "browser" | "phone"; id: string };
+
+/** GET /admin/database-steps. `file` comes for a Super Admin only. */
+export type DatabaseStep = { id: string; title: string; turnsOn: string; state: "applied" | "waiting" | "unknown"; file?: string };
+export type DatabaseSteps = { checkedAt: string; steps: DatabaseStep[]; waiting: number };
