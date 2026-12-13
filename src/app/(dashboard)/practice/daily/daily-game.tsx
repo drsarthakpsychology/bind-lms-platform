@@ -74,7 +74,7 @@ const modeOf = (t: Tab) => (t === "daily" ? "daily" : t === "any" ? "replay" : "
 const LOCAL_PRACTICE = "vibha-daily-practice";
 const LOCAL_AI_SEEN = "vibha-ai-cases-seen";
 const NO_DAYS: string[] = [];
-const AI_DOWN = "AI cases are coming soon. They will start working here once the AI service is switched on. Today's case and Practice work now.";
+const AI_DOWN = "An AI case could not be made just now. Try again, or use Today's case or Practice.";
 const LOAD_FAIL = "That didn't load.";
 
 function dayLabel(day: string) {
@@ -85,7 +85,8 @@ function worth(v: CaseView) {
   return Math.max(0, Math.max(10, 100 - 15 * v.points) - hintPoints(v.hints.used));
 }
 
-export function DailyGame({ serverState, save, initial, startTab = "daily" }: { serverState: LearnState | null; save: Save; initial: MoveResult; startTab?: Tab }) {
+/** `aiOn`: the AI service can write cases. When it is off the AI tab is absent, not a placeholder. */
+export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn = false }: { serverState: LearnState | null; save: Save; initial: MoveResult; startTab?: Tab; aiOn?: boolean }) {
   initLearnStore(serverState, save);
   const state = useLearnState(serverState ?? EMPTY);
   const [tab, setTab] = React.useState<Tab>(startTab);
@@ -309,7 +310,7 @@ export function DailyGame({ serverState, save, initial, startTab = "daily" }: { 
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
-      <ModeSwitch tab={tab} onPick={openTab} />
+      <ModeSwitch tab={tab} onPick={openTab} aiOn={aiOn} />
       {tab !== "any" ? (
         <button type="button" className={cn(btnSecondary, "w-full justify-center")} onClick={() => setTab("any")}>
           <Route className="size-4" aria-hidden /> Investigate any case
@@ -905,10 +906,6 @@ function AiStart({ choice, onChoice, making, error, onStart }: { choice: AiChoic
           {making ? "Making your case…" : error ? "Try again" : "Start"}
         </button>
       </div>
-      <p className="flex items-center gap-2 text-sm font-bold">
-        <span className="rounded-full border-2 border-foreground bg-primary px-2 py-0.5 text-xs text-primary-foreground">Coming soon</span>
-        <span className="text-muted-foreground">AI cases are being switched on. If one doesn&apos;t load yet, use Today&apos;s case or Practice.</span>
-      </p>
       {error && !making ? (
         <p className="flex items-start gap-2 text-sm" role="status">
           <CloudOff className="mt-0.5 size-4 shrink-0" aria-hidden /> <span className="min-w-0">{error}</span>
@@ -921,14 +918,14 @@ function AiStart({ choice, onChoice, making, error, onStart }: { choice: AiChoic
 }
 
 /** The three ways to play, as one obvious switch. */
-function ModeSwitch({ tab, onPick }: { tab: Tab; onPick: (t: Tab) => void }) {
+export function ModeSwitch({ tab, onPick, aiOn }: { tab: Tab; onPick: (t: Tab) => void; aiOn: boolean }) {
   const modes: [Tab, string, typeof Brain][] = [
     ["daily", "Today's case", CalendarDays],
     ["practice", "Practice", Shuffle],
-    ["ai", AI_CASE_LABEL, Sparkles],
+    ...(aiOn ? ([["ai", AI_CASE_LABEL, Sparkles]] as [Tab, string, typeof Brain][]) : []),
   ];
   return (
-    <div role="tablist" aria-label="Case type" className="grid grid-cols-3 gap-1 rounded-lg border-2 border-foreground bg-card p-1">
+    <div role="tablist" aria-label="Case type" className={cn("grid gap-1 rounded-lg border-2 border-foreground bg-card p-1", modes.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
       {modes.map(([t, label, Icon]) => (
         <button
           key={t}
@@ -951,7 +948,6 @@ function ModeSwitch({ tab, onPick }: { tab: Tab; onPick: (t: Tab) => void }) {
           ) : (
             <span className="truncate">{label}</span>
           )}
-          {t === "ai" ? <span className="hidden shrink-0 rounded-full border border-current px-1.5 text-xs font-bold uppercase leading-4 min-[420px]:inline">Soon</span> : null}
         </button>
       ))}
     </div>
