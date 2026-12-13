@@ -18,3 +18,11 @@ begin
 end;
 $$;
 revoke all on function public.protect_roll_number() from public, anon;
+
+-- Accounts deleted before this was pasted (clean-up finished, address
+-- cleared) still hold their roll number: clear it now. Safe to run twice.
+update public.profiles
+   set roll_number = null
+ where block_reason = '[deleted]'
+   and email is null
+   and roll_number is not null;

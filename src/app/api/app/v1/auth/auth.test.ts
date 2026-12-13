@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
   setPassword: vi.fn(async () => ({ error: null })),
   limited: new Set<string>(),
   counted: [] as string[],
+  limits: {} as Record<string, number>,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -34,7 +35,7 @@ vi.mock("@/lib/flags", () => ({ readFlags: async () => h.flags }));
 vi.mock("@/lib/access/blocks", () => ({ loadMyBlocks: async () => h.blocks }));
 vi.mock("@/lib/cohorts/access", () => ({ loadMyCohorts: async () => [{ id: "c1", name: "Cohort 2" }] }));
 vi.mock("@/lib/rate-limit", () => ({
-  rateLimitResult: async (key: string) => (h.counted.push(key), h.limited.has(key) ? "limited" : "allowed"),
+  rateLimitResult: async (key: string, limit: number) => (h.counted.push(key), (h.limits[key] = limit), h.limited.has(key) ? "limited" : "allowed"),
   rateLimitWrite: async (key: string) => !h.limited.has(key),
   rateLimit: async (key: string) => !h.limited.has(key),
 }));
@@ -124,6 +125,9 @@ describe("POST /auth/sign-in", () => {
     h.counted.length = 0;
     await signIn(fromNet("10.0.0.1"), noParams);
     expect(h.counted).toContain("login:ip:10.0.0.1");
+    // A whole cohort (about 150) on one college wifi signing in within a minute or two never reaches it.
+    expect(h.limits["login:ip:10.0.0.1"]).toBeGreaterThanOrEqual(300);
+    expect(h.limits["login:asha@example.com"]).toBe(10);
     h.limited.add("login:ip:10.0.0.1");
     expect((await read(await signIn(fromNet("10.0.0.1"), noParams))).status).toBe(429);
   });

@@ -31,7 +31,10 @@ beforeEach(() => {
     notifications: [{ id: "n1", user_id: "s1" }],
     credential_invites: [{ id: "c1", email: "asha@x.org", name: "Asha", user_id: null }],
     crm_contacts: [{ email: "asha@x.org", name: "Asha", phone: "98", paid_at: "2026-10-01T00:00:00Z" }],
-    credentials: [{ id: "cr1", credential_id: "VIBHA-C-1", user_id: "s1", student_name: "Asha Rao", recipient_email: "asha@x.org", recipient_phone: "98" }],
+    credentials: [
+      { id: "cr1", credential_id: "VIBHA-C-1", type: "certificate", user_id: "s1", student_name: "Asha Rao", recipient_email: "asha@x.org", recipient_phone: "98" },
+      { id: "cr2", credential_id: "VIBHA-B-1", type: "badge", user_id: "s1", student_name: "Asha Rao", recipient_email: null, recipient_phone: null },
+    ],
     certificates: [{ id: "old1", user_id: "s1", student_name: "Asha Rao" }],
     progress: [{ id: "p1", user_id: "s1", lesson_id: "l1" }],
     checkins: [{ id: "a1", user_id: "s1", status: "present" }],
@@ -110,7 +113,7 @@ describe("deleteAccount", () => {
     expect((await deleteAccount(client, ME, "s1", "Asha")).error).toBe(REFUSE.nameMismatch);
     expect(row("s1").email).toBe("asha@x.org");
   });
-  it("clears the sign-in, personal details, learning rows and certificates, as the public page says", async () => {
+  it("clears the sign-in, personal details and learning rows, as the public page says; certificates stay checkable", async () => {
     expect(await deleteAccount(client, ME, "s1", "asha rao", { now: NOW, requestId: "r1" })).toEqual({ error: null });
     expect(row("s1")).toMatchObject({ status: "blocked", block_reason: "[deleted]", email: null, name: DELETED_NAME, mobile_number: null, active_session_token: null, deleted_at: NOW.toISOString() });
     // The roll number goes too (the page promises it; live, once the pending SQL lets it change).
@@ -124,20 +127,94 @@ describe("deleteAccount", () => {
     expect(db.tables.notifications).toEqual([]);
     expect(db.tables.app_devices).toEqual([]);
     expect(db.tables.credential_invites).toEqual([]);
-    // Certificates can no longer be checked; learning rows are gone.
-    expect(db.tables.certificates).toEqual([]);
-    expect(db.tables.credentials).toEqual([]);
+    // Certificates stay checkable by their number, without contact details; badges go; learning rows are gone.
+    expect(db.tables.certificates).toHaveLength(1);
+    expect(db.tables.credentials).toEqual([expect.objectContaining({ credential_id: "VIBHA-C-1", student_name: "Asha Rao", recipient_email: null, recipient_phone: null })]);
     expect(db.tables.progress).toEqual([]);
     expect(db.tables.checkins).toEqual([]);
     // A paid enquiry stays for the accounts without name or phone.
     expect(db.tables.crm_contacts[0]).toMatchObject({ name: null, phone: null, paid_at: "2026-10-01T00:00:00Z" });
     expect(db.tables.app_deletion_requests[0]).toMatchObject({ status: "done", handled_by: "me", email: null, reason: null });
   });
-  it("keeps the certificate record, without contact details, when the student asked for it", async () => {
-    expect(await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true })).toEqual({ error: null });
-    expect(db.tables.certificates).toHaveLength(1);
-    expect(db.tables.credentials[0]).toMatchObject({ credential_id: "VIBHA-C-1", student_name: "Asha Rao", recipient_email: null, recipient_phone: null });
-    expect(db.tables.admin_audit_log[0].details).toMatchObject({ keptCertificates: true });
+  it("finishes cleanly for a student with a certificate, where the database refuses certificate deletes", async () => {
+    // Like the live trigger block_certificate_delete: any delete that would remove a certificate fails.
+    const guarded: RemovalDb = {
+      ...client,
+      from: (t) => {
+        const q = db.from(t) as unknown as Record<string, (...a: unknown[]) => unknown>;
+        if (t !== "credentials") return q;
+        const del = q.delete.bind(q);
+        q.delete = () => {
+          const filters: [string, string, unknown][] = [];
+          const chain: Record<string, unknown> = {
+            eq: (c: string, v: unknown) => (filters.push(["eq", c, v]), chain),
+            neq: (c: string, v: unknown) => (filters.push(["neq", c, v]), chain),
+            then: (ok: (v: unknown) => unknown) => {
+              const hits = db.tables.credentials.filter((r) => filters.every(([op, c, v]) => (op === "eq" ? r[c] === v : r[c] !== v)));
+              if (hits.some((r) => r.type === "certificate")) return Promise.resolve({ data: null, error: { code: "P0001", message: "Certificates are never deleted. Revoke it instead." } }).then(ok);
+              let d = del() as unknown as Record<string, (...a: unknown[]) => unknown>;
+              for (const [op, c, v] of filters) d = d[op](c, v) as typeof d;
+              return (d as unknown as PromiseLike<unknown>).then(ok);
+            },
+          };
+          return chain;
+        };
+        return q;
+      },
+    };
+    expect(await deleteAccount(guarded, ME, "s1", "Asha Rao", { now: NOW })).toEqual({ error: null });
+    expect(row("s1").email).toBeNull();
+    expect(db.tables.credentials.map((c) => c.id)).toEqual(["cr1"]);
+    expect(db.tables.admin_audit_log[0].details).not.toHaveProperty("unfinished");
+  });
+  it("a roll number the database would not clear then is cleared on a later run (after the SQL is pasted)", async () => {
+    let rollLocked = true;
+    const locking: RemovalDb = {
+      ...client,
+      from: (t) => {
+        const q = db.from(t) as unknown as Record<string, (...a: unknown[]) => unknown>;
+        if (t !== "profiles") return q;
+        const upd = q.update.bind(q);
+        q.update = (payload: unknown) => {
+          if (rollLocked && payload && typeof payload === "object" && "roll_number" in payload) {
+            const f: Record<string, unknown> = { eq: () => f, then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: null, error: { code: "P0001", message: "Roll number is immutable." } }).then(ok) };
+            return f;
+          }
+          return upd(payload);
+        };
+        return q;
+      },
+    };
+    expect(await deleteAccount(locking, ME, "s1", "Asha Rao", { now: NOW })).toEqual({ error: null });
+    expect(row("s1")).toMatchObject({ email: null, roll_number: "VIBHA-000001" });
+    // Not listed as unfinished (the pending SQL clears these on paste), but Delete again finishes it.
+    expect((await loadRemovalData(client, { id: "me" })).people.map((p) => p.id)).not.toContain("s1");
+    expect((await deleteAccount(locking, ME, "s1", DELETED_NAME)).warning).toBe(CLEANUP_WARNING);
+    rollLocked = false;
+    expect((await deleteAccount(locking, ME, "s1", "Asha Rao")).error).toBe(REFUSE.nameMismatch);
+    expect((await deleteAccount(client, { id: "v1", role: "view_admin" }, "s1", DELETED_NAME)).error).not.toBeNull();
+    expect(await deleteAccount(locking, ME, "s1", DELETED_NAME)).toEqual({ error: null });
+    expect(row("s1").roll_number).toBeNull();
+    expect((await deleteAccount(client, ME, "s1", DELETED_NAME)).error).toBe(REFUSE.alreadyDeleted);
+    expect(audits()).toEqual(["person.account_deleted", "person.account_cleanup", "person.account_cleanup"]);
+  });
+  it("a missing column is skipped but logged, without personal data", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const wrongCol: RemovalDb = {
+      ...client,
+      from: (t) => {
+        const q = db.from(t) as unknown as Record<string, (...a: unknown[]) => unknown>;
+        if (t !== "journal_entries") return q;
+        const f: Record<string, unknown> = { eq: () => f, then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: null, error: { code: "42703", message: "column journal_entries.user_id does not exist" } }).then(ok) };
+        q.delete = () => f;
+        return q;
+      },
+    };
+    expect(await deleteAccount(wrongCol, ME, "s1", "Asha Rao", { now: NOW })).toEqual({ error: null });
+    const printed = warn.mock.calls.flat().join(" ");
+    expect(printed).toContain("journal_entries skipped, column missing");
+    expect(printed).not.toMatch(/asha/i);
+    warn.mockRestore();
   });
   it("an unpaid enquiry record goes", async () => {
     db.tables.crm_contacts[0].paid_at = null;

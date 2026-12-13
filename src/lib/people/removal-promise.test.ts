@@ -76,7 +76,11 @@ beforeEach(() => {
     { key: "login:app:fail:asha@x.org:10.0.0.1", count: 3 },
     { key: "login:app:fail:ravi@x.org", count: 3 },
   ];
-  tables.credentials = [{ id: "cr1", credential_id: "VIBHA-C-1", user_id: "s1" }, { id: "cr2", credential_id: "VIBHA-C-2", user_id: "s2" }];
+  tables.credentials = [
+    { id: "cr1", credential_id: "VIBHA-C-1", type: "certificate", user_id: "s1", recipient_email: "asha@x.org", recipient_phone: "98" },
+    { id: "cr3", credential_id: "VIBHA-B-1", type: "badge", user_id: "s1" },
+    { id: "cr2", credential_id: "VIBHA-C-2", type: "certificate", user_id: "s2", recipient_email: "ravi@x.org" },
+  ];
   tables.certificates = [{ id: "old1", user_id: "s1" }];
   tables.app_deletion_requests = [{ id: "r1", user_id: "s1", email: "asha@x.org", reason: "leaving", status: "open" }];
   db = makeTestDb(tables);
@@ -166,7 +170,7 @@ describe("deleteAccount does every step", () => {
     expect(db.tables.admin_audit_log[0].details).toMatchObject({ unfinished: ["submissions bucket"] });
   });
 
-  it("deletes practice conversations, emails by their address, sign-in counters and certificates", async () => {
+  it("deletes practice conversations, emails by their address, sign-in counters and badges; certificates stay checkable", async () => {
     await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW });
     expect(db.tables.sim_sessions.map((r) => r.id)).toEqual(["ss2"]);
     expect(db.tables.sim_turns.map((r) => r.id)).toEqual(["t2"]);
@@ -177,8 +181,10 @@ describe("deleteAccount does every step", () => {
     expect(db.tables.crm_activities).toEqual([]);
     expect(of("link_form_submissions", "lf1")).toMatchObject({ email: null, name: null, phone: null, responses: {} });
     expect(db.tables.rate_limits.map((r) => r.key)).toEqual(["login:app:fail:ravi@x.org"]);
-    expect(db.tables.credentials.map((r) => r.id)).toEqual(["cr2"]);
-    expect(db.tables.certificates).toEqual([]);
+    expect(db.tables.credentials.map((r) => r.id)).toEqual(["cr1", "cr2"]);
+    expect(of("credentials", "cr1")).toMatchObject({ recipient_email: null, recipient_phone: null });
+    expect(of("credentials", "cr2")).toMatchObject({ recipient_email: "ravi@x.org" });
+    expect(db.tables.certificates).toHaveLength(1);
     expect(of("app_deletion_requests", "r1")).toMatchObject({ status: "done", email: null, reason: null });
   });
 

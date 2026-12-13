@@ -20,6 +20,8 @@ export const runtime = "nodejs";
 const APP_FAILS_PER_HOUR = 20;
 const APP_FAILS_PER_EMAIL_PER_HOUR = 100;
 const HOUR_MS = 3_600_000;
+/** Sign-in tries per minute from one network (a college wifi is one address for everyone). */
+export const NETWORK_SIGN_INS_PER_MINUTE = 300;
 const failKey = (email: string) => `login:app:fail:${email}`;
 const pairFailKey = (email: string, ip: string) => `login:app:fail:${email}:${ip}`;
 
@@ -42,11 +44,12 @@ async function failsUsedUp(email: string, ip: string): Promise<boolean> {
 export const POST = appRoute({ auth: "public" }, async ({ body, ip, limitStrict }) => {
   const input = await body(signInSchema);
   const email = input.email.toLowerCase();
-  // The same numbers as the website login: 10 tries a minute per email
-  // (lower-cased) and 60 a minute per network, both on the shared counter
-  // (one count over every server).
+  // 10 tries a minute per email (lower-cased), and per network a number a
+  // whole cohort on one wifi signing in at the start of a session never
+  // reaches (about 150 students in a minute or two). Both on the shared
+  // counter (one count over every server).
   await limitStrict(`login:${email}`, 10);
-  await limitStrict(`login:ip:${ip}`, 60);
+  await limitStrict(`login:ip:${ip}`, NETWORK_SIGN_INS_PER_MINUTE);
   if (await failsUsedUp(email, ip)) throw new ApiFail("rate_limited", "Too many wrong passwords for this account. Try again in an hour.");
   try {
     const result = await appSignIn(input);

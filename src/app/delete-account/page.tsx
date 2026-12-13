@@ -88,12 +88,11 @@ export default function DeleteAccountPage() {
               What we delete
             </h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-body text-muted-foreground">
-              <li>Your sign-in, name, email, phone number and roll number</li>
+              <li>Your sign-in, name, email and phone number</li>
               <li>Your progress, answers, test results, highlights and notes</li>
               <li>Doubts, replies and class wall posts you wrote</li>
               <li>Assignment answers, files and voice recordings you handed in</li>
               <li>Your phone records (the app&apos;s phone id and push messages address) and notification settings</li>
-              <li>Your certificates: they can no longer be checked online</li>
             </ul>
           </section>
 
@@ -108,9 +107,9 @@ export default function DeleteAccountPage() {
                 shown.
               </li>
               <li>
-                If you want your certificate to stay checkable, say so in your request: we then keep only the certificate
-                record, for eight years after you finish.
+                Any certificate we issued you stays on record, with the name printed on it, so it can still be checked.
               </li>
+              <li>Your roll number may stay in our records, with no name or contact details linked to it.</li>
             </ul>
             <p className="mt-3 text-body text-muted-foreground">
               You can also ask us to delete only part of your data, for example your voice recordings, without closing

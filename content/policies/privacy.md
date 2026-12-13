@@ -83,7 +83,7 @@ We retain personal data only as long as necessary for the purposes above:
 
 After these periods, data is deleted or irreversibly anonymised.
 
-When you delete your account, we delete your sign-in, name, email, phone number and roll number; your progress, answers, test results, highlights and notes; your doubts, replies and class wall posts; your assignment answers, files and voice recordings; your phone records and notification settings; and your certificates, which can then no longer be checked online. We keep only payment and invoice records, and the certificate record if you ask us to. Where other students replied to something you wrote, the thread stays readable for them with your words removed and no name shown. See [Delete your account](/delete-account).
+When you delete your account, we delete your sign-in, name, email and phone number; your progress, answers, test results, highlights and notes; your doubts, replies and class wall posts; your assignment answers, files and voice recordings; and your phone records and notification settings. We keep payment and invoice records, and any certificate we issued you stays on record, with the name printed on it, so it can still be checked. Your roll number may stay in our records, with no name or contact details linked to it. Where other students replied to something you wrote, the thread stays readable for them with your words removed and no name shown. See [Delete your account](/delete-account).
 
 ## 6.8 Your rights
 

@@ -132,14 +132,13 @@ export async function restoreAccess(db: RemovalDb, actor: Actor & { email?: stri
  * one line per group. A test reads the page and fails if a bullet there has no
  * group here, or a group has no delete step.
  */
-export type DeleteGroup = "account" | "learning" | "doubts" | "assignments" | "phone" | "certificates";
+export type DeleteGroup = "account" | "learning" | "doubts" | "assignments" | "phone";
 export const DELETE_PROMISE: Record<DeleteGroup, string> = {
-  account: "Your sign-in, name, email, phone number and roll number",
+  account: "Your sign-in, name, email and phone number",
   learning: "Your progress, answers, test results, highlights and notes",
   doubts: "Doubts, replies and class wall posts you wrote",
   assignments: "Assignment answers, files and voice recordings you handed in",
   phone: "Your phone records (the app's phone id and push messages address) and notification settings",
-  certificates: "Your certificates: they can no longer be checked online",
 };
 
 /** Shown in place of the words of a doubt, reply or wall post whose writer deleted their account (the thread stays readable for the others in it). */
@@ -157,10 +156,12 @@ export const DELETE_PLAN: readonly PlanStep[] = [
   { group: "account", table: "student_details", col: "user_id" },
   { group: "account", table: "credential_invites", col: "user_id" },
   { group: "account", table: "account_setup_tokens", col: "user_id" },
-  // Progress, answers, test results, highlights and notes.
+  // Progress, answers, test results, highlights and notes. Journal shares point at journal entries: they go first.
+  { group: "learning", table: "journal_shares", col: "shared_by" },
+  { group: "learning", table: "journal_entries", col: "user_id" },
   ...[
     "progress", "learn_progress", "learn_events", "answer_history", "review_cards", "card_reviews", "skill_state", "study_marks",
-    "library_notes", "journal_entries", "confusions", "hint_ledger", "xp_ledger", "placement", "streaks", "streak_repairs",
+    "library_notes", "confusions", "hint_ledger", "xp_ledger", "placement", "streaks", "streak_repairs",
     "league_weeks", "standing_snapshots", "ratings", "tip_dismissals", "attention_checks", "checkins", "competency_events",
     "supervision_entries", "corpus_dictations", "page_visits", "psych_user_acknowledgements", "ai_case_flags",
     "prep_answers", "prep_mock_attempts", "prep_interview_sessions", "prep_seen", "prep_profile",
@@ -169,7 +170,6 @@ export const DELETE_PLAN: readonly PlanStep[] = [
     "clinic_attendance", "clinic_case_logs", "clinic_case_extras", "clinic_case_quotas", "clinic_day_requests", "clinic_leave_requests",
     "clinic_leave_allowances", "clinic_leave_allowance_log", "clinic_opd_assignments", "clinic_opd_prefs", "clinic_team_members",
   ].map((table) => ({ group: "learning" as const, table, col: "user_id" })),
-  { group: "learning", table: "journal_shares", col: "shared_by" },
   { group: "learning", table: "games2_team_members", col: "user_id", blank: { name: "" } },
   { group: "learning", table: "pair_messages", col: "sender_id", blank: { content: REMOVED_TEXT } },
   { group: "learning", table: "clinic_teams", col: "lead_id", blank: { lead_id: null } },
@@ -190,11 +190,10 @@ export const DELETE_PLAN: readonly PlanStep[] = [
 /** Steps that need more than one query; listed so the page test can see every group is covered. */
 export const DELETE_SPECIAL: Record<DeleteGroup, readonly string[]> = {
   account: ["profiles", "auth sign-in", "crm_contacts", "crm_activities", "link_form_submissions", "credential_invites by email", "email_inbound", "email_sends", "rate_limits", "app_deletion_requests"],
-  learning: ["sim_sessions", "sim_turns", "sim_branches"],
+  learning: ["sim_sessions", "sim_turns", "sim_branches", "credentials (badges only)"],
   doubts: [],
   assignments: ["submissions bucket", "submission_files", "submissions"],
   phone: [],
-  certificates: ["credentials", "certificates"],
 };
 
 /** One clean-up step: a failure is logged and named, so the admin is told and can run it again. */
@@ -205,10 +204,33 @@ async function step(p: PromiseLike<Res>, what: string, failed: string[]): Promis
   } catch (e) {
     r = { data: null, error: { message: e instanceof Error ? e.message : String(e) } };
   }
-  if (r.error && !tableMissing(r.error) && !columnMissing(r.error)) {
-    console.error(`account delete: ${what} not cleared:`, r.error.code, r.error.message);
-    failed.push(what);
+  if (!r.error) return;
+  // Column first: "column ... does not exist" also reads like a missing table.
+  if (columnMissing(r.error)) {
+    // Skipped, but never silently: a wrong column name must show in the logs. (Postgres names the column, never a value.)
+    console.warn(`account delete: ${what} skipped, column missing:`, r.error.code, r.error.message);
+    return;
   }
+  if (tableMissing(r.error)) return;
+  console.error(`account delete: ${what} not cleared:`, r.error.code, r.error.message);
+  failed.push(what);
+}
+
+/**
+ * The roll number: the database refuses to change it until the pending SQL
+ * (2026_12_13_roll_number_on_delete.sql) is pasted. Best effort, so a delete
+ * never stalls on it; that SQL also clears it for accounts deleted before.
+ */
+async function clearRollNumber(db: RemovalDb, id: string): Promise<boolean> {
+  const roll: Res = await db.from("profiles").update({ roll_number: null }).eq("id", id);
+  if (roll.error) console.warn("account delete: roll number kept until 2026_12_13_roll_number_on_delete.sql is pasted:", roll.error.code);
+  return !roll.error;
+}
+
+/** A deleted account, clean-up finished (address cleared), that still has its roll number. */
+export function rollNumberPending(t: (Pick<Target, "id" | "email" | "status" | "block_reason" | "removed_at" | "deleted_at" | "roll_number">) | null | undefined): boolean {
+  if (!t || removalOf(t) !== "deleted" || cleanupUnfinished(t)) return false;
+  return Boolean((t.roll_number ?? "").trim());
 }
 
 /** Reads a list of rows; a missing table is an empty list, any other error is a failed step (null). */
@@ -216,7 +238,11 @@ async function readRows<T>(p: PromiseLike<Res<T[] | null>>, what: string, failed
   try {
     const r = await p;
     if (!r.error) return r.data ?? [];
-    if (tableMissing(r.error) || columnMissing(r.error)) return [];
+    if (columnMissing(r.error)) {
+      console.warn(`account delete: ${what} skipped, column missing:`, r.error.code, r.error.message);
+      return [];
+    }
+    if (tableMissing(r.error)) return [];
     console.error(`account delete: ${what} not read:`, r.error.code, r.error.message);
   } catch (e) {
     console.error(`account delete: ${what} not read:`, e instanceof Error ? e.message : e);
@@ -324,16 +350,24 @@ export const CLEANUP_WARNING = "Account deleted, but some clean-up did not finis
  * stays, with its words removed and a nameless "Deleted account" as writer).
  *
  * Kept, as the page says: payment records (a paid enquiry, without name or
- * phone), and the certificate record only when the student asked for it
- * (`keepCertificates`).
+ * phone), and every issued certificate, so it can still be checked (the
+ * database refuses to delete a certificate: trigger block_certificate_delete).
+ * Its contact details go; badges go.
  *
  * The old address stays on the profile until every clean-up step worked, so
  * a step that failed can be run again ("finish clean-up": the same call on an
  * account that is deleted but unfinished). Failed steps come back as
  * `warning`, never as a silent success.
  */
-export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: string | null }, targetId: string, typedName: string, opts: { requestId?: string | null; now?: Date; keepCertificates?: boolean } = {}): Promise<Outcome> {
+export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: string | null }, targetId: string, typedName: string, opts: { requestId?: string | null; now?: Date } = {}): Promise<Outcome> {
   const target = await loadTarget(db, targetId);
+  // Finished earlier, but the roll number could not be cleared then: only that step runs again.
+  if (rollNumberPending(target) && actor.role === "admin" && target!.id !== actor.id) {
+    if (!nameMatches(typedName, target!)) return { error: REFUSE.nameMismatch };
+    const ok = await clearRollNumber(db, targetId);
+    await audit(db as never, { action: "person.account_cleanup", targetType: "profile", targetId, details: { role: target!.role, ...(ok ? {} : { unfinished: ["roll number"] }) }, actor: who(actor) });
+    return ok ? { error: null } : { error: null, warning: CLEANUP_WARNING };
+  }
   const finishing = cleanupUnfinished(target) && actor.role === "admin" && target!.id !== actor.id;
   if (!finishing) {
     const refused = checkRemoval("delete", actor, target, await activeSupers(db), typedName);
@@ -380,13 +414,10 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
   await deleteSubmissions(db, targetId, failed);
   await deleteSimSessions(db, targetId, failed);
 
-  // 4. Certificates: gone from the public check, unless the student asked to keep the record.
-  if (opts.keepCertificates) {
-    await step(db.from("credentials").update({ recipient_email: null, recipient_phone: null }).eq("user_id", targetId), "credentials", failed);
-  } else {
-    await step(db.from("credentials").delete().eq("user_id", targetId), "credentials", failed);
-    await step(db.from("certificates").delete().eq("user_id", targetId), "certificates", failed);
-  }
+  // 4. Certificates stay checkable by their number (never deleted; the database refuses it),
+  //    without contact details. Badges are not certificates: they go.
+  await step(db.from("credentials").update({ recipient_email: null, recipient_phone: null }).eq("user_id", targetId), "credentials", failed);
+  await step(db.from("credentials").delete().eq("user_id", targetId).neq("type", "certificate"), "credentials (badges)", failed);
 
   // 5. Records kept by address.
   if (oldEmail) {
@@ -412,13 +443,7 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
     if (cleared) {
       console.error("account delete: address not cleared:", cleared.code, cleared.message);
       failed.push("email");
-    } else {
-      // The roll number: the database refuses to change it until the pending
-      // SQL (2026_12_13_roll_number_on_delete.sql) is pasted. Best effort, so
-      // a delete never stalls on it.
-      const roll: Res = await db.from("profiles").update({ roll_number: null }).eq("id", targetId);
-      if (roll.error) console.error("account delete: roll number kept (paste 2026_12_13_roll_number_on_delete.sql):", roll.error.code);
-    }
+    } else await clearRollNumber(db, targetId);
   }
 
   // Logged without the email, name or roll number: the log must not keep what was deleted.
@@ -426,7 +451,7 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
     action: finishing ? "person.account_cleanup" : "person.account_deleted",
     targetType: "profile",
     targetId,
-    details: { role: target!.role, fromRequest: opts.requestId ?? null, keptCertificates: Boolean(opts.keepCertificates), ...(failed.length ? { unfinished: [...new Set(failed)] } : {}) },
+    details: { role: target!.role, fromRequest: opts.requestId ?? null, ...(failed.length ? { unfinished: [...new Set(failed)] } : {}) },
     actor: who(actor),
   });
   return failed.length ? { error: null, warning: CLEANUP_WARNING } : { error: null };
