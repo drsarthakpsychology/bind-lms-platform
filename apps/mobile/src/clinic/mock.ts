@@ -14,9 +14,13 @@
  */
 import type { RawResponse } from "@/api/client";
 import type * as W from "@/api/contract";
-import { resetTeamsMock, teamsRoute, type TeamsCtx } from "./mock-teams";
+import type { TeamsCtx } from "./mock-teams";
 import { addDays, CODE_LETTERS, isOpd, minutesOf, todayIST, weekdayOf } from "./logic";
 import { WEEKDAYS, weekdayNumber, type Batch, type SessionKind, type Weekday } from "./contract";
+
+/** OPD teams on samples (./mock-teams): required only in mock builds, so a release build does not carry it. */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const teamsMock: typeof import("./mock-teams") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("./mock-teams") : null;
 
 const ME = "u-student";
 const C2: W.ClinicCohortRef = { id: "c2", name: "Cohort Two" };
@@ -179,7 +183,7 @@ export const clinicMock = {
   reset() {
     state = null;
     off = false;
-    resetTeamsMock();
+    teamsMock?.resetTeamsMock();
   },
   /** Tests and screenshots: the server has the routes but not the tables yet. */
   setOff(v: boolean) {
@@ -848,7 +852,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       return ok<W.ClinicStudentDetail>({ v: 1, cohortId, row: trackerRow(s, p), sessions: sortT(cohortSessions(s, cohortId).filter((x) => x.date <= today)).map((x) => mine(s, x, p.id)), leave: s.leaves.filter((l) => l.userId === p.id), visits: visits(s, p.id), allowanceLog: p.allowanceLog });
     }
     // OPD teams: teams, same-day-every-week requests, OPD times and the team schedule (./mock-teams).
-    const teamed = teamsRoute(teamsCtx(cohortId, people));
+    const teamed = teamsMock?.teamsRoute(teamsCtx(cohortId, people));
     if (teamed) return teamed;
     return fail(404, "not_found", "That could not be found.");
   }
@@ -1028,7 +1032,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
     s.logs[vk(v.date, id)] = { cases, absent, note: typeof body.note === "string" && body.note.trim() ? body.note.trim().slice(0, 140) : null };
     return ok(visits(s, id).find((x) => x.assignmentId === v.assignmentId)!);
   }
-  const teamed = teamsRoute(teamsCtx(me.cohortId, s.students.filter((p) => p.cohortId === me.cohortId)));
+  const teamed = teamsMock?.teamsRoute(teamsCtx(me.cohortId, s.students.filter((p) => p.cohortId === me.cohortId)));
   if (teamed) return teamed;
   return fail(404, "not_found", "That could not be found.");
 }
