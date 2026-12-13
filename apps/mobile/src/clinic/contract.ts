@@ -56,6 +56,8 @@ export type ClinicSession = {
   cohortIds: string[];
   /** OPD sessions: which batch. */
   batch: Batch | null;
+  /** Made by a weekly slot that still repeats (its id), or null for a one day session. */
+  slotId?: string | null;
   /** For a student, when it is theirs (a compulsory class or an OPD day they are assigned to): their state. */
   mine: { state: AttendState; inAt: string | null; outAt: string | null; late: boolean; leaveAt: string | null; /** On leave because an assigned OPD day was missed. */ missedOpd?: boolean } | null;
 };
@@ -168,7 +170,8 @@ export type MyAttendance = {
   noOut: number;
   total: number;
   minutes: number;
-  rows: { sessionId: string; date: string; title: string; kind: SessionKind; state: AttendState; inAt: string | null; outAt: string | null; late: boolean; missedOpd?: boolean }[];
+  /** `start`/`end`: the session's planned times ("08:20"). */
+  rows: { sessionId: string; date: string; title: string; kind: SessionKind; state: AttendState; inAt: string | null; outAt: string | null; late: boolean; missedOpd?: boolean; start?: string; end?: string }[];
 };
 
 /* -------------------------------------------------------------- admin */
@@ -180,9 +183,12 @@ export type SessionCounts = { expected: number; in: number; out: number; missing
  * server's database step runs: then the old window applies and no Start.
  */
 export type Tracking = { ready: boolean; state: "legacy" | "not_started" | "tracking" | "stopped" | "closed" | "cancelled"; startedAt: string | null; stoppedAt: string | null; line: string; onTimeUntil: string | null; canStart: boolean };
-export type AdminSession = ClinicSession & { counts: SessionCounts; tracking: Tracking | null };
+/** `removable`: nobody has a mark or a leave request on it, so it can be removed (an older server: false, Cancel only). */
+/** `removeKeeps`: Remove keeps it in the list as Cancelled ("open": running now; "repeats": its weekly slot would make it again). */
+export type AdminSession = ClinicSession & { counts: SessionCounts; tracking: Tracking | null; removable?: boolean; removeKeeps?: "open" | "repeats" | null };
 
-export type AdminClinicToday = { cohorts: Ref[]; cohortId: string | null; date: string; note: string | null; sessions: AdminSession[]; pendingLeaves: number; logsDue: number; canWrite: boolean };
+/** `date`: the day shown (today unless the admin picked another); `today`: today in India; `sessionDays`: days near it with sessions (calendar dots). */
+export type AdminClinicToday = { cohorts: Ref[]; cohortId: string | null; date: string; today: string; sessionDays: string[]; note: string | null; sessions: AdminSession[]; pendingLeaves: number; logsDue: number; canWrite: boolean };
 
 export type RosterState = "in" | "out" | "missing" | "leave" | "no_out" | "left_early";
 export type RosterRow = {
@@ -244,10 +250,13 @@ export type ClinicStudent = {
 };
 export type ClinicStudents = { cohortId: string | null; items: ClinicStudent[] };
 
-export type Slot = { id: string; weekday: Weekday; kind: SessionKind; title: string; start: string; end: string; place: string | null; link: string | null; cohortIds: string[]; compulsory: boolean };
+/** `validFrom`/`validTo`: the first and last day it repeats (null: no limit). Kept as they are when the slot is changed. */
+export type Slot = { id: string; weekday: Weekday; kind: SessionKind; title: string; start: string; end: string; place: string | null; link: string | null; cohortIds: string[]; compulsory: boolean; validFrom?: string | null; validTo?: string | null };
 export type SlotDraft = Omit<Slot, "id">;
 export type Timetable = { slots: Slot[]; upcoming: AdminSession[] };
-export type OneOffDraft = { date: string; start: string; end: string; kind: SessionKind; title: string; place: string | null; link: string | null; cohortIds: string[]; compulsory: boolean; note: string | null };
+/** `repeatUntil`: "Repeat every week" on the date's weekday until this day; absent for one day. */
+export type OneOffDraft = { date: string; start: string; end: string; kind: SessionKind; title: string; place: string | null; link: string | null; cohortIds: string[]; compulsory: boolean; note: string | null; repeatUntil?: string };
+export type StopRepeat = { removed: number; kept: number; endsOn: string | null };
 
 export type OpdSettings = {
   from: string;

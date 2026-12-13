@@ -66,7 +66,9 @@ export function DateField({ label, value, onChange, hint, error, min, optional, 
   );
 }
 
-function DateSheet({ open, title, value, min, optional, onClose, onPick, testID }: { open: boolean; title: string; value: string; min?: string; optional?: string; onClose: () => void; onPick: (v: string) => void; testID?: string }) {
+/** The month sheet on its own (the admin Clinic day picker opens it from a header button). `dots`: days marked with a small dot (days with sessions). */
+export function DateSheet({ open, title, value, min, optional, dots, onClose, onPick, testID }: { open: boolean; title: string; value: string; min?: string; optional?: string; dots?: readonly string[]; onClose: () => void; onPick: (v: string) => void; testID?: string }) {
+  const dotted = React.useMemo(() => new Set(dots ?? []), [dots]);
   const c = useTheme();
   const today = todayIst();
   // Only a real yyyy-mm-dd opens on its month: anything else (a time, an old
@@ -116,12 +118,13 @@ function DateSheet({ open, title, value, min, optional, onClose, onPick, testID 
             const on = iso === value.slice(0, 10);
             const isToday = iso === today;
             const off = !!min && iso < min;
+            const dot = dotted.has(iso);
             return (
               <View key={i} style={{ width: `${100 / 7}%`, height: layout.target + 4, alignItems: "center", justifyContent: "center" }}>
                 <Pressable
                   testID={`date-${iso}`}
                   accessibilityRole="button"
-                  accessibilityLabel={`${WEEK_FULL[i % 7]} ${day(iso)}${isToday ? ", today" : ""}`}
+                  accessibilityLabel={`${WEEK_FULL[i % 7]} ${day(iso)}${isToday ? ", today" : ""}${dot ? ", has sessions" : ""}`}
                   accessibilityState={{ selected: on, disabled: off }}
                   disabled={off}
                   onPress={() => {
@@ -133,6 +136,7 @@ function DateSheet({ open, title, value, min, optional, onClose, onPick, testID 
                   <T num style={{ color: on ? c.bg : c.ink, fontFamily: on || isToday ? scale.bodyStrong.fontFamily : scale.body.fontFamily }}>
                     {String(d)}
                   </T>
+                  {dot ? <View testID={`date-dot-${iso}`} style={{ position: "absolute", bottom: 5, width: 5, height: 5, borderRadius: 3, backgroundColor: on ? c.bg : c.link }} /> : null}
                 </Pressable>
               </View>
             );
