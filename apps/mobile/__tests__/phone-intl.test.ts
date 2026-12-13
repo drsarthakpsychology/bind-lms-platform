@@ -62,6 +62,7 @@ describe("numbers from abroad (F1)", () => {
     expect(validateRequest({ ...ok, phone: "+65 123" }).phone).toEqual(expect.any(String));
     expect(validateRequest({ ...ok, phone: "+1234567890123456" }).phone).toEqual(expect.any(String));
     expect(validateRequest({ ...ok, phone: "+91 12345 67890" }).phone).toEqual(expect.any(String));
+    expect(validateRequest({ ...ok, phone: "911234567890" }).phone).toEqual(expect.any(String)); // same rule as the website's normalizeMobile
     expect(waNumber("+65 123")).toBeNull();
   });
 });

@@ -76,6 +76,8 @@ describe("numbers from abroad (F1)", () => {
     expect(normalizeMobile("+91 98765 43210")).toBe("9876543210");
     expect(normalizeMobile("0091 98765 43210")).toBe("9876543210");
     expect(normalizeMobile("+91 12345 67890")).toBeNull();
+    expect(normalizeMobile("911234567890")).toBeNull(); // bare 91 and a number that is not an Indian mobile
+    expect(normalizeMobile("91 12345 67890")).toBeNull();
   });
 
   it("refuses a country code number that is too short or too long", () => {
