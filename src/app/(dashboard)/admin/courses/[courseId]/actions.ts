@@ -54,8 +54,13 @@ function planParts(size: number): { partSize: number; partCount: number } {
   return { partSize, partCount: Math.ceil(size / partSize) };
 }
 
-function sourceKey(courseId: string, fileName: string): string {
-  const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-120) || "video";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A fresh upload key in this course's folder, or null for a bad course id. */
+function sourceKey(courseId: string, fileName: string): string | null {
+  if (!UUID_RE.test(courseId)) return null;
+  let safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-120);
+  if (!safeName || safeName === "." || safeName === "..") safeName = "video";
   return `lessons/${courseId}/source/${crypto.randomUUID()}-${safeName}`;
 }
 
@@ -192,6 +197,7 @@ export async function prepareVideoUpload(
   if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
 
   const key = sourceKey(courseId, fileName);
+  if (!key) return { ok: false, error: UPLOAD_ERRORS.prepare };
 
   try {
     const url = await signR2UploadUrl(bucket, key);
@@ -219,6 +225,7 @@ export async function startVideoUpload(
   if (!Number.isFinite(fileSize) || fileSize <= 0) return { ok: false, error: UPLOAD_ERRORS.prepare };
 
   const key = sourceKey(courseId, String(fileName ?? ""));
+  if (!key) return { ok: false, error: UPLOAD_ERRORS.prepare };
   try {
     if (fileSize < PARTS_FROM_BYTES) {
       return { ok: true, mode: "single", url: await signR2UploadUrl(bucket, key), key };
@@ -305,6 +312,22 @@ export async function finishVideoUpload(
   } catch {
     return { ok: false, error: UPLOAD_ERRORS.finish };
   }
+}
+
+/**
+ * Is the finished file in storage? Used when a retry cannot list the stored
+ * parts: either the join already worked (reply lost) or the unfinished upload
+ * is gone and the client should start the same file afresh.
+ */
+export async function videoUploadArrived(
+  courseId: string,
+  key: string,
+): Promise<{ ok: true; exists: boolean } | { ok: false; error: string }> {
+  if (!(await requireSuperAdmin())) return { ok: false, error: "Not authorized." };
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
+  if (!isSourceKeyFor(courseId, key)) return { ok: false, error: UPLOAD_ERRORS.link };
+  return { ok: true, exists: (await headR2Object(bucket, key)) !== null };
 }
 
 /** Abandon an upload in parts (Cancel, or a new file picked). Best effort. */
@@ -518,8 +541,11 @@ export async function attachVideoToLesson(
 
 /** Only a source key this course's upload step could have made. */
 function isSourceKeyFor(courseId: string, key: string): boolean {
+  if (typeof key !== "string" || !UUID_RE.test(courseId)) return false;
   const prefix = `lessons/${courseId}/source/`;
-  return key.startsWith(prefix) && /^[a-zA-Z0-9._-]+$/.test(key.slice(prefix.length));
+  if (!key.startsWith(prefix)) return false;
+  const name = key.slice(prefix.length);
+  return name !== "." && name !== ".." && /^[a-zA-Z0-9._-]+$/.test(name);
 }
 
 export async function deleteLesson(

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import {
+  makeXhrPut,
   UPLOAD_MESSAGES,
   formatBytes,
   percentOf,
@@ -176,5 +177,78 @@ describe("useVideoUploader", () => {
     });
     expect(put.calls).toHaveLength(2);
     expect(result.current.state).toMatchObject({ phase: "uploading", fileName: "a.mp4" });
+  });
+});
+
+/** Minimal XMLHttpRequest stand-in: progress and finish are driven by the test. */
+class FakeXhr {
+  static last: FakeXhr | null = null;
+  upload: { onprogress: ((ev: { lengthComputable: boolean; loaded: number }) => void) | null } = { onprogress: null };
+  status = 0;
+  onload: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  ontimeout: (() => void) | null = null;
+  onabort: (() => void) | null = null;
+  aborted = false;
+  constructor() {
+    FakeXhr.last = this;
+  }
+  open() {}
+  send() {}
+  abort() {
+    this.aborted = true;
+    this.onabort?.();
+  }
+}
+
+describe("stall detection", () => {
+  const realXhr = globalThis.XMLHttpRequest;
+  afterEach(() => {
+    globalThis.XMLHttpRequest = realXhr;
+    vi.useRealTimers();
+  });
+
+  it("a request with no progress for the stall time fails like a dropped line, not a cancel", async () => {
+    vi.useFakeTimers();
+    globalThis.XMLHttpRequest = FakeXhr as unknown as typeof XMLHttpRequest;
+    const put = makeXhrPut(60_000);
+    const p = put("https://x", new Blob(["abc"]), { signal: new AbortController().signal, onProgress: () => undefined });
+    const caught = p.catch((e: Error) => e);
+    const xhr = FakeXhr.last!;
+    vi.advanceTimersByTime(50_000);
+    xhr.upload.onprogress?.({ lengthComputable: true, loaded: 1 }); // progress resets the clock
+    vi.advanceTimersByTime(50_000);
+    expect(xhr.aborted).toBe(false);
+    vi.advanceTimersByTime(10_001);
+    expect(xhr.aborted).toBe(true);
+    const err = await caught;
+    expect(err).toBeInstanceOf(Error);
+    expect((err as Error).name).not.toBe("AbortError");
+  });
+
+  it("a stalled single upload reports the dropped-line message", async () => {
+    vi.useFakeTimers();
+    globalThis.XMLHttpRequest = FakeXhr as unknown as typeof XMLHttpRequest;
+    const out = uploadVideo(file(), { prepare: signedOk, put: makeXhrPut(1000) }, { signal: new AbortController().signal });
+    await vi.advanceTimersByTimeAsync(1001);
+    expect(await out).toEqual({ ok: false, cancelled: false, error: UPLOAD_MESSAGES.network });
+  });
+
+  it("the owner's Cancel is still a cancel, and finishing clears the clock", async () => {
+    vi.useFakeTimers();
+    globalThis.XMLHttpRequest = FakeXhr as unknown as typeof XMLHttpRequest;
+    const ac = new AbortController();
+    const p = makeXhrPut(1000)("https://x", new Blob(["a"]), { signal: ac.signal, onProgress: () => undefined });
+    const caught = p.catch((e: Error) => e);
+    ac.abort();
+    expect(((await caught) as Error).name).toBe("AbortError");
+
+    const q = makeXhrPut(1000)("https://x", new Blob(["a"]), { signal: new AbortController().signal, onProgress: () => undefined });
+    const xhr = FakeXhr.last!;
+    xhr.status = 200;
+    xhr.onload?.();
+    expect(await q).toEqual({ status: 200 });
+    vi.advanceTimersByTime(5000);
+    expect(xhr.aborted).toBe(false);
   });
 });

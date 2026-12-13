@@ -12,6 +12,7 @@ import {
   listVideoUploadParts,
   finishVideoUpload,
   cancelVideoUpload,
+  videoUploadArrived,
 } from "./actions";
 import { formatBytes, percentOf, progressLabel, useVideoUploader, type UploadDeps, type UploaderState } from "./upload-client";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -34,6 +35,7 @@ export function lectureUploadDeps(courseId: string): UploadDeps {
       listParts: (key, uploadId) => listVideoUploadParts(courseId, key, uploadId),
       finish: (key, uploadId, count) => finishVideoUpload(courseId, key, uploadId, count),
       cancel: (key, uploadId) => cancelVideoUpload(courseId, key, uploadId),
+      exists: (key) => videoUploadArrived(courseId, key),
     },
   };
 }

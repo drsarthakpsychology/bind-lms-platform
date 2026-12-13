@@ -46,6 +46,12 @@ export type PartsDeps = {
   listParts: (key: string, uploadId: string) => Plain<{ parts: number[] }>;
   finish: (key: string, uploadId: string, partCount: number) => Plain<object>;
   cancel: (key: string, uploadId: string) => Promise<unknown>;
+  /**
+   * Whether the finished file is already in storage. Asked when a retry cannot
+   * list the stored parts: the join may have worked with its reply lost, or
+   * storage may have dropped the unfinished upload.
+   */
+  exists?: (key: string) => Plain<{ exists: boolean }>;
 };
 
 export type UploadDeps = {
@@ -98,33 +104,60 @@ function abortError(): Error {
   return e;
 }
 
-/** Real byte sender: XMLHttpRequest, because only it reports upload progress. */
-export const xhrPut: PutFn = (url, body, { signal, onProgress }) =>
-  new Promise<PutResult>((resolve, reject) => {
-    if (signal.aborted) return reject(abortError());
-    const xhr = new XMLHttpRequest();
-    const onAbort = () => xhr.abort();
-    signal.addEventListener("abort", onAbort, { once: true });
-    const done = () => signal.removeEventListener("abort", onAbort);
-    xhr.upload.onprogress = (ev) => {
-      if (ev.lengthComputable) onProgress(ev.loaded);
-    };
-    xhr.onload = () => {
-      done();
-      resolve({ status: xhr.status });
-    };
-    xhr.onerror = () => {
-      done();
-      reject(new Error("network"));
-    };
-    xhr.ontimeout = xhr.onerror;
-    xhr.onabort = () => {
-      done();
-      reject(abortError());
-    };
-    xhr.open("PUT", url);
-    xhr.send(body);
-  });
+/** A request that sends nothing new for this long is treated as a dropped line. */
+export const STALL_MS = 60_000;
+
+/**
+ * Byte sender on XMLHttpRequest, because only it reports upload progress.
+ * If no progress arrives for `stallMs`, the request is stopped and fails like
+ * a dropped connection, so the retry logic takes over instead of the bar
+ * freezing silently.
+ */
+export function makeXhrPut(stallMs = STALL_MS): PutFn {
+  return (url, body, { signal, onProgress }) =>
+    new Promise<PutResult>((resolve, reject) => {
+      if (signal.aborted) return reject(abortError());
+      const xhr = new XMLHttpRequest();
+      let stalled = false;
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const arm = () => {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          stalled = true;
+          xhr.abort();
+        }, stallMs);
+      };
+      const onAbort = () => xhr.abort();
+      signal.addEventListener("abort", onAbort, { once: true });
+      const done = () => {
+        if (timer) clearTimeout(timer);
+        signal.removeEventListener("abort", onAbort);
+      };
+      xhr.upload.onprogress = (ev) => {
+        arm();
+        if (ev.lengthComputable) onProgress(ev.loaded);
+      };
+      xhr.onload = () => {
+        done();
+        resolve({ status: xhr.status });
+      };
+      xhr.onerror = () => {
+        done();
+        reject(new Error("network"));
+      };
+      xhr.ontimeout = xhr.onerror;
+      xhr.onabort = () => {
+        done();
+        // A stall is a dropped line (retried); only the owner's Cancel is a cancel.
+        reject(stalled && !signal.aborted ? new Error("stalled") : abortError());
+      };
+      xhr.open("PUT", url);
+      xhr.send(body);
+      arm();
+    });
+}
+
+export const xhrPut: PutFn = makeXhrPut();
 
 class PlainError extends Error {
   constructor(
@@ -195,6 +228,9 @@ export async function uploadVideo(
     }
     const out = await uploadParts(file, deps, deps.parts, session, Boolean(opts.resume), signal, report);
     if (out === "fallback") return uploadSingle(file, deps, signal, report);
+    // The stopped upload is gone and its file never arrived: start the same
+    // file afresh instead of repeating an error Try again can never clear.
+    if (out === "restart") return uploadVideo(file, deps, { ...opts, resume: undefined });
     return out;
   }
   return uploadSingle(file, deps, signal, report);
@@ -241,7 +277,7 @@ async function uploadParts(
   resumed: boolean,
   signal: AbortSignal,
   report: (loaded: number) => void,
-): Promise<UploadOutcome | "fallback"> {
+): Promise<UploadOutcome | "fallback" | "restart"> {
   const put = deps.put ?? xhrPut;
   const sleep = deps.sleep ?? defaultSleep;
   const { key, uploadId, partSize, partCount } = session;
@@ -266,15 +302,33 @@ async function uploadParts(
 
   try {
     if (resumed) {
-      let listed: Awaited<ReturnType<PartsDeps["listParts"]>>;
+      let listed: Awaited<ReturnType<PartsDeps["listParts"]>> | null = null;
       try {
         listed = await api.listParts(key, uploadId);
       } catch {
-        if (signal.aborted) throw abortError();
-        return failed(UPLOAD_MESSAGES.dropped);
+        listed = null;
       }
       if (signal.aborted) throw abortError();
-      if (!listed.ok) return failed(listed.error);
+      if (!listed || !listed.ok) {
+        const listError = listed && !listed.ok ? listed.error : UPLOAD_MESSAGES.dropped;
+        if (!api.exists) return failed(listError);
+        let found: Awaited<ReturnType<NonNullable<PartsDeps["exists"]>>>;
+        try {
+          found = await api.exists(key);
+        } catch {
+          if (signal.aborted) throw abortError();
+          return failed(UPLOAD_MESSAGES.dropped); // still offline: keep the session
+        }
+        if (signal.aborted) throw abortError();
+        if (!found.ok) return failed(found.error);
+        if (found.exists) {
+          // The join worked earlier; only its reply was lost.
+          report(file.size);
+          return { ok: true, key };
+        }
+        abandon();
+        return "restart";
+      }
       for (const n of listed.parts) {
         if (n >= 1 && n <= partCount && !done.has(n)) {
           done.add(n);

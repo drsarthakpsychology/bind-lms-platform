@@ -199,3 +199,53 @@ describe("upload in parts", () => {
     }
   });
 });
+
+describe("Try again never gets stuck", () => {
+  const resume = { key: KEY, uploadId: "up1", partSize: 10, partCount: 3 };
+  it("parts list gone but the joined file exists: treated as complete", async () => {
+    const { api } = fakeStore(10, 3);
+    api.listParts = vi.fn(async () => ({ ok: false as const, error: "Could not get the next part ready." }));
+    api.exists = vi.fn(async () => ({ ok: true as const, exists: true }));
+    const put = vi.fn<PutFn>(async () => ({ status: 200 }));
+    const seen: number[] = [];
+    const out = await uploadVideo(big(30), { prepare: vi.fn(), parts: api, put, sleep: noSleep }, {
+      signal: new AbortController().signal,
+      resume,
+      onProgress: (l) => seen.push(l),
+    });
+    expect(out).toEqual({ ok: true, key: KEY });
+    expect(put).not.toHaveBeenCalled();
+    expect(api.calls.start).toBe(0);
+    expect(seen.at(-1)).toBe(30);
+  });
+
+  it("parts list gone and no file: quietly starts the same file afresh", async () => {
+    const { api, stored } = fakeStore(10, 3);
+    api.listParts = vi.fn(async () => {
+      throw new Error("NoSuchUpload");
+    });
+    api.exists = vi.fn(async () => ({ ok: true as const, exists: false }));
+    const put: PutFn = async (url) => {
+      stored.add(partOf(url));
+      return { status: 200 };
+    };
+    const out = await uploadVideo(big(30), { prepare: vi.fn(), parts: api, put, sleep: noSleep }, { signal: new AbortController().signal, resume });
+    expect(out).toEqual({ ok: true, key: KEY });
+    expect(api.calls.start).toBe(1); // a fresh upload was started
+    expect(api.calls.cancel).toBe(1); // the old one is let go
+    expect(api.calls.finish).toBe(1);
+  });
+
+  it("still offline when asking: keeps the session for later", async () => {
+    const { api } = fakeStore(10, 3);
+    api.listParts = vi.fn(async () => {
+      throw new Error("network");
+    });
+    api.exists = vi.fn(async () => {
+      throw new Error("network");
+    });
+    const out = await uploadVideo(big(30), { prepare: vi.fn(), parts: api, put: vi.fn(), sleep: noSleep }, { signal: new AbortController().signal, resume });
+    expect(out).toMatchObject({ ok: false, cancelled: false, error: UPLOAD_MESSAGES.dropped, resume });
+    expect(api.calls.start).toBe(0);
+  });
+});
