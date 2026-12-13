@@ -5,10 +5,10 @@ import * as React from "react";
 import { mock } from "@/api/mock/server";
 import { session } from "@/auth";
 import { AdminSessionScreen, rosterTimes } from "@/clinic/admin/session";
-import { checkDraft, repeatLine, repeatTag, stopLine } from "@/clinic/admin/session-day";
+import { checkDraft, removeBody, removedLine, repeatLine, repeatTag, stopLine } from "@/clinic/admin/session-day";
 import { AdminTimetableScreen } from "@/clinic/admin/timetable";
 import { AdminClinicScreen } from "@/clinic/admin/today";
-import { cohortStore } from "@/clinic/api";
+import { adminClinicCalls, cohortStore } from "@/clinic/api";
 import type { RosterRow } from "@/clinic/contract";
 import * as L from "@/clinic/logic";
 import { clinicMock } from "@/clinic/mock";
@@ -64,6 +64,16 @@ describe("words", () => {
     expect(checkDraft({ ...base, end: "08:00" })).toBe("The end must be after the start.");
     expect(checkDraft({ ...base, repeat: true })).toBe("Pick the last day it repeats.");
     expect(checkDraft({ ...base, repeat: true, until: "2026-12-01" })).toBe("The last day must be on or after the date.");
+  });
+
+  it("says truthfully what Remove will do and what it did", () => {
+    const s = { title: "DAY 1", kind: "class" as const, date: "2026-12-20", start: "09:00", end: "11:00" };
+    expect(removeBody(s)).toContain("It goes from every list and students stop seeing it.");
+    expect(removeBody({ ...s, removeKeeps: "repeats" })).toContain("It stays in the list as Cancelled so it is not made again.");
+    expect(removeBody({ ...s, removeKeeps: "repeats" })).not.toContain("goes from every list");
+    expect(removeBody({ ...s, removeKeeps: "open" })).toContain("It is running now, so it stays in the list as Cancelled.");
+    expect(removedLine({ removed: true })).toBe("Session removed");
+    expect(removedLine({ removed: false, cancelled: true, keptBecause: "repeats" })).toBe("Cancelled. It stays in the list as Cancelled so it is not made again.");
   });
 
   it("keeps the real check-in time when counted on time", () => {
@@ -183,6 +193,14 @@ describe("Mistaken sessions", () => {
     expect(clinicMock.state().sessions.some((x) => x.id === c.id)).toBe(true);
     await fireEvent.press(screen.getAllByTestId("confirm-go")[0]!);
     await wf(() => expect(clinicMock.state().sessions.some((x) => x.id === c.id)).toBe(false));
+  });
+
+  it("a removed middle session of a weekly slot is not made again by Make sessions", async () => {
+    const mid = clinicMock.state().sessions.find((x) => x.slotId === "sl3" && x.date > L.addDays(today, 7) && x.date < L.addDays(today, 21))!;
+    await adminClinicCalls.removeSession(mid.id);
+    expect(clinicMock.state().sessions.some((x) => x.id === mid.id)).toBe(false);
+    await adminClinicCalls.apply("c2");
+    expect(clinicMock.state().sessions.some((x) => x.slotId === "sl3" && x.date === mid.date)).toBe(false);
   });
 
   it("a session with a mark offers Cancel, never Remove", async () => {

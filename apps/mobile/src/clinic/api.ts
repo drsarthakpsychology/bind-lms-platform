@@ -184,7 +184,7 @@ export function clinicRouteReads(path: string[]): { queryKey: readonly unknown[]
   return [];
 }
 
-const slotBody = (d: C.SlotDraft): W.ClinicSlotBody => ({ cohortIds: d.cohortIds, weekday: (["mon", "tue", "wed", "thu", "fri", "sat", "sun"].indexOf(d.weekday) + 1) % 7, start: d.start, end: d.end, kind: d.kind, title: d.title, place: d.place, onlineLink: d.link, compulsory: d.compulsory, validFrom: d.validFrom ?? null, validTo: d.validTo ?? null });
+const slotBody = (d: C.SlotDraft): W.ClinicSlotBody => ({ cohortIds: d.cohortIds, weekday: (["mon", "tue", "wed", "thu", "fri", "sat", "sun"].indexOf(d.weekday) + 1) % 7, start: d.start, end: d.end, kind: d.kind, title: d.title, place: d.place, onlineLink: d.link, compulsory: d.compulsory, validFrom: d.validFrom ?? null, validTo: d.validTo ?? null, datesSet: true });
 
 export const adminClinicCalls = {
   code: async (sessionId: string) => S.showCode(await get(`/clinic/admin/sessions/${enc(sessionId)}/code`)),

@@ -184,7 +184,8 @@ export type SessionCounts = { expected: number; in: number; out: number; missing
  */
 export type Tracking = { ready: boolean; state: "legacy" | "not_started" | "tracking" | "stopped" | "closed" | "cancelled"; startedAt: string | null; stoppedAt: string | null; line: string; onTimeUntil: string | null; canStart: boolean };
 /** `removable`: nobody has a mark or a leave request on it, so it can be removed (an older server: false, Cancel only). */
-export type AdminSession = ClinicSession & { counts: SessionCounts; tracking: Tracking | null; removable?: boolean };
+/** `removeKeeps`: Remove keeps it in the list as Cancelled ("open": running now; "repeats": its weekly slot would make it again). */
+export type AdminSession = ClinicSession & { counts: SessionCounts; tracking: Tracking | null; removable?: boolean; removeKeeps?: "open" | "repeats" | null };
 
 /** `date`: the day shown (today unless the admin picked another); `today`: today in India; `sessionDays`: days near it with sessions (calendar dots). */
 export type AdminClinicToday = { cohorts: Ref[]; cohortId: string | null; date: string; today: string; sessionDays: string[]; note: string | null; sessions: AdminSession[]; pendingLeaves: number; logsDue: number; canWrite: boolean };

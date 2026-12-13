@@ -308,6 +308,21 @@ export function StopRepeating({ slotId, title, testID }: { slotId: string; title
   );
 }
 
+/** What Remove will do, said truthfully before the tap. */
+export function removeBody(s: Pick<AdminSession, "title" | "kind" | "date" | "start" | "end" | "removeKeeps">): string {
+  const head = `${sessionTitle(s)}, ${dateLabel(s.date)}, ${rangeLabel(s.start, s.end)}.`;
+  if (s.removeKeeps === "open") return `${head} It is running now, so it stays in the list as Cancelled. Nothing else changes.`;
+  if (s.removeKeeps === "repeats") return `${head} Nobody has a mark on it. It stays in the list as Cancelled so it is not made again.`;
+  return `${head} Nobody has a mark on it. It goes from every list and students stop seeing it.`;
+}
+
+/** The line after Remove, from what the server actually did. */
+export function removedLine(r: { removed: boolean; cancelled?: boolean; keptBecause?: "open" | "repeats" }): string {
+  if (r.removed) return "Session removed";
+  if (r.keptBecause === "open") return "Cancelled. It is running now, so it stays in the list as Cancelled.";
+  return "Cancelled. It stays in the list as Cancelled so it is not made again.";
+}
+
 /**
  * The actions for one session: "Remove this session" when nobody has a mark
  * on it (else the usual Cancel), and "Stop repeating" for a weekly one.
@@ -332,11 +347,11 @@ export function SessionManage({ s, prefix, extra }: { s: AdminSession; prefix: s
         open={ask === "remove"}
         onClose={close}
         title="Remove this session?"
-        body={`${title}, ${dateLabel(s.date)}, ${rangeLabel(s.start, s.end)}. Nobody has a mark on it. It goes from every list and students stop seeing it.`}
+        body={removeBody(s)}
         confirm="Remove this session"
         danger
         busy={!!busy}
-        onConfirm={() => void act(() => run("clinic", () => adminClinicCalls.removeSession(s.id), { done: "Session removed" }))}
+        onConfirm={() => void act(() => run("clinic", () => adminClinicCalls.removeSession(s.id), { done: removedLine }))}
         testID="remove-confirm"
       />
       <ConfirmSheet

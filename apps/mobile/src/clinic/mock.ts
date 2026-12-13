@@ -28,7 +28,7 @@ const C1: W.ClinicCohortRef = { id: "c1", name: "Cohort One" };
 
 type Student = { id: string; name: string; roll: string; cohortId: string; batch: Batch | null; batchLocked: boolean; leaveAllowance: number; base: number; extras: { count: number; note: string | null; at: string }[]; allowanceLog: { old: number | null; new: number; note: string | null; at: string }[] };
 type Sess = { id: string; date: string; start: string; end: string; kind: SessionKind; title: string; place: string | null; link: string | null; compulsory: boolean; cancelled: boolean; movedFrom: string | null; note: string | null; cohortIds: string[]; oneOff: boolean; slotId: string | null };
-type Slot = { id: string; weekday: Weekday; kind: SessionKind; title: string; start: string; end: string; place: string | null; link: string | null; cohortIds: string[]; compulsory: boolean; validFrom?: string | null; validTo?: string | null };
+type Slot = { id: string; weekday: Weekday; kind: SessionKind; title: string; start: string; end: string; place: string | null; link: string | null; cohortIds: string[]; compulsory: boolean; validFrom?: string | null; validTo?: string | null; skipDates?: string[] };
 type Scan = { inAt: string | null; outAt: string | null; manual: boolean; note: string | null; inAttempt?: string; outAttempt?: string; onTime?: { by: string; at: string } | null };
 type Log = { cases: number; absent: boolean; note: string | null };
 type Leave = W.ClinicLeaveRequest;
@@ -84,7 +84,7 @@ const fromSlot = (sl: Slot, date: string): Sess => ({ id: `${sl.id}-${date}`, da
 
 function sessionsFromSlots(slots: Slot[], from: string, to: string): Sess[] {
   const out: Sess[] = [];
-  for (let date = from; date <= to; date = addDays(date, 1)) for (const sl of slots.filter((x) => x.weekday === weekdayOf(date) && (!x.validFrom || date >= x.validFrom) && (!x.validTo || date <= x.validTo))) out.push(fromSlot(sl, date));
+  for (let date = from; date <= to; date = addDays(date, 1)) for (const sl of slots.filter((x) => x.weekday === weekdayOf(date) && (!x.validFrom || date >= x.validFrom) && (!x.validTo || date <= x.validTo) && !(x.skipDates ?? []).includes(date))) out.push(fromSlot(sl, date));
   return out;
 }
 
@@ -650,8 +650,11 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       const x = findS(m[0]!);
       if (!x) return fail(404, "not_found", "That session is not here.");
       if (!untouched(x)) return fail(409, "conflict", "Someone already has a mark or a leave request on this session, so it cannot be removed. Cancel it instead.", "has_marks" as W.ClinicScanReason);
+      // Like the server after its database step: the slot never makes that day again.
+      const sl = x.slotId ? s.slots.find((y) => y.id === x.slotId) : null;
+      if (sl) sl.skipDates = [...(sl.skipDates ?? []), x.date];
       s.sessions = s.sessions.filter((y) => y.id !== x.id);
-      return ok<W.ClinicRemoveSessionResult>({ removed: true, notified: 0 });
+      return ok<W.ClinicRemoveSessionResult>({ removed: true, cancelled: false, notified: 0 });
     }
     if ((m = is("POST", "/clinic/admin/timetable/:id/stop"))) {
       const sl = s.slots.find((x) => x.id === m![0]);

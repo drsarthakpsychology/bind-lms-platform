@@ -246,7 +246,7 @@ export function tracking(v: unknown): C.Tracking | null {
   return { ready: bool(r.ready), state, startedAt: strOr(r.startedAt), stoppedAt: strOr(r.stoppedAt), line: str(r.line), onTimeUntil: strOr(r.onTimeUntil), canStart: bool(r.canStart) };
 }
 
-export const adminSession = (v: unknown): C.AdminSession => ({ ...session(v), counts: counts(obj(v).counts), tracking: tracking(obj(v).tracking), removable: obj(v).removable === true });
+export const adminSession = (v: unknown): C.AdminSession => ({ ...session(v), counts: counts(obj(v).counts), tracking: tracking(obj(v).tracking), removable: obj(v).removable === true, removeKeeps: obj(v).removeKeeps === "open" || obj(v).removeKeeps === "repeats" ? (obj(v).removeKeeps as "open" | "repeats") : null });
 
 /** GET /clinic/admin/overview, with today's note from GET /clinic/admin/sessions. */
 export function adminToday(v: unknown, sessions?: unknown): C.AdminClinicToday {
