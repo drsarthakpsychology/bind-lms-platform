@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { cronCrash, cronResponse } from "../respond";
+import { cronCrash, cronResponse, cronAuthorized } from "../respond";
 import { runMonthlyJob } from "@/lib/leagues/jobs";
 
 export const runtime = "nodejs";
@@ -13,8 +13,7 @@ export const maxDuration = 300;
  * Needs `Authorization: Bearer $CRON_SECRET`.
  */
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(req.headers.get("authorization"))) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   try {

@@ -1,6 +1,12 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/server";
+
+/** For server logs: every email address in a text becomes a short hash (the same address gives the same hash, so log lines can still be matched up). */
+export function maskEmails(text: string): string {
+  return text.replace(/[^\s:,()"']+@[^\s:,()"']+/g, (e) => `email#${createHash("sha256").update(e.toLowerCase()).digest("hex").slice(0, 10)}`);
+}
 
 /**
  * Durable, project-wide fixed-window rate limiter.
@@ -32,7 +38,7 @@ export async function rateLimit(key: string, limit: number, windowMs: number = W
       p_window_ms: windowMs,
     });
     if (error) {
-      console.error(`rateLimit(${key}) failed:`, error.message);
+      console.error(`rateLimit(${maskEmails(key)}) failed:`, error.message);
       return false;
     }
     return Boolean(data);
@@ -53,7 +59,7 @@ export async function rateLimitResult(key: string, limit: number, windowMs: numb
     const admin = createAdminClient();
     const { data, error } = await admin.rpc("rate_limit_incr", { p_key: key, p_limit: limit, p_window_ms: windowMs });
     if (error) {
-      console.error(`rateLimitResult(${key}) unavailable:`, error.message);
+      console.error(`rateLimitResult(${maskEmails(key)}) unavailable:`, error.message);
       return "unavailable";
     }
     return data ? "allowed" : "limited";

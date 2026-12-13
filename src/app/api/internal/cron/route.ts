@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { cronCrash, cronResponse } from "@/app/api/cron/respond";
+import { cronAuthorized, cronCrash, cronResponse } from "@/app/api/cron/respond";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,10 +13,8 @@ export const maxDuration = 300;
  * student content).
  */
 export async function GET(req: Request) {
-  const auth = req.headers.get("authorization");
-  const secret = process.env.CRON_SECRET;
-  // Fail closed: no secret configured ⇒ no task runs, even with a bearer token.
-  if (!secret || auth !== `Bearer ${secret}`) {
+  // Fail closed: no secret configured ⇒ no task runs, even with a bearer token. Constant-time compare.
+  if (!cronAuthorized(req.headers.get("authorization"))) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
