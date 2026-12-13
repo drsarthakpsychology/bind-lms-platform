@@ -1,0 +1,176 @@
+import "server-only";
+import { z } from "zod";
+import { revalidatePath } from "next/cache";
+import { createAdminClient } from "@/lib/supabase/server";
+import { isTestCohort } from "@/lib/test-mode/rules";
+import { ApiFail } from "./respond";
+
+/**
+ * Round 12 admin pieces for the app (cohort make and edit, lessons status and
+ * title, own devices). Each one follows the website's own rule for the same
+ * job; the routes under src/app/api/app/v1/admin call these.
+ */
+
+type Db = ReturnType<typeof createAdminClient>;
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const day = z.string().regex(DAY).refine((s) => Number.isFinite(Date.parse(`${s}T00:00:00Z`)), "date");
+export const COHORT_STATUSES = ["upcoming", "active", "ended"] as const;
+
+/* ------------------------------------------------------------- cohorts */
+
+export const cohortCreateSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  startsOn: day.nullable().optional(),
+  status: z.enum(COHORT_STATUSES).optional(),
+  courseId: z.string().uuid().nullable().optional(),
+});
+
+export const cohortEditSchema = z
+  .object({
+    name: z.string().trim().min(1).max(80).optional(),
+    status: z.enum(COHORT_STATUSES).optional(),
+    startsOn: day.nullable().optional(),
+    endsOn: day.nullable().optional(),
+  })
+  .refine((b) => Object.values(b).some((v) => v !== undefined), "empty");
+
+/** The test cohort's name prefix is kept for test mode (the website's createCohort rule). */
+export function cohortNameProblem(name: string): string | null {
+  if (!name.trim()) return "Give the cohort a name.";
+  if (isTestCohort({ name: name.trim() })) return "That name is kept for test mode. Pick another.";
+  return null;
+}
+
+export function datesProblem(startsOn: string | null | undefined, endsOn: string | null | undefined): string | null {
+  if (startsOn && endsOn && endsOn < startsOn) return "The end date is before the start date.";
+  return null;
+}
+
+function refreshCohorts(id?: string) {
+  revalidatePath("/admin/cohorts");
+  if (id) revalidatePath(`/admin/cohorts/${id}`);
+  revalidatePath("/admin/students");
+}
+
+export async function createCohortRow(db: Db, b: z.infer<typeof cohortCreateSchema>): Promise<{ id: string }> {
+  const p = cohortNameProblem(b.name);
+  if (p) throw new ApiFail("bad_request", p);
+  if (b.courseId) {
+    const { data } = await db.from("courses").select("id").eq("id", b.courseId).maybeSingle();
+    if (!data) throw new ApiFail("bad_request", "That course is not there any more.");
+  }
+  const { data, error } = await db
+    .from("cohorts")
+    .insert({ name: b.name.trim(), starts_on: b.startsOn || null, status: b.status ?? "upcoming", course_id: b.courseId || null })
+    .select("id")
+    .single();
+  if (error || !data) {
+    if (error && (error.code === "23505" || /duplicate|unique/i.test(error.message ?? ""))) throw new ApiFail("conflict", "A cohort with that name already exists.");
+    throw new ApiFail("server_error", "Could not make the cohort. Try again.");
+  }
+  refreshCohorts();
+  return { id: String((data as { id: string }).id) };
+}
+
+export async function editCohortRow(db: Db, id: string, b: z.infer<typeof cohortEditSchema>): Promise<{ id: string }> {
+  const { data: cur, error: readErr } = await db.from("cohorts").select("*").eq("id", id).maybeSingle();
+  if (readErr) throw new ApiFail("server_error", "Could not read the cohort. Try again.");
+  const row = cur as { id: string; name?: string | null; is_test?: boolean | null; starts_on?: string | null; ends_on?: string | null } | null;
+  if (!row || isTestCohort(row)) throw new ApiFail("not_found", "That cohort is not there any more.");
+  const patch: Record<string, unknown> = {};
+  if (b.name !== undefined) {
+    const p = cohortNameProblem(b.name);
+    if (p) throw new ApiFail("bad_request", p);
+    patch.name = b.name.trim();
+  }
+  if (b.status !== undefined) patch.status = b.status;
+  if (b.startsOn !== undefined) patch.starts_on = b.startsOn || null;
+  if (b.endsOn !== undefined) patch.ends_on = b.endsOn || null;
+  const startsOn = b.startsOn !== undefined ? b.startsOn : (row.starts_on ?? null);
+  const endsOn = b.endsOn !== undefined ? b.endsOn : (row.ends_on ?? null);
+  const d = datesProblem(startsOn, endsOn);
+  if (d) throw new ApiFail("bad_request", d);
+  const { data, error } = await db.from("cohorts").update(patch).eq("id", id).select("id");
+  if (error) {
+    if (error.code === "23505" || /duplicate|unique/i.test(error.message ?? "")) throw new ApiFail("conflict", "A cohort with that name already exists.");
+    throw new ApiFail("server_error", "Could not save the cohort. Try again.");
+  }
+  if (!((data ?? []) as unknown[]).length) throw new ApiFail("not_found", "That cohort is not there any more.");
+  refreshCohorts(id);
+  return { id };
+}
+
+/* ------------------------------------------------------------- lessons */
+
+export const LESSON_STATUSES = ["hidden", "live", "unlocked"] as const;
+export type LessonStatus = (typeof LESSON_STATUSES)[number];
+
+export const lessonEditSchema = z
+  .object({
+    status: z.enum(LESSON_STATUSES).optional(),
+    title: z.string().trim().min(1).max(200).optional(),
+  })
+  .refine((b) => b.status !== undefined || b.title !== undefined, "empty");
+
+export type AdminLessonRow = { id: string; title: string; week: number | null; status: LessonStatus; hasVideo: boolean };
+export type AdminLessonCourse = { id: string; title: string; published: boolean; lessons: AdminLessonRow[] };
+export type AdminLessons = { courses: AdminLessonCourse[]; statusReady: boolean; canWrite: boolean };
+
+function columnMissing(e: { code?: string; message?: string } | null | undefined): boolean {
+  return !!e && (e.code === "42703" || /column .* does not exist|schema cache/i.test(e.message ?? ""));
+}
+
+const asStatus = (v: unknown): LessonStatus => (LESSON_STATUSES.includes(v as LessonStatus) ? (v as LessonStatus) : "unlocked");
+
+/** Every course with its lessons in the website builder's order. */
+export async function lessonsList(db: Db, canWrite: boolean): Promise<AdminLessons> {
+  const [courses, first] = await Promise.all([
+    db.from("courses").select("id, title, is_published").order("title", { ascending: true }),
+    db.from("lessons").select("id, course_id, title, week, order_index, status, video_storage_path").order("order_index", { ascending: true }).order("id", { ascending: true }).limit(2000),
+  ]);
+  if (courses.error) throw new ApiFail("server_error");
+  let rows = first.data as Record<string, unknown>[] | null;
+  let statusReady = true;
+  if (first.error) {
+    // Before the go-live step the lessons have no status column: every lesson is open.
+    if (!columnMissing(first.error)) throw new ApiFail("server_error");
+    statusReady = false;
+    const again = await db.from("lessons").select("id, course_id, title, week, order_index, video_storage_path").order("order_index", { ascending: true }).order("id", { ascending: true }).limit(2000);
+    if (again.error) throw new ApiFail("server_error");
+    rows = again.data as Record<string, unknown>[] | null;
+  }
+  const by = new Map<string, AdminLessonRow[]>();
+  for (const r of rows ?? []) {
+    const list = by.get(String(r.course_id)) ?? [];
+    list.push({ id: String(r.id), title: String(r.title ?? "Lesson"), week: typeof r.week === "number" ? r.week : null, status: statusReady ? asStatus(r.status) : "unlocked", hasVideo: Boolean(r.video_storage_path) });
+    by.set(String(r.course_id), list);
+  }
+  return {
+    courses: ((courses.data ?? []) as { id: string; title: string | null; is_published: boolean | null }[]).map((c) => ({ id: c.id, title: c.title ?? "Course", published: c.is_published !== false, lessons: by.get(c.id) ?? [] })),
+    statusReady,
+    canWrite,
+  };
+}
+
+export async function editLesson(db: Db, id: string, b: z.infer<typeof lessonEditSchema>): Promise<{ id: string; status?: LessonStatus; title?: string }> {
+  const { data: cur, error: readErr } = await db.from("lessons").select("id, course_id").eq("id", id).maybeSingle();
+  if (readErr) throw new ApiFail("server_error");
+  const row = cur as { id: string; course_id: string } | null;
+  if (!row) throw new ApiFail("not_found", "That lesson is not there any more.");
+  const patch: Record<string, unknown> = {};
+  if (b.status !== undefined) patch.status = b.status;
+  if (b.title !== undefined) patch.title = b.title.trim();
+  // The service role, and a check that a row really changed (the website's deleteLesson lesson: a filtered update says nothing).
+  const { data, error } = await db.from("lessons").update(patch).eq("id", id).select("id");
+  if (error) {
+    if (b.status !== undefined && columnMissing(error)) throw new ApiFail("unavailable", "Lesson status needs a database step first.");
+    throw new ApiFail("server_error", "Could not update the lesson. Try again.");
+  }
+  if (!((data ?? []) as unknown[]).length) throw new ApiFail("not_found", "That lesson is not there any more.");
+  // The lesson's task keeps the lesson's title (the website's updateLesson). Best effort.
+  if (b.title !== undefined) await db.from("assignments").update({ title: b.title.trim() }).eq("lesson_id", id).then(() => undefined, () => undefined);
+  revalidatePath(`/admin/courses/${row.course_id}`);
+  revalidatePath(`/courses/${row.course_id}`);
+  return { id, ...(b.status !== undefined ? { status: b.status } : {}), ...(b.title !== undefined ? { title: b.title.trim() } : {}) };
+}
