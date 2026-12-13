@@ -2,14 +2,14 @@ import { MonitorUp } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Field, Row, RowsSkeleton, Sheet, T } from "@/ds";
+import { Button, Field, Row, RowsSkeleton, Sheet } from "@/ds";
 import { openLink } from "@/lib/open";
 import { config } from "@/lib/config";
 import { space, useTheme } from "@/theme";
 import { useAdminAction } from "../api";
 import type { AdminLessonRow, LessonStatus } from "../contract";
 import { ConfirmSheet, FilterChips, Loaded, Notice, OptionRow, Quiet, Status } from "../kit";
-import { closesLesson, LESSON_ORDER, LESSON_STATUS, lessonTitleProblem, opsCalls, useLessons } from "../ops";
+import { LESSON_ORDER, LESSON_STATUS, lessonTitleProblem, opsCalls, useLessons } from "../ops";
 import { useAdminRole } from "../role";
 import { EmptyState, Group, Locked, Panel, Screen } from "../ui";
 
