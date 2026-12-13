@@ -86,6 +86,9 @@ describe("P0: a cohort student with no enrolment row sees the task", () => {
     expect(await loadAssignment(student, A)).toBeNull();
     h.admin.tables.assignments = [row({ lessons: { course_id: C, status: "hidden", courses: { is_published: true } } })];
     expect(await loadAssignment(student, A)).toBeNull();
+    // A locked (live, not yet unlocked) lecture keeps its task locked too.
+    h.admin.tables.assignments = [row({ lessons: { course_id: C, status: "live", courses: { is_published: true } } })];
+    expect(await loadAssignment(student, A)).toBeNull();
   });
   it("taskSummariesAfterGate lists the task with the student's state", async () => {
     h.admin.tables.submissions.push({ assignment_id: A, user_id: "s1", status: "redo", score: null, is_late: true, submitted_at: "2026-12-12T00:00:00Z" });

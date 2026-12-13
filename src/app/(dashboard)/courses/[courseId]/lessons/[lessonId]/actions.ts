@@ -228,8 +228,8 @@ export type SubmissionResult = { error: string | null };
 const CHANGED = "This submission changed in the meantime. Reload the page and try again.";
 /** Postgres unique violation: submissions has one row per (assignment, student). */
 const DUPLICATE = "23505";
-/** Said when a write needs the pending SQL step (a new status or column). */
-const NEEDS_SQL = "Run the database step 2026_12_13_lecture_tasks.sql first.";
+/** Logged (never shown to students) when a write needs the pending SQL step. */
+const NEEDS_SQL_LOG = "a hand-in needs the database step 2026_12_13_lecture_tasks.sql";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
@@ -250,6 +250,8 @@ async function writeOwnSubmission(
   values: Record<string, unknown>,
   editable: string[],
   dupEditable: string[],
+  /** Extra "still as I read it" checks for an existing row (resend_count), so only one of two parallel changes wins. */
+  unchanged: Record<string, unknown> = {},
 ): Promise<{ id: string | null; changed?: boolean; error?: unknown }> {
   const update = async (byId: string | null, statuses: string[]) => {
     if (!statuses.length) return { id: null, changed: true };
@@ -257,6 +259,7 @@ async function writeOwnSubmission(
     q = byId ? q.eq("id", byId) : q.eq("assignment_id", assignmentId).eq("user_id", userId);
     // Always this student's own row, even with the server key.
     q = q.eq("user_id", userId).in("status", statuses);
+    if (byId) for (const [col, v] of Object.entries(unchanged)) q = q.eq(col, v);
     const r = await q.select("id");
     if (r.error) return { id: null, error: r.error };
     const row = (r.data ?? [])[0] as { id: string } | undefined;
@@ -321,7 +324,8 @@ async function assertCanSubmit(assignmentId: string): Promise<Gate> {
   const lessonId = a.lesson_id ?? lesson?.id ?? "";
 
   if (profile.role !== "admin") {
-    if (!a.is_published || !course?.is_published || lesson?.status === "hidden" || !lessonId) return { profile, task: null, db: null };
+    // A hidden lecture does not exist for a student; a live one is locked (as loadLecture).
+    if (!a.is_published || !course?.is_published || lesson?.status === "hidden" || lesson?.status === "live" || !lessonId) return { profile, task: null, db: null };
     const may = await mayOpenCourseContent(profile, { courseId: lesson?.course_id ?? "", coursePublished: true, lessonId });
     if (may !== true) return { profile, task: null, db: null };
   }
@@ -336,15 +340,19 @@ async function assertCanSubmit(assignmentId: string): Promise<Gate> {
 }
 
 /** The student's row, as the send rules need it. */
-async function readExisting(db: Db, assignmentId: string, userId: string): Promise<{ id: string; status: string; resends: number } | null> {
+type Existing = { id: string; status: string; resends: number; /** resend_count exists (the SQL step ran) and was read as `resends`. */ counted: boolean; /** The raw value read, for the "unchanged" check. */ rawCount: number | null };
+
+async function readExisting(db: Db, assignmentId: string, userId: string): Promise<Existing | null> {
   const withCount = await db.from("submissions").select("id, status, resend_count").eq("assignment_id", assignmentId).eq("user_id", userId).maybeSingle();
   if (!withCount.error) {
     const r = withCount.data as { id: string; status: string; resend_count?: number | null } | null;
-    return r ? { id: r.id, status: r.status, resends: Math.max(0, Number(r.resend_count) || 0) } : null;
+    if (!r) return null;
+    const raw = r.resend_count === undefined ? null : r.resend_count;
+    return { id: r.id, status: r.status, resends: Math.max(0, Number(raw) || 0), counted: r.resend_count !== undefined, rawCount: raw };
   }
   const plain = await db.from("submissions").select("id, status").eq("assignment_id", assignmentId).eq("user_id", userId).maybeSingle();
   const r = plain.data as { id: string; status: string } | null;
-  return r ? { id: r.id, status: r.status, resends: 0 } : null;
+  return r ? { id: r.id, status: r.status, resends: 0, counted: false, rawCount: null } : null;
 }
 
 /**
@@ -375,19 +383,39 @@ async function sendOwn(
   const check = canSend(rules, existing ? { status: existing.status, resends: existing.resends } : null);
   if (!check.ok) return { error: check.message };
 
-  const values = { ...content, status, submitted_at: new Date().toISOString(), is_late: check.late };
+  // A change of something already sent counts against "once" (a redo does
+  // not). The count is written in the same update and the update only lands
+  // while the count is still what was read, so of two parallel changes (or
+  // quiz attempts) only one wins.
+  const isChange = Boolean(existing && existing.status !== "redo");
+  const counts = Boolean(existing && existing.counted && isChange);
+  const values: Record<string, unknown> = {
+    ...content,
+    status,
+    submitted_at: new Date().toISOString(),
+    is_late: check.late,
+    ...(counts ? { resend_count: existing!.resends + 1 } : {}),
+  };
+  const unchanged: Record<string, unknown> = counts ? { resend_count: existing!.rawCount ?? 0 } : {};
   // A first send that loses the race to another first send becomes a change of that row, if a change is allowed.
-  const dupEditable = canSend(rules, { status: "pending_review", resends: 0 }).ok ? ["pending_review"] : [];
-  const saved = await writeOwnSubmission(db, task.id, profile.id, existing?.id ?? null, values, existing ? [existing.status] : [], dupEditable);
-  if (saved.changed) return { error: CHANGED };
+  // (Only when changes are free: under "once" or "never", or for a quiz, the second first send is told it was already sent.)
+  const dupEditable = task.settings.resubmit === "until_accepted" && task.kind !== "quiz" && canSend(rules, { status: "pending_review", resends: 0 }).ok ? ["pending_review"] : [];
+  const saved = await writeOwnSubmission(db, task.id, profile.id, existing?.id ?? null, values, existing ? [existing.status] : [], dupEditable, unchanged);
+  if (saved.changed) {
+    // Someone else's write landed first: answer with today's rule ("already sent", "already taken this quiz") when it now says no.
+    const now = await readExisting(db, task.id, profile.id);
+    const again = canSend(rules, now ? { status: now.status, resends: now.resends } : null);
+    return { error: again.ok ? CHANGED : again.message };
+  }
   if (saved.error || !saved.id) {
-    if (isMissingColumn(saved.error)) return { error: NEEDS_SQL };
+    if (isMissingColumn(saved.error)) {
+      console.error(`sendOwn: ${NEEDS_SQL_LOG}:`, (saved.error as { message?: string })?.message);
+      return { error: "Could not save your submission. Try again." };
+    }
     console.error("sendOwn: write failed:", (saved.error as { code?: string })?.code, (saved.error as { message?: string })?.message);
     return { error: "Could not save your submission. Try again." };
   }
-  // A change of something already sent counts against "once" (a redo does not).
-  const isChange = existing && existing.status !== "redo";
-  await writeExtras(db, saved.id, profile.id, { ...extras, ...(isChange ? { resend_count: existing.resends + 1 } : {}) });
+  await writeExtras(db, saved.id, profile.id, extras);
   return { error: null, submissionId: saved.id, created: !existing };
 }
 
@@ -564,16 +592,17 @@ export async function submitWithFiles(
     sizes.push(size);
   }
 
-  const sent = await sendOwn(gate, { note: (typeof note === "string" ? note.slice(0, 5000) : "") || null });
-  if (sent.error || !sent.submissionId) return { error: sent.error ?? "Could not save your submission." };
-  const submission = { id: sent.submissionId };
-  if (!files.length) return { error: null, submissionId: submission.id };
-
-  // All file rows in one insert (one statement: all or none).
   const admin = createAdminClient();
-  const { error: filesErr } = await admin.from("submission_files").insert(
+  const dropUploads = async () => {
+    // Only this student's own uploads for this task (checked above).
+    const paths = files.map((f) => f.path).filter((p) => isOwnSubmissionPath(p, assignmentId, profile.id));
+    if (!paths.length) return;
+    const removed = await admin.storage.from("submissions").remove(paths);
+    if (removed.error) console.error("submitWithFiles: uploads not removed:", removed.error.message);
+  };
+  const fileRows = (submissionId: string) =>
     files.map((f, i) => ({
-      submission_id: submission.id,
+      submission_id: submissionId,
       storage_path: f.path,
       original_name: f.name,
       format: f.name.split(".").pop()?.toLowerCase() ?? null,
@@ -581,13 +610,50 @@ export async function submitWithFiles(
       bucket: "submissions",
       status: "ready",
       size_bytes: sizes[i],
-    })),
-  );
+    }));
+  const NOT_SAVED = "Your files were not saved. Try again.";
+
+  // A hand-in that already exists (a change, or after "Do it again"): the
+  // file rows go in first (one statement), and the status flips last. If the
+  // flip is refused, those rows and the uploads are taken away again, so the
+  // hand-in stays exactly as it was.
+  const existing = files.length ? await readExisting(gate.db, assignmentId, profile.id) : null;
+  if (existing) {
+    const rules = { kind: gate.task.kind, resubmit: gate.task.settings.resubmit, dueAt: gate.task.dueAt, allowLate: gate.task.allowLate };
+    const pre = canSend(rules, { status: existing.status, resends: existing.resends });
+    if (!pre.ok) return { error: pre.message };
+    const ins = await admin.from("submission_files").insert(fileRows(existing.id)).select("id");
+    if (ins.error) {
+      console.error("submitWithFiles: file rows not saved:", ins.error.code, ins.error.message);
+      await dropUploads();
+      return { error: NOT_SAVED };
+    }
+    const added = ((ins.data ?? []) as { id: string }[]).map((r) => r.id);
+    const sent = await sendOwn(gate, { note: (typeof note === "string" ? note.slice(0, 5000) : "") || null });
+    if (sent.error || !sent.submissionId) {
+      if (added.length) await admin.from("submission_files").delete().in("id", added);
+      await dropUploads();
+      return { error: sent.error ?? "Could not save your submission." };
+    }
+    return { error: null, submissionId: sent.submissionId };
+  }
+
+  // A first hand-in: the row is made, then all file rows in one insert; if
+  // that fails the new row goes again.
+  const sent = await sendOwn(gate, { note: (typeof note === "string" ? note.slice(0, 5000) : "") || null });
+  if (sent.error || !sent.submissionId) {
+    await dropUploads();
+    return { error: sent.error ?? "Could not save your submission." };
+  }
+  const submission = { id: sent.submissionId };
+  if (!files.length) return { error: null, submissionId: submission.id };
+
+  const { error: filesErr } = await admin.from("submission_files").insert(fileRows(submission.id));
   if (filesErr) {
     console.error("submitWithFiles: file rows not saved:", filesErr.code, filesErr.message);
-    // A row this send created goes again, so nothing half-saved is left as "Sent".
     if (sent.created) await admin.from("submissions").delete().eq("id", submission.id).eq("user_id", profile.id).eq("status", "pending_review");
-    return { error: "Your files were not saved. Try again." };
+    await dropUploads();
+    return { error: NOT_SAVED };
   }
 
   return { error: null, submissionId: submission.id };

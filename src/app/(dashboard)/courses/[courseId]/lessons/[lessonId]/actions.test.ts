@@ -124,13 +124,14 @@ describe("submissions: graded in the meantime (integrity-8)", () => {
     row("pending_review");
     // The admin approves between the student's read and write.
     afterFirstRead(() => (subs()[0] = { ...subs()[0], status: "approved" }));
-    expect((await submitTextAssignment(A, { error: null }, form("new"))).error).toMatch(/changed/);
+    // Told why, in plain words (a 409 for the app), and the approval stands.
+    expect((await submitTextAssignment(A, { error: null }, form("new"))).error).toMatch(/already been accepted and can't be edited/);
     expect(subs()[0]).toMatchObject({ status: "approved", text_content: "old" });
   });
   it("submitWithFiles edits only a pending one", async () => {
     row("pending_review");
     afterFirstRead(() => (subs()[0] = { ...subs()[0], status: "returned" }));
-    expect((await submitWithFiles(A, "edit", [])).error).toMatch(/changed/);
+    expect((await submitWithFiles(A, "edit", [])).error).toMatch(/already been graded and can't be edited/);
     expect(subs()[0].status).toBe("returned");
   });
   it("unsubmit after a grade keeps the row and the stored files", async () => {
@@ -163,6 +164,19 @@ describe("submissions: graded in the meantime (integrity-8)", () => {
   });
 });
 
+/** The database fills resend_count with 0 on insert once the SQL step ran (the test store does not). */
+function withCountDefault() {
+  const realFrom = h.db.from;
+  h.db.from = (t: string) => {
+    const q = realFrom(t) as unknown as { insert: (v: Record<string, unknown> | Record<string, unknown>[]) => unknown };
+    if (t === "submissions") {
+      const ins = q.insert.bind(q);
+      q.insert = (v) => ins(Array.isArray(v) ? v.map((x) => ({ resend_count: 0, ...x })) : { resend_count: 0, ...v });
+    }
+    return q as never;
+  };
+}
+
 describe("lecture tasks (r12)", () => {
   const POST = "https://www.linkedin.com/posts/asha-rao_memory-activity-7273727372737273727-AbCd?utm_source=share";
   const CLEAN = "https://www.linkedin.com/posts/asha-rao_memory-activity-7273727372737273727-AbCd";
@@ -176,8 +190,10 @@ describe("lecture tasks (r12)", () => {
     h.may.mockResolvedValue("retry");
     expect((await submitLinkAssignment(A, POST)).error).toBe("Not authorized.");
   });
-  it("a draft task takes no hand-ins from students", async () => {
+  it("a draft task, or a task of a locked (live) lecture, takes no hand-ins from students", async () => {
     setTask({ is_published: false, submission_type: "linkedin" });
+    expect((await submitLinkAssignment(A, POST)).error).toBe("Not authorized.");
+    setTask({ is_published: true, lessons: { id: LESSON, status: "live", course_id: "c1", courses: { is_published: true } } });
     expect((await submitLinkAssignment(A, POST)).error).toBe("Not authorized.");
   });
 
@@ -258,6 +274,7 @@ describe("lecture tasks (r12)", () => {
     expect((await submitWithFiles(A, "", [])).error).toBe("This task does not take a file.");
   });
   it("resubmit once: one change, then locked; never: no change", async () => {
+    withCountDefault();
     setTask({ submission_type: "text", resubmit: "once" });
     expect(await submitTextAssignment(A, { error: null }, form("first"))).toEqual({ error: null });
     expect(await submitTextAssignment(A, { error: null }, form("second"))).toEqual({ error: null });
@@ -275,8 +292,37 @@ describe("lecture tasks (r12)", () => {
       { id: "q2", q: "B?", options: ["x", "y", "z"], answer: 2 },
     ];
     beforeEach(() => {
+      withCountDefault();
       setTask({ submission_type: "quiz", max_marks: 10 });
       h.db.tables.assignment_quizzes.push({ assignment_id: A, questions: key });
+    });
+    it("under 'once', two second attempts sent at the same time: one is marked, the other is told it was already taken", async () => {
+      setTask({ resubmit: "once" });
+      await submitQuizAssignment(A, [0, 0]);
+      expect(subs()[0]).toMatchObject({ score: 0, resend_count: 0 });
+      const [a, b] = await Promise.all([submitQuizAssignment(A, [1, 2]), submitQuizAssignment(A, [1, 0])]);
+      const wins = [a, b].filter((r) => r.error === null);
+      expect(wins).toHaveLength(1);
+      expect([a, b].find((r) => r.error !== null)).toEqual({ error: "You have already taken this quiz, so it can't be edited." });
+      expect(subs()).toHaveLength(1);
+      expect(subs()[0].resend_count).toBe(1);
+      expect(subs()[0].score).toBe(wins[0].result!.marks);
+      expect((await submitQuizAssignment(A, [1, 2])).error).toMatch(/already taken this quiz/);
+    });
+    it("two first attempts at the same time: one row, one marking", async () => {
+      const [a, b] = await Promise.all([submitQuizAssignment(A, [1, 2]), submitQuizAssignment(A, [0, 0])]);
+      expect([a, b].filter((r) => r.error === null)).toHaveLength(1);
+      expect([a, b].find((r) => r.error !== null)?.error).toMatch(/already taken this quiz/);
+      expect(subs()).toHaveLength(1);
+    });
+    it("a write the database step is missing for tells the student only to try again", async () => {
+      const realFrom = h.db.from;
+      h.db.from = (t: string) => {
+        const q = realFrom(t) as unknown as { insert: (v: unknown) => unknown };
+        if (t === "submissions") q.insert = () => ({ select: () => ({ maybeSingle: () => Promise.resolve({ data: null, error: { code: "42703", message: "column quiz_answers does not exist" } }) }) });
+        return q as never;
+      };
+      expect((await submitQuizAssignment(A, [1, 2])).error).toBe("Could not save your submission. Try again.");
     });
     it("marked on the server, saved as accepted with marks", async () => {
       expect(await submitQuizAssignment(A, [1, 0])).toEqual({ error: null, result: { right: 1, total: 2, marks: 5 } });
@@ -320,6 +366,39 @@ describe("lecture tasks (r12)", () => {
       };
       expect((await submitWithFiles(A, "", [f("a.pdf")])).error).toBe("Your files were not saved. Try again.");
       expect(subs()).toEqual([]);
+    });
+    it("a change after Do it again whose file rows fail: the hand-in stays as it was and the uploads are removed", async () => {
+      row("redo", { submitted_at: "2026-12-01T00:00:00Z", feedback: "Add the slides." });
+      const realFrom = h.db.from;
+      h.db.from = (t: string) => {
+        const q = realFrom(t) as unknown as { insert: (v: unknown) => unknown };
+        if (t === "submission_files") q.insert = () => ({ select: () => Promise.resolve({ data: null, error: { code: "23502", message: "null value" } }) });
+        return q as never;
+      };
+      expect((await submitWithFiles(A, "", [f("a.pdf")])).error).toBe("Your files were not saved. Try again.");
+      expect(subs()[0]).toMatchObject({ status: "redo", submitted_at: "2026-12-01T00:00:00Z" });
+      expect(h.db.tables.submission_files).toEqual([]);
+      expect(h.removed).toEqual([[`${A}/s1/1-a.pdf`]]);
+    });
+    it("a change whose status flip is refused takes its new file rows and uploads away again", async () => {
+      row("pending_review");
+      // The reviewer accepts it between the file rows going in and the status flip.
+      const realFrom = h.db.from;
+      h.db.from = (t: string) => {
+        const q = realFrom(t);
+        if (t === "submissions" && h.db.tables.submission_files.length > 0) subs()[0].status = "approved";
+        return q;
+      };
+      expect((await submitWithFiles(A, "", [f("a.pdf")])).error).toMatch(/accepted and can't be edited/);
+      expect(subs()[0].status).toBe("approved");
+      expect(h.db.tables.submission_files).toEqual([]);
+      expect(h.removed).toEqual([[`${A}/s1/1-a.pdf`]]);
+    });
+    it("a change after Do it again with files: rows go in, then it waits for review", async () => {
+      row("redo");
+      expect((await submitWithFiles(A, "", [f("a.pdf")])).error).toBeNull();
+      expect(subs()[0].status).toBe("pending_review");
+      expect(h.db.tables.submission_files).toHaveLength(1);
     });
     it("a link task takes no files", async () => {
       setTask({ submission_type: "linkedin" });

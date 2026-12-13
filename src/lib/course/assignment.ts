@@ -360,7 +360,8 @@ export async function loadAssignment(profile: Profile, assignmentId: string): Pr
   const lesson = (Array.isArray(row.lessons) ? row.lessons[0] : row.lessons) ?? null;
   const course = lesson ? (Array.isArray(lesson.courses) ? lesson.courses[0] : lesson.courses) : null;
   if (profile.role !== "admin") {
-    if (!row.is_published || !course?.is_published || lesson?.status === "hidden") return null;
+    // Hidden: does not exist for a student. Live: locked until it is unlocked (as loadLecture).
+    if (!row.is_published || !course?.is_published || lesson?.status === "hidden" || lesson?.status === "live") return null;
     const may = await mayOpenCourseContent(profile, { courseId: lesson?.course_id ?? "", coursePublished: true, lessonId: row.lesson_id });
     if (may !== true) return null;
   }
