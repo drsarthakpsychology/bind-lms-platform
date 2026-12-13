@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { QrCode } from "lucide-react";
 
-import { KIND_LABEL, timeRange } from "@/components/clinic/format";
+import { KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
 import type { ClinicAdminOverview, ClinicCohortRef } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Figures, Rows, RowItem, Status, btn, nameLink } from "../../_v2/kit";
 import { StartButton, type ToolsApi } from "./attendance-tools";
+import { DayControl, NewSession, SessionActions, repeatTag, type SessionDayActions } from "./session-day";
 
 /** Picks the cohort (links, so each cohort has an address). Hidden with one cohort. */
 export function CohortSwitch({ cohorts, current, hrefFor }: { cohorts: ClinicCohortRef[]; current: string | null; hrefFor: (id: string) => string }) {
@@ -21,23 +22,33 @@ export function CohortSwitch({ cohorts, current, hrefFor }: { cohorts: ClinicCoh
   );
 }
 
-/** Admin Clinic, today: each session with its live counts, Show code and attendance. */
-export function ClinicToday({ data, q, track }: { data: ClinicAdminOverview; q: string; track?: ToolsApi["track"] }) {
+/**
+ * Admin Clinic for one day (today unless another day is picked): each session
+ * with its live counts and attendance; Show code and Start tracking only on
+ * the session's own day; New session; Remove, Cancel, Stop repeating.
+ */
+export function ClinicToday({ data, q, track, actions }: { data: ClinicAdminOverview; q: string; track?: ToolsApi["track"]; /** Super Admin writes (absent: read only). */ actions?: SessionDayActions }) {
+  const day = data.date ?? data.today;
+  const isToday = day === data.today;
+  const base = `/admin/clinic?${data.cohortId ? `cohort=${data.cohortId}&` : ""}date=`;
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
+      <DayControl date={day} today={data.today} days={data.sessionDays ?? []} base={base} />
+      {data.canWrite && actions && data.cohortId ? <NewSession key={day} cohortId={data.cohortId} date={day >= data.today ? day : data.today} add={actions.addSession} /> : null}
       <Figures
         items={[
-          { value: data.sessions.filter((s) => s.status !== "cancelled").length, label: "Sessions today" },
+          { value: data.sessions.filter((s) => s.status !== "cancelled").length, label: isToday ? "Sessions today" : "Sessions that day" },
           { value: data.pendingLeave, label: "Leave to decide", href: `/admin/clinic/leave${q}` },
           { value: data.logsDue, label: "Case counts due", href: `/admin/clinic/trackers${q}` },
         ]}
       />
-      <Block title="Today">
+      <Block title={isToday ? "Today" : dayLong(day)}>
         {data.sessions.length ? (
-          <Rows label="Sessions today">
+          <Rows label={isToday ? "Sessions today" : `Sessions on ${dayLong(day)}`}>
             {data.sessions.map((s) => {
               const off = s.status === "cancelled";
               const c = s.counts;
+              const onItsDay = s.date === data.today;
               return (
                 <RowItem key={s.id}>
                   <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -45,7 +56,7 @@ export function ClinicToday({ data, q, track }: { data: ClinicAdminOverview; q: 
                       <Link href={`/admin/clinic/session/${s.id}${q}`} className={cn(nameLink, "inline-flex min-h-11 items-center type-body lg:min-h-0", off && "text-muted-foreground line-through")}>
                         <span className="type-num">{timeRange(s.start, s.end)}</span>, {s.title || KIND_LABEL[s.kind]}
                       </Link>
-                      <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{[KIND_LABEL[s.kind], s.place, s.onlineLink ? "Online" : null].filter(Boolean).join(", ")}</span>
+                      <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{[KIND_LABEL[s.kind], s.place, s.onlineLink ? "Online" : null, repeatTag(s)].filter(Boolean).join(", ")}</span>
                       {off ? (
                         <Status tone="quiet">Cancelled</Status>
                       ) : (
@@ -60,7 +71,7 @@ export function ClinicToday({ data, q, track }: { data: ClinicAdminOverview; q: 
                     </span>
                     {!off ? (
                       <span className="flex shrink-0 flex-wrap gap-2">
-                        {s.tracking?.ready && s.tracking.state === "not_started" ? (
+                        {!onItsDay ? null : s.tracking?.ready && s.tracking.state === "not_started" ? (
                           data.canWrite && track && s.tracking.canStart ? <StartButton sessionId={s.id} track={track} /> : null
                         ) : (
                           <Link href={`/admin/clinic/session/${s.id}/code${q}`} className={btn.ink}>
@@ -68,22 +79,22 @@ export function ClinicToday({ data, q, track }: { data: ClinicAdminOverview; q: 
                           </Link>
                         )}
                         <Link href={`/admin/clinic/session/${s.id}${q}`} className={btn.quiet}>
-                          Attendance
+                          {s.date < data.today ? "Who was in" : "Attendance"}
                         </Link>
                       </span>
                     ) : null}
                   </div>
+                  {data.canWrite && actions ? (
+                    <div className="mt-3">
+                      <SessionActions s={s} removable={s.removable} api={actions} />
+                    </div>
+                  ) : null}
                 </RowItem>
               );
             })}
           </Rows>
         ) : (
-          <Empty>
-            No sessions today.{" "}
-            <Link href={`/admin/clinic/timetable${q}`} className="font-semibold text-link underline-offset-4 hover:underline">
-              Timetable
-            </Link>
-          </Empty>
+          <Empty>{isToday ? "No sessions today." : "No sessions on this day."}</Empty>
         )}
       </Block>
     </div>
