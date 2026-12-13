@@ -90,7 +90,7 @@ export default function DeleteAccountPage() {
             <ul className="mt-2 list-disc space-y-1 pl-5 text-body text-muted-foreground">
               <li>Your sign-in, name, email, phone number and roll number</li>
               <li>Your progress, answers, test results, highlights and notes</li>
-              <li>Doubts and replies you wrote</li>
+              <li>Doubts, replies and class wall posts you wrote</li>
               <li>Assignment answers, files and voice recordings you handed in</li>
               <li>Your phone records (the app&apos;s phone id and push messages address) and notification settings</li>
               <li>Your certificates: they can no longer be checked online</li>
@@ -103,6 +103,10 @@ export default function DeleteAccountPage() {
             </h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-body text-muted-foreground">
               <li>Payment and invoice records, for eight years, because Indian tax law requires it.</li>
+              <li>
+                Class discussions other students replied to stay readable for them, with your words removed and no name
+                shown.
+              </li>
               <li>
                 If you want your certificate to stay checkable, say so in your request: we then keep only the certificate
                 record, for eight years after you finish.

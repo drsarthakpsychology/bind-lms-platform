@@ -110,11 +110,11 @@ describe("deleteAccount", () => {
     expect((await deleteAccount(client, ME, "s1", "Asha")).error).toBe(REFUSE.nameMismatch);
     expect(row("s1").email).toBe("asha@x.org");
   });
-  it("clears the sign-in and personal details, keeps certificates and records without the name", async () => {
+  it("clears the sign-in, personal details, learning rows and certificates, as the public page says", async () => {
     expect(await deleteAccount(client, ME, "s1", "asha rao", { now: NOW, requestId: "r1" })).toEqual({ error: null });
     expect(row("s1")).toMatchObject({ status: "blocked", block_reason: "[deleted]", email: null, name: DELETED_NAME, mobile_number: null, active_session_token: null, deleted_at: NOW.toISOString() });
-    // Roll number stays: it is the institution's record, not a contact detail.
-    expect(row("s1").roll_number).toBe("VIBHA-000001");
+    // The roll number goes too (the page promises it; live, once the pending SQL lets it change).
+    expect(row("s1").roll_number).toBeNull();
     const a = authCalls[0];
     expect(a.id).toBe("s1");
     expect(a.attrs).toMatchObject({ email: "deleted-s1@removed.vibhapsychology.com", ban_duration: "876000h", user_metadata: {} });
@@ -124,14 +124,20 @@ describe("deleteAccount", () => {
     expect(db.tables.notifications).toEqual([]);
     expect(db.tables.app_devices).toEqual([]);
     expect(db.tables.credential_invites).toEqual([]);
-    // Kept: certificates (checkable), learning and attendance rows.
-    expect(db.tables.certificates).toHaveLength(1);
-    expect(db.tables.credentials[0]).toMatchObject({ credential_id: "VIBHA-C-1", student_name: "Asha Rao", recipient_email: null, recipient_phone: null });
-    expect(db.tables.progress).toHaveLength(1);
-    expect(db.tables.checkins).toHaveLength(1);
+    // Certificates can no longer be checked; learning rows are gone.
+    expect(db.tables.certificates).toEqual([]);
+    expect(db.tables.credentials).toEqual([]);
+    expect(db.tables.progress).toEqual([]);
+    expect(db.tables.checkins).toEqual([]);
     // A paid enquiry stays for the accounts without name or phone.
     expect(db.tables.crm_contacts[0]).toMatchObject({ name: null, phone: null, paid_at: "2026-10-01T00:00:00Z" });
-    expect(db.tables.app_deletion_requests[0]).toMatchObject({ status: "done", handled_by: "me", email: null });
+    expect(db.tables.app_deletion_requests[0]).toMatchObject({ status: "done", handled_by: "me", email: null, reason: null });
+  });
+  it("keeps the certificate record, without contact details, when the student asked for it", async () => {
+    expect(await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true })).toEqual({ error: null });
+    expect(db.tables.certificates).toHaveLength(1);
+    expect(db.tables.credentials[0]).toMatchObject({ credential_id: "VIBHA-C-1", student_name: "Asha Rao", recipient_email: null, recipient_phone: null });
+    expect(db.tables.admin_audit_log[0].details).toMatchObject({ keptCertificates: true });
   });
   it("an unpaid enquiry record goes", async () => {
     db.tables.crm_contacts[0].paid_at = null;
@@ -142,7 +148,7 @@ describe("deleteAccount", () => {
     await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW });
     const log = db.tables.admin_audit_log[0];
     expect(log.action).toBe("person.account_deleted");
-    expect(JSON.stringify(log.details)).not.toMatch(/asha/i);
+    expect(JSON.stringify(log.details)).not.toMatch(/asha|VIBHA-000001/i);
   });
   it("never yourself, never a Super Admin, never twice", async () => {
     expect((await deleteAccount(client, ME, "me", "Owner")).error).toBe(REFUSE.self);

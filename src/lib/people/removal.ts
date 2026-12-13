@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { audit } from "@/lib/auth/audit";
 import { isHiddenAccount } from "./hidden";
+import { isOwnSubmissionPath, submissionPrefix } from "@/lib/media/submission-paths";
 import {
   BAN_FOREVER,
   checkRemoval,
@@ -35,6 +36,13 @@ export type RemovalDb = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   from: (table: string) => any;
   auth: { admin: { updateUserById: (id: string, attrs: Record<string, unknown>) => Promise<{ error: Err }> } };
+  /** File storage (the `submissions` bucket). The service-role client has it; without it, assignment files count as not cleared. */
+  storage?: {
+    from: (bucket: string) => {
+      list: (prefix: string, opts?: { limit?: number }) => Promise<{ data: { name: string }[] | null; error: Err }>;
+      remove: (paths: string[]) => Promise<{ data?: unknown; error: Err }>;
+    };
+  };
 };
 
 /** `warning`: the change was made, but something after it did not finish (plain words for the admin). */
@@ -119,22 +127,175 @@ export async function restoreAccess(db: RemovalDb, actor: Actor & { email?: stri
   return { error: null };
 }
 
-/** Rows that are only personal (no one else's record needs them): removed on delete. */
-const PERSONAL_BY_USER: { table: string; col: string }[] = [
-  { table: "student_details", col: "user_id" },
-  { table: "journal_entries", col: "user_id" },
-  { table: "journal_shares", col: "shared_by" },
-  { table: "library_notes", col: "user_id" },
-  { table: "notifications", col: "user_id" },
-  { table: "app_devices", col: "user_id" },
+/**
+ * What the public page promises ("What we delete" on src/app/delete-account/page.tsx),
+ * one line per group. A test reads the page and fails if a bullet there has no
+ * group here, or a group has no delete step.
+ */
+export type DeleteGroup = "account" | "learning" | "doubts" | "assignments" | "phone" | "certificates";
+export const DELETE_PROMISE: Record<DeleteGroup, string> = {
+  account: "Your sign-in, name, email, phone number and roll number",
+  learning: "Your progress, answers, test results, highlights and notes",
+  doubts: "Doubts, replies and class wall posts you wrote",
+  assignments: "Assignment answers, files and voice recordings you handed in",
+  phone: "Your phone records (the app's phone id and push messages address) and notification settings",
+  certificates: "Your certificates: they can no longer be checked online",
+};
+
+/** Shown in place of the words of a doubt, reply or wall post whose writer deleted their account (the thread stays readable for the others in it). */
+export const REMOVED_TEXT = "Deleted by the writer.";
+
+type PlanStep = { group: DeleteGroup; table: string; col: string; blank?: Record<string, unknown> };
+
+/**
+ * Rows of theirs, by user column: deleted, or blanked (`blank`) where other
+ * people's rows hang from them (replies under a doubt, reactions on a post,
+ * a match or pair practice with another student). Tables missing on an older
+ * database are skipped.
+ */
+export const DELETE_PLAN: readonly PlanStep[] = [
+  { group: "account", table: "student_details", col: "user_id" },
+  { group: "account", table: "credential_invites", col: "user_id" },
+  { group: "account", table: "account_setup_tokens", col: "user_id" },
+  // Progress, answers, test results, highlights and notes.
+  ...[
+    "progress", "learn_progress", "learn_events", "answer_history", "review_cards", "card_reviews", "skill_state", "study_marks",
+    "library_notes", "journal_entries", "confusions", "hint_ledger", "xp_ledger", "placement", "streaks", "streak_repairs",
+    "league_weeks", "standing_snapshots", "ratings", "tip_dismissals", "attention_checks", "checkins", "competency_events",
+    "supervision_entries", "corpus_dictations", "page_visits", "psych_user_acknowledgements", "ai_case_flags",
+    "prep_answers", "prep_mock_attempts", "prep_interview_sessions", "prep_seen", "prep_profile",
+    "quiz_attempts", "sct_attempts", "osce_attempts", "mse_attempts", "formulation_attempts", "sim_interview_grades", "sim_scores",
+    "blitz_results", "daily_case_results", "sort_results", "lab_runs", "games2_results", "games2_run_steps", "games2_votes", "match_answers",
+    "clinic_attendance", "clinic_case_logs", "clinic_case_extras", "clinic_case_quotas", "clinic_day_requests", "clinic_leave_requests",
+    "clinic_leave_allowances", "clinic_leave_allowance_log", "clinic_opd_assignments", "clinic_opd_prefs", "clinic_team_members",
+  ].map((table) => ({ group: "learning" as const, table, col: "user_id" })),
+  { group: "learning", table: "journal_shares", col: "shared_by" },
+  { group: "learning", table: "games2_team_members", col: "user_id", blank: { name: "" } },
+  { group: "learning", table: "pair_messages", col: "sender_id", blank: { content: REMOVED_TEXT } },
+  { group: "learning", table: "clinic_teams", col: "lead_id", blank: { lead_id: null } },
+  // Class discussion: others' replies, votes and reactions hang from these rows, so the words go and the row stays.
+  { group: "doubts", table: "doubts", col: "user_id", blank: { title: REMOVED_TEXT, body: "" } },
+  { group: "doubts", table: "doubt_replies", col: "user_id", blank: { body: REMOVED_TEXT, hidden: true } },
+  { group: "doubts", table: "doubt_votes", col: "user_id" },
+  { group: "doubts", table: "doubt_followups", col: "user_id" },
+  { group: "doubts", table: "wall_posts", col: "author_id", blank: { content: REMOVED_TEXT, is_anonymous: true } },
+  { group: "doubts", table: "wall_replies", col: "author_id", blank: { content: REMOVED_TEXT, is_anonymous: true } },
+  { group: "doubts", table: "wall_reactions", col: "author_id" },
+  { group: "doubts", table: "wall_reports", col: "reported_by" },
+  { group: "doubts", table: "formulation_wall_posts", col: "author_id", blank: { narrative: REMOVED_TEXT } },
+  // Phone records and notification settings.
+  ...["app_devices", "app_device_changes", "app_push_tickets", "app_notification_prefs", "app_reminder_prefs", "app_reminder_log", "notifications"].map((table) => ({ group: "phone" as const, table, col: "user_id" })),
 ];
+
+/** Steps that need more than one query; listed so the page test can see every group is covered. */
+export const DELETE_SPECIAL: Record<DeleteGroup, readonly string[]> = {
+  account: ["profiles", "auth sign-in", "crm_contacts", "crm_activities", "link_form_submissions", "credential_invites by email", "email_inbound", "email_sends", "rate_limits", "app_deletion_requests"],
+  learning: ["sim_sessions", "sim_turns", "sim_branches"],
+  doubts: [],
+  assignments: ["submissions bucket", "submission_files", "submissions"],
+  phone: [],
+  certificates: ["credentials", "certificates"],
+};
 
 /** One clean-up step: a failure is logged and named, so the admin is told and can run it again. */
 async function step(p: PromiseLike<Res>, what: string, failed: string[]): Promise<void> {
-  const r = await p;
+  let r: Res;
+  try {
+    r = await p;
+  } catch (e) {
+    r = { data: null, error: { message: e instanceof Error ? e.message : String(e) } };
+  }
   if (r.error && !tableMissing(r.error) && !columnMissing(r.error)) {
     console.error(`account delete: ${what} not cleared:`, r.error.code, r.error.message);
     failed.push(what);
+  }
+}
+
+/** Reads a list of rows; a missing table is an empty list, any other error is a failed step (null). */
+async function readRows<T>(p: PromiseLike<Res<T[] | null>>, what: string, failed: string[]): Promise<T[] | null> {
+  try {
+    const r = await p;
+    if (!r.error) return r.data ?? [];
+    if (tableMissing(r.error) || columnMissing(r.error)) return [];
+    console.error(`account delete: ${what} not read:`, r.error.code, r.error.message);
+  } catch (e) {
+    console.error(`account delete: ${what} not read:`, e instanceof Error ? e.message : e);
+  }
+  failed.push(what);
+  return null;
+}
+
+/**
+ * Assignment work: the files and voice recordings in the `submissions` bucket
+ * (every object under each of their own `<assignmentId>/<userId>/` folders,
+ * plus any recorded path in that folder), then the file rows, then the
+ * answers. Rows go only after their files are gone, so a failed run can be
+ * repeated and still find the files.
+ */
+async function deleteSubmissions(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
+  const subs = await readRows<{ id: string; assignment_id: string; audio_storage_path: string | null }>(db.from("submissions").select("id, assignment_id, audio_storage_path").eq("user_id", userId), "submissions", failed);
+  if (!subs || !subs.length) return;
+  const files = await readRows<{ submission_id: string; storage_path: string }>(db.from("submission_files").select("submission_id, storage_path").in("submission_id", subs.map((x) => x.id)), "submission_files", failed);
+  if (!files) return;
+  const bucket = db.storage?.from("submissions");
+  if (!bucket) {
+    failed.push("submissions bucket");
+    return;
+  }
+  const paths = new Set<string>();
+  const assignmentOf = new Map(subs.map((x) => [x.id, String(x.assignment_id)]));
+  for (const x of subs) if (isOwnSubmissionPath(x.audio_storage_path, String(x.assignment_id), userId)) paths.add(x.audio_storage_path);
+  for (const f of files) if (isOwnSubmissionPath(f.storage_path, assignmentOf.get(f.submission_id) ?? "", userId)) paths.add(f.storage_path);
+  let ok = true;
+  for (const a of new Set(subs.map((x) => String(x.assignment_id)))) {
+    const prefix = submissionPrefix(a, userId);
+    try {
+      const listed = await bucket.list(prefix.slice(0, -1), { limit: 1000 });
+      if (listed.error) throw new Error(listed.error.message);
+      for (const o of listed.data ?? []) if (o?.name && isOwnSubmissionPath(prefix + o.name, a, userId)) paths.add(prefix + o.name);
+    } catch (e) {
+      console.error("account delete: submission folder not listed:", e instanceof Error ? e.message : e);
+      ok = false;
+    }
+  }
+  const all = [...paths];
+  for (let i = 0; i < all.length; i += 100) {
+    try {
+      const removed = await bucket.remove(all.slice(i, i + 100));
+      if (removed.error) throw new Error(removed.error.message);
+    } catch (e) {
+      console.error("account delete: submission files not removed:", e instanceof Error ? e.message : e);
+      ok = false;
+    }
+  }
+  if (!ok) {
+    failed.push("submissions bucket");
+    return;
+  }
+  const ids = subs.map((x) => x.id);
+  await step(db.from("submission_files").delete().in("submission_id", ids), "submission_files", failed);
+  await step(db.from("submissions").delete().eq("user_id", userId), "submissions", failed);
+}
+
+/** Practice conversations with the simulated patient: turns and branches first, then the sessions. */
+async function deleteSimSessions(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
+  const sessions = await readRows<{ id: string }>(db.from("sim_sessions").select("id").eq("user_id", userId), "sim_sessions", failed);
+  if (!sessions || !sessions.length) return;
+  const ids = sessions.map((x) => x.id);
+  await step(db.from("sim_turns").delete().in("session_id", ids), "sim_turns", failed);
+  await step(db.from("sim_branches").delete().in("parent_session_id", ids), "sim_branches", failed);
+  await step(db.from("sim_branches").delete().in("new_session_id", ids), "sim_branches", failed);
+  await step(db.from("sim_sessions").delete().eq("user_id", userId), "sim_sessions", failed);
+}
+
+/** The address in the sign-in counters. Exact keys always; the per-network keys too where the client can match a pattern (they also run out within the hour). */
+async function clearRateKeys(db: RemovalDb, email: string, failed: string[]): Promise<void> {
+  await step(db.from("rate_limits").delete().in("key", [`login:${email}`, `login:app:fail:${email}`]), "rate_limits", failed);
+  try {
+    const q = db.from("rate_limits").delete();
+    if (typeof q.like === "function") await q.like("key", `login:app:fail:${email.replace(/[\\%_]/g, (c) => `\\${c}`)}:%`);
+  } catch {
+    // Best effort: these rows hold the address for at most an hour.
   }
 }
 
@@ -153,19 +314,25 @@ export function cleanupUnfinished(t: Pick<Target, "id" | "email" | "status" | "b
 export const CLEANUP_WARNING = "Account deleted, but some clean-up did not finish. Press Delete again to finish.";
 
 /**
- * Delete an account (permanent). The person's auth user is kept as an empty
- * shell, never deleted: deleting it would cascade and erase the issued
- * certificates the public check needs. Instead the sign-in address is
- * replaced, the password scrambled, the sign-in banned for good, and every
- * personal detail cleared. Learning and attendance rows stay, pointing at a
- * nameless "Deleted account".
+ * Delete an account (permanent), as the public page promises
+ * (src/app/delete-account/page.tsx, DELETE_PROMISE above). The person's auth
+ * user is kept as an empty shell, never deleted: deleting it would cascade
+ * through every table at once with no way to keep what must stay. Instead
+ * the sign-in address is replaced, the password scrambled, the sign-in banned
+ * for good, and every personal detail and every row of theirs deleted, or
+ * blanked where other people's rows hang from it (a doubt others replied to
+ * stays, with its words removed and a nameless "Deleted account" as writer).
+ *
+ * Kept, as the page says: payment records (a paid enquiry, without name or
+ * phone), and the certificate record only when the student asked for it
+ * (`keepCertificates`).
  *
  * The old address stays on the profile until every clean-up step worked, so
  * a step that failed can be run again ("finish clean-up": the same call on an
  * account that is deleted but unfinished). Failed steps come back as
  * `warning`, never as a silent success.
  */
-export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: string | null }, targetId: string, typedName: string, opts: { requestId?: string | null; now?: Date } = {}): Promise<Outcome> {
+export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: string | null }, targetId: string, typedName: string, opts: { requestId?: string | null; now?: Date; keepCertificates?: boolean } = {}): Promise<Outcome> {
   const target = await loadTarget(db, targetId);
   const finishing = cleanupUnfinished(target) && actor.role === "admin" && target!.id !== actor.id;
   if (!finishing) {
@@ -205,9 +372,23 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
     failed.push("sign-in");
   }
 
-  // 3. Personal rows.
-  for (const p of PERSONAL_BY_USER) await step(db.from(p.table).delete().eq(p.col, targetId), p.table, failed);
-  await step(db.from("credential_invites").delete().eq("user_id", targetId), "credential_invites", failed);
+  // 3. Their rows (the plan above), assignment files, practice conversations.
+  for (const p of DELETE_PLAN) {
+    const q = db.from(p.table);
+    await step(p.blank ? q.update(p.blank).eq(p.col, targetId) : q.delete().eq(p.col, targetId), p.table, failed);
+  }
+  await deleteSubmissions(db, targetId, failed);
+  await deleteSimSessions(db, targetId, failed);
+
+  // 4. Certificates: gone from the public check, unless the student asked to keep the record.
+  if (opts.keepCertificates) {
+    await step(db.from("credentials").update({ recipient_email: null, recipient_phone: null }).eq("user_id", targetId), "credentials", failed);
+  } else {
+    await step(db.from("credentials").delete().eq("user_id", targetId), "credentials", failed);
+    await step(db.from("certificates").delete().eq("user_id", targetId), "certificates", failed);
+  }
+
+  // 5. Records kept by address.
   if (oldEmail) {
     await step(db.from("credential_invites").delete().eq("email", oldEmail), "credential_invites by email", failed);
     // An enquiry record with a payment stays for the accounts, without a name or phone.
@@ -215,27 +396,37 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
     if (crm.error && !tableMissing(crm.error)) failed.push("crm_contacts");
     else if (crm.data && crm.data.paid_at) await step(db.from("crm_contacts").update({ name: null, phone: null, college: null }).eq("email", oldEmail), "crm_contacts", failed);
     else if (crm.data) await step(db.from("crm_contacts").delete().eq("email", oldEmail), "crm_contacts", failed);
+    await step(db.from("crm_activities").delete().eq("email", oldEmail), "crm_activities", failed);
+    await step(db.from("link_form_submissions").update({ name: null, email: null, phone: null, responses: {} }).eq("email", oldEmail), "link_form_submissions", failed);
+    // Emails they sent us (full text), and the address on emails we sent them.
+    await step(db.from("email_inbound").delete().eq("from_email", oldEmail), "email_inbound", failed);
+    await step(db.from("email_sends").update({ recipient: tombstoneEmail(targetId), name: null }).eq("recipient", oldEmail), "email_sends", failed);
+    await clearRateKeys(db, oldEmail, failed);
   }
-  // Certificates stay checkable by their number; the contact details on them go.
-  await step(db.from("credentials").update({ recipient_email: null, recipient_phone: null }).eq("user_id", targetId), "credentials", failed);
-  // Their own deletion requests are answered, and the stored address goes with the rest.
-  await step(db.from("app_deletion_requests").update({ status: "done", handled_at: at, handled_by: actor.id, email: null }).eq("user_id", targetId), "app_deletion_requests", failed);
+  // Their own deletion requests are answered, and the stored address and reason go with the rest.
+  await step(db.from("app_deletion_requests").update({ status: "done", handled_at: at, handled_by: actor.id, email: null, reason: null }).eq("user_id", targetId), "app_deletion_requests", failed);
 
-  // 4. Last: the address itself, only once everything else is clean.
+  // 6. Last: the address itself, only once everything else is clean.
   if (!failed.length) {
     const cleared = await updateProfile(db, targetId, { email: null }, {});
     if (cleared) {
       console.error("account delete: address not cleared:", cleared.code, cleared.message);
       failed.push("email");
+    } else {
+      // The roll number: the database refuses to change it until the pending
+      // SQL (2026_12_13_roll_number_on_delete.sql) is pasted. Best effort, so
+      // a delete never stalls on it.
+      const roll: Res = await db.from("profiles").update({ roll_number: null }).eq("id", targetId);
+      if (roll.error) console.error("account delete: roll number kept (paste 2026_12_13_roll_number_on_delete.sql):", roll.error.code);
     }
   }
 
-  // Logged without the email or name: the log must not keep what was deleted.
+  // Logged without the email, name or roll number: the log must not keep what was deleted.
   await audit(db as never, {
     action: finishing ? "person.account_cleanup" : "person.account_deleted",
     targetType: "profile",
     targetId,
-    details: { role: target!.role, rollNumber: target!.roll_number ?? null, fromRequest: opts.requestId ?? null, ...(failed.length ? { unfinished: failed } : {}) },
+    details: { role: target!.role, fromRequest: opts.requestId ?? null, keptCertificates: Boolean(opts.keepCertificates), ...(failed.length ? { unfinished: [...new Set(failed)] } : {}) },
     actor: who(actor),
   });
   return failed.length ? { error: null, warning: CLEANUP_WARNING } : { error: null };
