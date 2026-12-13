@@ -175,18 +175,56 @@ How app video works (details in `docs/app/VIDEO_DELIVERY.md`):
 
 | Status | Method and path | Auth | Request | Response | Calls |
 |---|---|---|---|---|---|
-| built | `GET /materials/:materialId` | student (`/courses`) | none | `Material` (with `courseId`, so the app can open `/courses/<courseId>/materials/<id>` on the website; also set on `LectureDetail.materials`) | `checkMaterial` (`src/lib/media/material-serve.ts`: the website's material rule, published, enrolment, cohort) |
+| built | `GET /materials/:materialId` | student (`/courses`) | none | `Material` (with `courseId`, so the app can open `/courses/<courseId>/materials/<id>` on the website; also set on `LectureDetail.materials`) | `checkMaterial` (`src/lib/media/material-serve.ts`: published, then `mayOpenCourseContent`: cohorts, grants, enrolment, lectures-only) |
 | built | `GET /materials/:materialId/file` | student (`/courses`), 300 a minute | none | the file bytes (`Range` supported) | `serveMaterial`, the same function as `/api/media/materials/:id` |
-| built | `GET /assignments` | student (`/courses`) | `?limit&cursor` | `Page<AssignmentRow>` | `loadMyCourses`, `loadCourseOverview` rows, plus due dates and scores (`assignmentRows`, `src/lib/app-api/assignments.ts`) |
+| built | `GET /assignments` | student (`/courses`) | `?limit&cursor` | `Page<AssignmentRow>` | `loadMyCourses`, `loadCourseOverview` lectures the student may open, then their published tasks with state and marks (`assignmentRows`, `src/lib/app-api/assignments.ts`, `taskSummariesAfterGate`) |
 | built | `GET /assignments/:assignmentId` | student (`/courses`) | none | `Assignment` | `loadAssignment` (`src/lib/course/assignment.ts`) |
-| built | `POST /assignments/:assignmentId/text` | student, 20 a minute | `SubmitTextBody` | `SubmitResult` | `loadAssignment`, then `submitTextAssignment` |
+| built | `POST /assignments/:assignmentId/text` | student, 20 a minute | `SubmitTextBody` | `SubmitResult` | `loadAssignment`, then `submitTextAssignment` (for a link task the text is checked as the link: older builds) |
+| built (r12) | `POST /assignments/:assignmentId/link` | student, 20 a minute | `SubmitLinkBody` | `SubmitResult` | `loadAssignment`, then `submitLinkAssignment` |
+| built (r12) | `POST /assignments/:assignmentId/quiz` | student, 20 a minute | `SubmitQuizBody` | `SubmitQuizResult` | `loadAssignment`, then `submitQuizAssignment` (marked on the server) |
 | built | `POST /assignments/:assignmentId/uploads` | student, 30 a minute | `PrepareUploadBody` | `PrepareUploadResult` | `prepareSubmissionUpload` |
 | built | `POST /assignments/:assignmentId/files` | student, 20 a minute | `SubmitFilesBody` | `SubmitResult` | `submitWithFiles` |
 | built | `POST /assignments/:assignmentId/audio` | student, 20 a minute | `SubmitAudioBody` | `SubmitResult` | `submitAudioAssignment` |
 | built | `DELETE /assignments/:assignmentId/submission` | student, 20 a minute | none | `UnsubmitResult` | `unsubmitAssignment` |
 | built | `GET /submissions/files/:fileId` | bearer (owner only), 120 a minute | none | `SubmissionFileLink` (a 15 minute address) | `signSubmissionFile` (`src/lib/media/submission-file.ts`), the same function as `/api/media/submissions/:fileId` |
 
-Handing in files: `POST .../uploads` once per file answers `uploadUrl` and `headers`; `PUT` the raw bytes there; then `POST .../files` with every `{ path, name }`. Audio is the same with one file and `POST .../audio`. Only paths the server made for this student and assignment are accepted. Errors: 409 `conflict` once graded, 400 `bad_request` for a file type the assignment does not take (the message names it), 404 when the assignment is not one the student can open.
+Handing in files: `POST .../uploads` once per file answers `uploadUrl` and `headers`; `PUT` the raw bytes there; then `POST .../files` with every `{ path, name }`. Audio is the same with one file and `POST .../audio`. Only paths the server made for this student and assignment are accepted. A file that did not finish uploading refuses the whole send (the message names it); nothing is half saved. Errors: 409 `conflict` once graded, 400 `bad_request` for a file type the assignment does not take (the message names it), 404 when the assignment is not one the student can open.
+
+#### Lecture tasks (r12)
+
+An assignment is a lecture's task. Who sees it: the same rule as the lecture (cohorts, single lecture grants, enrolment, lectures-only accounts; `mayOpenCourseContent`, `src/lib/course/content-access.ts`). Tasks and hand-ins are read and written with the server key strictly after that check, so students in a cohort with no enrolment row see and send them before the database step `2026_12_13_lecture_tasks.sql` is pasted. All new fields are optional; older builds keep working unchanged.
+
+Kinds (`Assignment.kind`; stored in `assignments.submission_type`, rules in `src/lib/course/task.ts`):
+
+| kind | Student sends | Route | `submissionType` for older builds |
+|---|---|---|---|
+| `linkedin` (default) | a LinkedIn post, activity or article link | `/link` (or `/text`) | `text` |
+| `link` | any public https link | `/link` (or `/text`) | `text` |
+| `text` | written work, within `minWords`..`maxWords` | `/text` | `text` |
+| `file` | PDF or Word files (old values such as `pdf,docx` and `audio` are file tasks) | `/uploads` + `/files` | `file` (or `audio`) |
+| `quiz` | one pick per question in `Assignment.quiz` | `/quiz` | `quiz` (older builds cannot take it; `/text` and `/files` answer a plain sentence) |
+| `custom` | what `allows` lists: `text`, `link`, `file` | `/text`, `/link`, `/files` | `text` when text or link is allowed, else `file` |
+
+A link is checked on the server (`checkPostLink`, `src/lib/course/post-link.ts`) and never opened by it: a sent link is "Sent", never "verified". LinkedIn links are stored in one clean form on `www.linkedin.com`; short `lnkd.in` links, profiles, company pages and look-alike hosts are refused with one plain sentence.
+
+New `Assignment` fields: `kind`, `allows`, `required`, `objectives`, `prompts`, `guidelines`, `minWords`, `maxWords`, `rubric`, `maxMarks` (null: no marks), `resubmit` (`until_accepted` default, `once`, `never`), `quiz` (questions and options only, never the key), `closed` (past due, late work not taken), `canSend`.
+
+New `Submission` fields: `state`, `linkUrl`, `linkHandle`, `redoCount`, `resends`, `reviewedAt`, `quiz` (`right`, `total`, `picks`, and `review` with the right answers and explanations only once no attempt is left). Marks are in `score`; the reviewer's words in `feedback`.
+
+States:
+
+| `state` | Student label | Can send | `status` (older builds) | `editable` | `AssignmentRow.status` |
+|---|---|---|---|---|---|
+| (no submission) `not_done` | Not done | yes, unless `closed` | none | none | `not_started` |
+| `sent` | Sent | by `resubmit` rule, and not after the due time when late work is not taken | `pending_review` | as "can send" | `submitted` |
+| `redo` | Do it again (with `feedback`) | yes, always (even past due) | `returned` | `true` | `not_started` |
+| `accepted` | Accepted | no (a quiz: one more attempt when `resubmit` is `once`) | `approved` | `false` | `graded` |
+| `rejected` | Not accepted (with `feedback`) | no | `returned` | `false` | `graded` |
+| `returned` | Returned with feedback (old graded state) | no | `returned` | `false` | `graded` |
+
+Quiz: one attempt, two when `resubmit` is `once`; a reviewer's "Do it again" always opens one more. Marked on the server and saved as accepted with `score` = right answers scaled to `maxMarks` (none when `maxMarks` is null). `POST /quiz` answers `{ submission, result: { right, total, marks } }`.
+
+Errors on every send: 400 `bad_request` with the plain sentence (bad link, word limits, wrong kind); 409 `conflict` when locked ("can't be edited"), past the due time, or changed in the meantime; 404 when the task is not one the student can open; 500 `server_error` "Run the database step 2026_12_13_lecture_tasks.sql first." when a write needs it.
 
 ### 2.7 Study
 
