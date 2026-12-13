@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 const { captureMessage, captureException } = vi.hoisted(() => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureMessage, captureException }));
 
-import { cronCrash, cronResponse, cronStatus } from "./respond";
+import { cronAuthorized, cronCrash, cronResponse, cronStatus } from "./respond";
 
 describe("scheduled job answers", () => {
   it("any error is HTTP 500 and goes to Sentry", async () => {
@@ -23,5 +23,17 @@ describe("scheduled job answers", () => {
     const r = cronCrash("x", new Error("down"));
     expect(r.status).toBe(500);
     expect(captureException).toHaveBeenCalled();
+  });
+});
+
+describe("cronAuthorized (SEC-6)", () => {
+  it("needs the exact bearer secret and fails closed without one", () => {
+    expect(cronAuthorized("Bearer s3cret", "s3cret")).toBe(true);
+    expect(cronAuthorized("Bearer s3cre", "s3cret")).toBe(false);
+    expect(cronAuthorized("Bearer s3cretX", "s3cret")).toBe(false);
+    expect(cronAuthorized("s3cret", "s3cret")).toBe(false);
+    expect(cronAuthorized(null, "s3cret")).toBe(false);
+    expect(cronAuthorized("Bearer ", "")).toBe(false);
+    expect(cronAuthorized("Bearer undefined", undefined)).toBe(false);
   });
 });
