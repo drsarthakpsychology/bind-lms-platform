@@ -1,6 +1,8 @@
+import type * as React from "react";
 import { ArrowRight, Check, Map as MapIcon, Route } from "lucide-react";
 import { Hero, PageFrame, Row, RowList, Section, EmptyLine, ProgressLine, StatItem, StatRow, StatusWord } from "@/components/ds";
 import { IdleArt } from "@/components/motion/idle-art";
+import { Bone, Heading, Rows, StreamBones } from "@/components/ds/loading";
 import { pct, type StrengthsWeaknesses, type TopicScore } from "@/lib/progress/strengths-core";
 
 export type ProgressModule = {
@@ -18,16 +20,7 @@ export type ProgressModule = {
  * quiet row, the next test as the only action, then the topics to work on
  * and the strongest ones (moved here from Home), then every module test.
  */
-export function ProgressV2({
-  coursePct,
-  passed,
-  total,
-  passMark,
-  eligible,
-  next,
-  strengths,
-  modules,
-}: {
+export type ProgressV2Props = {
   coursePct: number;
   passed: number;
   total: number;
@@ -36,9 +29,38 @@ export function ProgressV2({
   next: { num: number; title: string; href: string; pct: number } | null;
   strengths: StrengthsWeaknesses;
   modules: ProgressModule[];
-}) {
+};
+
+/** The page frame: the title shows at once; the body (ProgressV2Body) streams in under it. */
+export function ProgressV2Frame({ children }: { children: React.ReactNode }) {
   return (
     <PageFrame title="Progress" area="me" width="default">
+      {children}
+    </PageFrame>
+  );
+}
+
+export function ProgressV2(props: ProgressV2Props) {
+  return (
+    <ProgressV2Frame>
+      <ProgressV2Body {...props} />
+    </ProgressV2Frame>
+  );
+}
+
+/** Everything under the title. */
+export function ProgressV2Body({
+  coursePct,
+  passed,
+  total,
+  passMark,
+  eligible,
+  next,
+  strengths,
+  modules,
+}: ProgressV2Props) {
+  return (
+    <>
       <div className="flex min-w-0 flex-col gap-4">
         <StatRow label="Your course so far">
           <StatItem value={`${coursePct}%`} label="Course done" />
@@ -109,7 +131,31 @@ export function ProgressV2({
           <Row href="/journey" icon={<Route />} title="My journey" meta="Hours, lectures and level" />
         </RowList>
       </Section>
-    </PageFrame>
+    </>
+  );
+}
+
+/** The body while it streams: the two numbers and the line, the next test, the topics, the module tests. */
+export function ProgressV2Bones() {
+  return (
+    <StreamBones>
+      <div aria-hidden className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-wrap gap-x-10 gap-y-5">
+          {[4.5, 3.5].map((w, i) => (
+            <span key={i} className="flex min-w-0 flex-col gap-2">
+              <Bone className="h-9 md:h-10" style={{ width: `${w}rem` }} />
+              <Bone className="h-3 w-20" />
+            </span>
+          ))}
+        </div>
+        <Bone className="h-1.5 w-full max-w-xl rounded-full" />
+      </div>
+      <Bone className="block h-44 w-full max-w-2xl rounded-[var(--ds-radius)]" />
+      <div className="flex min-w-0 flex-col gap-3">
+        <Heading w="8rem" />
+        <Rows n={5} lead sub />
+      </div>
+    </StreamBones>
   );
 }
 

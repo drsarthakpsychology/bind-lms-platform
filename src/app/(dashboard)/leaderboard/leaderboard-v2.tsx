@@ -1,3 +1,4 @@
+import type * as React from "react";
 import Link from "next/link";
 import { Fragment } from "react";
 import { ArrowUp, Crown, Lock, ShoppingBag } from "lucide-react";
@@ -8,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { PageFrame, Row, RowList, Section, chipClass, chipRow, StatItem, StatRow } from "@/components/ds";
 import { parseLook } from "@/lib/leagues/shop";
 import { StampBadge } from "@/components/motion/graphics";
+import { Bone, Heading, Rows, StreamBones } from "@/components/ds/loading";
 import { AliasFormV2 } from "./alias-form-v2";
 
 /** League, Quiz, Overall: hop between the boards. */
@@ -30,22 +32,76 @@ export function BoardTabsV2({ active }: { active: BoardKey }) {
  * board name, the shop) follows as quiet sections.
  */
 export function LeaderboardV2({ data }: { data: MyLeague }) {
+  return (
+    <LeaderboardV2Frame title={<LeagueTitle data={data} />} lead={<LeagueLead data={data} />}>
+      <LeaderboardV2Body data={data} />
+    </LeaderboardV2Frame>
+  );
+}
+
+/** The frame: title, the line under it and the board tabs. The page passes streamed title parts so the frame shows at once. */
+export function LeaderboardV2Frame({ title, lead, children }: { title: React.ReactNode; lead: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <PageFrame title={title} lead={lead}>
+      <div className="-mt-4 md:-mt-6">
+        <BoardTabsV2 active="league" />
+      </div>
+      {children}
+    </PageFrame>
+  );
+}
+
+export function LeagueTitle({ data }: { data: MyLeague }) {
+  return <>{`${data.tierName} league`}</>;
+}
+
+export function LeagueLead({ data }: { data: MyLeague }) {
+  return (
+    <>
+      This week · <span className="type-num">{data.daysLeft}</span> {data.daysLeft === 1 ? "day" : "days"} left
+    </>
+  );
+}
+
+/** The title and its line while the league loads: shapes in their own places, so the frame does not move. */
+export function LeagueTitleBone() {
+  return <Bone className="inline-block h-8 w-[min(16rem,80%)] align-middle md:h-9" />;
+}
+export function LeagueLeadBone() {
+  return <Bone className="inline-block h-4 w-40 align-middle" />;
+}
+
+/** The body while the league loads: your numbers, then your group as ranked rows. */
+export function LeaderboardV2Bones() {
+  return (
+    <StreamBones>
+      <div aria-hidden className="flex min-w-0 flex-col gap-4">
+        <Bone className="h-3.5 w-28" />
+        <div className="flex min-w-0 flex-wrap gap-x-10 gap-y-5">
+          {[3.5, 4.5].map((w, i) => (
+            <span key={i} className="flex min-w-0 flex-col gap-2">
+              <Bone className="h-9 md:h-10" style={{ width: `${w}rem` }} />
+              <Bone className="h-3 w-16" />
+            </span>
+          ))}
+        </div>
+        <Bone className="h-5 w-[min(22rem,85%)]" />
+      </div>
+      <div className="flex min-w-0 flex-col gap-3">
+        <Heading w="7rem" />
+        <Rows n={6} lead />
+      </div>
+    </StreamBones>
+  );
+}
+
+/** Everything under the board tabs. */
+export function LeaderboardV2Body({ data }: { data: MyLeague }) {
   const relegates = data.tier > 1;
   const z = data.league.zone;
   const last = data.lastWeek;
   return (
-    <PageFrame
-      title={`${data.tierName} league`}
-      lead={
-        <>
-          This week · <span className="type-num">{data.daysLeft}</span> {data.daysLeft === 1 ? "day" : "days"} left
-        </>
-      }
-    >
-      <div className="-mt-4 md:-mt-6">
-        <BoardTabsV2 active="league" />
-      </div>
-
+    <>
       <section aria-labelledby="mine-h" className="flex min-w-0 flex-col gap-4">
         <h2 id="mine-h" className="flex items-center gap-1.5 type-caption text-muted-foreground">
           <Lock className="size-3.5" aria-hidden /> Only you see this
@@ -143,7 +199,7 @@ export function LeaderboardV2({ data }: { data: MyLeague }) {
           <Row href={BOARDS.overall.href} icon={<Crown />} title={BOARDS.overall.label} meta={BOARDS.overall.explainer} />
         </RowList>
       </Section>
-    </PageFrame>
+    </>
   );
 }
 

@@ -76,7 +76,7 @@ export function Lines({ n = 6, className }: { n?: number; className?: string }) 
 }
 
 /** A small heading over a group (Section). */
-function Heading({ w = "8rem" }: { w?: string }) {
+export function Heading({ w = "8rem" }: { w?: string }) {
   return <Bone className="h-5" style={{ width: w }} />;
 }
 
@@ -691,6 +691,21 @@ export function PanelBones({ lines = 3, rows, label = "Loading", still = false, 
   return (
     <div role="status" aria-label={label} aria-busy="true" data-panel-bones className={cn("min-w-0", still && s.still, className)}>
       {rows ? <Rows n={rows} /> : <Lines n={lines} />}
+    </div>
+  );
+}
+
+/**
+ * The body of a page while its slow part streams in under a title that is
+ * already on screen (a Suspense fallback inside a PageFrame). The route's
+ * skeleton has already faded in, so these shapes are simply there (still):
+ * nothing fades twice. The slow line still comes after a few seconds.
+ */
+export function StreamBones({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div aria-busy="true" data-stream-bones className={cn("flex min-w-0 flex-col gap-[var(--ds-section)]", s.still, className)}>
+      <SlowState className="rounded-none border-0 bg-transparent px-0 py-0" />
+      {children}
     </div>
   );
 }

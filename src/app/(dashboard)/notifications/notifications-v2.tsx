@@ -1,8 +1,10 @@
+import type * as React from "react";
 import Link from "next/link";
 import { MemeArt } from "@/components/reactions/graphics";
 import { PageFrame, BackLink, EmptyLine, quietButton } from "@/components/ds";
 import { cn } from "@/lib/utils";
 import { FormPendingButton } from "@/components/ds/save";
+import { Rows, StreamBones } from "@/components/ds/loading";
 
 export type NoteRow = {
   key: string;
@@ -30,19 +32,44 @@ function preview(body: string): string {
  */
 export function NotificationsV2({ rows, unread, markAll }: { rows: NoteRow[]; unread: number; markAll: () => Promise<void> }) {
   return (
-    <PageFrame
-      title="Notifications"
-      lead={unread > 0 ? `${unread} unread` : undefined}
-      actions={
-        unread > 0 ? (
-          <form action={markAll}>
-            <FormPendingButton className={quietButton} pendingLabel="Marking all read">
-              Mark all read
-            </FormPendingButton>
-          </form>
-        ) : undefined
-      }
-    >
+    <NotificationsV2Frame lead={unread > 0 ? `${unread} unread` : undefined} actions={unread > 0 ? <MarkAllForm markAll={markAll} /> : undefined}>
+      <NotificationsListV2 rows={rows} />
+    </NotificationsV2Frame>
+  );
+}
+
+/** The frame: the title (at once), the unread line and Mark all read (streamed in by the page). */
+export function NotificationsV2Frame({ lead, actions, children }: { lead?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <PageFrame title="Notifications" lead={lead} actions={actions}>
+      {children}
+    </PageFrame>
+  );
+}
+
+export function MarkAllForm({ markAll }: { markAll: () => Promise<void> }) {
+  return (
+    <form action={markAll}>
+      <FormPendingButton className={quietButton} pendingLabel="Marking all read">
+        Mark all read
+      </FormPendingButton>
+    </form>
+  );
+}
+
+/** The list while it streams: rows of the same height as a notification. */
+export function NotificationsV2Bones() {
+  return (
+    <StreamBones>
+      <Rows n={7} sub />
+    </StreamBones>
+  );
+}
+
+/** The list itself, newest first. */
+export function NotificationsListV2({ rows }: { rows: NoteRow[] }) {
+  return (
+    <>
       {rows.length === 0 ? (
         <EmptyLine art={<MemeArt sticker="sunlit-dog" size={72} />} title="Nothing new">Messages from the VIBHA team, badges and certificates you earn, and replies to your posts show here.</EmptyLine>
       ) : (
@@ -70,7 +97,7 @@ export function NotificationsV2({ rows, unread, markAll }: { rows: NoteRow[]; un
           ))}
         </ul>
       )}
-    </PageFrame>
+    </>
   );
 }
 
