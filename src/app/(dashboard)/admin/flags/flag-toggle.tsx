@@ -72,6 +72,30 @@ export function FlagToggle({
   /** Hiding takes a feature away from students: asked first, as in the app. */
   const [askHide, setAskHide] = React.useState(false);
 
+  async function handleChange(next: Status) {
+    if (busy || next === value) return;
+    const prev = value;
+    haptic("tap");
+    setValue(next);
+    setError(false);
+    setBusy(true);
+    try {
+      const res = await fetch("/api/admin/flags", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: flagKey, status: next }),
+      });
+      if (!res.ok) throw new Error(`flag save failed: ${res.status}`);
+      haptic("success");
+    } catch {
+      setValue(prev);
+      setError(true);
+      haptic("warning");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function pick(next: Status) {
     if (busy || next === value) return;
     if (next === "off") {
@@ -104,30 +128,6 @@ export function FlagToggle({
       </span>
     </div>
   ) : null;
-
-  async function handleChange(next: Status) {
-    if (busy || next === value) return;
-    const prev = value;
-    haptic("tap");
-    setValue(next);
-    setError(false);
-    setBusy(true);
-    try {
-      const res = await fetch("/api/admin/flags", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key: flagKey, status: next }),
-      });
-      if (!res.ok) throw new Error(`flag save failed: ${res.status}`);
-      haptic("success");
-    } catch {
-      setValue(prev);
-      setError(true);
-      haptic("warning");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   if (v2) {
     return (
