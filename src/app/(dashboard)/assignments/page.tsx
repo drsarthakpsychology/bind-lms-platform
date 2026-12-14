@@ -10,7 +10,7 @@ import { assignmentRows } from "@/lib/app-api/assignments";
 import { EmptyLine, PageFrame, Row, RowList, Section } from "@/components/ds";
 import { UiV2 } from "@/components/ds/v2";
 import { VIEW_MODE_COOKIE } from "../view-mode-constants";
-import { dueLine, GROUP_TITLES, groupTasks, PILL_LABELS, pillState } from "../courses/[courseId]/lessons/[lessonId]/task-words";
+import { dueLine, GROUP_TITLES, groupTasks, PILL_LABELS, pillState } from "@/lib/course/task-words";
 
 export const metadata = { title: "My tasks" };
 

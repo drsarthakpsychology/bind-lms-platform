@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueLine, groupTasks, indiaTime, marksLine, PILL_LABELS, pillState } from "./task-words";
+import { dueLine, groupTasks, indiaTime, marksLine, PILL_LABELS, pillState } from "@/lib/course/task-words";
 
 describe("task words", () => {
   it("due line in India time", () => {

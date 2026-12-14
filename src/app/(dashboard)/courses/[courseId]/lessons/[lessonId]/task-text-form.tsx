@@ -8,8 +8,8 @@ import { fieldClass, labelClass, primaryButton, textButton } from "@/components/
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import { submitTextAssignment } from "./actions";
-import { wouldBeLate } from "./task-words";
-import { OFFLINE, type SendHooks } from "./task-send";
+import { wouldBeLate } from "@/lib/course/task-words";
+import { OFFLINE, type SendHooks } from "@/lib/course/task-send";
 
 /** "Aim for 200 to 400 words", "At least 200 words", "Up to 400 words", or null. */
 export function limitLine(minWords: number | null, maxWords: number | null): string | null {

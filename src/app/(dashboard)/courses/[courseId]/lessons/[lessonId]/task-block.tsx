@@ -11,8 +11,8 @@ import { SubmissionForm } from "./submission-form";
 import { TaskLinkForm } from "./task-link-form";
 import { TaskTextForm } from "./task-text-form";
 import { TaskQuizForm } from "./task-quiz-form";
-import { savedStamp, type Optimistic, type SendHooks } from "./task-send";
-import { dueLine, marksLine, PILL_LABELS, PILL_TONE, pillState, type PillState, type PillTone } from "./task-words";
+import { savedStamp, type Optimistic, type SendHooks } from "@/lib/course/task-send";
+import { dueLine, marksLine, PILL_LABELS, PILL_TONE, pillState, type PillState, type PillTone } from "@/lib/course/task-words";
 
 /** What the block needs: the task as the engine reads it for one student (no quiz key in it). */
 export type StudentTask = Pick<

@@ -8,8 +8,8 @@ import { fieldClass, labelClass, primaryButton, quietButton, textButton } from "
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import { submitLinkAssignment } from "./actions";
-import { wouldBeLate } from "./task-words";
-import { OFFLINE, type SendHooks } from "./task-send";
+import { wouldBeLate } from "@/lib/course/task-words";
+import { OFFLINE, type SendHooks } from "@/lib/course/task-send";
 
 /** The link as a short line to read: host and path, no https. */
 export function shortLink(url: string): string {

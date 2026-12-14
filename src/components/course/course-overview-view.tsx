@@ -3,7 +3,7 @@ import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Clock, FileText, Lock,
 
 import type { WeekStatus } from "@/lib/course/status";
 import type { TaskState } from "@/lib/course/task";
-import { PILL_LABELS, pillState } from "@/app/(dashboard)/courses/[courseId]/lessons/[lessonId]/task-words";
+import { PILL_LABELS, pillState } from "@/lib/course/task-words";
 import { Badge } from "@/components/ui/badge";
 import { LessonThumb, type LessonState } from "@/components/course/lesson-thumb";
 import { cn } from "@/lib/utils";

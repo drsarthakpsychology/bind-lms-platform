@@ -8,8 +8,8 @@ import { primaryButton, quietButton } from "@/components/ds/parts";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import { submitQuizAssignment } from "./actions";
-import { marksLine } from "./task-words";
-import { OFFLINE, type SendHooks } from "./task-send";
+import { marksLine } from "@/lib/course/task-words";
+import { OFFLINE, type SendHooks } from "@/lib/course/task-send";
 
 export type QuizResult = { right: number; total: number; marks: number | null };
 

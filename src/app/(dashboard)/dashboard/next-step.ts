@@ -13,7 +13,7 @@
  *  8. Lectures (nothing else is open yet).
  */
 
-import { indiaTime } from "@/app/(dashboard)/courses/[courseId]/lessons/[lessonId]/task-words";
+import { indiaTime } from "@/lib/course/task-words";
 
 export type ContinueKind = "retest" | "lecture" | "assignment" | "study" | "weak" | "daily" | "lectures";
 
