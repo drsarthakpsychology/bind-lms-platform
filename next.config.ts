@@ -40,7 +40,9 @@ const nextConfig: NextConfig = {
     // instead of dropping the student onto the browser's "no internet" page.
     // Server Actions wait the same way. The save note (components/save)
     // reads the same signal and says the student is offline.
-    useOffline: true,
+    // Off until it is tried on a preview build: with it on, every Server Action
+    // waits silently while offline instead of failing with its message.
+    useOffline: false,
   },
   async redirects() {
     return [

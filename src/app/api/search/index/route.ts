@@ -35,5 +35,5 @@ export async function GET() {
   const scope = profile.role === "admin" && viewingAsStudent ? "full" : profile.scope;
 
   const entries = await searchIndexEntries({ isAdmin, flags, blocked, scope });
-  return NextResponse.json({ entries }, { headers: { "cache-control": "private, max-age=120", vary: "Cookie" } });
+  return NextResponse.json({ entries }, { headers: { "cache-control": "private, no-store", vary: "Cookie" } });
 }
