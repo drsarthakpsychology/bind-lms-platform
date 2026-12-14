@@ -1,21 +1,29 @@
-/* Loading skeletons (loading.tsx). Calm: the shapes fade in once, a beat
-   after the tap so a fast page never flashes them, and the lime stroke under
-   the title draws once. Nothing loops. With reduced motion, everything is
-   simply there. */
+/* Loading skeletons (loading.tsx). Calm: the shapes fade in once
+   (--ds-skel-in), a beat after the tap (--ds-skel-wait) so a fast page never
+   flashes them, and the lime stroke under the title draws once, slowly
+   (--ds-calm). Nothing loops. With reduced motion, everything is simply
+   there. Tokens: globals.css, "SIGNATURE MOMENTS". */
 
 .bone {
-  display: block;
-  border-radius: 0.375rem;
   background: var(--ds-hairline);
   opacity: 0;
-  animation: in 320ms var(--ds-ease-out) 140ms forwards;
+  animation: in var(--ds-skel-in) var(--ds-ease-out) var(--ds-skel-wait) forwards;
 }
-.bone.round {
-  border-radius: 999px;
+/* Display and corners sit in Tailwind's components layer, so a class on a
+   Bone wins over these defaults: rounded-* (a pill, a field's 12px corner),
+   hidden md:block (a table column that only shows on wide screens). */
+@layer components {
+  .bone {
+    display: block;
+    border-radius: 0.375rem;
+  }
+  .bone.round {
+    border-radius: 999px;
+  }
 }
 .soft {
   opacity: 0;
-  animation: inSoft 320ms var(--ds-ease-out) 140ms forwards;
+  animation: inSoft var(--ds-skel-in) var(--ds-ease-out) var(--ds-skel-wait) forwards;
 }
 
 /* The brand stroke under the page title (the same place and size as ds-stroke). */
@@ -28,7 +36,7 @@
   background: var(--primary);
   transform: scaleX(0);
   transform-origin: left center;
-  animation: draw 700ms var(--ds-ease-out) 220ms forwards;
+  animation: draw var(--ds-calm) var(--ds-ease-calm) 220ms forwards;
 }
 
 /* The lecture video's place: ink, as the player is. */
@@ -36,7 +44,7 @@
   background: #000;
   aspect-ratio: 16 / 9;
   opacity: 0;
-  animation: in 320ms var(--ds-ease-out) 80ms forwards;
+  animation: in var(--ds-skel-in) var(--ds-ease-out) 80ms forwards;
 }
 @media (max-width: 639px) {
   .screen {
@@ -53,10 +61,14 @@
 /* A soft panel behind a group of shapes (Home's Continue card): fades in with them. */
 .panel {
   opacity: 0;
-  animation: in 320ms var(--ds-ease-out) 140ms forwards;
+  animation: in var(--ds-skel-in) var(--ds-ease-out) var(--ds-skel-wait) forwards;
 }
 
 /* The second moment of a load: the same shapes are already on screen, so they are simply there. */
+.still .stroke {
+  animation: none;
+  transform: none;
+}
 .still .bone,
 .still .panel {
   animation: none;

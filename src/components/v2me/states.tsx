@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { RotateCcw, Search } from "lucide-react";
-import { SlowState } from "@/components/design-system/slow-state";
+import { ListLoading, StatsLoading } from "@/components/ds/loading";
 import { cn } from "@/lib/utils";
 import { primaryButton, quietButton, SkeletonMotion, HAS_VIEW_TRANSITION, PageMotion } from "@/components/ds";
 
@@ -13,36 +13,14 @@ import { primaryButton, quietButton, SkeletonMotion, HAS_VIEW_TRANSITION, PageMo
  * page's own title would be, one action in lime and one quiet way out.
  */
 
-const bar = "animate-pulse rounded-full bg-[var(--ds-hairline)] motion-reduce:animate-none";
-
-/** A page while it loads: a title line, then rows with hairlines (the shape of most v2 screens). */
+/**
+ * A page while it loads: a title line, then rows with hairlines (the shape of
+ * most v2 screens). The shared ListLoading (or StatsLoading with `numbers`)
+ * from the loading kit: still shapes that fade in once, no pulse. Prefer the
+ * route's own shape (components/ds/loading.tsx); this is the fallback.
+ */
 export function LoadingV2({ rows = 5, numbers = false }: { rows?: number; numbers?: boolean }) {
-  // Fades in only after 120ms (a fast load never flashes it), and fades out as the page rises in.
-  return (
-    <SkeletonMotion>
-    <div aria-busy="true" className="ds-skel mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-[var(--ds-section)] px-1 sm:px-0">
-      <SlowState className="rounded-none border-0 bg-transparent px-0 py-0" />
-      <div className={cn(bar, "h-8 w-48 max-w-full rounded-lg")} />
-      {numbers ? (
-        <div className="flex gap-10">
-          <div className={cn(bar, "h-12 w-20 rounded-lg")} />
-          <div className={cn(bar, "h-12 w-20 rounded-lg")} />
-        </div>
-      ) : null}
-      <div className="flex flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
-        {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="flex min-h-14 items-center gap-4 py-3">
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <div className={cn(bar, "h-4")} style={{ width: `${[62, 48, 70, 40, 56, 66][i % 6]}%` }} />
-              <div className={cn(bar, "h-3 opacity-70")} style={{ width: `${[34, 28, 40, 22, 30, 36][i % 6]}%` }} />
-            </div>
-            <div className={cn(bar, "h-4 w-10 shrink-0")} />
-          </div>
-        ))}
-      </div>
-    </div>
-    </SkeletonMotion>
-  );
+  return <SkeletonMotion>{numbers ? <StatsLoading numbers={2} rows={rows} /> : <ListLoading rows={rows} sub />}</SkeletonMotion>;
 }
 
 function StateFrame({ title, children, actions, note, heading = "h1", alert = false }: { title: string; children: React.ReactNode; actions: React.ReactNode; note?: React.ReactNode; heading?: "h1" | "h2"; /** Read out at once (an error that replaced the page). */ alert?: boolean }) {

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render, screen, fireEvent } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Card, Hero, PageFrame, Row, RowList, Section, Stat, Tint } from "./index";
 import { SheetRow } from "./sheet";
 import { CountUp, MOMENT, Moment, momentStyle, PageMotion, SuccessMark } from "./motion";
-import { StatItem } from "./parts";
+import { ProgressLine, StatItem } from "./parts";
+import { PendingRing, SAVE_FAILED, SaveButton, SaveError, SavedMark, useSaveState } from "./save";
 
 describe("ds parts", () => {
   it("PageFrame gives the screen its one H1", () => {
@@ -137,5 +138,94 @@ describe("ds parts", () => {
   it("momentStyle keeps a group small and sets nothing it was not given", () => {
     expect(momentStyle()).toEqual({});
     expect(momentStyle({ i: 40 })).toEqual({ "--ds-i": 8 });
+  });
+});
+
+describe("save feedback", () => {
+  afterEach(() => vi.useRealTimers());
+
+  function Harness({ save }: { save: () => Promise<unknown> }) {
+    const st = useSaveState();
+    return (
+      <div>
+        <SaveButton status={st.status} onClick={() => void st.run(save)}>
+          Send request
+        </SaveButton>
+        <SaveError message={st.error} />
+      </div>
+    );
+  }
+
+  it("answers on the tap, shows the ring only after 400ms, then Saved for 1.6s, then the label again", async () => {
+    vi.useFakeTimers();
+    let done!: (v: unknown) => void;
+    const save = vi.fn(() => new Promise((r) => (done = r)));
+    render(<Harness save={save} />);
+    const button = screen.getByRole("button");
+    fireEvent.click(button);
+    expect(button).toHaveAttribute("data-save-status", "pending");
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button.querySelector("[data-pending-ring]")).toBeNull();
+    act(() => vi.advanceTimersByTime(400));
+    expect(button).toHaveAttribute("data-save-status", "slow");
+    expect(button.querySelector("[data-pending-ring]")).not.toBeNull();
+    // A second tap while it waits is answered but not sent twice.
+    fireEvent.click(button);
+    expect(save).toHaveBeenCalledTimes(1);
+    await act(async () => done({ ok: true }));
+    expect(button).toHaveAttribute("data-save-status", "saved");
+    expect(screen.getByRole("status")).toHaveTextContent("Saved");
+    act(() => vi.advanceTimersByTime(1600));
+    expect(button).toHaveAttribute("data-save-status", "idle");
+  });
+
+  it("the label and Saved share one cell, so the width never changes", () => {
+    render(<SaveButton status="idle">Save</SaveButton>);
+    const cells = screen.getByRole("button").querySelectorAll(".col-start-1.row-start-1");
+    expect(cells).toHaveLength(2);
+    expect(cells[1]).toHaveTextContent("Saved");
+    expect(cells[1].className).toContain("invisible");
+  });
+
+  it.each([
+    ["a server answer with an error", async () => ({ error: "You have used all your leave days" }), "You have used all your leave days"],
+    ["ok: false", async () => ({ ok: false }), SAVE_FAILED],
+    ["a thrown error", async () => Promise.reject(new Error("offline")), SAVE_FAILED],
+  ])("a failure (%s) goes back to the label and says why in words", async (_n, save, words) => {
+    render(<Harness save={save} />);
+    await act(async () => fireEvent.click(screen.getByRole("button")));
+    expect(screen.getByRole("button")).toHaveAttribute("data-save-status", "error");
+    expect(screen.getByRole("alert")).toHaveTextContent(words);
+    expect(screen.getByRole("button")).toHaveTextContent("Send request");
+  });
+
+  it("SavedMark is the tick and the word; PendingRing is decoration that waits before it shows", () => {
+    render(<SavedMark />);
+    expect(screen.getByRole("status")).toHaveTextContent("Saved");
+    const { container } = render(<PendingRing delayMs={600} />);
+    const ring = container.querySelector("[data-pending-ring]") as HTMLElement;
+    expect(ring).toHaveAttribute("aria-hidden", "true");
+    expect(ring.className).toContain("ds-pending-ring");
+    expect(ring.style.getPropertyValue("--ds-ring-wait")).toBe("600ms");
+  });
+});
+
+describe("ProgressLine", () => {
+  it("fills with scaleX, never width, in every size and tone", () => {
+    const { container } = render(
+      <>
+        <ProgressLine pct={40} label="Done" />
+        <ProgressLine pct={40} label="Time used" size="lg" tone="brand" framed kind="meter" value={4} max={10} valueText="4 of 10 minutes" />
+        <ProgressLine pct={40} />
+      </>,
+    );
+    const bars = container.querySelectorAll("[data-progress-line]");
+    for (const b of bars) expect((b.firstElementChild as HTMLElement).style.transform).toBe("scaleX(0.4)");
+    expect(container.innerHTML).not.toMatch(/width:/);
+    const meter = screen.getByRole("meter");
+    expect(meter).toHaveAttribute("aria-valuenow", "4");
+    expect(meter).toHaveAttribute("aria-valuemax", "10");
+    expect(meter.className).toMatch(/border-2/);
+    expect(bars[2]).toHaveAttribute("aria-hidden", "true");
   });
 });
