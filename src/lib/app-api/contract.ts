@@ -2200,12 +2200,14 @@ export type ClinicRoundPreview = {
   days: { date: string; weekday: number; batch: ClinicBatch; seats: number; used: number; teams: string[]; guests: string[] }[];
   stats: ClinicPlanStats | null;
   room: Record<ClinicBatch, { need: number; have: number }> | null;
-  /** Hard problems (Publish refuses while any is listed). */
-  problems: { code: string; userId?: string; date?: string; text: string }[];
+  /** Problems with the draft. `hard` ones make Publish refuse; the others are warnings to show. */
+  problems: { code: string; hard?: boolean; userId?: string; date?: string; text: string }[];
   /** Plain lines: what changed since the preview was made. */
   stale: string[];
   /** OPD dates with no session in the timetable yet. */
   noSession: string[];
+  /** Lead changes made by hand in this draft. "Shuffle teams again" does not keep them: say so in its confirm when above 0. */
+  handLeads?: number;
   /** Published only: cohort students with no team. */
   notInSchedule?: { userId: string; name: string | null }[];
 };

@@ -98,6 +98,8 @@ export type RoundParams = {
   casesPerVisit?: number;
   holidays?: string[];
   keepTeams?: boolean;
+  /** Lead changes by hand in the draft (not scheduler input). */
+  handLeads?: number;
 };
 
 export const ROUNDS_NOT_READY = "OPD preferences are not switched on yet. They start once the OPD preferences database update is run.";
@@ -373,9 +375,11 @@ export async function todayRoundFields(db: Db, cohortId: string, userId: string,
 }
 
 /** Optional fields for GET /clinic/opd: the round line, and each day's team. */
-export async function opdRoundFields(db: Db, cohortId: string, userId: string, b: Bundle, visits: readonly ClinicVisit[], now: number): Promise<{ round: ClinicMyOpdRoundFields["round"]; visits: (ClinicVisit & ClinicVisitRoundFields)[] }> {
+export async function opdRoundFields(db: Db, cohortId: string, userId: string, b: Bundle, visits: readonly ClinicVisit[], now: number): Promise<{ round: ClinicMyOpdRoundFields["round"] | undefined; visits: (ClinicVisit & ClinicVisitRoundFields)[] }> {
   const rounds = await loadRounds(db, cohortId).catch(() => null);
-  const cur = rounds ? currentRound(rounds) : null;
+  // Before the database step the answer keeps its old shape (no `round`).
+  if (!rounds) return { round: undefined, visits: [...visits] };
+  const cur = currentRound(rounds);
   if (!cur) return { round: null, visits: [...visits] };
   const filled = must(await db.from("clinic_opd_round_prefs").select("user_id").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as { user_id: string } | null);
   const round = { status: studentStatus(cur, now), filled: Boolean(filled), closesAt: new Date(Date.parse(cur.prefs_close_at)).toISOString() };
@@ -752,7 +756,7 @@ function refuseMake(res: Extract<ReturnType<typeof makeSchedule>, { ok: false }>
     case "no_students":
       throw new ApiFail("conflict", "There are no students in this cohort yet.");
     case "no_days":
-      throw new ApiFail("conflict", "There are no OPD dates between these dates. Check the OPD days of the week and the dates.");
+      throw new ApiFail("conflict", `There are no ${res.batch ? `${res.batch} ` : ""}OPD dates between these dates. Check the OPD days of the week and the dates.`);
     case "bad_lead":
       throw new ApiFail("conflict", "A lead you picked is not a student of this cohort any more. Pick the leads again.");
     default: {
@@ -778,6 +782,8 @@ export async function makeRound(db: Db, id: string, body: ClinicRoundMakeBody, a
   };
   // First schedule for a cohort: new random teams; from the second period on: keep the same teams.
   if (params.keepTeams === undefined) params.keepTeams = hadPublished;
+  // A new shuffle loses lead changes made by hand (the confirm said so).
+  if (body.reroll || seedOf(r) === null) delete params.handLeads;
   if (params.startDate && params.endDate && params.endDate < params.startDate) throw new ApiFail("bad_request", "The end date must be on or after the start date.", { fields: ["endDate"] });
   const fresh = Boolean(body.reroll) || seedOf(r) === null;
   const seed = fresh ? newSeed() : seedOf(r)!;
@@ -799,22 +805,17 @@ export async function makeRound(db: Db, id: string, body: ClinicRoundMakeBody, a
   return previewFrom(db, { ...ctx, round: rows[0] });
 }
 
-const PROBLEM_WORDS: [RegExp, (p: PlanProblem, name: string, day: string) => string][] = [
-  [/away|leave|unavail/i, (_p, n, d) => `${n} is placed on ${d}, a date they cannot come.`],
-  [/seat|over|full/i, (_p, _n, d) => `Too many people on ${d}.`],
-  [/lead/i, (_p, n) => (n ? `${n} is a lead but not in their own team, or a team has no lead.` : "A team has no lead. Pick a new lead.")],
-  [/join/i, (_p, n, d) => `${n} is placed on ${d}, before they joined.`],
-  [/double|twice|same/i, (_p, n, d) => `${n} has two visits on ${d}.`],
-  [/size|uneven/i, () => "Team sizes are not even. Make the schedule again or move a student."],
-  [/batch|time/i, (_p, n) => `${n} is in a team of the other time of day.`],
-  [/fixed|logged/i, (_p, n, d) => `${n} has a logged day on ${d} that moved.`],
-];
-function problemText(p: PlanProblem, names: Map<string, string | null>): string {
-  const n = p.userId ? names.get(p.userId) ?? "A student" : "";
-  const d = p.date ? fmtDay(p.date) : "a date";
-  for (const [re, fn] of PROBLEM_WORDS) if (re.test(p.code)) return fn(p, n, d);
-  return "This schedule breaks a rule. Make it again.";
+/** The scheduler's line, with dates in words ("Tue 22 Dec"). */
+function problemText(p: PlanProblem): string {
+  return p.text.replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (d) => fmtDay(d));
 }
+
+const NOT_POSSIBLE: Record<string, string> = {
+  move: "That move is not possible. A lead cannot be moved; pick a new lead for the team first.",
+  lead: "That student cannot be the lead of this team.",
+  swapLead: "Those two leads cannot swap.",
+  visit: "That visit cannot move there. The date has no free seat, or the student cannot come then.",
+};
 
 /** What changed since the preview was made, as short plain items. */
 function staleOf(ctx: MakeCtx, plan: RoundPlan): string[] {
@@ -871,10 +872,8 @@ async function previewFrom(db: Db, ctx: MakeCtx): Promise<ClinicRoundPreview> {
     sizes[t.batch].count++;
     sizes[t.batch].size = Math.max(sizes[t.batch].size, t.members.length);
   }
-  const problems = r.status === "published" ? [] : checkPlan(plan, ctx.input).map((p) => ({ code: p.code, ...(p.userId ? { userId: p.userId } : {}), ...(p.date ? { date: p.date } : {}), text: problemText(p, names) }));
-  // A lead who left blocks Publish until a new lead is picked.
-  const present = new Set(ctx.input.students.map((s) => s.userId));
-  for (const t of plan.teams) if (t.leadId && !present.has(t.leadId) && r.status !== "published") problems.push({ code: "lead_left", userId: t.leadId, text: `The lead of ${t.name} left. Pick a new lead.` });
+  // Hard problems block Publish; the others are warnings.
+  const problems = r.status === "published" ? [] : checkPlan(plan, ctx.input).map((p) => ({ code: p.code, hard: p.hard, ...(p.userId ? { userId: p.userId } : {}), ...(p.date ? { date: p.date } : {}), text: problemText(p) }));
   const out: ClinicRoundPreview = {
     ...base,
     made: true,
@@ -902,6 +901,7 @@ async function previewFrom(db: Db, ctx: MakeCtx): Promise<ClinicRoundPreview> {
     problems,
     stale: r.status === "published" ? [] : staleOf(ctx, plan),
     noSession: await noSessionDates(ctx, plan),
+    handLeads: r.params?.handLeads ?? 0,
   };
   if (r.status === "published") {
     const placed = new Set(ctx.live.members.map((m) => m.user_id));
@@ -948,9 +948,12 @@ export async function editPreview(db: Db, id: string, edit: ClinicRoundPreviewEd
   const ctx = await ctxFor(db, r, now);
   planEditOf(r.plan, edit, (u, d) => makeupOptions(r.plan!, ctx.input, u, d));
   const plan = applyEdit(r.plan, ctx.input, edit);
+  if (plan === r.plan) throw new ApiFail("conflict", NOT_POSSIBLE[edit.action] ?? "That change is not possible.");
+  // Lead changes by hand are not kept by "Shuffle teams again": counted so the confirm can say so.
+  const params = edit.action === "lead" || edit.action === "swapLead" ? { ...(r.params ?? {}), handLeads: (r.params?.handLeads ?? 0) + 1 } : r.params ?? {};
   const locks = { ...(r.locks ?? {}) };
   if (edit.action === "move") locks[edit.userId] = edit.toTeamKey;
-  const done = await claim(db, r, { plan, locks, edits: (r.edits ?? 0) + 1, made_by: actor }, now);
+  const done = await claim(db, r, { plan, locks, params, edits: (r.edits ?? 0) + 1, made_by: actor }, now);
   return previewFrom(db, { ...ctx, round: done });
 }
 
@@ -1020,12 +1023,10 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
   const plan = r.plan!;
   const ctx = await ctxFor(db, r, now);
   const names = new Map(ctx.names);
-  const hard = checkPlan(plan, ctx.input);
-  const present = new Set(ctx.input.students.map((s) => s.userId));
-  const leadLeft = plan.teams.filter((t) => t.leadId && !present.has(t.leadId));
-  if (hard.length || leadLeft.length) {
+  const hard = checkPlan(plan, ctx.input).filter((p) => p.hard);
+  if (hard.length) {
     must(await db.from("clinic_opd_rounds").update({ status: "draft", updated_at: iso(now) }).eq("id", r.id).eq("status", "publishing"), null);
-    const lines = [...hard.map((p) => problemText(p, names)), ...leadLeft.map((t) => `The lead of ${t.name} left. Pick a new lead.`)];
+    const lines = hard.map(problemText);
     throw new ApiFail("conflict", `Fix these first: ${lines.slice(0, 3).join(" ")}`, { problems: lines });
   }
   const cohortId = r.cohort_id;
@@ -1203,7 +1204,12 @@ export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, ac
     if (oldTeam?.id === target.id) return previewOf(db, id, now);
     const key = keyOfTeam(target.id);
     if (!key) throw new ApiFail("conflict", "That team is not in this schedule.");
-    next = edit.action === "move" && plan.people.some((p) => p.userId === edit.userId) ? applyEdit(plan, ctx.input, { action: "move", userId: edit.userId, toTeamKey: key }) : addToPlan(plan, ctx.input, edit.userId, key, ctx.window.from);
+    if (edit.action === "move" && plan.people.some((p) => p.userId === edit.userId)) {
+      // A lead who moves stops leading the old team (the scheduler moves only non-leads).
+      const base = { ...plan, teams: plan.teams.map((t) => (t.leadId === edit.userId ? { ...t, leadId: null } : t)) };
+      next = applyEdit(base, ctx.input, { action: "move", userId: edit.userId, toTeamKey: key });
+      if (next === base) throw new ApiFail("conflict", "That move is not possible right now. Reload and try again.");
+    } else next = addToPlan(plan, ctx.input, edit.userId, key, ctx.window.from);
     if (oldTeam?.lead_id === edit.userId) {
       must(await db.from("clinic_teams").update({ lead_id: null }).eq("id", oldTeam.id), null);
       next = { ...next, teams: next.teams.map((t) => (t.leadId === edit.userId && t.key !== key ? { ...t, leadId: null } : t)) };
@@ -1222,6 +1228,7 @@ export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, ac
     if (logged) throw new ApiFail("conflict", "Cases are already logged for that day, so it stays.");
     if (!makeupOptions(plan, ctx.input, edit.userId, edit.fromDate).some((o) => o.date === edit.toDate)) throw new ApiFail("bad_request", "That date has no free seat. Pick another.", { fields: ["toDate"] });
     next = applyEdit(plan, ctx.input, { action: "visit", userId: edit.userId, fromDate: edit.fromDate, toDate: edit.toDate });
+    if (next === plan) throw new ApiFail("conflict", NOT_POSSIBLE.visit!);
   }
   const users = new Set(touched);
   const res = await writeDays(db, ctx, next, users, rowByKey, actor, now);
