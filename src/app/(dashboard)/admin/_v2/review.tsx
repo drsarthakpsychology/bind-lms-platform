@@ -2,7 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
-import { AdminPage, Block, Empty, Notice, RowLink, Rows, Status, Tag, ViewTabs, control, btn, nameLink, table, type Tone } from "./kit";
+import { AdminPage, Block, Empty, Figures, Notice, RowLink, Rows, Status, Tag, ViewTabs, control, btn, link, nameLink, table, type Tone } from "./kit";
 
 /* ---------------------------------------------------------------- */
 /* Needs a look (triage)                                             */
@@ -70,40 +70,66 @@ export function TriageV2({ needs, autoReleased, weakQuizItems }: { needs: Triage
 /* Submissions                                                       */
 /* ---------------------------------------------------------------- */
 
-/** Submissions (v2). One filter bar (status tabs, course, assignment); each row opens in place to grade. */
+/** Submissions (v2). One filter bar (status tabs, name, course, assignment); each row opens in place to review. */
 export function SubmissionsV2({
   pending,
   status,
   course,
   assignment,
+  q = "",
   courses,
   assignments,
   count,
+  top,
+  pager,
   children,
 }: {
   pending: number;
   status: string;
   course: string;
   assignment: string;
+  q?: string;
   courses: { id: string; title: string }[];
   assignments: { id: string; title: string }[];
   count: number;
+  /** Above the list (the course task strip when a course is chosen). */
+  top?: React.ReactNode;
+  pager?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const known = ["pending", "redo", "accepted", "rejected", "graded"];
+  const cur = known.includes(status) ? status : "all";
+  const keep = (s: string) => {
+    const p = new URLSearchParams();
+    if (s !== "all") p.set("status", s);
+    if (course) p.set("course", course);
+    if (assignment) p.set("assignment", assignment);
+    if (q) p.set("q", q);
+    const qs = p.toString();
+    return qs ? `/admin/submissions?${qs}` : "/admin/submissions";
+  };
   return (
-    <AdminPage title="Submissions" lead={pending ? `${pending} waiting for a grade` : "Nothing is waiting for a grade."}>
+    <AdminPage title="Submissions" lead={pending ? `${pending} waiting for a check` : "Nothing is waiting for a check."}>
+      {top}
       <div className="flex min-w-0 flex-col gap-3">
         <ViewTabs
           label="Status"
-          current={status === "pending" || status === "graded" ? status : "all"}
+          current={cur}
           tabs={[
-            { id: "all", label: "All", href: "/admin/submissions" },
-            { id: "pending", label: "Pending", href: "/admin/submissions?status=pending", count: pending },
-            { id: "graded", label: "Graded", href: "/admin/submissions?status=graded" },
+            { id: "all", label: "All", href: keep("all") },
+            { id: "pending", label: "To check", href: keep("pending"), count: pending },
+            { id: "redo", label: "Do it again", href: keep("redo") },
+            { id: "accepted", label: "Accepted", href: keep("accepted") },
+            { id: "rejected", label: "Not accepted", href: keep("rejected") },
+            { id: "graded", label: "Graded", href: keep("graded") },
           ]}
         />
         <form action="/admin/submissions" method="get" className="flex min-w-0 flex-wrap items-center gap-2">
-          {status === "pending" || status === "graded" ? <input type="hidden" name="status" value={status} /> : null}
+          {cur !== "all" ? <input type="hidden" name="status" value={cur} /> : null}
+          <label className="min-w-0 flex-1 basis-48 sm:flex-none">
+            <span className="sr-only">Student name or email</span>
+            <input type="search" name="q" defaultValue={q} placeholder="Student name or email" className={cn(control, "w-full sm:w-56")} />
+          </label>
           <label className="min-w-0 flex-1 basis-48 sm:flex-none">
             <span className="sr-only">Course</span>
             <select name="course" defaultValue={course} className={cn(control, "w-full sm:max-w-64")}>
@@ -134,9 +160,198 @@ export function SubmissionsV2({
             <span />
           </div>
           <div className="flex min-w-0 flex-col border-t border-[var(--ds-hairline)] md:border-t-0">{children}</div>
+          {pager}
         </div>
       ) : <Empty>{pending === 0 ? "No submissions match. You are all caught up." : "No submissions match. Try a different filter."}</Empty>}
     </AdminPage>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Lecture tasks                                                     */
+/* ---------------------------------------------------------------- */
+
+export type TaskStatsV2 = {
+  roster: number;
+  sent: number;
+  toCheck: number;
+  accepted: number;
+  redo: number;
+  rejected: number;
+  notSent: number;
+  onTime: number;
+  late: number;
+  averageMarks: number | null;
+};
+
+/** The statistics strip of a lecture's or a course's task. Numbers in one quiet line, no boxes. */
+export function TaskStatsStrip({ stats, maxMarks, rosterLabel = "on the roster", className }: { stats: TaskStatsV2; maxMarks?: number | null; rosterLabel?: string; className?: string }) {
+  const items: { value: React.ReactNode; label: React.ReactNode }[] = [
+    { value: stats.roster, label: rosterLabel },
+    { value: stats.sent, label: "sent" },
+    { value: stats.toCheck, label: "to check" },
+    { value: stats.accepted, label: "accepted" },
+    { value: stats.redo, label: "do it again" },
+    { value: stats.rejected, label: "not accepted" },
+    { value: stats.notSent, label: "not sent" },
+    { value: `${stats.onTime} / ${stats.late}`, label: "on time / late" },
+  ];
+  if (maxMarks !== undefined && maxMarks !== null) items.push({ value: stats.averageMarks === null ? "-" : `${stats.averageMarks} / ${maxMarks}`, label: "average marks" });
+  else if (maxMarks === undefined && stats.averageMarks !== null) items.push({ value: stats.averageMarks, label: "average marks" });
+  return (
+    <section aria-label="Task numbers" className={className}>
+      <Figures items={items} />
+    </section>
+  );
+}
+
+/** One page of a long list: Previous, "Page n of m", Next (links, so each page has an address). */
+export function Pager({ page, pages, total, href }: { page: number; pages: number; total: number; href: (page: number) => string }) {
+  if (pages <= 1) return null;
+  return (
+    <nav aria-label="Pages" className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-3 type-small text-muted-foreground">
+      <span className="type-num">
+        Page {page} of {pages} · {total} in all
+      </span>
+      <span className="flex gap-2">
+        {page > 1 ? <Link href={href(page - 1)} className={btn.quiet}>Previous</Link> : <span className={cn(btn.quiet, "pointer-events-none opacity-45")} aria-disabled>Previous</span>}
+        {page < pages ? <Link href={href(page + 1)} className={btn.quiet}>Next</Link> : <span className={cn(btn.quiet, "pointer-events-none opacity-45")} aria-disabled>Next</span>}
+      </span>
+    </nav>
+  );
+}
+
+/**
+ * One lecture's task review (v2): the header facts, the statistics strip,
+ * the tabs, the filters (name, cohort) and the list (a client part passed in).
+ */
+export function LectureReviewV2({
+  lessonId,
+  title,
+  courseTitle,
+  courseHref,
+  facts,
+  hasTask,
+  notReady,
+  stats,
+  maxMarks,
+  tab,
+  tabs,
+  q,
+  cohort,
+  cohorts,
+  actions,
+  pager,
+  emptyText,
+  children,
+}: {
+  lessonId: string;
+  title: string;
+  courseTitle: string;
+  courseHref: string;
+  /** "LinkedIn post · Due 16 Dec, 6:00 pm · Must do". */
+  facts: string;
+  hasTask: boolean;
+  /** The database step is not pasted: Do it again and Not accepted wait for it. */
+  notReady: boolean;
+  stats: TaskStatsV2;
+  maxMarks: number | null;
+  tab: string;
+  tabs: { id: string; label: string; href: string; count?: number | null }[];
+  q: string;
+  cohort: string;
+  cohorts: string[];
+  actions?: React.ReactNode;
+  pager?: React.ReactNode;
+  emptyText: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <AdminPage title={title} lead={hasTask ? `${courseTitle} · ${facts}` : courseTitle} back={{ href: courseHref, label: courseTitle || "Submissions" }} actions={actions}>
+      {!hasTask ? (
+        <Empty>This lecture has no task. Switch one on from the lecture&apos;s edit form.</Empty>
+      ) : (
+        <>
+          {notReady ? <Notice>Do it again and Not accepted work once the database step 2026_12_13_lecture_tasks.sql is pasted. Accept works now.</Notice> : null}
+          <TaskStatsStrip stats={stats} maxMarks={maxMarks} />
+          <div className="flex min-w-0 flex-col gap-3">
+            <ViewTabs label="Task status" current={tab} tabs={tabs} />
+            <form action="/admin/submissions" method="get" className="flex min-w-0 flex-wrap items-center gap-2">
+              <input type="hidden" name="lesson" value={lessonId} />
+              <input type="hidden" name="tab" value={tab} />
+              <label className="min-w-0 flex-1 basis-48 sm:flex-none">
+                <span className="sr-only">Student name, email or roll number</span>
+                <input type="search" name="q" defaultValue={q} placeholder="Name, email or roll number" className={cn(control, "w-full sm:w-64")} />
+              </label>
+              {cohorts.length > 1 ? (
+                <label className="min-w-0 flex-1 basis-40 sm:flex-none">
+                  <span className="sr-only">Cohort</span>
+                  <select name="cohort" defaultValue={cohort} className={cn(control, "w-full sm:max-w-56")}>
+                    <option value="">All cohorts</option>
+                    {cohorts.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
+              <button type="submit" className={btn.quiet}>Filter</button>
+            </form>
+          </div>
+          {React.Children.count(children) ? (
+            <div className="flex min-w-0 flex-col">
+              {children}
+              {pager}
+            </div>
+          ) : (
+            <Empty>{emptyText}</Empty>
+          )}
+        </>
+      )}
+    </AdminPage>
+  );
+}
+
+/** The course's task strip with one row per lecture that has a task (shown when a course is chosen). */
+export function CourseTasksV2({ courseId, title, totals, lectures }: { courseId: string; title: string; totals: TaskStatsV2; lectures: { lessonId: string; title: string; kind: string; stats: TaskStatsV2; maxMarks: number | null }[] }) {
+  if (!lectures.length) return null;
+  return (
+    <Block title={`Lecture tasks in ${title}`} count={lectures.length} action={<a href={`/api/admin/submissions/csv?course=${courseId}`} className={link}>Download CSV</a>}>
+      <TaskStatsStrip stats={totals} rosterLabel="students" className="pb-2" />
+      <table className={cn(table.root, "hidden md:table")}>
+        <thead>
+          <tr>
+            <th scope="col" className={table.th}>Lecture</th>
+            <th scope="col" className={cn(table.th, "text-right")}>Sent</th>
+            <th scope="col" className={cn(table.th, "text-right")}>To check</th>
+            <th scope="col" className={cn(table.th, "text-right")}>Accepted</th>
+            <th scope="col" className={cn(table.th, "text-right")}>Not sent</th>
+            <th scope="col" className={cn(table.th, "text-right")}>Late</th>
+            <th scope="col" className={cn(table.th, "text-right")}>Average marks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lectures.map((l) => (
+            <tr key={l.lessonId} className={table.tr}>
+              <td className={table.td}>
+                <Link href={`/admin/submissions?lesson=${l.lessonId}`} className={nameLink}>{l.title}</Link>
+                <span className="block type-caption text-muted-foreground">{l.kind}</span>
+              </td>
+              <td className={cn(table.td, table.num)}>{l.stats.sent}</td>
+              <td className={cn(table.td, table.num)}>{l.stats.toCheck}</td>
+              <td className={cn(table.td, table.num)}>{l.stats.accepted}</td>
+              <td className={cn(table.td, table.num)}>{l.stats.notSent}</td>
+              <td className={cn(table.td, table.num)}>{l.stats.late}</td>
+              <td className={cn(table.td, table.num)}>{l.maxMarks !== null && l.stats.averageMarks !== null ? `${l.stats.averageMarks} / ${l.maxMarks}` : "-"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <Rows className="md:hidden">
+        {lectures.map((l) => (
+          <RowLink key={l.lessonId} href={`/admin/submissions?lesson=${l.lessonId}`} title={l.title} meta={`${l.stats.sent} sent · ${l.stats.toCheck} to check · ${l.stats.notSent} not sent`} />
+        ))}
+      </Rows>
+    </Block>
   );
 }
 
