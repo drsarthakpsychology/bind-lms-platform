@@ -10,8 +10,9 @@
  * The default: one round taking answers, and the signed-in student has not
  * answered. Tests move it to another state with `setRoundsMock`.
  *
- * Invite list and save once (round 13b): a round may have an invite list (then
- * only those students take part); a student's saved answer locks until the
+ * Invite list and save once (round 13b): a round in list mode shows the form
+ * only to invited students (an empty list then means nobody; "inviteAll" goes
+ * back to everyone); a student's saved answer locks until the
  * admin presses "Let them change it". `setRoundsMock(state, { lock: false })`
  * answers like a server from before this (no `invited`, `locked` or `invite`).
  * The today answer carries `prefDue` only when the round has a list or
@@ -42,6 +43,8 @@ type Round = {
   publishedAt: string | null;
   /** The invite list (user ids). Empty: everyone in the cohort. */
   invites: string[];
+  /** list: only the invited see the form (an empty list means nobody); everyone: the whole cohort. */
+  mode: "list" | "everyone";
   /** Saved answers the admin opened for one more save. */
   unlocked: string[];
 };
@@ -109,7 +112,7 @@ function openDates(st: S, r: Pick<Round, "startDate" | "endDate">): string[] {
 function fresh(c: TeamsCtx): S {
   const st: S = { rounds: [], changes: [], seq: 10, ready: true, weekdays: [1, 3, 5], caseTarget: 7, casesPerVisit: 2, seats: 7 };
   if (wanted === "none") return st;
-  const r: Round = { id: "rd1", status: "collecting", closesAt: new Date(Date.now() + 5 * 86400_000).toISOString(), startDate: addDays(c.today, 7), endDate: addDays(c.today, 48), maxUnavailable: 8, leadIds: [], prefs: {}, teams: null, seed: 7, edits: 0, madeAt: null, publishedAt: null, invites: [], unlocked: [] };
+  const r: Round = { id: "rd1", status: "collecting", closesAt: new Date(Date.now() + 5 * 86400_000).toISOString(), startDate: addDays(c.today, 7), endDate: addDays(c.today, 48), maxUnavailable: 8, leadIds: [], prefs: {}, teams: null, seed: 7, edits: 0, madeAt: null, publishedAt: null, invites: [], unlocked: [], mode: opts.invite ? "list" : "everyone" };
   if (opts.invite) r.invites = c.people.map((p) => p.id).filter((id) => (opts.invite === "me" ? true : id !== c.me)).slice(0, Math.max(2, c.people.length - 1));
   if (opts.invite === "me" && !r.invites.includes(c.me)) r.invites.push(c.me);
   // Everyone but the signed-in student has answered, from their earlier pick.
@@ -129,13 +132,13 @@ function fresh(c: TeamsCtx): S {
     for (const t of r.teams) t.teamId = `tm-${t.key}`;
   }
   if (wanted === "next") {
-    st.rounds.push({ id: "rd2", status: "collecting", closesAt: new Date(Date.now() + 5 * 86400_000).toISOString(), startDate: addDays(r.endDate, 1), endDate: addDays(r.endDate, 42), maxUnavailable: 8, leadIds: [...r.leadIds], prefs: {}, teams: null, seed: 9, edits: 0, madeAt: null, publishedAt: null, invites: [...r.invites], unlocked: [] });
+    st.rounds.push({ id: "rd2", status: "collecting", closesAt: new Date(Date.now() + 5 * 86400_000).toISOString(), startDate: addDays(r.endDate, 1), endDate: addDays(r.endDate, 42), maxUnavailable: 8, leadIds: [...r.leadIds], prefs: {}, teams: null, seed: 9, edits: 0, madeAt: null, publishedAt: null, invites: [...r.invites], unlocked: [], mode: r.mode });
   }
   return st;
 }
 
 /** On this round's list (everyone when the list is empty). */
-const listed = (r: Round, id: string) => !r.invites.length || r.invites.includes(id);
+const listed = (r: Round, id: string) => r.mode === "everyone" || r.invites.includes(id);
 /** The sample people's emails: their first name at example.com (Ananya is ananya@example.com, the signed-in student). */
 const emailOf = (p: { name: string | null }) => `${(p.name ?? "").split(" ")[0]!.toLowerCase()}@example.com`;
 const isLocked = (r: Round, id: string) => lockOn() && !!r.prefs[id] && !r.unlocked.includes(id);
@@ -238,7 +241,7 @@ function admin(st: S, c: TeamsCtx, extra: Partial<W.ClinicRoundAdmin> = {}): W.C
     defaults: { startDate: r?.startDate ?? null, endDate: r?.endDate ?? null, weekdays: st.weekdays, seatsPerSession: st.seats, caseTarget: st.caseTarget, casesPerVisit: st.casesPerVisit },
     liveTeams: pub?.teams?.length ?? 0,
     history: st.rounds.filter((x) => x.status === "published").map((x) => ({ id: x.id, startDate: x.startDate, endDate: x.endDate, publishedAt: x.publishedAt })),
-    ...(inviteOn() && st.ready ? { invite: { on: !!r?.invites.length, count: r?.invites.length ?? 0 } } : {}),
+    ...(inviteOn() && st.ready ? { invite: { on: r?.mode === "list", count: r?.mode === "list" ? r.invites.length : 0, mode: r?.mode ?? "everyone" } } : {}),
     ...extra,
   };
 }
@@ -252,7 +255,7 @@ export function roundToday(c: TeamsCtx): W.ClinicTodayRoundFields {
   const st = (s ??= fresh(c));
   if (!st.ready || !lockOn()) return {};
   const r = current(st);
-  if (!opts.today && !r?.invites.length) return {};
+  if (!opts.today && r?.mode !== "list") return {};
   return { prefDue: r && isOpen(r) && listed(r, c.me) ? { closesAt: r.closesAt, filled: !!r.prefs[c.me] } : null };
 }
 
@@ -328,6 +331,7 @@ function invite(r: Round, emails: string[], c: TeamsCtx): NonNullable<W.ClinicRo
       if (r.invites.includes(p.id)) out.already++;
       else {
         r.invites.push(p.id);
+        r.mode = "list";
         out.added++;
       }
     } else if ((c.others ?? []).some((x) => emailOf(x) === e)) out.notInCohort.push(e);
@@ -436,12 +440,13 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
     const prev = current(st);
     const emails = splitEmails(b.emails);
     if (emails.length && !inviteOn()) return fail(503, "unavailable", "This isn't set up yet.");
-    const round: Round = { id: `rd${st.seq++}`, status: from ? "closed" : "collecting", closesAt: from ? nowIso() : closesAt, startDate: start, endDate: end, maxUnavailable: 8, leadIds: lastPublished(st)?.leadIds ?? [], prefs: from ? JSON.parse(JSON.stringify(from.prefs)) : {}, teams: null, seed: 11, edits: 0, madeAt: null, publishedAt: null, invites: [], unlocked: [] };
+    const round: Round = { id: `rd${st.seq++}`, status: from ? "closed" : "collecting", closesAt: from ? nowIso() : closesAt, startDate: start, endDate: end, maxUnavailable: 8, leadIds: lastPublished(st)?.leadIds ?? [], prefs: from ? JSON.parse(JSON.stringify(from.prefs)) : {}, teams: null, seed: 11, edits: 0, madeAt: null, publishedAt: null, invites: [], unlocked: [], mode: "everyone" };
     st.rounds.push(round);
     if (emails.length) return ok(admin(st, c, { inviteResult: invite(round, emails, c) }));
-    // No emails: the previous round's list is copied.
-    const copied = inviteOn() && prev ? prev.invites.filter((id) => c.people.some((p) => p.id === id)) : [];
+    // No emails: the previous round's list is copied (list mode stays, even with an empty list).
+    const copied = inviteOn() && prev?.mode === "list" ? prev.invites.filter((id) => c.people.some((p) => p.id === id)) : [];
     round.invites = copied;
+    if (inviteOn() && prev?.mode === "list") round.mode = "list";
     return ok(admin(st, c, inviteOn() ? { inviteCopied: copied.length } : {}));
   }
   const r = st.rounds.find((x) => x.id === route[1]);
@@ -460,7 +465,7 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
     else if (a === "pref" && typeof b.userId === "string") {
       const p = (b.pref ?? {}) as { timePref?: W.ClinicTimePref; weekdays?: number[]; unavailable?: string[] };
       r.prefs[b.userId] = { timePref: p.timePref ?? "either", weekdays: p.weekdays ?? [], unavailable: p.unavailable ?? [], submittedAt: r.prefs[b.userId]?.submittedAt ?? nowIso(), updatedAt: nowIso(), byAdmin: true };
-    } else if (a === "invite" || a === "uninvite" || a === "clearInvites" || a === "unlock") {
+    } else if (a === "invite" || a === "uninvite" || a === "clearInvites" || a === "unlock" || a === "inviteAll") {
       if (!inviteOn()) return fail(503, "unavailable", "This isn't set up yet.");
       if (r.status === "published" || r.status === "cancelled") return fail(409, "conflict", "This round is over. Open the next period to change the list.");
       if (a === "invite") {
@@ -474,6 +479,10 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
         // Their answer is kept, but they leave the draft schedule.
         for (const t of r.teams ?? []) t.members = t.members.filter((id) => !ids.includes(id));
       } else if (a === "clearInvites") r.invites = [];
+      else if (a === "inviteAll") {
+        r.mode = "everyone";
+        r.invites = [];
+      }
       else {
         const uid = String(b.userId ?? "");
         if (!r.prefs[uid]) return fail(409, "conflict", "This student has not saved a preference yet.");

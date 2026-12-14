@@ -10,7 +10,7 @@ import { monthWeeks } from "@/clinic/date-grid";
 import { setPhoneOffsetForTest } from "@/clinic/logic";
 import { setRoundsMock } from "@/clinic/mock-rounds";
 import { PrefPopup, resetPrefPopupForTest } from "@/clinic/pref-popup";
-import { closeLine, fairnessLines, INVITE_WORDS, inviteResultLines, leadsLiveLine, nextOpdCard, POPUP_WORDS, popupDue, PREF_WORDS, prefCard, prefSummary, readMyRound, readPreview, readRoundAdmin, roomLines, suggestLine } from "@/clinic/rounds";
+import { closeLine, fairnessLines, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLine, nextOpdCard, POPUP_WORDS, popupDue, PREF_WORDS, prefCard, prefSummary, readMyRound, readPreview, readRoundAdmin, roomLines, suggestLine } from "@/clinic/rounds";
 import { resetPushOnce } from "@/api/prefetch";
 import { router } from "expo-router";
 import { OpdScreen } from "@/clinic/screens/opd";
@@ -453,6 +453,11 @@ describe("OPD invite list and save once: reading and words", () => {
     expect("invite" in readRoundAdmin({ ready: true })).toBe(false);
     const a = readRoundAdmin({ ready: true, invite: { on: true, count: 3 }, inviteResult: { added: 2, already: 1, notFound: ["x@y.z"], notInCohort: [] }, inviteCopied: 4, people: [{ userId: "u", invited: false, locked: true, email: "u@x.in" }] });
     expect(a.invite).toEqual({ on: true, count: 3 });
+    expect(readRoundAdmin({ ready: true, invite: { on: true, count: 0, mode: "list" } }).invite).toEqual({ on: true, count: 0, mode: "list" });
+    expect(inviteListMode({ on: true, count: 0, mode: "list" })).toBe(true);
+    expect(inviteEveryone({ on: false, count: 0, mode: "everyone" })).toBe(true);
+    expect(inviteEveryone({ on: false, count: 0 })).toBe(true);
+    expect(inviteEveryone(undefined)).toBe(false);
     expect(a.inviteCopied).toBe(4);
     expect(a.people[0]).toMatchObject({ invited: false, locked: true, email: "u@x.in" });
     expect(inviteResultLines(a.inviteResult!)).toEqual([
@@ -689,13 +694,39 @@ describe("OPD invite: admin", () => {
     });
     await wf(() => expect(sent("uninvite")[0]?.[1]).toEqual({ action: "uninvite", userIds: ["u-student"] }));
     await fireEvent.press(screen.getByTestId("round-invite-clear"));
-    await wf(() => expect(screen.getByTestId("round-clear-line").props.children).toBe("Everyone in the cohort will see the form again."));
+    await wf(() => expect(screen.getByTestId("round-clear-line").props.children).toBe("Nobody will see the form until you invite students."));
     expect(sent("clearInvites").length).toBe(0);
     await act(async () => {
       fireEvent.press(screen.getByTestId("round-clear-go"));
     });
     await wf(() => expect(sent("clearInvites").length).toBe(1));
+    // Invite only: an empty list is nobody, so no "everyone" warning.
+    await wf(() => expect(screen.getByTestId("round-invited").props.children).toBe("Invited 0"));
+    expect(screen.queryByTestId("round-no-list")).toBeNull();
+    await fireEvent.press(screen.getByTestId("round-invite-all"));
+    await wf(() => expect(screen.getByTestId("round-all-line").props.children).toBe("Every student in this cohort, including online-only students, will see the form."));
+    expect(sent("inviteAll").length).toBe(0);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("round-all-go"));
+    });
+    await wf(() => expect(sent("inviteAll").length).toBe(1));
     await wf(() => expect(screen.getByTestId("round-no-list")).toBeTruthy());
+    expect(screen.queryByTestId("round-invite-all")).toBeNull();
+  });
+
+  it("removing the last student says nobody will see the form", async () => {
+    await signIn("admin@example.com");
+    await render(<AdminRoundScreen />);
+    await wf(() => expect(screen.getByTestId("round-invite-open")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("round-invite-open"));
+    await wf(() => expect(screen.getByTestId("round-invite-emails")).toBeTruthy());
+    await fireEvent.changeText(screen.getByTestId("round-invite-emails"), "meera@example.com");
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("round-invite-go"));
+    });
+    await wf(() => expect(screen.getByTestId("round-invited").props.children).toBe("Invited 1"));
+    await fireEvent.press(screen.getByTestId("round-uninvite-u3"));
+    await wf(() => expect(screen.getByTestId("round-row-line").props.children).toBe(`${INVITE_WORDS.removeLine} Nobody will see the form until you invite students.`));
   });
 
   it("opening with no emails and no list to copy asks first; Add emails first goes back; with emails it opens for them", async () => {
@@ -761,6 +792,7 @@ describe("OPD invite: admin", () => {
     await wf(() => expect(screen.getByTestId("round-invited")).toBeTruthy());
     expect(screen.queryByTestId("round-invite-open")).toBeNull();
     expect(screen.queryByTestId("round-invite-clear")).toBeNull();
+    expect(screen.queryByTestId("round-invite-all")).toBeNull();
     expect(screen.queryAllByTestId(/^round-uninvite-/)).toEqual([]);
     expect(screen.queryAllByTestId(/^round-unlock-/)).toEqual([]);
   });

@@ -148,22 +148,31 @@ describe("sample OPD rounds in mock mode (admin)", () => {
 
   it("invite by email: added, already on the list, not found, not in this cohort; then take off and clear", async () => {
     const a = readRoundAdmin(await api.get("/clinic/admin/opd/round", { query: { cohort: "c2" } }));
-    expect(a.invite).toEqual({ on: false, count: 0 });
+    expect(a.invite).toEqual({ on: false, count: 0, mode: "everyone" });
     const id = a.round!.id;
     const r1 = await adminRoundCalls.patch(id, { action: "invite", emails: ["Meera@example.com, sana@example.com\nneha@example.com; nobody@example.com meera@example.com"] });
     expect(r1.inviteResult).toEqual({ added: 2, already: 0, notFound: ["nobody@example.com"], notInCohort: ["neha@example.com"] });
-    expect(r1.invite).toEqual({ on: true, count: 2 });
+    expect(r1.invite).toEqual({ on: true, count: 2, mode: "list" });
     expect(r1.answered.total).toBe(2);
     expect(r1.people.find((p) => p.userId === "u3")).toMatchObject({ invited: true, email: "meera@example.com" });
     expect(r1.people.find((p) => p.userId === "u-student")?.invited).toBe(false);
     const r2 = await adminRoundCalls.patch(id, { action: "invite", emails: ["meera@example.com"] });
     expect(r2.inviteResult).toMatchObject({ added: 0, already: 1 });
     const r3 = await adminRoundCalls.patch(id, { action: "uninvite", userIds: ["u3"] });
-    expect(r3.invite).toEqual({ on: true, count: 1 });
+    expect(r3.invite).toEqual({ on: true, count: 1, mode: "list" });
     expect(r3.inviteResult).toBeUndefined();
+    // List mode with an empty list: nobody sees the form.
     const r4 = await adminRoundCalls.patch(id, { action: "clearInvites" });
-    expect(r4.invite).toEqual({ on: false, count: 0 });
-    expect(r4.answered.total).toBe(r4.people.length);
+    expect(r4.invite).toEqual({ on: true, count: 0, mode: "list" });
+    expect(r4.answered.total).toBe(0);
+    await signInAs("ananya@example.com");
+    expect(readMyRound(await api.get("/clinic/opd/round"))).toMatchObject({ invited: false, round: null });
+    expect(((await api.get("/clinic/today")) as { prefDue?: unknown }).prefDue).toBeNull();
+    await signInAs("admin@example.com");
+    // Let every student answer: everyone again.
+    const r5 = await adminRoundCalls.patch(id, { action: "inviteAll" });
+    expect(r5.invite).toEqual({ on: false, count: 0, mode: "everyone" });
+    expect(r5.answered.total).toBe(r5.people.length);
   });
 
   it("let them change it: one more save, then locked again", async () => {
@@ -189,11 +198,11 @@ describe("sample OPD rounds in mock mode (admin)", () => {
     expect(a.invite?.on).toBe(true);
     const opened = await adminRoundCalls.open({ cohortId: "c2", startDate: "2099-01-04", endDate: "2099-02-04" });
     expect(opened.inviteCopied).toBe(a.invite!.count);
-    expect(opened.invite).toEqual({ on: true, count: a.invite!.count });
+    expect(opened.invite).toEqual({ on: true, count: a.invite!.count, mode: "list" });
     await adminRoundCalls.patch(opened.round!.id, { action: "cancel" });
     const withEmails = await adminRoundCalls.open({ cohortId: "c2", startDate: "2099-01-04", endDate: "2099-02-04", emails: ["dev@example.com nobody@example.com"] });
     expect(withEmails.inviteResult).toEqual({ added: 1, already: 0, notFound: ["nobody@example.com"], notInCohort: [] });
-    expect(withEmails.invite).toEqual({ on: true, count: 1 });
+    expect(withEmails.invite).toEqual({ on: true, count: 1, mode: "list" });
   });
 
   it("before the invite database step: invite actions are refused, the rest works", async () => {
