@@ -91,16 +91,30 @@ const PILL_EASE_FALLBACK = "cubic-bezier(0.22, 1, 0.36, 1)";
  * Reduce Motion: it simply appears on the new tab.
  */
 function usePillGlide(row: React.RefObject<HTMLDivElement | null>, lit: string | undefined, reduce: boolean | null) {
+  // Where the lit pill was, measured from the tab row's left edge (not the
+  // window), so moving the whole bar does not count as a slide.
   const last = React.useRef<{ href: string; left: number } | null>(null);
+  // A resize or rotation changes every tab's width: the saved place is stale.
+  React.useEffect(() => {
+    const forget = () => {
+      last.current = null;
+    };
+    window.addEventListener("resize", forget);
+    window.addEventListener("orientationchange", forget);
+    return () => {
+      window.removeEventListener("resize", forget);
+      window.removeEventListener("orientationchange", forget);
+    };
+  }, []);
   React.useLayoutEffect(() => {
     const el = row.current;
-    if (!el) return;
-    const pill = lit ? el.querySelector<HTMLElement>(`[data-tab-pill=${JSON.stringify(lit)}]`) : null;
-    if (!pill) {
+    const pill = el && lit ? el.querySelector<HTMLElement>(`[data-tab-pill=${JSON.stringify(lit)}]`) : null;
+    if (!el || !pill) {
+      // The bar is hidden (a run, a lecture) or nothing is lit: start fresh next time.
       last.current = null;
       return;
     }
-    const left = pill.getBoundingClientRect().left;
+    const left = pill.getBoundingClientRect().left - el.getBoundingClientRect().left;
     const prev = last.current;
     last.current = { href: lit!, left };
     if (!prev || prev.href === lit || reduce || typeof pill.animate !== "function") return;

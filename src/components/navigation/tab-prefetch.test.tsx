@@ -68,3 +68,66 @@ describe("the lit pill (no animation library in the shell)", () => {
     expect(frames[1].transform).toBe("translateX(0)");
   });
 });
+
+describe("the pill's saved place never goes stale", () => {
+  /** Tabs 80px apart inside a row that starts at `rowLeft` in the window. */
+  function layout(get: () => number) {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const rowLeft = get();
+      const href = this.getAttribute("data-tab-pill");
+      const i = href ? Array.from(this.ownerDocument.querySelectorAll("nav a")).findIndex((a) => a.getAttribute("href") === href) : 0;
+      const left = rowLeft + (href ? i * 80 : 0);
+      return { left, top: 0, width: 56, height: 32, right: left + 56, bottom: 32, x: left, y: 0, toJSON: () => ({}) } as DOMRect;
+    });
+  }
+  const setup = () => {
+    const animate = vi.fn();
+    (HTMLElement.prototype as unknown as { animate: unknown }).animate = animate;
+    return animate;
+  };
+  const go = (view: ReturnType<typeof render>, to: string) => {
+    path = to;
+    act(() => view.rerender(<BottomTabBar v2 />));
+  };
+
+  it("is measured from the tab row: the bar moving in the window does not change the slide", () => {
+    const animate = setup();
+    let rowLeft = 0;
+    layout(() => rowLeft);
+    const view = render(<BottomTabBar v2 />);
+    rowLeft = 300; // the row moved (wider window, centred bar)
+    go(view, "/learn");
+    expect(animate).toHaveBeenCalledTimes(1);
+    const [frames] = animate.mock.calls[0] as [{ transform: string }[]];
+    // Home (tab 0) to Learn (tab 1) is one tab: 80px, not 380px.
+    expect(frames[0].transform).toBe("translateX(-80.0px)");
+  });
+
+  it("a resize or rotation forgets the old place: the next change does not slide from it", () => {
+    const animate = setup();
+    layout(() => 0);
+    const view = render(<BottomTabBar v2 />);
+    act(() => {
+      window.dispatchEvent(new Event("resize"));
+    });
+    go(view, "/learn");
+    expect(animate).not.toHaveBeenCalled();
+    act(() => {
+      window.dispatchEvent(new Event("orientationchange"));
+    });
+    go(view, "/me");
+    expect(animate).not.toHaveBeenCalled();
+    go(view, "/learn");
+    expect(animate).toHaveBeenCalledTimes(1);
+  });
+
+  it("while the bar is hidden (a lecture) the place is cleared, so coming back does not slide", () => {
+    const animate = setup();
+    layout(() => 0);
+    const view = render(<BottomTabBar v2 />);
+    go(view, "/courses/abc/lessons/xyz");
+    expect(view.container.querySelector("nav")).toBeNull();
+    go(view, "/me");
+    expect(animate).not.toHaveBeenCalled();
+  });
+});
