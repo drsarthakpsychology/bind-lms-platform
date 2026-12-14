@@ -237,7 +237,11 @@ export const INVITE = {
   addFirst: "Add emails first",
   clear: "Clear the list",
   clearAsk: "Clear the list?",
-  clearBody: "Everyone in the cohort will see the form again.",
+  clearBody: "Nobody will see the form until you invite students.",
+  emptyList: "Nobody can see this form until you invite students.",
+  everyone: "Let every student in the cohort answer",
+  everyoneAsk: "Let every student in the cohort answer?",
+  everyoneBody: "Every student in this cohort, including online-only students, will see the form.",
   remove: "Remove from list",
   unlock: "Let them change it",
   notFound: "Not found",
@@ -274,7 +278,7 @@ export function copiedLine(n: number): string {
 export function removeAsk(name: string, lastOne: boolean, inDraft = false): { title: string; body: string } {
   const parts = ["Their answer is kept, but they will not see the form or be placed in the schedule."];
   if (inDraft) parts.push("They drop out of the schedule the next time you make it.");
-  if (lastOne) parts.push("The list will be empty, so everyone in the cohort will see the form again.");
+  if (lastOne) parts.push("Nobody will see the form until you invite students.");
   return { title: `Remove ${name} from the list?`, body: parts.join(" ") };
 }
 
@@ -284,8 +288,9 @@ export function unlockAsk(name: string): { title: string; body: string } {
 }
 
 /** Who opening preferences tells. */
-export function openTellLine(emails: number, listOn: boolean, everyone: number): string {
+export function openTellLine(emails: number, listOn: boolean, everyone: number, listCount = 1): string {
   if (emails) return `${pastedLine(emails)} Only the students on the list are told now.`;
+  if (listOn && !listCount) return "The last invite list is empty. Nobody will see the form until you invite students.";
   if (listOn) return "The students on the last invite list are told now.";
   return `${everyone} students will be told now.`;
 }

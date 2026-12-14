@@ -193,7 +193,7 @@ export function OpenRound({ data, open, canWrite, onOpened }: { data: ClinicRoun
         ) : (
           <Confirm
             title={copy ? `Start ${periodWords(start, end)} with the last answers?` : `Open preferences for ${periodWords(start, end)}?`}
-            body={copy ? "Nobody is told now. You go straight to picking leads." : listReady ? openTellLine(pasted, carried, data.answered.total) : `${data.answered.total} students will be told now.`}
+            body={copy ? "Nobody is told now. You go straight to picking leads." : listReady ? openTellLine(pasted, carried, data.answered.total, data.invite?.count ?? 0) : `${data.answered.total} students will be told now.`}
             yes={copy ? "Start" : "Open preferences"}
             pending={pending !== null}
             onBack={() => setAsking(false)}
@@ -222,7 +222,7 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
   const [inviteResult, setInviteResult] = React.useState<NonNullable<ClinicRoundAdmin["inviteResult"]> | null>(null);
   const [copied, setCopied] = React.useState<number | null>(null);
   const [rowAsk, setRowAsk] = React.useState<{ userId: string; kind: "remove" | "unlock" } | null>(null);
-  const [clearAsk, setClearAsk] = React.useState(false);
+  const [clearAsk, setClearAsk] = React.useState<null | "clear" | "everyone">(null);
   const { pending, msg, act } = useAct();
   if (!r || r.status === "cancelled" || r.status === "published")
     return (
@@ -261,6 +261,11 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
         />
         <p className="sr-only">{countsLine(data.counts)}</p>
         {listOn ? <p className="type-small font-semibold type-num">{invitedLine(invite!.count)}</p> : null}
+        {listOn && invite!.count === 0 ? (
+          <p role="note" className="type-small font-semibold text-status-alert-fg">
+            {INVITE.emptyList}
+          </p>
+        ) : null}
         {invite && !listOn && taking ? (
           <p role="note" className="type-small font-semibold text-status-alert-fg">
             {INVITE.noListWarn}
@@ -272,14 +277,23 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
         <div className="flex min-w-0 flex-col gap-3">
           {copied ? <p className="type-small text-muted-foreground">{copiedLine(copied)}</p> : null}
           <InviteBox roundId={r.id} patch={actions.patch} result={inviteResult} onResult={setInviteResult} />
-          {listOn ? (
-            !clearAsk ? (
-              <button type="button" disabled={pending !== null} className={cn(btn.danger, "self-start")} onClick={() => setClearAsk(true)}>
-                {INVITE.clear}
+          {listOn && !clearAsk ? (
+            <span className="flex flex-wrap gap-2">
+              {invite!.count > 0 ? (
+                <button type="button" disabled={pending !== null} className={btn.danger} onClick={() => setClearAsk("clear")}>
+                  {INVITE.clear}
+                </button>
+              ) : null}
+              <button type="button" disabled={pending !== null} className={btn.quiet} onClick={() => setClearAsk("everyone")}>
+                {INVITE.everyone}
               </button>
-            ) : (
-              <Confirm title={INVITE.clearAsk} body={INVITE.clearBody} yes={INVITE.clear} danger pending={pending !== null} onBack={() => setClearAsk(false)} onYes={() => void act("clear", () => actions.patch(r.id, { action: "clearInvites" }), () => "The list is cleared.").then((ok) => ok && setClearAsk(false))} />
-            )
+            </span>
+          ) : null}
+          {clearAsk === "clear" ? (
+            <Confirm title={INVITE.clearAsk} body={INVITE.clearBody} yes={INVITE.clear} danger pending={pending !== null} onBack={() => setClearAsk(null)} onYes={() => void act("clear", () => actions.patch(r.id, { action: "clearInvites" }), () => "The list is cleared.").then((ok) => ok && setClearAsk(null))} />
+          ) : null}
+          {clearAsk === "everyone" ? (
+            <Confirm title={INVITE.everyoneAsk} body={INVITE.everyoneBody} yes={INVITE.everyone} danger pending={pending !== null} onBack={() => setClearAsk(null)} onYes={() => void act("everyone", () => actions.patch(r.id, { action: "inviteAll" }), () => "Every student in the cohort can answer now.").then((ok) => ok && setClearAsk(null))} />
           ) : null}
         </div>
       ) : inviteResult ? (
