@@ -15,6 +15,7 @@ import { Download } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useUiV2 } from "@/components/ds/v2";
+import { SuccessMark } from "@/components/ds/motion";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -103,6 +104,8 @@ export function SubmissionForm({
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The hand-in just went through on this screen: the done band lands once (not on later visits).
+  const [justSent, setJustSent] = useState(false);
 
   // pastDue is computed once on the client (Date.now() isn't allowed during
   // render, so it's initialised lazily in state).
@@ -209,6 +212,9 @@ export function SubmissionForm({
       haptic("success");
       setPicked([]);
       setNote("");
+      setJustSent(true);
+      // Free the buttons: the page stays mounted when it refreshes into the submitted state, and Unsubmit must work there.
+      setSubmitting(false);
       router.refresh();
     } catch {
       setError("Could not submit. Try again.");
@@ -222,6 +228,7 @@ export function SubmissionForm({
     // A dropped connection rejects: say so and free the buttons (they stayed locked).
     const result = await unsubmitAssignment(assignmentId).catch(() => ({ error: "Could not take it back. Check your connection and try again." }));
     setSubmitting(false);
+    setJustSent(false);
     if (result.error) setError(result.error);
     else router.refresh();
   }
@@ -253,6 +260,12 @@ export function SubmissionForm({
   if (isSubmitted && !canSubmit) {
     return (
       <div className={v2 ? "space-y-4 border-t border-[var(--ds-hairline)] pt-4" : "space-y-3 rounded-lg border-2 border-border bg-card p-4"}>
+        {v2 && justSent ? (
+          <div role="status" data-handed-in className="ds-success flex min-w-0 items-center gap-3">
+            <SuccessMark size={32} />
+            <p className="type-body font-semibold">Handed in</p>
+          </div>
+        ) : null}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Badge variant="pending">
