@@ -11,6 +11,9 @@ import { LessonStatusToggle, type LessonStatus } from "./lesson-status-toggle";
 import { EditLesson, type EditLessonInitial } from "./edit-lesson";
 import { MoveLessonButton } from "./move-lesson-button";
 import { AssignmentToggle } from "./assignment-toggle";
+import { TaskDefaultPanel, defaultSummary } from "./task-default";
+import { loadDefaultForPage } from "./task-default-actions";
+import { TASK_KIND_LABELS, kindOf } from "@/lib/course/task";
 import { CourseActions } from "../course-actions";
 import { CoursePeoplePanel } from "./course-people";
 import { loadCoursePeople } from "./people-actions";
@@ -92,7 +95,7 @@ export default async function CourseDetailPage({
         .order("sort_order", { ascending: true }),
       supabase
         .from("assignments")
-        .select("id, lesson_id, is_published, instructions, prompt_text, lessons!inner(course_id)")
+        .select("id, lesson_id, is_published, submission_type, lessons!inner(course_id)")
         .eq("lessons.course_id", courseId),
     ]);
 
@@ -103,7 +106,9 @@ export default async function CourseDetailPage({
   const rows = (lessons ?? []) as LessonRow[];
   const nextOrderIndex = rows.length ? Math.max(...rows.map((l) => l.order_index)) + 1 : 1;
   const defaultWeek = rows.length ? Math.max(1, ...rows.map((l) => l.week ?? 1)) : 1;
-  const [people, courseCohorts] = await Promise.all([loadCoursePeople(courseId), loadCourseCohorts(courseId)]);
+  // A View Admin reads the course; every change here is Super Admin only and would just fail.
+  const canWrite = isSuperAdmin(me);
+  const [people, courseCohorts, taskDefault] = await Promise.all([loadCoursePeople(courseId), loadCourseCohorts(courseId), loadDefaultForPage()]);
   const cohorts = courseCohorts.ready ? courseCohorts.cohorts : [];
   // ?cohort=<id> (or "none") filters the list and pre-picks the upload form.
   const cohortFilter = cohortParam && (cohortParam === "none" || cohorts.some((c) => c.id === cohortParam)) ? cohortParam : null;
@@ -123,15 +128,13 @@ export default async function CourseDetailPage({
   }
   const orderedWeeks = Array.from(weeks.entries()).sort((a, b) => a[0] - b[0]);
 
-  const assignmentByLesson = new Map<string, { id: string; is_published: boolean; instructions: string | null; prompt_text: string | null }>();
+  const assignmentByLesson = new Map<string, TaskRow>();
   for (const a of assignments ?? []) {
-    assignmentByLesson.set(a.lesson_id, a);
+    assignmentByLesson.set(a.lesson_id, { id: a.id, is_published: a.is_published, kindLabel: TASK_KIND_LABELS[kindOf(a.submission_type).kind] });
   }
 
   if (uiV2For(await readFlags(), me.role)) {
     const base = `/admin/courses/${courseId}`;
-    // A View Admin reads the course; every change here is Super Admin only and would just fail.
-    const canWrite = isSuperAdmin(me);
     const toLesson = (lesson: LessonRow): LessonV2 => {
       const assignment = assignmentByLesson.get(lesson.id);
       const sharedWith = courseCohorts.links.get(lesson.id) ?? [];
@@ -155,7 +158,7 @@ export default async function CourseDetailPage({
               {canWrite ? <LessonCohortEditor lessonId={lesson.id} lessonTitle={lesson.title} sharedWith={sharedWith} cohorts={cohorts} /> : null}
             </>
           ) : undefined,
-        assignment: assignment && !canWrite ? <Tag>{assignment.is_published ? "Assignment on" : "Assignment off"}</Tag> : assignment ? <AssignmentToggle lessonId={lesson.id} courseId={courseId} published={assignment.is_published} /> : lesson.requires_assignment ? <Tag tone="warn">Assignment needs setup</Tag> : undefined,
+        assignment: taskTag(lesson, assignment, courseId, canWrite, "v2"),
         actions: !canWrite ? (
           lesson.video_storage_path ? <Link href={`/courses/${courseId}/lessons/${lesson.id}`} className={btn.quiet}>Watch</Link> : undefined
         ) : (
@@ -166,7 +169,7 @@ export default async function CourseDetailPage({
             <EditLesson
               lessonId={lesson.id}
               courseId={courseId}
-              initial={{ title: lesson.title, description: lesson.description ?? "", week: lesson.week ?? 1, requiresAssignment: lesson.requires_assignment, assignmentPrompt: assignment?.instructions ?? assignment?.prompt_text ?? "" }}
+              initial={{ title: lesson.title, description: lesson.description ?? "", week: lesson.week ?? 1 }}
             />
             <span className="flex items-center gap-1">
               <MoveLessonButton lessonId={lesson.id} courseId={courseId} direction="up" disabled={lesson.order_index === rows[0]?.order_index} label="Move lesson up" />
@@ -205,7 +208,9 @@ export default async function CourseDetailPage({
         }
         weeks={orderedWeeks.map(([week, list]) => ({ week, lessons: list.map(toLesson) }))}
         addOpen={rows.length === 0 || Boolean(cohortFilter && cohortFilter !== "none")}
-        addForm={canWrite ? <LessonForm courseId={courseId} nextOrderIndex={nextOrderIndex} defaultWeek={defaultWeek} cohorts={liveCohorts(cohorts).map((c) => ({ id: c.id, name: c.name }))} initialCohort={defaultRecordingChoice(cohorts, cohortFilter)} /> : undefined}
+        addForm={canWrite ? <LessonForm courseId={courseId} nextOrderIndex={nextOrderIndex} defaultWeek={defaultWeek} cohorts={liveCohorts(cohorts).map((c) => ({ id: c.id, name: c.name }))} initialCohort={defaultRecordingChoice(cohorts, cohortFilter)} taskDefault={taskDefault} /> : undefined}
+        taskDefault={canWrite ? <TaskDefaultPanel initial={taskDefault} /> : undefined}
+        taskDefaultSummary={defaultSummary(taskDefault)}
         people={<CoursePeoplePanel courseId={courseId} lectureCount={rows.length} data={people} />}
         materialCount={(courseMaterials ?? []).length}
         materials={
@@ -244,7 +249,7 @@ export default async function CourseDetailPage({
             ? "Students can see this course. Changes show up right away."
             : "Students can't see this course until you publish it."
         }
-        actions={<CourseActions courseId={course.id} isPublished={course.is_published} showOpenBuilder={false} />}
+        actions={canWrite ? <CourseActions courseId={course.id} isPublished={course.is_published} showOpenBuilder={false} /> : undefined}
       />
 
       {/* Who is in this course, its cohorts, and the next cohort. */}
@@ -254,6 +259,7 @@ export default async function CourseDetailPage({
           section, open-by-default for the primary create action and collapsed
           for the secondary sections, so mobile isn't one long scroll of
           competing forms. */}
+      {canWrite ? (
       <details open={rows.length === 0 || Boolean(cohortFilter && cohortFilter !== "none")} className="group rounded-2xl border-2 border-foreground bg-primary/30 hard-shadow-sm open:bg-card">
         <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-body-strong [&::-webkit-details-marker]:hidden">
           <ListPlus className="size-4 text-link" aria-hidden />
@@ -270,9 +276,24 @@ export default async function CourseDetailPage({
             defaultWeek={defaultWeek}
             cohorts={liveCohorts(cohorts).map((c) => ({ id: c.id, name: c.name }))}
             initialCohort={defaultRecordingChoice(cohorts, cohortFilter)}
+            taskDefault={taskDefault}
           />
         </div>
       </details>
+      ) : null}
+
+      {canWrite ? (
+        <details className="group rounded-2xl border-2 border-foreground bg-card hard-shadow-sm">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-body-strong [&::-webkit-details-marker]:hidden">
+            Default task for new lectures
+            <span className="hidden text-caption font-normal text-muted-foreground sm:inline">{defaultSummary(taskDefault)}</span>
+            <ChevronDown className="ml-auto size-4 text-muted-foreground transition-transform duration-fast ease-snappy group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="border-t-2 border-border px-4 py-4">
+            <TaskDefaultPanel initial={taskDefault} />
+          </div>
+        </details>
+      ) : null}
 
       <section aria-labelledby="lessons-heading" className="space-y-4">
         <div className="flex items-center gap-2">
@@ -317,6 +338,7 @@ export default async function CourseDetailPage({
                     sharedWith={courseCohorts.links.get(lesson.id) ?? []}
                     isFirstInCourse={lesson.order_index === rows[0]?.order_index}
                     isLastInCourse={lesson.order_index === rows[rows.length - 1]?.order_index}
+                    canWrite={canWrite}
                   />
                 ))}
               </div>
@@ -366,10 +388,12 @@ function LessonCard({
   sharedWith,
   isFirstInCourse,
   isLastInCourse,
+  canWrite,
 }: {
   lesson: LessonRow;
   courseId: string;
-  assignment: { id: string; is_published: boolean; instructions: string | null; prompt_text: string | null } | undefined;
+  assignment: TaskRow | undefined;
+  canWrite: boolean;
   /** This course's cohorts; null when the cohort tables aren't there. */
   cohorts: CourseCohortLite[] | null;
   sharedWith: string[];
@@ -392,8 +416,6 @@ function LessonCard({
     title: lesson.title,
     description: lesson.description ?? "",
     week: lesson.week ?? 1,
-    requiresAssignment: lesson.requires_assignment,
-    assignmentPrompt: assignment?.instructions ?? assignment?.prompt_text ?? "",
   };
 
   return (
@@ -413,19 +435,16 @@ function LessonCard({
         {cohorts && cohorts.length ? (
           <div className="mt-2 flex flex-wrap items-center gap-2" aria-label="Who can watch it">
             <LessonCohortChips sharedWith={sharedWith} cohorts={cohorts} />
-            <LessonCohortEditor lessonId={lesson.id} lessonTitle={lesson.title} sharedWith={sharedWith} cohorts={cohorts} />
+            {canWrite ? <LessonCohortEditor lessonId={lesson.id} lessonTitle={lesson.title} sharedWith={sharedWith} cohorts={cohorts} /> : null}
           </div>
         ) : null}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Badge variant={badge.variant}>{badge.label}</Badge>
           <Badge variant={videoBadge.variant}>{videoBadge.label}</Badge>
-          {assignment ? (
-            <AssignmentToggle lessonId={lesson.id} courseId={courseId} published={assignment.is_published} />
-          ) : lesson.requires_assignment ? (
-            <Badge variant="draft">Assignment needs setup</Badge>
-          ) : null}
+          {taskTag(lesson, assignment, courseId, canWrite, "classic")}
         </div>
       </div>
+      {canWrite ? (
       <div className="flex flex-wrap items-center gap-2 border-t-2 border-foreground/10 pt-3 sm:col-span-2 xl:col-span-1 xl:border-t-0 xl:pt-0 xl:justify-end">
         <VideoUpload lessonId={lesson.id} courseId={courseId} hasVideo={Boolean(lesson.video_storage_path)} />
         {lesson.video_storage_path && (
@@ -441,8 +460,31 @@ function LessonCard({
         </span>
         <DeleteLessonButton lessonId={lesson.id} courseId={courseId} />
       </div>
+      ) : lesson.video_storage_path ? (
+        <div className="flex flex-wrap items-center gap-2 sm:col-span-2 xl:col-span-1 xl:justify-end">
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/courses/${courseId}/lessons/${lesson.id}`}>Watch</Link>
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
+}
+
+type TaskRow = { id: string; is_published: boolean; kindLabel: string };
+
+/**
+ * The task tag on a lecture row. A Super Admin taps it to show or hide the
+ * task; a View Admin sees the words only.
+ */
+function taskTag(lesson: LessonRow, task: TaskRow | undefined, courseId: string, canWrite: boolean, look: "v2" | "classic") {
+  if (task) {
+    if (canWrite) return <AssignmentToggle lessonId={lesson.id} courseId={courseId} published={task.is_published} kindLabel={task.kindLabel} />;
+    const words = `${task.is_published ? "Task live" : "Task hidden"}: ${task.kindLabel}`;
+    return look === "v2" ? <Tag>{words}</Tag> : <Badge variant={task.is_published ? "published" : "draft"}>{words}</Badge>;
+  }
+  if (!lesson.requires_assignment) return look === "v2" ? undefined : null;
+  return look === "v2" ? <Tag tone="warn">Task needs setup</Tag> : <Badge variant="draft">Task needs setup</Badge>;
 }
 
 /** All / one cohort / not shared: a link per choice, kept in ?cohort=. */

@@ -7,7 +7,7 @@ import { DEFAULT_ACCEPTED_FORMATS, SUBMISSION_TYPE_CSV } from "@/lib/media/regis
 import { isMissingColumn, isMissingTable, readQuizKey, taskDb, taskSettingsFrom, TASK_SETTING_COLUMNS } from "@/lib/course/assignment";
 import { kindOf, submissionTypeFor, dueFrom } from "@/lib/course/task";
 import { cleanTaskSetup, loadTaskDefault, setupFromDefault, KIND_LOCKED, QUIZ_DB_STEP, type TaskSetup } from "@/lib/course/task-default";
-import { announceTaskLive } from "./task-live-notice";
+import { notifyTaskLive } from "@/lib/notify/tasks";
 
 export type AssignmentEditorState = { error: string | null; savedAt?: string };
 
@@ -55,7 +55,7 @@ export async function createAssignment(
     .single();
 
   if (error || !data) return { error: "Couldn't create the assignment. Check the title and try again." };
-  if (isPublished) await announceTaskLive(data.id);
+  if (isPublished) await notifyTaskLive(data.id).catch(() => undefined);
 
   revalidatePath(`/admin/courses/${courseId}`);
   revalidatePath(`/courses/${courseId}/lessons/${lessonId}`);
@@ -106,7 +106,7 @@ export async function saveAssignment(
     .eq("id", assignmentId);
 
   if (error) return { error: "Couldn't save the assignment. Try again." };
-  if (isPublished && !wasLive) await announceTaskLive(assignmentId);
+  if (isPublished && !wasLive) await notifyTaskLive(assignmentId).catch(() => undefined);
 
   revalidatePath(`/admin/courses/${courseId}`);
   revalidatePath(`/courses/${courseId}/lessons/${lessonId}`);
@@ -158,7 +158,7 @@ export async function autosaveAssignment(
   const wasLive = fields.isPublished ? await isLive(assignmentId) : true;
   const { error } = await supabase.from("assignments").update(patch).eq("id", assignmentId);
   if (error) return { error: "Could not autosave the assignment." };
-  if (fields.isPublished && !wasLive) await announceTaskLive(assignmentId);
+  if (fields.isPublished && !wasLive) await notifyTaskLive(assignmentId).catch(() => undefined);
 
   revalidatePath(`/admin/courses/${courseId}`);
   revalidatePath(`/courses/${courseId}/lessons/${lessonId}`);
@@ -322,7 +322,7 @@ export async function saveLessonTask(courseId: string, lessonId: string, title: 
     }
 
     const wentLive = live && goingLive;
-    if (wentLive) await announceTaskLive(id);
+    if (wentLive) await notifyTaskLive(id).catch(() => undefined);
     revalidate(courseId, lessonId);
     return { error: null, needsDbStep, notice, wentLive };
   } catch {

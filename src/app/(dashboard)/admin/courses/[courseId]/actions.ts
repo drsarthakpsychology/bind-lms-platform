@@ -18,7 +18,7 @@ import { loadCourseCohorts } from "@/lib/cohorts/admin-data";
 import { resolveRecordingShare, type RecordingShare } from "@/lib/cohorts/rules";
 import { cleanTaskSetup, type TaskSetup } from "@/lib/course/task-default";
 import { saveLessonTask } from "./assignment-actions";
-import { announceTaskLive } from "./task-live-notice";
+import { notifyTaskLive } from "@/lib/notify/tasks";
 
 export type SignedUploadResult =
   | { ok: true; url: string; key: string }
@@ -687,7 +687,7 @@ export async function setAssignmentPublished(
       .update({ is_published: published })
       .eq("id", assignment.id);
     if (error) return { error: "Could not update the task." };
-    if (published && !wasLive) await announceTaskLive(assignment.id);
+    if (published && !wasLive) await notifyTaskLive(assignment.id).catch(() => undefined);
 
     revalidatePath(`/admin/courses/${courseId}`);
     revalidatePath(`/courses/${courseId}`);

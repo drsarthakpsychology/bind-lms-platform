@@ -20,7 +20,7 @@ vi.mock("@/lib/auth/guards", () => ({
   requireSuperAdmin: async () => (h.superAdmin ? { id: "me", role: "admin" } : null),
   requireAdmin: async () => ({ id: "me", role: "admin" }),
 }));
-vi.mock("./task-live-notice", () => ({ announceTaskLive: async (id: string) => void h.live.push(id) }));
+vi.mock("@/lib/notify/tasks", () => ({ notifyTaskLive: async (id: string) => { h.live.push(id); return { sent: 1 }; } }));
 
 const SETTING_KEYS = ["is_required", "objectives", "prompts", "guidelines", "min_words", "max_words", "rubric", "max_marks", "resubmit"];
 const missingColumn = { data: null, error: { code: "42703", message: "column assignments.is_required does not exist" } };

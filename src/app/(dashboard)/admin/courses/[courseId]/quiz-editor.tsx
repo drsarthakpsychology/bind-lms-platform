@@ -26,7 +26,7 @@ export function blankQuestion(): QuizDraft {
 /**
  * The quiz writer for a lecture task: question, 2 to 5 options, the right one,
  * and an optional explanation. The right answers are checked and stored on
- * the server (assignment_quizzes, server key only); students get the
+ * the server (a table only the server key reads); students get the
  * questions without them.
  */
 export function QuizEditor({ value, onChange, idBase }: { value: QuizDraft[]; onChange: (next: QuizDraft[]) => void; idBase: string }) {

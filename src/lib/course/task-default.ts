@@ -114,6 +114,12 @@ export async function saveTaskDefault(db: SettingsDb, value: unknown, by: string
 
 // --------------------------------------------------------------- setup ---
 
+export const KIND_LOCKED = "Students have already sent work for this task.";
+/** Admin-only line while the extra settings columns are missing. */
+export const DB_STEP_LINE = "Must do, objectives, prompts, guidelines, word limits, rubric, marks and the resubmission rule save after the database step 2026_12_13_lecture_tasks.sql.";
+export const QUIZ_DB_STEP = "Quizzes need the database step 2026_12_13_lecture_tasks.sql first. The task is saved but hidden from students.";
+
+
 /** One quiz question as the editor holds it (the right option may be unpicked yet). */
 export type QuizDraft = { id: string; q: string; options: string[]; answer: number | null; why: string };
 
