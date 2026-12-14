@@ -4,12 +4,12 @@ import { View } from "react-native";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { FilterChips, Quiet, SmallButton, Tag } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
-import { Button, Field, RowsSkeleton, Sheet, T } from "@/ds";
+import { Button, Field, Sheet, T } from "@/ds";
 import { Screen, Locked } from "@/admin/ui";
 import { StaggerList } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { adminClinicCalls, useAdminLeaves } from "../api";
-import { ClinicLoaded } from "./kit";
+import { ClinicLoaded, ClinicRequestsSkeleton } from "./kit";
 import type { AdminLeave } from "../contract";
 import { dateLabel, leavesLine, requestTitle, timeLabel } from "../logic";
 import { LeaveWord } from "../parts";
@@ -124,7 +124,7 @@ export function AdminLeavesScreen() {
   return (
     <Screen testID="admin-leaves" title="Leave requests" onRefresh={refresh} refreshing={refreshing}>
       <FilterChips label="Show" value={status} onChange={setStatus} testID="aleave-filter" options={[{ id: "pending", name: "Waiting" }, { id: "all", name: "All" }]} />
-      <ClinicLoaded admin q={q} what="leave requests" skeleton={<RowsSkeleton rows={4} />}>
+      <ClinicLoaded admin q={q} what="leave requests" skeleton={<ClinicRequestsSkeleton />}>
         {(d) =>
           d.length ? (
             <StaggerList>

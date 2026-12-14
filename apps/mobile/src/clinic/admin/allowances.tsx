@@ -1,14 +1,15 @@
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { ActionBar, Check, Quiet, SearchBox, SmallButton } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
-import { Button, Field, RowsSkeleton, Section, Sheet, T } from "@/ds";
-import { Screen, Locked } from "@/admin/ui";
+import { Button, Field, screenList, Sheet, T } from "@/ds";
+import { Press } from "@/motion";
+import { Screen, Locked, SlotRows } from "@/admin/ui";
 import { layout, space, useTheme } from "@/theme";
 import { adminClinicCalls, useAdminClinicToday, useClinicStudents } from "../api";
-import { ClinicLoaded } from "./kit";
+import { ClinicListSkeleton, ClinicLoaded } from "./kit";
 import type { Batch, ClinicStudent, ClinicStudents, Ref } from "../contract";
 import { BATCH_NAME } from "../logic";
 import { LineRow, Pills, Stepper } from "./kit";
@@ -118,7 +119,7 @@ function StudentLine({ s, on, onToggle, onOpen, canWrite }: { s: ClinicStudent; 
   return (
     <View style={{ flexDirection: "row", alignItems: "center", borderTopWidth: 1, borderColor: c.hairline, backgroundColor: on ? c.selected : "transparent", marginHorizontal: -space[2], paddingRight: space[2], borderRadius: 8 }}>
       {canWrite ? <Check on={on} onPress={onToggle} label={`Select ${s.name}`} testID={`allow-${s.studentId}-check`} /> : <View style={{ width: space[2] }} />}
-      <Pressable
+      <Press
         testID={`allow-${s.studentId}`}
         accessibilityRole="button"
         accessibilityLabel={`${s.name}. ${s.leavesLeft} of ${s.leaveAllowance} leaves left. ${s.casesDone} of ${s.opdTotal} cases.`}
@@ -126,13 +127,15 @@ function StudentLine({ s, on, onToggle, onOpen, canWrite }: { s: ClinicStudent; 
         onPress={() => {
           onOpen();
         }}
-        style={({ pressed }) => ({ flex: 1, minHeight: layout.row, paddingVertical: space[2], justifyContent: "center", opacity: pressed ? 0.7 : 1 })}
+        scale={0.98}
+        style={{ flex: 1 }}
+        innerStyle={{ minHeight: layout.row, paddingVertical: space[2], justifyContent: "center" }}
       >
         <T v="bodyStrong">{s.name}</T>
         <T v="small" tone="muted" num>
           {s.leavesLeft} of {s.leaveAllowance} leaves left · {s.casesDone}/{s.opdTotal} cases{s.extras ? ` (${s.extras} paid)` : ""} · {s.batch ? BATCH_NAME[s.batch] : "No time of day"}
         </T>
-      </Pressable>
+      </Press>
     </View>
   );
 }
@@ -144,28 +147,34 @@ function Body({ d, cohort }: { d: ClinicStudents; cohort: Ref }) {
   const [bulk, setBulk] = React.useState(false);
   const [edit, setEdit] = React.useState<ClinicStudent | null>(null);
   const rows = d.items.filter((s) => !search.trim() || s.name.toLowerCase().includes(search.trim().toLowerCase()));
+  // Below the rows, as before: what to do with the picked students.
+  const bar = picked.length ? (
+    <ActionBar count={picked.length} onClear={() => setPicked([])} testID="allow-bar">
+      <SmallButton label="Set leaves or cases" onPress={() => setBulk(true)} testID="allow-bulk-picked" />
+    </ActionBar>
+  ) : null;
   return (
     <View style={{ gap: space[4] }}>
       <SearchBox value={search} onChange={setSearch} placeholder="Find a student" label="Find a student" testID="allow-search" />
       {!picked.length ? <Locked><View style={{ alignItems: "flex-start" }}>
           <SmallButton label={`Set for all of ${cohort.name}`} onPress={() => setBulk(true)} testID="allow-bulk" />
         </View></Locked> : null}
-      <Section>
-        {rows.length ? (
-          <View>
-            {rows.map((s) => (
-              <StudentLine key={s.studentId} s={s} canWrite={canWrite} on={picked.includes(s.studentId)} onToggle={() => setPicked((p) => (p.includes(s.studentId) ? p.filter((x) => x !== s.studentId) : [...p, s.studentId]))} onOpen={() => setEdit(s)} />
-            ))}
-          </View>
-        ) : (
-          <Quiet>No students match.</Quiet>
-        )}
-      </Section>
-      {picked.length ? (
-        <ActionBar count={picked.length} onClear={() => setPicked([])} testID="allow-bar">
-          <SmallButton label="Set leaves or cases" onPress={() => setBulk(true)} testID="allow-bulk-picked" />
-        </ActionBar>
-      ) : null}
+      {/* The whole cohort (often 60 to 90 students) is drawn by the screen's virtual list, a window at a time. */}
+      <SlotRows
+        list={
+          rows.length
+            ? screenList<ClinicStudent>({
+                data: rows,
+                keyOf: (s) => s.studentId,
+                // Keyed by student, so a recycled row never carries another student's state.
+                render: (s) => <StudentLine key={s.studentId} s={s} canWrite={canWrite} on={picked.includes(s.studentId)} onToggle={() => setPicked((p) => (p.includes(s.studentId) ? p.filter((x) => x !== s.studentId) : [...p, s.studentId]))} onOpen={() => setEdit(s)} />,
+                after: bar,
+              })
+            : null
+        }
+      />
+      {rows.length ? null : <Quiet>No students match.</Quiet>}
+      {rows.length ? null : bar}
       {bulk ? (
         <BulkSheet
           open
@@ -189,8 +198,8 @@ export function AdminAllowancesScreen() {
   const o = useAdminClinicToday();
   const { refresh, refreshing } = useRefreshAdmin();
   return (
-    <Screen testID="admin-allowances" title="Allowances" lead={o.data?.cohorts.find((x) => x.id === (q.data?.cohortId ?? o.data?.cohortId))?.name} onRefresh={refresh} refreshing={refreshing}>
-      <ClinicLoaded admin q={q} what="the students" skeleton={<RowsSkeleton rows={6} />}>
+    <Screen listSlot testID="admin-allowances" title="Allowances" lead={o.data?.cohorts.find((x) => x.id === (q.data?.cohortId ?? o.data?.cohortId))?.name} onRefresh={refresh} refreshing={refreshing}>
+      <ClinicLoaded admin q={q} what="the students" skeleton={<ClinicListSkeleton search rows={6} />}>
         {(d) => {
           const id = d.cohortId ?? o.data?.cohortId ?? "";
           return <Body d={d} cohort={{ id, name: o.data?.cohorts.find((x) => x.id === id)?.name ?? "the cohort" }} />;

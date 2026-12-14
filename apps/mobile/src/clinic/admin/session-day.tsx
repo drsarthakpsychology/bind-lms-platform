@@ -17,7 +17,7 @@ import { ConfirmSheet, SmallButton } from "@/admin/kit";
 import { Locked } from "@/admin/ui";
 import { Button, Field, Sheet, SwitchRow, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { usePressScale } from "@/motion";
+import { Press, usePressScale } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { adminClinicCalls } from "../api";
 import type { AdminSession, ClinicSession, Ref, SessionKind, Slot } from "../contract";
@@ -59,7 +59,7 @@ const hourWord = (h: number) => (h === 0 ? "12 am" : h === 12 ? "12 pm" : h < 12
 function Chip({ label, on, onPress, testID, a11y }: { label: string; on: boolean; onPress: () => void; testID?: string; a11y: string }) {
   const c = useTheme();
   return (
-    <Pressable
+    <Press
       testID={testID}
       accessibilityRole="radio"
       accessibilityLabel={a11y}
@@ -68,12 +68,14 @@ function Chip({ label, on, onPress, testID, a11y }: { label: string; on: boolean
         haptic.select();
         onPress();
       }}
-      style={({ pressed }) => ({ width: "23%", minHeight: 44, borderRadius: 10, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.link : c.cardLine, backgroundColor: on ? c.pill : pressed ? c.tint : "transparent" })}
+      scale={0.94}
+      style={{ width: "23%" }}
+      innerStyle={{ minHeight: 44, borderRadius: 10, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.link : c.cardLine, backgroundColor: on ? c.pill : "transparent" }}
     >
       <T v="small" num style={{ color: on ? c.link : c.ink }}>
         {label}
       </T>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -154,7 +156,7 @@ function DateChips({ today, lastDate, value, onPick }: { today: string; lastDate
       {dateChips(today, lastDate).map((x) => {
         const on = value === x.date;
         return (
-          <Pressable
+          <Press
             key={x.label}
             testID={`new-date-${x.label.toLowerCase().replace(/\s+/g, "-")}`}
             accessibilityRole="radio"
@@ -164,12 +166,13 @@ function DateChips({ today, lastDate, value, onPick }: { today: string; lastDate
               haptic.select();
               onPick(x.date);
             }}
-            style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: space[3], borderRadius: 999, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.link : c.cardLine, backgroundColor: on ? c.pill : pressed ? c.tint : "transparent" })}
+            scale={0.94}
+            innerStyle={{ minHeight: 44, paddingHorizontal: space[3], borderRadius: 999, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.link : c.cardLine, backgroundColor: on ? c.pill : "transparent" }}
           >
             <T v="small" num style={{ color: on ? c.link : c.ink }}>
               {x.label}, {dayMonth(x.date)}
             </T>
-          </Pressable>
+          </Press>
         );
       })}
     </View>

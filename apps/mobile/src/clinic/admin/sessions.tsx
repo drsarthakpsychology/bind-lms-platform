@@ -6,13 +6,13 @@ import { DateField } from "@/admin/date-field";
 import { Quiet, SearchBox, SmallButton } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { Panel, Screen } from "@/admin/ui";
-import { Row, RowsSkeleton, T, toast } from "@/ds";
+import { Row, T, toast } from "@/ds";
 import { space } from "@/theme";
 import { cohortStore, useSessionList } from "../api";
 import type { SessionKind } from "../contract";
 import { addDays, dateLabel, KIND_NAME, rangeLabel, sessionTitle, todayIST } from "../logic";
 import { RANGE_MAX_DAYS, rangeCsv, shareCsvFile } from "./csv-share";
-import { ClinicLoaded, Pills } from "./kit";
+import { ClinicListSkeleton, ClinicLoaded, Pills } from "./kit";
 import { countsLine, openSession } from "./today";
 
 const KINDS: SessionKind[] = ["class", "online_class", "early_class", "opd_morning", "opd_evening", "other"];
@@ -84,7 +84,7 @@ export function AdminSessionsScreen() {
         </View>
         {canWrite ? <RangeExport from={from} to={to} /> : null}
         <Pills label="Kind" value={kind} onChange={setKind} options={[{ id: "all" as const, name: "All" }, ...KINDS.map((k) => ({ id: k, name: KIND_NAME[k] }))]} testID="sessions-kind" />
-        <ClinicLoaded admin q={list} what="the sessions" skeleton={<RowsSkeleton rows={6} />}>
+        <ClinicLoaded admin q={list} what="the sessions" skeleton={<ClinicListSkeleton rows={6} />}>
           {(d) =>
             d.sessions.length ? (
               <Panel rows>

@@ -5,11 +5,11 @@ import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { Figures, FilterChips, Meter, Quiet, SmallButton, Tag } from "@/admin/kit";
 import { openStudent } from "@/admin/nav";
 import { useAdminRole } from "@/admin/role";
-import { Row, RowsSkeleton } from "@/ds";
-import { Screen, Locked } from "@/admin/ui";
+import { Row, screenList } from "@/ds";
+import { Screen, Locked, SlotRows } from "@/admin/ui";
 import { space } from "@/theme";
 import { adminClinicCalls, useClinicStudents } from "../api";
-import { ClinicLoaded } from "./kit";
+import { ClinicListSkeleton, ClinicLoaded } from "./kit";
 import type { ClinicStudent } from "../contract";
 import { pct } from "../logic";
 
@@ -30,8 +30,8 @@ export function AdminTrackersScreen() {
   const { run, busy } = useAdminAction();
   const [by, setBy] = React.useState<Sort>("attendance");
   return (
-    <Screen testID="admin-trackers" title="Trackers" onRefresh={refresh} refreshing={refreshing}>
-      <ClinicLoaded admin q={q} what="the trackers" skeleton={<RowsSkeleton rows={6} />}>
+    <Screen listSlot testID="admin-trackers" title="Trackers" onRefresh={refresh} refreshing={refreshing}>
+      <ClinicLoaded admin q={q} what="the trackers" skeleton={<ClinicListSkeleton figures={4} chips rows={5} />}>
         {(d) => {
           const rows = sortTrackers(d.items, by);
           const withPct = d.items.filter((x) => x.attendancePct !== null);
@@ -63,26 +63,32 @@ export function AdminTrackersScreen() {
               {by === "logs" && due.length ? <Locked><View style={{ alignItems: "flex-start" }}>
                   <SmallButton label={`Remind ${due.length} ${due.length === 1 ? "student" : "students"}`} busy={!!busy} onPress={() => d.cohortId && void run("clinic", () => adminClinicCalls.remind(d.cohortId!), { done: (r) => `Reminder sent to ${r.notified}` })} testID="trk-remind" />
                 </View></Locked> : null}
-              {rows.length ? (
-                <View>
-                  {rows.map((s) => {
-                    const cp = pct(s.casesDone, s.opdTotal) ?? 0;
-                    return (
-                      <Row
-                        key={s.studentId}
-                        testID={`trk-${s.studentId}`}
-                        title={s.name}
-                        meta={`${s.attendancePct === null ? "No sessions yet" : `${s.attendancePct}% attendance`} · ${s.casesDone} of ${s.opdTotal} cases · ${s.visits} visits${s.absences ? ` · ${s.absences} OPD missed (leave)` : ""}`}
-                        trailing={s.unsubmitted ? <Tag tone="warn">{`${s.unsubmitted} to log`}</Tag> : undefined}
-                        below={<Meter pct={cp} label={`${cp}%`} />}
-                        onPress={() => openStudent(s.studentId)}
-                      />
-                    );
-                  })}
-                </View>
-              ) : (
-                <Quiet>{by === "logs" ? "Every case log is in." : "No students yet."}</Quiet>
-              )}
+              {/* Every student in the cohort: drawn by the screen's virtual list, a window at a time. */}
+              <SlotRows
+                list={
+                  rows.length
+                    ? screenList<ClinicStudent>({
+                        data: rows,
+                        keyOf: (s) => s.studentId,
+                        render: (s) => {
+                          const cp = pct(s.casesDone, s.opdTotal) ?? 0;
+                          return (
+                            <Row
+                              key={s.studentId}
+                              testID={`trk-${s.studentId}`}
+                              title={s.name}
+                              meta={`${s.attendancePct === null ? "No sessions yet" : `${s.attendancePct}% attendance`} · ${s.casesDone} of ${s.opdTotal} cases · ${s.visits} visits${s.absences ? ` · ${s.absences} OPD missed (leave)` : ""}`}
+                              trailing={s.unsubmitted ? <Tag tone="warn">{`${s.unsubmitted} to log`}</Tag> : undefined}
+                              below={<Meter pct={cp} label={`${cp}%`} />}
+                              onPress={() => openStudent(s.studentId)}
+                            />
+                          );
+                        },
+                      })
+                    : null
+                }
+              />
+              {rows.length ? null : <Quiet>{by === "logs" ? "Every case log is in." : "No students yet."}</Quiet>}
             </View>
           );
         }}

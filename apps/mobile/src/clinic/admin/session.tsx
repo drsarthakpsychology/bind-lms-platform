@@ -1,17 +1,17 @@
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { FilterChips, OptionRow, Quiet, SelectRow, SmallButton } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
-import { Button, Field, RowsSkeleton, Sheet, T } from "@/ds";
-import { Screen, Locked, Panel, Tiles } from "@/admin/ui";
-import { StaggerList } from "@/motion";
+import { Button, Field, screenList, Sheet, T } from "@/ds";
+import { Screen, Locked, SlotRows, Tiles } from "@/admin/ui";
+import { Press } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { BulkTimeSheet, clinicMoment, endCounts, EndSheet, OnTimeSheet, PickedBar, sessionPhase, ShareCsv, TrackingPanel, useOnce } from "./tracking";
 import { adminClinicCalls, useSessionDetail } from "../api";
-import { ClinicLoaded } from "./kit";
+import { ClinicLoaded, ClinicSessionSkeleton } from "./kit";
 import type { AdminSessionDetail, MarkState, RosterRow } from "../contract";
 import { clockOf, dateLabel, KIND_NAME, sessionMeta, rangeLabel, sessionTitle, timeLabel } from "../logic";
 import { RosterWord } from "../parts";
@@ -132,22 +132,31 @@ function RosterLine({ r, onPress, canWrite, picking, picked, onPick, onTimeFor }
   return (
     <View style={{ borderTopWidth: 1, borderColor: c.hairline }}>
       {canWrite ? (
-        <Pressable
+        <Press
           testID={`roster-${r.studentId}`}
           accessibilityRole="button"
           accessibilityLabel={`${r.name}. ${times || "No scan"}. Mark by hand`}
           onPress={() => {
             onPress();
           }}
-          style={({ pressed }) => ({ backgroundColor: pressed ? c.tint : "transparent", marginHorizontal: -space[2], paddingHorizontal: space[2], borderRadius: 8 })}
+          scale={0.98}
+          style={{ marginHorizontal: -space[2] }}
+          innerStyle={{ paddingHorizontal: space[2], borderRadius: 8 }}
         >
           {body}
-        </Pressable>
+        </Press>
       ) : (
         <View testID={`roster-${r.studentId}`}>{body}</View>
       )}
     </View>
   );
+}
+
+/** One roster line on the card: the card's colour and side padding, its round corners and end padding on the first and last line. */
+function RosterCard({ first, last, children }: { first: boolean; last: boolean; children: React.ReactNode }) {
+  const c = useTheme();
+  const r = layout.radius;
+  return <View style={{ backgroundColor: c.card, paddingHorizontal: space[4], paddingTop: first ? space[4] : 0, paddingBottom: last ? space[4] : 0, borderTopLeftRadius: first ? r : 0, borderTopRightRadius: first ? r : 0, borderBottomLeftRadius: last ? r : 0, borderBottomRightRadius: last ? r : 0 }}>{children}</View>;
 }
 
 export function SessionBody({ d }: { d: AdminSessionDetail }) {
@@ -163,6 +172,17 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
   const pick = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   const rows = filterRoster(d.roster, f);
   const n = s.counts;
+  // Under the roster, as before: how to mark, and the bar for the picked names.
+  const below = (
+    <>
+      <Locked>
+        <T v="small" tone="muted">
+          {picking ? "Tap names to pick them, then choose what to do." : "Tap a name to mark it by hand."}
+        </T>
+      </Locked>
+      {picking ? <PickedBar ids={picked} d={d} onClear={() => setPicked([])} onTime={setTimeFor} /> : null}
+    </>
+  );
   return (
     <View style={{ gap: space[5] }}>
       <View style={{ gap: space[1] }}>
@@ -221,23 +241,26 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
           <SmallButton label="Pick everyone shown" onPress={() => setPicked(rows.map((r) => r.studentId))} testID="session-pick-all" />
         </View>
       ) : null}
-      {rows.length ? (
-        <Panel>
-          <StaggerList>
-            {rows.map((r) => (
-              <RosterLine key={r.studentId} r={r} canWrite={canWrite} onPress={() => setMark(r)} picking={picking} picked={picked.includes(r.studentId)} onPick={() => pick(r.studentId)} onTimeFor={canWrite && d.tracking?.ready && s.status !== "cancelled" ? s.id : null} />
-            ))}
-          </StaggerList>
-        </Panel>
-      ) : (
-        <Quiet>No one here.</Quiet>
-      )}
-      <Locked>
-        <T v="small" tone="muted">
-          {picking ? "Tap names to pick them, then choose what to do." : "Tap a name to mark it by hand."}
-        </T>
-      </Locked>
-      {picking ? <PickedBar ids={picked} d={d} onClear={() => setPicked([])} onTime={setTimeFor} /> : null}
+      {/* The roster (a whole cohort, often 60 to 90) is drawn by the screen's virtual list, a window at a time, on the same card as before. */}
+      <SlotRows
+        list={
+          rows.length
+            ? screenList<RosterRow>({
+                data: rows,
+                keyOf: (r) => r.studentId,
+                typeOf: () => (picking ? "pick" : "mark"),
+                render: (r, i) => (
+                  <RosterCard key={r.studentId} first={i === 0} last={i === rows.length - 1}>
+                    <RosterLine r={r} canWrite={canWrite} onPress={() => setMark(r)} picking={picking} picked={picked.includes(r.studentId)} onPick={() => pick(r.studentId)} onTimeFor={canWrite && d.tracking?.ready && s.status !== "cancelled" ? s.id : null} />
+                  </RosterCard>
+                ),
+                after: below,
+              })
+            : null
+        }
+      />
+      {rows.length ? null : <Quiet>No one here.</Quiet>}
+      {rows.length ? null : below}
       <MarkSheet row={mark} d={d} onClose={() => setMark(null)} />
       <BulkTimeSheet action={timeFor} ids={picked} d={d} onClose={() => setTimeFor(null)} onDone={() => setTimeFor(null)} />
       <OnTimeSheet open={onTimeAll} onClose={() => setOnTimeAll(false)} d={d} />
@@ -252,8 +275,8 @@ export function AdminSessionScreen() {
   const q = useSessionDetail(String(id));
   const { refresh, refreshing } = useRefreshAdmin();
   return (
-    <Screen title={q.data ? sessionTitle(q.data.session) : "Session"} lead={q.data ? rangeLabel(q.data.session.start, q.data.session.end) : undefined} testID="admin-session" onRefresh={refresh} refreshing={refreshing}>
-      <ClinicLoaded admin q={q} what="this session" skeleton={<RowsSkeleton rows={6} />}>
+    <Screen listSlot title={q.data ? sessionTitle(q.data.session) : "Session"} lead={q.data ? rangeLabel(q.data.session.start, q.data.session.end) : undefined} testID="admin-session" onRefresh={refresh} refreshing={refreshing}>
+      <ClinicLoaded admin q={q} what="this session" skeleton={<ClinicSessionSkeleton />}>
         {(d) => <SessionBody d={d} />}
       </ClinicLoaded>
     </Screen>
