@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -7,12 +8,14 @@ import { AskChange } from "./change-request";
 import { DateGrid, monthsOf } from "./date-grid";
 import { MySchedule, opdTeamMeta } from "./my-schedule";
 import { MyPreference } from "./pref-form";
-import { CHANGE_SENT, NOT_IN_SCHEDULE, PREF, notInSchedule, changeAsk, closeWords, dayLine, myOpdLine, nextOpdLine, offIndia, prefCard, prefState, prefSummary, savedLine, teamWord, timeChoice, tooFewLine, withIndia } from "./round-format";
+import { PrefPopup, resetPrefPopup } from "./pref-popup";
+import { CHANGE_SENT, NOT_IN_SCHEDULE, PREF, PREF_POPUP, openUntilLine, showPrefPopup, notInSchedule, changeAsk, closeWords, dayLine, myOpdLine, nextOpdLine, offIndia, prefCard, prefState, prefSummary, savedLine, teamWord, timeChoice, tooFewLine, withIndia } from "./round-format";
 import { TodayBlock } from "./sessions";
 
 const push = vi.fn();
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
+vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 
 const TIMES = { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } };
 // 15:30 UTC is 9 pm in India.
@@ -77,7 +80,7 @@ describe("round words", () => {
     expect(dayLine({ date: "2027-01-05", start: "11:00", end: "14:00" })).toBe("Tue 5 Jan, 11 am to 2 pm");
     expect(nextOpdLine({ date: "2027-01-05", start: "11:00", end: "14:00" }, false)).toBe("Next OPD: Tue 5 Jan, 11 am to 2 pm");
     expect(prefCard({ closesAt: CLOSES, filled: false }, false)).toEqual({ title: "Fill your OPD preference", meta: "Open until Sun 20 Dec, 9 pm" });
-    expect(prefCard({ closesAt: CLOSES, filled: true }, false)).toEqual({ title: "Your OPD preference is saved", meta: "You can change it until Sun 20 Dec, 9 pm" });
+    expect(prefCard({ closesAt: CLOSES, filled: true }, false)).toEqual({ title: "Your OPD preference is saved", meta: "Only the admin can change it now" });
     expect(changeAsk({ kind: "date", fromDate: "2027-01-05", toBatch: null })).toBe("I cannot come on Tue 5 Jan");
     expect(changeAsk({ kind: "batch", fromDate: null, toBatch: "evening" })).toBe("Move me to the evening");
     const all = [...Object.values(PREF), CHANGE_SENT, closeWords(CLOSES), prefSummary(PREF_ROW), savedLine(CLOSES, true)];
@@ -308,5 +311,91 @@ describe("Home and Clinic lines", () => {
   it("an older server: nothing new", () => {
     const { container } = render(<TodayBlock today={base} />);
     expect(container.innerHTML).toBe("");
+  });
+});
+
+describe("save once, invite list and the Home popup", () => {
+  it("states: locked while open is read only; the popup only for invited, open, unsaved, newer servers", () => {
+    expect(prefState(mine({ pref: PREF_ROW, canEdit: false, locked: true, invited: true }))).toBe("open_locked");
+    expect(prefState(mine({ pref: PREF_ROW, canEdit: true, locked: false, invited: true }))).toBe("open_filled");
+    expect(prefState(mine({ round: null, invited: false }))).toBe("none");
+    expect(showPrefPopup(mine({ invited: true, locked: false }))).toBe(true);
+    expect(showPrefPopup(mine())).toBe(false);
+    expect(showPrefPopup(mine({ invited: false, round: null }))).toBe(false);
+    expect(showPrefPopup(mine({ invited: true, pref: PREF_ROW, canEdit: false, locked: true }))).toBe(false);
+    expect(showPrefPopup(mine({ invited: true, round: { ...ROUND, status: "closed" }, canEdit: false }))).toBe(false);
+    expect(showPrefPopup(mine({ invited: true, ready: false }))).toBe(false);
+    expect(openUntilLine(CLOSES, false)).toBe("Open until Sun 20 Dec, 9 pm");
+    expect(openUntilLine(CLOSES, true)).toBe("Open until Sun 20 Dec, 9 pm India time");
+    for (const t of [...Object.values(PREF), ...Object.values(PREF_POPUP)]) expect(t).not.toMatch(DASH);
+  });
+
+  it("saving asks first; Go back saves nothing; Save sends once; then read only", async () => {
+    const save = vi.fn(async () => ({ ok: true as const, data: mine({ pref: PREF_ROW, canEdit: false, locked: true, invited: true }) }));
+    render(<MyPreference data={mine({ invited: true, locked: false })} actions={{ save }} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Evening, 5 to 8 pm" }));
+    fireEvent.click(screen.getByLabelText("Monday"));
+    fireEvent.click(screen.getByLabelText("Friday"));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: PREF.save }));
+    });
+    expect(screen.getByText(PREF.confirmSave)).toBeTruthy();
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: PREF.goBack }));
+    expect(screen.queryByText(PREF.confirmSave)).toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: PREF.save }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: PREF.confirmYes }));
+    });
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("locked: the answer and the plain line, no Change and no form", () => {
+    render(<MyPreference data={mine({ pref: PREF_ROW, canEdit: false, locked: true, invited: true })} actions={{ save: vi.fn() }} />);
+    expect(screen.getByText(PREF.locked)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Change" })).toBeNull();
+    expect(screen.queryByRole("button", { name: PREF.save })).toBeNull();
+  });
+
+  it("an older server (no locked field) saves without asking", async () => {
+    const save = vi.fn(async () => ({ ok: true as const, data: mine({ pref: PREF_ROW }) }));
+    render(<MyPreference data={mine()} actions={{ save }} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Evening, 5 to 8 pm" }));
+    fireEvent.click(screen.getByLabelText("Monday"));
+    fireEvent.click(screen.getByLabelText("Friday"));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: PREF.save }));
+    });
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it("the popup shows once per browser session; Later closes it; nothing for others", () => {
+    window.sessionStorage.clear();
+    resetPrefPopup();
+    const data = mine({ invited: true, locked: false });
+    const first = render(<PrefPopup data={data} />);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(screen.getByText(PREF_POPUP.title)).toBeTruthy();
+    expect(screen.getByText(PREF_POPUP.line)).toBeTruthy();
+    expect(screen.getByRole("link", { name: PREF_POPUP.fill }).getAttribute("href")).toBe("/opd");
+    fireEvent.click(screen.getByRole("button", { name: PREF_POPUP.later }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    first.unmount();
+    // A new page load in the same session: not again.
+    resetPrefPopup();
+    const again = render(<PrefPopup data={data} />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    again.unmount();
+    // Not invited, or an older server: never.
+    window.sessionStorage.clear();
+    resetPrefPopup();
+    const out = render(<PrefPopup data={mine({ invited: false, round: null })} />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    out.unmount();
+    render(<PrefPopup data={mine()} />);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

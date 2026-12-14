@@ -2143,8 +2143,11 @@ export type ClinicRoundAdmin = {
   defaults: { startDate: string | null; endDate: string | null; weekdays: number[]; seatsPerSession: number; caseTarget: number; casesPerVisit: number };
   liveTeams: number;
   history: { id: string; startDate: string; endDate: string; publishedAt: string | null }[];
-  /** The invite list. `on`: the list has anyone, so only invited students take part (`answered.total`, `counts` and `people` cover them; people not invited are still listed with `invited: false`). Absent before the invite database step. */
-  invite?: { on: boolean; count: number };
+  /**
+   * The invite list. `on` (same as `mode: "list"`): invite only, so only invited students take part (`answered.total`, `counts` and `people` cover them; people not invited are still listed with `invited: false`). In invite only mode an empty list means NOBODY sees the form. `mode: "everyone"`: every student of the cohort.
+   * While no round is going (none yet, or the newest is published), it describes what the next open would copy. Absent before the invite database step; `mode` absent on servers before it existed (read `on`).
+   */
+  invite?: { on: boolean; count: number; mode?: "list" | "everyone" };
   /** Only on the answer to an "invite" action (or an open with `emails`). Emails are shown as typed, lower case. */
   inviteResult?: { added: number; already: number; notFound: string[]; notInCohort: string[] };
   /** Only on the answer to opening a round: how many invites were copied from the cohort's previous round's list (given no emails). 0 or absent: nothing copied. */
@@ -2161,10 +2164,12 @@ export type ClinicRoundPatchBody =
   | { action: "pref"; userId: string; pref: { timePref: ClinicTimePref; weekdays: number[]; unavailable: string[] } }
   /** Add students by email (each string may hold many, split by lines, commas, spaces or semicolons). Answers ClinicRoundAdmin with `inviteResult`. 503 before the invite database step. */
   | { action: "invite"; emails: string[] }
-  /** Take students off the list. Their saved answer is kept but they drop out of the list and the schedule. */
+  /** Take students off the list. Their saved answer is kept but they drop out of the list and the schedule. Removing the last one keeps the round invite only (nobody sees the form). */
   | { action: "uninvite"; userIds: string[] }
-  /** Empty the list: everyone in the cohort takes part again. */
+  /** Empty the list. The round stays invite only: nobody sees the form until students are invited. */
   | { action: "clearInvites" }
+  /** Switch the round to every student of the cohort (the list is emptied). */
+  | { action: "inviteAll" }
   /** Let one student save once more (then it locks again). */
   | { action: "unlock"; userId: string };
 /** POST /clinic/admin/opd/round/:id/make. Every field optional (defaults from the round and the OPD settings). */

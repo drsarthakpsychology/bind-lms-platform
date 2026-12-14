@@ -17,7 +17,9 @@ import type {
 import { addDays, localDate } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, Figures, Notice, Status, btn, control, table } from "../../_v2/kit";
-import { TIME_WORD, answeredLine, countsLine, datesOn, periodWords, remindAsk } from "./round-logic";
+import { parseEmails } from "@/lib/clinic/invite-emails";
+import { EmailBox, InviteBox, InviteResult } from "./round-invite";
+import { INVITE, TIME_WORD, answeredLine, copiedLine, countsLine, datesOn, invitedLine, openTellLine, periodWords, remindAsk, removeAsk, unlockAsk } from "./round-logic";
 
 /**
  * OPD schedule, step 1 (admin): open a round of preferences, watch who has
@@ -69,7 +71,7 @@ export function Msg({ msg }: { msg: Line }) {
 }
 
 /** A confirm in place: the question, what happens, the button and Back. */
-export function Confirm({ title, body, yes, pending, onYes, onBack, danger = false, children }: { title: string; body?: React.ReactNode; yes: string; pending: boolean; onYes: () => void; onBack: () => void; danger?: boolean; children?: React.ReactNode }) {
+export function Confirm({ title, body, yes, pending, onYes, onBack, danger = false, back = "Back", children }: { title: string; body?: React.ReactNode; yes: string; pending: boolean; onYes: () => void; onBack: () => void; danger?: boolean; back?: string; children?: React.ReactNode }) {
   return (
     <div role="group" aria-label="Confirm" className="flex min-w-0 flex-col gap-2 border-y border-[var(--ds-hairline)] py-3">
       <p className="type-small font-semibold [overflow-wrap:anywhere]">{title}</p>
@@ -80,7 +82,7 @@ export function Confirm({ title, body, yes, pending, onYes, onBack, danger = fal
           {pending ? "Saving" : yes}
         </button>
         <button type="button" disabled={pending} className={btn.ghost} onClick={onBack}>
-          Back
+          {back}
         </button>
       </span>
     </div>
@@ -93,7 +95,7 @@ function defaultClose(now: number): { on: string; time: string } {
 }
 
 /** B1 and B9: open preferences for a period (or start the next period). */
-export function OpenRound({ data, open, canWrite }: { data: ClinicRoundAdmin; open: PrefsActions["open"]; canWrite: boolean }) {
+export function OpenRound({ data, open, canWrite, onOpened }: { data: ClinicRoundAdmin; open: PrefsActions["open"]; canWrite: boolean; onOpened?: (d: ClinicRoundAdmin) => void }) {
   const [now] = React.useState(() => Date.now());
   const last = data.history[0] ?? null;
   const [start, setStart] = React.useState(data.defaults.startDate ?? "");
@@ -102,10 +104,34 @@ export function OpenRound({ data, open, canWrite }: { data: ClinicRoundAdmin; op
   const [closeAt, setCloseAt] = React.useState(defaultClose(now).time);
   const [copy, setCopy] = React.useState(false);
   const [asking, setAsking] = React.useState(false);
+  const [emails, setEmails] = React.useState("");
+  const boxRef = React.useRef<HTMLTextAreaElement>(null);
   const { pending, msg, act } = useAct();
   const title = last ? "Start the next period" : "Open preferences";
+  // The invite list (shown only once its database step is in). With no emails the server copies the last list, if the newest round had one.
+  const listReady = data.invite !== undefined;
+  const pasted = parseEmails([emails]).length;
+  const carried = Boolean(data.invite?.on);
+  const noList = !copy && listReady && !pasted && !carried;
   if (!canWrite) return <Empty>No OPD preferences are being taken right now.</Empty>;
   const okDates = Boolean(start && end && end >= start);
+  function send() {
+    return act(
+      "open",
+      () =>
+        open({
+          cohortId: data.cohortId!,
+          startDate: start,
+          endDate: end,
+          ...(copy && last ? { copyFromRoundId: last.id } : { closesOn: closeOn, closesTime: closeAt, notify: true }),
+          ...(pasted ? { emails: [emails] } : {}),
+        }),
+      (d) => {
+        onOpened?.(d);
+        return null;
+      },
+    ).then((ok) => ok && setAsking(false));
+  }
   return (
     <Block title={title}>
       <form
@@ -146,27 +172,32 @@ export function OpenRound({ data, open, canWrite }: { data: ClinicRoundAdmin; op
             </label>
           </fieldset>
         ) : null}
+        {listReady ? <EmailBox id="opd-open-emails" label={INVITE.openBoxLabel} hint={INVITE.boxHint} value={emails} onChange={setEmails} boxRef={boxRef} /> : null}
         {!asking ? (
           <button type="submit" disabled={!okDates || pending !== null} className={cn(btn.primary, "self-start")}>
             {copy ? "Start with last answers" : "Open preferences"}
           </button>
+        ) : noList ? (
+          <Confirm
+            title={INVITE.noListAsk}
+            body={`${data.answered.total} students will be told now.`}
+            yes={INVITE.openAnyway}
+            back={INVITE.addFirst}
+            pending={pending !== null}
+            onBack={() => {
+              setAsking(false);
+              boxRef.current?.focus();
+            }}
+            onYes={() => void send()}
+          />
         ) : (
           <Confirm
             title={copy ? `Start ${periodWords(start, end)} with the last answers?` : `Open preferences for ${periodWords(start, end)}?`}
-            body={copy ? "Nobody is told now. You go straight to picking leads." : `${data.answered.total} students will be told now.`}
+            body={copy ? "Nobody is told now. You go straight to picking leads." : listReady ? openTellLine(pasted, carried, data.answered.total) : `${data.answered.total} students will be told now.`}
             yes={copy ? "Start" : "Open preferences"}
             pending={pending !== null}
             onBack={() => setAsking(false)}
-            onYes={() =>
-              void act("open", () =>
-                open({
-                  cohortId: data.cohortId!,
-                  startDate: start,
-                  endDate: end,
-                  ...(copy && last ? { copyFromRoundId: last.id } : { closesOn: closeOn, closesTime: closeAt, notify: true }),
-                }),
-              ).then((ok) => ok && setAsking(false))
-            }
+            onYes={() => void send()}
           />
         )}
         <Msg msg={msg} />
@@ -186,9 +217,30 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
   const [closeOn, setCloseOn] = React.useState(defaultClose(now).on);
   const [closeAt, setCloseAt] = React.useState(defaultClose(now).time);
   const [filling, setFilling] = React.useState<string | null>(null);
+  // Invite list: which students the table shows, the last "Add" answer, and a row's confirm.
+  const [who, setWho] = React.useState<"invited" | "all">("invited");
+  const [inviteResult, setInviteResult] = React.useState<NonNullable<ClinicRoundAdmin["inviteResult"]> | null>(null);
+  const [copied, setCopied] = React.useState<number | null>(null);
+  const [rowAsk, setRowAsk] = React.useState<{ userId: string; kind: "remove" | "unlock" } | null>(null);
+  const [clearAsk, setClearAsk] = React.useState(false);
   const { pending, msg, act } = useAct();
-  if (!r || r.status === "cancelled" || r.status === "published") return <OpenRound data={data} open={actions.open} canWrite={canWrite} />;
-  const rows = filter === "none" ? data.people.filter((p) => !p.answered) : data.people;
+  if (!r || r.status === "cancelled" || r.status === "published")
+    return (
+      <OpenRound
+        data={data}
+        open={actions.open}
+        canWrite={canWrite}
+        onOpened={(d) => {
+          setInviteResult(d.inviteResult ?? null);
+          setCopied(d.inviteCopied ?? null);
+        }}
+      />
+    );
+  const invite = data.invite;
+  const listOn = Boolean(invite?.on);
+  const listEditable = Boolean(invite) && canWrite && r.status !== "publishing";
+  const shown = listOn && who === "invited" ? data.people.filter((p) => p.invited !== false) : data.people;
+  const rows = filter === "none" ? shown.filter((p) => !p.answered && p.invited !== false) : shown;
   const missing = data.answered.total - data.answered.count;
   const taking = r.status === "collecting" && r.open;
 
@@ -208,7 +260,31 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
           ]}
         />
         <p className="sr-only">{countsLine(data.counts)}</p>
+        {listOn ? <p className="type-small font-semibold type-num">{invitedLine(invite!.count)}</p> : null}
+        {invite && !listOn && taking ? (
+          <p role="note" className="type-small font-semibold text-status-alert-fg">
+            {INVITE.noListWarn}
+          </p>
+        ) : null}
       </div>
+
+      {listEditable ? (
+        <div className="flex min-w-0 flex-col gap-3">
+          {copied ? <p className="type-small text-muted-foreground">{copiedLine(copied)}</p> : null}
+          <InviteBox roundId={r.id} patch={actions.patch} result={inviteResult} onResult={setInviteResult} />
+          {listOn ? (
+            !clearAsk ? (
+              <button type="button" disabled={pending !== null} className={cn(btn.danger, "self-start")} onClick={() => setClearAsk(true)}>
+                {INVITE.clear}
+              </button>
+            ) : (
+              <Confirm title={INVITE.clearAsk} body={INVITE.clearBody} yes={INVITE.clear} danger pending={pending !== null} onBack={() => setClearAsk(false)} onYes={() => void act("clear", () => actions.patch(r.id, { action: "clearInvites" }), () => "The list is cleared.").then((ok) => ok && setClearAsk(false))} />
+            )
+          ) : null}
+        </div>
+      ) : inviteResult ? (
+        <InviteResult result={inviteResult} />
+      ) : null}
 
       {canWrite ? (
         <div className="flex min-w-0 flex-col gap-2">
@@ -273,7 +349,20 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
         title="Answers"
         count={rows.length}
         action={
-          <span className="flex gap-1">
+          <span className="flex flex-wrap gap-1">
+            {listOn ? (
+              <>
+                <button type="button" aria-pressed={who === "invited"} className={cn(btn.ghost, who === "invited" && "bg-[var(--ds-tint)]")} onClick={() => setWho("invited")}>
+                  {INVITE.filterInvited}
+                </button>
+                <button type="button" aria-pressed={who === "all"} className={cn(btn.ghost, who === "all" && "bg-[var(--ds-tint)]")} onClick={() => setWho("all")}>
+                  {INVITE.filterAll}
+                </button>
+                <span aria-hidden="true" className="mx-1 self-center text-muted-foreground">
+                  |
+                </span>
+              </>
+            ) : null}
             <button type="button" aria-pressed={filter === "all"} className={cn(btn.ghost, filter === "all" && "bg-[var(--ds-tint)]")} onClick={() => setFilter("all")}>
               Everyone
             </button>
@@ -304,6 +393,8 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
                         <span className="font-semibold break-words">{p.name ?? "Student"}</span>
                         {p.roll ? <span className="ml-2 text-muted-foreground">{p.roll}</span> : null}
                         {p.lead ? <span className="ml-2 text-muted-foreground">Lead</span> : null}
+                        {listOn && p.invited === false ? <span className="ml-2 text-muted-foreground">Not invited</span> : null}
+                        {p.email ? <span className="block text-muted-foreground [overflow-wrap:anywhere]">{p.email}</span> : null}
                       </td>
                       <td className={table.td}>
                         {p.answered ? <Status tone="ok">{p.filledByAdmin ? "Filled by admin" : "Yes"}</Status> : <Status tone="warn">Not yet</Status>}
@@ -313,12 +404,33 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
                       <td className={cn(table.td, table.num)}>{p.away}</td>
                       {canWrite && r.status !== "publishing" ? (
                         <td className={table.td}>
-                          <button type="button" className={btn.ghost} onClick={() => setFilling(filling === p.userId ? null : p.userId)}>
-                            Fill for this student
-                          </button>
+                          <span className="flex flex-wrap gap-1">
+                            {p.invited !== false ? (
+                              <button type="button" className={btn.ghost} onClick={() => setFilling(filling === p.userId ? null : p.userId)}>
+                                Fill for this student
+                              </button>
+                            ) : null}
+                            {listEditable && p.answered && p.locked ? (
+                              <button type="button" className={btn.ghost} onClick={() => setRowAsk({ userId: p.userId, kind: "unlock" })}>
+                                {INVITE.unlock}
+                              </button>
+                            ) : null}
+                            {listEditable && listOn && p.invited ? (
+                              <button type="button" className={btn.ghost} onClick={() => setRowAsk({ userId: p.userId, kind: "remove" })}>
+                                {INVITE.remove}
+                              </button>
+                            ) : null}
+                          </span>
                         </td>
                       ) : null}
                     </tr>
+                    {rowAsk?.userId === p.userId ? (
+                      <tr>
+                        <td colSpan={6} className={table.td}>
+                          <RowConfirm person={p} kind={rowAsk.kind} lastOne={(invite?.count ?? 0) <= 1} inDraft={r.status === "draft"} roundId={r.id} patch={actions.patch} onDone={() => setRowAsk(null)} />
+                        </td>
+                      </tr>
+                    ) : null}
                     {filling === p.userId ? (
                       <tr>
                         <td colSpan={6} className={table.td}>
@@ -335,6 +447,27 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
           <Empty>Everyone has answered.</Empty>
         )}
       </Block>
+    </div>
+  );
+}
+
+/** "Remove from list" or "Let them change it", asked first. */
+function RowConfirm({ person, kind, lastOne, inDraft, roundId, patch, onDone }: { person: Person; kind: "remove" | "unlock"; lastOne: boolean; inDraft: boolean; roundId: string; patch: PrefsActions["patch"]; onDone: () => void }) {
+  const { pending, msg, act } = useAct();
+  const name = person.name ?? "this student";
+  const ask = kind === "remove" ? removeAsk(name, lastOne, inDraft) : unlockAsk(name);
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <Confirm
+        title={ask.title}
+        body={ask.body}
+        yes={kind === "remove" ? INVITE.remove : INVITE.unlock}
+        danger={kind === "remove"}
+        pending={pending !== null}
+        onBack={onDone}
+        onYes={() => void act(kind, () => patch(roundId, kind === "remove" ? { action: "uninvite", userIds: [person.userId] } : { action: "unlock", userId: person.userId })).then((ok) => ok && onDone())}
+      />
+      <Msg msg={msg} />
     </div>
   );
 }
