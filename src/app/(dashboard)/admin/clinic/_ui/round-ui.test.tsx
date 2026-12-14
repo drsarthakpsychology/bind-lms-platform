@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ClinicDayRequestQueue, ClinicRoundAdmin, ClinicRoundPreview } from "@/lib/app-api/contract";
@@ -326,5 +326,134 @@ describe("OPD schedule screens", () => {
     });
     expect(decide).toHaveBeenCalledWith("r1", { decision: "approve", apply: { toDate: "2027-01-07" } });
     expect(screen.getByRole("button", { name: "Not approve" })).toBeTruthy();
+  });
+});
+
+describe("OPD schedule: invite list", () => {
+  const listed = (i: number, invited: boolean, extra: Partial<ReturnType<typeof person>> & { locked?: boolean } = {}) => ({ ...person(i, "morning"), invited, locked: true, email: `s${i}@example.com`, ...extra });
+  const withList = (over: Partial<ClinicRoundAdmin> = {}) =>
+    admin({ invite: { on: true, count: 2 }, answered: { count: 2, total: 2 }, people: [listed(1, true), listed(2, true), listed(3, false)], ...over });
+  const ok = (data: ClinicRoundAdmin) => vi.fn(async () => ({ ok: true as const, data }));
+
+  it("list on: Invited N, the filter, and each row's confirms", async () => {
+    const patch = ok(withList());
+    render(<PrefsTab data={withList()} actions={{ open: vi.fn(), patch, remind: vi.fn() }} canWrite />);
+    expect(screen.getByText("Invited 2")).toBeTruthy();
+    expect(screen.queryByText("s3@example.com")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Everyone in cohort" }));
+    expect(screen.getByText("s3@example.com")).toBeTruthy();
+    expect(screen.getByText("Not invited")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Invited" }));
+    // Remove from list asks first.
+    fireEvent.click(screen.getAllByRole("button", { name: "Remove from list" })[0]!);
+    expect(screen.getByText("Remove Student 1 from the list?")).toBeTruthy();
+    expect(patch).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole("group", { name: "Confirm" })).getByRole("button", { name: "Remove from list" }));
+    });
+    expect(patch).toHaveBeenCalledWith(RID, { action: "uninvite", userIds: ["u1"] });
+    // Let them change it asks first.
+    fireEvent.click(screen.getAllByRole("button", { name: "Let them change it" })[1]!);
+    expect(screen.getByText("Let Student 2 change their preference?")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole("group", { name: "Confirm" })).getByRole("button", { name: "Let them change it" }));
+    });
+    expect(patch).toHaveBeenLastCalledWith(RID, { action: "unlock", userId: "u2" });
+    // Clear the list asks first.
+    fireEvent.click(screen.getByRole("button", { name: "Clear the list" }));
+    expect(screen.getByText("Nobody will see the form until you invite students.")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole("button", { name: "Clear the list" }).at(-1)!);
+    });
+    expect(patch).toHaveBeenLastCalledWith(RID, { action: "clearInvites" });
+  });
+
+  it("removing while a draft exists says they drop out at the next Make", () => {
+    const data = withList({ round: { ...admin().round!, status: "draft", open: false } });
+    render(<PrefsTab data={data} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite />);
+    fireEvent.click(screen.getAllByRole("button", { name: "Remove from list" })[0]!);
+    expect(screen.getByText(/They drop out of the schedule the next time you make it\./)).toBeTruthy();
+  });
+
+  it("let every student answer asks first; an empty invite only list says nobody can see it", async () => {
+    const patch = ok(withList());
+    render(<PrefsTab data={withList({ invite: { on: true, count: 0, mode: "list" }, people: [listed(3, false)] })} actions={{ open: vi.fn(), patch, remind: vi.fn() }} canWrite />);
+    expect(screen.getByText("Nobody can see this form until you invite students.")).toBeTruthy();
+    expect(screen.queryByText("Everyone in the cohort can see this form.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Clear the list" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Let every student in the cohort answer" }));
+    expect(screen.getByText("Every student in this cohort, including online-only students, will see the form.")).toBeTruthy();
+    expect(patch).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole("group", { name: "Confirm" })).getByRole("button", { name: "Let every student in the cohort answer" }));
+    });
+    expect(patch).toHaveBeenCalledWith(RID, { action: "inviteAll" });
+  });
+
+  it("everyone mode with a kept list: the Add box says adding switches back with them", () => {
+    render(<PrefsTab data={admin({ invite: { on: false, count: 0, mode: "everyone", kept: 4 }, people: [listed(1, true)] })} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite />);
+    expect(screen.getByText("Adding students switches this round back to invite only, together with the 4 students on the earlier list.")).toBeTruthy();
+  });
+
+  it("removing the last student says nobody will see the form", () => {
+    render(<PrefsTab data={withList({ invite: { on: true, count: 1, mode: "list" }, people: [listed(1, true)] })} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite />);
+    fireEvent.click(screen.getByRole("button", { name: "Remove from list" }));
+    expect(screen.getByText(/Nobody will see the form until you invite students\./)).toBeTruthy();
+  });
+
+  it("add these students: sends the pasted text and lists what did not match", async () => {
+    const patch = ok(withList({ inviteResult: { added: 3, already: 1, notFound: ["nobody@example.com"], notInCohort: ["far@example.com"] } }));
+    render(<PrefsTab data={withList()} actions={{ open: vi.fn(), patch, remind: vi.fn() }} canWrite />);
+    const box = screen.getByLabelText("Invite students by email");
+    fireEvent.change(box, { target: { value: "a@x.com, b@x.com\nB@X.com; nobody@example.com" } });
+    expect(screen.getByText("3 emails pasted.")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Add these students" }));
+    });
+    expect(patch).toHaveBeenCalledWith(RID, { action: "invite", emails: ["a@x.com, b@x.com\nB@X.com; nobody@example.com"] });
+    expect(screen.getByText("Added 3 students.")).toBeTruthy();
+    expect(screen.getByText("1 student was already on the list.")).toBeTruthy();
+    expect(screen.getByText("nobody@example.com")).toBeTruthy();
+    expect(screen.getByText("far@example.com")).toBeTruthy();
+    expect(screen.getByText("Not in this cohort")).toBeTruthy();
+  });
+
+  it("no list while open: the warning line; view-only sees no list buttons; older server shows nothing new", () => {
+    const off = admin({ invite: { on: false, count: 0 }, people: [listed(1, true)] });
+    const a = render(<PrefsTab data={off} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite />);
+    expect(screen.getByText("Everyone in the cohort can see this form.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Clear the list" })).toBeNull();
+    a.unmount();
+    const v = render(<PrefsTab data={withList({ canWrite: false })} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite={false} />);
+    expect(screen.getByText("Invited 2")).toBeTruthy();
+    expect(screen.queryByLabelText("Invite students by email")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Add these students|Remove from list|Let them change it|Clear the list|Let every student/ })).toBeNull();
+    v.unmount();
+    render(<PrefsTab data={admin()} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite />);
+    expect(screen.queryByLabelText("Invite students by email")).toBeNull();
+    expect(screen.queryByText("Everyone in the cohort can see this form.")).toBeNull();
+    expect(screen.queryByText(/^Invited/)).toBeNull();
+  });
+
+  it("opening with no list warns first; Add emails first goes back; with emails only they are told", async () => {
+    const open = vi.fn(async () => ({ ok: true as const, data: withList({ inviteResult: { added: 2, already: 0, notFound: [], notInCohort: [] } }) }));
+    render(<PrefsTab data={admin({ round: null, invite: { on: false, count: 0 } })} actions={{ open, patch: vi.fn(), remind: vi.fn() }} canWrite />);
+    fireEvent.click(screen.getByRole("button", { name: "Open preferences" }));
+    expect(screen.getByText("No invite list. Every student in this cohort, including online-only students, will see the form. Open anyway?")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Add emails first" }));
+    expect(document.activeElement).toBe(screen.getByLabelText("Invite students by email (optional)"));
+    fireEvent.change(screen.getByLabelText("Invite students by email (optional)"), { target: { value: "s1@example.com s2@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Open preferences" }));
+    expect(screen.getByText("2 emails pasted. Only the students on the list are told now.")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole("button", { name: "Open preferences" }).at(-1)!);
+    });
+    expect((open.mock.calls as unknown[][])[0]![0]).toMatchObject({ emails: ["s1@example.com s2@example.com"] });
+  });
+
+  it("opening when the last round had a list: no warning, the last list is told", () => {
+    render(<PrefsTab data={admin({ round: null, invite: { on: true, count: 3 } })} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite />);
+    fireEvent.click(screen.getByRole("button", { name: "Open preferences" }));
+    expect(screen.getByText("The students on the last invite list are told now.")).toBeTruthy();
   });
 });

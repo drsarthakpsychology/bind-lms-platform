@@ -76,6 +76,12 @@ class Query implements PromiseLike<Result> {
     this.filters.push((r) => vs.includes(r[col]));
     return this;
   }
+  /** Case-blind match with no wildcards (an escaped %, _ or \\ matches itself). */
+  ilike(col: string, pattern: string) {
+    const want = pattern.replace(/\\([%_\\])/g, "$1").toLowerCase();
+    this.filters.push((r) => typeof r[col] === "string" && (r[col] as string).toLowerCase() === want);
+    return this;
+  }
   is(col: string, v: unknown) {
     this.filters.push((r) => (r[col] ?? null) === v);
     return this;

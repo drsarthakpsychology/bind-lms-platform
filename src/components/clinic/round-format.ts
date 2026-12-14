@@ -59,13 +59,15 @@ export function prefSummary(pref: NonNullable<ClinicMyRound["pref"]>): string {
  * Which preference part of the OPD screen a round answer asks for. "none": show what shows today.
  * "published": no form. A published schedule (`schedule`) can come with an open or closed next round: show both.
  */
-export type PrefState = "none" | "open_empty" | "open_filled" | "closed_filled" | "closed_empty" | "published";
+export type PrefState = "none" | "open_empty" | "open_filled" | "open_locked" | "closed_filled" | "closed_empty" | "published";
 
 export function prefState(data: ClinicMyRound | null | undefined): PrefState {
   if (!data || !data.ready || !data.round) return "none";
   const r = data.round;
   if (r.status === "published") return "published";
   if (r.status === "open" && data.canEdit) return data.pref ? "open_filled" : "open_empty";
+  // Saved once (newer servers): read only until the admin lets them change it.
+  if (r.status === "open" && data.pref && data.locked === true) return "open_locked";
   return data.pref ? "closed_filled" : "closed_empty";
 }
 
@@ -83,7 +85,30 @@ export const PREF = {
   closedNow: "Preferences are closed now. Your last saved answer is kept.",
   closedFilled: "Preferences are closed. Your OPD days show here once the schedule is ready.",
   closedEmpty: "You did not send a preference. You will be placed where there is room.",
+  locked: "Your preference is saved. Only the admin can change it now.",
+  confirmSave: "Save your preference? You cannot change it later. Only the admin can.",
+  confirmYes: "Save",
+  goBack: "Go back",
 } as const;
+
+/** The popup on Home for an invited student who has not saved yet. */
+export const PREF_POPUP = {
+  title: "Fill your OPD preference",
+  line: "Tell us what suits you for OPD. Save it once; only the admin can change it after.",
+  fill: "Fill now",
+  later: "Later",
+} as const;
+
+/** "Open until Sun 20 Dec, 9 pm" (India time tail when elsewhere). */
+export function openUntilLine(closesAt: string, off: boolean): string {
+  return `Open until ${withIndia(closeWords(closesAt), off)}`;
+}
+
+/** Show the Home popup: invited, open, can still save, not saved. Never on an older server (no `invited`). */
+export function showPrefPopup(data: ClinicMyRound | null | undefined): boolean {
+  if (!data || !data.ready || !data.round || data.invited === undefined || data.invited === false) return false;
+  return data.round.status === "open" && data.canEdit && !data.pref;
+}
 
 /** "Saved. You can change it until Sun 20 Dec, 9 pm." */
 export function savedLine(closesAt: string, off: boolean): string {
@@ -98,7 +123,7 @@ export function tooFewLine(min: number): string {
 /** The Home and Clinic card while answers are open. */
 export function prefCard(due: { closesAt: string; filled: boolean }, off: boolean): { title: string; meta: string } {
   const when = withIndia(closeWords(due.closesAt), off);
-  return due.filled ? { title: "Your OPD preference is saved", meta: `You can change it until ${when}` } : { title: "Fill your OPD preference", meta: `Open until ${when}` };
+  return due.filled ? { title: "Your OPD preference is saved", meta: "Only the admin can change it now" } : { title: "Fill your OPD preference", meta: `Open until ${when}` };
 }
 
 /** "Cortex" as "Team Cortex" (a name that already starts with Team stays). */

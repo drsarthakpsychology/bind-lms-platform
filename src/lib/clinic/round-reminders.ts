@@ -3,7 +3,7 @@ import { batchIdFor, sendNotifications, type NotifyInput, type NotifyReport } fr
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { chunk, fetchAll, must, type Db } from "./data";
-import { closeWords, type RoundPrefRow, type RoundRow } from "./rounds";
+import { closeWords, invitedSet, type RoundPrefRow, type RoundRow } from "./rounds";
 import { stepMissing } from "./teams";
 
 /**
@@ -12,7 +12,8 @@ import { stepMissing } from "./teams";
  * close, only students with no answer get: "Last day for your OPD
  * preference". The send-once key `opd-round:<roundId>:last-day` makes a repeat
  * or overlapping run send nothing new. Test cohorts and test accounts are left
- * out. Before the database step it does nothing.
+ * out. With an invite list only invited students are reminded. Before the
+ * database step it does nothing.
  */
 export type RoundReminderReport = { ok: boolean; rounds: number; sent: number; errors: string[]; note?: string };
 export type RoundReminderDeps = { db: Db; now: number; notify: (input: NotifyInput) => Promise<NotifyReport> };
@@ -39,6 +40,9 @@ export async function runRoundReminders({ db, now, notify }: RoundReminderDeps):
         const people = must(await db.from("profiles").select("id, role, email, is_test, status").in("id", ids), [] as { id: string; role: string; email?: string | null; is_test?: boolean | null; status?: string | null }[]);
         for (const p of people) if (p.role === "student" && p.status !== "blocked" && !isHiddenAccount(p)) students.push(p.id);
       }
+      // With an invite list, only invited students are reminded.
+      const list = await invitedSet(db, r);
+      if (list) students.splice(0, students.length, ...students.filter((u) => list.has(u)));
       const answered = new Set((await fetchAll<RoundPrefRow>(() => db.from("clinic_opd_round_prefs").select("*").eq("round_id", r.id).order("user_id"))).map((p) => p.user_id));
       const userIds = students.filter((u) => !answered.has(u));
       if (userIds.length) {

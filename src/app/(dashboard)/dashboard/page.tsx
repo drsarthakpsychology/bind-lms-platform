@@ -16,6 +16,8 @@ import { RefreshOnSave } from "@/components/save/refresh-on-save";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { TodayBlock } from "@/components/clinic/sessions";
 import { loadToday } from "../_clinic/bridge";
+import { loadMyRound } from "../_clinic/round-bridge";
+import { PrefPopup } from "@/components/clinic/pref-popup";
 
 /**
  * Home (plan section 8): one Continue card, today's goal, and the three
@@ -56,16 +58,20 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
   const preview = profile.role === "admin" && viewingAsStudent;
   // The same model the mobile app's Home is built from (src/lib/home/model.ts).
   // Today's clinic schedule loads beside the Home model; a clinic that is not set up shows nothing.
-  const [{ step, goal, quests, strengths, studyOpen, progress, dateLine, welcomeBack, allDone, upNext, tasksRow }, today] = await Promise.all([
+  const [{ step, goal, quests, strengths, studyOpen, progress, dateLine, welcomeBack, allDone, upNext, tasksRow }, today, myRound] = await Promise.all([
     loadHomeModel(profile, { preview }),
     loadToday().catch(() => null),
+    // The OPD preference popup (invited students with an open, unsaved preference).
+    loadMyRound().catch(() => null),
   ]);
   const clinic = today?.ok ? <TodayBlock today={today.data} /> : null;
+  const popup = <PrefPopup data={myRound?.ok ? myRound.data : null} />;
 
   if (v2) {
     return (
       <>
         <RefreshOnSave kinds={["learn", "complete", "progress"]} />
+        {popup}
         <HomeV2
           adminPreview={viewingAsStudent && profile.role === "admin"}
           welcomeBack={welcomeBack}
@@ -88,6 +94,7 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
     <>
     {/* A mark made just before coming here may still be saving: show it once it lands. */}
     <RefreshOnSave kinds={["learn", "complete", "progress"]} />
+    {popup}
     {clinic ? <div className="mx-auto mb-6 w-full max-w-5xl">{clinic}</div> : null}
     <HomeBody
       adminPreview={viewingAsStudent && profile.role === "admin"}
