@@ -18,6 +18,7 @@ import { useExplainView, ViewToggle } from "./view-toggle";
 import s from "./learn.module.css";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { AnswerStamp, HalftoneCorner, StreakMeter } from "@/components/reactions/graphics";
+import { FILL, fillTo } from "@/components/ds/parts";
 
 const EMPTY = emptyState();
 const MAX_REPEATS = 2;
@@ -151,7 +152,7 @@ export function Coach({ serverState, save, domain }: { serverState: LearnState |
     <div className={cn("mx-auto flex min-h-[calc(100dvh-var(--top-h)-4.5rem)] max-w-2xl flex-col")}>
       <div className="flex items-center gap-3">
         <div className="h-4 flex-1 overflow-hidden rounded-full border-2 border-foreground bg-muted">
-          <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${progress}%` }} />
+          <div className={`${FILL} rounded-full bg-primary`} style={fillTo(progress)} />
         </div>
         <StreakMeter streak={combo} />
       </div>

@@ -17,6 +17,7 @@ import type { WorkupView } from "@/lib/games/daily/workup/view";
 import type { WAction } from "@/lib/games/daily/workup/engine";
 import { CaseTimeline, Genogram } from "./case-diagrams";
 import { BudgetLine, CollateralPanel, daysWord, InvestigationDebrief, RankPicker, rupees, SnapStep } from "./investigation-parts";
+import { FILL, fillTo } from "@/components/ds/parts";
 
 type Move = (a: WAction) => void;
 
@@ -234,7 +235,7 @@ function TimeBar({ used, budget }: { used: number; budget: number }) {
         <Clock className="size-4" aria-hidden /> {left} of {budget} minutes left
       </p>
       <div className="h-3 overflow-hidden rounded-full border-2 border-foreground bg-card" role="meter" aria-valuemin={0} aria-valuemax={budget} aria-valuenow={used} aria-label="Interview time used">
-        <div className="h-full bg-primary transition-[width] duration-300" style={{ width: `${Math.min(100, (used / budget) * 100)}%` }} />
+        <div className={`${FILL} bg-primary`} style={fillTo((used / budget) * 100)} />
       </div>
     </div>
   );

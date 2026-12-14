@@ -21,6 +21,7 @@ import { HalftoneCorner } from "@/components/reactions/graphics";
 import { moodForScore } from "@/lib/reactions/stickers";
 import { Kbd, useHotkeys } from "@/lib/games-sims/ui/kit";
 import { FOCUS_BLOCK } from "@/components/play/feedback";
+import { PendingRing } from "@/components/ds/save";
 
 /** The finish sticker: happy for a good round, sad for a poor one. */
 function roundMood(answers: { correct: boolean }[]) {
@@ -198,8 +199,9 @@ export function ScenarioGame({
             Carry on
           </button>
         ) : null}
-        <button type="button" disabled={busy} aria-busy={busy} onClick={start} className="btn-sweep h-14 w-full rounded-2xl border-2 border-foreground bg-primary text-lg font-bold text-primary-foreground hard-shadow-md">
-          {busy ? "Loading..." : resumable ? "New patients" : "Start"}
+        <button type="button" disabled={busy} aria-busy={busy} onClick={start} className="btn-sweep relative h-14 w-full rounded-2xl border-2 border-foreground bg-primary text-lg font-bold text-primary-foreground hard-shadow-md">
+          {resumable ? "New patients" : "Start"}
+          {busy ? <PendingRing delayMs={0} className="absolute top-1/2 right-4 -translate-y-1/2" /> : null}
         </button>
       </div>
     );

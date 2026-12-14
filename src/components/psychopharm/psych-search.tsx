@@ -6,6 +6,7 @@ import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatBand } from "@/lib/psychopharm/format";
 import { MobileErrorLine } from "@/components/mobile/mobile-error-line";
+import { PanelBones } from "@/components/ds/loading";
 
 /**
  * Dr. Sarthak reviewed the data; this component only navigates to static,
@@ -263,7 +264,7 @@ export function PsychSearch({
               </button>
             </>
           ) : (
-            <p className="text-caption text-muted-foreground">Loading doses…</p>
+            <PanelBones lines={2} label="Loading doses" />
           )}
         </div>
       ) : null}

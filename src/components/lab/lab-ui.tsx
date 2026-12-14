@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { FILL, fillTo } from "@/components/ds/parts";
 
 /** Shared Lab building blocks, in the Neo-Brutalist Pastel world. */
 
@@ -45,7 +46,7 @@ export function RoundBar({ at, of, label = "Round" }: { at: number; of: number; 
         {label} {Math.min(at, of)} of {of}
       </p>
       <div className="h-2 overflow-hidden rounded-full border-2 border-foreground bg-background" aria-hidden>
-        <div className="h-full bg-primary transition-[width] duration-300" style={{ width: `${pct}%` }} />
+        <div className={`${FILL} bg-primary`} style={fillTo(pct)} />
       </div>
     </div>
   );

@@ -91,6 +91,19 @@ const LINE_SIZE = { sm: "h-1.5", md: "h-3", lg: "h-4" } as const;
 const LINE_TONE = { lime: "bg-primary", brand: "bg-brand" } as const;
 
 /**
+ * For a hand-built bar that keeps its own track (a border, a height, a
+ * colour): the fill moves with transform, never width, at the shared fill
+ * pace. The track must clip (overflow-hidden). Rounded fills stay round.
+ *   <div className={cn(FILL, "bg-primary")} style={fillTo(pct)} />
+ */
+export const FILL = "h-full w-full transition-transform duration-[var(--ds-fill)] ease-[var(--ds-ease-out)] motion-reduce:transition-none";
+
+export function fillTo(pct: number): React.CSSProperties {
+  const v = Number.isFinite(pct) ? Math.max(0, Math.min(100, pct)) : 0;
+  return { transform: `translateX(${(v - 100).toFixed(2)}%)` };
+}
+
+/**
  * A progress line: lime on a hairline track, fills in 600ms (scaleX, never
  * width, so it stays smooth on a weak phone). One look and one speed for
  * every bar in the app.

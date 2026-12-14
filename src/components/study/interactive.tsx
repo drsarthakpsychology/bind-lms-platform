@@ -16,6 +16,7 @@ import { useReaction } from "@/components/reactions/use-reaction";
 import { EndReaction, HalftoneCorner, ScoreDial } from "@/components/reactions/graphics";
 import { useUiV2 } from "@/components/ds/v2";
 import { ProgressLine } from "@/components/ds";
+import { FILL, fillTo } from "@/components/ds/parts";
 
 /* New design (ui_v2): shared button shapes for the test and the cards. */
 const v2Lime =
@@ -33,7 +34,7 @@ const v2Band = "-mx-5 bg-foreground px-5 py-6 text-background sm:mx-0 sm:rounded
 function ProgressBar({ value, max }: { value: number; max: number }) {
   return (
     <div className="h-2 overflow-hidden rounded-full border-2 border-foreground bg-card" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}>
-      <div className="h-full bg-brand transition-[width] duration-500" style={{ width: `${(value / Math.max(1, max)) * 100}%` }} />
+      <div className={`${FILL} bg-brand`} style={fillTo((value / Math.max(1, max)) * 100)} />
     </div>
   );
 }

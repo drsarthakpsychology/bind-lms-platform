@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useIdList, type ListKind } from "@/lib/prep/long-store";
 import { longCardsFor } from "./actions";
+import { PanelBones } from "@/components/ds/loading";
 
 type CardRow = { id: string; question: string; marks: number; subjectTitle: string; href: string };
 
@@ -47,7 +48,7 @@ function List({ kind, title, ids, rows }: { kind: ListKind; title: string; ids: 
         {title} <span className="font-mono text-sm text-muted-foreground">{ids.length}</span>
       </h2>
       {!rows ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <PanelBones rows={Math.min(ids.length, 4)} />
       ) : (
         <ul className="space-y-2">
           {list.map((r) => (

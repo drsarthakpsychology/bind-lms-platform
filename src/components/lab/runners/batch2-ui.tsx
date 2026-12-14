@@ -3,6 +3,7 @@
 import * as React from "react";
 import type { Point } from "@/lib/lab/scoring2";
 import { cn } from "@/lib/utils";
+import { FILL, fillTo } from "@/components/ds/parts";
 
 /** Small building blocks for Lab experiments 8 to 12 (kept apart from lab-ui). */
 
@@ -82,7 +83,7 @@ export function Meter({ value, label, valueText }: { value: number; label: strin
         <span className="font-mono tabular-nums text-link">{valueText ?? `${Math.round(v)}%`}</span>
       </div>
       <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v)} aria-valuetext={valueText} className="h-5 overflow-hidden rounded-md border-2 border-foreground bg-background">
-        <div className="h-full bg-primary transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${v}%` }} />
+        <div className={`${FILL} bg-primary`} style={fillTo(v)} />
       </div>
     </div>
   );

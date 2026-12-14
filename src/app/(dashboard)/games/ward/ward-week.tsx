@@ -22,6 +22,7 @@ import type { CaseContext } from "@/lib/cases/server";
 import { clearCaseProgress, saveCaseProgress, useCaseProgress } from "@/lib/cases/progress-client";
 import { noteAnswer, useToolHistory } from "@/lib/history/client";
 import { CaseMarkTag, RecycleNote } from "@/components/cases/case-mark";
+import { WaitMoment } from "@/components/motion/wait-moment";
 
 type Actions = {
   startWardSolo: (campaign: string) => Promise<WardSolo>;
@@ -743,7 +744,7 @@ function TeamPlay({ teamId, actions, onExit }: { teamId: string; actions: Action
         </Btn>
       </div>
     );
-  if (!view || seen === null) return <p className="px-4 py-8 text-body text-muted-foreground">Loading your team…</p>;
+  if (!view || seen === null) return <WaitMoment text="Finding your team" className="px-4 py-8" />;
 
   const scene = view.scene;
   const pending = seen < view.reveals.length ? view.reveals[seen] : null;

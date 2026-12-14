@@ -14,6 +14,8 @@ import { moodForScore } from "@/lib/reactions/stickers";
 import { Chai, ChaiSays } from "./chai";
 import { Summary } from "./player";
 import s from "./learn.module.css";
+import { PendingRing } from "@/components/ds/save";
+import { FILL, fillTo } from "@/components/ds/parts";
 
 export type TermsStartResult = { ok: true; token: string; total: number; question: TermsQuestion } | { ok: false; error: string };
 export type TermsAnswerResult = { ok: true; reveal: TermsReveal; next: TermsQuestion | null } | { ok: false; error: string };
@@ -138,9 +140,10 @@ export function TermsGame({
             startHowTo("say-it-clinically");
             void begin();
           }}
-          className="btn-sweep h-14 w-full rounded-2xl border-2 border-foreground bg-primary text-lg font-bold text-primary-foreground hard-shadow-md"
+          className="btn-sweep relative h-14 w-full rounded-2xl border-2 border-foreground bg-primary text-lg font-bold text-primary-foreground hard-shadow-md"
         >
-          {busy ? "Loading..." : "Start"}
+          Start
+          {busy ? <PendingRing delayMs={0} className="absolute top-1/2 right-4 -translate-y-1/2" /> : null}
         </button>
       </div>
     );
@@ -149,7 +152,7 @@ export function TermsGame({
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <div className="h-3 overflow-hidden rounded-full border-2 border-foreground">
-        <div className="h-full bg-primary transition-[width]" style={{ width: `${(i / round.total) * 100}%` }} />
+        <div className={`${FILL} bg-primary`} style={fillTo((i / round.total) * 100)} />
       </div>
       <p className="text-eyebrow text-link">
         {q.kind === "words" ? "Words matter" : "Case-sheet language"}
