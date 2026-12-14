@@ -109,6 +109,38 @@ describe("admin v2, second batch", () => {
     expect(screen.getByText("Course files (2)")).toBeInTheDocument();
   });
 
+  it("Courses: a lecture row carries its task tag; the Default task panel is a closed section for Super Admins only", () => {
+    const lesson = { id: "l1", number: 4, title: "History taking", status: { label: "Unlocked", tone: "ok" as const }, video: { label: "No video", tone: "quiet" as const }, assignment: <span>Task live: LinkedIn post</span>, actions: null };
+    const props = { title: "Foundations", published: true, count: "1", emptyText: null, weeks: [{ week: 1, lessons: [lesson] }], addOpen: false, people: null, materials: null, materialCount: 0 };
+    const { unmount } = render(<CourseDetailV2 {...props} taskDefault={<form aria-label="Default task" />} taskDefaultSummary="New lectures start with: LinkedIn post, due 72 hours after it goes live." />);
+    expect(screen.getAllByText("Task live: LinkedIn post").length).toBeGreaterThan(0);
+    expect(screen.getByText("Default task for new lectures · LinkedIn post, due 72 hours after it goes live")).toBeInTheDocument();
+    unmount();
+    render(<CourseDetailV2 {...props} />);
+    expect(screen.queryByText(/Default task for new lectures/)).toBeNull();
+  });
+
+  it("Courses: a lecture with a task shows its hand-in counts, linking to its review page; none without a task", () => {
+    const base = { number: 1, status: { label: "Unlocked", tone: "ok" as const }, video: { label: "No video", tone: "quiet" as const }, actions: null };
+    render(
+      <CourseDetailV2
+        title="Foundations"
+        published
+        count="2"
+        emptyText={null}
+        addOpen={false}
+        people={null}
+        materials={null}
+        materialCount={0}
+        weeks={[{ week: 1, lessons: [{ ...base, id: "l1", title: "With task", taskCounts: { sent: 3, toCheck: 1, href: "/admin/submissions?lesson=l1" } }, { ...base, id: "l2", title: "No task" }]}]}
+      />,
+    );
+    const links = screen.getAllByRole("link", { name: "Task: 3 sent, 1 to check" });
+    expect(links.length).toBeGreaterThan(0);
+    for (const l of links) expect(l).toHaveAttribute("href", "/admin/submissions?lesson=l1");
+    expect(screen.getAllByRole("link", { name: /^Task:/ })).toHaveLength(links.length);
+  });
+
   it("What's live and Medicines: numbers in words, the view-only notice, an empty filter result", () => {
     const { unmount } = render(<FlagsV2 counts={{ unlocked: 2, live: 1, off: 0 }} canWrite={false} groups={[{ title: "Learning", items: [<li key="a">Notes</li>] }, { title: "Other", items: [] }]} />);
     expect(screen.getByText("open to students")).toBeInTheDocument();

@@ -1,16 +1,18 @@
 import { useLocalSearchParams } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
-import { PenLine } from "lucide-react-native";
+import { PenLine, Plus, SlidersHorizontal } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Row, RowList, RowsSkeleton, T } from "@/ds";
-import { EmptyState, Screen } from "../ui";
+import { Button, Field, Row, RowList, RowsSkeleton, Sheet, T } from "@/ds";
+import { BarAction, EmptyState, Screen } from "../ui";
 import { space, useTheme } from "@/theme";
-import { useCohort, useCohorts, useRefreshAdmin } from "../api";
+import { useAdminAction, useCohort, useCohorts, useRefreshAdmin } from "../api";
+import { DateField } from "../date-field";
+import { cohortChanges, cohortDatesProblem, cohortNameProblem, opsCalls, useLessons } from "../ops";
 import type { CohortStatus } from "../extra";
 import { accountLabel, accountTone, ago, day, pct, plural, type Tone } from "../format";
-import { Figures, Loaded, Meter, Quiet, ScrollTabs, Status } from "../kit";
+import { FilterChips, Figures, Loaded, Meter, Quiet, ScrollTabs, Status } from "../kit";
 import { openCompose, openStudent } from "../nav";
 import { useAdminRole } from "../role";
 
@@ -20,12 +22,78 @@ export const COHORT_STATUS: Record<CohortStatus, { label: string; tone: Tone }> 
   ended: { label: "Finished", tone: "quiet" },
 };
 
-/** Cohorts: pick one. */
+type CohortDraft = { name: string; status: CohortStatus; starts: string; ends: string; courseId: string };
+type CohortBefore = { id: string; name: string; status: CohortStatus; starts: string | null; ends: string | null };
+
+/**
+ * Make a cohort, or change one: name, state and dates (and the course, when
+ * making one). The website's createCohort and updateCohort rules, checked on
+ * the phone first so a mistake shows at once. Super Admin only.
+ */
+function CohortSheet({ open, onClose, before }: { open: boolean; onClose: () => void; before?: CohortBefore | null }) {
+  const courses = useLessons();
+  const { run, busy } = useAdminAction();
+  const blank = (): CohortDraft => ({ name: before?.name ?? "", status: before?.status ?? "upcoming", starts: before?.starts?.slice(0, 10) ?? "", ends: before?.ends?.slice(0, 10) ?? "", courseId: "" });
+  const [d, setD] = React.useState<CohortDraft>(blank);
+  const [error, setError] = React.useState<string | null>(null);
+  const [was, setWas] = React.useState<boolean>(open);
+  // Opening again starts from the cohort as it is now.
+  if (open !== was) {
+    setWas(open);
+    if (open) {
+      setD(blank());
+      setError(null);
+    }
+  }
+  const set = (p: Partial<CohortDraft>) => setD((x) => ({ ...x, ...p }));
+  const save = async () => {
+    const p = cohortNameProblem(d.name) ?? cohortDatesProblem(d.starts, before ? d.ends : "");
+    if (p) return setError(p);
+    setError(null);
+    if (before) {
+      const body = cohortChanges(before, d);
+      if (!Object.keys(body).length) return onClose();
+      const r = await run("access", () => opsCalls.editCohort(before.id, body), { done: "Cohort saved", tag: "cohort" });
+      if (r) onClose();
+    } else {
+      const r = await run("access", () => opsCalls.createCohort({ name: d.name.trim(), status: d.status, startsOn: d.starts || null, courseId: d.courseId || null }), { done: `${d.name.trim()} made`, tag: "cohort" });
+      if (r) {
+        onClose();
+        if (r.id) pushOnce(`/admin/cohort/${r.id}`);
+      }
+    }
+  };
+  const courseList = courses.data?.courses ?? [];
+  return (
+    <Sheet open={open} onClose={onClose} title={before ? "Change this cohort" : "Make a cohort"} testID="cohort-sheet">
+      <View style={{ gap: space[4] }}>
+        <Field label="Name" value={d.name} onChangeText={(v) => set({ name: v })} maxLength={80} hint="For example: Cohort Three" testID="cohort-name" />
+        <FilterChips label="State" value={d.status} onChange={(v) => set({ status: v })} options={(Object.keys(COHORT_STATUS) as CohortStatus[]).map((k) => ({ id: k, name: COHORT_STATUS[k].label }))} testID="cohort-status" />
+        <DateField label="Starts" value={d.starts} onChange={(v) => set({ starts: v })} optional="No start date yet" testID="cohort-starts" />
+        {before ? <DateField label="Ends" value={d.ends} onChange={(v) => set({ ends: v })} optional="No end date" testID="cohort-ends" /> : null}
+        {!before && courseList.length ? (
+          <FilterChips label="Course" value={d.courseId} onChange={(v) => set({ courseId: v })} options={[{ id: "", name: "None yet" }, ...courseList.map((c) => ({ id: c.id, name: c.title }))]} testID="cohort-course" />
+        ) : null}
+        {error ? (
+          <T v="small" tone="alert" accessibilityRole="alert" testID="cohort-error">
+            {error}
+          </T>
+        ) : null}
+        <Button label={before ? "Save" : "Make the cohort"} icon={before ? undefined : <Plus size={20} />} busy={busy === "cohort"} onPress={() => void save()} testID="cohort-save" />
+        <Button kind="text" full label="Cancel" onPress={onClose} />
+      </View>
+    </Sheet>
+  );
+}
+
+/** Cohorts: pick one, or make one. */
 export function AdminCohortsScreen() {
   const q = useCohorts();
   const { refresh, refreshing } = useRefreshAdmin();
+  const { canWrite } = useAdminRole();
+  const [making, setMaking] = React.useState(false);
   return (
-    <Screen title="Cohorts" testID="admin-cohorts" onRefresh={refresh} refreshing={refreshing}>
+    <Screen title="Cohorts" testID="admin-cohorts" onRefresh={refresh} refreshing={refreshing} right={canWrite ? <BarAction label="Make a cohort" icon={Plus} onPress={() => setMaking(true)} testID="cohort-make" /> : undefined}>
       <Loaded q={q} soon what="cohorts" skeleton={<RowsSkeleton rows={3} />}>
         {(d) =>
           d.items.length ? (
@@ -43,10 +111,11 @@ export function AdminCohortsScreen() {
               ))}
             </RowList>
           ) : (
-            <EmptyState mood="empty" title="No cohorts yet" body="Make one on the website." />
+            <EmptyState mood="empty" title="No cohorts yet" body={canWrite ? undefined : "A Super Admin can make one."} action={canWrite ? { label: "Make a cohort", onPress: () => setMaking(true), primary: true } : undefined} />
           )
         }
       </Loaded>
+      <CohortSheet open={making} onClose={() => setMaking(false)} />
     </Screen>
   );
 }
@@ -64,8 +133,9 @@ export function AdminCohortScreen() {
   const q = useCohort(String(id));
   const [tab, setTab] = React.useState<(typeof TABS)[number]["id"]>("members");
   const { canWrite } = useAdminRole();
+  const [editing, setEditing] = React.useState(false);
   return (
-    <Screen title={q.data?.name ?? "Cohort"} testID="admin-cohort" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={canWrite && q.data?.people.length ? <Button label="Message this cohort" icon={<PenLine size={20} color={c.onPrimary} />} onPress={() => openCompose({ cohort: String(id) })} testID="cohort-message" /> : undefined}>
+    <Screen title={q.data?.name ?? "Cohort"} testID="admin-cohort" gap={space[5]} right={canWrite && q.data ? <BarAction label="Change this cohort" icon={SlidersHorizontal} onPress={() => setEditing(true)} testID="cohort-edit" /> : undefined} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={canWrite && q.data?.people.length ? <Button label="Message this cohort" icon={<PenLine size={20} color={c.onPrimary} />} onPress={() => openCompose({ cohort: String(id) })} testID="cohort-message" /> : undefined}>
       <Loaded q={q} soon what="this cohort" skeleton={<RowsSkeleton rows={6} />}>
         {(d) => (
           <>
@@ -122,6 +192,7 @@ export function AdminCohortScreen() {
           </>
         )}
       </Loaded>
+      <CohortSheet open={editing} onClose={() => setEditing(false)} before={q.data ? { id: String(id), name: q.data.name, status: q.data.status, starts: q.data.starts, ends: q.data.ends } : null} />
     </Screen>
   );
 }

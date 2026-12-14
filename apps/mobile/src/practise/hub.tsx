@@ -22,6 +22,9 @@ import type { PractiseHubData, PractiseRow, PrepHome, XpShop } from "./contract"
 import { Emblem, loadLine } from "./frame";
 import { EntryIcon } from "./icons";
 
+/** The id the server gives the "Investigate any case" row (it is not in the server's native list, so it says "web"). */
+export const INVESTIGATE_ROW = "daily?investigate=1";
+
 /** The server's row id to the app screen and its icon. */
 const APP: Record<string, { href: string; icon: Icon }> = {
   daily: { href: "/case/daily", icon: "sun" },
@@ -50,14 +53,16 @@ const APP: Record<string, { href: string; icon: Icon }> = {
   quiz: { href: "/game/leaderboard?board=quiz", icon: "trophy" },
   overall: { href: "/game/leaderboard?board=overall", icon: "trophy" },
   testing: { href: "/testing", icon: "list" },
+  // "Investigate any case": the server builds this id from the website link (/practice/daily?investigate=1).
+  [INVESTIGATE_ROW]: { href: "/case/investigate", icon: "search" },
 };
 
 /**
  * Rows the server still sends as "web" so older builds keep opening the
- * website, which this build draws natively (the Testing Lab). Kept as the
+ * website, which this build draws natively (the Testing Lab, Investigate any case). Kept as the
  * same object per answer, so memoised children do not redraw.
  */
-const NATIVE_HERE = new Set(["testing"]);
+const NATIVE_HERE = new Set(["testing", INVESTIGATE_ROW]);
 const owned = new WeakMap<PractiseHubData, PractiseHubData>();
 export function ownScreens(s: PractiseHubData | undefined): PractiseHubData | undefined {
   if (!s) return s;
@@ -147,6 +152,7 @@ const LEVEL_OF: Record<string, LevelId> = {
   detective: "apply",
   comorbid: "apply",
   daily: "cases",
+  [INVESTIGATE_ROW]: "cases",
   "two-minute": "cases",
   formulation: "cases",
   escape: "cases",
@@ -379,7 +385,7 @@ export function PractiseHub() {
   const solved = daily?.trailing === "Done today";
   const resume = s?.resume ? hrefFor(s.resume.target) : null;
   const field = !s ? null : daily ? (
-    <FieldCard live={!solved} title={solved ? "Today's patient is solved" : "Today's patient"} meta={solved ? "A new one comes at midnight." : "Name the diagnosis in as few clues as you can."} action={{ label: solved ? "Practice case" : "Open", onPress: () => pushOnce(solved ? "/case/daily?mode=practice" : "/case/daily"), testID: "hub-daily" }} />
+    <FieldCard live={!solved} title={solved ? "Today's patient is solved" : "Today's patient"} meta={solved ? "A new one comes at midnight, India time." : "Name the diagnosis in as few clues as you can."} action={{ label: solved ? "Practice case" : "Open", onPress: () => pushOnce(solved ? "/case/daily?mode=practice" : "/case/daily"), testID: "hub-daily" }} />
   ) : s.resume && resume ? (
     <FieldCard title={s.resume.title} meta="Pick up where you left off." action={{ label: "Carry on", onPress: () => pushOnce(resume), testID: "hub-carry-on" }} />
   ) : null;

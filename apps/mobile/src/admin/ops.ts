@@ -1,0 +1,160 @@
+/**
+ * Round 12, the owner runs the school from his phone: make and edit a
+ * cohort, his own signed-in devices, each lesson's go-live status and title,
+ * and which database steps are still waiting. Each read goes to an admin
+ * route on the website (src/app/api/app/v1/admin/*); writes are refused there
+ * for view-only admins (except their own devices, as on the website).
+ * Answers are read defensively, so a missing field never breaks a screen.
+ */
+import { useQuery } from "@tanstack/react-query";
+
+import { keys } from "@/api/queries";
+import { api } from "@/auth";
+import type * as A from "./contract";
+import { arr, bool, num, numOr, obj, str } from "./safe";
+
+const k = keys.admin;
+const enc = encodeURIComponent;
+const get = (path: string) => api.get<unknown>(path);
+
+const LESSON_STATES: readonly A.LessonStatus[] = ["hidden", "live", "unlocked"];
+const STEP_STATES: readonly A.DatabaseStep["state"][] = ["applied", "waiting", "unknown"];
+const pick = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
+
+/* -------------------------------------------------------------- lessons */
+
+export function lessonsFrom(v: unknown): A.AdminLessons {
+  const r = obj(v);
+  const ready = bool(r.statusReady, true);
+  return {
+    statusReady: ready,
+    canWrite: bool(r.canWrite),
+    courses: arr(r.courses)
+      .map((x) => {
+        const c = obj(x);
+        return {
+          id: str(c.id),
+          title: str(c.title, "Course"),
+          published: bool(c.published, true),
+          lessons: arr(c.lessons)
+            .map((y) => {
+              const l = obj(y);
+              return { id: str(l.id), title: str(l.title, "Lesson"), week: numOr(l.week), status: ready ? pick(l.status, LESSON_STATES, "unlocked") : "unlocked", hasVideo: bool(l.hasVideo) };
+            })
+            .filter((l) => l.id),
+        };
+      })
+      .filter((c) => c.id),
+  };
+}
+
+/** The website builder's words for each status, and what students see. */
+export const LESSON_STATUS: Record<A.LessonStatus, { label: string; about: string; tone: "quiet" | "info" | "ok" }> = {
+  hidden: { label: "Hidden", about: "Students do not see this lesson.", tone: "quiet" },
+  live: { label: "Yet to be live", about: "Students see it with a lock and cannot play it.", tone: "info" },
+  unlocked: { label: "Unlocked", about: "Students see it and can play it.", tone: "ok" },
+};
+export const LESSON_ORDER: readonly A.LessonStatus[] = ["unlocked", "live", "hidden"];
+
+/** Which changes ask first: anything that takes a lesson away from students. */
+export function closesLesson(from: A.LessonStatus, to: A.LessonStatus): boolean {
+  const open = { hidden: 0, live: 1, unlocked: 2 } as const;
+  return open[to] < open[from];
+}
+
+export function lessonTitleProblem(title: string): string | null {
+  const t = title.trim();
+  if (!t) return "Give the lesson a title.";
+  if (t.length > 200) return "Keep the title under 200 characters.";
+  return null;
+}
+
+/* -------------------------------------------------------------- cohorts */
+
+export function cohortNameProblem(name: string): string | null {
+  const n = name.trim();
+  if (!n) return "Give the cohort a name.";
+  if (n.length > 80) return "Keep the name under 80 characters.";
+  if (n.startsWith("Test mode ")) return "That name is kept for test mode. Pick another.";
+  return null;
+}
+
+export function cohortDatesProblem(startsOn: string, endsOn: string): string | null {
+  return startsOn && endsOn && endsOn < startsOn ? "The end date is before the start date." : null;
+}
+
+/** Only what changed, so an edit never clears a field by accident. */
+export function cohortChanges(before: { name: string; status: string; starts: string | null; ends: string | null }, after: { name: string; status: "upcoming" | "active" | "ended"; starts: string; ends: string }): A.CohortEditBody {
+  const out: A.CohortEditBody = {};
+  if (after.name.trim() !== before.name) out.name = after.name.trim();
+  if (after.status !== before.status) out.status = after.status;
+  if ((after.starts || null) !== (before.starts ? before.starts.slice(0, 10) : null)) out.startsOn = after.starts || null;
+  if ((after.ends || null) !== (before.ends ? before.ends.slice(0, 10) : null)) out.endsOn = after.ends || null;
+  return out;
+}
+
+/* -------------------------------------------------------------- devices */
+
+export function devicesFrom(v: unknown): A.MyDevicesData {
+  const r = obj(v);
+  return {
+    browsersReady: bool(r.browsersReady, true),
+    phonesReady: bool(r.phonesReady, true),
+    lines: arr(r.lines)
+      .map((x) => {
+        const l = obj(x);
+        return { kind: l.kind === "browser" ? ("browser" as const) : ("phone" as const), id: str(l.id), name: str(l.name, "Device"), detail: str(l.detail, "Signed in"), current: bool(l.current) };
+      })
+      .filter((l) => l.id),
+  };
+}
+
+/* ------------------------------------------------------ database steps */
+
+export function stepsFrom(v: unknown): A.DatabaseSteps {
+  const r = obj(v);
+  const steps = arr(r.steps)
+    .map((x) => {
+      const s = obj(x);
+      const file = str(s.file);
+      const note = str(s.note);
+      return { id: str(s.id), title: str(s.title, "Database step"), turnsOn: str(s.turnsOn), state: pick(s.state, STEP_STATES, "unknown"), canCheck: bool(s.canCheck, true), ...(note ? { note } : {}), ...(file ? { file } : {}) };
+    })
+    .filter((s) => s.id);
+  return { checkedAt: str(r.checkedAt), steps, waiting: num(r.waiting, steps.filter((s) => s.state === "waiting").length) };
+}
+
+/** The line over the list: the website's stepsSummary (src/lib/ops/pending-steps-words.ts), word for word. */
+export function stepsSummary(steps: readonly Pick<A.DatabaseStep, "state" | "canCheck">[]): string {
+  const waiting = steps.filter((s) => s.state === "waiting").length;
+  const failed = steps.filter((s) => s.state === "unknown" && s.canCheck).length;
+  const unseen = steps.filter((s) => !s.canCheck).length;
+  const parts: string[] = [];
+  if (waiting) parts.push(`${waiting} ${waiting === 1 ? "update is" : "updates are"} waiting to be pasted. The parts they turn on stay off until then.`);
+  if (failed) parts.push(`${failed === 1 ? "One update" : "Some updates"} could not be checked just now.`);
+  if (unseen) parts.push(`${unseen === 1 ? "One update" : `${unseen} updates`} cannot be checked from here.`);
+  return parts.length ? parts.join(" ") : "Every update is in. Nothing is waiting.";
+}
+
+export const STEP_WORD: Record<A.DatabaseStep["state"], { label: string; tone: "ok" | "warn" | "quiet" }> = {
+  applied: { label: "Done", tone: "ok" },
+  waiting: { label: "Waiting", tone: "warn" },
+  unknown: { label: "Could not check", tone: "quiet" },
+};
+
+/* ---------------------------------------------------------------- reads */
+
+export const useLessons = () => useQuery({ queryKey: k("lessons12"), queryFn: async () => lessonsFrom(await get("/admin/lessons")) });
+export const useMyDevices = () => useQuery({ queryKey: k("my-devices12"), queryFn: async () => devicesFrom(await get("/admin/devices/mine")) });
+export const useDatabaseSteps = () => useQuery({ queryKey: k("db-steps12"), queryFn: async () => stepsFrom(await get("/admin/database-steps")), staleTime: 60_000 });
+
+/* --------------------------------------------------------------- writes */
+
+export const opsCalls = {
+  createCohort: async (body: A.CohortCreateBody) => ({ id: str(obj(await api.post<unknown>("/admin/cohorts/create", body)).id) }),
+  editCohort: (id: string, body: A.CohortEditBody) => api.patch<{ id: string }>(`/admin/cohorts/${enc(id)}/settings`, body),
+  setLessonStatus: (id: string, status: A.LessonStatus) => api.patch<{ id: string }>(`/admin/lessons/${enc(id)}`, { status } satisfies A.LessonEditBody),
+  renameLesson: (id: string, title: string) => api.patch<{ id: string }>(`/admin/lessons/${enc(id)}`, { title } satisfies A.LessonEditBody),
+  signOutDevice: (body: A.SignOutDeviceBody) => api.post<{ signedOut: true }>("/admin/devices/mine/sign-out", body),
+  signOutOthers: () => api.post<{ signedOut: true }>("/admin/devices/mine/sign-out-others", {}),
+};

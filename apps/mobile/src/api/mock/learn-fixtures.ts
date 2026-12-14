@@ -77,10 +77,20 @@ function entry(slug: string): Record<string, unknown> | null {
   return { ...r, data: { slug, term: r.label, means: r.summary, clinical: "Reported by the patient or seen in how they talk about their day.", why: "It points to *depression* more than to ordinary sadness.", mixup: "Apathy: not caring, rather than not enjoying.", hook: "An- means without; hedone means pleasure.", area: "Mood", sayings: ["Nothing feels good any more", "I just don't care about my hobbies"], related: ["major-depressive-disorder", "psychomotor-retardation"] } };
 }
 
+function daysFromNow(n: number): string {
+  return new Date(Date.now() + n * 86_400_000).toISOString();
+}
+
 const ASSIGNMENTS: C.AssignmentRow[] = [
   { id: "a5", lessonId: "l5", courseId: "course-1", title: "Write a short case summary", lessonTitle: "Depression: how it presents in the clinic", week: 3, dueAt: "2026-11-20T18:29:00.000Z", status: "not_started", score: null },
   { id: "a3", lessonId: "l3", courseId: "course-1", title: "MSE of a role-play patient", lessonTitle: "Mental status examination, part one", week: 2, dueAt: null, status: "submitted", score: null },
   { id: "a1", lessonId: "l1", courseId: "course-1", title: "What a psychologist does", lessonTitle: "What clinical psychology is, and is not", week: 1, dueAt: null, status: "graded", score: 90 },
+  // Lecture tasks (round 12): one row per kind and state, matching the lectures' tasks in fixtures.ts.
+  { id: "t3", lessonId: "l3", courseId: "course-1", title: "Write a short reflection", lessonTitle: "Mental status examination, part one", week: 2, dueAt: daysFromNow(3), status: "not_started", score: null, kind: "text", state: "redo", required: true, maxMarks: null, isLate: false },
+  { id: "t7", lessonId: "l7", courseId: "course-1", title: "Post what you learned on LinkedIn", lessonTitle: "Anxiety disorders: telling them apart", week: 4, dueAt: daysFromNow(3), status: "not_started", score: null, kind: "linkedin", state: "not_done", required: true, maxMarks: 10, isLate: false },
+  { id: "t4", lessonId: "l4", courseId: "course-1", title: "Check your understanding", lessonTitle: "Mental status examination, part two", week: 2, dueAt: daysFromNow(3), status: "not_started", score: null, kind: "quiz", state: "not_done", required: true, maxMarks: 6, isLate: false },
+  { id: "t2", lessonId: "l2", courseId: "course-1", title: "Share a public post", lessonTitle: "The first interview: building rapport", week: 1, dueAt: daysFromNow(-2), status: "submitted", score: null, kind: "link", state: "sent", required: true, maxMarks: null, isLate: true },
+  { id: "t1", lessonId: "l1", courseId: "course-1", title: "Post what you learned on LinkedIn", lessonTitle: "What clinical psychology is, and is not", week: 1, dueAt: null, status: "graded", score: 8, kind: "linkedin", state: "accepted", required: true, maxMarks: 10, isLate: false },
 ];
 
 const JOURNEY: C.Journey = {

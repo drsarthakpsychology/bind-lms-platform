@@ -69,3 +69,27 @@ describe("pickUpNext (new Home)", () => {
     expect(pickUpNext(input, pickContinue(input))).toEqual([]);
   });
 });
+
+import { pickTasksRow, taskCounts } from "./next-step";
+describe("Tasks row (Home)", () => {
+  it("is hidden when nothing is open", () => {
+    expect(pickTasksRow(null)).toBeNull();
+    expect(pickTasksRow(taskCounts([{ state: "sent", dueAt: null }, { state: "accepted", dueAt: null }, { state: "rejected", dueAt: null }]))).toBeNull();
+  });
+  it("Do it again comes first", () => {
+    const t = taskCounts([{ state: "not_done", dueAt: "2026-12-16T12:30:00Z" }, { state: "redo", dueAt: null }]);
+    expect(t).toEqual({ redo: 1, todo: 1, soonestDue: "2026-12-16T12:30:00.000Z" });
+    expect(pickTasksRow(t)).toEqual({ kind: "tasks", title: "Tasks", meta: "Do it again", href: "/assignments" });
+  });
+  it("else the soonest due time in India time, with no counts", () => {
+    const t = taskCounts([{ state: "not_done", dueAt: "2026-12-20T12:30:00Z" }, { state: "not_done", dueAt: "2026-12-16T12:30:00Z" }, { state: "not_done", dueAt: null }]);
+    const row = pickTasksRow(t)!;
+    expect(row.meta).toBe("Next due 16 Dec, 6:00 pm");
+    expect(`${row.title} ${row.meta}`).not.toMatch(/\b\d+ tasks?\b/);
+    expect(pickTasksRow(taskCounts([{ state: "not_done", dueAt: null }]))!.meta).toBe("To do");
+  });
+  it("the hero calls an open task a task", () => {
+    const a = { title: "Lecture 3", href: "/courses/c/lessons/3?tab=assignment", week: 2, number: null, kind: "assignment" as const, started: true };
+    expect(pickContinue({ lecture: a, study: null, weakest: null, dailyCase: false }).meta).toBe("Week 2 task");
+  });
+});

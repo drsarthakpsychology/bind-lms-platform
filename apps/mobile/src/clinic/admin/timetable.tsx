@@ -17,6 +17,7 @@ import { dateLabel, dayLong, dayShort, isOpd, KIND_NAME, KINDS, minutesOf, parse
 import { SessionLine } from "../parts";
 import { MultiPills, Pills } from "./kit";
 import { countsLine } from "./today";
+import { NewSessionSheet, repeatLine, repeatTag, SessionManage, StopRepeating } from "./session-day";
 
 /** A start and an end typed as "10 am", "17:30": both read, the end after the start. */
 export function checkTimes(start: string, end: string): { start: string; end: string } | string {
@@ -27,7 +28,7 @@ export function checkTimes(start: string, end: string): { start: string; end: st
   return { start: a, end: b };
 }
 
-type Draft = { weekday: Weekday; date: string; kind: SessionKind; title: string; start: string; end: string; place: string; link: string; cohortIds: string[]; compulsory: boolean; note: string };
+type Draft = { weekday: Weekday; date: string; kind: SessionKind; title: string; start: string; end: string; place: string; link: string; cohortIds: string[]; compulsory: boolean; note: string; validTo: string };
 
 /** A weekly slot (`slot` set or a new one) or a one-off session (`oneOff`). */
 function SessionSheet({ open, onClose, cohorts, cohortId, slot, oneOff }: { open: boolean; onClose: () => void; cohorts: Ref[]; cohortId: string; slot?: Slot | null; oneOff?: boolean }) {
@@ -43,6 +44,7 @@ function SessionSheet({ open, onClose, cohorts, cohortId, slot, oneOff }: { open
     cohortIds: slot?.cohortIds ?? [cohortId],
     compulsory: slot?.compulsory ?? true,
     note: "",
+    validTo: slot?.validTo ?? "",
   }));
   const [error, setError] = React.useState<string | null>(null);
   const { run, busy } = useAdminAction();
@@ -52,6 +54,7 @@ function SessionSheet({ open, onClose, cohorts, cohortId, slot, oneOff }: { open
     if (typeof t === "string") return setError(t);
     if (!d.cohortIds.length) return setError("Pick at least one cohort.");
     if (d.kind === "other" && !d.title.trim()) return setError("Name this session.");
+    if (!oneOff && !d.validTo) return setError("Pick the last day it repeats.");
     setError(null);
     const base = { kind: d.kind, title: d.title.trim(), start: t.start, end: t.end, place: d.place.trim() || null, link: d.link.trim() || null, cohortIds: d.cohortIds, compulsory: d.compulsory };
     const r = await run(
@@ -61,7 +64,9 @@ function SessionSheet({ open, onClose, cohorts, cohortId, slot, oneOff }: { open
           await adminClinicCalls.addSession({ ...base, date: d.date, note: d.note.trim() || null });
           return "Session added. Students get a notification.";
         }
-        await (slot ? adminClinicCalls.editSlot(slot.id, { ...base, weekday: d.weekday }) : adminClinicCalls.addSlot({ ...base, weekday: d.weekday }));
+        // The first and last day stay with the slot (a change never makes it repeat for ever).
+        const days = { validFrom: slot?.validFrom ?? null, validTo: d.validTo || null };
+        await (slot ? adminClinicCalls.editSlot(slot.id, { ...base, weekday: d.weekday, ...days }) : adminClinicCalls.addSlot({ ...base, weekday: d.weekday, ...days }));
         // Make the sessions for the next 8 weeks from the timetable (only the missing ones).
         const made = await adminClinicCalls.apply(cohortId).catch(() => null);
         return made && made.created ? `Timetable saved. ${made.created} new ${made.created === 1 ? "session" : "sessions"} in the next 8 weeks.` : "Timetable saved";
@@ -87,7 +92,7 @@ function SessionSheet({ open, onClose, cohorts, cohortId, slot, oneOff }: { open
         {d.kind === "online_class" ? <Field label="Link" value={d.link} onChangeText={(v) => set({ link: v })} autoCapitalize="none" keyboardType="url" testID="slot-link" /> : <Field label="Place" value={d.place} onChangeText={(v) => set({ place: v })} maxLength={80} testID="slot-place" />}
         <MultiPills label="Cohorts" options={cohorts} value={d.cohortIds} onChange={(v) => set({ cohortIds: v })} testID="slot-cohorts" />
         <SwitchRow title="Compulsory" meta={isOpd(d.kind) ? "OPD is only for the students assigned that day" : "Counts for attendance"} value={d.compulsory} onChange={(v) => set({ compulsory: v })} testID="slot-compulsory" />
-        {oneOff ? <Field label="Note to students (optional)" value={d.note} onChangeText={(v) => set({ note: v })} maxLength={200} testID="slot-note" /> : null}
+        {oneOff ? <Field label="Note to students (optional)" value={d.note} onChangeText={(v) => set({ note: v })} maxLength={200} testID="slot-note" /> : <DateField label={`Last ${dayLong(d.weekday)}`} value={d.validTo} onChange={(v) => set({ validTo: v })} min={todayIST()} testID="slot-until" />}
         {error ? (
           <T v="small" tone="alert" accessibilityRole="alert" testID="slot-error">
             {error}
@@ -135,12 +140,15 @@ function MoveSheet({ s, onClose }: { s: AdminSession; onClose: () => void }) {
 
 function Weekly({ t, canWrite, cohorts, cohortId }: { t: Timetable; canWrite: boolean; cohorts: Ref[]; cohortId: string }) {
   const c = useTheme();
-  const [edit, setEdit] = React.useState<Slot | null | "new">(null);
+  const today = todayIST();
+  const [edit, setEdit] = React.useState<Slot | null>(null);
+  const [adding, setAdding] = React.useState(false);
   const [remove, setRemove] = React.useState<Slot | null>(null);
   const { run, busy } = useAdminAction();
   return (
     <View style={{ gap: space[5] }}>
-      <Locked><Button kind="quiet" label="Add a weekly slot" icon={<Plus size={20} color={c.ink} />} onPress={() => setEdit("new")} testID="slot-add" /></Locked>
+      <Locked><Button label="New session" icon={<Plus size={20} color={c.onPrimary} />} onPress={() => setAdding(true)} testID="slot-add" /></Locked>
+      <T v="small" tone="muted">Nothing repeats unless you switch on Repeat every week.</T>
       {WEEKDAYS.map((w) => {
         const rows = t.slots.filter((s) => s.weekday === w);
         if (!rows.length) return null;
@@ -150,9 +158,18 @@ function Weekly({ t, canWrite, cohorts, cohortId }: { t: Timetable; canWrite: bo
               {rows.map((s) => (
                 <View key={s.id} style={{ borderTopWidth: 1, borderColor: c.hairline }}>
                   <SessionLine s={{ ...s, date: "", status: "scheduled", note: null, mine: null, batch: null }} testID={`slot-${s.id}`} trailing={s.cohortIds.length > 1 ? <T v="small" tone="muted">{cohorts.filter((x) => s.cohortIds.includes(x.id)).map((x) => x.name).join(", ")}</T> : undefined} />
-                  <Locked><View style={{ flexDirection: "row", gap: space[2], marginLeft: 48, paddingBottom: space[3] }}>
-                      <SmallButton label="Change" onPress={() => setEdit(s)} testID={`slot-${s.id}-edit`} />
-                      <SmallButton label="Remove" danger onPress={() => setRemove(s)} testID={`slot-${s.id}-remove`} />
+                  <T v="small" tone="muted" num style={{ marginLeft: 48, paddingBottom: space[2] }} testID={`slot-${s.id}-repeat`}>
+                    {repeatLine(s, today)}
+                  </T>
+                  <Locked><View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2], marginLeft: 48, paddingBottom: space[3] }}>
+                      {s.validTo && s.validTo < today ? (
+                        <SmallButton label="Take off the list" danger onPress={() => setRemove(s)} testID={`slot-${s.id}-remove`} />
+                      ) : (
+                        <>
+                          <SmallButton label="Change" onPress={() => setEdit(s)} testID={`slot-${s.id}-edit`} />
+                          <StopRepeating slotId={s.id} title={s.title || KIND_NAME[s.kind]} testID={`slot-${s.id}-stop`} />
+                        </>
+                      )}
                     </View></Locked>
                 </View>
               ))}
@@ -160,9 +177,10 @@ function Weekly({ t, canWrite, cohorts, cohortId }: { t: Timetable; canWrite: bo
           </Section>
         );
       })}
-      {!t.slots.length ? <Quiet>No weekly slots yet.</Quiet> : null}
-      {edit ? <SessionSheet open cohorts={cohorts} cohortId={cohortId} slot={edit === "new" ? null : edit} onClose={() => setEdit(null)} /> : null}
-      <ConfirmSheet open={!!remove} onClose={() => setRemove(null)} title="Remove this slot?" body="New weeks will not get it. Sessions already on the calendar stay; cancel them under Next two weeks." confirm="Remove" danger busy={!!busy} onConfirm={() => remove && void run("clinic", () => adminClinicCalls.removeSlot(remove.id), { done: "Slot removed" }).then(() => setRemove(null))} testID="slot-remove-confirm" />
+      {!t.slots.length ? <Quiet>Nothing repeats.</Quiet> : null}
+      {edit ? <SessionSheet open cohorts={cohorts} cohortId={cohortId} slot={edit} onClose={() => setEdit(null)} /> : null}
+      {adding ? <NewSessionSheet open cohorts={cohorts} cohortId={cohortId} onClose={() => setAdding(false)} /> : null}
+      <ConfirmSheet open={!!remove} onClose={() => setRemove(null)} title="Take it off the list?" body="It already stopped repeating. Its past sessions and every mark stay." confirm="Take off the list" danger busy={!!busy} onConfirm={() => remove && void run("clinic", () => adminClinicCalls.removeSlot(remove.id), { done: "Taken off the list" }).then(() => setRemove(null))} testID="slot-remove-confirm" />
     </View>
   );
 }
@@ -172,12 +190,10 @@ function Coming({ t, canWrite, cohorts, cohortId }: { t: Timetable; canWrite: bo
   const today = todayIST();
   const [add, setAdd] = React.useState(false);
   const [move, setMove] = React.useState<AdminSession | null>(null);
-  const [cancel, setCancel] = React.useState<AdminSession | null>(null);
-  const { run, busy } = useAdminAction();
   const days = [...new Set(t.upcoming.map((s) => s.date))];
   return (
     <View style={{ gap: space[5] }}>
-      <Locked><Button kind="quiet" label="Add a one-off session" icon={<Plus size={20} color={c.ink} />} onPress={() => setAdd(true)} testID="oneoff-add" /></Locked>
+      <Locked><Button label="New session" icon={<Plus size={20} color={c.onPrimary} />} onPress={() => setAdd(true)} testID="oneoff-add" /></Locked>
       {days.map((d) => (
         <Section key={d} title={relDay(d, today) === dateLabel(d) ? dateLabel(d, true) : `${relDay(d, today)}, ${dateLabel(d)}`}>
           <View>
@@ -186,30 +202,20 @@ function Coming({ t, canWrite, cohorts, cohortId }: { t: Timetable; canWrite: bo
               .map((s) => (
                 <View key={s.id} style={{ borderTopWidth: 1, borderColor: c.hairline }}>
                   <SessionLine s={s} testID={`up-${s.id}`} trailing={s.status === "cancelled" ? undefined : <T v="small" tone="muted" num>{s.counts.expected ? `${s.counts.expected} students` : ""}</T>} />
-                  {s.status !== "cancelled" ? <Locked><View style={{ flexDirection: "row", gap: space[2], marginLeft: 48, paddingBottom: space[3] }}>
-                      <SmallButton label="Move" onPress={() => setMove(s)} testID={`up-${s.id}-move`} />
-                      <SmallButton label="Cancel" danger onPress={() => setCancel(s)} testID={`up-${s.id}-cancel`} />
-                    </View></Locked> : null}
+                  <T v="caption" tone="muted" style={{ marginLeft: 48, paddingBottom: space[2] }} testID={`up-${s.id}-repeat`}>
+                    {repeatTag(s)}
+                  </T>
+                  <View style={{ marginLeft: 48, paddingBottom: space[3] }}>
+                    <SessionManage s={s} prefix="up" extra={<SmallButton label="Move" onPress={() => setMove(s)} testID={`up-${s.id}-move`} />} />
+                  </View>
                 </View>
               ))}
           </View>
         </Section>
       ))}
       {!days.length ? <Quiet>Nothing in the next two weeks.</Quiet> : null}
-      {add ? <SessionSheet open oneOff cohorts={cohorts} cohortId={cohortId} onClose={() => setAdd(false)} /> : null}
+      {add ? <NewSessionSheet open cohorts={cohorts} cohortId={cohortId} onClose={() => setAdd(false)} /> : null}
       {move ? <MoveSheet s={move} onClose={() => setMove(null)} /> : null}
-      <ConfirmSheet
-        open={!!cancel}
-        onClose={() => setCancel(null)}
-        title="Cancel this session?"
-        body={cancel ? `${cancel.title || KIND_NAME[cancel.kind]}, ${dateLabel(cancel.date)}, ${sessionMeta(cancel)}. ${countsLine(cancel)}. Students get a notification.` : undefined}
-        confirm="Cancel the session"
-        danger
-        busy={!!busy}
-        reason={{ label: "Note to students" }}
-        onConfirm={(note) => cancel && void run("clinic", () => adminClinicCalls.cancelSession(cancel.id, note || null), { done: "Cancelled. Students get a notification." }).then(() => setCancel(null))}
-        testID="cancel-confirm"
-      />
     </View>
   );
 }
@@ -224,7 +230,7 @@ export function AdminTimetableScreen() {
   const { refresh, refreshing } = useRefreshAdmin();
   const [tab, setTab] = React.useState<"week" | "next">("week");
   const tabs = [
-    { id: "week" as const, name: "Every week" },
+    { id: "week" as const, name: "Repeating" },
     { id: "next" as const, name: "Next two weeks" },
   ];
   return (

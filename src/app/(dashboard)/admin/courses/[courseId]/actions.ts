@@ -4,14 +4,75 @@ import { revalidatePath } from "next/cache";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { requireAdmin, requireSuperAdmin } from "@/lib/auth/guards";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { signR2UploadUrl, headR2Object } from "@/lib/media/r2";
+import {
+  signR2UploadUrl,
+  headR2Object,
+  createR2MultipartUpload,
+  signR2UploadPartUrl,
+  listR2UploadedParts,
+  completeR2MultipartUpload,
+  abortR2MultipartUpload,
+} from "@/lib/media/r2";
 import { policyVersion } from "@/lib/legal-constants";
 import { loadCourseCohorts } from "@/lib/cohorts/admin-data";
 import { resolveRecordingShare, type RecordingShare } from "@/lib/cohorts/rules";
+import { cleanTaskSetup, lectureIsOpen, startTaskDueClock, DUE_NOT_SET, QUIZ_NEEDS_QUESTIONS, type TaskSetup } from "@/lib/course/task-default";
+import { readQuizKey, taskDb } from "@/lib/course/assignment";
+import { kindOf } from "@/lib/course/task";
+import { saveLessonTask } from "./assignment-actions";
+import { notifyTaskLive } from "@/lib/notify/tasks";
 
 export type SignedUploadResult =
   | { ok: true; url: string; key: string }
   | { ok: false; error: string };
+
+/** Upload messages the owner sees: plain words, no storage names, no codes. */
+const UPLOAD_ERRORS = {
+  notSetUp: "Video storage is not set up on this site yet. Tell your developer.",
+  prepare: "Could not start the upload. Check your internet and press Try again.",
+  notArrived: "The video did not finish uploading. Choose the file again.",
+  notSaved: "The video uploaded, but it could not be saved to the lesson. Press Try again.",
+  partsMissing: "Some of the video is still missing. Press Try again to carry on.",
+  finish: "The video uploaded, but it could not be put together. Press Try again.",
+  link: "Could not get the next part ready. Check your internet and press Try again.",
+} as const;
+
+/** How a new upload will travel: one request, or in parts that can resume. */
+export type StartUploadResult =
+  | { ok: true; mode: "single"; url: string; key: string }
+  | { ok: true; mode: "parts"; key: string; uploadId: string; partSize: number; partCount: number }
+  | { ok: false; error: string };
+
+const MIB = 1024 * 1024;
+/** Files from this size go in parts, so a dropped connection loses one part at most. */
+const PARTS_FROM_BYTES = 32 * MIB;
+const MIN_PART_BYTES = 16 * MIB;
+/** Storage allows 10,000 parts; stay well under it. */
+const MAX_PARTS = 9000;
+/** Part links are signed in small batches, just before use, and expire fast. */
+const MAX_SIGN_BATCH = 12;
+const PART_LINK_SECONDS = 600;
+const VIDEO_TYPES = new Set(["video/mp4", "video/quicktime", "video/webm", "video/x-matroska"]);
+
+function planParts(size: number): { partSize: number; partCount: number } {
+  const partSize = Math.max(MIN_PART_BYTES, Math.ceil(size / MAX_PARTS / MIB) * MIB);
+  return { partSize, partCount: Math.ceil(size / partSize) };
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A fresh upload key in this course's folder, or null for a bad course id. */
+function sourceKey(courseId: string, fileName: string): string | null {
+  if (!UUID_RE.test(courseId)) return null;
+  let safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-120);
+  if (!safeName || safeName === "." || safeName === "..") safeName = "video";
+  return `lessons/${courseId}/source/${crypto.randomUUID()}-${safeName}`;
+}
+
+/** An upload id as storage hands it out: printable, bounded. */
+function isUploadId(id: unknown): id is string {
+  return typeof id === "string" && id.length > 0 && id.length <= 1024 && /^[\x21-\x7e]+$/.test(id);
+}
 
 /** Enroll one student (by user id) in a course. Idempotent. */
 export async function enrollStudent(
@@ -138,21 +199,181 @@ export async function prepareVideoUpload(
   // the Supabase Free-plan global 50MB file cap made large source uploads fail.
   // R2 has no such per-file cap, and R2 is the canonical video store anyway.
   const bucket = process.env.R2_BUCKET_NAME;
-  if (!bucket) return { ok: false, error: "R2 bucket isn't configured on this deployment." };
+  if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
 
-  const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const key = `lessons/${courseId}/source/${crypto.randomUUID()}-${safeName}`;
+  const key = sourceKey(courseId, fileName);
+  if (!key) return { ok: false, error: UPLOAD_ERRORS.prepare };
 
   try {
     const url = await signR2UploadUrl(bucket, key);
     return { ok: true, url, key };
-  } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Could not prepare the upload." };
+  } catch {
+    return { ok: false, error: UPLOAD_ERRORS.prepare };
   }
 }
 
-/** `notice` says who can see the new lecture ("Uploaded for Cohort 2 only."). */
-export type CreateLessonState = { error: string | null; notice?: string | null };
+/**
+ * Start a lecture upload. Small files get one short-lived link (as before);
+ * large files start an upload in parts, so a dropped connection carries on
+ * from the last finished part instead of from zero. Links for the parts are
+ * signed later, a few at a time, by `signVideoUploadParts`.
+ */
+export async function startVideoUpload(
+  courseId: string,
+  fileName: string,
+  fileSize: number,
+  contentType: string,
+): Promise<StartUploadResult> {
+  if (!(await requireSuperAdmin())) return { ok: false, error: "Not authorized." };
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
+  if (!Number.isFinite(fileSize) || fileSize <= 0) return { ok: false, error: UPLOAD_ERRORS.prepare };
+
+  const key = sourceKey(courseId, String(fileName ?? ""));
+  if (!key) return { ok: false, error: UPLOAD_ERRORS.prepare };
+  try {
+    if (fileSize < PARTS_FROM_BYTES) {
+      return { ok: true, mode: "single", url: await signR2UploadUrl(bucket, key), key };
+    }
+    const type = VIDEO_TYPES.has(contentType) ? contentType : undefined;
+    const uploadId = await createR2MultipartUpload(bucket, key, type);
+    return { ok: true, mode: "parts", key, uploadId, ...planParts(fileSize) };
+  } catch {
+    return { ok: false, error: UPLOAD_ERRORS.prepare };
+  }
+}
+
+/** Sign short-lived links for a few parts of an upload this course started. */
+export async function signVideoUploadParts(
+  courseId: string,
+  key: string,
+  uploadId: string,
+  partNumbers: number[],
+): Promise<{ ok: true; urls: Record<number, string> } | { ok: false; error: string }> {
+  if (!(await requireSuperAdmin())) return { ok: false, error: "Not authorized." };
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
+  const nums = Array.isArray(partNumbers) ? Array.from(new Set(partNumbers)) : [];
+  if (
+    !isSourceKeyFor(courseId, key) ||
+    !isUploadId(uploadId) ||
+    nums.length === 0 ||
+    nums.length > MAX_SIGN_BATCH ||
+    !nums.every((n) => Number.isInteger(n) && n >= 1 && n <= 10000)
+  ) {
+    return { ok: false, error: UPLOAD_ERRORS.link };
+  }
+  try {
+    const urls: Record<number, string> = {};
+    for (const n of nums) urls[n] = await signR2UploadPartUrl(bucket, key, uploadId, n, PART_LINK_SECONDS);
+    return { ok: true, urls };
+  } catch {
+    return { ok: false, error: UPLOAD_ERRORS.link };
+  }
+}
+
+/** Which parts are already stored, so a retry carries on where it stopped. */
+export async function listVideoUploadParts(
+  courseId: string,
+  key: string,
+  uploadId: string,
+): Promise<{ ok: true; parts: number[] } | { ok: false; error: string }> {
+  if (!(await requireSuperAdmin())) return { ok: false, error: "Not authorized." };
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
+  if (!isSourceKeyFor(courseId, key) || !isUploadId(uploadId)) return { ok: false, error: UPLOAD_ERRORS.link };
+  try {
+    const parts = await listR2UploadedParts(bucket, key, uploadId);
+    return { ok: true, parts: parts.map((p) => p.partNumber) };
+  } catch {
+    return { ok: false, error: UPLOAD_ERRORS.link };
+  }
+}
+
+/** Join every part into the final file, once all of them are stored. */
+export async function finishVideoUpload(
+  courseId: string,
+  key: string,
+  uploadId: string,
+  partCount: number,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!(await requireSuperAdmin())) return { ok: false, error: "Not authorized." };
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
+  if (!isSourceKeyFor(courseId, key) || !isUploadId(uploadId) || !Number.isInteger(partCount) || partCount < 1 || partCount > 10000) {
+    return { ok: false, error: UPLOAD_ERRORS.finish };
+  }
+  try {
+    const stored = await listR2UploadedParts(bucket, key, uploadId);
+    const byNumber = new Map(stored.map((p) => [p.partNumber, p]));
+    const parts = [];
+    for (let n = 1; n <= partCount; n++) {
+      const p = byNumber.get(n);
+      if (!p) return { ok: false, error: UPLOAD_ERRORS.partsMissing };
+      parts.push({ partNumber: n, etag: p.etag });
+    }
+    await completeR2MultipartUpload(bucket, key, uploadId, parts);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: UPLOAD_ERRORS.finish };
+  }
+}
+
+/**
+ * Is the finished file in storage? Used when a retry cannot list the stored
+ * parts: either the join already worked (reply lost) or the unfinished upload
+ * is gone and the client should start the same file afresh.
+ */
+export async function videoUploadArrived(
+  courseId: string,
+  key: string,
+): Promise<{ ok: true; exists: boolean } | { ok: false; error: string }> {
+  if (!(await requireSuperAdmin())) return { ok: false, error: "Not authorized." };
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
+  if (!isSourceKeyFor(courseId, key)) return { ok: false, error: UPLOAD_ERRORS.link };
+  return { ok: true, exists: (await headR2Object(bucket, key)) !== null };
+}
+
+/** Abandon an upload in parts (Cancel, or a new file picked). Best effort. */
+export async function cancelVideoUpload(courseId: string, key: string, uploadId: string): Promise<{ ok: boolean }> {
+  if (!(await requireSuperAdmin())) return { ok: false };
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket || !isSourceKeyFor(courseId, key) || !isUploadId(uploadId)) return { ok: false };
+  try {
+    await abortR2MultipartUpload(bucket, key, uploadId);
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/**
+ * `notice` says who can see the new lecture ("Uploaded for Cohort 2 only.").
+ * `lessonId` and `lessonStatus` let the form say plainly whether students can
+ * watch it now, and offer one tap to unlock it.
+ */
+export type CreateLessonState = {
+  error: string | null;
+  notice?: string | null;
+  lessonId?: string | null;
+  lessonStatus?: "hidden" | "live" | "unlocked" | null;
+  /** Admin-only line about the task (saved in part, or the database step is missing). */
+  taskNotice?: string | null;
+  /** The task's extra settings wait for the database step. */
+  taskNeedsDbStep?: boolean;
+};
+
+/** The "Task for students" block arrives as one JSON field. Missing: no task (older callers). */
+function taskFromForm(formData: FormData): TaskSetup | null {
+  const raw = formData.get("task");
+  if (typeof raw !== "string" || !raw) return null;
+  try {
+    return JSON.parse(raw) as TaskSetup;
+  } catch {
+    return null;
+  }
+}
 
 export async function createLessonWithVideo(
   courseId: string,
@@ -165,21 +386,17 @@ export async function createLessonWithVideo(
   const description = String(formData.get("description") ?? "").trim();
   const orderIndexRaw = Number(formData.get("orderIndex") ?? 0);
   const weekRaw = Number(formData.get("week") ?? 1);
-  const requiresAssignment = formData.get("requiresAssignment") === "on";
   const videoPath = String(formData.get("videoPath") ?? "").trim();
-  const assignmentPrompt = String(formData.get("assignmentPrompt") ?? "").trim();
-
-  // Multi-select submission types. The checkbox inputs all use the same
-  // name, so getAll() returns each checked value. Stored comma-separated,
-  // deduplicated, in canonical order (see SUBMISSION_TYPES in lesson-form).
-  const allowedTypes = formData.getAll("assignmentType").map((v) => String(v).trim()).filter(Boolean);
-  const assignmentTypes = Array.from(new Set(allowedTypes)).join(",") || "text";
 
   if (!title) return { error: "Title is required." };
   if (!videoPath) return { error: "Upload a video before creating the lesson." };
-  if (requiresAssignment && !assignmentPrompt) {
-    return { error: "Add assignment instructions, or uncheck \u201cRequires assignment.\u201d" };
-  }
+
+  // The task is checked before anything is written, so a mistake in it never
+  // leaves a lesson saved without the task the admin asked for.
+  const taskSetup = taskFromForm(formData);
+  const taskCheck = taskSetup ? cleanTaskSetup(taskSetup) : null;
+  if (taskCheck && !taskCheck.ok) return { error: taskCheck.error };
+  const lockWatched = Boolean(taskCheck?.ok && taskCheck.task.on && taskCheck.task.lockWatched);
 
   // Cohorts: the admin says which cohort this recording is for (or all of
   // them). Checked here against this course's running cohorts, before any
@@ -197,9 +414,10 @@ export async function createLessonWithVideo(
   // path, and never create a row that points at nothing. The source now lives
   // in R2 (pre-signed PUT), so we HEAD the R2 object.
   const bucket = process.env.R2_BUCKET_NAME ?? "";
-  const size = await headR2Object(bucket, videoPath);
+  if (!bucket) return { error: UPLOAD_ERRORS.notSetUp };
+  const size = isSourceKeyFor(courseId, videoPath) ? await headR2Object(bucket, videoPath) : null;
   if (size === null) {
-    return { error: "Upload didn't reach R2. Re-upload the video." };
+    return { error: UPLOAD_ERRORS.notArrived };
   }
 
   const supabase = await createClient();
@@ -212,7 +430,7 @@ export async function createLessonWithVideo(
       description: description || null,
       order_index: Number.isFinite(orderIndexRaw) ? orderIndexRaw : 0,
       week: Number.isFinite(weekRaw) && weekRaw >= 1 ? Math.round(weekRaw) : 1,
-      requires_assignment: requiresAssignment,
+      requires_assignment: lockWatched,
       video_storage_path: videoPath,
       video_provider: "r2",
       video_bucket: bucket,
@@ -245,32 +463,43 @@ export async function createLessonWithVideo(
     }
   }
 
-  if (requiresAssignment) {
-    const { error: assignmentError } = await supabase.from("assignments").insert({
-      lesson_id: lesson.id,
-      title,
-      prompt_text: assignmentPrompt,
-      instructions: assignmentPrompt,
-      // The admin just wrote instructions and toggled the switch on. They
-      // obviously want students to see it. Default PUBLISHED so the assignment
-      // isn't silently invisible (the old lifecycle created drafts that never
-      // surfaced, with no way to publish them from the builder).
-      is_published: true,
-      submission_type: assignmentTypes,
-    });
-
-    if (assignmentError) {
+  let taskNotice: string | null = null;
+  let taskNeedsDbStep = false;
+  if (taskSetup && taskCheck?.ok && taskCheck.task.on) {
+    const saved = await saveLessonTask(courseId, lesson.id, title, taskSetup);
+    if (saved.error) {
+      revalidatePath(`/admin/courses/${courseId}`);
       return {
-        error:
-          "Lesson and video were saved, but the assignment couldn't be created. Add it separately.",
+        error: `Lesson and video were saved, but the task was not: ${saved.error} Use Edit on the lecture to set it up.`,
         notice: share.notice,
       };
     }
+    taskNotice = saved.notice ?? null;
+    taskNeedsDbStep = Boolean(saved.needsDbStep);
   }
 
   revalidatePath(`/admin/courses/${courseId}`);
   for (const id of share.cohortIds) revalidatePath(`/admin/cohorts/${id}`);
-  return { error: null, notice: share.notice };
+  return { error: null, notice: share.notice, lessonId: lesson.id, lessonStatus: await readLessonStatus(lesson.id), taskNotice, taskNeedsDbStep };
+}
+
+/**
+ * What students see for a lesson right now. The insert sets no status, so the
+ * database default decides; read it back instead of guessing. A missing value
+ * means unlocked (the lesson list treats it the same way); an unreadable one
+ * is reported as unknown (null) so the form never claims something false.
+ */
+async function readLessonStatus(lessonId: string): Promise<"hidden" | "live" | "unlocked" | null> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("lessons").select("status").eq("id", lessonId).maybeSingle();
+    if (error || !data) return null;
+    const status = (data as { status?: unknown }).status;
+    if (status === "hidden" || status === "live" || status === "unlocked") return status;
+    return status == null ? "unlocked" : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function attachVideoToLesson(
@@ -282,17 +511,15 @@ export async function attachVideoToLesson(
 
   // Verify the bytes actually landed (the source now lives in R2) before
   // marking the lesson playable.
+  // A missing object changes nothing on the lesson: the old video (if any)
+  // is still in place and still plays, so its status must stay as it was.
+  // Marking it "failed" here used to show a broken lesson that still worked.
   const bucket = process.env.R2_BUCKET_NAME ?? "";
+  if (!bucket) return { error: UPLOAD_ERRORS.notSetUp };
+  if (!isSourceKeyFor(courseId, path)) return { error: UPLOAD_ERRORS.notArrived };
   const size = await headR2Object(bucket, path);
+  if (size === null) return { error: UPLOAD_ERRORS.notArrived };
   const supabase = await createClient();
-  if (size === null) {
-    await supabase
-      .from("lessons")
-      .update({ video_status: "failed" })
-      .eq("id", lessonId);
-    revalidatePath(`/admin/courses/${courseId}`);
-    return { error: "Upload didn't reach R2. Re-upload the video." };
-  }
 
   const { error } = await supabase
     .from("lessons")
@@ -304,7 +531,7 @@ export async function attachVideoToLesson(
     })
     .eq("id", lessonId);
 
-  if (error) return { error: "Upload succeeded, but saving the video path failed." };
+  if (error) return { error: UPLOAD_ERRORS.notSaved };
 
   // Record the source object on media_assets (R2 legacy single-file) so the
   // stream proxy resolves it correctly; publish-lecture promotes it to HLS.
@@ -318,6 +545,15 @@ export async function attachVideoToLesson(
 
   revalidatePath(`/admin/courses/${courseId}`);
   return { error: null };
+}
+
+/** Only a source key this course's upload step could have made. */
+function isSourceKeyFor(courseId: string, key: string): boolean {
+  if (typeof key !== "string" || !UUID_RE.test(courseId)) return false;
+  const prefix = `lessons/${courseId}/source/`;
+  if (!key.startsWith(prefix)) return false;
+  const name = key.slice(prefix.length);
+  return name !== "." && name !== ".." && /^[a-zA-Z0-9._-]+$/.test(name);
 }
 
 export async function deleteLesson(
@@ -367,81 +603,18 @@ export async function setLessonStatus(
 
     if (error) return { error: "Could not update the lesson." };
 
-    revalidatePath(`/admin/courses/${courseId}`);
-    revalidatePath(`/courses/${courseId}`);
-    return { error: null };
-  } catch {
-    return { error: "Could not update the lesson." };
-  }
-}
-
-/**
- * Edit a lesson's metadata (title / notes / week / assignment requirement)
- * without touching its video. The assignment lifecycle follows the switch:
- *   - switched ON  → an existing assignment is updated + re-published; if none
- *     exists it is created PUBLISHED (the admin just wrote the prompt, it
- *     must not silently vanish).
- *   - switched OFF → the existing assignment is UNpublished, never deleted
- *     (submissions + grading history survive; flipping back is one tap).
- */
-export async function updateLesson(
-  lessonId: string,
-  courseId: string,
-  fields: {
-    title: string;
-    description: string;
-    week: number;
-    requiresAssignment: boolean;
-    assignmentPrompt: string;
-  },
-): Promise<{ error: string | null }> {
-  try {
-    if (!(await requireSuperAdmin())) return { error: "Not authorized." };
-
-    const title = fields.title.trim();
-    if (!title) return { error: "Title is required." };
-    const week = Number.isFinite(fields.week) && fields.week >= 1 ? Math.round(fields.week) : 1;
-    const prompt = fields.assignmentPrompt.trim();
-
-    const supabase = await createClient();
-
-    const { error: lessonError } = await supabase
-      .from("lessons")
-      .update({
-        title,
-        description: fields.description.trim() || null,
-        week,
-        requires_assignment: fields.requiresAssignment,
-      })
-      .eq("id", lessonId);
-    if (lessonError) return { error: "Could not update the lesson." };
-
-    const { data: assignment } = await supabase
-      .from("assignments")
-      .select("id")
-      .eq("lesson_id", lessonId)
-      .maybeSingle();
-
-    if (fields.requiresAssignment) {
-      if (!prompt) return { error: "Add assignment instructions, or switch off Requires assignment." };
-      const payload = {
-        title,
-        prompt_text: prompt,
-        instructions: prompt,
-        is_published: true,
-      };
-      const { error: assignmentError } = assignment
-        ? await supabase.from("assignments").update(payload).eq("id", assignment.id)
-        : await supabase.from("assignments").insert({ lesson_id: lessonId, ...payload, submission_type: "text" });
-      if (assignmentError) return { error: "Lesson saved, but the assignment couldn't be updated." };
-    } else if (assignment) {
-      // Switching the requirement OFF keeps the row + submissions, just stops
-      // showing it to students.
-      const { error: unpublishError } = await supabase
-        .from("assignments")
-        .update({ is_published: false })
-        .eq("id", assignment.id);
-      if (unpublishError) return { error: "Lesson saved, but the assignment couldn't be unpublished." };
+    // A live task on a lecture that just opened: start its due clock if the
+    // hours were waiting for this moment (students get the full time from
+    // when they can watch), then tell its students (once per task).
+    if (status === "unlocked") {
+      const clock = await startTaskDueClock(await taskDb(), lessonId);
+      // The notice waits until the due time is set (saving the task again sends it).
+      if (clock.task?.published && !clock.error) await notifyTaskLive(clock.task.id).catch(() => undefined);
+      if (clock.error) {
+        revalidatePath(`/admin/courses/${courseId}`);
+        revalidatePath(`/courses/${courseId}`);
+        return { error: DUE_NOT_SET };
+      }
     }
 
     revalidatePath(`/admin/courses/${courseId}`);
@@ -452,7 +625,62 @@ export async function updateLesson(
   }
 }
 
-/** Publish/unpublish the assignment attached to a lesson (the builder's toggle). */
+/**
+ * Edit a lesson's title, notes and week, and its "Task for students" block,
+ * without touching its video. The task is saved by saveLessonTask (off hides
+ * it and keeps every hand-in; the kind is locked once work has been sent).
+ * Leaving `task` out leaves the task as it is.
+ */
+export async function updateLesson(
+  lessonId: string,
+  courseId: string,
+  fields: {
+    title: string;
+    description: string;
+    week: number;
+    task?: TaskSetup | null;
+  },
+): Promise<{ error: string | null; needsDbStep?: boolean; notice?: string | null }> {
+  try {
+    if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+
+    const title = fields.title.trim();
+    if (!title) return { error: "Title is required." };
+    const week = Number.isFinite(fields.week) && fields.week >= 1 ? Math.round(fields.week) : 1;
+    if (fields.task) {
+      const check = cleanTaskSetup(fields.task);
+      if (!check.ok) return { error: check.error };
+    }
+
+    const supabase = await createClient();
+    const { error: lessonError } = await supabase
+      .from("lessons")
+      .update({ title, description: fields.description.trim() || null, week })
+      .eq("id", lessonId);
+    if (lessonError) return { error: "Could not update the lesson." };
+
+    let needsDbStep = false;
+    let notice: string | null = null;
+    if (fields.task) {
+      const saved = await saveLessonTask(courseId, lessonId, title, fields.task);
+      if (saved.error) return { error: saved.error === "Not authorized." ? saved.error : `Lesson saved. ${saved.error}` };
+      needsDbStep = Boolean(saved.needsDbStep);
+      notice = saved.notice ?? null;
+    }
+
+    revalidatePath(`/admin/courses/${courseId}`);
+    revalidatePath(`/courses/${courseId}`);
+    return { error: null, needsDbStep, notice };
+  } catch {
+    return { error: "Could not update the lesson." };
+  }
+}
+
+/**
+ * Show or hide the task on a lecture (the live or hidden tag). The only
+ * setAssignmentPublished: hiding keeps every hand-in; showing it again sends
+ * the new-task notice (once per task, inside the notice).
+ */
 export async function setAssignmentPublished(
   lessonId: string,
   courseId: string,
@@ -464,22 +692,42 @@ export async function setAssignmentPublished(
     const supabase = await createClient();
     const { data: assignment, error: findError } = await supabase
       .from("assignments")
-      .select("id")
+      .select("id, is_published, submission_type")
       .eq("lesson_id", lessonId)
       .maybeSingle();
-    if (findError || !assignment) return { error: "No assignment on this lesson." };
+    if (findError || !assignment) return { error: "No task on this lecture." };
+    const wasLive = Boolean(assignment.is_published);
+
+    // A quiz with no saved questions would show students an empty quiz.
+    if (published && !wasLive && kindOf(assignment.submission_type).kind === "quiz") {
+      const questions = await readQuizKey(await taskDb(), assignment.id);
+      if (!questions?.length) return { error: QUIZ_NEEDS_QUESTIONS };
+    }
 
     const { error } = await supabase
       .from("assignments")
       .update({ is_published: published })
       .eq("id", assignment.id);
-    if (error) return { error: "Could not update the assignment." };
+    if (error) return { error: "Could not update the task." };
+    if (published && !wasLive) {
+      // Shown on a lecture students can open: start a waiting due clock now.
+      const { data: lesson } = await supabase.from("lessons").select("status").eq("id", lessonId).maybeSingle();
+      if (lectureIsOpen((lesson as { status?: string | null } | null)?.status)) {
+        const clock = await startTaskDueClock(await taskDb(), lessonId);
+        if (clock.error) {
+          revalidatePath(`/admin/courses/${courseId}`);
+          revalidatePath(`/courses/${courseId}`);
+          return { error: DUE_NOT_SET };
+        }
+      }
+      await notifyTaskLive(assignment.id).catch(() => undefined);
+    }
 
     revalidatePath(`/admin/courses/${courseId}`);
     revalidatePath(`/courses/${courseId}`);
     return { error: null };
   } catch {
-    return { error: "Could not update the assignment." };
+    return { error: "Could not update the task." };
   }
 }
 

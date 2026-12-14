@@ -47,14 +47,16 @@ One step scan errors: 400 `bad_request` (code or token wrong, too old, already s
 
 | Method | Path | Body / query | Answer | Status |
 |---|---|---|---|---|
-| GET | `/clinic/admin/overview` | `?cohort=` | `ClinicAdminOverview` | built |
+| GET | `/clinic/admin/overview` | `?cohort=&date=` (date: any day, default today) | `ClinicAdminOverview` (with `date`, `sessionDays`, each session's `removable`) | built |
 | GET | `/clinic/admin/timetable` | `?cohort=` | `{ slots: ClinicSlot[] }` | built |
 | POST | `/clinic/admin/timetable` | `ClinicSlotBody` | `ClinicSlot` | built |
 | PUT | `/clinic/admin/timetable/:id` | `ClinicSlotBody` | `ClinicSlot` | built |
 | DELETE | `/clinic/admin/timetable/:id` | | `{ deleted: true }` (sessions already made stay) | built |
+| POST | `/clinic/admin/timetable/:id/stop` | `ClinicStopRepeatBody` (`dryRun` only counts) | `ClinicStopRepeatResult` (ends the slot; removes its future sessions nobody has a mark or leave request on) | built |
 | POST | `/clinic/admin/timetable/apply` | `ClinicApplyBody` (at most 120 days) | `ClinicApplyResult` | built |
 | GET | `/clinic/admin/sessions` | `?cohort=&from=&to=` (defaults: this week) | `{ sessions: ClinicSession[]; notes: { date: string; note: string }[] }` | built |
-| POST | `/clinic/admin/sessions` | `ClinicSessionBody` (one-off) | `ClinicSession` | built |
+| POST | `/clinic/admin/sessions` | `ClinicSessionBody` (ONE day; `repeatUntil` makes a weekly slot and its sessions; `checkOverlap` answers 409 reason `overlap`) | `ClinicSession` | built |
+| DELETE | `/clinic/admin/sessions/:id` | | `ClinicRemoveSessionResult` (409 reason `has_marks` when anyone has a mark or leave request: cancel instead) | built |
 | PATCH | `/clinic/admin/sessions/:id` | `ClinicSessionPatch` (move, edit, cancel, restore, note) | `ClinicSession` | built |
 | PUT | `/clinic/admin/notes` | `ClinicDayNoteBody` (empty note removes it) | `{ date: string; note: string \| null }` | built |
 | GET | `/clinic/admin/sessions/:id/code` | (call again when `refreshInMs` runs out) | `ClinicShowCode` | built |

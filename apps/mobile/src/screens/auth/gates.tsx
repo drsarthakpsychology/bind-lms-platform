@@ -15,7 +15,7 @@ import { Button, LAYER_OVERLAP, layerShadow, T, Wordmark } from "@/ds";
 import { BRAND } from "@/lib/brand";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
-import { dur, Enter, presets, Swap, useMotionTier } from "@/motion";
+import { dur, Enter, presets, Swap, useMotionTier, Wait } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 
 type IconType = React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
@@ -170,7 +170,7 @@ export function SetPinScreen() {
       titleKey={step}
       title={busy ? "All set" : first === null ? "Choose a PIN" : "Enter it once more"}
       lead={busy ? "Opening your app." : first === null ? "Step 1 of 2" : "Step 2 of 2"}
-      footer={<View style={{ minHeight: layout.target }}>{first !== null && !busy ? <Button kind="text" full label="Start again" testID="set-pin-restart" onPress={() => { setFirst(null); setValue(""); setError(null); }} /> : null}</View>}
+      footer={<View style={{ minHeight: layout.target, justifyContent: "center" }}>{busy ? <Wait after={dur.waitHint} label="Opening your app" late={false} testID="set-pin-opening" /> : first !== null ? <Button kind="text" full label="Start again" testID="set-pin-restart" onPress={() => { setFirst(null); setValue(""); setError(null); }} /> : null}</View>}
     >
       <PinLine bad={!!error && !busy} testID="set-pin-line">
         {busy ? "Your PIN is saved on this phone." : (error ?? (first === null ? "Four digits. You will use it each time you open the app." : "So we know it is the one you meant."))}

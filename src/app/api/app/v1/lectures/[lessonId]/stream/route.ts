@@ -5,6 +5,8 @@ import type { StreamAccess } from "@/lib/app-api/contract";
 
 export const runtime = "nodejs";
 
+// `bindHeader` stays accepted (older or future builds may send it) but is
+// ignored: every app stream address is bound to the phone on the server.
 const schema = z.object({ deviceCompromised: z.boolean().optional(), bindHeader: z.boolean().optional() });
 
 /**
@@ -17,5 +19,5 @@ export const POST = appRoute<{ lessonId: string }>({ auth: "bearer", gates: GATE
   // The website's own limits for minting video access (per student and per network).
   await limitStrict(`media:${user.profile.id}`, 60);
   await limitStrict(`media:ip:${ip}`, 120);
-  return appStreamAccess({ user, lessonId: params.lessonId, deviceCompromised: Boolean(input.deviceCompromised), bindHeader: input.bindHeader !== false, origin: new URL(req.url).origin });
+  return appStreamAccess({ user, lessonId: params.lessonId, deviceCompromised: Boolean(input.deviceCompromised), origin: new URL(req.url).origin });
 });

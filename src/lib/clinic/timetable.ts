@@ -46,6 +46,7 @@ export function toSession(r: SessionRow): ClinicSession {
     note: r.note,
     movedFrom: r.moved_from,
     batch: batchOfKind(r.kind),
+    slotId: r.slot_id ?? null,
   };
 }
 
@@ -54,7 +55,7 @@ export type NewSession = Omit<SessionRow, "id">;
 /**
  * The sessions the weekly timetable makes between two dates, leaving out the
  * ones already made (one per slot per day, even if the admin moved or
- * cancelled it since). Only active slots, inside their own valid dates.
+ * cancelled it since). Only active slots, inside their own valid dates, never on a skipped (removed) day.
  */
 export function expandTimetable(slots: readonly SlotRow[], from: string, to: string, existing: readonly { slot_id: string | null; date: string }[]): { sessions: NewSession[]; skipped: number } {
   const made = new Set(existing.filter((e) => e.slot_id).map((e) => `${e.slot_id}|${e.date}`));
@@ -66,6 +67,8 @@ export function expandTimetable(slots: readonly SlotRow[], from: string, to: str
       if (!s.active || s.weekday !== wd) continue;
       if (s.valid_from && date < s.valid_from) continue;
       if (s.valid_to && date > s.valid_to) continue;
+      // A day the admin removed is never made again.
+      if (s.skip_dates?.includes(date)) continue;
       if (made.has(`${s.id}|${date}`)) {
         skipped++;
         continue;

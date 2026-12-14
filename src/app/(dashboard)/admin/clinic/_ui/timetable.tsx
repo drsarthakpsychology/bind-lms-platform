@@ -10,6 +10,7 @@ import type { ClinicApplyBody, ClinicApplyResult, ClinicDayNoteBody, ClinicKind,
 import { CLINIC_KINDS } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, More, Rows, RowItem, Status, btn, control } from "../../_v2/kit";
+import { NewSession, SessionActions, StopRepeat, repeatLine, repeatTag, type SessionDayActions } from "./session-day";
 
 /**
  * Timetable: the weekly pattern (set once), making sessions from it for a
@@ -17,7 +18,7 @@ import { Block, Empty, Field, More, Rows, RowItem, Status, btn, control } from "
  * a short note on a day.
  */
 
-export type TimetableActions = {
+export type TimetableActions = Partial<Pick<SessionDayActions, "removeSession" | "stopRepeating">> & {
   saveSlot: (id: string | null, body: ClinicSlotBody) => Promise<Res<ClinicSlot>>;
   deleteSlot: (id: string) => Promise<Res<unknown>>;
   apply: (body: ClinicApplyBody) => Promise<Res<ClinicApplyResult>>;
@@ -36,11 +37,7 @@ export function defaultCompulsory(kind: ClinicKind): boolean {
   return kind !== "opd_morning" && kind !== "opd_evening";
 }
 
-type Draft = { weekday: number; date: string; start: string; end: string; kind: ClinicKind; title: string; place: string; onlineLink: string; compulsory: boolean };
-
-function emptyDraft(date: string): Draft {
-  return { weekday: 1, date, start: "10:00", end: "13:00", kind: "class", title: "", place: "", onlineLink: "", compulsory: true };
-}
+type Draft = { weekday: number; date: string; start: string; end: string; kind: ClinicKind; title: string; place: string; onlineLink: string; compulsory: boolean; validFrom?: string | null; validTo?: string };
 
 function DraftFields({ d, set, mode }: { d: Draft; set: (d: Draft) => void; mode: "slot" | "session" }) {
   return (
@@ -84,6 +81,11 @@ function DraftFields({ d, set, mode }: { d: Draft; set: (d: Draft) => void; mode
       <Field label="Online link" className="sm:col-span-2">
         <input type="url" inputMode="url" value={d.onlineLink} onChange={(e) => set({ ...d, onlineLink: e.target.value })} placeholder="https://" className={control} />
       </Field>
+      {mode === "slot" ? (
+        <Field label={`Last ${WEEKDAYS[d.weekday]}`}>
+          <input type="date" value={d.validTo ?? ""} onChange={(e) => set({ ...d, validTo: e.target.value })} className={control} />
+        </Field>
+      ) : null}
       <label className="flex min-h-11 cursor-pointer items-center gap-3 self-end sm:col-span-2">
         <input type="checkbox" checked={d.compulsory} onChange={(e) => set({ ...d, compulsory: e.target.checked })} className="size-5 accent-[var(--link)]" />
         <span className="type-small font-semibold">Everyone must attend</span>
@@ -109,8 +111,10 @@ export function WeeklyTimetable({ cohortId, slots, actions, canWrite, today }: {
     e.preventDefault();
     if (!draft) return;
     if (draft.end <= draft.start) return setMsg({ ok: false, text: "The end time is before the start." });
+    if (!draft.validTo) return setMsg({ ok: false, text: "Pick the last day it repeats." });
     setBusy(true);
-    const body: ClinicSlotBody = { cohortIds: [cohortId], weekday: draft.weekday, start: draft.start, end: draft.end, kind: draft.kind, title: draft.title.trim() || KIND_LABEL[draft.kind], place: draft.place.trim() || null, onlineLink: draft.onlineLink.trim() || null, compulsory: draft.compulsory, validFrom: null, validTo: null };
+    // The first and last day stay with the slot: a change never makes it repeat for ever.
+    const body: ClinicSlotBody = { cohortIds: [cohortId], weekday: draft.weekday, start: draft.start, end: draft.end, kind: draft.kind, title: draft.title.trim() || KIND_LABEL[draft.kind], place: draft.place.trim() || null, onlineLink: draft.onlineLink.trim() || null, compulsory: draft.compulsory, validFrom: draft.validFrom ?? null, validTo: draft.validTo, datesSet: true };
     const x = await actions.saveSlot(editId, body).catch(fail);
     setBusy(false);
     if (!x.ok) return setMsg({ ok: false, text: x.error });
@@ -147,25 +151,31 @@ export function WeeklyTimetable({ cohortId, slots, actions, canWrite, today }: {
                           <span className="type-num">{timeRange(s.start, s.end)}</span>, {s.title}
                         </span>
                         <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">
-                          {[KIND_LABEL[s.kind], s.place, s.onlineLink ? "Online" : null, s.compulsory ? null : "Not for everyone", s.active ? null : "Paused"].filter(Boolean).join(", ")}
+                          {[KIND_LABEL[s.kind], s.place, s.onlineLink ? "Online" : null, s.compulsory ? null : "Not for everyone"].filter(Boolean).join(", ")}
                         </span>
+                        <span className="type-small font-semibold type-num">{repeatLine(s, today)}</span>
                       </span>
                       {canWrite ? (
-                        <span className="flex gap-1">
-                          <button type="button" className={btn.ghost} onClick={() => { setEditId(s.id); setDraft({ weekday: s.weekday, date: today, start: s.start, end: s.end, kind: s.kind, title: s.title, place: s.place ?? "", onlineLink: s.onlineLink ?? "", compulsory: s.compulsory }); }}>
-                            Edit
-                          </button>
+                        <span className="flex flex-wrap gap-1">
+                          {s.active && !(s.validTo && s.validTo < today) ? (
+                            <>
+                              <button type="button" className={btn.ghost} onClick={() => { setEditId(s.id); setDraft({ weekday: s.weekday, date: today, start: s.start, end: s.end, kind: s.kind, title: s.title, place: s.place ?? "", onlineLink: s.onlineLink ?? "", compulsory: s.compulsory, validFrom: s.validFrom, validTo: s.validTo ?? "" }); }}>
+                                Edit
+                              </button>
+                              {actions.stopRepeating ? <StopRepeat slotId={s.id} title={s.title} stop={actions.stopRepeating} /> : null}
+                            </>
+                          ) : null}
                           <button
                             type="button"
                             className={cn(btn.ghost, "text-status-alert-fg")}
                             onClick={async () => {
-                              if (!window.confirm(`Remove ${WEEKDAYS[s.weekday]} ${timeRange(s.start, s.end)} from the timetable? Sessions already made stay.`)) return;
+                              if (!window.confirm(`Take ${WEEKDAYS[s.weekday]} ${timeRange(s.start, s.end)} off this list? It stops repeating. Sessions already made and every mark stay.`)) return;
                               const x = await actions.deleteSlot(s.id).catch(fail);
                               if (!x.ok) setMsg({ ok: false, text: x.error });
                               else router.refresh();
                             }}
                           >
-                            Remove
+                            Take off the list
                           </button>
                         </span>
                       ) : null}
@@ -177,13 +187,13 @@ export function WeeklyTimetable({ cohortId, slots, actions, canWrite, today }: {
           ))}
         </div>
       ) : (
-        <Empty>No weekly timetable yet.</Empty>
+        <Empty>Nothing repeats.</Empty>
       )}
 
       {canWrite ? (
         draft ? (
           <form onSubmit={saveSlot} className="flex min-w-0 flex-col gap-4 border-y border-[var(--ds-hairline)] py-4">
-            <p className="type-body font-semibold">{editId ? "Change this slot" : "New weekly slot"}</p>
+            <p className="type-body font-semibold">Change this weekly session</p>
             <DraftFields d={draft} set={setDraft} mode="slot" />
             <div className="flex gap-2">
               <button type="submit" disabled={busy} className={btn.ink}>
@@ -195,9 +205,10 @@ export function WeeklyTimetable({ cohortId, slots, actions, canWrite, today }: {
             </div>
           </form>
         ) : (
-          <button type="button" onClick={() => setDraft(emptyDraft(today))} className={cn(btn.quiet, "self-start")}>
-            Add a weekly slot
-          </button>
+          <>
+            <NewSession cohortId={cohortId} date={today} add={actions.addSession} />
+            <p className="type-small text-muted-foreground">Nothing repeats unless you tick Repeat every week.</p>
+          </>
         )
       ) : null}
 
@@ -242,25 +253,7 @@ export function WeekSessions({
   /** The week's address without its date: the date of the Monday is added. */
   weekHref: string;
 }) {
-  const router = useRouter();
-  const [adding, setAdding] = React.useState<Draft | null>(null);
-  const [notify, setNotify] = React.useState(true);
-  const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
-  const [busy, setBusy] = React.useState(false);
   const days = Array.from({ length: 7 }, (_, i) => addDays(from, i));
-
-  async function add(e: React.FormEvent) {
-    e.preventDefault();
-    if (!adding) return;
-    if (adding.end <= adding.start) return setMsg({ ok: false, text: "The end time is before the start." });
-    setBusy(true);
-    const x = await actions.addSession({ cohortIds: [cohortId], date: adding.date, start: adding.start, end: adding.end, kind: adding.kind, title: adding.title.trim() || KIND_LABEL[adding.kind], place: adding.place.trim() || null, onlineLink: adding.onlineLink.trim() || null, compulsory: adding.compulsory, notify }).catch(fail);
-    setBusy(false);
-    if (!x.ok) return setMsg({ ok: false, text: x.error });
-    setAdding(null);
-    setMsg({ ok: true, text: notify ? "Added. Students got a notice." : "Added." });
-    router.refresh();
-  }
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
@@ -276,35 +269,7 @@ export function WeekSessions({
         </Link>
       </nav>
 
-      {canWrite ? (
-        adding ? (
-          <form onSubmit={add} className="flex min-w-0 flex-col gap-4 border-y border-[var(--ds-hairline)] py-4">
-            <p className="type-body font-semibold">New one-off session</p>
-            <DraftFields d={adding} set={setAdding} mode="session" />
-            <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3">
-              <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="size-5 accent-[var(--link)]" />
-              <span className="type-small font-semibold">Tell students</span>
-            </label>
-            <div className="flex gap-2">
-              <button type="submit" disabled={busy} className={btn.ink}>
-                Add session
-              </button>
-              <button type="button" onClick={() => setAdding(null)} className={btn.quiet}>
-                Cancel
-              </button>
-            </div>
-          </form>
-        ) : (
-          <button type="button" onClick={() => setAdding({ ...emptyDraft(from), kind: "early_class", start: "07:00", end: "08:00" })} className={cn(btn.quiet, "self-start")}>
-            Add a one-off session
-          </button>
-        )
-      ) : null}
-      {msg ? (
-        <p role={msg.ok ? "status" : "alert"} className={cn("type-small", msg.ok ? "font-semibold" : "text-status-alert-fg")}>
-          {msg.text}
-        </p>
-      ) : null}
+      {canWrite ? <NewSession cohortId={cohortId} date={from} add={actions.addSession} /> : null}
 
       {days.map((date) => {
         const list = sessions.filter((s) => s.date === date).sort((a, b) => a.start.localeCompare(b.start));
@@ -315,7 +280,7 @@ export function WeekSessions({
             {list.length ? (
               <Rows>
                 {list.map((s) => (
-                  <SessionItem key={s.id} s={s} canWrite={canWrite} patch={actions.patchSession} />
+                  <SessionItem key={s.id} s={s} canWrite={canWrite} patch={actions.patchSession} actions={actions} />
                 ))}
               </Rows>
             ) : (
@@ -362,7 +327,7 @@ function DayNote({ cohortId, date, note, canWrite, save }: { cohortId: string; d
   );
 }
 
-function SessionItem({ s, canWrite, patch }: { s: ClinicSession; canWrite: boolean; patch: TimetableActions["patchSession"] }) {
+function SessionItem({ s, canWrite, patch, actions }: { s: ClinicSession; canWrite: boolean; patch: TimetableActions["patchSession"]; actions: TimetableActions }) {
   const router = useRouter();
   const [date, setDate] = React.useState(s.date);
   const [start, setStart] = React.useState(s.start);
@@ -387,11 +352,16 @@ function SessionItem({ s, canWrite, patch }: { s: ClinicSession; canWrite: boole
             <span className="type-num">{timeRange(s.start, s.end)}</span>, {s.title}
           </span>
           <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">
-            {[KIND_LABEL[s.kind], s.place, s.onlineLink ? "Online" : null, s.origin === "one_off" ? "One-off" : null, s.movedFrom ? `Moved from ${s.movedFrom}` : null].filter(Boolean).join(", ")}
+            {[KIND_LABEL[s.kind], s.place, s.onlineLink ? "Online" : null, repeatTag(s), s.movedFrom ? `Moved from ${s.movedFrom}` : null].filter(Boolean).join(", ")}
           </span>
         </span>
         {off ? <Status tone="quiet">Cancelled</Status> : null}
       </div>
+      {canWrite && actions.removeSession && actions.stopRepeating ? (
+        <div className="mt-2">
+          <SessionActions s={s} api={{ removeSession: actions.removeSession, patchSession: patch, stopRepeating: actions.stopRepeating }} />
+        </div>
+      ) : null}
       {canWrite ? (
         <More summary={off ? "Restore" : "Move or cancel"}>
           <div className="flex min-w-0 flex-col gap-3">

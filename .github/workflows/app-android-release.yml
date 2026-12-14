@@ -156,10 +156,18 @@ jobs:
           "$BT/aapt2" dump badging apk/release/app-release.apk | grep -q "targetSdkVersion:'36'" || { echo "::error::The app does not target Android 16 (API 36), which Google Play requires."; exit 1; }
           echo "Permissions the app asks for (must match apps/mobile/docs/release/DATA_SAFETY.md):"
           "$BT/aapt2" dump permissions apk/release/app-release.apk | tee "$RUNNER_TEMP/perms.txt"
-          if grep -qE "READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|READ_EXTERNAL_STORAGE|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|READ_CONTACTS|SCHEDULE_EXACT_ALARM|USE_EXACT_ALARM" "$RUNNER_TEMP/perms.txt"; then
-            echo "::error::The app asks for a permission Google Play needs a special declaration for. Block it in apps/mobile/app.config.ts (android.blockedPermissions) unless it is really needed."
+          if grep -qE "READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|READ_EXTERNAL_STORAGE|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|READ_CONTACTS|SCHEDULE_EXACT_ALARM|USE_EXACT_ALARM|FOREGROUND_SERVICE" "$RUNNER_TEMP/perms.txt"; then
+            echo "::error::The app asks for a permission Google Play needs a special declaration for. Block it in apps/mobile/app.config.ts (android.blockedPermissions) unless it is really needed. FOREGROUND_SERVICE comes from a plugin default (for example expo-audio background playback)."
             exit 1
           fi
+
+      - name: Check the app works with 16 KB memory pages
+        working-directory: apps/mobile/android/app/build/outputs
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -c -P 16 -v 4 apk/release/app-release.apk | tail -n 5
+          "$BT/zipalign" -c -P 16 4 apk/release/app-release.apk || { echo "::error::The app is not aligned for 16 KB memory pages, which Google Play requires from 1 February 2027."; exit 1; }
+          echo "16 KB alignment: OK"
 
       - name: Name the files
         run: |

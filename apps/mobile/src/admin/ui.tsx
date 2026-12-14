@@ -21,7 +21,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ApiFailure, isClosed, reasonOf } from "@/api/errors";
 import { useMe } from "@/api/queries";
-import { Button, ComingSoon, RowList, RowsSkeleton, Screen as DsScreen, StillTrying, T, WaitingForInternet, type ScreenProps } from "@/ds";
+import { Button, ComingSoon, RowList, RowsSkeleton, Screen as DsScreen, screenList, StillTrying, T, WaitingForInternet, type ScreenList, type ScreenProps } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { LoadSwap, Press } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
@@ -135,6 +135,8 @@ function Strips() {
 }
 
 export type AdminScreenProps = Omit<ScreenProps, "plain" | "field" | "top" | "area"> & {
+  /** Rows come from a part below, through `useListSlot`. */
+  listSlot?: boolean;
   /** No back button (the screen is a tab, or it draws its own way out). Default: back is shown on screens that are not tabs. */
   back?: boolean;
   /** One or two round buttons at the right of the bar. */
@@ -145,15 +147,47 @@ export type AdminScreenProps = Omit<ScreenProps, "plain" | "field" | "top" | "ar
  * Every admin screen sits in this. All layer, no field. The bar is pinned:
  * back, the title, the role; on a tab also search and the bell.
  */
-export function Screen({ title, lead, tab, back = true, right, gap = space[5], children, ...rest }: AdminScreenProps) {
-  return (
+export function Screen({ title, lead, tab, back = true, right, gap = space[5], children, listSlot, list, ...rest }: AdminScreenProps) {
+  // A screen whose long list belongs to a part further down (a tab's body) opens a slot: the part
+  // hands its rows up with `useListSlot`, and they are drawn by this screen's one virtual list.
+  const [slot, setSlot] = React.useState<ScreenList | null>(null);
+  const slotted = listSlot ? (slot ?? EMPTY_LIST) : list;
+  const frame = (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <DsScreen plain tab={tab} gap={gap} top={<Bar title={title} lead={lead} tab={tab} back={back} right={right} />} {...rest}>
+      <DsScreen plain tab={tab} gap={gap} top={<Bar title={title} lead={lead} tab={tab} back={back} right={right} />} list={slotted} {...rest}>
         {children}
       </DsScreen>
     </>
   );
+  return listSlot ? <ListSlotContext.Provider value={setSlot}>{frame}</ListSlotContext.Provider> : frame;
+}
+
+const EMPTY_LIST: ScreenList = screenList<never>({ data: [], keyOf: (_x, i) => String(i), render: () => null });
+const ListSlotContext = React.createContext<((l: ScreenList | null) => void) | null>(null);
+
+/** One row of a long list: a hairline above the first row and below each one (what RowList draws for a short list). */
+export function ListRow({ index, children }: { index: number; children: React.ReactNode }) {
+  const c = useTheme();
+  return <View style={{ borderTopWidth: index === 0 ? 1 : 0, borderBottomWidth: 1, borderColor: c.hairline }}>{children}</View>;
+}
+
+/** Nothing to draw: gives a screen's rows to its list (see `useListSlot`). */
+export function SlotRows({ list }: { list: ScreenList | null }) {
+  useListSlot(list);
+  return null;
+}
+
+/**
+ * Hand rows up to the screen's list (the screen sets `listSlot`). Pass null while there is nothing
+ * to list. The slot is emptied when this part leaves, so the next part draws its own.
+ */
+export function useListSlot(list: ScreenList | null) {
+  const set = React.useContext(ListSlotContext);
+  React.useLayoutEffect(() => {
+    set?.(list);
+  });
+  React.useLayoutEffect(() => () => set?.(null), [set]);
 }
 
 /** A round button for the bar's right side. */

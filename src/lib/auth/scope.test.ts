@@ -21,3 +21,11 @@ describe("lectureOnlyAllowed and the Me tab", () => {
     expect(lectureOnlyAllowed("/learn")).toBe(false);
   });
 });
+
+describe("lectureOnlyAllowed: My tasks", () => {
+  it("lets a lectures-only account open its lecture tasks, and nothing under it", () => {
+    expect(lectureOnlyAllowed("/assignments")).toBe(true);
+    expect(lectureOnlyAllowed("/assignments-old")).toBe(false);
+    expect(lectureOnlyAllowed("/assignments/x")).toBe(false);
+  });
+});

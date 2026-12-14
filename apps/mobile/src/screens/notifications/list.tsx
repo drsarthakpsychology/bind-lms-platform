@@ -16,23 +16,23 @@ import { MoreButton, useMorePages } from "@/ds/more";
 import { toast } from "@/ds/toast";
 import { Group, IconPatch, Load } from "@/screens/me/parts";
 import { layout, space, useTheme, type Area } from "@/theme";
+import { clockOf, daysBetween, inIndia, indiaDayOf, shortDate, todayIST } from "@/clinic/logic";
 
-/** "Today 12:40", "Yesterday", "12 Nov". */
+/** "12:40 pm", "Yesterday", "12 Nov": India days and time, the app's one rule ("India time" added on a phone abroad). */
 export function when(iso: string | null | undefined, now = Date.now()): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const days = Math.floor((new Date(now).setHours(0, 0, 0, 0) - new Date(iso).setHours(0, 0, 0, 0)) / 86_400_000);
-  if (days <= 0) return d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  const day = indiaDayOf(iso);
+  if (!day) return "";
+  const days = daysBetween(day, todayIST(now));
+  if (days <= 0) return inIndia(clockOf(iso), now);
   if (days === 1) return "Yesterday";
-  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return shortDate(day);
 }
 
-/** Today, This week (the last 7 days) or Earlier. */
+/** Today, This week (the last 7 days) or Earlier, by India days. */
 export function dayGroup(iso: string | null | undefined, now = Date.now()): "Today" | "This week" | "Earlier" {
-  const t = iso ? Date.parse(iso) : NaN;
-  if (!Number.isFinite(t)) return "Earlier";
-  const days = Math.floor((new Date(now).setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 86_400_000);
+  const day = indiaDayOf(iso);
+  if (!day) return "Earlier";
+  const days = daysBetween(day, todayIST(now));
   if (days <= 0) return "Today";
   if (days < 7) return "This week";
   return "Earlier";

@@ -13,6 +13,7 @@ import { sendLoginLink } from "../cohorts/actions";
 import { LoginQuick } from "../students/login-quick";
 import type { StudentRowLite } from "../students/student-table";
 import { cn } from "@/lib/utils";
+import { csvCell } from "@/lib/forms/csv";
 import { mobileDisplay, waNumber } from "@/lib/crm/views";
 import { Empty, Meter, Status, Tag, btn, control, link, table, toneOf, type Tone } from "./kit";
 
@@ -30,11 +31,11 @@ function ago(iso: string | null): string {
   return d < 31 ? `${d} d ago` : new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
-function csv(rows: StudentRowLite[]): string {
+/** The download. Cells go through the shared safe cell (a name starting with = runs as no formula; +91 numbers stay as they are). */
+export function csv(rows: StudentRowLite[]): string {
   const head = ["Name", "Roll number", "Email", "Mobile", "Cohorts", "Account", "Last active", "Minutes (7 days)", "Lectures finished", "Lectures available", "Access", "Needs attention"];
-  const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
   return [head, ...rows.map((r) => [r.name, r.roll ?? "", r.email, r.mobile ?? "", r.cohorts.map((c) => c.name).join("; "), ACCOUNT_LABEL[r.account], r.lastSeen ?? "", r.min7, r.lecturesDone, r.lecturesAvailable, r.scope === "full" ? "Full" : "Lectures only", r.flags.map((f) => FLAG_LABEL[f]).join("; ")])]
-    .map((line) => line.map(esc).join(","))
+    .map((line) => line.map(csvCell).join(","))
     .join("\n");
 }
 

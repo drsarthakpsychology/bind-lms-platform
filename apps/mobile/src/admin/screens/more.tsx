@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { go, pushOnce } from "@/api/prefetch";
 
-import { Award, BellRing, CircleHelp, ShieldCheck, ClipboardList, FileCheck, Flag, FlaskConical, Gauge, GraduationCap, KeyRound, LogOut, MailWarning, Megaphone, MessageCircleQuestion, Radar, Settings, ToggleRight, Trophy, UserX, Users } from "lucide-react-native";
+import { Award, BellRing, BookOpenCheck, CircleHelp, MonitorSmartphone, ShieldCheck, ClipboardList, FileCheck, Flag, FlaskConical, Gauge, GraduationCap, KeyRound, LogOut, MailWarning, Megaphone, MessageCircleQuestion, Radar, Settings, ToggleRight, Trophy, UserX, Users } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -66,31 +66,36 @@ export function AdminMoreScreen() {
       </Group>
       <Group title="Records">
         <Panel rows>
-          <Row title="Cohorts" icon={<IconDot icon={Users} />} onPress={() => pushOnce("/admin/cohorts")} testID="more-cohorts" />
+          <Row title="Cohorts" meta="Make or change a cohort, and see who is in it" icon={<IconDot icon={Users} />} onPress={() => pushOnce("/admin/cohorts")} testID="more-cohorts" />
+          <Row title="Lessons" meta="Hide, lock or unlock each lecture" icon={<IconDot icon={BookOpenCheck} />} onPress={() => pushOnce("/admin/lessons")} testID="more-lessons" />
           <Row title="Enquiries" meta="People who asked about joining, and who to contact next" icon={<IconDot icon={Radar} />} onPress={() => pushOnce("/admin/people")} testID="more-people" />
           <Row title="Forms" meta="Answers, and email who answered" icon={<IconDot icon={ClipboardList} />} onPress={() => pushOnce("/admin/forms")} testID="more-forms" />
           <Row title="Certificates" meta="Give certificates and badges, and see the ones given" icon={<IconDot icon={Award} />} onPress={() => pushOnce("/admin/certificates")} testID="more-certificates" />
           <Row title="Leaderboard" meta="Student points, by cohort" icon={<IconDot icon={Trophy} />} onPress={() => pushOnce("/admin/leaderboard")} testID="more-leaderboards" />
         </Panel>
       </Group>
-      <Group title="People" testID="more-people-tools">
-        <Panel rows>
-          {canWrite ? <Row title="Admins" meta="Who can use the admin side, and what they may change" icon={<IconDot icon={ShieldCheck} />} onPress={() => pushOnce("/admin/admins")} testID="more-admins" /> : null}
-          <Row title="Add students" meta="Give new students an account and a cohort" icon={<IconDot icon={Users} />} onPress={() => pushOnce("/admin/students/new")} testID="more-add-students" />
-          <Row title="Remove people" meta="Take someone off VIBHA, or bring them back" icon={<IconDot icon={UserX} />} onPress={() => pushOnce("/admin/remove")} testID="more-remove" />
-        </Panel>
-      </Group>
+      {/* View-only admins cannot change admins, add or remove anyone: the whole group is not offered. */}
+      {canWrite ? (
+        <Group title="People" testID="more-people-tools">
+          <Panel rows>
+            <Row title="Admins" meta="Who can use the admin side, and what they may change" icon={<IconDot icon={ShieldCheck} />} onPress={() => pushOnce("/admin/admins")} testID="more-admins" />
+            <Row title="Add students" meta="Give new students an account and a cohort" icon={<IconDot icon={Users} />} onPress={() => pushOnce("/admin/students/new")} testID="more-add-students" />
+            <Row title="Remove people" meta="Take someone off VIBHA, or bring them back" icon={<IconDot icon={UserX} />} onPress={() => pushOnce("/admin/remove")} testID="more-remove" />
+          </Panel>
+        </Group>
+      ) : null}
       <Group title="Controls">
         <Panel rows>
           <Row title="Features for students" meta="Choose what students can see and open" icon={<IconDot icon={ToggleRight} />} trailing={open === null ? undefined : `${open} open`} onPress={() => pushOnce("/admin/switches")} testID="more-switches" />
           <Row title="Access for many" meta="Open or close parts of VIBHA for a whole cohort" icon={<IconDot icon={KeyRound} />} onPress={() => pushOnce("/admin/access")} testID="more-access" />
           <Row title="Test mode" meta="Try the student side safely, as a hidden test student" icon={<IconDot icon={FlaskConical} />} trailing={test ? "On" : "Off"} onPress={() => pushOnce("/admin/test-mode")} testID="more-test-mode" />
-          <Row title="System" meta="Keys for outside helpers, and how full storage is" icon={<IconDot icon={Gauge} />} onPress={() => pushOnce("/admin/system")} testID="more-system" />
+          <Row title="System" meta="Keys for outside helpers, database updates, and how full storage is" icon={<IconDot icon={Gauge} />} onPress={() => pushOnce("/admin/system")} testID="more-system" />
         </Panel>
       </Group>
       <Group title="This phone">
         <Panel rows>
           <Row title="Admin alerts" meta="New doubts and enquiries, as notifications" icon={<IconDot icon={BellRing} />} onPress={() => pushOnce("/admin/alerts")} testID="more-alerts" />
+          <Row title="Devices signed in" meta="See where you are signed in, and sign out the others" icon={<IconDot icon={MonitorSmartphone} />} onPress={() => pushOnce("/admin/devices")} testID="more-devices" />
           <Row title="Settings" icon={<IconDot icon={Settings} />} onPress={() => pushOnce("/settings")} testID="more-settings" />
           <Row title="Help" icon={<IconDot icon={CircleHelp} />} onPress={() => pushOnce("/help")} />
         </Panel>

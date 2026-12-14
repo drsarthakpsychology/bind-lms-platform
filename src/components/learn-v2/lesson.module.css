@@ -53,3 +53,9 @@
     margin-top: -2rem;
   }
 }
+
+/* The student's task under the video: set apart by a hairline above, with room to breathe. */
+.task {
+  border-top: 1px solid var(--ds-hairline);
+  padding-top: 1.5rem;
+}

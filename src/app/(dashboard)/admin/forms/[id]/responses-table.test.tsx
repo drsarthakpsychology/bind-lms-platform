@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { ResponsesTable, type ResponseRow, type TableColumn } from "./responses-table";
+import { ResponsesTable, waLink, type ResponseRow, type TableColumn } from "./responses-table";
 
 const columns: TableColumn[] = [
   { key: "full_name", label: "Full Name", removed: false, inTable: false },
@@ -46,5 +46,16 @@ describe("ResponsesTable", () => {
     render(<ResponsesTable rows={rows} columns={columns} />);
     fireEvent.click(within(screen.getByRole("table")).getByRole("button", { name: "Name" }));
     expect(within(screen.getByRole("table")).getAllByRole("row")[1]).toHaveTextContent("Person 0");
+  });
+});
+
+describe("WhatsApp link for a form answer", () => {
+  it("opens a Singapore number typed with + as Singapore, not India", () => {
+    expect(waLink("+65 9123 4567")).toBe("https://wa.me/6591234567");
+    expect(waLink("0065 9123 4567")).toBe("https://wa.me/6591234567");
+  });
+  it("keeps a bare 10-digit number Indian and refuses junk", () => {
+    expect(waLink("98765 43210")).toBe("https://wa.me/919876543210");
+    expect(waLink("123")).toBeNull();
   });
 });

@@ -7,6 +7,7 @@ vi.mock("next/headers", () => ({ cookies: async () => ({ set: () => {} }) }));
 vi.mock("@/lib/auth/session", () => ({ SESSION_COOKIE: "s", MASTER_COOKIE: "m", MASTER_COOKIE_MAX_AGE: 28_800 }));
 vi.mock("@/lib/rate-limit-fast", () => ({ rateLimitFast: () => true }));
 vi.mock("@/lib/rate-limit", () => ({
+  maskEmails: (t: string) => t.replace(/[^\s:,()]+@[^\s:,()]+/g, "email#masked"),
   rateLimit: async (key: string) => {
     calls.keys.push(key);
     return calls.allow;
@@ -64,6 +65,15 @@ describe("master login hardening", () => {
     expect(await tryMasterLogin("A_B@x.com", "pw", "1.2.3.4")).toBe(false);
     expect(calls.keys.sort()).toEqual(["master:email:a_b@x.com", "master:ip:1.2.3.4"]);
     expect(calls.checked).toBe(0);
+  });
+
+  it("no email address in the server log when throttled (SEC-6)", async () => {
+    calls.allow = false;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await tryMasterLogin("asha@x.com", "pw", "1.2.3.4");
+    expect(warn).toHaveBeenCalled();
+    expect(warn.mock.calls.flat().join(" ")).not.toContain("asha@x.com");
+    warn.mockRestore();
   });
 
   it("a wrong master password never counts against the site-wide cap", async () => {

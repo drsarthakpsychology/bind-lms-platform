@@ -7,7 +7,7 @@ import type { Res } from "@/components/clinic/result";
 import type { ClinicAttendanceRow, ClinicLiveAttendance, ClinicManualMarkBody } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Figures, Notice, Status, btn, control, table } from "../../_v2/kit";
-import { BulkBar, CsvButton, EndOfSession, OnTimeAll, TrackingBar, clinicMoment, clock, usePress, type ToolsApi } from "./attendance-tools";
+import { BulkBar, CsvButton, EndOfSession, OnTimeAll, TrackingBar, clinicMoment, usePress, type ToolsApi } from "./attendance-tools";
 
 /**
  * One session's attendance as it happens: who is in, who left, who is late,
@@ -196,9 +196,12 @@ export function LiveAttendance({
                       <td className={cn(table.td, table.num)}>{duration(r.minutes)}</td>
                       {canWrite ? (
                         <td className={cn(table.td, "text-right")}>
-                          <button type="button" className={btn.ghost} aria-expanded={marking === r.userId} onClick={() => setMarking(marking === r.userId ? null : r.userId)}>
-                            Mark
-                          </button>
+                          <span className="inline-flex flex-wrap justify-end gap-1">
+                            {tools && d.tracking?.ready ? <OnTimeQuick r={r} sessionId={sessionId} api={tools} onLive={setLive} /> : null}
+                            <button type="button" className={btn.ghost} aria-expanded={marking === r.userId} onClick={() => setMarking(marking === r.userId ? null : r.userId)}>
+                              Mark
+                            </button>
+                          </span>
                         </td>
                       ) : null}
                     </tr>
@@ -231,9 +234,12 @@ export function LiveAttendance({
                     marking === r.userId ? (
                       <MarkForm r={r} date={d.session.date} withOnTime={Boolean(tools && d.tracking?.ready)} withTime={Boolean(tools)} onSave={saveOne} />
                     ) : (
-                      <button type="button" className={cn(btn.quiet, "self-start")} onClick={() => setMarking(r.userId)}>
-                        Mark by hand
-                      </button>
+                      <span className="flex flex-wrap gap-2">
+                        {tools && d.tracking?.ready ? <OnTimeQuick r={r} sessionId={sessionId} api={tools} onLive={setLive} /> : null}
+                        <button type="button" className={btn.quiet} onClick={() => setMarking(r.userId)}>
+                          Mark by hand
+                        </button>
+                      </span>
                     )
                   ) : null}
                 </li>
@@ -256,6 +262,42 @@ export function LiveAttendance({
   );
 }
 
+/**
+ * "Count as on time" on a late row, "Undo" on one counted on time: one tap,
+ * Super Admin only (the caller shows it only with write tools, after the
+ * database step). The real check-in time is kept and still shown.
+ */
+export function OnTimeQuick({ r, sessionId, api, onLive }: { r: ClinicAttendanceRow; sessionId: string; api: ToolsApi; onLive: (l: ClinicLiveAttendance) => void }) {
+  const [busy, setBusy] = React.useState(false);
+  const [err, setErr] = React.useState<string | null>(null);
+  const lock = React.useRef(false);
+  if (!r.inAt || !(r.late || r.onTime)) return null;
+  const undo = Boolean(r.onTime);
+  const press = async () => {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setErr(null);
+    const x = await api.bulk(sessionId, { userIds: [r.userId], action: undo ? "late_rule" : "on_time" }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
+    lock.current = false;
+    setBusy(false);
+    if (!x.ok) return setErr(x.error);
+    onLive(x.data.live);
+  };
+  return (
+    <>
+      <button type="button" disabled={busy} aria-busy={busy} onClick={() => void press()} className={undo ? btn.ghost : btn.quiet}>
+        {busy ? (undo ? "Undoing" : "Saving") : undo ? "Undo" : "Count as on time"}
+      </button>
+      {err ? (
+        <span role="alert" className="type-caption text-status-alert-fg">
+          {err}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 function RowStatus({ r }: { r: ClinicAttendanceRow }) {
   const inNow = r.inAt && !r.outAt && r.status === "in";
   const text = r.status === "on_leave" ? (r.missedOpd ? "On leave (missed OPD day)" : "On leave") : inNow ? (r.late ? "In, late" : "In") : r.mark === "left_early" ? "Left early (approved)" : r.status === "upcoming" ? "Not in" : STATUS_LABEL[r.status];
@@ -264,7 +306,7 @@ function RowStatus({ r }: { r: ClinicAttendanceRow }) {
     <span className="flex flex-col items-end gap-0.5 md:items-start">
       <Status tone={tone}>{text}</Status>
       {r.manual ? <span className="type-caption text-muted-foreground">By hand</span> : null}
-      {r.onTime ? <span className="type-caption text-muted-foreground">On time, set by {r.onTimeBy ?? "admin"}{r.onTimeAt ? ` at ${clock(r.onTimeAt)}` : ""}</span> : null}
+      {r.onTime ? <span className="type-caption text-muted-foreground">On time, set by {r.onTimeBy ?? "admin"}.{r.inAt ? ` In ${instantClock(r.inAt)}` : ""}</span> : null}
       {r.earlyLeaveAt && r.mark !== "left_early" ? <span className="type-caption text-muted-foreground">Leaving early, approved</span> : null}
     </span>
   );
