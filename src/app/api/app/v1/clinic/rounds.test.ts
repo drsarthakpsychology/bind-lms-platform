@@ -394,7 +394,7 @@ describe("OPD rounds: make, preview, publish", () => {
         };
       }
       return q;
-    }) as typeof G.db.from;
+    }) as unknown as typeof G.db.from;
     const first = await publishR();
     expect(first.status).toBe(500);
     expect(tables().clinic_opd_rounds![0]!.status).toBe("publishing");
@@ -843,7 +843,7 @@ describe("OPD rounds: invite list and save once", () => {
       const q = orig(t) as unknown as Record<string, unknown>;
       if (t === "clinic_opd_round_invites") q.upsert = () => ({ then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: null, error: { code: "XX000", message: "boom" } }).then(ok) });
       return q;
-    }) as typeof G.db.from;
+    }) as unknown as typeof G.db.from;
     const before = notices();
     const r = await openR(T.admin, { ...OPEN, emails: ["s1@example.com"] });
     expect(r.status).toBe(500);
