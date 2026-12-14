@@ -53,12 +53,13 @@ function useOnce() {
   return { busy, run };
 }
 
-export function TeamPart({ data }: { data: W.ClinicMyTeam | undefined }) {
+export function TeamPart({ data }: { data: (W.ClinicMyTeam & W.ClinicMyTeamRoundFields) | undefined }) {
   if (!data?.ready) return null;
   return (
     <View style={{ gap: space[5] }} testID="opd-team-part">
       <MyTeam data={data} />
-      {data.batch ? <FixedDay data={data} /> : null}
+      {/* A schedule made from preferences has no "same day every week": changes go through Ask for a change. */}
+      {data.batch && data.mode !== "round" ? <FixedDay data={data} /> : null}
     </View>
   );
 }

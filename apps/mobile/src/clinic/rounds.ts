@@ -1,0 +1,528 @@
+import { useQuery } from "@tanstack/react-query";
+
+import type * as W from "@/api/contract";
+import { ApiFailure } from "@/api/errors";
+import { api } from "@/auth";
+import { arr, bool, num, obj, str, strOr } from "@/admin/safe";
+import { clinicKeys, cohortStore } from "./api";
+import { dateLabel, inIndia, phoneAbroad } from "./logic";
+import { clock12, DEFAULT_TIMES, readRequest, readTimes, timesLine, WEEKDAY_SHORT } from "./teams";
+
+/**
+ * OPD preference rounds (docs/app/API_CONTRACT_CLINIC.md, "OPD preference
+ * rounds"): students say morning or evening, the days that suit them and the
+ * dates they cannot come; the admin opens the round, picks leads, makes the
+ * schedule, previews, publishes and answers change requests. Every answer goes
+ * through the readers below. An older server (404) or a missing database step
+ * reads as `ready: false`, and then nothing new shows anywhere.
+ */
+
+type Raw = Record<string, unknown>;
+const enc = encodeURIComponent;
+const BATCHES = ["morning", "evening"] as const;
+const PREFS = ["morning", "evening", "either"] as const;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const batchOr = (v: unknown): W.ClinicBatch | null => (BATCHES.includes(v as W.ClinicBatch) ? (v as W.ClinicBatch) : null);
+const prefOr = (v: unknown): W.ClinicTimePref | null => (PREFS.includes(v as W.ClinicTimePref) ? (v as W.ClinicTimePref) : null);
+const dates = (v: unknown): string[] => arr<unknown>(v).filter((x): x is string => typeof x === "string" && DATE.test(x));
+const weekdays = (v: unknown): number[] => [...new Set(arr<unknown>(v).map((x) => num(x, -1)).filter((x) => Number.isInteger(x) && x >= 0 && x <= 6))].sort((a, b) => a - b);
+const strs = (v: unknown): string[] => arr<unknown>(v).map((x) => str(x)).filter(Boolean);
+
+/* ------------------------------------------------------------ readers */
+
+const STUDENT_STATUS = ["open", "closed", "published"] as const;
+const CHANGE_KINDS = ["date", "batch", "other"] as const;
+
+function readPerson(v: unknown): W.ClinicTeamPerson {
+  const m = obj(v);
+  return { userId: str(m.userId), name: strOr(m.name), lead: bool(m.lead) };
+}
+
+export function readChange(v: unknown): W.ClinicChangeRequest | null {
+  const base = readRequest(v);
+  if (!base) return null;
+  const r = obj(v);
+  return { ...base, kind: CHANGE_KINDS.includes(r.kind as W.ClinicChangeKind) ? (r.kind as W.ClinicChangeKind) : "other", fromDate: DATE.test(str(r.fromDate)) ? str(r.fromDate) : null, toBatch: batchOr(r.toBatch) };
+}
+
+export function readMyRound(v: unknown): W.ClinicMyRound {
+  const d = obj(v);
+  const r = d.round && typeof d.round === "object" ? obj(d.round) : null;
+  const status = r && STUDENT_STATUS.includes(r.status as W.ClinicRoundStatus) ? (r.status as W.ClinicRoundStatus) : null;
+  const p = d.pref && typeof d.pref === "object" ? obj(d.pref) : null;
+  const pref = p ? prefOr(p.timePref) : null;
+  const s = d.schedule && typeof d.schedule === "object" ? obj(d.schedule) : null;
+  const t = s?.team && typeof s.team === "object" ? obj(s.team) : null;
+  const lead = t?.lead && typeof t.lead === "object" ? obj(t.lead) : null;
+  const ready = bool(d.ready);
+  return {
+    v: 1,
+    ready,
+    cohortId: strOr(d.cohortId),
+    round:
+      ready && r && status && str(r.id)
+        ? {
+            id: str(r.id),
+            status,
+            closesAt: str(r.closesAt),
+            startDate: str(r.startDate),
+            endDate: str(r.endDate),
+            weekdays: weekdays(r.weekdays),
+            openDates: dates(r.openDates),
+            maxUnavailable: Math.max(0, num(r.maxUnavailable, 8)),
+            minWeekdays: Math.max(0, num(r.minWeekdays, 0)),
+            times: readTimes(r.times),
+          }
+        : null,
+    pref: p && pref ? { timePref: pref, weekdays: weekdays(p.weekdays), unavailable: dates(p.unavailable), submittedAt: str(p.submittedAt), updatedAt: str(p.updatedAt) } : null,
+    canEdit: bool(d.canEdit),
+    schedule: s
+      ? {
+          team:
+            t && str(t.id)
+              ? {
+                  id: str(t.id),
+                  name: str(t.name, "Team"),
+                  batch: batchOr(t.batch) ?? "morning",
+                  lead: lead && str(lead.userId) ? { userId: str(lead.userId), name: strOr(lead.name) } : null,
+                  members: arr<Raw>(t.members).map(readPerson).filter((m) => m.userId),
+                  chatLink: strOr(t.chatLink)?.startsWith("https://") ? str(t.chatLink) : null,
+                  iAmLead: bool(t.iAmLead),
+                }
+              : null,
+          days: arr<Raw>(s.days)
+            .filter((x) => DATE.test(str(x.date)))
+            .map((x) => ({ assignmentId: str(x.assignmentId), date: str(x.date), batch: batchOr(x.batch) ?? "morning", start: str(x.start), end: str(x.end), withTeam: strOr(x.withTeam) }))
+            .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
+          gotTimePref: typeof s.gotTimePref === "boolean" ? s.gotTimePref : null,
+          note: strOr(s.note),
+        }
+      : null,
+    change: readChange(d.change),
+    canAskChange: bool(d.canAskChange),
+  };
+}
+
+const ADMIN_STATUS = ["collecting", "closed", "draft", "publishing", "published", "cancelled"] as const;
+const adminStatus = (v: unknown): W.ClinicRoundAdminStatus => (ADMIN_STATUS.includes(v as W.ClinicRoundAdminStatus) ? (v as W.ClinicRoundAdminStatus) : "closed");
+const SOURCES = ["form", "old", "none"] as const;
+
+export function readRoundAdmin(v: unknown): W.ClinicRoundAdmin {
+  const d = obj(v);
+  const r = d.round && typeof d.round === "object" ? obj(d.round) : null;
+  const a = obj(d.answered);
+  const c = obj(d.counts);
+  const l = obj(d.leads);
+  const sug = obj(l.suggested);
+  const picked = obj(l.picked);
+  const def = obj(d.defaults);
+  const ready = bool(d.ready);
+  return {
+    v: 1,
+    ready,
+    cohortId: strOr(d.cohortId),
+    canWrite: bool(d.canWrite),
+    mode: d.mode === "round" ? "round" : "rotation",
+    times: readTimes(d.times),
+    round:
+      ready && r && str(r.id)
+        ? {
+            id: str(r.id),
+            status: adminStatus(r.status),
+            closesAt: str(r.closesAt),
+            startDate: str(r.startDate),
+            endDate: str(r.endDate),
+            maxUnavailable: num(r.maxUnavailable, 8),
+            leadIds: strs(r.leadIds),
+            edits: num(r.edits),
+            madeAt: strOr(r.madeAt),
+            publishedAt: strOr(r.publishedAt),
+            open: bool(r.open),
+          }
+        : null,
+    answered: { count: num(a.count), total: num(a.total) },
+    counts: { morning: num(c.morning), evening: num(c.evening), either: num(c.either), none: num(c.none) },
+    people: arr<Raw>(d.people)
+      .filter((p) => str(p.userId))
+      .map((p) => ({
+        userId: str(p.userId),
+        name: strOr(p.name),
+        roll: strOr(p.roll),
+        answered: bool(p.answered),
+        timePref: prefOr(p.timePref),
+        weekdays: weekdays(p.weekdays),
+        away: num(p.away),
+        awayDates: dates(p.awayDates),
+        submittedAt: strOr(p.submittedAt),
+        filledByAdmin: bool(p.filledByAdmin),
+        lead: bool(p.lead),
+        source: SOURCES.includes(p.source as "form") ? (p.source as "form" | "old" | "none") : "none",
+        inSchedule: bool(p.inSchedule),
+      })),
+    leads: { suggested: { morning: num(sug.morning), evening: num(sug.evening), total: num(sug.total) }, needed: num(l.needed), picked: { morning: num(picked.morning), evening: num(picked.evening), either: num(picked.either) } },
+    defaults: { startDate: strOr(def.startDate), endDate: strOr(def.endDate), weekdays: weekdays(def.weekdays), seatsPerSession: num(def.seatsPerSession, 7), caseTarget: num(def.caseTarget, 7), casesPerVisit: num(def.casesPerVisit, 2) },
+    liveTeams: num(d.liveTeams),
+    history: arr<Raw>(d.history)
+      .filter((h) => str(h.id))
+      .map((h) => ({ id: str(h.id), startDate: str(h.startDate), endDate: str(h.endDate), publishedAt: strOr(h.publishedAt) })),
+  };
+}
+
+const REASONS: W.ClinicPlanReason[] = ["time_full", "no_answer", "guest_day", "short", "joined_late", "moved_by_hand"];
+const sizesOf = (v: unknown): { teams: number; min: number; max: number } => {
+  const x = obj(v);
+  return { teams: num(x.teams), min: num(x.min), max: num(x.max) };
+};
+
+export function readStats(v: unknown): W.ClinicPlanStats | null {
+  if (!v || typeof v !== "object") return null;
+  const s = obj(v);
+  const t = obj(s.time);
+  const dd = obj(s.days);
+  const cs = obj(s.cases);
+  const sz = obj(s.sizes);
+  return {
+    time: { asked: num(t.asked), got: num(t.got) },
+    days: { visits: num(dd.visits), onTicked: num(dd.onTicked), all: num(dd.all), most: num(dd.most), none: num(dd.none) },
+    awayClashes: num(s.awayClashes),
+    cases: { visits: num(cs.visits), min: num(cs.min), max: num(cs.max), below: strs(cs.below) },
+    sizes: { morning: sizesOf(sz.morning), evening: sizesOf(sz.evening) },
+    noAnswer: num(s.noAnswer),
+    guests: num(s.guests),
+  };
+}
+
+export function readPreview(v: unknown): W.ClinicRoundPreview {
+  const d = obj(v);
+  const room = d.room && typeof d.room === "object" ? obj(d.room) : null;
+  const one = (x: unknown) => ({ need: num(obj(x).need), have: num(obj(x).have) });
+  return {
+    v: 1,
+    roundId: str(d.roundId),
+    status: adminStatus(d.status),
+    made: bool(d.made, Array.isArray(d.teams) && d.teams.length > 0),
+    seed: d.seed === null || d.seed === undefined ? null : num(d.seed),
+    edits: num(d.edits),
+    visitsEach: num(d.visitsEach),
+    teams: arr<Raw>(d.teams)
+      .filter((t) => str(t.key))
+      .map((t) => ({
+        key: str(t.key),
+        teamId: strOr(t.teamId),
+        name: str(t.name, "Team"),
+        batch: batchOr(t.batch) ?? "morning",
+        leadId: strOr(t.leadId),
+        leadName: strOr(t.leadName),
+        members: arr<Raw>(t.members)
+          .filter((m) => str(m.userId))
+          .map((m) => ({ userId: str(m.userId), name: strOr(m.name), lead: bool(m.lead), locked: bool(m.locked), gotTime: typeof m.gotTime === "boolean" ? m.gotTime : null, onTickedDay: num(m.onTickedDay), visits: num(m.visits), reasons: arr<unknown>(m.reasons).filter((x): x is W.ClinicPlanReason => REASONS.includes(x as W.ClinicPlanReason)) })),
+        days: dates(t.days),
+      })),
+    days: arr<Raw>(d.days)
+      .filter((x) => DATE.test(str(x.date)))
+      .map((x) => ({ date: str(x.date), weekday: num(x.weekday), batch: batchOr(x.batch) ?? "morning", seats: num(x.seats), used: num(x.used), teams: strs(x.teams), guests: strs(x.guests) })),
+    stats: readStats(d.stats),
+    room: room ? { morning: one(room.morning), evening: one(room.evening) } : null,
+    problems: arr<Raw>(d.problems)
+      .filter((p) => str(p.text))
+      .map((p) => ({ code: str(p.code), hard: bool(p.hard), userId: strOr(p.userId) ?? undefined, date: strOr(p.date) ?? undefined, text: str(p.text) })),
+    stale: strs(d.stale),
+    noSession: dates(d.noSession),
+    handLeads: num(d.handLeads),
+    notInSchedule: arr<Raw>(d.notInSchedule)
+      .filter((p) => str(p.userId))
+      .map((p) => ({ userId: str(p.userId), name: strOr(p.name) })),
+  };
+}
+
+export function readPublish(v: unknown): W.ClinicRoundPublishResult {
+  const d = obj(v);
+  return { published: num(d.published), removed: num(d.removed), notified: num(d.notified), teams: num(d.teams), archived: num(d.archived), already: bool(d.already) };
+}
+
+export type ChangeRow = W.ClinicDayRequestQueue["requests"][number] & { kind: "weekday" | W.ClinicChangeKind; fromDate: string | null; toBatch: W.ClinicBatch | null; replacements: W.ClinicMakeupOption[] };
+export type ChangeQueue = { ready: boolean; requests: ChangeRow[] };
+
+export function readChangeQueue(v: unknown): ChangeQueue {
+  const d = obj(v);
+  return {
+    ready: bool(d.ready),
+    requests: arr<Raw>(d.requests).flatMap((r) => {
+      const base = readRequest(r);
+      if (!base) return [];
+      const kind = r.kind === "date" || r.kind === "batch" || r.kind === "other" ? r.kind : "weekday";
+      return [
+        {
+          ...base,
+          userId: str(r.userId),
+          name: strOr(r.name),
+          roll: strOr(r.roll),
+          batch: batchOr(r.batch),
+          teamName: strOr(r.teamName),
+          warning: strOr(r.warning),
+          kind,
+          fromDate: DATE.test(str(r.fromDate)) ? str(r.fromDate) : null,
+          toBatch: batchOr(r.toBatch),
+          replacements: arr<Raw>(r.replacements)
+            .filter((o) => DATE.test(str(o.date)))
+            .map((o) => ({ date: str(o.date), batch: batchOr(o.batch) ?? "morning", teamKey: str(o.teamKey), teamName: strOr(o.teamName), freeSeats: num(o.freeSeats), ticked: bool(o.ticked) })),
+        },
+      ];
+    }),
+  };
+}
+
+/* -------------------------------------------------------------- words */
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const IST_MS = 330 * 60_000;
+
+/** An ISO instant as India's "Sun 20 Dec, 9 pm" ("India time" added on a phone abroad). */
+export function closeLine(iso: string, at = Date.now()): string {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return "";
+  const d = new Date(t + IST_MS);
+  const hm = `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+  const line = `${WEEKDAY_SHORT[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${clock12(hm)}`;
+  return phoneAbroad(at) ? inIndia(line, at) : line;
+}
+
+/** "4 Jan" for a date. */
+export function dayMonth(date: string): string {
+  const [, m = 1, d = 1] = date.split("-").map(Number);
+  return `${d} ${MONTHS[m - 1] ?? ""}`;
+}
+
+/** "Morning, 11 am to 2 pm" / "Either is fine". */
+export function timePrefLabel(p: W.ClinicTimePref, times: W.ClinicBatchTimes = DEFAULT_TIMES): string {
+  return p === "either" ? "Either is fine" : `${p === "morning" ? "Morning" : "Evening"}, ${timesLine(times, p)}`;
+}
+
+/** "Morning. Mon, Wed, Fri. Away on 3 Jan, 9 Jan." */
+export function prefSummary(p: Pick<NonNullable<W.ClinicMyRound["pref"]>, "timePref" | "weekdays" | "unavailable">): string {
+  const parts = [p.timePref === "either" ? "Morning or evening" : p.timePref === "morning" ? "Morning" : "Evening"];
+  if (p.weekdays.length) parts.push(p.weekdays.map((w) => WEEKDAY_SHORT[w]).join(", "));
+  if (p.unavailable.length) parts.push(`Away on ${[...p.unavailable].sort().map(dayMonth).join(", ")}`);
+  return `${parts.join(". ")}.`;
+}
+
+/** "Tue 5 Jan, 11 am to 2 pm" (with "India time" on a phone abroad). */
+export function roundDayLine(d: { date: string; start: string | null; end: string | null; batch: W.ClinicBatch }, times: W.ClinicBatchTimes = DEFAULT_TIMES): string {
+  const start = d.start || times[d.batch].start;
+  const end = d.end || times[d.batch].end;
+  return `${dateLabel(d.date)}, ${inIndia(`${clock12(start)} to ${clock12(end)}`)}`;
+}
+
+/** "Team Cortex. Morning, 11 am to 2 pm." */
+export function myOpdLine(team: { name: string; batch: W.ClinicBatch }, times: W.ClinicBatchTimes): string {
+  return `${team.name}. ${team.batch === "morning" ? "Morning" : "Evening"}, ${inIndia(timesLine(times, team.batch))}.`;
+}
+
+/** Plain student lines, from the plan (section A). */
+export const PREF_WORDS = {
+  heading: "My OPD preference",
+  intro: "Tell us what suits you. We try to give everyone what they ask for. This is a preference, not a confirmed slot.",
+  time: "Morning or evening",
+  days: "Days that suit you",
+  daysHelp: "Tick every day that works for you. The more you tick, the easier it is to give you one of them.",
+  away: "Dates you cannot come",
+  awayHelp: "Tap any date you are away. You will not be given OPD on these dates.",
+  atLimit: "That is the most dates you can mark. Ask the admin if you need more.",
+  save: "Save my preference",
+  saving: "Saving",
+  tooFew: (min: number) => (min >= 2 ? "Tick at least two days." : "Tick at least one day."),
+  closedWhileEditing: "Preferences are closed now. Your last saved answer is kept.",
+  closedFilled: "Preferences are closed. Your OPD days show here once the schedule is ready.",
+  closedEmpty: "You did not send a preference. You will be placed where there is room.",
+  saved: (closesAt: string) => `Saved. You can change it until ${closeLine(closesAt)}.`,
+} as const;
+
+/** The Home or Clinic card for the round, or null (nothing new to show). */
+export function prefCard(due: { closesAt: string; filled: boolean } | null | undefined): { title: string; meta: string } | null {
+  if (!due || !due.closesAt) return null;
+  return due.filled ? { title: "Your OPD preference is saved", meta: `You can change it until ${closeLine(due.closesAt)}` } : { title: "Fill your OPD preference", meta: `Open until ${closeLine(due.closesAt)}` };
+}
+
+/** "Next OPD: Tue 5 Jan, 11 am to 2 pm" with the team as the second line. */
+export function nextOpdCard(n: { date: string; batch: W.ClinicBatch; start: string | null; end: string | null; teamName: string | null } | null | undefined): { title: string; meta: string | undefined } | null {
+  if (!n || !DATE.test(n.date)) return null;
+  return { title: `Next OPD: ${roundDayLine(n)}`, meta: n.teamName ?? undefined };
+}
+
+/* ---------------------------------------------------- admin words */
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** "So far 24 morning, 13 evening, 4 either is fine and 25 not answered. Pick about 11 leads: 6 morning and 5 evening. That gives teams of 5 to 7." */
+export function suggestLine(a: Pick<W.ClinicRoundAdmin, "counts" | "leads">, rule = { min: 5, max: 7 }): string {
+  const c = a.counts;
+  const bits = [`${c.morning} morning`, `${c.evening} evening`];
+  if (c.either) bits.push(`${c.either} either is fine`);
+  if (c.none) bits.push(`${c.none} not answered`);
+  const sofar = bits.length > 2 ? `${bits.slice(0, -1).join(", ")} and ${bits[bits.length - 1]}` : bits.join(" and ");
+  const s = a.leads.suggested;
+  return `So far ${sofar}. Pick about ${plural(s.total, "lead", "leads")}: ${s.morning} morning and ${s.evening} evening. That gives teams of ${rule.min} to ${rule.max}.`;
+}
+
+/**
+ * The live line under the lead ticks: how many picked on each side and about
+ * how many in each team, or which side needs more leads (alert).
+ */
+export function leadsLiveLine(a: Pick<W.ClinicRoundAdmin, "counts" | "people">, leadIds: string[], max = 7): { text: string; alert: boolean } {
+  const c = a.counts;
+  const known = c.morning + c.evening;
+  const rest = c.either + c.none;
+  const mShare = known ? c.morning / known : 0.5;
+  const n = { morning: c.morning + rest * mShare, evening: c.evening + rest * (1 - mShare) };
+  const by = new Map(a.people.map((p) => [p.userId, p.timePref]));
+  const L = { morning: 0, evening: 0 };
+  let either = 0;
+  for (const id of leadIds) {
+    const t = by.get(id);
+    if (t === "morning" || t === "evening") L[t]++;
+    else either++;
+  }
+  // A lead who said either goes to the side with more students per lead.
+  for (; either > 0; either--) {
+    const side = n.morning / Math.max(1, L.morning) >= n.evening / Math.max(1, L.evening) ? "morning" : "evening";
+    L[side]++;
+  }
+  for (const b of BATCHES) {
+    const need = Math.ceil(n[b] / max) - L[b];
+    if (n[b] > 0 && need > 0) return { text: `${cap(b)} needs ${plural(need, "more lead", "more leads")}. Teams would be over ${max}.`, alert: true };
+  }
+  const total = L.morning + L.evening;
+  const about = total ? Math.round((n.morning + n.evening) / total) : 0;
+  return { text: `${plural(total, "lead", "leads")} picked: ${L.morning} morning, ${L.evening} evening. About ${about} in each team.`, alert: false };
+}
+
+/** Each time of day: enough OPD days for its teams, or how short it is and the three ways to fix it. */
+export function roomLines(room: W.ClinicRoundPreview["room"], stats: W.ClinicPlanStats | null, visitsEach: number): { text: string; alert: boolean }[] {
+  if (!room) return [];
+  const out: { text: string; alert: boolean }[] = [];
+  if (visitsEach > 0) out.push({ text: `Each team needs ${plural(visitsEach, "OPD day", "OPD days")}.`, alert: false });
+  for (const b of BATCHES) {
+    const r = room[b];
+    const teams = stats?.sizes[b].teams ?? 0;
+    if (!teams && !r.need) continue;
+    if (r.need > r.have) out.push({ text: `${cap(b)} is short by ${plural(r.need - r.have, "OPD day", "OPD days")}. Add ${b === "evening" ? "an" : "a"} ${b} day of the week, a later end date, or more students in one session.`, alert: true });
+    else out.push({ text: `${cap(b)}: ${plural(teams, "team needs", "teams need")} ${r.need} days, your dates have ${r.have}.`, alert: false });
+  }
+  return out;
+}
+
+const sizeWords = (s: { teams: number; min: number; max: number }) => `${plural(s.teams, "team", "teams")} of ${s.min === s.max ? s.min : `${s.min} or ${s.max}`}`;
+
+/** The fairness strip (plan B5), one line each. `casesPerVisit` turns visits into "about N cases". */
+export function fairnessLines(p: Pick<W.ClinicRoundPreview, "stats" | "teams">, casesPerVisit: number): { id: string; text: string; sub?: string; alert?: boolean }[] {
+  const s = p.stats;
+  if (!s) return [];
+  const out: { id: string; text: string; sub?: string; alert?: boolean }[] = [];
+  out.push({ id: "time", text: `Morning or evening: ${s.time.got} of ${s.time.asked} got what they asked for.` });
+  const per100 = s.days.visits ? Math.round((s.days.onTicked / s.days.visits) * 100) : 0;
+  out.push({ id: "days", text: `Days: ${per100} of every 100 OPD visits fall on a day the student ticked.`, sub: `${plural(s.days.all, "student has", "students have")} every visit on a ticked day, ${s.days.most} have most, ${s.days.none} have none.` });
+  out.push(s.awayClashes ? { id: "away", text: `Dates away: ${plural(s.awayClashes, "visit falls", "visits fall")} on a date the student cannot come. Fix these before you publish.`, alert: true } : { id: "away", text: "Dates away: no student is placed on a date they cannot come." });
+  if (s.cases.min === s.cases.max) out.push({ id: "cases", text: `Cases: every student has ${plural(s.cases.max, "visit", "visits")}, about ${s.cases.max * casesPerVisit} cases.` });
+  else {
+    const members = p.teams.flatMap((t) => t.members);
+    const atMax = members.filter((m) => m.visits === s.cases.max).length;
+    const below = members.filter((m) => s.cases.below.includes(m.userId)).map((m) => m.name ?? "Student");
+    out.push({ id: "cases", text: `${plural(atMax, "student has", "students have")} ${s.cases.max} visits. ${s.cases.below.length} have ${s.cases.min} visits, about ${s.cases.min * casesPerVisit} cases.`, sub: below.length ? below.join(", ") : undefined, alert: true });
+  }
+  const sz = BATCHES.filter((b) => s.sizes[b].teams).map((b) => `${b} ${sizeWords(s.sizes[b])}`);
+  if (sz.length) out.push({ id: "teams", text: `Teams: ${sz.map((x, i) => (i ? cap(x) : x)).join(". ")}.` });
+  if (s.noAnswer) out.push({ id: "none", text: `Not answered: ${plural(s.noAnswer, "student", "students")}, placed where there was room.` });
+  return out;
+}
+
+export const REASON_WORD: Record<W.ClinicPlanReason, string> = {
+  time_full: "Their time of day was full. Answered after the others.",
+  no_answer: "Did not answer",
+  guest_day: "One day with another team",
+  short: "Fewer visits",
+  joined_late: "Joined later",
+  moved_by_hand: "Moved by hand",
+};
+
+export const ADMIN_STATUS_WORD: Record<W.ClinicRoundAdminStatus, string> = {
+  collecting: "Taking answers",
+  closed: "Answers closed",
+  draft: "Schedule made, not published",
+  publishing: "Publishing",
+  published: "Published",
+  cancelled: "Cancelled",
+};
+
+/** What a change request asks for, in a few words. */
+export function changeAsk(r: { kind: "weekday" | W.ClinicChangeKind; fromDate: string | null; toBatch: W.ClinicBatch | null; weekday?: number }): string {
+  if (r.kind === "date") return r.fromDate ? `Cannot come on ${dateLabel(r.fromDate)}` : "Cannot come on one date";
+  if (r.kind === "batch") return r.toBatch ? `Move to the ${r.toBatch}` : "Change the time of day";
+  if (r.kind === "weekday") return `Every ${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][r.weekday ?? 0]}`;
+  return "Something else";
+}
+
+/* ---------------------------------------------------------- queries */
+
+/** An older server (404), a missing database step (503) or no access (403): nothing new shows. Any other failure (no network) is not an answer. */
+const notReady = (e: unknown) => e instanceof ApiFailure && (e.status === 403 || e.status === 404 || e.status === 503 || e.code === "forbidden" || e.code === "not_found" || e.code === "unavailable");
+
+/**
+ * Reads that turn only "not there" (404, 503) into `ready: false`. A network
+ * failure throws, so the query keeps the last answer it had (and the screens
+ * never fall back to the old flow just because the phone is offline).
+ */
+async function softGet(path: string, query?: Record<string, string | undefined>): Promise<unknown> {
+  try {
+    return await api.get<unknown>(path, query ? { query } : undefined);
+  } catch (e) {
+    if (notReady(e)) return { ready: false };
+    throw e;
+  }
+}
+
+export const roundKeys = { mine: [...clinicKeys.all, "round"] as const };
+const ak = (part: string, arg = "") => ["admin", "clinic", part, cohortStore.get().id ?? "", arg] as const;
+const cq = (extra?: Record<string, string | undefined>) => ({ cohort: cohortStore.get().id ?? undefined, ...extra });
+
+export const roundQo = {
+  mine: () => ({ queryKey: roundKeys.mine, queryFn: async () => readMyRound(await softGet("/clinic/opd/round")) }),
+  admin: () => ({ queryKey: ak("round"), queryFn: async () => readRoundAdmin(await softGet("/clinic/admin/opd/round", cq())) }),
+  preview: (id: string) => ({ queryKey: ak("round-preview", id), queryFn: async () => readPreview(await api.get<unknown>(`/clinic/admin/opd/round/${enc(id)}/preview`)) }),
+  changes: (status: "pending" | "all") => ({ queryKey: ak("round-changes", status), queryFn: async () => readChangeQueue(await softGet("/clinic/admin/opd/day-requests", cq({ status, kinds: "all" }))) }),
+};
+
+export const useMyRound = () => useQuery(roundQo.mine());
+export function useRoundAdmin() {
+  cohortStore.use((s) => s.id);
+  return useQuery(roundQo.admin());
+}
+export function useRoundPreview(id: string | null) {
+  cohortStore.use((s) => s.id);
+  return useQuery({ ...roundQo.preview(id ?? ""), enabled: !!id });
+}
+export function useChangeQueue(status: "pending" | "all") {
+  cohortStore.use((s) => s.id);
+  return useQuery(roundQo.changes(status));
+}
+
+/* ------------------------------------------------------------ calls */
+
+export const roundCalls = {
+  savePref: async (body: W.ClinicRoundPrefBody) => readMyRound(await api.put<unknown>("/clinic/opd/round/pref", body)),
+  askChange: async (body: W.ClinicChangeRequestBody) => readMyRound(await api.post<unknown>("/clinic/opd/change-request", body)),
+  withdrawChange: async (id: string) => readMyRound(await api.del<unknown>(`/clinic/opd/change-request/${enc(id)}`)),
+  chatLink: async (link: string | null) => readMyRound(await api.put<unknown>("/clinic/opd/team/chat-link", { link } satisfies W.ClinicChatLinkBody)),
+};
+
+const rp = (id: string, tail = "") => `/clinic/admin/opd/round/${enc(id)}${tail}`;
+export const adminRoundCalls = {
+  open: async (body: W.ClinicRoundOpenBody) => readRoundAdmin(await api.post<unknown>("/clinic/admin/opd/round", body)),
+  patch: async (id: string, body: W.ClinicRoundPatchBody) => readRoundAdmin(await api.patch<unknown>(rp(id), body)),
+  remind: async (id: string) => ({ notified: num(obj(await api.post<unknown>(rp(id, "/remind"), {})).notified) }),
+  make: async (id: string, body: W.ClinicRoundMakeBody) => readPreview(await api.post<unknown>(rp(id, "/make"), body)),
+  edit: async (id: string, body: W.ClinicRoundPreviewEdit) => readPreview(await api.patch<unknown>(rp(id, "/preview"), body)),
+  publish: async (id: string, body: W.ClinicRoundPublishBody) => readPublish(await api.post<unknown>(rp(id, "/publish"), body)),
+  live: async (id: string, body: W.ClinicRoundLiveEdit) => readPreview(await api.patch<unknown>(rp(id, "/live"), body)),
+  decide: (id: string, body: W.ClinicDayDecisionBody & W.ClinicDayDecisionRoundFields) => api.post<unknown>(`/clinic/admin/opd/day-requests/${enc(id)}`, body),
+};

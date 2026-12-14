@@ -5,9 +5,9 @@ import { View } from "react-native";
 
 import { ConfirmSheet } from "@/admin/kit";
 import { messageOf } from "@/api/errors";
-import { BackBar, OwnHeader, Button, Field, FieldCard, IconButton, Label, pebbleShape, QuietEmpty, Screen, Sheet, Skeleton, Stone, T, toast } from "@/ds";
+import { BackBar, OwnHeader, Button, Field, FieldCard, IconButton, Label, pebbleShape, QuietEmpty, Screen, Sheet, Skeleton, SkeletonCard, SkeletonGroup, Stone, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Burst, Press, ProgressRing, RollingNumber, useCelebrate } from "@/motion";
+import { Burst, LoadSwap, Press, ProgressRing, RollingNumber, useCelebrate } from "@/motion";
 import { AreaProvider, space, useTheme } from "@/theme";
 import { clinicCalls, clinicKeys, opdQuery, useOpd } from "../api";
 import { ClinicLoaded } from "../loaded";
@@ -15,6 +15,10 @@ import type { Batch, OpdPage, OpdVisit } from "../contract";
 import { BATCH_NAME, casesLine, inIndia, pct, rangeLabel, relDay, todayIST, visitsNeeded } from "../logic";
 import { DEFAULT_TIMES, timesLine, useMyTeam } from "../teams";
 import { Line, StoneList, VisitPill } from "../ui";
+import { useMyRound } from "../rounds";
+import type { OpdVisitRound } from "../safe";
+import { PrefPart } from "./pref-part";
+import { SchedulePart } from "./schedule-part";
 import { TeamPart } from "./team-part";
 import type { ClinicBatchTimes } from "@/api/contract";
 
@@ -110,7 +114,7 @@ function LogSheet({ visit, onClose, onDone }: { visit: OpdVisit | null; onClose:
   );
 }
 
-function VisitRow({ v, onLog }: { v: OpdVisit; onLog: () => void }) {
+function VisitRow({ v, onLog }: { v: OpdVisitRound; onLog: () => void }) {
   const today = todayIST();
   const canLog = v.status === "to_log" || v.status === "today";
   return (
@@ -121,6 +125,11 @@ function VisitRow({ v, onLog }: { v: OpdVisit; onLog: () => void }) {
           {BATCH_NAME[v.batch]}, {inIndia(rangeLabel(v.start, v.end))}
           {v.status === "logged" && v.cases !== null ? ` · ${v.cases} ${v.cases === 1 ? "case" : "cases"}` : ""}
         </T>
+        {v.guest && v.teamName ? (
+          <T v="small" tone="muted" testID={`visit-${v.id}-with`}>
+            With {v.teamName}
+          </T>
+        ) : null}
         {v.note ? (
           <T v="small" tone="muted">
             {v.note}
@@ -129,6 +138,15 @@ function VisitRow({ v, onLog }: { v: OpdVisit; onLog: () => void }) {
       </View>
       {canLog ? <Button small={v.status === "to_log"} kind={v.status === "to_log" ? "primary" : "text"} full={false} label="Log cases" onPress={onLog} testID={`visit-${v.id}-log`} /> : <VisitPill s={v.status} />}
     </Line>
+  );
+}
+
+/** The round's place while its answer is on the way: one card, the shape of the preference form. */
+function RoundSkeleton() {
+  return (
+    <SkeletonGroup label="Loading your OPD preference">
+      <SkeletonCard h={132} />
+    </SkeletonGroup>
   );
 }
 
@@ -146,6 +164,16 @@ function OpdSkeleton() {
 export function OpdScreen() {
   const q = useOpd();
   const team = useMyTeam();
+  // OPD preference rounds: nothing new without a round (older server, or not switched on).
+  const round = useMyRound();
+  const rd = round.data?.ready ? round.data.round : null;
+  // A published schedule (also while the next period's preferences are open: then both show).
+  const published = !!(rd && round.data?.schedule);
+  const asking = !!rd && rd.status !== "published";
+  // Until the round answer is in, neither the old one-time pick nor the old team part shows (no swap after).
+  // Without any answer (offline, nothing saved) the old pick is never offered: a round may exist.
+  const roundWait = round.isPending;
+  const roundKnown = round.data !== undefined;
   const times = team.data?.times ?? DEFAULT_TIMES;
   const qc = useQueryClient();
   const [logging, setLogging] = React.useState<OpdVisit | null>(null);
@@ -176,17 +204,25 @@ export function OpdScreen() {
   return (
     <AreaProvider area="home">
       <OwnHeader />
-      <Screen area="home" safeTop top={<BackBar home="/home" />} title="OPD cases" field={field} testID="clinic-opd" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+      <Screen area="home" safeTop top={<BackBar home="/home" />} title="OPD cases" field={field} testID="clinic-opd" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching}>
         <ClinicLoaded q={q} what="your OPD cases" skeleton={<OpdSkeleton />}>
           {(p: OpdPage) => {
             const needed = visitsNeeded(p.total, p.done, p.casesPerVisit);
             // In an OPD team the days follow the team, not the cases left: no visits estimate.
-            const inTeam = Boolean(team.data?.ready && team.data.team);
+            const inTeam = Boolean(team.data?.ready && team.data.team) || published;
             const toLog = p.visits.filter((v) => v.status === "to_log");
             const coming = p.visits.filter((v) => v.status === "upcoming" || v.status === "today");
             const past = p.visits.filter((v) => !["upcoming", "today", "to_log"].includes(v.status)).reverse();
             return (
               <View style={{ gap: space[5] }}>
+                {roundWait || asking || published ? (
+                  <LoadSwap ready={!roundWait} skeleton={<RoundSkeleton />}>
+                    <View style={{ gap: space[5] }}>
+                      {asking ? <PrefPart key={rd!.id} data={round.data} /> : null}
+                      {published ? <SchedulePart data={round.data} /> : null}
+                    </View>
+                  </LoadSwap>
+                ) : null}
                 <Stone pad={space[5]} testID="opd-cases">
                   <View style={{ flexDirection: "row", alignItems: "center", gap: space[5] }}>
                     <View style={{ alignItems: "center", justifyContent: "center" }}>
@@ -221,8 +257,8 @@ export function OpdScreen() {
                     </View>
                   </View>
                 </Stone>
-                {!p.batch ? <BatchChoice onPick={setBatch} times={times} /> : null}
-                <TeamPart data={team.data} />
+                {!p.batch && roundKnown && !rd ? <BatchChoice onPick={setBatch} times={times} /> : null}
+                {roundWait || published ? null : <TeamPart data={team.data} />}
                 {toLog.length ? (
                   <View style={{ gap: space[2] }}>
                     <Label>Log your cases</Label>

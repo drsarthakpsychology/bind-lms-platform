@@ -2,6 +2,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
+import { go } from "@/api/prefetch";
 import { adminFailLine, useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { Check, FilterChips, Notice, OptionRow, Quiet, ScrollTabs, SmallButton, Tag } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
@@ -11,6 +12,7 @@ import { space, useTheme } from "@/theme";
 import { useCohortId } from "../api";
 import { BATCH_NAME } from "../logic";
 import { adminTeamCalls, clock12, dayKeyLabel, moveLine, removeLine, syncLine, timesLine, useDayRequests, useTeamSchedule, useTeamsAdmin, WEEKDAY_LONG, WEEKDAY_SHORT } from "../teams";
+import { changeAsk } from "../rounds";
 import { ClinicLoaded } from "./kit";
 import { checkTimes } from "./timetable";
 
@@ -40,6 +42,16 @@ function useOneAction() {
   return { once, busy: !!busy };
 }
 
+/** The cohort's schedule is made from preferences: the old team tools only rename and change leads. */
+export const ROUND_MODE_LINE = "This cohort's OPD schedule is made from preferences. Open OPD schedule to change it.";
+function RoundMode() {
+  return (
+    <Notice testID="teams-round-mode" action={<Button kind="quiet" full={false} label="Open OPD schedule" onPress={() => go("/admin/clinic/schedule")} testID="teams-round-open" />}>
+      <T v="small">{ROUND_MODE_LINE}</T>
+    </Notice>
+  );
+}
+
 function NotReady({ what }: { what: string }) {
   return <Notice testID="teams-not-ready">
       <T v="small">{what} are not switched on yet. They start once the OPD teams database update is run.</T>
@@ -56,7 +68,7 @@ function LeadSheet({ batch, view, onClose }: { batch: W.ClinicBatch | null; view
   const free = view.students.filter((s) => s.batch === batch && !s.teamId);
   const per = leads.length ? Math.ceil(free.length / leads.length) : 0;
   const tooMany = leads.length > 0 && per > view.rule.max;
-  const go = async () => {
+  const submit = async () => {
     const r = await once(() => adminTeamCalls.make({ cohortId: view.cohortId, batch, leadIds: leads }), (x) => syncLine(x.sync));
     if (r) {
       setLeads([]);
@@ -84,7 +96,7 @@ function LeadSheet({ batch, view, onClose }: { batch: W.ClinicBatch | null; view
             {tooMany ? `Too many in each team. Pick ${(w?.leadsNeeded ?? 0) - leads.length} more.` : `About ${per} in each team.`}
           </T>
         ) : null}
-        <Button label={leads.length ? `Make ${leads.length} ${leads.length === 1 ? "team" : "teams"}` : "Make a new team"} busy={busy} disabled={tooMany || (!w?.hasTeams && !leads.length)} needsServer onPress={() => void go()} testID="lead-make" />
+        <Button label={leads.length ? `Make ${leads.length} ${leads.length === 1 ? "team" : "teams"}` : "Make a new team"} busy={busy} disabled={tooMany || (!w?.hasTeams && !leads.length)} needsServer onPress={() => void submit()} testID="lead-make" />
       </View>
     </Sheet>
   );
@@ -108,7 +120,7 @@ function MemberSheet({ pick, view, onClose }: { pick: MemberPick | null; view: W
     if (await once(() => adminTeamCalls.change(body), done)) onClose();
   };
   if (ask) {
-    const go = () =>
+    const submit = () =>
       ask.kind === "move"
         ? act({ cohortId: view.cohortId, action: "move", teamId: ask.to.id, userId: pick.userId }, (r) => syncLine(r.sync))
         : team && act({ cohortId: view.cohortId, action: "remove", teamId: team.id, userId: pick.userId }, `${pick.name} is not in a team now`);
@@ -118,7 +130,7 @@ function MemberSheet({ pick, view, onClose }: { pick: MemberPick | null; view: W
           <T tone="muted" testID="member-confirm-line">
             {ask.kind === "move" ? moveLine(pick.name, ask.to, pick.batch, view.times, freezeUntil) : removeLine(pick.name, team?.name ?? "the team")}
           </T>
-          <Button kind={ask.kind === "remove" ? "quiet" : "primary"} label={ask.kind === "move" ? "Move" : "Take out"} busy={busy} needsServer onPress={() => void go()} testID="member-confirm-go" />
+          <Button kind={ask.kind === "remove" ? "quiet" : "primary"} label={ask.kind === "move" ? "Move" : "Take out"} busy={busy} needsServer onPress={() => void submit()} testID="member-confirm-go" />
           <Button kind="text" label="Back" onPress={() => setAsk(null)} testID="member-confirm-back" />
         </View>
       </Sheet>
@@ -155,7 +167,7 @@ function TimesSheet({ open, view, onClose }: { open: boolean; view: W.ClinicTeam
   const { once, busy } = useOneAction();
   if (!open) return null;
   const set = (b: W.ClinicBatch, k: "start" | "end", v: string) => setT((x) => ({ ...x, [b]: { ...x[b], [k]: v } }));
-  const go = async () => {
+  const submit = async () => {
     const m = checkTimes(t.morning.start, t.morning.end);
     const e = checkTimes(t.evening.start, t.evening.end);
     if (typeof m === "string") return setError(`Morning: ${m}`);
@@ -184,7 +196,7 @@ function TimesSheet({ open, view, onClose }: { open: boolean; view: W.ClinicTeam
             {error}
           </T>
         ) : null}
-        <Button label="Save times" busy={busy} needsServer onPress={() => void go()} testID="times-save" />
+        <Button label="Save times" busy={busy} needsServer onPress={() => void submit()} testID="times-save" />
       </View>
     </Sheet>
   );
@@ -255,7 +267,7 @@ function DeleteTeamSheet({ team, cohortId, onClose }: { team: W.ClinicTeam | nul
   const { once, busy } = useOneAction();
   const [error, setError] = React.useState<string | null>(null);
   if (!team) return null;
-  const go = async () => {
+  const submit = async () => {
     setError(null);
     const r = await once(async () => {
       try {
@@ -276,7 +288,7 @@ function DeleteTeamSheet({ team, cohortId, onClose }: { team: W.ClinicTeam | nul
             {error}
           </T>
         ) : null}
-        <Button kind="quiet" label="Delete team" busy={busy} needsServer onPress={() => void go()} testID="confirm-go" />
+        <Button kind="quiet" label="Delete team" busy={busy} needsServer onPress={() => void submit()} testID="confirm-go" />
         <Button kind="text" label="Cancel" onPress={onClose} testID="delete-cancel" />
       </View>
     </Sheet>
@@ -299,6 +311,7 @@ function TeamsTab() {
           <NotReady what="OPD teams" />
         ) : (
           <View style={{ gap: space[5] }}>
+            {v.mode === "round" ? <RoundMode /> : null}
             {(["morning", "evening"] as const).map((b) => {
               const teams = v.teams.filter((t) => t.batch === b);
               const w = v.waiting.find((x) => x.batch === b);
@@ -361,7 +374,7 @@ function DayDecideSheet({ item, decision, onClose }: { item: DayReq | null; deci
   const change = item.status !== "pending";
   const who = item.name ?? "the student";
   const verb = decision === "approve" ? "Approve" : "Not approve";
-  const go = async () => {
+  const submit = async () => {
     const done = change ? `Changed to ${decision === "approve" ? "approved" : "not approved"} for ${who}` : decision === "approve" ? `Approved for ${who}` : "Not approved";
     if ((await once(() => adminTeamCalls.decide(item.id, { decision, note: note.trim() || undefined, ...(change ? { change: true } : {}) }), done)) !== undefined) onClose();
   };
@@ -376,7 +389,7 @@ function DayDecideSheet({ item, decision, onClose }: { item: DayReq | null; deci
               : `${who} keeps coming with their team. They get a notice.`}
         </T>
         <Field label="Note to the student (optional)" value={note} onChangeText={setNote} maxLength={200} testID="dayreq-note" />
-        <Button kind={decision === "approve" ? "primary" : "quiet"} label={change ? "Change it" : verb} busy={busy} needsServer onPress={() => void go()} testID="dayreq-go" />
+        <Button kind={decision === "approve" ? "primary" : "quiet"} label={change ? "Change it" : verb} busy={busy} needsServer onPress={() => void submit()} testID="dayreq-go" />
       </View>
     </Sheet>
   );
@@ -400,7 +413,7 @@ function RequestsTab() {
                 <View key={r.id} testID={`dayreq-${r.id}`} style={{ paddingVertical: space[4], gap: space[1], borderTopWidth: 1, borderColor: c.hairline }}>
                   <T v="bodyStrong">{r.name ?? "Student"}</T>
                   <T v="small">
-                    Every {WEEKDAY_LONG[r.weekday]}
+                    {r.kind && r.kind !== "weekday" ? changeAsk({ kind: r.kind, fromDate: null, toBatch: null }) : `Every ${WEEKDAY_LONG[r.weekday]}`}
                     {r.batch ? `, ${BATCH_NAME[r.batch].toLowerCase()}` : ""}
                     {r.teamName ? `, ${r.teamName}` : ""}
                   </T>
