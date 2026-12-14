@@ -176,8 +176,9 @@ export function TaskSheet({ row, task, canWrite, ready, redoNotes, onDecide, onC
                 {max !== null ? <Field label={`Marks out of ${max} (if you give them)`} value={marks} onChangeText={setMarks} keyboardType="number-pad" error={error} maxLength={4} testID="task-marks" /> : null}
                 <Field label="Feedback for the student (if you want)" value={feedback} onChangeText={setFeedback} area maxLength={2000} error={max === null ? error : null} testID="task-feedback" />
                 <Button label="Accept" busy={busy} onPress={accept} testID="task-accept" />
-                <Button kind="quiet" label="Ask to redo" onPress={() => toMode("redo")} testID="task-redo" />
-                <Button kind="danger" full label="Not accepted" onPress={() => toMode("reject")} testID="task-reject" />
+                {/* One decision at a time: while one is in flight the others wait. */}
+                <Button kind="quiet" label="Ask to redo" disabled={busy} onPress={() => toMode("redo")} testID="task-redo" />
+                <Button kind="danger" full label="Not accepted" disabled={busy} onPress={() => toMode("reject")} testID="task-reject" />
               </>
             ) : state === "accepted" && row.submissionId && !busy ? (
               <Button kind="quiet" label="Reopen" onPress={() => toMode("reopen")} testID="task-reopen" />

@@ -4,6 +4,7 @@
  * (a decision shows at once, then the server's answer replaces it, or it is
  * rolled back).
  */
+import { notJson } from "@/api/client";
 import { ApiFailure, messageOf } from "@/api/errors";
 import type { AdminTaskStats, AdminTaskTab } from "../contract";
 import type { TaskRow } from "../extra";
@@ -128,6 +129,23 @@ export function dueLine(iso: string | null): string {
 export function linkPlace(url: string): string {
   const s = url.replace(/^https:\/\/(www\.)?/i, "");
   return s.length > 44 ? `${s.slice(0, 43)}…` : s;
+}
+
+/**
+ * The words of an older server that has no such route. Its /api/app/v1
+ * catch-all (src/app/api/app/v1/[...path]/route.ts, word for word, a test
+ * compares) answers a JSON not_found with this sentence; a server without
+ * the catch-all sends a plain 404 page, which the client words as notJson(404).
+ * Any other not_found (the server's "Not found.") means the thing itself is gone.
+ */
+export const CATCH_ALL_SENTENCE = "This part of the app is not on the server yet. Update the app, or try again later.";
+export const MISSING_ROUTE_WORDS: readonly string[] = [CATCH_ALL_SENTENCE, notJson(404).message];
+
+export function isMissingRoute(e: unknown): boolean {
+  return e instanceof ApiFailure && e.code === "not_found" && MISSING_ROUTE_WORDS.includes(e.message);
+}
+export function isMissingLecture(e: unknown): boolean {
+  return e instanceof ApiFailure && e.code === "not_found" && !isMissingRoute(e);
 }
 
 export type DecisionFail = { line: string; changed: boolean; missingStep: boolean };

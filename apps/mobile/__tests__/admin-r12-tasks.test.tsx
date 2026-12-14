@@ -14,6 +14,9 @@ import { notJson } from "@/api/client";
 import { ApiFailure } from "@/api/errors";
 import { ACCEPT_MANY_MAX, adminCalls, getLectureReview } from "@/admin/api";
 import { isMissingLecture, isMissingRoute } from "@/admin/screens/review-lecture";
+import { CATCH_ALL_SENTENCE } from "@/admin/screens/review-tasks";
+import { readFileSync } from "fs";
+import { resolve } from "path";
 import { mock } from "@/api/mock/server";
 import { tasksMock } from "@/admin/mock-tasks";
 import { courseTasksFrom, lectureReviewFrom, safeStudent, submissionsFrom, taskRowFrom, taskStateOf } from "@/admin/safe";
@@ -77,6 +80,11 @@ describe("task readers and rules", () => {
     expect(safeStudent({ id: "u", tasks: { items: [{ lessonId: "l", state: "nope", sentAt: "2026-12-01" }], mustDo: { sent: 1, total: 2 } } }).tasks).toMatchObject({ mustDo: { sent: 1, total: 2 }, items: [{ state: "unknown" }] });
   });
 
+  it("the catch-all sentence is the server's, word for word", () => {
+    const src = readFileSync(resolve(__dirname, "../../../src/app/api/app/v1/[...path]/route.ts"), "utf8");
+    expect(src).toContain(`"${CATCH_ALL_SENTENCE}"`);
+  });
+
   it("marks, notes, tabs and words", () => {
     expect(checkMarks("", 10)).toEqual({ marks: null });
     expect(checkMarks("7", 10)).toEqual({ marks: 7 });
@@ -92,6 +100,9 @@ describe("task readers and rules", () => {
     expect(linkPlace("https://www.linkedin.com/posts/a")).toBe("linkedin.com/posts/a");
     expect(decisionFail(new ApiFailure("unavailable", "Run the step.", 503, { missingStep: true }))).toEqual({ line: "Run the step.", changed: false, missingStep: true });
     expect(decisionFail(new ApiFailure("conflict", "Changed.", 409))).toMatchObject({ changed: true, missingStep: false });
+    // An older server's catch-all (JSON not_found with its sentence) is a missing route too.
+    expect(isMissingRoute(new ApiFailure("not_found", CATCH_ALL_SENTENCE, 404))).toBe(true);
+    expect(isMissingLecture(new ApiFailure("not_found", CATCH_ALL_SENTENCE, 404))).toBe(false);
     // A missing route (an older server's plain 404) is not a missing lecture (the server's own 404).
     expect(isMissingRoute(notJson(404))).toBe(true);
     expect(isMissingLecture(notJson(404))).toBe(false);
@@ -212,6 +223,8 @@ describe("as the Super Admin", () => {
       await fireEvent.press(screen.getByTestId("task-accept"));
       expect(screen.getByTestId("task-sheet-state")).toBeTruthy();
       expect(screen.queryByTestId("task-reopen")).toBeNull();
+      expect(screen.getByTestId("task-redo").props.accessibilityState).toMatchObject({ disabled: true });
+      expect(screen.getByTestId("task-reject").props.accessibilityState).toMatchObject({ disabled: true });
       expect(screen.getByTestId("task-accept")).toBeTruthy();
       finish({ status: "approved" });
       await waitFor(() => expect(screen.queryByTestId("task-sheet")).toBeNull());
@@ -299,6 +312,7 @@ describe("as the Super Admin", () => {
     try {
       await render(<AdminReviewScreen />);
       expect(await screen.findByTestId("task-review-soon")).toBeTruthy();
+      expect(screen.queryByTestId("task-lecture-gone")).toBeNull();
       expect(screen.queryByTestId("load-error")).toBeNull();
       params.mockReturnValue({});
       await render(<AdminReviewScreen />);

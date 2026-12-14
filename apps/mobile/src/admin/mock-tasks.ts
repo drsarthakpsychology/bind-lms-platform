@@ -8,11 +8,12 @@
  * (503 with missingStep), a note is required, marks are 0 to max. The
  * reviewer's note is saved in `feedback`; a row's `note` is the student's own.
  * It is in every bundle (src/auth imports the mock server) but only answers
- * when EXPO_PUBLIC_API_MODE=mock; offline(true) answers like an older server
- * (a 404 that is not the contract's JSON).
+ * when EXPO_PUBLIC_API_MODE=mock; offline(true) answers like an older server's
+ * /api/app/v1 catch-all (a JSON not_found with its sentence).
  */
 import type { RawResponse } from "@/api/client";
 import type * as A from "./contract";
+import { CATCH_ALL_SENTENCE } from "./screens/review-tasks";
 
 type Ok = <T>(data: T, status?: number) => RawResponse;
 type Fail = (status: number, code: "not_found" | "conflict" | "bad_request" | "unavailable", message: string, details?: Record<string, unknown>) => RawResponse;
@@ -162,9 +163,9 @@ function find(submissionId: string): { lecture: Lecture; row: A.AdminTaskRow } |
 export function tasksRoute(is: Is, body: Record<string, unknown>, query: Record<string, string>, role: "admin" | "view_admin", ok: Ok, fail: Fail): RawResponse | null {
   let m: string[] | null;
   if (gone) {
-    // An older server: these routes are missing (a plain 404 page); everything else answers as before.
+    // An older server: its catch-all answers these routes; everything else answers as before.
     const missing = ["GET /admin/submissions/lessons/:id", "GET /admin/submissions/courses/:id", "POST /admin/submissions/:id/accept", "POST /admin/submissions/:id/redo", "POST /admin/submissions/:id/reject", "POST /admin/submissions/:id/reopen", "POST /admin/submissions/accept-many", "POST /admin/submissions/remind"];
-    return missing.some((x) => is(x.split(" ")[0]!, x.split(" ")[1]!)) ? { status: 404, json: null } : null;
+    return missing.some((x) => is(x.split(" ")[0]!, x.split(" ")[1]!)) ? fail(404, "not_found", CATCH_ALL_SENTENCE) : null;
   }
   if ((m = is("GET", "/admin/submissions/lessons/:id"))) {
     const l = lectures.find((x) => x.lessonId === m![0]);

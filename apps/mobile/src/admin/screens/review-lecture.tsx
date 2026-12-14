@@ -1,5 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ApiFailure } from "@/api/errors";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -11,7 +10,6 @@ import { space } from "@/theme";
 import { adminCalls, useLectureReview, useTaskLectures } from "../api";
 import type { AdminTaskTab } from "../contract";
 import type { TaskLecture, TaskRow } from "../extra";
-import { notJson } from "@/api/client";
 import { ago, plural } from "../format";
 import { ActionBar, Facts, FilterChips, Notice, Quiet, SearchBox, SelectRow, Status, Tag, Tags } from "../kit";
 import { useLessons } from "../ops";
@@ -19,7 +17,7 @@ import { guarded, useAdminRole } from "../role";
 import { adminBack, EmptyState, Group, Panel, PlainLoaded, Screen, Tiles } from "../ui";
 import type { DecideResult, Decision } from "./review-sheets";
 import { TaskSheet } from "./review-sheets";
-import { adjustCounts, applyOverrides, decisionFail, dueLine, filterRows, freshOverrides, STATE_WORD, TASK_TABS, type Overrides, type TaskState } from "./review-tasks";
+import { adjustCounts, applyOverrides, decisionFail, dueLine, filterRows, freshOverrides, isMissingLecture, isMissingRoute, STATE_WORD, TASK_TABS, type Overrides, type TaskState } from "./review-tasks";
 
 /* ------------------------------------------------ lectures with a task */
 
@@ -283,17 +281,7 @@ export function LectureReviewScreen({ lessonId }: { lessonId: string }) {
   );
 }
 
-/**
- * An older server has no such route: its 404 is not the contract's JSON, so
- * the client gives the "not on the server yet" words. A contract 404 (the
- * lecture is gone) carries the server's own words instead.
- */
-export function isMissingRoute(e: unknown): boolean {
-  return e instanceof ApiFailure && e.code === "not_found" && e.message === notJson(404).message;
-}
-export function isMissingLecture(e: unknown): boolean {
-  return e instanceof ApiFailure && e.code === "not_found" && !isMissingRoute(e);
-}
+export { isMissingLecture, isMissingRoute };
 
 function LectureGone() {
   return <EmptyState testID="task-lecture-gone" title="This lecture was not found." body="It may have been deleted. Pull down to check again." action={{ label: "Back", onPress: adminBack }} />;
