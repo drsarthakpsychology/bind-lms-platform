@@ -6,6 +6,7 @@ import { htmlToPlain, richToEmailHtml, sanitizeRich } from "@/lib/email/rich-htm
 import { isQuotaStop } from "@/lib/email/pace";
 import { appUrl } from "@/lib/app-url";
 import { queuePush } from "@/lib/app-api/push";
+import type { PushData } from "@/lib/app-api/contract";
 import { sandboxRecipients } from "@/lib/test-mode/server";
 import { allRows } from "@/lib/db/all-rows";
 import { SKIPPED_BOUNCED, isSuppressed, suppressedAddresses } from "@/lib/email/suppress";
@@ -27,6 +28,8 @@ export type NotifyInput = {
    * is skipped, so a re-run never gives them a second notice or push.
    */
   batchId?: string;
+  /** Extra fields on the phone notice (an admin notice that opens a given screen). */
+  pushExtra?: Partial<PushData>;
 };
 
 /** A stable uuid for a once-only key, so the same key always gives the same batch. */
@@ -101,7 +104,7 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
     }
   }
   // The same notice on the student's phone (Vibha Psychology app). Never blocks or fails this send.
-  queuePush(rows, "messages");
+  queuePush(rows, "messages", input.pushExtra);
 
   let emailed = 0;
   let emailFailed = 0;
