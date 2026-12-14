@@ -2,6 +2,7 @@ import { Sparkles } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
 
+import { ApiFailure } from "@/api/errors";
 import { go } from "@/api/prefetch";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { DateField } from "@/admin/date-field";
@@ -228,9 +229,11 @@ export function AdminOpdScreen() {
   const { refresh, refreshing } = useRefreshAdmin();
   // In team mode the case-based timetable is retired: one line and the way to OPD teams.
   const byTeams = !!teams.data?.ready && teams.data.teamsOn;
+  // A server without the teams route answers "not found": the old timetable at once, not after the retries.
+  const noTeamsRoute = teams.failureReason instanceof ApiFailure && teams.failureReason.code === "not_found";
   return (
     <Screen testID="admin-opd" title="OPD timetable" onRefresh={refresh} refreshing={refreshing}>
-      {teams.isPending ? (
+      {teams.isPending && !noTeamsRoute ? (
         <RowsSkeleton rows={6} />
       ) : byTeams ? (
         <View style={{ gap: space[4] }} testID="opd-by-teams">

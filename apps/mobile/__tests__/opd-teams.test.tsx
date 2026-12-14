@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import * as React from "react";
 
 import type * as W from "@/api/contract";
+import { ApiFailure } from "@/api/errors";
 import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
 import { AdminOpdScreen } from "@/clinic/admin/opd";
@@ -197,6 +198,25 @@ describe("OPD teams: admin", () => {
     });
     await wf(() => expect(patch).toHaveBeenCalledWith("/clinic/admin/opd/teams", { cohortId: "c2", action: "delete", teamId: "t2" }));
     expect(screen.queryByTestId("delete-t1")).toBeNull();
+  });
+
+  it("a delete that fails keeps the sheet open with the reason", async () => {
+    const two: W.ClinicTeamsView = {
+      ...VIEW,
+      teams: [VIEW.teams[0]!, { id: "t2", name: "Team Amygdala", batch: "morning", position: 1, leadId: null, members: [], days: 0, small: true, big: false }],
+    };
+    const before = (api.get as unknown as jest.Mock).getMockImplementation()!;
+    jest.spyOn(api, "get").mockImplementation((async (path: string, opts?: never) => (path === "/clinic/admin/opd/teams" ? two : before(path, opts))) as never);
+    jest.spyOn(api, "patch").mockRejectedValue(new ApiFailure("conflict", "Only an empty team can be deleted. Move or take out its students first.", 409));
+    await render(<AdminTeamsScreen />);
+    await wf(() => expect(screen.getByTestId("delete-t2")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("delete-t2"));
+    await wf(() => expect(screen.getByTestId("delete-confirm")).toBeTruthy());
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("confirm-go"));
+    });
+    await wf(() => expect(screen.getByTestId("delete-error").props.children).toBe("Only an empty team can be deleted. Move or take out its students first."));
+    expect(screen.getByTestId("delete-confirm")).toBeTruthy();
   });
 
   it("morning and evening times can be changed in the app", async () => {

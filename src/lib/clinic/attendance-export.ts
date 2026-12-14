@@ -29,15 +29,18 @@ export async function rangeAttendanceCsv(db: Db, cohort: string | null | undefin
   const built = rows.map(({ row }) => ({ row, ...liveRows(b, row, people, now) }));
   // "Counted on time by": the admin's name, not an id (one lookup for the whole file).
   const by = await namesOf(db, [...new Set(built.flatMap((x) => x.rows.map((r) => r.onTimeBy).filter((v): v is string => Boolean(v))))]);
-  const lines: string[] = [];
+  // Each session's file is its header line, then its rows. Only the first line is cut (the header has no line
+  // breaks), so a note with line breaks inside quotes stays whole.
+  const cut = (csv: string) => {
+    const i = csv.indexOf("\r\n");
+    return { head: csv.slice(0, i), body: csv.slice(i + 2) };
+  };
+  const head = cut(attendanceCsv({ v: 1, session: { id: "", cohortIds: [], date: from, start: "", end: "", kind: "class", title: "", place: null, onlineLink: null, compulsory: false, status: "scheduled", origin: "timetable", note: null, movedFrom: null, batch: null }, open: false, lateMinutes: 0, rows: [], counts: { expected: 0, in: 0, out: 0, late: 0, onLeave: 0, missing: 0 } })).head;
+  let body = "";
   for (const x of built) {
     for (const r of x.rows) if (r.onTimeBy) r.onTimeBy = by.get(r.onTimeBy)?.name ?? "Admin";
-    const csv = attendanceCsv({ v: 1, session: toSession(x.row), open: false, lateMinutes: b.settings.late_minutes, rows: x.rows, counts: x.counts, tracking: trackingWire(x.row, now, b.settings.late_minutes) });
-    const [head, ...body] = csv.split("\r\n").filter(Boolean);
-    if (!lines.length) lines.push(head!);
-    lines.push(...body);
+    body += cut(attendanceCsv({ v: 1, session: toSession(x.row), open: false, lateMinutes: b.settings.late_minutes, rows: x.rows, counts: x.counts, tracking: trackingWire(x.row, now, b.settings.late_minutes) })).body;
   }
-  if (!lines.length) lines.push(attendanceCsv({ v: 1, session: { id: "", cohortIds: [], date: from, start: "", end: "", kind: "class", title: "", place: null, onlineLink: null, compulsory: false, status: "scheduled", origin: "timetable", note: null, movedFrom: null, batch: null }, open: false, lateMinutes: 0, rows: [], counts: { expected: 0, in: 0, out: 0, late: 0, onLeave: 0, missing: 0 } }).split("\r\n")[0]!);
   const name = (cohorts.find((c) => c.id === cohortId)?.name ?? "Cohort").replace(/[^A-Za-z0-9 _()-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 40) || "Cohort";
-  return { filename: `${name} attendance ${from} to ${to}.csv`, csv: `${lines.join("\r\n")}\r\n`, sessions: built.length };
+  return { filename: `${name} attendance ${from} to ${to}.csv`, csv: `${head}\r\n${body}`, sessions: built.length };
 }

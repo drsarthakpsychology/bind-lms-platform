@@ -2,8 +2,8 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
-import { useAdminAction, useRefreshAdmin } from "@/admin/api";
-import { Check, ConfirmSheet, FilterChips, Notice, OptionRow, Quiet, ScrollTabs, SmallButton, Tag } from "@/admin/kit";
+import { adminFailLine, useAdminAction, useRefreshAdmin } from "@/admin/api";
+import { Check, FilterChips, Notice, OptionRow, Quiet, ScrollTabs, SmallButton, Tag } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { Screen, Locked } from "@/admin/ui";
 import { Button, Field, RowsSkeleton, Section, Sheet, T } from "@/ds";
@@ -250,6 +250,39 @@ function TeamCard({ t, onMember, onRename, onDelete, canWrite }: { t: W.ClinicTe
   );
 }
 
+/** Delete an empty team, asked first. A refusal keeps the sheet open with the reason. */
+function DeleteTeamSheet({ team, cohortId, onClose }: { team: W.ClinicTeam | null; cohortId: string; onClose: () => void }) {
+  const { once, busy } = useOneAction();
+  const [error, setError] = React.useState<string | null>(null);
+  if (!team) return null;
+  const go = async () => {
+    setError(null);
+    const r = await once(async () => {
+      try {
+        return await adminTeamCalls.change({ cohortId, action: "delete", teamId: team.id });
+      } catch (e) {
+        setError(adminFailLine(e, 0));
+        throw e;
+      }
+    }, "Team deleted");
+    if (r !== undefined) onClose();
+  };
+  return (
+    <Sheet open onClose={onClose} title={`Delete ${team.name}?`} testID="delete-confirm">
+      <View style={{ gap: space[4] }}>
+        <T tone="muted">Nobody is in it, so no OPD days change.</T>
+        {error ? (
+          <T v="small" tone="alert" accessibilityRole="alert" testID="delete-error">
+            {error}
+          </T>
+        ) : null}
+        <Button kind="quiet" label="Delete team" busy={busy} needsServer onPress={() => void go()} testID="confirm-go" />
+        <Button kind="text" label="Cancel" onPress={onClose} testID="delete-cancel" />
+      </View>
+    </Sheet>
+  );
+}
+
 function TeamsTab() {
   const q = useTeamsAdmin();
   const { canWrite } = useAdminRole();
@@ -258,7 +291,6 @@ function TeamsTab() {
   const [rename, setRename] = React.useState<W.ClinicTeam | null>(null);
   const [drop, setDrop] = React.useState<W.ClinicTeam | null>(null);
   const [times, setTimes] = React.useState(false);
-  const { once, busy } = useOneAction();
   const c = useTheme();
   return (
     <ClinicLoaded admin q={q} what="the teams" skeleton={<RowsSkeleton rows={4} />}>
@@ -306,17 +338,7 @@ function TeamsTab() {
             <MemberSheet key={member ? `${member.userId}|${member.team?.id ?? ""}` : "none"} pick={member} view={v} onClose={() => setMember(null)} />
             <RenameSheet key={rename?.id ?? "none"} team={rename} cohortId={v.cohortId} onClose={() => setRename(null)} />
             <TimesSheet key={times ? "open" : "shut"} open={times} view={v} onClose={() => setTimes(false)} />
-            <ConfirmSheet
-              open={!!drop}
-              onClose={() => setDrop(null)}
-              title={`Delete ${drop?.name ?? "this team"}?`}
-              body="Nobody is in it, so no OPD days change."
-              confirm="Delete team"
-              danger
-              busy={busy}
-              onConfirm={() => drop && void once(() => adminTeamCalls.change({ cohortId: v.cohortId, action: "delete", teamId: drop.id }), "Team deleted").then(() => setDrop(null))}
-              testID="delete-confirm"
-            />
+            <DeleteTeamSheet key={drop?.id ?? "none"} team={drop} cohortId={v.cohortId} onClose={() => setDrop(null)} />
           </View>
         )
       }
