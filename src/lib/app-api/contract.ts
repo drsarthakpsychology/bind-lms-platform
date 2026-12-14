@@ -1999,3 +1999,230 @@ export type ClinicTeamSchedule = {
 };
 /** POST /clinic/admin/opd/schedule { cohortId, notify? }: apply the changes. */
 export type ClinicScheduleSync = { added: number; removed: number; moved: number; notified: number; newTeams: string[] };
+
+/* ---------------------------------------------------------------------------
+ * OPD preference rounds (round 13; docs/app/API_CONTRACT_CLINIC.md, "OPD
+ * preference rounds"). Every route here is new; older apps never ask for
+ * them. `ready: false` means the database step for rounds is not run yet:
+ * students see nothing new, the admin sees one "not switched on yet" line,
+ * writes answer 503 `unavailable`.
+ *
+ * Extra fields on older answers are listed as separate `...RoundFields` types
+ * below (every one optional): an answer is the old type `&` its fields.
+ * ------------------------------------------------------------------------- */
+
+/** Morning, evening, or either is fine. */
+export type ClinicTimePref = "morning" | "evening" | "either";
+/** What a student sees: open (answers taken), closed (waiting for the schedule), published. */
+export type ClinicRoundStatus = "open" | "closed" | "published";
+export type ClinicChangeKind = "date" | "batch" | "other";
+/** A change request after publish (stored with the fixed weekday requests). */
+export type ClinicChangeRequest = ClinicDayRequest & { kind: ClinicChangeKind; fromDate: string | null; toBatch: ClinicBatch | null };
+
+/** One of my OPD days in the published schedule. `start`/`end` "HH:MM": the session's own times when one exists, else the time of day's. */
+export type ClinicRoundDay = { assignmentId: string; date: string; batch: ClinicBatch; start: string; end: string; /** A make-up day with another team: that team's name. */ withTeam: string | null };
+
+/** GET /clinic/opd/round?cohort= */
+export type ClinicMyRound = {
+  v: 1;
+  ready: boolean;
+  cohortId: string | null;
+  /** The newest round that is not cancelled; null when there is none (old flow: show what shows today). */
+  round: {
+    id: string;
+    status: ClinicRoundStatus;
+    /** ISO instant answers close. */
+    closesAt: string;
+    startDate: string;
+    endDate: string;
+    /** OPD weekdays (0 Sunday to 6 Saturday) in the round: the only days to offer as ticks. */
+    weekdays: number[];
+    /** Every OPD date in the round: the only dates that can be marked away. */
+    openDates: string[];
+    maxUnavailable: number;
+    /** Fewest days to tick (0 when OPD runs on fewer than three weekdays). */
+    minWeekdays: number;
+    times: ClinicBatchTimes;
+  } | null;
+  pref: { timePref: ClinicTimePref; weekdays: number[]; unavailable: string[]; submittedAt: string; updatedAt: string } | null;
+  /** The form can be sent now (open, and before the closing time on the server clock). */
+  canEdit: boolean;
+  /** After publish only. */
+  schedule: {
+    team: { id: string; name: string; batch: ClinicBatch; lead: { userId: string; name: string | null } | null; members: ClinicTeamPerson[]; chatLink: string | null; iAmLead: boolean } | null;
+    days: ClinicRoundDay[];
+    /** False: did not get the time of day asked for. Null: asked for either, or did not answer. */
+    gotTimePref: boolean | null;
+    /** A plain line to show as is, or null. */
+    note: string | null;
+  } | null;
+  /** The newest change request (waiting, or the last one decided). */
+  change: ClinicChangeRequest | null;
+  canAskChange: boolean;
+};
+/** PUT /clinic/opd/round/pref: answers ClinicMyRound. */
+export type ClinicRoundPrefBody = { roundId: string; timePref: ClinicTimePref; weekdays: number[]; unavailable: string[] };
+/** POST /clinic/opd/change-request: answers ClinicMyRound. `fromDate` for kind "date"; `toBatch` for kind "batch". */
+export type ClinicChangeRequestBody = { kind: ClinicChangeKind; fromDate?: string; toBatch?: ClinicBatch; reason: string; cohortId?: string };
+/** PUT /clinic/opd/team/chat-link (the team's lead only; https:// only, 300 characters): answers ClinicMyRound. */
+export type ClinicChatLinkBody = { link: string | null; cohortId?: string };
+
+/* Extra optional fields on older answers (absent on older servers). */
+/** GET /clinic/today */
+export type ClinicTodayRoundFields = {
+  prefDue?: { closesAt: string; filled: boolean } | null;
+  nextOpd?: { date: string; batch: ClinicBatch; start: string | null; end: string | null; teamName: string | null } | null;
+};
+/** GET /clinic/opd */
+export type ClinicMyOpdRoundFields = { round?: { status: ClinicRoundStatus; filled: boolean; closesAt: string } | null };
+/** Each of ClinicMyOpd.visits */
+export type ClinicVisitRoundFields = { teamName?: string | null; guest?: boolean };
+/** GET /clinic/opd/team (`?mode=round` keeps `batch` in round mode; without it `batch` is null in round mode so older apps hide "Same day every week"). */
+export type ClinicMyTeamRoundFields = { mode?: "rotation" | "round"; chatLink?: string | null };
+/** Rows of GET /clinic/admin/opd/day-requests (`?kinds=all` adds change requests; default fixed weekday rows only). */
+export type ClinicDayRequestRoundFields = { kind?: "weekday" | ClinicChangeKind; fromDate?: string | null; toBatch?: ClinicBatch | null; replacements?: ClinicMakeupOption[] };
+/** POST /clinic/admin/opd/day-requests/:id: for change requests, what to apply on approve. `toDate: null` = no replacement. */
+export type ClinicDayDecisionRoundFields = { apply?: { toDate?: string | null; toTeamId?: string } };
+/** GET /clinic/admin/opd/teams and /schedule */
+export type ClinicTeamsModeFields = { mode?: "rotation" | "round" };
+
+/* --------------------------------- admin --------------------------------- */
+
+/** Full status as the admin sees it. */
+export type ClinicRoundAdminStatus = "collecting" | "closed" | "draft" | "publishing" | "published" | "cancelled";
+export type ClinicRoundPerson = {
+  userId: string;
+  name: string | null;
+  roll: string | null;
+  answered: boolean;
+  timePref: ClinicTimePref | null;
+  weekdays: number[];
+  /** Number of dates away. */
+  away: number;
+  awayDates: string[];
+  submittedAt: string | null;
+  /** An admin filled it. */
+  filledByAdmin: boolean;
+  lead: boolean;
+  /** form: answered; old: time of day from the earlier pick only; none: nothing. */
+  source: "form" | "old" | "none";
+  inSchedule: boolean;
+};
+/** GET /clinic/admin/opd/round?cohort= */
+export type ClinicRoundAdmin = {
+  v: 1;
+  ready: boolean;
+  cohortId: string | null;
+  canWrite: boolean;
+  /** round: the newest round is published (the old team rotation is off). */
+  mode: "rotation" | "round";
+  times: ClinicBatchTimes;
+  round: {
+    id: string;
+    status: ClinicRoundAdminStatus;
+    closesAt: string;
+    startDate: string;
+    endDate: string;
+    maxUnavailable: number;
+    leadIds: string[];
+    edits: number;
+    madeAt: string | null;
+    publishedAt: string | null;
+    /** Answers are taken now (collecting, before the closing time). */
+    open: boolean;
+  } | null;
+  answered: { count: number; total: number };
+  counts: { morning: number; evening: number; either: number; none: number };
+  people: ClinicRoundPerson[];
+  leads: { suggested: { morning: number; evening: number; total: number }; needed: number; picked: { morning: number; evening: number; either: number } };
+  defaults: { startDate: string | null; endDate: string | null; weekdays: number[]; seatsPerSession: number; caseTarget: number; casesPerVisit: number };
+  liveTeams: number;
+  history: { id: string; startDate: string; endDate: string; publishedAt: string | null }[];
+};
+/** POST /clinic/admin/opd/round: open a round. Closing time: `closesAt` (ISO instant), or `closesOn` + `closesTime` (India date and "HH:MM"); default 5 days from now, 9 pm India time. `copyFromRoundId`: copy those answers and close at once. */
+export type ClinicRoundOpenBody = { cohortId: string; startDate: string; endDate: string; closesAt?: string; closesOn?: string; closesTime?: string; maxUnavailable?: number; copyFromRoundId?: string; notify?: boolean };
+/** PATCH /clinic/admin/opd/round/:id */
+export type ClinicRoundPatchBody =
+  | { action: "close" }
+  | { action: "reopen" | "extend"; closesAt?: string; closesOn?: string; closesTime?: string }
+  | { action: "cancel" }
+  | { action: "leads"; leadIds: string[] }
+  | { action: "pref"; userId: string; pref: { timePref: ClinicTimePref; weekdays: number[]; unavailable: string[] } };
+/** POST /clinic/admin/opd/round/:id/make. Every field optional (defaults from the round and the OPD settings). */
+export type ClinicRoundMakeBody = {
+  startDate?: string;
+  endDate?: string;
+  weekdays?: number[];
+  /** One number for every OPD session. */
+  seatsPerSession?: number;
+  /** Different numbers for morning and evening (wins over seatsPerSession). */
+  seats?: { morning?: number; evening?: number };
+  caseTarget?: number;
+  casesPerVisit?: number;
+  holidays?: string[];
+  keepTeams?: boolean;
+  /** A new shuffle (new seed). */
+  reroll?: boolean;
+  /** With reroll: keep students moved by hand where they are. */
+  keepHandMoves?: boolean;
+};
+export type ClinicPlanReason = "time_full" | "no_answer" | "guest_day" | "short" | "joined_late" | "moved_by_hand";
+export type ClinicPlanStats = {
+  time: { asked: number; got: number };
+  days: { visits: number; onTicked: number; all: number; most: number; none: number };
+  awayClashes: number;
+  cases: { visits: number; min: number; max: number; below: string[] };
+  sizes: Record<ClinicBatch, { teams: number; min: number; max: number }>;
+  noAnswer: number;
+  guests: number;
+};
+export type ClinicMakeupOption = { date: string; batch: ClinicBatch; teamKey: string; teamName: string | null; freeSeats: number; ticked: boolean };
+/** GET/PATCH /clinic/admin/opd/round/:id/preview, POST .../make, PATCH .../live */
+export type ClinicRoundPreview = {
+  v: 1;
+  roundId: string;
+  status: ClinicRoundAdminStatus;
+  /** False: no schedule made yet (everything below is empty). */
+  made: boolean;
+  seed: number | null;
+  edits: number;
+  visitsEach: number;
+  teams: {
+    key: string;
+    teamId: string | null;
+    name: string;
+    batch: ClinicBatch;
+    leadId: string | null;
+    leadName: string | null;
+    members: { userId: string; name: string | null; lead: boolean; locked: boolean; gotTime: boolean | null; onTickedDay: number; visits: number; reasons: ClinicPlanReason[] }[];
+    days: string[];
+  }[];
+  days: { date: string; weekday: number; batch: ClinicBatch; seats: number; used: number; teams: string[]; guests: string[] }[];
+  stats: ClinicPlanStats | null;
+  room: Record<ClinicBatch, { need: number; have: number }> | null;
+  /** Hard problems (Publish refuses while any is listed). */
+  problems: { code: string; userId?: string; date?: string; text: string }[];
+  /** Plain lines: what changed since the preview was made. */
+  stale: string[];
+  /** OPD dates with no session in the timetable yet. */
+  noSession: string[];
+  /** Published only: cohort students with no team. */
+  notInSchedule?: { userId: string; name: string | null }[];
+};
+/** PATCH /clinic/admin/opd/round/:id/preview */
+export type ClinicRoundPreviewEdit =
+  | { action: "move"; userId: string; toTeamKey: string }
+  | { action: "lead"; teamKey: string; userId: string }
+  | { action: "swapLead"; a: string; b: string }
+  | { action: "visit"; userId: string; fromDate: string; toDate: string }
+  | { action: "discard" };
+/** POST /clinic/admin/opd/round/:id/publish */
+export type ClinicRoundPublishBody = { notify?: boolean };
+export type ClinicRoundPublishResult = { published: number; removed: number; notified: number; teams: number; archived: number; already: boolean };
+/** PATCH /clinic/admin/opd/round/:id/live: a change to the published schedule. Only the students whose team or days change are told (unless notify is false). */
+export type ClinicRoundLiveEdit =
+  | { action: "move"; userId: string; toTeamId: string; notify?: boolean }
+  | { action: "lead"; teamId: string; userId: string; notify?: boolean }
+  | { action: "visit"; userId: string; fromDate: string; toDate: string; notify?: boolean }
+  | { action: "add"; userId: string; toTeamId?: string; notify?: boolean }
+  | { action: "remove"; userId: string; notify?: boolean };
