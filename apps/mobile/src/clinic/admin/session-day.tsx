@@ -20,8 +20,9 @@ import { haptic } from "@/lib/haptics";
 import { usePressScale } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { adminClinicCalls } from "../api";
-import type { AdminSession, Ref, SessionKind, Slot } from "../contract";
+import type { AdminSession, ClinicSession, Ref, SessionKind, Slot } from "../contract";
 import { dateLabel, dayLong, isOpd, KIND_NAME, KINDS, minutesOf, rangeLabel, relDay, sessionTitle, timeLabel, todayIST, weekdayOf } from "../logic";
+import { dateChips, nextSessionDraft } from "../next-session";
 import { MultiPills, Pills } from "./kit";
 import { useOnce } from "./tracking";
 
@@ -139,13 +140,53 @@ export function checkDraft(d: Draft): string | null {
 
 type Saved = { overlap: string } | { done: true };
 
+/** "Add next session": the form filled from the cohort's last session (next title, a week later, same times and place, one day). */
+export function nextDraft(last: ClinicSession): Partial<Draft> {
+  const n = nextSessionDraft(last);
+  return { ...n, kind: last.kind, place: last.place ?? "", link: last.link ?? "", compulsory: last.compulsory, cohortIds: last.cohortIds.length ? last.cohortIds : undefined, until: "" };
+}
+
+/** Today, Tomorrow, Next Sunday: one tap sets the date. */
+function DateChips({ today, lastDate, value, onPick }: { today: string; lastDate?: string | null; value: string; onPick: (d: string) => void }) {
+  const c = useTheme();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel="Quick date" style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2], marginTop: -space[2] }}>
+      {dateChips(today, lastDate).map((x) => {
+        const on = value === x.date;
+        return (
+          <Pressable
+            key={x.label}
+            testID={`new-date-${x.label.toLowerCase().replace(/\s+/g, "-")}`}
+            accessibilityRole="radio"
+            accessibilityLabel={`${x.label}, ${dateLabel(x.date)}`}
+            accessibilityState={{ selected: on, checked: on }}
+            onPress={() => {
+              haptic.select();
+              onPick(x.date);
+            }}
+            style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: space[3], borderRadius: 999, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.link : c.cardLine, backgroundColor: on ? c.pill : pressed ? c.tint : "transparent" })}
+          >
+            <T v="small" num style={{ color: on ? c.link : c.ink }}>
+              {x.label}, {dayMonth(x.date)}
+            </T>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 /**
  * New session: ONE date picked on a calendar (default today, India time).
  * "Repeat every week" is a separate switch that names the weekday and needs a
  * last day. Before saving, a session at the same time that day asks "Add anyway?".
  */
-export function NewSessionSheet({ open, onClose, cohorts, cohortId, date }: { open: boolean; onClose: () => void; cohorts: Ref[]; cohortId: string; date?: string }) {
-  const [d, setD] = React.useState<Draft>(() => ({ title: "", date: date ?? todayIST(), start: "09:00", end: "11:00", kind: "class", place: "", link: "", cohortIds: [cohortId], compulsory: true, repeat: false, until: "" }));
+export function NewSessionSheet({ open, onClose, cohorts, cohortId, date, prefill, lastDate }: { open: boolean; onClose: () => void; cohorts: Ref[]; cohortId: string; date?: string; /** "Add next session": the form starts filled (see nextDraft). */ prefill?: Partial<Draft>; /** The last session's date, for the "Next Sunday" chip. */ lastDate?: string | null }) {
+  const [d, setD] = React.useState<Draft>(() => {
+    const base: Draft = { title: "", date: date ?? todayIST(), start: "09:00", end: "11:00", kind: "class", place: "", link: "", cohortIds: [cohortId], compulsory: true, repeat: false, until: "" };
+    const p = Object.fromEntries(Object.entries(prefill ?? {}).filter(([, v]) => v !== undefined)) as Partial<Draft>;
+    return { ...base, ...p };
+  });
   const [error, setError] = React.useState<string | null>(null);
   const [overlap, setOverlap] = React.useState<string | null>(null);
   const [timeOpen, setTimeOpen] = React.useState<"start" | "end" | null>(null);
@@ -185,6 +226,7 @@ export function NewSessionSheet({ open, onClose, cohorts, cohortId, date }: { op
       <View style={{ gap: space[4] }}>
         <Field label="Title" value={d.title} onChangeText={(v) => set({ title: v })} maxLength={80} placeholder="For example: DAY 3" testID="new-title" />
         <DateField label="Date" value={d.date} onChange={(v) => set({ date: v, until: d.until && d.until < v ? "" : d.until })} testID="new-date" />
+        <DateChips today={todayIST()} lastDate={lastDate} value={d.date} onPick={(v) => set({ date: v, until: d.until && d.until < v ? "" : d.until })} />
         <TimeField label="Start" value={d.start} onChange={(v) => set({ start: v })} open={timeOpen === "start"} onOpen={(o) => setTimeOpen(o ? "start" : null)} testID="new-start" />
         <TimeField label="End" value={d.end} onChange={(v) => set({ end: v })} open={timeOpen === "end"} onOpen={(o) => setTimeOpen(o ? "end" : null)} testID="new-end" />
         <Pills label="Kind" value={d.kind} onChange={(v) => set({ kind: v, compulsory: !isOpd(v) })} options={KINDS.map((k) => ({ id: k, name: KIND_NAME[k] }))} testID="new-kind" />

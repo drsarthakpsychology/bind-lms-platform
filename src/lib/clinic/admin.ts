@@ -64,7 +64,8 @@ import { newSecret, showCode as codeNow } from "./qr";
 import { teamsActive, teamsAfterBatchChange } from "./teams";
 import { addDays, dateRange, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
 import { batchOfKind, bySchedule, expandTimetable, toSession, toSlot } from "./timetable";
-import { PRESS_START_MESSAGE, scanGate, trackingOf } from "./tracking";
+import { lastSessionOf } from "./next-session";
+import { ENDED_CODE_MESSAGE, PRESS_START_MESSAGE, scanGate, trackingOf } from "./tracking";
 import { endCounts, onTimeOf, trackingWire } from "./tracking-view";
 import type { AllowanceLogRow, AssignmentRow, AttendanceRow, LeaveRow, SecretRow, SessionRow, SlotRow } from "./types";
 
@@ -102,7 +103,9 @@ export async function overview(db: Db, cohort: string | null | undefined, canWri
   const sessionDays = [...new Set(b.sessions.filter((s) => s.status === "scheduled" && Math.abs(daysBetween(day, s.date)) <= 120).map((s) => s.date))].sort();
   const pendingLeave = b.leaves.filter((l) => l.status === "pending").length;
   const logsDue = people.reduce((n, p) => n + myVisits(b, p.userId, today).filter((v) => v.state === "due").length, 0);
-  return { v: 1, cohorts, cohortId, today, date: day, sessionDays, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite };
+  // "Add next session" copies this one (any day, not just the day shown).
+  const last = lastSessionOf(b.sessions.map(toSession));
+  return { v: 1, cohorts, cohortId, today, date: day, sessionDays, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite, ...(last ? { lastSession: last } : {}) };
 }
 
 /** Someone has an attendance mark on the session, or a leave request for it that still counts. */
@@ -542,7 +545,9 @@ export async function showSessionCode(db: Db, sessionId: string, actor: string, 
   const s = toSession(row);
   if (s.status === "cancelled") throw new ApiFail("conflict", "This session was cancelled.");
   const tracking = trackingOf(row);
-  if (tracking.ready && scanGate(s, tracking, now).state === "not_started") throw new ApiFail("conflict", PRESS_START_MESSAGE, { reason: "not_started" });
+  const gate = scanGate(s, tracking, now).state;
+  if (tracking.ready && gate === "not_started") throw new ApiFail("conflict", PRESS_START_MESSAGE, { reason: "not_started" });
+  if (gate === "ended") throw new ApiFail("conflict", ENDED_CODE_MESSAGE, { reason: "ended" });
   if (!isOpen(s, now, tracking)) throw new ApiFail("conflict", tracking.ready ? "Marking for this session has closed." : `The code opens 30 minutes before the session and closes an hour after it ends.`);
   let secret = must(await db.from("clinic_session_secrets").select("*").eq("session_id", sessionId).maybeSingle(), null as SecretRow | null);
   if (!secret) {

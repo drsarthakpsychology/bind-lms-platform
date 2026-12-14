@@ -1,4 +1,4 @@
-import { Play, QrCode, Share2, Square } from "lucide-react-native";
+import { Play, QrCode, RotateCcw, Share2, Square, SquareCheck } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -46,14 +46,18 @@ export function clinicMoment(date: string, typed: string): string | null {
   return hm ? new Date(`${date}T${hm}:00+05:30`).toISOString() : null;
 }
 
-const TONE: Record<Tracking["state"], "ok" | "warn" | "info" | "quiet"> = { legacy: "quiet", not_started: "warn", tracking: "ok", stopped: "info", closed: "quiet", cancelled: "quiet" };
+const TONE: Record<Tracking["state"], "ok" | "warn" | "info" | "quiet"> = { legacy: "quiet", not_started: "warn", tracking: "ok", stopped: "info", ended: "quiet", closed: "quiet", cancelled: "quiet" };
 
-/** Start / Stop and Show code. Before the server's database step: only Show code, as before. */
+/** The question End session asks first. */
+export const END_ASK = "End this session? Everyone still signed in is signed out now and students can no longer scan.";
+
+/** Start / Stop, End session / Reopen and Show code. Before the server's database step: only Show code, as before. */
 export function TrackingPanel({ d, onCode }: { d: AdminSessionDetail; onCode: () => void }) {
   const c = useTheme();
   const { canWrite } = useAdminRole();
   const { run, busy } = useAdminAction();
   const once = useOnce();
+  const [askEnd, setAskEnd] = React.useState(false);
   const t = d.tracking;
   const s = d.session;
   if (s.status === "cancelled") return null;
@@ -69,7 +73,13 @@ export function TrackingPanel({ d, onCode }: { d: AdminSessionDetail; onCode: ()
       </View>
     );
   }
-  const go = (action: "start" | "stop" | "resume", done: string) => void once(() => run("clinic", () => adminClinicCalls.track(s.id, action), { done, tag: action }));
+  const go = (action: "start" | "stop" | "resume" | "end" | "reopen", done: string) => void once(() => run("clinic", () => adminClinicCalls.track(s.id, action), { done, tag: action }));
+  const end = () =>
+    void once(async () => {
+      // The sheet stays open on a failure, with the reason in the toast.
+      const r = await run("clinic", () => adminClinicCalls.track(s.id, "end"), { done: (x) => (x.tracking?.state === "ended" ? `${x.tracking.line}. Everyone is signed out` : "Check-in stopped. Everyone is signed out"), tag: "end" });
+      if (r) setAskEnd(false);
+    });
   return (
     <Panel testID="tracking-panel" style={{ gap: space[3] }}>
       <Status tone={TONE[t.state]} strong testID="tracking-line">
@@ -86,9 +96,17 @@ export function TrackingPanel({ d, onCode }: { d: AdminSessionDetail; onCode: ()
         </T>
       ) : null}
       {canWrite && t.canStart ? <Button label="Start tracking" icon={<Play size={20} color={c.onPrimary} />} busy={busy === "start"} disabled={!!busy} onPress={() => go("start", "Tracking started")} testID="tracking-start" /> : null}
-      {d.open ? <Button kind={t.canStart ? "quiet" : "primary"} label="Show code" icon={<QrCode size={20} color={t.canStart ? c.ink : c.onPrimary} />} onPress={onCode} testID="session-code" /> : null}
+      {d.open && t.state !== "ended" ? <Button kind={t.canStart ? "quiet" : "primary"} label="Show code" icon={<QrCode size={20} color={t.canStart ? c.ink : c.onPrimary} />} onPress={onCode} testID="session-code" /> : null}
       {canWrite && t.state === "tracking" ? <SmallButton label="Stop check-in" icon={<Square size={16} color={c.ink} />} busy={busy === "stop"} onPress={() => go("stop", "Check-in stopped")} testID="tracking-stop" /> : null}
       {canWrite && t.state === "stopped" ? <SmallButton label="Start check-in again" icon={<Play size={16} color={c.ink} />} busy={busy === "resume"} onPress={() => go("resume", "Check-in open again")} testID="tracking-resume" /> : null}
+      {t.state === "ended" ? (
+        <T v="small" tone="muted">
+          Students can no longer scan.{canWrite && t.canReopen ? " Reopen to take scans again today." : ""}
+        </T>
+      ) : null}
+      {canWrite && t.canEnd ? <Button kind="quiet" label="End session" icon={<SquareCheck size={20} color={c.ink} />} disabled={!!busy} onPress={() => setAskEnd(true)} testID="tracking-end" /> : null}
+      {canWrite && t.canReopen ? <SmallButton label="Reopen" icon={<RotateCcw size={16} color={c.ink} />} busy={busy === "reopen"} onPress={() => go("reopen", "Session open again")} testID="tracking-reopen" /> : null}
+      <ConfirmSheet open={askEnd} onClose={() => setAskEnd(false)} title="End session" body={END_ASK} confirm="End session" busy={busy === "end"} onConfirm={end} testID="end-session-sheet" />
     </Panel>
   );
 }

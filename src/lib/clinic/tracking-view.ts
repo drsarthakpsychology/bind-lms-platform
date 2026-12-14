@@ -1,6 +1,6 @@
 import type { ClinicAttendanceRow, ClinicLiveAttendance, ClinicTracking } from "@/lib/app-api/contract";
 import { MARK_LABEL } from "./attendance";
-import { canStart, onTimeUntil, scanGate, trackingLine, trackingOf, type OnTimeColumns } from "./tracking";
+import { canEnd, canReopen, canStart, onTimeUntil, scanGate, trackingLine, trackingOf, type OnTimeColumns } from "./tracking";
 import { hhmm, localDate, localTime } from "./time";
 import type { SessionRow } from "./types";
 
@@ -18,6 +18,9 @@ export function trackingWire(row: SessionRow, now: number, lateMinutes?: number)
     line: trackingLine(t, g),
     onTimeUntil: t.ready && !t.startedAt ? null : until,
     canStart: t.ready && !t.startedAt && canStart(s, now).ok,
+    endedAt: t.endedAt ?? null,
+    canEnd: canEnd(s, t, now),
+    canReopen: canReopen(s, t, now),
   };
 }
 

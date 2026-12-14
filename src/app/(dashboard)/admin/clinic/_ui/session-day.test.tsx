@@ -89,6 +89,32 @@ describe("New session", () => {
   });
 });
 
+describe("Add next session", () => {
+  it("opens the form filled from the last session: next title, a week later, same times, one day; chips change the date", async () => {
+    const add = vi.fn<(b: Record<string, unknown>) => Promise<ReturnType<typeof ok<ClinicSession>>>>(async () => ok(session({ id: "new", slotId: null })));
+    const last = session({ title: "DAY 2", date: "2026-12-13", start: "10:00", end: "13:00", place: "Room 2", slotId: null, origin: "one_off" });
+    render(<NewSession cohortId="c" date="2026-12-14" today="2026-12-14" last={last} add={add} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add next session" }));
+    expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("DAY 3");
+    expect((screen.getByLabelText("Date") as HTMLInputElement).value).toBe("2026-12-20");
+    expect((screen.getByLabelText("Starts") as HTMLInputElement).value).toBe("10:00");
+    expect((screen.getByLabelText("Ends") as HTMLInputElement).value).toBe("13:00");
+    expect((screen.getByLabelText("Repeat every week, every Sunday") as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: /^Tomorrow/ }));
+    expect((screen.getByLabelText("Date") as HTMLInputElement).value).toBe("2026-12-15");
+    fireEvent.click(screen.getByRole("button", { name: /^Next Sunday/ }));
+    expect((screen.getByLabelText("Date") as HTMLInputElement).value).toBe("2026-12-20");
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Save for this day" })));
+    expect(add.mock.calls[0]![0]).toMatchObject({ title: "DAY 3", date: "2026-12-20", start: "10:00", end: "13:00", place: "Room 2", checkOverlap: true });
+    expect(add.mock.calls[0]![0].repeatUntil).toBeUndefined();
+  });
+
+  it("no last session: no Add next session button", () => {
+    render(<NewSession cohortId="c" date="2026-12-14" today="2026-12-14" add={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: "Add next session" })).toBeNull();
+  });
+});
+
 describe("mistaken sessions", () => {
   const api = () => ({ removeSession: vi.fn(async () => ok({ removed: true as const, notified: 0 })), patchSession: vi.fn(async () => ok(session())), stopRepeating: vi.fn(async (_id: string, b: { dryRun?: boolean }) => ok({ dryRun: !!b.dryRun, removed: 3, kept: 1, endsOn: "2027-01-03" })) });
 

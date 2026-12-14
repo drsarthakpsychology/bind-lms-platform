@@ -14,6 +14,11 @@ import { instant, localDate, localTime } from "./time";
  *   more than the cohort's grace minutes after that press or the planned start,
  *   whichever is later (the planned start when nobody pressed it). Stop tracking ends
  *   IN; OUT stays open until the usual close (60 minutes after the end).
+ *   Start can be pressed any time on the session's day before it closes, however
+ *   early; students can scan in straight away and anyone in before the planned
+ *   start is on time.
+ *   End session (2026_12_14_attendance_end_session.sql) ends IN and OUT at once:
+ *   the session is "ended" and takes no scans until the admin presses Reopen.
  *   An admin's "count as on time" on a student's row always wins.
  *
  * No server-only imports: the website's client screens read these too.
@@ -27,6 +32,10 @@ export const NOT_STARTED_MESSAGE = "Attendance has not started yet. Wait for you
 /** The admin's Show code before Start (no word about the old 30 minute window). */
 export const PRESS_START_MESSAGE = "Attendance has not started yet. Press Start tracking first.";
 export const STOPPED_MESSAGE = "Check-in has ended for this session. Ask the admin to mark you.";
+/** A student's scan after End session. */
+export const ENDED_MESSAGE = "This session has ended, so scanning is closed. Ask the admin if you need a change.";
+/** The admin's Show code after End session. */
+export const ENDED_CODE_MESSAGE = "This session has ended. Press Reopen to take scans again.";
 
 type Times = { date: string; start: string; end: string };
 
@@ -43,9 +52,14 @@ export type SessionTracking = {
   startedBy: string | null;
   stoppedAt: string | null;
   stoppedBy: string | null;
+  /** End session pressed (null before the End database step, or when not ended). */
+  endedAt?: string | null;
+  endedBy?: string | null;
+  /** The End columns are there (the End database step ran). */
+  endReady?: boolean;
 };
 
-export const NO_TRACKING: SessionTracking = { ready: false, startedAt: null, startedBy: null, stoppedAt: null, stoppedBy: null };
+export const NO_TRACKING: SessionTracking = { ready: false, startedAt: null, startedBy: null, stoppedAt: null, stoppedBy: null, endedAt: null, endedBy: null, endReady: false };
 
 /** The new session columns (all null until the admin presses Start). */
 export type TrackingColumns = {
@@ -53,6 +67,8 @@ export type TrackingColumns = {
   tracking_started_by?: string | null;
   tracking_stopped_at?: string | null;
   tracking_stopped_by?: string | null;
+  tracking_ended_at?: string | null;
+  tracking_ended_by?: string | null;
 };
 
 /**
@@ -63,7 +79,16 @@ export type TrackingColumns = {
 export function trackingOf(row: object | null | undefined): SessionTracking {
   if (!row || !("tracking_started_at" in row)) return NO_TRACKING;
   const r = row as TrackingColumns;
-  return { ready: true, startedAt: r.tracking_started_at ?? null, startedBy: r.tracking_started_by ?? null, stoppedAt: r.tracking_stopped_at ?? null, stoppedBy: r.tracking_stopped_by ?? null };
+  return {
+    ready: true,
+    startedAt: r.tracking_started_at ?? null,
+    startedBy: r.tracking_started_by ?? null,
+    stoppedAt: r.tracking_stopped_at ?? null,
+    stoppedBy: r.tracking_stopped_by ?? null,
+    endedAt: r.tracking_ended_at ?? null,
+    endedBy: r.tracking_ended_by ?? null,
+    endReady: "tracking_ended_at" in row,
+  };
 }
 
 /** The attendance row's own "count as on time" (after the database step). */
@@ -101,9 +126,10 @@ export function lateAt(x: { inAt: string | null; session: Pick<Times, "date" | "
 /**
  * Where a session stands for marking now:
  *   legacy: before the database step (the old 30/60 minute window);
- *   not_started, tracking, stopped (IN ended, OUT still open), closed, cancelled.
+ *   not_started, tracking, stopped (IN ended, OUT still open), ended (End session:
+ *   no scans at all), closed, cancelled.
  */
-export type TrackingState = "legacy" | "not_started" | "tracking" | "stopped" | "closed" | "cancelled";
+export type TrackingState = "legacy" | "not_started" | "tracking" | "stopped" | "ended" | "closed" | "cancelled";
 
 export type ScanGate = { state: TrackingState; in: boolean; out: boolean };
 
@@ -118,6 +144,8 @@ export function scanGate(s: Times & { status: "scheduled" | "cancelled" }, t: Se
   if (!t.startedAt) return { state: "not_started", in: false, out: false };
   const started = Date.parse(t.startedAt);
   if (now < started) return { state: "not_started", in: false, out: false };
+  const ended = t.endedAt ? Date.parse(t.endedAt) : NaN;
+  if (!Number.isNaN(ended) && now >= ended) return { state: "ended", in: false, out: false };
   const stopped = t.stoppedAt ? Date.parse(t.stoppedAt) : NaN;
   if (!Number.isNaN(stopped) && now >= stopped) return { state: "stopped", in: false, out: true };
   return { state: "tracking", in: true, out: true };
@@ -128,7 +156,10 @@ export function gateOpen(g: ScanGate): boolean {
   return g.in || g.out;
 }
 
-/** May the admin press Start now? On the session's day (clinic time), until the close. */
+/**
+ * May the admin press Start now? Any time on the session's day (clinic time),
+ * however early, until the close. Never on a later day than today.
+ */
 export function canStart(s: Times & { status: "scheduled" | "cancelled" }, now: number): { ok: true } | { ok: false; message: string } {
   if (s.status === "cancelled") return { ok: false, message: "This session was cancelled." };
   const { closesAt } = sessionTimes(s);
@@ -146,7 +177,20 @@ export function trackingLine(t: SessionTracking, g: ScanGate): string {
   if (g.state === "cancelled") return "Cancelled";
   if (!t.ready) return "Opens 30 minutes before the start";
   if (g.state === "tracking" && t.startedAt) return `Tracking since ${clock(t.startedAt)}`;
+  if (g.state === "ended" && t.endedAt) return `Ended at ${clock(t.endedAt)}`;
   if (g.state === "stopped" && t.stoppedAt) return `Check-in ended at ${clock(t.stoppedAt)}, check-out still open`;
-  if (g.state === "closed") return t.startedAt ? `Ended${t.stoppedAt ? ` at ${clock(t.stoppedAt)}` : ""}` : "Not tracked";
+  if (g.state === "closed") return t.startedAt ? `Ended${t.endedAt ? ` at ${clock(t.endedAt)}` : t.stoppedAt ? ` at ${clock(t.stoppedAt)}` : ""}` : "Not tracked";
   return "Not started";
+}
+
+/** May the admin press End session now? Tracking started, not ended, not over, not cancelled. */
+export function canEnd(s: Times & { status: "scheduled" | "cancelled" }, t: SessionTracking, now: number): boolean {
+  if (s.status === "cancelled" || !t.ready || !t.startedAt || t.endedAt) return false;
+  return now <= sessionTimes(s).closesAt;
+}
+
+/** May the admin press Reopen now? Ended, still the session's own day (clinic time) and not past the close. */
+export function canReopen(s: Times & { status: "scheduled" | "cancelled" }, t: SessionTracking, now: number): boolean {
+  if (s.status === "cancelled" || !t.endReady || !t.endedAt) return false;
+  return localDate(now) === s.date && now <= sessionTimes(s).closesAt;
 }

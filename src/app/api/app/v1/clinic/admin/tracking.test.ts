@@ -15,7 +15,7 @@ vi.mock("@/lib/app-api/push", () => ({ queuePush: () => undefined }));
 
 import { clearDeviceCache } from "@/lib/app-api/devices";
 import { showCode } from "@/lib/clinic/qr";
-import { NOT_STARTED_MESSAGE, PRESS_START_MESSAGE } from "@/lib/clinic/tracking";
+import { ENDED_CODE_MESSAGE, ENDED_MESSAGE, NOT_STARTED_MESSAGE, PRESS_START_MESSAGE } from "@/lib/clinic/tracking";
 import { POST as identifyRoute } from "../scan/identify/route";
 import { POST as confirmRoute } from "../scan/confirm/route";
 import { POST as legacyScan } from "../scan/route";
@@ -479,5 +479,210 @@ describe("who may do what", () => {
     expect((await get(listRoute, "/clinic/admin/attendance/sessions", T.view)).status).toBe(200);
     expect(G.db.tables.clinic_attendance).toHaveLength(0);
     expect(G.db.tables.clinic_sessions!.find((x) => x.id === CLASS)!.tracking_started_at).toBeNull();
+  });
+});
+
+describe("Start any time on the day", () => {
+  it("Start 2 hours early: the code shows, a scan 90 minutes early is on time, after the start plus the grace is late", async () => {
+    at(ist("06:00"));
+    const s = await track("start");
+    expect(s.status).toBe(200);
+    expect(s.data.tracking).toMatchObject({ state: "tracking", line: "Tracking since 6:00 am" });
+    expect((await get(codeRoute, `/clinic/admin/sessions/${CLASS}/code`, T.admin, CLASS)).status).toBe(200);
+    at(ist("06:30"));
+    const early = await scanIn(T.student);
+    expect(early.status).toBe(200);
+    expect(early.data.late).toBe(false);
+    at(ist("08:10"));
+    expect((await scanIn(T.peer)).data.late).toBe(false);
+    at(ist("08:11"));
+    expect((await scanIn(T.third)).data.late).toBe(true);
+    const l = await live();
+    expect(l.data.tracking.onTimeUntil).toBe(new Date(ist("08:10")).toISOString());
+    expect(row(l, STUDENT_ID)).toMatchObject({ late: false });
+    expect(row(l, THIRD)).toMatchObject({ late: true });
+  });
+
+  it("Start is refused before the session's day", async () => {
+    G.db.tables.clinic_sessions!.push(session("5e5e5e5e-0000-4000-8000-000000000009", "2026-11-17", "Tomorrow", TRACK));
+    const r = await track("start", T.admin, "5e5e5e5e-0000-4000-8000-000000000009");
+    expect(r.status).toBe(409);
+  });
+});
+
+describe("End session", () => {
+  const ENDCOLS = { tracking_ended_at: null, tracking_ended_by: null };
+  const withEnd = () => Object.assign(G.db.tables.clinic_sessions!.find((x) => x.id === CLASS)!, ENDCOLS);
+  const att = (u: string) => G.db.tables.clinic_attendance!.find((a) => a.user_id === u)!;
+  const bulk = (body: unknown) => post(bulkRoute, `/clinic/admin/sessions/${CLASS}/attendance/bulk`, T.admin, body, CLASS);
+
+  it("signs out everyone still in at that moment, refuses scans, and Reopen clears only End's sign-outs", async () => {
+    withEnd();
+    at(ist("08:00"));
+    await track("start");
+    at(ist("08:05"));
+    await scanIn(T.student);
+    at(ist("08:06"));
+    await scanIn(T.peer);
+    at(ist("08:30"));
+    const out = await post(identifyRoute, "/clinic/scan/identify", T.student, { token: qr(CLASS) });
+    await post(confirmRoute, "/clinic/scan/confirm", T.student, { ticket: out.data.ticket, direction: "out", attemptId: "attempt-stud-out" });
+    expect((await live()).data.tracking).toMatchObject({ canEnd: true, canReopen: false, endedAt: null });
+
+    // View Admin cannot end.
+    expect((await track("end", T.view)).status).toBe(403);
+
+    at(ist("09:00") + 42_500);
+    const e = await track("end");
+    expect(e.status).toBe(200);
+    const endIso = new Date(ist("09:00") + 42_500).toISOString(); // the exact moment
+    expect(e.data.tracking).toMatchObject({ state: "ended", line: "Ended at 9:00 am", canEnd: false, canReopen: true, canStart: false });
+    expect(Date.parse(e.data.tracking.endedAt)).toBe(ist("09:00") + 42_500);
+    expect(att(PEER)).toMatchObject({ out_at: endIso, out_method: "manual", marked_by: ADMIN_ID });
+    expect(att(STUDENT_ID)).toMatchObject({ out_at: new Date(ist("08:30")).toISOString(), out_method: "qr" });
+    expect(G.db.tables.clinic_sessions!.find((x) => x.id === CLASS)).toMatchObject({ tracking_ended_by: ADMIN_ID, tracking_stopped_at: endIso });
+
+    // Scanning is refused with a plain message; the code is not shown.
+    at(ist("09:05"));
+    const r = await scanIn(T.third);
+    expect(r.status).toBe(409);
+    expect(r.error!.message).toBe(ENDED_MESSAGE);
+    const code = await get(codeRoute, `/clinic/admin/sessions/${CLASS}/code`, T.admin, CLASS);
+    expect(code.error!.message).toBe(ENDED_CODE_MESSAGE);
+    expect((await track("start")).status).toBe(409);
+    // A second End changes nothing.
+    expect((await track("end")).data.tracking.endedAt).toBe(e.data.tracking.endedAt);
+
+    // A hand-made check-in and check-out after End stay through Reopen.
+    await bulk({ userIds: [THIRD], action: "in", at: new Date(ist("08:20")).toISOString(), note: "Phone dead" });
+    await bulk({ userIds: [THIRD], action: "out", at: new Date(ist("09:01")).toISOString() });
+
+    at(ist("09:30"));
+    expect((await track("reopen", T.view)).status).toBe(403);
+    const re = await track("reopen");
+    expect(re.status).toBe(200);
+    expect(re.data.tracking).toMatchObject({ state: "tracking", endedAt: null, canEnd: true, canReopen: false });
+    expect(att(PEER)).toMatchObject({ in_at: new Date(ist("08:06")).toISOString(), out_at: null, out_method: null });
+    expect(att(THIRD)).toMatchObject({ out_at: new Date(ist("09:01")).toISOString(), out_method: "manual" });
+    expect(att(STUDENT_ID)).toMatchObject({ out_method: "qr" });
+    expect(G.db.tables.clinic_attendance).toHaveLength(3);
+    // Scanning works again.
+    const again = await post(identifyRoute, "/clinic/scan/identify", T.peer, { token: qr(CLASS) });
+    expect(again.data.out).toMatchObject({ allowed: true });
+  });
+
+  it("a code scanned just before End does not mark after it", async () => {
+    withEnd();
+    at(ist("08:00"));
+    await track("start");
+    at(ist("08:40"));
+    const i = await post(identifyRoute, "/clinic/scan/identify", T.peer, { token: qr(CLASS) });
+    expect(i.status).toBe(200);
+    await track("end");
+    at(ist("08:40") + 20_000);
+    const c = await post(confirmRoute, "/clinic/scan/confirm", T.peer, { ticket: i.data.ticket, direction: "in", attemptId: "attempt-peer-in" });
+    expect(c.status).toBe(409);
+    expect(c.error!.message).toBe(ENDED_MESSAGE);
+  });
+
+  it("Reopen only on the session's own day; End needs Start first", async () => {
+    withEnd();
+    at(ist("08:00"));
+    expect((await track("end")).status).toBe(409);
+    await track("start");
+    await track("end");
+    at(ist("08:00") + 24 * 3600_000);
+    const r = await track("reopen");
+    expect(r.status).toBe(409);
+    expect(r.error!.message).toBe("You can reopen a session only on its own day.");
+  });
+
+  it("Reopen after the close is refused, changes nothing, and the button is gone", async () => {
+    withEnd();
+    at(ist("08:00"));
+    await track("start");
+    at(ist("08:05"));
+    await scanIn(T.peer);
+    at(ist("09:00"));
+    await track("end");
+    const before = JSON.stringify(G.db.tables.clinic_attendance);
+    const sessionBefore = JSON.stringify(G.db.tables.clinic_sessions!.find((x) => x.id === CLASS));
+    at(ist("11:01")); // the close is an hour after the 10:00 end
+    expect((await live()).data.tracking).toMatchObject({ state: "closed", line: "Ended at 9:00 am", canReopen: false, canEnd: false });
+    const r = await track("reopen");
+    expect(r.status).toBe(409);
+    expect(r.error!.message).toBe("This session is over. Mark students by hand instead.");
+    expect(JSON.stringify(G.db.tables.clinic_attendance)).toBe(before);
+    expect(JSON.stringify(G.db.tables.clinic_sessions!.find((x) => x.id === CLASS))).toBe(sessionBefore);
+    expect(att(PEER)).toMatchObject({ out_at: new Date(ist("09:00")).toISOString(), out_method: "manual" });
+  });
+
+  it("a student's own scan out landing at the same moment as End is never overwritten", async () => {
+    withEnd();
+    at(ist("08:00"));
+    await track("start");
+    at(ist("08:05"));
+    await scanIn(T.student);
+    at(ist("09:00"));
+    // The student's scan out lands after End read the list and before End writes its sign-out.
+    const from = G.db.from.bind(G.db);
+    let raced = false;
+    G.db.from = ((table: string) => {
+      const q = from(table);
+      if (table !== "clinic_attendance") return q;
+      const update = q.update.bind(q);
+      q.update = ((p: Record<string, unknown>) => {
+        if (!raced && p.out_method === "manual") {
+          raced = true;
+          Object.assign(att(STUDENT_ID), { out_at: new Date(ist("08:59")).toISOString(), out_method: "qr" });
+        }
+        return update(p);
+      }) as typeof q.update;
+      return q;
+    }) as typeof G.db.from;
+    try {
+      expect((await track("end")).status).toBe(200);
+    } finally {
+      G.db.from = from;
+    }
+    expect(raced).toBe(true);
+    expect(att(STUDENT_ID)).toMatchObject({ out_at: new Date(ist("08:59")).toISOString(), out_method: "qr" });
+  });
+
+  it("End keeps the exact moment: a scan in the same second is signed out, and End right after Start is never before it", async () => {
+    withEnd();
+    at(ist("08:00") + 700);
+    await track("start");
+    at(ist("08:00") + 900);
+    const quick = await track("end");
+    expect(quick.status).toBe(200);
+    const row1 = G.db.tables.clinic_sessions!.find((x) => x.id === CLASS)!;
+    expect(Date.parse(row1.tracking_ended_at as string)).toBeGreaterThanOrEqual(Date.parse(row1.tracking_started_at as string));
+    expect(Date.parse(row1.tracking_stopped_at as string)).toBeGreaterThanOrEqual(Date.parse(row1.tracking_started_at as string));
+    at(ist("08:01"));
+    await track("reopen");
+
+    at(ist("09:00") + 400);
+    await scanIn(T.peer);
+    at(ist("09:00") + 900);
+    const e = await track("end");
+    expect(e.data.tracking.endedAt).toBe(new Date(ist("09:00") + 900).toISOString());
+    expect(att(PEER)).toMatchObject({ in_at: new Date(ist("09:00") + 400).toISOString(), out_at: new Date(ist("09:00") + 900).toISOString(), out_method: "manual" });
+    at(ist("09:10"));
+    await track("reopen");
+    expect(att(PEER)).toMatchObject({ out_at: null });
+  });
+
+  it("before the End database step: End still stops check-in and signs everyone out; Reopen waits", async () => {
+    at(ist("08:00"));
+    await track("start");
+    at(ist("08:05"));
+    await scanIn(T.peer);
+    at(ist("09:00"));
+    const e = await track("end");
+    expect(e.status).toBe(200);
+    expect(e.data.tracking).toMatchObject({ state: "stopped", canReopen: false });
+    expect(att(PEER)).toMatchObject({ out_at: new Date(ist("09:00")).toISOString(), out_method: "manual" });
+    expect((await track("reopen")).status).toBe(409);
   });
 });

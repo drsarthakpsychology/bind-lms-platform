@@ -8,7 +8,7 @@ import type { ClinicLiveAttendance } from "@/lib/app-api/contract";
 
 export const runtime = "nodejs";
 
-/** POST /api/app/v1/clinic/admin/sessions/:id/tracking { action: start | stop | resume }: scans are taken only after Start. */
+/** POST /api/app/v1/clinic/admin/sessions/:id/tracking { action: start | stop | resume | end | reopen }: scans are taken only after Start; End signs everyone out. */
 export const POST = appRoute<{ id: string }>({ auth: "superAdmin", sandbox: true }, async ({ user, params, body, limitWrite }): Promise<ClinicLiveAttendance> => {
   if (!isUuid(params.id)) throw new ApiFail("not_found");
   const b = await body(trackingSchema, 512);
