@@ -170,7 +170,7 @@ describe("OPD schedule screens", () => {
       fireEvent.click(screen.getAllByRole("button", { name: "Open preferences" }).at(-1)!);
     });
     expect(open).toHaveBeenCalledTimes(1);
-    expect(open.mock.calls[0]![0]).toMatchObject({ cohortId: "c1", startDate: "2027-01-04", endDate: "2027-02-28", closesTime: "21:00", notify: true });
+    expect((open.mock.calls as unknown[][])[0]![0]).toMatchObject({ cohortId: "c1", startDate: "2027-01-04", endDate: "2027-02-28", closesTime: "21:00", notify: true });
   });
 
   it("leads: the suggestion and save; view-only sees the names only", async () => {
