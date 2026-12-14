@@ -651,6 +651,7 @@ describe("OPD invite: admin", () => {
     expect(screen.getByText(INVITE_WORDS.everyone)).toBeTruthy();
     await fireEvent.press(screen.getByTestId("round-invite-open"));
     await wf(() => expect(screen.getByTestId("round-invite-emails")).toBeTruthy());
+    expect(screen.getByTestId("round-invite-back-to-list").props.children).toBe("Adding students switches this round back to invite only.");
     await fireEvent.changeText(screen.getByTestId("round-invite-emails"), "Meera@example.com, sana@example.com\nneha@example.com; nobody@example.com");
     await act(async () => {
       fireEvent.press(screen.getByTestId("round-invite-go"));
@@ -725,6 +726,10 @@ describe("OPD invite: admin", () => {
       fireEvent.press(screen.getByTestId("round-invite-go"));
     });
     await wf(() => expect(screen.getByTestId("round-invited").props.children).toBe("Invited 1"));
+    // In list mode the Add box has no switch-back line.
+    await fireEvent.press(screen.getByTestId("round-invite-open"));
+    await wf(() => expect(screen.getByTestId("round-invite-emails")).toBeTruthy());
+    expect(screen.queryByTestId("round-invite-back-to-list")).toBeNull();
     await fireEvent.press(screen.getByTestId("round-uninvite-u3"));
     await wf(() => expect(screen.getByTestId("round-row-line").props.children).toBe(`${INVITE_WORDS.removeLine} Nobody will see the form until you invite students.`));
   });

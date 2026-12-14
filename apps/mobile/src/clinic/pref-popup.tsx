@@ -37,7 +37,9 @@ export function PrefPopup() {
   const due = today?.prefDue;
   // The round answer only when it is already in hand (never fetched for the popup).
   const round = useQuery({ ...roundQo.mine(), enabled: false }).data;
-  const still = ready && popupDue(due, round);
+  // The time is taken once, when Home mounts, so rendering stays pure.
+  const [now] = React.useState(() => Date.now());
+  const still = ready && popupDue(due, round, now);
   // This run's one showing (state adjusted while rendering, not in an effect).
   if (still && !claimed && !shownThisRun) setClaimed(true);
   React.useEffect(() => {

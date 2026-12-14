@@ -341,6 +341,11 @@ function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWr
       <Sheet open={ask === "invite"} onClose={() => setAsk(null)} title={INVITE_WORDS.open} testID="round-invite-sheet">
         <View style={{ gap: space[4] }}>
           <Field area label={INVITE_WORDS.field} hint={INVITE_WORDS.hint} value={emails} onChangeText={setEmails} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" testID="round-invite-emails" />
+          {v.invite?.mode === "everyone" && round.open ? (
+            <T v="small" tone="muted" testID="round-invite-back-to-list">
+              {INVITE_WORDS.backToList}
+            </T>
+          ) : null}
           <Button label={INVITE_WORDS.add} busy={busy} disabled={!emails.trim()} needsServer onPress={addEmails} testID="round-invite-go" />
         </View>
       </Sheet>

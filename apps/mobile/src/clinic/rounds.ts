@@ -539,6 +539,7 @@ export const INVITE_WORDS = {
   all: "Let every student in the cohort answer",
   allTitle: "Let every student answer?",
   allLine: "Every student in this cohort, including online-only students, will see the form.",
+  backToList: "Adding students switches this round back to invite only.",
   copied: (n: number) => `Invite list copied from the last round: ${plural(n, "student", "students")}.`,
 } as const;
 
