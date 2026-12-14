@@ -1,4 +1,7 @@
 import { Plus } from "lucide-react-native";
+
+import type * as W from "@/api/contract";
+import { api } from "@/auth";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -185,6 +188,34 @@ function Weekly({ t, canWrite, cohorts, cohortId }: { t: Timetable; canWrite: bo
   );
 }
 
+/** Put a cancelled session back on (as the website's "Restore session"); students are told. Asks first. */
+export function RestoreSession({ s, prefix }: { s: AdminSession; prefix: string }) {
+  const [ask, setAsk] = React.useState(false);
+  const { run, busy } = useAdminAction();
+  if (s.status !== "cancelled") return null;
+  return (
+    <Locked>
+      <View style={{ flexDirection: "row" }}>
+        <SmallButton label="Put it back on" onPress={() => setAsk(true)} testID={`${prefix}-${s.id}-restore`} />
+      </View>
+      <ConfirmSheet
+        open={ask}
+        onClose={() => setAsk(false)}
+        title="Put this session back on?"
+        body={`${s.title || KIND_NAME[s.kind]}, ${dateLabel(s.date)}. It is on again at the same time. Students get a notification.`}
+        confirm="Put it back on"
+        busy={!!busy}
+        onConfirm={() =>
+          void run("clinic", () => api.patch<unknown>(`/clinic/admin/sessions/${encodeURIComponent(s.id)}`, { status: "scheduled", notify: true } satisfies W.ClinicSessionPatch), { done: "Back on. Students get a notification." }).then((r) => {
+            if (r !== undefined) setAsk(false);
+          })
+        }
+        testID="restore-confirm"
+      />
+    </Locked>
+  );
+}
+
 function Coming({ t, canWrite, cohorts, cohortId }: { t: Timetable; canWrite: boolean; cohorts: Ref[]; cohortId: string }) {
   const c = useTheme();
   const today = todayIST();
@@ -207,6 +238,7 @@ function Coming({ t, canWrite, cohorts, cohortId }: { t: Timetable; canWrite: bo
                   </T>
                   <View style={{ marginLeft: 48, paddingBottom: space[3] }}>
                     <SessionManage s={s} prefix="up" extra={<SmallButton label="Move" onPress={() => setMove(s)} testID={`up-${s.id}-move`} />} />
+                    <RestoreSession s={s} prefix="up" />
                   </View>
                 </View>
               ))}

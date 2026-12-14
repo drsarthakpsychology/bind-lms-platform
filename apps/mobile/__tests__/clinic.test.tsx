@@ -683,9 +683,56 @@ describe("admin clinic screens", () => {
     await wf(() => expect(clinicMock.state().leaves.find((l) => l.id === "lv1")?.status).toBe("approved"));
   });
 
+  it("A decided leave can be changed, only with a note, and sends change", async () => {
+    const decide = jest.spyOn(adminClinicCalls, "decide").mockImplementation((async () => ({})) as never);
+    const lv = clinicMock.state().leaves.find((l) => l.id === "lv1")!;
+    Object.assign(lv, { status: "approved" });
+    await render(<AdminLeavesScreen />);
+    await fireEvent.press(screen.getByTestId("aleave-filter-all"));
+    await wf(() => expect(screen.getByTestId("aleave-lv1-change")).toBeTruthy());
+    expect(screen.queryByTestId("aleave-lv1-approve")).toBeNull();
+    await fireEvent.press(screen.getByTestId("aleave-lv1-change"));
+    await wf(() => expect(screen.getByTestId("decide-change-line")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("decide-go"));
+    await wf(() => expect(screen.getByTestId("decide-error")).toBeTruthy());
+    expect(decide).not.toHaveBeenCalled();
+    await fireEvent.changeText(screen.getByTestId("decide-note"), "No certificate came");
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("decide-go"));
+    });
+    await wf(() => expect(decide).toHaveBeenCalledWith("lv1", { decision: "reject", note: "No certificate came", change: true }));
+  });
+
   it("Allowances lists everyone with leaves and cases", async () => {
     await render(<AdminAllowancesScreen />);
     await wf(() => expect(screen.getByTestId("allow-u-student")).toBeTruthy());
+  });
+
+  it("Allowances: Time of day says the team changes too", async () => {
+    await render(<AdminAllowancesScreen />);
+    await wf(() => expect(screen.getByTestId("allow-u-student")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("allow-u-student"));
+    await wf(() => expect(screen.getByText("Time of day")).toBeTruthy());
+    expect(screen.queryByText("Batch")).toBeNull();
+    expect(screen.queryByTestId("edit-batch-line")).toBeNull();
+    const cur = screen.getByTestId("edit-batch-morning").props.accessibilityState?.selected ? "evening" : "morning";
+    await fireEvent.press(screen.getByTestId(`edit-batch-${cur}`));
+    await wf(() => expect(screen.getByTestId("edit-batch-line").props.children).toContain(`moves to the smallest ${cur} OPD team`));
+  });
+
+  it("Timetable: a cancelled session can be put back on, after a confirm", async () => {
+    const patch = jest.spyOn(api, "patch").mockImplementation((async () => ({})) as never);
+    const off = clinicMock.state().sessions.find((x) => x.cancelled && x.date > today)!;
+    await render(<AdminTimetableScreen />);
+    await fireEvent.press(screen.getByText("Next two weeks"));
+    await wf(() => expect(screen.getByTestId(`up-${off.id}-restore`)).toBeTruthy());
+    await fireEvent.press(screen.getByTestId(`up-${off.id}-restore`));
+    await wf(() => expect(screen.getByTestId("restore-confirm")).toBeTruthy());
+    expect(patch).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("confirm-go"));
+    });
+    await wf(() => expect(patch).toHaveBeenCalledWith(`/clinic/admin/sessions/${off.id}`, { status: "scheduled", notify: true }));
   });
 
   it("Timetable lists the weekly slots", async () => {
