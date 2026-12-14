@@ -1,14 +1,14 @@
 import { Stack } from "expo-router";
 import { ArrowRight, Map as MapIcon } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import type { Achievements, BadgeProgress, Credential, Progress, TopicScore } from "@/api/contract";
 import { useJourney } from "@/api/learn";
 import { go, pushOnce } from "@/api/prefetch";
 import { useAchievements, useMe, useProgress } from "@/api/queries";
 import { Button, FieldCard, Label, ProgressLine, Row, Screen, Sheet, Stone, T } from "@/ds";
-import { Enter, ProgressRing } from "@/motion";
+import { Enter, Press, ProgressRing } from "@/motion";
 import { openTarget } from "@/nav/targets";
 import { layout, space, useTheme } from "@/theme";
 import { dateLabel } from "@/clinic/logic";
@@ -65,9 +65,9 @@ function Days({ days }: { days: Progress["days"] }) {
       <View accessibilityLabel={`Points in the last 14 days: ${total}, about ${Math.round(avg)} a day`} style={{ height: H }}>
         <View style={{ flexDirection: "row", alignItems: "flex-end", height: H, gap: 5 }}>
           {days.map((d, i) => (
-            <Pressable key={d.day} testID={`day-${i}`} accessibilityRole="button" accessibilityState={{ selected: i === pick }} accessibilityLabel={`${dayName(d.day, i === days.length - 1)}: ${d.xp} points`} onPress={() => setPick(i)} style={{ flex: 1, height: H, justifyContent: "flex-end" }} hitSlop={{ top: 12, bottom: 12 }}>
+            <Press key={d.day} testID={`day-${i}`} accessibilityRole="button" accessibilityState={{ selected: i === pick }} accessibilityLabel={`${dayName(d.day, i === days.length - 1)}: ${d.xp} points`} onPress={() => setPick(i)} scale={0.92} style={{ flex: 1, height: H }} innerStyle={{ height: H, justifyContent: "flex-end" }} hitSlop={{ top: 12, bottom: 12 }}>
               <Rise i={i} h={Math.max(6, (d.xp / max) * H)} radius={5} color={i === pick ? (c.dark ? c.lime : c.ink) : c.cardLine} />
-            </Pressable>
+            </Press>
           ))}
         </View>
         {avg > 0 ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: (avg / max) * H, borderTopWidth: 1, borderStyle: "dashed", borderColor: c.muted, opacity: 0.6 }} /> : null}

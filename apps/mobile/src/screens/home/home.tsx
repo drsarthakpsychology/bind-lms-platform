@@ -1,7 +1,7 @@
 
 import { ArrowRight, BookOpen, CalendarOff, Check, ChevronRight, Circle, Dumbbell, Flame, NotebookText, Pill, Play, QrCode, Stethoscope } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { outbox } from "@/api/outbox";
@@ -13,9 +13,9 @@ import { PrefPopup } from "@/clinic/pref-popup";
 import { opdLine, sessionMeta, sessionTitle } from "@/clinic/logic";
 import { nextOpdCard, prefCard } from "@/clinic/rounds";
 import type { QuestCard } from "@/api/contract";
-import { FieldCard, IconDot, Jyo, Label, LoadError, Pebbles, QuietEmpty, Row, RowList, Screen, Sheet, Skeleton, StillTrying, Stone, T } from "@/ds";
+import { FieldCard, IconDot, Jyo, Label, LoadError, Pebbles, QuietEmpty, Row, RowList, Screen, Sheet, Skeleton, SkeletonCard, SkeletonGroup, StillTrying, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Enter, PixelBurst, ProgressRing, RollingNumber, SkeletonIn, Stamp } from "@/motion";
+import { Enter, PixelBurst, Press, ProgressRing, RollingNumber, Stamp } from "@/motion";
 import { hasStudy, STUDY_NOTES } from "@/nav/study";
 import { openTarget } from "@/nav/targets";
 import { TabTop } from "@/nav/top";
@@ -120,25 +120,25 @@ function Today({ goal, quests, fresh }: { goal: NonNullable<HomeData["goal"]>; q
   return (
     <View style={{ backgroundColor: c.card, borderRadius: layout.radiusLg, paddingHorizontal: space[4], overflow: "hidden" }}>
       {quests ? (
-        <Pressable
+        <Press
           testID="home-today"
           accessibilityRole="button"
           accessibilityLabel={`Today: ${title}${streak ? `, ${streak}` : ""}. Open today's quests`}
           onPress={() => {
             setOpen(true);
           }}
-          style={({ pressed }) => ({
+          scale={0.98}
+          innerStyle={{
             minHeight: 64,
             paddingVertical: space[3],
             flexDirection: "row",
             alignItems: "center",
             gap: space[3],
-            opacity: pressed ? 0.7 : 1,
-          })}
+          }}
         >
           {line}
           <ChevronRight size={20} color={c.muted} />
-        </Pressable>
+        </Press>
       ) : (
         <View
           testID="home-today"
@@ -193,31 +193,47 @@ function SaveLine() {
   );
 }
 
-/** The skeleton in the real shape of Home: a greeting, the hero, three rows. */
+/** A group label's place (the 20px "Keep going" line), for skeletons. */
+function LabelBone({ w }: { w: `${number}%` }) {
+  return (
+    <View style={{ minHeight: 20, justifyContent: "center", paddingHorizontal: space[1] }}>
+      <Skeleton w={w} h={12} />
+    </View>
+  );
+}
+
+/**
+ * The skeleton in the real shape of Home's layer, block for block: Keep going
+ * (a stone with the 58px ring), the four Quick pebbles, After that, Today. The
+ * gaps are the screen's, so the content lands where the blocks were.
+ */
 export function HomeSkeleton() {
   return (
-    <SkeletonIn>
-      <View testID="home-skeleton" accessibilityRole="progressbar" accessibilityLabel="Loading" style={{ gap: layout.section }}>
-        <Skeleton w="46%" h={14} />
-        <View style={{ gap: space[4] }}>
-          <Skeleton w="30%" h={14} />
-          <Skeleton w="92%" h={34} />
-          <Skeleton w="64%" h={34} />
-          <Skeleton w="54%" h={16} />
-          <Skeleton h={6} r={3} />
-          <Skeleton h={52} r={12} />
-        </View>
-        <View style={{ gap: space[3] }}>
-          <Skeleton w="22%" h={18} />
-          {[0, 1, 2].map((i) => (
-            <View key={i} style={{ minHeight: layout.row, justifyContent: "center", gap: space[2] }}>
-              <Skeleton w={i === 1 ? "60%" : "74%"} h={16} />
-              <Skeleton w="40%" h={12} />
+    <SkeletonGroup gap={space[5]} testID="home-skeleton">
+      <View style={{ gap: space[2] }}>
+        <LabelBone w="26%" />
+        <SkeletonCard h={90} />
+      </View>
+      <View style={{ gap: space[2] }}>
+        <LabelBone w="16%" />
+        <View style={{ flexDirection: "row" }}>
+          {[0, 1, 2, 3].map((i) => (
+            <View key={i} style={{ flex: 1, alignItems: "center", gap: 6, paddingVertical: 2 }}>
+              <Skeleton w={60} h={60} r={22} />
+              <Skeleton w={44} h={10} />
             </View>
           ))}
         </View>
       </View>
-    </SkeletonIn>
+      <View style={{ gap: space[2] }}>
+        <LabelBone w="22%" />
+        <SkeletonCard h={68} />
+      </View>
+      <View style={{ gap: space[2] }}>
+        <LabelBone w="14%" />
+        <SkeletonCard h={64} />
+      </View>
+    </SkeletonGroup>
   );
 }
 
@@ -247,11 +263,10 @@ function TodayField({ data }: { data: HomeData | undefined }) {
         <T v="display" tone="onField" accessibilityRole="header" testID="home-greeting">
           {hello}
         </T>
-        {data ? (
-          <T v="small" tone="onFieldMuted" num>
-            {data.dateLine}
-          </T>
-        ) : null}
+        {/* The date line keeps its place while Home loads, so the field does not grow when it lands. */}
+        <T v="small" tone="onFieldMuted" num>
+          {data ? data.dateLine : " "}
+        </T>
       </View>
       <NowCard />
     </View>
