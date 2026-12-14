@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import * as Sentry from "@sentry/nextjs";
+import { reportError } from "@/lib/monitoring/sentry-client";
 
 import { ErrorState } from "@/components/design-system/error-state";
 import { ErrorV2 } from "@/components/v2me/states";
@@ -22,7 +22,7 @@ export default function Error({
   unstable_retry: () => void;
 }) {
   React.useEffect(() => {
-    Sentry.captureException(error);
+    reportError(error);
     console.error(error);
   }, [error]);
 

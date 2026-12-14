@@ -9,7 +9,8 @@ import { NavItems, type NavItem } from "@/components/navigation/nav-items";
 import { Avatar } from "@/components/navigation/account-menu";
 import { OPEN_NAV_EVENT } from "@/components/navigation/sidebar-state";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { FormPendingButton } from "@/components/ds/save";
 import { logout } from "@/lib/auth/actions";
 import { MiddleTruncate } from "@/components/ui/middle-truncate";
 import { cn } from "@/lib/utils";
@@ -92,9 +93,9 @@ export function MobileNav({
         <div className="flex items-center justify-between gap-2 border-t-2 border-foreground px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <ThemeToggle />
           <form action={logout}>
-            <Button type="submit" variant="danger" size="sm" className="h-11">
+            <FormPendingButton className={cn(buttonVariants({ variant: "danger", size: "sm" }), "h-11")} pendingLabel="Logging out">
               <LogOut className="size-4" aria-hidden /> Log out
-            </Button>
+            </FormPendingButton>
           </form>
         </div>
       </SheetContent>

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { ToolHeader } from "@/components/help/tool-header";
 import { interviewFeedback, revealInterview, saveInterviewSession, type InterviewReveal } from "../actions";
 import { btnInk, btnPlain, btnPrimary, card } from "../ui";
+import { PendingRing } from "@/components/ds/save";
 
 export type PanelQ = { id: string; category: string; question: string; followUp: string | null };
 
@@ -268,8 +269,9 @@ export function InterviewPanel({ questions: initial, saving }: { questions: Pane
       {stage === "answer" ? (
         <>
           <AnswerBox id={`a-${q.id}`} label="Your answer" value={main} onChange={setMain} />
-          <button type="button" className={cn(btnPrimary, "w-full")} disabled={words(main) < 3 || busy} onClick={() => (q.followUp ? setStage("follow") : void toRubric())}>
-            {busy ? "Loading…" : <>I&apos;ve answered</>} <ArrowRight className="size-4" aria-hidden />
+          <button type="button" className={cn(btnPrimary, "relative w-full")} aria-busy={busy || undefined} disabled={words(main) < 3 || busy} onClick={() => (q.followUp ? setStage("follow") : void toRubric())}>
+            I&apos;ve answered <ArrowRight className="size-4" aria-hidden />
+            {busy ? <PendingRing delayMs={0} className="absolute top-1/2 right-4 -translate-y-1/2" /> : null}
           </button>
         </>
       ) : null}
@@ -287,8 +289,9 @@ export function InterviewPanel({ questions: initial, saving }: { questions: Pane
             <button type="button" className={btnPlain} disabled={busy} onClick={() => void toRubric()}>
               Skip the follow-up
             </button>
-            <button type="button" className={btnPrimary} disabled={busy || words(follow) < 3} onClick={() => void toRubric()}>
-              {busy ? "Loading…" : "Check my answer"} <ArrowRight className="size-4" aria-hidden />
+            <button type="button" className={cn(btnPrimary, "relative")} aria-busy={busy || undefined} disabled={busy || words(follow) < 3} onClick={() => void toRubric()}>
+              Check my answer <ArrowRight className="size-4" aria-hidden />
+              {busy ? <PendingRing delayMs={0} className="absolute top-1/2 right-4 -translate-y-1/2" /> : null}
             </button>
           </div>
         </>

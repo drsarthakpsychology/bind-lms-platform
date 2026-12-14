@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Activity, Bell, BookOpen, Home, Mail, Menu, Pill, Play, Stethoscope, Target, Users, MessageCircleQuestion, type LucideIcon } from "lucide-react";
-import { motion, useReducedMotion } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { blockedBy } from "@/lib/access/features";
 import { isImmersiveSessionPath } from "./sidebar-gate";
@@ -67,6 +67,69 @@ export const LECTURE_ONLY_TABS: Tab[] = [
  * slot is always "More": the drawer with everything else and your account.
  * Hidden on lesson/material pages and in the patient session.
  */
+/**
+ * Hubs that show no progress or personal numbers (they render from the
+ * account's places alone) are fetched whole ahead of the tap, so they open
+ * with no skeleton. Home and the lists keep the default (their loading shape
+ * first), because a page kept ahead could show an old number.
+ */
+export const FULL_PREFETCH: ReadonlySet<string> = new Set(["/learn", "/practise", "/me", "/admin/more"]);
+
+export function tabPrefetch(href: string): true | undefined {
+  return FULL_PREFETCH.has(href) ? true : undefined;
+}
+
+/** The spring the pill used to ride (stiffness 420, damping 34), as a CSS curve: --ds-ease-spring. */
+const PILL_MS = 320;
+const PILL_EASE_FALLBACK = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+/**
+ * The lit pill slides from the old tab to the new one. Each tab draws its
+ * own pill (so it sits exactly in place, with or without JavaScript); when the
+ * lit tab changes, the new pill is measured once and played from where the
+ * old one was, with transform only (no animation library in the shell).
+ * Reduce Motion: it simply appears on the new tab.
+ */
+function usePillGlide(row: React.RefObject<HTMLDivElement | null>, lit: string | undefined, reduce: boolean | null) {
+  // Where the lit pill was, measured from the tab row's left edge (not the
+  // window), so moving the whole bar does not count as a slide.
+  const last = React.useRef<{ href: string; left: number } | null>(null);
+  // A resize or rotation changes every tab's width: the saved place is stale.
+  React.useEffect(() => {
+    const forget = () => {
+      last.current = null;
+    };
+    window.addEventListener("resize", forget);
+    window.addEventListener("orientationchange", forget);
+    return () => {
+      window.removeEventListener("resize", forget);
+      window.removeEventListener("orientationchange", forget);
+    };
+  }, []);
+  React.useLayoutEffect(() => {
+    const el = row.current;
+    const pill = el && lit ? el.querySelector<HTMLElement>(`[data-tab-pill=${JSON.stringify(lit)}]`) : null;
+    if (!el || !pill) {
+      // The bar is hidden (a run, a lecture) or nothing is lit: start fresh next time.
+      last.current = null;
+      return;
+    }
+    const left = pill.getBoundingClientRect().left - el.getBoundingClientRect().left;
+    const prev = last.current;
+    last.current = { href: lit!, left };
+    if (!prev || prev.href === lit || reduce || typeof pill.animate !== "function") return;
+    const dx = prev.left - left;
+    if (Math.abs(dx) < 1) return;
+    const spring = getComputedStyle(document.documentElement).getPropertyValue("--ds-ease-spring").trim();
+    try {
+      pill.animate([{ transform: `translateX(${dx.toFixed(1)}px)` }, { transform: "translateX(0)" }], { duration: PILL_MS, easing: spring || PILL_EASE_FALLBACK });
+    } catch {
+      // An older browser that cannot read linear(): the plain curve.
+      pill.animate([{ transform: `translateX(${dx.toFixed(1)}px)` }, { transform: "translateX(0)" }], { duration: PILL_MS, easing: PILL_EASE_FALLBACK });
+    }
+  }, [row, lit, reduce]);
+}
+
 export function BottomTabBar({
   mode = "student",
   scope = "full",
@@ -101,12 +164,14 @@ export function BottomTabBar({
 
   // During a run (answering, reading one text, playing) the page's own Back
   // row is the only navigation (navigation/sections.ts).
+  const row = React.useRef<HTMLDivElement>(null);
   const focusedPath = isImmersiveSessionPath(pathname) || /^\/courses\/[^/]+\/(?:lessons|materials)\//.test(pathname) || (mode === "student" && isRunPath(pathname));
-  if (focusedPath) return null;
   const activeHref = activeNavHref(tabs, pathname, from);
   // The tapped tab lights up at once, while its page is still loading.
   const shown = shownPlace(pathname, from, pending);
   const litHref = pending ? activeNavHref(tabs, shown.path, shown.from) : activeHref;
+  usePillGlide(row, focusedPath ? undefined : (litHref ?? undefined), reduce);
+  if (focusedPath) return null;
 
   const cell =
     "group/tab flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-0.5 pt-2 pb-1.5 text-xs font-bold leading-none outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/60";
@@ -119,7 +184,7 @@ export function BottomTabBar({
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       aria-label="Primary tabs"
     >
-      <div className="mx-auto flex max-w-xl items-stretch">
+      <div ref={row} className="mx-auto flex max-w-xl items-stretch">
         {tabs.map((t) => {
           const Icon = t.icon;
           const current = t.href === activeHref;
@@ -128,18 +193,12 @@ export function BottomTabBar({
             <Link
               key={t.href}
               href={t.href}
+              prefetch={tabPrefetch(t.href)}
               aria-current={current ? "page" : undefined}
               className={cn(cell, active ? "text-foreground" : "text-muted-foreground")}
             >
               <span className={cn(pill, active && !v2Bar ? "border-foreground" : "border-transparent")}>
-                {active && (
-                  <motion.span
-                    layoutId="bottom-tab-active"
-                    aria-hidden
-                    className={cn("absolute inset-0 rounded-full", v2Bar ? "bg-brand" : "bg-primary")}
-                    transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
-                  />
-                )}
+                {active && <span data-tab-pill={t.href} aria-hidden className={cn("absolute inset-0 rounded-full", v2Bar ? "bg-brand" : "bg-primary")} />}
                 <Icon className={cn("relative z-10 size-5", active && (v2Bar ? "text-brand-foreground" : "text-primary-foreground"))} aria-hidden />
               </span>
               <span className="max-w-full whitespace-nowrap">{t.label}</span>

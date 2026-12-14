@@ -298,7 +298,7 @@ export function DoubtThreadV2({ thread, cohortId }: { thread: DoubtThread; cohor
 
       <Section id="answers" title={`${thread.replies.length} ${thread.replies.length === 1 ? "answer" : "answers"}`}>
         {thread.replies.length ? (
-          <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+          <ul data-ds-list className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
             {thread.replies.map((r) => (
               <li key={r.id} className="flex min-w-0 flex-col gap-2 py-4">
                 {r.isSolution ? (

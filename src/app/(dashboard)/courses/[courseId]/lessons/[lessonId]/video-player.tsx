@@ -12,7 +12,6 @@ import Hls, {
 import {
   Captions,
   Gauge,
-  Loader2,
   Maximize,
   Minimize,
   MoreHorizontal,
@@ -30,6 +29,7 @@ import Link from "next/link";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { tapClientX, tapAction, TOUCH_CONTROLS_HIDE_MS } from "./player-touch";
 import { Watermark } from "./watermark";
+import { PendingRing } from "@/components/ds/save";
 import { AttentionCheckCard, useAttentionCheck } from "./attention-check";
 import { saveProgress } from "./save-progress";
 import { startProgressPing } from "./progress-ping";
@@ -1011,8 +1011,8 @@ export function VideoPlayer({
 
         {/* Loading / buffering state */}
         {playerState.kind === "loading" && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-            <Loader2 className="size-8 animate-spin text-white" aria-hidden />
+          <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-white">
+            <PendingRing size={28} delayMs={600} />
             <span className="sr-only">Loading video…</span>
           </div>
         )}

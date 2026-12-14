@@ -2,6 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 
 import { PageFrame } from "@/components/ds";
+import { Bone } from "@/components/ds/loading";
 import { cn } from "@/lib/utils";
 import "./admin-v2.css";
 
@@ -269,9 +270,9 @@ export function ListSkeleton({ rows = 8 }: { rows?: number }) {
     <div aria-hidden className="flex flex-col">
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="flex h-14 items-center gap-4 border-b border-[var(--ds-hairline)]">
-          <span className="h-3 w-1/3 animate-pulse rounded bg-[var(--ds-tint)] motion-reduce:animate-none" />
-          <span className="hidden h-3 w-1/6 animate-pulse rounded bg-[var(--ds-tint)] motion-reduce:animate-none md:block" />
-          <span className="ml-auto h-3 w-16 animate-pulse rounded bg-[var(--ds-tint)] motion-reduce:animate-none" />
+          <Bone className="h-3 w-1/3" />
+          <Bone className="hidden h-3 w-1/6 md:block" />
+          <Bone className="ml-auto h-3 w-16" />
         </div>
       ))}
     </div>

@@ -11,6 +11,7 @@ import { findReference } from "@/lib/ai/student-text";
 import { EndReaction } from "@/components/reactions/graphics";
 import { OnceHint } from "@/components/help/once-hint";
 import { trySave } from "@/lib/save/client";
+import { FILL, fillTo } from "@/components/ds/parts";
 
 /**
  * Student text carries no references (owner rule). The only source worth
@@ -133,8 +134,8 @@ export function QuizCheck({ items }: { items: QuizItem[] }) {
         </div>
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
           <div
-            className="h-full bg-primary transition-[width] duration-300 ease-out"
-            style={{ width: `${progressPercent}%` }}
+            className={`${FILL} bg-primary`}
+            style={fillTo(progressPercent)}
           />
         </div>
       </div>

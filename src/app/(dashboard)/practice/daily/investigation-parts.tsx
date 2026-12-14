@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { btnPrimary, chip } from "@/lib/games/ui/styles";
 import type { InvestigationView, WorkupView } from "@/lib/games/daily/workup/view";
 import type { WAction } from "@/lib/games/daily/workup/engine";
+import { FILL, fillTo } from "@/components/ds/parts";
 
 type Move = (a: WAction) => void;
 
@@ -205,7 +206,7 @@ export function BudgetLine({ t }: { t: NonNullable<WorkupView["tests"]> }) {
         {t.spent.days ? <span className="font-normal text-muted-foreground">· last result in {daysWord(t.spent.days)}</span> : null}
       </p>
       <div className="h-3 overflow-hidden rounded-full border-2 border-foreground bg-card" role="meter" aria-valuemin={0} aria-valuemax={t.budget} aria-valuenow={t.spent.rs} aria-label="Money spent on tests">
-        <div className="h-full bg-primary transition-[width] duration-300" style={{ width: `${Math.min(100, (t.spent.rs / t.budget) * 100)}%` }} />
+        <div className={`${FILL} bg-primary`} style={fillTo((t.spent.rs / t.budget) * 100)} />
       </div>
     </div>
   );

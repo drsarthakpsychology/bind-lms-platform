@@ -20,6 +20,7 @@ import { EndReaction, MemeArt, StreakMeter } from "@/components/reactions/graphi
 import { Burst } from "@/components/motion/graphics";
 import { momentStyle } from "@/components/ds/motion";
 import type { Mood } from "@/lib/reactions/stickers";
+import { FILL, fillTo } from "@/components/ds/parts";
 
 const RIGHT = ["Nice!", "Spot on.", "Exactly.", "You've got it.", "Clinician brain!", "Sharp.", "Yes!", "Perfect."];
 const COMBO = ["On a roll!", "Combo!", "Can't stop you.", "Hot streak!"];
@@ -165,7 +166,7 @@ function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz"
       {/* Top: close, progress, combo */}
       <div className="flex items-center gap-3">
         <div className="h-4 flex-1 overflow-hidden rounded-full border-2 border-foreground bg-muted" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${progress}%` }} />
+          <div className={`${FILL} rounded-full bg-primary`} style={fillTo(progress)} />
         </div>
         <StreakMeter streak={combo} />
       </div>
@@ -485,7 +486,7 @@ function Blitz({ state }: { state: LearnState }) {
         <span className="font-pix text-xl">{answers.filter((a) => a.correct).length} ✓</span>
       </div>
       <div className="mt-2 h-3 overflow-hidden rounded-full border-2 border-foreground">
-        <div className="h-full bg-brand transition-[width] duration-200" style={{ width: `${(left / BLITZ_SECONDS) * 100}%` }} />
+        <div className="h-full w-full bg-brand transition-transform duration-200 ease-linear motion-reduce:transition-none" style={fillTo((left / BLITZ_SECONDS) * 100)} />
       </div>
       <div key={`${item.id}-${answers.length}`} className={cn("mt-8 flex-1", s.rise)}>
         {item.kind === "tf" ? (

@@ -368,7 +368,7 @@ export function JournalView({ initialEntries, userId, initialShares = {}, v2 = f
             <EmptyState row icon={<NotebookPen className="size-5" />} title="Nothing here yet." className="mt-2" />
           )
         ) : (
-          <ul className={v2 ? "mt-3 flex flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]" : "mt-3 space-y-3"}>
+          <ul data-ds-list={v2 || undefined} className={v2 ? "mt-3 flex flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]" : "mt-3 space-y-3"}>
             {entries.map((e) => (
               <li key={e.id} className={v2 ? "min-w-0 py-4" : "rounded-lg border-2 border-border bg-card p-4"}>
                 <div className="flex items-center justify-between gap-2">

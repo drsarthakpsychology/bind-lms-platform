@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Card, Hero, PageFrame, Row, RowList, Section, Stat, Tint } from "./index";
 import { SheetRow } from "./sheet";
 import { CountUp, MOMENT, Moment, momentStyle, PageMotion, SuccessMark } from "./motion";
-import { ProgressLine, StatItem } from "./parts";
-import { PendingRing, SAVE_FAILED, SaveButton, SaveError, SavedMark, useSaveState } from "./save";
+import { FILL, ProgressLine, StatItem, fillTo } from "./parts";
+import { FormPendingButton, PendingRing, SAVE_FAILED, SaveButton, SaveError, SavedMark, useSaveState } from "./save";
 
 describe("ds parts", () => {
   it("PageFrame gives the screen its one H1", () => {
@@ -208,6 +208,29 @@ describe("save feedback", () => {
     expect(ring.className).toContain("ds-pending-ring");
     expect(ring.style.getPropertyValue("--ds-ring-wait")).toBe("600ms");
   });
+
+  it("a server-action form button turns busy on the tap, keeps its words, and will not send twice", async () => {
+    let calls = 0;
+    const action = () => {
+      calls += 1;
+      return new Promise<void>(() => {});
+    };
+    render(
+      <form action={action}>
+        <FormPendingButton pendingLabel="Marking all read">Mark all read</FormPendingButton>
+      </form>,
+    );
+    const button = screen.getByRole("button", { name: /Mark all read/ });
+    expect(button).not.toHaveAttribute("aria-busy");
+    await act(async () => fireEvent.click(button));
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toBeDisabled();
+    expect(button).toHaveTextContent("Mark all read");
+    expect(button.querySelector("[data-pending-ring]")).not.toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent("Marking all read");
+    await act(async () => fireEvent.click(button));
+    expect(calls).toBe(1);
+  });
 });
 
 describe("ProgressLine", () => {
@@ -227,5 +250,18 @@ describe("ProgressLine", () => {
     expect(meter).toHaveAttribute("aria-valuemax", "10");
     expect(meter.className).toMatch(/border-2/);
     expect(bars[2]).toHaveAttribute("aria-hidden", "true");
+  });
+});
+
+describe("hand-built bars (FILL, fillTo)", () => {
+  it("move with transform at the shared fill pace, never width, and clamp to the track", () => {
+    expect(FILL).toMatch(/transition-transform/);
+    expect(FILL).toMatch(/--ds-fill/);
+    expect(FILL).toMatch(/motion-reduce:transition-none/);
+    expect(FILL).not.toMatch(/width/);
+    expect(fillTo(40)).toEqual({ transform: "translateX(-60.00%)" });
+    expect(fillTo(140)).toEqual({ transform: "translateX(0.00%)" });
+    expect(fillTo(-5)).toEqual({ transform: "translateX(-100.00%)" });
+    expect(fillTo(Number.NaN)).toEqual({ transform: "translateX(-100.00%)" });
   });
 });

@@ -16,6 +16,7 @@ import { backLinkClass } from "@/components/design-system/back-link";
 import { OnceHint } from "@/components/help/once-hint";
 import { useUiV2 } from "@/components/ds/v2";
 import { BackLink, HeroButton, Row, RowList, HAS_VIEW_TRANSITION, PageMotion } from "@/components/ds";
+import { Bone } from "@/components/ds/loading";
 
 const TONE: Record<string, string> = {
   lime: "bg-primary text-primary-foreground",
@@ -28,7 +29,8 @@ const EMPTY = emptyState();
 // The figure library is large, so it loads only on notes that show a diagram.
 const Figure = dynamic(() => import("@/components/study/figures/figure").then((m) => m.Figure), {
   ssr: false,
-  loading: () => <div className="my-4 h-64 animate-pulse rounded-2xl border-2 border-foreground bg-muted" aria-hidden />,
+  // A still box of the figure's height (no pulse), so the text below never jumps.
+  loading: () => <Bone className="my-4 h-64 rounded-2xl" />,
 });
 
 /** One aesthetic, point-by-point study note, with a Student / Clinician switch. */

@@ -60,7 +60,7 @@ export function PassportV2({ rows }: { rows: PassportRow[] }) {
             {evid === 0 ? (
               <p className="max-w-[60ch] type-small text-muted-foreground">Nothing logged yet. Finish a practice session or log a supervision hour and it shows against the skill it used.</p>
             ) : null}
-            <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+            <ul data-ds-list className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
               {rows.map((r) => {
                 const touched = r.events.length > 0;
                 const body = (

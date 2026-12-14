@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 
 import { AdminPage, ListSkeleton, Notice, btn } from "./kit";
+import { Bone, Frame } from "@/components/ds/loading";
 
 /**
  * Tells the admin area's loading and error screens whether the new design is
@@ -19,19 +20,24 @@ export function useAdminV2(): boolean {
   return React.useContext(Ctx);
 }
 
-/** Loading screen: the old one, or v2 skeleton rows shaped like a list. */
+/**
+ * Loading screen: the old one, or v2 rows shaped like a list. Calm, like the
+ * student side: still shapes that fade in once after a short wait (no pulse),
+ * then the slow line and the wait drawing if it takes long (Frame).
+ */
 export function AdminLoading({ old, rows = 8 }: { old: React.ReactNode; rows?: number }) {
   const v2 = useAdminV2();
   if (!v2) return <>{old}</>;
   return (
-    <div data-admin-v2 role="status" aria-live="polite" className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6">
-      <span className="sr-only">Loading</span>
-      <div aria-hidden className="flex flex-col gap-2">
-        <span className="h-7 w-48 animate-pulse rounded bg-[var(--ds-tint)] motion-reduce:animate-none" />
-        <span className="h-3 w-64 max-w-full animate-pulse rounded bg-[var(--ds-tint)] motion-reduce:animate-none" />
+    <Frame width="wide">
+      <div data-admin-v2 role="status" aria-label="Loading" className="flex min-w-0 flex-col gap-6">
+        <div aria-hidden className="flex flex-col gap-2">
+          <Bone className="h-7 w-48" />
+          <Bone className="h-3 w-64 max-w-full" />
+        </div>
+        <ListSkeleton rows={rows} />
       </div>
-      <ListSkeleton rows={rows} />
-    </div>
+    </Frame>
   );
 }
 

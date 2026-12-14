@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import * as Sentry from "@sentry/nextjs";
+import { reportError } from "@/lib/monitoring/sentry-client";
 
 import { ErrorState } from "@/components/design-system/error-state";
 import { AdminErrorV2, useAdminV2 } from "./_v2/v2-context";
@@ -12,7 +12,7 @@ import { AdminErrorV2, useAdminV2 } from "./_v2/v2-context";
  */
 export default function AdminError({ error, unstable_retry }: { error: Error & { digest?: string }; unstable_retry: () => void }) {
   React.useEffect(() => {
-    Sentry.captureException(error);
+    reportError(error);
     console.error(error);
   }, [error]);
 

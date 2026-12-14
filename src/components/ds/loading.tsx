@@ -273,6 +273,26 @@ export function GameLoading() {
   );
 }
 
+/**
+ * A list inside the game frame (the Testing Lab, the case library): the same
+ * one-line head as GameFrame (the back arrow and the name), then rows. Same
+ * width as the frame's reading size, so the rows land where they were drawn.
+ */
+export function GameListLoading({ title, rows = 6, sub = true, still = false }: { title?: string; rows?: number; sub?: boolean; still?: boolean }) {
+  return (
+    <div aria-busy="true" data-loading-shape className={cn("mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-4", still && s.still)}>
+      <div aria-hidden className="flex min-h-11 min-w-0 items-center gap-2">
+        <span className="-ml-2.5 grid size-11 shrink-0 place-items-center">
+          <Bone round className="size-5" />
+        </span>
+        {title ? <p className="min-w-0 flex-1 type-h3 [overflow-wrap:anywhere]">{title}</p> : <Bone className="h-5 w-[min(13rem,60%)]" />}
+      </div>
+      <SlowState className="rounded-none border-0 bg-transparent px-0 py-0" />
+      <Rows n={rows} sub={sub} lead />
+    </div>
+  );
+}
+
 /** /study: the Continue block, then the modules as numbered rows on shelves (two columns from 768px). */
 export function StudyHomeLoading() {
   return (

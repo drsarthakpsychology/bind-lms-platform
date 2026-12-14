@@ -7,6 +7,7 @@ import { initLearnStore, useLearnState } from "@/lib/learn/store";
 import { cn } from "@/lib/utils";
 import { useUiV2 } from "@/components/ds/v2";
 import { NextStep, Row, RowList, Section } from "@/components/ds";
+import { FILL, fillTo } from "@/components/ds/parts";
 
 export type NoteCard = { id: string; title: string; emoji: string; tagline: string; meta: string };
 export type NoteBlock = { title: string; notes: NoteCard[] };
@@ -82,7 +83,7 @@ export function NotesIndex({ blocks, serverState, save }: { blocks: NoteBlock[];
             <span className="text-sm">/{all.length} read</span>
           </p>
           <div className="mt-2 h-3 overflow-hidden rounded-full border-2 border-foreground">
-            <div className="h-full bg-brand transition-[width] duration-700" style={{ width: `${pct}%` }} />
+            <div className={`${FILL} bg-brand`} style={fillTo(pct)} />
           </div>
         </div>
       </div>

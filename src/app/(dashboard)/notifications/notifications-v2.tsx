@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MemeArt } from "@/components/reactions/graphics";
 import { PageFrame, BackLink, EmptyLine, quietButton } from "@/components/ds";
 import { cn } from "@/lib/utils";
+import { FormPendingButton } from "@/components/ds/save";
 
 export type NoteRow = {
   key: string;
@@ -35,9 +36,9 @@ export function NotificationsV2({ rows, unread, markAll }: { rows: NoteRow[]; un
       actions={
         unread > 0 ? (
           <form action={markAll}>
-            <button type="submit" className={quietButton}>
+            <FormPendingButton className={quietButton} pendingLabel="Marking all read">
               Mark all read
-            </button>
+            </FormPendingButton>
           </form>
         ) : undefined
       }
@@ -45,7 +46,7 @@ export function NotificationsV2({ rows, unread, markAll }: { rows: NoteRow[]; un
       {rows.length === 0 ? (
         <EmptyLine art={<MemeArt sticker="sunlit-dog" size={72} />} title="Nothing new">Messages from the VIBHA team, badges and certificates you earn, and replies to your posts show here.</EmptyLine>
       ) : (
-        <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+        <ul data-ds-list className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
           {rows.map((n) => (
             <li key={n.key} className="min-w-0">
               <Link

@@ -1,12 +1,12 @@
 import { LoadingFrame } from "@/components/design-system/slow-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LoadingV2 } from "@/components/v2me/states";
+import { StatsLoading } from "@/components/ds/loading";
 import { V2Switch } from "@/components/ds/v2";
 
 export default function Loading() {
   return (
     <V2Switch
-      next={<LoadingV2 numbers />}
+      next={<StatsLoading title="Skills passport" />}
       old={
     <LoadingFrame>
     <div className="mx-auto w-full max-w-3xl space-y-6">
