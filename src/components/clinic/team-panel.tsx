@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
-import type { ClinicDayRequestBody, ClinicMyTeam } from "@/lib/app-api/contract";
+import type { ClinicDayRequestBody, ClinicMyTeam, ClinicMyTeamRoundFields } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { WEEKDAYS } from "./format";
 import type { Res } from "./result";
@@ -28,12 +28,12 @@ const REQ: Record<NonNullable<ClinicMyTeam["request"]>["status"], { text: string
   withdrawn: { text: "Withdrawn", tone: "quiet" },
 };
 
-export function TeamPanel({ data, actions }: { data: ClinicMyTeam; actions: TeamActions }) {
+export function TeamPanel({ data, actions }: { data: ClinicMyTeam & ClinicMyTeamRoundFields; actions: TeamActions }) {
   if (!data.ready) return null;
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       <MyTeam data={data} />
-      {data.batch ? <FixedDay data={data} actions={actions} /> : null}
+      {data.batch && data.mode !== "round" ? <FixedDay data={data} actions={actions} /> : null}
     </div>
   );
 }
