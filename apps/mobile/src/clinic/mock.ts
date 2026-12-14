@@ -480,7 +480,8 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
   const s = st();
   const today = todayIST(now());
   let m: string[] | null;
-  const teamsCtx = (cohortId: string, people: Student[]): TeamsCtx => ({ method, seg, query, body, who, cohortId, people: people.map((p) => ({ id: p.id, name: p.name, roll: p.roll, batch: p.batch })), me: ME, today });
+  const person = (p: Student) => ({ id: p.id, name: p.name, roll: p.roll, batch: p.batch });
+  const teamsCtx = (cohortId: string, people: Student[]): TeamsCtx => ({ method, seg, query, body, who, cohortId, people: people.map(person), others: s.students.filter((p) => p.cohortId !== cohortId).map(person), me: ME, today });
 
   /* --------------------------------------------------------- admin */
   if (path.startsWith("/clinic/admin")) {
@@ -934,7 +935,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
   if (is("GET", "/clinic/today")) {
     const v = visits(s, id);
     const t = v.find((x) => x.date === today && x.state !== "on_leave");
-    return ok<W.ClinicToday>({ v: 1, date: today, cohortId: me.cohortId, note: s.notes[today] ?? null, sessions: sortT(mySessions().filter((x) => x.date === today)).map((x) => mine(s, x, id)), opd: t ? { batch: t.batch, start: t.start, end: t.end, sessionId: t.sessionId, assignmentId: t.assignmentId } : null, leavesLeft: balance(s, id).left, logsDue: v.filter((x) => x.state === "due").length });
+    return ok<W.ClinicToday & W.ClinicTodayRoundFields>({ v: 1, date: today, cohortId: me.cohortId, note: s.notes[today] ?? null, sessions: sortT(mySessions().filter((x) => x.date === today)).map((x) => mine(s, x, id)), opd: t ? { batch: t.batch, start: t.start, end: t.end, sessionId: t.sessionId, assignmentId: t.assignmentId } : null, leavesLeft: balance(s, id).left, logsDue: v.filter((x) => x.state === "due").length, ...(roundsMock?.roundToday(teamsCtx(me.cohortId, s.students.filter((p) => p.cohortId === me.cohortId))) ?? {}) });
   }
   if (is("GET", "/clinic/week")) {
     const from = /^\d{4}-\d{2}-\d{2}$/.test(query.start ?? "") ? query.start! : addDays(today, -WEEKDAYS.indexOf(weekdayOf(today)));

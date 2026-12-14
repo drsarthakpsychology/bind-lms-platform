@@ -10,7 +10,7 @@ import { ListRow, Screen, SlotRows } from "@/admin/ui";
 import { Button, Field, RowsSkeleton, screenList, Section, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { addDays, BATCH_NAME, dateLabel, parseClock, todayIST } from "../logic";
-import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, closeLine, dayMonth, leadsLiveLine, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
+import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, closeLine, dayMonth, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLine, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
 import { WEEKDAY_SHORT } from "../teams";
 import { ClinicLoaded, MultiPills, Stepper } from "./kit";
 import { PreviewBody, useOneAction } from "./round-preview";
@@ -22,7 +22,17 @@ import { PreviewBody, useOneAction } from "./round-preview";
  * requests after publish). Reads work for every admin; writes are for the
  * Super Admin only, and a view-only admin sees no buttons at all. An older
  * server or a missing database step shows one plain line.
+ *
+ * Invite list (when the server sends `invite`): the Super Admin pastes emails
+ * (when opening, or later), sees what matched, takes one student off, lets a
+ * student change a saved answer once more, or clears the list. With no list,
+ * every student in the cohort sees the form, and the tab says so.
  */
+
+type InviteResult = NonNullable<W.ClinicRoundAdmin["inviteResult"]>;
+/** The last invite answer, kept by the screen so it survives the reload after opening a round. */
+type LastInvite = { result: InviteResult; at: number } | null;
+type SetLastInvite = (x: LastInvite) => void;
 
 type Tab = "prefs" | "leads" | "make" | "preview" | "published" | "requests";
 const TABS: { id: Tab; name: string }[] = [
@@ -59,7 +69,27 @@ function CloseTime({ on, time, setOn, setTime, label }: { on: string; time: stri
   );
 }
 
-function OpenRound({ v }: { v: W.ClinicRoundAdmin }) {
+/** What matched after pasting emails; the emails that did not are listed under their line, selectable to copy. */
+function InviteResultBlock({ r, onClose }: { r: InviteResult; onClose: () => void }) {
+  return (
+    <Notice tone={r.notFound.length || r.notInCohort.length ? "warn" : "plain"} testID="round-invite-result" action={<SmallButton label="Done" onPress={onClose} testID="round-invite-result-close" />}>
+      <View style={{ gap: space[2] }}>
+        {inviteResultLines(r).map((l) => (
+          <View key={l.id} style={{ gap: 2 }} testID={`round-invite-${l.id}`}>
+            <T v="small">{l.text}</T>
+            {l.emails?.length ? (
+              <T v="small" tone="muted" selectable testID={`round-invite-${l.id}-emails`}>
+                {l.emails.join("\n")}
+              </T>
+            ) : null}
+          </View>
+        ))}
+      </View>
+    </Notice>
+  );
+}
+
+function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvite }) {
   const today = todayIST();
   const last = v.history.find((h) => h.publishedAt);
   const [start, setStart] = React.useState(v.defaults.startDate && v.defaults.startDate >= today ? v.defaults.startDate : addDays(today, 7));
@@ -67,16 +97,34 @@ function OpenRound({ v }: { v: W.ClinicRoundAdmin }) {
   const [closesOn, setClosesOn] = React.useState(addDays(today, 5));
   const [closesTime, setClosesTime] = React.useState("9 pm");
   const [copy, setCopy] = React.useState(false);
-  const [asking, setAsking] = React.useState(false);
+  const [emails, setEmails] = React.useState("");
+  const [asking, setAsking] = React.useState<"open" | "noList" | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const { once, busy } = useOneAction();
+  // The invite list (new servers only): no emails and no earlier list to copy means everyone sees the form.
+  const listFeature = !!v.invite;
+  const typed = emails.trim();
+  // Before opening, `invite` describes the list the next open copies (list mode, even an empty one).
+  const copiesList = listFeature && !typed && inviteListMode(v.invite);
+  const check = () => {
+    const t = parseClock(closesTime);
+    if (!copy && !t) return setError("Write the time like 9 pm.");
+    if (end < start) return setError("The end date must be on or after the start date.");
+    setError(null);
+    setAsking(listFeature && !copy && !typed && !copiesList ? "noList" : "open");
+  };
   const send = async () => {
     const t = parseClock(closesTime);
     if (!t) return setError("Write the time like 9 pm.");
-    if (end < start) return setError("The end date must be on or after the start date.");
-    setError(null);
-    const r = await once(() => adminRoundCalls.open({ cohortId: v.cohortId ?? "", startDate: start, endDate: end, closesOn, closesTime: t, notify: !copy, ...(copy && last ? { copyFromRoundId: last.id } : {}) }), copy ? "Answers copied. Pick leads next." : "Preferences are open. Students are told.");
-    if (r) setAsking(false);
+    const body: W.ClinicRoundOpenBody = { cohortId: v.cohortId ?? "", startDate: start, endDate: end, closesOn, closesTime: t, notify: !copy, ...(copy && last ? { copyFromRoundId: last.id } : {}), ...(listFeature && typed ? { emails: [typed] } : {}) };
+    const r = await once(
+      () => adminRoundCalls.open(body),
+      (x) => [copy ? "Answers copied. Pick leads next." : "Preferences are open. Students are told.", x.inviteCopied ? INVITE_WORDS.copied(x.inviteCopied) : ""].filter(Boolean).join(" "),
+    );
+    if (r) {
+      setAsking(null);
+      if (r.inviteResult) setLast({ result: r.inviteResult, at: Date.now() });
+    }
   };
   return (
     <Section title={last ? "Start the next period" : "Ask students for their OPD preference"}>
@@ -90,19 +138,29 @@ function OpenRound({ v }: { v: W.ClinicRoundAdmin }) {
           </View>
         ) : null}
         {!copy ? <CloseTime label="Students can answer until" on={closesOn} time={closesTime} setOn={setClosesOn} setTime={setClosesTime} /> : null}
+        {listFeature && !copy ? <Field area label={INVITE_WORDS.openField} hint={INVITE_WORDS.openHint} value={emails} onChangeText={setEmails} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" testID="round-open-emails" /> : null}
         {error ? (
           <T v="small" tone="alert" accessibilityRole="alert" testID="round-open-error">
             {error}
           </T>
         ) : null}
-        <Button label={copy ? "Use their last answers" : "Open preferences"} onPress={() => setAsking(true)} testID="round-open" />
+        <Button label={copy ? "Use their last answers" : "Open preferences"} onPress={check} testID="round-open" />
       </View>
-      <Sheet open={asking} onClose={() => setAsking(false)} title={copy ? "Use their last answers?" : "Open preferences?"} testID="round-open-confirm">
+      <Sheet open={asking === "open"} onClose={() => setAsking(null)} title={copy ? "Use their last answers?" : "Open preferences?"} testID="round-open-confirm">
         <View style={{ gap: space[4] }}>
           <T tone="muted" testID="round-open-line">
-            {copy ? "Their last answers are copied. Nobody is told." : `${v.answered.total} students will be told now.`}
+            {copy ? "Their last answers are copied. Nobody is told." : typed ? "Only the students you listed will see the form. They will be told now." : copiesList ? (v.invite!.count ? `The last round's invite list is used: ${v.invite!.count} ${v.invite!.count === 1 ? "student" : "students"}. They will be told now.` : `The last round's invite list is empty. ${INVITE_WORDS.nobodyLine}`) : `${v.answered.total} students will be told now.`}
           </T>
           <Button label="Yes, open" busy={busy} needsServer onPress={() => void send()} testID="round-open-go" />
+        </View>
+      </Sheet>
+      <Sheet open={asking === "noList"} onClose={() => setAsking(null)} title={INVITE_WORDS.noListTitle} testID="round-nolist">
+        <View style={{ gap: space[3] }}>
+          <T tone="muted" testID="round-nolist-line">
+            {INVITE_WORDS.noList}
+          </T>
+          <Button label={INVITE_WORDS.noListNo} onPress={() => setAsking(null)} testID="round-nolist-back" />
+          <Button kind="quiet" label={INVITE_WORDS.noListYes} busy={busy} needsServer onPress={() => void send()} testID="round-nolist-go" />
         </View>
       </Sheet>
     </Section>
@@ -144,8 +202,10 @@ function FillSheet({ person, v, onClose }: { person: W.ClinicRoundPerson | null;
   );
 }
 
-/** One student in the answers list: name, roll, lead, answered or not, what they said. */
-function PersonRow({ p, canFill, onFill }: { p: W.ClinicRoundPerson; canFill: boolean; onFill: () => void }) {
+type RowAsk = { kind: "uninvite" | "unlock"; p: W.ClinicRoundPerson; last?: boolean };
+
+/** One student in the answers list: name, roll, lead, answered or not, what they said. With the invite list: not invited, and the list's own buttons. */
+function PersonRow({ p, canFill, onFill, listOn, onAsk }: { p: W.ClinicRoundPerson; canFill: boolean; onFill: () => void; listOn: boolean; onAsk: (a: RowAsk) => void }) {
   return (
     <View testID={`round-person-${p.userId}`} style={{ paddingVertical: space[3], gap: 2 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[2], flexWrap: "wrap" }}>
@@ -158,7 +218,7 @@ function PersonRow({ p, canFill, onFill }: { p: W.ClinicRoundPerson; canFill: bo
           </T>
         ) : null}
         {p.lead ? <Tag>Lead</Tag> : null}
-        {!p.answered ? <Tag tone="warn">Not answered</Tag> : null}
+        {listOn && p.invited === false ? <Tag>{INVITE_WORDS.notInvited}</Tag> : !p.answered ? <Tag tone="warn">Not answered</Tag> : null}
       </View>
       {p.answered || p.timePref ? (
         <T v="small" tone="muted">
@@ -166,28 +226,51 @@ function PersonRow({ p, canFill, onFill }: { p: W.ClinicRoundPerson; canFill: bo
         </T>
       ) : null}
       {canFill ? (
-        <View style={{ flexDirection: "row", paddingTop: space[1] }}>
-          <SmallButton label="Fill for this student" onPress={onFill} testID={`round-fill-open-${p.userId}`} />
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2], paddingTop: space[1] }}>
+          {p.invited !== false ? <SmallButton label="Fill for this student" onPress={onFill} testID={`round-fill-open-${p.userId}`} /> : null}
+          {p.locked ? <SmallButton label={INVITE_WORDS.unlock} onPress={() => onAsk({ kind: "unlock", p })} testID={`round-unlock-${p.userId}`} /> : null}
+          {listOn && p.invited !== false ? <SmallButton label={INVITE_WORDS.remove} danger onPress={() => onAsk({ kind: "uninvite", p })} testID={`round-uninvite-${p.userId}`} /> : null}
         </View>
       ) : null}
     </View>
   );
 }
 
-function PrefsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean }) {
+function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWrite: boolean; last: LastInvite; setLast: SetLastInvite }) {
   const r = v.round;
-  const [filter, setFilter] = React.useState<"all" | "none">("all");
-  const [ask, setAsk] = React.useState<"close" | "cancel" | "extend" | "remind" | null>(null);
+  const listOn = inviteListMode(v.invite);
+  const hasMode = !!v.invite?.mode;
+  // Until a chip is tapped: Invited when there is a list, else everyone.
+  const [filter, setFilter] = React.useState<"all" | "none" | "invited" | null>(null);
+  const [ask, setAsk] = React.useState<"close" | "cancel" | "extend" | "remind" | "invite" | "clear" | "all" | null>(null);
+  const [rowAsk, setRowAsk] = React.useState<RowAsk | null>(null);
+  const [emails, setEmails] = React.useState("");
   const [fill, setFill] = React.useState<W.ClinicRoundPerson | null>(null);
   const [closesOn, setClosesOn] = React.useState(addDays(todayIST(), 2));
   const [closesTime, setClosesTime] = React.useState("9 pm");
   const [error, setError] = React.useState<string | null>(null);
   const { once, busy } = useOneAction();
-  if (!live(r)) return canWrite ? <OpenRound v={v} /> : <Quiet>No OPD round is going now.</Quiet>;
+  if (!live(r)) return canWrite ? <OpenRound v={v} setLast={setLast} /> : <Quiet>No OPD round is going now.</Quiet>;
   const round = r!;
   const notAnswered = Math.max(0, v.answered.total - v.answered.count);
-  const people = filter === "none" ? v.people.filter((p) => !p.answered) : v.people;
+  const shownFilter = filter === null || (!listOn && filter === "invited") ? (listOn ? "invited" : "all") : filter;
+  const invitedOnly = (p: W.ClinicRoundPerson) => !listOn || p.invited !== false;
+  const people = shownFilter === "none" ? v.people.filter((p) => invitedOnly(p) && !p.answered) : shownFilter === "invited" ? v.people.filter(invitedOnly) : v.people;
+  const writable = canWrite && round.status !== "publishing";
   const patch = (body: W.ClinicRoundPatchBody, done: string) => once(() => adminRoundCalls.patch(round.id, body), done).then((x) => x && setAsk(null));
+  const addEmails = () =>
+    void once(() => adminRoundCalls.patch(round.id, { action: "invite", emails: [emails.trim()] }), (x) => (x.invite ? INVITE_WORDS.count(x.invite.count) : "Saved")).then((x) => {
+      if (!x) return;
+      setAsk(null);
+      setEmails("");
+      if (x.inviteResult) setLast({ result: x.inviteResult, at: Date.now() });
+    });
+  const rowGo = () => {
+    if (!rowAsk) return;
+    const who = rowAsk.p.name ?? "Student";
+    const body: W.ClinicRoundPatchBody = rowAsk.kind === "uninvite" ? { action: "uninvite", userIds: [rowAsk.p.userId] } : { action: "unlock", userId: rowAsk.p.userId };
+    void once(() => adminRoundCalls.patch(round.id, body), rowAsk.kind === "uninvite" ? `${who} is off the list` : `${who} can change it once more`).then((x) => x && setRowAsk(null));
+  };
   const extend = () => {
     const t = parseClock(closesTime);
     if (!t) return setError("Write the time like 9 pm.");
@@ -206,7 +289,25 @@ function PrefsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean })
         <T v="small" num testID="round-counts">
           {`Morning ${v.counts.morning}, Evening ${v.counts.evening}, Either ${v.counts.either}, Not answered ${v.counts.none}`}
         </T>
+        {listOn ? (
+          <T v="small" num testID="round-invited">
+            {INVITE_WORDS.count(v.invite!.count)}
+          </T>
+        ) : null}
       </View>
+      {inviteEveryone(v.invite) && round.open ? (
+        <Notice tone="warn" testID="round-no-list">
+          <T v="small">{INVITE_WORDS.everyone}</T>
+        </Notice>
+      ) : null}
+      {v.invite && writable ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+          <SmallButton label={INVITE_WORDS.open} onPress={() => setAsk("invite")} testID="round-invite-open" />
+          {listOn && v.invite!.count ? <SmallButton label={INVITE_WORDS.clear} danger onPress={() => setAsk("clear")} testID="round-invite-clear" /> : null}
+          {listOn && hasMode ? <SmallButton label={INVITE_WORDS.all} onPress={() => setAsk("all")} testID="round-invite-all" /> : null}
+        </View>
+      ) : null}
+      {last ? <InviteResultBlock r={last.result} onClose={() => setLast(null)} /> : null}
       {canWrite ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
           {round.open ? <SmallButton label="Remind those who have not" onPress={() => setAsk("remind")} testID="round-remind" /> : null}
@@ -215,7 +316,13 @@ function PrefsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean })
           <SmallButton label="Cancel this round" danger onPress={() => setAsk("cancel")} testID="round-cancel" />
         </View>
       ) : null}
-      <FilterChips label="Show" value={filter} onChange={setFilter} testID="round-filter" options={[{ id: "all", name: "Everyone" }, { id: "none", name: "Not answered", count: v.counts.none }]} />
+      <FilterChips
+        label="Show"
+        value={shownFilter}
+        onChange={setFilter}
+        testID="round-filter"
+        options={listOn ? [{ id: "invited", name: INVITE_WORDS.filterInvited, count: v.invite!.count }, { id: "all", name: INVITE_WORDS.filterAll }, { id: "none", name: "Not answered", count: v.counts.none }] : [{ id: "all", name: "Everyone" }, { id: "none", name: "Not answered", count: v.counts.none }]}
+      />
       {people.length ? (
         <SlotRows
           list={screenList<W.ClinicRoundPerson>({
@@ -223,14 +330,49 @@ function PrefsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean })
             keyOf: (p) => p.userId,
             render: (p, i) => (
               <ListRow index={i}>
-                <PersonRow p={p} canFill={canWrite && round.status !== "publishing"} onFill={() => setFill(p)} />
+                <PersonRow p={p} canFill={writable} onFill={() => setFill(p)} listOn={listOn} onAsk={(a) => setRowAsk({ ...a, last: hasMode && a.kind === "uninvite" && (v.invite?.count ?? 0) <= 1 })} />
               </ListRow>
             ),
           })}
         />
       ) : (
-        <Quiet>Everyone has answered.</Quiet>
+        <Quiet>{shownFilter === "none" ? "Everyone has answered." : "Nobody here yet."}</Quiet>
       )}
+      <Sheet open={ask === "invite"} onClose={() => setAsk(null)} title={INVITE_WORDS.open} testID="round-invite-sheet">
+        <View style={{ gap: space[4] }}>
+          <Field area label={INVITE_WORDS.field} hint={INVITE_WORDS.hint} value={emails} onChangeText={setEmails} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" testID="round-invite-emails" />
+          {v.invite?.mode === "everyone" && round.open ? (
+            <T v="small" tone="muted" testID="round-invite-back-to-list">
+              {INVITE_WORDS.backToList}
+            </T>
+          ) : null}
+          <Button label={INVITE_WORDS.add} busy={busy} disabled={!emails.trim()} needsServer onPress={addEmails} testID="round-invite-go" />
+        </View>
+      </Sheet>
+      <Sheet open={ask === "clear"} onClose={() => setAsk(null)} title={INVITE_WORDS.clearTitle} testID="round-clear-sheet">
+        <View style={{ gap: space[4] }}>
+          <T tone="muted" testID="round-clear-line">
+            {hasMode ? INVITE_WORDS.nobodyLine : INVITE_WORDS.clearLine}
+          </T>
+          <Button kind="quiet" label={INVITE_WORDS.clear} busy={busy} needsServer onPress={() => void patch({ action: "clearInvites" }, "The list is cleared")} testID="round-clear-go" />
+        </View>
+      </Sheet>
+      <Sheet open={ask === "all"} onClose={() => setAsk(null)} title={INVITE_WORDS.allTitle} testID="round-all-sheet">
+        <View style={{ gap: space[4] }}>
+          <T tone="muted" testID="round-all-line">
+            {INVITE_WORDS.allLine}
+          </T>
+          <Button label={INVITE_WORDS.all} busy={busy} needsServer onPress={() => void patch({ action: "inviteAll" }, "Every student can answer now")} testID="round-all-go" />
+        </View>
+      </Sheet>
+      <Sheet open={!!rowAsk} onClose={() => setRowAsk(null)} title={rowAsk ? (rowAsk.kind === "uninvite" ? INVITE_WORDS.removeTitle(rowAsk.p.name ?? "this student") : INVITE_WORDS.unlockTitle(rowAsk.p.name ?? "this student")) : ""} testID="round-row-sheet">
+        <View style={{ gap: space[4] }}>
+          <T tone="muted" testID="round-row-line">
+            {rowAsk?.kind === "uninvite" ? (rowAsk.last ? `${INVITE_WORDS.removeLine} ${INVITE_WORDS.nobodyLine}` : INVITE_WORDS.removeLine) : INVITE_WORDS.unlockLine}
+          </T>
+          <Button kind={rowAsk?.kind === "uninvite" ? "quiet" : "primary"} label={rowAsk?.kind === "uninvite" ? INVITE_WORDS.remove : INVITE_WORDS.unlock} busy={busy} needsServer onPress={rowGo} testID="round-row-go" />
+        </View>
+      </Sheet>
       <FillSheet key={fill?.userId ?? "none"} person={fill} v={v} onClose={() => setFill(null)} />
       <Sheet open={ask === "close" || ask === "cancel"} onClose={() => setAsk(null)} title={ask === "cancel" ? "Cancel this round?" : "Close preferences now?"} testID="round-ask">
         <View style={{ gap: space[4] }}>
@@ -492,7 +634,7 @@ export function publishedRound(v: Pick<W.ClinicRoundAdmin, "round" | "history">)
   return h ? { id: h.id, status: "published", closesAt: "", startDate: h.startDate, endDate: h.endDate, maxUnavailable: 0, leadIds: [], edits: 0, madeAt: null, publishedAt: h.publishedAt, open: false } : null;
 }
 
-function Body({ v }: { v: W.ClinicRoundAdmin }) {
+function Body({ v, last, setLast }: { v: W.ClinicRoundAdmin; last: LastInvite; setLast: SetLastInvite }) {
   const role = useAdminRole();
   const canWrite = v.canWrite && role.canWrite;
   const r = v.round;
@@ -513,7 +655,7 @@ function Body({ v }: { v: W.ClinicRoundAdmin }) {
       <ScrollTabs<Tab> tabs={TABS} value={tab} onChange={setTab} />
       <TabSwap tabs={TABS} value={tab} gap={space[4]}>
         {tab === "prefs" ? (
-          <PrefsTab v={v} canWrite={canWrite} />
+          <PrefsTab v={v} canWrite={canWrite} last={last} setLast={setLast} />
         ) : tab === "leads" ? (
           <LeadsTab key={r?.id ?? "none"} v={v} canWrite={canWrite} />
         ) : tab === "make" ? (
@@ -547,6 +689,7 @@ function Body({ v }: { v: W.ClinicRoundAdmin }) {
 export function AdminRoundScreen() {
   const q = useRoundAdmin();
   const { refresh, refreshing } = useRefreshAdmin();
+  const [last, setLast] = React.useState<LastInvite>(null);
   return (
     <Screen listSlot testID="admin-round" title="OPD schedule" onRefresh={refresh} refreshing={refreshing}>
       <ClinicLoaded admin q={q} what="the OPD schedule" skeleton={<RowsSkeleton rows={6} />}>
@@ -556,7 +699,7 @@ export function AdminRoundScreen() {
               <T v="small">{NOT_READY_LINE}</T>
             </Notice>
           ) : (
-            <Body key={v.round?.id ?? "none"} v={v} />
+            <Body key={v.round?.id ?? "none"} v={v} last={last} setLast={setLast} />
           )
         }
       </ClinicLoaded>

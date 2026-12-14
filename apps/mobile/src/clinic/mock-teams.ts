@@ -55,6 +55,8 @@ export type TeamsCtx = {
   /** The cohort the admin is looking at, and its students. */
   cohortId: string;
   people: Person[];
+  /** Students of the other cohorts (the OPD invite list tells "not in this cohort" apart). */
+  others?: Person[];
   /** The signed-in student. */
   me: string;
   today: string;

@@ -5,7 +5,7 @@ import { View } from "react-native";
 
 import type * as W from "@/api/contract";
 import { ApiFailure, messageOf } from "@/api/errors";
-import { Button, pebbleShape, Stone, T, toast, useDoneFlash } from "@/ds";
+import { Button, pebbleShape, Sheet, Stone, T, toast, useDoneFlash } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Press, Swap } from "@/motion";
 import { space, useTheme } from "@/theme";
@@ -19,6 +19,10 @@ import { WEEKDAY_LONG, WEEKDAY_SHORT } from "../teams";
  * closed (before the schedule is published). Open and not filled: the form.
  * Filled: one summary line with Change. Closed: the summary, read only, or
  * the line for a student who did not answer. Nothing shows without a round.
+ *
+ * Save once (when the server sends `locked`): Save asks first, and after the
+ * one save the answer is read only until the admin lets them change it. A
+ * student not on the round's invite list (`invited: false`) sees nothing here.
  */
 
 type Draft = { timePref: W.ClinicTimePref | null; weekdays: number[]; unavailable: string[] };
@@ -115,10 +119,15 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
   const [atLimit, setAtLimit] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [closedNow, setClosedNow] = React.useState(false);
+  const [lockedNow, setLockedNow] = React.useState(false);
+  const [asking, setAsking] = React.useState(false);
   const [saved, flashSaved] = useDoneFlash();
-  if (!data || !r || r.status === "published") return null;
+  if (!data || !r || r.status === "published" || data.invited === false) return null;
   const pref = data.pref;
-  const canEdit = data.canEdit && r.status === "open" && !closedNow;
+  // Only a server that locks answers sends `locked`; an older one keeps the old edit-until-closing flow.
+  const saveOnce = data.locked !== undefined;
+  const locked = (data.locked === true || lockedNow) && !!pref;
+  const canEdit = data.canEdit && r.status === "open" && !closedNow && !locked;
   const showForm = canEdit && (!pref || editing);
   const min = r.minWeekdays;
 
@@ -128,10 +137,20 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
     setAtLimit(false);
     setEditing(true);
   };
-  const save = async () => {
+  /** Checks the form; with save once, asks first. */
+  const trySave = () => {
     if (busy) return;
     if (!draft.timePref) return setLine({ text: "Pick morning, evening or either.", alert: true });
     if (draft.weekdays.length < min) return setLine({ text: PREF_WORDS.tooFew(min), alert: true });
+    if (saveOnce) {
+      setLine(null);
+      setAsking(true);
+      return;
+    }
+    void save();
+  };
+  const save = async () => {
+    if (busy || !draft.timePref) return;
     setBusy(true);
     setLine(null);
     try {
@@ -140,22 +159,35 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
       void qc.invalidateQueries({ queryKey: clinicKeys.all });
       haptic.success();
       flashSaved();
-      toast.show(PREF_WORDS.saved(r.closesAt));
+      toast.show(next.locked ? PREF_WORDS.locked : PREF_WORDS.saved(r.closesAt));
+      setAsking(false);
       setEditing(false);
     } catch (e) {
       haptic.warn();
-      if (e instanceof ApiFailure && e.code === "conflict") {
+      setAsking(false);
+      const msg = messageOf(e);
+      if (e instanceof ApiFailure && e.code === "conflict" && /only the admin/i.test(msg)) {
+        // Saved before (on another phone, or the admin locked it): show the saved answer read only.
+        setLockedNow(true);
+        setEditing(false);
+        void qc.invalidateQueries({ queryKey: roundKeys.mine });
+        setLine({ text: PREF_WORDS.locked, alert: false });
+      } else if (e instanceof ApiFailure && e.code === "conflict") {
         setClosedNow(true);
         setEditing(false);
         void qc.invalidateQueries({ queryKey: roundKeys.mine });
         setLine({ text: PREF_WORDS.closedWhileEditing, alert: false });
-      } else setLine({ text: messageOf(e), alert: true });
+      } else {
+        // Not on the list any more (403): the fresh answer hides the form.
+        if (e instanceof ApiFailure && (e.status === 403 || e.code === "forbidden")) void qc.invalidateQueries({ queryKey: roundKeys.mine });
+        setLine({ text: msg, alert: true });
+      }
     } finally {
       setBusy(false);
     }
   };
 
-  const view = showForm ? "form" : pref ? (canEdit ? "summary" : "closed") : "empty";
+  const view = showForm ? "form" : pref ? (locked && r.status === "open" && !closedNow ? "locked" : canEdit ? "summary" : "closed") : "empty";
   return (
     <Stone pad={space[5]} testID="pref-part">
       <View style={{ gap: space[3] }}>
@@ -206,7 +238,7 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
                   {line.text}
                 </T>
               ) : null}
-              <Button label={busy ? PREF_WORDS.saving : PREF_WORDS.save} busy={busy} done={saved} doneLabel="Saved" needsServer onPress={() => void save()} testID="pref-save" />
+              <Button label={busy ? PREF_WORDS.saving : PREF_WORDS.save} busy={busy} done={saved} doneLabel="Saved" needsServer onPress={trySave} testID="pref-save" />
               {pref ? <Button kind="text" label="Keep my last answer" disabled={busy} onPress={() => setEditing(false)} testID="pref-cancel" /> : null}
             </View>
           ) : view === "summary" && pref ? (
@@ -215,9 +247,18 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
                 {prefSummary(pref)}
               </T>
               <T v="small" tone="muted">
-                {`You can change it until ${closeLine(r.closesAt)}.`}
+                {saveOnce ? PREF_WORDS.onceMore(r.closesAt) : `You can change it until ${closeLine(r.closesAt)}.`}
               </T>
               <Button kind="quiet" full={false} label="Change" onPress={start} testID="pref-change" />
+            </View>
+          ) : view === "locked" && pref ? (
+            <View style={{ gap: space[2] }} testID="pref-locked">
+              <T v="body" testID="pref-summary-line">
+                {prefSummary(pref)}
+              </T>
+              <T v="small" tone="muted" testID="pref-locked-line">
+                {PREF_WORDS.locked}
+              </T>
             </View>
           ) : view === "closed" && pref ? (
             <View style={{ gap: space[2] }} testID="pref-closed">
@@ -235,6 +276,15 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
           )}
         </Swap>
       </View>
+      <Sheet open={asking} onClose={() => !busy && setAsking(false)} title={PREF_WORDS.confirmTitle} testID="pref-confirm">
+        <View style={{ gap: space[3] }}>
+          <T tone="muted" testID="pref-confirm-line">
+            {PREF_WORDS.confirmLine}
+          </T>
+          <Button label={PREF_WORDS.confirmYes} busy={busy} needsServer onPress={() => void save()} testID="pref-confirm-save" />
+          <Button kind="quiet" label={PREF_WORDS.confirmNo} disabled={busy} onPress={() => setAsking(false)} testID="pref-confirm-back" />
+        </View>
+      </Sheet>
     </Stone>
   );
 }
