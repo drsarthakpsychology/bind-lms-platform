@@ -72,7 +72,7 @@ export type LessonV2 = {
   video: { label: string; tone: Tone };
   /** Who can watch it: cohort chips and the Change control. */
   cohorts?: React.ReactNode;
-  /** Assignment switch or a "needs setup" note. */
+  /** The task tag: live or hidden with its kind (a show or hide switch for a Super Admin), or a "needs setup" note. */
   assignment?: React.ReactNode;
   /** Upload, Watch, status, edit, move, delete: the same controls as before. */
   actions: React.ReactNode;
@@ -96,6 +96,8 @@ export function CourseDetailV2({
   people,
   materials,
   materialCount,
+  taskDefault,
+  taskDefaultSummary,
 }: {
   title: React.ReactNode;
   published: boolean;
@@ -110,6 +112,10 @@ export function CourseDetailV2({
   people: React.ReactNode;
   materials: React.ReactNode;
   materialCount: number;
+  /** The "Default task" panel. Left out for a View Admin. */
+  taskDefault?: React.ReactNode;
+  /** One line: what new lectures start with. */
+  taskDefaultSummary?: string;
 }) {
   return (
     <AdminPage
@@ -196,6 +202,11 @@ export function CourseDetailV2({
 
       <div className="flex min-w-0 flex-col">
         <More summary="Students and cohorts">{people}</More>
+        {taskDefault ? (
+          <More summary={taskDefaultSummary ? `Default task for new lectures · ${taskDefaultSummary.replace(/^New lectures start with:? ?/, "").replace(/\.$/, "")}` : "Default task for new lectures"} className="mt-2">
+            {taskDefault}
+          </More>
+        ) : null}
         <More summary={`Course files (${materialCount})`} className="mt-2">
           {materials}
         </More>

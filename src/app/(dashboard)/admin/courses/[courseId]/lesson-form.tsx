@@ -6,7 +6,8 @@ import { CheckCircle2, ChevronDown, CircleAlert, Loader2, Upload, Video as Video
 import { createLessonWithVideo, setLessonStatus, type CreateLessonState } from "./actions";
 import { useVideoUploader } from "./upload-client";
 import { UploadProgress, lectureUploadDeps } from "./video-upload";
-import { SUBMISSION_TYPE_OPTIONS } from "@/lib/media/registry";
+import { BUILT_IN_TASK_DEFAULT, DB_STEP_LINE, setupFromDefault, type TaskDefault, type TaskSetup } from "@/lib/course/task-default";
+import { TaskBlock } from "./task-block";
 import { ALL_COHORTS } from "@/lib/cohorts/rules";
 import { cn } from "@/lib/utils";
 
@@ -14,20 +15,9 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const initialState: CreateLessonState = { error: null, notice: null };
-
-/**
- * Selectable submission types, only types with a working student path are
- * offered (the media registry's test enforces that). Stored comma-separated in
- * assignments.submission_type.
- */
-const SUBMISSION_TYPES = SUBMISSION_TYPE_OPTIONS as unknown as ReadonlyArray<{
-  value: string;
-  label: string;
-}>;
 
 export function LessonForm({
   courseId,
@@ -35,6 +25,7 @@ export function LessonForm({
   defaultWeek = 1,
   cohorts = [],
   initialCohort = null,
+  taskDefault = BUILT_IN_TASK_DEFAULT,
 }: {
   courseId: string;
   nextOrderIndex: number;
@@ -43,6 +34,8 @@ export function LessonForm({
   cohorts?: { id: string; name: string }[];
   /** Pre-picked cohort (the only one, or ?cohort= in the link). */
   initialCohort?: string | null;
+  /** What the "Task for students" block starts from (the course page's Default task). */
+  taskDefault?: TaskDefault;
 }) {
   const boundAction = createLessonWithVideo.bind(null, courseId);
   const [state, formAction, pending] = useActionState(boundAction, initialState);
@@ -57,7 +50,7 @@ export function LessonForm({
   const uploadStatus = upload.phase;
   const videoPath = upload.phase === "done" ? upload.key : null;
   const fileName = upload.phase === "idle" ? null : upload.fileName;
-  const [requiresAssignment, setRequiresAssignment] = useState(false);
+  const [task, setTask] = useState<TaskSetup>(() => setupFromDefault(taskDefault));
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [week, setWeek] = useState<number>(defaultWeek);
@@ -68,14 +61,14 @@ export function LessonForm({
     if (wasPending.current && !pending && !state.error) {
       formRef.current?.reset();
       resetUpload();
-      setRequiresAssignment(false);
+      setTask(setupFromDefault(taskDefault));
       setTitle("");
       setDescription("");
       setWeek(defaultWeek);
       setShareWith(initialCohort ?? "");
     }
     wasPending.current = pending;
-  }, [pending, state.error, defaultWeek, initialCohort, resetUpload]);
+  }, [pending, state.error, defaultWeek, initialCohort, resetUpload, taskDefault]);
 
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -207,57 +200,10 @@ export function LessonForm({
         </div>
       </details>
 
-      <label className="flex h-6 items-center gap-2.5 text-small font-medium text-foreground">
-        {/* The Switch renders a button and doesn't submit a value, so keep a
-            hidden input synced to it: the server action reads
-            `requiresAssignment === "on"`. */}
-        <input type="hidden" name="requiresAssignment" value={requiresAssignment ? "on" : ""} />
-        <Switch
-          checked={requiresAssignment}
-          onCheckedChange={setRequiresAssignment}
-          aria-label="Requires assignment"
-        />
-        Requires assignment
-      </label>
-
-      {requiresAssignment && (
-        <div className="space-y-4 rounded-md border-2 border-border bg-secondary p-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="assignmentPrompt">Assignment instructions</Label>
-            <Textarea
-              id="assignmentPrompt"
-              name="assignmentPrompt"
-              rows={3}
-              placeholder="Summarize the key differences between CBT and DBT in 200 words."
-            />
-          </div>
-          <fieldset>
-            <legend className="text-small font-medium text-foreground">
-              Submission types
-            </legend>
-            <div className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
-              {SUBMISSION_TYPES.map((type) => (
-                <label
-                  key={type.value}
-                  className="flex cursor-pointer items-center gap-1.5 text-small text-foreground"
-                >
-                  <input
-                    type="checkbox"
-                    name="assignmentType"
-                    value={type.value}
-                    defaultChecked={type.value === "text"}
-                    className="size-4 accent-primary"
-                  />
-                  {type.label}
-                </label>
-              ))}
-            </div>
-            <p className="mt-1.5 text-caption text-muted-foreground">
-              Students can submit in any of the selected formats.
-            </p>
-          </fieldset>
-        </div>
-      )}
+      {/* The whole block travels as one JSON field; the server checks it
+          before anything is saved. */}
+      <input type="hidden" name="task" value={JSON.stringify(task)} />
+      <TaskBlock idBase="new-task" value={task} onChange={setTask} goLiveWord="add" />
 
       {state.notice && !pending && (
         <AddedLessonNotice key={state.lessonId ?? state.notice} courseId={courseId} state={state} />
@@ -331,6 +277,9 @@ function AddedLessonNotice({ courseId, state }: { courseId: string; state: Creat
           {state.notice} {visibilityLine(status)}
         </span>
       </p>
+      {state.taskNotice || state.taskNeedsDbStep ? (
+        <p className="text-caption font-semibold">{state.taskNotice ?? DB_STEP_LINE}</p>
+      ) : null}
       {canUnlock ? (
         <Button type="button" size="sm" onClick={unlock} disabled={isPending}>
           {isPending ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
