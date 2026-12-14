@@ -119,7 +119,7 @@
 }
 
 /* ------------------------------------------------------------ sketch marks */
-/* A hand-drawn underline or a few emphasis strokes that draw themselves. */
+/* A few hand-drawn emphasis strokes that draw themselves (Sparks). */
 .sketch {
   pointer-events: none;
   overflow: visible;
@@ -192,10 +192,11 @@
 .idle * {
   transform-box: fill-box;
   transform-origin: center;
-  animation-play-state: paused;
 }
-.idle[data-live] * {
-  animation-play-state: running;
+/* Paused until live. !important because each part's animation shorthand
+   (.bob, .waitSquare ...) would otherwise reset the play state to running. */
+.idle:not([data-live]) * {
+  animation-play-state: paused !important;
 }
 @keyframes idle-bob {
   from {
@@ -257,5 +258,70 @@
   }
   .beat {
     animation: idle-beat 1.2s var(--ds-ease) calc(var(--k, 0) * 160ms) infinite;
+  }
+}
+
+/* ------------------------------------------------------------ wait moment */
+/* WaitMoment (wait-moment.tsx): the lime square slides along the rule as the
+   rule draws, settles at its end, then both fade and the breath begins
+   again. One loop is --ds-breath (2.6s), each step on the calm curve. The
+   resting state, with motion off or before it is live, is the finished
+   drawing: rule drawn, square at the end. */
+.wait {
+  opacity: 1;
+}
+.idle .waitRule {
+  transform-origin: left center;
+}
+@keyframes wait-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wait-slide {
+  0% {
+    translate: -54px 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  60% {
+    translate: 0 0;
+  }
+  86% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+@keyframes wait-draw {
+  0% {
+    scale: 0 1;
+    opacity: 1;
+  }
+  60% {
+    scale: 1 1;
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    scale: 1 1;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wait {
+    animation: wait-in var(--ds-calm) var(--ds-ease-calm) both;
+  }
+  .wait .waitSquare {
+    animation: wait-slide var(--ds-breath) var(--ds-ease-calm) infinite;
+  }
+  .wait .waitRule {
+    animation: wait-draw var(--ds-breath) var(--ds-ease-calm) infinite;
   }
 }

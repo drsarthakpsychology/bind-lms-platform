@@ -4,10 +4,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Burst, DrawnRule, SketchUnderline, Sparks, StampBadge } from "./graphics";
+import { Burst, DrawnRule, Sparks, StampBadge } from "./graphics";
 import { TabGlide } from "./glide";
 import { IdleArt } from "./idle-art";
 import { useLive } from "./live";
+import { WaitMoment } from "./wait-moment";
+import { SlowState } from "@/components/design-system/slow-state";
 import { ScoreDial, StreakMeter } from "@/components/reactions/graphics";
 import { Figure } from "@/components/study/figures/figure";
 import { ProgressRing, TabRow } from "@/components/ds";
@@ -90,8 +92,8 @@ describe("reduced motion", () => {
   it("the tab underline jumps, and idle drawings stand still", () => {
     expect(media(kitCss, "prefers-reduced-motion: reduce")).toMatch(/\.glideBar\s*\{\s*transition:\s*none/);
     // Loops are also paused unless the drawing is on screen in a showing tab.
-    expect(still(kitCss)).toMatch(/\.idle \*\s*\{[^}]*animation-play-state:\s*paused/);
-    expect(kitCss).toMatch(/\.idle\[data-live\] \*\s*\{\s*animation-play-state:\s*running/);
+    // !important: each part's animation shorthand would otherwise reset the play state to running.
+    expect(still(kitCss)).toMatch(/\.idle:not\(\[data-live\]\) \*\s*\{\s*animation-play-state:\s*paused !important/);
   });
 
   it("figures only move when motion is allowed AND the figure is in view; otherwise the finished drawing shows", () => {
@@ -147,7 +149,6 @@ describe("graphics never get in the way", () => {
     render(
       <>
         <DrawnRule />
-        <SketchUnderline />
         <Sparks />
         <IdleArt kind="page" />
         <IdleArt kind="search" />
@@ -267,6 +268,75 @@ describe("useLive", () => {
     act(() => ioCallbacks[0]([{ isIntersecting: true }]));
     act(() => ioCallbacks[0]([{ isIntersecting: false }]));
     expect(el).toHaveAttribute("data-live");
+  });
+});
+
+describe("WaitMoment", () => {
+  it("says its words once, politely; the drawing is decoration", () => {
+    render(<WaitMoment text="Finding your team" />);
+    const status = screen.getByRole("status");
+    expect(status).toHaveAttribute("aria-live", "polite");
+    expect(status).toHaveTextContent("Finding your team");
+    const art = status.querySelector("svg")!;
+    expect(art).toHaveAttribute("aria-hidden", "true");
+    expect(art.getAttribute("class")).toMatch(/idle/);
+  });
+
+  it("is paused until it is on screen in a showing tab", () => {
+    mockIO();
+    render(<WaitMoment text="Opening the file" />);
+    const art = document.querySelector("[data-wait-moment] svg")!;
+    expect(art).not.toHaveAttribute("data-live");
+    act(() => ioCallbacks[0]([{ isIntersecting: true }]));
+    expect(art).toHaveAttribute("data-live");
+    act(() => ioCallbacks[0]([{ isIntersecting: false }]));
+    expect(art).not.toHaveAttribute("data-live");
+  });
+
+  it("with Reduce Motion it stands still, finished: no animation outside the motion-allowed block, the breath only inside it", () => {
+    const allowed = media(kitCss, "prefers-reduced-motion: no-preference");
+    expect(allowed).toMatch(/\.waitSquare\s*\{\s*animation:\s*wait-slide var\(--ds-breath\) var\(--ds-ease-calm\) infinite/);
+    // Its resting state draws the rule and puts the square at the end (no transform outside keyframes).
+    expect(still(kitCss).replace(/@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "")).not.toMatch(/\.wait[^{]*\{[^}]*(translate|scale):/);
+  });
+
+  it("a parent that announces can keep it quiet; SlowState shows it with its words after 3 s", () => {
+    vi.useFakeTimers();
+    try {
+      render(<SlowState />);
+      expect(document.querySelector("[data-wait-moment]")).toBeNull();
+      act(() => vi.advanceTimersByTime(3000));
+      const moment = document.querySelector("[data-wait-moment]")!;
+      expect(moment).not.toHaveAttribute("role");
+      expect(moment).toHaveTextContent("Still loading: this is slower than usual");
+      expect(screen.getAllByRole("status")).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("the round 12 tokens", () => {
+  it("exist with their values, and the list stagger and the spring use them instead of literals", () => {
+    for (const [name, value] of [
+      ["ds-stagger-list", "25ms"],
+      ["ds-skel-wait", "140ms"],
+      ["ds-skel-in", "320ms"],
+      ["ds-calm", "900ms"],
+      ["ds-breath", "2600ms"],
+      ["ds-ease-calm", "cubic-bezier(0.45, 0, 0.25, 1)"],
+    ]) expect(globalCss).toContain(`--${name}: ${value};`);
+    expect(globalCss).not.toMatch(/\[data-ds-list\] > li:nth-child\(\d\) \{ animation-delay: \d+ms/);
+    // The spring curve is written once, as the token.
+    expect(globalCss.match(/linear\(0, 0\.094/g)).toHaveLength(1);
+    // The plain fallback stays in front of the spring for the done band.
+    expect(globalCss).toMatch(/animation: 420ms ease-out both ds-land;\s*animation: 420ms var\(--ds-ease-spring\) both ds-land;/);
+  });
+
+  it("the pending ring waits before it shows and stands still with Reduce Motion", () => {
+    const reduce = media(globalCss, "prefers-reduced-motion: reduce");
+    expect(reduce).toMatch(/\.ds-pending-ring\s*\{\s*animation:\s*none;\s*opacity:\s*1/);
+    expect(media(globalCss, "prefers-reduced-motion: no-preference")).toMatch(/\.ds-pending-ring[\s\S]*infinite ds-turn/);
   });
 });
 

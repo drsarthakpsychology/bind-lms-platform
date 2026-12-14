@@ -1,4 +1,5 @@
 import * as React from "react";
+import { ChevronLeft } from "lucide-react";
 import { SlowState } from "@/components/design-system/slow-state";
 import { cn } from "@/lib/utils";
 import s from "./loading.module.css";
@@ -8,8 +9,15 @@ import s from "./loading.module.css";
  * shape of the screen being opened, so nothing jumps when it lands: the same
  * width, title, rows and reading column. Shapes are soft fills with no
  * borders. The one brand moment is the lime stroke under the title, drawn
- * once. Nothing loops; after a few seconds a quiet line says it is slow, and
- * later offers Try again (SlowState).
+ * once and slowly. Nothing loops; after a few seconds a quiet line and the
+ * small wait drawing say it is slow, and later offer Try again (SlowState).
+ *
+ * The fixed kit for every area (round 12): ListLoading, FormLoading,
+ * ArticleLoading, ProfileLoading, StatsLoading, TableLoading, BoardLoading,
+ * PanelBones, plus the pieces Bone, Rows, Lines, Title, BackRow and Frame to
+ * build a shape that none of those fit. Give a shape the real title when the
+ * address tells you it, and `still` when it is the second moment of a load
+ * (a Suspense fallback inside a page whose skeleton is already on screen).
  */
 
 /** One grey shape. Width and height are Tailwind classes or inline sizes. */
@@ -18,7 +26,7 @@ export function Bone({ className, style, round = false }: { className?: string; 
 }
 
 /** The page title: real words when the screen's title is known, a bar when not. Always with the lime stroke. */
-function Title({ text, lines = 1, className }: { text?: string; lines?: 1 | 2; className?: string }) {
+export function Title({ text, lines = 1, className }: { text?: string; lines?: 1 | 2; className?: string }) {
   return (
     <div className={cn("flex min-w-0 flex-col", className)}>
       {text ? (
@@ -39,7 +47,7 @@ function Title({ text, lines = 1, className }: { text?: string; lines?: 1 | 2; c
 const WIDTHS = [72, 54, 80, 46, 64, 58, 76, 50];
 
 /** Rows with hairlines between them (the shape of RowList). */
-function Rows({ n = 5, lead = false, sub = false, columns = false, className }: { n?: number; lead?: boolean; sub?: boolean; columns?: boolean; className?: string }) {
+export function Rows({ n = 5, lead = false, sub = false, columns = false, className }: { n?: number; lead?: boolean; sub?: boolean; columns?: boolean; className?: string }) {
   return (
     <ul aria-hidden className={cn("min-w-0 border-t border-[var(--ds-hairline)]", columns && "md:grid md:grid-cols-2 md:gap-x-12 md:border-t-0", className)}>
       {Array.from({ length: n }).map((_, i) => (
@@ -57,7 +65,7 @@ function Rows({ n = 5, lead = false, sub = false, columns = false, className }: 
 }
 
 /** Lines of reading text (17/28 on phones, 18/30 from 768px). */
-function Lines({ n = 6, className }: { n?: number; className?: string }) {
+export function Lines({ n = 6, className }: { n?: number; className?: string }) {
   return (
     <div aria-hidden className={cn("flex flex-col gap-[0.8rem] md:gap-[0.85rem]", className)}>
       {Array.from({ length: n }).map((_, i) => (
@@ -86,10 +94,45 @@ function Next({ wide = false }: { wide?: boolean }) {
   );
 }
 
-/** The frame every loading screen shares: aria-busy, the slow line, page width. */
-function Frame({ width = "default", className, children }: { width?: "reading" | "default" | "wide"; className?: string; children: React.ReactNode }) {
+/** The way back above a title (BackLink): 44px tall, a chevron and the place's name (real words when known). */
+export function BackRow({ text }: { text?: string }) {
   return (
-    <div aria-busy="true" className={cn("mx-auto flex w-full min-w-0 flex-col gap-[var(--ds-section)] px-1 sm:px-0", width === "reading" ? "max-w-[44rem]" : width === "wide" ? "max-w-7xl" : "max-w-5xl", className)}>
+    <div aria-hidden data-back-bone className="-ml-2 flex min-h-11 w-fit max-w-full min-w-0 items-center gap-1 px-2">
+      {text ? (
+        <>
+          <ChevronLeft className="size-4 shrink-0 text-muted-foreground" />
+          <span className="type-small font-semibold text-muted-foreground [overflow-wrap:anywhere]">{text}</span>
+        </>
+      ) : (
+        <>
+          <Bone round className="size-4 shrink-0" />
+          <Bone className="h-3.5 w-20" />
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The top of a screen: the way back (when the page has one), then the title with its stroke. */
+function Head({ title, back, lines }: { title?: string; back?: boolean | string; lines?: 1 | 2 }) {
+  if (!back) return <Title text={title} lines={lines} />;
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <BackRow text={typeof back === "string" ? back : undefined} />
+      <Title text={title} lines={lines} />
+    </div>
+  );
+}
+
+export type LoadingWidth = "reading" | "default" | "wide";
+
+/**
+ * The frame every loading screen shares: aria-busy, the slow line, page width.
+ * `still` draws the shapes at once with no fade (the second moment of a load).
+ */
+export function Frame({ width = "default", still = false, className, children }: { width?: LoadingWidth; still?: boolean; className?: string; children: React.ReactNode }) {
+  return (
+    <div aria-busy="true" data-loading-shape className={cn("mx-auto flex w-full min-w-0 flex-col gap-[var(--ds-section)] px-1 sm:px-0", width === "reading" ? "max-w-[44rem]" : width === "wide" ? "max-w-7xl" : "max-w-5xl", still && s.still, className)}>
       <SlowState className="rounded-none border-0 bg-transparent px-0 py-0" />
       {children}
     </div>
@@ -427,5 +470,207 @@ export function CourseLoading() {
         </div>
       </div>
     </Frame>
+  );
+}
+
+/* ------------------------------------------------------- round 12 kit */
+
+/**
+ * A list screen (Leave history, Notifications, Doubts, Saved, most of Me and
+ * Clinic): the way back, the title, then rows with hairlines. Same width, row
+ * height and first rows as a PageFrame with a RowList.
+ */
+export function ListLoading({
+  title,
+  back,
+  rows = 6,
+  sub = false,
+  lead = false,
+  width = "default",
+  still = false,
+}: {
+  title?: string;
+  /** A Back row above the title; a string is the place's real name. */
+  back?: boolean | string;
+  rows?: number;
+  /** A quiet second line in each row (Row's meta). */
+  sub?: boolean;
+  /** A small mark at the start of each row (an icon or a number). */
+  lead?: boolean;
+  width?: LoadingWidth;
+  still?: boolean;
+}) {
+  return (
+    <Frame width={width} still={still}>
+      <Head title={title} back={back} />
+      <Rows n={rows} sub={sub} lead={lead} />
+    </Frame>
+  );
+}
+
+/** A form (leave request, settings, profile edit): labels over 48px fields, then the one lime button. */
+export function FormLoading({ title, back, fields = 4, width = "reading", still = false }: { title?: string; back?: boolean | string; fields?: number; width?: LoadingWidth; still?: boolean }) {
+  return (
+    <Frame width={width} still={still}>
+      <Head title={title} back={back} />
+      <div aria-hidden className="flex min-w-0 flex-col gap-5">
+        {Array.from({ length: fields }).map((_, i) => (
+          <div key={i} className="flex min-w-0 flex-col gap-2">
+            <Bone className="h-4" style={{ width: `${[6, 8, 5, 7][i % 4]}rem` }} />
+            <Bone className="h-12 w-full rounded-[var(--ds-radius)]" />
+          </div>
+        ))}
+      </div>
+      <Bone className="h-[3.25rem] w-full rounded-[var(--ds-radius)] md:w-72" />
+    </Frame>
+  );
+}
+
+/** One piece to read (a notification, a doubt, a reference article): the way back, the title, a quiet line, then text. */
+export function ArticleLoading({ title, back, still = false }: { title?: string; back?: boolean | string; still?: boolean }) {
+  return (
+    <Frame width="reading" still={still}>
+      <div className="flex min-w-0 flex-col gap-2">
+        <Head title={title} back={back} lines={2} />
+        <Bone className={cn("h-4 w-[min(14rem,60%)]", s.soft)} />
+      </div>
+      <div className="flex min-w-0 flex-col gap-8">
+        <Lines n={5} />
+        <Heading w="10rem" />
+        <Lines n={6} />
+      </div>
+    </Frame>
+  );
+}
+
+/** Me: the round letter with the name and email on the soft band, then the groups and the side column (from a 48rem container). */
+export function ProfileLoading({ still = false }: { still?: boolean }) {
+  return (
+    <Frame still={still}>
+      <div aria-hidden className="flex min-w-0 items-center gap-4">
+        <Bone round className="size-14 shrink-0" />
+        <span className="flex min-w-0 flex-1 flex-col gap-2">
+          <Bone className="h-7 w-[min(14rem,70%)]" />
+          <Bone className={cn("h-4 w-[min(16rem,80%)]", s.soft)} />
+          <Bone className={cn("h-3 w-24", s.soft)} />
+        </span>
+      </div>
+      <div className="@container min-w-0">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-section)] @3xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] @3xl:gap-x-12">
+          <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
+            {[4, 3].map((n, k) => (
+              <div key={k} className="flex min-w-0 flex-col gap-3">
+                <Heading w={k ? "6rem" : "8rem"} />
+                <Rows n={n} lead />
+              </div>
+            ))}
+          </div>
+          <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
+            {[1, 2, 2].map((n, k) => (
+              <div key={k} className="flex min-w-0 flex-col gap-3">
+                <Heading w={["7rem", "5rem", "6rem"][k]} />
+                <Rows n={n} lead />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/** Numbers first (Progress, Passport, a mock test result): the title, a quiet row of big numbers, then rows. */
+export function StatsLoading({ title, back, numbers = 3, rows = 4, still = false }: { title?: string; back?: boolean | string; numbers?: number; rows?: number; still?: boolean }) {
+  return (
+    <Frame still={still}>
+      <Head title={title} back={back} />
+      <div aria-hidden className="flex min-w-0 flex-wrap gap-x-10 gap-y-5">
+        {Array.from({ length: numbers }).map((_, i) => (
+          <span key={i} className="flex min-w-0 flex-col gap-2">
+            <Bone className="h-9 md:h-10" style={{ width: `${[4.5, 3.5, 5][i % 3]}rem` }} />
+            <Bone className={cn("h-3", s.soft)} style={{ width: `${[5, 6, 4][i % 3]}rem` }} />
+          </span>
+        ))}
+      </div>
+      {rows ? (
+        <div className="flex min-w-0 flex-col gap-3">
+          <Heading w="7rem" />
+          <Rows n={rows} sub />
+        </div>
+      ) : null}
+    </Frame>
+  );
+}
+
+/** A table (admin lists): the title, a row of filter chips, the header, then rows. Phones keep the first two columns. */
+export function TableLoading({ title, columns = 4, rows = 8, filters = 0, still = false }: { title?: string; columns?: number; rows?: number; filters?: number; still?: boolean }) {
+  const cols = Math.max(2, Math.min(8, columns));
+  const cell = (c: number) => cn(c >= 2 && "hidden md:block");
+  const grid = { ["--table-cols" as string]: `minmax(0,2fr) repeat(${cols - 1},minmax(0,1fr))` } as React.CSSProperties;
+  const gridClass = "grid min-w-0 grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-center gap-4 md:grid-cols-[var(--table-cols)]";
+  return (
+    <Frame width="wide" still={still}>
+      <Title text={title} />
+      {filters ? (
+        <div aria-hidden className="flex min-w-0 flex-wrap gap-2">
+          {Array.from({ length: filters }).map((_, i) => (
+            <Bone key={i} round className="h-9" style={{ width: `${[5, 6.5, 4.5, 6][i % 4]}rem` }} />
+          ))}
+        </div>
+      ) : null}
+      <div aria-hidden className="min-w-0">
+        <div className={cn(gridClass, "h-10 border-b border-[var(--ds-hairline)]")} style={grid}>
+          {Array.from({ length: cols }).map((_, c) => (
+            <Bone key={c} className={cn("h-3", s.soft, cell(c))} style={{ width: `${c ? 50 : 30}%` }} />
+          ))}
+        </div>
+        {Array.from({ length: rows }).map((_, r) => (
+          <div key={r} className={cn(gridClass, "min-h-14 border-b border-[var(--ds-hairline)] py-3")} style={grid}>
+            {Array.from({ length: cols }).map((_, c) => (
+              <Bone key={c} className={cn("h-4", cell(c))} style={{ width: `${c ? WIDTHS[(r + c) % WIDTHS.length] : WIDTHS[r % WIDTHS.length]}%` }} />
+            ))}
+          </div>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+/** A board (columns of cards side by side: an admin pipeline). One column under another on phones. */
+export function BoardLoading({ title, columns = 3, still = false }: { title?: string; columns?: number; still?: boolean }) {
+  const cols = Math.max(1, Math.min(6, columns));
+  return (
+    <Frame width="wide" still={still}>
+      <Title text={title} />
+      <div aria-hidden className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[repeat(var(--cols),minmax(0,1fr))] md:gap-4" style={{ ["--cols" as string]: cols } as React.CSSProperties}>
+        {Array.from({ length: cols }).map((_, c) => (
+          <div key={c} className="flex min-w-0 flex-col gap-3">
+            <span className="flex items-center justify-between gap-3">
+              <Heading w={`${[6, 7, 5, 8][c % 4]}rem`} />
+              <Bone className="h-4 w-6" />
+            </span>
+            {Array.from({ length: c === 0 ? 3 : 2 }).map((_, i) => (
+              <div key={i} className="flex min-h-20 min-w-0 flex-col justify-center gap-2 rounded-[var(--ds-radius)] bg-[var(--ds-tint)] p-4">
+                <Bone className="h-4" style={{ width: `${WIDTHS[(c + i) % WIDTHS.length]}%` }} />
+                <Bone className={cn("h-3", s.soft)} style={{ width: `${WIDTHS[(c + i + 3) % WIDTHS.length] - 16}%` }} />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+/**
+ * A wait inside a page (a panel fetching, a list of doses, a side column):
+ * text lines or rows in the panel's own shape, never the word "Loading".
+ * Rows win when both are given. Screen readers hear "Loading" once.
+ */
+export function PanelBones({ lines = 3, rows, label = "Loading", still = false, className }: { lines?: number; rows?: number; label?: string; still?: boolean; className?: string }) {
+  return (
+    <div role="status" aria-label={label} aria-busy="true" data-panel-bones className={cn("min-w-0", still && s.still, className)}>
+      {rows ? <Rows n={rows} /> : <Lines n={lines} />}
+    </div>
   );
 }

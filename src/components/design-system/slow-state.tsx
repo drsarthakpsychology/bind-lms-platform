@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { Clock, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { WaitMoment } from "@/components/motion/wait-moment";
 import { cn } from "@/lib/utils";
 
 export const SLOW_AFTER_MS = 3000;
@@ -10,8 +11,9 @@ export const STUCK_AFTER_MS = 15000;
 
 /**
  * Honest waiting (DI §C-10, §F "Waiting"): nothing for the first ~3 s, then
- * words instead of a silent skeleton; after ~15 s, a way out (Try again).
- * Timers start in an effect and set state only from their callbacks.
+ * words instead of a silent skeleton, with the small wait drawing (WaitMoment,
+ * one slow breath, still with Reduce Motion); after ~15 s, a way out (Try
+ * again). Timers start in an effect and set state only from their callbacks.
  */
 export function SlowState({
   after = SLOW_AFTER_MS,
@@ -41,8 +43,7 @@ export function SlowState({
         <span>Loading</span>
       ) : (
         <>
-          <Clock className="size-4 shrink-0 text-link" aria-hidden />
-          <span className="text-small font-medium">{message}</span>
+          <WaitMoment inline announce={false} size={48} text={message} />
           {stage === "stuck" ? (
             <Button type="button" variant="outline" size="sm" className="pointer-coarse:min-h-11" onClick={() => window.location.reload()}>
               <RotateCcw aria-hidden /> Try again

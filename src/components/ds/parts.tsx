@@ -87,12 +87,54 @@ export function StatItem({ value, label, sub }: { value: React.ReactNode; label:
 /* Progress line                                                       */
 /* ------------------------------------------------------------------ */
 
-/** A thin progress line: lime on a hairline track, fills in 600ms. */
-export function ProgressLine({ pct, label, className }: { pct: number; label: string; className?: string }) {
+const LINE_SIZE = { sm: "h-1.5", md: "h-3", lg: "h-4" } as const;
+const LINE_TONE = { lime: "bg-primary", brand: "bg-brand" } as const;
+
+/**
+ * A progress line: lime on a hairline track, fills in 600ms (scaleX, never
+ * width, so it stays smooth on a weak phone). One look and one speed for
+ * every bar in the app.
+ *
+ *   size    sm (the thin line, default), md, lg (a game's or the lab's bar)
+ *   tone    lime (default) or brand blue (a timer, reading progress)
+ *   framed  the old design's 2px ink outline on a card fill
+ *   kind    progressbar (default) or meter (money spent, time used)
+ *   label   leave it out when words beside the bar already say the number: the bar is then hidden from screen readers
+ *   fillIn  fill from empty when it first paints (default); off for a countdown that starts full
+ */
+export function ProgressLine({
+  pct,
+  label,
+  size = "sm",
+  tone = "lime",
+  framed = false,
+  kind = "progressbar",
+  max = 100,
+  value,
+  valueText,
+  fillIn = true,
+  className,
+}: {
+  pct: number;
+  label?: string;
+  size?: keyof typeof LINE_SIZE;
+  tone?: keyof typeof LINE_TONE;
+  framed?: boolean;
+  kind?: "progressbar" | "meter";
+  /** For a meter: the real scale and value read out (pct still draws the bar). */
+  max?: number;
+  value?: number;
+  valueText?: string;
+  fillIn?: boolean;
+  className?: string;
+}) {
   const v = Math.max(0, Math.min(100, Math.round(pct)));
+  const a11y = label
+    ? { role: kind, "aria-label": label, "aria-valuenow": value ?? v, "aria-valuemin": 0, "aria-valuemax": value === undefined ? 100 : max, "aria-valuetext": valueText }
+    : { "aria-hidden": true as const };
   return (
-    <div role="progressbar" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} className={cn("h-1.5 w-full overflow-hidden rounded-full bg-[var(--ds-hairline)]", className)}>
-      <div className="ds-fill h-full origin-left rounded-full bg-primary transition-transform duration-[var(--ds-fill)] ease-[var(--ds-ease-out)] motion-reduce:transition-none" style={{ transform: `scaleX(${v / 100})` }} />
+    <div {...a11y} data-progress-line className={cn("w-full overflow-hidden rounded-full", LINE_SIZE[size], framed ? "border-2 border-foreground bg-card" : "bg-[var(--ds-hairline)]", className)}>
+      <div className={cn(fillIn && "ds-fill", "h-full origin-left rounded-full transition-transform duration-[var(--ds-fill)] ease-[var(--ds-ease-out)] motion-reduce:transition-none", LINE_TONE[tone])} style={{ transform: `scaleX(${v / 100})` }} />
     </div>
   );
 }
