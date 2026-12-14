@@ -20,7 +20,7 @@ import { AssignmentPart, modesOf, sentLink, wordLine } from "@/lecture/assignmen
 import { setClipboardForTest } from "@/lecture/handin-ui";
 import { actionWord, dueText, indiaWhen, marksText, mayChange, rowState, statusPill, TaskCard, taskKind, taskState } from "@/lecture/task-card";
 import { AssignmentScreen } from "@/screens/learn/assignment";
-import { AssignmentsBody, groupRows, openCount } from "@/screens/learn/assignments";
+import { AssignmentsBody, groupRows, listWords, openCount } from "@/screens/learn/assignments";
 import { LectureScreen } from "@/screens/lecture/lecture";
 import { render } from "./utils";
 
@@ -368,6 +368,61 @@ describe("sending", () => {
   });
 });
 
+/* ------------------------------------------ server replies are read safely */
+
+describe("replies from the server are read like every answer", () => {
+  const LINK = "https://www.linkedin.com/feed/update/urn:li:activity:7273727372737273727";
+
+  it("an http link, an unknown state and no files list: made safe, no crash", async () => {
+    await openTask("l7");
+    // The reload after the send waits, so what is on screen is the reply as the app read it.
+    mock.setDelay(20_000);
+    jest.spyOn(api, "post").mockResolvedValueOnce({ submission: { id: "s9", status: "pending_review", state: "teleported", linkUrl: "http://evil.example/x", text: "http://evil.example/x", editable: true } });
+    await fireEvent.changeText(screen.getByTestId("task-link-field"), LINK);
+    await thumb();
+    await fireEvent.press(screen.getByTestId("task-send"));
+    await waitFor(() => expect(screen.getByTestId("task-status")).toBeTruthy());
+    expect(screen.getByTestId("task-pill")).toHaveProp("accessibilityLabel", "Status: Sent");
+    // Never a tappable link: the http address stays plain text the student can read.
+    expect(screen.queryByTestId("task-link")).toBeNull();
+    expect(screen.getByTestId("task-sent-text").props.accessibilityRole).toBeUndefined();
+  });
+
+  it("a reply that is not a hand-in keeps the guess until the reload", async () => {
+    await openTask("l7");
+    mock.setDelay(20_000);
+    jest.spyOn(api, "post").mockResolvedValueOnce({});
+    await fireEvent.changeText(screen.getByTestId("task-link-field"), LINK);
+    await thumb();
+    await fireEvent.press(screen.getByTestId("task-send"));
+    await waitFor(() => expect(screen.getByTestId("task-link")).toBeTruthy());
+    expect(screen.getByTestId("task-pill")).toHaveProp("accessibilityLabel", "Status: Sent");
+  });
+
+  it("a quiz review sent while an attempt is left is not kept or shown", async () => {
+    await openTask("l4");
+    mock.setDelay(20_000);
+    const why = "Sent too early.";
+    jest.spyOn(api, "post").mockResolvedValueOnce({
+      submission: { id: "s4", status: "approved", state: "accepted", editable: false, files: [], score: 2, resends: 0, quiz: { right: 1, total: 3, picks: [0, 0, 0], review: [{ id: "q1", picked: 0, answer: 0, correct: true, why }] } },
+      result: { right: 1, total: 3, marks: 2 },
+    });
+    for (const id of ["task-quiz-0-0", "task-quiz-1-0", "task-quiz-2-0"]) await fireEvent.press(screen.getByTestId(id));
+    await thumb();
+    await fireEvent.press(screen.getByTestId("task-send"));
+    await waitFor(() => expect(screen.getByTestId("task-quiz-score")).toHaveTextContent("1 of 3 right"));
+    expect(screen.queryByTestId("task-quiz-review")).toBeNull();
+    expect(screen.queryByText(why)).toBeNull();
+  });
+
+  it("the review stays hidden while the app's own rule counts an attempt left, whatever the server sent", async () => {
+    const a = taskFixture("quiz", "accepted", { resubmit: "once", submission: taskSubmission("accepted", { resends: 0, quiz: { right: 3, total: 3, picks: [0, 1, 1], review: [{ id: "q1", picked: 0, answer: 0, correct: true, why: "Shown too early" }] } }) });
+    await render(<AssignmentPart lecture={lectureWith(a)} />);
+    expect(screen.queryByTestId("task-quiz-review")).toBeNull();
+    expect(screen.queryByText("Shown too early")).toBeNull();
+  });
+});
+
 /* -------------------------------------------------------- lecture and list */
 
 describe("the lecture and the tasks list", () => {
@@ -405,5 +460,16 @@ describe("the lecture and the tasks list", () => {
     expect(screen.getByText("Sent late")).toBeTruthy();
     expect(screen.getByText("8 of 10")).toBeTruthy();
     expect(screen.getByText("Not accepted")).toBeTruthy();
+  });
+  it("an older server (no kinds): the list keeps its older words", async () => {
+    const items = [row({ id: "o", title: "To send" }), row({ id: "w", title: "Waiting", status: "submitted" }), row({ id: "m", title: "Marked one", status: "graded", score: 90 }), row({ id: "z", title: "No score", status: "graded" })];
+    await render(<AssignmentsBody items={items} now={NOW} />);
+    for (const w of ["To hand in", "Waiting for a mark", "Handed in", "90 of 100"]) expect(screen.getByText(w)).toBeTruthy();
+    expect(screen.getAllByText("Marked").length).toBe(2);
+    expect(screen.queryByText("To do")).toBeNull();
+    expect(screen.queryByText("Checked")).toBeNull();
+    expect(listWords(false)).toMatchObject({ allDone: "All handed in" });
+    expect(listWords(false).lead(2)).toBe("2 to hand in");
+    expect(listWords(true).lead(2)).toBe("2 to do");
   });
 });

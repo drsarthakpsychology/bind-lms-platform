@@ -4,6 +4,7 @@ import * as React from "react";
 import { AccessibilityInfo, View } from "react-native";
 
 import type { Assignment, LectureDetail, Submission, SubmitQuizResult, SubmitResult, TaskPart as TaskPartName, UnsubmitResult } from "@/api/contract";
+import { submissionView } from "@/api/adapt-core";
 import { ApiFailure, messageOf, reasonOf } from "@/api/errors";
 import { keys } from "@/api/queries";
 import { api } from "@/auth";
@@ -116,9 +117,9 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
     void qc.invalidateQueries({ queryKey: keys.lecture(lecture.id) });
     void qc.invalidateQueries({ queryKey: ["assignments"] });
   };
-  const handedIn = (s: Submission) => {
+  const handedIn = (s: Submission | null) => {
     toast.show("Handed in");
-    qc.setQueryData<LectureDetail>(keys.lecture(lecture.id), (old) => (old && old.assignment ? { ...old, assignment: { ...old.assignment, submission: s } } : old));
+    if (s) qc.setQueryData<LectureDetail>(keys.lecture(lecture.id), (old) => (old && old.assignment ? { ...old, assignment: { ...old.assignment, submission: s } } : old));
     refresh();
   };
   const takeBack = async () => {
@@ -408,10 +409,14 @@ export function TaskStatus({ a, now, onChange, changeLabel }: { a: Assignment; n
   );
 }
 
-/** The quiz after sending: each question with the right answer and why, only once the server sends them. */
-function QuizReview({ a }: { a: Assignment }) {
+/**
+ * The quiz after sending: each question with the right answer and why. Only
+ * when the server sent them and this phone's own rule also says no attempt is
+ * left (answer protection holds even if a server sends a review too early).
+ */
+function QuizReview({ a, now }: { a: Assignment; now: number }) {
   const review = a.submission?.quiz?.review;
-  if (!review || !a.quiz?.length) return null;
+  if (!review || !a.quiz?.length || mayChange(a, now)) return null;
   return (
     <View style={{ gap: space[5] }} testID="task-quiz-review">
       {a.quiz.map((q, i) => {
@@ -490,8 +495,21 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
       ...patch,
     };
   };
-  const done = (s: Submission, words = "Sent") => {
-    setSubmission(s);
+  /**
+   * The server's reply, read safely like every other answer (submissionView:
+   * https-only links, known states, lists always present). A quiz review sent
+   * while this phone still counts an attempt left is not kept. Null when the
+   * reply is not a hand-in: the guess stays and the reload brings the truth.
+   */
+  const fromServer = (raw: unknown): Submission | null => {
+    const s = submissionView(raw);
+    if (!s) return null;
+    if (a.kind === "quiz" && s.quiz?.review && mayChange({ ...a, submission: s }, Date.now())) return { ...s, quiz: { ...s.quiz, review: null } };
+    return s;
+  };
+  const done = (raw: unknown, guess: Submission | null = null, words = "Sent") => {
+    const s = fromServer(raw) ?? guess;
+    if (s) setSubmission(s);
     setEditing(false);
     setTried(false);
     haptic.success();
@@ -500,13 +518,13 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
     refresh();
   };
   /** Status first, then the server: success replaces it, a failure puts the old one back and says why. */
-  const run = async (guess: Submission | null, call: () => Promise<Submission>) => {
+  const run = async (guess: Submission | null, call: () => Promise<unknown>) => {
     const before = a.submission ?? null;
     setBusy(true);
     setError(null);
     if (guess) setSubmission(guess);
     try {
-      done(await call());
+      done(await call(), guess);
     } catch (e) {
       if (guess) setSubmission(before);
       haptic.warn();
@@ -527,10 +545,10 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
     setLink(r.url);
     void run(optimistic({ text: r.url, linkUrl: r.url, linkHandle: r.handle }), async () => {
       try {
-        return (await api.post<SubmitResult>(`/assignments/${id}/link`, { link: r.url })).submission;
+        return (await api.post<{ submission?: unknown }>(`/assignments/${id}/link`, { link: r.url }))?.submission;
       } catch (e) {
         // A server from before the link route: its text route takes the link the same way.
-        if (isOldServer(e)) return (await api.post<SubmitResult>(`/assignments/${id}/text`, { text: r.url })).submission;
+        if (isOldServer(e)) return (await api.post<{ submission?: unknown }>(`/assignments/${id}/text`, { text: r.url }))?.submission;
         throw e;
       }
     });
@@ -547,7 +565,7 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
       haptic.warn();
       return setError(problem);
     }
-    void run(optimistic({ text: t }), async () => (await api.post<SubmitResult>(`/assignments/${id}/text`, { text: t })).submission);
+    void run(optimistic({ text: t }), async () => (await api.post<{ submission?: unknown }>(`/assignments/${id}/text`, { text: t }))?.submission);
   };
   const sendQuiz = () => {
     setTried(true);
@@ -557,15 +575,15 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
     }
     // Marks come from the server only, so the status waits for its answer; the button is busy at once.
     void run(null, async () => {
-      const r = await api.post<SubmitQuizResult>(`/assignments/${id}/quiz`, { answers: picks });
-      return r.submission;
+      const r = await api.post<Partial<SubmitQuizResult> | null>(`/assignments/${id}/quiz`, { answers: picks });
+      return r?.submission;
     });
   };
   const send = mode === "link" ? sendLink : mode === "text" ? sendText : sendQuiz;
   const label = mode === "quiz" ? "Send answers" : state === "redo" ? "Send again" : editing ? (mode === "link" ? "Send new link" : "Send the change") : "Send";
   const footerOn = (open && mode !== "file") || sent;
   const inFooter = useFooterAction(footerOn ? { label, busy, done: sent, doneLabel: "Sent", needsServer: true, onPress: send, testID: "task-send" } : null);
-  const fileDone = (s: Submission) => done(s);
+  const fileDone = (s: Submission | null) => done(s);
 
   const due = dueText(a.dueAt, now);
   const pill = statusPill(a, now);
@@ -690,7 +708,7 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
       <Swap k={state} style={{ gap: space[4] }}>
         <TaskStatus a={a} now={now} changeLabel={changeLabel} onChange={allowed && !open && state !== "not_done" && state !== "redo" ? startChange : undefined} />
       </Swap>
-      {state === "accepted" || state === "returned" ? <QuizReview a={a} /> : null}
+      {state === "accepted" || state === "returned" ? <QuizReview a={a} now={now} /> : null}
       <TaskInfo a={a} />
       {open ? (
         <Enter>

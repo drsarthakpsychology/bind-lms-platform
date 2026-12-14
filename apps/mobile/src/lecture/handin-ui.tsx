@@ -6,6 +6,7 @@ import * as React from "react";
 import { Linking, Pressable, View } from "react-native";
 
 import type { Assignment, Submission } from "@/api/contract";
+import { submissionView } from "@/api/adapt-core";
 import { reasonOf } from "@/api/errors";
 import { Button, Field, ProgressLine, Stone, T } from "@/ds";
 import { Press, StaggerList } from "@/motion";
@@ -101,7 +102,7 @@ export async function readClipboard(): Promise<string> {
 
 /* ------------------------------------------------------------------ files */
 
-export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submission) => void }) {
+export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submission | null) => void }) {
   const c = useTheme();
   const [files, setFiles] = React.useState<Picked[]>([]);
   const [note, setNote] = React.useState("");
@@ -135,7 +136,8 @@ export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submissio
       const r = await handInFiles(a.id, files, note, (done, total) => setProgress(Math.round((done / total) * 100)));
       haptic.success();
       setFiles([]);
-      onDone(r.submission);
+      // The reply is read like every answer (null when it is not a hand-in): the screen then reloads it.
+      onDone(submissionView(r.submission));
     } catch (e) {
       haptic.warn();
       setError(reasonOf(e));
@@ -199,7 +201,7 @@ export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submissio
 
 const MAX_SECONDS = 10 * 60;
 
-export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submission) => void }) {
+export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submission | null) => void }) {
   const c = useTheme();
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const rec = useAudioRecorderState(recorder, 250);
@@ -241,7 +243,8 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
     try {
       const r = await handInRecording(a.id, uri);
       haptic.success();
-      onDone(r.submission);
+      // The reply is read like every answer (null when it is not a hand-in): the screen then reloads it.
+      onDone(submissionView(r.submission));
     } catch (e) {
       haptic.warn();
       setError(reasonOf(e));

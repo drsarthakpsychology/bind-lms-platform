@@ -51,7 +51,19 @@ export function groupRows(items: AssignmentRow[]) {
 /** How many still need the student: to do plus do it again (older servers count redo under to do already). */
 export const openCount = (items: AssignmentRow[]) => items.filter((a) => a.status === "not_started" || rowState(a) === "redo").length;
 
+/** True when the server describes tasks (round 12): the new words. Without kinds the list keeps its older words. */
+export const hasTaskKinds = (items: AssignmentRow[]) => items.some((a) => !!a.kind);
+
+/** The words of the list: new task words when the server sends kinds, today's words otherwise. */
+export function listWords(tasks: boolean) {
+  return tasks
+    ? { todo: "To do", sent: "Sent, waiting for a review", checked: "Checked", lead: (n: number) => `${n} to do`, allDone: "Nothing left to do" }
+    : { todo: "To hand in", sent: "Waiting for a mark", checked: "Marked", lead: (n: number) => `${n} to hand in`, allDone: "All handed in" };
+}
+
 function checkedPill(a: AssignmentRow): { label: string; tone: "ink" | "stone" } {
+  // An older server's marked row: the score out of 100, or "Marked".
+  if (!a.kind && !a.state) return { label: a.score !== null ? `${a.score} of 100` : "Marked", tone: "ink" };
   const st = rowState(a);
   if (st === "rejected") return { label: STATE_WORDS.rejected, tone: "stone" };
   if (st === "returned") return { label: marksText(a.score, a.maxMarks) ?? STATE_WORDS.returned, tone: "stone" };
@@ -61,6 +73,7 @@ function checkedPill(a: AssignmentRow): { label: string; tone: "ink" | "stone" }
 export function AssignmentsBody({ items, now }: { items: AssignmentRow[]; now: number }) {
   const c = useTheme();
   const { redo, todo, sent, checked } = groupRows(items);
+  const words = listWords(hasTaskKinds(items));
   const meta = (a: AssignmentRow) => [`Week ${a.week}`, a.lessonTitle].filter(Boolean).join(" · ");
   if (!items.length) return <QuietEmpty testID="assignments-empty" art={<Jyo pose="resting" size={64} />} title="No assignments yet" body="When a lecture has one, it shows here with its due date." />;
   const stone = (a: AssignmentRow, again: boolean) => {
@@ -103,7 +116,7 @@ export function AssignmentsBody({ items, now }: { items: AssignmentRow[]; now: n
       {todo.length ? (
         <Enter i={1}>
           <Group>
-            <Label>To do</Label>
+            <Label>{words.todo}</Label>
             <StaggerList style={{ gap: space[2] }}>{todo.map((a) => stone(a, false))}</StaggerList>
           </Group>
         </Enter>
@@ -111,10 +124,10 @@ export function AssignmentsBody({ items, now }: { items: AssignmentRow[]; now: n
       {sent.length ? (
         <Enter i={2}>
           <Group>
-            <Label>Sent, waiting for a review</Label>
+            <Label>{words.sent}</Label>
             <StaggerList style={{ gap: space[2] }}>
               {sent.map((a) => (
-                <Tile key={a.id} testID={`assignment-${a.id}`} icon={a.kind ? KIND_ICONS[a.kind] : NotebookPen} title={a.title} meta={meta(a)} below={<View style={{ paddingTop: space[1] }}><Pill>{a.isLate ? "Sent late" : STATE_WORDS.sent}</Pill></View>} plain onPress={() => openAssignment(a)} />
+                <Tile key={a.id} testID={`assignment-${a.id}`} icon={a.kind ? KIND_ICONS[a.kind] : NotebookPen} title={a.title} meta={meta(a)} below={<View style={{ paddingTop: space[1] }}><Pill>{a.kind || a.state ? (a.isLate ? "Sent late" : STATE_WORDS.sent) : "Handed in"}</Pill></View>} plain onPress={() => openAssignment(a)} />
               ))}
             </StaggerList>
           </Group>
@@ -123,7 +136,7 @@ export function AssignmentsBody({ items, now }: { items: AssignmentRow[]; now: n
       {checked.length ? (
         <Enter i={3}>
           <Group>
-            <Label>Checked</Label>
+            <Label>{words.checked}</Label>
             <StaggerList style={{ gap: space[2] }}>
               {checked.map((a) => {
                 const p = checkedPill(a);
@@ -152,8 +165,9 @@ export function AssignmentsScreen() {
   const q = useAssignments();
   const [now] = React.useState(() => Date.now());
   const todo = openCount(q.data?.items ?? []);
+  const words = listWords(hasTaskKinds(q.data?.items ?? []));
   return (
-    <Screen testID="assignments" title="Assignments" lead={q.data ? (todo ? `${todo} to do` : q.data.items.length ? "Nothing left to do" : undefined) : undefined} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen testID="assignments" title="Assignments" lead={q.data ? (todo ? words.lead(todo) : q.data.items.length ? words.allDone : undefined) : undefined} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Stack.Screen options={{ title: "" }} />
       <Fetched q={q} what="your assignments" skeleton={<TilesSkeleton card rows={3} />}>
         {(d) => <AllAssignments first={d} now={now} />}
