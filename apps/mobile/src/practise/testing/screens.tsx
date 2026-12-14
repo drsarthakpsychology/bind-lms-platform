@@ -1,11 +1,11 @@
+import type { UseQueryResult } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
 import { pushOnce } from "@/api/prefetch";
-import { Button, Field as TextBox, Label, QuietEmpty, Row, RowsSkeleton, Stone, T, TabRow } from "@/ds";
-import { QuietError } from "@/library/kit";
-import { Enter } from "@/motion";
+import { Button, Field as TextBox, Label, Loaded, QuietEmpty, Row, SkeletonGroup, SkeletonRow, Stone, T, TabRow } from "@/ds";
+import { dur, Enter, Wait } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { Page } from "@/lab/shell";
 import { checkAdministration, checkConversion, checkInterpretation, checkReport, checkScoring, draft, noteMarked, openStep, useTestingHome, useTestingTool } from "./data";
@@ -23,12 +23,20 @@ import { caseState, isLocked, item, LEVEL, type ConvertPublic, type InterpretPub
 const enc = encodeURIComponent;
 const caseHref = (tool: string, id: string) => `/testing/case?tool=${enc(tool)}&id=${enc(id)}`;
 
-function Loading({ q, title, testID }: { q: { isError: boolean; error: unknown; refetch: () => unknown }; title: string; testID: string }) {
+/** The first load, through the shared gate: a skeleton in the page's shape, "Still trying", the offline wait, or the error with Try again. */
+function Loading({ q, title, testID }: { q: UseQueryResult<unknown>; title: string; testID: string }) {
   return (
     <Page testID={testID} home="/practise" title={title} area="practise">
-      {q.isError ? <QuietError what="the Testing Lab" error={q.error} onRetry={() => void q.refetch()} testID="testing-error" /> : <RowsSkeleton />}
+      <Loaded q={q} what="the Testing Lab" skeleton={<SkeletonGroup>{[0, 1, 2, 3, 4].map((i) => <SkeletonRow key={i} i={i} />)}</SkeletonGroup>}>
+        {() => null}
+      </Loaded>
     </Page>
   );
+}
+
+/** Under a Check button: the calm wait once marking passes a second. */
+export function Marking({ on, label = "Marking your answers" }: { on: boolean; label?: string }) {
+  return on ? <Wait after={dur.waitHint} late={false} label={label} testID="testing-marking" /> : null;
 }
 
 /** /testing : the tools. */
@@ -104,7 +112,10 @@ function Administer({ tool, done }: { tool: ToolPublic; done: boolean }) {
           />
         </>
       ) : (
+        <>
         <Button label="Check my answers" testID="admin-check" busy={busy} disabled={!all} needsServer onPress={() => void submit()} />
+        <Marking on={busy} />
+        </>
       )}
     </View>
   );
@@ -360,6 +371,7 @@ function ScoreStep({ protocol, check, onNext }: { protocol: ProtocolPublic; chec
             </T>
           ) : null}
           <Button label="Check my scoring" testID="score-check" busy={busy} needsServer onPress={() => void submit()} />
+          <Marking on={busy} />
         </View>
       )}
     </View>
@@ -395,7 +407,10 @@ function ConvertStep({ sheet, check, onNext }: { sheet: ConvertPublic; check: (g
           />
         </View>
       ) : (
+        <>
         <Button label="Check" testID="convert-check" busy={busy} needsServer onPress={() => void submit()} />
+        <Marking on={busy} />
+        </>
       )}
     </View>
   );
@@ -447,7 +462,10 @@ function Interpret({ sheet, check, onDone }: { sheet: InterpretPublic; check: (c
           {result.practice ? <Practice /> : null}
         </View>
       ) : (
+        <>
         <Button label="Check my reading" testID="reading-check" busy={busy} disabled={!pick} needsServer onPress={() => void submit()} />
+        <Marking on={busy} />
+        </>
       )}
     </View>
   );
@@ -504,6 +522,7 @@ function Report({ caseId, referral, check }: { caseId: string; referral: string;
         hint={`${n} ${n === 1 ? "word" : "words"}${n < MIN_WORDS ? ", aim for 80 to 180" : ""}`}
       />
       <Button label={result ? "Check again" : "Check my paragraph"} testID="report-check" busy={busy} disabled={!text.trim()} needsServer onPress={() => void submit()} />
+      <Marking on={busy} label="Reading your paragraph" />
       {result ? (
         <Enter kind="fade">
           <View style={{ gap: space[4] }} testID="report-result">

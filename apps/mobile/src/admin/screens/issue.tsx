@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { Button, Chips, Field, ProgressLine, Row, RowList, SwitchRow, T } from "@/ds";
 import { EmptyState, LoadError, Screen } from "../ui";
 import { haptic } from "@/lib/haptics";
+import { Press } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useCertDrawing, useCohorts, useStudents, useStudioOptions } from "../api";
 import { CertPreviewBlock } from "../cert-drawing";
@@ -122,15 +123,15 @@ function Preview({ d }: { d: Draft }) {
       )}
       {d.recipients.length > 1 ? (
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Previous person" disabled={at === 0} onPress={() => nav(-1)} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center", opacity: at === 0 ? 0.3 : 1 }}>
+          <Press scale={0.92} accessibilityRole="button" accessibilityLabel="Previous person" disabled={at === 0} onPress={() => nav(-1)} innerStyle={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center", opacity: at === 0 ? 0.3 : 1 }}>
             <ChevronLeft size={22} color={c.ink} />
-          </Pressable>
+          </Press>
           <T v="small" tone="muted" num accessibilityLiveRegion="polite">
             {who?.name ?? ""} · {at + 1} of {d.recipients.length}
           </T>
-          <Pressable accessibilityRole="button" accessibilityLabel="Next person" disabled={at >= d.recipients.length - 1} onPress={() => nav(1)} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center", opacity: at >= d.recipients.length - 1 ? 0.3 : 1 }}>
+          <Press scale={0.92} accessibilityRole="button" accessibilityLabel="Next person" disabled={at >= d.recipients.length - 1} onPress={() => nav(1)} innerStyle={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center", opacity: at >= d.recipients.length - 1 ? 0.3 : 1 }}>
             <ChevronRight size={22} color={c.ink} />
-          </Pressable>
+          </Press>
         </View>
       ) : null}
     </View>

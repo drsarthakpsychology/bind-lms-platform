@@ -1,11 +1,11 @@
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { G } from "react-native-svg";
 
 import { Chips } from "@/ds/parts";
 import { T } from "@/ds/text";
-import { Swap } from "@/motion";
+import { Press, Swap } from "@/motion";
 import { Arrow, C, E, Label, R, SketchSheet, fit, plain, wrap } from "@/sketch/ink";
 import { layout, space, useTheme } from "@/theme";
 import { Rich } from "../rich";
@@ -98,9 +98,9 @@ export function StepPicker({ steps, i, onPick }: { steps: { name: string }[]; i:
     onPick(n);
   };
   const btn = (dir: -1 | 1) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={dir < 0 ? "Previous step" : "Next step"} accessibilityState={{ disabled: dir < 0 ? i === 0 : i === steps.length - 1 }} onPress={() => go(i + dir)} style={{ width: layout.target, height: layout.target, borderRadius: layout.target / 2, borderWidth: 1.5, borderColor: c.cardLine, alignItems: "center", justifyContent: "center", opacity: (dir < 0 ? i === 0 : i === steps.length - 1) ? 0.35 : 1 }} testID={dir < 0 ? "step-prev" : "step-next"}>
+    <Press scale={0.92} accessibilityRole="button" accessibilityLabel={dir < 0 ? "Previous step" : "Next step"} accessibilityState={{ disabled: dir < 0 ? i === 0 : i === steps.length - 1 }} onPress={() => go(i + dir)} innerStyle={{ width: layout.target, height: layout.target, borderRadius: layout.target / 2, borderWidth: 1.5, borderColor: c.cardLine, alignItems: "center", justifyContent: "center", opacity: (dir < 0 ? i === 0 : i === steps.length - 1) ? 0.35 : 1 }} testID={dir < 0 ? "step-prev" : "step-next"}>
       {dir < 0 ? <ChevronLeft size={22} color={c.ink} /> : <ChevronRight size={22} color={c.ink} />}
-    </Pressable>
+    </Press>
   );
   return (
     <View style={{ gap: space[2] }}>
@@ -118,9 +118,9 @@ export function StepPicker({ steps, i, onPick }: { steps: { name: string }[]; i:
       </View>
       <View style={{ flexDirection: "row", justifyContent: "center", gap: space[1] }} accessibilityRole="tablist">
         {steps.map((s, n) => (
-          <Pressable key={n} accessibilityRole="tab" accessibilityLabel={s.name} accessibilityState={{ selected: n === i }} onPress={() => go(n)} hitSlop={10} style={{ width: 22, height: 24, alignItems: "center", justifyContent: "center" }}>
+          <Press scale={0.92} key={n} accessibilityRole="tab" accessibilityLabel={s.name} accessibilityState={{ selected: n === i }} onPress={() => go(n)} hitSlop={10} innerStyle={{ width: 22, height: 24, alignItems: "center", justifyContent: "center" }}>
             <View style={{ width: n === i ? 18 : 8, height: 8, borderRadius: 4, backgroundColor: n === i ? (c.dark ? c.primary : c.ink) : c.cardLine }} />
-          </Pressable>
+          </Press>
         ))}
       </View>
     </View>

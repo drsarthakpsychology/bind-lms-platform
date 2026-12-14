@@ -1,12 +1,12 @@
 import { useLocalSearchParams } from "expo-router";
 import { ArrowDown, ArrowUp, Check as CheckIcon, Minus, Play, Plus, X as XIcon } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { Button, QuietEmpty, RowList, Section, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { presets, Swap } from "@/motion";
+import { Press, presets, Swap } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { play, saveCase, useMove, useTool } from "../api";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudBar, HudLine, HudWord, MoveError, StartScreen, StepStrip, Verdict } from "../frame";
@@ -244,12 +244,12 @@ function Door({ door, disabled, onSubmit }: { door: EscDoor; disabled: boolean; 
               {k + 1}
             </T>
             <T style={{ flex: 1, paddingVertical: space[2] }}>{door.items[pos]}</T>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Move ${door.items[pos]} up`} disabled={k === 0} onPress={() => move(k, -1)} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center", opacity: k === 0 ? 0.3 : 1 }}>
+            <Press scale={0.92} accessibilityRole="button" accessibilityLabel={`Move ${door.items[pos]} up`} disabled={k === 0} onPress={() => move(k, -1)} innerStyle={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center", opacity: k === 0 ? 0.3 : 1 }}>
               <ArrowUp size={20} color={c.ink} />
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Move ${door.items[pos]} down`} disabled={k === order.length - 1} onPress={() => move(k, 1)} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center", opacity: k === order.length - 1 ? 0.3 : 1 }}>
+            </Press>
+            <Press scale={0.92} accessibilityRole="button" accessibilityLabel={`Move ${door.items[pos]} down`} disabled={k === order.length - 1} onPress={() => move(k, 1)} innerStyle={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center", opacity: k === order.length - 1 ? 0.3 : 1 }}>
               <ArrowDown size={20} color={c.ink} />
-            </Pressable>
+            </Press>
           </Animated.View>
         ))}
         <Button label="Try this order" disabled={disabled} onPress={() => onSubmit(order.join(","))} testID="escape-submit" style={{ marginTop: space[2] }} />
@@ -263,15 +263,15 @@ function Door({ door, disabled, onSubmit }: { door: EscDoor; disabled: boolean; 
   return (
     <View style={{ gap: space[4], alignItems: "center" }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[5] }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Less" onPress={() => step(-1)} style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.card, alignItems: "center", justifyContent: "center" }} testID="escape-minus">
+        <Press scale={0.92} accessibilityRole="button" accessibilityLabel="Less" onPress={() => step(-1)} innerStyle={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.card, alignItems: "center", justifyContent: "center" }} testID="escape-minus">
           <Minus size={22} color={c.ink} />
-        </Pressable>
+        </Press>
         <T style={{ fontFamily: fonts.big, fontSize: 44, lineHeight: 52, minWidth: 96, textAlign: "center", color: c.ink }} num accessibilityLiveRegion="polite">
           {num}
         </T>
-        <Pressable accessibilityRole="button" accessibilityLabel="More" onPress={() => step(1)} style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.card, alignItems: "center", justifyContent: "center" }} testID="escape-plus">
+        <Press scale={0.92} accessibilityRole="button" accessibilityLabel="More" onPress={() => step(1)} innerStyle={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.card, alignItems: "center", justifyContent: "center" }} testID="escape-plus">
           <Plus size={22} color={c.ink} />
-        </Pressable>
+        </Press>
       </View>
       {door.unit ? (
         <T v="small" tone="muted">

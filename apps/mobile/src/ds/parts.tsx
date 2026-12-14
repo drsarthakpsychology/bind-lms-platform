@@ -463,6 +463,30 @@ export function SkeletonChips({ n = 4 }: { n?: number }) {
   );
 }
 
+/** Lines of reading text (`T v="reading"`): `n` lines 18px apart, the last one short, like a paragraph. */
+export function SkeletonLines({ n = 4, i = 0 }: { n?: number; /** Varies the line ends so stacked paragraphs do not look stamped. */ i?: number }) {
+  const ends: `${number}%`[] = ["96%", "100%", "92%", "98%"];
+  return (
+    <View style={{ gap: 10 }}>
+      {Array.from({ length: n }, (_, k) => (
+        <Skeleton key={k} w={k === n - 1 ? (i % 2 ? "48%" : "62%") : ends[(k + i) % ends.length]} h={14} />
+      ))}
+    </View>
+  );
+}
+
+/** A reading page's first screenful (a note, a message, an entry): the title with a muted line, then paragraphs. */
+export function SkeletonReading({ paragraphs = 3, testID = "skeleton-reading" }: { paragraphs?: number; testID?: string }) {
+  return (
+    <SkeletonGroup gap={space[5]} testID={testID}>
+      <SkeletonTitle sub />
+      {Array.from({ length: paragraphs }, (_, i) => (
+        <SkeletonLines key={i} i={i} n={i === 0 ? 3 : 4} />
+      ))}
+    </SkeletonGroup>
+  );
+}
+
 /* ---------------------------------------------------------- EmptyState */
 
 /** Older mood names, still accepted: they map to the meme that fits them best. */

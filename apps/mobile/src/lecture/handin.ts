@@ -47,31 +47,42 @@ export function checkFile(f: Picked, rules: { maxFileMb: number; acceptedFormats
   return null;
 }
 
-/** Sends one file's bytes to the place the server gave. */
-async function put(uri: string, prep: PrepareUploadResult): Promise<void> {
+/** Sends one file's bytes to the place the server gave; `onShare` hears how much of this file is sent (0 to 1). */
+async function put(uri: string, prep: PrepareUploadResult, onShare?: (share: number) => void): Promise<void> {
   if (prep.uploadUrl.startsWith("mock://")) return; // the app's mock server: nothing to send
-  const task = new UploadTask(new File(uri), prep.uploadUrl, { httpMethod: "PUT", uploadType: UploadType.BINARY_CONTENT, headers: prep.headers });
+  const task = new UploadTask(new File(uri), prep.uploadUrl, {
+    httpMethod: "PUT",
+    uploadType: UploadType.BINARY_CONTENT,
+    headers: prep.headers,
+    onProgress: onShare ? (p) => (p.totalBytes > 0 ? onShare(Math.min(1, p.bytesSent / p.totalBytes)) : undefined) : undefined,
+  });
   const res = await task.uploadAsync();
   if (res.status < 200 || res.status >= 300) throw new ApiFailure("server_error", "A file could not be sent. Try again.", res.status);
 }
 
+/**
+ * `onProgress(done, total)`: files sent so far, counting the bytes of the one
+ * on its way (2.4 of 3 means the third file is 40% sent), so the bar moves
+ * with the upload instead of jumping per file.
+ */
 export async function handInFiles(assignmentId: string, files: Picked[], note: string, onProgress?: (done: number, total: number) => void): Promise<SubmitResult> {
   const id = encodeURIComponent(assignmentId);
   const sent: { path: string; name: string }[] = [];
   for (const [i, f] of files.entries()) {
     onProgress?.(i, files.length);
     const prep = await api.post<PrepareUploadResult>(`/assignments/${id}/uploads`, { fileName: f.name });
-    await put(f.uri, prep);
+    await put(f.uri, prep, onProgress ? (share) => onProgress(i + share, files.length) : undefined);
     sent.push({ path: prep.path, name: f.name });
   }
   onProgress?.(files.length, files.length);
   return api.post<SubmitResult>(`/assignments/${id}/files`, { note: note.trim() || undefined, files: sent });
 }
 
-export async function handInRecording(assignmentId: string, uri: string): Promise<SubmitResult> {
+/** `onProgress` hears how much of the recording is sent, 0 to 1. */
+export async function handInRecording(assignmentId: string, uri: string, onProgress?: (share: number) => void): Promise<SubmitResult> {
   const id = encodeURIComponent(assignmentId);
   const name = `recording-${new Date().toISOString().slice(0, 10)}.${uri.split(".").pop() || "m4a"}`;
   const prep = await api.post<PrepareUploadResult>(`/assignments/${id}/uploads`, { fileName: name });
-  await put(uri, prep);
+  await put(uri, prep, onProgress);
   return api.post<SubmitResult>(`/assignments/${id}/audio`, { path: prep.path });
 }

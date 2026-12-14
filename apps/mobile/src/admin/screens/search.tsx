@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Row, RowList, RowsSkeleton, Section, T } from "@/ds";
 import { EmptyState } from "../ui";
+import { Press } from "@/motion";
 import { layout, space, type as scale, useTheme } from "@/theme";
 import { useCohorts, usePeople, useStudents } from "../api";
 import type { AdminStudentRow } from "../contract";
@@ -70,9 +71,9 @@ export function AdminSearchScreen() {
             style={[scale.body, { flex: 1, minWidth: 0, color: c.ink, minHeight: layout.target }, { outlineStyle: "none" } as object]}
           />
           {q ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQ("")} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
+            <Press scale={0.92} accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQ("")} innerStyle={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
               <X size={18} color={c.muted} />
-            </Pressable>
+            </Press>
           ) : null}
         </View>
       </View>

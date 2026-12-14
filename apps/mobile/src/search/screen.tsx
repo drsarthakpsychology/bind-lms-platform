@@ -236,9 +236,9 @@ export function SearchScreen() {
             style={[scale.body, { flex: 1, color: c.onField, minHeight: layout.target }, { outlineStyle: "none" } as object]}
           />
           {q ? (
-            <Pressable testID="search-clear" accessibilityRole="button" accessibilityLabel="Clear the search" onPress={() => { setQ(""); input.current?.focus(); }} hitSlop={4} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+            <Press scale={0.92} testID="search-clear" accessibilityRole="button" accessibilityLabel="Clear the search" onPress={() => { setQ(""); input.current?.focus(); }} hitSlop={4} innerStyle={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
               <X size={18} color={c.onField} />
-            </Pressable>
+            </Press>
           ) : null}
         </Pressable>
       </View>
@@ -266,9 +266,9 @@ export function SearchScreen() {
                         <View style={{ flex: 1 }}>
                           <Row testID={`recent-${r}`} title={r} icon={<Clock size={20} color={c.muted} />} chevron={false} onPress={() => setQ(r)} />
                         </View>
-                        <Pressable testID={`recent-remove-${r}`} accessibilityRole="button" accessibilityLabel={`Remove ${r} from recent searches`} onPress={() => recentSearches.remove(r)} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
+                        <Press scale={0.92} testID={`recent-remove-${r}`} accessibilityRole="button" accessibilityLabel={`Remove ${r} from recent searches`} onPress={() => recentSearches.remove(r)} innerStyle={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
                           <X size={18} color={c.muted} />
-                        </Pressable>
+                        </Press>
                       </View>
                     ))}
                   </RowList>

@@ -184,31 +184,153 @@ function useOpening(phase: string, top: string | undefined): boolean {
   return opening && phase !== "visitor";
 }
 
-function Shell() {
+/** The guard as a leaf: it follows every navigation without re-rendering the shell. */
+function Guard({ ready }: { ready: boolean }): null {
+  useGuard(ready);
+  return null;
+}
+
+/** Breadcrumb: the screen on every navigation, so a native crash can be located next time. A leaf, so the shell does not re-render. */
+function Crumb(): null {
+  const segments = useSegments();
+  const pathname = usePathname();
+  React.useEffect(() => {
+    crumb.screen(pathname || `/${segments.join("/")}`);
+  }, [pathname, segments]);
+  return null;
+}
+
+/** Tells the shell the top route group, only when it changes (not on every push inside it). */
+function TopGroup({ onTop }: { onTop: (top: string | undefined) => void }): null {
+  const top = useSegments()[0] as string | undefined;
+  React.useEffect(() => onTop(top), [top, onTop]);
+  return null;
+}
+
+/**
+ * The navigator and its 80 screen options, apart from the shell: it re-renders
+ * only when the theme, Reduce Motion or the motion tier change, never on a
+ * navigation, a session change or a toast.
+ */
+const Navigator = React.memo(function Navigator() {
   const c = useTheme();
   const m = useStackMotion();
   const reduce = !!useReducedMotion();
+  const header = {
+    // The header is part of the blue field; the layer rises under it.
+    headerStyle: { backgroundColor: c.field },
+    headerTintColor: c.onField,
+    headerTitleStyle: { fontFamily: fonts.h3, fontSize: 18, color: c.onField },
+    headerShadowVisible: false,
+    headerBackButtonDisplayMode: "minimal" as const,
+    headerTitleAlign: "left" as const,
+    contentStyle: { backgroundColor: c.bg },
+  };
+
+  return (
+    <Stack screenOptions={{ ...header, ...m.push }}>
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      {/* The groups change only when the account changes: signed out fades to Welcome; the app itself
+          appears under the PIN screen with no slide, so the gate lifting away is the only move. */}
+      <Stack.Screen name="(visitor)" options={{ headerShown: false, ...m.overlay }} />
+      <Stack.Screen name="(student)" options={{ headerShown: false, animation: "none" }} />
+      <Stack.Screen name="(lecture)" options={{ headerShown: false, animation: "none" }} />
+      <Stack.Screen name="(admin)" options={{ headerShown: false, animation: "none" }} />
+      <Stack.Screen name="setup" options={{ headerShown: false }} />
+      <Stack.Screen name="forgot-password" options={{ title: "" }} />
+      <Stack.Screen name="lectures" options={{ title: "Lectures" }} />
+      <Stack.Screen name="course/[courseId]" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="lecture/[lessonId]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="material/[id]" options={{ title: "" }} />
+      <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
+      <Stack.Screen name="notification/[id]" options={{ title: "" }} />
+      <Stack.Screen name="settings" options={{ title: "Settings" }} />
+      <Stack.Screen name="help" options={{ title: "Help" }} />
+      <Stack.Screen name="doubts/index" options={{ title: "Doubts" }} />
+      <Stack.Screen name="doubts/ask" options={{ title: "Ask a doubt", ...m.sheet }} />
+      <Stack.Screen name="doubt/[id]" options={{ title: "" }} />
+      <Stack.Screen name="study/index" options={{ title: "Study" }} />
+      <Stack.Screen name="study/[moduleId]/index" options={{ title: "" }} />
+      <Stack.Screen name="study/[moduleId]/[sectionId]" options={{ headerShown: false }} />
+      <Stack.Screen name="study/[moduleId]/checkpoint/[n]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
+      <Stack.Screen name="study/[moduleId]/test" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
+      <Stack.Screen name="progress" options={{ title: "Progress" }} />
+      <Stack.Screen name="map/index" options={{ title: "Your map" }} />
+      <Stack.Screen name="map/practice" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
+      <Stack.Screen name="wall" options={{ title: "Class wall" }} />
+      <Stack.Screen name="certificates" options={{ title: "Certificates" }} />
+      <Stack.Screen name="certificate/[id]" options={{ title: "" }} />
+      <Stack.Screen name="verify/[certificateId]" options={{ title: "Verify a certificate" }} />
+      <Stack.Screen name="search" options={{ headerShown: false, ...m.overlay }} />
+      <Stack.Screen name="game/[id]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
+      <Stack.Screen name="game/leaderboard" options={{ title: "" }} />
+      <Stack.Screen name="shop" options={{ title: "" }} />
+      <Stack.Screen name="case/[id]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
+      <Stack.Screen name="case/library" options={{ title: "" }} />
+      <Stack.Screen name="practise/[group]" options={{ title: "" }} />
+      <Stack.Screen name="prep/index" options={{ title: "" }} />
+      <Stack.Screen name="prep/[subject]" options={{ title: "" }} />
+      <Stack.Screen name="prep/set" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
+      <Stack.Screen name="prep/long" options={{ title: "" }} />
+      <Stack.Screen name="prep/mock/index" options={{ title: "" }} />
+      <Stack.Screen name="prep/mock/[spec]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
+      <Stack.Screen name="prep/mock/result/[id]" options={{ title: "" }} />
+      {/* Opened from the Notes hub's shelves: the shelf grows into the screen. */}
+      <Stack.Screen name="medicines" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="notes/index" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="reference/index" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="medicine/[id]" options={{ title: "" }} />
+      <Stack.Screen name="kit" options={{ title: "Kit" }} />
+      <Stack.Screen name="medicine/compare" options={{ title: "Compare" }} />
+      <Stack.Screen name="student/[id]" options={{ title: "" }} />
+      {/* The clinic screens draw their own back bar on the field (no empty header band above the title). */}
+      <Stack.Screen name="clinic/schedule" options={{ headerShown: false }} />
+      <Stack.Screen name="clinic/scan" options={{ headerShown: false }} />
+      <Stack.Screen name="clinic/leave" options={{ headerShown: false }} />
+      <Stack.Screen name="clinic/opd" options={{ headerShown: false }} />
+      <Stack.Screen name="clinic/attendance" options={{ headerShown: false }} />
+      <Stack.Screen name="notification-settings" options={{ title: "" }} />
+      <Stack.Screen name="assignments" options={{ title: "" }} />
+      <Stack.Screen name="assignment/[lessonId]" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="journey" options={{ title: "" }} />
+      <Stack.Screen name="saved" options={{ title: "" }} />
+      <Stack.Screen name="notes/[id]" options={{ title: "" }} />
+      <Stack.Screen name="reference/[slug]" options={{ title: "" }} />
+      {/* Read and reason, and wellbeing: each screen draws its own bar on the field. */}
+      <Stack.Screen name="lab/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="lab/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="casebook/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="casebook/saved" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="casebook/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="ethics/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="ethics/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.play, reduce), gestureEnabled: false })} />
+      <Stack.Screen name="interview/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="selfcheck/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="selfcheck/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="calm/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="calm/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
+      <Stack.Screen name="compose" options={{ title: "New message", ...m.sheet }} />
+    </Stack>
+  );
+});
+
+function Shell() {
+  const c = useTheme();
   const ready = useBoot();
   // The splash fades into the app; a boot over a second shows the brand wait on blue instead of an empty frame.
   const boot = useSplashHandoff(ready);
-  useGuard(ready);
   usePushRouting();
   const phase = useSession((s) => s.phase);
   const gate = useSession((s) => s.gate);
   const notice = useSession((s) => s.notice);
   const cfg = useConfig();
-  const segments = useSegments();
-  const viewing = useViewingAsStudent() && segments[0] === "(student)";
+  // The top route group, kept here only when it changes: a push inside a group does not re-render the shell.
+  const [top, setTop] = React.useState<string | undefined>(undefined);
+  const viewing = useViewingAsStudent() && top === "(student)";
   const testSide = useTestMode();
-  const opening = useOpening(phase, segments[0] as string | undefined);
+  const opening = useOpening(phase, top);
   const holdPin = handoff.use((s) => s.holdPin);
   const me = useSession((s) => s.me);
-  const pathname = usePathname();
-
-  // Breadcrumb: the screen on every navigation, so a native crash can be located next time.
-  React.useEffect(() => {
-    crumb.screen(pathname || `/${segments.join("/")}`);
-  }, [pathname, segments]);
 
   // Last run closed itself (a native crash the error page could not catch): say where, once.
   const [closedOn, setClosedOn] = React.useState("");
@@ -225,6 +347,7 @@ function Shell() {
     if (secs) session.setLockAfter(secs * 1000);
   }, [cfg.data]);
 
+  // The guard does nothing before boot is done; it mounts with the navigator.
   if (!ready) return boot.slow ? <BootWait /> : <View style={{ flex: 1, backgroundColor: fixed.blue }} />;
 
   const overlay =
@@ -245,108 +368,16 @@ function Shell() {
       />
     ) : null;
 
-  const header = {
-    // The header is part of the blue field; the layer rises under it.
-    headerStyle: { backgroundColor: c.field },
-    headerTintColor: c.onField,
-    headerTitleStyle: { fontFamily: fonts.h3, fontSize: 18, color: c.onField },
-    headerShadowVisible: false,
-    headerBackButtonDisplayMode: "minimal" as const,
-    headerTitleAlign: "left" as const,
-    contentStyle: { backgroundColor: c.bg },
-  };
-
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <StatusBar style={c.dark ? "light" : "dark"} />
       <View style={{ flex: 1 }} accessibilityElementsHidden={!!overlay} importantForAccessibility={overlay ? "no-hide-descendants" : "auto"}>
         {/* The navigator always stays mounted (Expo Router needs it); the lock covers it completely. */}
-        {
-          <Stack screenOptions={{ ...header, ...m.push }}>
-            <Stack.Screen name="index" options={{ headerShown: false }} />
-            {/* The groups change only when the account changes: signed out fades to Welcome; the app itself
-                appears under the PIN screen with no slide, so the gate lifting away is the only move. */}
-            <Stack.Screen name="(visitor)" options={{ headerShown: false, ...m.overlay }} />
-            <Stack.Screen name="(student)" options={{ headerShown: false, animation: "none" }} />
-            <Stack.Screen name="(lecture)" options={{ headerShown: false, animation: "none" }} />
-            <Stack.Screen name="(admin)" options={{ headerShown: false, animation: "none" }} />
-            <Stack.Screen name="setup" options={{ headerShown: false }} />
-            <Stack.Screen name="forgot-password" options={{ title: "" }} />
-            <Stack.Screen name="lectures" options={{ title: "Lectures" }} />
-            <Stack.Screen name="course/[courseId]" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="lecture/[lessonId]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="material/[id]" options={{ title: "" }} />
-            <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
-            <Stack.Screen name="notification/[id]" options={{ title: "" }} />
-            <Stack.Screen name="settings" options={{ title: "Settings" }} />
-            <Stack.Screen name="help" options={{ title: "Help" }} />
-            <Stack.Screen name="doubts/index" options={{ title: "Doubts" }} />
-            <Stack.Screen name="doubts/ask" options={{ title: "Ask a doubt", ...m.sheet }} />
-            <Stack.Screen name="doubt/[id]" options={{ title: "" }} />
-            <Stack.Screen name="study/index" options={{ title: "Study" }} />
-            <Stack.Screen name="study/[moduleId]/index" options={{ title: "" }} />
-            <Stack.Screen name="study/[moduleId]/[sectionId]" options={{ headerShown: false }} />
-            <Stack.Screen name="study/[moduleId]/checkpoint/[n]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
-            <Stack.Screen name="study/[moduleId]/test" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
-            <Stack.Screen name="progress" options={{ title: "Progress" }} />
-            <Stack.Screen name="map/index" options={{ title: "Your map" }} />
-            <Stack.Screen name="map/practice" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
-            <Stack.Screen name="wall" options={{ title: "Class wall" }} />
-            <Stack.Screen name="certificates" options={{ title: "Certificates" }} />
-            <Stack.Screen name="certificate/[id]" options={{ title: "" }} />
-            <Stack.Screen name="verify/[certificateId]" options={{ title: "Verify a certificate" }} />
-            <Stack.Screen name="search" options={{ headerShown: false, ...m.overlay }} />
-            <Stack.Screen name="game/[id]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
-            <Stack.Screen name="game/leaderboard" options={{ title: "" }} />
-            <Stack.Screen name="shop" options={{ title: "" }} />
-            <Stack.Screen name="case/[id]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
-            <Stack.Screen name="case/library" options={{ title: "" }} />
-            <Stack.Screen name="practise/[group]" options={{ title: "" }} />
-            <Stack.Screen name="prep/index" options={{ title: "" }} />
-            <Stack.Screen name="prep/[subject]" options={{ title: "" }} />
-            <Stack.Screen name="prep/set" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
-            <Stack.Screen name="prep/long" options={{ title: "" }} />
-            <Stack.Screen name="prep/mock/index" options={{ title: "" }} />
-            <Stack.Screen name="prep/mock/[spec]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
-            <Stack.Screen name="prep/mock/result/[id]" options={{ title: "" }} />
-            {/* Opened from the Notes hub's shelves: the shelf grows into the screen. */}
-            <Stack.Screen name="medicines" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="notes/index" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="reference/index" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="medicine/[id]" options={{ title: "" }} />
-            <Stack.Screen name="kit" options={{ title: "Kit" }} />
-            <Stack.Screen name="medicine/compare" options={{ title: "Compare" }} />
-            <Stack.Screen name="student/[id]" options={{ title: "" }} />
-            {/* The clinic screens draw their own back bar on the field (no empty header band above the title). */}
-            <Stack.Screen name="clinic/schedule" options={{ headerShown: false }} />
-            <Stack.Screen name="clinic/scan" options={{ headerShown: false }} />
-            <Stack.Screen name="clinic/leave" options={{ headerShown: false }} />
-            <Stack.Screen name="clinic/opd" options={{ headerShown: false }} />
-            <Stack.Screen name="clinic/attendance" options={{ headerShown: false }} />
-            <Stack.Screen name="notification-settings" options={{ title: "" }} />
-            <Stack.Screen name="assignments" options={{ title: "" }} />
-            <Stack.Screen name="assignment/[lessonId]" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="journey" options={{ title: "" }} />
-            <Stack.Screen name="saved" options={{ title: "" }} />
-            <Stack.Screen name="notes/[id]" options={{ title: "" }} />
-            <Stack.Screen name="reference/[slug]" options={{ title: "" }} />
-            {/* Read and reason, and wellbeing: each screen draws its own bar on the field. */}
-            <Stack.Screen name="lab/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="lab/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="casebook/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="casebook/saved" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="casebook/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="ethics/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="ethics/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.play, reduce), gestureEnabled: false })} />
-            <Stack.Screen name="interview/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="selfcheck/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="selfcheck/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="calm/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="calm/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-            <Stack.Screen name="compose" options={{ title: "New message", ...m.sheet }} />
-          </Stack>
-        }
+        <Navigator />
       </View>
+      <Guard ready />
+      <Crumb />
+      <TopGroup onTop={setTop} />
       <ViewAsBar visible={viewing && !overlay} />
       {overlay || phase !== "ready" ? null : <TestModeBar side={testSide} lift={viewing ? 56 : 0} />}
       {overlay}

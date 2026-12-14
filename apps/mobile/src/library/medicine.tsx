@@ -2,12 +2,13 @@ import { router, useLocalSearchParams } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
 import { ArrowLeftRight, BookOpen, Dumbbell } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { ApiFailure } from "@/api/errors";
 import { Button, Label, QuietEmpty, Row, RowList, RowsSkeleton, Sheet, StillTrying, T } from "@/ds";
 import { openTarget } from "@/nav/targets";
 import type { MedicinePage, MedSection } from "@/practise/contract";
+import { Press } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { Block, Bullets, FactStrip, JumpChips, LinkCard, LookupScreen, PairTable, PinButton, QuietError, useJump } from "./kit";
 import { useMedicineList, useMedicinePage } from "./list";
@@ -110,14 +111,16 @@ export function MedicinePageView({ page, jump }: { page: MedicinePage; jump?: st
             {/* The choices share the width and their words wrap, so a long label is never cut at the edge. The picked one is ink; nothing slides or fades. */}
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }} accessibilityRole="tablist" accessibilityLabel="Doses">
               {x.doses.map((o, k) => (
-                <Pressable
+                <Press
+                  scale={0.97}
                   key={`${o.amount}-${k}`}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: k === dose }}
                   accessibilityLabel={`${o.label}: ${o.amount}`}
                   onPress={() => setDose(k)}
                   testID={`med-dose-${k}`}
-                  style={{ flexGrow: 1, flexBasis: "30%", minWidth: 96, minHeight: 60, paddingHorizontal: space[3], paddingVertical: space[2], justifyContent: "center", borderRadius: layout.radius, backgroundColor: k === dose ? c.ink : c.card }}
+                  style={{ flexGrow: 1, flexBasis: "30%", minWidth: 96 }}
+                  innerStyle={{ flex: 1, minHeight: 60, paddingHorizontal: space[3], paddingVertical: space[2], justifyContent: "center", borderRadius: layout.radius, backgroundColor: k === dose ? c.ink : c.card }}
                 >
                   <T v="caption" tone={k === dose ? "onInk" : "muted"}>
                     {o.label}
@@ -125,7 +128,7 @@ export function MedicinePageView({ page, jump }: { page: MedicinePage; jump?: st
                   <T v="bodyStrong" num tone={k === dose ? "onInk" : "ink"}>
                     {o.amount}
                   </T>
-                </Pressable>
+                </Press>
               ))}
             </View>
             {d ? (
@@ -216,11 +219,11 @@ export function MedicinePageView({ page, jump }: { page: MedicinePage; jump?: st
         <View style={{ gap: space[4] }}>
           <View accessibilityRole="radiogroup" accessibilityLabel="How much detail" style={{ alignSelf: "flex-start", flexDirection: "row", flexWrap: "wrap", backgroundColor: c.card, borderRadius: 26, padding: 4 }}>
             {(["student", "clinician"] as const).map((v) => (
-              <Pressable key={v} accessibilityRole="radio" accessibilityState={{ selected: view === v, checked: view === v }} onPress={() => setView(v)} testID={`med-view-${v}`} style={{ minHeight: layout.target - 8, paddingHorizontal: space[4], justifyContent: "center", borderRadius: 22, backgroundColor: view === v ? c.ink : "transparent" }}>
+              <Press scale={0.97} key={v} accessibilityRole="radio" accessibilityState={{ selected: view === v, checked: view === v }} onPress={() => setView(v)} testID={`med-view-${v}`} innerStyle={{ minHeight: layout.target - 8, paddingHorizontal: space[4], justifyContent: "center", borderRadius: 22, backgroundColor: view === v ? c.ink : "transparent" }}>
                 <T v="small" tone={view === v ? "onInk" : "ink"} style={{ fontFamily: fonts.semibold }}>
                   {v === "student" ? "Plain words" : "For clinicians"}
                 </T>
-              </Pressable>
+              </Press>
             ))}
           </View>
           <T v="reading" testID="med-summary">

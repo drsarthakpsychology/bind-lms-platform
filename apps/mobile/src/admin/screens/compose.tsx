@@ -1,10 +1,11 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { X } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { Button, Chips, Field, Row, RowList, Sheet, SwitchRow, T } from "@/ds";
 import { EmptyState, Screen } from "../ui";
+import { Press } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useBatches, useCohorts, useStudents } from "../api";
 import type { AdminSendBody } from "../contract";
@@ -124,10 +125,10 @@ export function AdminComposeScreen() {
           {ids.length ? (
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
               {ids.map((id) => (
-                <Pressable key={id} accessibilityRole="button" accessibilityLabel={`Remove ${names.get(id) ?? "student"}`} onPress={() => setIds(ids.filter((x) => x !== id))} style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[1], borderRadius: 22, paddingLeft: space[3], paddingRight: space[2], backgroundColor: c.tint }}>
+                <Press scale={0.97} key={id} accessibilityRole="button" accessibilityLabel={`Remove ${names.get(id) ?? "student"}`} onPress={() => setIds(ids.filter((x) => x !== id))} innerStyle={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[1], borderRadius: 22, paddingLeft: space[3], paddingRight: space[2], backgroundColor: c.tint }}>
                   <T v="small">{names.get(id) ?? "Student"}</T>
                   <X size={16} color={c.muted} />
-                </Pressable>
+                </Press>
               ))}
             </View>
           ) : null}

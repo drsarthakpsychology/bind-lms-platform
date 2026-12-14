@@ -6,7 +6,7 @@ import { Bell, CheckCircle2, Circle, Mail, MessageSquare, Reply } from "lucide-r
 import * as React from "react";
 import { Share, View } from "react-native";
 
-import { Button, Row, RowList, RowsSkeleton, Sheet, T } from "@/ds";
+import { Button, Row, RowList, Sheet, Skeleton, SkeletonChips, SkeletonGroup, SkeletonRow, T } from "@/ds";
 import { Screen, Locked } from "../ui";
 import { space, useTheme, fonts } from "@/theme";
 import { adminCalls, useAdminAction, useStudentCredentials, useStudentDoubts, useStudentMessages, useStudentProfile } from "../api";
@@ -308,6 +308,21 @@ export function AdminStudentView({ r, d, tab, onTab, phone, tasks }: { r: AdminS
   );
 }
 
+/** A student's first screenful: status line, tags, the next step notice, the tabs, then rows. */
+export function AdminStudentSkeleton() {
+  return (
+    <SkeletonGroup testID="admin-student-skeleton">
+      <Skeleton w="70%" h={16} />
+      <SkeletonChips n={2} />
+      <Skeleton h={64} r={12} />
+      <SkeletonChips n={4} />
+      {[0, 1, 2, 3].map((i) => (
+        <SkeletonRow key={i} i={i} />
+      ))}
+    </SkeletonGroup>
+  );
+}
+
 export function AdminStudentScreen() {
   const c = useTheme();
   const params = useLocalSearchParams<{ id: string; tab?: string }>();
@@ -317,7 +332,7 @@ export function AdminStudentScreen() {
   const { canWrite } = useAdminRole();
   return (
     <Screen title={q.data?.row?.name ?? "Student"} lead={q.data?.row ? `${q.data.row.rollNumber ?? "No roll number"} · ${q.data.row.email}` : undefined} testID="admin-student" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={canWrite && q.data?.row ? <Button label="Message" icon={<MessageSquare size={20} color={c.onPrimary} />} onPress={() => openCompose({ to: [id] })} testID="student-message" /> : undefined}>
-      <Loaded q={q} soon what="this student" skeleton={<RowsSkeleton rows={6} />}>
+      <Loaded q={q} soon what="this student" skeleton={<AdminStudentSkeleton />}>
         {(p) => (p.row ? <AdminStudentView r={p.row} d={(p.detail as unknown as StudentDetail) ?? null} tab={tab} onTab={setTab} phone={p.phone} tasks={p.tasks} /> : <Quiet>This student could not be found.</Quiet>)}
       </Loaded>
     </Screen>

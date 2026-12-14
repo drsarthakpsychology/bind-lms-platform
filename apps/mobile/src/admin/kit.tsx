@@ -7,8 +7,10 @@
  */
 import { Check as CheckIcon, Search, X } from "lucide-react-native";
 import * as React from "react";
-import { AccessibilityInfo, Animated as RNAnimated, PanResponder, Pressable, ScrollView, TextInput, View, type StyleProp, type ViewStyle } from "react-native";
-import Reanimated, { useReducedMotion } from "react-native-reanimated";
+import { AccessibilityInfo, Pressable, ScrollView, TextInput, View, type StyleProp, type ViewStyle } from "react-native";
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
+import Reanimated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 
 import type { UseQueryResult } from "@tanstack/react-query";
 
@@ -16,7 +18,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { Button, Field, Sheet, TabRow, T } from "@/ds";
 import { PlainLoaded as DsLoaded } from "./ui";
-import { presets, Swap, usePressScale } from "@/motion";
+import { Press, presets, springs, Swap, usePressScale } from "@/motion";
 import { haptic } from "@/lib/haptics";
 import { layout, space, type as scale, useTheme, type Palette } from "@/theme";
 import type { Tone } from "./format";
@@ -135,11 +137,11 @@ export function Block({ title, count, action, children, style, testID }: { title
         ) : null}
         <View style={{ flex: 1 }} />
         {action ? (
-          <Pressable testID={action.testID} accessibilityRole="link" onPress={action.onPress} style={{ minHeight: 44, minWidth: 44, justifyContent: "center" }}>
+          <Press scale={0.97} testID={action.testID} accessibilityRole="link" onPress={action.onPress} innerStyle={{ minHeight: 44, minWidth: 44, justifyContent: "center" }}>
             <T v="small" tone="link">
               {action.label}
             </T>
-          </Pressable>
+          </Press>
         ) : null}
       </View>
       {children}
@@ -181,9 +183,9 @@ export function SearchBox({ value, onChange, placeholder, label, testID }: { val
         testID={testID}
       />
       {value ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onChange("")} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
+        <Press scale={0.92} accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onChange("")} innerStyle={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
           <X size={18} color={c.muted} />
-        </Pressable>
+        </Press>
       ) : null}
     </View>
   );
@@ -507,25 +509,21 @@ export function FilterChips<V extends string>({ options, value, onChange, label,
 function Chip({ on, name, count, onPress, testID }: { on: boolean; name: string; count?: number; onPress: () => void; testID?: string }) {
   const c = useTheme();
   const reduce = useReducedMotion();
-  const [scale] = React.useState(() => new RNAnimated.Value(1));
-  const to = (v: number) => {
-    if (reduce) return;
-    RNAnimated.spring(scale, { toValue: v, useNativeDriver: true, speed: 40, bounciness: v === 1 ? 10 : 0 }).start();
-  };
+  // The kit's press: sinks on the UI thread at press-in, dims instead under Reduce Motion.
+  const { style: pressed, handlers } = usePressScale(0.94);
   return (
     <Pressable
       testID={testID}
       accessibilityRole="radio"
       accessibilityState={{ selected: on, checked: on }}
       accessibilityLabel={count !== undefined ? `${name}, ${count}` : name}
-      onPressIn={() => to(0.94)}
-      onPressOut={() => to(1)}
+      {...handlers}
       onPress={() => {
         onPress();
       }}
       style={{ minHeight: layout.target, justifyContent: "center" }}
     >
-      <RNAnimated.View style={{ transform: [{ scale }], minHeight: 36, paddingHorizontal: space[3], flexDirection: "row", alignItems: "center", gap: space[1], borderRadius: 18, borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }}>
+      <Reanimated.View style={[{ minHeight: 36, paddingHorizontal: space[3], flexDirection: "row", alignItems: "center", gap: space[1], borderRadius: 18, borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }, pressed]}>
         {on ? (
           <Reanimated.View entering={reduce ? undefined : presets.fadeState()}>
             <CheckIcon size={14} color={c.bg} strokeWidth={3} />
@@ -539,44 +537,61 @@ function Chip({ on, name, count, onPress, testID }: { on: boolean; name: string;
             {count}
           </T>
         ) : null}
-      </RNAnimated.View>
+      </Reanimated.View>
     </Pressable>
   );
+}
+
+/** How far a swipe row opens: the width of its one action. */
+export const SWIPE_W = 96;
+
+/** Where a swipe row comes to rest when the finger lets go: open (-W) past half way or on a quick flick left, else closed. */
+export function swipeRest(end: number, velocityX: number, w = SWIPE_W): number {
+  "worklet";
+  if (velocityX < -500) return -w;
+  if (velocityX > 500) return 0;
+  return end < -w * 0.5 ? -w : 0;
 }
 
 /**
  * A row that slides left to show one action (Revoke, Mark paid, Email ...).
  * The same action is always on the row's own screen or sheet too, and a
  * screen reader gets it as a named action, so the swipe is a shortcut only.
+ * The drag runs on the UI thread (gesture handler and a shared value); it
+ * only starts on a sideways move, so the list still scrolls up and down.
  */
 export function SwipeRow({ children, action, enabled = true, testID }: { children: React.ReactNode; action: { label: string; onPress: () => void; danger?: boolean }; enabled?: boolean; testID?: string }) {
   const c = useTheme();
-  const [x] = React.useState(() => new RNAnimated.Value(0));
-  const W = 96;
-  // The gesture and its "is it open" flag live together, made once per row.
-  const { pan, settle } = React.useMemo(() => {
-    const st = { opened: false };
-    const to = (v: number) => {
-      st.opened = v !== 0;
-      RNAnimated.spring(x, { toValue: v, useNativeDriver: true, speed: 22, bounciness: v ? 6 : 0 }).start();
-    };
-    const responder = PanResponder.create({
-      onMoveShouldSetPanResponder: (_e, g) => enabled && Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
-      onPanResponderMove: (_e, g) => x.setValue(Math.max(-W * 1.3, Math.min(0, g.dx + (st.opened ? -W : 0)))),
-      onPanResponderRelease: (_e, g) => {
-        const end = g.dx + (st.opened ? -W : 0);
-        if (end < -W * 0.5) {
-          if (!st.opened) haptic.select();
-          to(-W);
-        } else to(0);
-      },
-      onPanResponderTerminate: () => to(st.opened ? -W : 0),
-    });
-    return { pan: responder, settle: to };
-  }, [enabled, x]);
+  const reduce = useReducedMotion();
+  const W = SWIPE_W;
+  const x = useSharedValue(0);
+  const from = useSharedValue(0);
+  const opened = React.useCallback(() => haptic.select(), []);
+  const pan = usePanGesture({
+    enabled,
+    activeOffsetX: [-12, 12],
+    failOffsetY: [-10, 10],
+    onActivate: () => {
+      "worklet";
+      from.value = x.value;
+    },
+    onUpdate: (e) => {
+      "worklet";
+      // Past the action it drags on with resistance instead of stopping hard.
+      const raw = from.value + e.translationX;
+      x.value = raw < -W ? -W + (raw + W) * 0.3 : Math.min(0, raw);
+    },
+    onDeactivate: (e) => {
+      "worklet";
+      const rest = swipeRest(from.value + e.translationX, e.velocityX, W);
+      if (rest !== 0 && from.value === 0) scheduleOnRN(opened);
+      x.value = reduce ? rest : withSpring(rest, { ...springs.snappy, velocity: e.velocityX });
+    },
+  });
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   if (!enabled) return <>{children}</>;
   const run = () => {
-    settle(0);
+    x.set(reduce ? 0 : withSpring(0, springs.snappy));
     action.onPress();
   };
   return (
@@ -588,9 +603,9 @@ export function SwipeRow({ children, action, enabled = true, testID }: { childre
           </T>
         </Pressable>
       </View>
-      <RNAnimated.View {...pan.panHandlers} style={{ transform: [{ translateX: x }], backgroundColor: c.bg }}>
-        {children}
-      </RNAnimated.View>
+      <GestureDetector gesture={pan}>
+        <Reanimated.View style={[{ backgroundColor: c.bg }, slide]}>{children}</Reanimated.View>
+      </GestureDetector>
     </View>
   );
 }

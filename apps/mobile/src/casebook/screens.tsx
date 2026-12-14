@@ -3,13 +3,13 @@ import { pushOnce } from "@/api/prefetch";
 import { ArrowRight, Bookmark, BookmarkCheck, Check, X } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
-import Animated, { LinearTransition, useReducedMotion } from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { Button, Chips, HintText, Jyo, Label, OptionList, QuietEmpty, ResultSheet, RoundButton, RowsSkeleton, Stone, T, TabRow, toast } from "@/ds";
 import { QuestionRun, type RunResult } from "@/lab/run";
 import { seeded, shuffle } from "@/lab/scoring";
 import { Page, PlayShell, Tag } from "@/lab/shell";
-import { Enter, Press, ProgressRing, RollingNumber, StaggerList, Swap, useMotionTier } from "@/motion";
+import { Enter, presets, Press, ProgressRing, RollingNumber, StaggerList, Swap, useMotionTier } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { QuietError } from "@/library/kit";
 import { SHOWN } from "@/lib/shown";
@@ -305,7 +305,7 @@ function TimelineRun({ c, seed, onClose }: { c: Extract<Case, { format: "timelin
   const t = useTheme();
   const reduce = useReducedMotion();
   const { low } = useMotionTier();
-  const move = reduce || low ? undefined : LinearTransition.springify().stiffness(460).damping(38).mass(0.8);
+  const move = reduce || low ? undefined : presets.layout();
   const correct = c.events.map((e) => e.id);
   const pool = React.useMemo(() => shuffle(c.events, seeded(seed)), [c.events, seed]);
   const [order, setOrder] = React.useState<string[]>([]);

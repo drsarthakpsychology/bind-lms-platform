@@ -6,7 +6,7 @@ import { View } from "react-native";
 
 import type { MessageBlock, MessageSpan } from "@/api/contract";
 import { keys, useNotification } from "@/api/queries";
-import { Button, RowsSkeleton, Screen, T } from "@/ds";
+import { Button, Screen, SkeletonReading, T } from "@/ds";
 import { Load } from "@/screens/me/parts";
 import { openTarget } from "@/nav/targets";
 import { space, fonts } from "@/theme";
@@ -92,7 +92,7 @@ export function NotificationScreen() {
   return (
     <Screen testID="notification" title={n?.title} lead={n ? [n.from, when(n.createdAt)].filter(Boolean).join(" · ") : undefined} footer={action}>
       <Stack.Screen options={{ title: "" }} />
-      <Load q={q} what="this message" skeleton={<RowsSkeleton rows={3} />}>
+      <Load q={q} what="this message" skeleton={<SkeletonReading paragraphs={2} />}>
         {(d) => <MessageBody blocks={d.content.length ? d.content : [{ t: "p", spans: [{ text: d.body }] }]} />}
       </Load>
     </Screen>

@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
 import { ChevronLeft, Info, Lock, Mail, MessageCircle, TriangleAlert } from "lucide-react-native";
 import * as React from "react";
-import { Keyboard, Pressable, ScrollView, TextInput, View, useWindowDimensions } from "react-native";
+import { Keyboard, ScrollView, TextInput, View, useWindowDimensions } from "react-native";
 import Animated, { useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -193,11 +193,11 @@ export function SignInScreen({ defaultEmail = "" }: { defaultEmail?: string }) {
                   <Animated.View style={[{ gap: space[4] }, shake]}>
                     <AuthField label="Email" icon={Mail} value={email} onChangeText={(v) => { setEmail(v); if (errors.email) setErrors((x) => ({ ...x, email: undefined })); }} error={errors.email} autoComplete="email" textContentType="username" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} returnKeyType="next" onSubmitEditing={() => passwordRef.current?.focus()} placeholder="you@example.com" testID="sign-in-email" />
                     <AuthField inputRef={passwordRef} label="Password" icon={Lock} value={password} onChangeText={(v) => { setPassword(v); if (errors.password) setErrors((x) => ({ ...x, password: undefined })); }} error={errors.password} secret autoComplete="current-password" textContentType="password" autoCapitalize="none" returnKeyType="go" onSubmitEditing={() => void submit()} testID="sign-in-password" />
-                    <Pressable onPress={() => pushOnce("/forgot-password")} testID="sign-in-forgot" accessibilityRole="link" hitSlop={6} style={{ alignSelf: "flex-end", minHeight: layout.target, paddingHorizontal: space[1], justifyContent: "center", marginTop: -space[2] }}>
+                    <Press scale={0.97} onPress={() => pushOnce("/forgot-password")} testID="sign-in-forgot" accessibilityRole="link" hitSlop={6} style={{ alignSelf: "flex-end", marginTop: -space[2] }} innerStyle={{ minHeight: layout.target, paddingHorizontal: space[1], justifyContent: "center" }}>
                       <T v="small" tone="link" style={{ fontFamily: fonts.bold }}>
                         Forgot your password?
                       </T>
-                    </Pressable>
+                    </Press>
                   </Animated.View>
                   {failure ? (
                     <Animated.View entering={reduce ? undefined : presets.rise()} style={{ flexDirection: "row", gap: space[3], alignItems: "flex-start", backgroundColor: c.alertBg, borderRadius: layout.radius, padding: space[4] }}>
