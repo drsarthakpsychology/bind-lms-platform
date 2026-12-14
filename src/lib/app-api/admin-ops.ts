@@ -1,4 +1,5 @@
 import "server-only";
+import { allRows } from "@/lib/db/all-rows";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -129,7 +130,7 @@ const asStatus = (v: unknown): LessonStatus => (LESSON_STATUSES.includes(v as Le
 export async function lessonsList(db: Db, canWrite: boolean): Promise<AdminLessons> {
   const [courses, first] = await Promise.all([
     db.from("courses").select("id, title, is_published").order("title", { ascending: true }),
-    db.from("lessons").select("id, course_id, title, week, order_index, status, video_storage_path").order("order_index", { ascending: true }).order("id", { ascending: true }).limit(2000),
+    allRows(() => db.from("lessons").select("id, course_id, title, week, order_index, status, video_storage_path").order("order_index", { ascending: true }).order("id", { ascending: true })),
   ]);
   if (courses.error) throw new ApiFail("server_error");
   let rows = first.data as Record<string, unknown>[] | null;
@@ -138,7 +139,7 @@ export async function lessonsList(db: Db, canWrite: boolean): Promise<AdminLesso
     // Before the go-live step the lessons have no status column: every lesson is open.
     if (!columnMissing(first.error)) throw new ApiFail("server_error");
     statusReady = false;
-    const again = await db.from("lessons").select("id, course_id, title, week, order_index, video_storage_path").order("order_index", { ascending: true }).order("id", { ascending: true }).limit(2000);
+    const again = await allRows(() => db.from("lessons").select("id, course_id, title, week, order_index, video_storage_path").order("order_index", { ascending: true }).order("id", { ascending: true }));
     if (again.error) throw new ApiFail("server_error");
     rows = again.data as Record<string, unknown>[] | null;
   }
