@@ -222,3 +222,70 @@ export function publishedLine(r: ClinicRoundPublishResult): string {
 export function sessionWord(date: string, batch: ClinicBatch): string {
   return `${dayMonth(date)}, ${batch}`;
 }
+
+/* ------------------------------------------------- invite list (round 13b) */
+
+export const INVITE = {
+  boxLabel: "Invite students by email",
+  boxHint: "Paste emails, one per line or with commas. Only these students will see the form.",
+  add: "Add these students",
+  adding: "Adding",
+  openBoxLabel: "Invite students by email (optional)",
+  noListWarn: "Everyone in the cohort can see this form.",
+  noListAsk: "No invite list. Every student in this cohort, including online-only students, will see the form. Open anyway?",
+  openAnyway: "Open anyway",
+  addFirst: "Add emails first",
+  clear: "Clear the list",
+  clearAsk: "Clear the list?",
+  clearBody: "Everyone in the cohort will see the form again.",
+  remove: "Remove from list",
+  unlock: "Let them change it",
+  notFound: "Not found",
+  notInCohort: "Not in this cohort",
+  filterInvited: "Invited",
+  filterAll: "Everyone in cohort",
+} as const;
+
+/** "Invited 41". */
+export function invitedLine(n: number): string {
+  return `Invited ${n}`;
+}
+
+/** "12 emails pasted." */
+export function pastedLine(n: number): string {
+  return `${plural(n, "email", "emails")} pasted.`;
+}
+
+/** The answer to adding emails, in short lines. The emails themselves are listed by the screen. */
+export function inviteLines(r: NonNullable<ClinicRoundAdmin["inviteResult"]>): string[] {
+  const out = [`Added ${plural(r.added, "student", "students")}.`];
+  if (r.already) out.push(`${plural(r.already, "student was", "students were")} already on the list.`);
+  if (r.notFound.length) out.push(`${plural(r.notFound.length, "email was", "emails were")} not found.`);
+  if (r.notInCohort.length) out.push(`${plural(r.notInCohort.length, "email belongs", "emails belong")} to someone not in this cohort.`);
+  return out;
+}
+
+/** "3 students copied from the last list." */
+export function copiedLine(n: number): string {
+  return `${plural(n, "student", "students")} copied from the last list.`;
+}
+
+/** The confirm for taking one student off the list. */
+export function removeAsk(name: string, lastOne: boolean): { title: string; body: string } {
+  return {
+    title: `Remove ${name} from the list?`,
+    body: `Their answer is kept, but they will not see the form or be placed in the schedule.${lastOne ? " The list will be empty, so everyone in the cohort will see the form again." : ""}`,
+  };
+}
+
+/** The confirm for "Let them change it". */
+export function unlockAsk(name: string): { title: string; body: string } {
+  return { title: `Let ${name} change their preference?`, body: "They can save it once more. Then it locks again." };
+}
+
+/** Who opening preferences tells. */
+export function openTellLine(emails: number, listOn: boolean, everyone: number): string {
+  if (emails) return `${pastedLine(emails)} Only the students on the list are told now.`;
+  if (listOn) return "The students on the last invite list are told now.";
+  return `${everyone} students will be told now.`;
+}

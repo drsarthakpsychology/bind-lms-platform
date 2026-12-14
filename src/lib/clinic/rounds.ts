@@ -36,6 +36,7 @@ import { opdDays, type GenDay } from "./opd";
 import { applyEdit, checkPlan, makeSchedule, makeupOptions, planStats, roomCheck, suggestLeads, type PlanProblem, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
 import { TEAM_RULE, changedUsers, diffPlan, nextTeamNames, type LiveRow, type RotWant } from "./team-plan";
 import { clockWords, isWeekdayRow, loadTeams, nextDaysLine, roundModeOf, soft, stepMissing, timesOf, toDayRequest, type DayRequestRow, type MemberRow, type TeamRow } from "./teams";
+import { parseEmails } from "./invite-emails";
 import { addDays, instant, localDate, localTime, weekday } from "./time";
 import { batchOfKind } from "./timetable";
 import type { AssignmentRow, OpdSettingsRow, SessionRow } from "./types";
@@ -106,6 +107,8 @@ export type RoundParams = {
   /** Lead changes by hand in the draft (not scheduler input). */
   handLeads?: number;
 };
+
+export { parseEmails };
 
 export const ROUNDS_NOT_READY = "OPD preferences are not switched on yet. They start once the OPD preferences database update is run.";
 export const CASE_TARGET = 7;
@@ -181,22 +184,6 @@ const takesPart = (list: ReadonlySet<string> | null, userId: string) => !list ||
 
 /** A saved answer is locked unless the admin let the student change it (`locked: false`). */
 export const isLocked = (p: Pick<RoundPrefRow, "locked"> | null | undefined) => Boolean(p) && p!.locked !== false;
-
-/**
- * Pasted emails: one per line, or separated by commas, spaces or semicolons.
- * Case and spaces are ignored, duplicates dropped, order kept. Pieces with no
- * "@" (a name pasted with the email) are left out.
- */
-export function parseEmails(raw: readonly string[]): string[] {
-  const out = new Set<string>();
-  for (const chunkText of raw) {
-    for (const piece of chunkText.split(/[\s,;]+/)) {
-      const e = piece.trim().replace(/^[<("'\[]+|[>)"'\].]+$/g, "").toLowerCase();
-      if (e && e.includes("@")) out.add(e);
-    }
-  }
-  return [...out].slice(0, 2000);
-}
 
 /** Taking answers now: collecting and before the closing time (server clock). */
 export const isOpenNow = (r: RoundRow, now: number) => r.status === "collecting" && Date.parse(r.prefs_close_at) > now;
