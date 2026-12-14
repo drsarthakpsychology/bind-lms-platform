@@ -10,9 +10,11 @@ import type {
   ClinicMyAttendance,
   ClinicMyLeave,
   ClinicMyOpd,
+  ClinicMyOpdRoundFields,
   ClinicScanBody,
   ClinicScanResult,
   ClinicToday,
+  ClinicTodayRoundFields,
   ClinicVisit,
   ClinicWeek,
 } from "@/lib/app-api/contract";
@@ -37,6 +39,7 @@ import {
 import { checkLeaveSessions, overLimit, sessionsTaken, toLeaveRequest } from "./leave";
 import { normalizeCode, parseQr, verifyCode, verifyToken } from "./qr";
 import { addDays, dateRange, hhmm, instant, isDate, mondayOf } from "./time";
+import { opdRoundFields, prefFromOldPick, todayRoundFields } from "./rounds";
 import { toSession } from "./timetable";
 import type { AttendanceRow, DayNoteRow, LeaveRow, SecretRow, SessionRow } from "./types";
 
@@ -62,7 +65,7 @@ async function notesIn(db: Db, cohortId: string, from: string, to: string): Prom
 
 const sessionMap = (b: Bundle) => new Map(b.sessions.map((s) => [s.id, toSession(s)]));
 
-export async function getToday(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicToday> {
+export async function getToday(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicToday & ClinicTodayRoundFields> {
   const today = todayOf(now);
   const ctx = await context(db, userId, cohort, now);
   if (!ctx) return { v: 1, date: today, cohortId: null, note: null, sessions: [], opd: null, leavesLeft: null, logsDue: 0 };
@@ -71,7 +74,10 @@ export async function getToday(db: Db, userId: string, cohort: string | null | u
   const notes = await notesIn(db, ctx.cohortId, today, today);
   const visits = myVisits(b, userId, today);
   const v = visits.find((x) => x.date === today);
+  // OPD preference rounds (round 13): the answer due, or the next OPD day. Never fails the screen.
+  const round = await todayRoundFields(db, ctx.cohortId, userId, visits, now).catch(() => ({}));
   return {
+    ...round,
     v: 1,
     date: today,
     cohortId: ctx.cohortId,
@@ -264,12 +270,15 @@ export async function cancelLeave(db: Db, userId: string, id: string): Promise<{
 
 /* --------------------------------------------------------------- OPD */
 
-export async function getMyOpd(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicMyOpd> {
+export async function getMyOpd(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicMyOpd & ClinicMyOpdRoundFields> {
   const ctx = await context(db, userId, cohort, now);
   if (!ctx) return { v: 1, cohortId: null, batch: null, canChooseBatch: false, casesPerVisit: 2, quota: { base: 0, extras: [], total: 0, done: 0, pending: 0 }, visits: [] };
-  const visits = myVisits(ctx.b, userId, todayOf(now));
+  const plain = myVisits(ctx.b, userId, todayOf(now));
   const batch = batchOf(ctx.b, userId);
-  return { v: 1, cohortId: ctx.cohortId, batch, canChooseBatch: batch === null, casesPerVisit: ctx.b.settings.cases_per_visit, quota: quotaFor(ctx.b, userId, visits), visits };
+  // OPD preference rounds (round 13): the round line and each day's team. Never fails the screen.
+  const extra = await opdRoundFields(db, ctx.cohortId, userId, ctx.b, plain, now).catch(() => ({ round: undefined, visits: plain }));
+  const visits = extra.visits;
+  return { v: 1, cohortId: ctx.cohortId, batch, canChooseBatch: batch === null, casesPerVisit: ctx.b.settings.cases_per_visit, quota: quotaFor(ctx.b, userId, plain), visits, ...(extra.round !== undefined ? { round: extra.round } : {}) };
 }
 
 /** The student picks a batch once; after that only the admin changes it. */
@@ -281,6 +290,8 @@ export async function chooseBatch(db: Db, userId: string, batch: ClinicBatch, co
   const r = await db.from("clinic_opd_prefs").insert({ user_id: userId, cohort_id: c.cohortId, batch, set_by: userId });
   if (r.error?.code === "23505") throw new ApiFail("conflict", "Your batch is set. Ask the admin to change it.");
   must(r, null);
+  // While an OPD preference round is open, the pick also counts as an answer (older apps have no form).
+  await prefFromOldPick(db, c.cohortId, userId, batch, now);
   return getMyOpd(db, userId, c.cohortId, now);
 }
 
