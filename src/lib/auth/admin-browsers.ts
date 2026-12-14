@@ -200,6 +200,24 @@ export async function endOtherAdminBrowsers(userId: string, myToken: string): Pr
   return out.list.length === 1 && findToken(out.list, myToken) ? "ok" : "failed";
 }
 
+/**
+ * "Sign out all other devices" asked from the phone app: the phone is not a
+ * browser, so every browser goes. An empty saved list refuses every browser
+ * (adminBrowserVerdict), and the one-browser token is cleared too, so the old
+ * rule refuses them as well. "legacy": no store here, only the token rule.
+ */
+export async function endAllAdminBrowsers(userId: string): Promise<"ok" | "legacy" | "failed"> {
+  const out = await mutate(userId, (cur) => (cur.exists && !cur.list.length ? null : []));
+  if (out.status === "failed") return "failed";
+  const d = db();
+  if (d) {
+    const { error } = await d.from("profiles").update({ active_session_token: null }).eq("id", userId);
+    if (error) return "failed";
+  }
+  if (out.status === "legacy") return "legacy";
+  return out.list.length === 0 ? "ok" : "failed";
+}
+
 export type BrowserView = { id: string; label: string; signedInAt: string; lastSeenAt: string | null; current: boolean };
 
 /** For Settings: the admin's browsers, this one first. ready=false when there is no store here. */
