@@ -1,0 +1,181 @@
+"use client";
+
+import * as React from "react";
+import { Loader2 } from "lucide-react";
+
+import { countWords, wordProblem } from "@/lib/course/words";
+import { fieldClass, labelClass, primaryButton, textButton } from "@/components/ds/parts";
+import { cn } from "@/lib/utils";
+import { haptic } from "@/lib/haptics";
+import { submitTextAssignment } from "./actions";
+import { wouldBeLate } from "@/lib/course/task-words";
+import { OFFLINE, type SendHooks } from "@/lib/course/task-send";
+
+/** "Aim for 200 to 400 words", "At least 200 words", "Up to 400 words", or null. */
+export function limitLine(minWords: number | null, maxWords: number | null): string | null {
+  if (minWords && maxWords) return `Aim for ${minWords} to ${maxWords} words.`;
+  if (minWords) return `At least ${minWords} words.`;
+  if (maxWords) return `Up to ${maxWords} words.`;
+  return null;
+}
+
+/**
+ * A written answer: one text area with a live word count and the same
+ * word-limit sentence the server gives. After sending, the answer stays
+ * readable, with "Change answer" while the task allows it.
+ */
+export function TaskTextForm({
+  assignmentId,
+  sentText,
+  canChange,
+  startOpen,
+  minWords,
+  maxWords,
+  dueAt,
+  hooks,
+  label = "Your answer",
+}: {
+  assignmentId: string;
+  sentText: string | null;
+  canChange: boolean;
+  startOpen?: boolean;
+  minWords: number | null;
+  maxWords: number | null;
+  dueAt: string | null;
+  hooks: SendHooks;
+  label?: string;
+}) {
+  const id = React.useId();
+  const areaRef = React.useRef<HTMLTextAreaElement>(null);
+  const [value, setValue] = React.useState(sentText ?? "");
+  const [editing, setEditing] = React.useState(!sentText || Boolean(startOpen));
+  const [sending, setSending] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [nudge, setNudge] = React.useState(0);
+
+  const words = countWords(value);
+  const problem = value.trim() ? wordProblem(value, { minWords, maxWords }) : null;
+  const overMax = maxWords ? words > maxWords : false;
+  const limits = limitLine(minWords, maxWords);
+
+  async function send(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (sending) return;
+    const text = value.trim();
+    const stop = !text ? "Write your answer before sending." : wordProblem(text, { minWords, maxWords });
+    if (stop) {
+      setError(stop);
+      setNudge((n) => n + 1);
+      haptic("warning");
+      areaRef.current?.focus();
+      return;
+    }
+    haptic("tap");
+    setError(null);
+    setSending(true);
+    setEditing(false);
+    hooks.begin({ state: "sent", isLate: wouldBeLate(dueAt, Date.now()), text });
+    let failure: string | null = null;
+    try {
+      const fd = new FormData();
+      fd.set("textContent", text);
+      const r = await submitTextAssignment(assignmentId, { error: null }, fd);
+      failure = r.error;
+    } catch {
+      failure = OFFLINE;
+    }
+    setSending(false);
+    if (failure) {
+      hooks.fail();
+      setEditing(true);
+      setError(failure);
+      setNudge((n) => n + 1);
+      haptic("warning");
+      return;
+    }
+    haptic("success");
+    hooks.done();
+  }
+
+  if (!editing && (sentText || sending)) {
+    const shown = sentText ?? value;
+    return (
+      <div className="flex min-w-0 flex-col gap-2">
+        <p className="type-small text-muted-foreground">Your answer</p>
+        <p className={cn("whitespace-pre-wrap border-l-2 border-[var(--ds-card-line)] pl-3 type-reading [overflow-wrap:anywhere]", sending && "opacity-70")}>{shown}</p>
+        {sending ? (
+          <p className="inline-flex items-center gap-1.5 type-small text-muted-foreground">
+            <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> Sending
+          </p>
+        ) : canChange ? (
+          <button
+            type="button"
+            className={cn(textButton, "self-start")}
+            onClick={() => {
+              setValue(shown);
+              setError(null);
+              setEditing(true);
+              requestAnimationFrame(() => areaRef.current?.focus());
+            }}
+          >
+            Change answer
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+
+  const message = error ?? null;
+  return (
+    <form onSubmit={send} noValidate className="flex min-w-0 flex-col gap-2">
+      <label htmlFor={`${id}-text`} className={labelClass}>
+        {label}
+      </label>
+      <textarea
+        ref={areaRef}
+        id={`${id}-text`}
+        name="textContent"
+        rows={8}
+        value={value}
+        onChange={(e) => {
+          setValue(e.target.value);
+          setError(null);
+        }}
+        aria-invalid={message || overMax ? true : undefined}
+        aria-describedby={`${id}-count`}
+        className={cn(fieldClass, "min-h-44 resize-y leading-relaxed")}
+      />
+      <div id={`${id}-count`} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p aria-live="polite" className={cn("type-small type-num", overMax ? "font-semibold text-status-alert-fg" : "text-muted-foreground")}>
+          {words === 1 ? "1 word" : `${words} words`}
+          {limits && !problem ? <span className="text-muted-foreground">. {limits}</span> : null}
+        </p>
+      </div>
+      {message ? (
+        <p key={nudge} role="alert" className="ds-nudge type-small text-status-alert-fg [overflow-wrap:anywhere]">
+          {message}
+        </p>
+      ) : problem ? (
+        <p className={cn("type-small [overflow-wrap:anywhere]", overMax ? "text-status-alert-fg" : "text-muted-foreground")}>{problem}</p>
+      ) : null}
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
+        <button type="submit" className={cn(primaryButton, "max-sm:w-full")} aria-busy={sending || undefined}>
+          {sending ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden /> : null}
+          {sending ? "Sending" : sentText ? "Send again" : "Send"}
+        </button>
+        {sentText && !startOpen ? (
+          <button
+            type="button"
+            className={textButton}
+            onClick={() => {
+              setEditing(false);
+              setError(null);
+            }}
+          >
+            Keep what I sent
+          </button>
+        ) : null}
+      </div>
+    </form>
+  );
+}

@@ -1,7 +1,7 @@
 import "server-only";
 import type { Profile } from "@/lib/auth/session";
 import { loadLearnState } from "@/app/(dashboard)/study/actions";
-import { pickContinue, pickUpNext, type ContinueInput } from "@/app/(dashboard)/dashboard/next-step";
+import { pickContinue, pickTasksRow, pickUpNext, taskCounts, type ContinueInput } from "@/app/(dashboard)/dashboard/next-step";
 import { loadCourseOverview } from "@/components/course/course-overview";
 import { loadMyCourses } from "@/lib/course/mine";
 import { readFlags } from "@/lib/flags";
@@ -51,6 +51,11 @@ export async function loadHomeModel(profile: Profile, opts: { preview: boolean }
   const studyNext = learn ? courseNext(MODULES, learn.study, today) : null;
   const weakest = strengths.weakest[0];
 
+  // Open lecture tasks: the course models already hold each open lecture's
+  // task state, read by the engine (taskSummariesAfterGate) after the lecture
+  // gates. Locked lectures (no link) are left out.
+  const tasks = taskCounts(models.flatMap((m) => m.weeks.flatMap((w) => w.assignments.filter((a) => a.href && a.state).map((a) => ({ state: a.state!, dueAt: a.dueAt ?? null })))));
+
   const input: ContinueInput = {
     lecture: main?.next ? { ...main.next, started: main.started } : null,
     study: studyNext
@@ -58,6 +63,7 @@ export async function loadHomeModel(profile: Profile, opts: { preview: boolean }
       : null,
     weakest: weakest ? { title: weakest.title, href: weakest.practiceHref } : null,
     dailyCase: flags.learn === "unlocked" && effectiveScope !== "lectures_only" && !blockedBy("/practice/daily", blocked),
+    tasks,
   };
   const step = pickContinue(input);
   const goal = learn ? { points: learn.daily.day === today ? learn.daily.xp : 0, goal: learn.dailyGoal, streak: liveStreak(learn.streak, today) } : null;
@@ -89,6 +95,8 @@ export async function loadHomeModel(profile: Profile, opts: { preview: boolean }
     welcomeBack: Boolean(main?.started || learn?.study.last),
     allDone: step.kind === "lectures" && studyNext?.kind === "done",
     upNext: pickUpNext(input, step),
+    /** Home's "Tasks" row (website), or null when no task is open. */
+    tasksRow: pickTasksRow(tasks),
   };
 }
 
