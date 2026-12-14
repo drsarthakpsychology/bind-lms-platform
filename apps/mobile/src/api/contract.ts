@@ -2147,6 +2147,8 @@ export type ClinicRoundAdmin = {
   invite?: { on: boolean; count: number };
   /** Only on the answer to an "invite" action (or an open with `emails`). Emails are shown as typed, lower case. */
   inviteResult?: { added: number; already: number; notFound: string[]; notInCohort: string[] };
+  /** Only on the answer to opening a round: how many invites were copied from the cohort's previous round's list (given no emails). 0 or absent: nothing copied. */
+  inviteCopied?: number;
 };
 /** POST /clinic/admin/opd/round: open a round. Closing time: `closesAt` (ISO instant), or `closesOn` + `closesTime` (India date and "HH:MM"); default 5 days from now, 9 pm India time. `copyFromRoundId`: copy those answers and close at once. */
 export type ClinicRoundOpenBody = { cohortId: string; startDate: string; endDate: string; closesAt?: string; closesOn?: string; closesTime?: string; maxUnavailable?: number; copyFromRoundId?: string; notify?: boolean; /** Optional invite list: emails, each string may hold many (lines, commas, spaces or semicolons). */ emails?: string[] };
