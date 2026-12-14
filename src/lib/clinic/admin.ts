@@ -61,7 +61,7 @@ import {
 import { approvedLeaveMap, earlyLeaveMap, overLimitOnApprove, toLeaveRequest } from "./leave";
 import { generatePlan, opdDays, seatsOn, visitsNeeded } from "./opd";
 import { newSecret, showCode as codeNow } from "./qr";
-import { teamsActive, teamsAfterBatchChange } from "./teams";
+import { refuseInRoundMode, teamsActive, teamsAfterBatchChange } from "./teams";
 import { addDays, dateRange, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
 import { batchOfKind, bySchedule, expandTimetable, toSession, toSlot } from "./timetable";
 import { lastSessionOf } from "./next-session";
@@ -904,6 +904,7 @@ export async function addExtra(db: Db, body: ClinicExtraBody, actor: string, now
 export async function setBatch(db: Db, body: { cohortId: string; userId: string; batch: ClinicBatch }, actor: string, now: number): Promise<{ batch: ClinicBatch; sync?: ClinicScheduleSync }> {
   const cohortId = await requireCohort(db, body.cohortId);
   await targets(db, cohortId, [body.userId]);
+  await refuseInRoundMode(db, cohortId);
   must(await db.from("clinic_opd_prefs").upsert({ user_id: body.userId, cohort_id: cohortId, batch: body.batch, set_by: actor, updated_at: new Date(now).toISOString() }, { onConflict: "user_id,cohort_id" }), null);
   // OPD by teams: out of the old team, into a team of the new time of day, then the schedule.
   const sync = await teamsAfterBatchChange(db, cohortId, body.userId, body.batch, actor, now);

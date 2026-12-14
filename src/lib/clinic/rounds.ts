@@ -1,0 +1,1280 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import type {
+  ClinicBatch,
+  ClinicBatchTimes,
+  ClinicChatLinkBody,
+  ClinicChangeRequest,
+  ClinicMakeupOption,
+  ClinicMyOpdRoundFields,
+  ClinicMyRound,
+  ClinicPlanReason,
+  ClinicRemindResult,
+  ClinicRoundAdmin,
+  ClinicRoundAdminStatus,
+  ClinicRoundDay,
+  ClinicRoundLiveEdit,
+  ClinicRoundMakeBody,
+  ClinicRoundOpenBody,
+  ClinicRoundPatchBody,
+  ClinicRoundPreview,
+  ClinicRoundPreviewEdit,
+  ClinicRoundPrefBody,
+  ClinicRoundPublishBody,
+  ClinicRoundPublishResult,
+  ClinicRoundStatus,
+  ClinicSeats,
+  ClinicTimePref,
+  ClinicTodayRoundFields,
+  ClinicVisit,
+  ClinicVisitRoundFields,
+} from "@/lib/app-api/contract";
+import { ApiFail } from "@/lib/app-api/respond";
+import { notifyClinic } from "@/lib/notify/clinic";
+import { assertSandbox, chunk, cohortStudents, loadBundle, loadSettings, must, namesOf, opdSessionOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
+import { opdDays, type GenDay } from "./opd";
+import { applyEdit, checkPlan, makeSchedule, makeupOptions, planStats, roomCheck, suggestLeads, type PlanProblem, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
+import { TEAM_RULE, changedUsers, diffPlan, nextTeamNames, type LiveRow, type RotWant } from "./team-plan";
+import { clockWords, isWeekdayRow, loadTeams, nextDaysLine, roundModeOf, soft, stepMissing, timesOf, toDayRequest, type DayRequestRow, type MemberRow, type TeamRow } from "./teams";
+import { addDays, instant, localDate, localTime, weekday } from "./time";
+import { batchOfKind } from "./timetable";
+import type { AssignmentRow, OpdSettingsRow, SessionRow } from "./types";
+
+/**
+ * OPD preference rounds (plan: OPD scheduling rebuild). A round collects each
+ * student's morning or evening, days that suit them and dates away; the admin
+ * picks leads, makes a schedule (a draft kept on the round, made by the pure
+ * scheduler in ./round-plan.ts), edits the preview and publishes. Only Publish
+ * writes the live teams and OPD days; nothing changes by itself.
+ *
+ * Before supabase/migrations_pending/2026_12_14_opd_rounds.sql runs every read
+ * answers `ready: false` and every write answers 503 `unavailable`.
+ */
+
+export type RoundRow = {
+  id: string;
+  cohort_id: string;
+  status: ClinicRoundAdminStatus;
+  prefs_close_at: string;
+  start_date: string;
+  end_date: string;
+  max_unavailable: number;
+  lead_ids: string[];
+  params: RoundParams | null;
+  seed: number | string | null;
+  plan: RoundPlan | null;
+  before: unknown;
+  locks: Record<string, string> | null;
+  edits: number;
+  inputs_hash: string | null;
+  made_at: string | null;
+  made_by: string | null;
+  published_at: string | null;
+  published_by: string | null;
+  notified_at: string | null;
+  last_day_sent_at?: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+export type RoundPrefRow = {
+  round_id: string;
+  user_id: string;
+  cohort_id: string;
+  time_pref: ClinicTimePref;
+  weekdays: number[];
+  unavailable: string[];
+  submitted_at: string;
+  updated_at: string;
+  set_by: string | null;
+};
+export type RoundParams = {
+  startDate?: string;
+  endDate?: string;
+  weekdays?: number[];
+  seatsPerSession?: number;
+  seats?: { morning?: number; evening?: number };
+  caseTarget?: number;
+  casesPerVisit?: number;
+  holidays?: string[];
+  keepTeams?: boolean;
+  /** Lead changes by hand in the draft (not scheduler input). */
+  handLeads?: number;
+};
+
+export const ROUNDS_NOT_READY = "OPD preferences are not switched on yet. They start once the OPD preferences database update is run.";
+export const CASE_TARGET = 7;
+const BATCHES = ["morning", "evening"] as const;
+const LIVE: ClinicRoundAdminStatus[] = ["collecting", "closed", "draft", "publishing"];
+const CLOSED_LINE = "Preferences are closed now. Your last saved answer is kept.";
+
+const unready = <T>(v: T | null): T => {
+  if (v === null) throw new ApiFail("unavailable", ROUNDS_NOT_READY);
+  return v;
+};
+const iso = (now: number) => new Date(now).toISOString();
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const fmtDay = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** "Sun 20 Dec, 9 pm" for a closing instant (India time). */
+export function closeWords(at: string): string {
+  const ms = Date.parse(at);
+  return `${fmtDay(localDate(ms))}, ${clockWords(localTime(ms))}`;
+}
+
+/* ------------------------------------------------------------- reads */
+
+/** Every round of a cohort, newest first; null before the database step. */
+export async function loadRounds(db: Db, cohortId: string): Promise<RoundRow[] | null> {
+  return soft(await db.from("clinic_opd_rounds").select("*").eq("cohort_id", cohortId).order("created_at", { ascending: false }), [] as RoundRow[]);
+}
+
+/** The newest round that is not cancelled. */
+export const currentRound = (rows: readonly RoundRow[]): RoundRow | null => rows.find((r) => r.status !== "cancelled") ?? null;
+
+/** The newest published round: the schedule students have now (the current round may be the next period, still collecting). */
+export const publishedRound = (rows: readonly RoundRow[]): RoundRow | null => rows.find((r) => r.status === "published") ?? null;
+
+/** True once the database step for rounds is in. */
+export async function roundsReady(db: Db): Promise<boolean> {
+  const r = await db.from("clinic_opd_rounds").select("id").limit(1);
+  if (r.error && stepMissing(r.error)) return false;
+  must(r, null);
+  return true;
+}
+
+/** True when the cohort's newest round is published (the old rotation is off). */
+export const roundMode = roundModeOf;
+
+async function loadRound(db: Db, id: string): Promise<RoundRow> {
+  const res = await db.from("clinic_opd_rounds").select("*").eq("id", id).maybeSingle();
+  if (res.error && stepMissing(res.error)) throw new ApiFail("unavailable", ROUNDS_NOT_READY);
+  const row = must(res, null as RoundRow | null);
+  if (!row) throw new ApiFail("not_found", "That OPD round was not found.");
+  return row;
+}
+
+async function loadPrefs(db: Db, roundId: string): Promise<RoundPrefRow[]> {
+  return unready(soft(await db.from("clinic_opd_round_prefs").select("*").eq("round_id", roundId).order("user_id"), [] as RoundPrefRow[]));
+}
+
+/** Taking answers now: collecting and before the closing time (server clock). */
+export const isOpenNow = (r: RoundRow, now: number) => r.status === "collecting" && Date.parse(r.prefs_close_at) > now;
+
+/** What a student sees. */
+export function studentStatus(r: RoundRow, now: number): ClinicRoundStatus {
+  if (r.status === "published") return "published";
+  return isOpenNow(r, now) ? "open" : "closed";
+}
+
+const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
+const hasSeats = (seats: ClinicSeats, w: number) => BATCHES.some((b) => Number(seats[String(w)]?.[b] ?? 0) > 0);
+
+/** The OPD weekdays from the settings, or Monday to Saturday when none are set. */
+export function settingsWeekdays(settings: OpdSettingsRow): number[] {
+  const set = ALL_DAYS.filter((w) => hasSeats(settings.seats ?? {}, w));
+  return set.length ? set : [1, 2, 3, 4, 5, 6];
+}
+
+/** The seats used by a round: the settings, with the round's weekdays and numbers on top. */
+export function seatsFor(params: RoundParams, settings: OpdSettingsRow): ClinicSeats {
+  const base = settings.seats ?? {};
+  const weekdays = params.weekdays ?? settingsWeekdays(settings);
+  const out: ClinicSeats = {};
+  for (const w of weekdays) {
+    const row = base[String(w)] ?? {};
+    const one = (b: ClinicBatch) => {
+      const own = Number(row[b] ?? 0);
+      return params.seats?.[b] ?? params.seatsPerSession ?? (own > 0 ? own : hasSeats(base, w) ? 0 : TEAM_RULE.max);
+    };
+    out[String(w)] = { morning: one("morning"), evening: one("evening") };
+  }
+  return out;
+}
+
+/** "date|batch" keys where every OPD session is cancelled. */
+function cancelledKeys(sessions: readonly SessionRow[]): string[] {
+  const all = new Map<string, boolean>();
+  for (const s of sessions) {
+    const b = batchOfKind(s.kind);
+    if (!b) continue;
+    const k = `${s.date}|${b}`;
+    all.set(k, (all.get(k) ?? true) && s.status === "cancelled");
+  }
+  return [...all].filter(([, c]) => c).map(([k]) => k);
+}
+
+/** The round's OPD dates (for the student calendar) and weekdays (for the ticks). */
+export function roundDates(r: RoundRow, settings: OpdSettingsRow): { dates: string[]; weekdays: number[] } {
+  const seats = seatsFor(r.params ?? {}, settings);
+  const days = opdDays({ seats, startDate: r.start_date, endDate: r.end_date, holidays: settings.holidays, from: r.start_date });
+  const dates = [...new Set(days.map((d) => d.date))];
+  const weekdays = [...new Set(dates.map(weekday))].sort((a, b) => a - b);
+  return { dates, weekdays };
+}
+
+/** Fewest days to tick: two when OPD runs on three or more weekdays, else one. */
+export const minWeekdays = (weekdays: readonly number[]) => (weekdays.length >= 3 ? 2 : weekdays.length ? 1 : 0);
+
+/* ----------------------------------------------------------- student */
+
+const EMPTY_MINE = (cohortId: string | null, isReady: boolean): ClinicMyRound => ({ v: 1, ready: isReady, cohortId, round: null, pref: null, canEdit: false, schedule: null, change: null, canAskChange: false });
+
+function toChange(r: DayRequestRow): ClinicChangeRequest {
+  return { ...toDayRequest(r), kind: (r.kind ?? "other") as ClinicChangeRequest["kind"], fromDate: r.from_date ?? null, toBatch: r.to_batch ?? null };
+}
+
+/** The live team of a student (not archived), with members' names. */
+async function liveTeamOf(db: Db, cohortId: string, userId: string): Promise<{ row: TeamRow; members: MemberRow[] } | null> {
+  const loaded = await loadTeams(db, cohortId);
+  if (!loaded) return null;
+  const mine = loaded.members.find((m) => m.user_id === userId);
+  const row = mine ? loaded.teams.find((t) => t.id === mine.team_id) : undefined;
+  if (!row) return null;
+  return { row, members: loaded.members.filter((m) => m.team_id === row.id) };
+}
+
+/** Team names by id, archived ones too (an old make-up day can name an old team). */
+async function teamNames(db: Db, cohortId: string): Promise<Map<string, string>> {
+  const rows = soft(await db.from("clinic_teams").select("id, name").eq("cohort_id", cohortId), [] as { id: string; name: string }[]) ?? [];
+  return new Map(rows.map((t) => [t.id, t.name]));
+}
+
+type AssignmentPlus = AssignmentRow & { team_id?: string | null; round_id?: string | null };
+
+function dayOf(b: Bundle, a: AssignmentPlus, times: ClinicBatchTimes, myTeamId: string | null, names: Map<string, string>): ClinicRoundDay {
+  const s = opdSessionOf(b, a.date, a.batch);
+  const withTeam = a.team_id && a.team_id !== myTeamId ? names.get(a.team_id) ?? null : null;
+  return { assignmentId: a.id, date: a.date, batch: a.batch, start: s ? s.start_time.slice(0, 5) : times[a.batch].start, end: s ? s.end_time.slice(0, 5) : times[a.batch].end, withTeam };
+}
+
+/** GET /clinic/opd/round: the round, my answer, and after publish my team, my days and my change request. */
+export async function myRound(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicMyRound> {
+  const c = await studentCohort(db, userId, cohort);
+  if (!c) return EMPTY_MINE(null, await roundsReady(db));
+  const rounds = await loadRounds(db, c.cohortId);
+  if (rounds === null) return EMPTY_MINE(c.cohortId, false);
+  const cur = currentRound(rounds);
+  if (!cur) return EMPTY_MINE(c.cohortId, true);
+  const settings = await loadSettings(db, c.cohortId);
+  const times = timesOf(settings);
+  const { dates, weekdays } = roundDates(cur, settings);
+  const pref = must(await db.from("clinic_opd_round_prefs").select("*").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as RoundPrefRow | null);
+  const status = studentStatus(cur, now);
+  let schedule: ClinicMyRound["schedule"] = null;
+  let change: ClinicChangeRequest | null = null;
+  let canAskChange = false;
+  // The schedule is the newest published round's, also while the next period's answers are being collected.
+  const pub = publishedRound(rounds);
+  if (pub) {
+    const team = await liveTeamOf(db, c.cohortId, userId);
+    let teamOut: NonNullable<ClinicMyRound["schedule"]>["team"] = null;
+    if (team) {
+      const nm = await namesOf(db, team.members.map((m) => m.user_id));
+      const members = team.members
+        .map((m) => ({ userId: m.user_id, name: nm.get(m.user_id)?.name ?? null, lead: m.user_id === team.row.lead_id }))
+        .sort((a, b) => Number(b.lead) - Number(a.lead) || (a.name ?? "").localeCompare(b.name ?? ""));
+      const lead = members.find((m) => m.lead) ?? null;
+      teamOut = { id: team.row.id, name: team.row.name, batch: team.row.batch, lead: lead ? { userId: lead.userId, name: lead.name } : null, members, chatLink: team.row.chat_link ?? null, iAmLead: team.row.lead_id === userId };
+    }
+    const b = await loadBundle(db, c.cohortId, userId);
+    const today = todayOf(now);
+    const names = await teamNames(db, c.cohortId);
+    const days = (b.assignments as AssignmentPlus[]).filter((a) => a.user_id === userId && a.date >= today).sort((x, y) => x.date.localeCompare(y.date)).map((a) => dayOf(b, a, times, team?.row.id ?? null, names));
+    const person = pub.plan?.people.find((p) => p.userId === userId) ?? null;
+    const pubPref = pub.id === cur.id ? pref : must(await db.from("clinic_opd_round_prefs").select("*").eq("round_id", pub.id).eq("user_id", userId).maybeSingle(), null as RoundPrefRow | null);
+    const gotTimePref = pubPref && pubPref.time_pref !== "either" && person ? person.gotTime : null;
+    const note = gotTimePref === false && pubPref && person ? `${cap(pubPref.time_pref)} was full, so you are in the ${person.batch} this time.` : null;
+    schedule = { team: teamOut, days, gotTimePref, note };
+    const rows = (soft(await db.from("clinic_day_requests").select("*").eq("cohort_id", c.cohortId).eq("user_id", userId).order("created_at", { ascending: false }), [] as DayRequestRow[]) ?? []).filter((r) => !isWeekdayRow(r));
+    const waiting = rows.find((r) => r.status === "pending");
+    const last = waiting ?? rows[0];
+    change = last ? toChange(last) : null;
+    canAskChange = !waiting && Boolean(teamOut || days.length);
+  }
+  return {
+    v: 1,
+    ready: true,
+    cohortId: c.cohortId,
+    round: { id: cur.id, status, closesAt: new Date(Date.parse(cur.prefs_close_at)).toISOString(), startDate: cur.start_date, endDate: cur.end_date, weekdays, openDates: dates, maxUnavailable: cur.max_unavailable, minWeekdays: minWeekdays(weekdays), times },
+    pref: pref ? { timePref: pref.time_pref, weekdays: [...(pref.weekdays ?? [])].sort((a, b) => a - b), unavailable: [...(pref.unavailable ?? [])].sort(), submittedAt: pref.submitted_at, updatedAt: pref.updated_at } : null,
+    canEdit: status === "open",
+    schedule,
+    change,
+    canAskChange,
+  };
+}
+
+/** Checks an answer against the round; `admin` may go past the away limit. Answers the cleaned lists. */
+function cleanPref(r: RoundRow, settings: OpdSettingsRow, pref: { weekdays: number[]; unavailable: string[] }, admin: boolean): { weekdays: number[]; unavailable: string[] } {
+  const { dates, weekdays } = roundDates(r, settings);
+  const ticks = [...new Set(pref.weekdays)].filter((w) => weekdays.includes(w)).sort((a, b) => a - b);
+  const min = minWeekdays(weekdays);
+  if (ticks.length < min) throw new ApiFail("bad_request", min >= 2 ? "Tick at least two days." : "Tick at least one day.", { fields: ["weekdays"] });
+  const away = [...new Set(pref.unavailable)].sort();
+  const open = new Set(dates);
+  if (away.some((d) => !open.has(d))) throw new ApiFail("bad_request", "Pick only OPD dates from the calendar.", { fields: ["unavailable"] });
+  if (!admin && away.length > r.max_unavailable) throw new ApiFail("bad_request", "That is the most dates you can mark. Ask the admin if you need more.", { fields: ["unavailable"] });
+  return { weekdays: ticks, unavailable: away };
+}
+
+/** Saves an answer; the first save time never moves. */
+async function writePref(db: Db, r: RoundRow, userId: string, pref: { timePref: ClinicTimePref; weekdays: number[]; unavailable: string[] }, setBy: string | null, now: number): Promise<void> {
+  const had = must(await db.from("clinic_opd_round_prefs").select("submitted_at").eq("round_id", r.id).eq("user_id", userId).maybeSingle(), null as { submitted_at: string } | null);
+  const row = { time_pref: pref.timePref, weekdays: pref.weekdays, unavailable: pref.unavailable, updated_at: iso(now), set_by: setBy };
+  if (had) {
+    must(await db.from("clinic_opd_round_prefs").update(row).eq("round_id", r.id).eq("user_id", userId), null);
+    return;
+  }
+  const ins = await db.from("clinic_opd_round_prefs").insert({ round_id: r.id, user_id: userId, cohort_id: r.cohort_id, submitted_at: iso(now), ...row });
+  if (ins.error?.code === "23505") {
+    // Two saves at once: the other one made the row; this one updates it.
+    must(await db.from("clinic_opd_round_prefs").update(row).eq("round_id", r.id).eq("user_id", userId), null);
+    return;
+  }
+  must(ins, null);
+}
+
+/** PUT /clinic/opd/round/pref */
+export async function savePref(db: Db, userId: string, body: ClinicRoundPrefBody, now: number): Promise<ClinicMyRound> {
+  const r = await loadRound(db, body.roundId);
+  const c = await studentCohort(db, userId, r.cohort_id);
+  if (!c) throw new ApiFail("forbidden", "You are not in a cohort yet.");
+  const rounds = unready(await loadRounds(db, r.cohort_id));
+  if (currentRound(rounds)?.id !== r.id || !isOpenNow(r, now)) throw new ApiFail("conflict", CLOSED_LINE);
+  const settings = await loadSettings(db, r.cohort_id);
+  const clean = cleanPref(r, settings, body, false);
+  await writePref(db, r, userId, { timePref: body.timePref, ...clean }, null, now);
+  return myRound(db, userId, r.cohort_id, now);
+}
+
+/** Old apps' one-time morning or evening pick: while a round is open it also counts as an answer. Never fails the pick. */
+export async function prefFromOldPick(db: Db, cohortId: string, userId: string, batch: ClinicBatch, now: number): Promise<void> {
+  try {
+    const rounds = await loadRounds(db, cohortId);
+    const cur = rounds ? currentRound(rounds) : null;
+    if (!cur || !isOpenNow(cur, now)) return;
+    const had = must(await db.from("clinic_opd_round_prefs").select("user_id").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as { user_id: string } | null);
+    if (had) return;
+    await writePref(db, cur, userId, { timePref: batch, weekdays: [], unavailable: [] }, null, now);
+  } catch (e) {
+    console.error("clinic round: old pick not saved as an answer:", e instanceof Error ? e.message : e);
+  }
+}
+
+/** Optional fields for GET /clinic/today: the answer due, or the next OPD day. Empty before the step or with no round. */
+export async function todayRoundFields(db: Db, cohortId: string, userId: string, visits: readonly ClinicVisit[], now: number): Promise<ClinicTodayRoundFields> {
+  const rounds = await loadRounds(db, cohortId).catch(() => null);
+  const cur = rounds ? currentRound(rounds) : null;
+  if (!rounds || !cur) return {};
+  const today = todayOf(now);
+  let prefDue: ClinicTodayRoundFields["prefDue"] = null;
+  if (isOpenNow(cur, now)) {
+    const filled = must(await db.from("clinic_opd_round_prefs").select("user_id").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as { user_id: string } | null);
+    prefDue = { closesAt: new Date(Date.parse(cur.prefs_close_at)).toISOString(), filled: Boolean(filled) };
+  }
+  if (!publishedRound(rounds)) return { prefDue, nextOpd: null };
+  const next = visits.filter((v) => v.date > today && v.state === "upcoming").sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (!next) return { prefDue, nextOpd: null };
+  const team = await liveTeamOf(db, cohortId, userId);
+  return { prefDue, nextOpd: { date: next.date, batch: next.batch, start: next.start, end: next.end, teamName: team?.row.name ?? null } };
+}
+
+/** Optional fields for GET /clinic/opd: the round line, and each day's team. */
+export async function opdRoundFields(db: Db, cohortId: string, userId: string, b: Bundle, visits: readonly ClinicVisit[], now: number): Promise<{ round: ClinicMyOpdRoundFields["round"] | undefined; visits: (ClinicVisit & ClinicVisitRoundFields)[] }> {
+  const rounds = await loadRounds(db, cohortId).catch(() => null);
+  // Before the database step the answer keeps its old shape (no `round`).
+  if (!rounds) return { round: undefined, visits: [...visits] };
+  const cur = currentRound(rounds);
+  if (!cur) return { round: null, visits: [...visits] };
+  const filled = must(await db.from("clinic_opd_round_prefs").select("user_id").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as { user_id: string } | null);
+  const round = { status: studentStatus(cur, now), filled: Boolean(filled), closesAt: new Date(Date.parse(cur.prefs_close_at)).toISOString() };
+  if (!publishedRound(rounds)) return { round, visits: [...visits] };
+  const team = await liveTeamOf(db, cohortId, userId);
+  const names = await teamNames(db, cohortId);
+  const byId = new Map((b.assignments as AssignmentPlus[]).map((a) => [a.id, a]));
+  return {
+    round,
+    visits: visits.map((v) => {
+      const tid = byId.get(v.assignmentId)?.team_id ?? null;
+      return { ...v, teamName: tid ? names.get(tid) ?? null : null, guest: Boolean(tid && team && tid !== team.row.id) };
+    }),
+  };
+}
+
+/** PUT /clinic/opd/team/chat-link: the team's lead only, https:// only. */
+export async function setChatLink(db: Db, userId: string, body: ClinicChatLinkBody, now: number): Promise<ClinicMyRound> {
+  const c = await studentCohort(db, userId, body.cohortId);
+  if (!c) throw new ApiFail("forbidden", "You are not in a cohort yet.");
+  unready(await loadRounds(db, c.cohortId));
+  const team = await liveTeamOf(db, c.cohortId, userId);
+  if (!team) throw new ApiFail("not_found", "You are not in a team yet.");
+  if (team.row.lead_id !== userId) throw new ApiFail("forbidden", "Only your team lead can add the chat link.");
+  const link = checkLink(body.link);
+  unready(soft(await db.from("clinic_teams").update({ chat_link: link }).eq("id", team.row.id), null));
+  return myRound(db, userId, c.cohortId, now);
+}
+
+export function checkLink(raw: string | null | undefined): string | null {
+  const link = (raw ?? "").trim();
+  if (!link) return null;
+  let ok = false;
+  try {
+    const u = new URL(link);
+    ok = u.protocol === "https:" && Boolean(u.hostname) && !/\s/.test(link);
+  } catch {
+    ok = false;
+  }
+  if (!ok || !link.startsWith("https://") || link.length > 300) throw new ApiFail("bad_request", "Paste a link that starts with https://", { fields: ["link"] });
+  return link;
+}
+
+/* ------------------------------------------------------------- admin */
+
+type AdminCtx = {
+  cohortId: string;
+  settings: OpdSettingsRow;
+  times: ClinicBatchTimes;
+  people: Person[];
+  rounds: RoundRow[];
+  oldBatch: Map<string, ClinicBatch>;
+  live: { teams: TeamRow[]; members: MemberRow[] };
+};
+
+async function adminCtx(db: Db, cohortId: string): Promise<AdminCtx | null> {
+  const rounds = await loadRounds(db, cohortId);
+  if (rounds === null) return null;
+  const settings = await loadSettings(db, cohortId);
+  const people = await cohortStudents(db, cohortId);
+  const old = must(await db.from("clinic_opd_prefs").select("user_id, batch").eq("cohort_id", cohortId), [] as { user_id: string; batch: ClinicBatch }[]);
+  const live = (await loadTeams(db, cohortId)) ?? { teams: [], members: [] };
+  return { cohortId, settings, times: timesOf(settings), people, rounds, oldBatch: new Map(old.map((p) => [p.user_id, p.batch])), live };
+}
+
+function adminRoundOf(r: RoundRow, now: number): NonNullable<ClinicRoundAdmin["round"]> {
+  return {
+    id: r.id,
+    status: r.status,
+    closesAt: new Date(Date.parse(r.prefs_close_at)).toISOString(),
+    startDate: r.start_date,
+    endDate: r.end_date,
+    maxUnavailable: r.max_unavailable,
+    leadIds: r.lead_ids ?? [],
+    edits: r.edits ?? 0,
+    madeAt: r.made_at,
+    publishedAt: r.published_at,
+    open: isOpenNow(r, now),
+  };
+}
+
+/** GET /clinic/admin/opd/round?cohort= */
+export async function roundAdmin(db: Db, cohort: string | null | undefined, canWrite: boolean, now: number): Promise<ClinicRoundAdmin> {
+  const cohortId = await requireCohort(db, cohort);
+  const ctx = await adminCtx(db, cohortId);
+  const settings = ctx?.settings ?? (await loadSettings(db, cohortId));
+  const defaults = {
+    startDate: settings.start_date,
+    endDate: settings.end_date,
+    weekdays: settingsWeekdays(settings),
+    seatsPerSession: Math.max(0, ...Object.values(settings.seats ?? {}).flatMap((r) => [Number(r.morning ?? 0), Number(r.evening ?? 0)])) || TEAM_RULE.max,
+    caseTarget: CASE_TARGET,
+    casesPerVisit: settings.cases_per_visit,
+  };
+  if (!ctx) {
+    return { v: 1, ready: false, cohortId, canWrite, mode: "rotation", times: timesOf(settings), round: null, answered: { count: 0, total: 0 }, counts: { morning: 0, evening: 0, either: 0, none: 0 }, people: [], leads: { suggested: { morning: 0, evening: 0, total: 0 }, needed: 0, picked: { morning: 0, evening: 0, either: 0 } }, defaults, liveTeams: 0, history: [] };
+  }
+  const cur = currentRound(ctx.rounds);
+  const prefs = cur ? await loadPrefs(db, cur.id) : [];
+  const prefOf = new Map(prefs.map((p) => [p.user_id, p]));
+  const placed = new Set(ctx.live.members.map((m) => m.user_id));
+  const leads = new Set(cur?.lead_ids ?? []);
+  const people = ctx.people.map((p) => {
+    const pr = prefOf.get(p.userId);
+    const old = ctx.oldBatch.get(p.userId) ?? null;
+    return {
+      userId: p.userId,
+      name: p.name,
+      roll: p.roll,
+      answered: Boolean(pr),
+      timePref: pr?.time_pref ?? old,
+      weekdays: [...(pr?.weekdays ?? [])].sort((a, b) => a - b),
+      away: pr?.unavailable?.length ?? 0,
+      awayDates: [...(pr?.unavailable ?? [])].sort(),
+      submittedAt: pr?.submitted_at ?? null,
+      filledByAdmin: Boolean(pr?.set_by && pr.set_by !== p.userId),
+      lead: leads.has(p.userId),
+      source: pr ? ("form" as const) : old ? ("old" as const) : ("none" as const),
+      inSchedule: placed.has(p.userId),
+    };
+  });
+  const counts = { morning: 0, evening: 0, either: 0, none: 0 };
+  for (const p of people) {
+    if (p.answered) counts[p.timePref as ClinicTimePref]++;
+    else counts.none++;
+  }
+  // The lead estimate counts an earlier morning or evening pick for students who have not answered.
+  const est = { morning: 0, evening: 0, either: 0, none: 0 };
+  for (const p of people) {
+    if (p.timePref) est[p.timePref]++;
+    else est.none++;
+  }
+  const s = suggestLeads(est, { ...TEAM_RULE });
+  const picked = { morning: 0, evening: 0, either: 0 };
+  for (const p of people) if (p.lead) picked[p.timePref === "morning" || p.timePref === "evening" ? p.timePref : "either"]++;
+  return {
+    v: 1,
+    ready: true,
+    cohortId,
+    canWrite,
+    // Same rule as the old team code: any round that is not cancelled switches the old rotation off.
+    mode: cur ? "round" : "rotation",
+    times: ctx.times,
+    round: cur ? adminRoundOf(cur, now) : null,
+    answered: { count: people.filter((p) => p.answered).length, total: people.length },
+    counts,
+    people,
+    leads: { suggested: { morning: s.morning, evening: s.evening, total: s.total }, needed: s.needed, picked },
+    defaults: cur ? { ...defaults, startDate: cur.params?.startDate ?? cur.start_date, endDate: cur.params?.endDate ?? cur.end_date, weekdays: cur.params?.weekdays ?? defaults.weekdays, caseTarget: cur.params?.caseTarget ?? CASE_TARGET, casesPerVisit: cur.params?.casesPerVisit ?? defaults.casesPerVisit } : defaults,
+    liveTeams: ctx.live.teams.length,
+    history: ctx.rounds.filter((r) => r.status === "published").map((r) => ({ id: r.id, startDate: r.start_date, endDate: r.end_date, publishedAt: r.published_at })),
+  };
+}
+
+function closingOf(body: { closesAt?: string; closesOn?: string; closesTime?: string }, now: number): number {
+  let at: number;
+  if (body.closesAt) {
+    // A time with no zone ("2026-12-18T21:00") is India time, like every other clinic time.
+    const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(:\d{2}(\.\d+)?)?$/.exec(body.closesAt);
+    at = m ? instant(m[1]!, m[2]!) : Date.parse(body.closesAt);
+  }
+  else if (body.closesOn) at = instant(body.closesOn, body.closesTime ?? "21:00");
+  else at = instant(addDays(todayOf(now), 5), "21:00");
+  if (!Number.isFinite(at) || at <= now) throw new ApiFail("bad_request", "Pick a closing time after now.", { fields: ["closesAt"] });
+  return at;
+}
+
+async function studentIds(db: Db, cohortId: string): Promise<string[]> {
+  return (await cohortStudents(db, cohortId)).map((p) => p.userId);
+}
+
+/** POST /clinic/admin/opd/round: open a round (students are told once), or copy the last answers (nobody is asked). */
+export async function openRound(db: Db, body: ClinicRoundOpenBody, actor: string, now: number): Promise<ClinicRoundAdmin> {
+  const cohortId = await requireCohort(db, body.cohortId);
+  await assertSandbox([cohortId]);
+  const rounds = unready(await loadRounds(db, cohortId));
+  if (body.endDate < body.startDate) throw new ApiFail("bad_request", "The end date must be on or after the start date.", { fields: ["endDate"] });
+  if (Date.parse(`${body.endDate}T00:00:00Z`) - Date.parse(`${body.startDate}T00:00:00Z`) > 366 * 86_400_000) throw new ApiFail("bad_request", "Pick at most one year.", { fields: ["endDate"] });
+  if (body.endDate < todayOf(now)) throw new ApiFail("bad_request", "The end date has passed.", { fields: ["endDate"] });
+  if (rounds.some((r) => LIVE.includes(r.status))) throw new ApiFail("conflict", "An OPD round is already going for this cohort. Publish or cancel it first.");
+  const copyFrom = body.copyFromRoundId ? rounds.find((r) => r.id === body.copyFromRoundId) : null;
+  if (body.copyFromRoundId && !copyFrom) throw new ApiFail("not_found", "That earlier round was not found.");
+  const closesAt = copyFrom ? now : closingOf(body, now);
+  // Leads are prefilled with the current leads.
+  const live = (await loadTeams(db, cohortId)) ?? { teams: [], members: [] };
+  const leadIds = [...new Set(live.teams.map((t) => t.lead_id).filter((x): x is string => Boolean(x)))];
+  const id = crypto.randomUUID();
+  const ins = await db.from("clinic_opd_rounds").insert({
+    id,
+    cohort_id: cohortId,
+    status: copyFrom ? "closed" : "collecting",
+    prefs_close_at: iso(closesAt),
+    start_date: body.startDate,
+    end_date: body.endDate,
+    max_unavailable: body.maxUnavailable ?? 8,
+    lead_ids: leadIds,
+    params: {},
+    locks: {},
+    edits: 0,
+    created_by: actor,
+    created_at: iso(now),
+    updated_at: iso(now),
+  });
+  if (ins.error?.code === "23505") throw new ApiFail("conflict", "An OPD round is already going for this cohort. Publish or cancel it first.");
+  unready(soft(ins, null));
+  const round = await loadRound(db, id);
+  if (copyFrom) {
+    // Their last answers, as they were (dates away outside the new dates drop out).
+    const { dates } = roundDates(round, await loadSettings(db, cohortId));
+    const open = new Set(dates);
+    const old = await loadPrefs(db, copyFrom.id);
+    for (const part of chunk(old, 200)) {
+      must(
+        await db.from("clinic_opd_round_prefs").insert(
+          part.map((p) => ({ round_id: id, user_id: p.user_id, cohort_id: cohortId, time_pref: p.time_pref, weekdays: p.weekdays ?? [], unavailable: (p.unavailable ?? []).filter((d) => open.has(d)), submitted_at: p.submitted_at, updated_at: iso(now), set_by: p.set_by })),
+        ),
+        null,
+      );
+    }
+  } else if (body.notify !== false) {
+    await notifyClinic({ userIds: await studentIds(db, cohortId), title: "OPD preference is open", text: `Tell us morning or evening, the days that suit you and the dates you cannot come. Open until ${closeWords(iso(closesAt))}.`, sentBy: actor, link: "/opd" });
+  }
+  return roundAdmin(db, cohortId, true, now);
+}
+
+/** Moves a round from one status to another only if nobody changed it meanwhile. */
+async function claim(db: Db, r: RoundRow, patch: Record<string, unknown>, now: number): Promise<RoundRow> {
+  const rows = must(await db.from("clinic_opd_rounds").update({ ...patch, updated_at: iso(now) }).eq("id", r.id).eq("status", r.status).eq("edits", r.edits).select("*"), [] as RoundRow[]);
+  if (!rows[0]) throw new ApiFail("conflict", "This round just changed. Reload and try again.");
+  return rows[0];
+}
+
+/** PATCH /clinic/admin/opd/round/:id */
+export async function patchRound(db: Db, id: string, body: ClinicRoundPatchBody, actor: string, now: number): Promise<ClinicRoundAdmin> {
+  const r = await loadRound(db, id);
+  await assertSandbox([r.cohort_id]);
+  if (r.status === "cancelled") throw new ApiFail("conflict", "This round was cancelled.");
+  switch (body.action) {
+    case "close": {
+      if (r.status !== "collecting") throw new ApiFail("conflict", "Preferences are already closed.");
+      await claim(db, r, { status: "closed", prefs_close_at: iso(Math.min(now, Date.parse(r.prefs_close_at))) }, now);
+      break;
+    }
+    case "reopen":
+    case "extend": {
+      if (r.status !== "collecting" && r.status !== "closed" && r.status !== "draft") throw new ApiFail("conflict", "A published schedule cannot take answers again. Start the next period instead.");
+      await claim(db, r, { status: "collecting", prefs_close_at: iso(closingOf(body, now)) }, now);
+      break;
+    }
+    case "cancel": {
+      if (r.status === "published" || r.status === "publishing") throw new ApiFail("conflict", "A published schedule cannot be cancelled. Change it in the Published tab.");
+      await claim(db, r, { status: "cancelled" }, now);
+      break;
+    }
+    case "leads": {
+      if (r.status === "published" || r.status === "publishing") throw new ApiFail("conflict", "The schedule is published. Change a lead in the Published tab.");
+      const known = new Set(await studentIds(db, r.cohort_id));
+      const leadIds = [...new Set(body.leadIds)];
+      if (leadIds.some((u) => !known.has(u))) throw new ApiFail("bad_request", "A lead you picked is not a student of this cohort.", { fields: ["leadIds"] });
+      must(await db.from("clinic_opd_rounds").update({ lead_ids: leadIds, updated_at: iso(now) }).eq("id", r.id), null);
+      break;
+    }
+    case "pref": {
+      if (r.status === "published" || r.status === "publishing") throw new ApiFail("conflict", "The schedule is published. Answers can no longer change.");
+      if (!(await studentIds(db, r.cohort_id)).includes(body.userId)) throw new ApiFail("not_found", "That student is not in this cohort.");
+      const clean = cleanPref(r, await loadSettings(db, r.cohort_id), body.pref, true);
+      await writePref(db, r, body.userId, { timePref: body.pref.timePref, ...clean }, actor, now);
+      break;
+    }
+  }
+  return roundAdmin(db, r.cohort_id, true, now);
+}
+
+/** POST /clinic/admin/opd/round/:id/remind: those who have not answered. */
+export async function remindRound(db: Db, id: string, actor: string, now: number): Promise<ClinicRemindResult> {
+  const r = await loadRound(db, id);
+  await assertSandbox([r.cohort_id]);
+  if (!isOpenNow(r, now)) throw new ApiFail("conflict", "Preferences are closed, so there is nobody to remind.");
+  const done = new Set((await loadPrefs(db, r.id)).map((p) => p.user_id));
+  const ids = (await studentIds(db, r.cohort_id)).filter((u) => !done.has(u));
+  if (!ids.length) return { notified: 0 };
+  const notified = await notifyClinic({ userIds: ids, title: "OPD preference", text: `Please fill your OPD preference. Open until ${closeWords(r.prefs_close_at)}.`, sentBy: actor, link: "/opd" });
+  return { notified };
+}
+
+/* ------------------------------------------------------ the schedule */
+
+type MakeCtx = {
+  round: RoundRow;
+  b: Bundle;
+  people: Person[];
+  params: RoundParams;
+  input: RoundInput;
+  hash: string;
+  live: { teams: TeamRow[]; members: MemberRow[] };
+  allTeams: TeamRow[];
+  window: { start: string; end: string; from: string };
+  logged: Set<string>;
+  names: Map<string, string | null>;
+};
+
+/** Every number and list the scheduler gets, from the database as it is now. */
+async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: number, now: number): Promise<MakeCtx> {
+  const cohortId = round.cohort_id;
+  const b = await loadBundle(db, cohortId);
+  const people = await cohortStudents(db, cohortId);
+  const prefs = await loadPrefs(db, round.id);
+  const prefOf = new Map(prefs.map((p) => [p.user_id, p]));
+  const oldBatch = new Map(b.prefs.map((p) => [p.user_id, p.batch]));
+  const reqs = (soft(await db.from("clinic_day_requests").select("*").eq("cohort_id", cohortId), [] as DayRequestRow[]) ?? []).filter(isWeekdayRow);
+  const fixedDay = new Map(reqs.filter((r) => r.status === "approved").map((r) => [r.user_id, r.weekday]));
+  const leaveDates = new Map<string, string[]>();
+  for (const l of b.leaves) {
+    if (l.status !== "approved" || l.kind !== "leave") continue;
+    for (const sid of l.session_ids) {
+      const s = b.sessionById.get(sid);
+      if (s) leaveDates.set(l.user_id, [...(leaveDates.get(l.user_id) ?? []), s.date]);
+    }
+  }
+  const rounds = (await loadRounds(db, cohortId)) ?? [];
+  const lost = new Map<string, number>();
+  for (const r of rounds) {
+    if (r.id === round.id || r.status !== "published" || !r.plan) continue;
+    for (const p of r.plan.people ?? []) if (p.gotTime === false) lost.set(p.userId, (lost.get(p.userId) ?? 0) + 1);
+  }
+  const start = params.startDate ?? round.start_date;
+  const end = params.endDate ?? round.end_date;
+  const tomorrow = addDays(todayOf(now), 1);
+  const from = start > tomorrow ? start : tomorrow;
+  const days: GenDay[] = opdDays({ seats: seatsFor(params, b.settings), startDate: start, endDate: end, holidays: params.holidays ?? b.settings.holidays, cancelled: cancelledKeys(b.sessions), from });
+  const students: RoundStudent[] = people.map((p) => {
+    const pr = prefOf.get(p.userId);
+    const away = [...new Set([...(pr?.unavailable ?? []), ...(leaveDates.get(p.userId) ?? [])])].sort();
+    const fixed = fixedDay.get(p.userId);
+    return {
+      userId: p.userId,
+      name: p.name,
+      joinedOn: p.joinedOn,
+      timePref: pr?.time_pref ?? oldBatch.get(p.userId) ?? null,
+      weekdays: pr ? [...(pr.weekdays ?? [])].sort((x, y) => x - y) : fixed !== undefined ? [fixed] : [],
+      unavailable: away,
+      submittedAt: pr?.submitted_at ?? null,
+      lostBefore: lost.get(p.userId) ?? 0,
+    };
+  });
+  const loaded = (await loadTeams(db, cohortId)) ?? { teams: [], members: [] };
+  const allTeams = soft(await db.from("clinic_teams").select("*").eq("cohort_id", cohortId), [] as TeamRow[]) ?? [];
+  const logged = new Set(b.logs.map((l) => l.assignment_id));
+  const known = new Set(people.map((p) => p.userId));
+  const fixedVisits = b.assignments.filter((a) => logged.has(a.id) && known.has(a.user_id) && a.date >= from && a.date <= end).map((a) => ({ userId: a.user_id, date: a.date, batch: a.batch }));
+  const keepTeams = params.keepTeams
+    ? loaded.teams.map((t) => ({ teamId: t.id, name: t.name, batch: t.batch, leadId: t.lead_id, members: loaded.members.filter((m) => m.team_id === t.id && known.has(m.user_id)).map((m) => m.user_id) }))
+    : undefined;
+  const input: RoundInput = {
+    seed,
+    students,
+    leadIds: [...(round.lead_ids ?? [])],
+    days,
+    caseTarget: params.caseTarget ?? CASE_TARGET,
+    casesPerVisit: params.casesPerVisit ?? b.settings.cases_per_visit,
+    rule: { ...TEAM_RULE },
+    usedNames: allTeams.map((t) => t.name),
+    ...(keepTeams ? { keepTeams } : {}),
+    locks: { ...(round.locks ?? {}) },
+    fixedVisits,
+  };
+  const hash = createHash("sha256")
+    .update(JSON.stringify({ students: input.students.map((s) => ({ ...s, name: null })), leadIds: [...input.leadIds].sort(), days: input.days, caseTarget: input.caseTarget, casesPerVisit: input.casesPerVisit, keep: Boolean(keepTeams) }))
+    .digest("hex")
+    .slice(0, 32);
+  return { round, b, people, params, input, hash, live: loaded, allTeams, window: { start, end, from }, logged, names: new Map(people.map((p) => [p.userId, p.name])) };
+}
+
+const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]!;
+const seedOf = (r: RoundRow) => (r.seed === null || r.seed === undefined ? null : Number(r.seed));
+
+function refuseMake(res: Extract<ReturnType<typeof makeSchedule>, { ok: false }>): never {
+  switch (res.reason) {
+    case "no_students":
+      throw new ApiFail("conflict", "There are no students in this cohort yet.");
+    case "no_days":
+      throw new ApiFail("conflict", `There are no ${res.batch ? `${res.batch} ` : ""}OPD dates between these dates. Check the OPD days of the week and the dates.`);
+    case "bad_lead":
+      throw new ApiFail("conflict", "A lead you picked is not a student of this cohort any more. Pick the leads again.");
+    default: {
+      const more = res.more ?? 1;
+      throw new ApiFail("conflict", `${cap(res.batch ?? "morning")} needs ${plural(more, "more lead", "more leads")}. Teams would be over ${TEAM_RULE.max}.`, { batch: res.batch ?? null, more });
+    }
+  }
+}
+
+/** POST /clinic/admin/opd/round/:id/make: a draft schedule on the round. Nothing live changes. */
+export async function makeRound(db: Db, id: string, body: ClinicRoundMakeBody, actor: string, now: number): Promise<ClinicRoundPreview> {
+  const r = await loadRound(db, id);
+  await assertSandbox([r.cohort_id]);
+  if (r.status === "published" || r.status === "publishing") throw new ApiFail("conflict", "This schedule is published. Start the next period to make a new one.");
+  if (r.status === "cancelled") throw new ApiFail("conflict", "This round was cancelled.");
+  if (isOpenNow(r, now)) throw new ApiFail("conflict", "Preferences are still open. Close them first.");
+  const rounds = (await loadRounds(db, r.cohort_id)) ?? [];
+  const hadPublished = rounds.some((x) => x.status === "published");
+  const prev = r.params ?? {};
+  const params: RoundParams = {
+    ...prev,
+    ...Object.fromEntries(Object.entries({ startDate: body.startDate, endDate: body.endDate, weekdays: body.weekdays, seatsPerSession: body.seatsPerSession, seats: body.seats, caseTarget: body.caseTarget, casesPerVisit: body.casesPerVisit, holidays: body.holidays, keepTeams: body.keepTeams }).filter(([, v]) => v !== undefined)),
+  };
+  // First schedule for a cohort: new random teams; from the second period on: keep the same teams.
+  if (params.keepTeams === undefined) params.keepTeams = hadPublished;
+  // A new shuffle loses lead changes made by hand (the confirm said so).
+  if (body.reroll || seedOf(r) === null) delete params.handLeads;
+  if (params.startDate && params.endDate && params.endDate < params.startDate) throw new ApiFail("bad_request", "The end date must be on or after the start date.", { fields: ["endDate"] });
+  const fresh = Boolean(body.reroll) || seedOf(r) === null;
+  const seed = fresh ? newSeed() : seedOf(r)!;
+  const keepMoves = !body.reroll || Boolean(body.keepHandMoves);
+  const locks = keepMoves ? { ...(r.locks ?? {}) } : {};
+  const ctx = await makeCtx(db, { ...r, locks }, params, seed, now);
+  const res = makeSchedule(ctx.input);
+  if (!res.ok) refuseMake(res);
+  const rows = must(
+    await db
+      .from("clinic_opd_rounds")
+      .update({ status: "draft", params, seed, plan: res.plan, locks, edits: keepMoves ? r.edits ?? 0 : 0, inputs_hash: ctx.hash, made_at: iso(now), made_by: actor, updated_at: iso(now) })
+      .eq("id", r.id)
+      .eq("status", r.status)
+      .select("*"),
+    [] as RoundRow[],
+  );
+  if (!rows[0]) throw new ApiFail("conflict", "This round just changed. Reload and try again.");
+  return previewFrom(db, { ...ctx, round: rows[0] });
+}
+
+/** The scheduler's line, with dates in words ("Tue 22 Dec"). */
+function problemText(p: PlanProblem): string {
+  return p.text.replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (d) => fmtDay(d));
+}
+
+const NOT_POSSIBLE: Record<string, string> = {
+  move: "That move is not possible. A lead cannot be moved; pick a new lead for the team first.",
+  lead: "That student cannot be the lead of this team.",
+  swapLead: "Those two leads cannot swap.",
+  visit: "That visit cannot move there. The date has no free seat, or the student cannot come then.",
+};
+
+/** What changed since the preview was made, as short plain items. */
+function staleOf(ctx: MakeCtx, plan: RoundPlan): string[] {
+  if (ctx.round.inputs_hash && ctx.round.inputs_hash === ctx.hash) return [];
+  const out: string[] = [];
+  const inPlan = new Set(plan.people.map((p) => p.userId));
+  const now = new Set(ctx.input.students.map((s) => s.userId));
+  const added = ctx.input.students.filter((s) => !inPlan.has(s.userId)).length;
+  const gone = plan.people.filter((p) => !now.has(p.userId)).length;
+  const away = new Map(ctx.input.students.map((s) => [s.userId, new Set(s.unavailable)]));
+  const clashes = plan.visits.filter((v) => away.get(v.userId)?.has(v.date)).length;
+  const leadGone = (ctx.round.lead_ids ?? []).filter((u) => !now.has(u)).length;
+  if (added) out.push(plural(added, "new student", "new students"));
+  if (gone) out.push(plural(gone, "student left", "students left"));
+  if (clashes) out.push(plural(clashes, "new leave", "new leaves"));
+  if (leadGone) out.push(plural(leadGone, "lead left", "leads left"));
+  if (!out.length) out.push("answers or OPD dates changed");
+  return out;
+}
+
+async function noSessionDates(ctx: MakeCtx, plan: RoundPlan): Promise<string[]> {
+  const keys = new Set(plan.visits.map((v) => `${v.date}|${v.batch}`));
+  const out = new Set<string>();
+  for (const k of keys) {
+    const [date, batch] = k.split("|") as [string, ClinicBatch];
+    if (!opdSessionOf(ctx.b, date, batch)) out.add(date);
+  }
+  return [...out].sort();
+}
+
+async function previewFrom(db: Db, ctx: MakeCtx): Promise<ClinicRoundPreview> {
+  const r = ctx.round;
+  const plan = r.plan;
+  const base: ClinicRoundPreview = { v: 1, roundId: r.id, status: r.status, made: false, seed: seedOf(r), edits: r.edits ?? 0, visitsEach: 0, teams: [], days: [], stats: null, room: null, problems: [], stale: [], noSession: [] };
+  if (!plan) return base;
+  const names = new Map(ctx.names);
+  const missing = plan.people.map((p) => p.userId).filter((u) => !names.has(u));
+  if (missing.length) for (const [k, v] of await namesOf(db, missing)) names.set(k, v.name);
+  const personOf = new Map(plan.people.map((p) => [p.userId, p]));
+  const locks = r.locks ?? {};
+  const teamName = new Map(plan.teams.map((t) => [t.key, t.name]));
+  const seatsAt = new Map(ctx.input.days.map((d) => [`${d.date}|${d.batch}`, d.seats]));
+  const byDay = new Map<string, { date: string; batch: ClinicBatch; teams: Set<string>; guests: string[]; used: number }>();
+  for (const v of plan.visits) {
+    const k = `${v.date}|${v.batch}`;
+    const d = byDay.get(k) ?? { date: v.date, batch: v.batch, teams: new Set<string>(), guests: [], used: 0 };
+    d.used++;
+    if (v.guest) d.guests.push(names.get(v.userId) ?? "A student");
+    else d.teams.add(teamName.get(v.teamKey) ?? v.teamKey);
+    byDay.set(k, d);
+  }
+  const sizes: Record<ClinicBatch, { count: number; size: number }> = { morning: { count: 0, size: 0 }, evening: { count: 0, size: 0 } };
+  for (const t of plan.teams) {
+    sizes[t.batch].count++;
+    sizes[t.batch].size = Math.max(sizes[t.batch].size, t.members.length);
+  }
+  // Hard problems block Publish; the others are warnings.
+  const problems = r.status === "published" ? [] : checkPlan(plan, ctx.input).map((p) => ({ code: p.code, hard: p.hard, ...(p.userId ? { userId: p.userId } : {}), ...(p.date ? { date: p.date } : {}), text: problemText(p) }));
+  const out: ClinicRoundPreview = {
+    ...base,
+    made: true,
+    visitsEach: plan.visitsEach,
+    teams: plan.teams.map((t) => ({
+      key: t.key,
+      teamId: t.teamId,
+      name: t.name,
+      batch: t.batch,
+      leadId: t.leadId,
+      leadName: t.leadId ? names.get(t.leadId) ?? null : null,
+      members: t.members
+        .map((u) => {
+          const p = personOf.get(u);
+          return { userId: u, name: names.get(u) ?? null, lead: u === t.leadId, locked: Boolean(locks[u]), gotTime: p?.gotTime ?? null, onTickedDay: p?.onTickedDay ?? 0, visits: p?.visits ?? 0, reasons: [...(p?.reasons ?? [])] as ClinicPlanReason[] };
+        })
+        .sort((a, b) => Number(b.lead) - Number(a.lead) || (a.name ?? "").localeCompare(b.name ?? "")),
+      days: [...t.days].sort(),
+    })),
+    days: [...byDay.values()]
+      .sort((a, b) => a.date.localeCompare(b.date) || a.batch.localeCompare(b.batch))
+      .map((d) => ({ date: d.date, weekday: weekday(d.date), batch: d.batch, seats: seatsAt.get(`${d.date}|${d.batch}`) ?? 0, used: d.used, teams: [...d.teams], guests: d.guests.sort() })),
+    stats: planStats(plan, ctx.input),
+    room: roomCheck(ctx.input, sizes),
+    problems,
+    stale: r.status === "published" ? [] : staleOf(ctx, plan),
+    noSession: await noSessionDates(ctx, plan),
+    handLeads: r.params?.handLeads ?? 0,
+  };
+  if (r.status === "published") {
+    const placed = new Set(ctx.live.members.map((m) => m.user_id));
+    out.notInSchedule = ctx.people.filter((p) => !placed.has(p.userId)).map((p) => ({ userId: p.userId, name: p.name }));
+  }
+  return out;
+}
+
+async function ctxFor(db: Db, r: RoundRow, now: number): Promise<MakeCtx> {
+  return makeCtx(db, r, r.params ?? {}, seedOf(r) ?? 0, now);
+}
+
+/** GET /clinic/admin/opd/round/:id/preview */
+export async function previewOf(db: Db, id: string, now: number): Promise<ClinicRoundPreview> {
+  const r = await loadRound(db, id);
+  return previewFrom(db, await ctxFor(db, r, now));
+}
+
+function planEditOf(plan: RoundPlan, edit: Exclude<ClinicRoundPreviewEdit, { action: "discard" }>, makeup: (u: string, d: string) => { date: string }[]): void {
+  const team = (k: string) => plan.teams.find((t) => t.key === k);
+  const inPlan = (u: string) => plan.people.some((p) => p.userId === u);
+  if (edit.action === "move") {
+    if (!inPlan(edit.userId)) throw new ApiFail("not_found", "That student is not in this schedule.");
+    if (!team(edit.toTeamKey)) throw new ApiFail("not_found", "That team was not found.");
+  } else if (edit.action === "lead") {
+    if (!team(edit.teamKey)?.members.includes(edit.userId)) throw new ApiFail("bad_request", "The lead must be in the team.", { fields: ["userId"] });
+  } else if (edit.action === "swapLead") {
+    if (!team(edit.a) || !team(edit.b)) throw new ApiFail("not_found", "That team was not found.");
+  } else {
+    if (!plan.visits.some((v) => v.userId === edit.userId && v.date === edit.fromDate)) throw new ApiFail("bad_request", "That student has no visit on that date.", { fields: ["fromDate"] });
+    if (!makeup(edit.userId, edit.fromDate).some((o) => o.date === edit.toDate)) throw new ApiFail("bad_request", "That date has no free seat. Pick another.", { fields: ["toDate"] });
+  }
+}
+
+/** PATCH /clinic/admin/opd/round/:id/preview: one change by hand to the draft, or discard it. */
+export async function editPreview(db: Db, id: string, edit: ClinicRoundPreviewEdit, actor: string, now: number): Promise<ClinicRoundPreview> {
+  const r = await loadRound(db, id);
+  await assertSandbox([r.cohort_id]);
+  if (r.status !== "draft" || !r.plan) throw new ApiFail("conflict", r.status === "published" ? "This schedule is published. Change it in the Published tab." : "There is no schedule to change. Make the schedule first.");
+  if (edit.action === "discard") {
+    const done = await claim(db, r, { status: "closed", plan: null, seed: null, locks: {}, edits: 0, inputs_hash: null, made_at: null, made_by: null }, now);
+    return previewFrom(db, await ctxFor(db, done, now));
+  }
+  const ctx = await ctxFor(db, r, now);
+  planEditOf(r.plan, edit, (u, d) => makeupOptions(r.plan!, ctx.input, u, d));
+  const plan = applyEdit(r.plan, ctx.input, edit);
+  if (plan === r.plan) throw new ApiFail("conflict", NOT_POSSIBLE[edit.action] ?? "That change is not possible.");
+  // Lead changes by hand are not kept by "Shuffle teams again": counted so the confirm can say so.
+  const params = edit.action === "lead" || edit.action === "swapLead" ? { ...(r.params ?? {}), handLeads: (r.params?.handLeads ?? 0) + 1 } : r.params ?? {};
+  const locks = { ...(r.locks ?? {}) };
+  if (edit.action === "move") locks[edit.userId] = edit.toTeamKey;
+  const done = await claim(db, r, { plan, locks, params, edits: (r.edits ?? 0) + 1, made_by: actor }, now);
+  return previewFrom(db, { ...ctx, round: done });
+}
+
+/** Makes the live OPD days of some students match a plan (from tomorrow, inside the round's dates). Logged days never change. */
+async function writeDays(db: Db, ctx: MakeCtx, plan: RoundPlan, users: ReadonlySet<string> | null, rowByKey: Map<string, string>, actor: string, now: number): Promise<{ added: number; removed: number; changed: string[] }> {
+  const { from, end } = ctx.window;
+  const cohortId = ctx.round.cohort_id;
+  // Publish (no `users`): only the scheduled students. Days of anyone else (test accounts, former members) stay as they are.
+  const scope = users ?? new Set(ctx.input.students.map((x) => x.userId));
+  const inScope = (u: string) => scope.has(u);
+  const want: RotWant[] = plan.visits.filter((v) => inScope(v.userId) && v.date >= from && v.date <= end).map((v) => ({ userId: v.userId, date: v.date, batch: v.batch, teamId: v.teamKey, extra: v.guest }));
+  const rows = (ctx.b.assignments as AssignmentPlus[]).filter((a) => inScope(a.user_id) && a.date >= from && a.date <= end);
+  const live: LiveRow[] = rows.map((a) => ({ id: a.id, userId: a.user_id, date: a.date, batch: a.batch, logged: ctx.logged.has(a.id) }));
+  const planned = [...new Set([...ctx.input.days.map((d) => `${d.date}|${d.batch}`), ...rows.map((a) => `${a.date}|${a.batch}`), ...want.map((w) => `${w.date}|${w.batch}`)])];
+  const teamUsers = new Set([...plan.people.map((p) => p.userId), ...rows.map((a) => a.user_id)].filter(inScope));
+  const diff = diffPlan({ want, live, planned, teamUsers, teamBatches: new Set(BATCHES), onlyUsers: [...scope] });
+  const stamp = iso(now);
+  const keyOf = new Map(want.map((w) => [`${w.userId}|${w.date}`, w.teamId]));
+  const teamFor = (u: string, d: string) => rowByKey.get(keyOf.get(`${u}|${d}`) ?? "") ?? null;
+  // New days first, then time of day changes, then removals: a failure half way never leaves anyone with fewer days.
+  for (const part of chunk(diff.insert, 500)) {
+    const ins = await db.from("clinic_opd_assignments").insert(part.map((x) => ({ cohort_id: cohortId, user_id: x.userId, date: x.date, batch: x.batch, state: "published", source: "new", published_at: stamp, created_by: actor, round_id: ctx.round.id, team_id: teamFor(x.userId, x.date) })));
+    if (ins.error?.code === "23505") throw new ApiFail("conflict", "The schedule just changed. Reload and try again.");
+    must(ins, null);
+  }
+  for (const batch of BATCHES) {
+    const ids = diff.rebatch.filter((x) => x.to === batch).map((x) => x.id);
+    for (const part of chunk(ids)) must(await db.from("clinic_opd_assignments").update({ batch, source: "moved", published_at: stamp }).in("id", part).eq("state", "published"), null);
+  }
+  // Kept days: the round and the team they come with.
+  const removed = new Set(diff.remove.map((x) => x.id));
+  const byTeam = new Map<string, string[]>();
+  for (const a of rows) {
+    if (removed.has(a.id) || ctx.logged.has(a.id)) continue;
+    const t = teamFor(a.user_id, a.date);
+    if (!t || (a.team_id === t && a.round_id === ctx.round.id)) continue;
+    byTeam.set(t, [...(byTeam.get(t) ?? []), a.id]);
+  }
+  for (const [t, ids] of byTeam) for (const part of chunk(ids)) must(await db.from("clinic_opd_assignments").update({ team_id: t, round_id: ctx.round.id }).in("id", part), null);
+  for (const part of chunk([...removed])) must(await db.from("clinic_opd_assignments").delete().in("id", part).eq("state", "published"), null);
+  return { added: diff.insert.length, removed: diff.remove.length, changed: changedUsers(diff) };
+}
+
+async function daysAfter(db: Db, cohortId: string, userId: string, now: number): Promise<string[]> {
+  const rows = must(await db.from("clinic_opd_assignments").select("date, batch").eq("cohort_id", cohortId).eq("user_id", userId).eq("state", "published").gte("date", todayOf(now)), [] as { date: string; batch: ClinicBatch }[]);
+  return rows.map((r) => `${r.date}|${r.batch}`).sort();
+}
+
+async function tellChanged(db: Db, cohortId: string, users: readonly string[], times: ClinicBatchTimes, actor: string, now: number): Promise<number> {
+  let n = 0;
+  for (const u of users) {
+    const list = await daysAfter(db, cohortId, u, now);
+    const text = list.length ? `Your OPD days changed. ${nextDaysLine(list, times)}` : "Your OPD days changed. You have no OPD days planned now.";
+    n += await notifyClinic({ userIds: [u], title: "Your OPD days changed", text, sentBy: actor, link: "/opd" });
+  }
+  return n;
+}
+
+/** POST /clinic/admin/opd/round/:id/publish. Every step is an upsert or a diff: pressing again after a failure finishes the job. */
+export async function publishRound(db: Db, id: string, body: ClinicRoundPublishBody, actor: string, now: number): Promise<ClinicRoundPublishResult> {
+  let r = await loadRound(db, id);
+  await assertSandbox([r.cohort_id]);
+  if (r.status === "published") {
+    // Published, but the notices never went (a failure right after step 8): send them now, once.
+    const notified = !r.notified_at && r.plan ? await sendPublishNotices(db, r, r.plan, await ctxFor(db, r, now), actor, now) : 0;
+    return { published: 0, removed: 0, notified, teams: r.plan?.teams.length ?? 0, archived: 0, already: true };
+  }
+  if ((r.status !== "draft" && r.status !== "publishing") || !r.plan) throw new ApiFail("conflict", "Make the schedule first.");
+  // 0. Claim.
+  const claimed = must(await db.from("clinic_opd_rounds").update({ status: "publishing", updated_at: iso(now) }).eq("id", r.id).in("status", ["draft", "publishing"]).select("*"), [] as RoundRow[]);
+  if (!claimed[0]) throw new ApiFail("conflict", "This schedule was just published. Reload to see it.");
+  r = claimed[0];
+  const plan = r.plan!;
+  const ctx = await ctxFor(db, r, now);
+  const hard = checkPlan(plan, ctx.input).filter((p) => p.hard);
+  if (hard.length) {
+    must(await db.from("clinic_opd_rounds").update({ status: "draft", updated_at: iso(now) }).eq("id", r.id).eq("status", "publishing"), null);
+    const lines = hard.map(problemText);
+    throw new ApiFail("conflict", `Fix these first: ${lines.slice(0, 3).join(" ")}`, { problems: lines });
+  }
+  const cohortId = r.cohort_id;
+  // 1. What the teams were, once.
+  if (!r.before) must(await db.from("clinic_opd_rounds").update({ before: { teams: ctx.live.teams, members: ctx.live.members } }).eq("id", r.id), null);
+  // 2. Teams: reuse rows (same name, the kept team, the same lead, then any left over), else new.
+  const used = new Set<string>();
+  const rowByKey = new Map<string, string>();
+  const take = (t: TeamRow | undefined) => {
+    if (!t) return null;
+    used.add(t.id);
+    return t;
+  };
+  const free = () => ctx.live.teams.filter((t) => !used.has(t.id));
+  const pick = plan.teams.map((pt) => ({ pt, row: null as TeamRow | null }));
+  for (const x of pick) x.row = take(free().find((t) => t.name === x.pt.name) ?? (x.pt.teamId ? free().find((t) => t.id === x.pt.teamId) : undefined));
+  for (const x of pick) if (!x.row && x.pt.leadId) x.row = take(free().find((t) => t.lead_id === x.pt.leadId));
+  for (const x of pick) if (!x.row) x.row = take(free()[0]);
+  const taken = new Set([...ctx.allTeams.map((t) => t.name)]);
+  for (const [i, x] of pick.entries()) {
+    const fields = { batch: x.pt.batch, position: i, lead_id: x.pt.leadId, round_id: r.id, archived_at: null };
+    if (x.row) {
+      // The name: the plan's, unless another team of the cohort already has it (then the row keeps its own).
+      const clash = x.row.name !== x.pt.name && ctx.allTeams.some((t) => t.id !== x.row!.id && t.name === x.pt.name);
+      // The chat link belongs to the group: it stays only on the same team with the same lead.
+      const sameGroup = x.pt.teamId === x.row.id && x.row.lead_id === x.pt.leadId;
+      must(await db.from("clinic_teams").update({ ...fields, ...(clash ? {} : { name: x.pt.name }), ...(sameGroup ? {} : { chat_link: null }) }).eq("id", x.row.id), null);
+      rowByKey.set(x.pt.key, x.row.id);
+      if (clash) x.pt.name = x.row.name;
+    } else {
+      const name = taken.has(x.pt.name) ? nextTeamNames(taken, 1)[0]! : x.pt.name;
+      taken.add(name);
+      const rid = crypto.randomUUID();
+      const ins = await db.from("clinic_teams").insert({ id: rid, cohort_id: cohortId, name, created_by: actor, ...fields });
+      if (ins.error?.code === "23505") throw new ApiFail("conflict", "Teams just changed. Press Publish again.");
+      must(ins, null);
+      rowByKey.set(x.pt.key, rid);
+      x.pt.name = name;
+    }
+  }
+  // 3. Members.
+  const memberRows = plan.teams.flatMap((t) => t.members.map((u) => ({ cohort_id: cohortId, user_id: u, team_id: rowByKey.get(t.key)!, added_by: actor, added_at: iso(now) })));
+  for (const part of chunk(memberRows, 500)) must(await db.from("clinic_team_members").upsert(part, { onConflict: "cohort_id,user_id" }), null);
+  // 4. Live teams not in the plan are archived, never deleted.
+  const keep = new Set(rowByKey.values());
+  const archive = ctx.live.teams.filter((t) => !keep.has(t.id)).map((t) => t.id);
+  for (const part of chunk(archive)) must(await db.from("clinic_teams").update({ archived_at: iso(now) }).in("id", part), null);
+  // 5. Each placed student's time of day.
+  const prefRows = plan.people.map((p) => ({ user_id: p.userId, cohort_id: cohortId, batch: p.batch, set_by: actor, updated_at: iso(now) }));
+  for (const part of chunk(prefRows, 500)) must(await db.from("clinic_opd_prefs").upsert(part, { onConflict: "user_id,cohort_id" }), null);
+  // 6. Days.
+  const days = await writeDays(db, ctx, plan, null, rowByKey, actor, now);
+  must(await db.from("clinic_opd_assignments").delete().eq("cohort_id", cohortId).eq("state", "draft"), null);
+  // 7. Case quota where there is none.
+  const have = new Set(ctx.b.quotas.map((q) => q.user_id));
+  const quotas = plan.people.filter((p) => !have.has(p.userId)).map((p) => ({ user_id: p.userId, cohort_id: cohortId, base: ctx.input.caseTarget, updated_by: actor, updated_at: iso(now) }));
+  for (const part of chunk(quotas, 500)) must(await db.from("clinic_case_quotas").upsert(part, { onConflict: "user_id,cohort_id", ignoreDuplicates: true }), null);
+  // The OPD settings follow the schedule, so the older screens agree.
+  const settingsPatch: Record<string, unknown> = { cohort_id: cohortId, start_date: ctx.window.start, end_date: ctx.window.end, updated_by: actor, updated_at: iso(now) };
+  if (r.params?.weekdays || r.params?.seats || r.params?.seatsPerSession) settingsPatch.seats = seatsFor(r.params ?? {}, ctx.b.settings);
+  if (r.params?.casesPerVisit) settingsPatch.cases_per_visit = r.params.casesPerVisit;
+  must(await db.from("clinic_opd_settings").upsert(settingsPatch, { onConflict: "cohort_id" }), null);
+  // 8. Published, with the team rows written into the plan. No notices asked: marked as done, so a later press sends none.
+  const finalPlan: RoundPlan = { ...plan, teams: plan.teams.map((t) => ({ ...t, teamId: rowByKey.get(t.key) ?? t.teamId })) };
+  const quiet = body.notify === false && !r.notified_at;
+  must(await db.from("clinic_opd_rounds").update({ status: "published", plan: finalPlan, published_at: iso(now), published_by: actor, updated_at: iso(now), ...(quiet ? { notified_at: iso(now) } : {}) }).eq("id", r.id), null);
+  // 9. One notice per student, once.
+  const notified = quiet || r.notified_at ? 0 : await sendPublishNotices(db, r, finalPlan, ctx, actor, now);
+  return { published: days.added, removed: days.removed, notified, teams: finalPlan.teams.length, archived: archive.length, already: false };
+}
+
+/** The one publish notice per student. Claimed first (notified_at from empty to now): only one press ever sends. */
+async function sendPublishNotices(db: Db, r: RoundRow, plan: RoundPlan, ctx: MakeCtx, actor: string, now: number): Promise<number> {
+  const won = must(await db.from("clinic_opd_rounds").update({ notified_at: iso(now) }).eq("id", r.id).is("notified_at", null).select("id"), [] as { id: string }[]);
+  if (!won.length) return 0;
+  const times = timesOf(ctx.b.settings);
+  let notified = 0;
+  for (const t of plan.teams) {
+    const lead = t.leadId ? ctx.names.get(t.leadId) ?? null : null;
+    for (const u of t.members) {
+      const keys = plan.visits.filter((v) => v.userId === u && v.date >= ctx.window.from).map((v) => `${v.date}|${v.batch}`).sort();
+      const when = `${clockWords(times[t.batch].start)} to ${clockWords(times[t.batch].end)}`;
+      const text = `You are in ${t.name}, ${t.batch}, ${when}.${lead ? ` Lead: ${lead}.` : ""} ${keys.length ? nextDaysLine(keys, times) : "No OPD days yet."} Open OPD to see your team.`;
+      notified += await notifyClinic({ userIds: [u], title: "Your OPD schedule is ready", text, sentBy: actor, link: "/opd" });
+    }
+  }
+  return notified;
+}
+
+/* --------------------------------------------- after publish, by hand */
+
+async function savePlan(db: Db, r: RoundRow, plan: RoundPlan, now: number): Promise<RoundRow> {
+  const rows = must(await db.from("clinic_opd_rounds").update({ plan, edits: (r.edits ?? 0) + 1, updated_at: iso(now) }).eq("id", r.id).eq("edits", r.edits ?? 0).select("*"), [] as RoundRow[]);
+  if (!rows[0]) throw new ApiFail("conflict", "The schedule just changed. Reload and try again.");
+  return rows[0];
+}
+
+/** Adds a student to a plan team, with that team's remaining days where they are free (plus nothing else). */
+function addToPlan(plan: RoundPlan, input: RoundInput, userId: string, teamKey: string, from: string): RoundPlan {
+  const team = plan.teams.find((t) => t.key === teamKey)!;
+  const s = input.students.find((x) => x.userId === userId);
+  const away = new Set(s?.unavailable ?? []);
+  const seats = new Map(input.days.map((d) => [`${d.date}|${d.batch}`, d.seats]));
+  const used = new Map<string, number>();
+  for (const v of plan.visits) used.set(`${v.date}|${v.batch}`, (used.get(`${v.date}|${v.batch}`) ?? 0) + 1);
+  const dates = [...new Set(plan.visits.filter((v) => v.teamKey === teamKey && !v.guest && v.date >= from).map((v) => v.date))].sort();
+  const mine = dates.filter((d) => !away.has(d) && (!s?.joinedOn || d >= s.joinedOn) && (used.get(`${d}|${team.batch}`) ?? 0) < (seats.get(`${d}|${team.batch}`) ?? Infinity)).slice(0, plan.visitsEach);
+  const visits = mine.map((date) => ({ userId, date, batch: team.batch, teamKey, guest: false }));
+  const ticked = new Set(s?.weekdays ?? []);
+  return {
+    ...plan,
+    teams: plan.teams.map((t) => (t.key === teamKey ? { ...t, members: [...t.members.filter((m) => m !== userId), userId] } : { ...t, members: t.members.filter((m) => m !== userId) })),
+    visits: [...plan.visits.filter((v) => v.userId !== userId), ...visits],
+    people: [
+      ...plan.people.filter((p) => p.userId !== userId),
+      { userId, batch: team.batch, teamKey, gotTime: s?.timePref === "morning" || s?.timePref === "evening" ? s.timePref === team.batch : null, visits: visits.length, onTickedDay: visits.filter((v) => ticked.has(weekday(v.date))).length, cases: visits.length * input.casesPerVisit, reasons: ["joined_late"] },
+    ],
+  };
+}
+
+function removeFromPlan(plan: RoundPlan, userId: string, from: string): RoundPlan {
+  return {
+    ...plan,
+    teams: plan.teams.map((t) => ({ ...t, members: t.members.filter((m) => m !== userId), leadId: t.leadId === userId ? null : t.leadId })),
+    visits: plan.visits.filter((v) => v.userId !== userId || v.date < from),
+    people: plan.people.filter((p) => p.userId !== userId),
+  };
+}
+
+/** PATCH /clinic/admin/opd/round/:id/live: a change to the published schedule; only the students whose team or days change are told. */
+export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, actor: string, now: number): Promise<ClinicRoundPreview> {
+  const r = await loadRound(db, id);
+  await assertSandbox([r.cohort_id]);
+  const rounds = unready(await loadRounds(db, r.cohort_id));
+  if (r.status !== "published" || !r.plan || publishedRound(rounds)?.id !== r.id) throw new ApiFail("conflict", "Only the newest published schedule can be changed here.");
+  const ctx = await ctxFor(db, r, now);
+  const cohortId = r.cohort_id;
+  const plan = r.plan;
+  const keyOfTeam = (teamId: string) => plan.teams.find((t) => t.teamId === teamId)?.key ?? null;
+  const rowByKey = new Map(plan.teams.filter((t) => t.teamId).map((t) => [t.key, t.teamId!]));
+  const liveTeam = (teamId: string) => ctx.live.teams.find((t) => t.id === teamId);
+  const times = timesOf(ctx.b.settings);
+  if (edit.action === "chatLink") {
+    const team = liveTeam(edit.teamId);
+    if (!team) throw new ApiFail("not_found", "That team was not found.");
+    must(await db.from("clinic_teams").update({ chat_link: checkLink(edit.link) }).eq("id", team.id), null);
+    return previewOf(db, id, now);
+  }
+  const notify = edit.notify !== false;
+  let next: RoundPlan = plan;
+  let touched: string[] = [edit.userId];
+  if (edit.action === "lead") {
+    const team = liveTeam(edit.teamId);
+    if (!team) throw new ApiFail("not_found", "That team was not found.");
+    if (!ctx.live.members.some((m) => m.team_id === team.id && m.user_id === edit.userId)) throw new ApiFail("bad_request", "The lead must be in the team.", { fields: ["userId"] });
+    must(await db.from("clinic_teams").update({ lead_id: edit.userId }).eq("id", team.id), null);
+    const key = keyOfTeam(team.id);
+    if (key) next = { ...plan, teams: plan.teams.map((t) => (t.key === key ? { ...t, leadId: edit.userId } : t)) };
+    await savePlan(db, r, next, now);
+    if (notify) {
+      const members = ctx.live.members.filter((m) => m.team_id === team.id).map((m) => m.user_id);
+      await notifyClinic({ userIds: members, title: "Your team has a new lead", text: `${ctx.names.get(edit.userId) ?? "A new lead"} is now the lead of ${team.name}.`, sentBy: actor, link: "/opd" });
+    }
+    return previewOf(db, id, now);
+  }
+  const person = ctx.people.find((p) => p.userId === edit.userId);
+  if (!person) throw new ApiFail("not_found", "That student is not in this cohort.");
+  const wasIn = ctx.live.members.find((m) => m.user_id === edit.userId);
+  const oldTeam = wasIn ? liveTeam(wasIn.team_id) : undefined;
+  if (edit.action === "move" || edit.action === "add") {
+    let target: TeamRow | undefined;
+    if (edit.toTeamId) target = liveTeam(edit.toTeamId);
+    else {
+      // The smallest team of the student's time of day (ties: the first).
+      const want = ctx.input.students.find((s) => s.userId === edit.userId)?.timePref;
+      const side: ClinicBatch = want === "evening" ? "evening" : "morning";
+      const size = (t: TeamRow) => ctx.live.members.filter((m) => m.team_id === t.id).length;
+      target = ctx.live.teams.filter((t) => t.batch === side).sort((a, b) => size(a) - size(b) || a.position - b.position)[0];
+    }
+    if (!target) throw new ApiFail("not_found", "That team was not found.");
+    if (edit.action === "add" && wasIn) throw new ApiFail("conflict", "That student is already in a team. Use Move.");
+    if (edit.action === "move" && !wasIn) throw new ApiFail("conflict", "That student is not in a team yet. Use Add to schedule.");
+    if (oldTeam?.id === target.id) return previewOf(db, id, now);
+    const key = keyOfTeam(target.id);
+    if (!key) throw new ApiFail("conflict", "That team is not in this schedule.");
+    if (edit.action === "move" && plan.people.some((p) => p.userId === edit.userId)) {
+      // A lead who moves stops leading the old team (the scheduler moves only non-leads).
+      const base = { ...plan, teams: plan.teams.map((t) => (t.leadId === edit.userId ? { ...t, leadId: null } : t)) };
+      next = applyEdit(base, ctx.input, { action: "move", userId: edit.userId, toTeamKey: key });
+      if (next === base) throw new ApiFail("conflict", "That move is not possible right now. Reload and try again.");
+    } else next = addToPlan(plan, ctx.input, edit.userId, key, ctx.window.from);
+    if (oldTeam?.lead_id === edit.userId) {
+      must(await db.from("clinic_teams").update({ lead_id: null }).eq("id", oldTeam.id), null);
+      next = { ...next, teams: next.teams.map((t) => (t.leadId === edit.userId && t.key !== key ? { ...t, leadId: null } : t)) };
+    }
+    must(await db.from("clinic_team_members").upsert({ cohort_id: cohortId, user_id: edit.userId, team_id: target.id, added_by: actor, added_at: iso(now) }, { onConflict: "cohort_id,user_id" }), null);
+    must(await db.from("clinic_opd_prefs").upsert({ user_id: edit.userId, cohort_id: cohortId, batch: target.batch, set_by: actor, updated_at: iso(now) }, { onConflict: "user_id,cohort_id" }), null);
+  } else if (edit.action === "remove") {
+    if (!wasIn) throw new ApiFail("conflict", "That student is not in a team.");
+    if (oldTeam?.lead_id === edit.userId) must(await db.from("clinic_teams").update({ lead_id: null }).eq("id", oldTeam.id), null);
+    must(await db.from("clinic_team_members").delete().eq("cohort_id", cohortId).eq("user_id", edit.userId), null);
+    next = removeFromPlan(plan, edit.userId, ctx.window.from);
+  } else {
+    if (!plan.visits.some((v) => v.userId === edit.userId && v.date === edit.fromDate)) throw new ApiFail("bad_request", "That student has no visit on that date.", { fields: ["fromDate"] });
+    if (edit.fromDate < ctx.window.from) throw new ApiFail("conflict", "Days from today back cannot be moved here.");
+    const logged = (ctx.b.assignments as AssignmentPlus[]).some((a) => a.user_id === edit.userId && a.date === edit.fromDate && ctx.logged.has(a.id));
+    if (logged) throw new ApiFail("conflict", "Cases are already logged for that day, so it stays.");
+    if (!makeupOptions(plan, ctx.input, edit.userId, edit.fromDate).some((o) => o.date === edit.toDate)) throw new ApiFail("bad_request", "That date has no free seat. Pick another.", { fields: ["toDate"] });
+    next = applyEdit(plan, ctx.input, { action: "visit", userId: edit.userId, fromDate: edit.fromDate, toDate: edit.toDate });
+    if (next === plan) throw new ApiFail("conflict", NOT_POSSIBLE.visit!);
+  }
+  const users = new Set(touched);
+  const res = await writeDays(db, ctx, next, users, rowByKey, actor, now);
+  await savePlan(db, r, next, now);
+  touched = [...new Set([...touched, ...res.changed])];
+  if (notify) {
+    if (edit.action === "remove") await notifyClinic({ userIds: [edit.userId], title: "Your OPD days changed", text: "You are out of the OPD schedule for now. Ask the admin if this is a mistake.", sentBy: actor, link: "/opd" });
+    else await tellChanged(db, cohortId, touched, times, actor, now);
+  }
+  return previewOf(db, id, now);
+}
+
+/** Replacement dates for one of a student's dates (the change request queue). Empty outside round mode. */
+export async function makeupFor(db: Db, cohortId: string, userId: string, date: string, now: number): Promise<ClinicMakeupOption[]> {
+  const rounds = await loadRounds(db, cohortId);
+  const cur = rounds ? publishedRound(rounds) : null;
+  if (!cur || !cur.plan) return [];
+  const ctx = await ctxFor(db, cur, now);
+  const names = new Map(cur.plan.teams.map((t) => [t.key, t.name]));
+  return makeupOptions(cur.plan, ctx.input, userId, date).map((o) => ({ ...o, teamName: names.get(o.teamKey) ?? null }));
+}
+
+/** For ./change-requests.ts: the round, its context and the live-edit path, without a second load. */
+export const internals = { loadRound, ctxFor, writeDays, savePlan, tellChanged, liveEdit };

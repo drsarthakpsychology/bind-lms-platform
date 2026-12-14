@@ -6,5 +6,7 @@ import type { ClinicDayRequestQueue } from "@/lib/app-api/contract";
 
 export const runtime = "nodejs";
 
-/** GET /api/app/v1/clinic/admin/opd/day-requests?cohort=&status=: fixed weekday requests (waiting first, oldest first). */
-export const GET = appRoute({ auth: "admin" }, async ({ query }): Promise<ClinicDayRequestQueue> => dayRequestQueue(clinicDb(), idOrNull(query.get("cohort")), query.get("status"), Date.now()));
+/** GET /api/app/v1/clinic/admin/opd/day-requests?cohort=&status=&kinds=: fixed weekday requests (waiting first, oldest first); `kinds=all` adds change requests. */
+export const GET = appRoute({ auth: "admin" }, async ({ query }): Promise<ClinicDayRequestQueue> =>
+  dayRequestQueue(clinicDb(), idOrNull(query.get("cohort")), query.get("status"), Date.now(), query.get("kinds")),
+);

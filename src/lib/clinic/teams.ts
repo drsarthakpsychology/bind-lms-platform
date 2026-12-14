@@ -13,6 +13,8 @@ import type {
   ClinicTeamsResult,
   ClinicTeamsView,
   ClinicTimesBody,
+  ClinicMyTeamRoundFields,
+  ClinicTeamsModeFields,
 } from "@/lib/app-api/contract";
 import { tableMissing } from "@/lib/app-api/devices";
 import { ApiFail } from "@/lib/app-api/respond";
@@ -39,20 +41,42 @@ import type { OpdSettingsRow } from "./types";
  * notice.
  */
 
-export type TeamRow = { id: string; cohort_id: string; batch: ClinicBatch; name: string; position: number; lead_id: string | null; created_at: string };
+export type TeamRow = {
+  id: string;
+  cohort_id: string;
+  batch: ClinicBatch;
+  name: string;
+  position: number;
+  lead_id: string | null;
+  created_at: string;
+  /** After the 2026_12_14 OPD rounds step (absent before). */
+  round_id?: string | null;
+  archived_at?: string | null;
+  chat_link?: string | null;
+};
 export type MemberRow = { cohort_id: string; user_id: string; team_id: string };
 export type DayRequestRow = {
   id: string;
   cohort_id: string;
   user_id: string;
-  weekday: number;
+  /** Null for change requests (after the 2026_12_14 OPD rounds step). */
+  weekday: number | null;
   reason: string | null;
   status: "pending" | "approved" | "rejected" | "withdrawn";
   decided_by: string | null;
   decided_at: string | null;
   decision_note: string | null;
   created_at: string;
+  /** After the 2026_12_14 OPD rounds step (absent before: a fixed weekday request). */
+  kind?: "weekday" | "date" | "batch" | "other";
+  round_id?: string | null;
+  from_date?: string | null;
+  to_batch?: ClinicBatch | null;
+  applied?: unknown;
 };
+
+/** A fixed weekday request (every row before the OPD rounds step). */
+export const isWeekdayRow = (r: DayRequestRow): r is DayRequestRow & { weekday: number } => (r.kind ?? "weekday") === "weekday" && typeof r.weekday === "number";
 
 export const NOT_READY = "OPD teams are not switched on yet. Run the OPD teams database step first.";
 export const DEFAULT_TIMES: ClinicBatchTimes = { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } };
@@ -63,13 +87,35 @@ type Res<T> = { data: T | null; error: { code?: string; message?: string } | nul
 /** A table or column of the teams step is not in the database yet. */
 export function stepMissing(e: { code?: string; message?: string } | null | undefined): boolean {
   if (!e) return false;
-  return tableMissing(e) || e.code === "42703" || e.code === "PGRST204" || (/clinic_teams|clinic_team_members|clinic_day_requests|batch_times/.test(e.message ?? "") && /does not exist|schema cache|could not find/i.test(e.message ?? ""));
+  return tableMissing(e) || e.code === "42703" || e.code === "PGRST204" || (/clinic_teams|clinic_team_members|clinic_day_requests|batch_times|clinic_opd_rounds|clinic_opd_round_prefs|archived_at|chat_link|round_id|team_id|from_date|to_batch/.test(e.message ?? "") && /does not exist|schema cache|could not find/i.test(e.message ?? ""));
 }
 
 /** The rows, or null when the teams step is not in the database yet. */
 export function soft<T>(r: Res<T>, fallback: T): T | null {
   if (r.error && stepMissing(r.error)) return null;
   return must(r, fallback);
+}
+
+/** Old team actions refused once a cohort's schedule is made from preferences. */
+export const ROUND_MODE = "This cohort's OPD schedule is made from preferences. Open OPD schedule to change it.";
+
+/**
+ * True when the cohort has any OPD preference round that is not cancelled
+ * (collecting, closed, draft, publishing or published): from the first round
+ * on, the schedule is made from preferences and the old rotation must never
+ * rewrite it, also while the next period's answers are collected. Old screens
+ * still read teams and days as before; only old writes that would re-run the
+ * rotation are refused. Cancelling the only round switches it back. False
+ * before the OPD rounds step. (Here, not in ./rounds.ts, so the old team code
+ * needs no import from the rounds code.)
+ */
+export async function roundModeOf(db: Db, cohortId: string): Promise<boolean> {
+  const rows = soft(await db.from("clinic_opd_rounds").select("id, status").eq("cohort_id", cohortId), [] as { id: string; status: string }[]);
+  return Boolean(rows?.some((r) => r.status !== "cancelled"));
+}
+
+export async function refuseInRoundMode(db: Db, cohortId: string): Promise<void> {
+  if (await roundModeOf(db, cohortId)) throw new ApiFail("conflict", ROUND_MODE);
 }
 
 const ready = <T>(v: T | null): T => {
@@ -111,8 +157,10 @@ const fmtDay = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateStrin
 /* ------------------------------------------------------------- reads */
 
 export async function loadTeams(db: Db, cohortId: string): Promise<{ teams: TeamRow[]; members: MemberRow[] } | null> {
-  const teams = soft(await db.from("clinic_teams").select("*").eq("cohort_id", cohortId).order("position"), [] as TeamRow[]);
-  if (teams === null) return null;
+  const all = soft(await db.from("clinic_teams").select("*").eq("cohort_id", cohortId).order("position"), [] as TeamRow[]);
+  if (all === null) return null;
+  // An archived team (an earlier period) is kept for history but is not a team any more.
+  const teams = all.filter((t) => !t.archived_at);
   const members = soft(await db.from("clinic_team_members").select("cohort_id, user_id, team_id").eq("cohort_id", cohortId), [] as MemberRow[]);
   if (members === null) return null;
   return { teams: [...teams].sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at)), members };
@@ -120,8 +168,7 @@ export async function loadTeams(db: Db, cohortId: string): Promise<{ teams: Team
 
 /** True when the cohort plans OPD by teams (it has at least one team). False before the SQL. */
 export async function teamsActive(db: Db, cohortId: string): Promise<boolean> {
-  const r = soft(await db.from("clinic_teams").select("id").eq("cohort_id", cohortId).limit(1), [] as { id: string }[]);
-  return Boolean(r?.length);
+  return Boolean((await loadTeams(db, cohortId))?.teams.length);
 }
 
 async function loadRequests(db: Db, cohortId: string, userId?: string): Promise<DayRequestRow[] | null> {
@@ -130,21 +177,27 @@ async function loadRequests(db: Db, cohortId: string, userId?: string): Promise<
   return soft(await q.order("created_at", { ascending: false }), [] as DayRequestRow[]);
 }
 
+/** Change requests have no weekday: -1, or the weekday of the date they ask about. */
 export function toDayRequest(r: DayRequestRow): ClinicDayRequest {
-  return { id: r.id, weekday: r.weekday, reason: r.reason, status: r.status, decisionNote: r.decision_note, createdAt: r.created_at, decidedAt: r.decided_at };
+  const w = typeof r.weekday === "number" ? r.weekday : r.from_date ? weekday(r.from_date) : -1;
+  return { id: r.id, weekday: w, reason: r.reason, status: r.status, decisionNote: r.decision_note, createdAt: r.created_at, decidedAt: r.decided_at };
 }
 
 /** Approved fixed weekdays by student. */
 export function fixedDays(rows: readonly DayRequestRow[]): Map<string, number> {
-  return new Map(rows.filter((r) => r.status === "approved").map((r) => [r.user_id, r.weekday]));
+  return new Map(rows.filter(isWeekdayRow).filter((r) => r.status === "approved").map((r) => [r.user_id, r.weekday]));
 }
 
 /* ----------------------------------------------------------- student */
 
 const EMPTY_TEAM = (cohortId: string | null, times: ClinicBatchTimes = DEFAULT_TIMES, batch: ClinicBatch | null = null, isReady = false): ClinicMyTeam => ({ v: 1, ready: isReady, cohortId, batch, times, team: null, request: null, canRequest: false });
 
-/** My time of day (with its times), my team (its name, lead and members) and my fixed weekday request. Never an error before the SQL. */
-export async function myTeam(db: Db, userId: string, cohort: string | null | undefined): Promise<ClinicMyTeam> {
+/**
+ * My time of day (with its times), my team (its name, lead and members) and my fixed weekday request. Never an error before the SQL.
+ * Round mode (schedule made from preferences): `canRequest` is false, and `batch` is null unless the caller
+ * says it knows round mode (`roundAware`, `?mode=round`), so older apps hide "Same day every week".
+ */
+export async function myTeam(db: Db, userId: string, cohort: string | null | undefined, opts: { roundAware?: boolean } = {}): Promise<ClinicMyTeam & ClinicMyTeamRoundFields> {
   const c = await studentCohort(db, userId, cohort);
   if (!c) return EMPTY_TEAM(null);
   let settings: OpdSettingsRow;
@@ -158,12 +211,17 @@ export async function myTeam(db: Db, userId: string, cohort: string | null | und
   }
   const times = timesOf(settings);
   const mine = soft(await db.from("clinic_team_members").select("team_id").eq("cohort_id", c.cohortId).eq("user_id", userId).maybeSingle(), null as { team_id: string } | null);
-  const requests = await loadRequests(db, c.cohortId, userId);
-  if (mine === null || requests === null) return EMPTY_TEAM(c.cohortId, times, batch);
+  const allRequests = await loadRequests(db, c.cohortId, userId);
+  if (mine === null || allRequests === null) return EMPTY_TEAM(c.cohortId, times, batch);
+  // Change requests (round 13) are not fixed weekday requests: older apps never see them here.
+  const requests = allRequests.filter(isWeekdayRow);
+  const roundOn = await roundModeOf(db, c.cohortId);
   let team: ClinicMyTeam["team"] = null;
+  let chatLink: string | null = null;
   if (mine) {
     const row = must(await db.from("clinic_teams").select("*").eq("id", mine.team_id).maybeSingle(), null as TeamRow | null);
-    if (row) {
+    if (row && !row.archived_at) {
+      chatLink = row.chat_link ?? null;
       const ms = must(await db.from("clinic_team_members").select("user_id").eq("team_id", row.id), [] as { user_id: string }[]);
       const names = await namesOf(db, ms.map((m) => m.user_id));
       const members = ms
@@ -175,13 +233,25 @@ export async function myTeam(db: Db, userId: string, cohort: string | null | und
   }
   const active = requests.find((r) => r.status === "pending" || r.status === "approved");
   const request = active ?? requests[0] ?? null;
-  return { v: 1, ready: true, cohortId: c.cohortId, batch, times, team, request: request ? toDayRequest(request) : null, canRequest: !active };
+  return {
+    v: 1,
+    ready: true,
+    cohortId: c.cohortId,
+    batch: roundOn && !opts.roundAware ? null : batch,
+    times,
+    team,
+    request: request ? toDayRequest(request) : null,
+    canRequest: !active && !roundOn,
+    mode: roundOn ? "round" : "rotation",
+    chatLink,
+  };
 }
 
 /* ------------------------------------------------------------- admin */
 
-export async function teamsView(db: Db, cohort: string | null | undefined, now: number): Promise<ClinicTeamsView> {
+export async function teamsView(db: Db, cohort: string | null | undefined, now: number): Promise<ClinicTeamsView & ClinicTeamsModeFields> {
   const cohortId = await requireCohort(db, cohort);
+  const mode = (await roundModeOf(db, cohortId)) ? ("round" as const) : ("rotation" as const);
   const settings = await loadSettings(db, cohortId);
   const times = timesOf(settings);
   const people = await cohortStudents(db, cohortId);
@@ -191,7 +261,7 @@ export async function teamsView(db: Db, cohort: string | null | undefined, now: 
   const requests = await loadRequests(db, cohortId);
   const rule = { ...TEAM_RULE };
   if (!loaded || !requests) {
-    return { v: 1, ready: false, cohortId, times, rule, teams: [], students: people.map((p) => ({ userId: p.userId, name: p.name, roll: p.roll, batch: batchOf.get(p.userId) ?? null, teamId: null })), waiting: [] };
+    return { v: 1, ready: false, cohortId, times, rule, teams: [], students: people.map((p) => ({ userId: p.userId, name: p.name, roll: p.roll, batch: batchOf.get(p.userId) ?? null, teamId: null })), waiting: [], mode };
   }
   const known = new Set(people.map((p) => p.userId));
   const teamOf = new Map(loaded.members.filter((m) => known.has(m.user_id)).map((m) => [m.user_id, m.team_id]));
@@ -215,7 +285,7 @@ export async function teamsView(db: Db, cohort: string | null | undefined, now: 
     const count = students.filter((s) => s.batch === batch && !s.teamId).length;
     return { batch, count, suggestedLeads: suggestedLeads(count), leadsNeeded: leadsNeeded(count), hasTeams: teams.some((t) => t.batch === batch) };
   });
-  return { v: 1, ready: true, cohortId, times, rule, teams, students, waiting };
+  return { v: 1, ready: true, cohortId, times, rule, teams, students, waiting, mode };
 }
 
 async function insertTeams(db: Db, cohortId: string, batch: ClinicBatch, made: { name: string; leadId: string | null; members: string[] }[], startPosition: number, actor: string | null): Promise<void> {
@@ -239,6 +309,7 @@ export async function buildTeamsFor(db: Db, body: ClinicBuildTeamsBody, actor: s
   const cohortId = await requireCohort(db, body.cohortId);
   await assertSandbox([cohortId]);
   const loaded = ready(await loadTeams(db, cohortId));
+  await refuseInRoundMode(db, cohortId);
   const people = await cohortStudents(db, cohortId);
   const prefs = must(await db.from("clinic_opd_prefs").select("user_id, batch").eq("cohort_id", cohortId).eq("batch", body.batch), [] as { user_id: string }[]);
   const inBatch = new Set(prefs.map((p) => p.user_id));
@@ -279,6 +350,8 @@ export async function editTeam(db: Db, body: ClinicTeamEditBody, actor: string, 
   const loaded = ready(await loadTeams(db, cohortId));
   const team = loaded.teams.find((t) => t.id === body.teamId);
   if (!team) throw new ApiFail("not_found", "That team was not found.");
+  // Rename and lead still work in round mode; everything that changes who is in a team goes through OPD schedule.
+  if (body.action !== "rename" && body.action !== "lead") await refuseInRoundMode(db, cohortId);
   let sync: ClinicScheduleSync | null = null;
   if (body.action === "rename") {
     const name = body.name.trim().replace(/\s+/g, " ");
@@ -468,11 +541,12 @@ function unplacedOf(ctx: Ctx): Map<ClinicBatch, Person[]> {
 }
 
 /** The schedule by day: which team comes, and who else (fixed weekday students), plus what "Update schedule" would change. */
-export async function teamSchedule(db: Db, cohort: string | null | undefined, now: number): Promise<ClinicTeamSchedule> {
+export async function teamSchedule(db: Db, cohort: string | null | undefined, now: number): Promise<ClinicTeamSchedule & ClinicTeamsModeFields> {
   const cohortId = await requireCohort(db, cohort);
   const today = todayOf(now);
   const ctx = await scheduleCtx(db, cohortId, now);
   if (!ctx) return { v: 1, ready: false, cohortId, teamsOn: false, today, freezeUntil: today, days: [], pending: [], overflow: [], short: [], unplaced: 0 };
+  const roundOn = await roundModeOf(db, cohortId);
   const { rot, diff } = compute(ctx, true);
   const names = new Map<string, string | null>(ctx.people.map((p) => [p.userId, p.name]));
   const missing = await namesOf(db, ctx.b.assignments.map((a) => a.user_id).filter((u) => !names.has(u)));
@@ -501,10 +575,12 @@ export async function teamSchedule(db: Db, cohort: string | null | undefined, no
     today,
     freezeUntil: ctx.freezeEnd,
     days,
-    pending: ctx.teams.length ? changes(diff, names) : [],
+    // Round mode: the old rotation would change nothing (it is switched off), so nothing is pending.
+    pending: ctx.teams.length && !roundOn ? changes(diff, names) : [],
     overflow: rot.overflow,
     short: rot.short.map((x) => ({ userId: x.userId, name: names.get(x.userId) ?? null, missing: x.missing })),
     unplaced,
+    mode: roundOn ? "round" : "rotation",
   };
 }
 
@@ -516,6 +592,8 @@ export async function teamSchedule(db: Db, cohort: string | null | undefined, no
  * `placeNew` first puts students not in a team yet into a new team.
  */
 export async function syncSchedule(db: Db, cohortId: string, actor: string | null, now: number, opts: { fillEmpty?: boolean; onlyUsers?: string[]; placeNew?: boolean; notify?: boolean } = {}): Promise<ClinicScheduleSync> {
+  // A schedule made from preferences is never rewritten by the old rotation.
+  if (await roundModeOf(db, cohortId)) return { added: 0, removed: 0, moved: 0, notified: 0, newTeams: [] };
   let ctx = await scheduleCtx(db, cohortId, now);
   if (!ctx) throw new ApiFail("unavailable", NOT_READY);
   const newTeams: string[] = [];
@@ -570,6 +648,7 @@ export async function syncSchedule(db: Db, cohortId: string, actor: string | nul
 export async function updateSchedule(db: Db, body: { cohortId: string; notify?: boolean }, actor: string, now: number): Promise<{ sync: ClinicScheduleSync; schedule: ClinicTeamSchedule }> {
   const cohortId = await requireCohort(db, body.cohortId);
   await assertSandbox([cohortId]);
+  await refuseInRoundMode(db, cohortId);
   const sync = await syncSchedule(db, cohortId, actor, now, { fillEmpty: true, notify: body.notify });
   return { sync, schedule: await teamSchedule(db, cohortId, now) };
 }

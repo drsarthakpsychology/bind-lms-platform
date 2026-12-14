@@ -86,6 +86,40 @@ export type {
   ClinicAttendanceCsv,
 } from "@/lib/app-api/contract";
 
+/** OPD preference rounds (round 13). */
+export type {
+  ClinicTimePref,
+  ClinicRoundStatus,
+  ClinicChangeKind,
+  ClinicChangeRequest,
+  ClinicRoundDay,
+  ClinicMyRound,
+  ClinicRoundPrefBody,
+  ClinicChangeRequestBody,
+  ClinicChatLinkBody,
+  ClinicTodayRoundFields,
+  ClinicMyOpdRoundFields,
+  ClinicVisitRoundFields,
+  ClinicMyTeamRoundFields,
+  ClinicDayRequestRoundFields,
+  ClinicDayDecisionRoundFields,
+  ClinicTeamsModeFields,
+  ClinicRoundAdminStatus,
+  ClinicRoundPerson,
+  ClinicRoundAdmin,
+  ClinicRoundOpenBody,
+  ClinicRoundPatchBody,
+  ClinicRoundMakeBody,
+  ClinicPlanReason,
+  ClinicPlanStats,
+  ClinicMakeupOption,
+  ClinicRoundPreview,
+  ClinicRoundPreviewEdit,
+  ClinicRoundPublishBody,
+  ClinicRoundPublishResult,
+  ClinicRoundLiveEdit,
+} from "@/lib/app-api/contract";
+
 import type { ClinicBatch, ClinicKind, ClinicSeats } from "@/lib/app-api/contract";
 
 export const CLINIC_KINDS: readonly ClinicKind[] = ["opd_morning", "opd_evening", "class", "online_class", "early_class", "other"];

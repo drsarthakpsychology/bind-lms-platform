@@ -1,0 +1,621 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { G, resetGuard } from "@/lib/app-api/test-guard";
+import { ADMIN_ID, DEVICE, STUDENT_ID, appReq, noParams, params, profileRow, read } from "@/lib/app-api/test-kit";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: () => undefined, unstable_cache: (fn: unknown) => fn }));
+vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), after: (fn: () => unknown) => void fn() }));
+vi.mock("@/lib/supabase/server", async () => (await import("@/lib/app-api/test-guard")).supabaseMock());
+vi.mock("@/lib/app-api/supabase", async () => (await import("@/lib/app-api/test-guard")).statelessMock());
+vi.mock("@/lib/flags", async () => (await import("@/lib/app-api/test-guard")).flagsMock());
+vi.mock("@/lib/access/blocks", async () => (await import("@/lib/app-api/test-guard")).blocksMock());
+vi.mock("@/lib/rate-limit", async () => (await import("@/lib/app-api/test-guard")).rateMock());
+vi.mock("@/lib/rate-limit-fast", async () => (await import("@/lib/app-api/test-guard")).fastRateMock());
+vi.mock("@/lib/app-api/push", () => ({ queuePush: () => undefined }));
+
+// The real scheduler (src/lib/clinic/round-plan.ts, tested on its own) runs here too.
+
+import { clearDeviceCache } from "@/lib/app-api/devices";
+import { GET as myRound } from "./opd/round/route";
+import { PUT as savePref } from "./opd/round/pref/route";
+import { POST as askChange } from "./opd/change-request/route";
+import { DELETE as withdrawChange } from "./opd/change-request/[id]/route";
+import { PUT as chatLink } from "./opd/team/chat-link/route";
+import { GET as myTeam } from "./opd/team/route";
+import { GET as myOpd } from "./opd/route";
+import { PUT as pickBatch } from "./opd/batch/route";
+import { GET as admin, POST as openRound } from "./admin/opd/round/route";
+import { PATCH as patchRound } from "./admin/opd/round/[id]/route";
+import { POST as remind } from "./admin/opd/round/[id]/remind/route";
+import { POST as make } from "./admin/opd/round/[id]/make/route";
+import { GET as preview, PATCH as editPreview } from "./admin/opd/round/[id]/preview/route";
+import { POST as publish } from "./admin/opd/round/[id]/publish/route";
+import { PATCH as live } from "./admin/opd/round/[id]/live/route";
+import { GET as queue } from "./admin/opd/day-requests/route";
+import { POST as decide } from "./admin/opd/day-requests/[id]/route";
+import { POST as updateSchedule } from "./admin/opd/schedule/route";
+import { PATCH as editTeam, POST as buildTeams } from "./admin/opd/teams/route";
+import { PUT as adminBatch } from "./admin/opd/batch/route";
+import { POST as askDay } from "./opd/day-request/route";
+
+const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
+const VIEW_ID = "99999999-9999-4999-8999-999999999999";
+/** Monday 14 Dec 2026, 09:00 in India. */
+const NOW = Date.parse("2026-12-14T03:30:00Z");
+const tok = (name: string) => `${Buffer.from(name).toString("base64url")}xxxxxxxxxx.${Buffer.from(JSON.stringify({ exp: Math.floor(NOW / 1000) + 30 * 86400 })).toString("base64url")}.sig`;
+const sid = (i: number) => (i === 0 ? STUDENT_ID : `5a5a5a5a-0000-4000-8000-${String(i).padStart(12, "0")}`);
+/** Ten students: 0 to 6 had picked morning before, 7 to 9 evening. */
+const ALL = Array.from({ length: 10 }, (_, i) => sid(i));
+const OLD_TEAM = "7e7e7e7e-0000-4000-8000-000000000001";
+let T: { student: string; admin: string; view: string; other: string };
+type Row = Record<string, unknown>;
+
+function seed(missing: string[] = [], extra: Record<string, Row[]> = {}) {
+  resetGuard(
+    {
+      profiles: [
+        ...ALL.map((id, i) => (id === STUDENT_ID ? profileRow() : profileRow({ id, email: `s${i}@example.com`, name: `Student ${String(i).padStart(2, "0")}`, roll_number: `R${i}` }))),
+        profileRow({ id: ADMIN_ID, email: "owner@example.com", name: "Owner", role: "admin", roll_number: null }),
+        profileRow({ id: VIEW_ID, email: "view@example.com", name: "Viewer", role: "view_admin", roll_number: null }),
+      ],
+      app_devices: [STUDENT_ID, ADMIN_ID, VIEW_ID, sid(1)].map((u, i) => ({ id: `d${i}`, user_id: u, device_id: DEVICE, name: "Phone", platform: "android", push_token: null, active: true, activated_at: "2026-11-01T00:00:00.000Z", last_seen_at: null })),
+      cohorts: [{ id: COHORT, name: "Cohort 2", created_at: "2026-10-01T00:00:00Z" }],
+      cohort_members: ALL.map((u) => ({ cohort_id: COHORT, user_id: u, added_at: "2026-11-01T00:00:00Z" })),
+      clinic_sessions: [],
+      clinic_attendance: [],
+      clinic_leave_allowances: [],
+      clinic_leave_requests: [],
+      clinic_opd_settings: [
+        {
+          cohort_id: COHORT,
+          seats: Object.fromEntries([1, 2, 3, 4, 5].map((d) => [String(d), { morning: 7, evening: 7 }])),
+          cases_per_visit: 2, start_date: "2026-11-16", end_date: "2026-12-31", late_minutes: 10, holidays: [], freeze_days: 7,
+        },
+      ],
+      clinic_opd_prefs: ALL.filter((u) => u !== sid(9)).map((u, i) => ({ user_id: u, cohort_id: COHORT, batch: i < 7 ? "morning" : "evening" })),
+      clinic_case_quotas: [],
+      clinic_case_extras: [],
+      clinic_opd_assignments: [],
+      clinic_case_logs: [],
+      clinic_teams: [],
+      clinic_team_members: [],
+      clinic_day_requests: [],
+      clinic_opd_rounds: [],
+      clinic_opd_round_prefs: [],
+      ...extra,
+    },
+    missing,
+  );
+  T = { student: tok("s"), admin: tok("a"), view: tok("v"), other: tok("o") };
+  G.users[T.student] = { id: STUDENT_ID, email: "asha@example.com" };
+  G.users[T.admin] = { id: ADMIN_ID, email: "owner@example.com" };
+  G.users[T.view] = { id: VIEW_ID, email: "view@example.com" };
+  G.users[T.other] = { id: sid(1), email: "s1@example.com" };
+}
+
+type Fn = (r: Request, c: never) => Promise<Response>;
+const get = (fn: Fn, path: string, t: string, p?: Record<string, string>) => fn(appReq(path, { token: t }), (p ? params(p) : noParams) as never).then(read);
+const send = (fn: Fn, path: string, t: string, body: unknown, method = "POST", p?: Record<string, string>) => fn(appReq(path, { token: t, body, method }), (p ? params(p) : noParams) as never).then(read);
+const tables = () => G.db.tables as Record<string, Row[]>;
+const notices = () => (tables().notifications ?? []).length;
+
+const OPEN = { cohortId: COHORT, startDate: "2026-12-21", endDate: "2027-01-29", closesOn: "2026-12-18", closesTime: "21:00" };
+async function openR(t = T.admin, body: Row = OPEN) {
+  return send(openRound, "/clinic/admin/opd/round", t, body);
+}
+const roundId = () => String(tables().clinic_opd_rounds![0]!.id);
+const pref = (t: string, body: Row) => send(savePref, "/clinic/opd/round/pref", t, { roundId: roundId(), ...body }, "PUT");
+const closeR = () => send(patchRound, `/clinic/admin/opd/round/${roundId()}`, T.admin, { action: "close" }, "PATCH", { id: roundId() });
+const leads = (ids: string[]) => send(patchRound, `/clinic/admin/opd/round/${roundId()}`, T.admin, { action: "leads", leadIds: ids }, "PATCH", { id: roundId() });
+const makeR = (body: Row = {}) => send(make, `/clinic/admin/opd/round/${roundId()}/make`, T.admin, body, "POST", { id: roundId() });
+const publishR = (body: Row = {}) => send(publish, `/clinic/admin/opd/round/${roundId()}/publish`, T.admin, body, "POST", { id: roundId() });
+const days = (u: string) =>
+  tables()
+    .clinic_opd_assignments!.filter((a) => a.user_id === u && a.state === "published")
+    .map((a) => String(a.date))
+    .sort();
+
+/** Open, answer, close, leads 0 (morning) and 7 (evening), make, publish. */
+async function published() {
+  await openR();
+  await pref(T.student, { timePref: "morning", weekdays: [1, 3], unavailable: ["2026-12-21"] });
+  await closeR();
+  await leads([STUDENT_ID, sid(7)]);
+  expect((await makeR()).status).toBe(200);
+  const r = await publishR();
+  expect(r.status).toBe(200);
+  return r;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+  clearDeviceCache();
+  seed();
+});
+afterEach(() => vi.useRealTimers());
+
+describe("OPD rounds before the database step", () => {
+  beforeEach(() => seed(["clinic_opd_rounds", "clinic_opd_round_prefs"]));
+
+  it("reads answer ready: false, writes answer 503, old screens unchanged", async () => {
+    const mine = await get(myRound, "/clinic/opd/round", T.student);
+    expect(mine.status).toBe(200);
+    expect(mine.data).toMatchObject({ ready: false, round: null });
+    const a = await get(admin, `/clinic/admin/opd/round?cohort=${COHORT}`, T.admin);
+    expect(a.status).toBe(200);
+    expect(a.data.ready).toBe(false);
+    const o = await openR();
+    expect(o.status).toBe(503);
+    expect(o.error!.message).toBe("OPD preferences are not switched on yet. They start once the OPD preferences database update is run.");
+    const id = "11111111-1111-4111-8111-111111111111";
+    expect((await send(savePref, "/clinic/opd/round/pref", T.student, { roundId: id, timePref: "morning", weekdays: [1, 2], unavailable: [] }, "PUT")).status).toBe(503);
+    expect((await send(make, `/clinic/admin/opd/round/${id}/make`, T.admin, {}, "POST", { id })).status).toBe(503);
+    expect((await send(askChange, "/clinic/opd/change-request", T.student, { kind: "other", reason: "Exams that week" })).status).toBe(503);
+    // Old answers keep their old shape.
+    const team = await get(myTeam, "/clinic/opd/team", T.student);
+    expect(team.data).toMatchObject({ batch: "morning" });
+    expect(team.data.mode).toBeUndefined();
+    const opd = await get(myOpd, "/clinic/opd", T.student);
+    expect(opd.status).toBe(200);
+    expect(opd.data.round).toBeUndefined();
+  });
+});
+
+describe("OPD rounds: who may do what", () => {
+  it("a view-only admin reads everything and gets 403 on every write", async () => {
+    await openR();
+    const id = roundId();
+    expect((await get(admin, `/clinic/admin/opd/round?cohort=${COHORT}`, T.view)).data.canWrite).toBe(false);
+    expect((await get(preview, `/clinic/admin/opd/round/${id}/preview`, T.view, { id })).status).toBe(200);
+    expect((await get(queue, `/clinic/admin/opd/day-requests?cohort=${COHORT}&kinds=all`, T.view)).status).toBe(200);
+    const writes = [
+      await openR(T.view),
+      await send(patchRound, `/clinic/admin/opd/round/${id}`, T.view, { action: "close" }, "PATCH", { id }),
+      await send(remind, `/clinic/admin/opd/round/${id}/remind`, T.view, {}, "POST", { id }),
+      await send(make, `/clinic/admin/opd/round/${id}/make`, T.view, {}, "POST", { id }),
+      await send(editPreview, `/clinic/admin/opd/round/${id}/preview`, T.view, { action: "discard" }, "PATCH", { id }),
+      await send(publish, `/clinic/admin/opd/round/${id}/publish`, T.view, {}, "POST", { id }),
+      await send(live, `/clinic/admin/opd/round/${id}/live`, T.view, { action: "remove", userId: sid(2) }, "PATCH", { id }),
+    ];
+    expect(writes.map((w) => w.status)).toEqual([403, 403, 403, 403, 403, 403, 403]);
+  });
+
+  it("a student cannot read the admin view or another student's answer", async () => {
+    await openR();
+    expect((await get(admin, `/clinic/admin/opd/round?cohort=${COHORT}`, T.student)).status).toBe(403);
+    expect((await get(preview, `/clinic/admin/opd/round/${roundId()}/preview`, T.student, { id: roundId() })).status).toBe(403);
+    await pref(T.other, { timePref: "evening", weekdays: [2, 4], unavailable: ["2026-12-22"] });
+    const mine = await get(myRound, "/clinic/opd/round", T.student);
+    expect(mine.data.pref).toBeNull();
+  });
+});
+
+describe("OPD rounds: preferences", () => {
+  it("opening tells every student once; a second round is refused while one is going", async () => {
+    const r = await openR();
+    expect(r.status).toBe(200);
+    expect(r.data.round).toMatchObject({ status: "collecting", open: true, startDate: "2026-12-21" });
+    expect(notices()).toBe(ALL.length);
+    const n = tables().notifications![0]!;
+    expect(String(n.body)).toMatch(/Open until Fri,? 18 Dec, 9 pm\./);
+    expect(String(n.body)).not.toMatch(/[–—]/);
+    expect((await openR()).status).toBe(409);
+    expect(notices()).toBe(ALL.length);
+  });
+
+  it("the student sees the form with OPD weekdays and dates only", async () => {
+    await openR();
+    const r = await get(myRound, "/clinic/opd/round", T.student);
+    expect(r.data.round).toMatchObject({ status: "open", weekdays: [1, 2, 3, 4, 5], minWeekdays: 2, maxUnavailable: 8 });
+    expect(r.data.round.openDates).toContain("2026-12-21");
+    expect(r.data.round.openDates).not.toContain("2026-12-26");
+    expect(r.data.canEdit).toBe(true);
+  });
+
+  it("save checks the limits and an edit keeps the first save time", async () => {
+    await openR();
+    expect((await pref(T.student, { timePref: "morning", weekdays: [1], unavailable: [] })).error!.message).toBe("Tick at least two days.");
+    expect((await pref(T.student, { timePref: "morning", weekdays: [1, 2], unavailable: ["2027-03-01"] })).status).toBe(400);
+    expect((await pref(T.student, { timePref: "morning", weekdays: [1, 2], unavailable: ["2026-12-26"] })).status).toBe(400);
+    const nine = ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"];
+    expect((await pref(T.student, { timePref: "morning", weekdays: [1, 2], unavailable: nine })).error!.message).toBe("That is the most dates you can mark. Ask the admin if you need more.");
+    const ok = await pref(T.student, { timePref: "either", weekdays: [1, 2], unavailable: ["2026-12-21"] });
+    expect(ok.status).toBe(200);
+    expect(ok.data.pref).toMatchObject({ timePref: "either", weekdays: [1, 2], unavailable: ["2026-12-21"] });
+    const first = ok.data.pref.submittedAt;
+    vi.setSystemTime(NOW + 3_600_000);
+    const again = await pref(T.student, { timePref: "morning", weekdays: [1, 2, 3], unavailable: [] });
+    expect(again.data.pref.submittedAt).toBe(first);
+    expect(again.data.pref.updatedAt).not.toBe(first);
+    // The admin may mark more dates for a student.
+    const a = await send(patchRound, `/clinic/admin/opd/round/${roundId()}`, T.admin, { action: "pref", userId: sid(3), pref: { timePref: "morning", weekdays: [1, 2], unavailable: nine } }, "PATCH", { id: roundId() });
+    expect(a.status).toBe(200);
+    expect(a.data.people.find((p: { userId: string }) => p.userId === sid(3))).toMatchObject({ answered: true, away: 9, filledByAdmin: true });
+  });
+
+  it("closed: saving is refused and the answer is kept", async () => {
+    await openR();
+    await pref(T.student, { timePref: "morning", weekdays: [1, 2], unavailable: [] });
+    await closeR();
+    const r = await pref(T.student, { timePref: "evening", weekdays: [1, 2], unavailable: [] });
+    expect(r.status).toBe(409);
+    expect(r.error!.message).toBe("Preferences are closed now. Your last saved answer is kept.");
+    const mine = await get(myRound, "/clinic/opd/round", T.student);
+    expect(mine.data).toMatchObject({ canEdit: false, round: { status: "closed" }, pref: { timePref: "morning" } });
+    // Passing the closing time closes it too, with no status change.
+    seed();
+    await openR();
+    vi.setSystemTime(Date.parse("2026-12-18T16:00:00Z"));
+    expect((await pref(T.student, { timePref: "morning", weekdays: [1, 2], unavailable: [] })).status).toBe(409);
+  });
+
+  it("the old one-time pick also counts as an answer while a round is open", async () => {
+    await openR();
+    const r = await send(pickBatch, "/clinic/opd/batch", tok("nine"), { batch: "evening" }, "PUT");
+    // The token is unknown: sign in student 9 first.
+    expect(r.status).toBe(401);
+    G.users[tok("nine")] = { id: sid(9), email: "s9@example.com" };
+    (G.db.tables.app_devices as Row[]).push({ id: "d9", user_id: sid(9), device_id: DEVICE, name: "Phone", platform: "android", push_token: null, active: true, activated_at: "2026-11-01T00:00:00.000Z", last_seen_at: null });
+    const ok = await send(pickBatch, "/clinic/opd/batch", tok("nine"), { batch: "evening" }, "PUT");
+    expect(ok.status).toBe(200);
+    expect(ok.data.round).toMatchObject({ status: "open", filled: true });
+    expect(tables().clinic_opd_round_prefs!.find((p) => p.user_id === sid(9))).toMatchObject({ time_pref: "evening", weekdays: [] });
+  });
+
+  it("remind tells only those who have not answered", async () => {
+    await openR();
+    await pref(T.student, { timePref: "morning", weekdays: [1, 2], unavailable: [] });
+    const before = notices();
+    const r = await send(remind, `/clinic/admin/opd/round/${roundId()}/remind`, T.admin, {}, "POST", { id: roundId() });
+    expect(r.data.notified).toBe(ALL.length - 1);
+    expect(notices() - before).toBe(ALL.length - 1);
+    expect(tables().notifications!.slice(before).some((n) => n.user_id === STUDENT_ID)).toBe(false);
+  });
+});
+
+describe("OPD rounds: make, preview, publish", () => {
+  it("make refuses while open, says which time of day needs a lead, then makes a draft with nothing live", async () => {
+    await openR();
+    expect((await makeR()).status).toBe(409);
+    await closeR();
+    await leads([STUDENT_ID]);
+    const short = await makeR();
+    expect(short.status).toBe(409);
+    expect(short.error!.message).toMatch(/^(Morning|Evening) needs 1 more lead\. Teams would be over 7\.$/);
+    await leads([STUDENT_ID, sid(7)]);
+    const r = await makeR();
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ made: true, status: "draft", visitsEach: 4 });
+    expect(r.data.teams).toHaveLength(2);
+    expect(tables().clinic_teams).toHaveLength(0);
+    expect(tables().clinic_opd_assignments).toHaveLength(0);
+    const p = await get(preview, `/clinic/admin/opd/round/${roundId()}/preview`, T.admin, { id: roundId() });
+    expect(p.data.problems.filter((x: { hard: boolean }) => x.hard)).toEqual([]);
+    expect(p.data.stale).toEqual([]);
+  });
+
+  it("a hand move is kept as a lock; discard goes back to no draft", async () => {
+    await openR();
+    await closeR();
+    await leads([STUDENT_ID, sid(1), sid(7)]);
+    const r = await makeR();
+    const list = r.data.teams as { key: string; leadId: string; members: { userId: string; lead: boolean }[] }[];
+    const a = list.find((t) => t.leadId === STUDENT_ID);
+    const b = list.find((t) => t.leadId === sid(1));
+    const mover = a!.members.find((m) => !m.lead)!.userId;
+    // A lead cannot be moved: a plain line, nothing saved.
+    const lead = await send(editPreview, `/clinic/admin/opd/round/${roundId()}/preview`, T.admin, { action: "move", userId: sid(1), toTeamKey: a!.key }, "PATCH", { id: roundId() });
+    expect(lead.status).toBe(409);
+    expect(lead.error!.message).toContain("A lead cannot be moved");
+    const moved = await send(editPreview, `/clinic/admin/opd/round/${roundId()}/preview`, T.admin, { action: "move", userId: mover, toTeamKey: b!.key }, "PATCH", { id: roundId() });
+    expect(moved.status).toBe(200);
+    expect(moved.data.edits).toBe(1);
+    const inB = moved.data.teams.find((t: { key: string }) => t.key === b!.key).members.find((m: { userId: string }) => m.userId === mover);
+    expect(inB.locked).toBe(true);
+    const gone = await send(editPreview, `/clinic/admin/opd/round/${roundId()}/preview`, T.admin, { action: "discard" }, "PATCH", { id: roundId() });
+    expect(gone.data).toMatchObject({ made: false, status: "closed" });
+  });
+
+  it("publish writes teams, members and days; old teams archived, none deleted; logged and outside days untouched; told once; a second press does nothing", async () => {
+    const LOGGED = "a5a5a5a5-0000-4000-8000-000000000001";
+    const OUTSIDE = "a5a5a5a5-0000-4000-8000-000000000002";
+    const OLD2 = "7e7e7e7e-0000-4000-8000-000000000002";
+    const OLD3 = "7e7e7e7e-0000-4000-8000-000000000003";
+    seed([], {
+      clinic_teams: [
+        { id: OLD_TEAM, cohort_id: COHORT, batch: "morning", name: "Team Old", position: 0, lead_id: sid(5), created_at: "2026-11-01T00:00:00Z", chat_link: "https://chat.example.com/old" },
+        { id: OLD2, cohort_id: COHORT, batch: "morning", name: "Team Older", position: 1, lead_id: sid(4), created_at: "2026-11-01T00:00:00Z" },
+        { id: OLD3, cohort_id: COHORT, batch: "evening", name: "Team Oldest", position: 2, lead_id: sid(8), created_at: "2026-11-01T00:00:00Z" },
+      ],
+      clinic_team_members: ALL.map((u, i) => ({ cohort_id: COHORT, user_id: u, team_id: i < 4 ? OLD_TEAM : i < 7 ? OLD2 : OLD3 })),
+      clinic_opd_assignments: [
+        { id: LOGGED, cohort_id: COHORT, user_id: sid(2), date: "2026-12-22", batch: "morning", state: "published", source: "new", published_at: "2026-12-01T00:00:00Z" },
+        { id: OUTSIDE, cohort_id: COHORT, user_id: sid(2), date: "2026-12-15", batch: "morning", state: "published", source: "new", published_at: "2026-12-01T00:00:00Z" },
+        // Someone who is not a scheduled student (a former member): their row stays.
+        { id: "a5a5a5a5-0000-4000-8000-000000000003", cohort_id: COHORT, user_id: "f0f0f0f0-0000-4000-8000-000000000001", date: "2026-12-23", batch: "morning", state: "published", source: "new", published_at: "2026-12-01T00:00:00Z" },
+      ],
+      clinic_case_logs: [{ id: "l1", assignment_id: LOGGED, user_id: sid(2), cohort_id: COHORT, date: "2026-12-22", cases: 2, absent: false, note: null }],
+    });
+    const r = await published();
+    expect(r.data).toMatchObject({ teams: 2, archived: 1, already: false });
+    expect(r.data.notified).toBe(ALL.length);
+    const teams = tables().clinic_teams!;
+    // Two rows reused for the two new teams, the third archived: no team deleted.
+    expect(teams.map((t) => t.id).sort()).toEqual([OLD_TEAM, OLD2, OLD3]);
+    const archived = teams.filter((t) => t.archived_at);
+    expect(archived).toHaveLength(1);
+    expect(tables().clinic_team_members!.every((m) => m.team_id !== archived[0]!.id)).toBe(true);
+    expect(tables().clinic_opd_rounds![0]!.before).toBeTruthy();
+    // A reused row is a new group: its old chat link goes.
+    expect(teams.every((t) => !t.chat_link)).toBe(true);
+    expect(tables().clinic_opd_assignments!.some((a) => a.user_id === "f0f0f0f0-0000-4000-8000-000000000001")).toBe(true);
+    // The logged day and the day before the round's dates stay.
+    expect(tables().clinic_opd_assignments!.some((a) => a.id === LOGGED)).toBe(true);
+    expect(tables().clinic_opd_assignments!.some((a) => a.id === OUTSIDE)).toBe(true);
+    // The student's away date is not one of their days; days carry the round and team.
+    expect(days(STUDENT_ID)).not.toContain("2026-12-21");
+    const mine = tables().clinic_opd_assignments!.filter((a) => a.user_id === STUDENT_ID);
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.every((a) => a.round_id === roundId() && typeof a.team_id === "string")).toBe(true);
+    expect(tables().clinic_case_quotas!.find((q) => q.user_id === STUDENT_ID)!.base).toBe(7);
+    const n = notices();
+    const again = await publishR();
+    expect(again.data).toMatchObject({ already: true, notified: 0 });
+    expect(notices()).toBe(n);
+    // The student's view.
+    const view = await get(myRound, "/clinic/opd/round", T.student);
+    expect(view.data.round.status).toBe("published");
+    expect(view.data.schedule.team).toMatchObject({ iAmLead: true, chatLink: null });
+    expect(view.data.schedule.days.length).toBeGreaterThan(0);
+    expect(view.data.canAskChange).toBe(true);
+  });
+
+  it("a publish that fails half way finishes when pressed again", async () => {
+    await openR();
+    await closeR();
+    await leads([STUDENT_ID, sid(7)]);
+    await makeR();
+    const from = G.db.from;
+    let fail = true;
+    G.db.from = ((t: string) => {
+      const q = from(t) as unknown as { upsert: (...a: unknown[]) => unknown };
+      if (t === "clinic_team_members") {
+        const real = q.upsert.bind(q);
+        q.upsert = (...a: unknown[]) => {
+          if (!fail) return real(...a);
+          fail = false;
+          return { then: (ok: (v: unknown) => unknown) => ok({ data: null, error: { code: "XX000", message: "write failed" } }) };
+        };
+      }
+      return q;
+    }) as typeof G.db.from;
+    const first = await publishR();
+    expect(first.status).toBe(500);
+    expect(tables().clinic_opd_rounds![0]!.status).toBe("publishing");
+    const second = await publishR();
+    G.db.from = from;
+    expect(second.status).toBe(200);
+    expect(tables().clinic_opd_rounds![0]!.status).toBe("published");
+    expect(tables().clinic_teams).toHaveLength(2);
+    expect(tables().clinic_team_members).toHaveLength(ALL.length);
+  });
+
+  it("publish is refused while a student is placed on a date they cannot come", async () => {
+    await openR();
+    await closeR();
+    await leads([STUDENT_ID, sid(7)]);
+    await makeR();
+    // A leave approved after the preview was made: the stale line shows, Publish refuses.
+    const plan = tables().clinic_opd_rounds![0]!.plan as { visits: { userId: string; date: string }[] };
+    const day = plan.visits.find((v) => v.userId === sid(2))!.date;
+    tables().clinic_opd_round_prefs!.push({ round_id: roundId(), user_id: sid(2), cohort_id: COHORT, time_pref: "morning", weekdays: [1, 2], unavailable: [day], submitted_at: "2026-12-14T00:00:00Z", updated_at: "2026-12-14T00:00:00Z", set_by: null });
+    const p = await get(preview, `/clinic/admin/opd/round/${roundId()}/preview`, T.admin, { id: roundId() });
+    expect(p.data.stale).toContain("1 new leave");
+    const hard = (p.data.problems as { hard: boolean; text: string }[]).filter((x) => x.hard);
+    expect(hard[0]!.text).toContain("a date they cannot come");
+    expect(hard[0]!.text).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+    const r = await publishR();
+    expect(r.status).toBe(409);
+    expect(tables().clinic_opd_rounds![0]!.status).toBe("draft");
+    expect(tables().clinic_teams).toHaveLength(0);
+  });
+});
+
+describe("OPD rounds: round mode switches the old rotation off", () => {
+  it("old team actions answer 409, the old team answer hides the weekday section, ?mode=round keeps it", async () => {
+    await published();
+    expect((await send(updateSchedule, "/clinic/admin/opd/schedule", T.admin, { cohortId: COHORT })).status).toBe(409);
+    expect((await send(buildTeams, "/clinic/admin/opd/teams", T.admin, { cohortId: COHORT, batch: "morning", leadIds: [sid(1)] })).status).toBe(409);
+    const team = tables().clinic_teams![0]!;
+    const move = await send(editTeam, "/clinic/admin/opd/teams", T.admin, { cohortId: COHORT, action: "remove", teamId: team.id, userId: sid(1) }, "PATCH");
+    expect(move.status).toBe(409);
+    expect(move.error!.message).toBe("This cohort's OPD schedule is made from preferences. Open OPD schedule to change it.");
+    const rename = await send(editTeam, "/clinic/admin/opd/teams", T.admin, { cohortId: COHORT, action: "rename", teamId: team.id, name: "Night Owls" }, "PATCH");
+    expect(rename.status).toBe(200);
+    const old = await get(myTeam, "/clinic/opd/team", T.student);
+    expect(old.data).toMatchObject({ ready: true, batch: null, canRequest: false });
+    expect(old.data.team).not.toBeNull();
+    const knows = await get(myTeam, "/clinic/opd/team?mode=round", T.student);
+    expect(knows.data).toMatchObject({ batch: "morning", mode: "round" });
+    // Days with their team, from the old OPD answer.
+    const opd = await get(myOpd, "/clinic/opd", T.student);
+    expect(opd.data.round).toMatchObject({ status: "published" });
+    expect(opd.data.visits.every((v: { teamName: string | null }) => typeof v.teamName === "string")).toBe(true);
+  });
+});
+
+describe("OPD rounds: after publish", () => {
+  it("the team chat link: lead only, https only", async () => {
+    await published();
+    expect((await send(chatLink, "/clinic/opd/team/chat-link", T.other, { link: "https://chat.example.com/x" }, "PUT")).status).toBe(403);
+    expect((await send(chatLink, "/clinic/opd/team/chat-link", T.student, { link: "http://chat.example.com/x" }, "PUT")).error!.message).toBe("Paste a link that starts with https://");
+    expect((await send(chatLink, "/clinic/opd/team/chat-link", T.student, { link: "javascript:alert(1)" }, "PUT")).status).toBe(400);
+    const ok = await send(chatLink, "/clinic/opd/team/chat-link", T.student, { link: "https://chat.example.com/x" }, "PUT");
+    expect(ok.status).toBe(200);
+    expect(ok.data.schedule.team.chatLink).toBe("https://chat.example.com/x");
+    const member = await get(myRound, "/clinic/opd/round", T.other);
+    expect(member.data.schedule.team.chatLink).toBe("https://chat.example.com/x");
+  });
+
+  it("change request: ask, approve with a replacement date, ask again, not approve, withdraw", async () => {
+    await published();
+    const mineDays = days(STUDENT_ID);
+    const from = mineDays[0]!;
+    const asked = await send(askChange, "/clinic/opd/change-request", T.student, { kind: "date", fromDate: from, reason: "Family function" });
+    expect(asked.status).toBe(200);
+    expect(asked.data.change).toMatchObject({ kind: "date", fromDate: from, status: "pending" });
+    expect(asked.data.canAskChange).toBe(false);
+    expect((await send(askChange, "/clinic/opd/change-request", T.student, { kind: "other", reason: "Again" })).status).toBe(409);
+    // Older admin apps do not see change requests.
+    expect((await get(queue, `/clinic/admin/opd/day-requests?cohort=${COHORT}`, T.admin)).data.requests).toHaveLength(0);
+    const q = await get(queue, `/clinic/admin/opd/day-requests?cohort=${COHORT}&kinds=all`, T.admin);
+    const row = q.data.requests[0];
+    expect(row).toMatchObject({ kind: "date", fromDate: from });
+    expect(row.replacements.length).toBeGreaterThan(0);
+    const to = row.replacements[0].date as string;
+    vi.setSystemTime(NOW + 60_000);
+    const ok = await send(decide, `/clinic/admin/opd/day-requests/${row.id}`, T.admin, { decision: "approve", apply: { toDate: to } }, "POST", { id: row.id });
+    expect(ok.status).toBe(200);
+    expect(days(STUDENT_ID)).toContain(to);
+    expect(days(STUDENT_ID)).not.toContain(from);
+    expect(String(tables().notifications!.at(-1)!.title)).toBe("OPD change approved");
+    // Approved is finished: the student may ask again.
+    vi.setSystemTime(NOW + 120_000);
+    const again = await send(askChange, "/clinic/opd/change-request", T.student, { kind: "batch", toBatch: "evening", reason: "College timing changed" });
+    expect(again.status).toBe(200);
+    const id2 = again.data.change.id as string;
+    const no = await send(decide, `/clinic/admin/opd/day-requests/${id2}`, T.admin, { decision: "reject", note: "Evening is full" }, "POST", { id: id2 });
+    expect(no.status).toBe(200);
+    expect(String(tables().notifications!.at(-1)!.body)).toContain("not approved. Evening is full.");
+    vi.setSystemTime(NOW + 180_000);
+    const third = await send(askChange, "/clinic/opd/change-request", T.student, { kind: "other", reason: "Something else" });
+    const gone = await send(withdrawChange, `/clinic/opd/change-request/${third.data.change.id}`, T.student, undefined, "DELETE", { id: third.data.change.id });
+    expect(gone.data.change.status).toBe("withdrawn");
+  });
+
+  it("move a student to the evening by approving a time of day change", async () => {
+    await published();
+    const asked = await send(askChange, "/clinic/opd/change-request", T.other, { kind: "batch", reason: "Job in the mornings" });
+    expect(asked.data.change).toMatchObject({ kind: "batch", toBatch: "evening" });
+    const id = asked.data.change.id as string;
+    const ok = await send(decide, `/clinic/admin/opd/day-requests/${id}`, T.admin, { decision: "approve" }, "POST", { id });
+    expect(ok.status).toBe(200);
+    const eve = tables().clinic_teams!.find((t) => t.batch === "evening")!;
+    expect(tables().clinic_team_members!.find((m) => m.user_id === sid(1))!.team_id).toBe(eve.id);
+    expect(tables().clinic_opd_assignments!.filter((a) => a.user_id === sid(1) && String(a.date) >= "2026-12-15").every((a) => a.batch === "evening")).toBe(true);
+  });
+
+  it("live changes: take a student out, add them back to the smallest team", async () => {
+    await published();
+    const id = roundId();
+    const out = await send(live, `/clinic/admin/opd/round/${id}/live`, T.admin, { action: "remove", userId: sid(2) }, "PATCH", { id });
+    expect(out.status).toBe(200);
+    expect(out.data.notInSchedule.map((p: { userId: string }) => p.userId)).toContain(sid(2));
+    expect(days(sid(2))).toEqual([]);
+    const back = await send(live, `/clinic/admin/opd/round/${id}/live`, T.admin, { action: "add", userId: sid(2) }, "PATCH", { id });
+    expect(back.status).toBe(200);
+    expect(days(sid(2)).length).toBeGreaterThan(0);
+  });
+});
+
+describe("OPD rounds: review follow-ups", () => {
+  it("the next period's round keeps the old rotation off; the student sees the published schedule and the new form", async () => {
+    await published();
+    const before = days(STUDENT_ID);
+    vi.setSystemTime(NOW + 86_400_000);
+    expect((await send(openRound, "/clinic/admin/opd/round", T.admin, { ...OPEN, startDate: "2027-02-01", endDate: "2027-03-31", closesOn: "2026-12-20" })).status).toBe(200);
+    const line = "This cohort's OPD schedule is made from preferences. Open OPD schedule to change it.";
+    const upd = await send(updateSchedule, "/clinic/admin/opd/schedule", T.admin, { cohortId: COHORT });
+    expect(upd.status).toBe(409);
+    expect(upd.error!.message).toBe(line);
+    expect((await send(adminBatch, "/clinic/admin/opd/batch", T.admin, { cohortId: COHORT, userId: sid(2), batch: "evening" }, "PUT")).status).toBe(409);
+    expect((await send(askDay, "/clinic/opd/day-request", T.student, { weekday: 2, reason: "College on other days" })).status).toBe(409);
+    expect(days(STUDENT_ID)).toEqual(before);
+    const mine = await get(myRound, "/clinic/opd/round", T.student);
+    expect(mine.data.round).toMatchObject({ status: "open", startDate: "2027-02-01" });
+    expect(mine.data.canEdit).toBe(true);
+    expect(mine.data.schedule.team).not.toBeNull();
+    expect(mine.data.schedule.days.length).toBeGreaterThan(0);
+    expect(mine.data.canAskChange).toBe(true);
+    const today = await get(myOpd, "/clinic/opd", T.student);
+    expect(today.data.round).toMatchObject({ status: "open", filled: false });
+    expect(today.data.visits.some((v: { teamName: string | null }) => v.teamName)).toBe(true);
+    // A change request still works against the published schedule.
+    const asked = await send(askChange, "/clinic/opd/change-request", T.other, { kind: "batch", reason: "Job in the mornings" });
+    expect(asked.status).toBe(200);
+    const id = asked.data.change.id as string;
+    expect((await send(decide, `/clinic/admin/opd/day-requests/${id}`, T.admin, { decision: "approve" }, "POST", { id })).status).toBe(200);
+    // Two admins at once: the second is told it is already decided.
+    const twice = await send(decide, `/clinic/admin/opd/day-requests/${id}`, T.admin, { decision: "approve" }, "POST", { id });
+    expect(twice.status).toBe(409);
+    expect(twice.error!.message).toBe("Already decided. Reload to see it.");
+  });
+
+  it("first round on a cohort with old teams: old reads still show teams and days, old writes are refused, cancelling switches back", async () => {
+    seed([], {
+      clinic_teams: [{ id: OLD_TEAM, cohort_id: COHORT, batch: "morning", name: "Team Old", position: 0, lead_id: STUDENT_ID, created_at: "2026-11-01T00:00:00Z" }],
+      clinic_team_members: ALL.slice(0, 7).map((u) => ({ cohort_id: COHORT, user_id: u, team_id: OLD_TEAM })),
+      clinic_opd_assignments: [{ id: "a5a5a5a5-0000-4000-8000-000000000009", cohort_id: COHORT, user_id: STUDENT_ID, date: "2026-12-16", batch: "morning", state: "published", source: "new", published_at: "2026-12-01T00:00:00Z" }],
+    });
+    await openR();
+    const team = await get(myTeam, "/clinic/opd/team", T.student);
+    expect(team.data.team).toMatchObject({ id: OLD_TEAM, name: "Team Old" });
+    const opd = await get(myOpd, "/clinic/opd", T.student);
+    expect(opd.data.visits.map((v: { date: string }) => v.date)).toEqual(["2026-12-16"]);
+    expect((await send(updateSchedule, "/clinic/admin/opd/schedule", T.admin, { cohortId: COHORT })).status).toBe(409);
+    expect((await send(buildTeams, "/clinic/admin/opd/teams", T.admin, { cohortId: COHORT, batch: "evening", leadIds: [sid(7)] })).status).toBe(409);
+    expect(days(STUDENT_ID)).toEqual(["2026-12-16"]);
+    await send(patchRound, `/clinic/admin/opd/round/${roundId()}`, T.admin, { action: "cancel" }, "PATCH", { id: roundId() });
+    expect((await send(updateSchedule, "/clinic/admin/opd/schedule", T.admin, { cohortId: COHORT })).status).toBe(200);
+  });
+
+  it("publish notices: a press after a failure before the notices sends them once; quiet publish never sends", async () => {
+    await openR();
+    await closeR();
+    await leads([STUDENT_ID, sid(7)]);
+    await makeR();
+    expect((await publishR()).data.notified).toBe(ALL.length);
+    // As if the run stopped after "published" and before the notices.
+    const row = tables().clinic_opd_rounds![0]!;
+    row.notified_at = null;
+    const count = notices();
+    const again = await publishR();
+    expect(again.data).toMatchObject({ already: true, notified: ALL.length });
+    expect(notices()).toBe(count + ALL.length);
+    expect((await publishR()).data.notified).toBe(0);
+    seed();
+    await openR();
+    await closeR();
+    await leads([STUDENT_ID, sid(7)]);
+    await makeR();
+    const n = notices();
+    expect((await publishR({ notify: false })).data.notified).toBe(0);
+    expect((await publishR()).data.notified).toBe(0);
+    expect(notices()).toBe(n);
+  });
+
+  it("a change that cannot be applied leaves the request waiting; no replacement for today is refused", async () => {
+    await published();
+    const from = days(STUDENT_ID)[0]!;
+    const asked = await send(askChange, "/clinic/opd/change-request", T.student, { kind: "date", fromDate: from, reason: "Family function" });
+    const id = asked.data.change.id as string;
+    const bad = await send(decide, `/clinic/admin/opd/day-requests/${id}`, T.admin, { decision: "approve", apply: { toDate: "2026-12-26" } }, "POST", { id });
+    expect(bad.status).toBe(400);
+    expect(tables().clinic_day_requests!.find((r) => r.id === id)!.status).toBe("pending");
+    expect(days(STUDENT_ID)).toContain(from);
+    // The day comes: "No replacement" for today is refused like a replacement.
+    vi.setSystemTime(Date.parse(`${from}T05:00:00Z`));
+    const late = await send(decide, `/clinic/admin/opd/day-requests/${id}`, T.admin, { decision: "approve", apply: { toDate: null } }, "POST", { id });
+    expect(late.status).toBe(409);
+    expect(late.error!.message).toBe("That date has passed, so it cannot be changed.");
+    expect(tables().clinic_day_requests!.find((r) => r.id === id)!.status).toBe("pending");
+    expect(days(STUDENT_ID)).toContain(from);
+  });
+
+  it("a closing time with no zone is India time", async () => {
+    const r = await openR(T.admin, { cohortId: COHORT, startDate: "2026-12-21", endDate: "2027-01-29", closesAt: "2026-12-18T21:00" });
+    expect(r.status).toBe(200);
+    expect(r.data.round.closesAt).toBe("2026-12-18T15:30:00.000Z");
+  });
+});
