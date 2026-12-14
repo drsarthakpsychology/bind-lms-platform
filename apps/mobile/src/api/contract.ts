@@ -1184,6 +1184,9 @@ export type VoteBody = { on: boolean };
 /** POST /doubts/:id/solved */
 export type SolvedBody = { replyId: string | null };
 export type DoubtActionResult = { thread: DoubtThread };
+/** POST /doubts/reports: report a doubt (no replyId), an answer (replyId), or the person who wrote it (about: "person"). New in 2026-12; older servers answer not found. */
+export type DoubtReportBody = { doubtId: string; replyId?: string | null; about?: "content" | "person"; reason?: string };
+export type DoubtReportResult = { reported: true };
 
 // ---------------------------------------------------------------------------
 // Progress, achievements, certificates, settings

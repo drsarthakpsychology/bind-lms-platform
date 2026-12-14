@@ -49,6 +49,13 @@ function useWrite() {
  * was said and why it was reported. Marking one handled closes the report;
  * the post itself stays (as on the website).
  */
+/** One plain line: what was reported, where, and who wrote it. */
+export function reportLine(r: WallReport): string {
+  const thing = r.source === "doubts" ? (r.kind === "reply" ? "answer in Doubts" : "doubt") : r.kind === "reply" ? "reply on the wall" : "post on the wall";
+  const by = r.author ?? "someone posting without their name";
+  return r.about === "person" ? `The person who wrote this ${thing}: ${by}` : `A ${thing} by ${by}`;
+}
+
 export function WallReportsScreen() {
   const c = useTheme();
   const q = useWallReports();
@@ -75,11 +82,11 @@ export function WallReportsScreen() {
                       <T v="small">{r.text}</T>
                     </View>
                     <T v="caption" tone="muted">
-                      A {r.kind} by {r.author ?? "someone posting without their name"}
+                      {reportLine(r)}
                     </T>
                     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
                       <Locked row>
-                        <SmallButton label="Mark handled" busy={busy === r.id} onPress={() => void run(r.id, () => liveCalls.closeWallReport(r.id), () => "Report closed. The post stays on the wall.")} testID={`wall-${r.id}-close`} />
+                        <SmallButton label="Mark handled" busy={busy === r.id} onPress={() => void run(r.id, () => liveCalls.closeWallReport(r.id), () => "Report closed. The writing stays where it is.")} testID={`wall-${r.id}-close`} />
                       </Locked>
                       {r.authorId ? <SmallButton label="Open their page" onPress={() => openStudent(r.authorId!)} testID={`wall-${r.id}-student`} /> : null}
                     </View>
@@ -88,7 +95,7 @@ export function WallReportsScreen() {
               ))}
             </View>
           ) : (
-            <EmptyState title="No reports waiting" body="When a student reports a post on the class wall, it shows here." action={{ label: "Open the class wall", onPress: () => pushOnce("/wall") }} />
+            <EmptyState title="No reports waiting" body="When a student reports a post on the class wall, or a doubt or answer in Doubts, it shows here." action={{ label: "Open the class wall", onPress: () => pushOnce("/wall") }} />
           )
         }
       </Loaded>

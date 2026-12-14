@@ -113,7 +113,7 @@ function Byline({ x, pinned }: { x: WallReplyItem; pinned?: boolean }) {
 export type ReplyDraft = { open: boolean; text: string; anon: boolean };
 const NO_DRAFT: ReplyDraft = { open: false, text: "", anon: false };
 
-export function PostView({ p, draft = NO_DRAFT, onDraft, onReact, onReply, onMore }: { p: WallPostItem; draft?: ReplyDraft; onDraft: (postId: string, patch: Partial<ReplyDraft> | null) => void; onReact: (t: { postId?: string; replyId?: string }, k: WallReactionKey) => void; onReply: (postId: string, text: string, anon: boolean) => Promise<boolean>; onMore: (p: WallPostItem) => void }) {
+export function PostView({ p, draft = NO_DRAFT, onDraft, onReact, onReply, onMore, onReportReply }: { p: WallPostItem; draft?: ReplyDraft; onDraft: (postId: string, patch: Partial<ReplyDraft> | null) => void; onReact: (t: { postId?: string; replyId?: string }, k: WallReactionKey) => void; onReply: (postId: string, text: string, anon: boolean) => Promise<boolean>; onMore: (p: WallPostItem) => void; onReportReply?: (r: WallReplyItem) => void }) {
   const c = useTheme();
   const { open, text, anon } = draft;
   const [busy, setBusy] = React.useState(false);
@@ -144,6 +144,7 @@ export function PostView({ p, draft = NO_DRAFT, onDraft, onReact, onReply, onMor
                 <Byline x={r} />
                 <T v="body">{r.content}</T>
                 <Reactions item={r} onReact={(k) => onReact({ replyId: r.id }, k)} />
+                {onReportReply ? <Button kind="text" label="Report this reply" onPress={() => onReportReply(r)} testID={`wall-reply-report-${r.id}`} /> : null}
               </View>
             ))}
           </StaggerList>
@@ -205,6 +206,7 @@ function useWallActions() {
   const qc = useQueryClient();
   const [more, setMore] = React.useState<WallPostItem | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const [moreReply, setMoreReply] = React.useState<WallReplyItem | null>(null);
 
   const react = async (target: { postId?: string; replyId?: string }, key: WallReactionKey) => {
     haptic.select();
@@ -242,6 +244,20 @@ function useWallActions() {
       setBusy(false);
     }
   };
+  const reportReply = async (r: WallReplyItem) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await wallApi.report({ replyId: r.id });
+      haptic.success();
+      toast.show("Reported. Thanks for flagging it.");
+      setMoreReply(null);
+    } catch (e) {
+      toast.show(messageOf(e));
+    } finally {
+      setBusy(false);
+    }
+  };
   // Replies being written, by post id: a post that scrolls off the screen and back keeps its box, text and switch.
   const [drafts, setDrafts] = React.useState<Record<string, ReplyDraft>>({});
   const draft = React.useCallback((postId: string, patch: Partial<ReplyDraft> | null) => {
@@ -254,7 +270,7 @@ function useWallActions() {
       return { ...d, [postId]: { ...(d[postId] ?? NO_DRAFT), ...patch } };
     });
   }, []);
-  return { react, reply, report, more, setMore, busy, drafts, draft };
+  return { react, reply, report, reportReply, more, setMore, moreReply, setMoreReply, busy, drafts, draft };
 }
 
 export function WallScreen() {
@@ -269,7 +285,7 @@ export function WallScreen() {
     keyOf: (p) => p.id,
     render: (p) => (
       <View style={{ paddingBottom: space[3] }}>
-        <PostView key={p.id} p={p} draft={a.drafts[p.id]} onDraft={a.draft} onReact={(t, k) => void a.react(t, k)} onReply={a.reply} onMore={a.setMore} />
+        <PostView key={p.id} p={p} draft={a.drafts[p.id]} onDraft={a.draft} onReact={(t, k) => void a.react(t, k)} onReply={a.reply} onMore={a.setMore} onReportReply={a.setMoreReply} />
       </View>
     ),
   });
@@ -286,6 +302,13 @@ export function WallScreen() {
           <T tone="muted">Faculty will look at it.</T>
           <Button kind="danger" label="Report this post" busy={a.busy} onPress={() => a.more && void a.report(a.more)} testID="wall-report" />
           <Button kind="text" full label="Cancel" onPress={() => a.setMore(null)} />
+        </View>
+      </Sheet>
+      <Sheet open={a.moreReply !== null} onClose={() => a.setMoreReply(null)} title="This reply" testID="wall-more-reply">
+        <View style={{ gap: space[3] }}>
+          <T tone="muted">Faculty will look at it.</T>
+          <Button kind="danger" label="Report this reply" busy={a.busy} onPress={() => a.moreReply && void a.reportReply(a.moreReply)} testID="wall-reply-report-send" />
+          <Button kind="text" full label="Cancel" onPress={() => a.setMoreReply(null)} />
         </View>
       </Sheet>
       <Composer open={compose} onClose={() => setCompose(false)} onSent={() => void qc.invalidateQueries({ queryKey: mapWallKeys.wall })} />

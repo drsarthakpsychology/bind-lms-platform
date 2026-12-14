@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, ChevronRight, Loader2, Lock, Plus, Send, ThumbsUp } from "lucide-react";
 import { askDoubt, markSolved, reclassifyMine, replyToDoubt, voteReply } from "./actions";
+import { ReportControl } from "./report-control";
 import { COMPLAINT_NOTICE, looksLikeComplaint } from "@/lib/doubts/classify";
 import type { DoubtListItem, DoubtThread } from "@/lib/doubts/data";
 import { cn } from "@/lib/utils";
@@ -287,6 +288,7 @@ export function DoubtThreadV2({ thread, cohortId }: { thread: DoubtThread; cohor
         <p className="type-small text-muted-foreground">
           Asked by {thread.author} · {ago(thread.createdAt)}
         </p>
+        {!thread.mine ? <ReportControl doubtId={thread.id} className="w-fit" /> : null}
         {thread.mine && thread.kind === "doubt" ? (
           <button type="button" disabled={acting} onClick={() => act(() => reclassifyMine(thread.id, "complaint", cohortId))} className={cn(textButton, "w-fit text-left")}>
             This is a concern for VIBHA, not a study doubt
@@ -318,6 +320,7 @@ export function DoubtThreadV2({ thread, cohortId }: { thread: DoubtThread; cohor
                   >
                     <ThumbsUp aria-hidden /> {r.votes} helped
                   </button>
+                  {!r.mine ? <ReportControl doubtId={thread.id} replyId={r.id} /> : null}
                   {thread.mine && thread.kind === "doubt" ? (
                     <button type="button" disabled={acting} onClick={() => act(() => markSolved(thread.id, r.isSolution ? null : r.id))} className={textButton}>
                       {r.isSolution ? "Unmark" : "Mark as solved"}

@@ -187,3 +187,47 @@ export async function adminHideReply(doubtId: string, replyId: string, hidden: b
   refresh(doubtId);
   return { error: null };
 }
+
+const REPORT_NOT_READY = "Reporting isn't set up yet. Ask your admin to run the new database step.";
+
+/**
+ * A student reports a doubt, an answer, or the person who wrote it. It lands in
+ * the same reports list as the class wall (wall_reports, new optional columns).
+ * The student never learns more about the writer than the page already shows:
+ * the writer is looked up here, on the server.
+ */
+export async function reportDoubt(input: { doubtId: string; replyId?: string | null; about?: "content" | "person"; reason?: string }): Promise<R> {
+  const who = await doubtsCaller();
+  if ("error" in who) return { error: who.error };
+  const { me } = who;
+  if (!(await rateLimitWrite(`doubtreport:${me.id}`, 10))) return { error: "Slow down a moment and try again." };
+  const replyId = input.replyId ?? null;
+  const about = input.about === "person" ? "person" : "content";
+  const d = await loadVisibleDoubt(input.doubtId, me);
+  if (!d || (replyId !== null && !(await replyOnDoubt(replyId, input.doubtId)))) return { error: "That one isn't open to you." };
+  // Test mode: same rule as answering and voting, only the test student's own posts.
+  const scope = await currentTestScope();
+  if (scope && d.user_id !== scope.testUserId) return { error: TEST_MODE_REFUSED };
+  const admin = createAdminClient();
+  let writerId = d.user_id;
+  if (replyId) {
+    const { data: r } = await admin.from("doubt_replies").select("user_id").eq("id", replyId).maybeSingle();
+    if (!r) return { error: "That answer is gone." };
+    writerId = r.user_id as string;
+  }
+  if (writerId === me.id) return { error: "That one is yours, so there is nothing to report." };
+  const reason = clean(input.reason ?? "", 500) || (about === "person" ? "person reported from Doubts" : "flagged by a cohort member");
+  // Every check is done above, so the server saves it (as askDoubt and replyToDoubt do).
+  // The student's own session would be refused for lectures-only members, who can still use Doubts.
+  // The reporter is always the signed-in person, never a value from the caller.
+  const row = { doubt_id: input.doubtId, doubt_reply_id: replyId, reported_user_id: writerId, about, reported_by: me.id, reason };
+  const { error } = await admin.from("wall_reports").insert(row);
+  if (error) {
+    // Already reported by this student and still open: nothing more to do.
+    if (error.code === "23505") return { error: null };
+    // The new columns are not there yet (the database step has not been run).
+    if (error.code === "42703" || error.code === "PGRST204" || error.code === "42P01" || /column|schema cache/i.test(error.message)) return { error: REPORT_NOT_READY };
+    return { error: "Couldn't send your report. Try again." };
+  }
+  return { error: null };
+}

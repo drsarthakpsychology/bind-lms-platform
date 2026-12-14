@@ -59,7 +59,7 @@ export function AdminMoreScreen() {
         <Panel rows>
           <Row title="Announcements" meta="Send a notice, and see who opened it" icon={<IconDot icon={Megaphone} />} onPress={() => pushOnce("/admin/messages")} testID="more-messages" />
           <Row title="Doubts and concerns" meta="Questions and private worries students sent" icon={<IconDot icon={MessageCircleQuestion} />} trailing={n(waiting.data?.items.filter(isWaiting).length)} onPress={() => pushOnce("/admin/doubts")} testID="more-doubts" />
-          <Row title="Wall reports" meta="Posts students reported on the class wall" icon={<IconDot icon={Flag} />} trailing={n(wall.data?.length)} onPress={() => pushOnce("/admin/wall-reports")} testID="more-wall" />
+          <Row title="Wall reports" meta="Posts and doubts students reported" icon={<IconDot icon={Flag} />} trailing={n(wall.data?.length)} onPress={() => pushOnce("/admin/wall-reports")} testID="more-wall" />
           <Row title="Failed emails" meta="Emails that did not arrive, and why" icon={<IconDot icon={MailWarning} />} trailing={n(failed.data?.items.length)} onPress={() => pushOnce("/admin/failed-emails")} testID="more-failed" />
           <Row title="Assignments to mark" meta="Work students handed in" icon={<IconDot icon={FileCheck} />} trailing={n(toGrade.data?.pending)} onPress={() => pushOnce("/admin/review")} testID="more-review" />
         </Panel>

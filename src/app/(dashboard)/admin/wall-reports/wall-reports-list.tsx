@@ -10,6 +10,8 @@ interface ReportRow {
   content: string;
   reason: string;
   createdAt: string;
+  /** What was reported and where, for example "Answer in Doubts". */
+  label?: string;
 }
 
 /**
@@ -44,7 +46,7 @@ export function WallReportsList({ reports, v2 = false }: { reports: ReportRow[];
   }
 
   if (v2) {
-    if (rows.length === 0) return <Empty>Nothing reported. The wall is clean.</Empty>;
+    if (rows.length === 0) return <Empty>Nothing reported.</Empty>;
     return (
       <div className="flex min-w-0 flex-col gap-3">
         {error ? <Notice tone="alert">{error}</Notice> : null}
@@ -52,6 +54,7 @@ export function WallReportsList({ reports, v2 = false }: { reports: ReportRow[];
           {rows.map((r) => (
             <li key={r.id} className="flex min-w-0 flex-col gap-2 py-4 md:flex-row md:items-start md:justify-between md:gap-6">
               <div className="flex min-w-0 max-w-[65ch] flex-col gap-1.5">
+                {r.label ? <p className="type-small font-semibold">{r.label}</p> : null}
                 <blockquote className="border-l-2 border-[var(--ds-card-line)] pl-3 type-body [overflow-wrap:anywhere]">{r.content}</blockquote>
                 <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">
                   <span className="font-semibold text-foreground">{r.reason}</span> · reported {new Date(r.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}
@@ -74,7 +77,7 @@ export function WallReportsList({ reports, v2 = false }: { reports: ReportRow[];
           <CheckCircle2 className="size-4 text-status-success-fg" aria-hidden /> Nothing reported
         </p>
         <p className="mt-1 text-small text-muted-foreground">
-          The wall is clean, no open reports right now.
+          No open reports right now.
         </p>
       </div>
     );
@@ -91,6 +94,7 @@ export function WallReportsList({ reports, v2 = false }: { reports: ReportRow[];
               Reported · {new Date(r.createdAt).toLocaleDateString()}
             </span>
           </div>
+          {r.label ? <p className="mt-2 text-small font-semibold">{r.label}</p> : null}
           <blockquote className="mt-2 rounded-md border border-border bg-background p-3 text-small italic">
             {r.content}
           </blockquote>

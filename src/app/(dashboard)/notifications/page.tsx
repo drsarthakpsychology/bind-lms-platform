@@ -12,6 +12,7 @@ import { markAllNotificationsRead } from "./actions";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { uiV2Role } from "@/lib/ui/v2-server";
 import { NotificationsV2, type NoteRow } from "./notifications-v2";
+import { reportTitle } from "./report-title";
 
 /**
  * /notifications: derived wall feed (T42) plus persisted achievement and
@@ -60,7 +61,7 @@ export default async function NotificationsPage() {
 
   const isAdmin = role === "admin";
   const reportsQuery = isAdmin
-    ? await supabase.from("wall_reports").select("id, post_id, reply_id, reason, created_at").eq("status", "open").order("created_at", { ascending: false }).limit(20)
+    ? await supabase.from("wall_reports").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(20)
     : null;
   const reports = reportsQuery?.data ?? [];
 
@@ -100,7 +101,7 @@ export default async function NotificationsPage() {
         key: `w${r.id}`,
         href: "/admin/wall-reports",
         from: "Report to review",
-        title: "A post was reported",
+        title: reportTitle(r),
         body: (r.reason as string | null) ?? "No reason given",
         when: formatRelativeTime(r.created_at),
         unread: false,
@@ -214,7 +215,7 @@ export default async function NotificationsPage() {
                     key={r.id}
                     href="/admin/wall-reports"
                     leading={<ShieldAlert className={cn("size-4 text-foreground")} aria-hidden />}
-                    title="A post was reported"
+                    title={reportTitle(r)}
                     subtitle={r.reason ?? "No reason given"}
                     trailing={<span className="text-caption text-muted-foreground">{formatRelativeTime(r.created_at)}</span>}
                   />

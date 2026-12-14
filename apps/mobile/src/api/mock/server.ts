@@ -404,6 +404,12 @@ async function route(req: RawRequest): Promise<RawResponse> {
     state.doubts.unshift({ id, title, topic: (body.topic as string) ?? null, kind: "doubt", status: "open", cohortId: "c2", author: "You", mine: true, createdAt: new Date().toISOString(), body: String(body.body ?? ""), replies: [] });
     return ok<C.AskDoubtResult>({ id });
   }
+  if (is("POST", "/doubts/reports")) {
+    const d = state.doubts.find((x) => x.id === body.doubtId);
+    if (!d) return notFound();
+    if (body.replyId && !d.replies.some((r) => r.id === body.replyId)) return notFound();
+    return ok<C.DoubtReportResult>({ reported: true });
+  }
   if ((m = is("GET", "/doubts/:id"))) {
     const d = state.doubts.find((x) => x.id === m![0]);
     return d ? ok(d) : notFound();
