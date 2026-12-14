@@ -14,11 +14,10 @@ import { Press, Swap } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { adminClinicCalls, useCohortId, useOpdAdmin } from "../api";
 import { useTeamSchedule } from "../teams";
-import { ClinicLoaded, ClinicSectionsSkeleton } from "./kit";
+import { ClinicLoaded, ClinicSectionsSkeleton, LineRow, Pills, Stepper } from "./kit";
 import type { Batch, OpdAdmin, OpdPlan, OpdSettings, PlanDay, PlanSeat } from "../contract";
 import { WEEKDAYS } from "../contract";
 import { BATCH_NAME, dateLabel, dayShort, todayIST } from "../logic";
-import { LineRow, Pills, Stepper } from "./kit";
 
 /** Seats per weekday and batch, the cases per visit and the date range. */
 function SettingsBlock({ s, canWrite, cohortId }: { s: OpdSettings; canWrite: boolean; cohortId: string }) {

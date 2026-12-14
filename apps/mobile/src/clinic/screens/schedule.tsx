@@ -70,7 +70,7 @@ function DayStrip({ week, day, onPick, today }: { week: ClinicWeek | undefined; 
   );
 }
 
-function DayBody({ week, day, today, onOpen }: { week: ClinicWeek; day: string; today: string; onOpen: (s: ClinicSession) => void }) {
+const DayBody = React.memo(function DayBody({ week, day, today, onOpen }: { week: ClinicWeek; day: string; today: string; onOpen: (s: ClinicSession) => void }) {
   const c = useTheme();
   const d = week.days.find((x) => x.date === day);
   const opd = week.opdDays.find((o) => o.date === day);
@@ -112,7 +112,7 @@ function DayBody({ week, day, today, onOpen }: { week: ClinicWeek; day: string; 
       )}
     </View>
   );
-}
+});
 
 function WeekSkeleton() {
   return (

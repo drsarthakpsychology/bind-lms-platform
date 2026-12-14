@@ -56,7 +56,7 @@ export function ContinueCard({ course, testID = "lectures-continue" }: { course:
 }
 
 /** One Continue, then every course as a card with its progress line. */
-export function LecturesBody({ courses }: { courses: CourseSummary[] }) {
+export const LecturesBody = React.memo(function LecturesBody({ courses }: { courses: CourseSummary[] }) {
   if (!courses.length) return <NoLectures />;
   const current = courses.find((x) => x.next) ?? null;
   return (
@@ -91,7 +91,7 @@ export function LecturesBody({ courses }: { courses: CourseSummary[] }) {
       </Enter>
     </>
   );
-}
+});
 
 function leadOf(courses: CourseSummary[] | undefined): string | undefined {
   if (!courses?.length) return undefined;

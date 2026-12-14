@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import * as React from "react";
 
 import type * as W from "@/api/contract";
 import { api } from "@/auth";
@@ -60,8 +61,10 @@ export const clinicQo = {
  */
 export function useClinicToday(enabled = true) {
   const day = clinicDay();
-  const q = useQuery({ ...clinicQo.today(day), enabled });
-  return { ...q, data: isForDay(q.data, day) ? q.data : undefined };
+  // `select`, not a copy of the result: React Query re-renders a caller only for the fields it reads,
+  // and spreading the result read every field, so each background fetch re-drew Home three times over.
+  const select = React.useCallback((d: ReturnType<typeof S.today>) => (isForDay(d, day) ? d : undefined), [day]);
+  return useQuery({ ...clinicQo.today(day), enabled, select });
 }
 export function isForDay(d: C.ClinicToday | undefined, day: string): d is C.ClinicToday {
   return !!d && d.date === day;

@@ -39,7 +39,7 @@ export function HeadLink({ label, onPress, testID }: { label: string; onPress: (
  * case logs that are waiting, and a quiet way to the scanner. Every part
  * opens something. No companion here. Exported for tests and screenshots.
  */
-export function TodayBlockView({ d }: { d: ClinicToday }) {
+export const TodayBlockView = React.memo(function TodayBlockView({ d }: { d: ClinicToday }) {
   const c = useTheme();
   const scannable = d.sessions.some((s) => s.mine && (s.mine.state === "open" || s.mine.state === "in"));
   const empty = !d.sessions.length && !d.opd;
@@ -104,7 +104,7 @@ export function TodayBlockView({ d }: { d: ClinicToday }) {
       </View>
     </View>
   );
-}
+});
 
 /** "Your day" while it loads: the label line and one session stone. Shows nothing for the first 120ms. */
 export function TodaySkeleton() {

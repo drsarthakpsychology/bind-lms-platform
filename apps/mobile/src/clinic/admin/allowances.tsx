@@ -9,10 +9,9 @@ import { Press } from "@/motion";
 import { Screen, Locked, SlotRows } from "@/admin/ui";
 import { layout, space, useTheme } from "@/theme";
 import { adminClinicCalls, useAdminClinicToday, useClinicStudents } from "../api";
-import { ClinicListSkeleton, ClinicLoaded } from "./kit";
+import { ClinicListSkeleton, ClinicLoaded, LineRow, Pills, Stepper } from "./kit";
 import type { Batch, ClinicStudent, ClinicStudents, Ref } from "../contract";
 import { BATCH_NAME } from "../logic";
-import { LineRow, Pills, Stepper } from "./kit";
 
 /** The same leaves and cases for a whole cohort or the students ticked. */
 function BulkSheet({ open, onClose, cohortId, cohortName, picked }: { open: boolean; onClose: () => void; cohortId: string; cohortName: string; picked: string[] }) {

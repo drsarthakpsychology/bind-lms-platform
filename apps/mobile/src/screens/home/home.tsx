@@ -253,7 +253,7 @@ export function dayPart(now = new Date()): string {
 }
 
 /** On the blue field: the greeting, the date, and what is on now or next at the clinic. */
-function TodayField({ data }: { data: HomeData | undefined }) {
+const TodayField = React.memo(function TodayField({ data }: { data: HomeData | undefined }) {
   const me = useMe();
   const first = (me.data?.name ?? "").trim().split(/\s+/)[0];
   const hello = first ? `${dayPart()}, ${first}` : data && !data.welcomeBack ? "Welcome to VIBHA" : `Good ${dayPart().toLowerCase()}`;
@@ -271,7 +271,7 @@ function TodayField({ data }: { data: HomeData | undefined }) {
       <NowCard />
     </View>
   );
-}
+});
 
 /**
  * The one "now" pill: a session that is open for scanning (with Scan in or
@@ -333,7 +333,7 @@ function KeepGoing({ data }: { data: HomeData }) {
   );
 }
 
-export function HomeView({ data }: { data: HomeData }) {
+export const HomeView = React.memo(function HomeView({ data }: { data: HomeData }) {
   const c = useTheme();
   const { goal, upNext, welcomeBack } = data;
   const next = upNext[0];
@@ -401,7 +401,7 @@ export function HomeView({ data }: { data: HomeData }) {
       ) : null}
     </>
   );
-}
+});
 
 /**
  * Today (the student's first screen). On the blue field: the greeting and

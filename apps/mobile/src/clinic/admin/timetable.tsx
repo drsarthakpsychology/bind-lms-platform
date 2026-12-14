@@ -13,12 +13,11 @@ import { Button, Field, Section, Sheet, SwitchRow, T } from "@/ds";
 import { Screen, Locked } from "@/admin/ui";
 import { space, useTheme } from "@/theme";
 import { adminClinicCalls, useAdminClinicToday, useCohortId, useTimetable } from "../api";
-import { ClinicLoaded, ClinicSectionsSkeleton } from "./kit";
+import { ClinicLoaded, ClinicSectionsSkeleton, MultiPills, Pills } from "./kit";
 import type { AdminSession, Ref, SessionKind, Slot, Timetable, Weekday } from "../contract";
 import { WEEKDAYS } from "../contract";
 import { dateLabel, dayLong, dayShort, isOpd, KIND_NAME, KINDS, minutesOf, parseClock, relDay, sessionMeta, todayIST } from "../logic";
 import { SessionLine } from "../parts";
-import { MultiPills, Pills } from "./kit";
 import { countsLine } from "./today";
 import { NewSessionSheet, repeatLine, repeatTag, SessionManage, StopRepeating } from "./session-day";
 

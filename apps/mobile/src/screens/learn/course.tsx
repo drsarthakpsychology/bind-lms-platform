@@ -21,7 +21,7 @@ const LESSON_WORD: Partial<Record<CourseLesson["state"], string>> = { done: "Wat
 const WEEK_WORD: Record<CourseDetail["weeks"][number]["status"], string> = { complete: "Done", "in-progress": "In progress", upcoming: "Coming up", "not-started": "" };
 
 /** Every lecture of the course, grouped by week, each a stone with a mark for where it stands. */
-export function WeekList({ course }: { course: CourseDetail }) {
+export const WeekList = React.memo(function WeekList({ course }: { course: CourseDetail }) {
   return (
     <>
       {course.weeks.map((w) => (
@@ -62,7 +62,7 @@ export function WeekList({ course }: { course: CourseDetail }) {
       ))}
     </>
   );
-}
+});
 
 /** On the field: how much of the course is watched. The bar fills in view on the way back from a lecture. */
 function CourseField({ course }: { course: CourseDetail }) {
