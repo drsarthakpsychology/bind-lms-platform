@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   reply: { doubt_id: "11111111-1111-4111-8111-111111111111", hidden: false, user_id: "replier" } as Record<string, unknown> | null,
   insertError: null as null | { code?: string; message: string },
   inserted: [] as Record<string, unknown>[],
+  scope: null as null | { testUserId: string },
 }));
 
 vi.mock("server-only", () => ({}));
@@ -21,17 +22,23 @@ vi.mock("@/lib/auth/api-guard", () => ({ denyUnlessGate: async () => (h.blocked 
 vi.mock("@/lib/rate-limit", () => ({ rateLimitWrite: async () => !h.limited }));
 vi.mock("@/lib/notify/doubts", () => ({ notifyAdminsOfDoubt: async () => undefined, notifyAskerOfReply: async () => undefined }));
 vi.mock("@/lib/cohorts/access", () => ({ loadMyCohorts: async () => [] }));
-vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null }));
+vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => h.scope }));
 vi.mock("@/lib/supabase/server", () => {
   const read = (table: string) => {
     const chain: Record<string, unknown> = {};
-    Object.assign(chain, { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: table === "doubts" ? h.doubt : h.reply, error: null }) });
+    Object.assign(chain, {
+      select: () => chain,
+      eq: () => chain,
+      maybeSingle: async () => ({ data: table === "doubts" ? h.doubt : h.reply, error: null }),
+      insert: async (row: Record<string, unknown>) => (table === "wall_reports" ? (h.inserted.push(row), { error: h.insertError }) : { error: null }),
+    });
     return chain;
   };
   return {
+    // The server's own access: the report is saved here once every check has passed.
     createAdminClient: () => ({ from: read }),
-    // The student's own session (so the database's own rule applies to the insert).
-    createClient: async () => ({ from: () => ({ insert: async (row: Record<string, unknown>) => (h.inserted.push(row), { error: h.insertError }) }) }),
+    // The student's own session plays the live rule that refuses lectures-only members.
+    createClient: async () => ({ from: () => ({ insert: async () => ({ error: { code: "42501", message: "new row violates row-level security policy" } }) }) }),
   };
 });
 
@@ -45,6 +52,7 @@ beforeEach(() => {
   h.reply = { doubt_id: D, hidden: false, user_id: "replier" };
   h.insertError = null;
   h.inserted = [];
+  h.scope = null;
 });
 
 describe("reporting in Doubts", () => {
@@ -63,6 +71,20 @@ describe("reporting in Doubts", () => {
   it("never lets the caller choose who is reported or who reported", async () => {
     await reportDoubt({ doubtId: D, replyId: R, reported_user_id: "someone", reported_by: "other" } as never);
     expect(h.inserted[0]).toMatchObject({ reported_user_id: "replier", reported_by: "me" });
+  });
+
+  it("saves for a student whose own session the database would refuse (lectures-only)", async () => {
+    expect(await reportDoubt({ doubtId: D, replyId: R, about: "person" })).toEqual({ error: null });
+    expect(h.inserted).toHaveLength(1);
+    expect(h.inserted[0]).toMatchObject({ reported_by: "me", reported_user_id: "replier" });
+  });
+
+  it("refuses outside the test student's own posts in test mode", async () => {
+    h.scope = { testUserId: "test-student" };
+    expect((await reportDoubt({ doubtId: D })).error).toMatch(/Test mode is on/);
+    h.doubt = { user_id: "test-student", kind: "doubt", status: "open", cohort_id: null };
+    expect(await reportDoubt({ doubtId: D, replyId: R })).toEqual({ error: null });
+    expect(h.inserted).toHaveLength(1);
   });
 
   it("refuses to report your own writing", async () => {

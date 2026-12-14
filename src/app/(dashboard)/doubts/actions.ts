@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireSession, requireSuperAdmin, requireSuperAdminSandbox } from "@/lib/auth/guards";
 import { denyUnlessGate } from "@/lib/auth/api-guard";
-import { createAdminClient, createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
 import { loadMyCohorts } from "@/lib/cohorts/access";
 import { kindFor } from "@/lib/doubts/classify";
 import { rateLimitWrite } from "@/lib/rate-limit";
@@ -205,6 +205,9 @@ export async function reportDoubt(input: { doubtId: string; replyId?: string | n
   const about = input.about === "person" ? "person" : "content";
   const d = await loadVisibleDoubt(input.doubtId, me);
   if (!d || (replyId !== null && !(await replyOnDoubt(replyId, input.doubtId)))) return { error: "That one isn't open to you." };
+  // Test mode: same rule as answering and voting, only the test student's own posts.
+  const scope = await currentTestScope();
+  if (scope && d.user_id !== scope.testUserId) return { error: TEST_MODE_REFUSED };
   const admin = createAdminClient();
   let writerId = d.user_id;
   if (replyId) {
@@ -214,8 +217,11 @@ export async function reportDoubt(input: { doubtId: string; replyId?: string | n
   }
   if (writerId === me.id) return { error: "That one is yours, so there is nothing to report." };
   const reason = clean(input.reason ?? "", 500) || (about === "person" ? "person reported from Doubts" : "flagged by a cohort member");
+  // Every check is done above, so the server saves it (as askDoubt and replyToDoubt do).
+  // The student's own session would be refused for lectures-only members, who can still use Doubts.
+  // The reporter is always the signed-in person, never a value from the caller.
   const row = { doubt_id: input.doubtId, doubt_reply_id: replyId, reported_user_id: writerId, about, reported_by: me.id, reason };
-  const { error } = await (await createClient()).from("wall_reports").insert(row);
+  const { error } = await admin.from("wall_reports").insert(row);
   if (error) {
     // Already reported by this student and still open: nothing more to do.
     if (error.code === "23505") return { error: null };
