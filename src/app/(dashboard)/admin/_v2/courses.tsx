@@ -74,9 +74,27 @@ export type LessonV2 = {
   cohorts?: React.ReactNode;
   /** The task tag: live or hidden with its kind (a show or hide switch for a Super Admin), or a "needs setup" note. */
   assignment?: React.ReactNode;
+  /** Hand-ins for this lecture's task, linking to its review page. Left out when the lecture has no task. */
+  taskCounts?: TaskCountsV2;
   /** Upload, Watch, status, edit, move, delete: the same controls as before. */
   actions: React.ReactNode;
 };
+
+export type TaskCountsV2 = { sent: number; toCheck: number; href: string };
+
+/** "Task: 3 sent, 1 to check". */
+export function taskCountsText(c: { sent: number; toCheck: number }): string {
+  return `Task: ${c.sent} sent, ${c.toCheck} to check`;
+}
+
+/** The counts as a link to the lecture's review page. */
+export function TaskCountsLink({ counts, className }: { counts: TaskCountsV2; className?: string }) {
+  return (
+    <Link href={counts.href} className={cn("type-small font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:underline", className)}>
+      {taskCountsText(counts)}
+    </Link>
+  );
+}
 
 /**
  * One course (v2). One purpose: its lectures. The list comes first, grouped by
@@ -169,6 +187,7 @@ export function CourseDetailV2({
                           <Status tone={l.status.tone}>{l.status.label}</Status>
                           <Status tone={l.video.tone}>{l.video.label}</Status>
                           {l.assignment}
+                          {l.taskCounts ? <TaskCountsLink counts={l.taskCounts} /> : null}
                         </span>
                       </td>
                       <td className={cn(table.td, "w-[26rem] align-top")}>
@@ -189,6 +208,7 @@ export function CourseDetailV2({
                       <Status tone={l.status.tone}>{l.status.label}</Status>
                       <Status tone={l.video.tone}>{l.video.label}</Status>
                       {l.assignment}
+                      {l.taskCounts ? <TaskCountsLink counts={l.taskCounts} /> : null}
                     </span>
                     {l.cohorts ? <span className="flex flex-wrap items-center gap-2">{l.cohorts}</span> : null}
                     <span className="flex flex-wrap items-center gap-2">{l.actions}</span>
