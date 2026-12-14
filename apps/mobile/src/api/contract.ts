@@ -2039,8 +2039,12 @@ export type ClinicMyRound = {
     times: ClinicBatchTimes;
   } | null;
   pref: { timePref: ClinicTimePref; weekdays: number[]; unavailable: string[]; submittedAt: string; updatedAt: string } | null;
-  /** The form can be sent now (open, and before the closing time on the server clock). */
+  /** The form can be sent now (open, before the closing time on the server clock, invited, and not locked). False when `locked`. */
   canEdit: boolean;
+  /** False: this round has an invite list and this student is not on it. Then `round` and `pref` are null; `schedule`/`change` still come from the newest published round. Absent on older servers (everyone is invited). */
+  invited?: boolean;
+  /** True: the student saved once and cannot change it (only the admin can, or after "Let them change it"). Show the saved answer read only. */
+  locked?: boolean;
   /** After publish only. */
   schedule: {
     team: { id: string; name: string; batch: ClinicBatch; lead: { userId: string; name: string | null } | null; members: ClinicTeamPerson[]; chatLink: string | null; iAmLead: boolean } | null;
@@ -2064,6 +2068,7 @@ export type ClinicChatLinkBody = { link: string | null; cohortId?: string };
 /* Extra optional fields on older answers (absent on older servers). */
 /** GET /clinic/today */
 export type ClinicTodayRoundFields = {
+  /** Sent only to invited students while answers are open. */
   prefDue?: { closesAt: string; filled: boolean } | null;
   nextOpd?: { date: string; batch: ClinicBatch; start: string | null; end: string | null; teamName: string | null } | null;
 };
@@ -2101,6 +2106,12 @@ export type ClinicRoundPerson = {
   /** form: answered; old: time of day from the earlier pick only; none: nothing. */
   source: "form" | "old" | "none";
   inSchedule: boolean;
+  /** On the invite list (true for everyone when the list is off). */
+  invited?: boolean;
+  /** Saved and locked: the student cannot change it until "Let them change it". */
+  locked?: boolean;
+  /** Admin only: the student's email. */
+  email?: string | null;
 };
 /** GET /clinic/admin/opd/round?cohort= */
 export type ClinicRoundAdmin = {
@@ -2132,16 +2143,28 @@ export type ClinicRoundAdmin = {
   defaults: { startDate: string | null; endDate: string | null; weekdays: number[]; seatsPerSession: number; caseTarget: number; casesPerVisit: number };
   liveTeams: number;
   history: { id: string; startDate: string; endDate: string; publishedAt: string | null }[];
+  /** The invite list. `on`: the list has anyone, so only invited students take part (`answered.total`, `counts` and `people` cover them; people not invited are still listed with `invited: false`). Absent before the invite database step. */
+  invite?: { on: boolean; count: number };
+  /** Only on the answer to an "invite" action (or an open with `emails`). Emails are shown as typed, lower case. */
+  inviteResult?: { added: number; already: number; notFound: string[]; notInCohort: string[] };
 };
 /** POST /clinic/admin/opd/round: open a round. Closing time: `closesAt` (ISO instant), or `closesOn` + `closesTime` (India date and "HH:MM"); default 5 days from now, 9 pm India time. `copyFromRoundId`: copy those answers and close at once. */
-export type ClinicRoundOpenBody = { cohortId: string; startDate: string; endDate: string; closesAt?: string; closesOn?: string; closesTime?: string; maxUnavailable?: number; copyFromRoundId?: string; notify?: boolean };
+export type ClinicRoundOpenBody = { cohortId: string; startDate: string; endDate: string; closesAt?: string; closesOn?: string; closesTime?: string; maxUnavailable?: number; copyFromRoundId?: string; notify?: boolean; /** Optional invite list: emails, each string may hold many (lines, commas, spaces or semicolons). */ emails?: string[] };
 /** PATCH /clinic/admin/opd/round/:id */
 export type ClinicRoundPatchBody =
   | { action: "close" }
   | { action: "reopen" | "extend"; closesAt?: string; closesOn?: string; closesTime?: string }
   | { action: "cancel" }
   | { action: "leads"; leadIds: string[] }
-  | { action: "pref"; userId: string; pref: { timePref: ClinicTimePref; weekdays: number[]; unavailable: string[] } };
+  | { action: "pref"; userId: string; pref: { timePref: ClinicTimePref; weekdays: number[]; unavailable: string[] } }
+  /** Add students by email (each string may hold many, split by lines, commas, spaces or semicolons). Answers ClinicRoundAdmin with `inviteResult`. 503 before the invite database step. */
+  | { action: "invite"; emails: string[] }
+  /** Take students off the list. Their saved answer is kept but they drop out of the list and the schedule. */
+  | { action: "uninvite"; userIds: string[] }
+  /** Empty the list: everyone in the cohort takes part again. */
+  | { action: "clearInvites" }
+  /** Let one student save once more (then it locks again). */
+  | { action: "unlock"; userId: string };
 /** POST /clinic/admin/opd/round/:id/make. Every field optional (defaults from the round and the OPD settings). */
 export type ClinicRoundMakeBody = {
   startDate?: string;

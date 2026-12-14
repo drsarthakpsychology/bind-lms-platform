@@ -9,6 +9,8 @@ const instantStr = z.string().min(10).max(40).refine((s) => !Number.isNaN(Date.p
 const timePref = z.enum(["morning", "evening", "either"]);
 const weekdays = z.array(z.number().int().min(0).max(6)).max(7);
 const unavailable = z.array(date).max(60);
+/** Pasted emails: each string may hold many (split on the server), so the cap is on characters. */
+const emails = z.array(z.string().max(60_000)).max(2000);
 const close = { closesAt: instantStr.optional(), closesOn: date.optional(), closesTime: hhmm.optional() };
 
 export const prefShape = z.object({ timePref, weekdays, unavailable });
@@ -30,6 +32,7 @@ export const roundOpenSchema = z.object({
   maxUnavailable: z.number().int().min(0).max(60).optional(),
   copyFromRoundId: uuid.optional(),
   notify: z.boolean().optional(),
+  emails: emails.optional(),
 });
 export const roundPatchSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("close") }),
@@ -38,6 +41,10 @@ export const roundPatchSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("cancel") }),
   z.object({ action: z.literal("leads"), leadIds: z.array(uuid).max(80) }),
   z.object({ action: z.literal("pref"), userId: uuid, pref: prefShape }),
+  z.object({ action: z.literal("invite"), emails: emails.min(1) }),
+  z.object({ action: z.literal("uninvite"), userIds: z.array(uuid).min(1).max(500) }),
+  z.object({ action: z.literal("clearInvites") }),
+  z.object({ action: z.literal("unlock"), userId: uuid }),
 ]);
 export const roundMakeSchema = z.object({
   startDate: date.optional(),
