@@ -4,8 +4,19 @@ import { revalidatePath } from "next/cache";
 import { requireSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { isMissingColumn, isMissingTable, readQuizKey, taskDb, taskSettingsFrom, TASK_SETTING_COLUMNS } from "@/lib/course/assignment";
-import { kindOf, submissionTypeFor, dueFrom } from "@/lib/course/task";
-import { cleanTaskSetup, loadTaskDefault, setupFromDefault, KIND_LOCKED, QUIZ_DB_STEP, type TaskSetup } from "@/lib/course/task-default";
+import { kindOf, submissionTypeFor } from "@/lib/course/task";
+import {
+  cleanTaskSetup,
+  lectureIsOpen,
+  loadTaskDefault,
+  readPendingDue,
+  resolveDue,
+  setupFromDefault,
+  writePendingDue,
+  KIND_LOCKED,
+  QUIZ_DB_STEP,
+  type TaskSetup,
+} from "@/lib/course/task-default";
 import { notifyTaskLive } from "@/lib/notify/tasks";
 
 /** Delete an assignment. */
@@ -101,21 +112,29 @@ export async function saveLessonTask(courseId: string, lessonId: string, title: 
     }
 
     const goingLive = !existing || !existing.is_published;
+    const { data: lessonRow } = await db.from("lessons").select("title, status").eq("id", lessonId).maybeSingle();
+    const lesson = lessonRow as { title?: string; status?: string | null } | null;
     // No title given (the lecture page editor): keep the task's own, else use the lecture's.
     let taskTitle = title.trim();
-    if (!taskTitle && !existing) {
-      const { data: lesson } = await db.from("lessons").select("title").eq("id", lessonId).maybeSingle();
-      taskTitle = String((lesson as { title?: string } | null)?.title ?? "").trim();
-    }
-    const dueAt = t.dueMoved ? t.dueAt : goingLive ? dueFrom(now, t.dueHours) : (existing?.due_at ?? null);
+    if (!taskTitle && !existing) taskTitle = String(lesson?.title ?? "").trim();
+
+    // The due clock starts when students can watch the lecture (owner decision).
+    const lectureOpen = lectureIsOpen(lesson?.status);
+    const hadPending = existing ? (await readPendingDue(db, existing.id)) !== null : false;
+    const due = resolveDue({ moved: t.dueMoved, dueAt: t.dueAt, hours: t.dueHours, lectureOpen, goingLive, existingDue: existing?.due_at ?? null, hadPending, now });
+
+    // A quiz goes live only once its questions are saved: it is written
+    // hidden first (unless it is already a live quiz) and shown after.
+    const keepsLiveQuiz = Boolean(existing?.is_published && kindOf(existing.submission_type).kind === "quiz");
+    const liveNow = t.kind !== "quiz" || keepsLiveQuiz;
     const basic = {
       ...(taskTitle || !existing ? { title: taskTitle || "Task" } : {}),
       instructions: t.instructions,
       prompt_text: t.instructions,
       submission_type: submissionTypeFor(t.kind, t.parts),
-      due_at: dueAt,
+      due_at: due.dueAt,
       allow_late: t.allowLate,
-      is_published: true,
+      is_published: liveNow,
     };
     let id = existing?.id ?? null;
     if (existing) {
@@ -127,6 +146,15 @@ export async function saveLessonTask(courseId: string, lessonId: string, title: 
       id = (data as { id: string }).id;
     }
     if (!id) return { error: "Could not save the task. Try again." };
+
+    // Hours waiting for the unlock (or cleared once a due time is set).
+    if (due.pendingHours !== null || hadPending) {
+      const ok = await writePendingDue(db, id, due.pendingHours);
+      if (!ok && due.pendingHours !== null) {
+        // Nowhere to keep the hours: count from now instead, as before.
+        await db.from("assignments").update({ due_at: resolveDue({ moved: false, dueAt: null, hours: t.dueHours, lectureOpen: true, goingLive: true, existingDue: null, hadPending: false, now }).dueAt }).eq("id", id);
+      }
+    }
 
     let needsDbStep = false;
     let notice: string | null = null;
@@ -149,18 +177,20 @@ export async function saveLessonTask(courseId: string, lessonId: string, title: 
       else return { error: "The task was saved, but its extra settings were not. Try again." };
     }
 
-    let live = true;
+    let live = liveNow;
     if (t.kind === "quiz" && t.quiz) {
       const { error: quizError } = await db
         .from("assignment_quizzes")
         .upsert({ assignment_id: id, questions: t.quiz, updated_at: new Date(now).toISOString(), updated_by: me.id }, { onConflict: "assignment_id" });
       if (quizError) {
-        if (!isMissingTable(quizError)) return { error: "The task was saved, but its questions were not. Try again." };
-        // No questions to show: keep the task hidden until the SQL step is pasted.
-        await db.from("assignments").update({ is_published: false }).eq("id", id);
-        live = false;
+        if (!isMissingTable(quizError)) return { error: `The task was saved${live ? "" : " hidden"}, but its questions were not. Try again.` };
+        // No questions to show: it stays hidden until the SQL step is pasted.
         needsDbStep = true;
         notice = QUIZ_DB_STEP;
+      } else if (!live) {
+        const { error: showError } = await db.from("assignments").update({ is_published: true }).eq("id", id);
+        if (showError) return { error: "The quiz and its questions were saved, but it is still hidden from students. Try again." };
+        live = true;
       }
     }
 
@@ -190,6 +220,8 @@ export type LessonTaskLoaded = {
   hasHandIns?: boolean;
   /** The extra settings columns are not there yet. */
   needsDbStep?: boolean;
+  /** Students can open the lecture now (the due clock runs from then). */
+  lectureOpen?: boolean;
 };
 
 /**
@@ -203,36 +235,44 @@ export async function loadLessonTask(lessonId: string): Promise<LessonTaskLoaded
     if (!(await requireSuperAdmin())) return { error: "Not authorized." };
     const db = await taskDb();
     const [{ data: lesson }, { data: row, error }, def] = await Promise.all([
-      db.from("lessons").select("requires_assignment").eq("id", lessonId).maybeSingle(),
+      db.from("lessons").select("requires_assignment, status").eq("id", lessonId).maybeSingle(),
       db.from("assignments").select("id, submission_type, is_published, due_at, allow_late, instructions, prompt_text").eq("lesson_id", lessonId).maybeSingle(),
       loadTaskDefault(createAdminClient() as unknown as Parameters<typeof loadTaskDefault>[0]),
     ]);
     if (error) return { error: "Could not open the task. Try again." };
-    const lockWatched = Boolean((lesson as { requires_assignment?: boolean } | null)?.requires_assignment);
+    const lessonInfo = lesson as { requires_assignment?: boolean; status?: string | null } | null;
+    const lockWatched = Boolean(lessonInfo?.requires_assignment);
+    const lectureOpen = lectureIsOpen(lessonInfo?.status);
     const fresh = setupFromDefault(def);
-    if (!row) return { error: null, setup: { ...fresh, on: false }, exists: false, live: false, hasHandIns: false, needsDbStep: false };
+    if (!row) return { error: null, setup: { ...fresh, on: false }, exists: false, live: false, hasHandIns: false, needsDbStep: false, lectureOpen };
 
     const a = row as ExistingTask & { allow_late: boolean | null; instructions: string | null; prompt_text: string | null };
     const { kind, parts } = kindOf(a.submission_type);
     const settingsRes = await db.from("assignments").select(TASK_SETTING_COLUMNS).eq("id", a.id).maybeSingle();
     const needsDbStep = Boolean(settingsRes.error && isMissingColumn(settingsRes.error));
     const st = taskSettingsFrom(settingsRes.error ? null : (settingsRes.data as Record<string, unknown> | null));
-    const [quiz, count] = await Promise.all([kind === "quiz" ? readQuizKey(db, a.id) : Promise.resolve(null), handInCount(db, a.id)]);
+    const [quiz, count, pending] = await Promise.all([kind === "quiz" ? readQuizKey(db, a.id) : Promise.resolve(null), handInCount(db, a.id), readPendingDue(db, a.id)]);
     const live = Boolean(a.is_published);
+    // Waiting for the unlock: show the hours. A live task with a date (or with
+    // no due time at all) shows the exact date box.
+    const waiting = pending !== null && !a.due_at;
+    const exactDue = live && !waiting;
     return {
       error: null,
       exists: true,
       live,
       hasHandIns: count > 0,
       needsDbStep,
+      lectureOpen,
       setup: {
         ...fresh,
         on: live,
         kind,
         parts: kind === "custom" ? parts : fresh.parts,
         instructions: a.instructions ?? a.prompt_text ?? fresh.instructions,
-        dueMoved: live,
-        dueAt: live ? a.due_at : null,
+        dueHours: waiting ? pending : fresh.dueHours,
+        dueMoved: exactDue,
+        dueAt: exactDue ? a.due_at : null,
         allowLate: a.allow_late !== false,
         required: st.required,
         lockWatched,

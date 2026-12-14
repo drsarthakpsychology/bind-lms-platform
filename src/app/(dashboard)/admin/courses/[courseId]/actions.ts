@@ -16,7 +16,9 @@ import {
 import { policyVersion } from "@/lib/legal-constants";
 import { loadCourseCohorts } from "@/lib/cohorts/admin-data";
 import { resolveRecordingShare, type RecordingShare } from "@/lib/cohorts/rules";
-import { cleanTaskSetup, type TaskSetup } from "@/lib/course/task-default";
+import { cleanTaskSetup, lectureIsOpen, startTaskDueClock, DUE_NOT_SET, QUIZ_NEEDS_QUESTIONS, type TaskSetup } from "@/lib/course/task-default";
+import { readQuizKey, taskDb } from "@/lib/course/assignment";
+import { kindOf } from "@/lib/course/task";
 import { saveLessonTask } from "./assignment-actions";
 import { notifyTaskLive } from "@/lib/notify/tasks";
 
@@ -601,11 +603,17 @@ export async function setLessonStatus(
 
     if (error) return { error: "Could not update the lesson." };
 
-    // A live task on a lecture that just opened: tell its students now (the
-    // notice skips lectures that are not open, and sends once per task).
+    // A live task on a lecture that just opened: start its due clock if the
+    // hours were waiting for this moment (students get the full time from
+    // when they can watch), then tell its students (once per task).
     if (status === "unlocked") {
-      const { data: task } = await supabase.from("assignments").select("id, is_published").eq("lesson_id", lessonId).maybeSingle();
-      if (task?.is_published) await notifyTaskLive(task.id).catch(() => undefined);
+      const clock = await startTaskDueClock(await taskDb(), lessonId);
+      if (clock.task?.published) await notifyTaskLive(clock.task.id).catch(() => undefined);
+      if (clock.error) {
+        revalidatePath(`/admin/courses/${courseId}`);
+        revalidatePath(`/courses/${courseId}`);
+        return { error: DUE_NOT_SET };
+      }
     }
 
     revalidatePath(`/admin/courses/${courseId}`);
@@ -683,18 +691,29 @@ export async function setAssignmentPublished(
     const supabase = await createClient();
     const { data: assignment, error: findError } = await supabase
       .from("assignments")
-      .select("id, is_published")
+      .select("id, is_published, submission_type")
       .eq("lesson_id", lessonId)
       .maybeSingle();
     if (findError || !assignment) return { error: "No task on this lecture." };
     const wasLive = Boolean(assignment.is_published);
+
+    // A quiz with no saved questions would show students an empty quiz.
+    if (published && !wasLive && kindOf(assignment.submission_type).kind === "quiz") {
+      const questions = await readQuizKey(await taskDb(), assignment.id);
+      if (!questions?.length) return { error: QUIZ_NEEDS_QUESTIONS };
+    }
 
     const { error } = await supabase
       .from("assignments")
       .update({ is_published: published })
       .eq("id", assignment.id);
     if (error) return { error: "Could not update the task." };
-    if (published && !wasLive) await notifyTaskLive(assignment.id).catch(() => undefined);
+    if (published && !wasLive) {
+      // Shown on a lecture students can open: start a waiting due clock now.
+      const { data: lesson } = await supabase.from("lessons").select("status").eq("id", lessonId).maybeSingle();
+      if (lectureIsOpen((lesson as { status?: string | null } | null)?.status)) await startTaskDueClock(await taskDb(), lessonId);
+      await notifyTaskLive(assignment.id).catch(() => undefined);
+    }
 
     revalidatePath(`/admin/courses/${courseId}`);
     revalidatePath(`/courses/${courseId}`);

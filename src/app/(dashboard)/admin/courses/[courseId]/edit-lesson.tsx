@@ -159,6 +159,7 @@ export function EditLesson({
               exists={Boolean(loaded.exists)}
               lockedKind={loaded.hasHandIns ? loaded.setup.kind : null}
               needsDbStep={Boolean(loaded.needsDbStep)}
+              lectureOpen={loaded.lectureOpen ?? null}
             />
           ) : taskError ? (
             <div role="alert" className="flex flex-wrap items-center gap-2 rounded-md border-2 border-border bg-card p-3 text-small">

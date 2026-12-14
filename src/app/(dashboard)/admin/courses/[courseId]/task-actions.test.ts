@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
-import { BUILT_IN_TASK_DEFAULT, KIND_LOCKED, QUIZ_DB_STEP, TASK_DEFAULT_KEY, setupFromDefault, type TaskSetup } from "@/lib/course/task-default";
+import { BUILT_IN_TASK_DEFAULT, KIND_LOCKED, QUIZ_DB_STEP, QUIZ_NEEDS_QUESTIONS, TASK_DEFAULT_KEY, pendingDueKey, setupFromDefault, type TaskSetup } from "@/lib/course/task-default";
 import { DEFAULT_TASK_INSTRUCTIONS, TASK_KINDS, type TaskKind } from "@/lib/course/task";
 
 vi.mock("server-only", () => ({}));
@@ -15,6 +15,10 @@ const h = vi.hoisted(() => ({
   noSql: false,
   heads: new Map<string, number>(),
   live: [] as string[],
+  /** Status the database gives a new lesson (null: no status, read as unlocked). */
+  lessonDefault: null as string | null,
+  /** Making a task live (is_published: true alone) fails. */
+  failShow: false,
 }));
 vi.mock("@/lib/auth/guards", () => ({
   requireSuperAdmin: async () => (h.superAdmin ? { id: "me", role: "admin" } : null),
@@ -27,6 +31,15 @@ const missingColumn = { data: null, error: { code: "42703", message: "column ass
 function from(t: string) {
   if (h.noSql && t === "assignment_quizzes") return makeTestDb({}, ["assignment_quizzes"]).from(t);
   const q = h.db.from(t);
+  if (t === "lessons" && h.lessonDefault) {
+    const insert = q.insert.bind(q);
+    (q as unknown as { insert: typeof insert }).insert = (p) => insert({ status: h.lessonDefault, ...(p as object) });
+  }
+  if (h.failShow && t === "assignments") {
+    const update = q.update.bind(q);
+    (q as unknown as { update: unknown }).update = (p: Record<string, unknown>) =>
+      Object.keys(p).length === 1 && p.is_published === true ? { eq: () => Promise.resolve({ data: null, error: { code: "57014", message: "timeout" } }) } : update(p);
+  }
   if (h.noSql && t === "assignments") {
     const update = q.update.bind(q);
     const select = q.select.bind(q);
@@ -74,6 +87,8 @@ beforeEach(() => {
   h.superAdmin = true;
   h.noSql = false;
   h.live = [];
+  h.lessonDefault = null;
+  h.failShow = false;
   h.heads = new Map([[KEY, 99]]);
   h.db = makeTestDb({
     lessons: [{ id: "L1", course_id: C1, title: "Old lecture", requires_assignment: false }],
@@ -319,5 +334,102 @@ describe("the lecture page editor saves without a title", () => {
     task().title = "My task";
     await saveLessonTask(C1, "L1", "", setup({ ...forKind("text"), instructions: "Changed." }));
     expect(task()).toMatchObject({ title: "My task", instructions: "Changed." });
+  });
+});
+
+describe("the due clock starts when students can watch the lecture", () => {
+  const lockL1 = () => (h.db.tables.lessons[0].status = "live");
+  const pending = () => h.db.tables.admin_settings.find((r) => r.key === pendingDueKey(String(task().id)));
+
+  it("a task saved on a locked lecture has no due time yet; unlocking starts the full 72 hours", async () => {
+    lockL1();
+    expect((await saveLessonTask(C1, "L1", "Old lecture", setup())).error).toBeNull();
+    expect(task().due_at).toBeNull();
+    expect(pending()?.value).toEqual({ hours: 72 });
+    vi.setSystemTime(NOW + 5 * 24 * 3600_000); // unlocked five days later
+    expect((await setLessonStatus("L1", C1, "unlocked")).error).toBeNull();
+    expect(task().due_at).toBe("2026-12-22T04:30:00.000Z");
+    expect(pending()).toBeUndefined();
+    expect(h.live).toContain(task().id);
+  });
+
+  it("a new lecture that lands as Yet to be live waits for the unlock too", async () => {
+    h.lessonDefault = "live";
+    const fd = new FormData();
+    fd.set("title", "Interviewing");
+    fd.set("videoPath", KEY);
+    fd.set("task", JSON.stringify(setup({ dueHours: 48 })));
+    expect((await createLessonWithVideo(C1, { error: null }, fd)).error).toBeNull();
+    expect(task().due_at).toBeNull();
+    expect(pending()?.value).toEqual({ hours: 48 });
+  });
+
+  it("a date moved by hand is kept, and unlocking leaves it alone", async () => {
+    lockL1();
+    await saveLessonTask(C1, "L1", "Old lecture", setup({ dueMoved: true, dueAt: "2026-12-30T12:30:00.000Z" }));
+    expect(pending()).toBeUndefined();
+    await setLessonStatus("L1", C1, "unlocked");
+    expect(task().due_at).toBe("2026-12-30T12:30:00.000Z");
+  });
+
+  it("saving again while locked keeps the newest hours; the edit form shows them, not a date", async () => {
+    lockL1();
+    await saveLessonTask(C1, "L1", "Old lecture", setup());
+    await saveLessonTask(C1, "L1", "Old lecture", setup({ dueHours: 24 }));
+    expect(pending()?.value).toEqual({ hours: 24 });
+    const r = await loadLessonTask("L1");
+    expect(r).toMatchObject({ lectureOpen: false, setup: { dueMoved: false, dueHours: 24, dueAt: null } });
+  });
+
+  it("an already unlocked lecture keeps today's behaviour", async () => {
+    await saveLessonTask(C1, "L1", "Old lecture", setup());
+    expect(task().due_at).toBe("2026-12-17T04:30:00.000Z");
+    expect(h.db.tables.admin_settings).toHaveLength(0);
+    expect((await loadLessonTask("L1")).lectureOpen).toBe(true);
+  });
+
+  it("a hidden task shown on an open lecture starts its waiting clock then", async () => {
+    lockL1();
+    await saveLessonTask(C1, "L1", "Old lecture", setup());
+    await setAssignmentPublished("L1", C1, false);
+    h.db.tables.lessons[0].status = "unlocked"; // unlocked from somewhere else
+    vi.setSystemTime(NOW + 3600_000);
+    expect((await setAssignmentPublished("L1", C1, true)).error).toBeNull();
+    expect(task().due_at).toBe("2026-12-17T05:30:00.000Z");
+  });
+});
+
+describe("a quiz goes live only with saved questions", () => {
+  const hiddenQuiz = () => h.db.tables.assignments.push({ id: "A9", lesson_id: "L1", title: "Quiz", submission_type: "quiz", is_published: false, due_at: null });
+  it("the tag tap refuses a quiz with no questions", async () => {
+    hiddenQuiz();
+    expect((await setAssignmentPublished("L1", C1, true)).error).toBe(QUIZ_NEEDS_QUESTIONS);
+    expect(task().is_published).toBe(false);
+    expect(h.live).toEqual([]);
+  });
+  it("and refuses when the questions table is not there yet", async () => {
+    hiddenQuiz();
+    h.noSql = true;
+    expect((await setAssignmentPublished("L1", C1, true)).error).toBe(QUIZ_NEEDS_QUESTIONS);
+  });
+  it("with questions saved it goes live", async () => {
+    hiddenQuiz();
+    h.db.tables.assignment_quizzes.push({ assignment_id: "A9", questions: quizOf() });
+    expect((await setAssignmentPublished("L1", C1, true)).error).toBeNull();
+    expect(task().is_published).toBe(true);
+  });
+  it("a save writes the quiz hidden first and never live-then-hidden", async () => {
+    h.noSql = true;
+    await saveLessonTask(C1, "L1", "Old lecture", setup(forKind("quiz")));
+    const liveWrites = h.db.log.filter((l) => l.table === "assignments" && (l.payload as { is_published?: boolean } | null)?.is_published === true);
+    expect(liveWrites).toEqual([]);
+    expect(task().is_published).toBe(false);
+  });
+  it("if showing the saved quiz fails, it says so and claims nothing", async () => {
+    h.failShow = true;
+    const r = await saveLessonTask(C1, "L1", "Old lecture", setup(forKind("quiz")));
+    expect(r.error).toBe("The quiz and its questions were saved, but it is still hidden from students. Try again.");
+    expect(task().is_published).toBe(false);
+    expect(h.live).toEqual([]);
   });
 });

@@ -170,6 +170,7 @@ export function AssignmentEditor({
             exists={hasTask}
             lockedKind={loaded.hasHandIns ? s.kind : null}
             needsDbStep={Boolean(loaded.needsDbStep)}
+              lectureOpen={loaded.lectureOpen ?? null}
           />
           {error ? <p role="alert" className="text-small text-status-alert-fg">{error}</p> : null}
           <div className="flex flex-wrap items-center gap-2">

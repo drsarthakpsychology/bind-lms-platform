@@ -9,7 +9,7 @@
  * types and helpers from here too. Tested in task-default.test.ts.
  */
 import { parseQuiz, type QuizQuestion } from "./quiz";
-import { CUSTOM_PARTS, DEFAULT_RESUBMIT, DEFAULT_TASK_INSTRUCTIONS, TASK_KINDS, resubmitOf, type CustomPart, type ResubmitRule, type TaskKind } from "./task";
+import { CUSTOM_PARTS, DEFAULT_RESUBMIT, DEFAULT_TASK_INSTRUCTIONS, TASK_KINDS, dueFrom, resubmitOf, type CustomPart, type ResubmitRule, type TaskKind } from "./task";
 
 export const TASK_DEFAULT_KEY = "lecture_task_default";
 
@@ -117,6 +117,9 @@ export async function saveTaskDefault(db: SettingsDb, value: unknown, by: string
 export const KIND_LOCKED = "Students have already sent work for this task.";
 /** Admin-only line while the extra settings columns are missing. */
 export const DB_STEP_LINE = "Must do, objectives, prompts, guidelines, word limits, rubric, marks and the resubmission rule save after the database step 2026_12_13_lecture_tasks.sql.";
+/** The lecture was unlocked but its task's waiting due time could not be written. */
+export const DUE_NOT_SET = "The lecture is unlocked, but its task's due time was not set. Open Edit on the lecture and save the task.";
+export const QUIZ_NEEDS_QUESTIONS = "Add the quiz questions first.";
 export const QUIZ_DB_STEP = "Quizzes need the database step 2026_12_13_lecture_tasks.sql first. The task is saved but hidden from students.";
 
 
@@ -303,4 +306,92 @@ export function fromIstInput(value: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
   const t = Date.parse(`${value}:00Z`);
   return Number.isFinite(t) ? new Date(t - IST_OFFSET_MS).toISOString() : null;
+}
+
+// ------------------------------------------------- due clock at unlock ---
+//
+// Owner decision: students get the full time from when they can watch the
+// lecture. New lectures usually land as "Yet to be live", so when a task is
+// saved on a lecture students can't open yet, no due time is stored; the
+// hours wait in `admin_settings` (key below, server key only, no new SQL) and
+// the clock starts when the lecture is unlocked (setLessonStatus). A date the
+// admin moved by hand is always kept as is.
+
+/** The waiting hours for one task. */
+export const pendingDueKey = (assignmentId: string) => `task_due_hours:${assignmentId}`;
+
+/** Students can open the lecture: not hidden and not still locked as "Yet to be live". A missing status is open. */
+export function lectureIsOpen(status: unknown): boolean {
+  return status !== "hidden" && status !== "live";
+}
+
+/**
+ * What due time to store when a task is saved, and which hours to keep
+ * waiting for the unlock. Pure.
+ */
+export function resolveDue(i: {
+  moved: boolean;
+  dueAt: string | null;
+  hours: number | null;
+  lectureOpen: boolean;
+  goingLive: boolean;
+  existingDue: string | null;
+  /** Hours were waiting for the unlock (the clock has not started yet). */
+  hadPending: boolean;
+  now: number;
+}): { dueAt: string | null; pendingHours: number | null } {
+  if (i.moved) return { dueAt: i.dueAt, pendingHours: null };
+  if (!i.lectureOpen) return { dueAt: null, pendingHours: i.hours };
+  if (i.goingLive || (i.existingDue === null && i.hadPending)) return { dueAt: dueFrom(i.now, i.hours), pendingHours: null };
+  return { dueAt: i.existingDue, pendingHours: null };
+}
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- a Supabase client or the test stand-in */
+type AnyDb = { from: (table: string) => any };
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+/** Hours waiting for the unlock, or null (none, or no settings table). */
+export async function readPendingDue(db: AnyDb, assignmentId: string): Promise<number | null> {
+  try {
+    const { data, error } = await db.from("admin_settings").select("value").eq("key", pendingDueKey(assignmentId)).maybeSingle();
+    if (error || !data) return null;
+    return hoursOf((data as { value?: { hours?: unknown } }).value?.hours);
+  } catch {
+    return null;
+  }
+}
+
+/** Keep (hours) or clear (null) the waiting hours. Answers false when it could not be written. */
+export async function writePendingDue(db: AnyDb, assignmentId: string, hours: number | null): Promise<boolean> {
+  try {
+    const q = db.from("admin_settings");
+    const { error } = hours === null ? await q.delete().eq("key", pendingDueKey(assignmentId)) : await q.upsert({ key: pendingDueKey(assignmentId), value: { hours }, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The lecture is now open (or its task just went live on an open lecture):
+ * start the due clock if hours were waiting and no due time is set.
+ * Answers the task, so the caller can send the new-task notice.
+ */
+export async function startTaskDueClock(db: AnyDb, lessonId: string, now: number = Date.now()): Promise<{ task: { id: string; published: boolean; kind: string | null } | null; dueAt: string | null; error: boolean }> {
+  // One task per lecture by convention; an old lecture with two rows is left alone.
+  const { data: rows, error } = await db.from("assignments").select("id, is_published, due_at, submission_type").eq("lesson_id", lessonId).limit(2);
+  if (error) return { task: null, dueAt: null, error: true };
+  const list = (rows ?? []) as unknown[];
+  if (list.length !== 1) return { task: null, dueAt: null, error: false };
+  const data = list[0];
+  const row = data as { id: string; is_published?: boolean; due_at?: string | null; submission_type?: string | null };
+  const task = { id: row.id, published: Boolean(row.is_published), kind: row.submission_type ?? null };
+  if (!task.published || row.due_at) return { task, dueAt: row.due_at ?? null, error: false };
+  const hours = await readPendingDue(db, row.id);
+  if (hours === null) return { task, dueAt: null, error: false };
+  const dueAt = dueFrom(now, hours);
+  const { error: upErr } = await db.from("assignments").update({ due_at: dueAt }).eq("id", row.id);
+  if (upErr) return { task, dueAt: null, error: true };
+  await writePendingDue(db, row.id, null);
+  return { task, dueAt, error: false };
 }

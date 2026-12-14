@@ -203,7 +203,7 @@ export function LessonForm({
       {/* The whole block travels as one JSON field; the server checks it
           before anything is saved. */}
       <input type="hidden" name="task" value={JSON.stringify(task)} />
-      <TaskBlock idBase="new-task" value={task} onChange={setTask} goLiveWord="add" />
+      <TaskBlock idBase="new-task" value={task} onChange={setTask} />
 
       {state.notice && !pending && (
         <AddedLessonNotice key={state.lessonId ?? state.notice} courseId={courseId} state={state} />
