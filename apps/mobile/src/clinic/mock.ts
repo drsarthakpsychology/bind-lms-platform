@@ -510,7 +510,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       const state: W.ClinicTrackingState = x.cancelled ? "cancelled" : x.date < today ? "closed" : !t ? "not_started" : t.endedAt ? "ended" : t.stoppedAt ? "stopped" : "tracking";
       const clock = (v: string) => new Date(Date.parse(v) + 5.5 * 3600_000).toISOString().slice(11, 16);
       const line = state === "ended" ? `Ended at ${clock(t!.endedAt!)}` : state === "tracking" ? `Tracking since ${clock(t!.startedAt)}` : state === "stopped" ? `Check-in ended at ${clock(t!.stoppedAt!)}, check-out still open` : state === "not_started" ? "Not started" : state === "cancelled" ? "Cancelled" : t ? "Ended" : "Not tracked";
-      return { ready: true, state, startedAt: t?.startedAt ?? null, stoppedAt: t?.stoppedAt ?? null, line, onTimeUntil: t ? new Date(Date.parse(t.startedAt) + s.settings.lateMinutes * 60_000).toISOString() : null, canStart: !t && !x.cancelled && x.date === today, endedAt: t?.endedAt ?? null, canEnd: !!t && !t.endedAt && !x.cancelled && x.date === today, canReopen: !!t?.endedAt && x.date === today };
+      return { ready: true, state, startedAt: t?.startedAt ?? null, stoppedAt: t?.stoppedAt ?? null, line, onTimeUntil: t ? new Date(Date.parse(t.startedAt) + s.settings.lateMinutes * 60_000).toISOString() : null, canStart: !t && !x.cancelled && x.date === today, endedAt: t?.endedAt ?? null, canEnd: !!t && !t.endedAt && !x.cancelled && x.date === today, canReopen: !!t?.endedAt && x.date === today && now() <= Date.parse(iso(x.date, x.end)) + 3600_000 };
     };
     const bulk = (x: Sess, ids: string[], action: string, at: string | null, onTime: boolean | undefined, note: string | null) => {
       let changed = 0;
@@ -696,7 +696,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       if (body.action === "end") {
         if (!cur) return fail(409, "conflict", "Tracking has not started.");
         if (!cur.endedAt) {
-          cur.endedAt = new Date(Math.floor(now() / 1000) * 1000).toISOString();
+          cur.endedAt = new Date(Math.max(now(), Date.parse(cur.startedAt))).toISOString();
           cur.stoppedAt ??= cur.endedAt;
           const rows = live(x).rows.filter((r) => r.inAt && !r.outAt && r.status !== "on_leave" && !r.earlyLeaveAt);
           bulk(x, rows.map((r) => r.userId), "out", cur.endedAt, undefined, null);

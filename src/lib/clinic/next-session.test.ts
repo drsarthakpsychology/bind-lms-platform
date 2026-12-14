@@ -7,11 +7,17 @@ describe("Add next session: the title", () => {
     expect(nextTitle("Day 9")).toBe("Day 10");
     expect(nextTitle("Day 09")).toBe("Day 10");
     expect(nextTitle("Day 007")).toBe("Day 008");
-    expect(nextTitle("Week 3 Day 2")).toBe("Week 3 Day 3");
     expect(nextTitle("Session 4 (online)")).toBe("Session 5 (online)");
+    expect(nextTitle("Day 2 (Sunday)")).toBe("Day 3 (Sunday)");
+    expect(nextTitle("Day 3 (12 Dec)")).toBe("Day 4 (12 Dec)");
+    expect(nextTitle("Week 3 Day 2")).toBe("Week 4 Day 2");
   });
-  it("copies a title without a number", () => {
+  it("copies a title with no series number at the start", () => {
     expect(nextTitle("Case formulation")).toBe("Case formulation");
+    expect(nextTitle("Batch 2026")).toBe("Batch 2026");
+    expect(nextTitle("Review (12 Dec)")).toBe("Review (12 Dec)");
+    expect(nextTitle("12 Dec class")).toBe("12 Dec class");
+    expect(nextTitle("Seminar on 2026 guidelines")).toBe("Seminar on 2026 guidelines");
     expect(nextTitle("")).toBe("");
   });
 });

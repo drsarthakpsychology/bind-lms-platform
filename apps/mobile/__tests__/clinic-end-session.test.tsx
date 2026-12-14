@@ -44,6 +44,8 @@ describe("the next session rules (same as the website's)", () => {
     expect(nextTitle("DAY 2")).toBe("DAY 3");
     expect(nextTitle("Day 09")).toBe("Day 10");
     expect(nextTitle("Case formulation")).toBe("Case formulation");
+    expect(nextTitle("Day 3 (12 Dec)")).toBe("Day 4 (12 Dec)");
+    expect(nextTitle("Batch 2026")).toBe("Batch 2026");
     expect(nextDate("2026-12-27")).toBe("2027-01-03");
     expect(dateChips("2026-12-14", "2026-12-13").map((c) => `${c.label} ${c.date}`)).toEqual(["Today 2026-12-14", "Tomorrow 2026-12-15", "Next Sunday 2026-12-20"]);
     const s = (date: string, o: Record<string, unknown> = {}) => ({ title: "DAY 2", date, start: "10:00", end: "13:00", kind: "class", status: "scheduled", slotId: null as string | null, ...o });
@@ -62,6 +64,8 @@ describe("the next session rules (same as the website's)", () => {
 describe("End session", () => {
   it("asks first, signs everyone still in out in one call, then Reopen clears those sign-outs", async () => {
     const c = classToday();
+    // All day, so Reopen (only until an hour after the end) shows whatever the clock says.
+    Object.assign(c, { start: "00:00", end: "23:55" });
     params.mockReturnValue({ id: c.id });
     await adminClinicCalls.track(c.id, "start");
     clinicMock.state().scans[`${c.id}|u-student`] = { inAt: new Date(Date.now() - 3600_000).toISOString(), outAt: null, manual: false, note: null };

@@ -189,8 +189,8 @@ export function canEnd(s: Times & { status: "scheduled" | "cancelled" }, t: Sess
   return now <= sessionTimes(s).closesAt;
 }
 
-/** May the admin press Reopen now? Ended, and still the session's own day (clinic time). */
+/** May the admin press Reopen now? Ended, still the session's own day (clinic time) and not past the close. */
 export function canReopen(s: Times & { status: "scheduled" | "cancelled" }, t: SessionTracking, now: number): boolean {
   if (s.status === "cancelled" || !t.endReady || !t.endedAt) return false;
-  return localDate(now) === s.date;
+  return localDate(now) === s.date && now <= sessionTimes(s).closesAt;
 }

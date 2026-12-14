@@ -10,12 +10,17 @@ type Last = { date: string; start: string; end: string; kind: string; status: st
 
 const OPD = new Set(["opd_morning", "opd_evening"]);
 
-/** "DAY 2" is "DAY 3", "Day 09" is "Day 10", a title without a number stays as it is. Only the last number moves. */
+/**
+ * "DAY 2" is "DAY 3", "Day 09" is "Day 10", "Day 3 (12 Dec)" is "Day 4 (12 Dec)".
+ * Only a number of 1 to 3 digits right after the series word at the start
+ * moves; anything else (no such number, "Batch 2026", "12 Dec class") is
+ * copied as it is.
+ */
 export function nextTitle(title: string): string {
-  const m = /(\d+)(\D*)$/.exec(title);
+  const m = /^(\s*\p{L}[\p{L}\s.#:-]*?)(\d{1,3})(?!\d)/u.exec(title);
   if (!m) return title;
-  const n = String(Number(m[1]) + 1).padStart(m[1]!.length, "0");
-  return `${title.slice(0, m.index)}${n}${m[2]}`;
+  const n = String(Number(m[2]) + 1).padStart(m[2]!.length, "0");
+  return `${m[1]}${n}${title.slice(m[0].length)}`;
 }
 
 /** One week after the last session. */

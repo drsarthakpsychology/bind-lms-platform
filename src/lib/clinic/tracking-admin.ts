@@ -89,15 +89,17 @@ export async function setTracking(db: Db, sessionId: string, body: ClinicTrackin
 
 /* ----------------------------------------------------- end and reopen */
 
-/** An End press stamp: whole seconds, so it matches the check-out times it writes. */
-const secondOf = (ms: number) => Math.floor(ms / 1000) * 1000;
-
 /**
  * End session, in one call: tracking stops (no IN and no OUT scans after it)
  * and everyone still signed in is signed out now, by hand, by this admin.
  * Students on approved leave or early leave are left as they are (the same
  * people "Check everyone out" leaves). A second press changes nothing but
  * signs out anyone the first press missed, at the same time.
+ * The End moment is kept exact (never rounded): never before the Start press,
+ * and every sign-out End writes carries that same moment, which is how Reopen
+ * finds them. A sign-out is written only where the row still has no
+ * check-out, in the update itself, so a student's own scan out is never
+ * overwritten.
  * Before the End database step: check-in stops and everyone is signed out,
  * with no "Ended" state and no Reopen.
  */
@@ -108,7 +110,7 @@ export async function endSession(db: Db, row: SessionRow, actor: string, now: nu
   if (s.status === "cancelled") throw new ApiFail("conflict", "This session was cancelled.");
   if (!t.startedAt) throw new ApiFail("conflict", "Tracking has not started.");
   if (!t.endedAt && !canEnd(s, t, now)) throw new ApiFail("conflict", "This session is over. Mark students by hand instead.");
-  let endedMs = t.endedAt ? Date.parse(t.endedAt) : secondOf(now);
+  let endedMs = t.endedAt ? Date.parse(t.endedAt) : Math.max(now, Date.parse(t.startedAt));
   if (!t.endedAt) {
     const stamp = new Date(endedMs).toISOString();
     const stop = t.stoppedAt ? {} : { tracking_stopped_at: stamp, tracking_stopped_by: actor };
@@ -122,10 +124,14 @@ export async function endSession(db: Db, row: SessionRow, actor: string, now: nu
     }
   }
   const live = await liveAttendance(db, row.id, now);
-  const ids = checkOutTargets(live.rows)
-    .filter((r) => r.inAt && Date.parse(r.inAt) <= endedMs)
-    .map((r) => r.userId);
-  if (ids.length) await markMany(db, row, { userIds: ids, action: "out", at: new Date(endedMs).toISOString() }, actor, Math.max(now, endedMs));
+  const who = new Set(checkOutTargets(live.rows).map((r) => r.userId));
+  const open = must(await db.from("clinic_attendance").select("*").eq("session_id", row.id).is("out_at", null).not("in_at", "is", null), [] as AttendanceRow[]);
+  const at = new Date(endedMs).toISOString();
+  const stamp = new Date(now).toISOString();
+  const targets = open.filter((a) => who.has(a.user_id) && a.in_at && Date.parse(a.in_at) <= endedMs);
+  for (const part of chunk(targets, 20)) {
+    await Promise.all(part.map(async (a) => wrote(await db.from("clinic_attendance").update({ out_at: at, out_method: "manual", marked_by: actor, updated_at: stamp }).eq("id", a.id).is("out_at", null), null)));
+  }
   return liveAttendance(db, row.id, now);
 }
 
@@ -140,7 +146,7 @@ export async function reopenSession(db: Db, row: SessionRow, actor: string, now:
   if (!t.ready || !t.endReady) throw notReady();
   const s = toSession(row);
   if (!t.endedAt) return liveAttendance(db, row.id, now);
-  if (!canReopen(s, t, now)) throw new ApiFail("conflict", s.date !== localDate(now) ? "You can reopen a session only on its own day." : "This session cannot be reopened.");
+  if (!canReopen(s, t, now)) throw new ApiFail("conflict", s.date !== localDate(now) ? "You can reopen a session only on its own day." : now > sessionTimes(s).closesAt ? "This session is over. Mark students by hand instead." : "This session cannot be reopened.");
   const endedAt = t.endedAt;
   wrote(await db.from("clinic_sessions").update({ tracking_ended_at: null, tracking_ended_by: null, tracking_stopped_at: null, tracking_stopped_by: null }).eq("id", row.id).eq("tracking_ended_at", endedAt), null);
   const stamp = new Date(now).toISOString();

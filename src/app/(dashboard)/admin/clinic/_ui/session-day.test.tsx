@@ -91,7 +91,7 @@ describe("New session", () => {
 
 describe("Add next session", () => {
   it("opens the form filled from the last session: next title, a week later, same times, one day; chips change the date", async () => {
-    const add = vi.fn(async (_b: Record<string, unknown>) => ok(session({ id: "new", slotId: null })));
+    const add = vi.fn<(b: Record<string, unknown>) => Promise<ReturnType<typeof ok<ClinicSession>>>>(async () => ok(session({ id: "new", slotId: null })));
     const last = session({ title: "DAY 2", date: "2026-12-13", start: "10:00", end: "13:00", place: "Room 2", slotId: null, origin: "one_off" });
     render(<NewSession cohortId="c" date="2026-12-14" today="2026-12-14" last={last} add={add} />);
     fireEvent.click(screen.getByRole("button", { name: "Add next session" }));
