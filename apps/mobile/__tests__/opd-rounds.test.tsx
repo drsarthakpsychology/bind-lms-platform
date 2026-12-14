@@ -9,7 +9,10 @@ import { AdminRoundScreen, publishedRound, tabFor } from "@/clinic/admin/round";
 import { monthWeeks } from "@/clinic/date-grid";
 import { setPhoneOffsetForTest } from "@/clinic/logic";
 import { setRoundsMock } from "@/clinic/mock-rounds";
-import { closeLine, fairnessLines, leadsLiveLine, nextOpdCard, PREF_WORDS, prefCard, prefSummary, readMyRound, readPreview, readRoundAdmin, roomLines, suggestLine } from "@/clinic/rounds";
+import { PrefPopup, resetPrefPopupForTest } from "@/clinic/pref-popup";
+import { closeLine, fairnessLines, INVITE_WORDS, inviteResultLines, leadsLiveLine, nextOpdCard, POPUP_WORDS, popupDue, PREF_WORDS, prefCard, prefSummary, readMyRound, readPreview, readRoundAdmin, roomLines, suggestLine } from "@/clinic/rounds";
+import { resetPushOnce } from "@/api/prefetch";
+import { router } from "expo-router";
 import { OpdScreen } from "@/clinic/screens/opd";
 import { PrefPart } from "@/clinic/screens/pref-part";
 import { SchedulePart } from "@/clinic/screens/schedule-part";
@@ -425,5 +428,340 @@ describe("OPD rounds: admin", () => {
       fireEvent.press(screen.getByTestId("chg-go"));
     });
     await wf(() => expect(post.mock.calls.some((c) => String(c[0]).startsWith("/clinic/admin/opd/day-requests/") && JSON.stringify(c[1]).includes('"toDate":null'))).toBe(true));
+  });
+});
+
+
+/* ------------------------------------------------- invite list and save once */
+
+const NEW: W.ClinicMyRound = { ...ROUND, invited: true, locked: false };
+
+describe("OPD invite list and save once: reading and words", () => {
+  it("an older server sends no invited or locked; a new one is read as sent", () => {
+    const old = readMyRound(ROUND);
+    expect("invited" in old).toBe(false);
+    expect("locked" in old).toBe(false);
+    const locked = readMyRound({ ...FILLED, invited: true, locked: true });
+    expect(locked).toMatchObject({ invited: true, locked: true, canEdit: false });
+    const out = readMyRound({ ...PUBLISHED, invited: false });
+    expect(out.round).toBeNull();
+    expect(out.pref).toBeNull();
+    expect(out.canEdit).toBe(false);
+    expect(out.schedule?.team?.name).toBe("Team Cortex");
+  });
+  it("the admin answer: invite, the result and the copied count only when sent", () => {
+    expect("invite" in readRoundAdmin({ ready: true })).toBe(false);
+    const a = readRoundAdmin({ ready: true, invite: { on: true, count: 3 }, inviteResult: { added: 2, already: 1, notFound: ["x@y.z"], notInCohort: [] }, inviteCopied: 4, people: [{ userId: "u", invited: false, locked: true, email: "u@x.in" }] });
+    expect(a.invite).toEqual({ on: true, count: 3 });
+    expect(a.inviteCopied).toBe(4);
+    expect(a.people[0]).toMatchObject({ invited: false, locked: true, email: "u@x.in" });
+    expect(inviteResultLines(a.inviteResult!)).toEqual([
+      { id: "added", text: "Added 2 students." },
+      { id: "already", text: "Already on the list: 1." },
+      { id: "notFound", text: "Not found: 1. No account has these emails.", emails: ["x@y.z"] },
+    ]);
+  });
+  it("the popup is due only when the today answer says so, the round is open and nothing is saved", () => {
+    const now = Date.parse("2026-12-15T10:00:00Z");
+    const due = { closesAt: CLOSES, filled: false };
+    expect(popupDue(undefined, undefined, now)).toBe(false);
+    expect(popupDue(null, undefined, now)).toBe(false);
+    expect(popupDue(due, undefined, now)).toBe(true);
+    expect(popupDue({ ...due, filled: true }, undefined, now)).toBe(false);
+    expect(popupDue(due, undefined, Date.parse("2026-12-21T00:00:00Z"))).toBe(false);
+    expect(popupDue(due, NEW, now)).toBe(true);
+    expect(popupDue(due, { ...NEW, invited: false }, now)).toBe(false);
+    expect(popupDue(due, { ...FILLED, locked: true }, now)).toBe(false);
+    expect(popupDue(due, { ...NEW, round: { ...NEW.round!, status: "closed" }, canEdit: false }, now)).toBe(false);
+  });
+  it("words have no dashes", () => {
+    setPhoneOffsetForTest(330);
+    const all = [...Object.values(POPUP_WORDS), ...Object.values(INVITE_WORDS), PREF_WORDS.locked, PREF_WORDS.confirmLine, PREF_WORDS.onceMore(CLOSES), POPUP_WORDS.until(CLOSES), INVITE_WORDS.copied(3)];
+    for (const w of all) if (typeof w === "string") expect(w).not.toMatch(DASH);
+    expect(POPUP_WORDS.until(CLOSES)).toBe("Open until Sun 20 Dec, 9 pm");
+    setPhoneOffsetForTest(-300);
+    expect(POPUP_WORDS.until(CLOSES)).toBe("Open until Sun 20 Dec, 9 pm India time");
+    expect(prefCard({ closesAt: CLOSES, filled: true })?.meta).toBe("Only the admin can change it now");
+  });
+});
+
+describe("OPD save once: the student's form", () => {
+  const fill = async () => {
+    await fireEvent.press(screen.getByTestId("pref-time-evening"));
+    await fireEvent.press(screen.getByTestId("pref-day-1"));
+    await fireEvent.press(screen.getByTestId("pref-day-3"));
+  };
+
+  it("Save asks first; Go back sends nothing; Save sends once", async () => {
+    const put = jest.spyOn(api, "put").mockImplementation((async () => ({ ...FILLED, invited: true, locked: true, canEdit: false })) as never);
+    await render(<PrefPart data={NEW} />);
+    await fill();
+    await fireEvent.press(screen.getByTestId("pref-save"));
+    await wf(() => expect(screen.getByTestId("pref-confirm-line")).toBeTruthy());
+    expect(screen.getByText(PREF_WORDS.confirmTitle)).toBeTruthy();
+    expect(screen.getByTestId("pref-confirm-line").props.children).toBe("You cannot change it later. Only the admin can.");
+    await fireEvent.press(screen.getByTestId("pref-confirm-back"));
+    expect(put).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId("pref-save"));
+    await wf(() => expect(screen.getByTestId("pref-confirm-save")).toBeTruthy());
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("pref-confirm-save"));
+      fireEvent.press(screen.getByTestId("pref-confirm-save"));
+    });
+    await wf(() => expect(put).toHaveBeenCalledTimes(1));
+    expect(put).toHaveBeenCalledWith("/clinic/opd/round/pref", { roundId: "rd1", timePref: "evening", weekdays: [1, 3], unavailable: [] });
+  });
+
+  it("an older server (no locked) saves straight away as before", async () => {
+    const put = jest.spyOn(api, "put").mockImplementation((async () => FILLED) as never);
+    await render(<PrefPart data={ROUND} />);
+    await fill();
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("pref-save"));
+    });
+    await wf(() => expect(put).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId("pref-confirm-line")).toBeNull();
+  });
+
+  it("locked: the answer read only with the admin line, and no Change", async () => {
+    await render(<PrefPart data={{ ...FILLED, invited: true, locked: true, canEdit: false }} />);
+    expect(screen.getByTestId("pref-locked")).toBeTruthy();
+    expect(screen.getByTestId("pref-locked-line").props.children).toBe("Your preference is saved. Only the admin can change it now.");
+    expect(screen.queryByTestId("pref-change")).toBeNull();
+    expect(screen.queryByTestId("pref-form")).toBeNull();
+  });
+
+  it("unlocked by the admin: Change is back, once", async () => {
+    setPhoneOffsetForTest(330);
+    await render(<PrefPart data={{ ...FILLED, invited: true, locked: false }} />);
+    expect(screen.getByText("You can change it once more until Sun 20 Dec, 9 pm.")).toBeTruthy();
+    expect(screen.getByTestId("pref-change")).toBeTruthy();
+  });
+
+  it("not invited: nothing new shows", async () => {
+    await render(<PrefPart data={{ ...ROUND, invited: false }} />);
+    expect(screen.queryByTestId("pref-part")).toBeNull();
+  });
+
+  it("saved on another phone (409): the locked line, read only", async () => {
+    jest.spyOn(api, "put").mockRejectedValue(new ApiFailure("conflict", "Your preference is saved. Only the admin can change it now.", 409));
+    jest.spyOn(api, "get").mockImplementation((async () => ({ ...FILLED, invited: true, locked: true, canEdit: false })) as never);
+    await render(<PrefPart data={{ ...FILLED, invited: true, locked: false }} />);
+    await fireEvent.press(screen.getByTestId("pref-change"));
+    await wf(() => expect(screen.getByTestId("pref-save")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("pref-save"));
+    await wf(() => expect(screen.getByTestId("pref-confirm-save")).toBeTruthy());
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("pref-confirm-save"));
+    });
+    await wf(() => expect(screen.getByTestId("pref-locked")).toBeTruthy());
+  });
+});
+
+describe("OPD invite: the popup on opening the app", () => {
+  beforeAll(async () => {
+    if (session.store.get().phase !== "visitor" && session.store.get().phase !== "loading") await session.signOut();
+    await session.signIn("ananya@example.com", "pw");
+    await session.choosePin("2580");
+  });
+  beforeEach(() => {
+    mock.reset();
+    resetPrefPopupForTest();
+    resetPushOnce();
+    (router.push as jest.Mock).mockClear();
+  });
+
+  it("an invited student with an open, unsaved round sees it once per app run; Later, then a new run shows it again", async () => {
+    setPhoneOffsetForTest(330);
+    setRoundsMock("open", { invite: "me" });
+    const v = await render(<PrefPopup />);
+    await wf(() => expect(screen.getByTestId("pref-popup-until")).toBeTruthy());
+    expect(screen.getByText(POPUP_WORDS.title)).toBeTruthy();
+    expect(screen.getByText(POPUP_WORDS.line)).toBeTruthy();
+    expect(String(screen.getByTestId("pref-popup-until").props.children)).toMatch(/^Open until \w{3} \d{1,2} \w{3}, /);
+    await fireEvent.press(screen.getByTestId("pref-popup-later"));
+    await wf(() => expect(screen.queryByTestId("pref-popup-until")).toBeNull());
+    await v.unmount();
+    // Same run (Home shown again): not again.
+    const again = await render(<PrefPopup />);
+    await new Promise((r) => setTimeout(r, 300));
+    expect(screen.queryByTestId("pref-popup-until")).toBeNull();
+    await again.unmount();
+    // A new app run: back until saved.
+    resetPrefPopupForTest();
+    await render(<PrefPopup />);
+    await wf(() => expect(screen.getByTestId("pref-popup-until")).toBeTruthy());
+  });
+
+  it("Fill now opens the OPD screen", async () => {
+    setRoundsMock("open", { invite: "me" });
+    await render(<PrefPopup />);
+    await wf(() => expect(screen.getByTestId("pref-popup-fill")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("pref-popup-fill"));
+    expect(router.push).toHaveBeenCalledWith("/clinic/opd");
+  });
+
+  it("never: on an older server, when saved, when not invited, or when no list is sent", async () => {
+    for (const [state, o] of [
+      ["open", { lock: false, invite: "me" }],
+      ["answered", { invite: "me" }],
+      ["open", { invite: "others" }],
+      ["closed", { invite: "me" }],
+      ["open", {}],
+    ] as const) {
+      mock.reset();
+      resetPrefPopupForTest();
+      setRoundsMock(state, o);
+      const v = await render(<PrefPopup />);
+      await new Promise((r) => setTimeout(r, 300));
+      expect(screen.queryByTestId("pref-popup-until")).toBeNull();
+      await v.unmount();
+    }
+  });
+
+  it("not over the PIN screen", async () => {
+    setRoundsMock("open", { invite: "me" });
+    session.lock();
+    await wf(() => expect(session.store.get().phase).toBe("locked"));
+    const v = await render(<PrefPopup />);
+    await new Promise((r) => setTimeout(r, 300));
+    expect(screen.queryByTestId("pref-popup-until")).toBeNull();
+    await v.unmount();
+    await session.unlock("2580");
+  });
+});
+
+describe("OPD invite: admin", () => {
+  const signIn = async (email: string) => {
+    if (session.store.get().phase !== "visitor" && session.store.get().phase !== "loading") await session.signOut();
+    await session.signIn(email, "pw");
+    await session.choosePin("2580");
+  };
+  beforeEach(() => mock.reset());
+
+  it("no list: the warning line; add emails, see what matched, then Invited N and the filter", async () => {
+    await signIn("admin@example.com");
+    await render(<AdminRoundScreen />);
+    await wf(() => expect(screen.getByTestId("round-no-list")).toBeTruthy());
+    expect(screen.getByText(INVITE_WORDS.everyone)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("round-invite-open"));
+    await wf(() => expect(screen.getByTestId("round-invite-emails")).toBeTruthy());
+    await fireEvent.changeText(screen.getByTestId("round-invite-emails"), "Meera@example.com, sana@example.com\nneha@example.com; nobody@example.com");
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("round-invite-go"));
+    });
+    await wf(() => expect(screen.getByTestId("round-invite-result")).toBeTruthy());
+    expect(screen.getByText("Added 2 students.")).toBeTruthy();
+    expect(screen.getByTestId("round-invite-notFound-emails").props.children).toBe("nobody@example.com");
+    expect(screen.getByTestId("round-invite-notFound-emails").props.selectable).toBe(true);
+    expect(screen.getByTestId("round-invite-notInCohort-emails").props.children).toBe("neha@example.com");
+    await wf(() => expect(screen.getByTestId("round-invited").props.children).toBe("Invited 2"));
+    expect(screen.queryByTestId("round-no-list")).toBeNull();
+    expect(screen.getByTestId("round-answered").props.children).toMatch(/of 2 have answered$/);
+    // Invited shows only the two; Everyone in cohort shows the rest with Not invited.
+    expect(screen.queryByTestId("round-person-u-student")).toBeNull();
+    await fireEvent.press(screen.getByText(INVITE_WORDS.filterAll));
+    await wf(() => expect(screen.getByTestId("round-person-u-student")).toBeTruthy());
+    expect(screen.getAllByText(INVITE_WORDS.notInvited).length).toBeGreaterThan(0);
+  });
+
+  it("Remove from list, Let them change it and Clear the list each ask first", async () => {
+    setRoundsMock("answered", { invite: "me" });
+    await signIn("admin@example.com");
+    const patch = jest.spyOn(api, "patch");
+    const sent = (a: string) => patch.mock.calls.filter((c) => (c[1] as { action?: string }).action === a);
+    await render(<AdminRoundScreen />);
+    await wf(() => expect(screen.getByTestId("round-invited")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId("round-unlock-u-student")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("round-unlock-u-student"));
+    await wf(() => expect(screen.getByTestId("round-row-line").props.children).toBe(INVITE_WORDS.unlockLine));
+    expect(sent("unlock").length).toBe(0);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("round-row-go"));
+    });
+    await wf(() => expect(sent("unlock")).toEqual([[expect.stringContaining("/clinic/admin/opd/round/"), { action: "unlock", userId: "u-student" }]]));
+    await wf(() => expect(screen.queryByTestId("round-unlock-u-student")).toBeNull());
+    await fireEvent.press(screen.getByTestId("round-uninvite-u-student"));
+    await wf(() => expect(screen.getByTestId("round-row-line").props.children).toBe(INVITE_WORDS.removeLine));
+    expect(sent("uninvite").length).toBe(0);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("round-row-go"));
+    });
+    await wf(() => expect(sent("uninvite")[0]?.[1]).toEqual({ action: "uninvite", userIds: ["u-student"] }));
+    await fireEvent.press(screen.getByTestId("round-invite-clear"));
+    await wf(() => expect(screen.getByTestId("round-clear-line").props.children).toBe("Everyone in the cohort will see the form again."));
+    expect(sent("clearInvites").length).toBe(0);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("round-clear-go"));
+    });
+    await wf(() => expect(sent("clearInvites").length).toBe(1));
+    await wf(() => expect(screen.getByTestId("round-no-list")).toBeTruthy());
+  });
+
+  it("opening with no emails and no list to copy asks first; Add emails first goes back; with emails it opens for them", async () => {
+    setRoundsMock("none");
+    await signIn("admin@example.com");
+    const post = jest.spyOn(api, "post");
+    const opens = () => post.mock.calls.filter((c) => c[0] === "/clinic/admin/opd/round");
+    await render(<AdminRoundScreen />);
+    await wf(() => expect(screen.getByTestId("round-open")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("round-open"));
+    await wf(() => expect(screen.getByTestId("round-nolist-line").props.children).toBe("No invite list. Every student in this cohort, including online-only students, will see the form. Open anyway?"));
+    await fireEvent.press(screen.getByTestId("round-nolist-back"));
+    expect(opens().length).toBe(0);
+    await fireEvent.changeText(screen.getByTestId("round-open-emails"), "meera@example.com\nnobody@example.com");
+    await fireEvent.press(screen.getByTestId("round-open"));
+    await wf(() => expect(screen.getByTestId("round-open-line").props.children).toBe("Only the students you listed will see the form. They will be told now."));
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("round-open-go"));
+    });
+    await wf(() => expect(opens().length).toBe(1));
+    expect((opens()[0]![1] as W.ClinicRoundOpenBody).emails).toEqual(["meera@example.com\nnobody@example.com"]);
+    await wf(() => expect(screen.getByTestId("round-invite-result")).toBeTruthy());
+    expect(screen.getByTestId("round-invite-notFound-emails").props.children).toBe("nobody@example.com");
+    await wf(() => expect(screen.getByTestId("round-invited").props.children).toBe("Invited 1"));
+  });
+
+  it("Open anyway opens for everyone", async () => {
+    setRoundsMock("none");
+    await signIn("admin@example.com");
+    const post = jest.spyOn(api, "post");
+    await render(<AdminRoundScreen />);
+    await wf(() => expect(screen.getByTestId("round-open")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("round-open"));
+    await wf(() => expect(screen.getByTestId("round-nolist-go")).toBeTruthy());
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("round-nolist-go"));
+    });
+    await wf(() => expect(post.mock.calls.filter((c) => c[0] === "/clinic/admin/opd/round").length).toBe(1));
+    expect((post.mock.calls.find((c) => c[0] === "/clinic/admin/opd/round")![1] as W.ClinicRoundOpenBody).emails).toBeUndefined();
+    await wf(() => expect(screen.getByTestId("round-no-list")).toBeTruthy());
+  });
+
+  it("the next period with a list before: no ask, the last list is used", async () => {
+    setRoundsMock("published", { invite: "me" });
+    await signIn("admin@example.com");
+    await render(<AdminRoundScreen />);
+    await wf(() => expect(screen.getByTestId("published-view")).toBeTruthy());
+    await fireEvent.press(screen.getByText("1 Preferences"));
+    await wf(() => expect(screen.getByTestId("round-open")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("round-open"));
+    await wf(() => expect(String(screen.getByTestId("round-open-line").props.children)).toMatch(/^The last round's invite list is used: \d+ students\. They will be told now\.$/));
+    expect(screen.queryByTestId("round-nolist-line")).toBeNull();
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("round-open-go"));
+    });
+    await wf(() => expect(screen.getByTestId("round-invited")).toBeTruthy());
+  });
+
+  it("a view-only admin sees the list and no invite buttons", async () => {
+    setRoundsMock("open", { invite: "me" });
+    await signIn("viewadmin@example.com");
+    await render(<AdminRoundScreen />);
+    await wf(() => expect(screen.getByTestId("round-invited")).toBeTruthy());
+    expect(screen.queryByTestId("round-invite-open")).toBeNull();
+    expect(screen.queryByTestId("round-invite-clear")).toBeNull();
+    expect(screen.queryAllByTestId(/^round-uninvite-/)).toEqual([]);
+    expect(screen.queryAllByTestId(/^round-unlock-/)).toEqual([]);
   });
 });

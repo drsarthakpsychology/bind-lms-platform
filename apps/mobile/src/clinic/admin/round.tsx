@@ -238,7 +238,8 @@ function PersonRow({ p, canFill, onFill, listOn, onAsk }: { p: W.ClinicRoundPers
 function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWrite: boolean; last: LastInvite; setLast: SetLastInvite }) {
   const r = v.round;
   const listOn = !!v.invite?.on;
-  const [filter, setFilter] = React.useState<"all" | "none" | "invited">(listOn ? "invited" : "all");
+  // Until a chip is tapped: Invited when there is a list, else everyone.
+  const [filter, setFilter] = React.useState<"all" | "none" | "invited" | null>(null);
   const [ask, setAsk] = React.useState<"close" | "cancel" | "extend" | "remind" | "invite" | "clear" | null>(null);
   const [rowAsk, setRowAsk] = React.useState<RowAsk | null>(null);
   const [emails, setEmails] = React.useState("");
@@ -250,7 +251,7 @@ function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWr
   if (!live(r)) return canWrite ? <OpenRound v={v} setLast={setLast} /> : <Quiet>No OPD round is going now.</Quiet>;
   const round = r!;
   const notAnswered = Math.max(0, v.answered.total - v.answered.count);
-  const shownFilter = !listOn && filter === "invited" ? "all" : filter;
+  const shownFilter = filter === null || (!listOn && filter === "invited") ? (listOn ? "invited" : "all") : filter;
   const invitedOnly = (p: W.ClinicRoundPerson) => !listOn || p.invited !== false;
   const people = shownFilter === "none" ? v.people.filter((p) => invitedOnly(p) && !p.answered) : shownFilter === "invited" ? v.people.filter(invitedOnly) : v.people;
   const writable = canWrite && round.status !== "publishing";
