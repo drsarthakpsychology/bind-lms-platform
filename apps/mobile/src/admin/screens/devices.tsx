@@ -59,7 +59,7 @@ export function AdminDevicesScreen() {
 
   return (
     <Screen title="Devices signed in" testID="admin-devices" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
-      <Loaded q={q} what="your devices" skeleton={<RowsSkeleton rows={3} />}>
+      <Loaded q={q} soon what="your devices" skeleton={<RowsSkeleton rows={3} />}>
         {(d) => {
           const others = d.lines.filter((l) => !l.current);
           return (

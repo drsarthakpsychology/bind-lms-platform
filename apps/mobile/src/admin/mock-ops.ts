@@ -37,19 +37,23 @@ function fresh(): OpsState {
 }
 
 let s = fresh();
-export const opsMock = { reset: () => void (s = fresh()), state: () => s };
+/** Tests: act as an older server that has none of these routes (each answers 404). */
+let gone = false;
+export const opsMock = { reset: () => void ((s = fresh()), (gone = false)), state: () => s, offline: (on: boolean) => void (gone = on) };
 
 const STEPS: A.DatabaseStep[] = [
-  { id: "attendance", title: "Attendance tracking", turnsOn: "Start and stop tracking for each session, and on time marks.", state: "waiting" },
-  { id: "opd-teams", title: "OPD teams", turnsOn: "Morning and evening OPD teams, and each team's days.", state: "applied" },
-  { id: "lab-work", title: "Lab runs", turnsOn: "The teacher's lab work page and class totals.", state: "waiting" },
-  { id: "testing-lab", title: "Testing Lab switch", turnsOn: "Its own row in Features for students.", state: "applied" },
-  { id: "lecture-tasks", title: "Lecture tasks", turnsOn: "Link, quiz and written tasks under a lecture.", state: "unknown" },
+  { id: "attendance", title: "Attendance tracking", turnsOn: "Start and stop tracking for each session, and on time marks.", state: "waiting", canCheck: true },
+  { id: "opd-teams", title: "OPD teams", turnsOn: "Morning and evening OPD teams, and each team's days.", state: "applied", canCheck: true },
+  { id: "lab-work", title: "Lab runs", turnsOn: "The teacher's lab work page and class totals.", state: "waiting", canCheck: true },
+  { id: "testing-lab", title: "Testing Lab switch", turnsOn: "Its own row in Features for students.", state: "applied", canCheck: true },
+  { id: "lecture-tasks", title: "Lecture tasks", turnsOn: "Link, quiz and written tasks under a lecture.", state: "unknown", canCheck: true, note: "The check did not answer just now. Try again in a minute." },
+  { id: "phone-abroad", title: "Phone numbers from abroad", turnsOn: "Students outside India can save their WhatsApp number with the country code.", state: "unknown", canCheck: false, note: "This one cannot be checked from here. Paste the file if it is not done yet." },
 ];
 
 /** Answers a round 12 route, or null. `role` decides file names and lesson writes. */
 export function opsRoute(is: Is, body: Record<string, unknown>, role: "admin" | "view_admin", ok: Ok, fail: Fail): RawResponse | null {
   let m: string[] | null;
+  if (gone) return null;
   if (is("GET", "/admin/lessons")) return ok<A.AdminLessons>({ courses: s.lessons, statusReady: true, canWrite: role === "admin" });
   if ((m = is("PATCH", "/admin/lessons/:id"))) {
     const l = s.lessons.flatMap((c) => c.lessons).find((x) => x.id === m![0]);
@@ -86,7 +90,7 @@ export function opsRoute(is: Is, body: Record<string, unknown>, role: "admin" | 
     return ok({ signedOut: true });
   }
   if (is("GET", "/admin/database-steps")) {
-    const files: Record<string, string> = { attendance: "2026_12_06_attendance_tracking.sql", "opd-teams": "2026_12_06_opd_teams.sql", "lab-work": "2026_12_06_lab_runs.sql", "testing-lab": "2026_12_07_testing_lab_flag.sql", "lecture-tasks": "2026_12_13_lecture_tasks.sql" };
+    const files: Record<string, string> = { attendance: "2026_12_06_attendance_tracking.sql", "opd-teams": "2026_12_06_opd_teams.sql", "lab-work": "2026_12_06_lab_runs.sql", "testing-lab": "2026_12_07_testing_lab_flag.sql", "lecture-tasks": "2026_12_13_lecture_tasks.sql", "phone-abroad": "2026_12_13_mobile_number_international.sql" };
     const steps = STEPS.map((x) => (role === "admin" ? { ...x, file: files[x.id] } : x));
     return ok<A.DatabaseSteps>({ checkedAt: new Date().toISOString(), steps, waiting: steps.filter((x) => x.state === "waiting").length });
   }

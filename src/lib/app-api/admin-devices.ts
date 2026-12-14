@@ -31,15 +31,30 @@ function detail(signedIn: string | null, seen: string | null): string {
   return "Signed in";
 }
 
-/** This phone's own row id in app_devices (null before the database step, or no row). */
-async function thisPhoneRow(user: AppUser): Promise<string | null> {
-  const { data, error } = await createAdminClient().from("app_devices").select("id").eq("user_id", user.profile.id).eq("device_id", user.deviceId).eq("active", true).limit(1);
-  if (error) {
-    if (!tableMissing(error)) console.error("app_devices read failed:", error.code, error.message);
-    return null;
+type PhoneRows = { ready: true; rows: { id: string; device_id: string }[] } | { ready: false; reason: "missing" | "failed" };
+
+/**
+ * This admin's active phone rows, read once. "missing": the app_devices step
+ * is not pasted (nothing to sign out). "failed": the read itself failed, so
+ * nobody can say which row is this phone: callers must change nothing.
+ */
+async function activePhoneRows(user: AppUser): Promise<PhoneRows> {
+  try {
+    const { data, error } = await createAdminClient().from("app_devices").select("id, device_id").eq("user_id", user.profile.id).eq("active", true).limit(50);
+    if (error) {
+      if (tableMissing(error)) return { ready: false, reason: "missing" };
+      console.error("app_devices read failed:", error.code, error.message);
+      return { ready: false, reason: "failed" };
+    }
+    return { ready: true, rows: ((data ?? []) as { id: unknown; device_id: unknown }[]).map((r) => ({ id: String(r.id), device_id: String(r.device_id) })) };
+  } catch {
+    return { ready: false, reason: "failed" };
   }
-  const r = (data ?? [])[0] as { id: string } | undefined;
-  return r ? String(r.id) : null;
+}
+
+/** Which row is the phone asking (matched by its device id). */
+export function findThisPhone(rows: { id: string; device_id: string }[], deviceId: string): string | null {
+  return rows.find((r) => r.device_id === deviceId)?.id ?? null;
 }
 
 function mustManyDevices(user: AppUser) {
@@ -48,11 +63,12 @@ function mustManyDevices(user: AppUser) {
 
 export async function myDevices(user: AppUser): Promise<MyDevicesData> {
   mustManyDevices(user);
-  const [b, p, mine] = await Promise.all([
+  const [b, p, all] = await Promise.all([
     listAdminBrowsers(user.profile.id, null).catch(() => ({ ready: false, browsers: [] })),
     listActivePhones(user.profile.id, user.profile.role).catch(() => ({ ready: false, phones: [] })),
-    thisPhoneRow(user).catch(() => null),
+    activePhoneRows(user),
   ]);
+  const mine = all.ready ? findThisPhone(all.rows, user.deviceId) : null;
   const phones = p.phones.map((x) => ({ kind: "phone" as const, id: x.id, name: `${x.name} (${x.platform === "ios" ? "iPhone" : "Android"} app)`, detail: x.id === mine ? "This phone" : detail(x.signedInAt, x.lastSeenAt), current: x.id === mine }));
   phones.sort((a, z2) => Number(z2.current) - Number(a.current));
   const browsers = b.browsers.filter((x) => x.id !== "current").map((x) => ({ kind: "browser" as const, id: x.id, name: x.label, detail: detail(x.signedInAt || null, x.lastSeenAt), current: false }));
@@ -60,6 +76,7 @@ export async function myDevices(user: AppUser): Promise<MyDevicesData> {
 }
 
 const NOT_DONE = "Could not sign that device out. Try again.";
+const OTHERS_NOT_DONE = "Could not sign out other devices. Try again.";
 
 export async function signOutOne(user: AppUser, kind: "browser" | "phone", id: string): Promise<{ signedOut: true }> {
   mustManyDevices(user);
@@ -71,7 +88,12 @@ export async function signOutOne(user: AppUser, kind: "browser" | "phone", id: s
     await clearProfileTokenIfBrowser(user.profile.id, id).catch(() => undefined);
   } else {
     if (!PHONE_ID.test(id)) throw new ApiFail("bad_request", NOT_DONE);
-    if ((await thisPhoneRow(user)) === id) throw new ApiFail("bad_request", "This is the phone you are using. Use Log out instead.");
+    // Never skip the "this is your phone" check: if the list cannot be read, nothing changes.
+    const all = await activePhoneRows(user);
+    if (!all.ready) throw new ApiFail("server_error", NOT_DONE);
+    const mine = findThisPhone(all.rows, user.deviceId);
+    if (!mine) throw new ApiFail("server_error", NOT_DONE);
+    if (mine === id) throw new ApiFail("bad_request", "This is the phone you are using. Use Log out instead.");
     const ok = await signOutPhoneById(user.profile.id, id).catch(() => false);
     if (!ok) throw new ApiFail("server_error", NOT_DONE);
   }
@@ -85,10 +107,16 @@ export async function signOutOne(user: AppUser, kind: "browser" | "phone", id: s
  */
 export async function signOutOthers(user: AppUser): Promise<{ signedOut: true }> {
   mustManyDevices(user);
+  // Find this phone first. If that cannot be done, nothing is changed at all:
+  // a failed read must never sign out the phone asking.
+  const all = await activePhoneRows(user);
+  if (!all.ready && all.reason === "failed") throw new ApiFail("server_error", OTHERS_NOT_DONE);
+  const rows = all.ready ? all.rows : [];
+  const mine = findThisPhone(rows, user.deviceId);
+  if (!mine && rows.length) throw new ApiFail("server_error", OTHERS_NOT_DONE);
   const browsers = await endAllAdminBrowsers(user.profile.id).catch(() => "failed" as const);
-  if (browsers === "failed") throw new ApiFail("server_error", "Could not sign the other devices out. Try again.");
-  const [p, mine] = await Promise.all([listActivePhones(user.profile.id, user.profile.role).catch(() => ({ ready: false, phones: [] })), thisPhoneRow(user)]);
-  await Promise.all(p.phones.filter((x) => x.id !== mine).map((x) => signOutPhoneById(user.profile.id, x.id).catch(() => false)));
+  if (browsers === "failed") throw new ApiFail("server_error", OTHERS_NOT_DONE);
+  await Promise.all(rows.filter((x) => x.id !== mine).map((x) => signOutPhoneById(user.profile.id, x.id).catch(() => false)));
   await createAdminClient()
     .auth.admin.signOut(user.accessToken, "others")
     .catch(() => undefined);

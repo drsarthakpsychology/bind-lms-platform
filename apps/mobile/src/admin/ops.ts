@@ -117,10 +117,23 @@ export function stepsFrom(v: unknown): A.DatabaseSteps {
     .map((x) => {
       const s = obj(x);
       const file = str(s.file);
-      return { id: str(s.id), title: str(s.title, "Database step"), turnsOn: str(s.turnsOn), state: pick(s.state, STEP_STATES, "unknown"), ...(file ? { file } : {}) };
+      const note = str(s.note);
+      return { id: str(s.id), title: str(s.title, "Database step"), turnsOn: str(s.turnsOn), state: pick(s.state, STEP_STATES, "unknown"), canCheck: bool(s.canCheck, true), ...(note ? { note } : {}), ...(file ? { file } : {}) };
     })
     .filter((s) => s.id);
   return { checkedAt: str(r.checkedAt), steps, waiting: num(r.waiting, steps.filter((s) => s.state === "waiting").length) };
+}
+
+/** The line over the list: the website's stepsSummary (src/lib/ops/pending-steps-words.ts), word for word. */
+export function stepsSummary(steps: readonly Pick<A.DatabaseStep, "state" | "canCheck">[]): string {
+  const waiting = steps.filter((s) => s.state === "waiting").length;
+  const failed = steps.filter((s) => s.state === "unknown" && s.canCheck).length;
+  const unseen = steps.filter((s) => !s.canCheck).length;
+  const parts: string[] = [];
+  if (waiting) parts.push(`${waiting} ${waiting === 1 ? "update is" : "updates are"} waiting to be pasted. The parts they turn on stay off until then.`);
+  if (failed) parts.push(`${failed === 1 ? "One update" : "Some updates"} could not be checked just now.`);
+  if (unseen) parts.push(`${unseen === 1 ? "One update" : `${unseen} updates`} cannot be checked from here.`);
+  return parts.length ? parts.join(" ") : "Every update is in. Nothing is waiting.";
 }
 
 export const STEP_WORD: Record<A.DatabaseStep["state"], { label: string; tone: "ok" | "warn" | "quiet" }> = {

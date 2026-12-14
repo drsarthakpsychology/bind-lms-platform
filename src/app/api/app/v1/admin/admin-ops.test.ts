@@ -45,10 +45,14 @@ beforeEach(() => {
     ],
     courses: [{ id: COURSE, title: "Clinical Psychology in Practice", is_published: true }],
     lessons: [
-      { id: LESSON, course_id: COURSE, title: "Lecture 1", week: 1, order_index: 1, status: "unlocked", video_storage_path: "x" },
+      { id: LESSON, course_id: COURSE, title: "Lecture 1", week: 1, order_index: 1, status: "unlocked", video_storage_path: "x", requires_assignment: true },
       { id: LESSON2, course_id: COURSE, title: "Lecture 2", week: 1, order_index: 2, status: "live", video_storage_path: null },
     ],
-    assignments: [{ id: "a1", lesson_id: LESSON, title: "Lecture 1" }],
+    assignments: [
+      { id: "a1", lesson_id: LESSON, title: "Lecture 1" },
+      { id: "a2", lesson_id: LESSON2, title: "Old task one" },
+      { id: "a3", lesson_id: LESSON2, title: "Old task two" },
+    ],
   });
   G.db.tables.profiles.push(profileRow({ id: VIEW_ID, email: "view@x.org", name: "Vik", role: "view_admin" }));
   G.db.tables.app_devices.push({ id: "d9", user_id: VIEW_ID, device_id: DEVICE, name: "x", platform: "android", push_token: null, active: true, activated_at: null, last_seen_at: null });
@@ -124,6 +128,16 @@ describe("lessons", () => {
     expect((await editLesson(appReq(`/admin/lessons/${LESSON}`, { ...asView, method: "PATCH", body: { status: "hidden" } }), id(LESSON))).status).toBe(403);
     expect(lesson().status).toBe("unlocked");
   });
+  it("renames only the lesson's one task, and only while the lesson requires a task (the website's rule)", async () => {
+    G.db.tables.lessons.find((l) => l.id === LESSON2)!.requires_assignment = true;
+    await editLesson(appReq(`/admin/lessons/${LESSON2}`, { ...asAdmin, method: "PATCH", body: { title: "Lecture 2b" } }), id(LESSON2));
+    expect(lesson(LESSON2).title).toBe("Lecture 2b");
+    // Two task rows: neither is renamed.
+    expect(G.db.tables.assignments.filter((a) => a.lesson_id === LESSON2).map((a) => a.title)).toEqual(["Old task one", "Old task two"]);
+    G.db.tables.lessons.find((l) => l.id === LESSON)!.requires_assignment = false;
+    await editLesson(appReq(`/admin/lessons/${LESSON}`, { ...asAdmin, method: "PATCH", body: { title: "No task now" } }), id(LESSON));
+    expect(G.db.tables.assignments.find((a) => a.id === "a1")!.title).toBe("Lecture 1");
+  });
   it("refuses an unknown status, an empty body and a missing lesson", async () => {
     expect((await editLesson(appReq(`/admin/lessons/${LESSON}`, { ...asAdmin, method: "PATCH", body: { status: "open" } }), id(LESSON))).status).toBe(400);
     expect((await editLesson(appReq(`/admin/lessons/${LESSON}`, { ...asAdmin, method: "PATCH", body: {} }), id(LESSON))).status).toBe(400);
@@ -162,6 +176,72 @@ describe("devices (own account)", () => {
     expect((G.db.tables.admin_settings[0]!.value as { sessions: unknown[] }).sessions).toEqual([]);
     expect(G.db.tables.profiles.find((p) => p.id === ADMIN_ID)!.active_session_token).toBeNull();
     expect(G.limits).toContain(`app:devices:${ADMIN_ID}`);
+  });
+  /** The phone list read fails (not a missing table): nothing may change. */
+  function failPhoneReads() {
+    const orig = G.db.from.bind(G.db);
+    const failing = () => {
+      const q = { select: () => q, eq: () => q, limit: () => q, order: () => q, update: () => q, then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: null, error: { code: "57014", message: "timeout" } }).then(ok) };
+      return q;
+    };
+    G.db.from = ((t: string) => (t === "app_devices" ? failing() : orig(t))) as typeof G.db.from;
+  }
+  // What a sign-out changes: which phones are active, the saved browser list, the one-browser sign-in. (The sign-in check itself may note "last seen".)
+  const snapshot = () => JSON.stringify([G.db.tables.app_devices.map((d) => [d.id, d.active, d.push_token]), G.db.tables.admin_settings.map((r) => r.value), G.db.tables.profiles.find((p) => p.id === ADMIN_ID)!.active_session_token]);
+
+  it("sign out others: if this phone cannot be found because the read failed, nothing changes", async () => {
+    const before = snapshot();
+    failPhoneReads();
+    const r = await read(await signOutOthers(appReq("/admin/devices/mine/sign-out-others", { ...asAdmin, body: {} }), noParams));
+    expect(r.status).toBe(500);
+    expect(r.error?.message).toBe("Could not sign out other devices. Try again.");
+    expect(snapshot()).toBe(before);
+  });
+  it("sign out others: if this phone is not on the list while others are, nothing changes", async () => {
+    // The sign-in check still knows this phone; only the list the route reads lacks it.
+    const before = snapshot();
+    const orig = G.db.from.bind(G.db);
+    G.db.from = ((t: string) => {
+      const q = orig(t) as unknown as { select: (c?: string, o?: unknown) => unknown };
+      if (t !== "app_devices") return q;
+      const sel = q.select.bind(q);
+      q.select = (c?: string, o?: unknown) => {
+        const r = sel(c, o) as { then: (ok: (v: { data: { id: string }[] | null }) => unknown, bad?: unknown) => unknown };
+        if (c === "id, device_id") {
+          const th = r.then.bind(r);
+          r.then = (ok, bad) => th((v) => ok({ ...v, data: (v.data ?? []).filter((x) => x.id !== "d2") }), bad);
+        }
+        return r;
+      };
+      return q;
+    }) as typeof G.db.from;
+    const r = await read(await signOutOthers(appReq("/admin/devices/mine/sign-out-others", { ...asAdmin, body: {} }), noParams));
+    expect(r.status).toBe(500);
+    expect(r.error?.message).toBe("Could not sign out other devices. Try again.");
+    expect(snapshot()).toBe(before);
+    expect(G.db.tables.app_devices.find((d) => d.id === "d3")!.active).toBe(true);
+  });
+  it("sign out one: a failed read never skips the this-is-your-phone check", async () => {
+    const before = snapshot();
+    failPhoneReads();
+    for (const target of ["d2", "d3"]) {
+      const r = await read(await signOutOne(appReq("/admin/devices/mine/sign-out", { ...asAdmin, body: { kind: "phone", id: target } }), noParams));
+      expect(r.status).toBe(500);
+    }
+    expect(snapshot()).toBe(before);
+  });
+  it("works in test mode (a lost device can always be signed out); other admin writes are still refused there", async () => {
+    const orig = G.db.from.bind(G.db);
+    const link = { admin_id: ADMIN_ID, test_user_id: "88888888-8888-4888-8888-888888888888", test_cohort_id: TEST_COHORT, mirror_cohort_id: null, active: true };
+    G.db.from = ((t: string) => {
+      if (t !== "test_mode") return orig(t);
+      const q = { select: () => q, or: () => q, eq: () => q, limit: () => q, maybeSingle: () => q, then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: link, error: null }).then(ok) };
+      return q;
+    }) as typeof G.db.from;
+    expect((await createCohort(appReq("/admin/cohorts/create", { ...asAdmin, body: { name: "In test mode" } }), noParams)).status).toBe(403);
+    expect((await signOutOne(appReq("/admin/devices/mine/sign-out", { ...asAdmin, body: { kind: "phone", id: "d3" } }), noParams)).status).toBe(200);
+    expect((await signOutOthers(appReq("/admin/devices/mine/sign-out-others", { ...asAdmin, body: {} }), noParams)).status).toBe(200);
+    expect(G.db.tables.app_devices.find((d) => d.id === "d2")!.active).toBe(true);
   });
   it("a view admin manages their own devices only", async () => {
     const r = await read(await signOutOthers(appReq("/admin/devices/mine/sign-out-others", { ...asView, body: {} }), noParams));

@@ -13,14 +13,8 @@ import type { NewSupportKey, SupportKeyView } from "../extra";
 import { ago, day } from "../format";
 import { announce, Block, ConfirmSheet, Loaded, Meter, Notice, Quiet, SmallButton, Status, SwipeRow } from "../kit";
 import { useAdminRole, VIEW_ONLY_LINE } from "../role";
-import { STEP_WORD, useDatabaseSteps } from "../ops";
-
-/** The panel's one line on top. Pure, so it is tested. */
-export function stepsSummary(waiting: number, unknown: number): string {
-  if (waiting) return `${waiting} ${waiting === 1 ? "update is" : "updates are"} waiting to be pasted. The parts they turn on stay off until then.`;
-  if (unknown) return "Some updates could not be checked just now. Pull down to try again.";
-  return "Every update is in. Nothing is waiting.";
-}
+import { ApiFailure } from "@/api/errors";
+import { STEP_WORD, stepsSummary, useDatabaseSteps } from "../ops";
 
 /**
  * Database updates: which pending steps are not pasted yet, read only,
@@ -28,16 +22,18 @@ export function stepsSummary(waiting: number, unknown: number): string {
  */
 function DatabaseSteps() {
   const q = useDatabaseSteps();
+  // An older server without the route: nothing to show, not an error.
+  if (!q.data && q.error instanceof ApiFailure && q.error.code === "not_found") return null;
   if (!q.data) return q.isError ? <Block title="Database updates"><Quiet>Could not check the database updates. Pull down to try again.</Quiet></Block> : null;
   const d = q.data;
   return (
     <Block title="Database updates" count={d.waiting || undefined} testID="db-steps">
       <T v="small" tone="muted">
-        {stepsSummary(d.waiting, d.steps.filter((x) => x.state === "unknown").length)}
+        {stepsSummary(d.steps)}
       </T>
       <RowList>
         {d.steps.map((x) => (
-          <Row key={x.id} testID={`db-step-${x.id}`} title={x.title} meta={[x.turnsOn, x.file ? `File: ${x.file}` : null].filter(Boolean).join(" ")} trailing={<Status tone={STEP_WORD[x.state].tone}>{STEP_WORD[x.state].label}</Status>} />
+          <Row key={x.id} testID={`db-step-${x.id}`} title={x.title} meta={[x.turnsOn, x.note ?? null, x.file ? `File: ${x.file}` : null].filter(Boolean).join(" ")} trailing={<Status tone={STEP_WORD[x.state].tone}>{STEP_WORD[x.state].label}</Status>} />
         ))}
       </RowList>
     </Block>

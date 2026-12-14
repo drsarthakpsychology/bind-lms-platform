@@ -20,16 +20,24 @@ export type PendingStepView = {
   /** What pasting it turns on, in plain words. */
   turnsOn: string;
   state: StepState;
+  /** False: nothing safe to read shows whether it is in, so it always says "Could not check". */
+  canCheck: boolean;
+  /** A plain line for the owner, when the state needs one. */
+  note?: string;
   /** The file in supabase/migrations_pending, for a Super Admin only. */
   file?: string;
 };
 
 export type PendingSteps = { checkedAt: string; steps: PendingStepView[]; waiting: number };
 
+
 /** One thing a step adds: a table with columns, or one row of a table. */
 type Probe = { table: string; columns: string } | { table: string; columns: string; eq: [string, string]; needRow: true };
 
+/** A step with no probes changes only rules or functions: it cannot be seen with a plain read. */
 type Step = { id: string; title: string; turnsOn: string; file: string; probes: Probe[] };
+
+export const CANNOT_CHECK = "This one cannot be checked from here. Paste the file if it is not done yet.";
 
 export const STEPS: readonly Step[] = [
   {
@@ -72,7 +80,32 @@ export const STEPS: readonly Step[] = [
     title: "Lecture tasks",
     turnsOn: "Link, quiz and written tasks under a lecture, with redo and resubmit.",
     file: "2026_12_13_lecture_tasks.sql",
-    probes: [{ table: "assignment_quizzes", columns: "id" }],
+    // assignment_quizzes is keyed by assignment_id (it has no id column); is_required is one of the columns the step adds to assignments.
+    probes: [
+      { table: "assignment_quizzes", columns: "assignment_id" },
+      { table: "assignments", columns: "is_required" },
+    ],
+  },
+  {
+    id: "skip-dates",
+    title: "Removed sessions stay removed",
+    turnsOn: "A session you remove never comes back when sessions are made again, and a session with attendance marks cannot be deleted.",
+    file: "2026_12_13_clinic_skip_dates.sql",
+    probes: [{ table: "clinic_timetable_slots", columns: "skip_dates" }],
+  },
+  {
+    id: "phone-abroad",
+    title: "Phone numbers from abroad",
+    turnsOn: "Students outside India can save their WhatsApp number with the country code.",
+    file: "2026_12_13_mobile_number_international.sql",
+    probes: [],
+  },
+  {
+    id: "roll-number-delete",
+    title: "Roll number goes with a deleted account",
+    turnsOn: "When an account is deleted, its roll number is cleared as the delete page promises.",
+    file: "2026_12_13_roll_number_on_delete.sql",
+    probes: [],
   },
 ];
 
@@ -115,8 +148,10 @@ export function combine(states: StepState[]): StepState {
 export async function loadPendingSteps(db: ProbeDb, opts: { superAdmin: boolean; now?: number }): Promise<PendingSteps> {
   const steps = await Promise.all(
     STEPS.map(async (s): Promise<PendingStepView> => {
-      const state = combine(await Promise.all(s.probes.map((p) => probeState(db, p))));
-      return { id: s.id, title: s.title, turnsOn: s.turnsOn, state, ...(opts.superAdmin ? { file: s.file } : {}) };
+      const canCheck = s.probes.length > 0;
+      const state = canCheck ? combine(await Promise.all(s.probes.map((p) => probeState(db, p)))) : "unknown";
+      const note = !canCheck ? CANNOT_CHECK : state === "unknown" ? "The check did not answer just now. Try again in a minute." : undefined;
+      return { id: s.id, title: s.title, turnsOn: s.turnsOn, state, canCheck, ...(note ? { note } : {}), ...(opts.superAdmin ? { file: s.file } : {}) };
     }),
   );
   return { checkedAt: new Date(opts.now ?? Date.now()).toISOString(), steps, waiting: steps.filter((s) => s.state === "waiting").length };

@@ -153,10 +153,28 @@ export async function lessonsList(db: Db, canWrite: boolean): Promise<AdminLesso
   };
 }
 
+/**
+ * The website's updateLesson gives the lesson's one task the lesson's title,
+ * and only while the lesson requires a task (it reads that task with
+ * maybeSingle and updates it by its id). The same here: exactly one task row,
+ * by its id. With none, or more than one, nothing is renamed. Best effort.
+ */
+export async function renameLessonTask(db: Db, lessonId: string, title: string): Promise<boolean> {
+  try {
+    const { data, error } = await db.from("assignments").select("id").eq("lesson_id", lessonId).limit(2);
+    const rows = (data ?? []) as { id: string }[];
+    if (error || rows.length !== 1) return false;
+    const { error: upErr } = await db.from("assignments").update({ title }).eq("id", rows[0]!.id);
+    return !upErr;
+  } catch {
+    return false;
+  }
+}
+
 export async function editLesson(db: Db, id: string, b: z.infer<typeof lessonEditSchema>): Promise<{ id: string; status?: LessonStatus; title?: string }> {
-  const { data: cur, error: readErr } = await db.from("lessons").select("id, course_id").eq("id", id).maybeSingle();
+  const { data: cur, error: readErr } = await db.from("lessons").select("id, course_id, requires_assignment").eq("id", id).maybeSingle();
   if (readErr) throw new ApiFail("server_error");
-  const row = cur as { id: string; course_id: string } | null;
+  const row = cur as { id: string; course_id: string; requires_assignment?: boolean | null } | null;
   if (!row) throw new ApiFail("not_found", "That lesson is not there any more.");
   const patch: Record<string, unknown> = {};
   if (b.status !== undefined) patch.status = b.status;
@@ -168,8 +186,7 @@ export async function editLesson(db: Db, id: string, b: z.infer<typeof lessonEdi
     throw new ApiFail("server_error", "Could not update the lesson. Try again.");
   }
   if (!((data ?? []) as unknown[]).length) throw new ApiFail("not_found", "That lesson is not there any more.");
-  // The lesson's task keeps the lesson's title (the website's updateLesson). Best effort.
-  if (b.title !== undefined) await db.from("assignments").update({ title: b.title.trim() }).eq("lesson_id", id).then(() => undefined, () => undefined);
+  if (b.title !== undefined && row.requires_assignment === true) await renameLessonTask(db, id, b.title.trim());
   revalidatePath(`/admin/courses/${row.course_id}`);
   revalidatePath(`/courses/${row.course_id}`);
   return { id, ...(b.status !== undefined ? { status: b.status } : {}), ...(b.title !== undefined ? { title: b.title.trim() } : {}) };

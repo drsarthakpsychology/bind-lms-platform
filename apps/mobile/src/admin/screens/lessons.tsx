@@ -13,10 +13,15 @@ import { LESSON_ORDER, LESSON_STATUS, lessonTitleProblem, opsCalls, useLessons }
 import { useAdminRole } from "../role";
 import { EmptyState, Group, Locked, Panel, Screen } from "../ui";
 
-/** The confirm sheet's words for a status change. Pure, so it is tested. */
-export function statusChangeWords(title: string, to: LessonStatus): { title: string; body: string; confirm: string; danger: boolean } {
+/**
+ * The confirm sheet's words for a status change, from where it starts. Only a
+ * change that takes something away from students is shown as a warning.
+ * Pure, so it is tested.
+ */
+export function statusChangeWords(title: string, from: LessonStatus, to: LessonStatus): { title: string; body: string; confirm: string; danger: boolean } {
   if (to === "unlocked") return { title: `Unlock ${title}?`, body: "Students can see it and play it now.", confirm: "Unlock", danger: false };
-  if (to === "live") return { title: `Lock ${title}?`, body: "Students see it with a lock and cannot play it. Their progress is kept.", confirm: "Lock it", danger: true };
+  if (to === "live" && from === "hidden") return { title: `Show ${title} as coming soon?`, body: "Students see it in the course with a lock. They cannot play it until you unlock it.", confirm: "Show it locked", danger: false };
+  if (to === "live") return { title: `Lock ${title}?`, body: "Students still see it, but it will not play. Their progress is kept.", confirm: "Lock it", danger: true };
   return { title: `Hide ${title}?`, body: "It disappears from every student's course at once. Their progress is kept. You can show it again any time.", confirm: "Hide it", danger: true };
 }
 
@@ -37,7 +42,7 @@ function LessonSheet({ lesson, statusReady, onClose }: { lesson: AdminLessonRow 
     setAsk(null);
   }
   if (!lesson) return <Sheet open={false} onClose={onClose} />;
-  const words = ask ? statusChangeWords(lesson.title, ask) : null;
+  const words = ask ? statusChangeWords(lesson.title, lesson.status, ask) : null;
   const setStatus = async () => {
     const to = ask;
     if (!to) return;
@@ -96,7 +101,7 @@ export function AdminLessonsScreen() {
   const open = all.flatMap((x) => x.lessons).find((l) => l.id === openId) ?? null;
   return (
     <Screen title="Lessons" lead="What students see in each course" testID="admin-lessons" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
-      <Loaded q={q} what="lessons" skeleton={<RowsSkeleton rows={6} />}>
+      <Loaded q={q} soon what="lessons" skeleton={<RowsSkeleton rows={6} />}>
         {(d) => {
           const shown = d.courses.filter((x) => !course || x.id === course);
           return (

@@ -714,5 +714,6 @@ export type MyDevicesData = { lines: MyDeviceLine[]; browsersReady: boolean; pho
 export type SignOutDeviceBody = { kind: "browser" | "phone"; id: string };
 
 /** GET /admin/database-steps. `file` comes for a Super Admin only. */
-export type DatabaseStep = { id: string; title: string; turnsOn: string; state: "applied" | "waiting" | "unknown"; file?: string };
+/** canCheck=false: nothing safe to read shows it (always "unknown"); `note` is a plain line for the owner. */
+export type DatabaseStep = { id: string; title: string; turnsOn: string; state: "applied" | "waiting" | "unknown"; canCheck: boolean; note?: string; file?: string };
 export type DatabaseSteps = { checkedAt: string; steps: DatabaseStep[]; waiting: number };
