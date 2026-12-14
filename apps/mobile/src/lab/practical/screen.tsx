@@ -5,9 +5,8 @@ import { Alert, ScrollView, View } from "react-native";
 
 import { ApiFailure } from "@/api/errors";
 
-import { Button, Label, RowsSkeleton, Stone, T } from "@/ds";
+import { Button, Label, Loaded, SkeletonCard, SkeletonGroup, SkeletonRow, SkeletonTitle, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { QuietError } from "@/library/kit";
 import { Press, Swap } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { recordCheck } from "../progress";
@@ -147,7 +146,19 @@ export function PracticalScreen({ exp }: { exp: LabExperiment }) {
   if (!view)
     return (
       <Page testID="lab-practical" home="/lab" title={exp.title} area="practise">
-        {q.isError ? <QuietError what="this practical" error={q.error} onRetry={() => void q.refetch()} testID="lab-practical-error" /> : <RowsSkeleton />}
+        <Loaded
+          q={q}
+          what="this practical"
+          skeleton={
+            <SkeletonGroup>
+              <SkeletonTitle sub />
+              <SkeletonCard h={140} />
+              {[0, 1, 2, 3, 4, 5].map((i) => <SkeletonRow key={i} i={i} icon />)}
+            </SkeletonGroup>
+          }
+        >
+          {() => null}
+        </Loaded>
       </Page>
     );
   const spec = view.spec;

@@ -4,8 +4,7 @@ import { ArrowRight, BookOpenText, Check, FlaskConical } from "lucide-react-nati
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Chips, Label, QuietEmpty, RowsSkeleton, Stone, T } from "@/ds";
-import { QuietError } from "@/library/kit";
+import { Button, Chips, Label, Loaded, QuietEmpty, SkeletonCard, SkeletonChips, SkeletonGroup, Stone, T } from "@/ds";
 import { Enter, ProgressFill, StaggerList } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { useLabHome } from "./data";
@@ -54,12 +53,26 @@ export function LabHomeScreen() {
   return <LabHome experiments={q.data.experiments} done={done} />;
 }
 
-/** The first load: a skeleton, then the error with a retry. */
+/** The first load, through the shared gate: the page's shape (next card, chips, experiment cards), "Still trying", offline, or the error. */
 function LabLoading({ q, testID }: { q: ReturnType<typeof useLabHome>; testID: string }) {
   return (
     <Page testID={testID} home="/practise" title="Psychology Lab" area="practise">
-      {q.isError ? <QuietError what="the Lab" error={q.error} onRetry={() => void q.refetch()} testID="lab-error" /> : <RowsSkeleton />}
+      <Loaded q={q} what="the Lab" skeleton={<LabSkeleton />}>
+        {() => null}
+      </Loaded>
     </Page>
+  );
+}
+
+export function LabSkeleton() {
+  return (
+    <SkeletonGroup testID="lab-skeleton">
+      <SkeletonCard h={112} />
+      <SkeletonChips n={4} />
+      <SkeletonCard h={88} />
+      <SkeletonCard h={88} />
+      <SkeletonCard h={88} />
+    </SkeletonGroup>
   );
 }
 
