@@ -44,6 +44,8 @@ export function AssignmentToggle({
         if (result.error) {
           setShown(!next);
           setError(result.error);
+          // Some errors come after the change was saved (the due time failed): show the real state.
+          router.refresh();
         } else router.refresh();
       } catch {
         setShown(!next);
