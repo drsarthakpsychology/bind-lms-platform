@@ -10,6 +10,7 @@ import { go, pushOnce } from "@/api/prefetch";
 import { useHome, useMe, type HomeData } from "@/api/queries";
 import { useClinicToday } from "@/clinic/api";
 import { opdLine, sessionMeta, sessionTitle } from "@/clinic/logic";
+import { nextOpdCard, prefCard } from "@/clinic/rounds";
 import type { QuestCard } from "@/api/contract";
 import { FieldCard, IconDot, Jyo, Label, LoadError, Pebbles, QuietEmpty, Row, RowList, Screen, Sheet, Skeleton, StillTrying, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
@@ -273,6 +274,9 @@ function NowCard() {
   const next = d.sessions.find((s) => s.status !== "cancelled" && s.mine?.state === "upcoming");
   if (next) return <FieldCard testID="home-now" title={`Next: ${sessionTitle(next)}`} meta={sessionMeta(next)} onPress={() => go("/clinic/schedule")} />;
   if (d.opd) return <FieldCard testID="home-now" title={opdLine(d.opd)} meta={d.opd.place ?? undefined} onPress={() => go("/clinic/schedule")} />;
+  // OPD preference rounds (only when the server sends them): the next OPD day with the team, or the preference card.
+  const round = nextOpdCard(d.nextOpd) ?? prefCard(d.prefDue);
+  if (round) return <FieldCard testID="home-opd-round" title={round.title} meta={round.meta} onPress={() => go("/clinic/opd")} />;
   return null;
 }
 

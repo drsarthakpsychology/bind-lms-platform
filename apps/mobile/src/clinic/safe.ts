@@ -91,7 +91,20 @@ const sortT = <T extends { date: string; start: string }>(rows: T[]) => [...rows
 
 /* ------------------------------------------------------------ student */
 
-export function today(v: unknown): C.ClinicToday {
+/** OPD rounds (optional fields; absent on older servers): the preference card, and the next OPD day with the team. */
+export type TodayRound = { prefDue?: { closesAt: string; filled: boolean } | null; nextOpd?: { date: string; batch: C.Batch; start: string | null; end: string | null; teamName: string | null } | null };
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+function todayRound(r: Record<string, unknown>): TodayRound {
+  const p = r.prefDue && typeof r.prefDue === "object" ? obj(r.prefDue) : null;
+  const n = r.nextOpd && typeof r.nextOpd === "object" ? obj(r.nextOpd) : null;
+  // Only when the server sent them, so an older server's answer reads exactly as before.
+  return {
+    ...("prefDue" in r ? { prefDue: p && str(p.closesAt) ? { closesAt: str(p.closesAt), filled: bool(p.filled) } : null } : {}),
+    ...("nextOpd" in r ? { nextOpd: n && DAY.test(str(n.date)) ? { date: str(n.date), batch: oneOf(n.batch, BATCHES, "morning"), start: strOr(n.start), end: strOr(n.end), teamName: strOr(n.teamName) } : null } : {}),
+  };
+}
+
+export function today(v: unknown): C.ClinicToday & TodayRound {
   const r = obj(v);
   const raw = arr(r.sessions);
   const sessions = sortT(raw.filter(mineOnly).map(session));
@@ -104,6 +117,7 @@ export function today(v: unknown): C.ClinicToday {
     opd: o ? { batch: oneOf(o.batch, BATCHES, "morning"), start: str(o.start, opdSession?.start ?? ""), end: str(o.end, opdSession?.end ?? ""), place: opdSession?.place ?? null, sessionId: strOr(o.sessionId) } : null,
     logsDue: num(r.logsDue),
     leavesLeft: numOr(r.leavesLeft),
+    ...todayRound(r),
   };
 }
 
@@ -194,14 +208,17 @@ export function leavePage(v: unknown, weeks: unknown[]): C.LeavePage {
 
 const VISIT: Record<string, C.OpdVisitStatus> = { upcoming: "upcoming", today: "today", due: "to_log", done: "logged", absent: "absent", missed: "absent", on_leave: "leave" };
 
-export function visit(v: unknown): C.OpdVisit {
+/** OPD rounds (optional; absent on older servers): the team of that day, and whether it is a day with another team. */
+export type OpdVisitRound = C.OpdVisit & { teamName?: string | null; guest?: boolean };
+
+export function visit(v: unknown): OpdVisitRound {
   const r = obj(v);
   const log = r.log && typeof r.log === "object" ? obj(r.log) : null;
   const batch = oneOf(r.batch, BATCHES, "morning");
-  return { id: str(r.assignmentId) || str(r.id), date: str(r.date), batch, start: str(r.start), end: str(r.end), status: VISIT[str(r.state)] ?? "upcoming", cases: log && !log.absent ? num(log.cases) : null, note: log ? strOr(log.note) : null };
+  return { id: str(r.assignmentId) || str(r.id), date: str(r.date), batch, start: str(r.start), end: str(r.end), status: VISIT[str(r.state)] ?? "upcoming", cases: log && !log.absent ? num(log.cases) : null, note: log ? strOr(log.note) : null, ...(r.teamName !== undefined ? { teamName: strOr(r.teamName) } : {}), ...(r.guest !== undefined ? { guest: bool(r.guest) } : {}) };
 }
 
-export function opdPage(v: unknown): C.OpdPage {
+export function opdPage(v: unknown): C.OpdPage & { visits: OpdVisitRound[] } {
   const r = obj(v);
   const q = obj(r.quota);
   const extras = arr(q.extras).reduce<number>((n, x) => n + num(obj(x).count), 0);

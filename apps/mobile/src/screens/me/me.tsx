@@ -11,6 +11,7 @@ import { FieldCard, Label, pebbleShape, ProgressLine, Row, Screen, Skeleton, Sto
 import { Enter, Press, ProgressRing, RollingNumber } from "@/motion";
 import { TabTop } from "@/nav/top";
 import { space, useTheme } from "@/theme";
+import { MyOpdTeamRow } from "@/clinic/screens/schedule-part";
 import { Avatar, Group, Tile } from "./parts";
 
 /**
@@ -203,6 +204,7 @@ export function MeScreen() {
         <Enter i={1} style={{ gap: space[3] }}>
           <Label>Clinic</Label>
           <ClinicPebbles />
+          <MyOpdTeamRow />
         </Enter>
       ) : null}
       <Enter i={2} style={{ gap: space[3] }}>

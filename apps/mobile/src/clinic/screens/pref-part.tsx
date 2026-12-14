@@ -1,0 +1,240 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { Moon, Sun, SunMoon } from "lucide-react-native";
+import * as React from "react";
+import { View } from "react-native";
+
+import type * as W from "@/api/contract";
+import { ApiFailure, messageOf } from "@/api/errors";
+import { Button, pebbleShape, Stone, T, toast, useDoneFlash } from "@/ds";
+import { haptic } from "@/lib/haptics";
+import { Press, Swap } from "@/motion";
+import { space, useTheme } from "@/theme";
+import { clinicKeys } from "../api";
+import { DateGrid } from "../date-grid";
+import { closeLine, PREF_WORDS, prefSummary, roundCalls, roundKeys, timePrefLabel } from "../rounds";
+import { WEEKDAY_LONG, WEEKDAY_SHORT } from "../teams";
+
+/**
+ * "My OPD preference" at the top of the OPD screen while a round is open or
+ * closed (before the schedule is published). Open and not filled: the form.
+ * Filled: one summary line with Change. Closed: the summary, read only, or
+ * the line for a student who did not answer. Nothing shows without a round.
+ */
+
+type Draft = { timePref: W.ClinicTimePref | null; weekdays: number[]; unavailable: string[] };
+const draftOf = (p: W.ClinicMyRound["pref"]): Draft => (p ? { timePref: p.timePref, weekdays: [...p.weekdays], unavailable: [...p.unavailable] } : { timePref: null, weekdays: [], unavailable: [] });
+
+const TIME_ICON: Record<W.ClinicTimePref, typeof Sun> = { morning: Sun, evening: Moon, either: SunMoon };
+
+/** Three soft pebbles: morning, evening, either is fine. */
+function TimeChoice({ value, onChange, times }: { value: W.ClinicTimePref | null; onChange: (v: W.ClinicTimePref) => void; times: W.ClinicBatchTimes }) {
+  const c = useTheme();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={PREF_WORDS.time} style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+      {(["morning", "evening", "either"] as const).map((p, i) => {
+        const on = value === p;
+        const Icon = TIME_ICON[p];
+        const [name, when] = p === "either" ? ["Either is fine", "Morning or evening"] : timePrefLabel(p, times).split(", ");
+        return (
+          <Press
+            key={p}
+            testID={`pref-time-${p}`}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: on, checked: on }}
+            accessibilityLabel={timePrefLabel(p, times)}
+            feel="select"
+            scale={0.95}
+            squish
+            onPress={() => onChange(p)}
+            style={{ flexGrow: 1, flexBasis: 92 }}
+            innerStyle={[{ minHeight: 96, padding: space[3], gap: 2, justifyContent: "flex-end", backgroundColor: on ? c.ink : c.card, borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine }, pebbleShape(i)]}
+          >
+            <Icon size={20} color={on ? c.bg : c.ink} strokeWidth={1.9} />
+            <T v="bodyStrong" style={{ color: on ? c.bg : c.ink }}>
+              {name ?? ""}
+            </T>
+            <T v="caption" style={{ color: on ? c.bg : c.muted }}>
+              {when ?? ""}
+            </T>
+          </Press>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Weekday ticks, only the days OPD runs on. */
+function DayTicks({ days, value, onChange }: { days: number[]; value: number[]; onChange: (v: number[]) => void }) {
+  const c = useTheme();
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+      {days.map((d) => {
+        const on = value.includes(d);
+        return (
+          <Press
+            key={d}
+            testID={`pref-day-${d}`}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: on }}
+            accessibilityLabel={WEEKDAY_LONG[d]}
+            feel="select"
+            scale={0.94}
+            onPress={() => onChange(on ? value.filter((x) => x !== d) : [...value, d].sort((a, b) => a - b))}
+            innerStyle={{ minHeight: 44, minWidth: 56, paddingHorizontal: space[3], borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }}
+          >
+            <T v="small" style={{ color: on ? c.bg : c.ink }}>
+              {WEEKDAY_SHORT[d]}
+            </T>
+          </Press>
+        );
+      })}
+    </View>
+  );
+}
+
+function Sub({ title, help, children }: { title: string; help?: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: space[2] }}>
+      <T v="bodyStrong">{title}</T>
+      {help ? (
+        <T v="small" tone="muted">
+          {help}
+        </T>
+      ) : null}
+      {children}
+    </View>
+  );
+}
+
+export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
+  const r = data?.ready ? data.round : null;
+  const qc = useQueryClient();
+  const [editing, setEditing] = React.useState(false);
+  const [draft, setDraft] = React.useState<Draft>(() => draftOf(data?.pref ?? null));
+  const [line, setLine] = React.useState<{ text: string; alert: boolean } | null>(null);
+  const [atLimit, setAtLimit] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [closedNow, setClosedNow] = React.useState(false);
+  const [saved, flashSaved] = useDoneFlash();
+  if (!data || !r || r.status === "published") return null;
+  const pref = data.pref;
+  const canEdit = data.canEdit && r.status === "open" && !closedNow;
+  const showForm = canEdit && (!pref || editing);
+  const min = r.minWeekdays;
+
+  const start = () => {
+    setDraft(draftOf(pref));
+    setLine(null);
+    setAtLimit(false);
+    setEditing(true);
+  };
+  const save = async () => {
+    if (busy) return;
+    if (!draft.timePref) return setLine({ text: "Pick morning, evening or either.", alert: true });
+    if (draft.weekdays.length < min) return setLine({ text: PREF_WORDS.tooFew(min), alert: true });
+    setBusy(true);
+    setLine(null);
+    try {
+      const next = await roundCalls.savePref({ roundId: r.id, timePref: draft.timePref, weekdays: draft.weekdays, unavailable: draft.unavailable });
+      qc.setQueryData(roundKeys.mine, next);
+      void qc.invalidateQueries({ queryKey: clinicKeys.all });
+      haptic.success();
+      flashSaved();
+      toast.show(PREF_WORDS.saved(r.closesAt));
+      setEditing(false);
+    } catch (e) {
+      haptic.warn();
+      if (e instanceof ApiFailure && e.code === "conflict") {
+        setClosedNow(true);
+        setEditing(false);
+        void qc.invalidateQueries({ queryKey: roundKeys.mine });
+        setLine({ text: PREF_WORDS.closedWhileEditing, alert: false });
+      } else setLine({ text: messageOf(e), alert: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const view = showForm ? "form" : pref ? (canEdit ? "summary" : "closed") : "empty";
+  return (
+    <Stone pad={space[5]} testID="pref-part">
+      <View style={{ gap: space[3] }}>
+        <T v="h3" accessibilityRole="header">
+          {PREF_WORDS.heading}
+        </T>
+        <Swap k={view} style={{ gap: space[4] }}>
+          {view === "form" ? (
+            <View style={{ gap: space[5] }} testID="pref-form">
+              <T v="small" tone="muted">
+                {PREF_WORDS.intro}
+              </T>
+              <Sub title={PREF_WORDS.time}>
+                <TimeChoice value={draft.timePref} times={r.times} onChange={(timePref) => setDraft((d) => ({ ...d, timePref }))} />
+              </Sub>
+              {r.weekdays.length ? (
+                <Sub title={PREF_WORDS.days} help={PREF_WORDS.daysHelp}>
+                  <DayTicks days={r.weekdays} value={draft.weekdays} onChange={(weekdays) => setDraft((d) => ({ ...d, weekdays }))} />
+                </Sub>
+              ) : null}
+              {r.openDates.length ? (
+                <Sub title={PREF_WORDS.away} help={PREF_WORDS.awayHelp}>
+                  <DateGrid
+                    from={r.startDate}
+                    to={r.endDate}
+                    open={r.openDates}
+                    picked={draft.unavailable}
+                    limit={r.maxUnavailable}
+                    onLimit={() => {
+                      haptic.warn();
+                      setAtLimit(true);
+                    }}
+                    onChange={(unavailable) => {
+                      setAtLimit(false);
+                      setDraft((d) => ({ ...d, unavailable }));
+                    }}
+                    testID="pref-away"
+                  />
+                  {atLimit ? (
+                    <T v="small" tone="alert" accessibilityRole="alert" testID="pref-limit">
+                      {PREF_WORDS.atLimit}
+                    </T>
+                  ) : null}
+                </Sub>
+              ) : null}
+              {line ? (
+                <T v="small" tone={line.alert ? "alert" : "muted"} accessibilityRole="alert" testID="pref-line">
+                  {line.text}
+                </T>
+              ) : null}
+              <Button label={busy ? PREF_WORDS.saving : PREF_WORDS.save} busy={busy} done={saved} doneLabel="Saved" needsServer onPress={() => void save()} testID="pref-save" />
+              {pref ? <Button kind="text" label="Keep my last answer" disabled={busy} onPress={() => setEditing(false)} testID="pref-cancel" /> : null}
+            </View>
+          ) : view === "summary" && pref ? (
+            <View style={{ gap: space[2] }} testID="pref-summary">
+              <T v="body" testID="pref-summary-line">
+                {prefSummary(pref)}
+              </T>
+              <T v="small" tone="muted">
+                {`You can change it until ${closeLine(r.closesAt)}.`}
+              </T>
+              <Button kind="quiet" full={false} label="Change" onPress={start} testID="pref-change" />
+            </View>
+          ) : view === "closed" && pref ? (
+            <View style={{ gap: space[2] }} testID="pref-closed">
+              <T v="body" testID="pref-summary-line">
+                {prefSummary(pref)}
+              </T>
+              <T v="small" tone="muted">
+                {closedNow && line ? line.text : PREF_WORDS.closedFilled}
+              </T>
+            </View>
+          ) : (
+            <T v="body" testID="pref-empty">
+              {PREF_WORDS.closedEmpty}
+            </T>
+          )}
+        </Swap>
+      </View>
+    </Stone>
+  );
+}

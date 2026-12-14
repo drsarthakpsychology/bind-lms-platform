@@ -49,7 +49,7 @@ export function readRequest(v: unknown): W.ClinicDayRequest | null {
   };
 }
 
-export function readMyTeam(v: unknown): W.ClinicMyTeam {
+export function readMyTeam(v: unknown): W.ClinicMyTeam & W.ClinicMyTeamRoundFields {
   const d = obj(v);
   const t = d.team ? obj(d.team) : null;
   const lead = t?.lead ? obj(t.lead) : null;
@@ -70,6 +70,8 @@ export function readMyTeam(v: unknown): W.ClinicMyTeam {
       : null,
     request: readRequest(d.request),
     canRequest: bool(d.canRequest),
+    // OPD rounds (absent on older servers): "round" when the schedule is made from preferences.
+    ...(d.mode === "round" || d.mode === "rotation" ? { mode: d.mode } : {}),
   };
 }
 
@@ -79,7 +81,7 @@ const readSync = (v: unknown): W.ClinicScheduleSync | null => {
   return { added: num(s.added), removed: num(s.removed), moved: num(s.moved), notified: num(s.notified), newTeams: arr<string>(s.newTeams).map((x) => str(x)) };
 };
 
-export function readTeams(v: unknown): W.ClinicTeamsView {
+export function readTeams(v: unknown): W.ClinicTeamsView & W.ClinicTeamsModeFields {
   const d = obj(v);
   const rule = obj(d.rule);
   return {
@@ -104,6 +106,7 @@ export function readTeams(v: unknown): W.ClinicTeamsView {
       const batch = batchOr(w.batch);
       return batch ? [{ batch, count: num(w.count), suggestedLeads: num(w.suggestedLeads), leadsNeeded: num(w.leadsNeeded), hasTeams: bool(w.hasTeams) }] : [];
     }),
+    ...(d.mode === "round" || d.mode === "rotation" ? { mode: d.mode } : {}),
   };
 }
 
@@ -112,14 +115,15 @@ export function readTeamsResult(v: unknown): W.ClinicTeamsResult {
   return { view: readTeams(d.view), sync: readSync(d.sync) };
 }
 
-export function readQueue(v: unknown): W.ClinicDayRequestQueue {
+export function readQueue(v: unknown): { v: 1; ready: boolean; requests: (W.ClinicDayRequestQueue["requests"][number] & { kind?: W.ClinicDayRequestRoundFields["kind"] })[] } {
   const d = obj(v);
   return {
     v: 1,
     ready: bool(d.ready),
     requests: arr<Raw>(d.requests).flatMap((r) => {
       const base = readRequest(r);
-      return base ? [{ ...base, userId: str(r.userId), name: strOr(r.name), roll: strOr(r.roll), batch: batchOr(r.batch), teamName: strOr(r.teamName), warning: strOr(r.warning) }] : [];
+      const kind = r.kind === "date" || r.kind === "batch" || r.kind === "other" || r.kind === "weekday" ? r.kind : undefined;
+      return base ? [{ ...base, userId: str(r.userId), name: strOr(r.name), roll: strOr(r.roll), batch: batchOr(r.batch), teamName: strOr(r.teamName), warning: strOr(r.warning), ...(kind ? { kind } : {}) }] : [];
     }),
   };
 }
@@ -211,7 +215,7 @@ const ak = (part: string, arg = "") => ["admin", "clinic", part, cohortStore.get
 const cq = (extra?: Record<string, string | undefined>) => ({ cohort: cohortStore.get().id ?? undefined, ...extra });
 
 export const teamQo = {
-  mine: () => ({ queryKey: teamKeys.mine, queryFn: async () => readMyTeam(await softGet("/clinic/opd/team")) }),
+  mine: () => ({ queryKey: teamKeys.mine, queryFn: async () => readMyTeam(await softGet("/clinic/opd/team", { mode: "round" })) }),
   teams: () => ({ queryKey: ak("teams"), queryFn: async () => readTeams(await api.get<unknown>("/clinic/admin/opd/teams", { query: cq() })) }),
   requests: (status: "pending" | "all") => ({ queryKey: ak("day-requests", status), queryFn: async () => readQueue(await api.get<unknown>("/clinic/admin/opd/day-requests", { query: cq({ status }) })) }),
   schedule: () => ({ queryKey: ak("team-schedule"), queryFn: async () => readSchedule(await api.get<unknown>("/clinic/admin/opd/schedule", { query: cq() })) }),
