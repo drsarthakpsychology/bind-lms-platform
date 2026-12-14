@@ -4,8 +4,9 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown } from "lucide-react";
 
-import type { AssignmentView } from "@/lib/course/assignment";
+import type { StudentTask } from "@/lib/course/student-task";
 import type { TaskState } from "@/lib/course/task";
+import { checkPostLink, type PostLinkKind } from "@/lib/course/post-link";
 import { cn } from "@/lib/utils";
 import { SubmissionForm } from "./submission-form";
 import { TaskLinkForm } from "./task-link-form";
@@ -14,30 +15,8 @@ import { TaskQuizForm } from "./task-quiz-form";
 import { savedStamp, type Optimistic, type SendHooks } from "@/lib/course/task-send";
 import { dueLine, marksLine, PILL_LABELS, PILL_TONE, pillState, type PillState, type PillTone } from "@/lib/course/task-words";
 
-/** What the block needs: the task as the engine reads it for one student (no quiz key in it). */
-export type StudentTask = Pick<
-  AssignmentView,
-  | "id"
-  | "title"
-  | "instructions"
-  | "dueAt"
-  | "allowLate"
-  | "maxFiles"
-  | "maxFileMb"
-  | "submission"
-  | "kind"
-  | "allows"
-  | "objectives"
-  | "prompts"
-  | "guidelines"
-  | "minWords"
-  | "maxWords"
-  | "rubric"
-  | "maxMarks"
-  | "quiz"
-  | "closed"
-  | "canSend"
->;
+/** What the block needs: an explicit pick of the engine's task, made on the server (toStudentTask). */
+export type { StudentTask };
 
 const TONE_CLASS: Record<PillTone, string> = {
   todo: "border-foreground text-foreground",
@@ -140,15 +119,22 @@ export function TaskBlock({ task, compact = false, className }: { task: StudentT
   if (task.guidelines) details.push(<Detail key="g" title="Guidelines">{task.guidelines}</Detail>);
   if (task.rubric) details.push(<Detail key="r" title="How it is marked">{task.rubric}</Detail>);
 
-  const sentLink = live?.linkUrl ?? sub?.linkUrl ?? (sub && looksLikeLink(sub.text) ? sub.text : null);
-  const sentText = live?.text ?? (sub && !sub.linkUrl && !looksLikeLink(sub.text) ? sub.text : null);
+  // Link or text is decided by what the task takes and the engine's link
+  // field, never by how the text looks. Only a checked https link is ever
+  // rendered as a link.
+  const linkKind = task.kind === "linkedin" ? "linkedin" : "link";
+  const takesLink = task.allows.includes("link");
+  const takesText = task.allows.includes("text");
+  const savedLink = sub ? savedLinkOf(sub, linkKind, takesLink, takesText) : null;
+  const sentLink = live ? (live.linkUrl ?? null) : savedLink;
+  const sentText = live ? (live.text ?? null) : sub && takesText && !savedLink ? sub.text : null;
   const open = !task.closed || Boolean(sub);
 
   const linkForm = (label?: string) => (
     <TaskLinkForm
       key={`link-${stamp}`}
       assignmentId={task.id}
-      kind={task.kind === "linkedin" ? "linkedin" : "link"}
+      kind={linkKind}
       sentLink={sentLink}
       canChange={canChange}
       startOpen={redo}
@@ -206,7 +192,7 @@ export function TaskBlock({ task, compact = false, className }: { task: StudentT
     );
   } else if (locked) {
     body = sentLink ? (
-      <TaskLinkForm assignmentId={task.id} kind={task.kind === "linkedin" ? "linkedin" : "link"} sentLink={sentLink} canChange={false} dueAt={task.dueAt} hooks={hooks} />
+      <TaskLinkForm assignmentId={task.id} kind={linkKind} sentLink={sentLink} canChange={false} dueAt={task.dueAt} hooks={hooks} />
     ) : sentText ? (
       <TaskTextForm assignmentId={task.id} sentText={sentText} canChange={false} minWords={null} maxWords={null} dueAt={task.dueAt} hooks={hooks} />
     ) : files.length ? (
@@ -314,7 +300,20 @@ function SentFiles({ names }: { names: string[] }) {
   );
 }
 
-/** Before the database step, a sent link lives only in the text. */
-function looksLikeLink(text: string | null | undefined): text is string {
-  return Boolean(text && /^https:\/\/\S+$/i.test(text.trim()));
+/**
+ * The link a student sent, checked again before it becomes an anchor: the
+ * engine's link field, or (before the database step, when a link task kept it
+ * only in the text) the text of a task that takes links and no text.
+ */
+export function savedLinkOf(
+  sub: { linkUrl: string | null; text: string | null },
+  kind: PostLinkKind,
+  takesLink: boolean,
+  takesText: boolean,
+): string | null {
+  if (!takesLink) return null;
+  const raw = sub.linkUrl ?? (!takesText ? sub.text : null);
+  if (!raw) return null;
+  const c = checkPostLink(raw, kind);
+  return c.ok ? c.url : null;
 }
