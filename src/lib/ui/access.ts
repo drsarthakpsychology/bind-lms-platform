@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { getSession } from "@/lib/auth/session";
 import { readFlags } from "@/lib/flags";
@@ -11,13 +12,18 @@ import { uiV2For } from "./v2";
  * Practise, Me): the same inputs the layout gives the menu. Null when there is
  * no session (the layout has already redirected).
  */
-export async function loadNavAccess() {
+export const loadNavAccess = cache(async () => {
   const session = await getSession();
   if (session.status !== "ok") return null;
   const { profile } = session;
-  const flags = await readFlags();
-  const preview = profile.role === "admin" && (await cookies()).get(VIEW_MODE_COOKIE)?.value === "student";
-  const blocked = profile.role === "student" ? await loadMyBlocks(profile.id) : [];
+  // The flags, the view-as-student cookie and the student's blocks do not
+  // depend on each other: read them together.
+  const [flags, jar, blocked] = await Promise.all([
+    readFlags(),
+    cookies(),
+    profile.role === "student" ? loadMyBlocks(profile.id) : Promise.resolve<string[]>([]),
+  ]);
+  const preview = profile.role === "admin" && jar.get(VIEW_MODE_COOKIE)?.value === "student";
   return {
     profile,
     preview,
@@ -29,4 +35,4 @@ export async function loadNavAccess() {
       flags: flags as Record<string, string>,
     },
   };
-}
+});
