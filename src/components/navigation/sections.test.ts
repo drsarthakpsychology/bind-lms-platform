@@ -192,10 +192,10 @@ describe("menu hides switched-off places", () => {
 });
 
 describe("the approved student menu (Nov 2026)", () => {
-  it("is exactly Home, Study, Lectures, Medicines, Exam Prep, Practice, Games, then More", () => {
+  it("is exactly Home, Study, Lectures, My tasks, Medicines, Exam Prep, Practice, Games, then More", () => {
     const main = STUDENT_ITEMS.filter((i) => !i.section).map((i) => i.label);
     const more = STUDENT_ITEMS.filter((i) => i.section === "More").map((i) => i.label);
-    expect(main).toEqual(["Home", "Study", "Lectures", "Medicines", "Exam Prep", "Practice", "Games"]);
+    expect(main).toEqual(["Home", "Study", "Lectures", "My tasks", "Medicines", "Exam Prep", "Practice", "Games"]);
     expect(more).toEqual(["Progress", "Doubts", "Achievements", "Leaderboard", "Journal"]);
   });
 
