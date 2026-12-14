@@ -13,6 +13,32 @@ import type { NewSupportKey, SupportKeyView } from "../extra";
 import { ago, day } from "../format";
 import { announce, Block, ConfirmSheet, Loaded, Meter, Notice, Quiet, SmallButton, Status, SwipeRow } from "../kit";
 import { useAdminRole, VIEW_ONLY_LINE } from "../role";
+import { ApiFailure } from "@/api/errors";
+import { STEP_WORD, stepsSummary, useDatabaseSteps } from "../ops";
+
+/**
+ * Database updates: which pending steps are not pasted yet, read only,
+ * checked on the server. A Super Admin also sees each step's file name.
+ */
+function DatabaseSteps() {
+  const q = useDatabaseSteps();
+  // An older server without the route: nothing to show, not an error.
+  if (!q.data && q.error instanceof ApiFailure && q.error.code === "not_found") return null;
+  if (!q.data) return q.isError ? <Block title="Database updates"><Quiet>Could not check the database updates. Pull down to try again.</Quiet></Block> : null;
+  const d = q.data;
+  return (
+    <Block title="Database updates" count={d.waiting || undefined} testID="db-steps">
+      <T v="small" tone="muted">
+        {stepsSummary(d.steps)}
+      </T>
+      <RowList>
+        {d.steps.map((x) => (
+          <Row key={x.id} testID={`db-step-${x.id}`} title={x.title} meta={[x.turnsOn, x.note ?? null, x.file ? `File: ${x.file}` : null].filter(Boolean).join(" ")} trailing={<Status tone={STEP_WORD[x.state].tone}>{STEP_WORD[x.state].label}</Status>} />
+        ))}
+      </RowList>
+    </Block>
+  );
+}
 
 export const KEY_LABEL_MAX = 60;
 /** The website's labelProblem (src/lib/auth/support-keys.ts). Pure, so it is tested. */
@@ -160,6 +186,7 @@ export function AdminSystemScreen() {
                   </View>
                 </Block>
               ) : null}
+              <DatabaseSteps />
               <Button kind="text" full label="Admins and switches on the website" onPress={() => void openLink(`${config.site}/admin/management`)} />
             </>
           );

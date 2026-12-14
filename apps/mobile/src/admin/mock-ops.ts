@@ -1,0 +1,98 @@
+/**
+ * Browser build and tests only (EXPO_PUBLIC_API_MODE=mock): answers for the
+ * round 12 admin routes (src/admin/ops.ts), in the server's shapes, with a
+ * little state so actions show their result. Release builds never load this.
+ */
+import type { RawResponse } from "@/api/client";
+import type * as A from "./contract";
+
+type Ok = <T>(data: T, status?: number) => RawResponse;
+type Fail = (status: number, code: "not_found" | "conflict" | "bad_request" | "forbidden", message: string) => RawResponse;
+type Is = (method: string, pattern: string) => string[] | null;
+
+type OpsState = { lessons: A.AdminLessonCourse[]; devices: A.MyDeviceLine[]; cohorts: { id: string; name: string; status: string; startsOn: string | null; endsOn: string | null }[] };
+
+function fresh(): OpsState {
+  return {
+    lessons: [
+      {
+        id: "course1",
+        title: "Clinical Psychology in Practice",
+        published: true,
+        lessons: [
+          { id: "l1", title: "Lecture 1: The clinical interview", week: 1, status: "unlocked", hasVideo: true },
+          { id: "l2", title: "Lecture 2: Mental state examination", week: 1, status: "unlocked", hasVideo: true },
+          { id: "l3", title: "Lecture 3: Mood disorders", week: 2, status: "live", hasVideo: true },
+          { id: "l4", title: "Lecture 4: Anxiety disorders", week: 2, status: "hidden", hasVideo: false },
+        ],
+      },
+    ],
+    devices: [
+      { kind: "phone", id: "p1", name: "Pixel 8 (Android app)", detail: "This phone", current: true },
+      { kind: "phone", id: "p2", name: "Old phone (iPhone app)", detail: "Last seen 2 Dec, 9:10 pm", current: false },
+      { kind: "browser", id: "0123456789abcdef", name: "Chrome on Mac", detail: "Last seen 12 Dec, 6:40 pm", current: false },
+    ],
+    cohorts: [],
+  };
+}
+
+let s = fresh();
+/** Tests: act as an older server that has none of these routes (each answers 404). */
+let gone = false;
+export const opsMock = { reset: () => void ((s = fresh()), (gone = false)), state: () => s, offline: (on: boolean) => void (gone = on) };
+
+const STEPS: A.DatabaseStep[] = [
+  { id: "attendance", title: "Attendance tracking", turnsOn: "Start and stop tracking for each session, and on time marks.", state: "waiting", canCheck: true },
+  { id: "opd-teams", title: "OPD teams", turnsOn: "Morning and evening OPD teams, and each team's days.", state: "applied", canCheck: true },
+  { id: "lab-work", title: "Lab runs", turnsOn: "The teacher's lab work page and class totals.", state: "waiting", canCheck: true },
+  { id: "testing-lab", title: "Testing Lab switch", turnsOn: "Its own row in Features for students.", state: "applied", canCheck: true },
+  { id: "lecture-tasks", title: "Lecture tasks", turnsOn: "Link, quiz and written tasks under a lecture.", state: "unknown", canCheck: true, note: "The check did not answer just now. Try again in a minute." },
+  { id: "phone-abroad", title: "Phone numbers from abroad", turnsOn: "Students outside India can save their WhatsApp number with the country code.", state: "unknown", canCheck: false, note: "This one cannot be checked from here. Paste the file if it is not done yet." },
+];
+
+/** Answers a round 12 route, or null. `role` decides file names and lesson writes. */
+export function opsRoute(is: Is, body: Record<string, unknown>, role: "admin" | "view_admin", ok: Ok, fail: Fail): RawResponse | null {
+  let m: string[] | null;
+  if (gone) return null;
+  if (is("GET", "/admin/lessons")) return ok<A.AdminLessons>({ courses: s.lessons, statusReady: true, canWrite: role === "admin" });
+  if ((m = is("PATCH", "/admin/lessons/:id"))) {
+    const l = s.lessons.flatMap((c) => c.lessons).find((x) => x.id === m![0]);
+    if (!l) return fail(404, "not_found", "That lesson is not there any more.");
+    if (typeof body.title === "string") {
+      if (!body.title.trim()) return fail(400, "bad_request", "Give the lesson a title.");
+      l.title = body.title.trim();
+    }
+    if (body.status === "hidden" || body.status === "live" || body.status === "unlocked") l.status = body.status;
+    return ok({ id: l.id, status: l.status, title: l.title });
+  }
+  if (is("POST", "/admin/cohorts/create")) {
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    if (!name) return fail(400, "bad_request", "Give the cohort a name.");
+    if (name === "Cohort Two" || s.cohorts.some((c) => c.name === name)) return fail(409, "conflict", "A cohort with that name already exists.");
+    const id = `c${10 + s.cohorts.length}`;
+    s.cohorts.push({ id, name, status: typeof body.status === "string" ? body.status : "upcoming", startsOn: (body.startsOn as string | null) ?? null, endsOn: null });
+    return ok({ id });
+  }
+  if ((m = is("PATCH", "/admin/cohorts/:id/settings"))) {
+    if (typeof body.name === "string" && !body.name.trim()) return fail(400, "bad_request", "Give the cohort a name.");
+    return ok({ id: m[0] });
+  }
+  if (is("GET", "/admin/devices/mine")) return ok<A.MyDevicesData>({ lines: s.devices, browsersReady: true, phonesReady: true });
+  if (is("POST", "/admin/devices/mine/sign-out")) {
+    const d = s.devices.find((x) => x.id === body.id && x.kind === body.kind);
+    if (!d) return fail(400, "bad_request", "Could not sign that device out. Try again.");
+    if (d.current) return fail(400, "bad_request", "This is the phone you are using. Use Log out instead.");
+    s.devices = s.devices.filter((x) => x !== d);
+    return ok({ signedOut: true });
+  }
+  if (is("POST", "/admin/devices/mine/sign-out-others")) {
+    s.devices = s.devices.filter((x) => x.current);
+    return ok({ signedOut: true });
+  }
+  if (is("GET", "/admin/database-steps")) {
+    const files: Record<string, string> = { attendance: "2026_12_06_attendance_tracking.sql", "opd-teams": "2026_12_06_opd_teams.sql", "lab-work": "2026_12_06_lab_runs.sql", "testing-lab": "2026_12_07_testing_lab_flag.sql", "lecture-tasks": "2026_12_13_lecture_tasks.sql", "phone-abroad": "2026_12_13_mobile_number_international.sql" };
+    const steps = STEPS.map((x) => (role === "admin" ? { ...x, file: files[x.id] } : x));
+    return ok<A.DatabaseSteps>({ checkedAt: new Date().toISOString(), steps, waiting: steps.filter((x) => x.state === "waiting").length });
+  }
+  return null;
+}
