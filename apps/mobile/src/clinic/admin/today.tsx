@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarOff, ChartColumn, ClipboardList, Hospital, Play, QrCode, SlidersHorizontal, StickyNote } from "lucide-react-native";
+import { CalendarClock, CalendarOff, ChartColumn, ClipboardList, Hospital, Play, Plus, QrCode, SlidersHorizontal, StickyNote } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -15,6 +15,7 @@ import { SmallButton } from "@/admin/kit";
 import { dateLabel, minutesOf, rangeLabel, sessionTitle, timeLabel } from "../logic";
 import type { AdminSession } from "../contract";
 import { KIND_ICON } from "../parts";
+import { DayPicker, NewSessionSheet, repeatTag, SessionManage } from "./session-day";
 
 /** "8 in · 2 left · 3 not here · 1 late". */
 export function countsLine(s: AdminSession): string {
@@ -45,7 +46,7 @@ export function currentSession(list: AdminSession[], now = nowIst()): string | n
  * done from here all day: Show code and Who is in. `prefix` keeps the Home and
  * Clinic test ids apart.
  */
-export function SessionCard({ s, current, prefix }: { s: AdminSession; current: boolean; prefix: string }) {
+export function SessionCard({ s, current, prefix, today, manage }: { s: AdminSession; current: boolean; prefix: string; /** Today in India: Show code and Start tracking only on the session's own day. */ today?: string; /** Remove, Cancel, Stop repeating under the card. */ manage?: boolean }) {
   const c = useTheme();
   const Icon = KIND_ICON[s.kind] ?? CalendarClock;
   const cancelled = s.status === "cancelled";
@@ -54,6 +55,8 @@ export function SessionCard({ s, current, prefix }: { s: AdminSession; current: 
   const { run, busy } = useAdminAction();
   const lock = React.useRef(false);
   const notStarted = !!s.tracking?.ready && s.tracking.state === "not_started";
+  const onItsDay = !today || s.date === today;
+  const listLabel = !today || s.date === today ? "Who is in" : s.date < today ? "Who was in" : "Students";
   const start = async () => {
     if (lock.current) return;
     lock.current = true;
@@ -77,6 +80,9 @@ export function SessionCard({ s, current, prefix }: { s: AdminSession; current: 
             {rangeLabel(s.start, s.end)}
             {s.place ? ` · ${s.place}` : s.link ? " · Online" : ""}
           </T>
+          <T v="caption" tone="muted" testID={`${prefix}-${s.id}-repeat`}>
+            {repeatTag(s)}
+          </T>
         </View>
         {n.expected && !cancelled ? (
           <View accessible accessibilityLabel={`${n.in + n.out} of ${n.expected} came`} style={{ alignItems: "flex-end" }}>
@@ -97,7 +103,11 @@ export function SessionCard({ s, current, prefix }: { s: AdminSession; current: 
           {s.tracking.line}
         </T>
       ) : null}
-      {!cancelled && notStarted ? (
+      {!cancelled && !onItsDay ? (
+        <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
+          <SmallButton label={listLabel} onPress={() => openSession(s.id)} testID={`${prefix}-${s.id}-list`} />
+        </View>
+      ) : !cancelled && notStarted ? (
         <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
           {canWrite && s.tracking?.canStart ? (
             <View style={{ flex: 1 }}>
@@ -118,6 +128,7 @@ export function SessionCard({ s, current, prefix }: { s: AdminSession; current: 
           <SmallButton label="Who is in" onPress={() => openSession(s.id)} testID={`${prefix}-${s.id}-list`} />
         </View>
       ) : null}
+      {manage ? <SessionManage s={s} prefix={prefix} /> : null}
     </Panel>
   );
 }
@@ -143,40 +154,47 @@ function NoteSheet({ open, onClose, date, note, cohortId }: { open: boolean; onC
  * timetable, OPD, trackers).
  */
 export function AdminClinicScreen() {
-  const q = useAdminClinicToday();
+  const [day, setDay] = React.useState<string | undefined>(undefined);
+  const q = useAdminClinicToday(day);
   const { refresh, refreshing } = useRefreshAdmin();
   const [note, setNote] = React.useState(false);
+  const [adding, setAdding] = React.useState(false);
   const c = useTheme();
   const d = q.data;
   return (
-    <Screen tab title="Clinic" lead={d ? dateLabel(d.date, true) : undefined} testID="admin-clinic" onRefresh={refresh} refreshing={refreshing} right={<BarAction label="Timetable" icon={CalendarClock} onPress={() => go("/admin/clinic/timetable")} testID="clinic-bar-timetable" />}>
+    <Screen tab title="Clinic" lead={d ? dateLabel(d.today, true) : undefined} testID="admin-clinic" onRefresh={refresh} refreshing={refreshing} right={<BarAction label="Timetable" icon={CalendarClock} onPress={() => go("/admin/clinic/timetable")} testID="clinic-bar-timetable" />}>
       <ClinicLoaded admin q={q} what="today's sessions" skeleton={<RowsSkeleton rows={4} />}>
         {(d) => {
           const live = d.sessions.filter((s) => s.status !== "cancelled");
-          const cur = currentSession(d.sessions);
+          const isToday = d.date === d.today;
+          const cur = isToday ? currentSession(d.sessions) : null;
           const sum = (k: "expected" | "in" | "out" | "missing" | "late" | "leave") => live.reduce((n, s) => n + s.counts[k], 0);
           return (
             <View style={{ gap: space[5] }}>
               {d.cohorts.length > 1 ? <Pills label="Cohort" value={d.cohortId} onChange={(id) => cohortStore.set({ id })} options={d.cohorts} testID="clinic-cohort" /> : null}
+              <DayPicker date={d.date} today={d.today} dots={d.sessionDays} onPick={(v) => setDay(v === d.today ? undefined : v)} />
+              <Locked>
+                <Button label="New session" icon={<Plus size={20} color={c.onPrimary} />} onPress={() => setAdding(true)} testID="clinic-new-session" />
+              </Locked>
               <Tiles
                 items={[
-                  { value: sum("in") + sum("out"), label: `of ${sum("expected")} came today` },
+                  { value: sum("in") + sum("out"), label: `of ${sum("expected")} came${isToday ? " today" : ""}` },
                   { value: sum("late"), label: "late", tone: "warn" },
                   { value: d.pendingLeaves, label: "leave waiting", tone: "warn", onPress: () => go("/admin/clinic/leaves"), testID: "clinic-tile-leaves" },
                 ]}
               />
-              <Group title="Sessions today" count={d.sessions.length || undefined}>
+              <Group title={isToday ? "Sessions today" : `Sessions on ${dateLabel(d.date)}`} count={d.sessions.length || undefined}>
                 {d.sessions.length ? (
                   d.sessions.map((s, i) => (
                     <Enter key={s.id} i={i}>
-                      <SessionCard s={s} current={s.id === cur} prefix="a-s" />
+                      <SessionCard s={s} current={s.id === cur} prefix="a-s" today={d.today} manage />
                     </Enter>
                   ))
                 ) : (
-                  <EmptyState title="No sessions today" body="Weekly slots and one-off sessions are set in the timetable." action={{ label: "Open the timetable", onPress: () => go("/admin/clinic/timetable") }} testID="home-timetable" />
+                  <EmptyState title={isToday ? "No sessions today" : "No sessions on this day"} body="Tap New session to add one for a day." testID="home-timetable" />
                 )}
               </Group>
-              <Group title="Note to students">
+              {isToday ? <Group title="Note to students">
                 <Panel testID="admin-note" style={{ gap: space[3] }}>
                   <View style={{ flexDirection: "row", gap: space[3], alignItems: "flex-start" }}>
                     <StickyNote size={18} color={c.muted} />
@@ -188,19 +206,20 @@ export function AdminClinicScreen() {
                     <Button small kind="quiet" full={false} label={d.note ? "Change the note" : "Add a note for today"} onPress={() => setNote(true)} testID="admin-note-edit" />
                   </Locked>
                 </Panel>
-              </Group>
+              </Group> : null}
               <Group title="Run the clinic">
                 <Panel rows>
                   <Row title="Attendance by session" meta="Find a session by name, see who came, download the list" icon={<IconDot icon={ClipboardList} />} onPress={() => go("/admin/clinic/sessions")} testID="clinic-sessions" />
                   <Row title="Leave requests" meta="Approve or turn down, with a reason" icon={<IconDot icon={CalendarOff} />} trailing={d.pendingLeaves ? `${d.pendingLeaves} waiting` : undefined} onPress={() => go("/admin/clinic/leaves")} testID="clinic-leaves" />
                   <Row title="Allowances" meta="Leaves and OPD cases for each student" icon={<IconDot icon={SlidersHorizontal} />} onPress={() => go("/admin/clinic/allowances")} testID="clinic-allowances" />
-                  <Row title="Timetable" meta="Weekly slots and one-off sessions" icon={<IconDot icon={CalendarClock} />} onPress={() => go("/admin/clinic/timetable")} testID="clinic-timetable" />
+                  <Row title="Timetable" meta="Repeating sessions and the next two weeks" icon={<IconDot icon={CalendarClock} />} onPress={() => go("/admin/clinic/timetable")} testID="clinic-timetable" />
                   <Row title="OPD timetable" meta="Seats, generate, move, publish" icon={<IconDot icon={Hospital} />} onPress={() => go("/admin/clinic/opd")} testID="clinic-opd" />
                   <Row title="OPD teams" meta="Teams, same day every week requests, schedule" icon={<IconDot icon={Hospital} />} onPress={() => go("/admin/clinic/teams")} testID="clinic-teams" />
                   <Row title="Trackers" meta="Attendance and cases for everyone" icon={<IconDot icon={ChartColumn} />} trailing={d.logsDue ? `${d.logsDue} logs due` : undefined} onPress={() => go("/admin/clinic/trackers")} testID="clinic-trackers" />
                 </Panel>
               </Group>
               {note && d.cohortId ? <NoteSheet open={note} onClose={() => setNote(false)} date={d.date} note={d.note} cohortId={d.cohortId} /> : null}
+              {adding && d.cohortId ? <NewSessionSheet open cohorts={d.cohorts} cohortId={d.cohortId} date={d.date >= d.today ? d.date : d.today} onClose={() => setAdding(false)} /> : null}
             </View>
           );
         }}

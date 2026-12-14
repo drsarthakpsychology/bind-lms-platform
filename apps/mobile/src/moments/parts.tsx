@@ -3,9 +3,8 @@ import { View } from "react-native";
 import Animated, { useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";
 import Svg, { Path, Rect } from "react-native-svg";
 
-import { T } from "@/ds/text";
 import { finite, safePath } from "@/lib/svg-safe";
-import { curves, dur, pathLength, Sprite, sprites, stagger } from "@/motion";
+import { curves, dur, pathLength, stagger } from "@/motion";
 import { inkPaths, type InkOpts, type Shape } from "@/sketch/ink";
 import { fixed, useTheme } from "@/theme";
 
@@ -152,31 +151,5 @@ export function PixelStar({ fire, size = 96, color }: { fire: number; size?: num
 
 /* ----------------------------------------------------------- pixel loader */
 
-/**
- * The pixel loader for waits over a second: the kit's 3x3 chevron wave
- * (sprites.loader, 650ms a loop) with the action word ("Setting up the
- * round"). Loops only while it is on screen. Reduce Motion: still.
- */
-export function PixelLoader({ label, color, testID }: { label: string; color?: string; testID?: string }) {
-  const c = useTheme();
-  return (
-    <View accessibilityRole="progressbar" accessibilityLabel={label} testID={testID ?? "pixel-loader"} style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-      <Sprite frames={sprites.loader} cell={6} gap={2} frameMs={130} loops={-1} color={color ?? (c.dark ? c.primary : c.brand)} />
-      <T v="small" tone="muted">
-        {label}
-      </T>
-    </View>
-  );
-}
-
-/** True once `on` has stayed true for `after` ms (a wait long enough for a loader). */
-export function useSlow(on: boolean, after = 1000): boolean {
-  const [slow, setSlow] = React.useState(false);
-  if (!on && slow) setSlow(false);
-  React.useEffect(() => {
-    if (!on) return;
-    const id = setTimeout(() => setSlow(true), after);
-    return () => clearTimeout(id);
-  }, [on, after]);
-  return on && slow;
-}
+/** The pixel loader and `useSlow` now live in the motion kit (`Wait`, src/motion/wait.tsx); kept here for older imports. */
+export { PixelLoader, useSlow } from "@/motion";

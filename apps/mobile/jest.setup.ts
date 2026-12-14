@@ -222,3 +222,9 @@ jest.mock("expo-camera", () => {
 });
 jest.mock("expo-keep-awake", () => ({ useKeepAwake: jest.fn(), activateKeepAwakeAsync: jest.fn(async () => undefined), deactivateKeepAwake: jest.fn(async () => undefined) }));
 jest.mock("expo-brightness", () => ({ getBrightnessAsync: jest.fn(async () => 0.5), setBrightnessAsync: jest.fn(async () => undefined), restoreSystemBrightnessAsync: jest.fn(async () => undefined), isAvailableAsync: jest.fn(async () => true) }));
+
+// Every test runs as a phone on India time, whatever the machine's own zone. A test that checks a
+// phone abroad sets its own offset (see __tests__/india-time.test.tsx).
+beforeEach(() => {
+  (require("@/clinic/logic") as typeof import("@/clinic/logic")).setPhoneOffsetForTest(330);
+});

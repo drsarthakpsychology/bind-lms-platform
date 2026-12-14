@@ -89,7 +89,16 @@ export function submissionOut(s: SubmissionView): Submission {
 }
 
 export function assignmentOut(a: AssignmentView): Assignment {
-  return { ...a, submission: a.submission ? submissionOut(a.submission) : null };
+  const { published: _published, ...rest } = a;
+  void _published;
+  return { ...rest, submission: a.submission ? submissionOut(a.submission) : null };
+}
+
+/** The lecture's task for the app. `acceptedFormats` stays empty here, as before (the task screen sends them). */
+function lectureAssignmentOut(a: NonNullable<LectureView["assignment"]>): Assignment {
+  const { maxScore: _maxScore, ...rest } = a;
+  void _maxScore;
+  return { ...assignmentOut(rest), acceptedFormats: [] };
 }
 
 export function lectureOut(l: LectureView): LectureDetail {
@@ -105,23 +114,7 @@ export function lectureOut(l: LectureView): LectureDetail {
     durationSeconds: l.durationSeconds,
     progress: { watchedSeconds: l.watchedSeconds, completed: l.completed },
     requiresAssignment: l.requiresAssignment,
-    assignment:
-      l.assignment && l.assignment.published
-        ? {
-            id: l.assignment.id,
-            lessonId: l.id,
-            courseId: l.courseId,
-            title: l.assignment.title,
-            instructions: l.assignment.instructions,
-            submissionType: l.assignment.submissionType,
-            dueAt: l.assignment.dueAt,
-            allowLate: l.assignment.allowLate,
-            maxFiles: l.assignment.maxFiles,
-            maxFileMb: l.assignment.maxFileMb,
-            acceptedFormats: [],
-            submission: l.assignment.submission ? submissionOut(l.assignment.submission) : null,
-          }
-        : null,
+    assignment: l.assignment && l.assignment.published ? lectureAssignmentOut(l.assignment) : null,
     materials: l.materials.map((m) => materialView({ ...m, course_id: l.courseId })),
     prev: l.prev,
     next: l.next,

@@ -71,6 +71,8 @@ export function session(v: unknown): C.ClinicSession {
     note: strOr(r.note),
     cohortIds: arr<string>(r.cohortIds).map(String),
     batch: oneOrNull(r.batch, BATCHES) ?? (kind === "opd_morning" ? "morning" : kind === "opd_evening" ? "evening" : null),
+    // An older server sends no slotId: a timetable session then counts as repeating (with no slot to stop).
+    slotId: r.slotId === undefined ? (r.origin === "timetable" ? "" : null) : strOr(r.slotId),
     mine: my && state ? { state: cancelled ? "cancelled" : state, inAt, outAt, late: bool(my.late) || my.status === "late", leaveAt: strOr(my.earlyLeaveAt), missedOpd: my.status === "on_leave" && bool(my.missedOpd) } : null,
   };
 }
@@ -213,7 +215,7 @@ export function attendance(v: unknown): C.MyAttendance {
   const rows = sortT(arr(r.sessions).filter(mineOnly).map(session))
     .filter((x) => x.mine && x.mine.state !== "upcoming" && x.mine.state !== "open" && x.status !== "cancelled")
     .reverse()
-    .map((x) => ({ sessionId: x.id, date: x.date, title: x.title || "Session", kind: x.kind, state: x.mine!.state, inAt: x.mine!.inAt, outAt: x.mine!.outAt, late: x.mine!.late, missedOpd: x.mine!.missedOpd }));
+    .map((x) => ({ sessionId: x.id, date: x.date, start: x.start, end: x.end, title: x.title || "Session", kind: x.kind, state: x.mine!.state, inAt: x.mine!.inAt, outAt: x.mine!.outAt, late: x.mine!.late, missedOpd: x.mine!.missedOpd }));
   // Every number comes from the server's one shared count. An older server sends no `counted`: fall back to its own numbers.
   const late = num(s.late);
   const leftEarly = num(s.leftEarly);
@@ -244,17 +246,20 @@ export function tracking(v: unknown): C.Tracking | null {
   return { ready: bool(r.ready), state, startedAt: strOr(r.startedAt), stoppedAt: strOr(r.stoppedAt), line: str(r.line), onTimeUntil: strOr(r.onTimeUntil), canStart: bool(r.canStart) };
 }
 
-export const adminSession = (v: unknown): C.AdminSession => ({ ...session(v), counts: counts(obj(v).counts), tracking: tracking(obj(v).tracking) });
+export const adminSession = (v: unknown): C.AdminSession => ({ ...session(v), counts: counts(obj(v).counts), tracking: tracking(obj(v).tracking), removable: obj(v).removable === true, removeKeeps: obj(v).removeKeeps === "open" || obj(v).removeKeeps === "repeats" ? (obj(v).removeKeeps as "open" | "repeats") : null });
 
 /** GET /clinic/admin/overview, with today's note from GET /clinic/admin/sessions. */
 export function adminToday(v: unknown, sessions?: unknown): C.AdminClinicToday {
   const r = obj(v);
-  const date = str(r.today, todayIST());
+  const today = str(r.today, todayIST());
+  const date = str(r.date, today);
   const note = arr(obj(sessions).notes).map(obj).find((n) => n.date === date);
   return {
     cohorts: arr(r.cohorts).map(ref).filter((c) => c.id),
     cohortId: strOr(r.cohortId),
     date,
+    today,
+    sessionDays: arr<string>(r.sessionDays).map(String),
     note: note ? strOr(note.note) : null,
     sessions: sortT(arr(r.sessions).map(adminSession)),
     pendingLeaves: num(r.pendingLeave),
@@ -364,7 +369,7 @@ export function trackers(v: unknown): C.ClinicStudents {
 
 export function slot(v: unknown): C.Slot {
   const r = obj(v);
-  return { id: str(r.id), weekday: C.weekdayFrom(num(r.weekday, 1)), kind: oneOf(r.kind, KINDS, "class"), title: str(r.title), start: str(r.start, "00:00"), end: str(r.end, "00:00"), place: strOr(r.place), link: strOr(r.onlineLink), cohortIds: arr<string>(r.cohortIds).map(String), compulsory: bool(r.compulsory, true) };
+  return { id: str(r.id), weekday: C.weekdayFrom(num(r.weekday, 1)), kind: oneOf(r.kind, KINDS, "class"), title: str(r.title), start: str(r.start, "00:00"), end: str(r.end, "00:00"), place: strOr(r.place), link: strOr(r.onlineLink), cohortIds: arr<string>(r.cohortIds).map(String), compulsory: bool(r.compulsory, true), validFrom: strOr(r.validFrom), validTo: strOr(r.validTo) };
 }
 
 /** GET /clinic/admin/timetable and GET /clinic/admin/sessions (the next two weeks). */

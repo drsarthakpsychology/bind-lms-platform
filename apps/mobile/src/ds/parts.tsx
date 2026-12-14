@@ -4,10 +4,13 @@ import * as React from "react";
 import { Pressable, ScrollView, StyleSheet, Switch, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 
+import Svg from "react-native-svg";
+
 import { crumb } from "@/lib/breadcrumb";
 import { haptic } from "@/lib/haptics";
-import { continuity, FlowGap, presets, ProgressFill, RollingNumber, Shimmer, SkeletonIn, springs, staggerDelay, usePressScale } from "@/motion";
+import { continuity, DrawInk, dur, FlowGap, presets, ProgressFill, RollingNumber, Shimmer, SkeletonIn, springs, staggerDelay, usePressScale } from "@/motion";
 import type { StateMood } from "@/lib/reactions/stickers";
+import { C, type Shape } from "@/sketch/ink";
 import { layout, space, useAccent, useTheme } from "@/theme";
 import { Button } from "./button";
 import { Meme } from "./meme";
@@ -363,19 +366,100 @@ export function Skeleton({ w = "100%", h = 16, r = 6, style }: { w?: number | `$
   );
 }
 
-/** A list of rows while it loads. */
+/** A list of rows while it loads. Prefer composing shapes in a `SkeletonGroup` in the shape of the real page. */
 export function RowsSkeleton({ rows = 4 }: { rows?: number }) {
   return (
+    <SkeletonGroup gap={space[1]}>
+      {Array.from({ length: rows }, (_, i) => (
+        <SkeletonRow key={i} i={i} />
+      ))}
+    </SkeletonGroup>
+  );
+}
+
+/*
+ * Skeleton shapes. Compose them inside one `SkeletonGroup` so the grey page
+ * has the same heights, corners and gaps as the loaded page's first
+ * screenful: nothing should move more than 8px when the content lands.
+ *
+ *   <SkeletonGroup>
+ *     <SkeletonTitle sub />
+ *     <SkeletonStatRow n={3} />
+ *     <SkeletonCard h={132} />
+ *     <SkeletonRow /><SkeletonRow i={1} />
+ *   </SkeletonGroup>
+ */
+
+/** The wrapper for composed skeleton shapes: waits 120ms before it shows (inside `Loaded` it shows at once), one "Loading" for screen readers, the column's gap. */
+export function SkeletonGroup({ children, gap = space[3], label = "Loading", style, testID = "skeleton" }: { children?: React.ReactNode; gap?: number; label?: string; style?: StyleProp<ViewStyle>; testID?: string }) {
+  return (
     <SkeletonIn>
-      <View accessibilityRole="progressbar" accessibilityLabel="Loading" style={{ gap: space[1] }}>
-        {Array.from({ length: rows }, (_, i) => (
-          <View key={i} style={{ minHeight: layout.row, justifyContent: "center", gap: space[2] }}>
-            <Skeleton w={i % 2 ? "58%" : "72%"} h={16} />
-            <Skeleton w={i % 2 ? "34%" : "44%"} h={12} />
-          </View>
-        ))}
+      <View accessible accessibilityRole="progressbar" accessibilityLabel={label} testID={testID} style={[{ gap }, style]}>
+        {children}
       </View>
     </SkeletonIn>
+  );
+}
+
+/** A page or section title (h2 line), with an optional muted line under it. */
+export function SkeletonTitle({ w = "62%", sub }: { w?: number | `${number}%`; /** A short muted line under the title. */ sub?: boolean }) {
+  return (
+    <View style={{ gap: space[2], paddingVertical: space[1] }}>
+      <Skeleton w={w} h={24} r={8} />
+      {sub ? <Skeleton w="40%" h={14} /> : null}
+    </View>
+  );
+}
+
+/** One list row (`Row`): 56px tall, a title line and a meta line. `i` varies the widths so a list does not look stamped. */
+export function SkeletonRow({ i = 0, icon }: { i?: number; /** A round icon dot on the left, as rows with an `icon` have. */ icon?: boolean }) {
+  const lines = (
+    <View style={{ flex: 1, gap: space[2] }}>
+      <Skeleton w={i % 2 ? "58%" : "72%"} h={16} />
+      <Skeleton w={i % 2 ? "34%" : "44%"} h={12} />
+    </View>
+  );
+  return (
+    <View style={{ minHeight: layout.row, justifyContent: "center", flexDirection: icon ? "row" : "column", alignItems: icon ? "center" : "stretch", gap: space[3] }}>
+      {icon ? <Skeleton w={36} h={36} r={18} /> : null}
+      {lines}
+    </View>
+  );
+}
+
+/** A stone card (`Card`, `Stone`): 26px corners, the card's own height (default 120). */
+export function SkeletonCard({ h = 120, w = "100%" }: { h?: number; w?: number | `${number}%` }) {
+  return <Skeleton w={w} h={h} r={layout.radiusLg} />;
+}
+
+/** A tile in a list of tiles (lectures, courses, practise): 68px, 22px corners. */
+export function SkeletonTile({ h = 68 }: { h?: number }) {
+  return <Skeleton h={h} r={22} />;
+}
+
+/** A row of numbers with labels (`Stat`): a number line and a caption line each. */
+export function SkeletonStatRow({ n = 3 }: { n?: number }) {
+  return (
+    <View style={{ flexDirection: "row", gap: space[5], flexWrap: "wrap" }}>
+      {Array.from({ length: n }, (_, i) => (
+        <View key={i} style={{ gap: space[1] }}>
+          <Skeleton w={i % 2 ? 44 : 56} h={28} r={8} />
+          <Skeleton w={64} h={12} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** A row of filter chips (`Chips`): 36px pills on a 48px touch line. */
+export function SkeletonChips({ n = 4 }: { n?: number }) {
+  const widths = [64, 88, 72, 96, 80];
+  return (
+    <View style={{ flexDirection: "row", gap: space[2], minHeight: layout.target, alignItems: "center", overflow: "hidden" }}>
+      {Array.from({ length: n }, (_, i) => (
+        <Skeleton key={i} w={widths[i % widths.length]} h={36} r={18} />
+      ))}
+    </View>
   );
 }
 
@@ -390,11 +474,13 @@ export type EmptyMood = StateMood | OldMood;
  * Nothing here, or something went wrong: a meme picture (see STATE_STICKER
  * for which one each `mood` shows), one line, and at most one action.
  */
-export function EmptyState({ title, body, action, mood = "empty", sticker = false, testID }: { title: string; body?: string; action?: { label: string; onPress: () => void; primary?: boolean }; mood?: EmptyMood; /** Show the reaction sticker (only when "Funny reactions" is on). Off by default, and never for an error. */ sticker?: boolean; testID?: string }) {
+export function EmptyState({ title, body, action, mood = "empty", sticker = false, sketch, testID }: { title: string; body?: string; action?: { label: string; onPress: () => void; primary?: boolean }; mood?: EmptyMood; /** Show the reaction sticker (only when "Funny reactions" is on). Off by default, and never for an error. */ sticker?: boolean; /** A small hand-drawn picture above the title (student empty states only; never on an error or an admin screen). */ sketch?: SketchKind; testID?: string }) {
   const m = mood in OLD ? OLD[mood as OldMood] : (mood as StateMood);
+  const meme = sticker && m !== "error";
   return (
     <View testID={testID} style={{ alignItems: "flex-start", gap: space[3], paddingVertical: space[5] }}>
-      {sticker && m !== "error" ? <Meme mood={m} /> : null}
+      {meme ? <Meme mood={m} /> : null}
+      {sketch && !meme && m !== "error" ? <EmptySketch kind={sketch} /> : null}
       <T v="h2">{title}</T>
       {body ? (
         <T tone="muted" style={{ maxWidth: 420 }}>
@@ -402,6 +488,53 @@ export function EmptyState({ title, body, action, mood = "empty", sticker = fals
         </T>
       ) : null}
       {action ? <Button kind={action.primary ? "primary" : "quiet"} label={action.label} onPress={action.onPress} style={{ marginTop: space[2] }} /> : null}
+    </View>
+  );
+}
+
+/** The small drawings an empty state may carry. */
+export type SketchKind = "tray" | "tick" | "search" | "book" | "calendar";
+
+const SKETCH: Record<SketchKind, { k: string; shape: Shape; accent?: boolean }[]> = {
+  tray: [
+    { k: "tray-box", shape: { t: "path", d: "M8,30 L8,46 L48,46 L48,30" } },
+    { k: "tray-lip", shape: { t: "path", d: "M8,30 L19,30 L23,36 L33,36 L37,30 L48,30" } },
+    { k: "tray-back", shape: { t: "path", d: "M13,30 L17,14 L39,14 L43,30" }, accent: true },
+  ],
+  tick: [
+    { k: "tick-ring", shape: { t: "ellipse", cx: 28, cy: 28, w: 40, h: 40 } },
+    { k: "tick-mark", shape: { t: "path", d: "M18,29 L25,36 L39,20" }, accent: true },
+  ],
+  search: [
+    { k: "search-lens", shape: { t: "ellipse", cx: 24, cy: 24, w: 26, h: 26 } },
+    { k: "search-handle", shape: { t: "line", x1: 33, y1: 33, x2: 47, y2: 47 }, accent: true },
+  ],
+  book: [
+    { k: "book-left", shape: { t: "path", d: "M28,16 C21,12 13,12 6,15 L6,44 C13,41 21,41 28,45" } },
+    { k: "book-right", shape: { t: "path", d: "M28,16 C35,12 43,12 50,15 L50,44 C43,41 35,41 28,45" } },
+    { k: "book-spine", shape: { t: "line", x1: 28, y1: 16, x2: 28, y2: 45 }, accent: true },
+  ],
+  calendar: [
+    { k: "cal-page", shape: { t: "rect", x: 8, y: 12, w: 40, h: 34 } },
+    { k: "cal-bar", shape: { t: "line", x1: 8, y1: 22, x2: 48, y2: 22 } },
+    { k: "cal-day", shape: { t: "path", d: "M22,32 L27,37 L36,28" }, accent: true },
+  ],
+};
+
+/**
+ * A small hand-drawn picture for a student empty state (the sketch kit's
+ * ink, drawn on once, calmly). Never on an error and never on an admin
+ * screen. Reduce Motion: drawn in full. Hidden from screen readers.
+ */
+export function EmptySketch({ kind, size = 56 }: { kind: SketchKind; size?: number }) {
+  const parts = SKETCH[kind];
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID={`sketch-${kind}`} style={{ width: size, height: size }}>
+      <Svg width={size} height={size} viewBox="0 0 56 56">
+        {parts.map((p, i) => (
+          <DrawInk key={p.k} k={`empty-${p.k}`} shape={p.shape} o={{ stroke: p.accent ? C.blue : C.ink, sw: 2, rough: 0.8 }} delay={i * dur.press} duration={dur.calm} />
+        ))}
+      </Svg>
     </View>
   );
 }

@@ -1,10 +1,11 @@
 import * as React from "react";
-import { ActivityIndicator, Pressable, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
+import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Svg from "react-native-svg";
 
 import { recheckNow, useOffline } from "@/api/online";
 import { crumb } from "@/lib/breadcrumb";
-import { curves, dur } from "@/motion";
+import { curves, DrawInk, dur, springs } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { T } from "./text";
 import { toast } from "./toast";
@@ -27,6 +28,15 @@ type ButtonProps = {
   disabled?: boolean;
   /** Shows a small spinner in place of the icon and blocks presses. */
   busy?: boolean;
+  /**
+   * The action worked: the label gives way to a tick that draws itself and
+   * `doneLabel` ("Saved"), in place, at the same size. Drive it with
+   * `useDoneFlash()` so it clears itself after `dur.done`. Never blocks a
+   * press: a new press goes ahead and the label comes back.
+   */
+  done?: boolean;
+  /** The words of the done face. Default "Done". */
+  doneLabel?: string;
   /** Needs the server (Post, Hand in, Send): greyed out while the phone is offline. */
   needsServer?: boolean;
   /** A 56px target for a step that must not be missed or mis-tapped (primary and quiet). */
@@ -43,7 +53,7 @@ type ButtonProps = {
  * On press a button sinks to 0.97 over 120ms. No haptic: the result of the
  * action gives one when it matters (saved, wrong, done).
  */
-export function Button({ label, onPress, kind = "primary", small, icon, disabled, busy, needsServer, tall, full, testID, accessibilityHint, style }: ButtonProps) {
+export function Button({ label, onPress, kind = "primary", small, icon, disabled, busy, done, doneLabel = "Done", needsServer, tall, full, testID, accessibilityHint, style }: ButtonProps) {
   const c = useTheme();
   const reduce = useReducedMotion();
   const down = useSharedValue(0);
@@ -131,16 +141,25 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
       throw e;
     }
   };
-  const a11y = { accessibilityRole: "button" as const, accessibilityLabel: label, accessibilityHint: hint, accessibilityState: { disabled: !!blocked, busy: spinning } };
+  // The done face shows only while nothing is in flight.
+  const showDone = !!done && !spinning;
+  const face = useSharedValue(showDone ? 1 : 0);
+  React.useEffect(() => {
+    const to = showDone ? 1 : 0;
+    face.set(reduce ? to : to ? withSpring(1, springs.bouncy) : withTiming(0, { duration: dur.state, easing: curves.out }));
+  }, [showDone, reduce, face]);
+  const labelFace = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, face.value), transform: [{ translateY: face.value * -8 }] }));
+  const doneFace = useAnimatedStyle(() => ({ opacity: Math.min(1, face.value), transform: [{ translateY: (1 - face.value) * 8 }, { scale: 0.92 + 0.08 * Math.min(1, face.value) }] }));
+  const a11y = { accessibilityRole: "button" as const, accessibilityLabel: showDone ? `${doneLabel}. ${label}` : label, accessibilityHint: hint, accessibilityState: { disabled: !!blocked, busy: spinning } };
 
   if (kind === "text" || kind === "danger") {
     return (
       <Pressable {...a11y} testID={testID} onPress={press} onPressIn={pressIn} onPressOut={pressOut} disabled={stopped} hitSlop={8} style={[{ minHeight: layout.target, justifyContent: "center", alignSelf: full ? "stretch" : "flex-start", alignItems: full ? "center" : "flex-start", opacity: blocked ? 0.5 : 1 }, style]}>
         <Animated.View style={[{ flexDirection: "row", alignItems: "center", gap: space[2] }, faded]}>
           <T v="button" tone={kind === "danger" ? "danger" : "link"}>
-            {label}
+            {showDone ? doneLabel : label}
           </T>
-          {spinning ? <ActivityIndicator size="small" color={c.muted} /> : icon}
+          {spinning ? <ActivityIndicator size="small" color={c.muted} /> : showDone ? <DoneTick color={kind === "danger" ? c.danger : c.link} on /> : icon}
         </Animated.View>
       </Pressable>
     );
@@ -153,11 +172,64 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   return (
     <Pressable {...a11y} testID={testID} onPress={press} onPressIn={pressIn} onPressOut={pressOut} disabled={stopped} hitSlop={small ? 4 : 0} style={[{ alignSelf: full === false || small ? "flex-start" : "stretch", opacity: blocked && kind !== "primary" ? 0.6 : 1 }, style]}>
       <Animated.View style={[{ minHeight: small ? 44 : tall ? TALL : kind === "primary" || kind === "ink" ? layout.primary : layout.target, paddingHorizontal: small ? space[4] : space[5], paddingVertical: small ? space[2] : space[3], borderRadius: 999, backgroundColor: fill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2] }, sunk]}>
-        <T v={small ? "small" : "button"} tone={tone} center style={[{ flexShrink: 1 }, small ? { fontFamily: fonts.bold } : null]}>
-          {label}
-        </T>
-        {spinning ? <ActivityIndicator size="small" color={c.muted} /> : icon}
+        <Animated.View style={[{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2], flexShrink: 1 }, labelFace]}>
+          <T v={small ? "small" : "button"} tone={tone} center style={[{ flexShrink: 1 }, small ? { fontFamily: fonts.bold } : null]}>
+            {label}
+          </T>
+          {spinning ? <ActivityIndicator size="small" color={c.muted} /> : icon}
+        </Animated.View>
+        {done ? (
+          <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2] }, doneFace]}>
+            <DoneTick color={tone === "onInk" ? c.bg : c[tone]} on={showDone} />
+            <T v={small ? "small" : "button"} tone={tone} accessibilityLiveRegion="polite" numberOfLines={1} style={small ? { fontFamily: fonts.bold } : undefined} testID={testID ? `${testID}-done` : "button-done"}>
+              {doneLabel}
+            </T>
+          </Animated.View>
+        ) : null}
       </Animated.View>
     </Pressable>
   );
+}
+
+const TICK = { t: "path", d: "M5,12.5 L10,17.5 L19,7" } as const;
+
+/** The small tick of a done face: drawn on as it lands (in full with Reduce Motion). */
+function DoneTick({ color, on }: { color: string; on: boolean }) {
+  return (
+    <View style={{ width: 18, height: 18 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {on ? (
+        <Svg width={18} height={18} viewBox="0 0 24 24">
+          <DrawInk k="button-done-tick" shape={TICK} o={{ stroke: color, sw: 3.2, single: true, rough: 0.3 }} delay={dur.micro} duration={dur.enter} />
+        </Svg>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * A done face that clears itself: `flash()` turns it on for `dur.done`
+ * (1.2s), then off. Pair it with a button's `done`.
+ *
+ *   const [saved, flashSaved] = useDoneFlash();
+ *   const save = async () => { await send(); flashSaved(); };
+ *   <Button label="Save" busy={sending} done={saved} doneLabel="Saved" onPress={save} />
+ */
+export function useDoneFlash(ms: number = dur.done): [boolean, () => void] {
+  const [on, setOn] = React.useState(false);
+  const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+  const flash = React.useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    setOn(true);
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      setOn(false);
+    }, ms);
+  }, [ms]);
+  return [on, flash];
 }

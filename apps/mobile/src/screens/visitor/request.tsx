@@ -22,9 +22,17 @@ const STATUS: { id: Status; name: string }[] = [
   { id: "other", name: "Other" },
 ];
 
-/** 10 digits starting 6-9 is an Indian mobile; 11 to 15 digits is a number with its country code (same rule as the server). */
+/**
+ * The server's rule (`src/lib/phone.ts`): typed with "+" or "00" it carries a country code
+ * ("+91" must then be a real Indian mobile); otherwise 10 digits starting 6-9 is Indian and
+ * 11 to 15 digits already has a country code.
+ */
 function validMobile(raw: string): boolean {
-  const digits = raw.replace(/\D/g, "").replace(/^0+/, "");
+  const s = raw.trim();
+  const all = s.replace(/\D/g, "");
+  const intl = s.startsWith("+") ? all : /^[\s(]*0\s*0/.test(s) && all.startsWith("00") ? all.slice(2) : null;
+  if (intl !== null) return intl.startsWith("91") ? /^91[6-9]\d{9}$/.test(intl) : /^[1-9]\d{7,14}$/.test(intl);
+  const digits = all.replace(/^0+/, "");
   if (digits.length === 12 && digits.startsWith("91")) return /^[6-9]\d{9}$/.test(digits.slice(2));
   if (digits.length === 10) return /^[6-9]\d{9}$/.test(digits);
   return digits.length >= 11 && digits.length <= 15;

@@ -10,6 +10,7 @@ import { haptic } from "@/lib/haptics";
 import { Burst, curves, dur, presets, Press, springs, useCardRef, useGrowCard, usePressScale, useMotionTier } from "@/motion";
 import { fonts, layout, space, useTheme, type Palette } from "@/theme";
 import { Button } from "./button";
+import { EmptySketch, type SketchKind } from "./parts";
 import { T, useBigText } from "./text";
 
 /**
@@ -331,13 +332,15 @@ export function HintText({ children, testID = "hint" }: { children: React.ReactN
 /**
  * Nothing here yet: one line in the title face, one quiet line, at most one
  * action, on an outlined stone. `art` is for Jyo, and only where
- * docs/DESIGN.md allows a companion.
+ * docs/DESIGN.md allows a companion. `sketch` is a small hand-drawn picture
+ * for student empty states (never on admin or error screens); `art` wins
+ * when both are given.
  */
-export function QuietEmpty({ title, body, action, art, testID }: { title: string; body?: string; action?: { label: string; onPress: () => void }; art?: React.ReactNode; testID?: string }) {
+export function QuietEmpty({ title, body, action, art, sketch, testID }: { title: string; body?: string; action?: { label: string; onPress: () => void }; art?: React.ReactNode; sketch?: SketchKind; testID?: string }) {
   return (
     <Stone quiet pad={space[5]} testID={testID}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}>
-        {art}
+        {art ?? (sketch ? <EmptySketch kind={sketch} size={48} /> : null)}
         <View style={{ flex: 1, minWidth: 0, gap: space[1] }}>
           <T v="h2">{title}</T>
           {body ? (

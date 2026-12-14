@@ -3,8 +3,8 @@ import { pushOnce } from "@/api/prefetch";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Row, RowList, RowsSkeleton } from "@/ds";
-import { EmptyState, Screen, Locked } from "../ui";
+import { Button, Row, RowList, RowsSkeleton, screenList } from "@/ds";
+import { EmptyState, ListRow, Screen, SlotRows, Locked } from "../ui";
 import { space } from "@/theme";
 import { useActivity, useBehind, useCohorts, useRefreshAdmin } from "../api";
 import { ago, day, pct } from "../format";
@@ -76,28 +76,31 @@ function Behind() {
         <>
           <FilterChips label="Cohort" value={cohort} onChange={setCohort} options={[{ id: "", name: "All cohorts" }, ...d.cohorts.map((c) => ({ id: c.id, name: c.name }))]} testID="behind-cohort" />
           {d.items.length ? (
-            <>
-              <RowList>
-                {d.items.map((r) => (
-                  <Row
-                    key={r.id}
-                    testID={`behind-${r.id}`}
-                    title={r.name}
-                    meta={`${r.cohortName ?? "No cohort"} · seen ${ago(r.lastSeen).toLowerCase()}`}
-                    below={
-                      <View style={{ paddingTop: space[1], flexDirection: "row", alignItems: "center", gap: space[3] }}>
-                        <View style={{ flex: 1 }}>
-                          <Meter tone="warn" pct={pct(r.done, r.available)} label={`${r.done}/${r.available}`} />
+            <SlotRows
+              list={screenList<(typeof d.items)[number]>({
+                data: d.items,
+                keyOf: (r) => r.id,
+                render: (r, i) => (
+                  <ListRow index={i}>
+                    <Row
+                      testID={`behind-${r.id}`}
+                      title={r.name}
+                      meta={`${r.cohortName ?? "No cohort"} · seen ${ago(r.lastSeen).toLowerCase()}`}
+                      below={
+                        <View style={{ paddingTop: space[1], flexDirection: "row", alignItems: "center", gap: space[3] }}>
+                          <View style={{ flex: 1 }}>
+                            <Meter tone="warn" pct={pct(r.done, r.available)} label={`${r.done}/${r.available}`} />
+                          </View>
+                          <Locked><SmallButton label="Nudge" testID={`nudge-${r.id}`} onPress={() => openCompose({ to: [r.id], title: "Checking in" })} /></Locked>
                         </View>
-                        <Locked><SmallButton label="Nudge" testID={`nudge-${r.id}`} onPress={() => openCompose({ to: [r.id], title: "Checking in" })} /></Locked>
-                      </View>
-                    }
-                    onPress={() => openStudent(r.id, "activity")}
-                  />
-                ))}
-              </RowList>
-              <Locked><Button kind="quiet" label={`Nudge all ${d.items.length}`} onPress={() => openCompose({ to: d.items.map((r) => r.id), title: "Checking in" })} testID="nudge-all" /></Locked>
-            </>
+                      }
+                      onPress={() => openStudent(r.id, "activity")}
+                    />
+                  </ListRow>
+                ),
+                after: <Locked><Button kind="quiet" label={`Nudge all ${d.items.length}`} onPress={() => openCompose({ to: d.items.map((r) => r.id), title: "Checking in" })} testID="nudge-all" /></Locked>,
+              })}
+            />
           ) : (
             <EmptyState mood="clear" title="Nobody is behind" body="Everyone is keeping up with their cohort." />
           )}
@@ -138,18 +141,23 @@ function Students() {
           <>
             <FilterChips label="Sort" value={by} onChange={setBy} options={SORTS} testID="activity-sort" />
             {rows.length ? (
-              <RowList>
-                {rows.map((r) => (
-                  <Row
-                    key={r.id}
-                    testID={`act-${r.id}`}
-                    title={r.name}
-                    meta={[`${Math.round(r.min30 / 60)} h in 30 days`, `${r.activeDays30} days`, `${r.lecturesDone} lectures`, r.lastSeen ? `seen ${ago(r.lastSeen).toLowerCase()}` : "never seen"].join(" · ")}
-                    below={<View style={{ paddingTop: space[1] }}><Meter pct={(r.min30 / top) * 100} tone={r.min30 ? "info" : "warn"} /></View>}
-                    onPress={() => openStudent(r.id, "activity")}
-                  />
-                ))}
-              </RowList>
+              <SlotRows
+                list={screenList<(typeof rows)[number]>({
+                  data: rows,
+                  keyOf: (r) => r.id,
+                  render: (r, i) => (
+                    <ListRow index={i}>
+                      <Row
+                        testID={`act-${r.id}`}
+                        title={r.name}
+                        meta={[`${Math.round(r.min30 / 60)} h in 30 days`, `${r.activeDays30} days`, `${r.lecturesDone} lectures`, r.lastSeen ? `seen ${ago(r.lastSeen).toLowerCase()}` : "never seen"].join(" · ")}
+                        below={<View style={{ paddingTop: space[1] }}><Meter pct={(r.min30 / top) * 100} tone={r.min30 ? "info" : "warn"} /></View>}
+                        onPress={() => openStudent(r.id, "activity")}
+                      />
+                    </ListRow>
+                  ),
+                })}
+              />
             ) : (
               <EmptyState mood="empty" title="No activity yet" body="Students show here once they start." />
             )}
@@ -195,7 +203,7 @@ export function AdminActivityScreen() {
   }
   const { refresh, refreshing } = useRefreshAdmin();
   return (
-    <Screen title="Activity" testID="admin-activity" gap={space[5]} onRefresh={refresh} refreshing={refreshing}>
+    <Screen listSlot title="Activity" testID="admin-activity" gap={space[5]} onRefresh={refresh} refreshing={refreshing}>
       <ScrollTabs tabs={VIEWS} value={view} onChange={setView} />
       <TabSwap tabs={VIEWS} value={view} gap={space[5]}>
         {view === "live" ? <Live /> : view === "behind" ? <Behind /> : view === "students" ? <Students /> : <Cohorts />}

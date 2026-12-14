@@ -12,7 +12,7 @@ import { AreaProvider, space, useTheme } from "@/theme";
 import { clinicCalls, clinicKeys, opdQuery, useOpd } from "../api";
 import { ClinicLoaded } from "../loaded";
 import type { Batch, OpdPage, OpdVisit } from "../contract";
-import { BATCH_NAME, casesLine, pct, rangeLabel, relDay, todayIST, visitsNeeded } from "../logic";
+import { BATCH_NAME, casesLine, inIndia, pct, rangeLabel, relDay, todayIST, visitsNeeded } from "../logic";
 import { DEFAULT_TIMES, timesLine, useMyTeam } from "../teams";
 import { Line, StoneList, VisitPill } from "../ui";
 import { TeamPart } from "./team-part";
@@ -118,7 +118,7 @@ function VisitRow({ v, onLog }: { v: OpdVisit; onLog: () => void }) {
       <View style={{ flex: 1, minWidth: 0 }}>
         <T v="bodyStrong">{relDay(v.date, today)}</T>
         <T v="small" tone="muted" num>
-          {BATCH_NAME[v.batch]}, {rangeLabel(v.start, v.end)}
+          {BATCH_NAME[v.batch]}, {inIndia(rangeLabel(v.start, v.end))}
           {v.status === "logged" && v.cases !== null ? ` · ${v.cases} ${v.cases === 1 ? "case" : "cases"}` : ""}
         </T>
         {v.note ? (
@@ -156,7 +156,7 @@ export function OpdScreen() {
   const c = useTheme();
   const next = q.data?.visits.find((v) => v.status === "today" || v.status === "upcoming");
   const due = q.data?.visits.filter((v) => v.status === "to_log").length ?? 0;
-  const field = q.data ? (due ? <FieldCard title={due === 1 ? "1 visit to log" : `${due} visits to log`} meta="Log your cases below, the same day if you can." live /> : next ? <FieldCard title={`Next OPD: ${relDay(next.date, todayIST())}`} meta={`${BATCH_NAME[next.batch]}, ${rangeLabel(next.start, next.end)}`} /> : null) : null;
+  const field = q.data ? (due ? <FieldCard title={due === 1 ? "1 visit to log" : `${due} visits to log`} meta="Log your cases below, the same day if you can." live /> : next ? <FieldCard title={`Next OPD: ${relDay(next.date, todayIST())}`} meta={`${BATCH_NAME[next.batch]}, ${inIndia(rangeLabel(next.start, next.end))}`} /> : null) : null;
   const refresh = () => void qc.invalidateQueries({ queryKey: clinicKeys.all });
   const saveBatch = async (b: Batch) => {
     setBusy(true);

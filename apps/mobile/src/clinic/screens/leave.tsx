@@ -4,14 +4,14 @@ import * as React from "react";
 import { Pressable, View } from "react-native";
 
 import { messageOf } from "@/api/errors";
-import { BackBar, OwnHeader, Button, Field, FieldCard, Label, QuietEmpty, Screen, Sheet, Skeleton, Stone, T, toast } from "@/ds";
+import { BackBar, OwnHeader, Button, Chips, Field, FieldCard, Label, QuietEmpty, Screen, Sheet, Skeleton, Stone, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { ProgressRing, RollingNumber } from "@/motion";
 import { AreaProvider, layout, space, useTheme } from "@/theme";
 import { clinicCalls, clinicKeys, useLeave } from "../api";
 import { ClinicLoaded } from "../loaded";
 import type { ClinicSession, LeavePage, LeaveRequest } from "../contract";
-import { canLeaveEarly, dateLabel, minutesOf, parseClock, rangeLabel, relDay, requestTitle, sessionTitle, timeLabel, todayIST } from "../logic";
+import { canLeaveEarly, dateLabel, earlyTimes, INDIA_TIME, inIndia, phoneAbroad, rangeLabel, relDay, requestTitle, sessionTitle, timeLabel, todayIST } from "../logic";
 import { LeavePill, StoneList } from "../ui";
 
 /** A whole-row tick: the row is the target (56px), the box shows the state. */
@@ -48,7 +48,23 @@ export function PickRow({ on, onPress, title, meta, radio, testID }: { on: boole
   );
 }
 
-const sessLine = (s: Pick<ClinicSession, "date" | "start" | "end">, today: string) => `${relDay(s.date, today)}, ${rangeLabel(s.start, s.end)}`;
+const sessLine = (s: Pick<ClinicSession, "date" | "start" | "end">, today: string) => `${relDay(s.date, today)}, ${inIndia(rangeLabel(s.start, s.end))}`;
+
+/**
+ * A small "are you sure" sheet before an action that cannot be taken back. The safe choice
+ * ("Keep it") closes; the action button locks while it is sent.
+ */
+export function ConfirmStep({ open, onClose, title, body, yes, onYes, busy, testID }: { open: boolean; onClose: () => void; title: string; body?: string; yes: string; onYes: () => void; busy?: boolean; testID?: string }) {
+  return (
+    <Sheet open={open} onClose={onClose} title={title} testID={testID}>
+      <View style={{ gap: space[4] }}>
+        {body ? <T tone="muted">{body}</T> : null}
+        <Button kind="quiet" label={yes} busy={busy} needsServer onPress={onYes} testID={testID ? `${testID}-yes` : undefined} />
+        <Button kind="text" full label="Keep it" onPress={onClose} testID={testID ? `${testID}-keep` : undefined} />
+      </View>
+    </Sheet>
+  );
+}
 
 /** Ask for leave: tick one or more upcoming sessions, write why. */
 function AskSheet({ open, onClose, page, onDone }: { open: boolean; onClose: () => void; page: LeavePage; onDone: () => void }) {
@@ -120,11 +136,11 @@ function EarlySheet({ open, onClose, page, onDone }: { open: boolean; onClose: (
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const s = options.find((o) => o.id === pick) ?? null;
+  const times = s ? earlyTimes(s.start, s.end) : [];
   const send = async () => {
     if (!s) return setError("Pick the session.");
-    const at = parseClock(time);
-    if (!at) return setError("Write the time, for example 5 pm or 17:30.");
-    if (minutesOf(at) <= minutesOf(s.start) || minutesOf(at) >= minutesOf(s.end)) return setError(`Pick a time between ${timeLabel(s.start)} and ${timeLabel(s.end)}.`);
+    const at = times.includes(time) ? time : null;
+    if (!at) return setError("Pick the time you will leave.");
     if (reason.trim().length < 3) return setError("Write a short reason.");
     setError(null);
     setBusy(true);
@@ -149,19 +165,53 @@ function EarlySheet({ open, onClose, page, onDone }: { open: boolean; onClose: (
         <T v="small" tone="muted">
           This does not use a leave.
         </T>
-        <View accessibilityRole="radiogroup">
-          {options.map((o) => (
-            <PickRow key={o.id} radio on={pick === o.id} onPress={() => setPick(o.id)} title={sessionTitle(o)} meta={sessLine(o, today)} testID={`early-pick-${o.id}`} />
-          ))}
-        </View>
-        <Field label="Leave at" value={time} onChangeText={setTime} placeholder={s ? `Before ${timeLabel(s.end)}` : "For example 5 pm"} maxLength={8} testID="early-time" />
-        <Field label="Reason" value={reason} onChangeText={setReason} maxLength={200} testID="early-reason" />
-        {error ? (
-          <T v="small" tone="alert" accessibilityRole="alert" testID="early-error">
-            {error}
+        {options.length ? (
+          <View accessibilityRole="radiogroup">
+            {options.map((o) => (
+              <PickRow
+                key={o.id}
+                radio
+                on={pick === o.id}
+                onPress={() => {
+                  setPick(o.id);
+                  setTime("");
+                }}
+                title={sessionTitle(o)}
+                meta={sessLine(o, today)}
+                testID={`early-pick-${o.id}`}
+              />
+            ))}
+          </View>
+        ) : (
+          <T v="small" tone="muted" testID="early-empty">
+            No session today or later to leave early from.
           </T>
+        )}
+        {s ? (
+          <View style={{ gap: space[2] }} testID="early-times">
+            <T v="small" tone="muted">
+              {phoneAbroad() ? `Leave at, ${INDIA_TIME}` : "Leave at"}
+            </T>
+            {times.length ? (
+              <Chips label="Leave at" value={time} onChange={setTime} options={times.map((t) => ({ id: t, name: timeLabel(t) }))} />
+            ) : (
+              <T v="small" tone="muted">
+                This session is too short to leave early from.
+              </T>
+            )}
+          </View>
         ) : null}
-        <Button label="Ask to leave early" busy={busy} needsServer onPress={() => void send()} testID="early-send" />
+        {options.length ? (
+          <>
+            <Field label="Reason" value={reason} onChangeText={setReason} maxLength={200} testID="early-reason" />
+            {error ? (
+              <T v="small" tone="alert" accessibilityRole="alert" testID="early-error">
+                {error}
+              </T>
+            ) : null}
+            <Button label="Ask to leave early" busy={busy} needsServer onPress={() => void send()} testID="early-send" />
+          </>
+        ) : null}
       </View>
     </Sheet>
   );
@@ -181,7 +231,7 @@ function RequestRow({ r, onCancel, today }: { r: LeaveRequest; onCancel: () => v
       {r.sessions.map((s) => (
         <T key={s.id} v="small" tone="muted" num>
           {s.title} · {s.date === today ? "Today" : dateLabel(s.date)}
-          {s.start ? `, ${timeLabel(s.start)}` : ""}
+          {s.start ? `, ${inIndia(timeLabel(s.start))}` : ""}
         </T>
       ))}
       {r.reason ? <T v="small">{r.reason}</T> : null}
@@ -234,15 +284,26 @@ export function LeaveScreen() {
     setSheet(null);
     refresh();
   };
+  // Cancel asks first; the sheet's button then sends once (busy at once, a second tap ignored).
+  const [asking, setAsking] = React.useState<LeaveRequest | null>(null);
+  const [cancelling, setCancelling] = React.useState<string | null>(null);
+  const lock = React.useRef(false);
   const cancel = async (id: string) => {
+    if (lock.current) return;
+    lock.current = true;
+    setCancelling(id);
     try {
       await clinicCalls.cancelLeave(id);
       haptic.success();
       toast.show("Request cancelled");
+      setAsking(null);
       refresh();
     } catch (e) {
       haptic.warn();
       toast.show(messageOf(e));
+    } finally {
+      lock.current = false;
+      setCancelling(null);
     }
   };
   const p0 = q.data;
@@ -286,7 +347,7 @@ export function LeaveScreen() {
                 {p.requests.length ? (
                   <StoneList>
                     {p.requests.map((r) => (
-                      <RequestRow key={r.id} r={r} today={today} onCancel={() => void cancel(r.id)} />
+                      <RequestRow key={r.id} r={r} today={today} onCancel={() => setAsking(r)} />
                     ))}
                   </StoneList>
                 ) : (
@@ -295,6 +356,16 @@ export function LeaveScreen() {
               </View>
               <AskSheet open={sheet === "ask"} onClose={() => setSheet(null)} page={p} onDone={done} />
               <EarlySheet open={sheet === "early"} onClose={() => setSheet(null)} page={p} onDone={done} />
+              <ConfirmStep
+                open={!!asking}
+                onClose={() => setAsking(null)}
+                title="Cancel this request?"
+                body={asking ? `${requestTitle(asking)}. The admin will not see it any more.` : undefined}
+                yes="Cancel request"
+                busy={!!cancelling}
+                onYes={() => asking && void cancel(asking.id)}
+                testID="req-confirm"
+              />
             </View>
           )}
         </ClinicLoaded>
