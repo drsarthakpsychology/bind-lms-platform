@@ -133,6 +133,9 @@ export async function loadRounds(db: Db, cohortId: string): Promise<RoundRow[] |
 /** The newest round that is not cancelled. */
 export const currentRound = (rows: readonly RoundRow[]): RoundRow | null => rows.find((r) => r.status !== "cancelled") ?? null;
 
+/** The newest published round: the schedule students have now (the current round may be the next period, still collecting). */
+export const publishedRound = (rows: readonly RoundRow[]): RoundRow | null => rows.find((r) => r.status === "published") ?? null;
+
 /** True once the database step for rounds is in. */
 export async function roundsReady(db: Db): Promise<boolean> {
   const r = await db.from("clinic_opd_rounds").select("id").limit(1);
@@ -262,7 +265,9 @@ export async function myRound(db: Db, userId: string, cohort: string | null | un
   let schedule: ClinicMyRound["schedule"] = null;
   let change: ClinicChangeRequest | null = null;
   let canAskChange = false;
-  if (status === "published") {
+  // The schedule is the newest published round's, also while the next period's answers are being collected.
+  const pub = publishedRound(rounds);
+  if (pub) {
     const team = await liveTeamOf(db, c.cohortId, userId);
     let teamOut: NonNullable<ClinicMyRound["schedule"]>["team"] = null;
     if (team) {
@@ -277,9 +282,10 @@ export async function myRound(db: Db, userId: string, cohort: string | null | un
     const today = todayOf(now);
     const names = await teamNames(db, c.cohortId);
     const days = (b.assignments as AssignmentPlus[]).filter((a) => a.user_id === userId && a.date >= today).sort((x, y) => x.date.localeCompare(y.date)).map((a) => dayOf(b, a, times, team?.row.id ?? null, names));
-    const person = cur.plan?.people.find((p) => p.userId === userId) ?? null;
-    const gotTimePref = pref && pref.time_pref !== "either" && person ? person.gotTime : null;
-    const note = gotTimePref === false && pref && person ? `${cap(pref.time_pref)} was full, so you are in the ${person.batch} this time.` : null;
+    const person = pub.plan?.people.find((p) => p.userId === userId) ?? null;
+    const pubPref = pub.id === cur.id ? pref : must(await db.from("clinic_opd_round_prefs").select("*").eq("round_id", pub.id).eq("user_id", userId).maybeSingle(), null as RoundPrefRow | null);
+    const gotTimePref = pubPref && pubPref.time_pref !== "either" && person ? person.gotTime : null;
+    const note = gotTimePref === false && pubPref && person ? `${cap(pubPref.time_pref)} was full, so you are in the ${person.batch} this time.` : null;
     schedule = { team: teamOut, days, gotTimePref, note };
     const rows = (soft(await db.from("clinic_day_requests").select("*").eq("cohort_id", c.cohortId).eq("user_id", userId).order("created_at", { ascending: false }), [] as DayRequestRow[]) ?? []).filter((r) => !isWeekdayRow(r));
     const waiting = rows.find((r) => r.status === "pending");
@@ -361,17 +367,18 @@ export async function prefFromOldPick(db: Db, cohortId: string, userId: string, 
 export async function todayRoundFields(db: Db, cohortId: string, userId: string, visits: readonly ClinicVisit[], now: number): Promise<ClinicTodayRoundFields> {
   const rounds = await loadRounds(db, cohortId).catch(() => null);
   const cur = rounds ? currentRound(rounds) : null;
-  if (!cur) return {};
+  if (!rounds || !cur) return {};
   const today = todayOf(now);
+  let prefDue: ClinicTodayRoundFields["prefDue"] = null;
   if (isOpenNow(cur, now)) {
     const filled = must(await db.from("clinic_opd_round_prefs").select("user_id").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as { user_id: string } | null);
-    return { prefDue: { closesAt: new Date(Date.parse(cur.prefs_close_at)).toISOString(), filled: Boolean(filled) }, nextOpd: null };
+    prefDue = { closesAt: new Date(Date.parse(cur.prefs_close_at)).toISOString(), filled: Boolean(filled) };
   }
-  if (cur.status !== "published") return { prefDue: null, nextOpd: null };
+  if (!publishedRound(rounds)) return { prefDue, nextOpd: null };
   const next = visits.filter((v) => v.date > today && v.state === "upcoming").sort((a, b) => a.date.localeCompare(b.date))[0];
-  if (!next) return { prefDue: null, nextOpd: null };
+  if (!next) return { prefDue, nextOpd: null };
   const team = await liveTeamOf(db, cohortId, userId);
-  return { prefDue: null, nextOpd: { date: next.date, batch: next.batch, start: next.start, end: next.end, teamName: team?.row.name ?? null } };
+  return { prefDue, nextOpd: { date: next.date, batch: next.batch, start: next.start, end: next.end, teamName: team?.row.name ?? null } };
 }
 
 /** Optional fields for GET /clinic/opd: the round line, and each day's team. */
@@ -383,7 +390,7 @@ export async function opdRoundFields(db: Db, cohortId: string, userId: string, b
   if (!cur) return { round: null, visits: [...visits] };
   const filled = must(await db.from("clinic_opd_round_prefs").select("user_id").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as { user_id: string } | null);
   const round = { status: studentStatus(cur, now), filled: Boolean(filled), closesAt: new Date(Date.parse(cur.prefs_close_at)).toISOString() };
-  if (cur.status !== "published") return { round, visits: [...visits] };
+  if (!publishedRound(rounds)) return { round, visits: [...visits] };
   const team = await liveTeamOf(db, cohortId, userId);
   const names = await teamNames(db, cohortId);
   const byId = new Map((b.assignments as AssignmentPlus[]).map((a) => [a.id, a]));
@@ -520,7 +527,8 @@ export async function roundAdmin(db: Db, cohort: string | null | undefined, canW
     ready: true,
     cohortId,
     canWrite,
-    mode: cur?.status === "published" ? "round" : "rotation",
+    // Same rule as the old team code: any round that is not cancelled switches the old rotation off.
+    mode: cur ? "round" : "rotation",
     times: ctx.times,
     round: cur ? adminRoundOf(cur, now) : null,
     answered: { count: people.filter((p) => p.answered).length, total: people.length },
@@ -535,7 +543,11 @@ export async function roundAdmin(db: Db, cohort: string | null | undefined, canW
 
 function closingOf(body: { closesAt?: string; closesOn?: string; closesTime?: string }, now: number): number {
   let at: number;
-  if (body.closesAt) at = Date.parse(body.closesAt);
+  if (body.closesAt) {
+    // A time with no zone ("2026-12-18T21:00") is India time, like every other clinic time.
+    const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(:\d{2}(\.\d+)?)?$/.exec(body.closesAt);
+    at = m ? instant(m[1]!, m[2]!) : Date.parse(body.closesAt);
+  }
   else if (body.closesOn) at = instant(body.closesOn, body.closesTime ?? "21:00");
   else at = instant(addDays(todayOf(now), 5), "21:00");
   if (!Number.isFinite(at) || at <= now) throw new ApiFail("bad_request", "Pick a closing time after now.", { fields: ["closesAt"] });
@@ -961,13 +973,15 @@ export async function editPreview(db: Db, id: string, edit: ClinicRoundPreviewEd
 async function writeDays(db: Db, ctx: MakeCtx, plan: RoundPlan, users: ReadonlySet<string> | null, rowByKey: Map<string, string>, actor: string, now: number): Promise<{ added: number; removed: number; changed: string[] }> {
   const { from, end } = ctx.window;
   const cohortId = ctx.round.cohort_id;
-  const inScope = (u: string) => !users || users.has(u);
+  // Publish (no `users`): only the scheduled students. Days of anyone else (test accounts, former members) stay as they are.
+  const scope = users ?? new Set(ctx.input.students.map((x) => x.userId));
+  const inScope = (u: string) => scope.has(u);
   const want: RotWant[] = plan.visits.filter((v) => inScope(v.userId) && v.date >= from && v.date <= end).map((v) => ({ userId: v.userId, date: v.date, batch: v.batch, teamId: v.teamKey, extra: v.guest }));
   const rows = (ctx.b.assignments as AssignmentPlus[]).filter((a) => inScope(a.user_id) && a.date >= from && a.date <= end);
   const live: LiveRow[] = rows.map((a) => ({ id: a.id, userId: a.user_id, date: a.date, batch: a.batch, logged: ctx.logged.has(a.id) }));
   const planned = [...new Set([...ctx.input.days.map((d) => `${d.date}|${d.batch}`), ...rows.map((a) => `${a.date}|${a.batch}`), ...want.map((w) => `${w.date}|${w.batch}`)])];
   const teamUsers = new Set([...plan.people.map((p) => p.userId), ...rows.map((a) => a.user_id)].filter(inScope));
-  const diff = diffPlan({ want, live, planned, teamUsers, teamBatches: new Set(BATCHES), onlyUsers: users ? [...users] : null });
+  const diff = diffPlan({ want, live, planned, teamUsers, teamBatches: new Set(BATCHES), onlyUsers: [...scope] });
   const stamp = iso(now);
   const keyOf = new Map(want.map((w) => [`${w.userId}|${w.date}`, w.teamId]));
   const teamFor = (u: string, d: string) => rowByKey.get(keyOf.get(`${u}|${d}`) ?? "") ?? null;
@@ -1014,7 +1028,11 @@ async function tellChanged(db: Db, cohortId: string, users: readonly string[], t
 export async function publishRound(db: Db, id: string, body: ClinicRoundPublishBody, actor: string, now: number): Promise<ClinicRoundPublishResult> {
   let r = await loadRound(db, id);
   await assertSandbox([r.cohort_id]);
-  if (r.status === "published") return { published: 0, removed: 0, notified: 0, teams: r.plan?.teams.length ?? 0, archived: 0, already: true };
+  if (r.status === "published") {
+    // Published, but the notices never went (a failure right after step 8): send them now, once.
+    const notified = !r.notified_at && r.plan ? await sendPublishNotices(db, r, r.plan, await ctxFor(db, r, now), actor, now) : 0;
+    return { published: 0, removed: 0, notified, teams: r.plan?.teams.length ?? 0, archived: 0, already: true };
+  }
   if ((r.status !== "draft" && r.status !== "publishing") || !r.plan) throw new ApiFail("conflict", "Make the schedule first.");
   // 0. Claim.
   const claimed = must(await db.from("clinic_opd_rounds").update({ status: "publishing", updated_at: iso(now) }).eq("id", r.id).in("status", ["draft", "publishing"]).select("*"), [] as RoundRow[]);
@@ -1022,7 +1040,6 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
   r = claimed[0];
   const plan = r.plan!;
   const ctx = await ctxFor(db, r, now);
-  const names = new Map(ctx.names);
   const hard = checkPlan(plan, ctx.input).filter((p) => p.hard);
   if (hard.length) {
     must(await db.from("clinic_opd_rounds").update({ status: "draft", updated_at: iso(now) }).eq("id", r.id).eq("status", "publishing"), null);
@@ -1051,7 +1068,9 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
     if (x.row) {
       // The name: the plan's, unless another team of the cohort already has it (then the row keeps its own).
       const clash = x.row.name !== x.pt.name && ctx.allTeams.some((t) => t.id !== x.row!.id && t.name === x.pt.name);
-      must(await db.from("clinic_teams").update({ ...fields, ...(clash ? {} : { name: x.pt.name }) }).eq("id", x.row.id), null);
+      // The chat link belongs to the group: it stays only on the same team with the same lead.
+      const sameGroup = x.pt.teamId === x.row.id && x.row.lead_id === x.pt.leadId;
+      must(await db.from("clinic_teams").update({ ...fields, ...(clash ? {} : { name: x.pt.name }), ...(sameGroup ? {} : { chat_link: null }) }).eq("id", x.row.id), null);
       rowByKey.set(x.pt.key, x.row.id);
       if (clash) x.pt.name = x.row.name;
     } else {
@@ -1087,25 +1106,31 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
   if (r.params?.weekdays || r.params?.seats || r.params?.seatsPerSession) settingsPatch.seats = seatsFor(r.params ?? {}, ctx.b.settings);
   if (r.params?.casesPerVisit) settingsPatch.cases_per_visit = r.params.casesPerVisit;
   must(await db.from("clinic_opd_settings").upsert(settingsPatch, { onConflict: "cohort_id" }), null);
-  // 8. Published, with the team rows written into the plan.
+  // 8. Published, with the team rows written into the plan. No notices asked: marked as done, so a later press sends none.
   const finalPlan: RoundPlan = { ...plan, teams: plan.teams.map((t) => ({ ...t, teamId: rowByKey.get(t.key) ?? t.teamId })) };
-  must(await db.from("clinic_opd_rounds").update({ status: "published", plan: finalPlan, published_at: iso(now), published_by: actor, updated_at: iso(now) }).eq("id", r.id), null);
+  const quiet = body.notify === false && !r.notified_at;
+  must(await db.from("clinic_opd_rounds").update({ status: "published", plan: finalPlan, published_at: iso(now), published_by: actor, updated_at: iso(now), ...(quiet ? { notified_at: iso(now) } : {}) }).eq("id", r.id), null);
   // 9. One notice per student, once.
-  let notified = 0;
-  if (body.notify !== false && !r.notified_at) {
-    const times = timesOf(ctx.b.settings);
-    for (const t of finalPlan.teams) {
-      const lead = t.leadId ? names.get(t.leadId) ?? null : null;
-      for (const u of t.members) {
-        const keys = finalPlan.visits.filter((v) => v.userId === u && v.date >= ctx.window.from).map((v) => `${v.date}|${v.batch}`).sort();
-        const when = `${clockWords(times[t.batch].start)} to ${clockWords(times[t.batch].end)}`;
-        const text = `You are in ${t.name}, ${t.batch}, ${when}.${lead ? ` Lead: ${lead}.` : ""} ${keys.length ? nextDaysLine(keys, times) : "No OPD days yet."} Open OPD to see your team.`;
-        notified += await notifyClinic({ userIds: [u], title: "Your OPD schedule is ready", text, sentBy: actor, link: "/opd" });
-      }
-    }
-    must(await db.from("clinic_opd_rounds").update({ notified_at: iso(now) }).eq("id", r.id), null);
-  }
+  const notified = quiet || r.notified_at ? 0 : await sendPublishNotices(db, r, finalPlan, ctx, actor, now);
   return { published: days.added, removed: days.removed, notified, teams: finalPlan.teams.length, archived: archive.length, already: false };
+}
+
+/** The one publish notice per student. Claimed first (notified_at from empty to now): only one press ever sends. */
+async function sendPublishNotices(db: Db, r: RoundRow, plan: RoundPlan, ctx: MakeCtx, actor: string, now: number): Promise<number> {
+  const won = must(await db.from("clinic_opd_rounds").update({ notified_at: iso(now) }).eq("id", r.id).is("notified_at", null).select("id"), [] as { id: string }[]);
+  if (!won.length) return 0;
+  const times = timesOf(ctx.b.settings);
+  let notified = 0;
+  for (const t of plan.teams) {
+    const lead = t.leadId ? ctx.names.get(t.leadId) ?? null : null;
+    for (const u of t.members) {
+      const keys = plan.visits.filter((v) => v.userId === u && v.date >= ctx.window.from).map((v) => `${v.date}|${v.batch}`).sort();
+      const when = `${clockWords(times[t.batch].start)} to ${clockWords(times[t.batch].end)}`;
+      const text = `You are in ${t.name}, ${t.batch}, ${when}.${lead ? ` Lead: ${lead}.` : ""} ${keys.length ? nextDaysLine(keys, times) : "No OPD days yet."} Open OPD to see your team.`;
+      notified += await notifyClinic({ userIds: [u], title: "Your OPD schedule is ready", text, sentBy: actor, link: "/opd" });
+    }
+  }
+  return notified;
 }
 
 /* --------------------------------------------- after publish, by hand */
@@ -1153,7 +1178,7 @@ export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, ac
   const r = await loadRound(db, id);
   await assertSandbox([r.cohort_id]);
   const rounds = unready(await loadRounds(db, r.cohort_id));
-  if (r.status !== "published" || !r.plan || currentRound(rounds)?.id !== r.id) throw new ApiFail("conflict", "Only the newest published schedule can be changed here.");
+  if (r.status !== "published" || !r.plan || publishedRound(rounds)?.id !== r.id) throw new ApiFail("conflict", "Only the newest published schedule can be changed here.");
   const ctx = await ctxFor(db, r, now);
   const cohortId = r.cohort_id;
   const plan = r.plan;
@@ -1244,8 +1269,8 @@ export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, ac
 /** Replacement dates for one of a student's dates (the change request queue). Empty outside round mode. */
 export async function makeupFor(db: Db, cohortId: string, userId: string, date: string, now: number): Promise<ClinicMakeupOption[]> {
   const rounds = await loadRounds(db, cohortId);
-  const cur = rounds ? currentRound(rounds) : null;
-  if (!cur || cur.status !== "published" || !cur.plan) return [];
+  const cur = rounds ? publishedRound(rounds) : null;
+  if (!cur || !cur.plan) return [];
   const ctx = await ctxFor(db, cur, now);
   const names = new Map(cur.plan.teams.map((t) => [t.key, t.name]));
   return makeupOptions(cur.plan, ctx.input, userId, date).map((o) => ({ ...o, teamName: names.get(o.teamKey) ?? null }));
