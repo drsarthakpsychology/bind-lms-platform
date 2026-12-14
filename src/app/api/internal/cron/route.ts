@@ -112,6 +112,14 @@ async function runTask(task: string): Promise<NextResponse> {
       // (this runs every 10 minutes; a crash still answers 500).
       return cronResponse(task, { ...report, receipts, errors: [] });
     }
+    case "task-reminders": {
+      // Lecture tasks (every 30 minutes): "due tomorrow" and "due now" to must-do
+      // students who have sent nothing. Each is sent once per task, so a repeat
+      // or overlapping run sends nothing new.
+      const { runTaskReminders } = await import("@/lib/notify/tasks");
+      const report = await runTaskReminders();
+      return cronResponse(task, { ...report });
+    }
     case "push-receipts": {
       const { checkReceipts } = await import("@/lib/app-api/push-receipts");
       return NextResponse.json({ ok: true, task, ...(await checkReceipts()) });

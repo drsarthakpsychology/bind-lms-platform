@@ -7,6 +7,8 @@ let db: FakeDb;
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => db }));
 const drains = vi.hoisted(() => ({ cert: vi.fn(async () => ({ sent: 2, left: 0, error: null as string | null })), people: vi.fn(async () => ({ error: null as string | null, sent: 1, failed: 0, left: 0 })) }));
 vi.mock("@/lib/certificates/server", () => ({ drainEmailQueue: drains.cert }));
+const tasks = vi.hoisted(() => ({ run: vi.fn(async () => ({ errors: [] as string[], scanned: 1, soon: 1, due: 0, sent: 3 })) }));
+vi.mock("@/lib/notify/tasks", () => ({ runTaskReminders: tasks.run }));
 vi.mock("@/lib/email/personal", () => ({ sendWaitingPersonal: drains.people, ALL_WAITING: { all: true } }));
 
 import { GET } from "./route";
@@ -75,5 +77,15 @@ describe("internal cron tasks", () => {
     drains.people.mockResolvedValueOnce({ error: "Couldn't read the waiting emails.", sent: 0, failed: 0, left: 0 });
     db = fakeDb({});
     expect((await call("drain-email-queues")).status).toBe(500);
+  });
+
+  it("task-reminders runs the lecture task reminders, and a failure answers 500", async () => {
+    const ok = await call("task-reminders");
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toMatchObject({ ok: true, task: "task-reminders", sent: 3 });
+    tasks.run.mockResolvedValueOnce({ errors: ["boom"], scanned: 0, soon: 0, due: 0, sent: 0 });
+    expect((await call("task-reminders")).status).toBe(500);
+    const r = await GET(new Request("https://x.test/api/internal/cron?task=task-reminders"));
+    expect(r.status).toBe(401);
   });
 });

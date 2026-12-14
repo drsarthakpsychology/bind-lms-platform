@@ -42,7 +42,8 @@ const CASES: Case[] = [
   { name: "prep", path: "/prep", mod: () => import("./prep/route"), budget: { cold: 2, warm: 2 } },
   { name: "study/modules", path: "/study/modules", mod: () => import("./study/modules/route"), budget: { cold: 2, warm: 2 } },
   { name: "study/state", path: "/study/state", mod: () => import("./study/state/route"), budget: { cold: 2, warm: 2 } },
-  { name: "courses", path: "/courses", mod: () => import("./courses/route"), budget: { cold: 3, warm: 3 } },
+  // 4 since lecture tasks (13 Dec): each course's tasks are read after its lectures, because only open lectures may carry a task.
+  { name: "courses", path: "/courses", mod: () => import("./courses/route"), budget: { cold: 4, warm: 4 } },
   { name: "library/medicines", path: "/library/medicines", mod: () => import("./library/medicines/route"), budget: { cold: 2, warm: 1 } },
   { name: "me", path: "/me", mod: () => import("./me/route"), budget: { cold: 2, warm: 2 } },
   { name: "notifications", path: "/notifications", mod: () => import("./notifications/route"), budget: { cold: 2, warm: 2 } },
