@@ -41,7 +41,7 @@ export async function runRoundReminders({ db, now, notify }: RoundReminderDeps):
         for (const p of people) if (p.role === "student" && p.status !== "blocked" && !isHiddenAccount(p)) students.push(p.id);
       }
       // With an invite list, only invited students are reminded.
-      const list = await invitedSet(db, r.id);
+      const list = await invitedSet(db, r);
       if (list) students.splice(0, students.length, ...students.filter((u) => list.has(u)));
       const answered = new Set((await fetchAll<RoundPrefRow>(() => db.from("clinic_opd_round_prefs").select("*").eq("round_id", r.id).order("user_id"))).map((p) => p.user_id));
       const userIds = students.filter((u) => !answered.has(u));

@@ -630,7 +630,7 @@ describe("OPD rounds: invite list and save once", () => {
 
   it("no list: everyone takes part, as before; the admin answer says the list is off", async () => {
     const r = await openR();
-    expect(r.data.invite).toEqual({ on: false, count: 0 });
+    expect(r.data.invite).toEqual({ on: false, count: 0, mode: "everyone" });
     expect(r.data.inviteCopied).toBeUndefined();
     expect(r.data.answered.total).toBe(ALL.length);
     expect(person(r.data, sid(2))).toMatchObject({ invited: true, email: "s2@example.com" });
@@ -648,7 +648,7 @@ describe("OPD rounds: invite list and save once", () => {
     const r = await invite([" S2@Example.com,s3@example.com;s4@example.com\ns2@example.com\n\ns5@EXAMPLE.com  nobody@example.com; far@example.com", "<s6@example.com>"]);
     expect(r.status).toBe(200);
     expect(r.data.inviteResult).toEqual({ added: 5, already: 0, notFound: ["nobody@example.com"], notInCohort: ["far@example.com"] });
-    expect(r.data.invite).toEqual({ on: true, count: 5 });
+    expect(r.data.invite).toEqual({ on: true, count: 5, mode: "list" });
     const again = await invite(["s3@example.com, s7@example.com"]);
     expect(again.data.inviteResult).toEqual({ added: 1, already: 1, notFound: [], notInCohort: [] });
     expect(again.data.invite.count).toBe(6);
@@ -693,22 +693,54 @@ describe("OPD rounds: invite list and save once", () => {
     expect(placed).toEqual([STUDENT_ID, sid(1), sid(2), sid(7)].sort());
   });
 
-  it("uninvite keeps the answer; the student drops out; clearInvites opens it to everyone", async () => {
+  it("uninvite keeps the answer; the student drops out; an emptied list means nobody; inviteAll opens it to everyone", async () => {
     await openR(T.admin, { ...OPEN, emails: ["asha@example.com", "s1@example.com", "s2@example.com"] });
     await pref(T.other, { timePref: "evening", weekdays: [2, 4], unavailable: [] });
     await leads([sid(1)]);
     const u = await patch({ action: "uninvite", userIds: [sid(1)] });
     expect(u.status).toBe(200);
-    expect(u.data.invite).toEqual({ on: true, count: 2 });
+    expect(u.data.invite).toEqual({ on: true, count: 2, mode: "list" });
     expect(u.data.answered).toEqual({ count: 0, total: 2 });
     expect(u.data.round.leadIds).toEqual([]);
     expect(tables().clinic_opd_round_prefs!.some((p) => p.user_id === sid(1))).toBe(true);
     expect(person(u.data, sid(1))).toMatchObject({ invited: false, answered: true });
     expect((await get(myRound, "/clinic/opd/round", T.other)).data).toMatchObject({ invited: false, round: null });
+    // Removing the last ones keeps invite only: nobody sees the form.
+    const last = await patch({ action: "uninvite", userIds: [STUDENT_ID, sid(2)] });
+    expect(last.data.invite).toEqual({ on: true, count: 0, mode: "list" });
+    expect(last.data.answered).toEqual({ count: 0, total: 0 });
+    expect((await get(myRound, "/clinic/opd/round", T.student)).data).toMatchObject({ invited: false, round: null, canEdit: false });
+    expect((await pref(T.student, { timePref: "morning", weekdays: [1, 2], unavailable: [] })).status).toBe(403);
+    const before = notices();
+    expect((await send(remind, `/clinic/admin/opd/round/${roundId()}/remind`, T.admin, {}, "POST", { id: roundId() })).data.notified).toBe(0);
+    expect(notices()).toBe(before);
+    // Clear the list: still nobody.
+    await invite(["s4@example.com"]);
     const c = await patch({ action: "clearInvites" });
-    expect(c.data.invite).toEqual({ on: false, count: 0 });
-    expect(c.data.answered).toEqual({ count: 1, total: ALL.length });
+    expect(c.data.invite).toEqual({ on: true, count: 0, mode: "list" });
+    expect((await get(myRound, "/clinic/opd/round", T.student)).data).toMatchObject({ invited: false, round: null });
+    // Let every student answer: everyone, and those not on the list are told.
+    const beforeAll = notices();
+    const all = await patch({ action: "inviteAll" });
+    expect(all.status).toBe(200);
+    expect(all.data.invite).toEqual({ on: false, count: 0, mode: "everyone" });
+    expect(all.data.answered).toEqual({ count: 1, total: ALL.length });
+    expect(notices() - beforeAll).toBe(ALL.length);
     expect((await get(myRound, "/clinic/opd/round", T.other)).data).toMatchObject({ invited: true, locked: true, canEdit: false });
+  });
+
+  it("an invite only round with an empty list carries to the next round as invite only", async () => {
+    const a = await openR(T.admin, { ...OPEN, emails: ["s3@example.com"] });
+    await patch({ action: "clearInvites" });
+    tables().clinic_opd_rounds!.find((x) => x.id === a.data.round.id)!.status = "published";
+    vi.setSystemTime(NOW + 60_000);
+    const pre = await get(admin, `/clinic/admin/opd/round?cohort=${COHORT}`, T.admin);
+    expect(pre.data.invite).toEqual({ on: true, count: 0, mode: "list" });
+    const before = notices();
+    const next = await openR();
+    expect(next.data.invite).toEqual({ on: true, count: 0, mode: "list" });
+    expect(notices()).toBe(before);
+    expect((await get(myRound, "/clinic/opd/round", T.student)).data).toMatchObject({ invited: false, round: null });
   });
 
   it("save once: a second save is 409; the admin can still change it; unlock allows exactly one more save", async () => {
@@ -762,24 +794,24 @@ describe("OPD rounds: invite list and save once", () => {
     vi.setSystemTime(NOW + 120_000);
     // Before opening, the admin answer describes the list the next open would copy.
     const pre = await get(admin, `/clinic/admin/opd/round?cohort=${COHORT}`, T.admin);
-    expect(pre.data.invite).toEqual({ on: true, count: 3 });
+    expect(pre.data.invite).toEqual({ on: true, count: 3, mode: "list" });
     const before = notices();
     const next = await openR();
     expect(next.status).toBe(200);
     expect(next.data.inviteCopied).toBe(3);
-    expect(next.data.invite).toEqual({ on: true, count: 3 });
+    expect(next.data.invite).toEqual({ on: true, count: 3, mode: "list" });
     expect(new Set(tables().notifications!.slice(before).map((n) => n.user_id))).toEqual(new Set([sid(3), sid(4), sid(5)]));
     // Emails given win over the copy.
     const nid = next.data.round.id as string;
     await send(patchRound, `/clinic/admin/opd/round/${nid}`, T.admin, { action: "cancel" }, "PATCH", { id: nid });
     const given = await openR(T.admin, { ...OPEN, emails: ["s6@example.com"] });
-    expect(given.data.invite).toEqual({ on: true, count: 1 });
+    expect(given.data.invite).toEqual({ on: true, count: 1, mode: "list" });
     expect(given.data.inviteCopied).toBeUndefined();
   });
 
   it("no earlier list: the admin answer says off before opening", async () => {
     const pre = await get(admin, `/clinic/admin/opd/round?cohort=${COHORT}`, T.admin);
-    expect(pre.data.invite).toEqual({ on: false, count: 0 });
+    expect(pre.data.invite).toEqual({ on: false, count: 0, mode: "everyone" });
   });
 
   it("removed while a draft exists: the draft stays as it is; the next Make leaves them out", async () => {
@@ -800,7 +832,7 @@ describe("OPD rounds: invite list and save once", () => {
   it("a view-only admin gets 403 on every new write", async () => {
     await openR();
     const id = roundId();
-    const bodies = [{ action: "invite", emails: ["s1@example.com"] }, { action: "uninvite", userIds: [sid(1)] }, { action: "clearInvites" }, { action: "unlock", userId: sid(1) }];
+    const bodies = [{ action: "invite", emails: ["s1@example.com"] }, { action: "uninvite", userIds: [sid(1)] }, { action: "clearInvites" }, { action: "inviteAll" }, { action: "unlock", userId: sid(1) }];
     for (const b of bodies) expect((await send(patchRound, `/clinic/admin/opd/round/${id}`, T.view, b, "PATCH", { id })).status).toBe(403);
     expect((await openR(T.view, { ...OPEN, emails: ["s1@example.com"] })).status).toBe(403);
   });
@@ -812,7 +844,7 @@ describe("OPD rounds: invite list and save once", () => {
     expect(o.data.invite).toBeUndefined();
     expect(o.data.answered.total).toBe(ALL.length);
     expect(person(o.data, sid(1)).invited).toBeUndefined();
-    for (const b of [{ action: "invite", emails: ["s1@example.com"] }, { action: "uninvite", userIds: [sid(1)] }, { action: "clearInvites" }, { action: "unlock", userId: sid(1) }]) {
+    for (const b of [{ action: "invite", emails: ["s1@example.com"] }, { action: "uninvite", userIds: [sid(1)] }, { action: "clearInvites" }, { action: "inviteAll" }, { action: "unlock", userId: sid(1) }]) {
       const r = await patch(b);
       expect(r.status).toBe(503);
     }

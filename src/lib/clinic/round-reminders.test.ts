@@ -75,6 +75,12 @@ describe("OPD preference last-day reminder", () => {
     expect(notices().map((n) => n.user_id)).toEqual(["u3"]);
   });
 
+  it("invite only with an empty list: nobody is reminded", async () => {
+    seed({ clinic_opd_rounds: [{ id: R, cohort_id: C, status: "collecting", prefs_close_at: new Date(CLOSE).toISOString(), last_day_sent_at: null, invite_mode: "list" }], clinic_opd_round_invites: [] });
+    expect((await run(CLOSE - 20 * HOUR)).sent).toBe(0);
+    expect(notices()).toHaveLength(0);
+  });
+
   it("before the invite step, everyone as before", async () => {
     seed({}, ["clinic_opd_round_invites"]);
     expect((await run(CLOSE - 20 * HOUR)).sent).toBe(2);
