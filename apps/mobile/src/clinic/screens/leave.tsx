@@ -356,7 +356,7 @@ export function LeaveScreen() {
                     ))}
                   </StoneList>
                 ) : (
-                  <QuietEmpty title="No requests yet" body="What you ask for shows here, with the admin's answer." />
+                  <QuietEmpty sketch="tray" action={{ label: "Ask for leave", onPress: () => setSheet("ask") }} title="No requests yet" body="What you ask for shows here, with the admin's answer." />
                 )}
               </View>
               <AskSheet open={sheet === "ask"} onClose={() => setSheet(null)} page={p} onDone={done} />

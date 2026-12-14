@@ -114,7 +114,7 @@ function Body({ d }: { d: MyAttendance }) {
             ))}
           </StoneList>
         ) : (
-          <QuietEmpty title="Nothing yet" body="Your sessions show here after the first one." action={{ label: "See the week", onPress: () => go("/clinic/schedule") }} />
+          <QuietEmpty sketch="calendar" title="Nothing yet" body="Your sessions show here after the first one." action={{ label: "See the week", onPress: () => go("/clinic/schedule") }} />
         )}
       </View>
     </View>

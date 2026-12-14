@@ -126,7 +126,7 @@ function PrepSetRun({ p, path }: { p: PrepSetParams; path: string }) {
   if (!set.questions.length) {
     return (
       <GameFrame testID="prep-set" title={set.title}>
-        <QuietEmpty title={p.list === "wrong" ? "Nothing to practise again" : p.list === "saved" ? "No saved questions" : "No questions here yet"} body={p.list ? "Questions show up here as you answer and save them." : "Try another topic."} />
+        <QuietEmpty sketch="tick" title={p.list === "wrong" ? "Nothing to practise again" : p.list === "saved" ? "No saved questions" : "No questions here yet"} body={p.list ? "Questions show up here as you answer and save them." : "Try another topic."} />
       </GameFrame>
     );
   }

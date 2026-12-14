@@ -309,7 +309,7 @@ export function SearchScreen() {
               ))}
             </View>
           ) : (
-            <QuietEmpty testID="search-empty" title="Nothing found" body={offline ? `Nothing on this phone matches "${term}". The full search needs the internet.` : `Nothing matches "${term}". Try a shorter word, or another name for it.`} />
+            <QuietEmpty sketch="search" testID="search-empty" title="Nothing found" body={offline ? `Nothing on this phone matches "${term}". The full search needs the internet.` : `Nothing matches "${term}". Try a shorter word, or another name for it.`} />
           )}
         </ScrollView>
       </Animated.View>

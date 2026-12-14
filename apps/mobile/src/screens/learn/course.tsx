@@ -113,7 +113,7 @@ export function CourseBody({ course }: { course: CourseDetail }) {
           }}
         />
       ) : null}
-      {course.empty ? <QuietEmpty title="No lectures yet" body="Lectures appear here week by week." /> : null}
+      {course.empty ? <QuietEmpty sketch="calendar" title="No lectures yet" body="Lectures appear here week by week." /> : null}
       <Swap k={tab} dir={dir} style={{ gap: space[5] }} testID="course-tab-body">
         {tab === "lectures" ? <WeekList course={course} /> : null}
         {tab === "materials" ? (

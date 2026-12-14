@@ -183,7 +183,7 @@ export function QuizRunner({ title, questions, submit, onDone, doneLabel }: { ti
               <OptionList testID="option" options={q.options.map(plainText)} picked={picked ?? null} onPick={(j) => setPicks((p) => ({ ...p, [q.key]: j }))} />
             </Swap>
           ) : (
-            <QuietEmpty title="No questions right now" body="Every question here is already right." />
+            <QuietEmpty sketch="tick" title="No questions right now" body="Every question here is already right." />
           )}
         </ScrollView>
         <View style={{ paddingHorizontal: layout.gutter, paddingTop: space[2], paddingBottom: insets.bottom + space[3], gap: space[1], backgroundColor: c.bg }}>

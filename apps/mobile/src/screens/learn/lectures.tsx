@@ -120,7 +120,7 @@ function CourseWeeks({ summary, titled }: { summary: CourseSummary; titled: bool
     <View style={{ gap: space[5] }}>
       {titled ? <T v="h2">{summary.title}</T> : null}
       <Fetched q={q} what="your lectures" skeleton={<TilesSkeleton rows={5} />}>
-        {(d) => (d.empty ? <QuietEmpty title="No lectures yet" body="Lectures appear here week by week." /> : <WeekList course={d} />)}
+        {(d) => (d.empty ? <QuietEmpty sketch="calendar" title="No lectures yet" body="Lectures appear here week by week." /> : <WeekList course={d} />)}
       </Fetched>
     </View>
   );

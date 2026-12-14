@@ -147,7 +147,7 @@ export function NotesBody({ d }: { d: RevisionNoteList }) {
           ))
         )
       ) : (
-        <QuietEmpty testID="notes-none" title="No note by that name" body="Try a shorter word, or look in the Quick reference." action={{ label: "Search the Quick reference", onPress: () => go(`/reference?q=${encodeURIComponent(text.trim())}`) }} />
+        <QuietEmpty sketch="search" testID="notes-none" title="No note by that name" body="Try a shorter word, or look in the Quick reference." action={{ label: "Search the Quick reference", onPress: () => go(`/reference?q=${encodeURIComponent(text.trim())}`) }} />
       )}
     </>
   );

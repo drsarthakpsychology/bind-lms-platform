@@ -108,7 +108,7 @@ function DayBody({ week, day, today, onOpen }: { week: ClinicWeek; day: string; 
           ))}
         </StoneList>
       ) : opd ? null : (
-        <QuietEmpty testID="day-empty" title="Nothing on this day" body="Pick another day above, or use the arrows to see another week." />
+        <QuietEmpty sketch="calendar" testID="day-empty" title="Nothing on this day" body="Pick another day above, or use the arrows to see another week." />
       )}
     </View>
   );

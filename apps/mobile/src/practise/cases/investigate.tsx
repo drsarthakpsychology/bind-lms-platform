@@ -112,7 +112,7 @@ function Picker({ onPick }: { onPick: (id: string) => void }) {
           ))}
         </RowList>
       ) : (
-        <QuietEmpty title="No case matches that" body="Try another name or place." testID="investigate-empty" />
+        <QuietEmpty sketch="search" title="No case matches that" body="Try another name or place." testID="investigate-empty" />
       )}
     </GameFrame>
   );
