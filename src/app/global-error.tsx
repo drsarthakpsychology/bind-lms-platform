@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import * as Sentry from "@sentry/nextjs";
+import { reportError } from "@/lib/monitoring/sentry-client";
 
 /**
  * Root-layout error boundary. `error.tsx` wraps pages but NOT the layout of
@@ -23,7 +23,7 @@ export default function GlobalError({
   React.useEffect(() => {
     // Root-layout failures are the rarest and most important to see: the
     // global boundary is the only code that runs when the layout itself threw.
-    Sentry.captureException(error);
+    reportError(error);
     console.error(error);
   }, [error]);
 

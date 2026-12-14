@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import * as Sentry from "@sentry/nextjs";
+import { reportError } from "@/lib/monitoring/sentry-client";
 
 import { ErrorState } from "@/components/design-system/error-state";
 import { SiteHeader } from "@/components/site/site-header";
@@ -23,7 +23,7 @@ export default function Error({
   React.useEffect(() => {
     // Report to Sentry (no-op locally / without a DSN). This runs in the
     // boundary's effect so hydration isn't blocked: Sentry de-dupes repeats.
-    Sentry.captureException(error);
+    reportError(error);
     console.error(error);
   }, [error]);
 
