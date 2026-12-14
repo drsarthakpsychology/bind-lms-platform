@@ -27,7 +27,9 @@ export default async function OpdPage() {
   const t = team.ok && team.data.ready ? team.data : null;
   const r = mine?.ok && mine.data.ready && mine.data.round ? mine.data : null;
   const state = prefState(r);
-  const published = state === "published";
+  // A published schedule can come together with the next period's preference form: both show.
+  const published = Boolean(r?.schedule);
+  const form = Boolean(r) && state !== "published";
   return (
     <PageFrame title="OPD cases">
       {res.ok ? (
@@ -38,7 +40,7 @@ export default async function OpdPage() {
           teamMode={published || Boolean(t?.team)}
           round={r ? (published ? "published" : "waiting") : null}
         >
-          {r && !published ? <MyPreference data={r} actions={{ save: saveRoundPref }} /> : null}
+          {r && form ? <MyPreference data={r} actions={{ save: saveRoundPref }} /> : null}
           {r && published ? (
             <>
               <MySchedule data={r} actions={{ setChatLink: saveChatLink }} />

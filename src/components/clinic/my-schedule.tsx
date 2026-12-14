@@ -25,7 +25,7 @@ export type ScheduleActions = { setChatLink: (body: ClinicChatLinkBody) => Promi
 export function MySchedule({ data, actions }: { data: ClinicMyRound; actions: ScheduleActions }) {
   const s = data.schedule;
   const off = useOffIndia();
-  if (!data.ready || data.round?.status !== "published" || !s) return null;
+  if (!data.ready || !s) return null;
   const t = s.team;
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
@@ -136,7 +136,7 @@ function TeamChat({ link, iAmLead, save, cohortId }: { link: string | null; iAmL
 
 /** "Team Cortex. Next: Tue 5 Jan" for the Me screen row (null when there is no published team). */
 export function opdTeamMeta(data: ClinicMyRound | null | undefined): string | null {
-  const t = data?.ready && data.round?.status === "published" ? data.schedule?.team : null;
+  const t = data?.ready ? data.schedule?.team : null;
   if (!t) return null;
   const next = data?.schedule?.days[0];
   return `${teamWord(t.name)}.${next ? ` Next: ${dayShort(next.date)}` : ""}`;

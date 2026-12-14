@@ -139,6 +139,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { href: "/admin/clinic/allowances", label: "Leaves allowed" },
       { href: "/admin/clinic/timetable", label: "Timetable" },
       { href: "/admin/clinic/opd", label: "OPD" },
+      { href: "/admin/clinic/schedule", label: "OPD schedule" },
       { href: "/admin/clinic/teams", label: "OPD teams" },
       { href: "/admin/clinic/trackers", label: "Trackers" },
     ],

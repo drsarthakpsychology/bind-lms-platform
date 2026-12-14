@@ -1,0 +1,216 @@
+import { dayMonth } from "@/components/clinic/round-format";
+import type { ClinicBatch, ClinicPlanReason, ClinicPlanStats, ClinicRoundAdmin, ClinicRoundPreview, ClinicRoundPublishResult, ClinicTimePref } from "@/lib/app-api/contract";
+import { TEAM_RULE } from "@/lib/clinic/team-plan";
+import { addDays, weekday } from "@/lib/clinic/time";
+
+/**
+ * Plain words and small sums for the OPD schedule screens (admin). No React,
+ * so tests read them directly. No dashes.
+ */
+
+export const ROUND_TABS = [
+  { id: "prefs", label: "1 Preferences" },
+  { id: "leads", label: "2 Leads" },
+  { id: "make", label: "3 Make schedule" },
+  { id: "preview", label: "4 Preview" },
+  { id: "published", label: "5 Published" },
+  { id: "requests", label: "Requests" },
+] as const;
+export type RoundTab = (typeof ROUND_TABS)[number]["id"];
+
+export const NOT_READY_LINE = "OPD preferences are not switched on yet. They start once the OPD preferences database update is run.";
+
+/** The step to open first, from the round's state. */
+export function defaultTab(a: Pick<ClinicRoundAdmin, "round">): RoundTab {
+  const r = a.round;
+  if (!r || r.status === "cancelled" || r.status === "collecting") return "prefs";
+  if (r.status === "closed") return r.leadIds.length ? "make" : "leads";
+  if (r.status === "draft" || r.status === "publishing") return "preview";
+  return "published";
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** "4 Jan to 28 Feb". */
+export function periodWords(start: string, end: string): string {
+  return `${dayMonth(start)} to ${dayMonth(end)}`;
+}
+
+/** "41 of 66 have answered". */
+export function answeredLine(a: Pick<ClinicRoundAdmin, "answered">): string {
+  return `${a.answered.count} of ${a.answered.total} have answered`;
+}
+
+/** "Morning 24, Evening 13, Either 4, Not answered 25". */
+export function countsLine(c: ClinicRoundAdmin["counts"]): string {
+  return `Morning ${c.morning}, Evening ${c.evening}, Either ${c.either}, Not answered ${c.none}`;
+}
+
+export const TIME_WORD: Record<ClinicTimePref, string> = { morning: "Morning", evening: "Evening", either: "Either" };
+
+/** Students per time of day for the lead estimate: morning and evening as said (or picked earlier), the rest split in proportion. */
+export function sideCounts(people: readonly Pick<ClinicRoundAdmin["people"][number], "timePref">[]): Record<ClinicBatch, number> & { rest: number; morningSaid: number; eveningSaid: number } {
+  let m = 0;
+  let e = 0;
+  let rest = 0;
+  for (const p of people) {
+    if (p.timePref === "morning") m++;
+    else if (p.timePref === "evening") e++;
+    else rest++;
+  }
+  const said = m + e;
+  const mShare = said ? Math.round((rest * m) / said) : Math.ceil(rest / 2);
+  return { morning: m + mShare, evening: e + (rest - mShare), rest, morningSaid: m, eveningSaid: e };
+}
+
+/** "So far 38 morning and 28 evening. Pick about 11 leads: 6 morning and 5 evening. That gives teams of 5 to 7." */
+export function suggestLine(a: Pick<ClinicRoundAdmin, "people" | "leads">): string {
+  const s = sideCounts(a.people);
+  const head = s.rest ? `So far ${s.morningSaid} morning, ${s.eveningSaid} evening and ${s.rest} either or not answered.` : `So far ${s.morningSaid} morning and ${s.eveningSaid} evening.`;
+  const g = a.leads.suggested;
+  return `${head} Pick about ${plural(g.total, "lead", "leads")}: ${g.morning} morning and ${g.evening} evening. That gives teams of ${TEAM_RULE.min} to ${TEAM_RULE.max}.`;
+}
+
+/** Leads by time of day: leads who said either (or nothing) go one at a time to the side with more students per lead. */
+export function leadSides(people: readonly Pick<ClinicRoundAdmin["people"][number], "userId" | "timePref">[], leadIds: readonly string[]): Record<ClinicBatch, number> {
+  const n = sideCounts(people);
+  const set = new Set(leadIds);
+  const out = { morning: 0, evening: 0 };
+  let flex = 0;
+  for (const p of people) {
+    if (!set.has(p.userId)) continue;
+    if (p.timePref === "morning" || p.timePref === "evening") out[p.timePref]++;
+    else flex++;
+  }
+  for (; flex > 0; flex--) {
+    const perM = out.morning ? n.morning / out.morning : Infinity;
+    const perE = out.evening ? n.evening / out.evening : Infinity;
+    if (perM >= perE) out.morning++;
+    else out.evening++;
+  }
+  return out;
+}
+
+/** The live line under the lead ticks: "11 leads picked: 6 morning, 5 evening. About 6 in each team." or what is missing. */
+export function leadsLiveLine(people: readonly Pick<ClinicRoundAdmin["people"][number], "userId" | "timePref">[], leadIds: readonly string[]): { text: string; alert: boolean } {
+  const n = sideCounts(people);
+  const l = leadSides(people, leadIds);
+  for (const b of ["morning", "evening"] as const) {
+    if (n[b] > 0 && n[b] > TEAM_RULE.max * l[b]) {
+      const more = Math.ceil(n[b] / TEAM_RULE.max) - l[b];
+      return { text: `${b === "morning" ? "Morning" : "Evening"} needs ${plural(more, "more lead", "more leads")}. Teams would be over ${TEAM_RULE.max}.`, alert: true };
+    }
+  }
+  const total = l.morning + l.evening;
+  if (!total) return { text: "No leads picked yet.", alert: false };
+  const about = Math.round((n.morning + n.evening) / total);
+  return { text: `${plural(total, "lead", "leads")} picked: ${l.morning} morning, ${l.evening} evening. About ${about} in each team.`, alert: false };
+}
+
+/** OPD dates from `from` (or today, if later) to `to` on the given weekdays (holidays not known here). */
+export function datesOn(from: string, to: string, weekdays: readonly number[], today: string): string[] {
+  const out: string[] = [];
+  const set = new Set(weekdays);
+  let d = from > today ? from : today;
+  for (let i = 0; d <= to && i < 400; i++, d = addDays(d, 1)) if (set.has(weekday(d))) out.push(d);
+  return out;
+}
+
+/** Visits each student needs: 7 cases at 2 a visit is 4 visits. */
+export function visitsFor(caseTarget: number, casesPerVisit: number): number {
+  return Math.ceil(Math.max(1, caseTarget) / Math.max(1, casesPerVisit));
+}
+
+/** Rough room before Make: per time of day, team OPD days needed against team OPD days the dates hold. */
+export function roomEstimate(o: { dates: number; leads: Record<ClinicBatch, number>; students: Record<ClinicBatch, number>; seats: Record<ClinicBatch, number>; visits: number }): Record<ClinicBatch, { need: number; have: number; teams: number }> {
+  const one = (b: ClinicBatch) => {
+    const teams = o.leads[b];
+    const size = teams ? Math.ceil(o.students[b] / teams) : 0;
+    const perSession = size ? Math.max(1, Math.floor(o.seats[b] / size)) : 1;
+    return { need: teams * o.visits, have: o.dates * perSession, teams };
+  };
+  return { morning: one("morning"), evening: one("evening") };
+}
+
+/** "Each team needs 4 OPD days. Morning: 6 teams need 24 days, your dates have 26. ..." or the short line per time of day. */
+export function roomLines(room: Record<ClinicBatch, { need: number; have: number; teams?: number }>, visits: number): { text: string; alert: boolean }[] {
+  const out: { text: string; alert: boolean }[] = [{ text: `Each team needs ${plural(visits, "OPD day", "OPD days")}.`, alert: false }];
+  for (const b of ["morning", "evening"] as const) {
+    const r = room[b];
+    if (!r.need) continue;
+    const word = b === "morning" ? "Morning" : "Evening";
+    if (r.have < r.need) out.push({ text: `${word} is short by ${plural(r.need - r.have, "OPD day", "OPD days")}. Add a ${b} day of the week, a later end date, or more students in one session.`, alert: true });
+    else out.push({ text: `${word}: ${r.teams !== undefined ? `${plural(r.teams, "team", "teams")} need` : "teams need"} ${plural(r.need, "day", "days")}, your dates have ${r.have}.`, alert: false });
+  }
+  return out;
+}
+
+/** The fairness strip of the preview, from the plan's numbers. */
+export function fairnessLines(stats: ClinicPlanStats, o: { people: number; visitsEach: number; casesPerVisit: number; names: (userId: string) => string }): { key: string; text: string; sub?: string; alert?: boolean }[] {
+  const out: { key: string; text: string; sub?: string; alert?: boolean }[] = [];
+  if (stats.time.asked) out.push({ key: "time", text: `Morning or evening: ${stats.time.got} of ${stats.time.asked} got what they asked for.` });
+  if (stats.days.visits) {
+    const pct = Math.round((stats.days.onTicked / stats.days.visits) * 100);
+    out.push({ key: "days", text: `Days: ${pct} of every 100 OPD visits fall on a day the student ticked.`, sub: `${plural(stats.days.all, "student has", "students have")} every visit on a ticked day, ${stats.days.most} have most, ${stats.days.none} have none.` });
+  }
+  out.push(
+    stats.awayClashes
+      ? { key: "away", text: `Dates away: ${plural(stats.awayClashes, "visit is", "visits are")} on a date the student cannot come. Fix this before you publish.`, alert: true }
+      : { key: "away", text: "Dates away: no student is placed on a date they cannot come." },
+  );
+  const below = stats.cases.below;
+  if (!below.length) out.push({ key: "cases", text: `Cases: every student has ${plural(o.visitsEach, "visit", "visits")}, about ${o.visitsEach * o.casesPerVisit} cases.` });
+  else {
+    const fewer = stats.cases.min;
+    out.push({
+      key: "cases",
+      text: `${plural(Math.max(0, o.people - below.length), "student has", "students have")} ${plural(o.visitsEach, "visit", "visits")}. ${below.length} ${below.length === 1 ? "has" : "have"} ${fewer === o.visitsEach - 1 ? plural(fewer, "visit", "visits") : "fewer"}, about ${fewer * o.casesPerVisit} cases.`,
+      sub: below.map(o.names).join(", "),
+    });
+  }
+  const size = (b: ClinicBatch) => {
+    const s = stats.sizes[b];
+    if (!s.teams) return null;
+    return `${b} ${plural(s.teams, "team", "teams")} of ${s.min === s.max ? s.min : `${s.min} or ${s.max}`}`;
+  };
+  const sizes = [size("morning"), size("evening")].filter(Boolean) as string[];
+  if (sizes.length) out.push({ key: "teams", text: `Teams: ${sizes.map((x, i) => (i ? x.charAt(0).toUpperCase() + x.slice(1) : x)).join(". ")}.` });
+  if (stats.noAnswer) out.push({ key: "none", text: `Not answered: ${plural(stats.noAnswer, "student", "students")}, placed where there was room.` });
+  return out;
+}
+
+export const REASON_WORD: Record<ClinicPlanReason, string> = {
+  time_full: "Time of day was full",
+  no_answer: "Did not answer",
+  guest_day: "A day with another team",
+  short: "Fewer visits",
+  joined_late: "Joined late",
+  moved_by_hand: "Moved by hand",
+};
+
+/** Said before "Shuffle teams again" when there are hand changes; null when there are none. */
+export function shuffleAsk(p: Pick<ClinicRoundPreview, "teams" | "handLeads">): string | null {
+  const moved = p.teams.reduce((n, t) => n + t.members.filter((m) => m.locked).length, 0);
+  const leads = p.handLeads ?? 0;
+  if (!moved && !leads) return null;
+  const parts: string[] = [];
+  if (moved) parts.push(`You moved ${plural(moved, "student", "students")} by hand. Keep those moves?`);
+  if (leads) parts.push(`Lead changes you made by hand (${leads}) are not kept by a new shuffle.`);
+  return parts.join(" ");
+}
+
+/** The publish confirm. */
+export function publishAsk(o: { start: string; end: string; students: number }): string {
+  return `Publish the OPD schedule for ${periodWords(o.start, o.end)}? ${plural(o.students, "student", "students")} will be told once.`;
+}
+
+/** What Publish did, in one line. */
+export function publishedLine(r: ClinicRoundPublishResult): string {
+  if (r.already) return "This schedule was already published. Nobody was told again.";
+  return r.notified ? `Published. ${plural(r.notified, "student", "students")} told.` : "Published. Nobody was told.";
+}
+
+/** "Fri 20 Dec" style for a date, plus "morning" / "evening". */
+export function sessionWord(date: string, batch: ClinicBatch): string {
+  return `${dayMonth(date)}, ${batch}`;
+}

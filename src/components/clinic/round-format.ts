@@ -55,7 +55,10 @@ export function prefSummary(pref: NonNullable<ClinicMyRound["pref"]>): string {
   return parts.join(" ");
 }
 
-/** Which part of the OPD screen a round answer asks for. "none": show what shows today. */
+/**
+ * Which preference part of the OPD screen a round answer asks for. "none": show what shows today.
+ * "published": no form. A published schedule (`schedule`) can come with an open or closed next round: show both.
+ */
 export type PrefState = "none" | "open_empty" | "open_filled" | "closed_filled" | "closed_empty" | "published";
 
 export function prefState(data: ClinicMyRound | null | undefined): PrefState {

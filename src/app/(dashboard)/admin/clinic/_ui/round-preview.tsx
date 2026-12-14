@@ -1,0 +1,539 @@
+"use client";
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
+
+import { BATCH_LABEL, dayShort } from "@/components/clinic/format";
+import type { Res } from "@/components/clinic/result";
+import { dayMonth, teamWord } from "@/components/clinic/round-format";
+import type {
+  ClinicMakeupOption,
+  ClinicRoundAdmin,
+  ClinicRoundLiveEdit,
+  ClinicRoundMakeBody,
+  ClinicRoundPreview,
+  ClinicRoundPreviewEdit,
+  ClinicRoundPublishBody,
+  ClinicRoundPublishResult,
+} from "@/lib/app-api/contract";
+import { cn } from "@/lib/utils";
+import { Block, Empty, Notice, Rows, RowItem, Tag, btn, control, table } from "../../_v2/kit";
+import { Confirm, Msg, useAct } from "./round";
+import { REASON_WORD, fairnessLines, publishAsk, publishedLine, shuffleAsk } from "./round-logic";
+
+/**
+ * OPD schedule, steps 4 and 5 (admin): the preview with its fairness numbers,
+ * hand changes, a new shuffle, Start over and Publish; then the published
+ * schedule with changes that tell only the students they touch. View-only
+ * admins see the same views with no buttons.
+ */
+
+export type VisitChoices = { dates: { date: string; options: ClinicMakeupOption[] }[] };
+
+export type PreviewActions = {
+  edit: (id: string, body: ClinicRoundPreviewEdit) => Promise<Res<ClinicRoundPreview>>;
+  make: (id: string, body: ClinicRoundMakeBody) => Promise<Res<ClinicRoundPreview>>;
+  publish: (id: string, body: ClinicRoundPublishBody) => Promise<Res<ClinicRoundPublishResult>>;
+  live: (id: string, body: ClinicRoundLiveEdit) => Promise<Res<ClinicRoundPreview>>;
+  visitChoices: (roundId: string, userId: string) => Promise<Res<VisitChoices>>;
+};
+
+type Team = ClinicRoundPreview["teams"][number];
+type Member = Team["members"][number];
+
+export function RoundPreview({
+  admin,
+  preview,
+  actions,
+  canWrite,
+  publishedHref,
+}: {
+  admin: ClinicRoundAdmin;
+  preview: ClinicRoundPreview;
+  actions: PreviewActions;
+  canWrite: boolean;
+  publishedHref: string;
+}) {
+  const router = useRouter();
+  const [view, setView] = React.useState<"team" | "day">("team");
+  const [ask, setAsk] = React.useState<null | "shuffle" | "discard" | "publish">(null);
+  const [tell, setTell] = React.useState(true);
+  const { pending, msg, act } = useAct();
+  const live = preview.status === "published";
+  const draft = preview.status === "draft" || preview.status === "publishing";
+  if (!preview.made) return <Empty>No schedule made yet. Make it in step 3.</Empty>;
+
+  const people = preview.teams.reduce((n, t) => n + t.members.length, 0);
+  const nameOf = new Map(preview.teams.flatMap((t) => t.members.map((m) => [m.userId, m.name ?? "Student"] as const)));
+  const lines = preview.stats ? fairnessLines(preview.stats, { people, visitsEach: preview.visitsEach, casesPerVisit: admin.defaults.casesPerVisit, names: (u) => nameOf.get(u) ?? "Student" }) : [];
+  const hard = preview.problems.filter((p) => p.hard);
+  const warn = preview.problems.filter((p) => !p.hard);
+  const shuffleLine = shuffleAsk(preview);
+  const r = admin.round;
+
+  return (
+    <div className="flex min-w-0 flex-col gap-[var(--ds-5)]">
+      {preview.stale.length ? (
+        <Notice>
+          <span>
+            Things changed since this preview: {preview.stale.join(" ")} Make it again or fix them below.
+          </span>
+        </Notice>
+      ) : null}
+      {hard.length ? (
+        <Notice tone="alert">
+          <span>
+            Fix these before you publish: {hard.map((p) => p.text).join(" ")}
+          </span>
+        </Notice>
+      ) : null}
+      {warn.length ? (
+        <Notice>
+          <span>{warn.map((p) => p.text).join(" ")}</span>
+        </Notice>
+      ) : null}
+      {preview.noSession.length ? (
+        <Notice>
+          <span>
+            {preview.noSession.length} OPD {preview.noSession.length === 1 ? "date has" : "dates have"} no session in the timetable yet. Students cannot scan there until you make sessions.
+          </span>
+        </Notice>
+      ) : null}
+
+      {lines.length ? (
+        <Block title={live ? "How it came out" : "How fair it is"}>
+          <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+            {lines.map((l) => (
+              <li key={l.key} className="flex min-w-0 flex-col gap-0.5 py-2.5">
+                <span className={cn("type-small font-semibold type-num [overflow-wrap:anywhere]", l.alert && "text-status-alert-fg")}>{l.text}</span>
+                {l.sub ? <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{l.sub}</span> : null}
+              </li>
+            ))}
+          </ul>
+          {preview.edits ? <p className="type-caption text-muted-foreground type-num">{preview.edits} {preview.edits === 1 ? "change" : "changes"} made by hand.</p> : null}
+        </Block>
+      ) : null}
+
+      {canWrite && draft ? (
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <button type="button" disabled={pending !== null || hard.length > 0} className={btn.primary} onClick={() => setAsk("publish")}>
+              Publish
+            </button>
+            <button
+              type="button"
+              disabled={pending !== null}
+              className={btn.quiet}
+              onClick={() => (shuffleLine ? setAsk("shuffle") : void act("shuffle", () => actions.make(preview.roundId, { reroll: true }), () => "Shuffled again."))}
+            >
+              {pending === "shuffle" ? "Shuffling" : "Shuffle teams again"}
+            </button>
+            <button type="button" disabled={pending !== null} className={btn.ghost} onClick={() => setAsk("discard")}>
+              Start over
+            </button>
+          </div>
+          {ask === "shuffle" && shuffleLine ? (
+            <div role="group" aria-label="Confirm" className="flex min-w-0 flex-col gap-2 border-y border-[var(--ds-hairline)] py-3">
+              <p className="type-small font-semibold [overflow-wrap:anywhere]">{shuffleLine}</p>
+              <span className="flex flex-wrap gap-2">
+                <button type="button" disabled={pending !== null} className={btn.ink} onClick={() => void act("shuffle", () => actions.make(preview.roundId, { reroll: true, keepHandMoves: true }), () => "Shuffled again. Your moves are kept.").then((ok) => ok && setAsk(null))}>
+                  Keep my moves
+                </button>
+                <button type="button" disabled={pending !== null} className={btn.quiet} onClick={() => void act("shuffle", () => actions.make(preview.roundId, { reroll: true, keepHandMoves: false }), () => "Shuffled again.").then((ok) => ok && setAsk(null))}>
+                  Start fresh
+                </button>
+                <button type="button" disabled={pending !== null} className={btn.ghost} onClick={() => setAsk(null)}>
+                  Back
+                </button>
+              </span>
+            </div>
+          ) : null}
+          {ask === "discard" ? (
+            <Confirm title="Start over?" body="The draft is thrown away. Answers and leads are kept." yes="Start over" danger pending={pending !== null} onBack={() => setAsk(null)} onYes={() => void act("discard", () => actions.edit(preview.roundId, { action: "discard" }), () => "The draft is gone. Make the schedule again.").then((ok) => ok && setAsk(null))} />
+          ) : null}
+          {ask === "publish" && r ? (
+            <Confirm
+              title={publishAsk({ start: r.startDate, end: r.endDate, students: people })}
+              body="Live teams and OPD days from today on are replaced. Days already done or with cases logged stay."
+              yes="Publish"
+              pending={pending !== null}
+              onBack={() => setAsk(null)}
+              onYes={() =>
+                void act("publish", () => actions.publish(preview.roundId, { notify: tell }), (d) => publishedLine(d), false).then((ok) => {
+                  if (ok) {
+                    setAsk(null);
+                    router.push(publishedHref);
+                    router.refresh();
+                  }
+                })
+              }
+            >
+              <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
+                <input type="checkbox" checked={tell} onChange={(e) => setTell(e.target.checked)} className="size-5 accent-[var(--link)]" />
+                <span className="type-small">Tell students</span>
+              </label>
+            </Confirm>
+          ) : null}
+        </div>
+      ) : null}
+      <Msg msg={msg} />
+
+      <div role="group" aria-label="View" className="flex gap-1">
+        {(["team", "day"] as const).map((v) => (
+          <button key={v} type="button" aria-pressed={view === v} className={cn(btn.ghost, view === v && "bg-[var(--ds-tint)]")} onClick={() => setView(v)}>
+            {v === "team" ? "By team" : "By day"}
+          </button>
+        ))}
+      </div>
+
+      {view === "team" ? (
+        <div className="flex min-w-0 flex-col gap-[var(--ds-5)]">
+          {(["morning", "evening"] as const).map((b) => {
+            const teams = preview.teams.filter((t) => t.batch === b);
+            if (!teams.length) return null;
+            return (
+              <Block key={b} title={BATCH_LABEL[b]} count={`${teams.length} ${teams.length === 1 ? "team" : "teams"}`}>
+                <Rows label={`${BATCH_LABEL[b]} teams`}>
+                  {teams.map((t) => (
+                    <TeamBlock key={t.key} team={t} preview={preview} actions={actions} canWrite={canWrite && (draft || live)} live={live} />
+                  ))}
+                </Rows>
+              </Block>
+            );
+          })}
+        </div>
+      ) : (
+        <ByDay preview={preview} />
+      )}
+
+      {live && preview.notInSchedule?.length ? <NotInSchedule preview={preview} add={actions.live} canWrite={canWrite} /> : null}
+    </div>
+  );
+}
+
+function TeamBlock({ team, preview, actions, canWrite, live }: { team: Team; preview: ClinicRoundPreview; actions: PreviewActions; canWrite: boolean; live: boolean }) {
+  const [swap, setSwap] = React.useState("");
+  const [link, setLink] = React.useState(false);
+  const { pending, msg, act } = useAct();
+  const others = preview.teams.filter((t) => t.key !== team.key);
+  return (
+    <RowItem>
+      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <span className="type-body font-semibold [overflow-wrap:anywhere]">{teamWord(team.name)}</span>
+          <span className="type-small text-muted-foreground type-num">
+            {team.members.length} {team.members.length === 1 ? "student" : "students"}. Lead: {team.leadName ?? "none"}
+          </span>
+        </span>
+        {!team.leadId ? <Tag tone="warn">Pick a lead</Tag> : null}
+      </div>
+      <p className="type-small text-muted-foreground type-num [overflow-wrap:anywhere]">{team.days.length ? team.days.map(dayMonth).join(", ") : "No OPD days"}</p>
+      <ul className="flex min-w-0 flex-col">
+        {team.members.map((m) => (
+          <MemberRow key={m.userId} m={m} team={team} preview={preview} actions={actions} canWrite={canWrite} live={live} />
+        ))}
+      </ul>
+      {canWrite && !live && others.length ? (
+        <span className="flex flex-wrap items-center gap-2">
+          <select aria-label={`Swap the lead of ${teamWord(team.name)} with`} value={swap} disabled={pending !== null} onChange={(e) => setSwap(e.target.value)} className={cn(control, "w-56")}>
+            <option value="">Swap lead with</option>
+            {others.map((t) => (
+              <option key={t.key} value={t.key}>
+                {teamWord(t.name)} ({t.batch})
+              </option>
+            ))}
+          </select>
+          {swap ? (
+            <button type="button" disabled={pending !== null} className={btn.ink} onClick={() => void act("swap", () => actions.edit(preview.roundId, { action: "swapLead", a: team.key, b: swap }), () => "Leads swapped.").then((ok) => ok && setSwap(""))}>
+              {pending === "swap" ? "Swapping" : "Swap lead"}
+            </button>
+          ) : null}
+        </span>
+      ) : null}
+      {canWrite && live && team.teamId ? (
+        link ? (
+          <ChatLinkForm teamId={team.teamId} roundId={preview.roundId} live={actions.live} onDone={() => setLink(false)} />
+        ) : (
+          <button type="button" className={cn(btn.ghost, "self-start")} onClick={() => setLink(true)}>
+            Team chat link
+          </button>
+        )
+      ) : null}
+      <Msg msg={msg} />
+    </RowItem>
+  );
+}
+
+function ChatLinkForm({ teamId, roundId, live, onDone }: { teamId: string; roundId: string; live: PreviewActions["live"]; onDone: () => void }) {
+  const [v, setV] = React.useState("");
+  const { pending, msg, act } = useAct();
+  return (
+    <form
+      className="flex min-w-0 flex-wrap items-center gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void act("link", () => live(roundId, { action: "chatLink", teamId, link: v.trim() || null }), () => "Saved. Nobody is told.").then((ok) => ok && onDone());
+      }}
+    >
+      <input type="url" aria-label="Group chat link" placeholder="https://" value={v} onChange={(e) => setV(e.target.value)} maxLength={300} className={cn(control, "w-72")} />
+      <button type="submit" disabled={pending !== null} className={btn.ink}>
+        {pending ? "Saving" : v.trim() ? "Save link" : "Clear link"}
+      </button>
+      <button type="button" className={btn.ghost} onClick={onDone}>
+        Cancel
+      </button>
+      <Msg msg={msg} />
+    </form>
+  );
+}
+
+type Ask = null | { kind: "lead" } | { kind: "move"; to: Team } | { kind: "visit" } | { kind: "remove" };
+
+function MemberRow({ m, team, preview, actions, canWrite, live }: { m: Member; team: Team; preview: ClinicRoundPreview; actions: PreviewActions; canWrite: boolean; live: boolean }) {
+  const [ask, setAsk] = React.useState<Ask>(null);
+  const { pending, msg, act } = useAct();
+  const name = m.name ?? "Student";
+  const others = preview.teams.filter((t) => t.key !== team.key && (!live || t.teamId));
+  const told = live ? ` ${name} is told.` : "";
+  return (
+    <li className="flex min-w-0 flex-col gap-2 py-1.5">
+      <div className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:min-h-9">
+        <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 type-small">
+          <span className={cn("[overflow-wrap:anywhere]", m.lead && "font-semibold")}>{name}</span>
+          {m.lead ? <span className="text-muted-foreground">Lead</span> : null}
+          {m.gotTime === false ? <Tag tone="warn">Not their time of day</Tag> : null}
+          {m.reasons.filter((x) => x !== "time_full").map((x) => (
+            <Tag key={x}>{REASON_WORD[x]}</Tag>
+          ))}
+          {m.locked ? <Tag>Moved by hand</Tag> : null}
+        </span>
+        {canWrite ? (
+          <select
+            aria-label={`Change ${name}`}
+            value=""
+            disabled={pending !== null}
+            className={cn(control, "w-44")}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === "lead") setAsk({ kind: "lead" });
+              else if (v === "visit") setAsk({ kind: "visit" });
+              else if (v === "remove") setAsk({ kind: "remove" });
+              else if (v.startsWith("to:")) {
+                const t = others.find((x) => x.key === v.slice(3));
+                if (t) setAsk({ kind: "move", to: t });
+              }
+            }}
+          >
+            <option value="">{pending ? "Saving" : "Change"}</option>
+            {!m.lead ? <option value="lead">Make lead</option> : null}
+            <option value="visit">Move a visit</option>
+            {others.map((t) => (
+              <option key={t.key} value={`to:${t.key}`}>
+                Move to {teamWord(t.name)} ({t.batch})
+              </option>
+            ))}
+            {live ? <option value="remove">Take out</option> : null}
+          </select>
+        ) : null}
+      </div>
+      {ask?.kind === "lead" ? (
+        <Confirm
+          title={`Make ${name} the lead of ${teamWord(team.name)}?`}
+          body={live ? "The team is told." : undefined}
+          yes="Make lead"
+          pending={pending !== null}
+          onBack={() => setAsk(null)}
+          onYes={() => void act("lead", () => (live && team.teamId ? actions.live(preview.roundId, { action: "lead", teamId: team.teamId, userId: m.userId }) : actions.edit(preview.roundId, { action: "lead", teamKey: team.key, userId: m.userId }))).then((ok) => ok && setAsk(null))}
+        />
+      ) : null}
+      {ask?.kind === "move" ? (
+        <Confirm
+          title={`Move ${name} to ${teamWord(ask.to.name)}?`}
+          body={`${teamWord(ask.to.name)} would have ${ask.to.members.length + 1}.${ask.to.batch !== team.batch ? ` ${name} changes to the ${ask.to.batch}.` : ""} Their OPD days change to that team's days.${told}`}
+          yes="Move"
+          pending={pending !== null}
+          onBack={() => setAsk(null)}
+          onYes={() => {
+            const to = ask.to;
+            void act("move", () => (live && to.teamId ? actions.live(preview.roundId, { action: "move", userId: m.userId, toTeamId: to.teamId }) : actions.edit(preview.roundId, { action: "move", userId: m.userId, toTeamKey: to.key }))).then((ok) => ok && setAsk(null));
+          }}
+        />
+      ) : null}
+      {ask?.kind === "remove" ? (
+        <Confirm title={`Take ${name} out of the schedule?`} body={`Their OPD days from today on are removed. Days already done stay.${told}`} yes="Take out" danger pending={pending !== null} onBack={() => setAsk(null)} onYes={() => void act("remove", () => actions.live(preview.roundId, { action: "remove", userId: m.userId })).then((ok) => ok && setAsk(null))} />
+      ) : null}
+      {ask?.kind === "visit" ? <VisitMover m={m} preview={preview} actions={actions} live={live} onDone={() => setAsk(null)} /> : null}
+      <Msg msg={msg} />
+    </li>
+  );
+}
+
+/** Move one of a student's visits to a date with a free seat. */
+function VisitMover({ m, preview, actions, live, onDone }: { m: Member; preview: ClinicRoundPreview; actions: PreviewActions; live: boolean; onDone: () => void }) {
+  const [choices, setChoices] = React.useState<VisitChoices | null>(null);
+  const [loadErr, setLoadErr] = React.useState<string | null>(null);
+  const [from, setFrom] = React.useState("");
+  const [to, setTo] = React.useState("");
+  const { pending, msg, act } = useAct();
+  const name = m.name ?? "Student";
+  React.useEffect(() => {
+    let on = true;
+    actions
+      .visitChoices(preview.roundId, m.userId)
+      .then((r) => {
+        if (!on) return;
+        if (r.ok) setChoices(r.data);
+        else setLoadErr(r.error);
+      })
+      .catch(() => on && setLoadErr("Could not reach the server."));
+    return () => {
+      on = false;
+    };
+  }, [actions, preview.roundId, m.userId]);
+  const options = choices?.dates.find((d) => d.date === from)?.options ?? [];
+  return (
+    <div role="group" aria-label={`Move a visit of ${name}`} className="flex min-w-0 flex-col gap-2 border-y border-[var(--ds-hairline)] py-3">
+      <p className="type-small font-semibold">Move one of {name}&apos;s visits</p>
+      {loadErr ? (
+        <p role="alert" className="type-small text-status-alert-fg">
+          {loadErr}
+        </p>
+      ) : !choices ? (
+        <p className="type-small text-muted-foreground">Loading</p>
+      ) : !choices.dates.length ? (
+        <p className="type-small text-muted-foreground">No visits ahead to move.</p>
+      ) : (
+        <div className="flex min-w-0 flex-wrap gap-2">
+          <select aria-label="Visit to move" value={from} onChange={(e) => { setFrom(e.target.value); setTo(""); }} className={cn(control, "w-48")}>
+            <option value="">Pick a visit</option>
+            {choices.dates.map((d) => (
+              <option key={d.date} value={d.date}>
+                {dayShort(d.date)}
+              </option>
+            ))}
+          </select>
+          {from ? (
+            <select aria-label="Move it to" value={to} onChange={(e) => setTo(e.target.value)} className={cn(control, "w-72")}>
+              <option value="">{options.length ? "Move it to" : "No date has a free seat"}</option>
+              {options.map((o) => (
+                <option key={`${o.date}|${o.batch}`} value={o.date}>
+                  {dayShort(o.date)}, {o.batch}, {o.teamName ? teamWord(o.teamName) : "another team"}, {o.freeSeats} free{o.ticked ? ", a ticked day" : ""}
+                </option>
+              ))}
+            </select>
+          ) : null}
+        </div>
+      )}
+      {live ? <p className="type-caption text-muted-foreground">{name} is told.</p> : null}
+      <span className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={pending !== null || !from || !to}
+          className={btn.ink}
+          onClick={() => void act("visit", () => (live ? actions.live(preview.roundId, { action: "visit", userId: m.userId, fromDate: from, toDate: to }) : actions.edit(preview.roundId, { action: "visit", userId: m.userId, fromDate: from, toDate: to }))).then((ok) => ok && onDone())}
+        >
+          {pending ? "Moving" : "Move this visit"}
+        </button>
+        <button type="button" disabled={pending !== null} className={btn.ghost} onClick={onDone}>
+          Back
+        </button>
+      </span>
+      <Msg msg={msg} />
+    </div>
+  );
+}
+
+function ByDay({ preview }: { preview: ClinicRoundPreview }) {
+  const [all, setAll] = React.useState(false);
+  const days = all ? preview.days : preview.days.slice(0, 60);
+  if (!preview.days.length) return <Empty>No OPD days in this schedule.</Empty>;
+  return (
+    <Block title="By day" count={preview.days.length}>
+      <div className="min-w-0 overflow-x-auto">
+        <table className={table.root}>
+          <thead>
+            <tr>
+              <th className={table.th}>Date</th>
+              <th className={table.th}>Time of day</th>
+              <th className={table.th}>Team</th>
+              <th className={cn(table.th, "text-right")}>Seats used</th>
+            </tr>
+          </thead>
+          <tbody>
+            {days.map((d) => (
+              <tr key={`${d.date}|${d.batch}`} className={table.tr}>
+                <td className={cn(table.td, "whitespace-nowrap")}>{dayShort(d.date)}</td>
+                <td className={table.td}>{BATCH_LABEL[d.batch]}</td>
+                <td className={table.td}>
+                  <span className="[overflow-wrap:anywhere]">{d.teams.map(teamWord).join(", ") || "No team"}</span>
+                  {d.guests.length ? <span className="block text-muted-foreground [overflow-wrap:anywhere]">With them: {d.guests.join(", ")}</span> : null}
+                </td>
+                <td className={cn(table.td, table.num, d.used > d.seats && "text-status-alert-fg")}>
+                  {d.used} of {d.seats}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!all && preview.days.length > days.length ? (
+        <button type="button" className={cn(btn.quiet, "self-start")} onClick={() => setAll(true)}>
+          Show all {preview.days.length} days
+        </button>
+      ) : null}
+    </Block>
+  );
+}
+
+function NotInSchedule({ preview, add, canWrite }: { preview: ClinicRoundPreview; add: PreviewActions["live"]; canWrite: boolean }) {
+  const list = preview.notInSchedule ?? [];
+  return (
+    <Block title="Not in the schedule" count={list.length}>
+      <Rows label="Not in the schedule">
+        {list.map((p) => (
+          <AddRow key={p.userId} p={p} preview={preview} add={add} canWrite={canWrite} />
+        ))}
+      </Rows>
+    </Block>
+  );
+}
+
+function AddRow({ p, preview, add, canWrite }: { p: { userId: string; name: string | null }; preview: ClinicRoundPreview; add: PreviewActions["live"]; canWrite: boolean }) {
+  const teams = [...preview.teams].filter((t) => t.teamId).sort((a, b) => a.members.length - b.members.length);
+  const [to, setTo] = React.useState("");
+  const [asking, setAsking] = React.useState(false);
+  const { pending, msg, act } = useAct();
+  const name = p.name ?? "Student";
+  return (
+    <RowItem>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <span className="type-small font-semibold [overflow-wrap:anywhere]">{name}</span>
+        {canWrite && !asking ? (
+          <button type="button" className={btn.quiet} onClick={() => setAsking(true)}>
+            Add to schedule
+          </button>
+        ) : null}
+      </div>
+      {asking ? (
+        <Confirm
+          title={`Add ${name} to the schedule?`}
+          body={`They join the team below and get its days ahead, minus dates they are away. ${name} is told.`}
+          yes="Add to schedule"
+          pending={pending !== null}
+          onBack={() => setAsking(false)}
+          onYes={() => void act("add", () => add(preview.roundId, { action: "add", userId: p.userId, ...(to ? { toTeamId: to } : {}) })).then((ok) => ok && setAsking(false))}
+        >
+          <select aria-label="Team" value={to} onChange={(e) => setTo(e.target.value)} className={cn(control, "w-64")}>
+            <option value="">The smallest team of their time of day</option>
+            {teams.map((t) => (
+              <option key={t.key} value={t.teamId!}>
+                {teamWord(t.name)} ({t.batch}, {t.members.length})
+              </option>
+            ))}
+          </select>
+        </Confirm>
+      ) : null}
+      <Msg msg={msg} />
+    </RowItem>
+  );
+}

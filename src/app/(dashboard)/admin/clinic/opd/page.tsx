@@ -1,5 +1,7 @@
+import Link from "next/link";
+
 import { addExtra, discardPlan, generatePlan, loadOpdSettings, loadOverview, loadPlan, loadQuotas, movePlan, publishPlan, saveOpdSettings, setQuota, setStudentBatch } from "../../../_clinic/bridge";
-import { AdminPage, Block, More } from "../../_v2/kit";
+import { AdminPage, Block, More, link } from "../../_v2/kit";
 import { CohortSwitch } from "../_ui/overview";
 import { OpdPlan, OpdSettingsForm, QuotaTable } from "../_ui/opd";
 import { planSummary } from "../_ui/opd-logic";
@@ -21,6 +23,12 @@ export default async function OpdAdminPage({ searchParams }: { searchParams: Pro
   const [settings, quotas, plan] = await Promise.all([loadOpdSettings(cohortId), loadQuotas(cohortId), loadPlan(cohortId)]);
   return (
     <AdminPage title="OPD" lead={plan.ok ? planSummary(plan.data) || undefined : undefined} actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/opd?cohort=${id}`} />}>
+      <p className="type-small">
+        Teams and OPD days made from students&apos; preferences:{" "}
+        <Link className={link} href={`/admin/clinic/schedule?cohort=${cohortId}`}>
+          OPD schedule
+        </Link>
+      </p>
       <Block title="OPD days">{plan.ok ? <OpdPlan key={`${plan.data.state}-${plan.data.days.length}`} plan={plan.data} actions={{ generate: generatePlan, move: movePlan, publish: publishPlan, discard: discardPlan }} canWrite={canWrite} /> : <ClinicLoadError res={plan} what="the OPD days" />}</Block>
       <Block title="Cases and batch">{quotas.ok ? <QuotaTable data={quotas.data} actions={{ setQuota, addExtra, setBatch: setStudentBatch }} canWrite={canWrite} /> : <ClinicLoadError res={quotas} what="the cases" />}</Block>
       {settings.ok ? (

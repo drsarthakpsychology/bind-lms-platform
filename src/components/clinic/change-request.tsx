@@ -31,7 +31,7 @@ export function AskChange({ data, actions }: { data: ClinicMyRound; actions: Cha
   const [pending, setPending] = React.useState<"send" | "withdraw" | null>(null);
   const [sent, setSent] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
-  if (!data.ready || data.round?.status !== "published" || !data.schedule) return null;
+  if (!data.ready || !data.schedule) return null;
   const c = data.change;
   const mine: ClinicBatch | null = data.schedule.team?.batch ?? data.schedule.days[0]?.batch ?? null;
   const other: ClinicBatch | null = mine === "morning" ? "evening" : mine === "evening" ? "morning" : null;
