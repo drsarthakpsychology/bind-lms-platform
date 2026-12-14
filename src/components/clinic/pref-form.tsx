@@ -82,7 +82,8 @@ export function MyPreference({ data, actions }: { data: ClinicMyRound; actions: 
           onCancel={state === "open_filled" ? () => setEditing(false) : undefined}
           onSaved={(d) => {
             setEditing(false);
-            setSaved(savedLine(d.round?.closesAt ?? round.closesAt, off));
+            // Save once (newer servers): the answer is locked now.
+            setSaved(d.locked === true ? null : savedLine(d.round?.closesAt ?? round.closesAt, off));
             router.refresh();
           }}
           onClosed={(text) => {
@@ -103,6 +104,14 @@ export function MyPreference({ data, actions }: { data: ClinicMyRound; actions: 
           <button type="button" className={cn(textButton, "self-start")} onClick={() => { setSaved(null); setEditing(true); }}>
             Change
           </button>
+        </div>
+      ) : null}
+      {state === "open_locked" && data.pref ? (
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="type-body [overflow-wrap:anywhere]">{prefSummary(data.pref)}</p>
+          <p role="status" className="type-small text-muted-foreground">
+            {PREF.locked}
+          </p>
         </div>
       ) : null}
       {state === "closed_filled" && data.pref ? (
@@ -137,24 +146,46 @@ function PrefForm({
   const [atLimit, setAtLimit] = React.useState(false);
   const [pending, setPending] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
+  // Newer servers lock the answer after one save: ask first.
+  const saveOnce = data.locked !== undefined;
+  const [asking, setAsking] = React.useState(false);
+  const yesRef = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    if (asking) yesRef.current?.focus();
+  }, [asking]);
+
+  function check(): boolean {
+    if (!time) {
+      setErr("Pick morning, evening or either.");
+      return false;
+    }
+    if (days.length < round.minWeekdays) {
+      setErr(tooFewLine(round.minWeekdays));
+      return false;
+    }
+    setErr(null);
+    return true;
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy.current) return;
-    if (!time) {
-      setErr("Pick morning, evening or either.");
+    if (saveOnce && !asking) {
+      if (check()) setAsking(true);
       return;
     }
-    if (days.length < round.minWeekdays) {
-      setErr(tooFewLine(round.minWeekdays));
-      return;
-    }
+    await send();
+  }
+
+  async function send() {
+    if (busy.current || !check() || !time) return;
     busy.current = true;
     setPending(true);
     setErr(null);
     const r = await save({ roundId: round.id, timePref: time, weekdays: [...days].sort((a, b) => a - b), unavailable: away }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
     busy.current = false;
     setPending(false);
+    setAsking(false);
     if (r.ok) onSaved(r.data);
     else if ("code" in r && r.code === "conflict") onClosed(r.error);
     else setErr(r.error);
@@ -240,16 +271,32 @@ function PrefForm({
         </fieldset>
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={pending} className={cn(primaryButton, "sm:self-start")}>
-          {pending ? PREF.saving : PREF.save}
-        </button>
-        {onCancel ? (
-          <button type="button" disabled={pending} onClick={onCancel} className={quietButton}>
-            Cancel
+      {asking ? (
+        <div role="group" aria-labelledby="opd-pref-confirm" className="flex min-w-0 flex-col gap-3 border-y border-[var(--ds-hairline)] py-3">
+          <p id="opd-pref-confirm" className="type-body font-semibold [overflow-wrap:anywhere]">
+            {PREF.confirmSave}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button ref={yesRef} type="button" disabled={pending} onClick={() => void send()} className={cn(primaryButton, "sm:self-start")}>
+              {pending ? PREF.saving : PREF.confirmYes}
+            </button>
+            <button type="button" disabled={pending} onClick={() => setAsking(false)} className={quietButton}>
+              {PREF.goBack}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" disabled={pending} className={cn(primaryButton, "sm:self-start")}>
+            {pending ? PREF.saving : PREF.save}
           </button>
-        ) : null}
-      </div>
+          {onCancel ? (
+            <button type="button" disabled={pending} onClick={onCancel} className={quietButton}>
+              Cancel
+            </button>
+          ) : null}
+        </div>
+      )}
       {err ? (
         <p role="alert" className="type-small text-status-alert-fg">
           {err}
