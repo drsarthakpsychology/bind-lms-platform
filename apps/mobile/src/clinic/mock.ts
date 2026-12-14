@@ -16,6 +16,7 @@ import type { RawResponse } from "@/api/client";
 import type * as W from "@/api/contract";
 import type { TeamsCtx } from "./mock-teams";
 import { addDays, CODE_LETTERS, isOpd, minutesOf, todayIST, weekdayOf } from "./logic";
+import { lastSessionOf } from "./next-session";
 import { WEEKDAYS, weekdayNumber, type Batch, type SessionKind, type Weekday } from "./contract";
 
 /** OPD teams on samples (./mock-teams): required only in mock builds, so a release build does not carry it. */
@@ -49,7 +50,7 @@ type State = {
   published: Plan;
   seq: number;
   /** Start tracking per session (the mock still takes scans all day, so the screens can be tried at any hour). */
-  tracking?: Record<string, { startedAt: string; stoppedAt: string | null }>;
+  tracking?: Record<string, { startedAt: string; stoppedAt: string | null; endedAt?: string | null }>;
 };
 
 const TIMES: Record<Batch, { start: string; end: string }> = { morning: { start: "08:00", end: "10:00" }, evening: { start: "17:00", end: "20:00" } };
@@ -506,10 +507,10 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
     });
     const trackingOf = (x: Sess): W.ClinicTracking => {
       const t = s.tracking?.[x.id];
-      const state: W.ClinicTrackingState = x.cancelled ? "cancelled" : x.date < today ? "closed" : !t ? "not_started" : t.stoppedAt ? "stopped" : "tracking";
+      const state: W.ClinicTrackingState = x.cancelled ? "cancelled" : x.date < today ? "closed" : !t ? "not_started" : t.endedAt ? "ended" : t.stoppedAt ? "stopped" : "tracking";
       const clock = (v: string) => new Date(Date.parse(v) + 5.5 * 3600_000).toISOString().slice(11, 16);
-      const line = state === "tracking" ? `Tracking since ${clock(t!.startedAt)}` : state === "stopped" ? `Check-in ended at ${clock(t!.stoppedAt!)}, check-out still open` : state === "not_started" ? "Not started" : state === "cancelled" ? "Cancelled" : t ? "Ended" : "Not tracked";
-      return { ready: true, state, startedAt: t?.startedAt ?? null, stoppedAt: t?.stoppedAt ?? null, line, onTimeUntil: t ? new Date(Date.parse(t.startedAt) + s.settings.lateMinutes * 60_000).toISOString() : null, canStart: !t && !x.cancelled && x.date === today };
+      const line = state === "ended" ? `Ended at ${clock(t!.endedAt!)}` : state === "tracking" ? `Tracking since ${clock(t!.startedAt)}` : state === "stopped" ? `Check-in ended at ${clock(t!.stoppedAt!)}, check-out still open` : state === "not_started" ? "Not started" : state === "cancelled" ? "Cancelled" : t ? "Ended" : "Not tracked";
+      return { ready: true, state, startedAt: t?.startedAt ?? null, stoppedAt: t?.stoppedAt ?? null, line, onTimeUntil: t ? new Date(Date.parse(t.startedAt) + s.settings.lateMinutes * 60_000).toISOString() : null, canStart: !t && !x.cancelled && x.date === today, endedAt: t?.endedAt ?? null, canEnd: !!t && !t.endedAt && !x.cancelled && x.date === today, canReopen: !!t?.endedAt && x.date === today };
     };
     const bulk = (x: Sess, ids: string[], action: string, at: string | null, onTime: boolean | undefined, note: string | null) => {
       let changed = 0;
@@ -558,7 +559,8 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
         return { ...wire(x), tracking: trackingOf(x), counts: { expected: c.expected, in: c.in, out: c.out, late: c.late, onLeave: c.onLeave }, removable: untouched(x) };
       });
       const sessionDays = [...new Set(cohortSessions(s, cohortId).filter((x) => !x.cancelled).map((x) => x.date))].sort();
-      return ok<W.ClinicAdminOverview>({ v: 1, cohorts: [C2, C1], cohortId, today, date: day, sessionDays, sessions, pendingLeave: s.leaves.filter((l) => l.status === "pending" && people.some((p) => p.id === l.userId)).length, logsDue: people.reduce((n, p) => n + visits(s, p.id).filter((v) => v.state === "due").length, 0), canWrite: who === "admin" });
+      const last = lastSessionOf(cohortSessions(s, cohortId).map(wire));
+      return ok<W.ClinicAdminOverview>({ ...(last ? { lastSession: last } : {}), v: 1, cohorts: [C2, C1], cohortId, today, date: day, sessionDays, sessions, pendingLeave: s.leaves.filter((l) => l.status === "pending" && people.some((p) => p.id === l.userId)).length, logsDue: people.reduce((n, p) => n + visits(s, p.id).filter((v) => v.state === "due").length, 0), canWrite: who === "admin" });
     }
     if (is("GET", "/clinic/admin/timetable")) return ok({ slots: s.slots.filter((x) => x.cohortIds.includes(cohortId)).map(slotOut) });
     const slotIn = (b: Record<string, unknown>): Slot | string => {
@@ -690,6 +692,25 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       if (!x) return fail(404, "not_found", "That session is not here.");
       const t = (s.tracking ??= {});
       const cur = t[x.id];
+      if (cur?.endedAt && body.action !== "reopen" && body.action !== "end") return fail(409, "conflict", "This session has ended. Press Reopen first.");
+      if (body.action === "end") {
+        if (!cur) return fail(409, "conflict", "Tracking has not started.");
+        if (!cur.endedAt) {
+          cur.endedAt = new Date(Math.floor(now() / 1000) * 1000).toISOString();
+          cur.stoppedAt ??= cur.endedAt;
+          const rows = live(x).rows.filter((r) => r.inAt && !r.outAt && r.status !== "on_leave" && !r.earlyLeaveAt);
+          bulk(x, rows.map((r) => r.userId), "out", cur.endedAt, undefined, null);
+        }
+        return ok(live(x));
+      }
+      if (body.action === "reopen") {
+        if (!cur?.endedAt) return ok(live(x));
+        if (x.date !== today) return fail(409, "conflict", "You can reopen a session only on its own day.");
+        for (const [k, v] of Object.entries(s.scans)) if (k.startsWith(`${x.id}|`) && v.manual && v.outAt === cur.endedAt) v.outAt = null;
+        cur.endedAt = null;
+        cur.stoppedAt = null;
+        return ok(live(x));
+      }
       if (body.action === "start") {
         if (cur) cur.stoppedAt = null;
         else if (x.cancelled || x.date !== today) return fail(409, "conflict", "You can start tracking on the day of the session.");

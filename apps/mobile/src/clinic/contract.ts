@@ -182,13 +182,15 @@ export type SessionCounts = { expected: number; in: number; out: number; missing
  * The admin's Start tracking for a session. `ready` is false until the
  * server's database step runs: then the old window applies and no Start.
  */
-export type Tracking = { ready: boolean; state: "legacy" | "not_started" | "tracking" | "stopped" | "closed" | "cancelled"; startedAt: string | null; stoppedAt: string | null; line: string; onTimeUntil: string | null; canStart: boolean };
+/** `ended`: End session was pressed (no scans until Reopen). `endedAt`, `canEnd`, `canReopen`: false or null from an older server. */
+export type Tracking = { ready: boolean; state: "legacy" | "not_started" | "tracking" | "stopped" | "ended" | "closed" | "cancelled"; startedAt: string | null; stoppedAt: string | null; line: string; onTimeUntil: string | null; canStart: boolean; endedAt?: string | null; canEnd?: boolean; canReopen?: boolean };
 /** `removable`: nobody has a mark or a leave request on it, so it can be removed (an older server: false, Cancel only). */
 /** `removeKeeps`: Remove keeps it in the list as Cancelled ("open": students can scan for it right now; "repeats": its weekly slot would make it again). */
 export type AdminSession = ClinicSession & { counts: SessionCounts; tracking: Tracking | null; removable?: boolean; removeKeeps?: "open" | "repeats" | null };
 
 /** `date`: the day shown (today unless the admin picked another); `today`: today in India; `sessionDays`: days near it with sessions (calendar dots). */
-export type AdminClinicToday = { cohorts: Ref[]; cohortId: string | null; date: string; today: string; sessionDays: string[]; note: string | null; sessions: AdminSession[]; pendingLeaves: number; logsDue: number; canWrite: boolean };
+/** `lastSession`: the cohort's last session that is on, which "Add next session" copies (null from an older server or when there is none). */
+export type AdminClinicToday = { cohorts: Ref[]; cohortId: string | null; date: string; today: string; sessionDays: string[]; note: string | null; sessions: AdminSession[]; pendingLeaves: number; logsDue: number; canWrite: boolean; lastSession: ClinicSession | null };
 
 export type RosterState = "in" | "out" | "missing" | "leave" | "no_out" | "left_early";
 export type RosterRow = {

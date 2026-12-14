@@ -237,13 +237,13 @@ const counts = (v: unknown): C.SessionCounts => {
   return { expected, in: inn, out, late: num(r.late), leave, missing: r.missing !== undefined ? num(r.missing) : Math.max(0, expected - inn - out - leave) };
 };
 
-const TRACK_STATES: C.Tracking["state"][] = ["legacy", "not_started", "tracking", "stopped", "closed", "cancelled"];
+const TRACK_STATES: C.Tracking["state"][] = ["legacy", "not_started", "tracking", "stopped", "ended", "closed", "cancelled"];
 /** The admin's Start tracking, or null from an older server. */
 export function tracking(v: unknown): C.Tracking | null {
   if (!v || typeof v !== "object") return null;
   const r = obj(v);
   const state = TRACK_STATES.includes(r.state as C.Tracking["state"]) ? (r.state as C.Tracking["state"]) : "legacy";
-  return { ready: bool(r.ready), state, startedAt: strOr(r.startedAt), stoppedAt: strOr(r.stoppedAt), line: str(r.line), onTimeUntil: strOr(r.onTimeUntil), canStart: bool(r.canStart) };
+  return { ready: bool(r.ready), state, startedAt: strOr(r.startedAt), stoppedAt: strOr(r.stoppedAt), line: str(r.line), onTimeUntil: strOr(r.onTimeUntil), canStart: bool(r.canStart), endedAt: strOr(r.endedAt), canEnd: r.canEnd === true, canReopen: r.canReopen === true };
 }
 
 export const adminSession = (v: unknown): C.AdminSession => ({ ...session(v), counts: counts(obj(v).counts), tracking: tracking(obj(v).tracking), removable: obj(v).removable === true, removeKeeps: obj(v).removeKeeps === "open" || obj(v).removeKeeps === "repeats" ? (obj(v).removeKeeps as "open" | "repeats") : null });
@@ -265,6 +265,7 @@ export function adminToday(v: unknown, sessions?: unknown): C.AdminClinicToday {
     pendingLeaves: num(r.pendingLeave),
     logsDue: num(r.logsDue),
     canWrite: bool(r.canWrite),
+    lastSession: r.lastSession && typeof r.lastSession === "object" && str(obj(r.lastSession).date) ? session(r.lastSession) : null,
   };
 }
 

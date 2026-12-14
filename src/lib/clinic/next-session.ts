@@ -6,7 +6,7 @@ import { addDays, weekday } from "./time";
  * app keeps the same rules in apps/mobile/src/clinic/next-session.ts.
  */
 
-type Last = { date: string; start: string; end: string; kind: string; status: "scheduled" | "cancelled"; slotId?: string | null; origin?: "timetable" | "one_off" };
+type Last = { date: string; start: string; end: string; kind: string; status: string; slotId?: string | null; origin?: "timetable" | "one_off" };
 
 const OPD = new Set(["opd_morning", "opd_evening"]);
 
@@ -30,7 +30,7 @@ export function nextWeekday(today: string, day: number): string {
 }
 
 /** One day sessions made by hand count first; the weekly timetable is only a fallback. */
-const oneDay = (s: Last) => (s.slotId === undefined ? s.origin !== "timetable" : !s.slotId);
+const oneDay = (s: Last) => (s.slotId === undefined ? s.origin !== "timetable" : s.slotId === null);
 
 /**
  * The session "Add next session" copies: the latest one that is on (not
@@ -38,8 +38,8 @@ const oneDay = (s: Last) => (s.slotId === undefined ? s.origin !== "timetable" :
  * is on and not OPD. Null when there is none.
  */
 export function lastSessionOf<S extends Last>(sessions: readonly S[]): S | null {
-  const on = sessions.filter((s) => s.status === "scheduled" && !OPD.has(s.kind));
-  const latest = (list: readonly S[]) => [...list].sort((a, b) => (a.date === b.date ? a.start.localeCompare(b.start) : a.date.localeCompare(b.date))).at(-1) ?? null;
+  const on = sessions.filter((s) => s.status !== "cancelled" && !OPD.has(s.kind));
+  const latest = (list: readonly S[]) => [...list].sort((a, b) => (a.date === b.date ? a.start.localeCompare(b.start) : a.date.localeCompare(b.date))).pop() ?? null;
   return latest(on.filter(oneDay)) ?? latest(on);
 }
 

@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarOff, ChartColumn, ClipboardList, Hospital, Play, Plus, QrCode, SlidersHorizontal, StickyNote } from "lucide-react-native";
+import { CalendarClock, CalendarOff, CalendarPlus, ChartColumn, ClipboardList, Hospital, Play, Plus, QrCode, SlidersHorizontal, StickyNote } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -15,7 +15,7 @@ import { SmallButton } from "@/admin/kit";
 import { dateLabel, minutesOf, rangeLabel, sessionTitle, timeLabel } from "../logic";
 import type { AdminSession } from "../contract";
 import { KIND_ICON } from "../parts";
-import { DayPicker, NewSessionSheet, repeatTag, SessionManage } from "./session-day";
+import { DayPicker, NewSessionSheet, nextDraft, repeatTag, SessionManage } from "./session-day";
 
 /** "8 in · 2 left · 3 not here · 1 late". */
 export function countsLine(s: AdminSession): string {
@@ -55,7 +55,8 @@ export function SessionCard({ s, current, prefix, today, manage }: { s: AdminSes
   const { run, busy } = useAdminAction();
   const lock = React.useRef(false);
   const notStarted = !!s.tracking?.ready && s.tracking.state === "not_started";
-  const onItsDay = !today || s.date === today;
+  // Ended (End session): no code to show, only the list.
+  const onItsDay = (!today || s.date === today) && s.tracking?.state !== "ended";
   const listLabel = !today || s.date === today ? "Who is in" : s.date < today ? "Who was in" : "Students";
   const start = async () => {
     if (lock.current) return;
@@ -228,7 +229,7 @@ export function AdminClinicScreen() {
   const q = useAdminClinicToday(day);
   const { refresh, refreshing } = useRefreshAdmin();
   const [note, setNote] = React.useState(false);
-  const [adding, setAdding] = React.useState(false);
+  const [adding, setAdding] = React.useState<"new" | "next" | null>(null);
   const c = useTheme();
   const d = q.data;
   return (
@@ -245,7 +246,16 @@ export function AdminClinicScreen() {
               {d.cohorts.length > 1 ? <Pills label="Cohort" value={d.cohortId} onChange={(id) => cohortStore.set({ id })} options={d.cohorts} testID="clinic-cohort" /> : null}
               <DayPicker date={d.date} today={d.today} dots={d.sessionDays} onPick={(v) => setDay(v === d.today ? undefined : v)} />
               <Locked>
-                <Button label="New session" icon={<Plus size={20} color={c.onPrimary} />} onPress={() => setAdding(true)} testID="clinic-new-session" />
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+                  <View style={{ flexGrow: 1, flexBasis: 150 }}>
+                    <Button label="New session" icon={<Plus size={20} color={c.onPrimary} />} onPress={() => setAdding("new")} testID="clinic-new-session" />
+                  </View>
+                  {d.lastSession ? (
+                    <View style={{ flexGrow: 1, flexBasis: 150 }}>
+                      <Button kind="quiet" label="Add next session" icon={<CalendarPlus size={20} color={c.ink} />} onPress={() => setAdding("next")} accessibilityHint={`Filled from ${sessionTitle(d.lastSession)}, ${dateLabel(d.lastSession.date)}`} testID="clinic-next-session" />
+                    </View>
+                  ) : null}
+                </View>
               </Locked>
               <Tiles
                 items={[
@@ -290,7 +300,18 @@ export function AdminClinicScreen() {
                 </Panel>
               </Group>
               {note && d.cohortId ? <NoteSheet open={note} onClose={() => setNote(false)} date={d.date} note={d.note} cohortId={d.cohortId} /> : null}
-              {adding && d.cohortId ? <NewSessionSheet open cohorts={d.cohorts} cohortId={d.cohortId} date={d.date >= d.today ? d.date : d.today} onClose={() => setAdding(false)} /> : null}
+              {adding && d.cohortId ? (
+                <NewSessionSheet
+                  key={adding}
+                  open
+                  cohorts={d.cohorts}
+                  cohortId={d.cohortId}
+                  date={d.date >= d.today ? d.date : d.today}
+                  prefill={adding === "next" && d.lastSession ? nextDraft(d.lastSession) : undefined}
+                  lastDate={d.lastSession?.date ?? null}
+                  onClose={() => setAdding(null)}
+                />
+              ) : null}
             </View>
           );
         }}

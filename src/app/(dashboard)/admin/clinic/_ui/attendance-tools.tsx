@@ -73,7 +73,7 @@ export function TrackingBar({ d, sessionId, canWrite, codeHref, api, onLive }: {
         onLive(r.data);
       } else setErr(r.error);
     });
-  const showCode = d.open ? (
+  const showCode = d.open && t.state !== "ended" ? (
     <Link href={codeHref} className={btn.primary}>
       <QrCode aria-hidden /> Show code
     </Link>
