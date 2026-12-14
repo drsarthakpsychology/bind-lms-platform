@@ -10,7 +10,7 @@ import { ListRow, Screen, SlotRows } from "@/admin/ui";
 import { Button, Field, RowsSkeleton, screenList, Section, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { addDays, BATCH_NAME, dateLabel, parseClock, todayIST } from "../logic";
-import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, closeLine, dayMonth, INVITE_WORDS, inviteResultLines, leadsLiveLine, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
+import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, closeLine, dayMonth, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLine, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
 import { WEEKDAY_SHORT } from "../teams";
 import { ClinicLoaded, MultiPills, Stepper } from "./kit";
 import { PreviewBody, useOneAction } from "./round-preview";
@@ -104,7 +104,8 @@ function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvi
   // The invite list (new servers only): no emails and no earlier list to copy means everyone sees the form.
   const listFeature = !!v.invite;
   const typed = emails.trim();
-  const copiesList = listFeature && !typed && !!v.invite?.on;
+  // Before opening, `invite` describes the list the next open copies (list mode, even an empty one).
+  const copiesList = listFeature && !typed && inviteListMode(v.invite);
   const check = () => {
     const t = parseClock(closesTime);
     if (!copy && !t) return setError("Write the time like 9 pm.");
@@ -148,7 +149,7 @@ function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvi
       <Sheet open={asking === "open"} onClose={() => setAsking(null)} title={copy ? "Use their last answers?" : "Open preferences?"} testID="round-open-confirm">
         <View style={{ gap: space[4] }}>
           <T tone="muted" testID="round-open-line">
-            {copy ? "Their last answers are copied. Nobody is told." : typed ? "Only the students you listed will see the form. They will be told now." : copiesList ? `The last round's invite list is used: ${v.invite!.count} ${v.invite!.count === 1 ? "student" : "students"}. They will be told now.` : `${v.answered.total} students will be told now.`}
+            {copy ? "Their last answers are copied. Nobody is told." : typed ? "Only the students you listed will see the form. They will be told now." : copiesList ? (v.invite!.count ? `The last round's invite list is used: ${v.invite!.count} ${v.invite!.count === 1 ? "student" : "students"}. They will be told now.` : `The last round's invite list is empty. ${INVITE_WORDS.nobodyLine}`) : `${v.answered.total} students will be told now.`}
           </T>
           <Button label="Yes, open" busy={busy} needsServer onPress={() => void send()} testID="round-open-go" />
         </View>
@@ -201,7 +202,7 @@ function FillSheet({ person, v, onClose }: { person: W.ClinicRoundPerson | null;
   );
 }
 
-type RowAsk = { kind: "uninvite" | "unlock"; p: W.ClinicRoundPerson };
+type RowAsk = { kind: "uninvite" | "unlock"; p: W.ClinicRoundPerson; last?: boolean };
 
 /** One student in the answers list: name, roll, lead, answered or not, what they said. With the invite list: not invited, and the list's own buttons. */
 function PersonRow({ p, canFill, onFill, listOn, onAsk }: { p: W.ClinicRoundPerson; canFill: boolean; onFill: () => void; listOn: boolean; onAsk: (a: RowAsk) => void }) {
@@ -237,10 +238,11 @@ function PersonRow({ p, canFill, onFill, listOn, onAsk }: { p: W.ClinicRoundPers
 
 function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWrite: boolean; last: LastInvite; setLast: SetLastInvite }) {
   const r = v.round;
-  const listOn = !!v.invite?.on;
+  const listOn = inviteListMode(v.invite);
+  const hasMode = !!v.invite?.mode;
   // Until a chip is tapped: Invited when there is a list, else everyone.
   const [filter, setFilter] = React.useState<"all" | "none" | "invited" | null>(null);
-  const [ask, setAsk] = React.useState<"close" | "cancel" | "extend" | "remind" | "invite" | "clear" | null>(null);
+  const [ask, setAsk] = React.useState<"close" | "cancel" | "extend" | "remind" | "invite" | "clear" | "all" | null>(null);
   const [rowAsk, setRowAsk] = React.useState<RowAsk | null>(null);
   const [emails, setEmails] = React.useState("");
   const [fill, setFill] = React.useState<W.ClinicRoundPerson | null>(null);
@@ -293,7 +295,7 @@ function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWr
           </T>
         ) : null}
       </View>
-      {v.invite && !listOn && round.open ? (
+      {inviteEveryone(v.invite) && round.open ? (
         <Notice tone="warn" testID="round-no-list">
           <T v="small">{INVITE_WORDS.everyone}</T>
         </Notice>
@@ -301,7 +303,8 @@ function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWr
       {v.invite && writable ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
           <SmallButton label={INVITE_WORDS.open} onPress={() => setAsk("invite")} testID="round-invite-open" />
-          {listOn ? <SmallButton label={INVITE_WORDS.clear} danger onPress={() => setAsk("clear")} testID="round-invite-clear" /> : null}
+          {listOn && v.invite!.count ? <SmallButton label={INVITE_WORDS.clear} danger onPress={() => setAsk("clear")} testID="round-invite-clear" /> : null}
+          {listOn && hasMode ? <SmallButton label={INVITE_WORDS.all} onPress={() => setAsk("all")} testID="round-invite-all" /> : null}
         </View>
       ) : null}
       {last ? <InviteResultBlock r={last.result} onClose={() => setLast(null)} /> : null}
@@ -327,7 +330,7 @@ function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWr
             keyOf: (p) => p.userId,
             render: (p, i) => (
               <ListRow index={i}>
-                <PersonRow p={p} canFill={writable} onFill={() => setFill(p)} listOn={listOn} onAsk={setRowAsk} />
+                <PersonRow p={p} canFill={writable} onFill={() => setFill(p)} listOn={listOn} onAsk={(a) => setRowAsk({ ...a, last: hasMode && a.kind === "uninvite" && (v.invite?.count ?? 0) <= 1 })} />
               </ListRow>
             ),
           })}
@@ -344,15 +347,23 @@ function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWr
       <Sheet open={ask === "clear"} onClose={() => setAsk(null)} title={INVITE_WORDS.clearTitle} testID="round-clear-sheet">
         <View style={{ gap: space[4] }}>
           <T tone="muted" testID="round-clear-line">
-            {INVITE_WORDS.clearLine}
+            {hasMode ? INVITE_WORDS.nobodyLine : INVITE_WORDS.clearLine}
           </T>
           <Button kind="quiet" label={INVITE_WORDS.clear} busy={busy} needsServer onPress={() => void patch({ action: "clearInvites" }, "The list is cleared")} testID="round-clear-go" />
+        </View>
+      </Sheet>
+      <Sheet open={ask === "all"} onClose={() => setAsk(null)} title={INVITE_WORDS.allTitle} testID="round-all-sheet">
+        <View style={{ gap: space[4] }}>
+          <T tone="muted" testID="round-all-line">
+            {INVITE_WORDS.allLine}
+          </T>
+          <Button label={INVITE_WORDS.all} busy={busy} needsServer onPress={() => void patch({ action: "inviteAll" }, "Every student can answer now")} testID="round-all-go" />
         </View>
       </Sheet>
       <Sheet open={!!rowAsk} onClose={() => setRowAsk(null)} title={rowAsk ? (rowAsk.kind === "uninvite" ? INVITE_WORDS.removeTitle(rowAsk.p.name ?? "this student") : INVITE_WORDS.unlockTitle(rowAsk.p.name ?? "this student")) : ""} testID="round-row-sheet">
         <View style={{ gap: space[4] }}>
           <T tone="muted" testID="round-row-line">
-            {rowAsk?.kind === "uninvite" ? INVITE_WORDS.removeLine : INVITE_WORDS.unlockLine}
+            {rowAsk?.kind === "uninvite" ? (rowAsk.last ? `${INVITE_WORDS.removeLine} ${INVITE_WORDS.nobodyLine}` : INVITE_WORDS.removeLine) : INVITE_WORDS.unlockLine}
           </T>
           <Button kind={rowAsk?.kind === "uninvite" ? "quiet" : "primary"} label={rowAsk?.kind === "uninvite" ? INVITE_WORDS.remove : INVITE_WORDS.unlock} busy={busy} needsServer onPress={rowGo} testID="round-row-go" />
         </View>

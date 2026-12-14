@@ -174,10 +174,29 @@ export function readRoundAdmin(v: unknown): W.ClinicRoundAdmin {
     history: arr<Raw>(d.history)
       .filter((h) => str(h.id))
       .map((h) => ({ id: str(h.id), startDate: str(h.startDate), endDate: str(h.endDate), publishedAt: strOr(h.publishedAt) })),
-    ...(d.invite && typeof d.invite === "object" ? { invite: { on: bool(obj(d.invite).on), count: Math.max(0, num(obj(d.invite).count)) } } : {}),
+    ...(d.invite && typeof d.invite === "object" ? { invite: readInvite(obj(d.invite)) } : {}),
     ...(d.inviteResult && typeof d.inviteResult === "object" ? { inviteResult: readInviteResult(d.inviteResult) } : {}),
     ...("inviteCopied" in d ? { inviteCopied: Math.max(0, num(d.inviteCopied)) } : {}),
   };
+}
+
+function readInvite(x: Raw): NonNullable<W.ClinicRoundAdmin["invite"]> {
+  const mode = x.mode === "list" || x.mode === "everyone" ? x.mode : undefined;
+  return { on: bool(x.on), count: Math.max(0, num(x.count)), ...(mode ? { mode } : {}) };
+}
+
+/**
+ * Only invited students see the form: "list" mode (an empty list then means
+ * nobody). A server without `mode` reads a list with anyone as list mode and
+ * an empty one as everyone.
+ */
+export function inviteListMode(invite: W.ClinicRoundAdmin["invite"]): boolean {
+  if (!invite) return false;
+  return invite.mode ? invite.mode === "list" : invite.on;
+}
+/** Every student in the cohort sees the form (and the admin is warned while answers are open). */
+export function inviteEveryone(invite: W.ClinicRoundAdmin["invite"]): boolean {
+  return !!invite && !inviteListMode(invite);
 }
 
 function readInviteResult(v: unknown): NonNullable<W.ClinicRoundAdmin["inviteResult"]> {
@@ -515,6 +534,11 @@ export const INVITE_WORDS = {
   clear: "Clear the list",
   clearTitle: "Clear the list?",
   clearLine: "Everyone in the cohort will see the form again.",
+  /** List mode: an empty list means nobody sees the form. */
+  nobodyLine: "Nobody will see the form until you invite students.",
+  all: "Let every student in the cohort answer",
+  allTitle: "Let every student answer?",
+  allLine: "Every student in this cohort, including online-only students, will see the form.",
   copied: (n: number) => `Invite list copied from the last round: ${plural(n, "student", "students")}.`,
 } as const;
 
