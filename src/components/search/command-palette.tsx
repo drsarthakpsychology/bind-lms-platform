@@ -8,6 +8,7 @@ import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { groupEntries, mergeResults, searchPalette, serverEntries, startEntries, type PaletteEntry, type PaletteGroup, type ServerHit } from "@/lib/search/palette";
 import { addRecent } from "@/lib/search/engine";
+import { OPEN_SEARCH_EVENT, searchKey } from "@/lib/search/triggers";
 import { useBodyScrollLock, useKeyboardViewport } from "@/lib/hooks/use-visual-viewport";
 
 const GROUP_LABEL: Record<PaletteGroup, string> = {
@@ -50,16 +51,29 @@ function writeRecent(list: string[]): void {
  * server (/api/search: the student's own lectures and files, topics, notes,
  * cases, and students for admins). Keyboard: ↑/↓ move, Enter opens, Esc closes.
  */
-export function CommandPalette({ entries }: { entries: PaletteEntry[] }) {
+export function CommandPalette({
+  entries,
+  defaultOpen = false,
+  onOpen,
+  loading = false,
+}: {
+  entries: PaletteEntry[];
+  /** Mount already open (the light host caught the key or tap before this code arrived). */
+  defaultOpen?: boolean;
+  /** Called each time search opens: the host fetches the full list the first time. */
+  onOpen?: () => void;
+  /** The full list (topics, medicines, students) is still on its way. */
+  loading?: boolean;
+}) {
   const router = useRouter();
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(defaultOpen);
   const [query, setQuery] = React.useState("");
   const [idx, setIdx] = React.useState(0);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const panelRef = React.useRef<HTMLDivElement>(null);
   // The server's answer for what was typed (lectures, notes, cases...), and the words it answers.
   const [server, setServer] = React.useState<{ q: string; hits: PaletteEntry[] }>({ q: "", hits: [] });
-  const [recent, setRecent] = React.useState<string[]>([]);
+  const [recent, setRecent] = React.useState<string[]>(() => (defaultOpen ? readRecent() : []));
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const inflight = React.useRef<AbortController | null>(null);
   // Phones: the page behind stays still, and the search fits above the keyboard.
@@ -94,6 +108,10 @@ export function CommandPalette({ entries }: { entries: PaletteEntry[] }) {
     writeRecent(next);
     setRecent(next);
   }
+  // Opening asks the host for the full list (it fetches once, then answers from memory).
+  React.useEffect(() => {
+    if (open) onOpen?.();
+  }, [open, onOpen]);
   // Focus the input whenever the palette opens, and hand focus back to where
   // it was (the search box in the top bar) when it closes. DOM side effects,
   // not state updates: safe inside the effect.
@@ -133,7 +151,8 @@ export function CommandPalette({ entries }: { entries: PaletteEntry[] }) {
       setRecent(readRecent());
     }
     function onKey(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      const k = searchKey(e);
+      if (k === "toggle") {
         e.preventDefault();
         setOpen((o) => !o);
         setQuery("");
@@ -141,22 +160,17 @@ export function CommandPalette({ entries }: { entries: PaletteEntry[] }) {
         setRecent(readRecent());
       }
       // "/" opens search like YouTube/GitHub, but never while typing.
-      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
-        const el = e.target as HTMLElement | null;
-        const typing =
-          !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
-        if (!typing) {
-          e.preventDefault();
-          openPalette();
-        }
+      if (k === "open") {
+        e.preventDefault();
+        openPalette();
       }
       if (e.key === "Escape") setOpen(false);
     }
     window.addEventListener("keydown", onKey);
-    window.addEventListener("plms:open-search", openPalette);
+    window.addEventListener(OPEN_SEARCH_EVENT, openPalette);
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("plms:open-search", openPalette);
+      window.removeEventListener(OPEN_SEARCH_EVENT, openPalette);
     };
   }, []);
 
@@ -275,7 +289,7 @@ export function CommandPalette({ entries }: { entries: PaletteEntry[] }) {
           ) : null}
           {flat.length === 0 ? (
             <p className="px-3 py-6 text-center text-small text-muted-foreground">
-              {term ? "Nothing matches. Try another word." : "Type a lecture, a topic, a medicine or a case."}
+              {term ? (loading ? "Looking…" : "Nothing matches. Try another word.") : "Type a lecture, a topic, a medicine or a case."}
             </p>
           ) : (
             grouped.map((g) => (

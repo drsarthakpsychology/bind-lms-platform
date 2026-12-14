@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// The reference data is server-only; the measurement runs it outside Next.
+vi.mock("server-only", () => ({}));
 
 /**
  * What the old palette host made every cold start of a signed-in page pay:
@@ -24,8 +27,8 @@ describe("search list import cost (measurement)", () => {
     ];
     const t4 = performance.now();
     const bytes = new TextEncoder().encode(JSON.stringify(entries)).length;
-    console.log(
-      `[import-cost] study ${Math.round(t1 - t0)} ms, meds ${Math.round(t2 - t1)} ms, reference ${Math.round(t3 - t2)} ms, build list ${Math.round(t4 - t3)} ms, ${entries.length} entries, ${Math.round(bytes / 1024)} KB JSON`,
+    process.stdout.write(
+      `[import-cost] study ${Math.round(t1 - t0)} ms, meds ${Math.round(t2 - t1)} ms, reference ${Math.round(t3 - t2)} ms, build list ${Math.round(t4 - t3)} ms, ${entries.length} entries, ${Math.round(bytes / 1024)} KB JSON\n`,
     );
     expect(entries.length).toBeGreaterThan(0);
   }, 120_000);
