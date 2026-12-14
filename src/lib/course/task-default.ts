@@ -350,15 +350,21 @@ export function resolveDue(i: {
 type AnyDb = { from: (table: string) => any };
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-/** Hours waiting for the unlock, or null (none, or no settings table). */
-export async function readPendingDue(db: AnyDb, assignmentId: string): Promise<number | null> {
+/** Hours waiting for the unlock (null: none), or `error` when the settings could not be read. */
+export async function readPendingDueResult(db: AnyDb, assignmentId: string): Promise<{ hours: number | null; error: boolean }> {
   try {
     const { data, error } = await db.from("admin_settings").select("value").eq("key", pendingDueKey(assignmentId)).maybeSingle();
-    if (error || !data) return null;
-    return hoursOf((data as { value?: { hours?: unknown } }).value?.hours);
+    if (error) return { hours: null, error: true };
+    if (!data) return { hours: null, error: false };
+    return { hours: hoursOf((data as { value?: { hours?: unknown } }).value?.hours), error: false };
   } catch {
-    return null;
+    return { hours: null, error: true };
   }
+}
+
+/** Hours waiting for the unlock, or null (none, or unreadable: for display only). */
+export async function readPendingDue(db: AnyDb, assignmentId: string): Promise<number | null> {
+  return (await readPendingDueResult(db, assignmentId)).hours;
 }
 
 /** Keep (hours) or clear (null) the waiting hours. Answers false when it could not be written. */
@@ -387,7 +393,10 @@ export async function startTaskDueClock(db: AnyDb, lessonId: string, now: number
   const row = data as { id: string; is_published?: boolean; due_at?: string | null; submission_type?: string | null };
   const task = { id: row.id, published: Boolean(row.is_published), kind: row.submission_type ?? null };
   if (!task.published || row.due_at) return { task, dueAt: row.due_at ?? null, error: false };
-  const hours = await readPendingDue(db, row.id);
+  // A failed read is not "nothing waiting": report it and leave the row in place.
+  const pending = await readPendingDueResult(db, row.id);
+  if (pending.error) return { task, dueAt: null, error: true };
+  const hours = pending.hours;
   if (hours === null) return { task, dueAt: null, error: false };
   const dueAt = dueFrom(now, hours);
   const { error: upErr } = await db.from("assignments").update({ due_at: dueAt }).eq("id", row.id);

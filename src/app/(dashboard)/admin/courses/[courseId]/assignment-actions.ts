@@ -150,11 +150,19 @@ export async function saveLessonTask(courseId: string, lessonId: string, title: 
     // Hours waiting for the unlock (or cleared once a due time is set).
     if (due.pendingHours !== null || hadPending) {
       const ok = await writePendingDue(db, id, due.pendingHours);
-      if (!ok && due.pendingHours !== null) {
+      if (!ok && due.pendingHours === null) {
+        // Old waiting hours left behind would set a due time at the unlock.
+        return { error: "The task was saved, but its old due time is still waiting for the unlock. Save again." };
+      }
+      if (!ok) {
         // Nowhere to keep the hours: count from now instead, as before.
-        await db.from("assignments").update({ due_at: resolveDue({ moved: false, dueAt: null, hours: t.dueHours, lectureOpen: true, goingLive: true, existingDue: null, hadPending: false, now }).dueAt }).eq("id", id);
+        const fallback = resolveDue({ moved: false, dueAt: null, hours: t.dueHours, lectureOpen: true, goingLive: true, existingDue: null, hadPending: false, now }).dueAt;
+        const { error: dueError } = await db.from("assignments").update({ due_at: fallback }).eq("id", id);
+        if (dueError) return { error: "The task was saved, but its due time was not. Save again." };
       }
     }
+    // A waiting clock that this save started (the lecture is open now).
+    const clockStarted = hadPending && lectureOpen && due.pendingHours === null;
 
     let needsDbStep = false;
     let notice: string | null = null;
@@ -195,6 +203,9 @@ export async function saveLessonTask(courseId: string, lessonId: string, title: 
     }
 
     const wentLive = live && goingLive;
+    // Also when the due time was only now set (the unlock could not set it):
+    // the notice waited for it. Sent once per task, so a repeat is harmless.
+    if (live && !wentLive && clockStarted) await notifyTaskLive(id).catch(() => undefined);
     if (wentLive) await notifyTaskLive(id).catch(() => undefined);
     revalidate(courseId, lessonId);
     return { error: null, needsDbStep, notice, wentLive };

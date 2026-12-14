@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
-import { BUILT_IN_TASK_DEFAULT, KIND_LOCKED, QUIZ_DB_STEP, QUIZ_NEEDS_QUESTIONS, TASK_DEFAULT_KEY, pendingDueKey, setupFromDefault, type TaskSetup } from "@/lib/course/task-default";
+import { BUILT_IN_TASK_DEFAULT, DUE_NOT_SET, KIND_LOCKED, QUIZ_DB_STEP, QUIZ_NEEDS_QUESTIONS, TASK_DEFAULT_KEY, pendingDueKey, setupFromDefault, type TaskSetup } from "@/lib/course/task-default";
 import { DEFAULT_TASK_INSTRUCTIONS, TASK_KINDS, type TaskKind } from "@/lib/course/task";
 
 vi.mock("server-only", () => ({}));
@@ -19,6 +19,11 @@ const h = vi.hoisted(() => ({
   lessonDefault: null as string | null,
   /** Making a task live (is_published: true alone) fails. */
   failShow: false,
+  /** The waiting-hours store can't be read / written. */
+  failSettingsRead: false,
+  failSettingsWrite: false,
+  /** Writing only the due time fails. */
+  failDueWrite: false,
 }));
 vi.mock("@/lib/auth/guards", () => ({
   requireSuperAdmin: async () => (h.superAdmin ? { id: "me", role: "admin" } : null),
@@ -34,6 +39,19 @@ function from(t: string) {
   if (t === "lessons" && h.lessonDefault) {
     const insert = q.insert.bind(q);
     (q as unknown as { insert: typeof insert }).insert = (p) => insert({ status: h.lessonDefault, ...(p as object) });
+  }
+  const settingsErr = { data: null, error: { code: "57014", message: "timeout" } };
+  if (t === "admin_settings" && (h.failSettingsRead || h.failSettingsWrite)) {
+    if (h.failSettingsRead) (q as unknown as { select: unknown }).select = () => ({ eq: () => ({ maybeSingle: () => Promise.resolve(settingsErr) }) });
+    if (h.failSettingsWrite) {
+      (q as unknown as { upsert: unknown }).upsert = () => Promise.resolve(settingsErr);
+      (q as unknown as { delete: unknown }).delete = () => ({ eq: () => Promise.resolve(settingsErr) });
+    }
+  }
+  if (h.failDueWrite && t === "assignments") {
+    const update = q.update.bind(q);
+    (q as unknown as { update: unknown }).update = (p: Record<string, unknown>) =>
+      Object.keys(p).length === 1 && "due_at" in p ? { eq: () => Promise.resolve(settingsErr) } : update(p);
   }
   if (h.failShow && t === "assignments") {
     const update = q.update.bind(q);
@@ -89,6 +107,9 @@ beforeEach(() => {
   h.live = [];
   h.lessonDefault = null;
   h.failShow = false;
+  h.failSettingsRead = false;
+  h.failSettingsWrite = false;
+  h.failDueWrite = false;
   h.heads = new Map([[KEY, 99]]);
   h.db = makeTestDb({
     lessons: [{ id: "L1", course_id: C1, title: "Old lecture", requires_assignment: false }],
@@ -431,5 +452,72 @@ describe("a quiz goes live only with saved questions", () => {
     expect(r.error).toBe("The quiz and its questions were saved, but it is still hidden from students. Try again.");
     expect(task().is_published).toBe(false);
     expect(h.live).toEqual([]);
+  });
+});
+
+describe("due clock error paths say so and hold the notice back", () => {
+  const lockL1 = () => (h.db.tables.lessons[0].status = "live");
+  const pending = () => h.db.tables.admin_settings.find((r) => r.key === pendingDueKey(String(task().id)));
+
+  it("unlock: a failed due write is reported and the notice waits; saving again sets the due time and sends it", async () => {
+    lockL1();
+    await saveLessonTask(C1, "L1", "Old lecture", setup());
+    h.live = [];
+    h.failDueWrite = true;
+    expect((await setLessonStatus("L1", C1, "unlocked")).error).toBe(DUE_NOT_SET);
+    expect(task().due_at).toBeNull();
+    expect(pending()).toBeDefined();
+    expect(h.live).toEqual([]);
+    h.failDueWrite = false;
+    expect((await saveLessonTask(C1, "L1", "Old lecture", setup())).error).toBeNull();
+    expect(task().due_at).toBe("2026-12-17T04:30:00.000Z");
+    expect(pending()).toBeUndefined();
+    expect(h.live).toEqual([task().id]);
+  });
+
+  it("unlock: a failed read of the waiting hours is not 'nothing waiting'; the row stays", async () => {
+    lockL1();
+    await saveLessonTask(C1, "L1", "Old lecture", setup());
+    h.live = [];
+    h.failSettingsRead = true;
+    expect((await setLessonStatus("L1", C1, "unlocked")).error).toBe(DUE_NOT_SET);
+    h.failSettingsRead = false;
+    expect(pending()?.value).toEqual({ hours: 72 });
+    expect(task().due_at).toBeNull();
+    expect(h.live).toEqual([]);
+  });
+
+  it("showing a hidden task on an open lecture reports a failed due write, with no notice", async () => {
+    lockL1();
+    await saveLessonTask(C1, "L1", "Old lecture", setup());
+    await setAssignmentPublished("L1", C1, false);
+    h.db.tables.lessons[0].status = "unlocked";
+    h.live = [];
+    h.failDueWrite = true;
+    expect((await setAssignmentPublished("L1", C1, true)).error).toBe(DUE_NOT_SET);
+    expect(h.live).toEqual([]);
+  });
+
+  it("No due time while hours wait: if they can't be cleared, it says so", async () => {
+    lockL1();
+    await saveLessonTask(C1, "L1", "Old lecture", setup());
+    h.failSettingsWrite = true;
+    const r = await saveLessonTask(C1, "L1", "Old lecture", setup({ dueMoved: true, dueAt: null }));
+    expect(r.error).toBe("The task was saved, but its old due time is still waiting for the unlock. Save again.");
+  });
+
+  it("nowhere to keep the hours and the fallback due write fails: it says so", async () => {
+    lockL1();
+    h.failSettingsWrite = true;
+    h.failDueWrite = true;
+    const r = await saveLessonTask(C1, "L1", "Old lecture", setup());
+    expect(r.error).toBe("The task was saved, but its due time was not. Save again.");
+  });
+
+  it("nowhere to keep the hours: counts from now, as before", async () => {
+    lockL1();
+    h.failSettingsWrite = true;
+    expect((await saveLessonTask(C1, "L1", "Old lecture", setup())).error).toBeNull();
+    expect(task().due_at).toBe("2026-12-17T04:30:00.000Z");
   });
 });
