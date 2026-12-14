@@ -216,6 +216,11 @@ describe("TaskBlock: post link", () => {
     expect(screen.getByRole("button", { name: "Send new link" })).toBeInTheDocument();
   });
 
+  it("a saved link that fails the check is never rendered as a link", () => {
+    render(<TaskBlock task={task({ submission: sub({ linkUrl: "javascript:alert(1)", text: "javascript:alert(1)" }) })} />);
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
   it("a link sent before the database step (kept only in the text) still shows as the link", () => {
     render(<TaskBlock task={task({ submission: sub({ linkUrl: null }) })} />);
     expect(screen.getByRole("link", { name: /linkedin\.com/ })).toHaveAttribute("href", POST);
@@ -224,6 +229,14 @@ describe("TaskBlock: post link", () => {
 
 describe("TaskBlock: written answer", () => {
   const t = () => task({ kind: "text", allows: ["text"], minWords: 3, maxWords: 6 });
+
+  it("an answer that is only a link is still the student's sent answer, never an empty box", () => {
+    const { container } = render(<TaskBlock task={task({ kind: "text", allows: ["text"], submission: sub({ linkUrl: null, text: "https://example.org/my-notes" }) })} />);
+    expect(pill(container)).toHaveTextContent("Sent");
+    expect(screen.getByText("https://example.org/my-notes")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /example\.org/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Change answer" })).toBeInTheDocument();
+  });
 
   it("counts words live and says the limit sentence", () => {
     render(<TaskBlock task={t()} />);
@@ -276,9 +289,23 @@ describe("TaskBlock: quiz", () => {
     fireEvent.click(screen.getByLabelText("Chair"));
     fireEvent.click(screen.getByRole("button", { name: "Send answers" }));
     expect(h.quiz).toHaveBeenCalledWith("a1", [0, 1]);
+    // Never an early "Accepted": the button is busy until the server marks it.
+    expect(pill(container)).toHaveTextContent("Not done");
+    expect(screen.getByRole("button", { name: "Sending" })).toHaveAttribute("aria-busy", "true");
     expect(await screen.findByText("1 of 2 right")).toBeInTheDocument();
     expect(screen.getByText("5 of 10 marks")).toBeInTheDocument();
-    expect(pill(container)).toHaveTextContent("Accepted");
+    expect(h.refresh).toHaveBeenCalled();
+  });
+
+  it("a refused quiz send keeps the picks and says why, with no result", async () => {
+    h.quiz.mockResolvedValueOnce({ error: "You have already taken this quiz, so it can't be edited." });
+    const { container } = render(<TaskBlock task={quizTask()} />);
+    fireEvent.click(screen.getByLabelText("Sad"));
+    fireEvent.click(screen.getByLabelText("Tremor"));
+    fireEvent.click(screen.getByRole("button", { name: "Send answers" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("already taken this quiz");
+    expect(screen.getByLabelText("Sad")).toBeChecked();
+    expect(pill(container)).toHaveTextContent("Not done");
   });
 
   it("one attempt: a taken quiz shows the result and the review, no Try again", () => {
