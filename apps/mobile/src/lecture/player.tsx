@@ -134,6 +134,7 @@ function Scrubber({ time, duration, onSeek }: { time: number; duration: number; 
   React.useEffect(() => {
     if (!dragging.current) frac.set(duration ? Math.min(1, Math.max(0, time / duration)) : 0);
   }, [time, duration, frac]);
+  // Width, not scaleX: the fill is absolute and childless (no layout pass for anything else), and scaleX would squash its round ends.
   const fill = useAnimatedStyle(() => ({ width: frac.value * w.value }));
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: frac.value * w.value - 8 }] }));
   // Touch and drag along the line (the system responder: works the same on every platform).
@@ -203,12 +204,18 @@ function useHeld(on: boolean, ms: number): boolean {
 /** A buffering stall shows the mark only after this long (MOTION.md: the mark alone, after 600 ms). */
 export const STALL_MS = 600;
 
-export function Controls({ pb, full, onFull, onFirstPlay, sides }: { pb: Playback; full: boolean; onFull?: () => void; onFirstPlay: () => void; sides: { left: number; right: number; bottom: number } }) {
+export function Controls({ pb, full, onFull, onFirstPlay, sides, stops = 0 }: { pb: Playback; full: boolean; onFull?: () => void; onFirstPlay: () => void; sides: { left: number; right: number; bottom: number }; /** Counts pauses from outside (screen recording, going to the background): each one drops a waiting Play. */ stops?: number }) {
   const reduce = useReducedMotion();
   const [shown, setShown] = React.useState(true);
   // Play was asked for: until the picture moves, the Play button shows the wait mark instead of looking idle.
   const [wants, setWants] = React.useState(false);
   if (wants && pb.playing && !pb.waiting) setWants(false);
+  // Something else paused before the first frame: the icon, the label and the next tap go back to Play.
+  const [seenStops, setSeenStops] = React.useState(stops);
+  if (stops !== seenStops) {
+    setSeenStops(stops);
+    if (wants) setWants(false);
+  }
   // Controls are hidden only while playing, so a wait with them hidden is a stall mid-lecture.
   const stalled = useHeld(!!pb.waiting && pb.ready, STALL_MS);
   const loadingPlay = !!pb.waiting && (pb.playing || wants);
@@ -326,6 +333,8 @@ export function ProtectedPlayer({ lessonId, onTime, compromised, intro, full = f
   const [phase, setPhase] = React.useState<Phase>({ kind: "loading" });
   const [captured, setCaptured] = React.useState(isCaptured());
   const [attempt, setAttempt] = React.useState(0);
+  // Pauses from outside the controls (capture guard, background), so a waiting Play is dropped too.
+  const [stops, setStops] = React.useState(0);
   const pbRef = React.useRef<Playback | null>(null);
   React.useImperativeHandle(
     control,
@@ -366,7 +375,10 @@ export function ProtectedPlayer({ lessonId, onTime, compromised, intro, full = f
   React.useEffect(() => {
     const sub = onCaptureChange((on) => {
       setCaptured(on);
-      if (on) pbRef.current?.pause();
+      if (on) {
+        pbRef.current?.pause();
+        setStops((n) => n + 1);
+      }
     });
     return () => sub.remove();
   }, []);
@@ -374,7 +386,10 @@ export function ProtectedPlayer({ lessonId, onTime, compromised, intro, full = f
   // Pause in the background.
   React.useEffect(() => {
     const sub = AppState.addEventListener("change", (s) => {
-      if (s !== "active") pbRef.current?.pause();
+      if (s !== "active") {
+        pbRef.current?.pause();
+        setStops((n) => n + 1);
+      }
     });
     return () => sub.remove();
   }, []);
@@ -458,7 +473,7 @@ export function ProtectedPlayer({ lessonId, onTime, compromised, intro, full = f
                   </ThemeProvider>
                 </View>
               ) : (
-                <Controls pb={pb} full={full} onFull={onFull} onFirstPlay={firstPlay} sides={sides} />
+                <Controls pb={pb} full={full} onFull={onFull} onFirstPlay={firstPlay} sides={sides} stops={stops} />
               )}
               <Watermark text={phase.access.watermark.text} />
             </>
@@ -506,7 +521,8 @@ function Renew({ onFail }: { onFail: () => void }) {
 
 /**
  * Calls `fn` when the phone comes back online while `on` is true, so a lecture
- * that stopped for the network carries on by itself from the same second.
+ * that stopped for the network gets ready again by itself at the same second
+ * (it waits for Play; it does not start playing on its own).
  */
 export function useBackOnline(on: boolean, fn: () => void): void {
   const latest = React.useRef(fn);

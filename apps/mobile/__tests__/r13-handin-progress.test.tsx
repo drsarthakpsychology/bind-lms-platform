@@ -1,10 +1,12 @@
-import { screen } from "@testing-library/react-native";
+import { fireEvent, screen } from "@testing-library/react-native";
 import { UploadTask } from "expo-file-system";
 import * as React from "react";
 
 import type { Submission } from "@/api/contract";
+import { lectureDetail } from "@/api/mock/fixtures";
+import { toast } from "@/ds/toast";
 import { api } from "@/auth";
-import { SubmissionCard } from "@/lecture/assignment";
+import { AssignmentPart, SubmissionCard } from "@/lecture/assignment";
 import { handInFiles, handInRecording } from "@/lecture/handin";
 import { Sending } from "@/lecture/handin-ui";
 import { render } from "./utils";
@@ -53,5 +55,22 @@ describe("hand-in progress by bytes", () => {
     await v.unmount();
     await render(<SubmissionCard sub={sub} stamp={1} />);
     expect(screen.getByTestId("handed-in-stamp", { includeHiddenElements: true })).toBeTruthy();
+  });
+});
+
+describe("hand-in confirmation without a card to stamp", () => {
+  it("an older server that sends no submission back still gets the Handed in message", async () => {
+    const base = lectureDetail("l7")!;
+    const lecture = { ...base, assignment: { ...base.assignment!, kind: undefined, submissionType: "text" as const, submission: null, dueAt: null } };
+    const show = jest.spyOn(toast, "show");
+    const post = jest.spyOn(api, "post").mockResolvedValue({ submission: null } as never);
+    await render(<AssignmentPart lecture={lecture} />);
+    await fireEvent.changeText(screen.getByTestId("assignment-text"), "A full answer of several sentences about the lecture.");
+    await fireEvent.press(screen.getByTestId("assignment-submit"));
+    await screen.findByTestId("assignment-text");
+    expect(post).toHaveBeenCalled();
+    expect(show).toHaveBeenCalledWith("Handed in");
+    post.mockRestore();
+    show.mockRestore();
   });
 });

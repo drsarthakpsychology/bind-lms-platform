@@ -201,7 +201,10 @@ rows skip the slide). `<RowList still>` turns it off.
    The lecture player: the stage wait while the stream is asked for; Play
    shows the mark on the button until the picture moves; a stall over 600ms
    with the controls hidden shows the mark alone; a lecture stopped by the
-   network carries on by itself when the phone is back online.
+   network gets ready again by itself when the phone is back online, at the
+   same second, and waits for Play (it does not start playing on its own).
+   The position fill animates `width`, not `scaleX`: it is absolute and
+   childless (no layout pass elsewhere), and scaleX would squash its round ends.
 
 **Stale then fresh.** Saved data shows at once and still; the refresh is
 silent: no spinner, no skeleton, no reveal on fresh data; changed numbers

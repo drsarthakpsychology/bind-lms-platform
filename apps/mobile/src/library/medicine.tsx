@@ -120,7 +120,7 @@ export function MedicinePageView({ page, jump }: { page: MedicinePage; jump?: st
                   onPress={() => setDose(k)}
                   testID={`med-dose-${k}`}
                   style={{ flexGrow: 1, flexBasis: "30%", minWidth: 96 }}
-                  innerStyle={{ minHeight: 60, paddingHorizontal: space[3], paddingVertical: space[2], justifyContent: "center", borderRadius: layout.radius, backgroundColor: k === dose ? c.ink : c.card }}
+                  innerStyle={{ flex: 1, minHeight: 60, paddingHorizontal: space[3], paddingVertical: space[2], justifyContent: "center", borderRadius: layout.radius, backgroundColor: k === dose ? c.ink : c.card }}
                 >
                   <T v="caption" tone={k === dose ? "onInk" : "muted"}>
                     {o.label}

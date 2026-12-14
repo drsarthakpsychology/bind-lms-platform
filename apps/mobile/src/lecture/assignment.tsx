@@ -121,10 +121,14 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
     void qc.invalidateQueries({ queryKey: ["assignments"] });
   };
   const handedIn = (s: Submission | null) => {
-    // The stamp says it on screen; screen readers hear it.
-    AccessibilityInfo.announceForAccessibility?.("Handed in");
-    setStamp((n) => n + 1);
+    // The stamp on the card says it on screen; screen readers hear it. No card to stamp (an older
+    // server sent no submission back): the small message says it instead, so nobody is left guessing.
     if (s) qc.setQueryData<LectureDetail>(keys.lecture(lecture.id), (old) => (old && old.assignment ? { ...old, assignment: { ...old.assignment, submission: s } } : old));
+    const carded = !!s && qc.getQueryData<LectureDetail>(keys.lecture(lecture.id))?.assignment?.submission === s;
+    if (carded) {
+      AccessibilityInfo.announceForAccessibility?.("Handed in");
+      setStamp((n) => n + 1);
+    } else toast.show("Handed in");
     refresh();
   };
   const takeBack = async () => {
@@ -145,11 +149,9 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
     setBusy(true);
     setError(null);
     try {
-      await api.post<SubmitResult>(`/assignments/${encodeURIComponent(a.id)}/text`, { text: text.trim() });
+      const r = await api.post<SubmitResult>(`/assignments/${encodeURIComponent(a.id)}/text`, { text: text.trim() });
       haptic.success();
-      AccessibilityInfo.announceForAccessibility?.("Handed in");
-      setStamp((n) => n + 1);
-      refresh();
+      handedIn(submissionView(r?.submission));
     } catch (e) {
       haptic.warn();
       setError(messageOf(e));

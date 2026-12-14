@@ -74,6 +74,25 @@ describe("lecture player waits", () => {
     expect(screen.queryByTestId("player-buffering")).toBeNull();
   });
 
+  it("a pause from outside before the first frame (screen recording, background) drops the waiting Play", async () => {
+    let setStops: (n: number) => void = () => undefined;
+    const pb = pbOf({ waiting: true, ready: false });
+    function Host() {
+      const [stops, set] = React.useState(0);
+      setStops = set;
+      return <Controls pb={pb} full={false} onFirstPlay={jest.fn()} sides={sides} stops={stops} />;
+    }
+    await render(<Host />);
+    await fireEvent.press(screen.getByLabelText("Play"));
+    expect(screen.getByLabelText("Pause")).toBeTruthy();
+    await act(async () => setStops(1));
+    // Icon, label and the next tap agree again: Play.
+    expect(screen.getByLabelText("Play")).toBeTruthy();
+    expect(screen.queryByTestId("player-buffering-button")).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Play"));
+    expect(pb.play).toHaveBeenCalledTimes(2);
+  });
+
   it("carries on by itself when the phone comes back online, only while asked to", async () => {
     const fn = jest.fn();
     const { rerender } = await renderHook(({ on }: { on: boolean }) => useBackOnline(on, fn), { initialProps: { on: true } });
