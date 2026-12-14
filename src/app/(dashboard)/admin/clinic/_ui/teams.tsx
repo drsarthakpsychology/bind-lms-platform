@@ -13,8 +13,8 @@ import { WEEKDAY_SHORT, clock12, scheduleSyncLine } from "./teams-logic";
 /**
  * OPD teams (admin): the times of morning and evening, picking leads and
  * making teams per time of day, and each team with its lead and members
- * (move a student, change the lead, rename). Every change updates the
- * schedule by itself.
+ * (move a student after a confirm, take a student out, change the lead,
+ * rename, delete an empty team). Every change updates the schedule by itself.
  */
 
 export type TeamsActions = {
@@ -87,7 +87,7 @@ function BatchTeams({ batch, data, actions, canWrite }: { batch: ClinicBatch; da
       {teams.length ? (
         <Rows label={`${BATCH_LABEL[batch]} teams`}>
           {teams.map((team) => (
-            <TeamRow key={team.id} team={team} teams={data.teams} cohortId={data.cohortId} change={actions.change} canWrite={canWrite} />
+            <TeamRow key={team.id} team={team} teams={data.teams} times={data.times} cohortId={data.cohortId} change={actions.change} canWrite={canWrite} />
           ))}
         </Rows>
       ) : waiting && waiting.count === 0 ? (
@@ -151,8 +151,17 @@ function LeadPicker({ batch, data, make }: { batch: ClinicBatch; data: ClinicTea
   );
 }
 
-function TeamRow({ team, teams, cohortId, change, canWrite }: { team: ClinicTeam; teams: readonly ClinicTeam[]; cohortId: string; change: TeamsActions["change"]; canWrite: boolean }) {
+/** Said before a move: a team of the other time of day changes the student's time of day too. */
+export function webMoveLine(name: string, to: Pick<ClinicTeam, "name" | "batch">, from: ClinicBatch, times: ClinicBatchTimes): string {
+  const head = from !== to.batch ? `${name}'s time of day changes to ${to.batch} (${clock12(times[to.batch].start)} to ${clock12(times[to.batch].end)}). ` : "";
+  return `${head}Their OPD days change to ${to.name}'s days. Days already fixed stay. They get a notice.`;
+}
+
+type Ask = { kind: "move"; userId: string; name: string; to: ClinicTeam } | { kind: "remove"; userId: string; name: string } | { kind: "delete" };
+
+function TeamRow({ team, teams, times, cohortId, change, canWrite }: { team: ClinicTeam; teams: readonly ClinicTeam[]; times: ClinicBatchTimes; cohortId: string; change: TeamsActions["change"]; canWrite: boolean }) {
   const [renaming, setRenaming] = React.useState(false);
+  const [ask, setAsk] = React.useState<Ask | null>(null);
   const [name, setName] = React.useState(team.name);
   const { pending, msg, act } = useAct();
   const others = teams.filter((t) => t.id !== team.id);
@@ -195,6 +204,11 @@ function TeamRow({ team, teams, cohortId, change, canWrite }: { team: ClinicTeam
               Rename
             </button>
           ) : null}
+          {canWrite && !team.members.length ? (
+            <button type="button" disabled={pending !== null} className={btn.ghost} onClick={() => setAsk({ kind: "delete" })}>
+              Delete team
+            </button>
+          ) : null}
         </span>
       </div>
       <ul className="flex min-w-0 flex-col">
@@ -220,7 +234,8 @@ function TeamRow({ team, teams, cohortId, change, canWrite }: { team: ClinicTeam
                     className={cn(control, "w-44")}
                     onChange={(e) => {
                       const to = e.target.value;
-                      if (to) void act(`move-${m.userId}`, () => change({ cohortId, action: "move", teamId: to, userId: m.userId }), (d) => scheduleSyncLine(d.sync));
+                      const t = others.find((x) => x.id === to);
+                      if (t) setAsk({ kind: "move", userId: m.userId, name: m.name ?? "Student", to: t });
                     }}
                   >
                     <option value="">{pending === `move-${m.userId}` ? "Moving" : "Move to"}</option>
@@ -231,11 +246,58 @@ function TeamRow({ team, teams, cohortId, change, canWrite }: { team: ClinicTeam
                     ))}
                   </select>
                 ) : null}
+                <button type="button" disabled={pending !== null} className={btn.ghost} onClick={() => setAsk({ kind: "remove", userId: m.userId, name: m.name ?? "Student" })}>
+                  Take out
+                </button>
               </span>
             ) : null}
           </li>
         ))}
       </ul>
+      {!team.members.length ? <p className="type-small text-muted-foreground">Nobody in this team.</p> : null}
+      {ask ? (
+        <div role="group" aria-label="Confirm" className="flex min-w-0 flex-col gap-2 border-t border-[var(--ds-hairline)] pt-3">
+          <p className="type-small font-semibold [overflow-wrap:anywhere]">
+            {ask.kind === "move" ? `Move ${ask.name} to ${ask.to.name}?` : ask.kind === "remove" ? `Take ${ask.name} out of ${team.name}?` : `Delete ${team.name}?`}
+          </p>
+          <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">
+            {ask.kind === "move"
+              ? webMoveLine(ask.name, ask.to, team.batch, times)
+              : ask.kind === "remove"
+                ? `${ask.name} waits under not in a team. Their OPD days stay as they are until they join a team.`
+                : "Nobody is in it, so no OPD days change."}
+          </p>
+          <span className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={pending !== null}
+              className={ask.kind === "move" ? btn.ink : btn.ghost}
+              onClick={() =>
+                act(
+                  "ask",
+                  () =>
+                    change(
+                      ask.kind === "move"
+                        ? { cohortId, action: "move", teamId: ask.to.id, userId: ask.userId }
+                        : ask.kind === "remove"
+                          ? { cohortId, action: "remove", teamId: team.id, userId: ask.userId }
+                          : { cohortId, action: "delete", teamId: team.id },
+                    ),
+                  (d) => {
+                    setAsk(null);
+                    return ask.kind === "move" ? scheduleSyncLine(d.sync) : ask.kind === "remove" ? `${ask.name} is not in a team now.` : null;
+                  },
+                )
+              }
+            >
+              {pending === "ask" ? "Saving" : ask.kind === "move" ? "Move" : ask.kind === "remove" ? "Take out" : "Delete team"}
+            </button>
+            <button type="button" disabled={pending !== null} className={btn.ghost} onClick={() => setAsk(null)}>
+              Back
+            </button>
+          </span>
+        </div>
+      ) : null}
       <Msg msg={msg} />
     </RowItem>
   );

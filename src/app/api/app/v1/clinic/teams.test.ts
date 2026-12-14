@@ -194,6 +194,38 @@ describe("OPD teams: making teams", () => {
     expect(ren.data.view.teams[1].name).toBe("Night Owls");
   });
 
+  it("take a student out of a team, delete an empty team, make teams again", async () => {
+    const r = await build([STUDENT_ID, sid(6)]);
+    const [a, b] = r.data.view.teams as { id: string; leadId: string; members: { userId: string }[] }[];
+    const days = assigned(sid(6));
+    const patch = (body: Record<string, unknown>, t = T.admin) => send(editTeam, "/clinic/admin/opd/teams", t, { cohortId: COHORT, ...body }, "PATCH");
+    // A View Admin cannot; a team with students cannot be deleted.
+    expect((await patch({ action: "remove", teamId: b!.id, userId: sid(6) }, T.view)).status).toBe(403);
+    expect((await patch({ action: "delete", teamId: b!.id })).status).toBe(409);
+    // Out of the team: the lead is cleared, they wait for a team, their days stay.
+    const out = await patch({ action: "remove", teamId: b!.id, userId: sid(6) });
+    expect(out.status).toBe(200);
+    expect(out.data.sync).toBeNull();
+    const team = (out.data.view.teams as { id: string; leadId: string | null; members: { userId: string }[] }[]).find((t) => t.id === b!.id)!;
+    expect(team.leadId).toBeNull();
+    expect(team.members.some((m) => m.userId === sid(6))).toBe(false);
+    expect(out.data.view.students.find((s: { userId: string }) => s.userId === sid(6)).teamId).toBeNull();
+    expect(out.data.view.waiting.find((w: { batch: string }) => w.batch === "morning").count).toBe(1);
+    expect(assigned(sid(6))).toEqual(days);
+    // Not in that team any more: said plainly.
+    expect((await patch({ action: "remove", teamId: b!.id, userId: sid(6) })).status).toBe(409);
+    // Empty the team, then delete it.
+    for (const m of team.members) await patch({ action: "remove", teamId: b!.id, userId: m.userId });
+    const del = await patch({ action: "delete", teamId: b!.id });
+    expect(del.status).toBe(200);
+    expect((del.data.view.teams as { id: string }[]).map((t) => t.id)).toEqual([a!.id]);
+    // The students waiting can be put into teams again.
+    const again = await build([sid(6)]);
+    expect(again.status).toBe(200);
+    expect((again.data.view.teams as unknown[]).length).toBe(2);
+    expect(again.data.view.waiting.find((w: { batch: string }) => w.batch === "morning").count).toBe(0);
+  });
+
   it("the admin plan lists students short of visits only before teams", async () => {
     (G.db.tables.clinic_case_quotas as Record<string, unknown>[]).push({ user_id: STUDENT_ID, cohort_id: COHORT, base: 60 });
     const before = await get(plan, `/clinic/admin/opd/plan?cohort=${COHORT}`, T.admin);
@@ -349,6 +381,35 @@ describe("OPD teams: fixed weekday requests", () => {
     const w = await send(withdraw, `/clinic/opd/day-request/${id}`, T.student, undefined, "DELETE", { id });
     expect(w.data).toMatchObject({ canRequest: true, request: { status: "withdrawn" } });
     expect(assigned(STUDENT_ID)).toEqual(before);
+  });
+
+  it("a decision can be changed: approved to not approved gives the team's days back; and back again", async () => {
+    await build([STUDENT_ID, sid(6)]);
+    const before = assigned(STUDENT_ID);
+    await send(askDay, "/clinic/opd/day-request", T.student, { weekday: 4, reason: "College on other days" });
+    const id = (G.db.tables.clinic_day_requests![0] as { id: string }).id;
+    const go = (body: Record<string, unknown>) => send(decide, `/clinic/admin/opd/day-requests/${id}`, T.admin, body, "POST", { id });
+    expect((await go({ decision: "approve" })).status).toBe(200);
+    const thursdays = assigned(STUDENT_ID);
+    // Without `change` (an older app): still "already decided".
+    const old = await go({ decision: "reject" });
+    expect(old.status).toBe(409);
+    expect(old.error!.message).toBe("This request was already decided.");
+    expect((await go({ decision: "approve", change: true })).status).toBe(409);
+    const n0 = (G.db.tables.notifications as unknown[]).length;
+    const off = await go({ decision: "reject", change: true, note: "Thursdays are full" });
+    expect(off.status).toBe(200);
+    expect(off.data.status).toBe("rejected");
+    expect(assigned(STUDENT_ID)).toEqual(before);
+    const added = (G.db.tables.notifications as Record<string, unknown>[]).slice(n0);
+    expect(added).toHaveLength(1);
+    expect(JSON.stringify(added[0])).toContain("changed to not approved. Thursdays are full. You come with your team again.");
+    const on = await go({ decision: "approve", change: true });
+    expect(on.data.status).toBe("approved");
+    expect(assigned(STUDENT_ID)).toEqual(thursdays);
+    // Withdrawn by the student: cannot be changed.
+    await send(withdraw, `/clinic/opd/day-request/${id}`, T.student, undefined, "DELETE", { id });
+    expect((await go({ decision: "approve", change: true })).error!.message).toBe("The student withdrew this request.");
   });
 
   it("the queue warns when there is no OPD on that weekday", async () => {

@@ -56,7 +56,7 @@ function BulkSheet({ open, onClose, cohortId, cohortName, picked }: { open: bool
   );
 }
 
-/** One student: leaves, total cases, batch, and paid extra cases; every change keeps a note. */
+/** One student: leaves, total cases, time of day, and paid extra cases; every change keeps a note. */
 function EditSheet({ s, cohortId, onClose }: { s: ClinicStudent | null; cohortId: string; onClose: () => void }) {
   const [leaves, setLeaves] = React.useState(s?.leaveAllowance ?? 0);
   const [cases, setCases] = React.useState(s ? s.opdTotal - s.extras : 0);
@@ -98,7 +98,14 @@ function EditSheet({ s, cohortId, onClose }: { s: ClinicStudent | null; cohortId
             <Stepper value={extra} onChange={setExtra} max={50} label="Paid extra cases" testID="edit-extra" />
           </LineRow>
         </View>
-        <Pills label="Batch" value={batch} onChange={setBatch} options={(["morning", "evening"] as const).map((b) => ({ id: b, name: BATCH_NAME[b] }))} testID="edit-batch" />
+        <View style={{ gap: space[2] }}>
+          <Pills label="Time of day" value={batch} onChange={setBatch} options={(["morning", "evening"] as const).map((b) => ({ id: b, name: BATCH_NAME[b] }))} testID="edit-batch" />
+          {batch && batch !== s.batch ? (
+            <T v="small" tone="muted" testID="edit-batch-line">
+              {`The team changes too: ${s.name} moves to the smallest ${batch} OPD team, and their OPD days change to that team's days.`}
+            </T>
+          ) : null}
+        </View>
         <Field label="Note" value={note} onChangeText={setNote} error={error} maxLength={140} placeholder={extra ? "For example: paid 12 Nov" : "Why this changed"} testID="edit-note" />
         <Button label="Save" busy={!!busy} onPress={() => void go()} testID="edit-save" />
       </View>
@@ -123,7 +130,7 @@ function StudentLine({ s, on, onToggle, onOpen, canWrite }: { s: ClinicStudent; 
       >
         <T v="bodyStrong">{s.name}</T>
         <T v="small" tone="muted" num>
-          {s.leavesLeft} of {s.leaveAllowance} leaves left · {s.casesDone}/{s.opdTotal} cases{s.extras ? ` (${s.extras} paid)` : ""} · {s.batch ? BATCH_NAME[s.batch] : "No batch"}
+          {s.leavesLeft} of {s.leaveAllowance} leaves left · {s.casesDone}/{s.opdTotal} cases{s.extras ? ` (${s.extras} paid)` : ""} · {s.batch ? BATCH_NAME[s.batch] : "No time of day"}
         </T>
       </Pressable>
     </View>

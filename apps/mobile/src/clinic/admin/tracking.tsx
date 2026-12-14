@@ -1,6 +1,6 @@
 import { Play, QrCode, Share2, Square } from "lucide-react-native";
 import * as React from "react";
-import { Share, View } from "react-native";
+import { View } from "react-native";
 
 import { useAdminAction } from "@/admin/api";
 import { ActionBar, ConfirmSheet, OptionRow, SmallButton, Status } from "@/admin/kit";
@@ -9,6 +9,7 @@ import { Panel } from "@/admin/ui";
 import { Button, Field, Sheet, T, toast } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { adminClinicCalls } from "../api";
+import { shareCsvFile } from "./csv-share";
 import type { AdminSessionDetail, BulkAction, Tracking } from "../contract";
 import { clockOf, parseClock } from "../logic";
 
@@ -249,7 +250,7 @@ export function EndSheet({ kind, d, onClose }: { kind: "out" | "full" | null; d:
   );
 }
 
-/** Share this session's list as a spreadsheet (CSV text). */
+/** Share this session's list as a spreadsheet: a real .csv file (the text where the phone cannot share files). */
 export function ShareCsv({ sessionId }: { sessionId: string }) {
   const c = useTheme();
   const [busy, setBusy] = React.useState(false);
@@ -259,7 +260,7 @@ export function ShareCsv({ sessionId }: { sessionId: string }) {
       setBusy(true);
       try {
         const f = await adminClinicCalls.csv(sessionId);
-        await Share.share({ title: f.filename, message: f.csv }).catch(() => undefined);
+        await shareCsvFile(f);
       } catch {
         toast.show("Could not get the list. Try again.");
       } finally {

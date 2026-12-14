@@ -4,9 +4,10 @@ import * as React from "react";
 import type * as W from "@/api/contract";
 import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
+import { AdminOpdScreen } from "@/clinic/admin/opd";
 import { AdminTeamsScreen } from "@/clinic/admin/teams";
 import { TeamPart } from "@/clinic/screens/team-part";
-import { clock12, dayKeyLabel, readMyTeam, readQueue, readSchedule, readTeams, syncLine, timesLine } from "@/clinic/teams";
+import { clock12, dayKeyLabel, moveLine, readMyTeam, readQueue, readSchedule, readTeams, removeLine, syncLine, timesLine } from "@/clinic/teams";
 import { render } from "./utils";
 
 const wf = (fn: () => void) => waitFor(fn, { timeout: 8000 });
@@ -31,6 +32,11 @@ describe("OPD teams: reading the server", () => {
     expect(timesLine(TIMES, "evening")).toBe("5 pm to 8 pm");
     expect(dayKeyLabel("2026-12-08|morning")).toBe("Tue 8 Dec, morning");
     expect(syncLine({ added: 3, removed: 1, moved: 0, notified: 2, newTeams: [] })).toBe("3 OPD days added, 1 removed. 2 told");
+  });
+  it("says what a move and a take out do", () => {
+    expect(moveLine("Asha", { name: "Team Amygdala", batch: "evening" }, "morning", TIMES, "2026-12-14")).toBe("Asha's time of day changes to evening (5 pm to 8 pm). Their OPD days change to Team Amygdala's days from Mon 14 Dec on. Days before that stay. They get a notice.");
+    expect(moveLine("Asha", { name: "Team Amygdala", batch: "morning" }, "morning", TIMES, null)).toBe("Their OPD days change to Team Amygdala's days. Days before that stay. They get a notice.");
+    expect(removeLine("Asha", "Team Cortex")).toContain("Their OPD days stay as they are until they join a team.");
   });
 });
 
@@ -136,10 +142,105 @@ describe("OPD teams: admin", () => {
     await wf(() => expect(screen.getByTestId("dayreq-r1")).toBeTruthy());
     expect(screen.getByText(/Every Tuesday/)).toBeTruthy();
     await fireEvent.press(screen.getByTestId("dayreq-r1-approve"));
+    // Asks first, in a sheet with a note; nothing is sent on the first tap.
+    await wf(() => expect(screen.getByTestId("dayreq-sheet")).toBeTruthy());
+    expect(post).not.toHaveBeenCalled();
+    expect(screen.getByTestId("dayreq-sheet-line").props.children).toBe("Esha comes every Tuesday instead of with their team from Mon 14 Dec on. Days before that stay. They get a notice.");
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("dayreq-go"));
+      fireEvent.press(screen.getByTestId("dayreq-go"));
+    });
     await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/opd/day-requests/r1", { decision: "approve" }));
+    expect(post).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByText("Schedule"));
     await wf(() => expect(screen.getByTestId("sched-2026-12-07-evening")).toBeTruthy());
     expect(screen.getByTestId("sched-waiting")).toBeTruthy();
     expect(screen.getByText("Team Cortex")).toBeTruthy();
+  });
+
+  it("moving a student asks first and says their time of day changes; taking out and deleting an empty team", async () => {
+    const two: W.ClinicTeamsView = {
+      ...VIEW,
+      teams: [VIEW.teams[0]!, { id: "t2", name: "Team Amygdala", batch: "morning", position: 1, leadId: null, members: [], days: 0, small: true, big: false }],
+    };
+    const before = (api.get as unknown as jest.Mock).getMockImplementation()!;
+    jest.spyOn(api, "get").mockImplementation((async (path: string, opts?: never) => (path === "/clinic/admin/opd/teams" ? two : before(path, opts))) as never);
+    const patch = jest.spyOn(api, "patch").mockImplementation((async () => ({ view: two, sync: { added: 2, removed: 2, moved: 0, notified: 1, newTeams: [] } })) as never);
+    await render(<AdminTeamsScreen />);
+    await wf(() => expect(screen.getByTestId("member-e1")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("member-e1"));
+    await wf(() => expect(screen.getByTestId("move-t2")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("move-t2"));
+    await wf(() => expect(screen.getByTestId("member-confirm-line")).toBeTruthy());
+    expect(patch).not.toHaveBeenCalled();
+    expect(screen.getByTestId("member-confirm-line").props.children).toContain("Esha's time of day changes to morning (11 am to 2 pm)");
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("member-confirm-go"));
+      fireEvent.press(screen.getByTestId("member-confirm-go"));
+    });
+    await wf(() => expect(patch).toHaveBeenCalledTimes(1));
+    expect(patch).toHaveBeenCalledWith("/clinic/admin/opd/teams", { cohortId: "c2", action: "move", teamId: "t2", userId: "e1" });
+    // Take out of the team: asks first.
+    await fireEvent.press(screen.getByTestId("member-e1"));
+    await wf(() => expect(screen.getByTestId("member-remove")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("member-remove"));
+    await wf(() => expect(screen.getByTestId("member-confirm-go")).toBeTruthy());
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("member-confirm-go"));
+    });
+    await wf(() => expect(patch).toHaveBeenCalledWith("/clinic/admin/opd/teams", { cohortId: "c2", action: "remove", teamId: "t1", userId: "e1" }));
+    // The empty team can be deleted, after a confirm.
+    await fireEvent.press(screen.getByTestId("delete-t2"));
+    await wf(() => expect(screen.getByTestId("delete-confirm")).toBeTruthy());
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("confirm-go"));
+    });
+    await wf(() => expect(patch).toHaveBeenCalledWith("/clinic/admin/opd/teams", { cohortId: "c2", action: "delete", teamId: "t2" }));
+    expect(screen.queryByTestId("delete-t1")).toBeNull();
+  });
+
+  it("morning and evening times can be changed in the app", async () => {
+    const put = jest.spyOn(api, "put").mockImplementation((async () => ({ morning: { start: "10:30", end: "13:30" }, evening: TIMES.evening })) as never);
+    await render(<AdminTeamsScreen />);
+    await wf(() => expect(screen.getByTestId("times-open")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("times-open"));
+    await wf(() => expect(screen.getByTestId("times-sheet")).toBeTruthy());
+    await fireEvent.changeText(screen.getByTestId("times-morning-start"), "2 pm");
+    await fireEvent.press(screen.getByTestId("times-save"));
+    await wf(() => expect(screen.getByTestId("times-error")).toBeTruthy());
+    expect(put).not.toHaveBeenCalled();
+    await fireEvent.changeText(screen.getByTestId("times-morning-start"), "10:30 am");
+    await fireEvent.changeText(screen.getByTestId("times-morning-end"), "1:30 pm");
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("times-save"));
+    });
+    await wf(() => expect(put).toHaveBeenCalledWith("/clinic/admin/opd/times", { cohortId: "c2", times: { morning: { start: "10:30", end: "13:30" }, evening: TIMES.evening } }));
+  });
+
+  it("a decided request can be changed, with change sent", async () => {
+    const before = (api.get as unknown as jest.Mock).getMockImplementation()!;
+    jest.spyOn(api, "get").mockImplementation((async (path: string, opts?: never) =>
+      path === "/clinic/admin/opd/day-requests"
+        ? { v: 1, ready: true, requests: [{ id: "r2", userId: "e1", weekday: 4, reason: "Work", status: "approved", decisionNote: null, createdAt: "", decidedAt: "", name: "Esha", roll: null, batch: "evening", teamName: "Team Cortex", warning: null }] }
+        : before(path, opts)) as never);
+    const post = jest.spyOn(api, "post").mockImplementation((async () => ({})) as never);
+    await render(<AdminTeamsScreen />);
+    await fireEvent.press(screen.getByText("Same day every week requests"));
+    await wf(() => expect(screen.getByTestId("dayreq-r2-change")).toBeTruthy());
+    expect(screen.queryByTestId("dayreq-r2-approve")).toBeNull();
+    await fireEvent.press(screen.getByTestId("dayreq-r2-change"));
+    await wf(() => expect(screen.getByTestId("dayreq-sheet-line").props.children).toContain("comes with their team again"));
+    await fireEvent.changeText(screen.getByTestId("dayreq-note"), "Thursdays are full");
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("dayreq-go"));
+    });
+    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/opd/day-requests/r2", { decision: "reject", note: "Thursdays are full", change: true }));
+  });
+
+  it("the old OPD timetable shows one line and a button to OPD teams in team mode", async () => {
+    await render(<AdminOpdScreen />);
+    await wf(() => expect(screen.getByTestId("opd-by-teams")).toBeTruthy());
+    expect(screen.getByTestId("opd-open-teams")).toBeTruthy();
+    expect(screen.queryByTestId("opd-generate")).toBeNull();
   });
 });

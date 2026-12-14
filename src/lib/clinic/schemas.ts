@@ -90,7 +90,7 @@ export const sessionPatchSchema = z.object({
 });
 export const dayNoteSchema = z.object({ cohortId: uuid, date, note: text(500) });
 export const manualMarkSchema = z.object({ userId: uuid, direction: z.enum(["in", "out", "clear"]), at: z.string().datetime({ offset: true }).optional(), note: text(300).optional() });
-export const decisionSchema = z.object({ decision: z.enum(["approve", "reject"]), note: text(300).optional() });
+export const decisionSchema = z.object({ decision: z.enum(["approve", "reject"]), note: text(300).optional(), change: z.boolean().optional() });
 export const allowanceSchema = z.object({
   cohortId: uuid,
   userIds: z.array(uuid).min(1).max(2000).optional(),

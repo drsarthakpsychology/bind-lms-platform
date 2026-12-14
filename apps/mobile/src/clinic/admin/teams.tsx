@@ -3,20 +3,23 @@ import { View } from "react-native";
 
 import type * as W from "@/api/contract";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
-import { Check, FilterChips, Notice, OptionRow, Quiet, ScrollTabs, SmallButton, Tag } from "@/admin/kit";
+import { Check, ConfirmSheet, FilterChips, Notice, OptionRow, Quiet, ScrollTabs, SmallButton, Tag } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { Screen, Locked } from "@/admin/ui";
 import { Button, Field, RowsSkeleton, Section, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { useCohortId } from "../api";
 import { BATCH_NAME } from "../logic";
-import { adminTeamCalls, dayKeyLabel, syncLine, timesLine, useDayRequests, useTeamSchedule, useTeamsAdmin, WEEKDAY_LONG, WEEKDAY_SHORT } from "../teams";
+import { adminTeamCalls, clock12, dayKeyLabel, moveLine, removeLine, syncLine, timesLine, useDayRequests, useTeamSchedule, useTeamsAdmin, WEEKDAY_LONG, WEEKDAY_SHORT } from "../teams";
 import { ClinicLoaded } from "./kit";
+import { checkTimes } from "./timetable";
 
 /**
  * OPD teams for the admin: pick leads and make teams per time of day, move a
- * student, change a lead, rename; approve fixed day requests; the schedule by
- * day (it updates itself; "Update schedule" applies anything waiting).
+ * student (asks first), take a student out, change a lead, rename, delete an
+ * empty team, the morning and evening times; approve fixed day requests and
+ * change a decision; the schedule by day (it updates itself; "Update
+ * schedule" applies anything waiting).
  */
 
 type Tab = "teams" | "requests" | "schedule";
@@ -87,25 +90,101 @@ function LeadSheet({ batch, view, onClose }: { batch: W.ClinicBatch | null; view
   );
 }
 
-function MemberSheet({ pick, view, onClose }: { pick: { team: W.ClinicTeam; member: W.ClinicTeamMember } | null; view: W.ClinicTeamsView; onClose: () => void }) {
+/** Who the member sheet is about: a team member, or a student not in a team (`team` null). */
+type MemberPick = { team: W.ClinicTeam | null; userId: string; name: string; lead: boolean; batch: W.ClinicBatch | null };
+
+/**
+ * One student: make lead, move to another team (asks first, saying their time
+ * of day and days change), or take out of the team (asks first).
+ */
+function MemberSheet({ pick, view, onClose }: { pick: MemberPick | null; view: W.ClinicTeamsView; onClose: () => void }) {
   const { once, busy } = useOneAction();
+  const [ask, setAsk] = React.useState<{ kind: "move"; to: W.ClinicTeam } | { kind: "remove" } | null>(null);
+  const sched = useTeamSchedule();
   if (!pick) return null;
-  const { team, member } = pick;
+  const { team } = pick;
+  const freezeUntil = sched.data?.ready ? sched.data.freezeUntil || null : null;
   const act = async (body: W.ClinicTeamEditBody, done: string | ((r: W.ClinicTeamsResult) => string)) => {
     if (await once(() => adminTeamCalls.change(body), done)) onClose();
   };
+  if (ask) {
+    const go = () =>
+      ask.kind === "move"
+        ? act({ cohortId: view.cohortId, action: "move", teamId: ask.to.id, userId: pick.userId }, (r) => syncLine(r.sync))
+        : team && act({ cohortId: view.cohortId, action: "remove", teamId: team.id, userId: pick.userId }, `${pick.name} is not in a team now`);
+    return (
+      <Sheet open onClose={onClose} title={ask.kind === "move" ? `Move to ${ask.to.name}?` : `Take out of ${team?.name ?? "the team"}?`} testID="member-confirm">
+        <View style={{ gap: space[4] }}>
+          <T tone="muted" testID="member-confirm-line">
+            {ask.kind === "move" ? moveLine(pick.name, ask.to, pick.batch, view.times, freezeUntil) : removeLine(pick.name, team?.name ?? "the team")}
+          </T>
+          <Button kind={ask.kind === "remove" ? "quiet" : "primary"} label={ask.kind === "move" ? "Move" : "Take out"} busy={busy} needsServer onPress={() => void go()} testID="member-confirm-go" />
+          <Button kind="text" label="Back" onPress={() => setAsk(null)} testID="member-confirm-back" />
+        </View>
+      </Sheet>
+    );
+  }
+  const others = view.teams.filter((t) => t.id !== team?.id);
   return (
-    <Sheet open onClose={onClose} title={member.name ?? "Student"} testID="member-sheet">
+    <Sheet open onClose={onClose} title={pick.name} testID="member-sheet">
       <View style={{ gap: space[3] }}>
-        {!member.lead ? <Button kind="quiet" label={`Make lead of ${team.name}`} busy={busy} needsServer onPress={() => void act({ cohortId: view.cohortId, action: "lead", teamId: team.id, userId: member.userId }, "Lead changed")} testID="member-lead" /> : null}
+        {team && !pick.lead ? <Button kind="quiet" label={`Make lead of ${team.name}`} busy={busy} needsServer onPress={() => void act({ cohortId: view.cohortId, action: "lead", teamId: team.id, userId: pick.userId }, "Lead changed")} testID="member-lead" /> : null}
+        {others.length ? (
+          <T v="small" tone="muted">
+            {team ? "Move to" : "Put in"}
+          </T>
+        ) : (
+          <Quiet>No other team yet.</Quiet>
+        )}
+        {others.map((t) => (
+          <OptionRow key={t.id} label={t.name} meta={`${BATCH_NAME[t.batch]}, ${t.members.length} students`} on={false} onPress={() => setAsk({ kind: "move", to: t })} testID={`move-${t.id}`} />
+        ))}
+        {team ? <Button kind="text" label={`Take out of ${team.name}`} onPress={() => setAsk({ kind: "remove" })} testID="member-remove" /> : null}
+      </View>
+    </Sheet>
+  );
+}
+
+/** Morning and evening clock times, typed like 11 am or 17:30. */
+function TimesSheet({ open, view, onClose }: { open: boolean; view: W.ClinicTeamsView; onClose: () => void }) {
+  const [t, setT] = React.useState(() => ({
+    morning: { start: clock12(view.times.morning.start), end: clock12(view.times.morning.end) },
+    evening: { start: clock12(view.times.evening.start), end: clock12(view.times.evening.end) },
+  }));
+  const [error, setError] = React.useState<string | null>(null);
+  const { once, busy } = useOneAction();
+  if (!open) return null;
+  const set = (b: W.ClinicBatch, k: "start" | "end", v: string) => setT((x) => ({ ...x, [b]: { ...x[b], [k]: v } }));
+  const go = async () => {
+    const m = checkTimes(t.morning.start, t.morning.end);
+    const e = checkTimes(t.evening.start, t.evening.end);
+    if (typeof m === "string") return setError(`Morning: ${m}`);
+    if (typeof e === "string") return setError(`Evening: ${e}`);
+    setError(null);
+    if (await once(() => adminTeamCalls.saveTimes({ cohortId: view.cohortId, times: { morning: m, evening: e } }), "Times saved")) onClose();
+  };
+  return (
+    <Sheet open onClose={onClose} title="Morning and evening times" testID="times-sheet">
+      <View style={{ gap: space[4] }}>
+        {(["morning", "evening"] as const).map((b) => (
+          <View key={b} style={{ flexDirection: "row", gap: space[3] }}>
+            <View style={{ flex: 1 }}>
+              <Field label={`${BATCH_NAME[b]} from`} value={t[b].start} onChangeText={(v) => set(b, "start", v)} maxLength={8} testID={`times-${b}-start`} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Field label="to" value={t[b].end} onChangeText={(v) => set(b, "end", v)} maxLength={8} testID={`times-${b}-end`} />
+            </View>
+          </View>
+        ))}
         <T v="small" tone="muted">
-          Move to
+          Students see the new times on their OPD days.
         </T>
-        {view.teams
-          .filter((t) => t.id !== team.id)
-          .map((t) => (
-            <OptionRow key={t.id} label={t.name} meta={`${BATCH_NAME[t.batch]}, ${t.members.length} students`} on={false} onPress={() => void act({ cohortId: view.cohortId, action: "move", teamId: t.id, userId: member.userId }, (r) => syncLine(r.sync))} testID={`move-${t.id}`} />
-          ))}
+        {error ? (
+          <T v="small" tone="alert" accessibilityRole="alert" testID="times-error">
+            {error}
+          </T>
+        ) : null}
+        <Button label="Save times" busy={busy} needsServer onPress={() => void go()} testID="times-save" />
       </View>
     </Sheet>
   );
@@ -125,7 +204,7 @@ function RenameSheet({ team, cohortId, onClose }: { team: W.ClinicTeam | null; c
   );
 }
 
-function TeamCard({ t, onMember, onRename, canWrite }: { t: W.ClinicTeam; onMember: (m: W.ClinicTeamMember) => void; onRename: () => void; canWrite: boolean }) {
+function TeamCard({ t, onMember, onRename, onDelete, canWrite }: { t: W.ClinicTeam; onMember: (m: W.ClinicTeamMember) => void; onRename: () => void; onDelete: () => void; canWrite: boolean }) {
   const c = useTheme();
   return (
     <View testID={`team-${t.id}`} style={{ paddingVertical: space[4], gap: space[2], borderTopWidth: 1, borderColor: c.hairline }}>
@@ -156,8 +235,16 @@ function TeamCard({ t, onMember, onRename, canWrite }: { t: W.ClinicTeam; onMemb
           {canWrite ? <SmallButton label="Change" onPress={() => onMember(m)} testID={`member-${m.userId}`} /> : null}
         </View>
       ))}
+      {!t.members.length ? (
+        <T v="small" tone="muted">
+          Nobody in this team.
+        </T>
+      ) : null}
       {canWrite ? (
-        <Button kind="text" full={false} label="Rename" onPress={onRename} testID={`rename-${t.id}`} />
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2], alignItems: "center" }}>
+          <Button kind="text" full={false} label="Rename" onPress={onRename} testID={`rename-${t.id}`} />
+          {!t.members.length ? <SmallButton label="Delete team" danger onPress={onDelete} testID={`delete-${t.id}`} /> : null}
+        </View>
       ) : null}
     </View>
   );
@@ -167,8 +254,12 @@ function TeamsTab() {
   const q = useTeamsAdmin();
   const { canWrite } = useAdminRole();
   const [leadFor, setLeadFor] = React.useState<W.ClinicBatch | null>(null);
-  const [member, setMember] = React.useState<{ team: W.ClinicTeam; member: W.ClinicTeamMember } | null>(null);
+  const [member, setMember] = React.useState<MemberPick | null>(null);
   const [rename, setRename] = React.useState<W.ClinicTeam | null>(null);
+  const [drop, setDrop] = React.useState<W.ClinicTeam | null>(null);
+  const [times, setTimes] = React.useState(false);
+  const { once, busy } = useOneAction();
+  const c = useTheme();
   return (
     <ClinicLoaded admin q={q} what="the teams" skeleton={<RowsSkeleton rows={4} />}>
       {(v) =>
@@ -179,6 +270,7 @@ function TeamsTab() {
             {(["morning", "evening"] as const).map((b) => {
               const teams = v.teams.filter((t) => t.batch === b);
               const w = v.waiting.find((x) => x.batch === b);
+              const free = v.students.filter((s) => s.batch === b && !s.teamId);
               return (
                 <Section key={b} title={`${BATCH_NAME[b]}, ${timesLine(v.times, b)}`}>
                   <View>
@@ -190,16 +282,41 @@ function TeamsTab() {
                         <Locked>
                           <Button kind="primary" full={false} label={w.hasTeams ? "Put them in a new team" : "Pick leads and make teams"} onPress={() => setLeadFor(b)} testID={`make-${b}`} />
                         </Locked>
+                        {canWrite && teams.length
+                          ? free.map((s) => (
+                              <View key={s.userId} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 44, borderTopWidth: 1, borderColor: c.hairline }}>
+                                <T v="body" style={{ flex: 1 }}>
+                                  {s.name ?? "Student"}
+                                </T>
+                                <SmallButton label="Put in a team" onPress={() => setMember({ team: null, userId: s.userId, name: s.name ?? "Student", lead: false, batch: s.batch })} testID={`free-${s.userId}`} />
+                              </View>
+                            ))
+                          : null}
                       </View>
                     ) : null}
-                    {teams.length ? teams.map((t) => <TeamCard key={t.id} t={t} canWrite={canWrite} onMember={(m) => setMember({ team: t, member: m })} onRename={() => setRename(t)} />) : !w?.count ? <Quiet>No {b} students yet.</Quiet> : null}
+                    {teams.length ? teams.map((t) => <TeamCard key={t.id} t={t} canWrite={canWrite} onMember={(m) => setMember({ team: t, userId: m.userId, name: m.name ?? "Student", lead: m.lead, batch: t.batch })} onRename={() => setRename(t)} onDelete={() => setDrop(t)} />) : !w?.count ? <Quiet>No {b} students yet.</Quiet> : null}
                   </View>
                 </Section>
               );
             })}
+            <Locked>
+              <Button kind="quiet" label="Change morning and evening times" onPress={() => setTimes(true)} testID="times-open" />
+            </Locked>
             <LeadSheet key={leadFor ?? "none"} batch={leadFor} view={v} onClose={() => setLeadFor(null)} />
-            <MemberSheet pick={member} view={v} onClose={() => setMember(null)} />
+            <MemberSheet key={member ? `${member.userId}|${member.team?.id ?? ""}` : "none"} pick={member} view={v} onClose={() => setMember(null)} />
             <RenameSheet key={rename?.id ?? "none"} team={rename} cohortId={v.cohortId} onClose={() => setRename(null)} />
+            <TimesSheet key={times ? "open" : "shut"} open={times} view={v} onClose={() => setTimes(false)} />
+            <ConfirmSheet
+              open={!!drop}
+              onClose={() => setDrop(null)}
+              title={`Delete ${drop?.name ?? "this team"}?`}
+              body="Nobody is in it, so no OPD days change."
+              confirm="Delete team"
+              danger
+              busy={busy}
+              onConfirm={() => drop && void once(() => adminTeamCalls.change({ cohortId: v.cohortId, action: "delete", teamId: drop.id }), "Team deleted").then(() => setDrop(null))}
+              testID="delete-confirm"
+            />
           </View>
         )
       }
@@ -209,10 +326,44 @@ function TeamsTab() {
 
 /* ----------------------------------------------------------- requests */
 
+const DAY_STATUS: Record<W.ClinicDayRequestStatus, string> = { approved: "Approved", rejected: "Not approved", withdrawn: "Withdrawn", pending: "Waiting" };
+type DayReq = W.ClinicDayRequestQueue["requests"][number];
+
+/** Approve or not (or change a decision already made), with an optional note the student sees. */
+function DayDecideSheet({ item, decision, onClose }: { item: DayReq | null; decision: "approve" | "reject"; onClose: () => void }) {
+  const [note, setNote] = React.useState("");
+  const { once, busy } = useOneAction();
+  const sched = useTeamSchedule();
+  if (!item) return null;
+  const when = sched.data?.ready && sched.data.freezeUntil ? ` from ${dayKeyLabel(sched.data.freezeUntil)} on` : "";
+  const change = item.status !== "pending";
+  const who = item.name ?? "the student";
+  const verb = decision === "approve" ? "Approve" : "Not approve";
+  const go = async () => {
+    const done = change ? `Changed to ${decision === "approve" ? "approved" : "not approved"} for ${who}` : decision === "approve" ? `Approved for ${who}` : "Not approved";
+    if ((await once(() => adminTeamCalls.decide(item.id, { decision, note: note.trim() || undefined, ...(change ? { change: true } : {}) }), done)) !== undefined) onClose();
+  };
+  return (
+    <Sheet open onClose={onClose} title={change ? `Change to ${decision === "approve" ? "approved" : "not approved"}?` : `${verb}: ${who}`} testID="dayreq-sheet">
+      <View style={{ gap: space[4] }}>
+        <T tone="muted" testID="dayreq-sheet-line">
+          {decision === "approve"
+            ? `${who} comes every ${WEEKDAY_LONG[item.weekday]} instead of with their team${when}. Days before that stay. They get a notice.`
+            : change
+              ? `${who} comes with their team again${when}. Days before that stay. They get a notice.`
+              : `${who} keeps coming with their team. They get a notice.`}
+        </T>
+        <Field label="Note to the student (optional)" value={note} onChangeText={setNote} maxLength={200} testID="dayreq-note" />
+        <Button kind={decision === "approve" ? "primary" : "quiet"} label={change ? "Change it" : verb} busy={busy} needsServer onPress={() => void go()} testID="dayreq-go" />
+      </View>
+    </Sheet>
+  );
+}
+
 function RequestsTab() {
   const [status, setStatus] = React.useState<"pending" | "all">("pending");
   const q = useDayRequests(status);
-  const { once, busy } = useOneAction();
+  const [open, setOpen] = React.useState<{ item: DayReq; d: "approve" | "reject" } | null>(null);
   const c = useTheme();
   return (
     <View style={{ gap: space[3] }}>
@@ -237,18 +388,26 @@ function RequestsTab() {
                     </T>
                   ) : null}
                   {r.warning ? <Tag tone="warn">{r.warning}</Tag> : null}
+                  {r.status !== "pending" ? (
+                    <T v="caption" tone="muted">
+                      {DAY_STATUS[r.status]}
+                      {r.decisionNote ? `. Note: ${r.decisionNote}` : ""}
+                    </T>
+                  ) : null}
                   {r.status === "pending" ? (
                     <Locked>
                       <View style={{ flexDirection: "row", gap: space[2], paddingTop: space[1] }}>
-                        <SmallButton label="Approve" busy={busy} onPress={() => void once(() => adminTeamCalls.decide(r.id, { decision: "approve" }), `Approved for ${r.name ?? "the student"}`)} testID={`dayreq-${r.id}-approve`} />
-                        <SmallButton label="Not approve" danger busy={busy} onPress={() => void once(() => adminTeamCalls.decide(r.id, { decision: "reject" }), "Not approved")} testID={`dayreq-${r.id}-reject`} />
+                        <SmallButton label="Approve" onPress={() => setOpen({ item: r, d: "approve" })} testID={`dayreq-${r.id}-approve`} />
+                        <SmallButton label="Not approve" danger onPress={() => setOpen({ item: r, d: "reject" })} testID={`dayreq-${r.id}-reject`} />
                       </View>
                     </Locked>
-                  ) : (
-                    <T v="caption" tone="muted">
-                      {{ approved: "Approved", rejected: "Not approved", withdrawn: "Withdrawn", pending: "Waiting" }[r.status]}
-                    </T>
-                  )}
+                  ) : r.status === "approved" || r.status === "rejected" ? (
+                    <Locked>
+                      <View style={{ flexDirection: "row", paddingTop: space[1] }}>
+                        <SmallButton label={r.status === "approved" ? "Change to not approved" : "Change to approved"} onPress={() => setOpen({ item: r, d: r.status === "approved" ? "reject" : "approve" })} testID={`dayreq-${r.id}-change`} />
+                      </View>
+                    </Locked>
+                  ) : null}
                 </View>
               ))}
             </View>
@@ -257,6 +416,7 @@ function RequestsTab() {
           )
         }
       </ClinicLoaded>
+      <DayDecideSheet key={open ? `${open.item.id}|${open.d}` : "none"} item={open?.item ?? null} decision={open?.d ?? "approve"} onClose={() => setOpen(null)} />
     </View>
   );
 }

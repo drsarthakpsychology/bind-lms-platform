@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
@@ -314,7 +315,22 @@ function QuotaTr({ r, cohortId, canWrite, picked, onPick, actions }: { r: Clinic
 type Picked = { entry: ClinicPlanEntry; date: string; batch: ClinicBatch } | null;
 
 
-export function OpdPlan({ plan, actions, canWrite }: { plan: ClinicPlan; actions: Pick<OpdAdminActions, "generate" | "move" | "publish" | "discard">; canWrite: boolean }) {
+/** In team mode the case-based plan is retired: one line and the way to OPD teams. */
+export function OpdPlan(props: { plan: ClinicPlan; actions: Pick<OpdAdminActions, "generate" | "move" | "publish" | "discard">; canWrite: boolean }) {
+  if (props.plan.byTeams) {
+    return (
+      <div className="flex min-w-0 flex-col items-start gap-3">
+        <p className="type-small [overflow-wrap:anywhere]">This cohort plans OPD by teams. OPD days follow each team, on the OPD teams page.</p>
+        <Link href={`/admin/clinic/teams?cohort=${encodeURIComponent(props.plan.cohortId)}`} className={btn.ink}>
+          Open OPD teams
+        </Link>
+      </div>
+    );
+  }
+  return <OpdPlanBody {...props} />;
+}
+
+function OpdPlanBody({ plan, actions, canWrite }: { plan: ClinicPlan; actions: Pick<OpdAdminActions, "generate" | "move" | "publish" | "discard">; canWrite: boolean }) {
   const router = useRouter();
   const [p, setP] = React.useState(plan);
   const [picked, setPicked] = React.useState<Picked>(null);
