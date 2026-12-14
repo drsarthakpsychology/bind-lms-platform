@@ -22,6 +22,7 @@ import { LazyVideoPlayer } from "./lazy-video-player";
 import { CompleteButton } from "./complete-button";
 import { LazyAssignmentEditor as AssignmentEditor } from "@/components/course/admin-tools-lazy";
 import { TaskBlock } from "./task-block";
+import { toStudentTask } from "@/lib/course/student-task";
 import { LessonTabs } from "./lesson-tabs";
 import { LessonPicker } from "./lesson-picker";
 import { LessonNav } from "./lesson-nav";
@@ -186,7 +187,9 @@ export default async function LessonPage({
 
   // The student's task (and their own hand-in), read by the engine strictly
   // after the gate above: only when the row is shown to this person.
-  const studentTask = assignment && !showAdminAssignment ? await taskForLessonAfterGate(lessonId, courseId, profile.id, isAdmin) : null;
+  const taskView = assignment && !showAdminAssignment ? await taskForLessonAfterGate(lessonId, courseId, profile.id, isAdmin) : null;
+  // Only the fields the block needs cross to the browser (an explicit pick).
+  const studentTask = taskView ? { published: taskView.published, task: toStudentTask(taskView) } : null;
 
   // A pending assignment does NOT block advancing. Grading (approval) is a
   // separate, asynchronous admin workflow that shouldn't stall a student
@@ -272,7 +275,7 @@ export default async function LessonPage({
           complete={<ContinueControl lessonId={lessonId} courseId={courseId} continueTarget={continueTarget} label={forwardLabel} isFinalLesson={!nextLesson} alreadyComplete={lastLessonCompleted} />}
           nav={<LessonNav prevHref={prevHref} nextHref={continueTarget} nextLabel={nextLesson ? "Next lecture" : "Finish course"} />}
           quiz={<QuizCheck items={LESSON_QUIZ_ITEMS} />}
-          task={studentTask?.published ? <TaskBlock task={studentTask} compact /> : null}
+          task={studentTask?.published ? <TaskBlock task={studentTask.task} compact /> : null}
           materials={
             <>
               {showAdminAssignment ? <MaterialUploader courseId={courseId} lessonId={lessonId} materials={materialItems} /> : null}
@@ -300,7 +303,7 @@ export default async function LessonPage({
                 }}
               />
             ) : studentTask?.published ? (
-              <TaskBlock task={studentTask} />
+              <TaskBlock task={studentTask.task} />
             ) : (
               <p className="type-body text-muted-foreground">Your instructor hasn&apos;t published this task yet.</p>
             )
@@ -417,7 +420,7 @@ export default async function LessonPage({
       {/* Your task: under the video, details folded away. */}
       {tab === "watch" && studentTask?.published ? (
         <div className="rounded-2xl border-2 border-foreground/15 bg-card p-4 sm:p-5">
-          <TaskBlock task={studentTask} compact />
+          <TaskBlock task={studentTask.task} compact />
         </div>
       ) : null}
 
@@ -543,7 +546,7 @@ export default async function LessonPage({
       {tab === "assignment" && assignment && !showAdminAssignment && (
         studentTask?.published ? (
           <div className="rounded-2xl border-2 border-foreground/15 bg-card p-4 sm:p-5">
-            <TaskBlock task={studentTask} />
+            <TaskBlock task={studentTask.task} />
           </div>
         ) : (
           <EmptyState

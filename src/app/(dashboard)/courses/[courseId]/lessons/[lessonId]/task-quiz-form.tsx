@@ -74,8 +74,9 @@ export function TaskQuizForm({
     }
     haptic("tap");
     setError(null);
+    // No early "Accepted" for a quiz: the marks come from the server, so the
+    // button stays busy until it answers, then the result shows.
     setSending(true);
-    hooks.begin({ state: "accepted", isLate: false });
     let failure: string | null = null;
     let got: QuizResult | null = null;
     try {
@@ -87,7 +88,6 @@ export function TaskQuizForm({
     }
     setSending(false);
     if (failure || !got) {
-      hooks.fail();
       setError(failure ?? OFFLINE);
       setNudge((n) => n + 1);
       haptic("warning");
@@ -152,7 +152,7 @@ export function TaskQuizForm({
       <ol className="flex min-w-0 flex-col gap-6">
         {questions.map((q, qi) => (
           <li key={q.id} className="min-w-0">
-            <fieldset ref={(el) => { groupRefs.current[qi] = el; }} className="flex min-w-0 flex-col gap-2">
+            <fieldset disabled={sending} ref={(el) => { groupRefs.current[qi] = el; }} className="flex min-w-0 flex-col gap-2">
               <legend className="mb-2 type-body font-semibold [overflow-wrap:anywhere]">
                 <span className="mr-2 type-num text-muted-foreground">{qi + 1}.</span>
                 {q.q}
