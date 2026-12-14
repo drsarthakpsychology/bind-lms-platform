@@ -68,7 +68,7 @@ export function RoundPreview({
   const lines = preview.stats ? fairnessLines(preview.stats, { people, visitsEach: preview.visitsEach, casesPerVisit: admin.defaults.casesPerVisit, names: (u) => nameOf.get(u) ?? "Student" }) : [];
   const hard = preview.problems.filter((p) => p.hard);
   const warn = preview.problems.filter((p) => !p.hard);
-  const shuffleLine = shuffleAsk(preview);
+  const shuffle = shuffleAsk(preview);
   const r = admin.round;
 
   return (
@@ -120,21 +120,17 @@ export function RoundPreview({
             <button type="button" disabled={pending !== null || hard.length > 0} className={btn.primary} onClick={() => setAsk("publish")}>
               Publish
             </button>
-            <button
-              type="button"
-              disabled={pending !== null}
-              className={btn.quiet}
-              onClick={() => (shuffleLine ? setAsk("shuffle") : void act("shuffle", () => actions.make(preview.roundId, { reroll: true }), () => "Shuffled again."))}
-            >
+            <button type="button" disabled={pending !== null} className={btn.quiet} onClick={() => setAsk("shuffle")}>
               {pending === "shuffle" ? "Shuffling" : "Shuffle teams again"}
             </button>
             <button type="button" disabled={pending !== null} className={btn.ghost} onClick={() => setAsk("discard")}>
               Start over
             </button>
           </div>
-          {ask === "shuffle" && shuffleLine ? (
+          {ask === "shuffle" && shuffle.moved ? (
             <div role="group" aria-label="Confirm" className="flex min-w-0 flex-col gap-2 border-y border-[var(--ds-hairline)] py-3">
-              <p className="type-small font-semibold [overflow-wrap:anywhere]">{shuffleLine}</p>
+              <p className="type-small font-semibold [overflow-wrap:anywhere]">{shuffle.title}</p>
+              {shuffle.body ? <p className="type-small text-muted-foreground">{shuffle.body}</p> : null}
               <span className="flex flex-wrap gap-2">
                 <button type="button" disabled={pending !== null} className={btn.ink} onClick={() => void act("shuffle", () => actions.make(preview.roundId, { reroll: true, keepHandMoves: true }), () => "Shuffled again. Your moves are kept.").then((ok) => ok && setAsk(null))}>
                   Keep my moves
@@ -148,12 +144,15 @@ export function RoundPreview({
               </span>
             </div>
           ) : null}
+          {ask === "shuffle" && !shuffle.moved ? (
+            <Confirm title={shuffle.title} body={shuffle.body ?? undefined} yes="Shuffle teams again" pending={pending !== null} onBack={() => setAsk(null)} onYes={() => void act("shuffle", () => actions.make(preview.roundId, { reroll: true }), () => "Shuffled again.").then((ok) => ok && setAsk(null))} />
+          ) : null}
           {ask === "discard" ? (
             <Confirm title="Start over?" body="The draft is thrown away. Answers and leads are kept." yes="Start over" danger pending={pending !== null} onBack={() => setAsk(null)} onYes={() => void act("discard", () => actions.edit(preview.roundId, { action: "discard" }), () => "The draft is gone. Make the schedule again.").then((ok) => ok && setAsk(null))} />
           ) : null}
           {ask === "publish" && r ? (
             <Confirm
-              title={publishAsk({ start: r.startDate, end: r.endDate, students: people })}
+              title={publishAsk({ start: r.startDate, end: r.endDate, students: people, tell })}
               body="Live teams and OPD days from today on are replaced. Days already done or with cases logged stay."
               yes="Publish"
               pending={pending !== null}

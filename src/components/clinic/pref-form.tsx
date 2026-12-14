@@ -29,6 +29,28 @@ export function IndiaTail() {
   return off ? <> India time</> : null;
 }
 
+/**
+ * Arrow keys for a group of radio-style buttons: the arrows move to the next
+ * or previous choice and pick it; only the picked one (or the first) is in the
+ * Tab order.
+ */
+export function radioProps<T>(ids: readonly T[], value: T | null, set: (v: T) => void, id: T) {
+  const i = ids.indexOf(id);
+  const current = value === null ? -1 : ids.indexOf(value);
+  return {
+    tabIndex: i === (current < 0 ? 0 : current) ? 0 : -1,
+    onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+      const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const next = (i + step + ids.length) % ids.length;
+      set(ids[next]!);
+      const group = e.currentTarget.closest('[role="radiogroup"]');
+      (group?.querySelectorAll<HTMLElement>('[role="radio"]')[next])?.focus();
+    },
+  };
+}
+
 export type PrefActions = { save: (body: ClinicRoundPrefBody) => Promise<Res<ClinicMyRound>> };
 
 const TIME_PREFS: ClinicTimePref[] = ["morning", "evening", "either"];
@@ -152,6 +174,7 @@ function PrefForm({
               role="radio"
               aria-checked={time === p}
               onClick={() => setTime(p)}
+              {...radioProps(TIME_PREFS, time, setTime, p)}
               className={cn(
                 "ds-press inline-flex min-h-12 items-center justify-center rounded-[var(--ds-radius)] border-[1.5px] px-4 text-center type-small font-semibold outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                 time === p ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] hover:border-foreground",

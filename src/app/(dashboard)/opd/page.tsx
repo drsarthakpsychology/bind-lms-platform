@@ -5,7 +5,7 @@ import { AskChange } from "@/components/clinic/change-request";
 import { MySchedule } from "@/components/clinic/my-schedule";
 import { OpdPanel } from "@/components/clinic/opd-panel";
 import { MyPreference } from "@/components/clinic/pref-form";
-import { prefState } from "@/components/clinic/round-format";
+import { notInSchedule, prefState } from "@/components/clinic/round-format";
 import { TeamPanel } from "@/components/clinic/team-panel";
 import { chooseBatch, loadMyOpd, sendCaseLog } from "../_clinic/bridge";
 import { askRoundChange, loadMyRound, saveChatLink, saveRoundPref, withdrawRoundChange } from "../_clinic/round-bridge";
@@ -28,7 +28,9 @@ export default async function OpdPage() {
   const r = mine?.ok && mine.data.ready && mine.data.round ? mine.data : null;
   const state = prefState(r);
   // A published schedule can come together with the next period's preference form: both show.
-  const published = Boolean(r?.schedule);
+  const published = Boolean(r?.schedule) || r?.round?.status === "published";
+  // Published, but this student has no team and no days in it: one plain line where the days go.
+  const absent = notInSchedule(r);
   const form = Boolean(r) && state !== "published";
   return (
     <PageFrame title="OPD cases">
@@ -38,10 +40,10 @@ export default async function OpdPage() {
           actions={{ chooseBatch, log: sendCaseLog }}
           times={r?.round?.times ?? (team.ok ? team.data.times : undefined)}
           teamMode={published || Boolean(t?.team)}
-          round={r ? (published ? "published" : "waiting") : null}
+          round={r ? (absent ? "absent" : published ? "published" : "waiting") : null}
         >
           {r && form ? <MyPreference data={r} actions={{ save: saveRoundPref }} /> : null}
-          {r && published ? (
+          {r && published && !absent ? (
             <>
               <MySchedule data={r} actions={{ setChatLink: saveChatLink }} />
               <AskChange data={r} actions={{ ask: askRoundChange, withdraw: withdrawRoundChange }} />

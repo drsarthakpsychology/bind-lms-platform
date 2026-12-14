@@ -9,6 +9,7 @@ import { changeAsk, teamWord } from "@/components/clinic/round-format";
 import type { ClinicBatch, ClinicDayDecisionBody, ClinicDayDecisionRoundFields, ClinicDayRequestQueue, ClinicDayRequestRoundFields, ClinicScheduleSync, ClinicTeamSchedule } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Notice, Rows, RowItem, Status, Tag, btn, control } from "../../_v2/kit";
+import { Confirm } from "./round";
 import { WEEKDAY_LONG, dayKeyLabel, scheduleSyncLine } from "./teams-logic";
 
 /* ------------------------------------------------- fixed day requests */
@@ -20,9 +21,31 @@ type Decide = (id: string, body: ClinicDayDecisionBody & ClinicDayDecisionRoundF
 /** Live teams a "move me to the other time of day" request can go to. */
 export type QueueTeam = { id: string; name: string; batch: ClinicBatch; size: number };
 
-/** `label`: what the list is called (the OPD schedule page lists every kind of change request). `teams`: live teams for time of day changes. */
-export function DayRequestQueue({ data, decide, canWrite, label = "Same day every week requests", teams = [] }: { data: ClinicDayRequestQueue; decide: Decide; canWrite: boolean; label?: string; teams?: readonly QueueTeam[] }) {
-  if (!data.ready) return <Notice>{label} are not switched on yet. They start once the OPD teams database update is run.</Notice>;
+/** "No replacement" approve: the confirm's body. */
+export function noReplacementLine(name: string, fromDate: string | null | undefined): string {
+  return `${name} loses ${fromDate ? dayShort(fromDate) : "that date"} and gets no other day. ${name} is told.`;
+}
+
+/**
+ * `label`: what the list is called (the OPD schedule page lists every kind of change request).
+ * `notReady`: the line before the database update. `teams`: live teams for time of day changes.
+ */
+export function DayRequestQueue({
+  data,
+  decide,
+  canWrite,
+  label = "Same day every week requests",
+  notReady = "Same day every week requests are not switched on yet. They start once the OPD teams database update is run.",
+  teams = [],
+}: {
+  data: ClinicDayRequestQueue;
+  decide: Decide;
+  canWrite: boolean;
+  label?: string;
+  notReady?: string;
+  teams?: readonly QueueTeam[];
+}) {
+  if (!data.ready) return <Notice>{notReady}</Notice>;
   if (!data.requests.length) return <Empty>Nothing here.</Empty>;
   return (
     <Rows label={label}>
@@ -44,6 +67,8 @@ function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; ca
   const [toDate, setToDate] = React.useState<string>(options[0]?.date ?? "");
   const [toTeam, setToTeam] = React.useState<string>(toTeams[0]?.id ?? "");
   const [err, setErr] = React.useState<string | null>(null);
+  const [asking, setAsking] = React.useState(false);
+  const name = r.name ?? "Student";
   async function go(decision: "approve" | "reject") {
     if (busy.current) return;
     busy.current = true;
@@ -54,7 +79,10 @@ function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; ca
     busy.current = false;
     setPending(null);
     if (!x.ok) setErr(x.error);
-    else router.refresh();
+    else {
+      setAsking(false);
+      router.refresh();
+    }
   }
   return (
     <RowItem>
@@ -117,7 +145,7 @@ function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; ca
         <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center">
           <input aria-label={`Note for ${r.name ?? "this student"}`} placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} className={cn(control, "md:w-72")} />
           <div className="flex gap-2">
-            <button type="button" disabled={pending !== null} onClick={() => go("approve")} className={btn.ink}>
+            <button type="button" disabled={pending !== null || asking} onClick={() => (r.kind === "date" && !toDate ? setAsking(true) : void go("approve"))} className={btn.ink}>
               {pending === "approve" ? "Approving" : "Approve"}
             </button>
             <button type="button" disabled={pending !== null} onClick={() => go("reject")} className={btn.danger}>
@@ -125,6 +153,9 @@ function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; ca
             </button>
           </div>
         </div>
+      ) : null}
+      {asking ? (
+        <Confirm title="Approve with no replacement?" body={noReplacementLine(name, r.fromDate)} yes="Approve" pending={pending !== null} onBack={() => setAsking(false)} onYes={() => void go("approve")} />
       ) : null}
       {err ? (
         <p role="alert" className="type-small text-status-alert-fg">

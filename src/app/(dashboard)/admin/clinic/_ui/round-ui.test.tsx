@@ -14,12 +14,15 @@ import {
   leadsLiveLine,
   publishAsk,
   publishedLine,
+  remakeAsk,
+  remindAsk,
   roomLines,
   shuffleAsk,
   suggestLine,
 } from "./round-logic";
 import { RoundPreview } from "./round-preview";
-import { DayRequestQueue } from "./team-schedule";
+import { RoundMake } from "./round-make";
+import { DayRequestQueue, noReplacementLine } from "./team-schedule";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined, refresh: () => undefined }) }));
 
@@ -120,11 +123,19 @@ describe("OPD schedule words", () => {
     expect(lines[1]!.sub).toBe("52 students have every visit on a ticked day, 11 have most, 3 have none.");
     const short = fairnessLines({ ...STATS, cases: { visits: 259, min: 3, max: 4, below: ["u1", "u2"] } }, { people: 66, visitsEach: 4, casesPerVisit: 2, names: (u) => u });
     expect(short.find((l) => l.key === "cases")).toEqual({ key: "cases", text: "64 students have 4 visits. 2 have 3 visits, about 6 cases.", sub: "u1, u2" });
-    expect(publishAsk({ start: "2027-01-04", end: "2027-02-28", students: 66 })).toBe("Publish the OPD schedule for 4 Jan to 28 Feb? 66 students will be told once.");
+    expect(publishAsk({ start: "2027-01-04", end: "2027-02-28", students: 66, tell: true })).toBe("Publish the OPD schedule for 4 Jan to 28 Feb? 66 students will be told once.");
+    expect(publishAsk({ start: "2027-01-04", end: "2027-02-28", students: 66, tell: false })).toBe("Publish the OPD schedule for 4 Jan to 28 Feb? Students are not told.");
+    expect(remindAsk(25)).toBe("Remind 25 students who have not answered?");
+    expect(remakeAsk(0)).toBeNull();
+    expect(remakeAsk(3)).toBe("You made 3 changes by hand. Keep those moves?");
+    expect(noReplacementLine("Asha", "2027-01-05")).toBe("Asha loses Tue 5 Jan and gets no other day. Asha is told.");
     expect(publishedLine({ published: 260, removed: 0, notified: 66, teams: 11, archived: 0, already: false })).toBe("Published. 66 students told.");
     expect(publishedLine({ published: 0, removed: 0, notified: 0, teams: 11, archived: 0, already: true })).toBe("This schedule was already published. Nobody was told again.");
-    expect(shuffleAsk(preview())).toBe("You moved 1 student by hand. Keep those moves?");
-    expect(shuffleAsk(preview({ handLeads: 2 }))).toBe("You moved 1 student by hand. Keep those moves? Lead changes you made by hand (2) are not kept by a new shuffle.");
+    expect(shuffleAsk(preview())).toEqual({ moved: 1, title: "You moved 1 student by hand. Keep those moves?", body: null });
+    expect(shuffleAsk(preview({ handLeads: 2 }))).toEqual({ moved: 1, title: "You moved 1 student by hand. Keep those moves?", body: "Lead changes made by hand are not kept." });
+    const unlocked = preview().teams.map((t) => ({ ...t, members: t.members.map((m) => ({ ...m, locked: false })) }));
+    expect(shuffleAsk({ teams: unlocked, handLeads: 1 })).toEqual({ moved: 0, title: "Shuffle teams again?", body: "Lead changes made by hand are not kept." });
+    expect(shuffleAsk({ teams: unlocked, handLeads: 0 })).toEqual({ moved: 0, title: "Shuffle teams again?", body: "Teams and days are made again from the answers." });
     for (const l of [...lines.map((x) => x.text), NOT_READY_LINE, suggestLine(admin())]) expect(l).not.toMatch(DASH);
   });
 
@@ -149,8 +160,11 @@ describe("OPD schedule screens", () => {
     const remind = vi.fn(async () => ({ ok: true as const, data: { notified: 25 } }));
     const { unmount } = render(<PrefsTab data={admin()} actions={{ open: vi.fn(), patch: vi.fn(), remind }} canWrite />);
     expect(screen.getByText("41 of 66 have answered")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remind those who have not" }));
+    expect(remind).not.toHaveBeenCalled();
+    expect(screen.getByText("Remind 25 students who have not answered?")).toBeTruthy();
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Remind those who have not" }));
+      fireEvent.click(screen.getByRole("button", { name: "Remind" }));
     });
     expect(remind).toHaveBeenCalledWith(RID);
     expect(screen.getByText("Reminded 25 students.")).toBeTruthy();
@@ -215,6 +229,67 @@ describe("OPD schedule screens", () => {
       fireEvent.click(screen.getByRole("button", { name: "Keep my moves" }));
     });
     expect(make).toHaveBeenCalledWith(RID, { reroll: true, keepHandMoves: true });
+  });
+
+  it("shuffle with only lead changes is one plain confirm", async () => {
+    const make = vi.fn(async () => ({ ok: true as const, data: preview() }));
+    const a = admin({ round: { ...admin().round!, status: "draft", open: false } });
+    const unlocked = preview().teams.map((t) => ({ ...t, members: t.members.map((m) => ({ ...m, locked: false })) }));
+    render(<RoundPreview admin={a} preview={preview({ teams: unlocked, handLeads: 1 })} actions={{ ...actions, make }} canWrite publishedHref="/x" />);
+    fireEvent.click(screen.getByRole("button", { name: "Shuffle teams again" }));
+    expect(make).not.toHaveBeenCalled();
+    expect(screen.getByText("Lead changes made by hand are not kept.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Keep my moves" })).toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole("button", { name: "Shuffle teams again" }).at(-1)!);
+    });
+    expect(make).toHaveBeenCalledWith(RID, { reroll: true });
+  });
+
+  it("publish confirm follows the Tell students tick", () => {
+    const a = admin({ round: { ...admin().round!, status: "draft", open: false } });
+    render(<RoundPreview admin={a} preview={preview()} actions={actions} canWrite publishedHref="/x" />);
+    fireEvent.click(screen.getByRole("button", { name: "Publish" }));
+    expect(screen.getByText(/3 students will be told once\./)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Tell students"));
+    expect(screen.getByText(/Students are not told\./)).toBeTruthy();
+  });
+
+  it("making a draft again with hand changes asks first", async () => {
+    const make = vi.fn(async () => ({ ok: true as const, data: preview() }));
+    const a = admin({ round: { ...admin().round!, status: "draft", open: false, leadIds: ["u0", "u100"], edits: 2 } });
+    render(<RoundMake data={a} make={make} canWrite previewHref="/p" />);
+    fireEvent.click(screen.getByRole("button", { name: "Make schedule again" }));
+    expect(make).not.toHaveBeenCalled();
+    expect(screen.getByText("You made 2 changes by hand. Keep those moves?")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Start fresh" }));
+    });
+    expect(make).toHaveBeenCalledTimes(1);
+    expect((make.mock.calls as unknown[][])[0]![1]).toMatchObject({ reroll: true, keepHandMoves: false });
+  });
+
+  it("change requests: approve with no replacement asks first", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
+    const data = {
+      v: 1,
+      ready: true,
+      requests: [{ id: "r2", weekday: 0, reason: "Exam", status: "pending", decisionNote: null, createdAt: "2026-12-20T00:00:00Z", decidedAt: null, userId: "u1", name: "Asha", roll: null, batch: "morning", teamName: "Cortex", warning: null, kind: "date", fromDate: "2027-01-05", toBatch: null, replacements: [] }],
+    } as unknown as ClinicDayRequestQueue;
+    render(<DayRequestQueue data={data} decide={decide} canWrite label="Change requests" />);
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    expect(decide).not.toHaveBeenCalled();
+    expect(screen.getByText("Approve with no replacement?")).toBeTruthy();
+    expect(screen.getByText("Asha loses Tue 5 Jan and gets no other day. Asha is told.")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole("button", { name: "Approve" }).at(-1)!);
+    });
+    expect(decide).toHaveBeenCalledWith("r2", { decision: "approve", apply: { toDate: null } });
+  });
+
+  it("change requests: the not ready line can name the OPD preferences update", () => {
+    render(<DayRequestQueue data={{ v: 1, ready: false, requests: [] }} decide={vi.fn()} canWrite label="Change requests" notReady="Change requests are not switched on yet. They start once the OPD preferences database update is run." />);
+    expect(screen.getByText(/OPD preferences database update/)).toBeTruthy();
   });
 
   it("change requests: approve with a replacement date", async () => {

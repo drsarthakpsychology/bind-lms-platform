@@ -9,7 +9,7 @@ import type { ClinicBatch, ClinicBatchBody, ClinicCaseLogBody, ClinicMyOpd, Clin
 import { cn } from "@/lib/utils";
 import { BATCH_LABEL, cases, clock, dayLong, timeRange } from "./format";
 import type { Res } from "./result";
-import { teamWord } from "./round-format";
+import { NOT_IN_SCHEDULE, teamWord } from "./round-format";
 import { StatusText } from "./sessions";
 
 /**
@@ -42,7 +42,7 @@ export function needsLog(v: ClinicVisit): boolean {
  * `teamMode`: the student is in an OPD team, so days follow the team and the cases-a-visit estimate is left out.
  * `round`: the server sent an OPD preference round, so the one-time morning or evening pick is hidden (the preference form replaces it).
  */
-export function OpdPanel({ data, actions, times, teamMode = false, round = null, children }: { data: ClinicMyOpd; actions: OpdActions; times?: ClinicBatchTimes; teamMode?: boolean; round?: "waiting" | "published" | null; children?: React.ReactNode }) {
+export function OpdPanel({ data, actions, times, teamMode = false, round = null, children }: { data: ClinicMyOpd; actions: OpdActions; times?: ClinicBatchTimes; teamMode?: boolean; round?: "waiting" | "published" | "absent" | null; children?: React.ReactNode }) {
   const router = useRouter();
   const q = data.quota;
   const pct = q.total ? (q.done / q.total) * 100 : 0;
@@ -91,7 +91,7 @@ export function OpdPanel({ data, actions, times, teamMode = false, round = null,
             ))}
           </ul>
         ) : (
-          <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">{round === "waiting" ? "Your OPD days show here once the schedule is ready." : round || data.batch ? "No OPD days given yet." : "Pick morning or evening first. Your OPD days then show here."}</p>
+          <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">{round === "waiting" ? "Your OPD days show here once the schedule is ready." : round === "absent" ? NOT_IN_SCHEDULE : round || data.batch ? "No OPD days given yet." : "Pick morning or evening first. Your OPD days then show here."}</p>
         )}
       </section>
 

@@ -137,4 +137,15 @@ export const CHANGE_STATUS: Record<ClinicChangeRequest["status"], { text: string
   withdrawn: { text: "Withdrawn", tone: "quiet" },
 };
 
+/** A published schedule this student is not in. */
+export const NOT_IN_SCHEDULE = "You are not in this schedule yet. Ask the admin to add you.";
+
+/** True when the newest schedule is published and this student has no team and no OPD days in it. */
+export function notInSchedule(data: ClinicMyRound | null | undefined): boolean {
+  if (!data?.ready || !data.round) return false;
+  const s = data.schedule;
+  if (!s) return data.round.status === "published";
+  return !s.team && !s.days.length;
+}
+
 export const CHANGE_SENT = "Request sent. The admin will reply. Your days stay the same until then.";

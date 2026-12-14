@@ -17,7 +17,7 @@ import type {
 import { addDays, localDate } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, Figures, Notice, Status, btn, control, table } from "../../_v2/kit";
-import { TIME_WORD, answeredLine, countsLine, datesOn, periodWords } from "./round-logic";
+import { TIME_WORD, answeredLine, countsLine, datesOn, periodWords, remindAsk } from "./round-logic";
 
 /**
  * OPD schedule, step 1 (admin): open a round of preferences, watch who has
@@ -181,7 +181,7 @@ type Person = ClinicRoundAdmin["people"][number];
 export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; actions: PrefsActions; canWrite: boolean }) {
   const r = data.round;
   const [filter, setFilter] = React.useState<"all" | "none">("all");
-  const [ask, setAsk] = React.useState<null | "close" | "cancel" | "extend" | "reopen">(null);
+  const [ask, setAsk] = React.useState<null | "remind" | "close" | "cancel" | "extend" | "reopen">(null);
   const [now] = React.useState(() => Date.now());
   const [closeOn, setCloseOn] = React.useState(defaultClose(now).on);
   const [closeAt, setCloseAt] = React.useState(defaultClose(now).time);
@@ -214,8 +214,8 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {taking && missing > 0 ? (
-              <button type="button" disabled={pending !== null} className={btn.quiet} onClick={() => act("remind", () => actions.remind(r.id), (d) => `Reminded ${d.notified} ${d.notified === 1 ? "student" : "students"}.`)}>
-                {pending === "remind" ? "Reminding" : "Remind those who have not"}
+              <button type="button" disabled={pending !== null} className={btn.quiet} onClick={() => setAsk("remind")}>
+                Remind those who have not
               </button>
             ) : null}
             {taking ? (
@@ -238,6 +238,9 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
               </button>
             ) : null}
           </div>
+          {ask === "remind" ? (
+            <Confirm title={remindAsk(missing)} body="They get one notice with the closing time." yes="Remind" pending={pending !== null} onBack={() => setAsk(null)} onYes={() => void act("remind", () => actions.remind(r.id), (d) => `Reminded ${d.notified} ${d.notified === 1 ? "student" : "students"}.`).then((ok) => ok && setAsk(null))} />
+          ) : null}
           {ask === "close" ? (
             <Confirm title="Close preferences now?" body="Students can no longer change their answer. You can pick leads and make the schedule next." yes="Close now" pending={pending !== null} onBack={() => setAsk(null)} onYes={() => void act("close", () => actions.patch(r.id, { action: "close" }), () => "Preferences are closed.").then((ok) => ok && setAsk(null))} />
           ) : null}

@@ -7,7 +7,7 @@ import { AskChange } from "./change-request";
 import { DateGrid, monthsOf } from "./date-grid";
 import { MySchedule, opdTeamMeta } from "./my-schedule";
 import { MyPreference } from "./pref-form";
-import { CHANGE_SENT, PREF, changeAsk, closeWords, dayLine, myOpdLine, nextOpdLine, offIndia, prefCard, prefState, prefSummary, savedLine, teamWord, timeChoice, tooFewLine, withIndia } from "./round-format";
+import { CHANGE_SENT, NOT_IN_SCHEDULE, PREF, notInSchedule, changeAsk, closeWords, dayLine, myOpdLine, nextOpdLine, offIndia, prefCard, prefState, prefSummary, savedLine, teamWord, timeChoice, tooFewLine, withIndia } from "./round-format";
 import { TodayBlock } from "./sessions";
 
 const push = vi.fn();
@@ -103,6 +103,14 @@ describe("round words", () => {
     expect(prefState(published())).toBe("published");
   });
 
+  it("knows when a published schedule leaves this student out", () => {
+    expect(notInSchedule(mine())).toBe(false);
+    expect(notInSchedule(mine({ round: { ...ROUND, status: "published" }, schedule: null }))).toBe(true);
+    expect(notInSchedule(mine({ round: { ...ROUND, status: "published" }, schedule: { team: null, days: [], gotTimePref: null, note: null } }))).toBe(true);
+    expect(notInSchedule(published())).toBe(false);
+    expect(NOT_IN_SCHEDULE).toBe("You are not in this schedule yet. Ask the admin to add you.");
+  });
+
   it("lays out the months of a period", () => {
     const m = monthsOf("2026-12-28", "2027-02-02");
     expect(m.map((x) => x.label)).toEqual(["December 2026", "January 2027", "February 2027"]);
@@ -141,6 +149,19 @@ describe("MyPreference", () => {
     expect(save).toHaveBeenCalledTimes(1);
     expect(save).toHaveBeenCalledWith({ roundId: ROUND.id, timePref: "evening", weekdays: [1, 5], unavailable: ["2027-01-06"] });
     expect(refresh).toHaveBeenCalled();
+  });
+
+  it("arrow keys move between morning, evening and either", () => {
+    render(<MyPreference data={mine()} actions={{ save: vi.fn() }} />);
+    const morning = screen.getByRole("radio", { name: "Morning, 11 am to 2 pm" });
+    expect(morning.getAttribute("tabindex")).toBe("0");
+    fireEvent.keyDown(morning, { key: "ArrowRight" });
+    const evening = screen.getByRole("radio", { name: "Evening, 5 to 8 pm" });
+    expect(evening.getAttribute("aria-checked")).toBe("true");
+    expect(document.activeElement).toBe(evening);
+    fireEvent.keyDown(evening, { key: "ArrowLeft" });
+    fireEvent.keyDown(screen.getByRole("radio", { name: "Morning, 11 am to 2 pm" }), { key: "ArrowLeft" });
+    expect(screen.getByRole("radio", { name: "Either is fine" }).getAttribute("aria-checked")).toBe("true");
   });
 
   it("stops at the most dates and says so", () => {
@@ -227,7 +248,15 @@ describe("after publish", () => {
     unmount();
     const withLink = { ...SCHEDULE, team: { ...SCHEDULE.team!, chatLink: "https://chat.example/g" } };
     render(<MySchedule data={published({ schedule: withLink })} actions={{ setChatLink }} />);
-    expect(screen.getByRole("link", { name: /Open team chat/ }).getAttribute("href")).toBe("https://chat.example/g");
+    const a = screen.getByRole("link", { name: /Open team chat/ });
+    expect(a.getAttribute("href")).toBe("https://chat.example/g");
+    expect(a.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
+  it("never opens a chat link that is not https", () => {
+    const bad = { ...SCHEDULE, team: { ...SCHEDULE.team!, chatLink: "javascript:alert(1)" } };
+    render(<MySchedule data={published({ schedule: bad })} actions={{ setChatLink: vi.fn() }} />);
+    expect(screen.queryByRole("link", { name: /Open team chat/ })).toBeNull();
   });
 
   it("asks for a change and withdraws it", async () => {

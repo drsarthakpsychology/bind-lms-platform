@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { useOffIndia } from "./pref-form";
 import type { Res } from "./result";
 import { dayShort } from "./format";
-import { myOpdLine, teamWord } from "./round-format";
+import { NOT_IN_SCHEDULE, myOpdLine, teamWord } from "./round-format";
 
 /**
  * After the OPD schedule is published: my team and time of day, my lead, my
@@ -39,7 +39,7 @@ export function MySchedule({ data, actions }: { data: ClinicMyRound; actions: Sc
             <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{t.lead ? `Lead: ${t.lead.name ?? "Student"}` : "Your team has no lead yet."}</p>
           </>
         ) : (
-          <p className="type-body">You are not in a team yet. Ask the admin.</p>
+          <p className="type-body">{NOT_IN_SCHEDULE}</p>
         )}
         {s.note ? <p className="pt-1 type-small [overflow-wrap:anywhere]">{s.note}</p> : null}
       </section>
@@ -90,14 +90,16 @@ function TeamChat({ link, iAmLead, save, cohortId }: { link: string | null; iAmL
     }
   }
 
+  // Only an https:// link is ever opened.
+  const safe = link && /^https:\/\//i.test(link.trim()) ? link.trim() : null;
   const showField = iAmLead && (!link || editing);
   return (
     <section aria-labelledby="opd-chat" className="flex min-w-0 flex-col gap-2">
       <h2 id="opd-chat" className="type-h3">
         Talk about cases with your team
       </h2>
-      {link && !editing ? (
-        <a href={link} target="_blank" rel="noreferrer" className={cn(quietButton, "sm:self-start")}>
+      {safe && !editing ? (
+        <a href={safe} target="_blank" rel="noopener noreferrer" className={cn(quietButton, "sm:self-start")}>
           <MessageCircle aria-hidden /> Open team chat
         </a>
       ) : null}
@@ -106,7 +108,7 @@ function TeamChat({ link, iAmLead, save, cohortId }: { link: string | null; iAmL
           Change the chat link
         </button>
       ) : null}
-      {!link && !iAmLead ? <p className="type-small text-muted-foreground">Your lead will add the team chat here.</p> : null}
+      {!safe && !iAmLead ? <p className="type-small text-muted-foreground">Your lead will add the team chat here.</p> : null}
       {showField ? (
         <form onSubmit={submit} className="flex min-w-0 flex-col gap-2">
           <label className="flex min-w-0 flex-col gap-1.5">

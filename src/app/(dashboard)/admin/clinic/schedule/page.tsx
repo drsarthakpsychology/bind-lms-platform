@@ -1,7 +1,10 @@
 import Link from "next/link";
 
 import type { ClinicRoundAdmin } from "@/lib/app-api/contract";
+import type { Res } from "@/components/clinic/result";
+import type { ClinicDayRequestQueue } from "@/lib/app-api/contract";
 import { loadOverview } from "../../../_clinic/bridge";
+import { loadTeams } from "../../../_clinic/team-bridge";
 import {
   decideRoundChange,
   editLiveRound,
@@ -46,7 +49,7 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
     return <AdminPage title="OPD schedule">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="the OPD schedule" />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
-  const res = await loadRoundAdmin(cohortId);
+  const [res, waiting] = await Promise.all([loadRoundAdmin(cohortId), loadChangeRequests(cohortId, "pending")]);
   const switcher = (view: string) => <CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/schedule?view=${view}&cohort=${id}`} />;
   if (!res.ok || !res.data.ready) {
     return (
@@ -59,7 +62,6 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
   const write = canWrite && a.canWrite;
   const view: RoundTab = ROUND_TABS.some((t) => t.id === sp.view) ? (sp.view as RoundTab) : defaultTab(a);
   const href = (v: string, extra = "") => `/admin/clinic/schedule?view=${v}&cohort=${cohortId}${extra}`;
-  const waiting = await loadChangeRequests(cohortId, "pending");
   const r = a.round;
   const lead = r && r.status !== "cancelled" ? `${periodWords(r.startDate, r.endDate)}. ${statusWords(a)}` : "No OPD preferences are being taken right now.";
 
@@ -75,7 +77,7 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
       {view === "make" ? <RoundMake data={a} make={makeRound} canWrite={write} previewHref={href("preview")} /> : null}
       {view === "preview" ? <PreviewBody a={a} canWrite={write} publishedHref={href("published")} /> : null}
       {view === "published" ? <PublishedBody a={a} canWrite={write} /> : null}
-      {view === "requests" ? <RequestsBody a={a} cohortId={cohortId} status={sp.status === "all" ? "all" : "pending"} canWrite={write} href={href} /> : null}
+      {view === "requests" ? <RequestsBody cohortId={cohortId} status={sp.status === "all" ? "all" : "pending"} waiting={waiting} canWrite={write} href={href} /> : null}
     </AdminPage>
   );
 }
@@ -119,10 +121,10 @@ async function PublishedBody({ a, canWrite }: { a: ClinicRoundAdmin; canWrite: b
   return p.ok ? <RoundPreview admin={a} preview={p.data} actions={previewActions} canWrite={canWrite} publishedHref="" /> : <ClinicLoadError res={p} what="the published schedule" />;
 }
 
-async function RequestsBody({ a, cohortId, status, canWrite, href }: { a: ClinicRoundAdmin; cohortId: string; status: "pending" | "all"; canWrite: boolean; href: (v: string, extra?: string) => string }) {
-  const id = publishedId(a);
-  const [res, live] = await Promise.all([loadChangeRequests(cohortId, status), id ? loadRoundPreview(id) : Promise.resolve(null)]);
-  const teams = live?.ok ? live.data.teams.filter((t) => t.teamId).map((t) => ({ id: t.teamId!, name: t.name, batch: t.batch, size: t.members.length })) : [];
+async function RequestsBody({ cohortId, status, waiting, canWrite, href }: { cohortId: string; status: "pending" | "all"; waiting: Res<ClinicDayRequestQueue>; canWrite: boolean; href: (v: string, extra?: string) => string }) {
+  // Live teams (for a time of day change) come from the teams list, not the whole schedule.
+  const [res, live] = await Promise.all([status === "pending" ? Promise.resolve(waiting) : loadChangeRequests(cohortId, status), loadTeams(cohortId)]);
+  const teams = live.ok && live.data.ready ? live.data.teams.map((t) => ({ id: t.id, name: t.name, batch: t.batch, size: t.members.length })) : [];
   return (
     <>
       <p className="type-small">
@@ -130,7 +132,7 @@ async function RequestsBody({ a, cohortId, status, canWrite, href }: { a: Clinic
           {status === "all" ? "Show waiting only" : "Show all"}
         </Link>
       </p>
-      {res.ok ? <DayRequestQueue data={res.data} decide={decideRoundChange} canWrite={canWrite} label="Change requests" teams={teams} /> : <ClinicLoadError res={res} what="the change requests" />}
+      {res.ok ? <DayRequestQueue data={res.data} decide={decideRoundChange} canWrite={canWrite} label="Change requests" notReady="Change requests are not switched on yet. They start once the OPD preferences database update is run." teams={teams} /> : <ClinicLoadError res={res} what="the change requests" />}
     </>
   );
 }

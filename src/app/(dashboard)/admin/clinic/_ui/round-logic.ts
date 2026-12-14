@@ -188,20 +188,28 @@ export const REASON_WORD: Record<ClinicPlanReason, string> = {
   moved_by_hand: "Moved by hand",
 };
 
-/** Said before "Shuffle teams again" when there are hand changes; null when there are none. */
-export function shuffleAsk(p: Pick<ClinicRoundPreview, "teams" | "handLeads">): string | null {
+/** What "Shuffle teams again" asks first. `moved`: students moved by hand (then the choice is keep or start fresh). */
+export function shuffleAsk(p: Pick<ClinicRoundPreview, "teams" | "handLeads">): { moved: number; title: string; body: string | null } {
   const moved = p.teams.reduce((n, t) => n + t.members.filter((m) => m.locked).length, 0);
   const leads = p.handLeads ?? 0;
-  if (!moved && !leads) return null;
-  const parts: string[] = [];
-  if (moved) parts.push(`You moved ${plural(moved, "student", "students")} by hand. Keep those moves?`);
-  if (leads) parts.push(`Lead changes you made by hand (${leads}) are not kept by a new shuffle.`);
-  return parts.join(" ");
+  const leadLine = leads ? "Lead changes made by hand are not kept." : null;
+  if (moved) return { moved, title: `You moved ${plural(moved, "student", "students")} by hand. Keep those moves?`, body: leadLine };
+  return { moved: 0, title: "Shuffle teams again?", body: leadLine ?? "Teams and days are made again from the answers." };
 }
 
-/** The publish confirm. */
-export function publishAsk(o: { start: string; end: string; students: number }): string {
-  return `Publish the OPD schedule for ${periodWords(o.start, o.end)}? ${plural(o.students, "student", "students")} will be told once.`;
+/** What "Make schedule again" asks first when the draft has changes made by hand; null when it has none. */
+export function remakeAsk(edits: number): string | null {
+  return edits > 0 ? `You made ${plural(edits, "change", "changes")} by hand. Keep those moves?` : null;
+}
+
+/** What "Remind those who have not" asks first. */
+export function remindAsk(missing: number): string {
+  return `Remind ${plural(missing, "student", "students")} who have not answered?`;
+}
+
+/** The publish confirm: who is told follows the "Tell students" tick. */
+export function publishAsk(o: { start: string; end: string; students: number; tell: boolean }): string {
+  return `Publish the OPD schedule for ${periodWords(o.start, o.end)}? ${o.tell ? `${plural(o.students, "student", "students")} will be told once.` : "Students are not told."}`;
 }
 
 /** What Publish did, in one line. */

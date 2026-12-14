@@ -3,14 +3,14 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
-import { WEEKDAYS_SHORT } from "@/components/clinic/format";
+import { WEEKDAYS_SHORT, dayShort } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
 import type { ClinicRoundAdmin, ClinicRoundMakeBody, ClinicRoundPreview } from "@/lib/app-api/contract";
 import { localDate } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, More, Notice, btn, control } from "../../_v2/kit";
 import { Msg, useAct } from "./round";
-import { datesOn, leadSides, periodWords, roomEstimate, roomLines, sideCounts, visitsFor } from "./round-logic";
+import { datesOn, leadSides, periodWords, remakeAsk, roomEstimate, roomLines, sideCounts, visitsFor } from "./round-logic";
 
 /**
  * OPD schedule, step 3 (admin): the dates, the OPD days of the week and the
@@ -34,6 +34,7 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
   const [holiday, setHoliday] = React.useState("");
   const [keep, setKeep] = React.useState(data.history.length > 0);
   const [today] = React.useState(() => localDate(Date.now()));
+  const [asking, setAsking] = React.useState(false);
   const { pending, msg, act } = useAct();
 
   if (!r || r.status === "cancelled") return <Empty>Open preferences first.</Empty>;
@@ -52,25 +53,36 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
   });
   const lines = roomLines(room, visits);
   const outside = (from && from !== r.startDate) || (to && to !== r.endDate);
+  // Making a draft again with hand changes asks first, as "Shuffle teams again" does.
+  const ask = r.status === "draft" ? remakeAsk(r.edits) : null;
+  const run = (fresh: boolean) => {
+    const body: ClinicRoundMakeBody = {
+      startDate: from,
+      endDate: to,
+      weekdays: [...weekdays].sort((a, b) => a - b),
+      caseTarget,
+      casesPerVisit: perVisit,
+      ...(split ? { seats: { morning: seatsM, evening: seatsE } } : { seatsPerSession: seats }),
+      ...(holidays.length ? { holidays } : {}),
+      ...(data.liveTeams ? { keepTeams: keep } : {}),
+      // Start fresh: a new shuffle that drops the hand moves. Keep: the same shuffle, moves kept.
+      ...(fresh ? { reroll: true, keepHandMoves: false } : {}),
+    };
+    void act("make", () => make(r.id, body), () => null, false).then((ok) => {
+      if (ok) {
+        setAsking(false);
+        router.push(previewHref);
+      }
+    });
+  };
 
   return (
     <form
       className="flex min-w-0 flex-col gap-[var(--ds-5)]"
       onSubmit={(e) => {
         e.preventDefault();
-        const body: ClinicRoundMakeBody = {
-          startDate: from,
-          endDate: to,
-          weekdays: [...weekdays].sort((a, b) => a - b),
-          caseTarget,
-          casesPerVisit: perVisit,
-          ...(split ? { seats: { morning: seatsM, evening: seatsE } } : { seatsPerSession: seats }),
-          ...(holidays.length ? { holidays } : {}),
-          ...(data.liveTeams ? { keepTeams: keep } : {}),
-        };
-        void act("make", () => make(r.id, body), () => null, false).then((ok) => {
-          if (ok) router.push(previewHref);
-        });
+        if (ask) setAsking(true);
+        else run(false);
       }}
     >
       {stillOpen ? <Notice>Preferences are still open. Close them first.</Notice> : null}
@@ -149,8 +161,8 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
               <ul className="flex flex-wrap gap-2">
                 {holidays.map((h) => (
                   <li key={h}>
-                    <button type="button" aria-label={`Remove ${h}`} className={btn.ghost} onClick={() => setHolidays((x) => x.filter((y) => y !== h))}>
-                      {h} ×
+                    <button type="button" aria-label={`Remove ${dayShort(h)}`} className={btn.ghost} onClick={() => setHolidays((x) => x.filter((y) => y !== h))}>
+                      {dayShort(h)} ×
                     </button>
                   </li>
                 ))}
@@ -184,6 +196,22 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
         <p className="type-caption text-muted-foreground">An estimate from the leads you picked. The preview shows the real numbers.</p>
       </Block>
 
+      {canWrite && asking && ask ? (
+        <div role="group" aria-label="Confirm" className="flex min-w-0 flex-col gap-2 border-y border-[var(--ds-hairline)] py-3">
+          <p className="type-small font-semibold">{ask}</p>
+          <span className="flex flex-wrap gap-2">
+            <button type="button" disabled={pending !== null} className={btn.ink} onClick={() => run(false)}>
+              Keep my moves
+            </button>
+            <button type="button" disabled={pending !== null} className={btn.quiet} onClick={() => run(true)}>
+              Start fresh
+            </button>
+            <button type="button" disabled={pending !== null} className={btn.ghost} onClick={() => setAsking(false)}>
+              Back
+            </button>
+          </span>
+        </div>
+      ) : null}
       {canWrite ? (
         <>
           <button type="submit" disabled={pending !== null || stillOpen || noLeads || !weekdays.length || !dates} className={cn(btn.primary, "self-start")}>

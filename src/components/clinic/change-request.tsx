@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
 import type { ClinicBatch, ClinicChangeKind, ClinicChangeRequestBody, ClinicMyRound } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
+import { radioProps } from "./pref-form";
 import type { Res } from "./result";
 import { CHANGE_SENT, CHANGE_STATUS, changeAsk, dayLine } from "./round-format";
 import { StatusText } from "./sessions";
@@ -59,6 +60,7 @@ export function AskChange({ data, actions }: { data: ClinicMyRound; actions: Cha
     ...(other ? [{ id: "batch" as const, label: `Move me to the ${other}` }] : []),
     { id: "other", label: "Something else" },
   ];
+  const ids = options.map((o) => o.id);
 
   return (
     <section aria-labelledby="opd-change" className="flex min-w-0 flex-col gap-3">
@@ -128,6 +130,7 @@ export function AskChange({ data, actions }: { data: ClinicMyRound; actions: Cha
                   role="radio"
                   aria-checked={kind === o.id}
                   onClick={() => setKind(o.id)}
+                  {...radioProps(ids, kind, setKind, o.id)}
                   className={cn(
                     "ds-press inline-flex min-h-12 items-center rounded-[var(--ds-radius)] border-[1.5px] px-4 text-left type-small font-semibold outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                     kind === o.id ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] hover:border-foreground",
