@@ -82,6 +82,7 @@ export function safeStudent(v: unknown): A.AdminStudent {
     detail: r.detail ? safeDetail(r.detail) : null,
     recent: arr(r.recent).map((x) => ({ at: str(obj(x).at), what: str(obj(x).what) })).filter((x) => x.what),
     canWrite: bool(r.canWrite, true),
+    ...(r.tasks ? { tasks: studentTasksFrom(r.tasks) } : {}),
   };
 }
 
@@ -300,14 +301,30 @@ export function safeDoubt(v: unknown): DoubtThread {
 /** The website marks hand-ins with a score out of 100 (or none). */
 export const SCORE_MAX = 100;
 
+/** A database status or task word as the app's task word. Unknown words read as "sent" (waiting for a reviewer). */
+const SUB_STATE: Record<string, NonNullable<X.Submission["state"]>> = {
+  pending_review: "sent",
+  submitted: "sent",
+  pending: "sent",
+  sent: "sent",
+  redo: "redo",
+  approved: "accepted",
+  accepted: "accepted",
+  rejected: "rejected",
+  returned: "returned",
+  graded: "returned",
+};
+const REVIEWED: Record<NonNullable<X.Submission["state"]>, X.Submission["reviewed"]> = { sent: null, accepted: "approved", returned: "returned", redo: "redo", rejected: "rejected" };
+
 export function submissionsFrom(v: unknown): X.SubmissionList {
   const r = obj(v);
   const items: X.Submission[] = arr(r.items).map((x) => {
     const s = obj(x);
-    const status = str(s.status);
-    const graded = status === "approved" || status === "returned" || status === "graded";
+    // The task word wins (new servers); else the database status. Do it again and Not accepted are decided, never "waiting".
+    const state = SUB_STATE[str(s.state)] ?? SUB_STATE[str(s.status)] ?? "sent";
     const email = str(s.studentEmail);
     const files = arr(s.files).map((f) => ({ id: str(obj(f).id), name: str(obj(f).name, "File"), format: strOr(obj(f).format) })).filter((f) => f.id);
+    const linkUrl = httpsOr(s.linkUrl);
     return {
       id: str(s.id),
       studentId: str(s.studentId),
@@ -315,8 +332,10 @@ export function submissionsFrom(v: unknown): X.SubmissionList {
       assignment: str(s.assignmentTitle ?? s.assignment, "Assignment"),
       course: str(s.courseTitle ?? s.course),
       submittedAt: str(s.submittedAt),
-      status: (graded ? "graded" : "pending") as X.Submission["status"],
-      reviewed: (status === "approved" ? "approved" : status === "returned" ? "returned" : null) as X.Submission["reviewed"],
+      status: (state === "sent" ? "pending" : "graded") as X.Submission["status"],
+      reviewed: REVIEWED[state],
+      state,
+      link: linkUrl ? { url: linkUrl, handle: strOr(s.linkHandle) } : null,
       grade: numOr(s.score ?? s.grade),
       maxGrade: num(s.maxGrade, SCORE_MAX),
       feedback: strOr(s.feedback),
@@ -329,6 +348,127 @@ export function submissionsFrom(v: unknown): X.SubmissionList {
     };
   }).filter((s) => s.id);
   return { items, pending: num(r.pending, items.filter((s) => s.status === "pending").length), canWrite: bool(r.canWrite, true) };
+}
+
+/* ---------------------------------------------------------- lecture tasks */
+
+/** Only an https address is ever opened from a hand-in. */
+export function httpsOr(v: unknown): string | null {
+  const u = typeof v === "string" ? v.trim() : "";
+  return /^https:\/\/[^\s/]+\.[^\s]+$/i.test(u) ? u : null;
+}
+
+const TASK_STATES = ["not_done", "sent", "redo", "accepted", "rejected", "returned"] as const;
+const TASK_TABS = ["check", "redo", "accepted", "rejected", "notsent", "all"] as const;
+const FLAG_KINDS = ["same_link_other_lecture", "same_post_other_student", "handle_differs", "name_not_in_link", "off_roster"] as const;
+/** The website's one-tap notes, used when an older server sends none. */
+export const DEFAULT_REDO_NOTES = ["I could not open this post. Make it public and send the link again.", "This post is not about this lecture.", "This is not your own post."];
+
+/** A row's task word. An unknown word with a hand-in reads as "sent" (to check); with none, "not_done". */
+export function taskStateOf(v: unknown, hasSubmission: boolean): A.AdminTaskRow["state"] {
+  const w = str(v);
+  if ((TASK_STATES as readonly string[]).includes(w)) return w as A.AdminTaskRow["state"];
+  const mapped = SUB_STATE[w];
+  if (mapped) return mapped;
+  return hasSubmission ? "sent" : "not_done";
+}
+
+export function taskStatsFrom(v: unknown): A.AdminTaskStats {
+  const r = obj(v);
+  return { roster: num(r.roster), sent: num(r.sent), toCheck: num(r.toCheck), accepted: num(r.accepted), redo: num(r.redo), rejected: num(r.rejected), notSent: num(r.notSent), onTime: num(r.onTime), late: num(r.late), averageMarks: numOr(r.averageMarks) };
+}
+
+export function lectureTaskFrom(v: unknown): A.AdminLectureTask | null {
+  if (!v || typeof v !== "object") return null;
+  const t = obj(v);
+  const max = numOr(t.maxMarks);
+  return { id: str(t.id), title: strOr(t.title), kind: str(t.kind, "custom"), kindLabel: str(t.kindLabel, "Task"), dueAt: strOr(t.dueAt), allowLate: bool(t.allowLate, true), published: bool(t.published, true), required: bool(t.required, true), maxMarks: max !== null && max > 0 ? Math.round(max) : null };
+}
+
+export function taskRowFrom(v: unknown): A.AdminTaskRow {
+  const r = obj(v);
+  const submissionId = strOr(r.submissionId);
+  const link = obj(r.link);
+  const url = httpsOr(link.url);
+  const quiz = r.quiz ? obj(r.quiz) : null;
+  const email = strOr(r.email);
+  return {
+    studentId: str(r.studentId),
+    name: str(r.name) || (email ? email.split("@")[0]! : "") || "Student",
+    email,
+    rollNumber: strOr(r.rollNumber),
+    cohorts: arr(r.cohorts).map((c) => str(c)).filter(Boolean),
+    onRoster: bool(r.onRoster, true),
+    submissionId,
+    state: taskStateOf(r.state, !!submissionId),
+    sentAt: strOr(r.sentAt),
+    late: bool(r.late),
+    link: url ? { url, handle: strOr(link.handle) } : null,
+    text: strOr(r.text),
+    note: strOr(r.note),
+    hasAudio: bool(r.hasAudio),
+    files: arr(r.files).map((f) => ({ id: str(obj(f).id), name: str(obj(f).name, "File"), format: strOr(obj(f).format) })).filter((f) => f.id),
+    quiz: quiz ? { right: num(quiz.right), total: num(quiz.total) } : null,
+    score: numOr(r.score),
+    feedback: strOr(r.feedback),
+    redoCount: num(r.redoCount),
+    reviewedAt: strOr(r.reviewedAt),
+    flags: arr(r.flags)
+      .map((f) => ({ kind: str(obj(f).kind) as A.AdminTaskFlag["kind"], text: str(obj(f).text) }))
+      .filter((f) => (FLAG_KINDS as readonly string[]).includes(f.kind) && f.text),
+  };
+}
+
+export function lectureReviewFrom(v: unknown): A.AdminLectureReview {
+  const r = obj(v);
+  const lec = obj(r.lecture);
+  const counts = obj(r.counts);
+  const items = arr(r.items).map(taskRowFrom).filter((x) => x.studentId);
+  const notes = arr(r.redoNotes).map((n) => str(n)).filter(Boolean);
+  return {
+    v: 1,
+    lecture: { id: str(lec.id), title: str(lec.title, "Lecture"), courseId: str(lec.courseId), courseTitle: str(lec.courseTitle) },
+    task: lectureTaskFrom(r.task),
+    stats: taskStatsFrom(r.stats),
+    counts: Object.fromEntries(TASK_TABS.map((t) => [t, num(counts[t])])) as Record<A.AdminTaskTab, number>,
+    tab: oneOf(r.tab, TASK_TABS, "all"),
+    items,
+    total: num(r.total, items.length),
+    page: num(r.page, 1),
+    pageSize: num(r.pageSize, items.length),
+    pages: Math.max(1, num(r.pages, 1)),
+    cohorts: arr(r.cohorts).map((c) => str(c)).filter(Boolean),
+    ready: bool(r.ready, true),
+    canWrite: bool(r.canWrite),
+    redoNotes: notes.length ? notes : DEFAULT_REDO_NOTES,
+  };
+}
+
+/** One course's lectures that have a task, each with its counts. */
+export function courseTasksFrom(v: unknown): X.TaskLecture[] {
+  const r = obj(v);
+  const course = obj(r.course);
+  return arr(r.lectures)
+    .map((x) => {
+      const l = obj(x);
+      const task = lectureTaskFrom(l.task);
+      return task ? { lessonId: str(l.lessonId), title: str(l.title, "Lecture"), courseId: str(course.id), courseTitle: str(course.title), task, stats: taskStatsFrom(l.stats) } : null;
+    })
+    .filter((l): l is X.TaskLecture => !!l && !!l.lessonId);
+}
+
+/** The student page's optional Tasks list; undefined when the server sent none. */
+export function studentTasksFrom(v: unknown): A.AdminStudent["tasks"] {
+  if (!v || typeof v !== "object") return undefined;
+  const t = obj(v);
+  const must = obj(t.mustDo);
+  const items = arr(t.items)
+    .map((x) => {
+      const i = obj(x);
+      return { lessonId: str(i.lessonId), lectureTitle: str(i.lectureTitle, "Lecture"), courseTitle: str(i.courseTitle), kindLabel: str(i.kindLabel, "Task"), required: bool(i.required), state: taskStateOf(i.state, !!i.sentAt), late: bool(i.late), link: httpsOr(i.link), score: numOr(i.score), maxMarks: numOr(i.maxMarks), sentAt: strOr(i.sentAt) };
+    })
+    .filter((i) => i.lessonId);
+  return { items, mustDo: { sent: num(must.sent), total: num(must.total) } };
 }
 
 /* ----------------------------------------------------------- certificates */

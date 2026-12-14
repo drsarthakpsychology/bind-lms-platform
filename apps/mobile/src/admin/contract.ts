@@ -82,6 +82,11 @@ export type AdminStudent = AdminStudentRow & {
   detail: Record<string, unknown> | null;
   recent: { at: string; what: string }[];
   canWrite: boolean;
+  /** Lecture tasks on lectures they can watch now, and "Sent x of y must-do tasks" (new builds; absent when it could not be read). */
+  tasks?: {
+    items: { lessonId: string; lectureTitle: string; courseTitle: string; kindLabel: string; required: boolean; state: string; late: boolean; link: string | null; score: number | null; maxMarks: number | null; sentAt: string | null }[];
+    mustDo: { sent: number; total: number };
+  };
 };
 
 /** POST /admin/students/:id/lock, /unlock */
@@ -170,12 +175,112 @@ export type AdminSubmission = {
   score: number | null;
   feedback: string | null;
   note: string | null;
+  /** Task words (new builds): not_done | sent | redo | accepted | rejected | returned. */
+  state?: string;
+  /** The checked post link of a link task (also in `text`). */
+  linkUrl?: string | null;
+  /** The LinkedIn name in the link, when the link carries one. */
+  linkHandle?: string | null;
+  redoCount?: number;
+  reviewedAt?: string | null;
+  /** The lecture, for GET /admin/submissions/lessons/:lessonId. */
+  lessonId?: string | null;
 };
 export type AdminSubmissions = Page<AdminSubmission> & { v: 1; pending: number; courses: { id: string; title: string }[]; assignments: { id: string; title: string; courseId: string | null }[]; canWrite: boolean };
 /** POST /admin/submissions/:id/grade */
 export type GradeBody = { feedback: string; score: number | null };
 /** POST /admin/submissions/:id/approve, /grade */
 export type ReviewResult = { status: "approved" | "returned" };
+/* ------------------------------------------------------- lecture tasks --- */
+
+/** The statistics strip of a lecture's (or a course's) task. */
+export type AdminTaskStats = {
+  /** Students who can watch the lecture now (a course: distinct students). */
+  roster: number;
+  sent: number;
+  toCheck: number;
+  accepted: number;
+  redo: number;
+  rejected: number;
+  notSent: number;
+  onTime: number;
+  late: number;
+  /** Null when no marks are given yet or the task has no marks. */
+  averageMarks: number | null;
+};
+export type AdminTaskTab = "check" | "redo" | "accepted" | "rejected" | "notsent" | "all";
+export type AdminTaskFlag = { kind: "same_link_other_lecture" | "same_post_other_student" | "handle_differs" | "name_not_in_link" | "off_roster"; text: string };
+export type AdminLectureTask = { id: string; title: string | null; kind: string; kindLabel: string; dueAt: string | null; allowLate: boolean; published: boolean; required: boolean; maxMarks: number | null };
+/** One student on the lecture's roster, with their hand-in or none (state "not_done"). */
+export type AdminTaskRow = {
+  studentId: string;
+  name: string;
+  email: string | null;
+  rollNumber: string | null;
+  cohorts: string[];
+  /** False: sent work but can no longer watch the lecture (still reviewable). */
+  onRoster: boolean;
+  submissionId: string | null;
+  state: "not_done" | "sent" | "redo" | "accepted" | "rejected" | "returned";
+  sentAt: string | null;
+  late: boolean;
+  /** Open with the phone's browser (the reviewer's own LinkedIn sign-in). */
+  link: { url: string; handle: string | null } | null;
+  text: string | null;
+  note: string | null;
+  hasAudio: boolean;
+  files: { id: string; name: string; format: string | null }[];
+  quiz: { right: number; total: number } | null;
+  score: number | null;
+  feedback: string | null;
+  redoCount: number;
+  reviewedAt: string | null;
+  flags: AdminTaskFlag[];
+};
+/** GET /admin/submissions/lessons/:lessonId?tab&q&cohort&page&pageSize */
+export type AdminLectureReview = {
+  v: 1;
+  lecture: { id: string; title: string; courseId: string; courseTitle: string };
+  /** Null: the lecture has no task (items empty). */
+  task: AdminLectureTask | null;
+  stats: AdminTaskStats;
+  counts: Record<AdminTaskTab, number>;
+  tab: AdminTaskTab;
+  items: AdminTaskRow[];
+  total: number;
+  /** 1-based. */
+  page: number;
+  pageSize: number;
+  pages: number;
+  cohorts: string[];
+  /** False until the database step is pasted: redo, reject and reopen answer 503 with details.missingStep. */
+  ready: boolean;
+  canWrite: boolean;
+  /** The one-tap notes for Ask to redo. */
+  redoNotes: string[];
+};
+/** GET /admin/submissions/courses/:courseId */
+export type AdminCourseTasks = {
+  v: 1;
+  course: { id: string; title: string };
+  totals: AdminTaskStats;
+  lectures: { lessonId: string; title: string; task: AdminLectureTask; stats: AdminTaskStats }[];
+  canWrite: boolean;
+};
+/** GET /admin/submissions/roster?lesson=&page&pageSize : who the task is for. */
+export type AdminTaskRoster = { v: 1; students: { id: string; name: string | null; email: string | null; rollNumber: string | null; cohorts: string[] }[]; total: number; page: number; pageSize: number };
+/** POST /admin/submissions/:id/accept (marks 0 to max when the task has marks). */
+export type AcceptBody = { marks?: number | null; feedback?: string | null };
+/** POST /admin/submissions/:id/redo, /reject, /reopen (a note is required). */
+export type TaskNoteBody = { note: string };
+export type TaskReviewResult = { status: "approved" | "redo" | "rejected" };
+/** POST /admin/submissions/accept-many */
+export type AcceptManyBody = { ids: string[] };
+export type AcceptManyResult = { accepted: number; changed: number };
+/** POST /admin/submissions/remind : "Remind those who have not sent", once a day per lecture. */
+export type RemindBody = { lessonId: string };
+export type RemindResult = { sent: number; already: boolean };
+
 /** GET /admin/submissions/:id/files/:fileId and /audio : a 15 minute address. */
 export type AdminFileLink = { url: string; expiresInSeconds: number };
 
@@ -706,6 +811,8 @@ export type AdminLessonCourse = { id: string; title: string; published: boolean;
 export type AdminLessons = { courses: AdminLessonCourse[]; statusReady: boolean; canWrite: boolean };
 /** PATCH /admin/lessons/:id. */
 export type LessonEditBody = { status?: LessonStatus; title?: string };
+/** PATCH /admin/lessons/:id answer. `notice`: a plain line to show (for example the task's due time could not be set). */
+export type LessonEditResult = { id: string; status?: LessonStatus; title?: string; notice?: string };
 
 /** GET /admin/devices/mine. */
 export type MyDeviceLine = { kind: "browser" | "phone"; id: string; name: string; detail: string; current: boolean };

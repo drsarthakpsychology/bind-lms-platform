@@ -1,4 +1,4 @@
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
 import type * as C from "@/api/contract";
@@ -11,7 +11,7 @@ import { haptic } from "@/lib/haptics";
 import type * as A from "./contract";
 import type * as X from "./extra";
 import { guarded, useAdminRole, type AdminAction } from "./role";
-import { anyoneResultFrom, arr, badgesFrom, behindFrom, certListFrom, certTypesFrom, cohortFrom, cohortsFrom, drawingFrom, emailReportFrom, enquiriesFrom, formFrom, formsFrom, inboxFrom, issueResultFrom, newKeyFrom, num, obj, peopleFrom, personPageFrom, previewFrom, pushPrefsFrom, safeActivity, safeDoubt, safeDoubts, safeHome, safeMessages, safeStudent, safeStudentList, signOffsFrom, studentMessagesFrom, studioFrom, studioSettingsFrom, submissionsFrom, systemFrom } from "./safe";
+import { anyoneResultFrom, arr, badgesFrom, behindFrom, certListFrom, certTypesFrom, cohortFrom, cohortsFrom, drawingFrom, emailReportFrom, enquiriesFrom, formFrom, formsFrom, inboxFrom, issueResultFrom, newKeyFrom, num, obj, peopleFrom, personPageFrom, previewFrom, pushPrefsFrom, safeActivity, safeDoubt, safeDoubts, safeHome, safeMessages, safeStudent, safeStudentList, courseTasksFrom, lectureReviewFrom, signOffsFrom, studentMessagesFrom, studioFrom, studioSettingsFrom, submissionsFrom, systemFrom } from "./safe";
 
 /** Admin server data. Every key starts with "admin" so one call refreshes it all after an action. */
 const k = keys.admin;
@@ -77,6 +77,28 @@ export const useAdminDoubts = (kind: "" | "doubt" | "complaint") => useQuery({ q
 export const useAdminDoubt = (id: string) => useQuery({ queryKey: k("doubt3", id), queryFn: async () => safeDoubt(await get(`/doubts/${enc(id)}`)) });
 
 export const useSubmissions = (status: "pending" | "graded" | "") => useQuery({ queryKey: k("submissions3", status), queryFn: async () => submissionsFrom(await getAll("/admin/submissions", { status: status || undefined, limit: 100 })) });
+/**
+ * One lecture's task review: every row of the roster (tab "all", every page),
+ * so the tabs, the name filter and a decision all answer on the phone at once.
+ * Stops after 10 pages of 200 so a looping server cannot hold the screen.
+ */
+export async function getLectureReview(lessonId: string): Promise<A.AdminLectureReview> {
+  const path = `/admin/submissions/lessons/${enc(lessonId)}`;
+  const first = lectureReviewFrom(await get(path, { tab: "all", pageSize: 200, page: 1 }));
+  const items = [...first.items];
+  for (let p = 2; p <= Math.min(first.pages, 10); p++) items.push(...lectureReviewFrom(await get(path, { tab: "all", pageSize: 200, page: p })).items);
+  return { ...first, items, page: 1, pages: 1, total: items.length };
+}
+export const useLectureReview = (lessonId: string) => useQuery({ queryKey: k("task-review12", lessonId), queryFn: () => getLectureReview(lessonId), enabled: lessonId.length > 0 });
+/** Lectures with a task in each course, with their counts (Learning and Review). An older server without the route gives none. */
+export function useTaskLectures(courseIds: string[]): { lectures: X.TaskLecture[]; loading: boolean; missing: boolean } {
+  const qs = useQueries({ queries: courseIds.map((id) => ({ queryKey: k("course-tasks12", id), queryFn: async () => courseTasksFrom(await get(`/admin/submissions/courses/${enc(id)}`)), retry: false, staleTime: 30_000 })) });
+  return {
+    lectures: qs.flatMap((q) => q.data ?? []),
+    loading: qs.some((q) => q.isPending && q.fetchStatus !== "idle"),
+    missing: qs.length > 0 && qs.every((q) => q.error instanceof ApiFailure && q.error.code === "not_found"),
+  };
+}
 export const useSignOffs = () => useQuery({ queryKey: k("signoffs"), queryFn: async () => signOffsFrom(await get("/admin/review/signoffs")) });
 
 export const useCohorts = () => useQuery({ queryKey: k("cohorts4"), queryFn: async () => cohortsFrom(await get("/admin/cohorts")) });
@@ -128,6 +150,19 @@ export const adminCalls = {
   hideDoubt: (id: string, hidden: boolean) => api.post<{ hidden: boolean }>(`/admin/doubts/${enc(id)}/hide`, { hidden } satisfies A.HideBody),
   approve: (id: string) => api.post<A.ReviewResult>(`/admin/submissions/${enc(id)}/approve`, {}),
   grade: (id: string, body: X.GradeBody) => api.post<A.ReviewResult>(`/admin/submissions/${enc(id)}/grade`, body satisfies A.GradeBody),
+  /** Lecture tasks (round 12). Each writes only if the hand-in is still as the reviewer saw it (409 otherwise). */
+  acceptTask: (id: string, body: A.AcceptBody) => api.post<A.TaskReviewResult>(`/admin/submissions/${enc(id)}/accept`, body),
+  redoTask: (id: string, note: string) => api.post<A.TaskReviewResult>(`/admin/submissions/${enc(id)}/redo`, { note } satisfies A.TaskNoteBody),
+  rejectTask: (id: string, note: string) => api.post<A.TaskReviewResult>(`/admin/submissions/${enc(id)}/reject`, { note } satisfies A.TaskNoteBody),
+  reopenTask: (id: string, note: string) => api.post<A.TaskReviewResult>(`/admin/submissions/${enc(id)}/reopen`, { note } satisfies A.TaskNoteBody),
+  acceptMany: async (ids: string[]): Promise<A.AcceptManyResult> => {
+    const r = obj(await api.post<unknown>("/admin/submissions/accept-many", { ids } satisfies A.AcceptManyBody));
+    return { accepted: num(r.accepted), changed: num(r.changed) };
+  },
+  remindNotSent: async (lessonId: string): Promise<A.RemindResult> => {
+    const r = obj(await api.post<unknown>("/admin/submissions/remind", { lessonId } satisfies A.RemindBody));
+    return { sent: num(r.sent), already: r.already === true };
+  },
   submissionFile: (id: string, fileId: string) => api.get<A.AdminFileLink>(`/admin/submissions/${enc(id)}/files/${enc(fileId)}`),
   submissionAudio: (id: string) => api.get<A.AdminFileLink>(`/admin/submissions/${enc(id)}/audio`),
   signOff: (id: string, body: X.SignOffBody) => api.post<A.SignOffResult>(`/admin/review/signoffs/${enc(id)}`, body satisfies A.SignOffBody),
