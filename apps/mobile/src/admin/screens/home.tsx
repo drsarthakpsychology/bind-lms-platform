@@ -7,7 +7,7 @@ import { View } from "react-native";
 
 import { AdminTodayBlock } from "@/clinic/admin/today";
 import { useAdminClinicToday } from "@/clinic/api";
-import { Row, RowsSkeleton, T } from "@/ds";
+import { Row, Skeleton, SkeletonGroup, SkeletonRow, SkeletonStatRow, SkeletonTitle, T } from "@/ds";
 import { config } from "@/lib/config";
 import { space, useTheme } from "@/theme";
 import { useAdminHome } from "../api";
@@ -121,6 +121,21 @@ export function AdminHomeView({ data }: { data: AdminHome }) {
   );
 }
 
+/** The home's first screenful: the to-do group, then the numbers. */
+export function AdminHomeSkeleton() {
+  return (
+    <SkeletonGroup gap={16} testID="admin-home-skeleton">
+      <SkeletonTitle w="40%" />
+      {[0, 1, 2].map((i) => (
+        <SkeletonRow key={i} i={i} />
+      ))}
+      <SkeletonTitle w="30%" />
+      <SkeletonStatRow n={3} />
+      <Skeleton h={56} r={12} />
+    </SkeletonGroup>
+  );
+}
+
 export function AdminHomeScreen() {
   const q = useAdminHome();
   const { canWrite } = useAdminRole();
@@ -135,7 +150,7 @@ export function AdminHomeScreen() {
       right={canWrite ? <BarAction label="Send a message" icon={PenLine} onPress={() => openCompose()} testID="admin-compose" /> : <BarAction label={`Send a message. ${VIEW_ONLY_LINE}`} icon={Lock} onPress={() => pushOnce("/admin/messages")} testID="admin-compose-locked" />}
     >
       <AdminTodayBlock />
-      <Loaded q={q} soon what="today" skeleton={<RowsSkeleton rows={6} />}>
+      <Loaded q={q} soon what="today" skeleton={<AdminHomeSkeleton />}>
         {(d) => <AdminHomeView data={d} />}
       </Loaded>
     </Screen>

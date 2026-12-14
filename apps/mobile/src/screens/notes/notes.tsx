@@ -8,7 +8,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 import { bulletText } from "@/api/adapt-learn";
 import type { RevisionNote, RevisionNoteList, RevisionNoteSummary } from "@/api/contract";
 import { learnKeys, useNote, useNotes, useTerms } from "@/api/learn";
-import { Chips, IconDot, Jyo, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, Stone, T } from "@/ds";
+import { Chips, IconDot, Jyo, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, SkeletonReading, Stone, T } from "@/ds";
 import { Block, Bullets, JumpChips, LinkCard, Loads, LookupScreen, PinButton, SearchField, useJump, type Jump } from "@/library/kit";
 import { pinnedNotes, recentNotes } from "@/library/pins";
 import { SummaryQuickNotes } from "@/library/quick-module";
@@ -385,7 +385,7 @@ export function NoteScreen() {
             onChange={(v) => updateSettings({ readAs: v })}
           />
         ) : null}
-        <Loads q={q} what="this note" skeleton={<RowsSkeleton rows={6} />} missing={<QuietEmpty title="This note is not here" body="It may have moved. Search the notes for it." action={{ label: "See all notes", onPress: () => router.replace("/notes") }} testID="note-missing" />}>
+        <Loads q={q} what="this note" skeleton={<SkeletonReading />} missing={<QuietEmpty title="This note is not here" body="It may have moved. Search the notes for it." action={{ label: "See all notes", onPress: () => router.replace("/notes") }} testID="note-missing" />}>
           {(note) => (
             <ReadingSize>
               <View style={{ gap: space[6] }}>

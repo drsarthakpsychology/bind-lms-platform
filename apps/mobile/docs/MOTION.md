@@ -179,6 +179,8 @@ rows skip the slide). `<RowList still>` turns it off.
    </SkeletonGroup>
    ```
    `RowsSkeleton` is only for screens that really are a plain list.
+   Reading pages (a note, a message, a reference entry) use
+   `<SkeletonReading />`: a title, then paragraphs of `SkeletonLines`.
 3. **Over 1s**: the brand wait, `Wait` from `@/motion`: the pixel arrows
    running left to right while the whole mark breathes (`dur.breath`), with
    one plain line naming what is happening. `size="inline"` (a row, under a
@@ -196,6 +198,10 @@ rows skip the slide). `<RowList still>` turns it off.
    lecture "Getting your lecture ready"; marking "Marking your paper", the
    report "Reading your paragraph"; upload "Sending, 42%" with a real bar.
    `PixelLoader` and `useSlow` still import from `@/moments/parts`.
+   The lecture player: the stage wait while the stream is asked for; Play
+   shows the mark on the button until the picture moves; a stall over 600ms
+   with the controls hidden shows the mark alone; a lecture stopped by the
+   network carries on by itself when the phone is back online.
 
 **Stale then fresh.** Saved data shows at once and still; the refresh is
 silent: no spinner, no skeleton, no reveal on fresh data; changed numbers

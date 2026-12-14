@@ -4,7 +4,7 @@ import { BookOpen, Dumbbell } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Label, QuietEmpty, RowsSkeleton, T } from "@/ds";
+import { Label, QuietEmpty, SkeletonReading, T } from "@/ds";
 import { ReadingSize } from "@/lib/reading";
 import { openTarget } from "@/nav/targets";
 import { layout, space, useTheme } from "@/theme";
@@ -119,7 +119,7 @@ export function QuickNoteScreen({ id: given }: { id?: string } = {}) {
       pin={v ? <PinButton list={pinnedQuick} id={v.id} name={v.title} /> : undefined}
     >
       <Stack.Screen options={{ title: "" }} />
-      <Loads q={q} what="this note" skeleton={<RowsSkeleton rows={6} />} missing={<QuietEmpty testID="quick-note-missing" title="This note is not here" body="It may have moved. Search Quick Notes for it." action={{ label: "Open Quick Notes", onPress: () => router.replace("/notes") }} />}>
+      <Loads q={q} what="this note" skeleton={<SkeletonReading />} missing={<QuietEmpty testID="quick-note-missing" title="This note is not here" body="It may have moved. Search Quick Notes for it." action={{ label: "Open Quick Notes", onPress: () => router.replace("/notes") }} />}>
         {(note) => (
           <ReadingSize>
             <View style={{ gap: space[6] }}>

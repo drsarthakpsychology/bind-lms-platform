@@ -6,7 +6,7 @@ import { View } from "react-native";
 import type { RefEntry, RefIndexItem, RefKind } from "@/api/adapt-learn";
 import { useTerm, useTerms } from "@/api/learn";
 import { go, pushOnce } from "@/api/prefetch";
-import { Button, Chips, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, screenList, Sheet, Skeleton, Stone, T } from "@/ds";
+import { Button, Chips, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, screenList, Sheet, Skeleton, SkeletonReading, Stone, T } from "@/ds";
 import { Block, Bullets, FactStrip, LinkCard, Loads, LookupScreen, QuietError, PairTable, PinButton, SearchField, type Fact } from "@/library/kit";
 import { pinnedRefs, recentRefs } from "@/library/pins";
 import { ReadingSize } from "@/lib/reading";
@@ -393,7 +393,7 @@ export function ReferenceEntryScreen() {
   return (
     <LookupScreen testID="reference-entry" tag={e ? KIND_WORD[e.kind] : undefined} title={e?.label} sub={sub || undefined} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} pin={e ? <PinButton list={pinnedRefs} id={id} name={e.label} /> : undefined}>
       <Stack.Screen options={{ title: "" }} />
-      <Loads q={q} what="this entry" skeleton={<RowsSkeleton rows={5} />} missing={<QuietEmpty title="Not in the Quick reference" body="Search for it by another name." action={{ label: "Search", onPress: () => router.replace(`/reference?q=${encodeURIComponent(id.replace(/-/g, " "))}`) }} testID="reference-missing" />}>
+      <Loads q={q} what="this entry" skeleton={<SkeletonReading />} missing={<QuietEmpty title="Not in the Quick reference" body="Search for it by another name." action={{ label: "Search", onPress: () => router.replace(`/reference?q=${encodeURIComponent(id.replace(/-/g, " "))}`) }} testID="reference-missing" />}>
         {(entry) =>
           entry ? (
             <ReadingSize>
