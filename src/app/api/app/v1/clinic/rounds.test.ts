@@ -496,7 +496,7 @@ describe("OPD rounds: after publish", () => {
     expect(ok.status).toBe(200);
     const eve = tables().clinic_teams!.find((t) => t.batch === "evening")!;
     expect(tables().clinic_team_members!.find((m) => m.user_id === sid(1))!.team_id).toBe(eve.id);
-    expect(tables().clinic_opd_assignments!.filter((a) => a.user_id === sid(1) && a.date >= "2026-12-15").every((a) => a.batch === "evening")).toBe(true);
+    expect(tables().clinic_opd_assignments!.filter((a) => a.user_id === sid(1) && String(a.date) >= "2026-12-15").every((a) => a.batch === "evening")).toBe(true);
   });
 
   it("live changes: take a student out, add them back to the smallest team", async () => {
