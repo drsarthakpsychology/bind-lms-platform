@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MemeArt } from "@/components/reactions/graphics";
 import { PageFrame, BackLink, EmptyLine, quietButton } from "@/components/ds";
 import { cn } from "@/lib/utils";
+import { FormPendingButton } from "@/components/ds/save";
 
 export type NoteRow = {
   key: string;
@@ -35,9 +36,9 @@ export function NotificationsV2({ rows, unread, markAll }: { rows: NoteRow[]; un
       actions={
         unread > 0 ? (
           <form action={markAll}>
-            <button type="submit" className={quietButton}>
+            <FormPendingButton className={quietButton} pendingLabel="Marking all read">
               Mark all read
-            </button>
+            </FormPendingButton>
           </form>
         ) : undefined
       }

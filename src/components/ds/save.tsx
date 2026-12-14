@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useFormStatus } from "react-dom";
 
 import { cn } from "@/lib/utils";
 import { SuccessMark } from "./motion";
@@ -177,6 +178,34 @@ export function SaveButton({
       <span role="status" className="sr-only">
         {saved ? "Saved" : ""}
       </span>
+    </button>
+  );
+}
+
+/**
+ * The submit button of a server-action form (Mark all read, Log out): on the
+ * tap it turns busy and stops a second send, keeps its label and width, and
+ * shows the quiet ring only if the wait runs past 400ms. Pass the look as
+ * className (quietButton, a Button's classes).
+ */
+export function FormPendingButton({ children, className, pendingLabel, ...rest }: Omit<React.ComponentProps<"button">, "type"> & { pendingLabel?: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      {...rest}
+      type="submit"
+      disabled={pending || rest.disabled}
+      aria-busy={pending || undefined}
+      data-form-pending={pending ? "" : undefined}
+      className={cn("relative", className)}
+    >
+      <span className="inline-flex min-w-0 items-center gap-2">{children}</span>
+      {pending ? <PendingRing className="absolute top-1/2 right-1.5 -translate-y-1/2" /> : null}
+      {pending && pendingLabel ? (
+        <span role="status" className="sr-only">
+          {pendingLabel}
+        </span>
+      ) : null}
     </button>
   );
 }
