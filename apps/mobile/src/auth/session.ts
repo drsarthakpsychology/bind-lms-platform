@@ -163,13 +163,14 @@ export function createSession(deps: SessionDeps) {
 
     /** Read the keystore and decide the first screen. */
     async boot(): Promise<void> {
-      let id = await deps.secure.get(K.device).catch(() => null);
+      // The keystore reads run side by side, not one after another: the splash lifts sooner.
+      const [storedId, raw] = await Promise.all([deps.secure.get(K.device).catch(() => null), deps.secure.get(K.tokens).catch(() => null)]);
+      let id = storedId;
       if (!id || !/^[A-Za-z0-9._-]{16,80}$/.test(id)) {
         id = deps.randomId();
         await deps.secure.set(K.device, id).catch(() => undefined);
       }
       deviceId = id;
-      const raw = await deps.secure.get(K.tokens).catch(() => null);
       if (!raw) {
         store.set({ phase: "visitor" });
         return;
@@ -184,8 +185,13 @@ export function createSession(deps: SessionDeps) {
         store.set({ phase: "visitor" });
         return;
       }
+      const [kept, cached, hasPin, tries] = await Promise.all([
+        deps.secure.get(K.adminReturn).catch(() => null),
+        deps.prefs.get(K.me).catch(() => null),
+        pin.has(),
+        pin.triesLeft(),
+      ]);
       try {
-        const kept = await deps.secure.get(K.adminReturn);
         const parsed = kept ? (JSON.parse(kept) as AdminReturn) : null;
         adminReturn = parsed?.tokens?.refreshToken ? parsed : null;
       } catch {
@@ -193,13 +199,11 @@ export function createSession(deps: SessionDeps) {
       }
       let me: Me | null = null;
       try {
-        const cached = await deps.prefs.get(K.me);
         me = cached ? meView(JSON.parse(cached)) : null;
       } catch {
         me = null;
       }
-      const hasPin = await pin.has();
-      store.set({ phase: hasPin ? "locked" : "setPin", me, triesLeft: hasPin ? await pin.triesLeft() : deps.pinMaxTries });
+      store.set({ phase: hasPin ? "locked" : "setPin", me, triesLeft: hasPin ? tries : deps.pinMaxTries });
     },
 
     /** Email and password, once. Then the PIN takes over. Throws ApiFailure with the server's message. */
