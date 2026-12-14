@@ -5,16 +5,17 @@ import { useVideoPlayer, VideoView } from "expo-video";
 import { Maximize, Minimize, RotateCcw, RotateCw } from "lucide-react-native";
 import * as React from "react";
 import { AppState, Platform, Pressable, View, type LayoutChangeEvent } from "react-native";
-import Animated, { useReducedMotion } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { isCaptured, onCaptureChange } from "../../modules/capture-guard/src";
 import type { StreamAccess } from "@/api/contract";
 import { ApiFailure, reasonOf } from "@/api/errors";
 import { streamView } from "@/api/adapt-core";
+import { netStore } from "@/api/online";
 import { api, session } from "@/auth";
-import { Button, Skeleton, T } from "@/ds";
-import { presets } from "@/motion";
+import { Button, T } from "@/ds";
+import { Press, Wait, dur, presets, usePressScale } from "@/motion";
 import { ThemeProvider, fixed, fonts, layout, space } from "@/theme";
 import { LectureIntro, type IntroInfo } from "./intro";
 import { PlayPause } from "./playmorph";
@@ -38,7 +39,7 @@ import { Watermark } from "./watermark";
  * screen can be built and tested.
  */
 
-export type Playback = { playing: boolean; time: number; duration: number; ready: boolean; failed: string | null; play: () => void; pause: () => void; seek: (t: number) => void; /** Playback speed, 1 is normal. */ rate: number; setRate: (r: number) => void };
+export type Playback = { playing: boolean; time: number; duration: number; ready: boolean; /** The picture is loading or has stalled for more data (weak network). */ waiting?: boolean; failed: string | null; play: () => void; pause: () => void; seek: (t: number) => void; /** Playback speed, 1 is normal. */ rate: number; setRate: (r: number) => void };
 
 /** The speeds the speed button steps through. */
 export const SPEEDS = [1, 1.25, 1.5, 2] as const;
@@ -75,10 +76,10 @@ function RealSurface({ access, children }: { access: StreamAccess; children: (p:
     const from = resumeFrom(access.resumeSeconds, access.durationSeconds);
     if (from) p.currentTime = from;
   });
-  const [state, setState] = React.useState({ playing: false, time: resumeFrom(access.resumeSeconds, access.durationSeconds), duration: access.durationSeconds ?? 0, ready: false, failed: null as string | null, rate: 1 });
+  const [state, setState] = React.useState({ playing: false, time: resumeFrom(access.resumeSeconds, access.durationSeconds), duration: access.durationSeconds ?? 0, ready: false, waiting: true, failed: null as string | null, rate: 1 });
   useEventListener(player, "timeUpdate", (e) => setState((s) => ({ ...s, time: e.currentTime, duration: player.duration || s.duration })));
   useEventListener(player, "playingChange", (e) => setState((s) => ({ ...s, playing: e.isPlaying })));
-  useEventListener(player, "statusChange", (e) => setState((s) => ({ ...s, ready: e.status === "readyToPlay" || s.ready, failed: e.status === "error" ? (e.error?.message ?? "The lecture could not play.") : null })));
+  useEventListener(player, "statusChange", (e) => setState((s) => ({ ...s, ready: e.status === "readyToPlay" || s.ready, waiting: e.status === "loading", failed: e.status === "error" ? (e.error?.message ?? "The lecture could not play.") : null })));
   const pb: Playback = {
     ...state,
     play: () => player.play(),
@@ -119,25 +120,45 @@ function MockSurface({ access, children }: { access: StreamAccess; children: (p:
 
 /* ------------------------------------------------------------- controls */
 
+/**
+ * The position line. The finger's place lives in a shared value, so the line
+ * and the knob follow a drag on the UI thread without re-rendering anything;
+ * the seek happens once, on release.
+ */
 function Scrubber({ time, duration, onSeek }: { time: number; duration: number; onSeek: (t: number) => void }) {
-  const [w, setW] = React.useState(1);
-  const [drag, setDrag] = React.useState<number | null>(null);
-  const pct = duration ? Math.min(1, (drag ?? time) / duration) : 0;
-  const at = (x: number) => Math.max(0, Math.min(1, x / w)) * duration;
+  const w = useSharedValue(1);
+  const frac = useSharedValue(duration ? Math.min(1, time / duration) : 0);
+  const dragging = React.useRef(false);
+  const width = React.useRef(1);
+  const at = (x: number) => Math.max(0, Math.min(1, x / width.current));
+  React.useEffect(() => {
+    if (!dragging.current) frac.set(duration ? Math.min(1, Math.max(0, time / duration)) : 0);
+  }, [time, duration, frac]);
+  const fill = useAnimatedStyle(() => ({ width: frac.value * w.value }));
+  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: frac.value * w.value - 8 }] }));
   // Touch and drag along the line (the system responder: works the same on every platform).
   return (
       <View
-        onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width || 1)}
+        onLayout={(e: LayoutChangeEvent) => {
+          width.current = e.nativeEvent.layout.width || 1;
+          w.set(width.current);
+        }}
         onStartShouldSetResponder={() => true}
         onMoveShouldSetResponder={() => true}
         onResponderTerminationRequest={() => false}
-        onResponderGrant={(e) => setDrag(at(e.nativeEvent.locationX))}
-        onResponderMove={(e) => setDrag(at(e.nativeEvent.locationX))}
-        onResponderRelease={(e) => {
-          onSeek(at(e.nativeEvent.locationX));
-          setDrag(null);
+        onResponderGrant={(e) => {
+          dragging.current = true;
+          frac.set(at(e.nativeEvent.locationX));
         }}
-        onResponderTerminate={() => setDrag(null)}
+        onResponderMove={(e) => frac.set(at(e.nativeEvent.locationX))}
+        onResponderRelease={(e) => {
+          dragging.current = false;
+          onSeek(at(e.nativeEvent.locationX) * duration);
+        }}
+        onResponderTerminate={() => {
+          dragging.current = false;
+          frac.set(duration ? Math.min(1, time / duration) : 0);
+        }}
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel="Position in the lecture"
@@ -145,26 +166,52 @@ function Scrubber({ time, duration, onSeek }: { time: number; duration: number; 
         accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
         onAccessibilityAction={(e) => onSeek(time + (e.nativeEvent.actionName === "increment" ? 30 : -30))}
         style={{ height: layout.target, justifyContent: "center", flex: 1 }}
+        testID="player-scrubber"
       >
         <View pointerEvents="none" style={{ height: 4, borderRadius: 2, backgroundColor: fixed.videoTrack, overflow: "visible" }}>
-          <View style={{ width: `${pct * 100}%`, height: 4, borderRadius: 2, backgroundColor: fixed.lime }} />
-          <View style={{ position: "absolute", left: `${pct * 100}%`, top: -6, width: 16, height: 16, marginLeft: -8, borderRadius: 8, backgroundColor: fixed.white }} />
+          <Animated.View style={[{ position: "absolute", left: 0, top: 0, height: 4, borderRadius: 2, backgroundColor: fixed.lime }, fill]} />
+          <Animated.View style={[{ position: "absolute", left: 0, top: -6, width: 16, height: 16, borderRadius: 8, backgroundColor: fixed.white }, knob]} />
         </View>
       </View>
   );
 }
 
-function RoundButton({ label, onPress, children, size = 48 }: { label: string; onPress: () => void; children: React.ReactNode; size?: number }) {
+/** A round button on the picture: sinks on press-in (UI thread), lighter while held. */
+function RoundButton({ label, onPress, children, size = 48, testID }: { label: string; onPress: () => void; children: React.ReactNode; size?: number; testID?: string }) {
+  const { style, handlers } = usePressScale(0.92);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} style={({ pressed }) => ({ width: size, height: size, borderRadius: size / 2, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? fixed.videoButtonPressed : fixed.videoButton })}>
-      {children}
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} {...handlers} hitSlop={6} testID={testID}>
+      {({ pressed }) => (
+        <Animated.View style={[{ width: size, height: size, borderRadius: size / 2, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? fixed.videoButtonPressed : fixed.videoButton }, style]}>{children}</Animated.View>
+      )}
     </Pressable>
   );
 }
 
-function Controls({ pb, full, onFull, onFirstPlay, sides }: { pb: Playback; full: boolean; onFull?: () => void; onFirstPlay: () => void; sides: { left: number; right: number; bottom: number } }) {
+/** True when `on` has stayed true for `ms` (a stall long enough to show the mark). */
+function useHeld(on: boolean, ms: number): boolean {
+  const [held, setHeld] = React.useState(false);
+  if (!on && held) setHeld(false);
+  React.useEffect(() => {
+    if (!on) return;
+    const id = setTimeout(() => setHeld(true), ms);
+    return () => clearTimeout(id);
+  }, [on, ms]);
+  return on && held;
+}
+
+/** A buffering stall shows the mark only after this long (MOTION.md: the mark alone, after 600 ms). */
+export const STALL_MS = 600;
+
+export function Controls({ pb, full, onFull, onFirstPlay, sides }: { pb: Playback; full: boolean; onFull?: () => void; onFirstPlay: () => void; sides: { left: number; right: number; bottom: number } }) {
   const reduce = useReducedMotion();
   const [shown, setShown] = React.useState(true);
+  // Play was asked for: until the picture moves, the Play button shows the wait mark instead of looking idle.
+  const [wants, setWants] = React.useState(false);
+  if (wants && pb.playing && !pb.waiting) setWants(false);
+  // Controls are hidden only while playing, so a wait with them hidden is a stall mid-lecture.
+  const stalled = useHeld(!!pb.waiting && pb.ready, STALL_MS);
+  const loadingPlay = !!pb.waiting && (pb.playing || wants);
   // Controls fade away 3 s after the lecture starts playing; a tap brings them back.
   React.useEffect(() => {
     if (!pb.playing || !shown) return;
@@ -172,8 +219,11 @@ function Controls({ pb, full, onFull, onFirstPlay, sides }: { pb: Playback; full
     return () => clearTimeout(id);
   }, [pb.playing, shown]);
   const toggle = () => {
-    if (pb.playing) pb.pause();
-    else {
+    if (pb.playing || wants) {
+      setWants(false);
+      pb.pause();
+    } else {
+      setWants(true);
       onFirstPlay();
       if (atEnd(pb.time, pb.duration)) pb.seek(0);
       pb.play();
@@ -188,8 +238,8 @@ function Controls({ pb, full, onFull, onFirstPlay, sides }: { pb: Playback; full
             <RoundButton label="Back 10 seconds" onPress={() => pb.seek(pb.time - 10)}>
               <RotateCcw size={22} color={fixed.onVideo} />
             </RoundButton>
-            <RoundButton label={pb.playing ? "Pause" : "Play"} onPress={toggle} size={64}>
-              <PlayPause playing={pb.playing} color={fixed.onVideo} />
+            <RoundButton label={pb.playing || wants ? "Pause" : "Play"} onPress={toggle} size={64} testID="player-play">
+              {loadingPlay ? <Wait after={dur.press} late={false} color={fixed.lime} testID="player-buffering-button" /> : <PlayPause playing={pb.playing} color={fixed.onVideo} />}
             </RoundButton>
             <RoundButton label="Forward 10 seconds" onPress={() => pb.seek(pb.time + 10)}>
               <RotateCw size={22} color={fixed.onVideo} />
@@ -203,36 +253,42 @@ function Controls({ pb, full, onFull, onFirstPlay, sides }: { pb: Playback; full
             <T v="caption" num style={{ color: fixed.onVideo, fontFamily: fonts.semibold }} maxFontSizeMultiplier={1.2}>
               {clock(pb.duration)}
             </T>
-            <Pressable
+            <Press
+              scale={0.92}
               accessibilityRole="button"
               accessibilityLabel={`Speed ${speedLabel(pb.rate)}. Change speed`}
               onPress={() => {
                 pb.setRate(nextSpeed(pb.rate));
               }}
               hitSlop={6}
-              style={{ minWidth: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}
+              innerStyle={{ minWidth: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}
               testID="player-speed"
             >
               <T v="caption" num style={{ color: "#ffffff", fontFamily: fonts.bold }} maxFontSizeMultiplier={1.2}>
                 {speedLabel(pb.rate)}
               </T>
-            </Pressable>
+            </Press>
             {onFull ? (
-              <Pressable
+              <Press
+                scale={0.92}
                 accessibilityRole="button"
                 accessibilityLabel={full ? "Leave full screen" : "Full screen"}
                 onPress={() => {
                   onFull();
                 }}
                 hitSlop={6}
-                style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}
+                innerStyle={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}
                 testID="player-full"
               >
                 {full ? <Minimize size={22} color={fixed.onVideo} /> : <Maximize size={22} color={fixed.onVideo} />}
-              </Pressable>
+              </Press>
             ) : null}
           </View>
         </Animated.View>
+      ) : stalled ? (
+        <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
+          <Wait size="stage" late={false} field testID="player-buffering" />
+        </View>
       ) : null}
     </Pressable>
   );
@@ -324,6 +380,12 @@ export function ProtectedPlayer({ lessonId, onTime, compromised, intro, full = f
   }, []);
 
   /** Playback stopped: if the address ran out, get a new one and carry on from the same place. */
+  // The stream could not be asked for (often the network): ask again once the phone is back online.
+  useBackOnline(phase.kind === "error", () => {
+    setPhase({ kind: "loading" });
+    setAttempt((a) => a + 1);
+  });
+
   const renewIfExpired = (access: StreamAccess, time: number) => {
     if (!shouldRenew(access, renewed.current)) return;
     renewed.current += 1;
@@ -341,8 +403,8 @@ export function ProtectedPlayer({ lessonId, onTime, compromised, intro, full = f
   let body: React.ReactNode;
   if (phase.kind === "loading") {
     body = (
-      <View testID="player-loading" accessibilityLabel="Loading the lecture" style={{ flex: 1, justifyContent: "flex-end", padding: space[4], gap: space[2] }}>
-        <Skeleton h={4} r={2} style={{ backgroundColor: "rgba(255,255,255,0.18)" }} />
+      <View testID="player-loading" style={{ flex: 1 }}>
+        <Wait size="stage" label="Getting your lecture ready" field testID="player-wait" />
       </View>
     );
   } else if (phase.kind === "refused" || phase.kind === "error") {
@@ -371,6 +433,13 @@ export function ProtectedPlayer({ lessonId, onTime, compromised, intro, full = f
               {pb.failed ? (
                 <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center", padding: space[5], gap: space[3] }}>
                   <Renew onFail={() => renewIfExpired(phase.access, pb.time)} />
+                  <BackOnline
+                    onBack={() => {
+                      carryOn.current = pb.time;
+                      setPhase({ kind: "loading" });
+                      setAttempt((a) => a + 1);
+                    }}
+                  />
                   <T center style={{ color: fixed.onVideo }}>
                     {`The lecture stopped. ${reasonOf(pb.failed)}`}
                   </T>
@@ -432,6 +501,31 @@ function Renew({ onFail }: { onFail: () => void }) {
     // Once, when the failure shows.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  return null;
+}
+
+/**
+ * Calls `fn` when the phone comes back online while `on` is true, so a lecture
+ * that stopped for the network carries on by itself from the same second.
+ */
+export function useBackOnline(on: boolean, fn: () => void): void {
+  const latest = React.useRef(fn);
+  React.useEffect(() => {
+    latest.current = fn;
+  });
+  React.useEffect(() => {
+    if (!on) return;
+    let was = netStore.get().offline;
+    return netStore.subscribe(() => {
+      const now = netStore.get().offline;
+      if (was && !now) latest.current();
+      was = now;
+    });
+  }, [on]);
+}
+
+function BackOnline({ onBack }: { onBack: () => void }) {
+  useBackOnline(true, onBack);
   return null;
 }
 
