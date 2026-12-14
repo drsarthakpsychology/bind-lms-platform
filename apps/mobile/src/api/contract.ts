@@ -526,7 +526,21 @@ export type Material = {
   filePath: string | null;
 };
 
+/** Kept for older servers: "redo" and "rejected" hand-ins read as "returned" here; see `TaskState`. */
 export type SubmissionStatus = "pending_review" | "returned" | "approved";
+
+// Lecture tasks (round 12). Every field below is optional: older servers send none.
+/** What the admin chose for the lecture. An unknown value is dropped by the reader (today's screen is shown). */
+export type TaskKind = "linkedin" | "link" | "text" | "file" | "quiz" | "custom";
+/** What the student may send. */
+export type TaskPart = "text" | "link" | "file";
+export type ResubmitRule = "until_accepted" | "once" | "never";
+/** not_done, sent (waiting for a person, never "verified"), redo, accepted, rejected (final), returned (the old graded state). */
+export type TaskState = "not_done" | "sent" | "redo" | "accepted" | "rejected" | "returned";
+/** A quiz question as the student sees it before sending (no answer key). */
+export type TaskQuizQuestion = { id: string; q: string; options: string[] };
+/** After the last attempt only: the right answer and its explanation. */
+export type TaskQuizReview = { id: string; picked: number | null; answer: number; correct: boolean; why: string | null };
 
 export type SubmissionFile = {
   id: string;
@@ -554,6 +568,18 @@ export type Submission = {
   feedback: string | null;
   /** False once graded: the student can no longer change it. */
   editable: boolean;
+  /** The real state ("redo" and "rejected" read as status "returned"). */
+  state?: Exclude<TaskState, "not_done">;
+  /** The checked post link, for link tasks (also in `text`). */
+  linkUrl?: string | null;
+  /** The LinkedIn name inside the link, when it carries one. */
+  linkHandle?: string | null;
+  redoCount?: number;
+  /** Times a sent hand-in was changed by the student. */
+  resends?: number;
+  reviewedAt?: string | null;
+  /** Quiz result. `review` holds the right answers only once no attempt is left. */
+  quiz?: { right: number; total: number; picks: (number | null)[]; review: TaskQuizReview[] | null } | null;
 };
 
 export type Assignment = {
@@ -572,6 +598,27 @@ export type Assignment = {
   /** Format groups the admin allows ("pdf", "docx", "image"...). Empty means the default set. */
   acceptedFormats: string[];
   submission: Submission | null;
+  // Round 12; all optional. `submissionType` stays "text" for link kinds so older builds show a text box.
+  kind?: TaskKind;
+  /** What the student may send (empty for a quiz). */
+  allows?: TaskPart[];
+  required?: boolean;
+  objectives?: string | null;
+  /** Suggested topics or reflection questions. */
+  prompts?: string[];
+  guidelines?: string | null;
+  minWords?: number | null;
+  maxWords?: number | null;
+  rubric?: string | null;
+  /** Null: no marks. Marks come back in `submission.score`. */
+  maxMarks?: number | null;
+  resubmit?: ResubmitRule;
+  /** Quiz questions without the key. */
+  quiz?: TaskQuizQuestion[] | null;
+  /** Past the due time and late work is not taken. */
+  closed?: boolean;
+  /** The student may send (or change) work now (when the page was read). */
+  canSend?: boolean;
 };
 
 /** GET /lectures/:lessonId */
@@ -667,10 +714,21 @@ export type AssignmentRow = {
   dueAt: string | null;
   status: "not_started" | "submitted" | "graded";
   score: number | null;
+  // Round 12; optional. A "redo" hand-in has status "not_started" above.
+  kind?: TaskKind;
+  state?: TaskState;
+  required?: boolean;
+  maxMarks?: number | null;
+  isLate?: boolean;
 };
 
-/** POST /assignments/:id/text */
+/** POST /assignments/:id/text (for a link task the text is the link: older builds) */
 export type SubmitTextBody = { text: string };
+/** POST /assignments/:id/link (round 12) */
+export type SubmitLinkBody = { link: string };
+/** POST /assignments/:id/quiz (round 12): one pick per question, in order (option index, or null for blank). */
+export type SubmitQuizBody = { answers: (number | null)[] };
+export type SubmitQuizResult = { submission: Submission; result: { right: number; total: number; marks: number | null } };
 /** POST /assignments/:id/uploads: ask for a place to upload one file. */
 export type PrepareUploadBody = { fileName: string };
 export type PrepareUploadResult = {

@@ -14,7 +14,7 @@ import { openTarget } from "@/nav/targets";
 import { hasStudy, STUDY_MODULES } from "@/nav/study";
 import { TabTop } from "@/nav/top";
 import { layout, space, useTheme } from "@/theme";
-import { dueWord } from "./assignments";
+import { dueWord, openCount } from "./assignments";
 import { nextLine } from "./lectures";
 import { Group, Pill, StateMark, Tile, TilesSkeleton } from "./parts";
 
@@ -111,7 +111,8 @@ export function LearnHub() {
   const courses = useCourses();
   const study = useStudyHome(studyOn);
   const assignments = useAssignments();
-  const toHandIn = (assignments.data?.items ?? []).filter((a) => a.status === "not_started").length;
+  // To do plus "Do it again" (an older server already lists redo as not started).
+  const toHandIn = openCount(assignments.data?.items ?? []);
   const list = courses.data?.courses ?? [];
   const course = list.find((x) => x.next) ?? list[0];
   const lead = course ? `${course.completedCount} of ${course.totalLessons} lectures watched` : undefined;

@@ -6,6 +6,10 @@
 import type {
   Access,
   Assignment,
+  Submission,
+  TaskKind,
+  TaskQuizQuestion,
+  TaskState,
   Achievements,
   AppConfig,
   Block,
@@ -200,7 +204,121 @@ export function lectureDetail(id: string): LectureDetail | null {
 export function assignmentFor(lessonId: string): Assignment | null {
   if (lessonId === CURRENT) return { id: "a1", lessonId, courseId: "course-1", title: "Write up a first interview", instructions: "Interview a friend or family member about their week, using the questions from the lecture. Write up what you asked, what you heard, and what you would ask next. Hand in a PDF or a Word file.", submissionType: "file", dueAt: "2026-11-22T18:29:00.000Z", allowLate: true, maxFiles: 3, maxFileMb: 20, acceptedFormats: ["pdf", "docx"], submission: null };
   if (lessonId === "l6") return { id: "a2", lessonId, courseId: "course-1", title: "Say it aloud: a safety question", instructions: "Record yourself asking a patient about thoughts of self-harm, in your own words, as you would in a first interview. Two minutes at most.", submissionType: "audio", dueAt: null, allowLate: true, maxFiles: 1, maxFileMb: 20, acceptedFormats: ["audio"], submission: null };
-  return null;
+  return taskFor(lessonId);
+}
+
+/* ------------------------------------------------- lecture tasks (round 12) */
+/*
+ * One lecture per kind and state, so every "Your task" screen can be opened
+ * in mock mode: l1 LinkedIn accepted with marks, l2 external link sent late,
+ * l3 writing asked to do again, l4 quiz not done, l7 LinkedIn not done (with
+ * every extra), l8 custom past its due time. `taskFixture` builds any other
+ * kind and state for tests.
+ */
+
+const DAY = 86_400_000;
+const POST = "https://www.linkedin.com/posts/ananya-iyer_psychology-learning-activity-7273727372737273727-AbCd";
+
+export function taskSubmission(state: Exclude<TaskState, "not_done">, patch: Partial<Submission> = {}): Submission {
+  return {
+    id: `s-${state}`,
+    status: state === "accepted" ? "approved" : state === "sent" ? "pending_review" : "returned",
+    submittedAt: new Date(Date.now() - DAY).toISOString(),
+    isLate: false,
+    text: null,
+    note: null,
+    hasAudio: false,
+    files: [],
+    score: null,
+    feedback: null,
+    editable: state === "sent" || state === "redo",
+    state,
+    linkUrl: null,
+    linkHandle: null,
+    redoCount: state === "redo" ? 1 : 0,
+    resends: 0,
+    reviewedAt: state === "sent" ? null : new Date(Date.now() - DAY / 2).toISOString(),
+    quiz: null,
+    ...patch,
+  };
+}
+
+/** The quiz as students get it (no key). Its key lives in the mock server only. */
+export const MOCK_QUIZ: TaskQuizQuestion[] = [
+  { id: "q1", q: "Which of these is a core sign of depression?", options: ["Loss of interest or pleasure", "Racing thoughts", "Fear of open spaces"] },
+  { id: "q2", q: "What should you ask about in every first interview with low mood?", options: ["Favourite films", "Thoughts of self-harm", "Their star sign"] },
+  { id: "q3", q: "Sleep and appetite changes are", options: ["never relevant", "worth asking about", "only for children"] },
+];
+
+export function taskFixture(kind: TaskKind, state: TaskState, patch: Partial<Assignment> = {}): Assignment {
+  const link = kind === "linkedin" || kind === "link";
+  const base: Assignment = {
+    id: `t-${kind}-${state}`,
+    lessonId: "l7",
+    courseId: "course-1",
+    title: kind === "linkedin" ? "Post what you learned on LinkedIn" : kind === "quiz" ? "Check your understanding" : kind === "text" ? "Write a short reflection" : kind === "link" ? "Share a public post" : kind === "file" ? "Hand in your notes" : "Your own project",
+    instructions: kind === "linkedin" ? "Write a LinkedIn post about what you learned from this lecture. Make the post public, then paste its link here." : kind === "quiz" ? "Answer each question, then send your answers." : "Write what you learned from this lecture and how you would use it.",
+    submissionType: kind === "file" ? "file" : kind === "quiz" ? "quiz" : "text",
+    dueAt: new Date(Date.now() + 3 * DAY).toISOString(),
+    allowLate: true,
+    maxFiles: 3,
+    maxFileMb: 20,
+    acceptedFormats: ["pdf", "docx"],
+    submission: null,
+    kind,
+    allows: kind === "quiz" ? [] : kind === "custom" ? ["text", "link", "file"] : link ? ["link"] : [kind as "text" | "file"],
+    required: true,
+    objectives: null,
+    prompts: [],
+    guidelines: null,
+    minWords: null,
+    maxWords: null,
+    rubric: null,
+    maxMarks: null,
+    resubmit: kind === "quiz" ? "once" : "until_accepted",
+    quiz: kind === "quiz" ? MOCK_QUIZ : null,
+    closed: false,
+    canSend: true,
+  };
+  const sub =
+    state === "not_done"
+      ? null
+      : taskSubmission(state, {
+          ...(link ? { text: POST, linkUrl: POST, linkHandle: "ananya-iyer" } : kind === "text" || kind === "custom" ? { text: "I learned to ask about sleep and appetite every time, and to ask about safety plainly." } : {}),
+          ...(state === "accepted" ? { score: 8, feedback: "Clear and personal. Good use of the case from the lecture." } : {}),
+          ...(state === "redo" ? { feedback: "Add one example from your own week." } : {}),
+          ...(state === "rejected" ? { feedback: "This post is not about this lecture." } : {}),
+        });
+  return { ...base, submission: sub, ...(state === "accepted" ? { maxMarks: 10 } : {}), ...patch };
+}
+
+export function taskFor(lessonId: string): Assignment | null {
+  const at = (id: string, a: Assignment): Assignment => ({ ...a, id, lessonId });
+  switch (lessonId) {
+    case "l1":
+      return at("t1", taskFixture("linkedin", "accepted", { rubric: "Personal, about this lecture, and public.", maxMarks: 10 }));
+    case "l2":
+      return at("t2", taskFixture("link", "sent", { dueAt: new Date(Date.now() - 2 * DAY).toISOString(), submission: taskSubmission("sent", { isLate: true, text: "https://medium.com/@ananya/building-rapport-1234", linkUrl: "https://medium.com/@ananya/building-rapport-1234" }) }));
+    case "l3":
+      return at("t3", taskFixture("text", "redo", { minWords: 40, maxWords: 300, prompts: ["One sign you would look for first", "One question you would ask, word for word"] }));
+    case "l4":
+      return at("t4", taskFixture("quiz", "not_done", { maxMarks: 6 }));
+    case "l7":
+      return at(
+        "t7",
+        taskFixture("linkedin", "not_done", {
+          objectives: "Put what you learned into your own words, in public, as a future psychologist would.",
+          prompts: ["The one idea from this lecture you will remember", "A myth about anxiety the lecture cleared up", "How you would explain it to a friend"],
+          guidelines: "Keep it respectful. Do not share anything about a real patient. Tag VIBHA School of Psychology if you like.",
+          rubric: "Marks for being clear, personal, and true to the lecture.",
+          maxMarks: 10,
+        }),
+      );
+    case "l8":
+      return at("t8", taskFixture("custom", "not_done", { dueAt: new Date(Date.now() - DAY).toISOString(), allowLate: false, closed: true, canSend: false }));
+    default:
+      return null;
+  }
 }
 
 /* ------------------------------------------------------------------ home */

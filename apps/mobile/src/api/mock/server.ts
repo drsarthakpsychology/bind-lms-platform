@@ -27,6 +27,8 @@ import * as fx from "./fixtures";
 import { learnRoute, noteMarkedRead, resetLearnMock } from "./learn-fixtures";
 import { mapWallRoute, resetMapWallMock } from "./map-wall-fixtures";
 import { publicHome } from "./public-home";
+import { checkPostLink } from "@/lecture/post-link";
+import { wordProblem } from "@/lecture/words";
 
 /*
  * Practise and Library (POST /play/..., GET /library/...) live in
@@ -58,11 +60,13 @@ type State = {
   replaced: boolean;
   /** Test mode, switched on from the admin side (PUT /test-mode). */
   testMode: boolean;
+  /** Lecture task hand-ins sent in this session, by assignment id (null: taken back). */
+  tasks: Record<string, C.Submission | null>;
   log: { method: string; path: string; body?: unknown; /** ms since page start (speed checks) */ at?: number }[];
 };
 
 function fresh(): State {
-  return { scenario: "default", delayMs: 0, read: new Set(), doubts: structuredCloneSafe(fx.doubts), watched: {}, completed: new Set(), prefs: { ...fx.prefs }, learn: structuredCloneSafe(fx.learnState), pushToken: null, replaced: false, testMode: false, log: [] };
+  return { scenario: "default", delayMs: 0, read: new Set(), doubts: structuredCloneSafe(fx.doubts), watched: {}, completed: new Set(), prefs: { ...fx.prefs }, learn: structuredCloneSafe(fx.learnState), pushToken: null, replaced: false, testMode: false, tasks: {}, log: [] };
 }
 function structuredCloneSafe<T>(v: T): T {
   return JSON.parse(JSON.stringify(v)) as T;
@@ -142,7 +146,49 @@ function lecture(id: string): C.LectureDetail | null {
   if (!l) return null;
   const isNew = state.scenario === "new";
   const watched = state.watched[id] ?? (isNew ? 0 : l.progress.watchedSeconds);
-  return { ...l, progress: { watchedSeconds: watched, completed: state.completed.has(id) || (!isNew && l.progress.completed) } };
+  const a = l.assignment && Object.prototype.hasOwnProperty.call(state.tasks, l.assignment.id) ? { ...l.assignment, submission: state.tasks[l.assignment.id] ?? null } : l.assignment;
+  return { ...l, assignment: a, progress: { watchedSeconds: watched, completed: state.completed.has(id) || (!isNew && l.progress.completed) } };
+}
+
+/* Lecture tasks (round 12): the quiz key stays here, never in an answer before sending. */
+const MOCK_QUIZ_KEY = [0, 1, 1];
+const MOCK_QUIZ_WHY = ["Losing interest or pleasure is one of the two core signs.", "Ask about safety plainly, every time.", "Both change often with low mood, so ask."];
+
+function taskById(id: string): C.Assignment | null {
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const a = lecture(`l${n}`)?.assignment;
+    if (a && a.id === id) return a;
+  }
+  return null;
+}
+
+/** The send rule, roughly as the server has it: null when the student may send, else the sentence. */
+function taskRefusal(a: C.Assignment): string | null {
+  const sub = a.submission;
+  const st = sub?.state ?? (sub ? (sub.status === "approved" ? "accepted" : sub.status === "returned" ? "returned" : "sent") : "not_done");
+  if (st === "redo") return null;
+  if (st === "accepted" && a.kind !== "quiz") return "This task has already been accepted and can't be edited.";
+  if (st === "rejected") return "This task was closed by the reviewer and can't be edited.";
+  if (a.kind === "quiz" && sub && (sub.resends ?? 0) + 1 >= (a.resubmit === "once" ? 2 : 1)) return "You have already taken this quiz, so it can't be edited.";
+  if (a.closed || (!a.allowLate && a.dueAt && Date.parse(a.dueAt) < Date.now())) return "The due time has passed.";
+  return null;
+}
+
+function taskSent(a: C.Assignment, patch: Partial<C.Submission>): C.Submission {
+  const prev = a.submission;
+  const changed = !!prev && prev.state !== "redo" && prev.status !== "returned";
+  const s: C.Submission = {
+    ...fx.taskSubmission("sent"),
+    id: prev?.id ?? `s-${a.id}`,
+    submittedAt: new Date().toISOString(),
+    isLate: !!a.dueAt && Date.parse(a.dueAt) < Date.now(),
+    redoCount: prev?.redoCount ?? 0,
+    resends: (prev?.resends ?? 0) + (changed ? 1 : 0),
+    reviewedAt: null,
+    ...patch,
+  };
+  state.tasks[a.id] = s;
+  return s;
 }
 
 async function route(req: RawRequest): Promise<RawResponse> {
@@ -268,13 +314,50 @@ async function route(req: RawRequest): Promise<RawResponse> {
     if (!name) return fail(400, "bad_request", "Name the file.", { fields: ["fileName"] });
     return ok<C.PrepareUploadResult>({ path: `submissions/${m[0]}/${Date.now()}-${name}`, uploadUrl: `mock://upload/${encodeURIComponent(name)}`, headers: { "Content-Type": "application/octet-stream" } });
   }
+  if ((m = is("POST", "/assignments/:id/link")) || (m = is("POST", "/assignments/:id/quiz")) || ((m = is("POST", "/assignments/:id/text")) && taskById(m[0]!)?.kind)) {
+    const a = taskById(m[0]!);
+    if (!a) return notFound();
+    const no = taskRefusal(a);
+    if (no) return fail(409, "conflict", no);
+    if (path.endsWith("/quiz")) {
+      if (a.kind !== "quiz") return fail(400, "bad_request", "This task is not a quiz.");
+      const picks = (Array.isArray(body.answers) ? body.answers : []).map((x) => (typeof x === "number" ? x : null));
+      const right = MOCK_QUIZ_KEY.filter((k, i) => picks[i] === k).length;
+      const total = MOCK_QUIZ_KEY.length;
+      const marks = a.maxMarks ? Math.round((right / total) * a.maxMarks) : null;
+      const last = (a.submission?.resends ?? -1) + 2 >= (a.resubmit === "once" ? 2 : 1);
+      const review = last ? MOCK_QUIZ_KEY.map((answer, i) => ({ id: `q${i + 1}`, picked: picks[i] ?? null, answer, correct: picks[i] === answer, why: MOCK_QUIZ_WHY[i] ?? null })) : null;
+      const s = taskSent(a, { status: "approved", state: "accepted", editable: false, score: marks, resends: a.submission ? (a.submission.resends ?? 0) + 1 : 0, quiz: { right, total, picks, review } });
+      return ok<C.SubmitQuizResult>({ submission: s, result: { right, total, marks } });
+    }
+    const raw = String(body.link ?? body.text ?? "");
+    const takesLink = a.kind === "linkedin" || a.kind === "link" || (a.kind === "custom" && path.endsWith("/link"));
+    if (takesLink) {
+      const r = checkPostLink(raw, a.kind === "linkedin" ? "linkedin" : "link");
+      if (!r.ok) return fail(400, "bad_request", r.message);
+      return ok<C.SubmitResult>({ submission: taskSent(a, { text: r.url, linkUrl: r.url, linkHandle: r.handle }) });
+    }
+    if (a.kind === "quiz") return fail(400, "bad_request", "This task is a quiz. Open it on the website, or update the app, to answer it.");
+    const problem = wordProblem(raw, a);
+    if (problem) return fail(400, "bad_request", problem);
+    return ok<C.SubmitResult>({ submission: taskSent(a, { text: raw.trim() }) });
+  }
   if ((m = is("POST", "/assignments/:id/files")) || (m = is("POST", "/assignments/:id/audio")) || (m = is("POST", "/assignments/:id/text"))) {
     const files = (body.files as { path: string; name: string }[] | undefined) ?? (body.path ? [{ path: String(body.path), name: "recording.m4a" }] : []);
+    const task = taskById(m[0]!);
+    if (task?.kind) {
+      const no = taskRefusal(task);
+      if (no) return fail(409, "conflict", no);
+      return ok<C.SubmitResult>({ submission: taskSent(task, { note: (body.note as string) ?? null, hasAudio: !!body.path, files: files.map((f, i) => ({ id: `f${i}`, name: f.name, format: f.name.split(".").pop() ?? null, sizeBytes: null, status: "ready", filePath: `/submissions/files/f${i}` })) }) });
+    }
     return ok<C.SubmitResult>({
       submission: { id: `s-${m[0]}`, status: "pending_review", submittedAt: new Date().toISOString(), isLate: false, text: (body.text as string) ?? null, note: (body.note as string) ?? null, hasAudio: !!body.path, files: files.map((f, i) => ({ id: `f${i}`, name: f.name, format: f.name.split(".").pop() ?? null, sizeBytes: null, status: "ready", filePath: `/submissions/files/f${i}` })), score: null, feedback: null, editable: true },
     });
   }
-  if ((m = is("DELETE", "/assignments/:id/submission"))) return ok<C.UnsubmitResult>({ removed: true });
+  if ((m = is("DELETE", "/assignments/:id/submission"))) {
+    if (taskById(m[0]!)) state.tasks[m[0]!] = null;
+    return ok<C.UnsubmitResult>({ removed: true });
+  }
   if ((m = is("GET", "/materials/:id"))) {
     const mat = fx.lectureDetail("l5")!.materials.find((x) => x.id === m![0]);
     return mat ? ok<C.Material>(mat) : notFound();
