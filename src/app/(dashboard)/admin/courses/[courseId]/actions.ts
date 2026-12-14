@@ -16,6 +16,9 @@ import {
 import { policyVersion } from "@/lib/legal-constants";
 import { loadCourseCohorts } from "@/lib/cohorts/admin-data";
 import { resolveRecordingShare, type RecordingShare } from "@/lib/cohorts/rules";
+import { cleanTaskSetup, type TaskSetup } from "@/lib/course/task-default";
+import { saveLessonTask } from "./assignment-actions";
+import { announceTaskLive } from "./task-live-notice";
 
 export type SignedUploadResult =
   | { ok: true; url: string; key: string }
@@ -353,7 +356,22 @@ export type CreateLessonState = {
   notice?: string | null;
   lessonId?: string | null;
   lessonStatus?: "hidden" | "live" | "unlocked" | null;
+  /** Admin-only line about the task (saved in part, or the database step is missing). */
+  taskNotice?: string | null;
+  /** The task's extra settings wait for the database step. */
+  taskNeedsDbStep?: boolean;
 };
+
+/** The "Task for students" block arrives as one JSON field. Missing: no task (older callers). */
+function taskFromForm(formData: FormData): TaskSetup | null {
+  const raw = formData.get("task");
+  if (typeof raw !== "string" || !raw) return null;
+  try {
+    return JSON.parse(raw) as TaskSetup;
+  } catch {
+    return null;
+  }
+}
 
 export async function createLessonWithVideo(
   courseId: string,
@@ -366,21 +384,17 @@ export async function createLessonWithVideo(
   const description = String(formData.get("description") ?? "").trim();
   const orderIndexRaw = Number(formData.get("orderIndex") ?? 0);
   const weekRaw = Number(formData.get("week") ?? 1);
-  const requiresAssignment = formData.get("requiresAssignment") === "on";
   const videoPath = String(formData.get("videoPath") ?? "").trim();
-  const assignmentPrompt = String(formData.get("assignmentPrompt") ?? "").trim();
-
-  // Multi-select submission types. The checkbox inputs all use the same
-  // name, so getAll() returns each checked value. Stored comma-separated,
-  // deduplicated, in canonical order (see SUBMISSION_TYPES in lesson-form).
-  const allowedTypes = formData.getAll("assignmentType").map((v) => String(v).trim()).filter(Boolean);
-  const assignmentTypes = Array.from(new Set(allowedTypes)).join(",") || "text";
 
   if (!title) return { error: "Title is required." };
   if (!videoPath) return { error: "Upload a video before creating the lesson." };
-  if (requiresAssignment && !assignmentPrompt) {
-    return { error: "Add assignment instructions, or uncheck \u201cRequires assignment.\u201d" };
-  }
+
+  // The task is checked before anything is written, so a mistake in it never
+  // leaves a lesson saved without the task the admin asked for.
+  const taskSetup = taskFromForm(formData);
+  const taskCheck = taskSetup ? cleanTaskSetup(taskSetup) : null;
+  if (taskCheck && !taskCheck.ok) return { error: taskCheck.error };
+  const lockWatched = Boolean(taskCheck?.ok && taskCheck.task.on && taskCheck.task.lockWatched);
 
   // Cohorts: the admin says which cohort this recording is for (or all of
   // them). Checked here against this course's running cohorts, before any
@@ -414,7 +428,7 @@ export async function createLessonWithVideo(
       description: description || null,
       order_index: Number.isFinite(orderIndexRaw) ? orderIndexRaw : 0,
       week: Number.isFinite(weekRaw) && weekRaw >= 1 ? Math.round(weekRaw) : 1,
-      requires_assignment: requiresAssignment,
+      requires_assignment: lockWatched,
       video_storage_path: videoPath,
       video_provider: "r2",
       video_bucket: bucket,
@@ -447,32 +461,24 @@ export async function createLessonWithVideo(
     }
   }
 
-  if (requiresAssignment) {
-    const { error: assignmentError } = await supabase.from("assignments").insert({
-      lesson_id: lesson.id,
-      title,
-      prompt_text: assignmentPrompt,
-      instructions: assignmentPrompt,
-      // The admin just wrote instructions and toggled the switch on. They
-      // obviously want students to see it. Default PUBLISHED so the assignment
-      // isn't silently invisible (the old lifecycle created drafts that never
-      // surfaced, with no way to publish them from the builder).
-      is_published: true,
-      submission_type: assignmentTypes,
-    });
-
-    if (assignmentError) {
+  let taskNotice: string | null = null;
+  let taskNeedsDbStep = false;
+  if (taskSetup && taskCheck?.ok && taskCheck.task.on) {
+    const saved = await saveLessonTask(courseId, lesson.id, title, taskSetup);
+    if (saved.error) {
+      revalidatePath(`/admin/courses/${courseId}`);
       return {
-        error:
-          "Lesson and video were saved, but the assignment couldn't be created. Add it separately.",
+        error: `Lesson and video were saved, but the task was not: ${saved.error} Use Edit on the lecture to set it up.`,
         notice: share.notice,
       };
     }
+    taskNotice = saved.notice ?? null;
+    taskNeedsDbStep = Boolean(saved.needsDbStep);
   }
 
   revalidatePath(`/admin/courses/${courseId}`);
   for (const id of share.cohortIds) revalidatePath(`/admin/cohorts/${id}`);
-  return { error: null, notice: share.notice, lessonId: lesson.id, lessonStatus: await readLessonStatus(lesson.id) };
+  return { error: null, notice: share.notice, lessonId: lesson.id, lessonStatus: await readLessonStatus(lesson.id), taskNotice, taskNeedsDbStep };
 }
 
 /**
@@ -604,13 +610,10 @@ export async function setLessonStatus(
 }
 
 /**
- * Edit a lesson's metadata (title / notes / week / assignment requirement)
- * without touching its video. The assignment lifecycle follows the switch:
- *   - switched ON  → an existing assignment is updated + re-published; if none
- *     exists it is created PUBLISHED (the admin just wrote the prompt, it
- *     must not silently vanish).
- *   - switched OFF → the existing assignment is UNpublished, never deleted
- *     (submissions + grading history survive; flipping back is one tap).
+ * Edit a lesson's title, notes and week, and its "Task for students" block,
+ * without touching its video. The task is saved by saveLessonTask (off hides
+ * it and keeps every hand-in; the kind is locked once work has been sent).
+ * Leaving `task` out leaves the task as it is.
  */
 export async function updateLesson(
   lessonId: string,
@@ -619,68 +622,49 @@ export async function updateLesson(
     title: string;
     description: string;
     week: number;
-    requiresAssignment: boolean;
-    assignmentPrompt: string;
+    task?: TaskSetup | null;
   },
-): Promise<{ error: string | null }> {
+): Promise<{ error: string | null; needsDbStep?: boolean; notice?: string | null }> {
   try {
     if (!(await requireSuperAdmin())) return { error: "Not authorized." };
 
     const title = fields.title.trim();
     if (!title) return { error: "Title is required." };
     const week = Number.isFinite(fields.week) && fields.week >= 1 ? Math.round(fields.week) : 1;
-    const prompt = fields.assignmentPrompt.trim();
+    if (fields.task) {
+      const check = cleanTaskSetup(fields.task);
+      if (!check.ok) return { error: check.error };
+    }
 
     const supabase = await createClient();
-
     const { error: lessonError } = await supabase
       .from("lessons")
-      .update({
-        title,
-        description: fields.description.trim() || null,
-        week,
-        requires_assignment: fields.requiresAssignment,
-      })
+      .update({ title, description: fields.description.trim() || null, week })
       .eq("id", lessonId);
     if (lessonError) return { error: "Could not update the lesson." };
 
-    const { data: assignment } = await supabase
-      .from("assignments")
-      .select("id")
-      .eq("lesson_id", lessonId)
-      .maybeSingle();
-
-    if (fields.requiresAssignment) {
-      if (!prompt) return { error: "Add assignment instructions, or switch off Requires assignment." };
-      const payload = {
-        title,
-        prompt_text: prompt,
-        instructions: prompt,
-        is_published: true,
-      };
-      const { error: assignmentError } = assignment
-        ? await supabase.from("assignments").update(payload).eq("id", assignment.id)
-        : await supabase.from("assignments").insert({ lesson_id: lessonId, ...payload, submission_type: "text" });
-      if (assignmentError) return { error: "Lesson saved, but the assignment couldn't be updated." };
-    } else if (assignment) {
-      // Switching the requirement OFF keeps the row + submissions, just stops
-      // showing it to students.
-      const { error: unpublishError } = await supabase
-        .from("assignments")
-        .update({ is_published: false })
-        .eq("id", assignment.id);
-      if (unpublishError) return { error: "Lesson saved, but the assignment couldn't be unpublished." };
+    let needsDbStep = false;
+    let notice: string | null = null;
+    if (fields.task) {
+      const saved = await saveLessonTask(courseId, lessonId, title, fields.task);
+      if (saved.error) return { error: saved.error === "Not authorized." ? saved.error : `Lesson saved. ${saved.error}` };
+      needsDbStep = Boolean(saved.needsDbStep);
+      notice = saved.notice ?? null;
     }
 
     revalidatePath(`/admin/courses/${courseId}`);
     revalidatePath(`/courses/${courseId}`);
-    return { error: null };
+    return { error: null, needsDbStep, notice };
   } catch {
     return { error: "Could not update the lesson." };
   }
 }
 
-/** Publish/unpublish the assignment attached to a lesson (the builder's toggle). */
+/**
+ * Show or hide the task on a lecture (the live or hidden tag). The only
+ * setAssignmentPublished: hiding keeps every hand-in; showing it again sends
+ * the new-task notice (once per task, inside the notice).
+ */
 export async function setAssignmentPublished(
   lessonId: string,
   courseId: string,
@@ -692,22 +676,24 @@ export async function setAssignmentPublished(
     const supabase = await createClient();
     const { data: assignment, error: findError } = await supabase
       .from("assignments")
-      .select("id")
+      .select("id, is_published")
       .eq("lesson_id", lessonId)
       .maybeSingle();
-    if (findError || !assignment) return { error: "No assignment on this lesson." };
+    if (findError || !assignment) return { error: "No task on this lecture." };
+    const wasLive = Boolean(assignment.is_published);
 
     const { error } = await supabase
       .from("assignments")
       .update({ is_published: published })
       .eq("id", assignment.id);
-    if (error) return { error: "Could not update the assignment." };
+    if (error) return { error: "Could not update the task." };
+    if (published && !wasLive) await announceTaskLive(assignment.id);
 
     revalidatePath(`/admin/courses/${courseId}`);
     revalidatePath(`/courses/${courseId}`);
     return { error: null };
   } catch {
-    return { error: "Could not update the assignment." };
+    return { error: "Could not update the task." };
   }
 }
 
