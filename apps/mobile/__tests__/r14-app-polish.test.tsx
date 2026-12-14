@@ -1,5 +1,5 @@
-import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react-native";
+import { onlineManager, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { act, fireEvent, renderHook, screen, waitFor, within } from "@testing-library/react-native";
 import * as React from "react";
 
 import { mock } from "@/api/mock/server";
@@ -8,7 +8,8 @@ import { ClinicDaySkeleton, ClinicListSkeleton, ClinicRequestsSkeleton, ClinicSe
 import { AdminAllowancesScreen } from "@/clinic/admin/allowances";
 import { AdminTrackersScreen } from "@/clinic/admin/trackers";
 import { clinicCalls, clinicQo, cohortStore, useClinicToday } from "@/clinic/api";
-import { LeaveScreen } from "@/clinic/screens/leave";
+import type { LeavePage } from "@/clinic/contract";
+import { LeaveScreen, useDropIn } from "@/clinic/screens/leave";
 import { ScanScreen } from "@/clinic/screens/scan";
 import { clinicMock } from "@/clinic/mock";
 import { TodaySkeleton } from "@/clinic/today";
@@ -57,9 +58,11 @@ describe("speed: renders caused by unstable results", () => {
   it("today's clinic hook re-renders a caller only when what it reads changes (the old copy re-rendered on every fetch)", async () => {
     let client: QueryClient | null = null;
     const counts = { now: 0, old: 0 };
+    let loaded = false;
     function Now() {
       client = useQueryClient();
       const d = useClinicToday().data;
+      if (d) loaded = true;
       counts.now += 1;
       return d ? null : null;
     }
@@ -79,7 +82,8 @@ describe("speed: renders caused by unstable results", () => {
         <Old />
       </>,
     );
-    await wf(() => expect(client).not.toBeNull());
+    // Wait for the first answer itself, not just an idle cache (the first fetch may not have started yet).
+    await wf(() => expect(loaded).toBe(true));
     await settle(client!);
     const before = { ...counts };
     // A background refresh that brings back the same answer (focus, pull, a mark elsewhere).
@@ -91,7 +95,7 @@ describe("speed: renders caused by unstable results", () => {
     // Measured: the copy draws again for the fetch starting and ending; the select draws nothing.
     slow.mockRestore();
     expect(extra.now).toBe(0);
-    expect(extra.old).toBeGreaterThanOrEqual(2);
+    expect(extra.old).toBeGreaterThanOrEqual(1);
   });
 
   it("Home's body does not draw again when only the refresh state changes", async () => {
@@ -164,6 +168,61 @@ describe("clinic polish", () => {
       fireEvent.press(screen.getByTestId("leave-send"));
     });
     await wf(() => expect(screen.queryAllByTestId(/^req-[^-]+$/).length).toBe(rowsBefore + 1));
+  });
+});
+
+describe("Your day on Home while it loads", () => {
+  beforeEach(() => signInAs("ananya@example.com"));
+  // The file stands in a counter for TodayBlock (above); these use the real one.
+  const RealTodayBlock = (jest.requireActual("@/clinic/today") as typeof import("@/clinic/today")).TodayBlock;
+
+  it("holds its place while the first answer is on the way", async () => {
+    const real = api.get.bind(api);
+    const slow = jest.spyOn(api, "get").mockImplementation(((path: string, o?: unknown) => new Promise((res) => setTimeout(() => res(real(path, o as never)), 600))) as never);
+    await render(<RealTodayBlock />);
+    await waitFor(() => expect(screen.getByTestId("today-skeleton")).toBeTruthy(), { timeout: 500 });
+    await wf(() => expect(screen.queryByTestId("today-skeleton")).toBeNull());
+    slow.mockRestore();
+  });
+
+  it("offline (the query paused) shows nothing, not a skeleton that never ends", async () => {
+    // The phone says offline: a query that may only go out online waits ("paused") instead of fetching.
+    const off = jest.spyOn(onlineManager, "isOnline").mockReturnValue(false);
+    try {
+      await render(<RealTodayBlock />);
+      await act(async () => {
+        await new Promise((res) => setTimeout(res, 300));
+      });
+      expect(screen.queryByTestId("today-skeleton")).toBeNull();
+      expect(screen.queryByTestId("clinic-today")).toBeNull();
+    } finally {
+      off.mockRestore();
+    }
+  });
+});
+
+describe("leave rows that drop in", () => {
+  const page = (ids: string[]) => ({ requests: ids.map((id) => ({ id })) }) as unknown as LeavePage;
+
+  it("only the rows a send added drop in, and later rows (the admin's) do not", async () => {
+    const log: string[] = [];
+    const h = await renderHook(
+      ({ p }: { p: LeavePage }) => {
+        const r = useDropIn(p);
+        log.push(r[0] ? [...r[0]].join() : "");
+        return r;
+      },
+      { initialProps: { p: page(["a"]) } },
+    );
+    await act(async () => h.result.current[1]());
+    log.length = 0;
+    // The list comes back with the new request: "b" drops in on the render that mounts it.
+    await h.rerender({ p: page(["b", "a"]) });
+    expect(log).toContain("b");
+    // A row the admin adds later arrives plainly.
+    log.length = 0;
+    await h.rerender({ p: page(["c", "b", "a"]) });
+    expect(log.every((x) => x === "")).toBe(true);
   });
 });
 

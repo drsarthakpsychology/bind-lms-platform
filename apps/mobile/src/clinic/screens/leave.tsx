@@ -270,6 +270,24 @@ function LeaveSkeleton() {
 }
 
 /**
+ * The rows a send added, so they drop into the list. `mark()` notes the requests on screen as a
+ * request is sent; the next list that comes back gives the rows that are new against that note.
+ * Only that list drops rows in, so rows the admin adds later arrive like any other row.
+ */
+export function useDropIn(page: LeavePage | undefined): [ReadonlySet<string> | undefined, () => void] {
+  const [sent, setSent] = React.useState<{ ids: ReadonlySet<string>; page: LeavePage; landed?: LeavePage } | null>(null);
+  // The first list that differs from the one noted is the one that brings the new rows.
+  if (sent && !sent.landed && page && page !== sent.page) setSent({ ...sent, landed: page });
+  const mark = React.useCallback(() => {
+    if (page) setSent({ ids: new Set(page.requests.map((r) => r.id)), page });
+  }, [page]);
+  // Only while that list is the one on screen; any later list (the admin's changes) arrives plainly.
+  const landed = sent?.landed && page === sent.landed ? sent : null;
+  const drop = landed ? new Set(page!.requests.filter((r) => !landed.ids.has(r.id)).map((r) => r.id)) : undefined;
+  return [drop, mark];
+}
+
+/**
  * Leave: how many are left drawn as a ring, ask for leave (sessions) or to
  * leave one session early, and my requests with where each one stands.
  * Asking opens a sheet; sending says so and the list updates. No companion:
@@ -283,9 +301,9 @@ export function LeaveScreen() {
   const today = todayIST();
   const refresh = () => void qc.invalidateQueries({ queryKey: clinicKeys.all });
   // The requests on screen when a new one was sent: any row not in it is the new one, and drops into the list.
-  const [before, setBefore] = React.useState<ReadonlySet<string> | null>(null);
+  const [drop, markSent] = useDropIn(q.data);
   const done = () => {
-    if (q.data) setBefore(new Set(q.data.requests.map((r) => r.id)));
+    markSent();
     setSheet(null);
     refresh();
   };
@@ -350,7 +368,7 @@ export function LeaveScreen() {
               <View style={{ gap: space[2] }}>
                 <Label>My requests</Label>
                 {p.requests.length ? (
-                  <StoneList drop={before ? new Set(p.requests.filter((r) => !before.has(r.id)).map((r) => r.id)) : undefined}>
+                  <StoneList drop={drop}>
                     {p.requests.map((r) => (
                       <RequestRow key={r.id} r={r} today={today} onCancel={() => setAsking(r)} />
                     ))}

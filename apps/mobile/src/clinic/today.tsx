@@ -124,8 +124,9 @@ export function TodaySkeleton() {
  */
 export function TodayBlock() {
   const q = useClinicToday();
-  // First load with nothing saved: hold the block's place (label and one stone) so Home does not jump when it lands.
-  if (!q.data) return q.isPending && q.fetchStatus !== "idle" ? <TodaySkeleton /> : null;
+  // First load with nothing saved, while it is really on the network: hold the block's place (label and one stone)
+  // so Home does not jump when it lands. Offline ("paused") shows nothing rather than a skeleton that never ends.
+  if (!q.data) return q.isPending && q.fetchStatus === "fetching" ? <TodaySkeleton /> : null;
   return (
     <Enter i={2}>
       <TodayBlockView d={q.data} />

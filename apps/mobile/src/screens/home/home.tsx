@@ -253,10 +253,10 @@ export function dayPart(now = new Date()): string {
 }
 
 /** On the blue field: the greeting, the date, and what is on now or next at the clinic. */
-const TodayField = React.memo(function TodayField({ data }: { data: HomeData | undefined }) {
+const TodayField = React.memo(function TodayField({ data, part }: { data: HomeData | undefined; /** "Morning", worked out by the screen on each of its renders, so the memo never keeps an old time of day. */ part: string }) {
   const me = useMe();
   const first = (me.data?.name ?? "").trim().split(/\s+/)[0];
-  const hello = first ? `${dayPart()}, ${first}` : data && !data.welcomeBack ? "Welcome to VIBHA" : `Good ${dayPart().toLowerCase()}`;
+  const hello = first ? `${part}, ${first}` : data && !data.welcomeBack ? "Welcome to VIBHA" : `Good ${part.toLowerCase()}`;
   return (
     <View style={{ gap: space[4] }}>
       <View style={{ gap: 2 }}>
@@ -413,7 +413,7 @@ export function HomeScreen() {
   const q = useHome();
   const empty = !!q.data && !q.data.step && !q.data.upNext.length && !q.data.allDone;
   return (
-    <Screen tab area="home" top={<TabTop />} testID="home" field={<TodayField data={q.data} />} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen tab area="home" top={<TabTop />} testID="home" field={<TodayField data={q.data} part={dayPart()} />} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       {q.data ? <HomeView data={q.data} /> : q.isError ? <LoadError what="your home screen" error={q.error} onRetry={() => void q.refetch()} /> : (
         <>
           <HomeSkeleton />
