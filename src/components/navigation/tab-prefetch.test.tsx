@@ -131,3 +131,27 @@ describe("the pill's saved place never goes stale", () => {
     expect(animate).not.toHaveBeenCalled();
   });
 });
+
+describe("Lectures lands on the one course (no redirect hop)", () => {
+  it("a student with one course: the tab goes straight to it and stays lit on the pages it owns", () => {
+    path = "/assignments";
+    const { container } = render(<BottomTabBar scope="lectures_only" v2 lecturesHref="/courses/c1" />);
+    const tab = container.querySelector('a[href="/courses/c1"]');
+    expect(tab).not.toBeNull();
+    expect(container.querySelector('a[href="/courses"]')).toBeNull();
+    expect(tab?.getAttribute("aria-current")).toBe("page");
+  });
+
+  it("none or several courses (or nothing known): the list page, as before", () => {
+    for (const href of [undefined, "/courses"]) {
+      const { container, unmount } = render(<BottomTabBar scope="lectures_only" v2 lecturesHref={href} />);
+      expect(container.querySelector('a[href="/courses"]')).not.toBeNull();
+      unmount();
+    }
+  });
+
+  it("the admin bar never takes it", () => {
+    const { container } = render(<BottomTabBar mode="admin" v2 lecturesHref="/courses/c1" />);
+    expect(container.querySelector('a[href="/courses/c1"]')).toBeNull();
+  });
+});

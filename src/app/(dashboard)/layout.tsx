@@ -19,6 +19,7 @@ import { SaveStatus } from "@/components/save/save-status";
 import { ownerTag } from "@/lib/save/owner";
 import { blockedBy } from "@/lib/access/features";
 import { VIEW_MODE_COOKIE } from "./view-mode-constants";
+import { myLecturesHref } from "@/lib/courses/my-courses";
 import { loadShellData } from "@/lib/shell/layout-data";
 import { TestModeBar, TestModeSwitch } from "@/components/test-mode/test-mode-bar";
 
@@ -74,7 +75,16 @@ export default async function DashboardLayout({
   // Everything the shell needs, read at the same time (src/lib/shell/layout-data.ts):
   // switched-off sections, the first-login details check, the bell count,
   // feature flags and test mode.
-  const [{ blocked, details, unread, flags, testScope }, cookieStore] = await Promise.all([loadShellData(session.profile), cookies()]);
+  // Where Lectures opens (the one course, when there is exactly one) is read
+  // beside them, only for the student side.
+  const [{ blocked, details, unread, flags, testScope }, [cookieStore, lecturesHref]] = await Promise.all([
+    loadShellData(session.profile),
+    cookies().then(async (jar) => {
+      const r = session.profile.role;
+      const studentSide = !((r === "admin" || r === "view_admin") && jar.get(VIEW_MODE_COOKIE)?.value !== "student");
+      return [jar, studentSide ? await myLecturesHref(session.profile.id, r, session.profile.scope) : "/courses"] as const;
+    }),
+  ]);
 
   // Sections the admin switched off for this student (People → Access):
   // hidden from the menu, and their pages send the student home.
@@ -104,6 +114,7 @@ export default async function DashboardLayout({
   const gate: React.ReactNode = details ? <DetailsGate initial={details} /> : null;
   return (
     <AppShell
+      lecturesHref={lecturesHref}
       unread={unread}
       flags={flags}
       v2={uiV2For(flags, role)}
