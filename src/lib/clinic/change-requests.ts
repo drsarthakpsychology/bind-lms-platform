@@ -4,7 +4,7 @@ import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
 import { loadSettings, must, studentCohort, todayOf, type Db } from "./data";
 import type { RoundPlan } from "./round-plan";
-import { currentRound, internals, loadRounds, makeupFor, myRound, ROUNDS_NOT_READY } from "./rounds";
+import { internals, loadRounds, makeupFor, myRound, publishedRound, ROUNDS_NOT_READY } from "./rounds";
 import { isWeekdayRow, loadTeams, nextDaysLine, soft, timesOf, toDayRequest, type DayRequestRow } from "./teams";
 
 /**
@@ -25,8 +25,9 @@ export async function askChange(db: Db, userId: string, body: ClinicChangeReques
   if (!c) throw new ApiFail("forbidden", "You are not in a cohort yet.");
   const rounds = await loadRounds(db, c.cohortId);
   if (rounds === null) throw new ApiFail("unavailable", ROUNDS_NOT_READY);
-  const cur = currentRound(rounds);
-  if (!cur || cur.status !== "published") throw new ApiFail("conflict", "You can ask for a change once your OPD schedule is out.");
+  // The schedule they have now: the newest published round (the next period may already be collecting answers).
+  const cur = publishedRound(rounds);
+  if (!cur) throw new ApiFail("conflict", "You can ask for a change once your OPD schedule is out.");
   const mine = must(await db.from("clinic_day_requests").select("*").eq("cohort_id", c.cohortId).eq("user_id", userId), [] as DayRequestRow[]);
   if (mine.some((r) => r.status === "pending")) throw new ApiFail("conflict", WAITING);
   let fromDate: string | null = null;
@@ -88,56 +89,73 @@ function dropVisit(plan: RoundPlan, userId: string, date: string): RoundPlan {
   };
 }
 
+/** Applies an approved date or time of day request to the published schedule. Throws (and changes nothing) when it cannot. */
+async function applyChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBody & ClinicDayDecisionRoundFields, actor: string, now: number): Promise<Record<string, unknown>> {
+  const rounds = await loadRounds(db, row.cohort_id);
+  const cur = rounds ? publishedRound(rounds) : null;
+  if (!cur || !cur.plan) throw new ApiFail("conflict", "There is no published schedule to change.");
+  if (row.kind === "date") {
+    const from = row.from_date!;
+    // Today or earlier cannot change, with or without a replacement.
+    if (from <= todayOf(now)) throw new ApiFail("conflict", "That date has passed, so it cannot be changed.");
+    const to = body.apply?.toDate ?? null;
+    if (to) {
+      await internals.liveEdit(db, cur.id, { action: "visit", userId: row.user_id, fromDate: from, toDate: to, notify: false }, actor, now);
+    } else {
+      const ctx = await internals.ctxFor(db, cur, now);
+      const a = must(await db.from("clinic_opd_assignments").select("id").eq("cohort_id", row.cohort_id).eq("user_id", row.user_id).eq("state", "published").eq("date", from), [] as { id: string }[]);
+      if (a.some((x) => ctx.logged.has(x.id))) throw new ApiFail("conflict", "Cases are already logged for that day, so it stays.");
+      const next = dropVisit(cur.plan, row.user_id, from);
+      const rowByKey = new Map(next.teams.filter((t) => t.teamId).map((t) => [t.key, t.teamId!]));
+      await internals.writeDays(db, ctx, next, new Set([row.user_id]), rowByKey, actor, now);
+      for (const x of a) must(await db.from("clinic_opd_assignments").delete().eq("id", x.id).eq("state", "published"), null);
+      await internals.savePlan(db, cur, next, now);
+    }
+    return { fromDate: from, toDate: to };
+  }
+  const want = row.to_batch!;
+  const loaded = (await loadTeams(db, row.cohort_id)) ?? { teams: [], members: [] };
+  let teamId = body.apply?.toTeamId ?? null;
+  if (teamId) {
+    if (!loaded.teams.some((t) => t.id === teamId && t.batch === want)) throw new ApiFail("bad_request", `Pick a ${want} team.`, { fields: ["apply.toTeamId"] });
+  } else {
+    const size = (id: string) => loaded.members.filter((m) => m.team_id === id).length;
+    teamId = loaded.teams.filter((t) => t.batch === want).sort((a, b) => size(a.id) - size(b.id) || a.position - b.position)[0]?.id ?? null;
+    if (!teamId) throw new ApiFail("conflict", `There is no ${want} team to move into.`);
+  }
+  const wasIn = loaded.members.some((m) => m.user_id === row.user_id);
+  await internals.liveEdit(db, cur.id, { action: wasIn ? "move" : "add", userId: row.user_id, toTeamId: teamId, notify: false }, actor, now);
+  return { toBatch: want, toTeamId: teamId };
+}
+
 /** Approve or not approve a change request (called from the request queue's decision route). */
 export async function decideChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBody & ClinicDayDecisionRoundFields, actor: string, now: number): Promise<ClinicDayRequest> {
-  if (row.status !== "pending") throw new ApiFail("conflict", row.status === "withdrawn" ? "The student withdrew this request." : "This request was already decided.");
+  if (row.status !== "pending") throw new ApiFail("conflict", row.status === "withdrawn" ? "The student withdrew this request." : "Already decided. Reload to see it.");
   const note = body.note?.trim() || null;
   const noteLine = note ? ` ${note}${/[.!?]$/.test(note) ? "" : "."}` : "";
   const settings = await loadSettings(db, row.cohort_id);
   const times = timesOf(settings);
-  let applied: Record<string, unknown> | null = null;
-  if (body.decision === "approve") {
-    const rounds = await loadRounds(db, row.cohort_id);
-    const cur = rounds ? currentRound(rounds) : null;
-    if (row.kind === "date" || row.kind === "batch") {
-      if (!cur || cur.status !== "published" || !cur.plan) throw new ApiFail("conflict", "There is no published schedule to change.");
+  // Claim first: of two admins deciding at once, one wins and the other is told it is already decided.
+  const stamp = new Date(now).toISOString();
+  const claimed = must(
+    await db.from("clinic_day_requests").update({ status: body.decision === "approve" ? "approved" : "rejected", decided_by: actor, decided_at: stamp, decision_note: note }).eq("id", row.id).eq("status", "pending").select("*"),
+    [] as DayRequestRow[],
+  )[0];
+  if (!claimed) throw new ApiFail("conflict", "Already decided. Reload to see it.");
+  let done: DayRequestRow = claimed;
+  if (body.decision === "approve" && row.kind !== "other") {
+    let applied: Record<string, unknown>;
+    try {
+      applied = await applyChange(db, row, body, actor, now);
+    } catch (e) {
+      // Nothing was changed for the student: the request waits again.
+      await db.from("clinic_day_requests").update({ status: "pending", decided_by: null, decided_at: null, decision_note: null }).eq("id", row.id).eq("status", "approved").eq("decided_at", stamp);
+      if (e instanceof ApiFail && e.code !== "server_error") throw e;
+      console.error("clinic change request: apply failed:", e instanceof Error ? e.message : e);
+      throw new ApiFail("conflict", "The change could not be made. The request is waiting again; try once more.");
     }
-    if (row.kind === "date") {
-      const from = row.from_date!;
-      const to = body.apply?.toDate ?? null;
-      if (to) {
-        await internals.liveEdit(db, cur!.id, { action: "visit", userId: row.user_id, fromDate: from, toDate: to, notify: false }, actor, now);
-      } else {
-        const ctx = await internals.ctxFor(db, cur!, now);
-        const a = must(await db.from("clinic_opd_assignments").select("id").eq("cohort_id", row.cohort_id).eq("user_id", row.user_id).eq("state", "published").eq("date", from), [] as { id: string }[]);
-        if (a.some((x) => ctx.logged.has(x.id))) throw new ApiFail("conflict", "Cases are already logged for that day, so it stays.");
-        const next = dropVisit(cur!.plan!, row.user_id, from);
-        const rowByKey = new Map(next.teams.filter((t) => t.teamId).map((t) => [t.key, t.teamId!]));
-        // Not in the plan any more (or before tomorrow): take the live row off directly.
-        await internals.writeDays(db, ctx, next, new Set([row.user_id]), rowByKey, actor, now);
-        for (const x of a) must(await db.from("clinic_opd_assignments").delete().eq("id", x.id).eq("state", "published"), null);
-        await internals.savePlan(db, cur!, next, now);
-      }
-      applied = { fromDate: from, toDate: to };
-    } else if (row.kind === "batch") {
-      const want = row.to_batch!;
-      const loaded = (await loadTeams(db, row.cohort_id)) ?? { teams: [], members: [] };
-      let teamId = body.apply?.toTeamId ?? null;
-      if (teamId) {
-        if (!loaded.teams.some((t) => t.id === teamId && t.batch === want)) throw new ApiFail("bad_request", `Pick a ${want} team.`, { fields: ["apply.toTeamId"] });
-      } else {
-        const size = (id: string) => loaded.members.filter((m) => m.team_id === id).length;
-        teamId = loaded.teams.filter((t) => t.batch === want).sort((a, b) => size(a.id) - size(b.id) || a.position - b.position)[0]?.id ?? null;
-        if (!teamId) throw new ApiFail("conflict", `There is no ${want} team to move into.`);
-      }
-      const wasIn = loaded.members.some((m) => m.user_id === row.user_id);
-      await internals.liveEdit(db, cur!.id, { action: wasIn ? "move" : "add", userId: row.user_id, toTeamId: teamId, notify: false }, actor, now);
-      applied = { toBatch: want, toTeamId: teamId };
-    }
+    done = must(await db.from("clinic_day_requests").update({ applied }).eq("id", row.id).select("*"), [] as DayRequestRow[])[0] ?? claimed;
   }
-  const patch = { status: body.decision === "approve" ? "approved" : "rejected", decided_by: actor, decided_at: new Date(now).toISOString(), decision_note: note, ...(applied ? { applied } : {}) };
-  const done = must(await db.from("clinic_day_requests").update(patch).eq("id", row.id).eq("status", "pending").select("*"), [] as DayRequestRow[])[0];
-  if (!done) throw new ApiFail("conflict", "This request was already decided.");
   const what = row.kind === "date" && row.from_date ? `Your request about ${fmtDay(row.from_date)}` : row.kind === "batch" && row.to_batch ? `Your request to move to the ${row.to_batch}` : "Your OPD change request";
   let days = "";
   if (body.decision === "approve" && row.kind !== "other") {
