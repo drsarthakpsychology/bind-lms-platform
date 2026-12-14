@@ -158,7 +158,9 @@ export function OpdScreen() {
   // OPD preference rounds: nothing new without a round (older server, or not switched on).
   const round = useMyRound();
   const rd = round.data?.ready ? round.data.round : null;
-  const published = rd?.status === "published";
+  // A published schedule (also while the next period's preferences are open: then both show).
+  const published = !!(rd && round.data?.schedule);
+  const asking = !!rd && rd.status !== "published";
   const times = team.data?.times ?? DEFAULT_TIMES;
   const qc = useQueryClient();
   const [logging, setLogging] = React.useState<OpdVisit | null>(null);
@@ -200,7 +202,8 @@ export function OpdScreen() {
             const past = p.visits.filter((v) => !["upcoming", "today", "to_log"].includes(v.status)).reverse();
             return (
               <View style={{ gap: space[5] }}>
-                {rd ? published ? <SchedulePart data={round.data} /> : <PrefPart key={rd.id} data={round.data} /> : null}
+                {asking ? <PrefPart key={rd!.id} data={round.data} /> : null}
+                {published ? <SchedulePart data={round.data} /> : null}
                 <Stone pad={space[5]} testID="opd-cases">
                   <View style={{ flexDirection: "row", alignItems: "center", gap: space[5] }}>
                     <View style={{ alignItems: "center", justifyContent: "center" }}>

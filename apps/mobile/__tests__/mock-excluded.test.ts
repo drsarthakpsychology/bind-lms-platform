@@ -22,9 +22,10 @@ describe("sample modules load only in mock builds", () => {
 
   it("OPD teams are required behind the switch from the clinic mock", () => {
     const clinic = read("clinic/mock.ts");
-    expect([...clinic.matchAll(SWITCH)].map((m) => m[1])).toContain("./mock-teams");
+    expect([...clinic.matchAll(SWITCH)].map((m) => m[1])).toEqual(expect.arrayContaining(["./mock-teams", "./mock-rounds"]));
     // Only a type may be imported statically (erased at build time).
     expect(clinic).not.toMatch(/^import (?!type).*mock-teams/m);
+    expect(clinic).not.toMatch(/^import .*mock-rounds/m);
   });
 
   it("nothing outside the mock folders imports the new sample files", () => {
@@ -32,7 +33,8 @@ describe("sample modules load only in mock builds", () => {
     const owners: Record<string, { says: RegExp; allowed: string[] }> = {
       "api/mock/lab/practical": { says: /from "\.\/practical"/, allowed: ["api/mock/lab/index.ts"] },
       "practise/mock/investigate": { says: /from "\.\/investigate"/, allowed: ["practise/mock/cases.ts"] },
-      "clinic/mock-teams": { says: /mock-teams"/, allowed: ["clinic/mock.ts"] },
+      "clinic/mock-teams": { says: /mock-teams"/, allowed: ["clinic/mock.ts", "clinic/mock-rounds.ts"] },
+      "clinic/mock-rounds": { says: /mock-rounds"/, allowed: ["clinic/mock.ts"] },
     };
     const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
     for (const file of walk(SRC).filter((f) => /\.(ts|tsx)$/.test(f))) {
@@ -41,7 +43,7 @@ describe("sample modules load only in mock builds", () => {
       for (const [mod, o] of Object.entries(owners)) {
         // "./practical" and "./investigate" are common names: only the mock folders' own files can mean the sample modules.
         const local = rel.startsWith(mod.split("/").slice(0, -1).join("/") + "/");
-        const refs = o.says.test(text) && (mod === "clinic/mock-teams" || local);
+        const refs = o.says.test(text) && (mod.startsWith("clinic/mock-") || local);
         if (refs && !o.allowed.includes(rel) && rel !== `${mod}.ts`) throw new Error(`${rel} reaches ${mod}`);
       }
     }

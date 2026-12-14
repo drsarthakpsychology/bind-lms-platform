@@ -1,0 +1,532 @@
+import * as React from "react";
+import { View } from "react-native";
+
+import type * as W from "@/api/contract";
+import { useRefreshAdmin } from "@/admin/api";
+import { DateField } from "@/admin/date-field";
+import { Check, FilterChips, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SmallButton, Tag, TabSwap } from "@/admin/kit";
+import { useAdminRole } from "@/admin/role";
+import { Screen } from "@/admin/ui";
+import { Button, Field, RowsSkeleton, Section, Sheet, T } from "@/ds";
+import { space, useTheme } from "@/theme";
+import { addDays, BATCH_NAME, dateLabel, parseClock, todayIST } from "../logic";
+import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, closeLine, dayMonth, leadsLiveLine, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
+import { WEEKDAY_SHORT } from "../teams";
+import { ClinicLoaded, MultiPills, Stepper } from "./kit";
+import { PreviewBody, useOneAction } from "./round-preview";
+
+/**
+ * OPD schedule for the admin (plan section B): 1 Preferences (open the round,
+ * who answered, remind, close, more time, cancel, fill for a student),
+ * 2 Leads, 3 Make schedule, 4 Preview, 5 Published, and Requests (change
+ * requests after publish). Reads work for every admin; writes are for the
+ * Super Admin only, and a view-only admin sees no buttons at all. An older
+ * server or a missing database step shows one plain line.
+ */
+
+type Tab = "prefs" | "leads" | "make" | "preview" | "published" | "requests";
+const TABS: { id: Tab; name: string }[] = [
+  { id: "prefs", name: "1 Preferences" },
+  { id: "leads", name: "2 Leads" },
+  { id: "make", name: "3 Make schedule" },
+  { id: "preview", name: "4 Preview" },
+  { id: "published", name: "5 Published" },
+  { id: "requests", name: "Requests" },
+];
+
+export const NOT_READY_LINE = "OPD preferences are not switched on yet. They start once the OPD preferences database update is run.";
+export const VIEW_ONLY_LINE = "You can look. Only a Super Admin can change the OPD schedule.";
+
+/** The step to open on: where the round is now. */
+export function tabFor(r: W.ClinicRoundAdmin["round"]): Tab {
+  if (!r || r.status === "cancelled") return "prefs";
+  if (r.status === "collecting") return r.open ? "prefs" : "leads";
+  if (r.status === "closed") return "leads";
+  if (r.status === "draft") return "preview";
+  return "published";
+}
+
+const live = (r: W.ClinicRoundAdmin["round"]) => !!r && r.status !== "published" && r.status !== "cancelled" && r.status !== "publishing";
+
+/* ------------------------------------------------------- 1 Preferences */
+
+function CloseTime({ on, time, setOn, setTime, label }: { on: string; time: string; setOn: (v: string) => void; setTime: (v: string) => void; label: string }) {
+  return (
+    <View style={{ gap: space[3] }}>
+      <DateField label={label} value={on} onChange={setOn} min={todayIST()} testID="round-close-on" />
+      <Field label="At" value={time} onChangeText={setTime} maxLength={8} hint="For example 9 pm. India time." testID="round-close-time" />
+    </View>
+  );
+}
+
+function OpenRound({ v }: { v: W.ClinicRoundAdmin }) {
+  const today = todayIST();
+  const last = v.history.find((h) => h.publishedAt);
+  const [start, setStart] = React.useState(v.defaults.startDate && v.defaults.startDate >= today ? v.defaults.startDate : addDays(today, 7));
+  const [end, setEnd] = React.useState(v.defaults.endDate && v.defaults.endDate >= today ? v.defaults.endDate : addDays(today, 62));
+  const [closesOn, setClosesOn] = React.useState(addDays(today, 5));
+  const [closesTime, setClosesTime] = React.useState("9 pm");
+  const [copy, setCopy] = React.useState(false);
+  const [asking, setAsking] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const { once, busy } = useOneAction();
+  const send = async () => {
+    const t = parseClock(closesTime);
+    if (!t) return setError("Write the time like 9 pm.");
+    if (end < start) return setError("The end date must be on or after the start date.");
+    setError(null);
+    const r = await once(() => adminRoundCalls.open({ cohortId: v.cohortId ?? "", startDate: start, endDate: end, closesOn, closesTime: t, notify: !copy, ...(copy && last ? { copyFromRoundId: last.id } : {}) }), copy ? "Answers copied. Pick leads next." : "Preferences are open. Students are told.");
+    if (r) setAsking(false);
+  };
+  return (
+    <Section title={last ? "Start the next period" : "Ask students for their OPD preference"}>
+      <View style={{ gap: space[4] }} testID="round-open-form">
+        <DateField label="OPD starts on" value={start} onChange={setStart} min={today} testID="round-start" />
+        <DateField label="OPD ends on" value={end} onChange={setEnd} min={start} testID="round-end" />
+        {last ? (
+          <View>
+            <OptionRow label="Ask students again" meta="The form opens with their last answers filled in" on={!copy} onPress={() => setCopy(false)} testID="round-ask-again" />
+            <OptionRow label="Use their last answers" meta="Nobody is asked. Go straight to leads" on={copy} onPress={() => setCopy(true)} testID="round-copy" />
+          </View>
+        ) : null}
+        {!copy ? <CloseTime label="Students can answer until" on={closesOn} time={closesTime} setOn={setClosesOn} setTime={setClosesTime} /> : null}
+        {error ? (
+          <T v="small" tone="alert" accessibilityRole="alert" testID="round-open-error">
+            {error}
+          </T>
+        ) : null}
+        <Button label={copy ? "Use their last answers" : "Open preferences"} onPress={() => setAsking(true)} testID="round-open" />
+      </View>
+      <Sheet open={asking} onClose={() => setAsking(false)} title={copy ? "Use their last answers?" : "Open preferences?"} testID="round-open-confirm">
+        <View style={{ gap: space[4] }}>
+          <T tone="muted" testID="round-open-line">
+            {copy ? "Their last answers are copied. Nobody is told." : `${v.answered.total} students will be told now.`}
+          </T>
+          <Button label="Yes, open" busy={busy} needsServer onPress={() => void send()} testID="round-open-go" />
+        </View>
+      </Sheet>
+    </Section>
+  );
+}
+
+/** Admin fills the form for one student: time of day and days (their dates away stay). */
+function FillSheet({ person, v, onClose }: { person: W.ClinicRoundPerson | null; v: W.ClinicRoundAdmin; onClose: () => void }) {
+  const [time, setTime] = React.useState<W.ClinicTimePref | null>(person?.timePref ?? null);
+  const [days, setDays] = React.useState<string[]>((person?.weekdays ?? []).map(String));
+  const { once, busy } = useOneAction();
+  if (!person || !v.round) return null;
+  const roundId = v.round.id;
+  const offer = v.defaults.weekdays.length ? v.defaults.weekdays : [1, 2, 3, 4, 5, 6];
+  return (
+    <Sheet open onClose={onClose} title={`Fill for ${person.name ?? "this student"}`} testID="round-fill-sheet">
+      <View style={{ gap: space[4] }}>
+        <View>
+          {(["morning", "evening", "either"] as const).map((p) => (
+            <OptionRow key={p} label={timePrefLabel(p, v.times)} on={time === p} onPress={() => setTime(p)} testID={`round-fill-${p}`} />
+          ))}
+        </View>
+        <MultiPills label="Days that suit them" value={days} onChange={setDays} options={offer.map((d) => ({ id: String(d), name: WEEKDAY_SHORT[d]! }))} testID="round-fill-day" />
+        {person.away ? (
+          <T v="small" tone="muted">
+            Their dates away stay as they are.
+          </T>
+        ) : null}
+        <Button
+          label="Save"
+          busy={busy}
+          disabled={!time}
+          needsServer
+          onPress={() => time && void once(() => adminRoundCalls.patch(roundId, { action: "pref", userId: person.userId, pref: { timePref: time, weekdays: days.map(Number).sort((a, b) => a - b), unavailable: person.awayDates } }), "Saved").then((r) => r && onClose())}
+          testID="round-fill-save"
+        />
+      </View>
+    </Sheet>
+  );
+}
+
+function PrefsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean }) {
+  const c = useTheme();
+  const r = v.round;
+  const [filter, setFilter] = React.useState<"all" | "none">("all");
+  const [ask, setAsk] = React.useState<"close" | "cancel" | "extend" | null>(null);
+  const [fill, setFill] = React.useState<W.ClinicRoundPerson | null>(null);
+  const [closesOn, setClosesOn] = React.useState(addDays(todayIST(), 2));
+  const [closesTime, setClosesTime] = React.useState("9 pm");
+  const [error, setError] = React.useState<string | null>(null);
+  const { once, busy } = useOneAction();
+  if (!live(r)) return canWrite ? <OpenRound v={v} /> : <Quiet>No OPD round is going now.</Quiet>;
+  const round = r!;
+  const people = filter === "none" ? v.people.filter((p) => !p.answered) : v.people;
+  const patch = (body: W.ClinicRoundPatchBody, done: string) => once(() => adminRoundCalls.patch(round.id, body), done).then((x) => x && setAsk(null));
+  const extend = () => {
+    const t = parseClock(closesTime);
+    if (!t) return setError("Write the time like 9 pm.");
+    setError(null);
+    void patch({ action: round.open ? "extend" : "reopen", closesOn, closesTime: t }, "Closing time changed");
+  };
+  return (
+    <View style={{ gap: space[4] }}>
+      <View style={{ gap: space[1] }}>
+        <T v="h3" num testID="round-answered">
+          {`${v.answered.count} of ${v.answered.total} have answered`}
+        </T>
+        <T v="small" tone="muted">
+          {`${ADMIN_STATUS_WORD[round.status]}. OPD ${dayMonth(round.startDate)} to ${dayMonth(round.endDate)}.${round.open ? ` Open until ${closeLine(round.closesAt)}.` : ""}`}
+        </T>
+        <T v="small" num testID="round-counts">
+          {`Morning ${v.counts.morning}, Evening ${v.counts.evening}, Either ${v.counts.either}, Not answered ${v.counts.none}`}
+        </T>
+      </View>
+      {canWrite ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+          {round.open ? <SmallButton label="Remind those who have not" busy={busy} onPress={() => void once(() => adminRoundCalls.remind(round.id), (x) => `Reminded ${x.notified} ${x.notified === 1 ? "student" : "students"}.`)} testID="round-remind" /> : null}
+          {round.open ? <SmallButton label="Close now" onPress={() => setAsk("close")} testID="round-close" /> : null}
+          {round.status === "collecting" || round.status === "closed" ? <SmallButton label={round.open ? "Give more time" : "Take answers again"} onPress={() => setAsk("extend")} testID="round-extend" /> : null}
+          <SmallButton label="Cancel this round" danger onPress={() => setAsk("cancel")} testID="round-cancel" />
+        </View>
+      ) : null}
+      <FilterChips label="Show" value={filter} onChange={setFilter} testID="round-filter" options={[{ id: "all", name: "Everyone" }, { id: "none", name: "Not answered", count: v.counts.none }]} />
+      <View>
+        {people.map((p) => (
+          <View key={p.userId} testID={`round-person-${p.userId}`} style={{ paddingVertical: space[3], gap: 2, borderTopWidth: 1, borderColor: c.hairline }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space[2], flexWrap: "wrap" }}>
+              <T v="bodyStrong" style={{ flexShrink: 1 }}>
+                {p.name ?? "Student"}
+              </T>
+              {p.roll ? (
+                <T v="caption" tone="muted">
+                  {p.roll}
+                </T>
+              ) : null}
+              {p.lead ? <Tag>Lead</Tag> : null}
+              {!p.answered ? <Tag tone="warn">Not answered</Tag> : null}
+            </View>
+            {p.answered || p.timePref ? (
+              <T v="small" tone="muted">
+                {[p.timePref ? (p.timePref === "either" ? "Either" : BATCH_NAME[p.timePref]) : null, p.weekdays.length ? p.weekdays.map((d) => WEEKDAY_SHORT[d]).join(", ") : null, p.away ? `${p.away} ${p.away === 1 ? "date" : "dates"} away` : null, p.source === "old" ? "From their earlier pick" : null, p.filledByAdmin ? "Filled by an admin" : null].filter(Boolean).join(". ")}
+              </T>
+            ) : null}
+            {canWrite && round.status !== "publishing" ? (
+              <View style={{ flexDirection: "row", paddingTop: space[1] }}>
+                <SmallButton label="Fill for this student" onPress={() => setFill(p)} testID={`round-fill-open-${p.userId}`} />
+              </View>
+            ) : null}
+          </View>
+        ))}
+        {!people.length ? <Quiet>Everyone has answered.</Quiet> : null}
+      </View>
+      <FillSheet key={fill?.userId ?? "none"} person={fill} v={v} onClose={() => setFill(null)} />
+      <Sheet open={ask === "close" || ask === "cancel"} onClose={() => setAsk(null)} title={ask === "cancel" ? "Cancel this round?" : "Close preferences now?"} testID="round-ask">
+        <View style={{ gap: space[4] }}>
+          <T tone="muted">{ask === "cancel" ? "The answers are kept for the record. Students see their OPD screen as before." : "Students can no longer change their answer. You can give more time after."}</T>
+          <Button kind={ask === "cancel" ? "quiet" : "primary"} label={ask === "cancel" ? "Cancel this round" : "Close now"} busy={busy} needsServer onPress={() => void patch({ action: ask === "cancel" ? "cancel" : "close" }, ask === "cancel" ? "Round cancelled" : "Preferences closed")} testID="round-ask-go" />
+        </View>
+      </Sheet>
+      <Sheet open={ask === "extend"} onClose={() => setAsk(null)} title={round.open ? "Give more time" : "Take answers again"} testID="round-extend-sheet">
+        <View style={{ gap: space[4] }}>
+          <CloseTime label="Students can answer until" on={closesOn} time={closesTime} setOn={setClosesOn} setTime={setClosesTime} />
+          {error ? (
+            <T v="small" tone="alert" accessibilityRole="alert">
+              {error}
+            </T>
+          ) : null}
+          <Button label="Save" busy={busy} needsServer onPress={extend} testID="round-extend-go" />
+        </View>
+      </Sheet>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------- 2 Leads */
+
+function LeadsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean }) {
+  const c = useTheme();
+  const r = v.round;
+  const [leads, setLeads] = React.useState<string[]>(r?.leadIds ?? []);
+  const [q, setQ] = React.useState("");
+  const { once, busy } = useOneAction();
+  if (!live(r)) return <Quiet>Open preferences first. Leads are picked for each round.</Quiet>;
+  const editable = canWrite && r!.status !== "publishing";
+  const liveLine = leadsLiveLine(v, leads);
+  const shown = v.people.filter((p) => !q.trim() || (p.name ?? "").toLowerCase().includes(q.trim().toLowerCase()) || (p.roll ?? "").toLowerCase().includes(q.trim().toLowerCase()));
+  const same = leads.length === r!.leadIds.length && leads.every((x) => r!.leadIds.includes(x));
+  return (
+    <View style={{ gap: space[4] }}>
+      <T v="small" testID="lead-suggest">
+        {suggestLine(v)}
+      </T>
+      <T v="small" tone={liveLine.alert ? "alert" : "muted"} num testID="lead-live">
+        {liveLine.text}
+      </T>
+      <SearchBox value={q} onChange={setQ} placeholder="Find a student" label="Find a student" testID="lead-search" />
+      <View>
+        {shown.map((p) => {
+          const on = leads.includes(p.userId);
+          return (
+            <View key={p.userId} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 48, borderTopWidth: 1, borderColor: c.hairline }}>
+              {editable ? <Check on={on} onPress={() => setLeads((l) => (on ? l.filter((x) => x !== p.userId) : [...l, p.userId]))} label={p.name ?? "Student"} testID={`lead-tick-${p.userId}`} /> : null}
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <T v={on ? "bodyStrong" : "body"}>{p.name ?? "Student"}</T>
+                <T v="caption" tone="muted">
+                  {p.timePref ? (p.timePref === "either" ? "Either" : BATCH_NAME[p.timePref]) : "Not answered"}
+                </T>
+              </View>
+              {!editable && on ? <Tag>Lead</Tag> : null}
+            </View>
+          );
+        })}
+      </View>
+      {editable ? <Button label={`Save ${leads.length} ${leads.length === 1 ? "lead" : "leads"}`} disabled={same} busy={busy} needsServer onPress={() => void once(() => adminRoundCalls.patch(r!.id, { action: "leads", leadIds: leads }), "Leads saved")} testID="lead-save" /> : null}
+    </View>
+  );
+}
+
+/* ---------------------------------------------------- 3 Make schedule */
+
+function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canWrite: boolean; preview: W.ClinicRoundPreview | undefined; onMade: () => void }) {
+  const r = v.round;
+  const d = v.defaults;
+  const [start, setStart] = React.useState(r?.startDate ?? d.startDate ?? todayIST());
+  const [end, setEnd] = React.useState(r?.endDate ?? d.endDate ?? todayIST());
+  const [days, setDays] = React.useState<string[]>(d.weekdays.map(String));
+  const [seats, setSeats] = React.useState(d.seatsPerSession);
+  const [more, setMore] = React.useState(false);
+  const [cases, setCases] = React.useState(d.caseTarget);
+  const [perVisit, setPerVisit] = React.useState(d.casesPerVisit);
+  const [keep, setKeep] = React.useState(false);
+  const { once, busy } = useOneAction();
+  if (!live(r)) return <Quiet>Open preferences first.</Quiet>;
+  const round = r!;
+  const moved = start !== round.startDate || end !== round.endDate;
+  const room = preview?.made ? roomLines(preview.room, preview.stats, preview.visitsEach) : [];
+  const make = () => void once(() => adminRoundCalls.make(round.id, { startDate: start, endDate: end, weekdays: days.map(Number).sort((a, b) => a - b), seatsPerSession: seats, caseTarget: cases, casesPerVisit: perVisit, ...(v.liveTeams ? { keepTeams: keep } : {}) }), "Schedule made. Nothing is published yet.").then((x) => x && onMade());
+  return (
+    <View style={{ gap: space[4] }}>
+      {round.open ? (
+        <Notice tone="warn" testID="make-open">
+          <T v="small">Preferences are still open. Close them first.</T>
+        </Notice>
+      ) : null}
+      <DateField label="From" value={start} onChange={setStart} testID="make-from" />
+      <DateField label="To" value={end} onChange={setEnd} min={start} testID="make-to" />
+      {moved ? (
+        <T v="small" tone="muted" testID="make-moved">
+          {`Students told us their away dates for ${dayMonth(round.startDate)} to ${dayMonth(round.endDate)} only.`}
+        </T>
+      ) : null}
+      <MultiPills label="OPD days of the week" value={days} onChange={setDays} options={[1, 2, 3, 4, 5, 6, 0].map((x) => ({ id: String(x), name: WEEKDAY_SHORT[x]! }))} testID="make-day" />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+        <T v="body" style={{ flex: 1 }}>
+          Students in one OPD session
+        </T>
+        <Stepper value={seats} onChange={setSeats} min={1} max={60} label="Students in one OPD session" small testID="make-seats" />
+      </View>
+      <Button kind="text" full={false} label={more ? "Less" : "More"} onPress={() => setMore((x) => !x)} testID="make-more" />
+      {more ? (
+        <View style={{ gap: space[3] }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+            <T v="body" style={{ flex: 1 }}>
+              Cases for each student
+            </T>
+            <Stepper value={cases} onChange={setCases} min={1} max={60} label="Cases for each student" small testID="make-cases" />
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+            <T v="body" style={{ flex: 1 }}>
+              Cases in one visit
+            </T>
+            <Stepper value={perVisit} onChange={setPerVisit} min={1} max={20} label="Cases in one visit" small testID="make-per-visit" />
+          </View>
+          {v.liveTeams ? (
+            <View>
+              <OptionRow label="Make new random teams" on={!keep} onPress={() => setKeep(false)} testID="make-new-teams" />
+              <OptionRow label="Keep the teams you have" on={keep} onPress={() => setKeep(true)} testID="make-keep-teams" />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+      <T v="small" tone="muted" num>
+        {`Each student gets ${Math.ceil(cases / Math.max(1, perVisit))} OPD visits.`}
+      </T>
+      {room.map((x, i) => (
+        <T key={i} v="small" tone={x.alert ? "alert" : "muted"}>
+          {x.text}
+        </T>
+      ))}
+      {canWrite ? <Button label="Make schedule" busy={busy} disabled={round.open || !days.length || end < start} needsServer onPress={make} testID="make-go" /> : null}
+    </View>
+  );
+}
+
+/* ----------------------------------------------------------- Requests */
+
+function DecideSheet({ item, decision, preview, onClose }: { item: ChangeRow | null; decision: "approve" | "reject"; preview: W.ClinicRoundPreview | undefined; onClose: () => void }) {
+  const [note, setNote] = React.useState("");
+  const [toDate, setToDate] = React.useState<string | null | undefined>(undefined);
+  const [toTeam, setToTeam] = React.useState<string | undefined>(undefined);
+  const { once, busy } = useOneAction();
+  if (!item) return null;
+  const who = item.name ?? "the student";
+  const teams = (preview?.teams ?? []).filter((t) => t.teamId && (!item.toBatch || t.batch === item.toBatch)).sort((a, b) => a.members.length - b.members.length);
+  const needsPick = decision === "approve" && ((item.kind === "date" && toDate === undefined) || (item.kind === "batch" && teams.length > 0 && !toTeam));
+  const apply = decision === "approve" ? (item.kind === "date" ? { apply: { toDate: toDate ?? null } } : item.kind === "batch" && toTeam ? { apply: { toTeamId: toTeam } } : {}) : {};
+  const send = () => void once(() => adminRoundCalls.decide(item.id, { decision, note: note.trim() || undefined, ...apply }), decision === "approve" ? `Approved for ${who}` : "Not approved").then((r) => r !== undefined && onClose());
+  return (
+    <Sheet open onClose={onClose} title={`${decision === "approve" ? "Approve" : "Not approve"}: ${who}`} testID="chg-sheet">
+      <View style={{ gap: space[4] }}>
+        <T v="small" tone="muted">
+          {changeAsk(item)}
+        </T>
+        {decision === "approve" && item.kind === "date" ? (
+          <View>
+            <T v="small">Replacement day</T>
+            {item.replacements.map((o) => (
+              <OptionRow key={`${o.date}|${o.batch}`} label={`${dateLabel(o.date)}, ${o.batch}`} meta={[o.teamName, `${o.freeSeats} free`, o.ticked ? "A day they ticked" : null].filter(Boolean).join(". ")} on={toDate === o.date} onPress={() => setToDate(o.date)} testID={`chg-to-${o.date}`} />
+            ))}
+            <OptionRow label="No replacement" meta="They have one visit fewer" on={toDate === null} onPress={() => setToDate(null)} testID="chg-to-none" />
+          </View>
+        ) : null}
+        {decision === "approve" && item.kind === "batch" && teams.length ? (
+          <View>
+            <T v="small">Which team</T>
+            {teams.map((t, i) => (
+              <OptionRow key={t.key} label={t.name} meta={`${BATCH_NAME[t.batch]}, ${t.members.length} students${i === 0 ? ". Smallest" : ""}`} on={toTeam === t.teamId} onPress={() => setToTeam(t.teamId!)} testID={`chg-team-${t.key}`} />
+            ))}
+          </View>
+        ) : null}
+        <Field label="Note to the student (optional)" value={note} onChangeText={setNote} maxLength={200} testID="chg-note" />
+        <Button kind={decision === "approve" ? "primary" : "quiet"} label={decision === "approve" ? "Approve" : "Not approve"} busy={busy} disabled={needsPick} needsServer onPress={send} testID="chg-go" />
+      </View>
+    </Sheet>
+  );
+}
+
+const STATUS_WORD: Record<W.ClinicDayRequestStatus, string> = { pending: "Waiting", approved: "Approved", rejected: "Not approved", withdrawn: "Withdrawn" };
+
+function RequestsTab({ canWrite, preview }: { canWrite: boolean; preview: W.ClinicRoundPreview | undefined }) {
+  const c = useTheme();
+  const [status, setStatus] = React.useState<"pending" | "all">("pending");
+  const q = useChangeQueue(status);
+  const [open, setOpen] = React.useState<{ item: ChangeRow; d: "approve" | "reject" } | null>(null);
+  return (
+    <View style={{ gap: space[3] }}>
+      <FilterChips label="Show" value={status} onChange={setStatus} testID="chg-filter" options={[{ id: "pending", name: "Waiting" }, { id: "all", name: "All" }]} />
+      <ClinicLoaded admin q={q} what="change requests" skeleton={<RowsSkeleton rows={3} />}>
+        {(d) =>
+          !d.ready ? (
+            <Quiet>{NOT_READY_LINE}</Quiet>
+          ) : d.requests.length ? (
+            <View>
+              {d.requests.map((r) => (
+                <View key={r.id} testID={`chg-${r.id}`} style={{ paddingVertical: space[4], gap: space[1], borderTopWidth: 1, borderColor: c.hairline }}>
+                  <T v="bodyStrong">{r.name ?? "Student"}</T>
+                  <T v="small">{[changeAsk(r), r.teamName].filter(Boolean).join(". ")}</T>
+                  {r.reason ? (
+                    <T v="small" tone="muted">
+                      “{r.reason}”
+                    </T>
+                  ) : null}
+                  {r.status !== "pending" ? (
+                    <T v="caption" tone="muted">
+                      {STATUS_WORD[r.status]}
+                      {r.decisionNote ? `. Note: ${r.decisionNote}` : ""}
+                    </T>
+                  ) : null}
+                  {r.status === "pending" && canWrite && r.kind !== "weekday" ? (
+                    <View style={{ flexDirection: "row", gap: space[2], paddingTop: space[1] }}>
+                      <SmallButton label="Approve" onPress={() => setOpen({ item: r, d: "approve" })} testID={`chg-${r.id}-approve`} />
+                      <SmallButton label="Not approve" danger onPress={() => setOpen({ item: r, d: "reject" })} testID={`chg-${r.id}-reject`} />
+                    </View>
+                  ) : null}
+                </View>
+              ))}
+            </View>
+          ) : (
+            <Quiet>{status === "pending" ? "Nothing waiting." : "No requests yet."}</Quiet>
+          )
+        }
+      </ClinicLoaded>
+      <DecideSheet key={open ? `${open.item.id}|${open.d}` : "none"} item={open?.item ?? null} decision={open?.d ?? "approve"} preview={preview} onClose={() => setOpen(null)} />
+    </View>
+  );
+}
+
+/* -------------------------------------------------------------- screen */
+
+/** The newest published round: the current one, or the newest in the history (the next period may be collecting answers). */
+export function publishedRound(v: Pick<W.ClinicRoundAdmin, "round" | "history">): NonNullable<W.ClinicRoundAdmin["round"]> | null {
+  if (v.round?.status === "published") return v.round;
+  const h = v.history.filter((x) => x.publishedAt).sort((a, b) => (a.publishedAt! < b.publishedAt! ? 1 : -1))[0];
+  return h ? { id: h.id, status: "published", closesAt: "", startDate: h.startDate, endDate: h.endDate, maxUnavailable: 0, leadIds: [], edits: 0, madeAt: null, publishedAt: h.publishedAt, open: false } : null;
+}
+
+function Body({ v }: { v: W.ClinicRoundAdmin }) {
+  const role = useAdminRole();
+  const canWrite = v.canWrite && role.canWrite;
+  const r = v.round;
+  const [tab, setTab] = React.useState<Tab>(() => tabFor(r));
+  const pq = useRoundPreview(r && r.status !== "collecting" && r.status !== "cancelled" && r.status !== "published" ? r.id : null);
+  const p = pq.data;
+  // The newest published schedule: this round, or (while the next period collects answers) the last one published.
+  const pub = publishedRound(v);
+  const ppq = useRoundPreview(pub?.id ?? null);
+  const casesPerVisit = v.defaults.casesPerVisit;
+  return (
+    <View style={{ gap: space[4] }}>
+      {!canWrite ? (
+        <T v="small" tone="muted" testID="round-view-only">
+          {VIEW_ONLY_LINE}
+        </T>
+      ) : null}
+      <ScrollTabs<Tab> tabs={TABS} value={tab} onChange={setTab} />
+      <TabSwap tabs={TABS} value={tab} gap={space[4]}>
+        {tab === "prefs" ? (
+          <PrefsTab v={v} canWrite={canWrite} />
+        ) : tab === "leads" ? (
+          <LeadsTab key={r?.id ?? "none"} v={v} canWrite={canWrite} />
+        ) : tab === "make" ? (
+          <MakeTab key={r?.id ?? "none"} v={v} canWrite={canWrite} preview={p} onMade={() => setTab("preview")} />
+        ) : tab === "preview" ? (
+          r && (r.status === "draft" || r.status === "closed" || r.status === "publishing") ? (
+            <ClinicLoaded admin q={pq} what="the preview" skeleton={<RowsSkeleton rows={6} />}>
+              {(x) => <PreviewBody p={x} round={r} canWrite={canWrite} casesPerVisit={casesPerVisit} live={false} onPublished={() => setTab("published")} />}
+            </ClinicLoaded>
+          ) : (
+            <Quiet>{r?.status === "published" ? "This schedule is published. See step 5." : "No schedule yet. Make it in step 3."}</Quiet>
+          )
+        ) : tab === "published" ? (
+          pub ? (
+            <ClinicLoaded admin q={ppq} what="the published schedule" skeleton={<RowsSkeleton rows={6} />}>
+              {(x) => <PreviewBody p={x} round={pub} canWrite={canWrite} casesPerVisit={casesPerVisit} live />}
+            </ClinicLoaded>
+          ) : (
+            <Quiet>Nothing is published yet.</Quiet>
+          )
+        ) : (
+          <RequestsTab canWrite={canWrite} preview={pub ? ppq.data : undefined} />
+        )}
+      </TabSwap>
+      {r?.status === "published" && tab === "published" && canWrite ? <Button kind="quiet" label="Start the next period" onPress={() => setTab("prefs")} testID="round-next" /> : null}
+    </View>
+  );
+}
+
+/** OPD schedule: preferences, leads, make, preview, publish, change requests. */
+export function AdminRoundScreen() {
+  const q = useRoundAdmin();
+  const { refresh, refreshing } = useRefreshAdmin();
+  return (
+    <Screen testID="admin-round" title="OPD schedule" onRefresh={refresh} refreshing={refreshing}>
+      <ClinicLoaded admin q={q} what="the OPD schedule" skeleton={<RowsSkeleton rows={6} />}>
+        {(v) =>
+          !v.ready ? (
+            <Notice testID="round-not-ready">
+              <T v="small">{NOT_READY_LINE}</T>
+            </Notice>
+          ) : (
+            <Body key={v.round?.id ?? "none"} v={v} />
+          )
+        }
+      </ClinicLoaded>
+    </Screen>
+  );
+}

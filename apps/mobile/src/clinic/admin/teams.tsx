@@ -2,6 +2,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
+import { go } from "@/api/prefetch";
 import { adminFailLine, useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { Check, FilterChips, Notice, OptionRow, Quiet, ScrollTabs, SmallButton, Tag } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
@@ -11,6 +12,7 @@ import { space, useTheme } from "@/theme";
 import { useCohortId } from "../api";
 import { BATCH_NAME } from "../logic";
 import { adminTeamCalls, clock12, dayKeyLabel, moveLine, removeLine, syncLine, timesLine, useDayRequests, useTeamSchedule, useTeamsAdmin, WEEKDAY_LONG, WEEKDAY_SHORT } from "../teams";
+import { changeAsk } from "../rounds";
 import { ClinicLoaded } from "./kit";
 import { checkTimes } from "./timetable";
 
@@ -38,6 +40,16 @@ function useOneAction() {
     }
   };
   return { once, busy: !!busy };
+}
+
+/** The cohort's schedule is made from preferences: the old team tools only rename and change leads. */
+export const ROUND_MODE_LINE = "This cohort's OPD schedule is made from preferences. Open OPD schedule to change it.";
+function RoundMode() {
+  return (
+    <Notice testID="teams-round-mode" action={<Button kind="quiet" full={false} label="Open OPD schedule" onPress={() => go("/admin/clinic/schedule")} testID="teams-round-open" />}>
+      <T v="small">{ROUND_MODE_LINE}</T>
+    </Notice>
+  );
 }
 
 function NotReady({ what }: { what: string }) {
@@ -299,6 +311,7 @@ function TeamsTab() {
           <NotReady what="OPD teams" />
         ) : (
           <View style={{ gap: space[5] }}>
+            {v.mode === "round" ? <RoundMode /> : null}
             {(["morning", "evening"] as const).map((b) => {
               const teams = v.teams.filter((t) => t.batch === b);
               const w = v.waiting.find((x) => x.batch === b);
@@ -400,7 +413,7 @@ function RequestsTab() {
                 <View key={r.id} testID={`dayreq-${r.id}`} style={{ paddingVertical: space[4], gap: space[1], borderTopWidth: 1, borderColor: c.hairline }}>
                   <T v="bodyStrong">{r.name ?? "Student"}</T>
                   <T v="small">
-                    Every {WEEKDAY_LONG[r.weekday]}
+                    {r.kind && r.kind !== "weekday" ? changeAsk({ kind: r.kind, fromDate: null, toBatch: null }) : `Every ${WEEKDAY_LONG[r.weekday]}`}
                     {r.batch ? `, ${BATCH_NAME[r.batch].toLowerCase()}` : ""}
                     {r.teamName ? `, ${r.teamName}` : ""}
                   </T>

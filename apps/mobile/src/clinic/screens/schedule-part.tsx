@@ -19,7 +19,8 @@ import { ChangeSheet } from "./change-sheet";
 import { ConfirmStep } from "./leave";
 
 /**
- * What a student sees once the OPD schedule is published: My OPD (team, time
+ * What a student sees once an OPD schedule is published (also while the next
+ * period's preferences are open, under the form): My OPD (team, time
  * of day, lead), the time-of-day note, My team, the team chat link, and Ask
  * for a change with its status. The OPD days themselves stay in the screen's
  * own "My OPD days" list (with "With Team ..." on a day with another team).
@@ -142,8 +143,9 @@ function AskChange({ data }: { data: W.ClinicMyRound }) {
 }
 
 export function SchedulePart({ data }: { data: W.ClinicMyRound | undefined }) {
+  // The published schedule shows whenever the server sends one, also while the next period's preferences are open.
   const r = data?.ready ? data.round : null;
-  if (!data || !r || r.status !== "published" || !data.schedule) return null;
+  if (!data || !r || !data.schedule) return null;
   const s = data.schedule;
   const t = s.team;
   const members = t ? [...t.members].sort((a, b) => Number(b.lead) - Number(a.lead)) : [];
@@ -210,7 +212,7 @@ export function MyOpdTeamRow() {
   const c = useTheme();
   const q = useMyRound();
   const d = q.data;
-  const t = d?.ready && d.round?.status === "published" ? d.schedule?.team : null;
+  const t = d?.ready && d.round ? d.schedule?.team : null;
   if (!d || !t) return null;
   const next = d.schedule?.days.find((x) => x.date >= todayIST());
   return <Row testID="me-opd-team" title="My OPD team" meta={next ? `${t.name}. Next: ${dateLabel(next.date)}` : t.name} icon={<Users size={20} color={c.ink} />} onPress={() => go("/clinic/opd")} />;
