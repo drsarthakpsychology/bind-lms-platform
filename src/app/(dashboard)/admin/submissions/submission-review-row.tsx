@@ -27,11 +27,13 @@ export function SubmissionReviewRow({
   studentEmail,
   courseTitle,
   lessonTitle,
+  lessonHref = null,
   assignmentTitle,
   submittedAt,
   isLate,
   status,
   textContent,
+  linkUrl = null,
   audioStoragePath,
   note,
   score,
@@ -43,11 +45,15 @@ export function SubmissionReviewRow({
   studentEmail: string;
   courseTitle: string;
   lessonTitle: string;
+  /** The lecture's task review (per-lecture view). */
+  lessonHref?: string | null;
   assignmentTitle: string;
   submittedAt: string;
   isLate: boolean;
-  status: "pending_review" | "approved" | "returned";
+  status: "pending_review" | "approved" | "returned" | "redo" | "rejected";
   textContent: string | null;
+  /** The checked post link of a link task (opens in a new tab). */
+  linkUrl?: string | null;
   audioStoragePath: string | null;
   note: string | null;
   score: number | null;
@@ -131,11 +137,11 @@ export function SubmissionReviewRow({
             </span>
             <span className="mt-1 flex flex-wrap items-center gap-x-3 type-small text-muted-foreground md:hidden">
               <span className="type-num">{submittedAt}</span>
-              <V2Status graded={graded} late={isLate} />
+              <V2Status status={status} late={isLate} />
             </span>
           </span>
           <span className="hidden type-small text-muted-foreground type-num md:block">{submittedAt}</span>
-          <span className="hidden md:block"><V2Status graded={graded} late={isLate} /></span>
+          <span className="hidden md:block"><V2Status status={status} late={isLate} /></span>
           <ChevronDown className={"size-4 text-muted-foreground transition-transform " + (open ? "rotate-180" : "")} aria-hidden />
         </button>
       ) : (
@@ -156,7 +162,7 @@ export function SubmissionReviewRow({
           {isLate && <Badge variant="pending">Late</Badge>}
           <Badge variant={graded ? "graded" : "pending"}>
             {graded ? <CheckCircle2 className="size-3" aria-hidden /> : <Clock className="size-3" aria-hidden />}
-            {status === "pending_review" ? "Pending" : "Graded"}
+            {STATUS_WORDS[status]}
           </Badge>
           <ChevronDown className={"size-4 text-muted-foreground transition-transform " + (open ? "rotate-180" : "")} aria-hidden />
         </span>
@@ -165,6 +171,16 @@ export function SubmissionReviewRow({
 
       {open && (
         <CardContent className={v2 ? "space-y-4 px-0 pt-2 pb-5" : "space-y-4 border-t-2 border-border"}>
+          {lessonHref ? (
+            <a href={lessonHref} className="inline-flex min-h-9 items-center text-small font-semibold text-link underline underline-offset-4">
+              Open this lecture&apos;s task review
+            </a>
+          ) : null}
+          {linkUrl ? (
+            <a href={linkUrl} target="_blank" rel="noopener noreferrer nofollow" className="block text-small font-semibold text-link underline underline-offset-4 [overflow-wrap:anywhere]">
+              {linkUrl}
+            </a>
+          ) : null}
           {/* Student's submission */}
           {textContent && (
             <div className="whitespace-pre-wrap rounded-md border-2 border-border bg-secondary/60 p-3 text-small text-foreground">
@@ -266,13 +282,13 @@ export function SubmissionReviewRow({
                   Return feedback
                 </Button>
                 <Button type="button" variant="outline" size="sm" onClick={handleApprove} disabled={isPending}>
-                  Approve
+                  Accept
                 </Button>
               </>
             ) : (
               <span className="text-caption text-muted-foreground">
-                {status === "returned" ? "Feedback returned to student." : "Approved."}
-                {score !== null && ` Score: ${score}/100.`}
+                {status === "returned" ? "Feedback returned to student." : `${STATUS_WORDS[status]}.`}
+                {score !== null && ` Marks: ${score}.`}
               </span>
             )}
           </div>
@@ -282,13 +298,16 @@ export function SubmissionReviewRow({
   );
 }
 
+const STATUS_WORDS: Record<string, string> = { pending_review: "To check", approved: "Accepted", returned: "Graded", redo: "Do it again", rejected: "Not accepted" };
+
 /** Admin v2 status: a dot plus words, never colour alone. */
-function V2Status({ graded, late }: { graded: boolean; late: boolean }) {
+function V2Status({ status, late }: { status: string; late: boolean }) {
+  const dot = status === "pending_review" ? "bg-status-warn" : status === "rejected" ? "bg-status-alert-fg" : status === "redo" ? "bg-link" : "bg-status-ok";
   return (
     <span className="inline-flex items-center gap-1.5 type-small font-medium text-foreground">
-      <span aria-hidden className={"size-2 shrink-0 rounded-full " + (graded ? "bg-status-ok" : "bg-status-warn")} />
-      {graded ? "Graded" : "Waiting"}
-      {late ? <span className="text-status-alert-fg">· Late</span> : null}
+      <span aria-hidden className={"size-2 shrink-0 rounded-full " + dot} />
+      {STATUS_WORDS[status] ?? status}
+      {late ? <span className="text-status-alert-fg">· Sent late</span> : null}
     </span>
   );
 }
