@@ -749,6 +749,16 @@ describe("admin clinic screens", () => {
     await wf(() => expect(screen.getByTestId("opd-publish")).toBeTruthy());
   });
 
+  it("OPD on a server without the teams route: the old timetable at once", async () => {
+    const real = api.get.bind(api);
+    spy(api, "get").mockImplementation((async (path: string, opts?: never) => {
+      if (path === "/clinic/admin/opd/schedule") throw new ApiFailure("not_found", "This part of the app is not on the server yet. Update the app, or try again later.", 404);
+      return real(path, opts);
+    }) as never);
+    await render(<AdminOpdScreen />);
+    await waitFor(() => expect(screen.getByTestId("opd-generate")).toBeTruthy(), { timeout: 1500 });
+  });
+
   it("Trackers list everyone", async () => {
     await render(<AdminTrackersScreen />);
     await wf(() => expect(screen.getByTestId("trk-u-student")).toBeTruthy());

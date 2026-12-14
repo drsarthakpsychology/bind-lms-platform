@@ -3,6 +3,7 @@ import type { ClinicSessionAttendanceList } from "@/lib/clinic/types";
 import { KIND_LABEL, dayShort, timeRange } from "@/components/clinic/format";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, RowLink, Rows, Status, btn, control } from "../../_v2/kit";
+import { RangeDownload } from "./range-download";
 
 /**
  * Attendance by session: every session by the title the owner gave it, found
@@ -43,13 +44,11 @@ export function SessionAttendanceList({ data, q, kind, hrefFor, canExport = fals
         </button>
       </form>
       {canExport && data.cohortId ? (
-        (Date.parse(data.to) - Date.parse(data.from)) / 86_400_000 > 186 ? (
+        data.to < data.from ? null : (Date.parse(data.to) - Date.parse(data.from)) / 86_400_000 > 186 ? (
           <p className="type-small text-muted-foreground">To download every session as one file, pick six months or fewer.</p>
         ) : (
           <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 type-small text-muted-foreground">
-            <a href={rangeCsvHref(data)} download className={btn.quiet}>
-              Download every session in these dates
-            </a>
+            <RangeDownload href={rangeCsvHref(data)} label="Download every session in these dates" />
             <span>One spreadsheet, {dayShort(data.from)} to {dayShort(data.to)}.</span>
           </p>
         )

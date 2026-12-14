@@ -258,6 +258,20 @@ export async function buildTeamsFor(db: Db, body: ClinicBuildTeamsBody, actor: s
   return { view: await teamsView(db, cohortId, now), sync };
 }
 
+const NOT_EMPTY = "Only an empty team can be deleted. Move or take out its students first.";
+
+/**
+ * Delete a team only while nobody is in it. The members are read again right
+ * before the delete (a move a moment ago counts), and a move that lands during
+ * the delete itself finds the team gone and says so (see the move in editTeam).
+ * Fully atomic would need a database function; this keeps the window to one call.
+ */
+export async function deleteEmptyTeam(db: Db, cohortId: string, teamId: string): Promise<void> {
+  const now = must(await db.from("clinic_team_members").select("user_id").eq("cohort_id", cohortId).eq("team_id", teamId), [] as { user_id: string }[]);
+  if (now.length) throw new ApiFail("conflict", NOT_EMPTY);
+  must(await db.from("clinic_teams").delete().eq("id", teamId).eq("cohort_id", cohortId), null);
+}
+
 /** One change by hand: move a student, change a lead, rename a team, take a student out of a team, or delete an empty team. */
 export async function editTeam(db: Db, body: ClinicTeamEditBody, actor: string, now: number): Promise<ClinicTeamsResult> {
   const cohortId = await requireCohort(db, body.cohortId);
@@ -283,8 +297,8 @@ export async function editTeam(db: Db, body: ClinicTeamEditBody, actor: string, 
     must(await db.from("clinic_team_members").delete().eq("cohort_id", cohortId).eq("user_id", body.userId).eq("team_id", team.id), null);
   } else if (body.action === "delete") {
     // Only an empty team: an empty team never gets OPD days, so the schedule does not change.
-    if (loaded.members.some((m) => m.team_id === team.id)) throw new ApiFail("conflict", "Only an empty team can be deleted. Move or take out its students first.");
-    must(await db.from("clinic_teams").delete().eq("id", team.id), null);
+    if (loaded.members.some((m) => m.team_id === team.id)) throw new ApiFail("conflict", NOT_EMPTY);
+    await deleteEmptyTeam(db, cohortId, team.id);
   } else {
     const people = await cohortStudents(db, cohortId);
     if (!people.some((p) => p.userId === body.userId)) throw new ApiFail("not_found", "That student is not in this cohort.");
@@ -295,6 +309,8 @@ export async function editTeam(db: Db, body: ClinicTeamEditBody, actor: string, 
       if (old?.lead_id === body.userId) must(await db.from("clinic_teams").update({ lead_id: null }).eq("id", old.id), null);
     }
     must(await db.from("clinic_team_members").upsert({ cohort_id: cohortId, user_id: body.userId, team_id: team.id, added_by: actor, added_at: new Date(now).toISOString() }, { onConflict: "cohort_id,user_id" }), null);
+    // A delete of this team at the same moment would drop the new membership with it: say so instead of a silent "moved".
+    if (!must(await db.from("clinic_teams").select("id").eq("id", team.id), [] as { id: string }[]).length) throw new ApiFail("conflict", "That team was just deleted. Pick another team.");
     // The team's time of day is the student's time of day.
     must(await db.from("clinic_opd_prefs").upsert({ user_id: body.userId, cohort_id: cohortId, batch: team.batch, set_by: actor, updated_at: new Date(now).toISOString() }, { onConflict: "user_id,cohort_id" }), null);
     sync = await syncSchedule(db, cohortId, actor, now, { onlyUsers: [body.userId], placeNew: false });

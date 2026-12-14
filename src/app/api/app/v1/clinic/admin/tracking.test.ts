@@ -450,6 +450,10 @@ describe("attendance by session", () => {
     expect(lines).toHaveLength(1 + 3 * 3);
     expect(lines[1]!.startsWith("Psychopathology seminar,2026-11-15")).toBe(true);
     expect(r.data.csv).toContain("'=HYPERLINK(1)");
+    // A note with an empty line inside stays whole (quoted), not cut into rows.
+    (G.db.tables.clinic_attendance!.at(-1) as Record<string, unknown>).note = "Phone dead\r\n\r\nCame at 9";
+    const multi = await get(rangeCsvRoute, "/clinic/admin/attendance/csv?from=2026-11-15&to=2026-11-16", T.admin);
+    expect(multi.data.csv).toContain('"Phone dead\r\n\r\nCame at 9"');
     const one = await get(rangeCsvRoute, "/clinic/admin/attendance/csv?from=2026-11-16&to=2026-11-16", T.admin);
     expect(one.data.sessions).toBe(2);
     const none = await get(rangeCsvRoute, "/clinic/admin/attendance/csv?from=2026-12-01&to=2026-12-02", T.admin);

@@ -15,6 +15,8 @@ vi.mock("@/lib/app-api/push", () => ({ queuePush: () => undefined }));
 
 import { clearDeviceCache } from "@/lib/app-api/devices";
 import { weekday } from "@/lib/clinic/time";
+import { clinicDb } from "@/lib/clinic/db";
+import { deleteEmptyTeam } from "@/lib/clinic/teams";
 import { GET as myTeam } from "./opd/team/route";
 import { POST as askDay } from "./opd/day-request/route";
 import { DELETE as withdraw } from "./opd/day-request/[id]/route";
@@ -216,6 +218,11 @@ describe("OPD teams: making teams", () => {
     expect((await patch({ action: "remove", teamId: b!.id, userId: sid(6) })).status).toBe(409);
     // Empty the team, then delete it.
     for (const m of team.members) await patch({ action: "remove", teamId: b!.id, userId: m.userId });
+    // A student moved in a moment ago (after the list was read): the delete reads again and refuses; nobody loses a team.
+    G.db.tables.clinic_team_members!.push({ cohort_id: COHORT, user_id: "77777777-7777-4777-8777-777777777777", team_id: b!.id, added_by: ADMIN_ID, added_at: "2026-12-01T00:00:00Z" });
+    await expect(deleteEmptyTeam(clinicDb(), COHORT, b!.id)).rejects.toMatchObject({ code: "conflict", message: "Only an empty team can be deleted. Move or take out its students first." });
+    expect((G.db.tables.clinic_teams as { id: string }[]).some((t) => t.id === b!.id)).toBe(true);
+    G.db.tables.clinic_team_members = (G.db.tables.clinic_team_members as { user_id: string }[]).filter((m) => m.user_id !== "77777777-7777-4777-8777-777777777777") as never;
     const del = await patch({ action: "delete", teamId: b!.id });
     expect(del.status).toBe(200);
     expect((del.data.view.teams as { id: string }[]).map((t) => t.id)).toEqual([a!.id]);
