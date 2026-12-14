@@ -300,8 +300,8 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
                 {rows.map((p) => (
                   <React.Fragment key={p.userId}>
                     <tr className={table.tr}>
-                      <td className={table.td}>
-                        <span className="font-semibold [overflow-wrap:anywhere]">{p.name ?? "Student"}</span>
+                      <td className={cn(table.td, "min-w-[9rem]")}>
+                        <span className="font-semibold break-words">{p.name ?? "Student"}</span>
                         {p.roll ? <span className="ml-2 text-muted-foreground">{p.roll}</span> : null}
                         {p.lead ? <span className="ml-2 text-muted-foreground">Lead</span> : null}
                       </td>
