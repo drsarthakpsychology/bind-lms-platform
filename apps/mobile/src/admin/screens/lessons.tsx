@@ -25,10 +25,16 @@ export function statusChangeWords(title: string, from: LessonStatus, to: LessonS
   return { title: `Hide ${title}?`, body: "It disappears from every student's course at once. Their progress is kept. You can show it again any time.", confirm: "Hide it", danger: true };
 }
 
+/** The server's plain line after a change (for example the task's due time could not be set on unlock), or null. Pure, so it is tested. */
+export function lessonNotice(r: unknown): string | null {
+  const n = r && typeof r === "object" ? (r as { notice?: unknown }).notice : null;
+  return typeof n === "string" && n.trim() ? n.trim() : null;
+}
+
 const lessonMeta = (l: AdminLessonRow) => [l.week !== null ? `Week ${l.week}` : null, l.hasVideo ? null : "No video yet"].filter(Boolean).join(" · ") || undefined;
 
 /** One lesson: its status, one tap to change (asks first), and its title. */
-function LessonSheet({ lesson, statusReady, onClose }: { lesson: AdminLessonRow | null; statusReady: boolean; onClose: () => void }) {
+function LessonSheet({ lesson, statusReady, onClose, onNotice }: { lesson: AdminLessonRow | null; statusReady: boolean; onClose: () => void; onNotice: (line: string) => void }) {
   const { viewOnly } = useAdminRole();
   const { run, busy } = useAdminAction();
   const [ask, setAsk] = React.useState<LessonStatus | null>(null);
@@ -46,9 +52,13 @@ function LessonSheet({ lesson, statusReady, onClose }: { lesson: AdminLessonRow 
   const setStatus = async () => {
     const to = ask;
     if (!to) return;
-    const r = await run("switch", () => opsCalls.setLessonStatus(lesson.id, to), { done: `${lesson.title}: ${LESSON_STATUS[to].label.toLowerCase()}`, tag: "lesson-status" });
+    const r = await run("switch", () => opsCalls.setLessonStatus(lesson.id, to), { done: (x) => lessonNotice(x) ?? `${lesson.title}: ${LESSON_STATUS[to].label.toLowerCase()}`, tag: "lesson-status" });
     setAsk(null);
-    if (r) onClose();
+    if (r) {
+      const n = lessonNotice(r);
+      if (n) onNotice(n);
+      onClose();
+    }
   };
   const rename = async () => {
     const p = lessonTitleProblem(title);
@@ -97,6 +107,7 @@ export function AdminLessonsScreen() {
   const q = useLessons();
   const [course, setCourse] = React.useState("");
   const [openId, setOpenId] = React.useState<string | null>(null);
+  const [notice, setNotice] = React.useState<string | null>(null);
   const all = q.data?.courses ?? [];
   const open = all.flatMap((x) => x.lessons).find((l) => l.id === openId) ?? null;
   return (
@@ -106,6 +117,11 @@ export function AdminLessonsScreen() {
           const shown = d.courses.filter((x) => !course || x.id === course);
           return (
             <View style={{ gap: space[5] }}>
+              {notice ? (
+                <Notice tone="warn" testID="lessons-notice" action={<Button kind="text" label="Close" onPress={() => setNotice(null)} testID="lessons-notice-close" />}>
+                  {notice}
+                </Notice>
+              ) : null}
               <Row title="Uploads are done on the website" meta="Add a lecture or change its video from a computer" icon={<MonitorUp size={20} color={c.ink} />} onPress={() => void openLink(`${config.site}/admin/courses`)} testID="lessons-website" />
               {d.courses.length > 1 ? <FilterChips label="Course" value={course} onChange={setCourse} options={[{ id: "", name: "All" }, ...d.courses.map((x) => ({ id: x.id, name: x.title }))]} testID="lessons-course" /> : null}
               {!d.courses.length ? <EmptyState title="No courses yet" body="Make a course on the website first." /> : null}
@@ -126,7 +142,7 @@ export function AdminLessonsScreen() {
           );
         }}
       </Loaded>
-      <LessonSheet lesson={open} statusReady={q.data?.statusReady ?? true} onClose={() => setOpenId(null)} />
+      <LessonSheet lesson={open} statusReady={q.data?.statusReady ?? true} onClose={() => setOpenId(null)} onNotice={setNotice} />
     </Screen>
   );
 }

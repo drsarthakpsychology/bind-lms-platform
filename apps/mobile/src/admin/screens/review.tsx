@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useLocalSearchParams } from "expo-router";
 import { openLink } from "@/lib/open";
 import { FileText, Mic } from "lucide-react-native";
 import { View } from "react-native";
@@ -14,6 +15,8 @@ import { ago, day } from "../format";
 import { ConfirmSheet, Facts, Loaded, Notice, Status } from "../kit";
 import { openStudent } from "../nav";
 import { useAdminRole, VIEW_ONLY_LINE } from "../role";
+import { LectureReviewScreen, TaskLectureRows } from "./review-lecture";
+import { LinkRow } from "./review-sheets";
 
 /**
  * A score is optional (the website's Return feedback), and when given it is a
@@ -72,6 +75,7 @@ function GradeSheet({ s, onClose }: { s: Submission | null; onClose: () => void 
             openStudent(s.studentId);
           }}
         />
+        {s.link ? <RowList><LinkRow link={s.link} testID="sub-link" /></RowList> : null}
         {s.files?.length ? (
           <RowList>
             {s.files.map((f) => (
@@ -101,6 +105,16 @@ function GradeSheet({ s, onClose }: { s: Submission | null; onClose: () => void 
     </Sheet>
   );
 }
+
+/** A hand-in's word in the list: waiting, a grade, or the task decision (Do it again and Not accepted are decided, not waiting). */
+export function subWord(s: Submission): string {
+  if (s.status === "pending") return "To grade";
+  if (s.reviewed === "redo") return "Do it again";
+  if (s.reviewed === "rejected") return "Not accepted";
+  if (s.grade !== null) return `${s.grade}/${s.maxGrade}`;
+  return s.reviewed === "approved" ? "Approved" : "Returned";
+}
+const subTone = (s: Submission) => (s.status === "pending" ? "warn" : s.reviewed === "redo" ? "info" : s.reviewed === "rejected" ? "alert" : "ok");
 
 function SignOffSheet({ x, onClose }: { x: SignOff | null; onClose: () => void }) {
   const { canWrite } = useAdminRole();
@@ -155,7 +169,7 @@ function Submissions() {
           d.items.length ? (
             <RowList>
               {d.items.map((s) => (
-                <Row key={s.id} testID={`sub-${s.id}`} title={s.studentName} meta={`${s.assignment} · ${ago(s.submittedAt)}`} trailing={<Status tone={s.status === "graded" ? "ok" : "warn"}>{s.status === "graded" ? (s.grade !== null ? `${s.grade}/${s.maxGrade}` : s.reviewed === "approved" ? "Approved" : "Returned") : "To grade"}</Status>} onPress={() => setOpen(s)} />
+                <Row key={s.id} testID={`sub-${s.id}`} title={s.studentName} meta={`${s.assignment} · ${ago(s.submittedAt)}`} trailing={<Status tone={subTone(s)}>{subWord(s)}</Status>} onPress={() => setOpen(s)} />
               ))}
             </RowList>
           ) : (
@@ -200,6 +214,12 @@ function SignOffs() {
  * bring back SignOffs below as a second tab.
  */
 export function AdminReviewScreen() {
+  const lesson = String(useLocalSearchParams<{ lesson?: string }>().lesson ?? "");
+  if (lesson) return <LectureReviewScreen lessonId={lesson} />;
+  return <HandInsScreen />;
+}
+
+function HandInsScreen() {
   const subs = useSubmissions("pending");
   const { refresh, refreshing } = useRefreshAdmin();
   const n = subs.data?.pending ?? 0;
@@ -208,6 +228,7 @@ export function AdminReviewScreen() {
       <T v="small" tone="muted">
         Give a mark and feedback, or approve it as it is. The student gets a notice.
       </T>
+      <TaskLectureRows title="By lecture" testID="review-lectures" />
       <Submissions />
     </Screen>
   );

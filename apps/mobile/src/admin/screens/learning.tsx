@@ -11,6 +11,7 @@ import { FilterChips, Loaded, Quiet, SearchBox, Status } from "../kit";
 import { useLearner, useLearning, sortLearners, type Learner, type LearnerRow, type LearnSort, type Learning } from "../live";
 import { openStudent } from "../nav";
 import { EmptyState, Group, Panel, Screen, ShareBar, Tiles } from "../ui";
+import { TaskLectureRows } from "./review-lecture";
 
 /**
  * Learning: every student's study in one list, from the website's own data
@@ -163,6 +164,7 @@ export function LearningScreen() {
       <Loaded q={q} what="learning" skeleton={<RowsSkeleton rows={8} />}>
         {(d) => (view === "class" ? <ClassView d={d} /> : <StudentList d={d} />)}
       </Loaded>
+      <TaskLectureRows />
       <StudentWork />
     </Screen>
   );
