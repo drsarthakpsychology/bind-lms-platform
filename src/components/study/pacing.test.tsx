@@ -6,6 +6,9 @@
  */
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+// Draw the real widgets at once, not their loading placeholders.
+vi.mock("@/components/study/widget-map", () => import("@/components/study/widget-map-eager"));
 import { MODULES } from "@/lib/study";
 import type { Block } from "@/lib/study/types";
 import { Widget } from "./widgets";

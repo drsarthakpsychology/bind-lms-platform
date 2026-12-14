@@ -5,7 +5,10 @@
  * viewBox (no two at the same spot), and plain student text (no dashes, no citations).
  */
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+// Draw the real widgets at once, not their loading placeholders.
+vi.mock("@/components/study/widget-map", () => import("@/components/study/widget-map-eager"));
 import { MODULES } from "@/lib/study";
 import type { Block } from "@/lib/study/types";
 import { Widget } from "../../widgets";
