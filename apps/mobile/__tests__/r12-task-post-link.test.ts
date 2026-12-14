@@ -7,8 +7,11 @@
  */
 import { checkPostLink, LINK_MESSAGES as M, looksLikeOnlyLink, parseLink } from "@/lecture/post-link";
 import { countWords, wordProblem } from "@/lecture/words";
-import * as web from "../../../src/lib/course/post-link";
-import * as webWords from "../../../src/lib/course/words";
+
+// The website's own rules, loaded at run time (not type checked here: they follow the website's settings).
+type Limits = { minWords?: number | null; maxWords?: number | null };
+const web = jest.requireActual<{ checkPostLink: (raw: unknown, kind: "linkedin" | "link") => unknown; LINK_MESSAGES: Record<string, string> }>("../../../src/lib/course/post-link");
+const webWords = jest.requireActual<{ countWords: (t: string) => number; wordProblem: (t: string, l: Limits) => string | null }>("../../../src/lib/course/words");
 
 const ID = "7273727372737273727";
 

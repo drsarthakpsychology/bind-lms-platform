@@ -17,6 +17,7 @@ import { layerShadow } from "@/ds/layers";
 import { toast } from "@/ds/toast";
 import { streakMoment } from "@/moments/host";
 import { AssignmentPart } from "@/lecture/assignment";
+import { TaskCard } from "@/lecture/task-card";
 import { HandInSlot, type FooterAction } from "@/lecture/handin-ui";
 import { useFullScreen } from "@/lecture/fullscreen";
 import { ProtectedPlayer, clock, type PlayerControl } from "@/lecture/player";
@@ -224,6 +225,7 @@ export function LectureScreen() {
   // A part leaving (during the tab swap) only clears the button if it is still its own.
   const setHandIn = React.useCallback((action: FooterAction | null, owner: object) => footer.set((s) => (action ? { action, owner } : s.owner === owner ? { action: null, owner: null } : {})), [footer]);
   const [dir, setDir] = React.useState<1 | -1>(1);
+  const [openedAt] = React.useState(() => Date.now());
   // Full screen: the player stays where it is (no remount); everything around it is hidden.
   const fs = useFullScreen(!!q.data?.hasVideo);
   const navigation = useNavigation();
@@ -311,7 +313,7 @@ export function LectureScreen() {
   // The skeleton only after 120ms, then at least 380ms (no grey flash).
   const gate = useLoadGate(!!l || q.isError);
   const tabs: { id: Tab; name: string }[] = l
-    ? [{ id: "about", name: "About" }, ...(l.hasVideo && SHOWN.lectureChapters && chapters.length ? [{ id: "chapters" as Tab, name: "Chapters" }] : []), ...(l.hasVideo && SHOWN.lectureNotes ? [{ id: "notes" as Tab, name: "Notes" }] : []), ...(l.materials.length && !l.hasVideo ? [{ id: "materials" as Tab, name: "Materials" }] : []), ...(l.assignment ? [{ id: "assignment" as Tab, name: "Assignment" }] : [])]
+    ? [{ id: "about", name: "About" }, ...(l.hasVideo && SHOWN.lectureChapters && chapters.length ? [{ id: "chapters" as Tab, name: "Chapters" }] : []), ...(l.hasVideo && SHOWN.lectureNotes ? [{ id: "notes" as Tab, name: "Notes" }] : []), ...(l.materials.length && !l.hasVideo ? [{ id: "materials" as Tab, name: "Materials" }] : []), ...(l.assignment ? [{ id: "assignment" as Tab, name: l.assignment.kind ? "Your task" : "Assignment" }] : [])]
     : [];
   const watched = l ? l.progress.completed || done : false;
   const blockedByAssignment = !!l?.requiresAssignment && !l.assignment?.submission;
@@ -373,9 +375,9 @@ export function LectureScreen() {
               {tab === "about" ? (
                 <>
                   {l.description ? <T v="reading">{l.description}</T> : <T tone="muted">No notes for this lecture.</T>}
-                  {l.assignment && !l.assignment.submission ? (
+                  {l.assignment && (l.assignment.kind || !l.assignment.submission) ? (
                     <Enter i={1}>
-                      <Tile testID="lecture-assignment-card" icon={NotebookPen} title={l.assignment.title} meta={l.requiresAssignment ? "Hand this in to finish the lecture" : "Assignment for this lecture"} trailing={<Pill tone="warm">To do</Pill>} onPress={() => { setDir(1); setTab("assignment"); scroller.current?.scrollTo({ y: 0, animated: true }); }} />
+                      <TaskCard a={l.assignment} requires={l.requiresAssignment} now={openedAt} onOpen={() => { setDir(1); setTab("assignment"); scroller.current?.scrollTo({ y: 0, animated: true }); }} />
                     </Enter>
                   ) : null}
                   {l.materials.length && l.hasVideo ? (
@@ -405,7 +407,7 @@ export function LectureScreen() {
           </ScrollView>
           <View style={{ paddingHorizontal: layout.gutter, paddingTop: space[2], paddingBottom: insets.bottom + space[2], gap: space[1], backgroundColor: c.bg }}>
             {tab === "assignment" ? (
-              handIn ? <Button label={handIn.label} busy={handIn.busy} disabled={handIn.disabled} onPress={handIn.onPress} testID={handIn.testID} /> : null
+              handIn ? <Button label={handIn.label} busy={handIn.busy} disabled={handIn.disabled} done={handIn.done} doneLabel={handIn.doneLabel} needsServer={handIn.needsServer} onPress={handIn.onPress} testID={handIn.testID} /> : null
             ) : !watched || done ? (
               // The button's face turns into a drawn tick and "Watched" in place (same size, no jump).
               <Swap k={done ? "watched" : "mark"}>

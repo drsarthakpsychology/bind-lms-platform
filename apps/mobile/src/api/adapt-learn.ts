@@ -86,9 +86,97 @@ export function assignmentPageView(raw: unknown): C.Page<C.AssignmentRow> {
     items: arr(d.items)
       .map(obj)
       .filter((a) => a.id)
-      .map((a) => ({ id: str(a.id), lessonId: str(a.lessonId), courseId: str(a.courseId), title: str(a.title) || "Assignment", lessonTitle: str(a.lessonTitle), week: num(a.week, 1), dueAt: strOrNull(a.dueAt), status: oneOf(a.status, ASSIGN_STATUS, "not_started"), score: numOrNull(a.score) })),
+      .map((a) => ({ id: str(a.id), lessonId: str(a.lessonId), courseId: str(a.courseId), title: str(a.title) || "Assignment", lessonTitle: str(a.lessonTitle), week: num(a.week, 1), dueAt: strOrNull(a.dueAt), status: oneOf(a.status, ASSIGN_STATUS, "not_started"), score: numOrNull(a.score), ...taskRowFields(a) })),
     nextCursor: strOrNull(d.nextCursor),
   };
+}
+
+/* --------------------------------------------- Lecture tasks (round 12) */
+/*
+ * Every task field is optional. A field the server did not send stays
+ * absent (never a made-up default), so a screen can tell an older server
+ * from a new one and keep today's behaviour for the older one. A kind or
+ * state the app does not know is dropped the same way.
+ */
+
+export const TASK_KINDS = ["linkedin", "link", "text", "file", "quiz", "custom"] as const satisfies readonly C.TaskKind[];
+const TASK_PARTS = ["text", "link", "file"] as const satisfies readonly C.TaskPart[];
+const TASK_STATES = ["not_done", "sent", "redo", "accepted", "rejected", "returned"] as const satisfies readonly C.TaskState[];
+const RESUBMIT = ["until_accepted", "once", "never"] as const satisfies readonly C.ResubmitRule[];
+
+const has = (o: Obj, k: string) => Object.prototype.hasOwnProperty.call(o, k) && o[k] !== undefined;
+const known = <T extends string>(v: unknown, allowed: readonly T[]): T | undefined => (typeof v === "string" && (allowed as readonly string[]).includes(v) ? (v as T) : undefined);
+const wholeOrNull = (v: unknown): number | null => {
+  const n = numOrNull(v);
+  return n !== null && n >= 0 ? Math.round(n) : null;
+};
+/** Only the keys whose value is not undefined, so absent stays absent. */
+function present<T extends object>(o: T): Partial<T> {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
+}
+
+/** Quiz questions as the student may see them: the question and its options, nothing else (a key sent by mistake is dropped). */
+export function quizQuestionsView(v: unknown): C.TaskQuizQuestion[] {
+  return arr(v)
+    .map(obj)
+    .map((q, i) => ({ id: str(q.id) || `q${i + 1}`, q: str(q.q), options: strs(q.options).slice(0, 9) }))
+    .filter((q) => q.q && q.options.length >= 2);
+}
+
+export function taskAssignmentFields(a: Obj): Partial<C.Assignment> {
+  return present<Partial<C.Assignment>>({
+    kind: known(a.kind, TASK_KINDS),
+    allows: has(a, "allows") ? arr(a.allows).filter((x): x is C.TaskPart => known(x, TASK_PARTS) !== undefined) : undefined,
+    required: typeof a.required === "boolean" ? a.required : undefined,
+    objectives: has(a, "objectives") ? strOrNull(a.objectives) : undefined,
+    prompts: has(a, "prompts") ? strs(a.prompts) : undefined,
+    guidelines: has(a, "guidelines") ? strOrNull(a.guidelines) : undefined,
+    minWords: has(a, "minWords") ? wholeOrNull(a.minWords) || null : undefined,
+    maxWords: has(a, "maxWords") ? wholeOrNull(a.maxWords) || null : undefined,
+    rubric: has(a, "rubric") ? strOrNull(a.rubric) : undefined,
+    maxMarks: has(a, "maxMarks") ? wholeOrNull(a.maxMarks) || null : undefined,
+    resubmit: known(a.resubmit, RESUBMIT),
+    quiz: has(a, "quiz") ? (a.quiz === null ? null : quizQuestionsView(a.quiz)) : undefined,
+    closed: typeof a.closed === "boolean" ? a.closed : undefined,
+    canSend: typeof a.canSend === "boolean" ? a.canSend : undefined,
+  });
+}
+
+export function taskSubmissionFields(s: Obj): Partial<C.Submission> {
+  const q = s.quiz && typeof s.quiz === "object" ? obj(s.quiz) : null;
+  const state = known(s.state, TASK_STATES);
+  return present<Partial<C.Submission>>({
+    state: state && state !== "not_done" ? state : undefined,
+    linkUrl: has(s, "linkUrl") ? (strOrNull(s.linkUrl) && /^https:\/\//i.test(str(s.linkUrl)) ? str(s.linkUrl) : null) : undefined,
+    linkHandle: has(s, "linkHandle") ? strOrNull(s.linkHandle) : undefined,
+    redoCount: has(s, "redoCount") ? Math.max(0, num(s.redoCount)) : undefined,
+    resends: has(s, "resends") ? Math.max(0, num(s.resends)) : undefined,
+    reviewedAt: has(s, "reviewedAt") ? strOrNull(s.reviewedAt) : undefined,
+    quiz: has(s, "quiz")
+      ? q
+        ? {
+            right: Math.max(0, num(q.right)),
+            total: Math.max(0, num(q.total)),
+            picks: arr(q.picks).map((p) => numOrNull(p)),
+            review: Array.isArray(q.review)
+              ? q.review
+                  .map(obj)
+                  .map((r, i) => ({ id: str(r.id) || `q${i + 1}`, picked: numOrNull(r.picked), answer: num(r.answer, -1), correct: r.correct === true, why: strOrNull(r.why) }))
+              : null,
+          }
+        : null
+      : undefined,
+  });
+}
+
+export function taskRowFields(a: Obj): Partial<C.AssignmentRow> {
+  return present<Partial<C.AssignmentRow>>({
+    kind: known(a.kind, TASK_KINDS),
+    state: known(a.state, TASK_STATES),
+    required: typeof a.required === "boolean" ? a.required : undefined,
+    maxMarks: has(a, "maxMarks") ? wholeOrNull(a.maxMarks) || null : undefined,
+    isLate: typeof a.isLate === "boolean" ? a.isLate : undefined,
+  });
 }
 
 /* -------------------------------------------------------------- Study */
