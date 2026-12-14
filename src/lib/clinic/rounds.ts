@@ -665,7 +665,8 @@ async function addInvites(db: Db, r: RoundRow, raw: readonly string[], actor: st
     for (const f of found) if (f.email) known.add(f.email.toLowerCase());
   }
   // Emails stored with capitals: one case-blind look each (at most 200, the rest count as not found).
-  for (const e of others.filter((x) => !known.has(x)).slice(0, 200)) {
+  // "*" is a wildcard in this kind of search, so an email holding one is only matched exactly above.
+  for (const e of others.filter((x) => !known.has(x) && !x.includes("*")).slice(0, 200)) {
     const hit = must(await db.from("profiles").select("id").ilike("email", e.replace(/[%_\\]/g, (m) => `\\${m}`)).limit(1), [] as { id: string }[]);
     if (hit.length) known.add(e);
   }
