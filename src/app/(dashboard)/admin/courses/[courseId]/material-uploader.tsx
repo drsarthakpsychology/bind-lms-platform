@@ -517,9 +517,10 @@ export function MaterialUploader({
                 </p>
               ) : p.status !== "done" ? (
                 <div className="mt-2 h-1.5 overflow-hidden rounded-md bg-muted">
+                  {/* The real upload progress, drawn with transform (no layout work each frame). */}
                   <div
-                    className="h-full bg-primary transition-all"
-                    style={{ width: `${p.progress || (p.status === "preparing" ? 8 : 25)}%` }}
+                    className="h-full w-full origin-left bg-primary transition-transform duration-[var(--ds-state)] ease-[var(--ds-ease)] motion-reduce:transition-none"
+                    style={{ transform: `scaleX(${Math.min(100, Math.max(0, p.progress || (p.status === "preparing" ? 8 : 25))) / 100})` }}
                   />
                 </div>
               ) : null}

@@ -215,8 +215,9 @@ export function Studio({ canWrite, ready, today, siteUrl, students, cohorts, cou
         <p className="type-small font-semibold text-muted-foreground type-num">
           Step {step + 1} of {STEPS.length}: {STEPS[step]}
         </p>
-        <div className="mt-2 h-1 w-full rounded-full bg-[var(--ds-hairline)]" aria-hidden>
-          <div className="h-1 rounded-full bg-link transition-[width] duration-[var(--ds-fill)] motion-reduce:transition-none" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[var(--ds-hairline)]" aria-hidden>
+          {/* Grows from the left with transform (no layout work each frame). */}
+          <div className="h-1 w-full origin-left rounded-full bg-link transition-transform duration-[var(--ds-fill)] ease-[var(--ds-ease)] motion-reduce:transition-none" style={{ transform: `scaleX(${(step + 1) / STEPS.length})` }} />
         </div>
       </div>
 
