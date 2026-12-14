@@ -6,11 +6,11 @@ import { go } from "@/api/prefetch";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { useAdminRole } from "@/admin/role";
 import { BarAction, EmptyState, Group, Locked, Panel, Screen, Tiles } from "@/admin/ui";
-import { Button, Field, IconDot, Row, RowsSkeleton, Sheet, T } from "@/ds";
+import { Button, Field, IconDot, Row, Sheet, T } from "@/ds";
 import { Enter } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { adminClinicCalls, cohortStore, useAdminClinicToday } from "../api";
-import { ClinicLoaded, Pills } from "./kit";
+import { ClinicDaySkeleton, ClinicLoaded, Pills } from "./kit";
 import { SmallButton } from "@/admin/kit";
 import { dateLabel, minutesOf, rangeLabel, sessionTitle, timeLabel } from "../logic";
 import type { AdminSession } from "../contract";
@@ -234,7 +234,7 @@ export function AdminClinicScreen() {
   const d = q.data;
   return (
     <Screen tab title="Clinic" lead={d ? dateLabel(d.today, true) : undefined} testID="admin-clinic" onRefresh={refresh} refreshing={refreshing} right={<BarAction label="Timetable" icon={CalendarClock} onPress={() => go("/admin/clinic/timetable")} testID="clinic-bar-timetable" />}>
-      <ClinicLoaded admin q={q} what="today's sessions" skeleton={<RowsSkeleton rows={4} />}>
+      <ClinicLoaded admin q={q} what="today's sessions" skeleton={<ClinicDaySkeleton />}>
         {(d) => {
           const live = d.sessions.filter((s) => s.status !== "cancelled");
           const isToday = d.date === d.today;

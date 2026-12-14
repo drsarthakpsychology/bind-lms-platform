@@ -413,7 +413,7 @@ export function PractiseHub() {
       ) : q.isLoading || !s || !levels ? (
         <HubSkeleton failed={q.failureCount > 0} />
       ) : empty ? (
-        <QuietEmpty title="Practise opens soon" body="Your cases and games show up here once they open." />
+        <QuietEmpty sketch="tray" title="Practise opens soon" body="Your cases and games show up here once they open." />
       ) : (
         <>
           <Enter i={n++}>
@@ -513,7 +513,7 @@ export function PractiseGroup({ group }: { group: string }) {
           ) : null}
         </>
       ) : (
-        <QuietEmpty title="Nothing here yet" body="New practice shows up here once it opens." action={{ label: "Back to Practise", onPress: () => router.replace("/practise") }} />
+        <QuietEmpty sketch="tray" title="Nothing here yet" body="New practice shows up here once it opens." action={{ label: "Back to Practise", onPress: () => router.replace("/practise") }} />
       )}
     </Screen>
   );

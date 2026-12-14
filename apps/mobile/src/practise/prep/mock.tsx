@@ -91,7 +91,7 @@ export function MocksScreen() {
       ) : !q.data ? (
         <RowsSkeleton rows={5} />
       ) : !full ? (
-        <QuietEmpty title="No mock tests yet" body="New papers are on their way." />
+        <QuietEmpty sketch="book" title="No mock tests yet" body="New papers are on their way." />
       ) : (
         <Stagger gap={space[6]}>
           <View style={{ gap: space[4], borderRadius: layout.radiusLg, padding: space[4], backgroundColor: c.card }}>

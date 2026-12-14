@@ -175,7 +175,7 @@ export function CertificatesScreen() {
                       </View>
                     </Stone>
                   ) : (
-                    <QuietEmpty testID="badges-empty" title="No badges yet" body="Badges come from studying, practising and finishing lectures." />
+                    <QuietEmpty sketch="tick" testID="badges-empty" title="No badges yet" body="Badges come from studying, practising and finishing lectures." />
                   )}
                 </View>
 

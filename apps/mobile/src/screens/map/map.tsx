@@ -175,7 +175,7 @@ export function MapBody({ m }: { m: StudyMap }) {
               ))}
             </StaggerList>
           ) : (
-            <QuietEmpty testID="map-weak-empty" title="Nothing to fix yet" body="Answer a few practice questions and your weak spots show up here." />
+            <QuietEmpty sketch="tick" testID="map-weak-empty" title="Nothing to fix yet" body="Answer a few practice questions and your weak spots show up here." />
           )}
         </Group>
       </Enter>

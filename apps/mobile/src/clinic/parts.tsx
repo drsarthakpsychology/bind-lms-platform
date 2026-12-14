@@ -1,10 +1,11 @@
 import { CalendarClock, Hospital, MonitorPlay, Sunrise, Users } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { Status } from "@/admin/kit";
 import type { Tone } from "@/admin/format";
 import { T } from "@/ds";
+import { Press } from "@/motion";
 import { openLink as open } from "@/lib/open";
 import { layout, space, useAccent, useTheme } from "@/theme";
 import type { AttendState, ClinicSession, LeaveStatus, OpdVisitStatus, RosterState, SessionKind } from "./contract";
@@ -86,17 +87,19 @@ export function SessionLine({ s, trailing, onPress, testID, hideState }: { s: Cl
       </View>
     );
   return (
-    <Pressable
+    <Press
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={() => {
         onPress();
       }}
-      style={({ pressed }) => ({ backgroundColor: pressed ? c.tint : "transparent", marginHorizontal: -space[2], paddingHorizontal: space[2], borderRadius: 10 })}
+      scale={0.98}
+      style={{ marginHorizontal: -space[2] }}
+      innerStyle={{ paddingHorizontal: space[2], borderRadius: 10 }}
     >
       {body}
-    </Pressable>
+    </Press>
   );
 }
 

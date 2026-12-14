@@ -9,16 +9,15 @@ import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { DateField } from "@/admin/date-field";
 import { ConfirmSheet, Quiet, SmallButton, TabSwap, ScrollTabs } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
-import { Button, Field, RowsSkeleton, Section, Sheet, SwitchRow, T } from "@/ds";
+import { Button, Field, Section, Sheet, SwitchRow, T } from "@/ds";
 import { Screen, Locked } from "@/admin/ui";
 import { space, useTheme } from "@/theme";
 import { adminClinicCalls, useAdminClinicToday, useCohortId, useTimetable } from "../api";
-import { ClinicLoaded } from "./kit";
+import { ClinicLoaded, ClinicSectionsSkeleton, MultiPills, Pills } from "./kit";
 import type { AdminSession, Ref, SessionKind, Slot, Timetable, Weekday } from "../contract";
 import { WEEKDAYS } from "../contract";
 import { dateLabel, dayLong, dayShort, isOpd, KIND_NAME, KINDS, minutesOf, parseClock, relDay, sessionMeta, todayIST } from "../logic";
 import { SessionLine } from "../parts";
-import { MultiPills, Pills } from "./kit";
 import { countsLine } from "./today";
 import { NewSessionSheet, repeatLine, repeatTag, SessionManage, StopRepeating } from "./session-day";
 
@@ -268,7 +267,7 @@ export function AdminTimetableScreen() {
   return (
     <Screen testID="admin-timetable" title="Timetable" onRefresh={refresh} refreshing={refreshing}>
       <ScrollTabs tabs={tabs} value={tab} onChange={setTab} />
-      <ClinicLoaded admin q={q} what="the timetable" skeleton={<RowsSkeleton rows={6} />}>
+      <ClinicLoaded admin q={q} what="the timetable" skeleton={<ClinicSectionsSkeleton button sections={2} rows={3} />}>
         {(t) => (
           <TabSwap tabs={tabs} value={tab}>
             {tab === "week" ? <Weekly t={t} canWrite={canWrite} cohorts={cohorts} cohortId={cohortId} /> : <Coming t={t} canWrite={canWrite} cohorts={cohorts} cohortId={cohortId} />}

@@ -9,7 +9,7 @@ import { netStore } from "@/api/online";
 import { BackBar, OwnHeader, BlueField, Button, Field, Layer, OfflineLine, T } from "@/ds";
 import { useKeyboardPad } from "@/ds/keyboard-pad";
 import { haptic } from "@/lib/haptics";
-import { Swap } from "@/motion";
+import { dur, Swap, Wait } from "@/motion";
 import { AreaProvider, fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
 import { clinicCalls, clinicKeys } from "../api";
 import type { MarkResult, ScanStep } from "../contract";
@@ -226,7 +226,14 @@ export function ScanScreen() {
         <Button tall kind="quiet" label="Scan again" onPress={again} testID="scan-retry" />
       </View>
     );
-  else footer = <Button tall label={checking ? "Checking" : "Check the code"} busy={checking} disabled={!isCode(cleanCode(typed))} onPress={submitTyped} testID="scan-send" />;
+  else
+    footer = (
+      <View style={{ gap: space[3] }}>
+        {/* A check that runs past a second gets the calm brand wait above the button. */}
+        {checking ? <Wait after={dur.waitHint} label="Checking the code" style={{ alignSelf: "center" }} testID="scan-checking" /> : null}
+        <Button tall label={checking ? "Checking" : "Check the code"} busy={checking} disabled={!isCode(cleanCode(typed))} onPress={submitTyped} testID="scan-send" />
+      </View>
+    );
 
   return (
     <AreaProvider area="home">

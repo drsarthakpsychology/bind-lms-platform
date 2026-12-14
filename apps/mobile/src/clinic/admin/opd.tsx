@@ -1,6 +1,6 @@
 import { Sparkles } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { ApiFailure } from "@/api/errors";
 import { go } from "@/api/prefetch";
@@ -8,17 +8,16 @@ import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { DateField } from "@/admin/date-field";
 import { ConfirmSheet, Notice, SmallButton } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
-import { Button, RowsSkeleton, Section, Sheet, T } from "@/ds";
+import { Button, Section, Sheet, T } from "@/ds";
 import { Screen, Locked } from "@/admin/ui";
-import { Swap } from "@/motion";
+import { Press, Swap } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { adminClinicCalls, useCohortId, useOpdAdmin } from "../api";
 import { useTeamSchedule } from "../teams";
-import { ClinicLoaded } from "./kit";
+import { ClinicLoaded, ClinicSectionsSkeleton, LineRow, Pills, Stepper } from "./kit";
 import type { Batch, OpdAdmin, OpdPlan, OpdSettings, PlanDay, PlanSeat } from "../contract";
 import { WEEKDAYS } from "../contract";
 import { BATCH_NAME, dateLabel, dayShort, todayIST } from "../logic";
-import { LineRow, Pills, Stepper } from "./kit";
 
 /** Seats per weekday and batch, the cases per visit and the date range. */
 function SettingsBlock({ s, canWrite, cohortId }: { s: OpdSettings; canWrite: boolean; cohortId: string }) {
@@ -104,7 +103,7 @@ function MoveSeatSheet({ seat, from, plan, onClose }: { seat: PlanSeat; from: st
 function NameChip({ seat, onPress, canWrite }: { seat: PlanSeat; onPress: () => void; canWrite: boolean }) {
   const c = useTheme();
   return (
-    <Pressable
+    <Press
       testID={`seat-${seat.studentId}`}
       accessibilityRole="button"
       accessibilityLabel={`${seat.name}${seat.fixed ? ", kept" : ". Move"}`}
@@ -112,11 +111,12 @@ function NameChip({ seat, onPress, canWrite }: { seat: PlanSeat; onPress: () => 
       onPress={() => {
         onPress();
       }}
-      style={({ pressed }) => ({ minHeight: 36, paddingHorizontal: space[3], borderRadius: 18, justifyContent: "center", backgroundColor: pressed ? c.pill : c.tint, opacity: seat.fixed ? 0.7 : 1 })}
+      scale={0.94}
+      innerStyle={{ minHeight: 36, paddingHorizontal: space[3], borderRadius: 18, justifyContent: "center", backgroundColor: c.tint, opacity: seat.fixed ? 0.7 : 1 }}
       hitSlop={4}
     >
       <T v="small">{seat.name.split(" ")[0]}</T>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -209,11 +209,11 @@ function Body({ d }: { d: OpdAdmin }) {
             {p.status === "draft" ? <Button label="Publish" onPress={() => setPublish(true)} testID="opd-publish" /> : null}
             {p.status === "draft" ? <Button kind="text" label="Throw away the draft" busy={busy === "discard"} onPress={() => void run("clinic", () => adminClinicCalls.discard(cohortId), { done: "Draft thrown away", tag: "discard" })} testID="opd-discard" /> : null}
           </View></Locked>
-        <Pressable accessibilityRole="link" onPress={() => go("/admin/clinic/allowances")} style={{ minHeight: 44, justifyContent: "center" }} testID="opd-quotas">
+        <Press accessibilityRole="link" onPress={() => go("/admin/clinic/allowances")} scale={0.98} style={{ alignSelf: "flex-start" }} innerStyle={{ minHeight: 44, justifyContent: "center" }} testID="opd-quotas">
           <T v="small" tone="link">
             Cases for each student and paid extras
           </T>
-        </Pressable>
+        </Press>
       </View>
       <Calendar plan={p} canWrite={canWrite} />
       <SettingsBlock s={d.settings} canWrite={canWrite} cohortId={cohortId} />
@@ -234,14 +234,14 @@ export function AdminOpdScreen() {
   return (
     <Screen testID="admin-opd" title="OPD timetable" onRefresh={refresh} refreshing={refreshing}>
       {teams.isPending && !noTeamsRoute ? (
-        <RowsSkeleton rows={6} />
+        <ClinicSectionsSkeleton sections={2} rows={3} />
       ) : byTeams ? (
         <View style={{ gap: space[4] }} testID="opd-by-teams">
           <T tone="muted">This cohort plans OPD by teams. OPD days follow each team, under OPD teams.</T>
           <Button label="Open OPD teams" onPress={() => go("/admin/clinic/teams")} testID="opd-open-teams" />
         </View>
       ) : (
-        <ClinicLoaded admin q={q} what="the OPD timetable" skeleton={<RowsSkeleton rows={6} />}>
+        <ClinicLoaded admin q={q} what="the OPD timetable" skeleton={<ClinicSectionsSkeleton sections={2} rows={3} />}>
           {(d) => <Body d={d} />}
         </ClinicLoaded>
       )}

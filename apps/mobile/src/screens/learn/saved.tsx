@@ -113,7 +113,7 @@ export function SavedScreen() {
       <Loaded q={marks} soon what="what you saved" skeleton={<RowsSkeleton rows={4} />}>
         {(d) =>
           !keysOn.length ? (
-            <EmptyState title="Nothing saved yet" body="While reading, tap the bookmark to keep a section here, or the pen to write yourself a note." testID="saved-empty" />
+            <EmptyState sketch="book" title="Nothing saved yet" body="While reading, tap the bookmark to keep a section here, or the pen to write yourself a note." testID="saved-empty" />
           ) : (
             <>
               {!d.synced ? (

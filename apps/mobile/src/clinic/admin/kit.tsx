@@ -4,9 +4,10 @@ import { EmptyState } from "@/admin/ui";
 import { notSetUp } from "../loaded";
 import { Minus, Plus } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
-import { IconButton, T } from "@/ds";
+import { IconButton, Skeleton, SkeletonChips, SkeletonGroup, SkeletonRow, SkeletonStatRow, SkeletonTitle, T } from "@/ds";
+import { Press } from "@/motion";
 import { haptic } from "@/lib/haptics";
 import { layout, space, useTheme } from "@/theme";
 
@@ -54,7 +55,7 @@ export function Pills<V extends string>({ options, value, onChange, label, testI
         {options.map((o) => {
           const on = o.id === value;
           return (
-            <Pressable
+            <Press
               key={o.id}
               testID={testID ? `${testID}-${o.id}` : undefined}
               accessibilityRole="radio"
@@ -63,12 +64,13 @@ export function Pills<V extends string>({ options, value, onChange, label, testI
                 haptic.select();
                 onChange(o.id);
               }}
-              style={({ pressed }) => ({ minHeight: 44, minWidth: 44, paddingHorizontal: space[3], borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.link : c.cardLine, backgroundColor: on ? c.pill : pressed ? c.tint : "transparent" })}
+              scale={0.94}
+              innerStyle={{ minHeight: 44, minWidth: 44, paddingHorizontal: space[3], borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.link : c.cardLine, backgroundColor: on ? c.pill : "transparent" }}
             >
               <T v="small" style={{ color: on ? c.link : c.ink }}>
                 {o.name}
               </T>
-            </Pressable>
+            </Press>
           );
         })}
       </View>
@@ -86,7 +88,7 @@ export function MultiPills({ options, value, onChange, label, testID }: { option
         {options.map((o) => {
           const on = value.includes(o.id);
           return (
-            <Pressable
+            <Press
               key={o.id}
               testID={testID ? `${testID}-${o.id}` : undefined}
               accessibilityRole="checkbox"
@@ -95,12 +97,13 @@ export function MultiPills({ options, value, onChange, label, testID }: { option
                 haptic.select();
                 onChange(on ? value.filter((x) => x !== o.id) : [...value, o.id]);
               }}
-              style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: space[3], borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.link : c.cardLine, backgroundColor: on ? c.pill : pressed ? c.tint : "transparent" })}
+              scale={0.94}
+              innerStyle={{ minHeight: 44, paddingHorizontal: space[3], borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.link : c.cardLine, backgroundColor: on ? c.pill : "transparent" }}
             >
               <T v="small" style={{ color: on ? c.link : c.ink }}>
                 {o.name}
               </T>
-            </Pressable>
+            </Press>
           );
         })}
       </View>
@@ -133,5 +136,118 @@ export function ClinicLoaded<D>({ q, skeleton, what, children }: { q: UseQueryRe
     <AdminLoaded q={q} skeleton={skeleton} what={what} soon>
       {children}
     </AdminLoaded>
+  );
+}
+
+/* ------------------------------------------------------------ skeletons */
+/*
+ * The admin clinic screens' skeletons, each in the shape of that screen's
+ * first screenful (heights and corners from the parts they stand in for:
+ * 52px fields and buttons, 76px tiles, 56px rows), so the page does not jump
+ * when it lands. They all wait 120ms before showing (SkeletonGroup).
+ */
+
+const Box = ({ h, flex }: { h: number; flex?: boolean }) => <Skeleton h={h} r={layout.radius} style={flex ? { flex: 1 } : undefined} />;
+const Rows = ({ n }: { n: number }) => (
+  <View>
+    {Array.from({ length: n }, (_, i) => (
+      <SkeletonRow key={i} i={i} />
+    ))}
+  </View>
+);
+const TileLine = ({ n }: { n: number }) => (
+  <View style={{ flexDirection: "row", gap: space[2] }}>
+    {Array.from({ length: n }, (_, i) => (
+      <Box key={i} h={76} flex />
+    ))}
+  </View>
+);
+
+/** Clinic (the admin's day): the day field, the two add buttons, the tiles, then the sessions. */
+export function ClinicDaySkeleton() {
+  return (
+    <SkeletonGroup gap={space[5]} label="Loading today's sessions" testID="clinic-day-skeleton">
+      <Box h={layout.primary} />
+      <View style={{ flexDirection: "row", gap: space[2] }}>
+        <Box h={layout.primary} flex />
+        <Box h={layout.primary} flex />
+      </View>
+      <View style={{ gap: space[2] }}>
+        <TileLine n={3} />
+        <TileLine n={3} />
+      </View>
+      <SkeletonTitle w="36%" />
+      <Rows n={3} />
+    </SkeletonGroup>
+  );
+}
+
+/** One session: the date lines, the code panel, the four count tiles, the filter chips, the roster. */
+export function ClinicSessionSkeleton() {
+  return (
+    <SkeletonGroup gap={space[5]} label="Loading this session" testID="clinic-session-skeleton">
+      <View style={{ gap: space[2] }}>
+        <Skeleton w="44%" h={14} />
+        <Skeleton w="60%" h={16} />
+      </View>
+      <Box h={120} />
+      <View style={{ gap: space[2] }}>
+        <TileLine n={2} />
+        <TileLine n={2} />
+      </View>
+      <SkeletonChips n={4} />
+      <Rows n={4} />
+    </SkeletonGroup>
+  );
+}
+
+/** A list screen: an optional search box, numbers and chips over the rows (allowances, trackers, sessions). */
+export function ClinicListSkeleton({ rows = 6, search, figures, chips, testID = "clinic-list-skeleton" }: { rows?: number; search?: boolean; figures?: number; chips?: boolean; testID?: string }) {
+  return (
+    <SkeletonGroup gap={space[4]} testID={testID}>
+      {search ? <Box h={layout.target} /> : null}
+      {figures ? <SkeletonStatRow n={figures} /> : null}
+      {chips ? <SkeletonChips n={3} /> : null}
+      <Rows n={rows} />
+    </SkeletonGroup>
+  );
+}
+
+/** Requests one under the other (leave, same day every week): a name and what was asked, the reason, the two answers. */
+export function ClinicRequestsSkeleton({ n = 3, testID = "clinic-requests-skeleton" }: { n?: number; testID?: string }) {
+  return (
+    <SkeletonGroup gap={0} testID={testID}>
+      {Array.from({ length: n }, (_, i) => (
+        <View key={i} style={{ paddingVertical: space[4], gap: space[2] }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+            <View style={{ flex: 1, gap: space[2] }}>
+              <Skeleton w={i % 2 ? "48%" : "58%"} h={16} />
+              <Skeleton w="40%" h={12} />
+            </View>
+            <Skeleton w={64} h={24} r={12} />
+          </View>
+          <Skeleton w="82%" h={12} />
+          <View style={{ flexDirection: "row", gap: space[2], paddingTop: space[1] }}>
+            <Skeleton w={96} h={40} r={layout.radius} />
+            <Skeleton w={96} h={40} r={layout.radius} />
+          </View>
+        </View>
+      ))}
+    </SkeletonGroup>
+  );
+}
+
+/** Grouped screens (timetable, OPD, teams, the team schedule): an optional button, then headed groups of rows. */
+export function ClinicSectionsSkeleton({ sections = 2, rows = 3, button, testID = "clinic-sections-skeleton" }: { sections?: number; rows?: number; button?: boolean; testID?: string }) {
+  return (
+    <SkeletonGroup gap={space[5]} testID={testID}>
+      {button ? <Box h={layout.primary} /> : null}
+      {Array.from({ length: sections }, (_, i) => (
+        <View key={i} style={{ gap: space[3] }}>
+          <SkeletonTitle w={i % 2 ? "34%" : "44%"} />
+          <Rows n={rows} />
+        </View>
+      ))}
+    </SkeletonGroup>
   );
 }

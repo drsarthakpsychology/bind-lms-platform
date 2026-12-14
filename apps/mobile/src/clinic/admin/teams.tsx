@@ -7,13 +7,13 @@ import { adminFailLine, useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { Check, FilterChips, Notice, OptionRow, Quiet, ScrollTabs, SmallButton, Tag } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { Screen, Locked } from "@/admin/ui";
-import { Button, Field, RowsSkeleton, Section, Sheet, T } from "@/ds";
+import { Button, Field, Section, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { useCohortId } from "../api";
 import { BATCH_NAME } from "../logic";
 import { adminTeamCalls, clock12, dayKeyLabel, moveLine, removeLine, syncLine, timesLine, useDayRequests, useTeamSchedule, useTeamsAdmin, WEEKDAY_LONG, WEEKDAY_SHORT } from "../teams";
 import { changeAsk } from "../rounds";
-import { ClinicLoaded } from "./kit";
+import { ClinicLoaded, ClinicRequestsSkeleton, ClinicSectionsSkeleton } from "./kit";
 import { checkTimes } from "./timetable";
 
 /**
@@ -305,7 +305,7 @@ function TeamsTab() {
   const [times, setTimes] = React.useState(false);
   const c = useTheme();
   return (
-    <ClinicLoaded admin q={q} what="the teams" skeleton={<RowsSkeleton rows={4} />}>
+    <ClinicLoaded admin q={q} what="the teams" skeleton={<ClinicSectionsSkeleton sections={2} rows={2} />}>
       {(v) =>
         !v.ready ? (
           <NotReady what="OPD teams" />
@@ -403,7 +403,7 @@ function RequestsTab() {
   return (
     <View style={{ gap: space[3] }}>
       <FilterChips label="Show" value={status} onChange={setStatus} testID="dayreq-filter" options={[{ id: "pending", name: "Waiting" }, { id: "all", name: "All" }]} />
-      <ClinicLoaded admin q={q} what="same day every week requests" skeleton={<RowsSkeleton rows={3} />}>
+      <ClinicLoaded admin q={q} what="same day every week requests" skeleton={<ClinicRequestsSkeleton n={2} />}>
         {(d) =>
           !d.ready ? (
             <NotReady what="Same day every week requests" />
@@ -465,7 +465,7 @@ function ScheduleTab() {
   const [all, setAll] = React.useState(false);
   const c = useTheme();
   return (
-    <ClinicLoaded admin q={q} what="the schedule" skeleton={<RowsSkeleton rows={6} />}>
+    <ClinicLoaded admin q={q} what="the schedule" skeleton={<ClinicSectionsSkeleton sections={2} rows={3} />}>
       {(s) => {
         if (!s.ready) return <NotReady what="The team schedule and teams" />;
         if (!s.teamsOn) return <Quiet>No teams yet. Make teams first; the schedule then fills itself.</Quiet>;

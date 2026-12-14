@@ -272,7 +272,7 @@ export function OpdScreen() {
                 <View style={{ gap: space[2] }}>
                   <Label>My OPD days</Label>
                   {!p.visits.length ? (
-                    <QuietEmpty title="No OPD days yet" body="Your OPD days show here once the admin publishes the timetable." />
+                    <QuietEmpty sketch="calendar" title="No OPD days yet" body="Your OPD days show here once the admin publishes the timetable." />
                   ) : coming.length ? (
                     <StoneList>
                       {coming.map((v) => (
@@ -280,7 +280,7 @@ export function OpdScreen() {
                       ))}
                     </StoneList>
                   ) : (
-                    <QuietEmpty title="No more OPD days for now" body="New days show here when the admin adds them." />
+                    <QuietEmpty sketch="calendar" title="No more OPD days for now" body="New days show here when the admin adds them." />
                   )}
                 </View>
                 {past.length ? (

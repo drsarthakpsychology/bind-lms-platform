@@ -71,7 +71,7 @@ export function EthicsHomeScreen() {
                     ))}
                   </StaggerList>
                 ) : (
-                  <QuietEmpty testID="ethics-empty" title="No dilemmas today" body="New ones arrive every day. The quick check is below." />
+                  <QuietEmpty sketch="calendar" testID="ethics-empty" title="No dilemmas today" body="New ones arrive every day. The quick check is below." />
                 )}
               </View>
               <Enter i={3}>

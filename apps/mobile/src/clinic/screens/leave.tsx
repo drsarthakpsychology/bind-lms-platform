@@ -1,12 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Check as CheckIcon } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { messageOf } from "@/api/errors";
 import { BackBar, OwnHeader, Button, Chips, Field, FieldCard, Label, QuietEmpty, Screen, Sheet, Skeleton, Stone, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { ProgressRing, RollingNumber } from "@/motion";
+import { Press, ProgressRing, RollingNumber } from "@/motion";
 import { AreaProvider, layout, space, useTheme } from "@/theme";
 import { clinicCalls, clinicKeys, useLeave } from "../api";
 import { ClinicLoaded } from "../loaded";
@@ -18,7 +18,7 @@ import { LeavePill, StoneList } from "../ui";
 export function PickRow({ on, onPress, title, meta, radio, testID }: { on: boolean; onPress: () => void; title: string; meta?: string; radio?: boolean; testID?: string }) {
   const c = useTheme();
   return (
-    <Pressable
+    <Press
       testID={testID}
       accessibilityRole={radio ? "radio" : "checkbox"}
       accessibilityState={radio ? { selected: on } : { checked: on }}
@@ -27,7 +27,9 @@ export function PickRow({ on, onPress, title, meta, radio, testID }: { on: boole
         haptic.select();
         onPress();
       }}
-      style={({ pressed }) => ({ minHeight: layout.row, flexDirection: "row", alignItems: "center", gap: space[3], paddingVertical: space[2], paddingHorizontal: space[4], marginBottom: space[2], borderRadius: layout.radius, backgroundColor: on ? c.ink : pressed ? c.tint : c.card })}
+      scale={0.98}
+      style={{ marginBottom: space[2] }}
+      innerStyle={{ minHeight: layout.row, flexDirection: "row", alignItems: "center", gap: space[3], paddingVertical: space[2], paddingHorizontal: space[4], borderRadius: layout.radius, backgroundColor: on ? c.ink : c.card }}
     >
       {radio ? (
         <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: on ? 7 : 1.5, borderColor: on ? c.lime : c.fieldLine }} />
@@ -44,7 +46,7 @@ export function PickRow({ on, onPress, title, meta, radio, testID }: { on: boole
           </T>
         ) : null}
       </View>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -268,6 +270,24 @@ function LeaveSkeleton() {
 }
 
 /**
+ * The rows a send added, so they drop into the list. `mark()` notes the requests on screen as a
+ * request is sent; the next list that comes back gives the rows that are new against that note.
+ * Only that list drops rows in, so rows the admin adds later arrive like any other row.
+ */
+export function useDropIn(page: LeavePage | undefined): [ReadonlySet<string> | undefined, () => void] {
+  const [sent, setSent] = React.useState<{ ids: ReadonlySet<string>; page: LeavePage; landed?: LeavePage } | null>(null);
+  // The first list that differs from the one noted is the one that brings the new rows.
+  if (sent && !sent.landed && page && page !== sent.page) setSent({ ...sent, landed: page });
+  const mark = React.useCallback(() => {
+    if (page) setSent({ ids: new Set(page.requests.map((r) => r.id)), page });
+  }, [page]);
+  // Only while that list is the one on screen; any later list (the admin's changes) arrives plainly.
+  const landed = sent?.landed && page === sent.landed ? sent : null;
+  const drop = landed ? new Set(page!.requests.filter((r) => !landed.ids.has(r.id)).map((r) => r.id)) : undefined;
+  return [drop, mark];
+}
+
+/**
  * Leave: how many are left drawn as a ring, ask for leave (sessions) or to
  * leave one session early, and my requests with where each one stands.
  * Asking opens a sheet; sending says so and the list updates. No companion:
@@ -280,7 +300,10 @@ export function LeaveScreen() {
   const [sheet, setSheet] = React.useState<"ask" | "early" | null>(null);
   const today = todayIST();
   const refresh = () => void qc.invalidateQueries({ queryKey: clinicKeys.all });
+  // The requests on screen when a new one was sent: any row not in it is the new one, and drops into the list.
+  const [drop, markSent] = useDropIn(q.data);
   const done = () => {
+    markSent();
     setSheet(null);
     refresh();
   };
@@ -345,13 +368,13 @@ export function LeaveScreen() {
               <View style={{ gap: space[2] }}>
                 <Label>My requests</Label>
                 {p.requests.length ? (
-                  <StoneList>
+                  <StoneList drop={drop}>
                     {p.requests.map((r) => (
                       <RequestRow key={r.id} r={r} today={today} onCancel={() => setAsking(r)} />
                     ))}
                   </StoneList>
                 ) : (
-                  <QuietEmpty title="No requests yet" body="What you ask for shows here, with the admin's answer." />
+                  <QuietEmpty sketch="tray" action={{ label: "Ask for leave", onPress: () => setSheet("ask") }} title="No requests yet" body="What you ask for shows here, with the admin's answer." />
                 )}
               </View>
               <AskSheet open={sheet === "ask"} onClose={() => setSheet(null)} page={p} onDone={done} />

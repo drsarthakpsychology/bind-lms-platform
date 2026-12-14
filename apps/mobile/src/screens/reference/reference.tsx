@@ -148,8 +148,8 @@ export function ReferenceScreen() {
       </View>
       <Loads q={query} soon="/study/reference" what="the Quick reference" skeleton={<RowsSkeleton rows={8} />}>
         {(d) => {
-          if (!d.items.length) return <QuietEmpty title="The Quick reference opens soon" body="Disorder cards, medicines and words show up here." testID="reference-none" />;
-          if (!found.length) return <QuietEmpty title="Nothing by that name" body="Try a shorter word, or the everyday word for it." action={{ label: "Clear the search", onPress: () => setQ("") }} testID="reference-empty" />;
+          if (!d.items.length) return <QuietEmpty sketch="book" title="The Quick reference opens soon" body="Disorder cards, medicines and words show up here." testID="reference-none" />;
+          if (!found.length) return <QuietEmpty sketch="search" title="Nothing by that name" body="Try a shorter word, or the everyday word for it." action={{ label: "Clear the search", onPress: () => setQ("") }} testID="reference-empty" />;
           if (searching) return null;
           const byId = (ids: string[]) => ids.map((id) => d.items.find((r) => r.slug === id)).filter((r): r is RefIndexItem => !!r && (kind === "all" || r.kind === kind));
           const pins = byId(pinned);

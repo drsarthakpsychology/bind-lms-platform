@@ -68,7 +68,7 @@ function Results({ lib, text }: { lib: QuickLibrary; text: string }) {
       ) : waiting ? (
         <RowsSkeleton rows={3} />
       ) : (
-        <QuietEmpty testID="qn-none" title="Nothing matches" body="Try a shorter word or another spelling." />
+        <QuietEmpty sketch="search" testID="qn-none" title="Nothing matches" body="Try a shorter word or another spelling." />
       )}
     </View>
   );

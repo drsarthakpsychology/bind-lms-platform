@@ -7,12 +7,12 @@ import type { NotificationPrefs, ReminderPrefs, Settings } from "@/api/contract"
 import { messageOf } from "@/api/errors";
 import { keys, useSettings } from "@/api/queries";
 import { api } from "@/auth";
-import { Button, Chips, Label, RowsSkeleton, Screen, Stone, SwitchRow, T } from "@/ds";
+import { Button, Chips, Label, Screen, Skeleton, SkeletonGroup, Stone, SwitchRow, T } from "@/ds";
 import { toast } from "@/ds/toast";
 import { disablePush, enablePush, setStudyReminder, usePushProblem, type PushProblem } from "@/push";
 import { Group, Load } from "@/screens/me/parts";
 import { PermissionsSection } from "@/screens/me/permissions";
-import { space } from "@/theme";
+import { layout, space, useTheme } from "@/theme";
 
 const TIMES = [
   { id: "07:00", name: "7 am" },
@@ -108,13 +108,48 @@ export function NotificationPrefsBody({ prefs }: { prefs: NotificationPrefs }) {
   );
 }
 
+/**
+ * The choices while they load, in their real shape: four groups (a label, then
+ * a stone of switch rows with a title, a short line and the switch), with the
+ * same row count as the loaded page, so nothing moves when it lands.
+ */
+export function NotificationPrefsSkeleton() {
+  const c = useTheme();
+  const group = (rows: number, label: `${number}%`, key: string) => (
+    <View key={key} style={{ gap: space[2] }}>
+      <View style={{ minHeight: 20, justifyContent: "center", paddingHorizontal: space[1] }}>
+        <Skeleton w={label} h={12} />
+      </View>
+      <View style={{ backgroundColor: c.card, borderRadius: layout.radiusLg, paddingHorizontal: space[4], paddingVertical: space[1] }}>
+        {Array.from({ length: rows }, (_, i) => (
+          <View key={i} style={{ minHeight: layout.row, paddingVertical: space[2], flexDirection: "row", alignItems: "center", gap: space[4], borderTopWidth: i ? 1 : 0, borderColor: c.hairline }}>
+            <View style={{ flex: 1, gap: space[2] }}>
+              <Skeleton w={i % 2 ? "56%" : "70%"} h={16} />
+              <Skeleton w="44%" h={12} />
+            </View>
+            <Skeleton w={50} h={30} r={15} />
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+  return (
+    <SkeletonGroup gap={space[5]} label="Loading your notification choices" testID="prefs-skeleton">
+      {group(1, "28%", "phone")}
+      {group(3, "24%", "kinds")}
+      {group(5, "32%", "clinic")}
+      {group(1, "30%", "nudge")}
+    </SkeletonGroup>
+  );
+}
+
 /** Notification settings: one master switch, a switch for each kind, the daily reminder, and the phone's own permission. */
 export function NotificationSettingsScreen() {
   const q = useSettings();
   return (
     <Screen testID="notification-settings" title="What you get" lead="Choose which notifications reach this phone." gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Stack.Screen options={{ title: "" }} />
-      <Load q={q} what="your notification choices" skeleton={<RowsSkeleton rows={5} />}>
+      <Load q={q} what="your notification choices" skeleton={<NotificationPrefsSkeleton />}>
         {(s) => <NotificationPrefsBody prefs={s.notifications} />}
       </Load>
       <PermissionsSection only="notifications" />

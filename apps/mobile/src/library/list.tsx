@@ -180,14 +180,14 @@ export function LibraryScreen() {
           <StillTrying failed={q.failureCount > 0} />
         </View>
       ) : !all.length ? (
-        <QuietEmpty title="The medicine library opens soon" body="Medicine pages show up here as they are added." testID="library-none" />
+        <QuietEmpty sketch="book" title="The medicine library opens soon" body="Medicine pages show up here as they are added." testID="library-none" />
       ) : searching ? (
         found.length ? (
           <T v="label" tone="muted" num testID="library-count" accessibilityLiveRegion="polite" style={{ paddingHorizontal: space[1] }}>
             {`${found.length} ${found.length === 1 ? "match" : "matches"}`}
           </T>
         ) : (
-          <QuietEmpty title="No medicine by that name" body="Check the spelling, or try the brand name or the condition." action={{ label: "Clear the search", onPress: () => setText("") }} testID="library-empty" />
+          <QuietEmpty sketch="search" title="No medicine by that name" body="Check the spelling, or try the brand name or the condition." action={{ label: "Clear the search", onPress: () => setText("") }} testID="library-empty" />
         )
       ) : (
         <>
