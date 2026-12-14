@@ -270,8 +270,8 @@ async function readTasksFor(admin: Admin, lessonIds: string[]): Promise<TaskRow[
   }));
 }
 
-/** Every link hand-in on the site (for the flags), plus the lecture title of each task. */
-async function readAllLinks(admin: Admin): Promise<{ links: LinkFacts[]; lectureOfTask: Map<string, string> }> {
+/** Every link hand-in on the site (for the flags), plus the lecture title of each task. Hidden and removed accounts are left out, so a flag never names one. */
+async function readAllLinks(admin: Admin, excluded: Set<string>): Promise<{ links: LinkFacts[]; lectureOfTask: Map<string, string> }> {
   const { data: tasks } = await allRows<Row>(() => admin.from("assignments").select("id, lesson_id, submission_type").order("id"));
   const kinds = new Map((tasks ?? []).map((t) => [String(t.id), kindOf(t.submission_type as string | null).kind]));
   const lessonOf = new Map((tasks ?? []).map((t) => [String(t.id), String(t.lesson_id)]));
@@ -285,6 +285,7 @@ async function readAllLinks(admin: Admin): Promise<{ links: LinkFacts[]; lecture
   if (res.error && isMissingColumn(res.error)) res = await allRowsIn<Row>(linkTasks, (c) => admin.from("submissions").select("id, user_id, assignment_id, text_content").in("assignment_id", c).order("id"));
   const links: LinkFacts[] = [];
   for (const s of res.data ?? []) {
+    if (excluded.has(String(s.user_id))) continue;
     const l = linkOf(s, kinds.get(String(s.assignment_id)) ?? "file");
     if (l) links.push({ submissionId: String(s.id), userId: String(s.user_id), assignmentId: String(s.assignment_id), key: l.key, handle: l.handle });
   }
@@ -326,8 +327,14 @@ export type LectureTask = {
 type Built = { task: LectureTask; rows: ReviewRow[]; stats: TaskStats; ready: boolean; rosterIds: string[] };
 
 /** All rows and the stats of one lecture's task. */
-async function buildLecture(admin: Admin, lessonId: string, t: TaskRow, shared: { links: LinkFacts[]; lectureOfTask: Map<string, string>; excluded: Set<string> }): Promise<Built> {
-  const [settings, roster, subs] = await Promise.all([readTaskSettings(admin as never, [t.id]), loadTaskRosterAll(lessonId), readSubmissions(admin, [t.id], true)]);
+async function buildLecture(
+  admin: Admin,
+  lessonId: string,
+  t: TaskRow,
+  shared: { links: LinkFacts[]; lectureOfTask: Map<string, string>; excluded: Set<string> },
+  rosterRead?: Promise<RosterStudent[]>,
+): Promise<Built> {
+  const [settings, roster, subs] = await Promise.all([readTaskSettings(admin as never, [t.id]), rosterRead ?? loadTaskRosterAll(lessonId), readSubmissions(admin, [t.id], true)]);
   const st = settings.get(t.id) ?? DEFAULT_TASK_SETTINGS;
   const task: LectureTask = { id: t.id, title: t.title, kind: t.kind, kindLabel: TASK_KIND_LABELS[t.kind], dueAt: t.dueAt, allowLate: t.allowLate, published: t.published, required: st.required, maxMarks: st.maxMarks };
 
@@ -412,7 +419,8 @@ export async function loadLectureReview(lessonId: string, opts: RowFilter & { pa
     for (const x of REVIEW_TABS) empty[x.id] = 0;
     return { lecture, task: null, stats: { ...EMPTY_STATS }, counts: empty, tab, page: pageOf([], 1, opts.pageSize), cohorts: [], ready: true };
   }
-  const [shared, excluded] = await Promise.all([readAllLinks(admin), excludedIds()]);
+  const excluded = await excludedIds();
+  const shared = await readAllLinks(admin, excluded);
   const built = await buildLecture(admin, lessonId, t, { ...shared, excluded });
   const filter = { q: opts.q, cohort: opts.cohort };
   return {
@@ -436,7 +444,8 @@ export async function loadLectureRowsAll(lessonId: string): Promise<{ lecture: L
   const { data: course } = await admin.from("courses").select("id, title").eq("id", String(l.course_id)).maybeSingle();
   const t = (await readTasksFor(admin, [lessonId]))[0];
   if (!t) return null;
-  const [shared, excluded] = await Promise.all([readAllLinks(admin), excludedIds()]);
+  const excluded = await excludedIds();
+  const shared = await readAllLinks(admin, excluded);
   const built = await buildLecture(admin, lessonId, t, { ...shared, excluded });
   return { lecture: { id: lessonId, title: String(l.title ?? "Lecture"), courseId: String(l.course_id ?? ""), courseTitle: String((course as Row | null)?.title ?? "") }, task: built.task, rows: built.rows };
 }
@@ -454,19 +463,57 @@ export async function loadCourseTaskStats(courseId: string, opts: { withRows?: b
   const tasks = await readTasksFor(admin, lessonList.map((l) => String(l.id)));
   const taskOf = new Map<string, TaskRow>();
   for (const t of tasks) if (!taskOf.has(t.lessonId)) taskOf.set(t.lessonId, t);
-  const [shared, excluded] = await Promise.all([readAllLinks(admin), excludedIds()]);
+  const withTask = lessonList.filter((l) => taskOf.has(String(l.id)));
+  const lessonIds = withTask.map((l) => String(l.id));
+  const [excluded, { data: links }, { data: grants }] = await Promise.all([
+    excludedIds(),
+    allRowsIn<Row>(lessonIds, (c) => admin.from("lesson_cohorts").select("lesson_id, cohort_id").in("lesson_id", c).order("lesson_id").order("cohort_id")),
+    allRowsIn<Row>(lessonIds, (c) => admin.from("lesson_grants").select("lesson_id, user_id").in("lesson_id", c).order("lesson_id").order("user_id")),
+  ]);
+  const shared = await readAllLinks(admin, excluded);
+
+  // Lectures shared with the same cohorts and given to the same people have
+  // the same roster (enrolment is per course): read it once per such set.
+  const keyOf = new Map<string, string>();
+  for (const id of lessonIds) {
+    const cs = (links ?? []).filter((r) => String(r.lesson_id) === id).map((r) => String(r.cohort_id)).sort();
+    const gs = (grants ?? []).filter((r) => String(r.lesson_id) === id).map((r) => String(r.user_id)).sort();
+    keyOf.set(id, `${cs.join(",")}|${gs.join(",")}`);
+  }
+  const rosterBy = new Map<string, Promise<RosterStudent[]>>();
+  const rosterFor = (lessonId: string) => {
+    const k = keyOf.get(lessonId) ?? lessonId;
+    let p = rosterBy.get(k);
+    if (!p) rosterBy.set(k, (p = loadTaskRosterAll(lessonId)));
+    return p;
+  };
+
+  // At most 4 lectures at a time; results keep the lecture order.
+  const built = await mapLimit(withTask, 4, (l) => buildLecture(admin, String(l.id), taskOf.get(String(l.id))!, { ...shared, excluded }, rosterFor(String(l.id))));
   const lectures: CourseLectureStats[] = [];
   const rows: CourseTaskStats["rows"] = [];
   const students = new Set<string>();
-  for (const l of lessonList) {
-    const t = taskOf.get(String(l.id));
-    if (!t) continue;
-    const built = await buildLecture(admin, String(l.id), t, { ...shared, excluded });
-    built.rosterIds.forEach((id) => students.add(id));
-    lectures.push({ lessonId: String(l.id), title: String(l.title ?? "Lecture"), task: built.task, stats: built.stats });
-    if (opts.withRows) for (const row of built.rows) rows.push({ lessonId: String(l.id), lectureTitle: String(l.title ?? "Lecture"), task: built.task, row });
-  }
+  withTask.forEach((l, i) => {
+    const b = built[i];
+    b.rosterIds.forEach((id) => students.add(id));
+    lectures.push({ lessonId: String(l.id), title: String(l.title ?? "Lecture"), task: b.task, stats: b.stats });
+    if (opts.withRows) for (const row of b.rows) rows.push({ lessonId: String(l.id), lectureTitle: String(l.title ?? "Lecture"), task: b.task, row });
+  });
   return { course: { id: String((course as Row).id), title: String((course as Row).title ?? "") }, lectures, totals: addStats(lectures.map((x) => x.stats), students.size), rows };
+}
+
+/** Run `fn` over `items`, at most `limit` at a time, answers in the items' order. */
+export async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(Math.max(1, limit), items.length) }, worker));
+  return out;
 }
 
 /**
@@ -537,8 +584,13 @@ export async function loadStudentTasks(userId: string): Promise<{ tasks: Student
   const lessonBy = new Map((lessons ?? []).map((l) => [String(l.id), l]));
   const enrolledIn = new Set(((enrolled ?? []) as Row[]).map((e) => String(e.course_id)));
   const subOf = new Map(subs.map((s) => [String(s.assignment_id), s]));
+  // One task per lecture (the first by id, as everywhere else), so a lecture
+  // never shows twice and must-do is not counted twice.
+  const seenLesson = new Set<string>();
   const out: StudentTask[] = [];
   for (const t of list) {
+    if (seenLesson.has(String(t.lesson_id))) continue;
+    seenLesson.add(String(t.lesson_id));
     const lesson = lessonBy.get(String(t.lesson_id));
     if (!lesson || lesson.status === "hidden") continue;
     const course = courseBy.get(String(lesson.course_id));
