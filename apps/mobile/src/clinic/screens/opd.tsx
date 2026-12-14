@@ -5,9 +5,9 @@ import { View } from "react-native";
 
 import { ConfirmSheet } from "@/admin/kit";
 import { messageOf } from "@/api/errors";
-import { BackBar, OwnHeader, Button, Field, FieldCard, IconButton, Label, pebbleShape, QuietEmpty, Screen, Sheet, Skeleton, Stone, T, toast } from "@/ds";
+import { BackBar, OwnHeader, Button, Field, FieldCard, IconButton, Label, pebbleShape, QuietEmpty, Screen, Sheet, Skeleton, SkeletonCard, SkeletonGroup, Stone, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Burst, Press, ProgressRing, RollingNumber, useCelebrate } from "@/motion";
+import { Burst, LoadSwap, Press, ProgressRing, RollingNumber, useCelebrate } from "@/motion";
 import { AreaProvider, space, useTheme } from "@/theme";
 import { clinicCalls, clinicKeys, opdQuery, useOpd } from "../api";
 import { ClinicLoaded } from "../loaded";
@@ -141,6 +141,15 @@ function VisitRow({ v, onLog }: { v: OpdVisitRound; onLog: () => void }) {
   );
 }
 
+/** The round's place while its answer is on the way: one card, the shape of the preference form. */
+function RoundSkeleton() {
+  return (
+    <SkeletonGroup label="Loading your OPD preference">
+      <SkeletonCard h={132} />
+    </SkeletonGroup>
+  );
+}
+
 function OpdSkeleton() {
   return (
     <View style={{ gap: space[4] }}>
@@ -161,6 +170,10 @@ export function OpdScreen() {
   // A published schedule (also while the next period's preferences are open: then both show).
   const published = !!(rd && round.data?.schedule);
   const asking = !!rd && rd.status !== "published";
+  // Until the round answer is in, neither the old one-time pick nor the old team part shows (no swap after).
+  // Without any answer (offline, nothing saved) the old pick is never offered: a round may exist.
+  const roundWait = round.isPending;
+  const roundKnown = round.data !== undefined;
   const times = team.data?.times ?? DEFAULT_TIMES;
   const qc = useQueryClient();
   const [logging, setLogging] = React.useState<OpdVisit | null>(null);
@@ -202,8 +215,14 @@ export function OpdScreen() {
             const past = p.visits.filter((v) => !["upcoming", "today", "to_log"].includes(v.status)).reverse();
             return (
               <View style={{ gap: space[5] }}>
-                {asking ? <PrefPart key={rd!.id} data={round.data} /> : null}
-                {published ? <SchedulePart data={round.data} /> : null}
+                {roundWait || asking || published ? (
+                  <LoadSwap ready={!roundWait} skeleton={<RoundSkeleton />}>
+                    <View style={{ gap: space[5] }}>
+                      {asking ? <PrefPart key={rd!.id} data={round.data} /> : null}
+                      {published ? <SchedulePart data={round.data} /> : null}
+                    </View>
+                  </LoadSwap>
+                ) : null}
                 <Stone pad={space[5]} testID="opd-cases">
                   <View style={{ flexDirection: "row", alignItems: "center", gap: space[5] }}>
                     <View style={{ alignItems: "center", justifyContent: "center" }}>
@@ -238,8 +257,8 @@ export function OpdScreen() {
                     </View>
                   </View>
                 </Stone>
-                {!p.batch && !rd ? <BatchChoice onPick={setBatch} times={times} /> : null}
-                {published ? null : <TeamPart data={team.data} />}
+                {!p.batch && roundKnown && !rd ? <BatchChoice onPick={setBatch} times={times} /> : null}
+                {roundWait || published ? null : <TeamPart data={team.data} />}
                 {toLog.length ? (
                   <View style={{ gap: space[2] }}>
                     <Label>Log your cases</Label>

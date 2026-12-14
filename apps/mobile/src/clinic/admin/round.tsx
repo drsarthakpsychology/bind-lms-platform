@@ -6,8 +6,8 @@ import { useRefreshAdmin } from "@/admin/api";
 import { DateField } from "@/admin/date-field";
 import { Check, FilterChips, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SmallButton, Tag, TabSwap } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
-import { Screen } from "@/admin/ui";
-import { Button, Field, RowsSkeleton, Section, Sheet, T } from "@/ds";
+import { ListRow, Screen, SlotRows } from "@/admin/ui";
+import { Button, Field, RowsSkeleton, screenList, Section, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { addDays, BATCH_NAME, dateLabel, parseClock, todayIST } from "../logic";
 import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, closeLine, dayMonth, leadsLiveLine, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
@@ -144,11 +144,40 @@ function FillSheet({ person, v, onClose }: { person: W.ClinicRoundPerson | null;
   );
 }
 
+/** One student in the answers list: name, roll, lead, answered or not, what they said. */
+function PersonRow({ p, canFill, onFill }: { p: W.ClinicRoundPerson; canFill: boolean; onFill: () => void }) {
+  return (
+    <View testID={`round-person-${p.userId}`} style={{ paddingVertical: space[3], gap: 2 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space[2], flexWrap: "wrap" }}>
+        <T v="bodyStrong" style={{ flexShrink: 1 }}>
+          {p.name ?? "Student"}
+        </T>
+        {p.roll ? (
+          <T v="caption" tone="muted">
+            {p.roll}
+          </T>
+        ) : null}
+        {p.lead ? <Tag>Lead</Tag> : null}
+        {!p.answered ? <Tag tone="warn">Not answered</Tag> : null}
+      </View>
+      {p.answered || p.timePref ? (
+        <T v="small" tone="muted">
+          {[p.timePref ? (p.timePref === "either" ? "Either" : BATCH_NAME[p.timePref]) : null, p.weekdays.length ? p.weekdays.map((d) => WEEKDAY_SHORT[d]).join(", ") : null, p.away ? `${p.away} ${p.away === 1 ? "date" : "dates"} away` : null, p.source === "old" ? "From their earlier pick" : null, p.filledByAdmin ? "Filled by an admin" : null].filter(Boolean).join(". ")}
+        </T>
+      ) : null}
+      {canFill ? (
+        <View style={{ flexDirection: "row", paddingTop: space[1] }}>
+          <SmallButton label="Fill for this student" onPress={onFill} testID={`round-fill-open-${p.userId}`} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 function PrefsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean }) {
-  const c = useTheme();
   const r = v.round;
   const [filter, setFilter] = React.useState<"all" | "none">("all");
-  const [ask, setAsk] = React.useState<"close" | "cancel" | "extend" | null>(null);
+  const [ask, setAsk] = React.useState<"close" | "cancel" | "extend" | "remind" | null>(null);
   const [fill, setFill] = React.useState<W.ClinicRoundPerson | null>(null);
   const [closesOn, setClosesOn] = React.useState(addDays(todayIST(), 2));
   const [closesTime, setClosesTime] = React.useState("9 pm");
@@ -156,6 +185,7 @@ function PrefsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean })
   const { once, busy } = useOneAction();
   if (!live(r)) return canWrite ? <OpenRound v={v} /> : <Quiet>No OPD round is going now.</Quiet>;
   const round = r!;
+  const notAnswered = Math.max(0, v.answered.total - v.answered.count);
   const people = filter === "none" ? v.people.filter((p) => !p.answered) : v.people;
   const patch = (body: W.ClinicRoundPatchBody, done: string) => once(() => adminRoundCalls.patch(round.id, body), done).then((x) => x && setAsk(null));
   const extend = () => {
@@ -179,47 +209,41 @@ function PrefsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean })
       </View>
       {canWrite ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-          {round.open ? <SmallButton label="Remind those who have not" busy={busy} onPress={() => void once(() => adminRoundCalls.remind(round.id), (x) => `Reminded ${x.notified} ${x.notified === 1 ? "student" : "students"}.`)} testID="round-remind" /> : null}
+          {round.open ? <SmallButton label="Remind those who have not" onPress={() => setAsk("remind")} testID="round-remind" /> : null}
           {round.open ? <SmallButton label="Close now" onPress={() => setAsk("close")} testID="round-close" /> : null}
           {round.status === "collecting" || round.status === "closed" ? <SmallButton label={round.open ? "Give more time" : "Take answers again"} onPress={() => setAsk("extend")} testID="round-extend" /> : null}
           <SmallButton label="Cancel this round" danger onPress={() => setAsk("cancel")} testID="round-cancel" />
         </View>
       ) : null}
       <FilterChips label="Show" value={filter} onChange={setFilter} testID="round-filter" options={[{ id: "all", name: "Everyone" }, { id: "none", name: "Not answered", count: v.counts.none }]} />
-      <View>
-        {people.map((p) => (
-          <View key={p.userId} testID={`round-person-${p.userId}`} style={{ paddingVertical: space[3], gap: 2, borderTopWidth: 1, borderColor: c.hairline }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space[2], flexWrap: "wrap" }}>
-              <T v="bodyStrong" style={{ flexShrink: 1 }}>
-                {p.name ?? "Student"}
-              </T>
-              {p.roll ? (
-                <T v="caption" tone="muted">
-                  {p.roll}
-                </T>
-              ) : null}
-              {p.lead ? <Tag>Lead</Tag> : null}
-              {!p.answered ? <Tag tone="warn">Not answered</Tag> : null}
-            </View>
-            {p.answered || p.timePref ? (
-              <T v="small" tone="muted">
-                {[p.timePref ? (p.timePref === "either" ? "Either" : BATCH_NAME[p.timePref]) : null, p.weekdays.length ? p.weekdays.map((d) => WEEKDAY_SHORT[d]).join(", ") : null, p.away ? `${p.away} ${p.away === 1 ? "date" : "dates"} away` : null, p.source === "old" ? "From their earlier pick" : null, p.filledByAdmin ? "Filled by an admin" : null].filter(Boolean).join(". ")}
-              </T>
-            ) : null}
-            {canWrite && round.status !== "publishing" ? (
-              <View style={{ flexDirection: "row", paddingTop: space[1] }}>
-                <SmallButton label="Fill for this student" onPress={() => setFill(p)} testID={`round-fill-open-${p.userId}`} />
-              </View>
-            ) : null}
-          </View>
-        ))}
-        {!people.length ? <Quiet>Everyone has answered.</Quiet> : null}
-      </View>
+      {people.length ? (
+        <SlotRows
+          list={screenList<W.ClinicRoundPerson>({
+            data: people,
+            keyOf: (p) => p.userId,
+            render: (p, i) => (
+              <ListRow index={i}>
+                <PersonRow p={p} canFill={canWrite && round.status !== "publishing"} onFill={() => setFill(p)} />
+              </ListRow>
+            ),
+          })}
+        />
+      ) : (
+        <Quiet>Everyone has answered.</Quiet>
+      )}
       <FillSheet key={fill?.userId ?? "none"} person={fill} v={v} onClose={() => setFill(null)} />
       <Sheet open={ask === "close" || ask === "cancel"} onClose={() => setAsk(null)} title={ask === "cancel" ? "Cancel this round?" : "Close preferences now?"} testID="round-ask">
         <View style={{ gap: space[4] }}>
           <T tone="muted">{ask === "cancel" ? "The answers are kept for the record. Students see their OPD screen as before." : "Students can no longer change their answer. You can give more time after."}</T>
           <Button kind={ask === "cancel" ? "quiet" : "primary"} label={ask === "cancel" ? "Cancel this round" : "Close now"} busy={busy} needsServer onPress={() => void patch({ action: ask === "cancel" ? "cancel" : "close" }, ask === "cancel" ? "Round cancelled" : "Preferences closed")} testID="round-ask-go" />
+        </View>
+      </Sheet>
+      <Sheet open={ask === "remind"} onClose={() => setAsk(null)} title="Remind those who have not answered?" testID="round-remind-sheet">
+        <View style={{ gap: space[4] }}>
+          <T tone="muted" testID="round-remind-line">
+            {`${notAnswered} ${notAnswered === 1 ? "student" : "students"} who ${notAnswered === 1 ? "has" : "have"} not answered will be told: Please fill your OPD preference. Open until ${closeLine(round.closesAt)}.`}
+          </T>
+          <Button label="Remind them" busy={busy} disabled={!notAnswered} needsServer onPress={() => void once(() => adminRoundCalls.remind(round.id), (x) => `Reminded ${x.notified} ${x.notified === 1 ? "student" : "students"}.`).then((x) => x && setAsk(null))} testID="round-remind-go" />
         </View>
       </Sheet>
       <Sheet open={ask === "extend"} onClose={() => setAsk(null)} title={round.open ? "Give more time" : "Take answers again"} testID="round-extend-sheet">
@@ -240,7 +264,6 @@ function PrefsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean })
 /* ------------------------------------------------------------- 2 Leads */
 
 function LeadsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean }) {
-  const c = useTheme();
   const r = v.round;
   const [leads, setLeads] = React.useState<string[]>(r?.leadIds ?? []);
   const [q, setQ] = React.useState("");
@@ -259,24 +282,34 @@ function LeadsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean })
         {liveLine.text}
       </T>
       <SearchBox value={q} onChange={setQ} placeholder="Find a student" label="Find a student" testID="lead-search" />
-      <View>
-        {shown.map((p) => {
-          const on = leads.includes(p.userId);
-          return (
-            <View key={p.userId} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 48, borderTopWidth: 1, borderColor: c.hairline }}>
-              {editable ? <Check on={on} onPress={() => setLeads((l) => (on ? l.filter((x) => x !== p.userId) : [...l, p.userId]))} label={p.name ?? "Student"} testID={`lead-tick-${p.userId}`} /> : null}
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <T v={on ? "bodyStrong" : "body"}>{p.name ?? "Student"}</T>
-                <T v="caption" tone="muted">
-                  {p.timePref ? (p.timePref === "either" ? "Either" : BATCH_NAME[p.timePref]) : "Not answered"}
-                </T>
-              </View>
-              {!editable && on ? <Tag>Lead</Tag> : null}
-            </View>
-          );
-        })}
-      </View>
       {editable ? <Button label={`Save ${leads.length} ${leads.length === 1 ? "lead" : "leads"}`} disabled={same} busy={busy} needsServer onPress={() => void once(() => adminRoundCalls.patch(r!.id, { action: "leads", leadIds: leads }), "Leads saved")} testID="lead-save" /> : null}
+      {shown.length ? (
+        <SlotRows
+          list={screenList<W.ClinicRoundPerson>({
+            data: shown,
+            keyOf: (p) => p.userId,
+            render: (p, i) => {
+              const on = leads.includes(p.userId);
+              return (
+                <ListRow index={i}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 48 }}>
+                    {editable ? <Check on={on} onPress={() => setLeads((l) => (l.includes(p.userId) ? l.filter((x) => x !== p.userId) : [...l, p.userId]))} label={p.name ?? "Student"} testID={`lead-tick-${p.userId}`} /> : null}
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <T v={on ? "bodyStrong" : "body"}>{p.name ?? "Student"}</T>
+                      <T v="caption" tone="muted">
+                        {p.timePref ? (p.timePref === "either" ? "Either" : BATCH_NAME[p.timePref]) : "Not answered"}
+                      </T>
+                    </View>
+                    {!editable && on ? <Tag>Lead</Tag> : null}
+                  </View>
+                </ListRow>
+              );
+            },
+          })}
+        />
+      ) : (
+        <Quiet>Nobody by that name.</Quiet>
+      )}
     </View>
   );
 }
@@ -515,7 +548,7 @@ export function AdminRoundScreen() {
   const q = useRoundAdmin();
   const { refresh, refreshing } = useRefreshAdmin();
   return (
-    <Screen testID="admin-round" title="OPD schedule" onRefresh={refresh} refreshing={refreshing}>
+    <Screen listSlot testID="admin-round" title="OPD schedule" onRefresh={refresh} refreshing={refreshing}>
       <ClinicLoaded admin q={q} what="the OPD schedule" skeleton={<RowsSkeleton rows={6} />}>
         {(v) =>
           !v.ready ? (

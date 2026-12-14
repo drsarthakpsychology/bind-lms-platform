@@ -272,6 +272,32 @@ describe("OPD rounds: the OPD screen", () => {
     expect(screen.queryByTestId("schedule-part")).toBeNull();
   });
 
+  it("while the round answer is on the way, neither the old pick nor the old team part shows", async () => {
+    const real = api.get.bind(api);
+    jest.spyOn(api, "get").mockImplementation(((path: string, o?: unknown) =>
+      path === "/clinic/opd/round" ? new Promise(() => undefined) : path === "/clinic/opd" ? real(path, o as never).then((r) => ({ ...(r as object), batch: null, canChooseBatch: true })) : real(path, o as never)) as never);
+    await render(<OpdScreen />);
+    await wf(() => expect(screen.getByTestId("opd-cases-line")).toBeTruthy());
+    await new Promise((r) => setTimeout(r, 300));
+    expect(screen.queryByTestId("batch-morning")).toBeNull();
+    expect(screen.queryByTestId("opd-team-part")).toBeNull();
+  });
+
+  it("offline with no saved answer: the old pick is not offered; an older server (404) offers it as today", async () => {
+    const real = api.get.bind(api);
+    let fail: ApiFailure = new ApiFailure("network", "No internet", 0);
+    jest.spyOn(api, "get").mockImplementation(((path: string, o?: unknown) =>
+      path === "/clinic/opd/round" ? Promise.reject(fail) : path === "/clinic/opd" ? real(path, o as never).then((r) => ({ ...(r as object), batch: null, canChooseBatch: true })) : real(path, o as never)) as never);
+    const v = await render(<OpdScreen />);
+    await wf(() => expect(screen.getByTestId("opd-cases-line")).toBeTruthy());
+    await new Promise((r) => setTimeout(r, 300));
+    expect(screen.queryByTestId("batch-morning")).toBeNull();
+    await v.unmount();
+    fail = new ApiFailure("not_found", "That could not be found.", 404);
+    await render(<OpdScreen />);
+    await wf(() => expect(screen.getByTestId("batch-morning")).toBeTruthy());
+  });
+
   it("an open round shows the form at the top", async () => {
     await render(<OpdScreen />);
     await wf(() => expect(screen.getByTestId("pref-form")).toBeTruthy());
@@ -315,9 +341,14 @@ describe("OPD rounds: admin", () => {
     await render(<AdminRoundScreen />);
     await wf(() => expect(screen.getByTestId("round-answered")).toBeTruthy());
     expect(screen.getByTestId("round-counts")).toBeTruthy();
+    // Remind asks first and says how many are told.
+    await fireEvent.press(screen.getByTestId("round-remind"));
+    await wf(() => expect(screen.getByTestId("round-remind-line")).toBeTruthy());
+    expect(String(screen.getByTestId("round-remind-line").props.children)).toMatch(/^1 student who has not answered will be told/);
+    expect(post.mock.calls.filter((c) => String(c[0]).endsWith("/remind")).length).toBe(0);
     await act(async () => {
-      fireEvent.press(screen.getByTestId("round-remind"));
-      fireEvent.press(screen.getByTestId("round-remind"));
+      fireEvent.press(screen.getByTestId("round-remind-go"));
+      fireEvent.press(screen.getByTestId("round-remind-go"));
     });
     await wf(() => expect(post.mock.calls.filter((c) => String(c[0]).endsWith("/remind")).length).toBe(1));
     await fireEvent.press(screen.getByTestId("round-close"));
@@ -341,6 +372,18 @@ describe("OPD rounds: admin", () => {
     });
     await wf(() => expect(screen.getByTestId("preview-view")).toBeTruthy());
     expect(screen.getByTestId("fair-time")).toBeTruthy();
+    // Shuffle asks first, even with no changes by hand.
+    const makes = () => post.mock.calls.filter((c) => String(c[0]).endsWith("/make")).length;
+    const before = makes();
+    await fireEvent.press(screen.getByTestId("pv-shuffle"));
+    await wf(() => expect(screen.getByTestId("pv-shuffle-line")).toBeTruthy());
+    expect(makes()).toBe(before);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("pv-shuffle-go"));
+    });
+    await wf(() => expect(makes()).toBe(before + 1));
+    expect(post.mock.calls.filter((c) => String(c[0]).endsWith("/make")).pop()?.[1]).toEqual({ reroll: true });
+    await wf(() => expect(screen.getByTestId("pv-publish")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("pv-publish"));
     await wf(() => expect(screen.getByTestId("pv-publish-line")).toBeTruthy());
     await act(async () => {

@@ -464,21 +464,19 @@ export function changeAsk(r: { kind: "weekday" | W.ClinicChangeKind; fromDate: s
 
 /* ---------------------------------------------------------- queries */
 
-/** Never fails: an older server (404), no network or a missing database step reads as `ready: false`. */
+/** An older server (404), a missing database step (503) or no access (403): nothing new shows. Any other failure (no network) is not an answer. */
+const notReady = (e: unknown) => e instanceof ApiFailure && (e.status === 403 || e.status === 404 || e.status === 503 || e.code === "forbidden" || e.code === "not_found" || e.code === "unavailable");
+
+/**
+ * Reads that turn only "not there" (404, 503) into `ready: false`. A network
+ * failure throws, so the query keeps the last answer it had (and the screens
+ * never fall back to the old flow just because the phone is offline).
+ */
 async function softGet(path: string, query?: Record<string, string | undefined>): Promise<unknown> {
   try {
     return await api.get<unknown>(path, query ? { query } : undefined);
-  } catch {
-    return { ready: false };
-  }
-}
-
-/** The admin's reads: an older server (404) or a missing database step (503) reads as `ready: false`; any other failure shows as an error with Try again. */
-async function adminGet(path: string, query?: Record<string, string | undefined>): Promise<unknown> {
-  try {
-    return await api.get<unknown>(path, query ? { query } : undefined);
   } catch (e) {
-    if (e instanceof ApiFailure && (e.status === 404 || e.status === 503 || e.code === "not_found" || e.code === "unavailable")) return { ready: false };
+    if (notReady(e)) return { ready: false };
     throw e;
   }
 }
@@ -489,9 +487,9 @@ const cq = (extra?: Record<string, string | undefined>) => ({ cohort: cohortStor
 
 export const roundQo = {
   mine: () => ({ queryKey: roundKeys.mine, queryFn: async () => readMyRound(await softGet("/clinic/opd/round")) }),
-  admin: () => ({ queryKey: ak("round"), queryFn: async () => readRoundAdmin(await adminGet("/clinic/admin/opd/round", cq())) }),
+  admin: () => ({ queryKey: ak("round"), queryFn: async () => readRoundAdmin(await softGet("/clinic/admin/opd/round", cq())) }),
   preview: (id: string) => ({ queryKey: ak("round-preview", id), queryFn: async () => readPreview(await api.get<unknown>(`/clinic/admin/opd/round/${enc(id)}/preview`)) }),
-  changes: (status: "pending" | "all") => ({ queryKey: ak("round-changes", status), queryFn: async () => readChangeQueue(await adminGet("/clinic/admin/opd/day-requests", cq({ status, kinds: "all" }))) }),
+  changes: (status: "pending" | "all") => ({ queryKey: ak("round-changes", status), queryFn: async () => readChangeQueue(await softGet("/clinic/admin/opd/day-requests", cq({ status, kinds: "all" }))) }),
 };
 
 export const useMyRound = () => useQuery(roundQo.mine());

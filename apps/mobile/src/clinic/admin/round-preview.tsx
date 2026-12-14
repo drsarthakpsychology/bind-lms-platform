@@ -4,7 +4,8 @@ import { View } from "react-native";
 import type * as W from "@/api/contract";
 import { useAdminAction } from "@/admin/api";
 import { Check, FilterChips, Notice, OptionRow, Quiet, SmallButton, Tag } from "@/admin/kit";
-import { Button, Section, Sheet, T } from "@/ds";
+import { ListRow, SlotRows } from "@/admin/ui";
+import { Button, screenList, Section, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { BATCH_NAME, dateLabel, todayIST } from "../logic";
 import { adminRoundCalls, dayMonth, fairnessLines, REASON_WORD, roomLines } from "../rounds";
@@ -80,12 +81,16 @@ export function Fairness({ p, casesPerVisit }: { p: W.ClinicRoundPreview; casesP
   );
 }
 
-function TeamBlock({ t, canWrite, onMember, onSwap, draft }: { t: Team; canWrite: boolean; onMember: (p: Pick) => void; onSwap: (t: Team) => void; draft: boolean }) {
-  const c = useTheme();
+/** "By team" as one row per team (its header) and one row per member, for the screen's virtual list. */
+type TeamItem = { kind: "head"; team: Team } | { kind: "member"; team: Team; m: Member };
+export function teamItems(teams: Team[]): TeamItem[] {
+  return teams.flatMap((team) => [{ kind: "head" as const, team }, ...[...team.members].sort((a, b) => Number(b.lead) - Number(a.lead)).map((m) => ({ kind: "member" as const, team, m }))]);
+}
+
+function TeamHead({ t, canSwap, onSwap }: { t: Team; canSwap: boolean; onSwap: (t: Team) => void }) {
   const lead = t.members.find((m) => m.lead);
-  const members = [...t.members].sort((a, b) => Number(b.lead) - Number(a.lead));
   return (
-    <View testID={`pv-team-${t.key}`} style={{ paddingVertical: space[4], gap: space[2], borderTopWidth: 1, borderColor: c.hairline }}>
+    <View testID={`pv-team-${t.key}`} style={{ paddingTop: space[4], paddingBottom: space[2], gap: space[1] }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[2], flexWrap: "wrap" }}>
         <T v="bodyStrong" style={{ flexShrink: 1 }}>
           {t.name}
@@ -96,27 +101,30 @@ function TeamBlock({ t, canWrite, onMember, onSwap, draft }: { t: Team; canWrite
       <T v="small" tone="muted" num>
         {`${t.members.length} students. ${t.days.length ? t.days.map((d) => dateLabel(d)).join(", ") : "No OPD days"}`}
       </T>
-      {members.map((m) => (
-        <View key={m.userId} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 44 }}>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <T v={m.lead ? "bodyStrong" : "body"}>
-              {nameOf(m)}
-              {m.lead ? " (lead)" : ""}
-            </T>
-            {m.reasons.length || m.locked ? (
-              <T v="caption" tone="muted">
-                {[...m.reasons.map((r) => REASON_WORD[r]), m.locked && !m.reasons.includes("moved_by_hand") ? REASON_WORD.moved_by_hand : ""].filter(Boolean).join(". ")}
-              </T>
-            ) : null}
-          </View>
-          {canWrite ? <SmallButton label="Change" onPress={() => onMember({ team: t, m })} testID={`pv-member-${m.userId}`} /> : null}
-        </View>
-      ))}
-      {canWrite && draft && lead ? (
+      {canSwap && lead ? (
         <View style={{ flexDirection: "row" }}>
           <Button kind="text" full={false} label="Swap lead" onPress={() => onSwap(t)} testID={`pv-swap-${t.key}`} />
         </View>
       ) : null}
+    </View>
+  );
+}
+
+function MemberRow({ team, m, canWrite, onMember }: { team: Team; m: Member; canWrite: boolean; onMember: (p: Pick) => void }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 48, paddingVertical: space[1] }}>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <T v={m.lead ? "bodyStrong" : "body"}>
+          {nameOf(m)}
+          {m.lead ? " (lead)" : ""}
+        </T>
+        {m.reasons.length || m.locked ? (
+          <T v="caption" tone="muted">
+            {[...m.reasons.map((r) => REASON_WORD[r]), m.locked && !m.reasons.includes("moved_by_hand") ? REASON_WORD.moved_by_hand : ""].filter(Boolean).join(". ")}
+          </T>
+        ) : null}
+      </View>
+      {canWrite ? <SmallButton label="Change" onPress={() => onMember({ team, m })} testID={`pv-member-${m.userId}`} /> : null}
     </View>
   );
 }
@@ -317,7 +325,19 @@ function PublishSheet({ open, round, people, roundId, onClose, onDone }: { open:
 function ShuffleSheet({ open, p, roundId, onClose }: { open: boolean; p: W.ClinicRoundPreview; roundId: string; onClose: () => void }) {
   const { once, busy } = useOneAction();
   if (!open) return null;
-  const shuffle = (keep: boolean) => void once(() => adminRoundCalls.make(roundId, { reroll: true, keepHandMoves: keep }), "New teams made").then((r) => r && onClose());
+  const shuffle = (keep: boolean) => void once(() => adminRoundCalls.make(roundId, keep ? { reroll: true, keepHandMoves: true } : { reroll: true }), "New teams made").then((r) => r && onClose());
+  if (!p.edits && !p.handLeads)
+    return (
+      <Sheet open onClose={onClose} title="Shuffle teams again?" testID="pv-shuffle-sheet">
+        <View style={{ gap: space[4] }}>
+          <T tone="muted" testID="pv-shuffle-line">
+            New random teams are made from the same answers and leads. Nothing is live until you publish.
+          </T>
+          <Button label="Shuffle" busy={busy} needsServer onPress={() => shuffle(false)} testID="pv-shuffle-go" />
+          <Button kind="text" label="Cancel" onPress={onClose} />
+        </View>
+      </Sheet>
+    );
   return (
     <Sheet open onClose={onClose} title="You moved students by hand. Keep those moves?" testID="pv-shuffle-sheet">
       <View style={{ gap: space[4] }}>
@@ -385,7 +405,7 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
         <View style={{ gap: space[2] }}>
           <Button label="Publish" disabled={hard.length > 0} onPress={() => setPublishing(true)} testID="pv-publish" />
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-            <SmallButton label="Shuffle teams again" busy={busy} onPress={() => (p.edits || p.handLeads ? setShuffling(true) : void once(() => adminRoundCalls.make(round.id, { reroll: true }), "New teams made"))} testID="pv-shuffle" />
+            <SmallButton label="Shuffle teams again" onPress={() => setShuffling(true)} testID="pv-shuffle" />
             <SmallButton label="Start over" danger onPress={() => setDiscarding(true)} testID="pv-discard" />
           </View>
         </View>
@@ -404,11 +424,18 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
       ) : null}
       <FilterChips label="Show" value={view} onChange={setView} testID="pv-view" options={[{ id: "teams", name: "By team" }, { id: "days", name: "By day" }]} />
       {view === "teams" ? (
-        <View>
-          {p.teams.map((t) => (
-            <TeamBlock key={t.key} t={t} canWrite={canWrite && (draft || live)} draft={draft} onMember={setMember} onSwap={setSwap} />
-          ))}
-        </View>
+        <SlotRows
+          list={screenList<TeamItem>({
+            data: teamItems(p.teams),
+            keyOf: (x) => (x.kind === "head" ? `h|${x.team.key}` : `m|${x.team.key}|${x.m.userId}`),
+            typeOf: (x) => x.kind,
+            render: (x, i) => (
+              <ListRow index={i}>
+                {x.kind === "head" ? <TeamHead t={x.team} canSwap={canWrite && draft} onSwap={setSwap} /> : <MemberRow team={x.team} m={x.m} canWrite={canWrite && (draft || live)} onMember={setMember} />}
+              </ListRow>
+            ),
+          })}
+        />
       ) : (
         <DayList p={p} />
       )}
