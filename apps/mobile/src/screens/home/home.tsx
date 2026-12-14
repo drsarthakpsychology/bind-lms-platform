@@ -9,6 +9,7 @@ import { TodayBlock } from "@/clinic/today";
 import { go, pushOnce } from "@/api/prefetch";
 import { useHome, useMe, type HomeData } from "@/api/queries";
 import { useClinicToday } from "@/clinic/api";
+import { PrefPopup } from "@/clinic/pref-popup";
 import { opdLine, sessionMeta, sessionTitle } from "@/clinic/logic";
 import { nextOpdCard, prefCard } from "@/clinic/rounds";
 import type { QuestCard } from "@/api/contract";
@@ -405,6 +406,7 @@ export function HomeScreen() {
         </>
       )}
       {empty ? <QuietEmpty testID="home-empty" art={<Jyo pose="resting" size={64} />} title="Nothing here yet" body="Your first lecture appears here as soon as it opens." /> : null}
+      <PrefPopup />
     </Screen>
   );
 }

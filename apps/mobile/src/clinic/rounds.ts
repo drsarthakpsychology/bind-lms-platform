@@ -55,12 +55,18 @@ export function readMyRound(v: unknown): W.ClinicMyRound {
   const t = s?.team && typeof s.team === "object" ? obj(s.team) : null;
   const lead = t?.lead && typeof t.lead === "object" ? obj(t.lead) : null;
   const ready = bool(d.ready);
+  // Invite list and save once (absent on older servers: everyone is invited and nothing locks).
+  const invited = "invited" in d ? bool(d.invited, true) : undefined;
+  const locked = "locked" in d ? bool(d.locked) : undefined;
+  const out = invited === false;
   return {
     v: 1,
     ready,
     cohortId: strOr(d.cohortId),
+    ...(invited !== undefined ? { invited } : {}),
+    ...(locked !== undefined ? { locked } : {}),
     round:
-      ready && r && status && str(r.id)
+      ready && !out && r && status && str(r.id)
         ? {
             id: str(r.id),
             status,
@@ -74,8 +80,8 @@ export function readMyRound(v: unknown): W.ClinicMyRound {
             times: readTimes(r.times),
           }
         : null,
-    pref: p && pref ? { timePref: pref, weekdays: weekdays(p.weekdays), unavailable: dates(p.unavailable), submittedAt: str(p.submittedAt), updatedAt: str(p.updatedAt) } : null,
-    canEdit: bool(d.canEdit),
+    pref: !out && p && pref ? { timePref: pref, weekdays: weekdays(p.weekdays), unavailable: dates(p.unavailable), submittedAt: str(p.submittedAt), updatedAt: str(p.updatedAt) } : null,
+    canEdit: bool(d.canEdit) && !out && locked !== true,
     schedule: s
       ? {
           team:
@@ -158,6 +164,9 @@ export function readRoundAdmin(v: unknown): W.ClinicRoundAdmin {
         lead: bool(p.lead),
         source: SOURCES.includes(p.source as "form") ? (p.source as "form" | "old" | "none") : "none",
         inSchedule: bool(p.inSchedule),
+        ...("invited" in p ? { invited: bool(p.invited, true) } : {}),
+        ...("locked" in p ? { locked: bool(p.locked) } : {}),
+        ...("email" in p ? { email: strOr(p.email) } : {}),
       })),
     leads: { suggested: { morning: num(sug.morning), evening: num(sug.evening), total: num(sug.total) }, needed: num(l.needed), picked: { morning: num(picked.morning), evening: num(picked.evening), either: num(picked.either) } },
     defaults: { startDate: strOr(def.startDate), endDate: strOr(def.endDate), weekdays: weekdays(def.weekdays), seatsPerSession: num(def.seatsPerSession, 7), caseTarget: num(def.caseTarget, 7), casesPerVisit: num(def.casesPerVisit, 2) },
@@ -165,7 +174,15 @@ export function readRoundAdmin(v: unknown): W.ClinicRoundAdmin {
     history: arr<Raw>(d.history)
       .filter((h) => str(h.id))
       .map((h) => ({ id: str(h.id), startDate: str(h.startDate), endDate: str(h.endDate), publishedAt: strOr(h.publishedAt) })),
+    ...(d.invite && typeof d.invite === "object" ? { invite: { on: bool(obj(d.invite).on), count: Math.max(0, num(obj(d.invite).count)) } } : {}),
+    ...(d.inviteResult && typeof d.inviteResult === "object" ? { inviteResult: readInviteResult(d.inviteResult) } : {}),
+    ...("inviteCopied" in d ? { inviteCopied: Math.max(0, num(d.inviteCopied)) } : {}),
   };
+}
+
+function readInviteResult(v: unknown): NonNullable<W.ClinicRoundAdmin["inviteResult"]> {
+  const x = obj(v);
+  return { added: Math.max(0, num(x.added)), already: Math.max(0, num(x.already)), notFound: strs(x.notFound), notInCohort: strs(x.notInCohort) };
 }
 
 const REASONS: W.ClinicPlanReason[] = ["time_full", "no_answer", "guest_day", "short", "joined_late", "moved_by_hand"];
@@ -335,12 +352,48 @@ export const PREF_WORDS = {
   closedFilled: "Preferences are closed. Your OPD days show here once the schedule is ready.",
   closedEmpty: "You did not send a preference. You will be placed where there is room.",
   saved: (closesAt: string) => `Saved. You can change it until ${closeLine(closesAt)}.`,
+  /** Save once: the confirm before the one save. */
+  confirmTitle: "Save your preference?",
+  confirmLine: "You cannot change it later. Only the admin can.",
+  confirmYes: "Save",
+  confirmNo: "Go back",
+  /** Saved and locked. */
+  locked: "Your preference is saved. Only the admin can change it now.",
+  /** The admin let this student change it once more. */
+  onceMore: (closesAt: string) => `You can change it once more until ${closeLine(closesAt)}.`,
 } as const;
+
+/** The popup on opening the app (plan 13b, item 3). */
+export const POPUP_WORDS = {
+  title: "Fill your OPD preference",
+  line: "Tell us what suits you for OPD. Save it once; only the admin can change it after.",
+  until: (closesAt: string) => `Open until ${closeLine(closesAt)}`,
+  fill: "Fill now",
+  later: "Later",
+} as const;
+
+/**
+ * Whether the popup may show: the today answer says a preference is due and
+ * not filled (sent only to invited students while open), the closing time is
+ * still ahead, and the round answer (when there is one in hand) does not say
+ * otherwise (not invited, locked, saved, or no open round). An older server
+ * sends no `prefDue`, so nothing shows.
+ */
+export function popupDue(due: { closesAt: string; filled: boolean } | null | undefined, round: W.ClinicMyRound | undefined, at = Date.now()): boolean {
+  if (!due || due.filled || !due.closesAt) return false;
+  const t = Date.parse(due.closesAt);
+  if (!Number.isFinite(t) || t <= at) return false;
+  if (round) {
+    if (!round.ready || round.invited === false || round.locked === true || round.pref) return false;
+    if (round.round && (round.round.status !== "open" || !round.canEdit)) return false;
+  }
+  return true;
+}
 
 /** The Home or Clinic card for the round, or null (nothing new to show). */
 export function prefCard(due: { closesAt: string; filled: boolean } | null | undefined): { title: string; meta: string } | null {
   if (!due || !due.closesAt) return null;
-  return due.filled ? { title: "Your OPD preference is saved", meta: `You can change it until ${closeLine(due.closesAt)}` } : { title: "Fill your OPD preference", meta: `Open until ${closeLine(due.closesAt)}` };
+  return due.filled ? { title: "Your OPD preference is saved", meta: "Only the admin can change it now" } : { title: "Fill your OPD preference", meta: `Open until ${closeLine(due.closesAt)}` };
 }
 
 /** "Next OPD: Tue 5 Jan, 11 am to 2 pm" with the team as the second line. */
@@ -433,6 +486,44 @@ export function fairnessLines(p: Pick<W.ClinicRoundPreview, "stats" | "teams">, 
   const sz = BATCHES.filter((b) => s.sizes[b].teams).map((b) => `${b} ${sizeWords(s.sizes[b])}`);
   if (sz.length) out.push({ id: "teams", text: `Teams: ${sz.map((x, i) => (i ? cap(x) : x)).join(". ")}.` });
   if (s.noAnswer) out.push({ id: "none", text: `Not answered: ${plural(s.noAnswer, "student", "students")}, placed where there was room.` });
+  return out;
+}
+
+/** Admin words for the invite list. */
+export const INVITE_WORDS = {
+  open: "Invite students by email",
+  field: "Emails",
+  hint: "One per line, or separated by commas.",
+  openField: "Invite students by email (optional)",
+  openHint: "Only these students will see the form. Leave it empty to use the last round's list.",
+  add: "Add these students",
+  count: (n: number) => `Invited ${n}`,
+  everyone: "Everyone in the cohort can see this form.",
+  noListTitle: "Open for everyone?",
+  noList: "No invite list. Every student in this cohort, including online-only students, will see the form. Open anyway?",
+  noListYes: "Open anyway",
+  noListNo: "Add emails first",
+  filterInvited: "Invited",
+  filterAll: "Everyone in cohort",
+  notInvited: "Not invited",
+  remove: "Remove from list",
+  removeTitle: (name: string) => `Remove ${name} from the list?`,
+  removeLine: "They will not see the form. A saved answer is kept, but they are left out of this round and its schedule.",
+  unlock: "Let them change it",
+  unlockTitle: (name: string) => `Let ${name} change it?`,
+  unlockLine: "They can save their preference once more. Then it locks again.",
+  clear: "Clear the list",
+  clearTitle: "Clear the list?",
+  clearLine: "Everyone in the cohort will see the form again.",
+  copied: (n: number) => `Invite list copied from the last round: ${plural(n, "student", "students")}.`,
+} as const;
+
+/** The answer to adding emails, one line each; the emails that did not match are listed under their line. */
+export function inviteResultLines(r: NonNullable<W.ClinicRoundAdmin["inviteResult"]>): { id: string; text: string; emails?: string[] }[] {
+  const out: { id: string; text: string; emails?: string[] }[] = [{ id: "added", text: `Added ${plural(r.added, "student", "students")}.` }];
+  if (r.already) out.push({ id: "already", text: `Already on the list: ${r.already}.` });
+  if (r.notFound.length) out.push({ id: "notFound", text: `Not found: ${r.notFound.length}. No account has these emails.`, emails: r.notFound });
+  if (r.notInCohort.length) out.push({ id: "notInCohort", text: `Not in this cohort: ${r.notInCohort.length}.`, emails: r.notInCohort });
   return out;
 }
 
