@@ -683,28 +683,41 @@ export async function leaveQueue(db: Db, cohort: string | null | undefined, stat
   return { v: 1, requests };
 }
 
-export async function decideLeave(db: Db, id: string, body: { decision: "approve" | "reject"; note?: string }, actor: string, now: number): Promise<ClinicLeaveRequest> {
+/**
+ * Approve or not approve a leave request. With `change` (round 12) a decision
+ * already made can be turned the other way, with a note the student sees and a
+ * notice. Older apps never send `change`, so for them a decided request stays
+ * "already decided". A request the student cancelled cannot be changed.
+ */
+export async function decideLeave(db: Db, id: string, body: { decision: "approve" | "reject"; note?: string; change?: boolean }, actor: string, now: number): Promise<ClinicLeaveRequest> {
   const row = must(await db.from("clinic_leave_requests").select("*").eq("id", id).maybeSingle(), null as LeaveRow | null);
   if (!row || row.kind === "missed") throw new ApiFail("not_found");
   await assertSandbox([row.cohort_id]);
-  if (row.status !== "pending") throw new ApiFail("conflict", "This request was already decided.");
-  const b = await loadBundle(db, row.cohort_id, row.user_id);
   const approve = body.decision === "approve";
+  const changing = row.status !== "pending";
+  if (changing) {
+    if (!body.change || (row.status !== "approved" && row.status !== "rejected")) throw new ApiFail("conflict", row.status === "cancelled" ? "The student cancelled this request." : "This request was already decided.");
+    if ((row.status === "approved") === approve) throw new ApiFail("conflict", approve ? "This request is already approved." : "This request is already not approved.");
+    if (!body.note?.trim()) throw new ApiFail("bad_request", "Write a short note for the student: why it changed.", { fields: ["note"] });
+  }
+  const b = await loadBundle(db, row.cohort_id, row.user_id);
   if (approve) {
     // Two requests for the same session (a double tap before the fix): only one can be approved.
     const mine = new Set(row.session_ids);
     const covered = b.leaves.some((l) => l.id !== row.id && l.user_id === row.user_id && l.kind === row.kind && l.status === "approved" && l.session_ids.some((x) => mine.has(x)));
     if (covered) throw new ApiFail("conflict", "Another approved request already covers this session. Reject this one instead.");
   }
-  const over = row.over_limit || (approve && overLimitOnApprove(balanceOf(b, row.user_id), row));
+  // A change: a leave no longer approved is not over the limit; one approved now is checked like a new approval.
+  const over = changing ? approve && overLimitOnApprove(balanceOf(b, row.user_id), row) : row.over_limit || (approve && overLimitOnApprove(balanceOf(b, row.user_id), row));
   const patch = { status: approve ? "approved" : "rejected", over_limit: over, decided_by: actor, decided_at: new Date(now).toISOString(), decision_note: body.note?.trim() || null };
-  const rows = must(await db.from("clinic_leave_requests").update(patch).eq("id", id).eq("status", "pending").select("*"), [] as LeaveRow[]);
+  const rows = must(await db.from("clinic_leave_requests").update(patch).eq("id", id).eq("status", row.status).select("*"), [] as LeaveRow[]);
   const done = rows[0];
   if (!done) throw new ApiFail("conflict", "This request was already decided.");
   const map = new Map(b.sessions.map((s) => [s.id, toSession(s)]));
   const view = toLeaveRequest(done, map);
   const what = row.kind === "early" ? `Leaving early at ${view.leaveAt}` : view.sessions.length === 1 ? `Leave for ${view.sessions[0]!.title} on ${fmtDay(view.sessions[0]!.date)}` : `Leave for ${view.sessions.length} sessions`;
-  await notifyClinic({ userIds: [row.user_id], title: approve ? "Leave approved" : "Leave not approved", text: `${what}: ${approve ? "approved" : "not approved"}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor });
+  const word = `${changing ? "changed to " : ""}${approve ? "approved" : "not approved"}`;
+  await notifyClinic({ userIds: [row.user_id], title: changing ? "Leave decision changed" : approve ? "Leave approved" : "Leave not approved", text: `${what}: ${word}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor });
   return view;
 }
 

@@ -312,6 +312,23 @@ describe("clinic: leave", () => {
     expect(w.data.days[1].sessions[0].my.status).toBe("on_leave");
     const mine = await get(myLeave, "/clinic/leave", T.student);
     expect(mine.data.balance).toMatchObject({ allowance: 3, used: 3, left: 0 }); // the approved leave + two missed OPD days (13th and 16th)
+
+    // Round 12: a decision can be changed, with a note, and the student is told.
+    const id = asked.data.id as string;
+    const change = (body: Record<string, unknown>, t = T.admin) => send(decide, `/clinic/admin/leave/${id}`, t, body, "POST", { id });
+    expect((await change({ decision: "reject", change: true }, T.view)).status).toBe(403);
+    expect((await change({ decision: "reject", change: true })).status).toBe(400);
+    expect((await change({ decision: "approve", change: true, note: "Same" })).status).toBe(409);
+    const flipped = await change({ decision: "reject", change: true, note: "No certificate came" });
+    expect(flipped.status).toBe(200);
+    expect(flipped.data.status).toBe("rejected");
+    const told = G.db.tables.notifications!.filter((n) => n.user_id === STUDENT_ID);
+    expect(told.at(-1)).toMatchObject({ title: "Leave decision changed" });
+    expect(String(told.at(-1)!.body)).toContain("changed to not approved. No certificate came");
+    expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 2, left: 1 });
+    const back = await change({ decision: "approve", change: true, note: "Certificate came" });
+    expect(back.data.status).toBe("approved");
+    expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 3, left: 0 });
   });
 
   it("early leave: free, inside the session's time, once", async () => {
