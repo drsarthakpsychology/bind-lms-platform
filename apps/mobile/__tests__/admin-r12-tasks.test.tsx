@@ -14,7 +14,6 @@ import { notJson } from "@/api/client";
 import { ApiFailure } from "@/api/errors";
 import { ACCEPT_MANY_MAX, adminCalls, getLectureReview } from "@/admin/api";
 import { isMissingLecture, isMissingRoute } from "@/admin/screens/review-lecture";
-import { CATCH_ALL_SENTENCE } from "@/admin/screens/review-tasks";
 import { readFileSync } from "fs";
 import { resolve } from "path";
 import { mock } from "@/api/mock/server";
@@ -23,7 +22,7 @@ import { courseTasksFrom, lectureReviewFrom, safeStudent, submissionsFrom, taskR
 import { LearningScreen } from "@/admin/screens/learning";
 import { AdminLessonsScreen, lessonNotice } from "@/admin/screens/lessons";
 import { AdminReviewScreen, subWord } from "@/admin/screens/review";
-import { adjustCounts, applyOverrides, checkMarks, checkNote, decisionFail, dueLine, filterRows, freshOverrides, linkPlace, tabOfState } from "@/admin/screens/review-tasks";
+import { adjustCounts, applyOverrides, CATCH_ALL_SENTENCE, checkMarks, checkNote, decisionFail, dueLine, filterRows, freshOverrides, linkPlace, tabOfState } from "@/admin/screens/review-tasks";
 import { AdminStudentScreen } from "@/admin/screens/student";
 import { opsMock } from "@/admin/mock-ops";
 import { api, session } from "@/auth";
