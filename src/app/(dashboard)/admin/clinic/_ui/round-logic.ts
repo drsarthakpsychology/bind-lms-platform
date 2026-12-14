@@ -250,6 +250,11 @@ export const INVITE = {
   filterAll: "Everyone in cohort",
 } as const;
 
+/** Everyone mode with a kept list: what adding students does. */
+export function keptLine(n: number): string {
+  return `Adding students switches this round back to invite only, together with the ${plural(n, "student", "students")} on the earlier list.`;
+}
+
 /** "Invited 41". */
 export function invitedLine(n: number): string {
   return `Invited ${n}`;

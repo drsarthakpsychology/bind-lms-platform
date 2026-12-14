@@ -4,7 +4,8 @@
 -- 1. An invite list per OPD round, and the round's mode. "list" (invite only):
 --    only the students on the list see the OPD preference form, the popup and
 --    the notices; an empty list means nobody. "everyone": every student of the
---    cohort, as before. Rounds that already have invite rows become "list".
+--    cohort, as before. The server sets the mode; re-running this file
+--    never changes it.
 -- 2. Save once. A student's saved answer is locked; only the Super Admin can
 --    change it, or press "Let them change it" to unlock it for one more save.
 --    Answers saved before this step count as saved and locked (default true).
@@ -34,9 +35,6 @@ begin
       check (invite_mode in ('list', 'everyone'));
   end if;
 end $$;
-update public.clinic_opd_rounds r set invite_mode = 'list'
-  where r.invite_mode <> 'list'
-    and exists (select 1 from public.clinic_opd_round_invites i where i.round_id = r.id);
 
 -- 2. Save once: the lock on each answer.
 alter table public.clinic_opd_round_prefs add column if not exists locked boolean not null default true;

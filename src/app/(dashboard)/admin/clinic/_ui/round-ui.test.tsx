@@ -390,6 +390,11 @@ describe("OPD schedule: invite list", () => {
     expect(patch).toHaveBeenCalledWith(RID, { action: "inviteAll" });
   });
 
+  it("everyone mode with a kept list: the Add box says adding switches back with them", () => {
+    render(<PrefsTab data={admin({ invite: { on: false, count: 0, mode: "everyone", kept: 4 }, people: [listed(1, true)] })} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite />);
+    expect(screen.getByText("Adding students switches this round back to invite only, together with the 4 students on the earlier list.")).toBeTruthy();
+  });
+
   it("removing the last student says nobody will see the form", () => {
     render(<PrefsTab data={withList({ invite: { on: true, count: 1, mode: "list" }, people: [listed(1, true)] })} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite />);
     fireEvent.click(screen.getByRole("button", { name: "Remove from list" }));

@@ -2147,7 +2147,13 @@ export type ClinicRoundAdmin = {
    * The invite list. `on` (same as `mode: "list"`): invite only, so only invited students take part (`answered.total`, `counts` and `people` cover them; people not invited are still listed with `invited: false`). In invite only mode an empty list means NOBODY sees the form. `mode: "everyone"`: every student of the cohort. `count`: invite rows in list mode, 0 in everyone mode.
    * While no round is going (none yet, or the newest is published), it describes what the next open would copy. Absent before the invite database step; `mode` absent on servers before it existed (read `on`).
    */
-  invite?: { on: boolean; count: number; mode?: "list" | "everyone" };
+  invite?: {
+    on: boolean;
+    count: number;
+    mode?: "list" | "everyone";
+    /** Everyone mode only, on the round being worked on: invite rows kept from before "Let every student answer". Adding students switches back to invite only with these students too. Absent when 0. */
+    kept?: number;
+  };
   /** Only on the answer to an "invite" action (or an open with `emails`). Emails are shown as typed, lower case. */
   inviteResult?: { added: number; already: number; notFound: string[]; notInCohort: string[] };
   /** Only on the answer to opening a round: how many invites were copied from the cohort's previous round's list (given no emails). 0 or absent: nothing copied. */

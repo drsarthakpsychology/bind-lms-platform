@@ -10,7 +10,7 @@ const timePref = z.enum(["morning", "evening", "either"]);
 const weekdays = z.array(z.number().int().min(0).max(6)).max(7);
 const unavailable = z.array(date).max(60);
 /** Pasted emails: each string may hold many (split on the server), so the cap is on characters. */
-const emails = z.array(z.string().max(60_000)).max(2000);
+const emails = z.array(z.string().max(128 * 1024)).max(2000);
 const close = { closesAt: instantStr.optional(), closesOn: date.optional(), closesTime: hhmm.optional() };
 
 export const prefShape = z.object({ timePref, weekdays, unavailable });

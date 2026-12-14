@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { Block, Empty, Field, Figures, Notice, Status, btn, control, table } from "../../_v2/kit";
 import { parseEmails } from "@/lib/clinic/invite-emails";
 import { EmailBox, InviteBox, InviteResult } from "./round-invite";
-import { INVITE, TIME_WORD, answeredLine, copiedLine, countsLine, datesOn, invitedLine, openTellLine, periodWords, remindAsk, removeAsk, unlockAsk } from "./round-logic";
+import { INVITE, TIME_WORD, answeredLine, copiedLine, countsLine, datesOn, invitedLine, keptLine, openTellLine, periodWords, remindAsk, removeAsk, unlockAsk } from "./round-logic";
 
 /**
  * OPD schedule, step 1 (admin): open a round of preferences, watch who has
@@ -276,6 +276,7 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
       {listEditable ? (
         <div className="flex min-w-0 flex-col gap-3">
           {copied ? <p className="type-small text-muted-foreground">{copiedLine(copied)}</p> : null}
+          {invite?.mode === "everyone" && invite.kept ? <p className="type-small text-muted-foreground">{keptLine(invite.kept)}</p> : null}
           <InviteBox roundId={r.id} patch={actions.patch} result={inviteResult} onResult={setInviteResult} />
           {listOn && !clearAsk ? (
             <span className="flex flex-wrap gap-2">

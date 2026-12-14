@@ -262,7 +262,10 @@ describe("OPD rounds: preferences", () => {
     const ok = await send(pickBatch, "/clinic/opd/batch", tok("nine"), { batch: "evening" }, "PUT");
     expect(ok.status).toBe(200);
     expect(ok.data.round).toMatchObject({ status: "open", filled: true });
-    expect(tables().clinic_opd_round_prefs!.find((p) => p.user_id === sid(9))).toMatchObject({ time_pref: "evening", weekdays: [] });
+    expect(tables().clinic_opd_round_prefs!.find((p) => p.user_id === sid(9))).toMatchObject({ time_pref: "evening", weekdays: [], locked: false });
+    // No days were ticked: the form can still be saved once, then it locks.
+    expect((await pref(tok("nine"), { timePref: "evening", weekdays: [1, 2], unavailable: [] })).status).toBe(200);
+    expect((await pref(tok("nine"), { timePref: "morning", weekdays: [1, 2], unavailable: [] })).status).toBe(409);
   });
 
   it("remind tells only those who have not answered", async () => {
@@ -832,6 +835,65 @@ describe("OPD rounds: invite list and save once", () => {
     const again = await makeR();
     expect(again.status).toBe(200);
     expect(placed(again.data)).not.toContain(sid(3));
+  });
+
+  it("opening with emails is invite only from the start: if adding the list fails, nobody else sees the form or is told", async () => {
+    const orig = G.db.from.bind(G.db);
+    G.db.from = ((t: string) => {
+      const q = orig(t) as unknown as Record<string, unknown>;
+      if (t === "clinic_opd_round_invites") q.upsert = () => ({ then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: null, error: { code: "XX000", message: "boom" } }).then(ok) });
+      return q;
+    }) as typeof G.db.from;
+    const before = notices();
+    const r = await openR(T.admin, { ...OPEN, emails: ["s1@example.com"] });
+    expect(r.status).toBe(500);
+    G.db.from = orig;
+    expect(tables().clinic_opd_rounds).toHaveLength(1);
+    expect(tables().clinic_opd_rounds![0]!.invite_mode).toBe("list");
+    expect(notices()).toBe(before);
+    const mine = await get(myRound, "/clinic/opd/round", T.student);
+    expect(mine.data).toMatchObject({ invited: false, round: null, canEdit: false });
+    const { GET: today } = await import("./today/route");
+    expect((await get(today as Fn, "/clinic/today", T.student)).data.prefDue ?? null).toBeNull();
+    expect((await pref(T.student, { timePref: "morning", weekdays: [1, 2], unavailable: [] })).status).toBe(403);
+  });
+
+  it("500 pasted emails fit, on open and on invite", async () => {
+    const many = Array.from({ length: 500 }, (_, i) => `someone.with.a.long.name.${i}@example-college.edu.in`).join("\n");
+    const o = await openR(T.admin, { ...OPEN, emails: [`asha@example.com\n${many}`] });
+    expect(o.status).toBe(200);
+    expect(o.data.inviteResult).toMatchObject({ added: 1 });
+    expect(o.data.inviteResult.notFound).toHaveLength(500);
+    const i = await invite([`s1@example.com\n${many}`]);
+    expect(i.status).toBe(200);
+    expect(i.data.inviteResult).toMatchObject({ added: 1 });
+  });
+
+  it("not in cohort is found whatever the case of the stored email", async () => {
+    const STRANGER = "6b6b6b6b-0000-4000-8000-000000000002";
+    (G.db.tables.profiles as Row[]).push(profileRow({ id: STRANGER, email: "Mixed.Case@Example.com", name: "Mixed", roll_number: "R98" }));
+    await openR();
+    const r = await invite(["mixed.case@example.com"]);
+    expect(r.data.inviteResult).toEqual({ added: 0, already: 0, notFound: [], notInCohort: ["mixed.case@example.com"] });
+  });
+
+  it("leads must be on the list: invite only drops the others; Make names a lead who is not", async () => {
+    await openR();
+    await leads([sid(1), sid(7)]);
+    const r = await invite(["s7@example.com", "asha@example.com", "s2@example.com"]);
+    expect(r.data.round.leadIds).toEqual([sid(7)]);
+    await closeR();
+    // A lead not on the list (set behind the screen's back) is named at Make.
+    tables().clinic_opd_rounds![0]!.lead_ids = [sid(7), sid(3)];
+    const m = await makeR();
+    expect(m.status).toBe(409);
+    expect(m.error!.message).toBe("Student 03 is a lead but not on the invite list. Pick another lead.");
+  });
+
+  it("everyone mode keeps the rows and says how many", async () => {
+    await openR(T.admin, { ...OPEN, emails: ["s1@example.com", "s2@example.com"] });
+    const all = await patch({ action: "inviteAll" });
+    expect(all.data.invite).toEqual({ on: false, count: 0, mode: "everyone", kept: 2 });
   });
 
   it("a view-only admin gets 403 on every new write", async () => {
