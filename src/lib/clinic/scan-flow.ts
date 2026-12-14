@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { ClinicDirection, ClinicScanChoice, ClinicScanConfirm, ClinicScanConfirmBody, ClinicScanIdentify, ClinicScanIdentifyBody, ClinicScanReason, ClinicSession } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { isLate, isOpen, minutesPresent, sessionTimes } from "./attendance";
-import { NOT_STARTED_MESSAGE, scanGate, STOPPED_MESSAGE, trackingOf, type OnTimeColumns, type SessionTracking } from "./tracking";
+import { ENDED_MESSAGE, NOT_STARTED_MESSAGE, scanGate, STOPPED_MESSAGE, trackingOf, type OnTimeColumns, type SessionTracking } from "./tracking";
 import { must, todayOf, type Db } from "./data";
 import { codeFor, normalizeCode, parseQr, tokenFor, verifyCode, verifyToken, windowOf } from "./qr";
 import { addDays, localTime } from "./time";
@@ -88,6 +88,8 @@ function checkSession(s: ClinicSession, memberOf: readonly string[], testCohortI
   const mine = s.cohortIds.some((c) => memberOf.includes(c)) && (testCohortId === undefined || (testCohortId !== null && s.cohortIds.includes(testCohortId)));
   if (!mine) throw refuse("forbidden", "wrong_cohort", "This code is for another group's session. Check you are in the right room, then scan the code there.");
   if (s.status === "cancelled") throw refuse("conflict", "cancelled", `${s.title} was cancelled. There is nothing to mark.`);
+  // End session: no scans at all, and a ticket made before the End never marks after it.
+  if (tracking.endedAt && now >= Date.parse(tracking.endedAt)) throw refuse("conflict", "closed", ENDED_MESSAGE);
   if (!open || isOpen(s, now, tracking)) return;
   const t = sessionTimes(s);
   // The admin has not pressed Start tracking yet (after the database step this is the only way in).

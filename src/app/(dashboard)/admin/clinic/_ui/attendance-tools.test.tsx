@@ -105,3 +105,36 @@ describe("attendance tools", () => {
     expect(clinicMoment("2026-11-16", "08:50")).toBe("2026-11-16T03:20:00.000Z");
   });
 });
+
+describe("End session", () => {
+  const tracking = (o: Partial<NonNullable<ClinicLiveAttendance["tracking"]>>) => ({ ready: true, state: "tracking" as const, startedAt: "2026-11-16T02:30:00Z", stoppedAt: null, line: "Tracking since 8:00 am", onTimeUntil: null, canStart: false, ...o });
+
+  it("asks first, then ends in one call; Reopen undoes it", async () => {
+    const ended = live({ tracking: tracking({ state: "ended", line: "Ended at 11:42 am", endedAt: "2026-11-16T06:12:00Z", canEnd: false, canReopen: true }) });
+    const { tools } = setup(live({ open: true, tracking: tracking({ canEnd: true }) }));
+    tools.track.mockImplementation(async () => ({ ok: true as const, data: ended }) as never);
+    fireEvent.click(screen.getByRole("button", { name: /End session/ }));
+    expect(tools.track).not.toHaveBeenCalled();
+    expect(screen.getByText("End this session? Everyone still signed in is signed out now and students can no longer scan.")).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "End session" })));
+    expect(tools.track).toHaveBeenCalledWith("s", { action: "end" });
+    expect(await screen.findByText("Ended at 11:42 am")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /End session/ })).toBeNull();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /Reopen/ })));
+    expect(tools.track).toHaveBeenLastCalledWith("s", { action: "reopen" });
+  });
+
+  it("Keep it going closes the question; a view-only admin sees no End or Reopen", () => {
+    setup(live({ open: true, tracking: tracking({ canEnd: true }) }));
+    fireEvent.click(screen.getByRole("button", { name: /End session/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Keep it going" }));
+    expect(screen.queryByText(/End this session\?/)).toBeNull();
+  });
+
+  it("a view-only admin sees no End or Reopen", () => {
+    const tools = { track: vi.fn(), bulk: vi.fn(), onTimeAll: vi.fn(), csv: vi.fn() };
+    render(<LiveAttendance first={{ ok: true, data: live({ open: true, tracking: tracking({ canEnd: true, canReopen: true }) }) }} sessionId="s" load={vi.fn()} mark={vi.fn()} canWrite={false} tools={tools as never} />);
+    expect(screen.queryByRole("button", { name: /End session/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Reopen/ })).toBeNull();
+  });
+});

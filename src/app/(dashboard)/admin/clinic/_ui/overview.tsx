@@ -36,7 +36,7 @@ export function ClinicToday({ data, q, track, actions }: { data: ClinicAdminOver
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       {isToday ? <StartBanner sessions={data.sessions} today={data.today} canWrite={data.canWrite} track={track} q={q} /> : null}
       <DayControl date={day} today={data.today} days={data.sessionDays ?? []} base={base} />
-      {data.canWrite && actions && data.cohortId ? <NewSession key={day} cohortId={data.cohortId} date={day >= data.today ? day : data.today} add={actions.addSession} /> : null}
+      {data.canWrite && actions && data.cohortId ? <NewSession key={day} cohortId={data.cohortId} date={day >= data.today ? day : data.today} today={data.today} last={data.lastSession ?? null} add={actions.addSession} /> : null}
       <Figures
         items={[
           { value: data.sessions.filter((s) => s.status !== "cancelled").length, label: isToday ? "Sessions today" : "Sessions that day" },
@@ -73,7 +73,7 @@ export function ClinicToday({ data, q, track, actions }: { data: ClinicAdminOver
                     </span>
                     {!off ? (
                       <span className="flex shrink-0 flex-wrap gap-2">
-                        {!onItsDay ? null : s.tracking?.ready && s.tracking.state === "not_started" ? (
+                        {!onItsDay || s.tracking?.state === "ended" ? null : s.tracking?.ready && s.tracking.state === "not_started" ? (
                           data.canWrite && track && s.tracking.canStart ? <StartButton sessionId={s.id} track={track} /> : null
                         ) : (
                           <Link href={`/admin/clinic/session/${s.id}/code${q}`} className={btn.ink}>

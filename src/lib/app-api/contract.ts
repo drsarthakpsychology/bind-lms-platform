@@ -1665,6 +1665,8 @@ export type ClinicAdminOverview = {
   pendingLeave: number;
   logsDue: number;
   canWrite: boolean;
+  /** The cohort's last session that is on (not OPD, one day first): "Add next session" copies it (absent in older answers or when there is none). */
+  lastSession?: ClinicSession;
 };
 
 export type ClinicSlot = {
@@ -1859,7 +1861,8 @@ export type ClinicRemindResult = { notified: number };
  * database step runs (then the old 30/60 minute window applies and there is
  * no Start button).
  */
-export type ClinicTrackingState = "legacy" | "not_started" | "tracking" | "stopped" | "closed" | "cancelled";
+/** "ended": End session was pressed (no scans until Reopen). Older builds read an unknown state as "legacy". */
+export type ClinicTrackingState = "legacy" | "not_started" | "tracking" | "stopped" | "ended" | "closed" | "cancelled";
 export type ClinicTracking = {
   ready: boolean;
   state: ClinicTrackingState;
@@ -1871,9 +1874,19 @@ export type ClinicTracking = {
   onTimeUntil: string | null;
   /** The Start button makes sense now (the session's day, not over, not cancelled, not started). */
   canStart: boolean;
+  /** End session was pressed at this moment (absent from an older server). */
+  endedAt?: string | null;
+  /** The End session button makes sense now (tracking started, not ended, not over). */
+  canEnd?: boolean;
+  /** The Reopen button makes sense now (ended, still the session's day). */
+  canReopen?: boolean;
 };
-/** POST /clinic/admin/sessions/:id/tracking: start (or start again after a stop), stop check-ins. */
-export type ClinicTrackingBody = { action: "start" | "stop" | "resume" };
+/**
+ * POST /clinic/admin/sessions/:id/tracking: start (or start again after a stop), stop check-ins.
+ * end: End session (stop tracking and sign out everyone still signed in, now, by hand).
+ * reopen: undo End the same day (tracking resumes; the sign-outs End made are cleared).
+ */
+export type ClinicTrackingBody = { action: "start" | "stop" | "resume" | "end" | "reopen" };
 /**
  * POST /clinic/admin/sessions/:id/attendance/bulk: one action for the students picked.
  * in/out: mark by hand at `at` (default now); onTime true counts IN as on time, false uses the late rule.

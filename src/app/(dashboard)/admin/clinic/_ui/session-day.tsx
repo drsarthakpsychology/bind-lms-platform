@@ -8,6 +8,7 @@ import { KIND_LABEL, WEEKDAYS, dayLong, dayShort, timeRange } from "@/components
 import type { Res } from "@/components/clinic/result";
 import type { ClinicKind, ClinicRemoveSessionResult, ClinicSession, ClinicSessionBody, ClinicSessionPatch, ClinicSlot, ClinicStopRepeatBody, ClinicStopRepeatResult } from "@/lib/clinic/types";
 import { CLINIC_KINDS } from "@/lib/clinic/types";
+import { dateChips, nextSessionDraft } from "@/lib/clinic/next-session";
 import { cn } from "@/lib/utils";
 import { Field, btn, control } from "../../_v2/kit";
 
@@ -111,8 +112,18 @@ export function checkDraft(d: Draft): string | null {
   return null;
 }
 
-/** New session: ONE date (default the day shown). "Repeat every week" names the weekday and needs a last day. */
-export function NewSession({ cohortId, date, add, startOpen = false }: { cohortId: string; date: string; add: SessionDayActions["addSession"]; startOpen?: boolean }) {
+/** The form filled from the cohort's last session: next title, a week later, same times and place, one day. */
+export function nextDraft(last: ClinicSession): Draft {
+  const n = nextSessionDraft(last);
+  return { ...n, kind: last.kind, place: last.place ?? "", onlineLink: last.onlineLink ?? "", compulsory: last.compulsory, until: "" };
+}
+
+/**
+ * New session: ONE date (default the day shown). "Repeat every week" names the
+ * weekday and needs a last day. "Add next session" opens it filled from the
+ * cohort's last session (`last`); quick date chips sit under the date.
+ */
+export function NewSession({ cohortId, date, add, startOpen = false, today, last = null }: { cohortId: string; date: string; add: SessionDayActions["addSession"]; startOpen?: boolean; /** Today in India, for the date chips (absent: no chips). */ today?: string; /** The cohort's last session (absent: no "Add next session"). */ last?: ClinicSession | null }) {
   const router = useRouter();
   const blank = (): Draft => ({ title: "", date, start: "09:00", end: "11:00", kind: "class", place: "", onlineLink: "", compulsory: true, repeat: false, until: "" });
   const [d, setD] = React.useState<Draft | null>(startOpen ? blank() : null);
@@ -128,9 +139,16 @@ export function NewSession({ cohortId, date, add, startOpen = false }: { cohortI
   if (!d) {
     return (
       <div className="flex min-w-0 flex-col gap-2">
-        <button type="button" className={cn(btn.primary, "self-start")} onClick={() => { setDone(null); setD(blank()); }}>
-          New session
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={btn.primary} onClick={() => { setDone(null); setD(blank()); }}>
+            New session
+          </button>
+          {last ? (
+            <button type="button" className={btn.quiet} onClick={() => { setDone(null); setD(nextDraft(last)); }} title={`Filled from ${last.title || KIND_LABEL[last.kind]}, ${dayLong(last.date)}`}>
+              Add next session
+            </button>
+          ) : null}
+        </div>
         {done ? (
           <p role="status" className="type-small font-semibold">
             {done}
@@ -201,6 +219,15 @@ export function NewSession({ cohortId, date, add, startOpen = false }: { cohortI
           </Field>
         )}
       </div>
+      {today ? (
+        <div role="group" aria-label="Quick date" className="flex min-w-0 flex-wrap gap-1 -mt-2">
+          {dateChips(today, last?.date).map((c) => (
+            <button key={c.label} type="button" aria-pressed={d.date === c.date} onClick={() => set({ date: c.date })} className={cn(btn.ghost, "type-num", d.date === c.date && "bg-[var(--ds-tint)] text-foreground")}>
+              {c.label}, {dayMonth(c.date)}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3">
         <input type="checkbox" checked={d.compulsory} onChange={(e) => set({ compulsory: e.target.checked })} className="size-5 accent-[var(--link)]" />
         <span className="type-small font-semibold">Everyone must attend</span>

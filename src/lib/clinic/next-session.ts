@@ -1,0 +1,64 @@
+import { addDays, weekday } from "./time";
+
+/**
+ * "Add next session": the New session form filled from the cohort's last
+ * session. Pure, no server imports (the website's client form reads it). The
+ * app keeps the same rules in apps/mobile/src/clinic/next-session.ts.
+ */
+
+type Last = { date: string; start: string; end: string; kind: string; status: "scheduled" | "cancelled"; slotId?: string | null; origin?: "timetable" | "one_off" };
+
+const OPD = new Set(["opd_morning", "opd_evening"]);
+
+/** "DAY 2" is "DAY 3", "Day 09" is "Day 10", a title without a number stays as it is. Only the last number moves. */
+export function nextTitle(title: string): string {
+  const m = /(\d+)(\D*)$/.exec(title);
+  if (!m) return title;
+  const n = String(Number(m[1]) + 1).padStart(m[1]!.length, "0");
+  return `${title.slice(0, m.index)}${n}${m[2]}`;
+}
+
+/** One week after the last session. */
+export function nextDate(lastDate: string): string {
+  return addDays(lastDate, 7);
+}
+
+/** The next day after `today` that falls on `day` (0 Sunday to 6 Saturday): never today itself. */
+export function nextWeekday(today: string, day: number): string {
+  const gap = (day - weekday(today) + 7) % 7;
+  return addDays(today, gap === 0 ? 7 : gap);
+}
+
+/** One day sessions made by hand count first; the weekly timetable is only a fallback. */
+const oneDay = (s: Last) => (s.slotId === undefined ? s.origin !== "timetable" : !s.slotId);
+
+/**
+ * The session "Add next session" copies: the latest one that is on (not
+ * cancelled), not an OPD day, made for one day; else the latest of any that
+ * is on and not OPD. Null when there is none.
+ */
+export function lastSessionOf<S extends Last>(sessions: readonly S[]): S | null {
+  const on = sessions.filter((s) => s.status === "scheduled" && !OPD.has(s.kind));
+  const latest = (list: readonly S[]) => [...list].sort((a, b) => (a.date === b.date ? a.start.localeCompare(b.start) : a.date.localeCompare(b.date))).at(-1) ?? null;
+  return latest(on.filter(oneDay)) ?? latest(on);
+}
+
+/** The form's starting values: next title, a week later, the same times, one day (not repeating). */
+export function nextSessionDraft<S extends Last & { title: string }>(last: S): { title: string; date: string; start: string; end: string; repeat: false } {
+  return { title: nextTitle(last.title), date: nextDate(last.date), start: last.start.slice(0, 5), end: last.end.slice(0, 5), repeat: false };
+}
+
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+
+/** The quick date chips under the date: Today, Tomorrow, and "Next Sunday" (the weekday of the last session) when there is one. */
+export function dateChips(today: string, lastDate?: string | null): { label: string; date: string }[] {
+  const chips = [
+    { label: "Today", date: today },
+    { label: "Tomorrow", date: addDays(today, 1) },
+  ];
+  if (lastDate) {
+    const day = weekday(lastDate);
+    chips.push({ label: `Next ${DAY_NAMES[day]}`, date: nextWeekday(today, day) });
+  }
+  return chips;
+}

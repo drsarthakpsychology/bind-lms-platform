@@ -1,5 +1,5 @@
 import type { ClinicAttendanceSummary, ClinicDirection, ClinicMyStatus, ClinicSession } from "@/lib/app-api/contract";
-import { gateOpen, lateAt, NOT_STARTED_MESSAGE, scanGate, sessionTimes, STOPPED_MESSAGE, type OnTimeColumns, type SessionTracking } from "./tracking";
+import { ENDED_MESSAGE, gateOpen, lateAt, NOT_STARTED_MESSAGE, scanGate, sessionTimes, STOPPED_MESSAGE, type OnTimeColumns, type SessionTracking } from "./tracking";
 import type { AttendanceRow } from "./types";
 
 /** The open window and the late rule live in tracking.ts; these names stay for every caller. */
@@ -40,6 +40,7 @@ export function decideScan(input: {
   if (session.status === "cancelled") return { ok: false, code: "conflict", message: "This session was cancelled." };
   const gate = scanGate(session, input.tracking, now);
   if (gate.state === "not_started") return { ok: false, code: "conflict", message: NOT_STARTED_MESSAGE };
+  if (gate.state === "ended") return { ok: false, code: "conflict", message: ENDED_MESSAGE };
   if (!gateOpen(gate)) return { ok: false, code: "conflict", message: "Scanning is closed for this session." };
   const direction: ClinicDirection = input.direction ?? (existing?.in_at ? "out" : "in");
   if (direction === "in" && !gate.in && !existing?.in_at) return { ok: false, code: "conflict", message: STOPPED_MESSAGE };

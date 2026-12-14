@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, Play, QrCode, Square } from "lucide-react";
+import { Download, Play, QrCode, RotateCcw, Square, SquareCheck } from "lucide-react";
 
 import type { Res } from "@/components/clinic/result";
 import type { ClinicAttendanceCsv, ClinicBulkMarkBody, ClinicBulkMarkResult, ClinicCheckOutAllBody, ClinicLiveAttendance, ClinicOnTimeAllBody, ClinicTracking, ClinicTrackingBody } from "@/lib/clinic/types";
@@ -52,20 +52,26 @@ export function clinicMoment(date: string, hhmm: string): string | undefined {
   return new Date(`${date}T${hhmm}:00+05:30`).toISOString();
 }
 
-const TONE: Record<ClinicTracking["state"], "ok" | "warn" | "info" | "quiet"> = { legacy: "quiet", not_started: "warn", tracking: "ok", stopped: "info", closed: "quiet", cancelled: "quiet" };
+const TONE: Record<ClinicTracking["state"], "ok" | "warn" | "info" | "quiet"> = { legacy: "quiet", not_started: "warn", tracking: "ok", stopped: "info", ended: "quiet", closed: "quiet", cancelled: "quiet" };
 
-/** The session's tracking state with Start, Stop, Start again and Show code. */
+/** The question End session asks first. */
+export const END_ASK = "End this session? Everyone still signed in is signed out now and students can no longer scan.";
+
+/** The session's tracking state with Start, Stop, Start again, End session, Reopen and Show code. */
 export function TrackingBar({ d, sessionId, canWrite, codeHref, api, onLive }: { d: ClinicLiveAttendance; sessionId: string; canWrite: boolean; codeHref: string; api: ToolsApi; onLive: (l: ClinicLiveAttendance) => void }) {
   const t = d.tracking;
   const { busy, press } = usePress();
   const [err, setErr] = React.useState<string | null>(null);
+  const [askEnd, setAskEnd] = React.useState(false);
   if (!t || d.session.status === "cancelled") return null;
   const go = (action: ClinicTrackingBody["action"]) =>
     press(action, async () => {
       setErr(null);
       const r = await api.track(sessionId, { action }).catch(() => FAIL);
-      if (r.ok) onLive(r.data);
-      else setErr(r.error);
+      if (r.ok) {
+        setAskEnd(false);
+        onLive(r.data);
+      } else setErr(r.error);
     });
   const showCode = d.open ? (
     <Link href={codeHref} className={btn.primary}>
@@ -79,6 +85,20 @@ export function TrackingBar({ d, sessionId, canWrite, codeHref, api, onLive }: {
         {!t.ready ? <span className="type-small text-muted-foreground">Start tracking is not ready yet. It turns on once the database update is run.</span> : null}
         {t.ready && t.state === "not_started" ? <span className="type-small text-muted-foreground">Students cannot scan until you press Start.</span> : null}
         {t.onTimeUntil && (t.state === "tracking" || t.state === "stopped") ? <span className="type-small text-muted-foreground type-num">On time until {clock(t.onTimeUntil)}</span> : null}
+        {t.state === "ended" ? <span className="type-small text-muted-foreground">Students can no longer scan.{canWrite && t.canReopen ? " Reopen to take scans again today." : ""}</span> : null}
+        {askEnd ? (
+          <div role="alert" className="flex min-w-0 flex-col gap-2 pt-1">
+            <p className="type-small font-semibold">{END_ASK}</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={btn.ink} disabled={busy !== null} aria-busy={busy === "end"} onClick={() => go("end")}>
+                {busy === "end" ? "Ending..." : "End session"}
+              </button>
+              <button type="button" className={btn.ghost} disabled={busy !== null} onClick={() => setAskEnd(false)}>
+                Keep it going
+              </button>
+            </div>
+          </div>
+        ) : null}
         {err ? (
           <p role="alert" className="type-small text-status-alert-fg">
             {err}
@@ -100,6 +120,16 @@ export function TrackingBar({ d, sessionId, canWrite, codeHref, api, onLive }: {
         {canWrite && t.state === "stopped" ? (
           <button type="button" className={btn.quiet} disabled={busy !== null} aria-busy={busy === "resume"} onClick={() => go("resume")}>
             <Play aria-hidden /> {busy === "resume" ? "Starting..." : "Start check-in again"}
+          </button>
+        ) : null}
+        {canWrite && t.canEnd && !askEnd ? (
+          <button type="button" className={btn.quiet} disabled={busy !== null} onClick={() => setAskEnd(true)}>
+            <SquareCheck aria-hidden /> End session
+          </button>
+        ) : null}
+        {canWrite && t.canReopen ? (
+          <button type="button" className={btn.quiet} disabled={busy !== null} aria-busy={busy === "reopen"} onClick={() => go("reopen")}>
+            <RotateCcw aria-hidden /> {busy === "reopen" ? "Reopening..." : "Reopen"}
           </button>
         ) : null}
       </div>
