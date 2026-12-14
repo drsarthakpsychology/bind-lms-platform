@@ -71,6 +71,23 @@ describe("OPD teams: student", () => {
     expect(post).toHaveBeenCalledWith("/clinic/opd/day-request", { weekday: 2, reason: "College on other days" });
   });
 
+  it("an older answer with batch null (a schedule made from preferences) shows the team and no same day every week", async () => {
+    await render(<TeamPart data={readMyTeam({ ...MINE, batch: null, canRequest: false })} />);
+    expect(screen.getByTestId("opd-team-name")).toBeTruthy();
+    expect(screen.getByText("Bina")).toBeTruthy();
+    expect(screen.queryByText("Same day every week")).toBeNull();
+    expect(screen.queryByTestId("opd-fixed-open")).toBeNull();
+  });
+
+  it("in round mode (asked with ?mode=round) the batch is kept but same day every week stays hidden", async () => {
+    const t = readMyTeam({ ...MINE, mode: "round", canRequest: false, request: { id: "r1", weekday: 4, reason: "Work", status: "approved", decisionNote: null, createdAt: "", decidedAt: null } });
+    expect(t.mode).toBe("round");
+    await render(<TeamPart data={t} />);
+    expect(screen.getByTestId("opd-team-name")).toBeTruthy();
+    expect(screen.queryByText("Same day every week")).toBeNull();
+    expect(readMyTeam(MINE).mode).toBeUndefined();
+  });
+
   it("shows the request and its status", async () => {
     await render(<TeamPart data={{ ...MINE, canRequest: false, request: { id: "r1", weekday: 4, reason: "Work", status: "approved", decisionNote: null, createdAt: "", decidedAt: null } }} />);
     expect(screen.getByText("Every Thursday")).toBeTruthy();
@@ -109,6 +126,14 @@ describe("OPD teams: admin", () => {
     }) as never);
   });
   afterEach(() => jest.restoreAllMocks());
+
+  it("a cohort on preferences says so and links to OPD schedule", async () => {
+    const before = (api.get as unknown as jest.Mock).getMockImplementation()!;
+    jest.spyOn(api, "get").mockImplementation((async (path: string, opts?: never) => (path === "/clinic/admin/opd/teams" ? { ...VIEW, mode: "round" } : before(path, opts))) as never);
+    await render(<AdminTeamsScreen />);
+    await wf(() => expect(screen.getByTestId("teams-round-mode")).toBeTruthy());
+    expect(screen.getByTestId("teams-round-open")).toBeTruthy();
+  });
 
   it("shows not ready before the database step", async () => {
     ready = false;

@@ -406,7 +406,7 @@ export function roomLines(room: W.ClinicRoundPreview["room"], stats: W.ClinicPla
     const r = room[b];
     const teams = stats?.sizes[b].teams ?? 0;
     if (!teams && !r.need) continue;
-    if (r.need > r.have) out.push({ text: `${cap(b)} is short by ${plural(r.need - r.have, "OPD day", "OPD days")}. Add a ${b} day of the week, a later end date, or more students in one session.`, alert: true });
+    if (r.need > r.have) out.push({ text: `${cap(b)} is short by ${plural(r.need - r.have, "OPD day", "OPD days")}. Add ${b === "evening" ? "an" : "a"} ${b} day of the week, a later end date, or more students in one session.`, alert: true });
     else out.push({ text: `${cap(b)}: ${plural(teams, "team needs", "teams need")} ${r.need} days, your dates have ${r.have}.`, alert: false });
   }
   return out;
