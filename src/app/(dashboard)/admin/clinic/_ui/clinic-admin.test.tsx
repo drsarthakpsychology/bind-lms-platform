@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ClinicAttendanceRow, ClinicLeaveQueue, ClinicPlan, ClinicSlot, ClinicTrackerRow } from "@/lib/clinic/types";
@@ -128,6 +128,25 @@ describe("leave queue", () => {
     render(<LeaveQueue data={q} decide={vi.fn()} canWrite />);
     expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reject" })).toBeInTheDocument();
+  });
+  it("Approve shows on the row at once; a refusal puts Waiting back and says why", async () => {
+    let answer!: (v: { ok: false; error: string }) => void;
+    const decide = vi.fn(() => new Promise<{ ok: false; error: string }>((r) => (answer = r)));
+    render(<LeaveQueue data={q} decide={decide} canWrite />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Approve" })));
+    expect(screen.getByText("Approved")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+    await act(async () => answer({ ok: false, error: "Already decided." }));
+    expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
+    expect(screen.getByRole("alert").textContent).toBe("Not saved. Already decided.");
+  });
+  it("an accepted decision stays on the row and says Saved", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: null }));
+    render(<LeaveQueue data={q} decide={decide} canWrite />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Reject" })));
+    expect(screen.getByText("Not approved")).toBeInTheDocument();
+    expect(screen.getByText("Saved")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reject" })).toBeNull();
   });
 });
 
