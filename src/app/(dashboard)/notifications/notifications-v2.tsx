@@ -1,8 +1,10 @@
+import type * as React from "react";
 import Link from "next/link";
 import { MemeArt } from "@/components/reactions/graphics";
 import { PageFrame, BackLink, EmptyLine, quietButton } from "@/components/ds";
 import { cn } from "@/lib/utils";
 import { FormPendingButton } from "@/components/ds/save";
+import { Rows, StreamBones } from "@/components/ds/loading";
 
 export type NoteRow = {
   key: string;
@@ -30,19 +32,56 @@ function preview(body: string): string {
  */
 export function NotificationsV2({ rows, unread, markAll }: { rows: NoteRow[]; unread: number; markAll: () => Promise<void> }) {
   return (
-    <PageFrame
-      title="Notifications"
-      lead={unread > 0 ? `${unread} unread` : undefined}
-      actions={
-        unread > 0 ? (
-          <form action={markAll}>
-            <FormPendingButton className={quietButton} pendingLabel="Marking all read">
-              Mark all read
-            </FormPendingButton>
-          </form>
-        ) : undefined
-      }
-    >
+    <NotificationsV2Frame>
+      <NotificationsUnreadRow unread={unread} markAll={markAll} />
+      <NotificationsListV2 rows={rows} />
+    </NotificationsV2Frame>
+  );
+}
+
+/** The frame: the title, at once. The unread line, Mark all read and the list stream in under it. */
+export function NotificationsV2Frame({ children }: { children: React.ReactNode }) {
+  return <PageFrame title="Notifications">{children}</PageFrame>;
+}
+
+export function MarkAllForm({ markAll }: { markAll: () => Promise<void> }) {
+  return (
+    <form action={markAll}>
+      <FormPendingButton className={quietButton} pendingLabel="Marking all read">
+        Mark all read
+      </FormPendingButton>
+    </form>
+  );
+}
+
+/**
+ * The unread count and Mark all read, when there is anything unread. Drawn
+ * inside the streamed part (just under the title), so a page with nothing
+ * unread has no empty line or empty action box in its header.
+ */
+export function NotificationsUnreadRow({ unread, markAll }: { unread: number; markAll: () => Promise<void> }) {
+  if (unread <= 0) return null;
+  return (
+    <div data-unread-row className="-mt-4 flex min-w-0 items-center justify-between gap-4 md:-mt-6">
+      <p className="type-small text-muted-foreground type-num">{unread} unread</p>
+      <MarkAllForm markAll={markAll} />
+    </div>
+  );
+}
+
+/** The list while it streams: rows of the same height as a notification. */
+export function NotificationsV2Bones() {
+  return (
+    <StreamBones>
+      <Rows n={7} sub />
+    </StreamBones>
+  );
+}
+
+/** The list itself, newest first. */
+export function NotificationsListV2({ rows }: { rows: NoteRow[] }) {
+  return (
+    <>
       {rows.length === 0 ? (
         <EmptyLine art={<MemeArt sticker="sunlit-dog" size={72} />} title="Nothing new">Messages from the VIBHA team, badges and certificates you earn, and replies to your posts show here.</EmptyLine>
       ) : (
@@ -70,7 +109,7 @@ export function NotificationsV2({ rows, unread, markAll }: { rows: NoteRow[]; un
           ))}
         </ul>
       )}
-    </PageFrame>
+    </>
   );
 }
 

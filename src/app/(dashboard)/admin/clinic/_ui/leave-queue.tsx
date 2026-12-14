@@ -7,6 +7,7 @@ import { LEAVE_STATUS_LABEL, askLine, clock, dayShort, leaves } from "@/componen
 import type { Res } from "@/components/clinic/result";
 import type { ClinicLeaveDecisionBody, ClinicLeaveQueue } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
+import { SaveError, SavedMark, useSaveState } from "@/components/ds/save";
 import { Empty, Rows, RowItem, Status, Tag, btn, control } from "../../_v2/kit";
 
 type Req = ClinicLeaveQueue["requests"][number];
@@ -28,15 +29,28 @@ export function LeaveQueue({ data, decide, canWrite }: { data: ClinicLeaveQueue;
 function RequestItem({ r, decide, canWrite }: { r: Req; decide: (id: string, body: ClinicLeaveDecisionBody) => Promise<Res<unknown>>; canWrite: boolean }) {
   const router = useRouter();
   const [note, setNote] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
-  const [err, setErr] = React.useState<string | null>(null);
-  async function go(decision: ClinicLeaveDecisionBody["decision"]) {
-    setBusy(true);
-    setErr(null);
-    const x = await decide(r.id, { decision, note: note.trim() || undefined }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
-    setBusy(false);
-    if (!x.ok) setErr(x.error);
-    else router.refresh();
+  const [, startTransition] = React.useTransition();
+  const save = useSaveState();
+  // The decision shows on the row at once; if the server says no it goes back to Waiting and says why.
+  // A decision the server accepted is kept until the refreshed row arrives, so the row never flicks back.
+  const [saved, setSaved] = React.useState(r.status);
+  const [seen, setSeen] = React.useState(r.status);
+  if (seen !== r.status) {
+    setSeen(r.status);
+    setSaved(r.status);
+  }
+  const [status, show] = React.useOptimistic<Req["status"], Req["status"]>(saved, (_s, next) => next);
+  function go(decision: ClinicLeaveDecisionBody["decision"]) {
+    if (status !== "pending") return;
+    const next = decision === "approve" ? "approved" : "rejected";
+    startTransition(async () => {
+      show(next);
+      const ok = await save.run(() => decide(r.id, { decision, note: note.trim() || undefined }));
+      if (ok) {
+        startTransition(() => setSaved(next));
+        router.refresh();
+      }
+    });
   }
   const over = r.kind !== "early" && (r.overLimit || r.overLimitNow);
   return (
@@ -48,7 +62,7 @@ function RequestItem({ r, decide, canWrite }: { r: Req; decide: (id: string, bod
         </span>
         <span className="flex flex-wrap items-center gap-2">
           {over ? <Tag tone="warn">Over the limit</Tag> : null}
-          <Status tone={TONE[r.status]}>{LEAVE_STATUS_LABEL[r.status]}</Status>
+          <Status tone={TONE[status]}>{LEAVE_STATUS_LABEL[status]}</Status>
         </span>
       </div>
       <p className="type-small">
@@ -68,24 +82,21 @@ function RequestItem({ r, decide, canWrite }: { r: Req; decide: (id: string, bod
       </ul>
       {r.reason ? <p className="max-w-[65ch] type-small [overflow-wrap:anywhere]">{r.reason}</p> : null}
       {r.decisionNote ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">Note: {r.decisionNote}</p> : null}
-      {canWrite && r.status === "pending" ? (
+      {canWrite && status === "pending" ? (
         <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center">
           <input aria-label={`Note for ${r.name ?? "this student"}`} placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} className={cn(control, "md:w-72")} />
           <div className="flex gap-2">
-            <button type="button" disabled={busy} onClick={() => go("approve")} className={btn.ink}>
+            <button type="button" onClick={() => go("approve")} className={cn(btn.ink, "ds-press")}>
               Approve
             </button>
-            <button type="button" disabled={busy} onClick={() => go("reject")} className={btn.danger}>
+            <button type="button" onClick={() => go("reject")} className={cn(btn.danger, "ds-press")}>
               Reject
             </button>
           </div>
         </div>
       ) : null}
-      {err ? (
-        <p role="alert" className="type-small text-status-alert-fg">
-          {err}
-        </p>
-      ) : null}
+      {save.status === "saved" ? <SavedMark /> : null}
+      <SaveError message={save.error ? `Not saved. ${save.error}` : null} />
     </RowItem>
   );
 }

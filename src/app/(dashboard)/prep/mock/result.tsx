@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { DrawnRule } from "@/components/motion/graphics";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Circle, Clock, Flag, Trophy, TriangleAlert, X } from "lucide-react";
 import { PREP_ONBOARDING_ENABLED } from "@/lib/prep/catalog";
@@ -51,6 +52,8 @@ export function MockResult({ view }: { view: MockResultView }) {
           <ScoreDial right={view.right} total={view.rows.length} />
           <EndReaction right={Math.max(0, view.score)} total={view.max} className="min-w-0 flex-1 basis-56" />
         </div>
+        {/* The paper is closed: the closing rule draws itself under the score, once (still with Reduce Motion). */}
+        <DrawnRule delayMs={300} className="max-w-xs" />
       </header>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

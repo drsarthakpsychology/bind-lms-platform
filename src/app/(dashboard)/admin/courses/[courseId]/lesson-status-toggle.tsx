@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { SaveError, SavedMark, useSaveState } from "@/components/ds/save";
 import { setLessonStatus } from "./actions";
 
 export type LessonStatus = "hidden" | "live" | "unlocked";
@@ -28,15 +29,26 @@ export function LessonStatusToggle({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const save = useSaveState();
+  // What the server has: the prop, or the last choice it accepted until the refreshed page arrives.
+  const [saved, setSaved] = useState(status);
+  const [seen, setSeen] = useState(status);
+  if (seen !== status) {
+    setSeen(status);
+    setSaved(status);
+  }
+  // The tapped choice lights up at once; it falls back by itself if the save fails.
+  const [shown, show] = useOptimistic(saved);
 
   function choose(next: LessonStatus) {
-    if (next === status || isPending) return;
-    setErrorMsg(null);
+    if (next === shown || isPending) return;
     startTransition(async () => {
-      const result = await setLessonStatus(lessonId, courseId, next);
-      if (result.error) setErrorMsg(result.error);
-      else router.refresh();
+      show(next);
+      const ok = await save.run(() => setLessonStatus(lessonId, courseId, next));
+      if (ok) {
+        startTransition(() => setSaved(next));
+        router.refresh();
+      }
     });
   }
 
@@ -48,13 +60,13 @@ export function LessonStatusToggle({
         className="inline-flex overflow-hidden rounded-md border-2 border-border"
       >
         {OPTIONS.map((option) => {
-          const active = option.value === status;
+          const active = option.value === shown;
           return (
             <button
               key={option.value}
               type="button"
               aria-pressed={active}
-              disabled={isPending}
+              aria-busy={(isPending && active) || undefined}
               onClick={() => choose(option.value)}
               className={cn(
                 "duration-fast h-8 px-2.5 text-xs font-medium transition-colors ease-snappy",
@@ -69,11 +81,8 @@ export function LessonStatusToggle({
           );
         })}
       </div>
-      {errorMsg && (
-        <span role="alert" className="text-caption text-status-alert-fg">
-          {errorMsg}
-        </span>
-      )}
+      {save.status === "saved" ? <SavedMark /> : null}
+      <SaveError message={save.error} />
     </div>
   );
 }

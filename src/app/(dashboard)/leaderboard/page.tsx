@@ -4,7 +4,7 @@ import { AdminBoard } from "@/components/standing/admin-board";
 import { loadAdminBoard } from "@/lib/standing/admin-board-data";
 import { parseAdminQuery } from "@/lib/standing/admin-board";
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, Suspense } from "react";
 import { ArrowDown, ArrowRight, ArrowUp, Crown, Lock, MoreVertical, ShieldAlert, ShoppingBag, Swords, Trophy, Users } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
 import { loadMyLeague, type BoardEntry, type MyLeague } from "@/lib/leagues/board";
@@ -16,7 +16,17 @@ import { AliasForm } from "./alias-form";
 import { Avatar, NameLine } from "./look";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { uiV2Role } from "@/lib/ui/v2-server";
-import { LeaderboardV2 } from "./leaderboard-v2";
+import { LeaderboardV2Body, LeaderboardV2Bones, LeaderboardV2Frame, LeagueLead, LeagueLeadBone, LeagueTitle, LeagueTitleBone } from "./leaderboard-v2";
+
+async function LeagueTitleData({ userId }: { userId: string }) {
+  return <LeagueTitle data={await loadMyLeague(userId)} />;
+}
+async function LeagueLeadData({ userId }: { userId: string }) {
+  return <LeagueLead data={await loadMyLeague(userId)} />;
+}
+async function LeagueBodyData({ userId }: { userId: string }) {
+  return <LeaderboardV2Body data={await loadMyLeague(userId)} />;
+}
 
 export const metadata: Metadata = { title: BOARDS.league.label };
 export const dynamic = "force-dynamic";
@@ -33,9 +43,31 @@ export default async function LeaguePage({ searchParams }: { searchParams: Promi
   if (session.status !== "ok") return leaveWithoutSession(session);
   // Admins see every student in the cohort (zero scores too), not the student view.
   if (isAdminLike(session.profile)) return <AdminBoard board="league" data={await loadAdminBoard("league", parseAdminQuery(await searchParams))} />;
+  if (await uiV2Role(session.profile.role)) {
+    // New design: the frame and board tabs show at once; the league (one
+    // read, shared by the title and the body through React cache) streams in.
+    const id = session.profile.id;
+    return (
+      <LeaderboardV2Frame
+        title={
+          <Suspense fallback={<LeagueTitleBone />}>
+            <LeagueTitleData userId={id} />
+          </Suspense>
+        }
+        lead={
+          <Suspense fallback={<LeagueLeadBone />}>
+            <LeagueLeadData userId={id} />
+          </Suspense>
+        }
+      >
+        <Suspense fallback={<LeaderboardV2Bones />}>
+          <LeagueBodyData userId={id} />
+        </Suspense>
+      </LeaderboardV2Frame>
+    );
+  }
   const data = await loadMyLeague(session.profile.id);
   const relegates = data.tier > 1;
-  if (await uiV2Role(session.profile.role)) return <LeaderboardV2 data={data} />;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">

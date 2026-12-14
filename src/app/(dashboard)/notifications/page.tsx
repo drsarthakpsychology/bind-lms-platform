@@ -1,3 +1,4 @@
+import { cache, Suspense } from "react";
 import { Award, Bell, MessageSquare, ShieldAlert, ShieldCheck } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -11,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { markAllNotificationsRead } from "./actions";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { uiV2Role } from "@/lib/ui/v2-server";
-import { NotificationsV2, type NoteRow } from "./notifications-v2";
+import { NotificationsListV2, NotificationsUnreadRow, NotificationsV2Bones, NotificationsV2Frame, type NoteRow } from "./notifications-v2";
 import { reportTitle } from "./report-title";
 
 /**
@@ -22,31 +23,30 @@ import { reportTitle } from "./report-title";
 type ReplyItem = { id: string; post_content: string; reply_content: string; is_faculty: boolean; created_at: string };
 type WallReplyRow = { id: string; author_id: string | null; content: string; is_faculty: boolean; created_at: string };
 
-export default async function NotificationsPage() {
-  const session = await getSession();
-  if (session.status !== "ok") return leaveWithoutSession(session);
-
+/**
+ * The three reads (own notifications, replies to own Wall posts, open Wall
+ * reports for an admin), at the same time. Cached per request so the
+ * streamed parts of the page share one load.
+ */
+const loadFeed = cache(async (userId: string, role: string) => {
   const supabase = await createClient();
-  const { id: userId, role } = session.profile;
-
-  // Persisted achievement + certificate notifications (own, latest first).
-  const { data: notes } = await supabase
-    .from("notifications")
-    .select("id, type, title, body, href, read_at, created_at")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(30);
+  const isAdmin = role === "admin";
+  const [notesRes, repliesRes, reportsQuery] = await Promise.all([
+    // Persisted achievement + certificate notifications (own, latest first).
+    supabase.from("notifications").select("id, type, title, body, href, read_at, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(30),
+    supabase
+      .from("wall_posts")
+      .select("content, wall_replies(id, author_id, content, is_faculty, created_at)")
+      .eq("author_id", userId)
+      .eq("is_anonymous", false)
+      .not("wall_replies", "is", "null")
+      .order("created_at", { ascending: false })
+      .limit(20),
+    isAdmin ? supabase.from("wall_reports").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(20) : Promise.resolve(null),
+  ]);
+  const notes = notesRes.data;
+  const replies = repliesRes.data;
   const unread = (notes ?? []).filter((n) => !n.read_at).length;
-
-  const { data: replies } = await supabase
-    .from("wall_posts")
-    .select("content, wall_replies(id, author_id, content, is_faculty, created_at)")
-    .eq("author_id", userId)
-    .eq("is_anonymous", false)
-    .not("wall_replies", "is", "null")
-    .order("created_at", { ascending: false })
-    .limit(20);
-
   const replyItems: ReplyItem[] =
     (replies ?? []).flatMap((p) =>
       // A reply the student wrote on their own post is not news to them.
@@ -58,24 +58,13 @@ export default async function NotificationsPage() {
         created_at: r.created_at,
       })),
     ).sort((a, b) => b.created_at.localeCompare(a.created_at));
-
-  const isAdmin = role === "admin";
-  const reportsQuery = isAdmin
-    ? await supabase.from("wall_reports").select("*").eq("status", "open").order("created_at", { ascending: false }).limit(20)
-    : null;
   const reports = reportsQuery?.data ?? [];
+  return { notes, unread, replyItems, reports };
+});
 
-  // Messages from the VIBHA team (and nudges) vs achievements.
-  const messages = (notes ?? []).filter((n) => n.type === "message" || n.type === "nudge");
-  const achievements = (notes ?? []).filter((n) => n.type === "badge" || n.type === "certificate");
-  const newMessages = messages.filter((n) => !n.read_at).length;
-  const newAchievements = achievements.filter((n) => !n.read_at).length;
-  const hasNotes = (notes ?? []).length > 0;
-  const hasStudent = replyItems.length > 0;
-  const hasAdmin = reports.length > 0;
-
-  if (await uiV2Role(role)) {
-    // New design: one list, newest first (the same rows, not grouped by kind).
+/** New design: one list, newest first (the same rows, not grouped by kind). */
+async function NotesListData({ userId, role }: { userId: string; role: string }) {
+  const { notes, unread, replyItems, reports } = await loadFeed(userId, role);
     const rows: (NoteRow & { at: string })[] = [
       ...(notes ?? []).map((n) => ({
         key: `n${n.id}`,
@@ -108,8 +97,42 @@ export default async function NotificationsPage() {
         at: String(r.created_at),
       })),
     ].sort((a, b) => b.at.localeCompare(a.at));
-    return <NotificationsV2 rows={rows} unread={unread} markAll={markAllNotificationsRead} />;
+  return (
+    <>
+      <NotificationsUnreadRow unread={unread} markAll={markAllNotificationsRead} />
+      <NotificationsListV2 rows={rows} />
+    </>
+  );
+}
+
+export default async function NotificationsPage() {
+  const session = await getSession();
+  if (session.status !== "ok") return leaveWithoutSession(session);
+
+  const { id: userId, role } = session.profile;
+
+  if (await uiV2Role(role)) {
+    // The title shows at once; the unread line, Mark all read and the list stream in under it.
+    return (
+      <NotificationsV2Frame>
+        <Suspense fallback={<NotificationsV2Bones />}>
+          <NotesListData userId={userId} role={role} />
+        </Suspense>
+      </NotificationsV2Frame>
+    );
   }
+
+  const { notes, unread, replyItems, reports } = await loadFeed(userId, role);
+
+  // Messages from the VIBHA team (and nudges) vs achievements.
+  const messages = (notes ?? []).filter((n) => n.type === "message" || n.type === "nudge");
+  const achievements = (notes ?? []).filter((n) => n.type === "badge" || n.type === "certificate");
+  const newMessages = messages.filter((n) => !n.read_at).length;
+  const newAchievements = achievements.filter((n) => !n.read_at).length;
+  const hasNotes = (notes ?? []).length > 0;
+  const hasStudent = replyItems.length > 0;
+  const hasAdmin = reports.length > 0;
+
 
   return (
     <MobilePage inset={false}>

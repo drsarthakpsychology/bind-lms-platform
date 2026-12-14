@@ -4,8 +4,7 @@ import { redirect } from "next/navigation";
 import { PlayCircle } from "lucide-react";
 
 import { getSession } from "@/lib/auth/session";
-import { createClient } from "@/lib/supabase/server";
-import { visibleCourseIds } from "@/lib/cohorts/access";
+import { loadMyCourses } from "@/lib/courses/my-courses";
 import { VIEW_MODE_COOKIE } from "../view-mode-constants";
 import { PageHeader } from "@/components/design-system/page-header";
 import { EmptyState } from "@/components/design-system/empty-state";
@@ -28,20 +27,12 @@ export default async function LecturesIndexPage() {
 
   const viewingAsStudent = (await cookies()).get(VIEW_MODE_COOKIE)?.value === "student";
   if (profile.role === "admin" && !viewingAsStudent) redirect("/admin/courses");
-  const scope = profile.role === "admin" ? "lectures_only" : profile.scope;
+  // The same arguments as the layout's menu lookup, so the cached read is shared
+  // (loadMyCourses treats an admin previewing the student side as lectures-only itself).
+  const mine = await loadMyCourses(profile.id, profile.role, profile.scope);
 
-  const supabase = await createClient();
-  const [{ data: courses }, { data: enrollments }] = await Promise.all([
-    supabase.from("courses").select("id, title").eq("is_published", true).order("title", { ascending: true }),
-    supabase.from("course_enrollments").select("course_id").eq("user_id", profile.id),
-  ]);
-  const enrolled = new Set((enrollments ?? []).map((e) => e.course_id));
-  const legacy = scope === "lectures_only" ? (courses ?? []) : (courses ?? []).filter((c) => enrolled.has(c.id));
-  const visible = new Set(
-    await visibleCourseIds(profile.id, profile.role === "admin", (courses ?? []).map((c) => c.id), legacy.map((c) => c.id)),
-  );
-  const mine = (courses ?? []).filter((c) => visible.has(c.id));
-
+  // The menu already links straight to a single course (lib/courses/lectures-href.ts);
+  // this keeps old links and bookmarks to /courses landing there too.
   if (mine.length === 1) redirect(`/courses/${mine[0].id}`);
 
   // New design (ui_v2): the courses as rows with progress and one Continue.

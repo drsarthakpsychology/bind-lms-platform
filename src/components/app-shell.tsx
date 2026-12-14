@@ -7,7 +7,7 @@ import { SidebarGate } from "@/components/navigation/sidebar-gate";
 import { ShellContent } from "@/components/navigation/shell-content";
 import { TopBar } from "@/components/navigation/top-bar";
 import { SIDEBAR_BOOT_SCRIPT } from "@/components/navigation/sidebar-boot";
-import { ADMIN_ITEMS, ADMIN_SECTIONS, studentItems } from "@/components/navigation/nav-config";
+import { ADMIN_ITEMS, ADMIN_SECTIONS, studentItems, withLecturesHref } from "@/components/navigation/nav-config";
 import { adminV2SidebarItems, v2SidebarItems } from "@/components/navigation/v2-config";
 import { PaletteHost } from "@/components/search/palette-host";
 import { InboxBadge } from "@/components/admin/inbox-badge";
@@ -37,8 +37,11 @@ export function AppShell({
   unread = 0,
   flags = {},
   v2 = false,
+  lecturesHref = "/courses",
   children,
 }: {
+  /** Where Lectures opens: the student's one course when they have exactly one (no redirect hop), else /courses. */
+  lecturesHref?: string;
   /** The new design (ui_v2, lib/ui/v2.ts): five places, quiet chrome. Students and the admin side. */
   v2?: boolean;
   /** Feature switches (key to status): menu items whose switch is not on are hidden. */
@@ -60,7 +63,7 @@ export function AppShell({
   const v2Student = v2 && !isAdminView;
   // Admin side, new design: the same quiet chrome as students (five phone tabs with a More screen, regrouped sidebar).
   const v2Admin = v2 && isAdminView;
-  const items = isAdminView ? (v2Admin ? adminV2SidebarItems(ADMIN_SECTIONS) : ADMIN_ITEMS) : v2Student ? v2SidebarItems({ scope, showStudy, blocked, flags }) : studentItems({ scope, showStudy, blocked, flags });
+  const items = isAdminView ? (v2Admin ? adminV2SidebarItems(ADMIN_SECTIONS) : ADMIN_ITEMS) : withLecturesHref(v2Student ? v2SidebarItems({ scope, showStudy, blocked, flags }) : studentItems({ scope, showStudy, blocked, flags }), lecturesHref);
   // The sidebar gate treats "admin previewing as student" like a student on
   // inner pages (they get the drill-down too).
   const gateRole = role === "admin" && mode === "student" ? "admin-preview" : role;
@@ -128,7 +131,7 @@ export function AppShell({
       {/* Funny reactions on quiz answers (students; one pop-up app wide). */}
       {isAdminView ? null : <ReactionLayer />}
 
-      <BottomTabBar mode={mode} scope={scope} showStudy={showStudy} blocked={blocked} v2={v2Student || v2Admin} />
+      <BottomTabBar mode={mode} scope={scope} showStudy={showStudy} blocked={blocked} v2={v2Student || v2Admin} lecturesHref={isAdminView ? undefined : lecturesHref} />
       <MobileNav
         items={items}
         viewModeSwitch={viewModeSwitch}

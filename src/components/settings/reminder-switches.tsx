@@ -16,30 +16,27 @@ const ROWS: { key: keyof ReminderPrefs; title: string; meta: string; icon: React
 
 /** The clinic reminder switches (same as Me, Settings, Reminders in the app). Saved for the account, on every device. */
 export function ReminderSwitches({ initial }: { initial: ReminderPrefs }) {
+  // What the server has saved; each flip shows at once on top of it and falls
+  // back by itself if the save fails (useOptimistic), so two quick flips never
+  // undo each other.
   const [prefs, setPrefs] = React.useState(initial);
+  const [shown, flipShown] = React.useOptimistic(prefs, (p: ReminderPrefs, change: Partial<ReminderPrefs>) => ({ ...p, ...change }));
+  const [, startTransition] = React.useTransition();
   const [error, setError] = React.useState<string | null>(null);
   const flip = (key: keyof ReminderPrefs, on: boolean) => {
-    const before = prefs;
-    setPrefs({ ...prefs, [key]: on });
     setError(null);
-    void saveReminders({ [key]: on })
-      .then((r) => {
-        if (r.ok) setPrefs(r.prefs);
-        else {
-          setPrefs(before);
-          setError(r.error);
-        }
-      })
-      .catch(() => {
-        setPrefs(before);
-        setError("That did not save. Try again.");
-      });
+    startTransition(async () => {
+      flipShown({ [key]: on });
+      const r = await saveReminders({ [key]: on }).catch(() => null);
+      if (r?.ok) startTransition(() => setPrefs(r.prefs));
+      else setError(r && !r.ok && r.error ? r.error : "That did not save. Try again.");
+    });
   };
   return (
     <>
       <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
         {ROWS.map((r) => (
-          <SwitchRow key={r.key} icon={r.icon} title={r.title} meta={r.meta} checked={prefs[r.key]} onChange={(on) => flip(r.key, on)} />
+          <SwitchRow key={r.key} icon={r.icon} title={r.title} meta={r.meta} checked={shown[r.key]} onChange={(on) => flip(r.key, on)} />
         ))}
       </ul>
       {error ? (

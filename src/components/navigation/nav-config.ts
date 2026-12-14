@@ -53,6 +53,17 @@ export function studentItems({ scope = "full", showStudy = false, blocked = [], 
   return withFlags(withoutBlocked(withStudy(scope === "lectures_only" ? LECTURE_ONLY_ITEMS : STUDENT_ITEMS, showStudy), blocked), flags);
 }
 
+/**
+ * Point every "Lectures" item (href /courses) at `href`: the one course a
+ * student has (lib/courses/lectures-href.ts), so the tap lands on the course
+ * with no redirect. The item still lights up anywhere under /courses. With
+ * "/courses" (no course, or several) the items are returned unchanged.
+ */
+export function withLecturesHref<T extends { href: string; match?: string[] }>(items: T[], href: string | null | undefined): T[] {
+  if (!href || href === "/courses" || !href.startsWith("/courses/")) return items;
+  return items.map((i) => (i.href === "/courses" ? { ...i, href, match: [...new Set(["/courses", ...(i.match ?? [])])] } : i));
+}
+
 /** Drop menu items for sections switched off for this student. */
 export function withoutBlocked(items: NavItem[], blocked: string[] = []): NavItem[] {
   return blocked.length ? items.filter((i) => !blockedBy(i.href, blocked)) : items;

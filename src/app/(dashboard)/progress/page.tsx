@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import * as React from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, Check, ChevronDown, Route, ShieldCheck } from "lucide-react";
@@ -11,12 +12,44 @@ import { certificateStatus } from "@/lib/achievements/certificate-server";
 import { emptyStudy } from "@/lib/learn/engine";
 import { loadLearnState } from "../study/actions";
 import { StrengthsPanel } from "./strengths";
-import { ProgressV2 } from "./progress-v2";
+import { ProgressV2Body, ProgressV2Bones, ProgressV2Frame } from "./progress-v2";
 import { uiV2Role } from "@/lib/ui/v2-server";
 import { getStrengthsWeaknesses } from "@/lib/progress/strengths";
 import { RefreshOnSave } from "@/components/save/refresh-on-save";
 
 export const metadata: Metadata = { title: "Progress" };
+
+/** The numbers both designs show: course done, each module's reading, test results, and the next test. */
+function progressModel(state: Awaited<ReturnType<typeof loadLearnState>>, cert: Awaited<ReturnType<typeof certificateStatus>>) {
+  const study = state?.study ?? emptyStudy();
+  const course = courseProgress(MODULES, study);
+  const pctOf = new Map(course.modules.map((m) => [m.id, m.pct]));
+  const results = new Map([...cert.passed, ...cert.remaining].map((r) => [r.id, r]));
+  // Next step: the unpassed test with the most reading done (first in course order on a tie).
+  const next = [...cert.remaining].sort((a, b) => (pctOf.get(b.id) ?? 0) - (pctOf.get(a.id) ?? 0))[0];
+  return { course, pctOf, results, next };
+}
+
+/** The slow part of the new design, streamed under the title. */
+async function ProgressV2Data({ userId }: { userId: string }) {
+  const [state, cert, strengths] = await Promise.all([loadLearnState(), certificateStatus(userId), getStrengthsWeaknesses(userId)]);
+  const { course, pctOf, results, next } = progressModel(state, cert);
+  return (
+    <ProgressV2Body
+      coursePct={course.pct}
+      passed={cert.passed.length}
+      total={cert.total}
+      passMark={CERTIFICATE_PASS_PCT}
+      eligible={cert.eligible}
+      next={next ? { num: next.num, title: next.title, href: next.testHref, pct: pctOf.get(next.id) ?? 0 } : null}
+      strengths={strengths}
+      modules={MODULES.map((m) => {
+        const r = results.get(m.id);
+        return { id: m.id, num: m.num, title: m.title, pct: pctOf.get(m.id) ?? 0, test: r ? { passed: Boolean(r.passed), pct: r.pct ?? null, href: r.testHref } : undefined };
+      })}
+    />
+  );
+}
 
 /**
  * /progress: how far through the course, the certificate (which module
@@ -27,37 +60,24 @@ export default async function ProgressPage() {
   await requireFeature("learn");
   const me = await requireSession();
   if (!me) redirect("/login");
-  const [state, cert] = await Promise.all([loadLearnState(), certificateStatus(me.id)]);
-  const study = state?.study ?? emptyStudy();
-  const course = courseProgress(MODULES, study);
-  const pctOf = new Map(course.modules.map((m) => [m.id, m.pct]));
-  const results = new Map([...cert.passed, ...cert.remaining].map((r) => [r.id, r]));
-
-  // Next step: the unpassed test with the most reading done (first in course order on a tie).
-  const next = [...cert.remaining].sort((a, b) => (pctOf.get(b.id) ?? 0) - (pctOf.get(a.id) ?? 0))[0];
 
   if (await uiV2Role(me.role)) {
-    // New design: the same numbers, and the topic lists that used to sit on Home.
-    const strengths = await getStrengthsWeaknesses(me.id);
+    // New design: the title and frame show at once; the numbers stream in
+    // under them (all three reads at the same time).
     return (
       <>
         <RefreshOnSave kinds={["learn"]} />
-        <ProgressV2
-          coursePct={course.pct}
-          passed={cert.passed.length}
-          total={cert.total}
-          passMark={CERTIFICATE_PASS_PCT}
-          eligible={cert.eligible}
-          next={next ? { num: next.num, title: next.title, href: next.testHref, pct: pctOf.get(next.id) ?? 0 } : null}
-          strengths={strengths}
-          modules={MODULES.map((m) => {
-            const r = results.get(m.id);
-            return { id: m.id, num: m.num, title: m.title, pct: pctOf.get(m.id) ?? 0, test: r ? { passed: Boolean(r.passed), pct: r.pct ?? null, href: r.testHref } : undefined };
-          })}
-        />
+        <ProgressV2Frame>
+          <React.Suspense fallback={<ProgressV2Bones />}>
+            <ProgressV2Data userId={me.id} />
+          </React.Suspense>
+        </ProgressV2Frame>
       </>
     );
   }
+
+  const [state, cert] = await Promise.all([loadLearnState(), certificateStatus(me.id)]);
+  const { course, pctOf, results, next } = progressModel(state, cert);
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">

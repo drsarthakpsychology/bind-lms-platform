@@ -516,12 +516,18 @@ export function MaterialUploader({
                   {p.error} You can retry or dismiss this file.
                 </p>
               ) : p.status !== "done" ? (
-                <div className="mt-2 h-1.5 overflow-hidden rounded-md bg-muted">
-                  <div
-                    className="h-full bg-primary transition-all"
-                    style={{ width: `${p.progress || (p.status === "preparing" ? 8 : 25)}%` }}
-                  />
-                </div>
+                (() => {
+                  // The real upload progress, drawn with transform (no layout work each frame).
+                  const pct = Math.round(Math.min(100, Math.max(0, p.progress || (p.status === "preparing" ? 8 : 25))));
+                  return (
+                    <div role="progressbar" aria-label={`Uploading ${p.fileName}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-2 h-1.5 overflow-hidden rounded-md bg-muted">
+                      <div
+                        className="h-full w-full origin-left bg-primary transition-transform duration-[var(--ds-state)] ease-[var(--ds-ease)] motion-reduce:transition-none"
+                        style={{ transform: `scaleX(${pct / 100})` }}
+                      />
+                    </div>
+                  );
+                })()
               ) : null}
             </li>
           ))}

@@ -12,6 +12,7 @@ import { openNavDrawer } from "./sidebar-state";
 import { activeNavHref, isRunPath } from "./sections";
 import { NAV_ICONS } from "./nav-items";
 import { ADMIN_V2_TABS, v2Tabs } from "./v2-config";
+import { withLecturesHref } from "./nav-config";
 import { shownPlace, usePendingNav } from "./nav-progress";
 
 interface Tab {
@@ -136,7 +137,10 @@ export function BottomTabBar({
   showStudy = false,
   blocked = [],
   v2 = false,
+  lecturesHref,
 }: {
+  /** Where Lectures opens (the one course a student has), from the shell. */
+  lecturesHref?: string;
   /** New design (ui_v2): five tabs (Home, Learn, Practise, Library, Me), no More drawer. */
   v2?: boolean;
   mode?: "student" | "admin";
@@ -154,13 +158,13 @@ export function BottomTabBar({
   // Admin, new design: the same five-tab bar as students; More opens the More screen (no drawer).
   const v2Admin = v2 && mode === "admin";
   const v2Bar = v2Student || v2Admin;
-  const tabs: Tab[] = v2Student
+  const tabs: Tab[] = withLecturesHref(v2Student
     ? v2Tabs({ scope, showStudy, blocked }).map((t) => ({ href: t.href, label: t.label, icon: NAV_ICONS[t.icon] ?? Home, exact: t.exact, match: t.match }))
     : v2Admin
       ? ADMIN_V2_TABS.map((t) => ({ href: t.href, label: t.label, icon: NAV_ICONS[t.icon] ?? Home, exact: t.exact, match: t.match }))
       : mode === "admin"
       ? base
-      : base.filter((t) => !blockedBy(t.href, blocked));
+      : base.filter((t) => !blockedBy(t.href, blocked)), mode === "admin" ? undefined : lecturesHref);
 
   // During a run (answering, reading one text, playing) the page's own Back
   // row is the only navigation (navigation/sections.ts).
