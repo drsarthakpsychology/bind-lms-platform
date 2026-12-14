@@ -18,6 +18,9 @@ import { ClassMark } from "./marks";
 import { searchMeds } from "./meds";
 import { pinnedMeds, recentMeds } from "./pins";
 
+/** The website page that lists the medicines (there is no /library page). */
+export const MEDICINES_WEB = "/practice/medicines";
+
 export const libraryKeys = { list: ["library", "medicines"] as const, med: (id: string) => ["library", "medicine", id] as const };
 /** GET /library/medicines: every medicine, searched on the phone (the website's rule). */
 export const useMedicineList = () => useQuery({ queryKey: libraryKeys.list, queryFn: () => api.get<MedicineList>("/library/medicines"), staleTime: 60 * 60_000 });
@@ -167,7 +170,7 @@ export function LibraryScreen() {
       </View>
       {q.isError && q.data === undefined ? (
         soon ? (
-          <SoonState web="/library" />
+          <SoonState web={MEDICINES_WEB} />
         ) : (
           <QuietError error={q.error} what="the medicine library" onRetry={() => void q.refetch()} />
         )

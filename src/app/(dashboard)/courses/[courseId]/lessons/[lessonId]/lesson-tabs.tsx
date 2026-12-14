@@ -7,7 +7,7 @@ import { motion, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /**
- * Lesson tab bar: Watch / Materials / Assignment.
+ * Lesson tab bar: Watch / Materials / Task (the URL keeps `?tab=assignment`).
  *
  * URL-driven (`?tab=`) so tabs are linkable and survive refresh, back and
  * forward. Rendered as link-anchored buttons so they work as Server-Component
@@ -40,7 +40,7 @@ export function LessonTabs({
     tabs.push({ id: "materials", label: <span className="inline-flex items-center gap-1.5"><Paperclip className="size-3.5 max-sm:hidden" aria-hidden />Materials</span> });
   }
   if (hasAssignment) {
-    tabs.push({ id: "assignment", label: <span className="inline-flex items-center gap-1.5"><FileText className="size-3.5 max-sm:hidden" aria-hidden />Assignment</span> });
+    tabs.push({ id: "assignment", label: <span className="inline-flex items-center gap-1.5"><FileText className="size-3.5 max-sm:hidden" aria-hidden />Task</span> });
   }
 
   if (tabs.length <= 1) {

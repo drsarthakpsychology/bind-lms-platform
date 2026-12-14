@@ -12,6 +12,12 @@ import { isOwnSubmissionPath } from "@/lib/media/submission-paths";
 import { isTransient, withRetry } from "@/lib/save/retry";
 import { completionBlock } from "@/lib/course/complete";
 import { canAccessLesson } from "@/lib/enrollment";
+import { mayOpenCourseContent } from "@/lib/course/content-access";
+import { DEFAULT_TASK_SETTINGS, isMissingColumn, readQuizKey, readTaskSettings, taskDb, type TaskSettings } from "@/lib/course/assignment";
+import { allowsFor, canSend, kindOf, type CustomPart, type TaskKind } from "@/lib/course/task";
+import { checkPostLink, looksLikeOnlyLink } from "@/lib/course/post-link";
+import { wordProblem } from "@/lib/course/words";
+import { checkPicks, markQuiz } from "@/lib/course/quiz";
 
 export type PlaybackResult =
   | { ok: true; url: string; resumeSeconds: number }
@@ -222,116 +228,302 @@ export type SubmissionResult = { error: string | null };
 const CHANGED = "This submission changed in the meantime. Reload the page and try again.";
 /** Postgres unique violation: submissions has one row per (assignment, student). */
 const DUPLICATE = "23505";
+/** Logged (never shown to students) when a write needs the pending SQL step. */
+const NEEDS_SQL_LOG = "a hand-in needs the database step 2026_12_13_lecture_tasks.sql";
+
+type Db = Awaited<ReturnType<typeof createClient>>;
 
 /**
  * One student's single submission row for an assignment, written safely when
  * two saves arrive at once:
  *  - a new row is inserted; if another save inserted it first (unique
  *    assignment_id + user_id), this save becomes an update of that row;
- *  - an existing row is updated only while it is still editable (`editable`
- *    names the statuses), so a grade given in the meantime is never undone.
+ *  - an existing row is updated only while its status is still one of
+ *    `editable`, so a review given in the meantime is never undone.
  * Answers the row id, or `changed` when 0 rows matched.
  */
 async function writeOwnSubmission(
-  supabase: Awaited<ReturnType<typeof createClient>>,
+  db: Db,
   assignmentId: string,
   userId: string,
   existingId: string | null,
   values: Record<string, unknown>,
-  editable: { op: "eq" | "neq"; status: string },
+  editable: string[],
+  dupEditable: string[],
+  /** Extra "still as I read it" checks for an existing row (resend_count), so only one of two parallel changes wins. */
+  unchanged: Record<string, unknown> = {},
 ): Promise<{ id: string | null; changed?: boolean; error?: unknown }> {
-  const update = async (byId: string | null) => {
-    let q = supabase.from("submissions").update(values);
+  const update = async (byId: string | null, statuses: string[]) => {
+    if (!statuses.length) return { id: null, changed: true };
+    let q = db.from("submissions").update(values);
     q = byId ? q.eq("id", byId) : q.eq("assignment_id", assignmentId).eq("user_id", userId);
-    q = editable.op === "eq" ? q.eq("status", editable.status) : q.neq("status", editable.status);
+    // Always this student's own row, even with the server key.
+    q = q.eq("user_id", userId).in("status", statuses);
+    if (byId) for (const [col, v] of Object.entries(unchanged)) q = q.eq(col, v);
     const r = await q.select("id");
     if (r.error) return { id: null, error: r.error };
     const row = (r.data ?? [])[0] as { id: string } | undefined;
     return row ? { id: row.id } : { id: null, changed: true };
   };
-  if (existingId) return update(existingId);
-  const ins = await supabase.from("submissions").insert({ assignment_id: assignmentId, user_id: userId, ...values }).select("id").maybeSingle();
+  if (existingId) return update(existingId, editable);
+  const ins = await db.from("submissions").insert({ assignment_id: assignmentId, user_id: userId, ...values }).select("id").maybeSingle();
   if (!ins.error && ins.data) return { id: (ins.data as { id: string }).id };
-  if (ins.error && (ins.error as { code?: string }).code === DUPLICATE) return update(null);
+  if (ins.error && (ins.error as { code?: string }).code === DUPLICATE) return update(null, dupEditable);
   return { id: null, error: ins.error ?? "no row" };
 }
 
+/** The task as the send rules need it. */
+type GateTask = {
+  id: string;
+  lessonId: string;
+  kind: TaskKind;
+  parts: CustomPart[];
+  allows: CustomPart[];
+  dueAt: string | null;
+  allowLate: boolean;
+  settings: TaskSettings;
+};
+
+type Gate =
+  | { profile: null; task: null; db: null }
+  | { profile: NonNullable<Awaited<ReturnType<typeof requireSession>>>; task: null; db: null }
+  | { profile: NonNullable<Awaited<ReturnType<typeof requireSession>>>; task: GateTask; db: Db };
 
 /**
- * Verifies the caller can legitimately submit to this assignment before
- * doing anything else: signed in, and the assignment's lesson belongs to a
- * course they can actually see (published, or they're an admin previewing).
- * Returns the assignment row on success so callers don't re-fetch it.
+ * May the caller send work to this task? Signed in; the task is published
+ * and its course published (admins may preview drafts); its lecture is not
+ * hidden; and the lecture gate (`mayOpenCourseContent`: cohorts, grants,
+ * enrolment, lectures-only; it also refuses another cohort's lecture) lets them watch it. Only after that is the task
+ * read and written with the server key (the table rules still ask for an
+ * enrolment row that students in a cohort often lack).
  */
-async function assertCanSubmit(assignmentId: string) {
+async function assertCanSubmit(assignmentId: string): Promise<Gate> {
   const profile = await requireSession();
-  if (!profile) return { profile: null, assignment: null } as const;
+  if (!profile) return { profile: null, task: null, db: null };
+  if (typeof assignmentId !== "string" || !assignmentId || assignmentId.length > 64) return { profile, task: null, db: null };
 
-  const supabase = await createClient();
-  const { data: assignment } = await supabase
+  const db = await taskDb();
+  const { data } = await db
     .from("assignments")
-    .select("id, submission_type, due_at, lessons(id, courses(is_published))")
+    .select("id, lesson_id, submission_type, due_at, allow_late, is_published, lessons(id, status, course_id, courses(is_published))")
     .eq("id", assignmentId)
-    .single();
-
-  if (!assignment) return { profile, assignment: null } as const;
-
-  const lesson = Array.isArray(assignment.lessons) ? assignment.lessons[0] : assignment.lessons;
+    .maybeSingle();
+  if (!data) return { profile, task: null, db: null };
+  const a = data as unknown as {
+    id: string;
+    lesson_id?: string | null;
+    submission_type?: string | null;
+    due_at?: string | null;
+    allow_late?: boolean | null;
+    is_published?: boolean | null;
+    lessons?: unknown;
+  };
+  type L = { id?: string; status?: string | null; course_id?: string | null; courses?: { is_published?: boolean } | { is_published?: boolean }[] | null };
+  const lesson = (Array.isArray(a.lessons) ? a.lessons[0] : a.lessons) as L | null | undefined;
   const course = lesson ? (Array.isArray(lesson.courses) ? lesson.courses[0] : lesson.courses) : null;
+  const lessonId = a.lesson_id ?? lesson?.id ?? "";
 
-  if (!course?.is_published && profile.role !== "admin") {
-    return { profile, assignment: null } as const;
+  if (profile.role !== "admin") {
+    // A hidden lecture does not exist for a student; a live one is locked (as loadLecture).
+    if (!a.is_published || !course?.is_published || lesson?.status === "hidden" || lesson?.status === "live" || !lessonId) return { profile, task: null, db: null };
+    const may = await mayOpenCourseContent(profile, { courseId: lesson?.course_id ?? "", coursePublished: true, lessonId });
+    if (may !== true) return { profile, task: null, db: null };
   }
 
-  return { profile, assignment } as const;
+  const { kind, parts } = kindOf(a.submission_type);
+  const settings = (await readTaskSettings(db, [a.id])).get(a.id) ?? { ...DEFAULT_TASK_SETTINGS };
+  return {
+    profile,
+    db,
+    task: { id: a.id, lessonId, kind, parts, allows: allowsFor(kind, parts), dueAt: a.due_at ?? null, allowLate: a.allow_late !== false, settings },
+  };
 }
 
+/** The student's row, as the send rules need it. */
+type Existing = { id: string; status: string; resends: number; /** resend_count exists (the SQL step ran) and was read as `resends`. */ counted: boolean; /** The raw value read, for the "unchanged" check. */ rawCount: number | null };
+
+async function readExisting(db: Db, assignmentId: string, userId: string): Promise<Existing | null> {
+  const withCount = await db.from("submissions").select("id, status, resend_count").eq("assignment_id", assignmentId).eq("user_id", userId).maybeSingle();
+  if (!withCount.error) {
+    const r = withCount.data as { id: string; status: string; resend_count?: number | null } | null;
+    if (!r) return null;
+    const raw = r.resend_count === undefined ? null : r.resend_count;
+    return { id: r.id, status: r.status, resends: Math.max(0, Number(raw) || 0), counted: r.resend_count !== undefined, rawCount: raw };
+  }
+  const plain = await db.from("submissions").select("id, status").eq("assignment_id", assignmentId).eq("user_id", userId).maybeSingle();
+  const r = plain.data as { id: string; status: string } | null;
+  return r ? { id: r.id, status: r.status, resends: 0, counted: false, rawCount: null } : null;
+}
+
+/**
+ * Columns that exist only after the SQL step (link_url, link_key,
+ * link_handle, resend_count). Written separately so a database without them
+ * keeps every hand-in working.
+ */
+async function writeExtras(db: Db, id: string, userId: string, extras: Record<string, unknown>) {
+  if (!Object.keys(extras).length) return;
+  const { error } = await db.from("submissions").update(extras).eq("id", id).eq("user_id", userId);
+  if (error && !isMissingColumn(error)) console.error("submission extras not saved:", error.code, error.message);
+}
+
+/**
+ * Send (or change) the student's work under one set of rules
+ * (src/lib/course/task.ts canSend): status, resubmission rule, due time.
+ * Sets submitted_at and the late mark itself.
+ */
+async function sendOwn(
+  gate: Extract<Gate, { task: GateTask }>,
+  content: Record<string, unknown>,
+  extras: Record<string, unknown> = {},
+  status: "pending_review" | "approved" = "pending_review",
+  /** Only change this existing row: never make a new one (a change that must not turn into a first send). */
+  mustBe?: string,
+): Promise<{ error: string | null; submissionId?: string; created?: boolean }> {
+  const { profile, task, db } = gate;
+  const existing = await readExisting(db, task.id, profile.id);
+  if (mustBe && existing?.id !== mustBe) return { error: CHANGED };
+  const rules = { kind: task.kind, resubmit: task.settings.resubmit, dueAt: task.dueAt, allowLate: task.allowLate };
+  const check = canSend(rules, existing ? { status: existing.status, resends: existing.resends } : null);
+  if (!check.ok) return { error: check.message };
+
+  // A change of something already sent counts against "once" (a redo does
+  // not). The count is written in the same update and the update only lands
+  // while the count is still what was read, so of two parallel changes (or
+  // quiz attempts) only one wins.
+  const isChange = Boolean(existing && existing.status !== "redo");
+  const counts = Boolean(existing && existing.counted && isChange);
+  const values: Record<string, unknown> = {
+    ...content,
+    status,
+    submitted_at: new Date().toISOString(),
+    is_late: check.late,
+    ...(counts ? { resend_count: existing!.resends + 1 } : {}),
+  };
+  const unchanged: Record<string, unknown> = counts ? { resend_count: existing!.rawCount ?? 0 } : {};
+  // A first send that loses the race to another first send becomes a change of that row, if a change is allowed.
+  // (Only when changes are free: under "once" or "never", or for a quiz, the second first send is told it was already sent.)
+  const dupEditable = task.settings.resubmit === "until_accepted" && task.kind !== "quiz" && canSend(rules, { status: "pending_review", resends: 0 }).ok ? ["pending_review"] : [];
+  const saved = await writeOwnSubmission(db, task.id, profile.id, existing?.id ?? null, values, existing ? [existing.status] : [], dupEditable, unchanged);
+  if (saved.changed) {
+    // Someone else's write landed first: answer with today's rule ("already sent", "already taken this quiz") when it now says no.
+    const now = await readExisting(db, task.id, profile.id);
+    const again = canSend(rules, now ? { status: now.status, resends: now.resends } : null);
+    return { error: again.ok ? CHANGED : again.message };
+  }
+  if (saved.error || !saved.id) {
+    if (isMissingColumn(saved.error)) {
+      console.error(`sendOwn: ${NEEDS_SQL_LOG}:`, (saved.error as { message?: string })?.message);
+      return { error: "Could not save your submission. Try again." };
+    }
+    console.error("sendOwn: write failed:", (saved.error as { code?: string })?.code, (saved.error as { message?: string })?.message);
+    return { error: "Could not save your submission. Try again." };
+  }
+  await writeExtras(db, saved.id, profile.id, extras);
+  return { error: null, submissionId: saved.id, created: !existing };
+}
+
+const NOT_FOR_TEXT_QUIZ = "This task is a quiz. Open it on the website, or update the app, to answer it.";
+
+/** Check a link for this task and send it. */
+async function sendLink(gate: Extract<Gate, { task: GateTask }>, raw: string): Promise<SubmissionResult> {
+  const linkKind = gate.task.kind === "linkedin" ? "linkedin" : "link";
+  const checked = checkPostLink(raw, linkKind);
+  if (!checked.ok) return { error: checked.message };
+  const r = await sendOwn(gate, { text_content: checked.url }, { link_url: checked.url, link_key: checked.key, link_handle: checked.handle });
+  return { error: r.error };
+}
+
+/**
+ * Typed work (the website form and the app's /text route). For a link task
+ * the text is the pasted link: older app builds show a text box for those
+ * (their submissionType is "text"), so the link is checked here the same way.
+ */
 export async function submitTextAssignment(
   assignmentId: string,
   _prevState: SubmissionResult,
   formData: FormData,
 ): Promise<SubmissionResult> {
-  const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile) return { error: await noSessionMessage(true) };
-  if (!assignment) return { error: "Not authorized." };
+  const gate = await assertCanSubmit(assignmentId);
+  if (!gate.profile) return { error: await noSessionMessage(true) };
+  if (!gate.task) return { error: "Not authorized." };
 
   const textContent = String(formData.get("textContent") ?? "").trim();
   if (!textContent) return { error: "Write a response before submitting." };
+  if (textContent.length > 50_000) return { error: "This is too long." };
 
-  const supabase = await createClient();
-
-  // A student can only ever have one submission per assignment: check for
-  // an existing one first so this is an update (resubmission) rather than
-  // a duplicate row, and so an already-approved submission can't be edited.
-  const { data: existing } = await supabase
-    .from("submissions")
-    .select("id, status")
-    .eq("assignment_id", assignmentId)
-    .eq("user_id", profile.id)
-    .maybeSingle();
-
-  if (existing?.status === "approved") {
-    return { error: "This assignment has already been approved and can't be edited." };
+  const { task } = gate;
+  if (task.kind === "quiz") return { error: NOT_FOR_TEXT_QUIZ };
+  if (task.kind === "linkedin" || task.kind === "link") return sendLink(gate, textContent);
+  if (task.kind === "custom") {
+    const canLink = task.allows.includes("link");
+    const canText = task.allows.includes("text");
+    if (canLink && (!canText || looksLikeOnlyLink(textContent))) return sendLink(gate, textContent);
+    if (!canText) return { error: "This task takes a file. Upload it instead." };
   }
+  if (task.kind === "text" || task.kind === "custom") {
+    const problem = wordProblem(textContent, task.settings);
+    if (problem) return { error: problem };
+  }
+  const r = await sendOwn(gate, { text_content: textContent });
+  return { error: r.error };
+}
 
-  // Written only while not approved (an approval in the meantime is never undone).
-  const saved = await writeOwnSubmission(supabase, assignmentId, profile.id, existing?.id ?? null, { text_content: textContent, status: "pending_review" }, { op: "neq", status: "approved" });
-  if (saved.changed) return { error: CHANGED };
-  if (saved.error || !saved.id) return { error: "Could not save your submission. Try again." };
-  return { error: null };
+/** A post link for a LinkedIn, external link or custom (with link) task. */
+export async function submitLinkAssignment(assignmentId: string, link: string): Promise<SubmissionResult> {
+  const gate = await assertCanSubmit(assignmentId);
+  if (!gate.profile) return { error: await noSessionMessage(true) };
+  if (!gate.task) return { error: "Not authorized." };
+  if (!gate.task.allows.includes("link")) return { error: "This task does not take a link." };
+  return sendLink(gate, String(link ?? ""));
+}
+
+export type QuizSubmitResult = {
+  error: string | null;
+  /** Marked on the server. `marks` is null when the task has no marks. */
+  result?: { right: number; total: number; marks: number | null };
+};
+
+/**
+ * Answers to a task quiz. Marked here (the key never leaves the server before
+ * this), saved as accepted with the marks.
+ */
+export async function submitQuizAssignment(assignmentId: string, picks: unknown): Promise<QuizSubmitResult> {
+  const gate = await assertCanSubmit(assignmentId);
+  if (!gate.profile) return { error: await noSessionMessage(true) };
+  if (!gate.task) return { error: "Not authorized." };
+  if (gate.task.kind !== "quiz") return { error: "This task is not a quiz." };
+  const key = await readQuizKey(gate.db, gate.task.id);
+  if (!key || !key.length) return { error: "This quiz is not ready yet." };
+  const checked = checkPicks(key, picks);
+  if (!checked.ok) return { error: checked.error };
+  const mark = markQuiz(key, checked.picks, gate.task.settings.maxMarks);
+  const r = await sendOwn(gate, { quiz_answers: { picks: checked.picks, right: mark.right, total: mark.total }, score: mark.marks, text_content: null }, {}, "approved");
+  if (r.error) return { error: r.error };
+  return { error: null, result: mark };
 }
 
 export type SignedSubmissionUploadResult =
   | { ok: true; path: string; token: string }
   | { ok: false; error: string };
 
+/** Kinds that take files: file, custom with file ticked; old text tasks keep taking them. */
+function takesFiles(task: GateTask): string | null {
+  if (task.kind === "quiz") return NOT_FOR_TEXT_QUIZ;
+  if (task.kind === "linkedin" || task.kind === "link") return "This task takes a link to your post, not a file.";
+  if (task.kind === "custom" && !task.allows.includes("file")) return "This task does not take a file.";
+  return null;
+}
+
 export async function prepareSubmissionUpload(
   assignmentId: string,
   fileName: string,
 ): Promise<SignedSubmissionUploadResult> {
-  const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile) return { ok: false, error: await noSessionMessage(true) };
-  if (!assignment) return { ok: false, error: "Not authorized." };
+  const gate = await assertCanSubmit(assignmentId);
+  if (!gate.profile) return { ok: false, error: await noSessionMessage(true) };
+  if (!gate.task) return { ok: false, error: "Not authorized." };
+  const wrongKind = takesFiles(gate.task);
+  if (wrongKind) return { ok: false, error: wrongKind };
+  const profile = gate.profile;
 
   // Only formats with a working student path are accepted (registry).
   const ext = getExtension(fileName);
@@ -367,18 +559,21 @@ export type SubmissionWithFilesResult = { error: string | null };
 
 /**
  * Submit an assignment with an optional note and a set of uploaded files.
- * One submission per student per assignment; editing is allowed while status
- * is pending_review (unsubmit + resubmit). Returns the created/updated
- * submission id so the caller can attach files to it.
+ * One submission per student per assignment; it can be changed while the
+ * task rules allow (sent and not yet accepted, or asked to do it again).
+ * Returns the created/updated submission id.
  */
 export async function submitWithFiles(
   assignmentId: string,
   note: string,
   filePaths: { path: string; name: string }[],
 ): Promise<SubmissionWithFilesResult & { submissionId?: string }> {
-  const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile) return { error: await noSessionMessage(true) };
-  if (!assignment) return { error: "Not authorized." };
+  const gate = await assertCanSubmit(assignmentId);
+  if (!gate.profile) return { error: await noSessionMessage(true) };
+  if (!gate.task) return { error: "Not authorized." };
+  const wrongKind = takesFiles(gate.task);
+  if (wrongKind) return { error: wrongKind };
+  const profile = gate.profile;
 
   // Only files this student uploaded for this assignment (prepareSubmissionUpload
   // builds `<assignmentId>/<userId>/...`). Checked before anything is written.
@@ -391,82 +586,103 @@ export async function submitWithFiles(
     files.push({ path: f.path, name: String(f.name ?? "").slice(0, 255) || "file" });
   }
 
-  const supabase = await createClient();
-
-  const { data: existing } = await supabase
-    .from("submissions")
-    .select("id, status")
-    .eq("assignment_id", assignmentId)
-    .eq("user_id", profile.id)
-    .maybeSingle();
-
-  if (existing?.status !== "pending_review" && existing?.status !== undefined) {
-    // returned / approved: locked.
-    return { error: "This assignment has already been graded and can't be edited." };
-  }
-
-  const submittedAt = new Date().toISOString();
-  const isLate = Boolean(
-    assignment.due_at && new Date(assignment.due_at).getTime() < new Date(submittedAt).getTime(),
-  );
-
-  // Edited only while still pending review (graded in the meantime: refused).
-  const saved = await writeOwnSubmission(
-    supabase,
-    assignmentId,
-    profile.id,
-    existing?.id ?? null,
-    { note: note || null, status: "pending_review", submitted_at: submittedAt, is_late: isLate },
-    { op: "eq", status: "pending_review" },
-  );
-  if (saved.changed) return { error: CHANGED };
-  if (saved.error || !saved.id) return { error: "Could not save your submission." };
-  const submission = { id: saved.id };
-
-  // Record the uploaded files against this submission, but only after the
-  // server verifies each object actually landed (size > 0). A file whose bytes
-  // never reached storage is marked failed, never shown as a real attachment.
-  const admin = createAdminClient();
+  // Every file must have landed before anything is written, so a hand-in is
+  // never saved with a file that is not there (or half of its files).
+  const sizes: (number | null)[] = [];
   for (const f of files) {
     const size = await verifyObjectExists("submissions", f.path);
-    const status = size === null ? "failed" : "ready";
-    await admin.from("submission_files").insert({
-      submission_id: submission.id,
+    if (size === null) return { error: `"${f.name}" did not finish uploading. Upload it again, then send.` };
+    sizes.push(size);
+  }
+
+  const admin = createAdminClient();
+  const dropUploads = async () => {
+    // Only this student's own uploads for this task (checked above).
+    const paths = files.map((f) => f.path).filter((p) => isOwnSubmissionPath(p, assignmentId, profile.id));
+    if (!paths.length) return;
+    const removed = await admin.storage.from("submissions").remove(paths);
+    if (removed.error) console.error("submitWithFiles: uploads not removed:", removed.error.message);
+  };
+  const fileRows = (submissionId: string) =>
+    files.map((f, i) => ({
+      submission_id: submissionId,
       storage_path: f.path,
       original_name: f.name,
       format: f.name.split(".").pop()?.toLowerCase() ?? null,
       provider: "supabase",
       bucket: "submissions",
-      status,
-      ...(size !== null ? { size_bytes: size } : {}),
-    });
+      status: "ready",
+      size_bytes: sizes[i],
+    }));
+  const NOT_SAVED = "Your files were not saved. Try again.";
+
+  // A hand-in that already exists (a change, or after "Do it again"): the
+  // file rows go in first (one statement), and the status flips last. If the
+  // flip is refused, those rows and the uploads are taken away again, so the
+  // hand-in stays exactly as it was.
+  const existing = files.length ? await readExisting(gate.db, assignmentId, profile.id) : null;
+  if (existing) {
+    const rules = { kind: gate.task.kind, resubmit: gate.task.settings.resubmit, dueAt: gate.task.dueAt, allowLate: gate.task.allowLate };
+    const pre = canSend(rules, { status: existing.status, resends: existing.resends });
+    if (!pre.ok) return { error: pre.message };
+    const ins = await admin.from("submission_files").insert(fileRows(existing.id)).select("id");
+    if (ins.error) {
+      console.error("submitWithFiles: file rows not saved:", ins.error.code, ins.error.message);
+      await dropUploads();
+      return { error: NOT_SAVED };
+    }
+    const added = ((ins.data ?? []) as { id: string }[]).map((r) => r.id);
+    // Taken back in another tab in the meantime: refused, never a new hand-in without its files.
+    const sent = await sendOwn(gate, { note: (typeof note === "string" ? note.slice(0, 5000) : "") || null }, {}, "pending_review", existing.id);
+    if (sent.error || !sent.submissionId) {
+      if (added.length) await admin.from("submission_files").delete().in("id", added);
+      await dropUploads();
+      return { error: sent.error ?? "Could not save your submission." };
+    }
+    return { error: null, submissionId: sent.submissionId };
+  }
+
+  // A first hand-in: the row is made, then all file rows in one insert; if
+  // that fails the new row goes again.
+  const sent = await sendOwn(gate, { note: (typeof note === "string" ? note.slice(0, 5000) : "") || null });
+  if (sent.error || !sent.submissionId) {
+    await dropUploads();
+    return { error: sent.error ?? "Could not save your submission." };
+  }
+  const submission = { id: sent.submissionId };
+  if (!files.length) return { error: null, submissionId: submission.id };
+
+  const { error: filesErr } = await admin.from("submission_files").insert(fileRows(submission.id));
+  if (filesErr) {
+    console.error("submitWithFiles: file rows not saved:", filesErr.code, filesErr.message);
+    if (sent.created) await admin.from("submissions").delete().eq("id", submission.id).eq("user_id", profile.id).eq("status", "pending_review");
+    await dropUploads();
+    return { error: NOT_SAVED };
   }
 
   return { error: null, submissionId: submission.id };
 }
 
 /**
- * Unsubmit: clears the student's own pending submission back to a blank state
- * so they can resubmit. Only allowed while status = pending_review.
+ * Unsubmit: clears the student's own sent work back to a blank state so they
+ * can send again. Only while it waits for review, and only when the task
+ * lets work be changed freely (taking back would otherwise skip the rule).
  */
 export async function unsubmitAssignment(
   assignmentId: string,
 ): Promise<{ error: string | null }> {
-  const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile) return { error: await noSessionMessage(false) };
-  if (!assignment) return { error: "Not authorized." };
+  const gate = await assertCanSubmit(assignmentId);
+  if (!gate.profile) return { error: await noSessionMessage(false) };
+  if (!gate.task) return { error: "Not authorized." };
+  const { profile, task } = gate;
 
-  const supabase = await createClient();
-  const { data: existing } = await supabase
-    .from("submissions")
-    .select("id, status")
-    .eq("assignment_id", assignmentId)
-    .eq("user_id", profile.id)
-    .maybeSingle();
-
+  const existing = await readExisting(gate.db, assignmentId, profile.id);
   if (!existing) return { error: "No submission to unsubmit." };
   if (existing.status !== "pending_review") {
     return { error: "This submission has been graded and can't be unsubmitted." };
+  }
+  if (task.kind === "quiz" || task.settings.resubmit !== "until_accepted") {
+    return { error: "This task can't be taken back once sent." };
   }
 
   const admin = createAdminClient();
@@ -477,7 +693,7 @@ export async function unsubmitAssignment(
   // The row goes first, and only while it is still pending review: a grade
   // given a moment ago keeps its submission and files. The file rows follow
   // it (on delete cascade).
-  const dropRow = () => admin.from("submissions").delete().eq("id", existing.id).eq("status", "pending_review").select("id");
+  const dropRow = () => admin.from("submissions").delete().eq("id", existing.id).eq("user_id", profile.id).eq("status", "pending_review").select("id");
   let gone = await dropRow();
   if (gone.error?.code === "23503") {
     // A database without the cascade: the file rows must go first.
@@ -502,28 +718,16 @@ export async function submitAudioAssignment(
   assignmentId: string,
   audioPath: string,
 ): Promise<SubmissionResult> {
-  const { profile, assignment } = await assertCanSubmit(assignmentId);
-  if (!profile) return { error: await noSessionMessage(true) };
-  if (!assignment) return { error: "Not authorized." };
-  if (!isOwnSubmissionPath(audioPath, assignmentId, profile.id)) return { error: "That recording isn't part of your upload." };
+  const gate = await assertCanSubmit(assignmentId);
+  if (!gate.profile) return { error: await noSessionMessage(true) };
+  if (!gate.task) return { error: "Not authorized." };
+  if (!isOwnSubmissionPath(audioPath, assignmentId, gate.profile.id)) return { error: "That recording isn't part of your upload." };
+  const wrongKind = takesFiles(gate.task);
+  if (wrongKind) return { error: wrongKind };
 
-  const supabase = await createClient();
-
-  const { data: existing } = await supabase
-    .from("submissions")
-    .select("id, status")
-    .eq("assignment_id", assignmentId)
-    .eq("user_id", profile.id)
-    .maybeSingle();
-
-  if (existing?.status === "approved") {
-    return { error: "This assignment has already been approved and can't be edited." };
-  }
-
-  const saved = await writeOwnSubmission(supabase, assignmentId, profile.id, existing?.id ?? null, { audio_storage_path: audioPath, status: "pending_review" }, { op: "neq", status: "approved" });
-  if (saved.changed) return { error: CHANGED };
-  if (saved.error || !saved.id) return { error: "Upload succeeded, but saving the submission failed." };
-  return { error: null };
+  const r = await sendOwn(gate, { audio_storage_path: audioPath });
+  if (r.error === "Could not save your submission. Try again.") return { error: "Upload succeeded, but saving the submission failed." };
+  return { error: r.error };
 }
 
 /**

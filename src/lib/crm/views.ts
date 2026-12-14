@@ -1,5 +1,6 @@
 import type { Person, StageId } from "./people";
 import { isEnrolled, keepEnrol, type EnrolFilter } from "./enrolment";
+import { waDigits } from "@/lib/phone";
 
 /**
  * Pipeline quick views and filters. Pure, so the counts on the screen and the
@@ -135,12 +136,9 @@ export function sourcesOf(people: Person[]): string[] {
   return [...new Set(people.map(sourceOf))].sort((a, b) => a.localeCompare(b));
 }
 
-/** A wa.me link for an Indian or international number; null when the number is unusable. */
+/** The wa.me form of a number (one rule in `@/lib/phone`): "+" or "00" means a country code; 10 bare digits are Indian. Null when unusable. */
 export function waNumber(phone: string | null | undefined): string | null {
-  const d = String(phone ?? "").replace(/\D/g, "").replace(/^0+/, "");
-  if (d.length === 10) return `91${d}`;
-  if (d.length >= 11 && d.length <= 15) return d;
-  return null;
+  return waDigits(phone);
 }
 
 export function waLink(phone: string | null | undefined, text?: string): string | null {
@@ -149,7 +147,7 @@ export function waLink(phone: string | null | undefined, text?: string): string 
   return `https://wa.me/${n}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
 
-/** How to show a mobile number: "+91 98765 43210" for a plain Indian number, "+<digits>" for international. */
+/** How to show a mobile number: "+91 9876543210" for an Indian number, "+<country code and digits>" for any other. */
 export function mobileDisplay(phone: string | null | undefined): string | null {
   const n = waNumber(phone);
   if (!n) return null;

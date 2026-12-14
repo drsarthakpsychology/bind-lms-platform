@@ -5,7 +5,7 @@ import { go } from "@/api/prefetch";
 import { Button, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import type { ClinicSession } from "./contract";
-import { clockOf, dateLabel, KIND_NAME, rangeLabel, relDay, sessionTitle, timeLabel } from "./logic";
+import { clockOf, dateLabel, inIndia, KIND_NAME, localRange, rangeLabel, relDay, sessionTitle, timeLabel } from "./logic";
 import { openLink } from "./parts";
 import { StatePill } from "./ui";
 
@@ -39,13 +39,16 @@ export function SessionSheet({ s, onClose, today }: { s: ClinicSession | null; o
   const cancelled = x?.status === "cancelled";
   const canScan = !!x?.mine && !cancelled && (x.mine.state === "open" || x.mine.state === "in");
   const canAsk = !!x?.mine && !cancelled && x.date >= today && x.mine.state === "upcoming";
+  // On a phone abroad: the hours in India time, and again in the student's own time.
+  const yours = x ? localRange(x.date, x.start, x.end) : null;
   const where = x ? x.place || (x.link || x.kind === "online_class" ? "Online" : "") : "";
   return (
     <Sheet open={!!s} onClose={onClose} title={x ? sessionTitle(x) : ""} testID="session-sheet">
       {x ? (
         <View style={{ gap: space[4] }}>
           <View>
-            <Fact label="When">{`${relDay(x.date, today) === dateLabel(x.date) ? dateLabel(x.date, true) : `${relDay(x.date, today)}, ${dateLabel(x.date)}`}, ${rangeLabel(x.start, x.end)}`}</Fact>
+            <Fact label="When">{`${relDay(x.date, today) === dateLabel(x.date) ? dateLabel(x.date, true) : `${relDay(x.date, today)}, ${dateLabel(x.date)}`}, ${inIndia(rangeLabel(x.start, x.end))}`}</Fact>
+            {yours ? <Fact label="Your time">{yours}</Fact> : null}
             {where ? <Fact label="Where">{where}</Fact> : null}
             <Fact label="What">{`${KIND_NAME[x.kind]}${x.compulsory ? ", you must attend" : ", optional"}`}</Fact>
             {x.mine && !cancelled ? (
@@ -54,13 +57,12 @@ export function SessionSheet({ s, onClose, today }: { s: ClinicSession | null; o
                   <StatePill s={x.mine.state} late={x.mine.late} />
                   {x.mine.inAt ? (
                     <T v="small" tone="muted" num>
-                      In {clockOf(x.mine.inAt)}
-                      {x.mine.outAt ? ` · Out ${clockOf(x.mine.outAt)}` : ""}
+                      {inIndia(`In ${clockOf(x.mine.inAt)}${x.mine.outAt ? ` · Out ${clockOf(x.mine.outAt)}` : ""}`)}
                     </T>
                   ) : null}
                   {x.mine.leaveAt ? (
                     <T v="small" tone="muted" num>
-                      Leaving early at {timeLabel(x.mine.leaveAt)}
+                      Leaving early at {inIndia(timeLabel(x.mine.leaveAt))}
                     </T>
                   ) : null}
                 </View>

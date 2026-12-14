@@ -8,10 +8,10 @@ export const runtime = "nodejs";
 
 const id = (v: string | null) => (v && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
 
-/** GET /api/app/v1/admin/submissions?status=pending|graded&course=&assignment=: the website's Submissions review list, paged. */
+/** GET /api/app/v1/admin/submissions?status=pending|redo|accepted|rejected|graded&course=&assignment=&q=: the website's Submissions review list, paged. */
 export const GET = appRoute({ auth: "admin" }, async ({ user, query }): Promise<AdminSubmissions> => {
   const status = query.get("status");
-  const r = await loadSubmissionReview({ courseFilter: id(query.get("course")), assignmentFilter: id(query.get("assignment")), statusFilter: status === "pending" || status === "graded" ? status : null });
+  const r = await loadSubmissionReview({ courseFilter: id(query.get("course")), assignmentFilter: id(query.get("assignment")), statusFilter: status && ["pending", "graded", "redo", "accepted", "rejected"].includes(status) ? status : null, ...(query.get("q") ? { q: (query.get("q") ?? "").slice(0, 100) } : {}) });
   const lessonCourse = new Map(r.lessons.map((l) => [l.id as string, l.course_id as string]));
   const all: AdminSubmission[] = r.enriched.map((s) => ({
     id: s.id,
@@ -32,6 +32,11 @@ export const GET = appRoute({ auth: "admin" }, async ({ user, query }): Promise<
     score: s.score ?? null,
     feedback: s.feedback ?? null,
     note: s.note ?? null,
+    // New, optional (older builds ignore them).
+    ...(s.state ? { state: s.state } : {}),
+    ...(s.linkUrl !== undefined ? { linkUrl: s.linkUrl ?? null, linkHandle: s.linkHandle ?? null } : {}),
+    ...(s.redoCount !== undefined ? { redoCount: s.redoCount, reviewedAt: s.reviewedAt ?? null } : {}),
+    ...(s.lessonId !== undefined ? { lessonId: s.lessonId ?? null } : {}),
   }));
   const { limit, cursor } = pageParams(query, 30, 100);
   const start = cursor && /^\d{1,5}$/.test(cursor) ? Number(cursor) : 0;

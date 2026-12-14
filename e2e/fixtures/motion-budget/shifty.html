@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shifty page</title>
+<style>body{margin:0;font:16px system-ui;padding:16px}.card{height:200px;border:2px solid #222;margin:12px 0;padding:12px}button{min-height:44px;font:inherit}
+.grow{animation:g 1.5s ease-in-out infinite alternate}@keyframes g{from{margin-left:0}to{margin-left:40px}}</style></head>
+<body><h1>Shifty page</h1><button id="go" type="button">Save</button><p class="grow">This moves its margin.</p><div id="slot"></div>
+<script>setTimeout(()=>{document.getElementById("slot").innerHTML='<div class="card">Arrives late and pushes the page down</div><div class="card">Another</div>'},500);</script></body></html>

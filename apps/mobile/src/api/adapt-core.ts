@@ -1,5 +1,5 @@
 import type * as C from "./contract";
-import { arr, courseSummaryView, num, numOrNull, obj, progressView, str, strOrNull, target } from "./adapt-learn";
+import { arr, courseSummaryView, num, numOrNull, obj, progressView, str, strOrNull, target, taskAssignmentFields, taskSubmissionFields } from "./adapt-learn";
 
 /**
  * Home, a lecture and one notification, read safely (the other answers are
@@ -63,7 +63,7 @@ function materialView(raw: unknown): C.Material {
   return { id: str(m.id), title: str(m.title) || "Material", kind: str(m.kind, "doc"), format: strOrNull(m.format), sizeBytes: numOrNull(m.sizeBytes), lessonId: strOrNull(m.lessonId), courseId: strOrNull(m.courseId), week: numOrNull(m.week), url: strOrNull(m.url), filePath: strOrNull(m.filePath) };
 }
 
-function submissionView(raw: unknown): C.Submission | null {
+export function submissionView(raw: unknown): C.Submission | null {
   if (!raw || typeof raw !== "object") return null;
   const s = obj(raw);
   return {
@@ -81,6 +81,7 @@ function submissionView(raw: unknown): C.Submission | null {
     score: numOrNull(s.score),
     feedback: strOrNull(s.feedback),
     editable: s.editable !== false,
+    ...taskSubmissionFields(s),
   };
 }
 
@@ -119,6 +120,7 @@ export function lectureView(raw: unknown): C.LectureDetail {
           maxFileMb: Math.max(1, num(a.maxFileMb, 20)),
           acceptedFormats: arr(a.acceptedFormats).filter((x): x is string => typeof x === "string"),
           submission: submissionView(a.submission),
+          ...taskAssignmentFields(a),
         }
       : null,
     materials: arr(d.materials)

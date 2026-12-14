@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Clock, FileText, Lock, PartyPopper, Play } from "lucide-react";
 
 import type { WeekStatus } from "@/lib/course/status";
+import type { TaskState } from "@/lib/course/task";
+import { PILL_LABELS, pillState } from "@/lib/course/task-words";
 import { Badge } from "@/components/ui/badge";
 import { LessonThumb, type LessonState } from "@/components/course/lesson-thumb";
 import { cn } from "@/lib/utils";
@@ -31,6 +33,10 @@ export type OverviewWeek = {
     title: string;
     lessonTitle: string;
     status: "not_started" | "submitted" | "graded";
+    /** The task's real state (r12): redo, sent, accepted, rejected. Optional for older callers. */
+    state?: TaskState;
+    isLate?: boolean;
+    dueAt?: string | null;
     isNext: boolean;
     href: string | null;
   }[];
@@ -233,19 +239,7 @@ export function WeekBlock({ week, lessonsOnly = false, openAll = false }: { week
                     icon={<FileText className="size-5" aria-hidden />}
                     title={a.title}
                     meta={a.lessonTitle}
-                    badge={
-                      a.status === "graded" ? (
-                        <Badge variant="graded">
-                          <CheckCircle2 className="size-3" aria-hidden /> Graded
-                        </Badge>
-                      ) : a.status === "submitted" ? (
-                        <Badge variant="pending">
-                          <Clock className="size-3" aria-hidden /> Submitted
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline">To do</Badge>
-                      )
-                    }
+                    badge={<TaskBadge a={a} />}
                   />
                 </li>
               ))}
@@ -255,6 +249,41 @@ export function WeekBlock({ week, lessonsOnly = false, openAll = false }: { week
       </div>
     </details>
   );
+}
+
+/** A task's status on its row, in the task words (Do it again is a to-do, never "submitted"). */
+function TaskBadge({ a }: { a: OverviewWeek["assignments"][number] }) {
+  if (a.state) {
+    const p = pillState(a.state, { isLate: a.isLate });
+    if (p === "accepted")
+      return (
+        <Badge variant="graded">
+          <CheckCircle2 className="size-3" aria-hidden /> {PILL_LABELS.accepted}
+        </Badge>
+      );
+    if (p === "sent" || p === "sent_late")
+      return (
+        <Badge variant="pending">
+          <Clock className="size-3" aria-hidden /> {PILL_LABELS[p]}
+        </Badge>
+      );
+    if (p === "redo") return <Badge variant="default">{PILL_LABELS.redo}</Badge>;
+    if (p === "not_done") return <Badge variant="outline">To do</Badge>;
+    return <Badge variant="draft">{PILL_LABELS[p]}</Badge>;
+  }
+  if (a.status === "graded")
+    return (
+      <Badge variant="graded">
+        <CheckCircle2 className="size-3" aria-hidden /> Graded
+      </Badge>
+    );
+  if (a.status === "submitted")
+    return (
+      <Badge variant="pending">
+        <Clock className="size-3" aria-hidden /> Submitted
+      </Badge>
+    );
+  return <Badge variant="outline">To do</Badge>;
 }
 
 export function LectureCard({ lesson, tile = false }: { lesson: OverviewLesson; tile?: boolean }) {

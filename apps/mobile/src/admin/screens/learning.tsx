@@ -5,14 +5,13 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { Button, IconDot, Row, RowsSkeleton, T } from "@/ds";
-import { config } from "@/lib/config";
-import { openLink } from "@/lib/open";
 import { space } from "@/theme";
 import { ago, plural } from "../format";
 import { FilterChips, Loaded, Quiet, SearchBox, Status } from "../kit";
 import { useLearner, useLearning, sortLearners, type Learner, type LearnerRow, type LearnSort, type Learning } from "../live";
 import { openStudent } from "../nav";
 import { EmptyState, Group, Panel, Screen, ShareBar, Tiles } from "../ui";
+import { TaskLectureRows } from "./review-lecture";
 
 /**
  * Learning: every student's study in one list, from the website's own data
@@ -149,7 +148,7 @@ function StudentWork() {
         <Row title="Doubts and concerns" meta="Questions students asked you" icon={<IconDot icon={MessageCircleQuestion} />} onPress={() => pushOnce("/admin/doubts")} testID="learn-doubts" />
         <Row title="Assignments to mark" meta="Work students handed in" icon={<IconDot icon={FileCheck} />} onPress={() => pushOnce("/admin/review")} testID="learn-review" />
         <Row title="Leaderboard" meta="Points, every student" icon={<IconDot icon={Trophy} />} onPress={() => pushOnce("/admin/leaderboard")} testID="learn-board" />
-        <Row title="Courses and lectures" meta="Add or edit them on the website" icon={<IconDot icon={Video} />} onPress={() => void openLink(`${config.site}/admin/courses`)} testID="learn-courses" />
+        <Row title="Lessons" meta="Hide, lock or unlock each lecture, and fix its title" icon={<IconDot icon={Video} />} onPress={() => pushOnce("/admin/lessons")} testID="learn-courses" />
       </Panel>
     </Group>
   );
@@ -165,6 +164,7 @@ export function LearningScreen() {
       <Loaded q={q} what="learning" skeleton={<RowsSkeleton rows={8} />}>
         {(d) => (view === "class" ? <ClassView d={d} /> : <StudentList d={d} />)}
       </Loaded>
+      <TaskLectureRows />
       <StudentWork />
     </Screen>
   );

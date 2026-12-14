@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, Flame, Frame, Lightbulb, Lock, Sparkles, Type, Wrench } from "lucide-react";
+import { Check, Flame, Frame, Lightbulb, Sparkles, Type, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { LearnState } from "@/lib/learn/engine";
 import { getLearnState, initLearnStore, setLearnState } from "@/lib/learn/store";
@@ -94,9 +94,11 @@ export function ShopClient(p: Props) {
       <section aria-labelledby="help-h" className="space-y-3">
         <h2 id="help-h" className="text-h3">Help</h2>
         <Item icon={<Wrench className="size-5" aria-hidden />} title={SHOP.streak_repair.label} text={repair.ok ? repair.text : `${SHOP.streak_repair.text} ${repair.text}`} cost={SHOP.streak_repair.cost} balance={balance} disabled={!repair.ok || pending} onBuy={() => buy("streak_repair", SHOP.streak_repair.label)} />
-        <Item icon={<Lightbulb className="size-5" aria-hidden />} title={SHOP.hints_3.label} text={SHOP.hints_3.text} cost={SHOP.hints_3.cost} balance={balance} soon={!SHOP_READY.hints_3} disabled={pending} onBuy={() => buy("hints_3", SHOP.hints_3.label)} />
+        {SHOP_READY.hints_3 ? (
+          <Item icon={<Lightbulb className="size-5" aria-hidden />} title={SHOP.hints_3.label} text={SHOP.hints_3.text} cost={SHOP.hints_3.cost} balance={balance} disabled={pending} onBuy={() => buy("hints_3", SHOP.hints_3.label)} />
+        ) : null}
         {SHOP_READY.bonus_case ? (
-          <Item icon={<Sparkles className="size-5" aria-hidden />} title={SHOP.bonus_case.label} text={SHOP.bonus_case.text} cost={SHOP.bonus_case.cost} balance={balance} soon={!SHOP_READY.bonus_case} disabled={pending} onBuy={() => buy("bonus_case", SHOP.bonus_case.label)} />
+          <Item icon={<Sparkles className="size-5" aria-hidden />} title={SHOP.bonus_case.label} text={SHOP.bonus_case.text} cost={SHOP.bonus_case.cost} balance={balance} disabled={pending} onBuy={() => buy("bonus_case", SHOP.bonus_case.label)} />
         ) : null}
       </section>
 
@@ -130,7 +132,7 @@ export function ShopClient(p: Props) {
   );
 }
 
-function Item({ icon, title, text, cost, balance, disabled, soon = false, onBuy }: { icon: React.ReactNode; title: string; text: string; cost: number; balance: number; disabled: boolean; soon?: boolean; onBuy: () => void }) {
+function Item({ icon, title, text, cost, balance, disabled, onBuy }: { icon: React.ReactNode; title: string; text: string; cost: number; balance: number; disabled: boolean; onBuy: () => void }) {
   const short = balance < cost;
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-foreground bg-card p-4">
@@ -139,15 +141,9 @@ function Item({ icon, title, text, cost, balance, disabled, soon = false, onBuy 
         <span className="block font-bold">{title}</span>
         <span className="block text-sm text-muted-foreground">{text}</span>
       </span>
-      {soon ? (
-        <span className="inline-flex items-center gap-1 rounded-full border-2 border-dashed border-foreground px-2 py-0.5 text-caption font-bold">
-          <Lock className="size-3" aria-hidden /> Coming soon
-        </span>
-      ) : (
-        <Button size="lg" className="rounded-md" disabled={disabled || short} onClick={onBuy} aria-label={`Buy ${title} for ${cost} XP`}>
-          {short ? `${cost} XP · need ${cost - balance} more` : `Buy · ${cost} XP`}
-        </Button>
-      )}
+      <Button size="lg" className="rounded-md" disabled={disabled || short} onClick={onBuy} aria-label={`Buy ${title} for ${cost} XP`}>
+        {short ? `${cost} XP · need ${cost - balance} more` : `Buy · ${cost} XP`}
+      </Button>
     </div>
   );
 }

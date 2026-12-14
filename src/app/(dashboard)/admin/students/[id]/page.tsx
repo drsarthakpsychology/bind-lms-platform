@@ -32,6 +32,7 @@ import { toneOf } from "../../_v2/kit";
 import { confirmWord, removalOf } from "@/lib/people/removal-rules";
 import { AccessV2, ActivityV2, CredentialsV2, MessagesV2, OverviewV2, StudentProfileV2 } from "../../_v2/student-profile";
 import { allRows } from "@/lib/db/all-rows";
+import { StudentTasks } from "../../submissions/student-tasks";
 
 export const metadata: Metadata = { title: "Student" };
 export const dynamic = "force-dynamic";
@@ -168,7 +169,12 @@ export default async function StudentProfilePage({ params, searchParams }: { par
       >
         {tab === "overview" ? <Overview v2 r={r} details={person.details} doubts={doubts} canWrite={canWrite} /> : null}
         {tab === "access" ? <AccessTab v2 id={id} email={email} canWrite={canWrite} person={person} r={r} isTest={isTest} /> : null}
-        {tab === "activity" ? <ActivityTab v2 id={id} /> : null}
+        {tab === "activity" ? (
+          <>
+            <StudentTasks userId={id} />
+            <ActivityTab v2 id={id} />
+          </>
+        ) : null}
         {tab === "credentials" ? <CredentialsTab v2 id={id} email={email} roll={roll} /> : null}
         {tab === "messages" ? <MessagesTab v2 id={id} email={email} /> : null}
       </StudentProfileV2>
@@ -227,7 +233,12 @@ export default async function StudentProfilePage({ params, searchParams }: { par
 
       {tab === "overview" ? <Overview r={r} details={person.details} doubts={doubts} canWrite={canWrite} /> : null}
       {tab === "access" ? <AccessTab id={id} email={email} canWrite={canWrite} person={person} r={r} isTest={Boolean(extra?.is_test)} /> : null}
-      {tab === "activity" ? <ActivityTab id={id} /> : null}
+      {tab === "activity" ? (
+        <div className="space-y-6">
+          <StudentTasks userId={id} />
+          <ActivityTab id={id} />
+        </div>
+      ) : null}
       {tab === "credentials" ? <CredentialsTab id={id} email={email} roll={(extra?.roll_number as string | null) ?? null} /> : null}
       {tab === "messages" ? <MessagesTab id={id} email={email} /> : null}
     </div>

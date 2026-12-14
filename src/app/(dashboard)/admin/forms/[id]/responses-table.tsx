@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Mail, MessageCircle, Search, UserRound, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { waLink as crmWaLink } from "@/lib/crm/views";
 
 export type ResponseRow = {
   id: string;
@@ -42,10 +43,8 @@ function sortRows(rows: ResponseRow[], key: SortKey, dir: 1 | -1): ResponseRow[]
   });
 }
 
-const waLink = (phone: string) => {
-  const d = phone.replace(/\D/g, "").replace(/^0+/, "");
-  return d.length === 10 ? `https://wa.me/91${d}` : d.length >= 11 ? `https://wa.me/${d}` : null;
-};
+/** A WhatsApp link for what someone typed in a form: the site's one phone rule ("+" or "00" means a country code). Exported for tests. */
+export const waLink = (phone: string) => crmWaLink(phone);
 
 /**
  * Answers to one form. Wide screens: a table (it scrolls inside its own box

@@ -27,7 +27,10 @@ export type HubGroup = { title: string; rows: HubRow[] };
 export const LEARN_GROUPS: HubGroup[] = [
   {
     title: "Classes",
-    rows: [{ href: "/courses", label: "Lectures", icon: "play" }],
+    rows: [
+      { href: "/courses", label: "Lectures", icon: "play" },
+      { href: "/assignments", label: "My tasks", icon: "clipboardCheck" },
+    ],
   },
   {
     title: "Study",
@@ -108,7 +111,7 @@ export function visibleGroups(groups: HubGroup[], access: Access): HubGroup[] {
 }
 
 /** Paths each of the five places owns (for the active tab and sidebar item). */
-export const LEARN_MATCH = ["/learn", "/courses", "/study"];
+export const LEARN_MATCH = ["/learn", "/courses", "/assignments", "/study"];
 export const PRACTISE_MATCH = ["/practise", "/practice", "/games", "/prep"];
 export const LIBRARY_MATCH = ["/practice/medicines", "/tools/psychopharm"];
 export const ME_MATCH = [
@@ -143,10 +146,10 @@ export const V2_TABS: NavItem[] = [
   { href: "/me", label: "Me", icon: "user", match: ME_MATCH },
 ];
 
-/** Lecture-only accounts: Home, Lectures, Doubts, Me. */
+/** Lecture-only accounts: Home, Lectures (with My tasks), Doubts, Me. */
 export const V2_LECTURE_TABS: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: "home", exact: true },
-  { href: "/courses", label: "Lectures", icon: "play" },
+  { href: "/courses", label: "Lectures", icon: "play", match: ["/courses", "/assignments"] },
   { href: "/doubts", label: "Doubts", icon: "doubt" },
   { href: "/me", label: "Me", icon: "user", match: ME_MATCH.filter((p) => p !== "/doubts") },
 ];
@@ -166,6 +169,7 @@ export function v2SidebarItems(access: Access): NavItem[] {
     return [
       { href: "/dashboard", label: "Home", icon: "home", exact: true },
       { href: "/courses", label: "Lectures", icon: "play" },
+      { href: "/assignments", label: "My tasks", icon: "clipboardCheck" },
       { href: "/doubts", label: "Doubts", icon: "doubt" },
       ...visibleRows(ME_GROUPS.flatMap((g) => g.rows).filter((r) => r.href !== "/doubts"), access).map((r) => ({ href: r.href, label: r.label, icon: r.icon, section: "Me" })),
     ];

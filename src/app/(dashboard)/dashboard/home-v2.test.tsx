@@ -68,6 +68,17 @@ describe("Home (new design)", () => {
     expect(screen.queryByRole("progressbar")).toBeNull();
   });
 
+  it("Tasks: one row first in Up next while a task is open, to My tasks; none otherwise", () => {
+    const { unmount } = render(<HomeV2 {...base} upNext={[]} tasksRow={{ kind: "tasks", title: "Tasks", meta: "Do it again", href: "/assignments" }} />);
+    const region = screen.getByRole("region", { name: "Up next" });
+    expect(region.querySelectorAll("li")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: /Tasks/ })).toHaveAttribute("href", "/assignments");
+    expect(screen.getByText("Do it again")).toBeInTheDocument();
+    unmount();
+    render(<HomeV2 {...base} tasksRow={null} />);
+    expect(screen.queryByRole("link", { name: /Tasks/ })).toBeNull();
+  });
+
   it("Study locked: no Today line", () => {
     render(<HomeV2 {...base} goal={null} quests={null} />);
     expect(screen.queryByRole("region", { name: "Today" })).toBeNull();

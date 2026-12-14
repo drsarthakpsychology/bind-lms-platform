@@ -89,6 +89,16 @@ export const dur = {
   head: 220,
   body: 240,
   bodyDelay: 70,
+  /** A wait this long gets the brand wait (`Wait`, `useSlow`). Shorter waits show a skeleton or nothing. */
+  waitHint: 1000,
+  /** A wait this long says "Still trying" (`Wait`, `StillTrying`). */
+  waitLate: 4000,
+  /** One slow in-and-out of the brand wait mark, ease in-out. Waits only. */
+  breath: 1800,
+  /** The splash fading into the app (same as `enter`). */
+  splashOut: 260,
+  /** How long a small success mark (a button's done face) stays before it clears itself. */
+  done: 1200,
 } as const;
 
 /** Distances in px for the swap, toast and reveal moves. */

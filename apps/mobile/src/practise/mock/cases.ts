@@ -3,6 +3,7 @@ import dict from "../data/dictionaries.json";
 import type * as P from "../types";
 import { CONTENT, FAIL, held, keep, nextSeed, PlayError, rng, shuffled } from "./kit";
 import { escapeSaved, wardSaved } from "./games";
+import { investigate } from "./investigate";
 
 const DX = dict.DIAGNOSES as { id: string; name: string; chapter: string }[];
 const CH = dict.CHAPTERS as Record<string, { name: string }>;
@@ -289,8 +290,27 @@ function scoreMock(spec: (typeof MOCK_SPECS)[number], ids: string[], answers: Re
   };
 }
 
+/** Investigate any case (mode "replay") is a sample work-up (./investigate); every other mode is the daily case above. */
+function dailyMove(input: { mode?: string; caseId?: string; action?: P.DailyAction; log?: unknown[] }): P.DailyMove {
+  if (input?.mode === "replay") {
+    const made = investigate.move(input as Parameters<typeof investigate.move>[0], (workup, log, f) => ({
+      ok: true,
+      view: dailyView(DAILY[0]!, fresh(), "practice"),
+      meta: { day: "2026-11-15", number: 47, streak: 6, playedDays: [], hints: null, cohort: null, stored: false },
+      log: log as unknown as P.DailyAction[],
+      justFinished: f.justFinished,
+      xp: 0,
+      xpSaved: false,
+      workup,
+    }));
+    if (!made) throw FAIL();
+    return made;
+  }
+  return daily.move(input);
+}
+
 export const CASES: Record<string, Record<string, (...args: never[]) => unknown>> = {
-  daily: { move: daily.move, rest: daily.rest, next: daily.next },
+  daily: { move: dailyMove, rest: daily.rest, next: daily.next, investigate: investigate.investigate },
   detective: { deal: detective.deal, clue: detective.clue, clues: detective.clues, guess: detective.guess, hint: detective.hint, fileDeal: casefile.fileDeal, fileOpen: casefile.fileOpen, fileClose: casefile.fileClose, fileSubmit: casefile.fileSubmit },
   cases: { progress: cases.progress, mark: cases.mark },
   prep: { check: prep.check, reveal: prep.reveal, save: prep.save, mockStart: prep.mockStart, mockSubmit: prep.mockSubmit },

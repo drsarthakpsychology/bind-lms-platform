@@ -15,6 +15,8 @@ import type * as X from "./extra";
 import { PEOPLE_VIEWS, STAGES } from "./extra";
 import { inPeopleView } from "./format";
 import { liveMock, liveRoute } from "./mock-live";
+import { opsMock, opsRoute } from "./mock-ops";
+import { tasksMock, tasksRoute } from "./mock-tasks";
 
 const MIN = 60_000;
 const ago = (min: number) => new Date(Date.now() - min * MIN).toISOString();
@@ -203,6 +205,8 @@ export const adminMock = {
   reset() {
     s = fresh();
     liveMock.reset();
+    opsMock.reset();
+    tasksMock.reset();
   },
   state: () => s,
 };
@@ -304,7 +308,8 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
   const mine = path.startsWith("/admin") || /^\/doubts\/[^/]+$/.test(path);
   if (!mine) return null;
   // Personal alert settings are each admin's own; everything else that writes needs the Super Admin.
-  const write = req.method !== "GET" && !path.startsWith("/admin/push-preferences");
+  // Own devices too (round 12): any admin signs out their own, as on the website.
+  const write = req.method !== "GET" && !path.startsWith("/admin/push-preferences") && !path.startsWith("/admin/devices/mine");
   if (write && role !== "admin") return fail(403, "forbidden", "Only a Super Admin can do this.");
   const empty = scenario === "empty";
   let m: string[] | null;
@@ -347,7 +352,7 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
   }
   if ((m = is("GET", "/admin/students/:id"))) {
     const r = s.students.find((x) => x.id === m![0]);
-    return r ? ok<A.AdminStudentProfile>({ ...r, row: r, phone: r.presence === "never" ? null : { name: "Pixel 7", platform: "android", changesUsed: s.allowed.has(r.id) ? 0 : 1, limit: 2, nextChangeAt: null }, lectures: { done: r.lecturesDone, total: r.lecturesAvailable }, detail: detailFor(r) as unknown as Record<string, unknown>, recent: [], canWrite: role === "admin" }) : notFound();
+    return r ? ok<A.AdminStudentProfile>({ ...r, row: r, phone: r.presence === "never" ? null : { name: "Pixel 7", platform: "android", changesUsed: s.allowed.has(r.id) ? 0 : 1, limit: 2, nextChangeAt: null }, lectures: { done: r.lecturesDone, total: r.lecturesAvailable }, detail: detailFor(r) as unknown as Record<string, unknown>, recent: [], canWrite: role === "admin", tasks: tasksMock.forStudent(r.id) }) : notFound();
   }
   if ((m = is("GET", "/admin/students/:id/credentials"))) return ok({ items: s.certs.filter((c) => c.recipientId === m![0]) });
   if ((m = is("GET", "/admin/students/:id/messages"))) {
@@ -467,6 +472,8 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
   }
 
   /* -------------------------------------------------------- review */
+  const tasks = tasksRoute(is, body, query, role, ok, fail);
+  if (tasks) return tasks;
   if (is("GET", "/admin/submissions")) {
     const all = empty ? [] : s.submissions;
     const items: A.AdminSubmission[] = all
@@ -772,6 +779,8 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
     s.prefs = { ...s.prefs, ...(body as Partial<X.AdminPushPrefs>) };
     return ok(s.prefs);
   }
+  const r12 = opsRoute(is, body, role, ok, fail);
+  if (r12) return is("PATCH", "/admin/lessons/:id") ? tasksMock.withNotice(r12, body) : r12;
   const connected = liveRoute(is, body, s.students, ok, fail, empty);
   if (connected) return connected;
   return path.startsWith("/admin") ? notFound() : null;

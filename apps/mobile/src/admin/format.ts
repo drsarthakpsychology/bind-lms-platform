@@ -148,9 +148,17 @@ export function minutes(m: number): string {
   return r ? `${h} h ${r} min` : `${h} h`;
 }
 
-/** The WhatsApp form of a number: 10 digits is Indian (91 added); 11 to 15 digits already has a country code. Same rule as the website. */
+/**
+ * The WhatsApp form of a number, the website's rule (`src/lib/phone.ts`): typed or stored
+ * with "+" or "00", the digits after it are the country code and number (8 to 15 digits);
+ * otherwise 10 digits is Indian (91 added) and 11 to 15 digits already has a country code.
+ */
 export function waNumber(mobile: string | null | undefined): string | null {
-  const d = String(mobile ?? "").replace(/\D/g, "").replace(/^0+/, "");
+  const s = String(mobile ?? "").trim();
+  const all = s.replace(/\D/g, "");
+  const intl = s.startsWith("+") ? all : /^[\s(]*0\s*0/.test(s) && all.startsWith("00") ? all.slice(2) : null;
+  if (intl !== null) return /^[1-9]\d{7,14}$/.test(intl) ? intl : null;
+  const d = all.replace(/^0+/, "");
   if (d.length === 10) return `91${d}`;
   if (d.length >= 11 && d.length <= 15) return d;
   return null;
@@ -162,7 +170,7 @@ export function whatsapp(mobile: string): string {
   return n ? `https://wa.me/${n}` : `https://wa.me/${mobile.replace(/\D/g, "")}`;
 }
 
-/** How to show a number: "+91 98765 43210" for an Indian one, "+971586953353" with its own country code. */
+/** How to show a number: "+91 9876543210" for an Indian one, "+971586953353" with its own country code. */
 export function mobileDisplay(mobile: string | null | undefined): string | null {
   const n = waNumber(mobile);
   if (!n) return null;

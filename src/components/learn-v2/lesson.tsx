@@ -13,7 +13,7 @@ export type LessonTab = "watch" | "materials" | "assignment";
 /**
  * The lecture page in the new design, built around the video.
  * Phones: the video edge to edge at the top, the title under it, About /
- * Materials / Assignment in one row of tabs, and Previous / Next pinned at
+ * Materials / Task in one row of tabs, and Previous / Next pinned at
  * the bottom. Desktop: the video and its tabs on the left, the course's
  * lectures as a quiet list on the right.
  *
@@ -40,6 +40,7 @@ export function LessonScreenV2({
   nav,
   materials,
   assignment,
+  task,
   quiz,
   showDoubts,
 }: {
@@ -66,13 +67,15 @@ export function LessonScreenV2({
   nav: React.ReactNode;
   materials: React.ReactNode;
   assignment: React.ReactNode;
+  /** The student's "Your task" block, under the video on About (null: no task). */
+  task?: React.ReactNode;
   quiz: React.ReactNode;
   showDoubts: boolean;
 }) {
   const base = `/courses/${courseId}/lessons/${lessonId}`;
   const tabs: { id: LessonTab; label: string; href: string }[] = [{ id: "watch", label: "About", href: base }];
   if (hasMaterials) tabs.push({ id: "materials", label: "Materials", href: `${base}?tab=materials` });
-  if (hasAssignment) tabs.push({ id: "assignment", label: "Assignment", href: `${base}?tab=assignment` });
+  if (hasAssignment) tabs.push({ id: "assignment", label: "Task", href: `${base}?tab=assignment` });
 
   return (
     <PageMotion>
@@ -122,6 +125,7 @@ export function LessonScreenV2({
               <p className="type-reading text-muted-foreground">This lecture&apos;s video is being prepared.</p>
             )}
             {!watched ? <div>{complete}</div> : null}
+            {task ? <div className={s.task}>{task}</div> : null}
             <div className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
               <details className="group min-w-0">
                 <summary className="-mx-2 flex min-h-14 cursor-pointer list-none items-center gap-4 rounded-lg px-2 outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
@@ -144,7 +148,7 @@ export function LessonScreenV2({
         ) : null}
 
         {tab === "materials" ? <section aria-label="Materials" className="ds-reveal flex min-w-0 flex-col gap-4">{materials}</section> : null}
-        {tab === "assignment" ? <section aria-label="Assignment" className="ds-reveal flex min-w-0 flex-col gap-4">{assignment}</section> : null}
+        {tab === "assignment" ? <section aria-label="Task" className="ds-reveal flex min-w-0 flex-col gap-4">{assignment}</section> : null}
 
         {/* Desktop: Previous / Next in the page. Phones and tablets: pinned low. */}
         <div className="mt-4 hidden border-t border-[var(--ds-hairline)] pt-6 lg:block">{nav}</div>

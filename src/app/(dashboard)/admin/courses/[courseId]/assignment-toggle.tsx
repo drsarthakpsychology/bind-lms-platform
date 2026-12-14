@@ -6,30 +6,51 @@ import { setAssignmentPublished } from "./actions";
 import { Badge } from "@/components/ui/badge";
 
 /**
- * The assignment's visibility to students, as a badge + one-tap toggle.
- * Fixes the invisible-assignment lifecycle: an assignment can never exist
- * without the admin seeing whether it's live and being able to flip it.
+ * The task's visibility to students, as a tag + one-tap toggle (Super Admin).
+ * A task can never exist without the admin seeing whether it is live and
+ * being able to flip it. Hiding keeps every hand-in.
  */
 export function AssignmentToggle({
   lessonId,
   courseId,
   published,
+  kindLabel,
 }: {
   lessonId: string;
   courseId: string;
   published: boolean;
+  /** "LinkedIn post", "Quiz", ... */
+  kindLabel?: string;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  // Answer the tap at once; the server confirms (or the tag flips back with a reason).
+  const [shown, setShown] = useState(published);
+  const [seen, setSeen] = useState(published);
+  if (seen !== published) {
+    setSeen(published);
+    setShown(published);
+  }
 
   function flip() {
     if (isPending) return;
     setError(null);
+    const next = !shown;
+    setShown(next);
     startTransition(async () => {
-      const result = await setAssignmentPublished(lessonId, courseId, !published);
-      if (result.error) setError(result.error);
-      else router.refresh();
+      try {
+        const result = await setAssignmentPublished(lessonId, courseId, next);
+        if (result.error) {
+          setShown(!next);
+          setError(result.error);
+          // Some errors come after the change was saved (the due time failed): show the real state.
+          router.refresh();
+        } else router.refresh();
+      } catch {
+        setShown(!next);
+        setError("Could not change the task. Check your internet and try again.");
+      }
     });
   }
 
@@ -39,14 +60,15 @@ export function AssignmentToggle({
         type="button"
         onClick={flip}
         disabled={isPending}
-        aria-pressed={published}
-        title={published ? "Students can see this assignment. Tap to hide." : "Hidden from students. Tap to publish."}
-        className="transition-opacity focus-visible:ring-[3px] focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-50"
+        aria-pressed={shown}
+        aria-label={shown ? `Task live${kindLabel ? `, ${kindLabel}` : ""}. Tap to hide it from students.` : `Task hidden${kindLabel ? `, ${kindLabel}` : ""}. Tap to show it to students.`}
+        title={shown ? "Students can see this task. Tap to hide." : "Hidden from students. Tap to show."}
+        className="transition-opacity focus-visible:ring-[3px] focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-70"
       >
-        {published ? (
-          <Badge variant="published">Assignment live</Badge>
+        {shown ? (
+          <Badge variant="published">{kindLabel ? `Task live: ${kindLabel}` : "Task live"}</Badge>
         ) : (
-          <Badge variant="draft">Assignment draft</Badge>
+          <Badge variant="draft">{kindLabel ? `Task hidden: ${kindLabel}` : "Task hidden"}</Badge>
         )}
       </button>
       {error ? (

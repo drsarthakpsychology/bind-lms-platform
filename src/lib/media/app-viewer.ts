@@ -12,9 +12,10 @@ import { deviceHash, type AppStreamTokenPayload } from "./app-stream-token";
  * check for that one kind of token; everything after it (enrolment verdict,
  * per-viewer AES key, playlist rewrite, chunk encryption) is the website's.
  *
- *  - The token must name this lecture (checked by the caller) and, when it
- *    was minted with `bh`, every request must carry the same phone id in
- *    X-App-Device-Id.
+ *  - The token must name this lecture (checked by the caller) and every
+ *    request must carry the same phone id in X-App-Device-Id. This holds
+ *    for every app token, also one minted with `bh: false` (no longer minted;
+ *    the shipped app always sends the header).
  *  - At most once a minute per (student, phone): the account must not be
  *    paused or ended, and the phone must still be the signed-in one. A
  *    paused student or a replaced phone stops within a minute.
@@ -30,8 +31,8 @@ export function clearAppViewerCache() {
 
 export async function checkAppStreamViewer(payload: AppStreamTokenPayload, deviceHeader: string | null, now = Date.now()): Promise<AppViewer> {
   const header = (deviceHeader ?? "").trim();
-  if (header && deviceHash(header) !== payload.dev) return { ok: false, status: 401, error: "This video address is for another phone." };
-  if (payload.bh && !header) return { ok: false, status: 401, error: "Missing device id." };
+  if (!header) return { ok: false, status: 401, error: "Missing device id." };
+  if (deviceHash(header) !== payload.dev) return { ok: false, status: 401, error: "This video address is for another phone." };
 
   const key = `${payload.uid}:${payload.dev}`;
   const hit = cache.get(key);

@@ -32,6 +32,7 @@ import type {
   ClinicSessionBody,
   ClinicSessionPatch,
   ClinicSlotBody,
+  ClinicStopRepeatBody,
 } from "@/lib/clinic/types";
 
 const NOT_ON = "Not switched on yet.";
@@ -58,7 +59,7 @@ export async function chooseBatch(body: ClinicBatchBody) { return pass(A.clinicC
 export async function sendCaseLog(body: ClinicCaseLogBody) { return pass(A.clinicSubmitCaseLog(body)); }
 
 /* admin */
-export async function loadOverview(cohort?: string) { return pass(A.clinicAdminOverview(cohort ?? null)); }
+export async function loadOverview(cohort?: string, date?: string) { return pass(A.clinicAdminOverview(cohort ?? null, date ?? null)); }
 export async function loadTimetable(cohort: string) { return pass(A.clinicListSlots(cohort)); }
 export async function saveSlot(id: string | null, body: ClinicSlotBody) { return pass(id ? A.clinicUpdateSlot(id, body) : A.clinicCreateSlot(body)); }
 export async function deleteSlot(id: string) { return pass(A.clinicDeleteSlot(id)); }
@@ -66,6 +67,8 @@ export async function applyTimetable(body: ClinicApplyBody) { return pass(A.clin
 export async function loadSessions(cohort: string, from: string, to: string) { return pass(A.clinicListSessions(cohort, from, to)); }
 export async function addSession(body: ClinicSessionBody) { return pass(A.clinicCreateSession(body)); }
 export async function patchSession(id: string, patch: ClinicSessionPatch) { return pass(A.clinicPatchSession(id, patch)); }
+export async function removeSession(id: string) { return pass(A.clinicRemoveSession(id)); }
+export async function stopRepeating(slotId: string, body: ClinicStopRepeatBody) { return pass(A.clinicStopRepeating(slotId, body)); }
 export async function saveDayNote(body: ClinicDayNoteBody) { return pass(A.clinicSetDayNote(body)); }
 export async function loadCode(sessionId: string) { return pass(A.clinicShowCode(sessionId)); }
 export async function loadLiveAttendance(sessionId: string) { return pass(A.clinicLiveAttendance(sessionId)); }

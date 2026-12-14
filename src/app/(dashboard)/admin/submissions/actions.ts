@@ -3,31 +3,162 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requireSuperAdmin } from "@/lib/auth/guards";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { isMissingColumn } from "@/lib/course/assignment";
+import { notifyTaskAccepted, notifyTaskRedo, remindNotSent } from "@/lib/notify/tasks";
+import { REVIEW_MESSAGES, checkMarks, cleanNote } from "./review-words";
 
-/** Grading writes only while the submission still waits for review (taken back or graded elsewhere: nothing is written). */
-const CHANGED = "This submission changed since you opened it (taken back or already graded). Reload the page.";
+/**
+ * Reviewer decisions on lecture tasks. Super Admin only (checked here, on the
+ * server, whatever the page shows). Each write names the state it expects
+ * (`where status = ...`): if the student changed or took back their work, or
+ * another admin decided first, nothing is written and the answer is
+ * REVIEW_MESSAGES.changed. Every write sets reviewed_by and reviewed_at; a
+ * redo adds 1 to redo_count. Before the database step
+ * 2026_12_13_lecture_tasks.sql: those columns are skipped, and redo or
+ * rejected fail the status check (23514), answered with REVIEW_MESSAGES.sqlStep.
+ * Notices go out after a successful write and never fail the decision.
+ */
 
-export async function approveSubmission(submissionId: string): Promise<{ error: string | null }> {
-  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+export type ReviewResult = { error: string | null };
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("submissions")
-    .update({ status: "approved" })
-    .eq("id", submissionId)
-    .eq("status", "pending_review")
-    .select("id");
+const CHANGED = REVIEW_MESSAGES.changed;
+const UUID = /^[0-9a-f-]{36}$/i;
 
-  if (error) return { error: "Could not approve the submission." };
-  if (!(data ?? []).length) return { error: CHANGED };
+type Err = { code?: string; message?: string } | null;
+type Db = Awaited<ReturnType<typeof createClient>>;
 
-  revalidatePath("/admin/submissions");
+function errorText(e: Err): string {
+  if (e?.code === "23514") return REVIEW_MESSAGES.sqlStep;
+  return REVIEW_MESSAGES.failed;
+}
+
+/** The task's max marks (null: no marks, or the column is not there yet). */
+async function maxMarksOf(db: Db, submissionId: string): Promise<number | null> {
+  const { data } = await db.from("submissions").select("assignment_id").eq("id", submissionId).maybeSingle();
+  const aid = (data as { assignment_id?: string } | null)?.assignment_id;
+  if (!aid) return null;
+  const { data: a, error } = await db.from("assignments").select("max_marks").eq("id", aid).maybeSingle();
+  if (error) return null;
+  const m = Number((a as { max_marks?: unknown } | null)?.max_marks);
+  return Number.isInteger(m) && m > 0 ? m : null;
+}
+
+/**
+ * One guarded write: try with the reviewer columns; if they do not exist yet,
+ * again without them. Returns the rows written.
+ */
+async function guardedUpdate(db: Db, id: string, from: string, values: Record<string, unknown>, reviewer: Record<string, unknown>): Promise<{ written: boolean; error: Err }> {
+  const run = (v: Record<string, unknown>) => db.from("submissions").update(v).eq("id", id).eq("status", from).select("id");
+  let res = await run({ ...values, ...reviewer });
+  if (res.error && isMissingColumn(res.error)) res = await run(values);
+  if (res.error) return { written: false, error: res.error };
+  return { written: (res.data ?? []).length > 0, error: null };
+}
+
+const reviewerOf = (adminId: string) => ({ reviewed_by: adminId, reviewed_at: new Date().toISOString() });
+
+function done(lessonPath = true) {
+  if (lessonPath) revalidatePath("/admin/submissions");
+}
+
+/** Accept a hand-in that waits for review, with optional marks (0 to max) and feedback. */
+export async function acceptSubmission(submissionId: string, opts: { marks?: number | string | null; feedback?: string | null } = {}): Promise<ReviewResult> {
+  const me = await requireSuperAdmin();
+  if (!me) return { error: REVIEW_MESSAGES.notAuthorized };
+  if (!UUID.test(submissionId)) return { error: CHANGED };
+  const db = await createClient();
+  const values: Record<string, unknown> = { status: "approved" };
+  if (opts.marks !== undefined && opts.marks !== null && opts.marks !== "") {
+    const m = checkMarks(opts.marks, await maxMarksOf(db, submissionId));
+    if (!m.ok) return { error: m.message };
+    if (m.marks !== null) values.score = m.marks;
+  }
+  const note = cleanNote(opts.feedback);
+  if (note) values.feedback = note;
+  const { written, error } = await guardedUpdate(db, submissionId, "pending_review", values, reviewerOf(me.id));
+  if (error) return { error: errorText(error) };
+  if (!written) return { error: CHANGED };
+  await notifyTaskAccepted(submissionId).catch(() => null);
+  done();
   return { error: null };
 }
 
-export async function getSubmissionAudioUrl(
-  audioPath: string,
-): Promise<{ url: string | null; error: string | null }> {
+/** The old Approve (app builds and the cross-course list): Accept with no marks. */
+export async function approveSubmission(submissionId: string): Promise<ReviewResult> {
+  return acceptSubmission(submissionId);
+}
+
+/** Ask to do it again: a note is required; redo_count goes up by one. `from` is "pending_review", or "approved" for Reopen. */
+async function toRedo(submissionId: string, note: unknown, from: "pending_review" | "approved"): Promise<ReviewResult> {
+  const me = await requireSuperAdmin();
+  if (!me) return { error: REVIEW_MESSAGES.notAuthorized };
+  const text = cleanNote(note);
+  if (!text) return { error: REVIEW_MESSAGES.noteNeeded };
+  if (!UUID.test(submissionId)) return { error: CHANGED };
+  const db = await createClient();
+  let cur = await db.from("submissions").select("id, status, redo_count").eq("id", submissionId).maybeSingle();
+  if (cur.error && isMissingColumn(cur.error)) cur = (await db.from("submissions").select("id, status").eq("id", submissionId).maybeSingle()) as typeof cur;
+  const row = cur.data as { status?: string; redo_count?: number } | null;
+  if (!row || row.status !== from) return { error: CHANGED };
+  const count = Math.max(0, Number(row.redo_count) || 0) + 1;
+  const { written, error } = await guardedUpdate(db, submissionId, from, { status: "redo", feedback: text }, { ...reviewerOf(me.id), redo_count: count });
+  if (error) return { error: errorText(error) };
+  if (!written) return { error: CHANGED };
+  await notifyTaskRedo(submissionId).catch(() => null);
+  done();
+  return { error: null };
+}
+
+export async function askRedo(submissionId: string, note: string): Promise<ReviewResult> {
+  return toRedo(submissionId, note, "pending_review");
+}
+
+/** Reopen an accepted hand-in (a post later deleted): it moves to Do it again, with a note. */
+export async function reopenSubmission(submissionId: string, note: string): Promise<ReviewResult> {
+  return toRedo(submissionId, note, "approved");
+}
+
+/** Not accepted: final, with a note. */
+export async function rejectSubmission(submissionId: string, note: string): Promise<ReviewResult> {
+  const me = await requireSuperAdmin();
+  if (!me) return { error: REVIEW_MESSAGES.notAuthorized };
+  const text = cleanNote(note);
+  if (!text) return { error: REVIEW_MESSAGES.noteNeeded };
+  if (!UUID.test(submissionId)) return { error: CHANGED };
+  const db = await createClient();
+  const { written, error } = await guardedUpdate(db, submissionId, "pending_review", { status: "rejected", feedback: text }, reviewerOf(me.id));
+  if (error) return { error: errorText(error) };
+  if (!written) return { error: CHANGED };
+  done();
+  return { error: null };
+}
+
+/** Accept every ticked hand-in (no marks). Those that changed meanwhile are left and counted. */
+export async function acceptMany(submissionIds: string[]): Promise<{ error: string | null; accepted: number; changed: number }> {
+  if (!(await requireSuperAdmin())) return { error: REVIEW_MESSAGES.notAuthorized, accepted: 0, changed: 0 };
+  const ids = [...new Set((submissionIds ?? []).filter((x) => typeof x === "string" && UUID.test(x)))].slice(0, 500);
+  let accepted = 0;
+  let changed = 0;
+  for (const id of ids) {
+    const r = await acceptSubmission(id);
+    if (!r.error) accepted++;
+    else if (r.error === CHANGED) changed++;
+    else return { error: r.error, accepted, changed };
+  }
+  return { error: null, accepted, changed };
+}
+
+/** "Remind those who have not sent": one notice to everyone on the roster with nothing sent, once a day per lecture. */
+export async function remindNotSentAction(lessonId: string): Promise<{ error: string | null; sent: number; already: boolean }> {
+  const me = await requireSuperAdmin();
+  if (!me) return { error: REVIEW_MESSAGES.notAuthorized, sent: 0, already: false };
+  if (!UUID.test(lessonId)) return { error: "No such lecture.", sent: 0, already: false };
+  const r = await remindNotSent(lessonId, me.id);
+  if (r.error) return { error: "Could not send the reminder. Try again.", sent: r.sent, already: false };
+  return { error: null, sent: r.sent, already: r.skipped === "already sent" };
+}
+
+export async function getSubmissionAudioUrl(audioPath: string): Promise<{ url: string | null; error: string | null }> {
   if (!(await requireAdmin())) return { url: null, error: "Not authorized." };
 
   let admin;
@@ -44,40 +175,30 @@ export async function getSubmissionAudioUrl(
 }
 
 /**
- * Grade a submission: feedback + optional score, flips status to 'returned'
- * (the student's badge becomes Graded). Admin only.
+ * The old grade: feedback + optional score, status 'returned' (the student's
+ * badge becomes Graded). Kept for older app builds. Super Admin only.
  */
-export async function returnFeedback(
-  submissionId: string,
-  feedback: string,
-  score: number | null,
-): Promise<{ error: string | null }> {
-  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+export async function returnFeedback(submissionId: string, feedback: string, score: number | null): Promise<ReviewResult> {
+  const me = await requireSuperAdmin();
+  if (!me) return { error: REVIEW_MESSAGES.notAuthorized };
 
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("submissions")
-    .update({
-      feedback: feedback.trim() || null,
-      score,
-      status: "returned",
-      returned_at: new Date().toISOString(),
-    })
-    .eq("id", submissionId)
-    .eq("status", "pending_review")
-    .select("id");
-
+  const { written, error } = await guardedUpdate(
+    supabase,
+    submissionId,
+    "pending_review",
+    { feedback: feedback.trim() || null, score, status: "returned", returned_at: new Date().toISOString() },
+    reviewerOf(me.id),
+  );
   if (error) return { error: "Could not return the feedback." };
-  if (!(data ?? []).length) return { error: CHANGED };
+  if (!written) return { error: CHANGED };
 
-  revalidatePath("/admin/submissions");
+  done();
   return { error: null };
 }
 
 /** Mint a signed URL for a submission file (PDF/image preview, or download). */
-export async function getSubmissionFileUrl(
-  storagePath: string,
-): Promise<{ url: string | null; error: string | null }> {
+export async function getSubmissionFileUrl(storagePath: string): Promise<{ url: string | null; error: string | null }> {
   if (!(await requireAdmin())) return { url: null, error: "Not authorized." };
 
   const admin = createAdminClient();
