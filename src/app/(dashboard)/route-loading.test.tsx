@@ -14,6 +14,7 @@ import Achievements from "./achievements/loading";
 import Certificate from "./achievements/[id]/loading";
 import Attendance from "./attendance/loading";
 import Scan from "./attendance/scan/loading";
+import Clinic from "./clinic/loading";
 import Courses from "./courses/loading";
 import Material from "./courses/[courseId]/materials/[materialId]/loading";
 import Doubts from "./doubts/loading";
@@ -25,6 +26,7 @@ import Shop from "./leaderboard/shop/loading";
 import Leave from "./leave/loading";
 import Me from "./me/loading";
 import Notifications from "./notifications/loading";
+import Opd from "./opd/loading";
 import Notification from "./notifications/[id]/loading";
 import Passport from "./passport/loading";
 import Practise from "./practise/loading";
@@ -60,6 +62,7 @@ const ROUTES: [string, () => ReactNode, string?][] = [
   ["achievements/[id]", Certificate, "Certificates"],
   ["attendance", Attendance, "My attendance"],
   ["attendance/scan", Scan, "Scan attendance"],
+  ["clinic", Clinic, "Schedule today"],
   ["courses", Courses],
   ["materials/[materialId]", Material, "Opening the file"],
   ["doubts", Doubts, "Doubts"],
@@ -72,6 +75,7 @@ const ROUTES: [string, () => ReactNode, string?][] = [
   ["me", Me],
   ["notifications", Notifications, "Notifications"],
   ["notifications/[id]", Notification, "Notifications"],
+  ["opd", Opd, "My OPD days"],
   ["passport", Passport, "Skills passport"],
   ["practise", Practise, "Practise"],
   ["practice/testing", Testing, "Testing Lab"],

@@ -1,25 +1,16 @@
-import { Skeleton } from "@/components/ui/skeleton";
-import { LoadingFrame } from "@/components/design-system/slow-state";
 import { AdminLoading } from "../../_v2/v2-context";
+import { AdminShape, BlockShape, RowsShape } from "../../_v2/loading-shapes";
 
+/** One course while it loads: the way back, the name, then its lectures. */
 export default function Loading() {
   return (
     <AdminLoading
-      rows={8}
-      old={
-        <LoadingFrame>
-          <div className="space-y-8">
-            <div className="space-y-3">
-              <Skeleton className="h-4 w-24 rounded-md border-2 border-border" />
-              <Skeleton className="h-8 w-64 rounded-md border-2 border-border" />
-            </div>
-            <Skeleton className="h-52 rounded-lg border-2 border-border" />
-            <div className="space-y-3">
-              <Skeleton className="h-16 rounded-lg border-2 border-border" />
-              <Skeleton className="h-16 rounded-lg border-2 border-border" />
-            </div>
-          </div>
-        </LoadingFrame>
+      shape={
+        <AdminShape back="Courses" lead actions={2}>
+          <BlockShape title="Lectures">
+            <RowsShape n={8} lead />
+          </BlockShape>
+        </AdminShape>
       }
     />
   );
