@@ -1160,13 +1160,13 @@ export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, ac
   const rowByKey = new Map(plan.teams.filter((t) => t.teamId).map((t) => [t.key, t.teamId!]));
   const liveTeam = (teamId: string) => ctx.live.teams.find((t) => t.id === teamId);
   const times = timesOf(ctx.b.settings);
-  const notify = edit.notify !== false;
   if (edit.action === "chatLink") {
     const team = liveTeam(edit.teamId);
     if (!team) throw new ApiFail("not_found", "That team was not found.");
     must(await db.from("clinic_teams").update({ chat_link: checkLink(edit.link) }).eq("id", team.id), null);
     return previewOf(db, id, now);
   }
+  const notify = edit.notify !== false;
   let next: RoundPlan = plan;
   let touched: string[] = [edit.userId];
   if (edit.action === "lead") {

@@ -108,9 +108,18 @@ async function runTask(task: string): Promise<NextResponse> {
       const [{ runRemindersNow }, { checkReceipts }] = await Promise.all([import("@/lib/reminders/run"), import("@/lib/app-api/push-receipts")]);
       const report = await runRemindersNow();
       const receipts = await checkReceipts();
+      // OPD preference rounds: one "last day" notice per round to students with
+      // no answer (send-once key). In its own try, so it never stops the rest.
+      let rounds: unknown;
+      try {
+        const { runRoundRemindersNow } = await import("@/lib/clinic/round-reminders");
+        rounds = await runRoundRemindersNow();
+      } catch (e) {
+        rounds = { ok: false, error: e instanceof Error ? e.message : String(e) };
+      }
       // A missing database step is reported in the note, not as a failure
       // (this runs every 10 minutes; a crash still answers 500).
-      return cronResponse(task, { ...report, receipts, errors: [] });
+      return cronResponse(task, { ...report, receipts, rounds, errors: [] });
     }
     case "task-reminders": {
       // Lecture tasks (every 30 minutes): "due tomorrow" and "due now" to must-do
