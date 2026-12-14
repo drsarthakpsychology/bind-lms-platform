@@ -2,7 +2,7 @@ import { appUrl as liveAppUrl } from "@/lib/app-url";
 import { CVD_BOOT_SCRIPT } from "@/lib/a11y/colour-blind";
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import { Geist_Mono, Source_Serif_4 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
@@ -13,20 +13,19 @@ import { PageViewTracker } from "@/components/analytics/page-view";
 import { NavProgress } from "@/components/navigation/nav-progress";
 import { BRAND } from "@/lib/brand";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
+// Archivo (app-fonts.ts) is every word on screen; Geist Sans only ever sat
+// behind it, so it is gone. The serif shows in a few quotes deep in the lab
+// and casebook, so it is not preloaded on every page.
 const sourceSerif = Source_Serif_4({
   variable: "--font-serif",
   subsets: ["latin"],
   weight: ["500", "600", "700"],
+  preload: false,
 });
 
 const siteUrl = liveAppUrl();
@@ -84,7 +83,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} ${appSans.variable} ${appPixel.variable} ${appPixelDigits.variable} h-full antialiased`}
+      className={`${geistMono.variable} ${sourceSerif.variable} ${appSans.variable} ${appPixel.variable} ${appPixelDigits.variable} h-full antialiased`}
     >
       <head>
         {/* Colour-blind mode before first paint (per-device preference). */}
