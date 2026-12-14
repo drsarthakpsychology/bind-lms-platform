@@ -726,6 +726,11 @@ describe("OPD rounds: invite list and save once", () => {
     expect(all.data.invite).toEqual({ on: false, count: 0, mode: "everyone" });
     expect(all.data.answered).toEqual({ count: 1, total: ALL.length });
     expect(notices() - beforeAll).toBe(ALL.length);
+    // The rows stay; only the mode changed.
+    await invite(["s5@example.com"]);
+    await patch({ action: "inviteAll" });
+    expect(tables().clinic_opd_round_invites!.filter((x) => x.round_id === roundId()).map((x) => x.user_id)).toEqual([sid(5)]);
+    expect(tables().clinic_opd_rounds![0]!.invite_mode).toBe("everyone");
     expect((await get(myRound, "/clinic/opd/round", T.other)).data).toMatchObject({ invited: true, locked: true, canEdit: false });
   });
 

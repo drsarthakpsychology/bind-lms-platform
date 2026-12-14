@@ -822,9 +822,8 @@ export async function patchRound(db: Db, id: string, body: ClinicRoundPatchBody,
       break;
     }
     case "inviteAll": {
-      // Every student of the cohort: the list goes; those who were not on it are told while answers are open.
+      // Every student of the cohort. The list rows are kept (unused in this mode); those not on it are told while answers are open.
       await setMode(db, r.id, "everyone");
-      must(await db.from("clinic_opd_round_invites").delete().eq("round_id", r.id), null);
       if (wasList && isOpenNow(r, now)) {
         const had = new Set(before!.map((x) => x.user_id));
         const newcomers = (await studentIds(db, r.cohort_id)).filter((u) => !had.has(u));

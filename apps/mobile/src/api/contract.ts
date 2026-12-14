@@ -2144,7 +2144,7 @@ export type ClinicRoundAdmin = {
   liveTeams: number;
   history: { id: string; startDate: string; endDate: string; publishedAt: string | null }[];
   /**
-   * The invite list. `on` (same as `mode: "list"`): invite only, so only invited students take part (`answered.total`, `counts` and `people` cover them; people not invited are still listed with `invited: false`). In invite only mode an empty list means NOBODY sees the form. `mode: "everyone"`: every student of the cohort.
+   * The invite list. `on` (same as `mode: "list"`): invite only, so only invited students take part (`answered.total`, `counts` and `people` cover them; people not invited are still listed with `invited: false`). In invite only mode an empty list means NOBODY sees the form. `mode: "everyone"`: every student of the cohort. `count`: invite rows in list mode, 0 in everyone mode.
    * While no round is going (none yet, or the newest is published), it describes what the next open would copy. Absent before the invite database step; `mode` absent on servers before it existed (read `on`).
    */
   invite?: { on: boolean; count: number; mode?: "list" | "everyone" };
@@ -2168,7 +2168,7 @@ export type ClinicRoundPatchBody =
   | { action: "uninvite"; userIds: string[] }
   /** Empty the list. The round stays invite only: nobody sees the form until students are invited. */
   | { action: "clearInvites" }
-  /** Switch the round to every student of the cohort (the list is emptied). */
+  /** Switch the round to every student of the cohort. The list rows are kept but unused (`invite.on` false, `count` 0). */
   | { action: "inviteAll" }
   /** Let one student save once more (then it locks again). */
   | { action: "unlock"; userId: string };
