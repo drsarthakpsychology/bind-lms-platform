@@ -49,7 +49,7 @@ vi.mock("@/lib/media/r2", () => ({
   abortR2MultipartUpload: async () => undefined,
 }));
 
-import { createLessonWithVideo, setAssignmentPublished, updateLesson } from "./actions";
+import { createLessonWithVideo, setAssignmentPublished, setLessonStatus, updateLesson } from "./actions";
 import { loadLessonTask, saveLessonTask } from "./assignment-actions";
 import { loadDefaultForPage, saveTaskDefaultAction } from "./task-default-actions";
 
@@ -257,7 +257,7 @@ describe("the edit form reads the task when it opens", () => {
 describe("the quiz key never reaches a page prop", () => {
   const dir = join(process.cwd(), "src/app/(dashboard)/admin/courses/[courseId]");
   it("the course page and the forms never read the quiz table or the key", () => {
-    for (const f of ["page.tsx", "edit-lesson.tsx", "lesson-form.tsx", "task-block.tsx", "quiz-editor.tsx", "task-default.tsx", "assignment-toggle.tsx"]) {
+    for (const f of ["page.tsx", "edit-lesson.tsx", "lesson-form.tsx", "task-block.tsx", "quiz-editor.tsx", "task-default.tsx", "assignment-toggle.tsx", "assignment-editor.tsx"]) {
       const src = readFileSync(join(dir, f), "utf8");
       expect(src, f).not.toMatch(/assignment_quizzes|readQuizKey/);
     }
@@ -289,5 +289,35 @@ describe("Default task panel", () => {
     h.superAdmin = false;
     expect((await saveTaskDefaultAction(BUILT_IN_TASK_DEFAULT)).error).toBe("Not authorized.");
     expect(h.db.tables.admin_settings).toHaveLength(0);
+  });
+});
+
+describe("unlocking a lecture tells students about its live task", () => {
+  it("unlock with a live task sends the notice; hidden tasks and other statuses do not", async () => {
+    await saveLessonTask(C1, "L1", "Old lecture", setup());
+    h.live = [];
+    expect((await setLessonStatus("L1", C1, "live")).error).toBeNull();
+    expect(h.live).toEqual([]);
+    expect((await setLessonStatus("L1", C1, "unlocked")).error).toBeNull();
+    expect(h.live).toEqual([task().id]);
+    await setAssignmentPublished("L1", C1, false);
+    h.live = [];
+    await setLessonStatus("L1", C1, "unlocked");
+    expect(h.live).toEqual([]);
+  });
+  it("no task: unlocking just unlocks", async () => {
+    expect((await setLessonStatus("L1", C1, "unlocked")).error).toBeNull();
+    expect(h.live).toEqual([]);
+    expect(h.db.tables.lessons[0].status).toBe("unlocked");
+  });
+});
+
+describe("the lecture page editor saves without a title", () => {
+  it("a new task takes the lecture's title; an existing one keeps its own", async () => {
+    await saveLessonTask(C1, "L1", "", setup(forKind("text")));
+    expect(task()).toMatchObject({ title: "Old lecture", submission_type: "text" });
+    task().title = "My task";
+    await saveLessonTask(C1, "L1", "", setup({ ...forKind("text"), instructions: "Changed." }));
+    expect(task()).toMatchObject({ title: "My task", instructions: "Changed." });
   });
 });

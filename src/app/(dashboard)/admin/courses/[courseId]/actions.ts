@@ -601,6 +601,13 @@ export async function setLessonStatus(
 
     if (error) return { error: "Could not update the lesson." };
 
+    // A live task on a lecture that just opened: tell its students now (the
+    // notice skips lectures that are not open, and sends once per task).
+    if (status === "unlocked") {
+      const { data: task } = await supabase.from("assignments").select("id, is_published").eq("lesson_id", lessonId).maybeSingle();
+      if (task?.is_published) await notifyTaskLive(task.id).catch(() => undefined);
+    }
+
     revalidatePath(`/admin/courses/${courseId}`);
     revalidatePath(`/courses/${courseId}`);
     return { error: null };

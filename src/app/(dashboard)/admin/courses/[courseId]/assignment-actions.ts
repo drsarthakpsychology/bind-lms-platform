@@ -2,168 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSuperAdmin } from "@/lib/auth/guards";
-import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { DEFAULT_ACCEPTED_FORMATS, SUBMISSION_TYPE_CSV } from "@/lib/media/registry";
+import { createAdminClient } from "@/lib/supabase/server";
 import { isMissingColumn, isMissingTable, readQuizKey, taskDb, taskSettingsFrom, TASK_SETTING_COLUMNS } from "@/lib/course/assignment";
 import { kindOf, submissionTypeFor, dueFrom } from "@/lib/course/task";
 import { cleanTaskSetup, loadTaskDefault, setupFromDefault, KIND_LOCKED, QUIZ_DB_STEP, type TaskSetup } from "@/lib/course/task-default";
 import { notifyTaskLive } from "@/lib/notify/tasks";
-
-export type AssignmentEditorState = { error: string | null; savedAt?: string };
-
-/**
- * Create an assignment for a lesson. Admin only.
- */
-export async function createAssignment(
-  courseId: string,
-  lessonId: string,
-  _prev: AssignmentEditorState,
-  formData: FormData,
-): Promise<AssignmentEditorState> {
-  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
-
-  const title = String(formData.get("title") ?? "").trim();
-  const instructions = String(formData.get("instructions") ?? "").trim();
-  const dueAtRaw = String(formData.get("dueAt") ?? "").trim();
-  const allowLate = formData.get("allowLate") === "on";
-  const isPublished = formData.get("isPublished") === "on";
-  const maxFiles = Number(formData.get("maxFiles") ?? 3);
-  const maxFileMb = Number(formData.get("maxFileMb") ?? 25);
-  const acceptedFormats = formData.getAll("acceptedFormat").map((v) => String(v));
-
-  if (!title) return { error: "Title is required." };
-
-  const dueAt = dueAtRaw ? new Date(dueAtRaw).toISOString() : null;
-
-  const admin = createAdminClient();
-  const { data, error } = await admin
-    .from("assignments")
-    .insert({
-      lesson_id: lessonId,
-      title,
-      instructions: instructions || null,
-      prompt_text: instructions || null, // keep the legacy prompt in sync
-      due_at: dueAt,
-      allow_late: allowLate,
-      is_published: isPublished,
-      max_files: maxFiles || 3,
-      max_file_mb: maxFileMb || 25,
-      accepted_formats: acceptedFormats.length ? acceptedFormats : DEFAULT_ACCEPTED_FORMATS,
-      submission_type: SUBMISSION_TYPE_CSV,
-    })
-    .select("id")
-    .single();
-
-  if (error || !data) return { error: "Couldn't create the assignment. Check the title and try again." };
-  if (isPublished) await notifyTaskLive(data.id).catch(() => undefined);
-
-  revalidatePath(`/admin/courses/${courseId}`);
-  revalidatePath(`/courses/${courseId}/lessons/${lessonId}`);
-  return { error: null };
-}
-
-/**
- * Save an assignment's editable fields (used by the in-place editor + autosave).
- * Admin only. Students' submissions are untouched, only metadata changes.
- */
-export async function saveAssignment(
-  courseId: string,
-  lessonId: string,
-  assignmentId: string,
-  _prev: AssignmentEditorState,
-  formData: FormData,
-): Promise<AssignmentEditorState> {
-  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
-
-  const title = String(formData.get("title") ?? "").trim();
-  const instructions = String(formData.get("instructions") ?? "").trim();
-  const dueAtRaw = String(formData.get("dueAt") ?? "").trim();
-  const allowLate = formData.get("allowLate") === "on";
-  const isPublished = formData.get("isPublished") === "on";
-  const maxFiles = Number(formData.get("maxFiles") ?? 3);
-  const maxFileMb = Number(formData.get("maxFileMb") ?? 25);
-  const acceptedFormats = formData.getAll("acceptedFormat").map((v) => String(v));
-
-  if (!title) return { error: "Title is required." };
-
-  const dueAt = dueAtRaw ? new Date(dueAtRaw).toISOString() : null;
-
-  const supabase = await createClient();
-  const wasLive = await isLive(assignmentId);
-  const { error } = await supabase
-    .from("assignments")
-    .update({
-      title,
-      instructions: instructions || null,
-      prompt_text: instructions || null,
-      due_at: dueAt,
-      allow_late: allowLate,
-      is_published: isPublished,
-      max_files: maxFiles || 3,
-      max_file_mb: maxFileMb || 25,
-      accepted_formats: acceptedFormats.length ? acceptedFormats : DEFAULT_ACCEPTED_FORMATS,
-    })
-    .eq("id", assignmentId);
-
-  if (error) return { error: "Couldn't save the assignment. Try again." };
-  if (isPublished && !wasLive) await notifyTaskLive(assignmentId).catch(() => undefined);
-
-  revalidatePath(`/admin/courses/${courseId}`);
-  revalidatePath(`/courses/${courseId}/lessons/${lessonId}`);
-  return { error: null, savedAt: new Date().toISOString() };
-}
-
-/**
- * Autosave helper: saves the assignment without any explicit "save" click.
- * Admin only. Used by the editor's debounced autosave.
- */
-export async function autosaveAssignment(
-  courseId: string,
-  lessonId: string,
-  assignmentId: string,
-  fields: {
-    title?: string;
-    instructions?: string;
-    dueAt?: string | null;
-    allowLate?: boolean;
-    isPublished?: boolean;
-    maxFiles?: number;
-    maxFileMb?: number;
-    acceptedFormats?: string[];
-  },
-): Promise<{ error: string | null }> {
-  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
-
-  const supabase = await createClient();
-  const patch: Record<string, unknown> = {};
-
-  if (fields.title !== undefined) patch.title = fields.title;
-  if (fields.instructions !== undefined) {
-    patch.instructions = fields.instructions || null;
-    patch.prompt_text = fields.instructions || null;
-  }
-  if (fields.dueAt !== undefined) patch.due_at = fields.dueAt || null;
-  if (fields.allowLate !== undefined) patch.allow_late = fields.allowLate;
-  if (fields.isPublished !== undefined) patch.is_published = fields.isPublished;
-  if (fields.maxFiles !== undefined) patch.max_files = fields.maxFiles;
-  if (fields.maxFileMb !== undefined) patch.max_file_mb = fields.maxFileMb;
-  if (fields.acceptedFormats !== undefined) {
-    patch.accepted_formats = fields.acceptedFormats.length
-      ? fields.acceptedFormats
-      : DEFAULT_ACCEPTED_FORMATS;
-  }
-
-  if (Object.keys(patch).length === 0) return { error: null };
-
-  const wasLive = fields.isPublished ? await isLive(assignmentId) : true;
-  const { error } = await supabase.from("assignments").update(patch).eq("id", assignmentId);
-  if (error) return { error: "Could not autosave the assignment." };
-  if (fields.isPublished && !wasLive) await notifyTaskLive(assignmentId).catch(() => undefined);
-
-  revalidatePath(`/admin/courses/${courseId}`);
-  revalidatePath(`/courses/${courseId}/lessons/${lessonId}`);
-  return { error: null };
-}
 
 /** Delete an assignment. */
 export async function deleteAssignment(
@@ -192,12 +35,6 @@ export async function deleteAssignment(
   } catch {
     return { error: "Could not delete the assignment." };
   }
-}
-
-async function isLive(assignmentId: string): Promise<boolean> {
-  const db = await taskDb();
-  const { data } = await db.from("assignments").select("is_published").eq("id", assignmentId).maybeSingle();
-  return Boolean((data as { is_published?: boolean } | null)?.is_published);
 }
 
 // ------------------------------------------------- "Task for students" ---
@@ -264,9 +101,15 @@ export async function saveLessonTask(courseId: string, lessonId: string, title: 
     }
 
     const goingLive = !existing || !existing.is_published;
+    // No title given (the lecture page editor): keep the task's own, else use the lecture's.
+    let taskTitle = title.trim();
+    if (!taskTitle && !existing) {
+      const { data: lesson } = await db.from("lessons").select("title").eq("id", lessonId).maybeSingle();
+      taskTitle = String((lesson as { title?: string } | null)?.title ?? "").trim();
+    }
     const dueAt = t.dueMoved ? t.dueAt : goingLive ? dueFrom(now, t.dueHours) : (existing?.due_at ?? null);
     const basic = {
-      title: title.trim() || "Task",
+      ...(taskTitle || !existing ? { title: taskTitle || "Task" } : {}),
       instructions: t.instructions,
       prompt_text: t.instructions,
       submission_type: submissionTypeFor(t.kind, t.parts),
