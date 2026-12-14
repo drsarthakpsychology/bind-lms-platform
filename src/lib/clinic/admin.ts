@@ -999,7 +999,7 @@ export async function getPlan(db: Db, cohort: string | null | undefined, state: 
     const gap = visitsNeeded(pending, s.cases_per_visit) - planned;
     if (gap > 0) short.push({ userId: p.userId, name: p.name, visits: gap });
   }
-  return { v: 1, cohortId, state: st, hasDraft, from: list[0] ?? null, to: list[list.length - 1] ?? null, days, short, noBatch };
+  return { v: 1, cohortId, state: st, hasDraft, from: list[0] ?? null, to: list[list.length - 1] ?? null, days, short, noBatch, ...(byTeams ? { byTeams: true } : {}) };
 }
 
 export async function moveAssignment(db: Db, body: ClinicMoveBody, actor: string, now: number): Promise<ClinicPlan> {

@@ -1794,6 +1794,8 @@ export type ClinicPlan = {
   short: { userId: string; name: string | null; visits: number }[];
   /** Students with no batch yet (left out of the plan). */
   noBatch: { userId: string; name: string | null }[];
+  /** Round 12: true when this cohort plans OPD by teams (the case-based plan is retired; open OPD teams). Absent on older servers. */
+  byTeams?: boolean;
 };
 /** POST /clinic/admin/opd/generate: make a draft from today on (keeps published days). */
 export type ClinicGenerateBody = { cohortId: string };

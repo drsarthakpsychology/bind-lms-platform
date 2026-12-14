@@ -4,6 +4,7 @@ import * as React from "react";
 import type * as W from "@/api/contract";
 import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
+import { AdminOpdScreen } from "@/clinic/admin/opd";
 import { AdminTeamsScreen } from "@/clinic/admin/teams";
 import { TeamPart } from "@/clinic/screens/team-part";
 import { clock12, dayKeyLabel, moveLine, readMyTeam, readQueue, readSchedule, readTeams, removeLine, syncLine, timesLine } from "@/clinic/teams";
@@ -232,5 +233,12 @@ describe("OPD teams: admin", () => {
       fireEvent.press(screen.getByTestId("dayreq-go"));
     });
     await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/opd/day-requests/r2", { decision: "reject", note: "Thursdays are full", change: true }));
+  });
+
+  it("the old OPD timetable shows one line and a button to OPD teams in team mode", async () => {
+    await render(<AdminOpdScreen />);
+    await wf(() => expect(screen.getByTestId("opd-by-teams")).toBeTruthy());
+    expect(screen.getByTestId("opd-open-teams")).toBeTruthy();
+    expect(screen.queryByTestId("opd-generate")).toBeNull();
   });
 });
