@@ -2,7 +2,6 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
 import { CirclePlay } from "lucide-react-native";
 import * as React from "react";
-import { View } from "react-native";
 
 import { useLecture } from "@/api/queries";
 import { Button, Label, QuietEmpty, Screen, Skeleton, SkeletonCard, SkeletonChips, SkeletonGroup, SkeletonTitle } from "@/ds";
