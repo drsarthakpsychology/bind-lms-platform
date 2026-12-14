@@ -1,37 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import {
-  CheckCircle2,
-  Loader2,
-  Pencil,
-  Save,
-  Trash2,
-  X,
-} from "lucide-react";
-import {
-  createAssignment,
-  saveAssignment,
-  autosaveAssignment,
-  deleteAssignment,
-} from "./assignment-actions";
+import { CheckCircle2, Loader2, Pencil, Trash2, X } from "lucide-react";
+import { deleteAssignment, loadLessonTask, saveLessonTask, type LessonTaskLoaded } from "./assignment-actions";
+import { TaskBlock } from "./task-block";
+import { TASK_KIND_LABELS } from "@/lib/course/task";
+import { formatDueIST, type TaskSetup } from "@/lib/course/task-default";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 
-// Accepted types come from the media registry, only types with a working
-// student path are offered. Adding a type without its path would show
-// students a dead end; the registry's test enforces that.
-import { SUBMISSION_TYPE_OPTIONS } from "@/lib/media/registry";
-const ACCEPTED_FORMAT_OPTIONS = SUBMISSION_TYPE_OPTIONS as unknown as ReadonlyArray<{
-  value: string;
-  label: string;
-}>;
-
+/** What the lecture page passes in (kept as before so the page needs no change). */
 export type EditableAssignment = {
   id: string;
   title: string;
@@ -45,12 +26,13 @@ export type EditableAssignment = {
   submissionCount: number;
 };
 
+type Loaded = Omit<LessonTaskLoaded, "setup" | "error"> & { setup: TaskSetup };
+
 /**
- * Inline admin assignment editor. Renders the read view by default with a
- * pencil in the top-right corner (always visible, not hover-revealed). Clicking
- * the pencil turns the card into the editor in place: same page, same scroll
- * position, with Save changes / Cancel. Autosaves the draft as you type with a
- * quiet "Saved" indicator; publishing is the Switch.
+ * The lecture page's task card for a Super Admin. It uses the same "Task for
+ * students" block as the course page (same kinds, defaults, due time, quiz
+ * and lock), read when it opens, so the quiz answers are never in the page.
+ * The page shows it only to Super Admins; the actions check again.
  */
 export function AssignmentEditor({
   courseId,
@@ -62,391 +44,194 @@ export function AssignmentEditor({
   assignment: EditableAssignment | null;
 }) {
   const router = useRouter();
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [savedAt, setSavedAt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [saving, startSave] = useTransition();
+  const [loading, startLoad] = useTransition();
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deletePending, setDeletePending] = useState(false);
+  const [deleting, startDelete] = useTransition();
 
-  // Draft state (kept so autosave can push without a submit).
-  const [title, setTitle] = useState(assignment?.title ?? "");
-  const [instructions, setInstructions] = useState(assignment?.instructions ?? "");
-  const [dueAt, setDueAt] = useState(assignment?.due_at?.slice(0, 16) ?? "");
-  const [allowLate, setAllowLate] = useState(assignment?.allow_late ?? true);
-  const [isPublished, setIsPublished] = useState(assignment?.is_published ?? false);
-  const [maxFiles, setMaxFiles] = useState(assignment?.max_files ?? 3);
-  const [maxFileMb, setMaxFileMb] = useState(assignment?.max_file_mb ?? 25);
-  const [accepted, setAccepted] = useState<string[]>(assignment?.accepted_formats ?? ["pdf", "docx", "image"]);
+  function read() {
+    setLoadError(null);
+    startLoad(async () => {
+      try {
+        const r = await loadLessonTask(lessonId);
+        if (r.error || !r.setup) setLoadError(r.error ?? "Could not open the task. Try again.");
+        else setLoaded({ ...r, setup: r.setup });
+      } catch {
+        setLoadError("Could not open the task. Check your internet and try again.");
+      }
+    });
+  }
 
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const didMount = useRef(false);
-
-  // Debounced autosave while editing.
+  // Read once when the card appears (this chunk only loads for Super Admins).
   useEffect(() => {
-    if (!editing || !assignment || !didMount.current) {
-      didMount.current = true;
-      return;
-    }
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(async () => {
-      const result = await autosaveAssignment(courseId, lessonId, assignment.id, {
-        title,
-        instructions,
-        dueAt: dueAt ? new Date(dueAt).toISOString() : null,
-        allowLate,
-        isPublished,
-        maxFiles,
-        maxFileMb,
-        acceptedFormats: accepted,
+    let gone = false;
+    loadLessonTask(lessonId)
+      .then((r) => {
+        if (gone) return;
+        if (r.error || !r.setup) setLoadError(r.error ?? "Could not open the task. Try again.");
+        else setLoaded({ ...r, setup: r.setup });
+      })
+      .catch(() => {
+        if (!gone) setLoadError("Could not open the task. Check your internet and try again.");
       });
-      if (result.error) setError(result.error);
-      else setSavedAt(new Date().toISOString());
-    }, 800);
     return () => {
-      if (saveTimer.current) clearTimeout(saveTimer.current);
+      gone = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [title, instructions, dueAt, allowLate, isPublished, maxFiles, maxFileMb, accepted, editing]);
+  }, [lessonId]);
 
-  function toggleAccepted(value: string) {
-    setAccepted((prev) =>
-      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
+  function save() {
+    if (!loaded || saving) return;
+    setError(null);
+    setNotice(null);
+    setSaved(false);
+    startSave(async () => {
+      try {
+        const r = await saveLessonTask(courseId, lessonId, "", loaded.setup);
+        if (r.error) return setError(r.error);
+        setSaved(true);
+        setNotice(r.notice ?? null);
+        setEditing(false);
+        read();
+        router.refresh();
+      } catch {
+        setError("Could not save the task. Check your internet and try again.");
+      }
+    });
+  }
+
+  if (loadError && !loaded) {
+    return (
+      <div role="alert" className="flex flex-wrap items-center gap-2 rounded-md border-2 border-border bg-card p-4 text-small">
+        <span className="text-status-alert-fg">{loadError}</span>
+        <Button type="button" variant="outline" size="sm" onClick={read} disabled={loading}>
+          Try again
+        </Button>
+      </div>
     );
   }
-
-  async function handleSave() {
-    setSaving(true);
-    setError(null);
-    const fd = new FormData();
-    fd.set("title", title);
-    fd.set("instructions", instructions);
-    fd.set("dueAt", dueAt);
-    fd.set("allowLate", allowLate ? "on" : "");
-    fd.set("isPublished", isPublished ? "on" : "");
-    fd.set("maxFiles", String(maxFiles));
-    fd.set("maxFileMb", String(maxFileMb));
-    for (const f of accepted) fd.append("acceptedFormat", f);
-    const result = assignment
-      ? await saveAssignment(courseId, lessonId, assignment.id, { error: null }, fd)
-      : null;
-    setSaving(false);
-    if (result?.error) {
-      setError(result.error);
-      return;
-    }
-    setSavedAt(new Date().toISOString());
-    setEditing(false);
-    router.refresh();
-  }
-
-  // If there's no assignment yet, show the create form.
-  if (!assignment) {
+  if (!loaded) {
     return (
-      <div className="space-y-3">
-        <form
-          action={async (fd) => {
-            const result = await createAssignment(courseId, lessonId, { error: null }, fd);
-            if (result.error) setError(result.error);
-            else router.refresh();
-          }}
-          className="space-y-4 rounded-md border-2 border-border bg-card p-4"
-        >
-          <label className="block space-y-1.5">
-            <span className="text-small font-medium">Title</span>
-            <Input
-              name="title"
-              required
-              placeholder="Essay: apply the framework"
-            />
-          </label>
-          <label className="block space-y-1.5">
-            <span className="text-small font-medium">Instructions</span>
-            <Textarea
-              name="instructions"
-              rows={4}
-              placeholder="Write the brief students will read…"
-            />
-          </label>
-          <label className="flex h-6 items-center gap-2.5 text-small font-medium">
-            <Switch checked={isPublished} onCheckedChange={setIsPublished} aria-label="Published" />
-            <input type="hidden" name="isPublished" value={isPublished ? "on" : ""} />
-            Published
-          </label>
-          <input type="hidden" name="dueAt" value={dueAt} />
-          <input type="hidden" name="allowLate" value={allowLate ? "on" : ""} />
-          <input type="hidden" name="maxFiles" value={maxFiles} />
-          <input type="hidden" name="maxFileMb" value={maxFileMb} />
-          <input type="hidden" name="acceptedFormat" value={accepted.join(",")} />
-          {error && <p role="alert" className="text-caption text-status-alert-fg">{error}</p>}
-          <Button type="submit" size="lg" disabled={saving}>
-            {saving && <Loader2 className="size-4 animate-spin" aria-hidden />}
-            Add assignment
-          </Button>
-        </form>
+      <div aria-busy="true" aria-label="Opening the task" className="space-y-2 rounded-md border-2 border-border bg-card p-4">
+        <div className="h-4 w-40 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+        <div className="h-12 animate-pulse rounded-md bg-muted motion-reduce:animate-none" />
       </div>
     );
   }
 
-  // Read view + edit view share the card shell.
-  const submissionsLine =
-    assignment.submissionCount > 0
-      ? `${assignment.submissionCount} student${assignment.submissionCount === 1 ? "" : "s"} have submitted. They'll see your changes immediately.`
-      : null;
+  const s = loaded.setup;
+  const hasTask = Boolean(loaded.exists);
+  const count = assignment?.submissionCount ?? 0;
 
   return (
-    <div className="space-y-2 rounded-md border-2 border-border bg-card p-4">
+    <div className="space-y-3 rounded-md border-2 border-border bg-card p-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          {editing ? (
-            <Input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              aria-label="Assignment title"
-              className="font-semibold md:text-base"
-            />
-          ) : (
-            <h3 className="text-h3 leading-snug">{assignment.title}</h3>
-          )}
-          {!editing && assignment.due_at && (
-            <p className="mt-1 text-caption text-muted-foreground">
-              Due {new Date(assignment.due_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
-              {assignment.due_at.includes("T") && !assignment.due_at.endsWith("T00:00:00") ? `, ${new Date(assignment.due_at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}` : ""}
+        <div className="min-w-0 space-y-1">
+          <h3 className="text-h3 leading-snug [overflow-wrap:anywhere]">{hasTask ? (assignment?.title ?? "Task") : "No task for this lecture"}</h3>
+          {hasTask ? (
+            <p className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
+              <Badge variant={loaded.live ? "published" : "draft"}>{`${loaded.live ? "Task live" : "Task hidden"}: ${TASK_KIND_LABELS[s.kind]}`}</Badge>
+              {loaded.live && s.dueAt ? <span>Due {formatDueIST(s.dueAt)} India time</span> : null}
+              {count > 0 ? <span>{count === 1 ? "One student has sent work." : `${count} students have sent work.`}</span> : null}
             </p>
-          )}
+          ) : null}
         </div>
-
-        {/* Pencil icon: always visible, top-right. */}
-        <div className="flex shrink-0 items-center gap-1">
-          {!editing && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => {
-                setEditing(true);
-                setError(null);
-              }}
-              aria-label="Edit assignment"
-            >
-              <Pencil className="size-4" aria-hidden />
+        {!editing ? (
+          <div className="flex shrink-0 items-center gap-1">
+            <Button type="button" variant="outline" size="sm" onClick={() => { setEditing(true); setSaved(false); setError(null); }}>
+              <Pencil className="size-3.5" aria-hidden />
+              {hasTask ? "Edit task" : "Set up a task"}
             </Button>
-          )}
-          {!editing && (
-            <>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Delete assignment"
-                onClick={() => setDeleteOpen(true)}
-              >
+            {hasTask && assignment ? (
+              <Button type="button" variant="ghost" size="icon-sm" aria-label="Delete task" onClick={() => setDeleteOpen(true)}>
                 <Trash2 className="size-4" aria-hidden />
               </Button>
-              <MobileBottomSheet
-                open={deleteOpen}
-                onOpenChange={setDeleteOpen}
-                title="Delete this assignment?"
-                description="This deletes the assignment and all its submissions. This can't be undone."
-                footer={
-                  <div className="flex flex-col gap-2">
-                    {error && (
-                      <p role="alert" className="text-caption font-medium text-status-alert-fg">
-                        {error}
-                      </p>
-                    )}
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      onClick={async () => {
-                        setDeletePending(true);
-                        setError(null);
-                        try {
-                          const result = await deleteAssignment(courseId, lessonId, assignment.id);
-                          if (result.error) {
-                            // Keep the sheet open so the error is visible.
-                            setError(result.error);
-                            setDeletePending(false);
-                            return;
-                          }
-                          setDeleteOpen(false);
-                          router.refresh();
-                        } catch (err) {
-                          setError(
-                            err instanceof Error ? err.message : "Could not delete the assignment.",
-                          );
-                          setDeletePending(false);
-                        }
-                      }}
-                      disabled={deletePending}
-                      className="w-full"
-                    >
-                      {deletePending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-                      Delete assignment
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setDeleteOpen(false)}
-                      className="w-full"
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                }
-              />
-            </>
-          )}
-        </div>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
-      {/* Quiet line when students have submitted. */}
-      {!editing && submissionsLine && (
-        <p className="text-caption text-muted-foreground">{submissionsLine}</p>
-      )}
+      {!editing && hasTask && s.instructions ? (
+        <div className="whitespace-pre-wrap rounded-md border-2 border-border bg-muted/50 p-3 text-small leading-relaxed">{s.instructions}</div>
+      ) : null}
 
-      {!editing && assignment.instructions && (
-        <div className="whitespace-pre-wrap rounded-md border-2 border-border bg-muted/50 p-4 text-small leading-relaxed text-foreground">
-          {assignment.instructions}
-        </div>
-      )}
-
-      {!editing && (
-        <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
-            {assignment.is_published ? "Published" : "Draft"}
-          </span>
-          <span aria-hidden>·</span>
-          <span>{assignment.accepted_formats.map((f) => f.toUpperCase()).join(", ")}</span>
-        </div>
-      )}
-
-      {editing && (
-        <div className="space-y-4 border-t-2 border-border pt-3">
-          {/* In-place editor fields */}
-          <label className="block space-y-1.5">
-            <span className="text-small font-medium">Instructions</span>
-            <Textarea
-              value={instructions}
-              onChange={(e) => setInstructions(e.target.value)}
-              rows={4}
-            />
-          </label>
-
-          <details className="rounded-md border-2 border-border bg-muted/40">
-            <summary className="cursor-pointer select-none px-3 py-2 text-small font-semibold text-foreground">
-              Submission settings
-              <span className="ml-2 font-normal text-muted-foreground">
-                due date, late policy, file limits, formats
-              </span>
-            </summary>
-            <div className="space-y-4 border-t-2 border-border p-3">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label className="block space-y-1.5">
-                  <span className="text-small font-medium">Due date &amp; time</span>
-                  <Input
-                    type="datetime-local"
-                    value={dueAt}
-                    onChange={(e) => setDueAt(e.target.value)}
-                  />
-                </label>
-                <label className="flex h-9 items-center gap-2.5 text-small font-medium">
-                  <Switch checked={allowLate} onCheckedChange={setAllowLate} aria-label="Allow late submissions" />
-                  Allow late submissions
-                </label>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <label className="block space-y-1.5">
-                  <span className="text-small font-medium">Max files</span>
-                  <Input
-                    type="number"
-                    min={1}
-                    value={maxFiles}
-                    onChange={(e) => setMaxFiles(Number(e.target.value))}
-                  />
-                </label>
-                <label className="block space-y-1.5">
-                  <span className="text-small font-medium">Max MB / file</span>
-                  <Input
-                    type="number"
-                    min={1}
-                    value={maxFileMb}
-                    onChange={(e) => setMaxFileMb(Number(e.target.value))}
-                  />
-                </label>
-              </div>
-
-              <fieldset>
-                <legend className="text-small font-medium">Accepted file types</legend>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {ACCEPTED_FORMAT_OPTIONS.map((opt) => (
-                    <label
-                      key={opt.value}
-                      className={
-                        "inline-flex cursor-pointer items-center gap-1.5 rounded-md border-2 px-2.5 py-1 text-xs font-medium transition-colors " +
-                        (accepted.includes(opt.value)
-                          ? "border-foreground bg-primary text-primary-foreground"
-                          : "border-border bg-background text-muted-foreground hover:bg-accent")
-                      }
-                    >
-                      <input
-                        type="checkbox"
-                        checked={accepted.includes(opt.value)}
-                        onChange={() => toggleAccepted(opt.value)}
-                        className="sr-only"
-                      />
-                      {opt.label}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            </div>
-          </details>
-
-          <label className="flex h-6 items-center gap-2.5 text-small font-medium">
-            <Switch checked={isPublished} onCheckedChange={setIsPublished} aria-label="Published" />
-            Published
-          </label>
-
-          {error && <p role="alert" className="text-caption text-status-alert-fg">{error}</p>}
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
-              {savedAt ? (
-                <>
-                  <CheckCircle2 className="size-3.5" aria-hidden />
-                  Saved
-                </>
-              ) : (
-                <span>Autosaves as you type</span>
-              )}
-            </span>
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="default"
-                onClick={() => {
-                  setEditing(false);
-                  setError(null);
-                }}
-              >
-                <X className="size-3.5" aria-hidden />
-                Cancel
-              </Button>
-              <Button type="button" size="default" onClick={handleSave} disabled={saving}>
-                {saving ? (
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden />
-                ) : (
-                  <Save className="size-3.5" aria-hidden />
-                )}
-                Save changes
-              </Button>
-            </div>
+      {editing ? (
+        <div className="space-y-3">
+          <TaskBlock
+            idBase={`page-task-${lessonId}`}
+            value={s}
+            onChange={(setup) => setLoaded((l) => (l ? { ...l, setup } : l))}
+            live={Boolean(loaded.live)}
+            exists={hasTask}
+            lockedKind={loaded.hasHandIns ? s.kind : null}
+            needsDbStep={Boolean(loaded.needsDbStep)}
+          />
+          {error ? <p role="alert" className="text-small text-status-alert-fg">{error}</p> : null}
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" size="sm" onClick={save} disabled={saving}>
+              {saving ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
+              {saving ? "Saving…" : "Save task"}
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={() => { setEditing(false); setError(null); read(); }} disabled={saving}>
+              <X className="size-3.5" aria-hidden />
+              Cancel
+            </Button>
           </div>
         </div>
-      )}
+      ) : null}
+
+      {saved ? (
+        <p role="status" className="flex items-center gap-1.5 text-caption text-status-success-fg">
+          <CheckCircle2 className="size-3.5" aria-hidden />
+          Saved.
+        </p>
+      ) : null}
+      {notice ? <p role="status" className="rounded-md bg-status-pending-bg px-3 py-2 text-caption font-semibold text-status-pending-fg">{notice}</p> : null}
+
+      {assignment ? (
+        <MobileBottomSheet
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          title="Delete this task?"
+          description="This deletes the task and all work students sent for it. This can't be undone. To keep the work, choose No task instead."
+          footer={
+            <div className="flex flex-col gap-2">
+              {error && deleteOpen ? <p role="alert" className="text-caption font-medium text-status-alert-fg">{error}</p> : null}
+              <Button
+                type="button"
+                variant="destructive"
+                className="w-full"
+                disabled={deleting}
+                onClick={() =>
+                  startDelete(async () => {
+                    setError(null);
+                    try {
+                      const r = await deleteAssignment(courseId, lessonId, assignment.id);
+                      if (r.error) return setError(r.error);
+                      setDeleteOpen(false);
+                      read();
+                      router.refresh();
+                    } catch {
+                      setError("Could not delete the task.");
+                    }
+                  })
+                }
+              >
+                {deleting ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+                Delete task
+              </Button>
+              <Button type="button" variant="outline" className="w-full" onClick={() => setDeleteOpen(false)}>
+                Cancel
+              </Button>
+            </div>
+          }
+        />
+      ) : null}
     </div>
   );
 }

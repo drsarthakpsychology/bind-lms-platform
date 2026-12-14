@@ -4,6 +4,7 @@ import { loadMyCohorts, loadStudentAccess } from "@/lib/cohorts/access";
 import { filterLessons, myCohortsFor } from "@/lib/cohorts/rules";
 import { deriveWeekStatus } from "@/lib/course/status";
 import { taskDb, taskSummariesAfterGate } from "@/lib/course/assignment";
+import { rowStatus } from "@/lib/course/task";
 
 import { type OverviewModel, type OverviewWeek } from "@/components/course/course-overview-view";
 import { CourseLibrary } from "@/components/course/course-library";
@@ -112,7 +113,7 @@ export async function loadCourseOverview(
     taskSummariesAfterGate(profile.id, openLessonIds),
   ]);
   const assignments = [...taskByLesson.values()]
-    .map((t) => ({ id: t.id, lesson_id: t.lessonId, title: t.title, due_at: t.dueAt, is_published: true, lessons: null as { week?: number } | null }))
+    .map((t) => ({ id: t.id, lesson_id: t.lessonId, title: t.title, due_at: t.dueAt, is_published: true, lessons: null as { week?: number } | null, task: t }))
     .sort((a, b) => (a.due_at ?? "\uffff").localeCompare(b.due_at ?? "\uffff"));
 
   // `playable` is the unlocked set students can actually complete: `live`
@@ -143,6 +144,8 @@ export async function loadCourseOverview(
   const resumeTarget = playable.find((l) => !completedIds.has(l.id)) ?? playable[0];
 
   const lessonsById = new Map((lessons ?? []).map((l) => [l.id, l]));
+  // The old read of the student's own rows, kept only as a fallback for a
+  // task the engine has no state for (it always has one today).
   const submissionByAssignment = new Map((submissions ?? []).map((s) => [s.assignment_id, s]));
   // Students only ever see PUBLISHED assignments: a draft (unpublished) row is
   // the "Draft chip with no explanation" the audit called out, so it's dropped
@@ -159,9 +162,13 @@ export async function loadCourseOverview(
       lessonId: a.lesson_id,
       lessonStatus: lessonStatus(lesson),
       week: lessonData?.week ?? lesson?.week ?? 1,
-      status: sub?.status === "returned" ? ("graded" as const) : sub ? ("submitted" as const) : ("not_started" as const),
-      submittedAt: sub?.submitted_at ?? null,
-      score: sub?.score ?? null,
+      // The engine's state (read with the server key): "Do it again" is a
+      // to-do, never "submitted".
+      status: a.task ? rowStatus(a.task.state) : sub?.status === "returned" ? ("graded" as const) : sub ? ("submitted" as const) : ("not_started" as const),
+      state: a.task?.state,
+      isLate: a.task?.isLate ?? false,
+      submittedAt: a.task?.submittedAt ?? sub?.submitted_at ?? null,
+      score: a.task?.score ?? sub?.score ?? null,
     };
   });
 
@@ -282,6 +289,8 @@ export async function loadCourseOverview(
         title: a.title ?? "Assignment",
         lessonTitle: a.lessonTitle,
         status: a.status,
+        ...(a.state ? { state: a.state, isLate: a.isLate } : {}),
+        dueAt: a.due_at,
         isNext: nextAction?.type === "assignment" && nextAction.id === a.id,
         href: isFutureWeek ? null : `/courses/${courseId}/lessons/${a.lessonId}?tab=assignment`,
       })),

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { activeNavHref } from "./sections";
 import { LEARN_GROUPS, ME_GROUPS, PRACTISE_GROUPS, v2SidebarItems, v2Tabs, visibleGroups } from "./v2-config";
+import { studentItems } from "./nav-config";
 
 const full = { scope: "full" as const, showStudy: true, blocked: [], flags: { journal: "unlocked" } };
 
@@ -38,9 +39,16 @@ describe("v2 phone tabs", () => {
 describe("v2 hubs", () => {
   it("drop Study-only rows before Study opens", () => {
     const learn = visibleGroups(LEARN_GROUPS, { ...full, showStudy: false });
-    expect(learn.flatMap((g) => g.rows.map((r) => r.href))).toEqual(["/courses"]);
+    expect(learn.flatMap((g) => g.rows.map((r) => r.href))).toEqual(["/courses", "/assignments"]);
     const practise = visibleGroups(PRACTISE_GROUPS, { ...full, showStudy: false });
     expect(practise.flatMap((g) => g.rows.map((r) => r.href))).toEqual(["/practice"]);
+  });
+  it("My tasks sits with Lectures for every student, lectures-only accounts too", () => {
+    const lo = { scope: "lectures_only" as const, showStudy: false, blocked: [], flags: {} };
+    expect(visibleGroups(LEARN_GROUPS, lo).flatMap((g) => g.rows.map((r) => r.href))).toEqual(["/courses", "/assignments"]);
+    expect(v2SidebarItems(lo).map((i) => i.href).slice(0, 3)).toEqual(["/dashboard", "/courses", "/assignments"]);
+    expect(studentItems({ scope: "lectures_only" }).map((i) => i.href)).toContain("/assignments");
+    expect(v2Tabs(lo).find((t) => t.href === "/courses")?.match).toContain("/assignments");
   });
   it("respect switches and per-student blocks", () => {
     const me = visibleGroups(ME_GROUPS, { ...full, flags: {}, blocked: ["doubts"] }).flatMap((g) => g.rows.map((r) => r.href));
