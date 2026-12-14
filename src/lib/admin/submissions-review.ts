@@ -90,8 +90,10 @@ export function flagsFor(
     out.push({ kind: "handle_differs", text: "Different LinkedIn name from their earlier posts" });
   }
   if (ctx.kind === "linkedin" && ctx.hasLink && !me.handle) out.push({ kind: "name_not_in_link", text: "Name not in link" });
-  return out;
+  return out.sort((a, b) => FLAG_ORDER.indexOf(a.kind) - FLAG_ORDER.indexOf(b.kind));
 }
+
+const FLAG_ORDER: ReviewFlagKind[] = ["off_roster", "same_link_other_lecture", "same_post_other_student", "handle_differs", "name_not_in_link"];
 
 export type ReviewFile = { id: string; name: string; format: string | null; storagePath: string };
 
