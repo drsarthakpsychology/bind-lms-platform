@@ -11,7 +11,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 import Svg from "react-native-svg";
 
 import { Flame, T } from "@/ds";
-import { curves, DrawInk, dur, shakeMove, shakeX, springs, usePressScale } from "@/motion";
+import { curves, DrawInk, dur, Press, shakeMove, shakeX, springs, usePressScale } from "@/motion";
 import { fonts, layout, space, type as scale, useTheme } from "@/theme";
 
 /** Moves a view side to side once when `n` changes (a wrong answer). */
@@ -102,9 +102,9 @@ export function AuthField({ label, error, hint, secret, area, icon: Icon, inputR
             style={[scale.body, { flex: 1, color: c.ink, minHeight: area ? 124 : layout.target, paddingVertical: area ? space[3] : 0 }, { outlineStyle: "none" } as object]}
           />
           {secret ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={show ? "Hide password" : "Show password"} onPress={() => setShow((s) => !s)} hitSlop={6} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
+            <Press scale={0.92} accessibilityRole="button" accessibilityLabel={show ? "Hide password" : "Show password"} onPress={() => setShow((s) => !s)} hitSlop={6} innerStyle={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
               {show ? <EyeOff size={20} color={c.muted} /> : <Eye size={20} color={c.muted} />}
-            </Pressable>
+            </Press>
           ) : null}
         </View>
         {/* The rings sit over the box and never take a touch. */}

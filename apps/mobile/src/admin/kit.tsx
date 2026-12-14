@@ -18,7 +18,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { Button, Field, Sheet, TabRow, T } from "@/ds";
 import { PlainLoaded as DsLoaded } from "./ui";
-import { presets, springs, Swap, usePressScale } from "@/motion";
+import { Press, presets, springs, Swap, usePressScale } from "@/motion";
 import { haptic } from "@/lib/haptics";
 import { layout, space, type as scale, useTheme, type Palette } from "@/theme";
 import type { Tone } from "./format";
@@ -137,11 +137,11 @@ export function Block({ title, count, action, children, style, testID }: { title
         ) : null}
         <View style={{ flex: 1 }} />
         {action ? (
-          <Pressable testID={action.testID} accessibilityRole="link" onPress={action.onPress} style={{ minHeight: 44, minWidth: 44, justifyContent: "center" }}>
+          <Press scale={0.97} testID={action.testID} accessibilityRole="link" onPress={action.onPress} innerStyle={{ minHeight: 44, minWidth: 44, justifyContent: "center" }}>
             <T v="small" tone="link">
               {action.label}
             </T>
-          </Pressable>
+          </Press>
         ) : null}
       </View>
       {children}
@@ -183,9 +183,9 @@ export function SearchBox({ value, onChange, placeholder, label, testID }: { val
         testID={testID}
       />
       {value ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onChange("")} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
+        <Press scale={0.92} accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onChange("")} innerStyle={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
           <X size={18} color={c.muted} />
-        </Pressable>
+        </Press>
       ) : null}
     </View>
   );

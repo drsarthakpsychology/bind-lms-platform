@@ -539,14 +539,14 @@ function Buckets({ step, reveal, disabled, onAnswer }: { step: Extract<ToolStep,
         const ok = reveal ? put[i] === right : null;
         return (
           <View key={i} style={{ gap: space[2], borderTopWidth: 1, borderColor: c.hairline, paddingTop: space[3] }}>
-            <Pressable accessibilityRole="button" accessibilityLabel={`${t}. ${reveal ? (ok ? `${step.buckets[right!]}, right` : `It is ${step.buckets[right!]}`) : put[i] !== null ? step.buckets[put[i]!] : "Not sorted"}`} accessibilityState={{ expanded: open }} onPress={() => setAt(i)} disabled={!!reveal} testID={`tool-item-${i}`} style={{ minHeight: layout.target, justifyContent: "center" }}>
+            <Press scale={0.97} accessibilityRole="button" accessibilityLabel={`${t}. ${reveal ? (ok ? `${step.buckets[right!]}, right` : `It is ${step.buckets[right!]}`) : put[i] !== null ? step.buckets[put[i]!] : "Not sorted"}`} accessibilityState={{ expanded: open }} onPress={() => setAt(i)} disabled={!!reveal} testID={`tool-item-${i}`} innerStyle={{ minHeight: layout.target, justifyContent: "center" }}>
               <T v="bodyStrong" tone={ok === false ? "danger" : "ink"}>
                 {t}
               </T>
               <T v="small" tone={put[i] !== null ? "link" : "muted"}>
                 {reveal ? (ok ? step.buckets[right!] : `${put[i] !== null ? step.buckets[put[i]!] : "Not sorted"}: it is ${step.buckets[right!]}`) : put[i] !== null ? step.buckets[put[i]!] : "Tap to sort"}
               </T>
-            </Pressable>
+            </Press>
             {open ? (
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
                 {step.buckets.map((b, k) => (

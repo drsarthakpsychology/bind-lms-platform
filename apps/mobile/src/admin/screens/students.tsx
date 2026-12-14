@@ -10,7 +10,7 @@ import { Button, Chips, RowsSkeleton, screenList, Sheet, SwitchRow, T } from "@/
 import { BarAction, EmptyState, Locked, Screen } from "../ui";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
-import { usePressScale } from "@/motion";
+import { Press, usePressScale } from "@/motion";
 import { layout, space, useTheme, fonts } from "@/theme";
 import { adminCalls, useStudents } from "../api";
 import type { AdminStudentRow, AttentionFlag } from "../contract";
@@ -259,10 +259,10 @@ export function AdminStudentsScreen() {
         {() => (
           <View style={{ gap: space[2] }}>
             {flag ? (
-              <Pressable testID="flag-chip" accessibilityRole="button" accessibilityLabel={`Showing ${FLAG_LABEL[flag]}. Remove`} onPress={() => setFlag(undefined)} style={{ alignSelf: "flex-start", minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[1], borderRadius: 22, paddingHorizontal: space[3], backgroundColor: c.tint }}>
+              <Press scale={0.97} testID="flag-chip" accessibilityRole="button" accessibilityLabel={`Showing ${FLAG_LABEL[flag]}. Remove`} onPress={() => setFlag(undefined)} style={{ alignSelf: "flex-start" }} innerStyle={{ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[1], borderRadius: 22, paddingHorizontal: space[3], backgroundColor: c.tint }}>
                 <T v="small">{FLAG_LABEL[flag]}</T>
                 <X size={16} color={c.muted} />
-              </Pressable>
+              </Press>
             ) : null}
             <View style={{ flexDirection: "row", alignItems: "center", marginLeft: selecting ? -space[2] : 0, gap: space[1], minHeight: layout.target }}>
               {selecting ? <Check on={allPicked} onPress={() => setPicked(allPicked ? new Set() : new Set(shown.map((r) => r.id)))} label="Select everyone shown" testID="students-all" /> : null}

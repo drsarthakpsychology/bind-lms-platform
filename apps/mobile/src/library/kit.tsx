@@ -1,7 +1,7 @@
 import { Stack } from "expo-router";
 import { ChevronRight, Pin, Search, X } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, RefreshControl, ScrollView, TextInput, useWindowDimensions, View, type ScrollViewInstance, type StyleProp, type ViewStyle } from "react-native";
+import { RefreshControl, ScrollView, TextInput, useWindowDimensions, View, type ScrollViewInstance, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -160,9 +160,9 @@ export function SearchField({ value, onChange, placeholder, label, testID }: { v
       <Search size={18} color={c.muted} />
       <TextInput testID={testID} value={value} onChangeText={onChange} placeholder={placeholder} placeholderTextColor={c.muted} accessibilityLabel={label} autoCorrect={false} autoCapitalize="none" returnKeyType="search" maxFontSizeMultiplier={1.4} style={[scale.body, { flex: 1, color: c.ink, minHeight: layout.target }, { outlineStyle: "none" } as object]} />
       {value ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Clear the search" onPress={() => onChange("")} testID={`${testID}-clear`} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
+        <Press scale={0.92} accessibilityRole="button" accessibilityLabel="Clear the search" onPress={() => onChange("")} testID={`${testID}-clear`} innerStyle={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
           <X size={18} color={c.muted} />
-        </Pressable>
+        </Press>
       ) : null}
     </View>
   );

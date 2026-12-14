@@ -3,7 +3,7 @@ import { requireOptionalNativeModule } from "expo";
 import { File } from "expo-file-system";
 import { Check, Circle, FileText, Mic, Pause, Play, Square, Upload, X } from "lucide-react-native";
 import * as React from "react";
-import { Linking, Pressable, View } from "react-native";
+import { Linking, View } from "react-native";
 
 import type { Assignment, Submission } from "@/api/contract";
 import { submissionView } from "@/api/adapt-core";
@@ -177,9 +177,9 @@ export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submissio
                     </T>
                   ) : null}
                 </View>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${f.name}`} disabled={progress !== null} onPress={() => setFiles((fs) => fs.filter((_, j) => j !== i))} hitSlop={8} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
+                <Press scale={0.92} accessibilityRole="button" accessibilityLabel={`Remove ${f.name}`} disabled={progress !== null} onPress={() => setFiles((fs) => fs.filter((_, j) => j !== i))} hitSlop={8} innerStyle={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
                   <X size={20} color={c.muted} />
-                </Pressable>
+                </Press>
               </View>
             </Stone>
           ))}

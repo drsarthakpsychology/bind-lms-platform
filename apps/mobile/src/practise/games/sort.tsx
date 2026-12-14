@@ -4,7 +4,7 @@ import { Pressable, ScrollView, View } from "react-native";
 
 import { Button, Row, RowList, Section, Sheet, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Swap } from "@/motion";
+import { Press, Swap } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { play, useLoad, useMove } from "../api";
 import { Draggable, useZones } from "../drag";
@@ -190,11 +190,11 @@ function Board({ view, again }: { view: SortView; again: () => void }) {
                 </T>
               ) : null}
               {view.thresholds ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={picks[gi] ? `Rule for ${g}: ${picks[gi]}. Change it` : `Pick the rule for ${g}`} onPress={() => setRulePick(gi)} hitSlop={{ top: 10, bottom: 12, left: 12, right: 12 }} testID={`sort-rule-${gi}`} style={{ minHeight: 28, justifyContent: "center" }}>
+                <Press scale={0.97} accessibilityRole="button" accessibilityLabel={picks[gi] ? `Rule for ${g}: ${picks[gi]}. Change it` : `Pick the rule for ${g}`} onPress={() => setRulePick(gi)} hitSlop={{ top: 10, bottom: 12, left: 12, right: 12 }} testID={`sort-rule-${gi}`} innerStyle={{ minHeight: 28, justifyContent: "center" }}>
                   <T v="caption" tone={picks[gi] ? "ink" : "link"} style={{ textDecorationLine: picks[gi] ? "none" : "underline" }}>
                     {picks[gi] ? `Rule: ${picks[gi]}` : "Pick the rule"}
                   </T>
-                </Pressable>
+                </Press>
               ) : null}
             </Pressable>
             </Feel>
