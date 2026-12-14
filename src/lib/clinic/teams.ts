@@ -100,14 +100,18 @@ export function soft<T>(r: Res<T>, fallback: T): T | null {
 export const ROUND_MODE = "This cohort's OPD schedule is made from preferences. Open OPD schedule to change it.";
 
 /**
- * True when the cohort's newest round that is not cancelled is published: the
- * schedule is made from preferences and the old rotation must not touch it.
- * False before the OPD rounds step. (Here, not in ./rounds.ts, so the old
- * team code needs no import from the rounds code.)
+ * True when the cohort has any OPD preference round that is not cancelled
+ * (collecting, closed, draft, publishing or published): from the first round
+ * on, the schedule is made from preferences and the old rotation must never
+ * rewrite it, also while the next period's answers are collected. Old screens
+ * still read teams and days as before; only old writes that would re-run the
+ * rotation are refused. Cancelling the only round switches it back. False
+ * before the OPD rounds step. (Here, not in ./rounds.ts, so the old team code
+ * needs no import from the rounds code.)
  */
 export async function roundModeOf(db: Db, cohortId: string): Promise<boolean> {
-  const rows = soft(await db.from("clinic_opd_rounds").select("id, status, created_at").eq("cohort_id", cohortId).order("created_at", { ascending: false }), [] as { id: string; status: string; created_at: string }[]);
-  return rows?.find((r) => r.status !== "cancelled")?.status === "published";
+  const rows = soft(await db.from("clinic_opd_rounds").select("id, status").eq("cohort_id", cohortId), [] as { id: string; status: string }[]);
+  return Boolean(rows?.some((r) => r.status !== "cancelled"));
 }
 
 export async function refuseInRoundMode(db: Db, cohortId: string): Promise<void> {
