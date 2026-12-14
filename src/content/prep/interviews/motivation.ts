@@ -1,5 +1,6 @@
 import type { InterviewQuestion } from "@/lib/prep/types";
 import { ivkit } from "../qb5-kit";
+import { MOTIVATION_2 } from "./motivation-2";
 
 /** Mock interview bank · motivation and fit. Ordered foundation to advanced. */
 const iv = ivkit("motivation", ["mcp-entrance"]);
@@ -524,4 +525,4 @@ const ITEMS: InterviewQuestion[] = [
     ]),
 ];
 
-export const INTERVIEWS: InterviewQuestion[] = ITEMS.sort((a, b) => a.difficulty - b.difficulty);
+export const INTERVIEWS: InterviewQuestion[] = [...ITEMS, ...MOTIVATION_2].sort((a, b) => a.difficulty - b.difficulty);

@@ -1,5 +1,6 @@
 import type { InterviewQuestion } from "@/lib/prep/types";
 import { ivkit } from "../qb5-kit";
+import { ASSESSMENT_2 } from "./assessment-2";
 
 /** Mock interview bank · choosing and interpreting tests. Ordered foundation to advanced. */
 const iv = ivkit("assessment", ["mcp-entrance", "ma-semester"], "assessment");
@@ -535,4 +536,4 @@ const ITEMS: InterviewQuestion[] = [
     { module: "neurocognitive" }),
 ];
 
-export const INTERVIEWS: InterviewQuestion[] = ITEMS.sort((a, b) => a.difficulty - b.difficulty);
+export const INTERVIEWS: InterviewQuestion[] = [...ITEMS, ...ASSESSMENT_2].sort((a, b) => a.difficulty - b.difficulty);
