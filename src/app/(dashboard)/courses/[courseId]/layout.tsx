@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { visibleCourseIds } from "@/lib/cohorts/access";
+import { loadStudentAccess, visibleCourseIds } from "@/lib/cohorts/access";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 
 /**
@@ -28,12 +28,6 @@ export default async function CourseLayout({
 
   const supabase = await createClient();
 
-  const { data: course } = await supabase
-    .from("courses")
-    .select("id, title, is_published")
-    .eq("id", courseId)
-    .single();
-
   // A student must be enrolled AND the course published to see any of it.
   // Admins (and the admin previewing as student) bypass the enrollment gate.
   // Lecture-only roster accounts are NOT enrolled (no course_enrollments row by
@@ -41,14 +35,16 @@ export default async function CourseLayout({
   // the carve-out in canAccessLesson/canAccessCourse (src/lib/enrollment.ts).
   const isAdmin = profile.role === "admin";
   const bypassEnrollment = isAdmin || profile.scope === "lectures_only";
-  const { data: enrollment } = bypassEnrollment
-    ? { data: true }
-    : await supabase
-        .from("course_enrollments")
-        .select("course_id")
-        .eq("user_id", profile.id)
-        .eq("course_id", courseId)
-        .maybeSingle();
+  // The three reads run together: the course, the enrolment, and the
+  // student's cohort access (cached per request, so visibleCourseIds below
+  // reuses it instead of reading again after the other two).
+  const [{ data: course }, { data: enrollment }] = await Promise.all([
+    supabase.from("courses").select("id, title, is_published").eq("id", courseId).single(),
+    bypassEnrollment
+      ? Promise.resolve({ data: true })
+      : supabase.from("course_enrollments").select("course_id").eq("user_id", profile.id).eq("course_id", courseId).maybeSingle(),
+    isAdmin ? null : loadStudentAccess(profile.id).catch(() => null),
+  ]);
 
   if (
     !course ||

@@ -67,6 +67,18 @@ export const LECTURE_ONLY_TABS: Tab[] = [
  * slot is always "More": the drawer with everything else and your account.
  * Hidden on lesson/material pages and in the patient session.
  */
+/**
+ * Hubs that show no progress or personal numbers (they render from the
+ * account's places alone) are fetched whole ahead of the tap, so they open
+ * with no skeleton. Home and the lists keep the default (their loading shape
+ * first), because a page kept ahead could show an old number.
+ */
+export const FULL_PREFETCH: ReadonlySet<string> = new Set(["/learn", "/practise", "/me", "/admin/more"]);
+
+export function tabPrefetch(href: string): true | undefined {
+  return FULL_PREFETCH.has(href) ? true : undefined;
+}
+
 export function BottomTabBar({
   mode = "student",
   scope = "full",
@@ -128,6 +140,7 @@ export function BottomTabBar({
             <Link
               key={t.href}
               href={t.href}
+              prefetch={tabPrefetch(t.href)}
               aria-current={current ? "page" : undefined}
               className={cn(cell, active ? "text-foreground" : "text-muted-foreground")}
             >
