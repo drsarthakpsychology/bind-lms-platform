@@ -31,7 +31,7 @@ export function loadSentry(dsn: string | undefined = sentryDsn()): Promise<Sentr
               dsn,
               tracesSampleRate: 0.1,
               release: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA,
-              // Ignore the noisy, expected errors (same set as sentry.client.config.ts).
+              // Ignore the noisy, expected errors (fullscreen, orientation and aborted media requests the app already handles).
               beforeSend(event) {
                 const msg = event?.exception?.values?.[0]?.value ?? "";
                 return NOISE.test(msg) ? null : event;

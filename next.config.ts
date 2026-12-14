@@ -156,7 +156,10 @@ const nextConfig: NextConfig = {
 // Sentry build-time wiring (source-map upload + release tagging) is ONLY
 // active once a DSN is configured. Without keys this stays a plain config, so
 // a key-less build is byte-identical to before. The runtime error capture
-// (instrumentation.ts + sentry.*.config.ts) is independent of this wrapper.
+// (instrumentation.ts + sentry.server/edge.config.ts on the server, and
+// src/instrumentation-client.ts loading lib/monitoring/sentry-client.ts on
+// demand in the browser) is independent of this wrapper. Keep it that way:
+// a sentry.client.config file would be added to every page's first script.
 const dsn = process.env.SENTRY_DSN ?? process.env.NEXT_PUBLIC_SENTRY_DSN;
 
 export default dsn

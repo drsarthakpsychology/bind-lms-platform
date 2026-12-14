@@ -1,13 +1,13 @@
 /**
  * Browser-side Sentry (Next.js instrumentation-client convention).
  *
- * Under Turbopack (the Next 16 default) `sentry.client.config.ts` is no longer
- * loaded; @sentry/nextjs 10 expects the client init here instead (its webpack
- * config warns: "When using Turbopack `sentry.client.config.ts` will no longer
- * work"). Enabled only when NEXT_PUBLIC_SENTRY_DSN is set, and then loaded with
- * a dynamic import (lib/monitoring/sentry-client.ts) so no page downloads it
- * otherwise. If a webpack build also injects sentry.client.config.ts, the
- * getClient() guard avoids a second init.
+ * @sentry/nextjs 10 starts the browser side from this file (Turbopack never
+ * loads a sentry.client.config file). There is deliberately no
+ * sentry.client.config.ts: with a DSN set, withSentryConfig on a webpack build
+ * adds that file to every page's first script, which would pull all of Sentry
+ * in up front. Enabled only when NEXT_PUBLIC_SENTRY_DSN is set, and then loaded
+ * with a dynamic import (lib/monitoring/sentry-client.ts) after the page
+ * starts, so no page downloads it otherwise.
  */
 import { navStart } from "@/lib/nav/pending";
 import { installKeyboardTapHold } from "@/lib/nav/keyboard-tap-hold";
