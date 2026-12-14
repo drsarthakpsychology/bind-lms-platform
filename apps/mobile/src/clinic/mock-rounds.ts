@@ -9,6 +9,13 @@
  *
  * The default: one round taking answers, and the signed-in student has not
  * answered. Tests move it to another state with `setRoundsMock`.
+ *
+ * Invite list and save once (round 13b): a round may have an invite list (then
+ * only those students take part); a student's saved answer locks until the
+ * admin presses "Let them change it". `setRoundsMock(state, { lock: false })`
+ * answers like a server from before this (no `invited`, `locked` or `invite`).
+ * The today answer carries `prefDue` only when the round has a list or
+ * `{ today: true }` is set, so other Home tests see no popup.
  */
 import type { RawResponse } from "@/api/client";
 import type * as W from "@/api/contract";
@@ -33,6 +40,10 @@ type Round = {
   edits: number;
   madeAt: string | null;
   publishedAt: string | null;
+  /** The invite list (user ids). Empty: everyone in the cohort. */
+  invites: string[];
+  /** Saved answers the admin opened for one more save. */
+  unlocked: string[];
 };
 type S = { rounds: Round[]; changes: Change[]; seq: number; ready: boolean; weekdays: number[]; caseTarget: number; casesPerVisit: number; seats: number };
 
@@ -42,19 +53,34 @@ const NAMES = ["Team Cortex", "Team Synapse", "Team Axon", "Team Thalamus", "Tea
 let s: S | null = null;
 /** Set by tests before the first answer (the state is made lazily from the cohort's people). */
 let wanted: "none" | "open" | "answered" | "closed" | "published" | "next" = "open";
+type Opts = {
+  /** False: answer like a server from before save once and the invite list. */
+  lock?: boolean;
+  /** Start with an invite list: with the signed-in student on it, or only others on it. */
+  invite?: "me" | "others";
+  /** Send `prefDue` on the today answer even without a list. */
+  today?: boolean;
+  /** False: the invite database step is not run (invite actions answer 503). */
+  inviteReady?: boolean;
+};
+let opts: Opts = {};
 
 export function resetRoundsMock() {
   s = null;
   wanted = "open";
+  opts = {};
 }
 /** Tests and screenshots: which state the sample round starts in, or the database step not run (`ready: false`). */
-export function setRoundsMock(state: typeof wanted | "off") {
+export function setRoundsMock(state: typeof wanted | "off", o: Opts = {}) {
   s = null;
+  opts = o;
   if (state === "off") {
     wanted = "open";
     s = { rounds: [], changes: [], seq: 1, ready: false, weekdays: [1, 3, 5], caseTarget: 7, casesPerVisit: 2, seats: 7 };
   } else wanted = state;
 }
+const lockOn = () => opts.lock !== false;
+const inviteOn = () => lockOn() && opts.inviteReady !== false;
 
 const ok = <X,>(data: X): RawResponse => ({ status: 200, json: { ok: true, data } });
 const fail = (status: number, code: string, message: string): RawResponse => ({ status, json: { ok: false, error: { code, message } } });
@@ -83,7 +109,9 @@ function openDates(st: S, r: Pick<Round, "startDate" | "endDate">): string[] {
 function fresh(c: TeamsCtx): S {
   const st: S = { rounds: [], changes: [], seq: 10, ready: true, weekdays: [1, 3, 5], caseTarget: 7, casesPerVisit: 2, seats: 7 };
   if (wanted === "none") return st;
-  const r: Round = { id: "rd1", status: "collecting", closesAt: new Date(Date.now() + 5 * 86400_000).toISOString(), startDate: addDays(c.today, 7), endDate: addDays(c.today, 48), maxUnavailable: 8, leadIds: [], prefs: {}, teams: null, seed: 7, edits: 0, madeAt: null, publishedAt: null };
+  const r: Round = { id: "rd1", status: "collecting", closesAt: new Date(Date.now() + 5 * 86400_000).toISOString(), startDate: addDays(c.today, 7), endDate: addDays(c.today, 48), maxUnavailable: 8, leadIds: [], prefs: {}, teams: null, seed: 7, edits: 0, madeAt: null, publishedAt: null, invites: [], unlocked: [] };
+  if (opts.invite) r.invites = c.people.map((p) => p.id).filter((id) => (opts.invite === "me" ? true : id !== c.me)).slice(0, Math.max(2, c.people.length - 1));
+  if (opts.invite === "me" && !r.invites.includes(c.me)) r.invites.push(c.me);
   // Everyone but the signed-in student has answered, from their earlier pick.
   for (const [i, p] of c.people.entries()) {
     if (p.id === c.me && (wanted === "open" || wanted === "closed")) continue;
@@ -101,10 +129,17 @@ function fresh(c: TeamsCtx): S {
     for (const t of r.teams) t.teamId = `tm-${t.key}`;
   }
   if (wanted === "next") {
-    st.rounds.push({ id: "rd2", status: "collecting", closesAt: new Date(Date.now() + 5 * 86400_000).toISOString(), startDate: addDays(r.endDate, 1), endDate: addDays(r.endDate, 42), maxUnavailable: 8, leadIds: [...r.leadIds], prefs: {}, teams: null, seed: 9, edits: 0, madeAt: null, publishedAt: null });
+    st.rounds.push({ id: "rd2", status: "collecting", closesAt: new Date(Date.now() + 5 * 86400_000).toISOString(), startDate: addDays(r.endDate, 1), endDate: addDays(r.endDate, 42), maxUnavailable: 8, leadIds: [...r.leadIds], prefs: {}, teams: null, seed: 9, edits: 0, madeAt: null, publishedAt: null, invites: [...r.invites], unlocked: [] });
   }
   return st;
 }
+
+/** On this round's list (everyone when the list is empty). */
+const listed = (r: Round, id: string) => !r.invites.length || r.invites.includes(id);
+/** The sample people's emails: their first name at example.com (Ananya is ananya@example.com, the signed-in student). */
+const emailOf = (p: { name: string | null }) => `${(p.name ?? "").split(" ")[0]!.toLowerCase()}@example.com`;
+const isLocked = (r: Round, id: string) => lockOn() && !!r.prefs[id] && !r.unlocked.includes(id);
+const splitEmails = (v: unknown): string[] => [...new Set((Array.isArray(v) ? v : []).flatMap((x) => String(x).split(/[\s,;]+/)).map((x) => x.trim().toLowerCase()).filter(Boolean))];
 
 /** The simple dealer: each time of day gets ceil(n / 7) teams, students dealt in a seeded order, team days spread over the OPD dates. */
 function deal(st: S, r: Round, c: TeamsCtx): PTeam[] {
@@ -116,7 +151,7 @@ function deal(st: S, r: Round, c: TeamsCtx): PTeam[] {
   const visits = Math.ceil(st.caseTarget / st.casesPerVisit);
   const teams: PTeam[] = [];
   for (const b of ["morning", "evening"] as const) {
-    const people = shuffle(c.people.map((p) => p.id).filter((id) => side(id) === b), r.seed);
+    const people = shuffle(c.people.map((p) => p.id).filter((id) => listed(r, id) && side(id) === b), r.seed);
     if (!people.length) continue;
     const n = Math.max(1, Math.ceil(people.length / 7));
     const leads = r.leadIds.filter((id) => side(id) === b);
@@ -143,7 +178,10 @@ function myRound(st: S, c: TeamsCtx): W.ClinicMyRound {
   const r = current(st);
   const pub = lastPublished(st);
   if (!st.ready) return { v: 1, ready: false, cohortId: c.cohortId, round: null, pref: null, canEdit: false, schedule: null, change: null, canAskChange: false };
-  const p = r?.prefs[c.me];
+  // Not on this round's list: no form, but the published schedule still shows.
+  const out = !!r && r.status !== "published" && !listed(r, c.me);
+  const locked = !!r && !out && isLocked(r, c.me);
+  const p = out ? undefined : r?.prefs[c.me];
   const t = teamOf(pub, c.me);
   const ch = [...st.changes].reverse().find((x) => x.userId === c.me && x.status !== "withdrawn") ?? null;
   const asked = pub?.prefs[c.me]?.timePref;
@@ -151,9 +189,10 @@ function myRound(st: S, c: TeamsCtx): W.ClinicMyRound {
     v: 1,
     ready: true,
     cohortId: c.cohortId,
-    round: r ? { id: r.id, status: r.status === "published" ? "published" : isOpen(r) ? "open" : "closed", closesAt: r.closesAt, startDate: r.startDate, endDate: r.endDate, weekdays: st.weekdays, openDates: openDates(st, r), maxUnavailable: r.maxUnavailable, minWeekdays: st.weekdays.length >= 3 ? 2 : 1, times: TIMES } : null,
+    ...(lockOn() ? { invited: !out, locked } : {}),
+    round: r && !out ? { id: r.id, status: r.status === "published" ? "published" : isOpen(r) ? "open" : "closed", closesAt: r.closesAt, startDate: r.startDate, endDate: r.endDate, weekdays: st.weekdays, openDates: openDates(st, r), maxUnavailable: r.maxUnavailable, minWeekdays: st.weekdays.length >= 3 ? 2 : 1, times: TIMES } : null,
     pref: p ? { timePref: p.timePref, weekdays: p.weekdays, unavailable: p.unavailable, submittedAt: p.submittedAt, updatedAt: p.updatedAt } : null,
-    canEdit: !!r && isOpen(r),
+    canEdit: !!r && !out && !locked && isOpen(r),
     schedule:
       pub && t
         ? {
@@ -168,12 +207,14 @@ function myRound(st: S, c: TeamsCtx): W.ClinicMyRound {
   };
 }
 
-function admin(st: S, c: TeamsCtx): W.ClinicRoundAdmin {
+function admin(st: S, c: TeamsCtx, extra: Partial<W.ClinicRoundAdmin> = {}): W.ClinicRoundAdmin {
   const r = current(st);
   const prefs = r?.prefs ?? {};
   const counts = { morning: 0, evening: 0, either: 0, none: 0 };
-  for (const p of c.people) counts[prefs[p.id]?.timePref ?? "none"]++;
-  const answered = c.people.filter((p) => prefs[p.id]).length;
+  // With an invite list, only invited students count.
+  const taking = c.people.filter((p) => !r || listed(r, p.id));
+  for (const p of taking) counts[prefs[p.id]?.timePref ?? "none"]++;
+  const answered = taking.filter((p) => prefs[p.id]).length;
   const n = counts.morning + counts.evening + counts.either + counts.none;
   const m = Math.round(counts.morning + ((counts.either + counts.none) * (counts.morning || 1)) / Math.max(1, counts.morning + counts.evening || 2));
   const sug = (x: number) => (x ? Math.max(Math.ceil(x / 7), Math.round(x / 6)) : 0);
@@ -186,17 +227,33 @@ function admin(st: S, c: TeamsCtx): W.ClinicRoundAdmin {
     mode: st.rounds.some((x) => x.status !== "cancelled") ? "round" : "rotation",
     times: TIMES,
     round: st.ready && r ? { id: r.id, status: r.status, closesAt: r.closesAt, startDate: r.startDate, endDate: r.endDate, maxUnavailable: r.maxUnavailable, leadIds: r.leadIds, edits: r.edits, madeAt: r.madeAt, publishedAt: r.publishedAt, open: isOpen(r) } : null,
-    answered: { count: answered, total: c.people.length },
+    answered: { count: answered, total: taking.length },
     counts,
     people: c.people.map((p) => {
       const x = prefs[p.id];
-      return { userId: p.id, name: p.name, roll: p.roll, answered: !!x, timePref: x?.timePref ?? null, weekdays: x?.weekdays ?? [], away: x?.unavailable.length ?? 0, awayDates: x?.unavailable ?? [], submittedAt: x?.submittedAt ?? null, filledByAdmin: !!x?.byAdmin, lead: !!r?.leadIds.includes(p.id), source: x ? "form" : p.batch ? "old" : "none", inSchedule: !!teamOf(pub, p.id) };
+      const person: W.ClinicRoundPerson = { userId: p.id, name: p.name, roll: p.roll, answered: !!x, timePref: x?.timePref ?? null, weekdays: x?.weekdays ?? [], away: x?.unavailable.length ?? 0, awayDates: x?.unavailable ?? [], submittedAt: x?.submittedAt ?? null, filledByAdmin: !!x?.byAdmin, lead: !!r?.leadIds.includes(p.id), source: x ? "form" : p.batch ? "old" : "none", inSchedule: !!teamOf(pub, p.id) };
+      return lockOn() ? { ...person, invited: !r || listed(r, p.id), locked: !!r && isLocked(r, p.id), email: emailOf(p) } : person;
     }),
     leads: { suggested: { morning: sug(m), evening: sug(n - m), total: sug(m) + sug(n - m) }, needed: Math.ceil(m / 7) + Math.ceil((n - m) / 7), picked: { morning: 0, evening: 0, either: 0 } },
     defaults: { startDate: r?.startDate ?? null, endDate: r?.endDate ?? null, weekdays: st.weekdays, seatsPerSession: st.seats, caseTarget: st.caseTarget, casesPerVisit: st.casesPerVisit },
     liveTeams: pub?.teams?.length ?? 0,
     history: st.rounds.filter((x) => x.status === "published").map((x) => ({ id: x.id, startDate: x.startDate, endDate: x.endDate, publishedAt: x.publishedAt })),
+    ...(inviteOn() && st.ready ? { invite: { on: !!r?.invites.length, count: r?.invites.length ?? 0 } } : {}),
+    ...extra,
   };
+}
+
+/**
+ * The OPD round fields of the today answer (`prefDue`): only while answers are
+ * open and the signed-in student is on the list, and only when the round has a
+ * list (or `{ today: true }`), so the other Home tests see no popup.
+ */
+export function roundToday(c: TeamsCtx): W.ClinicTodayRoundFields {
+  const st = (s ??= fresh(c));
+  if (!st.ready || !lockOn()) return {};
+  const r = current(st);
+  if (!opts.today && !r?.invites.length) return {};
+  return { prefDue: r && isOpen(r) && listed(r, c.me) ? { closesAt: r.closesAt, filled: !!r.prefs[c.me] } : null };
 }
 
 function preview(st: S, r: Round, c: TeamsCtx): W.ClinicRoundPreview {
@@ -262,6 +319,23 @@ const changeRow = (c: TeamsCtx, pub: Round | null, x: Change) => {
   return { id: x.id, weekday: 0, reason: x.reason, status: x.status, decisionNote: x.decisionNote, createdAt: x.createdAt, decidedAt: x.decidedAt, userId: x.userId, name: nameOf(c, x.userId), roll: c.people.find((p) => p.id === x.userId)?.roll ?? null, batch: t?.batch ?? null, teamName: t?.name ?? null, warning: null, kind: x.kind, fromDate: x.fromDate, toBatch: x.toBatch, replacements: x.kind === "date" && t ? pub!.teams!.filter((o) => o.batch === t.batch && o.key !== t.key).flatMap((o) => o.days.filter((d) => !t.days.includes(d)).slice(0, 2).map((d) => ({ date: d, batch: o.batch, teamKey: o.key, teamName: o.name, freeSeats: 1, ticked: false }))) : [] };
 };
 
+/** Adds students by email: only the round's cohort matches; the rest are listed back. */
+function invite(r: Round, emails: string[], c: TeamsCtx): NonNullable<W.ClinicRoundAdmin["inviteResult"]> {
+  const out = { added: 0, already: 0, notFound: [] as string[], notInCohort: [] as string[] };
+  for (const e of emails) {
+    const p = c.people.find((x) => emailOf(x) === e);
+    if (p) {
+      if (r.invites.includes(p.id)) out.already++;
+      else {
+        r.invites.push(p.id);
+        out.added++;
+      }
+    } else if ((c.others ?? []).some((x) => emailOf(x) === e)) out.notInCohort.push(e);
+    else out.notFound.push(e);
+  }
+  return out;
+}
+
 /** Answers an OPD round route, or null when the path is not one. The caller has checked the admin's rights. */
 export function roundsRoute(c: TeamsCtx): RawResponse | null {
   const { method, seg, body: b } = c;
@@ -278,7 +352,9 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
     if (method === "GET" && route[0] === "round" && route.length === 1) return ok(myRound(st, c));
     if (method === "PUT" && route[0] === "round" && route[1] === "pref") {
       const r = current(st);
+      if (r && r.status !== "published" && !listed(r, c.me)) return fail(403, "forbidden", "This OPD round is not open for you.");
       if (!r || r.id !== b.roundId || !isOpen(r)) return fail(409, "conflict", "Preferences are closed now. Your last saved answer is kept.");
+      if (isLocked(r, c.me)) return fail(409, "conflict", "Your preference is saved. Only the admin can change it now.");
       const tp = b.timePref;
       if (tp !== "morning" && tp !== "evening" && tp !== "either") return bad("Pick morning, evening or either.");
       const days = Array.isArray(b.weekdays) ? (b.weekdays as unknown[]).map(Number).filter((x) => st.weekdays.includes(x)) : [];
@@ -288,6 +364,8 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
       if (away.length > r.maxUnavailable) return bad("That is the most dates you can mark. Ask the admin if you need more.");
       const was = r.prefs[c.me];
       r.prefs[c.me] = { timePref: tp, weekdays: [...new Set(days)].sort(), unavailable: [...new Set(away)].sort(), submittedAt: was?.submittedAt ?? nowIso(), updatedAt: nowIso(), byAdmin: false };
+      // An unlocked answer locks again after this one save.
+      r.unlocked = r.unlocked.filter((id) => id !== c.me);
       return ok(myRound(st, c));
     }
     if (method === "POST" && route[0] === "change-request" && route.length === 1) {
@@ -355,8 +433,16 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || end < start) return bad("The end date must be on or after the start date.");
     const closesAt = typeof b.closesOn === "string" ? new Date(Date.parse(`${b.closesOn}T${typeof b.closesTime === "string" ? b.closesTime : "21:00"}:00+05:30`)).toISOString() : new Date(Date.now() + 5 * 86400_000).toISOString();
     const from = typeof b.copyFromRoundId === "string" ? st.rounds.find((r) => r.id === b.copyFromRoundId) : undefined;
-    st.rounds.push({ id: `rd${st.seq++}`, status: from ? "closed" : "collecting", closesAt: from ? nowIso() : closesAt, startDate: start, endDate: end, maxUnavailable: 8, leadIds: lastPublished(st)?.leadIds ?? [], prefs: from ? JSON.parse(JSON.stringify(from.prefs)) : {}, teams: null, seed: 11, edits: 0, madeAt: null, publishedAt: null });
-    return ok(admin(st, c));
+    const prev = current(st);
+    const emails = splitEmails(b.emails);
+    if (emails.length && !inviteOn()) return fail(503, "unavailable", "This isn't set up yet.");
+    const round: Round = { id: `rd${st.seq++}`, status: from ? "closed" : "collecting", closesAt: from ? nowIso() : closesAt, startDate: start, endDate: end, maxUnavailable: 8, leadIds: lastPublished(st)?.leadIds ?? [], prefs: from ? JSON.parse(JSON.stringify(from.prefs)) : {}, teams: null, seed: 11, edits: 0, madeAt: null, publishedAt: null, invites: [], unlocked: [] };
+    st.rounds.push(round);
+    if (emails.length) return ok(admin(st, c, { inviteResult: invite(round, emails, c) }));
+    // No emails: the previous round's list is copied.
+    const copied = inviteOn() && prev ? prev.invites.filter((id) => c.people.some((p) => p.id === id)) : [];
+    round.invites = copied;
+    return ok(admin(st, c, inviteOn() ? { inviteCopied: copied.length } : {}));
   }
   const r = st.rounds.find((x) => x.id === route[1]);
   if (!r) return fail(404, "not_found", "That OPD round was not found.");
@@ -374,10 +460,29 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
     else if (a === "pref" && typeof b.userId === "string") {
       const p = (b.pref ?? {}) as { timePref?: W.ClinicTimePref; weekdays?: number[]; unavailable?: string[] };
       r.prefs[b.userId] = { timePref: p.timePref ?? "either", weekdays: p.weekdays ?? [], unavailable: p.unavailable ?? [], submittedAt: r.prefs[b.userId]?.submittedAt ?? nowIso(), updatedAt: nowIso(), byAdmin: true };
+    } else if (a === "invite" || a === "uninvite" || a === "clearInvites" || a === "unlock") {
+      if (!inviteOn()) return fail(503, "unavailable", "This isn't set up yet.");
+      if (r.status === "published" || r.status === "cancelled") return fail(409, "conflict", "This round is over. Open the next period to change the list.");
+      if (a === "invite") {
+        const emails = splitEmails(b.emails);
+        if (!emails.length) return bad("Paste at least one email.");
+        return ok(admin(st, c, { inviteResult: invite(r, emails, c) }));
+      }
+      if (a === "uninvite") {
+        const ids = Array.isArray(b.userIds) ? (b.userIds as unknown[]).map(String) : [];
+        r.invites = r.invites.filter((id) => !ids.includes(id));
+        // Their answer is kept, but they leave the draft schedule.
+        for (const t of r.teams ?? []) t.members = t.members.filter((id) => !ids.includes(id));
+      } else if (a === "clearInvites") r.invites = [];
+      else {
+        const uid = String(b.userId ?? "");
+        if (!r.prefs[uid]) return fail(409, "conflict", "This student has not saved a preference yet.");
+        if (!r.unlocked.includes(uid)) r.unlocked.push(uid);
+      }
     } else return bad("That change is not known.");
     return ok(admin(st, c));
   }
-  if (method === "POST" && tail === "remind") return ok({ notified: c.people.filter((p) => !r.prefs[p.id]).length });
+  if (method === "POST" && tail === "remind") return ok({ notified: c.people.filter((p) => listed(r, p.id) && !r.prefs[p.id]).length });
   if (method === "POST" && tail === "make") {
     if (isOpen(r)) return fail(409, "conflict", "Preferences are still open. Close them first.");
     if (r.status === "published") return fail(409, "conflict", "This schedule is published. Start the next period to make a new one.");
