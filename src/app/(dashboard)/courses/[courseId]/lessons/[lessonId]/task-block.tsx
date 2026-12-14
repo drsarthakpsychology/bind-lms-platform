@@ -278,7 +278,7 @@ export function TaskBlock({ task, compact = false, className }: { task: StudentT
         </div>
       </header>
 
-      {redo ? <NotePanel warm title="Do it again">{feedback ?? "Your reviewer asked you to send this task again."}</NotePanel> : null}
+      {redo ? <NotePanel warm title="Note from your reviewer">{feedback ?? "Your reviewer asked you to send this task again."}</NotePanel> : null}
       {state === "accepted" && !live && (task.kind !== "quiz" || feedback) ? (
         <div className="ds-reveal flex min-w-0 flex-col gap-1 rounded-[var(--ds-radius)] bg-status-success-bg p-4 text-status-success-fg">
           <p className="inline-flex items-center gap-1.5 type-body font-semibold">
