@@ -61,7 +61,7 @@ vi.mock("@/app/(dashboard)/admin/emails/mail-actions", () => ({ markRead: h.mark
 vi.mock("@/app/(dashboard)/doubts/actions", () => ({ adminHideDoubt: h.hide }));
 vi.mock("@/app/(dashboard)/admin/inbox/data", () => ({ loadInbox: h.inbox }));
 vi.mock("@/app/(dashboard)/admin/inbox/actions", () => ({ replyFromInbox: h.replyDoubt, replyEmailFromInbox: h.replyEmail, draftDoubtAnswer: h.draft }));
-vi.mock("@/lib/admin/submissions-review", () => ({ loadSubmissionReview: h.review }));
+vi.mock("@/lib/admin/submissions-review", () => ({ loadSubmissionReview: h.review, loadStudentTasks: async () => ({ tasks: [], mustDo: { sent: 0, total: 0 } }) }));
 vi.mock("@/app/(dashboard)/admin/submissions/actions", () => ({ approveSubmission: h.approve, returnFeedback: h.grade, getSubmissionFileUrl: h.fileUrl, getSubmissionAudioUrl: h.audioUrl }));
 vi.mock("@/lib/certificates/studio-data", () => ({ loadStudioSetup: h.studio }));
 vi.mock("@/lib/certificates/server", () => ({ signatureOptions: async () => [{ id: "a1", label: "Dr S", url: "https://sig" }], siteBase: () => "https://vibhapsychology.com", studioReady: async () => true }));
