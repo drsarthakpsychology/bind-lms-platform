@@ -1,63 +1,91 @@
-import { STATIC_ENTRIES, medicinePaletteEntries, modulePaletteEntries, referencePaletteEntries, visibleEntries, type PaletteEntry } from "@/lib/search/palette";
-import { MODULES } from "@/lib/study";
-import { MEDS } from "@/lib/meds";
+"use client";
+
+import * as React from "react";
+import dynamic from "next/dynamic";
+import { STATIC_ENTRIES, visibleEntries, type PaletteEntry } from "@/lib/search/palette";
+import { OPEN_SEARCH_EVENT, searchKey } from "@/lib/search/triggers";
 import { blockedBy } from "@/lib/access/features";
 import { lectureOnlyAllowed } from "@/lib/auth/scope";
-import { referenceIndex } from "@/lib/reference/data";
-import { CommandPalette } from "./command-palette";
-import { createAdminClient } from "@/lib/supabase/server";
-import { allRows } from "@/lib/db/all-rows";
+
+// The search itself loads as its own small file after the page is up, so it
+// never slows the first screen.
+const CommandPalette = dynamic(() => import("./command-palette").then((m) => m.CommandPalette), { ssr: false });
+
+/** Where the full list comes from: topics, medicines, Quick Reference and, for admins, students. */
+export const SEARCH_INDEX_URL = "/api/search/index";
+
+type Props = { isAdmin?: boolean; flags?: Record<string, string>; blocked?: string[]; scope?: "full" | "lectures_only" };
 
 /**
- * Server-side palette host: merges the static entries with the Quick
- * Reference (and, for admins, the student list), then renders the ⌘K
- * palette. The raw journal-article Case library is not searched: it stays
- * off (Practice tools review, Nov 2026), and reading its 37 MB file on every
- * page was the palette's biggest cost.
+ * Light search host, mounted once by the signed-in shell. It holds only the
+ * menu places (so search answers at once), loads the search code when the
+ * browser is idle, and fetches the full list the first time search opens.
+ * Until the search code is in, it listens for ⌘K, "/" and the top bar's
+ * search box itself, so no early tap is lost: search then mounts already open.
  */
-/** Admins also get every student (name, roll number, email): type to jump to their profile. */
-export async function PaletteHost({ isAdmin = false, flags = {}, blocked = [], scope = "full" }: { isAdmin?: boolean; flags?: Record<string, string>; blocked?: string[]; scope?: "full" | "lectures_only" }) {
-  const studentEntries: PaletteEntry[] = isAdmin ? await studentPaletteEntries() : [];
+export function PaletteHost({ isAdmin = false, flags = {}, blocked = [], scope = "full" }: Props) {
+  const [mounted, setMounted] = React.useState(false);
+  const [openAtMount, setOpenAtMount] = React.useState(false);
+  const [loaded, setLoaded] = React.useState<{ key: string; entries: PaletteEntry[] } | null>(null);
+  const inflight = React.useRef<string | null>(null);
 
-  let referenceEntries: PaletteEntry[] = [];
-  try {
-    referenceEntries = referencePaletteEntries(referenceIndex({ full: false }));
-  } catch {
-    referenceEntries = []; // search still works without the Quick Reference
-  }
+  // Admin side and student side get different lists; a view switch fetches again.
+  const key = `${isAdmin ? "a" : "s"}:${scope}`;
+  const blockedKey = blocked.join(",");
 
-  const reference = flags.learn === "unlocked" ? referenceEntries : [];
-  // Study modules and medicines: what the top bar promises ("lectures, topics, medicines").
-  const topics = [...modulePaletteEntries(MODULES), ...medicinePaletteEntries(MEDS)];
-  // A lecture-only account is offered only what it can open (otherwise every
-  // pick of Practice, Medicines or a module sent them silently back home).
-  const allowed = !isAdmin && scope === "lectures_only" ? lectureOnlyAllowed : undefined;
-  const entries = visibleEntries([...STATIC_ENTRIES, ...topics, ...studentEntries, ...reference], { flags, isAdmin, allowed, blocked: (href) => Boolean(blockedBy(href, blocked)) });
-  return <CommandPalette entries={entries} />;
-}
+  const base = React.useMemo(() => {
+    const allowed = !isAdmin && scope === "lectures_only" ? lectureOnlyAllowed : undefined;
+    const off = blockedKey ? blockedKey.split(",") : [];
+    return visibleEntries(STATIC_ENTRIES, { flags, isAdmin, allowed, blocked: (href) => Boolean(blockedBy(href, off)) });
+  }, [flags, isAdmin, scope, blockedKey]);
 
-/**
- * One light query (5 columns), NOT loadRoster(), which runs ~10 queries plus
- * the activity rollup and made every admin page load wait on it.
- */
-async function studentPaletteEntries(): Promise<PaletteEntry[]> {
-  try {
-    const admin = createAdminClient();
-    const { data } = await allRows(() => admin.from("profiles").select("id, email, name, roll_number, mobile_number").eq("role", "student").order("id"));
-    return (data ?? []).map((p) => {
-      const email = String(p.email ?? "");
-      const roll = (p.roll_number as string | null) ?? null;
-      const mobile = (p.mobile_number as string | null) ?? null;
-      return {
-        id: `st-${p.id}`,
-        label: String(p.name ?? "").trim() || email.split("@")[0],
-        hint: `${roll ?? "No roll no."} · ${email}`,
-        href: `/admin/students/${p.id}`,
-        group: "Students" as const,
-        keywords: [email, roll ?? "", mobile ?? "", "student"].filter(Boolean).map((k) => k.toLowerCase()),
-      };
-    });
-  } catch {
-    return []; // search still works without the student list
-  }
+  const heavy = loaded?.key === key ? loaded.entries : null;
+  const entries = React.useMemo(() => (heavy ? [...base, ...heavy] : base), [base, heavy]);
+
+  const loadList = React.useCallback(() => {
+    if (heavy || inflight.current === key) return;
+    inflight.current = key;
+    fetch(`${SEARCH_INDEX_URL}?v=${encodeURIComponent(key)}`, { credentials: "same-origin" })
+      .then((r) => (r.ok ? (r.json() as Promise<{ entries?: PaletteEntry[] }>) : Promise.reject(new Error(String(r.status)))))
+      .then((a) => setLoaded({ key, entries: Array.isArray(a.entries) ? a.entries : [] }))
+      .catch(() => undefined) // offline: the menu places still answer, and the next open tries again
+      .finally(() => {
+        if (inflight.current === key) inflight.current = null;
+      });
+  }, [heavy, key]);
+
+  // Load the search code when the browser is idle.
+  React.useEffect(() => {
+    if (mounted) return;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setMounted(true), { timeout: 3000 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = setTimeout(() => setMounted(true), 1500);
+    return () => clearTimeout(t);
+  }, [mounted]);
+
+  // Before the search code is in: catch the first key or tap and open on arrival.
+  React.useEffect(() => {
+    if (mounted) return;
+    function openNow() {
+      setOpenAtMount(true);
+      setMounted(true);
+    }
+    function onKey(e: KeyboardEvent) {
+      if (!searchKey(e)) return;
+      e.preventDefault();
+      openNow();
+    }
+    window.addEventListener("keydown", onKey);
+    window.addEventListener(OPEN_SEARCH_EVENT, openNow);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_SEARCH_EVENT, openNow);
+    };
+  }, [mounted]);
+
+  if (!mounted) return null;
+  return <CommandPalette entries={entries} defaultOpen={openAtMount} onOpen={loadList} loading={!heavy} />;
 }

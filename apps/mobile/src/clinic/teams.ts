@@ -170,6 +170,22 @@ export function dayKeyLabel(k: string): string {
   return `${WEEKDAY_SHORT[wd]} ${d} ${MONTHS[mo - 1]}${batch ? `, ${batch}` : ""}`;
 }
 
+/**
+ * What a move does, said before the tap: a team of the other time of day also
+ * changes the student's time of day, and their OPD days change (from the end of
+ * the freeze window, when known).
+ */
+export function moveLine(name: string, to: Pick<W.ClinicTeam, "name" | "batch">, from: W.ClinicBatch | null, times: W.ClinicBatchTimes, freezeUntil: string | null): string {
+  const when = freezeUntil ? ` from ${dayKeyLabel(freezeUntil)} on` : "";
+  const head = from && from !== to.batch ? `${name}'s time of day changes to ${to.batch} (${timesLine(times, to.batch)}). ` : "";
+  return `${head}Their OPD days change to ${to.name}'s days${when}. Days before that stay. They get a notice.`;
+}
+
+/** What taking a student out of a team does. */
+export function removeLine(name: string, team: string): string {
+  return `${name} leaves ${team} and waits under Not in a team. Their OPD days stay as they are until they join a team.`;
+}
+
 export function syncLine(s: W.ClinicScheduleSync | null): string {
   if (!s) return "Saved";
   const parts: string[] = [];
@@ -226,5 +242,6 @@ export const adminTeamCalls = {
   make: async (body: W.ClinicBuildTeamsBody) => readTeamsResult(await api.post<unknown>("/clinic/admin/opd/teams", body)),
   change: async (body: W.ClinicTeamEditBody) => readTeamsResult(await api.patch<unknown>("/clinic/admin/opd/teams", body)),
   decide: (id: string, body: W.ClinicDayDecisionBody) => api.post<unknown>(`/clinic/admin/opd/day-requests/${enc(id)}`, body),
+  saveTimes: async (body: W.ClinicTimesBody) => readTimes(await api.put<unknown>("/clinic/admin/opd/times", body)),
   update: async (cohortId: string) => readSync(obj(await api.post<unknown>("/clinic/admin/opd/schedule", { cohortId })).sync),
 };

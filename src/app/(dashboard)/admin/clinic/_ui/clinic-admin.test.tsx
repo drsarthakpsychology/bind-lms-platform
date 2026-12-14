@@ -89,6 +89,13 @@ describe("OPD", () => {
     fireEvent.click(screen.getByRole("button", { name: /Aarav Mehta/ }));
     expect(screen.getByRole("status")).toHaveTextContent("Moving Aarav Mehta");
   });
+  it("in team mode: one line and a link to OPD teams, no Generate", () => {
+    const a = { generate: vi.fn(), move: vi.fn(), publish: vi.fn(), discard: vi.fn() };
+    render(<OpdPlan plan={{ ...plan, byTeams: true }} actions={a} canWrite />);
+    expect(screen.getByText(/plans OPD by teams/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open OPD teams" })).toHaveAttribute("href", "/admin/clinic/teams?cohort=c1");
+    expect(screen.queryByRole("button", { name: /Publish|Generate/ })).toBeNull();
+  });
 });
 
 describe("timetable", () => {

@@ -12,6 +12,7 @@ import { Screen, Locked } from "@/admin/ui";
 import { Swap } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { adminClinicCalls, useCohortId, useOpdAdmin } from "../api";
+import { useTeamSchedule } from "../teams";
 import { ClinicLoaded } from "./kit";
 import type { Batch, OpdAdmin, OpdPlan, OpdSettings, PlanDay, PlanSeat } from "../contract";
 import { WEEKDAYS } from "../contract";
@@ -223,12 +224,24 @@ function Body({ d }: { d: OpdAdmin }) {
 /** OPD timetable: generate a fair draft from seats and quotas, check it as a calendar, move names, publish. */
 export function AdminOpdScreen() {
   const q = useOpdAdmin();
+  const teams = useTeamSchedule();
   const { refresh, refreshing } = useRefreshAdmin();
+  // In team mode the case-based timetable is retired: one line and the way to OPD teams.
+  const byTeams = !!teams.data?.ready && teams.data.teamsOn;
   return (
     <Screen testID="admin-opd" title="OPD timetable" onRefresh={refresh} refreshing={refreshing}>
-      <ClinicLoaded admin q={q} what="the OPD timetable" skeleton={<RowsSkeleton rows={6} />}>
-        {(d) => <Body d={d} />}
-      </ClinicLoaded>
+      {teams.isPending ? (
+        <RowsSkeleton rows={6} />
+      ) : byTeams ? (
+        <View style={{ gap: space[4] }} testID="opd-by-teams">
+          <T tone="muted">This cohort plans OPD by teams. OPD days follow each team, under OPD teams.</T>
+          <Button label="Open OPD teams" onPress={() => go("/admin/clinic/teams")} testID="opd-open-teams" />
+        </View>
+      ) : (
+        <ClinicLoaded admin q={q} what="the OPD timetable" skeleton={<RowsSkeleton rows={6} />}>
+          {(d) => <Body d={d} />}
+        </ClinicLoaded>
+      )}
     </Screen>
   );
 }

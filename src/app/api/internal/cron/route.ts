@@ -120,6 +120,15 @@ async function runTask(task: string): Promise<NextResponse> {
       const report = await runTaskReminders();
       return cronResponse(task, { ...report });
     }
+    case "start-reminders": {
+      // Sessions that started with attendance not being tracked (every 5 minutes):
+      // one notice to the Super Admins at the planned start and one 15 minutes
+      // later, never more. Scanning does not open by itself; only Start tracking
+      // opens it. Each notice is sent once, so a repeat run sends nothing new.
+      const { runStartRemindersNow } = await import("@/lib/clinic/start-reminder-run");
+      const report = await runStartRemindersNow();
+      return cronResponse(task, { ...report });
+    }
     case "push-receipts": {
       const { checkReceipts } = await import("@/lib/app-api/push-receipts");
       return NextResponse.json({ ok: true, task, ...(await checkReceipts()) });

@@ -149,6 +149,76 @@ function NoteSheet({ open, onClose, date, note, cohortId }: { open: boolean; onC
 
 
 /**
+ * Started by the clock, not over, and nobody pressed Start tracking: the case the
+ * banner on Clinic is for (the website and the reminder notice use the same rule,
+ * src/lib/clinic/start-reminder.ts). Quiet before the attendance database step
+ * (`tracking.ready` is false then) and for cancelled sessions.
+ */
+export function untrackedNow(s: AdminSession, today: string, now: number = nowIst()): boolean {
+  const t = s.tracking;
+  if (s.status === "cancelled" || s.date !== today || !t?.ready || t.state !== "not_started" || t.startedAt) return false;
+  return minutesOf(s.start) <= now && now < minutesOf(s.end);
+}
+
+/** One banner row: what happened, and (for a Super Admin) Start tracking right there. */
+function StartBannerRow({ s }: { s: AdminSession }) {
+  const c = useTheme();
+  const { canWrite } = useAdminRole();
+  const { run, busy } = useAdminAction();
+  const lock = React.useRef(false);
+  const start = async () => {
+    if (lock.current) return;
+    lock.current = true;
+    try {
+      await run("clinic", () => adminClinicCalls.track(s.id, "start"), { done: "Tracking started" });
+    } finally {
+      lock.current = false;
+    }
+  };
+  const mayStart = canWrite && !!s.tracking?.canStart;
+  return (
+    <View style={{ gap: space[3] }}>
+      <View style={{ gap: 2 }}>
+        <T v="bodyStrong" style={{ color: c.warnFg }}>
+          Session started. Attendance is not being tracked yet.
+        </T>
+        <T v="small" style={{ color: c.warnFg }} num>
+          {sessionTitle(s)}, {rangeLabel(s.start, s.end)}
+        </T>
+      </View>
+      {mayStart ? (
+        <Button small label="Start tracking" icon={<Play size={18} color={c.onPrimary} />} busy={!!busy} onPress={() => void start()} testID={`clinic-banner-${s.id}-start`} />
+      ) : (
+        <T v="small" style={{ color: c.warnFg }}>
+          Ask a Super Admin to press Start tracking.
+        </T>
+      )}
+    </View>
+  );
+}
+
+/** Top of Clinic today: one banner for each session that started and is not being tracked. Shows itself when the clock reaches the start. */
+export function StartBanner({ sessions, today }: { sessions: AdminSession[]; today: string }) {
+  const c = useTheme();
+  const [now, setNow] = React.useState(nowIst);
+  React.useEffect(() => {
+    const id = setInterval(() => setNow(nowIst()), 20_000);
+    return () => clearInterval(id);
+  }, []);
+  const list = sessions.filter((s) => untrackedNow(s, today, now));
+  if (!list.length) return null;
+  return (
+    <View accessibilityLiveRegion="polite" testID="clinic-start-banner" style={{ gap: space[3] }}>
+      {list.map((s) => (
+        <View key={s.id} style={{ borderRadius: 18, backgroundColor: c.warnBg, borderWidth: 2, borderColor: c.warn, padding: space[4] }}>
+          <StartBannerRow s={s} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/**
  * Clinic for the admin: today's sessions with Show code and who is in, the
  * numbers for the day, then everything else (leave queue, allowances,
  * timetable, OPD, trackers).
@@ -171,6 +241,7 @@ export function AdminClinicScreen() {
           const sum = (k: "expected" | "in" | "out" | "missing" | "late" | "leave") => live.reduce((n, s) => n + s.counts[k], 0);
           return (
             <View style={{ gap: space[5] }}>
+              {isToday ? <StartBanner sessions={d.sessions} today={d.today} /> : null}
               {d.cohorts.length > 1 ? <Pills label="Cohort" value={d.cohortId} onChange={(id) => cohortStore.set({ id })} options={d.cohorts} testID="clinic-cohort" /> : null}
               <DayPicker date={d.date} today={d.today} dots={d.sessionDays} onPick={(v) => setDay(v === d.today ? undefined : v)} />
               <Locked>

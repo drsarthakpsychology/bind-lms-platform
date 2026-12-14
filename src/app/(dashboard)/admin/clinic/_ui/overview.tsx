@@ -6,6 +6,7 @@ import type { ClinicAdminOverview, ClinicCohortRef } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Figures, Rows, RowItem, Status, btn, nameLink } from "../../_v2/kit";
 import { StartButton, type ToolsApi } from "./attendance-tools";
+import { StartBanner } from "./start-banner";
 import { DayControl, NewSession, SessionActions, repeatTag, type SessionDayActions } from "./session-day";
 
 /** Picks the cohort (links, so each cohort has an address). Hidden with one cohort. */
@@ -33,6 +34,7 @@ export function ClinicToday({ data, q, track, actions }: { data: ClinicAdminOver
   const base = `/admin/clinic?${data.cohortId ? `cohort=${data.cohortId}&` : ""}date=`;
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
+      {isToday ? <StartBanner sessions={data.sessions} today={data.today} canWrite={data.canWrite} track={track} q={q} /> : null}
       <DayControl date={day} today={data.today} days={data.sessionDays ?? []} base={base} />
       {data.canWrite && actions && data.cohortId ? <NewSession key={day} cohortId={data.cohortId} date={day >= data.today ? day : data.today} add={actions.addSession} /> : null}
       <Figures

@@ -4,6 +4,7 @@ import * as React from "react";
 import { haptic } from "@/lib/haptics";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
+import { btn } from "../_v2/kit";
 
 type Status = "off" | "live" | "unlocked";
 
@@ -68,6 +69,8 @@ export function FlagToggle({
   );
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState(false);
+  /** Hiding takes a feature away from students: asked first, as in the app. */
+  const [askHide, setAskHide] = React.useState(false);
 
   async function handleChange(next: Status) {
     if (busy || next === value) return;
@@ -93,6 +96,39 @@ export function FlagToggle({
     }
   }
 
+  function pick(next: Status) {
+    if (busy || next === value) return;
+    if (next === "off") {
+      haptic("tap");
+      setAskHide(true);
+      return;
+    }
+    setAskHide(false);
+    void handleChange(next);
+  }
+
+  const confirmHide = askHide ? (
+    <div role="group" aria-label={`Hide ${label}?`} className="flex min-w-0 flex-col gap-2 pt-2">
+      <p className="type-small [overflow-wrap:anywhere]">Hide {label}? Students stop seeing it until you switch it back.</p>
+      <span className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={busy}
+          className={btn.danger}
+          onClick={() => {
+            setAskHide(false);
+            void handleChange("off");
+          }}
+        >
+          Hide
+        </button>
+        <button type="button" className={btn.ghost} onClick={() => setAskHide(false)}>
+          Keep it
+        </button>
+      </span>
+    </div>
+  ) : null;
+
   if (v2) {
     return (
       <li className="flex min-w-0 flex-col gap-2 py-3 md:flex-row md:items-center md:justify-between md:gap-6">
@@ -105,7 +141,10 @@ export function FlagToggle({
             </p>
           ) : null}
         </div>
-        <SegmentedControl<Status> value={value} onValueChange={(next) => void handleChange(next)} options={OPTIONS} label={`${label} status`} className="w-full shrink-0 md:w-72 [&>button]:flex-1" />
+        <div className="flex w-full min-w-0 shrink-0 flex-col md:w-72">
+          <SegmentedControl<Status> value={value} onValueChange={pick} options={OPTIONS} label={`${label} status`} className="w-full [&>button]:flex-1" />
+          {confirmHide}
+        </div>
       </li>
     );
   }
@@ -129,11 +168,12 @@ export function FlagToggle({
 
       <SegmentedControl<Status>
         value={value}
-        onValueChange={(next) => void handleChange(next)}
+        onValueChange={pick}
         options={OPTIONS}
         label={`${label} status`}
         className="mt-auto w-full pt-3 [&>button]:flex-1"
       />
+      {confirmHide}
 
       {error && !busy && (
         <p className="mt-2 text-caption font-medium text-destructive">

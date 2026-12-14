@@ -86,8 +86,17 @@ export async function decideDayRequest(db: Db, id: string, body: ClinicDayDecisi
     throw new ApiFail("not_found");
   }
   await assertSandbox([row.cohort_id]);
-  if (row.status !== "pending") throw new ApiFail("conflict", "This request was already decided.");
   const approve = body.decision === "approve";
+  // A change of mind (round 12): approved to not approved, or not approved to approved. Older apps never send `change`.
+  const changing = row.status !== "pending";
+  if (changing) {
+    if (!body.change || (row.status !== "approved" && row.status !== "rejected")) throw new ApiFail("conflict", row.status === "withdrawn" ? "The student withdrew this request." : "This request was already decided.");
+    if ((row.status === "approved") === approve) throw new ApiFail("conflict", approve ? "This request is already approved." : "This request is already not approved.");
+    if (approve) {
+      const other = soft(await db.from("clinic_day_requests").select("id").eq("cohort_id", row.cohort_id).eq("user_id", row.user_id).in("status", ["pending", "approved"]).neq("id", row.id), [] as { id: string }[]);
+      if (other?.length) throw new ApiFail("conflict", "This student has a newer request. Decide that one instead.");
+    }
+  }
   const settings = await loadSettings(db, row.cohort_id);
   if (approve) {
     // No OPD on that weekday at the student's time of day: approving would take away all their days.
@@ -99,12 +108,22 @@ export async function decideDayRequest(db: Db, id: string, body: ClinicDayDecisi
     }
   }
   const patch = { status: approve ? "approved" : "rejected", decided_by: actor, decided_at: new Date(now).toISOString(), decision_note: body.note?.trim() || null };
-  const done = must(await db.from("clinic_day_requests").update(patch).eq("id", id).eq("status", "pending").select("*"), [] as DayRequestRow[])[0];
+  const done = must(await db.from("clinic_day_requests").update(patch).eq("id", id).eq("status", row.status).select("*"), [] as DayRequestRow[])[0];
   if (!done) throw new ApiFail("conflict", "This request was already decided.");
   const what = `Your request to come on ${plural(row.weekday)}`;
-  const note = patch.decision_note ? ` ${patch.decision_note}` : "";
+  const note = patch.decision_note ? ` ${patch.decision_note}${/[.!?]$/.test(patch.decision_note) ? "" : "."}` : "";
+  const word = changing ? "changed to " : "";
   if (!approve) {
-    await notifyClinic({ userIds: [row.user_id], title: "OPD day request not approved", text: `${what}: not approved.${note}`, sentBy: actor, link: "/opd" });
+    // Was approved: the student goes back to their team's days (from the freeze window on).
+    const back = changing ? await syncSchedule(db, row.cohort_id, actor, now, { onlyUsers: [row.user_id], placeNew: false, notify: false }).then(() => true, () => false) : true;
+    let days = "";
+    if (changing && back) {
+      const rows = must(await db.from("clinic_opd_assignments").select("date, batch").eq("cohort_id", row.cohort_id).eq("user_id", row.user_id).eq("state", "published").gte("date", todayOf(now)), [] as { date: string; batch: ClinicBatch }[]);
+      const keys = rows.map((r) => `${r.date}|${r.batch}`).sort();
+      days = keys.length ? ` You come with your team again. ${nextDaysLine(keys, timesOf(settings))}` : " You come with your team again.";
+    }
+    await notifyClinic({ userIds: [row.user_id], title: changing ? "OPD day request changed" : "OPD day request not approved", text: `${what}: ${word}not approved.${note}${days}`, sentBy: actor, link: "/opd" });
+    if (!back) throw new ApiFail("conflict", "Changed to not approved. The schedule did not update. Press Update schedule.", { approved: false, scheduleUpdated: false });
     return toDayRequest(done);
   }
   // The schedule first (no separate notice), then one notice: approved, with the new days.
@@ -118,7 +137,7 @@ export async function decideDayRequest(db: Db, id: string, body: ClinicDayDecisi
     const keys = rows.map((r) => `${r.date}|${r.batch}`).sort();
     days = keys.length ? ` ${nextDaysLine(keys, timesOf(settings))}` : "";
   }
-  await notifyClinic({ userIds: [row.user_id], title: "OPD day request approved", text: `${what}: approved.${note}${days}`, sentBy: actor, link: "/opd" });
+  await notifyClinic({ userIds: [row.user_id], title: changing ? "OPD day request changed" : "OPD day request approved", text: `${what}: ${word}approved.${note}${days}`, sentBy: actor, link: "/opd" });
   if (!synced) throw new ApiFail("conflict", "Approved. The schedule did not update. Press Update schedule.", { approved: true, scheduleUpdated: false });
   return toDayRequest(done);
 }

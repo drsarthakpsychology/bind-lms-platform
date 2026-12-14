@@ -17,28 +17,9 @@ import type {
 import { useExplainView } from "@/components/learn/view-toggle";
 import { cn } from "@/lib/utils";
 import { Rich } from "./rich";
+import { HEAVY_WIDGETS } from "./widget-map";
 import { Arrow, C, L, Label, P, R, Sheet } from "@/components/sketch/ink";
 import { trackLearn } from "@/lib/learn/track";
-import { BrainMap, Curve, Flow, Layers } from "./visuals";
-import { Journey, Neuron, Pathways, Receptor } from "./animations";
-import { Compare, Conditioning, MemoryFlow, StressResponse, Timeline } from "./animations2";
-import { Figure } from "./figures/figure";
-import type { FigureData } from "@/lib/study/types";
-import { Attention, Conservation, Dissonance, Experiment, Illusion } from "./animations3";
-import { Hypnogram, Release, Strange, ThoughtRecord } from "./animations4";
-import { NervousSystem } from "./scenes/nervous-system";
-import { BrainExplorer } from "./scenes/brain-explorer";
-import { ActionPotential } from "./scenes/action-potential";
-import { SynapseScene } from "./scenes/synapse-scene";
-import { Genogram } from "./scenes/genogram";
-import { HpaLoop } from "./scenes/hpa-loop";
-import { BrainSlicer } from "./scenes/brain-slicer";
-import { AmesRoom } from "./scenes/ames-room";
-import type { AmesRoomData, BrainSlicerData, HpaLoopData, GenogramData, Synapse3dData, ActionPotentialData, BrainExplorerData, NervousSystemData } from "@/lib/study/types";
-import type { AttentionData, ConservationData, DissonanceData, ExperimentData, HypnogramData, IllusionData, ReleaseData, StrangeData, ThoughtRecordData } from "@/lib/study/types";
-import type { CompareData, ConditioningData, MemoryFlowData, StressData, TimelineData } from "@/lib/study/types";
-import type { JourneyData, NeuronData, PathwaysData, ReceptorData } from "@/lib/study/types";
-import type { BrainMapData, CurveData, FlowData, LayersData } from "@/lib/study/types";
 
 /**
  * Pieces inside module text. The tasks (guess, choose, tick, sort) make the
@@ -535,68 +516,10 @@ export function Widget({ kind, data }: { kind: WidgetKind; data: WidgetData }) {
       return <Synapse d={data as SynapseData} />;
     case "reveal":
       return <Reveal d={data as RevealData} />;
-    case "flow":
-      return <Flow d={data as FlowData} />;
-    case "curve":
-      return <Curve d={data as CurveData} />;
-    case "layers":
-      return <Layers d={data as LayersData} />;
-    case "brainmap":
-      return <BrainMap d={data as BrainMapData} />;
-    case "journey":
-      return <Journey d={data as JourneyData} />;
-    case "neuron":
-      return <Neuron d={data as NeuronData} />;
-    case "pathways":
-      return <Pathways d={data as PathwaysData} />;
-    case "receptor":
-      return <Receptor d={data as ReceptorData} />;
-    case "conditioning":
-      return <Conditioning d={data as ConditioningData} />;
-    case "memoryflow":
-      return <MemoryFlow d={data as MemoryFlowData} />;
-    case "stress":
-      return <StressResponse d={data as StressData} />;
-    case "timeline":
-      return <Timeline d={data as TimelineData} />;
-    case "compare":
-      return <Compare d={data as CompareData} />;
-    case "attention":
-      return <Attention d={data as AttentionData} />;
-    case "dissonance":
-      return <Dissonance d={data as DissonanceData} />;
-    case "conservation":
-      return <Conservation d={data as ConservationData} />;
-    case "experiment":
-      return <Experiment d={data as ExperimentData} />;
-    case "release":
-      return <Release d={data as ReleaseData} />;
-    case "thoughtrecord":
-      return <ThoughtRecord d={data as ThoughtRecordData} />;
-    case "hypnogram":
-      return <Hypnogram d={data as HypnogramData} />;
-    case "strange":
-      return <Strange d={data as StrangeData} />;
-    case "illusion":
-      return <Illusion d={data as IllusionData} />;
-    case "nervoussystem":
-      return <NervousSystem d={data as NervousSystemData} />;
-    case "brainexplorer":
-      return <BrainExplorer d={data as BrainExplorerData} />;
-    case "actionpotential":
-      return <ActionPotential d={data as ActionPotentialData} />;
-    case "synapse3d":
-      return <SynapseScene d={data as Synapse3dData} />;
-    case "genogram":
-      return <Genogram d={data as GenogramData} />;
-    case "hpaloop":
-      return <HpaLoop d={data as HpaLoopData} />;
-    case "brainslicer":
-      return <BrainSlicer d={data as BrainSlicerData} />;
-    case "amesroom":
-      return <AmesRoom d={data as AmesRoomData} />;
-    case "figure":
-      return <Figure d={data as FigureData} />;
+    default: {
+      const Heavy = HEAVY_WIDGETS[kind];
+      return Heavy ? <Heavy d={data as never} /> : null;
+    }
   }
 }
 

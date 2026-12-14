@@ -260,7 +260,9 @@ export type StudentMessage = { id: string; title: string; at: string; opened: bo
 
 export type AdminPushKind = "new_doubt" | "new_enquiry" | "falling_behind";
 /** Extra field on PushData for admin notices. */
-export type AdminPushData = { admin: AdminPushKind; id?: string | null };
+/** A safety-net notice with no switch of its own: a session started and nobody pressed Start tracking (`id`: the session). */
+export type AdminAlertKind = "session_not_tracked";
+export type AdminPushData = { admin: AdminPushKind | AdminAlertKind; id?: string | null };
 export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBehind: boolean };
 
 /* ----------------------------------------------------------------- system */

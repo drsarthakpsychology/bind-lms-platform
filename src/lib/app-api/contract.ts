@@ -1158,11 +1158,13 @@ export type PushData = {
   type: string;
   target: AppTarget;
   /** Admin notices only: which one, and the doubt id, person key or student id a tap opens. */
-  admin?: AdminPushKind;
+  admin?: AdminPushKind | AdminAlertKind;
   id?: string | null;
 };
 /** The three admin phone notices (GET/PUT /admin/push-preferences turns each on or off). */
 export type AdminPushKind = "new_doubt" | "new_enquiry" | "falling_behind";
+/** Admin phone notices with no switch of their own (a safety net, always sent): a session started and nobody pressed Start tracking; `id` is the session. */
+export type AdminAlertKind = "session_not_tracked";
 
 // ---------------------------------------------------------------------------
 // Doubts
@@ -1766,7 +1768,7 @@ export type ClinicManualMarkBody = { userId: string; direction: ClinicDirection 
 /** GET /clinic/admin/leave?cohort=&status= */
 export type ClinicLeaveQueue = { v: 1; requests: (ClinicLeaveRequest & { name: string | null; roll: string | null; balance: ClinicLeaveBalance; overLimitNow: boolean })[] };
 /** POST /clinic/admin/leave/:id */
-export type ClinicLeaveDecisionBody = { decision: "approve" | "reject"; note?: string };
+export type ClinicLeaveDecisionBody = { decision: "approve" | "reject"; note?: string; /** Round 12: change a decision already made; a note is needed and the student is told. Older servers refuse it as already decided. */ change?: boolean };
 
 export type ClinicAllowanceRow = { userId: string; name: string | null; roll: string | null; balance: ClinicLeaveBalance; log: { old: number | null; new: number; note: string | null; at: string }[] };
 /** GET /clinic/admin/allowances?cohort= */
@@ -1814,6 +1816,8 @@ export type ClinicPlan = {
   short: { userId: string; name: string | null; visits: number }[];
   /** Students with no batch yet (left out of the plan). */
   noBatch: { userId: string; name: string | null }[];
+  /** Round 12: true when this cohort plans OPD by teams (the case-based plan is retired; open OPD teams). Absent on older servers. */
+  byTeams?: boolean;
 };
 /** POST /clinic/admin/opd/generate: make a draft from today on (keeps published days). */
 export type ClinicGenerateBody = { cohortId: string };
@@ -1889,6 +1893,8 @@ export type ClinicSessionAttendanceRow = ClinicSession & { tracking?: ClinicTrac
 export type ClinicSessionAttendanceList = { v: 1; cohorts: ClinicCohortRef[]; cohortId: string | null; from: string; to: string; sessions: ClinicSessionAttendanceRow[] };
 /** GET /clinic/admin/sessions/:id/attendance/csv */
 export type ClinicAttendanceCsv = { filename: string; csv: string };
+/** GET /clinic/admin/attendance/csv?cohort=&from=&to= (round 12, Super Admin): every session between two dates in one spreadsheet, oldest first. At most 186 days. */
+export type ClinicAttendanceRangeCsv = ClinicAttendanceCsv & { sessions: number };
 
 /* ---------------------------------------------------------------------------
  * OPD by teams (docs/app/API_CONTRACT_CLINIC.md, "OPD teams"). Every field is
@@ -1949,7 +1955,11 @@ export type ClinicBuildTeamsBody = { cohortId: string; batch: ClinicBatch; leadI
 export type ClinicTeamEditBody =
   | { cohortId: string; action: "move"; userId: string; teamId: string }
   | { cohortId: string; action: "lead"; teamId: string; userId: string }
-  | { cohortId: string; action: "rename"; teamId: string; name: string };
+  | { cohortId: string; action: "rename"; teamId: string; name: string }
+  /** Take a student out of the team (round 12). They wait under "not in a team"; their OPD days stay until they join one. */
+  | { cohortId: string; action: "remove"; teamId: string; userId: string }
+  /** Delete a team with nobody in it (round 12). */
+  | { cohortId: string; action: "delete"; teamId: string };
 export type ClinicTeamsResult = { view: ClinicTeamsView; sync: ClinicScheduleSync | null };
 /** PUT /clinic/admin/opd/times */
 export type ClinicTimesBody = { cohortId: string; times: ClinicBatchTimes };
@@ -1957,7 +1967,7 @@ export type ClinicTimesBody = { cohortId: string; times: ClinicBatchTimes };
 /** GET /clinic/admin/opd/day-requests?cohort=&status= */
 export type ClinicDayRequestQueue = { v: 1; ready: boolean; requests: (ClinicDayRequest & { userId: string; name: string | null; roll: string | null; batch: ClinicBatch | null; teamName: string | null; warning: string | null })[] };
 /** POST /clinic/admin/opd/day-requests/:id */
-export type ClinicDayDecisionBody = { decision: "approve" | "reject"; note?: string };
+export type ClinicDayDecisionBody = { decision: "approve" | "reject"; note?: string; /** Round 12: change a decision already made (approved to not approved, or back). Older servers refuse it as already decided. */ change?: boolean };
 
 export type ClinicScheduleDay = {
   date: string;

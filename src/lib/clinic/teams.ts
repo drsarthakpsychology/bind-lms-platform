@@ -258,7 +258,7 @@ export async function buildTeamsFor(db: Db, body: ClinicBuildTeamsBody, actor: s
   return { view: await teamsView(db, cohortId, now), sync };
 }
 
-/** One change by hand: move a student, change a lead, or rename a team. */
+/** One change by hand: move a student, change a lead, rename a team, take a student out of a team, or delete an empty team. */
 export async function editTeam(db: Db, body: ClinicTeamEditBody, actor: string, now: number): Promise<ClinicTeamsResult> {
   const cohortId = await requireCohort(db, body.cohortId);
   await assertSandbox([cohortId]);
@@ -276,6 +276,15 @@ export async function editTeam(db: Db, body: ClinicTeamEditBody, actor: string, 
   } else if (body.action === "lead") {
     if (!loaded.members.some((m) => m.team_id === team.id && m.user_id === body.userId)) throw new ApiFail("bad_request", "The lead must be in the team.", { fields: ["userId"] });
     must(await db.from("clinic_teams").update({ lead_id: body.userId }).eq("id", team.id), null);
+  } else if (body.action === "remove") {
+    // Out of the team, nothing else: their days stay until they join a team (Move, make teams, or Update schedule).
+    if (!loaded.members.some((m) => m.team_id === team.id && m.user_id === body.userId)) throw new ApiFail("conflict", "That student is not in this team any more. Reload and try again.");
+    if (team.lead_id === body.userId) must(await db.from("clinic_teams").update({ lead_id: null }).eq("id", team.id), null);
+    must(await db.from("clinic_team_members").delete().eq("cohort_id", cohortId).eq("user_id", body.userId).eq("team_id", team.id), null);
+  } else if (body.action === "delete") {
+    // Only an empty team: an empty team never gets OPD days, so the schedule does not change.
+    if (loaded.members.some((m) => m.team_id === team.id)) throw new ApiFail("conflict", "Only an empty team can be deleted. Move or take out its students first.");
+    must(await db.from("clinic_teams").delete().eq("id", team.id), null);
   } else {
     const people = await cohortStudents(db, cohortId);
     if (!people.some((p) => p.userId === body.userId)) throw new ApiFail("not_found", "That student is not in this cohort.");

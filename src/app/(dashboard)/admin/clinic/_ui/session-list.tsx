@@ -8,7 +8,13 @@ import { Block, Empty, Field, RowLink, Rows, Status, btn, control } from "../../
  * Attendance by session: every session by the title the owner gave it, found
  * by name, date and kind (a plain GET form, so the address keeps the search).
  */
-export function SessionAttendanceList({ data, q, kind, hrefFor }: { data: ClinicSessionAttendanceList; q: string; kind: string; hrefFor: (id: string) => string }) {
+/** The file of every session between the dates shown (Super Admin only; the page passes `canExport`). */
+export function rangeCsvHref(data: Pick<ClinicSessionAttendanceList, "cohortId" | "from" | "to">): string {
+  const p = new URLSearchParams({ ...(data.cohortId ? { cohort: data.cohortId } : {}), from: data.from, to: data.to });
+  return `/api/admin/clinic/attendance-csv?${p.toString()}`;
+}
+
+export function SessionAttendanceList({ data, q, kind, hrefFor, canExport = false }: { data: ClinicSessionAttendanceList; q: string; kind: string; hrefFor: (id: string) => string; canExport?: boolean }) {
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       <form method="get" role="search" aria-label="Find a session" className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] md:items-end">
@@ -36,6 +42,18 @@ export function SessionAttendanceList({ data, q, kind, hrefFor }: { data: Clinic
           Find
         </button>
       </form>
+      {canExport && data.cohortId ? (
+        (Date.parse(data.to) - Date.parse(data.from)) / 86_400_000 > 186 ? (
+          <p className="type-small text-muted-foreground">To download every session as one file, pick six months or fewer.</p>
+        ) : (
+          <p className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 type-small text-muted-foreground">
+            <a href={rangeCsvHref(data)} download className={btn.quiet}>
+              Download every session in these dates
+            </a>
+            <span>One spreadsheet, {dayShort(data.from)} to {dayShort(data.to)}.</span>
+          </p>
+        )
+      ) : null}
 
       <Block title="Sessions" count={data.sessions.length}>
         {data.sessions.length ? (

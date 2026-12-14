@@ -69,6 +69,34 @@ describe("TeamsAdmin", () => {
     expect(screen.getByText("Pick a lead")).toBeTruthy();
     expect(screen.getByText("Comes on Tue")).toBeTruthy();
   });
+
+  it("asks before a move, saying the time of day changes; take out and delete an empty team ask first", async () => {
+    const cortex = { id: "t1", name: "Team Cortex", batch: "morning" as const, position: 0, leadId: "u1", members: [{ userId: "u1", name: "Asha", roll: null, lead: true, fixedWeekday: null, batchMismatch: false }], days: 3, small: true, big: false };
+    const pons = { id: "t2", name: "Team Pons", batch: "evening" as const, position: 0, leadId: null, members: [], days: 0, small: true, big: false };
+    const change = vi.fn(async () => ({ ok: true as const, data: { view: view(), sync: null } }));
+    render(<TeamsAdmin data={view({ teams: [cortex, pons], waiting: [] })} actions={{ make: noop, change, saveTimes: noop }} canWrite />);
+    fireEvent.change(screen.getByLabelText("Move Asha to"), { target: { value: "t2" } });
+    expect(change).not.toHaveBeenCalled();
+    expect(screen.getByText("Move Asha to Team Pons?")).toBeTruthy();
+    expect(screen.getByText(/Asha's time of day changes to evening \(5 pm to 8 pm\)/)).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Move" }));
+    });
+    expect(change).toHaveBeenCalledWith({ cohortId: "c1", action: "move", teamId: "t2", userId: "u1" });
+    fireEvent.click(screen.getByRole("button", { name: "Take out" }));
+    expect(screen.getByText("Take Asha out of Team Cortex?")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole("button", { name: "Take out" }).at(-1)!);
+    });
+    expect(change).toHaveBeenLastCalledWith({ cohortId: "c1", action: "remove", teamId: "t1", userId: "u1" });
+    expect(screen.getAllByRole("button", { name: "Delete team" })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Delete team" }));
+    expect(screen.getByText("Delete Team Pons?")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole("button", { name: "Delete team" }).at(-1)!);
+    });
+    expect(change).toHaveBeenLastCalledWith({ cohortId: "c1", action: "delete", teamId: "t2" });
+  });
 });
 
 describe("TeamScheduleView", () => {

@@ -36,6 +36,13 @@ const nextConfig: NextConfig = {
   // export far more than any page imports). Shrinks the shared client chunk.
   experimental: {
     optimizePackageImports: ["lucide-react", "motion", "radix-ui"],
+    // A tap with no network waits and retries when the connection returns,
+    // instead of dropping the student onto the browser's "no internet" page.
+    // Server Actions wait the same way. The save note (components/save)
+    // reads the same signal and says the student is offline.
+    // Off until it is tried on a preview build: with it on, every Server Action
+    // waits silently while offline instead of failing with its message.
+    useOffline: false,
   },
   async redirects() {
     return [
