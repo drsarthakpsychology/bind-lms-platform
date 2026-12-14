@@ -5,15 +5,16 @@
    there. Tokens: globals.css, "SIGNATURE MOMENTS". */
 
 .bone {
-  display: block;
   background: var(--ds-hairline);
   opacity: 0;
   animation: in var(--ds-skel-in) var(--ds-ease-out) var(--ds-skel-wait) forwards;
 }
-/* The corners sit in Tailwind's components layer, so a rounded-* class on a
-   Bone (a pill, a field's 12px corner) wins over this default. */
+/* Display and corners sit in Tailwind's components layer, so a class on a
+   Bone wins over these defaults: rounded-* (a pill, a field's 12px corner),
+   hidden md:block (a table column that only shows on wide screens). */
 @layer components {
   .bone {
+    display: block;
     border-radius: 0.375rem;
   }
   .bone.round {

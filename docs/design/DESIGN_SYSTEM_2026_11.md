@@ -283,7 +283,7 @@ loops. Code: `src/components/ds/motion.tsx`; CSS: `src/app/globals.css`,
 | moment | what happens | where it comes from |
 |---|---|---|
 | page change | old page fades out (120ms), new page rises 6px and fades in (220ms). Rows, cards and the hero button tag the move "forward" (new page comes from the right, 16px); `BackLink` tags it "back" (the other way). Tabs and the sidebar get the plain fade. | `PageFrame` wraps its page in `PageMotion` (React `<ViewTransition>`, View Transitions API). Browsers without it keep the old 200ms CSS fade. |
-| loading | the skeleton shows only if loading takes longer than 120ms, then fades out as the page rises in | `LoadingV2` (`SkeletonMotion`, `.ds-skel`) |
+| loading | the page's own still shape shows only if loading takes longer than 140ms, fades in once (320ms), the lime stroke draws slowly (900ms), and it fades out as the page rises in. No pulse. After 3s the words and the wait drawing. Round 12 kit: MOTION_2026_11.md section 9 | `ds/loading.tsx` shapes, `LoadingV2`, `SlowState` |
 | lists | the first 8 rows rise 6px into place, 25ms apart (under 0.45s in all) | `RowList` (`data-ds-list`) |
 | progress | the line fills from empty when it first paints (600ms), then moves with a transition | `ProgressLine`, `Hero` (`.ds-fill`) |
 | numbers | whole numbers up to 9999 (and "72%") count up from 0 once (700ms). The real digits stay in the page, see-through, so the width never shifts and screen readers read the number. | `StatItem`, `Stat` (`CountUp`) |
@@ -316,8 +316,8 @@ was not used.
 ### Motion, round 8 (5 December)
 
 More motion on results, wayfinding, figures and empty states, from one kit:
-`src/components/motion` (`Burst`, `DrawnRule`, `StampBadge`, `SketchUnderline`,
-`Sparks`, `TabGlide`, `IdleArt`, `useLive`). The map, the rules and where each
+`src/components/motion` (`Burst`, `DrawnRule`, `StampBadge`,
+`Sparks`, `TabGlide`, `IdleArt`, `useLive`, and from round 12 `WaitMoment`). The map, the rules and where each
 part is used are in [MOTION_2026_11.md](MOTION_2026_11.md), section 8.
 
 | moment | what happens | where it comes from |
@@ -331,7 +331,7 @@ part is used are in [MOTION_2026_11.md](MOTION_2026_11.md), section 8.
 | empty | a small slow drawing, paused off screen and in a hidden tab | `IdleArt` in `EmptyLine` |
 | figure | a curve draws itself or a signal fires once in view | `<P draw />`, `<Dot pop />`, `data-fire` |
 
-"Nothing loops" now has one exception: `IdleArt`. Page changes already use the
+"Nothing loops" has three exceptions, all slow and paused off screen: `IdleArt`, `WaitMoment` and `PendingRing` (round 12). Page changes already use the
 View Transitions API through React `<ViewTransition>` (`PageMotion`), so no
 second system was added.
 
