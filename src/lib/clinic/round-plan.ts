@@ -1,12 +1,36 @@
-// STUB: replaced by P1 at merge
-/**
- * Placeholder for the OPD preference scheduler (plan section C). Only the
- * exported types and functions the server codes against; every function
- * throws "not built". The real file comes from the P1 builder at merge, and
- * this stub must lose. Server tests replace this module with a small fake.
- */
 import type { ClinicBatch } from "@/lib/app-api/contract";
 import type { GenDay } from "./opd";
+import { nextTeamNames } from "./team-plan";
+import { daysBetween, mondayOf, weekday } from "./time";
+
+/**
+ * OPD by preference rounds: the pure scheduler (no database, no clock, no
+ * Math.random; every random choice comes from a seeded generator).
+ *
+ * Students say morning or evening (or either), the weekdays that suit them
+ * and the dates they cannot come. The admin picks leads. `makeSchedule` then:
+ *   1. decides each student's time of day (asked for first; when a side is
+ *      full, students who lost last time are protected and those who answered
+ *      latest move first),
+ *   2. deals teams per time of day, one per lead, sizes within one of each other,
+ *   3. picks each team's OPD days (avoiding away dates, on ticked weekdays,
+ *      spread over the period, not two in one week),
+ *   4. swaps members between teams when both are better off, then picks days again,
+ *   5. gives make-up visits (with another team) to students away on a team day.
+ *
+ * Hard rules (checked by `checkPlan`, tested as properties):
+ *   1. No visit on a date a student cannot come, none before they joined.
+ *   2. One team per lead; the lead is a member of their own team.
+ *   3. Everyone in a team has the team's time of day.
+ *   4. Team sizes within one of each other inside a time of day, never over the max.
+ *   5. People on a date and time of day never exceed that session's seats.
+ *   6. At most one visit per student per date.
+ *   7. Fixed visits (kept days, logged days) are never moved.
+ *
+ * Team keys: a new team is keyed by its lead (`lead:<userId>`), so a lock
+ * ("keep this student with this lead") survives a new seed. A kept team is
+ * keyed by its `teamId`.
+ */
 
 export const WEIGHTS = { away: 100, day: 10, spread: 3, sameWeek: 15 } as const;
 
@@ -14,86 +38,986 @@ export type RoundStudent = {
   userId: string;
   name: string | null;
   joinedOn: string | null;
+  /** null = never answered. */
   timePref: "morning" | "evening" | "either" | null;
+  /** Ticked days, 0 Sun to 6 Sat; [] = none stated. */
   weekdays: number[];
+  /** Dates away, plus approved leave dates. */
   unavailable: string[];
+  /** First save, never moved by an edit. null = never answered. */
   submittedAt: string | null;
+  /** Earlier published rounds where they did not get their time of day. */
   lostBefore: number;
 };
+
 export type RoundInput = {
+  /** uint32 */
   seed: number;
   students: RoundStudent[];
   leadIds: string[];
+  /** opdDays(...) inside the window, from max(today, start). */
   days: GenDay[];
+  /** 7 */
   caseTarget: number;
+  /** settings.cases_per_visit */
   casesPerVisit: number;
   rule: { min: number; target: number; max: number };
   usedNames: string[];
   keepTeams?: { teamId: string; name: string; batch: ClinicBatch; leadId: string | null; members: string[] }[];
+  /** userId -> team key */
   locks?: Record<string, string>;
+  /** Kept as they are, counted. */
   fixedVisits?: { userId: string; date: string; batch: ClinicBatch }[];
 };
+
 export type PlanTeam = { key: string; teamId: string | null; name: string; batch: ClinicBatch; leadId: string | null; members: string[]; days: string[] };
 export type PlanVisit = { userId: string; date: string; batch: ClinicBatch; teamKey: string; guest: boolean };
-export type PlanPerson = {
-  userId: string;
-  batch: ClinicBatch;
-  teamKey: string;
-  gotTime: boolean | null;
-  visits: number;
-  onTickedDay: number;
-  cases: number;
-  reasons: ("time_full" | "no_answer" | "guest_day" | "short" | "joined_late" | "moved_by_hand")[];
-};
+export type PlanReason = "time_full" | "no_answer" | "guest_day" | "short" | "joined_late" | "moved_by_hand";
+export type PlanPerson = { userId: string; batch: ClinicBatch; teamKey: string; gotTime: boolean | null; visits: number; onTickedDay: number; cases: number; reasons: PlanReason[] };
 export type PlanStats = {
   time: { asked: number; got: number };
+  /**
+   * Over students who ticked days and have at least one visit: `visits` and
+   * `onTicked` count visits; `all` students have every visit on a ticked day,
+   * `most` have some but not all, `none` have none.
+   */
   days: { visits: number; onTicked: number; all: number; most: number; none: number };
+  /** Visits (not fixed ones) on a date the student cannot come or before they joined. Always 0 for a fresh plan. */
   awayClashes: number;
   cases: { visits: number; min: number; max: number; below: string[] };
   sizes: Record<ClinicBatch, { teams: number; min: number; max: number }>;
   noAnswer: number;
+  /** Guest visits (a make-up day with another team). */
   guests: number;
 };
 export type RoundPlan = { v: 1; seed: number; visitsEach: number; teams: PlanTeam[]; visits: PlanVisit[]; people: PlanPerson[]; short: { userId: string; missing: number }[]; stats: PlanStats };
 export type MakeResult = { ok: true; plan: RoundPlan } | { ok: false; reason: "no_students" | "no_days" | "bad_lead" | "more_leads"; batch?: ClinicBatch; more?: number };
+
+/** Hand edits on a draft. `swapLead`: `a` and `b` are team keys; the two leads trade teams. */
 export type PlanEdit =
   | { action: "move"; userId: string; toTeamKey: string }
   | { action: "lead"; teamKey: string; userId: string }
   | { action: "swapLead"; a: string; b: string }
   | { action: "visit"; userId: string; fromDate: string; toDate: string };
-export type PlanProblem = { code: string; userId?: string; date?: string; batch?: ClinicBatch; teamKey?: string };
 
-const notBuilt = (): never => {
-  throw new Error("not built");
+export type PlanProblemCode =
+  | "away"
+  | "before_join"
+  | "away_fixed"
+  | "two_on_date"
+  | "seats"
+  | "no_session"
+  | "wrong_batch"
+  | "fixed_moved"
+  | "lead_gone"
+  | "no_lead"
+  | "lead_not_member"
+  | "lead_twice"
+  | "in_two_teams"
+  | "size_gap"
+  | "over_max"
+  | "lead_no_team"
+  | "not_placed"
+  | "gone";
+
+/** `hard` problems must block Publish; the others are shown as warnings. */
+export type PlanProblem = { code: PlanProblemCode; hard: boolean; userId?: string; date?: string; batch?: ClinicBatch; teamKey?: string; text: string };
+
+/* ------------------------------------------------------------ helpers */
+
+const SIDES: readonly ClinicBatch[] = ["morning", "evening"];
+const other = (b: ClinicBatch): ClinicBatch => (b === "morning" ? "evening" : "morning");
+const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+const sk = (date: string, batch: ClinicBatch) => `${date}|${batch}`;
+const fixedPref = (s: RoundStudent | undefined): ClinicBatch | null => (s?.timePref === "morning" || s?.timePref === "evening" ? s.timePref : null);
+
+/** Seeded generator (uint32 seed), values in [0, 1). */
+export function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A stable number per seed and string (FNV-1a, then a final mix). */
+function hash32(seed: number, s: string): number {
+  let h = (0x811c9dc5 ^ (seed >>> 0)) >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+function shuffle<T>(list: T[], rng: () => number): T[] {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j]!, a[i]!];
+  }
+  return a;
+}
+
+type Ctx = {
+  input: RoundInput;
+  students: RoundStudent[];
+  byId: Map<string, RoundStudent>;
+  away: Map<string, Set<string>>;
+  ticked: Map<string, Set<number>>;
+  tie: (u: string) => number;
+  /** Visits each student aims at: ceil(caseTarget / casesPerVisit). */
+  V: number;
+  cpv: number;
+  sessions: Record<ClinicBatch, GenDay[]>;
+  seats: Map<string, number>;
+  fixed: { userId: string; date: string; batch: ClinicBatch }[];
+  fixedKeys: Set<string>;
 };
 
-export function makeSchedule(_input: RoundInput): MakeResult {
-  return notBuilt();
+function ctxOf(input: RoundInput): Ctx {
+  const students = [...new Map(input.students.map((s) => [s.userId, s])).values()].sort((a, b) => cmp(a.userId, b.userId));
+  const byId = new Map(students.map((s) => [s.userId, s]));
+  const away = new Map(students.map((s) => [s.userId, new Set(s.unavailable)]));
+  const ticked = new Map(students.map((s) => [s.userId, new Set(s.weekdays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))]));
+  const cpv = Math.max(1, Math.floor(input.casesPerVisit) || 1);
+  const V = input.caseTarget > 0 ? Math.ceil(input.caseTarget / cpv) : 0;
+  const sessions: Record<ClinicBatch, GenDay[]> = { morning: [], evening: [] };
+  const seats = new Map<string, number>();
+  const sorted = [...input.days].sort((a, b) => cmp(a.date, b.date) || cmp(a.batch, b.batch) || b.seats - a.seats);
+  for (const d of sorted) {
+    const k = sk(d.date, d.batch);
+    if (seats.has(k) || !SIDES.includes(d.batch)) continue;
+    const n = Math.max(0, Math.floor(d.seats) || 0);
+    seats.set(k, n);
+    sessions[d.batch].push({ date: d.date, batch: d.batch, seats: n });
+  }
+  const fixedMap = new Map<string, { userId: string; date: string; batch: ClinicBatch }>();
+  for (const f of input.fixedVisits ?? []) if (!fixedMap.has(`${f.userId}|${f.date}`)) fixedMap.set(`${f.userId}|${f.date}`, { userId: f.userId, date: f.date, batch: f.batch });
+  const fixed = [...fixedMap.values()].sort((a, b) => cmp(a.date, b.date) || cmp(a.batch, b.batch) || cmp(a.userId, b.userId));
+  return { input, students, byId, away, ticked, tie: (u) => hash32(input.seed, u), V, cpv, sessions, seats, fixed, fixedKeys: new Set(fixedMap.keys()) };
 }
-export function applyEdit(_plan: RoundPlan, _input: RoundInput, _edit: PlanEdit): RoundPlan {
-  return notBuilt();
+
+/** The student can come on this date (not away, not before they joined). Unknown students: no data, so yes. */
+function canCome(ctx: Ctx, u: string, date: string): boolean {
+  const s = ctx.byId.get(u);
+  if (!s) return true;
+  if (s.joinedOn && date < s.joinedOn) return false;
+  return !ctx.away.get(u)!.has(date);
 }
-export function checkPlan(_plan: RoundPlan, _input: RoundInput): PlanProblem[] {
-  return notBuilt();
+
+/** Cost of a member on a team day: away (or not joined yet), or not on a ticked weekday. */
+function memberDayCost(ctx: Ctx, u: string, date: string): number {
+  let c = canCome(ctx, u, date) ? 0 : WEIGHTS.away;
+  const t = ctx.ticked.get(u);
+  if (t && t.size && !t.has(weekday(date))) c += WEIGHTS.day;
+  return c;
 }
-export function planStats(_plan: RoundPlan, _input: RoundInput): PlanStats {
-  return notBuilt();
+
+function byTie(ctx: Ctx) {
+  return (a: string, b: string) => ctx.tie(a) - ctx.tie(b) || cmp(a, b);
 }
-export function suggestLeads(
-  _counts: { morning: number; evening: number; either: number; none: number },
-  _rule: { min: number; target: number; max: number },
-): { morning: number; evening: number; total: number; needed: number } {
-  return notBuilt();
+
+/* --------------------------------------------------------- the visit book */
+
+type Book = { visits: PlanVisit[]; used: Map<string, number>; dates: Map<string, Set<string>>; count: Map<string, number> };
+
+function newBook(): Book {
+  return { visits: [], used: new Map(), dates: new Map(), count: new Map() };
 }
-export function roomCheck(
-  _input: Pick<RoundInput, "days" | "caseTarget" | "casesPerVisit">,
-  _teams: Record<ClinicBatch, { count: number; size: number }>,
-): Record<ClinicBatch, { need: number; have: number }> {
-  return notBuilt();
+
+function addVisit(book: Book, v: PlanVisit) {
+  book.visits.push(v);
+  const k = sk(v.date, v.batch);
+  book.used.set(k, (book.used.get(k) ?? 0) + 1);
+  const d = book.dates.get(v.userId) ?? new Set<string>();
+  d.add(v.date);
+  book.dates.set(v.userId, d);
+  book.count.set(v.userId, (book.count.get(v.userId) ?? 0) + 1);
 }
-export function makeupOptions(_plan: RoundPlan, _input: RoundInput, _userId: string, _date: string): { date: string; batch: ClinicBatch; teamKey: string; freeSeats: number; ticked: boolean }[] {
-  return notBuilt();
+
+function bookOf(visits: readonly PlanVisit[]): Book {
+  const b = newBook();
+  for (const v of visits) addVisit(b, v);
+  return b;
 }
-export function mulberry32(_seed: number): () => number {
-  return notBuilt();
+
+const seatsFree = (ctx: Ctx, book: Book, date: string, batch: ClinicBatch) => (ctx.seats.get(sk(date, batch)) ?? 0) - (book.used.get(sk(date, batch)) ?? 0);
+
+/** Which teams come on a date and time of day ("date|batch" -> team keys, in team order). */
+function teamsOnDay(teams: readonly { key: string; batch: ClinicBatch; days: readonly string[] }[]): Map<string, string[]> {
+  const m = new Map<string, string[]>();
+  for (const t of teams) for (const d of t.days) m.set(sk(d, t.batch), [...(m.get(sk(d, t.batch)) ?? []), t.key]);
+  return m;
+}
+
+/**
+ * Make-up visits for one student, until they have `each` visits: a session of
+ * their time of day with a free seat, on a date they can come and do not have
+ * yet; preferably with a team there, on a ticked weekday, near a missed date,
+ * not in a week they already come.
+ */
+function makeUps(ctx: Ctx, book: Book, u: string, batch: ClinicBatch, ownKey: string, each: number, missed: readonly string[], onDay: Map<string, string[]>) {
+  let k = 0;
+  while ((book.count.get(u) ?? 0) < each) {
+    const mine = book.dates.get(u) ?? new Set<string>();
+    const weeks = new Set([...mine].map((d) => mondayOf(d)));
+    const target = missed[k] ?? null;
+    const t = ctx.ticked.get(u);
+    let best: { s: GenDay; cost: number } | null = null;
+    for (const s of ctx.sessions[batch]) {
+      if (mine.has(s.date) || !canCome(ctx, u, s.date) || seatsFree(ctx, book, s.date, batch) <= 0) continue;
+      const there = onDay.get(sk(s.date, batch)) ?? [];
+      let cost = 0;
+      if (!there.length) cost += WEIGHTS.away;
+      if (t && t.size && !t.has(weekday(s.date))) cost += WEIGHTS.day;
+      if (target) cost += (WEIGHTS.spread * Math.abs(daysBetween(target, s.date))) / 7;
+      if (weeks.has(mondayOf(s.date))) cost += WEIGHTS.sameWeek;
+      if (!best || cost < best.cost) best = { s, cost };
+    }
+    if (!best) return;
+    const there = onDay.get(sk(best.s.date, batch)) ?? [];
+    const teamKey = there.includes(ownKey) ? ownKey : (there[0] ?? ownKey);
+    addVisit(book, { userId: u, date: best.s.date, batch, teamKey, guest: teamKey !== ownKey });
+    k++;
+  }
+}
+
+/** Gives a member their own team's days (up to `each` visits), then make-ups. */
+function giveVisits(ctx: Ctx, book: Book, u: string, team: { key: string; batch: ClinicBatch; days: readonly string[] }, each: number, onDay: Map<string, string[]>) {
+  const missed: string[] = [];
+  for (const d of [...team.days].sort(cmp)) {
+    if ((book.count.get(u) ?? 0) >= each) break;
+    if (book.dates.get(u)?.has(d)) continue;
+    if (!canCome(ctx, u, d) || seatsFree(ctx, book, d, team.batch) <= 0) {
+      missed.push(d);
+      continue;
+    }
+    addVisit(book, { userId: u, date: d, batch: team.batch, teamKey: team.key, guest: false });
+  }
+  makeUps(ctx, book, u, team.batch, team.key, each, missed, onDay);
+}
+
+/* --------------------------------------------------------- team days */
+
+type WTeam = { key: string; teamId: string | null; name: string; batch: ClinicBatch; leadId: string | null; members: string[] };
+
+/**
+ * Picks `room` days for each team of one side. Teams take turns (fewest days
+ * first, the starting team rotates each round); each takes the cheapest
+ * session that has seats for its present members and is not already its date.
+ */
+function assignDays(ctx: Ctx, teams: readonly WTeam[], batch: ClinicBatch, room: number, base: Book): Map<string, string[]> {
+  const slots = ctx.sessions[batch];
+  const out = new Map<string, string[]>(teams.map((t) => [t.key, []]));
+  if (!slots.length || !teams.length || room <= 0) return out;
+  const left = new Map(slots.map((s) => [s.date, s.seats - (base.used.get(sk(s.date, batch)) ?? 0)]));
+  const misses = new Map<string, number>();
+  const L = teams.length;
+  const per = slots.length / room;
+  for (let r = 0; r < room; r++) {
+    const order = teams.map((t, pos) => ({ t, pos })).sort((a, b) => out.get(a.t.key)!.length - out.get(b.t.key)!.length || ((a.pos + r) % L) - ((b.pos + r) % L));
+    for (const { t, pos } of order) {
+      const mine = out.get(t.key)!;
+      const dates = new Set(mine);
+      const weeks = new Set(mine.map((d) => mondayOf(d)));
+      const ideal = Math.floor(((r + (pos + 0.5) / L) * slots.length) / room);
+      let best: { i: number; cost: number; present: number } | null = null;
+      for (let i = 0; i < slots.length; i++) {
+        const s = slots[i]!;
+        if (dates.has(s.date)) continue;
+        let present = 0;
+        let cost = 0;
+        for (const m of t.members) {
+          const come = canCome(ctx, m, s.date);
+          if (!come) cost += WEIGHTS.away;
+          else if (!base.dates.get(m)?.has(s.date)) present++;
+          const tk = ctx.ticked.get(m);
+          if (tk && tk.size && !tk.has(weekday(s.date))) cost += WEIGHTS.day * (1 + (misses.get(m) ?? 0));
+        }
+        if (present > left.get(s.date)!) continue;
+        cost += (WEIGHTS.spread * Math.abs(i - ideal)) / per;
+        if (weeks.has(mondayOf(s.date))) cost += WEIGHTS.sameWeek;
+        if (!best || cost < best.cost) best = { i, cost, present };
+      }
+      if (!best) continue; // the team is short one day; members get make-ups or are reported short
+      const s = slots[best.i]!;
+      mine.push(s.date);
+      left.set(s.date, left.get(s.date)! - best.present);
+      for (const m of t.members) {
+        const tk = ctx.ticked.get(m);
+        if (tk && tk.size && !tk.has(weekday(s.date))) misses.set(m, (misses.get(m) ?? 0) + 1);
+      }
+    }
+  }
+  for (const d of out.values()) d.sort(cmp);
+  return out;
+}
+
+/** Away and ticked-day cost of a set of teams on their days (no spread). */
+function configCost(ctx: Ctx, teams: readonly { key: string; members: readonly string[] }[], days: Map<string, readonly string[]>): number {
+  let c = 0;
+  for (const t of teams) for (const d of days.get(t.key) ?? []) for (const m of t.members) c += memberDayCost(ctx, m, d);
+  return c;
+}
+
+/** Swaps members (same side, neither a lead nor locked) while both are better off. Sizes never change. */
+function improveTeams(ctx: Ctx, teams: WTeam[], days: Map<string, readonly string[]>, fixedPeople: ReadonlySet<string>): WTeam[] {
+  const out = teams.map((t) => ({ ...t, members: [...t.members] }));
+  const teamOf = new Map<string, number>();
+  out.forEach((t, i) => t.members.forEach((m) => teamOf.set(m, i)));
+  const movable = out.flatMap((t) => t.members.filter((m) => m !== t.leadId && !fixedPeople.has(m))).sort(byTie(ctx));
+  const cost = new Map<string, number[]>();
+  for (const u of movable) cost.set(u, out.map((t) => (days.get(t.key) ?? []).reduce((sum, d) => sum + memberDayCost(ctx, u, d), 0)));
+  for (let pass = 0; pass < 20; pass++) {
+    let swapped = false;
+    for (const i of movable) {
+      const ti = teamOf.get(i)!;
+      const ci = cost.get(i)!;
+      let best = 0;
+      let bestJ: string | null = null;
+      for (const j of movable) {
+        const tj = teamOf.get(j)!;
+        if (tj === ti) continue;
+        const cj = cost.get(j)!;
+        const gain = ci[ti]! + cj[tj]! - ci[tj]! - cj[ti]!;
+        if (gain > best) {
+          best = gain;
+          bestJ = j;
+        }
+      }
+      if (bestJ === null) continue;
+      const tj = teamOf.get(bestJ)!;
+      out[ti]!.members[out[ti]!.members.indexOf(i)] = bestJ;
+      out[tj]!.members[out[tj]!.members.indexOf(bestJ)] = i;
+      teamOf.set(i, tj);
+      teamOf.set(bestJ, ti);
+      swapped = true;
+    }
+    if (!swapped) break;
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------ people */
+
+function personOf(ctx: Ctx, u: string, batch: ClinicBatch, teamKey: string, visits: readonly PlanVisit[], each: number, flags: { timeFull: boolean; hand: boolean }): PlanPerson {
+  const s = ctx.byId.get(u);
+  const pref = fixedPref(s);
+  const t = ctx.ticked.get(u);
+  const onTickedDay = t && t.size ? visits.filter((v) => t.has(weekday(v.date))).length : 0;
+  const first = ctx.sessions[batch][0]?.date ?? null;
+  const reasons: PlanReason[] = [];
+  if (flags.timeFull) reasons.push("time_full");
+  if (s && !s.submittedAt) reasons.push("no_answer");
+  if (visits.some((v) => v.guest)) reasons.push("guest_day");
+  if (visits.length < each) reasons.push("short");
+  if (s?.joinedOn && first && s.joinedOn > first) reasons.push("joined_late");
+  if (flags.hand) reasons.push("moved_by_hand");
+  return { userId: u, batch, teamKey, gotTime: pref ? pref === batch : null, visits: visits.length, onTickedDay, cases: visits.length * ctx.cpv, reasons };
+}
+
+const sortVisits = (v: PlanVisit[]) => v.sort((a, b) => cmp(a.date, b.date) || cmp(a.batch, b.batch) || cmp(a.userId, b.userId));
+
+function shortOf(people: readonly PlanPerson[], each: number) {
+  return people.filter((p) => p.visits < each).map((p) => ({ userId: p.userId, missing: each - p.visits }));
+}
+
+/* --------------------------------------------------------- makeSchedule */
+
+export function makeSchedule(input: RoundInput): MakeResult {
+  return makeScheduleWith(input, { improve: true });
+}
+
+/** `makeSchedule` with the swap phase switchable (for tests and comparisons). */
+export function makeScheduleWith(input: RoundInput, opts: { improve: boolean }): MakeResult {
+  const ctx = ctxOf(input);
+  const rng = mulberry32(input.seed);
+  const max = Math.max(1, Math.floor(input.rule.max));
+  if (!ctx.students.length) return { ok: false, reason: "no_students" };
+  if (!ctx.sessions.morning.length && !ctx.sessions.evening.length) return { ok: false, reason: "no_days" };
+  const ids = new Set(ctx.students.map((s) => s.userId));
+  const leads = [...new Set(input.leadIds)].sort(cmp);
+  for (const l of leads) if (!ids.has(l)) return { ok: false, reason: "bad_lead" };
+  const leadSet = new Set(leads);
+
+  // Kept teams: which lead leads which kept team.
+  const keep = input.keepTeams?.length ? [...input.keepTeams].sort((a, b) => cmp(a.name, b.name) || cmp(a.teamId, b.teamId)) : null;
+  const keptLead = new Map<string, string | null>();
+  const leadsKept = new Map<string, { teamId: string; batch: ClinicBatch }>();
+  const keptAlive: NonNullable<RoundInput["keepTeams"]> = [];
+  if (keep) {
+    for (const t of keep) if (t.leadId && leadSet.has(t.leadId) && !leadsKept.has(t.leadId)) {
+      keptLead.set(t.teamId, t.leadId);
+      leadsKept.set(t.leadId, { teamId: t.teamId, batch: t.batch });
+    }
+    for (const t of keep) {
+      if (keptLead.has(t.teamId)) continue;
+      const cand = t.members.filter((m) => leadSet.has(m) && !leadsKept.has(m)).sort(cmp)[0];
+      keptLead.set(t.teamId, cand ?? null);
+      if (cand) leadsKept.set(cand, { teamId: t.teamId, batch: t.batch });
+    }
+    for (const t of keep) if (keptLead.get(t.teamId) || t.members.some((m) => ids.has(m))) keptAlive.push(t);
+  }
+
+  /* 1. TIME OF DAY */
+  const side = new Map<string, ClinicBatch>();
+  const L: Record<ClinicBatch, number> = { morning: 0, evening: 0 };
+  const N: Record<ClinicBatch, number> = { morning: 0, evening: 0 };
+  for (const t of keptAlive) if (!keptLead.get(t.teamId)) L[t.batch]++;
+  const flexLeads: string[] = [];
+  for (const l of leads) {
+    const b = leadsKept.get(l)?.batch ?? fixedPref(ctx.byId.get(l));
+    if (!b) {
+      flexLeads.push(l);
+      continue;
+    }
+    side.set(l, b);
+    L[b]++;
+    N[b]++;
+  }
+  const demand: Record<ClinicBatch, number> = { morning: 0, evening: 0 };
+  for (const s of ctx.students) {
+    const p = fixedPref(s);
+    if (p && !leadSet.has(s.userId)) demand[p]++;
+  }
+  const load = (b: ClinicBatch) => (L[b] === 0 ? (demand[b] + N[b] > 0 ? Infinity : -1) : (demand[b] + N[b]) / L[b]);
+  for (const l of flexLeads.sort(byTie(ctx))) {
+    const b = load("evening") > load("morning") || (load("evening") === load("morning") && L.evening < L.morning) ? "evening" : "morning";
+    side.set(l, b);
+    L[b]++;
+    N[b]++;
+  }
+  const keyBatch = new Map<string, ClinicBatch>();
+  for (const t of keptAlive) keyBatch.set(t.teamId, t.batch);
+  for (const l of leads) if (!leadsKept.has(l)) keyBatch.set(`lead:${l}`, side.get(l)!);
+  const locked = new Map<string, string>();
+  for (const s of ctx.students) {
+    if (leadSet.has(s.userId)) continue;
+    const k = input.locks?.[s.userId];
+    if (k && keyBatch.has(k)) {
+      locked.set(s.userId, k);
+      side.set(s.userId, keyBatch.get(k)!);
+      N[keyBatch.get(k)!]++;
+    }
+  }
+  const flex: RoundStudent[] = [];
+  for (const s of ctx.students) {
+    if (side.has(s.userId)) continue;
+    const p = fixedPref(s);
+    if (p) {
+      side.set(s.userId, p);
+      N[p]++;
+    } else flex.push(s);
+  }
+  flex.sort((a, b) => Number(!a.submittedAt) - Number(!b.submittedAt) || byTie(ctx)(a.userId, b.userId));
+  for (const s of flex) {
+    const ratio = (b: ClinicBatch) => (L[b] > 0 ? (N[b] + 1) / L[b] : Infinity);
+    const rm = ratio("morning");
+    const re = ratio("evening");
+    const b = re < rm || (re === rm && N.evening < N.morning) ? "evening" : "morning";
+    side.set(s.userId, b);
+    N[b]++;
+  }
+  const timeFull = new Set<string>();
+  for (const b of SIDES) {
+    const o = other(b);
+    while (N[b] > max * L[b] && N[o] < max * L[o]) {
+      const cands = ctx.students.filter((s) => side.get(s.userId) === b && !leadSet.has(s.userId) && !locked.has(s.userId));
+      if (!cands.length) break;
+      cands.sort(
+        (x, y) =>
+          Number(Boolean(fixedPref(x))) - Number(Boolean(fixedPref(y))) ||
+          x.lostBefore - y.lostBefore ||
+          cmp(y.submittedAt ?? "￿", x.submittedAt ?? "￿") ||
+          byTie(ctx)(x.userId, y.userId),
+      );
+      const loser = cands[0]!;
+      side.set(loser.userId, o);
+      N[b]--;
+      N[o]++;
+      if (fixedPref(loser)) timeFull.add(loser.userId);
+    }
+    if (N[b] > max * L[b]) return { ok: false, reason: "more_leads", batch: b, more: Math.ceil(N[b] / max) - L[b] };
+  }
+  for (const b of SIDES) if (N[b] > 0 && !ctx.sessions[b].length) return { ok: false, reason: "no_days", batch: b };
+
+  /* 2. TEAMS, per side */
+  const onSide = (b: ClinicBatch) => ctx.students.filter((s) => side.get(s.userId) === b).map((s) => s.userId);
+  const teamsBy: Record<ClinicBatch, WTeam[]> = { morning: [], evening: [] };
+  for (const b of SIDES) {
+    const people = onSide(b);
+    if (!people.length) continue;
+    const placed = new Set<string>();
+    let teams: WTeam[];
+    if (!keep) {
+      teams = leads.filter((l) => side.get(l) === b).map((l) => ({ key: `lead:${l}`, teamId: null, name: "", batch: b, leadId: l, members: [l] }));
+      for (const l of teams) placed.add(l.leadId!);
+      const n = people.length;
+      const Lb = teams.length;
+      const bigger = new Set(shuffle(teams.map((_, i) => i), rng).slice(0, n % Lb));
+      const size = teams.map((_, i) => Math.floor(n / Lb) + (bigger.has(i) ? 1 : 0));
+      for (const u of people) {
+        const k = locked.get(u);
+        const t = k ? teams.find((x) => x.key === k) : undefined;
+        if (t) {
+          t.members.push(u);
+          placed.add(u);
+        }
+      }
+      const rest = shuffle(people.filter((u) => !placed.has(u)), rng);
+      let at = 0;
+      for (const u of rest) {
+        let pick = -1;
+        for (let k = 0; k < Lb; k++) {
+          const i = (at + k) % Lb;
+          if (teams[i]!.members.length < size[i]!) {
+            pick = i;
+            break;
+          }
+        }
+        if (pick < 0) pick = teams.reduce((m, t, i) => (t.members.length < teams[m]!.members.length ? i : m), 0);
+        teams[pick]!.members.push(u);
+        at = pick + 1;
+      }
+    } else {
+      teams = keptAlive
+        .filter((t) => t.batch === b)
+        .map((t) => {
+          const lead = keptLead.get(t.teamId) ?? null;
+          const members = lead ? [lead] : [];
+          if (lead) placed.add(lead);
+          for (const m of [...new Set(t.members)].sort(cmp)) {
+            if (placed.has(m) || side.get(m) !== b || leadSet.has(m) || locked.has(m)) continue;
+            members.push(m);
+            placed.add(m);
+          }
+          return { key: t.teamId, teamId: t.teamId, name: t.name, batch: b, leadId: lead, members };
+        });
+      for (const l of leads) if (side.get(l) === b && !leadsKept.has(l)) {
+        teams.push({ key: `lead:${l}`, teamId: null, name: "", batch: b, leadId: l, members: [l] });
+        placed.add(l);
+      }
+      for (const u of people) {
+        const k = locked.get(u);
+        const t = k ? teams.find((x) => x.key === k) : undefined;
+        if (t && !placed.has(u)) {
+          t.members.push(u);
+          placed.add(u);
+        }
+      }
+      const smallest = () => teams.reduce((m, t, i) => (t.members.length < teams[m]!.members.length ? i : m), 0);
+      for (const u of people.filter((x) => !placed.has(x)).sort(byTie(ctx))) {
+        teams[smallest()]!.members.push(u);
+        placed.add(u);
+      }
+      // Even out: move the newest-dealt movable member from the largest team to the smallest.
+      for (let guard = 0; guard < 1000; guard++) {
+        const big = teams.reduce((m, t, i) => (t.members.length > teams[m]!.members.length ? i : m), 0);
+        const small = smallest();
+        if (teams[big]!.members.length - teams[small]!.members.length <= 1) break;
+        const movable = teams[big]!.members.filter((m) => m !== teams[big]!.leadId && !locked.has(m)).sort(byTie(ctx));
+        const u = movable.at(-1);
+        if (!u) break;
+        teams[big]!.members = teams[big]!.members.filter((m) => m !== u);
+        teams[small]!.members.push(u);
+      }
+    }
+    teamsBy[b] = teams;
+  }
+  const all = [...teamsBy.morning, ...teamsBy.evening];
+  const fresh = nextTeamNames([...input.usedNames, ...all.filter((t) => t.name).map((t) => t.name)], all.filter((t) => !t.name).length);
+  let fi = 0;
+  for (const t of all) if (!t.name) t.name = fresh[fi++]!;
+
+  /* 3. DAYS: how many each side can give, then the same for everyone */
+  const base = newBook();
+  for (const f of ctx.fixed) {
+    const own = side.get(f.userId);
+    addVisit(base, { userId: f.userId, date: f.date, batch: f.batch, teamKey: "", guest: own !== f.batch });
+  }
+  let room = ctx.V;
+  for (const b of SIDES) {
+    const teams = teamsBy[b];
+    if (!teams.length) continue;
+    const biggest = Math.max(...teams.map((t) => t.members.length));
+    const slots = ctx.sessions[b].reduce((n, s) => n + Math.floor(Math.max(0, s.seats - (base.used.get(sk(s.date, b)) ?? 0)) / Math.max(1, biggest)), 0);
+    room = Math.min(room, Math.floor(slots / teams.length));
+  }
+  room = Math.max(0, room);
+
+  /* 4 and 5. IMPROVE by swaps, days again; keep whichever costs less */
+  const fixedPeople = new Set([...locked.keys()]);
+  for (const b of SIDES) {
+    const plain = teamsBy[b];
+    if (!plain.length) continue;
+    const plainDays = assignDays(ctx, plain, b, room, base);
+    let chosen = { teams: plain, days: plainDays };
+    // Kept teams keep their members: no swaps then.
+    if (opts.improve && !keep) {
+      const swapped = improveTeams(ctx, plain, plainDays, fixedPeople);
+      const newDays = assignDays(ctx, swapped, b, room, base);
+      if (configCost(ctx, swapped, newDays) < configCost(ctx, plain, plainDays)) chosen = { teams: swapped, days: newDays };
+    }
+    teamsBy[b] = chosen.teams.map((t) => Object.assign(t, { days: chosen.days.get(t.key) ?? [] }));
+  }
+  const teams: PlanTeam[] = [...teamsBy.morning, ...teamsBy.evening].map((t) => ({
+    key: t.key,
+    teamId: t.teamId,
+    name: t.name,
+    batch: t.batch,
+    leadId: t.leadId,
+    members: t.leadId ? [t.leadId, ...t.members.filter((m) => m !== t.leadId).sort(cmp)] : [...t.members].sort(cmp),
+    days: [...((t as WTeam & { days?: string[] }).days ?? [])],
+  }));
+  const keyOf = new Map<string, PlanTeam>();
+  for (const t of teams) for (const m of t.members) keyOf.set(m, t);
+  const onDay = teamsOnDay(teams);
+
+  /* 6. VISITS: own team days in date order, then make-ups */
+  const book = newBook();
+  for (const f of ctx.fixed) {
+    const own = keyOf.get(f.userId);
+    const there = onDay.get(sk(f.date, f.batch)) ?? [];
+    const teamKey = own && there.includes(own.key) ? own.key : (there[0] ?? own?.key ?? "");
+    addVisit(book, { userId: f.userId, date: f.date, batch: f.batch, teamKey, guest: teamKey !== own?.key });
+  }
+  const missed = new Map<string, string[]>();
+  const calendar = teams.flatMap((t) => t.days.map((d) => ({ d, t }))).sort((a, b) => cmp(a.d, b.d) || cmp(a.t.batch, b.t.batch));
+  for (const { d, t } of calendar) {
+    for (const m of t.members) {
+      if ((book.count.get(m) ?? 0) >= room || book.dates.get(m)?.has(d)) continue;
+      if (!canCome(ctx, m, d) || seatsFree(ctx, book, d, t.batch) <= 0) {
+        missed.set(m, [...(missed.get(m) ?? []), d]);
+        continue;
+      }
+      addVisit(book, { userId: m, date: d, batch: t.batch, teamKey: t.key, guest: false });
+    }
+  }
+  const needy = ctx.students
+    .map((s) => s.userId)
+    .filter((u) => keyOf.has(u))
+    .sort((a, b) => (book.count.get(a) ?? 0) - (book.count.get(b) ?? 0) || cmp(ctx.byId.get(a)!.submittedAt ?? "￿", ctx.byId.get(b)!.submittedAt ?? "￿") || byTie(ctx)(a, b));
+  for (const u of needy) {
+    const t = keyOf.get(u)!;
+    makeUps(ctx, book, u, t.batch, t.key, room, missed.get(u) ?? [], onDay);
+  }
+
+  /* 7. PEOPLE AND STATS */
+  const visits = sortVisits(book.visits);
+  const byUser = new Map<string, PlanVisit[]>();
+  for (const v of visits) byUser.set(v.userId, [...(byUser.get(v.userId) ?? []), v]);
+  const people = ctx.students.map((s) => {
+    const t = keyOf.get(s.userId)!;
+    return personOf(ctx, s.userId, t.batch, t.key, byUser.get(s.userId) ?? [], room, { timeFull: timeFull.has(s.userId), hand: locked.has(s.userId) });
+  });
+  const plan: RoundPlan = { v: 1, seed: input.seed >>> 0, visitsEach: room, teams, visits, people, short: shortOf(people, room), stats: null as unknown as PlanStats };
+  plan.stats = planStats(plan, input);
+  return { ok: true, plan };
+}
+
+/* ---------------------------------------------------------------- stats */
+
+export function planStats(plan: RoundPlan, input: RoundInput): PlanStats {
+  const ctx = ctxOf(input);
+  const byUser = new Map<string, PlanVisit[]>();
+  for (const v of plan.visits) byUser.set(v.userId, [...(byUser.get(v.userId) ?? []), v]);
+  let asked = 0;
+  let got = 0;
+  let noAnswer = 0;
+  const days = { visits: 0, onTicked: 0, all: 0, most: 0, none: 0 };
+  const counts: number[] = [];
+  const below: string[] = [];
+  for (const p of plan.people) {
+    const s = ctx.byId.get(p.userId);
+    const pref = fixedPref(s);
+    if (pref) {
+      asked++;
+      if (pref === p.batch) got++;
+    }
+    if (s && !s.submittedAt) noAnswer++;
+    const mine = byUser.get(p.userId) ?? [];
+    counts.push(mine.length);
+    if (mine.length < plan.visitsEach) below.push(p.userId);
+    const t = ctx.ticked.get(p.userId);
+    if (t && t.size && mine.length) {
+      const on = mine.filter((v) => t.has(weekday(v.date))).length;
+      days.visits += mine.length;
+      days.onTicked += on;
+      if (on === mine.length) days.all++;
+      else if (on === 0) days.none++;
+      else days.most++;
+    }
+  }
+  const sizes = {} as PlanStats["sizes"];
+  for (const b of SIDES) {
+    const ns = plan.teams.filter((t) => t.batch === b).map((t) => t.members.length);
+    sizes[b] = { teams: ns.length, min: ns.length ? Math.min(...ns) : 0, max: ns.length ? Math.max(...ns) : 0 };
+  }
+  const awayClashes = plan.visits.filter((v) => !ctx.fixedKeys.has(`${v.userId}|${v.date}`) && !canCome(ctx, v.userId, v.date)).length;
+  return {
+    time: { asked, got },
+    days,
+    awayClashes,
+    cases: { visits: plan.visitsEach, min: counts.length ? Math.min(...counts) : 0, max: counts.length ? Math.max(...counts) : 0, below: below.sort(cmp) },
+    sizes,
+    noAnswer,
+    guests: plan.visits.filter((v) => v.guest && !ctx.fixedKeys.has(`${v.userId}|${v.date}`)).length,
+  };
+}
+
+/* ----------------------------------------------------------- hand edits */
+
+/** Rebuilds people (only `touched` are recomputed), short and stats. */
+function finish(ctx: Ctx, plan: RoundPlan, teams: PlanTeam[], visits: PlanVisit[], touched: ReadonlySet<string>, hand: ReadonlySet<string>): RoundPlan {
+  const keyOf = new Map<string, PlanTeam>();
+  for (const t of teams) for (const m of t.members) keyOf.set(m, t);
+  const sorted = sortVisits(visits);
+  const people = plan.people.map((p) => {
+    if (!touched.has(p.userId)) return p;
+    const t = keyOf.get(p.userId);
+    if (!t) return p;
+    const mine = sorted.filter((v) => v.userId === p.userId);
+    return personOf(ctx, p.userId, t.batch, t.key, mine, plan.visitsEach, { timeFull: p.reasons.includes("time_full") && !hand.has(p.userId), hand: hand.has(p.userId) || p.reasons.includes("moved_by_hand") });
+  });
+  const next: RoundPlan = { ...plan, teams, visits: sorted, people, short: shortOf(people, plan.visitsEach) };
+  next.stats = planStats(next, ctx.input);
+  return next;
+}
+
+/** Drops a student's visits (not fixed ones) and gives them their team's days and make-ups again. */
+function revisit(ctx: Ctx, plan: RoundPlan, teams: PlanTeam[], visits: PlanVisit[], users: readonly string[]): PlanVisit[] {
+  const drop = new Set(users);
+  const kept = visits.filter((v) => !drop.has(v.userId) || ctx.fixedKeys.has(`${v.userId}|${v.date}`));
+  const book = bookOf(kept);
+  const onDay = teamsOnDay(teams);
+  for (const u of users) {
+    const t = teams.find((x) => x.members.includes(u));
+    if (t) giveVisits(ctx, book, u, t, plan.visitsEach, onDay);
+  }
+  return book.visits;
+}
+
+/**
+ * One hand edit on a draft. Returns the same plan object when the edit cannot
+ * be done (unknown student or team, a lead moved by `move`, no free seat, an
+ * away date, or a fixed visit), so the caller can tell nothing changed.
+ */
+export function applyEdit(plan: RoundPlan, input: RoundInput, edit: PlanEdit): RoundPlan {
+  const ctx = ctxOf(input);
+  const teams = plan.teams.map((t) => ({ ...t, members: [...t.members], days: [...t.days] }));
+  const teamOfUser = (u: string) => teams.find((t) => t.members.includes(u));
+  if (edit.action === "move") {
+    const from = teamOfUser(edit.userId);
+    const to = teams.find((t) => t.key === edit.toTeamKey);
+    if (!from || !to || from === to || from.leadId === edit.userId) return plan;
+    from.members = from.members.filter((m) => m !== edit.userId);
+    to.members = [...to.members, edit.userId];
+    const visits = revisit(ctx, plan, teams, plan.visits, [edit.userId]);
+    return finish(ctx, plan, teams, visits, new Set([edit.userId]), new Set([edit.userId]));
+  }
+  if (edit.action === "lead") {
+    const t = teams.find((x) => x.key === edit.teamKey);
+    if (!t || !t.members.includes(edit.userId) || t.leadId === edit.userId) return plan;
+    if (teams.some((x) => x !== t && x.leadId === edit.userId)) return plan;
+    t.leadId = edit.userId;
+    t.members = [edit.userId, ...t.members.filter((m) => m !== edit.userId)];
+    return finish(ctx, plan, teams, plan.visits, new Set(), new Set());
+  }
+  if (edit.action === "swapLead") {
+    const a = teams.find((x) => x.key === edit.a);
+    const b = teams.find((x) => x.key === edit.b);
+    if (!a || !b || a === b || !a.leadId || !b.leadId) return plan;
+    const la = a.leadId;
+    const lb = b.leadId;
+    a.members = [lb, ...a.members.filter((m) => m !== la)];
+    b.members = [la, ...b.members.filter((m) => m !== lb)];
+    a.leadId = lb;
+    b.leadId = la;
+    const visits = revisit(ctx, plan, teams, plan.visits, [la, lb]);
+    return finish(ctx, plan, teams, visits, new Set([la, lb]), new Set());
+  }
+  // visit: move one visit to another date with a free seat
+  const own = teamOfUser(edit.userId);
+  const v = plan.visits.find((x) => x.userId === edit.userId && x.date === edit.fromDate);
+  if (!own || !v || ctx.fixedKeys.has(`${v.userId}|${v.date}`)) return plan;
+  if (edit.toDate === edit.fromDate || !canCome(ctx, edit.userId, edit.toDate)) return plan;
+  const rest = plan.visits.filter((x) => x !== v);
+  const book = bookOf(rest);
+  if (book.dates.get(edit.userId)?.has(edit.toDate)) return plan;
+  const batch = [own.batch, other(own.batch)].find((b) => ctx.seats.has(sk(edit.toDate, b)) && seatsFree(ctx, book, edit.toDate, b) > 0);
+  if (!batch) return plan;
+  const there = teamsOnDay(teams).get(sk(edit.toDate, batch)) ?? [];
+  const teamKey = there.includes(own.key) ? own.key : (there[0] ?? own.key);
+  addVisit(book, { userId: edit.userId, date: edit.toDate, batch, teamKey, guest: teamKey !== own.key });
+  return finish(ctx, plan, teams, book.visits, new Set([edit.userId]), new Set());
+}
+
+/* --------------------------------------------------------------- checks */
+
+const sideWord = (b: ClinicBatch) => (b === "morning" ? "morning" : "evening");
+
+/** The hard rules (and a few warnings) checked against the current data. */
+export function checkPlan(plan: RoundPlan, input: RoundInput): PlanProblem[] {
+  const ctx = ctxOf(input);
+  const out: PlanProblem[] = [];
+  const name = (u: string) => ctx.byId.get(u)?.name || "A student";
+  const teamByKey = new Map(plan.teams.map((t) => [t.key, t]));
+  const teamOf = new Map<string, PlanTeam>();
+  for (const t of plan.teams)
+    for (const m of t.members) {
+      if (teamOf.has(m) && teamOf.get(m) !== t) out.push({ code: "in_two_teams", hard: true, userId: m, teamKey: t.key, text: `${name(m)} is in two teams.` });
+      else teamOf.set(m, t);
+    }
+
+  // 1, 5, 6: visits
+  const perDay = new Map<string, number>();
+  const seen = new Set<string>();
+  for (const v of plan.visits) {
+    const fixed = ctx.fixedKeys.has(`${v.userId}|${v.date}`);
+    const s = ctx.byId.get(v.userId);
+    if (s && s.joinedOn && v.date < s.joinedOn && !fixed) out.push({ code: "before_join", hard: true, userId: v.userId, date: v.date, batch: v.batch, text: `${name(v.userId)} is placed on ${v.date}, before they joined.` });
+    else if (s && ctx.away.get(v.userId)!.has(v.date)) out.push({ code: fixed ? "away_fixed" : "away", hard: !fixed, userId: v.userId, date: v.date, batch: v.batch, text: fixed ? `${name(v.userId)} has a kept day on ${v.date}, a date they cannot come.` : `${name(v.userId)} is placed on ${v.date}, a date they cannot come.` });
+    const dayKey = `${v.userId}|${v.date}`;
+    if (seen.has(dayKey)) out.push({ code: "two_on_date", hard: true, userId: v.userId, date: v.date, text: `${name(v.userId)} has two visits on ${v.date}.` });
+    seen.add(dayKey);
+    perDay.set(sk(v.date, v.batch), (perDay.get(sk(v.date, v.batch)) ?? 0) + 1);
+    if (!fixed) {
+      const t = teamByKey.get(v.teamKey);
+      if (t && t.batch !== v.batch) out.push({ code: "wrong_batch", hard: true, userId: v.userId, date: v.date, batch: v.batch, text: `${name(v.userId)} comes with ${t.name} on ${v.date} in the ${sideWord(v.batch)}, but that team comes in the ${sideWord(t.batch)}.` });
+      const own = teamOf.get(v.userId);
+      if (own && own.batch !== v.batch) out.push({ code: "wrong_batch", hard: true, userId: v.userId, date: v.date, batch: v.batch, text: `${name(v.userId)} is in a ${sideWord(own.batch)} team but placed in the ${sideWord(v.batch)} on ${v.date}.` });
+    }
+  }
+  for (const [k, n] of perDay) {
+    const [date, batch] = k.split("|") as [string, ClinicBatch];
+    const seats = ctx.seats.get(k);
+    if (seats === undefined) {
+      const onlyFixed = plan.visits.filter((v) => v.date === date && v.batch === batch).every((v) => ctx.fixedKeys.has(`${v.userId}|${v.date}`));
+      if (!onlyFixed) out.push({ code: "no_session", hard: true, date, batch, text: `There is no ${sideWord(batch)} OPD on ${date} now, but ${n} ${n === 1 ? "student is" : "students are"} placed there.` });
+    } else if (n > seats) out.push({ code: "seats", hard: true, date, batch, text: `${date} ${sideWord(batch)} has ${n} students for ${seats} seats.` });
+  }
+
+  // 7: fixed visits kept
+  const has = new Set(plan.visits.map((v) => `${v.userId}|${v.date}|${v.batch}`));
+  for (const f of ctx.fixed) if (!has.has(`${f.userId}|${f.date}|${f.batch}`)) out.push({ code: "fixed_moved", hard: true, userId: f.userId, date: f.date, batch: f.batch, text: `A kept day of ${name(f.userId)} on ${f.date} is missing.` });
+
+  // 2: leads
+  const leadCount = new Map<string, number>();
+  for (const t of plan.teams) {
+    if (!t.leadId) {
+      out.push({ code: "no_lead", hard: true, teamKey: t.key, text: `${t.name} has no lead. Pick a new lead.` });
+      continue;
+    }
+    leadCount.set(t.leadId, (leadCount.get(t.leadId) ?? 0) + 1);
+    if (!ctx.byId.has(t.leadId)) out.push({ code: "lead_gone", hard: true, userId: t.leadId, teamKey: t.key, text: `The lead of ${t.name} is no longer in the cohort. Pick a new lead.` });
+    else if (!t.members.includes(t.leadId)) out.push({ code: "lead_not_member", hard: true, userId: t.leadId, teamKey: t.key, text: `${name(t.leadId)} leads ${t.name} but is not in it.` });
+  }
+  for (const [u, n] of leadCount) if (n > 1) out.push({ code: "lead_twice", hard: true, userId: u, text: `${name(u)} leads ${n} teams.` });
+  for (const l of new Set(input.leadIds)) if (!leadCount.has(l) && ctx.byId.has(l)) out.push({ code: "lead_no_team", hard: false, userId: l, text: `${name(l)} is picked as a lead but has no team. Make the schedule again to give them one.` });
+
+  // 3: time of day of members (a member's own visits are checked above; here the person row)
+  for (const p of plan.people) {
+    const t = teamOf.get(p.userId);
+    if (t && t.batch !== p.batch) out.push({ code: "wrong_batch", hard: true, userId: p.userId, teamKey: t.key, text: `${name(p.userId)} is in ${t.name} (${sideWord(t.batch)}) but listed for the ${sideWord(p.batch)}.` });
+  }
+
+  // 4: sizes
+  for (const b of SIDES) {
+    const ts = plan.teams.filter((t) => t.batch === b);
+    if (!ts.length) continue;
+    const ns = ts.map((t) => t.members.length);
+    if (Math.max(...ns) - Math.min(...ns) > 1) out.push({ code: "size_gap", hard: false, batch: b, text: `${b === "morning" ? "Morning" : "Evening"} teams have between ${Math.min(...ns)} and ${Math.max(...ns)} students.` });
+    for (const t of ts) if (t.members.length > input.rule.max) out.push({ code: "over_max", hard: false, batch: b, teamKey: t.key, text: `${t.name} has ${t.members.length} students, more than ${input.rule.max}.` });
+  }
+
+  // Students added or gone since the plan was made
+  for (const s of ctx.students) if (!teamOf.has(s.userId)) out.push({ code: "not_placed", hard: false, userId: s.userId, text: `${name(s.userId)} is not in the schedule.` });
+  for (const u of teamOf.keys()) if (!ctx.byId.has(u)) out.push({ code: "gone", hard: false, userId: u, text: "A student in the schedule is no longer in the cohort." });
+  return out;
+}
+
+/* ------------------------------------------------------- admin helpers */
+
+/**
+ * How many leads to pick. Students who said either, or have not answered,
+ * are split between morning and evening in proportion (half each when nobody
+ * chose a side). Per side: max(ceil(n / max), round(n / target)), at least 1.
+ */
+export function suggestLeads(counts: { morning: number; evening: number; either: number; none: number }, rule: { min: number; target: number; max: number }): { morning: number; evening: number; total: number; needed: number } {
+  const m = Math.max(0, Math.floor(counts.morning) || 0);
+  const e = Math.max(0, Math.floor(counts.evening) || 0);
+  const extra = Math.max(0, Math.floor(counts.either) || 0) + Math.max(0, Math.floor(counts.none) || 0);
+  const mAdd = m + e > 0 ? Math.round((extra * m) / (m + e)) : Math.ceil(extra / 2);
+  const nm = m + mAdd;
+  const ne = e + extra - mAdd;
+  const max = Math.max(1, rule.max);
+  const target = Math.max(1, rule.target);
+  const one = (n: number) => (n > 0 ? Math.max(Math.ceil(n / max), Math.round(n / target), 1) : 0);
+  const morning = one(nm);
+  const evening = one(ne);
+  return { morning, evening, total: morning + evening, needed: Math.ceil(nm / max) + Math.ceil(ne / max) };
+}
+
+/**
+ * Days needed against days there are, per time of day. need = teams x visits
+ * each; have = team-days the sessions hold (seats / team size per session).
+ */
+export function roomCheck(input: Pick<RoundInput, "days" | "caseTarget" | "casesPerVisit">, teams: Record<ClinicBatch, { count: number; size: number }>): Record<ClinicBatch, { need: number; have: number }> {
+  const cpv = Math.max(1, Math.floor(input.casesPerVisit) || 1);
+  const V = input.caseTarget > 0 ? Math.ceil(input.caseTarget / cpv) : 0;
+  const out = {} as Record<ClinicBatch, { need: number; have: number }>;
+  for (const b of SIDES) {
+    const t = teams[b] ?? { count: 0, size: 0 };
+    const seen = new Set<string>();
+    let have = 0;
+    for (const d of input.days) {
+      if (d.batch !== b || seen.has(d.date)) continue;
+      seen.add(d.date);
+      have += t.size > 0 ? Math.floor(Math.max(0, d.seats) / t.size) : d.seats > 0 ? 1 : 0;
+    }
+    out[b] = { need: Math.max(0, t.count) * V, have };
+  }
+  return out;
+}
+
+/**
+ * Replacement dates for one student's date (a change request): sessions with
+ * a free seat on dates the student can come and does not have. Their own time
+ * of day first, then a ticked weekday, then a team there, then the nearest date.
+ */
+export function makeupOptions(plan: RoundPlan, input: RoundInput, userId: string, date: string): { date: string; batch: ClinicBatch; teamKey: string; freeSeats: number; ticked: boolean }[] {
+  const ctx = ctxOf(input);
+  const own = plan.teams.find((t) => t.members.includes(userId));
+  if (!own) return [];
+  const book = bookOf(plan.visits.filter((v) => !(v.userId === userId && v.date === date)));
+  const onDay = teamsOnDay(plan.teams);
+  const t = ctx.ticked.get(userId);
+  const out: { date: string; batch: ClinicBatch; teamKey: string; freeSeats: number; ticked: boolean; there: boolean }[] = [];
+  for (const b of SIDES)
+    for (const s of ctx.sessions[b]) {
+      if (s.date === date || book.dates.get(userId)?.has(s.date) || !canCome(ctx, userId, s.date)) continue;
+      const free = seatsFree(ctx, book, s.date, b);
+      if (free <= 0) continue;
+      const there = onDay.get(sk(s.date, b)) ?? [];
+      const teamKey = there.includes(own.key) ? own.key : (there[0] ?? own.key);
+      out.push({ date: s.date, batch: b, teamKey, freeSeats: free, ticked: Boolean(t?.has(weekday(s.date))), there: there.length > 0 });
+    }
+  out.sort(
+    (a, b) =>
+      Number(b.batch === own.batch) - Number(a.batch === own.batch) ||
+      Number(b.ticked) - Number(a.ticked) ||
+      Number(b.there) - Number(a.there) ||
+      Math.abs(daysBetween(date, a.date)) - Math.abs(daysBetween(date, b.date)) ||
+      cmp(a.date, b.date),
+  );
+  return out.map((o) => ({ date: o.date, batch: o.batch, teamKey: o.teamKey, freeSeats: o.freeSeats, ticked: o.ticked }));
 }
