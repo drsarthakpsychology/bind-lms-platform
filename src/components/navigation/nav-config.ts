@@ -12,6 +12,7 @@ export const STUDENT_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: "home", exact: true },
   { href: "/study", label: "Study", icon: "bookOpen" },
   { href: "/courses", label: "Lectures", icon: "play" },
+  { href: "/assignments", label: "My tasks", short: "Tasks", icon: "clipboardCheck" },
   // Medicines sits next to Exam Prep (both are "look it up and revise").
   { href: "/practice/medicines", label: "Medicines", icon: "pill" },
   // Psychology Entrance & Competitive Exam Preparation: short label here; the page title carries the full name.
@@ -28,12 +29,13 @@ export const STUDENT_ITEMS: NavItem[] = [
 ];
 
 /**
- * Lectures-only accounts: lectures, their doubts board and their journey.
+ * Lectures-only accounts: lectures, their tasks, their doubts board and their journey.
  * (Full accounts get everything above.)
  */
 export const LECTURE_ONLY_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: "home", exact: true },
   { href: "/courses", label: "Lectures", icon: "play" },
+  { href: "/assignments", label: "My tasks", short: "Tasks", icon: "clipboardCheck" },
   { href: "/doubts", label: "Doubts", icon: "doubt" },
   { href: "/journey", label: "My journey", icon: "route" },
 ];

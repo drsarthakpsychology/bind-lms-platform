@@ -26,6 +26,7 @@
  *   first-rows RowIn, makeRowClock          the first screenful of a virtual list rises in
  *   marks      ClosingRule, StampMark       the rule that ends in a lime square, the rubber stamp
  *   seen       Seen, TraceInk               a study figure draws itself the first time it is on screen
+ *   wait       Wait, useSlow, PixelLoader   the brand wait for waits over a second (inline or stage)
  *
  * Rules: transform and opacity only; worklets on the UI thread; every part
  * checks Reduce Motion and keeps the meaning without the movement.
@@ -54,3 +55,4 @@ export * from "./active";
 export * from "./first-rows";
 export * from "./marks";
 export * from "./seen";
+export * from "./wait";

@@ -112,7 +112,7 @@ describe("tracking: the CSV", () => {
     const csv = attendanceCsv(live);
     const [head, line] = csv.trim().split("\r\n");
     expect(head).toContain("Counted on time by");
-    expect(line).toBe(`"Case, formulation",2026-11-16,08:00 to 10:00,,'=Asha,R1,Present,08:38,09:50,72,No,Yes,Owner at 09:00,`);
+    expect(line).toBe(`"Case, formulation",2026-11-16,Mon,08:00 to 10:00,,'=Asha,R1,Present,08:38,09:50,72,No,Yes,Owner at 09:00,`);
     expect(csvName(live)).toBe("2026-11-16 Case formulation.csv");
   });
 });

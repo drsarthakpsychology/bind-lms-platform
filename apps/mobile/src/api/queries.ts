@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
 import { dehydrate, MutationCache, QueryCache, QueryClient, queryOptions, type Query, type QueryCache as QC, useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
+import { Platform } from "react-native";
 
 import { api, onSignedOut, session } from "@/auth";
 import { config } from "@/lib/config";
@@ -56,6 +57,14 @@ export function capCache(cache: QC, max = CACHE_MAX): void {
 }
 
 /**
+ * The default for refreshing when the app comes back to the front. On a phone it is off here:
+ * src/api/lifecycle.ts refreshes the screen in front first and queues the rest, instead of every
+ * open screen asking at once. A query that sets its own `false` (a quiz) is never refreshed there
+ * either. On the web the browser tab's focus works as before.
+ */
+export const focusRefetch = (): boolean => Platform.OS === "web";
+
+/**
  * Server data. TanStack Query keeps a copy of every answer, shows it at once
  * the next time the screen opens, and refreshes it quietly. The copy is kept
  * on the phone between launches (a week, so a student who was away for a few
@@ -77,6 +86,7 @@ export const queryClient = new QueryClient({
       retry: shouldRetry,
       retryDelay,
       refetchOnReconnect: true,
+      refetchOnWindowFocus: focusRefetch,
     },
     // Screens' own sends (post a doubt, an admin action) fail at once with their message, as before.
     // Only the queued writes wait for the internet (src/api/queued.ts).
@@ -125,18 +135,69 @@ export function fitCache(client: PersistedClient, max = PERSIST_MAX_CHARS): Pers
   return { ...client, clientState: { ...client.clientState, queries: queries.filter((q) => keep.has(q)) } };
 }
 
+type DehydratedQuery = PersistedClient["clientState"]["queries"][number];
+
+/** One answer's data as text, kept while the answer is unchanged. */
+type DataText = { data: unknown; at: number; text: string };
+
+/**
+ * Remembers each answer's data as text between saves. TanStack keeps the same data object
+ * while an answer has not changed (a refresh that brings the same answer keeps it too), and
+ * every change moves `dataUpdatedAt`, so the text is reused only when both match. Only answers
+ * that changed since the last save are turned into text again (the bulk of the 1.5 MB).
+ */
+export function createTextMemo() {
+  let texts = new Map<string, DataText>();
+  let made = 0;
+  const DATA_MARK = "__vibha_data_7f3c__";
+  const slot = `"data":"${DATA_MARK}"`;
+  return {
+    /** The query as JSON text, the same text JSON.stringify(q) gives. */
+    query(q: DehydratedQuery, seen: Map<string, DataText>): string {
+      const data = q.state.data;
+      if (data === undefined || data === null || typeof data !== "object") return JSON.stringify(q);
+      const had = texts.get(q.queryHash);
+      let entry: DataText;
+      if (had && had.data === data && had.at === q.state.dataUpdatedAt) entry = had;
+      else {
+        const text = JSON.stringify(data) as string | undefined;
+        if (text === undefined) return JSON.stringify(q);
+        made += 1;
+        entry = { data, at: q.state.dataUpdatedAt, text };
+      }
+      seen.set(q.queryHash, entry);
+      const shell = JSON.stringify({ ...q, state: { ...q.state, data: DATA_MARK } });
+      const at = shell.indexOf(slot);
+      if (at < 0) return JSON.stringify(q);
+      return shell.slice(0, at) + `"data":${entry.text}` + shell.slice(at + slot.length);
+    },
+    /** Keep only the answers written this time (the rest left the cache). */
+    keep(seen: Map<string, DataText>): void {
+      texts = seen;
+    },
+    clear(): void {
+      texts = new Map();
+    },
+    /** How many answers' data were turned into text so far (tests). */
+    made: () => made,
+  };
+}
+export type TextMemo = ReturnType<typeof createTextMemo>;
+
 /**
  * The copy to write, as text, turning the data into text only once: each query is written out
  * once, its size counted from that, and the kept ones joined into the whole. Same choice of
- * queries as `fitCache`.
+ * queries as `fitCache`. With a memo, answers unchanged since the last save reuse their text.
  */
-export function serializeCache(client: PersistedClient, max = PERSIST_MAX_CHARS): string {
+export function serializeCache(client: PersistedClient, max = PERSIST_MAX_CHARS, memo?: TextMemo): string {
   const MARK = "__vibha_queries__";
   const shell = JSON.stringify({ ...client, clientState: { ...client.clientState, queries: [MARK] } });
   const slot = `"queries":["${MARK}"]`;
   const at = shell.lastIndexOf(slot);
   const queries = client.clientState.queries;
-  const parts = queries.map((q) => JSON.stringify(q));
+  const seen = new Map<string, DataText>();
+  const parts = queries.map((q) => (memo ? memo.query(q, seen) : JSON.stringify(q)));
+  memo?.keep(seen);
   const base = shell.length - (MARK.length + 2);
   let total = base + Math.max(0, parts.length - 1);
   for (const t of parts) total += t.length;
@@ -165,22 +226,46 @@ export function serializeCache(client: PersistedClient, max = PERSIST_MAX_CHARS)
 
 /** How often the phone's copy of the cache is written while answers keep arriving (and at once when the app leaves the front). */
 export const SAVE_EVERY_MS = 8_000;
+/** The longest a due save waits for a quiet moment before it is written anyway. */
+export const SAVE_IDLE_WAIT_MS = 4_000;
 
 type Storage = { getItem: (k: string) => Promise<string | null>; setItem: (k: string, v: string) => Promise<void>; removeItem: (k: string) => Promise<void> };
+/** Runs `fn` when the app is not busy (no touch or animation work waiting); returns a cancel. */
+export type WhenIdle = (fn: () => void) => () => void;
+
+type IdleGlobal = { requestIdleCallback?: (fn: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (h: number) => void };
+/** React Native's idle callback (after the frame's touches and animations), with a time limit so a save is never put off for long. */
+export const whenIdle: WhenIdle = (fn) => {
+  const g = globalThis as unknown as IdleGlobal;
+  if (typeof g.requestIdleCallback === "function") {
+    const h = g.requestIdleCallback(fn, { timeout: SAVE_IDLE_WAIT_MS });
+    return () => g.cancelIdleCallback?.(h);
+  }
+  const t = setTimeout(fn, 0);
+  return () => clearTimeout(t);
+};
 
 /**
- * Keeps the cache on the phone. Saving turns up to 1.5 MB into text, which holds up taps while
- * it runs, so it happens at most every SAVE_EVERY_MS (with the latest copy), and at once when
- * the app goes to the background (`flush`), so nothing recent is lost if the phone closes it.
- * Writes go one after another; sign-out's remove drops a waiting save.
+ * Keeps the cache on the phone without holding up taps. A save is due at most every
+ * SAVE_EVERY_MS (with the latest copy), and is then written in the next quiet moment, not in
+ * the middle of a touch or an animation. Only answers that changed since the last save are
+ * turned into text again (`createTextMemo`). When the app goes to the background the waiting
+ * copy is written at once (`flush`), so nothing recent is lost if the phone closes it.
+ * Writes go one after another; sign-out's remove drops a waiting save and the remembered text.
+ * `keep` leaves out of a copy read back anything that must not be on the phone (a copy written
+ * before a key joined the never-kept list).
  */
-export function createCachePersister(storage: Storage, key: string, every = SAVE_EVERY_MS) {
+export function createCachePersister(storage: Storage, key: string, every = SAVE_EVERY_MS, idle: WhenIdle = whenIdle, keep?: (q: DehydratedQuery) => boolean) {
   let latest: PersistedClient | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let cancelIdle: (() => void) | null = null;
   let chain: Promise<void> = Promise.resolve();
+  const memo = createTextMemo();
   const stop = () => {
     if (timer) clearTimeout(timer);
     timer = null;
+    cancelIdle?.();
+    cancelIdle = null;
   };
   const flush = (): Promise<void> => {
     stop();
@@ -189,37 +274,56 @@ export function createCachePersister(storage: Storage, key: string, every = SAVE
     if (!c) return chain;
     chain = chain.then(async () => {
       try {
-        await storage.setItem(key, serializeCache(c));
+        await storage.setItem(key, serializeCache(c, PERSIST_MAX_CHARS, memo));
       } catch {
         /* the next save writes it again */
       }
     });
     return chain;
   };
+  const due = () => {
+    timer = null;
+    cancelIdle = idle(() => {
+      cancelIdle = null;
+      void flush();
+    });
+  };
   return {
     persistClient: (c: PersistedClient): Promise<void> => {
       latest = c;
-      if (!timer) timer = setTimeout(() => void flush(), every);
+      if (!timer && !cancelIdle) timer = setTimeout(due, every);
       return Promise.resolve();
     },
     restoreClient: async (): Promise<PersistedClient | undefined> => {
       const text = await storage.getItem(key);
-      return text ? (JSON.parse(text) as PersistedClient) : undefined;
+      if (!text) return undefined;
+      const c = JSON.parse(text) as PersistedClient;
+      if (!keep || !c?.clientState?.queries) return c;
+      return { ...c, clientState: { ...c.clientState, queries: c.clientState.queries.filter(keep) } };
     },
     removeClient: (): Promise<void> => {
       stop();
       latest = null;
+      memo.clear();
       chain = chain.then(() => storage.removeItem(key)).catch(() => undefined);
       return chain;
     },
     /** Write the waiting copy now (the app is leaving the front). */
     flush,
+    /** Answers turned into text so far (tests). */
+    madeTexts: memo.made,
   };
 }
 
-export const persister = createCachePersister(AsyncStorage, "vibha.cache.v1");
-/** Keys that must never be written to the phone's cache. */
-const NEVER_PERSIST = new Set(["stream", "checkpoint", "config", "game", "prepSet", "setup"]);
+/**
+ * Keys that must never be written to the phone's cache: video addresses, test questions, and
+ * every admin answer (other people's names, emails, phone numbers, messages and submissions;
+ * clinic admin keys start with "admin" too). Admin screens load fresh after a restart.
+ */
+export const NEVER_PERSIST = new Set(["stream", "checkpoint", "config", "game", "prepSet", "setup", "admin"]);
+const keepable = (q: { queryKey: readonly unknown[] }) => !NEVER_PERSIST.has(String(q.queryKey[0]));
+
+export const persister = createCachePersister(AsyncStorage, "vibha.cache.v1", SAVE_EVERY_MS, whenIdle, keepable);
 export const persistOptions = {
   persister,
   maxAge: 7 * DAY,
@@ -227,7 +331,7 @@ export const persistOptions = {
   // (the version stays 1.0.0 across many uploads, so the build number is part of it).
   buster: `c3-${config.appVersion}-${config.appBuild}`,
   dehydrateOptions: {
-    shouldDehydrateQuery: (q: { queryKey: readonly unknown[]; state: { status: string } }) => q.state.status === "success" && !NEVER_PERSIST.has(String(q.queryKey[0])),
+    shouldDehydrateQuery: (q: { queryKey: readonly unknown[]; state: { status: string } }) => q.state.status === "success" && keepable(q),
     // Queued writes still waiting for the internet are kept on the phone and sent after a restart.
     shouldDehydrateMutation: (m: { options: { mutationKey?: readonly unknown[] }; state: { isPaused: boolean } }) => m.state.isPaused && m.options.mutationKey?.[0] === "write",
   },

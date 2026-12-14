@@ -66,6 +66,10 @@ MADE FOR STUDYING
 
 No ads. No payments in the app.
 
+IMPORTANT
+
+Vibha Psychology is a study app. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. The self-check questionnaires and calm tools are for learning and reflection only. If you are worried about your own health or feelings, please talk to a doctor or psychologist.
+
 Questions? Write to drsarthakpsychology@gmail.com or call +91 78770 49920.
 ```
 
@@ -77,7 +81,7 @@ Questions? Write to drsarthakpsychology@gmail.com or call +91 78770 49920.
 | Feature graphic (1024 x 500) | `store-assets/feature-graphic-1024x500.png` |
 | Phone screenshots (2 to 8) | every file in `phone-screenshots/`, in number order (1080 x 1920) |
 
-Remake them with `python3 apps/mobile/scripts/make-assets.py && node apps/mobile/scripts/make-assets.mjs` (icon and feature graphic). The screenshots come from the app's web build with sample data; they show sample names, not real students (`node apps/mobile/scripts/store-screenshots.mjs`). Add a Welcome screenshot once the new Welcome screen is merged.
+Remake them with `python3 apps/mobile/scripts/make-assets.py && node apps/mobile/scripts/make-assets.mjs` (icon and feature graphic). The screenshots come from the app's web build with sample data; they show sample names, not real students (`node apps/mobile/scripts/store-screenshots.mjs`).
 
 ## Release notes for the first release (max 500)
 

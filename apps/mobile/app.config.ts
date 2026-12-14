@@ -111,6 +111,8 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: PACKAGE,
     versionCode: BUILD_NUMBER,
+    // No cloud or cable backup of the app's data (sign-in details, the PIN, saved answers).
+    allowBackup: false,
     googleServicesFile: GOOGLE_SERVICES,
     adaptiveIcon: {
       foregroundImage: "./assets/images/adaptive-foreground.png",
@@ -220,7 +222,9 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
     // Never set cameraPermission: false here: expo-image-picker then strips CAMERA from the whole app
     // (tools:node="remove"), which silently breaks the attendance scanner and hides it in Android settings.
     ["expo-image-picker", { photosPermission: "Vibha Psychology opens your photos only when you choose a signature image for certificates.", cameraPermission: "Vibha Psychology uses the camera only to scan the attendance code at your session." }],
-    ["expo-audio", { microphonePermission: "Vibha Psychology uses the microphone only when you record an answer to an assignment." }],
+    // Recording and playback happen only while the app is open. Both background options are off: the plugin's
+    // default adds a media playback service plus FOREGROUND_SERVICE permissions (a Play declaration) and the iPhone audio mode.
+    ["expo-audio", { microphonePermission: "Vibha Psychology uses the microphone only when you record an answer to an assignment.", enableBackgroundPlayback: false, enableBackgroundRecording: false }],
     ["expo-notifications", { icon: "./assets/images/notification.png", color: BLUE, defaultChannel: "default" }],
     // The attendance QR scanner (barcode scanning only; no photos, no video, no microphone).
     ["expo-camera", { cameraPermission: "Vibha Psychology uses the camera only to scan the attendance code at your session.", microphonePermission: false, recordAudioAndroid: false }],

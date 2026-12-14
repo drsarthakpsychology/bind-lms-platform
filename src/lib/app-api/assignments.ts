@@ -1,11 +1,10 @@
 import "server-only";
 import type { OverviewModel } from "@/components/course/course-overview-view";
 import type { Profile } from "@/lib/auth/session";
-import { loadAssignment } from "@/lib/course/assignment";
-import { createClient } from "@/lib/supabase/server";
+import { loadAssignment, taskSummariesAfterGate } from "@/lib/course/assignment";
+import { rowStatus } from "@/lib/course/task";
 import type { AssignmentRow, PrepareUploadResult, SubmitResult } from "./contract";
 import { ApiFail } from "./respond";
-import { toAppTarget } from "./target";
 import { submissionOut } from "./views/courses";
 
 /** The assignment must be one the student can open (published, their lecture), or the write is refused as not found. */
@@ -18,8 +17,8 @@ export async function openAssignment(profile: Profile, assignmentId: string) {
 /** The website actions answer `{ error }` in plain words; turn that into the app's error codes. */
 export function submitError(error: string): ApiFail {
   if (error === "Not authorized.") return new ApiFail("forbidden", error);
-  if (/already (been )?(approved|graded)|can't be edited/i.test(error)) return new ApiFail("conflict", error);
-  if (/^Could not save|saving the submission failed/i.test(error)) return new ApiFail("server_error", error);
+  if (/already (been )?(approved|graded)|can't be edited|can't be taken back|due time has passed|changed in the meantime/i.test(error)) return new ApiFail("conflict", error);
+  if (/^Could not save|saving the submission failed|^Run the database step/i.test(error)) return new ApiFail("server_error", error);
   return new ApiFail("bad_request", error);
 }
 
@@ -62,39 +61,45 @@ export function signedUploadTarget(path: string, token: string, fileName: string
   };
 }
 
-/** Every published assignment of these course models, in week order, with due date and score. */
+/**
+ * Every published task of the lectures in these course models (the models
+ * hold only lectures this person may watch and open), in week order, with
+ * due date, state and marks. Tasks are read with the server key after that
+ * filter (taskSummariesAfterGate): the table rule still asks for an
+ * enrolment row that students in a cohort often lack.
+ */
 export async function assignmentRows(models: OverviewModel[], userId: string): Promise<AssignmentRow[]> {
-  const base: AssignmentRow[] = [];
+  const lessons: { lessonId: string; lessonTitle: string; week: number; courseId: string }[] = [];
   for (const m of models) {
     for (const w of m.weeks) {
-      for (const a of w.assignments) {
-        const t = a.href ? toAppTarget(a.href) : null;
-        base.push({
-          id: a.id,
-          lessonId: t && t.screen === "lecture" ? t.lessonId : "",
-          courseId: m.courseId,
-          title: a.title,
-          lessonTitle: a.lessonTitle,
-          week: w.num,
-          dueAt: null,
-          status: a.status,
-          score: null,
-        });
+      for (const l of w.lessons) {
+        if (!l.href) continue; // not open to this person yet
+        lessons.push({ lessonId: l.id, lessonTitle: l.title, week: w.num, courseId: m.courseId });
       }
     }
   }
-  if (!base.length) return base;
-  const supabase = await createClient();
-  const ids = base.map((r) => r.id);
-  const [{ data: rows }, { data: subs }] = await Promise.all([
-    supabase.from("assignments").select("id, lesson_id, due_at").in("id", ids),
-    supabase.from("submissions").select("assignment_id, score").eq("user_id", userId).in("assignment_id", ids),
-  ]);
-  const byId = new Map((rows ?? []).map((r) => [r.id as string, r]));
-  const scoreBy = new Map((subs ?? []).map((s) => [s.assignment_id as string, s.score]));
-  return base.map((r) => {
-    const row = byId.get(r.id);
-    const score = scoreBy.get(r.id);
-    return { ...r, lessonId: r.lessonId || ((row?.lesson_id as string) ?? ""), dueAt: (row?.due_at as string | null) ?? null, score: score === null || score === undefined ? null : Number(score) };
-  });
+  if (!lessons.length) return [];
+  const tasks = await taskSummariesAfterGate(userId, lessons.map((l) => l.lessonId));
+  const rows: AssignmentRow[] = [];
+  for (const l of lessons) {
+    const t = tasks.get(l.lessonId);
+    if (!t) continue;
+    rows.push({
+      id: t.id,
+      lessonId: l.lessonId,
+      courseId: l.courseId,
+      title: t.title,
+      lessonTitle: l.lessonTitle,
+      week: l.week,
+      dueAt: t.dueAt,
+      status: rowStatus(t.state),
+      score: t.score,
+      kind: t.kind,
+      state: t.state,
+      required: t.required,
+      maxMarks: t.maxMarks,
+      isLate: t.isLate,
+    });
+  }
+  return rows;
 }

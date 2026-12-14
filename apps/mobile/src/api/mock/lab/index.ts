@@ -11,6 +11,7 @@ import type { LabHome, LabRecord } from "@/lab/types";
 import labRaw from "./lab.json";
 import caseRaw from "./casebook.json";
 import interviewRaw from "./interview.json";
+import { EXTRA_EXPERIMENTS, practicalRoute, PRACTICAL_IDS, resetPracticalMock } from "./practical";
 
 type IQ = { id: string; category: string; question: string; followUps: string[]; modelAnswer: string; mustCover: string[]; redFlags: string[] };
 const LAB = labRaw as unknown as Omit<LabHome, "v" | "today" | "records"> & { experiments: LabHome["experiments"] } & Record<string, unknown>;
@@ -29,6 +30,7 @@ let turn = 0;
 export function resetLabMock() {
   records = {};
   turn = 0;
+  resetPracticalMock();
 }
 
 function bump(key: string, result: Record<string, number>): LabRecord {
@@ -71,9 +73,12 @@ export function labRoute(method: string, path: string, body: unknown, kind: stri
   if (seg[0] !== "lab" && seg[0] !== "casebook") return null;
   if (kind === "lecture") return fail(403, "scope", "Your account is for lectures only.");
   if (seg[0] === "lab") {
+    if (seg[2] === "practical") return practicalRoute(method, seg, body, { bump, get: (k) => records[k], set: (k, r) => (records[k] = r) });
     if (method === "GET" && seg.length === 1) {
       const own = Object.fromEntries(Object.entries(records).filter(([k]) => !k.startsWith("cb-")));
       const { experiments, ...data } = LAB;
+      // practicals=1: this build runs the six-stage practicals, so the two that exist only in that form are listed too.
+      if (path.includes("practicals=1")) return ok({ v: 1, today: today(), experiments: [...experiments, ...EXTRA_EXPERIMENTS], data, records: own, practicals: [...PRACTICAL_IDS] });
       return ok({ v: 1, today: today(), experiments, data, records: own });
     }
     const e = LAB.experiments.find((x) => x.id === seg[1]);

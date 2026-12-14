@@ -96,11 +96,12 @@ const ak = (part: string, arg = "") => ["admin", "clinic", part, cohortStore.get
 const cq = (extra?: Record<string, string | number | undefined>) => ({ cohort: cohortStore.get().id ?? undefined, ...extra });
 
 export const clinicAdminQo = {
-  today: () => ({
-    queryKey: ak("overview"),
+  /** One day of the admin Clinic screen: today, or `day` picked on the calendar. */
+  today: (day?: string) => ({
+    queryKey: ak("overview", day ?? ""),
     queryFn: async () => {
-      const t = todayIST();
-      const [o, s] = await Promise.all([get("/clinic/admin/overview", cq()), get("/clinic/admin/sessions", cq({ from: t, to: t })).catch(() => null)]);
+      const t = day ?? todayIST();
+      const [o, s] = await Promise.all([get("/clinic/admin/overview", cq(day ? { date: day } : undefined)), get("/clinic/admin/sessions", cq({ from: t, to: t })).catch(() => null)]);
       return S.adminToday(o, s);
     },
   }),
@@ -126,9 +127,9 @@ export const clinicAdminQo = {
   }),
 };
 
-export function useAdminClinicToday() {
+export function useAdminClinicToday(day?: string) {
   cohortStore.use((s) => s.id);
-  return useQuery(clinicAdminQo.today());
+  return useQuery({ ...clinicAdminQo.today(day), placeholderData: day ? (prev) => prev : undefined });
 }
 /** The cohort id every admin write names: the one picked, or the overview's. */
 export function useCohortId(): string | null {
@@ -183,7 +184,7 @@ export function clinicRouteReads(path: string[]): { queryKey: readonly unknown[]
   return [];
 }
 
-const slotBody = (d: C.SlotDraft): W.ClinicSlotBody => ({ cohortIds: d.cohortIds, weekday: (["mon", "tue", "wed", "thu", "fri", "sat", "sun"].indexOf(d.weekday) + 1) % 7, start: d.start, end: d.end, kind: d.kind, title: d.title, place: d.place, onlineLink: d.link, compulsory: d.compulsory, validFrom: null, validTo: null });
+const slotBody = (d: C.SlotDraft): W.ClinicSlotBody => ({ cohortIds: d.cohortIds, weekday: (["mon", "tue", "wed", "thu", "fri", "sat", "sun"].indexOf(d.weekday) + 1) % 7, start: d.start, end: d.end, kind: d.kind, title: d.title, place: d.place, onlineLink: d.link, compulsory: d.compulsory, validFrom: d.validFrom ?? null, validTo: d.validTo ?? null, datesSet: true });
 
 export const adminClinicCalls = {
   code: async (sessionId: string) => S.showCode(await get(`/clinic/admin/sessions/${enc(sessionId)}/code`)),
@@ -210,7 +211,15 @@ export const adminClinicCalls = {
   removeSlot: (id: string) => api.del<unknown>(`/clinic/admin/timetable/${enc(id)}`),
   /** Makes the sessions from the timetable for the next 8 weeks (adds only what is missing). */
   apply: (cohortId: string) => api.post<W.ClinicApplyResult>("/clinic/admin/timetable/apply", { cohortId, from: todayIST(), to: addDays(todayIST(), 55) } satisfies W.ClinicApplyBody),
-  addSession: (d: C.OneOffDraft) => api.post<unknown>("/clinic/admin/sessions", { cohortIds: d.cohortIds, date: d.date, start: d.start, end: d.end, kind: d.kind, title: d.title, place: d.place, onlineLink: d.link, compulsory: d.compulsory, note: d.note, notify: true } satisfies W.ClinicSessionBody),
+  /** `checkOverlap`: refused (409, reason "overlap") when another session of the cohort is on then; send again without it to add anyway. */
+  addSession: (d: C.OneOffDraft, checkOverlap = false) => api.post<unknown>("/clinic/admin/sessions", { cohortIds: d.cohortIds, date: d.date, start: d.start, end: d.end, kind: d.kind, title: d.title, place: d.place, onlineLink: d.link, compulsory: d.compulsory, note: d.note, notify: true, ...(checkOverlap ? { checkOverlap: true } : {}), ...(d.repeatUntil ? { repeatUntil: d.repeatUntil } : {}) } satisfies W.ClinicSessionBody),
+  /** A mistaken session nobody has a mark on goes for good (409 has_marks otherwise). */
+  removeSession: (id: string) => api.del<W.ClinicRemoveSessionResult>(`/clinic/admin/sessions/${enc(id)}`),
+  /** Ends a weekly slot and removes its future sessions nobody has a mark on. `dryRun`: only counts. */
+  stopRepeating: async (slotId: string, dryRun: boolean): Promise<C.StopRepeat> => {
+    const r = (await api.post<unknown>(`/clinic/admin/timetable/${enc(slotId)}/stop`, { dryRun } satisfies W.ClinicStopRepeatBody)) as Partial<W.ClinicStopRepeatResult> | null;
+    return { removed: Number(r?.removed ?? 0), kept: Number(r?.kept ?? 0), endsOn: typeof r?.endsOn === "string" ? r.endsOn : null };
+  },
   moveSession: (id: string, b: { date: string; start: string; end: string; note: string | null }) => api.patch<unknown>(`/clinic/admin/sessions/${enc(id)}`, { date: b.date, start: b.start, end: b.end, note: b.note, notify: true } satisfies W.ClinicSessionPatch),
   cancelSession: (id: string, note: string | null) => api.patch<unknown>(`/clinic/admin/sessions/${enc(id)}`, { status: "cancelled", note, notify: true } satisfies W.ClinicSessionPatch),
   dayNote: (cohortId: string, date: string, note: string) => api.put<unknown>("/clinic/admin/notes", { cohortId, date, note } satisfies W.ClinicDayNoteBody),

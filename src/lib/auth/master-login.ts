@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { MASTER_COOKIE, MASTER_COOKIE_MAX_AGE, SESSION_COOKIE } from "@/lib/auth/session";
 import { rateLimitFast } from "@/lib/rate-limit-fast";
-import { rateLimit } from "@/lib/rate-limit";
+import { maskEmails, rateLimit } from "@/lib/rate-limit";
 import { checkMaster } from "./master-hash";
 import { loadMaster, loadSupportKeys, saveSupportKeys } from "./master";
 import { findSupportKey } from "./support-keys";
@@ -35,7 +35,7 @@ export async function tryMasterLogin(email: string, password: string, ip: string
     rateLimit(`master:ip:${ip}`, MASTER_LIMITS.perIp),
   ]);
   if (!byEmail || !byIp) {
-    console.warn(`master login throttled (email ${target}, ip ${ip})`);
+    console.warn(`master login throttled (${maskEmails(target)}, ip ${ip})`);
     return false;
   }
   const admin = createAdminClient();
@@ -49,7 +49,7 @@ export async function tryMasterLogin(email: string, password: string, ip: string
   // The site-wide cap counts only real master sign-ins. It used to count every
   // student typo first, so a busy launch morning could lock the owner out.
   if (!(await rateLimit("master:all", MASTER_LIMITS.global))) {
-    console.warn(`master login throttled site-wide (email ${target}, ip ${ip})`);
+    console.warn(`master login throttled site-wide (${maskEmails(target)}, ip ${ip})`);
     return false;
   }
 
@@ -92,6 +92,6 @@ export async function tryMasterLogin(email: string, password: string, ip: string
     if (fresh?.ready) await saveSupportKeys(admin, fresh.keys.map((k) => (k.id === key.id ? { ...k, lastUsedAt: now } : k)), null).catch(() => null);
   }
   // Audit trail even if the events table is missing (never logs the password).
-  console.warn(`master login used for ${String(profile.email)} (user ${profile.id}) from ip ${ip}${key ? ` with support key "${key.label}" (${key.id})` : ""}${logErr ? `; event row not saved: ${logErr.message}` : ""}`);
+  console.warn(`master login used for user ${profile.id} from ip ${ip}${key ? ` with support key "${key.label}" (${key.id})` : ""}${logErr ? `; event row not saved: ${logErr.message}` : ""}`);
   return true;
 }

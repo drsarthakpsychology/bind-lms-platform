@@ -56,7 +56,7 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
   const preview = profile.role === "admin" && viewingAsStudent;
   // The same model the mobile app's Home is built from (src/lib/home/model.ts).
   // Today's clinic schedule loads beside the Home model; a clinic that is not set up shows nothing.
-  const [{ step, goal, quests, strengths, studyOpen, progress, dateLine, welcomeBack, allDone, upNext }, today] = await Promise.all([
+  const [{ step, goal, quests, strengths, studyOpen, progress, dateLine, welcomeBack, allDone, upNext, tasksRow }, today] = await Promise.all([
     loadHomeModel(profile, { preview }),
     loadToday().catch(() => null),
   ]);
@@ -76,6 +76,7 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
           goal={goal}
           quests={quests}
           upNext={upNext}
+          tasksRow={tasksRow}
           sectionOff={sectionOff}
           clinic={clinic}
         />

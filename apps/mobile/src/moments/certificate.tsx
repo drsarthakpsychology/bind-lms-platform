@@ -11,6 +11,7 @@ import { Button, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Confetti, curves, dur, PixelBurst, scaled, Stamp, useMotionTier } from "@/motion";
 import { fixed, fonts, layout, space } from "@/theme";
+import { indiaDayOf, longDate } from "@/clinic/logic";
 import { InkUnderline } from "./ink";
 import { InkDraw } from "./parts";
 
@@ -45,7 +46,9 @@ function useBeat(delay: number, duration: number, still: boolean, easing = curve
 }
 
 function issuedLine(iso: string | null): string {
-  return iso ? `Issued ${new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}` : "";
+  // India's date, the same as the certificates list.
+  const day = indiaDayOf(iso);
+  return day ? `Issued ${longDate(day)}` : "";
 }
 
 export function CertificateMoment({ cert, onClose, onShare }: { cert: Credential; onClose: () => void; onShare?: (c: Credential) => void }) {

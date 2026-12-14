@@ -526,7 +526,21 @@ export type Material = {
   filePath: string | null;
 };
 
+/** Kept for older servers: "redo" and "rejected" hand-ins read as "returned" here; see `TaskState`. */
 export type SubmissionStatus = "pending_review" | "returned" | "approved";
+
+// Lecture tasks (round 12). Every field below is optional: older servers send none.
+/** What the admin chose for the lecture. An unknown value is dropped by the reader (today's screen is shown). */
+export type TaskKind = "linkedin" | "link" | "text" | "file" | "quiz" | "custom";
+/** What the student may send. */
+export type TaskPart = "text" | "link" | "file";
+export type ResubmitRule = "until_accepted" | "once" | "never";
+/** not_done, sent (waiting for a person, never "verified"), redo, accepted, rejected (final), returned (the old graded state). */
+export type TaskState = "not_done" | "sent" | "redo" | "accepted" | "rejected" | "returned";
+/** A quiz question as the student sees it before sending (no answer key). */
+export type TaskQuizQuestion = { id: string; q: string; options: string[] };
+/** After the last attempt only: the right answer and its explanation. */
+export type TaskQuizReview = { id: string; picked: number | null; answer: number; correct: boolean; why: string | null };
 
 export type SubmissionFile = {
   id: string;
@@ -554,6 +568,18 @@ export type Submission = {
   feedback: string | null;
   /** False once graded: the student can no longer change it. */
   editable: boolean;
+  /** The real state ("redo" and "rejected" read as status "returned"). */
+  state?: Exclude<TaskState, "not_done">;
+  /** The checked post link, for link tasks (also in `text`). */
+  linkUrl?: string | null;
+  /** The LinkedIn name inside the link, when it carries one. */
+  linkHandle?: string | null;
+  redoCount?: number;
+  /** Times a sent hand-in was changed by the student. */
+  resends?: number;
+  reviewedAt?: string | null;
+  /** Quiz result. `review` holds the right answers only once no attempt is left. */
+  quiz?: { right: number; total: number; picks: (number | null)[]; review: TaskQuizReview[] | null } | null;
 };
 
 export type Assignment = {
@@ -572,6 +598,27 @@ export type Assignment = {
   /** Format groups the admin allows ("pdf", "docx", "image"...). Empty means the default set. */
   acceptedFormats: string[];
   submission: Submission | null;
+  // Round 12; all optional. `submissionType` stays "text" for link kinds so older builds show a text box.
+  kind?: TaskKind;
+  /** What the student may send (empty for a quiz). */
+  allows?: TaskPart[];
+  required?: boolean;
+  objectives?: string | null;
+  /** Suggested topics or reflection questions. */
+  prompts?: string[];
+  guidelines?: string | null;
+  minWords?: number | null;
+  maxWords?: number | null;
+  rubric?: string | null;
+  /** Null: no marks. Marks come back in `submission.score`. */
+  maxMarks?: number | null;
+  resubmit?: ResubmitRule;
+  /** Quiz questions without the key. */
+  quiz?: TaskQuizQuestion[] | null;
+  /** Past the due time and late work is not taken. */
+  closed?: boolean;
+  /** The student may send (or change) work now (when the page was read). */
+  canSend?: boolean;
 };
 
 /** GET /lectures/:lessonId */
@@ -667,10 +714,21 @@ export type AssignmentRow = {
   dueAt: string | null;
   status: "not_started" | "submitted" | "graded";
   score: number | null;
+  // Round 12; optional. A "redo" hand-in has status "not_started" above.
+  kind?: TaskKind;
+  state?: TaskState;
+  required?: boolean;
+  maxMarks?: number | null;
+  isLate?: boolean;
 };
 
-/** POST /assignments/:id/text */
+/** POST /assignments/:id/text (for a link task the text is the link: older builds) */
 export type SubmitTextBody = { text: string };
+/** POST /assignments/:id/link (round 12) */
+export type SubmitLinkBody = { link: string };
+/** POST /assignments/:id/quiz (round 12): one pick per question, in order (option index, or null for blank). */
+export type SubmitQuizBody = { answers: (number | null)[] };
+export type SubmitQuizResult = { submission: Submission; result: { right: number; total: number; marks: number | null } };
 /** POST /assignments/:id/uploads: ask for a place to upload one file. */
 export type PrepareUploadBody = { fileName: string };
 export type PrepareUploadResult = {
@@ -1382,6 +1440,8 @@ export type ClinicSession = {
   batch: ClinicBatch | null;
   /** The admin's Start tracking (admin answers only; absent in older ones). */
   tracking?: ClinicTracking;
+  /** The weekly slot that made it: null for a one day session (absent in older answers). */
+  slotId?: string | null;
 };
 
 /** A session as one student sees it. */
@@ -1568,13 +1628,18 @@ export type ClinicCaseLogBody = { assignmentId: string; cases: number; absent?: 
 
 export type ClinicCohortRef = { id: string; name: string };
 
-/** GET /clinic/admin/overview?cohort= */
+/** GET /clinic/admin/overview?cohort=&date= (date: any day, default today, India time) */
 export type ClinicAdminOverview = {
   v: 1;
   cohorts: ClinicCohortRef[];
   cohortId: string | null;
   today: string;
-  sessions: (ClinicSession & { counts: { expected: number; in: number; out: number; late: number; onLeave: number } })[];
+  /** The day shown (absent in older answers: today). */
+  date?: string;
+  /** Days near `date` that have a session that is on, for the calendar dots (absent in older answers). */
+  sessionDays?: string[];
+  /** `removable`: nobody has an attendance mark or a leave request on it, so "Remove this session" works (absent in older answers). */
+  sessions: (ClinicSession & { counts: { expected: number; in: number; out: number; late: number; onLeave: number }; removable?: boolean; /** Remove keeps it as Cancelled ("open": students can scan for it right now; "repeats": before the database step). */ removeKeeps?: "open" | "repeats" })[];
   pendingLeave: number;
   logsDue: number;
   canWrite: boolean;
@@ -1602,6 +1667,8 @@ export type ClinicSlotBody = Omit<ClinicSlot, "id" | "active" | "place" | "onlin
   validFrom?: string | null;
   validTo?: string | null;
   active?: boolean;
+  /** True: validFrom and validTo are set by this request. Absent (older apps): a change keeps the stored first and last day. */
+  datesSet?: boolean;
 };
 /** POST /clinic/admin/timetable/apply: make sessions from the timetable for a date range (adds only what is missing). */
 export type ClinicApplyBody = { cohortId: string; from: string; to: string };
@@ -1620,9 +1687,19 @@ export type ClinicSessionBody = {
   compulsory?: boolean;
   note?: string | null;
   notify?: boolean;
+  /** True: refuse (409, reason "overlap", the message names the sessions) when another session of the same cohort is on that day at the same time. Send again without it to add anyway. */
+  checkOverlap?: boolean;
+  /** "Repeat every week" until this day (included): makes a weekly slot on the date's weekday and its sessions. Absent: one session on `date` only. */
+  repeatUntil?: string;
 };
 /** PATCH /clinic/admin/sessions/:id: move, edit, cancel or restore, note. */
-export type ClinicSessionPatch = Partial<Omit<ClinicSessionBody, "cohortIds">> & { status?: "scheduled" | "cancelled" };
+export type ClinicSessionPatch = Partial<Omit<ClinicSessionBody, "cohortIds" | "checkOverlap" | "repeatUntil">> & { status?: "scheduled" | "cancelled" };
+/** DELETE /clinic/admin/sessions/:id: remove a mistaken session nobody has a mark on (409 otherwise: cancel it instead). */
+/** `cancelled`: kept in the list as Cancelled instead ("open": students can scan for it right now; "repeats": its weekly slot would make it again before the database step). */
+export type ClinicRemoveSessionResult = { removed: boolean; cancelled?: boolean; keptBecause?: "open" | "repeats"; notified: number };
+/** POST /clinic/admin/timetable/:id/stop: end a weekly slot and remove its future sessions nobody has a mark on. dryRun: only count. */
+export type ClinicStopRepeatBody = { dryRun?: boolean };
+export type ClinicStopRepeatResult = { dryRun: boolean; removed: number; kept: number; endsOn: string | null };
 
 /** PUT /clinic/admin/notes */
 export type ClinicDayNoteBody = { cohortId: string; date: string; note: string };

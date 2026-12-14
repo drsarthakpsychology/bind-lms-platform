@@ -17,7 +17,8 @@ export async function serveMaterial(profile: NonNullable<Profile>, materialId: s
   let verdict = getMaterialStreamVerdict(profile.id, materialId);
   if (!verdict) {
     verdict = await resolveMaterial(profile, materialId);
-    setMaterialStreamVerdict(profile.id, materialId, verdict);
+    // A check that could not be made (503) is not remembered: the next try asks again.
+    if (verdict.ok || verdict.status !== 503) setMaterialStreamVerdict(profile.id, materialId, verdict);
   }
 
   if (!verdict.ok) {
@@ -50,17 +51,20 @@ export type MaterialRow = {
 
 /**
  * May this person open this material? One read for the row (with its course
- * embed), plus an enrollment check for non-admins and the cohort rule.
- * Answers the row, so callers need no second read.
+ * embed), then the shared content rule (mayOpenCourseContent: cohorts,
+ * grants, enrolment, lectures-only; a material on one lecture follows that
+ * lecture). The row is read with the server key because the materials table
+ * rule still asks for an enrolment row that students in a cohort often lack;
+ * nothing from it is answered unless the rule says yes.
  */
 export async function checkMaterial(
   profile: NonNullable<Profile>,
   materialId: string,
 ): Promise<{ ok: true; material: MaterialRow } | { ok: false; reason: string; status?: number }> {
-  const { createClient } = await import("@/lib/supabase/server");
-  const supabase = await createClient();
+  const { taskDb } = await import("@/lib/course/assignment");
+  const db = await taskDb();
 
-  const { data: material } = await supabase
+  const { data: material } = await db
     .from("materials")
     .select("id, title, kind, format, size_bytes, url, storage_path, provider, bucket, course_id, lesson_id, week, courses!inner(is_published)")
     .eq("id", materialId)
@@ -69,26 +73,12 @@ export async function checkMaterial(
   if (!material) return { ok: false, reason: "Material not found.", status: 404 };
 
   if (profile.role !== "admin") {
-    const course = Array.isArray(material.courses) ? material.courses[0] : material.courses;
+    const course = (Array.isArray(material.courses) ? material.courses[0] : material.courses) as { is_published?: boolean } | null;
     if (!course?.is_published) return { ok: false, reason: "This course isn't published." };
-
-    const { data: enrollment } = await supabase
-      .from("course_enrollments")
-      .select("course_id")
-      .eq("user_id", profile.id)
-      .eq("course_id", material.course_id)
-      .maybeSingle();
-    if (!enrollment) return { ok: false, reason: "You aren't enrolled in this course." };
-
-    // Cohorts: a material on a lecture shared with other cohorts only is not
-    // for this person (people in no cohort keep the enrolment rule above).
-    if (material.lesson_id) {
-      const { loadStudentAccess } = await import("@/lib/cohorts/access");
-      const { canWatch } = await import("@/lib/cohorts/rules");
-      if (!canWatch(await loadStudentAccess(profile.id), material.lesson_id as string, true)) {
-        return { ok: false, reason: "This material isn't part of your lectures." };
-      }
-    }
+    const { mayOpenCourseContent } = await import("@/lib/course/content-access");
+    const may = await mayOpenCourseContent(profile, { courseId: material.course_id as string, coursePublished: true, lessonId: (material.lesson_id as string | null) ?? null });
+    if (may === "retry") return { ok: false, reason: "Couldn't check your access. Try again.", status: 503 };
+    if (!may) return { ok: false, reason: material.lesson_id ? "This material isn't part of your lectures." : "You aren't enrolled in this course." };
   }
   const { courses: _course, ...row } = material as typeof material & { courses: unknown };
   void _course;

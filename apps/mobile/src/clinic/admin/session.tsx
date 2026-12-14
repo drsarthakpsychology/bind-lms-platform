@@ -79,9 +79,24 @@ function MarkSheet({ row, d, onClose }: { row: RosterRow | null; d: AdminSession
   );
 }
 
-function RosterLine({ r, onPress, canWrite, picking, picked, onPick }: { r: RosterRow; onPress: () => void; canWrite: boolean; picking?: boolean; picked?: boolean; onPick?: () => void }) {
+/** "On time, set by Owner. In 8:41 am · Out 11:58 am": the real times always stay. */
+export function rosterTimes(r: RosterRow): string {
+  const times = [r.inAt ? `In ${clockOf(r.inAt)}${r.late && !r.onTime ? ", late" : ""}` : "", r.outAt ? `Out ${clockOf(r.outAt)}` : "", r.leaveAt ? `Leaving at ${timeLabel(r.leaveAt)}` : ""].filter(Boolean).join(" · ");
+  return r.onTime ? `On time, set by ${r.onTimeBy ?? "admin"}.${times ? ` ${times}` : ""}` : times;
+}
+
+/** "Count as on time" on a Late row, "Undo" on one counted on time: one tap, the real check-in time is kept. */
+function OnTimeButton({ r, sessionId }: { r: RosterRow; sessionId: string }) {
+  const { run, busy } = useAdminAction();
+  const once = useOnce();
+  const undo = !!r.onTime;
+  const press = () => void once(() => run("clinic", () => adminClinicCalls.bulk(sessionId, { userIds: [r.studentId], action: undo ? "late_rule" : "on_time" }), { done: undo ? `${r.name} is late again` : `${r.name} counted on time` }));
+  return <SmallButton label={undo ? "Undo" : "Count as on time"} busy={!!busy} onPress={press} testID={`roster-${r.studentId}-${undo ? "undo" : "ontime"}`} />;
+}
+
+function RosterLine({ r, onPress, canWrite, picking, picked, onPick, onTimeFor }: { r: RosterRow; onPress: () => void; canWrite: boolean; picking?: boolean; picked?: boolean; onPick?: () => void; /** The session id when "Count as on time" can be used (Super Admin, after the database step). */ onTimeFor?: string | null }) {
   const c = useTheme();
-  const times = [r.inAt ? `In ${clockOf(r.inAt)}${r.late ? ", late" : ""}` : "", r.outAt ? `Out ${clockOf(r.outAt)}` : "", r.leaveAt ? `Leaving at ${timeLabel(r.leaveAt)}` : ""].filter(Boolean).join(" · ");
+  const times = rosterTimes(r);
   const body = (
     <View style={{ minHeight: layout.row, paddingVertical: space[2], flexDirection: "row", alignItems: "center", gap: space[3] }}>
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -96,11 +111,10 @@ function RosterLine({ r, onPress, canWrite, picking, picked, onPick }: { r: Rost
             Marked by hand: {r.note}
           </T>
         ) : null}
-        {r.onTime ? (
-          <T v="small" tone="muted" num>
-            On time, set by {r.onTimeBy ?? "admin"}
-            {r.onTimeAt ? ` at ${clockOf(r.onTimeAt)}` : ""}
-          </T>
+        {onTimeFor && !picking && r.inAt && (r.onTime || r.late) ? (
+          <View style={{ flexDirection: "row", marginTop: space[1] }}>
+            <OnTimeButton r={r} sessionId={onTimeFor} />
+          </View>
         ) : null}
       </View>
       <RosterWord s={r.state} />
@@ -211,7 +225,7 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
         <Panel>
           <StaggerList>
             {rows.map((r) => (
-              <RosterLine key={r.studentId} r={r} canWrite={canWrite} onPress={() => setMark(r)} picking={picking} picked={picked.includes(r.studentId)} onPick={() => pick(r.studentId)} />
+              <RosterLine key={r.studentId} r={r} canWrite={canWrite} onPress={() => setMark(r)} picking={picking} picked={picked.includes(r.studentId)} onPick={() => pick(r.studentId)} onTimeFor={canWrite && d.tracking?.ready && s.status !== "cancelled" ? s.id : null} />
             ))}
           </StaggerList>
         </Panel>

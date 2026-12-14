@@ -5,7 +5,7 @@ import { ArrowRight, ShoppingBag } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Chips, Field, FieldCard, QuietEmpty, RowsSkeleton, Screen, StillTrying, Stone, T } from "@/ds";
+import { Button, Chips, Field, FieldCard, QuietEmpty, RowsSkeleton, Screen, screenList, StillTrying, Stone, T } from "@/ds";
 import { RollingNumber } from "@/motion";
 import { RankUp, useRankUp } from "./rank-up";
 import { IconPatch, QuietError, Rise } from "@/screens/me/parts";
@@ -13,7 +13,6 @@ import { fonts, layout, space, useTheme } from "@/theme";
 import { useMe } from "@/api/queries";
 import { isSoon, readQuery } from "./api";
 import type { Leaderboard, LeaderboardAdmin, LeaderboardRow } from "./contract";
-import { Stagger } from "./fx";
 import { SoonState } from "./soon";
 
 /** The boards the server keeps (GET /leaderboards/:board and /leaderboards/games/:game). */
@@ -83,6 +82,42 @@ function Podium({ rows }: { rows: LeaderboardRow[] }) {
   );
 }
 
+
+/** One rank on a board. The rows sit in one soft card: the first and last round its corners. */
+function BoardLine({ r, board, admin, first, last }: { r: LeaderboardRow; board: string; admin: boolean; first: boolean; last: boolean }) {
+  const c = useTheme();
+  const round = layout.radius;
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${r.rank}. ${r.name}${r.me ? " (you)" : ""}, ${r.points} points`}
+      style={{ minHeight: layout.row, flexDirection: "row", alignItems: "center", gap: space[3], paddingHorizontal: space[5], backgroundColor: r.me ? c.areas.me.wash : c.card, borderTopLeftRadius: first ? round : 0, borderTopRightRadius: first ? round : 0, borderBottomLeftRadius: last ? round : 0, borderBottomRightRadius: last ? round : 0 }}
+      testID={r.me ? "board-you" : undefined}
+    >
+      <T v="bodyStrong" numberOfLines={1} tone="muted" style={{ minWidth: 34, flexShrink: 0, color: r.me ? c.areas.me.deep : c.muted }} num>
+        {r.rank}
+      </T>
+      {admin ? (
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <T v="bodyStrong" numberOfLines={1}>
+            {r.name}
+          </T>
+          <T v="caption" tone="muted" numberOfLines={1}>
+            {adminMeta(board, r)}
+          </T>
+        </View>
+      ) : (
+        <T v="bodyStrong" style={{ flex: 1, minWidth: 0, color: r.me ? c.areas.me.deep : c.ink }}>
+          {r.me ? `${r.name} (you)` : r.name}
+        </T>
+      )}
+      <T v="bodyStrong" numberOfLines={1} style={{ flexShrink: 0, color: r.me ? c.areas.me.deep : c.ink }} num>
+        {r.points.toLocaleString("en-IN")}
+      </T>
+    </View>
+  );
+}
+
 /** A board: your cohort only, first name and initial. You are marked. Admins see every student, with search and pages. */
 export function BoardScreen() {
   const c = useTheme();
@@ -106,8 +141,48 @@ export function BoardScreen() {
   const mine = d && !admin && d.me.rank ? { title: `You are number ${d.me.rank} of ${d.me.total}`, meta: d.period } : null;
   // Climbed since the last look at this board (same week): said once, under the student's place.
   const up = useRankUp(board, mine && d ? d.period : null, mine && d ? d.me.rank : null);
+  // The ranks are one virtualised list: only the rows on screen are drawn, however many students a board has.
+  const list = screenList<LeaderboardRow>({
+    data: rest,
+    keyOf: (r) => `${r.rank}-${r.name}`,
+    render: (r, i) => (
+      <BoardLine r={r} board={board} admin={!!admin} first={i === 0} last={i === rest.length - 1} />
+    ),
+    after: (
+      <>
+      {admin && admin.matched ? (
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space[3] }} testID="board-pager">
+            {admin.page > 1 ? <Button kind="quiet" full={false} label="Back" onPress={() => setFilter((f) => ({ ...f, page: admin.page - 1 }))} testID="board-prev" /> : <View />}
+            <T v="small" tone="muted" num>
+              {`Page ${admin.page} of ${admin.pages} · ${admin.matched} ${admin.matched === 1 ? "student" : "students"}`}
+            </T>
+            {admin.page < admin.pages ? <Button kind="quiet" full={false} label="Next" onPress={() => setFilter((f) => ({ ...f, page: admin.page + 1 }))} testID="board-next" /> : <View />}
+          </View>
+        ) : null}
+        {d?.explainer ? (
+          <T v="small" tone="muted" style={{ paddingHorizontal: space[1] }}>
+            {d.explainer}
+          </T>
+        ) : null}
+        {canShop && !admin ? (
+          <Stone quiet grow={() => pushOnce("/shop")} testID="board-shop" accessibilityLabel="XP shop. Spend what you earn on name frames, titles and a streak repair">
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+              <IconPatch icon={ShoppingBag} area="home" />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <T v="bodyStrong">XP shop</T>
+                <T v="small" tone="muted">
+                  Spend what you earn on name frames and titles
+                </T>
+              </View>
+              <ArrowRight size={20} color={c.muted} />
+            </View>
+          </Stone>
+        ) : null}
+      </>
+    ),
+  });
   return (
-    <Screen testID="board" title={d?.label ?? "Leaderboard"} lead={d ? [mine ? null : d.period, d.scope].filter(Boolean).join(" · ") || undefined : undefined} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} field={mine ? (
+    <Screen list={list} testID="board" title={d?.label ?? "Leaderboard"} lead={d ? [mine ? null : d.period, d.scope].filter(Boolean).join(" · ") || undefined : undefined} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} field={mine ? (
         <View style={{ gap: space[3] }}>
           <FieldCard testID="board-mine" live title={mine.title} meta={mine.meta} />
           <RankUp key={`${board}-${up}`} places={up} />
@@ -131,68 +206,8 @@ export function BoardScreen() {
         </View>
       ) : !d.rows.length ? (
         admin ? <QuietEmpty title={admin.q ? "No student matches" : "No students here yet"} body={admin.q ? `Nobody called "${admin.q}" on this board.` : "Add students to this cohort and they show up here."} /> : <QuietEmpty testID="board-empty" title="Nobody on the board yet" body="Play this week and your name shows up here." action={{ label: "Open Practise", onPress: () => pushOnce("/practise") }} />
-      ) : (
-        <View style={{ gap: space[4] }}>
-          {podium ? <Podium rows={d.rows} /> : null}
-          {rest.length ? (
-            <Stone pad={space[2]}>
-              <Stagger>
-                {rest.map((r) => (
-                  <View key={`${r.rank}-${r.name}`} accessible accessibilityLabel={`${r.rank}. ${r.name}${r.me ? " (you)" : ""}, ${r.points} points`} style={{ minHeight: layout.row, flexDirection: "row", alignItems: "center", gap: space[3], paddingHorizontal: space[3], borderRadius: layout.radius, backgroundColor: r.me ? c.areas.me.wash : "transparent" }} testID={r.me ? "board-you" : undefined}>
-                    <T v="bodyStrong" numberOfLines={1} tone="muted" style={{ minWidth: 34, flexShrink: 0, color: r.me ? c.areas.me.deep : c.muted }} num>
-                      {r.rank}
-                    </T>
-                    {admin ? (
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <T v="bodyStrong" numberOfLines={1}>
-                          {r.name}
-                        </T>
-                        <T v="caption" tone="muted" numberOfLines={1}>
-                          {adminMeta(board, r)}
-                        </T>
-                      </View>
-                    ) : (
-                      <T v="bodyStrong" style={{ flex: 1, minWidth: 0, color: r.me ? c.areas.me.deep : c.ink }}>
-                        {r.me ? `${r.name} (you)` : r.name}
-                      </T>
-                    )}
-                    <T v="bodyStrong" numberOfLines={1} style={{ flexShrink: 0, color: r.me ? c.areas.me.deep : c.ink }} num>
-                      {r.points.toLocaleString("en-IN")}
-                    </T>
-                  </View>
-                ))}
-              </Stagger>
-            </Stone>
-          ) : null}
-        </View>
-      )}
-      {admin && admin.matched ? (
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space[3] }} testID="board-pager">
-          {admin.page > 1 ? <Button kind="quiet" full={false} label="Back" onPress={() => setFilter((f) => ({ ...f, page: admin.page - 1 }))} testID="board-prev" /> : <View />}
-          <T v="small" tone="muted" num>
-            {`Page ${admin.page} of ${admin.pages} · ${admin.matched} ${admin.matched === 1 ? "student" : "students"}`}
-          </T>
-          {admin.page < admin.pages ? <Button kind="quiet" full={false} label="Next" onPress={() => setFilter((f) => ({ ...f, page: admin.page + 1 }))} testID="board-next" /> : <View />}
-        </View>
-      ) : null}
-      {d?.explainer ? (
-        <T v="small" tone="muted" style={{ paddingHorizontal: space[1] }}>
-          {d.explainer}
-        </T>
-      ) : null}
-      {canShop && !admin ? (
-        <Stone quiet grow={() => pushOnce("/shop")} testID="board-shop" accessibilityLabel="XP shop. Spend what you earn on name frames, titles and a streak repair">
-          <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
-            <IconPatch icon={ShoppingBag} area="home" />
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <T v="bodyStrong">XP shop</T>
-              <T v="small" tone="muted">
-                Spend what you earn on name frames and titles
-              </T>
-            </View>
-            <ArrowRight size={20} color={c.muted} />
-          </View>
-        </Stone>
+      ) : podium ? (
+        <Podium rows={d.rows} />
       ) : null}
     </Screen>
   );

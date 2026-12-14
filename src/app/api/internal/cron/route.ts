@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { cronCrash, cronResponse } from "@/app/api/cron/respond";
+import { cronAuthorized, cronCrash, cronResponse } from "@/app/api/cron/respond";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,10 +13,8 @@ export const maxDuration = 300;
  * student content).
  */
 export async function GET(req: Request) {
-  const auth = req.headers.get("authorization");
-  const secret = process.env.CRON_SECRET;
-  // Fail closed: no secret configured ⇒ no task runs, even with a bearer token.
-  if (!secret || auth !== `Bearer ${secret}`) {
+  // Fail closed: no secret configured ⇒ no task runs, even with a bearer token. Constant-time compare.
+  if (!cronAuthorized(req.headers.get("authorization"))) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -113,6 +111,14 @@ async function runTask(task: string): Promise<NextResponse> {
       // A missing database step is reported in the note, not as a failure
       // (this runs every 10 minutes; a crash still answers 500).
       return cronResponse(task, { ...report, receipts, errors: [] });
+    }
+    case "task-reminders": {
+      // Lecture tasks (every 30 minutes): "due tomorrow" and "due now" to must-do
+      // students who have sent nothing. Each is sent once per task, so a repeat
+      // or overlapping run sends nothing new.
+      const { runTaskReminders } = await import("@/lib/notify/tasks");
+      const report = await runTaskReminders();
+      return cronResponse(task, { ...report });
     }
     case "push-receipts": {
       const { checkReceipts } = await import("@/lib/app-api/push-receipts");

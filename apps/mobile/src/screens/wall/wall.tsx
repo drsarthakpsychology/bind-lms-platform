@@ -9,10 +9,10 @@ import type { WallFeed, WallPostItem, WallReactionKey, WallReplyItem } from "@/a
 import { messageOf } from "@/api/errors";
 import { mapWallKeys, useWall, wallApi } from "@/api/map-wall";
 import { queueWrite } from "@/api/queued";
-import { Button, Field, IconButton, Jyo, QuietEmpty, RowsSkeleton, Screen, Sheet, SwitchRow, T } from "@/ds";
+import { Button, Field, IconButton, Jyo, QuietEmpty, RowsSkeleton, Screen, screenList, Sheet, SwitchRow, T } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
-import { Enter, Press, RollingNumber, StaggerList, Stamp, presets } from "@/motion";
+import { Press, RollingNumber, StaggerList, Stamp, presets } from "@/motion";
 import { Load } from "@/screens/me/parts";
 import { when } from "@/screens/notifications/list";
 import { fonts, layout, space, useTheme } from "@/theme";
@@ -109,11 +109,13 @@ function Byline({ x, pinned }: { x: WallReplyItem; pinned?: boolean }) {
   );
 }
 
-function PostView({ p, onReact, onReply, onMore }: { p: WallPostItem; onReact: (t: { postId?: string; replyId?: string }, k: WallReactionKey) => void; onReply: (postId: string, text: string, anon: boolean) => Promise<boolean>; onMore: (p: WallPostItem) => void }) {
+/** A reply being written under a post: kept by post id in the screen, so a post scrolled off and back keeps it. */
+export type ReplyDraft = { open: boolean; text: string; anon: boolean };
+const NO_DRAFT: ReplyDraft = { open: false, text: "", anon: false };
+
+export function PostView({ p, draft = NO_DRAFT, onDraft, onReact, onReply, onMore }: { p: WallPostItem; draft?: ReplyDraft; onDraft: (postId: string, patch: Partial<ReplyDraft> | null) => void; onReact: (t: { postId?: string; replyId?: string }, k: WallReactionKey) => void; onReply: (postId: string, text: string, anon: boolean) => Promise<boolean>; onMore: (p: WallPostItem) => void }) {
   const c = useTheme();
-  const [open, setOpen] = React.useState(false);
-  const [text, setText] = React.useState("");
-  const [anon, setAnon] = React.useState(false);
+  const { open, text, anon } = draft;
   const [busy, setBusy] = React.useState(false);
   const n = p.replies.length;
   return (
@@ -128,7 +130,7 @@ function PostView({ p, onReact, onReply, onMore }: { p: WallPostItem; onReact: (
       </View>
       <T v="reading">{p.content}</T>
       <Reactions item={p} onReact={(k) => onReact({ postId: p.id }, k)} />
-      <Press testID={`post-replies-${p.id}`} onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }} innerStyle={{ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[2], alignSelf: "flex-start" }}>
+      <Press testID={`post-replies-${p.id}`} onPress={() => onDraft(p.id, { open: !open })} accessibilityRole="button" accessibilityState={{ expanded: open }} innerStyle={{ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[2], alignSelf: "flex-start" }}>
         <MessageCircle size={18} color={c.link} />
         <T v="small" tone="link">
           {open ? "Hide replies" : n === 0 ? "Reply" : n === 1 ? "1 reply" : `${n} replies`}
@@ -145,8 +147,8 @@ function PostView({ p, onReact, onReply, onMore }: { p: WallPostItem; onReact: (
               </View>
             ))}
           </StaggerList>
-          <Field label="Your reply" area value={text} onChangeText={setText} maxLength={2000} testID={`reply-field-${p.id}`} />
-          <SwitchRow title="Reply without your name" value={anon} onChange={setAnon} />
+          <Field label="Your reply" area value={text} onChangeText={(t) => onDraft(p.id, { text: t })} maxLength={2000} testID={`reply-field-${p.id}`} />
+          <SwitchRow title="Reply without your name" value={anon} onChange={(v) => onDraft(p.id, { anon: v })} />
           <Button
             kind="quiet"
             label="Send reply"
@@ -157,7 +159,7 @@ function PostView({ p, onReact, onReply, onMore }: { p: WallPostItem; onReact: (
               setBusy(true);
               const sent = await onReply(p.id, text.trim(), anon);
               setBusy(false);
-              if (sent) setText("");
+              if (sent) onDraft(p.id, { text: "", anon: false });
             }}
             testID={`reply-send-${p.id}`}
           />
@@ -198,7 +200,8 @@ function Composer({ open, onClose, onSent }: { open: boolean; onClose: () => voi
   );
 }
 
-export function WallBody({ feed }: { feed: WallFeed }) {
+/** What a post can do (react, reply, report), and the "more" sheet that belongs to it. */
+function useWallActions() {
   const qc = useQueryClient();
   const [more, setMore] = React.useState<WallPostItem | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -239,29 +242,19 @@ export function WallBody({ feed }: { feed: WallFeed }) {
       setBusy(false);
     }
   };
-
-  return (
-    <>
-      {feed.posts.length ? (
-        <View style={{ gap: space[3] }}>
-          {feed.posts.map((p, i) => (
-            <Enter key={p.id} i={i}>
-              <PostView p={p} onReact={(t, k) => void react(t, k)} onReply={reply} onMore={setMore} />
-            </Enter>
-          ))}
-        </View>
-      ) : (
-        <QuietEmpty title="Nothing on the wall yet" body="Start the conversation. You can post without your name." art={<Jyo pose="resting" size={56} />} testID="wall-empty" />
-      )}
-      <Sheet open={more !== null} onClose={() => setMore(null)} title="This post" testID="wall-more">
-        <View style={{ gap: space[3] }}>
-          <T tone="muted">Faculty will look at it.</T>
-          <Button kind="danger" label="Report this post" busy={busy} onPress={() => more && void report(more)} testID="wall-report" />
-          <Button kind="text" full label="Cancel" onPress={() => setMore(null)} />
-        </View>
-      </Sheet>
-    </>
-  );
+  // Replies being written, by post id: a post that scrolls off the screen and back keeps its box, text and switch.
+  const [drafts, setDrafts] = React.useState<Record<string, ReplyDraft>>({});
+  const draft = React.useCallback((postId: string, patch: Partial<ReplyDraft> | null) => {
+    setDrafts((d) => {
+      if (!patch) {
+        const rest = { ...d };
+        delete rest[postId];
+        return rest;
+      }
+      return { ...d, [postId]: { ...(d[postId] ?? NO_DRAFT), ...patch } };
+    });
+  }, []);
+  return { react, reply, report, more, setMore, busy, drafts, draft };
 }
 
 export function WallScreen() {
@@ -269,12 +262,32 @@ export function WallScreen() {
   const qc = useQueryClient();
   const q = useWall();
   const [compose, setCompose] = React.useState(false);
+  const a = useWallActions();
+  // The posts are one virtualised list: only the posts on screen are drawn, however many there are.
+  const list = screenList<WallPostItem>({
+    data: q.data?.posts ?? [],
+    keyOf: (p) => p.id,
+    render: (p) => (
+      <View style={{ paddingBottom: space[3] }}>
+        <PostView key={p.id} p={p} draft={a.drafts[p.id]} onDraft={a.draft} onReact={(t, k) => void a.react(t, k)} onReply={a.reply} onMore={a.setMore} />
+      </View>
+    ),
+  });
   return (
-    <Screen testID="wall" title="Class wall" lead="Posts from your batch. You can post without your name." onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={q.data ? <Button label="Write a post" icon={<Plus size={20} color={c.onLime} />} onPress={() => setCompose(true)} testID="wall-write" /> : undefined}>
+    <Screen testID="wall" title="Class wall" lead="Posts from your batch. You can post without your name." onRefresh={() => void q.refetch()} refreshing={q.isRefetching} list={list} footer={q.data ? <Button label="Write a post" icon={<Plus size={20} color={c.onLime} />} onPress={() => setCompose(true)} testID="wall-write" /> : undefined}>
       <Stack.Screen options={{ title: "" }} />
-      <Load q={q} what="the wall" skeleton={<RowsSkeleton rows={5} />}>
-        {(feed) => <WallBody feed={feed} />}
-      </Load>
+      {q.data?.posts.length ? null : (
+        <Load q={q} what="the wall" skeleton={<RowsSkeleton rows={5} />}>
+          {() => <QuietEmpty title="Nothing on the wall yet" body="Start the conversation. You can post without your name." art={<Jyo pose="resting" size={56} />} testID="wall-empty" />}
+        </Load>
+      )}
+      <Sheet open={a.more !== null} onClose={() => a.setMore(null)} title="This post" testID="wall-more">
+        <View style={{ gap: space[3] }}>
+          <T tone="muted">Faculty will look at it.</T>
+          <Button kind="danger" label="Report this post" busy={a.busy} onPress={() => a.more && void a.report(a.more)} testID="wall-report" />
+          <Button kind="text" full label="Cancel" onPress={() => a.setMore(null)} />
+        </View>
+      </Sheet>
       <Composer open={compose} onClose={() => setCompose(false)} onSent={() => void qc.invalidateQueries({ queryKey: mapWallKeys.wall })} />
     </Screen>
   );
