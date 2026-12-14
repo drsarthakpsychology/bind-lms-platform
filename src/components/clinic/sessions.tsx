@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { ScanLine } from "lucide-react";
 
+import type { ClinicTodayRoundFields } from "@/lib/app-api/contract";
 import type { ClinicDay, ClinicMySession, ClinicToday } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { BATCH_LABEL, KIND_LABEL, STATUS_LABEL, STATUS_TONE, dayLong, dayShort, duration, instantClock, timeRange, type StatusTone } from "./format";
+import { IndiaTail } from "./pref-form";
+import { nextOpdLine, prefCard, teamWord } from "./round-format";
 
 /**
  * The student's sessions: Home's Today block, and the days of the week view.
@@ -97,10 +100,41 @@ function movedText(v: string): string {
 
 export const sessionList = "@container flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]";
 
-/** Home's Today block: the admin's note, the OPD day line, today's sessions. Null when there is nothing today. */
-export function TodayBlock({ today }: { today: ClinicToday }) {
+/** The OPD preference card (answers open) and the next OPD day line (a published schedule, nothing today). */
+export function OpdRoundLines({ today }: { today: ClinicToday & ClinicTodayRoundFields }) {
+  const due = today.prefDue ?? null;
+  const next = !today.opd ? (today.nextOpd ?? null) : null;
+  if (!due && !next) return null;
+  const card = due ? prefCard(due, false) : null;
+  return (
+    <>
+      {card ? (
+        <Link href="/opd" className="ds-press flex min-h-14 min-w-0 flex-col justify-center gap-0.5 rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] px-4 py-3 outline-hidden hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring">
+          <span className="type-body font-semibold [overflow-wrap:anywhere]">{card.title}</span>
+          <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">
+            {card.meta}
+            <IndiaTail />
+          </span>
+        </Link>
+      ) : null}
+      {next ? (
+        <Link href="/opd" className="ds-press flex min-h-14 min-w-0 flex-col justify-center gap-0.5 rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] px-4 py-3 outline-hidden hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring">
+          <span className="type-body font-semibold [overflow-wrap:anywhere]">
+            {nextOpdLine(next, false)}
+            {next.start ? <IndiaTail /> : null}
+          </span>
+          {next.teamName ? <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{teamWord(next.teamName)}</span> : null}
+        </Link>
+      ) : null}
+    </>
+  );
+}
+
+/** Home's Today block: the admin's note, the OPD day line, the OPD preference or next OPD day, today's sessions. Null when there is nothing to show. */
+export function TodayBlock({ today }: { today: ClinicToday & ClinicTodayRoundFields }) {
   const live = today.sessions.filter((s) => s.status !== "cancelled" || s.required);
-  if (!live.length && !today.note && !today.opd && !today.logsDue) return null;
+  const roundLine = Boolean(today.prefDue) || (!today.opd && Boolean(today.nextOpd));
+  if (!live.length && !today.note && !today.opd && !today.logsDue && !roundLine) return null;
   return (
     <section aria-labelledby="clinic-today" className="flex min-w-0 flex-col gap-2">
       <div className="flex min-h-11 min-w-0 items-center justify-between gap-4">
@@ -118,6 +152,7 @@ export function TodayBlock({ today }: { today: ClinicToday }) {
         </p>
       ) : null}
       {today.note ? <p className="border-l-2 border-link pl-3 type-small [overflow-wrap:anywhere]">{today.note}</p> : null}
+      <OpdRoundLines today={today} />
       {live.length ? (
         <ul className={sessionList}>
           {live.map((s) => (

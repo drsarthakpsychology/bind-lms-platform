@@ -4,11 +4,12 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { ProgressLine, fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
-import type { ClinicBatchTimes } from "@/lib/app-api/contract";
+import type { ClinicBatchTimes, ClinicVisitRoundFields } from "@/lib/app-api/contract";
 import type { ClinicBatch, ClinicBatchBody, ClinicCaseLogBody, ClinicMyOpd, ClinicVisit } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { BATCH_LABEL, cases, clock, dayLong, timeRange } from "./format";
 import type { Res } from "./result";
+import { NOT_IN_SCHEDULE, teamWord } from "./round-format";
 import { StatusText } from "./sessions";
 
 /**
@@ -39,8 +40,9 @@ export function needsLog(v: ClinicVisit): boolean {
 /**
  * `times`: the clock times of morning and evening (from the team answer), shown with the choice.
  * `teamMode`: the student is in an OPD team, so days follow the team and the cases-a-visit estimate is left out.
+ * `round`: the server sent an OPD preference round, so the one-time morning or evening pick is hidden (the preference form replaces it).
  */
-export function OpdPanel({ data, actions, times, teamMode = false, children }: { data: ClinicMyOpd; actions: OpdActions; times?: ClinicBatchTimes; teamMode?: boolean; children?: React.ReactNode }) {
+export function OpdPanel({ data, actions, times, teamMode = false, round = null, children }: { data: ClinicMyOpd; actions: OpdActions; times?: ClinicBatchTimes; teamMode?: boolean; round?: "waiting" | "published" | "absent" | null; children?: React.ReactNode }) {
   const router = useRouter();
   const q = data.quota;
   const pct = q.total ? (q.done / q.total) * 100 : 0;
@@ -61,7 +63,7 @@ export function OpdPanel({ data, actions, times, teamMode = false, children }: {
         </p>
       </div>
 
-      <BatchChoice batch={data.batch} canChoose={data.canChooseBatch} choose={actions.chooseBatch} onDone={() => router.refresh()} times={times} />
+      {round ? null : <BatchChoice batch={data.batch} canChoose={data.canChooseBatch} choose={actions.chooseBatch} onDone={() => router.refresh()} times={times} />}
 
       {children}
 
@@ -89,7 +91,7 @@ export function OpdPanel({ data, actions, times, teamMode = false, children }: {
             ))}
           </ul>
         ) : (
-          <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">{data.batch ? "No OPD days given yet." : "Pick morning or evening first. Your OPD days then show here."}</p>
+          <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">{round === "waiting" ? "Your OPD days show here once the schedule is ready." : round === "absent" ? NOT_IN_SCHEDULE : round || data.batch ? "No OPD days given yet." : "Pick morning or evening first. Your OPD days then show here."}</p>
         )}
       </section>
 
@@ -181,7 +183,7 @@ function BatchChoice({ batch, canChoose, choose, onDone, times }: { batch: Clini
   );
 }
 
-function VisitRow({ v, log, onDone, open = false }: { v: ClinicVisit; log: OpdActions["log"]; onDone: () => void; open?: boolean }) {
+function VisitRow({ v, log, onDone, open = false }: { v: ClinicVisit & ClinicVisitRoundFields; log: OpdActions["log"]; onDone: () => void; open?: boolean }) {
   const [editing, setEditing] = React.useState(open);
   const st = VISIT[v.state];
   const canEdit = v.state === "done" || v.state === "absent";
@@ -193,6 +195,7 @@ function VisitRow({ v, log, onDone, open = false }: { v: ClinicVisit; log: OpdAc
           <span className="type-small text-muted-foreground type-num">
             {BATCH_LABEL[v.batch]}
             {v.start ? `, ${timeRange(v.start, v.end)}` : ""}
+            {v.guest && v.teamName ? `. With ${teamWord(v.teamName)}` : ""}
           </span>
         </span>
         <StatusText tone={st.tone}>{v.log && !v.log.absent ? `${cases(v.log.cases)}` : st.text}</StatusText>

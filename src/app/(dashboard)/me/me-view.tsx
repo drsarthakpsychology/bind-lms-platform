@@ -2,6 +2,7 @@ import { MessageCircle } from "lucide-react";
 import type { HubGroup } from "@/components/navigation/v2-config";
 import { PageFrame, Row, RowList, Section } from "@/components/ds";
 import { HubGroups } from "@/components/ds/hub";
+import { MyOpdTeamRow } from "@/components/clinic/my-schedule";
 import { MeAccountRows, MeDisplayRows } from "./me-controls";
 
 /**
@@ -59,6 +60,7 @@ export function MeView({
         <div data-me-columns className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-section)] @3xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] @3xl:items-start @3xl:gap-x-12">
           {groups.length ? (
             <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
+              {student && !preview ? <MyOpdTeamRow /> : null}
               <HubGroups groups={groups} />
             </div>
           ) : null}

@@ -3,47 +3,86 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
-import { BATCH_LABEL } from "@/components/clinic/format";
+import { BATCH_LABEL, dayShort } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
-import type { ClinicDayDecisionBody, ClinicDayRequestQueue, ClinicScheduleSync, ClinicTeamSchedule } from "@/lib/app-api/contract";
+import { changeAsk, teamWord } from "@/components/clinic/round-format";
+import type { ClinicBatch, ClinicDayDecisionBody, ClinicDayDecisionRoundFields, ClinicDayRequestQueue, ClinicDayRequestRoundFields, ClinicScheduleSync, ClinicTeamSchedule } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Notice, Rows, RowItem, Status, Tag, btn, control } from "../../_v2/kit";
+import { Confirm } from "./round";
 import { WEEKDAY_LONG, dayKeyLabel, scheduleSyncLine } from "./teams-logic";
 
 /* ------------------------------------------------- fixed day requests */
 
 const TONE = { pending: "warn", approved: "ok", rejected: "alert", withdrawn: "quiet" } as const;
 const STATUS_LABEL = { pending: "Waiting", approved: "Approved", rejected: "Not approved", withdrawn: "Withdrawn" } as const;
-type Req = ClinicDayRequestQueue["requests"][number];
+type Req = ClinicDayRequestQueue["requests"][number] & ClinicDayRequestRoundFields;
+type Decide = (id: string, body: ClinicDayDecisionBody & ClinicDayDecisionRoundFields) => Promise<Res<unknown>>;
+/** Live teams a "move me to the other time of day" request can go to. */
+export type QueueTeam = { id: string; name: string; batch: ClinicBatch; size: number };
 
-export function DayRequestQueue({ data, decide, canWrite }: { data: ClinicDayRequestQueue; decide: (id: string, body: ClinicDayDecisionBody) => Promise<Res<unknown>>; canWrite: boolean }) {
-  if (!data.ready) return <Notice>Same day every week requests are not switched on yet. They start once the OPD teams database update is run.</Notice>;
+/** "No replacement" approve: the confirm's body. */
+export function noReplacementLine(name: string, fromDate: string | null | undefined): string {
+  return `${name} loses ${fromDate ? dayShort(fromDate) : "that date"} and gets no other day. ${name} is told.`;
+}
+
+/**
+ * `label`: what the list is called (the OPD schedule page lists every kind of change request).
+ * `notReady`: the line before the database update. `teams`: live teams for time of day changes.
+ */
+export function DayRequestQueue({
+  data,
+  decide,
+  canWrite,
+  label = "Same day every week requests",
+  notReady = "Same day every week requests are not switched on yet. They start once the OPD teams database update is run.",
+  teams = [],
+}: {
+  data: ClinicDayRequestQueue;
+  decide: Decide;
+  canWrite: boolean;
+  label?: string;
+  notReady?: string;
+  teams?: readonly QueueTeam[];
+}) {
+  if (!data.ready) return <Notice>{notReady}</Notice>;
   if (!data.requests.length) return <Empty>Nothing here.</Empty>;
   return (
-    <Rows label="Same day every week requests">
+    <Rows label={label}>
       {data.requests.map((r) => (
-        <RequestRow key={r.id} r={r} decide={decide} canWrite={canWrite} />
+        <RequestRow key={r.id} r={r} decide={decide} canWrite={canWrite} teams={teams} />
       ))}
     </Rows>
   );
 }
 
-function RequestRow({ r, decide, canWrite }: { r: Req; decide: (id: string, body: ClinicDayDecisionBody) => Promise<Res<unknown>>; canWrite: boolean }) {
+function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; canWrite: boolean; teams: readonly QueueTeam[] }) {
   const router = useRouter();
   const busy = React.useRef(false);
+  const change = r.kind !== undefined && r.kind !== "weekday";
+  const options = r.replacements ?? [];
+  const toTeams = r.kind === "batch" ? [...teams].filter((t) => t.batch === r.toBatch).sort((a, b) => a.size - b.size) : [];
   const [pending, setPending] = React.useState<"approve" | "reject" | null>(null);
   const [note, setNote] = React.useState("");
+  const [toDate, setToDate] = React.useState<string>(options[0]?.date ?? "");
+  const [toTeam, setToTeam] = React.useState<string>(toTeams[0]?.id ?? "");
   const [err, setErr] = React.useState<string | null>(null);
+  const [asking, setAsking] = React.useState(false);
+  const name = r.name ?? "Student";
   async function go(decision: "approve" | "reject") {
     if (busy.current) return;
     busy.current = true;
     setPending(decision);
     setErr(null);
-    const x = await decide(r.id, { decision, note: note.trim() || undefined }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
+    const apply = decision === "approve" && r.kind === "date" ? { toDate: toDate || null } : decision === "approve" && r.kind === "batch" && toTeam ? { toTeamId: toTeam } : undefined;
+    const x = await decide(r.id, { decision, note: note.trim() || undefined, ...(apply ? { apply } : {}) }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
     busy.current = false;
     setPending(null);
     if (!x.ok) setErr(x.error);
-    else router.refresh();
+    else {
+      setAsking(false);
+      router.refresh();
+    }
   }
   return (
     <RowItem>
@@ -55,27 +94,68 @@ function RequestRow({ r, decide, canWrite }: { r: Req; decide: (id: string, body
         <Status tone={TONE[r.status]}>{STATUS_LABEL[r.status]}</Status>
       </div>
       <p className="type-small">
-        <span className="font-semibold">Every {WEEKDAY_LONG[r.weekday]}</span>
+        <span className="font-semibold">{change ? changeAsk({ kind: r.kind as "date" | "batch" | "other", fromDate: r.fromDate ?? null, toBatch: r.toBatch ?? null }) : `Every ${WEEKDAY_LONG[r.weekday]}`}</span>
         <span className="text-muted-foreground">
           {r.batch ? `, ${BATCH_LABEL[r.batch].toLowerCase()}` : ""}
-          {r.teamName ? `, ${r.teamName}` : ""}
+          {r.teamName ? `, ${change ? teamWord(r.teamName) : r.teamName}` : ""}
         </span>
       </p>
       {r.reason ? <p className="max-w-[65ch] type-small [overflow-wrap:anywhere]">{r.reason}</p> : null}
       {r.warning ? <Tag tone="warn" className="self-start">{r.warning}</Tag> : null}
       {r.decisionNote ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">Note: {r.decisionNote}</p> : null}
+      {canWrite && r.status === "pending" && r.kind === "date" ? (
+        <fieldset className="flex min-w-0 flex-col gap-1">
+          <legend className="type-small font-semibold">Give them instead</legend>
+          {options.map((o) => (
+            <label key={`${o.date}|${o.batch}`} className="flex min-h-11 min-w-0 items-center gap-3 lg:min-h-9">
+              <input type="radio" name={`to-${r.id}`} checked={toDate === o.date} onChange={() => setToDate(o.date)} className="size-5 shrink-0 accent-[var(--link)]" />
+              <span className="type-small [overflow-wrap:anywhere]">
+                {dayShort(o.date)}, {o.batch}
+                {o.teamName ? `, ${teamWord(o.teamName)}` : ""}
+                <span className="text-muted-foreground">
+                  , {o.freeSeats} free {o.freeSeats === 1 ? "seat" : "seats"}
+                  {o.ticked ? ", a day they ticked" : ""}
+                </span>
+              </span>
+            </label>
+          ))}
+          <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
+            <input type="radio" name={`to-${r.id}`} checked={toDate === ""} onChange={() => setToDate("")} className="size-5 shrink-0 accent-[var(--link)]" />
+            <span className="type-small">No replacement</span>
+          </label>
+        </fieldset>
+      ) : null}
+      {canWrite && r.status === "pending" && r.kind === "batch" ? (
+        toTeams.length ? (
+          <label className="flex min-w-0 flex-col gap-1">
+            <span className="type-small font-semibold">Move them to</span>
+            <select value={toTeam} onChange={(e) => setToTeam(e.target.value)} className={cn(control, "md:w-72")}>
+              {toTeams.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {teamWord(t.name)} ({t.size})
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <p className="type-small text-muted-foreground">The smallest {r.toBatch ?? "other"} team is picked.</p>
+        )
+      ) : null}
       {canWrite && r.status === "pending" ? (
         <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center">
           <input aria-label={`Note for ${r.name ?? "this student"}`} placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} className={cn(control, "md:w-72")} />
           <div className="flex gap-2">
-            <button type="button" disabled={pending !== null} onClick={() => go("approve")} className={btn.ink}>
+            <button type="button" disabled={pending !== null || asking} onClick={() => (r.kind === "date" && !toDate ? setAsking(true) : void go("approve"))} className={btn.ink}>
               {pending === "approve" ? "Approving" : "Approve"}
             </button>
             <button type="button" disabled={pending !== null} onClick={() => go("reject")} className={btn.danger}>
-              {pending === "reject" ? "Saving" : "Reject"}
+              {pending === "reject" ? "Saving" : change ? "Not approve" : "Reject"}
             </button>
           </div>
         </div>
+      ) : null}
+      {asking ? (
+        <Confirm title="Approve with no replacement?" body={noReplacementLine(name, r.fromDate)} yes="Approve" pending={pending !== null} onBack={() => setAsking(false)} onYes={() => void go("approve")} />
       ) : null}
       {err ? (
         <p role="alert" className="type-small text-status-alert-fg">
