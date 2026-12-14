@@ -68,4 +68,20 @@ describe("loadCourseOverview: tasks and handouts", () => {
     const m = await loadCourseOverview(C, student);
     expect(taskIds(m).sort()).toEqual(["a1", "a2"]);
   });
+  it("Do it again is a to-do, never submitted; sent late and accepted keep their state", async () => {
+    h.access = { cohortIds: [], cohortLessonIds: new Set(), grantedLessonIds: new Set() };
+    h.user.tables.course_enrollments.push({ user_id: "s1", course_id: C });
+    h.admin.tables.submissions.push(
+      { assignment_id: "a1", user_id: "s1", status: "redo", score: null, is_late: false, submitted_at: "2026-12-12T10:00:00Z" },
+      { assignment_id: "a2", user_id: "s1", status: "pending_review", score: null, is_late: true, submitted_at: "2026-12-13T10:00:00Z" },
+    );
+    // The student's own client still says "pending" for the redo row (old shape): the engine's state wins.
+    h.user.tables.submissions.push({ assignment_id: "a1", user_id: "s1", status: "pending_review", submitted_at: null, score: null });
+    const m = await loadCourseOverview(C, student);
+    const rows = (m?.weeks ?? []).flatMap((w) => w.assignments);
+    const a1 = rows.find((r) => r.id === "a1")!;
+    const a2 = rows.find((r) => r.id === "a2")!;
+    expect(a1).toMatchObject({ status: "not_started", state: "redo" });
+    expect(a2).toMatchObject({ status: "submitted", state: "sent", isLate: true });
+  });
 });
