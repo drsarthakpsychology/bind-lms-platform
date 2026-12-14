@@ -2040,7 +2040,7 @@ export type ClinicMyRound = {
     /** Every OPD date in the round: the only dates that can be marked away. */
     openDates: string[];
     maxUnavailable: number;
-    /** Fewest days to tick (0 when OPD runs on fewer than three weekdays). */
+    /** Fewest days to tick: 2 when OPD runs on three or more weekdays, else 1 (0 with no OPD weekday). */
     minWeekdays: number;
     times: ClinicBatchTimes;
   } | null;
@@ -2225,4 +2225,6 @@ export type ClinicRoundLiveEdit =
   | { action: "lead"; teamId: string; userId: string; notify?: boolean }
   | { action: "visit"; userId: string; fromDate: string; toDate: string; notify?: boolean }
   | { action: "add"; userId: string; toTeamId?: string; notify?: boolean }
-  | { action: "remove"; userId: string; notify?: boolean };
+  | { action: "remove"; userId: string; notify?: boolean }
+  /** The team's group chat link (https:// only, 300 characters), or null to clear it. Nobody is told. */
+  | { action: "chatLink"; teamId: string; link: string | null };
