@@ -20,11 +20,6 @@ import { Rich } from "./rich";
 import { HEAVY_WIDGETS } from "./widget-map";
 import { Arrow, C, L, Label, P, R, Sheet } from "@/components/sketch/ink";
 import { trackLearn } from "@/lib/learn/track";
-import type { AmesRoomData, BrainSlicerData, HpaLoopData, GenogramData, Synapse3dData, ActionPotentialData, BrainExplorerData, NervousSystemData } from "@/lib/study/types";
-import type { AttentionData, ConservationData, DissonanceData, ExperimentData, HypnogramData, IllusionData, ReleaseData, StrangeData, ThoughtRecordData } from "@/lib/study/types";
-import type { CompareData, ConditioningData, MemoryFlowData, StressData, TimelineData } from "@/lib/study/types";
-import type { JourneyData, NeuronData, PathwaysData, ReceptorData } from "@/lib/study/types";
-import type { BrainMapData, CurveData, FlowData, LayersData } from "@/lib/study/types";
 
 /**
  * Pieces inside module text. The tasks (guess, choose, tick, sort) make the
