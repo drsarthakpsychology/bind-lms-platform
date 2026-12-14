@@ -68,6 +68,18 @@ describe("OPD preference last-day reminder", () => {
     expect(notices()).toHaveLength(2);
   });
 
+  it("with an invite list, only invited students with no answer", async () => {
+    seed({ clinic_opd_round_invites: [{ round_id: R, user_id: "u1" }, { round_id: R, user_id: "u3" }] });
+    const r = await run(CLOSE - 20 * HOUR);
+    expect(r).toMatchObject({ ok: true, rounds: 1, sent: 1 });
+    expect(notices().map((n) => n.user_id)).toEqual(["u3"]);
+  });
+
+  it("before the invite step, everyone as before", async () => {
+    seed({}, ["clinic_opd_round_invites"]);
+    expect((await run(CLOSE - 20 * HOUR)).sent).toBe(2);
+  });
+
   it("nothing after closing, for a closed round, or for a test cohort", async () => {
     expect((await run(CLOSE + HOUR)).rounds).toBe(0);
     seed({ clinic_opd_rounds: [{ id: R, cohort_id: C, status: "closed", prefs_close_at: new Date(CLOSE).toISOString() }] });

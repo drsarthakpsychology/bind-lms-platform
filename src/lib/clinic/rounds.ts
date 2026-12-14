@@ -87,7 +87,12 @@ export type RoundPrefRow = {
   submitted_at: string;
   updated_at: string;
   set_by: string | null;
+  /** After the invite database step (absent before: a saved answer counts as locked). */
+  locked?: boolean | null;
+  unlocked_by?: string | null;
+  unlocked_at?: string | null;
 };
+export type RoundInviteRow = { round_id: string; user_id: string; email: string | null; added_by: string | null; added_at: string };
 export type RoundParams = {
   startDate?: string;
   endDate?: string;
@@ -107,6 +112,9 @@ export const CASE_TARGET = 7;
 const BATCHES = ["morning", "evening"] as const;
 const LIVE: ClinicRoundAdminStatus[] = ["collecting", "closed", "draft", "publishing"];
 const CLOSED_LINE = "Preferences are closed now. Your last saved answer is kept.";
+export const LOCKED_LINE = "Your preference is saved. Only the admin can change it now.";
+export const NOT_INVITED_LINE = "This OPD round is not open for you.";
+export const INVITES_NOT_READY = "The OPD invite list is not switched on yet. It starts once the OPD invite database update is run.";
 
 const unready = <T>(v: T | null): T => {
   if (v === null) throw new ApiFail("unavailable", ROUNDS_NOT_READY);
@@ -157,6 +165,37 @@ async function loadRound(db: Db, id: string): Promise<RoundRow> {
 
 async function loadPrefs(db: Db, roundId: string): Promise<RoundPrefRow[]> {
   return unready(soft(await db.from("clinic_opd_round_prefs").select("*").eq("round_id", roundId).order("user_id"), [] as RoundPrefRow[]));
+}
+
+/** The round's invite list; null before the invite database step. */
+export async function loadInvites(db: Db, roundId: string): Promise<RoundInviteRow[] | null> {
+  return soft(await db.from("clinic_opd_round_invites").select("*").eq("round_id", roundId).order("user_id"), [] as RoundInviteRow[]);
+}
+
+/** Who takes part: null = everyone in the cohort (no list, or before the step), else the invited user ids. */
+export async function invitedSet(db: Db, roundId: string): Promise<Set<string> | null> {
+  const rows = await loadInvites(db, roundId);
+  return rows && rows.length ? new Set(rows.map((r) => r.user_id)) : null;
+}
+const takesPart = (list: ReadonlySet<string> | null, userId: string) => !list || list.has(userId);
+
+/** A saved answer is locked unless the admin let the student change it (`locked: false`). */
+export const isLocked = (p: Pick<RoundPrefRow, "locked"> | null | undefined) => Boolean(p) && p!.locked !== false;
+
+/**
+ * Pasted emails: one per line, or separated by commas, spaces or semicolons.
+ * Case and spaces are ignored, duplicates dropped, order kept. Pieces with no
+ * "@" (a name pasted with the email) are left out.
+ */
+export function parseEmails(raw: readonly string[]): string[] {
+  const out = new Set<string>();
+  for (const chunkText of raw) {
+    for (const piece of chunkText.split(/[\s,;]+/)) {
+      const e = piece.trim().replace(/^[<("'\[]+|[>)"'\].]+$/g, "").toLowerCase();
+      if (e && e.includes("@")) out.add(e);
+    }
+  }
+  return [...out].slice(0, 2000);
 }
 
 /** Taking answers now: collecting and before the closing time (server clock). */
@@ -260,8 +299,10 @@ export async function myRound(db: Db, userId: string, cohort: string | null | un
   const settings = await loadSettings(db, c.cohortId);
   const times = timesOf(settings);
   const { dates, weekdays } = roundDates(cur, settings);
-  const pref = must(await db.from("clinic_opd_round_prefs").select("*").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as RoundPrefRow | null);
+  const invited = takesPart(await invitedSet(db, cur.id), userId);
+  const pref = invited ? must(await db.from("clinic_opd_round_prefs").select("*").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as RoundPrefRow | null) : null;
   const status = studentStatus(cur, now);
+  const locked = isLocked(pref);
   let schedule: ClinicMyRound["schedule"] = null;
   let change: ClinicChangeRequest | null = null;
   let canAskChange = false;
@@ -297,9 +338,11 @@ export async function myRound(db: Db, userId: string, cohort: string | null | un
     v: 1,
     ready: true,
     cohortId: c.cohortId,
-    round: { id: cur.id, status, closesAt: new Date(Date.parse(cur.prefs_close_at)).toISOString(), startDate: cur.start_date, endDate: cur.end_date, weekdays, openDates: dates, maxUnavailable: cur.max_unavailable, minWeekdays: minWeekdays(weekdays), times },
+    round: invited ? { id: cur.id, status, closesAt: new Date(Date.parse(cur.prefs_close_at)).toISOString(), startDate: cur.start_date, endDate: cur.end_date, weekdays, openDates: dates, maxUnavailable: cur.max_unavailable, minWeekdays: minWeekdays(weekdays), times } : null,
     pref: pref ? { timePref: pref.time_pref, weekdays: [...(pref.weekdays ?? [])].sort((a, b) => a - b), unavailable: [...(pref.unavailable ?? [])].sort(), submittedAt: pref.submitted_at, updatedAt: pref.updated_at } : null,
-    canEdit: status === "open",
+    canEdit: invited && status === "open" && !locked,
+    invited,
+    locked,
     schedule,
     change,
     canAskChange,
@@ -329,7 +372,8 @@ async function writePref(db: Db, r: RoundRow, userId: string, pref: { timePref: 
   }
   const ins = await db.from("clinic_opd_round_prefs").insert({ round_id: r.id, user_id: userId, cohort_id: r.cohort_id, submitted_at: iso(now), ...row });
   if (ins.error?.code === "23505") {
-    // Two saves at once: the other one made the row; this one updates it.
+    // Two saves at once: the other one made the row. A student's second save is refused (save once); the admin's updates it.
+    if (!setBy) throw new ApiFail("conflict", LOCKED_LINE);
     must(await db.from("clinic_opd_round_prefs").update(row).eq("round_id", r.id).eq("user_id", userId), null);
     return;
   }
@@ -342,10 +386,17 @@ export async function savePref(db: Db, userId: string, body: ClinicRoundPrefBody
   const c = await studentCohort(db, userId, r.cohort_id);
   if (!c) throw new ApiFail("forbidden", "You are not in a cohort yet.");
   const rounds = unready(await loadRounds(db, r.cohort_id));
+  if (!takesPart(await invitedSet(db, r.id), userId)) throw new ApiFail("forbidden", NOT_INVITED_LINE);
   if (currentRound(rounds)?.id !== r.id || !isOpenNow(r, now)) throw new ApiFail("conflict", CLOSED_LINE);
+  const had = must(await db.from("clinic_opd_round_prefs").select("*").eq("round_id", r.id).eq("user_id", userId).maybeSingle(), null as RoundPrefRow | null);
+  if (isLocked(had)) throw new ApiFail("conflict", LOCKED_LINE);
   const settings = await loadSettings(db, r.cohort_id);
   const clean = cleanPref(r, settings, body, false);
-  await writePref(db, r, userId, { timePref: body.timePref, ...clean }, null, now);
+  // Saved once: the answer locks again (only an unlocked row needs the write; new rows lock by default).
+  if (had) {
+    const done = must(await db.from("clinic_opd_round_prefs").update({ time_pref: body.timePref, ...clean, updated_at: iso(now), set_by: null, locked: true }).eq("round_id", r.id).eq("user_id", userId).eq("locked", false).select("user_id"), [] as { user_id: string }[]);
+    if (!done.length) throw new ApiFail("conflict", LOCKED_LINE);
+  } else await writePref(db, r, userId, { timePref: body.timePref, ...clean }, null, now);
   return myRound(db, userId, r.cohort_id, now);
 }
 
@@ -355,6 +406,7 @@ export async function prefFromOldPick(db: Db, cohortId: string, userId: string, 
     const rounds = await loadRounds(db, cohortId);
     const cur = rounds ? currentRound(rounds) : null;
     if (!cur || !isOpenNow(cur, now)) return;
+    if (!takesPart(await invitedSet(db, cur.id), userId)) return;
     const had = must(await db.from("clinic_opd_round_prefs").select("user_id").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as { user_id: string } | null);
     if (had) return;
     await writePref(db, cur, userId, { timePref: batch, weekdays: [], unavailable: [] }, null, now);
@@ -370,7 +422,7 @@ export async function todayRoundFields(db: Db, cohortId: string, userId: string,
   if (!rounds || !cur) return {};
   const today = todayOf(now);
   let prefDue: ClinicTodayRoundFields["prefDue"] = null;
-  if (isOpenNow(cur, now)) {
+  if (isOpenNow(cur, now) && takesPart(await invitedSet(db, cur.id), userId)) {
     const filled = must(await db.from("clinic_opd_round_prefs").select("user_id").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as { user_id: string } | null);
     prefDue = { closesAt: new Date(Date.parse(cur.prefs_close_at)).toISOString(), filled: Boolean(filled) };
   }
@@ -388,8 +440,10 @@ export async function opdRoundFields(db: Db, cohortId: string, userId: string, b
   if (!rounds) return { round: undefined, visits: [...visits] };
   const cur = currentRound(rounds);
   if (!cur) return { round: null, visits: [...visits] };
-  const filled = must(await db.from("clinic_opd_round_prefs").select("user_id").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as { user_id: string } | null);
-  const round = { status: studentStatus(cur, now), filled: Boolean(filled), closesAt: new Date(Date.parse(cur.prefs_close_at)).toISOString() };
+  // Not on this round's invite list: nothing new about the round (their published days still show).
+  const invited = takesPart(await invitedSet(db, cur.id), userId);
+  const filled = invited ? must(await db.from("clinic_opd_round_prefs").select("user_id").eq("round_id", cur.id).eq("user_id", userId).maybeSingle(), null as { user_id: string } | null) : null;
+  const round = invited ? { status: studentStatus(cur, now), filled: Boolean(filled), closesAt: new Date(Date.parse(cur.prefs_close_at)).toISOString() } : null;
   if (!publishedRound(rounds)) return { round, visits: [...visits] };
   const team = await liveTeamOf(db, cohortId, userId);
   const names = await teamNames(db, cohortId);
@@ -487,6 +541,10 @@ export async function roundAdmin(db: Db, cohort: string | null | undefined, canW
   const cur = currentRound(ctx.rounds);
   const prefs = cur ? await loadPrefs(db, cur.id) : [];
   const prefOf = new Map(prefs.map((p) => [p.user_id, p]));
+  // The invite list (null before its database step: the field is left out).
+  const inviteRows = cur ? await loadInvites(db, cur.id) : await invitesReady(db).then((ok) => (ok ? [] : null));
+  const list = inviteRows && inviteRows.length ? new Set(inviteRows.map((r) => r.user_id)) : null;
+  const emails = inviteRows ? await emailsOf(db, ctx.people.map((p) => p.userId)) : new Map<string, string | null>();
   const placed = new Set(ctx.live.members.map((m) => m.user_id));
   const leads = new Set(cur?.lead_ids ?? []);
   const people = ctx.people.map((p) => {
@@ -506,16 +564,19 @@ export async function roundAdmin(db: Db, cohort: string | null | undefined, canW
       lead: leads.has(p.userId),
       source: pr ? ("form" as const) : old ? ("old" as const) : ("none" as const),
       inSchedule: placed.has(p.userId),
+      ...(inviteRows ? { invited: takesPart(list, p.userId), locked: isLocked(pr), email: emails.get(p.userId) ?? null } : {}),
     };
   });
+  // With a list, only invited students count (answers, counts, lead estimate).
+  const taking = people.filter((p) => takesPart(list, p.userId));
   const counts = { morning: 0, evening: 0, either: 0, none: 0 };
-  for (const p of people) {
+  for (const p of taking) {
     if (p.answered) counts[p.timePref as ClinicTimePref]++;
     else counts.none++;
   }
   // The lead estimate counts an earlier morning or evening pick for students who have not answered.
   const est = { morning: 0, evening: 0, either: 0, none: 0 };
-  for (const p of people) {
+  for (const p of taking) {
     if (p.timePref) est[p.timePref]++;
     else est.none++;
   }
@@ -531,14 +592,97 @@ export async function roundAdmin(db: Db, cohort: string | null | undefined, canW
     mode: cur ? "round" : "rotation",
     times: ctx.times,
     round: cur ? adminRoundOf(cur, now) : null,
-    answered: { count: people.filter((p) => p.answered).length, total: people.length },
+    answered: { count: taking.filter((p) => p.answered).length, total: taking.length },
     counts,
     people,
     leads: { suggested: { morning: s.morning, evening: s.evening, total: s.total }, needed: s.needed, picked },
     defaults: cur ? { ...defaults, startDate: cur.params?.startDate ?? cur.start_date, endDate: cur.params?.endDate ?? cur.end_date, weekdays: cur.params?.weekdays ?? defaults.weekdays, caseTarget: cur.params?.caseTarget ?? CASE_TARGET, casesPerVisit: cur.params?.casesPerVisit ?? defaults.casesPerVisit } : defaults,
     liveTeams: ctx.live.teams.length,
     history: ctx.rounds.filter((r) => r.status === "published").map((r) => ({ id: r.id, startDate: r.start_date, endDate: r.end_date, publishedAt: r.published_at })),
+    ...(inviteRows ? { invite: { on: Boolean(list), count: list?.size ?? 0 } } : {}),
   };
+}
+
+/** True once the invite database step is in. */
+async function invitesReady(db: Db): Promise<boolean> {
+  const r = await db.from("clinic_opd_round_invites").select("user_id").limit(1);
+  if (r.error && stepMissing(r.error)) return false;
+  must(r, null);
+  return true;
+}
+
+/** Each student's email, lower case (for the admin table). */
+async function emailsOf(db: Db, ids: readonly string[]): Promise<Map<string, string | null>> {
+  const out = new Map<string, string | null>();
+  for (const part of chunk(ids)) {
+    const rows = must(await db.from("profiles").select("id, email").in("id", part), [] as { id: string; email: string | null }[]);
+    for (const r of rows) out.set(r.id, r.email ? r.email.toLowerCase() : null);
+  }
+  return out;
+}
+
+type InviteResult = NonNullable<ClinicRoundAdmin["inviteResult"]>;
+
+/** Adds students to a round's list by email. Only students of the round's cohort match. */
+async function addInvites(db: Db, r: RoundRow, raw: readonly string[], actor: string, now: number): Promise<{ result: InviteResult; added: string[] }> {
+  const wanted = parseEmails(raw);
+  const people = await cohortStudents(db, r.cohort_id);
+  const emails = await emailsOf(db, people.map((p) => p.userId));
+  const byEmail = new Map<string, string>();
+  for (const p of people) {
+    const e = emails.get(p.userId);
+    if (e && !byEmail.has(e)) byEmail.set(e, p.userId);
+  }
+  const have = new Set((unready2(await loadInvites(db, r.id))).map((x) => x.user_id));
+  const rows: { round_id: string; user_id: string; email: string; added_by: string; added_at: string }[] = [];
+  const result: InviteResult = { added: 0, already: 0, notFound: [], notInCohort: [] };
+  const others: string[] = [];
+  const seen = new Set<string>();
+  for (const e of wanted) {
+    const u = byEmail.get(e);
+    if (!u) {
+      others.push(e);
+      continue;
+    }
+    if (have.has(u) || seen.has(u)) result.already++;
+    else {
+      seen.add(u);
+      rows.push({ round_id: r.id, user_id: u, email: e, added_by: actor, added_at: iso(now) });
+    }
+  }
+  // Not a student of this cohort: someone with that email exists (another cohort, staff), or nobody.
+  const known = new Set<string>();
+  for (const part of chunk(others)) {
+    const found = must(await db.from("profiles").select("id, email").in("email", part), [] as { id: string; email: string | null }[]);
+    for (const f of found) if (f.email) known.add(f.email.toLowerCase());
+  }
+  for (const e of others) (known.has(e) ? result.notInCohort : result.notFound).push(e);
+  for (const part of chunk(rows, 500)) unready2(soft(await db.from("clinic_opd_round_invites").upsert(part, { onConflict: "round_id,user_id", ignoreDuplicates: true }), null));
+  result.added = rows.length;
+  return { result, added: rows.map((x) => x.user_id) };
+}
+
+/** Like `unready`, for the invite list's own database step. */
+function unready2<T>(v: T | null): T {
+  if (v === null) throw new ApiFail("unavailable", INVITES_NOT_READY);
+  return v;
+}
+
+/** The previous round's list (newest round that is not cancelled and had one), copied onto a new round. Answers the number copied. */
+async function copyInvites(db: Db, rounds: readonly RoundRow[], to: RoundRow, actor: string, now: number): Promise<number> {
+  const students = new Set(await studentIds(db, to.cohort_id));
+  for (const r of rounds) {
+    if (r.id === to.id || r.status === "cancelled") continue;
+    const rows = await loadInvites(db, r.id);
+    if (!rows) return 0;
+    const keep = rows.filter((x) => students.has(x.user_id));
+    if (!rows.length) continue;
+    for (const part of chunk(keep, 500)) {
+      must(await db.from("clinic_opd_round_invites").upsert(part.map((x) => ({ round_id: to.id, user_id: x.user_id, email: x.email, added_by: actor, added_at: iso(now) })), { onConflict: "round_id,user_id", ignoreDuplicates: true }), null);
+    }
+    return keep.length;
+  }
+  return 0;
 }
 
 function closingOf(body: { closesAt?: string; closesOn?: string; closesTime?: string }, now: number): number {
@@ -567,6 +711,9 @@ export async function openRound(db: Db, body: ClinicRoundOpenBody, actor: string
   if (Date.parse(`${body.endDate}T00:00:00Z`) - Date.parse(`${body.startDate}T00:00:00Z`) > 366 * 86_400_000) throw new ApiFail("bad_request", "Pick at most one year.", { fields: ["endDate"] });
   if (body.endDate < todayOf(now)) throw new ApiFail("bad_request", "The end date has passed.", { fields: ["endDate"] });
   if (rounds.some((r) => LIVE.includes(r.status))) throw new ApiFail("conflict", "An OPD round is already going for this cohort. Publish or cancel it first.");
+  const emailsGiven = parseEmails(body.emails ?? []).length > 0;
+  // Emails given before the invite step: refused before anything is made.
+  if (emailsGiven && !(await invitesReady(db))) throw new ApiFail("unavailable", INVITES_NOT_READY);
   const copyFrom = body.copyFromRoundId ? rounds.find((r) => r.id === body.copyFromRoundId) : null;
   if (body.copyFromRoundId && !copyFrom) throw new ApiFail("not_found", "That earlier round was not found.");
   const closesAt = copyFrom ? now : closingOf(body, now);
@@ -593,6 +740,12 @@ export async function openRound(db: Db, body: ClinicRoundOpenBody, actor: string
   if (ins.error?.code === "23505") throw new ApiFail("conflict", "An OPD round is already going for this cohort. Publish or cancel it first.");
   unready(soft(ins, null));
   const round = await loadRound(db, id);
+  // The invite list: the emails given, else the previous round's list carried forward.
+  let inviteResult: InviteResult | undefined;
+  let inviteCopied = 0;
+  if (emailsGiven) inviteResult = (await addInvites(db, round, body.emails ?? [], actor, now)).result;
+  else inviteCopied = await copyInvites(db, rounds, round, actor, now);
+  const list = await invitedSet(db, id);
   if (copyFrom) {
     // Their last answers, as they were (dates away outside the new dates drop out).
     const { dates } = roundDates(round, await loadSettings(db, cohortId));
@@ -607,9 +760,10 @@ export async function openRound(db: Db, body: ClinicRoundOpenBody, actor: string
       );
     }
   } else if (body.notify !== false) {
-    await notifyClinic({ userIds: await studentIds(db, cohortId), title: "OPD preference is open", text: `Tell us morning or evening, the days that suit you and the dates you cannot come. Open until ${closeWords(iso(closesAt))}.`, sentBy: actor, link: "/opd" });
+    await notifyClinic({ userIds: (await studentIds(db, cohortId)).filter((u) => takesPart(list, u)), title: "OPD preference is open", text: `Tell us morning or evening, the days that suit you and the dates you cannot come. Open until ${closeWords(iso(closesAt))}.`, sentBy: actor, link: "/opd" });
   }
-  return roundAdmin(db, cohortId, true, now);
+  const out = await roundAdmin(db, cohortId, true, now);
+  return { ...out, ...(inviteResult ? { inviteResult } : {}), ...(inviteCopied ? { inviteCopied } : {}) };
 }
 
 /** Moves a round from one status to another only if nobody changed it meanwhile. */
@@ -624,7 +778,40 @@ export async function patchRound(db: Db, id: string, body: ClinicRoundPatchBody,
   const r = await loadRound(db, id);
   await assertSandbox([r.cohort_id]);
   if (r.status === "cancelled") throw new ApiFail("conflict", "This round was cancelled.");
+  const listActions = ["invite", "uninvite", "clearInvites", "unlock"];
+  // The list and the lock need their own database step.
+  const before = listActions.includes(body.action) ? unready2(await loadInvites(db, r.id)) : null;
+  if (before && body.action !== "unlock" && (r.status === "published" || r.status === "publishing")) throw new ApiFail("conflict", "This schedule is published. The list can change for the next period.");
+  let inviteResult: InviteResult | undefined;
   switch (body.action) {
+    case "invite": {
+      const res = await addInvites(db, r, body.emails, actor, now);
+      inviteResult = res.result;
+      // Told when the list was already on and answers are open (with no list everyone was told at opening).
+      if (before!.length && res.added.length && isOpenNow(r, now)) {
+        await notifyClinic({ userIds: res.added, title: "OPD preference is open", text: `Tell us morning or evening, the days that suit you and the dates you cannot come. Open until ${closeWords(r.prefs_close_at)}.`, sentBy: actor, link: "/opd" });
+      }
+      break;
+    }
+    case "uninvite": {
+      // Their answer is kept; they drop out of the list, the leads and the next schedule.
+      const ids = [...new Set(body.userIds)];
+      for (const part of chunk(ids)) must(await db.from("clinic_opd_round_invites").delete().eq("round_id", r.id).in("user_id", part), null);
+      const gone = new Set(ids);
+      if ((r.lead_ids ?? []).some((u) => gone.has(u))) must(await db.from("clinic_opd_rounds").update({ lead_ids: (r.lead_ids ?? []).filter((u) => !gone.has(u)), updated_at: iso(now) }).eq("id", r.id), null);
+      break;
+    }
+    case "clearInvites": {
+      must(await db.from("clinic_opd_round_invites").delete().eq("round_id", r.id), null);
+      break;
+    }
+    case "unlock": {
+      if (r.status === "published" || r.status === "publishing") throw new ApiFail("conflict", "The schedule is published. Answers can no longer change.");
+      const had = must(await db.from("clinic_opd_round_prefs").select("*").eq("round_id", r.id).eq("user_id", body.userId).maybeSingle(), null as RoundPrefRow | null);
+      if (!had) throw new ApiFail("conflict", "This student has not saved a preference yet.");
+      unready2(soft(await db.from("clinic_opd_round_prefs").update({ locked: false, unlocked_by: actor, unlocked_at: iso(now) }).eq("round_id", r.id).eq("user_id", body.userId), null));
+      break;
+    }
     case "close": {
       if (r.status !== "collecting") throw new ApiFail("conflict", "Preferences are already closed.");
       await claim(db, r, { status: "closed", prefs_close_at: iso(Math.min(now, Date.parse(r.prefs_close_at))) }, now);
@@ -646,18 +833,22 @@ export async function patchRound(db: Db, id: string, body: ClinicRoundPatchBody,
       const known = new Set(await studentIds(db, r.cohort_id));
       const leadIds = [...new Set(body.leadIds)];
       if (leadIds.some((u) => !known.has(u))) throw new ApiFail("bad_request", "A lead you picked is not a student of this cohort.", { fields: ["leadIds"] });
+      const list = await invitedSet(db, r.id);
+      if (leadIds.some((u) => !takesPart(list, u))) throw new ApiFail("bad_request", "A lead you picked is not on the invite list.", { fields: ["leadIds"] });
       must(await db.from("clinic_opd_rounds").update({ lead_ids: leadIds, updated_at: iso(now) }).eq("id", r.id), null);
       break;
     }
     case "pref": {
       if (r.status === "published" || r.status === "publishing") throw new ApiFail("conflict", "The schedule is published. Answers can no longer change.");
       if (!(await studentIds(db, r.cohort_id)).includes(body.userId)) throw new ApiFail("not_found", "That student is not in this cohort.");
+      if (!takesPart(await invitedSet(db, r.id), body.userId)) throw new ApiFail("conflict", "That student is not on the invite list. Add them first.");
       const clean = cleanPref(r, await loadSettings(db, r.cohort_id), body.pref, true);
       await writePref(db, r, body.userId, { timePref: body.pref.timePref, ...clean }, actor, now);
       break;
     }
   }
-  return roundAdmin(db, r.cohort_id, true, now);
+  const out = await roundAdmin(db, r.cohort_id, true, now);
+  return inviteResult ? { ...out, inviteResult } : out;
 }
 
 /** POST /clinic/admin/opd/round/:id/remind: those who have not answered. */
@@ -666,7 +857,8 @@ export async function remindRound(db: Db, id: string, actor: string, now: number
   await assertSandbox([r.cohort_id]);
   if (!isOpenNow(r, now)) throw new ApiFail("conflict", "Preferences are closed, so there is nobody to remind.");
   const done = new Set((await loadPrefs(db, r.id)).map((p) => p.user_id));
-  const ids = (await studentIds(db, r.cohort_id)).filter((u) => !done.has(u));
+  const list = await invitedSet(db, r.id);
+  const ids = (await studentIds(db, r.cohort_id)).filter((u) => !done.has(u) && takesPart(list, u));
   if (!ids.length) return { notified: 0 };
   const notified = await notifyClinic({ userIds: ids, title: "OPD preference", text: `Please fill your OPD preference. Open until ${closeWords(r.prefs_close_at)}.`, sentBy: actor, link: "/opd" });
   return { notified };
@@ -692,7 +884,9 @@ type MakeCtx = {
 async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: number, now: number): Promise<MakeCtx> {
   const cohortId = round.cohort_id;
   const b = await loadBundle(db, cohortId);
-  const people = await cohortStudents(db, cohortId);
+  // With an invite list only invited students are placed.
+  const list = await invitedSet(db, round.id);
+  const people = (await cohortStudents(db, cohortId)).filter((p) => takesPart(list, p.userId));
   const prefs = await loadPrefs(db, round.id);
   const prefOf = new Map(prefs.map((p) => [p.user_id, p]));
   const oldBatch = new Map(b.prefs.map((p) => [p.user_id, p.batch]));
