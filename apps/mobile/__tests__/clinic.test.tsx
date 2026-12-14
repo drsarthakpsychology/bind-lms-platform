@@ -684,7 +684,7 @@ describe("admin clinic screens", () => {
   });
 
   it("A decided leave can be changed, only with a note, and sends change", async () => {
-    const decide = jest.spyOn(adminClinicCalls, "decide").mockImplementation((async () => ({})) as never);
+    const decide = spy(adminClinicCalls, "decide").mockImplementation((async () => ({})) as never);
     const lv = clinicMock.state().leaves.find((l) => l.id === "lv1")!;
     Object.assign(lv, { status: "approved" });
     await render(<AdminLeavesScreen />);
@@ -721,7 +721,7 @@ describe("admin clinic screens", () => {
   });
 
   it("Timetable: a cancelled session can be put back on, after a confirm", async () => {
-    const patch = jest.spyOn(api, "patch").mockImplementation((async () => ({})) as never);
+    const patch = spy(api, "patch").mockImplementation((async () => ({})) as never);
     const off = clinicMock.state().sessions.find((x) => x.cancelled && x.date > today)!;
     await render(<AdminTimetableScreen />);
     await fireEvent.press(screen.getByText("Next two weeks"));
@@ -740,7 +740,9 @@ describe("admin clinic screens", () => {
     await wf(() => expect(screen.getByTestId("slot-sl3")).toBeTruthy());
   });
 
-  it("OPD generates a draft to publish", async () => {
+  it("OPD generates a draft to publish (a cohort not planned by teams)", async () => {
+    const real = api.get.bind(api);
+    spy(api, "get").mockImplementation((async (path: string, opts?: never) => (path === "/clinic/admin/opd/schedule" ? { v: 1, ready: true, cohortId: "c1", teamsOn: false, today, freezeUntil: today, days: [], pending: [], overflow: [], short: [], unplaced: 0 } : real(path, opts))) as never);
     await render(<AdminOpdScreen />);
     await wf(() => expect(screen.getByTestId("opd-generate")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("opd-generate"));

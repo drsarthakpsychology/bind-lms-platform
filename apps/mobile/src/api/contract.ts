@@ -1871,6 +1871,8 @@ export type ClinicSessionAttendanceRow = ClinicSession & { tracking?: ClinicTrac
 export type ClinicSessionAttendanceList = { v: 1; cohorts: ClinicCohortRef[]; cohortId: string | null; from: string; to: string; sessions: ClinicSessionAttendanceRow[] };
 /** GET /clinic/admin/sessions/:id/attendance/csv */
 export type ClinicAttendanceCsv = { filename: string; csv: string };
+/** GET /clinic/admin/attendance/csv?cohort=&from=&to= (round 12, Super Admin): every session between two dates in one spreadsheet, oldest first. At most 186 days. */
+export type ClinicAttendanceRangeCsv = ClinicAttendanceCsv & { sessions: number };
 
 /* ---------------------------------------------------------------------------
  * OPD by teams (docs/app/API_CONTRACT_CLINIC.md, "OPD teams"). Every field is

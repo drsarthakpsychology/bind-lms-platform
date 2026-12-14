@@ -163,7 +163,8 @@ describe("OPD teams: admin", () => {
       ...VIEW,
       teams: [VIEW.teams[0]!, { id: "t2", name: "Team Amygdala", batch: "morning", position: 1, leadId: null, members: [], days: 0, small: true, big: false }],
     };
-    jest.spyOn(api, "get").mockImplementation((async (path: string) => (path === "/clinic/admin/opd/teams" ? two : path === "/clinic/admin/opd/schedule" ? SCHEDULE : { ready: true, requests: [] })) as never);
+    const before = (api.get as unknown as jest.Mock).getMockImplementation()!;
+    jest.spyOn(api, "get").mockImplementation((async (path: string, opts?: never) => (path === "/clinic/admin/opd/teams" ? two : before(path, opts))) as never);
     const patch = jest.spyOn(api, "patch").mockImplementation((async () => ({ view: two, sync: { added: 2, removed: 2, moved: 0, notified: 1, newTeams: [] } })) as never);
     await render(<AdminTeamsScreen />);
     await wf(() => expect(screen.getByTestId("member-e1")).toBeTruthy());
@@ -217,10 +218,11 @@ describe("OPD teams: admin", () => {
   });
 
   it("a decided request can be changed, with change sent", async () => {
-    jest.spyOn(api, "get").mockImplementation((async (path: string) =>
+    const before = (api.get as unknown as jest.Mock).getMockImplementation()!;
+    jest.spyOn(api, "get").mockImplementation((async (path: string, opts?: never) =>
       path === "/clinic/admin/opd/day-requests"
         ? { v: 1, ready: true, requests: [{ id: "r2", userId: "e1", weekday: 4, reason: "Work", status: "approved", decisionNote: null, createdAt: "", decidedAt: "", name: "Esha", roll: null, batch: "evening", teamName: "Team Cortex", warning: null }] }
-        : path === "/clinic/admin/opd/schedule" ? SCHEDULE : VIEW) as never);
+        : before(path, opts)) as never);
     const post = jest.spyOn(api, "post").mockImplementation((async () => ({})) as never);
     await render(<AdminTeamsScreen />);
     await fireEvent.press(screen.getByText("Same day every week requests"));

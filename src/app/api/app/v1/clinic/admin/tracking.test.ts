@@ -30,6 +30,7 @@ import { POST as fullRoute } from "./sessions/[id]/attendance/full/route";
 import { GET as liveRoute } from "./sessions/[id]/attendance/route";
 import { GET as codeRoute } from "./sessions/[id]/code/route";
 import { GET as listRoute } from "./attendance/sessions/route";
+import { GET as rangeCsvRoute } from "./attendance/csv/route";
 import { GET as overviewRoute } from "./overview/route";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
@@ -435,6 +436,30 @@ describe("attendance by session", () => {
     expect(k.data.sessions.map((s: { id: string }) => s.id)).toEqual([YESTERDAY]);
     const ov = await get(overviewRoute, "/clinic/admin/overview", T.admin);
     expect(ov.data.sessions.find((s: { id: string }) => s.id === CLASS).tracking).toMatchObject({ ready: true, state: "not_started" });
+  });
+
+  it("exports every session between two dates in one file, oldest first, formula-safe; Super Admin only", async () => {
+    G.db.tables.clinic_attendance!.push({ id: "att1", session_id: YESTERDAY, user_id: PEER, in_at: new Date(Date.parse("2026-11-15T02:35:00Z")).toISOString(), out_at: null, in_method: "manual", out_method: null, note: "=HYPERLINK(1)", marked_by: ADMIN_ID, updated_at: "2026-11-15T02:35:00Z" });
+    const r = await get(rangeCsvRoute, "/clinic/admin/attendance/csv?from=2026-11-15&to=2026-11-16", T.admin);
+    expect(r.status).toBe(200);
+    expect(r.data.sessions).toBe(3);
+    expect(r.data.filename).toBe("Cohort 2 attendance 2026-11-15 to 2026-11-16.csv");
+    const lines = (r.data.csv as string).trim().split("\r\n");
+    expect(lines[0]!.startsWith("Session,Date,Day,Planned")).toBe(true);
+    expect(lines.filter((l) => l.startsWith("Session,"))).toHaveLength(1);
+    expect(lines).toHaveLength(1 + 3 * 3);
+    expect(lines[1]!.startsWith("Psychopathology seminar,2026-11-15")).toBe(true);
+    expect(r.data.csv).toContain("'=HYPERLINK(1)");
+    const one = await get(rangeCsvRoute, "/clinic/admin/attendance/csv?from=2026-11-16&to=2026-11-16", T.admin);
+    expect(one.data.sessions).toBe(2);
+    const none = await get(rangeCsvRoute, "/clinic/admin/attendance/csv?from=2026-12-01&to=2026-12-02", T.admin);
+    expect(none.data.sessions).toBe(0);
+    expect((none.data.csv as string).trim().split("\r\n")).toHaveLength(1);
+    expect((await get(rangeCsvRoute, "/clinic/admin/attendance/csv?from=2026-11-16&to=2026-11-10", T.admin)).status).toBe(400);
+    expect((await get(rangeCsvRoute, "/clinic/admin/attendance/csv?from=2026-01-01&to=2026-11-16", T.admin)).error!.message).toBe("Pick 186 days or fewer.");
+    expect((await get(rangeCsvRoute, "/clinic/admin/attendance/csv?to=2026-11-16", T.admin)).status).toBe(400);
+    expect((await get(rangeCsvRoute, "/clinic/admin/attendance/csv?from=2026-11-15&to=2026-11-16", T.view)).status).toBe(403);
+    expect((await get(rangeCsvRoute, "/clinic/admin/attendance/csv?from=2026-11-15&to=2026-11-16", T.student)).status).toBe(403);
   });
 });
 
