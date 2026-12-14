@@ -139,7 +139,7 @@ export function roomLines(room: Record<ClinicBatch, { need: number; have: number
     const r = room[b];
     if (!r.need) continue;
     const word = b === "morning" ? "Morning" : "Evening";
-    if (r.have < r.need) out.push({ text: `${word} is short by ${plural(r.need - r.have, "OPD day", "OPD days")}. Add a ${b} day of the week, a later end date, or more students in one session.`, alert: true });
+    if (r.have < r.need) out.push({ text: `${word} is short by ${plural(r.need - r.have, "OPD day", "OPD days")}. Add ${b === "evening" ? "an" : "a"} ${b} day of the week, a later end date, or more students in one session.`, alert: true });
     else out.push({ text: `${word}: ${r.teams !== undefined ? `${plural(r.teams, "team", "teams")} need` : "teams need"} ${plural(r.need, "day", "days")}, your dates have ${r.have}.`, alert: false });
   }
   return out;
