@@ -172,6 +172,11 @@ export async function updateSlot(db: Db, id: string, body: ClinicSlotBody, now: 
   }
   if (body.active === undefined) next.active = stored.active;
   if (next.valid_from && next.valid_to && next.valid_to < next.valid_from) throw new ApiFail("bad_request", "The end date is before the start date.", { fields: ["validTo"] });
+  // Before the database step a removed or stopped day is not recorded anywhere: stretching the dates could make it again.
+  const widens = (next.valid_to ?? "9999-12-31") > (stored.valid_to ?? "9999-12-31") || (next.valid_from ?? "0000-01-01") < (stored.valid_from ?? "0000-01-01") || (next.active && !stored.active);
+  if (widens && !hasSkipDates(stored)) {
+    throw new ApiFail("conflict", "Its days can only be made longer after the clinic database step. For now, add a new session with Repeat every week.", { reason: "skip_dates_missing", fields: ["validTo"] });
+  }
   const rows = must(await db.from("clinic_timetable_slots").update({ ...next, updated_at: new Date(now).toISOString() }).eq("id", id).select("*"), [] as SlotRow[]);
   if (!rows[0]) throw new ApiFail("not_found");
   return toSlot(rows[0]);
@@ -355,10 +360,16 @@ export function slotRemakes(slot: SlotRow | null, date: string): boolean {
   return !(slot.skip_dates ?? []).includes(date);
 }
 
-/** Scans can come in now (30 minutes before the start to an hour after the end, India time), or tracking has started: never deleted then. */
+/**
+ * Students can mark this session right now: inside its window (30 minutes
+ * before the start to an hour after the end, India time), or tracking was
+ * started early and the window has not closed yet. Never deleted then. Once
+ * the window has closed, a tracked session nobody marked can go like any other.
+ */
 export function inMarkWindow(row: SessionRow, now: number): boolean {
   const t = sessionTimes(toSession(row));
-  return (now >= t.opensAt && now <= t.closesAt) || Boolean(trackingOf(row).startedAt);
+  if (now > t.closesAt) return false;
+  return now >= t.opensAt || Boolean(trackingOf(row).startedAt);
 }
 
 /** Someone has an attendance mark on this session, or a leave request for it that still counts (read fresh). */
@@ -399,7 +410,7 @@ async function addSkipDates(db: Db, slot: SlotRow, dates: readonly string[], now
   return true;
 }
 
-/** Why a removed session must stay as Cancelled instead of going: it is running now, or its weekly slot would make it again (before the database step). */
+/** Why a removed session must stay as Cancelled instead of going: students can mark it now ("open"), or its weekly slot would make it again (before the database step). */
 export function removeKeeps(row: SessionRow, slot: SlotRow | null, now: number): "open" | "repeats" | null {
   if (inMarkWindow(row, now)) return "open";
   if (slotRemakes(slot, row.date) && slot && !hasSkipDates(slot)) return "repeats";
@@ -410,7 +421,7 @@ export function removeKeeps(row: SessionRow, slot: SlotRow | null, now: number):
  * "Remove this session": a mistaken session nobody has a mark on goes for
  * good (students stop seeing it; nobody can be marked absent for it), and its
  * weekly slot never makes that day again. Kept as Cancelled instead when it is
- * running now, or when its slot would make it again and the database step for
+ * open for scans now, or when its slot would make it again and the database step for
  * removed days is not in yet. With a mark or a leave request: refused (cancel
  * it instead). Students are told only when it was still to come and on.
  */
@@ -422,7 +433,8 @@ export async function removeSession(db: Db, id: string, actor: string, now: numb
   const slot = row.slot_id ? must(await db.from("clinic_timetable_slots").select("*").eq("id", row.slot_id).maybeSingle(), null as SlotRow | null) : null;
   let keep = removeKeeps(row, slot, now);
   // The day is skipped BEFORE the session goes, so "Make sessions" can never make it again in between.
-  if (!keep && slot && slotRemakes(slot, row.date) && !(await addSkipDates(db, slot, [row.date], now))) keep = "repeats";
+  // Recorded whenever the step is in, even if the slot would not make that day now (its dates may be stretched later).
+  if (!keep && slot && !(await addSkipDates(db, slot, [row.date], now)) && slotRemakes(slot, row.date)) keep = "repeats";
   const upcoming = row.status === "scheduled" && instant(row.date, row.end_time) > now;
   if (keep) {
     if (row.status !== "cancelled") must(await db.from("clinic_sessions").update({ status: "cancelled", updated_at: new Date(now).toISOString() }).eq("id", id), null);
@@ -438,7 +450,7 @@ export async function removeSession(db: Db, id: string, actor: string, now: numb
  * "Stop repeating": the weekly slot ends, and its sessions still to come that
  * nobody has a mark or leave request on are removed, one at a time, each
  * checked again just before it goes. Past sessions, any with marks, and any
- * running now (or with tracking started) stay. `dryRun` only counts.
+ * open for scans now stay. `dryRun` only counts.
  */
 export async function stopRepeating(db: Db, slotId: string, body: { dryRun?: boolean }, actor: string, now: number): Promise<ClinicStopRepeatResult> {
   const slot = await sandboxRow(must(await db.from("clinic_timetable_slots").select("*").eq("id", slotId).maybeSingle(), null as SlotRow | null));
@@ -487,6 +499,13 @@ export async function patchSession(db: Db, id: string, patch: ClinicSessionPatch
   if (patch.status !== undefined) next.status = patch.status;
   const merged = { ...old, ...next } as SessionRow;
   if (hhmm(merged.end_time) <= hhmm(merged.start_time)) throw new ApiFail("bad_request", "End must be after start.", { fields: ["end"] });
+  // A weekly session moved to another day leaves its old day empty: the slot must never make that day again.
+  if (merged.date !== old.date && old.slot_id) {
+    const slot = must(await db.from("clinic_timetable_slots").select("*").eq("id", old.slot_id).maybeSingle(), null as SlotRow | null);
+    if (slot && !(await addSkipDates(db, slot, [old.date], now)) && slotRemakes(slot, old.date)) {
+      throw new ApiFail("conflict", "This session repeats every week, so moving it to another day would make the old day again. Cancel this day and add a one day session on the new day instead.", { reason: "repeats" });
+    }
+  }
   const moved = merged.date !== old.date || hhmm(merged.start_time) !== hhmm(old.start_time) || hhmm(merged.end_time) !== hhmm(old.end_time);
   if (moved) next.moved_from = `${old.date} ${hhmm(old.start_time)}`;
   const rows = must(await db.from("clinic_sessions").update(next).eq("id", id).select("*"), [] as SessionRow[]);

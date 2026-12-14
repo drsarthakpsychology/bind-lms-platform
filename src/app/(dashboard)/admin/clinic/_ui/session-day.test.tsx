@@ -33,7 +33,7 @@ describe("words", () => {
 describe("remove wording", () => {
   it("never promises the session goes when it will stay as Cancelled, and says so after", async () => {
     expect(removeText("DAY 1.", "repeats")).toBe("DAY 1. Nobody has a mark on it. It stays in the list as Cancelled so it is not made again.");
-    expect(removeText("DAY 1.", "open")).toContain("It is running now");
+    expect(removeText("DAY 1.", "open")).toContain("Students can scan for it right now");
     expect(removeText("DAY 1.", null)).toContain("It goes from every list");
     expect(removeText("DAY 1.", undefined)).toContain("it stays in the list as Cancelled instead");
     const api = { removeSession: vi.fn(async () => ok({ removed: false, cancelled: true, keptBecause: "repeats" as const, notified: 0 })), patchSession: vi.fn(), stopRepeating: vi.fn() };

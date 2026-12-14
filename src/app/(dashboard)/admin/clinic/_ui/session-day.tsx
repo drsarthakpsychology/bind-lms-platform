@@ -326,7 +326,7 @@ export function SessionActions({ s, removable, removeKeeps, api }: { s: ClinicSe
     setBusy(false);
     if (!x.ok) return setErr(x.error);
     const r = x.data as Partial<ClinicRemoveSessionResult> | null;
-    if (ask?.kind === "remove" && r && r.removed === false) setDone(r.keptBecause === "open" ? "Cancelled. It is running now, so it stays in the list as Cancelled." : "Cancelled. It stays in the list as Cancelled so it is not made again.");
+    if (ask?.kind === "remove" && r && r.removed === false) setDone(r.keptBecause === "open" ? "Cancelled. Students can scan for it right now, so it stays in the list as Cancelled." : "Cancelled. It stays in the list as Cancelled so it is not made again.");
     setAsk(null);
     router.refresh();
   };
@@ -397,8 +397,8 @@ export function SessionActions({ s, removable, removeKeeps, api }: { s: ClinicSe
 
 /** What Remove will do, said truthfully before the click. `keeps` undefined: not known on this page. */
 export function removeText(when: string, keeps: "open" | "repeats" | null | undefined): string {
-  if (keeps === "open") return `${when} It is running now, so it stays in the list as Cancelled. Nothing else changes.`;
+  if (keeps === "open") return `${when} Students can scan for it right now, so it stays in the list as Cancelled. Nothing else changes.`;
   if (keeps === "repeats") return `${when} Nobody has a mark on it. It stays in the list as Cancelled so it is not made again.`;
-  if (keeps === undefined) return `${when} If nobody has a mark on it, it goes and students stop seeing it. If it is running now or its weekly timetable would make it again, it stays in the list as Cancelled instead.`;
+  if (keeps === undefined) return `${when} If nobody has a mark on it, it goes and students stop seeing it. If students can scan for it right now or its weekly timetable would make it again, it stays in the list as Cancelled instead.`;
   return `${when} Nobody has a mark on it. It goes from every list and students stop seeing it.`;
 }

@@ -16,7 +16,7 @@ vi.mock("@/lib/app-api/push", () => ({ queuePush: () => undefined }));
 import { clearDeviceCache } from "@/lib/app-api/devices";
 import { GET as overviewRoute } from "./overview/route";
 import { POST as createRoute, GET as listRoute } from "./sessions/route";
-import { DELETE as removeRoute } from "./sessions/[id]/route";
+import { DELETE as removeRoute, PATCH as patchRoute } from "./sessions/[id]/route";
 import { POST as stopRoute } from "./timetable/[id]/stop/route";
 import { POST as applyRoute } from "./timetable/apply/route";
 import { PUT as putSlotRoute } from "./timetable/[id]/route";
@@ -357,5 +357,66 @@ describe("Count as on time", () => {
     const r = await call(bulkRoute, `/clinic/admin/sessions/${DAY2}/attendance/bulk`, T.admin, "POST", { userIds: [STUDENT_ID], action: "on_time" }, DAY2);
     expect(r.status).toBe(409);
     expect(r.error!.details!.reason).toBe("not_ready");
+  });
+});
+
+describe("Follow ups: removed and moved days never come back", () => {
+  it("moving a weekly session to another day: after the step the old day is skipped and Make sessions leaves it empty", async () => {
+    withSkipDates();
+    const r = await call(patchRoute, `/clinic/admin/sessions/${DAY1_C}`, T.admin, "PATCH", { date: "2026-12-22" }, DAY1_C);
+    expect(r.status).toBe(200);
+    expect(r.data.date).toBe("2026-12-22");
+    expect(G.db.tables.clinic_timetable_slots![0]!.skip_dates).toEqual(["2026-12-20"]);
+    await apply("2026-12-13", "2027-01-10");
+    expect(onDate("2026-12-20")).toHaveLength(0);
+    expect(onDate("2026-12-22").map((x) => x.id)).toEqual([DAY1_C]);
+  });
+
+  it("before the step, moving a weekly session to another day is refused with a plain message; a time change on the same day is fine", async () => {
+    const r = await call(patchRoute, `/clinic/admin/sessions/${DAY1_C}`, T.admin, "PATCH", { date: "2026-12-22" }, DAY1_C);
+    expect(r.status).toBe(409);
+    expect(r.error!.details!.reason).toBe("repeats");
+    expect(r.error!.message).toContain("Cancel this day and add a one day session");
+    expect(sessions().find((x) => x.id === DAY1_C)!.date).toBe("2026-12-20");
+    const t = await call(patchRoute, `/clinic/admin/sessions/${DAY1_C}`, T.admin, "PATCH", { start: "10:00", end: "12:00" }, DAY1_C);
+    expect(t.status).toBe(200);
+    // A one day session moves freely.
+    expect((await call(patchRoute, `/clinic/admin/sessions/${DAY2}`, T.admin, "PATCH", { date: "2026-12-14" }, DAY2)).status).toBe(200);
+  });
+
+  it("a removed day is recorded even when the slot would not make it now, so stretching the slot later cannot bring it back", async () => {
+    withSkipDates();
+    G.db.tables.clinic_timetable_slots![0]!.valid_to = "2026-12-19";
+    const r = await call(removeRoute, `/clinic/admin/sessions/${DAY1_C}`, T.admin, "DELETE", undefined, DAY1_C);
+    expect(r.data).toMatchObject({ removed: true });
+    expect(G.db.tables.clinic_timetable_slots![0]!.skip_dates).toEqual(["2026-12-20"]);
+    const body = { cohortIds: [COHORT], weekday: 0, start: "09:00", end: "11:00", kind: "class", title: "DAY 1", compulsory: true, validFrom: null, validTo: "2027-01-31", datesSet: true };
+    expect((await call(putSlotRoute, `/clinic/admin/timetable/${SLOT}`, T.admin, "PUT", body, SLOT)).status).toBe(200);
+    await apply("2026-12-13", "2027-01-31");
+    expect(onDate("2026-12-20")).toHaveLength(0);
+  });
+
+  it("before the step, a stopped slot's days cannot be stretched (it would make removed days again); shortening is fine", async () => {
+    await call(stopRoute, `/clinic/admin/timetable/${SLOT}/stop`, T.admin, "POST", {}, SLOT);
+    expect(G.db.tables.clinic_timetable_slots![0]!.valid_to).toBe("2026-12-12");
+    const body = { cohortIds: [COHORT], weekday: 0, start: "09:00", end: "11:00", kind: "class", title: "DAY 1", compulsory: true, validFrom: null, datesSet: true };
+    const longer = await call(putSlotRoute, `/clinic/admin/timetable/${SLOT}`, T.admin, "PUT", { ...body, validTo: "2027-01-31" }, SLOT);
+    expect(longer.status).toBe(409);
+    expect(longer.error!.details!.reason).toBe("skip_dates_missing");
+    expect(G.db.tables.clinic_timetable_slots![0]!.valid_to).toBe("2026-12-12");
+    await apply("2026-12-13", "2027-01-31");
+    expect(onDate("2026-12-20")).toHaveLength(0);
+    expect((await call(putSlotRoute, `/clinic/admin/timetable/${SLOT}`, T.admin, "PUT", { ...body, validTo: "2026-12-10" }, SLOT)).status).toBe(200);
+  });
+
+  it("a long past session whose tracking was started and nobody marked can be removed; one open for scans now stays", async () => {
+    withSkipDates();
+    G.db.tables.clinic_sessions!.find((x) => x.id === DAY1_A)!.tracking_started_at = "2026-12-06T03:00:00.000Z";
+    const r = await call(removeRoute, `/clinic/admin/sessions/${DAY1_A}`, T.admin, "DELETE", undefined, DAY1_A);
+    expect(r.data).toMatchObject({ removed: true });
+    // Started early this morning, before its window: students can scan, so it stays.
+    G.db.tables.clinic_sessions!.find((x) => x.id === DAY1_B)!.tracking_started_at = "2026-12-13T01:00:00.000Z";
+    const open = await call(removeRoute, `/clinic/admin/sessions/${DAY1_B}`, T.admin, "DELETE", undefined, DAY1_B);
+    expect(open.data).toMatchObject({ removed: false, keptBecause: "open" });
   });
 });
