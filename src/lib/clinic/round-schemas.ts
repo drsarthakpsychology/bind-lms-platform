@@ -44,6 +44,7 @@ export const roundPatchSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("invite"), emails: emails.min(1) }),
   z.object({ action: z.literal("uninvite"), userIds: z.array(uuid).min(1).max(500) }),
   z.object({ action: z.literal("clearInvites") }),
+  z.object({ action: z.literal("inviteAll") }),
   z.object({ action: z.literal("unlock"), userId: uuid }),
 ]);
 export const roundMakeSchema = z.object({
