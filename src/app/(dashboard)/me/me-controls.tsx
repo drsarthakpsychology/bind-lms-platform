@@ -22,7 +22,7 @@ export function MeDisplayRows({ student }: { student: boolean }) {
   const mounted = React.useSyncExternalStore(noopSubscribe, () => true, () => false);
   const isDark = mounted && resolvedTheme === "dark";
   return (
-    <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+    <ul data-ds-list className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
       <li>
         <button type="button" role="switch" aria-checked={isDark} className={row} onClick={() => setTheme(isDark ? "light" : "dark")}>
           {isDark ? <span aria-hidden className="grid size-6 shrink-0 place-items-center"><Sun className="size-5" /></span> : <span aria-hidden className="grid size-6 shrink-0 place-items-center"><Moon className="size-5" /></span>}
@@ -57,7 +57,7 @@ function LogOutRow() {
 export function MeAccountRows({ preview }: { preview: boolean }) {
   const [busy, start] = React.useTransition();
   return (
-    <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+    <ul data-ds-list className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
       {preview ? (
         <li>
           <button type="button" className={row} disabled={busy} onClick={() => start(() => setViewMode("admin"))}>
