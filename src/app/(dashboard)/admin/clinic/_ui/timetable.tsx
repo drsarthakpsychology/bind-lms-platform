@@ -335,6 +335,7 @@ function SessionItem({ s, canWrite, patch, actions }: { s: ClinicSession; canWri
   const [notify, setNotify] = React.useState(true);
   const [err, setErr] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const [askCancel, setAskCancel] = React.useState(false);
   const off = s.status === "cancelled";
   async function go(p: ClinicSessionPatch) {
     setBusy(true);
@@ -385,9 +386,33 @@ function SessionItem({ s, canWrite, patch, actions }: { s: ClinicSession; canWri
               <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="size-5 accent-[var(--link)]" />
               <span className="type-small font-semibold">Tell students</span>
             </label>
-            <button type="button" disabled={busy} onClick={() => go({ status: off ? "scheduled" : "cancelled" })} className={cn(off ? btn.ink : btn.danger, "self-start")}>
-              {off ? "Restore session" : "Cancel session"}
-            </button>
+            {askCancel && !off ? (
+              <div role="group" aria-label="Cancel this session?" className="flex min-w-0 flex-col gap-2">
+                <p className="type-small [overflow-wrap:anywhere]">
+                  Cancel {s.title} on {dayLong(s.date)}? It stays on record as cancelled, with every mark kept.{notify ? " Students get a notification." : ""}
+                </p>
+                <span className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setAskCancel(false);
+                      void go({ status: "cancelled" });
+                    }}
+                    className={btn.danger}
+                  >
+                    {busy ? "Cancelling" : "Yes, cancel it"}
+                  </button>
+                  <button type="button" disabled={busy} onClick={() => setAskCancel(false)} className={btn.ghost}>
+                    Keep it
+                  </button>
+                </span>
+              </div>
+            ) : (
+              <button type="button" disabled={busy} onClick={() => (off ? void go({ status: "scheduled" }) : setAskCancel(true))} className={cn(off ? btn.ink : btn.danger, "self-start")}>
+                {off ? "Restore session" : "Cancel session"}
+              </button>
+            )}
             {err ? (
               <p role="alert" className="type-small text-status-alert-fg">
                 {err}
