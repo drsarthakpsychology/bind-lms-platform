@@ -13,7 +13,6 @@ import s from "./graphics.module.css";
  *   Burst            brand squares and rules fly out once (a good result)
  *   DrawnRule        the closing rule draws itself and its lime square lands
  *   StampBadge       a rubber stamp with a double ring that lands tilted
- *   SketchUnderline  a hand-drawn underline that draws itself
  *   Sparks           three short hand-drawn emphasis strokes
  */
 
@@ -132,15 +131,6 @@ export function StampBadge({
 /* ------------------------------------------------------------------ */
 /* Sketch marks                                                        */
 /* ------------------------------------------------------------------ */
-
-/** A hand-drawn underline that draws itself, left to right. Put it under a word; it takes the text colour. */
-export function SketchUnderline({ delayMs, className }: { delayMs?: number; className?: string }) {
-  return (
-    <svg aria-hidden data-sketch viewBox="0 0 120 8" preserveAspectRatio="none" className={cn(s.sketch, "block h-2 w-full", className)} style={delayMs ? ({ "--ds-moment-delay": `${Math.round(delayMs)}ms` } as React.CSSProperties) : undefined}>
-      <path d="M2,5.2 C22,2.4 40,6.4 60,4.2 S100,2.6 118,4.8" pathLength={1} strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
 
 /** Three short hand-drawn strokes, the mark a pen makes beside something that matters. */
 export function Sparks({ size = 20, delayMs, className }: { size?: number; delayMs?: number; className?: string }) {
