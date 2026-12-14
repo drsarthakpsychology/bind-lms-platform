@@ -14,6 +14,7 @@ import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { Enter, FromRow, Press, RollingNumber, Stamp } from "@/motion";
 import { Fetched, Pill } from "@/screens/learn/parts";
+import { ReportSheet, type ReportTarget } from "./report";
 import { when } from "@/screens/notifications/list";
 import { layout, space, type, useTheme } from "@/theme";
 
@@ -24,7 +25,7 @@ import { layout, space, type, useTheme } from "@/theme";
  * answer box pinned low with a round lime send.
  */
 
-function Reply({ r, thread, onThread }: { r: DoubtReply; thread: DoubtThread; onThread: (t: DoubtThread) => void }) {
+function Reply({ r, thread, onThread, onReport }: { r: DoubtReply; thread: DoubtThread; onThread: (t: DoubtThread) => void; onReport: (t: ReportTarget) => void }) {
   const c = useTheme();
   // The thumb lands like a stamp when you add your vote.
   const [pop, setPop] = React.useState(0);
@@ -98,6 +99,7 @@ function Reply({ r, thread, onThread }: { r: DoubtReply; thread: DoubtThread; on
             {r.youVoted ? "Helped" : "This helped"}
           </T>
         </Press>
+        {!r.mine ? <Button kind="text" label="Report" onPress={() => onReport({ doubtId: thread.id, replyId: r.id })} testID={`reply-report-${r.id}`} /> : null}
         {thread.mine && !r.mine ? <Button kind="text" label={r.isSolution ? "Unmark solution" : "Mark as solution"} busy={solving} onPress={() => void solve()} testID={`reply-solve-${r.id}`} /> : null}
       </View>
     </Enter>
@@ -138,6 +140,7 @@ export function DoubtScreen() {
   const q = useDoubt(String(id));
   const [text, setText] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const [reporting, setReporting] = React.useState<ReportTarget | null>(null);
   const setThread = (t: DoubtThread) => {
     qc.setQueryData(keys.doubt(t.id), t);
     void qc.invalidateQueries({ queryKey: ["doubts"] });
@@ -191,14 +194,16 @@ export function DoubtScreen() {
                 </T>
               </View>
               {d.body ? <T v="reading">{d.body}</T> : null}
+              {!d.mine ? <Button kind="text" label="Report" onPress={() => setReporting({ doubtId: d.id })} testID="doubt-report-open" /> : null}
             </View>
             <View style={{ gap: space[4] }}>
               <Label>{d.replies.length ? `${d.replies.length} answer${d.replies.length === 1 ? "" : "s"}` : "Answers"}</Label>
-              {d.replies.length ? d.replies.map((r) => <Reply key={r.id} r={r} thread={d} onThread={setThread} />) : <QuietEmpty testID="doubt-empty" art={<Jyo pose="resting" size={56} />} title="No answers yet" body="Be the first to answer, or check back soon. The team reads every doubt." />}
+              {d.replies.length ? d.replies.map((r) => <Reply key={r.id} r={r} thread={d} onThread={setThread} onReport={setReporting} />) : <QuietEmpty testID="doubt-empty" art={<Jyo pose="resting" size={56} />} title="No answers yet" body="Be the first to answer, or check back soon. The team reads every doubt." />}
             </View>
           </>
         )}
       </Fetched>
+      <ReportSheet target={reporting} onClose={() => setReporting(null)} />
     </Screen>
   );
 }

@@ -65,6 +65,7 @@ export function WallView({ initialPosts, isFacultyViewer = false, v2 = false }: 
   const [replyError, setReplyError] = React.useState<string | null>(null);
   const [composerOpen, setComposerOpen] = React.useState(false);
   const [menuPostId, setMenuPostId] = React.useState<string | null>(null);
+  const [replyReports, setReplyReports] = React.useState<Record<string, "sending" | "sent" | "error">>({});
   const [sheetMsg, setSheetMsg] = React.useState<{ text: string; tone: "success" | "error" } | null>(null);
   const [feedError, setFeedError] = React.useState<string | null>(null);
   const { offline, justReturned } = useOffline();
@@ -201,6 +202,24 @@ export function WallView({ initialPosts, isFacultyViewer = false, v2 = false }: 
       }
     } catch {
       setSheetMsg({ text: "Couldn't flag it. Please try again.", tone: "error" });
+    }
+  }
+
+  /** Flag one reply for faculty (same route and limit as a post). */
+  async function reportReply(replyId: string) {
+    if (replyReports[replyId] === "sending" || replyReports[replyId] === "sent") return;
+    haptic("tap");
+    setReplyReports((m) => ({ ...m, [replyId]: "sending" }));
+    try {
+      const res = await fetch("/api/practice/wall/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ replyId, reason: "flagged by a cohort member" }),
+      });
+      if (res.ok) haptic("success");
+      setReplyReports((m) => ({ ...m, [replyId]: res.ok ? "sent" : "error" }));
+    } catch {
+      setReplyReports((m) => ({ ...m, [replyId]: "error" }));
     }
   }
 
@@ -442,6 +461,17 @@ export function WallView({ initialPosts, isFacultyViewer = false, v2 = false }: 
                               </button>
                             );
                           })}
+                          {/^[0-9a-f-]{36}$/i.test(r.id) ? (
+                            <button
+                              type="button"
+                              onClick={() => void reportReply(r.id)}
+                              disabled={replyReports[r.id] === "sending" || replyReports[r.id] === "sent"}
+                              aria-label="Report this reply"
+                              className="inline-flex min-h-11 items-center rounded-full px-2.5 text-caption text-muted-foreground underline transition-transform hover:text-foreground active:translate-y-px disabled:no-underline"
+                            >
+                              {replyReports[r.id] === "sent" ? "Reported. Thanks for flagging it." : replyReports[r.id] === "error" ? "Could not report. Try again." : replyReports[r.id] === "sending" ? "Reporting" : "Report"}
+                            </button>
+                          ) : null}
                         </div>
                       </li>
                     ))}

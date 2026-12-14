@@ -205,13 +205,13 @@ export const useSwitches = () => useQuery({ queryKey: k("switches"), queryFn: as
 
 /* -------------------------------------------------------- wall reports */
 
-export type WallReport = { id: string; text: string; kind: "post" | "reply"; author: string | null; authorId: string | null; reason: string; at: string };
+export type WallReport = { id: string; text: string; kind: "post" | "reply"; author: string | null; authorId: string | null; reason: string; at: string; /** Reported from Doubts or the class wall (missing on older servers). */ source?: "wall" | "doubts"; about?: "content" | "person" };
 
 export function wallFrom(v: unknown): WallReport[] {
   return arr(obj(v).items)
     .map((r) => {
       const x = obj(r);
-      return { id: str(x.id), text: str(x.text), kind: x.kind === "reply" ? ("reply" as const) : ("post" as const), author: strOr(x.author), authorId: strOr(x.authorId), reason: str(x.reason, "No reason given"), at: str(x.at) };
+      return { id: str(x.id), text: str(x.text), kind: x.kind === "reply" ? ("reply" as const) : ("post" as const), author: strOr(x.author), authorId: strOr(x.authorId), reason: str(x.reason, "No reason given"), at: str(x.at), source: x.source === "doubts" ? ("doubts" as const) : ("wall" as const), about: x.about === "person" ? ("person" as const) : ("content" as const) };
     })
     .filter((r) => r.id);
 }

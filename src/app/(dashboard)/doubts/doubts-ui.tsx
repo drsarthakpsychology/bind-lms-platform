@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, MessageCircleQuestion, Plus, Send, ShieldAlert, ThumbsUp } from "lucide-react";
 import { askDoubt, markSolved, reclassifyMine, replyToDoubt, voteReply } from "./actions";
+import { ReportControl } from "./report-control";
 import { COMPLAINT_NOTICE, looksLikeComplaint } from "@/lib/doubts/classify";
 import type { DoubtListItem, DoubtThread } from "@/lib/doubts/data";
 import { cn } from "@/lib/utils";
@@ -216,6 +217,7 @@ export function DoubtThreadView({ thread, cohortId }: { thread: DoubtThread; coh
         <h1 className="mt-2 text-h2 break-words">{thread.title}</h1>
         {thread.body ? <p className="mt-2 whitespace-pre-line break-words text-[1.0625rem] leading-relaxed">{thread.body}</p> : null}
         <p className="mt-2 text-caption text-muted-foreground">Asked by {thread.author} · {ago(thread.createdAt)}</p>
+        {!thread.mine ? <ReportControl doubtId={thread.id} /> : null}
         {thread.mine && thread.kind === "doubt" ? (
           <button type="button" disabled={acting} onClick={() => act(() => reclassifyMine(thread.id, "complaint", cohortId))} className="mt-1 inline-flex min-h-11 items-center text-caption font-semibold text-link underline disabled:opacity-60">
             This is actually a concern for VIBHA, not a study doubt
@@ -238,6 +240,7 @@ export function DoubtThreadView({ thread, cohortId }: { thread: DoubtThread; coh
               <button type="button" aria-pressed={r.youVoted} disabled={acting} onClick={() => act(() => voteReply(thread.id, r.id, !r.youVoted))} className={cn("inline-flex min-h-9 items-center gap-1 rounded-md border-2 border-foreground px-2.5 py-0.5 font-bold disabled:opacity-60 pointer-coarse:min-h-11", r.youVoted ? "bg-primary text-primary-foreground" : "bg-card")}>
                 <ThumbsUp className="size-3.5" aria-hidden /> {r.votes} helped
               </button>
+              {!r.mine ? <ReportControl doubtId={thread.id} replyId={r.id} /> : null}
               {thread.mine && thread.kind === "doubt" ? (
                 <button type="button" disabled={acting} onClick={() => act(() => markSolved(thread.id, r.isSolution ? null : r.id))} className="inline-flex min-h-9 items-center font-bold text-link underline disabled:opacity-60 pointer-coarse:min-h-11">
                   {r.isSolution ? "Unmark" : "Mark as solved"}
