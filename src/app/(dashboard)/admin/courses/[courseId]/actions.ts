@@ -16,7 +16,7 @@ import {
 import { policyVersion } from "@/lib/legal-constants";
 import { loadCourseCohorts } from "@/lib/cohorts/admin-data";
 import { resolveRecordingShare, type RecordingShare } from "@/lib/cohorts/rules";
-import { cleanTaskSetup, lectureIsOpen, startTaskDueClock, QUIZ_NEEDS_QUESTIONS, type TaskSetup } from "@/lib/course/task-default";
+import { cleanTaskSetup, lectureIsOpen, startTaskDueClock, DUE_NOT_SET, QUIZ_NEEDS_QUESTIONS, type TaskSetup } from "@/lib/course/task-default";
 import { readQuizKey, taskDb } from "@/lib/course/assignment";
 import { kindOf } from "@/lib/course/task";
 import { saveLessonTask } from "./assignment-actions";
@@ -612,7 +612,7 @@ export async function setLessonStatus(
       if (clock.error) {
         revalidatePath(`/admin/courses/${courseId}`);
         revalidatePath(`/courses/${courseId}`);
-        return { error: "The lecture is unlocked, but its task's due time was not set. Open Edit on the lecture and save the task." };
+        return { error: DUE_NOT_SET };
       }
     }
 

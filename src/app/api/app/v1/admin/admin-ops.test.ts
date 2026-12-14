@@ -19,6 +19,8 @@ vi.mock("@/lib/flags", async () => (await import("@/lib/app-api/test-guard")).fl
 vi.mock("@/lib/access/blocks", async () => (await import("@/lib/app-api/test-guard")).blocksMock());
 vi.mock("@/lib/rate-limit", async () => (await import("@/lib/app-api/test-guard")).rateMock());
 vi.mock("@/lib/rate-limit-fast", async () => (await import("@/lib/app-api/test-guard")).fastRateMock());
+const notified = vi.hoisted(() => [] as string[]);
+vi.mock("@/lib/notify/tasks", () => ({ notifyTaskLive: async (id: string) => { notified.push(id); return { sent: 1 }; } }));
 
 import { clearDeviceCache } from "@/lib/app-api/devices";
 import { POST as createCohort } from "./cohorts/create/route";
@@ -137,6 +139,50 @@ describe("lessons", () => {
     G.db.tables.lessons.find((l) => l.id === LESSON)!.requires_assignment = false;
     await editLesson(appReq(`/admin/lessons/${LESSON}`, { ...asAdmin, method: "PATCH", body: { title: "No task now" } }), id(LESSON));
     expect(G.db.tables.assignments.find((a) => a.id === "a1")!.title).toBe("Lecture 1");
+  });
+  it("unlocking from the app starts a waiting task's due clock and tells students, like the website", async () => {
+    const L3 = "68777777-7777-4777-8777-777777777777";
+    G.db.tables.lessons.push({ id: L3, course_id: COURSE, title: "Lecture 3", week: 1, order_index: 3, status: "live", video_storage_path: "y" });
+    G.db.tables.assignments.push({ id: "a9", lesson_id: L3, title: "Lecture 3", is_published: true, due_at: null, submission_type: "linkedin" });
+    G.db.tables.admin_settings = [{ key: "task_due_hours:a9", value: { hours: 72 } }];
+    notified.length = 0;
+    const before = Date.now();
+    const r = await read(await editLesson(appReq(`/admin/lessons/${L3}`, { ...asAdmin, method: "PATCH", body: { status: "unlocked" } }), id(L3)));
+    expect(r.data).toEqual({ id: L3, status: "unlocked" });
+    const due = Date.parse(String(G.db.tables.assignments.find((a) => a.id === "a9")!.due_at));
+    expect(due - before).toBeGreaterThanOrEqual(72 * 3600_000 - 1000);
+    expect(due - before).toBeLessThan(72 * 3600_000 + 60_000);
+    expect(G.db.tables.admin_settings.find((x) => x.key === "task_due_hours:a9")).toBeUndefined();
+    expect(notified).toEqual(["a9"]);
+  });
+  it("a lecture with two old task rows is unlocked and left alone; a hidden task gets no notice", async () => {
+    notified.length = 0;
+    const r = await read(await editLesson(appReq(`/admin/lessons/${LESSON2}`, { ...asAdmin, method: "PATCH", body: { status: "unlocked" } }), id(LESSON2)));
+    expect(r.data).toEqual({ id: LESSON2, status: "unlocked" });
+    expect(notified).toEqual([]);
+  });
+  it("if the due time can't be written, the unlock stands and the admin is told plainly", async () => {
+    G.db.tables.lessons.find((l) => l.id === LESSON2)!.status = "live";
+    G.db.tables.assignments = G.db.tables.assignments.filter((a) => a.id !== "a3");
+    Object.assign(G.db.tables.assignments.find((a) => a.id === "a2")!, { is_published: true, due_at: null });
+    G.db.tables.admin_settings = [{ key: "task_due_hours:a2", value: { hours: 24 } }];
+    const realFrom = G.db.from;
+    G.db.from = (t: string) => {
+      const q = realFrom(t);
+      if (t === "assignments") {
+        const update = q.update.bind(q);
+        (q as unknown as { update: unknown }).update = (p: Record<string, unknown>) => ("due_at" in p ? { eq: () => Promise.resolve({ data: null, error: { code: "57014", message: "timeout" } }) } : update(p));
+      }
+      return q;
+    };
+    try {
+      const r = await read(await editLesson(appReq(`/admin/lessons/${LESSON2}`, { ...asAdmin, method: "PATCH", body: { status: "unlocked" } }), id(LESSON2)));
+      expect(r.status).toBe(200);
+      expect(r.data.notice).toBe("The lecture is unlocked, but its task's due time was not set. Open Edit on the lecture and save the task.");
+      expect(lesson(LESSON2).status).toBe("unlocked");
+    } finally {
+      G.db.from = realFrom;
+    }
   });
   it("refuses an unknown status, an empty body and a missing lesson", async () => {
     expect((await editLesson(appReq(`/admin/lessons/${LESSON}`, { ...asAdmin, method: "PATCH", body: { status: "open" } }), id(LESSON))).status).toBe(400);

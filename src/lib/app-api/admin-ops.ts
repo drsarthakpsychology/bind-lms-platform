@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/server";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { ApiFail } from "./respond";
+import { startTaskDueClock, DUE_NOT_SET } from "@/lib/course/task-default";
+import { notifyTaskLive } from "@/lib/notify/tasks";
 
 /**
  * Round 12 admin pieces for the app (cohort make and edit, lessons status and
@@ -171,7 +173,7 @@ export async function renameLessonTask(db: Db, lessonId: string, title: string):
   }
 }
 
-export async function editLesson(db: Db, id: string, b: z.infer<typeof lessonEditSchema>): Promise<{ id: string; status?: LessonStatus; title?: string }> {
+export async function editLesson(db: Db, id: string, b: z.infer<typeof lessonEditSchema>): Promise<{ id: string; status?: LessonStatus; title?: string; notice?: string }> {
   const { data: cur, error: readErr } = await db.from("lessons").select("id, course_id, requires_assignment").eq("id", id).maybeSingle();
   if (readErr) throw new ApiFail("server_error");
   const row = cur as { id: string; course_id: string; requires_assignment?: boolean | null } | null;
@@ -187,7 +189,17 @@ export async function editLesson(db: Db, id: string, b: z.infer<typeof lessonEdi
   }
   if (!((data ?? []) as unknown[]).length) throw new ApiFail("not_found", "That lesson is not there any more.");
   if (b.title !== undefined && row.requires_assignment === true) await renameLessonTask(db, id, b.title.trim());
+  // The website's setLessonStatus rule: an unlock starts the task's waiting due
+  // clock (students get the full time from when they can watch), then tells
+  // its students about a live task (once per task). The unlock itself stands
+  // even if the due time could not be written; the admin is told in `notice`.
+  let notice: string | undefined;
+  if (b.status === "unlocked") {
+    const clock = await startTaskDueClock(db, id);
+    if (clock.task?.published) await notifyTaskLive(clock.task.id).catch(() => undefined);
+    if (clock.error) notice = DUE_NOT_SET;
+  }
   revalidatePath(`/admin/courses/${row.course_id}`);
   revalidatePath(`/courses/${row.course_id}`);
-  return { id, ...(b.status !== undefined ? { status: b.status } : {}), ...(b.title !== undefined ? { title: b.title.trim() } : {}) };
+  return { id, ...(b.status !== undefined ? { status: b.status } : {}), ...(b.title !== undefined ? { title: b.title.trim() } : {}), ...(notice ? { notice } : {}) };
 }

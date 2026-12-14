@@ -117,6 +117,8 @@ export async function saveTaskDefault(db: SettingsDb, value: unknown, by: string
 export const KIND_LOCKED = "Students have already sent work for this task.";
 /** Admin-only line while the extra settings columns are missing. */
 export const DB_STEP_LINE = "Must do, objectives, prompts, guidelines, word limits, rubric, marks and the resubmission rule save after the database step 2026_12_13_lecture_tasks.sql.";
+/** The lecture was unlocked but its task's waiting due time could not be written. */
+export const DUE_NOT_SET = "The lecture is unlocked, but its task's due time was not set. Open Edit on the lecture and save the task.";
 export const QUIZ_NEEDS_QUESTIONS = "Add the quiz questions first.";
 export const QUIZ_DB_STEP = "Quizzes need the database step 2026_12_13_lecture_tasks.sql first. The task is saved but hidden from students.";
 
@@ -376,8 +378,12 @@ export async function writePendingDue(db: AnyDb, assignmentId: string, hours: nu
  * Answers the task, so the caller can send the new-task notice.
  */
 export async function startTaskDueClock(db: AnyDb, lessonId: string, now: number = Date.now()): Promise<{ task: { id: string; published: boolean; kind: string | null } | null; dueAt: string | null; error: boolean }> {
-  const { data, error } = await db.from("assignments").select("id, is_published, due_at, submission_type").eq("lesson_id", lessonId).maybeSingle();
-  if (error || !data) return { task: null, dueAt: null, error: Boolean(error) };
+  // One task per lecture by convention; an old lecture with two rows is left alone.
+  const { data: rows, error } = await db.from("assignments").select("id, is_published, due_at, submission_type").eq("lesson_id", lessonId).limit(2);
+  if (error) return { task: null, dueAt: null, error: true };
+  const list = (rows ?? []) as unknown[];
+  if (list.length !== 1) return { task: null, dueAt: null, error: false };
+  const data = list[0];
   const row = data as { id: string; is_published?: boolean; due_at?: string | null; submission_type?: string | null };
   const task = { id: row.id, published: Boolean(row.is_published), kind: row.submission_type ?? null };
   if (!task.published || row.due_at) return { task, dueAt: row.due_at ?? null, error: false };
