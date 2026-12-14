@@ -68,8 +68,10 @@ type ClipboardModule = { getStringAsync: (options?: object) => Promise<string>; 
 let clip: ClipboardModule | null | undefined;
 /**
  * The phone's clipboard, when this build has the clipboard module
- * (expo-clipboard). Builds without it get null: the paste button stays
- * hidden and the field's own long-press Paste still works.
+ * (expo-clipboard, in package.json from round 12; its native name is
+ * "ExpoClipboard"). Read as an optional module rather than imported, so an
+ * older build without it gets null instead of a crash at start: the paste
+ * button stays hidden and the field's own long-press Paste still works.
  */
 export function clipboard(): ClipboardModule | null {
   if (clip !== undefined) return clip;
