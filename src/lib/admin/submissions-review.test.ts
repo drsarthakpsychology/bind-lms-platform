@@ -3,7 +3,6 @@ import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
 
 vi.mock("server-only", () => ({}));
 
-type Row = Record<string, unknown>;
 const h = vi.hoisted(() => ({
   db: null as unknown as TestDb,
   preSql: false,
