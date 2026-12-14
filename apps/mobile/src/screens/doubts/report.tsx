@@ -23,9 +23,9 @@ export function ReportSheet({ target, onClose }: { target: ReportTarget | null; 
   const [busy, setBusy] = React.useState<"content" | "person" | null>(null);
   const sending = React.useRef(false);
   // Keep the last target while the sheet slides away, so its words do not jump.
-  const last = React.useRef<ReportTarget | null>(null);
-  if (target) last.current = target;
-  const t = target ?? last.current;
+  const [last, setLast] = React.useState<ReportTarget | null>(target);
+  if (target && target !== last) setLast(target);
+  const t = target ?? last;
   const thing = t?.replyId ? "answer" : "doubt";
   const send = async (about: "content" | "person") => {
     if (!target || sending.current) return;
