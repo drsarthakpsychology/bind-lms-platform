@@ -1,6 +1,6 @@
-import { GameLoading } from "@/components/ds/loading";
+import { GameListLoading } from "@/components/ds/loading";
 
-/** /practice/testing and each tool: the game frame's shape while it loads. */
+/** The Testing Lab while it loads: the frame's head and the tools as rows. Each tool has its own loading file. */
 export default function TestingLoading() {
-  return <GameLoading />;
+  return <GameListLoading title="Testing Lab" rows={6} />;
 }

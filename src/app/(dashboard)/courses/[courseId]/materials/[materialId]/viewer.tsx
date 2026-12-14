@@ -20,6 +20,8 @@ import {
 import type { PDFDocumentProxy } from "pdfjs-dist";
 
 import { MaterialWatermark } from "./material-watermark";
+import { Bone } from "@/components/ds/loading";
+import { WaitMoment } from "@/components/motion/wait-moment";
 
 const AUDIO_RATES = [1, 1.25, 1.5, 2, 0.75] as const;
 
@@ -157,13 +159,7 @@ export function MaterialViewer({
     return (
       <div className="flex h-full items-center justify-center p-8">
         <div className="w-full max-w-sm space-y-3">
-          {/* Skeleton shaped like the content, so the student can see where it
-              will land rather than staring at an empty screen. */}
-          <div className="h-40 animate-pulse rounded-md border-2 border-border bg-muted/40" aria-hidden />
-          <div className="flex items-center gap-2 text-caption text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-            Loading material…
-          </div>
+          <WaitMoment text="Opening the file" />
           {slow ? (
             <p className="text-caption text-muted-foreground" role="status">
               Still loading: this may take longer on a slow connection.
@@ -324,7 +320,7 @@ function PdfViewer({ signedUrl, materialId, watermarkLabel, onFail }: { signedUr
             <ChevronLeft className="size-4" aria-hidden />
           </button>
           <span className="px-2 text-caption text-muted-foreground">
-            {pageCount ? `${pageNum} / ${pageCount}` : "Loading…"}
+            {pageCount ? `${pageNum} / ${pageCount}` : <Bone className="inline-block h-3 w-10 align-middle" />}
           </span>
           <button
             type="button"
