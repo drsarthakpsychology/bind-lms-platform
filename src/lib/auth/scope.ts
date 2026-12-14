@@ -18,6 +18,7 @@ export function isBlocked(profile: { status?: "active" | "blocked" } | null): bo
 
 /**
  * The routes a lecture-only account may reach: the lecture list and player,
+ * their lecture tasks (My tasks, /assignments),
  * their cohort's Doubts board, their own journey, their alerts (the list and
  * each message, which opens at /notifications/<id>) and their own
  * certificates (a certificate notice links to /achievements). Everything else
@@ -27,6 +28,7 @@ export function isBlocked(profile: { status?: "active" | "blocked" } | null): bo
 export function lectureOnlyAllowed(pathname: string): boolean {
   if (pathname === "/dashboard") return true;
   if (pathname === "/courses" || pathname.startsWith("/courses/")) return true;
+  if (pathname === "/assignments") return true;
   if (pathname === "/doubts" || pathname.startsWith("/doubts/")) return true;
   if (pathname === "/journey") return true;
   if (pathname === "/notifications" || pathname.startsWith("/notifications/")) return true;
