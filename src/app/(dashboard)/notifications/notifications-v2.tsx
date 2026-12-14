@@ -32,19 +32,16 @@ function preview(body: string): string {
  */
 export function NotificationsV2({ rows, unread, markAll }: { rows: NoteRow[]; unread: number; markAll: () => Promise<void> }) {
   return (
-    <NotificationsV2Frame lead={unread > 0 ? `${unread} unread` : undefined} actions={unread > 0 ? <MarkAllForm markAll={markAll} /> : undefined}>
+    <NotificationsV2Frame>
+      <NotificationsUnreadRow unread={unread} markAll={markAll} />
       <NotificationsListV2 rows={rows} />
     </NotificationsV2Frame>
   );
 }
 
-/** The frame: the title (at once), the unread line and Mark all read (streamed in by the page). */
-export function NotificationsV2Frame({ lead, actions, children }: { lead?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <PageFrame title="Notifications" lead={lead} actions={actions}>
-      {children}
-    </PageFrame>
-  );
+/** The frame: the title, at once. The unread line, Mark all read and the list stream in under it. */
+export function NotificationsV2Frame({ children }: { children: React.ReactNode }) {
+  return <PageFrame title="Notifications">{children}</PageFrame>;
 }
 
 export function MarkAllForm({ markAll }: { markAll: () => Promise<void> }) {
@@ -54,6 +51,21 @@ export function MarkAllForm({ markAll }: { markAll: () => Promise<void> }) {
         Mark all read
       </FormPendingButton>
     </form>
+  );
+}
+
+/**
+ * The unread count and Mark all read, when there is anything unread. Drawn
+ * inside the streamed part (just under the title), so a page with nothing
+ * unread has no empty line or empty action box in its header.
+ */
+export function NotificationsUnreadRow({ unread, markAll }: { unread: number; markAll: () => Promise<void> }) {
+  if (unread <= 0) return null;
+  return (
+    <div data-unread-row className="-mt-4 flex min-w-0 items-center justify-between gap-4 md:-mt-6">
+      <p className="type-small text-muted-foreground type-num">{unread} unread</p>
+      <MarkAllForm markAll={markAll} />
+    </div>
   );
 }
 

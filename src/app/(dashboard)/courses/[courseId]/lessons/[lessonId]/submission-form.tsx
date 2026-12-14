@@ -420,7 +420,7 @@ export function SubmissionForm({
       <Button
         type="button"
         onClick={handleSubmit}
-        disabled={!canSubmit || submitting || (!pastDue && picked.length === 0)}
+        disabled={!canSubmit || submitting || justSent || (!pastDue && picked.length === 0)}
       >
         {submitting && <Loader2 className="size-4 animate-spin" aria-hidden />}
         {submitting ? "Submitting…" : "Submit assignment"}

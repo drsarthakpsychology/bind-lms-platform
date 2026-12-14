@@ -27,9 +27,9 @@ export default async function LecturesIndexPage() {
 
   const viewingAsStudent = (await cookies()).get(VIEW_MODE_COOKIE)?.value === "student";
   if (profile.role === "admin" && !viewingAsStudent) redirect("/admin/courses");
-  const scope = profile.role === "admin" ? "lectures_only" : profile.scope;
-
-  const mine = await loadMyCourses(profile.id, profile.role, scope);
+  // The same arguments as the layout's menu lookup, so the cached read is shared
+  // (loadMyCourses treats an admin previewing the student side as lectures-only itself).
+  const mine = await loadMyCourses(profile.id, profile.role, profile.scope);
 
   // The menu already links straight to a single course (lib/courses/lectures-href.ts);
   // this keeps old links and bookmarks to /courses landing there too.

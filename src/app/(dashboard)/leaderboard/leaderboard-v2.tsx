@@ -65,7 +65,12 @@ export function LeagueLead({ data }: { data: MyLeague }) {
 
 /** The title and its line while the league loads: shapes in their own places, so the frame does not move. */
 export function LeagueTitleBone() {
-  return <Bone className="inline-block h-8 w-[min(16rem,80%)] align-middle md:h-9" />;
+  return (
+    <>
+      <span className="sr-only">Loading your league</span>
+      <Bone className="inline-block h-8 w-[min(16rem,80%)] align-middle md:h-9" />
+    </>
+  );
 }
 export function LeagueLeadBone() {
   return <Bone className="inline-block h-4 w-40 align-middle" />;

@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { markAllNotificationsRead } from "./actions";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { uiV2Role } from "@/lib/ui/v2-server";
-import { MarkAllForm, NotificationsListV2, NotificationsV2Bones, NotificationsV2Frame, type NoteRow } from "./notifications-v2";
+import { NotificationsListV2, NotificationsUnreadRow, NotificationsV2Bones, NotificationsV2Frame, type NoteRow } from "./notifications-v2";
 import { reportTitle } from "./report-title";
 
 /**
@@ -64,7 +64,7 @@ const loadFeed = cache(async (userId: string, role: string) => {
 
 /** New design: one list, newest first (the same rows, not grouped by kind). */
 async function NotesListData({ userId, role }: { userId: string; role: string }) {
-  const { notes, replyItems, reports } = await loadFeed(userId, role);
+  const { notes, unread, replyItems, reports } = await loadFeed(userId, role);
     const rows: (NoteRow & { at: string })[] = [
       ...(notes ?? []).map((n) => ({
         key: `n${n.id}`,
@@ -97,17 +97,12 @@ async function NotesListData({ userId, role }: { userId: string; role: string })
         at: String(r.created_at),
       })),
     ].sort((a, b) => b.at.localeCompare(a.at));
-  return <NotificationsListV2 rows={rows} />;
-}
-
-async function UnreadLeadData({ userId, role }: { userId: string; role: string }) {
-  const { unread } = await loadFeed(userId, role);
-  return unread > 0 ? <>{unread} unread</> : null;
-}
-
-async function MarkAllData({ userId, role }: { userId: string; role: string }) {
-  const { unread } = await loadFeed(userId, role);
-  return unread > 0 ? <MarkAllForm markAll={markAllNotificationsRead} /> : null;
+  return (
+    <>
+      <NotificationsUnreadRow unread={unread} markAll={markAllNotificationsRead} />
+      <NotificationsListV2 rows={rows} />
+    </>
+  );
 }
 
 export default async function NotificationsPage() {
@@ -117,20 +112,9 @@ export default async function NotificationsPage() {
   const { id: userId, role } = session.profile;
 
   if (await uiV2Role(role)) {
-    // The title shows at once; the list (and the unread count) streams in under it.
+    // The title shows at once; the unread line, Mark all read and the list stream in under it.
     return (
-      <NotificationsV2Frame
-        lead={
-          <Suspense fallback={null}>
-            <UnreadLeadData userId={userId} role={role} />
-          </Suspense>
-        }
-        actions={
-          <Suspense fallback={null}>
-            <MarkAllData userId={userId} role={role} />
-          </Suspense>
-        }
-      >
+      <NotificationsV2Frame>
         <Suspense fallback={<NotificationsV2Bones />}>
           <NotesListData userId={userId} role={role} />
         </Suspense>
