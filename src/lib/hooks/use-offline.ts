@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useOffline as useNextOffline } from "next/offline";
 
 /**
  * useOffline: a truthful, subtle connectivity signal.
@@ -9,6 +10,11 @@ import * as React from "react";
  * state and preserve local progress; when it returns, say so. This hook
  * tracks `navigator.onLine` plus the `online`/`offline` events and exposes a
  * single boolean plus a timestamp of when the offline state started.
+ *
+ * It also reads Next's own signal (`next/offline`, on with
+ * `experimental.useOffline`), which turns true when a page or action fetch
+ * fails even though the device still says it is online (weak Wi-Fi, no
+ * upstream). Outside the app router that signal is always false.
  *
  * `hadOffline` stays true until connectivity is back, so a pill can show
  * "Back online" briefly before disappearing rather than flickering.
@@ -28,7 +34,9 @@ const isOffline = () => navigator.onLine === false;
 const onServer = () => false;
 
 export function useOffline() {
-  const offline = React.useSyncExternalStore(subscribe, isOffline, onServer);
+  const deviceOffline = React.useSyncExternalStore(subscribe, isOffline, onServer);
+  const nextOffline = useNextOffline();
+  const offline = deviceOffline || nextOffline;
   const [wentOfflineAt, setWentOfflineAt] = React.useState<number | null>(null);
   const [justReturned, setJustReturned] = React.useState(false);
 
