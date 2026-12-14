@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { ApiFailure } from "@/api/errors";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -8,8 +9,9 @@ import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { space } from "@/theme";
 import { adminCalls, useLectureReview, useTaskLectures } from "../api";
-import type { AdminTaskRow, AdminTaskTab } from "../contract";
-import type { TaskLecture } from "../extra";
+import type { AdminTaskTab } from "../contract";
+import type { TaskLecture, TaskRow } from "../extra";
+import { notJson } from "@/api/client";
 import { ago, plural } from "../format";
 import { ActionBar, Facts, FilterChips, Notice, Quiet, SearchBox, SelectRow, Status, Tag, Tags } from "../kit";
 import { useLessons } from "../ops";
@@ -62,14 +64,14 @@ export function TaskLectureRows({ title = "Lecture tasks", testID = "task-lectur
 
 /* ------------------------------------------------------- one lecture */
 
-function rowMeta(r: AdminTaskRow): string {
+function rowMeta(r: TaskRow): string {
   const who = r.cohorts.join(", ") || "No cohort";
   const sent = r.sentAt ? `Sent ${ago(r.sentAt).toLowerCase()}` : "Not sent";
   const what = r.link ? (r.link.handle ? `LinkedIn: ${r.link.handle}` : "Link, name not in it") : r.quiz ? `Quiz ${r.quiz.right} of ${r.quiz.total}` : r.files.length ? plural(r.files.length, "file") : r.text ? "Typed answer" : null;
   return [`${who} · ${sent}`, what].filter(Boolean).join("\n");
 }
 
-function TaskRowLine({ r, maxMarks, onOpen }: { r: AdminTaskRow; maxMarks: number | null; onOpen: () => void }) {
+function TaskRowLine({ r, maxMarks, onOpen }: { r: TaskRow; maxMarks: number | null; onOpen: () => void }) {
   const w = STATE_WORD[r.state];
   const tags = [r.late ? "Sent late" : null, r.score !== null && maxMarks !== null && r.state !== "sent" ? `${r.score} of ${maxMarks}` : null, ...r.flags.map((f) => f.text)].filter((x): x is string => !!x);
   return (
@@ -102,7 +104,7 @@ function useDecisions(readAt: number) {
   const [all, setAll] = React.useState<Overrides>({});
   const overrides = React.useMemo(() => freshOverrides(all, readAt), [all, readAt]);
   const decide = React.useCallback(
-    async <T,>(ids: string[], state: TaskState, extra: { score?: number | null; feedback?: string | null; note?: string | null }, call: () => Promise<T>, done: (r: T) => string): Promise<{ ok: true; r: T } | { ok: false; fail: ReturnType<typeof decisionFail> } | undefined> =>
+    async <T,>(ids: string[], state: TaskState, extra: { score?: number | null; feedback?: string | null }, call: () => Promise<T>, done: (r: T) => string): Promise<{ ok: true; r: T } | { ok: false; fail: ReturnType<typeof decisionFail> } | undefined> =>
       guarded(role, "grade", async () => {
         const at = Date.now();
         setAll((prev) => ({ ...prev, ...Object.fromEntries(ids.map((id) => [id, { state, ...extra, at }])) }));
@@ -172,12 +174,12 @@ export function LectureReviewScreen({ lessonId }: { lessonId: string }) {
   const livePicked = picked.filter((id) => rows.some((r) => r.submissionId === id && r.state === "sent"));
   const open = rows.find((r) => r.studentId === openId) ?? null;
 
-  const onDecide = async (row: AdminTaskRow, x: Decision): Promise<DecideResult> => {
+  const onDecide = async (row: TaskRow, x: Decision): Promise<DecideResult> => {
     const id = row.submissionId;
     if (!id) return undefined;
     if (x.kind === "accept") return decide([id], "accepted", { score: x.marks, feedback: x.feedback }, () => adminCalls.acceptTask(id, { marks: x.marks, feedback: x.feedback }), () => `Accepted. ${row.name} gets a notice.`);
     const call = x.kind === "redo" ? adminCalls.redoTask : x.kind === "reject" ? adminCalls.rejectTask : adminCalls.reopenTask;
-    return decide([id], TO_STATE[x.kind], { note: x.note }, () => call(id, x.note), () => `${row.name}: ${DONE_WORDS[x.kind]}. They get a notice.`);
+    return decide([id], TO_STATE[x.kind], { feedback: x.note }, () => call(id, x.note), () => `${row.name}: ${DONE_WORDS[x.kind]}. They get a notice.`);
   };
   const acceptTicked = async () => {
     const ids = livePicked;
@@ -212,6 +214,8 @@ export function LectureReviewScreen({ lessonId }: { lessonId: string }) {
       {/* An older server answers 404 for the whole route: a calm state, never an error. */}
       {q.isError && !q.data && isMissingRoute(q.error) ? (
         <NotYet />
+      ) : q.isError && !q.data && isMissingLecture(q.error) ? (
+        <LectureGone />
       ) : (
       <PlainLoaded q={q} what="this lecture's task" skeleton={<RowsSkeleton rows={6} />}>
         {(data) =>
@@ -279,6 +283,18 @@ export function LectureReviewScreen({ lessonId }: { lessonId: string }) {
   );
 }
 
-function isMissingRoute(e: unknown): boolean {
-  return !!e && typeof e === "object" && (e as { code?: string }).code === "not_found";
+/**
+ * An older server has no such route: its 404 is not the contract's JSON, so
+ * the client gives the "not on the server yet" words. A contract 404 (the
+ * lecture is gone) carries the server's own words instead.
+ */
+export function isMissingRoute(e: unknown): boolean {
+  return e instanceof ApiFailure && e.code === "not_found" && e.message === notJson(404).message;
+}
+export function isMissingLecture(e: unknown): boolean {
+  return e instanceof ApiFailure && e.code === "not_found" && !isMissingRoute(e);
+}
+
+function LectureGone() {
+  return <EmptyState testID="task-lecture-gone" title="This lecture was not found." body="It may have been deleted. Pull down to check again." action={{ label: "Back", onPress: adminBack }} />;
 }

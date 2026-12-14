@@ -9,12 +9,13 @@ import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
 import { space, useTheme } from "@/theme";
 import { adminCalls } from "../api";
-import type { AdminLectureTask, AdminTaskRow } from "../contract";
+import type { AdminLectureTask } from "../contract";
+import type { TaskRow } from "../extra";
 import { ago } from "../format";
 import { Facts, Notice, Status, Tag, Tags } from "../kit";
 import { openStudent } from "../nav";
 import { VIEW_ONLY_LINE } from "../role";
-import { checkMarks, checkNote, linkPlace, STATE_WORD, type DecisionFail } from "./review-tasks";
+import { checkMarks, checkNote, linkPlace, STATE_WORD, type DecisionFail, type TaskState } from "./review-tasks";
 
 /** What a decision sends; the screen runs it with the optimistic layer and answers ok or the failure. */
 export type Decision =
@@ -33,7 +34,7 @@ async function openFile(get: () => Promise<{ url: string }>) {
 }
 
 /** The link as a row: opens in the LinkedIn app or the browser (the reviewer's own sign-in). Never called "verified". */
-export function LinkRow({ link, testID }: { link: NonNullable<AdminTaskRow["link"]>; testID?: string }) {
+export function LinkRow({ link, testID }: { link: NonNullable<TaskRow["link"]>; testID?: string }) {
   const c = useTheme();
   const linkedin = /linkedin\.com/i.test(link.url);
   return (
@@ -61,7 +62,7 @@ const NOTE_GO = { redo: "Send back to redo", reject: "Mark not accepted", reopen
  * row, typed text, files, quiz score), the flags, and the decision. Super
  * Admins decide; view-only admins read everything and see the one line.
  */
-export function TaskSheet({ row, task, canWrite, ready, redoNotes, onDecide, onClose }: { row: AdminTaskRow | null; task: AdminLectureTask | null; canWrite: boolean; ready: boolean; redoNotes: string[]; onDecide: (row: AdminTaskRow, d: Decision) => Promise<DecideResult>; onClose: () => void }) {
+export function TaskSheet({ row, task, canWrite, ready, redoNotes, onDecide, onClose }: { row: TaskRow | null; task: AdminLectureTask | null; canWrite: boolean; ready: boolean; redoNotes: string[]; onDecide: (row: TaskRow, d: Decision) => Promise<DecideResult>; onClose: () => void }) {
   const c = useTheme();
   const [mode, setMode] = React.useState<"view" | "redo" | "reject" | "reopen">("view");
   const [marks, setMarks] = React.useState(row?.score !== null && row?.score !== undefined ? String(row.score) : "");
@@ -70,14 +71,21 @@ export function TaskSheet({ row, task, canWrite, ready, redoNotes, onDecide, onC
   const [error, setError] = React.useState<string | null>(null);
   const [blocked, setBlocked] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+  // While a decision is in flight the row already shows its new state (optimistic): the buttons
+  // stay those of the state it started from, so Reopen is never offered before Accept has landed.
+  const [from, setFrom] = React.useState<TaskState | null>(null);
   if (!row) return null;
   const max = task?.maxMarks ?? null;
+  const state = from ?? row.state;
   const word = STATE_WORD[row.state];
+  const decided = row.state === "redo" || row.state === "rejected";
 
   const run = async (d: Decision) => {
     setBusy(true);
+    setFrom(row.state);
     const r = await onDecide(row, d);
     setBusy(false);
+    setFrom(null);
     if (!r) return;
     if (r.ok || r.fail.changed) return onClose();
     // Before the database step: keep the sheet and the server's own sentence.
@@ -137,18 +145,19 @@ export function TaskSheet({ row, task, canWrite, ready, redoNotes, onDecide, onC
                 {row.hasAudio ? <Row icon={<Mic size={20} color={c.muted} />} title="Voice answer" meta="Opens in your player" onPress={() => (row.submissionId ? void openFile(() => adminCalls.submissionAudio(row.submissionId!)) : undefined)} /> : null}
               </RowList>
             ) : null}
+            {row.note ? <Facts items={[{ label: "Their note", value: row.note }]} /> : null}
             {row.text && !row.link ? (
               <T selectable testID="task-text">
                 {row.text}
               </T>
             ) : null}
             {row.quiz ? <T v="bodyStrong">{`Quiz: ${row.quiz.right} of ${row.quiz.total} right`}</T> : null}
-            {row.state !== "sent" && row.state !== "not_done" && (row.score !== null || row.feedback || row.note) ? (
+            {row.state !== "sent" && row.state !== "not_done" && (row.score !== null || row.feedback) ? (
               <Facts
                 items={[
                   ...(row.score !== null ? [{ label: "Marks", value: max !== null ? `${row.score} of ${max}` : String(row.score) }] : []),
-                  ...(row.feedback ? [{ label: "Feedback", value: row.feedback }] : []),
-                  ...(row.note ? [{ label: "Note to them", value: row.note }] : []),
+                  // The reviewer's words are saved in feedback: the note for Do it again and Not accepted, or the feedback with Accept.
+                  ...(row.feedback ? [{ label: decided ? "Your note to them" : "Feedback", value: row.feedback }] : []),
                 ]}
               />
             ) : null}
@@ -162,7 +171,7 @@ export function TaskSheet({ row, task, canWrite, ready, redoNotes, onDecide, onC
             />
             {!canWrite ? (
               <Notice testID="task-view-only">{VIEW_ONLY_LINE}</Notice>
-            ) : row.state === "sent" && row.submissionId ? (
+            ) : state === "sent" && row.submissionId ? (
               <>
                 {max !== null ? <Field label={`Marks out of ${max} (if you give them)`} value={marks} onChangeText={setMarks} keyboardType="number-pad" error={error} maxLength={4} testID="task-marks" /> : null}
                 <Field label="Feedback for the student (if you want)" value={feedback} onChangeText={setFeedback} area maxLength={2000} error={max === null ? error : null} testID="task-feedback" />
@@ -170,7 +179,7 @@ export function TaskSheet({ row, task, canWrite, ready, redoNotes, onDecide, onC
                 <Button kind="quiet" label="Ask to redo" onPress={() => toMode("redo")} testID="task-redo" />
                 <Button kind="danger" full label="Not accepted" onPress={() => toMode("reject")} testID="task-reject" />
               </>
-            ) : row.state === "accepted" && row.submissionId ? (
+            ) : state === "accepted" && row.submissionId && !busy ? (
               <Button kind="quiet" label="Reopen" onPress={() => toMode("reopen")} testID="task-reopen" />
             ) : null}
           </>

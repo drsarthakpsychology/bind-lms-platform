@@ -364,13 +364,18 @@ const FLAG_KINDS = ["same_link_other_lecture", "same_post_other_student", "handl
 /** The website's one-tap notes, used when an older server sends none. */
 export const DEFAULT_REDO_NOTES = ["I could not open this post. Make it public and send the link again.", "This post is not about this lecture.", "This is not your own post."];
 
-/** A row's task word. An unknown word with a hand-in reads as "sent" (to check); with none, "not_done". */
-export function taskStateOf(v: unknown, hasSubmission: boolean): A.AdminTaskRow["state"] {
+/**
+ * A row's task word. Known task and database words map; a word the app does
+ * not know (a newer server) with a hand-in reads as "unknown": the row shows,
+ * with no decision buttons. With no hand-in and no word, "not_done".
+ */
+export function taskStateOf(v: unknown, hasSubmission: boolean): X.TaskRow["state"] {
   const w = str(v);
   if ((TASK_STATES as readonly string[]).includes(w)) return w as A.AdminTaskRow["state"];
   const mapped = SUB_STATE[w];
   if (mapped) return mapped;
-  return hasSubmission ? "sent" : "not_done";
+  if (!w) return hasSubmission ? "sent" : "not_done";
+  return hasSubmission ? "unknown" : "not_done";
 }
 
 export function taskStatsFrom(v: unknown): A.AdminTaskStats {
@@ -385,7 +390,7 @@ export function lectureTaskFrom(v: unknown): A.AdminLectureTask | null {
   return { id: str(t.id), title: strOr(t.title), kind: str(t.kind, "custom"), kindLabel: str(t.kindLabel, "Task"), dueAt: strOr(t.dueAt), allowLate: bool(t.allowLate, true), published: bool(t.published, true), required: bool(t.required, true), maxMarks: max !== null && max > 0 ? Math.round(max) : null };
 }
 
-export function taskRowFrom(v: unknown): A.AdminTaskRow {
+export function taskRowFrom(v: unknown): X.TaskRow {
   const r = obj(v);
   const submissionId = strOr(r.submissionId);
   const link = obj(r.link);
@@ -419,7 +424,7 @@ export function taskRowFrom(v: unknown): A.AdminTaskRow {
   };
 }
 
-export function lectureReviewFrom(v: unknown): A.AdminLectureReview {
+export function lectureReviewFrom(v: unknown): X.LectureReview {
   const r = obj(v);
   const lec = obj(r.lecture);
   const counts = obj(r.counts);

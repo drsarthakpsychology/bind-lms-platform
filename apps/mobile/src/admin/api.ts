@@ -82,11 +82,13 @@ export const useSubmissions = (status: "pending" | "graded" | "") => useQuery({ 
  * so the tabs, the name filter and a decision all answer on the phone at once.
  * Stops after 10 pages of 200 so a looping server cannot hold the screen.
  */
-export async function getLectureReview(lessonId: string): Promise<A.AdminLectureReview> {
+export async function getLectureReview(lessonId: string): Promise<X.LectureReview> {
   const path = `/admin/submissions/lessons/${enc(lessonId)}`;
   const first = lectureReviewFrom(await get(path, { tab: "all", pageSize: 200, page: 1 }));
-  const items = [...first.items];
-  for (let p = 2; p <= Math.min(first.pages, 10); p++) items.push(...lectureReviewFrom(await get(path, { tab: "all", pageSize: 200, page: p })).items);
+  // One row per student: a roster that shifts between pages must not show anyone twice.
+  const byStudent = new Map(first.items.map((r) => [r.studentId, r]));
+  for (let p = 2; p <= Math.min(first.pages, 10); p++) for (const r of lectureReviewFrom(await get(path, { tab: "all", pageSize: 200, page: p })).items) if (!byStudent.has(r.studentId)) byStudent.set(r.studentId, r);
+  const items = [...byStudent.values()];
   return { ...first, items, page: 1, pages: 1, total: items.length };
 }
 export const useLectureReview = (lessonId: string) => useQuery({ queryKey: k("task-review12", lessonId), queryFn: () => getLectureReview(lessonId), enabled: lessonId.length > 0 });
@@ -129,6 +131,9 @@ export const useSystem = () => useQuery({ queryKey: k("system"), queryFn: async 
 /** What the studio sends: the website's StudioIssueInput, with `replaces` for a correction. */
 const issueBody = (b: X.StudioIssueInput, replaces?: string | null): A.StudioIssueBody => ({ ...b, replaces: replaces ?? b.replaces ?? null });
 
+/** The most ids POST /admin/submissions/accept-many takes in one call. */
+export const ACCEPT_MANY_MAX = 200;
+
 /** Every write the admin screens make, in one place. */
 export const adminCalls = {
   lock: (id: string, reason?: string) => api.post<A.LockResult>(`/admin/students/${enc(id)}/lock`, { reason } satisfies A.LockBody),
@@ -155,9 +160,15 @@ export const adminCalls = {
   redoTask: (id: string, note: string) => api.post<A.TaskReviewResult>(`/admin/submissions/${enc(id)}/redo`, { note } satisfies A.TaskNoteBody),
   rejectTask: (id: string, note: string) => api.post<A.TaskReviewResult>(`/admin/submissions/${enc(id)}/reject`, { note } satisfies A.TaskNoteBody),
   reopenTask: (id: string, note: string) => api.post<A.TaskReviewResult>(`/admin/submissions/${enc(id)}/reopen`, { note } satisfies A.TaskNoteBody),
+  /** The server takes at most 200 ids a call: bigger ticks go in groups, and the counts add up. */
   acceptMany: async (ids: string[]): Promise<A.AcceptManyResult> => {
-    const r = obj(await api.post<unknown>("/admin/submissions/accept-many", { ids } satisfies A.AcceptManyBody));
-    return { accepted: num(r.accepted), changed: num(r.changed) };
+    const out = { accepted: 0, changed: 0 };
+    for (let i = 0; i < ids.length; i += ACCEPT_MANY_MAX) {
+      const r = obj(await api.post<unknown>("/admin/submissions/accept-many", { ids: ids.slice(i, i + ACCEPT_MANY_MAX) } satisfies A.AcceptManyBody));
+      out.accepted += num(r.accepted);
+      out.changed += num(r.changed);
+    }
+    return out;
   },
   remindNotSent: async (lessonId: string): Promise<A.RemindResult> => {
     const r = obj(await api.post<unknown>("/admin/submissions/remind", { lessonId } satisfies A.RemindBody));

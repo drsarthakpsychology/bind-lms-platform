@@ -5,10 +5,11 @@
  * rolled back).
  */
 import { ApiFailure, messageOf } from "@/api/errors";
-import type { AdminTaskRow, AdminTaskStats, AdminTaskTab } from "../contract";
+import type { AdminTaskStats, AdminTaskTab } from "../contract";
+import type { TaskRow } from "../extra";
 import type { Tone } from "../format";
 
-export type TaskState = AdminTaskRow["state"];
+export type TaskState = TaskRow["state"];
 
 /** The website's tabs, in its order (review-words.ts REVIEW_TABS). */
 export const TASK_TABS: { id: AdminTaskTab; name: string }[] = [
@@ -28,13 +29,14 @@ export const STATE_WORD: Record<TaskState, { label: string; tone: Tone }> = {
   accepted: { label: "Accepted", tone: "ok" },
   rejected: { label: "Not accepted", tone: "alert" },
   returned: { label: "Graded (old)", tone: "quiet" },
+  unknown: { label: "Other", tone: "quiet" },
 };
 
 export function tabOfState(s: TaskState): Exclude<AdminTaskTab, "all"> | null {
   if (s === "not_done") return "notsent";
   if (s === "sent") return "check";
   if (s === "redo" || s === "accepted" || s === "rejected") return s;
-  return null; // the old "returned": under All only
+  return null; // the old "returned" and a word the app does not know: under All only
 }
 
 export const NOTE_NEEDED = "Write a note for the student first.";
@@ -55,7 +57,7 @@ export function checkNote(raw: string): { note: string } | { error: string } {
 }
 
 /** Tab and name (or email or roll number) filter. To check: oldest first; the rest in the server's order. */
-export function filterRows(rows: AdminTaskRow[], tab: AdminTaskTab, q: string): AdminTaskRow[] {
+export function filterRows(rows: TaskRow[], tab: AdminTaskTab, q: string): TaskRow[] {
   const needle = q.trim().toLowerCase();
   const out = rows.filter((r) => (tab === "all" || tabOfState(r.state) === tab) && (!needle || [r.name, r.email ?? "", r.rollNumber ?? ""].some((v) => v.toLowerCase().includes(needle))));
   if (tab === "check") out.sort((a, b) => String(a.sentAt ?? "").localeCompare(String(b.sentAt ?? "")) || a.name.localeCompare(b.name));
@@ -64,15 +66,20 @@ export function filterRows(rows: AdminTaskRow[], tab: AdminTaskTab, q: string): 
 
 /* ------------------------------------------------------------ optimism */
 
-/** A decision shown before the server answers. `at` is when it was made, so a fresher list replaces it. */
-export type Override = { state: TaskState; score?: number | null; feedback?: string | null; note?: string | null; at: number };
+/**
+ * A decision shown before the server answers. `at` is when it was made, so a
+ * fresher list replaces it. The reviewer's words (accept feedback, or the
+ * redo, not accepted and reopen note) go in `feedback`, as on the server;
+ * a row's `note` is the student's own note and is never touched.
+ */
+export type Override = { state: TaskState; score?: number | null; feedback?: string | null; at: number };
 export type Overrides = Record<string, Override>;
 
-export function applyOverrides(rows: AdminTaskRow[], o: Overrides): AdminTaskRow[] {
+export function applyOverrides(rows: TaskRow[], o: Overrides): TaskRow[] {
   return rows.map((r) => {
     const x = r.submissionId ? o[r.submissionId] : undefined;
     if (!x) return r;
-    return { ...r, state: x.state, ...(x.score !== undefined ? { score: x.score } : {}), ...(x.feedback !== undefined ? { feedback: x.feedback } : {}), ...(x.note !== undefined ? { note: x.note } : {}) };
+    return { ...r, state: x.state, ...(x.score !== undefined ? { score: x.score } : {}), ...(x.feedback !== undefined ? { feedback: x.feedback } : {}) };
   });
 }
 
@@ -86,7 +93,7 @@ export function freshOverrides(o: Overrides, readAt: number): Overrides {
 const STAT_OF: Partial<Record<TaskState, keyof AdminTaskStats>> = { sent: "toCheck", accepted: "accepted", redo: "redo", rejected: "rejected" };
 
 /** The strip and the tab counts with the shown decisions moved across (the server's numbers, adjusted). */
-export function adjustCounts(stats: AdminTaskStats, counts: Record<AdminTaskTab, number>, rows: AdminTaskRow[], o: Overrides): { stats: AdminTaskStats; counts: Record<AdminTaskTab, number> } {
+export function adjustCounts(stats: AdminTaskStats, counts: Record<AdminTaskTab, number>, rows: TaskRow[], o: Overrides): { stats: AdminTaskStats; counts: Record<AdminTaskTab, number> } {
   const s = { ...stats };
   const c = { ...counts };
   for (const r of rows) {

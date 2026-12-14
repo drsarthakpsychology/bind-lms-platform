@@ -5,8 +5,11 @@
  * one lecture holding every state so every screen works. The same rules as
  * the server: a decision writes only when the hand-in is still as the
  * reviewer saw it (409), redo, reject and reopen need the database step
- * (503 with missingStep), a note is required, marks are 0 to max.
- * Release builds never load this.
+ * (503 with missingStep), a note is required, marks are 0 to max. The
+ * reviewer's note is saved in `feedback`; a row's `note` is the student's own.
+ * It is in every bundle (src/auth imports the mock server) but only answers
+ * when EXPO_PUBLIC_API_MODE=mock; offline(true) answers like an older server
+ * (a 404 that is not the contract's JSON).
  */
 import type { RawResponse } from "@/api/client";
 import type * as A from "./contract";
@@ -44,12 +47,12 @@ function seed(): Lecture[] {
       task: { id: "t1", title: "Your task", kind: "linkedin", kindLabel: "LinkedIn post", dueAt: ago(60 * 5), allowLate: true, published: true, required: true, maxMarks: 10 },
       remindedToday: false,
       rows: [
-        row({ studentId: "u5", name: "Sana Khan", rollNumber: "VIBHA-000142", submissionId: "ts1", state: "sent", sentAt: ago(60 * 30), link: { url: post("sana-khan"), handle: "sana-khan" } }),
+        row({ studentId: "u5", name: "Sana Khan", rollNumber: "VIBHA-000142", submissionId: "ts1", state: "sent", sentAt: ago(60 * 30), link: { url: post("sana-khan"), handle: "sana-khan" }, note: "I made the post public this morning." }),
         row({ studentId: "u1", name: "Ananya Mehta", rollNumber: "VIBHA-000123", submissionId: "ts2", state: "sent", sentAt: ago(60 * 2), late: true, link: { url: "https://www.linkedin.com/feed/update/urn:li:activity:7400000000000000001/", handle: null }, flags: [{ kind: "name_not_in_link", text: "Name not in link" }] }),
         row({ studentId: "u12", name: "Aditi Verma", rollNumber: "VIBHA-000186", submissionId: "ts3", state: "sent", sentAt: ago(60 * 10), link: { url: post("dev-malhotra"), handle: "dev-malhotra" }, flags: [{ kind: "same_post_other_student", text: "Same post as Dev Malhotra" }, { kind: "handle_differs", text: "Different LinkedIn name from their earlier posts" }] }),
-        row({ studentId: "u2", name: "Rohan Shah", rollNumber: "VIBHA-000207", submissionId: "ts4", state: "redo", sentAt: ago(60 * 40), link: { url: post("rohan-shah"), handle: "rohan-shah" }, note: "I could not open this post. Make it public and send the link again.", redoCount: 1, reviewedAt: ago(60 * 20) }),
+        row({ studentId: "u2", name: "Rohan Shah", rollNumber: "VIBHA-000207", submissionId: "ts4", state: "redo", sentAt: ago(60 * 40), link: { url: post("rohan-shah"), handle: "rohan-shah" }, feedback: "I could not open this post. Make it public and send the link again.", redoCount: 1, reviewedAt: ago(60 * 20) }),
         row({ studentId: "u8", name: "Dev Malhotra", rollNumber: "VIBHA-000170", submissionId: "ts5", state: "accepted", sentAt: ago(60 * 50), link: { url: post("dev-malhotra"), handle: "dev-malhotra" }, score: 8, feedback: "Clear and in your own words.", reviewedAt: ago(60 * 26), flags: [{ kind: "same_post_other_student", text: "Same post as Aditi Verma" }] }),
-        row({ studentId: "u3", name: "Meera Pillai", rollNumber: "VIBHA-000118", submissionId: "ts6", state: "rejected", sentAt: ago(60 * 45), link: { url: post("someone-else"), handle: "someone-else" }, note: "This is not your own post.", reviewedAt: ago(60 * 24) }),
+        row({ studentId: "u3", name: "Meera Pillai", rollNumber: "VIBHA-000118", submissionId: "ts6", state: "rejected", sentAt: ago(60 * 45), link: { url: post("someone-else"), handle: "someone-else" }, feedback: "This is not your own post.", reviewedAt: ago(60 * 24) }),
         row({ studentId: "u10", name: "Neha Joshi", rollNumber: "VIBHA-000092", cohorts: ["Cohort One"], submissionId: "ts7", state: "returned", sentAt: ago(60 * 24 * 9), text: "An older hand-in, graded before tasks.", score: 7, feedback: "Good." }),
         row({ studentId: "u4", name: "Karan Desai", rollNumber: "VIBHA-000131", onRoster: false, submissionId: "ts8", state: "sent", sentAt: ago(60 * 3), link: { url: post("karan-desai"), handle: "karan-desai" }, flags: [{ kind: "off_roster", text: "Sent, but can no longer watch this lecture" }] }),
         row({ studentId: "u6", name: "Arjun Nair", rollNumber: "VIBHA-000150" }),
@@ -157,8 +160,12 @@ function find(submissionId: string): { lecture: Lecture; row: A.AdminTaskRow } |
 
 /** Answers a task review route, or null. */
 export function tasksRoute(is: Is, body: Record<string, unknown>, query: Record<string, string>, role: "admin" | "view_admin", ok: Ok, fail: Fail): RawResponse | null {
-  if (gone) return null;
   let m: string[] | null;
+  if (gone) {
+    // An older server: these routes are missing (a plain 404 page); everything else answers as before.
+    const missing = ["GET /admin/submissions/lessons/:id", "GET /admin/submissions/courses/:id", "POST /admin/submissions/:id/accept", "POST /admin/submissions/:id/redo", "POST /admin/submissions/:id/reject", "POST /admin/submissions/:id/reopen", "POST /admin/submissions/accept-many", "POST /admin/submissions/remind"];
+    return missing.some((x) => is(x.split(" ")[0]!, x.split(" ")[1]!)) ? { status: 404, json: null } : null;
+  }
   if ((m = is("GET", "/admin/submissions/lessons/:id"))) {
     const l = lectures.find((x) => x.lessonId === m![0]);
     if (!l) return fail(404, "not_found", "That lecture is not there any more.");
@@ -197,7 +204,7 @@ export function tasksRoute(is: Is, body: Record<string, unknown>, query: Record<
       if (!f || f.row.state !== from) return fail(409, "conflict", TASK_WORDS.changed);
       if (!ready) return fail(503, "unavailable", TASK_WORDS.sqlStep, { missingStep: true });
       const to = action === "reject" ? "rejected" : "redo";
-      Object.assign(f.row, { state: to, note, reviewedAt: new Date().toISOString(), redoCount: f.row.redoCount + (to === "redo" ? 1 : 0) });
+      Object.assign(f.row, { state: to, feedback: note, reviewedAt: new Date().toISOString(), redoCount: f.row.redoCount + (to === "redo" ? 1 : 0) });
       return ok<A.TaskReviewResult>({ status: to });
     }
   }

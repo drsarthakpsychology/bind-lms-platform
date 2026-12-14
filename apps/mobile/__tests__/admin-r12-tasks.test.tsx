@@ -10,7 +10,10 @@ import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
+import { notJson } from "@/api/client";
 import { ApiFailure } from "@/api/errors";
+import { ACCEPT_MANY_MAX, adminCalls, getLectureReview } from "@/admin/api";
+import { isMissingLecture, isMissingRoute } from "@/admin/screens/review-lecture";
 import { mock } from "@/api/mock/server";
 import { tasksMock } from "@/admin/mock-tasks";
 import { courseTasksFrom, lectureReviewFrom, safeStudent, submissionsFrom, taskRowFrom, taskStateOf } from "@/admin/safe";
@@ -20,7 +23,7 @@ import { AdminReviewScreen, subWord } from "@/admin/screens/review";
 import { adjustCounts, applyOverrides, checkMarks, checkNote, decisionFail, dueLine, filterRows, freshOverrides, linkPlace, tabOfState } from "@/admin/screens/review-tasks";
 import { AdminStudentScreen } from "@/admin/screens/student";
 import { opsMock } from "@/admin/mock-ops";
-import { session } from "@/auth";
+import { api, session } from "@/auth";
 import { render } from "./utils";
 
 const params = useLocalSearchParams as jest.Mock;
@@ -39,7 +42,8 @@ describe("task readers and rules", () => {
     expect(empty.redoNotes).toHaveLength(3);
     expect(empty.counts).toEqual({ check: 0, redo: 0, accepted: 0, rejected: 0, notsent: 0, all: 0 });
     const r = lectureReviewFrom({ lecture: { id: "l1", title: "L1" }, task: { id: "t", kindLabel: "LinkedIn post", maxMarks: 10 }, ready: false, canWrite: true, redoNotes: ["Only this"], items: [{ studentId: "u1", submissionId: "s1", state: "weird" }, { studentId: "u2" }, { name: "no id" }], counts: { check: "2" } });
-    expect(r.items.map((x) => x.state)).toEqual(["sent", "not_done"]);
+    // A word the app does not know is shown as it is ("unknown"), never treated as waiting.
+    expect(r.items.map((x) => x.state)).toEqual(["unknown", "not_done"]);
     expect(r).toMatchObject({ ready: false, canWrite: true, redoNotes: ["Only this"], counts: { check: 2 } });
     expect(r.task).toMatchObject({ kindLabel: "LinkedIn post", maxMarks: 10, required: true, dueAt: null });
   });
@@ -53,6 +57,9 @@ describe("task readers and rules", () => {
     expect(taskStateOf("approved", true)).toBe("accepted");
     expect(taskStateOf("redo", true)).toBe("redo");
     expect(taskStateOf(undefined, false)).toBe("not_done");
+    expect(taskStateOf("on_hold", true)).toBe("unknown");
+    expect(taskStateOf("on_hold", false)).toBe("not_done");
+    expect(tabOfState("unknown")).toBeNull();
   });
 
   it("redo and not accepted are decided, never waiting, in the hand-ins list", () => {
@@ -67,7 +74,7 @@ describe("task readers and rules", () => {
   it("course counts and the student Tasks list are optional", () => {
     expect(courseTasksFrom({ course: { id: "k" }, lectures: [{ lessonId: "l1", task: { kindLabel: "Quiz" }, stats: { sent: 2 } }, { lessonId: "l2", task: null }] })).toEqual([expect.objectContaining({ lessonId: "l1", courseId: "k", stats: expect.objectContaining({ sent: 2, averageMarks: null }) })]);
     expect(safeStudent({ id: "u" }).tasks).toBeUndefined();
-    expect(safeStudent({ id: "u", tasks: { items: [{ lessonId: "l", state: "nope", sentAt: "2026-12-01" }], mustDo: { sent: 1, total: 2 } } }).tasks).toMatchObject({ mustDo: { sent: 1, total: 2 }, items: [{ state: "sent" }] });
+    expect(safeStudent({ id: "u", tasks: { items: [{ lessonId: "l", state: "nope", sentAt: "2026-12-01" }], mustDo: { sent: 1, total: 2 } } }).tasks).toMatchObject({ mustDo: { sent: 1, total: 2 }, items: [{ state: "unknown" }] });
   });
 
   it("marks, notes, tabs and words", () => {
@@ -85,6 +92,11 @@ describe("task readers and rules", () => {
     expect(linkPlace("https://www.linkedin.com/posts/a")).toBe("linkedin.com/posts/a");
     expect(decisionFail(new ApiFailure("unavailable", "Run the step.", 503, { missingStep: true }))).toEqual({ line: "Run the step.", changed: false, missingStep: true });
     expect(decisionFail(new ApiFailure("conflict", "Changed.", 409))).toMatchObject({ changed: true, missingStep: false });
+    // A missing route (an older server's plain 404) is not a missing lecture (the server's own 404).
+    expect(isMissingRoute(notJson(404))).toBe(true);
+    expect(isMissingLecture(notJson(404))).toBe(false);
+    expect(isMissingLecture(new ApiFailure("not_found", "Not found.", 404))).toBe(true);
+    expect(isMissingRoute(new ApiFailure("not_found", "Not found.", 404))).toBe(false);
   });
 
   it("a decision moves the row and the numbers at once, and a fresher list replaces it", () => {
@@ -106,6 +118,25 @@ describe("task readers and rules", () => {
     expect(lessonNotice({ id: "l", notice: " Set the due time. " })).toBe("Set the due time.");
     expect(lessonNotice({ id: "l" })).toBeNull();
     expect(lessonNotice(null)).toBeNull();
+  });
+});
+
+describe("reading and sending in parts", () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it("one row per student across pages", async () => {
+    const page = (p: number) => ({ pages: 2, page: p, items: p === 1 ? [{ studentId: "a", name: "A" }, { studentId: "b", name: "B" }] : [{ studentId: "b", name: "B again" }, { studentId: "c", name: "C" }] });
+    jest.spyOn(api, "get").mockImplementation(async (_path: string, opts?: { query?: Record<string, unknown> }) => page(Number(opts?.query?.page ?? 1)) as never);
+    const r = await getLectureReview("l1");
+    expect(r.items.map((x) => x.name)).toEqual(["A", "B", "C"]);
+    expect(r.total).toBe(3);
+  });
+
+  it("accept-many goes in groups of at most 200 and adds the counts", async () => {
+    const post = jest.spyOn(api, "post").mockImplementation(async (_path: string, body?: unknown) => ({ accepted: (body as { ids: string[] }).ids.length - 1, changed: 1 }) as never);
+    const ids = Array.from({ length: 450 }, (_, i) => `id${i}`);
+    expect(await adminCalls.acceptMany(ids)).toEqual({ accepted: 447, changed: 3 });
+    expect(post.mock.calls.map((c) => (c[1] as { ids: string[] }).ids.length)).toEqual([ACCEPT_MANY_MAX, ACCEPT_MANY_MAX, 50]);
   });
 });
 
@@ -156,6 +187,47 @@ describe("as the Super Admin", () => {
     await waitFor(() => expect(screen.queryByTestId("task-row-u5")).toBeNull());
   });
 
+  it("a To check row shows the student's own note, apart from the reviewer's words", async () => {
+    await render(<AdminReviewScreen />);
+    await fireEvent.press(await screen.findByTestId("task-row-u5"));
+    expect(screen.getByText("Their note")).toBeTruthy();
+    expect(screen.getByText("I made the post public this morning.")).toBeTruthy();
+    expect(screen.getByTestId("task-accept")).toBeTruthy();
+  });
+
+  it("a decided row shows the reviewer's note from feedback", async () => {
+    await render(<AdminReviewScreen />);
+    await fireEvent.press(await screen.findByTestId("task-tab-redo"));
+    await fireEvent.press(await screen.findByTestId("task-row-u2"));
+    expect(screen.getByText("Your note to them")).toBeTruthy();
+    expect(screen.getByText("I could not open this post. Make it public and send the link again.")).toBeTruthy();
+  });
+
+  it("while Accept is in flight, Reopen is not offered", async () => {
+    let finish: (v: unknown) => void = () => undefined;
+    const spy = jest.spyOn(adminCalls, "acceptTask").mockImplementation(() => new Promise((res) => (finish = res)) as never);
+    try {
+      await render(<AdminReviewScreen />);
+      await fireEvent.press(await screen.findByTestId("task-row-u5"));
+      await fireEvent.press(screen.getByTestId("task-accept"));
+      expect(screen.getByTestId("task-sheet-state")).toBeTruthy();
+      expect(screen.queryByTestId("task-reopen")).toBeNull();
+      expect(screen.getByTestId("task-accept")).toBeTruthy();
+      finish({ status: "approved" });
+      await waitFor(() => expect(screen.queryByTestId("task-sheet")).toBeNull());
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("a lecture that is gone says so, apart from an older server", async () => {
+    params.mockReturnValue({ lesson: "nope" });
+    await render(<AdminReviewScreen />);
+    expect(await screen.findByTestId("task-lecture-gone")).toBeTruthy();
+    expect(screen.getByText("This lecture was not found.")).toBeTruthy();
+    expect(screen.queryByTestId("task-review-soon")).toBeNull();
+  });
+
   it("asks to redo with a one-tap note; the note is required", async () => {
     await render(<AdminReviewScreen />);
     await fireEvent.press(await screen.findByTestId("task-row-u12"));
@@ -166,7 +238,7 @@ describe("as the Super Admin", () => {
     await fireEvent.press(screen.getByTestId("task-note-2"));
     expect(screen.getByTestId("task-note").props.value).toBe("This is not your own post.");
     await fireEvent.press(screen.getByTestId("task-note-go"));
-    await waitFor(() => expect(row("ts3")).toMatchObject({ state: "redo", note: "This is not your own post.", redoCount: 1 }));
+    await waitFor(() => expect(row("ts3")).toMatchObject({ state: "redo", feedback: "This is not your own post.", redoCount: 1, note: null }));
   });
 
   it("marks not accepted with a note, and reopens an accepted one", async () => {
@@ -175,7 +247,7 @@ describe("as the Super Admin", () => {
     await fireEvent.press(screen.getByTestId("task-reject"));
     await fireEvent.changeText(screen.getByTestId("task-note"), "Not about this lecture.");
     await fireEvent.press(screen.getByTestId("task-note-go"));
-    await waitFor(() => expect(row("ts1")).toMatchObject({ state: "rejected", note: "Not about this lecture." }));
+    await waitFor(() => expect(row("ts1")).toMatchObject({ state: "rejected", feedback: "Not about this lecture.", note: "I made the post public this morning." }));
 
     await fireEvent.press(screen.getByTestId("task-tab-accepted"));
     await fireEvent.press(await screen.findByTestId("task-row-u8"));

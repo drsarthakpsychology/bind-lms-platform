@@ -48,6 +48,9 @@ export type Submission = {
   lesson?: string | null;
 };
 export type SubmissionList = { items: Submission[]; pending: number; canWrite?: boolean };
+/** A roster row as the app reads it: an unknown state word from a newer server reads as "unknown" (shown, never decided on). */
+export type TaskRow = Omit<import("./contract").AdminTaskRow, "state"> & { state: import("./contract").AdminTaskRow["state"] | "unknown" };
+export type LectureReview = Omit<import("./contract").AdminLectureReview, "items"> & { items: TaskRow[] };
 /** One lecture with a task, and its counts (from GET /admin/submissions/courses/:courseId). */
 export type TaskLecture = { lessonId: string; title: string; courseId: string; courseTitle: string; task: import("./contract").AdminLectureTask; stats: import("./contract").AdminTaskStats };
 /** POST /admin/submissions/:id/grade (the website's Return feedback; the score is optional). */
