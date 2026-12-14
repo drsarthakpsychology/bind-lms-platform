@@ -51,8 +51,8 @@ describe("CourseV2", () => {
     expect(screen.getByRole("link", { name: /Lecture 01 Appearance and behaviour/ })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Thought/ })).toBeNull();
     expect(screen.getByText("Thought")).toBeInTheDocument();
-    // No Assignments tab when there are none.
-    expect(screen.queryByRole("tab", { name: "Assignments" })).toBeNull();
+    // No Tasks tab when there are none.
+    expect(screen.queryByRole("tab", { name: "Tasks" })).toBeNull();
   });
 
   it("filters to what is left and switches to materials", () => {
@@ -80,5 +80,20 @@ describe("LecturesListV2", () => {
   it("has an empty state", () => {
     render(<LecturesListV2 models={[]} />);
     expect(screen.getByText("No courses yet")).toBeInTheDocument();
+  });
+});
+
+import { taskStatusLabel } from "./course";
+describe("taskStatusLabel (course Tasks tab)", () => {
+  it("uses the engine state in task words", () => {
+    expect(taskStatusLabel({ status: "not_started", state: "not_done" })).toEqual({ label: "To do", todo: true });
+    expect(taskStatusLabel({ status: "not_started", state: "redo" })).toEqual({ label: "Do it again", todo: true });
+    expect(taskStatusLabel({ status: "submitted", state: "sent" }).label).toBe("Sent");
+    expect(taskStatusLabel({ status: "submitted", state: "sent", isLate: true }).label).toBe("Sent late");
+    expect(taskStatusLabel({ status: "graded", state: "accepted" }).label).toBe("Accepted");
+    expect(taskStatusLabel({ status: "graded", state: "rejected" }).label).toBe("Not accepted");
+  });
+  it("older rows without a state keep their words", () => {
+    expect(taskStatusLabel({ status: "submitted" }).label).toBe("Submitted");
   });
 });
