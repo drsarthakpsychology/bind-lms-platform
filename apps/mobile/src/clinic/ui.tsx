@@ -63,14 +63,16 @@ export const LeavePill = ({ s, testID }: { s: LeaveStatus; testID?: string }) =>
 export const VisitPill = ({ s }: { s: OpdVisitStatus }) => <Pill tone={VISIT_TONE[s]}>{VISIT_WORD[s]}</Pill>;
 
 /** One stone holding several lines, split by hairlines. The first lines rise in one after another. */
-export function StoneList({ children, testID, style }: { children?: React.ReactNode; testID?: string; style?: StyleProp<ViewStyle> }) {
+export function StoneList({ children, testID, style, drop }: { children?: React.ReactNode; testID?: string; style?: StyleProp<ViewStyle>; /** Keys of rows the student just added: they drop into place (the kit's drop) instead of rising. */ drop?: ReadonlySet<string> }) {
   const c = useTheme();
   const reduce = useReducedMotion();
   const items = React.Children.toArray(children).filter(Boolean);
+  // Children.toArray prefixes each key with ".$"; the caller's own key is the rest.
+  const dropped = (ch: React.ReactNode) => !!drop && React.isValidElement(ch) && ch.key != null && drop.has(String(ch.key).replace(/^\.\$/, ""));
   return (
     <View testID={testID} accessibilityRole="list" style={[{ backgroundColor: c.card, borderRadius: layout.radiusLg, overflow: "hidden" }, style]}>
       {items.map((ch, i) => (
-        <Animated.View key={(React.isValidElement(ch) && ch.key) || i} entering={!reduce && i < 8 ? presets.rise(staggerDelay(i)) : undefined} style={i ? { borderTopWidth: 1, borderColor: c.hairline } : null}>
+        <Animated.View key={(React.isValidElement(ch) && ch.key) || i} entering={reduce ? undefined : dropped(ch) ? presets.drop() : i < 8 ? presets.rise(staggerDelay(i)) : undefined} style={i ? { borderTopWidth: 1, borderColor: c.hairline } : null}>
           {ch}
         </Animated.View>
       ))}

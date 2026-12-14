@@ -1,10 +1,10 @@
 import { CalendarCheck, CalendarOff, ChevronLeft, ChevronRight, ClipboardList, Hospital } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { go } from "@/api/prefetch";
 import { BackBar, OwnHeader, IconDot, Label, QuietEmpty, RoundButton, Row, RowList, RowsSkeleton, Screen, Skeleton, Stone, T } from "@/ds";
-import { Swap } from "@/motion";
+import { Press, Swap } from "@/motion";
 import { AreaProvider, fonts, space, useTheme } from "@/theme";
 import { useClinicWeek } from "../api";
 import { ClinicLoaded } from "../loaded";
@@ -40,7 +40,7 @@ function DayStrip({ week, day, onPick, today }: { week: ClinicWeek | undefined; 
         const bg = on ? c.ink : isToday ? c.lime : c.fieldTint;
         const fg = on ? c.bg : isToday ? c.onLime : c.onField;
         return (
-          <Pressable
+          <Press
             key={d.date}
             testID={`day-${d.date}`}
             accessibilityRole="tab"
@@ -49,7 +49,9 @@ function DayStrip({ week, day, onPick, today }: { week: ClinicWeek | undefined; 
             onPress={() => {
               onPick(d.date);
             }}
-            style={{ flex: 1, minHeight: 64, borderRadius: 18, alignItems: "center", justifyContent: "center", gap: 1, backgroundColor: bg }}
+            scale={0.94}
+            style={{ flex: 1 }}
+            innerStyle={{ minHeight: 64, borderRadius: 18, alignItems: "center", justifyContent: "center", gap: 1, backgroundColor: bg }}
           >
             <T v="caption" style={{ color: fg, opacity: on || isToday ? 1 : 0.8 }} maxFontSizeMultiplier={1.2}>
               {dayShort(weekdayOf(d.date))}
@@ -61,7 +63,7 @@ function DayStrip({ week, day, onPick, today }: { week: ClinicWeek | undefined; 
               {opd ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fg }} /> : null}
               {has && !opd ? <View style={{ width: 6, height: 6, borderRadius: 3, borderWidth: 1.5, borderColor: fg }} /> : null}
             </View>
-          </Pressable>
+          </Press>
         );
       })}
     </View>
@@ -162,11 +164,11 @@ export function ScheduleScreen() {
               This week
             </T>
           ) : (
-            <Pressable accessibilityRole="button" accessibilityLabel="Back to this week" onPress={() => shiftWeek(Math.round((Date.parse(mondayOf(today)) - Date.parse(from)) / (7 * 86400_000)))} hitSlop={10} testID="week-now">
+            <Press accessibilityRole="button" accessibilityLabel="Back to this week" onPress={() => shiftWeek(Math.round((Date.parse(mondayOf(today)) - Date.parse(from)) / (7 * 86400_000)))} hitSlop={10} scale={0.94} testID="week-now">
               <T v="caption" tone="onField" style={{ textDecorationLine: "underline" }}>
                 Back to this week
               </T>
-            </Pressable>
+            </Press>
           )}
         </View>
         <RoundButton onField label="Next week" onPress={() => shiftWeek(1)} testID="week-next">

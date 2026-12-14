@@ -1,10 +1,10 @@
 import { ChevronRight, ClipboardPen, Hospital, Megaphone, QrCode } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { go } from "@/api/prefetch";
-import { Button, IconDot, Label, Stone, T } from "@/ds";
-import { Enter } from "@/motion";
+import { Button, IconDot, Label, Skeleton, SkeletonCard, SkeletonGroup, Stone, T } from "@/ds";
+import { Enter, Press } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { useClinicToday } from "./api";
 import type { ClinicToday } from "./contract";
@@ -15,7 +15,7 @@ import { SessionLine2, StoneList } from "./ui";
 /** A small text link in a group heading ("Week"), 44px tall. */
 export function HeadLink({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) {
   return (
-    <Pressable
+    <Press
       testID={testID}
       accessibilityRole="link"
       accessibilityLabel={label}
@@ -23,12 +23,13 @@ export function HeadLink({ label, onPress, testID }: { label: string; onPress: (
         onPress();
       }}
       hitSlop={6}
-      style={{ minHeight: 44, minWidth: 44, justifyContent: "center", alignItems: "flex-end" }}
+      scale={0.94}
+      innerStyle={{ minHeight: 44, minWidth: 44, justifyContent: "center", alignItems: "flex-end" }}
     >
       <T v="small" tone="link">
         {label}
       </T>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -105,13 +106,26 @@ export function TodayBlockView({ d }: { d: ClinicToday }) {
   );
 }
 
+/** "Your day" while it loads: the label line and one session stone. Shows nothing for the first 120ms. */
+export function TodaySkeleton() {
+  return (
+    <SkeletonGroup gap={space[1]} label="Loading your day" testID="today-skeleton">
+      <View style={{ minHeight: 20, justifyContent: "center", paddingHorizontal: space[1] }}>
+        <Skeleton w="22%" h={12} />
+      </View>
+      <SkeletonCard h={64} />
+    </SkeletonGroup>
+  );
+}
+
 /**
  * Home's schedule block. Quiet when the server has no schedule yet (an
  * older server answers 404) or the call fails: Home never breaks for it.
  */
 export function TodayBlock() {
   const q = useClinicToday();
-  if (!q.data) return null;
+  // First load with nothing saved: hold the block's place (label and one stone) so Home does not jump when it lands.
+  if (!q.data) return q.isPending && q.fetchStatus !== "idle" ? <TodaySkeleton /> : null;
   return (
     <Enter i={2}>
       <TodayBlockView d={q.data} />

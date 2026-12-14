@@ -1,12 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Check as CheckIcon } from "lucide-react-native";
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { messageOf } from "@/api/errors";
 import { BackBar, OwnHeader, Button, Chips, Field, FieldCard, Label, QuietEmpty, Screen, Sheet, Skeleton, Stone, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { ProgressRing, RollingNumber } from "@/motion";
+import { Press, ProgressRing, RollingNumber } from "@/motion";
 import { AreaProvider, layout, space, useTheme } from "@/theme";
 import { clinicCalls, clinicKeys, useLeave } from "../api";
 import { ClinicLoaded } from "../loaded";
@@ -18,7 +18,7 @@ import { LeavePill, StoneList } from "../ui";
 export function PickRow({ on, onPress, title, meta, radio, testID }: { on: boolean; onPress: () => void; title: string; meta?: string; radio?: boolean; testID?: string }) {
   const c = useTheme();
   return (
-    <Pressable
+    <Press
       testID={testID}
       accessibilityRole={radio ? "radio" : "checkbox"}
       accessibilityState={radio ? { selected: on } : { checked: on }}
@@ -27,7 +27,9 @@ export function PickRow({ on, onPress, title, meta, radio, testID }: { on: boole
         haptic.select();
         onPress();
       }}
-      style={({ pressed }) => ({ minHeight: layout.row, flexDirection: "row", alignItems: "center", gap: space[3], paddingVertical: space[2], paddingHorizontal: space[4], marginBottom: space[2], borderRadius: layout.radius, backgroundColor: on ? c.ink : pressed ? c.tint : c.card })}
+      scale={0.98}
+      style={{ marginBottom: space[2] }}
+      innerStyle={{ minHeight: layout.row, flexDirection: "row", alignItems: "center", gap: space[3], paddingVertical: space[2], paddingHorizontal: space[4], borderRadius: layout.radius, backgroundColor: on ? c.ink : c.card }}
     >
       {radio ? (
         <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: on ? 7 : 1.5, borderColor: on ? c.lime : c.fieldLine }} />
@@ -44,7 +46,7 @@ export function PickRow({ on, onPress, title, meta, radio, testID }: { on: boole
           </T>
         ) : null}
       </View>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -280,7 +282,10 @@ export function LeaveScreen() {
   const [sheet, setSheet] = React.useState<"ask" | "early" | null>(null);
   const today = todayIST();
   const refresh = () => void qc.invalidateQueries({ queryKey: clinicKeys.all });
+  // The requests on screen when a new one was sent: any row not in it is the new one, and drops into the list.
+  const [before, setBefore] = React.useState<ReadonlySet<string> | null>(null);
   const done = () => {
+    if (q.data) setBefore(new Set(q.data.requests.map((r) => r.id)));
     setSheet(null);
     refresh();
   };
@@ -345,7 +350,7 @@ export function LeaveScreen() {
               <View style={{ gap: space[2] }}>
                 <Label>My requests</Label>
                 {p.requests.length ? (
-                  <StoneList>
+                  <StoneList drop={before ? new Set(p.requests.filter((r) => !before.has(r.id)).map((r) => r.id)) : undefined}>
                     {p.requests.map((r) => (
                       <RequestRow key={r.id} r={r} today={today} onCancel={() => setAsking(r)} />
                     ))}
