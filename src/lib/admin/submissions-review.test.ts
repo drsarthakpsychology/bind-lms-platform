@@ -39,7 +39,7 @@ vi.mock("@/lib/admin/task-roster", () => ({ loadTaskRosterAll: h.roster }));
 vi.mock("@/lib/people/hidden-ids", () => ({ loadHiddenIds: async () => h.hidden, loadRemovedIds: async () => h.removed }));
 vi.mock("@/lib/cohorts/access", () => ({ loadStudentAccess: async (id: string) => ({ cohortIds: id === "asha" ? ["c1"] : [], cohortLessonIds: new Set(id === "asha" ? ["L1"] : []), grantedLessonIds: new Set<string>() }) }));
 
-import { filterRows, flagsFor, linkOf, loadCourseTaskStats, loadLectureReview, loadStudentTasks, pageOf, statsOf, taskCountsByLesson, type LinkFacts, type ReviewRow } from "./submissions-review";
+import { filterRows, flagsFor, linkOf, loadCourseTaskStats, mapLimit, loadLectureReview, loadStudentTasks, pageOf, statsOf, taskCountsByLesson, type LinkFacts, type ReviewRow } from "./submissions-review";
 
 const POST = (handle: string, id: string) => `https://www.linkedin.com/posts/${handle}_what-i-learned-activity-${id}-AbCd`;
 const FEED = (id: string) => `https://www.linkedin.com/feed/update/urn:li:activity:${id}`;
@@ -75,6 +75,10 @@ beforeEach(() => {
       { id: "left", name: "Left Cohort", email: "left@x.org", scope: "full" },
     ],
     cohort_members: [{ user_id: "left", cohort_id: "c9" }],
+    lesson_cohorts: [
+      { lesson_id: "L1", cohort_id: "c1" },
+      { lesson_id: "L2", cohort_id: "c2" },
+    ],
     cohorts: [{ id: "c9", name: "Old cohort" }],
     course_enrollments: [],
   });
@@ -183,5 +187,49 @@ describe("course strip, course page counts, student page", () => {
     expect(t.tasks.map((x) => [x.lessonId, x.state, x.late])).toEqual([["L1", "sent", true]]);
     expect(t.mustDo).toEqual({ sent: 1, total: 1 });
     expect(t.tasks[0].link).toBe(POST("asha-rao", P1));
+  });
+});
+
+describe("follow-ups: one task per lecture, removed accounts, quick course view", () => {
+  it("a lecture with two tasks shows once on the student page and counts once as must-do", async () => {
+    h.db.tables.assignments.push({ id: "A9", lesson_id: "L1", title: "Second", submission_type: "text", due_at: null, allow_late: true, is_published: true, is_required: true });
+    const t = await loadStudentTasks("asha");
+    expect(t.tasks.map((x) => x.lessonId)).toEqual(["L1"]);
+    expect(t.tasks[0].kindLabel).toBe("LinkedIn post");
+    expect(t.mustDo).toEqual({ sent: 1, total: 1 });
+  });
+  it("a flag never names a removed or hidden account", async () => {
+    h.removed.add("gone");
+    h.db.tables.profiles.push({ id: "gone", name: "Gone Person", email: "gone@x.org" });
+    h.db.tables.submissions.push({ id: "S8", user_id: "gone", assignment_id: "A2", status: "pending_review", text_content: POST("asha-rao", P1) });
+    h.db.tables.submissions.push({ id: "S9", user_id: "robot", assignment_id: "A2", status: "pending_review", text_content: POST("asha-rao", P1) });
+    const r = (await loadLectureReview("L1", { tab: "all" }))!;
+    const texts = r.page.items.flatMap((x) => x.flags.map((f) => f.text));
+    expect(texts.some((t) => /Gone Person|gone|robot/i.test(t))).toBe(false);
+    expect(texts).toContain("Same post as Ravi");
+    h.removed.delete("gone");
+  });
+  it("lectures with the same cohorts share one roster read; lecture order is kept", async () => {
+    h.db.tables.lessons.push({ id: "L3", title: "Case formulation", course_id: "K1", order_index: 3, status: "unlocked" });
+    h.db.tables.assignments.push({ id: "A3", lesson_id: "L3", title: "Post 3", submission_type: "linkedin", due_at: null, allow_late: true, is_published: true });
+    h.db.tables.lesson_cohorts.push({ lesson_id: "L3", cohort_id: "c1" });
+    const c = (await loadCourseTaskStats("K1"))!;
+    expect(c.lectures.map((l) => l.lessonId)).toEqual(["L1", "L2", "L3"]);
+    expect(h.roster).toHaveBeenCalledTimes(2);
+    expect(c.lectures[2].stats.roster).toBe(3);
+    expect(c.lectures[2].stats.notSent).toBe(3);
+  });
+  it("mapLimit keeps order and never runs more than the limit at once", async () => {
+    let running = 0;
+    let most = 0;
+    const out = await mapLimit([5, 1, 4, 2, 3, 0], 2, async (n) => {
+      running++;
+      most = Math.max(most, running);
+      await new Promise((r) => setTimeout(r, n));
+      running--;
+      return n * 10;
+    });
+    expect(out).toEqual([50, 10, 40, 20, 30, 0]);
+    expect(most).toBe(2);
   });
 });

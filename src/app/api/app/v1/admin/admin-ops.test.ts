@@ -162,6 +162,7 @@ describe("lessons", () => {
     expect(notified).toEqual([]);
   });
   it("if the due time can't be written, the unlock stands and the admin is told plainly", async () => {
+    notified.length = 0;
     G.db.tables.lessons.find((l) => l.id === LESSON2)!.status = "live";
     G.db.tables.assignments = G.db.tables.assignments.filter((a) => a.id !== "a3");
     Object.assign(G.db.tables.assignments.find((a) => a.id === "a2")!, { is_published: true, due_at: null });
@@ -180,6 +181,8 @@ describe("lessons", () => {
       expect(r.status).toBe(200);
       expect(r.data.notice).toBe("The lecture is unlocked, but its task's due time was not set. Open Edit on the lecture and save the task.");
       expect(lesson(LESSON2).status).toBe("unlocked");
+      // The notice waits until the due time is set.
+      expect(notified).toEqual([]);
     } finally {
       G.db.from = realFrom;
     }

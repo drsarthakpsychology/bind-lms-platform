@@ -30,7 +30,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
-import { CohortFilterV2, CourseDetailV2, type LessonV2 } from "../../_v2/courses";
+import { CohortFilterV2, CourseDetailV2, TaskCountsLink, type LessonV2, type TaskCountsV2 } from "../../_v2/courses";
+import { taskCountsByLesson } from "@/lib/admin/submissions-review";
 import { Tag, btn } from "../../_v2/kit";
 
 const STATUS_BADGES: Record<LessonStatus, { label: string; variant: "published" | "pending" | "draft" }> = {
@@ -108,7 +109,17 @@ export default async function CourseDetailPage({
   const defaultWeek = rows.length ? Math.max(1, ...rows.map((l) => l.week ?? 1)) : 1;
   // A View Admin reads the course; every change here is Super Admin only and would just fail.
   const canWrite = isSuperAdmin(me);
-  const [people, courseCohorts, taskDefault] = await Promise.all([loadCoursePeople(courseId), loadCourseCohorts(courseId), loadDefaultForPage()]);
+  const [people, courseCohorts, taskDefault, counts] = await Promise.all([
+    loadCoursePeople(courseId),
+    loadCourseCohorts(courseId),
+    loadDefaultForPage(),
+    // The counts are a convenience: if they can't be read, the rows simply go without them.
+    taskCountsByLesson(courseId).catch(() => ({}) as Awaited<ReturnType<typeof taskCountsByLesson>>),
+  ]);
+  const countsFor = (lessonId: string): TaskCountsV2 | undefined => {
+    const c = counts[lessonId];
+    return c ? { ...c, href: `/admin/submissions?lesson=${lessonId}` } : undefined;
+  };
   const cohorts = courseCohorts.ready ? courseCohorts.cohorts : [];
   // ?cohort=<id> (or "none") filters the list and pre-picks the upload form.
   const cohortFilter = cohortParam && (cohortParam === "none" || cohorts.some((c) => c.id === cohortParam)) ? cohortParam : null;
@@ -159,6 +170,7 @@ export default async function CourseDetailPage({
             </>
           ) : undefined,
         assignment: taskTag(lesson, assignment, courseId, canWrite, "v2"),
+        taskCounts: countsFor(lesson.id),
         actions: !canWrite ? (
           lesson.video_storage_path ? <Link href={`/courses/${courseId}/lessons/${lesson.id}`} className={btn.quiet}>Watch</Link> : undefined
         ) : (
@@ -339,6 +351,7 @@ export default async function CourseDetailPage({
                     isFirstInCourse={lesson.order_index === rows[0]?.order_index}
                     isLastInCourse={lesson.order_index === rows[rows.length - 1]?.order_index}
                     canWrite={canWrite}
+                    taskCounts={countsFor(lesson.id)}
                   />
                 ))}
               </div>
@@ -389,11 +402,13 @@ function LessonCard({
   isFirstInCourse,
   isLastInCourse,
   canWrite,
+  taskCounts,
 }: {
   lesson: LessonRow;
   courseId: string;
   assignment: TaskRow | undefined;
   canWrite: boolean;
+  taskCounts?: TaskCountsV2;
   /** This course's cohorts; null when the cohort tables aren't there. */
   cohorts: CourseCohortLite[] | null;
   sharedWith: string[];
@@ -442,6 +457,7 @@ function LessonCard({
           <Badge variant={badge.variant}>{badge.label}</Badge>
           <Badge variant={videoBadge.variant}>{videoBadge.label}</Badge>
           {taskTag(lesson, assignment, courseId, canWrite, "classic")}
+          {taskCounts ? <TaskCountsLink counts={taskCounts} /> : null}
         </div>
       </div>
       {canWrite ? (

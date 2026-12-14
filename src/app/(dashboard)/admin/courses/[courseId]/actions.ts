@@ -608,7 +608,8 @@ export async function setLessonStatus(
     // when they can watch), then tell its students (once per task).
     if (status === "unlocked") {
       const clock = await startTaskDueClock(await taskDb(), lessonId);
-      if (clock.task?.published) await notifyTaskLive(clock.task.id).catch(() => undefined);
+      // The notice waits until the due time is set (saving the task again sends it).
+      if (clock.task?.published && !clock.error) await notifyTaskLive(clock.task.id).catch(() => undefined);
       if (clock.error) {
         revalidatePath(`/admin/courses/${courseId}`);
         revalidatePath(`/courses/${courseId}`);
@@ -711,7 +712,14 @@ export async function setAssignmentPublished(
     if (published && !wasLive) {
       // Shown on a lecture students can open: start a waiting due clock now.
       const { data: lesson } = await supabase.from("lessons").select("status").eq("id", lessonId).maybeSingle();
-      if (lectureIsOpen((lesson as { status?: string | null } | null)?.status)) await startTaskDueClock(await taskDb(), lessonId);
+      if (lectureIsOpen((lesson as { status?: string | null } | null)?.status)) {
+        const clock = await startTaskDueClock(await taskDb(), lessonId);
+        if (clock.error) {
+          revalidatePath(`/admin/courses/${courseId}`);
+          revalidatePath(`/courses/${courseId}`);
+          return { error: DUE_NOT_SET };
+        }
+      }
       await notifyTaskLive(assignment.id).catch(() => undefined);
     }
 

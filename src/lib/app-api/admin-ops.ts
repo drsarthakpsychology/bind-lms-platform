@@ -196,7 +196,8 @@ export async function editLesson(db: Db, id: string, b: z.infer<typeof lessonEdi
   let notice: string | undefined;
   if (b.status === "unlocked") {
     const clock = await startTaskDueClock(db, id);
-    if (clock.task?.published) await notifyTaskLive(clock.task.id).catch(() => undefined);
+    // The notice waits until the due time is set (saving the task again sends it).
+    if (clock.task?.published && !clock.error) await notifyTaskLive(clock.task.id).catch(() => undefined);
     if (clock.error) notice = DUE_NOT_SET;
   }
   revalidatePath(`/admin/courses/${row.course_id}`);
