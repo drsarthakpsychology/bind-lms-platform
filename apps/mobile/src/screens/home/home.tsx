@@ -275,7 +275,8 @@ function NowCard() {
   if (next) return <FieldCard testID="home-now" title={`Next: ${sessionTitle(next)}`} meta={sessionMeta(next)} onPress={() => go("/clinic/schedule")} />;
   if (d.opd) return <FieldCard testID="home-now" title={opdLine(d.opd)} meta={d.opd.place ?? undefined} onPress={() => go("/clinic/schedule")} />;
   // OPD preference rounds (only when the server sends them): the next OPD day with the team, or the preference card.
-  const round = nextOpdCard(d.nextOpd) ?? prefCard(d.prefDue);
+  // A preference still to fill comes first (the next period's form can be open while a schedule is published).
+  const round = (d.prefDue && !d.prefDue.filled ? prefCard(d.prefDue) : null) ?? nextOpdCard(d.nextOpd) ?? prefCard(d.prefDue);
   if (round) return <FieldCard testID="home-opd-round" title={round.title} meta={round.meta} onPress={() => go("/clinic/opd")} />;
   return null;
 }
