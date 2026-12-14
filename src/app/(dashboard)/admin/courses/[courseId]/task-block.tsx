@@ -60,7 +60,7 @@ export function TaskBlock({
   exists = false,
   lockedKind = null,
   needsDbStep = false,
-  goLiveWord = "save",
+  lectureOpen = null,
 }: {
   value: TaskSetup;
   onChange: (next: TaskSetup) => void;
@@ -73,8 +73,12 @@ export function TaskBlock({
   lockedKind?: TaskKind | null;
   /** The extra settings wait for the database step: say so once. */
   needsDbStep?: boolean;
-  /** What the admin taps to make it live: "save" (edit) or "add" (upload). */
-  goLiveWord?: "save" | "add";
+  /**
+   * Students can open the lecture now: true (edit, unlocked), false (edit,
+   * still locked or hidden), null (upload form: not known yet). The due
+   * clock starts when they can watch it.
+   */
+  lectureOpen?: boolean | null;
 }) {
   const v = value;
   const set = (patch: Partial<TaskSetup>) => onChange({ ...v, ...patch });
@@ -93,7 +97,8 @@ export function TaskBlock({
     });
   }
 
-  const previewDue = v.dueMoved ? v.dueAt : now === null ? null : dueFrom(now, v.dueHours);
+  const clockNow = now === null ? null : dueFrom(now, v.dueHours);
+  const previewDue = v.dueMoved ? v.dueAt : lectureOpen === true ? clockNow : null;
   const id = (s: string) => `${idBase}-${s}`;
   const words = takesWords(v.kind, v.parts);
 
@@ -165,7 +170,7 @@ export function TaskBlock({
 
           {v.kind === "quiz" ? <QuizEditor idBase={id("quiz")} value={v.quiz} onChange={(quiz) => set({ quiz })} /> : null}
 
-          <DueField v={v} set={set} id={id} live={live} previewDue={previewDue} goLiveWord={goLiveWord} />
+          <DueField v={v} set={set} id={id} live={live} previewDue={previewDue} moveFrom={clockNow ?? previewDue} lectureOpen={lectureOpen} />
 
           <div className="grid gap-2.5">
             <SwitchRow checked={v.allowLate} onChange={(allowLate) => set({ allowLate })} label="Allow late" hint="Late work is marked Sent late." />
@@ -226,16 +231,25 @@ function DueField({
   id,
   live,
   previewDue,
-  goLiveWord,
+  moveFrom,
+  lectureOpen,
 }: {
   v: TaskSetup;
   set: (p: Partial<TaskSetup>) => void;
   id: (s: string) => string;
   live: boolean;
   previewDue: string | null;
-  goLiveWord: "save" | "add";
+  moveFrom: string | null;
+  lectureOpen: boolean | null;
 }) {
-  const line = previewDue ? `Due ${formatDueIST(previewDue)} India time.` : v.dueMoved || v.dueHours === null ? "No due time." : `Due ${v.dueHours} hours after you ${goLiveWord} it.`;
+  const afterWatch = `Due ${v.dueHours} hours after students can watch it.`;
+  const line = previewDue
+    ? `Due ${formatDueIST(previewDue)} India time.`
+    : v.dueMoved || v.dueHours === null
+      ? "No due time."
+      : lectureOpen === false
+        ? `${afterWatch} Due date is set when you unlock the lecture.`
+        : afterWatch;
   return (
     <div className="min-w-0 space-y-1.5">
       {v.dueMoved ? (
@@ -263,7 +277,7 @@ function DueField({
         </>
       ) : (
         <>
-          <Label htmlFor={id("hours")}>Hours after it goes live</Label>
+          <Label htmlFor={id("hours")}>Hours after students can watch it</Label>
           <div className="flex flex-wrap items-center gap-2">
             <Input
               id={id("hours")}
@@ -275,7 +289,7 @@ function DueField({
               onChange={(e) => set({ dueHours: numOrNull(e.target.value) })}
               className="w-28"
             />
-            <Button type="button" variant="outline" size="sm" onClick={() => set({ dueMoved: true, dueAt: previewDue })}>
+            <Button type="button" variant="outline" size="sm" onClick={() => set({ dueMoved: true, dueAt: moveFrom })}>
               Move the date
             </Button>
           </div>

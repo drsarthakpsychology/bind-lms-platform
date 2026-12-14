@@ -7,6 +7,8 @@ import {
   formatDueIST,
   fromIstInput,
   istInputValue,
+  lectureIsOpen,
+  resolveDue,
   loadTaskDefault,
   saveTaskDefault,
   setupFromDefault,
@@ -124,5 +126,26 @@ describe("India time", () => {
     expect(istInputValue(iso)).toBe("2026-12-17T15:30");
     expect(fromIstInput("2026-12-17T15:30")).toBe(iso);
     expect(fromIstInput("nope")).toBeNull();
+  });
+});
+
+describe("resolveDue", () => {
+  const NOW = Date.parse("2026-12-14T04:30:00.000Z");
+  const base = { moved: false, dueAt: null, hours: 72, lectureOpen: true, goingLive: true, existingDue: null, hadPending: false, now: NOW };
+  it("open lecture going live: now plus hours", () => {
+    expect(resolveDue(base)).toEqual({ dueAt: "2026-12-17T04:30:00.000Z", pendingHours: null });
+  });
+  it("locked lecture: no date, hours wait", () => {
+    expect(resolveDue({ ...base, lectureOpen: false })).toEqual({ dueAt: null, pendingHours: 72 });
+  });
+  it("moved by hand wins", () => {
+    expect(resolveDue({ ...base, lectureOpen: false, moved: true, dueAt: "2026-12-30T00:00:00.000Z" })).toEqual({ dueAt: "2026-12-30T00:00:00.000Z", pendingHours: null });
+  });
+  it("already live keeps its date; a clock that never started starts now", () => {
+    expect(resolveDue({ ...base, goingLive: false, existingDue: "2026-12-20T00:00:00.000Z" }).dueAt).toBe("2026-12-20T00:00:00.000Z");
+    expect(resolveDue({ ...base, goingLive: false, hadPending: true }).dueAt).toBe("2026-12-17T04:30:00.000Z");
+  });
+  it("open means not hidden and not Yet to be live", () => {
+    expect([lectureIsOpen("unlocked"), lectureIsOpen(null), lectureIsOpen("live"), lectureIsOpen("hidden")]).toEqual([true, true, false, false]);
   });
 });

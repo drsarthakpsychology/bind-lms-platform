@@ -63,11 +63,19 @@ describe("Task for students block", () => {
     expect(screen.getByText("No task for this lecture.")).toBeInTheDocument();
   });
 
-  it("shows the due time in India time once the clock is known, and lets it be moved", () => {
+  it("due line: counted from when students can watch; a date only once the lecture is open", () => {
+    const { rerender } = render(<TaskBlock idBase="t" value={fresh()} onChange={() => undefined} />);
+    expect(screen.getByText("Due 72 hours after students can watch it.")).toBeInTheDocument();
+    rerender(<TaskBlock idBase="t" value={fresh()} onChange={() => undefined} lectureOpen={false} />);
+    expect(screen.getByText("Due 72 hours after students can watch it. Due date is set when you unlock the lecture.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Hours after students can watch it")).toHaveValue(72);
+  });
+
+  it("an open lecture shows the due time in India time, and lets it be moved", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(Date.parse("2026-12-14T04:30:00.000Z"));
     let last = fresh();
-    render(<Harness start={fresh()} onValue={(v) => (last = v)} />);
+    render(<Harness start={fresh()} onValue={(v) => (last = v)} lectureOpen />);
     expect(screen.getByText("Due Thu 17 Dec, 10:00 am India time.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Move the date" }));
     expect(last).toMatchObject({ dueMoved: true, dueAt: "2026-12-17T04:30:00.000Z" });
@@ -135,7 +143,7 @@ describe("Default task panel", () => {
     expect(await screen.findByText(defaultSummary(BUILT_IN_TASK_DEFAULT))).toBeInTheDocument();
   });
   it("the summary line says what new lectures start with", () => {
-    expect(defaultSummary(BUILT_IN_TASK_DEFAULT)).toBe("New lectures start with: LinkedIn post, due 72 hours after it goes live.");
+    expect(defaultSummary(BUILT_IN_TASK_DEFAULT)).toBe("New lectures start with: LinkedIn post, due 72 hours after students can watch it.");
     expect(defaultSummary({ ...BUILT_IN_TASK_DEFAULT, on: false })).toBe("New lectures start with no task.");
   });
 });

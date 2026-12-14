@@ -22,7 +22,7 @@ const CHOICES = TASK_CHOICES.filter((c) => c.value === "none" || DEFAULT_KINDS.i
 export function defaultSummary(d: TaskDefault): string {
   if (!d.on) return "New lectures start with no task.";
   const label = TASK_CHOICES.find((c) => c.value === d.kind)?.label ?? d.kind;
-  const due = d.dueHours ? `due ${d.dueHours} hours after it goes live` : "no due time";
+  const due = d.dueHours ? `due ${d.dueHours} hours after students can watch it` : "no due time";
   return `New lectures start with: ${label}, ${due}.`;
 }
 
@@ -107,7 +107,7 @@ export function TaskDefaultPanel({ initial }: { initial: TaskDefault }) {
             <Textarea id="default-instructions" rows={3} value={d.instructions} onChange={(e) => set({ instructions: e.target.value })} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="default-hours">Hours after it goes live</Label>
+            <Label htmlFor="default-hours">Hours after students can watch it</Label>
             <Input
               id="default-hours"
               type="number"
