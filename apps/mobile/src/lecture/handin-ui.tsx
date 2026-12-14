@@ -9,12 +9,11 @@ import type { Assignment, Submission } from "@/api/contract";
 import { submissionView } from "@/api/adapt-core";
 import { reasonOf } from "@/api/errors";
 import { Button, Field, ProgressLine, Stone, T } from "@/ds";
-import { Press, StaggerList } from "@/motion";
+import { Press, StaggerList, Wait, dur, useSlow } from "@/motion";
 import { haptic } from "@/lib/haptics";
 import { clock } from "@/lecture/player";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { checkFile, handInFiles, handInRecording, mimeTypesFor, type Picked } from "./handin";
-import { PixelLoader, useSlow } from "@/moments/parts";
 
 /* ------------------------------------------------------------ footer slot */
 
@@ -98,6 +97,18 @@ export async function readClipboard(): Promise<string> {
   } catch {
     return "";
   }
+}
+
+/** A real bar that moves with the bytes, with the percentage in words. */
+export function Sending({ pct, testID }: { pct: number; testID?: string }) {
+  return (
+    <View style={{ gap: space[2] }} testID={testID}>
+      <ProgressLine value={pct} label={`Sending, ${pct}%`} />
+      <T v="small" tone="muted" num accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {`Sending, ${pct}%`}
+      </T>
+    </View>
+  );
 }
 
 /* ------------------------------------------------------------------ files */
@@ -186,7 +197,7 @@ export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submissio
         </Press>
       ) : null}
       <Field label="A note for your teacher (optional)" value={note} onChangeText={setNote} area maxLength={2000} />
-      {progress !== null ? <ProgressLine value={progress} label={`Sending: ${progress}%`} /> : null}
+      {progress !== null ? <Sending pct={progress} testID="handin-progress" /> : null}
       {error ? (
         <T v="small" tone="danger" accessibilityLiveRegion="polite" testID="handin-error">
           {error}
@@ -208,7 +219,9 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
   const [uri, setUri] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
-  const slow = useSlow(busy, 1000);
+  // How much of the recording is sent, once the phone knows (null before the bytes start).
+  const [sentPct, setSentPct] = React.useState<number | null>(null);
+  const slow = useSlow(busy && sentPct === null, dur.waitHint);
   const player = useAudioPlayer(uri ? { uri } : null);
   const status = useAudioPlayerStatus(player);
 
@@ -241,7 +254,7 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
     setBusy(true);
     setError(null);
     try {
-      const r = await handInRecording(a.id, uri);
+      const r = await handInRecording(a.id, uri, (share) => setSentPct(Math.round(share * 100)));
       haptic.success();
       // The reply is read like every answer (null when it is not a hand-in): the screen then reloads it.
       onDone(submissionView(r.submission));
@@ -250,6 +263,7 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
       setError(reasonOf(e));
     } finally {
       setBusy(false);
+      setSentPct(null);
     }
   };
 
@@ -285,7 +299,7 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
           {error}
         </T>
       ) : null}
-      {slow ? <PixelLoader label="Sending your recording" /> : null}
+      {busy && sentPct !== null ? <Sending pct={sentPct} testID="record-progress" /> : slow ? <Wait label="Sending your recording" late={false} testID="record-wait" /> : null}
       {inFooter ? null : <Button label="Hand in the recording" disabled={!uri || rec.isRecording} busy={busy} onPress={() => void send()} testID="record-send" />}
     </View>
   );

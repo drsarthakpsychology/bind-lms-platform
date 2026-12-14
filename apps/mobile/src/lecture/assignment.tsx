@@ -12,7 +12,7 @@ import { Button, Chips, Field, OptionRow, Stone, T, useDoneFlash } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
-import { dur, Enter, Press, RollingNumber, Swap, Wait } from "@/motion";
+import { dur, Enter, Press, RollingNumber, StampMark, Swap, Wait } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { clipboard, FileHandIn, readClipboard, RecordingHandIn, useFooterAction } from "./handin-ui";
 import { checkPostLink } from "./post-link";
@@ -43,7 +43,7 @@ export function dueLine(a: Pick<Assignment, "dueAt" | "allowLate">): string | nu
 }
 
 /** Where a hand-in stands, on one stone: waiting, returned, or marked with the score rolling in. */
-export function SubmissionCard({ sub, busy, onTakeBack }: { sub: Submission; busy?: boolean; onTakeBack?: () => void }) {
+export function SubmissionCard({ sub, busy, onTakeBack, stamp = 0 }: { sub: Submission; busy?: boolean; onTakeBack?: () => void; /** Set when it was just handed in: a "Handed in" stamp lands once. */ stamp?: number }) {
   const c = useTheme();
   const marked = sub.status === "approved";
   const returned = sub.status === "returned";
@@ -61,6 +61,7 @@ export function SubmissionCard({ sub, busy, onTakeBack }: { sub: Submission; bus
               </T>
             ) : null}
           </View>
+          {stamp > 0 && !marked && !returned ? <StampMark label="Handed in" fire={stamp} decorative testID="handed-in-stamp" /> : null}
           {marked && sub.score !== null ? (
             <View accessible accessibilityLabel={`Score ${sub.score}`} style={{ alignItems: "flex-end" }}>
               <RollingNumber value={sub.score} style={{ fontFamily: fonts.big, fontSize: 34, lineHeight: 36 }} />
@@ -108,6 +109,8 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [openedAt] = React.useState(() => Date.now());
+  // Each hand-in made here lands the "Handed in" stamp on the card once.
+  const [stamp, setStamp] = React.useState(0);
   const sub = a?.submission ?? null;
   const writing = a?.submissionType === "text" && (!sub || sub.editable);
   const inFooter = useFooterAction(writing ? { label: sub ? "Hand in again" : "Hand in", busy, onPress: () => void submit(), testID: "assignment-submit" } : null);
@@ -118,7 +121,9 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
     void qc.invalidateQueries({ queryKey: ["assignments"] });
   };
   const handedIn = (s: Submission | null) => {
-    toast.show("Handed in");
+    // The stamp says it on screen; screen readers hear it.
+    AccessibilityInfo.announceForAccessibility?.("Handed in");
+    setStamp((n) => n + 1);
     if (s) qc.setQueryData<LectureDetail>(keys.lecture(lecture.id), (old) => (old && old.assignment ? { ...old, assignment: { ...old.assignment, submission: s } } : old));
     refresh();
   };
@@ -142,7 +147,8 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
     try {
       await api.post<SubmitResult>(`/assignments/${encodeURIComponent(a.id)}/text`, { text: text.trim() });
       haptic.success();
-      toast.show("Handed in");
+      AccessibilityInfo.announceForAccessibility?.("Handed in");
+      setStamp((n) => n + 1);
       refresh();
     } catch (e) {
       haptic.warn();
@@ -166,7 +172,7 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
       )}
       {sub ? (
         <Enter>
-          <SubmissionCard sub={sub} busy={busy} onTakeBack={() => void takeBack()} />
+          <SubmissionCard sub={sub} busy={busy} onTakeBack={() => void takeBack()} stamp={stamp} />
         </Enter>
       ) : null}
       {a.instructions ? (
