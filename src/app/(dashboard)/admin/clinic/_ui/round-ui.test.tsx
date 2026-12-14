@@ -368,6 +368,13 @@ describe("OPD schedule: invite list", () => {
     expect(patch).toHaveBeenLastCalledWith(RID, { action: "clearInvites" });
   });
 
+  it("removing while a draft exists says they drop out at the next Make", () => {
+    const data = withList({ round: { ...admin().round!, status: "draft", open: false } });
+    render(<PrefsTab data={data} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite />);
+    fireEvent.click(screen.getAllByRole("button", { name: "Remove from list" })[0]!);
+    expect(screen.getByText(/They drop out of the schedule the next time you make it\./)).toBeTruthy();
+  });
+
   it("add these students: sends the pasted text and lists what did not match", async () => {
     const patch = ok(withList({ inviteResult: { added: 3, already: 1, notFound: ["nobody@example.com"], notInCohort: ["far@example.com"] } }));
     render(<PrefsTab data={withList()} actions={{ open: vi.fn(), patch, remind: vi.fn() }} canWrite />);

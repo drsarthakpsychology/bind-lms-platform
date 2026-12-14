@@ -271,11 +271,11 @@ export function copiedLine(n: number): string {
 }
 
 /** The confirm for taking one student off the list. */
-export function removeAsk(name: string, lastOne: boolean): { title: string; body: string } {
-  return {
-    title: `Remove ${name} from the list?`,
-    body: `Their answer is kept, but they will not see the form or be placed in the schedule.${lastOne ? " The list will be empty, so everyone in the cohort will see the form again." : ""}`,
-  };
+export function removeAsk(name: string, lastOne: boolean, inDraft = false): { title: string; body: string } {
+  const parts = ["Their answer is kept, but they will not see the form or be placed in the schedule."];
+  if (inDraft) parts.push("They drop out of the schedule the next time you make it.");
+  if (lastOne) parts.push("The list will be empty, so everyone in the cohort will see the form again.");
+  return { title: `Remove ${name} from the list?`, body: parts.join(" ") };
 }
 
 /** The confirm for "Let them change it". */

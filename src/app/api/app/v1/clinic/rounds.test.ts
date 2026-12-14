@@ -760,6 +760,9 @@ describe("OPD rounds: invite list and save once", () => {
     const bid = b.data.round.id as string;
     await send(patchRound, `/clinic/admin/opd/round/${bid}`, T.admin, { action: "cancel" }, "PATCH", { id: bid });
     vi.setSystemTime(NOW + 120_000);
+    // Before opening, the admin answer describes the list the next open would copy.
+    const pre = await get(admin, `/clinic/admin/opd/round?cohort=${COHORT}`, T.admin);
+    expect(pre.data.invite).toEqual({ on: true, count: 3 });
     const before = notices();
     const next = await openR();
     expect(next.status).toBe(200);
@@ -772,6 +775,26 @@ describe("OPD rounds: invite list and save once", () => {
     const given = await openR(T.admin, { ...OPEN, emails: ["s6@example.com"] });
     expect(given.data.invite).toEqual({ on: true, count: 1 });
     expect(given.data.inviteCopied).toBeUndefined();
+  });
+
+  it("no earlier list: the admin answer says off before opening", async () => {
+    const pre = await get(admin, `/clinic/admin/opd/round?cohort=${COHORT}`, T.admin);
+    expect(pre.data.invite).toEqual({ on: false, count: 0 });
+  });
+
+  it("removed while a draft exists: the draft stays as it is; the next Make leaves them out", async () => {
+    await openR(T.admin, { ...OPEN, emails: ALL.map((_, i) => (i === 0 ? "asha@example.com" : `s${i}@example.com`)) });
+    await closeR();
+    await leads([STUDENT_ID, sid(7)]);
+    const first = await makeR();
+    const placed = (d: { teams: { members: { userId: string }[] }[] }) => d.teams.flatMap((t) => t.members.map((m) => m.userId));
+    expect(placed(first.data)).toContain(sid(3));
+    const planBefore = JSON.stringify(tables().clinic_opd_rounds![0]!.plan);
+    expect((await patch({ action: "uninvite", userIds: [sid(3)] })).status).toBe(200);
+    expect(JSON.stringify(tables().clinic_opd_rounds![0]!.plan)).toBe(planBefore);
+    const again = await makeR();
+    expect(again.status).toBe(200);
+    expect(placed(again.data)).not.toContain(sid(3));
   });
 
   it("a view-only admin gets 403 on every new write", async () => {

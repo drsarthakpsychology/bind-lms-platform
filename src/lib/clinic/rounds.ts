@@ -586,7 +586,7 @@ export async function roundAdmin(db: Db, cohort: string | null | undefined, canW
     defaults: cur ? { ...defaults, startDate: cur.params?.startDate ?? cur.start_date, endDate: cur.params?.endDate ?? cur.end_date, weekdays: cur.params?.weekdays ?? defaults.weekdays, caseTarget: cur.params?.caseTarget ?? CASE_TARGET, casesPerVisit: cur.params?.casesPerVisit ?? defaults.casesPerVisit } : defaults,
     liveTeams: ctx.live.teams.length,
     history: ctx.rounds.filter((r) => r.status === "published").map((r) => ({ id: r.id, startDate: r.start_date, endDate: r.end_date, publishedAt: r.published_at })),
-    ...(inviteRows ? { invite: { on: Boolean(list), count: list?.size ?? 0 } } : {}),
+    ...(inviteRows ? { invite: await inviteSummary(db, ctx, cur, list) } : {}),
   };
 }
 
@@ -655,21 +655,31 @@ function unready2<T>(v: T | null): T {
   return v;
 }
 
+/** The list a new round would copy: the newest round (not cancelled, not `skip`) that had one, only students still in the cohort. Null before the step. */
+async function carryList(db: Db, rounds: readonly RoundRow[], cohortStudentIds: ReadonlySet<string>, skip?: string): Promise<RoundInviteRow[] | null> {
+  for (const r of rounds) {
+    if (r.id === skip || r.status === "cancelled") continue;
+    const rows = await loadInvites(db, r.id);
+    if (!rows) return null;
+    if (rows.length) return rows.filter((x) => cohortStudentIds.has(x.user_id));
+  }
+  return [];
+}
+
+/** `invite` on the admin answer: the round being worked on, or (none going) the list the next open would copy. */
+async function inviteSummary(db: Db, ctx: AdminCtx, cur: RoundRow | null, list: ReadonlySet<string> | null): Promise<{ on: boolean; count: number }> {
+  if (cur && LIVE.includes(cur.status)) return { on: Boolean(list), count: list?.size ?? 0 };
+  const next = (await carryList(db, ctx.rounds, new Set(ctx.people.map((p) => p.userId)))) ?? [];
+  return { on: next.length > 0, count: next.length };
+}
+
 /** The previous round's list (newest round that is not cancelled and had one), copied onto a new round. Answers the number copied. */
 async function copyInvites(db: Db, rounds: readonly RoundRow[], to: RoundRow, actor: string, now: number): Promise<number> {
-  const students = new Set(await studentIds(db, to.cohort_id));
-  for (const r of rounds) {
-    if (r.id === to.id || r.status === "cancelled") continue;
-    const rows = await loadInvites(db, r.id);
-    if (!rows) return 0;
-    const keep = rows.filter((x) => students.has(x.user_id));
-    if (!rows.length) continue;
-    for (const part of chunk(keep, 500)) {
-      must(await db.from("clinic_opd_round_invites").upsert(part.map((x) => ({ round_id: to.id, user_id: x.user_id, email: x.email, added_by: actor, added_at: iso(now) })), { onConflict: "round_id,user_id", ignoreDuplicates: true }), null);
-    }
-    return keep.length;
+  const keep = (await carryList(db, rounds, new Set(await studentIds(db, to.cohort_id)), to.id)) ?? [];
+  for (const part of chunk(keep, 500)) {
+    must(await db.from("clinic_opd_round_invites").upsert(part.map((x) => ({ round_id: to.id, user_id: x.user_id, email: x.email, added_by: actor, added_at: iso(now) })), { onConflict: "round_id,user_id", ignoreDuplicates: true }), null);
   }
-  return 0;
+  return keep.length;
 }
 
 function closingOf(body: { closesAt?: string; closesOn?: string; closesTime?: string }, now: number): number {

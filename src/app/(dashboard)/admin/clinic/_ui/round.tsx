@@ -427,7 +427,7 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
                     {rowAsk?.userId === p.userId ? (
                       <tr>
                         <td colSpan={6} className={table.td}>
-                          <RowConfirm person={p} kind={rowAsk.kind} lastOne={(invite?.count ?? 0) <= 1} roundId={r.id} patch={actions.patch} onDone={() => setRowAsk(null)} />
+                          <RowConfirm person={p} kind={rowAsk.kind} lastOne={(invite?.count ?? 0) <= 1} inDraft={r.status === "draft"} roundId={r.id} patch={actions.patch} onDone={() => setRowAsk(null)} />
                         </td>
                       </tr>
                     ) : null}
@@ -452,10 +452,10 @@ export function PrefsTab({ data, actions, canWrite }: { data: ClinicRoundAdmin; 
 }
 
 /** "Remove from list" or "Let them change it", asked first. */
-function RowConfirm({ person, kind, lastOne, roundId, patch, onDone }: { person: Person; kind: "remove" | "unlock"; lastOne: boolean; roundId: string; patch: PrefsActions["patch"]; onDone: () => void }) {
+function RowConfirm({ person, kind, lastOne, inDraft, roundId, patch, onDone }: { person: Person; kind: "remove" | "unlock"; lastOne: boolean; inDraft: boolean; roundId: string; patch: PrefsActions["patch"]; onDone: () => void }) {
   const { pending, msg, act } = useAct();
   const name = person.name ?? "this student";
-  const ask = kind === "remove" ? removeAsk(name, lastOne) : unlockAsk(name);
+  const ask = kind === "remove" ? removeAsk(name, lastOne, inDraft) : unlockAsk(name);
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <Confirm
