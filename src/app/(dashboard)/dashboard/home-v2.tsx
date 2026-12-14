@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { ArrowRight, BookOpen, Check, ChevronRight, Circle, Dumbbell, Flame, Play, Sparkles, Stethoscope } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ClipboardCheck, ChevronRight, Circle, Dumbbell, Flame, Play, Sparkles, Stethoscope } from "lucide-react";
 import Link from "next/link";
 
 import { Hero, PageFrame, Row, RowList, Section } from "@/components/ds";
@@ -7,7 +7,7 @@ import { SheetRow } from "@/components/ds/sheet";
 import { HomeLoading } from "@/components/ds/loading";
 import type { QuestCard } from "@/lib/hints/server";
 import { QUEST_XP } from "@/lib/hints/quests";
-import type { ContinueStep, UpNextRow } from "./next-step";
+import type { ContinueStep, TasksRow, UpNextRow } from "./next-step";
 import { HomeSaveLine } from "./home-save-line";
 
 /**
@@ -36,6 +36,8 @@ export type HomeV2Props = {
   goal: { points: number; goal: number; streak: number } | null;
   quests: QuestCard | null;
   upNext: UpNextRow[];
+  /** "Tasks": shown first in Up next while a lecture task is open. */
+  tasksRow?: TasksRow | null;
   /** Sent here from a section that is switched off for this student. */
   sectionOff?: boolean;
   /** Today's schedule (sessions, OPD day, the admin's note), when the clinic has any. */
@@ -109,7 +111,7 @@ function Today({ goal, quests }: { goal: NonNullable<HomeV2Props["goal"]>; quest
   );
 }
 
-export function HomeV2({ adminPreview, welcomeBack, dateLine, step, progress, allDone, goal, quests, upNext, sectionOff = false, clinic }: HomeV2Props) {
+export function HomeV2({ adminPreview, welcomeBack, dateLine, step, progress, allDone, goal, quests, upNext, tasksRow = null, sectionOff = false, clinic }: HomeV2Props) {
   const hero = allDone
     ? { context: "All caught up", title: "Nothing left to do today.", meta: "Revise a weak topic or try a case while you wait for the next lecture.", href: "/practise", cta: "Practise" }
     : {
@@ -158,9 +160,10 @@ export function HomeV2({ adminPreview, welcomeBack, dateLine, step, progress, al
             </Section>
           ) : null}
 
-          {upNext.length ? (
+          {upNext.length || tasksRow ? (
             <Section id="up-next" title="Up next">
               <RowList>
+                {tasksRow ? <Row key="tasks" href={tasksRow.href} icon={<ClipboardCheck />} title={tasksRow.title} meta={tasksRow.meta} /> : null}
                 {upNext.map((r) => {
                   const Icon = UP_ICON[r.kind];
                   return <Row key={r.kind} href={r.href} icon={<Icon />} title={r.title} meta={r.meta} />;

@@ -21,6 +21,8 @@ import { FromRow } from "@/motion";
 import { StudentSections } from "./access";
 import { StudentLearning } from "./learning";
 import { RemoveBlock } from "./remove";
+import { openLectureReview } from "./review-lecture";
+import { STATE_WORD } from "./review-tasks";
 
 const TABS = [
   { id: "overview" as const, name: "Overview" },
@@ -53,10 +55,35 @@ export function LinkSheet({ link, name, mobile, onClose, title = "Login link sen
   );
 }
 
-function Overview({ r, d }: { r: AdminStudentRow; d: StudentDetail | null }) {
+type Tasks = AdminStudent["tasks"];
+
+/** Their lecture tasks, with "Sent x of y must-do tasks". Only when the server sends the list (newer servers). */
+export function StudentTasks({ tasks }: { tasks: NonNullable<Tasks> }) {
+  return (
+    <Block title="Tasks" count={tasks.items.length || undefined} testID="student-tasks">
+      <T v="small" tone="muted" num testID="student-tasks-line">
+        {tasks.mustDo.total ? `Sent ${tasks.mustDo.sent} of ${tasks.mustDo.total} must-do tasks` : "No must-do tasks yet"}
+      </T>
+      {tasks.items.length ? (
+        <RowList>
+          {tasks.items.map((x) => {
+            const w = STATE_WORD[x.state as keyof typeof STATE_WORD] ?? STATE_WORD.sent;
+            const meta = [x.courseTitle, x.kindLabel, x.required ? "Must do" : null, x.late ? "Sent late" : null, x.score !== null && x.maxMarks !== null ? `${x.score} of ${x.maxMarks}` : null].filter(Boolean).join(" · ");
+            return <Row key={x.lessonId} testID={`student-task-${x.lessonId}`} title={x.lectureTitle} meta={meta} trailing={<Status tone={w.tone}>{w.label}</Status>} onPress={() => openLectureReview(x.lessonId)} />;
+          })}
+        </RowList>
+      ) : (
+        <Quiet>No tasks on their lectures yet.</Quiet>
+      )}
+    </Block>
+  );
+}
+
+function Overview({ r, d, tasks }: { r: AdminStudentRow; d: StudentDetail | null; tasks?: Tasks }) {
   const doubts = useStudentDoubts(r.id);
   return (
     <>
+      {tasks ? <StudentTasks tasks={tasks} /> : null}
       <Block title="Progress">
         {r.lecturesAvailable ? <Meter pct={pct(r.lecturesDone, r.lecturesAvailable)} label={`${r.lecturesDone} of ${r.lecturesAvailable} lectures`} /> : <T v="small" tone="muted">No lectures open yet.</T>}
         <Figures
@@ -233,7 +260,7 @@ function Messages({ r }: { r: AdminStudentRow }) {
 }
 
 /** One student: who, the one next step, then tabs for the detail. */
-export function AdminStudentView({ r, d, tab, onTab, phone }: { r: AdminStudentRow; d: StudentDetail | null; tab: Tab; onTab: (t: Tab) => void; phone?: Phone }) {
+export function AdminStudentView({ r, d, tab, onTab, phone, tasks }: { r: AdminStudentRow; d: StudentDetail | null; tab: Tab; onTab: (t: Tab) => void; phone?: Phone; tasks?: Tasks }) {
   const { canWrite } = useAdminRole();
   const { run, busy } = useAdminAction();
   const [link, setLink] = React.useState<LoginLinkResult | null>(null);
@@ -274,7 +301,7 @@ export function AdminStudentView({ r, d, tab, onTab, phone }: { r: AdminStudentR
       </Notice>
       <ScrollTabs tabs={TABS} value={tab} onChange={onTab} />
       <TabSwap tabs={TABS} value={tab} gap={space[5]}>
-        {tab === "overview" ? <Overview r={r} d={d} /> : tab === "record" ? <StudentLearning id={r.id} /> : tab === "access" ? <Access r={r} phone={phone} /> : tab === "activity" ? <ActivityTab r={r} d={d} /> : tab === "credentials" ? <Credentials r={r} /> : <Messages r={r} />}
+        {tab === "overview" ? <Overview r={r} d={d} tasks={tasks} /> : tab === "record" ? <StudentLearning id={r.id} /> : tab === "access" ? <Access r={r} phone={phone} /> : tab === "activity" ? <ActivityTab r={r} d={d} /> : tab === "credentials" ? <Credentials r={r} /> : <Messages r={r} />}
       </TabSwap>
       <LinkSheet link={link} name={r.name} mobile={r.mobileNumber} onClose={() => setLink(null)} />
     </>
@@ -291,7 +318,7 @@ export function AdminStudentScreen() {
   return (
     <Screen title={q.data?.row?.name ?? "Student"} lead={q.data?.row ? `${q.data.row.rollNumber ?? "No roll number"} · ${q.data.row.email}` : undefined} testID="admin-student" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={canWrite && q.data?.row ? <Button label="Message" icon={<MessageSquare size={20} color={c.onPrimary} />} onPress={() => openCompose({ to: [id] })} testID="student-message" /> : undefined}>
       <Loaded q={q} soon what="this student" skeleton={<RowsSkeleton rows={6} />}>
-        {(p) => (p.row ? <AdminStudentView r={p.row} d={(p.detail as unknown as StudentDetail) ?? null} tab={tab} onTab={setTab} phone={p.phone} /> : <Quiet>This student could not be found.</Quiet>)}
+        {(p) => (p.row ? <AdminStudentView r={p.row} d={(p.detail as unknown as StudentDetail) ?? null} tab={tab} onTab={setTab} phone={p.phone} tasks={p.tasks} /> : <Quiet>This student could not be found.</Quiet>)}
       </Loaded>
     </Screen>
   );

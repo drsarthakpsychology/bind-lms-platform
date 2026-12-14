@@ -8,8 +8,14 @@ import { AreaProvider, space, useTheme } from "@/theme";
 import { useMyAttendance } from "../api";
 import { ClinicLoaded } from "../loaded";
 import type { MyAttendance } from "../contract";
-import { clockOf, dateLabel, hoursLine, relDay, todayIST } from "../logic";
+import { clockOf, dateLabel, hoursLine, inIndia, rangeLabel, relDay, todayIST } from "../logic";
 import { Line, StatePill, StoneList } from "../ui";
+
+/** The session's own hours, then when the student came in and left. India's clock, labelled on a phone abroad. */
+function timesOf(r: MyAttendance["rows"][number], range: string, inAt: string, outAt: string): string {
+  const text = `${r.start && r.end ? `${range}${rangeLabel(r.start, r.end)}` : ""}${r.inAt ? `${inAt}${clockOf(r.inAt)}` : ""}${r.outAt ? `${outAt}${clockOf(r.outAt)}` : ""}`;
+  return text ? inIndia(text) : "";
+}
 
 /** One count in its own small stone: the number rolls in, the word under it. */
 function Count({ value, label, testID, big }: { value: number; label: string; testID?: string; /** Large text: two a row. */ big?: boolean }) {
@@ -89,13 +95,12 @@ function Body({ d }: { d: MyAttendance }) {
         {d.rows.length ? (
           <StoneList>
             {d.rows.map((r) => (
-              <Line key={r.sessionId} testID={`att-${r.sessionId}`} label={`${r.title}, ${r.date === today ? "today" : dateLabel(r.date)}${r.inAt ? `, in ${clockOf(r.inAt)}` : ""}${r.outAt ? `, out ${clockOf(r.outAt)}` : ""}`}>
+              <Line key={r.sessionId} testID={`att-${r.sessionId}`} label={`${r.title}, ${r.date === today ? "today" : dateLabel(r.date)}${timesOf(r, ", ", ", in ", ", out ")}`}>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <T v="bodyStrong">{r.title}</T>
                   <T v="small" tone="muted" num>
-                    {r.date === today ? relDay(r.date, today) : dateLabel(r.date)}
-                    {r.inAt ? ` · In ${clockOf(r.inAt)}` : ""}
-                    {r.outAt ? ` · Out ${clockOf(r.outAt)}` : ""}
+                    {r.date === today ? `${relDay(r.date, today)}, ${dateLabel(r.date)}` : dateLabel(r.date)}
+                    {timesOf(r, ", ", " · In ", " · Out ")}
                     {r.missedOpd ? " · Missed OPD day, counted as a leave" : ""}
                   </T>
                   {big ? (

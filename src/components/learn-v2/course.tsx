@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, Check, ChevronRight, FileText, Lock, Play } from "lucide-react";
 
 import { STATE_LABEL, type OverviewLesson, type OverviewModel } from "@/components/course/course-overview-view";
+import type { TaskState } from "@/lib/course/task";
+import { PILL_LABELS, pillState } from "@/lib/course/task-words";
 import { HeroButton, PageFrame, Row, RowList, Section, Choices, BackLink, ProgressLine, ProgressRing, EmptyLine, TabRow } from "@/components/ds";
 import { IdleArt, TabGlide } from "@/components/motion";
 import { cn } from "@/lib/utils";
@@ -30,7 +32,7 @@ export function ContinueBlock({ model, courseTitle }: { model: OverviewModel; co
       <div className="flex min-w-0 flex-col gap-1">
         <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">
           {courseTitle ? `${courseTitle} · ` : ""}
-          {n.kind === "assignment" ? "Assignment" : n.number ? `Lecture ${n.number}` : "Lecture"} · Week {n.week}
+          {n.kind === "assignment" ? "Task" : n.number ? `Lecture ${n.number}` : "Lecture"} · Week {n.week}
         </p>
         <h2 className="type-h2 [overflow-wrap:anywhere]">{n.title}</h2>
       </div>
@@ -43,7 +45,7 @@ export function ContinueBlock({ model, courseTitle }: { model: OverviewModel; co
         </div>
       ) : null}
       <HeroButton href={n.href} icon={n.kind === "lesson" ? <Play className="fill-current" /> : <ArrowRight />} className="md:w-full md:min-w-0">
-        {n.kind === "assignment" ? "Open the assignment" : n.midway ? "Resume" : model.started ? "Continue" : "Start"}
+        {n.kind === "assignment" ? "Open the task" : n.midway ? "Resume" : model.started ? "Continue" : "Start"}
       </HeroButton>
     </section>
   );
@@ -97,6 +99,13 @@ function LectureRow({ lesson }: { lesson: OverviewLesson }) {
 
 const SUBMITTED: Record<"not_started" | "submitted" | "graded", string> = { not_started: "To do", submitted: "Submitted", graded: "Graded" };
 
+/** A task row's status: the engine's state in task words (Sent, Sent late, Do it again, Accepted, Not accepted), else the older status. */
+export function taskStatusLabel(a: { status: "not_started" | "submitted" | "graded"; state?: TaskState; isLate?: boolean }): { label: string; todo: boolean } {
+  if (!a.state) return { label: SUBMITTED[a.status], todo: a.status === "not_started" };
+  if (a.state === "not_done") return { label: "To do", todo: true };
+  return { label: PILL_LABELS[pillState(a.state, { isLate: a.isLate })], todo: a.state === "redo" };
+}
+
 /**
  * A course in the new design: an editorial list of its lectures by week.
  * Phones: what to watch next, then the list. Desktop: the list on the left,
@@ -123,7 +132,7 @@ export function CourseV2({ model }: { model: OverviewModel }) {
 
   const tabs: { id: Tab; label: string }[] = [{ id: "lectures", label: "Lectures" }];
   if (materials.length) tabs.push({ id: "materials", label: "Materials" });
-  if (assignments.length) tabs.push({ id: "assignments", label: "Assignments" });
+  if (assignments.length) tabs.push({ id: "assignments", label: "Tasks" });
 
   return (
     <PageFrame area="learn" className="!gap-6 md:!gap-8">
@@ -217,7 +226,7 @@ export function CourseV2({ model }: { model: OverviewModel }) {
             <RowList label="Assignments">
               {assignments.map((a) =>
                 a.href ? (
-                  <Row key={a.id} href={a.href} icon={<FileText />} title={a.title} meta={`Week ${a.week} · ${a.lessonTitle}`} trailing={<span className={cn(a.status === "not_started" && "font-bold text-foreground")}>{SUBMITTED[a.status]}</span>} />
+                  <Row key={a.id} href={a.href} icon={<FileText />} title={a.title} meta={`Week ${a.week} · ${a.lessonTitle}`} trailing={(() => { const st = taskStatusLabel(a); return <span className={cn(st.todo && "font-bold text-foreground")}>{st.label}</span>; })()} />
                 ) : (
                   <Row key={a.id} icon={<FileText />} title={a.title} meta={`Week ${a.week} · Opens later`} trailing={<Lock className="size-4" aria-hidden />} className="text-muted-foreground" />
                 ),

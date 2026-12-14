@@ -10,7 +10,7 @@ import { haptic } from "@/lib/haptics";
 import { curves, dur, Press, presets, staggerDelay, useMotionTier } from "@/motion";
 import { fonts, layout, space, useTheme, type Palette } from "@/theme";
 import type { AttendState, ClinicSession, LeaveStatus, OpdVisitStatus } from "./contract";
-import { LEAVE_WORD, rangeLabel, sessionTitle, stateWord, timeLabel, VISIT_WORD } from "./logic";
+import { inIndia, LEAVE_WORD, rangeLabel, sessionTitle, stateWord, timeLabel, VISIT_WORD } from "./logic";
 import { KIND_ICON, LEAVE_TONE, STATE_TONE, VISIT_TONE } from "./parts";
 
 /**
@@ -102,7 +102,7 @@ export function SessionLine2({ s, onPress, testID }: { s: ClinicSession; onPress
   const Icon = KIND_ICON[s.kind] ?? KIND_ICON.other;
   const cancelled = s.status === "cancelled";
   const where = s.place || (s.link || s.kind === "online_class" ? "Online" : "");
-  const label = `${sessionTitle(s)}, ${rangeLabel(s.start, s.end)}${where ? `, ${where}` : ""}${cancelled ? ", cancelled" : ""}${s.mine ? `, ${stateWord(s.mine.state, s.mine.late)}` : ""}`;
+  const label = `${sessionTitle(s)}, ${inIndia(rangeLabel(s.start, s.end))}${where ? `, ${where}` : ""}${cancelled ? ", cancelled" : ""}${s.mine ? `, ${stateWord(s.mine.state, s.mine.late)}` : ""}`;
   // Large text: the state goes under the words, so the title keeps the width and never breaks inside a word.
   const big = useBigText();
   const pill = s.mine && !cancelled ? <StatePill s={s.mine.state} late={s.mine.late} /> : null;
@@ -119,7 +119,7 @@ export function SessionLine2({ s, onPress, testID }: { s: ClinicSession; onPress
           {sessionTitle(s)}
         </T>
         <T v="small" tone="muted" num>
-          {`until ${timeLabel(s.end)}${where ? ` · ${where}` : ""}`}
+          {`until ${inIndia(timeLabel(s.end))}${where ? ` · ${where}` : ""}`}
         </T>
         {cancelled || s.status === "moved" ? (
           <T v="small" tone="alert">

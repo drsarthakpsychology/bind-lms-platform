@@ -29,8 +29,9 @@ import { growOr, useStackMotion } from "@/motion";
 import { forgetLink, guardTarget, linkOf, rememberLink, takeLink } from "@/nav/guard";
 import { usePushRouting } from "@/push";
 import { LockScreen, OtherDeviceScreen, PausedScreen, SetPinScreen, UpdateScreen } from "@/screens/auth/gates";
+import { BootVeil, BootWait, hideSplash, useSplashHandoff } from "@/screens/auth/boot";
 import { FirstRunPermissions } from "@/screens/auth/permissions";
-import { ThemeProvider, fonts, useTheme } from "@/theme";
+import { ThemeProvider, fixed, fonts, useTheme } from "@/theme";
 
 installCrashHandlers();
 // Read last run's breadcrumb before this run writes its own.
@@ -107,9 +108,6 @@ function useBoot(): boolean {
   }, [phase]);
 
   const ready = (fontsReady || !!fontError) && phase !== "loading" && settingsReady;
-  React.useEffect(() => {
-    if (ready) void SplashScreen.hideAsync().catch(() => undefined);
-  }, [ready]);
   return ready;
 }
 
@@ -191,6 +189,8 @@ function Shell() {
   const m = useStackMotion();
   const reduce = !!useReducedMotion();
   const ready = useBoot();
+  // The splash fades into the app; a boot over a second shows the brand wait on blue instead of an empty frame.
+  const boot = useSplashHandoff(ready);
   useGuard(ready);
   usePushRouting();
   const phase = useSession((s) => s.phase);
@@ -225,7 +225,7 @@ function Shell() {
     if (secs) session.setLockAfter(secs * 1000);
   }, [cfg.data]);
 
-  if (!ready) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
+  if (!ready) return boot.slow ? <BootWait /> : <View style={{ flex: 1, backgroundColor: fixed.blue }} />;
 
   const overlay =
     gate?.kind === "update" ? (
@@ -352,6 +352,7 @@ function Shell() {
       {overlay}
       {/* After sign-in (and the PIN), once on this phone: notifications and the camera, each with Allow or Not now. */}
       <FirstRunPermissions active={phase === "ready" && !overlay && !!me} me={me} />
+      {boot.veil ? <BootVeil /> : null}
       <ToastHost />
     </View>
   );
@@ -360,7 +361,7 @@ function Shell() {
 /** Try again on the error page: drop the saved server answers (one of them may be what broke), keep the writes still waiting to be sent, and start from the front door. */
 function resetAfterCrash(): void {
   void dropCachedAnswers();
-  void SplashScreen.hideAsync().catch(() => undefined);
+  hideSplash();
   setTimeout(() => {
     try {
       router.replace("/");

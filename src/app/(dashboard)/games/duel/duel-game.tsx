@@ -140,21 +140,15 @@ export function DuelGame({ serverState, save, profile, offlineItems }: { serverS
         <h2 id="duel-who" className="text-h3">
           Who do you want to play?
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className={cn("grid gap-3", prof.available && "sm:grid-cols-2")}>
           <OpponentCard icon={Bot} title="Practice bot" line="Starts now. No rating." action="Play the bot" primary={botFirst} busy={busy} onClick={playBot} />
-          <OpponentCard
-            icon={Users}
-            title="A classmate"
-            line={prof.available ? "Ranked. Leaving counts as a loss." : "Ranked play opens soon."}
-            action="Find a match"
-            primary={!botFirst}
-            busy={busy}
-            disabled={!prof.available}
-            onClick={findMatch}
-          />
+          {prof.available ? (
+            <OpponentCard icon={Users} title="A classmate" line="Ranked. Leaving counts as a loss." action="Find a match" primary={!botFirst} busy={busy} onClick={findMatch} />
+          ) : null}
         </div>
       </section>
 
+      {prof.available || prof.games > 0 ? (
       <section className={cn(card, "flex flex-wrap items-center gap-x-4 gap-y-1 p-4")} aria-label="Your rating">
         <p className="font-pix text-3xl tabular-nums">{prof.rating}</p>
         <div className="min-w-0 flex-1">
@@ -167,6 +161,7 @@ export function DuelGame({ serverState, save, profile, offlineItems }: { serverS
           </p>
         </div>
       </section>
+      ) : null}
 
       {prof.history.length > 0 && (
         <section className={cn(card, "p-4")} aria-labelledby="history">

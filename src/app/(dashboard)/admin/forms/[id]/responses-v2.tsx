@@ -12,7 +12,7 @@ import { canEmail, EmailCompose, type Allowance } from "../email-compose";
 import { emailFormRespondents, sendWaitingFormEmails } from "../email-actions";
 import { CopyButton } from "../forms-v2";
 import { FormRowActions } from "../form-row-actions";
-import type { ResponseRow, TableColumn } from "./responses-table";
+import { waLink, type ResponseRow, type TableColumn } from "./responses-table";
 import { ENROL_OPTIONS, keepEnrol, type EnrolFilter } from "@/lib/crm/enrolment";
 
 const PAGE = 50;
@@ -31,10 +31,6 @@ function sortRows(rows: ResponseRow[], key: SortKey, dir: 1 | -1): ResponseRow[]
     return c * dir || (a.id < b.id ? -1 : 1);
   });
 }
-const waLink = (phone: string) => {
-  const d = phone.replace(/\D/g, "").replace(/^0+/, "");
-  return d.length === 10 ? `https://wa.me/91${d}` : d.length >= 11 ? `https://wa.me/${d}` : null;
-};
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" });
 
 /** Pure: which answers the search and the Emailed filter keep. Exported for tests. */

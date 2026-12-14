@@ -1,0 +1,147 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
+import * as React from "react";
+
+import type * as W from "@/api/contract";
+import { mock } from "@/api/mock/server";
+import { api, session } from "@/auth";
+import { cohortStore } from "@/clinic/api";
+import * as L from "@/clinic/logic";
+import { LeaveScreen } from "@/clinic/screens/leave";
+import { TeamPart } from "@/clinic/screens/team-part";
+import { render } from "./utils";
+
+/** Findings F8 and F9: leave early picks a time inside the session; cancel and withdraw ask first. */
+
+const wf = (fn: () => void) => waitFor(fn, { timeout: 8000 });
+jest.setTimeout(30_000);
+
+describe("time chips inside the session's hours", () => {
+  it("every half hour strictly inside", () => {
+    expect(L.earlyTimes("17:00", "20:00")).toEqual(["17:30", "18:00", "18:30", "19:00", "19:30"]);
+    expect(L.earlyTimes("10:15", "11:45")).toEqual(["10:30", "11:00", "11:30"]);
+  });
+  it("every quarter hour for an hour or less; nothing for a very short or unreadable session", () => {
+    expect(L.earlyTimes("09:00", "10:00")).toEqual(["09:15", "09:30", "09:45"]);
+    expect(L.earlyTimes("09:00", "09:20")).toEqual([]);
+    expect(L.earlyTimes("x", "10:00")).toEqual([]);
+  });
+});
+
+describe("Leave screen", () => {
+  beforeAll(async () => {
+    await session.boot();
+    if (session.store.get().phase !== "visitor" && session.store.get().phase !== "loading") await session.signOut();
+    await session.signIn("ananya@example.com", "pw");
+    await session.choosePin("2580");
+  });
+  beforeEach(() => {
+    mock.reset();
+    cohortStore.set({ id: null });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it("leave early: chips only after a session is picked, all inside its hours, and sends the picked time", async () => {
+    await render(<LeaveScreen />);
+    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("leave-early"));
+    await wf(() => expect(screen.getByTestId("early-sheet")).toBeTruthy());
+    expect(screen.queryByTestId("early-times")).toBeNull();
+    const pick = screen.queryAllByTestId(/^early-pick-/)[0];
+    expect(pick).toBeTruthy();
+    await fireEvent.press(pick!);
+    await wf(() => expect(screen.getByTestId("early-times")).toBeTruthy());
+    // Sending without a time is stopped with plain words.
+    await fireEvent.changeText(screen.getByTestId("early-reason"), "Doctor visit");
+    await fireEvent.press(screen.getByTestId("early-send"));
+    await wf(() => expect(screen.getByText("Pick the time you will leave.")).toBeTruthy());
+    // Pick the first time chip and send: the time sent is one of the chips, inside the session.
+    const post = jest.spyOn(api, "post");
+    const chips = within(screen.getByTestId("early-times")).getAllByRole("radio");
+    expect(chips.length).toBeGreaterThan(0);
+    await fireEvent.press(chips[0]!);
+    await fireEvent.press(screen.getByTestId("early-send"));
+    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/leave/early", expect.objectContaining({ reason: "Doctor visit" })));
+    const sent = (post.mock.calls.find((c) => c[0] === "/clinic/leave/early")?.[1] ?? {}) as { leaveAt?: string };
+    expect(sent.leaveAt).toMatch(/^\d{2}:\d{2}$/);
+  });
+
+  it("leave early: an empty line when there is no session to pick", async () => {
+    const real = api.get.bind(api);
+    jest.spyOn(api, "get").mockImplementation((async (path: string, ...rest: unknown[]) => {
+      const out = (await (real as (...a: unknown[]) => Promise<unknown>)(path, ...rest)) as Record<string, unknown>;
+      // No sessions in the weeks the sheet offers.
+      return path.startsWith("/clinic/week") ? {} : out;
+    }) as never);
+    await render(<LeaveScreen />);
+    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("leave-early"));
+    await wf(() => expect(screen.getByTestId("early-empty")).toBeTruthy());
+    expect(screen.queryByTestId("early-send")).toBeNull();
+  });
+
+  it("cancel request asks first, and Keep it sends nothing", async () => {
+    await render(<LeaveScreen />);
+    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
+    const del = jest.spyOn(api, "del");
+    await fireEvent.press(screen.queryAllByTestId(/^req-.*-cancel$/)[0]!);
+    await wf(() => expect(screen.getByText("Cancel this request?")).toBeTruthy());
+    expect(del).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId("req-confirm-keep"));
+    await wf(() => expect(screen.queryByText("Cancel this request?")).toBeNull());
+    expect(del).not.toHaveBeenCalled();
+  });
+
+  it("Cancel request in the sheet sends once, even on a double tap", async () => {
+    await render(<LeaveScreen />);
+    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
+    const del = jest.spyOn(api, "del");
+    await fireEvent.press(screen.queryAllByTestId(/^req-.*-cancel$/)[0]!);
+    await wf(() => expect(screen.getByTestId("req-confirm-yes")).toBeTruthy());
+    const yes = screen.getByTestId("req-confirm-yes");
+    await fireEvent.press(yes);
+    // A second tap lands on the same button, if the sheet has not already closed.
+    await fireEvent.press(yes);
+    await wf(() => expect(del).toHaveBeenCalledTimes(1));
+  });
+});
+
+const TIMES = { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } };
+const MINE: W.ClinicMyTeam = {
+  v: 1, ready: true, cohortId: "c1", batch: "morning", times: TIMES,
+  team: null,
+  request: { id: "r1", weekday: 4, reason: "Work", status: "approved", decisionNote: null, createdAt: "", decidedAt: null },
+  canRequest: false,
+};
+
+describe("fixed day: withdraw asks first", () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it("an approved day says what is lost; Keep it sends nothing", async () => {
+    const del = jest.spyOn(api, "del");
+    await render(<TeamPart data={MINE} />);
+    await fireEvent.press(screen.getByTestId("opd-fixed-withdraw"));
+    expect(del).not.toHaveBeenCalled();
+    await wf(() => expect(screen.getByText("Give up your fixed day?")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("opd-fixed-confirm-keep"));
+    await wf(() => expect(screen.queryByText("Give up your fixed day?")).toBeNull());
+    expect(del).not.toHaveBeenCalled();
+  });
+
+  it("Withdraw in the sheet sends once, even on a double tap", async () => {
+    const del = jest.spyOn(api, "del").mockImplementation((async () => ({ ...MINE, request: { ...MINE.request!, status: "withdrawn" } })) as never);
+    await render(<TeamPart data={MINE} />);
+    await fireEvent.press(screen.getByTestId("opd-fixed-withdraw"));
+    await wf(() => expect(screen.getByTestId("opd-fixed-confirm-yes")).toBeTruthy());
+    const yes = screen.getByTestId("opd-fixed-confirm-yes");
+    await fireEvent.press(yes);
+    // A second tap lands on the same button, if the sheet has not already closed.
+    await fireEvent.press(yes);
+    await wf(() => expect(del).toHaveBeenCalledTimes(1));
+  });
+
+  it("a waiting request asks to withdraw it", async () => {
+    await render(<TeamPart data={{ ...MINE, request: { ...MINE.request!, status: "pending" } }} />);
+    await fireEvent.press(screen.getByTestId("opd-fixed-withdraw"));
+    await wf(() => expect(screen.getByText("Withdraw this request?")).toBeTruthy());
+  });
+});

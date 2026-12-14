@@ -8,7 +8,7 @@ import { T } from "@/ds";
 import { openLink as open } from "@/lib/open";
 import { layout, space, useAccent, useTheme } from "@/theme";
 import type { AttendState, ClinicSession, LeaveStatus, OpdVisitStatus, RosterState, SessionKind } from "./contract";
-import { clockOf, isOpd, LEAVE_WORD, rangeLabel, ROSTER_WORD, sessionTitle, stateWord, timeLabel, VISIT_WORD } from "./logic";
+import { clockOf, inIndia, isOpd, LEAVE_WORD, rangeLabel, ROSTER_WORD, sessionTitle, stateWord, timeLabel, VISIT_WORD } from "./logic";
 
 export const KIND_ICON: Record<SessionKind, typeof Users> = { opd_morning: Hospital, opd_evening: Hospital, class: Users, online_class: MonitorPlay, early_class: Sunrise, other: CalendarClock };
 
@@ -39,7 +39,7 @@ export function SessionLine({ s, trailing, onPress, testID, hideState }: { s: Cl
   const Icon = KIND_ICON[s.kind] ?? CalendarClock;
   const cancelled = s.status === "cancelled";
   const where = s.place || (s.link || s.kind === "online_class" ? "Online" : "");
-  const meta = `${rangeLabel(s.start, s.end)}${where ? ` · ${where}` : ""}`;
+  const meta = `${inIndia(rangeLabel(s.start, s.end))}${where ? ` · ${where}` : ""}`;
   const right = trailing ?? (!hideState && s.mine ? <StateWord s={s.mine.state} late={s.mine.late} /> : null);
   const label = `${sessionTitle(s)}, ${meta}${cancelled ? ", cancelled" : ""}${s.mine ? `, ${stateWord(s.mine.state, s.mine.late)}` : ""}`;
   const body = (

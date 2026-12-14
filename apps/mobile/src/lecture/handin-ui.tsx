@@ -1,10 +1,12 @@
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder, useAudioRecorderState } from "expo-audio";
+import { requireOptionalNativeModule } from "expo";
 import { File } from "expo-file-system";
 import { Check, Circle, FileText, Mic, Pause, Play, Square, Upload, X } from "lucide-react-native";
 import * as React from "react";
 import { Linking, Pressable, View } from "react-native";
 
 import type { Assignment, Submission } from "@/api/contract";
+import { submissionView } from "@/api/adapt-core";
 import { reasonOf } from "@/api/errors";
 import { Button, Field, ProgressLine, Stone, T } from "@/ds";
 import { Press, StaggerList } from "@/motion";
@@ -17,7 +19,18 @@ import { PixelLoader, useSlow } from "@/moments/parts";
 /* ------------------------------------------------------------ footer slot */
 
 /** The hand-in button, when it lives in the screen's pinned footer instead of the page. */
-export type FooterAction = { label: string; onPress: () => void; busy?: boolean; disabled?: boolean; testID?: string };
+export type FooterAction = {
+  label: string;
+  onPress: () => void;
+  busy?: boolean;
+  disabled?: boolean;
+  testID?: string;
+  /** The done face (a drawn tick and `doneLabel`) for a moment after a send: `useDoneFlash`. */
+  done?: boolean;
+  doneLabel?: string;
+  /** Greyed while offline; a press checks the connection first. */
+  needsServer?: boolean;
+};
 
 /**
  * The lecture screen provides this: a hand-in part then puts its "Hand in"
@@ -39,17 +52,57 @@ export function useFooterAction(action: FooterAction | null): boolean {
   const busy = action?.busy;
   const disabled = action?.disabled;
   const testID = action?.testID;
+  const done = action?.done;
+  const doneLabel = action?.doneLabel;
+  const needsServer = action?.needsServer;
   React.useEffect(() => {
     if (!slot) return;
-    slot(label ? { label, busy, disabled, testID, onPress: () => press.current() } : null, owner);
-  }, [slot, owner, label, busy, disabled, testID]);
+    slot(label ? { label, busy, disabled, testID, done, doneLabel, needsServer, onPress: () => press.current() } : null, owner);
+  }, [slot, owner, label, busy, disabled, testID, done, doneLabel, needsServer]);
   React.useEffect(() => (slot ? () => slot(null, owner) : undefined), [slot, owner]);
   return !!slot;
 }
 
+/* -------------------------------------------------------------- clipboard */
+
+type ClipboardModule = { getStringAsync: (options?: object) => Promise<string>; hasStringAsync?: () => Promise<boolean> };
+let clip: ClipboardModule | null | undefined;
+/**
+ * The phone's clipboard, when this build has the clipboard module
+ * (expo-clipboard, in package.json from round 12; its native name is
+ * "ExpoClipboard"). Read as an optional module rather than imported, so an
+ * older build without it gets null instead of a crash at start: the paste
+ * button stays hidden and the field's own long-press Paste still works.
+ */
+export function clipboard(): ClipboardModule | null {
+  if (clip !== undefined) return clip;
+  try {
+    clip = requireOptionalNativeModule<ClipboardModule>("ExpoClipboard");
+  } catch {
+    clip = null;
+  }
+  return clip;
+}
+/** Tests only. */
+export function setClipboardForTest(m: ClipboardModule | null | undefined): void {
+  clip = m;
+}
+
+/** The text on the clipboard, or "" when there is none or it cannot be read. */
+export async function readClipboard(): Promise<string> {
+  const m = clipboard();
+  if (!m) return "";
+  try {
+    const s = await m.getStringAsync({});
+    return typeof s === "string" ? s : "";
+  } catch {
+    return "";
+  }
+}
+
 /* ------------------------------------------------------------------ files */
 
-export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submission) => void }) {
+export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submission | null) => void }) {
   const c = useTheme();
   const [files, setFiles] = React.useState<Picked[]>([]);
   const [note, setNote] = React.useState("");
@@ -83,7 +136,8 @@ export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submissio
       const r = await handInFiles(a.id, files, note, (done, total) => setProgress(Math.round((done / total) * 100)));
       haptic.success();
       setFiles([]);
-      onDone(r.submission);
+      // The reply is read like every answer (null when it is not a hand-in): the screen then reloads it.
+      onDone(submissionView(r.submission));
     } catch (e) {
       haptic.warn();
       setError(reasonOf(e));
@@ -147,7 +201,7 @@ export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submissio
 
 const MAX_SECONDS = 10 * 60;
 
-export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submission) => void }) {
+export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submission | null) => void }) {
   const c = useTheme();
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const rec = useAudioRecorderState(recorder, 250);
@@ -189,7 +243,8 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
     try {
       const r = await handInRecording(a.id, uri);
       haptic.success();
-      onDone(r.submission);
+      // The reply is read like every answer (null when it is not a hand-in): the screen then reloads it.
+      onDone(submissionView(r.submission));
     } catch (e) {
       haptic.warn();
       setError(reasonOf(e));

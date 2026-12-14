@@ -2,181 +2,22 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSuperAdmin } from "@/lib/auth/guards";
-import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { DEFAULT_ACCEPTED_FORMATS, SUBMISSION_TYPE_CSV } from "@/lib/media/registry";
-
-export type AssignmentEditorState = { error: string | null; savedAt?: string };
-
-/**
- * Create an assignment for a lesson. Admin only.
- */
-export async function createAssignment(
-  courseId: string,
-  lessonId: string,
-  _prev: AssignmentEditorState,
-  formData: FormData,
-): Promise<AssignmentEditorState> {
-  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
-
-  const title = String(formData.get("title") ?? "").trim();
-  const instructions = String(formData.get("instructions") ?? "").trim();
-  const dueAtRaw = String(formData.get("dueAt") ?? "").trim();
-  const allowLate = formData.get("allowLate") === "on";
-  const isPublished = formData.get("isPublished") === "on";
-  const maxFiles = Number(formData.get("maxFiles") ?? 3);
-  const maxFileMb = Number(formData.get("maxFileMb") ?? 25);
-  const acceptedFormats = formData.getAll("acceptedFormat").map((v) => String(v));
-
-  if (!title) return { error: "Title is required." };
-
-  const dueAt = dueAtRaw ? new Date(dueAtRaw).toISOString() : null;
-
-  const admin = createAdminClient();
-  const { data, error } = await admin
-    .from("assignments")
-    .insert({
-      lesson_id: lessonId,
-      title,
-      instructions: instructions || null,
-      prompt_text: instructions || null, // keep the legacy prompt in sync
-      due_at: dueAt,
-      allow_late: allowLate,
-      is_published: isPublished,
-      max_files: maxFiles || 3,
-      max_file_mb: maxFileMb || 25,
-      accepted_formats: acceptedFormats.length ? acceptedFormats : DEFAULT_ACCEPTED_FORMATS,
-      submission_type: SUBMISSION_TYPE_CSV,
-    })
-    .select("id")
-    .single();
-
-  if (error || !data) return { error: "Couldn't create the assignment. Check the title and try again." };
-
-  revalidatePath(`/admin/courses/${courseId}`);
-  revalidatePath(`/courses/${courseId}/lessons/${lessonId}`);
-  return { error: null };
-}
-
-/**
- * Save an assignment's editable fields (used by the in-place editor + autosave).
- * Admin only. Students' submissions are untouched, only metadata changes.
- */
-export async function saveAssignment(
-  courseId: string,
-  lessonId: string,
-  assignmentId: string,
-  _prev: AssignmentEditorState,
-  formData: FormData,
-): Promise<AssignmentEditorState> {
-  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
-
-  const title = String(formData.get("title") ?? "").trim();
-  const instructions = String(formData.get("instructions") ?? "").trim();
-  const dueAtRaw = String(formData.get("dueAt") ?? "").trim();
-  const allowLate = formData.get("allowLate") === "on";
-  const isPublished = formData.get("isPublished") === "on";
-  const maxFiles = Number(formData.get("maxFiles") ?? 3);
-  const maxFileMb = Number(formData.get("maxFileMb") ?? 25);
-  const acceptedFormats = formData.getAll("acceptedFormat").map((v) => String(v));
-
-  if (!title) return { error: "Title is required." };
-
-  const dueAt = dueAtRaw ? new Date(dueAtRaw).toISOString() : null;
-
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("assignments")
-    .update({
-      title,
-      instructions: instructions || null,
-      prompt_text: instructions || null,
-      due_at: dueAt,
-      allow_late: allowLate,
-      is_published: isPublished,
-      max_files: maxFiles || 3,
-      max_file_mb: maxFileMb || 25,
-      accepted_formats: acceptedFormats.length ? acceptedFormats : DEFAULT_ACCEPTED_FORMATS,
-    })
-    .eq("id", assignmentId);
-
-  if (error) return { error: "Couldn't save the assignment. Try again." };
-
-  revalidatePath(`/admin/courses/${courseId}`);
-  revalidatePath(`/courses/${courseId}/lessons/${lessonId}`);
-  return { error: null, savedAt: new Date().toISOString() };
-}
-
-/**
- * Autosave helper: saves the assignment without any explicit "save" click.
- * Admin only. Used by the editor's debounced autosave.
- */
-export async function autosaveAssignment(
-  courseId: string,
-  lessonId: string,
-  assignmentId: string,
-  fields: {
-    title?: string;
-    instructions?: string;
-    dueAt?: string | null;
-    allowLate?: boolean;
-    isPublished?: boolean;
-    maxFiles?: number;
-    maxFileMb?: number;
-    acceptedFormats?: string[];
-  },
-): Promise<{ error: string | null }> {
-  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
-
-  const supabase = await createClient();
-  const patch: Record<string, unknown> = {};
-
-  if (fields.title !== undefined) patch.title = fields.title;
-  if (fields.instructions !== undefined) {
-    patch.instructions = fields.instructions || null;
-    patch.prompt_text = fields.instructions || null;
-  }
-  if (fields.dueAt !== undefined) patch.due_at = fields.dueAt || null;
-  if (fields.allowLate !== undefined) patch.allow_late = fields.allowLate;
-  if (fields.isPublished !== undefined) patch.is_published = fields.isPublished;
-  if (fields.maxFiles !== undefined) patch.max_files = fields.maxFiles;
-  if (fields.maxFileMb !== undefined) patch.max_file_mb = fields.maxFileMb;
-  if (fields.acceptedFormats !== undefined) {
-    patch.accepted_formats = fields.acceptedFormats.length
-      ? fields.acceptedFormats
-      : DEFAULT_ACCEPTED_FORMATS;
-  }
-
-  if (Object.keys(patch).length === 0) return { error: null };
-
-  const { error } = await supabase.from("assignments").update(patch).eq("id", assignmentId);
-  if (error) return { error: "Could not autosave the assignment." };
-
-  revalidatePath(`/admin/courses/${courseId}`);
-  revalidatePath(`/courses/${courseId}/lessons/${lessonId}`);
-  return { error: null };
-}
-
-/** Publish / unpublish an assignment. */
-export async function setAssignmentPublished(
-  courseId: string,
-  lessonId: string,
-  assignmentId: string,
-  isPublished: boolean,
-): Promise<{ error: string | null }> {
-  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
-
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("assignments")
-    .update({ is_published: isPublished })
-    .eq("id", assignmentId);
-
-  if (error) return { error: "Could not update the assignment." };
-
-  revalidatePath(`/admin/courses/${courseId}`);
-  revalidatePath(`/courses/${courseId}/lessons/${lessonId}`);
-  return { error: null };
-}
+import { createAdminClient } from "@/lib/supabase/server";
+import { isMissingColumn, isMissingTable, readQuizKey, taskDb, taskSettingsFrom, TASK_SETTING_COLUMNS } from "@/lib/course/assignment";
+import { kindOf, submissionTypeFor } from "@/lib/course/task";
+import {
+  cleanTaskSetup,
+  lectureIsOpen,
+  loadTaskDefault,
+  readPendingDue,
+  resolveDue,
+  setupFromDefault,
+  writePendingDue,
+  KIND_LOCKED,
+  QUIZ_DB_STEP,
+  type TaskSetup,
+} from "@/lib/course/task-default";
+import { notifyTaskLive } from "@/lib/notify/tasks";
 
 /** Delete an assignment. */
 export async function deleteAssignment(
@@ -204,5 +45,260 @@ export async function deleteAssignment(
     return { error: null };
   } catch {
     return { error: "Could not delete the assignment." };
+  }
+}
+
+// ------------------------------------------------- "Task for students" ---
+
+export type LessonTaskResult = {
+  error: string | null;
+  /** The extra settings could not be saved yet (the SQL step is not pasted). Admin-only line. */
+  needsDbStep?: boolean;
+  /** One plain line for the admin, when something saved only in part. */
+  notice?: string | null;
+  wentLive?: boolean;
+};
+
+type ExistingTask = { id: string; submission_type: string | null; is_published: boolean; due_at: string | null };
+
+async function handInCount(db: Awaited<ReturnType<typeof taskDb>>, assignmentId: string): Promise<number> {
+  const { count, error } = await db.from("submissions").select("id", { count: "exact", head: true }).eq("assignment_id", assignmentId);
+  if (error) return 0;
+  return count ?? 0;
+}
+
+/**
+ * Save the "Task for students" block for one lecture. Used by the upload
+ * form (after the lesson row exists) and the edit form. Super Admin only.
+ *
+ * Off: the task is hidden, every hand-in kept. On: the basic task (title,
+ * instructions, kind, due time, late, live) always saves; the extra settings
+ * and the quiz key need the SQL step and say so instead of failing. The kind
+ * is locked once anyone has sent work. Going live sends the new-task notice.
+ */
+export async function saveLessonTask(courseId: string, lessonId: string, title: string, setup: TaskSetup): Promise<LessonTaskResult> {
+  const now = Date.now();
+  try {
+    const me = await requireSuperAdmin();
+    if (!me) return { error: "Not authorized." };
+    const parsed = cleanTaskSetup(setup);
+    if (!parsed.ok) return { error: parsed.error };
+    const t = parsed.task;
+    const db = await taskDb();
+
+    const { data: existingRow, error: findError } = await db
+      .from("assignments")
+      .select("id, submission_type, is_published, due_at")
+      .eq("lesson_id", lessonId)
+      .maybeSingle();
+    if (findError) return { error: "Could not read the task. Try again." };
+    const existing = existingRow as ExistingTask | null;
+
+    // The lock on "Mark as watched" follows the task: no task, no lock.
+    const { error: lockError } = await db.from("lessons").update({ requires_assignment: t.on && t.lockWatched }).eq("id", lessonId);
+    if (lockError) return { error: "Could not save the task. Try again." };
+
+    if (!t.on) {
+      if (existing?.is_published) {
+        const { error } = await db.from("assignments").update({ is_published: false }).eq("id", existing.id);
+        if (error) return { error: "Could not hide the task. Try again." };
+      }
+      revalidate(courseId, lessonId);
+      return { error: null };
+    }
+
+    if (existing && kindOf(existing.submission_type).kind !== t.kind && (await handInCount(db, existing.id)) > 0) {
+      return { error: KIND_LOCKED };
+    }
+
+    const goingLive = !existing || !existing.is_published;
+    const { data: lessonRow } = await db.from("lessons").select("title, status").eq("id", lessonId).maybeSingle();
+    const lesson = lessonRow as { title?: string; status?: string | null } | null;
+    // No title given (the lecture page editor): keep the task's own, else use the lecture's.
+    let taskTitle = title.trim();
+    if (!taskTitle && !existing) taskTitle = String(lesson?.title ?? "").trim();
+
+    // The due clock starts when students can watch the lecture (owner decision).
+    const lectureOpen = lectureIsOpen(lesson?.status);
+    const hadPending = existing ? (await readPendingDue(db, existing.id)) !== null : false;
+    const due = resolveDue({ moved: t.dueMoved, dueAt: t.dueAt, hours: t.dueHours, lectureOpen, goingLive, existingDue: existing?.due_at ?? null, hadPending, now });
+
+    // A quiz goes live only once its questions are saved: it is written
+    // hidden first (unless it is already a live quiz) and shown after.
+    const keepsLiveQuiz = Boolean(existing?.is_published && kindOf(existing.submission_type).kind === "quiz");
+    const liveNow = t.kind !== "quiz" || keepsLiveQuiz;
+    const basic = {
+      ...(taskTitle || !existing ? { title: taskTitle || "Task" } : {}),
+      instructions: t.instructions,
+      prompt_text: t.instructions,
+      submission_type: submissionTypeFor(t.kind, t.parts),
+      due_at: due.dueAt,
+      allow_late: t.allowLate,
+      is_published: liveNow,
+    };
+    let id = existing?.id ?? null;
+    if (existing) {
+      const { error } = await db.from("assignments").update(basic).eq("id", existing.id);
+      if (error) return { error: "Could not save the task. Try again." };
+    } else {
+      const { data, error } = await db.from("assignments").insert({ lesson_id: lessonId, ...basic }).select("id").single();
+      if (error || !data) return { error: "Could not save the task. Try again." };
+      id = (data as { id: string }).id;
+    }
+    if (!id) return { error: "Could not save the task. Try again." };
+
+    // Hours waiting for the unlock (or cleared once a due time is set).
+    if (due.pendingHours !== null || hadPending) {
+      const ok = await writePendingDue(db, id, due.pendingHours);
+      if (!ok && due.pendingHours === null) {
+        // Old waiting hours left behind would set a due time at the unlock.
+        return { error: "The task was saved, but its old due time is still waiting for the unlock. Save again." };
+      }
+      if (!ok) {
+        // Nowhere to keep the hours: count from now instead, as before.
+        const fallback = resolveDue({ moved: false, dueAt: null, hours: t.dueHours, lectureOpen: true, goingLive: true, existingDue: null, hadPending: false, now }).dueAt;
+        const { error: dueError } = await db.from("assignments").update({ due_at: fallback }).eq("id", id);
+        if (dueError) return { error: "The task was saved, but its due time was not. Save again." };
+      }
+    }
+    // A waiting clock that this save started (the lecture is open now).
+    const clockStarted = hadPending && lectureOpen && due.pendingHours === null;
+
+    let needsDbStep = false;
+    let notice: string | null = null;
+    const { error: settingsError } = await db
+      .from("assignments")
+      .update({
+        is_required: t.required,
+        objectives: t.objectives,
+        prompts: t.prompts,
+        guidelines: t.guidelines,
+        min_words: t.minWords,
+        max_words: t.maxWords,
+        rubric: t.rubric,
+        max_marks: t.maxMarks,
+        resubmit: t.resubmit,
+      })
+      .eq("id", id);
+    if (settingsError) {
+      if (isMissingColumn(settingsError)) needsDbStep = true;
+      else return { error: "The task was saved, but its extra settings were not. Try again." };
+    }
+
+    let live = liveNow;
+    if (t.kind === "quiz" && t.quiz) {
+      const { error: quizError } = await db
+        .from("assignment_quizzes")
+        .upsert({ assignment_id: id, questions: t.quiz, updated_at: new Date(now).toISOString(), updated_by: me.id }, { onConflict: "assignment_id" });
+      if (quizError) {
+        if (!isMissingTable(quizError)) return { error: `The task was saved${live ? "" : " hidden"}, but its questions were not. Try again.` };
+        // No questions to show: it stays hidden until the SQL step is pasted.
+        needsDbStep = true;
+        notice = QUIZ_DB_STEP;
+      } else if (!live) {
+        const { error: showError } = await db.from("assignments").update({ is_published: true }).eq("id", id);
+        if (showError) return { error: "The quiz and its questions were saved, but it is still hidden from students. Try again." };
+        live = true;
+      }
+    }
+
+    const wentLive = live && goingLive;
+    // Also when the due time was only now set (the unlock could not set it):
+    // the notice waited for it. Sent once per task, so a repeat is harmless.
+    if (live && !wentLive && clockStarted) await notifyTaskLive(id).catch(() => undefined);
+    if (wentLive) await notifyTaskLive(id).catch(() => undefined);
+    revalidate(courseId, lessonId);
+    return { error: null, needsDbStep, notice, wentLive };
+  } catch {
+    return { error: "Could not save the task. Try again." };
+  }
+}
+
+function revalidate(courseId: string, lessonId: string) {
+  revalidatePath(`/admin/courses/${courseId}`);
+  revalidatePath(`/courses/${courseId}`);
+  revalidatePath(`/courses/${courseId}/lessons/${lessonId}`);
+}
+
+export type LessonTaskLoaded = {
+  error: string | null;
+  setup?: TaskSetup;
+  /** A task row exists (on or hidden). */
+  exists?: boolean;
+  /** Students can see it now. */
+  live?: boolean;
+  /** Someone has sent work: the kind is locked. */
+  hasHandIns?: boolean;
+  /** The extra settings columns are not there yet. */
+  needsDbStep?: boolean;
+  /** Students can open the lecture now (the due clock runs from then). */
+  lectureOpen?: boolean;
+};
+
+/**
+ * The block's starting values for the edit form, read when the form opens.
+ * Super Admin only: it carries the quiz key, so it is never part of the
+ * page's props. A lecture with no task starts as No task, with the default
+ * ready for when the admin picks a kind.
+ */
+export async function loadLessonTask(lessonId: string): Promise<LessonTaskLoaded> {
+  try {
+    if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+    const db = await taskDb();
+    const [{ data: lesson }, { data: row, error }, def] = await Promise.all([
+      db.from("lessons").select("requires_assignment, status").eq("id", lessonId).maybeSingle(),
+      db.from("assignments").select("id, submission_type, is_published, due_at, allow_late, instructions, prompt_text").eq("lesson_id", lessonId).maybeSingle(),
+      loadTaskDefault(createAdminClient() as unknown as Parameters<typeof loadTaskDefault>[0]),
+    ]);
+    if (error) return { error: "Could not open the task. Try again." };
+    const lessonInfo = lesson as { requires_assignment?: boolean; status?: string | null } | null;
+    const lockWatched = Boolean(lessonInfo?.requires_assignment);
+    const lectureOpen = lectureIsOpen(lessonInfo?.status);
+    const fresh = setupFromDefault(def);
+    if (!row) return { error: null, setup: { ...fresh, on: false }, exists: false, live: false, hasHandIns: false, needsDbStep: false, lectureOpen };
+
+    const a = row as ExistingTask & { allow_late: boolean | null; instructions: string | null; prompt_text: string | null };
+    const { kind, parts } = kindOf(a.submission_type);
+    const settingsRes = await db.from("assignments").select(TASK_SETTING_COLUMNS).eq("id", a.id).maybeSingle();
+    const needsDbStep = Boolean(settingsRes.error && isMissingColumn(settingsRes.error));
+    const st = taskSettingsFrom(settingsRes.error ? null : (settingsRes.data as Record<string, unknown> | null));
+    const [quiz, count, pending] = await Promise.all([kind === "quiz" ? readQuizKey(db, a.id) : Promise.resolve(null), handInCount(db, a.id), readPendingDue(db, a.id)]);
+    const live = Boolean(a.is_published);
+    // Waiting for the unlock: show the hours. A live task with a date (or with
+    // no due time at all) shows the exact date box.
+    const waiting = pending !== null && !a.due_at;
+    const exactDue = live && !waiting;
+    return {
+      error: null,
+      exists: true,
+      live,
+      hasHandIns: count > 0,
+      needsDbStep,
+      lectureOpen,
+      setup: {
+        ...fresh,
+        on: live,
+        kind,
+        parts: kind === "custom" ? parts : fresh.parts,
+        instructions: a.instructions ?? a.prompt_text ?? fresh.instructions,
+        dueHours: waiting ? pending : fresh.dueHours,
+        dueMoved: exactDue,
+        dueAt: exactDue ? a.due_at : null,
+        allowLate: a.allow_late !== false,
+        required: st.required,
+        lockWatched,
+        objectives: st.objectives ?? "",
+        prompts: st.prompts,
+        guidelines: st.guidelines ?? "",
+        minWords: st.minWords,
+        maxWords: st.maxWords,
+        rubric: st.rubric ?? "",
+        maxMarks: st.maxMarks,
+        resubmit: st.resubmit,
+        quiz: (quiz ?? []).map((q) => ({ id: q.id, q: q.q, options: [...q.options], answer: q.answer, why: q.why ?? "" })),
+      },
+    };
+  } catch {
+    return { error: "Could not open the task. Try again." };
   }
 }

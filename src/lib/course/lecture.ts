@@ -5,7 +5,7 @@ import { canAccessLesson } from "@/lib/enrollment";
 import { loadStudentAccess } from "@/lib/cohorts/access";
 import { canWatch, filterLessons } from "@/lib/cohorts/rules";
 import { lectureNeighbours } from "@/lib/course/lecture-order";
-import { submissionView, type SubmissionView } from "@/lib/course/assignment";
+import { taskDb, taskForLessonAfterGate, type AssignmentView } from "@/lib/course/assignment";
 
 /**
  * One lecture for a student screen outside the website (the mobile app's
@@ -14,6 +14,10 @@ import { submissionView, type SubmissionView } from "@/lib/course/assignment";
  *  - a `hidden` lecture does not exist for a student, a `live` one is locked;
  *  - the lecture list, Previous and Next only hold lectures this person can watch;
  *  - only published assignments are shown to a student.
+ *
+ * The task and the materials are read with the server key AFTER the gate:
+ * their table rules still ask for a course enrolment row, which students in
+ * a cohort often do not have.
  */
 export type LectureMaterial = {
   id: string;
@@ -40,19 +44,8 @@ export type LectureView = {
   watchedSeconds: number;
   completed: boolean;
   requiresAssignment: boolean;
-  assignment: {
-    id: string;
-    title: string;
-    instructions: string | null;
-    submissionType: string;
-    dueAt: string | null;
-    allowLate: boolean;
-    maxFiles: number;
-    maxFileMb: number;
-    maxScore: number | null;
-    published: boolean;
-    submission: SubmissionView | null;
-  } | null;
+  /** The lecture's task (a student sees only a published one). `maxScore` mirrors `maxMarks` for older readers. */
+  assignment: (AssignmentView & { maxScore: number | null }) | null;
   materials: LectureMaterial[];
   prev: { id: string; title: string } | null;
   next: { id: string; title: string } | null;
@@ -70,20 +63,10 @@ export async function loadLecture(profile: Profile, lessonId: string): Promise<L
   const isAdmin = profile.role === "admin";
 
   const supabase = await createClient();
-  const [{ data: lesson }, { data: course }, { data: courseLessonsAll }, { data: assignment }, { data: materialsAll }, { data: progress }] = await Promise.all([
+  const [{ data: lesson }, { data: course }, { data: courseLessonsAll }, { data: progress }] = await Promise.all([
     supabase.from("lessons").select("id, title, description, requires_assignment, course_id, video_storage_path, status, week").eq("id", lessonId).single(),
     supabase.from("courses").select("id, title").eq("id", courseId).single(),
     supabase.from("lessons").select("id, title, order_index, video_storage_path, week").eq("course_id", courseId).order("order_index", { ascending: true }),
-    supabase
-      .from("assignments")
-      .select("id, prompt_text, submission_type, title, instructions, due_at, allow_late, is_published, max_files, max_file_mb")
-      .eq("lesson_id", lessonId)
-      .maybeSingle(),
-    supabase
-      .from("materials")
-      .select("id, title, kind, format, size_bytes, url, storage_path, sort_order, lesson_id, week")
-      .or(`lesson_id.eq.${lessonId},course_id.eq.${courseId}`)
-      .order("sort_order", { ascending: true }),
     supabase.from("progress").select("watched_seconds, is_completed").eq("user_id", profile.id).eq("lesson_id", lessonId).maybeSingle(),
   ]);
 
@@ -95,9 +78,24 @@ export async function loadLecture(profile: Profile, lessonId: string): Promise<L
     if (lesson.status === "live") return { ok: false, reason: "locked" };
   }
 
+  // Past the gate: the task and the materials (server key, see above).
+  const db = await taskDb();
+  const [shown, { data: materialsAll }] = await Promise.all([
+    taskForLessonAfterGate(lessonId, courseId, profile.id, isAdmin),
+    db
+      .from("materials")
+      .select("id, title, kind, format, size_bytes, url, storage_path, sort_order, lesson_id, week, course_id")
+      .or(`lesson_id.eq.${lessonId},course_id.eq.${courseId}`)
+      .order("sort_order", { ascending: true }),
+  ]);
+
   const courseLessons = filterLessons(access, courseLessonsAll ?? [], true, isAdmin);
   const visibleLessonIds = new Set(courseLessons.map((l) => l.id));
-  const materials = (materialsAll ?? []).filter((m) => !m.lesson_id || m.lesson_id === lessonId || visibleLessonIds.has(m.lesson_id));
+  // Only this course's materials, and only those of lectures this person can see.
+  const materials = ((materialsAll ?? []) as (LectureMaterial & { course_id?: string | null })[])
+    .filter((m) => m.course_id === courseId || m.lesson_id === lessonId)
+    .filter((m) => !m.lesson_id || m.lesson_id === lessonId || visibleLessonIds.has(m.lesson_id))
+    .map((m): LectureMaterial => ({ id: m.id, title: m.title, kind: m.kind, format: m.format, size_bytes: m.size_bytes, url: m.url, storage_path: m.storage_path, lesson_id: m.lesson_id, week: m.week }));
   const { playable, index, prev, next } = lectureNeighbours(courseLessons, lessonId);
 
   let durationSeconds: number | null = null;
@@ -107,19 +105,6 @@ export async function loadLecture(profile: Profile, lessonId: string): Promise<L
     durationSeconds = Number.isFinite(d) && d > 0 ? Math.round(d) : null;
   } catch {
     durationSeconds = null;
-  }
-
-  // A student sees only a published assignment.
-  const shownAssignment = assignment && (assignment.is_published || isAdmin) ? assignment : null;
-  let submission: SubmissionView | null = null;
-  if (shownAssignment) {
-    const { data: sub } = await supabase
-      .from("submissions")
-      .select("id, status, text_content, audio_storage_path, note, submitted_at, is_late, score, feedback, submission_files(id, original_name, format, size_bytes, status)")
-      .eq("assignment_id", shownAssignment.id)
-      .eq("user_id", profile.id)
-      .maybeSingle();
-    submission = sub ? submissionView(sub) : null;
   }
 
   return {
@@ -137,22 +122,8 @@ export async function loadLecture(profile: Profile, lessonId: string): Promise<L
       watchedSeconds: Number(progress?.watched_seconds) || 0,
       completed: Boolean(progress?.is_completed),
       requiresAssignment: Boolean(lesson.requires_assignment),
-      assignment: shownAssignment
-        ? {
-            id: shownAssignment.id,
-            title: shownAssignment.title ?? "Assignment",
-            instructions: shownAssignment.instructions ?? shownAssignment.prompt_text ?? null,
-            submissionType: shownAssignment.submission_type ?? "file",
-            dueAt: shownAssignment.due_at ?? null,
-            allowLate: Boolean(shownAssignment.allow_late),
-            maxFiles: shownAssignment.max_files ?? 3,
-            maxFileMb: shownAssignment.max_file_mb ?? 25,
-            maxScore: null,
-            published: Boolean(shownAssignment.is_published),
-            submission,
-          }
-        : null,
-      materials: materials as LectureMaterial[],
+      assignment: shown ? { ...shown, maxScore: shown.maxMarks } : null,
+      materials,
       prev: prev ? { id: prev.id, title: prev.title } : null,
       next: next ? { id: next.id, title: next.title } : null,
     },

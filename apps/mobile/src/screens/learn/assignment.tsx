@@ -2,10 +2,9 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
 import { CirclePlay } from "lucide-react-native";
 import * as React from "react";
-import { View } from "react-native";
 
 import { useLecture } from "@/api/queries";
-import { Button, Label, QuietEmpty, Screen, Skeleton } from "@/ds";
+import { Button, Label, QuietEmpty, Screen, Skeleton, SkeletonCard, SkeletonChips, SkeletonGroup, SkeletonTitle } from "@/ds";
 import { AssignmentPart } from "@/lecture/assignment";
 import { dueWord } from "./assignments";
 import { HandInSlot, type FooterAction } from "@/lecture/handin-ui";
@@ -41,19 +40,21 @@ export function AssignmentScreen() {
       gap={space[5]}
       onRefresh={() => void q.refetch()}
       refreshing={q.isRefetching}
-      footer={handIn ? <Button label={handIn.label} busy={handIn.busy} disabled={handIn.disabled} needsServer onPress={handIn.onPress} testID={handIn.testID} /> : undefined}
+      footer={handIn ? <Button label={handIn.label} busy={handIn.busy} disabled={handIn.disabled} done={handIn.done} doneLabel={handIn.doneLabel} needsServer onPress={handIn.onPress} testID={handIn.testID} /> : undefined}
     >
       <Stack.Screen options={{ title: "" }} />
       <Fetched
         q={q}
         what="this assignment"
         skeleton={
-          <View style={{ gap: space[3] }}>
-            <Skeleton h={88} r={26} />
+          <SkeletonGroup label="Getting your task ready">
+            <SkeletonChips n={1} />
+            <SkeletonCard h={88} />
+            <SkeletonTitle w="40%" />
             <Skeleton w="92%" h={16} />
             <Skeleton w="80%" h={16} />
-            <Skeleton h={120} r={18} />
-          </View>
+            <SkeletonCard h={120} />
+          </SkeletonGroup>
         }
       >
         {(d) =>

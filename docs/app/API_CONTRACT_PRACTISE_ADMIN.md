@@ -147,7 +147,7 @@ Auth: **admin** means `admin` or `view_admin` (read); **super admin** means `adm
 |---|---|---|---|---|---|
 | built | `GET /admin/home` | admin | none | `AdminHomeData` | `adminHome` (`src/lib/app-api/admin.ts`): `loadAdminOverview` (moved out of the admin Home page), `loadLive`, `loadHiddenIds` |
 | built | `GET /admin/students` | admin | `?search=` (or `q=`) `&cohort&flag&limit&cursor` (default 50, max 200) | `AdminStudentList` | `loadRoster` rows, `filterStudents` |
-| built | `GET /admin/students/:id` | admin | none | `AdminStudent` | the roster row, `loadStudentDetail`, `studentDeviceState` (the app phone and changes used) |
+| built | `GET /admin/students/:id` | admin | none | `AdminStudent` | the roster row, `loadStudentDetail`, `studentDeviceState` (the app phone and changes used), optional `tasks` from `loadStudentTasks` |
 | built | `POST /admin/students/:id/lock` | super admin, 60 a minute | `LockBody` | `LockResult` | `setAccountStatus(id, "blocked", reason)` |
 | built | `POST /admin/students/:id/unlock` | super admin, 60 a minute | none | `LockResult` | `setAccountStatus(id, "active")` |
 | built | `POST /admin/students/:id/login-link` | super admin, 20 a minute | none | `LoginLinkResult` | `sendLoginLink` (`admin/cohorts/actions.ts`), the website's "Email login link" |
@@ -162,8 +162,17 @@ Auth: **admin** means `admin` or `view_admin` (read); **super admin** means `adm
 | built | `POST /admin/doubts/:id/reply` | super admin (the reply action's own limit) | `AdminReplyBody` | `AdminReplyResult` | `replyFromInbox`: `replyToDoubt`, then the student's notice |
 | built | `POST /admin/doubts/:id/draft` | super admin, 30 a minute | none | `AdminDraftResult` | `draftDoubtAnswer` (AI draft for the reply box; never posted) |
 | built | `POST /admin/doubts/:id/hide` | super admin | `HideBody` | `{ hidden }` | `adminHideDoubt` |
-| built | `GET /admin/submissions` | admin | `?status=pending|graded&course&assignment&limit&cursor` | `AdminSubmissions` | `loadSubmissionReview` (`src/lib/admin/submissions-review.ts`, moved out of the Submissions page) |
-| built | `POST /admin/submissions/:id/approve` | super admin, 120 a minute | none | `ReviewResult` | `approveSubmission` |
+| built | `GET /admin/submissions` | admin | `?status=pending|redo|accepted|rejected|graded&course&assignment&q&limit&cursor` | `AdminSubmissions` | `loadSubmissionReview` (`src/lib/admin/submissions-review.ts`, moved out of the Submissions page). Every hand-in, no longer capped at 200. Items add optional `state`, `linkUrl`, `linkHandle`, `redoCount`, `reviewedAt`, `lessonId` |
+| built | `GET /admin/submissions/lessons/:lessonId` | admin | `?tab=check|redo|accepted|rejected|notsent|all&q&cohort&page&pageSize` (default 50, max 200) | `AdminLectureReview` | `loadLectureReview`: one lecture's task, roster based (`loadTaskRosterAll`), flags, statistics strip, tab counts, the three one-tap redo notes |
+| built | `GET /admin/submissions/courses/:courseId` | admin | none | `AdminCourseTasks` | `loadCourseTaskStats`: the strip per lecture and for the course |
+| built | `GET /admin/submissions/roster` | admin | `?lesson&page&pageSize` | `AdminTaskRoster` | `loadTaskRoster` (`src/lib/admin/task-roster.ts`) |
+| built | `POST /admin/submissions/:id/accept` | super admin, 120 a minute | `AcceptBody` | `TaskReviewResult` | `acceptSubmission` (marks 0 to max when the task has marks; feedback optional; notice to the student) |
+| built | `POST /admin/submissions/:id/redo` | super admin, 120 a minute | `TaskNoteBody` | `TaskReviewResult` | `askRedo` (note required; redo_count + 1; notice with the note) |
+| built | `POST /admin/submissions/:id/reject` | super admin, 120 a minute | `TaskNoteBody` | `TaskReviewResult` | `rejectSubmission` (Not accepted, final, note required) |
+| built | `POST /admin/submissions/:id/reopen` | super admin, 120 a minute | `TaskNoteBody` | `TaskReviewResult` | `reopenSubmission` (an accepted one moves to Do it again) |
+| built | `POST /admin/submissions/accept-many` | super admin, 120 a minute | `AcceptManyBody` (1 to 200 ids) | `AcceptManyResult` | `acceptMany` (those that changed meanwhile are counted, not accepted) |
+| built | `POST /admin/submissions/remind` | super admin, 10 a minute | `RemindBody` | `RemindResult` | `remindNotSentAction` then `remindNotSent` (once a day per lecture; `already` when sent today) |
+| built | `POST /admin/submissions/:id/approve` | super admin, 120 a minute | none | `ReviewResult` | `approveSubmission` (now the same as Accept with no marks) |
 | built | `POST /admin/submissions/:id/grade` | super admin, 120 a minute | `GradeBody` | `ReviewResult` | `returnFeedback` |
 | built | `GET /admin/submissions/:id/files/:fileId` | admin, 120 a minute | none | `AdminFileLink` | `getSubmissionFileUrl` with the path looked up on the server |
 | built | `GET /admin/submissions/:id/audio` | admin, 120 a minute | none | `AdminFileLink` | `getSubmissionAudioUrl` with the path looked up on the server |
@@ -249,3 +258,15 @@ Changes from the app's mock: Home's `needsLook` in the mock is `attention` here;
 None of the app's own. Mark paid needs the website's `supabase/migrations_pending/2026_11_15_people_payment.sql` (from the People work); until it is pasted `paymentReady` is false and Mark paid answers 503 with `missingStep`.
 
 Otherwise none. Every route in this part reads and writes the tables the website already uses, through the website's own functions. Routes that depend on a website step not run yet answer as the website does (for example the doubts board's `ready: false`, the studio's `ready: false`, notifications' 503 `unavailable`).
+
+Lecture task review notes (round 12):
+
+- Statuses: `sent` (database `pending_review`, To check), `redo` (Do it again), `accepted` (`approved`), `rejected` (Not accepted, final, with a note), `returned` (the old grade), and `not_done` for a roster student with nothing sent (tab Not sent).
+- Each decision writes only when the hand-in is still in the state the reviewer saw (Accept, redo and reject: To check; reopen: Accepted). Otherwise 409 `conflict` with "This changed since you opened it. Reload the page."; the app shows the words and reloads.
+- Before `2026_12_13_lecture_tasks.sql` is pasted: Accept works; redo, reject and reopen answer 503 `unavailable` with `details.missingStep: true` and "Run the database step 2026_12_13_lecture_tasks.sql first."; `AdminLectureReview.ready` is false.
+- Missing note or marks outside 0 to max: 400 `bad_request` with the sentence to show.
+- Links open in the phone's browser (the reviewer's own LinkedIn sign-in). The server never opens them; a link is "Sent", never "verified".
+- Flags (`AdminTaskFlag.kind`): `same_link_other_lecture`, `same_post_other_student`, `handle_differs`, `name_not_in_link`, `off_roster` (sent, but can no longer watch the lecture). `text` is the line to show.
+- Files of a row are fetched by id with `GET /admin/submissions/:id/files/:fileId`, the recording with `/audio`. No storage path is sent.
+- View-only admins read everything with `canWrite: false`; every write route refuses them (403) on the server.
+- Website: `/admin/submissions?lesson=<id>` (same tabs and strip), CSV at `/api/admin/submissions/csv?lesson=<id>` or `?course=<id>`.

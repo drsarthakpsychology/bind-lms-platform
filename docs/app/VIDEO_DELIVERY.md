@@ -39,7 +39,7 @@ What is different for the app, and why:
 | Token | `stream-token.ts`, 5 minutes, swapped by hls.js during playback | `app-stream-token.ts`, one and a half times the lecture plus 10 minutes (30 minutes to 6 hours). A native player keeps the addresses of the playlist it loaded and cannot swap tokens inside them |
 | Signing key | HMAC of `SESSION_SECRET` with context `plms-stream-v1` | Same secret, context `plms-stream-app-v1`: neither kind passes the other's check |
 | Who is watching | The browser session cookie (or the cookie bound fast path) | The token's student and phone, re-checked at most once a minute: not paused, not ended, phone still the signed-in one (`checkAppStreamViewer`) |
-| Bound to | Student, lecture, course | Student, lecture, course, and a hash of the phone id. With `bindHeader` (the default) every request must carry the same `X-App-Device-Id` |
+| Bound to | Student, lecture, course | Student, lecture, course, and a hash of the phone id. Every request must carry the same `X-App-Device-Id` (always; the server ignores `bindHeader` since 13 Dec 2026) |
 | Lecture rows read with | The student's own database client (row level security) | The service role, so the lecture's `hidden` / not-yet-live status is checked in code instead |
 | Verdict cache entry | `uid:lessonId` | `app:uid:lessonId` (the app never moves the website's cookie fast path) |
 

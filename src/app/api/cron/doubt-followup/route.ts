@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { runDoubtFollowups } from "./followup";
-import { cronResponse } from "../respond";
+import { cronResponse, cronAuthorized } from "../respond";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -11,8 +11,7 @@ export const maxDuration = 60;
  * Vercel Cron calls this with `Authorization: Bearer $CRON_SECRET`.
  */
 export async function GET(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(req.headers.get("authorization"))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   // A crash inside the sweep answers 500 (a failed run) and goes to Sentry.

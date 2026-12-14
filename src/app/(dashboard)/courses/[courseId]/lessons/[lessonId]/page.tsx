@@ -7,8 +7,11 @@ import { CheckCircle2, ChevronDown, ChevronLeft, FileText, Paperclip, Play } fro
 import { getSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { loadMyCohorts, loadStudentAccess } from "@/lib/cohorts/access";
-import { canWatch, filterLessons, myCohortsFor } from "@/lib/cohorts/rules";
+import { myCohortsFor } from "@/lib/cohorts/rules";
 import { lectureNeighbours } from "@/lib/course/lecture-order";
+import { taskDb, taskForLessonAfterGate } from "@/lib/course/assignment";
+import { mayOpenCourseContent } from "@/lib/course/content-access";
+import { lecturePageView, oldLectureRule } from "@/lib/course/lecture-access";
 import { DEFAULT_ACCEPTED_FORMATS } from "@/lib/media/registry";
 import { VIEW_MODE_COOKIE } from "@/app/(dashboard)/view-mode-constants";
 // Lazy wrapper: the player pulls in hls.js (~500KB min / ~150KB gzip). The
@@ -18,14 +21,14 @@ import { VIEW_MODE_COOKIE } from "@/app/(dashboard)/view-mode-constants";
 import { LazyVideoPlayer } from "./lazy-video-player";
 import { CompleteButton } from "./complete-button";
 import { LazyAssignmentEditor as AssignmentEditor } from "@/components/course/admin-tools-lazy";
-import { SubmissionForm } from "./submission-form";
+import { TaskBlock } from "./task-block";
+import { toStudentTask } from "@/lib/course/student-task";
 import { LessonTabs } from "./lesson-tabs";
 import { LessonPicker } from "./lesson-picker";
 import { LessonNav } from "./lesson-nav";
 import { MaterialsList } from "./materials-list";
 import { LazyMaterialUploader as MaterialUploader } from "@/components/course/admin-tools-lazy";
 
-import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/design-system/empty-state";
 import { QuizCheck } from "@/components/practice/quiz-check";
 import { QUIZ_BANK } from "@/lib/quiz/quiz-bank";
@@ -71,7 +74,7 @@ export default async function LessonPage({
 
   // Everything this page reads up front, at the same time (access, cohorts and
   // flags used to wait for the lesson reads to finish first).
-  const [{ data: lesson }, { data: course }, { data: courseLessonsAll }, { data: assignment }, { data: materialsAll }, { data: progress }, access, myCohortsAll, flags] =
+  const [{ data: lesson }, { data: course }, { data: courseLessonsAll }, { data: progress }, access, myCohortsAll, flags] =
     await Promise.all([
       supabase
         .from("lessons")
@@ -84,18 +87,6 @@ export default async function LessonPage({
         .select("id, title, order_index, video_storage_path, week")
         .eq("course_id", courseId)
         .order("order_index", { ascending: true }),
-      supabase
-        .from("assignments")
-        .select(
-          "id, prompt_text, submission_type, title, instructions, due_at, allow_late, is_published, max_files, max_file_mb, accepted_formats, submissions(id)",
-        )
-        .eq("lesson_id", lessonId)
-        .maybeSingle(),
-      supabase
-        .from("materials")
-        .select("id, title, kind, format, size_bytes, url, storage_path, sort_order, lesson_id")
-        .or(`lesson_id.eq.${lessonId},course_id.eq.${courseId}`)
-        .order("sort_order", { ascending: true }),
       supabase
         .from("progress")
         .select("lesson_id, is_completed")
@@ -116,13 +107,27 @@ export default async function LessonPage({
   // get content for a `hidden` (doesn't exist for them) or `live` (locked,
   // "yet to be live") lesson. Admins can still preview either from the
   // builder, whose Watch link resolves here.
+  // The old rule (enrolment or a lectures-only account) for people in no
+  // cohort, worked out, never assumed: a student with only a single-lecture
+  // grant must get that lecture only (src/lib/course/lecture-access.ts).
+  const oldRule = await oldLectureRule(profile, courseId);
+  const view = lecturePageView({
+    access,
+    oldRule,
+    isAdmin: profile.role === "admin",
+    courseId,
+    lessonId,
+    lessons: courseLessonsAll ?? [],
+    handouts: [] as { lesson_id: string | null; course_id: string | null }[],
+  });
+
   if (profile.role !== "admin") {
     if (lesson.status === "hidden") {
       notFound();
     }
-    // Cohorts: a lecture not shared with this person's cohort (or given to
-    // them) does not exist for them.
-    if (!canWatch(access, lessonId, true)) {
+    // Cohorts and grants: a lecture this person may not open does not exist
+    // for them.
+    if (!view.allowed) {
       notFound();
     }
     if (lesson.status === "live") {
@@ -130,11 +135,41 @@ export default async function LessonPage({
     }
   }
 
-  // The picker and Next/Previous only list lectures this person can watch.
-  const courseLessons = filterLessons(access, courseLessonsAll ?? [], true, profile.role === "admin");
-  // Materials on a lecture this person can't watch don't show here either.
-  const visibleLessonIds = new Set(courseLessons.map((l) => l.id));
-  const materials = (materialsAll ?? []).filter((m) => !m.lesson_id || m.lesson_id === lessonId || visibleLessonIds.has(m.lesson_id));
+  // Past the gate: the task and the handouts are read with the server key
+  // (their table rules still ask for an enrolment row that students in a
+  // cohort often lack). A student sees the task only when it is published and
+  // the shared lecture rule lets them open this lecture.
+  const isAdmin = profile.role === "admin";
+  const db = await taskDb();
+  const [{ data: assignmentRow }, { data: materialsAll }, mayOpen] = await Promise.all([
+    db
+      .from("assignments")
+      .select("id, prompt_text, submission_type, title, instructions, due_at, allow_late, is_published, max_files, max_file_mb, accepted_formats")
+      .eq("lesson_id", lessonId)
+      .maybeSingle(),
+    db
+      .from("materials")
+      .select("id, title, kind, format, size_bytes, url, storage_path, sort_order, lesson_id, course_id")
+      .or(`lesson_id.eq.${lessonId},course_id.eq.${courseId}`)
+      .order("sort_order", { ascending: true }),
+    isAdmin ? Promise.resolve(true as const) : mayOpenCourseContent(profile, { courseId, coursePublished: true, lessonId }),
+  ]);
+  const shownRow = assignmentRow && (isAdmin || (assignmentRow.is_published && mayOpen === true)) ? assignmentRow : null;
+  // The hand-in count is for the admin editor only (never read for a student).
+  const adminSubs = shownRow && isAdmin ? ((await db.from("submissions").select("id").eq("assignment_id", shownRow.id)).data ?? []) : [];
+  const assignment = shownRow ? { ...shownRow, submissions: adminSubs } : null;
+
+  // The picker and Next/Previous only list lectures this person may open, and
+  // only handouts that are course-wide or tied to such a lecture are passed on.
+  const { lessons: courseLessons, handouts: materials } = lecturePageView({
+    access,
+    oldRule,
+    isAdmin,
+    courseId,
+    lessonId,
+    lessons: courseLessonsAll ?? [],
+    handouts: materialsAll ?? [],
+  });
   // A student in 2+ cohorts sees which of their own cohorts this lecture is for.
   const myCohorts = myCohortsAll.filter((c) => access.cohortIds.includes(c.id));
   const lessonCohorts = myCohorts.length > 1 ? myCohortsFor(lessonId, access.cohortsByLesson, myCohorts) : [];
@@ -150,16 +185,11 @@ export default async function LessonPage({
       ? "watch"
       : requestedTab;
 
-  const existingSubmission = assignment
-    ? (
-        await supabase
-          .from("submissions")
-          .select("id, status, text_content, audio_storage_path, note, submitted_at, is_late, submission_files(id, original_name, storage_path)")
-          .eq("assignment_id", assignment.id)
-          .eq("user_id", profile.id)
-          .maybeSingle()
-      ).data
-    : null;
+  // The student's task (and their own hand-in), read by the engine strictly
+  // after the gate above: only when the row is shown to this person.
+  const taskView = assignment && !showAdminAssignment ? await taskForLessonAfterGate(lessonId, courseId, profile.id, isAdmin) : null;
+  // Only the fields the block needs cross to the browser (an explicit pick).
+  const studentTask = taskView ? { published: taskView.published, task: toStudentTask(taskView) } : null;
 
   // A pending assignment does NOT block advancing. Grading (approval) is a
   // separate, asynchronous admin workflow that shouldn't stall a student
@@ -215,7 +245,6 @@ export default async function LessonPage({
   if (uiV2For(flags, profile.role)) {
     const prevHref = prevLesson ? `/courses/${courseId}/lessons/${prevLesson.id}` : null;
     const materialItems = (materials ?? []).map((m) => ({ id: m.id, title: m.title, kind: m.kind, format: m.format, sizeBytes: m.size_bytes, url: m.url, storagePath: m.storage_path }));
-    const brief = assignment ? (assignment.instructions ?? assignment.prompt_text) : null;
     return (
       <UiV2 on>
         <RefreshOnSave kinds={["complete", "progress"]} />
@@ -246,6 +275,7 @@ export default async function LessonPage({
           complete={<ContinueControl lessonId={lessonId} courseId={courseId} continueTarget={continueTarget} label={forwardLabel} isFinalLesson={!nextLesson} alreadyComplete={lastLessonCompleted} />}
           nav={<LessonNav prevHref={prevHref} nextHref={continueTarget} nextLabel={nextLesson ? "Next lecture" : "Finish course"} />}
           quiz={<QuizCheck items={LESSON_QUIZ_ITEMS} />}
+          task={studentTask?.published ? <TaskBlock task={studentTask.task} compact /> : null}
           materials={
             <>
               {showAdminAssignment ? <MaterialUploader courseId={courseId} lessonId={lessonId} materials={materialItems} /> : null}
@@ -272,44 +302,10 @@ export default async function LessonPage({
                   submissionCount: Array.isArray(assignment.submissions) ? assignment.submissions.length : 0,
                 }}
               />
+            ) : studentTask?.published ? (
+              <TaskBlock task={studentTask.task} />
             ) : (
-              <>
-                <div className="flex min-w-0 flex-col gap-1">
-                  <h2 className="type-h2 [overflow-wrap:anywhere]">{assignment.title ?? "Assignment"}</h2>
-                  {assignment.is_published && assignment.due_at ? (
-                    <p className="type-small text-muted-foreground">
-                      Due {new Date(assignment.due_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })}
-                    </p>
-                  ) : null}
-                </div>
-                {assignment.is_published ? (
-                  <>
-                    {brief ? <p className="type-reading whitespace-pre-line text-foreground/90 [overflow-wrap:anywhere]">{brief}</p> : null}
-                    <SubmissionForm
-                      assignmentId={assignment.id}
-                      dueAt={assignment.due_at}
-                      allowLate={assignment.allow_late}
-                      maxFiles={assignment.max_files ?? 3}
-                      maxFileMb={assignment.max_file_mb ?? 25}
-                      existing={
-                        existingSubmission
-                          ? {
-                              status: existingSubmission.status === "returned" ? "returned" : existingSubmission.status === "approved" ? "approved" : "submitted",
-                              submittedAt: existingSubmission.submitted_at,
-                              isLate: existingSubmission.is_late,
-                              note: existingSubmission.note,
-                              files: Array.isArray(existingSubmission.submission_files)
-                                ? existingSubmission.submission_files.map((f) => ({ id: f.id, originalName: f.original_name, storagePath: f.storage_path }))
-                                : [],
-                            }
-                          : null
-                      }
-                    />
-                  </>
-                ) : (
-                  <p className="type-body text-muted-foreground">Your instructor hasn&apos;t published this assignment yet.</p>
-                )}
-              </>
+              <p className="type-body text-muted-foreground">Your instructor hasn&apos;t published this task yet.</p>
             )
           }
         />
@@ -419,6 +415,13 @@ export default async function LessonPage({
           <h2 className="text-eyebrow text-muted-foreground">About this lecture</h2>
           <p className="mt-2 whitespace-pre-line break-words text-small text-foreground/85">{lesson.description}</p>
         </section>
+      ) : null}
+
+      {/* Your task: under the video, details folded away. */}
+      {tab === "watch" && studentTask?.published ? (
+        <div className="rounded-2xl border-2 border-foreground/15 bg-card p-4 sm:p-5">
+          <TaskBlock task={studentTask.task} compact />
+        </div>
       ) : null}
 
       {/* Check what stuck: a quick retention check, folded so it never sits
@@ -541,58 +544,18 @@ export default async function LessonPage({
 
       {/* Assignment tab: student view */}
       {tab === "assignment" && assignment && !showAdminAssignment && (
-        <section aria-label="Assignment" className="space-y-3">
-          <h2 className="text-h2 flex items-center gap-2">
-            <FileText className="size-4 text-link" aria-hidden />
-            {assignment.title ?? "Assignment"}
-          </h2>
-          {assignment.is_published ? (
-            <Card variant="raised">
-              <CardContent className="pt-6">
-                {assignment.instructions ?? assignment.prompt_text ? (
-                  <div className="mb-4 whitespace-pre-wrap break-words rounded-md border-2 border-border bg-muted/50 p-4 text-small leading-relaxed text-foreground">
-                    {assignment.instructions ?? assignment.prompt_text}
-                  </div>
-                ) : null}
-                <SubmissionForm
-                  assignmentId={assignment.id}
-                  dueAt={assignment.due_at}
-                  allowLate={assignment.allow_late}
-                  maxFiles={assignment.max_files ?? 3}
-                  maxFileMb={assignment.max_file_mb ?? 25}
-                  existing={
-                    existingSubmission
-                      ? {
-                          status: existingSubmission.status === "returned"
-                            ? "returned"
-                            : existingSubmission.status === "approved"
-                              ? "approved"
-                              : "submitted",
-                          submittedAt: existingSubmission.submitted_at,
-                          isLate: existingSubmission.is_late,
-                          note: existingSubmission.note,
-                          files: Array.isArray(existingSubmission.submission_files)
-                            ? existingSubmission.submission_files.map((f) => ({
-                                id: f.id,
-                                originalName: f.original_name,
-                                storagePath: f.storage_path,
-                              }))
-                            : [],
-                        }
-                      : null
-                  }
-                />
-              </CardContent>
-            </Card>
-          ) : (
-            <EmptyState
-              compact
-              icon={<FileText className="size-6" aria-hidden />}
-              title="Not published yet"
-              description="Your instructor hasn't published this assignment."
-            />
-          )}
-        </section>
+        studentTask?.published ? (
+          <div className="rounded-2xl border-2 border-foreground/15 bg-card p-4 sm:p-5">
+            <TaskBlock task={studentTask.task} />
+          </div>
+        ) : (
+          <EmptyState
+            compact
+            icon={<FileText className="size-6" aria-hidden />}
+            title="Not published yet"
+            description="Your instructor hasn't published this task."
+          />
+        )
       )}
 
       {/* Assignment tab, no assignment exists: admins get the editor to add one */}

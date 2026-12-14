@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { loadMyCohorts, loadStudentAccess } from "@/lib/cohorts/access";
 import { filterLessons, myCohortsFor } from "@/lib/cohorts/rules";
 import { deriveWeekStatus } from "@/lib/course/status";
+import { taskDb, taskSummariesAfterGate } from "@/lib/course/assignment";
+import { rowStatus } from "@/lib/course/task";
 
 import { type OverviewModel, type OverviewWeek } from "@/components/course/course-overview-view";
 import { CourseLibrary } from "@/components/course/course-library";
@@ -61,7 +63,8 @@ export async function loadCourseOverview(
   accessP.catch(() => undefined);
   cohortsP.catch(() => undefined);
 
-  const [{ data: course }, { data: lessonsAll }, { data: progress }, { data: courseMaterials }, { data: assignments }, { data: submissions }] =
+  const needsEnrolment = !isAdmin && profile.scope !== "lectures_only";
+  const [{ data: course }, { data: lessonsAll }, { data: progress }, { data: submissions }, enrolment] =
     await Promise.all([
       supabase.from("courses").select("id, title, is_published, weeks").eq("id", courseId).single(),
       supabase
@@ -74,30 +77,44 @@ export async function loadCourseOverview(
         .select("lesson_id, is_completed, watched_seconds")
         .eq("user_id", profile.id),
       supabase
-        .from("materials")
-        .select("id, title, kind, format, size_bytes, lesson_id, week")
-        .eq("course_id", courseId)
-        .order("sort_order", { ascending: true }),
-      supabase
-        .from("assignments")
-        .select("id, lesson_id, title, instructions, due_at, is_published, lessons!inner(course_id, week)")
-        .eq("lessons.course_id", courseId)
-        .order("due_at", { ascending: true }),
-      supabase
         .from("submissions")
         .select("assignment_id, status, submitted_at, score")
         .eq("user_id", profile.id),
+      needsEnrolment
+        ? supabase.from("course_enrollments").select("course_id").eq("user_id", profile.id).eq("course_id", courseId).maybeSingle()
+        : Promise.resolve({ data: { course_id: courseId }, error: null }),
     ]);
 
   if (!course) return null;
 
-  // Cohorts: keep only the lectures this person may watch. (The course
-  // layout already applied the old enrolment rule, so "legacy" is true here.)
+  // Cohorts: keep only the lectures this person may watch. The old rule
+  // (enrolment, or a lectures-only account) applies to people in no cohort;
+  // a person with only a single-lecture grant sees only that lecture. A failed
+  // enrolment read keeps the old answer (the course layout checked it).
+  const legacy = !needsEnrolment || Boolean(enrolment.data) || Boolean(enrolment.error);
   const [access, myCohortsAll] = await Promise.all([accessP, cohortsP]);
-  const lessons = filterLessons(access, lessonsAll ?? [], true, isAdmin);
+  const lessons = filterLessons(access, lessonsAll ?? [], legacy, isAdmin);
   // Only the student's own cohorts are ever named on their screens.
   const myCohorts = myCohortsAll.filter((c) => access.cohortIds.includes(c.id));
   const visibleLessonIds = new Set(lessons.map((l) => l.id));
+
+  // Past the lecture filter: handouts and tasks are read with the server key
+  // (their table rules still ask for an enrolment row that students in a
+  // cohort often lack). Only lectures that are open (not hidden, not locked)
+  // carry a task.
+  const db = await taskDb();
+  const openLessonIds = lessons.filter((l) => lessonStatus(l) === "unlocked").map((l) => l.id);
+  const [{ data: courseMaterials }, taskByLesson] = await Promise.all([
+    db
+      .from("materials")
+      .select("id, title, kind, format, size_bytes, lesson_id, week, course_id")
+      .eq("course_id", courseId)
+      .order("sort_order", { ascending: true }),
+    taskSummariesAfterGate(profile.id, openLessonIds),
+  ]);
+  const assignments = [...taskByLesson.values()]
+    .map((t) => ({ id: t.id, lesson_id: t.lessonId, title: t.title, due_at: t.dueAt, is_published: true, lessons: null as { week?: number } | null, task: t }))
+    .sort((a, b) => (a.due_at ?? "\uffff").localeCompare(b.due_at ?? "\uffff"));
 
   // `playable` is the unlocked set students can actually complete: `live`
   // lessons are visible but locked (not counted), `hidden` lessons never show.
@@ -127,6 +144,8 @@ export async function loadCourseOverview(
   const resumeTarget = playable.find((l) => !completedIds.has(l.id)) ?? playable[0];
 
   const lessonsById = new Map((lessons ?? []).map((l) => [l.id, l]));
+  // The old read of the student's own rows, kept only as a fallback for a
+  // task the engine has no state for (it always has one today).
   const submissionByAssignment = new Map((submissions ?? []).map((s) => [s.assignment_id, s]));
   // Students only ever see PUBLISHED assignments: a draft (unpublished) row is
   // the "Draft chip with no explanation" the audit called out, so it's dropped
@@ -143,9 +162,13 @@ export async function loadCourseOverview(
       lessonId: a.lesson_id,
       lessonStatus: lessonStatus(lesson),
       week: lessonData?.week ?? lesson?.week ?? 1,
-      status: sub?.status === "returned" ? ("graded" as const) : sub ? ("submitted" as const) : ("not_started" as const),
-      submittedAt: sub?.submitted_at ?? null,
-      score: sub?.score ?? null,
+      // The engine's state (read with the server key): "Do it again" is a
+      // to-do, never "submitted".
+      status: a.task ? rowStatus(a.task.state) : sub?.status === "returned" ? ("graded" as const) : sub ? ("submitted" as const) : ("not_started" as const),
+      state: a.task?.state,
+      isLate: a.task?.isLate ?? false,
+      submittedAt: a.task?.submittedAt ?? sub?.submitted_at ?? null,
+      score: a.task?.score ?? sub?.score ?? null,
     };
   });
 
@@ -266,6 +289,8 @@ export async function loadCourseOverview(
         title: a.title ?? "Assignment",
         lessonTitle: a.lessonTitle,
         status: a.status,
+        ...(a.state ? { state: a.state, isLate: a.isLate } : {}),
+        dueAt: a.due_at,
         isNext: nextAction?.type === "assignment" && nextAction.id === a.id,
         href: isFutureWeek ? null : `/courses/${courseId}/lessons/${a.lessonId}?tab=assignment`,
       })),

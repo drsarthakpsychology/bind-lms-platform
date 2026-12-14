@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Steady page</title>
+<style>body{margin:0;font:16px system-ui;padding:16px}.card{height:120px;border:2px solid #222;border-radius:12px;margin:12px 0;padding:12px}
+button{min-height:44px;padding:0 16px;font:inherit}.fade{animation:in 200ms ease-out both}@keyframes in{from{opacity:0;transform:translateY(4px)}}</style></head>
+<body><h1>Steady page</h1><div id="slot" style="min-height:260px"><div class="card fade">Content takes the room the skeleton held.</div></div>
+<button id="go" type="button">Save</button><p id="out"></p>
+<script>setTimeout(()=>{document.getElementById("slot").innerHTML='<div class="card fade">Loaded</div><div class="card fade">More</div>'},300);
+document.getElementById("go").addEventListener("click",()=>{document.getElementById("out").textContent="Saved"});</script></body></html>
