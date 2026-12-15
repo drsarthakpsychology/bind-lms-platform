@@ -35,6 +35,8 @@ begin
   ) then
     raise notice 'repo_backfill: one hand-in per student per task is already a rule; nothing changed';
   else
+    -- Hold new hand-ins for the moment of the count and the rule (no new pair can slip in between).
+    lock table public.submissions in share mode;
     select count(*) into dups from (select 1 from public.submissions group by assignment_id, user_id having count(*) > 1) d;
     if dups = 0 then
       create unique index if not exists submissions_one_per_student on public.submissions (assignment_id, user_id);

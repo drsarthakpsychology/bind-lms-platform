@@ -154,9 +154,9 @@ Run). Nothing here runs by itself.
 | 111 | `2026_12_14_attendance_end_session.sql` | End session: when the admin pressed End session on a tracked session, and who (14 Dec 2026). |  | |
 | 112 | `2026_12_14_opd_invites.sql` | OPD preference invite list and save once. Safe to run twice. Only adds. | Live (pasted, checked 15 Dec). | |
 | 113 | `2026_12_14_opd_rounds.sql` | OPD preference rounds: students say morning or evening, days and dates away; the admin makes, previews and publishes ... | Very likely live: the live OPD invites file needs it first. | |
-| 114 | `2026_12_15_fk_set_null.sql` | Removing an admin no longer fails because they once approved practice content. | New. Any time. | |
-| 115 | `2026_12_15_keep_student_work.sql` | Keep student work: a task that has hand-ins can no longer be deleted by accident. | New. Paste only after the round 15 website update is live. | |
-| 116 | `2026_12_15_repo_backfill.sql` | Repo backfill: writes down rules that should already be on the live database, so a database | New. Any time. | |
+| 114 | `2026_12_15_fk_set_null.sql` | Removing an admin no longer fails because they once approved practice content. | New. Any time. 15 Dec check: cards, sim_cases and sct_items change; scoring_corrections and pair_sessions are left as they are (their columns must always have a value). | |
+| 115 | `2026_12_15_keep_student_work.sql` | Keep student work: a task that has hand-ins can no longer be deleted by accident. | New. Paste only after the round 15 website update is live. 15 Dec check: the link still says "delete with it"; 0 hand-ins live. | |
+| 116 | `2026_12_15_repo_backfill.sql` | Repo backfill: writes down rules that should already be on the live database, so a database | New. Any time. 15 Dec check: the one hand-in rule and both row security switches are already live, so this changes nothing. | |
 
 ## Files in `src/migrations_pending/` (older practice features)
 
