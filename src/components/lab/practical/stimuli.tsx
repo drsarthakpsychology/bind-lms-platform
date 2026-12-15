@@ -72,6 +72,8 @@ export function stimWords(s: Stim): string {
       return s.of === 1 ? "The lamp is lit." : `Lamp ${s.lit + 1} of ${s.of} is lit.`;
     case "rings":
       return s.target >= 0 ? "One ring has a gap." : "No ring has a gap.";
+    case "squares":
+      return `${s.cells.length} squares: ${s.names.join(", ")}.`;
     default:
       return "";
   }
@@ -103,6 +105,18 @@ export function StimPanel({ stim, visible, covered, white }: { stim: Stim; visib
       ) : stim.t === "rings" ? (
         <Rings gaps={stim.gaps} covered={covered} />
       ) : null}
+    </div>
+  );
+}
+
+/** Change detection: the coloured squares in their 6 by 4 grid. The panel stays light grey in both themes, because the colours are tuned for it. */
+export function SquaresGrid({ cells, colours, label }: { cells: readonly number[]; colours: readonly string[] | null; label: string }) {
+  return (
+    <div role="img" aria-label={label} className="mx-auto grid aspect-[3/2] w-full max-w-md grid-cols-6 grid-rows-4 gap-2 rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] bg-neutral-200 p-3">
+      {Array.from({ length: 24 }, (_, cell) => {
+        const at = cells.indexOf(cell);
+        return at < 0 || !colours ? <span key={cell} /> : <span key={cell} className="rounded-sm" style={{ background: colours[at] }} />;
+      })}
     </div>
   );
 }

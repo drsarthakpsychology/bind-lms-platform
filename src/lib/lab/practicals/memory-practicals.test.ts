@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-import { emptyState, normalise, recordLabPractical, recordLabRun } from "@/lib/learn/engine";
+import { normalise, recordLabPractical, recordLabRun } from "@/lib/learn/engine";
 import type { Planned, TrialRow } from "../practical";
 import { cowanK } from "../scoring";
 import { CD_COLOURS, CD_SIZES, CHANGE, CHANGE_MARGIN, changeRow, makeDisplay } from "./change";
