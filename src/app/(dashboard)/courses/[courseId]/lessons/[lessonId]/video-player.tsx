@@ -264,6 +264,12 @@ export function VideoPlayer({
     resumeRef.current = 0;
     mediaTypeRef.current = null;
     setMp4Resolution(null);
+    // A new lecture (or a retry) starts with no ladder: the old lecture's
+    // heights must not show, and its manual pick does not carry over by index.
+    // The saved per-device pick is re-applied by height on MANIFEST_PARSED.
+    setLevels([]);
+    setQuality("auto");
+    setQualityMenuOpen(false);
 
     (async () => {
       let url: string;
