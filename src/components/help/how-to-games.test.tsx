@@ -29,6 +29,7 @@ vi.mock("@/app/(dashboard)/practice/detective/actions", async () => {
     detectiveGuess: async (_t: string, r: number, g: string, f: boolean) => ({ ok: true, ...m.judge(at(r), g, f) }),
   };
 });
+vi.mock("@/app/(dashboard)/practice/two-minute-clinic/actions", () => ({ loadClinicExpert: vi.fn(async () => null) }));
 vi.mock("@/lib/hints/actions", () => ({ askHint: vi.fn(async () => ({ ok: false })), getHintStatus: vi.fn(async () => null), buyHintsAction: vi.fn() }));
 const startBlitz = vi.fn();
 vi.mock("@/app/(dashboard)/games/blitz/actions", () => ({ startBlitz: (...a: unknown[]) => startBlitz(...a), answerBlitz: vi.fn(), finishBlitz: vi.fn() }));
@@ -36,6 +37,8 @@ vi.mock("@/app/(dashboard)/games/blitz/actions", () => ({ startBlitz: (...a: unk
 import { ActivityTip } from "./activity-tip";
 import { resetHowTo } from "./how-to";
 import { TwoMinuteClinic } from "@/app/(dashboard)/practice/two-minute-clinic/clinic";
+import { CLINICS } from "@/lib/practice/clinic";
+import { clinicLineOf } from "@/lib/practice/clinic-split";
 import { BlitzGame } from "@/app/(dashboard)/games/blitz/blitz-game";
 import { ScenarioGame } from "@/components/learn/clinic-games";
 import { TermsGame } from "@/components/learn/terms-game";
@@ -69,7 +72,7 @@ describe("how-to in real games", () => {
     render(
       <>
         <ActivityTip id="two-minute-clinic" label="How it works" steps={["Read the line, then start the clock."]} />
-        <TwoMinuteClinic start={0} />
+        <TwoMinuteClinic deck={CLINICS.map(clinicLineOf)} start={0} />
       </>,
     );
     await flush();

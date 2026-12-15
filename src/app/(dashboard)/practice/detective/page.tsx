@@ -5,6 +5,7 @@ import { uiV2 } from "@/lib/ui/v2-server";
 import { isFeatureEnabled, requireFeature } from "@/lib/flags";
 import { Detective } from "@/components/learn/detective";
 import { CLINICS, randomClinicStart } from "@/lib/practice/clinic";
+import { clinicLineOf } from "@/lib/practice/clinic-split";
 import { viewerId } from "@/lib/history/viewer";
 import { caseContext } from "@/lib/cases/server";
 import { arrangeCases } from "@/lib/cases/fresh";
@@ -61,7 +62,8 @@ export default async function DetectivePage({ searchParams }: { searchParams: Pr
     return (
       <PlayFrame v2={await uiV2()} fallback="/practice" title="Two-minute clinic" tip={{ id: "two-minute-clinic", label: "How it works", steps: ["Read the line, then start the clock.", "Type your top diagnoses and the one question you would ask next."] }} before={tabs}>
         <div className="p-4 lg:p-6">
-          <TwoMinuteClinic start={start} order={order} ctx={ctx} />
+          {/* One-liners only: the expert side is fetched at compare (two-minute-clinic/actions.ts). */}
+          <TwoMinuteClinic deck={CLINICS.map(clinicLineOf)} start={start} order={order} ctx={ctx} />
         </div>
       </PlayFrame>
     );
