@@ -1,8 +1,12 @@
 import { Platform } from "react-native";
 
-import { mock, type Scenario } from "@/api/mock/server";
+import type { Scenario } from "@/api/mock/server";
 import { config } from "./config";
 import { settingsStore } from "./settings";
+
+// Mock builds only: a live build never carries the sample server (see src/auth/index.ts).
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const mockServer: typeof import("@/api/mock/server") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("@/api/mock/server") : null;
 
 /**
  * Only for the web build with the mock server (development and screenshots):
@@ -18,13 +22,14 @@ import { settingsStore } from "./settings";
  * Does nothing on phones or against the real server.
  */
 function params(): URLSearchParams | null {
-  if (Platform.OS !== "web" || config.apiMode !== "mock" || typeof window === "undefined") return null;
+  if (Platform.OS !== "web" || config.apiMode !== "mock" || !mockServer || typeof window === "undefined") return null;
   return new URLSearchParams(window.location.search);
 }
 
 export function applyMockFromUrl(): void {
   const q = params();
-  if (!q) return;
+  if (!q || !mockServer) return;
+  const { mock } = mockServer;
   const s = q.get("mock");
   if (s) mock.setScenario(s as Scenario);
   if (q.get("stress") === "1") mock.setStress(true);
@@ -40,7 +45,8 @@ export function applyMockFromUrl(): void {
 export async function applyDevSession(session: { signIn: (e: string, p: string) => Promise<void>; choosePin: (p: string) => Promise<void>; lock: () => void; signOut: (n: "device_replaced") => Promise<void>; store: { get: () => { phase: string } } }): Promise<void> {
   const q = params();
   const as = q?.get("as");
-  if (!q || !as) return;
+  if (!q || !as || !mockServer) return;
+  const { mock } = mockServer;
   // The "paused" and "update" scenarios refuse sign-in; sign in on the default and switch after.
   const scenario = q.get("mock") as Scenario | null;
   mock.setScenario("default");
