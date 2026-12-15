@@ -8,6 +8,8 @@ import { convertToStudent, logActivity, setFollowUp, setStage } from "../actions
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { SaveError, SavedMark } from "@/components/ds/save";
+import { useOptimisticSave } from "@/components/admin/optimistic";
 
 const KINDS = [
   { id: "call", label: "Call" },
@@ -23,6 +25,9 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
   const [msg, setMsg] = React.useState<string | null>(null);
   const [kind, setKind] = React.useState<(typeof KINDS)[number]["id"]>("call");
   const [body, setBody] = React.useState("");
+  // Stage and follow-up change on the tap; a failed save puts the old value back and says why under the field.
+  const stageSave = useOptimisticSave(stage);
+  const followSave = useOptimisticSave(followUp);
 
   const run = async (fn: () => Promise<{ error: string | null }>, done: string) => {
     setBusy(true);
@@ -37,15 +42,19 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
     <div className={v2 ? "flex min-w-0 flex-col gap-4" : "space-y-4 rounded-2xl border-2 border-foreground bg-card p-5"}>
       <div className="space-y-1.5">
         <label htmlFor="stage" className={v2 ? "type-small font-semibold" : "text-eyebrow text-muted-foreground"}>Stage</label>
-        <select id="stage" defaultValue={stage} disabled={busy} onChange={(e) => run(() => setStage(email, e.target.value), "Stage saved.")} className="h-11 w-full rounded-xl border-2 border-foreground bg-card px-3 text-sm font-bold">
+        <select id="stage" value={stageSave.shown} aria-busy={stageSave.busy || undefined} onChange={(e) => { const v = e.target.value; stageSave.commit(v, () => setStage(email, v)); }} className="h-11 w-full rounded-xl border-2 border-foreground bg-card px-3 text-sm font-bold">
           {STAGES.map((s) => (
             <option key={s.id} value={s.id}>{s.label}</option>
           ))}
         </select>
+        {stageSave.status === "saved" ? <SavedMark>Stage saved</SavedMark> : null}
+        <SaveError message={stageSave.error} />
       </div>
       <div className="space-y-1.5">
         <label htmlFor="follow" className={v2 ? "type-small font-semibold" : "text-eyebrow text-muted-foreground"}>Next follow-up</label>
-        <input id="follow" type="date" defaultValue={followUp} disabled={busy} onChange={(e) => run(() => setFollowUp(email, e.target.value), e.target.value ? "Follow-up set." : "Follow-up cleared.")} className="h-11 w-full rounded-xl border-2 border-foreground bg-card px-3 text-sm font-bold" />
+        <input id="follow" type="date" value={followSave.shown} aria-busy={followSave.busy || undefined} onChange={(e) => { const v = e.target.value; followSave.commit(v, () => setFollowUp(email, v)); }} className="h-11 w-full rounded-xl border-2 border-foreground bg-card px-3 text-sm font-bold" />
+        {followSave.status === "saved" ? <SavedMark>{followSave.shown ? "Follow-up set" : "Follow-up cleared"}</SavedMark> : null}
+        <SaveError message={followSave.error} />
       </div>
 
       <div className="space-y-2 border-t-2 border-foreground/10 pt-4">
