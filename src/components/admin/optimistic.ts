@@ -35,7 +35,8 @@ export function useOptimisticSave<T>(value: T) {
   const [shown, show] = React.useOptimistic(saved);
   const busy = isPending || save.pending;
 
-  function commit(next: T, action: () => Promise<unknown> | unknown, { refresh = true }: { refresh?: boolean } = {}) {
+  /** Show `next` now and save it. `then` hears whether it saved (to reopen an editor on failure). */
+  function commit(next: T, action: () => Promise<unknown> | unknown, { refresh = true, then }: { refresh?: boolean; then?: (ok: boolean) => void } = {}) {
     if (busy) return;
     startTransition(async () => {
       show(next);
@@ -44,6 +45,7 @@ export function useOptimisticSave<T>(value: T) {
         startTransition(() => setSaved(next));
         if (refresh) router.refresh();
       }
+      then?.(ok);
     });
   }
 

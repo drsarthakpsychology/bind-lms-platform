@@ -27,6 +27,8 @@ import {
   replaceMaterialFile,
   createLinkMaterial,
 } from "./materials-actions";
+import { SAVE_FAILED } from "@/components/ds/save";
+import { useRowPatches } from "@/components/admin/optimistic";
 
 import { Button } from "@/components/ui/button";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
@@ -95,7 +97,7 @@ type PendingUpload = {
 export function MaterialUploader({
   courseId,
   lessonId,
-  materials,
+  materials: fromServer,
 }: {
   courseId: string;
   lessonId: string | null;
@@ -121,6 +123,17 @@ export function MaterialUploader({
   const [deletePending, setDeletePending] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
+  // Rename, delete and reorder show at once; a failed save puts the row back and the banner says why.
+  const patch = useRowPatches<{ title?: string; gone?: true }>(fromServer);
+  const orderPatch = useRowPatches<string[]>(fromServer);
+  const order = orderPatch.patches.get("order");
+  const materials = fromServer
+    .filter((m) => !patch.patches.get(m.id)?.gone)
+    .map((m) => {
+      const t = patch.patches.get(m.id)?.title;
+      return t ? { ...m, title: t } : m;
+    })
+    .sort((a, b) => (order ? order.indexOf(a.id) - order.indexOf(b.id) : 0));
 
   /**
    * The full upload pipeline for one file: prepare (creates the DB row + signed
@@ -285,10 +298,19 @@ export function MaterialUploader({
   async function commitRename(id: string) {
     if (editingTitleId !== id) return;
     setEditingTitleId(null);
-    if (titleDraft.trim() && titleDraft.trim() !== "") {
-      const result = await renameMaterial(courseId, id, titleDraft);
-      if (result.error) setBanner(result.error);
-      else router.refresh();
+    const next = titleDraft.trim();
+    const was = materials.find((m) => m.id === id)?.title;
+    if (next && next !== was) {
+      setBanner(null);
+      patch.set([id], { title: next });
+      const result = await renameMaterial(courseId, id, next).catch(() => ({ error: SAVE_FAILED }));
+      if (result.error) {
+        patch.drop([id]);
+        setBanner(`Not renamed. ${result.error}`);
+      } else {
+        patch.settle([id]);
+        router.refresh();
+      }
     }
   }
 
@@ -323,13 +345,22 @@ export function MaterialUploader({
 
   // ---- Delete ----
   async function handleDelete(target: UploadRow) {
+    if (deletePending) return;
     setDeletePending(true);
+    setBanner(null);
+    patch.set([target.id], { gone: true });
     try {
       const result = await deleteMaterial(courseId, target.id, target.storagePath ?? null);
-      if (result.error) setBanner(result.error);
-      else router.refresh();
+      if (result.error) {
+        patch.drop([target.id]);
+        setBanner(`Not deleted, it is back in the list. ${result.error}`);
+      } else {
+        patch.settle([target.id]);
+        router.refresh();
+      }
     } catch (err) {
-      setBanner(err instanceof Error ? err.message : "Could not delete the material.");
+      patch.drop([target.id]);
+      setBanner(`Not deleted, it is back in the list. ${err instanceof Error ? err.message : "Could not delete the material."}`);
     } finally {
       setDeletePending(false);
       setMenuTarget(null);
@@ -550,11 +581,20 @@ export function MaterialUploader({
                 const to = ids.indexOf(m.id);
                 const next = [...ids];
                 next.splice(to, 0, next.splice(from, 1)[0]);
-                void import("./materials-actions").then(async ({ reorderMaterials }) => {
-                  const result = await reorderMaterials(courseId, next);
-                  if (result.error) setBanner(result.error);
-                  else router.refresh();
-                });
+                orderPatch.set(["order"], next);
+                setBanner(null);
+                void import("./materials-actions")
+                  .then(({ reorderMaterials }) => reorderMaterials(courseId, next))
+                  .catch(() => ({ error: SAVE_FAILED }))
+                  .then((result) => {
+                    if (result.error) {
+                      orderPatch.drop(["order"]);
+                      setBanner(`Order not saved, it went back. ${result.error}`);
+                    } else {
+                      orderPatch.settle(["order"]);
+                      router.refresh();
+                    }
+                  });
                 setDraggedId(null);
               }}
               className="flex items-center gap-3 rounded-md border-2 border-border bg-card p-3"

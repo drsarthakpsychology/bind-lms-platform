@@ -248,16 +248,19 @@ function AddedLessonNotice({ courseId, state }: { courseId: string; state: Creat
   function unlock() {
     if (!lessonId || isPending) return;
     setError(null);
+    // The notice turns to "unlocked" on the tap; if the save fails it goes back and says why.
+    const before = status;
+    setStatus("unlocked");
     startTransition(async () => {
       try {
         const res = await setLessonStatus(lessonId, courseId, "unlocked");
-        if (res.error) setError(res.error);
-        else {
-          setStatus("unlocked");
-          router.refresh();
-        }
+        if (res.error) {
+          setStatus(before);
+          setError(`Still locked. ${res.error}`);
+        } else router.refresh();
       } catch {
-        setError("Could not unlock it. Check your internet and try again.");
+        setStatus(before);
+        setError("Still locked. Could not unlock it. Check your internet and try again.");
       }
     });
   }

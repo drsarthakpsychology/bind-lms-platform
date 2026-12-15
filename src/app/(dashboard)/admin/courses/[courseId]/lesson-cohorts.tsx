@@ -6,6 +6,8 @@ import { ChevronDown, Loader2, Users } from "lucide-react";
 import { setCohortLessons } from "../../cohorts/actions";
 import { shareLabel, type CourseCohortLite } from "@/lib/cohorts/rules";
 import { cn } from "@/lib/utils";
+import { SAVE_FAILED } from "@/components/ds/save";
+import { useRowPatches } from "@/components/admin/optimistic";
 
 /** The chip(s) saying which cohorts can watch a lecture. */
 export function LessonCohortChips({ sharedWith, cohorts }: { sharedWith: string[]; cohorts: CourseCohortLite[] }) {
@@ -38,16 +40,25 @@ export function LessonCohortEditor({ lessonId, lessonTitle, sharedWith, cohorts 
   const router = useRouter();
   const [busy, setBusy] = React.useState<string | null>(null);
   const [err, setErr] = React.useState<string | null>(null);
-  const shared = new Set(sharedWith);
+  // A tick changes at once; if the save fails it goes back and the line says why.
+  const ticks = useRowPatches<boolean>(sharedWith);
+  const isOn = (id: string) => ticks.patches.get(id) ?? sharedWith.includes(id);
   if (!cohorts.length) return null;
 
   const toggle = async (cohortId: string, on: boolean) => {
+    if (busy) return;
     setBusy(cohortId);
     setErr(null);
-    const res = await setCohortLessons(cohortId, [lessonId], on);
+    ticks.set([cohortId], on);
+    const res = await setCohortLessons(cohortId, [lessonId], on).catch(() => ({ error: SAVE_FAILED }));
     setBusy(null);
-    if (res.error) setErr("Couldn't save. Try again.");
-    else router.refresh();
+    if (res.error) {
+      ticks.drop([cohortId]);
+      setErr(`Not saved, the tick went back. ${res.error}`);
+      return;
+    }
+    ticks.settle([cohortId]);
+    router.refresh();
   };
 
   return (
@@ -66,7 +77,7 @@ export function LessonCohortEditor({ lessonId, lessonTitle, sharedWith, cohorts 
           <label key={c.id} className="flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-1.5 text-sm font-semibold hover:bg-muted">
             <input
               type="checkbox"
-              checked={shared.has(c.id)}
+              checked={isOn(c.id)}
               disabled={busy !== null}
               onChange={(e) => toggle(c.id, e.target.checked)}
               className="size-4 accent-[#1d44d8]"
