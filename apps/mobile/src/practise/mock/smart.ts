@@ -80,9 +80,9 @@ export const setGoal = (g: unknown) => {
 };
 
 export function smartPlay(id: string): SmartPlay | null {
-  if (id === "review") return { v: 1, id, title: "Review", mode: "review", items: [ITEMS[0]!.item] };
+  if (id === "review") return { v: 1, id, title: "Review", mode: "review", items: [ITEMS[0]!.item], run: "mock-run-review" };
   if (id !== "signs-1" && id !== "signs-2") return null;
-  return { v: 1, id, title: id === "signs-1" ? "Words for what you see" : "Mood words", mode: "lesson", items: ITEMS.map((k) => k.item) };
+  return { v: 1, id, title: id === "signs-1" ? "Words for what you see" : "Mood words", mode: "lesson", items: ITEMS.map((k) => k.item), run: `mock-run-${id}` };
 }
 
 let n = 0;
@@ -130,6 +130,7 @@ export function smartCoach(domain: string | null): SmartCoach {
     mastery: { pct: 12, seen: 4, total: 40, mastered: 1 },
     mixups: [{ a: "Anhedonia", b: "Avolition", times: 2 }],
     steps: [teach(COACH[0]!, "New concept"), ask(COACH[0]!, "New concept"), ask(COACH[1]!, "Due for review")],
+    run: "mock-coach-run",
   };
 }
 export function smartCoachCheck(ticket: string, pick: string | null): SmartCoachCheck {

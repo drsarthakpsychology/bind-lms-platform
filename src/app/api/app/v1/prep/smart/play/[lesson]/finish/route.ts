@@ -6,13 +6,13 @@ import type { SmartFinish } from "@/lib/app-api/contract";
 
 export const runtime = "nodejs";
 
-const schema = z.object({ receipts: z.array(z.string().max(1000)).min(1).max(80) });
+const schema = z.object({ run: z.string().min(1).max(2000), receipts: z.array(z.string().max(1000)).min(1).max(80) });
 
-/** POST /api/app/v1/prep/smart/play/:lesson/finish { receipts }: stars, XP, streak and badges, paid from the server's receipts. */
+/** POST /api/app/v1/prep/smart/play/:lesson/finish { run, receipts }: stars, XP, streak and badges, paid from the server's receipts. */
 export const POST = appRoute<{ lesson: string }>({ auth: "bearer", gates: { path: "/prep", flag: "learn" } }, async ({ user, params, body, limitWrite }): Promise<SmartFinish> => {
   const b = await body(schema, 100_000);
   await limitWrite(`app:smart:${user.profile.id}`, 240);
-  const r = await smartFinish(user.profile, params.lesson, b.receipts);
+  const r = await smartFinish(user.profile, params.lesson, b.run, b.receipts);
   if (!r) throw new ApiFail("not_found");
   return r;
 });

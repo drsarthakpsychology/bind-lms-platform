@@ -9,7 +9,7 @@
  *
  * Pure: used by the browser store and by saveLearnState on the server.
  */
-import type { LearnState } from "./engine";
+import { rememberUsed, USED_RUNS_MAX, USED_TICKETS_MAX, type LearnState } from "./engine";
 import { keepBestTests } from "@/lib/study/progress";
 
 function maxMap(a: Record<string, number>, b: Record<string, number>): Record<string, number> {
@@ -35,8 +35,13 @@ export function mergeStreak(a: LearnState["streak"], b: LearnState["streak"]): L
 export function mergeCopies(win: LearnState, other: LearnState): LearnState {
   const acts = { ...other.study.acts };
   for (const [m, v] of Object.entries(win.study.acts)) acts[m] = { ...(acts[m] ?? {}), ...v };
+  // Paid runs and used checks are never forgotten by a save from a copy that lacks them (a website tab, an older phone).
+  const used: Pick<LearnState, "usedRuns" | "usedTickets"> = {};
+  if (win.usedRuns || other.usedRuns) used.usedRuns = rememberUsed(other.usedRuns, win.usedRuns ?? [], USED_RUNS_MAX);
+  if (win.usedTickets || other.usedTickets) used.usedTickets = rememberUsed(other.usedTickets, win.usedTickets ?? [], USED_TICKETS_MAX);
   return {
     ...win,
+    ...used,
     streak: mergeStreak(win.streak, other.streak),
     notesRead: { ...other.notesRead, ...win.notesRead },
     lab: { ...other.lab, ...win.lab },

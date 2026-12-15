@@ -167,7 +167,7 @@ function PlayRun({ id, run, again }: { id: string; run: number; again: () => voi
 
   const check = async () => {
     if (!ans || verdict) return;
-    const r = await mv.run(() => smartCalls.check(id, item.id, ans, isRetry));
+    const r = await mv.run(() => smartCalls.check(id, d.run, item.id, ans));
     if (!r) return;
     receipts.current.push(r.receipt);
     react.answer(r.correct);
@@ -191,7 +191,7 @@ function PlayRun({ id, run, again }: { id: string; run: number; again: () => voi
       setI(i + 1);
       return;
     }
-    const r = await mv.run(() => smartCalls.finish(id, receipts.current));
+    const r = await mv.run(() => smartCalls.finish(id, d.run, receipts.current));
     if (!r) return;
     void qc.invalidateQueries({ queryKey: smartKeys.quizzes });
     void qc.invalidateQueries({ queryKey: smartKeys.more });
@@ -442,7 +442,7 @@ function CoachRun({ domain, run, again }: { domain: string; run: number; again: 
 
   const step = steps[i]!;
   const finish = async () => {
-    const r = await mv.run(() => smartCalls.coachFinish(d.domain, receipts.current));
+    const r = await mv.run(() => smartCalls.coachFinish(d.domain, d.run, receipts.current));
     if (!r) return;
     void qc.invalidateQueries({ queryKey: smartKeys.more });
     void qc.invalidateQueries({ queryKey: smartKeys.revise });

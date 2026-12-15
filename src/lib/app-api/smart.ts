@@ -1,6 +1,6 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import { BADGES, DAILY_GOALS, dueItems, finishLesson, istToday, levelFor, type LearnState, type Payout } from "@/lib/learn/engine";
+import { BADGES, DAILY_GOALS, dueItems, finishLesson, istToday, levelFor, rememberUsed, USED_RUNS_MAX, USED_TICKETS_MAX, type LearnState, type Payout } from "@/lib/learn/engine";
 import { findItem, findLesson, UNITS } from "@/lib/learn/content";
 import type { Item } from "@/lib/learn/types";
 import { buildSession, distractors, domainMastery, formatFor, reasonFor, recordAnswer, similarConcepts, topConfusions, typedMatches, type Format } from "@/lib/learn/adaptive";
@@ -191,62 +191,106 @@ export async function setDailyGoal(goal: number): Promise<SmartQuizzes> {
 
 /* ------------------------------------------------------------ lesson play */
 
+/** A fresh random run id (also used for coach tickets). */
+const newId = () => randomBytes(9).toString("base64url");
+/** A short key for "this item was checked in this run" (fits the used list). */
+const itemKey = (run: string, itemId: string) => `L:${run}:${createHash("sha256").update(itemId).digest("base64url").slice(0, 12)}`;
+
+const NO_COUNT = "That round can't be counted. Start it again.";
+
+/** The run a lesson or review was dealt: its id and the questions in it. Signed (no answers in it). */
+type RunToken = { k: "run"; u: string; l: string; n: string; items: string[]; t: number };
+
+function readRun(p: Profile, lessonId: string, token: string): RunToken {
+  const r = verify<RunToken>(token);
+  if (!r || r.k !== "run" || r.u !== p.id || r.l !== lessonId || typeof r.n !== "string" || !Array.isArray(r.items) || typeof r.t !== "number" || Date.now() - r.t > RUN_HOURS * 3600_000) throw new ApiFail("bad_request", NO_COUNT);
+  return r;
+}
+
 export async function smartPlay(p: Profile, lessonId: string): Promise<SmartPlay | null> {
+  let items: Item[];
+  let title: string;
   if (lessonId === "review") {
     const st = await myLearnState();
-    const items = dueItems(st, istToday())
+    items = dueItems(st, istToday())
       .map((id) => findItem(id))
       .filter((x): x is Item => Boolean(x))
       .slice(0, 12);
-    return { v: 1, id: "review", title: "Review", mode: "review", items: items.map(itemView) };
+    title = "Review";
+  } else {
+    const found = findLesson(lessonId);
+    if (!found) return null;
+    // Never-seen questions first, then wrong ones, right ones last (src/lib/history).
+    const ids = await order(p.id, "learn", found.lesson.items.map((it) => it.id));
+    const rank = new Map(ids.map((id, i) => [id, i]));
+    items = [...found.lesson.items].sort((a, b) => (rank.get(a.id) ?? ids.length) - (rank.get(b.id) ?? ids.length));
+    title = found.lesson.title;
   }
-  const found = findLesson(lessonId);
-  if (!found) return null;
-  // Never-seen questions first, then wrong ones, right ones last (src/lib/history).
-  const ids = await order(p.id, "learn", found.lesson.items.map((it) => it.id));
-  const rank = new Map(ids.map((id, i) => [id, i]));
-  const items = [...found.lesson.items].sort((a, b) => (rank.get(a.id) ?? ids.length) - (rank.get(b.id) ?? ids.length));
-  return { v: 1, id: lessonId, title: found.lesson.title, mode: "lesson", items: items.map(itemView) };
+  const run: RunToken = { k: "run", u: p.id, l: lessonId, n: newId(), items: items.map((it) => it.id), t: Date.now() };
+  return { v: 1, id: lessonId, title, mode: lessonId === "review" ? "review" : "lesson", items: items.map(itemView), run: sign(run) };
 }
 
-type Receipt = { k: "lesson"; u: string; l: string; i: string; ok: boolean; r: boolean; t: number };
+/** One check. `f`: the first check of this item in this run (only these count). */
+type Receipt = { k: "lesson"; u: string; l: string; n: string; i: string; ok: boolean; f: boolean; t: number };
 
-export async function smartCheck(p: Profile, lessonId: string, itemId: string, answer: SmartAnswer, retry: boolean): Promise<SmartCheck | null> {
+/**
+ * Grade one answer. The first check of an item in a run is remembered in the
+ * learn state (bounded), so a second check of the same item is never a first
+ * try, whatever the phone says; only first checks write the answer history.
+ */
+export async function smartCheck(p: Profile, lessonId: string, runToken: string, itemId: string, answer: SmartAnswer): Promise<SmartCheck | null> {
+  const run = readRun(p, lessonId, runToken);
+  if (!run.items.includes(itemId)) throw new ApiFail("bad_request", "That question is not in this round.");
   const it = lessonId === "review" ? findItem(itemId) : findLesson(lessonId)?.lesson.items.find((x) => x.id === itemId);
   if (!it) return null;
   const g = gradeItem(it, answer);
   if (!g) throw new ApiFail("bad_request", "That answer doesn't fit this question.");
-  // The answer history (src/lib/history) counts first tries only, as on the website.
-  if (!retry) await recordHistory(p.id, "learn", [{ item: it.id, correct: g.correct }]).catch(() => false);
-  const receipt: Receipt = { k: "lesson", u: p.id, l: lessonId, i: it.id, ok: g.correct, r: retry, t: Date.now() };
+  const st = await myLearnState();
+  // Review grades only questions that are due today.
+  if (lessonId === "review" && !dueItems(st, istToday()).includes(itemId)) throw new ApiFail("bad_request", "That question is not due for review.");
+  const key = itemKey(run.n, itemId);
+  const first = !(st.usedTickets ?? []).includes(key);
+  if (first) {
+    await save({ ...st, usedTickets: rememberUsed(st.usedTickets, [key], USED_TICKETS_MAX) });
+    await recordHistory(p.id, "learn", [{ item: it.id, correct: g.correct }]).catch(() => false);
+  }
+  const receipt: Receipt = { k: "lesson", u: p.id, l: lessonId, n: run.n, i: it.id, ok: g.correct, f: first, t: Date.now() };
   return { correct: g.correct, answer: g.answer, student: it.student, clinician: it.clinician, receipt: sign(receipt) };
 }
 
-/** Receipts of this student and this run, in order, fresh and unchanged. */
-function readReceipts<T extends { u: string; t: number; k: string }>(p: Profile, kind: T["k"], tokens: readonly string[], fits: (r: T) => boolean): T[] {
+/** Receipts of this student and this run, oldest first, unchanged. */
+function readReceipts<T extends { u: string; t: number; k: string; n: string }>(p: Profile, kind: T["k"], run: string, tokens: readonly string[], fits: (r: T) => boolean): T[] {
   const out: T[] = [];
   const now = Date.now();
   for (const tok of tokens) {
     const r = verify<T>(tok);
-    if (!r || r.k !== kind || r.u !== p.id || typeof r.t !== "number" || now - r.t > RUN_HOURS * 3600_000 || r.t > now + 60_000 || !fits(r)) throw new ApiFail("bad_request", "That round can't be counted. Start it again.");
+    if (!r || r.k !== kind || r.u !== p.id || r.n !== run || typeof r.t !== "number" || now - r.t > RUN_HOURS * 3600_000 || r.t > now + 60_000 || !fits(r)) throw new ApiFail("bad_request", NO_COUNT);
     out.push(r);
   }
-  return out;
+  return out.map((r, i) => ({ r, i })).sort((a, b) => a.r.t - b.r.t || a.i - b.i).map((x) => x.r);
 }
 
-export async function smartFinish(p: Profile, lessonId: string, tokens: readonly string[]): Promise<SmartFinish | null> {
+/** The first-try answer of every question in the run, in the order answered; null when one is missing or extra. */
+export function firstTries(items: readonly string[], list: readonly { i: string; ok: boolean; f: boolean }[]): { id: string; correct: boolean }[] | null {
+  const out: { id: string; correct: boolean }[] = [];
+  for (const r of list) {
+    if (!r.f) continue;
+    if (!items.includes(r.i) || out.some((a) => a.id === r.i)) return null;
+    out.push({ id: r.i, correct: r.ok });
+  }
+  return out.length === items.length ? out : null;
+}
+
+export async function smartFinish(p: Profile, lessonId: string, runToken: string, tokens: readonly string[]): Promise<SmartFinish | null> {
   const found = lessonId === "review" ? null : findLesson(lessonId);
   if (lessonId !== "review" && !found) return null;
-  const list = readReceipts<Receipt>(p, "lesson", tokens, (r) => r.l === lessonId);
-  const seen = new Set<string>();
-  const answers: { id: string; correct: boolean }[] = [];
-  for (const r of list) {
-    if (r.r || seen.has(r.i)) continue;
-    seen.add(r.i);
-    answers.push({ id: r.i, correct: r.ok });
-  }
-  if (!answers.length) throw new ApiFail("bad_request", "Answer a question first.");
+  const run = readRun(p, lessonId, runToken);
   const st = await myLearnState();
+  if ((st.usedRuns ?? []).includes(run.n)) throw new ApiFail("conflict", "This round was already counted.");
+  const list = readReceipts<Receipt>(p, "lesson", run.n, tokens, (r) => r.l === lessonId);
+  // Every question of the run, each by its first check: nothing left out, nothing picked.
+  const answers = firstTries(run.items, list);
+  if (!answers || !answers.length) throw new ApiFail("bad_request", NO_COUNT);
   const { state, payout } = finishLesson(
     st,
     {
@@ -260,14 +304,18 @@ export async function smartFinish(p: Profile, lessonId: string, tokens: readonly
     istToday(),
     Math.random(),
   );
-  const after = await save(state);
+  // Paid and marked used in the same save.
+  const after = await save({ ...state, usedRuns: rememberUsed(state.usedRuns, [run.n], USED_RUNS_MAX) });
   return { payout: payoutView(payout, after) };
 }
 
 /* ------------------------------------------------------------ coach */
 
-type Ticket = { u: string; d: string; c: string; f: Format; o: string[]; s?: string; r: number; t: number };
-type CoachReceipt = { k: "coach"; u: string; d: string; c: string; ok: boolean; r: number; b: number; t: number };
+/** One ask, sealed: the run, a single-use id, the concept and the options. */
+type Ticket = { u: string; d: string; n: string; id: string; c: string; f: Format; o: string[]; s?: string; r: number; t: number };
+type CoachReceipt = { k: "coach"; u: string; d: string; n: string; c: string; ok: boolean; r: number; b: number; t: number };
+/** The session as dealt, sealed: its run id and the concepts first asked in it. */
+type CoachRun = { k: "crun"; u: string; d: string; n: string; ids: string[]; t: number };
 
 function key(): Buffer {
   // Derived from the games secret (src/lib/games/token.ts), never sent anywhere.
@@ -321,13 +369,13 @@ function teachStep(c: Concept, st: LearnState, reason: string): SmartCoachStep {
   };
 }
 
-function askStep(p: Profile, domain: string, c: Concept, st: LearnState, reason: string, repeat: number, forceEasy: boolean): SmartCoachStep {
+function askStep(p: Profile, domain: string, run: string, c: Concept, st: LearnState, reason: string, repeat: number, forceEasy: boolean): SmartCoachStep {
   const lvl = st.coach.concepts[c.id]?.lvl ?? 0;
   const format: Format = forceEasy ? "pick-term" : formatFor(lvl, Math.random);
   const ds = distractors(c, st.coach, 3, Math.random);
   const ids = shuffle([c.id, ...ds.map((d) => d.id)]);
   const tfShown = format === "tf" ? (Math.random() < 0.5 ? c.id : (ds[0]?.id ?? c.id)) : undefined;
-  const ticket: Ticket = { u: p.id, d: domain, c: c.id, f: format, o: format === "pick-term" || format === "pick-meaning" ? ids : [], ...(tfShown ? { s: tfShown } : {}), r: repeat, t: Date.now() };
+  const ticket: Ticket = { u: p.id, d: domain, n: run, id: newId(), c: c.id, f: format, o: format === "pick-term" || format === "pick-meaning" ? ids : [], ...(tfShown ? { s: tfShown } : {}), r: repeat, t: Date.now() };
   const prompt = format === "pick-term" ? "Which term is this?" : format === "pick-meaning" ? "What does this mean?" : format === "tf" ? "True or false?" : "Type the term";
   const question = format === "pick-meaning" ? c.term : format === "tf" ? `${c.term} means: "${conceptById(tfShown!)!.student}"` : `"${c.student}"`;
   const options = format === "pick-term" ? ids.map((id, k) => ({ id: String(k), text: conceptById(id)!.term })) : format === "pick-meaning" ? ids.map((id, k) => ({ id: String(k), text: conceptById(id)!.student })) : [];
@@ -339,14 +387,18 @@ export async function smartCoach(p: Profile, domainRaw: string | null): Promise<
   const st = await myLearnState();
   const today = istToday();
   const steps: SmartCoachStep[] = [];
+  const n = newId();
+  const ids: string[] = [];
   for (const id of buildSession(st.coach, domain, today, Math.random, 10)) {
     const c = conceptById(id);
-    if (!c) continue;
+    if (!c || ids.includes(id)) continue;
+    ids.push(id);
     const cs = st.coach.concepts[id];
     const reason = reasonFor(id, st.coach, today);
     if (!cs || cs.teach) steps.push(teachStep(c, st, reason));
-    steps.push(askStep(p, domain, c, st, reason, 0, !cs));
+    steps.push(askStep(p, domain, n, c, st, reason, 0, !cs));
   }
+  const run: CoachRun = { k: "crun", u: p.id, d: domain, n, ids, t: Date.now() };
   return {
     v: 1,
     domain,
@@ -355,12 +407,13 @@ export async function smartCoach(p: Profile, domainRaw: string | null): Promise<
     mastery: domainMastery(st.coach, domain),
     mixups: topConfusions(st.coach, 3).map((x) => ({ a: x.a.term, b: x.b.term, times: x.times })),
     steps,
+    run: seal(run),
   };
 }
 
 export async function smartCoachCheck(p: Profile, ticketRaw: string, pick: string | null, typed: string | null): Promise<SmartCoachCheck> {
   const tk = unseal<Ticket>(ticketRaw);
-  if (!tk || tk.u !== p.id || Date.now() - tk.t > RUN_HOURS * 3600_000) throw new ApiFail("bad_request", "That question can't be checked. Start the session again.");
+  if (!tk || tk.u !== p.id || typeof tk.id !== "string" || typeof tk.n !== "string" || Date.now() - tk.t > RUN_HOURS * 3600_000) throw new ApiFail("bad_request", "That question can't be checked. Start the session again.");
   const c = conceptById(tk.c);
   if (!c) throw new ApiFail("bad_request", "That question can't be checked. Start the session again.");
   let correct = false;
@@ -382,12 +435,15 @@ export async function smartCoachCheck(p: Profile, ticketRaw: string, pick: strin
     picked = correct ? undefined : ALL_CONCEPTS.find((x) => x.id !== c.id && typedMatches(t, x.term))?.id;
   }
   const st = await myLearnState();
+  // Each ask is checked once: a second try at the same ticket is refused, so no answer can be picked after seeing the first.
+  const used = `C:${tk.id}`;
+  if ((st.usedTickets ?? []).includes(used)) throw new ApiFail("conflict", "That question was already answered.");
   const before = st.coach.concepts[c.id]?.lvl ?? 0;
   const today = istToday();
-  const after = await save({ ...st, coach: recordAnswer(st.coach, c.id, correct, today, picked) });
-  const again: SmartCoachStep[] = !correct && tk.r < MAX_REPEATS ? [teachStep(c, after, "Let's lock this one in"), askStep(p, tk.d, c, after, "Second chance", tk.r + 1, true)] : [];
+  const after = await save({ ...st, coach: recordAnswer(st.coach, c.id, correct, today, picked), usedTickets: rememberUsed(st.usedTickets, [used], USED_TICKETS_MAX) });
+  const again: SmartCoachStep[] = !correct && tk.r < MAX_REPEATS ? [teachStep(c, after, "Let's lock this one in"), askStep(p, tk.d, tk.n, c, after, "Second chance", tk.r + 1, true)] : [];
   const pc = picked ? conceptById(picked) : undefined;
-  const receipt: CoachReceipt = { k: "coach", u: p.id, d: tk.d, c: c.id, ok: correct, r: tk.r, b: before, t: Date.now() };
+  const receipt: CoachReceipt = { k: "coach", u: p.id, d: tk.d, n: tk.n, c: c.id, ok: correct, r: tk.r, b: before, t: Date.now() };
   return {
     correct,
     term: c.term,
@@ -400,23 +456,22 @@ export async function smartCoachCheck(p: Profile, ticketRaw: string, pick: strin
   };
 }
 
-export async function smartCoachFinish(p: Profile, domainRaw: string, tokens: readonly string[]): Promise<SmartCoachFinish> {
+export async function smartCoachFinish(p: Profile, domainRaw: string, runToken: string, tokens: readonly string[]): Promise<SmartCoachFinish> {
   const domain = domainOf(domainRaw);
-  const list = readReceipts<CoachReceipt>(p, "coach", tokens, (r) => r.d === domain);
-  const firsts: { id: string; correct: boolean }[] = [];
-  const before = new Map<string, number>();
-  for (const r of list) {
-    if (before.has(r.c)) continue;
-    before.set(r.c, r.b);
-    firsts.push({ id: r.c, correct: r.ok });
-  }
-  if (!firsts.length) throw new ApiFail("bad_request", "Answer a question first.");
+  const run = unseal<CoachRun>(runToken);
+  if (!run || run.k !== "crun" || run.u !== p.id || run.d !== domain || !Array.isArray(run.ids) || Date.now() - run.t > RUN_HOURS * 3600_000) throw new ApiFail("bad_request", NO_COUNT);
   const st = await myLearnState();
-  const { state, payout } = finishLesson(st, { lessonId: `coach-${domain}`, kind: "coach", answers: firsts, maxCombo: maxComboOf(list) }, istToday(), Math.random());
-  const after = await save(state);
+  if ((st.usedRuns ?? []).includes(run.n)) throw new ApiFail("conflict", "This session was already counted.");
+  const list = readReceipts<CoachReceipt>(p, "coach", run.n, tokens, (r) => r.d === domain);
+  // Only the first ask of each concept counts (a second chance only teaches), and every concept of the session must be there.
+  const answers = firstTries(run.ids, list.map((r) => ({ i: r.c, ok: r.ok, f: r.r === 0 })));
+  if (!answers || !answers.length) throw new ApiFail("bad_request", NO_COUNT);
+  const before = new Map(list.filter((r) => r.r === 0).map((r) => [r.c, r.b] as const));
+  const { state, payout } = finishLesson(st, { lessonId: `coach-${domain}`, kind: "coach", answers, maxCombo: maxComboOf(list) }, istToday(), Math.random());
+  const after = await save({ ...state, usedRuns: rememberUsed(state.usedRuns, [run.n], USED_RUNS_MAX) });
   return {
     payout: payoutView(payout, after),
-    changed: [...before.entries()].map(([id, b]) => ({ term: conceptById(id)?.term ?? id, before: b, after: after.coach.concepts[id]?.lvl ?? 0 })),
+    changed: answers.map((a) => ({ term: conceptById(a.id)?.term ?? a.id, before: before.get(a.id) ?? 0, after: after.coach.concepts[a.id]?.lvl ?? 0 })),
   };
 }
 

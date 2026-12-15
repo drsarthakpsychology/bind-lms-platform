@@ -2305,7 +2305,7 @@ export type AdminLabRow = {
   /** The start of their results (or aim), or null. */
   snippet: string | null;
 };
-/** GET /admin/lab?q=&cohort=&exp= : who has done each practical (any admin, view-only too). "not_ready": the Lab runs table is not in the database yet. */
+/** GET /admin/lab?q=&cohort=&exp=&cursor= : who has done each practical (any admin, view-only too), 200 rows a page. "not_ready": the Lab runs table is not in the database yet. */
 export type AdminLabList = {
   v: 1;
   status: "ok" | "not_ready";
@@ -2313,15 +2313,23 @@ export type AdminLabList = {
   cohorts: { id: string; name: string }[];
   /** Students in the chosen cohort (all students when none is chosen). */
   inScope: number;
+  /** Rows in this view by practical id, over every page. */
+  counts: Record<string, number>;
+  /** Rows in this view over every page. */
+  total: number;
   rows: AdminLabRow[];
+  /** Pass as ?cursor= for the next page; null on the last page. */
+  next: string | null;
 };
 export type AdminLabTable = { caption: string; head: string[]; rows: (string | number)[][]; note?: string };
 export type AdminLabChart =
   | { kind: "bars"; label: string; unit: string; items: { label: string; value: number; highlight?: boolean }[] }
   | { kind: "line"; label: string; yLabel: string; xLabel: string; max?: number; labels: string[]; series: { name: string; values: number[]; dashed?: boolean }[] };
-/** GET /admin/lab/:userId/:exp?run= : one student's practical, read only. 404 when they have none. */
+/** GET /admin/lab/:userId/:exp?run= : one student's practical, read only. 404 only for an unknown practical. */
 export type AdminLabRecord =
   | { v: 1; status: "not_ready" }
+  /** The student has no run of this practical (or there is no such student). */
+  | { v: 1; status: "none" }
   | {
       v: 1;
       status: "ok";
@@ -2378,9 +2386,9 @@ export type SmartAnswer =
   | { kind: "order"; order: number[] }
   | { kind: "sort"; placed: Record<string, 0 | 1> };
 
-/** GET /prep/smart/play/:lesson (a lesson id, or "review" for the questions due again). */
-export type SmartPlay = { v: 1; id: string; title: string; mode: "lesson" | "review"; items: SmartItem[] };
-/** POST /prep/smart/play/:lesson/check { item, answer, retry } : the server grades. `receipt` goes back with finish. */
+/** GET /prep/smart/play/:lesson (a lesson id, or "review" for the questions due again). `run`: send it back with every check and with finish. */
+export type SmartPlay = { v: 1; id: string; title: string; mode: "lesson" | "review"; items: SmartItem[]; run: string };
+/** POST /prep/smart/play/:lesson/check { run, item, answer } : the server grades. Only the first check of an item in a run counts. `receipt` goes back with finish. */
 export type SmartCheck = { correct: boolean; answer: string; student: string; clinician: string; receipt: string };
 /** What a finished lesson or coach session pays. */
 export type SmartPayout = {
@@ -2394,7 +2402,7 @@ export type SmartPayout = {
   goalHit: boolean;
   level: { level: number; title: string; toNext: number | null; nextTitle: string | null };
 };
-/** POST /prep/smart/play/:lesson/finish { receipts } : every receipt of the run, in order. */
+/** POST /prep/smart/play/:lesson/finish { run, receipts } : every receipt of the run. Each question of the run must have its first check; a run is paid once (409 after). */
 export type SmartFinish = { payout: SmartPayout };
 
 /** One step of a coach session. A teach card shows the term; an ask never names the right option. */
@@ -2410,8 +2418,10 @@ export type SmartCoach = {
   mastery: { pct: number; seen: number; total: number; mastered: number };
   mixups: { a: string; b: string; times: number }[];
   steps: SmartCoachStep[];
+  /** Send back with finish. */
+  run: string;
 };
-/** POST /prep/smart/coach/check { ticket, pick?, typed? } */
+/** POST /prep/smart/coach/check { ticket, pick?, typed? } : each ticket once (409 after). */
 export type SmartCoachCheck = {
   correct: boolean;
   term: string;
@@ -2424,7 +2434,7 @@ export type SmartCoachCheck = {
   again: SmartCoachStep[];
   receipt: string;
 };
-/** POST /prep/smart/coach/finish { domain, receipts } */
+/** POST /prep/smart/coach/finish { domain, run, receipts } : the first ask of every concept in the session must be there; a session is paid once (409 after). */
 export type SmartCoachFinish = { payout: SmartPayout; changed: { term: string; before: number; after: number }[] };
 
 /** One thing to revise. `open` says which app screen: review and coach are Smart practice; others use `target`. */

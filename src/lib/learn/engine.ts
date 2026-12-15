@@ -49,7 +49,30 @@ export type LearnState = {
   study: StudyProgress;
   /** Psychology Lab: experiment id → record. */
   lab: Record<string, LabRecord>;
+  /**
+   * Server-graded rounds already paid (the app's Smart practice), newest last,
+   * at most USED_RUNS_MAX. A run id here is never paid again.
+   */
+  usedRuns?: string[];
+  /** Server-graded checks already made (coach tickets, first checks of a lesson item), newest last, at most USED_TICKETS_MAX. */
+  usedTickets?: string[];
 };
+
+export const USED_RUNS_MAX = 50;
+export const USED_TICKETS_MAX = 500;
+const USED_ID = /^[A-Za-z0-9:_-]{1,80}$/;
+
+/** Add ids to a bounded "already used" list: no repeats, newest last, the oldest dropped past `max`. */
+export function rememberUsed(list: readonly string[] | undefined, ids: readonly string[], max: number): string[] {
+  const out = (list ?? []).filter((x) => !ids.includes(x));
+  for (const id of ids) if (USED_ID.test(id) && !out.includes(id)) out.push(id);
+  return out.slice(-max);
+}
+
+function usedList(x: unknown, max: number): string[] | undefined {
+  if (!Array.isArray(x)) return undefined;
+  return rememberUsed([], x.filter((v): v is string => typeof v === "string"), max);
+}
 
 /** One Psychology Lab experiment, for one student. */
 export type LabRecord = {
@@ -220,7 +243,14 @@ export function normalise(raw: unknown): LearnState {
     study: normaliseStudy(r.study),
     lab: normaliseLab(r.lab),
     notesRead: Object.fromEntries(Object.entries(obj(r.notesRead)).filter(([, v]) => typeof v === "string")) as Record<string, string>,
+    ...used(r),
   };
+}
+
+function used(r: Record<string, unknown>): Pick<LearnState, "usedRuns" | "usedTickets"> {
+  const runs = usedList(r.usedRuns, USED_RUNS_MAX);
+  const tickets = usedList(r.usedTickets, USED_TICKETS_MAX);
+  return { ...(runs ? { usedRuns: runs } : {}), ...(tickets ? { usedTickets: tickets } : {}) };
 }
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;

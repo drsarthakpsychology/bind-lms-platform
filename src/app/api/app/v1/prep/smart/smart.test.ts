@@ -112,66 +112,139 @@ describe("quiz path and lesson play", () => {
     expect((await read(await setGoal(appReq("/prep/smart/quizzes", { method: "PUT", body: { dailyGoal: 7 } }), noParams))).status).toBe(400);
   });
 
-  it("plays a lesson: checks on the server, then pays from receipts", async () => {
+  async function start(id = lesson.id) {
+    const r = await read(await play(appReq(`/prep/smart/play/${id}`), params({ lesson: id })));
+    return r.data as { run: string; items: { id: string }[] };
+  }
+  const checkOne = async (run: string, item: Item, answer: unknown, id = lesson.id) =>
+    (await read(await check(appReq(`/prep/smart/play/${id}/check`, { method: "POST", body: { run, item: item.id, answer } }), params({ lesson: id })))).data as { correct: boolean; student: string; receipt: string };
+  const finishWith = async (run: string, receipts: string[], id = lesson.id) => read(await finish(appReq(`/prep/smart/play/${id}/finish`, { method: "POST", body: { run, receipts } }), params({ lesson: id })));
+  const xp = () => (h.state as { xp: number }).xp;
+
+  it("plays a lesson: checks on the server, then pays once from receipts", async () => {
     const r = await read(await play(appReq(`/prep/smart/play/${lesson.id}`), P));
     expect(r.status).toBe(200);
-    expect(JSON.stringify(r.data)).not.toMatch(/"answer"|"student"|"clinician"/);
+    expect(typeof r.data.run).toBe("string");
+    expect(JSON.stringify(r.data.items)).not.toMatch(/"answer"|"student"|"clinician"/);
     const receipts: string[] = [];
     for (const it of lesson.items) {
-      const c = await read(await check(appReq(`/prep/smart/play/${lesson.id}/check`, { method: "POST", body: { item: it.id, answer: rightAnswer(it) } }), P));
-      expect(c.data.correct).toBe(true);
-      expect(c.data.student).toBe(it.student);
-      receipts.push(c.data.receipt);
+      const c = await checkOne(r.data.run, it, rightAnswer(it));
+      expect(c.correct).toBe(true);
+      expect(c.student).toBe(it.student);
+      receipts.push(c.receipt);
     }
     expect(h.recorded.flatMap((x) => x.answers)).toHaveLength(lesson.items.length);
-    const f = await read(await finish(appReq(`/prep/smart/play/${lesson.id}/finish`, { method: "POST", body: { receipts } }), P));
+    const f = await finishWith(r.data.run, receipts);
     expect(f.status).toBe(200);
     expect(f.data.payout.stars).toBe(3);
     expect(f.data.payout.xp).toBeGreaterThan(0);
     expect((h.state as { lessons: Record<string, { stars: number }> }).lessons[lesson.id]!.stars).toBe(3);
+    // The same finish again pays nothing.
+    const before = xp();
+    const again = await finishWith(r.data.run, receipts);
+    expect(again.status).toBe(409);
+    expect(xp()).toBe(before);
   });
 
-  it("refuses a forged receipt and an unknown lesson", async () => {
-    expect((await read(await finish(appReq(`/prep/smart/play/${lesson.id}/finish`, { method: "POST", body: { receipts: ["eyJrIjoibGVzc29uIn0.forged"] } }), P))).status).toBe(400);
+  it("a second check of an item is never a first try, and writes no answer history", async () => {
+    const { run } = await start();
+    const it = lesson.items.find((x) => x.kind === "tf" || x.kind === "mcq")!;
+    const wrong = it.kind === "tf" ? { kind: "tf", value: !it.answer } : { kind: "mcq", option: (secretOrder(it.id, "o", (it as { options: string[] }).options.length).indexOf((it as { answer: number }).answer) + 1) % (it as { options: string[] }).options.length };
+    const first = await checkOne(run, it, wrong);
+    const second = await checkOne(run, it, rightAnswer(it));
+    expect(first.correct).toBe(false);
+    expect(second.correct).toBe(true);
+    expect(h.recorded.flatMap((x) => x.answers)).toEqual([{ item: it.id, correct: false }]);
+    // Cherry-picking: the right second check in place of the wrong first one is refused.
+    const rest: string[] = [];
+    for (const x of lesson.items) if (x.id !== it.id) rest.push((await checkOne(run, x, rightAnswer(x))).receipt);
+    const before = xp();
+    expect((await finishWith(run, [second.receipt, ...rest])).status).toBe(400);
+    expect(xp()).toBe(before);
+    // With every receipt, the wrong first try counts.
+    const ok = await finishWith(run, [first.receipt, second.receipt, ...rest]);
+    expect(ok.status).toBe(200);
+    expect(ok.data.payout.stars).toBeLessThan(3);
+  });
+
+  it("refuses a round with a question left out, a receipt from another run, and a forged one", async () => {
+    const a = await start();
+    const b = await start();
+    const ra = await checkOne(a.run, lesson.items[0]!, rightAnswer(lesson.items[0]!));
+    const others: string[] = [];
+    for (const x of lesson.items.slice(1)) others.push((await checkOne(b.run, x, rightAnswer(x))).receipt);
+    expect((await finishWith(b.run, others)).status).toBe(400);
+    expect((await finishWith(b.run, [ra.receipt, ...others])).status).toBe(400);
+    expect((await finishWith(a.run, ["eyJrIjoibGVzc29uIn0.forged"])).status).toBe(400);
     expect((await read(await play(appReq("/prep/smart/play/nope"), params({ lesson: "nope" })))).status).toBe(404);
   });
 
-  it("review with nothing due is an empty list", async () => {
+  it("review with nothing due is an empty list, and grades only questions that are due", async () => {
     const r = await read(await play(appReq("/prep/smart/play/review"), params({ lesson: "review" })));
     expect(r.data).toMatchObject({ id: "review", mode: "review", items: [] });
+    const it = lesson.items[0]!;
+    h.state = { ...emptyState(), srs: { [it.id]: { box: 1, due: "2020-01-01" } } };
+    const due = await start("review");
+    expect(due.items.map((x) => x.id)).toEqual([it.id]);
+    // No longer due by the time of the check: refused.
+    h.state = { ...emptyState(), srs: { [it.id]: { box: 2, due: "2999-01-01" } } };
+    expect((await read(await check(appReq("/prep/smart/play/review/check", { method: "POST", body: { run: due.run, item: it.id, answer: rightAnswer(it) } }), params({ lesson: "review" })))).status).toBe(400);
   });
 });
 
 describe("coach", () => {
-  it("asks without naming the answer, checks, teaches again when wrong, and pays at the end", async () => {
+  type Ask = { kind: "ask"; ticket: string; reason: string };
+  const tick = (t: string) => unseal<{ c: string; o: string[] }>(t)!;
+  const ask = async (ticket: string, pick: string) => read(await coachCheck(appReq("/prep/smart/coach/check", { method: "POST", body: { ticket, pick } }), noParams));
+  const coachFin = async (body: unknown) => read(await coachFinish(appReq("/prep/smart/coach/finish", { method: "POST", body }), noParams));
+
+  it("asks without naming the answer, checks each ticket once, gives a second chance, and pays once", async () => {
     const r = await read(await coach(appReq("/prep/smart/coach?domain=psychopathology"), noParams));
     expect(r.status).toBe(200);
     expect(r.data.domain).toBe("psychopathology");
-    const ask = r.data.steps.find((s: { kind: string }) => s.kind === "ask");
-    expect(ask.format).toBe("pick-term");
+    const asks = (r.data.steps as { kind: string }[]).filter((s): s is Ask => s.kind === "ask");
+    expect(asks.length).toBeGreaterThan(1);
     // The ticket is sealed: the phone cannot read which option is right.
-    expect(Buffer.from(ask.ticket, "base64url").toString("latin1")).not.toMatch(/"c":/);
-    const tk = unseal<{ c: string; o: string[] }>(ask.ticket)!;
-    const right = String(tk.o.indexOf(tk.c));
-    const wrong = String((tk.o.indexOf(tk.c) + 1) % tk.o.length);
-    const bad = await read(await coachCheck(appReq("/prep/smart/coach/check", { method: "POST", body: { ticket: ask.ticket, pick: wrong } }), noParams));
+    expect(Buffer.from(asks[0]!.ticket, "base64url").toString("latin1")).not.toMatch(/"c":/);
+    const receipts: string[] = [];
+    // First ask wrong on purpose.
+    const t0 = tick(asks[0]!.ticket);
+    const bad = await ask(asks[0]!.ticket, String((t0.o.indexOf(t0.c) + 1) % t0.o.length));
     expect(bad.data.correct).toBe(false);
     expect(bad.data.picked).not.toBeNull();
     expect(bad.data.again.map((s: { kind: string }) => s.kind)).toEqual(["teach", "ask"]);
-    const good = await read(await coachCheck(appReq("/prep/smart/coach/check", { method: "POST", body: { ticket: bad.data.again[1].ticket, pick: String(unseal<{ c: string; o: string[] }>(bad.data.again[1].ticket)!.o.indexOf(tk.c)) } }), noParams));
+    receipts.push(bad.data.receipt);
+    // The same ticket again is refused (no picking after seeing the answer).
+    expect((await ask(asks[0]!.ticket, String(t0.o.indexOf(t0.c)))).status).toBe(409);
+    const second = tick(bad.data.again[1].ticket);
+    const good = await ask(bad.data.again[1].ticket, String(second.o.indexOf(second.c)));
     expect(good.data.correct).toBe(true);
-    expect(right).not.toBe(wrong);
-    const f = await read(await coachFinish(appReq("/prep/smart/coach/finish", { method: "POST", body: { domain: "psychopathology", receipts: [bad.data.receipt, good.data.receipt] } }), noParams));
+    receipts.push(good.data.receipt);
+    const rest: string[] = [];
+    for (const a of asks.slice(1)) {
+      const t = tick(a.ticket);
+      rest.push((await ask(a.ticket, String(t.o.indexOf(t.c)))).data.receipt);
+    }
+    // Dropping the wrong first answer and sending the second chance in its place is refused.
+    const before = (h.state as { xp: number }).xp;
+    expect((await coachFin({ domain: "psychopathology", run: r.data.run, receipts: [good.data.receipt, ...rest] })).status).toBe(400);
+    expect((h.state as { xp: number }).xp).toBe(before);
+    const f = await coachFin({ domain: "psychopathology", run: r.data.run, receipts: [...receipts, ...rest] });
     expect(f.status).toBe(200);
-    expect(f.data.changed).toHaveLength(1);
-    expect(h.saves.length).toBeGreaterThanOrEqual(3);
+    expect(f.data.changed).toHaveLength(asks.length);
+    const paid = (h.state as { xp: number }).xp;
+    expect(paid).toBeGreaterThan(before);
+    // Replayed: refused, and no XP.
+    expect((await coachFin({ domain: "psychopathology", run: r.data.run, receipts: [...receipts, ...rest] })).status).toBe(409);
+    expect((h.state as { xp: number }).xp).toBe(paid);
   });
 
-  it("a ticket from another student is refused", async () => {
+  it("a tampered ticket or run is refused", async () => {
     const r = await read(await coach(appReq("/prep/smart/coach"), noParams));
-    const ask = r.data.steps.find((s: { kind: string }) => s.kind === "ask");
-    const tampered = ask.ticket.slice(0, -4) + (ask.ticket.endsWith("AAAA") ? "BBBB" : "AAAA");
-    expect((await read(await coachCheck(appReq("/prep/smart/coach/check", { method: "POST", body: { ticket: tampered, pick: "0" } }), noParams))).status).toBe(400);
+    const a = (r.data.steps as { kind: string }[]).find((s): s is Ask => s.kind === "ask")!;
+    const tampered = a.ticket.slice(0, -4) + (a.ticket.endsWith("AAAA") ? "BBBB" : "AAAA");
+    expect((await ask(tampered, "0")).status).toBe(400);
+    expect((await coachFin({ domain: "all", run: "nope", receipts: ["x"] })).status).toBe(400);
   });
 });
 

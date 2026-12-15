@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { ScrollView, View } from "react-native";
@@ -7,7 +7,9 @@ import type { AdminLabChart, AdminLabList, AdminLabRecord, AdminLabRow, AdminLab
 import { pushOnce } from "@/api/prefetch";
 import { keys } from "@/api/queries";
 import { api } from "@/auth";
-import { Row, RowsSkeleton, screenList, T } from "@/ds";
+import { messageOf } from "@/api/errors";
+import { Button, Row, RowsSkeleton, screenList, T } from "@/ds";
+import { toast } from "@/ds/toast";
 import { space, useTheme } from "@/theme";
 import { day } from "../format";
 import { Block, Facts, Figures, FilterChips, Loaded, Meter, Notice, Quiet, SearchBox, Status } from "../kit";
@@ -23,11 +25,23 @@ import { EmptyState, ListRow, Panel, Screen } from "../ui";
 
 const enc = encodeURIComponent;
 
-export const useAdminLab = (cohort: string, exp: string) =>
+const labPath = (f: { cohort: string; exp: string; q: string; cursor?: string }) => {
+  const qs = new URLSearchParams();
+  if (f.cohort) qs.set("cohort", f.cohort);
+  if (f.exp) qs.set("exp", f.exp);
+  if (f.q) qs.set("q", f.q);
+  if (f.cursor) qs.set("cursor", f.cursor);
+  const t = qs.toString();
+  return `/admin/lab${t ? `?${t}` : ""}`;
+};
+
+/** The first page of the list for these filters (the server pages 200 at a time). The last answer stays while a new filter loads. */
+export const useAdminLab = (cohort: string, exp: string, q: string) =>
   useQuery({
-    queryKey: keys.admin("lab", `${cohort}|${exp}`),
-    queryFn: () => api.get<AdminLabList>(`/admin/lab?${new URLSearchParams({ ...(cohort ? { cohort } : {}), ...(exp ? { exp } : {}) }).toString()}`),
+    queryKey: keys.admin("lab", `${cohort}|${exp}|${q}`),
+    queryFn: () => api.get<AdminLabList>(labPath({ cohort, exp, q })),
     staleTime: 60_000,
+    placeholderData: keepPreviousData,
   });
 
 export const useAdminLabRecord = (userId: string, exp: string, run: string) =>
@@ -45,28 +59,59 @@ export function labReportLine(r: Pick<AdminLabRow, "report">): { text: string; t
   return { text, tone: r.report.met === r.report.total ? "ok" : "warn" };
 }
 
-/** Rows filtered by name (on the phone, so typing never waits for the network), grouped under each practical. */
-export function labListItems(d: Pick<AdminLabList, "rows" | "practicals">, search: string, exp: string): LabItem[] {
-  const q = search.trim().toLowerCase();
-  const rows = q ? d.rows.filter((r) => r.name.toLowerCase().includes(q)) : d.rows;
+/**
+ * The loaded rows under each practical's heading, with the server's count for
+ * the whole view. A practical nobody has done shows its "no one" line once
+ * every page is in.
+ */
+export function labListItems(d: Pick<AdminLabList, "practicals" | "counts">, rows: readonly AdminLabRow[], exp: string, more: boolean): LabItem[] {
   const out: LabItem[] = [];
   for (const p of d.practicals) {
     if (exp && p.id !== exp) continue;
     const list = rows.filter((r) => r.exp === p.id);
-    out.push({ kind: "head", id: p.id, title: p.title, count: list.length, empty: list.length === 0 });
+    const count = d.counts[p.id] ?? list.length;
+    if (!list.length && (count > 0 || more)) continue;
+    out.push({ kind: "head", id: p.id, title: p.title, count, empty: count === 0 });
     for (const r of list) out.push({ kind: "row", row: r });
   }
   return out;
 }
 type LabItem = { kind: "head"; id: string; title: string; count: number; empty: boolean } | { kind: "row"; row: AdminLabRow };
 
+/** Typing waits this long before the server is asked. */
+const SEARCH_WAIT_MS = 300;
+
 export function AdminLabScreen() {
   const [cohort, setCohort] = React.useState("");
   const [exp, setExp] = React.useState("");
   const [search, setSearch] = React.useState("");
-  const q = useAdminLab(cohort, exp);
+  const [needle, setNeedle] = React.useState("");
+  React.useEffect(() => {
+    const t = setTimeout(() => setNeedle(search.trim().slice(0, 80)), SEARCH_WAIT_MS);
+    return () => clearTimeout(t);
+  }, [search]);
+  const q = useAdminLab(cohort, exp, needle);
   const d = q.data;
-  const items = d && d.status === "ok" ? labListItems(d, search, exp) : [];
+  // Later pages, for this view only: a new filter starts again from the first page.
+  const view = `${cohort}|${exp}|${needle}|${d?.status === "ok" ? d.total : ""}`;
+  const [extra, setExtra] = React.useState<{ view: string; rows: AdminLabRow[]; next: string | null }>({ view, rows: [], next: null });
+  const [loadingMore, setLoadingMore] = React.useState(false);
+  const pages = extra.view === view ? extra : { view, rows: [], next: null };
+  const next = pages.rows.length ? pages.next : d?.status === "ok" ? d.next : null;
+  const rows = d && d.status === "ok" ? [...d.rows, ...pages.rows] : [];
+  const showMore = async () => {
+    if (!next || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const r = await api.get<AdminLabList>(labPath({ cohort, exp, q: needle, cursor: next }));
+      setExtra({ view, rows: [...pages.rows, ...r.rows], next: r.next });
+    } catch (e) {
+      toast.show(messageOf(e));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+  const items = d && d.status === "ok" ? labListItems(d, rows, exp, !!next) : [];
   const list =
     d && d.status === "ok"
       ? screenList<LabItem>({
@@ -78,7 +123,7 @@ export function AdminLabScreen() {
               return (
                 <View style={{ paddingTop: i === 0 ? 0 : space[5], paddingBottom: space[2], gap: space[2] }}>
                   <Block title={it.title} count={it.count || undefined} />
-                  {it.empty ? <Quiet>{`No one has done this one${search.trim() || cohort ? " in this view" : " yet"}.`}</Quiet> : null}
+                  {it.empty ? <Quiet>{`No one has done this one${needle || cohort ? " in this view" : " yet"}.`}</Quiet> : null}
                 </View>
               );
             }
@@ -107,6 +152,11 @@ export function AdminLabScreen() {
               </ListRow>
             );
           },
+          after: next ? (
+            <View style={{ paddingTop: space[4] }}>
+              <Button kind="quiet" label="Show more" busy={loadingMore} onPress={() => void showMore()} testID="lab-more" />
+            </View>
+          ) : undefined,
         })
       : undefined;
   return (
@@ -122,12 +172,8 @@ export function AdminLabScreen() {
               </View>
               <FilterChips label="Cohort" value={cohort} onChange={setCohort} options={[{ id: "", name: "All cohorts" }, ...data.cohorts.map((c) => ({ id: c.id, name: c.name })), { id: "none", name: "No cohort" }]} testID="lab-cohort" />
               <FilterChips label="Practical" value={exp} onChange={setExp} options={[{ id: "", name: "All practicals" }, ...data.practicals.map((p) => ({ id: p.id, name: p.title }))]} testID="lab-exp" />
-              <Figures
-                items={data.practicals
-                  .filter((p) => !exp || p.id === exp)
-                  .map((p) => ({ value: `${data.rows.filter((r) => r.exp === p.id).length} of ${data.inScope}`, label: `${p.title} done` }))}
-              />
-              {!data.rows.length ? <EmptyState title="No Lab work yet" body="Student practicals show here once they are done." testID="lab-empty" /> : null}
+              <Figures items={data.practicals.filter((p) => !exp || p.id === exp).map((p) => ({ value: `${data.counts[p.id] ?? 0} of ${data.inScope}`, label: `${p.title} done` }))} />
+              {!data.total && !needle && !cohort && !exp ? <EmptyState title="No Lab work yet" body="Student practicals show here once they are done." testID="lab-empty" /> : null}
             </View>
           )
         }
@@ -227,6 +273,8 @@ export function AdminLabRecordScreen() {
         {(r) =>
           r.status === "not_ready" ? (
             <Notice>Not ready yet. The Lab runs table is not in the database.</Notice>
+          ) : r.status === "none" ? (
+            <EmptyState title="No record" body="This student has no run of this practical." testID="lab-none" />
           ) : (
             <View style={{ gap: space[6] }}>
               {r.runs.length > 1 ? (

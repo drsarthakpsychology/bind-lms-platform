@@ -135,8 +135,11 @@ describe("quiz path and a lesson", () => {
     await waitFor(() => expect(screen.getByTestId("smart-payout")).toBeTruthy(), { timeout: 4000 });
     const checks = sent("/prep/smart/play/signs-1/check");
     expect(checks).toHaveLength(6);
-    expect((checks[5]!.body as { retry: boolean }).retry).toBe(true);
-    const fin = sent("/prep/smart/play/signs-1/finish")[0]!.body as { receipts: string[] };
+    // Every check carries the run; the server, not the phone, knows which check was the first.
+    expect(checks.every((c) => (c.body as { run: string }).run === "mock-run-signs-1")).toBe(true);
+    expect(JSON.stringify(checks.map((c) => c.body))).not.toMatch(/"retry"/);
+    const fin = sent("/prep/smart/play/signs-1/finish")[0]!.body as { run: string; receipts: string[] };
+    expect(fin.run).toBe("mock-run-signs-1");
     expect(fin.receipts).toHaveLength(6);
     // Nothing the phone sent carries a score.
     expect(JSON.stringify(fin)).not.toMatch(/"(score|xp|stars)"/);

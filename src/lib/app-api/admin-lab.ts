@@ -43,27 +43,35 @@ export function toLabRow(r: TeacherRow): AdminLabRow {
 
 export const PRACTICALS_LIST = () => PRACTICAL_IDS.map((id) => ({ id, title: expLabel(id) }));
 
-/** GET /admin/lab: every student's practicals, filtered like the website's form (cohort, practical, name). */
-export async function adminLabList(f: { q?: string; cohort?: string; exp?: string }): Promise<AdminLabList> {
+export const LAB_PAGE = 200;
+
+/** GET /admin/lab: every student's practicals, filtered like the website's form (cohort, practical, name), a page at a time. */
+export async function adminLabList(f: { q?: string; cohort?: string; exp?: string; cursor?: string | null }): Promise<AdminLabList> {
   const data = await loadTeacherData();
   const practicals = PRACTICALS_LIST();
-  if (data.status === "not-ready") return { v: 1, status: "not_ready", practicals, cohorts: [], inScope: 0, rows: [] };
+  if (data.status === "not-ready") return { v: 1, status: "not_ready", practicals, cohorts: [], inScope: 0, counts: {}, total: 0, rows: [], next: null };
   if (data.status !== "ok") throw new ApiFail("server_error", "Lab work didn't load. Try again.");
   const q = (f.q ?? "").slice(0, 80);
   const exp = f.exp && PRACTICAL_IDS.includes(f.exp) ? f.exp : "";
   const cohortOk = f.cohort === "none" || data.cohorts.some((c) => c.id === f.cohort);
   const cohort = cohortOk ? (f.cohort ?? "") : "";
-  const rows = filterRows(data.rows, { q, cohort, exp });
+  // Practicals in the website's order, then names, so a page never splits a group out of order.
+  const rank = new Map(PRACTICAL_IDS.map((id, i) => [id, i]));
+  const rows = filterRows(data.rows, { q, cohort, exp }).sort((a, b) => (rank.get(a.exp) ?? 99) - (rank.get(b.exp) ?? 99) || a.name.localeCompare(b.name) || a.userId.localeCompare(b.userId));
   const inScope = data.students.filter((s) => (!cohort ? true : cohort === "none" ? !s.cohortId : s.cohortId === cohort)).length;
-  return { v: 1, status: "ok", practicals, cohorts: data.cohorts, inScope, rows: rows.map(toLabRow) };
+  const counts = Object.fromEntries(PRACTICAL_IDS.map((id) => [id, rows.filter((r) => r.exp === id).length]));
+  const at = /^\d{1,6}$/.test(f.cursor ?? "") ? Math.min(Number(f.cursor), rows.length) : 0;
+  const page = rows.slice(at, at + LAB_PAGE);
+  const next = at + LAB_PAGE < rows.length ? String(at + LAB_PAGE) : null;
+  return { v: 1, status: "ok", practicals, cohorts: data.cohorts, inScope, counts, total: rows.length, rows: page.map(toLabRow), next };
 }
 
-/** GET /admin/lab/:userId/:exp?run=: one student's practical, with its numbers and full report. Null when there is none. */
+/** GET /admin/lab/:userId/:exp?run=: one student's practical, with its numbers and full report. Null for an unknown practical. */
 export async function adminLabRecord(userId: string, exp: string, runId: string | null): Promise<AdminLabRecord | null> {
   const practical = practicalById(exp);
   if (!practical) return null;
   const res = await loadStudentLab(userId, exp);
-  if (res.status === "none") return null;
+  if (res.status === "none") return { v: 1, status: "none" };
   if (res.status === "not-ready") return { v: 1, status: "not_ready" };
   if (res.status !== "ok") throw new ApiFail("server_error", "This student's Lab work didn't load. Try again.");
 

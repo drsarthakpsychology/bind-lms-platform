@@ -37,13 +37,16 @@ const ROWS: AdminLabRow[] = [
 export function labList(query: Record<string, string>, empty: boolean): AdminLabList {
   const cohort = query.cohort ?? "";
   const exp = query.exp ?? "";
-  const rows = (empty ? [] : ROWS).filter((r) => (!cohort || (cohort === "none" ? !r.cohortId : r.cohortId === cohort)) && (!exp || r.exp === exp));
-  return { v: 1, status: "ok", practicals: PRACTICALS, cohorts: COHORTS, inScope: cohort === "none" ? 1 : cohort ? 4 : 5, rows };
+  const q = (query.q ?? "").toLowerCase();
+  const rows = (empty ? [] : ROWS).filter((r) => (!cohort || (cohort === "none" ? !r.cohortId : r.cohortId === cohort)) && (!exp || r.exp === exp) && (!q || r.name.toLowerCase().includes(q)));
+  const counts = Object.fromEntries(PRACTICALS.map((p) => [p.id, rows.filter((r) => r.exp === p.id).length]));
+  return { v: 1, status: "ok", practicals: PRACTICALS, cohorts: COHORTS, inScope: cohort === "none" ? 1 : cohort ? 4 : 5, counts, total: rows.length, rows, next: null };
 }
 
 export function labRecord(userId: string, exp: string, run: string | undefined): AdminLabRecord | null {
+  if (!PRACTICALS.some((p) => p.id === exp)) return null;
   const r = ROWS.find((x) => x.userId === userId && x.exp === exp);
-  if (!r) return null;
+  if (!r) return { v: 1, status: "none" };
   const runs = [
     { id: "run-2", at: "2026-12-10T06:30:00Z", modeLabel: "Timed" },
     { id: "run-1", at: "2026-12-08T11:05:00Z", modeLabel: "Sample data" },

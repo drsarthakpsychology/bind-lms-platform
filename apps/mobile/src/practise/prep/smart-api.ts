@@ -32,10 +32,10 @@ export const useSmartCoach = (domain: string, run = 0) => useQuery({ queryKey: s
 
 export const smartCalls = {
   setGoal: (dailyGoal: number) => api.put<SmartQuizzes>("/prep/smart/quizzes", { dailyGoal }),
-  check: (lesson: string, item: string, answer: SmartAnswer, retry: boolean) => api.post<SmartCheck>(`/prep/smart/play/${enc(lesson)}/check`, { item, answer, retry }),
-  finish: (lesson: string, receipts: string[]) => api.post<SmartFinish>(`/prep/smart/play/${enc(lesson)}/finish`, { receipts }),
+  check: (lesson: string, run: string, item: string, answer: SmartAnswer) => api.post<SmartCheck>(`/prep/smart/play/${enc(lesson)}/check`, { run, item, answer }),
+  finish: (lesson: string, run: string, receipts: string[]) => api.post<SmartFinish>(`/prep/smart/play/${enc(lesson)}/finish`, { run, receipts }),
   coachCheck: (ticket: string, pick: string | null, typed: string | null) => api.post<SmartCoachCheck>("/prep/smart/coach/check", { ticket, pick, typed }),
-  coachFinish: (domain: string, receipts: string[]) => api.post<SmartCoachFinish>("/prep/smart/coach/finish", { domain, receipts }),
+  coachFinish: (domain: string, run: string, receipts: string[]) => api.post<SmartCoachFinish>("/prep/smart/coach/finish", { domain, run, receipts }),
 };
 
 /** The app screen for a lesson, the review, or the coach. */

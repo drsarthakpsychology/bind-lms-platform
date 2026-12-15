@@ -55,6 +55,21 @@ describe("GET /admin/lab", () => {
     expect(r.data.practicals.map((p: { id: string }) => p.id)).toEqual([...PRACTICAL_IDS]);
     expect(r.data.rows[0]).toMatchObject({ name: "Asha Rao", key: "42 ms", modeLabel: "Timed", report: { met: 3, total: 5, hasText: true }, snippet: "Faster on the easy ones" });
     expect(r.data.rows[1]).toMatchObject({ name: "Meera", key: null, report: null, snippet: null, usable: false });
+    expect(r.data).toMatchObject({ total: 2, next: null });
+    expect(r.data.counts[EXP]).toBe(2);
+  });
+
+  it("pages long lists 200 at a time, with counts over every page", async () => {
+    const many = Array.from({ length: 250 }, (_, i) => row({ userId: `u${String(i).padStart(3, "0")}`, name: `Student ${String(i).padStart(3, "0")}` }));
+    h.data.mockResolvedValue({ status: "ok", rows: many, cohorts: [], students: many.map((m) => ({ id: m.userId, name: m.name, cohortId: null })) });
+    const p1 = await read(await list(appReq("/admin/lab", { token: ADMIN_TOKEN }), noParams));
+    expect(p1.data.rows).toHaveLength(200);
+    expect(p1.data).toMatchObject({ total: 250, next: "200", inScope: 250 });
+    expect(p1.data.counts[EXP]).toBe(250);
+    const p2 = await read(await list(appReq("/admin/lab?cursor=200", { token: ADMIN_TOKEN }), noParams));
+    expect(p2.data.rows).toHaveLength(50);
+    expect(p2.data.next).toBeNull();
+    expect(p2.data.rows[0].name).toBe("Student 200");
   });
 
   it("filters by cohort and name, and a view-only admin can read it", async () => {
@@ -68,13 +83,13 @@ describe("GET /admin/lab", () => {
 
   it("says not ready when the table is missing, and refuses students", async () => {
     h.data.mockResolvedValueOnce({ status: "not-ready" });
-    expect((await read(await list(appReq("/admin/lab", { token: ADMIN_TOKEN }), noParams))).data).toMatchObject({ status: "not_ready", rows: [] });
+    expect((await read(await list(appReq("/admin/lab", { token: ADMIN_TOKEN }), noParams))).data).toMatchObject({ status: "not_ready", rows: [], next: null });
     expect((await read(await list(appReq("/admin/lab"), noParams))).status).toBe(403);
   });
 });
 
 describe("GET /admin/lab/:userId/:exp", () => {
-  it("opens the run with a report and gives the report text; an unknown one is 404", async () => {
+  it("opens the run with a report and gives the report text; no record is \"none\"; an unknown practical is 404", async () => {
     h.student.mockResolvedValue({
       status: "ok",
       name: "Asha Rao",
@@ -90,7 +105,9 @@ describe("GET /admin/lab/:userId/:exp", () => {
     expect(r.data.runs).toHaveLength(2);
     expect(r.data.report.sections[0]).toEqual({ title: "Aim", text: "An aim" });
     h.student.mockResolvedValueOnce({ status: "none" });
-    expect((await read(await record(appReq(`/admin/lab/${STUDENT_ID}/${EXP}`, { token: ADMIN_TOKEN }), params({ userId: STUDENT_ID, exp: EXP })))).status).toBe(404);
+    const none = await read(await record(appReq(`/admin/lab/${STUDENT_ID}/${EXP}`, { token: ADMIN_TOKEN }), params({ userId: STUDENT_ID, exp: EXP })));
+    expect(none.status).toBe(200);
+    expect(none.data).toEqual({ v: 1, status: "none" });
     expect((await read(await record(appReq(`/admin/lab/${STUDENT_ID}/nope`, { token: ADMIN_TOKEN }), params({ userId: STUDENT_ID, exp: "nope" })))).status).toBe(404);
   });
 });

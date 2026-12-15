@@ -28,11 +28,14 @@ describe("lab work rules", () => {
     expect(labReportLine({ report: { met: 6, total: 6, hasText: true } })).toEqual({ text: "6 of 6 checks", tone: "ok" });
     expect(labReportLine({ report: { met: 6, total: 6, hasText: false } }).tone).toBe("warn");
   });
-  it("groups rows under each practical and filters by name on the phone", () => {
+  it("groups loaded rows under each practical with the server's counts", () => {
     const base = { cohortId: null, cohort: "No cohort", expTitle: "", at: "", mode: "timed", modeLabel: "Timed", usable: true, key: null, runs: 1, report: null, snippet: null };
-    const d = { practicals: [{ id: "a", title: "A" }, { id: "b", title: "B" }], rows: [{ ...base, userId: "1", name: "Asha", exp: "a" }, { ...base, userId: "2", name: "Ravi", exp: "a" }] };
-    expect(labListItems(d, "", "").map((x) => (x.kind === "head" ? `h:${x.id}:${x.count}` : x.row.name))).toEqual(["h:a:2", "Asha", "Ravi", "h:b:0"]);
-    expect(labListItems(d, "rav", "a").map((x) => (x.kind === "head" ? `h:${x.id}` : x.row.name))).toEqual(["h:a", "Ravi"]);
+    const rows = [{ ...base, userId: "1", name: "Asha", exp: "a" }, { ...base, userId: "2", name: "Ravi", exp: "a" }];
+    const d = { practicals: [{ id: "a", title: "A" }, { id: "b", title: "B" }, { id: "c", title: "C" }], counts: { a: 250, b: 0, c: 4 } };
+    // Every page in: an empty practical says so; one whose rows are on a later page is not drawn yet.
+    expect(labListItems(d, rows, "", false).map((x) => (x.kind === "head" ? `h:${x.id}:${x.count}` : x.row.name))).toEqual(["h:a:250", "Asha", "Ravi", "h:b:0"]);
+    expect(labListItems(d, rows, "", true).map((x) => (x.kind === "head" ? `h:${x.id}` : x.row.name))).toEqual(["h:a", "Asha", "Ravi"]);
+    expect(labListItems(d, rows, "b", false).map((x) => (x.kind === "head" ? `h:${x.id}` : ""))).toEqual(["h:b"]);
   });
   it("a Home to-do for /admin/lab opens the app screen", () => {
     expect(todoHref("/admin/lab")).toEqual({ app: "/admin/lab" });
@@ -71,6 +74,21 @@ describe("as an admin", () => {
     expect(screen.getByText("Discusses the result")).toBeTruthy();
     expect(screen.getByText("Nothing written.")).toBeTruthy();
     expect(mock.log().every((l) => l.method === "GET")).toBe(true);
+  });
+
+  it("a student with no run of the practical shows No record", async () => {
+    params.mockReturnValue({ userId: "s-rohan", exp: "mental-rotation" });
+    await render(<AdminLabRecordScreen />);
+    await waitFor(() => expect(screen.getByTestId("lab-none")).toBeTruthy(), { timeout: 4000 });
+    expect(screen.getByText("No record")).toBeTruthy();
+  });
+
+  it("search asks the server", async () => {
+    await render(<AdminLabScreen />);
+    await waitFor(() => expect(screen.getByText("Rohan Mehta")).toBeTruthy(), { timeout: 4000 });
+    fireEvent.changeText(screen.getByTestId("lab-search"), "rohan");
+    await waitFor(() => expect(mock.log().some((l) => l.path.includes("q=rohan"))).toBe(true), { timeout: 4000 });
+    await waitFor(() => expect(screen.queryAllByText("Ananya Iyer")).toHaveLength(0), { timeout: 4000 });
   });
 });
 
