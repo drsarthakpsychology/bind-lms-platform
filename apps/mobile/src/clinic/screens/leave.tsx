@@ -68,6 +68,11 @@ export function ConfirmStep({ open, onClose, title, body, yes, onYes, busy, test
   );
 }
 
+/** A fresh id for one leave form (letters, digits and -). Older servers ignore it. */
+export function leaveFormId(): string {
+  return `lv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 /** Ask for leave: tick one or more upcoming sessions, write why. */
 function AskSheet({ open, onClose, page, onDone }: { open: boolean; onClose: () => void; page: LeavePage; onDone: () => void }) {
   const today = todayIST();
@@ -75,6 +80,8 @@ function AskSheet({ open, onClose, page, onDone }: { open: boolean; onClose: () 
   const [reason, setReason] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+  // One id per filled form, kept after a failure, so Try again never sends a second request.
+  const formId = React.useRef<string | null>(null);
   const over = picked.length > 0 && picked.length > page.left;
   const send = async () => {
     if (!picked.length) return setError("Tick at least one session.");
@@ -82,7 +89,9 @@ function AskSheet({ open, onClose, page, onDone }: { open: boolean; onClose: () 
     setError(null);
     setBusy(true);
     try {
-      await clinicCalls.askLeave({ sessionIds: picked, reason: reason.trim() });
+      formId.current ??= leaveFormId();
+      await clinicCalls.askLeave({ sessionIds: picked, reason: reason.trim(), clientId: formId.current });
+      formId.current = null;
       haptic.success();
       toast.show("Sent. You will get a notification when it is decided.");
       setPicked([]);
