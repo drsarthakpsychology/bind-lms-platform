@@ -35,7 +35,7 @@ import {
 
 // The Supabase client, or the in-memory one in tests.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type Db = { from: (table: string) => any };
+export type Db = { from: (table: string) => any; rpc?: (fn: string, args?: Record<string, unknown>) => any };
 
 type Res<T> = { data: T | null; error: { code?: string; message?: string } | null };
 
