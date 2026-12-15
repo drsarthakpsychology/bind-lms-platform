@@ -168,12 +168,27 @@ export function canStart(s: Times & { status: "scheduled" | "cancelled" }, now: 
   return { ok: true };
 }
 
+/** "9:40 am" in India time. */
+function clock(iso: string): string {
+  const [h, m] = localTime(Date.parse(iso)).split(":").map(Number) as [number, number];
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "pm" : "am"}`;
+}
+
+/**
+ * What a student is told when the admin stopped check-in or ended the session
+ * (round 15). Null otherwise, so the field is left out. No dashes.
+ */
+export function studentCheckIn(t: SessionTracking, g: ScanGate, my: { inAt: string | null; outAt: string | null }): { state: "stopped" | "ended"; at: string; line: string } | null {
+  if (g.state === "ended" && t.endedAt) return { state: "ended", at: t.endedAt, line: `The admin ended this session at ${clock(t.endedAt)}.` };
+  if (g.state === "stopped" && t.stoppedAt) {
+    const tail = my.inAt ? (my.outAt ? "" : " You can still scan OUT.") : " If you are here, tell the admin.";
+    return { state: "stopped", at: t.stoppedAt, line: `Check-in closed at ${clock(t.stoppedAt)}.${tail}` };
+  }
+  return null;
+}
+
 /** "Tracking since 8:12 am", "Not started", "Ended at 9:40 am": the admin's one line. */
 export function trackingLine(t: SessionTracking, g: ScanGate): string {
-  const clock = (iso: string) => {
-    const [h, m] = localTime(Date.parse(iso)).split(":").map(Number) as [number, number];
-    return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "pm" : "am"}`;
-  };
   if (g.state === "cancelled") return "Cancelled";
   if (!t.ready) return "Opens 30 minutes before the start";
   if (g.state === "tracking" && t.startedAt) return `Tracking since ${clock(t.startedAt)}`;

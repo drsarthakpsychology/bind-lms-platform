@@ -10,7 +10,7 @@ import { quotaOf, toVisit, visitTally, countsAsLeave } from "./cases";
 import { approvedLeaveMap, balance, earlyLeaveMap } from "./leave";
 import { localDate } from "./time";
 import { batchOfKind, toSession } from "./timetable";
-import { scanGate, trackingOf } from "./tracking";
+import { scanGate, studentCheckIn, trackingOf } from "./tracking";
 import {
   DEFAULT_OPD_SETTINGS,
   type AllowanceRow,
@@ -245,8 +245,11 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
     const tracking = trackingOf(row);
     const st = myStatus({ session: s, now, required, att, onLeave: leaveMap.has(s.id), missedOpdLeave: missedOpd, lateMinutes: b.settings.late_minutes, startedAt: tracking.startedAt });
     const earlyLeaveAt = early.get(s.id) ?? null;
+    // Round 15: check-in stopped or the session ended by the admin (absent otherwise, and from older servers).
+    const checkIn = studentCheckIn(tracking, scanGate(s, tracking, now), { inAt: att?.in_at ?? null, outAt: att?.out_at ?? null });
     return {
       ...s,
+      ...(checkIn ? { checkIn } : {}),
       required,
       assigned: isAssigned,
       // Open for THIS student: after Stop check-in, only someone already IN can still scan (OUT).

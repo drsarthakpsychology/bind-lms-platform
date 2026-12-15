@@ -1474,6 +1474,8 @@ export type ClinicMySession = ClinicSession & {
   assigned: boolean;
   /** Scanning is accepted now (30 minutes before start to 60 minutes after end). */
   open: boolean;
+  /** Round 15, optional: the admin stopped check-in or ended the session. `line` is the plain words to show. Absent otherwise and from older servers. */
+  checkIn?: { state: "stopped" | "ended"; at: string; line: string };
   my: {
     status: ClinicMyStatus;
     inAt: string | null;
