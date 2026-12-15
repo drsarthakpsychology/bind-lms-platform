@@ -2260,3 +2260,162 @@ export type ClinicRoundLiveEdit =
   | { action: "remove"; userId: string; notify?: boolean }
   /** The team's group chat link (https:// only, 300 characters), or null to clear it. Nobody is told. */
   | { action: "chatLink"; teamId: string; link: string | null };
+
+// ===========================================================================
+// Round 15: admin Lab work and Smart practice parts. Every type below is new
+// and optional for the app: an older server answers 404 and the app hides the part.
+// ===========================================================================
+
+/** One student and one Lab practical, as the website's /admin/lab lists it. */
+export type AdminLabRow = {
+  userId: string;
+  name: string;
+  cohortId: string | null;
+  cohort: string;
+  exp: string;
+  expTitle: string;
+  at: string;
+  mode: string;
+  modeLabel: string;
+  /** false: not enough clean trials. */
+  usable: boolean;
+  /** The key number with its unit ("42 ms"), or null. */
+  key: string | null;
+  runs: number;
+  report: { met: number; total: number; hasText: boolean } | null;
+  /** The start of their results (or aim), or null. */
+  snippet: string | null;
+};
+/** GET /admin/lab?q=&cohort=&exp= : who has done each practical (any admin, view-only too). "not_ready": the Lab runs table is not in the database yet. */
+export type AdminLabList = {
+  v: 1;
+  status: "ok" | "not_ready";
+  practicals: { id: string; title: string }[];
+  cohorts: { id: string; name: string }[];
+  /** Students in the chosen cohort (all students when none is chosen). */
+  inScope: number;
+  rows: AdminLabRow[];
+};
+export type AdminLabTable = { caption: string; head: string[]; rows: (string | number)[][]; note?: string };
+export type AdminLabChart =
+  | { kind: "bars"; label: string; unit: string; items: { label: string; value: number; highlight?: boolean }[] }
+  | { kind: "line"; label: string; yLabel: string; xLabel: string; max?: number; labels: string[]; series: { name: string; values: number[]; dashed?: boolean }[] };
+/** GET /admin/lab/:userId/:exp?run= : one student's practical, read only. 404 when they have none. */
+export type AdminLabRecord =
+  | { v: 1; status: "not_ready" }
+  | {
+      v: 1;
+      status: "ok";
+      userId: string;
+      name: string;
+      cohort: string;
+      exp: string;
+      expTitle: string;
+      /** The run shown. */
+      run: string;
+      runs: { id: string; at: string; modeLabel: string }[];
+      /** Null when the numbers of this run could not be read. */
+      numbers: { facts: { label: string; value: string }[]; tables: AdminLabTable[]; chart: AdminLabChart | null; exclusions: string[]; reading: string | null } | null;
+      /** sections null: the text was not kept for this run. */
+      report: { met: number; total: number; sections: { title: string; text: string }[] | null; checks: { label: string; met: boolean; feedback: string }[] } | null;
+    };
+
+/** GET /prep/smart/more : the Smart practice parts beyond the mixed set (coach, quiz path, revise). */
+export type SmartMore = {
+  v: 1;
+  /** Things to revise today (0 when clear). */
+  revise: number;
+  /** How well the student knows the coach terms, 0 to 100. */
+  coachPct: number;
+  /** The next quiz lesson not yet passed, or null when every lesson has a star. */
+  nextLesson: { id: string; title: string } | null;
+};
+
+/** GET /prep/smart/quizzes : the quiz path, badges and daily goal. PUT { dailyGoal } changes the goal. */
+export type SmartQuizzes = {
+  v: 1;
+  units: { id: string; title: string; tone: "lime" | "blue" | "ink"; stars: number; max: number; lessons: { id: string; title: string; stars: number }[] }[];
+  next: string | null;
+  badges: { id: string; title: string; text: string; icon: string; has: boolean }[];
+  dailyGoal: number;
+  goals: number[];
+};
+
+/**
+ * One question of a quiz lesson as shown before answering. No key: every
+ * option id is a position the server can map back, and never says which is right.
+ */
+export type SmartItem =
+  | { id: string; kind: "mcq"; prompt: string; vignette?: string; options: { id: number; text: string }[] }
+  | { id: string; kind: "tf"; statement: string }
+  | { id: string; kind: "match"; prompt: string; left: { id: number; text: string }[]; right: { id: number; text: string }[] }
+  | { id: string; kind: "order"; prompt: string; steps: { id: number; text: string }[] }
+  | { id: string; kind: "sort"; prompt: string; buckets: [string, string]; items: { id: number; text: string }[] };
+/** What the student sends for one item. match: left id to right id. order: step ids in their order. sort: item id to bucket 0 or 1. */
+export type SmartAnswer =
+  | { kind: "mcq"; option: number }
+  | { kind: "tf"; value: boolean }
+  | { kind: "match"; pairs: Record<string, number> }
+  | { kind: "order"; order: number[] }
+  | { kind: "sort"; placed: Record<string, 0 | 1> };
+
+/** GET /prep/smart/play/:lesson (a lesson id, or "review" for the questions due again). */
+export type SmartPlay = { v: 1; id: string; title: string; mode: "lesson" | "review"; items: SmartItem[] };
+/** POST /prep/smart/play/:lesson/check { item, answer, retry } : the server grades. `receipt` goes back with finish. */
+export type SmartCheck = { correct: boolean; answer: string; student: string; clinician: string; receipt: string };
+/** What a finished lesson or coach session pays. */
+export type SmartPayout = {
+  stars: 0 | 1 | 2 | 3;
+  xp: number;
+  lines: { label: string; xp: number }[];
+  chest: boolean;
+  levelUp: { to: number; title: string } | null;
+  newBadges: { id: string; title: string; icon: string }[];
+  streak: { count: number; usedFreeze: boolean };
+  goalHit: boolean;
+  level: { level: number; title: string; toNext: number | null; nextTitle: string | null };
+};
+/** POST /prep/smart/play/:lesson/finish { receipts } : every receipt of the run, in order. */
+export type SmartFinish = { payout: SmartPayout };
+
+/** One step of a coach session. A teach card shows the term; an ask never names the right option. */
+export type SmartCoachStep =
+  | { kind: "teach"; reason: string; domain: string; term: string; meaning: string; clinician: string; hook: string | null; mixed: boolean; near: { term: string; meaning: string }[] }
+  | { kind: "ask"; reason: string; format: "pick-term" | "pick-meaning" | "tf" | "type"; prompt: string; question: string; options: { id: string; text: string }[]; ticket: string };
+/** GET /prep/smart/coach?domain= : the intro numbers and a session of steps. */
+export type SmartCoach = {
+  v: 1;
+  domain: string;
+  title: string;
+  domains: { id: string; title: string }[];
+  mastery: { pct: number; seen: number; total: number; mastered: number };
+  mixups: { a: string; b: string; times: number }[];
+  steps: SmartCoachStep[];
+};
+/** POST /prep/smart/coach/check { ticket, pick?, typed? } */
+export type SmartCoachCheck = {
+  correct: boolean;
+  term: string;
+  meaning: string;
+  clinician: string;
+  level: number;
+  /** When wrong: the one they picked, side by side. */
+  picked: { term: string; meaning: string } | null;
+  /** When wrong: teach again and ask again a little later (put these three steps on). */
+  again: SmartCoachStep[];
+  receipt: string;
+};
+/** POST /prep/smart/coach/finish { domain, receipts } */
+export type SmartCoachFinish = { payout: SmartPayout; changed: { term: string; before: number; after: number }[] };
+
+/** One thing to revise. `open` says which app screen: review and coach are Smart practice; others use `target`. */
+export type SmartReviseItem = { id: string; kind: "review" | "retest" | "coach" | "lab" | "weak-test" | "refresh"; title: string; why: string; minutes: number; open: { screen: "review" } | { screen: "coach"; domain: string } | { screen: "target"; target: AppTarget } };
+/** GET /prep/smart/revise */
+export type SmartRevise = {
+  v: 1;
+  status: "new" | "clear" | "ready";
+  today: SmartReviseItem[];
+  minutes: number;
+  later: (SmartReviseItem & { when: string })[];
+  week: { days: { day: string; active: boolean }[]; modules: number };
+};
