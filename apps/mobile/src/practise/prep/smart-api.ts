@@ -28,7 +28,7 @@ export const useSmartQuizzes = () => useQuery({ queryKey: smartKeys.quizzes, que
 export const useSmartRevise = () => useQuery({ queryKey: smartKeys.revise, queryFn: () => api.get<SmartRevise>("/prep/smart/revise"), staleTime: 30_000 });
 /** A run is dealt fresh each time the screen opens (gcTime 0): never a stale order or old tickets. */
 export const useSmartPlay = (id: string, run = 0) => useQuery({ queryKey: smartKeys.play(id, run), queryFn: () => api.get<SmartPlay>(`/prep/smart/play/${enc(id)}`), gcTime: 0, staleTime: Infinity, enabled: id.length > 0 });
-export const useSmartCoach = (domain: string, run = 0) => useQuery({ queryKey: smartKeys.coach(domain, run), queryFn: () => api.get<SmartCoach>(`/prep/smart/coach${domain && domain !== "all" ? `?domain=${enc(domain)}` : ""}`), gcTime: 0, staleTime: Infinity });
+export const useSmartCoach = (domain: string, run = 0) => useQuery({ queryKey: smartKeys.coach(domain, run), queryFn: () => api.get<SmartCoach>("/prep/smart/coach", { query: { domain: domain && domain !== "all" ? domain : undefined } }), gcTime: 0, staleTime: Infinity });
 
 export const smartCalls = {
   setGoal: (dailyGoal: number) => api.put<SmartQuizzes>("/prep/smart/quizzes", { dailyGoal }),
