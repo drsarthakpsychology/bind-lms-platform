@@ -7,12 +7,17 @@ import { Loader2, Reply, Send, Sparkles } from "lucide-react";
 import { draftDoubtAnswer, replyEmailFromInbox, replyFromInbox } from "@/app/(dashboard)/admin/inbox/actions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { PendingRing, SaveError, SavedMark, useSaveState } from "@/components/ds/save";
 
 /**
  * Inline reply box used by the Inbox and the student profile. Closed it is one
  * "Reply" button; open it is a text box + Send. Nothing is sent until the
  * admin presses Send. Doubts also get "Draft with AI": it only fills the box
  * (marked as an AI draft) for the admin to check and edit; AI never sends.
+ *
+ * Send answers on the tap: the box closes and "Sending" shows in its place,
+ * then "Reply sent". If it fails the box opens again with the words still in
+ * it and a plain line saying why. A second Send while one is going does nothing.
  */
 export function InlineReply({
   target,
@@ -29,7 +34,8 @@ export function InlineReply({
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [text, setText] = React.useState("");
-  const [pending, start] = React.useTransition();
+  const save = useSaveState();
+  const pending = save.pending;
   const [drafting, startDraft] = React.useTransition();
   const [fromAi, setFromAi] = React.useState(false);
   const boxId = `reply-${target}-${id}`;
@@ -37,9 +43,18 @@ export function InlineReply({
   if (!canWrite) return null;
   if (!open) {
     return (
-      <Button type="button" variant="outline" size="sm" className="pointer-coarse:min-h-11" onClick={() => setOpen(true)} aria-expanded={false}>
-        <Reply aria-hidden /> Reply
-      </Button>
+      <span className="inline-flex flex-wrap items-center gap-2">
+        <Button type="button" variant="outline" size="sm" className="pointer-coarse:min-h-11" onClick={() => !pending && setOpen(true)} aria-disabled={pending || undefined} aria-expanded={false}>
+          <Reply aria-hidden /> Reply
+        </Button>
+        {pending ? (
+          <span role="status" className="inline-flex items-center gap-1.5 type-small text-muted-foreground">
+            <PendingRing delayMs={0} /> Sending
+          </span>
+        ) : save.status === "saved" ? (
+          <SavedMark>Reply sent</SavedMark>
+        ) : null}
+      </span>
     );
   }
 
@@ -49,15 +64,18 @@ export function InlineReply({
       className="space-y-2"
       onSubmit={(e) => {
         e.preventDefault();
-        start(async () => {
-          const r = target === "doubt" ? await replyFromInbox(id, text) : await replyEmailFromInbox(id, text);
-          if (r.error) return void toast.error(r.error);
-          toast.success("Reply sent");
-          setText("");
-          setFromAi(false);
-          setOpen(false);
-          router.refresh();
-        });
+        if (pending || !text.trim()) return;
+        const sent = text;
+        setOpen(false);
+        void save
+          .run(() => (target === "doubt" ? replyFromInbox(id, sent) : replyEmailFromInbox(id, sent)))
+          .then((ok) => {
+            if (!ok) return setOpen(true);
+            setText("");
+            setFromAi(false);
+            toast.success("Reply sent");
+            router.refresh();
+          });
       }}
     >
       <label htmlFor={`${boxId}-text`} className="sr-only">
@@ -78,6 +96,7 @@ export function InlineReply({
           <Sparkles className="size-3.5 shrink-0" aria-hidden /> AI draft. Check the facts and edit it before you send.
         </p>
       ) : null}
+      <SaveError message={save.status === "error" ? `Not sent. ${save.error}` : null} />
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" size="sm" className="pointer-coarse:min-h-11" disabled={pending || drafting || !text.trim()}>
           {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} {pending ? "Sending…" : "Send reply"}

@@ -2,15 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 
 import { STAGES, STAGE_LABEL, nowMs, type Person, type StageId } from "@/lib/crm/people";
 import { presenceOf } from "@/lib/people/presence";
 import { cn } from "@/lib/utils";
-import { setStage } from "../people/actions";
 import { VIEWS, matches, pickLayout, readLayout, subscribeLayout, type ViewId } from "../people/people-view";
 import { Empty, RowLink, Rows, Status, btn, control, nameLink, table, type Tone } from "./kit";
+import { SaveError } from "@/components/ds/save";
+import { useStageMoves } from "../people/use-stage-moves";
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" }) : "");
 
@@ -140,19 +140,13 @@ function PeopleTable({ people }: { people: Person[] }) {
 }
 
 function Board({ people }: { people: Person[] }) {
-  const router = useRouter();
-  const [busy, setBusy] = React.useState<string | null>(null);
-  const move = async (email: string, stage: string) => {
-    setBusy(email);
-    await setStage(email, stage);
-    setBusy(null);
-    router.refresh();
-  };
+  const { stageOf, move, isBusy, error } = useStageMoves(people);
   return (
     <div className="hidden w-full max-w-full min-w-0 overflow-x-auto pb-3 [contain:inline-size] lg:block" tabIndex={0} role="region" aria-label="Board, one column per stage">
+      <SaveError message={error} className="mb-2" />
       <div className="flex w-max gap-6">
         {STAGES.map((s) => {
-          const col = people.filter((p) => p.stage === s.id);
+          const col = people.filter((p) => stageOf(p) === s.id);
           return (
             <section key={s.id} aria-label={s.label} className="flex w-64 shrink-0 flex-col">
               <h2 className="flex items-baseline justify-between border-b border-[var(--ds-card-line)] pb-2 type-small font-semibold">
@@ -163,12 +157,12 @@ function Board({ people }: { people: Person[] }) {
                 {col.map((p) => {
                   const sig = signals(p);
                   return (
-                    <li key={p.email} className={cn("flex min-w-0 flex-col gap-1.5 py-2.5", busy === p.email && "opacity-60")}>
+                    <li key={p.email} className={cn("flex min-w-0 flex-col gap-1.5 py-2.5", isBusy(p) && "opacity-60")}>
                       <Link href={`/admin/people/${p.key}`} className={cn(nameLink, "type-small")}>{p.name}</Link>
                       <span className="type-caption text-muted-foreground [overflow-wrap:anywhere]">{p.email}</span>
                       {sig.text ? <span className={cn("type-caption", sig.late ? "text-status-alert-fg" : "text-muted-foreground")}>{sig.text}</span> : null}
                       <label className="sr-only" htmlFor={`stage-${p.key}`}>Move {p.name}</label>
-                      <select id={`stage-${p.key}`} value={p.stage} onChange={(e) => move(p.email, e.target.value)} className={cn(control, "w-full")}>
+                      <select id={`stage-${p.key}`} value={stageOf(p)} aria-busy={isBusy(p) || undefined} onChange={(e) => move(p, e.target.value as StageId)} className={cn(control, "w-full")}>
                         {STAGES.map((o) => (
                           <option key={o.id} value={o.id}>{o.label}</option>
                         ))}

@@ -43,13 +43,13 @@ export function AssignmentToggle({
         const result = await setAssignmentPublished(lessonId, courseId, next);
         if (result.error) {
           setShown(!next);
-          setError(result.error);
+          setError(`${next ? "Still hidden" : "Still live"}. ${result.error}`);
           // Some errors come after the change was saved (the due time failed): show the real state.
           router.refresh();
         } else router.refresh();
       } catch {
         setShown(!next);
-        setError("Could not change the task. Check your internet and try again.");
+        setError(`${next ? "Still hidden" : "Still live"}. Check your connection and try again.`);
       }
     });
   }

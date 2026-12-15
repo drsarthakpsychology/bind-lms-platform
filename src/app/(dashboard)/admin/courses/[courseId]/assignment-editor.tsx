@@ -1,8 +1,10 @@
 "use client";
 
+import { Bone } from "@/components/ds/loading";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Loader2, Pencil, Trash2, X } from "lucide-react";
+import { Loader2, Pencil, Trash2, X } from "lucide-react";
+import { PendingRing, SavedMark, SaveError, useSaveState } from "@/components/ds/save";
 import { deleteAssignment, loadLessonTask, saveLessonTask, type LessonTaskLoaded } from "./assignment-actions";
 import { TaskBlock } from "./task-block";
 import { TASK_KIND_LABELS } from "@/lib/course/task";
@@ -50,7 +52,9 @@ export function AssignmentEditor({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [saving, startSave] = useTransition();
+  // Save task closes the editor at once and shows the new task; a failure opens it again with every edit kept and says why.
+  const saveState = useSaveState();
+  const saving = saveState.pending;
   const [loading, startLoad] = useTransition();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, startDelete] = useTransition();
@@ -85,24 +89,23 @@ export function AssignmentEditor({
     };
   }, [lessonId]);
 
-  function save() {
+  async function save() {
     if (!loaded || saving) return;
     setError(null);
     setNotice(null);
     setSaved(false);
-    startSave(async () => {
-      try {
-        const r = await saveLessonTask(courseId, lessonId, "", loaded.setup);
-        if (r.error) return setError(r.error);
-        setSaved(true);
-        setNotice(r.notice ?? null);
-        setEditing(false);
-        read();
-        router.refresh();
-      } catch {
-        setError("Could not save the task. Check your internet and try again.");
-      }
-    });
+    setEditing(false);
+    const setup = loaded.setup;
+    const got: { r?: Awaited<ReturnType<typeof saveLessonTask>> } = {};
+    const ok = await saveState.run(async () => (got.r = await saveLessonTask(courseId, lessonId, "", setup)));
+    if (!ok) {
+      setEditing(true);
+      return;
+    }
+    setSaved(true);
+    setNotice(got.r?.notice ?? null);
+    read();
+    router.refresh();
   }
 
   if (loadError && !loaded) {
@@ -118,14 +121,15 @@ export function AssignmentEditor({
   if (!loaded) {
     return (
       <div aria-busy="true" aria-label="Opening the task" className="space-y-2 rounded-md border-2 border-border bg-card p-4">
-        <div className="h-4 w-40 animate-pulse rounded bg-muted motion-reduce:animate-none" />
-        <div className="h-12 animate-pulse rounded-md bg-muted motion-reduce:animate-none" />
+        <Bone className="block h-4 w-40 rounded" />
+        <Bone className="block h-12 rounded-md" />
       </div>
     );
   }
 
   const s = loaded.setup;
-  const hasTask = Boolean(loaded.exists);
+  // While a first save runs, the task it sets up already shows.
+  const hasTask = Boolean(loaded.exists) || (saving && s.on);
   const count = assignment?.submissionCount ?? 0;
 
   return (
@@ -143,9 +147,10 @@ export function AssignmentEditor({
         </div>
         {!editing ? (
           <div className="flex shrink-0 items-center gap-1">
-            <Button type="button" variant="outline" size="sm" onClick={() => { setEditing(true); setSaved(false); setError(null); }}>
+            <Button type="button" variant="outline" size="sm" disabled={saving} aria-busy={saving || undefined} onClick={() => { setEditing(true); setSaved(false); setError(null); saveState.reset(); }}>
               <Pencil className="size-3.5" aria-hidden />
               {hasTask ? "Edit task" : "Set up a task"}
+              {saveState.status === "slow" ? <PendingRing delayMs={0} /> : null}
             </Button>
             {hasTask && assignment ? (
               <Button type="button" variant="ghost" size="icon-sm" aria-label="Delete task" onClick={() => setDeleteOpen(true)}>
@@ -172,11 +177,10 @@ export function AssignmentEditor({
             needsDbStep={Boolean(loaded.needsDbStep)}
               lectureOpen={loaded.lectureOpen ?? null}
           />
-          {error ? <p role="alert" className="text-small text-status-alert-fg">{error}</p> : null}
+          <SaveError message={saveState.error ? `Not saved. Your edits are still here. ${saveState.error}` : null} />
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" size="sm" onClick={save} disabled={saving}>
-              {saving ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
-              {saving ? "Saving…" : "Save task"}
+              Save task
             </Button>
             <Button type="button" variant="outline" size="sm" onClick={() => { setEditing(false); setError(null); read(); }} disabled={saving}>
               <X className="size-3.5" aria-hidden />
@@ -186,12 +190,7 @@ export function AssignmentEditor({
         </div>
       ) : null}
 
-      {saved ? (
-        <p role="status" className="flex items-center gap-1.5 text-caption text-status-success-fg">
-          <CheckCircle2 className="size-3.5" aria-hidden />
-          Saved.
-        </p>
-      ) : null}
+      {saved ? <SavedMark /> : null}
       {notice ? <p role="status" className="rounded-md bg-status-pending-bg px-3 py-2 text-caption font-semibold text-status-pending-fg">{notice}</p> : null}
 
       {assignment ? (
@@ -199,7 +198,7 @@ export function AssignmentEditor({
           open={deleteOpen}
           onOpenChange={setDeleteOpen}
           title="Delete this task?"
-          description="This deletes the task and all work students sent for it. This can't be undone. To keep the work, choose No task instead."
+          description="This deletes the task and its settings. It cannot be undone. A task with student hand-ins is not deleted: choose No task instead."
           footer={
             <div className="flex flex-col gap-2">
               {error && deleteOpen ? <p role="alert" className="text-caption font-medium text-status-alert-fg">{error}</p> : null}
@@ -209,16 +208,17 @@ export function AssignmentEditor({
                 className="w-full"
                 disabled={deleting}
                 onClick={() =>
+                  !deleting &&
                   startDelete(async () => {
                     setError(null);
                     try {
                       const r = await deleteAssignment(courseId, lessonId, assignment.id);
-                      if (r.error) return setError(r.error);
+                      if (r.error) return setError(`Not deleted. ${r.error}`);
                       setDeleteOpen(false);
                       read();
                       router.refresh();
                     } catch {
-                      setError("Could not delete the task.");
+                      setError("Not deleted. Check your connection and try again.");
                     }
                   })
                 }

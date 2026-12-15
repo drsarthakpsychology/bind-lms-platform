@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Check, X } from "lucide-react";
 import { haptic } from "@/lib/haptics";
+import { useRowPatches } from "@/components/admin/optimistic";
 
 interface Entry {
   id: string;
@@ -22,10 +23,14 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
   const router = useRouter();
   const [busy, setBusy] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
+  // Sign or Reject shows the decision on the row at once; if it fails the buttons come back and the line says why.
+  const decided = useRowPatches<"signed" | "rejected">(entries);
 
   async function decide(id: string, action: "signed" | "rejected") {
+    if (busy) return;
     setBusy(id);
     setError(null);
+    decided.set([id], action);
     try {
       const res = await fetch("/api/admin/supervision-signoff", {
         method: "POST",
@@ -34,13 +39,16 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
       });
       if (!res.ok) {
         const j = (await res.json().catch(() => null)) as { error?: string } | null;
-        setError(j?.error ?? "Could not update.");
+        decided.drop([id]);
+        setError(`Not saved, it went back. ${j?.error ?? "Could not update."}`);
         return;
       }
       haptic("success");
+      decided.settle([id]);
       router.refresh();
     } catch {
-      setError("Network error.");
+      decided.drop([id]);
+      setError("Not saved, it went back. Check your connection and try again.");
     } finally {
       setBusy(null);
     }
@@ -61,14 +69,18 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
                   {e.studentEmail} · {e.date} · {e.hours}h{e.supervisorName ? ` · ${e.supervisorName}` : ""}
                 </p>
               </div>
+              {decided.patches.get(e.id) ? (
+                <p role="status" className="shrink-0 type-small font-semibold">{decided.patches.get(e.id) === "signed" ? "Signed" : "Rejected"}</p>
+              ) : (
               <div className="flex shrink-0 gap-2">
-                <button type="button" disabled={busy === e.id} onClick={() => void decide(e.id, "signed")} className={`${b} border-foreground bg-foreground text-background hover:opacity-90`}>
+                <button type="button" disabled={busy !== null} onClick={() => void decide(e.id, "signed")} className={`${b} border-foreground bg-foreground text-background hover:opacity-90`}>
                   <Check className="size-4" aria-hidden /> Sign
                 </button>
-                <button type="button" disabled={busy === e.id} onClick={() => void decide(e.id, "rejected")} className={`${b} border-[var(--ds-card-line)] text-status-alert-fg hover:border-status-alert-fg`}>
+                <button type="button" disabled={busy !== null} onClick={() => void decide(e.id, "rejected")} className={`${b} border-[var(--ds-card-line)] text-status-alert-fg hover:border-status-alert-fg`}>
                   <X className="size-4" aria-hidden /> Reject
                 </button>
               </div>
+              )}
             </li>
           ))}
         </ul>
@@ -99,10 +111,13 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
                 {e.studentEmail} · {e.date} · {e.hours}h{e.supervisorName ? ` · ${e.supervisorName}` : ""}
               </p>
             </div>
+            {decided.patches.get(e.id) ? (
+              <p role="status" className="shrink-0 text-caption font-semibold">{decided.patches.get(e.id) === "signed" ? "Signed" : "Rejected"}</p>
+            ) : (
             <div className="flex shrink-0 gap-2">
               <button
                 type="button"
-                disabled={busy === e.id}
+                disabled={busy !== null}
                 onClick={() => void decide(e.id, "signed")}
                 className="flex items-center gap-1 rounded-md border-2 border-status-success-fg bg-status-success-bg px-3 py-1.5 text-caption font-semibold text-status-success-fg transition-transform active:translate-y-px disabled:opacity-50"
               >
@@ -111,7 +126,7 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
               </button>
               <button
                 type="button"
-                disabled={busy === e.id}
+                disabled={busy !== null}
                 onClick={() => void decide(e.id, "rejected")}
                 className="flex items-center gap-1 rounded-md border-2 border-status-alert-fg bg-status-alert-bg px-3 py-1.5 text-caption font-semibold text-status-alert-fg transition-transform active:translate-y-px disabled:opacity-50"
               >
@@ -119,6 +134,7 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
                 Reject
               </button>
             </div>
+            )}
           </div>
         </div>
       ))}

@@ -6,6 +6,11 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Plus, Search, UserMinus, UserPlus, Users, X } from "lucide-react";
 import { addToCourse, changeCohortMembership, newCohortForCourse, removeFromCourse, type CoursePeople, type CoursePerson } from "./people-actions";
 import { cn } from "@/lib/utils";
+import { SAVE_FAILED } from "@/components/ds/save";
+import { useRowPatches } from "@/components/admin/optimistic";
+
+type PersonPatch = Partial<Pick<CoursePerson, "enrolled" | "cohortIds">>;
+const withCohort = (ids: string[], c: string | null) => (c && !ids.includes(c) ? [...ids, c] : ids);
 
 /**
  * Course builder → Students and cohorts. One place to: see this course's
@@ -24,23 +29,35 @@ export function CoursePeoplePanel({ courseId, lectureCount, data }: { courseId: 
   const [target, setTarget] = React.useState<string>(live.at(-1)?.id ?? "");
 
   const nameOf = React.useMemo(() => new Map(data.cohorts.map((c) => [c.id, c.name])), [data.cohorts]);
-  const inside = data.people.filter((p) => p.enrolled);
-  const outside = data.people.filter((p) => !p.enrolled);
+  // Adds, removals and cohort changes move the person at once; a failed save puts them back and the line says why.
+  const patch = useRowPatches<PersonPatch>(data);
+  const people = data.people.map((p) => {
+    const x = patch.patches.get(p.id);
+    return x ? { ...p, ...x } : p;
+  });
+  const inside = people.filter((p) => p.enrolled);
+  const outside = people.filter((p) => !p.enrolled);
   const needle = q.trim().toLowerCase();
   const list = (tab === "in" ? inside : outside).filter((p) => !needle || `${p.name ?? ""} ${p.email}`.toLowerCase().includes(needle));
   const allPicked = list.length > 0 && list.every((p) => picked.has(p.id));
 
-  const run = async (key: string, fn: () => Promise<{ error: string | null }>, ok: string) => {
+  const run = async (key: string, fn: () => Promise<{ error: string | null }>, ok: string, ids: string[] = [], to?: (p: CoursePerson) => PersonPatch) => {
+    if (busy) return;
     setBusy(key);
     setMsg(null);
-    const res = await fn();
-    setBusy(null);
     setConfirm(null);
-    setMsg(res.error ? { ok: false, text: res.error } : { ok: true, text: ok });
-    if (!res.error) {
-      setPicked(new Set());
-      router.refresh();
+    if (to) for (const p of people) if (ids.includes(p.id)) patch.set([p.id], { ...patch.patches.get(p.id), ...to(p) });
+    const res = await fn().catch(() => ({ error: SAVE_FAILED }));
+    setBusy(null);
+    if (res.error) {
+      if (to) patch.drop(ids);
+      setMsg({ ok: false, text: `Nothing changed. ${res.error}` });
+      return;
     }
+    if (to) patch.settle(ids);
+    setMsg({ ok: true, text: ok });
+    setPicked(new Set());
+    router.refresh();
   };
 
   return (
@@ -127,7 +144,7 @@ export function CoursePeoplePanel({ courseId, lectureCount, data }: { courseId: 
             <button
               type="button"
               disabled={!picked.size || busy !== null}
-              onClick={() => run("add", () => addToCourse(courseId, [...picked], target || null), `Added ${picked.size}.`)}
+              onClick={() => run("add", () => addToCourse(courseId, [...picked], target || null), `Added ${picked.size}.`, [...picked], (p) => ({ enrolled: true, cohortIds: withCohort(p.cohortIds, target || null) }))}
               className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-md border-2 border-foreground bg-foreground px-4 text-sm font-bold text-background disabled:opacity-50"
             >
               {busy === "add" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <UserPlus className="size-4" aria-hidden />}
@@ -137,7 +154,7 @@ export function CoursePeoplePanel({ courseId, lectureCount, data }: { courseId: 
         ) : null}
 
         {msg ? (
-          <p role="status" className={cn("rounded-xl border-2 px-3 py-2 text-sm font-semibold", msg.ok ? "border-foreground bg-muted" : "border-destructive bg-status-alert-bg text-status-alert-fg")}>
+          <p role={msg.ok ? "status" : "alert"} className={cn("rounded-xl border-2 px-3 py-2 text-sm font-semibold", msg.ok ? "border-foreground bg-muted" : "border-destructive bg-status-alert-bg text-status-alert-fg")}>
             {msg.text}
           </p>
         ) : null}
@@ -179,14 +196,14 @@ export function CoursePeoplePanel({ courseId, lectureCount, data }: { courseId: 
                         busy={busy}
                         onChange={(cohortId, op) => {
                           const name = nameOf.get(cohortId) ?? "the cohort";
-                          return run(`${p.id}:${cohortId}`, () => changeCohortMembership(courseId, p.id, cohortId, op), op === "add" ? `Added ${p.email} to ${name}.` : `Took ${p.email} out of ${name}.`);
+                          return run(`${p.id}:${cohortId}`, () => changeCohortMembership(courseId, p.id, cohortId, op), op === "add" ? `Added ${p.email} to ${name}.` : `Took ${p.email} out of ${name}.`, [p.id], (x) => ({ cohortIds: op === "add" ? withCohort(x.cohortIds, cohortId) : x.cohortIds.filter((c) => c !== cohortId) }));
                         }}
                       />
                     ) : null}
                     <button
                       type="button"
                       disabled={busy !== null}
-                      onClick={() => (confirm === p.id ? run(p.id, () => removeFromCourse(courseId, p.id, p.cohortIds), `Removed ${p.email}.`) : setConfirm(p.id))}
+                      onClick={() => (confirm === p.id ? run(p.id, () => removeFromCourse(courseId, p.id, p.cohortIds), `Removed ${p.email}.`, [p.id], () => ({ enrolled: false, cohortIds: [] })) : setConfirm(p.id))}
                       className={cn(
                         "inline-flex h-8 items-center gap-1 rounded-md border-2 px-3 text-xs font-bold",
                         confirm === p.id ? "border-destructive bg-destructive text-white" : "border-foreground bg-card",
@@ -200,7 +217,7 @@ export function CoursePeoplePanel({ courseId, lectureCount, data }: { courseId: 
                   <button
                     type="button"
                     disabled={busy !== null}
-                    onClick={() => run(p.id, () => addToCourse(courseId, [p.id], target || null), `Added ${p.email}.`)}
+                    onClick={() => run(p.id, () => addToCourse(courseId, [p.id], target || null), `Added ${p.email}.`, [p.id], (x) => ({ enrolled: true, cohortIds: withCohort(x.cohortIds, target || null) }))}
                     className="inline-flex h-8 items-center gap-1 rounded-md border-2 border-foreground bg-card px-3 text-xs font-bold"
                   >
                     {busy === p.id ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <UserPlus className="size-3.5" aria-hidden />} Add
@@ -317,6 +334,7 @@ function Cohorts({ courseId, data, lectureCount }: { courseId: string; data: Cou
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
   const make = async () => {
+    if (busy) return;
     setBusy(true);
     setErr(null);
     const res = await newCohortForCourse(courseId, name, share);

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { SAVE_FAILED } from "@/components/ds/save";
 import { Archive, CheckCheck, Inbox, Loader2, Send } from "lucide-react";
 import { clearFailed, markRead, replyToInbound, setArchived } from "./mail-actions";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ export function InboundControls({ id, archived, unread }: { id: string; archived
   const [text, setText] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState<string | null>(null);
+  const [moving, setMoving] = React.useState(false);
 
   React.useEffect(() => {
     if (unread) void markRead(id).then(() => router.refresh());
@@ -54,10 +56,12 @@ export function InboundControls({ id, archived, unread }: { id: string; archived
           type="button"
           disabled={busy || !text.trim()}
           onClick={async () => {
+            if (busy) return;
             setBusy(true);
-            const r = await replyToInbound(id, text);
+            setMsg(null);
+            const r = await replyToInbound(id, text).catch(() => ({ error: SAVE_FAILED }));
             setBusy(false);
-            setMsg(r.error ?? "Reply sent.");
+            setMsg(r.error ? `Not sent. ${r.error}` : "Reply sent.");
             if (!r.error) {
               setText("");
               router.refresh();
@@ -70,8 +74,14 @@ export function InboundControls({ id, archived, unread }: { id: string; archived
           id="mail-archive"
           type="button"
           variant="outline"
+          aria-busy={moving || undefined}
           onClick={async () => {
-            await setArchived(id, !archived);
+            if (moving) return;
+            setMoving(true);
+            setMsg(null);
+            const r = await setArchived(id, !archived).then((x) => x.error, () => SAVE_FAILED);
+            setMoving(false);
+            if (r) return setMsg(`Not moved. ${r}`);
             router.push("/admin/emails?folder=inbox");
             router.refresh();
           }}
@@ -96,11 +106,12 @@ export function ClearFailedButton({ count }: { count: number }) {
       setSure(true);
       return;
     }
+    if (busy) return;
     setBusy(true);
-    const res = await clearFailed();
+    const res = await clearFailed().catch(() => ({ error: SAVE_FAILED, cleared: 0 }));
     setBusy(false);
     setSure(false);
-    if (res.error) setMsg(res.error);
+    if (res.error) setMsg(`Nothing cleared. ${res.error}`);
     else {
       setMsg(`Cleared ${res.cleared}.`);
       router.refresh();

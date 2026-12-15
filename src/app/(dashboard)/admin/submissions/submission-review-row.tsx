@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { SaveError } from "@/components/ds/save";
+import { useOptimisticSave } from "@/components/admin/optimistic";
 import { CheckCircle2, ChevronDown, Clock, FileText, Loader2, Play } from "lucide-react";
 import { approveSubmission, returnFeedback, getSubmissionAudioUrl, getSubmissionFileUrl } from "./actions";
 
@@ -62,9 +63,7 @@ export function SubmissionReviewRow({
   /** Admin v2: a plain row with a hairline, text wraps. */
   v2?: boolean;
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [feedbackDraft, setFeedbackDraft] = useState(feedback ?? "");
   const [scoreDraft, setScoreDraft] = useState(score?.toString() ?? "");
@@ -72,29 +71,24 @@ export function SubmissionReviewRow({
   const [fileUrls, setFileUrls] = useState<Record<string, string>>({});
   const [loadingFile, setLoadingFile] = useState<string | null>(null);
 
-  const graded = status !== "pending_review";
+  // Approve and Return show their result on the tap; a failed save puts the row back and says why.
+  const review = useOptimisticSave(status);
+  const graded = review.shown !== "pending_review";
+  const isPending = review.busy;
 
   function handleApprove() {
     setError(null);
-    startTransition(async () => {
-      const result = await approveSubmission(submissionId);
-      if (result.error) setError(result.error);
-      else router.refresh();
-    });
+    review.commit("approved", () => approveSubmission(submissionId));
   }
 
-  async function handleReturn() {
+  function handleReturn() {
     setError(null);
-    startTransition(async () => {
-      const parsedScore = scoreDraft === "" ? null : Number(scoreDraft);
-      if (scoreDraft !== "" && (Number.isNaN(parsedScore) || parsedScore! < 0 || parsedScore! > 100)) {
-        setError("Score must be a number between 0 and 100.");
-        return;
-      }
-      const result = await returnFeedback(submissionId, feedbackDraft, parsedScore);
-      if (result.error) setError(result.error);
-      else router.refresh();
-    });
+    const parsedScore = scoreDraft === "" ? null : Number(scoreDraft);
+    if (scoreDraft !== "" && (Number.isNaN(parsedScore) || parsedScore! < 0 || parsedScore! > 100)) {
+      setError("Score must be a number between 0 and 100.");
+      return;
+    }
+    review.commit("returned", () => returnFeedback(submissionId, feedbackDraft, parsedScore));
   }
 
   async function handleListen() {
@@ -137,11 +131,11 @@ export function SubmissionReviewRow({
             </span>
             <span className="mt-1 flex flex-wrap items-center gap-x-3 type-small text-muted-foreground md:hidden">
               <span className="type-num">{submittedAt}</span>
-              <V2Status status={status} late={isLate} />
+              <V2Status status={review.shown} late={isLate} />
             </span>
           </span>
           <span className="hidden type-small text-muted-foreground type-num md:block">{submittedAt}</span>
-          <span className="hidden md:block"><V2Status status={status} late={isLate} /></span>
+          <span className="hidden md:block"><V2Status status={review.shown} late={isLate} /></span>
           <ChevronDown className={"size-4 text-muted-foreground transition-transform " + (open ? "rotate-180" : "")} aria-hidden />
         </button>
       ) : (
@@ -162,12 +156,15 @@ export function SubmissionReviewRow({
           {isLate && <Badge variant="pending">Late</Badge>}
           <Badge variant={graded ? "graded" : "pending"}>
             {graded ? <CheckCircle2 className="size-3" aria-hidden /> : <Clock className="size-3" aria-hidden />}
-            {STATUS_WORDS[status]}
+            {STATUS_WORDS[review.shown]}
           </Badge>
           <ChevronDown className={"size-4 text-muted-foreground transition-transform " + (open ? "rotate-180" : "")} aria-hidden />
         </span>
       </button>
       )}
+
+      {/* A failed save is said on the closed row too, not only inside it. */}
+      {!open ? <SaveError message={review.error ? `Not saved, the row went back. ${review.error}` : null} className={v2 ? "pb-3" : "px-4 pb-3"} /> : null}
 
       {open && (
         <CardContent className={v2 ? "space-y-4 px-0 pt-2 pb-5" : "space-y-4 border-t-2 border-border"}>
@@ -268,6 +265,7 @@ export function SubmissionReviewRow({
             </label>
           </div>
 
+          <SaveError message={review.error ? `Not saved, the row went back. ${review.error}` : null} />
           {error && (
             <p role="alert" className="text-caption text-status-alert-fg">
               {error}
@@ -275,7 +273,7 @@ export function SubmissionReviewRow({
           )}
 
           <div className="flex flex-wrap items-center gap-2">
-            {status === "pending_review" ? (
+            {review.shown === "pending_review" ? (
               <>
                 <Button type="button" size="sm" onClick={handleReturn} disabled={isPending}>
                   {isPending && <Loader2 className="size-3.5 animate-spin" aria-hidden />}
@@ -287,7 +285,7 @@ export function SubmissionReviewRow({
               </>
             ) : (
               <span className="text-caption text-muted-foreground">
-                {status === "returned" ? "Feedback returned to student." : `${STATUS_WORDS[status]}.`}
+                {review.shown === "returned" ? "Feedback returned to student." : `${STATUS_WORDS[review.shown]}.`}
                 {score !== null && ` Marks: ${score}.`}
               </span>
             )}

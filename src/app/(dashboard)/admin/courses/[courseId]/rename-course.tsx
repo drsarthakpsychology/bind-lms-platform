@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Loader2, Pencil, Save, X } from "lucide-react";
 import { renameCourse } from "../actions";
 
 import { Button } from "@/components/ui/button";
+import { SaveError } from "@/components/ds/save";
+import { useOptimisticSave } from "@/components/admin/optimistic";
 
 /**
  * Inline course-title editing with an explicit save. Pencil is always visible;
@@ -19,12 +20,12 @@ export function RenameCourse({
   courseId: string;
   title: string;
 }) {
-  const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(title);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const dirty = editing && draft.trim() !== title;
+  // The new title shows as soon as Save is pressed; if the save fails the editor opens again with the words kept.
+  const name = useOptimisticSave(title);
+  const saving = name.busy;
+  const dirty = editing && draft.trim() !== name.shown;
 
   // Warn before leaving with unsaved edits.
   useEffect(() => {
@@ -36,33 +37,28 @@ export function RenameCourse({
     return () => window.removeEventListener("beforeunload", handler);
   }, [dirty]);
 
-  async function handleSave() {
+  function handleSave() {
     if (!dirty) {
       setEditing(false);
       return;
     }
-    setSaving(true);
-    setError(null);
-    const result = await renameCourse(courseId, draft);
-    setSaving(false);
-    if (result.error) {
-      setError(result.error);
-      return;
-    }
+    if (saving) return;
+    const next = draft.trim();
     setEditing(false);
-    router.refresh();
+    name.commit(next, () => renameCourse(courseId, next), { then: (ok) => !ok && setEditing(true) });
   }
 
   if (!editing) {
     return (
-      <span className="inline-flex items-center gap-2">
-        <span className="text-h1">{title}</span>
+      <span className="inline-flex flex-wrap items-center gap-2">
+        <span className="text-h1" aria-busy={saving || undefined}>{name.shown}</span>
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
           onClick={() => {
-            setDraft(title);
+            if (saving) return;
+            setDraft(name.shown);
             setEditing(true);
           }}
           aria-label="Rename course"
@@ -92,9 +88,9 @@ export function RenameCourse({
           variant="outline"
           size="sm"
           onClick={() => {
-            setDraft(title);
+            setDraft(name.shown);
             setEditing(false);
-            setError(null);
+            name.reset();
           }}
         >
           <X className="size-3.5" aria-hidden />
@@ -102,7 +98,7 @@ export function RenameCourse({
         </Button>
       </span>
       {dirty && <span className="text-caption text-muted-foreground">Unsaved changes</span>}
-      {error && <span role="alert" className="text-caption text-status-alert-fg">{error}</span>}
+      <SaveError message={name.error ? `Not renamed. ${name.error}` : null} />
     </span>
   );
 }

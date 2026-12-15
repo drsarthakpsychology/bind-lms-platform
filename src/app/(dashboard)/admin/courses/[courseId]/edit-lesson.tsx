@@ -1,8 +1,10 @@
 "use client";
 
+import { Bone } from "@/components/ds/loading";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Loader2, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
+import { PendingRing, SavedMark, SaveError, useSaveState } from "@/components/ds/save";
 import { updateLesson } from "./actions";
 import { loadLessonTask, type LessonTaskLoaded } from "./assignment-actions";
 import { TaskBlock } from "./task-block";
@@ -39,9 +41,10 @@ export function EditLesson({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  // Save answers on the tap: the label stays, a quiet ring only if the wait runs long, then Saved; a failure keeps every edit and says why.
+  const saving = useSaveState();
+  const isPending = saving.pending;
   const [loading, startLoading] = useTransition();
-  const [error, setError] = useState<string | null>(null);
   const [taskError, setTaskError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -70,7 +73,7 @@ export function EditLesson({
   function toggle() {
     const next = !open;
     setOpen(next);
-    setError(null);
+    saving.reset();
     setSaved(false);
     setNotice(null);
     if (next) readTask();
@@ -81,30 +84,22 @@ export function EditLesson({
     setSaved(false);
   }
 
-  function save(e: React.FormEvent) {
+  async function save(e: React.FormEvent) {
     e.preventDefault();
     if (isPending) return;
-    setError(null);
     setSaved(false);
     setNotice(null);
-    startTransition(async () => {
-      try {
-        const result = await updateLesson(lessonId, courseId, { title, description, week, task: loaded?.setup ?? null });
-        if (result.error) {
-          setError(result.error);
-          return;
-        }
-        setSaved(true);
-        setNotice(result.notice ?? null);
-        if (loaded) {
-          setLoaded({ ...loaded, needsDbStep: Boolean(result.needsDbStep) || loaded.needsDbStep });
-          readTask(); // fresh due time, live state and lock from the server
-        }
-        router.refresh();
-      } catch {
-        setError("Could not save. Try again.");
-      }
-    });
+    const got: { r?: Awaited<ReturnType<typeof updateLesson>> } = {};
+    const ok = await saving.run(async () => (got.r = await updateLesson(lessonId, courseId, { title, description, week, task: loaded?.setup ?? null })));
+    const done = got.r;
+    if (!ok || !done) return;
+    setSaved(true);
+    setNotice(done.notice ?? null);
+    if (loaded) {
+      setLoaded({ ...loaded, needsDbStep: Boolean(done.needsDbStep) || loaded.needsDbStep });
+      readTask(); // fresh due time, live state and lock from the server
+    }
+    router.refresh();
   }
 
   return (
@@ -170,20 +165,16 @@ export function EditLesson({
             </div>
           ) : (
             <div aria-busy="true" aria-label="Opening the task" className="space-y-2 rounded-md border-2 border-border bg-card p-4">
-              <div className="h-4 w-36 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+              <Bone className="block h-4 w-36 rounded" />
               <div className="grid gap-2 sm:grid-cols-2">
                 {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="h-14 animate-pulse rounded-md bg-muted motion-reduce:animate-none" />
+                  <Bone key={i} className="block h-14 rounded-md" />
                 ))}
               </div>
             </div>
           )}
 
-          {error ? (
-            <p role="alert" className="text-small text-status-alert-fg">
-              {error}
-            </p>
-          ) : null}
+          <SaveError message={saving.error ? `Not saved. Your edits are still here. ${saving.error}` : null} />
           {notice ? (
             <p role="status" className="rounded-md bg-status-pending-bg px-3 py-2 text-caption font-semibold text-status-pending-fg">
               {notice}
@@ -191,16 +182,11 @@ export function EditLesson({
           ) : null}
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" size="sm" disabled={isPending || saved || (!loaded && !taskError)}>
-              {isPending ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
-              {isPending ? "Saving…" : saved ? "Saved" : "Save changes"}
+            <Button type="submit" size="sm" className="relative" aria-busy={isPending || undefined} disabled={saved || (!loaded && !taskError)}>
+              Save changes
+              {saving.status === "slow" ? <PendingRing delayMs={0} className="absolute top-1/2 right-1 -translate-y-1/2" /> : null}
             </Button>
-            {saved ? (
-              <span className="flex items-center gap-1.5 text-caption text-status-success-fg">
-                <CheckCircle2 className="size-3.5" aria-hidden />
-                Saved.
-              </span>
-            ) : null}
+            {saved ? <SavedMark /> : null}
           </div>
         </form>
       ) : null}

@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useRowPatches } from "@/components/admin/optimistic";
 import { AlertTriangle, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
 import { retryFailedEmails, type RetryReport } from "./retry-actions";
 import { ClearFailedButton } from "./mail-client";
@@ -49,6 +50,8 @@ export function FailedList({ items, canWrite, v2 = false }: { items: FailedItem[
   const [picked, setPicked] = React.useState<Set<string>>(new Set());
   const [busy, setBusy] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<{ ok: boolean; text: string } | null>(null);
+  // Rows being retried say so at once; if the retry cannot start they go back and the line says why.
+  const retrying = useRowPatches<true>(items);
 
   const groups = React.useMemo(() => {
     const m = new Map<string, number>();
@@ -60,10 +63,18 @@ export function FailedList({ items, canWrite, v2 = false }: { items: FailedItem[
     if (busy) return;
     setBusy(key);
     setResult(null);
-    const r = await retryFailedEmails(ids);
-    setBusy(null);
-    setResult({ ok: !r.error && r.failed === 0, text: summary(r) });
+    const touched = ids ?? items.map((i) => i.id);
+    retrying.set(touched, true);
     setPicked(new Set());
+    const r = await retryFailedEmails(ids).catch(() => null);
+    setBusy(null);
+    if (!r || r.error) {
+      retrying.drop(touched);
+      setResult({ ok: false, text: `Nothing was sent. ${r?.error ?? "Could not reach the server. Check your connection and try again."}` });
+      return;
+    }
+    retrying.settle(touched);
+    setResult({ ok: r.failed === 0, text: summary(r) });
     router.refresh();
   }
 
@@ -150,7 +161,7 @@ export function FailedList({ items, canWrite, v2 = false }: { items: FailedItem[
                   <span className="block text-muted-foreground">{i.kindLabel}</span>
                 </td>
                 <td className={cn(table.td, "align-top")}>
-                  <Status tone="alert">{i.reason}</Status>
+                  {retrying.patches.has(i.id) ? <Status tone="info">Sending again</Status> : <Status tone="alert">{i.reason}</Status>}
                   <span className="block text-muted-foreground">{tried(i)}</span>
                 </td>
                 {canWrite ? <td className={cn(table.td, "text-right align-top")}>{retryOne(i)}</td> : null}
@@ -166,7 +177,7 @@ export function FailedList({ items, canWrite, v2 = false }: { items: FailedItem[
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <Link href={`/admin/emails?folder=failed&id=${i.id}`} className={cn(nameLink, "-my-2.5 flex min-h-11 items-center type-body")}>{i.name || i.recipient}</Link>
                 <span className="type-small [overflow-wrap:anywhere]">{i.kindLabel} · {i.subject}</span>
-                <Status tone="alert">{i.reason}</Status>
+                {retrying.patches.has(i.id) ? <Status tone="info">Sending again</Status> : <Status tone="alert">{i.reason}</Status>}
                 <span className="type-small text-muted-foreground">{tried(i)}</span>
                 {retryOne(i) ? <span className="pt-1">{retryOne(i)}</span> : null}
               </div>
@@ -238,7 +249,7 @@ export function FailedList({ items, canWrite, v2 = false }: { items: FailedItem[
       ) : null}
 
       {result ? (
-        <p role="status" className={cn("rounded-xl border-2 p-3 text-sm font-semibold", result.ok ? "border-foreground bg-status-success-bg" : "border-destructive bg-status-alert-bg text-status-alert-fg")}>
+        <p role={result.ok ? "status" : "alert"} className={cn("rounded-xl border-2 p-3 text-sm font-semibold", result.ok ? "border-foreground bg-status-success-bg" : "border-destructive bg-status-alert-bg text-status-alert-fg")}>
           {result.text}
         </p>
       ) : null}
@@ -260,10 +271,14 @@ export function FailedList({ items, canWrite, v2 = false }: { items: FailedItem[
                 <span className="mr-1.5 inline-flex h-5 items-center rounded-full border-2 border-foreground/30 px-1.5 text-[0.65rem] font-bold">{i.kindLabel}</span>
                 {i.subject}
               </p>
-              <p className="flex items-start gap-1.5 text-caption text-status-alert-fg">
-                <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                <span>{i.reason}</span>
-              </p>
+              {retrying.patches.has(i.id) ? (
+                <p className="text-caption font-semibold">Sending again</p>
+              ) : (
+                <p className="flex items-start gap-1.5 text-caption text-status-alert-fg">
+                  <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                  <span>{i.reason}</span>
+                </p>
+              )}
               <p className="text-caption text-muted-foreground">
                 Tried {i.attempts} time{i.attempts === 1 ? "" : "s"} · last {i.lastTry}
                 {!i.canResend ? " · no saved copy, write it again from Compose" : ""}

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { SAVE_FAILED } from "@/components/ds/save";
+import { useRowPatches } from "@/components/admin/optimistic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FileText, Loader2 } from "lucide-react";
@@ -49,6 +51,8 @@ export function LectureReviewList({ rows, canWrite, maxMarks, notReady }: { rows
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [bulkMsg, setBulkMsg] = useState<{ text: string; bad: boolean } | null>(null);
   const [bulkPending, startBulk] = useTransition();
+  // Ticked rows show Accepted at once; if the save fails they go back.
+  const bulk = useRowPatches<true>(rows);
   const tickable = rows.filter((r) => r.state === "sent" && r.submissionId);
 
   const toggle = (id: string) =>
@@ -60,12 +64,17 @@ export function LectureReviewList({ rows, canWrite, maxMarks, notReady }: { rows
     });
 
   function acceptTicked() {
+    if (bulkPending) return;
     const ids = [...ticked];
+    bulk.set(ids, true);
     setBulkMsg({ text: `Accepting ${ids.length}...`, bad: false });
     startBulk(async () => {
-      const r = await acceptMany(ids);
-      if (r.error) setBulkMsg({ text: r.error, bad: true });
-      else {
+      const r = await acceptMany(ids).catch(() => ({ error: SAVE_FAILED, accepted: 0, changed: 0 }));
+      if (r.error) {
+        bulk.drop(ids);
+        setBulkMsg({ text: `Not accepted, the rows went back. ${r.error}`, bad: true });
+      } else {
+        bulk.settle(ids);
         setBulkMsg({ text: `Accepted ${r.accepted}.${r.changed ? ` ${r.changed} had changed since you opened the page and were left.` : ""}`, bad: false });
         setTicked(new Set());
         router.refresh();
@@ -99,17 +108,18 @@ export function LectureReviewList({ rows, canWrite, maxMarks, notReady }: { rows
       ) : null}
       <ul className={rowList} aria-label="Students">
         {rows.map((r) => (
-          <ReviewRowItem key={r.studentId} row={r} canWrite={canWrite} maxMarks={maxMarks} notReady={notReady} ticked={r.submissionId ? ticked.has(r.submissionId) : false} onTick={r.state === "sent" && r.submissionId ? () => toggle(r.submissionId!) : null} />
+          <ReviewRowItem key={r.studentId} row={r} accepting={Boolean(r.submissionId && bulk.patches.has(r.submissionId))} canWrite={canWrite} maxMarks={maxMarks} notReady={notReady} ticked={r.submissionId ? ticked.has(r.submissionId) : false} onTick={r.state === "sent" && r.submissionId ? () => toggle(r.submissionId!) : null} />
         ))}
       </ul>
     </div>
   );
 }
 
-function ReviewRowItem({ row, canWrite, maxMarks, notReady, ticked, onTick }: { row: LectureRowView; canWrite: boolean; maxMarks: number | null; notReady: boolean; ticked: boolean; onTick: (() => void) | null }) {
+function ReviewRowItem({ row, accepting = false, canWrite, maxMarks, notReady, ticked, onTick }: { row: LectureRowView; accepting?: boolean; canWrite: boolean; maxMarks: number | null; notReady: boolean; ticked: boolean; onTick: (() => void) | null }) {
   const router = useRouter();
   const [panel, setPanel] = useState<Panel>(null);
-  const [state, setState] = useState(row.state);
+  const [own, setState] = useState(row.state);
+  const state: LectureRowView["state"] = accepting ? "accepted" : own;
   const [marks, setMarks] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -131,7 +141,8 @@ function ReviewRowItem({ row, canWrite, maxMarks, notReady, ticked, onTick }: { 
   };
 
   function run(next: LectureRowView["state"], fn: () => Promise<{ error: string | null }>) {
-    const before = state;
+    if (pending) return;
+    const before = own;
     setError(null);
     setState(next); // the row answers at once; rolled back on an error
     start(async () => {

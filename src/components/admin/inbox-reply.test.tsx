@@ -35,4 +35,15 @@ describe("InlineReply", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reply" }));
     expect(screen.queryByRole("button", { name: /Draft with AI/ })).toBeNull();
   });
+
+  it("closes on Send, and if it fails opens again with the words kept and a plain line", async () => {
+    reply.mockResolvedValueOnce({ error: "Not authorized." } as never);
+    render(<InlineReply target="doubt" id="d1" label="Reply to Priya" canWrite />);
+    fireEvent.click(screen.getByRole("button", { name: "Reply" }));
+    fireEvent.change(screen.getByLabelText("Reply to Priya"), { target: { value: "Read chapter 3." } });
+    fireEvent.click(screen.getByRole("button", { name: /Send reply/ }));
+    expect(screen.queryByLabelText("Reply to Priya")).toBeNull();
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Not sent. Not authorized."));
+    expect(screen.getByLabelText("Reply to Priya")).toHaveValue("Read chapter 3.");
+  });
 });

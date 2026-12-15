@@ -7,6 +7,8 @@ import { Download, Loader2, MoreHorizontal, Search, SlidersHorizontal, X } from 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { SaveError } from "@/components/ds/save";
+import { useRowPatches } from "@/components/admin/optimistic";
 import {
   countByType,
   filterIssued,
@@ -32,6 +34,9 @@ const EMAIL_LABEL: Record<string, string> = { sent: "Emailed", queued: "Email wa
 const PAGE = 100;
 
 type Initial = { q: string; type: string; status: string; cohortId: string; userId: string };
+type RowPatch = Partial<Pick<IssuedRow, "status" | "revokedAt" | "revokeReason" | "issuedAt">>;
+/** What RowActions uses to show a new status on its row at once and put it back on failure. */
+type Patcher = { set: (ids: Iterable<string>, v: RowPatch) => void; settle: (ids: Iterable<string>) => void; drop: (ids: Iterable<string>) => void; fail: (text: string | null) => void };
 
 /** Keep the filters in the address, so a view can be shared or bookmarked (no reload). */
 function writeUrl(f: Initial) {
@@ -55,7 +60,7 @@ function writeUrl(f: Initial) {
  * rows on phones. Actions per line in one menu, so the list stays calm.
  */
 export function IssuedList({
-  rows,
+  rows: fromServer,
   cohorts,
   canWrite,
   waiting,
@@ -71,6 +76,20 @@ export function IssuedList({
   initial: Initial;
   person: { id: string; name: string } | null;
 }) {
+  // Revoke and Issue now show the new status on the row at once; a failed save puts it back and the line says why.
+  const patch = useRowPatches<RowPatch>(fromServer);
+  const [rowError, setRowError] = React.useState<string | null>(null);
+  const rows = React.useMemo(
+    () =>
+      patch.patches.size
+        ? fromServer.map((r) => {
+            const x = patch.patches.get(r.credentialId);
+            return x ? { ...r, ...x } : r;
+          })
+        : fromServer,
+    [fromServer, patch.patches],
+  );
+  const patcher: Patcher = { set: patch.set, settle: patch.settle, drop: patch.drop, fail: setRowError };
   const [f, setF] = React.useState<Initial>(initial);
   const [open, setOpen] = React.useState(Boolean(initial.type || initial.status || initial.cohortId));
   const [limit, setLimit] = React.useState(PAGE);
@@ -92,6 +111,7 @@ export function IssuedList({
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
+      <SaveError message={rowError} />
       {waiting > 0 ? <SendWaiting waiting={waiting} canWrite={canWrite} emailOn={emailOn} /> : null}
 
       <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -220,7 +240,7 @@ export function IssuedList({
                     </td>
                     <td className={cn(table.td, "whitespace-nowrap text-muted-foreground type-num")}>{issuedDay(r)}</td>
                     <td className={cn(table.td, "w-px")}>
-                      <RowActions row={r} status={st} canWrite={canWrite} />
+                      <RowActions row={r} status={st} canWrite={canWrite} patcher={patcher} />
                     </td>
                   </tr>
                 );
@@ -240,7 +260,7 @@ export function IssuedList({
                     </span>
                     <Status tone={TONE[st]} className="mt-1">{issuedStatusLine(r, now)}</Status>
                   </div>
-                  <RowActions row={r} status={st} canWrite={canWrite} compact />
+                  <RowActions row={r} status={st} canWrite={canWrite} patcher={patcher} compact />
                 </RowItem>
               );
             })}
@@ -257,7 +277,7 @@ export function IssuedList({
 }
 
 /** Download, verify page and (Super Admin) send again, correct, issue a draft, revoke. */
-function RowActions({ row, status, canWrite, compact = false }: { row: IssuedRow; status: IssuedStatus; canWrite: boolean; compact?: boolean }) {
+function RowActions({ row, status, canWrite, patcher, compact = false }: { row: IssuedRow; status: IssuedStatus; canWrite: boolean; patcher: Patcher; compact?: boolean }) {
   const router = useRouter();
   const [revoking, setRevoking] = React.useState(false);
   const [reason, setReason] = React.useState("");
@@ -266,32 +286,62 @@ function RowActions({ row, status, canWrite, compact = false }: { row: IssuedRow
   const live = status === "valid" || status === "provisional" || status === "expired";
   const cert = row.type === "certificate";
 
-  async function revoke() {
+  /** Show `show` on the row now, run the save, and put the row back with a plain line if it fails. */
+  async function changeStatus(show: RowPatch, save: () => Promise<{ error: string | null }>, done: string, failed: string) {
+    if (busy) return false;
+    const id = row.credentialId;
     setBusy(true);
+    setNote(null);
+    patcher.fail(null);
+    patcher.set([id], show);
+    const r = await save().catch(() => ({ error: "Couldn't reach the server." }));
+    setBusy(false);
+    if (r.error) {
+      patcher.drop([id]);
+      const text = `${failed} ${r.error}`;
+      patcher.fail(`${row.name}: ${text}`);
+      setNote({ tone: "alert", text });
+      return false;
+    }
+    patcher.settle([id]);
+    setNote({ tone: "ok", text: done });
+    router.refresh();
+    return true;
+  }
+  async function revoke() {
+    // Revoking cannot be undone, so it waits for the server: the dialog stays open and busy, then the row says Revoked and the dialog closes.
+    if (busy) return;
+    const why = reason.trim();
+    setBusy(true);
+    setNote(null);
+    patcher.fail(null);
     const r = await revokeStudioCertificate(row.credentialId, reason).catch(() => ({ error: "Couldn't reach the server." }));
     setBusy(false);
-    if (r.error) return setNote({ tone: "alert", text: r.error });
+    if (r.error) {
+      const text = `Not revoked, it is still live. ${r.error}`;
+      patcher.fail(`${row.name}: ${text}`);
+      setNote({ tone: "alert", text });
+      return;
+    }
+    patcher.set([row.credentialId], { status: "revoked", revokedAt: new Date().toISOString(), revokeReason: why });
+    patcher.settle([row.credentialId]);
     setRevoking(false);
     setReason("");
     setNote({ tone: "ok", text: "Revoked. The verify page now says so." });
     router.refresh();
   }
   async function resend() {
+    if (busy) return;
     setBusy(true);
     const r = await resendStudioCertificate(row.credentialId, true).catch(() => ({ error: "Couldn't reach the server.", notified: false, delivery: null }));
     setBusy(false);
-    if (r.error) return setNote({ tone: "alert", text: r.error });
+    if (r.error) return setNote({ tone: "alert", text: `Not sent. ${r.error}` });
     const d = r.delivery;
     setNote({ tone: "ok", text: d?.emailed.length ? "Sent again by app and email." : d?.queued.length ? "App notice sent. The email waits for tomorrow." : d?.failed.length ? `App notice sent. Email failed: ${d.failed[0].reason}` : "App notice sent." });
     router.refresh();
   }
   async function issueDraft() {
-    setBusy(true);
-    const r = await issueCertificate(row.credentialId).catch(() => ({ error: "Couldn't reach the server." }));
-    setBusy(false);
-    if (r.error) return setNote({ tone: "alert", text: r.error });
-    setNote({ tone: "ok", text: "Issued." });
-    router.refresh();
+    await changeStatus({ status: "issued", issuedAt: new Date().toISOString() }, () => issueCertificate(row.credentialId), "Issued.", "Not issued, it is still a draft.");
   }
 
   return (
@@ -341,7 +391,7 @@ function RowActions({ row, status, canWrite, compact = false }: { row: IssuedRow
         </DropdownMenu>
       </div>
       {note ? (
-        <span role="status" className={cn("max-w-56 text-right type-caption", note.tone === "alert" ? "text-status-alert-fg" : "text-muted-foreground")}>
+        <span role={note.tone === "alert" ? "alert" : "status"} className={cn("max-w-56 text-right type-caption", note.tone === "alert" ? "text-status-alert-fg" : "text-muted-foreground")}>
           {note.text}
         </span>
       ) : null}

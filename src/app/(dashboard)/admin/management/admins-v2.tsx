@@ -6,6 +6,7 @@ import { Check, Copy, Loader2, UserPlus } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { Block, Notice, Status, btn, control, table } from "../_v2/kit";
+import { useRowPatches } from "@/components/admin/optimistic";
 import { addAdmin, removeAdmin, resendAdminInvite, setAdminRole, type AdminRow } from "./actions";
 
 type Role = AdminRow["role"];
@@ -19,8 +20,16 @@ type Ask = { kind: "role"; row: AdminRow; to: Role } | { kind: "remove"; row: Ad
  * account state; changing a role and removing someone both ask first. Adding
  * someone gives a one-time setup link, shown once with Copy.
  */
-export function AdminsV2({ admins, me }: { admins: AdminRow[]; me: { id: string; email: string | null } }) {
+export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: { id: string; email: string | null } }) {
   const router = useRouter();
+  // A role change or a removal shows at once; if the save fails the row goes back and the note says why.
+  const patch = useRowPatches<{ role?: Role; gone?: true }>(fromServer);
+  const admins = fromServer
+    .filter((a) => !patch.patches.get(a.id)?.gone)
+    .map((a) => {
+      const r = patch.patches.get(a.id)?.role;
+      return r ? { ...a, role: r } : a;
+    });
   const [email, setEmail] = React.useState("");
   const [role, setRole] = React.useState<Role>("view_admin");
   const [busy, setBusy] = React.useState<string | null>(null);
@@ -47,11 +56,26 @@ export function AdminsV2({ admins, me }: { admins: AdminRow[]; me: { id: string;
 
   async function confirm() {
     if (!ask || busy) return;
+    const now = ask;
     setBusy("confirm");
-    const res = ask.kind === "role" ? await setAdminRole(ask.row.id, ask.to) : await removeAdmin(ask.row.id);
+    setNote(null);
+    // A role change shows on the row at once. Removing deletes the whole account, so it waits for the server with the dialog open and busy.
+    const role = now.kind === "role";
+    if (role) {
+      setAsk(null);
+      patch.set([now.row.id], { role: now.to });
+    }
+    const res = await (now.kind === "role" ? setAdminRole(now.row.id, now.to) : removeAdmin(now.row.id)).catch(() => ({ error: "Couldn't reach the server." }));
     setBusy(null);
-    setNote(res.error ? { ok: false, text: res.error } : { ok: true, text: ask.kind === "role" ? `${ask.row.email} is now ${ROLE[ask.to]}.` : `${ask.row.email} removed.` });
-    setAsk(null);
+    if (!role) setAsk(null);
+    if (res.error) {
+      if (role) patch.drop([now.row.id]);
+      setNote({ ok: false, text: role ? `Role not changed, it went back. ${res.error}` : `Not removed. ${res.error}` });
+      return;
+    }
+    if (!role) patch.set([now.row.id], { gone: true }); // removed on the server: the row goes now
+    patch.settle([now.row.id]);
+    setNote({ ok: true, text: now.kind === "role" ? `${now.row.email} is now ${ROLE[now.to]}.` : `${now.row.email} removed.` });
     router.refresh();
   }
 

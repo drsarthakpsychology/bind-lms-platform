@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useRowPatches } from "@/components/admin/optimistic";
 import { Loader2, Plus, Upload } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,9 @@ export function TypesAdmin({ types, courses, modules }: { types: AchievementRow[
   const [eligibleFor, setEligibleFor] = React.useState<AchievementRow | null>(null);
   const [busy, setBusy] = React.useState<string | null>(null);
   const [note, setNote] = React.useState<{ tone: "ok" | "alert"; text: string } | null>(null);
+  // On and off answer on the tap; a failed save flips back and the note says why.
+  const flipped = useRowPatches<boolean>(types);
+  const on = (a: AchievementRow) => flipped.patches.get(a.id) ?? a.enabled;
 
   const mine = types.filter((t) => !MADE_FOR_YOU.test(t.slug));
   const auto = types.filter((t) => MADE_FOR_YOU.test(t.slug));
@@ -39,10 +43,20 @@ export function TypesAdmin({ types, courses, modules }: { types: AchievementRow[
   const certs = mine.filter((t) => t.type === "certificate");
 
   async function toggle(a: AchievementRow) {
+    if (busy) return;
+    const next = !on(a);
     setBusy(a.id);
-    const r = await setAchievementEnabled(a.id, !a.enabled).catch(() => ({ error: "Couldn't reach the server." }));
+    setNote(null);
+    flipped.set([a.id], next);
+    const r = await setAchievementEnabled(a.id, next).catch(() => ({ error: "Couldn't reach the server." }));
     setBusy(null);
-    setNote(r.error ? { tone: "alert", text: r.error } : { tone: "ok", text: `${a.title} is ${a.enabled ? "off" : "on"}.` });
+    if (r.error) {
+      flipped.drop([a.id]);
+      setNote({ tone: "alert", text: `${a.title} did not change. ${r.error}` });
+      return;
+    }
+    flipped.settle([a.id]);
+    setNote({ tone: "ok", text: `${a.title} is ${next ? "on" : "off"}.` });
     router.refresh();
   }
 
@@ -71,10 +85,10 @@ export function TypesAdmin({ types, courses, modules }: { types: AchievementRow[
                 <td className={cn(table.td, "text-muted-foreground")}>{ruleText(a, modules, courses)}</td>
                 <td className={cn(table.td, table.num)}>{a.issued_count}</td>
                 <td className={cn(table.td, "whitespace-nowrap")}>
-                  <Status tone={a.enabled ? "ok" : "quiet"}>{a.enabled ? "On" : "Off"}</Status>
+                  <Status tone={on(a) ? "ok" : "quiet"}>{on(a) ? "On" : "Off"}</Status>
                 </td>
                 <td className={cn(table.td, "w-px")}>
-                  <Actions a={a} busy={busy === a.id} onEdit={() => setEditing(a)} onToggle={() => void toggle(a)} onEligible={() => setEligibleFor(a)} />
+                  <Actions a={{ ...a, enabled: on(a) }} busy={busy === a.id} onEdit={() => setEditing(a)} onToggle={() => void toggle(a)} onEligible={() => setEligibleFor(a)} />
                 </td>
               </tr>
             ))}
@@ -88,11 +102,11 @@ export function TypesAdmin({ types, courses, modules }: { types: AchievementRow[
                 <span className="min-w-0 flex-1">
                   <span className="block type-body font-semibold [overflow-wrap:anywhere]">{a.title}</span>
                   <span className="block type-small text-muted-foreground [overflow-wrap:anywhere]">
-                    {ruleText(a, modules, courses)} · {a.issued_count} given · {a.enabled ? "on" : "off"}
+                    {ruleText(a, modules, courses)} · {a.issued_count} given · {on(a) ? "on" : "off"}
                   </span>
                 </span>
               </div>
-              <Actions a={a} busy={busy === a.id} onEdit={() => setEditing(a)} onToggle={() => void toggle(a)} onEligible={() => setEligibleFor(a)} />
+              <Actions a={{ ...a, enabled: on(a) }} busy={busy === a.id} onEdit={() => setEditing(a)} onToggle={() => void toggle(a)} onEligible={() => setEligibleFor(a)} />
             </RowItem>
           ))}
         </Rows>
@@ -108,7 +122,7 @@ export function TypesAdmin({ types, courses, modules }: { types: AchievementRow[
           <Plus aria-hidden /> New type
         </button>
         {note ? (
-          <span role="status" className={cn("type-small", note.tone === "alert" ? "font-semibold text-status-alert-fg" : "text-muted-foreground")}>
+          <span role={note.tone === "alert" ? "alert" : "status"} className={cn("type-small", note.tone === "alert" ? "font-semibold text-status-alert-fg" : "text-muted-foreground")}>
             {note.text}
           </span>
         ) : null}
@@ -161,8 +175,7 @@ function Actions({ a, busy, onEdit, onToggle, onEligible }: { a: AchievementRow;
       {editable(a) ? (
         <button type="button" className={btn.ghost} onClick={onEdit}>Edit</button>
       ) : null}
-      <button type="button" className={btn.quiet} disabled={busy} onClick={onToggle} aria-label={`${a.enabled ? "Turn off" : "Turn on"} ${a.title}`}>
-        {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
+      <button type="button" className={btn.quiet} aria-busy={busy || undefined} onClick={onToggle} aria-label={`${a.enabled ? "Turn off" : "Turn on"} ${a.title}`}>
         {a.enabled ? "Turn off" : "Turn on"}
       </button>
     </span>

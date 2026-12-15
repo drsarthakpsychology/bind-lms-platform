@@ -3,11 +3,11 @@
 import * as React from "react";
 import { presenceOf } from "@/lib/people/presence";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { CalendarClock, KanbanSquare, MailOpen, MessageCircle, Reply, Rows3, Search, X } from "lucide-react";
 
 import { STAGES, STAGE_LABEL, nowMs, type Person, type StageId } from "@/lib/crm/people";
-import { setStage } from "./actions";
+import { useStageMoves } from "./use-stage-moves";
+import { SaveError } from "@/components/ds/save";
 import { cn } from "@/lib/utils";
 
 export const VIEWS = [
@@ -229,19 +229,13 @@ function PeopleTable({ people }: { people: Person[] }) {
 }
 
 function PeopleBoard({ people }: { people: Person[] }) {
-  const router = useRouter();
-  const [busy, setBusy] = React.useState<string | null>(null);
-  const move = async (email: string, stage: string) => {
-    setBusy(email);
-    await setStage(email, stage);
-    setBusy(null);
-    router.refresh();
-  };
+  const { stageOf, move, isBusy, error } = useStageMoves(people);
   return (
     <div className="-mx-4 overflow-x-auto px-4 pb-3 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+      <SaveError message={error} className="mb-2" />
       <div className="flex w-max gap-3">
         {STAGES.map((s) => {
-          const col = people.filter((p) => p.stage === s.id);
+          const col = people.filter((p) => stageOf(p) === s.id);
           return (
             <section key={s.id} aria-label={s.label} className="flex w-72 shrink-0 flex-col rounded-2xl border-2 border-foreground bg-muted">
               <h2 className="flex items-center justify-between border-b-2 border-foreground px-3 py-2 text-sm font-black">
@@ -250,7 +244,7 @@ function PeopleBoard({ people }: { people: Person[] }) {
               </h2>
               <ul className="flex max-h-[65vh] flex-col gap-2 overflow-y-auto p-2">
                 {col.map((p) => (
-                  <li key={p.email} className={cn("rounded-xl border-2 border-foreground bg-card p-2.5 transition-shadow hover:hard-shadow-sm", busy === p.email && "opacity-60")}>
+                  <li key={p.email} className={cn("rounded-xl border-2 border-foreground bg-card p-2.5 transition-shadow hover:hard-shadow-sm", isBusy(p) && "opacity-60")}>
                     <Link href={`/admin/people/${p.key}`} className="block">
                       <span className="block truncate text-sm font-bold">{p.name}</span>
                       <span className="block truncate text-caption text-muted-foreground">{p.email}</span>
@@ -260,8 +254,9 @@ function PeopleBoard({ people }: { people: Person[] }) {
                       <label className="sr-only" htmlFor={`stage-${p.key}`}>Move {p.name}</label>
                       <select
                         id={`stage-${p.key}`}
-                        value={p.stage}
-                        onChange={(e) => move(p.email, e.target.value)}
+                        value={stageOf(p)}
+                        aria-busy={isBusy(p) || undefined}
+                        onChange={(e) => move(p, e.target.value as StageId)}
                         className="h-7 max-w-28 rounded-md border-2 border-foreground bg-card px-2 text-[0.7rem] font-bold"
                       >
                         {STAGES.map((o) => (

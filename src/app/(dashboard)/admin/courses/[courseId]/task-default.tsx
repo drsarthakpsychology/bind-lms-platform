@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
+import { PendingRing, SaveError, useSaveState } from "@/components/ds/save";
 import { CUSTOM_PARTS, DEFAULT_TASK_INSTRUCTIONS, type CustomPart, type TaskKind } from "@/lib/course/task";
 import { DEFAULT_KINDS, type TaskDefault } from "@/lib/course/task-default";
 import { cn } from "@/lib/utils";
@@ -34,8 +35,9 @@ export function defaultSummary(d: TaskDefault): string {
 export function TaskDefaultPanel({ initial }: { initial: TaskDefault }) {
   const router = useRouter();
   const [d, setD] = useState<TaskDefault>(initial);
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  // Save answers on the tap (label stays, a quiet ring only if the wait runs long); a failure keeps the choices and says why.
+  const saveState = useSaveState();
+  const pending = saveState.pending;
   const [saved, setSaved] = useState(false);
   const set = (patch: Partial<TaskDefault>) => {
     setD((x) => ({ ...x, ...patch }));
@@ -49,21 +51,15 @@ export function TaskDefaultPanel({ initial }: { initial: TaskDefault }) {
     set({ on: true, kind: next, instructions: keep ? d.instructions : DEFAULT_TASK_INSTRUCTIONS[next], parts: next === "custom" && !d.parts.length ? ["text"] : d.parts });
   }
 
-  function save(e: React.FormEvent) {
+  async function save(e: React.FormEvent) {
     e.preventDefault();
     if (pending) return;
-    setError(null);
-    start(async () => {
-      try {
-        const r = await saveTaskDefaultAction(d);
-        if (r.error) return setError(r.error);
-        if (r.saved) setD(r.saved);
-        setSaved(true);
-        router.refresh();
-      } catch {
-        setError("Couldn't save the default. Check your internet and try again.");
-      }
-    });
+    const got: { r?: Awaited<ReturnType<typeof saveTaskDefaultAction>> } = {};
+    const ok = await saveState.run(async () => (got.r = await saveTaskDefaultAction(d)));
+    if (!ok) return;
+    if (got.r?.saved) setD(got.r.saved);
+    setSaved(true);
+    router.refresh();
   }
 
   return (
@@ -127,15 +123,11 @@ export function TaskDefaultPanel({ initial }: { initial: TaskDefault }) {
         </div>
       ) : null}
 
-      {error ? (
-        <p role="alert" className="text-small text-status-alert-fg">
-          {error}
-        </p>
-      ) : null}
+      <SaveError message={saveState.error ? `Not saved. Your choices are still here. ${saveState.error}` : null} />
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" size="sm" disabled={pending || saved}>
-          {pending ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : null}
-          {pending ? "Saving…" : saved ? "Saved" : "Save default"}
+        <Button type="submit" size="sm" className="relative" aria-busy={pending || undefined} disabled={saved}>
+          {saved ? "Saved" : "Save default"}
+          {saveState.status === "slow" ? <PendingRing delayMs={0} className="absolute top-1/2 right-1 -translate-y-1/2" /> : null}
         </Button>
         {saved ? (
           <span role="status" className="flex items-center gap-1.5 text-caption text-status-success-fg">

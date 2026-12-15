@@ -24,6 +24,7 @@ export function SettingsV2({ canWrite, signatories, signatures, email }: { canWr
   const left = Math.max(0, email.limit - email.sentToday);
 
   async function save() {
+    if (busy) return;
     setBusy(true);
     const r = await saveDefaultSignatories(list).catch(() => ({ error: "Couldn't reach the server." }));
     setBusy(false);

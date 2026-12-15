@@ -75,6 +75,7 @@ export function FormBuilder({ formId, initial, reservedKeys, responses }: Builde
   }
 
   async function save() {
+    if (saving) return;
     setSaving(true);
     setError(null);
     const draft = { title, description, isActive, fields: rows.map((r) => r.field) };

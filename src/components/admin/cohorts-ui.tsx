@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { SaveError, SAVE_FAILED } from "@/components/ds/save";
 import { Check, Loader2, Mail, Minus, Plus, Settings2, UserMinus, X } from "lucide-react";
 import {
   addPeopleFromPaste,
@@ -295,7 +296,10 @@ function groupLessons(lessons: Lesson[]) {
 export function LessonSharing({ cohortId, cohortName, lessons, sharedIds }: { cohortId: string; cohortName: string; lessons: Lesson[]; sharedIds: string[] }) {
   const [shared, setShared] = React.useState(() => new Set(sharedIds));
   const [pending, start] = React.useTransition();
+  const [err, setErr] = React.useState<string | null>(null);
   const apply = (ids: string[], on: boolean) => {
+    if (pending) return;
+    setErr(null);
     const prev = new Set(shared);
     const next = new Set(shared);
     for (const id of ids) {
@@ -304,10 +308,10 @@ export function LessonSharing({ cohortId, cohortName, lessons, sharedIds }: { co
     }
     setShared(next);
     start(async () => {
-      const r = await setCohortLessons(cohortId, ids, on);
+      const r = await setCohortLessons(cohortId, ids, on).catch(() => ({ error: SAVE_FAILED }));
       if (r.error) {
         setShared(prev);
-        toast.error(r.error);
+        setErr(`Not saved, the ticks went back. ${r.error}`);
       }
     });
   };
@@ -319,6 +323,7 @@ export function LessonSharing({ cohortId, cohortName, lessons, sharedIds }: { co
           <span className="font-bold text-foreground">{shared.size}</span> of {lessons.length} lectures shared with {cohortName}
           {pending ? <Loader2 className="ml-2 inline size-4 animate-spin" aria-hidden /> : null}
         </p>
+        <SaveError message={err} className="w-full" />
         <Button type="button" size="sm" variant="outline" onClick={() => apply(all, true)}>
           <Plus aria-hidden /> Share all
         </Button>
@@ -362,8 +367,18 @@ export function LessonSharing({ cohortId, cohortName, lessons, sharedIds }: { co
 export function MemberActions({ cohortId, userId, email, setUp }: { cohortId: string; userId: string; email: string; setUp: boolean }) {
   const router = useRouter();
   const [pending, start] = React.useTransition();
+  // Remove answers on the tap; if it fails the buttons come back with a line saying why.
+  const [removed, setRemoved] = React.useState(false);
+  const [err, setErr] = React.useState<string | null>(null);
+  if (removed) {
+    return (
+      <span role="status" className="text-xs font-semibold text-muted-foreground">
+        Removed from this cohort
+      </span>
+    );
+  }
   return (
-    <span className="flex items-center gap-1.5">
+    <span className="flex flex-wrap items-center gap-1.5">
       <Link href={`/admin/students/${userId}?tab=access`} className="inline-flex h-8 items-center gap-1 rounded-md border-2 border-foreground px-2.5 text-xs font-semibold" aria-label={`Access for ${email}`}>
         <Settings2 className="size-3.5" aria-hidden /> Access
       </Link>
@@ -389,16 +404,21 @@ export function MemberActions({ cohortId, userId, email, setUp }: { cohortId: st
         aria-label={`Remove ${email} from this cohort`}
         onClick={() => {
           if (!window.confirm(`Remove ${email} from this cohort? Their account stays; they just lose this cohort's lectures.`)) return;
+          setErr(null);
+          setRemoved(true);
           start(async () => {
-            const r = await removeFromCohort(cohortId, userId);
-            if (r.error) toast.error(r.error);
-            else router.refresh();
+            const r = await removeFromCohort(cohortId, userId).catch(() => ({ error: SAVE_FAILED }));
+            if (r.error) {
+              setRemoved(false);
+              setErr(`Still in this cohort. ${r.error}`);
+            } else router.refresh();
           });
         }}
         className="inline-grid size-8 place-items-center rounded-md border-2 border-destructive text-destructive"
       >
         <UserMinus className="size-3.5" aria-hidden />
       </button>
+      <SaveError message={err} className="w-full" />
     </span>
   );
 }
@@ -434,6 +454,9 @@ export function PersonAccess({
   const [grants, setGrants] = React.useState(() => new Set(grantIds));
   const [sc, setSc] = React.useState(scope === "lectures_only" ? "lectures_only" : "full");
   const fromCohort = new Set(cohortLessonIds);
+  // Every change shows at once; a failed save puts it back and says why under its section.
+  const [err, setErr] = React.useState<{ where: "cohorts" | "scope" | "lessons" | "details"; text: string } | null>(null);
+  const fail = (where: "cohorts" | "scope" | "lessons" | "details", e: string) => setErr({ where, text: `Not saved, it went back. ${e}` });
 
   return (
     <div className={v2 ? "flex min-w-0 flex-col" : "space-y-6"}>
@@ -448,15 +471,21 @@ export function PersonAccess({
                 key={c.id}
                 type="button"
                 aria-pressed={on}
+                aria-busy={pending || undefined}
                 onClick={() => {
+                  if (pending) return;
+                  setErr(null);
+                  const prev = mine;
                   const next = new Set(mine);
                   if (on) next.delete(c.id);
                   else next.add(c.id);
                   setMine(next);
                   start(async () => {
-                    const r = await setPersonCohorts(userId, [...next]);
-                    if (r.error) toast.error(r.error);
-                    else router.refresh();
+                    const r = await setPersonCohorts(userId, [...next]).catch(() => ({ error: SAVE_FAILED }));
+                    if (r.error) {
+                      setMine(prev);
+                      fail("cohorts", r.error);
+                    } else router.refresh();
                   });
                 }}
                 data-keep={v2 ? "" : undefined}
@@ -471,6 +500,7 @@ export function PersonAccess({
             );
           })}
         </div>
+        <SaveError message={err?.where === "cohorts" ? err.text : null} className="mt-2" />
       </section>
 
       <section className={v2 ? V2_SECTION : "rounded-2xl border-2 border-foreground bg-card p-4"}>
@@ -486,12 +516,18 @@ export function PersonAccess({
               key={v}
               type="button"
               aria-pressed={sc === v}
+              aria-busy={pending || undefined}
               onClick={() => {
+                if (pending || sc === v) return;
+                setErr(null);
+                const prev = sc;
                 setSc(v);
                 start(async () => {
-                  const r = await setPersonScope(userId, v);
-                  if (r.error) toast.error(r.error);
-                  else toast.success(v === "full" ? "Full platform on" : "Lectures only");
+                  const r = await setPersonScope(userId, v).catch(() => ({ error: SAVE_FAILED }));
+                  if (r.error) {
+                    setSc(prev);
+                    fail("scope", r.error);
+                  } else toast.success(v === "full" ? "Full platform on" : "Lectures only");
                 });
               }}
               data-keep={v2 ? "" : undefined}
@@ -505,6 +541,7 @@ export function PersonAccess({
             </button>
           ))}
         </div>
+        <SaveError message={err?.where === "scope" ? err.text : null} className="mt-2" />
         <p className={v2 ? "mt-2 type-small text-muted-foreground" : "mt-2 text-caption text-muted-foreground"}>Lectures only: Home, Lectures, Notes and Games. Full platform adds Practice, Journal, Wall and Medicines.</p>
       </section>
 
@@ -524,13 +561,25 @@ export function PersonAccess({
                     checked={on}
                     disabled={viaCohort || pending}
                     onChange={(e) => {
-                      const next = new Set(grants);
-                      if (e.target.checked) next.add(l.id);
-                      else next.delete(l.id);
-                      setGrants(next);
+                      const want = e.target.checked;
+                      setErr(null);
+                      setGrants((g) => {
+                        const next = new Set(g);
+                        if (want) next.add(l.id);
+                        else next.delete(l.id);
+                        return next;
+                      });
                       start(async () => {
-                        const r = await setPersonLesson(userId, l.id, e.target.checked);
-                        if (r.error) toast.error(r.error);
+                        const r = await setPersonLesson(userId, l.id, want).catch(() => ({ error: SAVE_FAILED }));
+                        if (r.error) {
+                          setGrants((g) => {
+                            const back = new Set(g);
+                            if (want) back.delete(l.id);
+                            else back.add(l.id);
+                            return back;
+                          });
+                          fail("lessons", r.error);
+                        }
                       });
                     }}
                   />
@@ -547,6 +596,7 @@ export function PersonAccess({
             );
           })}
         </ul>
+        <SaveError message={err?.where === "lessons" ? err.text : null} className="mt-2" />
       </section>
 
       {detailsConfirmed ? (
@@ -558,8 +608,8 @@ export function PersonAccess({
           disabled={pending}
           onClick={() =>
             start(async () => {
-              const r = await reopenDetails(userId);
-              if (r.error) toast.error(r.error);
+              const r = await reopenDetails(userId).catch(() => ({ error: SAVE_FAILED }));
+              if (r.error) setErr({ where: "details", text: r.error });
               else {
                 toast.success("They'll be asked to check their details next time they open VIBHA");
                 router.refresh();
@@ -570,6 +620,7 @@ export function PersonAccess({
           Ask them to fill their details again
         </Button>
       ) : null}
+      <SaveError message={err?.where === "details" ? err.text : null} className="mt-2" />
     </div>
   );
 }

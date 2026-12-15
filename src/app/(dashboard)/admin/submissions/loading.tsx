@@ -1,26 +1,18 @@
-import { Skeleton } from "@/components/ui/skeleton";
-import { LoadingFrame } from "@/components/design-system/slow-state";
 import { AdminLoading } from "../_v2/v2-context";
+import { AdminShape, ControlsShape, RowsShape, TabsShape } from "../_v2/loading-shapes";
 
+/** Submissions while it loads: the status tabs, the filters, then the rows. */
 export default function Loading() {
   return (
     <AdminLoading
-      rows={6}
-      old={
-        <LoadingFrame>
-          <div className="space-y-8">
-            <div className="space-y-3">
-              <Skeleton className="h-8 w-48 rounded-md border-2 border-border" />
-              <Skeleton className="h-4 w-72 rounded-md border-2 border-border" />
-            </div>
-            <Skeleton className="h-10 w-56 rounded-md border-2 border-border" />
-            <div className="space-y-3">
-              <Skeleton className="h-28 rounded-lg border-2 border-border" />
-              <Skeleton className="h-28 rounded-lg border-2 border-border" />
-              <Skeleton className="h-28 rounded-lg border-2 border-border" />
-            </div>
+      shape={
+        <AdminShape title="Submissions" lead>
+          <div className="flex min-w-0 flex-col gap-3">
+            <TabsShape labels={["All", "To check", "Do it again", "Accepted", "Not accepted", "Graded"]} />
+            <ControlsShape search n={3} />
           </div>
-        </LoadingFrame>
+          <RowsShape n={8} />
+        </AdminShape>
       }
     />
   );
