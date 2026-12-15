@@ -569,6 +569,17 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
       const t = r.teams.find((x) => x.teamId === b.teamId);
       if (!t?.members.includes(uid)) return bad("The lead must be in the team.");
       t.leadId = uid;
+    } else if (a === "swapLead") {
+      // Round 15: the two leads trade teams (team ids here, not keys).
+      const x = r.teams.find((t) => t.teamId === b.a);
+      const y = r.teams.find((t) => t.teamId === b.b);
+      if (!x || !y) return fail(404, "not_found", "That team was not found.");
+      if (!x.leadId || !y.leadId) return fail(409, "conflict", "Both teams need a lead to swap. Pick a lead first.");
+      const [lx, ly] = [x.leadId, y.leadId];
+      x.members = [...x.members.filter((id) => id !== lx), ly];
+      y.members = [...y.members.filter((id) => id !== ly), lx];
+      x.leadId = ly;
+      y.leadId = lx;
     } else if (a === "remove") {
       const t = teamOf(r, uid);
       if (t) t.members = t.members.filter((id) => id !== uid);

@@ -578,6 +578,12 @@ export function changeAsk(r: { kind: "weekday" | W.ClinicChangeKind; fromDate: s
   return "Something else";
 }
 
+/** What swapping two leads on the published schedule does (round 15), said before it is sent. */
+export function swapLeadLine(a: { name: string; batch: W.ClinicBatch; leadName: string | null }, b: { name: string; batch: W.ClinicBatch; leadName: string | null }, tell: boolean): string {
+  const side = a.batch !== b.batch ? " Each changes time of day with the team." : "";
+  return `${a.leadName ?? "The lead"} moves to ${b.name} and ${b.leadName ?? "the other lead"} to ${a.name}, each as lead. Their OPD days from tomorrow follow the new team; days already gone or with cases logged stay.${side}${tell ? " Both teams are told." : " Nobody is told."}`;
+}
+
 /** What changing a decided change request does (round 15), said before it is sent. */
 export function changeDecisionLine(r: { kind: "weekday" | W.ClinicChangeKind; status: W.ClinicDayRequestStatus; fromDate: string | null; toBatch: W.ClinicBatch | null }, name: string): string {
   const day = r.fromDate ? dateLabel(r.fromDate) : "that date";

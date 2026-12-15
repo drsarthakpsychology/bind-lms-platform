@@ -8,7 +8,7 @@ import { ListRow, SlotRows } from "@/admin/ui";
 import { Button, screenList, Section, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { BATCH_NAME, dateLabel, todayIST } from "../logic";
-import { adminRoundCalls, dayMonth, fairnessLines, REASON_WORD, roomLines } from "../rounds";
+import { adminRoundCalls, dayMonth, fairnessLines, REASON_WORD, roomLines, swapLeadLine } from "../rounds";
 
 /**
  * The made schedule, before and after Publish: the fairness strip, the
@@ -252,16 +252,36 @@ function MemberSheet({ pick, p, roundId, live, onClose }: { pick: Pick | null; p
   );
 }
 
-function SwapSheet({ team, p, roundId, onClose }: { team: Team | null; p: W.ClinicRoundPreview; roundId: string; onClose: () => void }) {
+function SwapSheet({ team, p, roundId, live, onClose }: { team: Team | null; p: W.ClinicRoundPreview; roundId: string; live: boolean; onClose: () => void }) {
   const { once, busy } = useOneAction();
+  const [to, setTo] = React.useState<Team | null>(null);
+  const [tell, setTell] = React.useState(true);
   if (!team) return null;
-  const others = p.teams.filter((t) => t.key !== team.key && t.members.some((m) => m.lead));
+  // Published (round 15): only saved teams with a lead each can swap, and it asks first.
+  const others = p.teams.filter((t) => t.key !== team.key && t.members.some((m) => m.lead) && (!live || (t.teamId && team.teamId)));
+  if (live && to) {
+    return (
+      <Sheet open onClose={onClose} title="Swap the leads?" testID="pv-swap-sheet">
+        <View style={{ gap: space[4] }}>
+          <T tone="muted" testID="pv-swap-line">
+            {swapLeadLine(team, to, tell)}
+          </T>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space[1] }}>
+            <Check on={tell} onPress={() => setTell((x) => !x)} label="Tell the students" testID="pv-swap-tell" />
+            <T v="body">Tell the students</T>
+          </View>
+          <Button kind="primary" label="Swap lead" busy={busy} needsServer onPress={() => void once(() => adminRoundCalls.live(roundId, { action: "swapLead", a: team.teamId!, b: to.teamId!, notify: tell }), "Leads swapped").then((r) => r && onClose())} testID="pv-swap-go" />
+          <Button kind="text" label="Back" onPress={() => setTo(null)} testID="pv-swap-back" />
+        </View>
+      </Sheet>
+    );
+  }
   return (
     <Sheet open onClose={onClose} title={`Swap the lead of ${team.name} with`} testID="pv-swap-sheet">
       <View style={{ gap: space[2] }}>
         {others.length ? null : <Quiet>No other team has a lead.</Quiet>}
         {others.map((t) => (
-          <OptionRow key={t.key} label={t.name} meta={`Lead: ${t.leadName ?? "Student"}`} on={false} onPress={() => !busy && void once(() => adminRoundCalls.edit(roundId, { action: "swapLead", a: team.key, b: t.key }), "Leads swapped").then((r) => r && onClose())} testID={`pv-swap-${t.key}-go`} />
+          <OptionRow key={t.key} label={t.name} meta={`Lead: ${t.leadName ?? "Student"}`} on={false} onPress={() => (live ? setTo(t) : !busy && void once(() => adminRoundCalls.edit(roundId, { action: "swapLead", a: team.key, b: t.key }), "Leads swapped").then((r) => r && onClose()))} testID={`pv-swap-${t.key}-go`} />
         ))}
       </View>
     </Sheet>
@@ -431,7 +451,7 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
             typeOf: (x) => x.kind,
             render: (x, i) => (
               <ListRow index={i}>
-                {x.kind === "head" ? <TeamHead t={x.team} canSwap={canWrite && draft} onSwap={setSwap} /> : <MemberRow team={x.team} m={x.m} canWrite={canWrite && (draft || live)} onMember={setMember} />}
+                {x.kind === "head" ? <TeamHead t={x.team} canSwap={canWrite && (draft || (live && !!x.team.teamId))} onSwap={setSwap} /> : <MemberRow team={x.team} m={x.m} canWrite={canWrite && (draft || live)} onMember={setMember} />}
               </ListRow>
             ),
           })}
@@ -440,7 +460,7 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
         <DayList p={p} />
       )}
       <MemberSheet key={member ? `${member.team.key}|${member.m.userId}` : "none"} pick={member} p={p} roundId={round.id} live={live} onClose={() => setMember(null)} />
-      <SwapSheet key={swap?.key ?? "none"} team={swap} p={p} roundId={round.id} onClose={() => setSwap(null)} />
+      <SwapSheet key={swap?.key ?? "none"} team={swap} p={p} roundId={round.id} live={live} onClose={() => setSwap(null)} />
       <AddSheet key={adding?.userId ?? "none"} person={adding} p={p} roundId={round.id} onClose={() => setAdding(null)} />
       <PublishSheet open={publishing} round={round} people={people} roundId={round.id} onClose={() => setPublishing(false)} onDone={() => onPublished?.()} />
       <ShuffleSheet open={shuffling} p={p} roundId={round.id} onClose={() => setShuffling(false)} />

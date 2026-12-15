@@ -462,6 +462,29 @@ describe("OPD rounds: admin", () => {
     await wf(() => expect(post.mock.calls.some((c) => String(c[0]).startsWith("/clinic/admin/opd/day-requests/") && (c[1] as { change?: boolean; decision?: string }).change === true && (c[1] as { decision?: string }).decision === "reject")).toBe(true));
   });
 
+  it("published: swap lead asks first with what happens, then sends the two team ids", async () => {
+    setRoundsMock("published");
+    await signIn("admin@example.com");
+    const patch = jest.spyOn(api, "patch");
+    await render(<AdminRoundScreen />);
+    await wf(() => expect(screen.getByTestId("published-view")).toBeTruthy());
+    const heads = screen.getAllByTestId(/^pv-swap-[^-]+$/);
+    expect(heads.length).toBeGreaterThan(1);
+    await fireEvent.press(heads[0]!);
+    await wf(() => expect(screen.getByTestId("pv-swap-sheet")).toBeTruthy());
+    await fireEvent.press(screen.getAllByTestId(/^pv-swap-.+-go$/)[0]!);
+    await wf(() => expect(screen.getByTestId("pv-swap-line")).toBeTruthy());
+    const line = String(screen.getByTestId("pv-swap-line").props.children);
+    expect(line).toMatch(/each as lead\. Their OPD days from tomorrow follow the new team/);
+    expect(line).toMatch(/Both teams are told\.$/);
+    expect(line).not.toMatch(DASH);
+    expect(patch).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("pv-swap-go"));
+    });
+    await wf(() => expect(patch.mock.calls.some((c) => String(c[0]).endsWith("/live") && (c[1] as { action?: string }).action === "swapLead" && typeof (c[1] as { a?: string }).a === "string")).toBe(true));
+  });
+
   it("a view-only admin gets no Change button on decided requests", async () => {
     setRoundsMock("published");
     await signIn("ananya@example.com");
