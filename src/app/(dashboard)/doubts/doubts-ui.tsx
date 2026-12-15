@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, MessageCircleQuestion, Plus, Send, ShieldAlert, ThumbsUp } from "lucide-react";
 import { askDoubt, markSolved, reclassifyMine, replyToDoubt, voteReply } from "./actions";
+import type { ConductState } from "@/lib/wall/conduct-rules";
+import { useConductGate } from "../wall/conduct-gate";
 import { ReportControl } from "./report-control";
 import { COMPLAINT_NOTICE, looksLikeComplaint } from "@/lib/doubts/classify";
 import type { DoubtListItem, DoubtThread } from "@/lib/doubts/data";
@@ -29,8 +31,9 @@ export const EMPTY: Record<"all" | "open" | "mine" | "complaint", string> = {
 };
 
 /** Ask box + list. The student writes a doubt; if it reads like a complaint we say so. */
-export function DoubtsBoard({ items, canAskCohort, canAsk = true }: { items: DoubtListItem[]; canAskCohort: string | null; /** Admins reply; they don't ask (owner, 2026-11-06). */ canAsk?: boolean }) {
+export function DoubtsBoard({ items, canAskCohort, canAsk = true, conduct }: { items: DoubtListItem[]; canAskCohort: string | null; /** Admins reply; they don't ask (owner, 2026-11-06). */ canAsk?: boolean; /** The posting rules before a first doubt. */ conduct?: ConductState | null }) {
   const router = useRouter();
+  const gate = useConductGate(conduct);
   const [open, setOpen] = React.useState(false);
   const [title, setTitle] = React.useState("");
   const [body, setBody] = React.useState("");
@@ -67,8 +70,12 @@ export function DoubtsBoard({ items, canAskCohort, canAsk = true }: { items: Dou
     }
   };
 
+  // The posting rules first, until agreed. A private concern goes only to the VIBHA team: no rules step.
+  const ask = (markAs?: "doubt" | "complaint") => (markAs === "complaint" ? void post(markAs) : gate.check(() => void post(markAs)));
+
   return (
     <div className="space-y-4">
+      {gate.sheet}
       {open ? (
         <div className="space-y-3 rounded-2xl border-2 border-foreground bg-card p-4 hard-shadow-sm">
           <label htmlFor="doubt-title" className="block text-sm font-bold">Your doubt</label>
@@ -95,10 +102,10 @@ export function DoubtsBoard({ items, canAskCohort, canAsk = true }: { items: Dou
               </p>
               <p className="mt-1 text-muted-foreground">{COMPLAINT_NOTICE}</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={() => post("complaint")} disabled={busy} className="min-h-10 rounded-md border-2 border-foreground bg-foreground px-3.5 text-sm font-bold text-background disabled:opacity-50 pointer-coarse:min-h-11">
+                <button type="button" onClick={() => ask("complaint")} disabled={busy} className="min-h-10 rounded-md border-2 border-foreground bg-foreground px-3.5 text-sm font-bold text-background disabled:opacity-50 pointer-coarse:min-h-11">
                   Send privately to VIBHA
                 </button>
-                <button type="button" onClick={() => post("doubt")} disabled={busy} className="min-h-10 rounded-md border-2 border-foreground bg-card px-3.5 text-sm font-bold disabled:opacity-50 pointer-coarse:min-h-11">
+                <button type="button" onClick={() => ask("doubt")} disabled={busy} className="min-h-10 rounded-md border-2 border-foreground bg-card px-3.5 text-sm font-bold disabled:opacity-50 pointer-coarse:min-h-11">
                   No, it&apos;s a study doubt: post it
                 </button>
               </div>
@@ -107,7 +114,7 @@ export function DoubtsBoard({ items, canAskCohort, canAsk = true }: { items: Dou
           {err ? <p className="text-sm font-semibold text-status-alert-fg">{err}</p> : null}
           <div className="flex gap-2">
             {!complaintish || !title ? (
-              <button type="button" onClick={() => post()} disabled={busy || title.trim().length < 3} className="inline-flex h-10 items-center gap-1.5 rounded-md border-2 border-foreground bg-primary px-4 text-sm font-bold pointer-coarse:h-11 text-primary-foreground disabled:opacity-50">
+              <button type="button" onClick={() => ask()} disabled={busy || title.trim().length < 3} className="inline-flex h-10 items-center gap-1.5 rounded-md border-2 border-foreground bg-primary px-4 text-sm font-bold pointer-coarse:h-11 text-primary-foreground disabled:opacity-50">
                 {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />} Post doubt
               </button>
             ) : null}

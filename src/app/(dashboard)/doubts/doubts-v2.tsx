@@ -14,6 +14,8 @@ import { PageFrame, Section, Tint, BackLink, chipClass, chipRow, EmptyLine, fiel
 import { ThumbBar } from "@/components/mobile/thumb-bar";
 import { OnceHint } from "@/components/help/once-hint";
 import { ago, EMPTY } from "./doubts-ui";
+import type { ConductState } from "@/lib/wall/conduct-rules";
+import { useConductGate } from "../wall/conduct-gate";
 
 type Filter = "all" | "open" | "mine" | "complaint";
 const FILTERS: [Filter, string][] = [
@@ -36,6 +38,7 @@ export function DoubtsV2({
   group,
   adminNote,
   showWall = false,
+  conduct,
 }: {
   items: DoubtListItem[];
   canAskCohort: string | null;
@@ -45,8 +48,11 @@ export function DoubtsV2({
   group?: string;
   adminNote?: React.ReactNode;
   showWall?: boolean;
+  /** The posting rules before a first doubt. */
+  conduct?: ConductState | null;
 }) {
   const router = useRouter();
+  const gate = useConductGate(conduct);
   const [open, setOpen] = React.useState(false);
   const [heading, setHeading] = React.useState("");
   const [body, setBody] = React.useState("");
@@ -84,6 +90,9 @@ export function DoubtsV2({
     }
   };
 
+  // The posting rules first, until agreed. A private concern goes only to the VIBHA team: no rules step.
+  const ask = (markAs?: "doubt" | "complaint") => (markAs === "complaint" ? void post(markAs) : gate.check(() => void post(markAs)));
+
   const startAsk = () => {
     setOpen(true);
     // The form mounts on this click: focus its first field once it is there.
@@ -119,7 +128,7 @@ export function DoubtsV2({
             className="flex min-w-0 flex-col gap-4"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!busy && heading.trim().length >= 3 && !(complaintish && heading)) void post();
+              if (!busy && heading.trim().length >= 3 && !(complaintish && heading)) ask();
             }}
           >
             <div className="flex min-w-0 flex-col gap-1.5">
@@ -139,10 +148,10 @@ export function DoubtsV2({
                 <p className="type-body font-semibold">This reads like a concern, not a study doubt</p>
                 <p className="max-w-[60ch] type-small text-muted-foreground">{COMPLAINT_NOTICE}</p>
                 <div className="flex min-w-0 flex-wrap gap-2">
-                  <button type="button" onClick={() => post("complaint")} disabled={busy} className={cn(quietButton, "border-foreground bg-foreground text-background hover:bg-foreground")}>
+                  <button type="button" onClick={() => ask("complaint")} disabled={busy} className={cn(quietButton, "border-foreground bg-foreground text-background hover:bg-foreground")}>
                     Send privately to VIBHA
                   </button>
-                  <button type="button" onClick={() => post("doubt")} disabled={busy} className={quietButton}>
+                  <button type="button" onClick={() => ask("doubt")} disabled={busy} className={quietButton}>
                     No, it&apos;s a study doubt: post it
                   </button>
                 </div>
@@ -224,6 +233,7 @@ export function DoubtsV2({
           </button>
         </ThumbBar>
       ) : null}
+      {gate.sheet}
     </PageFrame>
   );
 }

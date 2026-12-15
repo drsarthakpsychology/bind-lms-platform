@@ -10,6 +10,7 @@ import { rateLimitWrite } from "@/lib/rate-limit";
 import { notifyAdminsOfDoubt, notifyAskerOfReply } from "@/lib/notify/doubts";
 import { currentTestScope } from "@/lib/test-mode/server";
 import { TEST_MODE_REFUSED } from "@/lib/test-mode/rules";
+import { acceptConduct } from "@/lib/wall/conduct";
 import { canMarkSolved, canParticipate, isUuid, type DoubtRow } from "./visibility";
 
 type R = { error: string | null; id?: string };
@@ -51,8 +52,28 @@ function refresh(id?: string) {
   revalidatePath("/admin");
 }
 
+/** How long a resent doubt counts as the same one (a phone retry comes within seconds). */
+const SAME_WINDOW_MS = 10 * 60_000;
+
+/** This student's doubt with the same words, posted in the last few minutes, if any. */
+async function sameDoubtJustNow(userId: string, title: string, body: string): Promise<string | null> {
+  const since = new Date(Date.now() - SAME_WINDOW_MS).toISOString();
+  const { data } = await createAdminClient().from("doubts").select("id").eq("user_id", userId).eq("title", title).eq("body", body).gte("created_at", since).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  return data?.id ? String(data.id) : null;
+}
+
 /** Post a new doubt. If it reads like a complaint it's filed privately for the admin. */
-export async function askDoubt(input: { title: string; body: string; topic?: string; cohortId?: string | null; markAs?: "doubt" | "complaint" }): Promise<R> {
+export async function askDoubt(input: {
+  title: string;
+  body: string;
+  topic?: string;
+  cohortId?: string | null;
+  markAs?: "doubt" | "complaint";
+  /** The app's id for this doubt, the same on every try. */
+  clientId?: string;
+  /** The student pressed I agree on the posting rules just now (the app sends it with the post). */
+  acceptConduct?: boolean;
+}): Promise<R> {
   const who = await doubtsCaller();
   if ("error" in who) return { error: who.error };
   const { me } = who;
@@ -60,6 +81,13 @@ export async function askDoubt(input: { title: string; body: string; topic?: str
   const title = clean(input.title, 200);
   const body = clean(input.body, 5000);
   if (title.length < 3) return { error: "Write a short title for your doubt." };
+  // Never blocks the post: before the SQL is pasted nothing is stored.
+  if (input.acceptConduct) await acceptConduct(me.id);
+  // Try again after a lost answer: the same doubt from this student a moment ago is the one already posted.
+  if (input.clientId) {
+    const same = await sameDoubtJustNow(me.id, title, body);
+    if (same) return { error: null, id: same };
+  }
 
   // The student picks their cohort implicitly: a doubt goes to the cohort they
   // belong to (the first one). Complaints carry no cohort. They go to the admin.

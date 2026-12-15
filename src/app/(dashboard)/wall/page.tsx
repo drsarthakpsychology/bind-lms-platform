@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { loadWall } from "@/lib/wall/data";
+import { loadConduct } from "@/lib/wall/conduct";
 import { Reveal } from "@/components/motion/reveal";
 import { WallView } from "./wall-view";
 import { PageFrame, BackLink } from "@/components/ds";
@@ -27,7 +28,8 @@ export default async function WallPage() {
 
   // Posts, replies and reaction counts (src/lib/wall/data.ts, shared with the app).
   // author_id is deliberately NOT passed to the client: it stays server-side.
-  const posts = await loadWall();
+  // The posting rules before a student's first post (admins skip them).
+  const [posts, conduct] = await Promise.all([loadWall(), loadConduct({ id: user.id, role: profile?.role ?? null })]);
 
   if (await uiV2Role((await requireSession())?.role)) {
     return (
@@ -41,6 +43,7 @@ export default async function WallPage() {
           v2
           isFacultyViewer={isFacultyViewer}
           initialPosts={posts}
+          conduct={conduct}
         />
       </PageFrame>
     );
@@ -61,6 +64,7 @@ export default async function WallPage() {
         <WallView
           isFacultyViewer={isFacultyViewer}
           initialPosts={posts}
+          conduct={conduct}
         />
       </Reveal>
     </div>
