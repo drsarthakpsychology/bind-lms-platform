@@ -22,6 +22,7 @@ const HANDLERS: Record<string, Record<string, (...args: never[]) => unknown>> = 
   ...GAMES,
   ...CASES,
   osce: { debrief: (id: unknown) => R.osceDebrief(id) },
+  clinic: { expert: (id: unknown) => R.clinicExpert(id) },
   wwyd: WWYD,
   league: R.league as unknown as Record<string, (...args: never[]) => unknown>,
   prep: { ...CASES.prep, save: (i: { id?: string; saved?: boolean }) => (i?.id ? (R.toggleSaved(i.id, !!i.saved), { ok: true }) : { ok: false }) },

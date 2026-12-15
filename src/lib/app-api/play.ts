@@ -10,6 +10,7 @@ import * as detective from "@/app/(dashboard)/practice/detective/actions";
 import * as casefile from "@/app/(dashboard)/practice/detective/casefile-actions";
 import * as daily from "@/app/(dashboard)/practice/daily/actions";
 import * as osce from "@/app/(dashboard)/practice/osce/actions";
+import * as clinic from "@/app/(dashboard)/practice/two-minute-clinic/actions";
 import * as wwyd from "@/app/(dashboard)/practice/scenarios/actions";
 import * as prep from "@/app/(dashboard)/prep/actions";
 import * as cases from "@/lib/cases/progress-actions";
@@ -81,6 +82,8 @@ export const PLAY: Record<string, PlayGame> = {
   },
   // The after-station part of one OSCE station (role brief, cues, walk-through), asked for at self-assessment.
   osce: { gate: { path: "/practice/osce", flag: "osce" }, actions: { debrief: a(osce.loadOsceDebrief, 1, false) } },
+  // The expert side of one Two-minute clinic case (differential, next question, lesson), asked for after the answer.
+  clinic: { gate: { path: "/practice/two-minute-clinic", flag: "two_minute_clinic" }, actions: { expert: a(clinic.loadClinicExpert, 1, false) } },
   // What would you do, dealt and graded on the server: a round in a signed token, one step graded at a time (first answer final), XP paid there.
   wwyd: { gate: { path: "/practice/scenarios", flag: "learn" }, actions: { deal: a(wwyd.dealScenarioRound, 1), resume: a(wwyd.resumeScenarioRound, 1), answer: a(wwyd.answerScenarioBeat, 1) } },
   prep: {

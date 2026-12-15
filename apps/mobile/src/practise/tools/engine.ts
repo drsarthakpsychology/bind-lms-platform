@@ -72,6 +72,8 @@ export type Key = {
   grades?: (Grade | null)[];
   /** What to take away, shown with the last step's answer. */
   learn?: { concept: string; point: string; errors: string[]; debrief?: string };
+  /** Two-minute clinic with a split payload: the expert side comes from the server after the answer (clinicKey). */
+  later?: "clinic";
 };
 export type Def = {
   id: string;
@@ -353,26 +355,49 @@ function osce(d: Record<string, unknown>): Def[] {
   }));
 }
 
+/** One Two-minute clinic case's expert side, sent by play clinic.expert after the answer (src/lib/practice/clinic-split.ts). */
+export type ClinicPart = { id: string; expertDifferential: string[]; expertNext: string; lesson: string };
+
+function clinicExpertFields(c: Pick<Clinic, "expertDifferential" | "expertNext" | "lesson">): Pick<Key, "why" | "more"> {
+  return { why: `The expert's list: ${c.expertDifferential.join("; ")}.`, more: `Ask next: ${c.expertNext}\n\n${c.lesson}` };
+}
+
+/**
+ * Newer servers (?split=1) send each case as its one-liner only; the step is
+ * then marked `later` and filled by clinicKey once the expert side comes.
+ * Older servers send whole cases, used as they are.
+ */
 function twoMinute(d: Record<string, unknown>): Def[] {
-  return arr<Clinic>(d.clinics).map((c) => ({
-    id: c.id,
-    title: c.topic,
-    line: c.objective,
-    setting: "Two minutes",
-    intro: c.line,
-    steps: [
-      {
-        pub: { n: 0, kind: "write" as const, ask: "Your top diagnoses, and the one question you would ask next.", fields: ["Your top diagnoses", "The question you would ask next"], seconds: 120 },
-        right: [],
-        why: `The expert's list: ${c.expertDifferential.join("; ")}.`,
-        more: `Ask next: ${c.expertNext}\n\n${c.lesson}`,
-        selfCheck: true,
-        item: c.id,
-        raw: { diagnosis: c.diagnosis, expert: c.expertDifferential },
-      },
-    ],
-    takeaway: c.lesson,
-  }));
+  return arr<Clinic>(d.clinics).map((c) => {
+    const whole = Array.isArray(c.expertDifferential);
+    return {
+      id: c.id,
+      title: c.topic,
+      line: c.objective,
+      setting: "Two minutes",
+      intro: c.line,
+      steps: [
+        {
+          pub: { n: 0, kind: "write" as const, ask: "Your top diagnoses, and the one question you would ask next.", fields: ["Your top diagnoses", "The question you would ask next"], seconds: 120 },
+          right: [],
+          ...(whole ? clinicExpertFields(c) : { why: "", later: "clinic" as const }),
+          selfCheck: true,
+          item: c.id,
+          raw: whole ? { diagnosis: c.diagnosis, expert: c.expertDifferential } : {},
+        },
+      ],
+      takeaway: whole ? c.lesson : "",
+    };
+  });
+}
+
+/** A split Two-minute clinic step filled with the expert side (or, when it did not load, a plain line so the case can still finish). Pure. */
+export function clinicKey(k: Key, part: ClinicPart | null): { key: Key; takeaway: string | null } {
+  if (k.later !== "clinic") return { key: k, takeaway: null };
+  const rest: Key = { ...k };
+  delete rest.later;
+  if (!part) return { key: { ...rest, why: "The expert answer did not load. Open this case again to see it.", more: null }, takeaway: null };
+  return { key: { ...rest, ...clinicExpertFields(part), raw: { expert: part.expertDifferential } }, takeaway: part.lesson };
 }
 
 function formulation(d: Record<string, unknown>): Def[] {

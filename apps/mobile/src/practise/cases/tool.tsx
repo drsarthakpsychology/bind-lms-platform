@@ -8,10 +8,10 @@ import { haptic } from "@/lib/haptics";
 import { Press, Swap } from "@/motion";
 import { Rich } from "@/study/rich";
 import { fonts, layout, space, useTheme } from "@/theme";
-import { noteAnswers, saveCase, sendRecord, useTool } from "../api";
+import { clinicExpertPart, noteAnswers, saveCase, sendRecord, useTool } from "../api";
 import type { CaseMark, PractiseRecordKind } from "../contract";
 import { formatDomainKey } from "../tools/mse";
-import { API_TOOL, arrange, buildDefs, countsRight, grade, HISTORY_TOOL, PROGRESS_TOOL, recordsFor, type Def } from "../tools/engine";
+import { API_TOOL, arrange, buildDefs, clinicKey, countsRight, grade, HISTORY_TOOL, PROGRESS_TOOL, recordsFor, type Def } from "../tools/engine";
 import { useOsceLater } from "../tools/osce-later";
 import { isDealt, savedRound } from "../tools/wwyd-round";
 import { WwydRound } from "./wwyd";
@@ -116,6 +116,9 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
   const [scores, setScores] = React.useState<number[]>([]);
   const [picked, setPicked] = React.useState<unknown>(null);
   const [done, setDone] = React.useState(false);
+  // A split Two-minute clinic case: the expert side is asked for after the answer, and its lesson is the take-away.
+  const [asking, setAsking] = React.useState(false);
+  const [takeaway, setTakeaway] = React.useState<string | null>(null);
   const answers = React.useRef<{ step: number; answer: unknown; ms: number }[]>([]);
   const shownAt = React.useRef(0);
   React.useEffect(() => {
@@ -151,10 +154,25 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
     noteAnswers(HISTORY_TOOL[tool], [{ item: key?.item ?? def.id, correct: right }]);
   };
   const answer = (a: unknown) => {
-    if (reveal || !key) return;
+    if (reveal || !key || asking) return;
     if (step.kind === "read") {
       answers.current.push({ step: at, answer: a, ms: since(shownAt.current) });
       next();
+      return;
+    }
+    if (key.later === "clinic") {
+      setAsking(true);
+      void clinicExpertPart(def.id)
+        .catch(() => null)
+        .then((part) => {
+          const filled = clinicKey(key, part);
+          setTakeaway(filled.takeaway);
+          const r = grade(filled.key, a);
+          setAsking(false);
+          setPicked(a);
+          setReveal(r);
+          count(a, r);
+        });
       return;
     }
     const r = grade(key, a);
@@ -218,7 +236,7 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
       <GameFrame testID="tool-end" title={def.title} thumb={browse ? <EndThumb again={browse} againLabel="Choose another case" extra={{ label: "Do this one again", onPress: again }} /> : <EndThumb again={again} againLabel="Do it again" />}>
         <EndPanel quiet kicker="Case done" score={graded ? `${pct}%` : "Done"} right={graded ? pct : 1} total={graded ? 100 : 1}>
           <Story kicker="Take away">
-            <Rich text={def.takeaway} v="reading" />
+            <Rich text={takeaway ?? def.takeaway} v="reading" />
           </Story>
         </EndPanel>
       </GameFrame>
@@ -264,7 +282,7 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
           player.body
         ) : (
           <>
-            <StepView step={step} reveal={reveal} picked={picked} disabled={false} onAnswer={answer} />
+            <StepView step={step} reveal={reveal} picked={picked} disabled={asking} onAnswer={answer} />
             {reveal ? <RevealBand step={step} reveal={reveal} seed={at} /> : null}
           </>
         )}
@@ -353,7 +371,7 @@ function StepView({ step, reveal, picked, disabled, onAnswer }: { step: ToolStep
     case "buckets":
       return <Buckets step={step} reveal={reveal} disabled={disabled} onAnswer={onAnswer} />;
     case "write":
-      return <Write step={step} reveal={reveal} onAnswer={onAnswer} />;
+      return <Write step={step} reveal={reveal} busy={disabled} onAnswer={onAnswer} />;
     case "rate":
       return <Rate step={step} reveal={reveal} picked={picked as number | null} onAnswer={onAnswer} />;
     case "fullmse":
@@ -581,7 +599,7 @@ function Buckets({ step, reveal, disabled, onAnswer }: { step: Extract<ToolStep,
 }
 
 /** Free text against an optional clock, then the model answer to compare. */
-function Write({ step, reveal, onAnswer }: { step: Extract<ToolStep, { kind: "write" }>; reveal: ToolReveal | null; onAnswer: (a: unknown) => void }) {
+function Write({ step, reveal, busy, onAnswer }: { step: Extract<ToolStep, { kind: "write" }>; reveal: ToolReveal | null; busy?: boolean; onAnswer: (a: unknown) => void }) {
   const [text, setText] = React.useState<string[]>(() => step.fields.map(() => ""));
   const t = useTicker(step.seconds ?? 0);
   const [running, setRunning] = React.useState(false);
@@ -609,6 +627,7 @@ function Write({ step, reveal, onAnswer }: { step: Extract<ToolStep, { kind: "wr
       {!reveal ? (
         <Button
           label="Compare with the answer"
+          busy={busy}
           disabled={step.min ? text.join("").trim().length < step.min : !text.some((t) => t.trim())}
           onPress={() => {
             setRunning(false);

@@ -10,7 +10,7 @@ import { EscapeGame } from "@/practise/games/escape";
 import { WardGame } from "@/practise/games/ward";
 import { MockExamScreen, MocksScreen } from "@/practise/prep/mock";
 import { ShopScreen } from "@/practise/shop";
-import { buildDefs, osceLaterSteps } from "@/practise/tools/engine";
+import { buildDefs, clinicKey, grade, osceLaterSteps } from "@/practise/tools/engine";
 import { render } from "./utils";
 
 const params = useLocalSearchParams as jest.Mock;
@@ -134,6 +134,19 @@ describe("Self-check records and the MSE trainer", () => {
     await press("tool-rate-3");
     await press("tool-next");
     await waitFor(() => expect(screen.getByText(/side/i)).toBeTruthy());
+  });
+
+  it("Two-minute clinic: the case opens as its one-liner, and the expert side is fetched after the answer", async () => {
+    await render(<ToolCaseScreen tool="two-minute" />);
+    await waitFor(() => expect(screen.getByTestId("tool-write-0")).toBeTruthy());
+    const start = mock.log().find((l) => l.method === "GET" && l.path.startsWith("/practise/tools/two-minute"));
+    expect(start?.path).toContain("split=1");
+    expect(posted("/play/clinic/expert")).toHaveLength(0);
+    await fireEvent.changeText(screen.getByTestId("tool-write-0"), "Depression");
+    await press("tool-submit");
+    await waitFor(() => expect(screen.getByTestId("tool-compare")).toBeTruthy());
+    expect(posted("/play/clinic/expert")).toHaveLength(1);
+    expect(screen.getByText(/The expert's list:/)).toBeTruthy();
   });
 
   it("Formulation: sort, write the story, compare the words, and the attempt goes out", async () => {
@@ -261,5 +274,29 @@ describe("OSCE payloads, old and split", () => {
     // No part (a failed fetch) or another station's part: only the model points stay.
     expect(osceLaterSteps(d!, null)).toHaveLength(1);
     expect(JSON.stringify(osceLaterSteps(d!, { id: "other", role_brief: "X" }))).not.toContain("X\"");
+  });
+});
+
+describe("Two-minute clinic payloads, old and split", () => {
+  const whole = { id: "cl-1", topic: "Somatic depression", objective: "Look past the body", line: "A man with body ache.", diagnosis: "Depression", expertDifferential: ["Depression", "Adjustment disorder"], expertNext: "Ask about sleep.", lesson: "Ask about mood." };
+  it("a whole case (older servers) carries the expert side at load", () => {
+    const [d] = buildDefs("two-minute", { clinics: [whole] });
+    expect(d!.steps[0]!.later).toBeUndefined();
+    expect(d!.steps[0]!.why).toContain("Adjustment disorder");
+    expect(d!.takeaway).toBe("Ask about mood.");
+  });
+  it("a split case holds no expert side until the server part fills it", () => {
+    const [d] = buildDefs("two-minute", { clinics: [{ id: whole.id, topic: whole.topic, objective: whole.objective, line: whole.line }], expertLater: true });
+    const k = d!.steps[0]!;
+    expect(k.later).toBe("clinic");
+    expect(JSON.stringify(d)).not.toMatch(/Adjustment|sleep|mood/);
+    const filled = clinicKey(k, { id: whole.id, expertDifferential: whole.expertDifferential, expertNext: whole.expertNext, lesson: whole.lesson });
+    expect(filled.key.later).toBeUndefined();
+    expect(grade(filled.key, ["Depression", ""]).why).toContain("Adjustment disorder");
+    expect(filled.takeaway).toBe("Ask about mood.");
+    // A failed fetch still lets the case finish, with a plain line.
+    const none = clinicKey(k, null);
+    expect(grade(none.key, ["x"]).why).toBe("The expert answer did not load. Open this case again to see it.");
+    expect(none.takeaway).toBeNull();
   });
 });
