@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { audit } from "@/lib/auth/audit";
+import { localDate } from "@/lib/clinic/time";
 import { generateCredentialPdf } from "@/lib/achievements/pdf";
 import { putCredentialAsset, newCredentialId } from "@/lib/achievements/storage";
 import { emailCustomCertificate, notifyCredential } from "@/lib/achievements/notify";
@@ -53,7 +54,8 @@ async function loadSignature(admin: Admin, achievementId?: string | null): Promi
   return { signaturePng, signaturePath };
 }
 
-const todayIst = () => new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
+/** Today in India (a certificate made just after midnight there carries that day, not yesterday). */
+const todayIst = () => localDate(Date.now());
 const validDate = (d?: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d ?? "") ? d! : todayIst());
 
 /**
@@ -79,7 +81,7 @@ export async function issueCustomCertificate(input: CustomCertInput): Promise<{ 
   const { signaturePng, signaturePath } = await loadSignature(admin, input.signatureFrom);
 
   const credentialId = newCredentialId();
-  const issuedOn = /^\d{4}-\d{2}-\d{2}$/.test(input.issuedOn ?? "") ? input.issuedOn! : new Date().toISOString().slice(0, 10);
+  const issuedOn = validDate(input.issuedOn);
   const pdf = await generateCredentialPdf({
     studentName: name,
     title,
@@ -135,7 +137,7 @@ export async function previewCustomCertificate(input: Omit<CustomCertInput, "ema
   const pdf = await generateCredentialPdf({
     studentName: input.studentName.trim() || "Student name",
     title: input.title.trim() || "Certificate title",
-    issuedAt: input.issuedOn || new Date().toISOString().slice(0, 10),
+    issuedAt: validDate(input.issuedOn),
     credentialId: "PREVIEW",
     signaturePng: null,
     rollNumber: (student?.roll_number as string | null) ?? null,

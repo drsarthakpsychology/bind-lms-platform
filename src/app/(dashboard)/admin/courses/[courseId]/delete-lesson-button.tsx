@@ -47,7 +47,7 @@ export function DeleteLessonButton({ lessonId, courseId }: { lessonId: string; c
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         title="Delete this lesson?"
-        description="This also deletes the lesson's video, assignment, and student progress. This can't be undone."
+        description="This deletes the lecture with its video, handouts, task and student watch progress. It cannot be undone. A lecture with student hand-ins is not deleted: set it to Hidden instead."
         footer={
           <div className="flex flex-col gap-2">
             <Button type="button" variant="destructive" onClick={handleDelete} disabled={isPending} className="w-full">

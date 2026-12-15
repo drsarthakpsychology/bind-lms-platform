@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
+import { allRowsIn } from "@/lib/db/all-rows";
 import { logEmailSend, PREVIEW_GATE, sendCredentialEmails, sendResendEmail } from "@/lib/auth/roster";
 import { appUrl as liveAppUrl } from "@/lib/app-url";
 import { loadOpenFailures } from "@/lib/email/failed";
@@ -66,16 +67,13 @@ export async function retryFailedEmails(ids: string[] | null): Promise<RetryRepo
   const withCopies = rows.map((r) => ({ ...r, html: htmlById.get(r.id) ?? null }));
 
   const recipients = [...new Set(withCopies.map((r) => r.recipient))];
-  const good: { recipient: string; subject: string; created_at: string }[] = [];
-  for (let i = 0; i < recipients.length; i += 200) {
-    const { data } = await admin
-      .from("email_sends")
-      .select("recipient, subject, created_at")
-      .in("recipient", recipients.slice(i, i + 200))
-      .in("status", ["sent", "delivered"])
-      .limit(5000);
-    good.push(...((data ?? []) as typeof good));
-  }
+  // Every good send to these people, a page at a time (one read stops at 1000 rows).
+  const goodRead = await allRowsIn<{ recipient: string; subject: string; created_at: string }>(recipients, (chunk) =>
+    admin.from("email_sends").select("id, recipient, subject, created_at").in("recipient", chunk).in("status", ["sent", "delivered"]).order("id"),
+  );
+  // Without this list a person who already got the email could get it twice: stop instead.
+  if (goodRead.error) return { ...empty, error: "Could not check who already got these emails, so nothing was sent. Press Try again." };
+  const good = goodRead.data ?? [];
 
   const plan = planRetry(withCopies, good);
   await markHandled(admin, [...plan.alreadyDelivered, ...plan.duplicates].map((r) => r.id), false);

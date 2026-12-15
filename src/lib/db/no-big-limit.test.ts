@@ -13,15 +13,7 @@ import { describe, expect, it } from "vitest";
  * owned by another work stream are listed so they can be fixed there; remove
  * a line when its file is fixed.
  */
-const ALLOWED: Record<string, string> = {
-  // Owned by other work this round (see the perf report, LEFT).
-  "src/app/(dashboard)/admin/emails/actions.ts": "admin emails area, fixed separately",
-  "src/app/(dashboard)/admin/emails/retry-actions.ts": "admin emails area, fixed separately",
-  "src/app/(dashboard)/admin/emails/page.tsx": "admin emails area, fixed separately",
-  "src/lib/email/failed.ts": "email area, fixed separately",
-  "src/lib/leagues/jobs.ts": "league jobs, fixed separately",
-  "src/lib/people/removal.ts": "removal, fixed separately",
-};
+const ALLOWED: Record<string, string> = {};
 
 const ROOT = join(__dirname, "..", "..", "..");
 const BIG = /\.limit\(\s*([0-9][0-9_]*)\s*\)/g;

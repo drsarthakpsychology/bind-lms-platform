@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { requireAdmin, requireSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
+import { allRows } from "@/lib/db/all-rows";
 import { sendResendEmail, sendCredentialEmails } from "@/lib/auth/roster";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { cleanDesignedHtml, fillDesigned, prepareDesigned, type DesignedInput } from "@/lib/email/designed-html";
@@ -31,16 +32,20 @@ export async function loadRecipientData(): Promise<RecipientData> {
   const supabase = await createAdminClient();
   const [{ data: courses }, { data: students }, { data: enrollments }, cohortsRes, membersRes] = await Promise.all([
     supabase.from("courses").select("id, title").eq("is_published", true).order("title", { ascending: true }),
-    supabase
-      .from("profiles")
-      .select("id, email, is_test")
-      .eq("role", "student")
-      .eq("is_test", false)
-      .order("email", { ascending: true }),
-    supabase.from("course_enrollments").select("course_id, user_id"),
+    // Every row, a page at a time: one read stops at 1000 rows.
+    allRows(() =>
+      supabase
+        .from("profiles")
+        .select("id, email, is_test")
+        .eq("role", "student")
+        .eq("is_test", false)
+        .order("email", { ascending: true })
+        .order("id", { ascending: true }),
+    ),
+    allRows(() => supabase.from("course_enrollments").select("course_id, user_id").order("user_id").order("course_id")),
     // Cohorts may not exist on older databases: tolerate the error.
     supabase.from("cohorts").select("id, name, status, created_at").order("created_at", { ascending: true }),
-    supabase.from("cohort_members").select("cohort_id, user_id").limit(50000),
+    allRows(() => supabase.from("cohort_members").select("cohort_id, user_id").order("cohort_id").order("user_id")),
   ]);
 
   const enrolledByCourse: Record<string, string[]> = {};

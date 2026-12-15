@@ -9,6 +9,7 @@ import { ComposeTab } from "./compose-tab";
 import { MailKeys, InboundControls } from "./mail-client";
 import { loadOpenFailures } from "@/lib/email/failed";
 import { createAdminClient } from "@/lib/supabase/server";
+import { allRowsIn } from "@/lib/db/all-rows";
 import { personKey } from "@/lib/crm/people";
 import { AlertTriangle, ArrowLeft, Bell, Inbox, PenSquare, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -193,7 +194,9 @@ export default async function MailPage({
     // How many times each (person, subject) has failed, cleared ones included.
     const recips = [...new Set(failures.map((f) => f.recipient))];
     const { data: hist } = recips.length
-      ? await admin.from("email_sends").select("recipient, subject").eq("status", "failed").in("recipient", recips.slice(0, 500)).limit(10000)
+      ? await allRowsIn<{ recipient: string; subject: string }>(recips.slice(0, 500), (chunk) =>
+          admin.from("email_sends").select("id, recipient, subject").eq("status", "failed").in("recipient", chunk).order("id"),
+        )
       : { data: [] as { recipient: string; subject: string }[] };
     const tries = new Map<string, number>();
     for (const h of hist ?? []) tries.set(`${String(h.recipient).toLowerCase()}|${h.subject}`, (tries.get(`${String(h.recipient).toLowerCase()}|${h.subject}`) ?? 0) + 1);

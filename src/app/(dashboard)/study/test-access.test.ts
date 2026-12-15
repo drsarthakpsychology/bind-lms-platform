@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
 
 /**
  * The module test (the certificate counts it): the page sends its questions
@@ -10,7 +11,7 @@ const h = vi.hoisted(() => ({
   fullAsked: [] as unknown[],
   limited: false,
   limits: [] as string[],
-  rows: new Map<string, unknown>(),
+  db: null as unknown as TestDb,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -25,15 +26,7 @@ vi.mock("@/lib/rate-limit", () => ({
 vi.mock("@/lib/history/server", () => ({ loadHistory: async () => ({ ready: true, map: new Map() }), recordHistory: async () => true }));
 vi.mock("@/lib/achievements/server", () => ({ awardEligibleBadges: async () => undefined }));
 vi.mock("next/server", () => ({ after: () => undefined }));
-vi.mock("@/lib/supabase/server", () => {
-  const client = () => ({
-    from: () => ({
-      select: () => ({ eq: (_c: string, id: string) => ({ maybeSingle: async () => ({ data: h.rows.has(id) ? { state: h.rows.get(id) } : null, error: null }) }) }),
-      upsert: async (row: { user_id: string; state: unknown }) => (h.rows.set(row.user_id, row.state), { error: null }),
-    }),
-  });
-  return { createAdminClient: client, createClient: async () => client() };
-});
+vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => h.db, createClient: async () => h.db }));
 
 import { MODULES } from "@/lib/study";
 import { testSection } from "@/lib/study/plan";
@@ -50,7 +43,7 @@ beforeEach(() => {
   h.fullAsked = [];
   h.limited = false;
   h.limits = [];
-  h.rows.clear();
+  h.db = makeTestDb({ learn_progress: [], learn_events: [] });
   process.env.SUPABASE_SERVICE_ROLE_KEY = "test";
 });
 
@@ -73,7 +66,7 @@ describe("submitModuleTest", () => {
     h.uid = null;
     expect(await submitModuleTest(mod.id, allRight)).toEqual({ ok: false });
     expect(h.fullAsked).toContainEqual({ full: true });
-    expect(h.rows.size).toBe(0);
+    expect(h.db.tables.learn_progress.length).toBe(0);
   });
 
   it("is limited per student (grade:<id>, 30) and stores nothing when over the limit", async () => {
@@ -81,7 +74,7 @@ describe("submitModuleTest", () => {
     const r = await submitModuleTest(mod.id, allRight);
     expect(r).toEqual({ ok: false, limited: true });
     expect(h.limits).toEqual(["grade:student-1"]);
-    expect(h.rows.size).toBe(0);
+    expect(h.db.tables.learn_progress.length).toBe(0);
   });
 
   it("grades on the server and returns the review only with the result", async () => {
@@ -93,6 +86,18 @@ describe("submitModuleTest", () => {
     expect(r.review).toHaveLength(mcq.length);
     expect(r.review![0]).toMatchObject({ key: mcqKey(mod.id, first), answer: first.answer, correct: true });
     expect(r.review!.filter((q) => q.correct)).toHaveLength(1);
+  });
+
+  it("keeps one learn_events row per sitting, outside league answers, and keeps a save made in between", async () => {
+    h.db.tables.learn_progress.push({ user_id: "student-1", state: { xp: 40 }, updated_at: "2026-12-15T05:00:00.000Z" });
+    const r = await submitModuleTest(mod.id, allRight);
+    expect(r.ok).toBe(true);
+    const row = h.db.tables.learn_progress[0] as { state: { xp: number; study: { tests: Record<string, { best: number }> } } };
+    expect(row.state.xp).toBe(40);
+    expect(row.state.study.tests[mod.id].best).toBe(mcq.length);
+    expect(h.db.tables.learn_events).toEqual([
+      expect.objectContaining({ user_id: "student-1", type: "module_test", kind: "passed", item: mod.id, ok: null, prompt: `${mcq.length}/${mcq.length}` }),
+    ]);
   });
 
   it("refuses odd input before counting a sitting", async () => {

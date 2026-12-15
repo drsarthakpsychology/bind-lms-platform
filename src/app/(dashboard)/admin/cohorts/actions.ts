@@ -11,6 +11,10 @@ import { isTestCohort } from "@/lib/test-mode/rules";
 import { allRows } from "@/lib/db/all-rows";
 
 type Result = { error: string | null };
+
+/** Cohort saved, course roster not: handouts and tasks may not open yet. Saving again is safe. */
+const ROSTER_NOT_SAVED = "In the cohort, but the course list did not save, so handouts and tasks may not open yet. Save again.";
+const SCOPE_NOT_SAVED = "Account made, but Lectures only or Full did not save. Set it on their page.";
 const APP_URL = () => liveAppUrl();
 
 function refresh(cohortId?: string) {
@@ -116,7 +120,8 @@ export async function addPeopleToCohort(
   );
   const newIds = [...created].map((e) => idByEmail.get(e)!);
   if (newIds.length) {
-    await admin.from("profiles").update({ scope: opts.scope }).in("id", newIds);
+    const scoped = await admin.from("profiles").update({ scope: opts.scope }).in("id", newIds);
+    if (scoped.error) for (const e of created) failures.set(e, SCOPE_NOT_SAVED);
     await admin
       .from("credential_invites")
       .upsert([...created].map((email) => ({ email, name: deriveName(email), status: "pending", error_reason: null, sent_at: null })), { onConflict: "email" });
@@ -131,9 +136,11 @@ export async function addPeopleToCohort(
       .upsert(ids.map((user_id) => ({ cohort_id: cohortId, user_id, added_by: me.id })), { onConflict: "cohort_id,user_id", ignoreDuplicates: true });
     if (error) return { error: error.message, rows: [], invalid };
     if (cohort.course_id) {
-      await admin
+      const enrolled = await admin
         .from("course_enrollments")
         .upsert(ids.map((user_id) => ({ user_id, course_id: cohort.course_id })), { onConflict: "user_id,course_id", ignoreDuplicates: true });
+      // Membership saved, the course roster did not: say so on each row (adding again is safe).
+      if (enrolled.error) for (const e of valid) if (idByEmail.has(e) && !failures.has(e)) failures.set(e, ROSTER_NOT_SAVED);
     }
   }
 
@@ -219,29 +226,43 @@ export async function removeFromCohort(cohortId: string, userId: string): Promis
   return { error: null };
 }
 
-/** Set exactly which cohorts a person is in. */
+/**
+ * Set exactly which cohorts a person is in. New cohorts are added first and
+ * old ones dropped after, so a failed add never leaves the person in no
+ * cohort (which would quietly switch them to the old enrolment rules).
+ */
 export async function setPersonCohorts(userId: string, cohortIds: string[]): Promise<Result> {
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized." };
   const admin = createAdminClient();
-  const { data: cur } = await admin.from("cohort_members").select("cohort_id").eq("user_id", userId);
+  const { data: cur, error: readError } = await admin.from("cohort_members").select("cohort_id").eq("user_id", userId);
+  if (readError) return { error: "Could not read this person's cohorts. Nothing was changed. Press Try again." };
   const have = new Set((cur ?? []).map((c) => c.cohort_id as string));
   const want = new Set(cohortIds);
   const drop = [...have].filter((c) => !want.has(c));
   const add = [...want].filter((c) => !have.has(c));
-  if (drop.length) await admin.from("cohort_members").delete().eq("user_id", userId).in("cohort_id", drop);
+  let rosterFailed = false;
   if (add.length) {
     const { error } = await admin.from("cohort_members").insert(add.map((cohort_id) => ({ cohort_id, user_id: userId, added_by: me.id })));
-    if (error) return { error: error.message };
-    const { data: cs } = await admin.from("cohorts").select("course_id").in("id", add);
+    if (error) return { error: "Could not add this person to the new cohort. Nothing was changed. Press Try again." };
+    const { data: cs, error: csError } = await admin.from("cohorts").select("course_id").in("id", add);
     const courses = [...new Set((cs ?? []).map((c) => c.course_id as string | null).filter(Boolean))] as string[];
-    if (courses.length) {
-      await admin.from("course_enrollments").upsert(courses.map((course_id) => ({ user_id: userId, course_id })), { onConflict: "user_id,course_id", ignoreDuplicates: true });
+    if (csError) rosterFailed = true;
+    else if (courses.length) {
+      const enrolled = await admin.from("course_enrollments").upsert(courses.map((course_id) => ({ user_id: userId, course_id })), { onConflict: "user_id,course_id", ignoreDuplicates: true });
+      if (enrolled.error) rosterFailed = true;
+    }
+  }
+  if (drop.length) {
+    const { error } = await admin.from("cohort_members").delete().eq("user_id", userId).in("cohort_id", drop);
+    if (error) {
+      refresh();
+      return { error: add.length ? "Added to the new cohort, but could not take them out of the old one. Press Try again." : "Could not take this person out of that cohort. Press Try again." };
     }
   }
   refresh();
   revalidatePath(`/admin/students/${userId}`);
-  return { error: null };
+  return { error: rosterFailed ? ROSTER_NOT_SAVED : null };
 }
 
 /** Full platform, or lectures only. */

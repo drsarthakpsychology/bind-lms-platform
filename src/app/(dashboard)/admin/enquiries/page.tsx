@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/design-system/page-header";
 import { EmptyState } from "@/components/design-system/empty-state";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
+import { localDate } from "@/lib/clinic/time";
 
 export const dynamic = "force-dynamic";
 
@@ -66,8 +67,9 @@ export default async function AdminEnquiriesPage({ searchParams }: { searchParam
     .limit(200);
 
   const rows = (data ?? []) as unknown as EnquiryRow[];
-  const today = new Date().toISOString().slice(0, 10);
-  const todayCount = rows.filter((r) => r.created_at?.slice(0, 10) === today).length;
+  // "Today" is the India day, for both sides of the comparison.
+  const today = localDate(new Date());
+  const todayCount = rows.filter((r) => r.created_at && localDate(new Date(r.created_at)) === today).length;
 
   const { data: students } = await admin.from("profiles").select("email").eq("role", "student").in("email", rows.map((r) => r.email.toLowerCase()).slice(0, 500));
   const joined = new Set((students ?? []).map((p) => String(p.email).toLowerCase()));

@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { audit } from "@/lib/auth/audit";
+import { allRows } from "@/lib/db/all-rows";
 import { isHiddenAccount } from "./hidden";
 import { isOwnSubmissionPath, submissionPrefix } from "@/lib/media/submission-paths";
 import {
@@ -516,8 +517,8 @@ const ROLES = ["admin", "view_admin", "student", "alumni"] as const;
 
 /** Everyone who can be removed (students and staff), plus the app's deletion requests. Read with the service role; callers check the admin. */
 export async function loadRemovalData(db: RemovalDb, me: { id: string }): Promise<RemovalData> {
-  let pr: Res<Row[] | null> = await db.from("profiles").select(PROFILE_COLS + ", removed_at, deleted_at").limit(10000);
-  if (pr.error && columnMissing(pr.error)) pr = await db.from("profiles").select(PROFILE_COLS).limit(10000);
+  let pr: Res<Row[] | null> = await allRows<Row>(() => db.from("profiles").select(PROFILE_COLS + ", removed_at, deleted_at").order("id"));
+  if (pr.error && columnMissing(pr.error)) pr = await allRows<Row>(() => db.from("profiles").select(PROFILE_COLS).order("id"));
   if (pr.error) throw new Error(pr.error.message ?? "profiles read failed");
   const rows = (pr.data ?? []).filter((p) => !isHiddenAccount(p as { email?: string | null; is_test?: boolean | null }));
   const byId = new Map(rows.map((p) => [String(p.id), p]));
@@ -574,6 +575,6 @@ export async function loadRemovalData(db: RemovalDb, me: { id: string }): Promis
 
 /** Ids of removed and deleted accounts, for hiding them from students' lists. */
 export async function loadRemovedIdsFrom(db: RemovalDb): Promise<Set<string>> {
-  const r: Res<Row[] | null> = await db.from("profiles").select("id, status, block_reason").eq("status", "blocked").limit(10000);
+  const r: Res<Row[] | null> = await allRows<Row>(() => db.from("profiles").select("id, status, block_reason").eq("status", "blocked").order("id"));
   return new Set((r.data ?? []).filter((p) => removalOf(p as Target) !== null).map((p) => String(p.id)));
 }

@@ -2,7 +2,8 @@
 
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { istToday, normalise, type LearnState } from "@/lib/learn/engine";
-import { writeLearnState } from "@/lib/learn/save-state";
+import { recordModuleTest, updateLearnStateChecked, writeLearnState } from "@/lib/learn/save-state";
+import { CERTIFICATE_PASS_PCT } from "@/lib/achievements/certificate";
 import { activeUserId } from "@/lib/auth/active";
 import { MODULES } from "@/lib/study";
 import { testSection } from "@/lib/study/plan";
@@ -71,16 +72,14 @@ export async function submitModuleTest(moduleId: string, picks: Record<string, n
     } catch {
       db = await createClient();
     }
-    const { data: row, error: readErr } = await db.from("learn_progress").select("state").eq("user_id", userId).maybeSingle();
-    if (readErr) return { ok: false };
-    const state = withTestResult(normalise(row?.state ?? null), moduleId, right, total, istToday());
-    const { error } = await db
-      .from("learn_progress")
-      .upsert({ user_id: userId, state, xp: state.xp, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-    if (error) {
-      console.warn("submitModuleTest: write failed:", error.message);
+    // Only the test result changes, on the copy stored now (a save in between is kept).
+    const saved = await updateLearnStateChecked(db, userId, (s) => withTestResult(s, moduleId, right, total, istToday()));
+    if (!saved.ok) {
+      console.warn("submitModuleTest: write failed:", saved.reason);
       return { ok: false };
     }
+    // A row per sitting, for the record (never blocks the result).
+    await recordModuleTest(db, userId, moduleId, right, total, CERTIFICATE_PASS_PCT);
     // The review (right answers and why) goes out only now, after the picks are in.
     const { moduleTestReview } = await import("@/lib/app-api/study");
     const review = moduleTestReview(mod, picks).review.map((r) => ({ key: r.key, answer: r.answer, correct: r.correct, why: r.why }));

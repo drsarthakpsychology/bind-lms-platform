@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { requireAdmin, requireSuperAdmin } from "@/lib/auth/guards";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { guardedDelete } from "@/lib/admin/delete-guard";
 import {
   signR2UploadUrl,
   headR2Object,
@@ -173,7 +174,8 @@ export async function unenrollStudent(
       .delete()
       .eq("course_id", courseId)
       .eq("user_id", userId)
-      .select("id");
+      // course_enrollments has no id column (its key is user_id + course_id).
+      .select("user_id");
 
     if (error || !data?.length) return { error: "Could not unenroll the student." };
     revalidatePath(`/admin/courses/${courseId}`);
@@ -561,20 +563,20 @@ export async function deleteLesson(
   courseId: string,
 ): Promise<{ error: string | null }> {
   try {
-    if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+    const me = await requireSuperAdmin();
+    if (!me) return { error: "Not authorized." };
 
     // Admin deletes go through the service-role client. The anon client's
     // DELETE was RLS-filtered to 0 rows while still returning 204 (no error),
     // so the lesson silently "came back" on refresh. The admin client bypasses
-    // RLS and actually deletes: the same pattern deleteMaterial uses.
-    const admin = createAdminClient();
-    const { data, error } = await admin
-      .from("lessons")
-      .delete()
-      .eq("id", lessonId)
-      .select("id");
-
-    if (error || !data?.length) return { error: "Could not delete the lesson." };
+    // RLS and actually deletes. The guard refuses while any student hand-in
+    // sits under the lecture and records the delete.
+    const r = await guardedDelete(createAdminClient(), "lecture", lessonId, {
+      failed: "Could not delete the lesson.",
+      actor: { id: me.id, email: me.email },
+      details: { courseId },
+    });
+    if (r.error) return r;
 
     revalidatePath(`/admin/courses/${courseId}`);
     revalidatePath(`/courses/${courseId}`);

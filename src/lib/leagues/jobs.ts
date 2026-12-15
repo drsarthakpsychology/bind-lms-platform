@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
+import { allRows } from "@/lib/db/all-rows";
 import { addDays } from "@/lib/learn/engine";
 import { istToday } from "@/lib/practice/streaks";
 import { loadStandingFresh } from "@/lib/standing/board";
@@ -120,15 +121,19 @@ export async function runStandingJob(now: Date = new Date(), opts: { notify?: bo
 
   // 4. Earlier snapshots (for "passed you" and the month's percentile change).
   const month = monthOf(today);
-  const snaps = await admin
-    .from("standing_snapshots")
-    .select("user_id, taken_on, week, league_rank, points, percentile, ahead")
-    .gte("taken_on", addDays(month, -45))
-    .lt("taken_on", today)
-    .order("taken_on", { ascending: true })
-    .limit(50000);
+  // Every row, a page at a time (one read stops at 1000 rows). Ordered by day,
+  // then person, so pages never repeat or skip a row.
+  const snaps = await allRows<SnapRow>(() =>
+    admin
+      .from("standing_snapshots")
+      .select("user_id, taken_on, week, league_rank, points, percentile, ahead")
+      .gte("taken_on", addDays(month, -45))
+      .lt("taken_on", today)
+      .order("taken_on", { ascending: true })
+      .order("user_id", { ascending: true }),
+  );
   const snapReady = !snaps.error;
-  if (snaps.error) errors.push(`standing_snapshots: ${snaps.error.message}`);
+  if (snaps.error) errors.push(`standing_snapshots: ${snaps.error.message ?? "read failed"}`);
   const past = new Map<string, SnapRow[]>();
   for (const s of (snaps.data ?? []) as SnapRow[]) past.set(s.user_id, [...(past.get(s.user_id) ?? []), s]);
 

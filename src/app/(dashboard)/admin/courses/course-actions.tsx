@@ -150,7 +150,7 @@ export function CourseActions({
         title={menuView === "delete" ? "Delete this course?" : "Course actions"}
         description={
           menuView === "delete"
-            ? "Deleting this course also deletes its lessons, progress, and submissions. This can't be undone."
+            ? "This deletes the course with its lectures, videos, handouts and student watch progress. It cannot be undone. A course with student hand-ins is not deleted: set it to draft instead."
             : undefined
         }
         footer={

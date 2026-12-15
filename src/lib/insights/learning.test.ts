@@ -163,6 +163,9 @@ describe("lastActiveDay", () => {
     expect(lastActiveDay(emptyState(), "2026-10-03T10:00:00Z")).toBe("2026-10-03");
     expect(lastActiveDay(emptyState(), "garbage")).toBeNull();
   });
+  it("reads updated_at as an India day (a save at 1:30 am India time is that day, not yesterday)", () => {
+    expect(lastActiveDay(emptyState(), "2026-12-14T20:00:00Z")).toBe("2026-12-15");
+  });
 });
 
 describe("csv", () => {
