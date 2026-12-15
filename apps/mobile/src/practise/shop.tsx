@@ -185,7 +185,7 @@ export function ShopScreen() {
       <View style={{ gap: space[3] }}>
         <Label>Useful things</Label>
         <Stagger gap={space[3]}>
-          {d.items.map((it) => {
+          {d.items.filter((it) => it.ready).map((it) => {
             const Icon = ICON[it.id] ?? Sparkles;
             const off = !d.ready || !it.ready;
             const done = bought.has(it.id);
@@ -208,7 +208,7 @@ export function ShopScreen() {
                     </View>
                   </Stamp>
                 ) : (
-                  <PriceButton cost={it.cost} disabled={off || (it.id === "streak_repair" && !d.repair.ok)} label={off ? "Coming soon" : undefined} onPress={() => { setError(null); setPending({ kind: "item", item: it }); }} testID={`shop-buy-${it.id}`} />
+                  <PriceButton cost={it.cost} disabled={off || (it.id === "streak_repair" && !d.repair.ok)} onPress={() => { setError(null); setPending({ kind: "item", item: it }); }} testID={`shop-buy-${it.id}`} />
                 )}
               </View>
             );

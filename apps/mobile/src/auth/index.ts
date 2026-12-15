@@ -3,12 +3,16 @@ import * as Device from "expo-device";
 import { Platform } from "react-native";
 
 import { fetchTransport } from "@/api/client";
-import { mockTransport } from "@/api/mock/server";
 import { watchTransport } from "@/api/online";
 import { config } from "@/lib/config";
 import { prefs, secure } from "@/lib/storage";
 import { setBiometricEnabled } from "./biometric";
 import { createSession } from "./session";
+
+// The sample server is required only in a mock build: in a live build this is
+// a constant, so the bundler leaves the sample data out of the app.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const mockServer: typeof import("@/api/mock/server") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("@/api/mock/server") : null;
 
 const signedOutListeners = new Set<() => void>();
 const beforeSignOutTasks = new Set<() => Promise<void>>();
@@ -29,7 +33,7 @@ export const session = createSession({
   secure,
   prefs,
   // Every answer (or failure to reach the server) also tells the online state.
-  transport: watchTransport(config.apiMode === "mock" ? mockTransport : fetchTransport),
+  transport: watchTransport(config.apiMode === "mock" && mockServer ? mockServer.mockTransport : fetchTransport),
   hash: (text) => Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, text),
   randomId: () => Crypto.randomUUID().replace(/[^A-Za-z0-9-]/g, ""),
   device: () => ({

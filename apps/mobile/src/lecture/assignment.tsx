@@ -10,6 +10,7 @@ import { keys } from "@/api/queries";
 import { api } from "@/auth";
 import { Button, Chips, Field, OptionRow, Stone, T, useDoneFlash } from "@/ds";
 import { toast } from "@/ds/toast";
+import { useDraft } from "@/lib/drafts";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
 import { dur, Enter, Press, RollingNumber, StampMark, Swap, Wait } from "@/motion";
@@ -109,6 +110,10 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [openedAt] = React.useState(() => Date.now());
+  // The typed answer stays on the phone until it is handed in (Back or the app closing keeps it).
+  const draft = useDraft(a && a.submissionType === "text" ? `task:${a.id}` : null, { text: text !== (a?.submission?.text ?? "") ? text : "" }, (d) => {
+    if (typeof d.text === "string" && d.text.trim()) setText(d.text);
+  });
   // Each hand-in made here lands the "Handed in" stamp on the card once.
   const [stamp, setStamp] = React.useState(0);
   const sub = a?.submission ?? null;
@@ -150,6 +155,7 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
     setError(null);
     try {
       const r = await api.post<SubmitResult>(`/assignments/${encodeURIComponent(a.id)}/text`, { text: text.trim() });
+      draft.clear();
       haptic.success();
       handedIn(submissionView(r?.submission));
     } catch (e) {
@@ -470,6 +476,10 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
   const [text, setText] = React.useState(() => (a.kind === "quiz" || sentLink(a.submission) ? "" : (a.submission?.text ?? "")));
   const [picks, setPicks] = React.useState<(number | null)[]>(() => (a.quiz ?? []).map(() => null));
   const [sent, flashSent] = useDoneFlash();
+  // A typed answer stays on the phone until it is sent (Back or the app closing keeps it).
+  const draft = useDraft(modes.includes("text") ? `task:${a.id}` : null, { text: allowed && text !== (a.kind === "quiz" || sentLink(a.submission) ? "" : (a.submission?.text ?? "")) ? text : "" }, (d) => {
+    if (allowed && typeof d.text === "string" && d.text.trim()) setText(d.text);
+  });
   const open = (allowed && (state === "not_done" || state === "redo" || editing)) || busy;
   const linkKind = a.kind === "linkedin" ? "linkedin" : "link";
   const check = mode === "link" && link.trim() ? checkPostLink(link, linkKind) : null;
@@ -573,7 +583,11 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
       haptic.warn();
       return setError(problem);
     }
-    void run(optimistic({ text: t }), async () => (await api.post<{ submission?: unknown }>(`/assignments/${id}/text`, { text: t }))?.submission);
+    void run(optimistic({ text: t }), async () => {
+      const r = (await api.post<{ submission?: unknown }>(`/assignments/${id}/text`, { text: t }))?.submission;
+      draft.clear();
+      return r;
+    });
   };
   const sendQuiz = () => {
     setTried(true);

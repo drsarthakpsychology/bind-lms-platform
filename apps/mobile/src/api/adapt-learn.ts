@@ -540,7 +540,16 @@ export function doubtListView(raw: unknown): C.DoubtList {
       .map((c) => ({ id: str(c.id), name: str(c.name) })),
     ready: d.ready !== false,
     wall: bool(d.wall),
+    conduct: conductView(d.conduct),
   };
+}
+
+/** The posting rules, or undefined (an older server, or rules with no lines: no rules step). */
+export function conductView(raw: unknown): C.Conduct | undefined {
+  const c = obj(raw);
+  const rules = strs(c.rules);
+  if (!rules.length) return undefined;
+  return { accepted: bool(c.accepted), title: str(c.title, "Before you post"), rules, link: str(c.link, "/policies/code-of-conduct") };
 }
 
 export function doubtThreadView(raw: unknown): C.DoubtThread {
@@ -634,5 +643,6 @@ export function wallFeedView(raw: unknown): C.WallFeed {
       .map(obj)
       .filter((p) => p.id)
       .map((p) => ({ ...wallReply(p), isPinned: bool(p.isPinned), replies: arr(p.replies).map(wallReply).filter((r) => r.id) })),
+    conduct: conductView(obj(raw).conduct),
   };
 }

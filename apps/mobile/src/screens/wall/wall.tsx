@@ -5,7 +5,7 @@ import * as React from "react";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import type { WallFeed, WallPostItem, WallReactionKey, WallReplyItem } from "@/api/contract";
+import type { Conduct, WallFeed, WallPostItem, WallReactionKey, WallReplyItem } from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { mapWallKeys, useWall, wallApi } from "@/api/map-wall";
 import { queueWrite } from "@/api/queued";
@@ -15,6 +15,7 @@ import { haptic } from "@/lib/haptics";
 import { Press, RollingNumber, StaggerList, Stamp, presets } from "@/motion";
 import { Load } from "@/screens/me/parts";
 import { when } from "@/screens/notifications/list";
+import { useConductGate } from "./conduct";
 import { fonts, layout, space, useTheme } from "@/theme";
 
 /**
@@ -41,6 +42,7 @@ export function flipReaction(feed: WallFeed, target: { postId?: string; replyId?
     return { ...item, mine: had ? item.mine.filter((k) => k !== key) : [...item.mine, key], reactions: { ...item.reactions, [key]: Math.max(0, (item.reactions[key] ?? 0) + (had ? -1 : 1)) } };
   };
   return {
+    ...feed,
     posts: feed.posts.map((p) => (target.postId === p.id ? flip(p) : target.replyId ? { ...p, replies: p.replies.map((r) => (r.id === target.replyId ? flip(r) : r)) } : p)),
   };
 }
@@ -170,14 +172,17 @@ export function PostView({ p, draft = NO_DRAFT, onDraft, onReact, onReply, onMor
   );
 }
 
-function Composer({ open, onClose, onSent }: { open: boolean; onClose: () => void; onSent: () => void }) {
+function Composer({ open, onClose, onSent, conduct }: { open: boolean; onClose: () => void; onSent: () => void; /** The posting rules before a first post (missing on older servers). */ conduct?: Conduct }) {
   const [text, setText] = React.useState("");
   const [anon, setAnon] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
-  const send = async () => {
+  const gate = useConductGate(conduct);
+  // Two sheets never stack: the composer steps aside while the rules show, and comes back with the text on Not now.
+  const post = () => gate.check((agreed) => void send(agreed));
+  const send = async (agreed: boolean) => {
     setBusy(true);
     try {
-      await wallApi.post({ content: text.trim(), isAnonymous: anon });
+      await wallApi.post({ content: text.trim(), isAnonymous: anon, acceptConduct: agreed || undefined });
       haptic.success();
       setText("");
       setAnon(false);
@@ -191,13 +196,16 @@ function Composer({ open, onClose, onSent }: { open: boolean; onClose: () => voi
     }
   };
   return (
-    <Sheet open={open} onClose={onClose} title="Post to the wall" testID="wall-compose">
+    <>
+    {gate.sheet}
+    <Sheet open={open && !gate.open} onClose={onClose} title="Post to the wall" testID="wall-compose">
       <View style={{ gap: space[3] }}>
         <Field label="What do you want to say?" area value={text} onChangeText={setText} maxLength={2000} testID="wall-text" />
         <SwitchRow title="Post without your name" meta={anon ? "Nobody in your batch sees who wrote it." : undefined} value={anon} onChange={setAnon} testID="wall-anon" />
-        <Button label="Post" busy={busy} needsServer disabled={!text.trim()} onPress={() => void send()} testID="wall-send" />
+        <Button label="Post" busy={busy} needsServer disabled={!text.trim()} onPress={post} testID="wall-send" />
       </View>
     </Sheet>
+    </>
   );
 }
 
@@ -311,7 +319,7 @@ export function WallScreen() {
           <Button kind="text" full label="Cancel" onPress={() => a.setMoreReply(null)} />
         </View>
       </Sheet>
-      <Composer open={compose} onClose={() => setCompose(false)} onSent={() => void qc.invalidateQueries({ queryKey: mapWallKeys.wall })} />
+      <Composer open={compose} conduct={q.data?.conduct} onClose={() => setCompose(false)} onSent={() => void qc.invalidateQueries({ queryKey: mapWallKeys.wall })} />
     </Screen>
   );
 }

@@ -3,7 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { mock } from "@/api/mock/server";
-import { api, session } from "@/auth";
+import { session } from "@/auth";
 import { BoardScreen, boardPath } from "@/practise/board";
 import { render } from "./utils";
 
@@ -32,7 +32,7 @@ describe("board query", () => {
   });
 });
 
-describe.skip("the leaderboard as an admin", () => {
+describe("the leaderboard as an admin", () => {
   beforeAll(async () => signInAs("admin@example.com"));
 
   it("lists every student with cohort, zero scores too, in pages", async () => {
@@ -42,11 +42,7 @@ describe.skip("the leaderboard as an admin", () => {
     expect(screen.getAllByText(/^Cohort (One|Two) · Neuron league$/).length).toBe(50);
     expect(screen.getAllByText("0").length).toBeGreaterThan(0);
     expect(screen.queryByText(/\(you\)/)).toBeNull();
-    fireEvent.press(screen.getByTestId("board-next"));
-    await new Promise((r) => setTimeout(r, 300));
-
-    const got = await api.get<{ admin?: unknown }>("/leaderboards/league?page=2").catch((e: unknown) => String(e));
-    console.log("DEBUGLOG", JSON.stringify(got).slice(0, 300), JSON.stringify(screen.getByTestId("board-pager").props).slice(0, 200));
+    await fireEvent.press(screen.getByTestId("board-next"));
     await waitFor(() => expect(screen.getByText("Page 2 of 2 · 72 students")).toBeTruthy());
     expect(screen.getByTestId("board-prev")).toBeTruthy();
   });
@@ -54,17 +50,17 @@ describe.skip("the leaderboard as an admin", () => {
   it("filters by cohort, searches a name and sorts by name", async () => {
     await render(<BoardScreen />);
     await waitFor(() => expect(screen.getByTestId("board-admin")).toBeTruthy());
-    fireEvent.press(screen.getByText("Cohort Two"));
+    await fireEvent.press(screen.getByText("Cohort Two"));
     await waitFor(() => expect(screen.getByText("Page 1 of 1 · 36 students")).toBeTruthy());
     expect(screen.queryByText(/^Cohort One ·/)).toBeNull();
-    fireEvent.changeText(screen.getByTestId("board-search"), "meera");
-    fireEvent(screen.getByTestId("board-search"), "submitEditing");
+    await fireEvent.changeText(screen.getByTestId("board-search"), "meera");
+    await fireEvent(screen.getByTestId("board-search"), "submitEditing");
     await waitFor(() => expect(screen.getByText(/Page 1 of 1 · \d+ students?$/)).toBeTruthy());
     expect(screen.getAllByText(/^Meera /).length).toBeGreaterThan(0);
     expect(screen.queryByText(/^Aarav /)).toBeNull();
-    fireEvent.changeText(screen.getByTestId("board-search"), "");
-    fireEvent(screen.getByTestId("board-search"), "submitEditing");
-    fireEvent.press(screen.getByText("Name"));
+    await fireEvent.changeText(screen.getByTestId("board-search"), "");
+    await fireEvent(screen.getByTestId("board-search"), "submitEditing");
+    await fireEvent.press(screen.getByText("Name"));
     await waitFor(() => expect(screen.getByText("Page 1 of 1 · 36 students")).toBeTruthy());
   });
 });

@@ -307,9 +307,9 @@ export function createSession(deps: SessionDeps) {
         await switchBack(true);
         return;
       }
-      // Signing out by choice (or to choose a new PIN): send the saves still on the phone first,
+      // Signing out by choice, to choose a new PIN, or after too many wrong PINs: send the saves still on the phone first,
       // for a few seconds at most, or that watch time and progress would be thrown away.
-      if (tokens && (notice === null || notice === "forgot_pin") && deps.beforeSignOut) {
+      if (tokens && (notice === null || notice === "forgot_pin" || notice === "pin_tries") && deps.beforeSignOut) {
         await Promise.race([deps.beforeSignOut().catch(() => undefined), new Promise((r) => setTimeout(r, 5000))]);
       }
       if (tokens) {

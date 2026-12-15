@@ -13,6 +13,8 @@ import { EmptyLine, primaryButton, quietButton } from "@/components/ds";
 import { cn } from "@/lib/utils";
 import { useDraft } from "@/lib/hooks/use-draft";
 import { useOffline } from "@/lib/hooks/use-offline";
+import type { ConductState } from "@/lib/wall/conduct-rules";
+import { useConductGate } from "./conduct-gate";
 
 interface WallReply {
   id: string;
@@ -51,8 +53,9 @@ const REACTIONS: Array<{ key: string; label: string; icon: typeof Heart }> = [
  * a "New post" action, and per-post Report/Pin collapse into a single "…"
  * sheet. Composer + reply drafts autosave via useDraft (T46).
  */
-export function WallView({ initialPosts, isFacultyViewer = false, v2 = false }: { initialPosts: WallPost[]; isFacultyViewer?: boolean; /** New design: same wall, plain rows instead of boxes. */ v2?: boolean }) {
+export function WallView({ initialPosts, isFacultyViewer = false, v2 = false, conduct }: { initialPosts: WallPost[]; isFacultyViewer?: boolean; /** New design: same wall, plain rows instead of boxes. */ v2?: boolean; /** The posting rules before a first post. */ conduct?: ConductState | null }) {
   const [posts, setPosts] = React.useState<WallPost[]>(initialPosts);
+  const gate = useConductGate(conduct);
   const contentDraft = useDraft("wall-composer");
   const [anonymous, setAnonymous] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
@@ -84,8 +87,14 @@ export function WallView({ initialPosts, isFacultyViewer = false, v2 = false }: 
 
   const menuPost = menuPostId ? posts.find((p) => p.id === menuPostId) ?? null : null;
 
-  async function post(e: React.FormEvent) {
+  function post(e: React.FormEvent) {
     e.preventDefault();
+    if (busy || !contentDraft.value.trim()) return;
+    // The posting rules first, until the student has agreed.
+    gate.check(() => void send());
+  }
+
+  async function send() {
     if (busy || !contentDraft.value.trim()) return;
     setBusy(true);
     setError(null);
@@ -580,6 +589,7 @@ export function WallView({ initialPosts, isFacultyViewer = false, v2 = false }: 
           </div>
         ) : null}
       </MobileBottomSheet>
+      {gate.sheet}
     </div>
   );
 }

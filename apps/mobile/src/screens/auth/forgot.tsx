@@ -2,7 +2,7 @@ import { MessageCircle } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Label, Screen, Stone, T } from "@/ds";
+import { Button, Screen, Stone, T } from "@/ds";
 import { BRAND } from "@/lib/brand";
 import { openLink } from "@/lib/open";
 import { Enter } from "@/motion";
@@ -22,7 +22,6 @@ export function ForgotPasswordScreen() {
       footer={<Button label="Message us on WhatsApp" icon={<MessageCircle size={20} color={c.onPrimary} strokeWidth={2} />} onPress={() => void openLink(`${BRAND.whatsapp}?text=${encodeURIComponent("Hi, I forgot my VIBHA password. Please send me a new setup link.")}`)} testID="forgot-whatsapp" />}
     >
       <View style={{ gap: space[3] }}>
-        <Label>How it works</Label>
         <Stone>
           <View style={{ gap: space[4] }}>
             {STEPS.map((s, i) => (

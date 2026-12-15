@@ -6,7 +6,7 @@ import { View, type StyleProp, type ViewStyle } from "react-native";
 import { isClosed, reasonOf } from "@/api/errors";
 import { useOffline } from "@/api/online";
 import { IconDot, QuietEmpty, Skeleton, StillTrying, Stone, T } from "@/ds";
-import { LoadSwap, SkeletonIn } from "@/motion";
+import { continuity, LoadSwap, SkeletonIn } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 
 /**
@@ -129,9 +129,19 @@ export type TileProps = {
 export function Tile({ title, meta, icon, lead, trailing, below, onPress, grow, quiet, plain, dim, testID, accessibilityLabel, style }: TileProps) {
   const c = useTheme();
   const can = !!(onPress || grow);
+  // Where this tile sat on screen when the finger came down, so the page it opens
+  // can glide its title out of it (useFromRow), as a Row does.
+  const at = React.useRef<React.ComponentRef<typeof View>>(null);
+  const top = React.useRef<number | undefined>(undefined);
+  const note = () => at.current?.measureInWindow((_x: number, y: number) => void (top.current = y));
+  // Read only when pressed (never while drawing).
+  const press = (fn: () => void) => {
+    if (top.current !== undefined) continuity.mark(title, top.current);
+    fn();
+  };
   return (
-    <Stone testID={testID} quiet={quiet} pad={space[3] + 2} onPress={grow ? undefined : onPress} grow={grow} accessibilityLabel={accessibilityLabel ?? (meta ? `${title}. ${meta}` : title)} style={style}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: space[3], minHeight: 36, opacity: dim ? 0.6 : 1 }}>
+    <Stone testID={testID} quiet={quiet} pad={space[3] + 2} onPress={!grow && onPress ? () => press(onPress) : undefined} grow={grow ? () => press(grow) : undefined} accessibilityLabel={accessibilityLabel ?? (meta ? `${title}. ${meta}` : title)} style={style}>
+      <View ref={at} collapsable={false} onTouchStart={can ? note : undefined} style={{ flexDirection: "row", alignItems: "center", gap: space[3], minHeight: 36, opacity: dim ? 0.6 : 1 }}>
         {lead ?? (icon ? <IconDot icon={icon} /> : null)}
         <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
           <T v="bodyStrong">{title}</T>

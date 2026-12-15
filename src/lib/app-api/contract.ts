@@ -1185,8 +1185,16 @@ export type DoubtRow = {
   createdAt: string;
 };
 
+/**
+ * The posting rules (plain words from the code of conduct). Shown before a
+ * student's first post in Doubts or on the wall, with I agree. `accepted`
+ * stays false until the agreement can be stored, so the rules show before
+ * every post then; posting is never refused for it.
+ */
+export type Conduct = { accepted: boolean; title: string; rules: string[]; /** The full code of conduct, a website path. */ link: string };
+
 /** GET /doubts?cohort=&mine=1 (paged) */
-export type DoubtList = Page<DoubtRow> & { cohorts: { id: string; name: string }[]; ready: boolean; /** The class wall is open for you (the website links it from Doubts). Missing on older servers. */ wall?: boolean };
+export type DoubtList = Page<DoubtRow> & { cohorts: { id: string; name: string }[]; ready: boolean; /** The class wall is open for you (the website links it from Doubts). Missing on older servers. */ wall?: boolean; /** The posting rules. Missing on older servers (no rules step). */ conduct?: Conduct };
 
 export type DoubtReply = { id: string; author: string; mine: boolean; body: string; votes: number; youVoted: boolean; isSolution: boolean; createdAt: string };
 
@@ -1194,7 +1202,17 @@ export type DoubtReply = { id: string; author: string; mine: boolean; body: stri
 export type DoubtThread = Omit<DoubtRow, "replies"> & { body: string; replies: DoubtReply[] };
 
 /** POST /doubts */
-export type AskDoubtBody = { title: string; body: string; topic?: string; cohortId?: string | null; markAs?: "doubt" | "complaint" };
+export type AskDoubtBody = {
+  title: string;
+  body: string;
+  topic?: string;
+  cohortId?: string | null;
+  markAs?: "doubt" | "complaint";
+  /** The same id on every try of one doubt: a Try again after a lost answer does not post it twice. */
+  clientId?: string;
+  /** The student pressed I agree on the posting rules just now. */
+  acceptConduct?: boolean;
+};
 export type AskDoubtResult = { id: string };
 /** POST /doubts/:id/replies */
 export type ReplyBody = { body: string };
@@ -1314,9 +1332,9 @@ export type WallReactionKey = "heart" | "insight" | "question" | "applause" | "w
 export type WallReplyItem = { id: string; content: string; isAnonymous: boolean; isFaculty: boolean; createdAt: string; reactions: Partial<Record<WallReactionKey, number>>; mine: WallReactionKey[] };
 export type WallPostItem = WallReplyItem & { isPinned: boolean; replies: WallReplyItem[] };
 /** GET /wall: the newest 50 posts, pinned first. */
-export type WallFeed = { posts: WallPostItem[] };
+export type WallFeed = { posts: WallPostItem[]; /** The posting rules. Missing on older servers (no rules step). */ conduct?: Conduct };
 /** POST /wall/posts and POST /wall/posts/:postId/replies */
-export type WallWriteBody = { content: string; isAnonymous?: boolean };
+export type WallWriteBody = { content: string; isAnonymous?: boolean; /** POST /wall/posts: the student pressed I agree on the posting rules just now. */ acceptConduct?: boolean };
 export type WallWriteResult = { id: string };
 /** POST /wall/reactions : the same reaction again takes it back. */
 export type WallReactBody = { postId?: string; replyId?: string; reaction: WallReactionKey };
