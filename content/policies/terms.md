@@ -8,7 +8,7 @@ order: 1
 
 ## 1.1 About these Terms
 
-These Terms and Conditions ("Terms") govern your access to and use of the website vibhapsychology.com, the VIBHA School of Psychology learning platform, and all courses, cohorts, workshops, and related services (collectively, the "Services") offered by VIBHA School of Psychology, a sole proprietorship registered in India with its principal place of business at the address in section 1.17 ("VIBHA School of Psychology", "we", "us", "our").
+These Terms and Conditions ("Terms") govern your access to and use of the website vibhapsychology.com, the VIBHA School of Psychology learning platform, and all courses, cohorts, workshops, and related services (collectively, the "Services") offered by VIBHA School of Psychology, a sole proprietorship based in India with its principal place of business at the address in section 1.17 ("VIBHA School of Psychology", "we", "us", "our").
 
 By accessing our website, registering for a course, or making payment, you enter into a binding agreement with us on these Terms. If you do not agree, do not use the Services.
 
