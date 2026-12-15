@@ -91,3 +91,67 @@ function serverOwnedTests(): string[] {
   return certificateModules().map((m) => m.id);
 }
 
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the untyped Supabase client, or a fake in tests
+type LearnDb = { from: (table: string) => any };
+
+export type CheckedWrite = { ok: true; state: LearnState } | { ok: false; reason: "read" | "write" | "busy" };
+
+/**
+ * Change one student's stored Learn state without losing a save that lands
+ * in between. The write goes through only while the row still carries the
+ * `updated_at` that was read; if another save changed it, the row is read
+ * again and `change` applied to the newer copy (two tries in all). The server
+ * writers that change one part of the state (a shop repair, a graded module
+ * test) use this instead of writing the whole state back blind.
+ */
+export async function updateLearnStateChecked(db: LearnDb, userId: string, change: (s: LearnState) => LearnState): Promise<CheckedWrite> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const read = await db.from("learn_progress").select("state, updated_at").eq("user_id", userId).maybeSingle();
+    if (read.error) return { ok: false, reason: "read" };
+    const row = read.data as { state: unknown; updated_at: string | null } | null;
+    const next = change(normalise((row?.state ?? null) as LearnState | null));
+    const stamp = new Date().toISOString();
+    if (!row) {
+      const ins = await db.from("learn_progress").insert({ user_id: userId, state: next, xp: next.xp, updated_at: stamp });
+      if (!ins.error) return { ok: true, state: next };
+      if ((ins.error as { code?: string }).code === "23505") continue; // a first save landed in between: read it and try again
+      return { ok: false, reason: "write" };
+    }
+    let q = db.from("learn_progress").update({ state: next, xp: next.xp, updated_at: stamp }).eq("user_id", userId);
+    q = row.updated_at ? q.eq("updated_at", row.updated_at) : q.is("updated_at", null);
+    const up = await q.select("user_id");
+    if (up.error) return { ok: false, reason: "write" };
+    if ((up.data as unknown[] | null)?.length) return { ok: true, state: next };
+  }
+  return { ok: false, reason: "busy" };
+}
+
+/**
+ * One learn_events row per graded module test, so "when did this student pass
+ * module 3, with what score" can be answered later (the state keeps only the
+ * best score). Never blocks the result: a failed write is logged and skipped.
+ */
+export async function recordModuleTest(db: LearnDb, userId: string, moduleId: string, right: number, total: number, passPct: number): Promise<boolean> {
+  try {
+    const pct = total > 0 ? Math.round((Math.min(right, total) * 100) / total) : 0;
+    const { error } = await db.from("learn_events").insert({
+      user_id: userId,
+      type: "module_test",
+      // Pass or not goes in kind, and ok stays empty: the league counts rows
+      // with an ok as answers, and a module test is not one.
+      kind: pct >= passPct ? "passed" : "not_passed",
+      item: moduleId,
+      ok: null,
+      score: total > 0 ? Math.min(right, total) / total : 0,
+      skill: null,
+      prompt: `${Math.min(right, total)}/${total}`,
+      path: "/study",
+    });
+    if (error) console.warn("recordModuleTest: learn_events write failed:", (error as { message?: string }).message);
+    return !error;
+  } catch (e) {
+    console.warn("recordModuleTest failed:", e instanceof Error ? e.message : e);
+    return false;
+  }
+}

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth/session";
+import { updateLearnStateChecked } from "@/lib/learn/save-state";
 import { createAdminClient } from "@/lib/supabase/server";
 import { normalise } from "@/lib/learn/engine";
 import { istToday } from "@/lib/practice/streaks";
@@ -105,11 +106,12 @@ async function buyRepair(userId: string, balance: number): Promise<BuyResult> {
     await admin.from("streak_repairs").delete().eq("user_id", userId).eq("week", week);
     return { error: "Couldn't buy. Try again." };
   }
-  const next = repairStreak(state, today);
-  const { error } = await admin.from("learn_progress").update({ state: next, updated_at: new Date().toISOString() }).eq("user_id", userId);
-  if (error) return { error: "Couldn't save the repair. Please tell the VIBHA team." };
+  // Repair the copy that is stored now: a Learn save landing between the read
+  // above and this write is kept (the write checks updated_at, and re-reads once).
+  const saved = await updateLearnStateChecked(admin, userId, (s) => repairStreak(s, today));
+  if (!saved.ok) return { error: "Couldn't save the repair. Please tell the VIBHA team." };
   revalidatePath("/leaderboard/shop");
-  return { error: null, balance: balance - cost, lastDay: next.streak.lastDay ?? undefined };
+  return { error: null, balance: balance - cost, lastDay: saved.state.streak.lastDay ?? undefined };
 }
 
 async function applyLook(userId: string, id: LookId): Promise<string | null> {
