@@ -10,7 +10,7 @@ import { ListRow, Screen, SlotRows } from "@/admin/ui";
 import { Button, Field, RowsSkeleton, screenList, Section, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { addDays, BATCH_NAME, dateLabel, parseClock, todayIST } from "../logic";
-import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, closeLine, dayMonth, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLine, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
+import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, changeDecisionLine, closeLine, dayMonth, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLine, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
 import { WEEKDAY_SHORT } from "../teams";
 import { ClinicLoaded, MultiPills, Stepper } from "./kit";
 import { PreviewBody, useOneAction } from "./round-preview";
@@ -300,6 +300,11 @@ function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWr
           <T v="small">{INVITE_WORDS.everyone}</T>
         </Notice>
       ) : null}
+      {v.invite && writable && inviteEveryone(v.invite) && v.invite.kept ? (
+        <T v="small" tone="muted" testID="round-invite-kept">
+          {INVITE_WORDS.kept(v.invite.kept)}
+        </T>
+      ) : null}
       {v.invite && writable ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
           <SmallButton label={INVITE_WORDS.open} onPress={() => setAsk("invite")} testID="round-invite-open" />
@@ -538,23 +543,36 @@ function DecideSheet({ item, decision, preview, onClose }: { item: ChangeRow | n
   const [note, setNote] = React.useState("");
   const [toDate, setToDate] = React.useState<string | null | undefined>(undefined);
   const [toTeam, setToTeam] = React.useState<string | undefined>(undefined);
+  const [error, setError] = React.useState<string | null>(null);
   const { once, busy } = useOneAction();
   if (!item) return null;
   const who = item.name ?? "the student";
+  // A decision already made can be turned the other way: a note is needed and the student is told.
+  const change = item.status !== "pending";
+  const word = decision === "approve" ? "approved" : "not approved";
   const teams = (preview?.teams ?? []).filter((t) => t.teamId && (!item.toBatch || t.batch === item.toBatch)).sort((a, b) => a.members.length - b.members.length);
   const needsPick = decision === "approve" && ((item.kind === "date" && toDate === undefined) || (item.kind === "batch" && teams.length > 0 && !toTeam));
   const apply = decision === "approve" ? (item.kind === "date" ? { apply: { toDate: toDate ?? null } } : item.kind === "batch" && toTeam ? { apply: { toTeamId: toTeam } } : {}) : {};
-  const send = () => void once(() => adminRoundCalls.decide(item.id, { decision, note: note.trim() || undefined, ...apply }), decision === "approve" ? `Approved for ${who}` : "Not approved").then((r) => r !== undefined && onClose());
+  const send = () => {
+    if (change && !note.trim()) return setError("Write a short note for the student: why it changed.");
+    setError(null);
+    void once(() => adminRoundCalls.decide(item.id, { decision, note: note.trim() || undefined, ...(change ? { change: true } : {}), ...apply }), change ? `Changed to ${word} for ${who}` : decision === "approve" ? `Approved for ${who}` : "Not approved").then((r) => r !== undefined && onClose());
+  };
   return (
-    <Sheet open onClose={onClose} title={`${decision === "approve" ? "Approve" : "Not approve"}: ${who}`} testID="chg-sheet">
+    <Sheet open onClose={onClose} title={change ? `Change to ${word}?` : `${decision === "approve" ? "Approve" : "Not approve"}: ${who}`} testID="chg-sheet">
       <View style={{ gap: space[4] }}>
         <T v="small" tone="muted">
           {changeAsk(item)}
         </T>
+        {change ? (
+          <T v="small" testID="chg-change-line">
+            {changeDecisionLine(item, item.name ?? "The student")}
+          </T>
+        ) : null}
         {decision === "approve" && item.kind === "date" ? (
           <View>
             <T v="small">Replacement day</T>
-            {item.replacements.map((o) => (
+            {(item.replacements ?? []).map((o) => (
               <OptionRow key={`${o.date}|${o.batch}`} label={`${dateLabel(o.date)}, ${o.batch}`} meta={[o.teamName, `${o.freeSeats} free`, o.ticked ? "A day they ticked" : null].filter(Boolean).join(". ")} on={toDate === o.date} onPress={() => setToDate(o.date)} testID={`chg-to-${o.date}`} />
             ))}
             <OptionRow label="No replacement" meta="They have one visit fewer" on={toDate === null} onPress={() => setToDate(null)} testID="chg-to-none" />
@@ -568,8 +586,13 @@ function DecideSheet({ item, decision, preview, onClose }: { item: ChangeRow | n
             ))}
           </View>
         ) : null}
-        <Field label="Note to the student (optional)" value={note} onChangeText={setNote} maxLength={200} testID="chg-note" />
-        <Button kind={decision === "approve" ? "primary" : "quiet"} label={decision === "approve" ? "Approve" : "Not approve"} busy={busy} disabled={needsPick} needsServer onPress={send} testID="chg-go" />
+        <Field label={change ? "Note to the student" : "Note to the student (optional)"} value={note} onChangeText={setNote} maxLength={200} testID="chg-note" />
+        {error ? (
+          <T v="small" tone="alert" accessibilityRole="alert" testID="chg-error">
+            {error}
+          </T>
+        ) : null}
+        <Button kind={decision === "approve" ? "primary" : "quiet"} label={change ? "Change it" : decision === "approve" ? "Approve" : "Not approve"} busy={busy} disabled={needsPick} needsServer onPress={send} testID="chg-go" />
       </View>
     </Sheet>
   );
@@ -610,6 +633,11 @@ function RequestsTab({ canWrite, preview }: { canWrite: boolean; preview: W.Clin
                     <View style={{ flexDirection: "row", gap: space[2], paddingTop: space[1] }}>
                       <SmallButton label="Approve" onPress={() => setOpen({ item: r, d: "approve" })} testID={`chg-${r.id}-approve`} />
                       <SmallButton label="Not approve" danger onPress={() => setOpen({ item: r, d: "reject" })} testID={`chg-${r.id}-reject`} />
+                    </View>
+                  ) : null}
+                  {(r.status === "approved" || r.status === "rejected") && canWrite && r.kind !== "weekday" ? (
+                    <View style={{ flexDirection: "row", paddingTop: space[1] }}>
+                      <SmallButton label={r.status === "approved" ? "Change to not approved" : "Change to approved"} onPress={() => setOpen({ item: r, d: r.status === "approved" ? "reject" : "approve" })} testID={`chg-${r.id}-change`} />
                     </View>
                   ) : null}
                 </View>

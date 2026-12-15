@@ -60,6 +60,7 @@ export function SessionSheet({ s, onClose, today }: { s: ClinicSession | null; o
                       {inIndia(`In ${clockOf(x.mine.inAt)}${x.mine.outAt ? ` · Out ${clockOf(x.mine.outAt)}` : ""}`)}
                     </T>
                   ) : null}
+                  {x.checkIn ? <T v="small" testID="session-checkin">{x.checkIn}</T> : null}
                   {x.mine.leaveAt ? (
                     <T v="small" tone="muted" num>
                       Leaving early at {inIndia(timeLabel(x.mine.leaveAt))}

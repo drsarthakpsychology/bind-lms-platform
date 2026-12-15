@@ -49,6 +49,13 @@ export function stateOf(status: unknown, open: boolean, inAt: string | null, out
 }
 
 /** A session (ClinicSession, or ClinicMySession with `my` for a student). */
+/** The check-in line (round 15): only a known state with words; anything else reads as nothing. */
+function checkInLine(v: unknown): string | null {
+  if (!v || typeof v !== "object") return null;
+  const x = v as Record<string, unknown>;
+  return (x.state === "stopped" || x.state === "ended") && typeof x.line === "string" && x.line.trim() ? x.line.trim() : null;
+}
+
 export function session(v: unknown): C.ClinicSession {
   const r = obj(v);
   const my = r.my && typeof r.my === "object" ? obj(r.my) : null;
@@ -73,6 +80,8 @@ export function session(v: unknown): C.ClinicSession {
     batch: oneOrNull(r.batch, BATCHES) ?? (kind === "opd_morning" ? "morning" : kind === "opd_evening" ? "evening" : null),
     // An older server sends no slotId: a timetable session then counts as repeating (with no slot to stop).
     slotId: r.slotId === undefined ? (r.origin === "timetable" ? "" : null) : strOr(r.slotId),
+    // Round 15: check-in stopped or the session ended (absent from older servers).
+    ...(checkInLine(r.checkIn) ? { checkIn: checkInLine(r.checkIn) } : {}),
     mine: my && state ? { state: cancelled ? "cancelled" : state, inAt, outAt, late: bool(my.late) || my.status === "late", leaveAt: strOr(my.earlyLeaveAt), missedOpd: my.status === "on_leave" && bool(my.missedOpd) } : null,
   };
 }

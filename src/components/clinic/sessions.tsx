@@ -80,6 +80,11 @@ export function SessionRow({ s, showScan = false }: { s: ClinicMySession; showSc
           {s.my.earlyLeaveAt ? <span>Leaving at {instantClock(s.my.earlyLeaveAt) || s.my.earlyLeaveAt}</span> : null}
         </span>
         {s.note ? <span className="type-small [overflow-wrap:anywhere]">{s.note}</span> : null}
+        {s.checkIn?.line && !off ? (
+          <span className="type-small font-semibold [overflow-wrap:anywhere]">
+            {s.checkIn.line}
+          </span>
+        ) : null}
       </span>
       <span className="col-start-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 @lg:col-start-3 @lg:justify-end">
         <StatusText tone={line.tone}>{line.text}</StatusText>

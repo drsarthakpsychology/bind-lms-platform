@@ -220,8 +220,10 @@ async function requireCtx(db: Db, userId: string, cohort: string | null | undefi
  * request at once all name the same row, so only one is stored. Shaped like a
  * UUID (the column type).
  */
-export function leaveRequestId(userId: string, kind: "leave" | "early", sessionIds: readonly string[], leaveAt: string | null = null): string {
-  const h = createHash("sha256").update(["leave-request", userId, kind, [...sessionIds].sort().join(","), leaveAt ?? ""].join("|")).digest("hex");
+export function leaveRequestId(userId: string, kind: "leave" | "early", sessionIds: readonly string[], leaveAt: string | null = null, clientId: string | null = null): string {
+  const parts = ["leave-request", userId, kind, [...sessionIds].sort().join(","), leaveAt ?? ""];
+  // A client id (round 15) makes its own id, so a new form for the same sessions after a cancel is a new request.
+  const h = createHash("sha256").update((clientId ? [...parts, `client:${clientId}`] : parts).join("|")).digest("hex");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-${((parseInt(h[16]!, 16) & 3) | 8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
@@ -241,22 +243,34 @@ async function insertLeaveOnce(db: Db, userId: string, row: Record<string, unkno
 export async function requestLeave(db: Db, userId: string, body: ClinicLeaveBody & { cohortId?: string }, now: number): Promise<ClinicLeaveRequest> {
   const ctx = await requireCtx(db, userId, body.cohortId, now);
   const map = sessionMap(ctx.b);
+  const id = leaveRequestId(userId, "leave", body.sessionIds, null, body.clientId ?? null);
+  if (body.clientId) {
+    // Try again after a timeout (same client id): the request already stored is the answer, not "You already asked".
+    const have = must(await db.from("clinic_leave_requests").select("*").eq("id", id).eq("user_id", userId).maybeSingle(), null as LeaveRow | null);
+    if (have && have.kind === "leave" && have.status !== "cancelled") return toLeaveRequest(have, map);
+  }
   const check = checkLeaveSessions({ ids: body.sessionIds, sessions: map, cohortId: ctx.cohortId, taken: sessionsTaken(ctx.b.leaves, "leave"), now, endsAt: (s) => instant(s.date, s.end) });
   if (!check.ok) throw new ApiFail("bad_request", check.message);
   const over = overLimit(balanceOf(ctx.b, userId), body.sessionIds.length);
-  const row = await insertLeaveOnce(db, userId, { id: leaveRequestId(userId, "leave", body.sessionIds), user_id: userId, cohort_id: ctx.cohortId, kind: "leave", session_ids: body.sessionIds, reason: body.reason.trim(), status: "pending", over_limit: over });
+  const row = await insertLeaveOnce(db, userId, { id, user_id: userId, cohort_id: ctx.cohortId, kind: "leave", session_ids: body.sessionIds, reason: body.reason.trim(), status: "pending", over_limit: over });
   return toLeaveRequest(row, map);
 }
 
 export async function requestEarlyLeave(db: Db, userId: string, body: ClinicEarlyLeaveBody & { cohortId?: string }, now: number): Promise<ClinicLeaveRequest> {
   const ctx = await requireCtx(db, userId, body.cohortId, now);
   const map = sessionMap(ctx.b);
+  const at = hhmm(body.leaveAt);
+  const id = leaveRequestId(userId, "early", [body.sessionId], at, body.clientId ?? null);
+  if (body.clientId) {
+    // Try again after a timeout (same client id): the request already stored is the answer.
+    const have = must(await db.from("clinic_leave_requests").select("*").eq("id", id).eq("user_id", userId).maybeSingle(), null as LeaveRow | null);
+    if (have && have.kind === "early" && have.status !== "cancelled") return toLeaveRequest(have, map);
+  }
   const check = checkLeaveSessions({ ids: [body.sessionId], sessions: map, cohortId: ctx.cohortId, taken: sessionsTaken(ctx.b.leaves, "early"), now, endsAt: (s) => instant(s.date, s.end) });
   if (!check.ok) throw new ApiFail("bad_request", check.message);
   const s = map.get(body.sessionId)!;
-  const at = hhmm(body.leaveAt);
   if (at <= s.start || at >= s.end) throw new ApiFail("bad_request", `Pick a time between ${s.start} and ${s.end}.`);
-  const row = await insertLeaveOnce(db, userId, { id: leaveRequestId(userId, "early", [body.sessionId], at), user_id: userId, cohort_id: ctx.cohortId, kind: "early", session_ids: [body.sessionId], leave_at: at, reason: body.reason.trim(), status: "pending", over_limit: false });
+  const row = await insertLeaveOnce(db, userId, { id, user_id: userId, cohort_id: ctx.cohortId, kind: "early", session_ids: [body.sessionId], leave_at: at, reason: body.reason.trim(), status: "pending", over_limit: false });
   return toLeaveRequest(row, map);
 }
 

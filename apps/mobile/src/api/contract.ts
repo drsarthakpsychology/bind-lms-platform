@@ -1455,6 +1455,8 @@ export type ClinicMySession = ClinicSession & {
   assigned: boolean;
   /** Scanning is accepted now (30 minutes before start to 60 minutes after end). */
   open: boolean;
+  /** Round 15, optional: the admin stopped check-in or ended the session. `line` is the plain words to show. Absent otherwise and from older servers. */
+  checkIn?: { state: "stopped" | "ended"; at: string; line: string };
   my: {
     status: ClinicMyStatus;
     inAt: string | null;
@@ -1594,9 +1596,20 @@ export type ClinicLeaveBalance = { allowance: number; used: number; pending: num
 /** GET /clinic/leave */
 export type ClinicMyLeave = { v: 1; cohortId: string | null; balance: ClinicLeaveBalance; requests: ClinicLeaveRequest[] };
 /** POST /clinic/leave */
-export type ClinicLeaveBody = { sessionIds: string[]; reason: string };
+export type ClinicLeaveBody = {
+  sessionIds: string[];
+  reason: string;
+  /** Round 15, optional: one id per filled form (8 to 64 letters, digits, - or _), the same on Try again. A repeat answers the request already stored instead of making a second one. Older servers ignore it. */
+  clientId?: string;
+};
 /** POST /clinic/leave/early */
-export type ClinicEarlyLeaveBody = { sessionId: string; leaveAt: string; reason: string };
+export type ClinicEarlyLeaveBody = {
+  sessionId: string;
+  leaveAt: string;
+  reason: string;
+  /** Round 15, optional: as on ClinicLeaveBody (one per filled form, the same on Try again). Older servers ignore it. */
+  clientId?: string;
+};
 
 export type ClinicQuota = { base: number; extras: { count: number; note: string | null; at: string }[]; total: number; done: number; pending: number };
 export type ClinicVisit = {
@@ -2255,6 +2268,8 @@ export type ClinicRoundPublishResult = { published: number; removed: number; not
 export type ClinicRoundLiveEdit =
   | { action: "move"; userId: string; toTeamId: string; notify?: boolean }
   | { action: "lead"; teamId: string; userId: string; notify?: boolean }
+  /** Round 15: two teams' leads trade teams (team ids). Older servers answer 400. */
+  | { action: "swapLead"; a: string; b: string; notify?: boolean }
   | { action: "visit"; userId: string; fromDate: string; toDate: string; notify?: boolean }
   | { action: "add"; userId: string; toTeamId?: string; notify?: boolean }
   | { action: "remove"; userId: string; notify?: boolean }

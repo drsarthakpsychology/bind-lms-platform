@@ -129,6 +129,15 @@ describe("sessions", () => {
     expect(screen.getByRole("link", { name: "One OPD day needs your case count" })).toBeInTheDocument();
   });
 
+  it("check-in stopped or the session ended: the plain line shows; an older server sends none (round 15)", () => {
+    const today = (x: ClinicMySession) => ({ v: 1 as const, date: "2026-11-18", cohortId: "c1", note: null, sessions: [x], opd: null, leavesLeft: 3, logsDue: 0 });
+    const { unmount } = render(<TodayBlock today={today({ ...base, open: false, checkIn: { state: "stopped", at: "2026-11-18T03:30:00Z", line: "Check-in closed at 9:00 am. If you are here, tell the admin." } })} />);
+    expect(screen.getByText("Check-in closed at 9:00 am. If you are here, tell the admin.")).toBeInTheDocument();
+    unmount();
+    render(<TodayBlock today={today(base)} />);
+    expect(screen.queryByText(/Check-in closed/)).toBeNull();
+  });
+
   it("Home's Today block is left out on an empty day", () => {
     const { container } = render(<TodayBlock today={{ v: 1, date: "2026-11-18", cohortId: "c1", note: null, sessions: [], opd: null, leavesLeft: 3, logsDue: 0 }} />);
     expect(container).toBeEmptyDOMElement();

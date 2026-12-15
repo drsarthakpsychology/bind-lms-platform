@@ -221,10 +221,17 @@ function RequestRow({ r, withdraw }: { r: ClinicLeaveRequest; withdraw: () => Pr
   );
 }
 
+/** A fresh id for one leave form (letters, digits and -). */
+export function leaveFormId(): string {
+  return `lv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 function RequestForm({ sessions, left, send }: { sessions: ClinicMySession[]; left: number; send: (body: ClinicLeaveBody, picked: ClinicMySession[]) => Promise<string | null> }) {
   const [picked, setPicked] = React.useState<string[]>([]);
   const [reason, setReason] = React.useState("");
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+  // One id per filled form, kept when it did not go, so sending again never makes a second request.
+  const formId = React.useRef<string | null>(null);
   const note = overLimitLine(picked.length, left);
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
@@ -235,13 +242,15 @@ function RequestForm({ sessions, left, send }: { sessions: ClinicMySession[]; le
       return;
     }
     // On the tap: the request shows in My requests, the form clears and says Sent.
-    const body = { sessionIds: picked, reason: reason.trim() };
+    formId.current ??= leaveFormId();
+    const body = { sessionIds: picked, reason: reason.trim(), clientId: formId.current };
     const chosen = sessions.filter((s) => picked.includes(s.id));
     const before = { picked, reason };
     setPicked([]);
     setReason("");
     setMsg({ ok: true, text: "You will get a notice when the admin decides." });
     const err = await send(body, chosen);
+    if (!err) formId.current = null;
     if (err) {
       // It did not go: the request leaves the list by itself; the form gets its words back.
       setPicked(before.picked);
@@ -308,6 +317,8 @@ function EarlyForm({ sessions, send }: { sessions: ClinicMySession[]; send: (bod
   const [at, setAt] = React.useState("");
   const [reason, setReason] = React.useState("");
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+  // One id per filled form, kept when it did not go (as on the leave form).
+  const formId = React.useRef<string | null>(null);
   if (!sessions.length) return null;
 
   async function submit(e: React.FormEvent) {
@@ -322,7 +333,9 @@ function EarlyForm({ sessions, send }: { sessions: ClinicMySession[]; send: (bod
     setAt("");
     setReason("");
     setMsg({ ok: true, text: "It does not use a leave." });
-    const err = await send({ sessionId: session.id, leaveAt: at, reason: reason.trim() }, session);
+    formId.current ??= leaveFormId();
+    const err = await send({ sessionId: session.id, leaveAt: at, reason: reason.trim(), clientId: formId.current }, session);
+    if (!err) formId.current = null;
     if (err) {
       setSessionId(before.sessionId);
       setAt(before.at);

@@ -19,6 +19,7 @@ import {
   roomLines,
   shuffleAsk,
   suggestLine,
+  swapLine,
 } from "./round-logic";
 import { RoundPreview } from "./round-preview";
 import { RoundMake } from "./round-make";
@@ -327,6 +328,55 @@ describe("OPD schedule screens", () => {
     expect(decide).toHaveBeenCalledWith("r1", { decision: "approve", apply: { toDate: "2027-01-07" } });
     expect(screen.getByRole("button", { name: "Not approve" })).toBeTruthy();
   });
+
+  const decidedRow = (o: Record<string, unknown>) =>
+    ({ v: 1, ready: true, requests: [{ id: "r3", weekday: 0, reason: "Exam", decisionNote: null, createdAt: "2026-12-20T00:00:00Z", decidedAt: "2026-12-21T00:00:00Z", userId: "u1", name: "Asha", roll: null, batch: "morning", teamName: "Cortex", warning: null, toBatch: null, ...o }] }) as unknown as ClinicDayRequestQueue;
+
+  it("change requests: a decided one can be changed with a note; view admins see no button", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
+    const data = decidedRow({ status: "approved", kind: "date", fromDate: "2027-01-05" });
+    const { unmount } = render(<DayRequestQueue data={data} decide={decide} canWrite={false} label="Change requests" />);
+    expect(screen.queryByRole("button", { name: "Change to not approved" })).toBeNull();
+    unmount();
+    render(<DayRequestQueue data={data} decide={decide} canWrite label="Change requests" />);
+    fireEvent.click(screen.getByRole("button", { name: "Change to not approved" }));
+    expect(screen.getByText(/Asha gets Tue 5 Jan back and loses the date given instead/)).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Change it" }));
+    });
+    expect(decide).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toBe("Write a short note for the student: why it changed.");
+    fireEvent.change(screen.getByPlaceholderText("Note to the student"), { target: { value: "Seat freed" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Change it" }));
+    });
+    expect(decide).toHaveBeenCalledWith("r3", { decision: "reject", note: "Seat freed", change: true });
+  });
+
+  it("change requests: not approved to approved offers the replacement dates again", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
+    const data = decidedRow({ status: "rejected", kind: "date", fromDate: "2027-01-05", replacements: [{ date: "2027-01-07", batch: "morning", teamKey: "k2", teamName: "Pons", freeSeats: 2, ticked: false }] });
+    render(<DayRequestQueue data={data} decide={decide} canWrite label="Change requests" />);
+    expect(screen.queryByText("Give them instead")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Change to approved" }));
+    expect(screen.getByText("Give them instead")).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText("Note to the student"), { target: { value: "OK after all" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Change it" }));
+    });
+    expect(decide).toHaveBeenCalledWith("r3", { decision: "approve", note: "OK after all", change: true, apply: { toDate: "2027-01-07" } });
+  });
+
+  it("weekday requests: a decided one can be changed too", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
+    render(<DayRequestQueue data={decidedRow({ status: "approved", weekday: 2 })} decide={decide} canWrite />);
+    fireEvent.click(screen.getByRole("button", { name: "Change to not approved" }));
+    fireEvent.change(screen.getByPlaceholderText("Note to the student"), { target: { value: "Tuesdays are full" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Change it" }));
+    });
+    expect(decide).toHaveBeenCalledWith("r3", { decision: "reject", note: "Tuesdays are full", change: true });
+  });
 });
 
 describe("OPD schedule: invite list", () => {
@@ -455,5 +505,32 @@ describe("OPD schedule: invite list", () => {
     render(<PrefsTab data={admin({ round: null, invite: { on: true, count: 3 } })} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite />);
     fireEvent.click(screen.getByRole("button", { name: "Open preferences" }));
     expect(screen.getByText("The students on the last invite list are told now.")).toBeTruthy();
+  });
+});
+
+describe("OPD published schedule: swap lead (round 15)", () => {
+  const livePreview = () =>
+    preview({
+      status: "published",
+      teams: preview().teams.map((t, i) => ({ ...t, teamId: `00000000-0000-4000-8000-00000000000${i + 1}` })),
+    });
+
+  it("asks first with what happens, then sends the two team ids; view-only gets no swap", async () => {
+    const a = admin({ round: { ...admin().round!, status: "published", open: false, leadIds: ["u1", "u3"] } });
+    const live = vi.fn(async () => ({ ok: true as const, data: livePreview() }));
+    const { unmount } = render(<RoundPreview admin={a} preview={livePreview()} actions={{ ...actions, live }} canWrite publishedHref="/x" />);
+    fireEvent.change(screen.getByLabelText("Swap the lead of Team Cortex with"), { target: { value: "k2" } });
+    const line = swapLine(livePreview().teams[0]!, livePreview().teams[1]!);
+    expect(screen.getByText(line)).toBeTruthy();
+    expect(line).toBe("Asha moves to Team Pons and Meera to Team Cortex, each as lead. Their OPD days from tomorrow follow the new team; days already gone or with cases logged stay. Each changes time of day with the team. Both teams are told.");
+    expect(line).not.toMatch(DASH);
+    expect(live).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Swap lead" }));
+    });
+    expect(live).toHaveBeenCalledWith(RID, { action: "swapLead", a: "00000000-0000-4000-8000-000000000001", b: "00000000-0000-4000-8000-000000000002" });
+    unmount();
+    render(<RoundPreview admin={a} preview={livePreview()} actions={actions} canWrite={false} publishedHref="/x" />);
+    expect(screen.queryByLabelText("Swap the lead of Team Cortex with")).toBeNull();
   });
 });

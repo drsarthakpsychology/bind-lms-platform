@@ -926,3 +926,203 @@ describe("OPD rounds: invite list and save once", () => {
     expect(tables().clinic_opd_rounds).toHaveLength(0);
   });
 });
+
+describe("OPD change requests: changing a decision (round 15)", () => {
+  const dec = (id: string, body: Row, t = T.admin) => send(decide, `/clinic/admin/opd/day-requests/${id}`, t, body, "POST", { id });
+  const reqRow = (id: string) => tables().clinic_day_requests!.find((r) => r.id === id)!;
+  async function askDate(t = T.student, user = STUDENT_ID) {
+    const from = days(user)[0]!;
+    const asked = await send(askChange, "/clinic/opd/change-request", t, { kind: "date", fromDate: from, reason: "Family function" });
+    return { from, id: asked.data.change.id as string };
+  }
+
+  it("approved with a replacement date, then not approved: the old date comes back and the new one goes; older apps, view admins and no note are refused", async () => {
+    await published();
+    const { from, id } = await askDate();
+    const q = await get(queue, `/clinic/admin/opd/day-requests?cohort=${COHORT}&kinds=all`, T.admin);
+    const to = q.data.requests[0].replacements[0].date as string;
+    expect((await dec(id, { decision: "approve", apply: { toDate: to } })).status).toBe(200);
+    expect(days(STUDENT_ID)).toContain(to);
+    // An older app (no `change`) is told it is already decided; a view-only admin gets 403; a note is needed.
+    expect((await dec(id, { decision: "reject" })).status).toBe(409);
+    expect((await dec(id, { decision: "reject", note: "Sorry", change: true }, T.view)).status).toBe(403);
+    expect((await dec(id, { decision: "reject", change: true })).status).toBe(400);
+    expect((await dec(id, { decision: "approve", note: "x", change: true })).status).toBe(409);
+    const before = notices();
+    const back = await dec(id, { decision: "reject", note: "Seat freed on the first date", change: true });
+    expect(back.status).toBe(200);
+    expect(back.data.status).toBe("rejected");
+    expect(days(STUDENT_ID)).toContain(from);
+    expect(days(STUDENT_ID)).not.toContain(to);
+    expect(reqRow(id).applied).toBeNull();
+    expect(notices()).toBe(before + 1);
+    const last = tables().notifications!.at(-1)!;
+    expect(last.title).toBe("OPD change request changed");
+    expect(String(last.body)).toContain("changed to not approved. Seat freed on the first date.");
+  });
+
+  it("no replacement: not approved puts the date back; approved again takes it off again", async () => {
+    await published();
+    const { from, id } = await askDate();
+    expect((await dec(id, { decision: "approve", apply: { toDate: null } })).status).toBe(200);
+    expect(days(STUDENT_ID)).not.toContain(from);
+    const n = days(STUDENT_ID).length;
+    expect((await dec(id, { decision: "reject", note: "We need you that day", change: true })).status).toBe(200);
+    expect(days(STUDENT_ID)).toContain(from);
+    expect(days(STUDENT_ID)).toHaveLength(n + 1);
+    const again = await dec(id, { decision: "approve", note: "Fine after all", change: true, apply: { toDate: null } });
+    expect(again.status).toBe(200);
+    expect(days(STUDENT_ID)).not.toContain(from);
+    expect(reqRow(id).status).toBe("approved");
+    // Seats are checked again: with no free seat on the date, the change is refused and the decision stays.
+    const r = tables().clinic_opd_rounds![0]!;
+    r.params = { ...(r.params as Row), seats: { morning: 0, evening: 0 } };
+    const full = await dec(id, { decision: "reject", note: "Undo", change: true });
+    expect(full.status).toBe(409);
+    expect(full.error!.message).toContain("has no free seat now");
+    expect(reqRow(id).status).toBe("approved");
+    expect(days(STUDENT_ID)).not.toContain(from);
+  });
+
+  it("logged, past and away days are never touched: the change is refused and the decision stays", async () => {
+    await published();
+    const { from, id } = await askDate();
+    const q = await get(queue, `/clinic/admin/opd/day-requests?cohort=${COHORT}&kinds=all`, T.admin);
+    const to = q.data.requests[0].replacements[0].date as string;
+    expect((await dec(id, { decision: "approve", apply: { toDate: to } })).status).toBe(200);
+    const snapshot = days(STUDENT_ID);
+    // Cases logged on the new date: it stays.
+    const a = tables().clinic_opd_assignments!.find((x) => x.user_id === STUDENT_ID && x.date === to)!;
+    tables().clinic_case_logs!.push({ id: "log1", assignment_id: a.id, user_id: STUDENT_ID, cohort_id: COHORT, created_at: "2026-12-15T00:00:00Z" });
+    const logged = await dec(id, { decision: "reject", note: "Undo", change: true });
+    expect(logged.status).toBe(409);
+    expect(logged.error!.message).toContain("Cases are already logged");
+    expect(reqRow(id).status).toBe("approved");
+    expect(days(STUDENT_ID)).toEqual(snapshot);
+    tables().clinic_case_logs!.length = 0;
+    // Away on the old date now (their saved answer lists it): it stays.
+    const mine = tables().clinic_opd_round_prefs!.find((x) => x.user_id === STUDENT_ID)!;
+    mine.unavailable = [...(mine.unavailable as string[]), from];
+    const away = await dec(id, { decision: "reject", note: "Undo", change: true });
+    expect(away.status).toBe(409);
+    expect(away.error!.message).toContain("is away on");
+    expect(reqRow(id).status).toBe("approved");
+    expect(days(STUDENT_ID)).toEqual(snapshot);
+    // The old date has passed: it stays.
+    vi.setSystemTime(Date.parse(`${from}T05:00:00Z`));
+    const past = await dec(id, { decision: "reject", note: "Undo", change: true });
+    expect(past.status).toBe(409);
+    expect(past.error!.message).toContain("has passed");
+    expect(reqRow(id).status).toBe("approved");
+  });
+
+  it("not approved to approved is refused while another request is waiting or approved (no double move)", async () => {
+    await published();
+    const { id } = await askDate();
+    expect((await dec(id, { decision: "reject" })).status).toBe(200);
+    // A newer request, approved: the old one cannot be turned to approved now.
+    const later = await send(askChange, "/clinic/opd/change-request", T.student, { kind: "batch", reason: "Job in the mornings" });
+    expect(later.status).toBe(200);
+    const n = days(STUDENT_ID);
+    const res = await dec(id, { decision: "approve", note: "After all", change: true, apply: { toDate: null } });
+    expect(res.status).toBe(409);
+    expect(res.error!.message).toBe("This student has a newer request. Decide that one instead.");
+    expect(reqRow(id).status).toBe("rejected");
+    expect(days(STUDENT_ID)).toEqual(n);
+  });
+
+  it("a date with no visit now, or a time of day they are already in: refused, nothing stored as applied", async () => {
+    await published();
+    const { from, id } = await askDate();
+    expect((await dec(id, { decision: "reject" })).status).toBe(200);
+    // The admin took that day off by hand since.
+    const plan = tables().clinic_opd_rounds![0]!.plan as { visits: { userId: string; date: string }[] };
+    plan.visits = plan.visits.filter((v) => !(v.userId === STUDENT_ID && v.date === from));
+    tables().clinic_opd_assignments = tables().clinic_opd_assignments!.filter((a) => !(a.user_id === STUDENT_ID && a.date === from));
+    const gone = await dec(id, { decision: "approve", note: "Fine", change: true, apply: { toDate: null } });
+    expect(gone.status).toBe(409);
+    expect(gone.error!.message).toContain("nothing to change");
+    expect(reqRow(id).status).toBe("rejected");
+    expect(reqRow(id).applied ?? null).toBeNull();
+    // Time of day: moved by hand into the evening already, then the old request is turned to approved.
+    const asked = await send(askChange, "/clinic/opd/change-request", T.other, { kind: "batch", reason: "Job in the mornings" });
+    const bid = asked.data.change.id as string;
+    expect((await dec(bid, { decision: "reject" })).status).toBe(200);
+    const evening = tables().clinic_teams!.find((t) => t.batch === "evening")!.id as string;
+    const r2 = roundId();
+    expect((await send(live, `/clinic/admin/opd/round/${r2}/live`, T.admin, { action: "move", userId: sid(1), toTeamId: evening }, "PATCH", { id: r2 })).status).toBe(200);
+    const twice = await dec(bid, { decision: "approve", note: "Fine", change: true });
+    expect(twice.status).toBe(409);
+    expect(twice.error!.message).toBe("The student is already in the evening, so there is nothing to change.");
+    expect(reqRow(bid).status).toBe("rejected");
+  });
+
+  it("a time of day move, then not approved: back to the team they came from, from tomorrow on", async () => {
+    await published();
+    const was = tables().clinic_team_members!.find((m) => m.user_id === sid(1))!.team_id;
+    const asked = await send(askChange, "/clinic/opd/change-request", T.other, { kind: "batch", reason: "Job in the mornings" });
+    const id = asked.data.change.id as string;
+    expect((await dec(id, { decision: "approve" })).status).toBe(200);
+    expect(reqRow(id).applied).toMatchObject({ toBatch: "evening", fromTeamId: was });
+    const back = await dec(id, { decision: "reject", note: "Morning team needs you", change: true });
+    expect(back.status).toBe(200);
+    expect(tables().clinic_team_members!.find((m) => m.user_id === sid(1))!.team_id).toBe(was);
+    expect(tables().clinic_opd_assignments!.filter((a) => a.user_id === sid(1) && String(a.date) > "2026-12-15").every((a) => a.batch === "morning")).toBe(true);
+    // Moved by hand since: the change refuses instead of guessing.
+    expect((await dec(id, { decision: "approve", note: "Again", change: true })).status).toBe(200);
+    const rid = roundId();
+    expect((await send(live, `/clinic/admin/opd/round/${rid}/live`, T.admin, { action: "move", userId: sid(1), toTeamId: was }, "PATCH", { id: rid })).status).toBe(200);
+    const hand = await dec(id, { decision: "reject", note: "Undo", change: true });
+    expect(hand.status).toBe(409);
+    expect(hand.error!.message).toContain("team changed since");
+    expect(reqRow(id).status).toBe("approved");
+  });
+});
+
+describe("OPD published schedule: swap lead (round 15)", () => {
+  const swap = (body: Row, t = T.admin) => send(live, `/clinic/admin/opd/round/${roundId()}/live`, t, body, "PATCH", { id: roundId() });
+  const teamOf = (u: string) => tables().clinic_team_members!.find((m) => m.user_id === u)!.team_id;
+  const team = (id: unknown) => tables().clinic_teams!.find((t) => t.id === id)!;
+
+  it("the two leads trade teams and lead them; days from tomorrow follow, logged days stay; both teams are told", async () => {
+    await published();
+    const ta = teamOf(STUDENT_ID);
+    const tb = teamOf(sid(7));
+    expect(ta).not.toBe(tb);
+    // A logged day of the first lead, from tomorrow on: it stays where it is.
+    const kept = tables().clinic_opd_assignments!.find((a) => a.user_id === STUDENT_ID && a.state === "published" && String(a.date) > "2026-12-14")!;
+    tables().clinic_case_logs!.push({ id: "lg1", assignment_id: kept.id, user_id: STUDENT_ID, cohort_id: COHORT, created_at: "2026-12-14T00:00:00Z" });
+    expect((await swap({ action: "swapLead", a: ta, b: tb }, T.view)).status).toBe(403);
+    expect((await swap({ action: "swapLead", a: ta, b: ta })).status).toBe(400);
+    const before = notices();
+    const out = await swap({ action: "swapLead", a: ta, b: tb });
+    expect(out.status).toBe(200);
+    expect(teamOf(STUDENT_ID)).toBe(tb);
+    expect(teamOf(sid(7))).toBe(ta);
+    expect(team(ta).lead_id).toBe(sid(7));
+    expect(team(tb).lead_id).toBe(STUDENT_ID);
+    expect(tables().clinic_opd_assignments!.some((a) => a.id === kept.id && a.state === "published" && a.date === kept.date)).toBe(true);
+    const plan = tables().clinic_opd_rounds![0]!.plan as { teams: { teamId: string; leadId: string; members: string[] }[] };
+    expect(plan.teams.find((t) => t.teamId === tb)!.leadId).toBe(STUDENT_ID);
+    expect(plan.teams.find((t) => t.teamId === ta)!.members).toContain(sid(7));
+    const sent = tables().notifications!.slice(before);
+    expect(sent.some((n) => n.title === "Your team has a new lead")).toBe(true);
+    expect(sent.some((n) => n.user_id === STUDENT_ID && n.title === "You lead a new team")).toBe(true);
+    for (const n of sent) expect(`${n.title} ${n.body}`).not.toMatch(/[–—]/);
+  });
+
+  it("a team with no lead: refused, nothing changes; notify false tells nobody", async () => {
+    await published();
+    const ta = teamOf(STUDENT_ID);
+    const tb = teamOf(sid(7));
+    team(tb).lead_id = null;
+    const no = await swap({ action: "swapLead", a: ta, b: tb });
+    expect(no.status).toBe(409);
+    expect(teamOf(STUDENT_ID)).toBe(ta);
+    team(tb).lead_id = sid(7);
+    const before = notices();
+    expect((await swap({ action: "swapLead", a: ta, b: tb, notify: false })).status).toBe(200);
+    expect(notices()).toBe(before);
+    expect(teamOf(sid(7))).toBe(ta);
+  });
+});

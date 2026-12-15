@@ -182,7 +182,9 @@ export function readRoundAdmin(v: unknown): W.ClinicRoundAdmin {
 
 function readInvite(x: Raw): NonNullable<W.ClinicRoundAdmin["invite"]> {
   const mode = x.mode === "list" || x.mode === "everyone" ? x.mode : undefined;
-  return { on: bool(x.on), count: Math.max(0, num(x.count)), ...(mode ? { mode } : {}) };
+  // `kept` (round 15 app): everyone mode, invite rows kept from the earlier list.
+  const kept = mode === "everyone" ? Math.max(0, Math.floor(num(x.kept))) : 0;
+  return { on: bool(x.on), count: Math.max(0, num(x.count)), ...(mode ? { mode } : {}), ...(kept ? { kept } : {}) };
 }
 
 /**
@@ -510,6 +512,8 @@ export function fairnessLines(p: Pick<W.ClinicRoundPreview, "stats" | "teams">, 
 
 /** Admin words for the invite list. */
 export const INVITE_WORDS = {
+  /** Everyone mode with a kept list: what adding students does (same words as the website). */
+  kept: (n: number) => `Adding students switches this round back to invite only, together with the ${n} ${n === 1 ? "student" : "students"} on the earlier list.`,
   open: "Invite students by email",
   field: "Emails",
   hint: "One per line, or separated by commas.",
@@ -576,6 +580,20 @@ export function changeAsk(r: { kind: "weekday" | W.ClinicChangeKind; fromDate: s
   if (r.kind === "batch") return r.toBatch ? `Move to the ${r.toBatch}` : "Change the time of day";
   if (r.kind === "weekday") return `Every ${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][r.weekday ?? 0]}`;
   return "Something else";
+}
+
+/** What swapping two leads on the published schedule does (round 15), said before it is sent. */
+export function swapLeadLine(a: { name: string; batch: W.ClinicBatch; leadName: string | null }, b: { name: string; batch: W.ClinicBatch; leadName: string | null }, tell: boolean): string {
+  const side = a.batch !== b.batch ? " Each changes time of day with the team." : "";
+  return `${a.leadName ?? "The lead"} moves to ${b.name} and ${b.leadName ?? "the other lead"} to ${a.name}, each as lead. Their OPD days from tomorrow follow the new team; days already gone or with cases logged stay.${side}${tell ? " Both teams are told." : " Nobody is told."}`;
+}
+
+/** What changing a decided change request does (round 15), said before it is sent. */
+export function changeDecisionLine(r: { kind: "weekday" | W.ClinicChangeKind; status: W.ClinicDayRequestStatus; fromDate: string | null; toBatch: W.ClinicBatch | null }, name: string): string {
+  const day = r.fromDate ? dateLabel(r.fromDate) : "that date";
+  if (r.kind === "date") return r.status === "approved" ? `${name} gets ${day} back and loses the date given instead, if it has not passed. ${name} is told.` : `${name} loses ${day} now. ${name} is told.`;
+  if (r.kind === "batch") return r.status === "approved" ? `${name} moves back to the team they came from, from tomorrow. Days already gone or with cases logged stay. ${name} is told.` : `${name} moves to the ${r.toBatch ?? "other time of day"} from tomorrow. ${name} is told.`;
+  return `It changes to ${r.status === "approved" ? "not approved" : "approved"}. ${name} gets a notice with your note.`;
 }
 
 /* ---------------------------------------------------------- queries */

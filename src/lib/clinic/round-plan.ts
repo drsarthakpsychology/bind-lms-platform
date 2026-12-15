@@ -1021,3 +1021,25 @@ export function makeupOptions(plan: RoundPlan, input: RoundInput, userId: string
   );
   return out.map((o) => ({ date: o.date, batch: o.batch, teamKey: o.teamKey, freeSeats: o.freeSeats, ticked: o.ticked }));
 }
+
+/**
+ * Puts one visit back on a date (undoing "I cannot come on this date" with no
+ * replacement). Checked like a hand move: the student must be in a team, must
+ * not be away or have a visit that day, and the day needs a free seat (their
+ * own time of day first). Says why when it cannot.
+ */
+export function restoreVisit(plan: RoundPlan, input: RoundInput, userId: string, date: string): { ok: true; plan: RoundPlan } | { ok: false; reason: "no_team" | "has_visit" | "away" | "full" } {
+  const ctx = ctxOf(input);
+  const teams = plan.teams.map((t) => ({ ...t, members: [...t.members], days: [...t.days] }));
+  const own = teams.find((t) => t.members.includes(userId));
+  if (!own) return { ok: false, reason: "no_team" };
+  const book = bookOf(plan.visits);
+  if (book.dates.get(userId)?.has(date)) return { ok: false, reason: "has_visit" };
+  if (!canCome(ctx, userId, date)) return { ok: false, reason: "away" };
+  const batch = [own.batch, other(own.batch)].find((b) => ctx.seats.has(sk(date, b)) && seatsFree(ctx, book, date, b) > 0);
+  if (!batch) return { ok: false, reason: "full" };
+  const there = teamsOnDay(teams).get(sk(date, batch)) ?? [];
+  const teamKey = there.includes(own.key) ? own.key : (there[0] ?? own.key);
+  addVisit(book, { userId, date, batch, teamKey, guest: teamKey !== own.key });
+  return { ok: true, plan: finish(ctx, plan, teams, book.visits, new Set([userId]), new Set()) };
+}

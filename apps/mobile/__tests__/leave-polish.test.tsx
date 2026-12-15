@@ -61,8 +61,39 @@ describe("Leave screen", () => {
     await fireEvent.press(chips[0]!);
     await fireEvent.press(screen.getByTestId("early-send"));
     await wf(() => expect(post).toHaveBeenCalledWith("/clinic/leave/early", expect.objectContaining({ reason: "Doctor visit" })));
-    const sent = (post.mock.calls.find((c) => c[0] === "/clinic/leave/early")?.[1] ?? {}) as { leaveAt?: string };
+    const sent = (post.mock.calls.find((c) => c[0] === "/clinic/leave/early")?.[1] ?? {}) as { leaveAt?: string; clientId?: string };
     expect(sent.leaveAt).toMatch(/^\d{2}:\d{2}$/);
+    // Round 15: one client id per form, so Try again never makes a second request.
+    expect(sent.clientId).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
+  });
+
+  it("Try again after a timeout sends the same client id; the second answer is the stored request (round 15)", async () => {
+    await render(<LeaveScreen />);
+    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("leave-ask"));
+    await wf(() => expect(screen.getByTestId("leave-sheet")).toBeTruthy());
+    await fireEvent.press(screen.queryAllByTestId(/^leave-pick-/)[0]!);
+    await fireEvent.changeText(screen.getByTestId("leave-reason"), "Family function");
+    const real = api.post.bind(api);
+    let first = true;
+    const post = jest.spyOn(api, "post").mockImplementation((async (path: string, body: unknown, ...rest: unknown[]) => {
+      const out = await (real as (...a: unknown[]) => Promise<unknown>)(path, body, ...rest);
+      // The first send reaches the server, but the answer is lost.
+      if (path === "/clinic/leave" && first) {
+        first = false;
+        throw new Error("That took too long. Try again.");
+      }
+      return out;
+    }) as never);
+    await fireEvent.press(screen.getByTestId("leave-send"));
+    await wf(() => expect(screen.getByTestId("leave-error")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("leave-send"));
+    await wf(() => expect(post.mock.calls.filter((c) => c[0] === "/clinic/leave").length).toBe(2));
+    const ids = post.mock.calls.filter((c) => c[0] === "/clinic/leave").map((c) => (c[1] as { clientId?: string }).clientId);
+    expect(ids[0]).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
+    expect(ids[1]).toBe(ids[0]);
+    const mine = (await api.get("/clinic/leave")) as W.ClinicMyLeave;
+    expect(mine.requests.filter((r) => r.reason === "Family function")).toHaveLength(1);
   });
 
   it("leave early: an empty line when there is no session to pick", async () => {

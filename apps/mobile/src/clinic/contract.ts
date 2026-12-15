@@ -58,6 +58,8 @@ export type ClinicSession = {
   batch: Batch | null;
   /** Made by a weekly slot that still repeats (its id), or null for a one day session. */
   slotId?: string | null;
+  /** Round 15: the admin stopped check-in or ended the session; the plain line to show. Absent from older servers. */
+  checkIn?: string | null;
   /** For a student, when it is theirs (a compulsory class or an OPD day they are assigned to): their state. */
   mine: { state: AttendState; inAt: string | null; outAt: string | null; late: boolean; leaveAt: string | null; /** On leave because an assigned OPD day was missed. */ missedOpd?: boolean } | null;
 };

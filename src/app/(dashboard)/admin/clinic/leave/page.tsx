@@ -16,7 +16,7 @@ const VIEWS = [
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
 
-/** Leave requests: approve or reject, with an optional note. Over-the-limit requests are marked. */
+/** Leave requests: approve or reject, with an optional note; a decided one can be changed with a note. Over-the-limit requests are marked. */
 export default async function ClinicLeavePage({ searchParams }: { searchParams: Promise<{ cohort?: string; status?: string }> }) {
   const sp = await searchParams;
   const { canWrite, cohort } = await clinicAdmin(Promise.resolve(sp));
@@ -26,7 +26,7 @@ export default async function ClinicLeavePage({ searchParams }: { searchParams: 
   return (
     <AdminPage title="Leave">
       <ViewTabs label="Requests" current={status} tabs={VIEWS.map((v) => ({ id: v.id, label: v.label, href: href(v.id), count: v.id === "pending" && res.ok ? res.data.requests.length : null }))} />
-      {res.ok ? <LeaveQueue data={res.data} decide={decideLeave} canWrite={canWrite} /> : <ClinicLoadError res={res} what="leave requests" href={href(status)} />}
+      {res.ok ? <LeaveQueue data={res.data} decide={decideLeave} canWrite={canWrite} empty={status === "pending" ? "Nothing waiting." : "No requests here."} /> : <ClinicLoadError res={res} what="leave requests" href={href(status)} />}
     </AdminPage>
   );
 }

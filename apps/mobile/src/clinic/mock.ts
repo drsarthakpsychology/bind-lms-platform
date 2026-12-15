@@ -214,6 +214,8 @@ function expected(s: State, x: Sess): Student[] {
   return s.students.filter((p) => x.compulsory && x.cohortIds.includes(p.cohortId));
 }
 
+/** Leave asked with a client id (round 15): "user|client id|sessions" to the stored request id. */
+const leaveByClient = new Map<string, string>();
 const approvedLeave = (s: State, sessionId: string, userId: string, kind: Leave["kind"] = "leave") => s.leaves.find((l) => l.userId === userId && l.kind === kind && l.status === "approved" && l.sessions.some((x) => x.id === sessionId));
 const isOpen = (x: Sess) => !x.cancelled && x.date === todayIST(now());
 
@@ -1058,9 +1060,14 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
     if (reason.length < 3) return fail(400, "bad_request", "Write a short reason.");
     const picked = s.sessions.filter((x) => ids.includes(x.id) && x.date >= today && !x.cancelled && expected(s, x).some((p) => p.id === id));
     if (picked.length !== ids.length) return fail(400, "bad_request", "One of those sessions is not yours or is over.");
+    // Round 15: the same client id (Try again) answers the request already stored.
+    const ck = typeof body.clientId === "string" ? `${id}|${body.clientId}|${[...ids].sort().join(",")}` : null;
+    const stored = ck ? s.leaves.find((x) => x.id === leaveByClient.get(ck) && x.status !== "cancelled") : undefined;
+    if (stored) return ok(stored);
     const bal = balance(s, id);
     const l: Leave = { id: `lv${100 + s.seq++}`, userId: id, cohortId: me.cohortId, kind: "leave", sessions: picked.map((x) => ({ id: x.id, date: x.date, start: x.start, title: x.title || "Session" })), leaveAt: null, reason, status: "pending", overLimit: bal.left < picked.length, cost: picked.length, decidedAt: null, decisionNote: null, createdAt: nowIso() };
     s.leaves.push(l);
+    if (ck) leaveByClient.set(ck, l.id);
     return ok(l);
   }
   if (is("POST", "/clinic/leave/early")) {
@@ -1070,8 +1077,12 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
     if (!x || x.date < today || !expected(s, x).some((p) => p.id === id)) return fail(400, "bad_request", "Pick one of your sessions from today on.");
     if (!/^\d{2}:\d{2}$/.test(at) || minutesOf(at) <= minutesOf(x.start) || minutesOf(at) >= minutesOf(x.end)) return fail(400, "bad_request", "Pick a time between the start and the end.");
     if (reason.length < 3) return fail(400, "bad_request", "Write a short reason.");
+    const ek = typeof body.clientId === "string" ? `${id}|early|${body.clientId}|${x.id}|${at}` : null;
+    const was = ek ? s.leaves.find((y) => y.id === leaveByClient.get(ek) && y.status !== "cancelled") : undefined;
+    if (was) return ok(was);
     const l: Leave = { id: `lv${100 + s.seq++}`, userId: id, cohortId: me.cohortId, kind: "early", sessions: [{ id: x.id, date: x.date, start: x.start, title: x.title || "Session" }], leaveAt: at, reason, status: "pending", overLimit: false, cost: 0, decidedAt: null, decisionNote: null, createdAt: nowIso() };
     s.leaves.push(l);
+    if (ek) leaveByClient.set(ek, l.id);
     return ok(l);
   }
   if ((m = is("DELETE", "/clinic/leave/:id"))) {

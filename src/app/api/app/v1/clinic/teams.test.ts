@@ -222,6 +222,16 @@ describe("OPD teams: making teams", () => {
     G.db.tables.clinic_team_members!.push({ cohort_id: COHORT, user_id: "77777777-7777-4777-8777-777777777777", team_id: b!.id, added_by: ADMIN_ID, added_at: "2026-12-01T00:00:00Z" });
     await expect(deleteEmptyTeam(clinicDb(), COHORT, b!.id)).rejects.toMatchObject({ code: "conflict", message: "Only an empty team can be deleted. Move or take out its students first." });
     expect((G.db.tables.clinic_teams as { id: string }[]).some((t) => t.id === b!.id)).toBe(true);
+    // With the database function pasted: it answers in one step; refused when not empty.
+    const calls: unknown[] = [];
+    const withFn = (answer: { data: unknown; error: unknown }) => Object.assign(clinicDb(), { rpc: async (fn: string, args: unknown) => (calls.push([fn, args]), answer) });
+    await expect(deleteEmptyTeam(withFn({ data: "not_empty", error: null }), COHORT, b!.id)).rejects.toMatchObject({ code: "conflict" });
+    expect(calls[0]).toEqual(["clinic_delete_empty_team", { p_cohort: COHORT, p_team: b!.id }]);
+    await expect(deleteEmptyTeam(withFn({ data: "deleted", error: null }), COHORT, b!.id)).resolves.toBeUndefined();
+    // The function said deleted, so the old path did not run (the fake table still has the team).
+    expect((G.db.tables.clinic_teams as { id: string }[]).some((t) => t.id === b!.id)).toBe(true);
+    // Function not pasted yet: the old path runs and still refuses a team with a student.
+    await expect(deleteEmptyTeam(withFn({ data: null, error: { code: "PGRST202", message: "Could not find the function" } }), COHORT, b!.id)).rejects.toMatchObject({ code: "conflict" });
     G.db.tables.clinic_team_members = (G.db.tables.clinic_team_members as { user_id: string }[]).filter((m) => m.user_id !== "77777777-7777-4777-8777-777777777777") as never;
     const del = await patch({ action: "delete", teamId: b!.id });
     expect(del.status).toBe(200);

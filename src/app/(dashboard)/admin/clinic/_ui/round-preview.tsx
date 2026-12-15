@@ -19,7 +19,7 @@ import type {
 import { cn } from "@/lib/utils";
 import { Block, Empty, Notice, Rows, RowItem, Tag, btn, control, table } from "../../_v2/kit";
 import { Confirm, Msg, useAct } from "./round";
-import { REASON_WORD, fairnessLines, publishAsk, publishedLine, shuffleAsk } from "./round-logic";
+import { REASON_WORD, fairnessLines, publishAsk, publishedLine, shuffleAsk, swapLine } from "./round-logic";
 
 /**
  * OPD schedule, steps 4 and 5 (admin): the preview with its fairness numbers,
@@ -215,6 +215,9 @@ function TeamBlock({ team, preview, actions, canWrite, live }: { team: Team; pre
   const [link, setLink] = React.useState(false);
   const { pending, msg, act } = useAct();
   const others = preview.teams.filter((t) => t.key !== team.key);
+  // Published (round 15): only teams saved with a lead each can swap.
+  const swappable = live ? (team.teamId && team.leadId ? others.filter((t) => t.teamId && t.leadId) : []) : others;
+  const swapTo = live ? swappable.find((t) => t.key === swap) : undefined;
   return (
     <RowItem>
       <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -232,22 +235,36 @@ function TeamBlock({ team, preview, actions, canWrite, live }: { team: Team; pre
           <MemberRow key={m.userId} m={m} team={team} preview={preview} actions={actions} canWrite={canWrite} live={live} />
         ))}
       </ul>
-      {canWrite && !live && others.length ? (
+      {canWrite && swappable.length ? (
         <span className="flex flex-wrap items-center gap-2">
           <select aria-label={`Swap the lead of ${teamWord(team.name)} with`} value={swap} disabled={pending !== null} onChange={(e) => setSwap(e.target.value)} className={cn(control, "w-56")}>
             <option value="">Swap lead with</option>
-            {others.map((t) => (
+            {swappable.map((t) => (
               <option key={t.key} value={t.key}>
                 {teamWord(t.name)} ({t.batch})
               </option>
             ))}
           </select>
-          {swap ? (
+          {swap && !live ? (
             <button type="button" disabled={pending !== null} className={btn.ink} onClick={() => void act("swap", () => actions.edit(preview.roundId, { action: "swapLead", a: team.key, b: swap }), () => "Leads swapped.").then((ok) => ok && setSwap(""))}>
               {pending === "swap" ? "Swapping" : "Swap lead"}
             </button>
           ) : null}
         </span>
+      ) : null}
+      {live && swapTo && team.teamId && swapTo.teamId ? (
+        <Confirm
+          title={`Swap the leads of ${teamWord(team.name)} and ${teamWord(swapTo.name)}?`}
+          body={swapLine(team, swapTo)}
+          yes="Swap lead"
+          pending={pending !== null}
+          onBack={() => setSwap("")}
+          onYes={() => {
+            const a = team.teamId!;
+            const b = swapTo.teamId!;
+            void act("swap", () => actions.live(preview.roundId, { action: "swapLead", a, b }), () => "Leads swapped. Both teams are told.").then((ok) => ok && setSwap(""));
+          }}
+        />
       ) : null}
       {canWrite && live && team.teamId ? (
         link ? (

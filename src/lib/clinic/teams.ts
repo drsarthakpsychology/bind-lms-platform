@@ -329,15 +329,31 @@ export async function buildTeamsFor(db: Db, body: ClinicBuildTeamsBody, actor: s
   return { view: await teamsView(db, cohortId, now), sync };
 }
 
+/** The database function is not there yet (pending SQL not pasted). */
+function fnMissing(e: { code?: string; message?: string }): boolean {
+  return e.code === "PGRST202" || e.code === "42883" || /clinic_delete_empty_team/.test(e.message ?? "");
+}
+
 const NOT_EMPTY = "Only an empty team can be deleted. Move or take out its students first.";
 
 /**
  * Delete a team only while nobody is in it. The members are read again right
  * before the delete (a move a moment ago counts), and a move that lands during
  * the delete itself finds the team gone and says so (see the move in editTeam).
- * Fully atomic would need a database function; this keeps the window to one call.
+ * First choice: the database function clinic_delete_empty_team (pending SQL
+ * 2026_12_15_clinic_delete_team.sql), which checks and deletes in one locked step.
+ * Until that file runs (or if the call fails) the old two-call path below is used.
  */
 export async function deleteEmptyTeam(db: Db, cohortId: string, teamId: string): Promise<void> {
+  if (typeof db.rpc === "function") {
+    const r = (await db.rpc("clinic_delete_empty_team", { p_cohort: cohortId, p_team: teamId })) as { data: unknown; error: { code?: string; message?: string } | null };
+    if (!r.error) {
+      if (r.data === "not_empty") throw new ApiFail("conflict", NOT_EMPTY);
+      if (r.data === "deleted" || r.data === "gone") return;
+    } else if (!fnMissing(r.error)) {
+      console.error("clinic delete team:", r.error.code, r.error.message);
+    }
+  }
   const now = must(await db.from("clinic_team_members").select("user_id").eq("cohort_id", cohortId).eq("team_id", teamId), [] as { user_id: string }[]);
   if (now.length) throw new ApiFail("conflict", NOT_EMPTY);
   must(await db.from("clinic_teams").delete().eq("id", teamId).eq("cohort_id", cohortId), null);

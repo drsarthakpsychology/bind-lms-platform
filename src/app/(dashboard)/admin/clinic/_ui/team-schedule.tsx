@@ -56,6 +56,14 @@ export function DayRequestQueue({
   );
 }
 
+/** What changing a decided request does, said before it is sent. */
+export function changeLine(r: Pick<Req, "kind" | "status" | "fromDate" | "toBatch">, name: string): string {
+  const to = r.status === "approved" ? "not approved" : "approved";
+  if (r.kind === "date") return r.status === "approved" ? `${name} gets ${r.fromDate ? dayShort(r.fromDate) : "that date"} back and loses the date given instead, if it has not passed. ${name} is told.` : `${name} loses ${r.fromDate ? dayShort(r.fromDate) : "that date"} now. ${name} is told.`;
+  if (r.kind === "batch") return r.status === "approved" ? `${name} moves back to the team they came from, from tomorrow. Days already gone or with cases logged stay. ${name} is told.` : `${name} moves to the ${r.toBatch ?? "other time of day"} from tomorrow. ${name} is told.`;
+  return `It changes to ${to}. ${name} gets a notice with your note.`;
+}
+
 function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; canWrite: boolean; teams: readonly QueueTeam[] }) {
   const router = useRouter();
   const busy = React.useRef(false);
@@ -68,19 +76,27 @@ function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; ca
   const [toTeam, setToTeam] = React.useState<string>(toTeams[0]?.id ?? "");
   const [err, setErr] = React.useState<string | null>(null);
   const [asking, setAsking] = React.useState(false);
+  // A decided request can be turned the other way (a note is needed; the student is told).
+  const decided = r.status === "approved" || r.status === "rejected";
+  const [changing, setChanging] = React.useState(false);
+  const flip: "approve" | "reject" = r.status === "approved" ? "reject" : "approve";
+  const picking = canWrite && (r.status === "pending" || (changing && flip === "approve"));
   const name = r.name ?? "Student";
-  async function go(decision: "approve" | "reject") {
+  async function go(decision: "approve" | "reject", asChange = false) {
     if (busy.current) return;
+    if (asChange && !note.trim()) return setErr("Write a short note for the student: why it changed.");
     busy.current = true;
     setPending(decision);
     setErr(null);
     const apply = decision === "approve" && r.kind === "date" ? { toDate: toDate || null } : decision === "approve" && r.kind === "batch" && toTeam ? { toTeamId: toTeam } : undefined;
-    const x = await decide(r.id, { decision, note: note.trim() || undefined, ...(apply ? { apply } : {}) }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
+    const x = await decide(r.id, { decision, note: note.trim() || undefined, ...(asChange ? { change: true } : {}), ...(apply ? { apply } : {}) }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
     busy.current = false;
     setPending(null);
     if (!x.ok) setErr(x.error);
     else {
       setAsking(false);
+      setChanging(false);
+      setNote("");
       router.refresh();
     }
   }
@@ -103,7 +119,8 @@ function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; ca
       {r.reason ? <p className="max-w-[65ch] type-small [overflow-wrap:anywhere]">{r.reason}</p> : null}
       {r.warning ? <Tag tone="warn" className="self-start">{r.warning}</Tag> : null}
       {r.decisionNote ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">Note: {r.decisionNote}</p> : null}
-      {canWrite && r.status === "pending" && r.kind === "date" ? (
+      {changing ? <p className="max-w-[65ch] type-small">{change ? changeLine(r, name) : `It changes to ${flip === "approve" ? "approved" : "not approved"}. ${name} is told and the schedule updates.`}</p> : null}
+      {picking && r.kind === "date" ? (
         <fieldset className="flex min-w-0 flex-col gap-1">
           <legend className="type-small font-semibold">Give them instead</legend>
           {options.map((o) => (
@@ -125,7 +142,7 @@ function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; ca
           </label>
         </fieldset>
       ) : null}
-      {canWrite && r.status === "pending" && r.kind === "batch" ? (
+      {picking && r.kind === "batch" ? (
         toTeams.length ? (
           <label className="flex min-w-0 flex-col gap-1">
             <span className="type-small font-semibold">Move them to</span>
@@ -150,6 +167,26 @@ function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; ca
             </button>
             <button type="button" disabled={pending !== null} onClick={() => go("reject")} className={btn.danger}>
               {pending === "reject" ? "Saving" : change ? "Not approve" : "Reject"}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {canWrite && decided && !changing ? (
+        <div>
+          <button type="button" onClick={() => setChanging(true)} className={btn.quiet}>
+            Change to {flip === "approve" ? "approved" : "not approved"}
+          </button>
+        </div>
+      ) : null}
+      {canWrite && decided && changing ? (
+        <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center">
+          <input aria-label={`Note for ${r.name ?? "this student"}: why it changed`} placeholder="Note to the student" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} className={cn(control, "md:w-72")} />
+          <div className="flex gap-2">
+            <button type="button" disabled={pending !== null} onClick={() => void go(flip, true)} className={flip === "approve" ? btn.ink : btn.danger}>
+              {pending ? "Saving" : "Change it"}
+            </button>
+            <button type="button" disabled={pending !== null} onClick={() => { setChanging(false); setErr(null); }} className={btn.quiet}>
+              Keep it
             </button>
           </div>
         </div>

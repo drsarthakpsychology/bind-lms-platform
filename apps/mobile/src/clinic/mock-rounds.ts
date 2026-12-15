@@ -241,7 +241,7 @@ function admin(st: S, c: TeamsCtx, extra: Partial<W.ClinicRoundAdmin> = {}): W.C
     defaults: { startDate: r?.startDate ?? null, endDate: r?.endDate ?? null, weekdays: st.weekdays, seatsPerSession: st.seats, caseTarget: st.caseTarget, casesPerVisit: st.casesPerVisit },
     liveTeams: pub?.teams?.length ?? 0,
     history: st.rounds.filter((x) => x.status === "published").map((x) => ({ id: x.id, startDate: x.startDate, endDate: x.endDate, publishedAt: x.publishedAt })),
-    ...(inviteOn() && st.ready ? { invite: { on: r?.mode === "list", count: r?.mode === "list" ? r.invites.length : 0, mode: r?.mode ?? "everyone" } } : {}),
+    ...(inviteOn() && st.ready ? { invite: { on: r?.mode === "list", count: r?.mode === "list" ? r.invites.length : 0, mode: r?.mode ?? "everyone", ...(r?.mode === "everyone" && r.invites.length ? { kept: r.invites.length } : {}) } } : {}),
     ...extra,
   };
 }
@@ -409,7 +409,11 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
     }
     const x = route.length === 2 ? st.changes.find((y) => y.id === route[1]) : null;
     if (method === "POST" && x) {
-      if (x.status !== "pending") return fail(409, "conflict", "Already decided. Reload to see it.");
+      // Round 15: a decided request can be turned the other way with `change` and a note.
+      const changing = x.status !== "pending" && b.change === true && (x.status === "approved" || x.status === "rejected");
+      if (x.status !== "pending" && !changing) return fail(409, "conflict", "Already decided. Reload to see it.");
+      if (changing && (x.status === "approved") === (b.decision === "approve")) return fail(409, "conflict", "This request is already decided that way.");
+      if (changing && !(typeof b.note === "string" && b.note.trim())) return bad("Write a short note for the student: why it changed.");
       x.status = b.decision === "approve" ? "approved" : "rejected";
       x.decisionNote = typeof b.note === "string" && b.note ? b.note : null;
       x.decidedAt = nowIso();
@@ -479,10 +483,8 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
         // Their answer is kept, but they leave the draft schedule.
         for (const t of r.teams ?? []) t.members = t.members.filter((id) => !ids.includes(id));
       } else if (a === "clearInvites") r.invites = [];
-      else if (a === "inviteAll") {
-        r.mode = "everyone";
-        r.invites = [];
-      }
+      // Like the server: the list rows stay ("kept"); adding students later switches back to invite only with them.
+      else if (a === "inviteAll") r.mode = "everyone";
       else {
         const uid = String(b.userId ?? "");
         if (!r.prefs[uid]) return fail(409, "conflict", "This student has not saved a preference yet.");
@@ -565,6 +567,17 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
       const t = r.teams.find((x) => x.teamId === b.teamId);
       if (!t?.members.includes(uid)) return bad("The lead must be in the team.");
       t.leadId = uid;
+    } else if (a === "swapLead") {
+      // Round 15: the two leads trade teams (team ids here, not keys).
+      const x = r.teams.find((t) => t.teamId === b.a);
+      const y = r.teams.find((t) => t.teamId === b.b);
+      if (!x || !y) return fail(404, "not_found", "That team was not found.");
+      if (!x.leadId || !y.leadId) return fail(409, "conflict", "Both teams need a lead to swap. Pick a lead first.");
+      const [lx, ly] = [x.leadId, y.leadId];
+      x.members = [...x.members.filter((id) => id !== lx), ly];
+      y.members = [...y.members.filter((id) => id !== ly), lx];
+      x.leadId = ly;
+      y.leadId = lx;
     } else if (a === "remove") {
       const t = teamOf(r, uid);
       if (t) t.members = t.members.filter((id) => id !== uid);

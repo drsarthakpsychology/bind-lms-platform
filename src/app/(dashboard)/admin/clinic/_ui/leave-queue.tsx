@@ -15,8 +15,8 @@ type Req = ClinicLeaveQueue["requests"][number];
 const TONE = { pending: "warn", approved: "ok", rejected: "alert", cancelled: "quiet" } as const;
 
 
-export function LeaveQueue({ data, decide, canWrite }: { data: ClinicLeaveQueue; decide: (id: string, body: ClinicLeaveDecisionBody) => Promise<Res<unknown>>; canWrite: boolean }) {
-  if (!data.requests.length) return <Empty>Nothing waiting.</Empty>;
+export function LeaveQueue({ data, decide, canWrite, empty = "Nothing waiting." }: { data: ClinicLeaveQueue; decide: (id: string, body: ClinicLeaveDecisionBody) => Promise<Res<unknown>>; canWrite: boolean; empty?: string }) {
+  if (!data.requests.length) return <Empty>{empty}</Empty>;
   return (
     <Rows label="Leave requests">
       {data.requests.map((r) => (
@@ -40,18 +40,30 @@ function RequestItem({ r, decide, canWrite }: { r: Req; decide: (id: string, bod
     setSaved(r.status);
   }
   const [status, show] = React.useOptimistic<Req["status"], Req["status"]>(saved, (_s, next) => next);
+  // A decided leave can be turned the other way: a note is needed and the student gets a notice.
+  const [changing, setChanging] = React.useState(false);
+  const [noteError, setNoteError] = React.useState<string | null>(null);
   function go(decision: ClinicLeaveDecisionBody["decision"]) {
-    if (status !== "pending") return;
+    const change = status !== "pending";
+    if (change && !changing) return;
+    if (change && !note.trim()) return setNoteError("Write a short note for the student: why it changed.");
+    setNoteError(null);
+    const was = status;
     const next = decision === "approve" ? "approved" : "rejected";
+    if (change && next === was) return;
     startTransition(async () => {
       show(next);
-      const ok = await save.run(() => decide(r.id, { decision, note: note.trim() || undefined }));
+      const ok = await save.run(() => decide(r.id, { decision, note: note.trim() || undefined, ...(change ? { change: true } : {}) }));
       if (ok) {
         startTransition(() => setSaved(next));
+        setChanging(false);
+        setNote("");
         router.refresh();
       }
     });
   }
+  const flip: ClinicLeaveDecisionBody["decision"] = status === "approved" ? "reject" : "approve";
+  const flipWord = flip === "approve" ? "approved" : "not approved";
   const over = r.kind !== "early" && (r.overLimit || r.overLimitNow);
   return (
     <RowItem>
@@ -93,6 +105,33 @@ function RequestItem({ r, decide, canWrite }: { r: Req; decide: (id: string, bod
               Reject
             </button>
           </div>
+        </div>
+      ) : null}
+      {canWrite && (status === "approved" || status === "rejected") && !changing ? (
+        <div>
+          <button type="button" onClick={() => setChanging(true)} className={cn(btn.quiet, "ds-press")}>
+            Change to {flipWord}
+          </button>
+        </div>
+      ) : null}
+      {canWrite && changing && (status === "approved" || status === "rejected") ? (
+        <div className="flex min-w-0 flex-col gap-2">
+          <p className="type-small">
+            This leave is {status === "approved" ? "approved" : "not approved"} now. It changes to {flipWord}
+            {r.kind !== "early" ? (flip === "approve" ? " and uses a leave again" : " and gives the leave back") : ""}. The student gets a notice with your note.
+          </p>
+          <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center">
+            <input aria-label={`Note for ${r.name ?? "this student"}: why it changed`} placeholder="Note to the student" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} className={cn(control, "md:w-72")} />
+            <div className="flex gap-2">
+              <button type="button" onClick={() => go(flip)} className={cn(flip === "approve" ? btn.ink : btn.danger, "ds-press")}>
+                Change it
+              </button>
+              <button type="button" onClick={() => { setChanging(false); setNoteError(null); }} className={cn(btn.quiet, "ds-press")}>
+                Keep it
+              </button>
+            </div>
+          </div>
+          <SaveError message={noteError} />
         </div>
       ) : null}
       {save.status === "saved" ? <SavedMark /> : null}

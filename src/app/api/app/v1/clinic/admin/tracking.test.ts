@@ -686,3 +686,30 @@ describe("End session", () => {
     expect((await track("reopen")).status).toBe(409);
   });
 });
+
+describe("students are told when check-in stops or the session ends (round 15)", () => {
+  const mine = async (t: string) => (await get(todayRoute, "/clinic/today", t)).data.sessions.find((x: { id: string }) => x.id === CLASS) as { checkIn?: { state: string; line: string } };
+  it("stopped: a line for who is in and who is not; resumed: nothing; ended: the end time; same on the attendance answer", async () => {
+    const s = G.db.tables.clinic_sessions!.find((x) => x.id === CLASS)!;
+    Object.assign(s, { tracking_ended_at: null, tracking_ended_by: null });
+    at(ist("08:30"));
+    await track("start");
+    expect((await mine(T.student)).checkIn).toBeUndefined();
+    at(ist("08:35"));
+    await scanIn(T.student);
+    at(ist("09:00"));
+    await track("stop");
+    expect((await mine(T.peer)).checkIn).toMatchObject({ state: "stopped", line: "Check-in closed at 9:00 am. If you are here, tell the admin." });
+    expect((await mine(T.student)).checkIn!.line).toBe("Check-in closed at 9:00 am. You can still scan OUT.");
+    const att = await get(myAttendance, "/clinic/attendance", T.peer);
+    expect(JSON.stringify(att.data)).toContain("Check-in closed at 9:00 am.");
+    await track("resume");
+    expect((await mine(T.peer)).checkIn).toBeUndefined();
+    at(ist("09:20"));
+    expect((await track("end")).status).toBe(200);
+    expect((await mine(T.peer)).checkIn).toMatchObject({ state: "ended", line: "The admin ended this session at 9:20 am." });
+    for (const t of [T.peer, T.student]) expect((await mine(t)).checkIn!.line).not.toMatch(/[–—]/);
+    // A session before the database step never has it.
+    expect(((await get(todayRoute, "/clinic/today", T.peer)).data.sessions.find((x: { id: string }) => x.id === OLD) as { checkIn?: unknown }).checkIn).toBeUndefined();
+  });
+});
