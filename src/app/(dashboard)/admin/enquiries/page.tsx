@@ -68,7 +68,7 @@ export default async function AdminEnquiriesPage({ searchParams }: { searchParam
 
   const rows = (data ?? []) as unknown as EnquiryRow[];
   // "Today" is the India day, for both sides of the comparison.
-  const today = localDate(Date.now());
+  const today = localDate(new Date());
   const todayCount = rows.filter((r) => r.created_at && localDate(new Date(r.created_at)) === today).length;
 
   const { data: students } = await admin.from("profiles").select("email").eq("role", "student").in("email", rows.map((r) => r.email.toLowerCase()).slice(0, 500));
