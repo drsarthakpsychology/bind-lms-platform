@@ -1016,6 +1016,47 @@ describe("OPD change requests: changing a decision (round 15)", () => {
     expect(reqRow(id).status).toBe("approved");
   });
 
+  it("not approved to approved is refused while another request is waiting or approved (no double move)", async () => {
+    await published();
+    const { id } = await askDate();
+    expect((await dec(id, { decision: "reject" })).status).toBe(200);
+    // A newer request, approved: the old one cannot be turned to approved now.
+    const later = await send(askChange, "/clinic/opd/change-request", T.student, { kind: "batch", reason: "Job in the mornings" });
+    expect(later.status).toBe(200);
+    const n = days(STUDENT_ID);
+    const res = await dec(id, { decision: "approve", note: "After all", change: true, apply: { toDate: null } });
+    expect(res.status).toBe(409);
+    expect(res.error!.message).toBe("This student has a newer request. Decide that one instead.");
+    expect(reqRow(id).status).toBe("rejected");
+    expect(days(STUDENT_ID)).toEqual(n);
+  });
+
+  it("a date with no visit now, or a time of day they are already in: refused, nothing stored as applied", async () => {
+    await published();
+    const { from, id } = await askDate();
+    expect((await dec(id, { decision: "reject" })).status).toBe(200);
+    // The admin took that day off by hand since.
+    const plan = tables().clinic_opd_rounds![0]!.plan as { visits: { userId: string; date: string }[] };
+    plan.visits = plan.visits.filter((v) => !(v.userId === STUDENT_ID && v.date === from));
+    tables().clinic_opd_assignments = tables().clinic_opd_assignments!.filter((a) => !(a.user_id === STUDENT_ID && a.date === from));
+    const gone = await dec(id, { decision: "approve", note: "Fine", change: true, apply: { toDate: null } });
+    expect(gone.status).toBe(409);
+    expect(gone.error!.message).toContain("nothing to change");
+    expect(reqRow(id).status).toBe("rejected");
+    expect(reqRow(id).applied ?? null).toBeNull();
+    // Time of day: moved by hand into the evening already, then the old request is turned to approved.
+    const asked = await send(askChange, "/clinic/opd/change-request", T.other, { kind: "batch", reason: "Job in the mornings" });
+    const bid = asked.data.change.id as string;
+    expect((await dec(bid, { decision: "reject" })).status).toBe(200);
+    const evening = tables().clinic_teams!.find((t) => t.batch === "evening")!.id as string;
+    const r2 = roundId();
+    expect((await send(live, `/clinic/admin/opd/round/${r2}/live`, T.admin, { action: "move", userId: sid(1), toTeamId: evening }, "PATCH", { id: r2 })).status).toBe(200);
+    const twice = await dec(bid, { decision: "approve", note: "Fine", change: true });
+    expect(twice.status).toBe(409);
+    expect(twice.error!.message).toBe("The student is already in the evening, so there is nothing to change.");
+    expect(reqRow(bid).status).toBe("rejected");
+  });
+
   it("a time of day move, then not approved: back to the team they came from, from tomorrow on", async () => {
     await published();
     const was = tables().clinic_team_members!.find((m) => m.user_id === sid(1))!.team_id;

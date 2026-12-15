@@ -105,6 +105,8 @@ async function applyChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBo
     } else {
       const ctx = await internals.ctxFor(db, cur, now);
       const a = must(await db.from("clinic_opd_assignments").select("id").eq("cohort_id", row.cohort_id).eq("user_id", row.user_id).eq("state", "published").eq("date", from), [] as { id: string }[]);
+      // Nothing to take off (moved by hand, or a newer request already did it): refused, never stored as applied.
+      if (!a.length && !cur.plan.visits.some((v) => v.userId === row.user_id && v.date === from)) throw new ApiFail("conflict", `The student has no visit on ${fmtDay(from)} now, so there is nothing to change.`);
       if (a.some((x) => ctx.logged.has(x.id))) throw new ApiFail("conflict", "Cases are already logged for that day, so it stays.");
       const next = dropVisit(cur.plan, row.user_id, from);
       const rowByKey = new Map(next.teams.filter((t) => t.teamId).map((t) => [t.key, t.teamId!]));
@@ -116,6 +118,9 @@ async function applyChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBo
   }
   const want = row.to_batch!;
   const loaded = (await loadTeams(db, row.cohort_id)) ?? { teams: [], members: [] };
+  // Already there (a hand move or a newer request): moving again would move them twice.
+  const nowIn = loaded.members.find((m) => m.user_id === row.user_id)?.team_id;
+  if (nowIn && loaded.teams.some((t) => t.id === nowIn && t.batch === want)) throw new ApiFail("conflict", `The student is already in the ${want}, so there is nothing to change.`);
   let teamId = body.apply?.toTeamId ?? null;
   if (teamId) {
     if (!loaded.teams.some((t) => t.id === teamId && t.batch === want)) throw new ApiFail("bad_request", `Pick a ${want} team.`, { fields: ["apply.toTeamId"] });
@@ -247,6 +252,11 @@ async function changeDecided(db: Db, current: DayRequestRow, body: ClinicDayDeci
   const note = body.note?.trim() || null;
   if (!note) throw new ApiFail("bad_request", "Write a short note for the student: why it changed.", { fields: ["note"] });
   const schedule = row.kind === "date" || row.kind === "batch";
+  if (approve) {
+    // Any other request still open or approved would be applied twice over: decide that one instead.
+    const other = soft(await db.from("clinic_day_requests").select("id").eq("cohort_id", row.cohort_id).eq("user_id", row.user_id).in("status", ["pending", "approved"]).neq("id", row.id), [] as { id: string }[]);
+    if (other?.length) throw new ApiFail("conflict", "This student has a newer request. Decide that one instead.");
+  }
   if (approve && schedule) {
     const rounds = await loadRounds(db, row.cohort_id);
     const cur = rounds ? publishedRound(rounds) : null;
