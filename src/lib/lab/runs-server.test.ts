@@ -25,7 +25,7 @@ describe("lab runs: what the server accepts", () => {
   });
 
   it("refuses a run that is not a practical, has a bad id, a bad mode or no trials", () => {
-    expect(cleanRun({ ...run, exp: "digit-span" })).toBeNull();
+    expect(cleanRun({ ...run, exp: "schedules" })).toBeNull();
     expect(cleanRun({ ...run, id: "1" })).toBeNull();
     expect(cleanRun({ ...run, mode: "fast" })).toBeNull();
     expect(cleanRun({ ...run, trials: [] })).toBeNull();

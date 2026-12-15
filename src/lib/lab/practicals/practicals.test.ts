@@ -24,8 +24,8 @@ const sample = (p: Practical, seed = 7): RunSummary => p.summarise(p.sampleRows(
 const DASH = /[–—]/;
 
 describe("practicals: the catalogue", () => {
-  it("five practicals, each tied to a Lab experiment, in six stages", () => {
-    expect(PRACTICALS.map((p) => p.id)).toEqual(["stroop", "reaction-time", "signal-detection", "serial-position", "muller-lyer"]);
+  it("seven practicals, each tied to a Lab experiment, in six stages", () => {
+    expect(PRACTICALS.map((p) => p.id)).toEqual(["stroop", "reaction-time", "signal-detection", "serial-position", "muller-lyer", "digit-span", "change-detection"]);
     for (const p of PRACTICALS) expect(webExperimentById(p.id), p.id).toBeDefined();
     expect(STAGES.map((s) => s.id)).toEqual(["participant", "design", "data", "class", "stats", "report"]);
   });
@@ -69,7 +69,10 @@ describe("practicals: the catalogue", () => {
       expect(practicalById(id)).toBeUndefined();
     }
     expect(labKind("stroop")).toBe("practical");
-    expect(labKind("digit-span")).toBe("experiment");
+    expect(labKind("digit-span")).toBe("practical");
+    expect(labKind("change-detection")).toBe("practical");
+    expect(labKind("schedules")).toBe("experiment");
+    expect(labKind("pavlov")).toBe("experiment");
   });
 });
 

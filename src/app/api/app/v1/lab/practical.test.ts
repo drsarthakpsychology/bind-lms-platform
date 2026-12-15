@@ -79,6 +79,22 @@ describe("GET /lab", () => {
     expect(rt.review).toEqual([]);
     expect(rt.refs).toEqual([]);
   });
+
+  it("digit span and change detection are listed as practicals only for builds that run every task kind", async () => {
+    const one = await read(await home(appReq("/lab?practicals=1"), noParams));
+    expect(one.data.practicals).toEqual(["stroop", "reaction-time", "signal-detection", "serial-position", "muller-lyer"]);
+    const two = await read(await home(appReq("/lab?practicals=2"), noParams));
+    expect(two.data.practicals).toEqual(["stroop", "reaction-time", "signal-detection", "serial-position", "muller-lyer", "digit-span", "change-detection"]);
+    expect(two.data.experiments.some((e: { id: string }) => e.id === "reaction-time")).toBe(true);
+  });
+
+  it("an older build can still save digit span and change detection through the older route", async () => {
+    const w = await read(await classicRun(appReq("/lab/digit-span/run", { body: { numbers: { forward: 6, backward: 4 } } }), params({ id: "digit-span" })));
+    expect(w.ok).toBe(true);
+    expect(w.data.record.result).toEqual({ forward: 6, backward: 4 });
+    const c = await read(await classicRun(appReq("/lab/change-detection/run", { body: { numbers: { k: 3.1, k2: 2, k4: 3.1 } } }), params({ id: "change-detection" })));
+    expect(c.ok).toBe(true);
+  });
 });
 
 describe("Lab practical", () => {
@@ -94,7 +110,13 @@ describe("Lab practical", () => {
     expect(r.data.spec.plans.colour.plan.length).toBeGreaterThan(40);
     expect(r.data.spec.plans.shape.plan[0].stim.t).toBe("shape");
     expect(r.data.spec.classSpec.sample).toBeUndefined();
-    expect((await read(await spec(appReq("/lab/digit-span/practical"), params({ id: "digit-span" })))).error?.code).toBe("not_found");
+    expect((await read(await spec(appReq("/lab/schedules/practical"), params({ id: "schedules" })))).error?.code).toBe("not_found");
+    const span = await read(await spec(appReq("/lab/digit-span/practical"), params({ id: "digit-span" })));
+    expect(span.data.spec.kind).toBe("span");
+    expect(span.data.spec.plans.default.plan[0].stim.t).toBe("digits");
+    const cd = await read(await spec(appReq("/lab/change-detection/practical"), params({ id: "change-detection" })));
+    expect(cd.data.spec.kind).toBe("change");
+    expect(cd.data.spec.plans.default.plan[0].stim.t).toBe("squares");
   });
 
   it("works the summary out on the server, records the run as the website does, and keeps it in lab_runs", async () => {
