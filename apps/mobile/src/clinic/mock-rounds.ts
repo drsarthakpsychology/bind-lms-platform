@@ -241,7 +241,7 @@ function admin(st: S, c: TeamsCtx, extra: Partial<W.ClinicRoundAdmin> = {}): W.C
     defaults: { startDate: r?.startDate ?? null, endDate: r?.endDate ?? null, weekdays: st.weekdays, seatsPerSession: st.seats, caseTarget: st.caseTarget, casesPerVisit: st.casesPerVisit },
     liveTeams: pub?.teams?.length ?? 0,
     history: st.rounds.filter((x) => x.status === "published").map((x) => ({ id: x.id, startDate: x.startDate, endDate: x.endDate, publishedAt: x.publishedAt })),
-    ...(inviteOn() && st.ready ? { invite: { on: r?.mode === "list", count: r?.mode === "list" ? r.invites.length : 0, mode: r?.mode ?? "everyone" } } : {}),
+    ...(inviteOn() && st.ready ? { invite: { on: r?.mode === "list", count: r?.mode === "list" ? r.invites.length : 0, mode: r?.mode ?? "everyone", ...(r?.mode === "everyone" && r.invites.length ? { kept: r.invites.length } : {}) } } : {}),
     ...extra,
   };
 }
@@ -483,10 +483,8 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
         // Their answer is kept, but they leave the draft schedule.
         for (const t of r.teams ?? []) t.members = t.members.filter((id) => !ids.includes(id));
       } else if (a === "clearInvites") r.invites = [];
-      else if (a === "inviteAll") {
-        r.mode = "everyone";
-        r.invites = [];
-      }
+      // Like the server: the list rows stay ("kept"); adding students later switches back to invite only with them.
+      else if (a === "inviteAll") r.mode = "everyone";
       else {
         const uid = String(b.userId ?? "");
         if (!r.prefs[uid]) return fail(409, "conflict", "This student has not saved a preference yet.");

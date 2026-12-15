@@ -182,7 +182,9 @@ export function readRoundAdmin(v: unknown): W.ClinicRoundAdmin {
 
 function readInvite(x: Raw): NonNullable<W.ClinicRoundAdmin["invite"]> {
   const mode = x.mode === "list" || x.mode === "everyone" ? x.mode : undefined;
-  return { on: bool(x.on), count: Math.max(0, num(x.count)), ...(mode ? { mode } : {}) };
+  // `kept` (round 15 app): everyone mode, invite rows kept from the earlier list.
+  const kept = mode === "everyone" ? Math.max(0, Math.floor(num(x.kept))) : 0;
+  return { on: bool(x.on), count: Math.max(0, num(x.count)), ...(mode ? { mode } : {}), ...(kept ? { kept } : {}) };
 }
 
 /**
@@ -510,6 +512,8 @@ export function fairnessLines(p: Pick<W.ClinicRoundPreview, "stats" | "teams">, 
 
 /** Admin words for the invite list. */
 export const INVITE_WORDS = {
+  /** Everyone mode with a kept list: what adding students does (same words as the website). */
+  kept: (n: number) => `Adding students switches this round back to invite only, together with the ${n} ${n === 1 ? "student" : "students"} on the earlier list.`,
   open: "Invite students by email",
   field: "Emails",
   hint: "One per line, or separated by commas.",

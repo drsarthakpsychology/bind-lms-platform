@@ -300,6 +300,11 @@ function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWr
           <T v="small">{INVITE_WORDS.everyone}</T>
         </Notice>
       ) : null}
+      {v.invite && writable && inviteEveryone(v.invite) && v.invite.kept ? (
+        <T v="small" tone="muted" testID="round-invite-kept">
+          {INVITE_WORDS.kept(v.invite.kept)}
+        </T>
+      ) : null}
       {v.invite && writable ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
           <SmallButton label={INVITE_WORDS.open} onPress={() => setAsk("invite")} testID="round-invite-open" />

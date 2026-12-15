@@ -744,6 +744,22 @@ describe("OPD invite: admin", () => {
     expect(screen.getAllByText(INVITE_WORDS.notInvited).length).toBeGreaterThan(0);
   });
 
+  it("everyone mode with a kept list: the line says adding students goes back to invite only", async () => {
+    setRoundsMock("answered", { invite: "me" });
+    await signIn("admin@example.com");
+    await render(<AdminRoundScreen />);
+    await wf(() => expect(screen.getByTestId("round-invite-all")).toBeTruthy());
+    expect(screen.queryByTestId("round-invite-kept")).toBeNull();
+    await fireEvent.press(screen.getByTestId("round-invite-all"));
+    await wf(() => expect(screen.getByTestId("round-all-go")).toBeTruthy());
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("round-all-go"));
+    });
+    await wf(() => expect(screen.getByTestId("round-invite-kept")).toBeTruthy());
+    expect(screen.getByTestId("round-invite-kept").props.children).toBe("Adding students switches this round back to invite only, together with the 5 students on the earlier list.");
+    expect(readRoundAdmin({ ready: true, invite: { on: true, count: 2, mode: "list", kept: 3 } }).invite?.kept).toBeUndefined();
+  });
+
   it("Remove from list, Let them change it and Clear the list each ask first", async () => {
     setRoundsMock("answered", { invite: "me" });
     await signIn("admin@example.com");
