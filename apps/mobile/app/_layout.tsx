@@ -338,8 +338,10 @@ function Shell() {
     void lastRun.then((p) => setClosedOn(describeCrumb(p)));
   }, []);
   React.useEffect(() => {
-    if (ready && closedOn) toast.show(`The app closed last time on: ${closedOn}`, 8000);
-  }, [ready, closedOn]);
+    // Only admins see where it closed: a student cannot act on it.
+    const admin = me?.role === "admin" || me?.role === "view_admin";
+    if (ready && closedOn && admin) toast.show(`The app closed last time on: ${closedOn}`, 8000);
+  }, [ready, closedOn, me?.role]);
 
   // The server may change the lock time without an app release.
   React.useEffect(() => {

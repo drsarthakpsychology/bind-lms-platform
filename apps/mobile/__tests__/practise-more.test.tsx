@@ -193,10 +193,11 @@ describe("XP shop", () => {
     expect(posted("/play/league/wear").at(-1)!.body).toEqual({ args: ["title", null] });
   });
 
-  it("an item that is not ready cannot be bought", async () => {
+  it("an item that is not ready is not shown (no Coming soon)", async () => {
     await render(<ShopScreen />);
-    await waitFor(() => expect(screen.getByTestId("shop-buy-bonus_case")).toBeTruthy());
-    expect(screen.getByTestId("shop-buy-bonus_case").props.accessibilityState).toMatchObject({ disabled: true });
+    await waitFor(() => expect(screen.getByTestId("shop-buy-hints_3")).toBeTruthy());
+    expect(screen.queryByTestId("shop-item-bonus_case")).toBeNull();
+    expect(screen.queryByText("Coming soon")).toBeNull();
   });
 });
 
