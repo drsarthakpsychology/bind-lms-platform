@@ -267,6 +267,7 @@ function RowActions({ row, status, canWrite, compact = false }: { row: IssuedRow
   const cert = row.type === "certificate";
 
   async function revoke() {
+    if (busy) return;
     setBusy(true);
     const r = await revokeStudioCertificate(row.credentialId, reason).catch(() => ({ error: "Couldn't reach the server." }));
     setBusy(false);
@@ -277,6 +278,7 @@ function RowActions({ row, status, canWrite, compact = false }: { row: IssuedRow
     router.refresh();
   }
   async function resend() {
+    if (busy) return;
     setBusy(true);
     const r = await resendStudioCertificate(row.credentialId, true).catch(() => ({ error: "Couldn't reach the server.", notified: false, delivery: null }));
     setBusy(false);
@@ -286,6 +288,7 @@ function RowActions({ row, status, canWrite, compact = false }: { row: IssuedRow
     router.refresh();
   }
   async function issueDraft() {
+    if (busy) return;
     setBusy(true);
     const r = await issueCertificate(row.credentialId).catch(() => ({ error: "Couldn't reach the server." }));
     setBusy(false);
