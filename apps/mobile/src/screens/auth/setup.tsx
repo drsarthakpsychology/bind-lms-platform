@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { Lock } from "lucide-react-native";
+import { Lock, MessageCircle } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
@@ -9,7 +9,9 @@ import type { SetupCheckResult, SetupCompleteResult } from "@/api/contract";
 import { ApiFailure, messageOf, reasonOf } from "@/api/errors";
 import { api, session } from "@/auth";
 import { Button, QuietEmpty, Screen, Skeleton, T } from "@/ds";
+import { BRAND } from "@/lib/brand";
 import { haptic } from "@/lib/haptics";
+import { openLink } from "@/lib/open";
 import { springs } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { AuthField, SubmitButton } from "@/visitor/form";
@@ -51,10 +53,35 @@ export function SetupScreen({ token }: { token: string }) {
 
   if (!token || check.isError || (check.data && !check.data.valid)) {
     const reason = !token ? "unknown" : (check.data?.reason ?? "unknown");
+    // A failed check is not a bad link: say so, and offer Try again first.
+    const failed = check.isError;
+    const help = (
+      <Button
+        kind={failed ? "quiet" : "primary"}
+        label="Ask us on WhatsApp"
+        icon={<MessageCircle size={20} color={failed ? c.ink : c.onPrimary} strokeWidth={2} />}
+        onPress={() => void openLink(`${BRAND.whatsapp}?text=${encodeURIComponent("Hi, my VIBHA setup link does not work. Please send me a new one.")}`)}
+        testID="setup-whatsapp"
+      />
+    );
     return (
-      <Screen safeTop testID="setup-invalid" title="This link cannot be used" gap={space[4]}>
-        <QuietEmpty testID="setup-invalid-note" title="Ask for a new link" body={check.isError ? `Could not check the link. ${reasonOf(check.error)}` : REASON[reason]} action={{ label: "Go to sign in", onPress: () => router.replace("/sign-in") }} />
-        {check.isError ? <Button kind="text" full label="Try again" onPress={() => void check.refetch()} testID="setup-retry" /> : null}
+      <Screen
+        safeTop
+        testID="setup-invalid"
+        title={failed ? "Could not check your link" : "This link cannot be used"}
+        gap={space[4]}
+        footer={
+          failed ? (
+            <View style={{ gap: space[3] }}>
+              <Button label="Try again" onPress={() => void check.refetch()} testID="setup-retry" />
+              {help}
+            </View>
+          ) : (
+            help
+          )
+        }
+      >
+        <QuietEmpty testID="setup-invalid-note" title={failed ? "Your link is not checked yet" : "Ask for a new link"} body={failed ? reasonOf(check.error) : REASON[reason]} action={{ label: "Go to sign in", onPress: () => router.replace("/sign-in") }} />
       </Screen>
     );
   }
