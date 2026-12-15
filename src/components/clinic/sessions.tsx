@@ -81,7 +81,7 @@ export function SessionRow({ s, showScan = false }: { s: ClinicMySession; showSc
         </span>
         {s.note ? <span className="type-small [overflow-wrap:anywhere]">{s.note}</span> : null}
         {s.checkIn?.line && !off ? (
-          <span role="status" className="type-small font-semibold [overflow-wrap:anywhere]">
+          <span className="type-small font-semibold [overflow-wrap:anywhere]">
             {s.checkIn.line}
           </span>
         ) : null}
