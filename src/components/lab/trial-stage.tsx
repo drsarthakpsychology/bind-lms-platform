@@ -5,6 +5,7 @@ import { Fold, primaryButton, ProgressLine, quietButton, Choices } from "@/compo
 import type { DeviceType, Pad, Planned, Practical, PracticalRun, RunMode, RunSummary, TrialRow } from "@/lib/lab/practical";
 import { capTrials, inputType, RUN_START, runStep, type RunEvent, type RunState } from "@/lib/lab/trials";
 import { cn } from "@/lib/utils";
+import { ChangeTask, SpanTask } from "./practical/memory-tasks";
 import { AdjustTask, RecallTask } from "./practical/tasks";
 import { ShapeMark, StimPanel, stimWords } from "./practical/stimuli";
 
@@ -71,6 +72,10 @@ export function TrialStage({ practical, last, today, onDone }: Props) {
           <RecallTask plan={live.plan} untimed={live.mode === "untimed"} onFinish={done} />
         ) : practical.kind === "adjust" ? (
           <AdjustTask plan={live.plan} onFinish={done} />
+        ) : practical.kind === "span" ? (
+          <SpanTask plan={live.plan} untimed={live.mode === "untimed"} onFinish={done} />
+        ) : practical.kind === "change" ? (
+          <ChangeTask plan={live.plan} untimed={live.mode === "untimed"} onFinish={done} />
         ) : (
           <TimedTrials practical={practical} plan={live.plan} mode={live.mode} onFinish={done} />
         )}

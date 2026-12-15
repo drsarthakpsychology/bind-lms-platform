@@ -28,7 +28,15 @@ export type Stim =
   | { t: "lamp"; lit: number; of: number }
   | { t: "rings"; gaps: number[]; target: number }
   | { t: "list"; words: string[]; delayed: boolean; sums: { text: string; right: boolean }[] }
-  | { t: "adjust"; standard: number; start: number; dir: "asc" | "desc" };
+  | { t: "adjust"; standard: number; start: number; dir: "asc" | "desc" }
+  /** Digit span: the digits, shown one at a time (each on for onMs, then a blank for offMs). */
+  | { t: "digits"; digits: number[]; backward: boolean; onMs: number; offMs: number }
+  /**
+   * Change detection: coloured squares in a 6 by 4 grid (cells 0 to 23, row by row), up for
+   * studyMs, then a blank for blankMs, then the test display. On a change trial the square at
+   * changeAt shows newColour in the test display. Colours come with their names (for screen readers).
+   */
+  | { t: "squares"; cells: number[]; colours: string[]; names: string[]; changed: boolean; changeAt: number; newColour: string; newName: string; studyMs: number; blankMs: number };
 
 /** One answer button. */
 export type Pad = { id: string; label: string; key: string; swatch?: string; shape?: ShapeId };
@@ -99,7 +107,12 @@ export type RunSummary = {
   usable: boolean;
 };
 
-export type TaskKind = "choice" | "detect" | "recall" | "adjust";
+/**
+ * choice and detect: timed button presses. recall: word lists. adjust: a slider.
+ * span: digits typed back (digit span). change: same or changed squares (change detection).
+ * Builds of the app from before span and change were added are never sent those two.
+ */
+export type TaskKind = "choice" | "detect" | "recall" | "adjust" | "span" | "change";
 
 /* ------------------------------------------------------------------ */
 /* Stage 2: experimenter                                               */

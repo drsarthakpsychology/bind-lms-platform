@@ -77,8 +77,9 @@ export function labRoute(method: string, path: string, body: unknown, kind: stri
     if (method === "GET" && seg.length === 1) {
       const own = Object.fromEntries(Object.entries(records).filter(([k]) => !k.startsWith("cb-")));
       const { experiments, ...data } = LAB;
-      // practicals=1: this build runs the six-stage practicals, so the two that exist only in that form are listed too.
-      if (path.includes("practicals=1")) return ok({ v: 1, today: today(), experiments: [...experiments, ...EXTRA_EXPERIMENTS], data, records: own, practicals: [...PRACTICAL_IDS] });
+      // practicals=1 or 2: this build runs the six-stage practicals, so the two that exist only in that form are listed too.
+      // The mock has sample practicals for the first five only; digit span and change detection keep their older screens here.
+      if (/practicals=[12]/.test(path)) return ok({ v: 1, today: today(), experiments: [...experiments, ...EXTRA_EXPERIMENTS], data, records: own, practicals: [...PRACTICAL_IDS] });
       return ok({ v: 1, today: today(), experiments, data, records: own });
     }
     const e = LAB.experiments.find((x) => x.id === seg[1]);

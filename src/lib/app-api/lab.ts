@@ -4,7 +4,7 @@ import { saveLearnState } from "@/app/(dashboard)/study/actions";
 import { istToday, recordLabCheck, recordLabReflection, recordLabRun, type LabRecord, type LearnState } from "@/lib/learn/engine";
 import { BIAS_CASES, BIASES, EXPERIMENTS, experimentById, type LabExperiment } from "@/lib/lab/experiments";
 import { EXPERIMENTS_3, webExperimentById } from "@/lib/lab/experiments3";
-import { PRACTICALS } from "@/lib/lab/practicals";
+import { practicalIdsFor } from "@/lib/lab/practicals";
 import { withSources, type LabExperimentFull } from "@/lib/lab/sources";
 import { ATTRIBUTION_CASES, CONS_ITEMS, CONS_REASONS, CONS_STAGES, CONS_TASK_TEXT, CORR_READINGS, CORR_SCENARIOS } from "@/lib/lab/experiments2";
 import { CASEBOOK, caseById, caseKey } from "@/content/casebook";
@@ -78,8 +78,11 @@ export function caseOut(c: CaseActivity): CaseOut {
 
 const isCaseKey = (k: string) => k.startsWith("cb-");
 
-/** `practicals`: the build runs the six-stage practicals, so it also gets the two practicals that exist only in that form. */
-export function labHome(s: LearnState, opts: { practicals?: boolean } = {}): LabHome {
+/**
+ * `practicals`: the build runs the six-stage practicals, so it also gets the two practicals that exist only in that form.
+ * `allKinds` (GET /lab?practicals=2): the build also runs digit span and change detection as practicals; older builds keep their older screens for those two.
+ */
+export function labHome(s: LearnState, opts: { practicals?: boolean; allKinds?: boolean } = {}): LabHome {
   const known = opts.practicals ? webExperimentById : experimentById;
   const records: Record<string, LabRecordOut> = {};
   for (const [id, r] of Object.entries(s.lab)) if (!isCaseKey(id) && known(id)) records[id] = recordOut(r, { stage: opts.practicals });
@@ -90,7 +93,7 @@ export function labHome(s: LearnState, opts: { practicals?: boolean } = {}): Lab
     data: { BIASES, BIAS_CASES, CONS_TASK_TEXT, CONS_ITEMS, CONS_STAGES, CONS_REASONS, ATTRIBUTION_CASES, CORR_READINGS, CORR_SCENARIOS },
     records,
   };
-  if (opts.practicals) out.practicals = PRACTICALS.map((p) => p.id);
+  if (opts.practicals) out.practicals = practicalIdsFor(opts.allKinds ? 2 : 1);
   return out;
 }
 

@@ -5,6 +5,7 @@
  * the stimulus is drawn ("shown"); a press before that is never timed. The
  * server works the summary out again from the rows.
  */
+import { digitSequence, shuffle, spanCorrect, spanShouldStop } from "../scoring";
 import type { Planned, TrialRow } from "./types";
 
 export type Phase = "idle" | "wait" | "stim" | "gap" | "done";
@@ -97,4 +98,73 @@ export const positionsToText = (hit: readonly boolean[]): string => hit.map((h) 
 /** Leaving out practice rows first, the run stays small (the server caps it again). */
 export function capRows(rows: readonly TrialRow[]): TrialRow[] {
   return rows.slice(0, 400);
+}
+
+/* ------------------------------------------------------------------ */
+/* Digit span and change detection (the website's                      */
+/* src/lib/lab/practicals/digit.ts and change.ts, kept the same)        */
+/* ------------------------------------------------------------------ */
+
+/** One finished digit span try. Only the digits typed count, in order; at most 12 are kept. */
+export function spanRow(t: Planned, typed: string): TrialRow {
+  const shown = t.stim.t === "digits" ? t.stim.digits : [];
+  const row: TrialRow = { c: t.c, b: t.b, ok: spanCorrect(shown, typed, t.c === "backward"), s: shown.join(""), r: typed.replace(/\D/g, "").slice(0, 12) };
+  if (t.p) row.p = true;
+  return row;
+}
+
+/**
+ * Which try comes next after the try at `at` (rows include it). Both tries at one
+ * length wrong: that part stops and the next part starts. plan.length when the run is over.
+ */
+export function spanNext(plan: readonly Planned[], rows: readonly TrialRow[], at: number): number {
+  const t = plan[at];
+  if (!t) return plan.length;
+  const tries = rows.filter((r) => !r.p && r.c === t.c).map((r) => ({ length: r.b, correct: r.ok === true }));
+  if (!t.p && spanShouldStop(tries, t.b)) {
+    const next = plan.findIndex((x, i) => i > at && x.c !== t.c);
+    return next < 0 ? plan.length : next;
+  }
+  return at + 1;
+}
+
+/** A pause screen before a part starts, or when practice ends. */
+export function spanPause(plan: readonly Planned[], i: number): { title: string; body: string; go: string } | null {
+  const t = plan[i];
+  if (!t) return null;
+  const prev = plan[i - 1];
+  if (!prev || prev.c !== t.c)
+    return t.c === "backward"
+      ? { title: "Part 2: backwards", body: "Now type the digits back in reverse order. 4 7 2 becomes 2 7 4. One practice try first.", go: "Start part 2" }
+      : { title: "Part 1: forwards", body: "Type the digits back in the same order. One practice try first.", go: "Start part 1" };
+  if (prev.p && !t.p) return { title: "Practice over", body: "The next tries count. Two tries at each length.", go: "Go on" };
+  return null;
+}
+
+/** New digits for a try that had to start again (the app left the screen while they showed). */
+export const freshDigits = (n: number, rand: () => number = Math.random): number[] => digitSequence(n, rand);
+
+/** One answered change detection display. */
+export function changeRow(t: Planned, said: "same" | "changed"): TrialRow {
+  const changed = t.stim.t === "squares" && t.stim.changed;
+  const row: TrialRow = { c: t.c, b: t.b, ok: said === t.answer, s: changed ? "change" : "same", r: said };
+  if (t.p) row.p = true;
+  return row;
+}
+
+export function changePause(plan: readonly Planned[], i: number): { title: string; body: string; go: string } | null {
+  const t = plan[i];
+  if (!t) return null;
+  if (i === 0) return { title: "Practice first", body: "Look at the squares. After a blank they come back: same, or did one square change colour?", go: "Start" };
+  if (plan[i - 1]?.p && !t.p) return { title: "Practice over", body: "The next displays count. Guess when you are not sure.", go: "Go on" };
+  return null;
+}
+
+/** The same display with the squares in new places and the colours in a new order, for one cut off by leaving the app. */
+export function freshSquares(stim: Planned["stim"], rand: () => number = Math.random): Planned["stim"] {
+  if (stim.t !== "squares") return stim;
+  const n = stim.cells.length;
+  const cells = shuffle(Array.from({ length: 24 }, (_, i) => i), rand).slice(0, n);
+  const order = shuffle(Array.from({ length: n }, (_, i) => i), rand);
+  return { ...stim, cells, colours: order.map((k) => stim.colours[k]!), names: order.map((k) => stim.names[k]!), changeAt: Math.floor(rand() * n) };
 }
