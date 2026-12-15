@@ -391,6 +391,16 @@ describe("student clinic screens", () => {
     expect(screen.getByTestId("today-scan")).toBeTruthy();
   });
 
+  it("check-in stopped or the session ended: the plain line shows; an unknown or older answer shows nothing (round 15)", async () => {
+    const line = "Check-in closed at 9:00 am. If you are here, tell the admin.";
+    const one = (checkIn: unknown) => S.session({ id: "s1", date: today, start: "10:00", end: "13:00", kind: "class", title: "Case formulation", my: { status: "upcoming" }, open: false, checkIn });
+    expect(one({ state: "stopped", at: "x", line }).checkIn).toBe(line);
+    expect(one({ state: "weird", line }).checkIn).toBeUndefined();
+    expect(one(undefined).checkIn).toBeUndefined();
+    await render(<TodayBlockView d={{ date: today, note: null, sessions: [one({ state: "ended", at: "x", line: "The admin ended this session at 9:20 am." })], opd: null, logsDue: 0, leavesLeft: 3 }} />);
+    expect(screen.getByTestId("today-s-s1-checkin").props.children).toBe("The admin ended this session at 9:20 am.");
+  });
+
   /** Type the code and wait for the two choices. */
   async function toChoices() {
     await render(<ScanScreen />);

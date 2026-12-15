@@ -129,6 +129,11 @@ export function SessionLine2({ s, onPress, testID }: { s: ClinicSession; onPress
             {s.note ? `. ${s.note}` : ""}
           </T>
         ) : null}
+        {s.checkIn && !cancelled ? (
+          <T v="small" testID={testID ? `${testID}-checkin` : undefined}>
+            {s.checkIn}
+          </T>
+        ) : null}
         {big && pill ? <View style={{ alignSelf: "flex-start", marginTop: space[1] }}>{pill}</View> : null}
       </View>
       {big ? null : pill}

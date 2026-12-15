@@ -66,6 +66,11 @@ export function SessionLine({ s, trailing, onPress, testID, hideState }: { s: Cl
             Leaving early at {timeLabel(s.mine.leaveAt)}
           </T>
         ) : null}
+        {s.checkIn && !cancelled ? (
+          <T v="small" testID={testID ? `${testID}-checkin` : undefined}>
+            {s.checkIn}
+          </T>
+        ) : null}
         {s.note ? (
           <T v="small" tone={cancelled || s.status === "moved" ? "alert" : "muted"}>
             {cancelled ? "Cancelled. " : s.status === "moved" ? "Moved. " : ""}
