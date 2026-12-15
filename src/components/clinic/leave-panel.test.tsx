@@ -88,7 +88,7 @@ describe("asking for leave answers on the tap", () => {
 
   it("sending again after a failure uses the same client id; a new form after success gets a new one", async () => {
     const first = deferred<{ ok: false; error: string }>();
-    const ask = vi.fn((_b: { clientId?: string }) => first.promise as Promise<{ ok: true; data: ClinicLeaveRequest } | { ok: false; error: string }>);
+    const ask = vi.fn<(b: { clientId?: string }) => Promise<{ ok: true; data: ClinicLeaveRequest } | { ok: false; error: string }>>(() => first.promise);
     const actions = { request: ask, early: vi.fn(), cancel: vi.fn() } as unknown as LeaveActions;
     render(<LeavePanel data={data()} upcoming={[session("s1"), session("s2")]} actions={actions} />);
     await act(async () => fill());
