@@ -153,7 +153,7 @@ function Table({ t }: { t: AdminLabTable }) {
       <T v="small" style={{ fontWeight: "600" }}>
         {t.caption}
       </T>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false}>
         <View>
           <View style={{ flexDirection: "row", borderBottomWidth: 1, borderColor: c.hairline }}>
             {t.head.map((h, i) => (
