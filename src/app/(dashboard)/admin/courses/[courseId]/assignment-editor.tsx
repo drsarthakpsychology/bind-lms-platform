@@ -198,7 +198,7 @@ export function AssignmentEditor({
           open={deleteOpen}
           onOpenChange={setDeleteOpen}
           title="Delete this task?"
-          description="This deletes the task and all work students sent for it. This can't be undone. To keep the work, choose No task instead."
+          description="This deletes the task and its settings. It cannot be undone. A task with student hand-ins is not deleted: choose No task instead."
           footer={
             <div className="flex flex-col gap-2">
               {error && deleteOpen ? <p role="alert" className="text-caption font-medium text-status-alert-fg">{error}</p> : null}

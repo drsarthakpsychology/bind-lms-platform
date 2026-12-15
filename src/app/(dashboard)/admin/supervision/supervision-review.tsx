@@ -73,10 +73,10 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
                 <p role="status" className="shrink-0 type-small font-semibold">{decided.patches.get(e.id) === "signed" ? "Signed" : "Rejected"}</p>
               ) : (
               <div className="flex shrink-0 gap-2">
-                <button type="button" disabled={busy === e.id} onClick={() => void decide(e.id, "signed")} className={`${b} border-foreground bg-foreground text-background hover:opacity-90`}>
+                <button type="button" disabled={busy !== null} onClick={() => void decide(e.id, "signed")} className={`${b} border-foreground bg-foreground text-background hover:opacity-90`}>
                   <Check className="size-4" aria-hidden /> Sign
                 </button>
-                <button type="button" disabled={busy === e.id} onClick={() => void decide(e.id, "rejected")} className={`${b} border-[var(--ds-card-line)] text-status-alert-fg hover:border-status-alert-fg`}>
+                <button type="button" disabled={busy !== null} onClick={() => void decide(e.id, "rejected")} className={`${b} border-[var(--ds-card-line)] text-status-alert-fg hover:border-status-alert-fg`}>
                   <X className="size-4" aria-hidden /> Reject
                 </button>
               </div>
@@ -117,7 +117,7 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
             <div className="flex shrink-0 gap-2">
               <button
                 type="button"
-                disabled={busy === e.id}
+                disabled={busy !== null}
                 onClick={() => void decide(e.id, "signed")}
                 className="flex items-center gap-1 rounded-md border-2 border-status-success-fg bg-status-success-bg px-3 py-1.5 text-caption font-semibold text-status-success-fg transition-transform active:translate-y-px disabled:opacity-50"
               >
@@ -126,7 +126,7 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
               </button>
               <button
                 type="button"
-                disabled={busy === e.id}
+                disabled={busy !== null}
                 onClick={() => void decide(e.id, "rejected")}
                 className="flex items-center gap-1 rounded-md border-2 border-status-alert-fg bg-status-alert-bg px-3 py-1.5 text-caption font-semibold text-status-alert-fg transition-transform active:translate-y-px disabled:opacity-50"
               >

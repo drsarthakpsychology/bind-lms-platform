@@ -163,6 +163,9 @@ export function SubmissionReviewRow({
       </button>
       )}
 
+      {/* A failed save is said on the closed row too, not only inside it. */}
+      {!open ? <SaveError message={review.error ? `Not saved, the row went back. ${review.error}` : null} className={v2 ? "pb-3" : "px-4 pb-3"} /> : null}
+
       {open && (
         <CardContent className={v2 ? "space-y-4 px-0 pt-2 pb-5" : "space-y-4 border-t-2 border-border"}>
           {lessonHref ? (
