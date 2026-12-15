@@ -15,6 +15,8 @@ import { streamView } from "@/api/adapt-core";
 import { netStore } from "@/api/online";
 import { api, session } from "@/auth";
 import { Button, T } from "@/ds";
+import { BRAND } from "@/lib/brand";
+import { openLink } from "@/lib/open";
 import { Press, Wait, dur, presets, usePressScale } from "@/motion";
 import { ThemeProvider, fixed, fonts, layout, space } from "@/theme";
 import { LectureIntro, type IntroInfo } from "./intro";
@@ -69,6 +71,13 @@ export const atEnd = (time: number, duration: number) => duration > 0 && time >=
 
 /* ------------------------------------------------------------- surfaces */
 
+/** The speed the student last chose: kept while the app runs, for the next lecture and after a reload of this one. */
+let chosenRate = 1;
+/** Tests: back to normal speed. */
+export function resetChosenRate(): void {
+  chosenRate = 1;
+}
+
 function RealSurface({ access, children }: { access: StreamAccess; children: (p: Playback) => React.ReactNode }) {
   const player = useVideoPlayer({ uri: access.url, headers: access.headers, contentType: access.mediaType === "hls" ? "hls" : "progressive" }, (p) => {
     p.timeUpdateEventInterval = 1;
@@ -76,10 +85,15 @@ function RealSurface({ access, children }: { access: StreamAccess; children: (p:
     const from = resumeFrom(access.resumeSeconds, access.durationSeconds);
     if (from) p.currentTime = from;
   });
-  const [state, setState] = React.useState({ playing: false, time: resumeFrom(access.resumeSeconds, access.durationSeconds), duration: access.durationSeconds ?? 0, ready: false, waiting: true, failed: null as string | null, rate: 1 });
+  const [state, setState] = React.useState({ playing: false, time: resumeFrom(access.resumeSeconds, access.durationSeconds), duration: access.durationSeconds ?? 0, ready: false, waiting: true, failed: null as string | null, rate: chosenRate });
   useEventListener(player, "timeUpdate", (e) => setState((s) => ({ ...s, time: e.currentTime, duration: player.duration || s.duration })));
   useEventListener(player, "playingChange", (e) => setState((s) => ({ ...s, playing: e.isPlaying })));
   useEventListener(player, "statusChange", (e) => setState((s) => ({ ...s, ready: e.status === "readyToPlay" || s.ready, waiting: e.status === "loading", failed: e.status === "error" ? (e.error?.message ?? "The lecture could not play.") : null })));
+  // The chosen speed, once the lecture can play (a new player starts at normal speed).
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability -- the player is a native object, not React state
+    if (state.ready && player.playbackRate !== state.rate) player.playbackRate = state.rate;
+  }, [state.ready, state.rate, player]);
   const pb: Playback = {
     ...state,
     play: () => player.play(),
@@ -93,6 +107,7 @@ function RealSurface({ access, children }: { access: StreamAccess; children: (p:
     setRate: (r) => {
       // eslint-disable-next-line react-hooks/immutability -- the player is a native object, not React state
       player.playbackRate = r;
+      chosenRate = r;
       setState((s) => ({ ...s, rate: r }));
     },
   };
@@ -109,7 +124,11 @@ function MockSurface({ access, children }: { access: StreamAccess; children: (p:
   const duration = access.durationSeconds ?? 3600;
   const [playing, setPlaying] = React.useState(false);
   const [time, setTime] = React.useState(() => resumeFrom(access.resumeSeconds, duration));
-  const [rate, setRate] = React.useState(1);
+  const [rate, setRateState] = React.useState(chosenRate);
+  const setRate = (r: number) => {
+    chosenRate = r;
+    setRateState(r);
+  };
   React.useEffect(() => {
     if (!playing) return;
     const id = setInterval(() => setTime((t) => Math.min(duration, t + 1)), 1000);
@@ -428,12 +447,32 @@ export function ProtectedPlayer({ lessonId, onTime, compromised, intro, full = f
         <T center style={{ color: fixed.onVideo }}>
           {phase.message}
         </T>
-        {phase.kind === "error" ? <ThemeProvider force="light">
-                <Button kind="quiet" full={false} label="Try again" onPress={() => {
-              setPhase({ kind: "loading" });
-              setAttempt((a) => a + 1);
-            }} style={{ backgroundColor: fixed.white, borderRadius: layout.radius }} />
-              </ThemeProvider> : null}
+        <ThemeProvider force="light">
+          <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: space[2] }}>
+            <Button
+              kind="quiet"
+              full={false}
+              label="Try again"
+              onPress={() => {
+                setPhase({ kind: "loading" });
+                setAttempt((a) => a + 1);
+              }}
+              style={{ backgroundColor: fixed.white, borderRadius: layout.radius }}
+              testID={phase.kind === "refused" ? "player-refused-retry" : "player-error-retry"}
+            />
+            {/* Refused (this phone or account cannot play it now): a person can sort it out. */}
+            {phase.kind === "refused" ? (
+              <Button
+                kind="quiet"
+                full={false}
+                label="Ask us on WhatsApp"
+                onPress={() => void openLink(`${BRAND.whatsapp}?text=${encodeURIComponent("Hi, a lecture will not play on my phone in the VIBHA app.")}`)}
+                style={{ backgroundColor: fixed.white, borderRadius: layout.radius }}
+                testID="player-refused-help"
+              />
+            ) : null}
+          </View>
+        </ThemeProvider>
       </View>
     );
   } else {

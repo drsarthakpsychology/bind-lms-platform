@@ -203,6 +203,8 @@ export function LectureScreen() {
   const [ask, setAsk] = React.useState(false);
   const [done, setDone] = React.useState(false);
   const nextTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The next lecture to open once the notifications question closes.
+  const afterAsk = React.useRef<string | null>(null);
   React.useEffect(
     () => () => {
       if (nextTimer.current) clearTimeout(nextTimer.current);
@@ -296,7 +298,11 @@ export function LectureScreen() {
       void qc.invalidateQueries({ queryKey: keys.lecture(l.id) });
       void qc.invalidateQueries({ queryKey: keys.course(l.courseId) });
       void qc.invalidateQueries({ queryKey: keys.courses });
-      if ((await pushStatus()) === "undetermined") setAsk(true);
+      // The notifications question first; the next lecture opens when it closes (whatever the answer).
+      if ((await pushStatus()) === "undetermined") {
+        afterAsk.current = r.next?.id ?? null;
+        setAsk(true);
+      }
       // The next lecture opens once the tick has drawn and been seen.
       else if (r.next) {
         const id = r.next.id;
@@ -429,6 +435,10 @@ export function LectureScreen() {
             open={ask}
             onClose={() => {
               setAsk(false);
+              const id = afterAsk.current;
+              afterAsk.current = null;
+              // Let the sheet slide away first.
+              if (id) nextTimer.current = setTimeout(() => go(id), beats.stats);
             }}
           />
           <Sheet open={writing !== null} onClose={() => setWriting(null)} title="A note on this lecture" testID="lecture-note-sheet">
