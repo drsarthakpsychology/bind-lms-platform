@@ -1422,7 +1422,22 @@ function removeFromPlan(plan: RoundPlan, userId: string, from: string): RoundPla
   };
 }
 
-/** PATCH /clinic/admin/opd/round/:id/live: a change to the published schedule; only the students whose team or days change are told. */
+/** The database writes of a swap: leads cleared, the two moved, each team given its new lead, days rewritten from tomorrow, the plan saved. */
+async function swapWrites(db: Db, r: RoundRow, ctx: MakeCtx, next: RoundPlan, rowByKey: Map<string, string>, x: { ta: TeamRow; tb: TeamRow; la: string; lb: string }, actor: string, now: number): Promise<string[]> {
+  const { ta, tb, la, lb } = x;
+  must(await db.from("clinic_teams").update({ lead_id: null }).in("id", [ta.id, tb.id]), null);
+  const stamp = iso(now);
+  for (const [u, to] of [[la, tb], [lb, ta]] as const) {
+    must(await db.from("clinic_team_members").upsert({ cohort_id: r.cohort_id, user_id: u, team_id: to.id, added_by: actor, added_at: stamp }, { onConflict: "cohort_id,user_id" }), null);
+    must(await db.from("clinic_opd_prefs").upsert({ user_id: u, cohort_id: r.cohort_id, batch: to.batch, set_by: actor, updated_at: stamp }, { onConflict: "user_id,cohort_id" }), null);
+  }
+  must(await db.from("clinic_teams").update({ lead_id: lb }).eq("id", ta.id), null);
+  must(await db.from("clinic_teams").update({ lead_id: la }).eq("id", tb.id), null);
+  const res = await writeDays(db, ctx, next, new Set([la, lb]), rowByKey, actor, now);
+  await savePlan(db, r, next, now);
+  return res.changed;
+}
+
 /**
  * Swap lead on the published schedule (round 15): the two leads trade teams and
  * each leads the other's team. Their days follow the new team from tomorrow on;
@@ -1447,17 +1462,14 @@ async function swapLeadLive(db: Db, r: RoundRow, ctx: MakeCtx, edit: Extract<Cli
   const next = applyEdit(base, ctx.input, { action: "swapLead", a: keyA, b: keyB });
   if (next === base) throw new ApiFail("conflict", NOT_POSSIBLE.swapLead ?? "That change is not possible.");
   const rowByKey = new Map(plan.teams.filter((t) => t.teamId).map((t) => [t.key, t.teamId!]));
-  // Leads first cleared, then the members moved, then each team gets its new lead.
-  must(await db.from("clinic_teams").update({ lead_id: null }).in("id", [ta.id, tb.id]), null);
-  const stamp = iso(now);
-  for (const [u, to] of [[la, tb], [lb, ta]] as const) {
-    must(await db.from("clinic_team_members").upsert({ cohort_id: r.cohort_id, user_id: u, team_id: to.id, added_by: actor, added_at: stamp }, { onConflict: "cohort_id,user_id" }), null);
-    must(await db.from("clinic_opd_prefs").upsert({ user_id: u, cohort_id: r.cohort_id, batch: to.batch, set_by: actor, updated_at: stamp }, { onConflict: "user_id,cohort_id" }), null);
+  let changed: string[] = [];
+  try {
+    changed = await swapWrites(db, r, ctx, next, rowByKey, { ta, tb, la, lb }, actor, now);
+  } catch (e) {
+    // Some writes may have landed: say so plainly, with what to check.
+    console.error("clinic swap lead: stopped part way:", e instanceof Error ? e.message : e);
+    throw new ApiFail("conflict", "The swap stopped part way. Check both teams: set each lead with Lead and move anyone back with Move.");
   }
-  must(await db.from("clinic_teams").update({ lead_id: lb }).eq("id", ta.id), null);
-  must(await db.from("clinic_teams").update({ lead_id: la }).eq("id", tb.id), null);
-  const res = await writeDays(db, ctx, next, new Set([la, lb]), rowByKey, actor, now);
-  await savePlan(db, r, next, now);
   if (edit.notify !== false) {
     const name = (u: string) => ctx.names.get(u) ?? "A new lead";
     const others = (t: TeamRow, lead: string) => ctx.live.members.filter((m) => m.team_id === t.id && m.user_id !== lead).map((m) => m.user_id);
@@ -1465,11 +1477,12 @@ async function swapLeadLive(db: Db, r: RoundRow, ctx: MakeCtx, edit: Extract<Cli
     await notifyClinic({ userIds: others(tb, lb), title: "Your team has a new lead", text: `${name(la)} is now the lead of ${tb.name}.`, sentBy: actor, link: "/opd" });
     await notifyClinic({ userIds: [la], title: "You lead a new team", text: `You are now the lead of ${tb.name}.`, sentBy: actor, link: "/opd" });
     await notifyClinic({ userIds: [lb], title: "You lead a new team", text: `You are now the lead of ${ta.name}.`, sentBy: actor, link: "/opd" });
-    await tellChanged(db, r.cohort_id, [...new Set([la, lb, ...res.changed])], timesOf(ctx.b.settings), actor, now);
+    await tellChanged(db, r.cohort_id, [...new Set([la, lb, ...changed])], timesOf(ctx.b.settings), actor, now);
   }
   return previewOf(db, r.id, now);
 }
 
+/** PATCH /clinic/admin/opd/round/:id/live: a change to the published schedule; only the students whose team or days change are told. */
 export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, actor: string, now: number): Promise<ClinicRoundPreview> {
   const r = await loadRound(db, id);
   await assertSandbox([r.cohort_id]);
