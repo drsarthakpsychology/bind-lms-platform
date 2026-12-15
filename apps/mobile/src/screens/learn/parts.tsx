@@ -134,15 +134,13 @@ export function Tile({ title, meta, icon, lead, trailing, below, onPress, grow, 
   const at = React.useRef<React.ComponentRef<typeof View>>(null);
   const top = React.useRef<number | undefined>(undefined);
   const note = () => at.current?.measureInWindow((_x: number, y: number) => void (top.current = y));
-  const marked = (fn?: () => void) =>
-    fn
-      ? () => {
-          if (top.current !== undefined) continuity.mark(title, top.current);
-          fn();
-        }
-      : undefined;
+  // Read only when pressed (never while drawing).
+  const press = (fn: () => void) => {
+    if (top.current !== undefined) continuity.mark(title, top.current);
+    fn();
+  };
   return (
-    <Stone testID={testID} quiet={quiet} pad={space[3] + 2} onPress={grow ? undefined : marked(onPress)} grow={marked(grow)} accessibilityLabel={accessibilityLabel ?? (meta ? `${title}. ${meta}` : title)} style={style}>
+    <Stone testID={testID} quiet={quiet} pad={space[3] + 2} onPress={!grow && onPress ? () => press(onPress) : undefined} grow={grow ? () => press(grow) : undefined} accessibilityLabel={accessibilityLabel ?? (meta ? `${title}. ${meta}` : title)} style={style}>
       <View ref={at} collapsable={false} onTouchStart={can ? note : undefined} style={{ flexDirection: "row", alignItems: "center", gap: space[3], minHeight: 36, opacity: dim ? 0.6 : 1 }}>
         {lead ?? (icon ? <IconDot icon={icon} /> : null)}
         <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
