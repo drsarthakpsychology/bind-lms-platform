@@ -4,6 +4,8 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, KeyRound, Loader2 } from "lucide-react";
 import { setMasterEnabled, setMasterPassword } from "./master-actions";
+import { SaveError } from "@/components/ds/save";
+import { useOptimisticSave } from "@/components/admin/optimistic";
 
 /**
  * The admin support key. On the normal sign-in page, the admin can type a
@@ -24,13 +26,16 @@ export function MasterPasswordCard({
   const [show, setShow] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+  // On and Off flip on the tap; a failed save flips it back and says why.
+  const enabled = useOptimisticSave(state.enabled);
 
   const save = async () => {
+    if (busy) return;
     setBusy(true);
     setMsg(null);
-    const res = await setMasterPassword(pw, again);
+    const res = await setMasterPassword(pw, again).catch(() => ({ error: "Could not save. Check your connection and try again." }));
     setBusy(false);
-    if (res.error) setMsg({ ok: false, text: res.error });
+    if (res.error) setMsg({ ok: false, text: `Key not changed. ${res.error}` });
     else {
       setPw("");
       setAgain("");
@@ -40,13 +45,10 @@ export function MasterPasswordCard({
     }
   };
 
-  const toggle = async (on: boolean) => {
-    setBusy(true);
+  const toggle = (on: boolean) => {
+    if (busy) return;
     setMsg(null);
-    const res = await setMasterEnabled(on);
-    setBusy(false);
-    if (res.error) setMsg({ ok: false, text: res.error });
-    else router.refresh();
+    enabled.commit(on, () => setMasterEnabled(on));
   };
 
   const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -58,8 +60,8 @@ export function MasterPasswordCard({
           <KeyRound className="size-4 text-link" aria-hidden /> Support key
         </span>
         {state.set ? (
-          <span className={`rounded-full border-2 border-foreground px-2.5 py-0.5 text-xs font-bold ${state.enabled ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
-            {state.enabled ? "On" : "Off"}
+          <span aria-busy={enabled.busy || undefined} className={`rounded-full border-2 border-foreground px-2.5 py-0.5 text-xs font-bold ${enabled.shown ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+            {enabled.shown ? "On" : "Off"}
           </span>
         ) : (
           <span className="rounded-full border-2 border-dashed border-foreground px-2.5 py-0.5 text-xs font-bold">Not set yet</span>
@@ -106,7 +108,7 @@ export function MasterPasswordCard({
       </div>
 
       {msg ? (
-        <p role="status" className={`rounded-xl border-2 px-3 py-2 text-sm font-semibold ${msg.ok ? "border-foreground bg-muted" : "border-destructive bg-status-alert-bg text-status-alert-fg"}`}>
+        <p role={msg.ok ? "status" : "alert"} className={`rounded-xl border-2 px-3 py-2 text-sm font-semibold ${msg.ok ? "border-foreground bg-muted" : "border-destructive bg-status-alert-bg text-status-alert-fg"}`}>
           {msg.text}
         </p>
       ) : null}
@@ -115,18 +117,19 @@ export function MasterPasswordCard({
         <button
           type="button"
           onClick={save}
-          disabled={busy || !pw || !again || !state.ready}
+          disabled={busy || enabled.busy || !pw || !again || !state.ready}
           className="inline-flex h-10 items-center gap-1.5 rounded-md border-2 border-foreground bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50"
         >
           {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <KeyRound className="size-4" aria-hidden />}
           {state.set ? "Change key" : "Set key"}
         </button>
         {state.set ? (
-          <button type="button" onClick={() => toggle(!state.enabled)} disabled={busy} className="inline-flex h-10 items-center rounded-md border-2 border-foreground bg-card px-4 text-sm font-bold disabled:opacity-50">
-            {state.enabled ? "Switch off" : "Switch on"}
+          <button type="button" onClick={() => toggle(!enabled.shown)} disabled={busy} aria-busy={enabled.busy || undefined} className="inline-flex h-10 items-center rounded-md border-2 border-foreground bg-card px-4 text-sm font-bold disabled:opacity-50">
+            {enabled.shown ? "Switch off" : "Switch on"}
           </button>
         ) : null}
       </div>
+      <SaveError message={enabled.error ? `${state.enabled ? "Still on" : "Still off"}. ${enabled.error}` : null} />
 
       {uses.length ? (
         <div className="rounded-xl border-2 border-foreground/15 p-3">
