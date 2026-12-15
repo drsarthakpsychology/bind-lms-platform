@@ -1,6 +1,6 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import { BADGES, DAILY_GOALS, dueItems, finishLesson, istToday, levelFor, rememberUsed, USED_RUNS_MAX, USED_TICKETS_MAX, type LearnState, type Payout } from "@/lib/learn/engine";
+import { addUsed, BADGES, DAILY_GOALS, dueItems, finishLesson, istToday, isUsed, levelFor, USED_RUNS_MAX, USED_TICKETS_MAX, type LearnState, type Payout } from "@/lib/learn/engine";
 import { findItem, findLesson, UNITS } from "@/lib/learn/content";
 import type { Item } from "@/lib/learn/types";
 import { buildSession, distractors, domainMastery, formatFor, reasonFor, recordAnswer, similarConcepts, topConfusions, typedMatches, type Format } from "@/lib/learn/adaptive";
@@ -14,6 +14,7 @@ import { secretSeed, sign, verify } from "@/lib/games/token";
 import { saveLearnState } from "@/app/(dashboard)/study/actions";
 import type { Profile } from "@/lib/auth/session";
 import type { SmartAnswer, SmartCheck, SmartCoach, SmartCoachCheck, SmartCoachFinish, SmartCoachStep, SmartFinish, SmartItem, SmartMore, SmartPayout, SmartPlay, SmartQuizzes, SmartRevise, SmartReviseItem } from "./contract";
+import { changeMyLearnState } from "./learn-db";
 import { myLearnState } from "./learn-state";
 import { ApiFail } from "./respond";
 import { toAppTarget } from "./target";
@@ -197,6 +198,8 @@ const newId = () => randomBytes(9).toString("base64url");
 const itemKey = (run: string, itemId: string) => `L:${run}:${createHash("sha256").update(itemId).digest("base64url").slice(0, 12)}`;
 
 const NO_COUNT = "That round can't be counted. Start it again.";
+const FULL = "Too many tries at once. Try again later.";
+const expiresAt = (t: number) => t + RUN_HOURS * 3600_000;
 
 /** The run a lesson or review was dealt: its id and the questions in it. Signed (no answers in it). */
 type RunToken = { k: "run"; u: string; l: string; n: string; items: string[]; t: number };
@@ -249,11 +252,24 @@ export async function smartCheck(p: Profile, lessonId: string, runToken: string,
   // Review grades only questions that are due today.
   if (lessonId === "review" && !dueItems(st, istToday()).includes(itemId)) throw new ApiFail("bad_request", "That question is not due for review.");
   const key = itemKey(run.n, itemId);
-  const first = !(st.usedTickets ?? []).includes(key);
-  if (first) {
-    await save({ ...st, usedTickets: rememberUsed(st.usedTickets, [key], USED_TICKETS_MAX) });
-    await recordHistory(p.id, "learn", [{ item: it.id, correct: g.correct }]).catch(() => false);
-  }
+  const now = Date.now();
+  // Conditional on the row not changing in between: of two checks at the same moment, one is first.
+  let first = false;
+  let full = false;
+  await changeMyLearnState((s) => {
+    first = false;
+    full = false;
+    if (isUsed(s.usedTickets, key, now)) return s;
+    const used = addUsed(s.usedTickets, key, expiresAt(run.t), now, USED_TICKETS_MAX);
+    if (!used) {
+      full = true;
+      return s;
+    }
+    first = true;
+    return { ...s, usedTickets: used };
+  });
+  if (full) throw new ApiFail("rate_limited", FULL);
+  if (first) await recordHistory(p.id, "learn", [{ item: it.id, correct: g.correct }]).catch(() => false);
   const receipt: Receipt = { k: "lesson", u: p.id, l: lessonId, n: run.n, i: it.id, ok: g.correct, f: first, t: Date.now() };
   return { correct: g.correct, answer: g.answer, student: it.student, clinician: it.clinician, receipt: sign(receipt) };
 }
@@ -285,28 +301,52 @@ export async function smartFinish(p: Profile, lessonId: string, runToken: string
   const found = lessonId === "review" ? null : findLesson(lessonId);
   if (lessonId !== "review" && !found) return null;
   const run = readRun(p, lessonId, runToken);
-  const st = await myLearnState();
-  if ((st.usedRuns ?? []).includes(run.n)) throw new ApiFail("conflict", "This round was already counted.");
   const list = readReceipts<Receipt>(p, "lesson", run.n, tokens, (r) => r.l === lessonId);
   // Every question of the run, each by its first check: nothing left out, nothing picked.
   const answers = firstTries(run.items, list);
   if (!answers || !answers.length) throw new ApiFail("bad_request", NO_COUNT);
-  const { state, payout } = finishLesson(
-    st,
-    {
-      lessonId: found ? found.lesson.id : "review",
-      kind: found ? "lesson" : "review",
-      answers,
-      maxCombo: maxComboOf(list),
-      unitLessons: found?.unit.lessons.map((l) => l.id),
-      reviewRight: found ? undefined : answers.filter((a) => a.correct).length,
-    },
-    istToday(),
-    Math.random(),
-  );
-  // Paid and marked used in the same save.
-  const after = await save({ ...state, usedRuns: rememberUsed(state.usedRuns, [run.n], USED_RUNS_MAX) });
-  return { payout: payoutView(payout, after) };
+  const result = {
+    lessonId: found ? found.lesson.id : "review",
+    kind: (found ? "lesson" : "review") as "lesson" | "review",
+    answers,
+    maxCombo: maxComboOf(list),
+    unitLessons: found?.unit.lessons.map((l) => l.id),
+    reviewRight: found ? undefined : answers.filter((a) => a.correct).length,
+  };
+  const paid = await payOnce(run.n, run.t, (s, today, roll) => finishLesson(s, result, today, roll));
+  return { payout: payoutView(paid.payout, paid.state) };
+}
+
+/**
+ * Pay a round once: the run is marked used in the same conditional write as
+ * the XP, so of two finishes at the same moment only one pays. The roll is
+ * drawn once, outside, so a re-run of the change gives the same payout.
+ */
+async function payOnce(n: string, issued: number, pay: (s: LearnState, today: string, roll: number) => { state: LearnState; payout: Payout }): Promise<{ state: LearnState; payout: Payout }> {
+  const now = Date.now();
+  const today = istToday();
+  const roll = Math.random();
+  let out: Payout | null = null;
+  let refused: "used" | "full" | null = null;
+  const after = await changeMyLearnState((s) => {
+    out = null;
+    refused = null;
+    if (isUsed(s.usedRuns, n, now)) {
+      refused = "used";
+      return s;
+    }
+    const used = addUsed(s.usedRuns, n, expiresAt(issued), now, USED_RUNS_MAX);
+    if (!used) {
+      refused = "full";
+      return s;
+    }
+    const r = pay(s, today, roll);
+    out = r.payout;
+    return { ...r.state, usedRuns: used };
+  });
+  if (refused === "used") throw new ApiFail("conflict", "This round was already counted.");
+  if (refused === "full" || !out) throw new ApiFail("rate_limited", FULL);
+  return { state: after, payout: out };
 }
 
 /* ------------------------------------------------------------ coach */
@@ -434,13 +474,29 @@ export async function smartCoachCheck(p: Profile, ticketRaw: string, pick: strin
     correct = typedMatches(t, c.term);
     picked = correct ? undefined : ALL_CONCEPTS.find((x) => x.id !== c.id && typedMatches(t, x.term))?.id;
   }
-  const st = await myLearnState();
   // Each ask is checked once: a second try at the same ticket is refused, so no answer can be picked after seeing the first.
-  const used = `C:${tk.id}`;
-  if ((st.usedTickets ?? []).includes(used)) throw new ApiFail("conflict", "That question was already answered.");
-  const before = st.coach.concepts[c.id]?.lvl ?? 0;
+  // Conditional write: of two checks of one ticket at the same moment, one counts and the other is refused.
+  const usedId = `C:${tk.id}`;
+  const now = Date.now();
   const today = istToday();
-  const after = await save({ ...st, coach: recordAnswer(st.coach, c.id, correct, today, picked), usedTickets: rememberUsed(st.usedTickets, [used], USED_TICKETS_MAX) });
+  let before = 0;
+  let refused: "used" | "full" | null = null;
+  const after = await changeMyLearnState((s) => {
+    refused = null;
+    before = s.coach.concepts[c.id]?.lvl ?? 0;
+    if (isUsed(s.usedTickets, usedId, now)) {
+      refused = "used";
+      return s;
+    }
+    const used = addUsed(s.usedTickets, usedId, expiresAt(tk.t), now, USED_TICKETS_MAX);
+    if (!used) {
+      refused = "full";
+      return s;
+    }
+    return { ...s, coach: recordAnswer(s.coach, c.id, correct, today, picked), usedTickets: used };
+  });
+  if (refused === "used") throw new ApiFail("conflict", "That question was already answered.");
+  if (refused === "full") throw new ApiFail("rate_limited", FULL);
   const again: SmartCoachStep[] = !correct && tk.r < MAX_REPEATS ? [teachStep(c, after, "Let's lock this one in"), askStep(p, tk.d, tk.n, c, after, "Second chance", tk.r + 1, true)] : [];
   const pc = picked ? conceptById(picked) : undefined;
   const receipt: CoachReceipt = { k: "coach", u: p.id, d: tk.d, n: tk.n, c: c.id, ok: correct, r: tk.r, b: before, t: Date.now() };
@@ -460,15 +516,13 @@ export async function smartCoachFinish(p: Profile, domainRaw: string, runToken: 
   const domain = domainOf(domainRaw);
   const run = unseal<CoachRun>(runToken);
   if (!run || run.k !== "crun" || run.u !== p.id || run.d !== domain || !Array.isArray(run.ids) || Date.now() - run.t > RUN_HOURS * 3600_000) throw new ApiFail("bad_request", NO_COUNT);
-  const st = await myLearnState();
-  if ((st.usedRuns ?? []).includes(run.n)) throw new ApiFail("conflict", "This session was already counted.");
   const list = readReceipts<CoachReceipt>(p, "coach", run.n, tokens, (r) => r.d === domain);
   // Only the first ask of each concept counts (a second chance only teaches), and every concept of the session must be there.
   const answers = firstTries(run.ids, list.map((r) => ({ i: r.c, ok: r.ok, f: r.r === 0 })));
   if (!answers || !answers.length) throw new ApiFail("bad_request", NO_COUNT);
   const before = new Map(list.filter((r) => r.r === 0).map((r) => [r.c, r.b] as const));
-  const { state, payout } = finishLesson(st, { lessonId: `coach-${domain}`, kind: "coach", answers, maxCombo: maxComboOf(list) }, istToday(), Math.random());
-  const after = await save({ ...state, usedRuns: rememberUsed(state.usedRuns, [run.n], USED_RUNS_MAX) });
+  const maxCombo = maxComboOf(list);
+  const { state: after, payout } = await payOnce(run.n, run.t, (s, today, roll) => finishLesson(s, { lessonId: `coach-${domain}`, kind: "coach", answers, maxCombo }, today, roll));
   return {
     payout: payoutView(payout, after),
     changed: answers.map((a) => ({ term: conceptById(a.id)?.term ?? a.id, before: before.get(a.id) ?? 0, after: after.coach.concepts[a.id]?.lvl ?? 0 })),

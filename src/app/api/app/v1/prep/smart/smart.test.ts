@@ -4,6 +4,7 @@ import { appReq, noParams, params, read } from "@/lib/app-api/test-kit";
 
 const h = vi.hoisted(() => ({
   state: null as unknown,
+  stamp: "2026-12-15T00:00:00.000Z" as string | null,
   saves: [] as unknown[],
   recorded: [] as { tool: string; answers: { item: string; correct: boolean | null }[] }[],
 }));
@@ -24,6 +25,45 @@ vi.mock("@/app/(dashboard)/study/actions", () => ({
     return { ok: true };
   },
 }));
+/**
+ * The learn_progress row as the real conditional writer sees it
+ * (updateLearnStateChecked). Every read and write waits a turn, so two
+ * requests sent together really interleave.
+ */
+const turn = () => new Promise((r) => setTimeout(r, 0));
+vi.mock("@/lib/app-api/learn-db", async () => {
+  const { updateLearnStateChecked } = await import("@/lib/learn/save-state");
+  let n = 0;
+  const db = {
+    from: () => ({
+      select: () => ({ eq: () => ({ maybeSingle: async () => (await turn(), { data: { state: h.state, updated_at: h.stamp }, error: null }) }) }),
+      insert: async () => ({ error: { code: "23505" } }),
+      update: (vals: { state: unknown }) => {
+        let want: string | null | undefined;
+        const chain = {
+          eq: (col: string, v: string) => ((col === "updated_at" ? (want = v) : undefined), chain),
+          is: (_c: string, v: null) => ((want = v), chain),
+          select: async () => {
+            await turn();
+            if (want !== h.stamp) return { data: [], error: null };
+            h.state = vals.state;
+            h.stamp = `2026-12-15T00:00:${String(++n % 60).padStart(2, "0")}.${String(n).padStart(3, "0")}Z`;
+            h.saves.push(vals.state);
+            return { data: [{ user_id: "x" }], error: null };
+          },
+        };
+        return chain;
+      },
+    }),
+  };
+  return {
+    changeMyLearnState: async (change: (s: import("@/lib/learn/engine").LearnState) => import("@/lib/learn/engine").LearnState) => {
+      const r = await updateLearnStateChecked(db, "11111111-1111-4111-8111-111111111111", change);
+      if (!r.ok) throw new Error(r.reason);
+      return r.state;
+    },
+  };
+});
 vi.mock("@/lib/history/server", () => ({
   order: async (_u: string, _t: string, ids: string[]) => ids,
   recordHistory: async (_u: string, tool: string, answers: { item: string; correct: boolean | null }[]) => {
@@ -37,6 +77,7 @@ import { emptyState } from "@/lib/learn/engine";
 import { UNITS } from "@/lib/learn/content";
 import type { Item } from "@/lib/learn/types";
 import { gradeItem, itemView, secretOrder, unseal } from "@/lib/app-api/smart";
+import { verify as verifyReceipt } from "@/lib/games/token";
 import { GET as more } from "./more/route";
 import { GET as quizzes, PUT as setGoal } from "./quizzes/route";
 import { GET as revise } from "./revise/route";
@@ -76,6 +117,7 @@ beforeEach(() => {
   resetGuard();
   clearDeviceCache();
   h.state = emptyState();
+  h.stamp = "2026-12-15T00:00:00.000Z";
   h.saves = [];
   h.recorded = [];
 });
@@ -245,6 +287,68 @@ describe("coach", () => {
     const tampered = a.ticket.slice(0, -4) + (a.ticket.endsWith("AAAA") ? "BBBB" : "AAAA");
     expect((await ask(tampered, "0")).status).toBe(400);
     expect((await coachFin({ domain: "all", run: "nope", receipts: ["x"] })).status).toBe(400);
+  });
+});
+
+describe("used runs and checks hold until they expire", () => {
+  const lessonP = params({ lesson: lesson.id });
+  const startRun = async () => (await read(await play(appReq(`/prep/smart/play/${lesson.id}`), lessonP))).data as { run: string };
+  const checkReq = (run: string, it: Item) => check(appReq(`/prep/smart/play/${lesson.id}/check`, { method: "POST", body: { run, item: it.id, answer: rightAnswer(it) } }), lessonP);
+  const full = (n: number, until: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`L:x${i}:y`, until]));
+
+  it("a full list refuses new checks instead of forgetting live ones; expired ones make room", async () => {
+    const { run } = await startRun();
+    h.state = { ...emptyState(), usedTickets: full(3000, Date.now() + 3600_000) };
+    const r = await read(await checkReq(run, lesson.items[0]!));
+    expect(r.status).toBe(429);
+    expect(r.error?.message).toBe("Too many tries at once. Try again later.");
+    expect(Object.keys((h.state as { usedTickets: object }).usedTickets)).toHaveLength(3000);
+    h.state = { ...emptyState(), usedTickets: full(3000, Date.now() - 1000) };
+    const ok = await read(await checkReq(run, lesson.items[0]!));
+    expect(ok.status).toBe(200);
+    expect(Object.keys((h.state as { usedTickets: object }).usedTickets)).toHaveLength(1);
+  });
+
+  it("a full paid-run list refuses the finish (no XP)", async () => {
+    const { run } = await startRun();
+    const receipts: string[] = [];
+    for (const it of lesson.items) receipts.push((await read(await checkReq(run, it))).data.receipt);
+    h.state = { ...(h.state as object), usedRuns: Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`r${i}`, Date.now() + 3600_000])) };
+    const before = (h.state as { xp: number }).xp;
+    const f = await read(await finish(appReq(`/prep/smart/play/${lesson.id}/finish`, { method: "POST", body: { run, receipts } }), lessonP));
+    expect(f.status).toBe(429);
+    expect((h.state as { xp: number }).xp).toBe(before);
+  });
+
+  it("two checks of one item at the same moment: one first try, one not", async () => {
+    const { run } = await startRun();
+    const it = lesson.items[0]!;
+    const [a, b] = await Promise.all([checkReq(run, it).then(read), checkReq(run, it).then(read)]);
+    expect([a.status, b.status]).toEqual([200, 200]);
+    const firsts = [a, b].map((x) => (verifyReceipt(x.data.receipt) as { f: boolean }).f);
+    expect(firsts.filter(Boolean)).toHaveLength(1);
+    expect(h.recorded.flatMap((x) => x.answers)).toHaveLength(1);
+  });
+
+  it("two finishes at the same moment pay once", async () => {
+    const { run } = await startRun();
+    const receipts: string[] = [];
+    for (const it of lesson.items) receipts.push((await read(await checkReq(run, it))).data.receipt);
+    const before = (h.state as { xp: number }).xp;
+    const fin = () => finish(appReq(`/prep/smart/play/${lesson.id}/finish`, { method: "POST", body: { run, receipts } }), lessonP).then(read);
+    const [a, b] = await Promise.all([fin(), fin()]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    const paid = (a.status === 200 ? a : b).data.payout.xp as number;
+    expect((h.state as { xp: number }).xp).toBe(before + paid);
+  });
+
+  it("two checks of one coach ticket at the same moment: one counts, one is refused", async () => {
+    const r = await read(await coach(appReq("/prep/smart/coach"), noParams));
+    const a = (r.data.steps as { kind: string; ticket?: string }[]).find((x) => x.kind === "ask")!;
+    const t = unseal<{ c: string; o: string[] }>(a.ticket)!;
+    const go = () => coachCheck(appReq("/prep/smart/coach/check", { method: "POST", body: { ticket: a.ticket, pick: String(t.o.indexOf(t.c)) } }), noParams).then(read);
+    const [x, y] = await Promise.all([go(), go()]);
+    expect([x.status, y.status].sort()).toEqual([200, 409]);
   });
 });
 

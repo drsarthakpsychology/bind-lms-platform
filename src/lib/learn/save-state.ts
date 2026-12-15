@@ -54,7 +54,11 @@ export async function writeLearnState(state: LearnState): Promise<LearnSaveResul
     // the browser sends for them is ignored.
     const joined = prev ? mergeCopies(clamp, prev.state) : clamp;
     const tests = keepServerTests(keepBestTests(prev?.state.study.tests, joined.study.tests), prev?.state.study.tests, serverOwnedTests());
-    const clean = { ...joined, study: { ...joined.study, tests } };
+    // The app's used runs and checks belong to the server: a browser copy can neither add nor drop one.
+    const { usedRuns: _r, usedTickets: _t, ...rest } = joined;
+    void _r;
+    void _t;
+    const clean: LearnState = { ...rest, study: { ...joined.study, tests }, ...(prev?.state.usedRuns ? { usedRuns: prev.state.usedRuns } : {}), ...(prev?.state.usedTickets ? { usedTickets: prev.state.usedTickets } : {}) };
     if (clamped) console.warn(`saveLearnState: clamped an implausible Learn save for ${user.id} (sent xp ${next.xp}, kept ${clean.xp})`);
 
     // Write with the service role when it is configured, so student INSERT and
