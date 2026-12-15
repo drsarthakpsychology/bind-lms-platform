@@ -15,6 +15,17 @@
 --      lectures playing if a read rule is missing); it prints a notice instead,
 --      so a developer can check the rules first.
 --
+-- Row security, said plainly: this file never switches row security on. If it
+-- is already on, nothing changes. If it is off, the file only prints a notice
+-- saying so, and a developer decides. (On 15 Dec it was on for both tables.)
+--
+-- Not in this file, on purpose:
+--   * page_visits and doubts_legacy tables: their exact live shape must be
+--     copied from the live database first; writing them from guesses could
+--     make a rebuilt database differ from the live one.
+--   * One task per lecture: the owner has not yet confirmed that rule, so it
+--     is not made.
+--
 -- Safe to run twice: every step looks before it acts.
 
 begin;

@@ -4,7 +4,7 @@
 -- results; only wraps auth.uid(), auth.jwt(), is_admin() and is_super_admin()
 -- as (select ...) so Postgres works them out once.
 -- All-or-nothing: if any line fails, nothing changes.
--- Undo file: 2026_12_05_rls_initplan_UNDO.sql (restores the rules exactly).
+-- Undo file: supabase/migrations_undo/2026_12_05_rls_initplan_UNDO.sql (restores the rules exactly; not for pasting unless going back).
 -- =============================================================================
 begin;
 
