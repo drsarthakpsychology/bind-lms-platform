@@ -15,6 +15,7 @@ import type * as X from "./extra";
 import { PEOPLE_VIEWS, STAGES } from "./extra";
 import { inPeopleView } from "./format";
 import { liveMock, liveRoute } from "./mock-live";
+import { labList, labRecord } from "./mock-lab";
 import { opsMock, opsRoute } from "./mock-ops";
 import { tasksMock, tasksRoute } from "./mock-tasks";
 
@@ -781,6 +782,12 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
   }
   const r12 = opsRoute(is, body, role, ok, fail);
   if (r12) return is("PATCH", "/admin/lessons/:id") ? tasksMock.withNotice(r12, body) : r12;
+  /* ---------------------------------------------------------- lab work (read only) */
+  if (is("GET", "/admin/lab")) return ok(labList(query, empty));
+  if ((m = is("GET", "/admin/lab/:user/:exp"))) {
+    const r = labRecord(m[0]!, m[1]!, query.run);
+    return r ? ok(r) : notFound();
+  }
   const connected = liveRoute(is, body, s.students, ok, fail, empty);
   if (connected) return connected;
   return path.startsWith("/admin") ? notFound() : null;
