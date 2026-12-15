@@ -78,6 +78,14 @@ export function osceDebrief(id: unknown): Record<string, unknown> | null {
 }
 const osceSplit = () => ({ ...M.osce, debriefLater: true, stations: (M.osce.stations as Record<string, unknown>[]).map((s) => Object.fromEntries(Object.entries(s).filter(([k]) => !(OSCE_LATER as readonly string[]).includes(k)))) });
 
+/** The server's split Two-minute clinic payload (?split=1): one-liners only; play clinic.expert sends the topic and the expert side. */
+const CLINIC_START = ["id", "line"] as const;
+export function clinicExpert(id: unknown): Record<string, unknown> | null {
+  const c = (M.twoMinute.clinics as Record<string, unknown>[]).find((x) => x.id === id);
+  return c ? { id: c.id, topic: c.topic, objective: c.objective, expertDifferential: c.expertDifferential, expertNext: c.expertNext, lesson: c.lesson } : null;
+}
+const clinicSplit = () => ({ start: 0, expertLater: true, clinics: (M.twoMinute.clinics as Record<string, unknown>[]).map((c) => Object.fromEntries(CLINIC_START.map((k) => [k, c[k]]))) });
+
 export function practiseTool(id: string, q: URLSearchParams = new URLSearchParams()): C.PractiseTool {
   const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
   switch (id) {
@@ -98,7 +106,7 @@ export function practiseTool(id: string, q: URLSearchParams = new URLSearchParam
     case "osce":
       return tool("osce", "OSCE stations", ["One task against the clock, like the real exam.", "Voice works best."], q.get("split") === "1" ? osceSplit() : M.osce, library("osce", ids(M.osce.stations)), ["osce", "competency", "quiz"]);
     case "two-minute":
-      return tool("two-minute", "Two-minute clinic", ["Read the line, then start the clock.", "Type your top diagnoses and the one question you would ask next."], { start: 0, clinics: M.twoMinute.clinics }, library("two-minute", ids(M.twoMinute.clinics)), ["clinic"]);
+      return tool("two-minute", "Two-minute clinic", ["Read the line, then start the clock.", "Type your top diagnoses and the one question you would ask next."], q.get("split") === "1" ? clinicSplit() : { start: 0, clinics: M.twoMinute.clinics }, library("two-minute", ids(M.twoMinute.clinics)), ["clinic"]);
     case "formulation":
       return tool("formulation", "Build the formulation", ["Sort the factors into the 5 Ps.", "Write the story in your own words.", "Compare with the answer."], { cases: T.formulation }, library("formulation", ids(T.formulation)), ["formulation"]);
     case "weak-spots":

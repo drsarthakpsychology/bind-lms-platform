@@ -8,7 +8,8 @@ import { CaseMarkTag, RecycleNote } from "@/components/cases/case-mark";
 import * as React from "react";
 import { startHowTo, useHowTo } from "@/components/help/how-to";
 import { haptic } from "@/lib/haptics";
-import { CLINICS } from "@/lib/practice/clinic";
+import type { ClinicExpert, ClinicLine } from "@/lib/practice/clinic-split";
+import { loadClinicExpert } from "./actions";
 import { EndReaction } from "@/components/reactions/graphics";
 import type { Mood } from "@/lib/reactions/stickers";
 import { trySave } from "@/lib/save/client";
@@ -56,22 +57,27 @@ export function clinicMood(typed: string, expert: readonly string[]): Mood {
 /** A one-liner left half way (saved progress, src/lib/cases). */
 type Saved = { phase: "type"; seconds: number; differential: string; nextQuestion: string };
 
-export function TwoMinuteClinic({ start = 0, order, ctx }: { start?: number; order?: string[]; ctx?: CaseContext }) {
-  const [seq] = React.useState(() => (order ?? []).map((id) => CLINICS.findIndex((c) => c.id === id)).filter((i) => i >= 0));
-  const [itemIdx, setItemIdx] = React.useState(() => (seq.length ? seq[0] : ((Math.floor(start) % CLINICS.length) + CLINICS.length) % CLINICS.length));
+/**
+ * `deck`: every case's one-liner only (id and line, in the bank's order). The
+ * expert's side of a case is asked for from the server once the student
+ * compares or the clock runs out, so the answers never sit in the browser.
+ */
+export function TwoMinuteClinic({ deck, start = 0, order, ctx }: { deck: readonly ClinicLine[]; start?: number; order?: string[]; ctx?: CaseContext }) {
+  const [seq] = React.useState(() => (order ?? []).map((id) => deck.findIndex((c) => c.id === id)).filter((i) => i >= 0));
+  const [itemIdx, setItemIdx] = React.useState(() => (seq.length ? seq[0] : ((Math.floor(start) % deck.length) + deck.length) % deck.length));
   /** The next one-liner: on through the order, skipping any done in this browser meanwhile (unless every one is done). */
   const advance = (i: number) => {
-    if (!seq.length) return (i + 1) % CLINICS.length;
+    if (!seq.length) return (i + 1) % deck.length;
     const h = historyFor("two-minute");
     const at = seq.indexOf(i);
     const after = [...seq.slice(at + 1), ...seq.slice(0, Math.max(0, at))];
-    return after.find((k) => !h.has(CLINICS[k].id)) ?? after[0] ?? i;
+    return after.find((k) => !h.has(deck[k].id)) ?? after[0] ?? i;
   };
   const history = useToolHistory("two-minute", ctx?.history);
   const progress = useCaseProgress("two-minute", ctx?.progress);
   // A one-liner left half way opens where it was (the server's copy, so the first screen matches).
   const [first] = React.useState(() => {
-    const row = ctx?.progress.rows.find((r) => r.item === CLINICS[itemIdx]?.id && r.state !== null);
+    const row = ctx?.progress.rows.find((r) => r.item === deck[itemIdx]?.id && r.state !== null);
     const s = row?.state as Saved | undefined;
     return s && s.phase === "type" ? s : null;
   });
@@ -79,10 +85,25 @@ export function TwoMinuteClinic({ start = 0, order, ctx }: { start?: number; ord
   const [seconds, setSeconds] = React.useState(first ? Math.max(1, Math.min(120, Number(first.seconds) || 120)) : 120);
   const [differential, setDifferential] = React.useState(first?.differential ?? "");
   const [nextQuestion, setNextQuestion] = React.useState(first?.nextQuestion ?? "");
-  const item = CLINICS[itemIdx];
+  const item = deck[itemIdx];
+  // The expert's side of the open case, fetched when the comparison shows (null: it did not load).
+  const [got, setGot] = React.useState<{ id: string; expert: ClinicExpert | null } | null>(null);
+  const [tries, setTries] = React.useState(0);
+  React.useEffect(() => {
+    if (phase !== "compare") return;
+    let live = true;
+    const id = item.id;
+    loadClinicExpert(id).then(
+      (expert) => { if (live) setGot({ id, expert: expert && expert.id === id ? expert : null }); },
+      () => { if (live) setGot({ id, expert: null }); },
+    );
+    return () => { live = false; };
+  }, [phase, item.id, tries]);
+  /** undefined while it loads, null when it did not load. */
+  const expert = got && got.id === item.id ? got.expert : undefined;
   const now = ctx?.now ?? 0;
   const student = ctx?.student ?? "";
-  const marks = React.useMemo(() => arrangeCases(CLINICS, (c) => c.id, { history, now, student, started: progress.started }), [history, now, student, progress.started]);
+  const marks = React.useMemo(() => arrangeCases(deck, (c) => c.id, { history, now, student, started: progress.started }), [deck, history, now, student, progress.started]);
   const mark = marks.list.find((x) => x.id === item.id)?.mark ?? "new";
 
   // Keep the place saved while typing (ten-second steps for the clock).
@@ -206,7 +227,7 @@ export function TwoMinuteClinic({ start = 0, order, ctx }: { start?: number; ord
 
       {phase === "compare" ? (
         <div ref={compareRef} tabIndex={-1} className={cn("space-y-3 rounded-lg border-2 border-border bg-card p-4 hard-shadow-sm sm:p-5", FOCUS_BLOCK, mo.step)}>
-          <EndReaction mood={clinicMood(differential, item.expertDifferential)} seed={item.id} />
+          {expert ? <EndReaction mood={clinicMood(differential, expert.expertDifferential)} seed={item.id} /> : null}
           {seconds === 0 ? (
             <p className="flex items-center gap-1.5 text-small font-semibold">
               <Timer className="size-4" aria-hidden />
@@ -218,21 +239,34 @@ export function TwoMinuteClinic({ start = 0, order, ctx }: { start?: number; ord
             <p className="text-small font-medium text-muted-foreground">Your differential</p>
             <p className="text-small">{differential || "Nothing typed"}</p>
           </div>
-          <div style={{ ["--i" as string]: 2 }}>
-            <p className="text-small font-medium text-muted-foreground">Expert differential</p>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-small">
-              {item.expertDifferential.map((d, i) => (
-                <li key={i}>{d}</li>
-              ))}
-            </ul>
-          </div>
-          <div style={{ ["--i" as string]: 3 }}>
-            <p className="text-small font-medium text-muted-foreground">Best next question</p>
-            <p className="text-small">{item.expertNext}</p>
-          </div>
-          <div className="rounded-md border border-border bg-secondary/60 p-3 text-small" style={{ ["--i" as string]: 4 }}>
-            <span className="font-semibold">The lesson: </span>{item.lesson}
-          </div>
+          {expert ? (
+            <>
+              <div style={{ ["--i" as string]: 2 }}>
+                <p className="text-small font-medium text-muted-foreground">Expert differential</p>
+                <ul className="mt-1 list-disc space-y-1 pl-5 text-small">
+                  {expert.expertDifferential.map((d, i) => (
+                    <li key={i}>{d}</li>
+                  ))}
+                </ul>
+              </div>
+              <div style={{ ["--i" as string]: 3 }}>
+                <p className="text-small font-medium text-muted-foreground">Best next question</p>
+                <p className="text-small">{expert.expertNext}</p>
+              </div>
+              <div className="rounded-md border border-border bg-secondary/60 p-3 text-small" style={{ ["--i" as string]: 4 }}>
+                <span className="font-semibold">The lesson: </span>{expert.lesson}
+              </div>
+            </>
+          ) : expert === null ? (
+            <div role="alert" className="space-y-2 text-small">
+              <p>The expert answer did not load.</p>
+              <button type="button" onClick={() => { setGot(null); setTries((n) => n + 1); }} className="inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-4">
+                Try again
+              </button>
+            </div>
+          ) : (
+            <p role="status" className="text-small text-muted-foreground">Loading the expert answer.</p>
+          )}
           <button
             type="button"
             onClick={() => {
