@@ -6,13 +6,13 @@ import { View } from "react-native";
 
 import type { AskDoubtBody, AskDoubtResult } from "@/api/contract";
 import { messageOf } from "@/api/errors";
-import { useDoubts, useMe, useStudyHome } from "@/api/queries";
+import { qo, useDoubts, useMe, useStudyHome } from "@/api/queries";
 import { api } from "@/auth";
 import { Button, Chips, Field, Label, Screen, Stone, T } from "@/ds";
 import { toast } from "@/ds/toast";
 import { useDraft } from "@/lib/drafts";
 import { haptic } from "@/lib/haptics";
-import { useConductGate } from "@/screens/wall/conduct";
+import { FALLBACK_CONDUCT, useConductGate } from "@/screens/wall/conduct";
 import { space, useTheme } from "@/theme";
 
 const KINDS = [
@@ -51,7 +51,8 @@ export function AskScreen() {
   const studyOpen = me?.access?.can?.study !== false && !me?.access?.lecturesOnly;
   const topics = useTopicChoices(studyOpen);
   // The posting rules come with the doubts list (already loaded when Ask opens from it).
-  const gate = useConductGate(useDoubts(false).data?.conduct);
+  const doubts = useDoubts(false);
+  const gate = useConductGate(doubts.data?.conduct);
   // What is typed stays on the phone until it is sent.
   const draft = useDraft(DRAFT, { title, body, topic, kind: kind === "complaint" ? kind : "" }, (d) => {
     if (typeof d.title === "string") setTitle(d.title);
@@ -67,7 +68,18 @@ export function AskScreen() {
     }
     // The posting rules first, until agreed. Something is wrong goes only to the school: no rules step.
     if (kind === "complaint") return void send(false);
-    gate.check((agreed) => void send(agreed));
+    if (doubts.data) return gate.check((agreed) => void send(agreed));
+    // The doubts list (which carries the rules) is not here yet: fetch it now, so the step is never skipped.
+    void (async () => {
+      setBusy(true);
+      const rules = await qc
+        .fetchQuery(qo.doubts(false))
+        .then((d) => ({ ok: true as const, conduct: d.conduct }))
+        .catch(() => ({ ok: false as const, conduct: undefined }));
+      setBusy(false);
+      // Not fetched (no internet for a moment): the rules this app carries. An older server sends none: no step.
+      gate.check((agreed) => void send(agreed), rules.ok ? rules.conduct : FALLBACK_CONDUCT);
+    })();
   };
   const send = async (agreed: boolean) => {
     setBusy(true);
