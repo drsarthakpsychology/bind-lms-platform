@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { go, pushOnce } from "@/api/prefetch";
 
-import { Award, BellRing, BookOpenCheck, CircleHelp, MonitorSmartphone, ShieldCheck, ClipboardList, FileCheck, Flag, FlaskConical, Gauge, GraduationCap, KeyRound, LogOut, MailWarning, Megaphone, MessageCircleQuestion, Radar, Settings, ToggleRight, Trophy, UserX, Users } from "lucide-react-native";
+import { Award, BellRing, BookOpenCheck, CircleHelp, MonitorSmartphone, ShieldCheck, ClipboardList, FileCheck, Flag, FlaskConical, Gauge, GraduationCap, KeyRound, LogOut, MailWarning, Megaphone, MessageCircleQuestion, Microscope, Radar, Settings, ToggleRight, Trophy, UserX, Users } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -72,6 +72,7 @@ export function AdminMoreScreen() {
           <Row title="Forms" meta="Answers, and email who answered" icon={<IconDot icon={ClipboardList} />} onPress={() => pushOnce("/admin/forms")} testID="more-forms" />
           <Row title="Certificates" meta="Give certificates and badges, and see the ones given" icon={<IconDot icon={Award} />} onPress={() => pushOnce("/admin/certificates")} testID="more-certificates" />
           <Row title="Leaderboard" meta="Student points, by cohort" icon={<IconDot icon={Trophy} />} onPress={() => pushOnce("/admin/leaderboard")} testID="more-leaderboards" />
+          <Row title="Lab work" meta="Who did each practical, their numbers and reports" icon={<IconDot icon={Microscope} />} onPress={() => pushOnce("/admin/lab")} testID="more-lab" />
         </Panel>
       </Group>
       {/* View-only admins cannot change admins, add or remove anyone: the whole group is not offered. */}

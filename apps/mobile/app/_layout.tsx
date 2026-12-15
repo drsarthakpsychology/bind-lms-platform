@@ -275,6 +275,10 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="prep/mock/index" options={{ title: "" }} />
       <Stack.Screen name="prep/mock/[spec]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       <Stack.Screen name="prep/mock/result/[id]" options={{ title: "" }} />
+      <Stack.Screen name="prep/smart/quizzes" options={{ title: "" }} />
+      <Stack.Screen name="prep/smart/revise" options={{ title: "" }} />
+      <Stack.Screen name="prep/smart/play" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
+      <Stack.Screen name="prep/smart/coach" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       {/* Opened from the Notes hub's shelves: the shelf grows into the screen. */}
       <Stack.Screen name="medicines" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="notes/index" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />

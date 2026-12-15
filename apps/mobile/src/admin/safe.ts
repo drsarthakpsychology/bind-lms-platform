@@ -179,6 +179,7 @@ export function todoHref(web: string): { app: string } | { web: string } {
   if (path === "/admin/doubts") return { app: "/admin/doubts" };
   if (path.startsWith("/admin/credentials")) return { app: "/admin/certificates" };
   if (path === "/admin/forms") return { app: "/admin/forms" };
+  if (path === "/admin/lab") return { app: "/admin/lab" };
   return { web };
 }
 

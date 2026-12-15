@@ -15,6 +15,7 @@ import type { PrepHome as Home, PrepStats, PrepSubjectDetail } from "../contract
 import { Stagger } from "../fx";
 import { openRow } from "../hub";
 import { Tag } from "../parts";
+import { SmartRows } from "./smart";
 
 const enc = encodeURIComponent;
 /** "Answered 40 · 72% right", or nothing before the first answer. */
@@ -91,8 +92,9 @@ export function PrepHome() {
               })}
             </StaggerList>
           </Enter>
+          <SmartRows />
           {(d.canSave && d.saved) || d.more.some((r) => r.id !== "long" && r.id !== "mock") ? (
-            <Enter i={2} style={{ gap: space[2] }}>
+            <Enter i={3} style={{ gap: space[2] }}>
               <Label>More</Label>
               <RowList>
                 {d.canSave && d.saved ? <Row testID="prep-saved" title="Saved questions" meta="The ones you bookmarked" icon={<Bookmark size={20} color={c.muted} />} onPress={() => go("/prep/set?list=saved")} /> : null}
