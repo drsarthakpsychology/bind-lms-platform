@@ -4,8 +4,8 @@
  * edit. Mirrors the `src/lib/brand.ts` pattern (frozen const + helpers).
  *
  * Owner decisions of 15 Dec 2026: contact email admin@vibhapsychology.com,
- * grievance officer Kavya Bothra (COO), registered address the Ahmedabad
- * clinic at Mahakant Complex, service for adults 18 and over.
+ * grievance officer Kavya Bothra (COO), the registered address below, open to
+ * people aged 16 and over (under 18 with a parent or guardian's consent).
  * EFFECTIVE_DATE was resolved to the go-live date (2026-08-26). It binds the
  * policy version recorded at enrolment. Change it here if the publish date
  * differs.
@@ -23,8 +23,10 @@ export const LEGAL = {
   phone: "+91 78770 49920",
   /** Grievance Officer and data-protection contact. */
   grievanceOfficer: "Kavya Bothra, Chief Operating Officer (COO)",
-  /** Who may use the service: adults only (Play target audience matches). */
-  minimumAge: 18,
+  /** Youngest age we enrol (Play target audience: 16 to 17, and 18 and over). */
+  minimumAge: 16,
+  /** Below this age a parent or legal guardian must consent. */
+  guardianConsentUnder: 18,
   /** GST: not registered, GSTIN deliberately absent everywhere. */
   gstin: null as string | null,
   /** Course duration used across policies. */
@@ -32,10 +34,10 @@ export const LEGAL = {
   /** Live-attendance requirement for certification. */
   liveAttendanceRequirement: "50%",
   /**
-   * Registered address (Consumer Protection (E-Commerce) Rules, 2020). Given
-   * by the owner on 15 Dec 2026; PIN from public listings of the clinic.
+   * Registered address (Consumer Protection (E-Commerce) Rules, 2020), exactly
+   * as the owner gave it on 15 Dec 2026. It starts with the business name.
    */
-  registeredAddress: "M2, Mahakant Complex, Opp. V.S. Hospital, Ellisbridge, Paldi, Ahmedabad, Gujarat 380007, India",
+  registeredAddress: "VIBHA School of Psychology, M2, Mahakant Complex, Ellisbridge, Paldi, Ahmedabad, Gujarat 380007, India",
   /**
    * The date the policies took effect: set to the go-live date (2026-08-26).
    * Binds the policy version shown in enrolment records. ISO form so it is

@@ -95,7 +95,7 @@ Without this the app works, but nobody gets notifications.
    - **Organisation**: needs a D-U-N-S number for the business and a website. The business name and address are shown publicly on the store page. No closed test is needed.
    - **Personal**: shows your own legal name on the store page. Before the app can go public you must run a closed test with at least 12 testers for 14 days in a row (step 4.8).
    VIBHA School of Psychology is listed as a sole proprietorship. If you cannot get a D-U-N-S number quickly, choose **Personal** and start asking 12 students for their Gmail addresses now.
-3. Pay the one-time 25 US dollar fee and finish every identity check Google asks for (photo ID, phone, address). For the address use: `M2, Mahakant Complex, Opp. V.S. Hospital, Ellisbridge, Paldi, Ahmedabad, Gujarat 380007, India`. Contact email: `admin@vibhapsychology.com`.
+3. Pay the one-time 25 US dollar fee and finish every identity check Google asks for (photo ID, phone, address). For the address use: `VIBHA School of Psychology, M2, Mahakant Complex, Ellisbridge, Paldi, Ahmedabad, Gujarat 380007, India`. Contact email: `admin@vibhapsychology.com`.
 4. Wait for the email from Google saying the account is ready.
 
 ### 4.2 A login for Google's reviewers (5 minutes)
@@ -143,7 +143,7 @@ Left menu **Policy and programs** > **App content**. Each card is one box on tha
 2. **App access**: the reviewer login from step 4.2 and the note in `APP_CONTENT.md`.
 3. **Ads**: No.
 4. **Content rating**: the questionnaire answers in `APP_CONTENT.md`, then **Submit**.
-5. **Target audience and content**: tick only **18 and over**.
+5. **Target audience and content**: tick **16 to 17** and **18 and over** (nothing younger).
 6. **News apps**: No.
 7. **Health apps**: the three categories in `APP_CONTENT.md`.
 8. **Government apps**: No.
@@ -198,12 +198,12 @@ Skip this if you have an organisation account.
 
 ## Part 5. Tell students the policies changed (5 minutes)
 
-The Privacy Policy and Terms changed on 15 December 2026 (new contact email, 18 and over only, how long data is kept). The policy promises an email when changes matter.
+The Privacy Policy and Terms changed on 15 December 2026 (new contact email, the business address, the Grievance Officer's title, and how long data is kept). The policy promises an email when changes matter.
 
 1. On vibhapsychology.com as admin, send all enrolled students one email:
 
    ```
-   We have updated our Privacy Policy and Terms. What changed: our contact email is now admin@vibhapsychology.com, our courses and app are for people aged 18 and over, and the Privacy Policy now lists exactly how long we keep each kind of data. Read them at vibhapsychology.com/policies. Questions? Reply to admin@vibhapsychology.com.
+   We have updated our Privacy Policy and Terms. What changed: our contact email is now admin@vibhapsychology.com, our business address and Grievance Officer are listed in full, and the Privacy Policy now lists exactly how long we keep each kind of data. Read them at vibhapsychology.com/policies. Questions? Reply to admin@vibhapsychology.com.
    ```
 
 ## Part 6. Lecture qualities for videos you upload on the website (10 minutes, once)

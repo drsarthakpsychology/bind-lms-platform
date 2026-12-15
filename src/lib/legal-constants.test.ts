@@ -8,14 +8,15 @@ describe("legal constants — the single source of truth for policy pages", () =
     expect(LEGAL.contactEmail).toBe("admin@vibhapsychology.com");
     expect(LEGAL.phone).toBe("+91 78770 49920");
     expect(LEGAL.grievanceOfficer).toBe("Kavya Bothra, Chief Operating Officer (COO)");
-    expect(LEGAL.minimumAge).toBe(18);
+    expect(LEGAL.minimumAge).toBe(16);
+    expect(LEGAL.guardianConsentUnder).toBe(18);
     expect(LEGAL.gstin).toBeNull();
     expect(LEGAL.courseDuration).toBe("from a few weeks to three months or more, depending on the track");
     expect(LEGAL.liveAttendanceRequirement).toBe("50%");
   });
 
   it("holds the owner's registered address and the go-live date; nothing left unresolved", () => {
-    expect(LEGAL.registeredAddress).toBe("M2, Mahakant Complex, Opp. V.S. Hospital, Ellisbridge, Paldi, Ahmedabad, Gujarat 380007, India");
+    expect(LEGAL.registeredAddress).toBe("VIBHA School of Psychology, M2, Mahakant Complex, Ellisbridge, Paldi, Ahmedabad, Gujarat 380007, India");
     expect(LEGAL.effectiveDate).toBe("2026-08-26");
     expect(hasUnresolvedPlaceholders()).toBe(false);
   });

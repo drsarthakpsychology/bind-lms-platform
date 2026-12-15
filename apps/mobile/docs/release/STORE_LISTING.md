@@ -31,7 +31,7 @@ Psychology you can practise.
 
 Vibha Psychology is the app of VIBHA School of Psychology, a practical training programme in clinical psychology in Ahmedabad. Theory gives you the language; practice teaches you how to use it.
 
-The app is for our enrolled students, aged 18 and over. Sign in with the account the school gave you. If you are not a student yet, you can request an invitation from the app.
+The app is for our enrolled students, aged 16 and over. Sign in with the account the school gave you. If you are not a student yet, you can request an invitation from the app.
 
 WHAT YOU CAN DO
 

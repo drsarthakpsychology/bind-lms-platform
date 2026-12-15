@@ -80,13 +80,20 @@ describe("policies content access", () => {
     expect(getPolicy("privacy")!.body).toContain(LEGAL.contactEmail);
   });
 
-  it("says the service is for adults 18 and over, with no guardian path", () => {
+  it("says the service is open from 16, with a parent or guardian's consent under 18", () => {
     const privacy = getPolicy("privacy")!.body;
     const terms = getPolicy("terms")!.body;
-    expect(privacy).toContain("18 years of age or older");
-    expect(terms).toContain("18 years of age or older");
-    expect(privacy).not.toMatch(/guardian/i);
-    expect(terms).not.toMatch(/guardian/i);
+    expect(privacy).toContain("16 years or older");
+    expect(terms).toContain("16 years of age or older");
+    expect(privacy).toMatch(/parent or legal guardian/);
+    expect(terms).toMatch(/parent or legal guardian/);
+    expect(privacy).not.toMatch(/18 years of age or older/);
+  });
+
+  it("prints the registered address once in the terms contact, with no clinic name", () => {
+    const terms = getPolicy("terms")!.body;
+    expect(terms.split(LEGAL.registeredAddress).length - 1).toBe(1);
+    expect(terms).not.toMatch(/V\.S\. Hospital|clinic,? Mahakant/i);
   });
 
   it("extracts the on-this-page headings with matching anchor ids", () => {

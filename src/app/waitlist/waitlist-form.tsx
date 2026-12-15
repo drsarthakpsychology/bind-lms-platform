@@ -226,7 +226,7 @@ export function WaitlistForm() {
             className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[var(--brand)]"
           />
           <span>
-            I am 18 or over, I accept the Terms, the Refund and Cancellation Policy and the Privacy Policy, and I understand fees are non-refundable.
+            I am 16 or over (if I am under 18, my parent or guardian agrees), I accept the Terms, the Refund and Cancellation Policy and the Privacy Policy, and I understand fees are non-refundable.
           </span>
         </label>
         {/* The links sit outside the tick box, so a tap on one never ticks or unticks it. */}

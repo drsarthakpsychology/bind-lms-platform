@@ -105,7 +105,7 @@ Note that requests to erase data may be limited where we are legally required to
 
 ## 6.9 Children's data
 
-Our Services, including the Vibha Psychology app, are for adults **18 years of age or older** only. We do not knowingly enrol anyone under 18 or collect their data. If you believe someone under 18 has given us their data, contact [CONTACT_EMAIL] and we will delete it.
+Our Services, including the Vibha Psychology app, are open to people aged **16 years or older**. We do not enrol anyone under 16. Where a learner is 16 or 17, we process their data only with verifiable consent from a parent or legal guardian, and we do not undertake tracking, behavioural monitoring, or targeted advertising directed at them. If you believe someone's data has been collected without proper consent, or that someone under 16 has given us their data, contact [CONTACT_EMAIL] and we will delete it.
 
 ## 6.10 The Vibha Psychology app
 

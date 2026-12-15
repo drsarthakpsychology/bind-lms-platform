@@ -52,9 +52,11 @@ Click **Start questionnaire**.
 
 ## Target audience and content
 
-- Target age: tick only **18 and over**. (The service is for adults only: the Terms, section 1.2, and the Privacy Policy, section 6.9, say 18 and over, and the request form in the app asks the person to confirm they are 18 or over.)
+- Target age groups: tick **16 to 17** and **18 and over**. Leave every younger group empty (nothing under 13, so the Families programme does not apply).
+- Why both: the school enrols people aged 16 and over; under 18 needs a parent or guardian's consent (Terms, section 1.2; Privacy Policy, section 6.9; the request form in the app asks the person to confirm this).
 - Could your app unintentionally appeal to children? **No**.
-- If asked whether the app has an age check: accounts are made by the school for enrolled adults only; there is no public sign-up.
+- If asked whether the app has an age check: accounts are made by the school for enrolled students only; there is no public sign-up.
+- Keep in mind: because teenagers (16 and 17) use the app, everything in it must stay suitable for 16 and over. The study material covers medicines, alcohol and addiction for teaching only, which fits the content rating answers above; nothing may show or encourage use, and no adult or dating content, ads or payments may ever be added.
 - Click **Save**.
 
 ## News apps

@@ -8,7 +8,7 @@ order: 1
 
 ## 1.1 About these Terms
 
-These Terms and Conditions ("Terms") govern your access to and use of the website vibhapsychology.com, the VIBHA School of Psychology learning platform, and all courses, cohorts, workshops, and related services (collectively, the "Services") offered by VIBHA School of Psychology, a sole proprietorship registered in India with its principal place of business at [REGISTERED_ADDRESS] ("VIBHA School of Psychology", "we", "us", "our").
+These Terms and Conditions ("Terms") govern your access to and use of the website vibhapsychology.com, the VIBHA School of Psychology learning platform, and all courses, cohorts, workshops, and related services (collectively, the "Services") offered by VIBHA School of Psychology, a sole proprietorship registered in India with its principal place of business at the address in section 1.17 ("VIBHA School of Psychology", "we", "us", "our").
 
 By accessing our website, registering for a course, or making payment, you enter into a binding agreement with us on these Terms. If you do not agree, do not use the Services.
 
@@ -18,7 +18,7 @@ These Terms are published in accordance with the Information Technology Act, 200
 
 You may enrol only if you:
 
-- are **18 years of age or older** and legally capable of entering into a binding contract under the Indian Contract Act, 1872 (our Services, including the Vibha Psychology app, are for adults only, and we do not accept enrolments from anyone under 18);
+- are **16 years of age or older** (we do not enrol anyone under 16); and, if you are under 18 or otherwise not legally capable of entering into a binding contract under the Indian Contract Act, 1872, enrol with the consent of a parent or legal guardian who accepts these Terms on your behalf;
 - provide accurate, current and complete information during registration; and
 - meet any academic or professional prerequisites stated on the course page.
 
@@ -132,7 +132,6 @@ These Terms, together with the policies referenced in them, constitute the entir
 
 ## 1.17 Contact
 
-VIBHA School of Psychology
 [REGISTERED_ADDRESS]
 Email: [CONTACT_EMAIL]
 Phone: +91 78770 49920
