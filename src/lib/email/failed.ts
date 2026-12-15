@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { allRowsIn } from "@/lib/db/all-rows";
 import { openFailures, type FailRow } from "./failed-pick";
 
 const COLS = "id, recipient, name, subject, template_id, status, error_reason, sent_at, created_at, body_text, delivered_at, opened_at, clicked_at, bounced_at";
@@ -21,12 +22,9 @@ export async function loadOpenFailures<T extends FailRow = FailRow & Record<stri
   const rows = (failed ?? []) as unknown as T[];
   if (!rows.length) return [];
   const emails = [...new Set(rows.map((r) => r.recipient))];
-  const { data: ok } = await admin
-    .from("email_sends")
-    .select("recipient, created_at")
-    .in("recipient", emails.slice(0, 500))
-    .in("status", ["sent", "delivered"])
-    .limit(5000);
+  const { data: ok } = await allRowsIn(emails.slice(0, 500), (chunk) =>
+    admin.from("email_sends").select("id, recipient, created_at").in("recipient", chunk).in("status", ["sent", "delivered"]).order("id"),
+  );
   return openFailures(rows, (ok ?? []) as { recipient: string; created_at: string }[]).slice(0, limit);
 }
 

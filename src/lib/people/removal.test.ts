@@ -242,7 +242,7 @@ describe("deleteAccount", () => {
     // A query that answers "column missing" however it is chained.
     const failing = (error: { code: string; message: string }) => {
       const f: Record<string, unknown> = {};
-      for (const k of ["eq", "limit", "maybeSingle", "order", "in"]) f[k] = () => f;
+      for (const k of ["eq", "limit", "maybeSingle", "order", "in", "range"]) f[k] = () => f;
       f.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: null, error }).then(ok);
       return f;
     };
