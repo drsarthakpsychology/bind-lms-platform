@@ -37,7 +37,8 @@ export const scanIdentifySchema = z.object({ token: z.string().trim().min(10).ma
 /** `direction` is required: the server never guesses it. `attemptId` is one Confirm press. */
 export const scanConfirmSchema = z.object({ ticket: z.string().trim().min(20).max(200), direction: z.enum(["in", "out"]), attemptId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/) });
 
-export const leaveSchema = z.object({ sessionIds: z.array(uuid).min(1).max(60), reason: text(500).min(2), cohortId: uuid.optional() });
+/** `clientId` (round 15, optional): one per filled form, sent again on Try again, so a retry after a timeout never makes a second request. */
+export const leaveSchema = z.object({ sessionIds: z.array(uuid).min(1).max(60), reason: text(500).min(2), cohortId: uuid.optional(), clientId: z.string().trim().regex(/^[A-Za-z0-9_-]{8,64}$/).optional() });
 export const earlyLeaveSchema = z.object({ sessionId: uuid, leaveAt: time, reason: text(500).min(2), cohortId: uuid.optional() });
 export const batchSchema = z.object({ batch, cohortId: uuid.optional() });
 export const caseLogSchema = z.object({ assignmentId: uuid, cases: z.number().int().min(0).max(50), absent: z.boolean().optional(), note: text(200).optional() });

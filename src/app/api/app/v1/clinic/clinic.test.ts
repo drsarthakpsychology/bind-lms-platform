@@ -276,6 +276,20 @@ describe("clinic: QR attendance", () => {
 });
 
 describe("clinic: leave", () => {
+  it("Try again with the same client id answers the stored request; no second one; a bad client id is refused (round 15)", async () => {
+    const body = { sessionIds: [TOMORROW], reason: "Family function", clientId: "form-7f3a9c21" };
+    const first = await send(askLeave, "/clinic/leave", T.student, body);
+    expect(first.status).toBe(200);
+    const again = await send(askLeave, "/clinic/leave", T.student, body);
+    expect(again.status).toBe(200);
+    expect(again.data.id).toBe(first.data.id);
+    expect(G.db.tables.clinic_leave_requests!.filter((r) => r.user_id === STUDENT_ID && r.kind === "leave")).toHaveLength(1);
+    // A new form (new client id) for the same session is still "already asked"; an older app without one too.
+    expect((await send(askLeave, "/clinic/leave", T.student, { ...body, clientId: "form-00000002" })).status).toBe(400);
+    expect((await send(askLeave, "/clinic/leave", T.student, { sessionIds: [TOMORROW], reason: "Again" })).status).toBe(400);
+    expect((await send(askLeave, "/clinic/leave", T.student, { ...body, clientId: "bad id!" })).status).toBe(400);
+  });
+
   it("asks for leave over the limit; the admin sets allowances, approves; the student is told", async () => {
     const asked = await send(askLeave, "/clinic/leave", T.student, { sessionIds: [TOMORROW], reason: "Family function" });
     expect(asked.status).toBe(200);

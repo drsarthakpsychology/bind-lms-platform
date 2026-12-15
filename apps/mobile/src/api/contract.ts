@@ -1594,7 +1594,12 @@ export type ClinicLeaveBalance = { allowance: number; used: number; pending: num
 /** GET /clinic/leave */
 export type ClinicMyLeave = { v: 1; cohortId: string | null; balance: ClinicLeaveBalance; requests: ClinicLeaveRequest[] };
 /** POST /clinic/leave */
-export type ClinicLeaveBody = { sessionIds: string[]; reason: string };
+export type ClinicLeaveBody = {
+  sessionIds: string[];
+  reason: string;
+  /** Round 15, optional: one id per filled form (8 to 64 letters, digits, - or _), the same on Try again. A repeat answers the request already stored instead of making a second one. Older servers ignore it. */
+  clientId?: string;
+};
 /** POST /clinic/leave/early */
 export type ClinicEarlyLeaveBody = { sessionId: string; leaveAt: string; reason: string };
 
