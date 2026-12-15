@@ -11,7 +11,7 @@ Paste: `https://vibhapsychology.com/policies/privacy` > **Save**.
 - Pick **All or some functionality in my app is restricted**.
 - Click **Add instructions**. Fill in:
   - Name: `Student account`
-  - Username: the email of the reviewer account you made (OWNER_STEPS.md, step 4.1)
+  - Username: the email of the reviewer account you made (OWNER_STEPS.md, step 4.2)
   - Password: its password
   - Any other information to access your app: paste this:
 
