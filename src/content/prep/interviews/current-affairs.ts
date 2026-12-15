@@ -1,5 +1,6 @@
 import type { InterviewQuestion } from "@/lib/prep/types";
 import { ivkit } from "../qb5-kit";
+import { CURRENT_AFFAIRS_2 } from "./current-affairs-2";
 
 /** Mock interview bank · current affairs in Indian mental health. Facts dated "as of Nov 2026". Ordered foundation to advanced. */
 const iv = ivkit("current-affairs", ["mcp-entrance"]);
@@ -425,4 +426,4 @@ const ITEMS: InterviewQuestion[] = [
     ]),
 ];
 
-export const INTERVIEWS: InterviewQuestion[] = ITEMS.sort((a, b) => a.difficulty - b.difficulty);
+export const INTERVIEWS: InterviewQuestion[] = [...ITEMS, ...CURRENT_AFFAIRS_2].sort((a, b) => a.difficulty - b.difficulty);
