@@ -121,6 +121,16 @@ export function resetChosenQuality(): void {
   chosenQuality = "auto";
 }
 
+// A different person (signed out, or another account on this phone) starts at Auto and 1x.
+let lastPerson: string | null = session.store.get().me?.id ?? null;
+session.store.subscribe(() => {
+  const now = session.store.get().me?.id ?? null;
+  if (now === lastPerson) return;
+  lastPerson = now;
+  resetChosenRate();
+  resetChosenQuality();
+});
+
 function RealSurface({ access, children }: { access: StreamAccess; children: (p: Playback) => React.ReactNode }) {
   const player = useVideoPlayer({ uri: access.url, headers: access.headers, contentType: access.mediaType === "hls" ? "hls" : "progressive" }, (p) => {
     p.timeUpdateEventInterval = 1;

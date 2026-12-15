@@ -163,4 +163,29 @@ describe("Quality on the real stream", () => {
     expect(screen.getByTestId("player-captured")).toBeTruthy();
     expect(fake.pause).toHaveBeenCalled();
   });
+
+  it("signing out sets the next person back to Auto and normal speed", async () => {
+    await loaded();
+    await fireEvent.press(screen.getByTestId("player-quality"));
+    await fireEvent.press(screen.getByTestId("player-quality-480"));
+    await fireEvent.press(screen.getByTestId("player-speed"));
+    expect(screen.getByLabelText("Quality 480p. Change quality")).toBeTruthy();
+    expect(screen.getByLabelText("Speed 1.25x. Change speed")).toBeTruthy();
+    await act(async () => {
+      await screen.unmount();
+    });
+    await act(async () => {
+      await session.signOut();
+    });
+    // Sign in for real (the stream stand-in would answer the sign-in too), then back to the stand-in.
+    (api.post as jest.Mock).mockRestore();
+    await session.signIn("ananya@example.com", "pw");
+    await session.choosePin("2580");
+    jest.spyOn(api, "post").mockResolvedValue(stream);
+    fake.maxResolution = undefined;
+    await loaded();
+    expect(screen.getByLabelText("Quality Auto. Change quality")).toBeTruthy();
+    expect(screen.getByLabelText("Speed 1x. Change speed")).toBeTruthy();
+    expect(fake.maxResolution).toBeUndefined();
+  });
 });
