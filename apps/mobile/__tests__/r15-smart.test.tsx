@@ -146,6 +146,28 @@ describe("quiz path and a lesson", () => {
   });
 });
 
+describe("a round the server will not count", () => {
+  it("says so in a plain line and stays on the screen (no crash, no payout)", async () => {
+    const real = api.post.bind(api);
+    const spy = jest.spyOn(api, "post").mockImplementation(((path: string, body?: unknown, opts?: never) => (path.endsWith("/finish") ? Promise.reject(new ApiFailure("bad_request", "That round can't be counted. Start it again.", 400)) : real(path, body, opts))) as typeof api.post);
+    try {
+      params.mockReturnValue({ lesson: "signs-1" });
+      await render(<SmartPlayScreen />);
+      const steps: string[][] = [["smart-option-1"], ["smart-tf-true"], ["smart-left-0", "smart-right-1", "smart-left-1", "smart-right-0"], ["smart-step-1", "smart-step-2", "smart-step-0"], ["smart-sort-0-0", "smart-sort-1-1"]];
+      for (const taps of steps) {
+        for (const t of taps) await press(t);
+        await press("smart-check");
+        await press("smart-next");
+      }
+      await waitFor(() => expect(screen.getByText("That round can't be counted. Start it again.")).toBeTruthy(), { timeout: 4000 });
+      expect(screen.queryByTestId("smart-payout")).toBeNull();
+      expect(screen.getByTestId("smart-play")).toBeTruthy();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
+
 describe("coach", () => {
   it("teaches, asks, gives a second chance after a miss, and shows what changed", async () => {
     await render(<SmartCoachScreen />);

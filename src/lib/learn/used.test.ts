@@ -1,28 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { emptyState, normalise, rememberUsed, USED_RUNS_MAX } from "./engine";
+import { addUsed, emptyState, isUsed, liveUsed, normalise, USED_TICKETS_MAX } from "./engine";
 import { mergeCopies } from "./merge";
 
-/** The app's paid rounds and used checks (Smart practice): kept by every load and every save. */
+/** The app's paid rounds and used checks (Smart practice): each held until its token expires. */
 describe("used runs and tickets", () => {
-  it("normalise keeps them, drops junk, and stays bounded", () => {
-    const s = normalise({ usedRuns: ["abc", 5, "bad id!", ...Array.from({ length: 60 }, (_, i) => `r${i}`)], usedTickets: ["C:x"] });
-    expect(s.usedRuns).toHaveLength(USED_RUNS_MAX);
-    expect(s.usedRuns!.at(-1)).toBe("r59");
-    expect(s.usedRuns).not.toContain("bad id!");
-    expect(s.usedTickets).toEqual(["C:x"]);
+  const now = 1_000_000;
+  it("normalise keeps valid entries and drops junk", () => {
+    const s = normalise({ usedRuns: { abc: now + 5, "bad id!": now + 5, x: "soon" }, usedTickets: { "C:x": now + 9 } });
+    expect(s.usedRuns).toEqual({ abc: now + 5 });
+    expect(s.usedTickets).toEqual({ "C:x": now + 9 });
     expect(normalise({}).usedRuns).toBeUndefined();
+    expect(normalise({ usedRuns: ["old", "list"] }).usedRuns).toBeUndefined();
   });
-  it("rememberUsed adds once, newest last", () => {
-    expect(rememberUsed(["a", "b"], ["a"], 5)).toEqual(["b", "a"]);
-    expect(rememberUsed(["a", "b"], ["c"], 2)).toEqual(["b", "c"]);
+  it("adds until full, then refuses rather than forgetting a live entry; expired ones go", () => {
+    const fullOf = (until: number) => Object.fromEntries(Array.from({ length: USED_TICKETS_MAX }, (_, i) => [`t${i}`, until]));
+    expect(addUsed(fullOf(now + 10), "new", now + 10, now, USED_TICKETS_MAX)).toBeNull();
+    expect(addUsed(fullOf(now - 1), "new", now + 10, now, USED_TICKETS_MAX)).toEqual({ new: now + 10 });
+    expect(isUsed({ a: now + 1 }, "a", now)).toBe(true);
+    expect(isUsed({ a: now - 1 }, "a", now)).toBe(false);
+    expect(liveUsed({ a: now - 1, b: now + 1 }, now)).toEqual({ b: now + 1 });
   });
-  it("a website save from a copy without them does not strip them", () => {
-    const stored = { ...emptyState(), usedRuns: ["run1"], usedTickets: ["C:t1"] };
-    const browser = { ...emptyState(), xp: 10 };
-    const joined = mergeCopies(normalise(browser), normalise(stored));
-    expect(joined.usedRuns).toEqual(["run1"]);
-    expect(joined.usedTickets).toEqual(["C:t1"]);
-    const both = mergeCopies({ ...emptyState(), usedRuns: ["run2"] }, stored);
-    expect(both.usedRuns).toEqual(["run1", "run2"]);
+  it("joining two copies keeps every id at its later expiry", () => {
+    const stored = { ...emptyState(), usedRuns: { run1: now + 5 } };
+    const joined = mergeCopies(normalise({ ...emptyState(), xp: 10 }), normalise(stored));
+    expect(joined.usedRuns).toEqual({ run1: now + 5 });
+    expect(mergeCopies({ ...emptyState(), usedRuns: { run1: now + 9, run2: now } }, stored).usedRuns).toEqual({ run1: now + 9, run2: now });
   });
 });

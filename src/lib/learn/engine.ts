@@ -50,28 +50,57 @@ export type LearnState = {
   /** Psychology Lab: experiment id → record. */
   lab: Record<string, LabRecord>;
   /**
-   * Server-graded rounds already paid (the app's Smart practice), newest last,
-   * at most USED_RUNS_MAX. A run id here is never paid again.
+   * Server-graded rounds already paid (the app's Smart practice): run id to
+   * the time (ms) its token expires. Owned by the server: a browser save never
+   * changes it (see writeLearnState).
    */
-  usedRuns?: string[];
-  /** Server-graded checks already made (coach tickets, first checks of a lesson item), newest last, at most USED_TICKETS_MAX. */
-  usedTickets?: string[];
+  usedRuns?: UsedMap;
+  /** Server-graded checks already made (coach tickets, first checks of a lesson item): id to expiry (ms). */
+  usedTickets?: UsedMap;
 };
 
-export const USED_RUNS_MAX = 50;
-export const USED_TICKETS_MAX = 500;
+/** Used ids with the time each stops mattering (its token's expiry, in ms). */
+export type UsedMap = Record<string, number>;
+/** Hard ceilings. When full, new ones are refused; an entry is only ever dropped once it has expired. */
+export const USED_RUNS_MAX = 200;
+export const USED_TICKETS_MAX = 3000;
 const USED_ID = /^[A-Za-z0-9:_-]{1,80}$/;
 
-/** Add ids to a bounded "already used" list: no repeats, newest last, the oldest dropped past `max`. */
-export function rememberUsed(list: readonly string[] | undefined, ids: readonly string[], max: number): string[] {
-  const out = (list ?? []).filter((x) => !ids.includes(x));
-  for (const id of ids) if (USED_ID.test(id) && !out.includes(id)) out.push(id);
-  return out.slice(-max);
+/** The entries that still matter at `now`. */
+export function liveUsed(m: UsedMap | undefined, now: number): UsedMap {
+  const out: UsedMap = {};
+  for (const [k, v] of Object.entries(m ?? {})) if (v > now) out[k] = v;
+  return out;
 }
 
-function usedList(x: unknown, max: number): string[] | undefined {
-  if (!Array.isArray(x)) return undefined;
-  return rememberUsed([], x.filter((v): v is string => typeof v === "string"), max);
+/** True when `id` is used and not yet expired. */
+export const isUsed = (m: UsedMap | undefined, id: string, now: number): boolean => (m?.[id] ?? 0) > now;
+
+/**
+ * Mark `id` used until `expires`, dropping only expired entries. Null when the
+ * list is full of live entries: the caller refuses instead of forgetting one.
+ */
+export function addUsed(m: UsedMap | undefined, id: string, expires: number, now: number, max: number): UsedMap | null {
+  if (!USED_ID.test(id)) return null;
+  const live = liveUsed(m, now);
+  if (!(id in live) && Object.keys(live).length >= max) return null;
+  live[id] = Math.max(live[id] ?? 0, expires);
+  return live;
+}
+
+/** Two copies joined: every id, at its later expiry. */
+export function joinUsed(a: UsedMap | undefined, b: UsedMap | undefined): UsedMap | undefined {
+  if (!a && !b) return undefined;
+  const out: UsedMap = { ...(a ?? {}) };
+  for (const [k, v] of Object.entries(b ?? {})) out[k] = Math.max(out[k] ?? 0, v);
+  return out;
+}
+
+function usedMap(x: unknown, max: number): UsedMap | undefined {
+  if (!x || typeof x !== "object" || Array.isArray(x)) return undefined;
+  // Valid entries only; past the ceiling (never reached through the server) the latest expiries are kept.
+  const entries = Object.entries(x as Record<string, unknown>).filter((e): e is [string, number] => USED_ID.test(e[0]) && typeof e[1] === "number" && Number.isFinite(e[1]) && e[1] > 0);
+  return Object.fromEntries(entries.sort((p, q) => q[1] - p[1]).slice(0, max));
 }
 
 /** One Psychology Lab experiment, for one student. */
@@ -248,8 +277,8 @@ export function normalise(raw: unknown): LearnState {
 }
 
 function used(r: Record<string, unknown>): Pick<LearnState, "usedRuns" | "usedTickets"> {
-  const runs = usedList(r.usedRuns, USED_RUNS_MAX);
-  const tickets = usedList(r.usedTickets, USED_TICKETS_MAX);
+  const runs = usedMap(r.usedRuns, USED_RUNS_MAX);
+  const tickets = usedMap(r.usedTickets, USED_TICKETS_MAX);
   return { ...(runs ? { usedRuns: runs } : {}), ...(tickets ? { usedTickets: tickets } : {}) };
 }
 
