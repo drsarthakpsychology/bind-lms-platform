@@ -1,31 +1,24 @@
-import { Skeleton } from "@/components/ui/skeleton";
-import { LoadingFrame } from "@/components/design-system/slow-state";
 import { AdminLoading } from "./_v2/v2-context";
+import { AdminShape, BlockShape, RowsShape, TableShape } from "./_v2/loading-shapes";
 
+/** Today while it loads: the title and its counts line, Needs a look beside On VIBHA now, then Cohorts. */
 export default function Loading() {
   return (
     <AdminLoading
-      rows={8}
-      old={
-        <LoadingFrame>
-          <div className="mx-auto w-full max-w-6xl space-y-6">
-            <div className="space-y-3">
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="h-8 w-56" />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-24 rounded-lg border-2 border-border" />
-              ))}
-            </div>
-            <Skeleton className="h-10 w-52 rounded-lg border-2 border-border" />
-            <div className="space-y-3">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-16 rounded-lg border-2 border-border" />
-              ))}
-            </div>
+      shape={
+        <AdminShape title="Today" lead actions={3}>
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-6)] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-[var(--ds-7)]">
+            <BlockShape title="Needs a look">
+              <RowsShape n={4} lead />
+            </BlockShape>
+            <BlockShape title="On VIBHA now">
+              <RowsShape n={5} sub={false} />
+            </BlockShape>
           </div>
-        </LoadingFrame>
+          <BlockShape title="Cohorts">
+            <TableShape columns={5} rows={3} />
+          </BlockShape>
+        </AdminShape>
       }
     />
   );

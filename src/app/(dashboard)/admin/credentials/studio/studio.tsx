@@ -1,5 +1,6 @@
 "use client";
 
+import { Bone } from "@/components/ds/loading";
 import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -17,7 +18,11 @@ import { issueStudioCertificates } from "./actions";
 
 const StudioPreview = dynamic(() => import("./studio-preview"), {
   ssr: false,
-  loading: () => <div className="aspect-[842/595] w-full animate-pulse bg-[var(--ds-tint)] motion-reduce:animate-none" aria-label="Loading the certificate" />,
+  loading: () => (
+    <div role="status" aria-label="Loading the certificate">
+      <Bone className="block aspect-[842/595] w-full" />
+    </div>
+  ),
 });
 
 export type StudioStudent = PickStudent;

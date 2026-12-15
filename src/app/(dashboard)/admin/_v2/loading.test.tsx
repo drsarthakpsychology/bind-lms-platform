@@ -7,6 +7,8 @@ import { ListSkeleton } from "./kit";
 import { AdminShape, BlockShape, TableShape, TabsShape } from "./loading-shapes";
 import ClinicLeaveLoading from "../clinic/leave/loading";
 import StudentLoading from "../students/[id]/loading";
+import TodayLoading from "../loading";
+import SubmissionsLoading from "../submissions/loading";
 
 describe("admin loading (new design)", () => {
   it("is calm: still shapes, no endless pulse, busy for screen readers, list rows in place", () => {
@@ -78,5 +80,18 @@ describe("admin loading (new design)", () => {
     );
     expect(old.container.querySelector("[data-admin-shape]")).toBeNull();
     expect(old.container.querySelector('[aria-busy="true"]')).not.toBeNull();
+  });
+
+  it("Today and Submissions load in their own shape, with their real headings and no pulse", () => {
+    const { container } = render(
+      <AdminV2Provider value>
+        <TodayLoading />
+        <SubmissionsLoading />
+      </AdminV2Provider>,
+    );
+    expect(container.querySelectorAll("[data-admin-shape]")).toHaveLength(2);
+    expect(container.innerHTML).not.toMatch(/animate-pulse/);
+    for (const words of ["Today", "Needs a look", "On VIBHA now", "Cohorts", "Submissions", "To check", "Graded"]) expect(container.textContent).toContain(words);
+    expect(container.textContent).not.toMatch(/[\u2013\u2014]/);
   });
 });

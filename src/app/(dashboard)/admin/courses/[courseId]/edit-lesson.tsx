@@ -1,5 +1,6 @@
 "use client";
 
+import { Bone } from "@/components/ds/loading";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, Pencil } from "lucide-react";
@@ -170,10 +171,10 @@ export function EditLesson({
             </div>
           ) : (
             <div aria-busy="true" aria-label="Opening the task" className="space-y-2 rounded-md border-2 border-border bg-card p-4">
-              <div className="h-4 w-36 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+              <Bone className="block h-4 w-36 rounded" />
               <div className="grid gap-2 sm:grid-cols-2">
                 {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="h-14 animate-pulse rounded-md bg-muted motion-reduce:animate-none" />
+                  <Bone key={i} className="block h-14 rounded-md" />
                 ))}
               </div>
             </div>

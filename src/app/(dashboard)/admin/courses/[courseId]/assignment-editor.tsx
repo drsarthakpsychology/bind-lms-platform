@@ -1,5 +1,6 @@
 "use client";
 
+import { Bone } from "@/components/ds/loading";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, Pencil, Trash2, X } from "lucide-react";
@@ -118,8 +119,8 @@ export function AssignmentEditor({
   if (!loaded) {
     return (
       <div aria-busy="true" aria-label="Opening the task" className="space-y-2 rounded-md border-2 border-border bg-card p-4">
-        <div className="h-4 w-40 animate-pulse rounded bg-muted motion-reduce:animate-none" />
-        <div className="h-12 animate-pulse rounded-md bg-muted motion-reduce:animate-none" />
+        <Bone className="block h-4 w-40 rounded" />
+        <Bone className="block h-12 rounded-md" />
       </div>
     );
   }
