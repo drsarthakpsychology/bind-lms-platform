@@ -37,7 +37,8 @@ describe("useOptimisticSave", () => {
     render(<Switch save={save} />);
     fireEvent.click(screen.getByRole("button", { name: "Off" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Not authorized."));
-    expect(screen.getByRole("button", { name: "Off" })).toBeInTheDocument();
+    // The value goes back when the save's transition ends, which can be a tick after the line shows.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Off" })).toBeInTheDocument());
   });
 
   it("sends once when tapped twice while waiting", async () => {

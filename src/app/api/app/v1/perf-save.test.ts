@@ -51,7 +51,7 @@ const CASES: Case[] = [
     body: { picks: cpPicks },
     maxDepth: 4,
   },
-  { name: "module test", path: `/study/modules/${m.id}/test`, mod: () => import("./study/modules/[moduleId]/test/route"), params: { moduleId: m.id }, body: { picks: testPicks }, maxDepth: 7 },
+  { name: "module test", path: `/study/modules/${m.id}/test`, mod: () => import("./study/modules/[moduleId]/test/route"), params: { moduleId: m.id }, body: { picks: testPicks }, maxDepth: 8 }, // 8: the save re-reads the row so a save in between is kept, and one learn_events row records the sitting
   { name: "play sort/load (read)", path: "/play/sort/load", mod: () => import("./play/[game]/[action]/route"), params: { game: "sort", action: "load" }, body: { args: [{ mode: "daily", tier: "basic" }] }, maxDepth: 5 },
   { name: "play blitz/start (write)", path: "/play/blitz/start", mod: () => import("./play/[game]/[action]/route"), params: { game: "blitz", action: "start" }, body: { args: [{}] }, maxDepth: 4 },
 ];

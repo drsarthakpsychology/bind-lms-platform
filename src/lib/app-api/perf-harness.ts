@@ -84,6 +84,8 @@ export function installFakeSupabase(opts: { url: string; delayMs: number; user: 
     const accept = headers.get("accept") ?? "";
     const range = `0-${Math.max(rows.length - 1, 0)}/${rows.length}`;
     if (method === "HEAD") return new Response(null, { status: 200, headers: { "content-range": `*/${rows.length}` } });
+    // An update that asks for the changed rows back (`.update().select()`, a checked save) gets the matched rows.
+    if (method === "PATCH" && (headers.get("prefer") ?? "").includes("return=representation")) return Response.json(rows, { headers: { "content-range": range } });
     if (method !== "GET") return new Response(method === "POST" ? JSON.stringify(rows.slice(0, 1)) : null, { status: method === "POST" ? 201 : 204, headers: { "content-type": "application/json" } });
     if (accept.includes("vnd.pgrst.object")) {
       if (!rows.length) return Response.json({ code: "PGRST116", message: "no rows", details: null, hint: null }, { status: 406 });
