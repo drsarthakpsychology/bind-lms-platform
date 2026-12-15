@@ -4,8 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, KeyRound, Loader2 } from "lucide-react";
 import { setMasterEnabled, setMasterPassword } from "./master-actions";
-import { SaveError } from "@/components/ds/save";
-import { useOptimisticSave } from "@/components/admin/optimistic";
+import { PendingRing, SaveError, useSaveState } from "@/components/ds/save";
 
 /**
  * The admin support key. On the normal sign-in page, the admin can type a
@@ -26,8 +25,15 @@ export function MasterPasswordCard({
   const [show, setShow] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
-  // On and Off flip on the tap; a failed save flips it back and says why.
-  const enabled = useOptimisticSave(state.enabled);
+  // On and Off is a security setting: it changes only once the server has said yes. While it waits the button is busy; a failure says why.
+  const toggling = useSaveState();
+  const [on, setOn] = React.useState(state.enabled);
+  const [seen, setSeen] = React.useState(state.enabled);
+  if (seen !== state.enabled) {
+    setSeen(state.enabled);
+    setOn(state.enabled);
+  }
+  const enabled = { shown: on, busy: toggling.pending, error: toggling.error };
 
   const save = async () => {
     if (busy) return;
@@ -45,10 +51,13 @@ export function MasterPasswordCard({
     }
   };
 
-  const toggle = (on: boolean) => {
-    if (busy) return;
+  const toggle = async (next: boolean) => {
+    if (busy || toggling.pending) return;
     setMsg(null);
-    enabled.commit(on, () => setMasterEnabled(on));
+    if (await toggling.run(() => setMasterEnabled(next))) {
+      setOn(next);
+      router.refresh();
+    }
   };
 
   const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -124,12 +133,13 @@ export function MasterPasswordCard({
           {state.set ? "Change key" : "Set key"}
         </button>
         {state.set ? (
-          <button type="button" onClick={() => toggle(!enabled.shown)} disabled={busy} aria-busy={enabled.busy || undefined} className="inline-flex h-10 items-center rounded-md border-2 border-foreground bg-card px-4 text-sm font-bold disabled:opacity-50">
+          <button type="button" onClick={() => void toggle(!enabled.shown)} disabled={busy || enabled.busy} aria-busy={enabled.busy || undefined} className="relative inline-flex h-10 items-center rounded-md border-2 border-foreground bg-card px-4 text-sm font-bold disabled:opacity-50">
             {enabled.shown ? "Switch off" : "Switch on"}
+            {toggling.status === "slow" ? <PendingRing delayMs={0} className="absolute top-1/2 right-1 -translate-y-1/2" /> : null}
           </button>
         ) : null}
       </div>
-      <SaveError message={enabled.error ? `${state.enabled ? "Still on" : "Still off"}. ${enabled.error}` : null} />
+      <SaveError message={enabled.error ? `${on ? "Still on" : "Still off"}. ${enabled.error}` : null} />
 
       {uses.length ? (
         <div className="rounded-xl border-2 border-foreground/15 p-3">

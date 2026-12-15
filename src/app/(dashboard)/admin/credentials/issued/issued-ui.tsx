@@ -309,12 +309,26 @@ function RowActions({ row, status, canWrite, patcher, compact = false }: { row: 
     return true;
   }
   async function revoke() {
+    // Revoking cannot be undone, so it waits for the server: the dialog stays open and busy, then the row says Revoked and the dialog closes.
     if (busy) return;
     const why = reason.trim();
-    // The dialog closes on the tap: the row already says Revoked.
+    setBusy(true);
+    setNote(null);
+    patcher.fail(null);
+    const r = await revokeStudioCertificate(row.credentialId, reason).catch(() => ({ error: "Couldn't reach the server." }));
+    setBusy(false);
+    if (r.error) {
+      const text = `Not revoked, it is still live. ${r.error}`;
+      patcher.fail(`${row.name}: ${text}`);
+      setNote({ tone: "alert", text });
+      return;
+    }
+    patcher.set([row.credentialId], { status: "revoked", revokedAt: new Date().toISOString(), revokeReason: why });
+    patcher.settle([row.credentialId]);
     setRevoking(false);
-    const ok = await changeStatus({ status: "revoked", revokedAt: new Date().toISOString(), revokeReason: why }, () => revokeStudioCertificate(row.credentialId, reason), "Revoked. The verify page now says so.", "Not revoked, it is still live.");
-    if (ok) setReason("");
+    setReason("");
+    setNote({ tone: "ok", text: "Revoked. The verify page now says so." });
+    router.refresh();
   }
   async function resend() {
     if (busy) return;

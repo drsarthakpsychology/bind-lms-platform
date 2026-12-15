@@ -59,15 +59,21 @@ export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: {
     const now = ask;
     setBusy("confirm");
     setNote(null);
-    setAsk(null);
-    patch.set([now.row.id], now.kind === "role" ? { role: now.to } : { gone: true });
+    // A role change shows on the row at once. Removing deletes the whole account, so it waits for the server with the dialog open and busy.
+    const role = now.kind === "role";
+    if (role) {
+      setAsk(null);
+      patch.set([now.row.id], { role: now.to });
+    }
     const res = await (now.kind === "role" ? setAdminRole(now.row.id, now.to) : removeAdmin(now.row.id)).catch(() => ({ error: "Couldn't reach the server." }));
     setBusy(null);
+    if (!role) setAsk(null);
     if (res.error) {
-      patch.drop([now.row.id]);
-      setNote({ ok: false, text: `${now.kind === "role" ? "Role not changed" : "Not removed"}, it went back. ${res.error}` });
+      if (role) patch.drop([now.row.id]);
+      setNote({ ok: false, text: role ? `Role not changed, it went back. ${res.error}` : `Not removed. ${res.error}` });
       return;
     }
+    if (!role) patch.set([now.row.id], { gone: true }); // removed on the server: the row goes now
     patch.settle([now.row.id]);
     setNote({ ok: true, text: now.kind === "role" ? `${now.row.email} is now ${ROLE[now.to]}.` : `${now.row.email} removed.` });
     router.refresh();
