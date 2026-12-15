@@ -39,7 +39,9 @@ describe("server targets for Prep, medicines and the clinic open the exact scree
     expect(practice("/prep/psychopathology/anxiety?set=2")).toBe("/prep/set?subject=psychopathology&topic=anxiety&set=2");
     expect(practice("/prep/psychopathology")).toBe("/prep/psychopathology");
     expect(practice("/prep/smart")).toBe("/prep/set?list=smart");
-    expect(practice("/prep/smart/coach?domain=x")).toBe("/prep/set?list=smart");
+    expect(practice("/prep/smart/coach?domain=x")).toBe("/prep/smart/coach?domain=x");
+    expect(practice("/prep/smart/play?mode=review")).toBe("/prep/smart/play?mode=review");
+    expect(practice("/prep/smart/quizzes")).toBe("/prep/smart/quizzes");
     expect(practice("/prep/wrong")).toBe("/prep/set?list=wrong");
     expect(practice("/prep/saved")).toBe("/prep/set?list=saved");
     expect(practice("/prep/mock")).toBe("/prep/mock");

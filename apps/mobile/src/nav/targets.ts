@@ -54,6 +54,10 @@ export function nativeFor(web: string | undefined): string | null {
   const [a, b, c, d, e] = seg;
   if (a === "prep") {
     if (!b) return "/prep";
+    if (b === "smart" && c === "coach") return `/prep/smart/coach${q.get("domain") ? `?domain=${enc(q.get("domain")!)}` : ""}`;
+    if (b === "smart" && c === "quizzes") return "/prep/smart/quizzes";
+    if (b === "smart" && c === "revise") return "/prep/smart/revise";
+    if (b === "smart" && c === "play") return q.get("mode") === "review" ? "/prep/smart/play?mode=review" : q.get("lesson") ? `/prep/smart/play?lesson=${enc(q.get("lesson")!)}` : "/prep/smart/quizzes";
     if (b === "smart" || b === "review") return "/prep/set?list=smart";
     if (b === "wrong" || b === "saved") return `/prep/set?list=${b}`;
     if (b === "mock") {
