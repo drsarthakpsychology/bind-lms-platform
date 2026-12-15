@@ -1,4 +1,4 @@
-import { dayMonth } from "@/components/clinic/round-format";
+import { dayMonth, teamWord } from "@/components/clinic/round-format";
 import type { ClinicBatch, ClinicPlanReason, ClinicPlanStats, ClinicRoundAdmin, ClinicRoundPreview, ClinicRoundPublishResult, ClinicTimePref } from "@/lib/app-api/contract";
 import { TEAM_RULE } from "@/lib/clinic/team-plan";
 import { addDays, weekday } from "@/lib/clinic/time";
@@ -298,4 +298,12 @@ export function openTellLine(emails: number, listOn: boolean, everyone: number, 
   if (listOn && !listCount) return "The last invite list is empty. Nobody will see the form until you invite students.";
   if (listOn) return "The students on the last invite list are told now.";
   return `${everyone} students will be told now.`;
+}
+
+/** What swapping two leads on the published schedule does, said before it is sent. */
+export function swapLine(a: { name: string; batch: string; leadName?: string | null }, b: { name: string; batch: string; leadName?: string | null }): string {
+  const la = a.leadName ?? "The lead";
+  const lb = b.leadName ?? "the other lead";
+  const side = a.batch !== b.batch ? " Each changes time of day with the team." : "";
+  return `${la} moves to ${teamWord(b.name)} and ${lb} to ${teamWord(a.name)}, each as lead. Their OPD days from tomorrow follow the new team; days already gone or with cases logged stay.${side} Both teams are told.`;
 }

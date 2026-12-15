@@ -19,6 +19,7 @@ import {
   roomLines,
   shuffleAsk,
   suggestLine,
+  swapLine,
 } from "./round-logic";
 import { RoundPreview } from "./round-preview";
 import { RoundMake } from "./round-make";
@@ -504,5 +505,32 @@ describe("OPD schedule: invite list", () => {
     render(<PrefsTab data={admin({ round: null, invite: { on: true, count: 3 } })} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite />);
     fireEvent.click(screen.getByRole("button", { name: "Open preferences" }));
     expect(screen.getByText("The students on the last invite list are told now.")).toBeTruthy();
+  });
+});
+
+describe("OPD published schedule: swap lead (round 15)", () => {
+  const livePreview = () =>
+    preview({
+      status: "published",
+      teams: preview().teams.map((t, i) => ({ ...t, teamId: `00000000-0000-4000-8000-00000000000${i + 1}` })),
+    });
+
+  it("asks first with what happens, then sends the two team ids; view-only gets no swap", async () => {
+    const a = admin({ round: { ...admin().round!, status: "published", open: false, leadIds: ["u1", "u3"] } });
+    const live = vi.fn(async () => ({ ok: true as const, data: livePreview() }));
+    const { unmount } = render(<RoundPreview admin={a} preview={livePreview()} actions={{ ...actions, live }} canWrite publishedHref="/x" />);
+    fireEvent.change(screen.getByLabelText("Swap the lead of Team Cortex with"), { target: { value: "k2" } });
+    const line = swapLine(livePreview().teams[0]!, livePreview().teams[1]!);
+    expect(screen.getByText(line)).toBeTruthy();
+    expect(line).toBe("Asha moves to Team Pons and Meera to Team Cortex, each as lead. Their OPD days from tomorrow follow the new team; days already gone or with cases logged stay. Each changes time of day with the team. Both teams are told.");
+    expect(line).not.toMatch(DASH);
+    expect(live).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Swap lead" }));
+    });
+    expect(live).toHaveBeenCalledWith(RID, { action: "swapLead", a: "00000000-0000-4000-8000-000000000001", b: "00000000-0000-4000-8000-000000000002" });
+    unmount();
+    render(<RoundPreview admin={a} preview={livePreview()} actions={actions} canWrite={false} publishedHref="/x" />);
+    expect(screen.queryByLabelText("Swap the lead of Team Cortex with")).toBeNull();
   });
 });
