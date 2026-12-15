@@ -1037,3 +1037,51 @@ describe("OPD change requests: changing a decision (round 15)", () => {
     expect(reqRow(id).status).toBe("approved");
   });
 });
+
+describe("OPD published schedule: swap lead (round 15)", () => {
+  const swap = (body: Row, t = T.admin) => send(live, `/clinic/admin/opd/round/${roundId()}/live`, t, body, "PATCH", { id: roundId() });
+  const teamOf = (u: string) => tables().clinic_team_members!.find((m) => m.user_id === u)!.team_id;
+  const team = (id: unknown) => tables().clinic_teams!.find((t) => t.id === id)!;
+
+  it("the two leads trade teams and lead them; days from tomorrow follow, logged days stay; both teams are told", async () => {
+    await published();
+    const ta = teamOf(STUDENT_ID);
+    const tb = teamOf(sid(7));
+    expect(ta).not.toBe(tb);
+    // A logged day of the first lead, from tomorrow on: it stays where it is.
+    const kept = tables().clinic_opd_assignments!.find((a) => a.user_id === STUDENT_ID && a.state === "published" && String(a.date) > "2026-12-14")!;
+    tables().clinic_case_logs!.push({ id: "lg1", assignment_id: kept.id, user_id: STUDENT_ID, cohort_id: COHORT, created_at: "2026-12-14T00:00:00Z" });
+    expect((await swap({ action: "swapLead", a: ta, b: tb }, T.view)).status).toBe(403);
+    expect((await swap({ action: "swapLead", a: ta, b: ta })).status).toBe(400);
+    const before = notices();
+    const out = await swap({ action: "swapLead", a: ta, b: tb });
+    expect(out.status).toBe(200);
+    expect(teamOf(STUDENT_ID)).toBe(tb);
+    expect(teamOf(sid(7))).toBe(ta);
+    expect(team(ta).lead_id).toBe(sid(7));
+    expect(team(tb).lead_id).toBe(STUDENT_ID);
+    expect(tables().clinic_opd_assignments!.some((a) => a.id === kept.id && a.state === "published" && a.date === kept.date)).toBe(true);
+    const plan = tables().clinic_opd_rounds![0]!.plan as { teams: { teamId: string; leadId: string; members: string[] }[] };
+    expect(plan.teams.find((t) => t.teamId === tb)!.leadId).toBe(STUDENT_ID);
+    expect(plan.teams.find((t) => t.teamId === ta)!.members).toContain(sid(7));
+    const sent = tables().notifications!.slice(before);
+    expect(sent.some((n) => n.title === "Your team has a new lead")).toBe(true);
+    expect(sent.some((n) => n.user_id === STUDENT_ID && n.title === "You lead a new team")).toBe(true);
+    for (const n of sent) expect(`${n.title} ${n.body}`).not.toMatch(/[–—]/);
+  });
+
+  it("a team with no lead: refused, nothing changes; notify false tells nobody", async () => {
+    await published();
+    const ta = teamOf(STUDENT_ID);
+    const tb = teamOf(sid(7));
+    team(tb).lead_id = null;
+    const no = await swap({ action: "swapLead", a: ta, b: tb });
+    expect(no.status).toBe(409);
+    expect(teamOf(STUDENT_ID)).toBe(ta);
+    team(tb).lead_id = sid(7);
+    const before = notices();
+    expect((await swap({ action: "swapLead", a: ta, b: tb, notify: false })).status).toBe(200);
+    expect(notices()).toBe(before);
+    expect(teamOf(sid(7))).toBe(ta);
+  });
+});

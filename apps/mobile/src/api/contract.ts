@@ -2255,6 +2255,8 @@ export type ClinicRoundPublishResult = { published: number; removed: number; not
 export type ClinicRoundLiveEdit =
   | { action: "move"; userId: string; toTeamId: string; notify?: boolean }
   | { action: "lead"; teamId: string; userId: string; notify?: boolean }
+  /** Round 15: two teams' leads trade teams (team ids). Older servers answer 400. */
+  | { action: "swapLead"; a: string; b: string; notify?: boolean }
   | { action: "visit"; userId: string; fromDate: string; toDate: string; notify?: boolean }
   | { action: "add"; userId: string; toTeamId?: string; notify?: boolean }
   | { action: "remove"; userId: string; notify?: boolean }

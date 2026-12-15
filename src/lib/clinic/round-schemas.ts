@@ -72,6 +72,7 @@ const notify = { notify: z.boolean().optional() };
 export const liveEditSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("move"), userId: uuid, toTeamId: uuid, ...notify }),
   z.object({ action: z.literal("lead"), teamId: uuid, userId: uuid, ...notify }),
+  z.object({ action: z.literal("swapLead"), a: uuid, b: uuid, ...notify }),
   z.object({ action: z.literal("visit"), userId: uuid, fromDate: date, toDate: date, ...notify }),
   z.object({ action: z.literal("add"), userId: uuid, toTeamId: uuid.optional(), ...notify }),
   z.object({ action: z.literal("remove"), userId: uuid, ...notify }),
