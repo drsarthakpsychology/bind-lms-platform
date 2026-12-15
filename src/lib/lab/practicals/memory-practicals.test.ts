@@ -67,11 +67,22 @@ describe("digit span practical", () => {
   it("one right try of the two is enough to pass a length", () => {
     const plan = DIGIT_SPAN.plan(9);
     const first = plan.findIndex((t) => !t.p);
-    const rows = [{ c: "forward", b: 3, ok: false }] as TrialRow[];
+    const digitsOf = (t: Planned) => (t.stim.t === "digits" ? t.stim.digits.join("") : "");
+    const rows = [spanRow(plan[first], "0")];
     expect(spanNext(plan, rows, first)).toBe(first + 1);
-    rows.push({ c: "forward", b: 3, ok: true });
+    rows.push(spanRow(plan[first + 1], digitsOf(plan[first + 1])));
     expect(spanNext(plan, rows, first + 1)).toBe(first + 2);
     expect(plan[first + 2].b).toBe(4);
+  });
+
+  it("right or wrong is worked out again from the digits, never taken from the device", () => {
+    const rows = walkSpan(6, 4);
+    const faked = rows.map((r) => ({ ...r, ok: true }));
+    const s = DIGIT_SPAN.summarise(faked, "timed");
+    expect(s.measures.forward).toBe(6);
+    expect(s.measures.backward).toBe(4);
+    const claimed = DIGIT_SPAN.summarise([{ c: "forward", b: 9, ok: true }, { c: "forward", b: 9, ok: true, s: "123456789", r: "1" }, ...rows], "timed");
+    expect(claimed.measures.forward).toBe(6);
   });
 
   it("checks typed answers digit by digit, ignoring spaces", () => {
@@ -146,6 +157,15 @@ describe("change detection practical", () => {
     const s = CHANGE.summarise(worse, "timed");
     expect(s.measures.drop).toBe(CHANGE_MARGIN);
     expect(CHANGE.report.supported(s)).toBe(true);
+  });
+
+  it("the K step matches K in the data table (worked from the unrounded rates)", () => {
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const s = CHANGE.summarise(CHANGE.sampleRows(seed), "sample");
+      const k8 = CHANGE.stats(s).steps.find((x) => x.id === "k8");
+      if (k8?.kind !== "number") throw new Error("k8");
+      expect(Math.max(0, Math.round(k8.answer * 10) / 10)).toBe(s.measures.k8);
+    }
   });
 
   it("the K steps use the student's own answers with 8 squares", () => {

@@ -52,7 +52,17 @@ export function spanRow(t: Planned, typed: string): TrialRow {
   return row;
 }
 
-const asTries = (rows: readonly TrialRow[], dir: string) => rows.filter((r) => !r.p && r.c === dir).map((r) => ({ length: r.b, correct: r.ok === true }));
+/**
+ * Right or wrong, worked out again from the digits shown and typed; the device's own `ok` is not trusted.
+ * A row without both is wrong.
+ */
+export function spanRight(r: TrialRow): boolean {
+  if (typeof r.s !== "string" || typeof r.r !== "string" || !/^\d+$/.test(r.s)) return false;
+  const want = r.c === "backward" ? [...r.s].reverse().join("") : r.s;
+  return r.r === want;
+}
+
+const asTries = (rows: readonly TrialRow[], dir: string) => rows.filter((r) => !r.p && r.c === dir).map((r) => ({ length: r.b, correct: spanRight(r) }));
 
 /**
  * Which try comes next, after the try at `at` was answered (rows include it).

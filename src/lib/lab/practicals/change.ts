@@ -156,7 +156,8 @@ function kSteps(s: RunSummary): { table: Table; steps: StatStep[]; own: boolean 
   const m = own ? s.measures : K_EXAMPLE;
   const h = round(rate(m.hits8, m.changes8), 2);
   const fa = round(rate(m.fas8, m.sames8), 2);
-  const k = round(8 * (h - fa), 2);
+  // From the unrounded rates, so it matches K in the data table (which shows it to one place).
+  const k = round(8 * (rate(m.hits8, m.changes8) - rate(m.fas8, m.sames8)), 2);
   const who = own ? "your" : "the example's";
   return {
     own,
@@ -178,8 +179,8 @@ function kSteps(s: RunSummary): { table: Table; steps: StatStep[]; own: boolean 
         prompt: "K, the estimate of how many squares were held: N x (hit rate - false alarm rate), with N = 8.",
         answer: k,
         dp: 2,
-        hints: ["Take the false alarm rate away from the hit rate first, then multiply by 8.", `8 x (${fmt(h)} - ${fmt(fa)})`],
-        working: `8 x (${fmt(h)} - ${fmt(fa)}) = ${fmt(k)}${k < 0 ? ". Below zero means guessing, and is read as 0." : ""}. Saying changed every time gives a hit rate and a false alarm rate of 1, so K is 0: guessing earns nothing.`,
+        hints: ["Take the false alarm rate away from the hit rate first, then multiply by 8. Use the fractions, not the rounded rates, to match the table.", `8 x (${m.hits8}/${m.changes8} - ${m.fas8}/${m.sames8})`],
+        working: `8 x (${m.hits8}/${m.changes8} - ${m.fas8}/${m.sames8}) = ${fmt(k)}${k < 0 ? ". Below zero means guessing, and is read as 0." : ""}. Saying changed every time gives a hit rate and a false alarm rate of 1, so K is 0: guessing earns nothing.`,
       },
     ],
   };

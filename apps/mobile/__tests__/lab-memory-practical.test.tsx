@@ -1,5 +1,6 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import * as React from "react";
+import { AccessibilityInfo, Platform } from "react-native";
 
 import { changePause, changeRow, freshSquares, spanNext, spanPause, spanRow } from "@/lab/practical/engine";
 import { ChangeTask, SpanTask } from "@/lab/practical/memory";
@@ -118,5 +119,42 @@ describe("the tasks on screen", () => {
       { c: "n2", b: 2, p: true, ok: true, s: "change", r: "changed" },
       { c: "n4", b: 4, ok: true, s: "same", r: "same" },
     ]);
+  });
+
+  it("untimed on iPhone: each digit is announced", async () => {
+    const os = Platform.OS;
+    Object.defineProperty(Platform, "OS", { value: "ios", configurable: true });
+    const say = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+    try {
+      const plan = SPAN_PLAN.slice(0, 2);
+      await render(<SpanTask spec={spec("span", plan)} plan={plan} untimed onFinish={jest.fn()} onClose={() => undefined} />);
+      await fireEvent.press(screen.getByTestId("lab-p-go"));
+      await fireEvent.press(screen.getByTestId("lab-p-digit"));
+      expect(say).toHaveBeenLastCalledWith("1, digit 1 of 3");
+      await fireEvent.press(screen.getByTestId("lab-p-digit"));
+      expect(say).toHaveBeenLastCalledWith("2, digit 2 of 3");
+    } finally {
+      Object.defineProperty(Platform, "OS", { value: os, configurable: true });
+      say.mockRestore();
+    }
+  });
+
+  it("untimed on iPhone: each colour list is announced", async () => {
+    const os = Platform.OS;
+    Object.defineProperty(Platform, "OS", { value: "ios", configurable: true });
+    const say = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+    try {
+      const cd = [squares(2, true, true)];
+      await render(<ChangeTask spec={spec("change", cd)} plan={cd} untimed onFinish={jest.fn()} onClose={() => undefined} />);
+      await fireEvent.press(screen.getByTestId("lab-p-go"));
+      await wait(500);
+      expect(say).toHaveBeenLastCalledWith("2 squares: red, blue.");
+      await fireEvent.press(screen.getByTestId("lab-p-ready"));
+      await wait(900);
+      expect(say).toHaveBeenLastCalledWith("Now: brown, blue.");
+    } finally {
+      Object.defineProperty(Platform, "OS", { value: os, configurable: true });
+      say.mockRestore();
+    }
   });
 });

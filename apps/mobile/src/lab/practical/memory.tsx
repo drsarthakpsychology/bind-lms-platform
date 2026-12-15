@@ -1,5 +1,5 @@
 import * as React from "react";
-import { AppState, View } from "react-native";
+import { AccessibilityInfo, AppState, Platform, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { Button, Field, T } from "@/ds";
@@ -18,6 +18,13 @@ import type { Planned, PracticalSpec, TrialRow } from "./types";
  */
 
 type Finish = (rows: TrialRow[], via: Record<string, number>) => void;
+
+/** iPhone VoiceOver does not read live regions, so the untimed item is announced there too; Android keeps the live region. */
+function useAnnounce(text: string) {
+  React.useEffect(() => {
+    if (text && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(text);
+  }, [text]);
+}
 type Pause = { title: string; body: string; go: string };
 const AWAY: Pause = { title: "Paused", body: "You left the app, so the run stopped. This one starts again with new items, and nothing was counted against you.", go: "Carry on" };
 
@@ -147,6 +154,8 @@ export function SpanTask({ spec, plan, untimed, onFinish, onClose }: { spec: Pra
     }, 1100);
     return () => clearTimeout(id);
   }, [phase, plan, rows, i, onFinish, begin]);
+
+  useAnnounce(untimed && phase === "show" && di >= 0 ? `${digits[di] ?? ""}, digit ${di + 1} of ${digits.length}` : "");
 
   const nextDigit = () => (di < 0 ? setDi(0) : di + 1 >= digits.length ? setPhase("answer") : setDi(di + 1));
   const footer = pause ? (
@@ -285,13 +294,16 @@ export function ChangeTask({ spec, plan, untimed, onFinish, onClose }: { spec: P
     return () => clearTimeout(id);
   }, [phase, i, plan, rows, onFinish, base.p]);
 
+  // Before the early return: hooks run on every render.
+  const toSay = !stim || !untimed ? "" : phase === "study" ? `${stim.cells.length} squares: ${stim.names.join(", ")}.` : phase === "test" ? `Now: ${stim.names.map((n, k) => (stim.changed && k === stim.changeAt ? stim.newName : n)).join(", ")}.` : "";
+  useAnnounce(toSay);
+
   if (!stim) return null;
   const testColours = stim.colours.map((col, k) => (stim.changed && k === stim.changeAt ? stim.newColour : col));
-  const testNames = stim.names.map((n, k) => (stim.changed && k === stim.changeAt ? stim.newName : n));
   const showing = phase === "study" ? stim.colours : phase === "test" || (phase === "gap" && base.p) ? testColours : null;
   const label = phase === "study" ? "The first display" : phase === "test" ? "The second display" : phase === "blank" ? "Blank" : "Get ready";
   const said = phase === "gap" && base.p && last ? (last.ok ? "Right." : stim.changed ? "Not that one. One square changed." : "Not that one. Nothing changed.") : "";
-  const spoken = untimed && phase === "study" ? `${stim.cells.length} squares: ${stim.names.join(", ")}.` : untimed && phase === "test" ? `Now: ${testNames.join(", ")}.` : "";
+  const spoken = toSay;
 
   const footer = pause ? (
     <Button
