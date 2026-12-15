@@ -2420,7 +2420,7 @@ export type SmartCoachCheck = {
   level: number;
   /** When wrong: the one they picked, side by side. */
   picked: { term: string; meaning: string } | null;
-  /** When wrong: teach again and ask again a little later (put these three steps on). */
+  /** When wrong: teach again and ask again a little later (put these two steps in, a few steps on). */
   again: SmartCoachStep[];
   receipt: string;
 };
