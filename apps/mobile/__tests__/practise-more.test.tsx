@@ -10,6 +10,7 @@ import { EscapeGame } from "@/practise/games/escape";
 import { WardGame } from "@/practise/games/ward";
 import { MockExamScreen, MocksScreen } from "@/practise/prep/mock";
 import { ShopScreen } from "@/practise/shop";
+import { clinicExpert } from "@/practise/mock/routes";
 import { buildDefs, clinicKey, grade, osceLaterSteps } from "@/practise/tools/engine";
 import { render } from "./utils";
 
@@ -149,6 +150,20 @@ describe("Self-check records and the MSE trainer", () => {
     expect(screen.getByText(/The expert's list:/)).toBeTruthy();
   });
 
+  it("Two-minute clinic: before the answer the case has a plain number, the topic comes with the expert side", async () => {
+    await render(<ToolCaseScreen tool="two-minute" />);
+    await waitFor(() => expect(screen.getByTestId("tool-write-0")).toBeTruthy());
+    expect(posted("/play/clinic/expert")).toHaveLength(0);
+    expect(screen.getAllByText(/^Case \d+$/).length).toBeGreaterThan(0);
+    await fireEvent.changeText(screen.getByTestId("tool-write-0"), "Depression");
+    await press("tool-submit");
+    await waitFor(() => expect(screen.getByTestId("tool-compare")).toBeTruthy());
+    const asked = (posted("/play/clinic/expert")[0]!.body as { args: string[] }).args[0]!;
+    const topic = clinicExpert(asked)!.topic as string;
+    await waitFor(() => expect(screen.getAllByText(topic).length).toBeGreaterThan(0));
+    expect(screen.queryByText(/^Case \d+$/)).toBeNull();
+  });
+
   it("Formulation: sort, write the story, compare the words, and the attempt goes out", async () => {
     params.mockReturnValue({ item: "form-1" });
     await render(<ToolCaseScreen tool="formulation" />);
@@ -285,12 +300,15 @@ describe("Two-minute clinic payloads, old and split", () => {
     expect(d!.steps[0]!.why).toContain("Adjustment disorder");
     expect(d!.takeaway).toBe("Ask about mood.");
   });
-  it("a split case holds no expert side until the server part fills it", () => {
-    const [d] = buildDefs("two-minute", { clinics: [{ id: whole.id, topic: whole.topic, objective: whole.objective, line: whole.line }], expertLater: true });
+  it("a split case holds no topic and no expert side until the server part fills it", () => {
+    const [d] = buildDefs("two-minute", { clinics: [{ id: whole.id, line: whole.line }], expertLater: true });
     const k = d!.steps[0]!;
     expect(k.later).toBe("clinic");
-    expect(JSON.stringify(d)).not.toMatch(/Adjustment|sleep|mood/);
-    const filled = clinicKey(k, { id: whole.id, expertDifferential: whole.expertDifferential, expertNext: whole.expertNext, lesson: whole.lesson });
+    expect(d!.title).toBe("Case 1");
+    expect(d!.line).toBeNull();
+    expect(JSON.stringify(d)).not.toMatch(/Adjustment|sleep|mood|Somatic|depression/i);
+    const filled = clinicKey(k, { id: whole.id, topic: whole.topic, objective: whole.objective, expertDifferential: whole.expertDifferential, expertNext: whole.expertNext, lesson: whole.lesson });
+    expect(filled.title).toBe("Somatic depression");
     expect(filled.key.later).toBeUndefined();
     expect(grade(filled.key, ["Depression", ""]).why).toContain("Adjustment disorder");
     expect(filled.takeaway).toBe("Ask about mood.");
@@ -298,5 +316,6 @@ describe("Two-minute clinic payloads, old and split", () => {
     const none = clinicKey(k, null);
     expect(grade(none.key, ["x"]).why).toBe("The expert answer did not load. Open this case again to see it.");
     expect(none.takeaway).toBeNull();
+    expect(none.title).toBeNull();
   });
 });

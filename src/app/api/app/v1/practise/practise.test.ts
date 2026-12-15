@@ -215,7 +215,7 @@ describe("OSCE: the debrief stays on the server until self-assessment", () => {
 
 describe("Two-minute clinic: the expert side stays on the server until the answer", () => {
   const getClinic = (q = "") => tool(appReq(`/practise/tools/two-minute${q}`), params({ tool: "two-minute" }));
-  const keyed = (c: Record<string, unknown>) => "expertDifferential" in c || "expertNext" in c || "lesson" in c || "diagnosis" in c || "clues" in c;
+  const keyed = (c: Record<string, unknown>) => "expertDifferential" in c || "expertNext" in c || "lesson" in c || "diagnosis" in c || "clues" in c || "topic" in c || "objective" in c;
 
   it("older app builds (no flag) still get whole cases", async () => {
     const r = await read(await getClinic());
@@ -229,22 +229,26 @@ describe("Two-minute clinic: the expert side stays on the server until the answe
     const clinics = r.data.data.clinics as Record<string, unknown>[];
     expect(clinics.length).toBeGreaterThan(100);
     expect(clinics.some(keyed)).toBe(false);
-    expect(Object.keys(clinics[0]!).sort()).toEqual(["id", "line", "objective", "topic"]);
+    expect(Object.keys(clinics[0]!).sort()).toEqual(["id", "line"]);
     expect(r.data.data.expertLater).toBe(true);
     expect(r.data.cases.items.length).toBe(clinics.length);
     expect(r.data.moves).toContain("clinic.expert");
   });
 
   it("play clinic.expert sends one case's expert side, behind the clinic switch", async () => {
-    const whole = (await read(await getClinic())).data.data.clinics as { id: string; expertNext: string; lesson: string }[];
+    const whole = (await read(await getClinic())).data.data.clinics as { id: string; topic: string; expertNext: string; lesson: string }[];
     const c = whole[0]!;
     const go = (args: unknown[]) => play(appReq("/play/clinic/expert", { body: { args } }), params({ game: "clinic", action: "expert" }));
     const r = await read(await go([c.id]));
     expect(r.data.kind).toBe("clinic.expert");
-    expect(r.data.data).toMatchObject({ id: c.id, expertNext: c.expertNext, lesson: c.lesson, expertDifferential: expect.any(Array) });
+    expect(r.data.data).toMatchObject({ id: c.id, topic: c.topic, expertNext: c.expertNext, lesson: c.lesson, expertDifferential: expect.any(Array) });
     expect(r.data.data).not.toHaveProperty("line");
     expect((await read(await go(["nope"]))).data.data).toBeNull();
     expect((await read(await go([c.id, 2]))).status).toBe(400);
+    // The website page's own gate: with the learn switch off the action answers nothing.
+    G.flags.learn = "off";
+    expect((await read(await go([c.id]))).data.data).toBeNull();
+    G.flags.learn = "unlocked";
     G.flags.two_minute_clinic = "off";
     expect((await read(await go([c.id]))).error?.code).toBe("feature_off");
   });

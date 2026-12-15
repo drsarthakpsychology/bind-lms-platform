@@ -356,24 +356,25 @@ function osce(d: Record<string, unknown>): Def[] {
 }
 
 /** One Two-minute clinic case's expert side, sent by play clinic.expert after the answer (src/lib/practice/clinic-split.ts). */
-export type ClinicPart = { id: string; expertDifferential: string[]; expertNext: string; lesson: string };
+export type ClinicPart = { id: string; topic?: string; objective?: string; expertDifferential: string[]; expertNext: string; lesson: string };
 
 function clinicExpertFields(c: Pick<Clinic, "expertDifferential" | "expertNext" | "lesson">): Pick<Key, "why" | "more"> {
   return { why: `The expert's list: ${c.expertDifferential.join("; ")}.`, more: `Ask next: ${c.expertNext}\n\n${c.lesson}` };
 }
 
 /**
- * Newer servers (?split=1) send each case as its one-liner only; the step is
- * then marked `later` and filled by clinicKey once the expert side comes.
- * Older servers send whole cases, used as they are.
+ * Newer servers (?split=1) send each case as its one-liner only (the topic
+ * and objective often name the diagnosis): the case is "Case 12" until the
+ * answer, the step is marked `later` and clinicKey fills it, with the topic,
+ * once the expert side comes. Older servers send whole cases, used as they are.
  */
 function twoMinute(d: Record<string, unknown>): Def[] {
-  return arr<Clinic>(d.clinics).map((c) => {
+  return arr<Clinic>(d.clinics).map((c, i) => {
     const whole = Array.isArray(c.expertDifferential);
     return {
       id: c.id,
-      title: c.topic,
-      line: c.objective,
+      title: whole ? c.topic : `Case ${i + 1}`,
+      line: whole ? c.objective : null,
       setting: "Two minutes",
       intro: c.line,
       steps: [
@@ -392,12 +393,12 @@ function twoMinute(d: Record<string, unknown>): Def[] {
 }
 
 /** A split Two-minute clinic step filled with the expert side (or, when it did not load, a plain line so the case can still finish). Pure. */
-export function clinicKey(k: Key, part: ClinicPart | null): { key: Key; takeaway: string | null } {
-  if (k.later !== "clinic") return { key: k, takeaway: null };
+export function clinicKey(k: Key, part: ClinicPart | null): { key: Key; takeaway: string | null; title: string | null } {
+  if (k.later !== "clinic") return { key: k, takeaway: null, title: null };
   const rest: Key = { ...k };
   delete rest.later;
-  if (!part) return { key: { ...rest, why: "The expert answer did not load. Open this case again to see it.", more: null }, takeaway: null };
-  return { key: { ...rest, ...clinicExpertFields(part), raw: { expert: part.expertDifferential } }, takeaway: part.lesson };
+  if (!part) return { key: { ...rest, why: "The expert answer did not load. Open this case again to see it.", more: null }, takeaway: null, title: null };
+  return { key: { ...rest, ...clinicExpertFields(part), raw: { expert: part.expertDifferential } }, takeaway: part.lesson, title: typeof part.topic === "string" && part.topic ? part.topic : null };
 }
 
 function formulation(d: Record<string, unknown>): Def[] {

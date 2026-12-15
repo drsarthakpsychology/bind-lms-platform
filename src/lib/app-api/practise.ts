@@ -18,7 +18,7 @@ import { campaignCards } from "@/lib/games-sims/ward/deal";
 import { ROOMS, roomById } from "@/lib/games-sims/escape/rooms";
 import { roomCards } from "@/lib/games-sims/escape/deal";
 import { CLINICS, randomClinicStart } from "@/lib/practice/clinic";
-import { clinicStartOf } from "@/lib/practice/clinic-split";
+import { clinicLineOf } from "@/lib/practice/clinic-split";
 import { SMALL_THINGS } from "@/lib/mse/small-things";
 import { foldMergedHistory, SCENARIO_HISTORY_IDS, SCENARIOS, scenarioId, WORDS } from "@/lib/learn/scenarios";
 import { ALL_TERMS } from "@/lib/learn/notes";
@@ -183,8 +183,8 @@ export const TOOLS: Record<PractiseToolId, ToolDef> = {
     howTo: ["Read the line, then start the clock.", "Type your top diagnoses and the one question you would ask next."],
     moves: ["cases.mark", "clinic.expert", ...LEARN_SAVE],
     records: ["clinic"],
-    // With split (newer app builds), cases come as one-liners only (id, topic, objective, line): the expert's list, the next question and the lesson come after the answer (play clinic.expert). Older builds get whole cases, as before.
-    load: async (p, o) => ({ data: { start: randomClinicStart(), clinics: o.split ? CLINICS.map(clinicStartOf) : CLINICS, ...(o.split ? { expertLater: true } : {}) }, cases: await library("two-minute", CLINICS, (c) => c.id, "two-minute", p.id, { shuffle: true }) }),
+    // With split (newer app builds), cases come as one-liners only (id and line; the topic and objective often name the diagnosis): the topic, the expert's list, the next question and the lesson come after the answer (play clinic.expert). Older builds get whole cases, as before.
+    load: async (p, o) => ({ data: { start: randomClinicStart(), clinics: o.split ? CLINICS.map(clinicLineOf) : CLINICS, ...(o.split ? { expertLater: true } : {}) }, cases: await library("two-minute", CLINICS, (c) => c.id, "two-minute", p.id, { shuffle: true }) }),
   },
   wwyd: {
     gate: learnGate("/practice/scenarios"),

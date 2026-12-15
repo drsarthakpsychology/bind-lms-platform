@@ -119,6 +119,9 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
   // A split Two-minute clinic case: the expert side is asked for after the answer, and its lesson is the take-away.
   const [asking, setAsking] = React.useState(false);
   const [takeaway, setTakeaway] = React.useState<string | null>(null);
+  // Its topic often names the diagnosis: the case shows as "Case 12" until the answer, then by its topic.
+  const [named, setNamed] = React.useState<string | null>(null);
+  const caseTitle = named ?? def.title;
   const answers = React.useRef<{ step: number; answer: unknown; ms: number }[]>([]);
   const shownAt = React.useRef(0);
   React.useEffect(() => {
@@ -167,6 +170,7 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
         .then((part) => {
           const filled = clinicKey(key, part);
           setTakeaway(filled.takeaway);
+          setNamed(filled.title);
           const r = grade(filled.key, a);
           setAsking(false);
           setPicked(a);
@@ -233,7 +237,7 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
   });
   if (done || !key) {
     return (
-      <GameFrame testID="tool-end" title={def.title} thumb={browse ? <EndThumb again={browse} againLabel="Choose another case" extra={{ label: "Do this one again", onPress: again }} /> : <EndThumb again={again} againLabel="Do it again" />}>
+      <GameFrame testID="tool-end" title={caseTitle} thumb={browse ? <EndThumb again={browse} againLabel="Choose another case" extra={{ label: "Do this one again", onPress: again }} /> : <EndThumb again={again} againLabel="Do it again" />}>
         <EndPanel quiet kicker="Case done" score={graded ? `${pct}%` : "Done"} right={graded ? pct : 1} total={graded ? 100 : 1}>
           <Story kicker="Take away">
             <Rich text={takeaway ?? def.takeaway} v="reading" />
@@ -267,7 +271,7 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
   return (
     <GameFrame
       testID={`tool-run-${tool}`}
-      title={def.title}
+      title={caseTitle}
       howTo={howTo}
       hud={hud}
       confirmLeave={at > 0 || marks.length > 0}
