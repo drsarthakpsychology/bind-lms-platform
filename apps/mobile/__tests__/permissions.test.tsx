@@ -245,9 +245,14 @@ describe("first run", () => {
   });
 });
 
-const dbg = (fn: () => Promise<void>) => async () => { try { await fn(); } catch (e) { console.log("ERRS", String(e), ((e as {errors?: unknown[]}).errors ?? []).map((x) => String((x as Error)?.stack ?? x).slice(0, 900)).join("\n---\n")); throw e; } };
-describe.skip("Settings > Permissions", () => {
-  it("shows each permission's state and opens the phone's settings when it is off for good", dbg(async () => {
+describe("Settings > Permissions", () => {
+  // The test setup's AppState answers addEventListener with nothing; the rows unsubscribe on unmount (why these were once skipped).
+  let appState: jest.SpyInstance;
+  beforeEach(() => {
+    appState = jest.spyOn(AppState, "addEventListener").mockImplementation(() => ({ remove: jest.fn() }) as unknown as ReturnType<typeof AppState.addEventListener>);
+  });
+  afterEach(() => appState.mockRestore());
+  it("shows each permission's state and opens the phone's settings when it is off for good", async () => {
     notif.getPermissionsAsync.mockResolvedValue(NO_FOR_GOOD);
     await render(<PermissionsSection />);
     await waitFor(() => expect(screen.getByLabelText(/Notifications: Off/)).toBeTruthy());
@@ -256,7 +261,7 @@ describe.skip("Settings > Permissions", () => {
     expect(openSettings).toHaveBeenCalled();
     await fireEvent.press(screen.getByTestId("perm-open-settings"));
     expect(openSettings).toHaveBeenCalledTimes(2);
-  }));
+  });
 
   it("a permission never asked is asked for from its row", async () => {
     await render(<PermissionsSection />);
