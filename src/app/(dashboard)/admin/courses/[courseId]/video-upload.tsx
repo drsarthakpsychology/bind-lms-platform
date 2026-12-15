@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, CircleAlert, Loader2, RotateCcw, Upload, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -62,7 +62,11 @@ export function VideoUpload({
   const [savedKey, setSavedKey] = useState<string | null>(null);
   const [isSaving, startSaving] = useTransition();
 
+  // One attach at a time: a second tap on Try again while it runs sends nothing.
+  const attaching = useRef(false);
   function save(key: string) {
+    if (attaching.current) return;
+    attaching.current = true;
     setSaveError(null);
     startSaving(async () => {
       try {
@@ -75,6 +79,8 @@ export function VideoUpload({
         router.refresh();
       } catch {
         setSaveError("The video uploaded, but it could not be saved to the lesson. Press Try again.");
+      } finally {
+        attaching.current = false;
       }
     });
   }
