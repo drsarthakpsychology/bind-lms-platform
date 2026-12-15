@@ -5,8 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 const reply = vi.fn(async () => ({ error: null as string | null }));
 const solve = vi.fn(async () => ({ error: "Only the person who asked can mark it solved." as string | null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
+const agree = vi.fn(async () => ({ saved: false }));
+vi.mock("../wall/conduct-actions", () => ({ agreeToConduct: () => agree() }));
+const ask = vi.fn(async (_input: unknown) => ({ error: null as string | null, id: "new" }));
 vi.mock("./actions", () => ({
-  askDoubt: vi.fn(),
+  askDoubt: (input: unknown) => ask(input),
   replyToDoubt: (...a: unknown[]) => reply(...(a as [])),
   markSolved: (...a: unknown[]) => solve(...(a as [])),
   reclassifyMine: vi.fn(async () => ({ error: null })),
@@ -51,5 +54,32 @@ describe("Doubt thread", () => {
     render(<DoubtThreadView thread={thread({ kind: "doubt", replies: [{ id: "r1", author: "Ravi", mine: false, body: "Affect is observed.", votes: 0, youVoted: false, isSolution: false, createdAt: "2026-11-14T06:00:00Z" }] })} cohortId={null} />);
     fireEvent.click(screen.getByRole("button", { name: "Mark as solved" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Only the person who asked can mark it solved.");
+  });
+});
+
+describe("Posting rules before a first doubt", () => {
+  const RULES = { accepted: false, title: "Before you post", rules: ["Be kind and respectful to everyone."], link: "/policies/code-of-conduct" };
+
+  it("shows the rules first; I agree posts the doubt and stores the agreement", async () => {
+    ask.mockClear();
+    render(<DoubtsBoard items={[]} canAskCohort={null} conduct={RULES} />);
+    fireEvent.click(screen.getByRole("button", { name: /Ask a doubt/ }));
+    fireEvent.change(screen.getByLabelText("Your doubt"), { target: { value: "Mood vs affect" } });
+    fireEvent.click(screen.getByRole("button", { name: /Post doubt/ }));
+    expect(await screen.findByText("Be kind and respectful to everyone.")).toBeInTheDocument();
+    expect(ask).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("conduct-agree"));
+    await waitFor(() => expect(ask).toHaveBeenCalled());
+    expect(agree).toHaveBeenCalled();
+  });
+
+  it("posts straight away once agreed", async () => {
+    ask.mockClear();
+    render(<DoubtsBoard items={[]} canAskCohort={null} conduct={{ ...RULES, accepted: true }} />);
+    fireEvent.click(screen.getByRole("button", { name: /Ask a doubt/ }));
+    fireEvent.change(screen.getByLabelText("Your doubt"), { target: { value: "Mood vs affect" } });
+    fireEvent.click(screen.getByRole("button", { name: /Post doubt/ }));
+    await waitFor(() => expect(ask).toHaveBeenCalled());
+    expect(screen.queryByTestId("conduct-agree")).not.toBeInTheDocument();
   });
 });

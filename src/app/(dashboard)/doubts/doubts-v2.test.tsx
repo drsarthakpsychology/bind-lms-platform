@@ -5,8 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 const reply = vi.fn(async () => ({ error: null as string | null }));
 const solve = vi.fn(async () => ({ error: "Only the person who asked can mark it solved." as string | null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
+const agree = vi.fn(async () => ({ saved: false }));
+vi.mock("../wall/conduct-actions", () => ({ agreeToConduct: () => agree() }));
+const ask = vi.fn(async (_input: unknown) => ({ error: null as string | null, id: "new" }));
 vi.mock("./actions", () => ({
-  askDoubt: vi.fn(),
+  askDoubt: (input: unknown) => ask(input),
   replyToDoubt: (...a: unknown[]) => reply(...(a as [])),
   markSolved: (...a: unknown[]) => solve(...(a as [])),
   reclassifyMine: vi.fn(async () => ({ error: null })),

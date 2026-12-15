@@ -32,6 +32,10 @@ vi.mock("@/lib/supabase/server", () => {
       select: self,
       eq: self,
       in: self,
+      is: self,
+      gte: self,
+      order: self,
+      limit: self,
       maybeSingle: async () => ({ data: table === "doubts" ? h.doubt : { doubt_id: "11111111-1111-4111-8111-111111111111", hidden: false }, error: null }),
       single: async () => ({ data: { id: "new" }, error: null }),
       insert: (..._a: unknown[]) => (h.writes.push(`insert:${table}`), chain),
@@ -95,5 +99,28 @@ describe("admin on someone else's post", () => {
     h.me = { id: "other", role: "student" };
     expect((await reclassifyMine(D, "complaint", null)).error).toBe("You can only change your own post.");
     expect(h.writes).toEqual([]);
+  });
+});
+
+describe("a doubt sent again after a lost answer, and I agree on the posting rules", () => {
+  it("answers a resent doubt (same app id) with the one already posted, without posting it twice", async () => {
+    h.doubt = { id: "first", user_id: "asker", kind: "doubt", status: "open", cohort_id: null };
+    const r = await askDoubt({ title: "A real doubt", body: "Why?", clientId: "abcdefgh123" });
+    expect(r).toEqual({ error: null, id: "first" });
+    expect(h.writes).not.toContain("insert:doubts");
+  });
+
+  it("posts as before when the same words were not just sent", async () => {
+    h.doubt = null as unknown as Record<string, unknown>;
+    const r = await askDoubt({ title: "A real doubt", body: "Why?", clientId: "abcdefgh123" });
+    expect(r.error).toBeNull();
+    expect(h.writes).toContain("insert:doubts");
+  });
+
+  it("stores I agree with the post and still posts", async () => {
+    h.doubt = null as unknown as Record<string, unknown>;
+    const r = await askDoubt({ title: "A real doubt", body: "Why?", acceptConduct: true });
+    expect(r.error).toBeNull();
+    expect(h.writes).toEqual(expect.arrayContaining(["update:profiles", "insert:doubts"]));
   });
 });
