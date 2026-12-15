@@ -73,6 +73,7 @@ export function FailedList({ items, canWrite, v2 = false }: { items: FailedItem[
       setResult({ ok: false, text: `Nothing was sent. ${r?.error ?? "Could not reach the server. Check your connection and try again."}` });
       return;
     }
+    retrying.settle(touched);
     setResult({ ok: r.failed === 0, text: summary(r) });
     router.refresh();
   }

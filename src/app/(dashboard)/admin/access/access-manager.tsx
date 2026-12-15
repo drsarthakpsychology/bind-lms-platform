@@ -96,6 +96,7 @@ export function AccessManager({
       setMsg({ ok: false, text: `Nothing changed. ${res.error}` });
       return;
     }
+    if (change) patch.settle(touched.map((r) => r.id));
     setMsg({ ok: true, text: ok(res.done) });
     router.refresh();
   };

@@ -34,6 +34,7 @@ export function useStageMoves(people: Person[]) {
       setError(`${p.name} did not move. ${res.error}`);
       return;
     }
+    moved.settle([p.email]);
     router.refresh();
   };
   return { stageOf, move, isBusy: (p: Person) => busy.has(p.email), error };

@@ -12,10 +12,11 @@ import { useSaveState } from "@/components/ds/save";
  *                      shows at once, the save runs, and on failure the value
  *                      falls back by itself and `error` holds a plain line.
  *                      A second tap while it waits sends nothing.
- *   useRowPatches      a list (bulk lock, delete, mark done). Patches sit over
- *                      the server rows until the refreshed rows arrive; a row
- *                      whose save failed is dropped from the patches, so it
- *                      goes back to what the server has.
+ *   useRowPatches      a list (bulk lock, delete, mark done). `set` shows a
+ *                      patch over the server rows; `settle` says its save
+ *                      worked, and the patch then stays until the next fresh
+ *                      rows arrive; `drop` says it failed, and the row goes
+ *                      back to what the server has at once.
  *
  * Neither changes what the server action checks: the screen only shows the
  * answer it expects a moment earlier.
@@ -50,28 +51,55 @@ export function useOptimisticSave<T>(value: T) {
 }
 
 export function useRowPatches<V>(source: unknown) {
-  const [patches, setPatches] = React.useState<ReadonlyMap<string, V>>(() => new Map());
+  // Each patch remembers whether its own save has finished. Fresh rows from the
+  // server clear only the finished ones, so a refresh that lands while a save is
+  // still running (the auto refresh, another row's save) does not flick the row
+  // back; the rows that arrive after the save finished are the truth.
+  const [entries, setEntries] = React.useState<ReadonlyMap<string, { v: V; done: boolean }>>(() => new Map());
   const [seen, setSeen] = React.useState(source);
   if (seen !== source) {
-    // Fresh rows from the server: they are the truth now.
     setSeen(source);
-    setPatches(new Map());
+    let finished = false;
+    for (const e of entries.values()) if (e.done) finished = true;
+    if (finished) {
+      const n = new Map<string, { v: V; done: boolean }>();
+      for (const [id, e] of entries) if (!e.done) n.set(id, e);
+      setEntries(n);
+    }
   }
+  const patches = React.useMemo(() => {
+    const m = new Map<string, V>();
+    for (const [id, e] of entries) m.set(id, e.v);
+    return m as ReadonlyMap<string, V>;
+  }, [entries]);
+  /** Show `v` on these rows now; their save is running. */
   const set = React.useCallback((ids: Iterable<string>, v: V) => {
-    setPatches((p) => {
+    setEntries((p) => {
       const n = new Map(p);
-      for (const id of ids) n.set(id, v);
+      for (const id of ids) n.set(id, { v, done: false });
       return n;
     });
   }, []);
+  /** Their save worked: keep showing the patch until the next fresh rows arrive. */
+  const settle = React.useCallback((ids: Iterable<string>) => {
+    setEntries((p) => {
+      const n = new Map(p);
+      for (const id of ids) {
+        const e = n.get(id);
+        if (e) n.set(id, { v: e.v, done: true });
+      }
+      return n;
+    });
+  }, []);
+  /** Their save failed: go back to what the server has, now. */
   const drop = React.useCallback((ids: Iterable<string>) => {
-    setPatches((p) => {
+    setEntries((p) => {
       const n = new Map(p);
       for (const id of ids) n.delete(id);
       return n;
     });
   }, []);
-  return { patches, set, drop };
+  return { patches, set, settle, drop };
 }
 
 /** The plain line for a bulk run where some rows did not save. */

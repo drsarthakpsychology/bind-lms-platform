@@ -68,6 +68,7 @@ export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: {
       setNote({ ok: false, text: `${now.kind === "role" ? "Role not changed" : "Not removed"}, it went back. ${res.error}` });
       return;
     }
+    patch.settle([now.row.id]);
     setNote({ ok: true, text: now.kind === "role" ? `${now.row.email} is now ${ROLE[now.to]}.` : `${now.row.email} removed.` });
     router.refresh();
   }

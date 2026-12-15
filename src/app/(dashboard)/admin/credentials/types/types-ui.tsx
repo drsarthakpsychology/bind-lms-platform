@@ -55,6 +55,7 @@ export function TypesAdmin({ types, courses, modules }: { types: AchievementRow[
       setNote({ tone: "alert", text: `${a.title} did not change. ${r.error}` });
       return;
     }
+    flipped.settle([a.id]);
     setNote({ tone: "ok", text: `${a.title} is ${next ? "on" : "off"}.` });
     router.refresh();
   }

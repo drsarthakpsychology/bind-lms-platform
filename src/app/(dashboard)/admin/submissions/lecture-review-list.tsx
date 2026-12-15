@@ -74,6 +74,7 @@ export function LectureReviewList({ rows, canWrite, maxMarks, notReady }: { rows
         bulk.drop(ids);
         setBulkMsg({ text: `Not accepted, the rows went back. ${r.error}`, bad: true });
       } else {
+        bulk.settle(ids);
         setBulkMsg({ text: `Accepted ${r.accepted}.${r.changed ? ` ${r.changed} had changed since you opened the page and were left.` : ""}`, bad: false });
         setTicked(new Set());
         router.refresh();

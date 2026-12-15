@@ -119,6 +119,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
       if (res.error) failed.push(r.id);
       else ok++;
     }
+    lockPatch.settle(ids.filter((id) => !failed.includes(id)));
     if (failed.length) lockPatch.drop(failed);
     setBusy(null);
     const what = kind === "links" ? "Login links sent" : kind === "lock" ? "Locked" : "Unlocked";

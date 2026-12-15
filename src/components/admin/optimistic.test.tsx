@@ -60,12 +60,13 @@ function Rows({ rows }: { rows: { id: string; v: string }[] }) {
       ))}
       <button type="button" onClick={() => p.set(["a", "b"], "x")}>set</button>
       <button type="button" onClick={() => p.drop(["b"])}>drop</button>
+      <button type="button" onClick={() => p.settle(["a"])}>settle</button>
     </div>
   );
 }
 
 describe("useRowPatches", () => {
-  it("lays patches over rows, drops failed ones, and clears on fresh rows", () => {
+  it("lays patches over rows, drops failed ones at once, and keeps a running one through a refresh", () => {
     const first = [
       { id: "a", v: "1" },
       { id: "b", v: "2" },
@@ -75,6 +76,12 @@ describe("useRowPatches", () => {
     expect(screen.getByText("a:x")).toBeInTheDocument();
     fireEvent.click(screen.getByText("drop"));
     expect(screen.getByText("b:2")).toBeInTheDocument();
+    expect(screen.getByText("a:x")).toBeInTheDocument();
+    // Fresh rows while a's save is still running: a keeps its new value (no flicker back).
+    rerender(<Rows rows={[{ id: "a", v: "1" }, { id: "b", v: "2" }]} />);
+    expect(screen.getByText("a:x")).toBeInTheDocument();
+    // The save finished: the patch stays until the next fresh rows, which are the truth.
+    fireEvent.click(screen.getByText("settle"));
     expect(screen.getByText("a:x")).toBeInTheDocument();
     rerender(<Rows rows={[{ id: "a", v: "9" }, { id: "b", v: "2" }]} />);
     expect(screen.getByText("a:9")).toBeInTheDocument();
