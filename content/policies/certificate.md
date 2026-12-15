@@ -46,4 +46,4 @@ We may revoke a certificate at any time if it was obtained through misrepresenta
 
 ## 5.6 Duplicates
 
-Requests for a duplicate or re-issued certificate should be sent to drsarthakpsychology@gmail.com. A nominal administrative fee may apply.
+Requests for a duplicate or re-issued certificate should be sent to [CONTACT_EMAIL]. A nominal administrative fee may apply.

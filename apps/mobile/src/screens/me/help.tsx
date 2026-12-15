@@ -60,7 +60,7 @@ export function HelpScreen() {
   const c = useTheme();
   const cfg = useConfig();
   const whatsapp = cfg.data?.support.whatsapp ?? BRAND.whatsapp;
-  const email = cfg.data?.support.email ?? "hello@vibhapsychology.com";
+  const email = cfg.data?.support.email ?? "admin@vibhapsychology.com";
   const privacy = cfg.data?.legal.privacyUrl ?? BRAND.privacyUrl;
   const terms = cfg.data?.legal.termsUrl ?? `${config.site}/policies/terms`;
   return (

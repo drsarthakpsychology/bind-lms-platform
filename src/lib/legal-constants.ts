@@ -3,8 +3,9 @@
  * render. A move, a new phone number, or a new grievance officer is a one-file
  * edit. Mirrors the `src/lib/brand.ts` pattern (frozen const + helpers).
  *
- * One value is STILL OUTSTANDING (never invented, see the brief):
- *   - REGISTERED_ADDRESS  (legally mandatory; the Ahmedabad clinic address)
+ * Owner decisions of 15 Dec 2026: contact email admin@vibhapsychology.com,
+ * grievance officer Kavya Bothra (COO), registered address the Ahmedabad
+ * clinic at Mahakant Complex, service for adults 18 and over.
  * EFFECTIVE_DATE was resolved to the go-live date (2026-08-26). It binds the
  * policy version recorded at enrolment. Change it here if the publish date
  * differs.
@@ -14,11 +15,16 @@ export const LEGAL = {
   operatingName: "VIBHA School of Psychology",
   /** Entity structure (per Kavya: sole proprietorship, unregistered). */
   entityType: "sole proprietorship",
-  /** Official contact / grievance / data-protection email. */
-  contactEmail: "drsarthakpsychology@gmail.com",
+  /**
+   * Official contact / help / grievance / data-protection email shown to people.
+   * Not a sender address: the email system's From addresses live elsewhere.
+   */
+  contactEmail: "admin@vibhapsychology.com",
   phone: "+91 78770 49920",
   /** Grievance Officer and data-protection contact. */
-  grievanceOfficer: "Kavya Bothra, Program Manager & Head",
+  grievanceOfficer: "Kavya Bothra, Chief Operating Officer (COO)",
+  /** Who may use the service: adults only (Play target audience matches). */
+  minimumAge: 18,
   /** GST: not registered, GSTIN deliberately absent everywhere. */
   gstin: null as string | null,
   /** Course duration used across policies. */
@@ -26,11 +32,10 @@ export const LEGAL = {
   /** Live-attendance requirement for certification. */
   liveAttendanceRequirement: "50%",
   /**
-   * TODO (Kavya): full business address with PIN code, the Ahmedabad clinic
-   * address is fine. Legally mandatory under the Consumer Protection
-   * (E-Commerce) Rules, 2020. Do not invent.
+   * Registered address (Consumer Protection (E-Commerce) Rules, 2020). Given
+   * by the owner on 15 Dec 2026; PIN from public listings of the clinic.
    */
-  registeredAddress: "[REGISTERED_ADDRESS]",
+  registeredAddress: "M2, Mahakant Complex, Opp. V.S. Hospital, Ellisbridge, Paldi, Ahmedabad, Gujarat 380007, India",
   /**
    * The date the policies took effect: set to the go-live date (2026-08-26).
    * Binds the policy version shown in enrolment records. ISO form so it is

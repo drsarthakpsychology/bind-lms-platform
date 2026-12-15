@@ -16,6 +16,6 @@ We deliver educational services digitally and, for specified cohorts, in person.
 
 **During the cohort:** live sessions run to the published schedule, and materials are released on the platform through the course.
 
-If you have not received access within **forty-eight hours** of a scheduled release, write to drsarthakpsychology@gmail.com with your registered email and payment reference, and we will resolve it promptly.
+If you have not received access within **forty-eight hours** of a scheduled release, write to [CONTACT_EMAIL] with your registered email and payment reference, and we will resolve it promptly.
 
 Access to the learning platform is granted for the duration of the cohort and for any post-completion access period stated on the course page. Access is not perpetual unless expressly stated.

@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 slug: privacy
-lastUpdated: "2026-11-22"
+lastUpdated: "2026-12-15"
 summary: What personal data VIBHA collects, why, and your rights under Indian law.
 order: 6
 ---
@@ -74,16 +74,20 @@ No system is perfectly secure. If a personal data breach occurs, we will notify 
 
 ## 6.7 Retention
 
-We retain personal data only as long as necessary for the purposes above:
+We retain personal data only as long as necessary for the purposes above. These are the periods we actually apply:
 
-- **Enrolment, assessment and certification records:** retained for **eight years** after course completion, so that we can verify certificates and meet statutory and tax obligations.
-- **Financial records:** retained as required under Indian tax law, currently **eight years**.
+- **Your account and learning records** (profile, progress, answers, test results, notes, doubts and posts, assignment work, attendance and phone records): kept **while your account is open**. When your course ends your account moves to alumni access so you can keep reading your material; we do **not** delete it automatically after that. It stays until you ask us to delete it, and we then delete it as described below.
+- **Certificates we issued:** kept on record, with the name printed on them, for as long as we offer certificate checks, so that an employer or institution can verify them. They are not deleted when an account is deleted.
+- **Payment and invoice records:** kept for at least **eight years**, as Indian tax law requires.
+- **Records of AI-assisted features and service health checks:** deleted automatically after **30 days**.
+- **Push message delivery receipts:** deleted after **one day**. **Reminder send logs:** deleted after **60 days**.
+- **The private step counts on the public website** (described in 6.1): kept without a fixed end date. They carry nothing that identifies you.
 - **Marketing data:** until you withdraw consent.
-- **Website analytics:** ordinarily **twenty-four months**.
-
-After these periods, data is deleted or irreversibly anonymised.
+- **Backups:** we back up our database every night. Daily copies are kept for 30 days and one copy a month for 12 months, so data deleted from the live system can remain in a private backup copy (kept with our storage provider, readable only by us) for **up to 13 months** before it is gone for good.
 
 When you delete your account, we delete your sign-in, name, email and phone number; your progress, answers, test results, highlights and notes; your doubts, replies and class wall posts; your assignment answers, files and voice recordings; and your phone records and notification settings. We keep payment and invoice records, and any certificate we issued you stays on record, with the name printed on it, so it can still be checked. Your roll number may stay in our records, with no name or contact details linked to it. Where other students replied to something you wrote, the thread stays readable for them with your words removed and no name shown. See [Delete your account](/delete-account).
+
+**How long deletion takes.** Ask in the app (Me, Settings, Ask to delete my account) or by email to [CONTACT_EMAIL]. We reply within **7 days** to check the request is really from you, and once it is, we delete your account within **30 days** and write to tell you it is done. Deletion is done by our team, not by a timer, so the 30 days is our promise to you; if anything stops it from finishing, we tell you.
 
 ## 6.8 Your rights
 
@@ -95,13 +99,13 @@ Under the DPDP Act you have the right to:
 - **Nominate** another individual to exercise your rights in the event of your death or incapacity; and
 - **Grievance redressal** through our process below, and thereafter to complain to the **Data Protection Board of India**.
 
-To exercise a right, write to **drsarthakpsychology@gmail.com** from your registered email address. We respond within a reasonable period, ordinarily within thirty days. We may need to verify your identity first.
+To exercise a right, write to **[CONTACT_EMAIL]** from your registered email address. We respond within a reasonable period, ordinarily within thirty days. We may need to verify your identity first.
 
 Note that requests to erase data may be limited where we are legally required to retain records, or where retention is necessary to verify a certificate we have issued.
 
 ## 6.9 Children's data
 
-Our Services are not directed at children under 18. Where a learner is between 16 and 18, we process data only with verifiable consent from a parent or legal guardian, and we do not undertake tracking, behavioural monitoring, or targeted advertising directed at them. If you believe a child's data has been collected without proper consent, contact drsarthakpsychology@gmail.com and we will delete it.
+Our Services, including the Vibha Psychology app, are for adults **18 years of age or older** only. We do not knowingly enrol anyone under 18 or collect their data. If you believe someone under 18 has given us their data, contact [CONTACT_EMAIL] and we will delete it.
 
 ## 6.10 The Vibha Psychology app
 
@@ -110,17 +114,20 @@ The Vibha Psychology app for Android and iPhone uses the same account as this we
 - **Keeps a phone id**, made by the app when you sign in, with your phone's model, its system version and the app's version. We use it so your account is open on one phone at a time, and to show you which phone that is.
 - **Keeps a push messages address** for your phone, if you allow notifications, so we can send you messages, replies to your doubts and certificate news. Turn it off at any time in the app's Settings or your phone's settings.
 - **Uses the microphone only when you record an answer** to an assignment. The recording is sent to us as your answer. Nothing is recorded at any other time.
+- **Uses the camera only to scan the attendance code** at a session. The code is read on your phone and only the code is sent to us; no photo or video is taken or sent.
 - **Sends files only when you choose them** to hand in an assignment.
 - **Blocks screenshots and screen recording** inside the app, and shows your name and roll number over lecture videos, to protect the course material. This happens on your phone; nothing about it is sent to us.
 - **Checks whether the phone is rooted or jailbroken** before a lecture plays, and tells our server only yes or no, because lectures do not play on such phones.
+- **Keeps the self-check questionnaires and calm tools on your phone.** Your answers there are scored on the phone and never sent to us.
+- **Does not send crash reports** or usage analytics to us or to anyone else.
 - **Does not** use advertising, does not track you across other apps or websites, and does not collect your location or contacts.
 
-Your sign-in details are kept in your phone's secure storage. Your PIN never leaves your phone. To delete your account, see [Delete your account](/delete-account).
+Your sign-in details are kept in your phone's secure storage. Your PIN, and your fingerprint or face if you turn on that unlock, never leave your phone. To delete your account, see [Delete your account](/delete-account).
 
 ## 6.11 Data protection contact
 
-**Kavya Bothra, Program Manager & Head**
-Email: drsarthakpsychology@gmail.com
+**[GRIEVANCE_OFFICER]**
+Email: [CONTACT_EMAIL]
 Address: [REGISTERED_ADDRESS]
 
 ## 6.12 Changes

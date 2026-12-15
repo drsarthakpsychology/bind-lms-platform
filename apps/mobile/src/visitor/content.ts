@@ -154,7 +154,7 @@ export const JOIN = {
     { title: "Working professionals", text: "From any field. No psychology background needed.", who: "beanie" },
     { title: "Doctors and counsellors", text: "Add therapy planning and counselling to what you already know.", who: "doctor3" },
   ] satisfies { title: string; text: string; who: CastName }[],
-  whoLabel: "No degree, age or experience requirement",
+  whoLabel: "Adults 18 and over, no degree or experience needed",
   dependsOn: ["Your university", "Our collaboration with it", "How many students join together"],
   pay: ["Instalments", "EMI, if your bank supports it", "Group discounts"],
   steps: [

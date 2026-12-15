@@ -46,7 +46,7 @@ If your enrolment is terminated for breach of the Terms and Conditions or Code o
 
 ## 2.7 Duplicate and failed payments
 
-If you are charged twice for the same enrolment, or a payment is debited without your enrolment being confirmed, write to drsarthakpsychology@gmail.com within seven days with the transaction reference. Verified duplicate payments are refunded in full.
+If you are charged twice for the same enrolment, or a payment is debited without your enrolment being confirmed, write to [CONTACT_EMAIL] within seven days with the transaction reference. Verified duplicate payments are refunded in full.
 
 Approved refunds are processed within **seven to ten business days** to the original payment method. Bank and gateway timelines are outside our control. Payment gateway charges, if any, are deducted from refundable amounts.
 

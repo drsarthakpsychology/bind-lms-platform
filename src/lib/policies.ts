@@ -8,8 +8,8 @@ import { LEGAL } from "./legal-constants";
 /**
  * Policy content access: the single way routes read `content/policies/*.md`.
  * One file per policy, frontmatter `{ title, slug, lastUpdated, summary,
- * order }`, body verbatim. Placeholders `[REGISTERED_ADDRESS]` /
- * `[EFFECTIVE_DATE]` are substituted here from `legal-constants` so every page
+ * order }`, body verbatim. Placeholders `[REGISTERED_ADDRESS]`,
+ * `[CONTACT_EMAIL]`, `[GRIEVANCE_OFFICER]`, `[PHONE]` and `[EFFECTIVE_DATE]` are substituted here from `legal-constants` so every page
  * renders from one source of truth (and the TODO tokens stay visibly
  * unresolved until Kavya supplies the values).
  */
@@ -74,6 +74,9 @@ function substitutePlaceholders(source: string): string {
     : LEGAL.registeredAddress;
   return source
     .replaceAll("[REGISTERED_ADDRESS]", address)
+    .replaceAll("[CONTACT_EMAIL]", LEGAL.contactEmail)
+    .replaceAll("[GRIEVANCE_OFFICER]", LEGAL.grievanceOfficer)
+    .replaceAll("[PHONE]", LEGAL.phone)
     .replaceAll("[EFFECTIVE_DATE]", LEGAL.effectiveDate);
 }
 
