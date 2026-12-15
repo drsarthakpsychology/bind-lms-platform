@@ -26,6 +26,8 @@ import {
 } from "@/lib/crm/views";
 import { ENROL_OPTIONS, isEnrolFilter, isEnrolled, keepEnrol, type EnrolFilter } from "@/lib/crm/enrolment";
 import { cn } from "@/lib/utils";
+import { SaveError } from "@/components/ds/save";
+import { useRowPatches } from "@/components/admin/optimistic";
 import { Empty, Notice, RowItem, Rows, Status, btn, control, nameLink, table, type Tone } from "../_v2/kit";
 import { EmailCompose, type Allowance } from "../forms/email-compose";
 import { emailPeople, logActivity, logWhatsApp, markPaid, sendInvite, sendWaitingPeopleEmails, setStage } from "./actions";
@@ -137,6 +139,19 @@ export function PipelineV2({
   scope?: "all" | "enquiries";
 }) {
   const router = useRouter();
+  // A stage move, paid mark or invite from a row's menu shows on the row at once; a failed save puts it back and the line says why.
+  const rows = useRowPatches<Partial<Person>>(people);
+  const [rowError, setRowError] = React.useState<string | null>(null);
+  const live = React.useMemo(
+    () =>
+      rows.patches.size
+        ? people.map((p) => {
+            const x = rows.patches.get(p.email);
+            return x ? { ...p, ...x } : p;
+          })
+        : people,
+    [people, rows.patches],
+  );
   const [s, setS] = React.useState<State>(() => toState(initial));
   const [now] = React.useState(() => nowMs());
   const [filtersOpen, setFiltersOpen] = React.useState(() => Boolean(initial.stage || initial.cohort || initial.source || initial.from || initial.to || initial.last || initial.due === "1" || initial.view === "follow-up"));
@@ -165,7 +180,7 @@ export function PipelineV2({
     if (left < ul.scrollLeft || left + on.offsetWidth > ul.scrollLeft + ul.clientWidth) ul.scrollLeft = Math.max(0, left - 16);
   }, [s.view]);
 
-  const base = React.useMemo(() => (scope === "enquiries" ? people.filter((p) => p.isEnquiry) : people), [people, scope]);
+  const base = React.useMemo(() => (scope === "enquiries" ? live.filter((p) => p.isEnquiry) : live), [live, scope]);
   const shown = React.useMemo(() => filterPipeline(base, s, now), [base, s, now]);
   const counts = React.useMemo(() => viewCounts(base, s, now), [base, s, now]);
   const sources = React.useMemo(() => sourcesOf(base), [base]);
@@ -189,6 +204,7 @@ export function PipelineV2({
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-4", selected.size > 0 && "pb-24 md:pb-0")}>
+      <SaveError message={rowError} />
       {waiting > 0 ? (
         <Notice className="flex-wrap items-center justify-between">
           <span className="min-w-0">
@@ -368,7 +384,7 @@ export function PipelineV2({
                     <td className={cn(table.td, "hidden xl:table-cell", sig.late ? "text-status-alert-fg" : "text-muted-foreground")}>{sig.text || "Nothing yet"}</td>
                     <td className={cn(table.td, "whitespace-nowrap text-muted-foreground")}>{p.lastContactAt ? fmt(p.lastContactAt) : "Never"}</td>
                     <td className={cn(table.td, "w-px")}>
-                      <QuickActions p={p} canWrite={canWrite} paymentReady={paymentReady} onEmail={() => setCompose([p.email])} />
+                      <QuickActions p={p} canWrite={canWrite} paymentReady={paymentReady} onEmail={() => setCompose([p.email])} rows={rows} onFail={setRowError} />
                     </td>
                   </tr>
                 );
@@ -398,7 +414,7 @@ export function PipelineV2({
                       {[sig.text, p.lastContactAt ? `Last contact ${fmt(p.lastContactAt)}` : "Never contacted"].filter(Boolean).join("\u00a0· ")}
                     </span>
                   </div>
-                  <QuickActions p={p} canWrite={canWrite} paymentReady={paymentReady} onEmail={() => setCompose([p.email])} compact />
+                  <QuickActions p={p} canWrite={canWrite} paymentReady={paymentReady} onEmail={() => setCompose([p.email])} compact rows={rows} onFail={setRowError} />
                 </RowItem>
               );
             })}
@@ -473,7 +489,28 @@ function PickBox({ checked, onChange, label }: { checked: boolean; onChange: () 
 type Dlg = null | "note" | "stage" | "paid" | "invite";
 
 /** WhatsApp, email, and (Super Admin) note, stage, invite, paid: one person at a time. */
-export function QuickActions({ p, canWrite, paymentReady, onEmail, compact = false, hideContact = false }: { p: Person; canWrite: boolean; paymentReady: boolean; onEmail: () => void; compact?: boolean; /** The record page shows WhatsApp, email and call as labelled buttons already. */ hideContact?: boolean }) {
+export function QuickActions({
+  p,
+  canWrite,
+  paymentReady,
+  onEmail,
+  compact = false,
+  hideContact = false,
+  rows,
+  onFail,
+}: {
+  p: Person;
+  canWrite: boolean;
+  paymentReady: boolean;
+  onEmail: () => void;
+  compact?: boolean;
+  /** The record page shows WhatsApp, email and call as labelled buttons already. */
+  hideContact?: boolean;
+  /** The list's row patches: the change shows on the row at once and goes back if the save fails. */
+  rows?: { set: (ids: Iterable<string>, v: Partial<Person>) => void; settle: (ids: Iterable<string>) => void; drop: (ids: Iterable<string>) => void };
+  /** Says a failure above the list too (the row may have left this view while it saved). */
+  onFail?: (text: string | null) => void;
+}) {
   const router = useRouter();
   const [dlg, setDlg] = React.useState<Dlg>(null);
   const [busy, setBusy] = React.useState(false);
@@ -483,11 +520,25 @@ export function QuickActions({ p, canWrite, paymentReady, onEmail, compact = fal
   const [amount, setAmount] = React.useState("");
   const link = waLink(p.phone, waMessage("Hi {first_name}, ", p));
 
-  async function run(fn: () => Promise<{ error: string | null }>, done: string) {
+  async function run(fn: () => Promise<{ error: string | null }>, done: string, show?: Partial<Person>, failed = "Nothing changed.") {
+    if (busy) return;
     setBusy(true);
+    setNote(null);
+    onFail?.(null);
+    if (show && rows) {
+      // Close the window at once: the row already shows the change.
+      rows.set([p.email], show);
+      setDlg(null);
+    }
     const r = await fn().catch(() => ({ error: "Couldn't reach the server." }));
     setBusy(false);
-    if (r.error) return setNote({ tone: "alert", text: r.error });
+    if (r.error) {
+      if (show && rows) rows.drop([p.email]);
+      const text = failed ? `${failed} ${r.error}` : r.error;
+      onFail?.(`${p.name}: ${text}`);
+      return setNote({ tone: "alert", text });
+    }
+    if (show && rows) rows.settle([p.email]);
     setDlg(null);
     setText("");
     setNote({ tone: "ok", text: done });
@@ -556,7 +607,7 @@ export function QuickActions({ p, canWrite, paymentReady, onEmail, compact = fal
                   </DropdownMenuItem>
                 ) : null}
                 {p.paidAt ? (
-                  <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => void run(() => markPaid(p.email, false), "Marked not paid.")}>Mark not paid</DropdownMenuItem>
+                  <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => void run(() => markPaid(p.email, false), "Marked not paid.", { paidAt: null, paidAmount: null }, "Still marked paid.")}>Mark not paid</DropdownMenuItem>
                 ) : (
                   <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => setDlg("paid")}>Mark paid</DropdownMenuItem>
                 )}
@@ -566,7 +617,7 @@ export function QuickActions({ p, canWrite, paymentReady, onEmail, compact = fal
         </DropdownMenu>
       </div>
       {note ? (
-        <span role="status" className={cn("max-w-56 text-right type-caption", note.tone === "alert" ? "text-status-alert-fg" : "text-muted-foreground")}>
+        <span role={note.tone === "alert" ? "alert" : "status"} className={cn("max-w-56 text-right type-caption", note.tone === "alert" ? "text-status-alert-fg" : "text-muted-foreground")}>
           {note.text}
         </span>
       ) : null}
@@ -630,14 +681,14 @@ export function QuickActions({ p, canWrite, paymentReady, onEmail, compact = fal
               className={btn.primary}
               disabled={busy || (dlg === "note" && !text.trim()) || (dlg === "stage" && stage === p.stage) || (dlg === "paid" && !paymentReady)}
               onClick={() => {
-                if (dlg === "note") void run(() => logActivity(p.email, "note", text), "Note saved.");
-                else if (dlg === "stage") void run(() => setStage(p.email, stage), `Moved to ${STAGE_LABEL[stage]}.`);
-                else if (dlg === "paid") void run(() => markPaid(p.email, true, amount ? Number(amount) : null, text), "Marked paid.");
+                if (dlg === "note") void run(() => logActivity(p.email, "note", text), "Note saved.", undefined, "Note not saved.");
+                else if (dlg === "stage") void run(() => setStage(p.email, stage), `Moved to ${STAGE_LABEL[stage]}.`, { stage }, `Not moved, still in ${STAGE_LABEL[p.stage]}.`);
+                else if (dlg === "paid") void run(() => markPaid(p.email, true, amount ? Number(amount) : null, text), "Marked paid.", { paidAt: new Date().toISOString(), paidAmount: amount ? Number(amount) : null }, "Not marked paid.");
                 else if (dlg === "invite")
                   void run(async () => {
                     const r = await sendInvite(p.email, p.name);
                     return r.error ? r : r.sent ? { error: null } : { error: `The link was not sent: ${r.reason ?? "unknown reason"}.` };
-                  }, "Login link sent.");
+                  }, "Login link sent.", undefined, "");
               }}
             >
               {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
