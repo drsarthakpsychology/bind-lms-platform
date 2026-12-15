@@ -10,12 +10,17 @@ export type Stim =
   | { t: "lamp"; lit: number; of: number }
   | { t: "rings"; gaps: number[]; target: number }
   | { t: "list"; words: string[]; delayed: boolean; sums: { text: string; right: boolean }[] }
-  | { t: "adjust"; standard: number; start: number; dir: "asc" | "desc" };
+  | { t: "adjust"; standard: number; start: number; dir: "asc" | "desc" }
+  /** Digit span: digits one at a time, each on for onMs then a blank for offMs. */
+  | { t: "digits"; digits: number[]; backward: boolean; onMs: number; offMs: number }
+  /** Change detection: squares in a 6 by 4 grid (cells 0 to 23, row by row); on a change trial the square at changeAt shows newColour in the test display. */
+  | { t: "squares"; cells: number[]; colours: string[]; names: string[]; changed: boolean; changeAt: number; newColour: string; newName: string; studyMs: number; blankMs: number };
 export type Pad = { id: string; label: string; key: string; swatch?: string; shape?: ShapeId };
 export type Planned = { c: string; b: number; p: boolean; stim: Stim; answer: string; pads: string[]; fore: number };
 export type TrialRow = { c: string; b: number; p?: boolean; rt?: number; ok?: boolean; s?: string; r?: string; v?: number; miss?: boolean };
 export type Cutoffs = { fastMs: number; slowMs: number; timeoutMs: number };
-export type TaskKind = "choice" | "detect" | "recall" | "adjust";
+/** span and change are sent only to builds that ask with GET /lab?practicals=2 (this one). */
+export type TaskKind = "choice" | "detect" | "recall" | "adjust" | "span" | "change";
 export type ReportSection = "aim" | "method" | "results" | "discussion";
 export type ReportText = Record<ReportSection, string>;
 export type Table = { caption: string; head: string[]; rows: (string | number)[][]; note?: string };

@@ -15,6 +15,7 @@ import { Page } from "../shell";
 import type { LabExperiment } from "../types";
 import { dropRun, heldRun, holdRun, saveFailed, sendRun, usePractical } from "./api";
 import { capRows, newRunId } from "./engine";
+import { ChangeTask, SpanTask } from "./memory";
 import { AdjustTask, ParticipantIntro, RecallTask, TimedTrials } from "./participant";
 import { ClassStage, DataStage, DesignStage, ReportStage, StatsStage } from "./stages";
 import type { DoneRun, PracticalSpec, RunMode, RunOut, TrialRow } from "./types";
@@ -226,6 +227,8 @@ export function PracticalScreen({ exp }: { exp: LabExperiment }) {
     const key = `${live.seed}-${live.mode}`;
     if (spec.kind === "recall") return <RecallTask key={key} spec={spec} plan={plan} untimed={live.mode === "untimed"} onFinish={finish} onClose={close} />;
     if (spec.kind === "adjust") return <AdjustTask key={key} spec={spec} plan={plan} onFinish={finish} onClose={close} />;
+    if (spec.kind === "span") return <SpanTask key={key} spec={spec} plan={plan} untimed={live.mode === "untimed"} onFinish={finish} onClose={close} />;
+    if (spec.kind === "change") return <ChangeTask key={key} spec={spec} plan={plan} untimed={live.mode === "untimed"} onFinish={finish} onClose={close} />;
     return <TimedTrials key={key} spec={spec} plan={plan} mode={live.mode} onFinish={finish} onClose={close} />;
   }
 

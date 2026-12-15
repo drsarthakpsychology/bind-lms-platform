@@ -80,6 +80,8 @@ export function stimWords(s: Stim): string {
       return s.of === 1 ? "The lamp is lit." : `Lamp ${s.lit + 1} of ${s.of} is lit.`;
     case "rings":
       return s.target >= 0 ? "One ring has a gap." : "No ring has a gap.";
+    case "squares":
+      return `${s.cells.length} squares: ${s.names.join(", ")}.`;
     default:
       return "";
   }
