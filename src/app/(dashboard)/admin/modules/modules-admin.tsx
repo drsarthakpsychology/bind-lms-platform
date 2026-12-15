@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { useRowPatches } from "@/components/admin/optimistic";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { CheckSquare, Eye, LockOpen, UserX, Users } from "lucide-react";
@@ -22,6 +23,8 @@ interface ModuleRow {
   grantedStudents: GrantedStudent[];
 }
 
+type ModulePatch = Partial<Pick<ModuleRow, "state" | "releaseAt" | "cohortGranted" | "grantedStudents">>;
+
 const STATE_CHIP: Record<string, string> = {
   draft: "bg-secondary text-muted-foreground",
   scheduled: "bg-status-pending-bg text-status-pending-fg",
@@ -35,8 +38,14 @@ const STATE_CHIP: Record<string, string> = {
  * (who has it, revoke per student or revoke the cohort), and an explicit
  * "grant every module to one student" override.
  */
-export function ModulesAdmin({ modules, students, v2 = false }: { modules: ModuleRow[]; students: Array<{ id: string; email: string }>; v2?: boolean }) {
+export function ModulesAdmin({ modules: fromServer, students, v2 = false }: { modules: ModuleRow[]; students: Array<{ id: string; email: string }>; v2?: boolean }) {
   const router = useRouter();
+  // Publish, schedule, unpublish and every access change show on the row at once; a failed save puts it back and the line says why.
+  const states = useRowPatches<ModulePatch>(fromServer);
+  const modules = fromServer.map((m) => {
+    const x = states.patches.get(m.id);
+    return x ? { ...m, ...x } : m;
+  });
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -55,11 +64,12 @@ export function ModulesAdmin({ modules, students, v2 = false }: { modules: Modul
     });
   }
 
-  async function apply(body: Record<string, unknown>) {
+  async function apply(body: Record<string, unknown>, show?: { ids: string[]; to: (m: ModuleRow) => ModulePatch }) {
     if (busy) return;
     setBusy(true);
     setError(null);
     haptic("tap");
+    if (show) for (const m of modules) if (show.ids.includes(m.id)) states.set([m.id], { ...states.patches.get(m.id), ...show.to(m) });
     try {
       const res = await fetch("/api/admin/modules", {
         method: "POST",
@@ -68,15 +78,18 @@ export function ModulesAdmin({ modules, students, v2 = false }: { modules: Modul
       });
       if (!res.ok) {
         const j = (await res.json().catch(() => null)) as { error?: string } | null;
-        setError(j?.error ?? "Could not apply.");
+        if (show) states.drop(show.ids);
+        setError(`Nothing changed. ${j?.error ?? "Could not apply."}`);
         return;
       }
       haptic("success");
+      if (show) states.settle(show.ids);
       // Fresh data without a full page reload (scroll and the page stay put).
       setSelected(new Set());
       router.refresh();
     } catch {
-      setError("Network error.");
+      if (show) states.drop(show.ids);
+      setError("Nothing changed. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -91,26 +104,42 @@ export function ModulesAdmin({ modules, students, v2 = false }: { modules: Modul
     } else {
       body.action = action;
     }
-    void apply(body);
+    const ids = [...selected];
+    const to = (): ModulePatch =>
+      action === "publish"
+        ? { state: "published" }
+        : action === "schedule"
+          ? { state: "scheduled", releaseAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() }
+          : action === "unpublish"
+            ? { state: "archived" }
+            : { cohortGranted: action === "grant_cohort" };
+    void apply(body, { ids, to });
   }
+
+  /** The row gains one hand-picked student (if not there yet). */
+  const withStudent = (studentId: string) => (m: ModuleRow): ModulePatch => {
+    const email = students.find((s) => s.id === studentId)?.email ?? "";
+    return { grantedStudents: m.grantedStudents.some((g) => g.id === studentId) ? m.grantedStudents : [...m.grantedStudents, { id: studentId, email }] };
+  };
 
   function grantToStudent() {
     if (selected.size === 0 || !grantTargetId) return;
-    void apply({ action: "grant_cohort", ids: [...selected], targetStudentId: grantTargetId });
+    void apply({ action: "grant_cohort", ids: [...selected], targetStudentId: grantTargetId }, { ids: [...selected], to: withStudent(grantTargetId) });
   }
 
   function revokeStudent(studentId: string) {
     if (!single) return;
-    void apply({ action: "revoke", ids: [single.id], revokeScope: "student", targetStudentId: studentId });
+    void apply({ action: "revoke", ids: [single.id], revokeScope: "student", targetStudentId: studentId }, { ids: [single.id], to: (m) => ({ grantedStudents: m.grantedStudents.filter((g) => g.id !== studentId) }) });
   }
 
   function revokeCohort(moduleId: string) {
-    void apply({ action: "revoke", ids: [moduleId], revokeScope: "cohort" });
+    void apply({ action: "revoke", ids: [moduleId], revokeScope: "cohort" }, { ids: [moduleId], to: () => ({ cohortGranted: false }) });
   }
 
   function overrideAll() {
     if (!overrideTargetId) return;
-    void apply({ action: "grant_cohort", ids: modules.map((m) => m.id), targetStudentId: overrideTargetId });
+    const ids = modules.map((m) => m.id);
+    void apply({ action: "grant_cohort", ids, targetStudentId: overrideTargetId }, { ids, to: withStudent(overrideTargetId) });
   }
 
   if (v2) {
