@@ -86,6 +86,26 @@ describe("asking for leave answers on the tap", () => {
     expect((screen.getAllByRole("textbox", { name: "Reason" })[0] as HTMLTextAreaElement).value).toBe("Fever");
   });
 
+  it("sending again after a failure uses the same client id; a new form after success gets a new one", async () => {
+    const first = deferred<{ ok: false; error: string }>();
+    const ask = vi.fn((_b: { clientId?: string }) => first.promise as Promise<{ ok: true; data: ClinicLeaveRequest } | { ok: false; error: string }>);
+    const actions = { request: ask, early: vi.fn(), cancel: vi.fn() } as unknown as LeaveActions;
+    render(<LeavePanel data={data()} upcoming={[session("s1"), session("s2")]} actions={actions} />);
+    await act(async () => fill());
+    await act(async () => first.resolve({ ok: false, error: "Request timed out." }));
+    ask.mockImplementation(async () => ({ ok: true as const, data: request("real-1") }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send request" })));
+    const ids = ask.mock.calls.map((c) => c[0].clientId);
+    expect(ids[0]).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
+    expect(ids[1]).toBe(ids[0]);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("checkbox", { name: /Ward round s2/ }));
+      fireEvent.change(screen.getAllByRole("textbox", { name: "Reason" })[0], { target: { value: "Exam" } });
+      fireEvent.click(screen.getByRole("button", { name: "Send request" }));
+    });
+    expect(ask.mock.calls[2]![0].clientId).not.toBe(ids[0]);
+  });
+
   it("withdraw shows at once, and goes back with words when it fails", async () => {
     const answer = deferred<{ ok: false; error: string }>();
     const actions: LeaveActions = { request: vi.fn(), early: vi.fn(), cancel: vi.fn(() => answer.promise) };
