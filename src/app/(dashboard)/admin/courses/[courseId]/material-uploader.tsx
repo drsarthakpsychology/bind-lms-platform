@@ -302,13 +302,13 @@ export function MaterialUploader({
     const was = materials.find((m) => m.id === id)?.title;
     if (next && next !== was) {
       setBanner(null);
-      patch.set([id], { title: next });
+      const token = patch.set([id], { title: next });
       const result = await renameMaterial(courseId, id, next).catch(() => ({ error: SAVE_FAILED }));
       if (result.error) {
-        patch.drop([id]);
+        patch.drop([id], token);
         setBanner(`Not renamed. ${result.error}`);
       } else {
-        patch.settle([id]);
+        patch.settle([id], token);
         router.refresh();
       }
     }
@@ -581,17 +581,17 @@ export function MaterialUploader({
                 const to = ids.indexOf(m.id);
                 const next = [...ids];
                 next.splice(to, 0, next.splice(from, 1)[0]);
-                orderPatch.set(["order"], next);
+                const token = orderPatch.set(["order"], next);
                 setBanner(null);
                 void import("./materials-actions")
                   .then(({ reorderMaterials }) => reorderMaterials(courseId, next))
                   .catch(() => ({ error: SAVE_FAILED }))
                   .then((result) => {
                     if (result.error) {
-                      orderPatch.drop(["order"]);
+                      orderPatch.drop(["order"], token);
                       setBanner(`Order not saved, it went back. ${result.error}`);
                     } else {
-                      orderPatch.settle(["order"]);
+                      orderPatch.settle(["order"], token);
                       router.refresh();
                     }
                   });

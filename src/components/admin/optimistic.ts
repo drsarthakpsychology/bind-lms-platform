@@ -57,14 +57,18 @@ export function useRowPatches<V>(source: unknown) {
   // server clear only the finished ones, so a refresh that lands while a save is
   // still running (the auto refresh, another row's save) does not flick the row
   // back; the rows that arrive after the save finished are the truth.
-  const [entries, setEntries] = React.useState<ReadonlyMap<string, { v: V; done: boolean }>>(() => new Map());
+  // Each `set` gets its own token: settle and drop given that token touch the
+  // row only while it still holds that same patch, so an older save that ends
+  // late cannot settle or undo a newer change to the same row.
+  const [entries, setEntries] = React.useState<ReadonlyMap<string, { v: V; done: boolean; t: number }>>(() => new Map());
+  const tokens = React.useRef(0);
   const [seen, setSeen] = React.useState(source);
   if (seen !== source) {
     setSeen(source);
     let finished = false;
     for (const e of entries.values()) if (e.done) finished = true;
     if (finished) {
-      const n = new Map<string, { v: V; done: boolean }>();
+      const n = new Map<string, { v: V; done: boolean; t: number }>();
       for (const [id, e] of entries) if (!e.done) n.set(id, e);
       setEntries(n);
     }
@@ -74,30 +78,35 @@ export function useRowPatches<V>(source: unknown) {
     for (const [id, e] of entries) m.set(id, e.v);
     return m as ReadonlyMap<string, V>;
   }, [entries]);
-  /** Show `v` on these rows now; their save is running. */
-  const set = React.useCallback((ids: Iterable<string>, v: V) => {
+  /** Show `v` on these rows now; their save is running. Returns this save's token. */
+  const set = React.useCallback((ids: Iterable<string>, v: V): number => {
+    const t = ++tokens.current;
     setEntries((p) => {
       const n = new Map(p);
-      for (const id of ids) n.set(id, { v, done: false });
+      for (const id of ids) n.set(id, { v, done: false, t });
       return n;
     });
+    return t;
   }, []);
-  /** Their save worked: keep showing the patch until the next fresh rows arrive. */
-  const settle = React.useCallback((ids: Iterable<string>) => {
+  /** Their save worked: keep showing the patch until the next fresh rows arrive. With `token`, only that save's patch. */
+  const settle = React.useCallback((ids: Iterable<string>, token?: number) => {
     setEntries((p) => {
       const n = new Map(p);
       for (const id of ids) {
         const e = n.get(id);
-        if (e) n.set(id, { v: e.v, done: true });
+        if (e && (token === undefined || e.t === token)) n.set(id, { ...e, done: true });
       }
       return n;
     });
   }, []);
-  /** Their save failed: go back to what the server has, now. */
-  const drop = React.useCallback((ids: Iterable<string>) => {
+  /** Their save failed: go back to what the server has, now. With `token`, only if that save's patch is still the one shown. */
+  const drop = React.useCallback((ids: Iterable<string>, token?: number) => {
     setEntries((p) => {
       const n = new Map(p);
-      for (const id of ids) n.delete(id);
+      for (const id of ids) {
+        const e = n.get(id);
+        if (e && (token === undefined || e.t === token)) n.delete(id);
+      }
       return n;
     });
   }, []);

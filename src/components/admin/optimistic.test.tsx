@@ -86,6 +86,27 @@ describe("useRowPatches", () => {
     rerender(<Rows rows={[{ id: "a", v: "9" }, { id: "b", v: "2" }]} />);
     expect(screen.getByText("a:9")).toBeInTheDocument();
   });
+
+  it("an older save that ends late cannot settle or undo a newer change to the same row", () => {
+    const rows = [{ id: "order", v: "abc" }];
+    const tok: number[] = [];
+    function Order() {
+      const p = useRowPatches<string>(rows);
+      return (
+        <div>
+          <span>{`now:${p.patches.get("order") ?? rows[0].v}`}</span>
+          <button type="button" onClick={() => tok.push(p.set(["order"], "bac"))}>first</button>
+          <button type="button" onClick={() => tok.push(p.set(["order"], "bca"))}>second</button>
+          <button type="button" onClick={() => p.drop(["order"], tok[0])}>first fails</button>
+        </div>
+      );
+    }
+    render(<Order />);
+    fireEvent.click(screen.getByText("first"));
+    fireEvent.click(screen.getByText("second"));
+    fireEvent.click(screen.getByText("first fails"));
+    expect(screen.getByText("now:bca")).toBeInTheDocument();
+  });
 });
 
 describe("someFailed", () => {
