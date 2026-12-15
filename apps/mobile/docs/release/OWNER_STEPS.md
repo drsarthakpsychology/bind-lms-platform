@@ -211,7 +211,7 @@ The Privacy Policy and Terms changed on 15 December 2026 (new contact email, the
 When you add or replace a lecture video on the website, it first plays as the file you uploaded. A job called **Lecture qualities** then makes the same four picture qualities as every other lecture (1080p, 720p, 480p, 240p), so students on slow internet can still watch. It runs by itself every 3 hours once these secrets exist.
 
 1. GitHub > **Settings** > **Secrets and variables** > **Actions** > **Secrets**. Check that `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` are already there (the nightly backup uses them).
-2. Add three more with **New repository secret**. Copy each value from vercel.com > your project > **Settings** > **Environment Variables** (click the eye icon to see a value):
+2. Add three more with **New repository secret**. Copy each value from vercel.com > your project > **Settings** > **Environment Variables** (click the eye icon to see a value). If Vercel will not show `SUPABASE_SERVICE_ROLE_KEY` (it says Sensitive), get it from supabase.com > your project > **Project Settings** > **API Keys** > the **service_role** key > **Reveal**, and paste that instead:
 
 | Name (type exactly) | Copy the Vercel value named |
 |---|---|

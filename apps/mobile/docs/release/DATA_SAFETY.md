@@ -66,7 +66,7 @@ These match the code and the Privacy Policy, section 6.7:
 - Account and learning records: while the account is open. After the course ends the account moves to alumni access and is not deleted automatically. Deleted when the student asks.
 - Deletion: request in the app (Me > Settings > Ask to delete my account) or by email to admin@vibhapsychology.com. The team replies within 7 days and deletes within 30 days. Deletion is done by an admin in the website's Remove page, not by a timer.
 - Kept after deletion: payment and invoice records (at least 8 years, tax law), issued certificates (so they can be checked), the roll number with no name, other students' threads with the deleted person's words removed.
-- AI feature and service health logs: deleted after 30 days. Push delivery receipts: 1 day. Reminder send logs: 60 days.
+- AI feature and service health logs: deleted after 30 days (weekly clean-up, so up to about 37 days). Push delivery receipts: 1 day. Reminder send logs: 60 days.
 - Nightly backups: 30 daily copies and 12 monthly copies, so deleted data can stay in a backup for up to 13 months.
 
 ## Page 4: Preview

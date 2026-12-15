@@ -79,7 +79,7 @@ We retain personal data only as long as necessary for the purposes above. These 
 - **Your account and learning records** (profile, progress, answers, test results, notes, doubts and posts, assignment work, attendance and phone records): kept **while your account is open**. When your course ends your account moves to alumni access so you can keep reading your material; we do **not** delete it automatically after that. It stays until you ask us to delete it, and we then delete it as described below.
 - **Certificates we issued:** kept on record, with the name printed on them, for as long as we offer certificate checks, so that an employer or institution can verify them. They are not deleted when an account is deleted.
 - **Payment and invoice records:** kept for at least **eight years**, as Indian tax law requires.
-- **Records of AI-assisted features and service health checks:** deleted automatically after **30 days**.
+- **Records of AI-assisted features and service health checks:** deleted automatically after **30 days** (a weekly clean-up removes them, so some last a few days longer).
 - **Push message delivery receipts:** deleted after **one day**. **Reminder send logs:** deleted after **60 days**.
 - **The private step counts on the public website** (described in 6.1): kept without a fixed end date. They carry nothing that identifies you.
 - **Marketing data:** until you withdraw consent.
