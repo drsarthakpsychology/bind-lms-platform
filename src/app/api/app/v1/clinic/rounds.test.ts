@@ -926,3 +926,114 @@ describe("OPD rounds: invite list and save once", () => {
     expect(tables().clinic_opd_rounds).toHaveLength(0);
   });
 });
+
+describe("OPD change requests: changing a decision (round 15)", () => {
+  const dec = (id: string, body: Row, t = T.admin) => send(decide, `/clinic/admin/opd/day-requests/${id}`, t, body, "POST", { id });
+  const reqRow = (id: string) => tables().clinic_day_requests!.find((r) => r.id === id)!;
+  async function askDate(t = T.student, user = STUDENT_ID) {
+    const from = days(user)[0]!;
+    const asked = await send(askChange, "/clinic/opd/change-request", t, { kind: "date", fromDate: from, reason: "Family function" });
+    return { from, id: asked.data.change.id as string };
+  }
+
+  it("approved with a replacement date, then not approved: the old date comes back and the new one goes; older apps, view admins and no note are refused", async () => {
+    await published();
+    const { from, id } = await askDate();
+    const q = await get(queue, `/clinic/admin/opd/day-requests?cohort=${COHORT}&kinds=all`, T.admin);
+    const to = q.data.requests[0].replacements[0].date as string;
+    expect((await dec(id, { decision: "approve", apply: { toDate: to } })).status).toBe(200);
+    expect(days(STUDENT_ID)).toContain(to);
+    // An older app (no `change`) is told it is already decided; a view-only admin gets 403; a note is needed.
+    expect((await dec(id, { decision: "reject" })).status).toBe(409);
+    expect((await dec(id, { decision: "reject", note: "Sorry", change: true }, T.view)).status).toBe(403);
+    expect((await dec(id, { decision: "reject", change: true })).status).toBe(400);
+    expect((await dec(id, { decision: "approve", note: "x", change: true })).status).toBe(409);
+    const before = notices();
+    const back = await dec(id, { decision: "reject", note: "Seat freed on the first date", change: true });
+    expect(back.status).toBe(200);
+    expect(back.data.status).toBe("rejected");
+    expect(days(STUDENT_ID)).toContain(from);
+    expect(days(STUDENT_ID)).not.toContain(to);
+    expect(reqRow(id).applied).toBeNull();
+    expect(notices()).toBe(before + 1);
+    const last = tables().notifications!.at(-1)!;
+    expect(last.title).toBe("OPD change request changed");
+    expect(String(last.body)).toContain("changed to not approved. Seat freed on the first date.");
+  });
+
+  it("no replacement: not approved puts the date back; approved again takes it off again", async () => {
+    await published();
+    const { from, id } = await askDate();
+    expect((await dec(id, { decision: "approve", apply: { toDate: null } })).status).toBe(200);
+    expect(days(STUDENT_ID)).not.toContain(from);
+    const n = days(STUDENT_ID).length;
+    expect((await dec(id, { decision: "reject", note: "We need you that day", change: true })).status).toBe(200);
+    expect(days(STUDENT_ID)).toContain(from);
+    expect(days(STUDENT_ID)).toHaveLength(n + 1);
+    const again = await dec(id, { decision: "approve", note: "Fine after all", change: true, apply: { toDate: null } });
+    expect(again.status).toBe(200);
+    expect(days(STUDENT_ID)).not.toContain(from);
+    expect(reqRow(id).status).toBe("approved");
+    // Seats are checked again: with no free seat on the date, the change is refused and the decision stays.
+    const r = tables().clinic_opd_rounds![0]!;
+    r.params = { ...(r.params as Row), seats: { morning: 0, evening: 0 } };
+    const full = await dec(id, { decision: "reject", note: "Undo", change: true });
+    expect(full.status).toBe(409);
+    expect(full.error!.message).toContain("has no free seat now");
+    expect(reqRow(id).status).toBe("approved");
+    expect(days(STUDENT_ID)).not.toContain(from);
+  });
+
+  it("logged, past and away days are never touched: the change is refused and the decision stays", async () => {
+    await published();
+    const { from, id } = await askDate();
+    const q = await get(queue, `/clinic/admin/opd/day-requests?cohort=${COHORT}&kinds=all`, T.admin);
+    const to = q.data.requests[0].replacements[0].date as string;
+    expect((await dec(id, { decision: "approve", apply: { toDate: to } })).status).toBe(200);
+    const snapshot = days(STUDENT_ID);
+    // Cases logged on the new date: it stays.
+    const a = tables().clinic_opd_assignments!.find((x) => x.user_id === STUDENT_ID && x.date === to)!;
+    tables().clinic_case_logs!.push({ id: "log1", assignment_id: a.id, user_id: STUDENT_ID, cohort_id: COHORT, created_at: "2026-12-15T00:00:00Z" });
+    const logged = await dec(id, { decision: "reject", note: "Undo", change: true });
+    expect(logged.status).toBe(409);
+    expect(logged.error!.message).toContain("Cases are already logged");
+    expect(reqRow(id).status).toBe("approved");
+    expect(days(STUDENT_ID)).toEqual(snapshot);
+    tables().clinic_case_logs!.length = 0;
+    // Away on the old date now (their saved answer lists it): it stays.
+    const mine = tables().clinic_opd_round_prefs!.find((x) => x.user_id === STUDENT_ID)!;
+    mine.unavailable = [...(mine.unavailable as string[]), from];
+    const away = await dec(id, { decision: "reject", note: "Undo", change: true });
+    expect(away.status).toBe(409);
+    expect(away.error!.message).toContain("is away on");
+    expect(reqRow(id).status).toBe("approved");
+    expect(days(STUDENT_ID)).toEqual(snapshot);
+    // The old date has passed: it stays.
+    vi.setSystemTime(Date.parse(`${from}T05:00:00Z`));
+    const past = await dec(id, { decision: "reject", note: "Undo", change: true });
+    expect(past.status).toBe(409);
+    expect(past.error!.message).toContain("has passed");
+    expect(reqRow(id).status).toBe("approved");
+  });
+
+  it("a time of day move, then not approved: back to the team they came from, from tomorrow on", async () => {
+    await published();
+    const was = tables().clinic_team_members!.find((m) => m.user_id === sid(1))!.team_id;
+    const asked = await send(askChange, "/clinic/opd/change-request", T.other, { kind: "batch", reason: "Job in the mornings" });
+    const id = asked.data.change.id as string;
+    expect((await dec(id, { decision: "approve" })).status).toBe(200);
+    expect(reqRow(id).applied).toMatchObject({ toBatch: "evening", fromTeamId: was });
+    const back = await dec(id, { decision: "reject", note: "Morning team needs you", change: true });
+    expect(back.status).toBe(200);
+    expect(tables().clinic_team_members!.find((m) => m.user_id === sid(1))!.team_id).toBe(was);
+    expect(tables().clinic_opd_assignments!.filter((a) => a.user_id === sid(1) && String(a.date) > "2026-12-15").every((a) => a.batch === "morning")).toBe(true);
+    // Moved by hand since: the change refuses instead of guessing.
+    expect((await dec(id, { decision: "approve", note: "Again", change: true })).status).toBe(200);
+    const rid = roundId();
+    expect((await send(live, `/clinic/admin/opd/round/${rid}/live`, T.admin, { action: "move", userId: sid(1), toTeamId: was }, "PATCH", { id: rid })).status).toBe(200);
+    const hand = await dec(id, { decision: "reject", note: "Undo", change: true });
+    expect(hand.status).toBe(409);
+    expect(hand.error!.message).toContain("team changed since");
+    expect(reqRow(id).status).toBe("approved");
+  });
+});
