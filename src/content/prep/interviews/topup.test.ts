@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 import { moduleById } from "@/lib/study";
 import { ASSESSMENT_2 } from "./assessment-2";
 import { INTERVIEWS as ASSESSMENT } from "./assessment";
+import { CURRENT_AFFAIRS_2 } from "./current-affairs-2";
+import { INTERVIEWS as CURRENT_AFFAIRS } from "./current-affairs";
 import { MOTIVATION_2 } from "./motivation-2";
 import { INTERVIEWS as MOTIVATION } from "./motivation";
 
 const parts = [
   { name: "assessment", items: ASSESSMENT_2, all: ASSESSMENT },
   { name: "motivation", items: MOTIVATION_2, all: MOTIVATION },
+  { name: "current-affairs", items: CURRENT_AFFAIRS_2, all: CURRENT_AFFAIRS },
 ];
 
 describe("interview top-up parts", () => {
