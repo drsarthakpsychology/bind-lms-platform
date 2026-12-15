@@ -578,6 +578,14 @@ export function changeAsk(r: { kind: "weekday" | W.ClinicChangeKind; fromDate: s
   return "Something else";
 }
 
+/** What changing a decided change request does (round 15), said before it is sent. */
+export function changeDecisionLine(r: { kind: "weekday" | W.ClinicChangeKind; status: W.ClinicDayRequestStatus; fromDate: string | null; toBatch: W.ClinicBatch | null }, name: string): string {
+  const day = r.fromDate ? dateLabel(r.fromDate) : "that date";
+  if (r.kind === "date") return r.status === "approved" ? `${name} gets ${day} back and loses the date given instead, if it has not passed. ${name} is told.` : `${name} loses ${day} now. ${name} is told.`;
+  if (r.kind === "batch") return r.status === "approved" ? `${name} moves back to the team they came from, from tomorrow. Days already gone or with cases logged stay. ${name} is told.` : `${name} moves to the ${r.toBatch ?? "other time of day"} from tomorrow. ${name} is told.`;
+  return `It changes to ${r.status === "approved" ? "not approved" : "approved"}. ${name} gets a notice with your note.`;
+}
+
 /* ---------------------------------------------------------- queries */
 
 /** An older server (404), a missing database step (503) or no access (403): nothing new shows. Any other failure (no network) is not an answer. */

@@ -409,7 +409,11 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
     }
     const x = route.length === 2 ? st.changes.find((y) => y.id === route[1]) : null;
     if (method === "POST" && x) {
-      if (x.status !== "pending") return fail(409, "conflict", "Already decided. Reload to see it.");
+      // Round 15: a decided request can be turned the other way with `change` and a note.
+      const changing = x.status !== "pending" && b.change === true && (x.status === "approved" || x.status === "rejected");
+      if (x.status !== "pending" && !changing) return fail(409, "conflict", "Already decided. Reload to see it.");
+      if (changing && (x.status === "approved") === (b.decision === "approve")) return fail(409, "conflict", "This request is already decided that way.");
+      if (changing && !(typeof b.note === "string" && b.note.trim())) return bad("Write a short note for the student: why it changed.");
       x.status = b.decision === "approve" ? "approved" : "rejected";
       x.decisionNote = typeof b.note === "string" && b.note ? b.note : null;
       x.decidedAt = nowIso();

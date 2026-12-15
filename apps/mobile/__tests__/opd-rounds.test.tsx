@@ -429,6 +429,56 @@ describe("OPD rounds: admin", () => {
     });
     await wf(() => expect(post.mock.calls.some((c) => String(c[0]).startsWith("/clinic/admin/opd/day-requests/") && JSON.stringify(c[1]).includes('"toDate":null'))).toBe(true));
   });
+
+  it("a decided change request can be changed with a note; the line says what happens", async () => {
+    setRoundsMock("published");
+    await signIn("ananya@example.com");
+    const r = readMyRound(await api.get("/clinic/opd/round"));
+    await api.post("/clinic/opd/change-request", { kind: "date", fromDate: r.schedule!.days[0]!.date, reason: "Exam at college" });
+    await signIn("admin@example.com");
+    const q = (await api.get("/clinic/admin/opd/day-requests?kinds=all")) as { requests: { id: string }[] };
+    await api.post(`/clinic/admin/opd/day-requests/${q.requests[0]!.id}`, { decision: "approve", apply: { toDate: null } });
+    const post = jest.spyOn(api, "post");
+    await render(<AdminRoundScreen />);
+    await wf(() => expect(screen.getByTestId("published-view")).toBeTruthy());
+    await fireEvent.press(screen.getByText("Requests"));
+    await fireEvent.press(screen.getByText("All"));
+    await wf(() => expect(screen.getAllByTestId(/^chg-ch\d+-change$/).length).toBe(1));
+    await fireEvent.press(screen.getAllByTestId(/^chg-ch\d+-change$/)[0]!);
+    await wf(() => expect(screen.getByTestId("chg-change-line")).toBeTruthy());
+    expect(screen.getByTestId("chg-change-line").props.children).toMatch(/gets .* back and loses the date given instead/);
+    expect(screen.getByTestId("chg-change-line").props.children).not.toMatch(DASH);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("chg-go"));
+    });
+    expect(screen.getByTestId("chg-error").props.children).toBe("Write a short note for the student: why it changed.");
+    expect(post).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId("chg-note"), "Seat freed");
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("chg-go"));
+    });
+    await wf(() => expect(post.mock.calls.some((c) => String(c[0]).startsWith("/clinic/admin/opd/day-requests/") && (c[1] as { change?: boolean; decision?: string }).change === true && (c[1] as { decision?: string }).decision === "reject")).toBe(true));
+  });
+
+  it("a view-only admin gets no Change button on decided requests", async () => {
+    setRoundsMock("published");
+    await signIn("ananya@example.com");
+    const r = readMyRound(await api.get("/clinic/opd/round"));
+    await api.post("/clinic/opd/change-request", { kind: "batch", reason: "Job" });
+    void r;
+    await signIn("admin@example.com");
+    const q = (await api.get("/clinic/admin/opd/day-requests?kinds=all")) as { requests: { id: string }[] };
+    await api.post(`/clinic/admin/opd/day-requests/${q.requests[0]!.id}`, { decision: "reject" });
+    await signIn("viewadmin@example.com");
+    await render(<AdminRoundScreen />);
+    await wf(() => expect(screen.getByTestId("published-view")).toBeTruthy());
+    await fireEvent.press(screen.getByText("Requests"));
+    await fireEvent.press(screen.getByText("All"));
+    await wf(() => expect(screen.getAllByTestId(/^chg-ch\d+$/).length).toBe(1));
+    expect(screen.queryAllByTestId(/^chg-ch\d+-change$/)).toEqual([]);
+  });
 });
 
 
