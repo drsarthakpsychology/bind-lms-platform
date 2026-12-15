@@ -10,6 +10,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { MoreHorizontal } from "lucide-react";
 import { btn as kitBtn } from "../_v2/kit";
 import { duplicateForm, removeForm, setFormOpen } from "./actions";
+import { SaveError, SAVE_FAILED } from "@/components/ds/save";
+import { useOptimisticSave } from "@/components/admin/optimistic";
 
 const btn = "inline-flex min-h-11 items-center rounded-md border-2 border-foreground bg-card px-4 text-sm font-bold hover:bg-accent disabled:opacity-50";
 
@@ -18,27 +20,29 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
   const router = useRouter();
   const [busy, setBusy] = React.useState<string | null>(null);
   const [confirm, setConfirm] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  // Open or close answers on the tap; a failed save flips it back and says why.
+  const open = useOptimisticSave(active);
+  const isOpen = open.shown;
 
-  async function run(kind: string, fn: () => Promise<{ error: string | null }>, ok: string) {
-    setBusy(kind);
-    const res = await fn();
-    setBusy(null);
-    if (res.error) toast.error(res.error);
-    else {
-      toast.success(ok);
-      router.refresh();
-    }
-  }
-
-  async function toggle() {
-    await run("toggle", () => setFormOpen(id, !active), active ? "Form closed" : "Form open");
+  function toggle() {
+    if (busy !== null || open.busy) return;
+    setError(null);
+    const next = !isOpen;
+    open.commit(next, async () => {
+      const res = await setFormOpen(id, next);
+      if (!res.error) toast.success(next ? "Form open" : "Form closed");
+      return res;
+    });
   }
 
   async function copy() {
+    if (busy !== null) return;
+    setError(null);
     setBusy("copy");
-    const res = await duplicateForm(id);
+    const res = await duplicateForm(id).catch(() => ({ error: SAVE_FAILED, id: null }));
     setBusy(null);
-    if (res.error || !res.id) toast.error(res.error ?? "Could not copy the form.");
+    if (res.error || !res.id) setError(`No copy made. ${res.error ?? "Could not copy the form."}`);
     else {
       toast.success("Copy made. It is closed until you open it.");
       router.push(`/admin/forms/${res.id}/edit`);
@@ -46,10 +50,15 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
   }
 
   async function remove(confirmed: boolean) {
+    if (busy !== null) return;
+    setError(null);
     setBusy("delete");
-    const res = await removeForm(id, confirmed);
+    const res = await removeForm(id, confirmed).catch(() => ({ error: SAVE_FAILED, outcome: undefined }));
     setBusy(null);
-    if (res.error) return toast.error(res.error);
+    if (res.error) {
+      setConfirm(false);
+      return setError(`Not deleted. ${res.error}`);
+    }
     if (res.outcome === "needs_confirm") return setConfirm(true);
     setConfirm(false);
     if (res.outcome === "archived") {
@@ -96,13 +105,14 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
             <DropdownMenuItem asChild className="min-h-11 lg:min-h-9">
               <Link href={`/admin/forms/${id}/edit`}>Edit</Link>
             </DropdownMenuItem>
-            <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => void toggle()}>{active ? "Close form" : "Open form"}</DropdownMenuItem>
+            <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => toggle()}>{isOpen ? "Close form" : "Open form"}</DropdownMenuItem>
             <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => void copy()}>Make a copy</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" className="min-h-11 lg:min-h-9" onSelect={() => (responses > 0 ? setConfirm(true) : void remove(false))}>Delete</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         {dialog}
+        <SaveError message={open.error ? `Not changed. ${open.error}` : error} />
       </>
     );
   }
@@ -112,8 +122,8 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
       <Link href={`/admin/forms/${id}/edit`} className={btn}>
         Edit
       </Link>
-      <button type="button" className={btn} disabled={busy !== null} onClick={toggle}>
-        {busy === "toggle" ? "Saving…" : active ? "Close form" : "Open form"}
+      <button type="button" className={btn} disabled={busy !== null} aria-busy={open.busy || undefined} onClick={toggle}>
+        {isOpen ? "Close form" : "Open form"}
       </button>
       <button type="button" className={btn} disabled={busy !== null} onClick={copy}>
         {busy === "copy" ? "Copying…" : "Make a copy"}
@@ -145,6 +155,7 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <SaveError message={open.error ? `Not changed. ${open.error}` : error} className="basis-full" />
     </>
   );
 }
