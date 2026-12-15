@@ -33,7 +33,7 @@ const HONEST = [
   "Weekend live discussions count toward your internship hours.",
   "The internship letter is based on your conduct through the programme. It is not automatic.",
   "You get your exact fee on the call. It depends on things like how many of you join together. Instalments are possible. Fees are not refundable once paid.",
-  "There is no age limit and no psychology degree is needed.",
+  "You need to be 16 or over, with a parent or guardian's consent if you are under 18. No psychology degree is needed.",
 ] as const;
 
 const jsonLd = {

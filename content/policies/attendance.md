@@ -44,7 +44,7 @@ Assignments are mandatory, not optional. A learner who has met the attendance re
 
 ## 11.7 Extended absence
 
-If illness or a serious personal circumstance prevents you from participating for an extended period, write to drsarthakpsychology@gmail.com as early as possible with supporting documentation. We will consider reasonable accommodations, which may include an extended window to complete recordings and assignments, or deferral to a later cohort. Any such accommodation is granted at our discretion, is a concession rather than an entitlement, and does not create any right to a refund.
+If illness or a serious personal circumstance prevents you from participating for an extended period, write to [CONTACT_EMAIL] as early as possible with supporting documentation. We will consider reasonable accommodations, which may include an extended window to complete recordings and assignments, or deferral to a later cohort. Any such accommodation is granted at our discretion, is a concession rather than an entitlement, and does not create any right to a refund.
 
 ## 11.8 Punctuality
 

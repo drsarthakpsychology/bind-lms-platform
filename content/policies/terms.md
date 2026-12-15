@@ -1,14 +1,14 @@
 ---
 title: Terms and Conditions
 slug: terms
-lastUpdated: "2026-11-22"
+lastUpdated: "2026-12-15"
 summary: The rules that govern using the VIBHA website, enrolling in a course, and taking a course.
 order: 1
 ---
 
 ## 1.1 About these Terms
 
-These Terms and Conditions ("Terms") govern your access to and use of the website vibhapsychology.com, the VIBHA School of Psychology learning platform, and all courses, cohorts, workshops, and related services (collectively, the "Services") offered by VIBHA School of Psychology, a sole proprietorship registered in India with its principal place of business at [REGISTERED_ADDRESS] ("VIBHA School of Psychology", "we", "us", "our").
+These Terms and Conditions ("Terms") govern your access to and use of the website vibhapsychology.com, the VIBHA School of Psychology learning platform, and all courses, cohorts, workshops, and related services (collectively, the "Services") offered by VIBHA School of Psychology, a sole proprietorship based in India with its principal place of business at the address in section 1.17 ("VIBHA School of Psychology", "we", "us", "our").
 
 By accessing our website, registering for a course, or making payment, you enter into a binding agreement with us on these Terms. If you do not agree, do not use the Services.
 
@@ -18,7 +18,7 @@ These Terms are published in accordance with the Information Technology Act, 200
 
 You may enrol only if you:
 
-- are legally capable of entering into a binding contract under the Indian Contract Act, 1872, or, if you are not, enrol with the consent of a parent or legal guardian who accepts these Terms on your behalf;
+- are **16 years of age or older** (we do not enrol anyone under 16); and, if you are under 18 or otherwise not legally capable of entering into a binding contract under the Indian Contract Act, 1872, enrol with the consent of a parent or legal guardian who accepts these Terms on your behalf;
 - provide accurate, current and complete information during registration; and
 - meet any academic or professional prerequisites stated on the course page.
 
@@ -63,7 +63,7 @@ Your login credentials are personal to you. You must not share, sell, transfer, 
 
 We monitor for credential sharing and concurrent access. Where we detect sharing, we may suspend or terminate access **without refund** and pursue any other remedies available to us.
 
-You are responsible for the security of your credentials and for all activity under your account. Notify us immediately at drsarthakpsychology@gmail.com if you suspect unauthorised use.
+You are responsible for the security of your credentials and for all activity under your account. Notify us immediately at [CONTACT_EMAIL] if you suspect unauthorised use.
 
 ## 1.7 Intellectual property
 
@@ -132,7 +132,6 @@ These Terms, together with the policies referenced in them, constitute the entir
 
 ## 1.17 Contact
 
-VIBHA School of Psychology
 [REGISTERED_ADDRESS]
-Email: drsarthakpsychology@gmail.com
+Email: [CONTACT_EMAIL]
 Phone: +91 78770 49920

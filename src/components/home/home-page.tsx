@@ -642,7 +642,7 @@ function FeesJoin() {
         </div>
 
         <div className={s.whoRow}>
-          <p className={s.pixLabel}>Who can join&nbsp;· no degree, age or experience requirement</p>
+          <p className={s.pixLabel}>Who can join&nbsp;· aged 16 and over, no degree or experience needed</p>
           <ul className={s.who}>
             {WHO_FOR.map((w) => (
               <Tilt as="li" key={w.title} className={s.whoCard} max={6}>

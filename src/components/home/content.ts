@@ -22,7 +22,7 @@ export const CONTACT = {
   phone: "+91 78770 49920",
   phoneHref: "tel:+917877049920",
   whatsappHref: "https://wa.me/917877049920",
-  address: ["M-2, Mahakant Complex,", "Opposite V.S. Hospital,", "Ellisbridge, Paldi,", "Ahmedabad, Gujarat 380006"],
+  address: ["M2, Mahakant Complex,", "Ellisbridge, Paldi,", "Ahmedabad, Gujarat 380007"],
 } as const;
 
 export const LINKS = {

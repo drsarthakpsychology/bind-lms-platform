@@ -15,6 +15,13 @@
  * Flags:
  *   --dry-run   encode locally and report size WITHOUT uploading.
  *   --lesson    the lesson id (required unless --dry-run).
+ *   --only-if-source <key>
+ *               used by scripts/encode-new-lectures.ts for videos uploaded on
+ *               the website. Uploads to a NEW folder (lessons/<id>/hls-<time>/,
+ *               so a lecture students are watching is never overwritten) and
+ *               records it only while the lesson still points at that source
+ *               upload; if the video was replaced meanwhile, nothing is
+ *               recorded and the job encodes the new one next time.
  *
  * Idempotent: re-running on the same lesson replaces cleanly (uploads are
  * overwritten by key). Resumable: it skips segments whose R2 object size
@@ -72,11 +79,12 @@ const SEGMENT_SECONDS = 6;
 /* ------------------------------------------------------------------ */
 
 function parseArgs(argv: string[]) {
-  const args = { src: "", lesson: "", dryRun: false };
+  const args = { src: "", lesson: "", dryRun: false, onlyIfSource: "" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--dry-run") args.dryRun = true;
     else if (a === "--lesson") args.lesson = argv[++i] ?? "";
+    else if (a === "--only-if-source") args.onlyIfSource = argv[++i] ?? "";
     else if (!a.startsWith("-") && !args.src) args.src = a;
   }
   return args;
@@ -259,20 +267,35 @@ async function upsertMediaAsset(opts: {
   keyPrefix: string;
   masterPlaylist: string;
   duration: number;
+  /** Record only while the row still points at this source upload (see --only-if-source). */
+  onlyIfSource?: string;
 }) {
   const supabase = createClient(opts.supabaseUrl, opts.supabaseKey);
-  const { error } = await supabase.from("media_assets").upsert(
-    {
-      lesson_id: opts.lessonId,
-      provider: opts.provider,
-      bucket: opts.bucket,
-      key_prefix: opts.keyPrefix,
-      master_playlist: opts.masterPlaylist,
-      duration_seconds: opts.duration,
-      ladder: LADDER.map((r) => `${r.height}p`),
-    },
-    { onConflict: "lesson_id" },
-  );
+  const row = {
+    lesson_id: opts.lessonId,
+    provider: opts.provider,
+    bucket: opts.bucket,
+    key_prefix: opts.keyPrefix,
+    master_playlist: opts.masterPlaylist,
+    duration_seconds: opts.duration,
+    ladder: LADDER.map((r) => `${r.height}p`),
+  };
+  if (opts.onlyIfSource) {
+    const { data, error } = await supabase
+      .from("media_assets")
+      .update(row)
+      .eq("lesson_id", opts.lessonId)
+      .eq("key_prefix", opts.onlyIfSource)
+      .is("master_playlist", null)
+      .select("lesson_id");
+    if (error) throw new Error(`media_assets update failed: ${error.message}`);
+    if (!data || data.length === 0) {
+      console.log("  The lesson's video changed while encoding: nothing recorded (the new video is encoded next run).");
+      process.exit(4);
+    }
+    return;
+  }
+  const { error } = await supabase.from("media_assets").upsert(row, { onConflict: "lesson_id" });
   if (error) throw new Error(`media_assets upsert failed: ${error.message}`);
 }
 
@@ -281,7 +304,7 @@ async function upsertMediaAsset(opts: {
 /* ------------------------------------------------------------------ */
 
 async function main() {
-  const { src, lesson, dryRun } = parseArgs(process.argv.slice(2));
+  const { src, lesson, dryRun, onlyIfSource } = parseArgs(process.argv.slice(2));
   checkTools();
 
   if (!src) {
@@ -323,7 +346,7 @@ async function main() {
   // each per-session on delivery. At-rest, R2 holds individual .ts fragments,
   // not a complete file.
   const { client, bucket } = makeS3();
-  const keyPrefix = `lessons/${lesson}/hls`;
+  const keyPrefix = onlyIfSource ? `lessons/${lesson}/hls-${Date.now()}` : `lessons/${lesson}/hls`;
   console.log(`⬆️  Uploading to R2: ${bucket}/${keyPrefix}/ …`);
   let uploaded = 0;
   for (const f of files) {
@@ -348,6 +371,7 @@ async function main() {
     keyPrefix,
     masterPlaylist,
     duration: probe.duration,
+    onlyIfSource: onlyIfSource || undefined,
   });
 
   console.log(`\n✅ Done. Lesson ${lesson} is published as HLS on R2.`);

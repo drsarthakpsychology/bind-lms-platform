@@ -42,10 +42,10 @@ const organizationJsonLd = {
   telephone: LEGAL.phone,
   address: {
     "@type": "PostalAddress",
-    streetAddress: "M-2, Mahakant Complex, Opposite V.S. Hospital, Ellisbridge, Paldi",
+    streetAddress: "M2, Mahakant Complex, Ellisbridge, Paldi",
     addressLocality: "Ahmedabad",
     addressRegion: "Gujarat",
-    postalCode: "380006",
+    postalCode: "380007",
     addressCountry: "IN",
   },
   parentOrganization: BRAND.parent ? { "@type": "Organization", name: BRAND.parent } : undefined,

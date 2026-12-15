@@ -1,0 +1,76 @@
+name: Lecture qualities
+
+# Lectures uploaded on the website (Add lesson, Replace video) play as the one
+# uploaded file until this runs. It makes the same four qualities as every
+# other lecture (1080p, 720p, 480p, 240p) with scripts/publish-lecture.ts and
+# switches the lecture over. Safe to run any time: nothing waiting = no work.
+# Owner setup: apps/mobile/docs/release/OWNER_STEPS.md, Part 6.
+on:
+  schedule:
+    # Every 3 hours at :23 (off the busy :00 mark).
+    - cron: "23 */3 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lecture-qualities
+  cancel-in-progress: false
+
+jobs:
+  encode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+    steps:
+      # Until the owner adds the secrets, the timed run skips quietly (no alert
+      # emails); a run started by hand fails and says which secret is missing.
+      - name: Check the secrets are set
+        id: secrets
+        run: |
+          missing=0
+          for n in NEXT_PUBLIC_SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY CLOUDFLARE_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET_NAME; do
+            if [ -z "${!n:-}" ]; then
+              echo "::warning::GitHub secret $n is missing or empty. Add it under Settings, Secrets and variables, Actions (OWNER_STEPS.md Part 6)."
+              missing=1
+            fi
+          done
+          echo "ready=$([ $missing = 0 ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+          if [ $missing = 1 ] && [ "${{ github.event_name }}" = "workflow_dispatch" ]; then exit 1; fi
+          exit 0
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'yes'
+
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.ready == 'yes'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        if: steps.secrets.outputs.ready == 'yes'
+        run: npm ci --no-audit --no-fund
+
+      - name: Install ffmpeg
+        if: steps.secrets.outputs.ready == 'yes'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Encode lectures that are waiting
+        if: steps.secrets.outputs.ready == 'yes'
+        run: npx tsx scripts/encode-new-lectures.ts
+
+  alert:
+    needs: [encode]
+    if: failure()
+    uses: ./.github/workflows/_failure-alert.yml
+    secrets: inherit
+    with:
+      what: Making lecture qualities FAILED

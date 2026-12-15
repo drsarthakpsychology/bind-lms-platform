@@ -10,7 +10,7 @@ We publish this policy in compliance with the Consumer Protection (E-Commerce) R
 
 ## 12.1 How to raise a grievance
 
-Write to **drsarthakpsychology@gmail.com** with:
+Write to **[CONTACT_EMAIL]** with:
 
 - your full name and registered email address;
 - your cohort and enrolment reference;
@@ -29,9 +29,9 @@ If you are not satisfied with the outcome, you may escalate in writing to the Gr
 
 ## 12.4 Grievance Officer
 
-**Kavya Bothra, Program Manager & Head**
+**[GRIEVANCE_OFFICER]**
 Grievance Officer, VIBHA School of Psychology
-Email: drsarthakpsychology@gmail.com
+Email: [CONTACT_EMAIL]
 Phone: +91 78770 49920
 Address: [REGISTERED_ADDRESS]
 Working hours: Monday to Saturday, 10:00 AM to 6:00 PM IST

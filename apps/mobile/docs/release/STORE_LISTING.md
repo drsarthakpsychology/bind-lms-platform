@@ -12,7 +12,7 @@ Copy each box into Play Console exactly as written. Where to paste is in OWNER_S
 | Free or paid | Free |
 | Category | Education |
 | Tags (pick up to 5) | Education, Learning, Courses |
-| Contact email | `drsarthakpsychology@gmail.com` |
+| Contact email | `admin@vibhapsychology.com` |
 | Contact phone | `+91 78770 49920` |
 | Website | `https://vibhapsychology.com` |
 | Privacy policy URL | `https://vibhapsychology.com/policies/privacy` |
@@ -21,7 +21,7 @@ Copy each box into Play Console exactly as written. Where to paste is in OWNER_S
 ## Short description (max 80 characters)
 
 ```
-Lectures, study modules and doubts for VIBHA School of Psychology students.
+Lectures, study modules, practice and clinic days for VIBHA psychology students.
 ```
 
 ## Full description (max 4000 characters)
@@ -29,20 +29,29 @@ Lectures, study modules and doubts for VIBHA School of Psychology students.
 ```
 Psychology you can practise.
 
-Vibha Psychology is the app of VIBHA School of Psychology, a practical training programme in clinical psychology led by a practising psychiatrist in Ahmedabad. Theory gives you the language; practice teaches you how to use it.
+Vibha Psychology is the app of VIBHA School of Psychology, a practical training programme in clinical psychology in Ahmedabad. Theory gives you the language; practice teaches you how to use it.
 
-The app is for our enrolled students. Sign in with the account the school gave you. If you are not a student yet, you can request an invitation from the app.
+The app is for our enrolled students, aged 16 and over. Sign in with the account the school gave you. If you are not a student yet, you can request an invitation from the app.
 
 WHAT YOU CAN DO
 
 Lectures
-Watch every recorded lecture, at full quality. Pick up where you left off, read the lecture materials, and hand in assignments as text, files or a voice recording.
+Watch every recorded lecture. Choose the picture quality yourself (Auto, 1080p, 720p, 480p or 240p) to suit your connection, and pick up where you left off. Read the lecture materials and hand in assignments as text, files or a voice recording.
 
 Study modules
 Read each module in order, with hand-drawn diagrams and pieces you can tap and move. Check yourself at every checkpoint and finish with the module test.
 
+Smart practice
+Short practice sets that bring back what you got wrong and what you are about to forget, so revision goes where you need it.
+
+Clinic days and OPD
+Scan the code at your session to mark attendance, see your schedule, ask for leave, see your OPD team and log your cases after each visit.
+
+Psychology lab
+Run classic psychology experiments on yourself, such as memory span and attention tasks, and see your own results.
+
 Doubts
-Ask a question about anything you studied. Your teachers and classmates answer, and the best answer is marked.
+Ask a question about anything you studied. Your teachers and classmates answer. You can report a post that breaks the class rules.
 
 Practise
 Short games and patient cases to keep what you learnt fresh.
@@ -70,7 +79,7 @@ IMPORTANT
 
 Vibha Psychology is a study app. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. The self-check questionnaires and calm tools are for learning and reflection only. If you are worried about your own health or feelings, please talk to a doctor or psychologist.
 
-Questions? Write to drsarthakpsychology@gmail.com or call +91 78770 49920.
+Questions? Write to admin@vibhapsychology.com or call +91 78770 49920.
 ```
 
 ## Graphics (files are in `store-assets/` and `phone-screenshots/`)
@@ -86,5 +95,5 @@ Remake them with `python3 apps/mobile/scripts/make-assets.py && node apps/mobile
 ## Release notes for the first release (max 500)
 
 ```
-The first version of the Vibha Psychology app: lectures, study modules, doubts, practice, the medicine library, progress and certificates.
+The first version of the Vibha Psychology app: lectures with a quality choice, study modules, smart practice, clinic days and OPD, the psychology lab, doubts, the medicine library, progress and certificates.
 ```

@@ -30,7 +30,7 @@ Our learners will go on to work with people in distress. The standards we hold i
 
 ## 9.3 Reporting
 
-Report any concern to **drsarthakpsychology@gmail.com** or directly to the Program Manager. Reports are handled discreetly. We do not tolerate retaliation against anyone who reports in good faith.
+Report any concern to **[CONTACT_EMAIL]** or directly to the Grievance Officer, [GRIEVANCE_OFFICER]. Reports are handled discreetly. We do not tolerate retaliation against anyone who reports in good faith.
 
 We take reports of sexual harassment with particular seriousness and will act in accordance with applicable law and our internal procedures.
 

@@ -11,12 +11,14 @@ Paste: `https://vibhapsychology.com/policies/privacy` > **Save**.
 - Pick **All or some functionality in my app is restricted**.
 - Click **Add instructions**. Fill in:
   - Name: `Student account`
-  - Username: the email of the reviewer account you made (OWNER_STEPS.md, step 4.1)
+  - Username: the email of the reviewer account you made (OWNER_STEPS.md, step 4.2)
   - Password: its password
   - Any other information to access your app: paste this:
 
 ```
 Sign in with the email and password above. The app then asks you to choose a 4-digit PIN: choose any PIN that is not easy to guess, for example 2580. Accounts are made by the school; there is no sign-up. Lecture videos do not play on rooted phones or emulators that report root; every other screen works there.
+
+About Clinic and Lab: the Clinic tab shows a student's clinic days. The attendance scanner needs the code shown at a real session, so it cannot be tried in review; the camera is used only for that scan. The Lab runs short psychology experiments on the student and shows their own results.
 
 About the Shop: it is a small shop inside the Practise tab where students spend study points they earn by studying. Study points are not money and cannot be bought. Nothing in the app is sold for money and there are no payments.
 ```
@@ -29,7 +31,7 @@ About the Shop: it is a small shop inside the Practise tab where students spend 
 
 Click **Start questionnaire**.
 
-1. Email: `drsarthakpsychology@gmail.com`. Category: **Reference, News, or Educational**. Click **Next**.
+1. Email: `admin@vibhapsychology.com`. Category: **Reference, News, or Educational**. Click **Next**.
 2. Answer:
 
 | Question (short form) | Answer |
@@ -50,8 +52,11 @@ Click **Start questionnaire**.
 
 ## Target audience and content
 
-- Target age: tick only **18 and over**.
+- Target age groups: tick **16 to 17** and **18 and over**. Leave every younger group empty (nothing under 13, so the Families programme does not apply).
+- Why both: the school enrols people aged 16 and over; under 18 needs a parent or guardian's consent (Terms, section 1.2; Privacy Policy, section 6.9; the request form in the app asks the person to confirm this).
 - Could your app unintentionally appeal to children? **No**.
+- If asked whether the app has an age check: accounts are made by the school for enrolled students only; there is no public sign-up.
+- Keep in mind: because teenagers (16 and 17) use the app, everything in it must stay suitable for 16 and over. The study material covers medicines, alcohol and addiction for teaching only, which fits the content rating answers above; nothing may show or encourage use, and no adult or dating content, ads or payments may ever be added.
 - Click **Save**.
 
 ## News apps
@@ -83,3 +88,16 @@ Tick **My app doesn't provide any financial features**.
 ## Data safety
 
 Follow DATA_SAFETY.md.
+
+## Data deletion (if shown as its own card, or inside Data safety)
+
+- Delete account URL: `https://vibhapsychology.com/delete-account` (opens without signing in).
+- In the app: **Me** > **Settings** > **Ask to delete my account**.
+
+## Foreground service permissions
+
+Should not appear: the app has no background playback or recording (checked by the release build). If Play still asks, stop and tell Claude "Play asks about foreground services".
+
+## User-generated content (if asked)
+
+Students post doubts, replies and class wall posts. Before the first post a student agrees to the posting rules; every doubt, reply and wall post has **Report**, and admins review reports.

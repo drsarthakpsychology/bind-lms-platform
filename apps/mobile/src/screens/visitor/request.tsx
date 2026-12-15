@@ -109,7 +109,7 @@ export function RequestScreen() {
           testID="request-agree"
           accessibilityRole="checkbox"
           accessibilityState={{ checked: agreed }}
-          accessibilityLabel="I agree to the privacy policy"
+          accessibilityLabel="I am 16 or over, with a parent's consent if under 18, and agree to the privacy policy"
           onPress={() => {
             haptic.select();
             setAgreed((a) => !a);
@@ -118,7 +118,7 @@ export function RequestScreen() {
         >
           <View style={{ width: 28, height: 28, borderRadius: 9, borderWidth: 2, borderColor: errors.agreed ? c.danger : agreed ? c.ink : c.fieldLine, backgroundColor: agreed ? c.ink : c.card, alignItems: "center", justifyContent: "center" }}>{agreed ? <Check size={17} color={c.bg} strokeWidth={3} /> : null}</View>
           <T v="small" style={{ flex: 1 }}>
-            I agree to the{" "}
+            I am 16 or over, with a parent's consent if under 18, and agree to the{" "}
             <T v="small" tone="link" accessibilityRole="link" onPress={() => void openLink(BRAND.privacyUrl)}>
               privacy policy
             </T>

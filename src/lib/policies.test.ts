@@ -65,12 +65,35 @@ describe("policies content access", () => {
 
   it("resolves the address placeholder where the copy carries it", () => {
     // terms (1.1 + 1.17) and grievance (12.4) both name the registered address.
-    // While the real address awaits Kavya, the pages render a graceful fallback
-    // ("Available on request"), never the raw bracket token.
-    expect(getPolicy("terms")!.body).toContain("Available on request");
-    expect(getPolicy("grievance")!.body).toContain("Available on request");
-    expect(getPolicy("terms")!.body).not.toContain("[REGISTERED_ADDRESS]");
-    expect(LEGAL.registeredAddress).toBe("[REGISTERED_ADDRESS]");
+    expect(getPolicy("terms")!.body).toContain(LEGAL.registeredAddress);
+    expect(getPolicy("grievance")!.body).toContain(LEGAL.registeredAddress);
+    expect(getPolicy("terms")!.body).not.toContain("Available on request");
+  });
+
+  it("leaves no raw placeholder and no old contact on any policy page", () => {
+    for (const p of getPolicies()) {
+      expect(p.body).not.toMatch(/\[(REGISTERED_ADDRESS|CONTACT_EMAIL|GRIEVANCE_OFFICER|PHONE|EFFECTIVE_DATE)\]/);
+      expect(p.body).not.toContain("drsarthakpsychology@gmail.com");
+      expect(p.body).not.toContain("Program Manager");
+    }
+    expect(getPolicy("grievance")!.body).toContain(LEGAL.grievanceOfficer);
+    expect(getPolicy("privacy")!.body).toContain(LEGAL.contactEmail);
+  });
+
+  it("says the service is open from 16, with a parent or guardian's consent under 18", () => {
+    const privacy = getPolicy("privacy")!.body;
+    const terms = getPolicy("terms")!.body;
+    expect(privacy).toContain("16 years or older");
+    expect(terms).toContain("16 years of age or older");
+    expect(privacy).toMatch(/parent or legal guardian/);
+    expect(terms).toMatch(/parent or legal guardian/);
+    expect(privacy).not.toMatch(/18 years of age or older/);
+  });
+
+  it("prints the registered address once in the terms contact, with no clinic name", () => {
+    const terms = getPolicy("terms")!.body;
+    expect(terms.split(LEGAL.registeredAddress).length - 1).toBe(1);
+    expect(terms).not.toMatch(/V\.S\. Hospital|clinic,? Mahakant/i);
   });
 
   it("extracts the on-this-page headings with matching anchor ids", () => {

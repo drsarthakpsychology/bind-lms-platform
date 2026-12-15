@@ -101,7 +101,7 @@ export default function DeleteAccountPage() {
               What we keep, and for how long
             </h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-body text-muted-foreground">
-              <li>Payment and invoice records, for eight years, because Indian tax law requires it.</li>
+              <li>Payment and invoice records, for at least eight years, because Indian tax law requires it.</li>
               <li>
                 Class discussions other students replied to stay readable for them, with your words removed and no name
                 shown.
@@ -110,6 +110,10 @@ export default function DeleteAccountPage() {
                 Any certificate we issued you stays on record, with the name printed on it, so it can still be checked.
               </li>
               <li>Your roll number may stay in our records, with no name or contact details linked to it.</li>
+              <li>
+                Our nightly database backups: a deleted account can stay in a backup copy for up to 13 months, then it is
+                gone.
+              </li>
             </ul>
             <p className="mt-3 text-body text-muted-foreground">
               You can also ask us to delete only part of your data, for example your voice recordings, without closing

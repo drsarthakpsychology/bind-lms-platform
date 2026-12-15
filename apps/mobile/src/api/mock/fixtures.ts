@@ -47,7 +47,7 @@ export const config: AppConfig = {
   notice: null,
   security: { pinLength: 4, pinMaxTries: 5, lockAfterBackgroundSeconds: 300, blockScreenCapture: true, refuseVideoOnRootedDevice: true },
   device: { onePhoneAtATime: true, changesPerMonth: 2 },
-  support: { whatsapp: "https://wa.me/917877049920", email: "hello@vibhapsychology.com" },
+  support: { whatsapp: "https://wa.me/917877049920", email: "admin@vibhapsychology.com" },
   legal: { termsUrl: "https://vibhapsychology.com/policies/terms", privacyUrl: "https://vibhapsychology.com/policies/privacy", policyVersion: "2026-11" },
   contentSchemaVersion: 1,
   now: NOW,
