@@ -6,11 +6,13 @@ import { View } from "react-native";
 
 import type { AskDoubtBody, AskDoubtResult } from "@/api/contract";
 import { messageOf } from "@/api/errors";
-import { useMe, useStudyHome } from "@/api/queries";
+import { useDoubts, useMe, useStudyHome } from "@/api/queries";
 import { api } from "@/auth";
 import { Button, Chips, Field, Label, Screen, Stone, T } from "@/ds";
 import { toast } from "@/ds/toast";
+import { useDraft } from "@/lib/drafts";
 import { haptic } from "@/lib/haptics";
+import { useConductGate } from "@/screens/wall/conduct";
 import { space, useTheme } from "@/theme";
 
 const KINDS = [
@@ -29,6 +31,13 @@ function useTopicChoices(enabled: boolean): { id: string; name: string }[] {
   return picked.map((m) => ({ id: m.title, name: m.title }));
 }
 
+/** One id per doubt, the same on every try, so a Try again after a lost answer is not posted twice. */
+export function newClientId(): string {
+  return `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+}
+
+const DRAFT = "ask-doubt";
+
 /** Ask a doubt: the question, a little detail, topic chips from what you are studying, one action pinned low. */
 export function AskScreen() {
   const qc = useQueryClient();
@@ -41,16 +50,33 @@ export function AskScreen() {
   const me = useMe().data;
   const studyOpen = me?.access?.can?.study !== false && !me?.access?.lecturesOnly;
   const topics = useTopicChoices(studyOpen);
-  const submit = async () => {
+  // The posting rules come with the doubts list (already loaded when Ask opens from it).
+  const gate = useConductGate(useDoubts(false).data?.conduct);
+  // What is typed stays on the phone until it is sent.
+  const draft = useDraft(DRAFT, { title, body, topic, kind: kind === "complaint" ? kind : "" }, (d) => {
+    if (typeof d.title === "string") setTitle(d.title);
+    if (typeof d.body === "string") setBody(d.body);
+    if (typeof d.topic === "string") setTopic(d.topic);
+    if (d.kind === "complaint") setKind("complaint");
+  });
+  const clientId = React.useRef(newClientId());
+  const submit = () => {
     if (title.trim().length < 8) {
       haptic.warn();
       return setError("Write your question in a full sentence.");
     }
+    // The posting rules first, until agreed. Something is wrong goes only to the school: no rules step.
+    if (kind === "complaint") return void send(false);
+    gate.check((agreed) => void send(agreed));
+  };
+  const send = async (agreed: boolean) => {
     setBusy(true);
     setError(null);
     try {
-      const b: AskDoubtBody = { title: title.trim(), body: body.trim(), topic: topic.trim() || undefined, markAs: kind };
+      const b: AskDoubtBody = { title: title.trim(), body: body.trim(), topic: topic.trim() || undefined, markAs: kind, clientId: clientId.current, acceptConduct: agreed || undefined };
       const r = await api.post<AskDoubtResult>("/doubts", b);
+      clientId.current = newClientId();
+      draft.clear();
       haptic.success();
       toast.show("Posted");
       await qc.invalidateQueries({ queryKey: ["doubts"] });
@@ -65,7 +91,8 @@ export function AskScreen() {
   const c = useTheme();
   const ready = title.trim().length >= 8;
   return (
-    <Screen plain testID="ask" gap={space[5]} footer={<Button label="Post" icon={<Send size={18} color={c.onPrimary} />} busy={busy} needsServer onPress={() => void submit()} testID="ask-submit" />}>
+    <Screen plain testID="ask" gap={space[5]} footer={<Button label="Post" icon={<Send size={18} color={c.onPrimary} />} busy={busy} needsServer onPress={submit} testID="ask-submit" />}>
+      {gate.sheet}
       {/* The preview: how it will look in the list, updating as you type. */}
       <Stone quiet={!ready} testID="ask-preview">
         <View style={{ gap: space[1] }}>
