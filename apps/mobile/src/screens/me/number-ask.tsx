@@ -10,6 +10,7 @@ import { useClinicToday } from "@/clinic/api";
 import { Button, Field, Sheet, T } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
+import { normalizeMobile } from "@/lib/phone";
 import { space } from "@/theme";
 import { numberProblem } from "./settings";
 
@@ -59,7 +60,10 @@ export function NumberAsk() {
   const save = async () => {
     const problem = numberProblem(value);
     if (problem) return setError(problem);
-    if (value.replace(/\D/g, "") !== again.replace(/\D/g, "")) return setError("The two numbers do not match.");
+    // Compared the way the server stores them: "+91 98765 43210" and "98765 43210" are one number.
+    const first = normalizeMobile(value);
+    if (!first) return setError("Enter a valid mobile number. Outside India, add the country code, like +971 58 695 3353.");
+    if (normalizeMobile(again) !== first) return setError("The two numbers do not match.");
     setBusy(true);
     setError(null);
     try {
