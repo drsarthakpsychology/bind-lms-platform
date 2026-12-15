@@ -1,8 +1,8 @@
 import { useEventListener } from "expo";
 import * as Device from "expo-device";
 import { StatusBar } from "expo-status-bar";
-import { useVideoPlayer, VideoView } from "expo-video";
-import { Maximize, Minimize, RotateCcw, RotateCw } from "lucide-react-native";
+import { useVideoPlayer, VideoView, type VideoTrack } from "expo-video";
+import { Check, Maximize, Minimize, RotateCcw, RotateCw } from "lucide-react-native";
 import * as React from "react";
 import { AppState, Platform, Pressable, View, type LayoutChangeEvent } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue } from "react-native-reanimated";
@@ -41,7 +41,37 @@ import { Watermark } from "./watermark";
  * screen can be built and tested.
  */
 
-export type Playback = { playing: boolean; time: number; duration: number; ready: boolean; /** The picture is loading or has stalled for more data (weak network). */ waiting?: boolean; failed: string | null; play: () => void; pause: () => void; seek: (t: number) => void; /** Playback speed, 1 is normal. */ rate: number; setRate: (r: number) => void };
+export type Playback = {
+  playing: boolean; time: number; duration: number; ready: boolean; /** The picture is loading or has stalled for more data (weak network). */ waiting?: boolean; failed: string | null; play: () => void; pause: () => void; seek: (t: number) => void; /** Playback speed, 1 is normal. */ rate: number; setRate: (r: number) => void;
+  /** The picture heights this lecture has (1080, 720, ...), highest first. Empty until the stream says. */
+  qualities?: number[];
+  /** "auto" (the phone picks by the network, the default) or the highest height to play at. */
+  quality?: Quality;
+  setQuality?: (q: Quality) => void;
+};
+
+/** Video quality: Auto, or the highest picture height the player may use. */
+export type Quality = "auto" | number;
+
+/** The distinct picture heights in a stream's tracks, highest first. */
+export function qualityHeights(tracks: readonly Pick<VideoTrack, "size">[] | null | undefined): number[] {
+  const hs = new Set<number>();
+  for (const t of tracks ?? []) if (t?.size?.height > 0) hs.add(t.size.height);
+  return [...hs].sort((a, b) => b - a);
+}
+
+/**
+ * The size cap for a chosen height: the widest track of that height (so it
+ * fits a 4:3 or 16:9 lecture alike). Null means no cap: Auto.
+ */
+export function capFor(tracks: readonly Pick<VideoTrack, "size">[] | null | undefined, q: Quality): { width: number; height: number } | null {
+  if (q === "auto") return null;
+  let width = 0;
+  for (const t of tracks ?? []) if (t?.size?.height === q && t.size.width > width) width = t.size.width;
+  return { width: width > 0 ? width : Math.round((q * 16) / 9), height: q };
+}
+
+export const qualityLabel = (q: Quality): string => (q === "auto" ? "Auto" : `${q}p`);
 
 /** The speeds the speed button steps through. */
 export const SPEEDS = [1, 1.25, 1.5, 2] as const;
@@ -73,9 +103,22 @@ export const atEnd = (time: number, duration: number) => duration > 0 && time >=
 
 /** The speed the student last chose: kept while the app runs, for the next lecture and after a reload of this one. */
 let chosenRate = 1;
+function rememberRate(r: number): void {
+  chosenRate = r;
+}
 /** Tests: back to normal speed. */
 export function resetChosenRate(): void {
   chosenRate = 1;
+}
+
+/** The quality the student last chose: kept while the app runs, like the speed. Auto by default. */
+let chosenQuality: Quality = "auto";
+function rememberQuality(q: Quality): void {
+  chosenQuality = q;
+}
+/** Tests: back to Auto. */
+export function resetChosenQuality(): void {
+  chosenQuality = "auto";
 }
 
 function RealSurface({ access, children }: { access: StreamAccess; children: (p: Playback) => React.ReactNode }) {
@@ -86,9 +129,34 @@ function RealSurface({ access, children }: { access: StreamAccess; children: (p:
     if (from) p.currentTime = from;
   });
   const [state, setState] = React.useState({ playing: false, time: resumeFrom(access.resumeSeconds, access.durationSeconds), duration: access.durationSeconds ?? 0, ready: false, waiting: true, failed: null as string | null, rate: chosenRate });
+  // Quality: the stream's own heights (the same ladder as the website). Only a
+  // cap on the picture size changes; the stream, its headers and its key do not.
+  const [loadedTracks, setLoadedTracks] = React.useState<VideoTrack[]>([]);
   useEventListener(player, "timeUpdate", (e) => setState((s) => ({ ...s, time: e.currentTime, duration: player.duration || s.duration })));
   useEventListener(player, "playingChange", (e) => setState((s) => ({ ...s, playing: e.isPlaying })));
-  useEventListener(player, "statusChange", (e) => setState((s) => ({ ...s, ready: e.status === "readyToPlay" || s.ready, waiting: e.status === "loading", failed: e.status === "error" ? (e.error?.message ?? "The lecture could not play.") : null })));
+  useEventListener(player, "statusChange", (e) => {
+    setState((s) => ({ ...s, ready: e.status === "readyToPlay" || s.ready, waiting: e.status === "loading", failed: e.status === "error" ? (e.error?.message ?? "The lecture could not play.") : null }));
+    // Some phones report the tracks only once the lecture can play.
+    if (e.status === "readyToPlay") setLoadedTracks((t) => (t.length ? t : (player.availableVideoTracks ?? [])));
+  });
+  useEventListener(player, "sourceLoad", (e) => {
+    if (e.availableVideoTracks?.length) setLoadedTracks(e.availableVideoTracks);
+  });
+  const qualities = React.useMemo(() => qualityHeights(loadedTracks), [loadedTracks]);
+  // What this lecture plays at: the student's pick, or the one kept from an
+  // earlier lecture when this lecture has that height. Otherwise Auto.
+  const [picked, setPicked] = React.useState<Quality | null>(null);
+  const kept = picked ?? chosenQuality;
+  const quality: Quality = kept !== "auto" && qualities.includes(kept) ? kept : "auto";
+  const cap = capFor(loadedTracks, quality);
+  const capW = cap?.width ?? 0;
+  const capH = cap?.height ?? 0;
+  // Hand the cap to the phone's player. Auto with nothing set before leaves it untouched (the default: no cap).
+  // eslint-disable-next-line react-hooks/immutability -- the player is a native object, not React state
+  React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability -- the player is a native object, not React state
+    if (qualities.length && (capH || player.maxResolution != null)) player.maxResolution = capH ? { width: capW, height: capH } : null;
+  }, [capW, capH, qualities.length, player]);
   // The chosen speed, once the lecture can play (a new player starts at normal speed).
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/immutability -- the player is a native object, not React state
@@ -107,8 +175,14 @@ function RealSurface({ access, children }: { access: StreamAccess; children: (p:
     setRate: (r) => {
       // eslint-disable-next-line react-hooks/immutability -- the player is a native object, not React state
       player.playbackRate = r;
-      chosenRate = r;
+      rememberRate(r);
       setState((s) => ({ ...s, rate: r }));
+    },
+    qualities,
+    quality,
+    setQuality: (q) => {
+      rememberQuality(q);
+      setPicked(q);
     },
   };
   return (
@@ -119,6 +193,9 @@ function RealSurface({ access, children }: { access: StreamAccess; children: (p:
   );
 }
 
+/** The website's ladder, so mock mode shows the Quality choice too. */
+const MOCK_LADDER = [1080, 720, 480, 240];
+
 /** Mock mode: a dark surface and a clock, so the screen works without a server. */
 function MockSurface({ access, children }: { access: StreamAccess; children: (p: Playback) => React.ReactNode }) {
   const duration = access.durationSeconds ?? 3600;
@@ -126,15 +203,20 @@ function MockSurface({ access, children }: { access: StreamAccess; children: (p:
   const [time, setTime] = React.useState(() => resumeFrom(access.resumeSeconds, duration));
   const [rate, setRateState] = React.useState(chosenRate);
   const setRate = (r: number) => {
-    chosenRate = r;
+    rememberRate(r);
     setRateState(r);
+  };
+  const [quality, setQualityState] = React.useState<Quality>(chosenQuality);
+  const setQuality = (q: Quality) => {
+    rememberQuality(q);
+    setQualityState(q);
   };
   React.useEffect(() => {
     if (!playing) return;
     const id = setInterval(() => setTime((t) => Math.min(duration, t + 1)), 1000);
     return () => clearInterval(id);
   }, [playing, duration]);
-  return <>{children({ playing, time, duration, ready: true, failed: null, play: () => setPlaying(true), pause: () => setPlaying(false), seek: (t) => setTime(Math.max(0, Math.min(duration, t))), rate, setRate })}</>;
+  return <>{children({ playing, time, duration, ready: true, failed: null, play: () => setPlaying(true), pause: () => setPlaying(false), seek: (t) => setTime(Math.max(0, Math.min(duration, t))), rate, setRate, qualities: MOCK_LADDER, quality, setQuality })}</>;
 }
 
 /* ------------------------------------------------------------- controls */
@@ -238,12 +320,16 @@ export function Controls({ pb, full, onFull, onFirstPlay, sides, stops = 0 }: { 
   // Controls are hidden only while playing, so a wait with them hidden is a stall mid-lecture.
   const stalled = useHeld(!!pb.waiting && pb.ready, STALL_MS);
   const loadingPlay = !!pb.waiting && (pb.playing || wants);
-  // Controls fade away 3 s after the lecture starts playing; a tap brings them back.
+  // The Quality list is open (only when the lecture has more than one height to choose from).
+  const [picking, setPicking] = React.useState(false);
+  const canPick = !!pb.setQuality && (pb.qualities?.length ?? 0) > 1;
+  if (picking && (!shown || !canPick)) setPicking(false);
+  // Controls fade away 3 s after the lecture starts playing; a tap brings them back. Not while choosing a quality.
   React.useEffect(() => {
-    if (!pb.playing || !shown) return;
+    if (!pb.playing || !shown || picking) return;
     const id = setTimeout(() => setShown(false), 3000);
     return () => clearTimeout(id);
-  }, [pb.playing, shown]);
+  }, [pb.playing, shown, picking]);
   const toggle = () => {
     if (pb.playing || wants) {
       setWants(false);
@@ -256,7 +342,7 @@ export function Controls({ pb, full, onFull, onFirstPlay, sides, stops = 0 }: { 
     }
   };
   return (
-    <Pressable accessibilityLabel={shown ? "Hide controls" : "Show controls"} onPress={() => setShown((s) => !s)} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} testID="player-surface">
+    <Pressable accessibilityLabel={picking ? "Close quality" : shown ? "Hide controls" : "Show controls"} onPress={() => (picking ? setPicking(false) : setShown((s) => !s))} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} testID="player-surface">
       {shown ? (
         <Animated.View entering={reduce ? undefined : presets.fadeState()} exiting={reduce ? undefined : presets.out()} style={{ flex: 1, backgroundColor: fixed.videoWash, justifyContent: "space-between" }}>
           <View />
@@ -279,6 +365,22 @@ export function Controls({ pb, full, onFull, onFirstPlay, sides, stops = 0 }: { 
             <T v="caption" num style={{ color: fixed.onVideo, fontFamily: fonts.semibold }} maxFontSizeMultiplier={1.2}>
               {clock(pb.duration)}
             </T>
+            {canPick ? (
+              <Press
+                scale={0.92}
+                accessibilityRole="button"
+                accessibilityLabel={`Quality ${qualityLabel(pb.quality ?? "auto")}. Change quality`}
+                accessibilityState={{ expanded: picking }}
+                onPress={() => setPicking((p) => !p)}
+                hitSlop={6}
+                innerStyle={{ minWidth: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}
+                testID="player-quality"
+              >
+                <T v="caption" num style={{ color: fixed.onVideo, fontFamily: fonts.bold }} maxFontSizeMultiplier={1.2}>
+                  {qualityLabel(pb.quality ?? "auto")}
+                </T>
+              </Press>
+            ) : null}
             <Press
               scale={0.92}
               accessibilityRole="button"
@@ -310,6 +412,18 @@ export function Controls({ pb, full, onFull, onFirstPlay, sides, stops = 0 }: { 
               </Press>
             ) : null}
           </View>
+          {picking && canPick ? (
+            <QualityList
+              qualities={pb.qualities ?? []}
+              current={pb.quality ?? "auto"}
+              onPick={(q) => {
+                setPicking(false);
+                if (q !== (pb.quality ?? "auto")) pb.setQuality?.(q);
+              }}
+              style={{ right: space[3] + sides.right, bottom: layout.target + sides.bottom + space[1] }}
+              reduce={!!reduce}
+            />
+          ) : null}
         </Animated.View>
       ) : stalled ? (
         <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
@@ -317,6 +431,41 @@ export function Controls({ pb, full, onFull, onFirstPlay, sides, stops = 0 }: { 
         </View>
       ) : null}
     </Pressable>
+  );
+}
+
+/** The Quality list: Auto, then each height, the current one ticked. Drawn on the picture, under the watermark. */
+function QualityList({ qualities, current, onPick, style, reduce }: { qualities: number[]; current: Quality; onPick: (q: Quality) => void; style: { right: number; bottom: number }; reduce: boolean }) {
+  const options: Quality[] = ["auto", ...qualities];
+  return (
+    <Animated.View
+      entering={reduce ? undefined : presets.fadeState()}
+      exiting={reduce ? undefined : presets.out()}
+      accessibilityRole="radiogroup"
+      accessibilityLabel="Quality"
+      testID="player-quality-list"
+      style={[{ position: "absolute", minWidth: 112, paddingVertical: space[1], borderRadius: layout.radius, backgroundColor: fixed.black, borderWidth: 1, borderColor: fixed.videoTrack }, style]}
+    >
+      {options.map((q) => {
+        const on = q === current;
+        return (
+          <Pressable
+            key={String(q)}
+            accessibilityRole="radio"
+            accessibilityLabel={qualityLabel(q)}
+            accessibilityState={{ checked: on }}
+            onPress={() => onPick(q)}
+            testID={`player-quality-${q}`}
+            style={({ pressed }) => ({ minHeight: layout.target, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space[3], paddingHorizontal: space[3], backgroundColor: pressed ? fixed.videoButtonPressed : "transparent" })}
+          >
+            <T v="caption" num style={{ color: fixed.onVideo, fontFamily: on ? fonts.bold : fonts.semibold }} maxFontSizeMultiplier={1.2}>
+              {qualityLabel(q)}
+            </T>
+            {on ? <Check size={16} color={fixed.lime} /> : <View style={{ width: 16 }} />}
+          </Pressable>
+        );
+      })}
+    </Animated.View>
   );
 }
 
