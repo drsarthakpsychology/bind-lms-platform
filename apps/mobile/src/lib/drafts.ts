@@ -1,5 +1,7 @@
 import * as React from "react";
 
+import { useSession } from "@/auth";
+
 import { prefs, type KeyValue } from "./storage";
 
 /**
@@ -20,6 +22,24 @@ export function setDraftStoreForTest(s: KeyValue) {
 
 const keyOf = (name: string) => `${DRAFT_PREFIX}${name}`;
 
+/** The most a draft keeps, all its words together. A longer paste keeps its first part. */
+export const DRAFT_MAX_CHARS = 20_000;
+
+/** Text fields cut so all of them together fit in DRAFT_MAX_CHARS, in field order. */
+export function capDraft(value: Record<string, unknown>): Record<string, unknown> {
+  let room = DRAFT_MAX_CHARS;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value)) {
+    if (typeof v !== "string") {
+      out[k] = v;
+      continue;
+    }
+    out[k] = v.slice(0, Math.max(0, room));
+    room -= (out[k] as string).length;
+  }
+  return out;
+}
+
 export async function loadDraft<T extends Record<string, unknown>>(name: string): Promise<Partial<T> | null> {
   try {
     const raw = await store.get(keyOf(name));
@@ -36,7 +56,7 @@ export async function saveDraft(name: string, value: Record<string, unknown>): P
   const empty = Object.values(value).every((v) => v === undefined || v === null || v === "" || v === false);
   try {
     if (empty) await store.remove(keyOf(name));
-    else await store.set(keyOf(name), JSON.stringify(value));
+    else await store.set(keyOf(name), JSON.stringify(capDraft(value)));
   } catch {
     // A full or broken store never stops typing.
   }
@@ -51,56 +71,77 @@ export async function clearDraft(name: string): Promise<void> {
 }
 
 /**
- * Keep `value` on the phone under `name` while it changes (a short pause
- * after typing), and hand back what was kept last time once, on open.
+ * Keep `value` on the phone under `name` for the signed-in person while it
+ * changes (a short pause after typing), and hand back what was kept last
+ * time once, on open. Leaving the screen (Back) saves at once, so the last
+ * key presses are kept too.
  *
  *   const draft = useDraft("ask", { title, body }, (d) => { setTitle(d.title ?? ""); ... });
  *   draft.clear();   // after it is sent
  *
- * `name` null switches it off. `clear` also stops a save still waiting from
- * the last key press, so a sent answer never comes back as a draft.
+ * `name` null, or nobody signed in, switches it off. Drafts are kept per
+ * account (the user id is part of the key), so another account on the same
+ * phone never gets them. `clear` also stops a save still waiting from the
+ * last key press, so a sent answer never comes back as a draft.
  */
 export function useDraft<T extends Record<string, unknown>>(name: string | null, value: T, restore: (saved: Partial<T>) => void, waitMs = 400): { restored: boolean; clear: () => void } {
-  const [restored, setRestored] = React.useState(false);
+  const userId = useSession((s) => s.me?.id ?? null);
+  const key = name && userId ? `${userId}:${name}` : null;
+  const [restored, setRestored] = React.useState<string | null>(null);
   const restoreRef = React.useRef(restore);
   React.useEffect(() => {
     restoreRef.current = restore;
   });
-  // Read once per name.
+  // Read once per key.
   React.useEffect(() => {
-    if (!name) return;
+    if (!key) return;
     let live = true;
-    void loadDraft<T>(name).then((d) => {
+    void loadDraft<T>(key).then((d) => {
       if (!live) return;
       if (d) restoreRef.current(d);
-      setRestored(true);
+      setRestored(key);
     });
     return () => {
       live = false;
     };
-  }, [name]);
+  }, [key]);
   const json = JSON.stringify(value);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  // A save waiting for the pause after typing: what and where (written at once if the screen closes first).
+  const pending = React.useRef<{ key: string; json: string } | null>(null);
   // The value at the last clear: not saved again until something changes.
   const cleared = React.useRef<string | null>(null);
+  const ready = !!key && restored === key;
   // Write after a short pause; only once the saved copy was read, so an empty first render never wipes it.
   React.useEffect(() => {
-    if (!name || !restored || json === cleared.current) return;
+    if (!key || !ready || json === cleared.current) return;
     cleared.current = null;
+    pending.current = { key, json };
     timer.current = setTimeout(() => {
       timer.current = null;
-      void saveDraft(name, JSON.parse(json) as Record<string, unknown>);
+      pending.current = null;
+      void saveDraft(key, JSON.parse(json) as Record<string, unknown>);
     }, waitMs);
     return () => {
       if (timer.current) clearTimeout(timer.current);
       timer.current = null;
     };
-  }, [name, restored, json, waitMs]);
+  }, [key, ready, json, waitMs]);
+  // Back, or the screen closing: the waiting save is written now.
+  React.useEffect(
+    () => () => {
+      const p = pending.current;
+      pending.current = null;
+      if (p) void saveDraft(p.key, JSON.parse(p.json) as Record<string, unknown>);
+    },
+    [],
+  );
   const clear = React.useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
+    pending.current = null;
     cleared.current = json;
-    if (name) void clearDraft(name);
-  }, [name, json]);
-  return { restored, clear };
+    if (key) void clearDraft(key);
+  }, [key, json]);
+  return { restored: ready, clear };
 }

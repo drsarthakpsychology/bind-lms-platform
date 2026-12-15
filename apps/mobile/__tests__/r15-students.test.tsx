@@ -1,14 +1,17 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen } from "@testing-library/react-native";
 import * as React from "react";
-import { Pressable, Text } from "react-native";
+import { Pressable, Text, TextInput } from "react-native";
 
 import * as L from "@/api/adapt-learn";
 import type { Conduct } from "@/api/contract";
-import { clearDraft, DRAFT_PREFIX, loadDraft, saveDraft, setDraftStoreForTest } from "@/lib/drafts";
+import { session } from "@/auth";
+import { capDraft, clearDraft, DRAFT_MAX_CHARS, DRAFT_PREFIX, loadDraft, saveDraft, setDraftStoreForTest, useDraft } from "@/lib/drafts";
+import { normalizeMobile } from "@/lib/phone";
 import { memoryStore } from "@/lib/storage";
 import { ACCOUNT_PREFIXES } from "@/lib/sign-out-clean";
 import { newClientId } from "@/screens/doubts/ask";
-import { useConductGate } from "@/screens/wall/conduct";
+import { FALLBACK_CONDUCT, useConductGate } from "@/screens/wall/conduct";
+import { CONDUCT_LINK, CONDUCT_RULES, CONDUCT_TITLE } from "../../../src/lib/wall/conduct-rules";
 import { flipReaction } from "@/screens/wall/wall";
 import { render } from "./utils";
 
@@ -30,6 +33,50 @@ describe("typed work kept on the phone", () => {
   it("is cleared when the account signs out", () => {
     expect(ACCOUNT_PREFIXES).toContain(DRAFT_PREFIX);
   });
+
+  it("keeps at most 20,000 characters", async () => {
+    expect(capDraft({ title: "a".repeat(15_000), body: "b".repeat(10_000), kind: "" })).toEqual({ title: "a".repeat(15_000), body: "b".repeat(5_000), kind: "" });
+    const store = memoryStore();
+    setDraftStoreForTest(store);
+    await saveDraft("big", { text: "x".repeat(50_000) });
+    expect(((await loadDraft<{ text: string }>("big"))?.text ?? "").length).toBe(DRAFT_MAX_CHARS);
+  });
+
+  function Writer({ name }: { name: string }) {
+    const [text, setText] = React.useState("");
+    useDraft(name, { text }, (d) => setText(d.text ?? ""), 60_000);
+    return <TextInput testID="w" value={text} onChangeText={setText} />;
+  }
+
+  it("is kept for the signed-in person, and saved at once when the screen closes (Back)", async () => {
+    const store = memoryStore();
+    setDraftStoreForTest(store);
+    await session.boot();
+    if (session.store.get().phase !== "visitor") await session.signOut();
+    await session.signIn("ananya@example.com", "pw");
+    await session.choosePin("2580");
+    const id = session.store.get().me?.id;
+    expect(id).toBeTruthy();
+    const v = await render(<Writer name="ask-doubt" />);
+    await act(async () => undefined);
+    await fireEvent.changeText(screen.getByTestId("w"), "Half a question");
+    // Long before the pause would save it: closing the screen saves it.
+    await v.unmount();
+    await act(async () => undefined);
+    expect(JSON.parse(store.dump()[`${DRAFT_PREFIX}${id}:ask-doubt`] ?? "{}")).toEqual({ text: "Half a question" });
+    await render(<Writer name="ask-doubt" />);
+    expect(await screen.findByDisplayValue("Half a question")).toBeTruthy();
+    await session.signOut();
+  });
+});
+
+describe("the WhatsApp number typed twice", () => {
+  it("compares the numbers the way the server stores them", () => {
+    expect(normalizeMobile("+91 98765 43210")).toBe(normalizeMobile("98765 43210"));
+    expect(normalizeMobile("098765-43210")).toBe("9876543210");
+    expect(normalizeMobile("+971 58 695 3353")).toBe("+971586953353");
+    expect(normalizeMobile("12345")).toBeNull();
+  });
 });
 
 describe("posting rules", () => {
@@ -40,6 +87,10 @@ describe("posting rules", () => {
     expect(L.doubtListView({ items: [], conduct: RULES }).conduct).toEqual(RULES);
     expect(L.doubtListView({ items: [] }).conduct).toBeUndefined();
     expect(L.wallFeedView({ posts: [], conduct: RULES }).conduct).toEqual(RULES);
+  });
+
+  it("the app's own copy (used when the rules cannot be fetched) matches the website's", () => {
+    expect(FALLBACK_CONDUCT).toEqual({ accepted: false, title: CONDUCT_TITLE, rules: [...CONDUCT_RULES], link: CONDUCT_LINK });
   });
 
   it("a reaction keeps the rules in the cached wall", () => {
