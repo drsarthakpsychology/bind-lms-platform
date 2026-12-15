@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
+import { guardedDelete } from "@/lib/admin/delete-guard";
 import { isMissingColumn, isMissingTable, readQuizKey, taskDb, taskSettingsFrom, TASK_SETTING_COLUMNS } from "@/lib/course/assignment";
 import { kindOf, submissionTypeFor } from "@/lib/course/task";
 import {
@@ -19,26 +20,26 @@ import {
 } from "@/lib/course/task-default";
 import { notifyTaskLive } from "@/lib/notify/tasks";
 
-/** Delete an assignment. */
+/** Delete a task. Refused while students have sent work for it (choose No task instead). */
 export async function deleteAssignment(
   courseId: string,
   lessonId: string,
   assignmentId: string,
 ): Promise<{ error: string | null }> {
   try {
-    if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+    const me = await requireSuperAdmin();
+    if (!me) return { error: "Not authorized." };
 
     // Admin delete through the service-role client: the anon client's DELETE
-    // is RLS-filtered to 0 rows while still returning 204 (no error), so the
-    // assignment silently "came back" on refresh. The admin client actually
-    // deletes (and cascades to submissions), matching deleteMaterial.
-    const admin = createAdminClient();
-    const { data, error } = await admin
-      .from("assignments")
-      .delete()
-      .eq("id", assignmentId)
-      .select("id");
-    if (error || !data?.length) return { error: "Could not delete the assignment." };
+    // is RLS-filtered to 0 rows while still returning 204 (no error). The
+    // guard refuses while any hand-in exists (the database would cascade them
+    // away) and records the delete.
+    const r = await guardedDelete(createAdminClient(), "task", assignmentId, {
+      failed: "Could not delete the assignment.",
+      actor: { id: me.id, email: me.email },
+      details: { courseId, lessonId },
+    });
+    if (r.error) return r;
 
     revalidatePath(`/admin/courses/${courseId}`);
     revalidatePath(`/courses/${courseId}/lessons/${lessonId}`);
