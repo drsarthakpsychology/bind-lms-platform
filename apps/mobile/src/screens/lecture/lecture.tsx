@@ -6,6 +6,7 @@ import * as React from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg from "react-native-svg";
+import Animated from "react-native-reanimated";
 
 import type { CompleteLectureResult, LectureDetail, Material } from "@/api/contract";
 import { messageOf } from "@/api/errors";
@@ -25,7 +26,7 @@ import { countWatched } from "@/lecture/watched";
 import { config } from "@/lib/config";
 import { createStore } from "@/lib/store";
 import { haptic } from "@/lib/haptics";
-import { beats, DrawInk, Enter, Press, Reveal, StaggerList, StampMark, Swap, useLoadGate } from "@/motion";
+import { beats, DrawInk, Enter, Press, Reveal, StaggerList, StampMark, Swap, useFromRow, useLoadGate } from "@/motion";
 import { enablePush, pushStatus } from "@/push";
 import { Group, Pill, Tile } from "@/screens/learn/parts";
 import { fixed, layout, space, useLightStatusBar, useTheme } from "@/theme";
@@ -351,9 +352,12 @@ export function LectureScreen() {
         <Reveal style={{ flex: 1 }}>
           <ScrollView ref={scroller} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: layout.gutter, paddingTop: space[5], paddingBottom: space[7], gap: space[4], width: "100%", maxWidth: layout.readingWidth + layout.gutter * 2, alignSelf: "center" }}>
             <View style={{ gap: space[1] }}>
-              <T v={l.title.length > 34 ? "h2" : "h1"} accessibilityRole="header">
-                {l.title}
-              </T>
+              {/* Opened from a lecture row: the title glides out of that row (nothing extra otherwise; the page already reveals). */}
+              <FromTile title={l.title}>
+                <T v={l.title.length > 34 ? "h2" : "h1"} accessibilityRole="header">
+                  {l.title}
+                </T>
+              </FromTile>
               <View style={{ flexDirection: "row", alignItems: "center", gap: space[3], minHeight: 32 }}>
                 {/* The stamp shows "Watched"; a screen reader hears the word in this line instead. */}
                 <T v="small" tone="muted" num style={{ flex: 1 }} accessibilityLabel={watched ? [...metaParts, "Watched"].join(", ") : undefined}>
@@ -447,4 +451,10 @@ export function LectureScreen() {
       </View>
     </View>
   );
+}
+
+/** The lecture title, gliding from the row that opened it when there was one. */
+function FromTile({ title, children }: { title: string; children: React.ReactNode }) {
+  const entering = useFromRow(title);
+  return <Animated.View entering={entering}>{children}</Animated.View>;
 }
