@@ -16,6 +16,14 @@ import { cn } from "@/lib/utils";
 import { csvCell } from "@/lib/forms/csv";
 import { mobileDisplay, waNumber } from "@/lib/crm/views";
 import { Empty, Meter, Status, Tag, btn, control, link, table, toneOf, type Tone } from "./kit";
+import { someFailed, useRowPatches } from "@/components/admin/optimistic";
+
+/** The account words for a row, with a lock or unlock that is still saving shown at once. */
+function accountView(r: StudentRowLite, patch: "locked" | "unlocked" | undefined): { label: string; tone: Tone } {
+  if (patch === "locked") return { label: ACCOUNT_LABEL.locked, tone: toneOf(ACCOUNT_TONE.locked) };
+  if (patch === "unlocked") return { label: "Unlocked", tone: "ok" };
+  return { label: ACCOUNT_LABEL[r.account], tone: toneOf(ACCOUNT_TONE[r.account]) };
+}
 
 const PRESENCE_LABEL: Record<Presence, string> = { now: "On now", today: "Today", week: "This week", quiet: "Quiet 7+ days", never: "Never" };
 const PRESENCE_TONE: Record<Presence, Tone> = { now: "ok", today: "info", week: "info", quiet: "warn", never: "quiet" };
@@ -62,6 +70,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
   const [picked, setPicked] = React.useState<Set<string>>(new Set());
   const [busy, setBusy] = React.useState<string | null>(null);
   const [showFilters, setShowFilters] = React.useState(false);
+  const lockPatch = useRowPatches<"locked" | "unlocked">(rows);
 
   const needle = q.trim().toLowerCase().replace(/\s+/g, " ");
   const shown = React.useMemo(() => {
@@ -99,18 +108,22 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
     if (busy || !pickedRows.length) return;
     if (kind === "lock" && !window.confirm(`Lock ${pickedRows.length} account${pickedRows.length === 1 ? "" : "s"}? They can't sign in until unlocked.`)) return;
     setBusy(kind);
+    const ids = pickedRows.map((r) => r.id);
+    // The rows show the new state at once; one that fails goes back.
+    if (kind !== "links") lockPatch.set(ids, kind === "lock" ? "locked" : "unlocked");
+    setPicked(new Set());
     let ok = 0;
-    let bad = 0;
+    const failed: string[] = [];
     for (const r of pickedRows) {
-      const res = kind === "links" ? await sendLoginLink(r.email) : await setAccountStatus(r.id, kind === "lock" ? "blocked" : "active", kind === "lock" ? "Locked from Students (bulk)" : undefined);
-      if (res.error) bad++;
+      const res = await (kind === "links" ? sendLoginLink(r.email) : setAccountStatus(r.id, kind === "lock" ? "blocked" : "active", kind === "lock" ? "Locked from Students (bulk)" : undefined)).catch(() => ({ error: "failed" }));
+      if (res.error) failed.push(r.id);
       else ok++;
     }
+    if (failed.length) lockPatch.drop(failed);
     setBusy(null);
     const what = kind === "links" ? "Login links sent" : kind === "lock" ? "Locked" : "Unlocked";
-    if (bad) toast.error(`${what}: ${ok}. ${bad} didn't work: see Messages → Failed.`);
+    if (failed.length) toast.error(kind === "links" ? `${what}: ${ok}. ${failed.length} did not send: see Messages, Failed.` : someFailed(what, ok, failed.length));
     else toast.success(`${what}: ${ok}.`);
-    setPicked(new Set());
     router.refresh();
   }
 
@@ -258,7 +271,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                       <td className={cn(cell, "hidden xl:table-cell [overflow-wrap:anywhere]")}>
                         {r.cohorts.length ? r.cohorts.map((c) => c.name).join(", ") : <span className="text-muted-foreground">None</span>}
                       </td>
-                      <td className={cell}><Status tone={toneOf(ACCOUNT_TONE[r.account])}>{ACCOUNT_LABEL[r.account]}</Status></td>
+                      <td className={cell}>{(() => { const v = accountView(r, lockPatch.patches.get(r.id)); return <Status tone={v.tone}>{v.label}</Status>; })()}</td>
                       <td className={cn(cell, "whitespace-nowrap")}>
                         <Status tone={PRESENCE_TONE[r.presence]}>{r.presence === "now" ? "On now" : ago(r.lastSeen)}</Status>
                       </td>
@@ -314,7 +327,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="type-body font-semibold [overflow-wrap:anywhere]">{r.name}</span>
                       <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                        <Status tone={toneOf(ACCOUNT_TONE[r.account])}>{ACCOUNT_LABEL[r.account]}</Status>
+                        {(() => { const v = accountView(r, lockPatch.patches.get(r.id)); return <Status tone={v.tone}>{v.label}</Status>; })()}
                         <span className="type-small text-muted-foreground type-num">
                           {r.presence === "now" ? "On now" : ago(r.lastSeen)} · {r.lecturesDone}/{r.lecturesAvailable} lectures
                         </span>

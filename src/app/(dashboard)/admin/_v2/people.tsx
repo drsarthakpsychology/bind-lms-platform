@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 import { setStage } from "../people/actions";
 import { VIEWS, matches, pickLayout, readLayout, subscribeLayout, type ViewId } from "../people/people-view";
 import { Empty, RowLink, Rows, Status, btn, control, nameLink, table, type Tone } from "./kit";
+import { SaveError, SAVE_FAILED } from "@/components/ds/save";
+import { useRowPatches } from "@/components/admin/optimistic";
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" }) : "");
 
@@ -141,18 +143,35 @@ function PeopleTable({ people }: { people: Person[] }) {
 
 function Board({ people }: { people: Person[] }) {
   const router = useRouter();
-  const [busy, setBusy] = React.useState<string | null>(null);
-  const move = async (email: string, stage: string) => {
-    setBusy(email);
-    await setStage(email, stage);
-    setBusy(null);
+  // A moved card lands in its new column at once; if the save fails it goes back and a line says so.
+  const moved = useRowPatches<StageId>(people);
+  const [busy, setBusy] = React.useState<ReadonlySet<string>>(() => new Set());
+  const [error, setError] = React.useState<string | null>(null);
+  const stageOf = (p: Person): StageId => moved.patches.get(p.email) ?? p.stage;
+  const move = async (p: Person, stage: StageId) => {
+    if (busy.has(p.email) || stage === stageOf(p)) return;
+    setError(null);
+    setBusy((b) => new Set(b).add(p.email));
+    moved.set([p.email], stage);
+    const res = await setStage(p.email, stage).catch(() => ({ error: SAVE_FAILED }));
+    setBusy((b) => {
+      const n = new Set(b);
+      n.delete(p.email);
+      return n;
+    });
+    if (res.error) {
+      moved.drop([p.email]);
+      setError(`${p.name} did not move. ${res.error}`);
+      return;
+    }
     router.refresh();
   };
   return (
     <div className="hidden w-full max-w-full min-w-0 overflow-x-auto pb-3 [contain:inline-size] lg:block" tabIndex={0} role="region" aria-label="Board, one column per stage">
+      <SaveError message={error} className="mb-2" />
       <div className="flex w-max gap-6">
         {STAGES.map((s) => {
-          const col = people.filter((p) => p.stage === s.id);
+          const col = people.filter((p) => stageOf(p) === s.id);
           return (
             <section key={s.id} aria-label={s.label} className="flex w-64 shrink-0 flex-col">
               <h2 className="flex items-baseline justify-between border-b border-[var(--ds-card-line)] pb-2 type-small font-semibold">
@@ -163,12 +182,12 @@ function Board({ people }: { people: Person[] }) {
                 {col.map((p) => {
                   const sig = signals(p);
                   return (
-                    <li key={p.email} className={cn("flex min-w-0 flex-col gap-1.5 py-2.5", busy === p.email && "opacity-60")}>
+                    <li key={p.email} className={cn("flex min-w-0 flex-col gap-1.5 py-2.5", busy.has(p.email) && "opacity-60")}>
                       <Link href={`/admin/people/${p.key}`} className={cn(nameLink, "type-small")}>{p.name}</Link>
                       <span className="type-caption text-muted-foreground [overflow-wrap:anywhere]">{p.email}</span>
                       {sig.text ? <span className={cn("type-caption", sig.late ? "text-status-alert-fg" : "text-muted-foreground")}>{sig.text}</span> : null}
                       <label className="sr-only" htmlFor={`stage-${p.key}`}>Move {p.name}</label>
-                      <select id={`stage-${p.key}`} value={p.stage} onChange={(e) => move(p.email, e.target.value)} className={cn(control, "w-full")}>
+                      <select id={`stage-${p.key}`} value={stageOf(p)} aria-busy={busy.has(p.email) || undefined} onChange={(e) => move(p, e.target.value as StageId)} className={cn(control, "w-full")}>
                         {STAGES.map((o) => (
                           <option key={o.id} value={o.id}>{o.label}</option>
                         ))}

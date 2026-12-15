@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ACCOUNT_LABEL, ACCOUNT_TONE, type AccountStatus } from "@/lib/people/account-status";
+import { someFailed, useRowPatches } from "@/components/admin/optimistic";
 import { FLAG_LABEL, type AttentionFlag } from "@/lib/people/attention";
 import type { Presence } from "@/lib/people/presence";
 import { setAccountStatus } from "./actions";
@@ -108,22 +109,35 @@ export function StudentTable({ rows, cohorts, canWrite, initialCohort = "", init
       return n;
     });
 
+  const lockPatch = useRowPatches<"locked" | "unlocked">(rows);
+  /** The account badge, with a lock or unlock that is still saving shown at once. */
+  const badge = (r: StudentRowLite) => {
+    const p = lockPatch.patches.get(r.id);
+    if (p === "locked") return <Badge variant={ACCOUNT_TONE.locked}>{ACCOUNT_LABEL.locked}</Badge>;
+    if (p === "unlocked") return <Badge variant="published">Unlocked</Badge>;
+    return <Badge variant={ACCOUNT_TONE[r.account]}>{ACCOUNT_LABEL[r.account]}</Badge>;
+  };
+
   async function bulk(kind: "lock" | "unlock" | "links") {
     if (busy || !pickedRows.length) return;
     if (kind === "lock" && !window.confirm(`Lock ${pickedRows.length} account${pickedRows.length === 1 ? "" : "s"}? They can't sign in until unlocked.`)) return;
     setBusy(kind);
+    const ids = pickedRows.map((r) => r.id);
+    // The rows show the new state at once; one that fails goes back.
+    if (kind !== "links") lockPatch.set(ids, kind === "lock" ? "locked" : "unlocked");
+    setPicked(new Set());
     let ok = 0;
-    let bad = 0;
+    const failed: string[] = [];
     for (const r of pickedRows) {
-      const res = kind === "links" ? await sendLoginLink(r.email) : await setAccountStatus(r.id, kind === "lock" ? "blocked" : "active", kind === "lock" ? "Locked from Students (bulk)" : undefined);
-      if (res.error) bad++;
+      const res = await (kind === "links" ? sendLoginLink(r.email) : setAccountStatus(r.id, kind === "lock" ? "blocked" : "active", kind === "lock" ? "Locked from Students (bulk)" : undefined)).catch(() => ({ error: "failed" }));
+      if (res.error) failed.push(r.id);
       else ok++;
     }
+    if (failed.length) lockPatch.drop(failed);
     setBusy(null);
     const what = kind === "links" ? "Login links sent" : kind === "lock" ? "Locked" : "Unlocked";
-    if (bad) toast.error(`${what}: ${ok}. ${bad} didn't work: see Messages → Failed.`);
+    if (failed.length) toast.error(kind === "links" ? `${what}: ${ok}. ${failed.length} did not send: see Messages, Failed.` : someFailed(what, ok, failed.length));
     else toast.success(`${what}: ${ok}.`);
-    setPicked(new Set());
     router.refresh();
   }
 
@@ -269,7 +283,7 @@ export function StudentTable({ rows, cohorts, canWrite, initialCohort = "", init
                       </span>
                       {/* Phone/tablet: the other columns fold under the name */}
                       <span className="mt-1.5 flex flex-wrap items-center gap-1.5 lg:hidden">
-                        <Badge variant={ACCOUNT_TONE[r.account]}>{ACCOUNT_LABEL[r.account]}</Badge>
+                        {badge(r)}
                         <span className="inline-flex items-center gap-1 text-caption"><span className={cn("size-2 rounded-full", PRESENCE_DOT[r.presence])} aria-hidden />{ago(r.lastSeen)}</span>
                         <span className="text-caption text-muted-foreground">· {r.lecturesDone}/{r.lecturesAvailable} lectures</span>
                         {r.cohorts.map((c) => <span key={c.id} className="rounded-full border-2 border-foreground/20 px-1.5 text-[0.7rem] font-semibold">{c.name}</span>)}
@@ -278,7 +292,7 @@ export function StudentTable({ rows, cohorts, canWrite, initialCohort = "", init
                     <div className="hidden min-w-0 flex-wrap gap-1 lg:flex">
                       {r.cohorts.length ? r.cohorts.map((c) => <span key={c.id} className="truncate rounded-full border-2 border-foreground/20 px-2 py-0.5 text-caption font-semibold">{c.name}</span>) : <span className="text-caption text-muted-foreground">None</span>}
                     </div>
-                    <div className="hidden lg:block"><Badge variant={ACCOUNT_TONE[r.account]}>{ACCOUNT_LABEL[r.account]}</Badge></div>
+                    <div className="hidden lg:block">{badge(r)}</div>
                     <div className="hidden items-center gap-1.5 text-sm lg:flex">
                       <span className={cn("size-2.5 shrink-0 rounded-full", PRESENCE_DOT[r.presence])} aria-hidden />
                       <span className="truncate">{r.presence === "now" ? "On now" : ago(r.lastSeen)}</span>

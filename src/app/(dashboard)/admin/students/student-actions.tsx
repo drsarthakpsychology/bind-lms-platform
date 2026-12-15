@@ -9,6 +9,8 @@ import { RemovePersonSheet } from "@/components/admin/remove-person";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
+import { SaveError } from "@/components/ds/save";
+import { useOptimisticSave } from "@/components/admin/optimistic";
 
 type Mode = "menu" | "delete" | "block";
 
@@ -43,6 +45,8 @@ export function StudentActions({
   const [mode, setMode] = useState<Mode>("menu");
   const [blockReason, setBlockReason] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // Block and unblock answer on the tap: the sheet closes, the menu shows the new state; a failure comes back as a line beside the button.
+  const lock = useOptimisticSave(status);
 
   function close() {
     setOpen(false);
@@ -61,27 +65,14 @@ export function StudentActions({
   }
 
   function handleBlock() {
-    setError(null);
-    startTransition(async () => {
-      const result = await setAccountStatus(userId, "blocked", blockReason);
-      if (result.error) setError(result.error);
-      else {
-        close();
-        router.refresh();
-      }
-    });
+    const reason = blockReason;
+    close();
+    lock.commit("blocked", () => setAccountStatus(userId, "blocked", reason));
   }
 
   function handleUnblock() {
-    setError(null);
-    startTransition(async () => {
-      const result = await setAccountStatus(userId, "active");
-      if (result.error) setError(result.error);
-      else {
-        close();
-        router.refresh();
-      }
-    });
+    close();
+    lock.commit("active", () => setAccountStatus(userId, "active"));
   }
 
   function handleDelete() {
@@ -106,10 +97,12 @@ export function StudentActions({
         variant="ghost"
         size="icon-sm"
         aria-label="Student actions"
+        aria-busy={lock.busy || undefined}
         onClick={() => setOpen(true)}
       >
         <MoreHorizontal className="size-4" aria-hidden />
       </Button>
+      <SaveError message={lock.error} />
 
       <MobileBottomSheet
         open={open}
@@ -137,7 +130,7 @@ export function StudentActions({
             </div>
           ) : mode === "block" ? (
             <div className="flex flex-col gap-2">
-              <Button type="button" onClick={handleBlock} disabled={isPending} className="w-full">
+              <Button type="button" onClick={handleBlock} disabled={isPending || lock.busy} className="w-full">
                 {isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
                 Block access
               </Button>
@@ -180,11 +173,11 @@ export function StudentActions({
                 Reset test password
               </button>
             ) : null}
-            {status === "blocked" ? (
+            {lock.shown === "blocked" ? (
               <button
                 type="button"
                 onClick={handleUnblock}
-                disabled={isPending}
+                disabled={isPending || lock.busy}
                 className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-small font-medium transition-colors hover:bg-accent disabled:opacity-50"
               >
                 <Unlock className="size-4 text-muted-foreground" aria-hidden />
@@ -228,7 +221,7 @@ export function StudentActions({
           </div>
         ) : null}
       </MobileBottomSheet>
-      <RemovePersonSheet target={{ id: userId, name, confirmWord, state: removed ? "removed" : status === "blocked" ? "locked" : "active" }} open={removeOpen} onOpenChange={setRemoveOpen} />
+      <RemovePersonSheet target={{ id: userId, name, confirmWord, state: removed ? "removed" : lock.shown === "blocked" ? "locked" : "active" }} open={removeOpen} onOpenChange={setRemoveOpen} />
     </>
   );
 }
