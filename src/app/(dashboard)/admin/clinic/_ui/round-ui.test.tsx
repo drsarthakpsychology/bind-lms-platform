@@ -327,6 +327,55 @@ describe("OPD schedule screens", () => {
     expect(decide).toHaveBeenCalledWith("r1", { decision: "approve", apply: { toDate: "2027-01-07" } });
     expect(screen.getByRole("button", { name: "Not approve" })).toBeTruthy();
   });
+
+  const decidedRow = (o: Record<string, unknown>) =>
+    ({ v: 1, ready: true, requests: [{ id: "r3", weekday: 0, reason: "Exam", decisionNote: null, createdAt: "2026-12-20T00:00:00Z", decidedAt: "2026-12-21T00:00:00Z", userId: "u1", name: "Asha", roll: null, batch: "morning", teamName: "Cortex", warning: null, toBatch: null, ...o }] }) as unknown as ClinicDayRequestQueue;
+
+  it("change requests: a decided one can be changed with a note; view admins see no button", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
+    const data = decidedRow({ status: "approved", kind: "date", fromDate: "2027-01-05" });
+    const { unmount } = render(<DayRequestQueue data={data} decide={decide} canWrite={false} label="Change requests" />);
+    expect(screen.queryByRole("button", { name: "Change to not approved" })).toBeNull();
+    unmount();
+    render(<DayRequestQueue data={data} decide={decide} canWrite label="Change requests" />);
+    fireEvent.click(screen.getByRole("button", { name: "Change to not approved" }));
+    expect(screen.getByText(/Asha gets Tue 5 Jan back and loses the date given instead/)).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Change it" }));
+    });
+    expect(decide).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toBe("Write a short note for the student: why it changed.");
+    fireEvent.change(screen.getByPlaceholderText("Note to the student"), { target: { value: "Seat freed" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Change it" }));
+    });
+    expect(decide).toHaveBeenCalledWith("r3", { decision: "reject", note: "Seat freed", change: true });
+  });
+
+  it("change requests: not approved to approved offers the replacement dates again", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
+    const data = decidedRow({ status: "rejected", kind: "date", fromDate: "2027-01-05", replacements: [{ date: "2027-01-07", batch: "morning", teamKey: "k2", teamName: "Pons", freeSeats: 2, ticked: false }] });
+    render(<DayRequestQueue data={data} decide={decide} canWrite label="Change requests" />);
+    expect(screen.queryByText("Give them instead")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Change to approved" }));
+    expect(screen.getByText("Give them instead")).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText("Note to the student"), { target: { value: "OK after all" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Change it" }));
+    });
+    expect(decide).toHaveBeenCalledWith("r3", { decision: "approve", note: "OK after all", change: true, apply: { toDate: "2027-01-07" } });
+  });
+
+  it("weekday requests: a decided one can be changed too", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: {} }));
+    render(<DayRequestQueue data={decidedRow({ status: "approved", weekday: 2 })} decide={decide} canWrite />);
+    fireEvent.click(screen.getByRole("button", { name: "Change to not approved" }));
+    fireEvent.change(screen.getByPlaceholderText("Note to the student"), { target: { value: "Tuesdays are full" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Change it" }));
+    });
+    expect(decide).toHaveBeenCalledWith("r3", { decision: "reject", note: "Tuesdays are full", change: true });
+  });
 });
 
 describe("OPD schedule: invite list", () => {

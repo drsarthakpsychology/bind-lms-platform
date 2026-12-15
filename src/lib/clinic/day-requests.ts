@@ -90,7 +90,8 @@ export async function dayRequestQueue(db: Db, cohort: string | null | undefined,
         if (kinds !== "all") return base;
         const kind = r.kind ?? "weekday";
         const extra: ClinicDayRequestRoundFields = { kind, fromDate: r.from_date ?? null, toBatch: r.to_batch ?? null };
-        if (kind === "date" && r.status === "pending" && r.from_date) extra.replacements = await changeReplacements(db, cohortId, r.user_id, r.from_date, now).catch(() => []);
+        // Waiting, or not approved with the date still to come (round 15: it can be changed to approved).
+        if (kind === "date" && r.from_date && (r.status === "pending" || (r.status === "rejected" && r.from_date > today))) extra.replacements = await changeReplacements(db, cohortId, r.user_id, r.from_date, now).catch(() => []);
         return { ...base, ...extra };
       }),
     ),
