@@ -148,6 +148,25 @@ describe("leave queue", () => {
     expect(screen.getByText("Saved")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reject" })).toBeNull();
   });
+  const decided: ClinicLeaveQueue = { v: 1, requests: [{ ...q.requests[0]!, status: "approved", overLimit: false, overLimitNow: false, decidedAt: "2026-11-20T00:00:00Z" }] };
+  it("a decided leave can be changed with a note; View Admin cannot", async () => {
+    const { unmount } = render(<LeaveQueue data={decided} decide={vi.fn()} canWrite={false} />);
+    expect(screen.queryByRole("button", { name: "Change to not approved" })).toBeNull();
+    unmount();
+    const decide = vi.fn(async () => ({ ok: true as const, data: null }));
+    render(<LeaveQueue data={decided} decide={decide} canWrite />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Change to not approved" })));
+    expect(screen.getByText(/gives the leave back/)).toBeInTheDocument();
+    // No note: said plainly, nothing sent.
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Change it" })));
+    expect(decide).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toBe("Write a short note for the student: why it changed.");
+    fireEvent.change(screen.getByPlaceholderText("Note to the student"), { target: { value: "Wrong date" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Change it" })));
+    expect(decide).toHaveBeenCalledWith("r1", { decision: "reject", note: "Wrong date", change: true });
+    expect(screen.getByText("Not approved")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Change to approved" })).toBeInTheDocument();
+  });
 });
 
 describe("trackers", () => {
