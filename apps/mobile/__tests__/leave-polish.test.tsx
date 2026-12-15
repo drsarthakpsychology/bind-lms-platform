@@ -61,8 +61,10 @@ describe("Leave screen", () => {
     await fireEvent.press(chips[0]!);
     await fireEvent.press(screen.getByTestId("early-send"));
     await wf(() => expect(post).toHaveBeenCalledWith("/clinic/leave/early", expect.objectContaining({ reason: "Doctor visit" })));
-    const sent = (post.mock.calls.find((c) => c[0] === "/clinic/leave/early")?.[1] ?? {}) as { leaveAt?: string };
+    const sent = (post.mock.calls.find((c) => c[0] === "/clinic/leave/early")?.[1] ?? {}) as { leaveAt?: string; clientId?: string };
     expect(sent.leaveAt).toMatch(/^\d{2}:\d{2}$/);
+    // Round 15: one client id per form, so Try again never makes a second request.
+    expect(sent.clientId).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
   });
 
   it("Try again after a timeout sends the same client id; the second answer is the stored request (round 15)", async () => {

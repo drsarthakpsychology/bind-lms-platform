@@ -259,12 +259,18 @@ export async function requestLeave(db: Db, userId: string, body: ClinicLeaveBody
 export async function requestEarlyLeave(db: Db, userId: string, body: ClinicEarlyLeaveBody & { cohortId?: string }, now: number): Promise<ClinicLeaveRequest> {
   const ctx = await requireCtx(db, userId, body.cohortId, now);
   const map = sessionMap(ctx.b);
+  const at = hhmm(body.leaveAt);
+  const id = leaveRequestId(userId, "early", [body.sessionId], at, body.clientId ?? null);
+  if (body.clientId) {
+    // Try again after a timeout (same client id): the request already stored is the answer.
+    const have = must(await db.from("clinic_leave_requests").select("*").eq("id", id).eq("user_id", userId).maybeSingle(), null as LeaveRow | null);
+    if (have && have.kind === "early" && have.status !== "cancelled") return toLeaveRequest(have, map);
+  }
   const check = checkLeaveSessions({ ids: [body.sessionId], sessions: map, cohortId: ctx.cohortId, taken: sessionsTaken(ctx.b.leaves, "early"), now, endsAt: (s) => instant(s.date, s.end) });
   if (!check.ok) throw new ApiFail("bad_request", check.message);
   const s = map.get(body.sessionId)!;
-  const at = hhmm(body.leaveAt);
   if (at <= s.start || at >= s.end) throw new ApiFail("bad_request", `Pick a time between ${s.start} and ${s.end}.`);
-  const row = await insertLeaveOnce(db, userId, { id: leaveRequestId(userId, "early", [body.sessionId], at), user_id: userId, cohort_id: ctx.cohortId, kind: "early", session_ids: [body.sessionId], leave_at: at, reason: body.reason.trim(), status: "pending", over_limit: false });
+  const row = await insertLeaveOnce(db, userId, { id, user_id: userId, cohort_id: ctx.cohortId, kind: "early", session_ids: [body.sessionId], leave_at: at, reason: body.reason.trim(), status: "pending", over_limit: false });
   return toLeaveRequest(row, map);
 }
 

@@ -106,6 +106,25 @@ describe("asking for leave answers on the tap", () => {
     expect(ask.mock.calls[2]![0].clientId).not.toBe(ids[0]);
   });
 
+  it("leave early sends a client id, the same again after a failure", async () => {
+    const first = deferred<{ ok: false; error: string }>();
+    const early = vi.fn<(b: { clientId?: string }) => Promise<{ ok: true; data: ClinicLeaveRequest } | { ok: false; error: string }>>(() => first.promise);
+    const actions = { request: vi.fn(), early, cancel: vi.fn() } as unknown as LeaveActions;
+    render(<LeavePanel data={data()} upcoming={[session("s1")]} actions={actions} />);
+    const fillEarly = () => {
+      fireEvent.change(screen.getByLabelText("Session"), { target: { value: "s1" } });
+      fireEvent.change(screen.getByLabelText("Leave at"), { target: { value: "11:00" } });
+      fireEvent.change(screen.getAllByRole("textbox", { name: "Reason" }).at(-1)!, { target: { value: "Doctor" } });
+      fireEvent.click(screen.getByRole("button", { name: "Ask to leave early" }));
+    };
+    await act(async () => fillEarly());
+    await act(async () => first.resolve({ ok: false, error: "Request timed out." }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Ask to leave early" })));
+    const ids = early.mock.calls.map((c) => c[0].clientId);
+    expect(ids[0]).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
+    expect(ids[1]).toBe(ids[0]);
+  });
+
   it("withdraw shows at once, and goes back with words when it fails", async () => {
     const answer = deferred<{ ok: false; error: string }>();
     const actions: LeaveActions = { request: vi.fn(), early: vi.fn(), cancel: vi.fn(() => answer.promise) };

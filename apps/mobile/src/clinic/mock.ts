@@ -1077,8 +1077,12 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
     if (!x || x.date < today || !expected(s, x).some((p) => p.id === id)) return fail(400, "bad_request", "Pick one of your sessions from today on.");
     if (!/^\d{2}:\d{2}$/.test(at) || minutesOf(at) <= minutesOf(x.start) || minutesOf(at) >= minutesOf(x.end)) return fail(400, "bad_request", "Pick a time between the start and the end.");
     if (reason.length < 3) return fail(400, "bad_request", "Write a short reason.");
+    const ek = typeof body.clientId === "string" ? `${id}|early|${body.clientId}|${x.id}|${at}` : null;
+    const was = ek ? s.leaves.find((y) => y.id === leaveByClient.get(ek) && y.status !== "cancelled") : undefined;
+    if (was) return ok(was);
     const l: Leave = { id: `lv${100 + s.seq++}`, userId: id, cohortId: me.cohortId, kind: "early", sessions: [{ id: x.id, date: x.date, start: x.start, title: x.title || "Session" }], leaveAt: at, reason, status: "pending", overLimit: false, cost: 0, decidedAt: null, decisionNote: null, createdAt: nowIso() };
     s.leaves.push(l);
+    if (ek) leaveByClient.set(ek, l.id);
     return ok(l);
   }
   if ((m = is("DELETE", "/clinic/leave/:id"))) {

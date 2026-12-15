@@ -353,6 +353,18 @@ describe("clinic: leave", () => {
     expect((await send(askEarly, "/clinic/leave/early", T.student, { sessionId: CLASS, leaveAt: "12:15", reason: "Again" })).status).toBe(400);
   });
 
+  it("early leave: Try again with the same client id answers the stored request; no second one (round 15)", async () => {
+    const body = { sessionId: CLASS, leaveAt: "12:00", reason: "Doctor", clientId: "early-7f3a9c21" };
+    const first = await send(askEarly, "/clinic/leave/early", T.student, body);
+    expect(first.status).toBe(200);
+    const again = await send(askEarly, "/clinic/leave/early", T.student, body);
+    expect(again.status).toBe(200);
+    expect(again.data.id).toBe(first.data.id);
+    expect(G.db.tables.clinic_leave_requests!.filter((r) => r.user_id === STUDENT_ID && r.kind === "early")).toHaveLength(1);
+    expect((await send(askEarly, "/clinic/leave/early", T.student, { ...body, clientId: "early-00000002" })).status).toBe(400);
+    expect((await send(askEarly, "/clinic/leave/early", T.student, { ...body, clientId: "no!" })).status).toBe(400);
+  });
+
   it("cancels only my own waiting request", async () => {
     const asked = await send(askLeave, "/clinic/leave", T.student, { sessionIds: [TOMORROW], reason: "Unwell" });
     const id = asked.data.id;

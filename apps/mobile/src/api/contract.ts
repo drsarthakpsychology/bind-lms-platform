@@ -1603,7 +1603,13 @@ export type ClinicLeaveBody = {
   clientId?: string;
 };
 /** POST /clinic/leave/early */
-export type ClinicEarlyLeaveBody = { sessionId: string; leaveAt: string; reason: string };
+export type ClinicEarlyLeaveBody = {
+  sessionId: string;
+  leaveAt: string;
+  reason: string;
+  /** Round 15, optional: as on ClinicLeaveBody (one per filled form, the same on Try again). Older servers ignore it. */
+  clientId?: string;
+};
 
 export type ClinicQuota = { base: number; extras: { count: number; note: string | null; at: string }[]; total: number; done: number; pending: number };
 export type ClinicVisit = {
