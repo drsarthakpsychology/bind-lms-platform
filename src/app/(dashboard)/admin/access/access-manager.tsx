@@ -7,6 +7,8 @@ import { Loader2, RotateCcw, Search, ToggleLeft, ToggleRight, X } from "lucide-r
 import { resetFor, setFeatureFor, setScopeFor } from "./actions";
 import type { ResetKey } from "@/lib/access/features";
 import { cn } from "@/lib/utils";
+import { SAVE_FAILED } from "@/components/ds/save";
+import { useRowPatches } from "@/components/admin/optimistic";
 
 export type AccessRow = {
   id: string;
@@ -53,10 +55,18 @@ export function AccessManager({
   const [sure, setSure] = React.useState(false);
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
 
+  // Rows show the new access at once; if the save fails they go back and the line says why.
+  const patch = useRowPatches<Partial<Pick<AccessRow, "scope" | "off">>>(rows);
+  const sending = React.useRef(false);
+  const view = rows.map((r) => {
+    const p = patch.patches.get(r.id);
+    return p ? { ...r, ...p } : r;
+  });
+
   const cohortName = React.useMemo(() => new Map(cohorts.map((c) => [c.id, c.name])), [cohorts]);
   const featureName = React.useMemo(() => new Map(features.map((f) => [f.key, f.label])), [features]);
   const needle = q.trim().toLowerCase();
-  const shown = rows.filter(
+  const shown = view.filter(
     (r) =>
       (!needle || `${r.name ?? ""} ${r.email}`.toLowerCase().includes(needle)) &&
       (!cohort || (cohort === "none" ? r.cohortIds.length === 0 : r.cohortIds.includes(cohort))) &&
@@ -65,17 +75,32 @@ export function AccessManager({
   const allPicked = shown.length > 0 && shown.every((r) => picked.has(r.id));
   const ids = [...picked];
 
-  const run = async (key: string, fn: () => Promise<{ error: string | null; done: number }>, ok: (n: number) => string) => {
+  const run = async (
+    key: string,
+    fn: () => Promise<{ error: string | null; done: number }>,
+    ok: (n: number) => string,
+    change?: (r: AccessRow) => Partial<Pick<AccessRow, "scope" | "off">>,
+  ) => {
+    if (sending.current) return;
+    sending.current = true;
+    const touched = view.filter((r) => picked.has(r.id));
+    if (change) for (const r of touched) patch.set([r.id], { ...patch.patches.get(r.id), ...change(r) });
     setBusy(key);
     setMsg(null);
-    const res = await fn();
+    const res = await fn().catch(() => ({ error: SAVE_FAILED, done: 0 }));
+    sending.current = false;
     setBusy(null);
     setSure(false);
-    setMsg(res.error ? { ok: false, text: res.error } : { ok: true, text: ok(res.done) });
-    if (!res.error) router.refresh();
+    if (res.error) {
+      if (change) patch.drop(touched.map((r) => r.id));
+      setMsg({ ok: false, text: `Nothing changed. ${res.error}` });
+      return;
+    }
+    setMsg({ ok: true, text: ok(res.done) });
+    router.refresh();
   };
 
-  const counts = { full: rows.filter((r) => r.scope === "full").length, lectures: rows.filter((r) => r.scope === "lectures_only").length };
+  const counts = { full: view.filter((r) => r.scope === "full").length, lectures: view.filter((r) => r.scope === "lectures_only").length };
 
   return (
     <div className="space-y-4">
@@ -135,7 +160,7 @@ export function AccessManager({
           <button
             type="button"
             disabled={!picked.size || busy !== null}
-            onClick={() => run("full", () => setScopeFor(ids, "full"), (n) => `${n} now have Full access.`)}
+            onClick={() => run("full", () => setScopeFor(ids, "full"), (n) => `${n} now have Full access.`, () => ({ scope: "full" }))}
             className="h-9 rounded-md border-2 border-foreground bg-primary px-3.5 text-sm font-bold text-primary-foreground disabled:opacity-50"
           >
             {busy === "full" ? <Loader2 className="inline size-4 animate-spin" aria-hidden /> : null} Full access
@@ -143,7 +168,7 @@ export function AccessManager({
           <button
             type="button"
             disabled={!picked.size || busy !== null}
-            onClick={() => run("lec", () => setScopeFor(ids, "lectures_only"), (n) => `${n} now have Lectures only.`)}
+            onClick={() => run("lec", () => setScopeFor(ids, "lectures_only"), (n) => `${n} now have Lectures only.`, () => ({ scope: "lectures_only" }))}
             className="h-9 rounded-md border-2 border-foreground bg-card px-3.5 text-sm font-bold text-foreground disabled:opacity-50"
           >
             {busy === "lec" ? <Loader2 className="inline size-4 animate-spin" aria-hidden /> : null} Lectures only
@@ -166,7 +191,7 @@ export function AccessManager({
           <button
             type="button"
             disabled={!picked.size || busy !== null}
-            onClick={() => run("off", () => setFeatureFor(ids, feature, true), (n) => `${featureName.get(feature)} switched off for ${n}.`)}
+            onClick={() => run("off", () => setFeatureFor(ids, feature, true), (n) => `${featureName.get(feature)} switched off for ${n}.`, (r) => ({ off: r.off.includes(feature) ? r.off : [...r.off, feature] }))}
             className="inline-flex h-9 items-center gap-1 rounded-md border-2 border-foreground bg-foreground px-3.5 text-sm font-bold text-background disabled:opacity-50"
           >
             <ToggleLeft className="size-4" aria-hidden /> Switch off
@@ -174,7 +199,7 @@ export function AccessManager({
           <button
             type="button"
             disabled={!picked.size || busy !== null}
-            onClick={() => run("on", () => setFeatureFor(ids, feature, false), (n) => `${featureName.get(feature)} back on for ${n}.`)}
+            onClick={() => run("on", () => setFeatureFor(ids, feature, false), (n) => `${featureName.get(feature)} back on for ${n}.`, (r) => ({ off: r.off.filter((f) => f !== feature) }))}
             className="inline-flex h-9 items-center gap-1 rounded-md border-2 border-foreground bg-card px-3.5 text-sm font-bold text-foreground disabled:opacity-50"
           >
             <ToggleRight className="size-4" aria-hidden /> Switch on
@@ -211,7 +236,7 @@ export function AccessManager({
       </div>
 
       {msg ? (
-        <p role="status" className={cn("rounded-xl border-2 px-3 py-2 text-sm font-semibold", msg.ok ? "border-foreground bg-muted" : "border-destructive bg-status-alert-bg text-status-alert-fg")}>
+        <p role={msg.ok ? "status" : "alert"} className={cn("rounded-xl border-2 px-3 py-2 text-sm font-semibold", msg.ok ? "border-foreground bg-muted" : "border-destructive bg-status-alert-bg text-status-alert-fg")}>
           {msg.text}
         </p>
       ) : null}
