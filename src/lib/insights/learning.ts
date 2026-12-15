@@ -5,6 +5,7 @@
  * through `normalise`, so a malformed or old JSON row never breaks the page.
  */
 
+import { localDate } from "@/lib/clinic/time";
 import { daysBetween, dueItems, labRechecksDue, liveStreak, normalise, type LearnState } from "@/lib/learn/engine";
 
 export type InsightRow = { user_id: string; name: string; state: unknown; updated_at?: string | null };
@@ -156,7 +157,7 @@ export function lastActiveDay(s: LearnState, updatedAt?: string | null): string 
   Object.values(s.lab).forEach((r) => add(r.last));
   if (days.length) return days.sort().at(-1)!;
   // Nothing dated in the state: fall back to when the row was last written.
-  if (typeof updatedAt === "string" && !Number.isNaN(Date.parse(updatedAt))) return new Date(updatedAt).toISOString().slice(0, 10);
+  if (typeof updatedAt === "string" && !Number.isNaN(Date.parse(updatedAt))) return localDate(new Date(updatedAt));
   return null;
 }
 
