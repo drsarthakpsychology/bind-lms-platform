@@ -12,6 +12,8 @@ import { btnInk, btnPlain, btnPrimary, card } from "./ui";
 
 export type LongPracticeProps = {
   id: string;
+  /** The signed-in person: what they write, tick and save is kept on this device under their own name only. */
+  viewerId: string;
   plan: string[];
   keyPoints: string[];
   pitfalls?: string[];
@@ -38,16 +40,16 @@ const box =
  * stays on this device (long-store) and is there on the next visit. No timer,
  * no lock.
  */
-export function LongPractice({ id, keyPoints, pitfalls, answer, study, prev, next, done }: LongPracticeProps) {
+export function LongPractice({ id, viewerId, keyPoints, pitfalls, answer, study, prev, next, done }: LongPracticeProps) {
   const [shown, setShown] = React.useState(false);
   const onward = next ? { href: next, label: "Next" } : (done ?? null);
-  const ticksRaw = useStored(ticksKey(id));
+  const ticksRaw = useStored(ticksKey(viewerId, id));
   const ticks = React.useMemo(() => new Set(parseList<number>(ticksRaw, "number")), [ticksRaw]);
-  const saved = useIdList("saved").includes(id);
-  const again = useIdList("again").includes(id);
+  const saved = useIdList(viewerId, "saved").includes(id);
+  const again = useIdList(viewerId, "again").includes(id);
   const mark = selfMark(keyPoints.length, ticks);
   const answerRef = React.useRef<HTMLHeadingElement>(null);
-  const mine = useStored(draftKey(id)) ?? "";
+  const mine = useStored(draftKey(viewerId, id)) ?? "";
   const [editing, setEditing] = React.useState(false);
   const areaRef = React.useRef<HTMLTextAreaElement>(null);
   const areaId = React.useId();
@@ -74,7 +76,7 @@ export function LongPractice({ id, keyPoints, pitfalls, answer, study, prev, nex
     const n = new Set(ticks);
     if (on) n.add(i);
     else n.delete(i);
-    writeStored(ticksKey(id), n.size ? JSON.stringify([...n].sort((a, b) => a - b)) : null);
+    writeStored(ticksKey(viewerId, id), n.size ? JSON.stringify([...n].sort((a, b) => a - b)) : null);
   }
 
   return (
@@ -92,10 +94,10 @@ export function LongPractice({ id, keyPoints, pitfalls, answer, study, prev, nex
             rows={6}
             placeholder="Write it here, then compare."
             aria-describedby={`${areaId}-note`}
-            onChange={(e) => writeStored(draftKey(id), e.target.value ? e.target.value : null)}
+            onChange={(e) => writeStored(draftKey(viewerId, id), e.target.value ? e.target.value : null)}
             className={box}
           />
-          <p id={`${areaId}-note`} aria-live="polite" className="flex min-h-5 min-w-0 flex-wrap justify-between gap-x-4 gap-y-0.5 text-sm text-muted-foreground">
+          <p id={`${areaId}-note`} className="flex min-h-5 min-w-0 flex-wrap justify-between gap-x-4 gap-y-0.5 text-sm text-muted-foreground">
             {mine.trim() ? (
               <>
                 <span className="tabular-nums">{mine.length >= DRAFT_MAX * 0.8 ? `${mine.length.toLocaleString("en-IN")} of ${DRAFT_MAX.toLocaleString("en-IN")} letters` : words === 1 ? "1 word" : `${words} words`}</span>
@@ -181,14 +183,14 @@ export function LongPractice({ id, keyPoints, pitfalls, answer, study, prev, nex
       )}
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" aria-pressed={saved} onClick={() => setInList("saved", id, !saved)} className={cn(toggle, saved ? "bg-foreground text-background" : "bg-card")}>
+        <button type="button" aria-pressed={saved} onClick={() => setInList(viewerId, "saved", id, !saved)} className={cn(toggle, saved ? "bg-foreground text-background" : "bg-card")}>
           {saved ? <BookmarkCheck className="size-4" aria-hidden /> : <Bookmark className="size-4" aria-hidden />}
           {saved ? "Saved" : "Save for later"}
         </button>
         <button
           type="button"
           aria-pressed={again}
-          onClick={() => setInList("again", id, !again)}
+          onClick={() => setInList(viewerId, "again", id, !again)}
           className={cn(toggle, again ? "bg-foreground text-background" : shown && mark.covered < mark.total ? "bg-primary text-primary-foreground" : "bg-card")}
         >
           <RotateCcw className="size-4" aria-hidden />

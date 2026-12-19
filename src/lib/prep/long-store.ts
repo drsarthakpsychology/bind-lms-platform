@@ -1,6 +1,7 @@
 /**
  * Long answers on this device: the student's answer plan drafts, ticked key
- * points, and the Saved and Practise again lists. Kept in localStorage (every
+ * points, and the Saved and Practise again lists, each under the signed-in
+ * person's own keys. Kept in localStorage (every
  * read and write in try/catch; when storage is blocked an in-memory copy
  * carries the visit, so typing still works). Read through useSyncExternalStore, so the server
  * render and the first client render agree (both start empty).
@@ -8,12 +9,18 @@
 import * as React from "react";
 
 const PREFIX = "vibha.prepLong.v1";
-export const draftKey = (id: string) => `${PREFIX}.draft.${id}`;
+/**
+ * Every key carries the signed-in person's id, so two students on one browser
+ * never see each other's writing, ticks or lists. Keys from before this (no
+ * id in them) are left alone and never read.
+ */
+const mine = (owner: string) => `${PREFIX}.u.${owner}`;
+export const draftKey = (owner: string, id: string) => `${mine(owner)}.draft.${id}`;
 /** The most one typed answer may hold (letters), so a device never fills up with one question. */
 export const DRAFT_MAX = 20000;
-export const ticksKey = (id: string) => `${PREFIX}.ticks.${id}`;
-export const LIST_KEY = { saved: `${PREFIX}.saved`, again: `${PREFIX}.again` } as const;
-export type ListKind = keyof typeof LIST_KEY;
+export const ticksKey = (owner: string, id: string) => `${mine(owner)}.ticks.${id}`;
+export type ListKind = "saved" | "again";
+export const listKey = (owner: string, kind: ListKind) => `${mine(owner)}.${kind}`;
 
 const mem = new Map<string, string | null>();
 const listeners = new Set<() => void>();
@@ -80,11 +87,11 @@ export function toggleIn(list: readonly string[], id: string, on: boolean): stri
   return on ? [id, ...rest].slice(0, 500) : rest;
 }
 
-export function useIdList(kind: ListKind): string[] {
-  const raw = useStored(LIST_KEY[kind]);
+export function useIdList(owner: string, kind: ListKind): string[] {
+  const raw = useStored(listKey(owner, kind));
   return React.useMemo(() => parseList<string>(raw, "string"), [raw]);
 }
 
-export function setInList(kind: ListKind, id: string, on: boolean): void {
-  writeStored(LIST_KEY[kind], JSON.stringify(toggleIn(parseList<string>(read(LIST_KEY[kind]), "string"), id, on)));
+export function setInList(owner: string, kind: ListKind, id: string, on: boolean): void {
+  writeStored(listKey(owner, kind), JSON.stringify(toggleIn(parseList<string>(read(listKey(owner, kind)), "string"), id, on)));
 }
