@@ -15,8 +15,9 @@ const OPTIONS: { value: LessonStatus; label: string }[] = [
 ];
 
 /**
- * Three-way go-live control for a lesson row. Plain words, one tap to move a
- * lesson between hidden / locked-but-visible / fully open.
+ * Three-way go-live control for a lecture row. Plain words, one tap to move a
+ * lecture between hidden / locked-but-visible / fully open. The other two
+ * choices stay beside it, so a slip is one tap to put back.
  */
 export function LessonStatusToggle({
   lessonId,
@@ -56,8 +57,8 @@ export function LessonStatusToggle({
     <div className="flex flex-wrap items-center gap-2">
       <div
         role="group"
-        aria-label="Lesson status"
-        className="inline-flex overflow-hidden rounded-md border-2 border-border"
+        aria-label="Who can see this lecture"
+        className="inline-flex overflow-hidden rounded-md border border-[var(--ds-card-line)]"
       >
         {OPTIONS.map((option) => {
           const active = option.value === shown;
@@ -69,11 +70,9 @@ export function LessonStatusToggle({
               aria-busy={(isPending && active) || undefined}
               onClick={() => choose(option.value)}
               className={cn(
-                "duration-fast h-8 px-2.5 text-xs font-medium transition-colors ease-snappy",
-                "border-r-2 border-border last:border-r-0 focus-visible:relative focus-visible:z-10 focus-visible:ring-[3px] focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-50",
-                active
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                "h-11 px-3 type-caption font-semibold whitespace-nowrap outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] lg:h-9 lg:px-2.5",
+                "border-r border-[var(--ds-card-line)] last:border-r-0 focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring",
+                active ? "bg-foreground text-background" : "bg-background text-muted-foreground hover:bg-[var(--ds-tint)] hover:text-foreground",
               )}
             >
               {option.label}

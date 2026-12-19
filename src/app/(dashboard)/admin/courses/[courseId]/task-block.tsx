@@ -115,7 +115,7 @@ export function TaskBlock({
               key={o.value}
               className={cn(
                 "flex min-h-14 items-start gap-2.5 rounded-md border-2 px-3 py-2.5 transition-colors duration-fast",
-                on ? "border-foreground bg-primary text-primary-foreground" : "border-foreground/25 bg-background",
+                on ? "border-foreground bg-[color-mix(in_oklab,var(--link)_9%,transparent)]" : "border-foreground/25 bg-background",
                 disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:border-foreground",
               )}
             >

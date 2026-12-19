@@ -66,7 +66,7 @@ export function TaskDefaultPanel({ initial }: { initial: TaskDefault }) {
               key={o.value}
               className={cn(
                 "flex min-h-12 cursor-pointer items-start gap-2.5 rounded-md border-2 px-3 py-2 transition-colors duration-fast",
-                on ? "border-foreground bg-primary text-primary-foreground" : "border-foreground/25 bg-background hover:border-foreground",
+                on ? "border-foreground bg-[color-mix(in_oklab,var(--link)_9%,transparent)]" : "border-foreground/25 bg-background hover:border-foreground",
               )}
             >
               <input type="radio" name="default-kind" checked={on} onChange={() => pick(o.value)} className="mt-1 size-4 shrink-0 accent-[#111111]" />

@@ -1,19 +1,17 @@
 "use client";
 
 import { Bone } from "@/components/ds/loading";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil } from "lucide-react";
 import { PendingRing, SavedMark, SaveError, useSaveState } from "@/components/ds/save";
 import { updateLesson } from "./actions";
 import { loadLessonTask, type LessonTaskLoaded } from "./assignment-actions";
 import { TaskBlock } from "./task-block";
 import type { TaskSetup } from "@/lib/course/task-default";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+import { Field, btn, control } from "../../_v2/kit";
+import { VideoUpload } from "./video-upload";
 
 export type EditLessonInitial = {
   title: string;
@@ -24,23 +22,25 @@ export type EditLessonInitial = {
 type Loaded = Omit<LessonTaskLoaded, "setup" | "error"> & { setup: TaskSetup };
 
 /**
- * Inline lesson editor (title, notes, week, and the "Task for students"
- * block) expanded in place under the lesson row. The video is managed
- * separately (replace on the row); this never touches it. The task is read
- * when the editor opens (Super Admin only), so its quiz answers are never
- * part of the page.
+ * One lecture's editor, opened under its row: the title, week and notes, the
+ * video, and the "Task for students" block, with one Save. The video saves by
+ * itself when its upload finishes. The task is read when the editor opens
+ * (Super Admin only), so its quiz answers are never part of the page.
  */
-export function EditLesson({
+export function LectureEditor({
   lessonId,
   courseId,
   initial,
+  hasVideo,
+  onClose,
 }: {
   lessonId: string;
   courseId: string;
   initial: EditLessonInitial;
+  hasVideo: boolean;
+  onClose: () => void;
 }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   // Save answers on the tap: the label stays, a quiet ring only if the wait runs long, then Saved; a failure keeps every edit and says why.
   const saving = useSaveState();
   const isPending = saving.pending;
@@ -54,34 +54,38 @@ export function EditLesson({
   const [week, setWeek] = useState(initial.week);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
 
+  // The week on the row can change by a drag while this editor is open: follow it unless the admin typed one here.
+  const [seenWeek, setSeenWeek] = useState(initial.week);
+  if (seenWeek !== initial.week) {
+    setSeenWeek(initial.week);
+    if (week === seenWeek) setWeek(initial.week);
+  }
+
   function readTask() {
-    setTaskError(null);
     startLoading(async () => {
       try {
         const r = await loadLessonTask(lessonId);
         if (r.error || !r.setup) {
-          setTaskError(r.error ?? "Could not open the task. Try again.");
+          setTaskError(r.error === "Not authorized." ? "Only a Super Admin can open the task." : r.error ?? "The task did not open.");
           return;
         }
+        setTaskError(null);
         setLoaded({ ...r, setup: r.setup });
       } catch {
-        setTaskError("Could not open the task. Check your internet and try again.");
+        setTaskError("The task did not open. Check your internet.");
       }
     });
   }
+  // Read the task once, when the editor first shows.
+  const readOnce = useRef(readTask);
+  useEffect(() => {
+    readOnce.current();
+  }, []);
 
-  function toggle() {
-    const next = !open;
-    setOpen(next);
-    saving.reset();
-    setSaved(false);
-    setNotice(null);
-    if (next) readTask();
-  }
-
+  const edited = () => setSaved(false);
   function change(setup: TaskSetup) {
     setLoaded((l) => (l ? { ...l, setup } : l));
-    setSaved(false);
+    edited();
   }
 
   async function save(e: React.FormEvent) {
@@ -103,93 +107,71 @@ export function EditLesson({
   }
 
   return (
-    <div className="w-full sm:w-auto">
-      <Button type="button" variant="outline" size="sm" onClick={toggle} aria-expanded={open}>
-        <Pencil className="size-3.5" aria-hidden />
-        {open ? "Close" : "Edit"}
-      </Button>
+    <form onSubmit={save} aria-label={`Edit ${initial.title}`} className="flex min-w-0 max-w-3xl flex-col gap-5">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.5rem] gap-3">
+        <Field label="Title">
+          <input type="text" required value={title} onChange={(e) => { setTitle(e.target.value); edited(); }} className={control} />
+        </Field>
+        <Field label="Week">
+          <input type="number" min={1} inputMode="numeric" value={week} onChange={(e) => { setWeek(Number(e.target.value) || 1); edited(); }} className={control} />
+        </Field>
+      </div>
 
-      {open ? (
-        <form onSubmit={save} className="mt-3 space-y-4 rounded-md border-2 border-border bg-muted/40 p-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_5rem]">
-            <div className="space-y-1.5">
-              <Label htmlFor={`title-${lessonId}`}>Lesson title</Label>
-              <Input
-                id={`title-${lessonId}`}
-                type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor={`week-${lessonId}`}>Week</Label>
-              <Input
-                id={`week-${lessonId}`}
-                type="number"
-                min={1}
-                value={week}
-                onChange={(e) => setWeek(Number(e.target.value) || 1)}
-              />
-            </div>
+      <Field label="Notes under the video" hint="Students see this. Leave it empty for none.">
+        <textarea rows={2} value={description} onChange={(e) => { setDescription(e.target.value); edited(); }} className={cn(control, "h-auto min-h-20 py-2 lg:h-auto")} />
+      </Field>
+
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <span className="type-small font-semibold">Video</span>
+        <VideoUpload lessonId={lessonId} courseId={courseId} hasVideo={hasVideo} />
+      </div>
+
+      {loaded ? (
+        <TaskBlock
+          idBase={`task-${lessonId}`}
+          value={loaded.setup}
+          onChange={change}
+          live={Boolean(loaded.live)}
+          exists={Boolean(loaded.exists)}
+          lockedKind={loaded.hasHandIns ? loaded.setup.kind : null}
+          needsDbStep={Boolean(loaded.needsDbStep)}
+          lectureOpen={loaded.lectureOpen ?? null}
+        />
+      ) : taskError ? (
+        <div role="alert" className="flex min-w-0 flex-wrap items-center gap-2 type-small">
+          <span className="text-status-alert-fg">{taskError} The title, week and notes can still be saved.</span>
+          <button type="button" className={btn.quiet} onClick={readTask} disabled={loading}>
+            Open the task again
+          </button>
+        </div>
+      ) : (
+        <div aria-busy="true" aria-label="Opening the task" className="space-y-2">
+          <Bone className="block h-4 w-36 rounded" />
+          <div className="grid gap-2 sm:grid-cols-2">
+            {[0, 1, 2, 3].map((i) => (
+              <Bone key={i} className="block h-14 rounded-md" />
+            ))}
           </div>
+        </div>
+      )}
 
-          <div className="space-y-1.5">
-            <Label htmlFor={`desc-${lessonId}`}>Lesson notes (optional)</Label>
-            <Textarea
-              id={`desc-${lessonId}`}
-              rows={2}
-              placeholder="Shown to students under the video."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </div>
-
-          {loaded ? (
-            <TaskBlock
-              idBase={`task-${lessonId}`}
-              value={loaded.setup}
-              onChange={change}
-              live={Boolean(loaded.live)}
-              exists={Boolean(loaded.exists)}
-              lockedKind={loaded.hasHandIns ? loaded.setup.kind : null}
-              needsDbStep={Boolean(loaded.needsDbStep)}
-              lectureOpen={loaded.lectureOpen ?? null}
-            />
-          ) : taskError ? (
-            <div role="alert" className="flex flex-wrap items-center gap-2 rounded-md border-2 border-border bg-card p-3 text-small">
-              <span className="text-status-alert-fg">{taskError}</span>
-              <Button type="button" variant="outline" size="sm" onClick={readTask} disabled={loading}>
-                Try again
-              </Button>
-            </div>
-          ) : (
-            <div aria-busy="true" aria-label="Opening the task" className="space-y-2 rounded-md border-2 border-border bg-card p-4">
-              <Bone className="block h-4 w-36 rounded" />
-              <div className="grid gap-2 sm:grid-cols-2">
-                {[0, 1, 2, 3].map((i) => (
-                  <Bone key={i} className="block h-14 rounded-md" />
-                ))}
-              </div>
-            </div>
-          )}
-
-          <SaveError message={saving.error ? `Not saved. Your edits are still here. ${saving.error}` : null} />
-          {notice ? (
-            <p role="status" className="rounded-md bg-status-pending-bg px-3 py-2 text-caption font-semibold text-status-pending-fg">
-              {notice}
-            </p>
-          ) : null}
-
-          <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" size="sm" className="relative" aria-busy={isPending || undefined} disabled={saved || (!loaded && !taskError)}>
-              Save changes
-              {saving.status === "slow" ? <PendingRing delayMs={0} className="absolute top-1/2 right-1 -translate-y-1/2" /> : null}
-            </Button>
-            {saved ? <SavedMark /> : null}
-          </div>
-        </form>
+      <SaveError message={saving.error ? `Not saved. Your edits are still here. ${saving.error}` : null} />
+      {notice ? (
+        <p role="status" className="rounded-md bg-status-pending-bg px-3 py-2 type-small font-semibold text-status-pending-fg">
+          {notice}
+        </p>
       ) : null}
-    </div>
+
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <button type="submit" className={cn(btn.primary, "relative")} aria-busy={isPending || undefined} disabled={saved || (!loaded && !taskError)}>
+          Save
+          {saving.status === "slow" ? <PendingRing delayMs={0} className="absolute top-1/2 right-1 -translate-y-1/2" /> : null}
+        </button>
+        <button type="button" className={btn.quiet} onClick={onClose}>
+          Close
+        </button>
+        {saved ? <SavedMark /> : null}
+      </div>
+    </form>
   );
 }

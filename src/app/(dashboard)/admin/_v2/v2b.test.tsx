@@ -6,7 +6,7 @@ import { InboxV2 } from "./inbox";
 import { CohortsListV2, CohortMembersV2 } from "./cohorts";
 import { EnquiriesV2, PersonV2 } from "./person";
 import { DoubtsV2, SubmissionsV2, TriageV2 } from "./review";
-import { CoursesListV2, CourseDetailV2 } from "./courses";
+import { CoursesListV2, CourseShellV2, TaskCountsLink, taskCountsText } from "./courses";
 import { FlagsV2, MedicinesV2 } from "./content";
 import { FormsListV2, FormAnswersV2 } from "./forms";
 import { CheckinsV2, InfraV2 } from "./system";
@@ -83,62 +83,28 @@ describe("admin v2, second batch", () => {
     expect(screen.getByText(/not switched on yet/)).toBeInTheDocument();
   });
 
-  it("Courses: the list links to each course; a course shows lectures by week before the closed sections", () => {
+  it("Courses: the list links to each course; a course opens on its tabs, Lectures first", () => {
     const { unmount } = render(<CoursesListV2 courses={[{ id: "k1", title: "Foundations", published: false, lessons: 3 }]} createForm={<form aria-label="create" />} />);
     expect(screen.getAllByRole("link", { name: /Foundations/ })[0]).toHaveAttribute("href", "/admin/courses/k1");
     expect(screen.getAllByText("Draft").length).toBeGreaterThan(0);
     unmount();
     render(
-      <CourseDetailV2
-        title="Foundations"
-        published
-        actions={null}
-        count="1"
-        emptyText={null}
-        weeks={[{ week: 2, lessons: [{ id: "l1", number: 4, title: "History taking", status: { label: "Unlocked", tone: "ok" }, video: { label: "No video", tone: "quiet" }, actions: <button>Edit</button> }] }]}
-        addOpen={false}
-        addForm={<form aria-label="add" />}
-        people={<div>people</div>}
-        materials={<div>files</div>}
-        materialCount={2}
-      />,
+      <CourseShellV2 courseId="k1" tab="files" title="Foundations" published actions={null}>
+        <div>files</div>
+      </CourseShellV2>,
     );
     expect(screen.getByRole("heading", { level: 1, name: "Foundations" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: "Week 2" })).toBeInTheDocument();
-    expect(screen.getAllByText("History taking").length).toBeGreaterThan(0);
-    expect(screen.getByText("Course files (2)")).toBeInTheDocument();
+    const tabs = within(screen.getByRole("navigation", { name: "Course sections" })).getAllByRole("link");
+    expect(tabs.map((t) => t.textContent)).toEqual(["Lectures", "Students", "Files", "Settings"]);
+    expect(tabs[0]).toHaveAttribute("href", "/admin/courses/k1");
+    expect(tabs[2]).toHaveAttribute("aria-current", "page");
+    expect(screen.getByText("Students can see this course.")).toBeInTheDocument();
   });
 
-  it("Courses: a lecture row carries its task tag; the Default task panel is a closed section for Super Admins only", () => {
-    const lesson = { id: "l1", number: 4, title: "History taking", status: { label: "Unlocked", tone: "ok" as const }, video: { label: "No video", tone: "quiet" as const }, assignment: <span>Task live: LinkedIn post</span>, actions: null };
-    const props = { title: "Foundations", published: true, count: "1", emptyText: null, weeks: [{ week: 1, lessons: [lesson] }], addOpen: false, people: null, materials: null, materialCount: 0 };
-    const { unmount } = render(<CourseDetailV2 {...props} taskDefault={<form aria-label="Default task" />} taskDefaultSummary="New lectures start with: LinkedIn post, due 72 hours after it goes live." />);
-    expect(screen.getAllByText("Task live: LinkedIn post").length).toBeGreaterThan(0);
-    expect(screen.getByText("Default task for new lectures · LinkedIn post, due 72 hours after it goes live")).toBeInTheDocument();
-    unmount();
-    render(<CourseDetailV2 {...props} />);
-    expect(screen.queryByText(/Default task for new lectures/)).toBeNull();
-  });
-
-  it("Courses: a lecture with a task shows its hand-in counts, linking to its review page; none without a task", () => {
-    const base = { number: 1, status: { label: "Unlocked", tone: "ok" as const }, video: { label: "No video", tone: "quiet" as const }, actions: null };
-    render(
-      <CourseDetailV2
-        title="Foundations"
-        published
-        count="2"
-        emptyText={null}
-        addOpen={false}
-        people={null}
-        materials={null}
-        materialCount={0}
-        weeks={[{ week: 1, lessons: [{ ...base, id: "l1", title: "With task", taskCounts: { sent: 3, toCheck: 1, href: "/admin/submissions?lesson=l1" } }, { ...base, id: "l2", title: "No task" }]}]}
-      />,
-    );
-    const links = screen.getAllByRole("link", { name: "Task: 3 sent, 1 to check" });
-    expect(links.length).toBeGreaterThan(0);
-    for (const l of links) expect(l).toHaveAttribute("href", "/admin/submissions?lesson=l1");
-    expect(screen.getAllByRole("link", { name: /^Task:/ })).toHaveLength(links.length);
+  it("Courses: hand-in counts read as one plain line and link to the review page", () => {
+    expect(taskCountsText({ sent: 3, toCheck: 1 })).toBe("Task: 3 sent, 1 to check");
+    render(<TaskCountsLink counts={{ sent: 3, toCheck: 1, href: "/admin/submissions?lesson=l1" }} />);
+    expect(screen.getByRole("link", { name: "Task: 3 sent, 1 to check" })).toHaveAttribute("href", "/admin/submissions?lesson=l1");
   });
 
   it("What's live and Medicines: numbers in words, the view-only notice, an empty filter result", () => {

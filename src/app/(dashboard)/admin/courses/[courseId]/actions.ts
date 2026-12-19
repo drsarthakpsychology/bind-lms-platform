@@ -733,39 +733,37 @@ export async function setAssignmentPublished(
   }
 }
 
-/** Move a lesson one slot up/down within its course (swaps order_index). */
-export async function moveLesson(
-  lessonId: string,
+/**
+ * Save the order of a course's lectures in one go: each lecture's week and
+ * its number in the course. The editor sends only the lectures that changed.
+ * Every id is checked against this course before anything is written.
+ */
+export async function saveLessonOrder(
   courseId: string,
-  direction: "up" | "down",
+  items: { id: string; week: number; order: number }[],
 ): Promise<{ error: string | null }> {
   try {
-    if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+    if (!(await requireSuperAdmin())) return { error: "Only a Super Admin can change the order." };
+    if (!Array.isArray(items) || items.length > 2000) return { error: "Could not save the order. Refresh the page and try again." };
+    const clean = items.map((i) => ({ id: String(i.id), week: Math.round(Number(i.week)), order: Math.round(Number(i.order)) }));
+    if (clean.some((i) => !/^[0-9a-f-]{36}$/i.test(i.id) || !Number.isFinite(i.week) || i.week < 1 || i.week > 520 || !Number.isFinite(i.order) || i.order < 1)) {
+      return { error: "Could not save the order. Refresh the page and try again." };
+    }
+    if (!clean.length) return { error: null };
 
     const supabase = await createClient();
-    const { data: ordered } = await supabase
-      .from("lessons")
-      .select("id, order_index")
-      .eq("course_id", courseId)
-      .order("order_index", { ascending: true })
-      .order("id", { ascending: true });
+    const { data: own, error: readError } = await supabase.from("lessons").select("id").eq("course_id", courseId);
+    if (readError) return { error: "Could not save the order. Check your internet and try again." };
+    const mine = new Set((own ?? []).map((r) => r.id as string));
+    if (clean.some((i) => !mine.has(i.id))) return { error: "A lecture in this list was deleted. Refresh the page and try again." };
 
-    const rows = ordered ?? [];
-    const idx = rows.findIndex((r) => r.id === lessonId);
-    if (idx === -1) return { error: "Lesson not found." };
-    const swapIdx = direction === "up" ? idx - 1 : idx + 1;
-    if (swapIdx < 0 || swapIdx >= rows.length) return { error: null }; // already at edge
-
-    const a = rows[idx];
-    const b = rows[swapIdx];
-    const { error } = await supabase.from("lessons").update({ order_index: b.order_index }).eq("id", a.id);
-    if (!error) await supabase.from("lessons").update({ order_index: a.order_index }).eq("id", b.id);
-    if (error) return { error: "Could not reorder the lesson." };
-
+    const results = await Promise.all(clean.map((i) => supabase.from("lessons").update({ week: i.week, order_index: i.order }).eq("id", i.id).eq("course_id", courseId)));
     revalidatePath(`/admin/courses/${courseId}`);
+    revalidatePath(`/courses/${courseId}`);
+    if (results.some((r) => r.error)) return { error: "Some lectures did not move. The list now shows the saved order; move them again." };
     return { error: null };
   } catch {
-    return { error: "Could not reorder the lesson." };
+    return { error: "Could not save the order. Check your internet and try again." };
   }
 }
 

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { setAssignmentPublished } from "./actions";
-import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 /**
  * The task's visibility to students, as a tag + one-tap toggle (Super Admin).
@@ -63,16 +63,16 @@ export function AssignmentToggle({
         aria-pressed={shown}
         aria-label={shown ? `Task live${kindLabel ? `, ${kindLabel}` : ""}. Tap to hide it from students.` : `Task hidden${kindLabel ? `, ${kindLabel}` : ""}. Tap to show it to students.`}
         title={shown ? "Students can see this task. Tap to hide." : "Hidden from students. Tap to show."}
-        className="transition-opacity focus-visible:ring-[3px] focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-70"
-      >
-        {shown ? (
-          <Badge variant="published">{kindLabel ? `Task live: ${kindLabel}` : "Task live"}</Badge>
-        ) : (
-          <Badge variant="draft">{kindLabel ? `Task hidden: ${kindLabel}` : "Task hidden"}</Badge>
+        className={cn(
+          "inline-flex min-h-11 items-center gap-1.5 rounded type-small outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:text-link focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none lg:min-h-0",
+          !shown && "text-muted-foreground",
         )}
+      >
+        <span aria-hidden className={cn("size-2 shrink-0 rounded-full", shown ? "bg-status-ok" : "bg-foreground/25")} />
+        <span className="underline decoration-dotted underline-offset-4">{shown ? (kindLabel ? `Task live: ${kindLabel}` : "Task live") : kindLabel ? `Task hidden: ${kindLabel}` : "Task hidden"}</span>
       </button>
       {error ? (
-        <span role="alert" className="text-caption text-status-alert-fg">
+        <span role="alert" className="type-caption text-status-alert-fg">
           {error}
         </span>
       ) : null}
