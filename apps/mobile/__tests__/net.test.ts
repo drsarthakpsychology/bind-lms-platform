@@ -3,7 +3,7 @@ import { onlineManager } from "@tanstack/react-query";
 import { createClient, makeFetchTransport, type RawRequest, type RawResponse } from "@/api/client";
 import type { AuthTokens } from "@/api/contract";
 import { ApiFailure } from "@/api/errors";
-import { configureOnline, isSlow, netStore, noteUnreached, probeDelay, RECOVER_AFTER_MS, RECOVER_GAP_MS, recheckNow, resetOnline, setForeground, STALE_CHECK_MS, watchTransport } from "@/api/online";
+import { configureOnline, isSlow, netStore, noteUnreached, probeDelay, RECOVER_AFTER_MS, RECOVER_GAP_MS, recheckNow, resetOnline, setForeground, SLOW_CHECKS, STALE_CHECK_MS, watchTransport } from "@/api/online";
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const unreached = () => new ApiFailure("network", "No internet.");
@@ -60,6 +60,58 @@ describe("online state", () => {
 
   it("checks less often the longer the phone stays offline", () => {
     expect([probeDelay(0), probeDelay(1), probeDelay(2), probeDelay(3), probeDelay(4), probeDelay(5), probeDelay(9)]).toEqual([2_000, 4_000, 8_000, 15_000, 30_000, 60_000, 60_000]);
+  });
+});
+
+describe("a slow connection is not a missing one (round 17)", () => {
+  const slow = () => new ApiFailure("network", "slow", 0, { timeout: true });
+
+  it("one check that ran out of time does not mark the phone offline; a second in a row does", async () => {
+    const fail: (() => void)[] = [];
+    const probe = jest.fn(() => new Promise((_r, reject) => fail.push(() => reject(slow()))));
+    configureOnline({ probe, onBack: () => undefined });
+    noteUnreached();
+    fail[0]!();
+    await flush();
+    // One slow check: not offline, and a second check is already out.
+    expect(netStore.get().offline).toBe(false);
+    expect(netStore.get().slow).toBe(true);
+    expect(probe).toHaveBeenCalledTimes(2);
+    fail[1]!();
+    await flush();
+    expect(probe).toHaveBeenCalledTimes(SLOW_CHECKS);
+    expect(netStore.get().offline).toBe(true);
+  });
+
+  it("queued saves and retries do not wait because of slow checks alone", async () => {
+    configureOnline({ probe: async () => Promise.reject(slow()), onBack: () => undefined });
+    noteUnreached();
+    await flush();
+    await flush();
+    expect(netStore.get().offline).toBe(true);
+    expect(netStore.get().hard).toBe(false);
+    expect(onlineManager.isOnline()).toBe(true);
+  });
+
+  it("a slow check followed by one that answers is simply online", async () => {
+    let n = 0;
+    configureOnline({ probe: async () => (++n === 1 ? Promise.reject(slow()) : {}), onBack: () => undefined });
+    noteUnreached();
+    await flush();
+    await flush();
+    expect(netStore.get().offline).toBe(false);
+  });
+
+  it("no connection at all still makes saves wait, also after slow checks", async () => {
+    let n = 0;
+    configureOnline({ probe: async () => Promise.reject(++n <= SLOW_CHECKS ? slow() : unreached()), onBack: () => undefined });
+    noteUnreached();
+    await flush();
+    await flush();
+    expect(onlineManager.isOnline()).toBe(true);
+    await recheckNow();
+    expect(netStore.get().hard).toBe(true);
+    expect(onlineManager.isOnline()).toBe(false);
   });
 });
 

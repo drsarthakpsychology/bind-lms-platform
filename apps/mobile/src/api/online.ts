@@ -27,7 +27,12 @@ import { ApiFailure } from "./errors";
  *    hanging from before the phone slept is not waited for), and the quick
  *    2 s, 4 s, 8 s steps start again;
  *  - the check has its own short time limit (PROBE_TIMEOUT_MS), so a dead
- *    connection is not waited on for the full call limit;
+ *    connection is not waited on for the full call limit. A check that only
+ *    ran out of time is a slow connection, not a missing one: it takes
+ *    SLOW_CHECKS of those in a row (about a quarter of a minute) before the
+ *    phone counts as offline, and even then queued saves and retries keep
+ *    going (`hard` stays false): only a check that finds no connection at
+ *    all makes them wait;
  *  - a call that fails on its own while the server still answers leaves a
  *    screen on "Try again": the next call that gets through loads those
  *    screens again (at most once every RECOVER_GAP_MS).
@@ -39,7 +44,7 @@ import { ApiFailure } from "./errors";
  * instead of failing, queued writes wait, and everything carries on when the
  * internet is back.
  */
-export const netStore = createStore({ offline: false, slow: false });
+export const netStore = createStore({ offline: false, slow: false, /** Offline for sure: a check found no connection at all (not only a slow one). */ hard: false });
 
 export const useOffline = (): boolean => netStore.use((s) => s.offline);
 
@@ -60,6 +65,9 @@ export const STALE_CHECK_MS = 1_000;
 export const RECOVER_GAP_MS = 30_000;
 /** A failed read tries again by itself for a few seconds first; only after that is its screen on "Try again". */
 export const RECOVER_AFTER_MS = 4_000;
+/** Checks in a row that must run out of time before a slow connection is called offline. */
+export const SLOW_CHECKS = 2;
+let slowFails = 0;
 let checkAt = 0;
 let checkTurn = 0;
 let missedAt = 0;
@@ -99,14 +107,28 @@ function check(fresh = false): Promise<void> {
   if (checking && !(fresh && now - checkAt >= STALE_CHECK_MS)) return checking;
   const turn = ++checkTurn;
   checkAt = now;
+  let again = false;
   const run = probe()
     .then(() => markOnline())
     .catch((e: unknown) => {
-      if (!(e instanceof ApiFailure && e.code === "network")) markOnline();
-      else if (turn === checkTurn) markOffline();
+      if (!(e instanceof ApiFailure && e.code === "network")) return markOnline();
+      if (turn !== checkTurn) return;
+      // No connection at all: offline for sure.
+      if (e.details.timeout !== true) {
+        slowFails = 0;
+        return markOffline(true);
+      }
+      // Only too slow. One slow check proves nothing: ask once more before calling it offline,
+      // and even then the saves keep trying.
+      slowFails += 1;
+      slowUntil = Date.now() + SLOW_MS;
+      if (!netStore.get().slow) netStore.set({ slow: true });
+      if (slowFails >= SLOW_CHECKS || netStore.get().offline) markOffline(false);
+      else again = true;
     })
     .finally(() => {
       if (checking === run) checking = null;
+      if (again && turn === checkTurn) void check();
     });
   checking = run;
   return run;
@@ -125,18 +147,23 @@ export async function recheckNow(): Promise<boolean> {
   return !netStore.get().offline;
 }
 
-/** Offline for sure (the check failed too). Tests and the web build call this directly. */
-export function markOffline(): void {
-  if (!netStore.get().offline) {
-    netStore.set({ offline: true });
+/**
+ * Offline (the check failed too). `hard`: no connection at all, so saves and retries wait;
+ * false when the checks only ran out of time. Tests and the web build call this directly.
+ */
+export function markOffline(hard = true): void {
+  const now = netStore.get();
+  if (!now.offline) {
+    netStore.set({ offline: true, hard });
     misses = 0;
-  }
+  } else if (hard && !now.hard) netStore.set({ hard: true });
   schedule();
 }
 
 export function markOnline(): void {
+  slowFails = 0;
   if (!netStore.get().offline) return;
-  netStore.set({ offline: false });
+  netStore.set({ offline: false, hard: false });
   misses = 0;
   clearTimer();
   onBack?.();
@@ -234,13 +261,16 @@ export function resetOnline(): void {
   misses = 0;
   paused = false;
   slowUntil = 0;
-  netStore.set({ offline: false, slow: false });
+  slowFails = 0;
+  netStore.set({ offline: false, slow: false, hard: false });
 }
 
-// React Query follows this store: retries and queued writes wait while offline and carry on after.
+// React Query follows this store: retries and queued writes wait while there is no connection
+// at all, and carry on after. A connection that is only slow never makes them wait.
+const reachable = () => !(netStore.get().offline && netStore.get().hard);
 onlineManager.setEventListener((setOnline) => {
-  setOnline(!netStore.get().offline);
-  return netStore.subscribe(() => setOnline(!netStore.get().offline));
+  setOnline(reachable());
+  return netStore.subscribe(() => setOnline(reachable()));
 });
 
 // The web build: the browser knows when the connection drops.
