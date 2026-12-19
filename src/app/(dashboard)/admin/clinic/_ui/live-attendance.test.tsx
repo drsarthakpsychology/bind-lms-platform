@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ClinicAttendanceRow, ClinicLiveAttendance } from "@/lib/clinic/types";
+import { sessionPhase } from "./attendance-tools";
 import { LiveAttendance, missingDraft } from "./live-attendance";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined }) }));
@@ -95,7 +96,9 @@ describe("live attendance: finding a student", () => {
     fireEvent.click(chips.getByRole("button", { name: /Missing/ }));
     expect(names()).toEqual(["Dev Shah", "Zoya Khan"]);
     expect(chips.getByRole("button", { name: /Missing/ }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByText("2 of 4 in")).toBeTruthy();
+    // The line says what it counts: came (ever checked in), in now, left.
+    expect(screen.getByText("2 of 4 came")).toBeTruthy();
+    expect(screen.getByText(/2 in now, 0 left\./)).toBeTruthy();
     expect(screen.getByText(/Late 10 min after Start/)).toBeTruthy();
   });
 
@@ -132,7 +135,10 @@ describe("live attendance: finding a student", () => {
 
 describe("live attendance: marking at the desk", () => {
   it("Enter on one match opens Mark; Check in saves, offers Undo, and clears the box for the next student", async () => {
-    const { mark, tools } = setup();
+    const first = live();
+    const { mark, tools } = setup(first);
+    // The server says this mark created the check-in.
+    tools.bulk.mockResolvedValueOnce({ ok: true, data: { changed: 1, skipped: 0, live: first, made: ["3"] } } as never);
     type("dev");
     fireEvent.keyDown(box(), { key: "Enter" });
     const form = screen.getAllByRole("group", { name: "Mark Dev Shah" })[0]!;
@@ -147,6 +153,41 @@ describe("live attendance: marking at the desk", () => {
     expect(mark).toHaveBeenLastCalledWith("s", { userId: "3", direction: "clear" });
   });
 
+  it("no Undo when the student scanned in while the screen was old: the server says the mark made nothing, and their scan is never cleared", async () => {
+    const first = live();
+    const { mark, tools } = setup(first);
+    // The screen still shows Dev as missing, but his own scan landed first, so the server kept it.
+    tools.bulk.mockResolvedValueOnce({ ok: true, data: { changed: 0, skipped: 1, live: first, made: [] } } as never);
+    type("dev");
+    fireEvent.keyDown(box(), { key: "Enter" });
+    const form = screen.getAllByRole("group", { name: "Mark Dev Shah" })[0]!;
+    await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Check in" })));
+    expect(toast.success.mock.calls.at(-1)).toEqual(["Dev Shah was already in. Their time is kept."]);
+    expect(mark).not.toHaveBeenCalled();
+    expect(within(form).queryByRole("alert")).toBeNull();
+  });
+
+  it("an older server reply with no word on who made the mark offers no Undo", async () => {
+    setup();
+    type("dev");
+    fireEvent.keyDown(box(), { key: "Enter" });
+    const form = screen.getAllByRole("group", { name: "Mark Dev Shah" })[0]!;
+    await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Check in" })));
+    expect(toast.success.mock.calls.at(-1)![1]).toBeUndefined();
+  });
+
+  it("a typed time that is out of order is an error, not a mark", async () => {
+    const first = live();
+    const { tools } = setup(first);
+    tools.bulk.mockResolvedValueOnce({ ok: true, data: { changed: 0, skipped: 1, live: first, made: [] } } as never);
+    fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: "Mark" })[0]!);
+    const form = screen.getAllByRole("group", { name: "Mark Asha Rao" })[0]!;
+    fireEvent.change(form.querySelector("input[type=time]")!, { target: { value: "09:55" } });
+    await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Check in" })));
+    expect(within(form).getByRole("alert").textContent).toBe("In must be before out.");
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
   it("Enter does nothing while more than one student matches", () => {
     setup();
     type("as");
@@ -154,23 +195,33 @@ describe("live attendance: marking at the desk", () => {
     expect(screen.queryByRole("group", { name: /^Mark / })).toBeNull();
   });
 
-  it("no Undo when the mark only changed a time that was already there", async () => {
-    setup();
-    type("asha");
-    fireEvent.keyDown(box(), { key: "Enter" });
-    const form = screen.getAllByRole("group", { name: "Mark Asha Rao" })[0]!;
-    await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Check in" })));
-    expect(toast.success.mock.calls.at(-1)![1]).toBeUndefined();
-  });
-
-  it("checking out offers Undo, which removes the check-out", async () => {
-    const { tools, mark } = setup();
+  it("checking out offers Undo, which removes the check-out and the note typed with it", async () => {
+    const first = live();
+    const { tools, mark } = setup(first);
+    mark.mockResolvedValueOnce({ ok: true, data: { ...first, madeMark: true } } as never);
     fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: "Mark" })[0]!);
     const form = screen.getAllByRole("group", { name: "Mark Asha Rao" })[0]!;
+    fireEvent.change(within(form).getByRole("textbox", { name: "Note for Asha Rao" }), { target: { value: "left for a class" } });
     await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Check out" })));
-    expect(mark).toHaveBeenCalledWith("s", { userId: "2", direction: "out", note: undefined });
+    expect(mark).toHaveBeenCalledWith("s", { userId: "2", direction: "out", note: "left for a class" });
+    await act(async () => toast.success.mock.calls.at(-1)![1].action.onClick());
+    // Asha had no note before, so the note goes back to nothing.
+    expect(tools.bulk).toHaveBeenLastCalledWith("s", { userIds: ["2"], action: "clear_out", note: "" });
+  });
+
+  it("undoing a check-out with no note typed leaves the note alone; a check-out that was already there has no Undo", async () => {
+    const first = live();
+    const { tools, mark } = setup(first);
+    mark.mockResolvedValueOnce({ ok: true, data: { ...first, madeMark: true } } as never);
+    fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: "Mark" })[0]!);
+    await act(async () => fireEvent.click(within(screen.getAllByRole("group", { name: "Mark Asha Rao" })[0]!).getByRole("button", { name: "Check out" })));
     await act(async () => toast.success.mock.calls.at(-1)![1].action.onClick());
     expect(tools.bulk).toHaveBeenLastCalledWith("s", { userIds: ["2"], action: "clear_out" });
+    // Again, and this time the server says a check-out was already there.
+    mark.mockResolvedValueOnce({ ok: true, data: { ...first, madeMark: false } } as never);
+    fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: "Mark" })[0]!);
+    await act(async () => fireEvent.click(within(screen.getAllByRole("group", { name: "Mark Asha Rao" })[0]!).getByRole("button", { name: "Check out" })));
+    expect(toast.success.mock.calls.at(-1)).toEqual(["Asha Rao was already checked out. Their time is kept."]);
   });
 
   it("the open Mark form stays when a refresh moves its student out of the chip", async () => {
@@ -223,20 +274,70 @@ describe("live attendance: the session tools are folded into More", () => {
     expect(screen.queryByRole("button", { name: "Mark" })).toBeNull();
   });
 
+  /** 2026-11-16, clinic time. The session is 8:00 to 10:00. */
+  const at = (hhmm: string) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(`2026-11-16T${hhmm}:00+05:30`));
+  };
+
   it("Message the missing shows who gets it and sends through the notification sender given", async () => {
-    const notify = vi.fn(async () => ({ error: null, created: 2, emailed: 0, emailFailed: 0 }));
-    setup(live(), { notify });
-    fireEvent.click(screen.getByRole("button", { name: "More for this session" }));
-    fireEvent.click(screen.getByRole("button", { name: "Message the missing (2)" }));
-    const sheet = within(screen.getByRole("dialog", { name: "Send a message" }));
-    expect(sheet.getByText("Goes to 2 students")).toBeTruthy();
-    expect(sheet.getByText("Dev Shah, Zoya Khan")).toBeTruthy();
-    expect(notify).not.toHaveBeenCalled();
-    await act(async () => fireEvent.click(sheet.getByRole("button", { name: "Send to 2 students" })));
-    const draft = missingDraft(live().session);
-    expect(notify).toHaveBeenCalledTimes(1);
-    expect(notify).toHaveBeenCalledWith({ userIds: ["3", "1"], title: draft.title, html: expect.stringContaining("<p>You are not marked in for Case formulation on"), alsoEmail: false });
-    expect(await sheet.findByText("Sent to 2 students.")).toBeTruthy();
+    at("08:30");
+    try {
+      const notify = vi.fn(async () => ({ error: null, created: 2, emailed: 0, emailFailed: 0 }));
+      setup(live(), { notify });
+      fireEvent.click(screen.getByRole("button", { name: "More for this session" }));
+      fireEvent.click(screen.getByRole("button", { name: "Message the missing (2)" }));
+      const sheet = within(screen.getByRole("dialog", { name: "Send a message" }));
+      expect(sheet.getByText("Goes to 2 students")).toBeTruthy();
+      expect(sheet.getByText("Dev Shah, Zoya Khan")).toBeTruthy();
+      expect(notify).not.toHaveBeenCalled();
+      await act(async () => fireEvent.click(sheet.getByRole("button", { name: "Send to 2 students" })));
+      const draft = missingDraft(live().session);
+      expect(notify).toHaveBeenCalledTimes(1);
+      expect(notify).toHaveBeenCalledWith({ userIds: ["3", "1"], title: draft.title, html: expect.stringContaining("check in now"), alsoEmail: false });
+      expect(await sheet.findByText("Sent to 2 students.")).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("once the session is over the draft is in the past and does not say check in now", () => {
+    at("10:05");
+    try {
+      setup(live(), { notify: vi.fn() });
+      fireEvent.click(screen.getByRole("button", { name: "More for this session" }));
+      fireEvent.click(screen.getByRole("button", { name: "Message the missing (2)" }));
+      const sheet = within(screen.getByRole("dialog", { name: "Send a message" }));
+      const text = (sheet.getByRole("textbox", { name: "Message" }) as HTMLTextAreaElement).value;
+      expect(text).toContain("You were not marked in for Case formulation");
+      expect(text).not.toMatch(/check in now/);
+      expect(sheet.getByText("To students who were not marked in for this session.")).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("is not offered before the session has started", () => {
+    at("07:40");
+    try {
+      setup(live({ tracking: { ready: true, state: "not_started", startedAt: null, stoppedAt: null, line: "Not started", onTimeUntil: null, canStart: true } }), { notify: vi.fn() });
+      fireEvent.click(screen.getByRole("button", { name: "More for this session" }));
+      expect(screen.queryByRole("button", { name: /Message the missing/ })).toBeNull();
+      expect(screen.getByRole("button", { name: /Download CSV/ })).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("knows before, running and over", () => {
+    const s = live();
+    const idle = { ...s, tracking: { ...s.tracking!, state: "not_started" as const, startedAt: null } };
+    const ms = (hhmm: string) => Date.parse(`2026-11-16T${hhmm}:00+05:30`);
+    expect(sessionPhase(idle, ms("07:59"))).toBe("before");
+    expect(sessionPhase(s, ms("07:45"))).toBe("running"); // Start was pressed early
+    expect(sessionPhase(idle, ms("08:00"))).toBe("running");
+    expect(sessionPhase(idle, ms("10:00"))).toBe("over");
+    expect(sessionPhase({ ...s, tracking: { ...s.tracking!, state: "ended" as const } }, ms("09:00"))).toBe("over");
   });
 
   it("without a sender there is no Message the missing", () => {
@@ -246,8 +347,10 @@ describe("live attendance: the session tools are folded into More", () => {
   });
 
   it("the draft has no dashes and names the session", () => {
-    const d = missingDraft(live().session);
-    expect(`${d.title} ${d.text}`).not.toMatch(/[\u2013\u2014]/);
-    expect(d.text).toContain("Case formulation");
+    for (const over of [false, true]) {
+      const d = missingDraft(live().session, over);
+      expect(`${d.title} ${d.text}`).not.toMatch(/[\u2013\u2014]/);
+      expect(d.text).toContain("Case formulation");
+    }
   });
 });

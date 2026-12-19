@@ -11,7 +11,7 @@ import { byName, findIn, type FindChip } from "@/lib/admin/find";
 import type { ClinicAttendanceRow, ClinicLiveAttendance, ClinicManualMarkBody } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { Empty, Notice, Status, btn, control, table } from "../../_v2/kit";
-import { BulkBar, SessionTools, TrackingBar, clinicMoment, usePress, type ToolsApi } from "./attendance-tools";
+import { BulkBar, SessionTools, TrackingBar, clinicMoment, sessionPhase, useNowMinute, usePress, type ToolsApi } from "./attendance-tools";
 
 /**
  * One session's attendance as it happens. The tracking bar, then one pinned
@@ -52,12 +52,18 @@ const NO_ROWS: ClinicAttendanceRow[] = [];
 /** The table header sits under the pinned finder, not behind it. */
 const th = (extra?: string) => cn(table.th, "top-[calc(var(--top-h)+var(--finder-h,0px))]", extra);
 
-/** The first draft of "Message the missing". The admin reads and edits it before it goes. */
-export function missingDraft(s: ClinicLiveAttendance["session"]): { title: string; text: string } {
+/**
+ * The first draft of "Message the missing". The admin reads and edits it
+ * before it goes. Once the session is over it no longer says "check in now".
+ */
+export function missingDraft(s: ClinicLiveAttendance["session"], over = false): { title: string; text: string } {
   const what = s.title || KIND_LABEL[s.kind];
+  const when = `${what} on ${dayLong(s.date)}, ${timeRange(s.start, s.end)}`;
   return {
     title: `Attendance: ${what}`,
-    text: `You are not marked in for ${what} on ${dayLong(s.date)}, ${timeRange(s.start, s.end)}.\n\nIf you are at the session, check in now or tell the staff. If you cannot come, send a leave request.`,
+    text: over
+      ? `You were not marked in for ${when}.\n\nIf you were there, tell the staff so it can be corrected. If you could not come, send a leave request.`
+      : `You are not marked in for ${when}.\n\nIf you are at the session, check in now or tell the staff. If you cannot come, send a leave request.`,
   };
 }
 
@@ -92,6 +98,7 @@ export function LiveAttendance({
   const [marking, setMarking] = React.useState<{ id: string; byKey: boolean } | null>(null);
   const [messaging, setMessaging] = React.useState(false);
   const open = res.ok && res.data.open;
+  const nowMs = useNowMinute();
 
   React.useEffect(() => {
     if (!open) return;
@@ -127,8 +134,8 @@ export function LiveAttendance({
   });
   const pickAll = () => setPicked(allPicked ? new Set() : new Set(rows.map((r) => r.userId)));
 
-  /** Take back a single mark made a moment ago. */
-  const undo = async (userId: string, direction: "in" | "out") => {
+  /** Take back a single mark this screen just made. `note`: what the row's note was before, when the mark typed a new one. */
+  const undo = async (userId: string, direction: "in" | "out", note?: string) => {
     const fail = { ok: false as const, error: "Could not reach the server." };
     if (direction === "in") {
       const x = await mark(sessionId, { userId, direction: "clear" }).catch(() => fail);
@@ -136,19 +143,30 @@ export function LiveAttendance({
       setRes(x);
     } else {
       if (!tools) return;
-      const x = await tools.bulk(sessionId, { userIds: [userId], action: "clear_out" }).catch(() => fail);
+      const x = await tools.bulk(sessionId, { userIds: [userId], action: "clear_out", ...(note !== undefined ? { note } : {}) }).catch(() => fail);
       if (!x.ok) return void toast.error(x.error);
       setLive(x.data.live);
     }
     toast.success("Undone.");
   };
-  /** After a single mark is saved: say so with Undo, and get ready for the next student at the desk. */
-  const saved = (before: ClinicAttendanceRow | undefined, direction: ClinicManualMarkBody["direction"]) => {
+  /**
+   * After a single mark is saved: say what happened, and get ready for the
+   * next student at the desk. Undo is offered only when the SERVER says this
+   * mark created the check-in or check-out. The screen can be 5 seconds old,
+   * so it cannot know; a student who scanned in meanwhile keeps their scan.
+   */
+  const saved = (body: ClinicManualMarkBody, made: boolean) => {
+    const before = d.rows.find((r) => r.userId === body.userId);
     const name = before?.name?.trim() || "Student";
-    // Undo only when the mark was new; a changed time has no simple way back.
-    const can = before && ((direction === "in" && !before.inAt) || (direction === "out" && !before.outAt && Boolean(tools)));
-    const action = can ? { action: { label: "Undo", onClick: () => void undo(before.userId, direction) }, duration: 8000 } : undefined;
-    toast.success(direction === "in" ? `${name} checked in.` : direction === "out" ? `${name} checked out.` : `Marks cleared for ${name}.`, action);
+    const dir = body.direction;
+    if (dir === "clear") toast.success(`Marks cleared for ${name}.`);
+    else if (made && (dir === "in" || tools)) {
+      // Undoing a check-out also takes away the note typed with it.
+      const noteBack = dir === "out" && body.note ? (before?.note ?? "") : undefined;
+      toast.success(dir === "in" ? `${name} checked in.` : `${name} checked out.`, { action: { label: "Undo", onClick: () => void undo(body.userId, dir, noteBack) }, duration: 8000 });
+    } else if (made) toast.success(`${name} checked out.`);
+    else if (body.at) toast.success(`Time changed for ${name}.`);
+    else toast.success(dir === "in" ? `${name} was already in. Their time is kept.` : `${name} was already checked out. Their time is kept.`);
     setMarking(null);
     if (find.query.trim()) {
       find.setQuery("");
@@ -156,14 +174,14 @@ export function LiveAttendance({
     }
   };
   const saveOne = async (body: ClinicManualMarkBody & { onTime?: boolean }) => {
-    const before = d.rows.find((r) => r.userId === body.userId);
     // With the new tools: through the marks-for-many door (one student), which knows "count as on time".
     if (tools && body.direction !== "clear" && (body.onTime !== undefined || body.at)) {
       const x = await tools.bulk(sessionId, { userIds: [body.userId], action: body.direction, at: body.at, note: body.note, ...(body.onTime !== undefined ? { onTime: body.onTime } : {}) });
       if (!x.ok) return x;
-      if (!x.data.changed) return { ok: false as const, error: body.direction === "out" ? "Out must be after in." : "In must be before out." };
+      // Nothing changed with a typed time: the time is out of order. With no time: a check-in was already there and is kept.
+      if (!x.data.changed && body.at) return { ok: false as const, error: body.direction === "out" ? "Out must be after in." : "In must be before out." };
       setRes({ ok: true, data: x.data.live });
-      saved(before, body.direction);
+      saved(body, Boolean(x.data.made?.includes(body.userId)));
       return x;
     }
     const { onTime: _ignored, ...plain } = body;
@@ -171,7 +189,7 @@ export function LiveAttendance({
     const x = await mark(sessionId, plain);
     if (x.ok) {
       setRes(x);
-      saved(before, body.direction);
+      saved(plain, Boolean(x.data.madeMark));
     }
     return x;
   };
@@ -188,7 +206,9 @@ export function LiveAttendance({
   const form = (r: ClinicAttendanceRow) => (
     <MarkForm r={r} date={d.session.date} withOnTime={Boolean(tools && d.tracking?.ready)} withTime={Boolean(tools)} focusFirst={Boolean(marking?.byKey)} onSave={saveOne} onClose={closeMark} />
   );
-  const draft = missingDraft(d.session);
+  const phase = sessionPhase(d, nowMs);
+  const draft = missingDraft(d.session, phase === "over");
+  const inNow = filterRows(d.rows, "in").length;
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -203,12 +223,14 @@ export function LiveAttendance({
           note={
             <>
               <span className="font-semibold text-foreground">
-                {d.counts.in} of {d.counts.expected} in
+                {d.counts.in} of {d.counts.expected} came
               </span>
-              . {d.tracking?.startedAt ? `Late ${d.lateMinutes} min after Start.` : `Late after ${d.lateMinutes} min.`}
+              . {inNow} in now, {d.counts.out} left.
+              {/* The late rule is extra; phones keep the line short (the tracking bar says "On time until"). */}
+              <span className="hidden sm:inline"> {d.tracking?.startedAt ? `Late ${d.lateMinutes} min after Start.` : `Late after ${d.lateMinutes} min.`}</span>
             </>
           }
-          end={tools ? <SessionTools d={d} sessionId={sessionId} canWrite={canWrite} api={tools} onLive={setLive} missing={missing.length} onMessage={notify ? () => setMessaging(true) : undefined} /> : null}
+          end={tools ? <SessionTools d={d} sessionId={sessionId} canWrite={canWrite} api={tools} onLive={setLive} missing={missing.length} onMessage={notify && phase !== "before" ? () => setMessaging(true) : undefined} /> : null}
         />
 
         {pickable && rows.length ? (
@@ -321,7 +343,7 @@ export function LiveAttendance({
         )}
       </section>
       {pickable && tools ? <BulkBar d={d} sessionId={sessionId} picked={[...picked]} api={tools} onDone={setLive} /> : null}
-      {notify ? <RemindSheet open={messaging} onOpenChange={setMessaging} who="are not marked in for this session" audience={missing.map((r) => ({ id: r.userId, name: r.name, detail: r.roll }))} defaultTitle={draft.title} defaultText={draft.text} notify={notify} /> : null}
+      {notify ? <RemindSheet open={messaging} onOpenChange={setMessaging} who={phase === "over" ? "were not marked in for this session" : "are not marked in for this session"} audience={missing.map((r) => ({ id: r.userId, name: r.name, detail: r.roll }))} defaultTitle={draft.title} defaultText={draft.text} notify={notify} /> : null}
     </div>
   );
 }

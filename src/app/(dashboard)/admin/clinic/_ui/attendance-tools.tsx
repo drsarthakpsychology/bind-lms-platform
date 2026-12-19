@@ -53,6 +53,28 @@ export function clinicMoment(date: string, hhmm: string): string | undefined {
   return new Date(`${date}T${hhmm}:00+05:30`).toISOString();
 }
 
+/** The time now, to the minute (enough to word a choice: before, during or after the session). */
+export function useNowMinute(): number {
+  const [nowMs, setNowMs] = React.useState(() => Date.now());
+  React.useEffect(() => {
+    const t = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(t);
+  }, []);
+  return nowMs;
+}
+
+export type SessionPhase = "before" | "running" | "over";
+/** Has the session started, is it on, or is it over? Ended by hand counts as over; Start pressed early counts as running. */
+export function sessionPhase(d: Pick<ClinicLiveAttendance, "session" | "tracking">, nowMs: number): SessionPhase {
+  const t = d.tracking;
+  if (t?.state === "ended" || t?.state === "closed") return "over";
+  const startsAt = Date.parse(clinicMoment(d.session.date, d.session.start) ?? "");
+  const endsAt = Date.parse(clinicMoment(d.session.date, d.session.end) ?? "");
+  if (nowMs >= endsAt) return "over";
+  if (t?.startedAt || Number.isNaN(startsAt) || nowMs >= startsAt) return "running";
+  return "before";
+}
+
 const TONE: Record<ClinicTracking["state"], "ok" | "warn" | "info" | "quiet"> = { legacy: "quiet", not_started: "warn", tracking: "ok", stopped: "info", ended: "quiet", closed: "quiet", cancelled: "quiet" };
 
 /** The question End session asks first. */
