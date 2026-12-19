@@ -485,3 +485,24 @@ describe("a write shows at once and the refresh never holds the screen", () => {
     }
   });
 });
+
+describe("every shared pressable starts its look on the UI thread", () => {
+  it("no part uses the press handlers without the gesture around its Pressable (the lecture player is the one left)", () => {
+    const left: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of fs.readdirSync(dir)) {
+        const p = path.join(dir, name);
+        if (fs.statSync(p).isDirectory()) walk(p);
+        else if (/\.tsx$/.test(name)) {
+          const src = fs.readFileSync(p, "utf8");
+          const hooks = (src.match(/usePressScale\(/g) ?? []).length;
+          const wraps = (src.match(/<PressFeel /g) ?? []).length;
+          const rel = path.relative(SRC, p).split(path.sep).join("/");
+          if (rel !== "motion/press.tsx" && hooks > wraps) left.push(rel);
+        }
+      }
+    };
+    walk(SRC);
+    expect(left).toEqual(["lecture/player.tsx"]);
+  });
+});

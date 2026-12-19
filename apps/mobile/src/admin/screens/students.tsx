@@ -10,7 +10,7 @@ import { Button, Chips, RowsSkeleton, screenList, Sheet, SwitchRow, T } from "@/
 import { BarAction, EmptyState, Locked, Screen } from "../ui";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
-import { Press, usePressScale } from "@/motion";
+import { Press, usePressScale, PressFeel } from "@/motion";
 import { layout, space, useTheme, fonts } from "@/theme";
 import { adminCalls, useStudents } from "../api";
 import type { AdminStudentRow, AttentionFlag } from "../contract";
@@ -22,8 +22,9 @@ import { guarded, useAdminRole } from "../role";
 /** One student in the list: name, account and when last seen, lectures, flags. The row opens the profile. */
 export function StudentLine({ r, onPress, onLongPress, selecting }: { r: AdminStudentRow; onPress: () => void; onLongPress?: () => void; selecting?: boolean }) {
   const c = useTheme();
-  const { style: pressStyle, handlers } = usePressScale(0.98);
+  const { style: pressStyle, handlers, gesture, depth } = usePressScale(0.98);
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable
       testID={`student-${r.id}`}
       accessibilityRole="button"
@@ -66,6 +67,7 @@ export function StudentLine({ r, onPress, onLongPress, selecting }: { r: AdminSt
       {selecting ? null : <ChevronRight size={20} color={c.muted} />}
       </Animated.View>
     </Pressable>
+    </PressFeel>
   );
 }
 

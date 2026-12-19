@@ -10,7 +10,7 @@ import Animated from "react-native-reanimated";
 
 import { Button, Sheet, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { usePressScale } from "@/motion";
+import { usePressScale, PressFeel } from "@/motion";
 import { layout, space, type as scale, useTheme } from "@/theme";
 import { day, isoDay, monthGrid, MONTH_NAMES, todayIst } from "./format";
 
@@ -20,11 +20,12 @@ const WEEK_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frid
 export function DateField({ label, value, onChange, hint, error, min, optional, testID }: { label: string; value: string; onChange: (v: string) => void; hint?: string; error?: string | null; /** Days before this (yyyy-mm-dd) cannot be picked. */ min?: string; /** Offers "No date" in the sheet. */ optional?: string; testID?: string }) {
   const c = useTheme();
   const [open, setOpen] = React.useState(false);
-  const { style, handlers } = usePressScale(0.98);
+  const { style, handlers, gesture, depth } = usePressScale(0.98);
   const shown = value ? day(value) : "";
   return (
     <View style={{ gap: space[2] }}>
       <T v="small">{label}</T>
+      <PressFeel gesture={gesture} depth={depth}>
       <Pressable
         testID={testID}
         accessibilityRole="button"
@@ -40,6 +41,7 @@ export function DateField({ label, value, onChange, hint, error, min, optional, 
           <CalendarDays size={20} color={c.muted} />
         </Animated.View>
       </Pressable>
+      </PressFeel>
       {error ? (
         <T v="small" tone="danger" accessibilityLiveRegion="polite">
           {error}
