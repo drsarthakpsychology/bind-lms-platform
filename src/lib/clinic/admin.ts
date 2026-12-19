@@ -1,4 +1,5 @@
 import "server-only";
+import { planHandIn, planHandOut } from "./hand-mark";
 import type {
   ClinicAdminOverview,
   ClinicAllowanceBody,
@@ -656,16 +657,25 @@ export async function manualMark(db: Db, sessionId: string, body: ClinicManualMa
   const iso = new Date(at).toISOString();
   const note = body.note?.trim() || existing?.note || null;
   const stamp = new Date(now).toISOString();
-  if (body.direction === "in") {
-    if (existing?.out_at && Date.parse(existing.out_at) < at) throw new ApiFail("bad_request", "In must be before out.", { fields: ["at"] });
+  // A mark with no time chosen never replaces a time already there (the student's own scan wins); see hand-mark.ts.
+  const plan = body.direction === "in" ? planHandIn(existing, at, Boolean(body.at)) : planHandOut(existing, at, Boolean(body.at));
+  if (plan.do === "refuse") throw new ApiFail("bad_request", plan.why === "no_in" ? "Mark them in first." : plan.why === "in_after_out" ? "In must be before out." : "Out must be after in.", plan.why === "no_in" ? undefined : { fields: ["at"] });
+  let made = plan.made;
+  if (plan.do === "keep") {
+    // The time stays. A typed note is still worth keeping.
+    if (existing && body.note?.trim()) must(await db.from("clinic_attendance").update({ note, updated_at: stamp }).eq("id", existing.id), null);
+  } else if (body.direction === "in") {
     if (existing) must(await db.from("clinic_attendance").update({ in_at: iso, in_method: "manual", note, marked_by: actor, updated_at: stamp }).eq("id", existing.id), null);
-    else must(await db.from("clinic_attendance").insert({ session_id: sessionId, user_id: body.userId, in_at: iso, in_method: "manual", note, marked_by: actor, updated_at: stamp }), null);
+    else {
+      const r = (await db.from("clinic_attendance").insert({ session_id: sessionId, user_id: body.userId, in_at: iso, in_method: "manual", note, marked_by: actor, updated_at: stamp })) as { error: { code?: string } | null };
+      // The student's own scan landed in the same moment: theirs stays, and this mark made nothing.
+      if (r.error?.code === "23505") made = false;
+      else must(r as never, null);
+    }
   } else {
-    if (!existing?.in_at) throw new ApiFail("bad_request", "Mark them in first.");
-    if (Date.parse(existing.in_at) > at) throw new ApiFail("bad_request", "Out must be after in.", { fields: ["at"] });
-    must(await db.from("clinic_attendance").update({ out_at: iso, out_method: "manual", note, marked_by: actor, updated_at: stamp }).eq("id", existing.id), null);
+    must(await db.from("clinic_attendance").update({ out_at: iso, out_method: "manual", note, marked_by: actor, updated_at: stamp }).eq("id", existing!.id), null);
   }
-  return liveAttendance(db, sessionId, now);
+  return { ...(await liveAttendance(db, sessionId, now)), madeMark: made };
 }
 
 /* ------------------------------------------------------------- leave */
