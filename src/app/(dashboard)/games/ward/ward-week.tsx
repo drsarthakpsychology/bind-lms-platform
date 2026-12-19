@@ -47,7 +47,7 @@ type Started = Extract<WardSolo, { ok: true }>;
  */
 type Saved = { token?: string; choices?: string[] };
 type Mode = { kind: "pick" } | { kind: "solo"; campaign: string; start: Started; n: number } | { kind: "team"; teamId: string };
-const FAIL = "That didn't load. Try again.";
+const FAIL = "This did not load. Check your internet and try again.";
 
 const savedOk = (s: Saved | null): s is Saved => !!s && (typeof s.token === "string" || (Array.isArray(s.choices) && s.choices.length > 0 && s.choices.every((x) => typeof x === "string")));
 
@@ -279,7 +279,7 @@ function Pick({
                 {mark === "done" ? <RotateCcw aria-hidden /> : <Play aria-hidden />} {busy === `solo:${c.id}` ? "Starting…" : mark === "started" ? "Carry on" : mark === "done" ? "Play again" : "Play solo"} {i < 9 ? <Kbd>{i + 1}</Kbd> : null}
               </Btn>
               {teamsOn ? (
-                <Btn disabled={busy !== null} onClick={() => void run(c.id, () => onCreate(c.id).catch(() => "Couldn't start a team. Try again."))}>
+                <Btn disabled={busy !== null} onClick={() => void run(c.id, () => onCreate(c.id).catch(() => "The team was not started. Check your internet and try again."))}>
                   <Users aria-hidden /> {busy === c.id ? "Starting…" : "Start a team of 3"}
                 </Btn>
               ) : null}

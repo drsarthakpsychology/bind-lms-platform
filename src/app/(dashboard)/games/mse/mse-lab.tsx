@@ -28,7 +28,7 @@ const LEVELS: { id: Level; label: string; line: string }[] = [
 ];
 const LETTERS = ["a", "b", "c", "d", "e"];
 const BEST_KEY = "vibha-mse-best-streak";
-const FAIL = "That didn't load. Try again.";
+const FAIL = "This did not load. Check your internet and try again.";
 
 type Play = {
   /** The signed round from the server: the browser never holds a finding's answer before it is tagged. */

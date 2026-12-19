@@ -8,6 +8,7 @@ import { longHref, longTopic } from "@/lib/prep/long-server";
 import { LongPractice } from "../../../../long-practice";
 import { LongAnswerBody, LongMeta } from "../../../../long-ui";
 import { BackToPrep, PrepFrame } from "../../../../ui";
+import { prepViewer } from "../../../../viewer";
 
 type Params = { params: Promise<{ subject: string; topic: string; id: string }> };
 
@@ -37,6 +38,7 @@ export default async function LongAnswerPage({ params }: Params) {
   const back = `/prep/${item.subject}/long/${t.id}${page > 1 ? `?page=${page}` : ""}`;
   const prev = t.items[i - 1];
   // Answer history (src/lib/history): Next goes to an answer not opened yet (then a missed one), else the next in the list.
+  const viewer = await prepViewer();
   const freshId = await nextFreshForViewer("long", t.items.map((x) => x.id), item.id);
   const next = (freshId ? t.items.find((x) => x.id === freshId) : undefined) ?? t.items[i + 1];
   const study = item.studyHref ? { href: item.studyHref, label: item.source === "study" && item.studyTitle ? `Open in Study: ${item.studyTitle}` : "Learn this in Study" } : null;
@@ -51,6 +53,7 @@ export default async function LongAnswerPage({ params }: Params) {
       <LongPractice
         key={item.id}
         id={item.id}
+        viewerId={viewer.id}
         plan={item.plan}
         keyPoints={item.keyPoints}
         pitfalls={item.pitfalls}

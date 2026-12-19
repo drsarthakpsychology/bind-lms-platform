@@ -162,7 +162,7 @@ const GRACE_MS = MOCK_GRACE_MS;
 /** Submit a mock (also called by the timer at time-up). Scored on the server against the stored paper. */
 export async function submitMock(input: z.input<typeof submitSchema>): Promise<MockResultView | { error: string }> {
   const parsed = submitSchema.safeParse(input);
-  if (!parsed.success) return { error: "Couldn't read your answers. Try again." };
+  if (!parsed.success) return { error: "This paper was not accepted on our side, and sending it again will not help. Tell the VIBHA team what happened." };
   const d = parsed.data;
   const spec = specById(d.specId);
   if (!spec) return { error: "That mock doesn't exist." };
@@ -255,7 +255,7 @@ export async function interviewFeedback(input: { id: string; answer: string }): 
   } catch (e) {
     if (e instanceof AiGuardError || e instanceof AiUnavailableError) return { error: "AI feedback isn't available right now. Use the checklist above." };
     console.error("[prep-interview-feedback]", e);
-    return { error: "Couldn't get feedback. Try again in a moment." };
+    return { error: "Feedback did not load. Your answer is still here. Try again in a minute." };
   }
 }
 

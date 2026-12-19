@@ -23,7 +23,7 @@ function saveError(status: number, code: string | undefined): string {
   if (status === 401) return "You were signed out. Your entry is still here: sign in again in a new tab, then save.";
   if (status === 429) return "That was a lot of saves at once. Wait a minute and try again.";
   if (status === 403) return code ?? "The journal is not open for your account.";
-  return "Could not save. Please try again.";
+  return "Not saved. Your entry is still here. Save again in a minute.";
 }
 const MOODS = ["calm", "low", "anxious", "tired", "hopeful"] as const;
 
@@ -152,7 +152,7 @@ export function JournalView({ initialEntries, userId, initialShares = {}, v2 = f
         ok = true;
       }
     } catch {
-      setError("Network error. Your entry is still here: try again.");
+      setError("No connection. Your entry is still here. Check your internet and save again.");
     }
 
     if (!ok) {

@@ -48,7 +48,7 @@ beforeEach(() => {
 describe("case file actions", () => {
   it("refuses an open when the run's memory can't be reached", async () => {
     h.down = true;
-    expect(await openCaseDoc(sign(startToken("u1", "r1", f)), f.docs[0].id)).toEqual({ ok: false, error: "That didn't open. Please try again." });
+    expect(await openCaseDoc(sign(startToken("u1", "r1", f)), f.docs[0].id)).toEqual({ ok: false, error: "This case did not load on our side. Try again in a minute." });
     h.down = false;
     expect((await openCaseDoc(sign(startToken("u1", "r1", f)), f.docs[0].id)).ok).toBe(true);
   });

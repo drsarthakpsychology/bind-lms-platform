@@ -75,7 +75,7 @@ const LOCAL_PRACTICE = "vibha-daily-practice";
 const LOCAL_AI_SEEN = "vibha-ai-cases-seen";
 const NO_DAYS: string[] = [];
 const AI_DOWN = "An AI case could not be made just now. Try again, or use Today's case or Practice.";
-const LOAD_FAIL = "That didn't load.";
+const LOAD_FAIL = "This did not load. Check your internet and try again.";
 
 function dayLabel(day: string) {
   return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -206,11 +206,11 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
     const t = tab;
     const cur = gameOf(t);
     return new Promise((resolve) => {
-      if (!cur) return resolve({ ok: false, error: LOAD_FAIL });
+      if (!cur) return resolve({ ok: false, error: "Reload the page to carry on with this case." });
       setError(null);
       startTransition(async () => {
         const res = await dailyMove({ mode: modeOf(t), caseId: cur.view.caseId, log: cur.log, action: { t: "hint" }, format: "workup" }).catch(() => null);
-        if (!res) return resolve({ ok: false, error: "Couldn't get a hint. Try again." });
+        if (!res) return resolve({ ok: false, error: "The hint did not load. Try again in a minute." });
         if (!res.ok) {
           if (res.stale) await reload(t, cur);
           return resolve({ ok: false, error: res.error });
@@ -1061,9 +1061,9 @@ function GuidedHints({ view: v, status, onStatus, onUse, disabled }: { view: { h
     setNote(null);
     start(async () => {
       const r = await onUse().catch(() => null);
-      if (!r) return setNote("Couldn't get a hint. Try again.");
+      if (!r) return setNote("The hint did not load. Try again in a minute.");
       if (r.status) onStatus(r.status);
-      if (!r.ok) setNote(r.error ?? "Couldn't get a hint. Try again.");
+      if (!r.ok) setNote(r.error ?? "The hint did not load. Try again in a minute.");
     });
   }
   return (

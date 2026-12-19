@@ -10,9 +10,9 @@ import { PanelBones } from "@/components/ds/loading";
 type CardRow = { id: string; question: string; marks: number; subjectTitle: string; href: string };
 
 /** The Saved and Practise again lists, kept on this device. Hidden while both are empty. */
-export function LongLists() {
-  const saved = useIdList("saved");
-  const again = useIdList("again");
+export function LongLists({ viewerId }: { /** The signed-in person: the lists are theirs only. */ viewerId: string }) {
+  const saved = useIdList(viewerId, "saved");
+  const again = useIdList(viewerId, "again");
   const key = [...new Set([...again, ...saved])].join(",");
   const [rows, setRows] = React.useState<Map<string, CardRow> | undefined>(undefined);
 

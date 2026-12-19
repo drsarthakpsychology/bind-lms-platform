@@ -80,7 +80,7 @@ export function GradedForm({
       });
       const j = (await res.json().catch(() => null)) as { grade?: InterviewGrade; error?: string } | null;
       if (!res.ok || !j?.grade) {
-        setError(res.status === 429 ? "Too many tries. Wait a minute, then send again." : (j?.error ?? "Couldn't mark it. Try again."));
+        setError(res.status === 429 ? "Too many tries. Wait a minute, then send again." : (j?.error ?? "It was not marked. Your answer is still here. Send it again."));
         return;
       }
       haptic("success");

@@ -121,7 +121,7 @@ export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 =
       });
       if (!res.ok) {
         const j = (await res.json().catch(() => null)) as { error?: string } | null;
-        setError(j?.error ?? "Could not post. Please try again.");
+        setError(j?.error ?? "Not posted on our side. Your post is still here. Post it again in a minute.");
       } else {
         const j = (await res.json()) as { id: string };
         setPosts((prev) => prev.map((p) => (p.id === tempId ? { ...p, id: j.id } : p)));
@@ -130,7 +130,7 @@ export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 =
         contentDraft.clear();
       }
     } catch {
-      setError("Network error. Your post is still here: try again.");
+      setError("Not posted. Your post is still here. Check your internet and post it again.");
     }
     if (!ok) {
       // Roll back the optimistic post; the draft was never removed.
@@ -187,12 +187,12 @@ export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 =
         // Roll back to the pre-toggle state (reactions are reversible).
         setMyReactions((m) => ({ ...m, [key]: mine }));
         applyReactionDelta(delta === 1 ? -1 : 1, target, reaction);
-        setFeedError("Couldn't update your reaction.");
+        setFeedError("Your reaction was not saved on our side. Tap it again in a minute.");
       }
     } catch {
       setMyReactions((m) => ({ ...m, [key]: mine }));
       applyReactionDelta(delta === 1 ? -1 : 1, target, reaction);
-      setFeedError("Couldn't update your reaction.");
+      setFeedError("Your reaction was not saved. Check your internet and tap it again.");
     }
   }
 
@@ -209,10 +209,10 @@ export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 =
         haptic("success");
         setSheetMsg({ text: "Reported: thanks for flagging it.", tone: "success" });
       } else {
-        setSheetMsg({ text: "Couldn't flag it. Please try again.", tone: "error" });
+        setSheetMsg({ text: "Not reported on our side. Report it again in a minute.", tone: "error" });
       }
     } catch {
-      setSheetMsg({ text: "Couldn't flag it. Please try again.", tone: "error" });
+      setSheetMsg({ text: "Not reported. Check your internet and report it again.", tone: "error" });
     }
   }
 
@@ -243,14 +243,14 @@ export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 =
         body: JSON.stringify({ postId, pinned: !currentlyPinned }),
       });
       if (!res.ok) {
-        setSheetMsg({ text: "Couldn't update the pin. Please try again.", tone: "error" });
+        setSheetMsg({ text: "The pin was not changed on our side. Try again in a minute.", tone: "error" });
         return;
       }
       setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, isPinned: !currentlyPinned } : p)));
       haptic("success");
       setSheetMsg({ text: currentlyPinned ? "Unpinned." : "Pinned as Case of the Week.", tone: "success" });
     } catch {
-      setSheetMsg({ text: "Couldn't update the pin. Please try again.", tone: "error" });
+      setSheetMsg({ text: "The pin was not changed. Check your internet and try again.", tone: "error" });
     }
   }
 
@@ -285,7 +285,7 @@ export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 =
       });
       if (!res.ok) {
         const j = (await res.json().catch(() => null)) as { error?: string } | null;
-        setReplyError(j?.error ?? "Couldn't post your reply. Please try again.");
+        setReplyError(j?.error ?? "Not posted on our side. Your reply is still here. Post it again in a minute.");
       } else {
         const j = (await res.json()) as { id: string };
         setPosts((prev) => prev.map((p) => {
@@ -300,7 +300,7 @@ export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 =
         clearDraft(replyKey(postId));
       }
     } catch {
-      setReplyError("Network error: your reply is still here. Try again.");
+      setReplyError("Not posted. Your reply is still here. Check your internet and post it again.");
     }
     if (!ok) {
       // Roll back the optimistic reply and restore the draft.
@@ -483,7 +483,7 @@ export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 =
                               aria-label="Report this reply"
                               className="inline-flex min-h-11 items-center rounded-full px-2.5 text-caption text-muted-foreground underline transition-transform hover:text-foreground active:translate-y-px disabled:no-underline"
                             >
-                              {replyReports[r.id] === "sent" ? "Reported. Thanks for flagging it." : replyReports[r.id] === "error" ? "Could not report. Try again." : replyReports[r.id] === "sending" ? "Reporting" : "Report"}
+                              {replyReports[r.id] === "sent" ? "Reported. Thanks for flagging it." : replyReports[r.id] === "error" ? "Not reported. Report it again in a minute." : replyReports[r.id] === "sending" ? "Reporting" : "Report"}
                             </button>
                           ) : null}
                         </div>

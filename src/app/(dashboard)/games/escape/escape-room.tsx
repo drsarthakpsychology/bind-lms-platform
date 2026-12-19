@@ -41,7 +41,7 @@ type TeamItem = { id: string; name: string; room: string; title: string; status:
 type Started = Extract<PracticeResult, { ok: true }>;
 type Mode = { kind: "pick" } | { kind: "practice"; room: string; run: number; start: Started; startedAt: number } | { kind: "team"; teamId: string };
 
-const FAIL = "That didn't load. Try again.";
+const FAIL = "This did not load. Check your internet and try again.";
 
 const LETTERS = ["a", "b", "c", "d", "e", "f"];
 
@@ -190,7 +190,7 @@ function Pick({ arranged, startErr, teamsOn, teams, onPractice, onCreate, onJoin
                     setBusy(r.id);
                     setErr(null);
                     setErrAt(null);
-                    const e = await onCreate(r.id).catch(() => "Couldn't start a team. Try again.");
+                    const e = await onCreate(r.id).catch(() => "The team was not started. Check your internet and try again.");
                     setBusy(null);
                     if (e) {
                       setErr(e);

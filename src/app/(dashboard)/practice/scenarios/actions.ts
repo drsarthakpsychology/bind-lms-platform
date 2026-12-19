@@ -25,7 +25,7 @@ type Round = { u: string; r: string; ids: string[]; s: number; t: number; a: str
 
 /** A round can be carried on for a week (saved rounds keep their token). */
 const ROUND_LIFE_MS = 7 * 24 * 3600_000;
-const FAIL = "That didn't load. Try again.";
+const FAIL = "This did not load on our side. Try again in a minute.";
 const SIGN_IN = "Please sign in again.";
 const ENDED = "This round has ended. Start a new one.";
 

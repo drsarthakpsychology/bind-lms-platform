@@ -30,7 +30,7 @@ export async function submitMyDetails(raw: Partial<Details>, confirmed: boolean)
   const supabase = await createClient();
   const now = new Date().toISOString();
   const { error } = await supabase.from("student_details").upsert({ user_id: profile.id, ...r.value, confirmed_at: now, updated_at: now }, { onConflict: "user_id" });
-  if (error) return { error: "Couldn't save. Check your internet and try again." };
+  if (error) return { error: "Your details were not saved on our side. They are still here. Try again in a minute." };
   // Name and mobile onto the account row (students may change these two).
   const indian = /^[6-9][0-9]{9}$/.test(r.value.phone);
   await supabase

@@ -15,7 +15,7 @@ import { cappedOutcome, itemKey, POINTS_KEPT } from "@/lib/hints/rules";
 
 /** Rx Detective on the server: a case's answer never reaches the browser before it is picked. */
 
-const FAIL = "That didn't load. Try again.";
+const FAIL = "This did not load on our side. Try again in a minute.";
 const MODES: Mode[] = RX_MODES;
 
 /** Was a hint used on this question in this run? (Counted on the server.) */

@@ -96,9 +96,9 @@ export function AchievementsV2({ earned, progress, rollNumber, siteUrl }: { earn
       if (r.url) {
         // A new tab opened after a wait is often blocked on phones: open it here instead.
         if (!window.open(r.url, "_blank")) window.location.assign(r.url);
-      } else setMsg(r.error ?? "Couldn't prepare the download.");
+      } else setMsg(r.error ?? "The download was not made on our side. Try again in a minute.");
     } catch {
-      setMsg("Couldn't prepare the download. Check your connection and try again.");
+      setMsg("The download did not start. Check your internet and try again.");
     } finally {
       setDownloading(null);
     }

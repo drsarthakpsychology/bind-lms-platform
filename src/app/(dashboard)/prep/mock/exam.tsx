@@ -163,12 +163,19 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
         marked: Object.keys(marked).filter((k) => marked[k]),
         times: Object.fromEntries(Object.entries(times.current).map(([k, v]) => [k, Math.round(v)])),
       });
-      if ("error" in r) throw new Error(r.error);
+      if ("error" in r) {
+        // The server answered and said why.
+        setError(r.error || "Not submitted on our side. Your answers are still here. Submit again in a minute.");
+        setPhase("confirm");
+        sending.current = false;
+        return;
+      }
       setResult(r);
       setPhase("result");
       window.scrollTo({ top: 0 });
-    } catch (e) {
-      setError(e instanceof Error && e.message ? e.message : "Couldn't submit. Your answers are still here.");
+    } catch {
+      // The request never got an answer: the connection, not the paper.
+      setError("Not submitted. Your answers are still here. Check your internet, then submit again.");
       setPhase("confirm");
       sending.current = false;
     }

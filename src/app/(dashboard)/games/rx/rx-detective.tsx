@@ -29,7 +29,7 @@ type Actions = {
   pick: (x: { token: string; value: string }) => Promise<RxPick>;
   finish: (token: string) => Promise<{ ok: boolean; xp: number }>;
 };
-const FAIL = "That didn't load. Try again.";
+const FAIL = "This did not load. Check your internet and try again.";
 
 const LETTERS = ["a", "b", "c", "d"];
 const MODES: { id: Mode; label: string; line: string; Icon: typeof PillIcon }[] = [

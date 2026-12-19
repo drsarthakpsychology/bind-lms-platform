@@ -3,6 +3,7 @@ import { requireFeature } from "@/lib/flags";
 import { longSubjects } from "@/lib/prep/long-server";
 import { BackToPrep, ListRow, PrepFrame, bigCount, card } from "../ui";
 import { LongLists } from "./lists";
+import { prepViewer } from "../viewer";
 
 export const metadata: Metadata = { title: "Long answers" };
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = { title: "Long answers" };
 export default async function LongHomePage() {
   await requireFeature("learn");
   const subjects = longSubjects();
+  const viewer = await prepViewer();
   return (
     <PrepFrame>
       <BackToPrep />
@@ -17,7 +19,7 @@ export default async function LongHomePage() {
         <h1 className="text-h1">Long answers</h1>
         <p className="text-muted-foreground">Write it out, then check it.</p>
       </header>
-      <LongLists />
+      <LongLists viewerId={viewer.id} />
       <section aria-labelledby="long-subjects" className="space-y-2">
         <h2 id="long-subjects" className="text-h3">
           Subjects

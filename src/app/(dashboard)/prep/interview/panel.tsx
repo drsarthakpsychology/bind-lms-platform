@@ -166,7 +166,7 @@ export function InterviewPanel({ questions: initial, saving }: { questions: Pane
     try {
       setFeedback(await interviewFeedback({ id: q.id, answer }));
     } catch {
-      setFeedback({ error: "Couldn't get feedback. Try again in a moment." });
+      setFeedback({ error: "Feedback did not load. Your answer is still here. Try again in a minute." });
     } finally {
       setAsking(false);
     }

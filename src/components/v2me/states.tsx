@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 import { primaryButton, quietButton, SkeletonMotion, HAS_VIEW_TRANSITION, PageMotion } from "@/components/ds";
 
 /**
- * The shared student states in the new design: loading, something went
- * wrong, and page not found. Plain type on the page, left aligned where the
+ * The shared student states in the new design: loading, a page that did
+ * not load, and page not found. Plain type on the page, left aligned where the
  * page's own title would be, one action in lime and one quiet way out.
  */
 
@@ -44,18 +44,18 @@ export function ErrorV2({ onRetry, digest, homeHref }: { onRetry: () => void; di
   return (
     <StateFrame
       alert
-      title="Something went wrong"
+      title="This did not load"
       note={
         digest ? (
           <>
-            Reference <span className="type-num">{digest}</span>
+            Code for support: <span className="type-num">{digest}</span>
           </>
         ) : undefined
       }
       actions={
         <>
           <button type="button" onClick={onRetry} className={cn(primaryButton, "w-full sm:w-fit sm:min-w-48")}>
-            <RotateCcw aria-hidden /> Try again
+            <RotateCcw aria-hidden /> Reload
           </button>
           {homeHref ? (
             <Link href={homeHref} className={cn(quietButton, "min-h-[3.25rem] w-full sm:w-fit")}>
@@ -65,7 +65,7 @@ export function ErrorV2({ onRetry, digest, homeHref }: { onRetry: () => void; di
         </>
       }
     >
-      Nothing you have done is lost.
+      {digest ? "Reload the page. If it happens again, send us the code below." : "Reload the page. If it happens again, tell the VIBHA team."}
     </StateFrame>
   );
 }

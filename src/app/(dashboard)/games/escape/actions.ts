@@ -144,7 +144,7 @@ export type PracticeResult =
   | { ok: true; token: string; view: RoomView; state: EscState; now: number; right?: boolean; ms?: number; xp?: number; elapsed?: number }
   | { ok: false; error: string };
 
-const FAIL = "That didn't load. Try again.";
+const FAIL = "This did not load on our side. Try again in a minute.";
 
 /** A practice run (no team), dealt on the server: the browser gets the first door, no answers. */
 export async function startEscapePractice(room: string): Promise<PracticeResult> {
