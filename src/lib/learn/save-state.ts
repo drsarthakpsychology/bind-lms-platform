@@ -37,30 +37,6 @@ export async function writeLearnState(state: LearnState): Promise<LearnSaveResul
     // Size guard: a state is a few KB; refuse anything absurd.
     if (JSON.stringify(next).length > 200_000) return { ok: false, retry: false };
 
-    const { data: row, error: readErr } = await withRetry(() => supabase.from("learn_progress").select("state, updated_at").eq("user_id", user.id).maybeSingle());
-    if (readErr) {
-      // Without the stored row we cannot clamp safely, so do not write (the browser tries again).
-      console.error("saveLearnState: learn_progress read failed:", readErr.code, readErr.message);
-      return { ok: false, retry: true };
-    }
-    const prev = row ? { state: normalise(row.state), updatedDay: row.updated_at ? istToday(new Date(row.updated_at as string)) : null } : null;
-    const { state: clamp, clamped } = clampLearnSave(prev, next, istToday());
-    // Marks never go backwards: sections done, notes read, practice and
-    // activity ticks, study time and best test scores from the stored row are
-    // kept even when this copy lacks them (an older tab or device saving over a
-    // newer mark used to wipe it). Best test scores never go down (the
-    // certificate counts the best score). Module test results (the
-    // certificate's) are graded and stored only by submitModuleTest; whatever
-    // the browser sends for them is ignored.
-    const joined = prev ? mergeCopies(clamp, prev.state) : clamp;
-    const tests = keepServerTests(keepBestTests(prev?.state.study.tests, joined.study.tests), prev?.state.study.tests, serverOwnedTests());
-    // The app's used runs and checks belong to the server: a browser copy can neither add nor drop one.
-    const { usedRuns: _r, usedTickets: _t, ...rest } = joined;
-    void _r;
-    void _t;
-    const clean: LearnState = { ...rest, study: { ...joined.study, tests }, ...(prev?.state.usedRuns ? { usedRuns: prev.state.usedRuns } : {}), ...(prev?.state.usedTickets ? { usedTickets: prev.state.usedTickets } : {}) };
-    if (clamped) console.warn(`saveLearnState: clamped an implausible Learn save for ${user.id} (sent xp ${next.xp}, kept ${clean.xp})`);
-
     // Write with the service role when it is configured, so student INSERT and
     // UPDATE on learn_progress can be revoked (optional migration
     // 2026_11_learn_progress_server_writes.sql) without breaking saves. The
@@ -71,23 +47,105 @@ export async function writeLearnState(state: LearnState): Promise<LearnSaveResul
     } catch {
       writer = supabase;
     }
-    const { error } = await withRetry(() =>
-      writer.from("learn_progress").upsert({ user_id: user.id, state: clean, xp: clean.xp, updated_at: new Date().toISOString() }, { onConflict: "user_id" }),
-    );
-    if (error) console.error("saveLearnState: learn_progress write failed:", error.code, error.message);
-    // A module just finished: award its badge (and any mastery milestone) on
-    // the server, after the response, so the save stays fast.
-    if (!error) {
+
+    let clamped = false;
+    // The row is written only while it still carries the `updated_at` that was
+    // read (the rule of updateLearnStateChecked below). If a server writer (a
+    // graded module test, a paid run, a streak repair) saved in between, the
+    // row is read again and this copy joined onto the newer one, so neither
+    // save is lost.
+    for (let attempt = 0; attempt < WRITE_TRIES; attempt++) {
+      const { data: row, error: readErr } = await withRetry(() => supabase.from("learn_progress").select("state, updated_at, xp").eq("user_id", user.id).maybeSingle());
+      if (readErr) {
+        // Without the stored row we cannot clamp safely, so do not write (the browser tries again).
+        console.error("saveLearnState: learn_progress read failed:", readErr.code, readErr.message);
+        return { ok: false, retry: true };
+      }
+      // The stamp as read, kept apart from the row: the write below is checked against it.
+      const seenStamp = (row?.updated_at as string | null | undefined) ?? null;
+      const prev = row ? { state: normalise(row.state), updatedDay: row.updated_at ? istToday(new Date(row.updated_at as string)) : null } : null;
+      const r = clampLearnSave(prev, next, istToday());
+      const clamp = r.state;
+      // Marks never go backwards: sections done, notes read, practice and
+      // activity ticks, study time and best test scores from the stored row are
+      // kept even when this copy lacks them (an older tab or device saving over a
+      // newer mark used to wipe it). Best test scores never go down (the
+      // certificate counts the best score). Module test results (the
+      // certificate's) are graded and stored only by submitModuleTest; whatever
+      // the browser sends for them is ignored.
+      const joined = prev ? mergeCopies(clamp, prev.state) : clamp;
+      const tests = keepServerTests(keepBestTests(prev?.state.study.tests, joined.study.tests), prev?.state.study.tests, serverOwnedTests());
+      // The app's used runs and checks belong to the server: a browser copy can neither add nor drop one.
+      const { usedRuns: _r, usedTickets: _t, ...rest } = joined;
+      void _r;
+      void _t;
+      const clean: LearnState = { ...rest, study: { ...joined.study, tests }, ...(prev?.state.usedRuns ? { usedRuns: prev.state.usedRuns } : {}), ...(prev?.state.usedTickets ? { usedTickets: prev.state.usedTickets } : {}) };
+      if (r.clamped && !clamped) console.warn(`saveLearnState: clamped an implausible Learn save for ${user.id} (sent xp ${next.xp}, kept ${clean.xp})`);
+      clamped = clamped || r.clamped;
+
+      // Nothing to store: the row already holds exactly this state and these
+      // points (a second tab, the app asking again after a lost answer).
+      if (row && Number(row.xp) === clean.xp && sameJson(clean, row.state)) return { ok: true, clamped, state: clean };
+
+      const stamp = new Date().toISOString();
+      let stored = false;
+      if (!row) {
+        const { error } = await withRetry(() => writer.from("learn_progress").insert({ user_id: user.id, state: clean, xp: clean.xp, updated_at: stamp }));
+        // 23505: a first save landed in between (or our own insert did, and only its answer was lost). Read it and go again.
+        if (error && error.code !== "23505") {
+          console.error("saveLearnState: learn_progress write failed:", error.code, error.message);
+          return { ok: false, clamped, retry: true };
+        }
+        stored = !error;
+      } else {
+        const { data, error } = await withRetry(() => {
+          const q = writer.from("learn_progress").update({ state: clean, xp: clean.xp, updated_at: stamp }).eq("user_id", user.id);
+          return (seenStamp ? q.eq("updated_at", seenStamp) : q.is("updated_at", null)).select("user_id");
+        });
+        if (error) {
+          console.error("saveLearnState: learn_progress write failed:", error.code, error.message);
+          return { ok: false, clamped, retry: true };
+        }
+        stored = Boolean(data?.length);
+      }
+      if (!stored) continue;
+      // A module just finished: award its badge (and any mastery milestone) on
+      // the server, after the response, so the save stays fast.
       const finished = newlyFinishedModules(prev?.state.study ?? null, clean.study, moduleFacets());
       if (finished.length && process.env.SUPABASE_SERVICE_ROLE_KEY) {
         after(() => awardEligibleBadges(createAdminClient(), user.id, null).then(() => undefined, (e) => console.warn("module badge award failed:", e instanceof Error ? e.message : e)));
       }
+      return { ok: true, clamped, state: clean };
     }
-    return error ? { ok: false, clamped, retry: true } : { ok: true, clamped, state: clean };
+    // Other saves kept landing in between: the browser keeps its copy and sends it again.
+    console.warn(`saveLearnState: learn_progress for ${user.id} kept changing, save put off`);
+    return { ok: false, clamped, retry: true };
   } catch (e) {
     console.error("saveLearnState failed:", e instanceof Error ? e.message : e);
     return { ok: false, retry: true };
   }
+}
+
+/** How many times a save reads the row again when another save landed in between. */
+const WRITE_TRIES = 3;
+
+/** JSON text with object keys in order, so two copies of one state compare equal however they were built. */
+function ordered(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(ordered);
+  if (v && typeof v === "object") {
+    const out: Record<string, unknown> = {};
+    for (const k of Object.keys(v as Record<string, unknown>).sort()) {
+      const x = (v as Record<string, unknown>)[k];
+      if (x !== undefined) out[k] = ordered(x);
+    }
+    return out;
+  }
+  return v;
+}
+
+/** True when two values are the same JSON (key order and `undefined` fields aside). */
+export function sameJson(a: unknown, b: unknown): boolean {
+  return JSON.stringify(ordered(a)) === JSON.stringify(ordered(b));
 }
 
 /** Module ids whose test result only the server may write (the certificate's tests). */
