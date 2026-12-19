@@ -1,9 +1,12 @@
 import * as React from "react";
 import Link from "next/link";
 
+import { Check } from "lucide-react";
+
+import { setupSummary, type SetupLine } from "@/lib/admin/cohort-setup";
 import { cn } from "@/lib/utils";
 import { CohortMembersList } from "./cohort-members";
-import { AdminPage, Block, Empty, Figures, Meter, More, Notice, RowLink, Rows, Status, ViewTabs, btn, nameLink, table, type Tone } from "./kit";
+import { AdminPage, Block, Empty, Figures, Meter, More, Notice, RowLink, Rows, Status, ViewTabs, btn, nameLink, rowList, table, type Tone } from "./kit";
 
 const STATUS: Record<string, { label: string; tone: Tone }> = {
   upcoming: { label: "Upcoming", tone: "info" },
@@ -167,10 +170,11 @@ export function CohortDetailV2({
   );
 }
 
-export function CohortOverviewV2({ figures, links }: { figures: { value: React.ReactNode; label: string; href?: string }[]; links: { href: string; label: string; primary?: boolean }[] }) {
+export function CohortOverviewV2({ figures, links, setup }: { figures: { value: React.ReactNode; label: string; href?: string }[]; links: { href: string; label: string; primary?: boolean }[]; /** The Set up checklist. Left out for a cohort that has ended. */ setup?: readonly SetupLine[] }) {
   return (
     <>
       <Figures items={figures} />
+      {setup?.length ? <SetupChecklist lines={setup} /> : null}
       <Block title="Next">
         <Rows>
           {links.map((l) => (
@@ -179,6 +183,43 @@ export function CohortOverviewV2({ figures, links }: { figures: { value: React.R
         </Rows>
       </Block>
     </>
+  );
+}
+
+/**
+ * Set up: what is done and what is left, each line a link to the screen that
+ * finishes it. While something is open the list is on screen with the next
+ * step marked; once everything is done it folds to one quiet line.
+ */
+export function SetupChecklist({ lines }: { lines: readonly SetupLine[] }) {
+  const { done, total, next } = setupSummary(lines);
+  const list = (
+    <ol className={rowList}>
+      {lines.map((l) => (
+        <li key={l.id} className="min-w-0">
+          <Link href={l.href} aria-current={next?.id === l.id ? "step" : undefined} className="group/row -mx-2 flex min-h-14 min-w-0 items-center gap-3 rounded-lg px-2 py-2.5 outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring">
+            <span aria-hidden className={cn("grid size-5 shrink-0 place-items-center rounded-full border", l.done ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)]")}>
+              {l.done ? <Check className="size-3" strokeWidth={3} /> : null}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className={cn("type-body [overflow-wrap:anywhere]", l.done ? "text-muted-foreground" : "font-semibold")}>
+                <span className="sr-only">{l.done ? "Done: " : "To do: "}</span>
+                {l.label}
+              </span>
+              <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{l.detail}</span>
+            </span>
+            {next?.id === l.id ? <span className="shrink-0 type-small font-semibold text-link">Do this next</span> : null}
+            <span aria-hidden className="shrink-0 text-muted-foreground">›</span>
+          </Link>
+        </li>
+      ))}
+    </ol>
+  );
+  if (!next) return <More summary={`Set up: all ${total} steps done`}>{list}</More>;
+  return (
+    <Block title="Set up" count={`${done} of ${total} done`}>
+      {list}
+    </Block>
   );
 }
 

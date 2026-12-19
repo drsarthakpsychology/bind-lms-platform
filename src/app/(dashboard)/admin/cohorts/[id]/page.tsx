@@ -16,6 +16,9 @@ import { cn } from "@/lib/utils";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { btn, toneOf, Empty } from "../../_v2/kit";
+import { cohortSetup, type CohortSetupInput } from "@/lib/admin/cohort-setup";
+import { loadOpdSettings, loadTimetable, loadTrackers } from "../../../_clinic/bridge";
+import { loadTeams } from "../../../_clinic/team-bridge";
 import { CohortDetailV2, CohortMembersV2, CohortMessagesV2, CohortOverviewV2, CohortProgressListV2, CohortSettingsV2 } from "../../_v2/cohorts";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +32,27 @@ const TABS = [
   { id: "settings", label: "Settings" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
+
+/**
+ * The clinic half of the Set up checklist, read with the same loaders the
+ * Clinic screens use. Each read stands alone: one that fails (or a clinic not
+ * switched on yet) only leaves its lines out.
+ */
+async function loadClinicSetup(cohortId: string): Promise<CohortSetupInput["clinic"]> {
+  const safe = <T,>(p: Promise<T>) => p.catch(() => null);
+  const [trackers, settings, teams, timetable] = await Promise.all([safe(loadTrackers(cohortId)), safe(loadOpdSettings(cohortId)), safe(loadTeams(cohortId)), safe(loadTimetable(cohortId))]);
+  if (!trackers?.ok) return null;
+  const rows = trackers.data.rows;
+  return {
+    students: rows.length,
+    withBatch: rows.filter((r) => r.batch).length,
+    withLeaves: rows.filter((r) => r.leave.allowance > 0).length,
+    withCases: rows.filter((r) => r.cases.total > 0).length,
+    seatsSet: settings?.ok ? Object.values(settings.data.seats ?? {}).some((d) => (d.morning ?? 0) > 0 || (d.evening ?? 0) > 0) : null,
+    teams: teams?.ok && teams.data.ready ? teams.data.teams.length : null,
+    timetableSlots: timetable?.ok ? timetable.data.slots.length : null,
+  };
+}
 
 const hm = (min: number) => (min >= 60 ? `${Math.floor(min / 60)}h ${min % 60}m` : `${min}m`);
 /**
@@ -60,6 +84,18 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
   if (uiV2For(await readFlags(), me.role)) {
     const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
     const notifyHref = `/admin/emails?folder=notify&to=${encodeURIComponent(emails)}`;
+    // Set up: only on Overview, and not for a cohort that has ended.
+    const setup =
+      tab === "overview" && cohort.status !== "ended"
+        ? cohortSetup({
+            cohortId: id,
+            members: n,
+            lecturesShared: lessonIds.size,
+            lecturesInCourse: cohort.course_id ? lessons.filter((l) => l.course_id === cohort.course_id).length || null : null,
+            startsOn: cohort.starts_on ? day(cohort.starts_on) : null,
+            clinic: await loadClinicSetup(id),
+          })
+        : undefined;
     return (
       <CohortDetailV2
         id={id}
@@ -79,6 +115,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
       >
         {tab === "overview" ? (
           <CohortOverviewV2
+            setup={setup}
             figures={[
               { value: `${week}/${n}`, label: "active this week" },
               { value: `${pct}%`, label: "of their lectures finished" },
