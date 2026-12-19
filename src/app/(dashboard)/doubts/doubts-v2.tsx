@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useDraft } from "@/lib/hooks/use-draft";
+import { useGrow } from "@/lib/hooks/use-grow";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, ChevronRight, Loader2, Lock, Plus, Send, ThumbsUp } from "lucide-react";
@@ -64,6 +65,7 @@ export function DoubtsV2({
   const heading = headingDraft.value;
   const setHeading = headingDraft.setValue;
   const body = bodyDraft.value;
+  const bodyBox = useGrow(body, open);
   const setBody = bodyDraft.setValue;
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
@@ -150,7 +152,7 @@ export function DoubtsV2({
               <label htmlFor="doubt-body" className={labelClass}>
                 More detail <span className="font-medium text-muted-foreground">(optional)</span>
               </label>
-              <textarea id="doubt-body" value={body} onChange={(e) => setBody(e.target.value)} rows={3} placeholder="What have you tried, or where did you get stuck?" className={cn(fieldClass, "max-h-[60vh] min-h-24 resize-none leading-relaxed [field-sizing:content]")} />
+              <textarea ref={bodyBox} id="doubt-body" value={body} onChange={(e) => setBody(e.target.value)} rows={3} placeholder="What have you tried, or where did you get stuck?" className={cn(fieldClass, "max-h-[60vh] min-h-24 resize-none leading-relaxed [field-sizing:content]")} />
             </div>
             {complaintish && heading ? (
               <Tint className="flex flex-col gap-3">
@@ -260,6 +262,7 @@ export function DoubtThreadV2({ thread, cohortId, viewerId }: { thread: DoubtThr
   // An answer being written is kept on this device until it is sent.
   const bodyDraft = useDraft(`doubt-reply:${viewerId}:${thread.id}`);
   const body = bodyDraft.value;
+  const bodyBox = useGrow(body);
   const setBody = bodyDraft.setValue;
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
@@ -372,6 +375,7 @@ export function DoubtThreadV2({ thread, cohortId, viewerId }: { thread: DoubtThr
             {thread.kind === "doubt" ? "Help out: add your answer" : "Add to your message"}
           </h2>
           <textarea
+            ref={bodyBox}
             aria-labelledby="doubt-answer"
             value={body}
             onChange={(e) => setBody(e.target.value)}

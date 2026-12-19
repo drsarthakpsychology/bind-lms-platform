@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Bookmark, BookmarkCheck, Check, Eye, P
 import { selfMark } from "@/lib/prep/long";
 import { DRAFT_MAX, draftKey, parseList, setInList, ticksKey, useIdList, useStored, writeStored } from "@/lib/prep/long-store";
 import { countWords } from "@/lib/course/words";
+import { useGrow } from "@/lib/hooks/use-grow";
 import { cn } from "@/lib/utils";
 import { btnInk, btnPlain, btnPrimary, card } from "./ui";
 
@@ -51,18 +52,11 @@ export function LongPractice({ id, viewerId, keyPoints, pitfalls, answer, study,
   const answerRef = React.useRef<HTMLHeadingElement>(null);
   const mine = useStored(draftKey(viewerId, id)) ?? "";
   const [editing, setEditing] = React.useState(false);
-  const areaRef = React.useRef<HTMLTextAreaElement>(null);
   const areaId = React.useId();
   const words = countWords(mine);
   const writing = !shown || editing;
-
-  // Browsers without `field-sizing` (older Safari and Firefox): grow the box by hand.
-  React.useLayoutEffect(() => {
-    const el = areaRef.current;
-    if (!el || (typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content"))) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight + 4}px`;
-  }, [mine, writing]);
+  // Grows with the text in every browser.
+  const areaRef = useGrow(mine, writing);
 
   function reveal() {
     setShown(true);
