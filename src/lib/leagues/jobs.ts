@@ -55,7 +55,13 @@ export async function closeWeek(admin: Admin, week: string): Promise<{ closed: n
   const { rows, ready } = await loadWeekRows(admin, week);
   if (!ready) return { closed: 0, error: "league_weeks is missing (run 2026_11_leagues.sql)." };
   if (!rows.length || rows.every((r) => r.result)) return { closed: 0, error: null };
-  const pts = await pointsBetween(admin, week, addDays(week, 7));
+  // Strict: a week is never closed on points from a read that did not finish.
+  let pts: Awaited<ReturnType<typeof pointsBetween>>;
+  try {
+    pts = await pointsBetween(admin, week, addDays(week, 7), undefined, { strict: true });
+  } catch (e) {
+    return { closed: 0, error: `close week: ${e instanceof Error ? e.message : String(e)}` };
+  }
   const done = closeRows(rows, new Map([...pts].map(([k, v]) => [k, v.total])));
   const groupOf = new Map(rows.map((r) => [r.user_id, r.group_no]));
   const now = new Date().toISOString();
@@ -81,6 +87,9 @@ async function saveWeek(admin: Admin, week: string, students: readonly Student[]
 
 type SnapRow = { user_id: string; taken_on: string; week: string; league_rank: number | null; points: number; percentile: number | null; ahead: string[] | null };
 
+/** Added to the errors when the job stops before saving anything further. */
+const STOPPED = "stopped early: nothing more was saved, run the job again";
+
 export type StandingReport = { week: string; monday: boolean; closed: number; students: number; notified: number; snapshots: number; badges: number; catalog: number; errors: string[] };
 
 export async function runStandingJob(now: Date = new Date(), opts: { notify?: boolean } = {}): Promise<StandingReport> {
@@ -99,21 +108,41 @@ export async function runStandingJob(now: Date = new Date(), opts: { notify?: bo
   if (monday) {
     const c = await closeWeek(admin, previousWeek(week));
     report.closed = c.closed;
-    if (c.error) errors.push(c.error);
+    if (c.error) {
+      // This week's groups are built from last week's results: stop here, a re-run finishes the job.
+      errors.push(c.error, STOPPED);
+      return report;
+    }
   }
 
   // 2. Points now, and this week's groups.
   const students = await loadStudents(admin);
   report.students = students.length;
-  const pts = await pointsBetween(admin, week, addDays(week, 7));
+  if (!students.length) {
+    // No students at all means the read failed, not that the school is empty.
+    errors.push("students: none could be read", STOPPED);
+    return report;
+  }
+  let pts: Awaited<ReturnType<typeof pointsBetween>>;
+  try {
+    // Strict: points from a read that did not finish are never saved.
+    pts = await pointsBetween(admin, week, addDays(week, 7), undefined, { strict: true });
+  } catch (e) {
+    errors.push(`points: ${e instanceof Error ? e.message : String(e)}`, STOPPED);
+    return report;
+  }
   const wp = new Map([...pts].map(([k, v]) => [k, v.total]));
   const { groups, error } = await saveWeek(admin, week, students, wp);
   if (error) errors.push(`league_weeks: ${error}`);
 
   // 3. Percentiles (private) on all-time overall points.
   const by = new Map(students.map((s) => [s.id, s]));
+  // loadStandingFresh throws when any part of its read fails. Then no
+  // percentile is worked out at all: none is saved and none is sent.
+  let standingOk = true;
   const standing = await loadStandingFresh().catch((e: unknown) => {
-    errors.push(`standing: ${e instanceof Error ? e.message : String(e)}`);
+    standingOk = false;
+    errors.push(`standing: ${e instanceof Error ? e.message : String(e)} (percentiles left as they were)`);
     return { rows: [] as { userId: string; points: number }[] };
   });
   const overall = new Map(standing.rows.filter((r) => by.has(r.userId)).map((r) => [r.userId, r.points]));
@@ -142,7 +171,7 @@ export async function runStandingJob(now: Date = new Date(), opts: { notify?: bo
   for (const g of groups.groups) byGroup.set(g.groupNo, [...(byGroup.get(g.groupNo) ?? []), g.userId]);
   const tierOf = new Map(groups.groups.map((g) => [g.userId, g.tier]));
 
-  const snapshots: SnapRow[] = [];
+  const snapshots: (Omit<SnapRow, "percentile"> & { percentile?: number | null })[] = [];
   const messages: { userId: string; title: string; body: string }[] = [];
   for (const [, ids] of byGroup) {
     const ranked = rankGroup(ids.map((id) => ({ userId: id, tier: clampTier(tierOf.get(id)), points: wp.get(id) ?? 0 })));
@@ -150,11 +179,13 @@ export async function runStandingJob(now: Date = new Date(), opts: { notify?: bo
     const pointsList = ranked.map((r) => r.points);
     ranked.forEach((r, i) => {
       const ahead = ranked.filter((o) => o.points > r.points).map((o) => o.userId);
-      const pct = percentileOf(overall.get(r.userId) ?? 0, allOverall.length ? allOverall : [0]);
+      const pct = standingOk ? percentileOf(overall.get(r.userId) ?? 0, allOverall.length ? allOverall : [0]) : null;
       const mine = past.get(r.userId) ?? [];
       const baseline = [...mine].reverse().find((s) => s.taken_on < month) ?? mine.find((s) => s.taken_on >= month);
-      const delta = baseline?.percentile == null ? null : pct.percentile - baseline.percentile;
-      snapshots.push({ user_id: r.userId, taken_on: today, week, league_rank: r.rank, points: r.points, percentile: pct.percentile, ahead });
+      const delta = !pct || baseline?.percentile == null ? null : pct.percentile - baseline.percentile;
+      // Without a percentile the column is left out of the row, so a re-run of
+      // the job on the same day never wipes one that was saved earlier.
+      snapshots.push({ user_id: r.userId, taken_on: today, week, league_rank: r.rank, points: r.points, ...(pct ? { percentile: pct.percentile } : {}), ahead });
       const last = [...mine].reverse().find((s) => s.week === week);
       const closed = monday ? groups.closed.get(r.userId) ?? null : null;
       const active = r.points > 0 || (closed && closed.points > 0) || (last && last.points > 0);
@@ -168,7 +199,7 @@ export async function runStandingJob(now: Date = new Date(), opts: { notify?: bo
         names,
         closed: closed ? { rank: closed.rank, tier: closed.tier, result: closed.result, nextTier: closed.nextTier } : null,
         zone: zone.kind === "none" ? null : zone.text,
-        percentile: percentileLine(pct, delta),
+        percentile: pct ? percentileLine(pct, delta) : null,
       });
       messages.push({ userId: r.userId, ...u });
     });

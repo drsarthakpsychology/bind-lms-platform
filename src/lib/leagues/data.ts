@@ -1,3 +1,4 @@
+import { DbUnreachableError, isDbUnreachable } from "@/lib/db/unreachable";
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
@@ -82,16 +83,23 @@ async function loadDifficulty(admin: Admin): Promise<(item: string) => Difficult
 }
 
 /**
+ * `strict`: throw (DbUnreachableError) when a read failed because the database
+ * could not be reached, instead of counting that student's part as zero. For
+ * the jobs that SAVE results; pages keep the soft answer.
+ */
+export type PointsOptions = { strict?: boolean };
+
+/**
  * League points for the IST days from `from` (inclusive) to `to` (exclusive),
  * for everyone (or only `only`).
  */
-export async function pointsBetween(admin: Admin, from: string, to: string, only?: string[]): Promise<Map<string, PointsBreakdown>> {
-  const [map] = await pointsWindows(admin, [[from, to]], only);
+export async function pointsBetween(admin: Admin, from: string, to: string, only?: string[], opts: PointsOptions = {}): Promise<Map<string, PointsBreakdown>> {
+  const [map] = await pointsWindows(admin, [[from, to]], only, opts);
   return map;
 }
 
 /** League points for several windows at once (one read of the data). */
-export async function pointsWindows(admin: Admin, windows: readonly (readonly [string, string])[], only?: string[]): Promise<Map<string, PointsBreakdown>[]> {
+export async function pointsWindows(admin: Admin, windows: readonly (readonly [string, string])[], only?: string[], opts: PointsOptions = {}): Promise<Map<string, PointsBreakdown>[]> {
   if (!windows.length) return [];
   const lo = windows.reduce((a, w) => (w[0] < a ? w[0] : a), windows[0][0]);
   const hi = windows.reduce((a, w) => (w[1] > a ? w[1] : a), windows[0][1]);
@@ -120,6 +128,12 @@ export async function pointsWindows(admin: Admin, windows: readonly (readonly [s
           loadDifficulty(admin),
         ] as const),
   );
+
+  if (opts.strict) {
+    for (const [name, r] of [["learn_progress", learn], ["xp_ledger", ledger], ["learn_events", events]] as const) {
+      if (r.error && isDbUnreachable(r.error)) throw new DbUnreachableError(`league points: the ${name} read failed (${r.error.message ?? ""})`);
+    }
+  }
 
   type L = { source: string; amount: number; at: string };
   // Push into each person's list (copying the list on every row was quadratic).
