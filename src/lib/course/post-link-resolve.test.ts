@@ -263,6 +263,62 @@ describe("resolvePostLink: the safety policy", () => {
     expect(n.fetched.length).toBe(1);
   });
 
+  it("a name lookup that never answers cannot hold the hand-in: the whole check ends within 5 seconds", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetched: string[] = [];
+      const done = resolvePostLink(SHORT, { lookup: () => new Promise<string[]>(() => undefined), fetch: async (url) => (fetched.push(url), new Response("")) });
+      let outcome: unknown = null;
+      void done.then((o) => (outcome = o));
+      await vi.advanceTimersByTimeAsync(RESOLVE_POLICY.hopTimeoutMs - 1);
+      expect(outcome).toBeNull();
+      await vi.advanceTimersByTimeAsync(RESOLVE_POLICY.totalTimeoutMs - RESOLVE_POLICY.hopTimeoutMs + 1);
+      expect(outcome).toEqual({ outcome: "undecided", why: "slow" });
+      expect(fetched).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("slow lookups on every hop add up to no more than 5 seconds in all", async () => {
+    vi.useFakeTimers();
+    try {
+      const t0 = Date.now();
+      const hop = (i: number) => `https://www.linkedin.com/shorts/hop${i}`;
+      let n = 0;
+      // Each lookup takes 2 seconds; each fetch answers at once with one more redirect.
+      const done = resolvePostLink(SHORT, {
+        lookup: () => new Promise<string[]>((r) => setTimeout(() => r([PUBLIC_IP]), 2000)),
+        fetch: async () => new Response(null, { status: 302, headers: { location: hop(++n) } }),
+      });
+      let outcome: unknown = null;
+      let endedAt = 0;
+      void done.then((o) => ((outcome = o), (endedAt = Date.now())));
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(outcome).toEqual({ outcome: "undecided", why: "slow" });
+      expect(endedAt - t0).toBeLessThanOrEqual(RESOLVE_POLICY.totalTimeoutMs);
+      expect(n).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a fetch that ignores its time limit cannot hold the hand-in either", async () => {
+    vi.useFakeTimers();
+    try {
+      const t0 = Date.now();
+      const done = resolvePostLink(SHORT, { lookup: async () => [PUBLIC_IP], fetch: () => new Promise<Response>(() => undefined) });
+      let outcome: unknown = null;
+      let endedAt = 0;
+      void done.then((o) => ((outcome = o), (endedAt = Date.now())));
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(outcome).toEqual({ outcome: "undecided", why: "slow" });
+      expect(endedAt - t0).toBeLessThanOrEqual(RESOLVE_POLICY.totalTimeoutMs);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("sends no cookies, follows no redirect by itself, and sets a time limit", async () => {
     const n = net({ [SHORT]: { status: 301, location: POST } });
     await resolvePostLink(SHORT, n.deps);

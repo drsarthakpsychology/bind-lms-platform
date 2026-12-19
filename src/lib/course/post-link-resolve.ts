@@ -15,7 +15,7 @@ import { LINK_MESSAGES, linkedInHostClass, readPostLink } from "./post-link";
  *    of them is private, local or reserved;
  *  - redirects are followed by hand, 5 hops at most;
  *  - no cookies are sent or kept, and no page of ours is named as the sender;
- *  - 2.5 seconds per hop and 5 seconds in all;
+ *  - 2.5 seconds per hop and 5 seconds in all, name lookups included;
  *  - at most 64 KB of a page is read.
  *
  * It never throws and never blocks a hand-in because LinkedIn was slow, shut
@@ -172,76 +172,108 @@ export async function resolvePostLink(startUrl: string, deps: Partial<ResolveDep
       if (seen.has(url.href)) return undecided("loop");
       seen.add(url.href);
 
-      const left = RESOLVE_POLICY.totalTimeoutMs - (d.now() - started);
-      if (left <= 0) return undecided("slow");
+      const timeLeft = () => RESOLVE_POLICY.totalTimeoutMs - (d.now() - started);
+      if (timeLeft() <= 0) return undecided("slow");
 
-      let addresses: string[];
+      // The name lookup has no time limit of its own, so it is raced against the time that is left.
+      let addresses: string[] | typeof TOO_SLOW;
       try {
-        addresses = await d.lookup(url.hostname);
+        addresses = await within(d.lookup(url.hostname), Math.min(RESOLVE_POLICY.hopTimeoutMs, timeLeft()));
       } catch {
         return undecided("lookup_failed");
       }
+      if (addresses === TOO_SLOW) return undecided("slow");
       if (!addresses.length || addresses.some(isPrivateAddress)) return undecided("private_address");
 
+      const left = timeLeft();
+      if (left <= 0) return undecided("slow");
       const signal = AbortSignal.timeout(Math.max(1, Math.min(RESOLVE_POLICY.hopTimeoutMs, left)));
-      const res = await d.fetch(url.href, {
-        method: "GET",
-        redirect: "manual",
-        credentials: "omit",
-        cache: "no-store",
-        referrerPolicy: "no-referrer",
-        signal,
-        headers: { accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5", "accept-language": "en", "user-agent": "Mozilla/5.0 (compatible; post-link-check)" },
-      });
-
-      if (res.status >= 300 && res.status < 400) {
-        await res.body?.cancel().catch(() => undefined);
-        const location = res.headers.get("location");
-        if (!location) return undecided("redirect_without_address");
-        let next: URL;
-        try {
-          next = new URL(location, url);
-        } catch {
-          return undecided("redirect_without_address");
-        }
-        if (next.protocol !== "https:" && next.protocol !== "http:") return undecided("unsafe_address");
-        // Leaving LinkedIn is a clear answer, and that host is never fetched.
-        if (!isAllowedHost(next.hostname)) return { outcome: "refuse", message: notAPost, why: "left_linkedin" };
-        const r = readPostLink(next.href, "linkedin");
-        if (r.verdict === "post" && r.url && r.key) return { outcome: "post", url: r.url, key: r.key, handle: r.handle };
-        // A sign-in page, the home page or the feed is where LinkedIn sends every signed-out reader: it says nothing.
-        if (r.verdict === "not_post" && (r.why === "wall" || r.why === "home")) return undecided("sign_in_page");
-        // Only a short link is refused for where it leads. A LinkedIn address the reader did not know may be a
-        // real post that LinkedIn bounces a signed-out server away from, so it is kept for the reviewer.
-        if (r.verdict === "not_post") return startedShort ? { outcome: "refuse", message: notAPost, why: `leads_to_${r.why}` } : undecided(`leads_to_${r.why}`);
-        if (r.verdict !== "cannot_tell" || !r.url) return undecided("redirect_unreadable");
-        // A sign-in page that only carries the link we came from says nothing new.
-        const carried = SIGN_IN_PATH.test(next.pathname);
-        if (carried && seen.has(safeHop(r.url)?.href ?? "")) return undecided("sign_in_page");
-        current = carried ? r.url : next.href;
-        continue;
-      }
-
-      if (res.status === 404 || res.status === 410) {
-        await res.body?.cancel().catch(() => undefined);
-        // The same rule: "no such page" refuses a short link only.
-        return startedShort ? { outcome: "refuse", message: LINK_MESSAGES.notFound, why: "not_found" } : undecided("not_found");
-      }
-      if (res.status < 200 || res.status >= 300) {
-        await res.body?.cancel().catch(() => undefined);
-        return undecided(`status_${res.status}`);
-      }
-
-      const html = await readCapped(res, RESOLVE_POLICY.maxBytes);
-      for (const stated of statedAddresses(html)) {
-        const r = readPostLink(stated, "linkedin");
-        if (r.verdict === "post" && r.url && r.key) return { outcome: "post", url: r.url, key: r.key, handle: r.handle };
-      }
-      return undecided("page_names_no_post");
+      // The fetch and the reading of the page are raced as well: a fetch that ignores its signal cannot hold the hand-in.
+      const answered = await within(hopOnce(d, url, signal, startedShort, notAPost, seen), left);
+      if (answered === TOO_SLOW) return undecided("slow");
+      if ("outcome" in answered) return answered;
+      current = answered.next;
     }
     return undecided("too_many_hops");
   } catch {
     // A timeout, a dropped connection, a body that would not read: LinkedIn being slow never refuses a student.
     return undecided("network");
   }
+}
+
+const TOO_SLOW = Symbol("too slow");
+
+/** The promise's answer, or TOO_SLOW when it has not answered in `ms`. The late answer (or failure) is dropped. */
+function within<T>(work: Promise<T>, ms: number): Promise<T | typeof TOO_SLOW> {
+  work.catch(() => undefined);
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => resolve(TOO_SLOW), Math.max(1, ms));
+    work.then(
+      (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(timer);
+        reject(e);
+      },
+    );
+  });
+}
+
+/** One hop: fetch the address and read its answer. Returns the outcome, or the next address to follow. */
+async function hopOnce(d: ResolveDeps, url: URL, signal: AbortSignal, startedShort: boolean, notAPost: string, seen: Set<string>): Promise<ResolveOutcome | { next: string }> {
+  const res = await d.fetch(url.href, {
+    method: "GET",
+    redirect: "manual",
+    credentials: "omit",
+    cache: "no-store",
+    referrerPolicy: "no-referrer",
+    signal,
+    headers: { accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5", "accept-language": "en", "user-agent": "Mozilla/5.0 (compatible; post-link-check)" },
+  });
+
+  if (res.status >= 300 && res.status < 400) {
+    await res.body?.cancel().catch(() => undefined);
+    const location = res.headers.get("location");
+    if (!location) return undecided("redirect_without_address");
+    let next: URL;
+    try {
+      next = new URL(location, url);
+    } catch {
+      return undecided("redirect_without_address");
+    }
+    if (next.protocol !== "https:" && next.protocol !== "http:") return undecided("unsafe_address");
+    // Leaving LinkedIn is a clear answer, and that host is never fetched.
+    if (!isAllowedHost(next.hostname)) return { outcome: "refuse", message: notAPost, why: "left_linkedin" };
+    const r = readPostLink(next.href, "linkedin");
+    if (r.verdict === "post" && r.url && r.key) return { outcome: "post", url: r.url, key: r.key, handle: r.handle };
+    // A sign-in page, the home page or the feed is where LinkedIn sends every signed-out reader: it says nothing.
+    if (r.verdict === "not_post" && (r.why === "wall" || r.why === "home")) return undecided("sign_in_page");
+    // Only a short link is refused for where it leads. A LinkedIn address the reader did not know may be a
+    // real post that LinkedIn bounces a signed-out server away from, so it is kept for the reviewer.
+    if (r.verdict === "not_post") return startedShort ? { outcome: "refuse", message: notAPost, why: `leads_to_${r.why}` } : undecided(`leads_to_${r.why}`);
+    if (r.verdict !== "cannot_tell" || !r.url) return undecided("redirect_unreadable");
+    // A sign-in page that only carries the link we came from says nothing new.
+    const carried = SIGN_IN_PATH.test(next.pathname);
+    if (carried && seen.has(safeHop(r.url)?.href ?? "")) return undecided("sign_in_page");
+    return { next: carried ? r.url : next.href };
+  }
+
+  if (res.status === 404 || res.status === 410) {
+    await res.body?.cancel().catch(() => undefined);
+    // The same rule: "no such page" refuses a short link only.
+    return startedShort ? { outcome: "refuse", message: LINK_MESSAGES.notFound, why: "not_found" } : undecided("not_found");
+  }
+  if (res.status < 200 || res.status >= 300) {
+    await res.body?.cancel().catch(() => undefined);
+    return undecided(`status_${res.status}`);
+  }
+
+  const html = await readCapped(res, RESOLVE_POLICY.maxBytes);
+  for (const stated of statedAddresses(html)) {
+    const r = readPostLink(stated, "linkedin");
+    if (r.verdict === "post" && r.url && r.key) return { outcome: "post", url: r.url, key: r.key, handle: r.handle };
+  }
+  return undecided("page_names_no_post");
 }
