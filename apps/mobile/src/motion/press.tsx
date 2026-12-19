@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
 import { GestureDetector, useLongPressGesture } from "react-native-gesture-handler";
-import Animated, { makeMutable, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnUI } from "react-native-worklets";
 
 import { haptic } from "@/lib/haptics";
@@ -29,13 +29,12 @@ const SAME_TOUCH_MS = 60;
 const LATE_JS_MS = 700;
 
 // One finger, one pressed thing: when a button sits inside a card, both see the finger land.
-// The deepest one takes it, and only the owner shows the press. UI thread only.
-const owner = makeMutable(0);
-const ownerDepth = makeMutable(0);
-const ownerAt = makeMutable(0);
-let nextId = 1;
-const Depth = React.createContext(0);
-
+// The inner one tells each thing it sits inside "this touch is mine" (their own `coveredAt`), so
+// only it shows the press. Every value here belongs to one pressable thing: a finger landing
+// re-runs the animated style of that thing and the ones around it, never of the whole screen.
+type Cover = SharedValue<number>;
+const NONE: Cover[] = [];
+const Inside = React.createContext<Cover[]>(NONE);
 const Rooted = React.createContext(false);
 
 /**
@@ -46,11 +45,6 @@ const Rooted = React.createContext(false);
  */
 export function PressRoot({ children }: { children: React.ReactNode }) {
   return <Rooted.Provider value>{children}</Rooted.Provider>;
-}
-
-/** Tells pressable things inside that they sit inside another pressable thing. */
-export function PressDepth({ depth, children }: { depth: number; children: React.ReactNode }) {
-  return <Depth.Provider value={depth}>{children}</Depth.Provider>;
 }
 
 /** The value a press moves to, with its animation. Runs on the UI thread. */
@@ -74,53 +68,60 @@ export function pressTo(v: 0 | 1, move: PressMove, reduce: boolean): number {
  */
 export function usePressFeel(move: PressMove = "spring", enabled = true, /** Tests find the gesture as `<testID>:feel`. */ testID?: string) {
   const reduce = useReducedMotion();
-  const depth = React.useContext(Depth) + 1;
-  const [id] = React.useState(() => nextId++);
+  const around = React.useContext(Inside);
   const p = useSharedValue(0);
   const held = useSharedValue(false);
   const lastUi = useSharedValue(0);
-  const gesture = useLongPressGesture({
-    enabled,
-    testID: testID ? `${testID}:feel` : undefined,
-    minDuration: NEVER_MS,
-    maxDistance: PRESS_SLOP,
-    cancelsTouchesInView: false,
-    cancelsJSResponder: false,
-    onBegin: () => {
-      "worklet";
-      pressBegin(p, held, lastUi, id, depth, move, reduce);
-    },
-    onFinalize: () => {
-      "worklet";
-      pressEnd(p, held, move, reduce);
-    },
-  });
+  const beganAt = useSharedValue(0);
+  const coveredAt = useSharedValue(-1e12);
+  // One config object for the life of the part: a new one every render would make the
+  // gesture register itself again on every redraw of every pressable thing.
+  const config = React.useMemo(
+    () => ({
+      enabled,
+      testID: testID ? `${testID}:feel` : undefined,
+      minDuration: NEVER_MS,
+      maxDistance: PRESS_SLOP,
+      cancelsTouchesInView: false,
+      cancelsJSResponder: false,
+      onBegin: () => {
+        "worklet";
+        pressBegin(p, held, lastUi, beganAt, around, move, reduce);
+      },
+      onFinalize: () => {
+        "worklet";
+        pressEnd(p, held, move, reduce);
+      },
+    }),
+    [enabled, testID, p, held, lastUi, beganAt, around, move, reduce],
+  );
+  const gesture = useLongPressGesture(config);
   const read = React.useCallback(() => {
     "worklet";
-    return owner.value === id ? p.value : 0;
-  }, [id, p]);
+    // Something inside took this same touch: it shows the press, this one does not.
+    return coveredAt.value >= beganAt.value - SAME_TOUCH_MS ? 0 : p.value;
+  }, [p, beganAt, coveredAt]);
   const handlers = React.useMemo(
     () => ({
-      onPressIn: () => scheduleOnUI(jsPressIn, p, held, lastUi, id, depth, move, reduce),
+      onPressIn: () => scheduleOnUI(jsPressIn, p, held, lastUi, beganAt, move, reduce),
       onPressOut: () => scheduleOnUI(jsPressOut, p, held, move, reduce),
     }),
-    [p, held, lastUi, id, depth, move, reduce],
+    [p, held, lastUi, beganAt, move, reduce],
   );
+  // What pressable things inside this one are told: everything around this one, and this one.
+  const depth = React.useMemo(() => [...around, coveredAt], [around, coveredAt]);
   return { p, read, gesture, handlers, depth };
 }
 
 /** Finger down, seen on the UI thread. Exported for tests. */
-export function pressBegin(p: SharedValue<number>, held: SharedValue<boolean>, lastUi: SharedValue<number>, id: number, depth: number, move: PressMove, reduce: boolean): void {
+export function pressBegin(p: SharedValue<number>, held: SharedValue<boolean>, lastUi: SharedValue<number>, beganAt: SharedValue<number>, around: Cover[], move: PressMove, reduce: boolean): void {
   "worklet";
   const now = Date.now();
   held.value = true;
   lastUi.value = now;
+  beganAt.value = now;
   p.value = pressTo(1, move, reduce);
-  // Something deeper already took this same finger: it shows the press, this one does not.
-  if (now - ownerAt.value < SAME_TOUCH_MS && ownerDepth.value > depth) return;
-  owner.value = id;
-  ownerDepth.value = depth;
-  ownerAt.value = now;
+  for (let i = 0; i < around.length; i++) around[i]!.value = now;
 }
 
 /** Finger up, moved away, or the touch was taken (a scroll, a swipe). */
@@ -131,14 +132,13 @@ export function pressEnd(p: SharedValue<number>, held: SharedValue<boolean>, mov
   p.value = pressTo(0, move, reduce);
 }
 
-function jsPressIn(p: SharedValue<number>, held: SharedValue<boolean>, lastUi: SharedValue<number>, id: number, depth: number, move: PressMove, reduce: boolean): void {
+function jsPressIn(p: SharedValue<number>, held: SharedValue<boolean>, lastUi: SharedValue<number>, beganAt: SharedValue<number>, move: PressMove, reduce: boolean): void {
   "worklet";
   const now = Date.now();
   // The UI thread already showed this press (and may have let go already): do not play it twice.
   if (held.value || now - lastUi.value < LATE_JS_MS) return;
-  owner.value = id;
-  ownerDepth.value = depth;
-  ownerAt.value = now;
+  // Only the thing that really took the press hears this: it shows it.
+  beganAt.value = now + SAME_TOUCH_MS;
   p.value = pressTo(1, move, reduce);
 }
 
@@ -172,10 +172,10 @@ export function usePressScale(to = 0.97, /** Squish like something soft: wider a
  * box of its own. `depth` (from the same hook) lets pressable things inside
  * know they are inside, so only the one under the finger shows the press.
  */
-export function PressFeel({ gesture, depth, children }: { gesture: ReturnType<typeof usePressFeel>["gesture"]; depth?: number; children: React.ReactNode }) {
+export function PressFeel({ gesture, depth, children }: { gesture: ReturnType<typeof usePressFeel>["gesture"]; depth?: ReturnType<typeof usePressFeel>["depth"]; children: React.ReactNode }) {
   const rooted = React.useContext(Rooted);
   const inner = rooted ? <GestureDetector gesture={gesture}>{children}</GestureDetector> : children;
-  return depth ? <PressDepth depth={depth}>{inner}</PressDepth> : inner;
+  return depth ? <Inside.Provider value={depth}>{inner}</Inside.Provider> : inner;
 }
 
 export type PressProps = Omit<PressableProps, "style" | "children"> & {

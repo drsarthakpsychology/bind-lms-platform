@@ -144,7 +144,7 @@ describe("the pressed look starts on the UI thread", () => {
 
   it("the press worklets never wait for JS: no JS callback inside the gesture", () => {
     const src = read("motion/press.tsx");
-    const gesture = src.slice(src.indexOf("useLongPressGesture({"), src.indexOf("const read = "));
+    const gesture = src.slice(src.indexOf("const config = React.useMemo("), src.indexOf("const gesture = "));
     expect(gesture).toContain('"worklet"');
     expect(gesture).not.toMatch(/scheduleOnRN|runOnJS/);
     // It only watches the finger: it must never take the touch from the Pressable.
@@ -152,6 +152,33 @@ describe("the pressed look starts on the UI thread", () => {
     expect(gesture).toContain("cancelsTouchesInView: false");
     // The shared button no longer starts its look from a JS callback of its own.
     expect(read("ds/button.tsx")).not.toMatch(/down\.set\(/);
+  });
+
+  it("the gesture is set up once, and a finger landing wakes only the things around it", () => {
+    const src = read("motion/press.tsx");
+    // One config object for the life of the part (a new one each render re-registers the gesture).
+    expect(src).toMatch(/const config = React\.useMemo\(/);
+    expect(src).toMatch(/useLongPressGesture\(config\)/);
+    // No value shared by every pressable thing: each style reads only its own values.
+    expect(src).not.toMatch(/makeMutable/);
+  });
+
+  it("redrawing a pressable thing keeps the same gesture", async () => {
+    const seen = new Set<unknown>();
+    function Keeps() {
+      const feel = usePressFeel("spring", true, "keeps");
+      const [, redraw] = React.useState(0);
+      seen.add(feel.gesture);
+      return (
+        <PressFeel gesture={feel.gesture}>
+          <Pressable testID="keeps-redraw" onPress={() => redraw((n) => n + 1)} />
+        </PressFeel>
+      );
+    }
+    await render(<Keeps />);
+    await fireEvent.press(screen.getByTestId("keeps-redraw"));
+    await fireEvent.press(screen.getByTestId("keeps-redraw"));
+    expect(seen.size).toBe(1);
   });
 });
 
