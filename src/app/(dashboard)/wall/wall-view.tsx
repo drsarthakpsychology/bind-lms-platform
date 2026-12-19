@@ -11,7 +11,7 @@ import { StatusPill } from "@/components/mobile/status-pill";
 import { EmptyState } from "@/components/design-system/empty-state";
 import { EmptyLine, primaryButton, quietButton } from "@/components/ds";
 import { cn } from "@/lib/utils";
-import { useDraft } from "@/lib/hooks/use-draft";
+import { clearDraft, useDraft } from "@/lib/hooks/use-draft";
 import { useOffline } from "@/lib/hooks/use-offline";
 import type { ConductState } from "@/lib/wall/conduct-rules";
 import { useConductGate } from "./conduct-gate";
@@ -56,13 +56,15 @@ const REACTIONS: Array<{ key: string; label: string; icon: typeof Heart }> = [
 export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 = false, conduct }: { initialPosts: WallPost[]; /** The signed-in person: drafts are kept on this device under their own name only. */ viewerId: string; isFacultyViewer?: boolean; /** New design: same wall, plain rows instead of boxes. */ v2?: boolean; /** The posting rules before a first post. */ conduct?: ConductState | null }) {
   const [posts, setPosts] = React.useState<WallPost[]>(initialPosts);
   const gate = useConductGate(conduct);
-  const contentDraft = useDraft(`wall-composer:${viewerId}`);
+  const contentDraft = useDraft(`wall-composer:${viewerId}`, "", { adoptFrom: "wall-composer" });
   const [anonymous, setAnonymous] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [myReactions, setMyReactions] = React.useState<Record<string, Set<string>>>({});
   const [replyOpen, setReplyOpen] = React.useState<string | null>(null);
-  const replyDraft = useDraft(`wall-reply:${viewerId}`);
+  // One reply draft per post. A draft stays stored until its send has saved: while it is on its way the box only looks empty.
+  const replyKey = (postId: string) => `wall-reply:${viewerId}:${postId}`;
+  const replyDraft = useDraft(replyKey(replyOpen ?? "none"), "", { adoptFrom: replyOpen ? "wall-reply" : undefined });
   const [replyAnon, setReplyAnon] = React.useState(false);
   const [replying, setReplying] = React.useState(false);
   const [replyError, setReplyError] = React.useState<string | null>(null);
@@ -107,7 +109,7 @@ export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 =
       { id: tempId, content: text, isAnonymous: anonymous, isFaculty: false, isPinned: false, createdAt: new Date().toISOString(), replies: [], reactions: {} },
       ...prev,
     ]);
-    contentDraft.clear();
+    // The draft stays stored until the post has saved; the box only looks empty meanwhile (see composerFields).
     setComposerOpen(false);
 
     let ok = false;
@@ -125,14 +127,14 @@ export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 =
         setPosts((prev) => prev.map((p) => (p.id === tempId ? { ...p, id: j.id } : p)));
         haptic("success");
         ok = true;
+        contentDraft.clear();
       }
     } catch {
       setError("Network error. Your post is still here: try again.");
     }
     if (!ok) {
-      // Roll back the optimistic post and restore the draft.
+      // Roll back the optimistic post; the draft was never removed.
       setPosts((prev) => prev.filter((p) => p.id !== tempId));
-      contentDraft.setValue(text);
       setComposerOpen(true);
     }
     setBusy(false);
@@ -271,7 +273,7 @@ export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 =
         ],
       };
     }));
-    replyDraft.clear();
+    // Closing the box moves the draft hook off this post; the stored draft stays until the reply has saved.
     setReplyOpen(null);
 
     let ok = false;
@@ -295,6 +297,7 @@ export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 =
         }));
         haptic("success");
         ok = true;
+        clearDraft(replyKey(postId));
       }
     } catch {
       setReplyError("Network error: your reply is still here. Try again.");
@@ -305,7 +308,7 @@ export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 =
         if (p.id !== postId) return p;
         return { ...p, replies: (p.replies ?? []).filter((r) => r.id !== tempId) };
       }));
-      replyDraft.setValue(text);
+      // Opening the box again reads the stored draft back.
       setReplyOpen(postId);
     }
     setReplying(false);
@@ -314,8 +317,10 @@ export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 =
   const composerFields = (
     <>
       <MobileTextarea
-        value={contentDraft.value}
-        onChange={(e) => contentDraft.setValue(e.target.value)}
+        value={busy ? "" : contentDraft.value}
+        onChange={(e) => {
+          if (!busy) contentDraft.setValue(e.target.value);
+        }}
         rows={3}
         enterKeyHint="enter"
         placeholder="Share something with the cohort: a question, a win, a hard moment."
