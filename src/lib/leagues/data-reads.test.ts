@@ -10,7 +10,7 @@ import { fakeDb, type FakeDb } from "@/lib/test-mode/fake-db";
 vi.mock("server-only", () => ({}));
 let db: FakeDb;
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => db, createClient: async () => db }));
-vi.mock("@/lib/standing/cohort-map", () => ({ loadCohortMap: async () => new Map<string, string[]>() }));
+vi.mock("@/lib/standing/cohort-map", () => ({ loadCohortMap: async () => new Map<string, string[]>(), loadCohortMapSafe: async () => new Map<string, string[]>() }));
 
 const uid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
 const N = 1500;

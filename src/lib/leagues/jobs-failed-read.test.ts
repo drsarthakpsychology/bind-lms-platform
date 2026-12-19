@@ -10,6 +10,9 @@ const h = vi.hoisted(() => ({
   db: null as unknown,
   standing: null as null | Error,
   pointsFail: false,
+  groupsFail: false,
+  weekRowsFail: false,
+  studentsFail: false,
   students: [] as { id: string; publicName: string; cohortIds: string[] }[],
   sent: [] as { title: string; html: string }[],
   strict: [] as unknown[],
@@ -33,19 +36,32 @@ vi.mock("@/lib/notify/send", () => ({
 }));
 vi.mock("@/lib/achievements/server", () => ({ awardEligibleBadges: async () => ({ awarded: 0 }), ensureBadgeCatalog: async () => ({ added: 0, error: null }) }));
 vi.mock("@/lib/achievements/merit", () => ({ issueMeritCertificate: async () => ({}), meritAchievement: async () => ({}) }));
+const outage = (what: string) => Object.assign(new Error(`league data: the ${what} read failed (TypeError: fetch failed)`), { dbUnreachable: true });
 vi.mock("./data", () => ({
-  loadStudents: async () => h.students,
-  loadWeekRows: async () => ({ rows: [{ week: "w", user_id: "a", tier: 1, group_no: 1, points: 5, final_rank: null, result: null }], ready: true }),
+  loadStudents: async (_a: unknown, opts: unknown) => {
+    h.strict.push(["students", opts]);
+    if (h.studentsFail) throw outage("profiles");
+    return h.students;
+  },
+  loadWeekRows: async (_a: unknown, _w: string, opts: unknown) => {
+    h.strict.push(["weekRows", opts]);
+    if (h.weekRowsFail) throw outage("league_weeks");
+    return { rows: [{ week: "w", user_id: "a", tier: 1, group_no: 1, points: 5, final_rank: null, result: null }], ready: true };
+  },
   closeRows: () => [{ userId: "a", tier: 1, points: 0, rank: 1, result: "stayed", nextTier: 1 }],
-  leagueGroups: async () => ({ week: "w", persisted: true, closed: new Map(), groups: h.students.map((s) => ({ userId: s.id, tier: 1, groupNo: 1 })) }),
+  leagueGroups: async (_a: unknown, _w: string, _s: unknown, opts: unknown) => {
+    h.strict.push(["groups", opts]);
+    if (h.groupsFail) throw outage("league_weeks");
+    return { week: "w", persisted: true, closed: new Map(), groups: h.students.map((s) => ({ userId: s.id, tier: 1, groupNo: 1 })) };
+  },
   pointsBetween: async (_a: unknown, _f: string, _t: string, _only: unknown, opts: unknown) => {
-    h.strict.push(opts);
-    if (h.pointsFail) throw Object.assign(new Error("league points: the learn_events read failed (TimeoutError)"), { dbUnreachable: true });
+    h.strict.push(["points", opts]);
+    if (h.pointsFail) throw outage("learn_events");
     return new Map([["a", { total: 30 }], ["b", { total: 20 }], ["c", { total: 10 }]]);
   },
 }));
 
-import { runStandingJob } from "./jobs";
+import { runMonthlyJob, runStandingJob } from "./jobs";
 
 const THURSDAY = new Date("2026-12-17T13:30:00Z");
 const MONDAY = new Date("2026-12-14T13:30:00Z");
@@ -55,6 +71,9 @@ beforeEach(() => {
   h.db = makeTestDb({});
   h.standing = null;
   h.pointsFail = false;
+  h.groupsFail = false;
+  h.weekRowsFail = false;
+  h.studentsFail = false;
   h.sent = [];
   h.strict = [];
   h.students = ["a", "b", "c"].map((id) => ({ id, publicName: `Student ${id}`, cohortIds: [] }));
@@ -91,8 +110,8 @@ describe("weekly league job", () => {
     expect(report.errors.join(" ")).toContain("stopped early");
     expect((h.db as TestDb).log).toEqual([]);
     expect(h.sent).toEqual([]);
-    // The job asks for the strict read (throw, never zeros).
-    expect(h.strict).toEqual([{ strict: true }]);
+    // Every read the job saves from is the strict one (throw, never zeros or "not there yet").
+    expect(h.strict).toEqual([["students", { strict: true }], ["points", { strict: true }]]);
   });
 
   it("on a Monday, does not close last week or open this one when points could not be read", async () => {
@@ -109,5 +128,47 @@ describe("weekly league job", () => {
     const report = await runStandingJob(THURSDAY);
     expect(report.errors.join(" ")).toContain("students: none could be read");
     expect((h.db as TestDb).log).toEqual([]);
+  });
+
+  it("every read of a full run is the strict one", async () => {
+    await runStandingJob(MONDAY);
+    expect(h.strict.length).toBeGreaterThanOrEqual(4);
+    for (const [, opts] of h.strict as [string, unknown][]) expect(opts).toEqual({ strict: true });
+    expect((h.strict as [string, unknown][]).map(([k]) => k)).toEqual(expect.arrayContaining(["weekRows", "students", "points", "groups"]));
+  });
+
+  it("saves nothing when this week's groups (and last week's tiers) could not be read", async () => {
+    h.groupsFail = true;
+    const report = await runStandingJob(THURSDAY);
+    expect(report.errors.join(" ")).toMatch(/league groups: .*read failed/);
+    expect(report.errors.join(" ")).toContain("stopped early");
+    expect((h.db as TestDb).log).toEqual([]);
+    expect(h.sent).toEqual([]);
+  });
+
+  it("on a Monday, an outage while reading last week's rows is an error, not \"the table is missing\"", async () => {
+    h.weekRowsFail = true;
+    const report = await runStandingJob(MONDAY);
+    expect(report.errors.join(" ")).toMatch(/close week: .*league_weeks read failed/);
+    expect(report.errors.join(" ")).not.toContain("is missing");
+    expect((h.db as TestDb).log).toEqual([]);
+  });
+
+  it("saves nothing when the students (or their cohorts) could not be read", async () => {
+    h.studentsFail = true;
+    const report = await runStandingJob(THURSDAY);
+    expect(report.errors.join(" ")).toMatch(/students: .*read failed/);
+    expect((h.db as TestDb).log).toEqual([]);
+  });
+
+  it("the monthly job issues nothing when a read it decides from did not finish", async () => {
+    for (const key of ["studentsFail", "pointsFail", "weekRowsFail"] as const) {
+      h[key] = true;
+      const report = await runMonthlyJob(new Date("2027-01-01T01:00:00Z"));
+      expect(report.errors.join(" ")).toMatch(/monthly: .*read failed/);
+      expect(report).toMatchObject({ certificates: 0, titles: 0 });
+      expect((h.db as TestDb).log).toEqual([]);
+      h[key] = false;
+    }
   });
 });

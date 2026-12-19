@@ -30,10 +30,43 @@ export async function loadCohortMapStrict(): Promise<Map<string, string[]>> {
   return cohorts;
 }
 
-/** Each student's cohort ids (empty map if the cohort tables are missing or the read failed). */
+/** How long this server's last good cohort map may stand in while the read fails. */
+export const COHORT_LAST_GOOD_MS = 6 * 60 * 60 * 1000;
+let lastGood: { map: Map<string, string[]>; at: number } | null = null;
+/** Tests only. */
+export function resetCohortLastGood() {
+  lastGood = null;
+}
+
+/**
+ * Each student's cohort ids for anything that decides WHO SEES WHOM (boards,
+ * names). Read strictly; when the read fails, this server's last good map is
+ * used, and if there is none this throws. It never answers "nobody is in a
+ * cohort" for a failed read: that would put every student on one shared board.
+ * The caller must fail safe on the throw (show nothing, or "try again").
+ */
+export const loadCohortMapSafe = cache(async (): Promise<Map<string, string[]>> => {
+  try {
+    const map = await loadCohortMapStrict();
+    lastGood = { map, at: Date.now() };
+    return map;
+  } catch (e) {
+    if (lastGood && Date.now() - lastGood.at <= COHORT_LAST_GOOD_MS) {
+      console.warn("cohort map: read failed, using the last good one:", e instanceof Error ? e.message : e);
+      return lastGood.map;
+    }
+    throw e;
+  }
+});
+
+/**
+ * Each student's cohort ids, empty when the cohort tables are missing or the
+ * read failed. NOT for deciding who sees whom (use loadCohortMapSafe): an
+ * empty map there merges every cohort onto one board.
+ */
 export const loadCohortMap = cache(async (): Promise<Map<string, string[]>> => {
   try {
-    return await loadCohortMapStrict();
+    return await loadCohortMapSafe();
   } catch {
     // No cohort data: everyone counts as "not in a cohort".
     return new Map<string, string[]>();

@@ -9,7 +9,7 @@ import { gamesAllowed } from "@/lib/auth/scope";
 import { denyUnlessGate, type ApiGate } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
 import { displayName } from "@/lib/learn/leaderboard";
-import { loadCohortMap } from "@/lib/standing/cohort-map";
+import { loadCohortMapSafe } from "@/lib/standing/cohort-map";
 import { sameGroup } from "@/lib/standing/boards";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { addDays, istToday } from "@/lib/learn/engine";
@@ -140,10 +140,13 @@ export async function cohortNames(me: string | null): Promise<Map<string, string
   const db = adminDb();
   const out = new Map<string, string>();
   if (!db) return out;
+  // Who shares a cohort decides whose names a student sees. If that cannot be
+  // read (and this server has no last good copy) this throws, so the caller
+  // shows no board at all instead of every cohort on one board.
+  const cohorts = await loadCohortMapSafe();
   try {
-    const [{ data, error }, cohorts, viewer] = await Promise.all([
+    const [{ data, error }, viewer] = await Promise.all([
       allRows(() => db.from("profiles").select("id, name, email, role, is_test").in("role", ["student", "alumni"]).order("id")),
-      loadCohortMap(),
       me ? db.from("profiles").select("role").eq("id", me).maybeSingle() : Promise.resolve({ data: null }),
     ]);
     if (error) return out;

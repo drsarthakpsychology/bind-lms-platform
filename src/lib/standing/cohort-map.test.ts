@@ -12,9 +12,12 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 
-import { loadCohortMap, loadCohortMapStrict } from "./cohort-map";
+import { loadCohortMap, loadCohortMapSafe, loadCohortMapStrict, resetCohortLastGood } from "./cohort-map";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  resetCohortLastGood();
+});
 
 describe("cohort map", () => {
   it("lists each student's cohorts", async () => {
@@ -40,5 +43,18 @@ describe("cohort map", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     h.result = { data: null, error: { code: "42501", message: "permission denied" } };
     expect((await loadCohortMap()).size).toBe(0);
+  });
+
+  it("the safe read (who sees whom) uses the last good map on a failure, and throws when there is none", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    h.result = { data: null, error: { message: "TypeError: fetch failed" } };
+    // Never "nobody is in a cohort": that would put every student on one board.
+    await expect(loadCohortMapSafe()).rejects.toMatchObject({ dbUnreachable: true });
+    h.result = { data: [{ cohort_id: "c1", user_id: "a" }], error: null };
+    const good = await loadCohortMapSafe();
+    expect(good).toEqual(new Map([["a", ["c1"]]]));
+    h.result = { data: null, error: { message: "TypeError: fetch failed" } };
+    expect(await loadCohortMapSafe()).toEqual(good);
   });
 });
