@@ -40,7 +40,6 @@ type V = (typeof VIEWS)[number]["id"];
 
 /** Doubts and concerns: what is waiting first. A row opens the doubt to answer it. */
 export function AdminDoubtsScreen() {
-  const c = useTheme();
   const params = useLocalSearchParams<{ view?: string }>();
   const [view, setView] = React.useState<V>(VIEWS.some((v) => v.id === params.view) ? (params.view as V) : "waiting");
   const q = useAdminDoubts(view === "complaint" ? "complaint" : "");
