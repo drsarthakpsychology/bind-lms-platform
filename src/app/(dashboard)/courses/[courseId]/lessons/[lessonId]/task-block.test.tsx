@@ -161,8 +161,11 @@ describe("TaskBlock: post link", () => {
   it("checks the link as it is typed, with the same sentences as the server", () => {
     render(<TaskBlock viewerId="u1" task={task()} />);
     const input = screen.getByLabelText("Paste your post link");
+    // A short link passes here: the server follows it.
     fireEvent.change(input, { target: { value: "https://lnkd.in/abc" } });
-    expect(screen.getByRole("alert")).toHaveTextContent(LINK_MESSAGES.shortLink);
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.change(input, { target: { value: "https://example.org/my-post" } });
+    expect(screen.getByRole("alert")).toHaveTextContent(LINK_MESSAGES.notLinkedIn);
     fireEvent.change(input, { target: { value: "https://www.linkedin.com/in/asha-rao" } });
     expect(screen.getByRole("alert")).toHaveTextContent(LINK_MESSAGES.notPost);
     fireEvent.change(input, { target: { value: POST } });

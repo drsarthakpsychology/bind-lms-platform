@@ -558,7 +558,7 @@ export type AdminTaskStats = {
   averageMarks: number | null;
 };
 export type AdminTaskTab = "check" | "redo" | "accepted" | "rejected" | "notsent" | "all";
-export type AdminTaskFlag = { kind: "same_link_other_lecture" | "same_post_other_student" | "handle_differs" | "name_not_in_link" | "off_roster"; text: string };
+export type AdminTaskFlag = { kind: "same_link_other_lecture" | "same_post_other_student" | "handle_differs" | "name_not_in_link" | "link_not_checked" | "off_roster"; text: string };
 export type AdminLectureTask = { id: string; title: string | null; kind: string; kindLabel: string; dueAt: string | null; allowLate: boolean; published: boolean; required: boolean; maxMarks: number | null };
 /** One student on the lecture's roster, with their hand-in or none (state "not_done"). */
 export type AdminTaskRow = {

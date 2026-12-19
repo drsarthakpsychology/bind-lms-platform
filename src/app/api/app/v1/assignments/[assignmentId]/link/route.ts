@@ -12,7 +12,8 @@ const schema = z.object({ link: z.string().trim().min(1).max(2000), clientId: cl
 /**
  * POST /api/app/v1/assignments/:id/link: send (or change) the post link of a
  * LinkedIn, external link or custom task. The link is checked on the server
- * (src/lib/course/post-link.ts) and never opened by it.
+ * (src/lib/course/post-link.ts). A clear post link is never opened; a short
+ * link is followed under a strict policy (src/lib/course/post-link-resolve.ts).
  */
 export const POST = appRoute<{ assignmentId: string }>({ auth: "bearer", gates: GATES.lectures }, async ({ req, user, params, body, limitWrite }): Promise<SubmitResult> => {
   const input = await body(schema, 8_000);

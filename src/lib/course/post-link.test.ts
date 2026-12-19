@@ -1,117 +1,143 @@
 import { describe, expect, it } from "vitest";
-import { checkPostLink, LINK_MESSAGES as M, looksLikeOnlyLink } from "./post-link";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { checkPostLink, LINK_MESSAGES as M, linkedInHostClass, looksLikeOnlyLink, parseLink, readPostLink } from "./post-link";
+import { ANY_LINK_CASES, CASE_ID as ID, LINKEDIN_CASES, PARSE_CASES, PASTED_CASES, type LinkCase } from "./post-link.cases";
 
-const ID = "7273727372737273727";
+const messages = M as Record<string, string>;
 
-type Case = [label: string, raw: unknown, expect: { url?: string; key?: string; handle?: string | null; message?: string }];
+function expectCase(c: LinkCase, kind: "linkedin" | "link") {
+  const r = readPostLink(c.raw, kind);
+  expect(r.verdict, `${c.label}: ${r.why}`).toBe(c.verdict);
+  if (c.why) expect(r.why).toBe(c.why);
+  const checked = checkPostLink(c.raw, kind);
+  if (c.verdict === "post" || c.verdict === "cannot_tell") {
+    expect(r.message).toBeNull();
+    expect(checked.ok).toBe(true);
+    if (!checked.ok) return;
+    expect(checked.checked).toBe(c.verdict === "post");
+    expect(checked.url).toBe(r.url);
+    expect(checked.url.startsWith("https://")).toBe(true);
+    expect(checked.url.length).toBeLessThanOrEqual(600);
+    if (c.url) expect(checked.url).toBe(c.url);
+    if (c.key) expect(checked.key).toBe(c.key);
+    if (c.handle !== undefined) expect(checked.handle).toBe(c.handle);
+    if (kind === "linkedin") expect(/^https:\/\/(www\.linkedin\.com|lnkd\.in)\//.test(checked.url)).toBe(true);
+    // Tracking never reaches a stored LinkedIn post link.
+    if (kind === "linkedin" && c.verdict === "post") expect(checked.url).not.toMatch(/[?#]/);
+    // The clean link reads the same way again (the review screens read the stored link with this same rule).
+    const again = checkPostLink(checked.url, kind);
+    expect(again).toMatchObject({ ok: true, url: checked.url, key: checked.key, checked: checked.checked });
+    return;
+  }
+  expect(c.message, `${c.label} needs a message`).toBeTruthy();
+  expect(checked).toEqual({ ok: false, message: messages[c.message ?? ""] });
+  expect(r.url).toBeNull();
+}
 
-const linkedin: Case[] = [
-  ["posts link", `https://www.linkedin.com/posts/asha-rao_psychology-learning-activity-${ID}-AbCd`, { url: `https://www.linkedin.com/posts/asha-rao_psychology-learning-activity-${ID}-AbCd`, key: `li:${ID}`, handle: "asha-rao" }],
-  ["posts link with share tracking", `https://www.linkedin.com/posts/asha-rao_psychology-activity-${ID}-AbCd?utm_source=share&utm_medium=member_android&rcm=ACoAAB`, { url: `https://www.linkedin.com/posts/asha-rao_psychology-activity-${ID}-AbCd`, key: `li:${ID}`, handle: "asha-rao" }],
-  ["ugcPost slug", `https://www.linkedin.com/posts/asha-rao_x-ugcPost-${ID}-Zz`, { key: `li:${ID}`, handle: "asha-rao" }],
-  ["share slug", `https://www.linkedin.com/posts/asha-rao_x-share-${ID}-Zz`, { key: `li:${ID}` }],
-  ["posts link with no code after the id", `https://www.linkedin.com/posts/asha-rao_x-activity-${ID}`, { key: `li:${ID}` }],
-  ["http upgraded", `http://www.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd`, { url: `https://www.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd` }],
-  ["upper case host", `https://WWW.LinkedIn.com/posts/asha-rao_x-activity-${ID}-AbCd`, { key: `li:${ID}` }],
-  ["mobile host", `https://m.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd`, { url: `https://www.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd` }],
-  ["country host", `https://in.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd`, { key: `li:${ID}` }],
-  ["bare host", `https://linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd`, { key: `li:${ID}` }],
-  ["trailing slash", `https://www.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd/`, { url: `https://www.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd` }],
-  ["fragment dropped", `https://www.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd#comments`, { url: `https://www.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd` }],
-  ["words around the link", `Here is my post: https://www.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd. Thanks!`, { key: `li:${ID}` }],
-  ["no scheme", `www.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd`, { key: `li:${ID}` }],
-  ["feed update activity", `https://www.linkedin.com/feed/update/urn:li:activity:${ID}/`, { url: `https://www.linkedin.com/feed/update/urn:li:activity:${ID}`, key: `li:${ID}`, handle: null }],
-  ["feed update encoded colons", `https://www.linkedin.com/feed/update/urn%3Ali%3Aactivity%3A${ID}`, { key: `li:${ID}` }],
-  ["feed update share", `https://www.linkedin.com/feed/update/urn:li:share:${ID}`, { key: `li:${ID}` }],
-  ["feed update ugcPost", `https://www.linkedin.com/feed/update/urn:li:ugcPost:${ID}?updateEntityUrn=x`, { key: `li:${ID}` }],
-  ["embed", `https://www.linkedin.com/embed/feed/update/urn:li:share:${ID}`, { url: `https://www.linkedin.com/feed/update/urn:li:share:${ID}`, key: `li:${ID}` }],
-  ["article", "https://www.linkedin.com/pulse/what-i-learned-asha-rao", { url: "https://www.linkedin.com/pulse/what-i-learned-asha-rao", key: "li:pulse:what-i-learned-asha-rao", handle: null }],
-  ["short link", "https://lnkd.in/dAbC123", { message: M.shortLink }],
-  ["short link no scheme", "lnkd.in/dAbC123", { message: M.shortLink }],
-  ["profile", "https://www.linkedin.com/in/asha-rao/", { message: M.notPost }],
-  ["recent activity", "https://www.linkedin.com/in/asha-rao/recent-activity/all/", { message: M.notPost }],
-  ["company", "https://www.linkedin.com/company/vibha/", { message: M.notPost }],
-  ["school", "https://www.linkedin.com/school/some-college/", { message: M.notPost }],
-  ["jobs", "https://www.linkedin.com/jobs/view/123", { message: M.notPost }],
-  ["learning", "https://www.linkedin.com/learning/course", { message: M.notPost }],
-  ["messaging", "https://www.linkedin.com/messaging/thread/1", { message: M.notPost }],
-  ["search", "https://www.linkedin.com/search/results/all/?keywords=x", { message: M.notPost }],
-  ["bare feed", "https://www.linkedin.com/feed/", { message: M.notPost }],
-  ["home", "https://www.linkedin.com/", { message: M.notPost }],
-  ["posts with no id", "https://www.linkedin.com/posts/asha-rao_my-post", { message: M.noPostId }],
-  ["posts with a short number", "https://www.linkedin.com/posts/asha-rao_x-activity-123-AbCd", { message: M.noPostId }],
-  ["feed update junk", "https://www.linkedin.com/feed/update/hello", { message: M.noPostId }],
-  ["look-alike suffix host", `https://linkedin.com.example.co/posts/asha-rao_x-activity-${ID}-AbCd`, { message: M.notLinkedIn }],
-  ["misspelt host", `https://www.linkedln.com/posts/asha-rao_x-activity-${ID}-AbCd`, { message: M.notLinkedIn }],
-  ["wrong top level", `https://www.linkedin.co/posts/asha-rao_x-activity-${ID}-AbCd`, { message: M.notLinkedIn }],
-  ["user part trick", `https://linkedin.com@example.com/posts/asha-rao_x-activity-${ID}-AbCd`, { message: M.unsafe }],
-  ["port", `https://www.linkedin.com:8443/posts/asha-rao_x-activity-${ID}-AbCd`, { message: M.unsafe }],
-  ["other scheme", "javascript:alert(1)", { message: M.notLink }],
-  ["ftp", "ftp://www.linkedin.com/posts/x", { message: M.notLink }],
-  ["empty", "   ", { message: M.empty }],
-  ["not a string", 42, { message: M.empty }],
-  ["plain words", "I wrote a post about memory", { message: M.notLink }],
-  ["too long", `https://www.linkedin.com/posts/${"a".repeat(700)}`, { message: M.tooLong }],
-];
-
-describe("checkPostLink: linkedin", () => {
-  it.each(linkedin)("%s", (_label, raw, want) => {
-    const r = checkPostLink(raw, "linkedin");
-    if (want.message) {
-      expect(r).toEqual({ ok: false, message: want.message });
-      return;
-    }
-    expect(r.ok).toBe(true);
-    if (!r.ok) return;
-    if (want.url) expect(r.url).toBe(want.url);
-    if (want.key) expect(r.key).toBe(want.key);
-    if (want.handle !== undefined) expect(r.handle).toBe(want.handle);
-    expect(r.url.startsWith("https://www.linkedin.com/")).toBe(true);
+describe("the table", () => {
+  it("is big enough to mean something", () => {
+    expect(LINKEDIN_CASES.length + PASTED_CASES.length).toBeGreaterThanOrEqual(120);
+    expect(LINKEDIN_CASES.filter((c) => c.verdict === "post").length).toBeGreaterThanOrEqual(60);
+    expect([...LINKEDIN_CASES, ...PASTED_CASES].filter((c) => c.before).length).toBeGreaterThanOrEqual(30);
+    const labels = [...LINKEDIN_CASES, ...PASTED_CASES].map((c) => c.label);
+    expect(new Set(labels).size).toBe(labels.length);
   });
+});
 
-  it("the same post pasted three ways gives one key", () => {
+describe("readPostLink: linkedin", () => {
+  it.each(LINKEDIN_CASES.map((c) => [c.label, c] as const))("%s", (_label, c) => expectCase(c, "linkedin"));
+});
+
+describe("readPostLink: what students paste", () => {
+  it.each(PASTED_CASES.map((c) => [c.label, c] as const))("%s", (_label, c) => expectCase(c, "linkedin"));
+
+  it("keeps the link as it was pasted, next to the clean one", () => {
+    const pasted = `https://in.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd?utm_source=share&rcm=ACoAAB`;
+    const r = checkPostLink(`Here: ${pasted}.`, "linkedin");
+    expect(r).toMatchObject({ ok: true, original: pasted, url: `https://www.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd` });
+  });
+});
+
+describe("every valid link the old rule refused is accepted now", () => {
+  const before = [...LINKEDIN_CASES, ...PASTED_CASES].filter((c) => c.before);
+  it.each(before.map((c) => [c.label, c] as const))("%s", (_label, c) => {
+    expect(checkPostLink(c.raw, "linkedin").ok).toBe(true);
+  });
+});
+
+describe("one post, one key", () => {
+  it("the same post pasted many ways gives one key", () => {
     const keys = [
       `https://www.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd?utm_source=share`,
       `https://www.linkedin.com/feed/update/urn:li:activity:${ID}/`,
       `https://www.linkedin.com/embed/feed/update/urn:li:activity:${ID}`,
+      `https://www.linkedin.com/comm/feed/update/urn:li:activity:${ID}?midToken=x`,
+      `https://www.linkedin.com/feed/?highlightedUpdateUrns=urn%3Ali%3Aactivity%3A${ID}`,
+      `https://m.linkedin.com/posts/asha-rao_activity-${ID}-AbCd`,
+      `linkedin.com/feed/update/urn:li:activity:${ID}?commentUrn=urn%3Ali%3Acomment%3A%28activity%3A${ID}%2C1%29`,
     ].map((u) => {
       const r = checkPostLink(u, "linkedin");
       return r.ok ? r.key : null;
     });
     expect(new Set(keys)).toEqual(new Set([`li:${ID}`]));
   });
+
+  it("the post in the address wins over a post named in a comment", () => {
+    const r = checkPostLink(`https://www.linkedin.com/feed/update/urn:li:activity:${ID}?commentUrn=urn%3Ali%3Acomment%3A%28activity%3A7000000000000000001%2C1%29`, "linkedin");
+    expect(r).toMatchObject({ ok: true, key: `li:${ID}` });
+  });
 });
 
-const anyLink: Case[] = [
-  ["a blog post keeps its query", "https://medium.com/@asha/what-i-learned-1234?source=x#top", { url: "https://medium.com/@asha/what-i-learned-1234?source=x", key: "medium.com/@asha/what-i-learned-1234?source=x" }],
-  ["a video link keeps ?v=", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", key: "youtube.com/watch?v=dqw4w9wgxcq" }],
-  ["a long query still meets the cap", `https://example.org/a?q=${"x".repeat(590)}`, { message: M.tooLong }],
-  ["www dropped from the key only", "https://www.example.org/Post/1/", { url: "https://www.example.org/Post/1", key: "example.org/post/1" }],
-  ["a linkedin post is a link too", `https://www.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd`, { key: `linkedin.com/posts/asha-rao_x-activity-${ID}-abcd` }],
-  ["http upgraded", "http://example.org/a", { url: "https://example.org/a" }],
-  ["ip address", "https://192.168.1.10/post", { message: M.notPublicSite }],
-  ["ipv6", "https://[::1]/post", { message: M.notPublicSite }],
-  ["localhost", "http://localhost:3000/x", { message: M.unsafe }],
-  ["localhost no port", "https://localhost/x", { message: M.notPublicSite }],
-  ["no dot", "https://intranet/x", { message: M.notPublicSite }],
-  ["school site", "https://vibhapsychology.com/courses/1", { message: M.ownSite }],
-  ["school subdomain", "https://app.vibhapsychology.com/x", { message: M.ownSite }],
-  ["user part", "https://user:pw@example.org/x", { message: M.unsafe }],
-  ["not a link", "my post", { message: M.notLink }],
-];
-
-describe("checkPostLink: any public link", () => {
-  it.each(anyLink)("%s", (_label, raw, want) => {
-    const r = checkPostLink(raw, "link");
-    if (want.message) {
-      expect(r).toEqual({ ok: false, message: want.message });
-      return;
+describe("every refusal says what to do", () => {
+  it("each sentence is plain, has no dashes, and tells the student what to paste or copy", () => {
+    for (const [name, text] of Object.entries(M)) {
+      expect(text, name).not.toMatch(/[\u2013\u2014]/);
+      expect(text, name).toMatch(/\b(Paste|Copy|copy|paste)\b/);
+      expect(text, name).not.toMatch(/try again/i);
     }
-    expect(r.ok).toBe(true);
-    if (!r.ok) return;
-    if (want.url) expect(r.url).toBe(want.url);
-    if (want.key) expect(r.key).toBe(want.key);
-    expect(r.handle).toBeNull();
+  });
+});
+
+describe("hosts", () => {
+  it("knows which hosts carry posts", () => {
+    for (const h of ["linkedin.com", "www.linkedin.com", "WWW.LINKEDIN.COM", "m.linkedin.com", "mobile.linkedin.com", "touch.www.linkedin.com", "in.linkedin.com", "uk.linkedin.com", "www.linkedin.com."]) expect(linkedInHostClass(h), h).toBe("post_host");
+    for (const h of ["lnkd.in", "www.lnkd.in"]) expect(linkedInHostClass(h), h).toBe("short");
+    for (const h of ["business.linkedin.com", "learning.linkedin.com", "news.linkedin.com"]) expect(linkedInHostClass(h), h).toBe("linkedin_other");
+    for (const h of ["linkedin.com.example.co", "evil-linkedin.com", "notlinkedin.com", "linkedin.co", "lnkd.in.example.org", "xlnkd.in", "example.org", "127.0.0.1", "localhost"]) expect(linkedInHostClass(h), h).toBe("other");
+  });
+});
+
+describe("readPostLink: any public link", () => {
+  it.each(ANY_LINK_CASES.map((c) => [c.label, c] as const))("%s", (_label, c) => {
+    expectCase(c, "link");
+    const r = checkPostLink(c.raw, "link");
+    if (r.ok) expect(r).toMatchObject({ handle: null, checked: true });
+  });
+});
+
+describe("parseLink reads an address the way a browser does", () => {
+  it.each(PARSE_CASES.map((u) => [u] as const))("%s", (link) => {
+    const mine = parseLink(link);
+    const real = new URL(link);
+    expect(mine).toEqual({ protocol: real.protocol, username: real.username, password: real.password, hostname: real.hostname, port: real.port, pathname: real.pathname, search: real.search });
+  });
+
+  it("refuses what a browser refuses", () => {
+    for (const bad of ["https://exa mple.org/a", "https://example.org:99999/a", "https://[::1/a"]) {
+      expect(parseLink(bad), bad).toBeNull();
+      expect(() => new URL(bad), bad).toThrow();
+    }
+    // Stricter than a browser on purpose: a link with no host is no link.
+    expect(parseLink("https:///a")).toBeNull();
+  });
+
+  it("gives the same host as a browser for every link in the table", () => {
+    for (const c of [...LINKEDIN_CASES, ...PASTED_CASES, ...ANY_LINK_CASES]) {
+      const original = readPostLink(c.raw, "linkedin").original;
+      if (!original) continue;
+      expect(parseLink(original)?.hostname, c.label).toBe(new URL(original).hostname);
+    }
   });
 });
 
@@ -121,5 +147,22 @@ describe("looksLikeOnlyLink", () => {
     expect(looksLikeOnlyLink("  example.org/a  ")).toBe(true);
     expect(looksLikeOnlyLink("I learned a lot. See example.org/a")).toBe(false);
     expect(looksLikeOnlyLink("plain words only")).toBe(false);
+  });
+});
+
+describe("the app's copy", () => {
+  const MARK = "// ---- shared rules: keep identical in both copies ----";
+  const shared = (path: string) => {
+    const text = readFileSync(join(process.cwd(), path), "utf8");
+    expect(text.split(MARK).length, `${path} has the marker line once`).toBe(2);
+    return text.slice(text.indexOf(MARK));
+  };
+
+  it("has the same rules, word for word (copy everything below the marker line from the website's file)", () => {
+    expect(shared("apps/mobile/src/lecture/post-link.ts")).toBe(shared("src/lib/course/post-link.ts"));
+  });
+
+  it("the rules import nothing, so they run on a phone and in a browser", () => {
+    expect(shared("src/lib/course/post-link.ts")).not.toMatch(/\bimport\b|\brequire\(|new URL\(|URLSearchParams/);
   });
 });

@@ -361,7 +361,7 @@ export function httpsOr(v: unknown): string | null {
 
 const TASK_STATES = ["not_done", "sent", "redo", "accepted", "rejected", "returned"] as const;
 const TASK_TABS = ["check", "redo", "accepted", "rejected", "notsent", "all"] as const;
-const FLAG_KINDS = ["same_link_other_lecture", "same_post_other_student", "handle_differs", "name_not_in_link", "off_roster"] as const;
+const FLAG_KINDS = ["same_link_other_lecture", "same_post_other_student", "handle_differs", "name_not_in_link", "link_not_checked", "off_roster"] as const;
 /** The website's one-tap notes, used when an older server sends none. */
 export const DEFAULT_REDO_NOTES = ["I could not open this post. Make it public and send the link again.", "This post is not about this lecture.", "This is not your own post."];
 

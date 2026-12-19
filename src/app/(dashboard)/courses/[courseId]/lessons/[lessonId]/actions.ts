@@ -16,6 +16,8 @@ import { mayOpenCourseContent } from "@/lib/course/content-access";
 import { DEFAULT_TASK_SETTINGS, isMissingColumn, readQuizKey, readTaskSettings, taskDb, type TaskSettings } from "@/lib/course/assignment";
 import { allowsFor, canSend, kindOf, type CustomPart, type TaskKind } from "@/lib/course/task";
 import { checkPostLink, looksLikeOnlyLink } from "@/lib/course/post-link";
+import { linkFollowingOn, resolvePostLink } from "@/lib/course/post-link-resolve";
+import { rateLimit } from "@/lib/rate-limit";
 import { wordProblem } from "@/lib/course/words";
 import { checkPicks, markQuiz } from "@/lib/course/quiz";
 
@@ -424,12 +426,34 @@ async function sendOwn(
 
 const NOT_FOR_TEXT_QUIZ = "This task is a quiz. Open it on the website, or update the app, to answer it.";
 
+/** How many links one student can have the server follow in a minute (website and app together). */
+const LINK_LOOKUPS_PER_MINUTE = 6;
+
 /** Check a link for this task and send it. */
 async function sendLink(gate: Extract<Gate, { task: GateTask }>, raw: string): Promise<SubmissionResult> {
   const linkKind = gate.task.kind === "linkedin" ? "linkedin" : "link";
   const checked = checkPostLink(raw, linkKind);
   if (!checked.ok) return { error: checked.message };
-  const r = await sendOwn(gate, { text_content: checked.url }, { link_url: checked.url, link_key: checked.key, link_handle: checked.handle });
+  let link = { url: checked.url, key: checked.key, handle: checked.handle };
+  // A short link, or a LinkedIn address the reader does not know: follow it (docs/course/LINK_CHECKING.md).
+  // A clear post link never waits for the network, and a slow or closed LinkedIn never refuses the hand-in:
+  // the link is then kept as pasted and the reviewer sees "Link not checked".
+  // The server visits LinkedIn only when the owner has switched it on (LINKEDIN_FOLLOW_LINKS, off by default).
+  if (linkKind === "linkedin" && !checked.checked && linkFollowingOn()) {
+    // First the cheap question: may this student still send at all? (sendOwn asks again when it writes.)
+    const { profile, task, db } = gate;
+    const existing = await readExisting(db, task.id, profile.id);
+    const may = canSend({ kind: task.kind, resubmit: task.settings.resubmit, dueAt: task.dueAt, allowLate: task.allowLate }, existing ? { status: existing.status, resends: existing.resends } : null);
+    if (!may.ok) return { error: may.message };
+    // A few lookups a minute for each student. Past that (or when the counter cannot be read) the link is
+    // simply kept as pasted: the limit never refuses a hand-in, it only stops the server being used to send requests.
+    if (await rateLimit(`task-link-lookup:${profile.id}`, LINK_LOOKUPS_PER_MINUTE)) {
+      const found = await resolvePostLink(checked.url);
+      if (found.outcome === "refuse") return { error: found.message };
+      if (found.outcome === "post") link = { url: found.url, key: found.key, handle: found.handle };
+    }
+  }
+  const r = await sendOwn(gate, { text_content: link.url }, { link_url: link.url, link_key: link.key, link_handle: link.handle });
   return { error: r.error };
 }
 
