@@ -7,8 +7,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * (per person; an answer also per thread), comes back after a reload, survives
  * a failed send, and is removed only after a send that saved. Both designs.
  */
-const reply = vi.fn(async (..._a: unknown[]) => ({ error: null as string | null }));
-const ask = vi.fn(async (_input: unknown) => ({ error: null as string | null, id: "new" as string | undefined }));
+const reply = vi.fn<(...a: unknown[]) => Promise<{ error: string | null }>>(async () => ({ error: null }));
+const ask = vi.fn<(input: unknown) => Promise<{ error: string | null; id: string | undefined }>>(async () => ({ error: null, id: "new" }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 vi.mock("../wall/conduct-actions", () => ({ agreeToConduct: vi.fn(async () => ({ saved: false })) }));
 vi.mock("./actions", () => ({

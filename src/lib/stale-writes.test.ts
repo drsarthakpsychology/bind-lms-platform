@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, normalize, sep } from "node:path";
+import { stripComments } from "./strip-comments";
 
 /**
  * Instant back-navigation (`experimental.staleTimes.dynamic` in next.config.ts)
@@ -41,9 +43,10 @@ export function savesThatNeverRefresh(root: string = SRC): string[] {
       else if (/\.tsx?$/.test(name) && !/\.(test|spec)\.|\.d\.ts$/.test(name)) files.push(p);
     }
   })(root);
-  const text = new Map(files.map((f) => [f, readFileSync(f, "utf8")]));
+  // Comments do not count: a `router.refresh(` in a note refreshes nothing.
+  const text = new Map(files.map((f) => [f, stripComments(readFileSync(f, "utf8"))]));
   const rel = (f: string) => f.slice(root.length + 1).split(sep).join("/");
-  const directive = (f: string) => /^(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*["']use (client|server)["']/.exec(text.get(f)!)?.[1] ?? "";
+  const directive = (f: string) => /^\s*["']use (client|server)["']/.exec(text.get(f)!)?.[1] ?? "";
   const resolve = (from: string, spec: string) => {
     const base = spec.startsWith("@/") ? join(root, spec.slice(2)) : spec.startsWith(".") ? normalize(join(dirname(from), spec)) : null;
     if (!base) return null;
@@ -138,7 +141,6 @@ const KNOWN: string[] = [
   "fetch lib/ai/diagnostics.ts",
   "fetch lib/auth/roster.ts",
   "fetch lib/funnel/client.ts",
-  "fetch lib/hooks/use-async-action.ts",
   "fetch lib/learn/track.ts",
   "fetch lib/practice/competency-client.ts",
   "fetch lib/save/client.ts",
@@ -160,5 +162,35 @@ describe("saves that do not tell the browser its kept pages are out of date", ()
     const on = /staleTimes\s*:\s*\{[^}]*dynamic\s*:\s*[1-9]/.test(config);
     if (on) expect(found, "staleTimes.dynamic is on while these saves never refresh").toEqual([]);
     expect(on && found.length > 0).toBe(false);
+  });
+});
+
+describe("the scan itself", () => {
+  function tree(files: Record<string, string>): string {
+    const root = mkdtempSync(join(tmpdir(), "stale-writes-"));
+    for (const [name, body] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, name)), { recursive: true });
+      writeFileSync(join(root, name), body);
+    }
+    return root;
+  }
+  const ACTION = `"use server";\nexport async function save() {}\n`;
+
+  it("a router.refresh( inside a comment does not count; a real one does", () => {
+    const root = tree({
+      "app/(dashboard)/a/actions.ts": ACTION,
+      "app/(dashboard)/a/form.tsx": `"use client";\nimport { save } from "./actions";\n// later: router.refresh()\n/* router.refresh() */\nexport const Form = () => save;\n`,
+      "app/(dashboard)/b/actions.ts": ACTION,
+      "app/(dashboard)/b/form.tsx": `"use client";\nimport { save } from "./actions";\nexport const Form = ({ router }: { router: { refresh(): void } }) => () => save().then(() => router.refresh());\n`,
+      "app/(dashboard)/c/actions.ts": `"use server";\nimport { revalidatePath } from "next/cache";\nexport async function save() { revalidatePath("/c"); }\n`,
+      "app/(dashboard)/d/box.tsx": `"use client";\n// router.refresh()\nexport const send = () => fetch("/api/x", { method: "POST" });\n`,
+      "app/(dashboard)/e/box.tsx": `"use client";\n// fetch("/api/x", { method: "POST" })\nexport const nothing = 1;\n`,
+      "app/(dashboard)/admin/x/actions.ts": ACTION,
+    });
+    try {
+      expect(savesThatNeverRefresh(root)).toEqual(["action app/(dashboard)/a/actions.ts", "fetch app/(dashboard)/d/box.tsx"]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

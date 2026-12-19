@@ -7,7 +7,7 @@ const solve = vi.fn(async () => ({ error: "Only the person who asked can mark it
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 const agree = vi.fn(async () => ({ saved: false }));
 vi.mock("../wall/conduct-actions", () => ({ agreeToConduct: () => agree() }));
-const ask = vi.fn(async (_input: unknown) => ({ error: null as string | null, id: "new" }));
+const ask = vi.fn<(input: unknown) => Promise<{ error: string | null; id: string }>>(async () => ({ error: null, id: "new" }));
 vi.mock("./actions", () => ({
   askDoubt: (input: unknown) => ask(input),
   replyToDoubt: (...a: unknown[]) => reply(...(a as [])),
