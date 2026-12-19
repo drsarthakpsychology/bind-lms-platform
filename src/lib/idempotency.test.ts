@@ -112,11 +112,15 @@ describe("once", () => {
     expect(rows()[0].status).toBe("done");
   });
 
-  it("an answer older than a day is not given back: the write runs again", async () => {
+  it("a finished key answers its first result however old it is, and is never run again", async () => {
     const write = vi.fn(async () => write.mock.calls.length);
-    await once({ ...base(), req: req(KEY) }, write);
-    clock += KEEP_MS + 1000;
-    expect(await once({ ...base(), req: req(KEY) }, write)).toBe(2);
+    expect(await once({ ...base(), req: req(KEY) }, write)).toBe(1);
+    for (const later of [25 * 3_600_000, KEEP_MS + 1000, 30 * 86_400_000]) {
+      clock += later;
+      expect(await once({ ...base(), req: req(KEY) }, write)).toBe(1);
+    }
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(rows()[0].status).toBe("done");
   });
 
   it("an answer too large to keep: the repeat is rebuilt, or told it was already saved, never written twice", async () => {
@@ -139,7 +143,7 @@ describe("once", () => {
 
 describe("pruneIdempotencyKeys", () => {
   it("removes keys older than two days, and is quiet before the SQL step", async () => {
-    rows().push({ key: "old", created_at: new Date(clock - 3 * KEEP_MS).toISOString() }, { key: "new", created_at: new Date(clock - 1000).toISOString() });
+    rows().push({ key: "old", created_at: new Date(clock - KEEP_MS - 1000).toISOString() }, { key: "new", created_at: new Date(clock - KEEP_MS + 60_000).toISOString() });
     expect(await pruneIdempotencyKeys(db as never, clock)).toEqual({ ready: true });
     expect(rows().map((r) => r.key)).toEqual(["new"]);
     expect(await pruneIdempotencyKeys(makeTestDb({}, [IDEMPOTENCY_TABLE]) as never, clock)).toEqual({ ready: false });

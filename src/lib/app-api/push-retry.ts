@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { activePushTargets, dropPushTokens } from "./devices";
+import { loadPrefsMany, type PushKind } from "./prefs";
 import { postBatch, type ExpoMessage } from "./push-expo";
 import { keepTickets } from "./push-receipts";
 
@@ -19,6 +20,9 @@ import { keepTickets } from "./push-receipts";
  *     is sent, so two cron runs at once cannot both send it;
  *   - a row whose retry stops half way stays "sending" and is not picked up
  *     again.
+ * Never to the wrong person: at retry time each message goes out only if its
+ * phone is still the active phone of the student it was written for, and
+ * only if that student still has phone alerts (of that kind) switched on.
  * The bell notice itself is written before any push, so a push that is given
  * up loses only the phone alert, never the message.
  */
@@ -88,13 +92,14 @@ export async function recordFailedPush(
 export type RetryReport = { ready: boolean; tried: number; sent: number; waiting: number; gaveUp: number; unsure: number };
 
 /** Send again what waits. Called by the cron. Never throws. */
-export async function retryFailedPushes(opts: { db?: Db | null; fetchImpl?: Fetch; now?: number; targets?: typeof activePushTargets } = {}): Promise<RetryReport> {
+export async function retryFailedPushes(opts: { db?: Db | null; fetchImpl?: Fetch; now?: number; targets?: typeof activePushTargets; prefs?: typeof loadPrefsMany } = {}): Promise<RetryReport> {
   const report: RetryReport = { ready: false, tried: 0, sent: 0, waiting: 0, gaveUp: 0, unsure: 0 };
   const db = opts.db === undefined ? admin() : opts.db;
   if (!db || process.env.APP_PUSH_DISABLED === "1") return report;
   const now = opts.now ?? Date.now();
   const at = new Date(now).toISOString();
   const targetsOf = opts.targets ?? activePushTargets;
+  const prefsOf = opts.prefs ?? loadPrefsMany;
   try {
     const { data, error } = await db
       .from(PUSH_RETRY_TABLE)
@@ -119,12 +124,25 @@ export async function retryFailedPushes(opts: { db?: Db | null; fetchImpl?: Fetc
         await giveUp("too old to send");
         continue;
       }
-      // Only to phones that are still the student's active phone.
+      // Each message only to the phone that is still the active phone of the student it was
+      // written for (a phone that has since moved to someone else gets nothing).
       const users = row.users ?? {};
-      const active = new Set((await targetsOf([...new Set(Object.values(users))])).map((t) => t.token));
-      const messages = (row.messages ?? []).filter((m) => m && typeof m.to === "string" && active.has(m.to));
-      if (!messages.length) {
+      const ids = [...new Set(Object.values(users))];
+      const active = new Set((await targetsOf(ids)).map((t) => `${t.userId}|${t.token}`));
+      const mine = (row.messages ?? []).filter((m) => m && typeof m.to === "string" && Boolean(users[m.to]) && active.has(`${users[m.to]}|${m.to}`));
+      if (!mine.length) {
         await giveUp("no active phone");
+        continue;
+      }
+      // Preferences as they are now, the same rule as the first send (push.ts buildMessages).
+      const prefs = await prefsOf(ids);
+      const kind = row.kind as PushKind;
+      const messages = mine.filter((m) => {
+        const p = prefs.get(users[m.to]!);
+        return !(p && (!p.push || (kind !== "reminders" && !p[kind])));
+      });
+      if (!messages.length) {
+        await giveUp("phone alerts off");
         continue;
       }
       report.tried++;

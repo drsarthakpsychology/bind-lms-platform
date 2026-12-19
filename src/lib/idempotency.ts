@@ -11,7 +11,7 @@ import { createAdminClient } from "@/lib/supabase/server";
  *
  *   return once({ req, userId: user.profile.id, scope: `wall-post`, input }, async () => {
  *     ...the write...
- *     return result;          // plain data, kept for a day
+ *     return result;          // plain data, kept until the nightly clean-up removes the key (two days)
  *   });
  *
  * The key comes from the `Idempotency-Key` header, or from `key` (a body
@@ -25,7 +25,8 @@ import { createAdminClient } from "@/lib/supabase/server";
  * this table is unwell.
  *
  * What a repeat gets:
- *   - the first one finished: its answer, without writing again;
+ *   - the first one finished: its answer, without writing again, for as
+ *     long as the key is kept (a finished key is never run a second time);
  *   - the first one is still running: this waits a few seconds for it, then
  *     answers `conflict` (409) with plain words, and writes nothing;
  *   - the first one failed: the key is free again, so the repeat runs;
@@ -39,8 +40,8 @@ export const KEY_RE = /^[A-Za-z0-9_.:-]{8,100}$/;
 /** For route schemas: an optional body field carrying the key. */
 export const clientKey = z.string().regex(KEY_RE).optional();
 
-/** How long a first answer is given back. */
-export const KEEP_MS = 24 * 3_600_000;
+/** The nightly clean-up removes keys older than this. Until then a finished key answers its first result. */
+export const KEEP_MS = 2 * 24 * 3_600_000;
 /** A first try that never finished (the server stopped) is taken over after this. */
 export const STALE_MS = 5 * 60_000;
 /** Answers larger than this are not kept (the repeat is told it was already saved). */
@@ -167,20 +168,19 @@ export async function once<T>(o: OnceOptions<T>, run: () => Promise<T>): Promise
       continue;
     }
     if (hash && row.request_hash && row.request_hash !== hash) throw new ApiFail("bad_request", KEY_REUSED);
-    const age = now() - Date.parse(row.created_at);
-    const done = row.status === "done";
-    if (done && age <= KEEP_MS) {
+    // Finished: the first answer, however old the row is. It is never run again.
+    if (row.status === "done") {
       if (row.result) return row.result.v as T;
       if (o.rebuild) return o.rebuild();
       throw new ApiFail("conflict", ALREADY_SAVED);
     }
-    if (done || age > STALE_MS) {
-      // Too old to answer from, or a first try that never finished: take the key over (only one caller wins).
+    if (now() - Date.parse(row.created_at) > STALE_MS) {
+      // A first try that never finished (the server stopped): take the key over (only one caller wins).
       const took = await mine()
         .update({ status: "running", request_hash: hash, result: null, finished_at: null, created_at: new Date(now()).toISOString() })
         .eq("user_id", where.user_id).eq("scope", where.scope).eq("key", where.key)
         .eq("created_at", row.created_at)
-        .eq("status", row.status)
+        .eq("status", "running")
         .select("key");
       if (!took.error && (took.data ?? []).length === 1) return runAndKeep();
       continue;
@@ -190,11 +190,11 @@ export async function once<T>(o: OnceOptions<T>, run: () => Promise<T>): Promise
   throw new ApiFail("conflict", STILL_SAVING);
 }
 
-/** Housekeeping for the nightly clean-up: keys older than two days. Never throws. */
+/** Housekeeping for the nightly clean-up: keys older than KEEP_MS (two days). Never throws. */
 export async function pruneIdempotencyKeys(db: Db | null = admin(), now = Date.now()): Promise<{ ready: boolean; error?: string }> {
   if (!db) return { ready: false };
   try {
-    const { error } = await db.from(IDEMPOTENCY_TABLE).delete().lt("created_at", new Date(now - 2 * KEEP_MS).toISOString());
+    const { error } = await db.from(IDEMPOTENCY_TABLE).delete().lt("created_at", new Date(now - KEEP_MS).toISOString());
     if (!error) return { ready: true };
     return idempotencyTableMissing(error) ? { ready: false } : { ready: true, error: error.message };
   } catch (e) {

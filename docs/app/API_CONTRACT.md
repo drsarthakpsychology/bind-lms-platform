@@ -70,7 +70,7 @@ Every successful GET (the `{ ok: true }` JSON answers) carries an `ETag` and `Ca
 
 A write may carry an `Idempotency-Key` header (8 to 100 characters of letters, digits, `_ . : -`), or the same value as `clientId` in the body where the route lists it. Make one key per thing the person does (one filled form, one tap on Send) and send the same key again on every retry of it. Helper: `once` in `src/lib/idempotency.ts`.
 
-- The same key again, after the first finished: the first answer comes back and nothing is written a second time. Answers are kept for 24 hours.
+- The same key again, after the first finished: the first answer comes back and nothing is written a second time. This holds for as long as the key is kept (two days, then the nightly clean-up removes it).
 - The same key while the first is still running: the server waits a few seconds for it, then answers 409 `conflict`. Nothing was written twice; reload before sending again.
 - The first try failed: the key is free, so the retry runs.
 - The same key with a different body: 400 `bad_request`.
