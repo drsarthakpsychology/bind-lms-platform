@@ -28,7 +28,11 @@ import { progressPct, suggestNextStep } from "./next-step";
 import { cn } from "@/lib/utils";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
-import { toneOf } from "../../_v2/kit";
+import { Empty, toneOf } from "../../_v2/kit";
+import { loadStudentDetail as loadClinicDetail } from "../../../_clinic/bridge";
+import { ClinicLoadError } from "../../clinic/_ui/load-error";
+import { StudentClinic } from "../../clinic/_ui/student-clinic";
+import { studentHref } from "@/components/admin/student-link";
 import { confirmWord, removalOf } from "@/lib/people/removal-rules";
 import { AccessV2, ActivityV2, CredentialsV2, MessagesV2, OverviewV2, StudentProfileV2 } from "../../_v2/student-profile";
 import { allRows } from "@/lib/db/all-rows";
@@ -39,6 +43,7 @@ export const dynamic = "force-dynamic";
 
 const TABS = [
   { id: "overview", label: "Overview" },
+  { id: "clinic", label: "Clinic" },
   { id: "access", label: "Access & login" },
   { id: "activity", label: "Activity" },
   { id: "credentials", label: "Credentials" },
@@ -81,12 +86,13 @@ const EVENT_ICON: Record<TimelineEvent["kind"], typeof Clock> = {
  * Replaces the separate "Access" and "Activity" person pages (their old
  * addresses redirect here).
  */
-export default async function StudentProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
+export default async function StudentProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; cohort?: string }> }) {
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const tab: Tab = (TABS.map((t) => t.id) as string[]).includes((await searchParams).tab ?? "") ? ((await searchParams).tab as Tab) : "overview";
+  const sp = await searchParams;
+  const tab: Tab = (TABS.map((t) => t.id) as string[]).includes(sp.tab ?? "") ? (sp.tab as Tab) : "overview";
   const canWrite = isSuperAdmin(me);
   const admin = createAdminClient();
 
@@ -168,6 +174,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
         }}
       >
         {tab === "overview" ? <Overview v2 r={r} details={person.details} doubts={doubts} canWrite={canWrite} /> : null}
+        {tab === "clinic" ? <ClinicTab id={id} cohorts={r?.cohorts ?? []} cohort={sp.cohort} /> : null}
         {tab === "access" ? <AccessTab v2 id={id} email={email} canWrite={canWrite} person={person} r={r} isTest={isTest} /> : null}
         {tab === "activity" ? (
           <>
@@ -232,6 +239,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
       </nav>
 
       {tab === "overview" ? <Overview r={r} details={person.details} doubts={doubts} canWrite={canWrite} /> : null}
+      {tab === "clinic" ? <ClinicTab id={id} cohorts={r?.cohorts ?? []} cohort={sp.cohort} /> : null}
       {tab === "access" ? <AccessTab id={id} email={email} canWrite={canWrite} person={person} r={r} isTest={Boolean(extra?.is_test)} /> : null}
       {tab === "activity" ? (
         <div className="space-y-6">
@@ -331,6 +339,24 @@ function Overview({ r, details, doubts, canWrite, v2 }: { r: Row; details: Recor
       </section>
     </div>
   );
+}
+
+/**
+ * The student's clinic record (attendance, leave, OPD days, case counts) for
+ * one of their cohorts: the one in the address, or the first that has a
+ * clinic record.
+ */
+async function ClinicTab({ id, cohorts, cohort }: { id: string; cohorts: { id: string; name: string }[]; cohort?: string }) {
+  if (!cohorts.length) return <Empty>Not in a cohort yet, so there is no clinic record.</Empty>;
+  const asked = cohorts.find((c) => c.id === cohort);
+  const order = asked ? [asked, ...cohorts.filter((c) => c.id !== asked.id)] : cohorts;
+  let res = await loadClinicDetail(id, order[0].id);
+  for (const c of order.slice(1)) {
+    if (res.ok || res.code === "unavailable" || asked) break;
+    res = await loadClinicDetail(id, c.id);
+  }
+  if (!res.ok) return res.code === "not_found" ? <Empty>No clinic record in {order[0].name}.</Empty> : <ClinicLoadError res={res} what="the clinic record" href={studentHref(id, { tab: "clinic", cohort })} />;
+  return <StudentClinic d={res.data} cohorts={cohorts.map((c) => ({ ...c, href: studentHref(id, { tab: "clinic", cohort: c.id }) }))} />;
 }
 
 async function AccessTab({ id, email, canWrite, person, r, isTest, v2 }: { id: string; email: string; canWrite: boolean; person: NonNullable<Awaited<ReturnType<typeof loadPersonAccess>>>; r: Row; isTest: boolean; v2?: boolean }) {

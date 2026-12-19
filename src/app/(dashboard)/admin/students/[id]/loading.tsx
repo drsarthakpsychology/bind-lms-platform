@@ -7,7 +7,7 @@ export default function Loading() {
     <AdminLoading
       shape={
         <AdminShape back="Students" lead>
-          <TabsShape labels={["Overview", "Access & login", "Activity", "Credentials", "Messages"]} />
+          <TabsShape labels={["Overview", "Clinic", "Access & login", "Activity", "Credentials", "Messages"]} />
           <FiguresShape n={3} />
           <RowsShape n={5} />
         </AdminShape>

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { LEAVE_STATUS_LABEL, askLine, clock, dayShort, leaves } from "@/components/clinic/format";
+import { StudentLink } from "@/components/admin/student-link";
 import type { Res } from "@/components/clinic/result";
 import type { ClinicLeaveDecisionBody, ClinicLeaveQueue } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
@@ -69,7 +70,9 @@ function RequestItem({ r, decide, canWrite }: { r: Req; decide: (id: string, bod
     <RowItem>
       <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <span className="min-w-0">
-          <span className="type-body font-semibold [overflow-wrap:anywhere]">{r.name ?? "Student"}</span>
+          <StudentLink userId={r.userId} cohort={r.cohortId} className="type-body">
+            {r.name ?? "Student"}
+          </StudentLink>
           {r.roll ? <span className="ml-2 type-small text-muted-foreground">{r.roll}</span> : null}
         </span>
         <span className="flex flex-wrap items-center gap-2">

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { ListFinder, useListFind } from "@/components/admin/list-finder";
+import { StudentLink } from "@/components/admin/student-link";
 import { BATCH_LABEL } from "@/components/clinic/format";
 import { byName, type FindChip } from "@/lib/admin/find";
 import type { Res } from "@/components/clinic/result";
@@ -262,7 +263,9 @@ function TeamRow({ team, teams, times, cohortId, change, canWrite, hit }: { team
         {team.members.map((m) => (
           <li key={m.userId} data-found={hit?.has(m.userId) || undefined} className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md data-[found]:bg-[color-mix(in_oklab,var(--link)_9%,transparent)] data-[found]:px-2 lg:min-h-9">
             <span className="min-w-0 type-small [overflow-wrap:anywhere]">
-              <span className={m.lead ? "font-semibold" : undefined}>{m.name ?? "Student"}</span>
+              <StudentLink userId={m.userId} cohort={cohortId} className={m.lead ? undefined : "font-normal"}>
+                {m.name ?? "Student"}
+              </StudentLink>
               {m.lead ? <span className="ml-2 text-muted-foreground">Lead</span> : null}
               {m.fixedWeekday !== null ? <span className="ml-2 text-muted-foreground">Comes on {WEEKDAY_SHORT[m.fixedWeekday]}</span> : null}
             </span>
