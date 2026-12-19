@@ -30,7 +30,7 @@ export function ErrorState({
         className
       )}
     >
-      <div className="animate-enter w-full max-w-md space-y-4 text-center">
+      <div role="alert" className="animate-enter w-full max-w-md space-y-4 text-center">
         <div
           aria-hidden
           className="mx-auto flex size-12 items-center justify-center rounded-md border-2 border-border bg-accent text-foreground"
@@ -38,9 +38,9 @@ export function ErrorState({
           <AlertTriangle className="size-6" />
         </div>
         <div className="space-y-1.5">
-          <h2 className="text-h2">Something went wrong</h2>
+          <h2 className="text-h2">This did not load</h2>
           <p className="mx-auto max-w-sm text-small text-muted-foreground">
-            Nothing you&apos;ve done is lost.
+            Nothing you did is lost. Check your internet, then try again.
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2">
@@ -59,7 +59,7 @@ export function ErrorState({
         </div>
         {digest ? (
           <p className="text-caption text-muted-foreground">
-            Reference <span className="font-mono">{digest}</span>
+            Code for support: <span className="font-mono">{digest}</span>
           </p>
         ) : null}
       </div>

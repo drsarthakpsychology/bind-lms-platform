@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 import { primaryButton, quietButton, SkeletonMotion, HAS_VIEW_TRANSITION, PageMotion } from "@/components/ds";
 
 /**
- * The shared student states in the new design: loading, something went
- * wrong, and page not found. Plain type on the page, left aligned where the
+ * The shared student states in the new design: loading, a page that did
+ * not load, and page not found. Plain type on the page, left aligned where the
  * page's own title would be, one action in lime and one quiet way out.
  */
 
@@ -44,11 +44,11 @@ export function ErrorV2({ onRetry, digest, homeHref }: { onRetry: () => void; di
   return (
     <StateFrame
       alert
-      title="Something went wrong"
+      title="This did not load"
       note={
         digest ? (
           <>
-            Reference <span className="type-num">{digest}</span>
+            Code for support: <span className="type-num">{digest}</span>
           </>
         ) : undefined
       }
@@ -65,7 +65,7 @@ export function ErrorV2({ onRetry, digest, homeHref }: { onRetry: () => void; di
         </>
       }
     >
-      Nothing you have done is lost.
+      Nothing you did is lost. Check your internet, then try again.
     </StateFrame>
   );
 }

@@ -10,7 +10,8 @@ import { reportError } from "@/lib/monitoring/sentry-client";
  * toaster), this file is the only thing between the user and the bare Next.js
  * fallback. It replaces the root layout entirely, so it must define its own
  * <html>/<body> and cannot rely on globals.css or the app theme: the palette
- * below is the design system's (cream paper, ink, peach primary), inlined.
+ * below is the design system's (white, ink, lime action, blue focus), inlined,
+ * with its dark twin for people whose device is in dark mode.
  * Production error.message is generic by design; only the digest is surfaced.
  */
 export default function GlobalError({
@@ -32,13 +33,13 @@ export default function GlobalError({
       <body
         style={{
           margin: 0,
-          background: "#fff6ef",
-          color: "#1e1e14",
+          background: "var(--ge-bg)",
+          color: "var(--ge-ink)",
           fontFamily:
-            "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
+            "Archivo, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
         }}
       >
-        <style>{`a:focus-visible,button:focus-visible{outline:2px solid #f4a261;outline-offset:2px}`}</style>
+        <style>{`:root{--ge-bg:#f5f5f5;--ge-ink:#111111;--ge-card:#ffffff;--ge-muted:#4d4d4d;--ge-focus:#1d44d8;color-scheme:light}@media (prefers-color-scheme:dark){:root{--ge-bg:#0d0d0d;--ge-ink:#ffffff;--ge-card:#181818;--ge-muted:#b5b5b5;--ge-focus:#cdf24b;color-scheme:dark}}a:focus-visible,button:focus-visible{outline:3px solid var(--ge-focus);outline-offset:2px}.ge-btn{min-height:44px;box-sizing:border-box;transition:transform 120ms ease-out}.ge-btn:active{transform:translateY(1px)}@media (prefers-reduced-motion:reduce){.ge-btn{transition:none}}`}</style>
         <div
           style={{
             minHeight: "100vh",
@@ -58,9 +59,9 @@ export default function GlobalError({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                border: "2px solid #1e1e14",
+                border: "2px solid var(--ge-ink)",
                 borderRadius: "0.375rem",
-                background: "#ffe6d5",
+                background: "var(--ge-card)",
                 fontWeight: 700,
                 fontSize: "1.25rem",
               }}
@@ -76,7 +77,7 @@ export default function GlobalError({
                 fontWeight: 700,
               }}
             >
-              Something went wrong
+              VIBHA hit a problem
             </h1>
             <p
               style={{
@@ -84,11 +85,10 @@ export default function GlobalError({
                 maxWidth: "22rem",
                 fontSize: "0.875rem",
                 lineHeight: 1.5,
-                color: "#5c554a",
+                color: "var(--ge-muted)",
               }}
             >
-              This page hit an unexpected snag. Nothing you&apos;ve done is lost.
-              Try again, and if it keeps happening we&apos;ll get it sorted.
+              Nothing you did is lost. Reload the page. If it happens again, send us the code below.
             </p>
             <div
               style={{
@@ -102,34 +102,37 @@ export default function GlobalError({
               <button
                 type="button"
                 onClick={() => unstable_retry()}
+                className="ge-btn"
                 style={{
                   cursor: "pointer",
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "0.5rem",
-                  border: "2px solid #1e1e14",
-                  borderRadius: "0.375rem",
-                  background: "#f4a261",
-                  color: "#1e1e14",
-                  fontSize: "0.875rem",
-                  fontWeight: 600,
-                  padding: "0.5rem 1rem",
+                  border: "2px solid #111111",
+                  borderRadius: "0.625rem",
+                  background: "#cdf24b",
+                  color: "#111111",
+                  boxShadow: "2px 2px 0 0 var(--ge-ink)",
+                  fontSize: "0.9375rem",
+                  fontWeight: 700,
+                  padding: "0.5rem 1.125rem",
                 }}
               >
-                Try again
+                Reload the page
               </button>
               <Link
                 href="/"
+                className="ge-btn"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  border: "2px solid #1e1e14",
-                  borderRadius: "0.375rem",
-                  background: "#fffdf9",
-                  color: "#1e1e14",
-                  fontSize: "0.875rem",
-                  fontWeight: 600,
-                  padding: "0.5rem 1rem",
+                  border: "2px solid var(--ge-ink)",
+                  borderRadius: "0.625rem",
+                  background: "var(--ge-card)",
+                  color: "var(--ge-ink)",
+                  fontSize: "0.9375rem",
+                  fontWeight: 700,
+                  padding: "0.5rem 1.125rem",
                   textDecoration: "none",
                 }}
               >
@@ -137,8 +140,8 @@ export default function GlobalError({
               </Link>
             </div>
             {error.digest ? (
-              <p style={{ margin: "1.5rem 0 0", fontSize: "0.75rem", color: "#5c554a" }}>
-                Reference <span style={{ fontFamily: "ui-monospace, monospace" }}>{error.digest}</span>
+              <p style={{ margin: "1.5rem 0 0", fontSize: "0.75rem", color: "var(--ge-muted)" }}>
+                Code for support: <span style={{ fontFamily: "ui-monospace, monospace" }}>{error.digest}</span>
               </p>
             ) : null}
           </div>
