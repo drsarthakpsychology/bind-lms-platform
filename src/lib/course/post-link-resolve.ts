@@ -146,6 +146,9 @@ export function statedAddresses(html: string): string[] {
   return out.filter(Boolean);
 }
 
+/** LinkedIn's sign-in and join pages (the same list as WALLS in post-link.ts). */
+const SIGN_IN_PATH = /^\/(?:login|login-submit|uas|authwall|signup|checkpoint|start|cold-join|m\/login)(?:\/|$)/i;
+
 const undecided = (why: string): ResolveOutcome => ({ outcome: "undecided", why });
 
 /**
@@ -207,8 +210,11 @@ export async function resolvePostLink(startUrl: string, deps: Partial<ResolveDep
         // A sign-in page, the home page or the feed is where LinkedIn sends every signed-out reader: it says nothing.
         if (r.verdict === "not_post" && (r.why === "wall" || r.why === "home")) return undecided("sign_in_page");
         if (r.verdict === "not_post") return { outcome: "refuse", message: notAPost, why: `leads_to_${r.why}` };
-        if (r.verdict !== "cannot_tell") return undecided("redirect_unreadable");
-        current = next.href;
+        if (r.verdict !== "cannot_tell" || !r.url) return undecided("redirect_unreadable");
+        // A sign-in page that only carries the link we came from says nothing new.
+        const carried = SIGN_IN_PATH.test(next.pathname);
+        if (carried && seen.has(safeHop(r.url)?.href ?? "")) return undecided("sign_in_page");
+        current = carried ? r.url : next.href;
         continue;
       }
 

@@ -13,7 +13,10 @@ const h = vi.hoisted(() => ({
   access: vi.fn(async () => ({ ok: true })),
   may: vi.fn(async () => true as boolean | "retry"),
   verified: vi.fn<(bucket: string, path: string) => Promise<number | null>>(async () => 10),
+  resolve: vi.fn<(url: string) => Promise<{ outcome: "post"; url: string; key: string; handle: string | null } | { outcome: "refuse"; message: string; why: string } | { outcome: "undecided"; why: string }>>(async () => ({ outcome: "undecided", why: "network" })),
 }));
+
+vi.mock("@/lib/course/post-link-resolve", () => ({ resolvePostLink: h.resolve }));
 
 vi.mock("@/lib/auth/guards", () => ({ requireSession: async () => h.profile }));
 vi.mock("@/lib/course/complete", () => ({ completionBlock: h.block }));
@@ -54,6 +57,7 @@ beforeEach(() => {
   h.access.mockReset().mockResolvedValue({ ok: true });
   h.may.mockReset().mockResolvedValue(true);
   h.verified.mockReset().mockResolvedValue(10);
+  h.resolve.mockReset().mockResolvedValue({ outcome: "undecided", why: "network" });
   h.db = makeTestDb(
     {
       lessons: [{ id: LESSON }],
@@ -214,9 +218,54 @@ describe("lecture tasks (r12)", () => {
   });
   it("a bad link comes back as the plain sentence, nothing written", async () => {
     setTask({ submission_type: "linkedin" });
-    expect((await submitLinkAssignment(A, "https://lnkd.in/abc")).error).toMatch(/Copy link to post/);
     expect((await submitLinkAssignment(A, "https://www.linkedin.com/in/asha-rao")).error).toMatch(/not a post/);
+    expect((await submitLinkAssignment(A, "https://example.org/my-post")).error).toMatch(/not a LinkedIn link/);
     expect(subs()).toEqual([]);
+    // Refused by its address alone: the network is never used.
+    expect(h.resolve).not.toHaveBeenCalled();
+  });
+  it("a clear post link never waits for the network", async () => {
+    setTask({ submission_type: "linkedin" });
+    for (const link of [POST, "https://www.linkedin.com/posts/asha-rao_activity-7273727372737273727-AbCd", "https://www.linkedin.com/comm/feed/update/urn:li:activity:7273727372737273727?midToken=x", "Check out this post on LinkedIn\nhttps://in.linkedin.com/feed/?highlightedUpdateUrns=urn%3Ali%3Aactivity%3A7273727372737273727"]) {
+      h.db.tables.submissions.length = 0;
+      expect(await submitLinkAssignment(A, link), link).toEqual({ error: null });
+      expect(subs()[0], link).toMatchObject({ link_key: "li:7273727372737273727" });
+    }
+    expect(h.resolve).not.toHaveBeenCalled();
+  });
+  it("a short link is followed on the server and the post it leads to is stored", async () => {
+    setTask({ submission_type: "linkedin" });
+    h.resolve.mockResolvedValue({ outcome: "post", url: CLEAN, key: "li:7273727372737273727", handle: "asha-rao" });
+    expect(await submitLinkAssignment(A, "My post: https://lnkd.in/dAbC123")).toEqual({ error: null });
+    expect(h.resolve).toHaveBeenCalledWith("https://lnkd.in/dAbC123");
+    expect(subs()[0]).toMatchObject({ status: "pending_review", text_content: CLEAN, link_url: CLEAN, link_key: "li:7273727372737273727", link_handle: "asha-rao" });
+  });
+  it("a short link is still accepted when LinkedIn is slow or shut: kept as pasted, for the reviewer to open", async () => {
+    setTask({ submission_type: "linkedin" });
+    for (const why of ["network", "status_999", "sign_in_page", "slow", "private_address"]) {
+      h.db.tables.submissions.length = 0;
+      h.resolve.mockResolvedValue({ outcome: "undecided", why });
+      expect(await submitLinkAssignment(A, "https://lnkd.in/dAbC123?trk=x"), why).toEqual({ error: null });
+      expect(subs()[0], why).toMatchObject({ status: "pending_review", text_content: "https://lnkd.in/dAbC123", link_url: "https://lnkd.in/dAbC123", link_key: "li:short:dAbC123", link_handle: null });
+    }
+  });
+  it("a short link that clearly leads somewhere else is refused with the sentence, nothing written", async () => {
+    setTask({ submission_type: "linkedin" });
+    h.resolve.mockResolvedValue({ outcome: "refuse", message: "This short link does not lead to a LinkedIn post. Open your post, tap the three dots, choose Copy link to post, and paste that.", why: "left_linkedin" });
+    expect((await submitLinkAssignment(A, "https://lnkd.in/abc")).error).toMatch(/does not lead to a LinkedIn post.*Copy link to post/);
+    expect(subs()).toEqual([]);
+  });
+  it("the old app's text box takes a short link the same way", async () => {
+    setTask({ submission_type: "linkedin" });
+    h.resolve.mockResolvedValue({ outcome: "post", url: CLEAN, key: "li:7273727372737273727", handle: "asha-rao" });
+    expect(await submitTextAssignment(A, { error: null }, form("lnkd.in/dAbC123"))).toEqual({ error: null });
+    expect(subs()[0]).toMatchObject({ link_url: CLEAN });
+  });
+  it("an any-site link task never uses the network, short link or not", async () => {
+    setTask({ submission_type: "link" });
+    expect(await submitLinkAssignment(A, "https://lnkd.in/dAbC123")).toEqual({ error: null });
+    expect(subs()[0]).toMatchObject({ link_url: "https://lnkd.in/dAbC123" });
+    expect(h.resolve).not.toHaveBeenCalled();
   });
   it("change a sent link, counted as a change", async () => {
     setTask({ submission_type: "linkedin" });

@@ -107,6 +107,32 @@ describe("links and flags (pure)", () => {
   });
 });
 
+describe("a link the server could not follow to a post", () => {
+  const ctx = { kind: "linkedin" as const, hasLink: true, onRoster: true, lectureOf: () => "?", nameOf: (u: string) => u };
+  it("is shown to the reviewer as a link, marked not checked", () => {
+    const short = linkOf({ link_url: "https://lnkd.in/dAbC123", link_key: "li:short:dAbC123", link_handle: null, text_content: "https://lnkd.in/dAbC123" }, "linkedin");
+    expect(short).toEqual({ url: "https://lnkd.in/dAbC123", key: "li:short:dAbC123", handle: null, checked: false });
+    // Before the database step the link lives in text_content only: same answer.
+    expect(linkOf({ text_content: "https://lnkd.in/dAbC123" }, "linkedin")).toMatchObject({ url: "https://lnkd.in/dAbC123", checked: false });
+    expect(linkOf({ text_content: "https://www.linkedin.com/shorts/abc" }, "linkedin")).toMatchObject({ checked: false });
+    expect(linkOf({ text_content: POST("asha-rao", P1) }, "linkedin")).toMatchObject({ checked: true });
+  });
+  it("gets one small note, in place of 'Name not in link'", () => {
+    const me: LinkFacts = { submissionId: "S9", userId: "z", assignmentId: "A1", key: "li:short:dAbC123", handle: null };
+    expect(flagsFor(me, [me], { ...ctx, linkChecked: false })).toEqual([{ kind: "link_not_checked", text: "Link not checked. Open it to see the post." }]);
+    expect(flagsFor(me, [me], { ...ctx, linkChecked: true }).map((f) => f.kind)).toEqual(["name_not_in_link"]);
+    // Callers that do not say (older code paths) keep the old flags.
+    expect(flagsFor(me, [me], ctx).map((f) => f.kind)).toEqual(["name_not_in_link"]);
+  });
+  it("is never noted on a task that takes any link: there a short link is a fine link", () => {
+    const me: LinkFacts = { submissionId: "S9", userId: "z", assignmentId: "A1", key: "lnkd.in/dabc123", handle: null };
+    expect(flagsFor(me, [me], { ...ctx, kind: "link", linkChecked: false })).toEqual([]);
+    expect(linkOf({ link_url: "https://lnkd.in/dAbC123" }, "link")).toMatchObject({ checked: true });
+    expect(linkOf({ link_url: "https://lnkd.in/dAbC123" }, "custom")).toMatchObject({ checked: true });
+    expect(linkOf({ link_url: POST("asha-rao", P1) }, "custom")).toMatchObject({ key: `li:${P1}`, checked: true });
+  });
+});
+
 describe("stats, filters, paging (pure)", () => {
   const r = (over: Partial<ReviewRow>): ReviewRow => ({ studentId: "x", name: "x", email: null, rollNumber: null, cohorts: [], onRoster: true, submissionId: "s", state: "sent", sentAt: null, late: false, link: null, text: null, note: null, audioPath: null, files: [], quiz: null, score: null, feedback: null, redoCount: 0, reviewedAt: null, flags: [], ...over });
   it("counts every state, on time vs late, and averages marks only when the task has marks", () => {
@@ -150,6 +176,14 @@ describe("one lecture's review", () => {
     const left = r.page.items.find((x) => x.studentId === "left")!;
     expect(left.flags.map((f) => f.kind)).toEqual(["off_roster", "name_not_in_link"]);
     expect(left.cohorts).toEqual(["Old cohort"]);
+  });
+  it("a short link LinkedIn would not open for the server shows on the row with the note 'Link not checked'", async () => {
+    Object.assign(h.db.tables.submissions.find((x) => x.id === "S3")!, { text_content: "https://lnkd.in/dAbC123" });
+    const r = (await loadLectureReview("L1", { tab: "all" }))!;
+    const left = r.page.items.find((x) => x.studentId === "left")!;
+    expect(left.link).toEqual({ url: "https://lnkd.in/dAbC123", handle: null });
+    expect(left.flags.map((f) => f.kind)).toEqual(["off_roster", "link_not_checked"]);
+    expect(left.flags[1].text).toBe("Link not checked. Open it to see the post.");
   });
   it("filters and pages", async () => {
     const byCohort = (await loadLectureReview("L1", { tab: "all", cohort: "Cohort 3" }))!;
