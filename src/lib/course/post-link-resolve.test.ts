@@ -106,15 +106,47 @@ describe("resolvePostLink: refuses only for a clear reason", () => {
   it("LinkedIn says there is no such page", async () => {
     const n = net({ [SHORT]: { status: 404, body: "Not found" } });
     expect(await resolvePostLink(SHORT, n.deps)).toEqual({ outcome: "refuse", message: M.notFound, why: "not_found" });
-    const cut = "https://www.linkedin.com/posts/asha-rao_my-post";
-    const n2 = net({ [cut]: { status: 410 } });
-    expect(await resolvePostLink(cut, n2.deps)).toMatchObject({ outcome: "refuse", message: M.notFound });
+    const slink = "https://www.linkedin.com/slink?code=dAbC123";
+    const n2 = net({ [slink]: { status: 410 } });
+    expect(await resolvePostLink(slink, n2.deps)).toMatchObject({ outcome: "refuse", message: M.notFound });
   });
 
-  it("an unknown LinkedIn address that leads to a profile gets the plain not-a-post sentence", async () => {
+  it("a short link that reaches 'no such page' or a profile after a hop on LinkedIn is still refused", async () => {
+    const slink = "https://www.linkedin.com/slink?code=dAbC123";
+    const n = net({ [SHORT]: { status: 302, location: slink }, [slink]: { status: 404 } });
+    expect(await resolvePostLink(SHORT, n.deps)).toMatchObject({ outcome: "refuse", why: "not_found" });
+    const n2 = net({ [SHORT]: { status: 302, location: slink }, [slink]: { status: 302, location: "/in/asha-rao" } });
+    expect(await resolvePostLink(SHORT, n2.deps)).toMatchObject({ outcome: "refuse", message: M.shortLinkAway });
+  });
+
+  it("an unknown LinkedIn address that leaves LinkedIn is refused with the plain not-a-post sentence", async () => {
     const odd = "https://www.linkedin.com/shorts/abc123";
-    const n = net({ [odd]: { status: 302, location: "/company/vibha/" } });
-    expect(await resolvePostLink(odd, n.deps)).toMatchObject({ outcome: "refuse", message: M.notPost });
+    const n = net({ [odd]: { status: 302, location: "https://example.org/x" } });
+    expect(await resolvePostLink(odd, n.deps)).toEqual({ outcome: "refuse", message: M.notPost, why: "left_linkedin" });
+    expect(n.fetched.length).toBe(1);
+  });
+});
+
+describe("resolvePostLink: a LinkedIn address the reader did not know is never refused for what LinkedIn answers", () => {
+  const starts = ["https://www.linkedin.com/shorts/abc123", "https://www.linkedin.com/posts/asha-rao_my-post", "https://www.linkedin.com/feed/update/hello"];
+
+  it("'no such page' (404, 410) keeps the link, not checked", async () => {
+    for (const start of starts) {
+      for (const status of [404, 410]) {
+        const n = net({ [start]: { status } });
+        expect(await resolvePostLink(start, n.deps), `${start} ${status}`).toEqual({ outcome: "undecided", why: "not_found" });
+      }
+    }
+  });
+
+  it("a redirect to a profile, a company page or another LinkedIn site keeps the link, not checked", async () => {
+    for (const start of starts) {
+      for (const [to, why] of [["/in/asha-rao", "leads_to_section"], ["/company/vibha/", "leads_to_section"], ["https://business.linkedin.com/x", "leads_to_other_linkedin_site"]] as const) {
+        const n = net({ [start]: { status: 302, location: to } });
+        expect(await resolvePostLink(start, n.deps), `${start} to ${to}`).toEqual({ outcome: "undecided", why });
+        expect(n.fetched.length).toBe(1);
+      }
+    }
   });
 });
 

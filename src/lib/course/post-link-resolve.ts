@@ -21,8 +21,10 @@ import { LINK_MESSAGES, linkedInHostClass, readPostLink } from "./post-link";
  * It never throws and never blocks a hand-in because LinkedIn was slow, shut
  * the door (a sign-in page, status 999, 403, 429, 5xx) or the network failed:
  * all of those answer "undecided" and the link is kept as "not checked".
- * It refuses only when the answer is clear: the link leads off LinkedIn, to a
- * page that is plainly not a post, or LinkedIn says there is no such page.
+ * It refuses only when the answer is clear: the link leads off LinkedIn; or,
+ * for a lnkd.in short link only, it leads to a page that is plainly not a
+ * post or LinkedIn says there is no such page. A www.linkedin.com address the
+ * reader did not know is never refused for those two: it may be a real post.
  */
 
 export const RESOLVE_POLICY = { maxHops: 5, hopTimeoutMs: 2500, totalTimeoutMs: 5000, maxBytes: 64 * 1024 } as const;
@@ -209,7 +211,9 @@ export async function resolvePostLink(startUrl: string, deps: Partial<ResolveDep
         if (r.verdict === "post" && r.url && r.key) return { outcome: "post", url: r.url, key: r.key, handle: r.handle };
         // A sign-in page, the home page or the feed is where LinkedIn sends every signed-out reader: it says nothing.
         if (r.verdict === "not_post" && (r.why === "wall" || r.why === "home")) return undecided("sign_in_page");
-        if (r.verdict === "not_post") return { outcome: "refuse", message: notAPost, why: `leads_to_${r.why}` };
+        // Only a short link is refused for where it leads. A LinkedIn address the reader did not know may be a
+        // real post that LinkedIn bounces a signed-out server away from, so it is kept for the reviewer.
+        if (r.verdict === "not_post") return startedShort ? { outcome: "refuse", message: notAPost, why: `leads_to_${r.why}` } : undecided(`leads_to_${r.why}`);
         if (r.verdict !== "cannot_tell" || !r.url) return undecided("redirect_unreadable");
         // A sign-in page that only carries the link we came from says nothing new.
         const carried = SIGN_IN_PATH.test(next.pathname);
@@ -220,7 +224,8 @@ export async function resolvePostLink(startUrl: string, deps: Partial<ResolveDep
 
       if (res.status === 404 || res.status === 410) {
         await res.body?.cancel().catch(() => undefined);
-        return { outcome: "refuse", message: LINK_MESSAGES.notFound, why: "not_found" };
+        // The same rule: "no such page" refuses a short link only.
+        return startedShort ? { outcome: "refuse", message: LINK_MESSAGES.notFound, why: "not_found" } : undecided("not_found");
       }
       if (res.status < 200 || res.status >= 300) {
         await res.body?.cancel().catch(() => undefined);
