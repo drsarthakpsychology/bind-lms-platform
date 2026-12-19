@@ -238,7 +238,7 @@ export function SmallButton({ label, onPress, icon, busy, danger, testID }: { la
   const c = useTheme();
   const { style, handlers, gesture, depth } = usePressScale(0.96, false, !busy);
   // One press, one action (the same guard as Button): a second tap before `busy` has drawn is dropped.
-  const { guard } = usePressLock(busy);
+  const { guard } = usePressLock(busy, label);
   return (
     <PressFeel gesture={gesture} depth={depth}>
     <Pressable

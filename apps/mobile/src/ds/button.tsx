@@ -78,7 +78,7 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   // A button that sends something (it has a `busy` state) takes one press until that action has
   // settled: a quick second tap lands before `busy` has drawn, and used to post a doubt or a reply
   // twice. See usePressLock for when it lets go; it never outlives its purpose and leaves the button dead.
-  const { guard, release } = usePressLock(busy);
+  const { guard, release } = usePressLock(busy, label);
   // The connection check: a ref stops a second tap before the spinner has drawn, and a press
   // whose button has left the screen is dropped, not sent late.
   const checkingNow = React.useRef(false);

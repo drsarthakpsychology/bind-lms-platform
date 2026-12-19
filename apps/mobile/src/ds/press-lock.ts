@@ -25,12 +25,15 @@ const isThenable = (v: unknown): v is PromiseLike<unknown> => !!v && typeof (v a
  * for at least LOCK_MS from the press, even when the answer came sooner: on
  * a fast connection a reply can beat the second tap of a double tap. An
  * action that was over in the same moment (a form that only showed an error,
- * a step with no wait) holds nothing back.
+ * a step with no wait) holds nothing back. That hold belongs to the action,
+ * not to the place on screen: when the same button becomes another action
+ * (`action`, its label: Start is now Check, Check is now Next) the hold for
+ * the finished one ends, so the first tap on the new one always counts.
  *
  * It never outlives LOCK_CAP_MS, lets go at once if the action throws, and
  * is dropped when the button leaves the screen.
  */
-export function usePressLock(busy: boolean | undefined) {
+export function usePressLock(busy: boolean | undefined, /** What the button does now (its label). A finished action never holds back a different one. */ action?: string) {
   const locked = React.useRef(false);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const sawBusy = React.useRef(false);
@@ -78,6 +81,13 @@ export function usePressLock(busy: boolean | undefined) {
       arm(LOCK_CAP_MS);
     } else if (sawBusy.current && !waiting.current) finish();
   }, [busy, arm, release, finish]);
+  const lastAction = React.useRef(action);
+  React.useEffect(() => {
+    if (lastAction.current === action) return;
+    lastAction.current = action;
+    // Still running (a promise out, `busy` drawn): the lock stays. Only the after-hold ends.
+    if (held.current) release();
+  }, [action, release]);
   // No promise to wait for and no `busy` seen: the next draw of the button ends the press.
   React.useEffect(() => {
     if (locked.current && !waiting.current && !busy && !sawBusy.current && !held.current) release();

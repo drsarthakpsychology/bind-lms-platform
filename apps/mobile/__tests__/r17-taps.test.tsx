@@ -286,6 +286,30 @@ describe("one press, one action", () => {
     expect(send).toHaveBeenCalledTimes(2);
   });
 
+  it("the hold belongs to the action: Check that became Next takes its first tap at once", async () => {
+    const check = jest.fn(() => new Promise<void>((r) => setTimeout(r, 20)));
+    const next = jest.fn();
+    function Player() {
+      const [checked, setChecked] = React.useState(false);
+      return (
+        <Button
+          label={checked ? "Next" : "Check"}
+          busy={false}
+          onPress={checked ? next : () => check().then(() => setChecked(true))}
+          testID="play"
+        />
+      );
+    }
+    await render(<Player />);
+    await fireEvent.press(screen.getByTestId("play"));
+    // The answer is back after 20ms and the button now says Next, well inside the half second.
+    await act(async () => void (await jest.advanceTimersByTimeAsync(60)));
+    expect(screen.getByTestId("play")).toHaveTextContent(/Next/);
+    await fireEvent.press(screen.getByTestId("play"));
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(check).toHaveBeenCalledTimes(1);
+  });
+
   it("a step that was over in the same moment holds nothing back (a quick run of taps is never lost)", async () => {
     const next = jest.fn(async () => undefined);
     function Steps() {
