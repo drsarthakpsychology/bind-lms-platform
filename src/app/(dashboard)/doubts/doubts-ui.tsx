@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useDraft } from "@/lib/hooks/use-draft";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, MessageCircleQuestion, Plus, Send, ShieldAlert, ThumbsUp } from "lucide-react";
@@ -31,12 +32,17 @@ export const EMPTY: Record<"all" | "open" | "mine" | "complaint", string> = {
 };
 
 /** Ask box + list. The student writes a doubt; if it reads like a complaint we say so. */
-export function DoubtsBoard({ items, canAskCohort, canAsk = true, conduct }: { items: DoubtListItem[]; canAskCohort: string | null; /** Admins reply; they don't ask (owner, 2026-11-06). */ canAsk?: boolean; /** The posting rules before a first doubt. */ conduct?: ConductState | null }) {
+export function DoubtsBoard({ items, canAskCohort, canAsk = true, conduct, viewerId }: { items: DoubtListItem[]; canAskCohort: string | null; /** Admins reply; they don't ask (owner, 2026-11-06). */ canAsk?: boolean; /** The posting rules before a first doubt. */ conduct?: ConductState | null; /** The signed-in person: what they type is kept on this device under their own name only. */ viewerId: string }) {
   const router = useRouter();
   const gate = useConductGate(conduct);
   const [open, setOpen] = React.useState(false);
-  const [title, setTitle] = React.useState("");
-  const [body, setBody] = React.useState("");
+  // A doubt being written is kept on this device until it is posted (same keys as the new design).
+  const titleDraft = useDraft(`doubt-ask-title:${viewerId}`);
+  const bodyDraft = useDraft(`doubt-ask:${viewerId}`);
+  const title = titleDraft.value;
+  const setTitle = titleDraft.setValue;
+  const body = bodyDraft.value;
+  const setBody = bodyDraft.setValue;
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
   const [filter, setFilter] = React.useState<"all" | "open" | "mine" | "complaint">("all");
@@ -62,8 +68,8 @@ export function DoubtsBoard({ items, canAskCohort, canAsk = true, conduct }: { i
     setBusy(false);
     if (res.error) setErr(res.error);
     else {
-      setTitle("");
-      setBody("");
+      titleDraft.clear();
+      bodyDraft.clear();
       setOpen(false);
       if (res.id) router.push(`/doubts/${res.id}`);
       else router.refresh();
@@ -175,9 +181,12 @@ export function DoubtsBoard({ items, canAskCohort, canAsk = true, conduct }: { i
 }
 
 /** One thread: the question, the answers, and a box to answer. */
-export function DoubtThreadView({ thread, cohortId }: { thread: DoubtThread; cohortId: string | null }) {
+export function DoubtThreadView({ thread, cohortId, viewerId }: { thread: DoubtThread; cohortId: string | null; viewerId: string }) {
   const router = useRouter();
-  const [body, setBody] = React.useState("");
+  // An answer being written is kept on this device until it is sent.
+  const bodyDraft = useDraft(`doubt-reply:${viewerId}:${thread.id}`);
+  const body = bodyDraft.value;
+  const setBody = bodyDraft.setValue;
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
   const [acting, startAct] = React.useTransition();
@@ -191,7 +200,7 @@ export function DoubtThreadView({ thread, cohortId }: { thread: DoubtThread; coh
       const res = await replyToDoubt(thread.id, body);
       if (res.error) setErr(res.error);
       else {
-        setBody("");
+        bodyDraft.clear();
         router.refresh();
       }
     } catch {

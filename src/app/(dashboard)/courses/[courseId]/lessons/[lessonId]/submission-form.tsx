@@ -18,6 +18,7 @@ import { useUiV2 } from "@/components/ds/v2";
 import { SuccessMark } from "@/components/ds/motion";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import { useDraft } from "@/lib/hooks/use-draft";
 
 type SubmissionState = {
   status: "submitted" | "returned" | "approved";
@@ -81,6 +82,7 @@ function OwnFileLink({ fileId, name }: { fileId: string; name: string }) {
  */
 export function SubmissionForm({
   assignmentId,
+  viewerId,
   dueAt,
   allowLate,
   maxFiles,
@@ -88,6 +90,8 @@ export function SubmissionForm({
   existing,
 }: {
   assignmentId: string;
+  /** The signed-in student: the note being written is kept on this device under their own name only. */
+  viewerId: string;
   dueAt: string | null;
   allowLate: boolean;
   maxFiles: number;
@@ -101,7 +105,10 @@ export function SubmissionForm({
   const noteRef = useRef<HTMLTextAreaElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const [picked, setPicked] = useState<File[]>([]);
-  const [note, setNote] = useState("");
+  // The note is kept on this device as it is typed, until a send that saved.
+  const noteDraft = useDraft(`task-note:${viewerId}:${assignmentId}`);
+  const note = noteDraft.value;
+  const setNote = noteDraft.setValue;
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The hand-in just went through on this screen: the done band lands once (not on later visits).
@@ -211,7 +218,7 @@ export function SubmissionForm({
       }
       haptic("success");
       setPicked([]);
-      setNote("");
+      noteDraft.clear();
       setJustSent(true);
       // Free the buttons: the page stays mounted when it refreshes into the submitted state, and Unsubmit must work there.
       setSubmitting(false);

@@ -40,6 +40,7 @@ export default async function WallPage() {
           <p className="type-small text-muted-foreground">Posts from your batch. You can post without your name.</p>
         </header>
         <WallView
+          viewerId={user.id}
           v2
           isFacultyViewer={isFacultyViewer}
           initialPosts={posts}
@@ -62,6 +63,7 @@ export default async function WallPage() {
 
       <Reveal delay={0.1} className="mt-6">
         <WallView
+          viewerId={user.id}
           isFacultyViewer={isFacultyViewer}
           initialPosts={posts}
           conduct={conduct}

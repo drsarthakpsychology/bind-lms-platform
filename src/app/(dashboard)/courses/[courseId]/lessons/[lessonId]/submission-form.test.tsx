@@ -19,7 +19,7 @@ const submitted = {
 };
 
 function renderIt() {
-  render(<SubmissionForm assignmentId="a1" dueAt={null} allowLate maxFiles={3} maxFileMb={25} existing={submitted} />);
+  render(<SubmissionForm viewerId="u1" assignmentId="a1" dueAt={null} allowLate maxFiles={3} maxFileMb={25} existing={submitted} />);
   fireEvent.click(screen.getByRole("button", { name: /Unsubmit and edit/ }));
 }
 
@@ -42,7 +42,7 @@ describe("SubmissionForm, already submitted", () => {
 describe("SubmissionForm, signed out while writing", () => {
   it("says so plainly and keeps the typed note and the picked file", async () => {
     prepare.mockResolvedValueOnce({ ok: false, error: "You were signed out. Copy your answer, then sign in again." });
-    const { container } = render(<SubmissionForm assignmentId="a1" dueAt={null} allowLate maxFiles={3} maxFileMb={25} existing={null} />);
+    const { container } = render(<SubmissionForm viewerId="u1" assignmentId="a1" dueAt={null} allowLate maxFiles={3} maxFileMb={25} existing={null} />);
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(["x"], "answer.pdf", { type: "application/pdf" })] } });
     fireEvent.change(screen.getByLabelText(/Add a note/), { target: { value: "My long answer" } });

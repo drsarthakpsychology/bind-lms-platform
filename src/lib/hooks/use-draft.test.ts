@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { renderHook, act } from "@testing-library/react";
-import { useDraft } from "./use-draft";
+import { clearDraft, useDraft } from "./use-draft";
 
 /**
  * useDraft — localStorage-backed autosave. Tests cover the restore-after-
@@ -85,5 +85,56 @@ describe("useDraft", () => {
   it("saved is true when nothing has been typed", () => {
     const { result } = renderHook(() => useDraft("test-key"));
     expect(result.current.saved).toBe(true);
+  });
+
+  it("a key that changes while mounted keeps each draft to its own key", () => {
+    window.localStorage.setItem("draft:reply:b", "kept for b");
+    vi.useFakeTimers();
+    const { result, rerender } = renderHook(({ k }) => useDraft(k), { initialProps: { k: "reply:a" } });
+    act(() => void vi.advanceTimersByTime(0));
+    act(() => result.current.setValue("typed for a"));
+    expect(window.localStorage.getItem("draft:reply:a")).toBe("typed for a");
+
+    rerender({ k: "reply:b" });
+    // At once: nothing of a is shown, and nothing of a is written under b.
+    expect(result.current.value).toBe("");
+    expect(window.localStorage.getItem("draft:reply:b")).toBe("kept for b");
+    act(() => void vi.advanceTimersByTime(0));
+    expect(result.current.value).toBe("kept for b");
+
+    rerender({ k: "reply:c" });
+    act(() => void vi.advanceTimersByTime(0));
+    expect(result.current.value).toBe("");
+    expect(window.localStorage.getItem("draft:reply:c")).toBeNull();
+
+    rerender({ k: "reply:a" });
+    act(() => void vi.advanceTimersByTime(0));
+    expect(result.current.value).toBe("typed for a");
+    vi.useRealTimers();
+  });
+
+  it("adoptFrom moves a draft from an older key once, and never over a newer draft", () => {
+    window.localStorage.setItem("draft:old", "typed before the update");
+    vi.useFakeTimers();
+    const first = renderHook(() => useDraft("new:u1", "", { adoptFrom: "old" }));
+    act(() => void vi.advanceTimersByTime(0));
+    expect(first.result.current.value).toBe("typed before the update");
+    expect(window.localStorage.getItem("draft:new:u1")).toBe("typed before the update");
+    expect(window.localStorage.getItem("draft:old")).toBeNull();
+    first.unmount();
+
+    window.localStorage.setItem("draft:old", "older text");
+    window.localStorage.setItem("draft:new:u2", "newer text");
+    const second = renderHook(() => useDraft("new:u2", "", { adoptFrom: "old" }));
+    act(() => void vi.advanceTimersByTime(0));
+    expect(second.result.current.value).toBe("newer text");
+    expect(window.localStorage.getItem("draft:old")).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it("clearDraft removes a stored draft by key", () => {
+    window.localStorage.setItem("draft:gone", "x");
+    clearDraft("gone");
+    expect(window.localStorage.getItem("draft:gone")).toBeNull();
   });
 });

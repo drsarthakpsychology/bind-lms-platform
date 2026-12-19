@@ -37,7 +37,7 @@ describe("task data handed to the browser", () => {
     const t = props("never", null);
     expect(hasKey(t)).toBe(false);
     expect(t.quiz?.[0]).toEqual({ id: "q1", q: "Which is a mood?", options: ["Sad", "Table"] });
-    const { container } = render(<TaskBlock task={t} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={t} />);
     expect(container.textContent).not.toMatch(/SECRET|Right answer/);
   });
 
@@ -45,7 +45,7 @@ describe("task data handed to the browser", () => {
     const t = props("once", saved);
     expect(t.submission?.editable).toBe(true);
     expect(hasKey(t)).toBe(false);
-    const { container } = render(<TaskBlock task={t} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={t} />);
     expect(container.textContent).toContain("1 of 2 right");
     expect(container.textContent).not.toMatch(/SECRET|Right answer/);
   });
@@ -55,7 +55,7 @@ describe("task data handed to the browser", () => {
     expect(t.submission?.editable).toBe(false);
     expect(JSON.stringify(t)).toContain("SECRET-WHY-TWO");
     expect(JSON.stringify(t)).not.toContain("SECRET-FIELD");
-    const { container } = render(<TaskBlock task={t} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={t} />);
     expect(container.textContent).toContain("Right answer: Tremor");
   });
 });
