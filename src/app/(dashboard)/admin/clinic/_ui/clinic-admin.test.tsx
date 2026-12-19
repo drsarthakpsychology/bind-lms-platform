@@ -10,7 +10,7 @@ import { OpdPlan } from "./opd";
 import { holidaysFrom, planRows, planSummary, seatsFrom } from "./opd-logic";
 import { nextDelay, spaced } from "./show-code";
 import { defaultCompulsory, slotsByDay } from "./timetable";
-import { cohortTotals } from "./trackers";
+import { cohortTotals } from "./tracker-logic";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined }) }));
 

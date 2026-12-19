@@ -116,3 +116,9 @@ export function findUrl(pathname: string, search: string, state: { query: string
   const s = p.toString();
   return s ? `${pathname}?${s}` : pathname;
 }
+
+/** The finder's first state from a page's searchParams (pass the result as `initial`). */
+export function findFrom(sp: Record<string, string | string[] | undefined>, keys: { query: string; chip: string } = { query: "q", chip: "show" }): { query: string | null; chip: string | null } {
+  const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : null);
+  return { query: one(sp[keys.query]), chip: one(sp[keys.chip]) };
+}

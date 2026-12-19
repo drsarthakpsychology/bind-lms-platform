@@ -3,7 +3,9 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
+import { ListFinder, useListFind } from "@/components/admin/list-finder";
 import type { Res } from "@/components/clinic/result";
+import { byName, type FindChip } from "@/lib/admin/find";
 import type { ClinicAllowanceBody, ClinicAllowanceRow, ClinicAllowances } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { Empty, Field, Notice, btn, control, table } from "../../_v2/kit";
@@ -14,20 +16,49 @@ import { Empty, Field, Notice, btn, control, table } from "../../_v2/kit";
  * each name.
  */
 
+/** `?show=` values: noleave, waiting, changed. */
+export const ALLOWANCE_CHIPS: FindChip<ClinicAllowanceRow>[] = [
+  { id: "all", label: "Everyone" },
+  { id: "noleave", label: "No leaves left", test: (r) => r.balance.left <= 0 },
+  { id: "waiting", label: "Request waiting", test: (r) => r.balance.pending > 0 },
+  { id: "changed", label: "Changed by hand", test: (r) => r.log.length > 0 },
+];
+const person = (r: ClinicAllowanceRow) => ({ name: r.name, roll: r.roll });
+const th = (extra?: string) => cn(table.th, "top-[calc(var(--top-h)+var(--finder-h,0px))]", extra);
+
 /** The body a bulk change sends: no userIds means the whole cohort. */
 export function bulkBody(cohortId: string, picked: string[], mode: "set" | "add", n: number, note: string): ClinicAllowanceBody {
   return { cohortId, ...(picked.length ? { userIds: picked } : {}), ...(mode === "set" ? { set: n } : { add: n }), ...(note.trim() ? { note: note.trim() } : {}) };
 }
 
-export function Allowances({ data, save, canWrite }: { data: ClinicAllowances; save: (body: ClinicAllowanceBody) => Promise<Res<{ changed: number }>>; canWrite: boolean }) {
+export function Allowances({
+  data,
+  save,
+  canWrite,
+  find: findFirst,
+  student,
+}: {
+  data: ClinicAllowances;
+  save: (body: ClinicAllowanceBody) => Promise<Res<{ changed: number }>>;
+  canWrite: boolean;
+  /** The search and chip the address held. */
+  find?: { query?: string | null; chip?: string | null };
+  /** `?student=<id>`: open on this one student, ready to change (a link from another screen's warning). */
+  student?: string | null;
+}) {
   const router = useRouter();
+  const sorted = React.useMemo(() => [...data.rows].sort(byName), [data.rows]);
+  const target = student ? data.rows.find((r) => r.userId === student) : undefined;
+  const find = useListFind({ items: sorted, person, chips: ALLOWANCE_CHIPS, defaultChip: "all", initial: target && !findFirst?.query ? { query: target.name ?? "", chip: null } : findFirst });
+  const rows = find.rows;
   const [picked, setPicked] = React.useState<string[]>([]);
   const [mode, setMode] = React.useState<"set" | "add">("set");
   const [n, setN] = React.useState("");
   const [note, setNote] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
-  const all = data.rows.length > 0 && picked.length === data.rows.length;
+  // "Tick everyone" ticks the students on screen, so a chip plus one tick picks a whole group.
+  const all = rows.length > 0 && rows.every((r) => picked.includes(r.userId));
 
   async function bulk(e: React.FormEvent) {
     e.preventDefault();
@@ -82,34 +113,46 @@ export function Allowances({ data, save, canWrite }: { data: ClinicAllowances; s
         <Notice>View only. A Super Admin changes leaves.</Notice>
       )}
 
+      <section aria-label="Students" className="flex min-w-0 flex-col gap-2">
+      <ListFinder {...find.bar} label="Find a student" sticky />
+      {rows.length ? (
       <table className={table.root}>
         <thead>
           <tr>
             {canWrite ? (
-              <th className={cn(table.th, "w-11")}>
-                <label className="-my-2 -ml-2.5 inline-flex size-11 cursor-pointer items-center justify-center lg:size-9"><input type="checkbox" aria-label="Tick everyone" checked={all} onChange={() => setPicked(all ? [] : data.rows.map((r) => r.userId))} className="size-5 accent-[var(--link)]" /></label>
+              <th className={th("w-11")}>
+                <label className="-my-2 -ml-2.5 inline-flex size-11 cursor-pointer items-center justify-center lg:size-9"><input type="checkbox" aria-label="Tick everyone shown" checked={all} onChange={() => setPicked(all ? [] : rows.map((r) => r.userId))} className="size-5 accent-[var(--link)]" /></label>
               </th>
             ) : null}
-            <th className={table.th}>Student</th>
-            <th className={cn(table.th, "text-right")}>Allowed</th>
-            <th className={cn(table.th, "hidden text-right sm:table-cell")}>Used</th>
-            <th className={cn(table.th, "hidden text-right sm:table-cell")}>Waiting</th>
-            <th className={cn(table.th, "text-right")}>Left</th>
+            <th className={th()}>Student</th>
+            <th className={th("text-right")}>Allowed</th>
+            <th className={th("hidden text-right sm:table-cell")}>Used</th>
+            <th className={th("hidden text-right sm:table-cell")}>Waiting</th>
+            <th className={th("text-right")}>Left</th>
           </tr>
         </thead>
         <tbody>
-          {data.rows.map((r) => (
-            <AllowanceTr key={r.userId} r={r} cohortId={data.cohortId} canWrite={canWrite} picked={picked.includes(r.userId)} onPick={() => setPicked((p) => (p.includes(r.userId) ? p.filter((x) => x !== r.userId) : [...p, r.userId]))} save={save} />
+          {rows.map((r) => (
+            <AllowanceTr key={r.userId} r={r} cohortId={data.cohortId} canWrite={canWrite} openFirst={canWrite && r.userId === target?.userId} picked={picked.includes(r.userId)} onPick={() => setPicked((p) => (p.includes(r.userId) ? p.filter((x) => x !== r.userId) : [...p, r.userId]))} save={save} />
           ))}
         </tbody>
       </table>
+      ) : (
+        <Empty>
+          No student matches.{" "}
+          <button type="button" onClick={find.clear} className="font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:underline">
+            Show everyone
+          </button>
+        </Empty>
+      )}
+      </section>
     </div>
   );
 }
 
-function AllowanceTr({ r, cohortId, canWrite, picked, onPick, save }: { r: ClinicAllowanceRow; cohortId: string; canWrite: boolean; picked: boolean; onPick: () => void; save: (body: ClinicAllowanceBody) => Promise<Res<{ changed: number }>> }) {
+function AllowanceTr({ r, cohortId, canWrite, openFirst = false, picked, onPick, save }: { r: ClinicAllowanceRow; cohortId: string; canWrite: boolean; openFirst?: boolean; picked: boolean; onPick: () => void; save: (body: ClinicAllowanceBody) => Promise<Res<{ changed: number }>> }) {
   const router = useRouter();
-  const [edit, setEdit] = React.useState(false);
+  const [edit, setEdit] = React.useState(openFirst);
   const [v, setV] = React.useState(String(r.balance.allowance));
   const [note, setNote] = React.useState("");
   const [err, setErr] = React.useState<string | null>(null);

@@ -1,31 +1,59 @@
-import Link from "next/link";
+"use client";
 
+import * as React from "react";
+import Link from "next/link";
+import { Download } from "lucide-react";
+
+import { ListFinder, useListFind } from "@/components/admin/list-finder";
+import { RemindSheet, type RemindNotify } from "@/components/admin/remind-sheet";
 import { BATCH_LABEL } from "@/components/clinic/format";
-import { cohortAverage } from "@/lib/clinic/attendance";
+import { byName } from "@/lib/admin/find";
 import type { ClinicTrackerRow, ClinicTrackers } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
-import { Empty, Figures, Meter, Status, nameLink, table } from "../../_v2/kit";
+import { Empty, Figures, Meter, Status, btn, nameLink, table } from "../../_v2/kit";
+import { LOW_ATTENDANCE, TRACKER_CHIPS, cohortTotals, trackerCsv, trackerDraft } from "./tracker-logic";
 
 /**
  * Trackers: one row per student with attendance, leaves, cases and OPD
- * visits; the cohort's totals above. Server component.
+ * visits; the cohort's totals above. A pinned finder narrows the list by name
+ * or by what needs a look (under 75%, case counts due, no leaves left); the
+ * list on screen can be downloaded, and the students under a chip messaged.
  */
 
-export function cohortTotals(rows: ClinicTrackerRow[]) {
-  const sum = (f: (r: ClinicTrackerRow) => number) => rows.reduce((n, r) => n + f(r), 0);
-  return {
-    attendance: cohortAverage(rows.map((r) => r.attendance)),
-    casesDone: sum((r) => r.cases.done),
-    casesTotal: sum((r) => r.cases.total),
-    logsDue: sum((r) => r.visits.due),
-    noLeaves: rows.filter((r) => r.leave.left <= 0).length,
-  };
-}
+const person = (r: ClinicTrackerRow) => ({ name: r.name, roll: r.roll });
+const th = (extra?: string) => cn(table.th, "top-[calc(var(--top-h)+var(--finder-h,0px))]", extra);
 
-export function Trackers({ data, hrefFor, remind }: { data: ClinicTrackers; hrefFor: (userId: string) => string; remind?: React.ReactNode }) {
+export function Trackers({
+  data,
+  find: findFirst,
+  remind,
+  notify,
+}: {
+  data: ClinicTrackers;
+  /** The search and chip the address held (`?show=logs` opens on the students with case counts due). */
+  find?: { query?: string | null; chip?: string | null };
+  /** The existing "Remind about case counts" button, shown under the Case counts due chip. */
+  remind?: React.ReactNode;
+  /** The existing notification sender; with it, the students under a chip can be messaged. */
+  notify?: RemindNotify;
+}) {
+  const sorted = React.useMemo(() => [...data.rows].sort(byName), [data.rows]);
+  const find = useListFind({ items: sorted, person, chips: TRACKER_CHIPS, defaultChip: "all", initial: findFirst });
+  const [messaging, setMessaging] = React.useState(false);
   if (!data.rows.length) return <Empty>No students in this cohort yet.</Empty>;
   const t = cohortTotals(data.rows);
-  const rows = [...data.rows].sort((a, b) => (a.attendance.percent ?? 101) - (b.attendance.percent ?? 101) || (a.name ?? "").localeCompare(b.name ?? ""));
+  const rows = find.rows;
+  const draft = trackerDraft(find.chip);
+
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([trackerCsv(rows)], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `trackers-${find.chip === "all" ? "everyone" : find.chip}-${rows.length}.csv`;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <Figures
@@ -33,62 +61,90 @@ export function Trackers({ data, hrefFor, remind }: { data: ClinicTrackers; href
           { value: t.attendance === null ? "None yet" : `${t.attendance}%`, label: "Attendance, average" },
           { value: `${t.casesDone} of ${t.casesTotal}`, label: "Cases done" },
           { value: t.logsDue, label: "Case counts due" },
-          { value: t.noLeaves, label: "No leaves left" },
         ]}
       />
-      {remind}
-      <table className={table.root}>
-        <thead>
-          <tr>
-            <th className={table.th}>Student</th>
-            <th className={cn(table.th, "hidden md:table-cell")}>Batch</th>
-            <th className={table.th}>Attendance</th>
-            <th className={cn(table.th, "hidden text-right sm:table-cell")}>Leaves left</th>
-            <th className={cn(table.th, "hidden lg:table-cell")}>Cases</th>
-            <th className={cn(table.th, "text-right")}>Visits</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => {
-            const a = r.attendance;
-            const flag = r.visits.due ? `${r.visits.due} due` : r.visits.missed ? `${r.visits.missed} missed, counted as leave` : null;
-            return (
-              <tr key={r.userId} className={table.tr}>
-                <td className={table.td}>
-                  <Link href={hrefFor(r.userId)} className={nameLink}>
-                    {r.name ?? "Student"}
-                  </Link>
-                  {r.roll ? <span className="ml-2 text-muted-foreground">{r.roll}</span> : null}
-                  <span className="block text-muted-foreground lg:hidden type-num">
-                    {r.cases.done} of {r.cases.total} cases
-                  </span>
-                </td>
-                <td className={cn(table.td, "hidden md:table-cell")}>{r.batch ? BATCH_LABEL[r.batch] : "None"}</td>
-                <td className={table.td}>
-                  {a.percent === null ? <span className="text-muted-foreground">None yet</span> : <Meter pct={a.percent} label={`${a.percent}%`} tone={a.percent < 75 ? "warn" : "info"} className="min-w-24" />}
-                  {a.absent || a.noScanOut ? (
-                    <span className="block type-caption text-muted-foreground">
-                      {[a.absent ? `${a.absent} absent` : null, a.noScanOut ? `${a.noScanOut} no scan out` : null].filter(Boolean).join(", ")}
-                    </span>
-                  ) : null}
-                </td>
-                <td className={cn(table.td, table.num, "hidden sm:table-cell", r.leave.left <= 0 && "font-semibold text-status-alert-fg")}>
-                  {r.leave.left} of {r.leave.allowance}
-                </td>
-                <td className={cn(table.td, "hidden lg:table-cell")}>
-                  <Meter pct={r.cases.total ? (r.cases.done / r.cases.total) * 100 : 0} label={`${r.cases.done} of ${r.cases.total}`} className="min-w-28" />
-                </td>
-                <td className={cn(table.td, "text-right")}>
-                  <span className="type-num whitespace-nowrap">
-                    {r.visits.done} of {r.visits.planned}
-                  </span>
-                  {flag ? <Status tone={r.visits.missed ? "alert" : "warn"} className="justify-end">{flag}</Status> : null}
-                </td>
+      <section aria-label="Students" className="flex min-w-0 flex-col gap-2">
+        <ListFinder
+          {...find.bar}
+          label="Find a student"
+          sticky
+          end={
+            <button type="button" className={btn.quiet} disabled={!rows.length} aria-label={`Download this list (${rows.length})`} onClick={download}>
+              <Download aria-hidden /> <span className="hidden sm:inline">Download</span>
+            </button>
+          }
+        />
+        {find.chip === "logs" && remind ? remind : null}
+        {draft && notify && rows.length ? (
+          <div className="flex min-w-0">
+            <button type="button" className={btn.quiet} onClick={() => setMessaging(true)}>
+              Message these {rows.length}
+            </button>
+          </div>
+        ) : null}
+        {rows.length ? (
+          <table className={table.root}>
+            <thead>
+              <tr>
+                <th className={th()}>Student</th>
+                <th className={th("hidden md:table-cell")}>Batch</th>
+                <th className={th()}>Attendance</th>
+                <th className={th("hidden text-right sm:table-cell")}>Leaves left</th>
+                <th className={th("hidden lg:table-cell")}>Cases</th>
+                <th className={th("text-right")}>Visits</th>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+            </thead>
+            <tbody>
+              {rows.map((r) => {
+                const a = r.attendance;
+                const flag = r.visits.due ? `${r.visits.due} due` : r.visits.missed ? `${r.visits.missed} missed, counted as leave` : null;
+                return (
+                  <tr key={r.userId} className={table.tr}>
+                    <td className={table.td}>
+                      <Link href={`/admin/clinic/trackers/${r.userId}?cohort=${data.cohortId}`} className={nameLink}>
+                        {r.name ?? "Student"}
+                      </Link>
+                      {r.roll ? <span className="ml-2 text-muted-foreground">{r.roll}</span> : null}
+                      <span className="block text-muted-foreground lg:hidden type-num">
+                        {r.cases.done} of {r.cases.total} cases
+                      </span>
+                    </td>
+                    <td className={cn(table.td, "hidden md:table-cell")}>{r.batch ? BATCH_LABEL[r.batch] : "None"}</td>
+                    <td className={table.td}>
+                      {a.percent === null ? <span className="text-muted-foreground">None yet</span> : <Meter pct={a.percent} label={`${a.percent}%`} tone={a.percent < LOW_ATTENDANCE ? "warn" : "info"} className="min-w-24" />}
+                      {a.absent || a.noScanOut ? (
+                        <span className="block type-caption text-muted-foreground">
+                          {[a.absent ? `${a.absent} absent` : null, a.noScanOut ? `${a.noScanOut} no scan out` : null].filter(Boolean).join(", ")}
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className={cn(table.td, table.num, "hidden sm:table-cell", r.leave.left <= 0 && "font-semibold text-status-alert-fg")}>
+                      {r.leave.left} of {r.leave.allowance}
+                    </td>
+                    <td className={cn(table.td, "hidden lg:table-cell")}>
+                      <Meter pct={r.cases.total ? (r.cases.done / r.cases.total) * 100 : 0} label={`${r.cases.done} of ${r.cases.total}`} className="min-w-28" />
+                    </td>
+                    <td className={cn(table.td, "text-right")}>
+                      <span className="type-num whitespace-nowrap">
+                        {r.visits.done} of {r.visits.planned}
+                      </span>
+                      {flag ? <Status tone={r.visits.missed ? "alert" : "warn"} className="justify-end">{flag}</Status> : null}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        ) : (
+          <Empty>
+            No student matches.{" "}
+            <button type="button" onClick={find.clear} className="font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:underline">
+              Show everyone
+            </button>
+          </Empty>
+        )}
+      </section>
+      {draft && notify ? <RemindSheet open={messaging} onOpenChange={setMessaging} who={draft.who} audience={rows.map((r) => ({ id: r.userId, name: r.name, detail: r.roll }))} defaultTitle={draft.title} defaultText={draft.text} notify={notify} /> : null}
     </div>
   );
 }

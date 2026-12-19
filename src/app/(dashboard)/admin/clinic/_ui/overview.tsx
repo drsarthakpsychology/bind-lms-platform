@@ -42,7 +42,7 @@ export function ClinicToday({ data, q, track, actions }: { data: ClinicAdminOver
         items={[
           { value: data.sessions.filter((s) => s.status !== "cancelled").length, label: isToday ? "Sessions today" : "Sessions that day" },
           { value: data.pendingLeave, label: "Leave to decide", href: `/admin/clinic/leave${q}` },
-          { value: data.logsDue, label: "Case counts due", href: `/admin/clinic/trackers${q}` },
+          { value: data.logsDue, label: "Case counts due", href: `/admin/clinic/trackers${q ? `${q}&` : "?"}show=logs` },
         ]}
       />
       <Block title={isToday ? "Today" : dayLong(day)}>

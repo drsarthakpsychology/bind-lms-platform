@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { loadOverview } from "../../../_clinic/bridge";
 import { changeTeam, decideFixedDay, loadDayRequests, loadTeamSchedule, loadTeams, makeTeams, saveTeamTimes, updateTeamSchedule } from "../../../_clinic/team-bridge";
+import { findFrom } from "@/lib/admin/find";
 import type { ClinicTeamsModeFields } from "@/lib/app-api/contract";
 import { AdminPage, Notice, ViewTabs, link } from "../../_v2/kit";
 import { ClinicLoadError } from "../_ui/load-error";
@@ -21,7 +22,7 @@ const VIEWS = [
 type View = (typeof VIEWS)[number]["id"];
 
 /** OPD by teams: pick leads and make teams, decide fixed day requests, and the schedule by day (it updates itself). */
-export default async function OpdTeamsPage({ searchParams }: { searchParams: Promise<{ cohort?: string; view?: string; status?: string }> }) {
+export default async function OpdTeamsPage({ searchParams }: { searchParams: Promise<{ cohort?: string; view?: string; status?: string; q?: string; show?: string }> }) {
   const sp = await searchParams;
   const { canWrite, cohort } = await clinicAdmin(Promise.resolve(sp));
   const view: View = VIEWS.some((v) => v.id === sp.view) ? (sp.view as View) : "teams";
@@ -48,15 +49,15 @@ export default async function OpdTeamsPage({ searchParams }: { searchParams: Pro
         </Notice>
       ) : null}
       <ViewTabs label="OPD teams" current={view} tabs={VIEWS.map((v) => ({ id: v.id, label: v.label, href: href(v.id), count: v.id === "requests" && waiting.ok && waiting.data.ready ? waiting.data.requests.length : null }))} />
-      {view === "teams" ? <TeamsBody res={teams} canWrite={canWrite} /> : null}
+      {view === "teams" ? <TeamsBody res={teams} canWrite={canWrite} find={findFrom(sp)} /> : null}
       {view === "requests" ? <RequestsBody cohortId={cohortId} status={status} canWrite={canWrite} href={href} /> : null}
       {view === "schedule" ? <ScheduleBody cohortId={cohortId} canWrite={canWrite} /> : null}
     </AdminPage>
   );
 }
 
-function TeamsBody({ res, canWrite }: { res: Awaited<ReturnType<typeof loadTeams>>; canWrite: boolean }) {
-  return res.ok ? <TeamsAdmin data={res.data} actions={{ make: makeTeams, change: changeTeam, saveTimes: saveTeamTimes }} canWrite={canWrite} /> : <ClinicLoadError res={res} what="the teams" />;
+function TeamsBody({ res, canWrite, find }: { res: Awaited<ReturnType<typeof loadTeams>>; canWrite: boolean; find: { query: string | null; chip: string | null } }) {
+  return res.ok ? <TeamsAdmin data={res.data} actions={{ make: makeTeams, change: changeTeam, saveTimes: saveTeamTimes }} canWrite={canWrite} find={find} /> : <ClinicLoadError res={res} what="the teams" />;
 }
 
 async function RequestsBody({ cohortId, status, canWrite, href }: { cohortId: string; status: "pending" | "all"; canWrite: boolean; href: (v: string, extra?: string) => string }) {
