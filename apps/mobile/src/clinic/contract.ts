@@ -198,6 +198,8 @@ export type RosterState = "in" | "out" | "missing" | "leave" | "no_out" | "left_
 export type RosterRow = {
   studentId: string;
   name: string;
+  /** The roll number, so the finder can match it (null from an older saved copy). */
+  roll?: string | null;
   state: RosterState;
   inAt: string | null;
   outAt: string | null;

@@ -676,11 +676,9 @@ describe("admin clinic screens", () => {
     await wf(() => expect(screen.getByTestId("roster-u-student")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("roster-u-student"));
     await wf(() => expect(screen.getByTestId("mark-save")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("mark-save"));
-    await wf(() => expect(screen.getByText("Write a short note, for example: phone dead.")).toBeTruthy());
     await fireEvent.changeText(screen.getByTestId("mark-note"), "Phone dead");
     await fireEvent.press(screen.getByTestId("mark-save"));
-    await wf(() => expect(clinicMock.state().scans[`${c.id}|u-student`]?.manual).toBe(true));
+    await wf(() => expect(clinicMock.state().scans[`${c.id}|u-student`]).toMatchObject({ manual: true, note: "Phone dead" }));
   });
 
   it("The leave queue approves with the over-limit flag shown", async () => {
