@@ -96,7 +96,7 @@ describe("live attendance: finding a student", () => {
     expect(names()).toEqual(["Dev Shah", "Zoya Khan"]);
     expect(chips.getByRole("button", { name: /Missing/ }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByText("2 of 4 in")).toBeTruthy();
-    expect(screen.getByText(/Late is 10 min after Start/)).toBeTruthy();
+    expect(screen.getByText(/Late 10 min after Start/)).toBeTruthy();
   });
 
   it("Esc clears the search; / jumps to the box", () => {

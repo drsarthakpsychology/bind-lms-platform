@@ -170,7 +170,7 @@ export function ListFinder({ label, query, onQuery, chips, chip, onChip, shown, 
 
       {chips?.length ? (
         // One row. Phones scroll it sideways so the bar never changes height; wide screens have room for all of it.
-        <div role="group" aria-label="Show" className="-mx-1 flex min-w-0 gap-1.5 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden">
+        <div role="group" aria-label="Show" className="-mx-1 flex min-w-0 gap-1.5 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
           {chips.map((c) => {
             const on = c.id === chip;
             return (

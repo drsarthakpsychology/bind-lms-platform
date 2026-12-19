@@ -205,7 +205,7 @@ export function LiveAttendance({
               <span className="font-semibold text-foreground">
                 {d.counts.in} of {d.counts.expected} in
               </span>
-              . {d.tracking?.startedAt ? `Late is ${d.lateMinutes} min after Start.` : `Late is after ${d.lateMinutes} min.`}
+              . {d.tracking?.startedAt ? `Late ${d.lateMinutes} min after Start.` : `Late after ${d.lateMinutes} min.`}
             </>
           }
           end={tools ? <SessionTools d={d} sessionId={sessionId} canWrite={canWrite} api={tools} onLive={setLive} missing={missing.length} onMessage={notify ? () => setMessaging(true) : undefined} /> : null}
@@ -226,7 +226,7 @@ export function LiveAttendance({
                 <tr>
                   {pickable ? (
                     <th className={th("w-10")}>
-                      <input type="checkbox" aria-label="Pick everyone shown" checked={allPicked} onChange={pickAll} className="size-4" />
+                      <Pick label="Pick everyone shown" checked={allPicked} onChange={pickAll} />
                     </th>
                   ) : null}
                   <th className={th()}>Student</th>
@@ -243,7 +243,7 @@ export function LiveAttendance({
                     <tr className={table.tr}>
                       {pickable ? (
                         <td className={table.td}>
-                          <input type="checkbox" aria-label={`Pick ${r.name ?? "student"}`} checked={picked.has(r.userId)} onChange={() => togglePick(r.userId)} className="size-4" />
+                          <Pick label={`Pick ${r.name ?? "student"}`} checked={picked.has(r.userId)} onChange={() => togglePick(r.userId)} />
                         </td>
                       ) : null}
                       <td className={table.td}>
@@ -283,7 +283,7 @@ export function LiveAttendance({
               {rows.map((r) => (
                 <li key={r.userId} className="flex min-w-0 flex-col gap-2 py-3">
                   <div className="flex min-w-0 items-start justify-between gap-3">
-                    {pickable ? <input type="checkbox" aria-label={`Pick ${r.name ?? "student"}`} checked={picked.has(r.userId)} onChange={() => togglePick(r.userId)} className="mt-1 size-5 shrink-0" /> : null}
+                    {pickable ? <Pick big label={`Pick ${r.name ?? "student"}`} checked={picked.has(r.userId)} onChange={() => togglePick(r.userId)} /> : null}
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="type-body font-semibold [overflow-wrap:anywhere]">{r.name ?? "Student"}</span>
                       <span className="type-small text-muted-foreground type-num">
@@ -323,6 +323,15 @@ export function LiveAttendance({
       {pickable && tools ? <BulkBar d={d} sessionId={sessionId} picked={[...picked]} api={tools} onDone={setLive} /> : null}
       {notify ? <RemindSheet open={messaging} onOpenChange={setMessaging} who="are not marked in for this session" audience={missing.map((r) => ({ id: r.userId, name: r.name, detail: r.roll }))} defaultTitle={draft.title} defaultText={draft.text} notify={notify} /> : null}
     </div>
+  );
+}
+
+/** A tick box with a full-size touch area around it (44px on touch widths) that takes no extra room in the row. */
+function Pick({ label, checked, onChange, big = false }: { label: string; checked: boolean; onChange: () => void; big?: boolean }) {
+  return (
+    <label className="-my-2.5 -ml-3 grid size-11 shrink-0 cursor-pointer place-items-center lg:m-0 lg:inline-grid lg:size-6">
+      <input type="checkbox" aria-label={label} checked={checked} onChange={onChange} className={big ? "size-5" : "size-4"} />
+    </label>
   );
 }
 
