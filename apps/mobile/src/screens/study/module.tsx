@@ -209,7 +209,7 @@ export function ModuleBody({ m }: { m: ModuleDetail }) {
                         {m.writeTask}
                       </T>
                     </View>
-                    {m.status.written ? <Pill tone="ink" icon={<Check size={12} color={c.bg} strokeWidth={3} />}>Done</Pill> : <Button kind="ink" label="I have done this on paper" busy={writing} onPress={() => void wrote()} testID="module-written" />}
+                    {m.status.written ? <Pill tone="ink" icon={<Check size={12} color={c.bg} strokeWidth={3} />}>Done</Pill> : <Button kind="ink" label="I have done this on paper" busy={writing} onPress={() => wrote()} testID="module-written" />}
                   </View>
                 </Stone>
               </Group>

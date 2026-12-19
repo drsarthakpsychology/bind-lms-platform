@@ -36,6 +36,18 @@ const ownerAt = makeMutable(0);
 let nextId = 1;
 const Depth = React.createContext(0);
 
+const Rooted = React.createContext(false);
+
+/**
+ * Goes once around the app, inside its GestureHandlerRootView: pressable
+ * things inside start their look on the UI thread. Anything drawn outside it
+ * (a crash screen shown in place of the whole app, a bare test) keeps
+ * working with the JS press alone.
+ */
+export function PressRoot({ children }: { children: React.ReactNode }) {
+  return <Rooted.Provider value>{children}</Rooted.Provider>;
+}
+
 /** Tells pressable things inside that they sit inside another pressable thing. */
 export function PressDepth({ depth, children }: { depth: number; children: React.ReactNode }) {
   return <Depth.Provider value={depth}>{children}</Depth.Provider>;
@@ -60,7 +72,7 @@ export function pressTo(v: 0 | 1, move: PressMove, reduce: boolean): number {
  *    gesture did not see (the hit slop around a small target, tests). They do
  *    nothing when the gesture already showed that press.
  */
-export function usePressFeel(move: PressMove = "spring", enabled = true) {
+export function usePressFeel(move: PressMove = "spring", enabled = true, /** Tests find the gesture as `<testID>:feel`. */ testID?: string) {
   const reduce = useReducedMotion();
   const depth = React.useContext(Depth) + 1;
   const [id] = React.useState(() => nextId++);
@@ -69,6 +81,7 @@ export function usePressFeel(move: PressMove = "spring", enabled = true) {
   const lastUi = useSharedValue(0);
   const gesture = useLongPressGesture({
     enabled,
+    testID: testID ? `${testID}:feel` : undefined,
     minDuration: NEVER_MS,
     maxDistance: PRESS_SLOP,
     cancelsTouchesInView: false,
@@ -142,9 +155,9 @@ function jsPressOut(p: SharedValue<number>, held: SharedValue<boolean>, move: Pr
  * put `style` on an Animated.View inside it. The look starts on the UI thread
  * at finger down. With Reduce Motion it dims instead of scaling.
  */
-export function usePressScale(to = 0.97, /** Squish like something soft: wider and flatter while held, a small wobble on release. For pebbles and round buttons. */ squish = false, /** False while the thing cannot be pressed (disabled, busy). */ enabled = true) {
+export function usePressScale(to = 0.97, /** Squish like something soft: wider and flatter while held, a small wobble on release. For pebbles and round buttons. */ squish = false, /** False while the thing cannot be pressed (disabled, busy). */ enabled = true, testID?: string) {
   const reduce = useReducedMotion();
-  const { read, gesture, handlers, depth } = usePressFeel(squish ? "squish" : "spring", enabled);
+  const { read, gesture, handlers, depth } = usePressFeel(squish ? "squish" : "spring", enabled, testID);
   const style = useAnimatedStyle(() => {
     const v = read();
     if (reduce) return { opacity: 1 - v * 0.3 };
@@ -160,7 +173,8 @@ export function usePressScale(to = 0.97, /** Squish like something soft: wider a
  * know they are inside, so only the one under the finger shows the press.
  */
 export function PressFeel({ gesture, depth, children }: { gesture: ReturnType<typeof usePressFeel>["gesture"]; depth?: number; children: React.ReactNode }) {
-  const inner = <GestureDetector gesture={gesture}>{children}</GestureDetector>;
+  const rooted = React.useContext(Rooted);
+  const inner = rooted ? <GestureDetector gesture={gesture}>{children}</GestureDetector> : children;
   return depth ? <PressDepth depth={depth}>{inner}</PressDepth> : inner;
 }
 
@@ -185,7 +199,7 @@ export type PressProps = Omit<PressableProps, "style" | "children"> & {
  * things is not a haptic moment. Use it for cards, tiles, icon buttons and custom rows.
  */
 export function Press({ children, style, innerStyle, scale = 0.97, feel = "none", squish, onPress, onPressIn, onPressOut, ...rest }: PressProps) {
-  const { style: anim, handlers, gesture, depth } = usePressScale(scale, squish, !rest.disabled);
+  const { style: anim, handlers, gesture, depth } = usePressScale(scale, squish, !rest.disabled, rest.testID);
   return (
     <PressFeel gesture={gesture} depth={depth}>
       <Pressable

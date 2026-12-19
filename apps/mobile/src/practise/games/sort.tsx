@@ -147,7 +147,7 @@ function Board({ view, again }: { view: SortView; again: () => void }) {
     <HudLine left={`${n - deck.length} of ${n} placed`} right={<Lives left={SORT_MAX_TRIES - tries} total={SORT_MAX_TRIES} />} />
   );
   return (
-    <GameFrame testID="game-sort" title={view.title} howTo={HOW} hud={hud} fixed confirmLeave={tries > 0 || deck.length < n} thumb={<Button label={all ? "Check" : deck.length ? `Place ${deck.length} more` : "Pick each rule"} disabled={!all} busy={mv.pending} onPress={() => void submit()} testID="sort-check" />}>
+    <GameFrame testID="game-sort" title={view.title} howTo={HOW} hud={hud} fixed confirmLeave={tries > 0 || deck.length < n} thumb={<Button label={all ? "Check" : deck.length ? `Place ${deck.length} more` : "Pick each rule"} disabled={!all} busy={mv.pending} onPress={() => submit()} testID="sort-check" />}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
         {view.groups.map((g, gi) => {
           const inBin = place.map((p, i) => (p === gi ? i : -1)).filter((i) => i >= 0);

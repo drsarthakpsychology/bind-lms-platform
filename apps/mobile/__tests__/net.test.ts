@@ -3,7 +3,7 @@ import { onlineManager } from "@tanstack/react-query";
 import { createClient, makeFetchTransport, type RawRequest, type RawResponse } from "@/api/client";
 import type { AuthTokens } from "@/api/contract";
 import { ApiFailure } from "@/api/errors";
-import { configureOnline, isSlow, netStore, noteUnreached, probeDelay, resetOnline, watchTransport } from "@/api/online";
+import { configureOnline, isSlow, netStore, noteUnreached, probeDelay, RECOVER_AFTER_MS, RECOVER_GAP_MS, recheckNow, resetOnline, setForeground, STALE_CHECK_MS, watchTransport } from "@/api/online";
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const unreached = () => new ApiFailure("network", "No internet.");
@@ -59,7 +59,126 @@ describe("online state", () => {
   });
 
   it("checks less often the longer the phone stays offline", () => {
-    expect([probeDelay(0), probeDelay(1), probeDelay(2), probeDelay(3), probeDelay(9)]).toEqual([2_500, 15_000, 30_000, 60_000, 60_000]);
+    expect([probeDelay(0), probeDelay(1), probeDelay(2), probeDelay(3), probeDelay(4), probeDelay(5), probeDelay(9)]).toEqual([2_000, 4_000, 8_000, 15_000, 30_000, 60_000, 60_000]);
+  });
+});
+
+describe("coming back online quickly (round 17)", () => {
+  it("coming to the front starts a new check and does not wait for one left hanging", async () => {
+    const real = Date.now;
+    let now = real();
+    Date.now = () => now;
+    try {
+      let n = 0;
+      // The first check fails (offline). The second hangs for ever (the phone slept on a dead connection). The third answers.
+      const probe = jest.fn(() => {
+        n += 1;
+        if (n === 1) return Promise.reject(unreached());
+        if (n === 2) return new Promise(() => undefined);
+        return Promise.resolve({});
+      });
+      configureOnline({ probe, onBack: () => undefined });
+      noteUnreached();
+      await flush();
+      expect(netStore.get().offline).toBe(true);
+      setForeground(false);
+      setForeground(true); // starts check 2, which hangs
+      expect(probe).toHaveBeenCalledTimes(2);
+      now += STALE_CHECK_MS + 1;
+      setForeground(false);
+      setForeground(true); // must not wait for check 2
+      await flush();
+      expect(probe).toHaveBeenCalledTimes(3);
+      expect(netStore.get().offline).toBe(false);
+    } finally {
+      Date.now = real;
+    }
+  });
+
+  it("coming to the front starts the quick steps again", async () => {
+    jest.useFakeTimers();
+    try {
+      const probe = jest.fn(() => Promise.reject(unreached()));
+      configureOnline({ probe, onBack: () => undefined });
+      noteUnreached();
+      await jest.advanceTimersByTimeAsync(0);
+      expect(netStore.get().offline).toBe(true);
+      // Long offline: the checks have slowed to one a minute.
+      await jest.advanceTimersByTimeAsync(2_000 + 4_000 + 8_000 + 15_000 + 30_000 + 60_000);
+      const before = probe.mock.calls.length;
+      setForeground(false);
+      setForeground(true);
+      await jest.advanceTimersByTimeAsync(0);
+      expect(probe.mock.calls.length).toBe(before + 1);
+      // The next one comes after 2 s, not after a minute.
+      await jest.advanceTimersByTimeAsync(2_000);
+      expect(probe.mock.calls.length).toBe(before + 2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("an old check that fails late cannot put the phone back offline", async () => {
+    const real = Date.now;
+    let now = real();
+    Date.now = () => now;
+    try {
+      let failOld: (e: unknown) => void = () => undefined;
+      let n = 0;
+      const probe = jest.fn(() => {
+        n += 1;
+        if (n === 1) return Promise.reject(unreached());
+        if (n === 2) return new Promise((_r, reject) => (failOld = reject));
+        return Promise.resolve({});
+      });
+      configureOnline({ probe, onBack: () => undefined });
+      noteUnreached();
+      await flush();
+      void recheckNow(); // check 2, hangs
+      now += STALE_CHECK_MS + 1;
+      await recheckNow(); // check 3 answers
+      expect(netStore.get().offline).toBe(false);
+      failOld(unreached());
+      await flush();
+      expect(netStore.get().offline).toBe(false);
+    } finally {
+      Date.now = real;
+    }
+  });
+
+  it("a call that gets through after a lone failure loads the failed screens again, but not over and over", async () => {
+    const real = Date.now;
+    let now = real();
+    Date.now = () => now;
+    try {
+      const onBack = jest.fn();
+      configureOnline({ probe: async () => ({}), onBack });
+      const ok = watchTransport(async () => ({ status: 200, json: { ok: true, data: 1 } }));
+      const bad = watchTransport(async () => Promise.reject(unreached()));
+      const get = (t: typeof ok) => t({ method: "GET", path: "/home", headers: {} });
+      await get(ok);
+      expect(onBack).not.toHaveBeenCalled(); // nothing failed: nothing to load again
+      await expect(get(bad)).rejects.toBeTruthy();
+      await flush();
+      expect(netStore.get().offline).toBe(false); // the check answered: not offline
+      await get(ok);
+      expect(onBack).not.toHaveBeenCalled(); // the failed read is still trying by itself
+      now += RECOVER_AFTER_MS + 1;
+      await get(ok);
+      expect(onBack).toHaveBeenCalledTimes(1);
+      // A route that keeps failing does not make the app reload in a loop.
+      await expect(get(bad)).rejects.toBeTruthy();
+      now += RECOVER_AFTER_MS + 1;
+      await get(ok);
+      expect(onBack).toHaveBeenCalledTimes(1);
+      now += RECOVER_GAP_MS;
+      await expect(get(bad)).rejects.toBeTruthy();
+      now += RECOVER_AFTER_MS + 1;
+      await get(ok);
+      expect(onBack).toHaveBeenCalledTimes(2);
+    } finally {
+      Date.now = real;
+    }
   });
 });
 

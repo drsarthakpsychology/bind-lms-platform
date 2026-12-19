@@ -65,7 +65,8 @@ describe("the banner on Clinic", () => {
   });
 
   it("says so and Start tracking is one tap, sent once", async () => {
-    const track = jest.spyOn(adminClinicCalls, "track").mockResolvedValue({} as never);
+    // The server never answers inside the same moment as the tap: a real reply takes at least a beat.
+    const track = jest.spyOn(adminClinicCalls, "track").mockImplementation(() => new Promise((r) => setTimeout(() => r({} as never), 5)));
     try {
       await render(<StartBanner today={TODAY} sessions={[sess()]} />);
       await wf(() => expect(screen.getByTestId("clinic-start-banner")).toBeTruthy());

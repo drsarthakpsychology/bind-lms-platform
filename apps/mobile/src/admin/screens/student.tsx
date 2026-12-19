@@ -141,8 +141,8 @@ function Access({ r, phone }: { r: AdminStudentRow; phone?: Phone }) {
           </T>
         ) : null}
         <Locked><View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-            <SmallButton label="Send login link" testID="access-link" busy={busy === "login-link"} onPress={() => void run("login-link", () => adminCalls.loginLink(r.id)).then((x) => x && setLink(x))} />
-            {locked ? <SmallButton label="Unlock" testID="access-unlock" busy={busy === "unlock"} onPress={() => void run("unlock", () => adminCalls.unlock(r.id), { done: `${r.name} can sign in again` })} /> : <SmallButton label="Lock" danger testID="access-lock" onPress={() => setLockOpen(true)} />}
+            <SmallButton label="Send login link" testID="access-link" busy={busy === "login-link"} onPress={() => run("login-link", () => adminCalls.loginLink(r.id)).then((x) => x && setLink(x))} />
+            {locked ? <SmallButton label="Unlock" testID="access-unlock" busy={busy === "unlock"} onPress={() => run("unlock", () => adminCalls.unlock(r.id), { done: `${r.name} can sign in again` })} /> : <SmallButton label="Lock" danger testID="access-lock" onPress={() => setLockOpen(true)} />}
           </View></Locked>
         <T v="small" tone="muted">
           Lock means they cannot sign in until unlocked. A new login link replaces older ones.
@@ -153,7 +153,7 @@ function Access({ r, phone }: { r: AdminStudentRow; phone?: Phone }) {
           Students can change phone twice a month. After that the app asks them to message you.
         </T>
         {phone ? <Row title={phone.name} meta={`${phone.changesUsed} of ${phone.limit} changes used this month${phone.nextChangeAt ? ` · next free ${day(phone.nextChangeAt, true)}` : ""}`} testID="access-phone-now" /> : <Quiet>Not signed in to the app yet.</Quiet>}
-        <Locked><SmallButton label="Allow one more phone change" testID="access-phone" busy={busy === "allow-phone-change"} onPress={() => void run("allow-phone-change", () => adminCalls.allowPhoneChange(r.id), { done: "They can change phone again now" })} /></Locked>
+        <Locked><SmallButton label="Allow one more phone change" testID="access-phone" busy={busy === "allow-phone-change"} onPress={() => run("allow-phone-change", () => adminCalls.allowPhoneChange(r.id), { done: "They can change phone again now" })} /></Locked>
       </Block>
       <StudentSections id={r.id} name={r.name} />
       <RemoveBlock id={r.id} name={r.name} />

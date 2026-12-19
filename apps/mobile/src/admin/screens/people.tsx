@@ -109,7 +109,7 @@ export function ContactSheet({
             ) : null}
           </View>
         ) : null}
-        {preview ? <Button kind="quiet" label="See what one person gets" busy={looking} onPress={() => void look()} testID="contact-preview-btn" /> : null}
+        {preview ? <Button kind="quiet" label="See what one person gets" busy={looking} onPress={() => look()} testID="contact-preview-btn" /> : null}
         <Button
           label={count > 1 ? `Send ${count} emails` : "Send"}
           busy={busy}
@@ -163,7 +163,7 @@ function Pipeline({ initialView, picked, setPicked, sheet, setSheet }: { initial
             <View style={{ flexDirection: "row" }}>
               <SearchBox value={search} onChange={setSearch} placeholder="Name, email or phone" label="Search people" testID="people-search" />
             </View>
-            {d.waiting ? <Locked><Notice action={<SmallButton label="Send now" busy={busy === "send-waiting"} onPress={() => void run("send-waiting", () => adminCalls.sendWaitingPeople(), { done: (r) => `Sent ${r.sent}${r.left ? `, ${r.left} still waiting` : ""}` })} />}>
+            {d.waiting ? <Locked><Notice action={<SmallButton label="Send now" busy={busy === "send-waiting"} onPress={() => run("send-waiting", () => adminCalls.sendWaitingPeople(), { done: (r) => `Sent ${r.sent}${r.left ? `, ${r.left} still waiting` : ""}` })} />}>
                 {`${plural(d.waiting, "email")} waiting for today's allowance.`}
               </Notice></Locked> : null}
             {d.paymentReady === false ? <Quiet>Mark paid needs a database step first. Ask the owner to paste it.</Quiet> : null}
@@ -403,8 +403,8 @@ export function AdminPersonScreen() {
                     }}
                   />
                   <SmallButton label="Add a note" testID="person-note" onPress={() => setNoteOpen(true)} />
-                  {!p.isStudent ? <SmallButton label={p.invitedAt ? "Send invite again" : "Send invite"} testID="person-invite" busy={busy === "invite"} onPress={() => void run("invite", () => adminCalls.invite(p.key, p.name), { done: `Invitation sent to ${p.name}` }).then((x) => x && setLink(x))} /> : null}
-                  <SmallButton label={p.paid ? "Mark not paid" : "Mark paid"} testID="person-paid" busy={busy === "mark-paid"} onPress={() => void run("mark-paid", () => adminCalls.markPaid(p.key, !p.paid), { done: p.paid ? "Marked as not paid" : "Marked as paid" })} />
+                  {!p.isStudent ? <SmallButton label={p.invitedAt ? "Send invite again" : "Send invite"} testID="person-invite" busy={busy === "invite"} onPress={() => run("invite", () => adminCalls.invite(p.key, p.name), { done: `Invitation sent to ${p.name}` }).then((x) => x && setLink(x))} /> : null}
+                  <SmallButton label={p.paid ? "Mark not paid" : "Mark paid"} testID="person-paid" busy={busy === "mark-paid"} onPress={() => run("mark-paid", () => adminCalls.markPaid(p.key, !p.paid), { done: p.paid ? "Marked as not paid" : "Marked as paid" })} />
                 </View>
               </View></Locked>
             <View style={{ gap: space[3] }}>

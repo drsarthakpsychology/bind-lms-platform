@@ -57,7 +57,7 @@ function DecideSheet({ item, decision, onClose }: { item: AdminLeave | null; dec
             {error}
           </T>
         ) : null}
-        <Button kind={decision === "approve" ? "primary" : "quiet"} label={change ? "Change it" : decision === "approve" ? "Approve" : "Not approve"} busy={!!busy} onPress={() => void go()} testID="decide-go" />
+        <Button kind={decision === "approve" ? "primary" : "quiet"} label={change ? "Change it" : decision === "approve" ? "Approve" : "Not approve"} busy={!!busy} onPress={() => go()} testID="decide-go" />
       </View>
     </Sheet>
   );

@@ -20,7 +20,7 @@ import { checkFile, handInFiles, handInRecording, mimeTypesFor, type Picked } fr
 /** The hand-in button, when it lives in the screen's pinned footer instead of the page. */
 export type FooterAction = {
   label: string;
-  onPress: () => void;
+  onPress: () => unknown;
   busy?: boolean;
   disabled?: boolean;
   testID?: string;
@@ -41,7 +41,7 @@ export const HandInSlot = React.createContext<((a: FooterAction | null, owner: o
 /** Puts `action` in the footer while this part is on screen. Returns true when the footer has it. */
 export function useFooterAction(action: FooterAction | null): boolean {
   const slot = React.useContext(HandInSlot);
-  const press = React.useRef<() => void>(() => undefined);
+  const press = React.useRef<() => unknown>(() => undefined);
   const [owner] = React.useState(() => ({}));
   const onPress = action?.onPress;
   React.useEffect(() => {
@@ -157,7 +157,7 @@ export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submissio
     }
   };
 
-  const inFooter = useFooterAction(files.length ? { label: "Hand in", busy: progress !== null, onPress: () => void send(), testID: "handin-send" } : null);
+  const inFooter = useFooterAction(files.length ? { label: "Hand in", busy: progress !== null, onPress: () => send(), testID: "handin-send" } : null);
 
   return (
     <View style={{ gap: space[3] }} testID="handin-files">
@@ -203,7 +203,7 @@ export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submissio
           {error}
         </T>
       ) : null}
-      {inFooter ? null : <Button label="Hand in" busy={progress !== null} disabled={!files.length} onPress={() => void send()} testID="handin-send" />}
+      {inFooter ? null : <Button label="Hand in" busy={progress !== null} disabled={!files.length} onPress={() => send()} testID="handin-send" />}
     </View>
   );
 }
@@ -269,7 +269,7 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
 
   const secs = Math.floor((rec.durationMillis ?? 0) / 1000);
   // Nothing in the footer until there is a recording to hand in.
-  const inFooter = useFooterAction(uri && !rec.isRecording ? { label: "Hand in the recording", busy, onPress: () => void send(), testID: "record-send" } : null);
+  const inFooter = useFooterAction(uri && !rec.isRecording ? { label: "Hand in the recording", busy, onPress: () => send(), testID: "record-send" } : null);
   return (
     <View style={{ gap: space[4] }} testID="handin-recording">
       <View style={{ alignItems: "center", gap: space[3], paddingVertical: space[5], backgroundColor: c.card, borderRadius: layout.radiusLg }}>
@@ -300,7 +300,7 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
         </T>
       ) : null}
       {busy && sentPct !== null ? <Sending pct={sentPct} testID="record-progress" /> : slow ? <Wait label="Sending your recording" late={false} testID="record-wait" /> : null}
-      {inFooter ? null : <Button label="Hand in the recording" disabled={!uri || rec.isRecording} busy={busy} onPress={() => void send()} testID="record-send" />}
+      {inFooter ? null : <Button label="Hand in the recording" disabled={!uri || rec.isRecording} busy={busy} onPress={() => send()} testID="record-send" />}
     </View>
   );
 }

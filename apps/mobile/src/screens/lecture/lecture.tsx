@@ -421,7 +421,7 @@ export function LectureScreen() {
             ) : !watched || done ? (
               // The button's face turns into a drawn tick and "Watched" in place (same size, no jump).
               <Swap k={done ? "watched" : "mark"}>
-                {done ? <WatchedFace /> : <Button label={blockedByAssignment ? "Hand in the assignment first" : "Mark as watched"} disabled={blockedByAssignment} busy={busy} needsServer onPress={() => void complete(l)} testID="lecture-complete" />}
+                {done ? <WatchedFace /> : <Button label={blockedByAssignment ? "Hand in the assignment first" : "Mark as watched"} disabled={blockedByAssignment} busy={busy} needsServer onPress={() => complete(l)} testID="lecture-complete" />}
               </Swap>
             ) : l.next ? (
               <Button label={`Next: ${l.next.title}`} icon={<ArrowRight size={20} color={c.onPrimary} />} onPress={() => go(l.next!.id)} testID="lecture-next-primary" />

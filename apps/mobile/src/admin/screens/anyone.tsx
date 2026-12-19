@@ -162,7 +162,7 @@ export function AdminAnyoneScreen() {
       gap={space[4]}
       footer={
         <View style={{ flexDirection: "row", gap: space[3], alignItems: "center" }}>
-          <Button kind="text" label="Preview" busy={previewing} onPress={() => void preview()} testID="anyone-preview" />
+          <Button kind="text" label="Preview" busy={previewing} onPress={() => preview()} testID="anyone-preview" />
           <View style={{ flex: 1 }}>
             <Button label="Issue" onPress={() => check() && setConfirm(true)} testID="anyone-issue" />
           </View>

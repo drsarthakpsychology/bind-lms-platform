@@ -4,6 +4,7 @@ import * as React from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { PressRoot } from "@/motion";
 import { ThemeProvider } from "@/theme";
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 24, left: 0, right: 0, bottom: 16 } };
@@ -13,11 +14,13 @@ export async function render(ui: React.ReactElement) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } } });
   return rtlRender(
     <GestureHandlerRootView>
+      <PressRoot>
       <SafeAreaProvider initialMetrics={metrics}>
         <QueryClientProvider client={client}>
           <ThemeProvider force="light">{ui}</ThemeProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
+      </PressRoot>
     </GestureHandlerRootView>,
   );
 }

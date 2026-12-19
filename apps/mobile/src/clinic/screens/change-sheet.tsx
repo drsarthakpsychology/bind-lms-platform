@@ -96,7 +96,7 @@ export function ChangeSheet({ open, onClose, batch, days, today }: { open: boole
             {error}
           </T>
         ) : null}
-        <Button label="Send request" busy={busy} disabled={!ready} needsServer onPress={() => void send()} testID="change-send" />
+        <Button label="Send request" busy={busy} disabled={!ready} needsServer onPress={() => send()} testID="change-send" />
       </View>
     </Sheet>
   );

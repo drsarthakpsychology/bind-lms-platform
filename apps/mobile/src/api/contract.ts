@@ -654,7 +654,7 @@ export type CompleteLectureResult = { completed: true; next: { id: string; title
 // The save outbox (same shapes as the website's /api/save)
 // ---------------------------------------------------------------------------
 
-export type SaveKind = "progress" | "complete" | "learn" | "history" | "events";
+export type SaveKind = "progress" | "complete" | "learn" | "history" | "events" | "practice";
 
 export type SaveItem =
   | { id: string; kind: "progress"; payload: { lessonId: string; watched: number; duration: number } }
@@ -1145,7 +1145,18 @@ export type ReminderPrefs = {
 };
 
 /** The `data` object of every push the server sends. */
-export type PushData = { notificationId: string; type: string; target: AppTarget };
+export type PushData = {
+  notificationId: string;
+  type: string;
+  target: AppTarget;
+  /** Admin notices only: which one, and the doubt id, person key or student id a tap opens. */
+  admin?: AdminPushKind | AdminAlertKind;
+  id?: string | null;
+};
+/** The three admin phone notices (GET/PUT /admin/push-preferences turns each on or off). */
+export type AdminPushKind = "new_doubt" | "new_enquiry" | "falling_behind";
+/** Admin phone notices with no switch of their own (a safety net, always sent): a session started and nobody pressed Start tracking; `id` is the session. */
+export type AdminAlertKind = "session_not_tracked";
 
 // ---------------------------------------------------------------------------
 // Doubts

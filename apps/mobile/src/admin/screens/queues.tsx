@@ -5,6 +5,8 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { messageOf } from "@/api/errors";
+import { showNow } from "@/api/optimistic";
+import { keys } from "@/api/queries";
 import { Button, RowsSkeleton, T } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
@@ -17,21 +19,27 @@ import { openStudent } from "../nav";
 import { guarded, useAdminRole } from "../role";
 import { EmptyState, Group, Locked, Panel, Screen } from "../ui";
 
-/** Runs one write for these screens: view-only refused first, then the server, then everything admin read again. */
+/**
+ * Runs one write for these screens: view-only refused first, then the server. `now` shows the
+ * change on screen at once and gives the way back, used if the server refuses. Everything admin
+ * is read again in the background: the screen never waits for it.
+ */
 function useWrite() {
   const qc = useQueryClient();
   const { role } = useAdminRole();
   const [busy, setBusy] = React.useState<string | null>(null);
-  const run = async <T,>(tag: string, call: () => Promise<T>, done: (r: T) => string): Promise<T | undefined> =>
+  const run = async <T,>(tag: string, call: () => Promise<T>, done: (r: T) => string, now?: () => () => void): Promise<T | undefined> =>
     guarded(role, "mail", async () => {
       setBusy(tag);
+      const undo = now?.();
       try {
         const r = await call();
         haptic.success();
         toast.show(done(r));
-        await qc.invalidateQueries({ queryKey: ["admin"] });
+        void qc.invalidateQueries({ queryKey: ["admin"] });
         return r;
       } catch (e) {
+        undo?.();
         haptic.warn();
         toast.show(messageOf(e));
         return undefined;
@@ -39,7 +47,7 @@ function useWrite() {
         setBusy(null);
       }
     });
-  return { run, busy };
+  return { run, busy, qc };
 }
 
 /* --------------------------------------------------------- wall reports */
@@ -59,7 +67,15 @@ export function reportLine(r: WallReport): string {
 export function WallReportsScreen() {
   const c = useTheme();
   const q = useWallReports();
-  const { run, busy } = useWrite();
+  const { run, busy, qc } = useWrite();
+  // A handled report leaves the list at once; it comes back, with the reason, if the server says no.
+  const close = (id: string) =>
+    void run(
+      id,
+      () => liveCalls.closeWallReport(id),
+      () => "Report closed. The writing stays where it is.",
+      () => showNow<WallReport[]>(qc, keys.admin("wall-reports"), (rows) => rows.filter((r) => r.id !== id)),
+    );
   const n = q.data?.length ?? 0;
   return (
     <Screen title="Wall reports" lead={q.data ? (n ? `${plural(n, "report")} waiting` : "Nothing waiting") : undefined} testID="admin-wall-reports" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
@@ -86,7 +102,7 @@ export function WallReportsScreen() {
                     </T>
                     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
                       <Locked row>
-                        <SmallButton label="Mark handled" busy={busy === r.id} onPress={() => void run(r.id, () => liveCalls.closeWallReport(r.id), () => "Report closed. The writing stays where it is.")} testID={`wall-${r.id}-close`} />
+                        <SmallButton label="Mark handled" busy={busy === r.id} onPress={() => close(r.id)} testID={`wall-${r.id}-close`} />
                       </Locked>
                       {r.authorId ? <SmallButton label="Open their page" onPress={() => openStudent(r.authorId!)} testID={`wall-${r.id}-student`} /> : null}
                     </View>
@@ -148,7 +164,7 @@ function FailedCard({ r, i, busy, onAgain, onClear }: { r: FailedEmail; i: numbe
  */
 export function FailedEmailsScreen() {
   const q = useFailedEmails();
-  const { run, busy } = useWrite();
+  const { run, busy, qc } = useWrite();
   const [ask, setAsk] = React.useState<"again" | "clear" | null>(null);
   const rows = q.data?.items ?? [];
   const again = (ids: string[] | null) =>
@@ -156,7 +172,14 @@ export function FailedEmailsScreen() {
       const sent = typeof r.sent === "number" ? r.sent : null;
       return sent === null ? "Sent again" : sent ? `${plural(sent, "email")} sent again` : "Nothing could be sent. The reason is on each email.";
     });
-  const clear = (ids: string[] | null) => run(ids ? `clear:${ids[0]}` : "clear:all", () => liveCalls.clearFailed(ids), (n) => (n ? `${plural(n, "email")} cleared. The history keeps them.` : "Nothing to clear"));
+  // Cleared emails leave the list at once; they come back, with the reason, if the server says no.
+  const clear = (ids: string[] | null) =>
+    run(
+      ids ? `clear:${ids[0]}` : "clear:all",
+      () => liveCalls.clearFailed(ids),
+      (n) => (n ? `${plural(n, "email")} cleared. The history keeps them.` : "Nothing to clear"),
+      () => showNow<{ items: FailedEmail[]; canWrite: boolean }>(qc, keys.admin("failed-emails"), (d) => ({ ...d, items: ids ? d.items.filter((e) => !ids.includes(e.id)) : [] })),
+    );
   return (
     <Screen
       title="Failed emails"

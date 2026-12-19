@@ -17,7 +17,7 @@ import { dur, Enter, Press, RollingNumber, StampMark, Swap, Wait } from "@/motio
 import { fonts, layout, space, useTheme } from "@/theme";
 import { clipboard, FileHandIn, readClipboard, RecordingHandIn, useFooterAction } from "./handin-ui";
 import { checkPostLink } from "./post-link";
-import { indiaWhen, isClosedNow, marksText, mayChange, StatusPill, statusPill, taskKind, taskState, dueText } from "./task-card";
+import { indiaWhen, isClosedNow, marksText, mayChange, scoreMax, StatusPill, statusPill, taskKind, taskState, dueText } from "./task-card";
 import { countWords, wordProblem } from "./words";
 
 /**
@@ -44,7 +44,7 @@ export function dueLine(a: Pick<Assignment, "dueAt" | "allowLate">): string | nu
 }
 
 /** Where a hand-in stands, on one stone: waiting, returned, or marked with the score rolling in. */
-export function SubmissionCard({ sub, busy, onTakeBack, stamp = 0 }: { sub: Submission; busy?: boolean; onTakeBack?: () => void; /** Set when it was just handed in: a "Handed in" stamp lands once. */ stamp?: number }) {
+export function SubmissionCard({ sub, busy, onTakeBack, stamp = 0, maxMarks }: { sub: Submission; busy?: boolean; onTakeBack?: () => void; /** Set when it was just handed in: a "Handed in" stamp lands once. */ stamp?: number; /** What the score is out of (the assignment's marks). Without it, the older scale of 100. */ maxMarks?: number | null }) {
   const c = useTheme();
   const marked = sub.status === "approved";
   const returned = sub.status === "returned";
@@ -64,10 +64,10 @@ export function SubmissionCard({ sub, busy, onTakeBack, stamp = 0 }: { sub: Subm
           </View>
           {stamp > 0 && !marked && !returned ? <StampMark label="Handed in" fire={stamp} decorative testID="handed-in-stamp" /> : null}
           {marked && sub.score !== null ? (
-            <View accessible accessibilityLabel={`Score ${sub.score}`} style={{ alignItems: "flex-end" }}>
+            <View accessible accessibilityLabel={`Score ${marksText(sub.score, maxMarks)}`} style={{ alignItems: "flex-end" }} testID="submission-score">
               <RollingNumber value={sub.score} style={{ fontFamily: fonts.big, fontSize: 34, lineHeight: 36 }} />
-              <T v="caption" tone="muted">
-                of 100
+              <T v="caption" tone="muted" testID="submission-score-max">
+                {`of ${scoreMax(maxMarks)}`}
               </T>
             </View>
           ) : null}
@@ -118,7 +118,7 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
   const [stamp, setStamp] = React.useState(0);
   const sub = a?.submission ?? null;
   const writing = a?.submissionType === "text" && (!sub || sub.editable);
-  const inFooter = useFooterAction(writing ? { label: sub ? "Hand in again" : "Hand in", busy, onPress: () => void submit(), testID: "assignment-submit" } : null);
+  const inFooter = useFooterAction(writing ? { label: sub ? "Hand in again" : "Hand in", busy, onPress: () => submit(), testID: "assignment-submit" } : null);
   if (!a) return <T tone="muted">No assignment for this lecture.</T>;
   const closed = !!a.dueAt && !a.allowLate && Date.parse(a.dueAt) < openedAt;
   const refresh = () => {
@@ -180,7 +180,7 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
       )}
       {sub ? (
         <Enter>
-          <SubmissionCard sub={sub} busy={busy} onTakeBack={() => void takeBack()} stamp={stamp} />
+          <SubmissionCard sub={sub} busy={busy} onTakeBack={() => void takeBack()} stamp={stamp} maxMarks={a.maxMarks} />
         </Enter>
       ) : null}
       {a.instructions ? (
@@ -194,7 +194,7 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
       {a.submissionType === "text" && (!sub || sub.editable) ? (
         <>
           <Field label="Your answer" value={text} onChangeText={setText} area error={error} maxLength={50000} testID="assignment-text" />
-          {inFooter ? null : <Button label={sub ? "Hand in again" : "Hand in"} busy={busy} needsServer onPress={() => void submit()} testID="assignment-submit" />}
+          {inFooter ? null : <Button label={sub ? "Hand in again" : "Hand in"} busy={busy} needsServer onPress={() => submit()} testID="assignment-submit" />}
         </>
       ) : closed && !sub ? (
         <Stone quiet>
@@ -382,7 +382,7 @@ export function TaskStatus({ a, now, onChange, changeLabel }: { a: Assignment; n
             <View accessible accessibilityLabel={`Marks: ${marks}`} style={{ alignItems: "flex-end" }} testID="task-marks">
               <RollingNumber value={sub.score} style={{ fontFamily: fonts.big, fontSize: 34, lineHeight: 36 }} />
               <T v="caption" tone="muted">
-                {`of ${a.maxMarks ?? 100}`}
+                {`of ${scoreMax(a.maxMarks)}`}
               </T>
             </View>
           ) : null}

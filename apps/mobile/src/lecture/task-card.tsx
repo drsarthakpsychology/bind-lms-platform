@@ -151,7 +151,12 @@ export function actionWord(kind: TaskKind | null | undefined, state: TaskState):
 /** "8 of 10" with the task's marks; "90 of 100" for an older marked hand-in; null without a score. */
 export function marksText(score: number | null | undefined, maxMarks: number | null | undefined): string | null {
   if (score === null || score === undefined) return null;
-  return maxMarks ? `${score} of ${maxMarks}` : `${score} of 100`;
+  return `${score} of ${scoreMax(maxMarks)}`;
+}
+
+/** What a score is out of: the assignment's own marks; 100 only when it names none (an older marked hand-in). */
+export function scoreMax(maxMarks: number | null | undefined): number {
+  return typeof maxMarks === "number" && Number.isFinite(maxMarks) && maxMarks > 0 ? maxMarks : 100;
 }
 
 export const KIND_ICONS: Record<TaskKind, typeof NotebookPen> = { linkedin: Link2, link: Link2, text: PenLine, file: FileText, quiz: ListChecks, custom: NotebookPen };

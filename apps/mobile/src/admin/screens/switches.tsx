@@ -4,13 +4,15 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { messageOf } from "@/api/errors";
+import { showNow } from "@/api/optimistic";
+import { keys } from "@/api/queries";
 import { Button, Row, RowsSkeleton, Sheet, T } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { space, useTheme } from "@/theme";
 import { ConfirmSheet, FilterChips, Loaded, OptionRow, Status } from "../kit";
 import type { Tone } from "../format";
-import { liveCalls, useSwitches, type Switch, type SwitchState } from "../live";
+import { liveCalls, useSwitches, type Switch, type SwitchGroup, type SwitchState } from "../live";
 import { openAsTestStudent, setTestMode, testModeCalls, useTestMode } from "../test-mode";
 import { ControlSwitch, Group, Locked, LockLine, Panel, Screen, Tiles } from "../ui";
 import { guarded, useAdminRole } from "../role";
@@ -92,12 +94,15 @@ export function SwitchesScreen() {
   const onSave = async (key: string, state: SwitchState) => {
     await guarded(role, "switch", async () => {
       setBusy(true);
+      // The list shows the new state at once; it goes back, with the reason, if the server says no.
+      const undo = showNow<SwitchGroup[]>(qc, keys.admin("switches"), (groups) => groups.map((g) => ({ ...g, items: g.items.map((f) => (f.key === key ? { ...f, state } : f)) })));
       try {
         await liveCalls.setSwitch(key, state);
         haptic.success();
         toast.show(`${all.find((f) => f.key === key)?.name ?? "Feature"}: ${SWITCH_LABEL[state].toLowerCase()}`);
-        await qc.invalidateQueries({ queryKey: ["admin"] });
+        void qc.invalidateQueries({ queryKey: ["admin"] });
       } catch (e) {
+        undo();
         haptic.warn();
         toast.show(messageOf(e));
       } finally {

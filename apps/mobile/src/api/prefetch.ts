@@ -195,20 +195,39 @@ export function guessRoute(href: string | null | undefined): void {
 
 /** A second open of the same screen this soon is the same tap landing twice (a double tap). */
 export const SAME_OPEN_MS = 500;
-let lastOpen: { href: string; at: number } | null = null;
+/**
+ * How long an open is given to show up before a repeat tap is believed instead. A double tap is
+ * two taps well inside this; a screen that has still not changed after it did not open.
+ */
+export const LANDING_MS = 300;
+let lastOpen: { href: string; at: number; turn: number } | null = null;
+let routeTurn = 0;
+
+/** The screen in front changed (told by the app's root on every navigation): the last open has landed. */
+export function noteRouteChange(): void {
+  routeTurn += 1;
+}
 
 /**
  * Push a screen at once, but only once per tap: a double tap on a row used to stack the
  * same screen twice, so Back then seemed to need two presses. Returns false when skipped.
+ *
+ * Only a true repeat is dropped: the same screen again within SAME_OPEN_MS, and the first
+ * open either landed (the screen in front changed) or is still within LANDING_MS. A different
+ * screen always opens. If the first open never showed up (the navigator let it fall while it
+ * was busy), the next tap after LANDING_MS goes through, so it never takes a third tap.
  */
 export function pushOnce(to: Parameters<typeof router.push>[0]): boolean {
   const href = typeof to === "string" ? to : JSON.stringify(to);
   const now = Date.now();
   // A clock that went backwards must never swallow a tap, so a negative gap counts as "long ago".
   const gap = lastOpen ? now - lastOpen.at : Infinity;
-  if (lastOpen && lastOpen.href === href && gap >= 0 && gap < SAME_OPEN_MS) return false;
+  if (lastOpen && lastOpen.href === href && gap >= 0 && gap < SAME_OPEN_MS) {
+    const landed = lastOpen.turn !== routeTurn;
+    if (landed || gap < LANDING_MS) return false;
+  }
   const before = lastOpen;
-  lastOpen = { href, at: now };
+  lastOpen = { href, at: now, turn: routeTurn };
   try {
     router.push(to);
   } catch (e) {

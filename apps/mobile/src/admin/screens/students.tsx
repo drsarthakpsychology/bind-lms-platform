@@ -202,9 +202,9 @@ export function AdminStudentsScreen() {
     <ActionBar count={picked.size} onClear={stopSelecting} testID="action-bar">
       <Locked row>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-          <SmallButton label="Send login link" icon={<KeyRound {...icon} />} busy={busy === "links"} onPress={() => void bulk("links")} testID="bulk-links" />
+          <SmallButton label="Send login link" icon={<KeyRound {...icon} />} busy={busy === "links"} onPress={() => bulk("links")} testID="bulk-links" />
           <SmallButton label="Pause" icon={<Lock {...icon} />} onPress={() => setConfirmLock(true)} testID="bulk-lock" />
-          <SmallButton label="Resume" icon={<Unlock {...icon} />} busy={busy === "unlock"} onPress={() => void bulk("unlock")} testID="bulk-unlock" />
+          <SmallButton label="Resume" icon={<Unlock {...icon} />} busy={busy === "unlock"} onPress={() => bulk("unlock")} testID="bulk-unlock" />
           <SmallButton label="Access" icon={<SlidersHorizontal {...icon} />} onPress={() => pushOnce(`/admin/access?ids=${pickedRows.map((r) => r.id).join(",")}`)} testID="bulk-access" />
           <SmallButton label="Message" icon={<MessageSquare {...icon} />} onPress={() => openCompose({ to: pickedRows.map((r) => r.id) })} testID="bulk-message" />
         </View>

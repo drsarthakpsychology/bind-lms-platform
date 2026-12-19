@@ -79,7 +79,7 @@ function CohortSheet({ open, onClose, before }: { open: boolean; onClose: () => 
             {error}
           </T>
         ) : null}
-        <Button label={before ? "Save" : "Make the cohort"} icon={before ? undefined : <Plus size={20} />} busy={busy === "cohort"} onPress={() => void save()} testID="cohort-save" />
+        <Button label={before ? "Save" : "Make the cohort"} icon={before ? undefined : <Plus size={20} />} busy={busy === "cohort"} onPress={() => save()} testID="cohort-save" />
         <Button kind="text" full label="Cancel" onPress={onClose} />
       </View>
     </Sheet>

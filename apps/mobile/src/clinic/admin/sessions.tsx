@@ -45,7 +45,7 @@ function RangeExport({ from, to }: { from: string; to: string }) {
       setBusy(false);
     }
   };
-  return <SmallButton label="Share every session in these dates" busy={busy} onPress={() => void go()} testID="sessions-export" />;
+  return <SmallButton label="Share every session in these dates" busy={busy} onPress={() => go()} testID="sessions-export" />;
 }
 
 /**

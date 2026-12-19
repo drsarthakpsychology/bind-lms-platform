@@ -100,7 +100,7 @@ function Reply({ r, thread, onThread, onReport }: { r: DoubtReply; thread: Doubt
           </T>
         </Press>
         {!r.mine ? <Button kind="text" label="Report" onPress={() => onReport({ doubtId: thread.id, replyId: r.id })} testID={`reply-report-${r.id}`} /> : null}
-        {thread.mine && !r.mine ? <Button kind="text" label={r.isSolution ? "Unmark solution" : "Mark as solution"} busy={solving} onPress={() => void solve()} testID={`reply-solve-${r.id}`} /> : null}
+        {thread.mine && !r.mine ? <Button kind="text" label={r.isSolution ? "Unmark solution" : "Mark as solution"} busy={solving} onPress={() => solve()} testID={`reply-solve-${r.id}`} /> : null}
       </View>
     </Enter>
   );

@@ -74,7 +74,7 @@ export function NoteSheet({ open, onClose, markKey, label }: { open: boolean; on
           {label}
         </T>
         <Field label="Your note" area value={text} onChangeText={setText} placeholder="What to remember about this part" maxLength={4000} testID="note-text" />
-        <Button label="Save note" busy={busy} onPress={() => void save()} testID="note-save" />
+        <Button label="Save note" busy={busy} onPress={() => save()} testID="note-save" />
       </View>
     </Sheet>
   );

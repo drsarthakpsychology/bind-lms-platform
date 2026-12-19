@@ -220,7 +220,7 @@ export function CaseFileCase({ onExit }: { onExit: () => void }) {
 
   if (claims) {
     return (
-      <GameFrame testID="case-files" title={f.title} confirmLeave scrollKey="claims" thumb={<Button label={dx ? "Close the case" : "Choose a diagnosis"} onPress={() => void submit()} disabled={!dx || mv.pending} busy={mv.pending} testID="casefile-submit" />}>
+      <GameFrame testID="case-files" title={f.title} confirmLeave scrollKey="claims" thumb={<Button label={dx ? "Close the case" : "Choose a diagnosis"} onPress={() => submit()} disabled={!dx || mv.pending} busy={mv.pending} testID="casefile-submit" />}>
         <View style={{ gap: space[2] }}>
         <Label>Your diagnosis</Label>
         <View style={{ gap: space[2] }} accessibilityRole="radiogroup" accessibilityLabel="Your diagnosis">
@@ -247,7 +247,7 @@ export function CaseFileCase({ onExit }: { onExit: () => void }) {
 
   const doc = shown ? docs[shown] : null;
   return (
-    <GameFrame testID="case-files" title={f.title} howTo={CASEFILE_HOW} confirmLeave hud={<HudLine left={`${order.length} of ${f.moves} documents open`} right={`${left} left`} />} scrollKey="file" thumb={<Button label="Name the diagnosis" onPress={() => void close()} disabled={!order.length || mv.pending} busy={mv.pending} testID="casefile-close" />}>
+    <GameFrame testID="case-files" title={f.title} howTo={CASEFILE_HOW} confirmLeave hud={<HudLine left={`${order.length} of ${f.moves} documents open`} right={`${left} left`} />} scrollKey="file" thumb={<Button label="Name the diagnosis" onPress={() => close()} disabled={!order.length || mv.pending} busy={mv.pending} testID="casefile-close" />}>
       {head}
       <View style={{ gap: space[2] }}>
         <Label>{`Your working list, up to ${MAX_HYPS}`}</Label>

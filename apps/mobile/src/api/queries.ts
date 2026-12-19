@@ -9,8 +9,8 @@ import type * as C from "./contract";
 import * as A from "./adapt";
 import * as K from "./adapt-core";
 import * as L from "./adapt-learn";
-import { ApiFailure } from "./errors";
-import { configureOnline } from "./online";
+import { ApiFailure, retrySoon } from "./errors";
+import { configureOnline, PROBE_TIMEOUT_MS } from "./online";
 import { outbox } from "./outbox";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -19,13 +19,15 @@ const DAY = 24 * 60 * 60 * 1000;
  * When a read tries again. Not reaching the server: up to three more times, waiting
  * longer each time (and while the phone is offline the tries wait for the internet
  * instead of failing). A call that ran out of time: once more (each one can take half
- * a minute). Our own server error: twice. Anything else (closed for you, not found) is
+ * a minute). Our own server error: twice; when the server says the trouble is passing
+ * (`retrySoon`: it could not reach its records for a moment), four times, so the
+ * screen stays on its calm "Still trying" for about a quarter of a minute. Anything else (closed for you, not found) is
  * an answer, not bad luck, so it is not asked again.
  */
 export function shouldRetry(count: number, error: unknown): boolean {
   if (!(error instanceof ApiFailure)) return count < 1;
   if (error.code === "network") return count < (error.details.timeout === true ? 1 : 3);
-  if (error.code === "server_error") return count < 2;
+  if (error.code === "server_error") return count < (retrySoon(error) ? 4 : 2);
   if (error.code === "rate_limited") return count < 1;
   return false;
 }
@@ -39,7 +41,7 @@ export function retryDelay(count: number, error?: unknown): number {
 /** Queued writes (src/api/queued.ts) keep trying much longer: the student's work must arrive. */
 export function shouldRetryWrite(count: number, error: unknown): boolean {
   if (!(error instanceof ApiFailure)) return false;
-  if (error.code === "network") return count < 8;
+  if (error.code === "network" || retrySoon(error)) return count < 8;
   if (error.code === "server_error" || error.code === "rate_limited") return count < 4;
   return false;
 }
@@ -338,7 +340,7 @@ export const persistOptions = {
 };
 
 configureOnline({
-  probe: () => api.get("/config", { auth: false }),
+  probe: () => api.get("/config", { auth: false, timeoutMs: PROBE_TIMEOUT_MS }),
   // Back online: send the waiting saves, and load again whatever could not load
   // (without cutting short a load that is already on its way).
   onBack: () => {

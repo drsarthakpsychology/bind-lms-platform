@@ -37,6 +37,7 @@ jest.mock("react-native-reanimated", () => {
     Easing,
     Extrapolation: { CLAMP: "clamp" },
     useSharedValue: sv,
+    makeMutable: sv,
     useDerivedValue: (fn: () => unknown) => sv(fn()),
     useAnimatedStyle: (fn: () => object) => fn(),
     useAnimatedProps: (fn: () => object) => fn(),

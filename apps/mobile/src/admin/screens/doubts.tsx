@@ -99,7 +99,7 @@ export function AdminDoubtScreen() {
     if (r) setText("");
   };
   return (
-    <Screen title="Doubt" testID="admin-doubt" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={q.data && q.data.status !== "hidden" ? <Locked><Button label="Post answer" busy={busy === "answer-doubt"} onPress={() => void answer()} testID="doubt-answer" /></Locked> : undefined}>
+    <Screen title="Doubt" testID="admin-doubt" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={q.data && q.data.status !== "hidden" ? <Locked><Button label="Post answer" busy={busy === "answer-doubt"} onPress={() => answer()} testID="doubt-answer" /></Locked> : undefined}>
       <Loaded q={q} soon what="this doubt" skeleton={<RowsSkeleton rows={4} />}>
         {(d) => {
           const st = doubtState({ status: d.status, replies: d.replies.length });
@@ -136,7 +136,7 @@ export function AdminDoubtScreen() {
                     <View style={{ gap: space[2] }}>
                       <Field label="Answer as the VIBHA team" value={text} onChangeText={setText} area error={error} maxLength={4000} testID="doubt-text" />
                       <View style={{ flexDirection: "row" }}>
-                        <SmallButton label="Draft an answer" icon={<Sparkles size={16} color={c.ink} />} busy={drafting} onPress={() => void draft()} testID="doubt-draft" />
+                        <SmallButton label="Draft an answer" icon={<Sparkles size={16} color={c.ink} />} busy={drafting} onPress={() => draft()} testID="doubt-draft" />
                       </View>
                     </View>
                   ) : null}

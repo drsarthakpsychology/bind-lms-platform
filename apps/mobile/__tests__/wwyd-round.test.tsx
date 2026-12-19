@@ -53,6 +53,8 @@ describe("What would you do, graded on the server", () => {
     expect(posted("/play/wwyd/answer")).toHaveLength(0);
 
     await press("wwyd-option-0");
+    // A real thumb: a send button takes no second press within half a second of the first (src/ds/press-lock.ts).
+    await new Promise((r) => setTimeout(r, 550));
     await press("player-check");
     await waitFor(() => expect(screen.getByTestId("verdict")).toBeTruthy());
     const sent = posted("/play/wwyd/answer")[0]!.body as { args: [{ token: string; si: number; bi: number; pick: number; hints: number }] };
@@ -84,6 +86,8 @@ describe("What would you do, graded on the server", () => {
     await render(<ToolCaseScreen tool="wwyd" />);
     await press("start-play");
     await press("wwyd-option-0");
+    // A real thumb: a send button takes no second press within half a second of the first (src/ds/press-lock.ts).
+    await new Promise((r) => setTimeout(r, 550));
     await press("player-check");
     await waitFor(() => expect(screen.getByTestId("verdict")).toBeTruthy());
     // The HUD sits behind the open verdict sheet.
@@ -103,6 +107,8 @@ describe("What would you do, graded on the server", () => {
     await render(<ToolCaseScreen tool="wwyd" />);
     await press("start-play");
     await press("wwyd-option-0");
+    // A real thumb: a send button takes no second press within half a second of the first (src/ds/press-lock.ts).
+    await new Promise((r) => setTimeout(r, 550));
     await press("player-check");
     await waitFor(() => expect(screen.getByTestId("verdict")).toBeTruthy());
     expect(kept).toBeGreaterThan(0);
@@ -138,6 +144,8 @@ describe("What would you do, graded on the server", () => {
     const marks = posted("/play/cases/mark").map((l) => (l.body as { args: unknown[] }).args);
     expect(marks[marks.length - 1]).toEqual(["wwyd", "round", null]);
     mock.reset();
+    // A real thumb: a send button takes no second press within half a second of the first (src/ds/press-lock.ts).
+    await new Promise((r) => setTimeout(r, 550));
     await press("wwyd-new-patients");
     await waitFor(() => expect(posted("/play/wwyd/deal")).toHaveLength(1));
     await waitFor(() => expect(screen.getByTestId("wwyd-option-0")).toBeTruthy());
@@ -156,6 +164,8 @@ describe("What would you do, graded on the server", () => {
     await waitFor(() => expect(screen.getByText("Connection lost. Your answer was not sent. Try again.")).toBeTruthy());
     expect(screen.queryByTestId("verdict")).toBeNull();
     spy.mockImplementation(real);
+    // A real thumb: a send button takes no second press within half a second of the first (src/ds/press-lock.ts).
+    await new Promise((r) => setTimeout(r, 550));
     await press("player-check");
     await waitFor(() => expect(screen.getByTestId("verdict")).toBeTruthy());
   });

@@ -1,4 +1,4 @@
-import { reasonOf } from "@/api/errors";
+import { reasonOf, retrySoon, STALL_LINE } from "@/api/errors";
 import { ChevronRight } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, ScrollView, StyleSheet, Switch, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
@@ -567,8 +567,30 @@ export function EmptySketch({ kind, size = 56 }: { kind: SketchKind; size?: numb
   );
 }
 
+/** How often, and how many times, a stalled load asks again by itself. */
+export const STALL_RETRY_MS = 8_000;
+export const STALL_TRIES = 8;
+
 /** The usual "could not load" state. */
 export function LoadError({ onRetry, what = "this", error }: { onRetry: () => void; what?: string; /** The failure, so the line says what really happened. */ error?: unknown }) {
+  // Our server said its trouble is passing: not an error to the student. A calm wait that asks
+  // again by itself every few seconds (a few times), with a button for the impatient.
+  const stall = retrySoon(error);
+  const retry = React.useRef(onRetry);
+  React.useEffect(() => {
+    retry.current = onRetry;
+  });
+  React.useEffect(() => {
+    if (!stall) return;
+    let left = STALL_TRIES;
+    const t = setInterval(() => {
+      left -= 1;
+      if (left <= 0) clearInterval(t);
+      retry.current();
+    }, STALL_RETRY_MS);
+    return () => clearInterval(t);
+  }, [stall]);
+  if (stall) return <EmptyState mood="wait" title="Still trying" body={STALL_LINE} action={{ label: "Try now", onPress: onRetry }} testID="load-stall" />;
   // Only blame the internet when the phone really could not reach the server (reasonOf).
   const body = reasonOf(error);
   return <EmptyState mood="error" title={`Could not load ${what}`} body={body} action={{ label: "Try again", onPress: onRetry }} testID="load-error" />;

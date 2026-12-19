@@ -96,7 +96,7 @@ function LeadSheet({ batch, view, onClose }: { batch: W.ClinicBatch | null; view
             {tooMany ? `Too many in each team. Pick ${(w?.leadsNeeded ?? 0) - leads.length} more.` : `About ${per} in each team.`}
           </T>
         ) : null}
-        <Button label={leads.length ? `Make ${leads.length} ${leads.length === 1 ? "team" : "teams"}` : "Make a new team"} busy={busy} disabled={tooMany || (!w?.hasTeams && !leads.length)} needsServer onPress={() => void submit()} testID="lead-make" />
+        <Button label={leads.length ? `Make ${leads.length} ${leads.length === 1 ? "team" : "teams"}` : "Make a new team"} busy={busy} disabled={tooMany || (!w?.hasTeams && !leads.length)} needsServer onPress={() => submit()} testID="lead-make" />
       </View>
     </Sheet>
   );
@@ -130,7 +130,7 @@ function MemberSheet({ pick, view, onClose }: { pick: MemberPick | null; view: W
           <T tone="muted" testID="member-confirm-line">
             {ask.kind === "move" ? moveLine(pick.name, ask.to, pick.batch, view.times, freezeUntil) : removeLine(pick.name, team?.name ?? "the team")}
           </T>
-          <Button kind={ask.kind === "remove" ? "quiet" : "primary"} label={ask.kind === "move" ? "Move" : "Take out"} busy={busy} needsServer onPress={() => void submit()} testID="member-confirm-go" />
+          <Button kind={ask.kind === "remove" ? "quiet" : "primary"} label={ask.kind === "move" ? "Move" : "Take out"} busy={busy} needsServer onPress={() => submit()} testID="member-confirm-go" />
           <Button kind="text" label="Back" onPress={() => setAsk(null)} testID="member-confirm-back" />
         </View>
       </Sheet>
@@ -140,7 +140,7 @@ function MemberSheet({ pick, view, onClose }: { pick: MemberPick | null; view: W
   return (
     <Sheet open onClose={onClose} title={pick.name} testID="member-sheet">
       <View style={{ gap: space[3] }}>
-        {team && !pick.lead ? <Button kind="quiet" label={`Make lead of ${team.name}`} busy={busy} needsServer onPress={() => void act({ cohortId: view.cohortId, action: "lead", teamId: team.id, userId: pick.userId }, "Lead changed")} testID="member-lead" /> : null}
+        {team && !pick.lead ? <Button kind="quiet" label={`Make lead of ${team.name}`} busy={busy} needsServer onPress={() => act({ cohortId: view.cohortId, action: "lead", teamId: team.id, userId: pick.userId }, "Lead changed")} testID="member-lead" /> : null}
         {others.length ? (
           <T v="small" tone="muted">
             {team ? "Move to" : "Put in"}
@@ -196,7 +196,7 @@ function TimesSheet({ open, view, onClose }: { open: boolean; view: W.ClinicTeam
             {error}
           </T>
         ) : null}
-        <Button label="Save times" busy={busy} needsServer onPress={() => void submit()} testID="times-save" />
+        <Button label="Save times" busy={busy} needsServer onPress={() => submit()} testID="times-save" />
       </View>
     </Sheet>
   );
@@ -210,7 +210,7 @@ function RenameSheet({ team, cohortId, onClose }: { team: W.ClinicTeam | null; c
     <Sheet open onClose={onClose} title="Rename team" testID="rename-sheet">
       <View style={{ gap: space[4] }}>
         <Field label="Name" value={name} onChangeText={setName} maxLength={60} testID="rename-name" />
-        <Button label="Save" busy={busy} disabled={!name.trim()} needsServer onPress={() => void once(() => adminTeamCalls.change({ cohortId, action: "rename", teamId: team.id, name: name.trim() }), "Renamed").then((r) => r && onClose())} testID="rename-save" />
+        <Button label="Save" busy={busy} disabled={!name.trim()} needsServer onPress={() => once(() => adminTeamCalls.change({ cohortId, action: "rename", teamId: team.id, name: name.trim() }), "Renamed").then((r) => r && onClose())} testID="rename-save" />
       </View>
     </Sheet>
   );
@@ -288,7 +288,7 @@ function DeleteTeamSheet({ team, cohortId, onClose }: { team: W.ClinicTeam | nul
             {error}
           </T>
         ) : null}
-        <Button kind="quiet" label="Delete team" busy={busy} needsServer onPress={() => void submit()} testID="confirm-go" />
+        <Button kind="quiet" label="Delete team" busy={busy} needsServer onPress={() => submit()} testID="confirm-go" />
         <Button kind="text" label="Cancel" onPress={onClose} testID="delete-cancel" />
       </View>
     </Sheet>
@@ -389,7 +389,7 @@ function DayDecideSheet({ item, decision, onClose }: { item: DayReq | null; deci
               : `${who} keeps coming with their team. They get a notice.`}
         </T>
         <Field label="Note to the student (optional)" value={note} onChangeText={setNote} maxLength={200} testID="dayreq-note" />
-        <Button kind={decision === "approve" ? "primary" : "quiet"} label={change ? "Change it" : verb} busy={busy} needsServer onPress={() => void submit()} testID="dayreq-go" />
+        <Button kind={decision === "approve" ? "primary" : "quiet"} label={change ? "Change it" : verb} busy={busy} needsServer onPress={() => submit()} testID="dayreq-go" />
       </View>
     </Sheet>
   );

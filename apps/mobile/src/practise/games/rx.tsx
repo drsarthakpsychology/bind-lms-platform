@@ -72,7 +72,7 @@ export function RxGame() {
               <T v="small" tone="muted" testID="rx-unsaved">
                 This round has not reached the server yet. Check your internet.
               </T>
-              <Button kind="quiet" label="Send it again" busy={mv.pending} onPress={() => void finish(run.token)} testID="rx-resend" />
+              <Button kind="quiet" label="Send it again" busy={mv.pending} onPress={() => finish(run.token)} testID="rx-resend" />
             </View>
           ) : null}
           <Section title="Look again">

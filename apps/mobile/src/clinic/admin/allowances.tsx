@@ -50,7 +50,7 @@ function BulkSheet({ open, onClose, cohortId, cohortName, picked }: { open: bool
           <Stepper value={n} onChange={setN} max={what === "leaves" ? 30 : 60} label={what === "leaves" ? "Leaves each" : "Cases each"} testID="bulk-n" />
         </LineRow>
         <Field label="Note" value={note} onChangeText={setNote} error={error} maxLength={140} placeholder="For example: term two" testID="bulk-note" />
-        <Button label="Save" busy={!!busy} onPress={() => void go()} testID="bulk-save" />
+        <Button label="Save" busy={!!busy} onPress={() => go()} testID="bulk-save" />
       </View>
     </Sheet>
   );
@@ -107,7 +107,7 @@ function EditSheet({ s, cohortId, onClose }: { s: ClinicStudent | null; cohortId
           ) : null}
         </View>
         <Field label="Note" value={note} onChangeText={setNote} error={error} maxLength={140} placeholder={extra ? "For example: paid 12 Nov" : "Why this changed"} testID="edit-note" />
-        <Button label="Save" busy={!!busy} onPress={() => void go()} testID="edit-save" />
+        <Button label="Save" busy={!!busy} onPress={() => go()} testID="edit-save" />
       </View>
     </Sheet>
   );

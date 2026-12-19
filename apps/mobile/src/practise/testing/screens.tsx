@@ -113,7 +113,7 @@ function Administer({ tool, done }: { tool: ToolPublic; done: boolean }) {
         </>
       ) : (
         <>
-        <Button label="Check my answers" testID="admin-check" busy={busy} disabled={!all} needsServer onPress={() => void submit()} />
+        <Button label="Check my answers" testID="admin-check" busy={busy} disabled={!all} needsServer onPress={() => submit()} />
         <Marking on={busy} />
         </>
       )}
@@ -370,7 +370,7 @@ function ScoreStep({ protocol, check, onNext }: { protocol: ProtocolPublic; chec
               {empty === 1 ? "One line is still empty." : `${empty} lines are still empty.`}
             </T>
           ) : null}
-          <Button label="Check my scoring" testID="score-check" busy={busy} needsServer onPress={() => void submit()} />
+          <Button label="Check my scoring" testID="score-check" busy={busy} needsServer onPress={() => submit()} />
           <Marking on={busy} />
         </View>
       )}
@@ -408,7 +408,7 @@ function ConvertStep({ sheet, check, onNext }: { sheet: ConvertPublic; check: (g
         </View>
       ) : (
         <>
-        <Button label="Check" testID="convert-check" busy={busy} needsServer onPress={() => void submit()} />
+        <Button label="Check" testID="convert-check" busy={busy} needsServer onPress={() => submit()} />
         <Marking on={busy} />
         </>
       )}
@@ -463,7 +463,7 @@ function Interpret({ sheet, check, onDone }: { sheet: InterpretPublic; check: (c
         </View>
       ) : (
         <>
-        <Button label="Check my reading" testID="reading-check" busy={busy} disabled={!pick} needsServer onPress={() => void submit()} />
+        <Button label="Check my reading" testID="reading-check" busy={busy} disabled={!pick} needsServer onPress={() => submit()} />
         <Marking on={busy} />
         </>
       )}
@@ -521,7 +521,7 @@ function Report({ caseId, referral, check }: { caseId: string; referral: string;
         }}
         hint={`${n} ${n === 1 ? "word" : "words"}${n < MIN_WORDS ? ", aim for 80 to 180" : ""}`}
       />
-      <Button label={result ? "Check again" : "Check my paragraph"} testID="report-check" busy={busy} disabled={!text.trim()} needsServer onPress={() => void submit()} />
+      <Button label={result ? "Check again" : "Check my paragraph"} testID="report-check" busy={busy} disabled={!text.trim()} needsServer onPress={() => submit()} />
       <Marking on={busy} label="Reading your paragraph" />
       {result ? (
         <Enter kind="fade">

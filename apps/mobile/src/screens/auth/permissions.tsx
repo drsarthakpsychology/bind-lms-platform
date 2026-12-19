@@ -144,7 +144,7 @@ export function FirstRunPermissions({ active, me }: { active: boolean; me: Me | 
       lead={total > 1 ? `${i + 1} of ${total}` : "One quick question"}
       footer={
         <>
-          <Button label="Allow" busy={busy} onPress={() => void allow()} testID={`perm-allow-${kind}`} />
+          <Button label="Allow" busy={busy} onPress={() => allow()} testID={`perm-allow-${kind}`} />
           <Button kind="text" full label="Not now" disabled={busy} onPress={next} testID={`perm-skip-${kind}`} />
         </>
       }

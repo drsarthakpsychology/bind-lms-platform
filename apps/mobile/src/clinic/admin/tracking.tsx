@@ -190,9 +190,9 @@ export function PickedBar({ ids, d, onClear, onTime }: { ids: string[]; d: Admin
     <ActionBar count={ids.length} onClear={onClear} testID="picked-bar">
       <SmallButton label="Check in" onPress={() => onTime("in")} testID="picked-in" />
       <SmallButton label="Check out" onPress={() => onTime("out")} testID="picked-out" />
-      {ready ? <SmallButton label="On time" busy={busy === "on_time"} onPress={() => void go("on_time")} testID="picked-ontime" /> : null}
-      {ready ? <SmallButton label="Use late rule" busy={busy === "late_rule"} onPress={() => void go("late_rule")} testID="picked-late" /> : null}
-      <SmallButton label="Remove check-out" busy={busy === "clear_out"} onPress={() => void go("clear_out")} testID="picked-clear-out" />
+      {ready ? <SmallButton label="On time" busy={busy === "on_time"} onPress={() => go("on_time")} testID="picked-ontime" /> : null}
+      {ready ? <SmallButton label="Use late rule" busy={busy === "late_rule"} onPress={() => go("late_rule")} testID="picked-late" /> : null}
+      <SmallButton label="Remove check-out" busy={busy === "clear_out"} onPress={() => go("clear_out")} testID="picked-clear-out" />
       <SmallButton label="Clear" danger busy={busy === "clear"} onPress={() => setSureClear(true)} testID="picked-clear" />
     </ActionBar>
     </>

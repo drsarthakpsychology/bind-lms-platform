@@ -113,6 +113,20 @@ the order, and that the kit, sign-in and navigation files hold no raw
 const { style, handlers } = usePressScale(0.97); // for your own Pressable
 <Pressable {...handlers} onPress={...}><Animated.View style={style}>...</Animated.View></Pressable>
 ```
+The pressed look starts on the UI thread the moment the finger lands: a
+gesture (`usePressFeel`, in `PressFeel`) only watches the finger and never
+takes the touch, so the Pressable still decides what a press is and the look
+shows even while JS is busy. For your own Pressable:
+```tsx
+const { style, handlers, gesture, depth } = usePressScale(0.97, false, !disabled);
+<PressFeel gesture={gesture} depth={depth}>
+  <Pressable {...handlers} onPress={...}><Animated.View style={style}>...</Animated.View></Pressable>
+</PressFeel>
+```
+`handlers` alone still work (the look then starts from JS): they are the
+fallback for a touch in the hit slop and for tests. A pressable thing inside
+another one: only the one under the finger shows the press.
+
 `Row`, `Card`, `Chips`, `IconButton` and `Button` already have it. `feel`:
 `"none"` (default: opening things has no haptic), `"select"` (picking a
 choice), `"tap"` (an action that commits). With Reduce Motion a pressed thing
@@ -212,6 +226,17 @@ roll; added rows fade in. Pull to refresh is the only visible refresh.
 
 **Progress.** Determinate whenever bytes or steps are known (`ProgressFill`),
 with the percentage in words.
+
+**One press, one action.** A `Button` with a `busy` state (and the admin
+`SmallButton`) takes a press and refuses the next until the action has
+settled (`usePressLock` in `src/ds/press-lock.ts`): the promise `onPress`
+returned has settled, or `busy` came on and went off again. Return the
+promise (`onPress={() => send()}`, not `() => void send()`): then no redraw
+for another reason can release it. An action that waited on the server holds
+the button for at least 500ms from the press, so a fast reply cannot let the
+second tap of a double tap through. A step that was over in the same moment
+holds nothing back, so a quick run of taps on "Next" is never lost. Never
+longer than 20s.
 
 **Saves.** The button goes busy at once, then shows its done face for
 `dur.done`:
@@ -500,4 +525,6 @@ Use them for meaningful moments only: an answer right or wrong, saved, scan
 done, long-press, start recording, a vote, a failed or destructive action, and
 picking a choice (answer option, switch, stepper). Never for opening a screen,
 switching tabs, filter chips, opening or closing a sheet, expanding a row,
-paging, or scrolling. `Press` has no haptic unless you pass `feel`.
+paging, or scrolling. `Press` has no haptic unless you pass `feel`. `Button` has none, except a
+light `tap` as the press goes through on a button that sends or submits
+(`needsServer`, or `sends`); the result still gives its own success or warn.

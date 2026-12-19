@@ -215,7 +215,7 @@ function PlayRun({ id, run, again }: { id: string; run: number; again: () => voi
       hud={hud}
       confirmLeave={i > 0 || !!verdict}
       scrollKey={`${item.id}-${i}`}
-      thumb={verdict ? (open ? null : <Button label={nextLabel} busy={mv.pending} onPress={() => void next()} testID="smart-next" />) : <Button label="Check" disabled={!ans} busy={mv.pending} onPress={() => void check()} testID="smart-check" />}
+      thumb={verdict ? (open ? null : <Button label={nextLabel} busy={mv.pending} onPress={() => next()} testID="smart-next" />) : <Button label="Check" disabled={!ans} busy={mv.pending} onPress={() => check()} testID="smart-check" />}
       over={
         verdict ? (
           <VerdictSheet
@@ -487,7 +487,7 @@ function CoachRun({ domain, run, again }: { domain: string; run: number; again: 
     ) : verdict ? (
       open ? null : <Button label={i + 1 < steps.length ? "Continue" : "Finish"} busy={mv.pending} onPress={next} testID="coach-next" />
     ) : step.format === "tf" ? null : (
-      <Button label="Check" disabled={!ready} busy={mv.pending} onPress={() => void check()} testID="coach-check" />
+      <Button label="Check" disabled={!ready} busy={mv.pending} onPress={() => check()} testID="coach-check" />
     );
   return (
     <GameFrame

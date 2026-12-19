@@ -132,7 +132,7 @@ export function ComorbidGame() {
             <Button kind="quiet" label="Swap it" disabled={!sel || mv.pending} onPress={() => void move("swap")} testID="co-swap" />
           </View>
           <View style={{ flex: 1.4 }}>
-            <Button label={card ? `Play ${KIND_LABEL[card.kind].toLowerCase()}` : "Pick a card"} disabled={!sel} busy={mv.pending} onPress={() => void move("play")} testID="co-play" />
+            <Button label={card ? `Play ${KIND_LABEL[card.kind].toLowerCase()}` : "Pick a card"} disabled={!sel} busy={mv.pending} onPress={() => move("play")} testID="co-play" />
           </View>
         </View>
       }

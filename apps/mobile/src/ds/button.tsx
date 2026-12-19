@@ -40,7 +40,7 @@ type ButtonProps = {
   doneLabel?: string;
   /** Needs the server (Post, Hand in, Send): greyed out while the phone is offline. */
   needsServer?: boolean;
-  /** A light tick as the press goes through. Only for a button that sends or submits something. */
+  /** A light tick as the press goes through, for a button that sends or submits something. On by default with `needsServer`; nothing else gets one. */
   sends?: boolean;
   /** A 56px target for a step that must not be missed or mis-tapped (primary and quiet). */
   tall?: boolean;
@@ -72,7 +72,7 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   const stopped = !!disabled || !!busy;
   const hint = needsServer && offline && !checking ? "Needs the internet" : accessibilityHint;
   // The press look starts on the UI thread at finger down (it shows even while JS is busy).
-  const { read, gesture, handlers, depth } = usePressFeel("timing", !stopped);
+  const { read, gesture, handlers, depth } = usePressFeel("timing", !stopped, testID);
   // Reduce Motion: no shrink; the pill dims a little instead, so a press still shows.
   const sunk = useAnimatedStyle(() => (reduce ? { opacity: 1 - read() * 0.25 } : { transform: [{ scale: 1 - read() * 0.03 }] }));
   const faded = useAnimatedStyle(() => ({ opacity: 1 - read() * 0.35, transform: [{ scale: reduce ? 1 : 1 - read() * 0.03 }] }));
@@ -95,7 +95,7 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   }, [release]);
   const run = () => {
     crumb.action(label);
-    if (sends) haptic.tap();
+    if (sends ?? needsServer) haptic.tap();
     return onPress?.();
   };
   // With a `busy` state the press holds the next one off; without one, only for as long as a returned promise takes.

@@ -26,6 +26,17 @@ export function isClosed(e: unknown): boolean {
   return e instanceof ApiFailure && (e.code === "scope" || e.code === "access_block" || e.code === "feature_off" || e.code === "feature_locked");
 }
 
+/**
+ * Our server answered, but could not reach its own records for a moment (it says so with
+ * `details.retry === true` on a `server_error`). It passes by itself: ask again, calmly.
+ */
+export function retrySoon(e: unknown): boolean {
+  return e instanceof ApiFailure && e.code === "server_error" && e.details.retry === true;
+}
+
+/** The line for a short stall on our side: no blame, nothing for the student to fix. */
+export const STALL_LINE = "This is taking longer than usual. It will open by itself in a moment.";
+
 const OFFLINE_LINE = "Check your internet and try again.";
 
 /**
@@ -38,6 +49,7 @@ export function reasonOf(e: unknown): string {
   if (e === undefined || e === null) return OFFLINE_LINE;
   if (e instanceof ApiFailure) {
     if (e.code === "network") return OFFLINE_LINE;
+    if (retrySoon(e)) return STALL_LINE;
     if (e.code === "server_error" || e.code === "unavailable") return "Something went wrong on our side. Try again in a minute.";
     return e.message || "Something went wrong. Try again.";
   }

@@ -113,7 +113,7 @@ function EditProfile({ open, onClose, number }: { open: boolean; onClose: () => 
       <View style={{ gap: space[4] }}>
         <T tone="muted">We use it for class updates and to help you sign in. Outside India, add your country code, like +971. Only the school sees it.</T>
         <Field label="WhatsApp number" value={value} onChangeText={setValue} keyboardType="phone-pad" autoComplete="tel" maxLength={16} error={error ?? undefined} returnKeyType="done" onSubmitEditing={() => void save()} testID="profile-number" />
-        <Button label="Save" busy={busy} needsServer disabled={!digits.length || value.trim() === (number ?? "")} onPress={() => void save()} testID="profile-save" />
+        <Button label="Save" busy={busy} needsServer disabled={!digits.length || value.trim() === (number ?? "")} onPress={() => save()} testID="profile-save" />
         <T v="small" tone="muted">
           To change your name or email, message us from Help.
         </T>

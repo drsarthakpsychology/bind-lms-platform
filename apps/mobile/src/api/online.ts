@@ -14,11 +14,23 @@ import { ApiFailure } from "./errors";
  * out buttons and showed the offline line while the internet was fine. So a
  * failed call starts one light check of the server, and only when that check
  * cannot reach it either does the phone count as offline. While offline the
- * check runs again after 2.5 s (most drops are a few seconds long), then 15 s,
- * 30 s, and then every minute (never while the app is in the background), so
- * the line goes away by itself. A press on a greyed "needs internet" button
- * checks at once (`recheckNow`), so a button is never left dead while the
- * connection is fine.
+ * check runs again after 2 s (most drops are a few seconds long), then 4 s,
+ * 8 s, 15 s, 30 s, and then every minute (never while the app is in the
+ * background), so the line goes away by itself. A press on a greyed "needs
+ * internet" button checks at once (`recheckNow`), so a button is never left
+ * dead while the connection is fine.
+ *
+ * Coming back fast (there is no network library to tell us, so three things
+ * stand in for it):
+ *  - any call that gets an answer ends offline at once (`noteReached`);
+ *  - the app coming to the front checks at once with a NEW check (one left
+ *    hanging from before the phone slept is not waited for), and the quick
+ *    2 s, 4 s, 8 s steps start again;
+ *  - the check has its own short time limit (PROBE_TIMEOUT_MS), so a dead
+ *    connection is not waited on for the full call limit;
+ *  - a call that fails on its own while the server still answers leaves a
+ *    screen on "Try again": the next call that gets through loads those
+ *    screens again (at most once every RECOVER_GAP_MS).
  *
  * `slow` is set for two minutes after a call ran out of time: the
  * prefetcher then loads only what the student asked for.
@@ -39,7 +51,19 @@ let misses = 0;
 let paused = false;
 let slowUntil = 0;
 const SLOW_MS = 2 * 60_000;
-const PROBE_MS = [2_500, 15_000, 30_000, 60_000];
+const PROBE_MS = [2_000, 4_000, 8_000, 15_000, 30_000, 60_000];
+/** The check's own time limit: a dead connection is called dead after this, not after the full call limit. */
+export const PROBE_TIMEOUT_MS = 8_000;
+/** A check older than this is not waited for when the app comes to the front or a button asks: a new one starts. */
+export const STALE_CHECK_MS = 1_000;
+/** Screens that failed on their own are loaded again at most this often when calls get through again. */
+export const RECOVER_GAP_MS = 30_000;
+/** A failed read tries again by itself for a few seconds first; only after that is its screen on "Try again". */
+export const RECOVER_AFTER_MS = 4_000;
+let checkAt = 0;
+let checkTurn = 0;
+let missedAt = 0;
+let recoveredAt = 0;
 
 /** How long until the next check while offline (grows so a phone left offline does not keep waking up). */
 export function probeDelay(n: number): number {
@@ -63,15 +87,23 @@ function schedule(): void {
   }, probeDelay(misses));
 }
 
-/** Ask the server once. Reaching it (any answer) means online; only "could not reach" means offline. */
-function check(): Promise<void> {
+/**
+ * Ask the server once. Reaching it (any answer) means online; only "could not reach" means offline.
+ * `fresh`: do not wait for a check that has been out for a while (it may be hanging on a
+ * connection that was dead when it started); start a new one. Only the newest check may say
+ * "offline"; any check that gets an answer says "online".
+ */
+function check(fresh = false): Promise<void> {
   if (!probe) return Promise.resolve();
-  if (checking) return checking;
+  const now = Date.now();
+  if (checking && !(fresh && now - checkAt >= STALE_CHECK_MS)) return checking;
+  const turn = ++checkTurn;
+  checkAt = now;
   const run = probe()
     .then(() => markOnline())
     .catch((e: unknown) => {
-      if (e instanceof ApiFailure && e.code === "network") markOffline();
-      else markOnline();
+      if (!(e instanceof ApiFailure && e.code === "network")) markOnline();
+      else if (turn === checkTurn) markOffline();
     })
     .finally(() => {
       if (checking === run) checking = null;
@@ -88,7 +120,7 @@ export async function recheckNow(): Promise<boolean> {
   if (!netStore.get().offline) return true;
   if (!probe) return false;
   clearTimer();
-  await check();
+  await check(true);
   if (netStore.get().offline) schedule();
   return !netStore.get().offline;
 }
@@ -112,11 +144,25 @@ export function markOnline(): void {
 
 /** A call reached the server (any status). */
 export function noteReached(): void {
-  markOnline();
+  const now = Date.now();
+  if (netStore.get().offline) {
+    missedAt = 0;
+    recoveredAt = now;
+    markOnline();
+    return;
+  }
+  // A call failed on its own a while ago and this one got through: load again what could not load.
+  // (Sooner than RECOVER_AFTER_MS the failed read is still trying by itself; a later call does it.)
+  if (!missedAt || (now - missedAt < RECOVER_AFTER_MS && now >= missedAt)) return;
+  missedAt = 0;
+  if (now - recoveredAt < RECOVER_GAP_MS && now >= recoveredAt) return;
+  recoveredAt = now;
+  onBack?.();
 }
 
 /** A call could not reach the server. Not offline yet: check first. */
 export function noteUnreached(timedOut = false): void {
+  missedAt = Date.now();
   if (timedOut) {
     slowUntil = Date.now() + SLOW_MS;
     if (!netStore.get().slow) netStore.set({ slow: true });
@@ -147,7 +193,14 @@ export function setForeground(active: boolean): void {
     clearTimer();
     return;
   }
-  if (netStore.get().offline) void check();
+  if (!netStore.get().offline) return;
+  // Back in front: check now with a new check, and start the quick steps again
+  // (the phone may have been away for an hour, with the next check a minute off).
+  misses = 0;
+  clearTimer();
+  void check(true).then(() => {
+    if (netStore.get().offline) schedule();
+  });
 }
 
 /** Every call goes through this, so the online state follows real answers, not only screen reads. */
@@ -174,6 +227,10 @@ export function configureOnline(opts: { probe: () => Promise<unknown>; onBack: (
 export function resetOnline(): void {
   clearTimer();
   checking = null;
+  checkAt = 0;
+  checkTurn += 1;
+  missedAt = 0;
+  recoveredAt = 0;
   misses = 0;
   paused = false;
   slowUntil = 0;

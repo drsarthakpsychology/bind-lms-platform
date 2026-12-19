@@ -112,7 +112,7 @@ export function SessionCard({ s, current, prefix, today, manage }: { s: AdminSes
         <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
           {canWrite && s.tracking?.canStart ? (
             <View style={{ flex: 1 }}>
-              <Button small label="Start tracking" icon={<Play size={18} color={c.onPrimary} />} busy={!!busy} onPress={() => void start()} testID={`${prefix}-${s.id}-start`} />
+              <Button small label="Start tracking" icon={<Play size={18} color={c.onPrimary} />} busy={!!busy} onPress={() => start()} testID={`${prefix}-${s.id}-start`} />
             </View>
           ) : null}
           <SmallButton label="Who is in" onPress={() => openSession(s.id)} testID={`${prefix}-${s.id}-list`} />
@@ -142,7 +142,7 @@ function NoteSheet({ open, onClose, date, note, cohortId }: { open: boolean; onC
     <Sheet open={open} onClose={onClose} title="Note on today's schedule" testID="note-sheet">
       <View style={{ gap: space[4] }}>
         <Field label="Note to students" value={text} onChangeText={setText} maxLength={200} placeholder="For example: bring your case sheets" testID="note-text" />
-        <Button label={text.trim() ? "Save note" : "Remove note"} busy={!!busy} onPress={() => void run("clinic", () => adminClinicCalls.dayNote(cohortId, date, text.trim()), { done: text.trim() ? "Note saved" : "Note removed" }).then((r) => r && onClose())} testID="note-save" />
+        <Button label={text.trim() ? "Save note" : "Remove note"} busy={!!busy} onPress={() => run("clinic", () => adminClinicCalls.dayNote(cohortId, date, text.trim()), { done: text.trim() ? "Note saved" : "Note removed" }).then((r) => r && onClose())} testID="note-save" />
       </View>
     </Sheet>
   );
@@ -188,7 +188,7 @@ function StartBannerRow({ s }: { s: AdminSession }) {
         </T>
       </View>
       {mayStart ? (
-        <Button small label="Start tracking" icon={<Play size={18} color={c.onPrimary} />} busy={!!busy} onPress={() => void start()} testID={`clinic-banner-${s.id}-start`} />
+        <Button small label="Start tracking" icon={<Play size={18} color={c.onPrimary} />} busy={!!busy} onPress={() => start()} testID={`clinic-banner-${s.id}-start`} />
       ) : (
         <T v="small" style={{ color: c.warnFg }}>
           Ask a Super Admin to press Start tracking.

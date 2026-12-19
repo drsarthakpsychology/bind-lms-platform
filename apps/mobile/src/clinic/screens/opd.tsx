@@ -107,7 +107,7 @@ function LogSheet({ visit, onClose, onDone }: { visit: OpdVisit | null; onClose:
             {error}
           </T>
         ) : null}
-        <Button label={`Save ${n} ${n === 1 ? "case" : "cases"}`} busy={busy} needsServer onPress={() => void send(false)} testID="log-save" />
+        <Button label={`Save ${n} ${n === 1 ? "case" : "cases"}`} busy={busy} needsServer onPress={() => send(false)} testID="log-save" />
         <Button kind="quiet" label="I was absent" disabled={busy} onPress={() => void send(true)} testID="log-absent" />
       </View>
     </Sheet>

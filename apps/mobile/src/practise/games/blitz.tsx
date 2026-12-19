@@ -194,7 +194,7 @@ export function BlitzGame() {
               <T v="small" tone="muted" testID="blitz-unsaved">
                 This round has not reached the server. Check your internet, then send it again.
               </T>
-              <Button kind="quiet" label="Send it again" busy={resending} onPress={() => void resend()} testID="blitz-resend" />
+              <Button kind="quiet" label="Send it again" busy={resending} onPress={() => resend()} testID="blitz-resend" />
             </View>
           ) : null}
           {d?.bests.cohort ? (
