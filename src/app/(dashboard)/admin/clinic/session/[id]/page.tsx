@@ -5,6 +5,7 @@ import { KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
 import { loadLiveAttendance, markAttendance } from "../../../../_clinic/bridge";
 import { bulkMark, checkOutAll, giveFullAttendance, loadAttendanceCsv, markAllOnTime, setTracking } from "../../../../_clinic/tracking-bridge";
 import { AdminPage, btn } from "../../../_v2/kit";
+import { sendNotificationAction } from "../../../emails/notify-actions";
 import { LiveAttendance } from "../../_ui/live-attendance";
 import { clinicAdmin } from "../../_ui/page-bits";
 
@@ -14,8 +15,11 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Attendance" };
 
 /** One session: who is in, who left, who is late or missing; mark by hand. */
-export default async function SessionAttendancePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cohort?: string }> }) {
+export default async function SessionAttendancePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cohort?: string; q?: string; show?: string }> }) {
   const { canWrite, q } = await clinicAdmin(searchParams);
+  // The finder's search and chip, kept in the address so Back and a reload do not lose them.
+  const sp = await searchParams;
+  const find = { query: typeof sp.q === "string" ? sp.q : null, chip: typeof sp.show === "string" ? sp.show : null };
   const { id } = await params;
   const res = await loadLiveAttendance(id);
   const s = res.ok ? res.data.session : null;
@@ -33,7 +37,7 @@ export default async function SessionAttendancePage({ params, searchParams }: { 
         ) : null
       }
     >
-      {res.ok ? <LiveAttendance first={res} sessionId={id} load={loadLiveAttendance} mark={markAttendance} canWrite={canWrite} tools={{ track: setTracking, bulk: bulkMark, onTimeAll: markAllOnTime, csv: loadAttendanceCsv, checkOutAll, full: giveFullAttendance }} codeHref={`/admin/clinic/session/${id}/code${q}`} /> : <ClinicLoadError res={res} what="this session" href={`/admin/clinic/session/${id}${q}`} />}
+      {res.ok ? <LiveAttendance first={res} sessionId={id} load={loadLiveAttendance} mark={markAttendance} canWrite={canWrite} tools={{ track: setTracking, bulk: bulkMark, onTimeAll: markAllOnTime, csv: loadAttendanceCsv, checkOutAll, full: giveFullAttendance }} codeHref={`/admin/clinic/session/${id}/code${q}`} find={find} notify={canWrite ? sendNotificationAction : undefined} /> : <ClinicLoadError res={res} what="this session" href={`/admin/clinic/session/${id}${q}`} />}
     </AdminPage>
   );
 }

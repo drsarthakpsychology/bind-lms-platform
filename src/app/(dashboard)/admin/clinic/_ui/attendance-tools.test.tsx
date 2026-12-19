@@ -20,6 +20,9 @@ const live = (over: Partial<ClinicLiveAttendance> = {}): ClinicLiveAttendance =>
   ...over,
 });
 
+/** The session-wide tools live behind one button. */
+const more = () => fireEvent.click(screen.getByRole("button", { name: "More for this session" }));
+
 function setup(first = live()) {
   let release: (v: unknown) => void = () => undefined;
   const tools = {
@@ -62,12 +65,14 @@ describe("attendance tools", () => {
   it("before the database step: no Start, no on time choices, a plain line", () => {
     setup(live({ tracking: { ready: false, state: "legacy", startedAt: null, stoppedAt: null, line: "Opens 30 minutes before the start", onTimeUntil: null, canStart: false } }));
     expect(screen.queryByRole("button", { name: /Start tracking/ })).toBeNull();
+    more();
     expect(screen.queryByRole("button", { name: "Mark everyone on time" })).toBeNull();
     expect(screen.getByText(/not ready yet/)).toBeTruthy();
   });
 
   it("check everyone out asks first, naming how many, and fires once", async () => {
     const { tools } = setup(live({ rows: [row({ userId: "1", name: "Asha", status: "in", inAt: "2026-11-16T02:35:00Z" }), row({ userId: "2", name: "Dev", status: "on_leave", inAt: "2026-11-16T02:35:00Z" })] }));
+    more();
     fireEvent.click(screen.getByRole("button", { name: "Check everyone out (1)" }));
     expect(tools.checkOutAll).not.toHaveBeenCalled();
     const go = screen.getByRole("button", { name: "Check out 1 student" });
@@ -82,6 +87,7 @@ describe("attendance tools", () => {
 
   it("give full attendance: pick who, confirm with the count, says when on time is not saved yet", async () => {
     const { tools } = setup();
+    more();
     fireEvent.click(screen.getByRole("button", { name: "Give full attendance" }));
     fireEvent.click(screen.getByRole("radio", { name: "Everyone expected (2)" }));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Give full attendance to 2 students" })));
@@ -98,6 +104,7 @@ describe("attendance tools", () => {
 
   it("uses the server's counts when it sends them", () => {
     setup(live({ endCounts: { checkOut: 7, checkedIn: 8, expected: 9 } }));
+    more();
     expect(screen.getByRole("button", { name: "Check everyone out (7)" })).toBeTruthy();
   });
 

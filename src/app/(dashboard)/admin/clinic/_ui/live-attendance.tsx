@@ -1,34 +1,64 @@
 "use client";
 
 import * as React from "react";
+import { toast } from "sonner";
 
-import { STATUS_LABEL, STATUS_TONE, duration, instantClock } from "@/components/clinic/format";
+import { ListFinder, useListFind } from "@/components/admin/list-finder";
+import { RemindSheet, type RemindNotify } from "@/components/admin/remind-sheet";
+import { KIND_LABEL, STATUS_LABEL, STATUS_TONE, dayLong, duration, instantClock, timeRange } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
+import { byName, findIn, type FindChip } from "@/lib/admin/find";
 import type { ClinicAttendanceRow, ClinicLiveAttendance, ClinicManualMarkBody } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
-import { Block, Empty, Figures, Notice, Status, btn, control, table } from "../../_v2/kit";
-import { BulkBar, CsvButton, EndOfSession, OnTimeAll, TrackingBar, clinicMoment, usePress, type ToolsApi } from "./attendance-tools";
+import { Empty, Notice, Status, btn, control, table } from "../../_v2/kit";
+import { BulkBar, SessionTools, TrackingBar, clinicMoment, usePress, type ToolsApi } from "./attendance-tools";
 
 /**
- * One session's attendance as it happens: who is in, who left, who is late,
- * who is missing, and marking someone by hand with a note. Refreshes every
- * 5 seconds while the session is open.
+ * One session's attendance as it happens. The tracking bar, then one pinned
+ * finder (search, state chips with their counts, one count line), then the
+ * list in name order. Rows never move on their own: the 5 second refresh
+ * changes a row's state where it sits. Everything that acts on the whole
+ * session lives behind "More".
  */
 
-type Filter = "all" | "missing" | "in" | "late" | "out";
+type Filter = "all" | "missing" | "in" | "late" | "out" | "leave";
 
 export function filterRows(rows: ClinicAttendanceRow[], f: Filter): ClinicAttendanceRow[] {
   if (f === "all") return rows;
   if (f === "missing") return rows.filter((r) => !r.inAt && r.status !== "on_leave" && r.status !== "not_required" && r.status !== "cancelled");
   if (f === "in") return rows.filter((r) => r.inAt && !r.outAt);
   if (f === "out") return rows.filter((r) => r.outAt);
+  if (f === "leave") return rows.filter((r) => r.status === "on_leave");
   return rows.filter((r) => r.late);
 }
 
-/** Missing first, then in, then out, each by name. The one who needs a look is at the top. */
+/** By name. Status is a chip, never the order, so a row stays where the admin last saw it. */
 export function sortRows(rows: ClinicAttendanceRow[]): ClinicAttendanceRow[] {
-  const rank = (r: ClinicAttendanceRow) => (r.status === "absent" || (!r.inAt && r.status === "upcoming") ? 0 : r.inAt && !r.outAt ? 1 : r.outAt ? 2 : 3);
-  return [...rows].sort((a, b) => rank(a) - rank(b) || (a.name ?? "").localeCompare(b.name ?? ""));
+  return [...rows].sort(byName);
+}
+
+const one = (f: Filter) => (r: ClinicAttendanceRow) => filterRows([r], f).length === 1;
+/** The state chips. Their counts replace the old row of figures. */
+export const CHIPS: FindChip<ClinicAttendanceRow>[] = [
+  { id: "all", label: "Everyone" },
+  { id: "missing", label: "Missing", test: one("missing") },
+  { id: "in", label: "In now", test: one("in") },
+  { id: "late", label: "Late", test: one("late") },
+  { id: "out", label: "Left", test: one("out") },
+  { id: "leave", label: "On leave", test: one("leave") },
+];
+const person = (r: ClinicAttendanceRow) => ({ name: r.name, roll: r.roll });
+const NO_ROWS: ClinicAttendanceRow[] = [];
+/** The table header sits under the pinned finder, not behind it. */
+const th = (extra?: string) => cn(table.th, "top-[calc(var(--top-h)+var(--finder-h,0px))]", extra);
+
+/** The first draft of "Message the missing". The admin reads and edits it before it goes. */
+export function missingDraft(s: ClinicLiveAttendance["session"]): { title: string; text: string } {
+  const what = s.title || KIND_LABEL[s.kind];
+  return {
+    title: `Attendance: ${what}`,
+    text: `You are not marked in for ${what} on ${dayLong(s.date)}, ${timeRange(s.start, s.end)}.\n\nIf you are at the session, check in now or tell the staff. If you cannot come, send a leave request.`,
+  };
 }
 
 export function LiveAttendance({
@@ -39,6 +69,8 @@ export function LiveAttendance({
   canWrite,
   tools,
   codeHref,
+  find: findFirst,
+  notify,
 }: {
   first: Res<ClinicLiveAttendance>;
   sessionId: string;
@@ -48,14 +80,17 @@ export function LiveAttendance({
   /** Start tracking, on time, marks for many, CSV (absent: the old screen). */
   tools?: ToolsApi;
   codeHref?: string;
+  /** The search and chip the address bar held when the page was built. */
+  find?: { query?: string | null; chip?: string | null };
+  /** The existing notification sender; with it, "Message the missing" is offered. */
+  notify?: RemindNotify;
 }) {
   const [res, setRes] = React.useState(first);
   const [picked, setPicked] = React.useState<Set<string>>(new Set());
   const setLive = React.useCallback((l: ClinicLiveAttendance) => setRes({ ok: true, data: l }), []);
   const pickable = Boolean(canWrite && tools);
-  const [filter, setFilter] = React.useState<Filter>("all");
-  const [q, setQ] = React.useState("");
-  const [marking, setMarking] = React.useState<string | null>(null);
+  const [marking, setMarking] = React.useState<{ id: string; byKey: boolean } | null>(null);
+  const [messaging, setMessaging] = React.useState(false);
   const open = res.ok && res.data.open;
 
   React.useEffect(() => {
@@ -71,17 +106,17 @@ export function LiveAttendance({
     };
   }, [open, sessionId, load]);
 
+  const all = res.ok ? res.data.rows : NO_ROWS;
+  const sorted = React.useMemo(() => sortRows(all), [all]);
+  // The row whose form is open stays put even when a scan moves it out of the chip.
+  const markingId = marking?.id ?? null;
+  const keep = React.useCallback((r: ClinicAttendanceRow) => r.userId === markingId, [markingId]);
+  const find = useListFind({ items: sorted, person, chips: CHIPS, defaultChip: "all", initial: findFirst, keep });
+
   if (!res.ok) return <Notice tone="alert">{res.error}</Notice>;
   const d = res.data;
-  const needle = q.trim().toLowerCase();
-  const rows = sortRows(filterRows(d.rows, filter)).filter((r) => !needle || (r.name ?? "").toLowerCase().includes(needle) || (r.roll ?? "").toLowerCase().includes(needle));
-  const FILTERS: { id: Filter; label: string; n: number }[] = [
-    { id: "all", label: "Everyone", n: d.rows.length },
-    { id: "missing", label: "Missing", n: d.counts.missing },
-    { id: "in", label: "In now", n: d.rows.filter((r) => r.inAt && !r.outAt).length },
-    { id: "late", label: "Late", n: d.counts.late },
-    { id: "out", label: "Left", n: d.counts.out },
-  ];
+  const rows = find.rows;
+  const missing = filterRows(d.rows, "missing");
 
   const allPicked = rows.length > 0 && rows.every((r) => picked.has(r.userId));
   const togglePick = (id: string) => setPicked((p) => {
@@ -91,14 +126,44 @@ export function LiveAttendance({
     return n;
   });
   const pickAll = () => setPicked(allPicked ? new Set() : new Set(rows.map((r) => r.userId)));
+
+  /** Take back a single mark made a moment ago. */
+  const undo = async (userId: string, direction: "in" | "out") => {
+    const fail = { ok: false as const, error: "Could not reach the server." };
+    if (direction === "in") {
+      const x = await mark(sessionId, { userId, direction: "clear" }).catch(() => fail);
+      if (!x.ok) return void toast.error(x.error);
+      setRes(x);
+    } else {
+      if (!tools) return;
+      const x = await tools.bulk(sessionId, { userIds: [userId], action: "clear_out" }).catch(() => fail);
+      if (!x.ok) return void toast.error(x.error);
+      setLive(x.data.live);
+    }
+    toast.success("Undone.");
+  };
+  /** After a single mark is saved: say so with Undo, and get ready for the next student at the desk. */
+  const saved = (before: ClinicAttendanceRow | undefined, direction: ClinicManualMarkBody["direction"]) => {
+    const name = before?.name?.trim() || "Student";
+    // Undo only when the mark was new; a changed time has no simple way back.
+    const can = before && ((direction === "in" && !before.inAt) || (direction === "out" && !before.outAt && Boolean(tools)));
+    const action = can ? { action: { label: "Undo", onClick: () => void undo(before.userId, direction) }, duration: 8000 } : undefined;
+    toast.success(direction === "in" ? `${name} checked in.` : direction === "out" ? `${name} checked out.` : `Marks cleared for ${name}.`, action);
+    setMarking(null);
+    if (find.query.trim()) {
+      find.setQuery("");
+      find.focus();
+    }
+  };
   const saveOne = async (body: ClinicManualMarkBody & { onTime?: boolean }) => {
+    const before = d.rows.find((r) => r.userId === body.userId);
     // With the new tools: through the marks-for-many door (one student), which knows "count as on time".
     if (tools && body.direction !== "clear" && (body.onTime !== undefined || body.at)) {
       const x = await tools.bulk(sessionId, { userIds: [body.userId], action: body.direction, at: body.at, note: body.note, ...(body.onTime !== undefined ? { onTime: body.onTime } : {}) });
       if (!x.ok) return x;
       if (!x.data.changed) return { ok: false as const, error: body.direction === "out" ? "Out must be after in." : "In must be before out." };
       setRes({ ok: true, data: x.data.live });
-      setMarking(null);
+      saved(before, body.direction);
       return x;
     }
     const { onTime: _ignored, ...plain } = body;
@@ -106,55 +171,53 @@ export function LiveAttendance({
     const x = await mark(sessionId, plain);
     if (x.ok) {
       setRes(x);
-      setMarking(null);
+      saved(before, body.direction);
     }
     return x;
   };
+  /** Enter in the finder: one student left means "mark this one". */
+  const onEnter = () => {
+    if (!canWrite) return;
+    const left = findIn(sorted, { query: find.query, chip: find.chip, chips: CHIPS, person });
+    if (left.length === 1) setMarking({ id: left[0]!.userId, byKey: true });
+  };
+  const closeMark = () => {
+    setMarking(null);
+    find.focus();
+  };
+  const form = (r: ClinicAttendanceRow) => (
+    <MarkForm r={r} date={d.session.date} withOnTime={Boolean(tools && d.tracking?.ready)} withTime={Boolean(tools)} focusFirst={Boolean(marking?.byKey)} onSave={saveOne} onClose={closeMark} />
+  );
+  const draft = missingDraft(d.session);
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-4">
       {tools ? <TrackingBar d={d} sessionId={sessionId} canWrite={canWrite} codeHref={codeHref ?? `/admin/clinic/session/${sessionId}/code`} api={tools} onLive={setLive} /> : null}
-      <Figures
-        items={[
-          { value: `${d.counts.in} of ${d.counts.expected}`, label: "In" },
-          { value: d.counts.missing, label: "Missing" },
-          { value: d.counts.late, label: d.tracking?.startedAt ? `Late (${d.lateMinutes} min after Start)` : `Late (after ${d.lateMinutes} min)` },
-          { value: d.counts.out, label: "Left" },
-          { value: d.counts.onLeave, label: "On leave" },
-        ]}
-      />
 
-      {tools ? (
-        <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-start md:justify-between">
-          {canWrite ? (
-            <div className="flex min-w-0 flex-col gap-3">
-              <OnTimeAll d={d} sessionId={sessionId} api={tools} onLive={setLive} />
-              <EndOfSession d={d} sessionId={sessionId} api={tools} onLive={setLive} />
-            </div>
-          ) : (
-            <span />
-          )}
-          <CsvButton sessionId={sessionId} api={tools} />
-        </div>
-      ) : null}
+      <section aria-label="Students" className="flex min-w-0 flex-col gap-2">
+        <ListFinder
+          {...find.bar}
+          label="Find a student"
+          sticky
+          onEnter={onEnter}
+          note={
+            <>
+              <span className="font-semibold text-foreground">
+                {d.counts.in} of {d.counts.expected} in
+              </span>
+              . {d.tracking?.startedAt ? `Late is ${d.lateMinutes} min after Start.` : `Late is after ${d.lateMinutes} min.`}
+            </>
+          }
+          end={tools ? <SessionTools d={d} sessionId={sessionId} canWrite={canWrite} api={tools} onLive={setLive} missing={missing.length} onMessage={notify ? () => setMessaging(true) : undefined} /> : null}
+        />
 
-      <Block title="Students" count={rows.length}>
-        <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div role="group" aria-label="Show" className="flex min-w-0 flex-wrap gap-1">
-            {FILTERS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                aria-pressed={filter === f.id}
-                onClick={() => setFilter(f.id)}
-                className={cn(btn.ghost, filter === f.id && "bg-[var(--ds-tint)] text-foreground")}
-              >
-                {f.label} <span className="type-caption type-num text-muted-foreground">{f.n}</span>
-              </button>
-            ))}
+        {pickable && rows.length ? (
+          <div className="flex md:hidden">
+            <button type="button" className={cn(btn.ghost, "-ml-3")} onClick={pickAll}>
+              {allPicked ? "Pick none" : `Pick everyone shown (${rows.length})`}
+            </button>
           </div>
-          <input aria-label="Find a student" placeholder="Find a student" value={q} onChange={(e) => setQ(e.target.value)} className={cn(control, "md:w-64")} />
-        </div>
+        ) : null}
 
         {rows.length ? (
           <>
@@ -162,16 +225,16 @@ export function LiveAttendance({
               <thead>
                 <tr>
                   {pickable ? (
-                    <th className={cn(table.th, "w-10")}>
+                    <th className={th("w-10")}>
                       <input type="checkbox" aria-label="Pick everyone shown" checked={allPicked} onChange={pickAll} className="size-4" />
                     </th>
                   ) : null}
-                  <th className={table.th}>Student</th>
-                  <th className={table.th}>Status</th>
-                  <th className={cn(table.th, "text-right")}>In</th>
-                  <th className={cn(table.th, "text-right")}>Out</th>
-                  <th className={cn(table.th, "text-right")}>Time</th>
-                  {canWrite ? <th className={cn(table.th, "text-right")}><span className="sr-only">Mark</span></th> : null}
+                  <th className={th()}>Student</th>
+                  <th className={th()}>Status</th>
+                  <th className={th("text-right")}>In</th>
+                  <th className={th("text-right")}>Out</th>
+                  <th className={th("text-right")}>Time</th>
+                  {canWrite ? <th className={th("text-right")}><span className="sr-only">Mark</span></th> : null}
                 </tr>
               </thead>
               <tbody>
@@ -198,17 +261,17 @@ export function LiveAttendance({
                         <td className={cn(table.td, "text-right")}>
                           <span className="inline-flex flex-wrap justify-end gap-1">
                             {tools && d.tracking?.ready ? <OnTimeQuick r={r} sessionId={sessionId} api={tools} onLive={setLive} /> : null}
-                            <button type="button" className={btn.ghost} aria-expanded={marking === r.userId} onClick={() => setMarking(marking === r.userId ? null : r.userId)}>
+                            <button type="button" className={btn.ghost} aria-expanded={markingId === r.userId} onClick={() => setMarking(markingId === r.userId ? null : { id: r.userId, byKey: false })}>
                               Mark
                             </button>
                           </span>
                         </td>
                       ) : null}
                     </tr>
-                    {marking === r.userId ? (
+                    {markingId === r.userId ? (
                       <tr>
                         <td colSpan={7} className="border-b border-[var(--ds-hairline)] py-3">
-                          <MarkForm r={r} date={d.session.date} withOnTime={Boolean(tools && d.tracking?.ready)} withTime={Boolean(tools)} onSave={saveOne} />
+                          {form(r)}
                         </td>
                       </tr>
                     ) : null}
@@ -231,12 +294,12 @@ export function LiveAttendance({
                   </div>
                   {r.note ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{r.note}</p> : null}
                   {canWrite ? (
-                    marking === r.userId ? (
-                      <MarkForm r={r} date={d.session.date} withOnTime={Boolean(tools && d.tracking?.ready)} withTime={Boolean(tools)} onSave={saveOne} />
+                    markingId === r.userId ? (
+                      form(r)
                     ) : (
                       <span className="flex flex-wrap gap-2">
                         {tools && d.tracking?.ready ? <OnTimeQuick r={r} sessionId={sessionId} api={tools} onLive={setLive} /> : null}
-                        <button type="button" className={btn.quiet} onClick={() => setMarking(r.userId)}>
+                        <button type="button" className={btn.quiet} onClick={() => setMarking({ id: r.userId, byKey: false })}>
                           Mark by hand
                         </button>
                       </span>
@@ -247,17 +310,18 @@ export function LiveAttendance({
             </ul>
           </>
         ) : (
-          <Empty>No one here.</Empty>
+          <Empty>
+            {find.narrowed ? "No student matches. " : "No one here."}
+            {find.narrowed ? (
+              <button type="button" onClick={find.clear} className="font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:underline">
+                Show everyone
+              </button>
+            ) : null}
+          </Empty>
         )}
-        {pickable ? (
-          <div className="flex flex-wrap items-center gap-2 md:hidden">
-            <button type="button" className={btn.ghost} onClick={pickAll}>
-              {allPicked ? "Pick none" : "Pick everyone shown"}
-            </button>
-          </div>
-        ) : null}
-      </Block>
+      </section>
       {pickable && tools ? <BulkBar d={d} sessionId={sessionId} picked={[...picked]} api={tools} onDone={setLive} /> : null}
+      {notify ? <RemindSheet open={messaging} onOpenChange={setMessaging} who="are not marked in for this session" audience={missing.map((r) => ({ id: r.userId, name: r.name, detail: r.roll }))} defaultTitle={draft.title} defaultText={draft.text} notify={notify} /> : null}
     </div>
   );
 }
@@ -312,7 +376,17 @@ function RowStatus({ r }: { r: ClinicAttendanceRow }) {
   );
 }
 
-function MarkForm({ r, date, withTime, withOnTime, onSave }: { r: ClinicAttendanceRow; date: string; withTime: boolean; withOnTime: boolean; onSave: (body: ClinicManualMarkBody & { onTime?: boolean }) => Promise<Res<unknown>> }) {
+function MarkForm({ r, date, withTime, withOnTime, focusFirst = false, onSave, onClose }: { r: ClinicAttendanceRow; date: string; withTime: boolean; withOnTime: boolean; /** Opened with Enter from the finder: put the keyboard on Check in (or the note, when already in). */ focusFirst?: boolean; onSave: (body: ClinicManualMarkBody & { onTime?: boolean }) => Promise<Res<unknown>>; onClose?: () => void }) {
+  const box = React.useRef<HTMLDivElement>(null);
+  const isIn = Boolean(r.inAt);
+  React.useEffect(() => {
+    const el = box.current;
+    // Two copies exist (table and phone list); only the one on screen takes the keyboard.
+    if (!focusFirst || !el || !el.getClientRects().length) return;
+    el.querySelector<HTMLElement>(isIn ? "input" : "[data-check-in]")?.focus();
+    // Once, when the form opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [note, setNote] = React.useState("");
   const [time, setTime] = React.useState("");
   const [onTime, setOnTime] = React.useState(Boolean(r.onTime));
@@ -327,7 +401,18 @@ function MarkForm({ r, date, withTime, withOnTime, onSave }: { r: ClinicAttendan
     });
   const label = (key: string, idle: string) => (busy === key ? "Saving..." : idle);
   return (
-    <div className="flex min-w-0 flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
+    <div
+      ref={box}
+      role="group"
+      aria-label={`Mark ${r.name ?? "this student"}`}
+      className="flex min-w-0 flex-col gap-2 md:flex-row md:flex-wrap md:items-center"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && onClose && busy === null) {
+          e.stopPropagation();
+          onClose();
+        }
+      }}
+    >
       <input aria-label={`Note for ${r.name ?? "this student"}`} placeholder="Note (phone dead)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={140} className={cn(control, "md:w-72")} />
       {withTime ? (
         <label className="flex items-center gap-2 type-small">
@@ -342,7 +427,7 @@ function MarkForm({ r, date, withTime, withOnTime, onSave }: { r: ClinicAttendan
         </label>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={busy !== null} onClick={() => go("in")} className={btn.ink}>
+        <button type="button" data-check-in disabled={busy !== null} onClick={() => go("in")} className={btn.ink}>
           {label("in", "Check in")}
         </button>
         <button type="button" disabled={busy !== null || !r.inAt} onClick={() => go("out")} className={btn.quiet}>
