@@ -6,7 +6,7 @@ import { getSession } from "@/lib/auth/session";
 import { safeInternalPath } from "@/lib/safe-path";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { getExtension, SUBMISSION_ATTACH_EXTENSIONS } from "@/lib/media/registry";
-import { verifyObjectExists } from "@/lib/storage-verify";
+import { checkObject } from "@/lib/storage-verify";
 import { clampProgress } from "./progress-clamp";
 import { isOwnSubmissionPath } from "@/lib/media/submission-paths";
 import { isTransient, withRetry } from "@/lib/save/retry";
@@ -557,6 +557,8 @@ export async function prepareSubmissionUpload(
 
 export type SubmissionWithFilesResult = { error: string | null };
 
+const FILES_NOT_CHECKED = "Your files could not be checked just now. They are kept. Try again in a moment.";
+
 /**
  * Submit an assignment with an optional note and a set of uploaded files.
  * One submission per student per assignment; it can be changed while the
@@ -588,23 +590,41 @@ export async function submitWithFiles(
 
   // Every file must have landed before anything is written, so a hand-in is
   // never saved with a file that is not there (or half of its files).
-  const sizes: (number | null)[] = [];
+  // Storage not answering is not a missing file: the uploads are kept and the same send can be tried again.
+  const sizes = new Map<string, number>();
   for (const f of files) {
-    const size = await verifyObjectExists("submissions", f.path);
-    if (size === null) return { error: `"${f.name}" did not finish uploading. Upload it again, then send.` };
-    sizes.push(size);
+    const found = await checkObject("submissions", f.path);
+    if (found.state === "unknown") return { error: FILES_NOT_CHECKED };
+    if (found.state === "missing") return { error: `"${f.name}" did not finish uploading. Upload it again, then send.` };
+    sizes.set(f.path, found.size);
   }
 
   const admin = createAdminClient();
   const dropUploads = async () => {
     // Only this student's own uploads for this task (checked above).
-    const paths = files.map((f) => f.path).filter((p) => isOwnSubmissionPath(p, assignmentId, profile.id));
+    const own = files.map((f) => f.path).filter((p) => isOwnSubmissionPath(p, assignmentId, profile.id));
+    if (!own.length) return;
+    // Never a file a saved hand-in points at (the same send arriving twice: the first one saved it).
+    const kept = await admin.from("submission_files").select("storage_path").in("storage_path", own);
+    if (kept.error) return;
+    const attached = new Set(((kept.data ?? []) as { storage_path: string }[]).map((r) => r.storage_path));
+    const paths = own.filter((p) => !attached.has(p));
     if (!paths.length) return;
     const removed = await admin.storage.from("submissions").remove(paths);
     if (removed.error) console.error("submitWithFiles: uploads not removed:", removed.error.message);
   };
-  const fileRows = (submissionId: string) =>
-    files.map((f, i) => ({
+  /** Which of these files this hand-in already has (the same send arriving a second time). */
+  const attachedTo = async (submissionId: string): Promise<Set<string> | null> => {
+    if (!files.length) return new Set();
+    const r = await admin.from("submission_files").select("storage_path").eq("submission_id", submissionId).in("storage_path", files.map((f) => f.path));
+    return r.error ? null : new Set(((r.data ?? []) as { storage_path: string }[]).map((x) => x.storage_path));
+  };
+  const allAttached = async (submissionId: string) => {
+    const have = await attachedTo(submissionId);
+    return Boolean(have && files.every((f) => have.has(f.path)));
+  };
+  const fileRows = (submissionId: string, list: { path: string; name: string }[] = files) =>
+    list.map((f) => ({
       submission_id: submissionId,
       storage_path: f.path,
       original_name: f.name,
@@ -612,7 +632,7 @@ export async function submitWithFiles(
       provider: "supabase",
       bucket: "submissions",
       status: "ready",
-      size_bytes: sizes[i],
+      size_bytes: sizes.get(f.path) ?? null,
     }));
   const NOT_SAVED = "Your files were not saved. Try again.";
 
@@ -622,10 +642,18 @@ export async function submitWithFiles(
   // hand-in stays exactly as it was.
   const existing = files.length ? await readExisting(gate.db, assignmentId, profile.id) : null;
   if (existing) {
+    // The same send again (a double tap, or a retry after the answer was lost):
+    // every file is already on this hand-in and it waits for review. Answer as
+    // the first time. Nothing is written, and it does not count as a change.
+    const have = await attachedTo(existing.id);
+    if (have && existing.status === "pending_review" && files.every((f) => have.has(f.path))) return { error: null, submissionId: existing.id };
     const rules = { kind: gate.task.kind, resubmit: gate.task.settings.resubmit, dueAt: gate.task.dueAt, allowLate: gate.task.allowLate };
     const pre = canSend(rules, { status: existing.status, resends: existing.resends });
     if (!pre.ok) return { error: pre.message };
-    const ins = await admin.from("submission_files").insert(fileRows(existing.id)).select("id");
+    const fresh = have ? files.filter((f) => !have.has(f.path)) : files;
+    const ins = fresh.length ? await admin.from("submission_files").insert(fileRows(existing.id, fresh)).select("id") : { data: [], error: null };
+    // The same send, at the same moment, attached them first (the one-file-once rule refused these rows).
+    if (ins.error?.code === "23505" && (await allAttached(existing.id))) return { error: null, submissionId: existing.id };
     if (ins.error) {
       console.error("submitWithFiles: file rows not saved:", ins.error.code, ins.error.message);
       await dropUploads();
@@ -646,13 +674,21 @@ export async function submitWithFiles(
   // that fails the new row goes again.
   const sent = await sendOwn(gate, { note: (typeof note === "string" ? note.slice(0, 5000) : "") || null });
   if (sent.error || !sent.submissionId) {
-    await dropUploads();
+    // Refused because the same send got there first: its files are that hand-in's files, so they stay.
+    const other = files.length ? await readExisting(gate.db, assignmentId, profile.id) : null;
+    if (other && (await allAttached(other.id))) return { error: null, submissionId: other.id };
+    if (!other) await dropUploads();
     return { error: sent.error ?? "Could not save your submission." };
   }
   const submission = { id: sent.submissionId };
   if (!files.length) return { error: null, submissionId: submission.id };
 
-  const { error: filesErr } = await admin.from("submission_files").insert(fileRows(submission.id));
+  // Two of the same send at once land on one hand-in: only the files it does not have yet go in.
+  const already = (await attachedTo(submission.id)) ?? new Set<string>();
+  const toAdd = files.filter((f) => !already.has(f.path));
+  if (!toAdd.length) return { error: null, submissionId: submission.id };
+  const { error: filesErr } = await admin.from("submission_files").insert(fileRows(submission.id, toAdd));
+  if (filesErr?.code === "23505" && (await allAttached(submission.id))) return { error: null, submissionId: submission.id };
   if (filesErr) {
     console.error("submitWithFiles: file rows not saved:", filesErr.code, filesErr.message);
     if (sent.created) await admin.from("submissions").delete().eq("id", submission.id).eq("user_id", profile.id).eq("status", "pending_review");

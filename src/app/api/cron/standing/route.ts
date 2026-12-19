@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { trackJob } from "@/lib/jobs/runs";
 import { cronCrash, cronResponse, cronAuthorized } from "../respond";
 import { runStandingJob } from "@/lib/leagues/jobs";
 
@@ -16,10 +17,13 @@ export async function GET(req: Request) {
   if (!cronAuthorized(req.headers.get("authorization"))) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  try {
-    // Any error inside the job answers 500 (shown as a failed run) and goes to Sentry.
-    return cronResponse("standing", await runStandingJob(new Date()));
-  } catch (e) {
-    return cronCrash("standing", e);
-  }
+  // Recorded in job_runs (start, end, result, error).
+  return trackJob("standing", async () => {
+    try {
+      // Any error inside the job answers 500 (shown as a failed run) and goes to Sentry.
+      return cronResponse("standing", await runStandingJob(new Date()));
+    } catch (e) {
+      return cronCrash("standing", e);
+    }
+  });
 }

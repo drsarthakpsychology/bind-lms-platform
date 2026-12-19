@@ -88,4 +88,50 @@ describe("internal cron tasks", () => {
     const r = await GET(new Request("https://x.test/api/internal/cron?task=task-reminders"));
     expect(r.status).toBe(401);
   });
+
+  describe("job run records", () => {
+    const runs = () => db.tables.job_runs ?? [];
+    beforeEach(() => vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "k"));
+
+    it("a run writes its start, end and result", async () => {
+      db = fakeDb({ profiles: [{ id: "u1" }], job_runs: [] });
+      expect((await call("keepalive")).status).toBe(200);
+      expect(runs()).toHaveLength(1);
+      expect(runs()[0]).toMatchObject({ job: "internal:keepalive", ok: true, error: null });
+      expect(runs()[0].started_at).toBeTruthy();
+      expect(runs()[0].finished_at).toBeTruthy();
+    });
+    it("a failed run is recorded as failed, with the error, and still answers 500", async () => {
+      tasks.run.mockResolvedValueOnce({ errors: ["boom"], scanned: 0, soon: 0, due: 0, sent: 0 });
+      db = fakeDb({ job_runs: [] });
+      expect((await call("task-reminders")).status).toBe(500);
+      expect(runs()[0]).toMatchObject({ job: "internal:task-reminders", ok: false, error: "boom" });
+    });
+    it("a crash is recorded as failed", async () => {
+      tasks.run.mockRejectedValueOnce(new Error("exploded"));
+      db = fakeDb({ job_runs: [] });
+      expect((await call("task-reminders")).status).toBe(500);
+      expect(runs()[0]).toMatchObject({ ok: false, error: "exploded" });
+    });
+    it("before the SQL step (no job_runs table) the job runs and answers as before", async () => {
+      db = fakeDb({ profiles: [{ id: "u1" }] }, { missingTables: ["job_runs"] });
+      expect((await call("keepalive")).status).toBe(200);
+    });
+    it("an unknown task, or a call without the secret, records nothing", async () => {
+      db = fakeDb({ job_runs: [] });
+      expect((await call("nope")).status).toBe(400);
+      expect((await GET(new Request("https://x.test/api/internal/cron?task=keepalive"))).status).toBe(401);
+      expect(runs()).toEqual([]);
+    });
+    it("the nightly clean-up also clears old keys, failed pushes and job records, and is quiet before their SQL step", async () => {
+      const old = "2025-01-01T00:00:00Z";
+      db = fakeDb({ ai_usage_log: [], provider_health: [], idempotency_keys: [{ key: "k-old", created_at: old }], push_retry: [{ id: "p-old", created_at: old }], job_runs: [{ id: "j-old", job: "monthly", started_at: old }] });
+      expect((await call("prune-logs")).status).toBe(200);
+      expect(db.tables.idempotency_keys).toEqual([]);
+      expect(db.tables.push_retry).toEqual([]);
+      expect(runs().map((r) => r.job)).toEqual(["internal:prune-logs"]);
+      db = fakeDb({ ai_usage_log: [], provider_health: [] }, { missingTables: ["idempotency_keys", "push_retry", "job_runs"] });
+      expect((await call("prune-logs")).status).toBe(200);
+    });
+  });
 });

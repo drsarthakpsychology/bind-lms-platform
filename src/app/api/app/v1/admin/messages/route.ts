@@ -6,6 +6,7 @@ import { sendNotificationAction } from "@/app/(dashboard)/admin/emails/notify-ac
 import { ApiFail } from "@/lib/app-api/respond";
 import { appRoute } from "@/lib/app-api/route";
 import { uuid } from "@/lib/app-api/schemas";
+import { once } from "@/lib/idempotency";
 import type { AdminMessages, AdminSendResult } from "@/lib/app-api/contract-practise-admin";
 
 export const runtime = "nodejs";
@@ -46,18 +47,21 @@ const schema = z.union([current, legacy.transform((b) => ({ to: "students" as co
  * The recipients are worked out the website's way (loadRecipientData, as the
  * compose tab) and sent with the website's sendNotificationAction (super admin only).
  */
-export const POST = appRoute({ auth: "superAdmin", sandbox: true }, async ({ user, body, limitWrite }): Promise<AdminSendResult> => {
+export const POST = appRoute({ auth: "superAdmin", sandbox: true }, async ({ req, user, body, limitWrite }): Promise<AdminSendResult> => {
   const input = await body(schema, 256_000);
   await limitWrite(`app:message:${user.profile.id}`, 10);
-  let ids: string[] = [];
-  if (input.to === "student") ids = [input.toId!];
-  else if (input.to === "students") ids = input.userIds ?? [];
-  else {
-    const rec = await loadRecipientData();
-    ids = input.to === "everyone" ? rec.students.map((s) => s.id) : input.to === "cohort" ? (rec.membersByCohort[input.toId!] ?? []) : (rec.enrolledByCourse[input.toId!] ?? []);
-  }
-  if (!ids.length) throw new ApiFail("bad_request", "Nobody to send this to.");
-  const r = await sendNotificationAction({ userIds: ids, title: input.title, html: textToHtml(input.body), alsoEmail: Boolean(input.alsoEmail) });
-  if (r.error) throw new ApiFail(/Super Admin/.test(r.error) ? "forbidden" : (r as { needsDbStep?: boolean }).needsDbStep ? "unavailable" : "bad_request", r.error);
-  return { sent: r.created, created: r.created, emailed: r.emailed, emailFailed: r.emailFailed, batchId: r.batchId };
+  // Header only: `Idempotency-Key`. A double tap on Send must never notify (or email) everyone twice.
+  return once({ req, userId: user.profile.id, scope: "admin-message", input }, async (): Promise<AdminSendResult> => {
+    let ids: string[] = [];
+    if (input.to === "student") ids = [input.toId!];
+    else if (input.to === "students") ids = input.userIds ?? [];
+    else {
+      const rec = await loadRecipientData();
+      ids = input.to === "everyone" ? rec.students.map((s) => s.id) : input.to === "cohort" ? (rec.membersByCohort[input.toId!] ?? []) : (rec.enrolledByCourse[input.toId!] ?? []);
+    }
+    if (!ids.length) throw new ApiFail("bad_request", "Nobody to send this to.");
+    const r = await sendNotificationAction({ userIds: ids, title: input.title, html: textToHtml(input.body), alsoEmail: Boolean(input.alsoEmail) });
+    if (r.error) throw new ApiFail(/Super Admin/.test(r.error) ? "forbidden" : (r as { needsDbStep?: boolean }).needsDbStep ? "unavailable" : "bad_request", r.error);
+    return { sent: r.created, created: r.created, emailed: r.emailed, emailFailed: r.emailFailed, batchId: r.batchId };
+  });
 });
