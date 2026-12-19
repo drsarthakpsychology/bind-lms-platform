@@ -148,6 +148,8 @@ export function HomeV2({ adminPreview, welcomeBack, dateLine, step, progress, al
           progressLabel={progress?.label}
           action={{ href: hero.href, label: hero.cta, icon: <ArrowRight /> }}
           below={<HomeSaveLine />}
+          // Wide screens: the card ends under its button instead of stretching to the height of the right column.
+          className="md:self-start"
         />
 
         <div className="flex min-w-0 flex-col gap-6">

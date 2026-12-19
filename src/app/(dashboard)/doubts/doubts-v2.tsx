@@ -150,7 +150,7 @@ export function DoubtsV2({
               <label htmlFor="doubt-body" className={labelClass}>
                 More detail <span className="font-medium text-muted-foreground">(optional)</span>
               </label>
-              <textarea id="doubt-body" value={body} onChange={(e) => setBody(e.target.value)} rows={3} placeholder="What have you tried, or where did you get stuck?" className={fieldClass} />
+              <textarea id="doubt-body" value={body} onChange={(e) => setBody(e.target.value)} rows={3} placeholder="What have you tried, or where did you get stuck?" className={cn(fieldClass, "max-h-[60vh] min-h-24 resize-none leading-relaxed [field-sizing:content]")} />
             </div>
             {complaintish && heading ? (
               <Tint className="flex flex-col gap-3">
@@ -210,16 +210,10 @@ export function DoubtsV2({
                       {d.kind === "complaint" ? "Private concern · " : ""}
                       {d.author} · {ago(d.createdAt)}
                     </span>
+                    <span className="pt-0.5 sm:hidden">{rowState(d)}</span>
                   </span>
-                  {d.status === "solved" ? (
-                    <StatusWord tone="good" icon={<CheckCircle2 aria-hidden />}>
-                      Solved
-                    </StatusWord>
-                  ) : (
-                    <span className={cn("shrink-0 type-small type-num", d.replies === 0 ? "text-muted-foreground" : "font-semibold text-foreground")}>
-                      {d.replies === 0 ? "No answers" : `${d.replies} ${d.replies === 1 ? "answer" : "answers"}`}
-                    </span>
-                  )}
+                  {/* From 640px the state sits at the right; on phones it is under the title, so the title keeps the row's width. */}
+                  <span className="hidden shrink-0 sm:inline-flex">{rowState(d)}</span>
                   <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform duration-[var(--ds-state)] group-hover/row:translate-x-0.5" />
                 </Link>
               </li>
@@ -244,6 +238,19 @@ export function DoubtsV2({
       ) : null}
       {gate.sheet}
     </PageFrame>
+  );
+}
+
+/** A doubt's state in the list: Solved, or how many answers it has. */
+function rowState(d: { status: string; replies: number }) {
+  return d.status === "solved" ? (
+    <StatusWord tone="good" icon={<CheckCircle2 aria-hidden />}>
+      Solved
+    </StatusWord>
+  ) : (
+    <span className={cn("shrink-0 type-small type-num", d.replies === 0 ? "text-muted-foreground" : "font-semibold text-foreground")}>
+      {d.replies === 0 ? "No answers" : `${d.replies} ${d.replies === 1 ? "answer" : "answers"}`}
+    </span>
   );
 }
 
@@ -330,7 +337,7 @@ export function DoubtThreadV2({ thread, cohortId, viewerId }: { thread: DoubtThr
                 ) : null}
                 <p className="type-reading whitespace-pre-line [overflow-wrap:anywhere]">{r.body}</p>
                 <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-                  <span className="min-w-0 flex-1 type-small text-muted-foreground [overflow-wrap:anywhere]">
+                  <span className="w-full min-w-0 type-small text-muted-foreground [overflow-wrap:anywhere] sm:w-auto sm:flex-1">
                     {r.author} · {ago(r.createdAt)}
                   </span>
                   <button
@@ -370,7 +377,7 @@ export function DoubtThreadV2({ thread, cohortId, viewerId }: { thread: DoubtThr
             onChange={(e) => setBody(e.target.value)}
             rows={3}
             placeholder={thread.kind === "doubt" ? "Explain it in your own words, or share how you remember it." : "Anything more for the VIBHA team."}
-            className={fieldClass}
+            className={cn(fieldClass, "max-h-[60vh] min-h-24 resize-none leading-relaxed [field-sizing:content]")}
           />
           <button type="button" onClick={send} disabled={busy || body.trim().length < 1} className={cn(primaryButton, "w-full md:w-fit md:min-w-48")}>
             {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} {thread.kind === "doubt" ? "Post answer" : "Send"}
