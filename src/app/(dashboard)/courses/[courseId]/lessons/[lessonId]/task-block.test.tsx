@@ -77,6 +77,8 @@ function sub(over: Partial<SubmissionView> = {}): SubmissionView {
 const pill = (c: HTMLElement) => within(c.querySelector("header [aria-live]") as HTMLElement).getByText(/./, { selector: "span.rounded-full" });
 
 beforeEach(() => {
+  // Written answers keep a draft on the device: start every test without one.
+  localStorage.clear();
   h.refresh.mockReset();
   h.link.mockReset();
   h.text.mockReset();
@@ -85,7 +87,7 @@ beforeEach(() => {
 
 describe("TaskBlock: every status", () => {
   it("Not done: the due line in India time, the instructions and the link field", () => {
-    const { container } = render(<TaskBlock task={task()} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={task()} />);
     expect(pill(container)).toHaveTextContent("Not done");
     expect(screen.getByText("Due 16 Dec, 6:00 pm")).toBeInTheDocument();
     expect(screen.getByLabelText("Paste your post link")).toBeInTheDocument();
@@ -93,7 +95,7 @@ describe("TaskBlock: every status", () => {
   });
 
   it("Sent: the link opens in a new tab, safely, with Change link", () => {
-    const { container } = render(<TaskBlock task={task({ submission: sub() })} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={task({ submission: sub() })} />);
     expect(pill(container)).toHaveTextContent("Sent");
     const a = screen.getByRole("link", { name: /linkedin\.com\/posts/ });
     expect(a).toHaveAttribute("href", POST);
@@ -103,17 +105,17 @@ describe("TaskBlock: every status", () => {
   });
 
   it("Sent late", () => {
-    const { container } = render(<TaskBlock task={task({ submission: sub({ isLate: true }) })} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={task({ submission: sub({ isLate: true }) })} />);
     expect(pill(container)).toHaveTextContent("Sent late");
   });
 
   it("Sent but the task takes no changes: no Change link", () => {
-    render(<TaskBlock task={task({ submission: sub({ editable: false }) })} />);
+    render(<TaskBlock viewerId="u1" task={task({ submission: sub({ editable: false }) })} />);
     expect(screen.queryByRole("button", { name: "Change link" })).toBeNull();
   });
 
   it("Do it again: the reviewer's note on top in a warm panel, the field open with the old link", () => {
-    const { container } = render(<TaskBlock task={task({ submission: sub({ state: "redo", status: "returned", feedback: "I could not open this post. Make it public and send the link again." }) })} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={task({ submission: sub({ state: "redo", status: "returned", feedback: "I could not open this post. Make it public and send the link again." }) })} />);
     expect(pill(container)).toHaveTextContent("Do it again");
     const note = screen.getByText(/I could not open this post/);
     expect(note.closest("div[class*='border-l-4']")).not.toBeNull();
@@ -121,7 +123,7 @@ describe("TaskBlock: every status", () => {
   });
 
   it("Accepted: a tick, marks and feedback, the link still opens, nothing to change", () => {
-    const { container } = render(<TaskBlock task={task({ maxMarks: 10, submission: sub({ state: "accepted", status: "approved", score: 8, feedback: "Clear and personal.", editable: false }) })} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={task({ maxMarks: 10, submission: sub({ state: "accepted", status: "approved", score: 8, feedback: "Clear and personal.", editable: false }) })} />);
     expect(pill(container)).toHaveTextContent("Accepted");
     expect(screen.getByText(/Accepted\. 8 of 10 marks/)).toBeInTheDocument();
     expect(screen.getByText("Clear and personal.")).toBeInTheDocument();
@@ -131,14 +133,14 @@ describe("TaskBlock: every status", () => {
   });
 
   it("Not accepted: the note, locked", () => {
-    const { container } = render(<TaskBlock task={task({ submission: sub({ state: "rejected", status: "returned", feedback: "This is not your own post.", editable: false }) })} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={task({ submission: sub({ state: "rejected", status: "returned", feedback: "This is not your own post.", editable: false }) })} />);
     expect(pill(container)).toHaveTextContent("Not accepted");
     expect(screen.getByText("This is not your own post.")).toBeInTheDocument();
     expect(screen.queryByLabelText("Paste your post link")).toBeNull();
   });
 
   it("The due time has passed (late not taken, nothing sent): no form", () => {
-    const { container } = render(<TaskBlock task={task({ closed: true, canSend: false, allowLate: false })} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={task({ closed: true, canSend: false, allowLate: false })} />);
     expect(pill(container)).toHaveTextContent("Due time passed");
     expect(screen.getByText("The due time has passed.")).toBeInTheDocument();
     expect(screen.queryByLabelText("Paste your post link")).toBeNull();
@@ -146,18 +148,18 @@ describe("TaskBlock: every status", () => {
 
   it("shows objectives, ideas, guidelines, rubric and max marks; folded under the video", () => {
     const t = task({ objectives: "Explain mood in your words.", prompts: ["One thing that surprised you"], guidelines: "Keep it kind.", rubric: "Clarity and honesty.", maxMarks: 10 });
-    const { unmount } = render(<TaskBlock task={t} />);
+    const { unmount } = render(<TaskBlock viewerId="u1" task={t} />);
     for (const s of ["Explain mood in your words.", "One thing that surprised you", "Keep it kind.", "Clarity and honesty."]) expect(screen.getByText(s)).toBeInTheDocument();
     expect(screen.getByText(/Out of 10 marks/)).toBeInTheDocument();
     unmount();
-    render(<TaskBlock task={t} compact />);
+    render(<TaskBlock viewerId="u1" task={t} compact />);
     expect(screen.getByText("Task details").closest("details")).not.toHaveAttribute("open");
   });
 });
 
 describe("TaskBlock: post link", () => {
   it("checks the link as it is typed, with the same sentences as the server", () => {
-    render(<TaskBlock task={task()} />);
+    render(<TaskBlock viewerId="u1" task={task()} />);
     const input = screen.getByLabelText("Paste your post link");
     fireEvent.change(input, { target: { value: "https://lnkd.in/abc" } });
     expect(screen.getByRole("alert")).toHaveTextContent(LINK_MESSAGES.shortLink);
@@ -169,7 +171,7 @@ describe("TaskBlock: post link", () => {
   });
 
   it("a bad link is never sent", () => {
-    render(<TaskBlock task={task()} />);
+    render(<TaskBlock viewerId="u1" task={task()} />);
     fireEvent.change(screen.getByLabelText("Paste your post link"), { target: { value: "hello" } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(h.link).not.toHaveBeenCalled();
@@ -179,7 +181,7 @@ describe("TaskBlock: post link", () => {
   it("send: Sent at once, then the page asks for the saved state", async () => {
     let resolve!: (v: { error: string | null }) => void;
     h.link.mockReturnValueOnce(new Promise((r) => (resolve = r)));
-    const { container } = render(<TaskBlock task={task()} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={task()} />);
     fireEvent.change(screen.getByLabelText("Paste your post link"), { target: { value: `${POST}?utm_source=share` } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(pill(container)).toHaveTextContent("Sent");
@@ -191,7 +193,7 @@ describe("TaskBlock: post link", () => {
 
   it("a refused send goes back to Not done with the server's sentence, the typed link kept", async () => {
     h.link.mockResolvedValueOnce({ error: "The due time has passed." });
-    const { container } = render(<TaskBlock task={task()} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={task()} />);
     fireEvent.change(screen.getByLabelText("Paste your post link"), { target: { value: POST } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("The due time has passed.");
@@ -202,7 +204,7 @@ describe("TaskBlock: post link", () => {
 
   it("a dropped connection is said, never silent", async () => {
     h.link.mockRejectedValueOnce(new TypeError("Failed to fetch"));
-    render(<TaskBlock task={task()} />);
+    render(<TaskBlock viewerId="u1" task={task()} />);
     fireEvent.change(screen.getByLabelText("Paste your post link"), { target: { value: POST } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Check your internet");
@@ -210,19 +212,19 @@ describe("TaskBlock: post link", () => {
   });
 
   it("Change link opens the field with the sent link", () => {
-    render(<TaskBlock task={task({ submission: sub() })} />);
+    render(<TaskBlock viewerId="u1" task={task({ submission: sub() })} />);
     fireEvent.click(screen.getByRole("button", { name: "Change link" }));
     expect(screen.getByLabelText("Paste your post link")).toHaveValue(POST);
     expect(screen.getByRole("button", { name: "Send new link" })).toBeInTheDocument();
   });
 
   it("a saved link that fails the check is never rendered as a link", () => {
-    render(<TaskBlock task={task({ submission: sub({ linkUrl: "javascript:alert(1)", text: "javascript:alert(1)" }) })} />);
+    render(<TaskBlock viewerId="u1" task={task({ submission: sub({ linkUrl: "javascript:alert(1)", text: "javascript:alert(1)" }) })} />);
     expect(screen.queryByRole("link")).toBeNull();
   });
 
   it("a link sent before the database step (kept only in the text) still shows as the link", () => {
-    render(<TaskBlock task={task({ submission: sub({ linkUrl: null }) })} />);
+    render(<TaskBlock viewerId="u1" task={task({ submission: sub({ linkUrl: null }) })} />);
     expect(screen.getByRole("link", { name: /linkedin\.com/ })).toHaveAttribute("href", POST);
   });
 });
@@ -231,7 +233,7 @@ describe("TaskBlock: written answer", () => {
   const t = () => task({ kind: "text", allows: ["text"], minWords: 3, maxWords: 6 });
 
   it("an answer that is only a link is still the student's sent answer, never an empty box", () => {
-    const { container } = render(<TaskBlock task={task({ kind: "text", allows: ["text"], submission: sub({ linkUrl: null, text: "https://example.org/my-notes" }) })} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={task({ kind: "text", allows: ["text"], submission: sub({ linkUrl: null, text: "https://example.org/my-notes" }) })} />);
     expect(pill(container)).toHaveTextContent("Sent");
     expect(screen.getByText("https://example.org/my-notes")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /example\.org/ })).toBeNull();
@@ -239,7 +241,7 @@ describe("TaskBlock: written answer", () => {
   });
 
   it("counts words live and says the limit sentence", () => {
-    render(<TaskBlock task={t()} />);
+    render(<TaskBlock viewerId="u1" task={t()} />);
     const area = screen.getByLabelText("Your answer");
     expect(screen.getByText(/Aim for 3 to 6 words/)).toBeInTheDocument();
     fireEvent.change(area, { target: { value: "Mood is" } });
@@ -253,7 +255,7 @@ describe("TaskBlock: written answer", () => {
 
   it("sends the text and keeps it on a refusal", async () => {
     h.text.mockResolvedValueOnce({ error: "This task has already been accepted and can't be edited." });
-    const { container } = render(<TaskBlock task={t()} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={t()} />);
     fireEvent.change(screen.getByLabelText("Your answer"), { target: { value: "Mood is how I feel" } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(pill(container)).toHaveTextContent("Sent");
@@ -272,7 +274,7 @@ describe("TaskBlock: quiz", () => {
   const quizTask = (over: Partial<StudentTask> = {}) => task({ kind: "quiz", allows: [], quiz: questions, maxMarks: 10, ...over });
 
   it("never has the right answers before sending", () => {
-    const { container } = render(<TaskBlock task={quizTask()} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={quizTask()} />);
     expect(screen.getAllByRole("radio")).toHaveLength(5);
     expect(container.textContent).not.toMatch(/Right answer|right\b/i);
     // The data handed in is the public shape only.
@@ -281,7 +283,7 @@ describe("TaskBlock: quiz", () => {
 
   it("asks for every answer, then shows the right count and marks", async () => {
     h.quiz.mockResolvedValueOnce({ error: null, result: { right: 1, total: 2, marks: 5 } });
-    const { container } = render(<TaskBlock task={quizTask()} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={quizTask()} />);
     fireEvent.click(screen.getByLabelText("Sad"));
     fireEvent.click(screen.getByRole("button", { name: "Send answers" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Answer every question first.");
@@ -299,7 +301,7 @@ describe("TaskBlock: quiz", () => {
 
   it("a refused quiz send keeps the picks and says why, with no result", async () => {
     h.quiz.mockResolvedValueOnce({ error: "You have already taken this quiz, so it can't be edited." });
-    const { container } = render(<TaskBlock task={quizTask()} />);
+    const { container } = render(<TaskBlock viewerId="u1" task={quizTask()} />);
     fireEvent.click(screen.getByLabelText("Sad"));
     fireEvent.click(screen.getByLabelText("Tremor"));
     fireEvent.click(screen.getByRole("button", { name: "Send answers" }));
@@ -313,7 +315,7 @@ describe("TaskBlock: quiz", () => {
       { id: "q1", picked: 0, answer: 0, correct: true, why: null },
       { id: "q2", picked: 1, answer: 0, correct: false, why: "A tremor is a sign." },
     ];
-    render(<TaskBlock task={quizTask({ canSend: false, submission: sub({ state: "accepted", status: "approved", score: 5, editable: false, linkUrl: null, text: null, quiz: { right: 1, total: 2, picks: [0, 1], review } }) })} />);
+    render(<TaskBlock viewerId="u1" task={quizTask({ canSend: false, submission: sub({ state: "accepted", status: "approved", score: 5, editable: false, linkUrl: null, text: null, quiz: { right: 1, total: 2, picks: [0, 1], review } }) })} />);
     expect(screen.getByText("1 of 2 right")).toBeInTheDocument();
     expect(screen.getByText("Right answer: Tremor")).toBeInTheDocument();
     expect(screen.getByText("A tremor is a sign.")).toBeInTheDocument();
@@ -321,7 +323,7 @@ describe("TaskBlock: quiz", () => {
   });
 
   it("a second attempt when the rule allows it, with no answers shown", () => {
-    render(<TaskBlock task={quizTask({ canSend: true, submission: sub({ state: "accepted", status: "approved", score: 5, editable: true, linkUrl: null, text: null, quiz: { right: 1, total: 2, picks: [0, 1], review: null } }) })} />);
+    render(<TaskBlock viewerId="u1" task={quizTask({ canSend: true, submission: sub({ state: "accepted", status: "approved", score: 5, editable: true, linkUrl: null, text: null, quiz: { right: 1, total: 2, picks: [0, 1], review: null } }) })} />);
     expect(screen.queryByText(/Right answer/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(screen.getAllByRole("radio").every((r) => !(r as HTMLInputElement).checked)).toBe(true);
@@ -330,7 +332,7 @@ describe("TaskBlock: quiz", () => {
 
 describe("TaskBlock: custom", () => {
   it("shows each allowed part", () => {
-    render(<TaskBlock task={task({ kind: "custom", allows: ["text", "link"] })} />);
+    render(<TaskBlock viewerId="u1" task={task({ kind: "custom", allows: ["text", "link"] })} />);
     expect(screen.getByLabelText("Your answer")).toBeInTheDocument();
     expect(screen.getByLabelText("Or paste a link")).toBeInTheDocument();
   });

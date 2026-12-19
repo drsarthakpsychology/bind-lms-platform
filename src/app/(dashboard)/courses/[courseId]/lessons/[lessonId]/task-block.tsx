@@ -75,7 +75,7 @@ function Detail({ title, children }: { title: string; children: React.ReactNode 
  *
  * `compact` (under the video): the details fold away so the page stays calm.
  */
-export function TaskBlock({ task, compact = false, className }: { task: StudentTask; compact?: boolean; className?: string }) {
+export function TaskBlock({ task, viewerId, compact = false, className }: { task: StudentTask; viewerId: string; compact?: boolean; className?: string }) {
   const router = useRouter();
   const sub = task.submission;
   const stamp = savedStamp(sub);
@@ -147,6 +147,7 @@ export function TaskBlock({ task, compact = false, className }: { task: StudentT
     <TaskTextForm
       key={`text-${stamp}`}
       assignmentId={task.id}
+      viewerId={viewerId}
       sentText={sentText}
       canChange={canChange}
       startOpen={redo}
@@ -194,7 +195,7 @@ export function TaskBlock({ task, compact = false, className }: { task: StudentT
     body = sentLink ? (
       <TaskLinkForm assignmentId={task.id} kind={linkKind} sentLink={sentLink} canChange={false} dueAt={task.dueAt} hooks={hooks} />
     ) : sentText ? (
-      <TaskTextForm assignmentId={task.id} sentText={sentText} canChange={false} minWords={null} maxWords={null} dueAt={task.dueAt} hooks={hooks} />
+      <TaskTextForm assignmentId={task.id} viewerId={viewerId} sentText={sentText} canChange={false} minWords={null} maxWords={null} dueAt={task.dueAt} hooks={hooks} />
     ) : files.length ? (
       <SentFiles names={files.map((f) => f.name)} />
     ) : null;

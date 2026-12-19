@@ -10,6 +10,10 @@ import { haptic } from "@/lib/haptics";
 import { submitTextAssignment } from "./actions";
 import { wouldBeLate } from "@/lib/course/task-words";
 import { OFFLINE, type SendHooks } from "@/lib/course/task-send";
+import { useDraft } from "@/lib/hooks/use-draft";
+
+/** Where an unsent written answer is kept on this device: one per student, per task. */
+export const taskDraftKey = (viewerId: string, assignmentId: string) => `task-text:${viewerId}:${assignmentId}`;
 
 /** "Aim for 200 to 400 words", "At least 200 words", "Up to 400 words", or null. */
 export function limitLine(minWords: number | null, maxWords: number | null): string | null {
@@ -23,9 +27,14 @@ export function limitLine(minWords: number | null, maxWords: number | null): str
  * A written answer: one text area with a live word count and the same
  * word-limit sentence the server gives. After sending, the answer stays
  * readable, with "Change answer" while the task allows it.
+ *
+ * What the student types is kept on this device as they type (per student, per
+ * task), comes back when they return, and is removed only after a send that
+ * saved. A failed send, a closed tab or a reload never loses it.
  */
 export function TaskTextForm({
   assignmentId,
+  viewerId,
   sentText,
   canChange,
   startOpen,
@@ -36,6 +45,8 @@ export function TaskTextForm({
   label = "Your answer",
 }: {
   assignmentId: string;
+  /** The signed-in student, so a shared computer never shows one student's draft to another. */
+  viewerId: string;
   sentText: string | null;
   canChange: boolean;
   startOpen?: boolean;
@@ -47,7 +58,11 @@ export function TaskTextForm({
 }) {
   const id = React.useId();
   const areaRef = React.useRef<HTMLTextAreaElement>(null);
-  const [value, setValue] = React.useState(sentText ?? "");
+  const draft = useDraft(taskDraftKey(viewerId, assignmentId));
+  // Typed here, or brought back from an earlier visit: the draft wins. Otherwise the box starts from what was sent.
+  const [touched, setTouched] = React.useState(false);
+  const value = touched || draft.value ? draft.value : (sentText ?? "");
+  const unsent = draft.restored && Boolean(draft.value.trim()) && draft.value.trim() !== (sentText ?? "").trim();
   const [editing, setEditing] = React.useState(!sentText || Boolean(startOpen));
   const [sending, setSending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -94,11 +109,15 @@ export function TaskTextForm({
       return;
     }
     haptic("success");
+    // Saved: the draft has done its job.
+    draft.clear();
+    setTouched(false);
     hooks.done();
   }
 
   if (!editing && (sentText || sending)) {
     const shown = sentText ?? value;
+    const waiting = !sending && canChange && unsent;
     return (
       <div className="flex min-w-0 flex-col gap-2">
         <p className="type-small text-muted-foreground">Your answer</p>
@@ -112,15 +131,15 @@ export function TaskTextForm({
             type="button"
             className={cn(textButton, "self-start")}
             onClick={() => {
-              setValue(shown);
               setError(null);
               setEditing(true);
               requestAnimationFrame(() => areaRef.current?.focus());
             }}
           >
-            Change answer
+            {waiting ? "Carry on with your changes" : "Change answer"}
           </button>
         ) : null}
+        {waiting ? <p className="type-small text-muted-foreground">You have changes you have not sent yet. They are kept on this device.</p> : null}
       </div>
     );
   }
@@ -138,7 +157,8 @@ export function TaskTextForm({
         rows={8}
         value={value}
         onChange={(e) => {
-          setValue(e.target.value);
+          setTouched(true);
+          draft.setValue(e.target.value);
           setError(null);
         }}
         aria-invalid={message || overMax ? true : undefined}
@@ -150,6 +170,7 @@ export function TaskTextForm({
           {words === 1 ? "1 word" : `${words} words`}
           {limits && !problem ? <span className="text-muted-foreground">. {limits}</span> : null}
         </p>
+        {unsent ? <p className="type-small text-muted-foreground">Kept on this device until you send.</p> : null}
       </div>
       {message ? (
         <p key={nudge} role="alert" className="ds-nudge type-small text-status-alert-fg [overflow-wrap:anywhere]">
@@ -168,6 +189,8 @@ export function TaskTextForm({
             type="button"
             className={textButton}
             onClick={() => {
+              draft.clear();
+              setTouched(false);
               setEditing(false);
               setError(null);
             }}

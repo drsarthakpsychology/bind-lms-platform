@@ -275,7 +275,7 @@ export default async function LessonPage({
           complete={<ContinueControl lessonId={lessonId} courseId={courseId} continueTarget={continueTarget} label={forwardLabel} isFinalLesson={!nextLesson} alreadyComplete={lastLessonCompleted} />}
           nav={<LessonNav prevHref={prevHref} nextHref={continueTarget} nextLabel={nextLesson ? "Next lecture" : "Finish course"} />}
           quiz={<QuizCheck items={LESSON_QUIZ_ITEMS} />}
-          task={studentTask?.published ? <TaskBlock task={studentTask.task} compact /> : null}
+          task={studentTask?.published ? <TaskBlock task={studentTask.task} viewerId={profile.id} compact /> : null}
           materials={
             <>
               {showAdminAssignment ? <MaterialUploader courseId={courseId} lessonId={lessonId} materials={materialItems} /> : null}
@@ -303,7 +303,7 @@ export default async function LessonPage({
                 }}
               />
             ) : studentTask?.published ? (
-              <TaskBlock task={studentTask.task} />
+              <TaskBlock task={studentTask.task} viewerId={profile.id} />
             ) : (
               <p className="type-body text-muted-foreground">Your instructor hasn&apos;t published this task yet.</p>
             )
@@ -420,7 +420,7 @@ export default async function LessonPage({
       {/* Your task: under the video, details folded away. */}
       {tab === "watch" && studentTask?.published ? (
         <div className="rounded-2xl border-2 border-foreground/15 bg-card p-4 sm:p-5">
-          <TaskBlock task={studentTask.task} compact />
+          <TaskBlock task={studentTask.task} viewerId={profile.id} compact />
         </div>
       ) : null}
 
@@ -546,7 +546,7 @@ export default async function LessonPage({
       {tab === "assignment" && assignment && !showAdminAssignment && (
         studentTask?.published ? (
           <div className="rounded-2xl border-2 border-foreground/15 bg-card p-4 sm:p-5">
-            <TaskBlock task={studentTask.task} />
+            <TaskBlock task={studentTask.task} viewerId={profile.id} />
           </div>
         ) : (
           <EmptyState
