@@ -50,14 +50,12 @@ export function checkFile(f: Picked, rules: { maxFileMb: number; acceptedFormats
 
 /** How often one file (or the last step) is tried before the hand-in stops and offers Try again. */
 export const UPLOAD_TRIES = 3;
-/** The waits between tries (ms). Tests set them to 0. */
-export const handInTiming = { waits: [1_000, 3_000], /** The least time one file gets. */ minMs: 2 * 60_000, /** More time for each MB of the file. */ perMbMs: 12_000, maxMs: 10 * 60_000 };
-
-/** The time limit for one file: two minutes, and more for a big one (a slow phone connection sends about 1 MB in 12 s). */
-export function uploadLimitMs(size: number | null): number {
-  const mb = size && size > 0 ? size / (1024 * 1024) : 0;
-  return Math.min(handInTiming.maxMs, Math.round(handInTiming.minMs + mb * handInTiming.perMbMs));
-}
+/**
+ * The waits between tries (ms; tests set them to 0), and how long an upload may go with no
+ * bytes moving before it is stopped and tried again. There is no limit on the whole upload:
+ * a big file on a weak connection takes as long as it takes, as long as it keeps moving.
+ */
+export const handInTiming = { waits: [1_000, 3_000], stallMs: 90_000 };
 
 /**
  * One hand-in from the first press of Send to the moment it is in: the files already sent (so a
@@ -87,28 +85,44 @@ async function withTries<T>(step: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Sends one file's bytes to the place the server gave, within `limitMs`; `onShare` hears how much of this file is sent (0 to 1). */
-async function put(uri: string, prep: PrepareUploadResult, onShare?: (share: number) => void, limitMs = handInTiming.maxMs): Promise<void> {
+/**
+ * Sends one file's bytes to the place the server gave; `onShare` hears how much of this file
+ * is sent (0 to 1). Stopped only when it stalls: no more bytes sent for `handInTiming.stallMs`.
+ * A slow upload that keeps moving is never cut off.
+ */
+async function put(uri: string, prep: PrepareUploadResult, onShare?: (share: number) => void): Promise<void> {
   if (prep.uploadUrl.startsWith("mock://")) return; // the app's mock server: nothing to send
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let stall: (e: ApiFailure) => void = () => undefined;
+  const stalled = new Promise<never>((_r, reject) => (stall = reject));
+  let most = -1;
   const task = new UploadTask(new File(uri), prep.uploadUrl, {
     httpMethod: "PUT",
     uploadType: UploadType.BINARY_CONTENT,
     headers: prep.headers,
-    onProgress: onShare ? (p) => (p.totalBytes > 0 ? onShare(Math.min(1, p.bytesSent / p.totalBytes)) : undefined) : undefined,
+    onProgress: (p) => {
+      // Only bytes that really moved count: the same number reported again is not progress.
+      if (p.bytesSent > most) {
+        most = p.bytesSent;
+        watch();
+      }
+      if (onShare && p.totalBytes > 0) onShare(Math.min(1, p.bytesSent / p.totalBytes));
+    },
   });
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  const tooLong = new Promise<never>((_r, reject) => {
+  function watch() {
+    if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       try {
         (task as { cancel?: () => void }).cancel?.();
       } catch {
         /* the task is over either way */
       }
-      reject(new ApiFailure("network", "That took too long. Try again.", 0, { timeout: true }));
-    }, limitMs);
-  });
+      stall(new ApiFailure("network", "The upload stopped moving. Check your internet and try again.", 0, { timeout: true }));
+    }, handInTiming.stallMs);
+  }
   try {
-    const res = await Promise.race([task.uploadAsync(), tooLong]);
+    watch();
+    const res = await Promise.race([task.uploadAsync(), stalled]);
     if (res.status < 200 || res.status >= 300) throw new ApiFailure(res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429 ? "bad_request" : "server_error", "A file could not be sent. Try again.", res.status);
   } catch (e) {
     // The phone's own upload error (connection lost mid-file) is a passing failure like any other.
@@ -124,8 +138,9 @@ async function put(uri: string, prep: PrepareUploadResult, onShare?: (share: num
  * with the upload instead of jumping per file. It never goes backwards, also
  * when a file is tried again.
  *
- * Each file gets up to UPLOAD_TRIES tries with a short wait between them and
- * its own time limit. A file that is in stays in: with the same `job`, a later
+ * Each file gets up to UPLOAD_TRIES tries with a short wait between them. An
+ * upload is stopped and tried again only when it stalls (no bytes for 90 s),
+ * never for taking long. A file that is in stays in: with the same `job`, a later
  * call (the person's Try again) skips it and carries on from the one that
  * failed. The last step (`/files`) is sent with one key for this exact list,
  * and sent again as it is when the server could not check the files just now
@@ -146,7 +161,7 @@ export async function handInFiles(assignmentId: string, files: Picked[], note: s
     const path = await withTries(async () => {
       // A new place for each try: the one from a failed try may hold half a file.
       const prep = await api.post<PrepareUploadResult>(`/assignments/${id}/uploads`, { fileName: f.name });
-      await put(f.uri, prep, tell ? (share) => tell(i + share) : undefined, uploadLimitMs(f.size));
+      await put(f.uri, prep, tell ? (share) => tell(i + share) : undefined);
       return prep.path;
     });
     job.sent.set(fileId(f), { path, name: f.name });

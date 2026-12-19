@@ -7,7 +7,7 @@ import { UploadTask } from "expo-file-system";
 
 import { ApiFailure } from "@/api/errors";
 import { api } from "@/auth";
-import { handInFiles, handInRecording, handInTiming, newHandIn, UPLOAD_TRIES, uploadLimitMs } from "@/lecture/handin";
+import { handInFiles, handInRecording, handInTiming, newHandIn, UPLOAD_TRIES } from "@/lecture/handin";
 
 type Opts = { onProgress?: (p: { bytesSent: number; totalBytes: number }) => void };
 const FILES = [
@@ -136,9 +136,83 @@ describe("handing in files on a weak connection", () => {
     expect(typeof finals[0]!.key).toBe("string");
   });
 
-  it("each file has a time limit that grows with its size and is never endless", () => {
-    expect(uploadLimitMs(null)).toBe(handInTiming.minMs);
-    expect(uploadLimitMs(10 * 1024 * 1024)).toBeGreaterThan(uploadLimitMs(1024 * 1024));
-    expect(uploadLimitMs(10 * 1024 * 1024 * 1024)).toBe(handInTiming.maxMs);
+  describe("slow is fine, stalled is not", () => {
+    const MB = 1024 * 1024;
+    const BIG = [FILES[0]!, { uri: "file:///big.mp4", name: "big.mp4", size: 25 * MB }];
+    /** What each try of big.mp4 does: "slow" sends 1 MB a minute until done, "stall" sends 2 MB and then nothing, for ever. */
+    let plan: ("slow" | "stall")[];
+    let cancels: number;
+    beforeEach(() => {
+      jest.useFakeTimers();
+      cancels = 0;
+      let bigTry = 0;
+      (UploadTask as unknown as jest.Mock).mockImplementation((_f: unknown, url: string, opts: Opts) => ({
+        cancel: () => void cancels++,
+        uploadAsync: () => {
+          puts.push(url);
+          if (!url.endsWith("big.mp4")) return Promise.resolve({ status: 200, body: "" });
+          const how = plan[bigTry++] ?? "slow";
+          return new Promise<{ status: number; body: string }>((resolve) => {
+            let sent = 0;
+            const tick = () => {
+              sent += MB;
+              opts.onProgress?.({ bytesSent: sent, totalBytes: 25 * MB });
+              if (how === "stall" && sent >= 2 * MB) return; // the connection hangs: no more bytes, no error
+              if (sent >= 25 * MB) return resolve({ status: 200, body: "" });
+              setTimeout(tick, 60_000);
+            };
+            setTimeout(tick, 60_000);
+          });
+        },
+      }));
+    });
+    afterEach(() => jest.useRealTimers());
+
+    it("a slow upload that keeps moving finishes, however long it takes (25 minutes here): never cut off, never sent twice", async () => {
+      plan = ["slow"];
+      const seen: number[] = [];
+      const done = handInFiles("as1", BIG, "", (d) => seen.push(d));
+      await jest.advanceTimersByTimeAsync(26 * 60_000);
+      await expect(done).resolves.toEqual({ submission: null });
+      expect(putsOf("big.mp4")).toBe(1);
+      expect(cancels).toBe(0);
+      expect(finals).toHaveLength(1);
+      expect(seen.at(-1)).toBe(2);
+    });
+
+    it("an upload that stops moving for 90 seconds is stopped and tried again; the file already sent is kept", async () => {
+      plan = ["stall", "slow"];
+      const done = handInFiles("as1", BIG, "");
+      // 2 MB by minute 2, then nothing: still left alone just before the 90 seconds are up.
+      await jest.advanceTimersByTimeAsync(2 * 60_000 + handInTiming.stallMs - 1000);
+      expect(cancels).toBe(0);
+      expect(putsOf("big.mp4")).toBe(1);
+      await jest.advanceTimersByTimeAsync(2000);
+      expect(cancels).toBe(1);
+      expect(putsOf("big.mp4")).toBe(2);
+      await jest.advanceTimersByTimeAsync(26 * 60_000);
+      await expect(done).resolves.toEqual({ submission: null });
+      expect(putsOf("a.pdf")).toBe(1);
+      expect(putsOf("big.mp4")).toBe(2);
+      expect(finals).toHaveLength(1);
+    });
+
+    it("an upload that never moves at all is stopped after 90 seconds, and Try again keeps the file that is in", async () => {
+      (UploadTask as unknown as jest.Mock).mockImplementation((_f: unknown, url: string) => ({
+        cancel: () => void cancels++,
+        uploadAsync: () => {
+          puts.push(url);
+          return url.endsWith("big.mp4") ? new Promise(() => undefined) : Promise.resolve({ status: 200, body: "" });
+        },
+      }));
+      const job = newHandIn();
+      const done = handInFiles("as1", BIG, "", undefined, job);
+      const failed = expect(done).rejects.toMatchObject({ code: "network", message: "The upload stopped moving. Check your internet and try again." });
+      await jest.advanceTimersByTimeAsync(UPLOAD_TRIES * handInTiming.stallMs + 1000);
+      await failed;
+      expect(cancels).toBe(UPLOAD_TRIES);
+      expect(job.sent.size).toBe(1);
+      expect(finals).toHaveLength(0);
+    });
   });
 });
