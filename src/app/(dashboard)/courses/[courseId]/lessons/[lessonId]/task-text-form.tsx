@@ -38,6 +38,7 @@ export function TaskTextForm({
   sentText,
   canChange,
   startOpen,
+  locked,
   minWords,
   maxWords,
   dueAt,
@@ -50,6 +51,8 @@ export function TaskTextForm({
   sentText: string | null;
   canChange: boolean;
   startOpen?: boolean;
+  /** The task can no longer be changed (accepted, closed, or sent once for good): any draft left on the device is removed. */
+  locked?: boolean;
   minWords: number | null;
   maxWords: number | null;
   dueAt: string | null;
@@ -67,6 +70,15 @@ export function TaskTextForm({
   const [sending, setSending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [nudge, setNudge] = React.useState(0);
+  // Sent back to do again, with unsent changes from an earlier visit: the sent answer shows first and the changes are offered, as everywhere else.
+  const [resumed, setResumed] = React.useState(false);
+  const parked = Boolean(startOpen) && Boolean(sentText) && unsent && !touched && !resumed && !sending;
+
+  // A task that can no longer change has no use for a draft.
+  const { restored, value: kept, clear } = draft;
+  React.useEffect(() => {
+    if (locked && restored && kept) clear();
+  }, [locked, restored, kept, clear]);
 
   const words = countWords(value);
   const problem = value.trim() ? wordProblem(value, { minWords, maxWords }) : null;
@@ -115,9 +127,9 @@ export function TaskTextForm({
     hooks.done();
   }
 
-  if (!editing && (sentText || sending)) {
+  if (parked || (!editing && (sentText || sending))) {
     const shown = sentText ?? value;
-    const waiting = !sending && canChange && unsent;
+    const waiting = parked || (!sending && canChange && unsent);
     return (
       <div className="flex min-w-0 flex-col gap-2">
         <p className="type-small text-muted-foreground">Your answer</p>
@@ -126,12 +138,13 @@ export function TaskTextForm({
           <p className="inline-flex items-center gap-1.5 type-small text-muted-foreground">
             <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> Sending
           </p>
-        ) : canChange ? (
+        ) : canChange || parked ? (
           <button
             type="button"
             className={cn(textButton, "self-start")}
             onClick={() => {
               setError(null);
+              setResumed(true);
               setEditing(true);
               requestAnimationFrame(() => areaRef.current?.focus());
             }}
@@ -140,6 +153,19 @@ export function TaskTextForm({
           </button>
         ) : null}
         {waiting ? <p className="type-small text-muted-foreground">You have changes you have not sent yet. They are kept on this device.</p> : null}
+        {parked ? (
+          <button
+            type="button"
+            className={cn(textButton, "self-start")}
+            onClick={() => {
+              draft.clear();
+              setError(null);
+              setEditing(true);
+            }}
+          >
+            Start from what I sent
+          </button>
+        ) : null}
       </div>
     );
   }

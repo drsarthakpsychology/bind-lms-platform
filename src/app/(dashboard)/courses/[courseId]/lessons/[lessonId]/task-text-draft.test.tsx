@@ -104,6 +104,41 @@ describe("written answer draft", () => {
     expect(screen.getByLabelText("Your answer")).toHaveValue("My first try");
   });
 
+  it("sent back to do again with a saved draft: the sent answer shows first and the draft is offered", async () => {
+    localStorage.setItem(`draft:${taskDraftKey("u1", "a1")}`, "A better second try");
+    await mount({ sentText: "My first try", startOpen: true });
+    expect(screen.queryByLabelText("Your answer")).toBeNull();
+    expect(screen.getByText("My first try")).toBeInTheDocument();
+    expect(screen.getByText(/You have changes you have not sent yet/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Carry on with your changes" }));
+    expect(screen.getByLabelText("Your answer")).toHaveValue("A better second try");
+    expect(stored()).toBe("A better second try");
+  });
+
+  it("sent back to do again: Start from what I sent drops the draft and opens the sent answer", async () => {
+    localStorage.setItem(`draft:${taskDraftKey("u1", "a1")}`, "A better second try");
+    await mount({ sentText: "My first try", startOpen: true });
+    fireEvent.click(screen.getByRole("button", { name: "Start from what I sent" }));
+    expect(screen.getByLabelText("Your answer")).toHaveValue("My first try");
+    expect(stored()).toBeNull();
+  });
+
+  it("sent back to do again with no draft opens the box, and typing never hides it", async () => {
+    await mount({ sentText: "My first try", startOpen: true });
+    const area = screen.getByLabelText("Your answer");
+    expect(area).toHaveValue("My first try");
+    fireEvent.change(area, { target: { value: "My first try, improved" } });
+    expect(screen.getByLabelText("Your answer")).toHaveValue("My first try, improved");
+  });
+
+  it("a task that can no longer change removes the draft left on the device", async () => {
+    localStorage.setItem(`draft:${taskDraftKey("u1", "a1")}`, "Too late now");
+    await mount({ sentText: "My first try", canChange: false, locked: true });
+    expect(stored()).toBeNull();
+    expect(screen.getByText("My first try")).toBeInTheDocument();
+    expect(screen.queryByText(/You have changes/)).toBeNull();
+  });
+
   it("opening a sent answer without typing stores nothing", async () => {
     await mount({ sentText: "My first try" });
     fireEvent.click(screen.getByRole("button", { name: "Change answer" }));
