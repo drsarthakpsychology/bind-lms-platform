@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
 import { LINK_MESSAGES as M } from "./post-link";
-import { isAllowedHost, isPrivateAddress, RESOLVE_POLICY, resolvePostLink, statedAddresses, type ResolveDeps } from "./post-link-resolve";
+import { isAllowedHost, isPrivateAddress, linkFollowingOn, RESOLVE_POLICY, resolvePostLink, statedAddresses, type ResolveDeps } from "./post-link-resolve";
 
 const ID = "7273727372737273727";
 const POST = `https://www.linkedin.com/posts/asha-rao_x-activity-${ID}-AbCd`;
@@ -38,8 +38,40 @@ function net(answers: Record<string, Answer>, addresses: Record<string, string[]
 
 let warn: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
+  // Every test below runs with the switch on, except the block that tests the switch.
+  vi.stubEnv("LINKEDIN_FOLLOW_LINKS", "true");
   warn?.mockRestore();
   warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe("the switch (LINKEDIN_FOLLOW_LINKS)", () => {
+  it("is off unless the setting says true, 1 or on", () => {
+    for (const v of [undefined, "", "false", "0", "off", "no", "yes please", " "]) expect(linkFollowingOn({ LINKEDIN_FOLLOW_LINKS: v }), String(v)).toBe(false);
+    for (const v of ["true", "TRUE", "1", "on", " true "]) expect(linkFollowingOn({ LINKEDIN_FOLLOW_LINKS: v }), v).toBe(true);
+    expect(linkFollowingOn({})).toBe(false);
+  });
+
+  it("off (the default): nothing is looked up, nothing is fetched, the link is undecided", async () => {
+    for (const setting of [undefined, "false", ""]) {
+      vi.unstubAllEnvs();
+      if (setting !== undefined) vi.stubEnv("LINKEDIN_FOLLOW_LINKS", setting);
+      else vi.stubEnv("LINKEDIN_FOLLOW_LINKS", undefined);
+      const n = net({ [SHORT]: { status: 301, location: POST } });
+      expect(await resolvePostLink(SHORT, n.deps), String(setting)).toEqual({ outcome: "undecided", why: "switched_off" });
+      expect(n.fetched).toEqual([]);
+      expect(n.lookedUp).toEqual([]);
+    }
+  });
+
+  it("on: the same link is followed", async () => {
+    const n = net({ [SHORT]: { status: 301, location: POST } });
+    expect(await resolvePostLink(SHORT, n.deps)).toMatchObject({ outcome: "post", url: POST });
+    expect(n.fetched.length).toBe(1);
+  });
 });
 
 describe("resolvePostLink: finds the post", () => {

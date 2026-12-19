@@ -105,19 +105,49 @@ feed, the home page, sign-in pages, the share window.
 - `/posts/...` or `/feed/update/...` with no post id in it;
 - any other LinkedIn address the reader does not know (a new format).
 
-## Step 2: following a link on the server
+## Step 2: following a link on the server (off by default)
+
+### The switch
+
+The server visits LinkedIn only when the server setting
+`LINKEDIN_FOLLOW_LINKS` is `true`. It is **off by default**, and it is off on
+the live site until the owner turns it on.
+
+While it is off, nothing is ever fetched. A short link or a LinkedIn address
+the reader does not know is accepted as pasted, and the reviewer sees
+"Link not checked. Open it to see the post." Clear post links and plain
+refusals work the same either way.
+
+To turn it on in Vercel:
+
+1. Open vercel.com and sign in. Click the project of the live site.
+2. Click **Settings** at the top, then **Environment Variables** on the left.
+3. In the box named Key type `LINKEDIN_FOLLOW_LINKS`. In the box named Value
+   type `true`.
+4. Leave Production ticked. Click **Save**.
+5. Click **Deployments** at the top. On the newest one click the three dots,
+   then **Redeploy**, then **Redeploy** again. The switch is on when that
+   finishes.
+
+To turn it off again: delete that variable (or set it to `false`) and
+redeploy the same way.
+
+### What it does when on
 
 Only for a `linkedin` task and only when step 1 said `cannot_tell`.
-`resolvePostLink(url)` follows redirects by hand and reads each new address
-with the step 1 reader.
+Before any lookup the server asks whether this student may still send to this
+task, and each student gets at most 6 lookups a minute (website and app
+together). Past that the link is kept as pasted, not refused.
+`resolvePostLink(url)` then follows redirects by hand and reads each new
+address with the step 1 reader.
 
 Outcomes:
 
 | Outcome | When | Result for the student |
 | --- | --- | --- |
 | `post` | A redirect leads to a post address, or the page states a post as its own address (canonical link, `og:url`). | Sent. The post's clean link is stored. |
-| `refuse` | The link leads off LinkedIn; or to a profile, company page or another plain not-a-post page; or LinkedIn answers 404 or 410. | Refused with a sentence. Nothing is saved. |
-| `undecided` | Anything else: timeout, network error, status 999, 403, 429, 5xx, a sign-in or join page, the feed, a page that names no post, too many hops. | Sent. The link is stored as pasted and the reviewer sees "Link not checked. Open it to see the post." |
+| `refuse` | The link leads off LinkedIn. For a `lnkd.in` short link only: it leads to a profile, company page or another plain not-a-post page, or LinkedIn answers 404 or 410. | Refused with a sentence. Nothing is saved. |
+| `undecided` | Anything else: the switch is off, timeout, network error, status 999, 403, 429, 5xx, a sign-in or join page, the feed, a page that names no post, too many hops. Also a `www.linkedin.com` address the reader did not know that answers 404 or redirects to a profile: it may still be a real post, so it is never refused for that. | Sent. The link is stored as pasted and the reviewer sees "Link not checked. Open it to see the post." |
 
 LinkedIn often answers servers with a sign-in page or status 999. That is
 always `undecided`, never a refusal.
@@ -131,7 +161,8 @@ always `undecided`, never a refusal.
   private, local or reserved (10.x, 127.x, 169.254.x, 192.168.x, ::1, fc00::/7
   and the rest), nothing is fetched.
 - Redirects are followed by hand: at most 5 hops, and a loop stops at once.
-- 2.5 seconds per hop, 5 seconds in all.
+- 2.5 seconds per hop, 5 seconds in all, name lookups included. One check
+  can never take longer.
 - No cookies are sent or kept. No referrer.
 - At most 64 KB of a page is read.
 - An address a page states for itself is only believed when it is itself a
@@ -190,7 +221,9 @@ What they cover:
   redirect that leaves the allowed hosts, a redirect to an internal address,
   a host that points to an internal address, timeouts, status 999, loops and
   the 5 hop limit.
-- `actions.test.ts`: the hand-in itself (clear post with no network, short
-  link followed, short link kept when LinkedIn is shut, short link refused).
+- `actions.test.ts`: the hand-in itself (clear post with no network, the
+  switch off and on, short link followed, short link kept when LinkedIn is
+  shut, short link refused, the per-student limit, no lookup for a student
+  who may no longer send).
 - `submissions-review.test.ts`: the reviewer's note.
 - `r12-task-post-link.test.ts` (app): the same table on the app's copy.

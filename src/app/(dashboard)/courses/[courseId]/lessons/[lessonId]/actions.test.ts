@@ -13,11 +13,13 @@ const h = vi.hoisted(() => ({
   access: vi.fn(async () => ({ ok: true })),
   may: vi.fn(async () => true as boolean | "retry"),
   verified: vi.fn<(bucket: string, path: string) => Promise<number | null>>(async () => 10),
+  /** The owner's switch for the server visiting LinkedIn (LINKEDIN_FOLLOW_LINKS). On in these tests unless a test turns it off. */
+  follow: true,
   limit: vi.fn<(key: string, limit: number) => Promise<boolean>>(async () => true),
   resolve: vi.fn<(url: string) => Promise<{ outcome: "post"; url: string; key: string; handle: string | null } | { outcome: "refuse"; message: string; why: string } | { outcome: "undecided"; why: string }>>(async () => ({ outcome: "undecided", why: "network" })),
 }));
 
-vi.mock("@/lib/course/post-link-resolve", () => ({ resolvePostLink: h.resolve }));
+vi.mock("@/lib/course/post-link-resolve", () => ({ resolvePostLink: h.resolve, linkFollowingOn: () => h.follow }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: h.limit }));
 
 vi.mock("@/lib/auth/guards", () => ({ requireSession: async () => h.profile }));
@@ -61,6 +63,7 @@ beforeEach(() => {
   h.verified.mockReset().mockResolvedValue(10);
   h.resolve.mockReset().mockResolvedValue({ outcome: "undecided", why: "network" });
   h.limit.mockReset().mockResolvedValue(true);
+  h.follow = true;
   h.db = makeTestDb(
     {
       lessons: [{ id: LESSON }],
@@ -257,6 +260,27 @@ describe("lecture tasks (r12)", () => {
     h.resolve.mockResolvedValue({ outcome: "refuse", message: "This short link does not lead to a LinkedIn post. Open your post, tap the three dots, choose Copy link to post, and paste that.", why: "left_linkedin" });
     expect((await submitLinkAssignment(A, "https://lnkd.in/abc")).error).toMatch(/does not lead to a LinkedIn post.*Copy link to post/);
     expect(subs()).toEqual([]);
+  });
+  it("switch off (the default): short and unknown LinkedIn links are accepted as pasted and nothing is looked up", async () => {
+    setTask({ submission_type: "linkedin" });
+    h.follow = false;
+    h.resolve.mockResolvedValue({ outcome: "refuse", message: "must not be asked", why: "x" });
+    for (const [link, url, key] of [
+      ["My post: https://lnkd.in/dAbC123", "https://lnkd.in/dAbC123", "li:short:dAbC123"],
+      ["https://www.linkedin.com/shorts/abc123?utm_source=share", "https://www.linkedin.com/shorts/abc123", "li:path:/shorts/abc123"],
+      ["https://www.linkedin.com/posts/asha-rao_my-post", "https://www.linkedin.com/posts/asha-rao_my-post", "li:path:/posts/asha-rao_my-post"],
+    ]) {
+      h.db.tables.submissions.length = 0;
+      expect(await submitLinkAssignment(A, link), link).toEqual({ error: null });
+      expect(subs()[0], link).toMatchObject({ status: "pending_review", text_content: url, link_url: url, link_key: key, link_handle: null });
+    }
+    expect(h.resolve).not.toHaveBeenCalled();
+    expect(h.limit).not.toHaveBeenCalled();
+    // Clear posts and plain refusals are the same with the switch off.
+    h.db.tables.submissions.length = 0;
+    expect(await submitLinkAssignment(A, POST)).toEqual({ error: null });
+    expect(subs()[0]).toMatchObject({ link_url: CLEAN });
+    expect((await submitLinkAssignment(A, "https://www.linkedin.com/in/asha-rao")).error).toMatch(/not a post/);
   });
   it("a student who may no longer send is told so before any lookup", async () => {
     setTask({ submission_type: "linkedin" });

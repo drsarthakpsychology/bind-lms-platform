@@ -16,7 +16,7 @@ import { mayOpenCourseContent } from "@/lib/course/content-access";
 import { DEFAULT_TASK_SETTINGS, isMissingColumn, readQuizKey, readTaskSettings, taskDb, type TaskSettings } from "@/lib/course/assignment";
 import { allowsFor, canSend, kindOf, type CustomPart, type TaskKind } from "@/lib/course/task";
 import { checkPostLink, looksLikeOnlyLink } from "@/lib/course/post-link";
-import { resolvePostLink } from "@/lib/course/post-link-resolve";
+import { linkFollowingOn, resolvePostLink } from "@/lib/course/post-link-resolve";
 import { rateLimit } from "@/lib/rate-limit";
 import { wordProblem } from "@/lib/course/words";
 import { checkPicks, markQuiz } from "@/lib/course/quiz";
@@ -438,7 +438,8 @@ async function sendLink(gate: Extract<Gate, { task: GateTask }>, raw: string): P
   // A short link, or a LinkedIn address the reader does not know: follow it (docs/course/LINK_CHECKING.md).
   // A clear post link never waits for the network, and a slow or closed LinkedIn never refuses the hand-in:
   // the link is then kept as pasted and the reviewer sees "Link not checked".
-  if (linkKind === "linkedin" && !checked.checked) {
+  // The server visits LinkedIn only when the owner has switched it on (LINKEDIN_FOLLOW_LINKS, off by default).
+  if (linkKind === "linkedin" && !checked.checked && linkFollowingOn()) {
     // First the cheap question: may this student still send at all? (sendOwn asks again when it writes.)
     const { profile, task, db } = gate;
     const existing = await readExisting(db, task.id, profile.id);

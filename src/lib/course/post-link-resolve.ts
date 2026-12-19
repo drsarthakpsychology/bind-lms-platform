@@ -6,6 +6,8 @@ import { LINK_MESSAGES, linkedInHostClass, readPostLink } from "./post-link";
  * LinkedIn address the reader does not know) and says where it leads. Server
  * only. docs/course/LINK_CHECKING.md has the rules in plain words.
  *
+ * Off by default: see linkFollowingOn below (LINKEDIN_FOLLOW_LINKS).
+ *
  * Safety policy, checked again at EVERY hop:
  *  - https only (an http redirect to an allowed host is read as https);
  *  - the host must be lnkd.in, linkedin.com or a linkedin.com subdomain, with
@@ -26,6 +28,16 @@ import { LINK_MESSAGES, linkedInHostClass, readPostLink } from "./post-link";
  * post or LinkedIn says there is no such page. A www.linkedin.com address the
  * reader did not know is never refused for those two: it may be a real post.
  */
+
+/**
+ * The switch for the server visiting LinkedIn at all. OFF unless the server
+ * setting LINKEDIN_FOLLOW_LINKS is "true" (also "1" or "on"). While it is off
+ * nothing is ever fetched: a short link or a LinkedIn address the reader does
+ * not know is accepted as pasted and the reviewer sees "Link not checked".
+ */
+export function linkFollowingOn(env: Record<string, string | undefined> = process.env): boolean {
+  return /^(?:true|1|on)$/i.test((env.LINKEDIN_FOLLOW_LINKS ?? "").trim());
+}
 
 export const RESOLVE_POLICY = { maxHops: 5, hopTimeoutMs: 2500, totalTimeoutMs: 5000, maxBytes: 64 * 1024 } as const;
 
@@ -158,6 +170,8 @@ const undecided = (why: string): ResolveOutcome => ({ outcome: "undecided", why 
  * and say whether it leads to a LinkedIn post. Never throws.
  */
 export async function resolvePostLink(startUrl: string, deps: Partial<ResolveDeps> = {}): Promise<ResolveOutcome> {
+  // The switch is asked here too, so no caller can reach the network while it is off.
+  if (!linkFollowingOn()) return undecided("switched_off");
   const d = { ...defaultDeps(), ...deps };
   const started = d.now();
   const startedShort = readPostLink(startUrl, "linkedin").why === "short";
