@@ -96,8 +96,9 @@ function finish(req: Request, result: unknown): Response {
 export function onError(e: unknown, where: string): NextResponse {
   if (e instanceof ApiFail) return e.response();
   // The database could not be reached for a moment: "try again", quietly (a warning, not an error).
+  // Still a 500 `server_error`, never a 503 (see failUnreachable for why).
   if (isDbUnreachable(e)) {
-    console.warn(`app api ${where}: database not reachable, answered 503:`, e instanceof Error ? e.message : e);
+    console.warn(`app api ${where}: database not reachable, answered "try again":`, e instanceof Error ? e.message : e);
     return failUnreachable(RETRY_AFTER_SECONDS);
   }
   console.error(`app api ${where} failed:`, e instanceof Error ? e.stack ?? e.message : e);

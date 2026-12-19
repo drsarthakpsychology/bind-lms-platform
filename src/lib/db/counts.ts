@@ -8,7 +8,7 @@
  *
  * Server only: the caller passes the service-role client.
  */
-import { isDbUnreachable } from "./unreachable";
+import { isQuickConnectionFailure } from "./unreachable";
 
 /** A single visit slice counts at most 30 minutes (a tab left open is not study). */
 export const MAX_VISIT_S = 30 * 60;
@@ -43,12 +43,14 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * Every row of a query, 1000 at a time, with the error kept when a page fails
  * (never a part of the rows: a caller must not mistake half a table for all of it).
  *
- * READS ONLY. When the database could not be reached for a moment (a call
- * that ran out of time, a dropped connection) the failed page is asked for
- * once more after a short wait; reading a page twice changes nothing. Only
- * one extra try per call, and none for an answer the database gave on purpose
- * (a missing table or function), so the fallbacks stay quick. Never pass a
- * query or a database function that writes.
+ * READS ONLY. When the connection to the database failed quickly (not made,
+ * dropped, refused, name not found, no free connection) the failed page is
+ * asked for once more after a short wait; reading a page twice changes
+ * nothing. Only one extra try per call. A call that ran out of time is NOT
+ * tried again (it already used its whole time limit, and twice that would pass
+ * the app's own limit for a call), and neither is an answer the database gave
+ * on purpose (a missing table or function), so the fallbacks stay quick.
+ * Never pass a query or a database function that writes.
  */
 export async function pageAllResult<T>(build: () => Ranged<T>, opts: PageAllOptions = {}): Promise<PageAllResult<T>> {
   const max = opts.max ?? MAX_ROWS;
@@ -66,7 +68,7 @@ export async function pageAllResult<T>(build: () => Ranged<T>, opts: PageAllOpti
       }
     };
     let r = await read();
-    if (r.error && !retried && isDbUnreachable(r.error)) {
+    if (r.error && !retried && isQuickConnectionFailure(r.error)) {
       retried = true;
       await sleep(opts.retryWaitMs ?? RETRY_WAIT_MS);
       r = await read();

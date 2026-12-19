@@ -45,6 +45,7 @@ function flaky(rows: unknown[], fails: number, error: { code?: string; message: 
   return { build, state };
 }
 const TIMEOUT = { code: "", message: "TimeoutError: The operation was aborted due to timeout" };
+const DROPPED = { code: "", message: "TypeError: fetch failed" };
 
 describe("pageAll when the database cannot be reached for a moment", () => {
   afterEach(() => vi.restoreAllMocks());
@@ -52,7 +53,7 @@ describe("pageAll when the database cannot be reached for a moment", () => {
   it("asks once more after a short wait, and then has every row", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const rows = Array.from({ length: 1500 }, (_, i) => ({ i }));
-    const q = flaky(rows, 1, TIMEOUT);
+    const q = flaky(rows, 1, DROPPED);
     expect((await pageAll(q.build, { retryWaitMs: 0 }))?.length).toBe(1500);
     // The failed page, the same page again, then the second page.
     expect(q.state.calls).toBe(3);
@@ -60,10 +61,19 @@ describe("pageAll when the database cannot be reached for a moment", () => {
 
   it("gives up after one more try and hands back no rows at all, with the error", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const q = flaky([{ i: 1 }], 2, TIMEOUT);
+    const q = flaky([{ i: 1 }], 2, DROPPED);
     const r = await pageAllResult(q.build, { retryWaitMs: 0 });
-    expect(r).toEqual({ rows: null, error: TIMEOUT });
+    expect(r).toEqual({ rows: null, error: DROPPED });
     expect(q.state.calls).toBe(2);
+  });
+
+  it("does not ask again after a call that ran out of time (twice the time limit is too long for the app)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    for (const error of [TIMEOUT, { code: "PGRST003", message: "Timed out acquiring connection from connection pool" }, { code: "57014", message: "canceling statement due to statement timeout" }]) {
+      const q = flaky([{ i: 1 }], 1, error);
+      expect(await pageAllResult(q.build, { retryWaitMs: 0 })).toEqual({ rows: null, error });
+      expect(q.state.calls).toBe(1);
+    }
   });
 
   it("never hands back the pages that did arrive when a later page fails", async () => {

@@ -83,20 +83,20 @@ export function fail(code: ApiErrorCode, message?: string, details?: Record<stri
 export const TRY_AGAIN_MESSAGE = "We could not load this just now. Please try again.";
 
 /**
- * The database could not be reached for a moment: 503 with a Retry-After
- * header, so the app waits and asks again instead of showing a failure or
- * empty data.
+ * The database could not be reached for a moment: the usual 500 `server_error`
+ * (which every app build already tries again by itself), plus a Retry-After
+ * header and `details.retry` / `details.retryAfterSeconds` so newer builds can
+ * say "try again" instead of showing a failure or empty data.
  *
- * The body keeps the code `server_error` on purpose. App builds already in
- * students' hands try a `server_error` read again by themselves and show its
- * message; they do not retry `unavailable` (that code means "a server part is
- * not set up yet"). Newer builds can tell this case apart by the 503 status
- * or by `details.retry`, which are only added.
+ * NEVER 503 here. App builds already in students' hands read ANY 503 as "this
+ * part is not set up yet" (apps/mobile/src/clinic/rounds.ts, `notReady`) and
+ * drop the clinic round screens to their not-set-up state. The status and the
+ * code stay exactly what an old build expects; only fields are added.
  */
 export function failUnreachable(retryAfterSeconds = 2): NextResponse {
   return NextResponse.json(
     { ok: false, error: { code: "server_error" satisfies ApiErrorCode, message: TRY_AGAIN_MESSAGE, details: { retry: true, retryAfterSeconds } } },
-    { status: 503, headers: { ...HEADERS, "Retry-After": String(retryAfterSeconds) } },
+    { status: STATUS.server_error, headers: { ...HEADERS, "Retry-After": String(retryAfterSeconds) } },
   );
 }
 
