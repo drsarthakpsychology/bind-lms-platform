@@ -13,7 +13,7 @@ import { Press, StaggerList, Wait, dur, useSlow } from "@/motion";
 import { haptic } from "@/lib/haptics";
 import { clock } from "@/lecture/player";
 import { fonts, layout, space, useTheme } from "@/theme";
-import { checkFile, handInFiles, handInRecording, mimeTypesFor, type Picked } from "./handin";
+import { checkFile, handInFiles, handInRecording, mimeTypesFor, newHandIn, type HandIn, type Picked } from "./handin";
 
 /* ------------------------------------------------------------ footer slot */
 
@@ -139,12 +139,15 @@ export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submissio
     }
   };
 
+  // This hand-in, kept while the screen is open: files that are in stay in, so Try again carries on from the one that failed.
+  const job = React.useRef<HandIn>(newHandIn());
   const send = async () => {
     if (!files.length) return setError("Add a file first.");
     setError(null);
     setProgress(0);
     try {
-      const r = await handInFiles(a.id, files, note, (done, total) => setProgress(Math.round((done / total) * 100)));
+      const r = await handInFiles(a.id, files, note, (done, total) => setProgress(Math.round((done / total) * 100)), job.current);
+      job.current = newHandIn();
       haptic.success();
       setFiles([]);
       // The reply is read like every answer (null when it is not a hand-in): the screen then reloads it.
@@ -225,6 +228,8 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
   const player = useAudioPlayer(uri ? { uri } : null);
   const status = useAudioPlayerStatus(player);
 
+  // This hand-in, kept while the screen is open: a recording that is in is not sent twice by Try again.
+  const job = React.useRef<HandIn>(newHandIn());
   const start = async () => {
     setError(null);
     const p = await requestRecordingPermissionsAsync().catch(() => ({ granted: false, canAskAgain: false }));
@@ -237,6 +242,8 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       recorder.record({ forDuration: MAX_SECONDS } as never);
+      // A new recording is a new hand-in, even when the phone gives it the same file name.
+      job.current = newHandIn();
       setUri(null);
       haptic.tap();
     } catch {
@@ -254,7 +261,8 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
     setBusy(true);
     setError(null);
     try {
-      const r = await handInRecording(a.id, uri, (share) => setSentPct(Math.round(share * 100)));
+      const r = await handInRecording(a.id, uri, (share) => setSentPct(Math.round(share * 100)), job.current);
+      job.current = newHandIn();
       haptic.success();
       // The reply is read like every answer (null when it is not a hand-in): the screen then reloads it.
       onDone(submissionView(r.submission));
