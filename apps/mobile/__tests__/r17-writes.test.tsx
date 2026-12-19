@@ -139,9 +139,16 @@ describe("a short stall on our side (server_error with details.retry)", () => {
       expect(onRetry).toHaveBeenCalledTimes(1);
       await fireEvent.press(screen.getByText("Try now"));
       expect(onRetry).toHaveBeenCalledTimes(2);
-      // It does not ask for ever.
+      // It does not ask for ever, and it does not go on saying "Still trying" when it has stopped.
       await act(async () => void (await jest.advanceTimersByTimeAsync(STALL_RETRY_MS * (STALL_TRIES + 5))));
       expect(onRetry).toHaveBeenCalledTimes(STALL_TRIES + 1);
+      expect(screen.queryByTestId("load-stall")).toBeNull();
+      expect(screen.queryByText("Still trying")).toBeNull();
+      expect(screen.getByTestId("load-error")).toBeTruthy();
+      expect(screen.getByText("Could not load your lessons")).toBeTruthy();
+      expect(screen.queryByText(STALL_LINE)).toBeNull();
+      await fireEvent.press(screen.getByText("Try again"));
+      expect(onRetry).toHaveBeenCalledTimes(STALL_TRIES + 2);
     } finally {
       jest.useRealTimers();
     }

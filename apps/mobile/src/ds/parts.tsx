@@ -574,8 +574,10 @@ export const STALL_TRIES = 8;
 /** The usual "could not load" state. */
 export function LoadError({ onRetry, what = "this", error }: { onRetry: () => void; what?: string; /** The failure, so the line says what really happened. */ error?: unknown }) {
   // Our server said its trouble is passing: not an error to the student. A calm wait that asks
-  // again by itself every few seconds (a few times), with a button for the impatient.
-  const stall = retrySoon(error);
+  // again by itself every few seconds (a few times), with a button for the impatient. When those
+  // tries have run out it stops promising: the plain "Could not load" with Try again.
+  const [spent, setSpent] = React.useState(false);
+  const stall = retrySoon(error) && !spent;
   const retry = React.useRef(onRetry);
   React.useEffect(() => {
     retry.current = onRetry;
@@ -584,15 +586,19 @@ export function LoadError({ onRetry, what = "this", error }: { onRetry: () => vo
     if (!stall) return;
     let left = STALL_TRIES;
     const t = setInterval(() => {
+      // One more wait after the last try, for its answer; then it is no longer "still trying".
+      if (left <= 0) {
+        clearInterval(t);
+        return setSpent(true);
+      }
       left -= 1;
-      if (left <= 0) clearInterval(t);
       retry.current();
     }, STALL_RETRY_MS);
     return () => clearInterval(t);
   }, [stall]);
   if (stall) return <EmptyState mood="wait" title="Still trying" body={STALL_LINE} action={{ label: "Try now", onPress: onRetry }} testID="load-stall" />;
   // Only blame the internet when the phone really could not reach the server (reasonOf).
-  const body = reasonOf(error);
+  const body = spent ? "Something went wrong on our side. Try again in a minute." : reasonOf(error);
   return <EmptyState mood="error" title={`Could not load ${what}`} body={body} action={{ label: "Try again", onPress: onRetry }} testID="load-error" />;
 }
 
