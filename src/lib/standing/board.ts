@@ -54,7 +54,13 @@ export class StandingReadError extends Error {
     this.dbUnreachable = isDbUnreachable(error);
   }
 }
-const isReadError = (e: unknown) => Boolean(e && typeof e === "object" && (e as { standingRead?: unknown }).standingRead === true);
+/** True for a StandingReadError (by its mark, so it holds across server bundles). */
+export function isStandingReadError(e: unknown): boolean {
+  return Boolean(e && typeof e === "object" && (e as { standingRead?: unknown }).standingRead === true);
+}
+const isReadError = isStandingReadError;
+/** What a page says when there is no board to show (plain words, shown once, small). */
+export const BOARD_TRY_AGAIN = "We could not load the board just now. Please try again.";
 
 /** The last board this server read in full, kept so a short outage shows it instead of nothing. */
 let lastGood: { board: Board; at: number } | null = null;
