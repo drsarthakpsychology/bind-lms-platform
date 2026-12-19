@@ -295,7 +295,7 @@ describe("TaskBlock: written answer draft and the task's state", () => {
 
   it("returned keeps the draft (a reviewer can still ask to do it again)", async () => {
     localStorage.setItem(KEY, "A second go");
-    render(<TaskBlock viewerId="u1" task={t({ submission: sub({ linkUrl: null, text: "First go", editable: false, state: "returned", status: "graded" }) })} />);
+    render(<TaskBlock viewerId="u1" task={t({ submission: sub({ linkUrl: null, text: "First go", editable: false, state: "returned", status: "returned" }) })} />);
     await tick();
     expect(localStorage.getItem(KEY)).toBe("A second go");
   });
