@@ -170,3 +170,21 @@ export async function openComplaintCount(): Promise<number> {
   const { count, error } = await createAdminClient().from("doubts").select("id", { count: "exact", head: true }).eq("kind", "complaint").eq("status", "open");
   return error ? 0 : count ?? 0;
 }
+
+/**
+ * How many doubts (not private concerns) are open with no answer at all: the
+ * same doubts the admin Doubts screen lists under "open". Test and hidden
+ * accounts are left out. 0 when the board is not switched on.
+ */
+export async function unansweredDoubtCount(): Promise<number> {
+  const admin = createAdminClient();
+  const { data: open, error } = await admin.from("doubts").select("id, user_id").eq("kind", "doubt").eq("status", "open").order("created_at", { ascending: false }).limit(300);
+  if (error || !open?.length) return 0;
+  const hidden = await loadStudentHiddenIds();
+  const ids = open.filter((d) => !hidden.has(d.user_id as string)).map((d) => d.id as string);
+  if (!ids.length) return 0;
+  const { data: replies, error: replyErr } = await admin.from("doubt_replies").select("doubt_id").in("doubt_id", ids);
+  if (replyErr) return 0;
+  const answered = new Set((replies ?? []).map((r) => r.doubt_id as string));
+  return ids.filter((id) => !answered.has(id)).length;
+}
