@@ -13,7 +13,7 @@ import { showNow } from "@/api/optimistic";
 import { LOST_OPEN_MS, noteRouteChange, pushOnce, resetPushOnce, SAME_OPEN_MS } from "@/api/prefetch";
 import type { WallFeed } from "@/api/contract";
 import { Button } from "@/ds";
-import { LOCK_CAP_MS, LOCK_MS } from "@/ds/press-lock";
+import { LOCK_CAP_MS, LOCK_MS, SWAP_HOLD_MS } from "@/ds/press-lock";
 import { SubmissionCard } from "@/lecture/assignment";
 import { marksText, scoreMax } from "@/lecture/task-card";
 import { Press, PressFeel, usePressFeel } from "@/motion";
@@ -286,25 +286,39 @@ describe("one press, one action", () => {
     expect(send).toHaveBeenCalledTimes(2);
   });
 
-  it("the hold belongs to the action: Check that became Next takes its first tap at once", async () => {
+  const Player = ({ check, next }: { check: () => Promise<void>; next: () => void }) => {
+    const [checked, setChecked] = React.useState(false);
+    return <Button label={checked ? "Next" : "Check"} busy={false} onPress={checked ? next : () => check().then(() => setChecked(true))} testID="play" />;
+  };
+
+  it("the hold belongs to the action: Check that became Next a moment later takes its first tap at once", async () => {
+    const check = jest.fn(() => new Promise<void>((r) => setTimeout(r, 300)));
+    const next = jest.fn();
+    await render(<Player check={check} next={next} />);
+    await fireEvent.press(screen.getByTestId("play"));
+    // The answer is back after 300ms and the button now says Next, still inside the half second.
+    await act(async () => void (await jest.advanceTimersByTimeAsync(320)));
+    expect(screen.getByTestId("play")).toHaveTextContent(/Next/);
+    await fireEvent.press(screen.getByTestId("play"));
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(check).toHaveBeenCalledTimes(1);
+  });
+
+  it("a very fast reply: the second tap of a double tap on Check does not land on Next and skip the answer", async () => {
     const check = jest.fn(() => new Promise<void>((r) => setTimeout(r, 20)));
     const next = jest.fn();
-    function Player() {
-      const [checked, setChecked] = React.useState(false);
-      return (
-        <Button
-          label={checked ? "Next" : "Check"}
-          busy={false}
-          onPress={checked ? next : () => check().then(() => setChecked(true))}
-          testID="play"
-        />
-      );
-    }
-    await render(<Player />);
+    await render(<Player check={check} next={next} />);
     await fireEvent.press(screen.getByTestId("play"));
-    // The answer is back after 20ms and the button now says Next, well inside the half second.
+    // Back after 20ms: the button says Next well inside SWAP_HOLD_MS of the press.
     await act(async () => void (await jest.advanceTimersByTimeAsync(60)));
     expect(screen.getByTestId("play")).toHaveTextContent(/Next/);
+    expect(SWAP_HOLD_MS).toBeGreaterThan(60);
+    // The double tap's second tap, 150ms after the first.
+    await act(async () => void (await jest.advanceTimersByTimeAsync(90)));
+    await fireEvent.press(screen.getByTestId("play"));
+    expect(next).not.toHaveBeenCalled();
+    // The hold runs out by itself at the half second; a tap after that is a real one.
+    await act(async () => void (await jest.advanceTimersByTimeAsync(LOCK_MS)));
     await fireEvent.press(screen.getByTestId("play"));
     expect(next).toHaveBeenCalledTimes(1);
     expect(check).toHaveBeenCalledTimes(1);

@@ -2,6 +2,8 @@ import * as React from "react";
 
 /** How long one press holds the next one off when nothing visibly started (no `busy`, no promise). */
 export const LOCK_MS = 500;
+/** A button that became another action sooner than this after the press keeps its hold (a double tap's second tap comes within about this long). */
+export const SWAP_HOLD_MS = 250;
 /** The longest a lock is ever held: an action that never reports back must not leave a button dead. */
 export const LOCK_CAP_MS = 20_000;
 
@@ -28,7 +30,9 @@ const isThenable = (v: unknown): v is PromiseLike<unknown> => !!v && typeof (v a
  * a step with no wait) holds nothing back. That hold belongs to the action,
  * not to the place on screen: when the same button becomes another action
  * (`action`, its label: Start is now Check, Check is now Next) the hold for
- * the finished one ends, so the first tap on the new one always counts.
+ * the finished one ends, so the first tap on the new one counts. The one
+ * exception: the change came within SWAP_HOLD_MS of the press. Then the hold
+ * stays to the end of LOCK_MS, so a double tap cannot skip what Check showed.
  *
  * It never outlives LOCK_CAP_MS, lets go at once if the action throws, and
  * is dropped when the button leaves the screen.
@@ -85,8 +89,11 @@ export function usePressLock(busy: boolean | undefined, /** What the button does
   React.useEffect(() => {
     if (lastAction.current === action) return;
     lastAction.current = action;
-    // Still running (a promise out, `busy` drawn): the lock stays. Only the after-hold ends.
-    if (held.current) release();
+    // Still running (a promise out, `busy` drawn): the lock stays. Only the after-hold ends, and
+    // only when the change came a moment after the press. A change this soon (a fast reply
+    // turned Check into Next) may be beating the second tap of a double tap: that tap must not
+    // land on the new action and skip past the answer. The hold then runs out by itself.
+    if (held.current && Date.now() - pressedAt.current >= SWAP_HOLD_MS) release();
   }, [action, release]);
   // No promise to wait for and no `busy` seen: the next draw of the button ends the press.
   React.useEffect(() => {
