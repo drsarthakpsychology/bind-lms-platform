@@ -9,6 +9,8 @@ import * as React from "react";
 
 const PREFIX = "vibha.prepLong.v1";
 export const draftKey = (id: string) => `${PREFIX}.draft.${id}`;
+/** The most one typed answer may hold (letters), so a device never fills up with one question. */
+export const DRAFT_MAX = 20000;
 export const ticksKey = (id: string) => `${PREFIX}.ticks.${id}`;
 export const LIST_KEY = { saved: `${PREFIX}.saved`, again: `${PREFIX}.again` } as const;
 export type ListKind = keyof typeof LIST_KEY;

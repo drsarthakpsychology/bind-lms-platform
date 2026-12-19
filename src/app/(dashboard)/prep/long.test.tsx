@@ -62,6 +62,29 @@ describe("LongPractice", () => {
     expect(screen.getByRole("status")).toHaveTextContent("You covered 1 of 3");
   });
 
+  it("has a box to write your own answer: kept on this device, shown beside the model answer, never required", () => {
+    const first = render(<LongPractice {...props} />);
+    const area = screen.getByLabelText("Your answer");
+    fireEvent.change(area, { target: { value: "Low mood for two weeks.\nLoss of interest." } });
+    expect(screen.getByText("8 words")).toBeInTheDocument();
+    expect(screen.getByText("Kept on this device")).toBeInTheDocument();
+    expect(window.localStorage.getItem("vibha.prepLong.v1.draft.lq-test")).toBe("Low mood for two weeks.\nLoss of interest.");
+    // A later visit: the text is back.
+    first.unmount();
+    render(<LongPractice {...props} />);
+    expect(screen.getByLabelText("Your answer")).toHaveValue("Low mood for two weeks.\nLoss of interest.");
+    // After Show answer it reads beside the model answer, and can still be changed.
+    fireEvent.click(screen.getByRole("button", { name: /Show answer/ }));
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.getByRole("region", { name: "Your answer" })).toHaveTextContent("Low mood for two weeks.");
+    expect(screen.getByText("The full model answer.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Change/ }));
+    fireEvent.change(screen.getByLabelText("Your answer"), { target: { value: "" } });
+    expect(window.localStorage.getItem("vibha.prepLong.v1.draft.lq-test")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Done/ }));
+    expect(screen.queryByRole("region", { name: "Your answer" })).toBeNull();
+  });
+
   it("saves to the two lists", () => {
     render(<LongPractice {...props} />);
     fireEvent.click(screen.getByRole("button", { name: "Save for later" }));

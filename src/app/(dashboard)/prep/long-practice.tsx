@@ -3,9 +3,10 @@
 import { noteAnswer } from "@/lib/history/client";
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpen, Bookmark, BookmarkCheck, Check, Eye, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Bookmark, BookmarkCheck, Check, Eye, Pencil, RotateCcw } from "lucide-react";
 import { selfMark } from "@/lib/prep/long";
-import { parseList, setInList, ticksKey, useIdList, useStored, writeStored } from "@/lib/prep/long-store";
+import { DRAFT_MAX, draftKey, parseList, setInList, ticksKey, useIdList, useStored, writeStored } from "@/lib/prep/long-store";
+import { countWords } from "@/lib/course/words";
 import { cn } from "@/lib/utils";
 import { btnInk, btnPlain, btnPrimary, card } from "./ui";
 
@@ -26,9 +27,16 @@ export type LongPracticeProps = {
 const toggle =
   "inline-flex min-h-11 items-center gap-1.5 rounded-md border-2 border-foreground px-3 text-sm font-bold transition-transform duration-150 active:translate-y-px motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60";
 
+/** The typing box: 2px ink like the buttons beside it, grows with the text up to most of the screen. */
+const box =
+  "block min-h-44 max-h-[70vh] w-full min-w-0 resize-none rounded-md border-2 border-foreground bg-card px-3 py-2.5 text-base leading-relaxed text-foreground outline-none [field-sizing:content] placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60";
+
 /**
- * One long answer: the question, then the model answer, where marks are lost
- * and the key points to tick. No timer, no lock.
+ * One long answer: the question, a box to write your own answer in, then the
+ * model answer beside what you wrote, where marks are lost and the key points
+ * to tick. Writing is never required: Show answer always works. What is typed
+ * stays on this device (long-store) and is there on the next visit. No timer,
+ * no lock.
  */
 export function LongPractice({ id, keyPoints, pitfalls, answer, study, prev, next, done }: LongPracticeProps) {
   const [shown, setShown] = React.useState(false);
@@ -39,6 +47,20 @@ export function LongPractice({ id, keyPoints, pitfalls, answer, study, prev, nex
   const again = useIdList("again").includes(id);
   const mark = selfMark(keyPoints.length, ticks);
   const answerRef = React.useRef<HTMLHeadingElement>(null);
+  const mine = useStored(draftKey(id)) ?? "";
+  const [editing, setEditing] = React.useState(false);
+  const areaRef = React.useRef<HTMLTextAreaElement>(null);
+  const areaId = React.useId();
+  const words = countWords(mine);
+  const writing = !shown || editing;
+
+  // Browsers without `field-sizing` (older Safari and Firefox): grow the box by hand.
+  React.useLayoutEffect(() => {
+    const el = areaRef.current;
+    if (!el || (typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content"))) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + 4}px`;
+  }, [mine, writing]);
 
   function reveal() {
     setShown(true);
@@ -57,6 +79,57 @@ export function LongPractice({ id, keyPoints, pitfalls, answer, study, prev, nex
 
   return (
     <div className="min-w-0 space-y-5">
+      {writing ? (
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <label htmlFor={areaId} className="text-sm font-bold">
+            Your answer
+          </label>
+          <textarea
+            ref={areaRef}
+            id={areaId}
+            value={mine}
+            maxLength={DRAFT_MAX}
+            rows={6}
+            placeholder="Write it here, then compare."
+            aria-describedby={`${areaId}-note`}
+            onChange={(e) => writeStored(draftKey(id), e.target.value ? e.target.value : null)}
+            className={box}
+          />
+          <p id={`${areaId}-note`} aria-live="polite" className="flex min-h-5 min-w-0 flex-wrap justify-between gap-x-4 gap-y-0.5 text-sm text-muted-foreground">
+            {mine.trim() ? (
+              <>
+                <span className="tabular-nums">{mine.length >= DRAFT_MAX * 0.8 ? `${mine.length.toLocaleString("en-IN")} of ${DRAFT_MAX.toLocaleString("en-IN")} letters` : words === 1 ? "1 word" : `${words} words`}</span>
+                <span>Kept on this device</span>
+              </>
+            ) : null}
+          </p>
+          {editing ? (
+            <button type="button" className={cn(btnPlain, "self-start")} onClick={() => setEditing(false)}>
+              <Check className="size-4" aria-hidden /> Done
+            </button>
+          ) : null}
+        </div>
+      ) : mine.trim() ? (
+        <section aria-labelledby="my-answer" className={cn(card, "min-w-0 space-y-2 p-4 sm:p-5")}>
+          <div className="flex min-w-0 items-center justify-between gap-3">
+            <h2 id="my-answer" className="text-h3">
+              Your answer
+            </h2>
+            <button
+              type="button"
+              className="-my-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-1 text-sm font-bold text-link hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
+              onClick={() => {
+                setEditing(true);
+                requestAnimationFrame(() => areaRef.current?.focus());
+              }}
+            >
+              <Pencil className="size-4" aria-hidden /> Change
+            </button>
+          </div>
+          <p className="whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]">{mine}</p>
+        </section>
+      ) : null}
+
       {!shown ? (
         <button type="button" className={cn(btnPrimary, "w-full text-base")} onClick={reveal}>
           <Eye className="size-4" aria-hidden /> Show answer
