@@ -13,10 +13,12 @@ const h = vi.hoisted(() => ({
   access: vi.fn(async () => ({ ok: true })),
   may: vi.fn(async () => true as boolean | "retry"),
   verified: vi.fn<(bucket: string, path: string) => Promise<number | null>>(async () => 10),
+  limit: vi.fn<(key: string, limit: number) => Promise<boolean>>(async () => true),
   resolve: vi.fn<(url: string) => Promise<{ outcome: "post"; url: string; key: string; handle: string | null } | { outcome: "refuse"; message: string; why: string } | { outcome: "undecided"; why: string }>>(async () => ({ outcome: "undecided", why: "network" })),
 }));
 
 vi.mock("@/lib/course/post-link-resolve", () => ({ resolvePostLink: h.resolve }));
+vi.mock("@/lib/rate-limit", () => ({ rateLimit: h.limit }));
 
 vi.mock("@/lib/auth/guards", () => ({ requireSession: async () => h.profile }));
 vi.mock("@/lib/course/complete", () => ({ completionBlock: h.block }));
@@ -58,6 +60,7 @@ beforeEach(() => {
   h.may.mockReset().mockResolvedValue(true);
   h.verified.mockReset().mockResolvedValue(10);
   h.resolve.mockReset().mockResolvedValue({ outcome: "undecided", why: "network" });
+  h.limit.mockReset().mockResolvedValue(true);
   h.db = makeTestDb(
     {
       lessons: [{ id: LESSON }],
@@ -254,6 +257,30 @@ describe("lecture tasks (r12)", () => {
     h.resolve.mockResolvedValue({ outcome: "refuse", message: "This short link does not lead to a LinkedIn post. Open your post, tap the three dots, choose Copy link to post, and paste that.", why: "left_linkedin" });
     expect((await submitLinkAssignment(A, "https://lnkd.in/abc")).error).toMatch(/does not lead to a LinkedIn post.*Copy link to post/);
     expect(subs()).toEqual([]);
+  });
+  it("a student who may no longer send is told so before any lookup", async () => {
+    setTask({ submission_type: "linkedin" });
+    row("approved");
+    const locked = await submitLinkAssignment(A, "https://lnkd.in/dAbC123");
+    expect(locked.error).toBeTruthy();
+    setTask({ submission_type: "linkedin", due_at: "2020-01-01T00:00:00Z", allow_late: false });
+    h.db.tables.submissions.length = 0;
+    expect((await submitLinkAssignment(A, "https://lnkd.in/dAbC123")).error).toBeTruthy();
+    expect(h.resolve).not.toHaveBeenCalled();
+    expect(h.limit).not.toHaveBeenCalled();
+  });
+  it("lookups are limited for each student; past the limit the link is kept as pasted, never refused", async () => {
+    setTask({ submission_type: "linkedin" });
+    h.limit.mockResolvedValue(false);
+    expect(await submitLinkAssignment(A, "https://lnkd.in/dAbC123")).toEqual({ error: null });
+    expect(h.limit).toHaveBeenCalledWith("task-link-lookup:s1", 6);
+    expect(h.resolve).not.toHaveBeenCalled();
+    expect(subs()[0]).toMatchObject({ status: "pending_review", link_url: "https://lnkd.in/dAbC123", link_key: "li:short:dAbC123" });
+    // A clear post link does not touch the limit at all.
+    h.db.tables.submissions.length = 0;
+    h.limit.mockClear();
+    expect(await submitLinkAssignment(A, POST)).toEqual({ error: null });
+    expect(h.limit).not.toHaveBeenCalled();
   });
   it("the old app's text box takes a short link the same way", async () => {
     setTask({ submission_type: "linkedin" });
