@@ -418,12 +418,39 @@ describe("opening a screen once", () => {
     expect(push).toHaveBeenCalledTimes(1);
   });
 
-  it("an open that never showed up does not swallow taps for ever", () => {
+  it("an open that never showed up does not swallow taps for ever; the second try cannot put the screen on top of itself", () => {
+    const navigate = router.navigate as jest.Mock;
+    navigate.mockClear();
     expect(pushOnce("/doubt/1")).toBe(true);
     // The navigator let it fall: the screen in front never changed.
     now += LOST_OPEN_MS + 10;
     expect(pushOnce("/doubt/1")).toBe(true);
+    // Sent as "navigate": had the first open only been slow, the navigator stays on that screen.
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith("/doubt/1");
+    // And it is still one tap, one open.
+    now += 100;
+    expect(pushOnce("/doubt/1")).toBe(false);
+  });
+
+  it("a screen that took a second to show: a tap made meanwhile and handled just after it shows is still the same tap", () => {
+    expect(pushOnce("/doubt/1")).toBe(true);
+    // The screen shows 1.2 seconds later; the waiting tap is handled 50 ms after that.
+    now += 1200;
+    noteRouteChange();
+    now += 50;
+    expect(pushOnce("/doubt/1")).toBe(false);
+    // Well after it showed (the student came back to the list): the row opens again.
+    now += SAME_OPEN_MS;
+    expect(pushOnce("/doubt/1")).toBe(true);
     expect(push).toHaveBeenCalledTimes(2);
+  });
+
+  it("the clock going backwards never swallows a tap", () => {
+    expect(pushOnce("/doubt/1")).toBe(true);
+    now -= 60_000;
+    expect(pushOnce("/doubt/1")).toBe(true);
   });
 });
 

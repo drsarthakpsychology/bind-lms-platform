@@ -202,12 +202,10 @@ export const SAME_OPEN_MS = 500;
  * open counted as lost, and the next tap on the row believed.
  */
 export const LOST_OPEN_MS = 1500;
-let lastOpen: { href: string; at: number; turn: number } | null = null;
-let routeTurn = 0;
-
+let lastOpen: { href: string; at: number; /** When the screen in front changed after this open. */ landedAt: number | null } | null = null;
 /** The screen in front changed (told by the app's root on every navigation): the last open has landed. */
 export function noteRouteChange(): void {
-  routeTurn += 1;
+  if (lastOpen && lastOpen.landedAt === null) lastOpen.landedAt = Date.now();
 }
 
 /**
@@ -215,24 +213,30 @@ export function noteRouteChange(): void {
  * same screen twice, so Back then seemed to need two presses. Returns false when skipped.
  *
  * Only a true repeat is dropped, and a different screen always opens. The same screen again:
- *  - the first open landed (the screen in front changed): dropped within SAME_OPEN_MS;
+ *  - the first open landed (the screen in front changed): dropped for SAME_OPEN_MS after it
+ *    LANDED. Counted from the landing, not from the tap: on a slow phone the screen can take
+ *    a second to show, and a second tap made meanwhile is handled just after it does.
  *  - it has not landed yet: dropped until it lands or LOST_OPEN_MS has passed. After that
  *    the first open is counted as lost (the navigator let it fall while it was busy) and the
- *    tap goes through, so a lost open never needs more than one more tap.
+ *    tap goes through, so a lost open never needs more than one more tap. That second try
+ *    goes as "navigate": if the first open was only slow and is in front by then, the
+ *    navigator stays on it instead of putting the same screen on top of itself.
  */
 export function pushOnce(to: Parameters<typeof router.push>[0]): boolean {
   const href = typeof to === "string" ? to : JSON.stringify(to);
   const now = Date.now();
-  // A clock that went backwards must never swallow a tap, so a negative gap counts as "long ago".
-  const gap = lastOpen ? now - lastOpen.at : Infinity;
-  if (lastOpen && lastOpen.href === href && gap >= 0) {
-    const landed = lastOpen.turn !== routeTurn;
-    if (gap < (landed ? SAME_OPEN_MS : LOST_OPEN_MS)) return false;
+  let again = false;
+  if (lastOpen && lastOpen.href === href) {
+    // A clock that went backwards must never swallow a tap, so a negative gap counts as "long ago".
+    const since = now - (lastOpen.landedAt ?? lastOpen.at);
+    if (since >= 0 && since < (lastOpen.landedAt === null ? LOST_OPEN_MS : SAME_OPEN_MS)) return false;
+    again = lastOpen.landedAt === null && now - lastOpen.at >= LOST_OPEN_MS;
   }
   const before = lastOpen;
-  lastOpen = { href, at: now, turn: routeTurn };
+  lastOpen = { href, at: now, landedAt: null };
   try {
-    router.push(to);
+    if (again && typeof router.navigate === "function") router.navigate(to);
+    else router.push(to);
   } catch (e) {
     // The screen did not open: the next tap on it must go through.
     lastOpen = before;
