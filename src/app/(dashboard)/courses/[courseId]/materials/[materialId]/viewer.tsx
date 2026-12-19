@@ -89,7 +89,7 @@ export function MaterialViewer({
           // Raw storage error goes to logs, not the student.
           if (!cancelled) {
             fail(`HTTP ${res.status}`);
-            setError("Couldn't open this material.");
+            setError("This did not open on our side. Reload the page in a minute.");
           }
           return;
         }
@@ -97,7 +97,7 @@ export function MaterialViewer({
       } catch (e) {
         if (!cancelled) {
           fail(e);
-          setError("Couldn't open this material.");
+          setError("This did not open. Check your internet and reload the page.");
         }
       }
     })();
