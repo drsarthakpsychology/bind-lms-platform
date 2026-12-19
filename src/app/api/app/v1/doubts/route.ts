@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { idempotencyKey } from "@/lib/idempotency";
 import { askDoubt } from "@/app/(dashboard)/doubts/actions";
 import { loadMyCohorts } from "@/lib/cohorts/access";
 import { doubtsReady, loadDoubts } from "@/lib/doubts/data";
@@ -33,9 +34,10 @@ const askSchema = z.object({
 });
 
 /** POST /api/app/v1/doubts: the website's askDoubt (it rate limits, files complaints privately, answers a resent doubt with the first one, and stores I agree on the posting rules). */
-export const POST = appRoute({ auth: "bearer", gates: GATES.doubts }, async ({ body }): Promise<AskDoubtResult> => {
+export const POST = appRoute({ auth: "bearer", gates: GATES.doubts }, async ({ req, body }): Promise<AskDoubtResult> => {
   const input = await body(askSchema, 32_000);
-  const r = await askDoubt(input);
+  // An `Idempotency-Key` header counts as the clientId (askDoubt answers a resent doubt with the first one).
+  const r = await askDoubt({ ...input, clientId: input.clientId ?? idempotencyKey(req) ?? undefined });
   if (r.error || !r.id) throw doubtError(r.error ?? "Couldn't post it. Try again.");
   return { id: r.id };
 });

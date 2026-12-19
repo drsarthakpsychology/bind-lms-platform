@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { trackJob } from "@/lib/jobs/runs";
 import { runDoubtFollowups } from "./followup";
 import { cronResponse, cronAuthorized } from "../respond";
 
@@ -15,5 +16,6 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   // A crash inside the sweep answers 500 (a failed run) and goes to Sentry.
-  return cronResponse("doubt-followup", await runDoubtFollowups());
+  // Recorded in job_runs (start, end, result, error). A throw is recorded, then passed on as before.
+  return trackJob("doubt-followup", async () => cronResponse("doubt-followup", await runDoubtFollowups()));
 }

@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   db: null as unknown as TestDb,
   profile: { id: "s1", role: "student" } as { id: string; role: string } | null,
   removed: [] as string[][],
+  storageDown: false,
   block: vi.fn(async () => "ok" as "ok" | "not_found" | "needs_submission" | "retry"),
   access: vi.fn(async () => ({ ok: true })),
   may: vi.fn(async () => true as boolean | "retry"),
@@ -17,7 +18,14 @@ const h = vi.hoisted(() => ({
 vi.mock("@/lib/auth/guards", () => ({ requireSession: async () => h.profile }));
 vi.mock("@/lib/course/complete", () => ({ completionBlock: h.block }));
 vi.mock("@/lib/enrollment", () => ({ canAccessLesson: h.access }));
-vi.mock("@/lib/storage-verify", () => ({ verifyObjectExists: h.verified }));
+vi.mock("@/lib/storage-verify", () => ({
+  verifyObjectExists: h.verified,
+  checkObject: async (bucket: string, path: string) => {
+    if (h.storageDown) return { state: "unknown" };
+    const size = await h.verified(bucket, path);
+    return size === null ? { state: "missing" } : { state: "ok", size };
+  },
+}));
 vi.mock("@/lib/course/content-access", () => ({ mayOpenCourseContent: h.may }));
 vi.mock("@/lib/supabase/server", () => {
   const client = () => ({
@@ -41,6 +49,7 @@ const subs = () => h.db.tables.submissions;
 beforeEach(() => {
   h.profile = { id: "s1", role: "student" };
   h.removed = [];
+  h.storageDown = false;
   h.block.mockReset().mockResolvedValue("ok");
   h.access.mockReset().mockResolvedValue({ ok: true });
   h.may.mockReset().mockResolvedValue(true);
@@ -420,6 +429,56 @@ describe("lecture tasks (r12)", () => {
     it("a link task takes no files", async () => {
       setTask({ submission_type: "linkedin" });
       expect((await submitWithFiles(A, "", [f("a.pdf")])).error).toMatch(/takes a link/);
+    });
+
+    describe("the same send arriving twice (upload completion is safe to repeat)", () => {
+      const paths = () => h.db.tables.submission_files.map((r) => r.storage_path);
+      it("sent again after a lost answer: same answer, one row per file, not counted as a change, no upload removed", async () => {
+        const first = await submitWithFiles(A, "n", [f("a.pdf"), f("b.pdf")]);
+        const again = await submitWithFiles(A, "n", [f("a.pdf"), f("b.pdf")]);
+        expect(first.error).toBeNull();
+        expect(again).toEqual({ error: null, submissionId: first.submissionId });
+        expect(paths()).toEqual([`${A}/s1/1-a.pdf`, `${A}/s1/1-b.pdf`]);
+        expect(subs()).toHaveLength(1);
+        expect(Number(subs()[0].resend_count ?? 0)).toBe(0);
+        expect(h.removed).toEqual([]);
+      });
+      it("sent again when the task takes no changes: still the first answer, never an error for work that was saved", async () => {
+        setTask({ submission_type: "file", resubmit: "never" });
+        expect((await submitWithFiles(A, "", [f("a.pdf")])).error).toBeNull();
+        expect((await submitWithFiles(A, "", [f("a.pdf")])).error).toBeNull();
+        expect(paths()).toEqual([`${A}/s1/1-a.pdf`]);
+        expect(h.removed).toEqual([]);
+      });
+      it("a double tap (two at once): one hand-in, each file once, and the files stay in storage", async () => {
+        const [a, b] = await Promise.all([submitWithFiles(A, "", [f("a.pdf"), f("b.pdf")]), submitWithFiles(A, "", [f("a.pdf"), f("b.pdf")])]);
+        expect(a.error).toBeNull();
+        expect(b.error).toBeNull();
+        expect(subs()).toHaveLength(1);
+        expect([...paths()].sort()).toEqual([`${A}/s1/1-a.pdf`, `${A}/s1/1-b.pdf`]);
+        expect(h.removed).toEqual([]);
+      });
+      it("a double tap with the one-file-once rule in the database: the second is told it worked, nothing is taken away", async () => {
+        h.db.unique.submission_files = [["submission_id", "storage_path"]];
+        const [a, b] = await Promise.all([submitWithFiles(A, "", [f("a.pdf")]), submitWithFiles(A, "", [f("a.pdf")])]);
+        expect([a.error, b.error]).toEqual([null, null]);
+        expect(subs()).toHaveLength(1);
+        expect(paths()).toEqual([`${A}/s1/1-a.pdf`]);
+        expect(h.removed).toEqual([]);
+      });
+      it("a change with a new file keeps the earlier ones and adds only the new one", async () => {
+        await submitWithFiles(A, "", [f("a.pdf")]);
+        expect((await submitWithFiles(A, "", [f("a.pdf"), f("c.pdf")])).error).toBeNull();
+        expect(paths()).toEqual([`${A}/s1/1-a.pdf`, `${A}/s1/1-c.pdf`]);
+      });
+      it("storage cannot be asked: a plain try again, nothing written and no upload removed", async () => {
+        h.storageDown = true;
+        expect((await submitWithFiles(A, "", [f("a.pdf")])).error).toBe("Your files could not be checked just now. They are kept. Try again in a moment.");
+        expect(subs()).toEqual([]);
+        expect(h.removed).toEqual([]);
+        h.storageDown = false;
+        expect((await submitWithFiles(A, "", [f("a.pdf")])).error).toBeNull();
+      });
     });
   });
 });

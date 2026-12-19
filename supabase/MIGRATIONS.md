@@ -162,6 +162,7 @@ order; ignore those numbers for these three.)
 | 114 | `2026_12_15_fk_set_null.sql` | Removing an admin no longer fails because they once approved practice content. | New. Any time. 15 Dec check: cards, sim_cases and sct_items change; scoring_corrections and pair_sessions are left as they are (their columns must always have a value). | |
 | 115 | `2026_12_15_keep_student_work.sql` | Keep student work: a task that has hand-ins can no longer be deleted by accident. | New. Paste only after the round 15 website update is live. 15 Dec check: the link still says "delete with it"; 0 hand-ins live. | |
 | 116 | `2026_12_15_repo_backfill.sql` | Writes down rules that are already live (one hand-in per student per task, row security on two tables). Changes nothing live. | New. Any time. 15 Dec check: the one hand-in rule and both row security switches are already live, so this changes nothing. | |
+| 117 | `2026_12_19_idempotency_and_job_runs.sql` | A write sent twice happens once; failed phone notifications are sent again; every scheduled job records its runs; a file is attached to a hand-in only once. | New. Paste any time. The site works without it. 19 Dec check: none of its tables exist live; 0 hand-in files live. | |
 
 ## Files in `src/migrations_pending/` (older practice features)
 
@@ -206,3 +207,4 @@ On 14 Nov every table they make existed live.
 | --- | --- |
 | `2026_12_05_rls_initplan_UNDO.sql` | `2026_12_05_rls_initplan.sql`: puts every read rule back as it was on 5 Dec. |
 | `2026_12_15_keep_student_work_UNDO.sql` | `2026_12_15_keep_student_work.sql`: deleting a task deletes its hand-ins again. |
+| `2026_12_19_idempotency_and_job_runs_UNDO.sql` | `2026_12_19_idempotency_and_job_runs.sql`: removes its three record tables and the one-file-once rule. |

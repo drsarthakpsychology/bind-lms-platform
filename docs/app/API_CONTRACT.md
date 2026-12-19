@@ -67,6 +67,20 @@ Every successful GET (the `{ ok: true }` JSON answers) carries an `ETag` and `Ca
 | 500 | `server_error` with `details.retry: true` | The database could not be reached for a moment. Header `Retry-After: 2`, `details.retryAfterSeconds`. Status and code stay those of any server error (never 503: older app builds read every 503 as "not set up yet") | Wait and ask again; show "try again", never empty data |
 | 503 | `unavailable` | A server part is not set up yet | Show the message |
 
+### Sending a write once (optional)
+
+A write may carry an `Idempotency-Key` header (8 to 100 characters of letters, digits, `_ . : -`), or the same value as `clientId` in the body where the route lists it. Make one key per thing the person does (one filled form, one tap on Send) and send the same key again on every retry of it. Helper: `once` in `src/lib/idempotency.ts`.
+
+- The same key again, after the first finished: the first answer comes back and nothing is written a second time. This holds for as long as the key is kept (two days, then the nightly clean-up removes it).
+- The same key while the first is still running: the server waits a few seconds for it, then answers 409 `conflict`. Nothing was written twice; reload before sending again.
+- The first try failed: the key is free, so the retry runs.
+- The same key with a different body: 400 `bad_request`.
+- No key: exactly as before. Older app builds need no change.
+
+Routes that take it today: `assignments/:id/{files,text,audio,link,quiz}` (header or `clientId`), `doubts` (header or `clientId`), `doubts/:id/replies` (header or `clientId`), `wall/posts` and `wall/posts/:postId/replies` (header or `clientId`), `clinic/opd/logs` (header), `admin/messages` (header), `admin/doubts/:id/reply` (header). `clinic/leave` and `clinic/leave/early` keep their own `clientId`.
+
+A file hand-in is also safe to send twice with no key: `assignments/:id/files` with files that are already on the hand-in answers as the first time. When storage cannot be asked it answers 503 `unavailable` ("Your files could not be checked just now..."): the uploads are kept, send the same request again.
+
 ### Lists
 
 Lists that can grow take `?limit=` (default 30, max 100) and `?cursor=`. The answer is `Page<T> = { items: T[]; nextCursor: string | null }`. Pass `nextCursor` back as `cursor` for the next page. `null` means the end.
@@ -501,6 +515,7 @@ Notification bodies are sent as `MessageBlock[]` (paragraphs, headings, lists, w
 | `supabase/migrations_pending/2026_11_15_app_deletion_requests.sql` | `app_deletion_requests` (account deletion requests from the app) | Requests still reach the super admin as a bell notice and push; only the stored list is missing |
 | `supabase/migrations_pending/2026_11_15_app_devices.sql` | `app_devices` (one row per phone), `app_device_changes` (the phone-change log and admin allowances), `app_notification_prefs` | Everything works; the one-phone rule and the change limit are not enforced, push is not sent, preferences stay on the phone |
 | `supabase/migrations_pending/2026_11_16_clinic.sql` | The clinic tables: timetable, sessions, QR secrets, attendance, leave, OPD settings, batches, case quotas, OPD days, case logs (routes in `API_CONTRACT_CLINIC.md`) | Every `/clinic/**` route answers 503 `unavailable` |
+| `supabase/migrations_pending/2026_12_19_idempotency_and_job_runs.sql` | `idempotency_keys` (a write sent twice happens once), `push_retry` (failed pushes are sent again), `job_runs` (a record of every scheduled job run), one-file-once rule on `submission_files` | Everything works; a keyed write is not protected, failed pushes are dropped as before, job runs are not recorded |
 
 ## 5. Change rules
 

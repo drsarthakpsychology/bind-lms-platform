@@ -18,6 +18,8 @@ export async function openAssignment(profile: Profile, assignmentId: string) {
 export function submitError(error: string): ApiFail {
   if (error === "Not authorized.") return new ApiFail("forbidden", error);
   if (/already (been )?(approved|graded)|can't be edited|can't be taken back|due time has passed|changed in the meantime/i.test(error)) return new ApiFail("conflict", error);
+  // Storage could not be asked: nothing is wrong with the upload, and the same send can be tried again (503).
+  if (/could not be checked just now/i.test(error)) return new ApiFail("unavailable", error);
   if (/^Could not save|saving the submission failed|^Run the database step/i.test(error)) return new ApiFail("server_error", error);
   return new ApiFail("bad_request", error);
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cronAuthorized, cronCrash, cronResponse } from "@/app/api/cron/respond";
+import { trackJob } from "@/lib/jobs/runs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,13 +20,20 @@ export async function GET(req: Request) {
   }
 
   const task = new URL(req.url).searchParams.get("task") ?? "";
-  try {
-    return await runTask(task);
-  } catch (e) {
-    // A crash answers 500 (the GitHub run fails and alerts) and goes to Sentry.
-    return cronCrash(task, e);
-  }
+  // Every run is recorded (start, end, result, error) in job_runs, once that database step is in.
+  const run = async () => {
+    try {
+      return await runTask(task);
+    } catch (e) {
+      // A crash answers 500 (the GitHub run fails and alerts) and goes to Sentry.
+      return cronCrash(task, e);
+    }
+  };
+  return TASKS.has(task) ? trackJob(`internal:${task}`, run) : run();
 }
+
+/** The tasks that exist. Only these are recorded. */
+const TASKS = new Set(["keepalive", "prune-logs", "infra-snapshot", "alumni-transition", "release-scheduled", "clinic-reminders", "task-reminders", "start-reminders", "push-receipts", "send-reminders", "drain-email-queues"]);
 
 async function runTask(task: string): Promise<NextResponse> {
   switch (task) {
@@ -49,7 +57,11 @@ async function runTask(task: string): Promise<NextResponse> {
         .from("provider_health")
         .delete()
         .lt("updated_at", cutoff);
-      return cronResponse(task, { errors: [usageErr?.message, healthErr?.message].filter((x): x is string => Boolean(x)), pruned_usage: count ?? 0 });
+      // Also the housekeeping of this round's small tables (each is quiet before its database step).
+      const [{ pruneIdempotencyKeys }, { prunePushRetry }, { pruneJobRuns }] = await Promise.all([import("@/lib/idempotency"), import("@/lib/app-api/push-retry"), import("@/lib/jobs/runs")]);
+      const [keys, pushes, runs] = await Promise.all([pruneIdempotencyKeys(admin), prunePushRetry(admin), pruneJobRuns(admin)]);
+      const errors = [usageErr?.message, healthErr?.message, keys.error && `idempotency_keys: ${keys.error}`, pushes.error && `push_retry: ${pushes.error}`, runs.error && `job_runs: ${runs.error}`].filter((x): x is string => Boolean(x));
+      return cronResponse(task, { errors, pruned_usage: count ?? 0 });
     }
     case "infra-snapshot": {
       // Write a daily usage snapshot for /admin/infra history + prune to the
@@ -104,10 +116,12 @@ async function runTask(task: string): Promise<NextResponse> {
     case "clinic-reminders": {
       // Smart reminders (every 10 minutes): OPD today, session in 30 minutes,
       // forgot to scan out, log your cases, only 1 leave left. Each is sent once.
-      // Also checks the delivery receipts of earlier pushes and clears dead phones.
-      const [{ runRemindersNow }, { checkReceipts }] = await Promise.all([import("@/lib/reminders/run"), import("@/lib/app-api/push-receipts")]);
+      // Also checks the delivery receipts of earlier pushes and clears dead phones,
+      // and sends again the pushes Expo did not take (a few tries, then given up).
+      const [{ runRemindersNow }, { checkReceipts }, { retryFailedPushes }] = await Promise.all([import("@/lib/reminders/run"), import("@/lib/app-api/push-receipts"), import("@/lib/app-api/push-retry")]);
       const report = await runRemindersNow();
       const receipts = await checkReceipts();
+      const pushRetry = await retryFailedPushes();
       // OPD preference rounds: one "last day" notice per round to students with
       // no answer (send-once key). In its own try, so it never stops the rest.
       let rounds: unknown;
@@ -119,7 +133,7 @@ async function runTask(task: string): Promise<NextResponse> {
       }
       // A missing database step is reported in the note, not as a failure
       // (this runs every 10 minutes; a crash still answers 500).
-      return cronResponse(task, { ...report, receipts, rounds, errors: [] });
+      return cronResponse(task, { ...report, receipts, pushRetry, rounds, errors: [] });
     }
     case "task-reminders": {
       // Lecture tasks (every 30 minutes): "due tomorrow" and "due now" to must-do
@@ -139,8 +153,8 @@ async function runTask(task: string): Promise<NextResponse> {
       return cronResponse(task, { ...report });
     }
     case "push-receipts": {
-      const { checkReceipts } = await import("@/lib/app-api/push-receipts");
-      return NextResponse.json({ ok: true, task, ...(await checkReceipts()) });
+      const [{ checkReceipts }, { retryFailedPushes }] = await Promise.all([import("@/lib/app-api/push-receipts"), import("@/lib/app-api/push-retry")]);
+      return NextResponse.json({ ok: true, task, ...(await checkReceipts()), pushRetry: await retryFailedPushes() });
     }
     case "send-reminders": {
       // No daily digest exists yet. Nothing is sent and nothing is logged

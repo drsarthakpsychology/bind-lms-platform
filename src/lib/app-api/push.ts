@@ -1,7 +1,9 @@
 import "server-only";
 import { after } from "next/server";
 import { activePushTargets, dropPushTokens } from "./devices";
+import { CHUNK, postBatch, type ExpoMessage } from "./push-expo";
 import { keepTickets, type Ticket } from "./push-receipts";
+import { recordFailedPush } from "./push-retry";
 import { loadPrefsMany, type PushKind } from "./prefs";
 import { toAppTarget } from "./target";
 import type { PushData } from "./contract";
@@ -19,14 +21,12 @@ import type { PushData } from "./contract";
  * preferences allow that kind. Expo's "DeviceNotRegistered" answers clear
  * the dead token at once; the other tickets are kept and their receipts
  * checked later by the cron (push-receipts.ts), which clears tokens Google or
- * Apple say are dead.
+ * Apple say are dead. A batch Expo did not take is kept and sent again by the
+ * cron (push-retry.ts), a few times, then given up.
  */
 export type BellRow = { id?: string | null; user_id: string; type?: string | null; title: string; body?: string | null; href?: string | null };
 
-const EXPO_URL = "https://exp.host/--/api/v2/push/send";
-const CHUNK = 100;
-
-export type ExpoMessage = { to: string; title: string; body: string; sound: "default"; data: PushData; channelId: string; priority: "high" };
+export type { ExpoMessage };
 
 /** The messages to send, after the preference filter. Pure apart from its inputs. */
 export function buildMessages(
@@ -78,26 +78,18 @@ export async function sendPush(rows: readonly BellRow[], kind: PushKind, opts: {
     const userOf = new Map(targets.map((t) => [t.token, t.userId]));
     for (let i = 0; i < messages.length; i += CHUNK) {
       const batch = messages.slice(i, i + CHUNK);
-      const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" };
-      if (process.env.EXPO_ACCESS_TOKEN) headers.Authorization = `Bearer ${process.env.EXPO_ACCESS_TOKEN}`;
-      const res = await f(EXPO_URL, { method: "POST", headers, body: JSON.stringify(batch), signal: AbortSignal.timeout(8000) }).catch(() => null);
-      if (!res || !res.ok) {
-        console.warn("push: Expo did not take the batch:", res ? res.status : "no answer");
+      const out = await postBatch(batch, userOf, f);
+      if (out.state !== "taken") {
+        console.warn("push: Expo did not take the batch:", out.why);
+        // Kept for the cron to send again. A send that may have gone through is kept for the record only.
+        await recordFailedPush({ kind, messages: batch, userOf, why: out.why, retry: out.state === "refused" });
         continue;
       }
-      const json = (await res.json().catch(() => null)) as { data?: { status?: string; id?: string; details?: { error?: string } }[] } | null;
-      (json?.data ?? []).forEach((t, j) => {
-        const to = batch[j]?.to;
-        if (!to) return;
-        if (t?.status === "ok") {
-          accepted++;
-          if (t.id) tickets.push({ ticketId: t.id, token: to, userId: userOf.get(to) ?? "" });
-          return;
-        }
-        const why = t?.details?.error ?? "Unknown";
-        refused[why] = (refused[why] ?? 0) + 1;
-        if (why === "DeviceNotRegistered") dead.push(to);
-      });
+      accepted += out.accepted;
+      tickets.push(...out.tickets);
+      dead.push(...out.dead);
+      for (const [why, n] of Object.entries(out.refused)) refused[why] = (refused[why] ?? 0) + n;
+      if (out.again.length) await recordFailedPush({ kind, messages: out.again, userOf, why: "MessageRateExceeded", retry: true });
     }
     if (dead.length) await dropPushTokens(dead);
     await keepTickets(tickets.filter((t) => t.userId));
