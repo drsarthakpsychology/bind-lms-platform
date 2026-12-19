@@ -55,7 +55,7 @@ export function ErrorV2({ onRetry, digest, homeHref }: { onRetry: () => void; di
       actions={
         <>
           <button type="button" onClick={onRetry} className={cn(primaryButton, "w-full sm:w-fit sm:min-w-48")}>
-            <RotateCcw aria-hidden /> Try again
+            <RotateCcw aria-hidden /> Reload
           </button>
           {homeHref ? (
             <Link href={homeHref} className={cn(quietButton, "min-h-[3.25rem] w-full sm:w-fit")}>
@@ -65,7 +65,7 @@ export function ErrorV2({ onRetry, digest, homeHref }: { onRetry: () => void; di
         </>
       }
     >
-      Nothing you did is lost. Check your internet, then try again.
+      {digest ? "Reload the page. If it happens again, send us the code below." : "Reload the page. If it happens again, tell the VIBHA team."}
     </StateFrame>
   );
 }

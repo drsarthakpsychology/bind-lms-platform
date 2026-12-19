@@ -206,7 +206,7 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
     const t = tab;
     const cur = gameOf(t);
     return new Promise((resolve) => {
-      if (!cur) return resolve({ ok: false, error: LOAD_FAIL });
+      if (!cur) return resolve({ ok: false, error: "Reload the page to carry on with this case." });
       setError(null);
       startTransition(async () => {
         const res = await dailyMove({ mode: modeOf(t), caseId: cur.view.caseId, log: cur.log, action: { t: "hint" }, format: "workup" }).catch(() => null);

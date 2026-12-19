@@ -73,7 +73,7 @@ export async function RevisitPage({ kind, page }: { kind: "saved" | "wrong"; pag
                 Save any question to keep it here.
               </EmptySticker>
             ) : (
-              <p className="font-semibold">Your saved questions did not load. Check your internet and reload the page.</p>
+              <p className="font-semibold">Your saved questions did not load on our side. Reload the page in a minute.</p>
             )
           ) : (
             <EmptySticker sticker="sunlit-dog" title="No wrong answers to look at.">

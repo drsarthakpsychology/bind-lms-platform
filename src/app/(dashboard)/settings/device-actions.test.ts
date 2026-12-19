@@ -74,13 +74,13 @@ describe("device actions", () => {
 describe("review fixes", () => {
   it("a browser sign-out that was not saved says so plainly, and nothing else is changed", async () => {
     h.endOne.mockResolvedValue(false);
-    expect((await signOutOneDevice("browser", "0123456789abcdef")).error).toBe("That device was not signed out. Check your internet and try again.");
+    expect((await signOutOneDevice("browser", "0123456789abcdef")).error).toBe("That device was not signed out. Reload the page and try again.");
     expect(h.clearTok).not.toHaveBeenCalled();
   });
 
   it("sign out all others that could not be saved is an error, with nothing else signed out", async () => {
     h.endOthers.mockResolvedValue("failed");
-    expect((await signOutOtherDevices()).error).toBe("The other devices were not signed out. Check your internet and try again.");
+    expect((await signOutOtherDevices()).error).toBe("The other devices were not signed out on our side. Try again in a minute.");
     expect(h.setTok).not.toHaveBeenCalled();
     expect(h.phonesAll).not.toHaveBeenCalled();
     expect(h.supaSignOut).not.toHaveBeenCalled();

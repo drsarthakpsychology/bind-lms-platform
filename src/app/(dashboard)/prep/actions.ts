@@ -162,7 +162,7 @@ const GRACE_MS = MOCK_GRACE_MS;
 /** Submit a mock (also called by the timer at time-up). Scored on the server against the stored paper. */
 export async function submitMock(input: z.input<typeof submitSchema>): Promise<MockResultView | { error: string }> {
   const parsed = submitSchema.safeParse(input);
-  if (!parsed.success) return { error: "Your answers did not reach us. They are still here. Submit again." };
+  if (!parsed.success) return { error: "This paper was not accepted on our side, and sending it again will not help. Tell the VIBHA team what happened." };
   const d = parsed.data;
   const spec = specById(d.specId);
   if (!spec) return { error: "That mock doesn't exist." };

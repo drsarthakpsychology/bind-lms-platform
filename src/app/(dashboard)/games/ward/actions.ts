@@ -18,7 +18,7 @@ import { cappedOutcome, itemKey, POINTS_KEPT } from "@/lib/hints/rules";
 
 const id = z.string().min(1).max(40);
 
-const FAIL = "This did not load. Check your internet and try again.";
+const FAIL = "This did not load on our side. Try again in a minute.";
 
 export type WardSolo = { ok: true; token: string; scene: Scene; reveal?: WardReveal; end?: WardEnd | null; xp?: number; saved?: boolean } | { ok: false; error: string };
 

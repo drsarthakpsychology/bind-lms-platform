@@ -24,7 +24,7 @@ export async function saveMobileNumber(raw: string): Promise<{ error: string | n
     .update({ mobile_number: number })
     .eq("id", profile.id);
 
-  if (error) return { error: "Your number was not saved. Check your internet and try again." };
+  if (error) return { error: "Your number was not saved on our side. Try again in a minute." };
   revalidatePath("/dashboard");
   return { error: null };
 }
@@ -40,7 +40,7 @@ export async function skipMobileNumber(): Promise<{ error: string | null }> {
     .update({ mobile_prompt_skipped_at: new Date().toISOString() })
     .eq("id", profile.id);
 
-  if (error) return { error: "That did not close. Check your internet and try again." };
+  if (error) return { error: "That did not close on our side. Try again in a minute." };
   revalidatePath("/dashboard");
   return { error: null };
 }

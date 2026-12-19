@@ -102,6 +102,21 @@ describe("MockExam", () => {
     fireEvent.click(screen.getByRole("button", { name: /Try again/ }));
     await screen.findByRole("heading", { name: "Time" });
   });
+  it("a paper that got no answer blames the connection; one the server refused shows the server's own reason", async () => {
+    start.mockResolvedValue(paper());
+    submit.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce({ error: "This paper was not accepted on our side." });
+    render(<MockExam specId="x" title="Test mock" intro={<p>Intro</p>} />);
+    fireEvent.click(screen.getByRole("button", { name: /Start the mock/ }));
+    await screen.findByText(/Question 1 of 4/);
+    fireEvent.click(screen.getByRole("button", { name: /^Submit$/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Submit now/ }));
+    const first = await screen.findByRole("alert");
+    expect(first).toHaveTextContent("Check your internet");
+    expect(first).not.toHaveTextContent("Failed to fetch");
+    fireEvent.click(screen.getByRole("button", { name: /Try again/ }));
+    await screen.findByText("This paper was not accepted on our side.");
+    expect(screen.getByRole("alert")).not.toHaveTextContent("Check your internet");
+  });
   it("the How it works button opens the rules during the paper and keeps the answers", async () => {
     start.mockResolvedValue(paper());
     render(<MockExam specId="x" title="Test mock" intro={<p>Intro</p>} rules={<p>Right: +4. Wrong: minus 1.</p>} />);

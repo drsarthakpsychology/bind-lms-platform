@@ -89,7 +89,7 @@ export function CasePicker({ cases, recycled = false }: { cases: CaseCard[]; rec
       });
       if (!res.ok) {
         const j = await res.json().catch(() => null);
-        setError(j?.error ?? "The session did not start. Check your internet and start it again.");
+        setError(j?.error ?? "The session did not start on our side. Try again in a minute.");
         return;
       }
       const j = (await res.json()) as { sessionId: string };

@@ -40,13 +40,13 @@ export function ErrorState({
         <div className="space-y-1.5">
           <h2 className="text-h2">This did not load</h2>
           <p className="mx-auto max-w-sm text-small text-muted-foreground">
-            Nothing you did is lost. Check your internet, then try again.
+            {digest ? "Reload the page. If it happens again, send us the code below." : "Reload the page. If it happens again, tell the VIBHA team."}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Button onClick={onRetry} variant="default">
             <RotateCcw className="size-4" aria-hidden />
-            Try again
+            Reload
           </Button>
           {homeHref ? (
             <Button asChild variant="outline">

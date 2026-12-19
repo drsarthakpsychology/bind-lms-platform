@@ -20,7 +20,7 @@ import type { CaseDoc, CaseFileResult, CaseFileView, ClaimView } from "@/lib/lea
  * with `server: false`).
  */
 
-const FAIL = "This did not load. Check your internet and try again.";
+const FAIL = "This did not load on our side. Try again in a minute.";
 const EXPIRED = "This case file has expired. Open a new one.";
 
 function newRun() {
@@ -80,7 +80,7 @@ const OPEN_ERROR = {
   closed: "The case is closed.",
   used: "That move was already used. Reload the case to carry on.",
   missing: FAIL,
-  store: "This case did not load. Check your internet and try again.",
+  store: "This case did not load on our side. Try again in a minute.",
   expired: EXPIRED,
 } as const;
 
