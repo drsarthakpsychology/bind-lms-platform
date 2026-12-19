@@ -15,7 +15,7 @@ import { cappedOutcome, itemKey, POINTS_KEPT } from "@/lib/hints/rules";
 
 /** MSE Lab on the server: a finding's answer never reaches the browser before it is tagged. */
 
-const FAIL = "That didn't load. Try again.";
+const FAIL = "This did not load. Check your internet and try again.";
 
 export type MseDeal = { ok: true; token: string; run: string; excerpt: PublicExcerpt } | { ok: false; error: string };
 

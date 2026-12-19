@@ -168,7 +168,7 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
       setPhase("result");
       window.scrollTo({ top: 0 });
     } catch (e) {
-      setError(e instanceof Error && e.message ? e.message : "Couldn't submit. Your answers are still here.");
+      setError(e instanceof Error && e.message ? e.message : "Not submitted. Your answers are still here. Check your internet, then submit again.");
       setPhase("confirm");
       sending.current = false;
     }

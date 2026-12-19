@@ -11,7 +11,7 @@ import { detectiveCase, detectiveMask as mask } from "@/lib/learn/detective-serv
 
 /** Clinic detective on the server: the answer and the clues not yet opened never reach the browser early. */
 
-const FAIL = "That didn't load. Try again.";
+const FAIL = "This did not load. Check your internet and try again.";
 
 function newRun() {
   return `${Date.now().toString(36)}${Math.floor(Math.random() * 1e9).toString(36)}`;

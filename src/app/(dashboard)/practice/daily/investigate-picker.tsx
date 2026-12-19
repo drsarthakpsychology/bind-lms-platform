@@ -24,7 +24,7 @@ export function InvestigatePicker({ onPick, busy }: { onPick: (id: string) => vo
         if (r.ok) setCases(r.cases);
         else setError(r.error);
       })
-      .catch(() => live && setError("That didn't load."));
+      .catch(() => live && setError("This did not load. Check your internet and try again."));
     return () => {
       live = false;
     };

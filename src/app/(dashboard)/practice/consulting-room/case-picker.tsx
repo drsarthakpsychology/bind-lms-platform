@@ -89,14 +89,14 @@ export function CasePicker({ cases, recycled = false }: { cases: CaseCard[]; rec
       });
       if (!res.ok) {
         const j = await res.json().catch(() => null);
-        setError(j?.error ?? "Could not start the session. Please try again.");
+        setError(j?.error ?? "The session did not start. Check your internet and start it again.");
         return;
       }
       const j = (await res.json()) as { sessionId: string };
       haptic("success");
       router.push(`/practice/consulting-room/session/${j.sessionId}${graded ? "?mode=graded" : ""}`);
     } catch {
-      setError("Network error. Please try again.");
+      setError("No connection. Nothing was sent. Check your internet and try again.");
     } finally {
       setStarting(null);
     }

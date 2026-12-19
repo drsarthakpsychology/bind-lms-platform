@@ -30,7 +30,7 @@ export function DevicesSection({ lines, browsersReady }: { lines: DeviceLine[]; 
       if (r.error) setError(r.error);
       router.refresh();
     } catch {
-      setError("Could not sign that device out. Try again.");
+      setError("That device was not signed out. Check your internet and try again.");
     } finally {
       busyRef.current = false;
       setBusy(null);

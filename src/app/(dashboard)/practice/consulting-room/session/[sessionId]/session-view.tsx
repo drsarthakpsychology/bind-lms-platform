@@ -188,7 +188,7 @@ export function SimSessionView({
         if (res.status === 429) {
           setError("You're moving fast: give the patient a moment to respond.");
         } else {
-          setError(j?.error ?? "The patient didn't respond. Please try again.");
+          setError(j?.error ?? "The patient did not reply. Your message is still here. Send it again.");
         }
         setTurns((t) => t.filter((x) => x.id !== studentTurnId));
         setInput(text);

@@ -16,7 +16,7 @@ import { buildTermsRound, checkPick, optionsFor, questionOf, type TermsQuestion,
 type Round = { u: string; q: string[]; s: number; t: number };
 const at = (r: Round, i: number) => (r.q[i] ? { id: r.q[i], options: optionsFor(r.q[i], r.s + i) } : null);
 const ROUND_LIFE_MS = 6 * 3600_000;
-const FAIL = "That didn't load. Try again.";
+const FAIL = "This did not load. Check your internet and try again.";
 
 async function who(): Promise<string | null> {
   const access = await requireStudentApi({ path: "/practice/terms", flag: "learn" });

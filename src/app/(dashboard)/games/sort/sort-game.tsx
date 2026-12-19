@@ -57,7 +57,7 @@ export function SortGame({ serverState, save, initial }: { serverState: LearnSta
     setError(null);
     setSelected(null);
     startTransition(async () => {
-      const r = await loadSort({ mode, tier }).catch(() => ({ ok: false as const, error: "That didn't load. Check your connection and try again." }));
+      const r = await loadSort({ mode, tier }).catch(() => ({ ok: false as const, error: "This did not load. Check your internet and try again." }));
       if (!r.ok) setError(r.error);
       else {
         setPlay(fresh(r.view));
