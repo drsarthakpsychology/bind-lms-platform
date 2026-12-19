@@ -9,6 +9,7 @@ import { DEFAULT_KINDS, type TaskDefault } from "@/lib/course/task-default";
 import { cn } from "@/lib/utils";
 import { saveTaskDefaultAction } from "./task-default-actions";
 import { TASK_CHOICES } from "./task-block";
+import { defaultSummary } from "./task-default-summary";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,14 +19,6 @@ import { Switch } from "@/components/ui/switch";
 
 const PART_LABELS: Record<CustomPart, string> = { text: "Written answer", link: "A link", file: "A file" };
 const CHOICES = TASK_CHOICES.filter((c) => c.value === "none" || DEFAULT_KINDS.includes(c.value));
-
-/** One line saying what new lectures start with, for the closed panel's title. */
-export function defaultSummary(d: TaskDefault): string {
-  if (!d.on) return "New lectures start with no task.";
-  const label = TASK_CHOICES.find((c) => c.value === d.kind)?.label ?? d.kind;
-  const due = d.dueHours ? `due ${d.dueHours} hours after students can watch it` : "no due time";
-  return `New lectures start with: ${label}, ${due}.`;
-}
 
 /**
  * "Default task": what the Task for students block starts with on every new

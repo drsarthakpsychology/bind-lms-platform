@@ -11,6 +11,7 @@ import { CLINIC_KINDS } from "@/lib/clinic/types";
 import { dateChips, nextSessionDraft } from "@/lib/clinic/next-session";
 import { cn } from "@/lib/utils";
 import { Field, btn, control } from "../../_v2/kit";
+import { repeatTag } from "./session-words";
 
 /**
  * Sessions are for one day picked on a calendar (website side): the day
@@ -31,8 +32,7 @@ const weekdayOf = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay();
 /** "28 Feb" for "2027-02-28". */
 const dayMonth = (date: string) => dayShort(date).split(" ").slice(1).join(" ");
 
-/** "One day" or "Repeats weekly". */
-export const repeatTag = (s: Pick<ClinicSession, "slotId" | "origin">): string => ((s.slotId === undefined ? s.origin === "timetable" : Boolean(s.slotId)) ? "Repeats weekly" : "One day");
+export { repeatTag };
 
 /** "Repeats every Sunday until 28 Feb", "Stopped. Last day 6 Dec", "Repeats every Sunday, no last day". */
 export function repeatLine(s: Pick<ClinicSlot, "weekday" | "validTo" | "active">, today: string): string {

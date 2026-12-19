@@ -16,7 +16,8 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 } as unknown as typeof ResizeObserver;
-import { TaskDefaultPanel, defaultSummary } from "./task-default";
+import { TaskDefaultPanel } from "./task-default";
+import { defaultSummary } from "./task-default-summary";
 
 function Harness({ start, onValue, ...rest }: { start: TaskSetup; onValue?: (v: TaskSetup) => void } & Partial<React.ComponentProps<typeof TaskBlock>>) {
   const [v, setV] = React.useState(start);

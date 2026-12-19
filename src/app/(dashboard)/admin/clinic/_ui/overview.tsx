@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 import { Block, Empty, Figures, Rows, RowItem, Status, btn, nameLink } from "../../_v2/kit";
 import { StartButton, type ToolsApi } from "./attendance-tools";
 import { StartBanner } from "./start-banner";
-import { DayControl, NewSession, SessionActions, repeatTag, type SessionDayActions } from "./session-day";
+import { DayControl, NewSession, SessionActions, type SessionDayActions } from "./session-day";
+import { repeatTag } from "./session-words";
 
 /** Picks the cohort (links, so each cohort has an address). Hidden with one cohort. */
 export function CohortSwitch({ cohorts, current, hrefFor }: { cohorts: ClinicCohortRef[]; current: string | null; hrefFor: (id: string) => string }) {
