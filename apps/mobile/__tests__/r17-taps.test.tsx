@@ -10,7 +10,7 @@ import { createGestureController, getByGestureTestId, type GestureController } f
 
 import { SmallButton } from "@/admin/kit";
 import { showNow } from "@/api/optimistic";
-import { LANDING_MS, noteRouteChange, pushOnce, resetPushOnce, SAME_OPEN_MS } from "@/api/prefetch";
+import { LOST_OPEN_MS, noteRouteChange, pushOnce, resetPushOnce, SAME_OPEN_MS } from "@/api/prefetch";
 import type { WallFeed } from "@/api/contract";
 import { Button } from "@/ds";
 import { LOCK_CAP_MS, LOCK_MS } from "@/ds/press-lock";
@@ -373,19 +373,31 @@ describe("opening a screen once", () => {
     expect(push).toHaveBeenCalledTimes(1);
   });
 
-  it("once the screen is in front, a repeat inside the window is still a double tap", () => {
+  it("once the screen is in front, a repeat inside the window is still a double tap, and later it opens again", () => {
     expect(pushOnce("/doubt/1")).toBe(true);
     noteRouteChange();
-    now += LANDING_MS + 50;
-    expect(LANDING_MS + 50).toBeLessThan(SAME_OPEN_MS);
+    now += SAME_OPEN_MS - 50;
     expect(pushOnce("/doubt/1")).toBe(false);
+    now += 100;
+    expect(pushOnce("/doubt/1")).toBe(true);
+    expect(push).toHaveBeenCalledTimes(2);
+  });
+
+  it("a slow phone: a second tap on the row while the screen is still being drawn never stacks it twice", () => {
+    expect(pushOnce("/doubt/1")).toBe(true);
+    // The new screen has not shown yet, well past an ordinary double tap.
+    const t0 = now;
+    for (const at of [300, 600, 900, 1400]) {
+      now = t0 + at;
+      expect(pushOnce("/doubt/1")).toBe(false);
+    }
     expect(push).toHaveBeenCalledTimes(1);
   });
 
-  it("an open that never showed up does not swallow the next tap", () => {
+  it("an open that never showed up does not swallow taps for ever", () => {
     expect(pushOnce("/doubt/1")).toBe(true);
     // The navigator let it fall: the screen in front never changed.
-    now += LANDING_MS + 50;
+    now += LOST_OPEN_MS + 10;
     expect(pushOnce("/doubt/1")).toBe(true);
     expect(push).toHaveBeenCalledTimes(2);
   });
