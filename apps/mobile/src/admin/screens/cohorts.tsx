@@ -5,12 +5,14 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { Button, Field, Row, RowList, RowsSkeleton, Sheet, T } from "@/ds";
-import { BarAction, EmptyState, Screen } from "../ui";
+import { BarAction, EmptyState, Pinned, Screen } from "../ui";
 import { space, useTheme } from "@/theme";
 import { useAdminAction, useCohort, useCohorts, useRefreshAdmin } from "../api";
 import { DateField } from "../date-field";
 import { cohortChanges, cohortDatesProblem, cohortNameProblem, opsCalls, useLessons } from "../ops";
-import type { CohortStatus } from "../extra";
+import type { CohortDetail, CohortStatus } from "../extra";
+import { byName } from "../find";
+import { ListFinder, useListFind } from "../finder";
 import { accountLabel, accountTone, ago, day, pct, plural, type Tone } from "../format";
 import { FilterChips, Figures, Loaded, Meter, Quiet, ScrollTabs, Status } from "../kit";
 import { openCompose, openStudent } from "../nav";
@@ -120,6 +122,40 @@ export function AdminCohortsScreen() {
   );
 }
 
+type Member = CohortDetail["people"][number];
+const memberPerson = (m: Member) => ({ name: m.name, roll: m.rollNumber });
+
+/** A cohort's students (who is in it, or how far each got), with the finder pinned so one student is never a long scroll away. */
+function CohortPeople({ people, tab, onTyping }: { people: Member[]; tab: "members" | "progress"; /** A name is being typed: the screen clears the way between the box and the list. */ onTyping: (typing: boolean) => void }) {
+  // Members in name order; Progress with the furthest behind first.
+  const ordered = React.useMemo(() => (tab === "members" ? [...people].sort(byName) : [...people].sort((a, b) => pct(a.done, a.available) - pct(b.done, b.available) || byName(a, b))), [people, tab]);
+  const find = useListFind({ items: ordered, person: memberPerson });
+  const typing = !!find.query.trim();
+  React.useEffect(() => {
+    onTyping(typing);
+    return () => onTyping(false);
+  }, [typing, onTyping]);
+  if (!people.length) return <Quiet>No students in this cohort yet.</Quiet>;
+  return (
+    <>
+      <Pinned>
+        <ListFinder find={find} placeholder="Find a student" label="Find a student by name or roll number" testID="cohort-find" />
+      </Pinned>
+      {find.rows.length ? (
+        <RowList still>
+          {find.rows.map((m) => {
+            if (tab === "members") return <Row key={m.id} testID={`member-${m.id}`} title={m.name} meta={`${m.rollNumber ?? "No roll number"} · ${m.presence === "now" ? "on now" : `seen ${ago(m.lastSeen).toLowerCase()}`}`} trailing={<Status tone={accountTone(m.account)}>{accountLabel(m.account)}</Status>} onPress={() => openStudent(m.id)} />;
+            const p = pct(m.done, m.available);
+            return <Row key={m.id} testID={`member-${m.id}`} title={m.name} below={<View style={{ paddingTop: space[1] }}><Meter pct={p} tone={p < 34 ? "warn" : "info"} label={`${m.done}/${m.available}`} /></View>} onPress={() => openStudent(m.id, "activity")} />;
+          })}
+        </RowList>
+      ) : (
+        <Quiet>No student matches. Check the spelling, or try the roll number.</Quiet>
+      )}
+    </>
+  );
+}
+
 const TABS = [
   { id: "members" as const, name: "Members" },
   { id: "progress" as const, name: "Progress" },
@@ -134,11 +170,15 @@ export function AdminCohortScreen() {
   const [tab, setTab] = React.useState<(typeof TABS)[number]["id"]>("members");
   const { canWrite } = useAdminRole();
   const [editing, setEditing] = React.useState(false);
+  const [finding, setFinding] = React.useState(false);
   return (
     <Screen title={q.data?.name ?? "Cohort"} testID="admin-cohort" gap={space[5]} right={canWrite && q.data ? <BarAction label="Change this cohort" icon={SlidersHorizontal} onPress={() => setEditing(true)} testID="cohort-edit" /> : undefined} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={canWrite && q.data?.people.length ? <Button label="Message this cohort" icon={<PenLine size={20} color={c.onPrimary} />} onPress={() => openCompose({ cohort: String(id) })} testID="cohort-message" /> : undefined}>
       <Loaded q={q} soon what="this cohort" skeleton={<RowsSkeleton rows={6} />}>
         {(d) => (
           <>
+            {/* While a name is typed the list comes straight under the finder. */}
+            {finding ? null : (
+              <>
             <View style={{ gap: space[2] }}>
               <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space[3], rowGap: space[1] }}>
                 <Status tone={COHORT_STATUS[d.status].tone}>{COHORT_STATUS[d.status].label}</Status>
@@ -160,26 +200,11 @@ export function AdminCohortScreen() {
                 Next: {d.sessions[0]!.title}, {day(d.sessions[0]!.at, true)}
               </Quiet>
             ) : null}
+              </>
+            )}
             <ScrollTabs tabs={TABS} value={tab} onChange={setTab} />
-            {tab === "members" ? (
-              d.people.length ? (
-                <RowList>
-                  {d.people.map((m) => (
-                    <Row key={m.id} title={m.name} meta={`${m.rollNumber ?? "No roll number"} · ${m.presence === "now" ? "on now" : `seen ${ago(m.lastSeen).toLowerCase()}`}`} trailing={<Status tone={accountTone(m.account)}>{accountLabel(m.account)}</Status>} onPress={() => openStudent(m.id)} />
-                  ))}
-                </RowList>
-              ) : (
-                <Quiet>No students in this cohort yet.</Quiet>
-              )
-            ) : tab === "progress" ? (
-              <RowList>
-                {[...d.people]
-                  .sort((a, b) => pct(a.done, a.available) - pct(b.done, b.available))
-                  .map((m) => {
-                    const p = pct(m.done, m.available);
-                    return <Row key={m.id} title={m.name} below={<View style={{ paddingTop: space[1] }}><Meter pct={p} tone={p < 34 ? "warn" : "info"} label={`${m.done}/${m.available}`} /></View>} onPress={() => openStudent(m.id, "activity")} />;
-                  })}
-              </RowList>
+            {tab !== "messages" ? (
+              <CohortPeople people={d.people} tab={tab} onTyping={setFinding} />
             ) : d.messages.length ? (
               <RowList>
                 {d.messages.map((b) => (

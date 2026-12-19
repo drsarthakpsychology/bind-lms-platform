@@ -388,6 +388,7 @@ export function trackers(v: unknown): C.ClinicStudents {
         return {
           studentId: str(o.userId),
           name: str(o.name, str(o.roll, "Student")),
+          roll: strOr(o.roll),
           batch: oneOrNull(o.batch, BATCHES),
           leaveAllowance: l.allowance,
           leavesUsed: l.used,

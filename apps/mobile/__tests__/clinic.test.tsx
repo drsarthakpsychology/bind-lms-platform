@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
 import * as Reanimated from "react-native-reanimated";
 import { useLocalSearchParams } from "expo-router";
@@ -14,7 +14,7 @@ import { AdminOpdScreen } from "@/clinic/admin/opd";
 import { AdminSessionScreen, filterRoster } from "@/clinic/admin/session";
 import { AdminTimetableScreen, checkTimes } from "@/clinic/admin/timetable";
 import { AdminClinicScreen, countsLine } from "@/clinic/admin/today";
-import { AdminTrackersScreen, sortTrackers } from "@/clinic/admin/trackers";
+import { AdminTrackersScreen, sortTrackers, TRACKER_CHIPS } from "@/clinic/admin/trackers";
 import { adminClinicCalls, clinicCalls, cohortStore } from "@/clinic/api";
 import { weekdayFrom, weekdayNumber, type ClinicStudent, type RosterRow } from "@/clinic/contract";
 import * as L from "@/clinic/logic";
@@ -770,6 +770,33 @@ describe("admin clinic screens", () => {
   it("Trackers list everyone", async () => {
     await render(<AdminTrackersScreen />);
     await wf(() => expect(screen.getByTestId("trk-u-student")).toBeTruthy());
+  });
+
+  it("Trackers: the finder is pinned, finds by name or roll, and the list is in name order", async () => {
+    await render(<AdminTrackersScreen />);
+    await wf(() => expect(screen.getByTestId("trk-u-student")).toBeTruthy());
+    expect(within(screen.getByTestId("screen-pinned")).getByTestId("trk-find-search")).toBeTruthy();
+    expect(sortTrackers([{ name: "dev" }, { name: "Asha" }] as ClinicStudent[], "name").map((x) => x.name)).toEqual(["Asha", "dev"]);
+    await fireEvent.changeText(screen.getByTestId("trk-find-search"), "dev");
+    await wf(() => expect(screen.queryByTestId("trk-u-student")).toBeNull());
+    expect(screen.getByTestId("trk-u8")).toBeTruthy();
+    // While a name is typed the figures step aside.
+    expect(screen.queryByTestId("trk-logs")).toBeNull();
+    await fireEvent.changeText(screen.getByTestId("trk-find-search"), "000123");
+    await wf(() => expect(screen.getByTestId("trk-u-student")).toBeTruthy());
+  });
+
+  it("Trackers opened from Case logs due start on those students (?show=logs)", async () => {
+    params.mockReturnValue({ show: "logs" });
+    const d = S.trackers(await api.get<unknown>("/clinic/admin/trackers"));
+    const due = d.items.filter((x) => x.unsubmitted > 0).map((x) => x.studentId);
+    const clear = d.items.find((x) => x.unsubmitted === 0);
+    await render(<AdminTrackersScreen />);
+    await wf(() => expect(screen.getByTestId("trk-find-count")).toBeTruthy());
+    expect(screen.getByTestId("trk-find-count").props.children).toBe(due.length === d.items.length ? `${d.items.length} students` : `${due.length} of ${d.items.length}`);
+    if (clear) expect(screen.queryByTestId(`trk-${clear.studentId}`)).toBeNull();
+    for (const id of due) expect(screen.getByTestId(`trk-${id}`)).toBeTruthy();
+    expect(TRACKER_CHIPS.map((c) => c.id)).toEqual(["all", "low", "logs", "noleave"]);
   });
 
   it("Show code shows the 6 letters, the QR and the seconds left", async () => {

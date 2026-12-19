@@ -239,6 +239,8 @@ export type AdminLeave = LeaveRequest & { studentId: string; name: string; left:
 export type ClinicStudent = {
   studentId: string;
   name: string;
+  /** The roll number, so the finder can match it. */
+  roll?: string | null;
   batch: Batch | null;
   leaveAllowance: number;
   leavesUsed: number;
