@@ -6,7 +6,8 @@ import { rateLimitResult, rateLimitWrite } from "@/lib/rate-limit";
 import { rateLimitFast } from "@/lib/rate-limit-fast";
 import { runInAppContext } from "./context";
 import { assertVersion, requireAppUser, type ApiGate, type AppUser } from "./guard";
-import { ApiFail, fail, ok, okTagged } from "./respond";
+import { ApiFail, fail, failUnreachable, ok, okTagged } from "./respond";
+import { isDbUnreachable, RETRY_AFTER_SECONDS } from "@/lib/db/unreachable";
 import { scopeForProfile } from "@/lib/test-mode/server";
 import { TEST_MODE_REFUSED } from "@/lib/test-mode/rules";
 
@@ -91,8 +92,14 @@ function finish(req: Request, result: unknown): Response {
   return req.method === "GET" ? okTagged(req, result) : ok(result);
 }
 
-function onError(e: unknown, where: string): NextResponse {
+/** Exported for its test. */
+export function onError(e: unknown, where: string): NextResponse {
   if (e instanceof ApiFail) return e.response();
+  // The database could not be reached for a moment: "try again", quietly (a warning, not an error).
+  if (isDbUnreachable(e)) {
+    console.warn(`app api ${where}: database not reachable, answered 503:`, e instanceof Error ? e.message : e);
+    return failUnreachable(RETRY_AFTER_SECONDS);
+  }
   console.error(`app api ${where} failed:`, e instanceof Error ? e.stack ?? e.message : e);
   return fail("server_error");
 }

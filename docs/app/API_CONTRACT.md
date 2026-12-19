@@ -64,6 +64,7 @@ Every successful GET (the `{ ok: true }` JSON answers) carries an `ETag` and `Ca
 | 426 | `upgrade_required` | App too old. `details.minVersion`, `details.storeUrl` | Blocking update screen |
 | 429 | `rate_limited` | Slow down. `details.retryAfterSeconds` when known | Back off |
 | 500 | `server_error` | | Retry later |
+| 503 | `server_error` | The database could not be reached for a moment. Header `Retry-After: 2`, `details.retry: true`, `details.retryAfterSeconds`. The code stays `server_error` so older app builds retry it by themselves | Wait and ask again; show "try again", never empty data |
 | 503 | `unavailable` | A server part is not set up yet | Show the message |
 
 ### Lists

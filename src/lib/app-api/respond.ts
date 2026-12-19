@@ -79,6 +79,27 @@ export function fail(code: ApiErrorCode, message?: string, details?: Record<stri
   return NextResponse.json({ ok: false, error: { code, message: message ?? MESSAGE[code], ...(details ? { details } : {}) } }, { status: STATUS[code], headers: HEADERS });
 }
 
+/** Plain words for "the database could not be reached just now". */
+export const TRY_AGAIN_MESSAGE = "We could not load this just now. Please try again.";
+
+/**
+ * The database could not be reached for a moment: 503 with a Retry-After
+ * header, so the app waits and asks again instead of showing a failure or
+ * empty data.
+ *
+ * The body keeps the code `server_error` on purpose. App builds already in
+ * students' hands try a `server_error` read again by themselves and show its
+ * message; they do not retry `unavailable` (that code means "a server part is
+ * not set up yet"). Newer builds can tell this case apart by the 503 status
+ * or by `details.retry`, which are only added.
+ */
+export function failUnreachable(retryAfterSeconds = 2): NextResponse {
+  return NextResponse.json(
+    { ok: false, error: { code: "server_error" satisfies ApiErrorCode, message: TRY_AGAIN_MESSAGE, details: { retry: true, retryAfterSeconds } } },
+    { status: 503, headers: { ...HEADERS, "Retry-After": String(retryAfterSeconds) } },
+  );
+}
+
 /** Thrown inside a handler to answer an error from anywhere. */
 export class ApiFail extends Error {
   constructor(
