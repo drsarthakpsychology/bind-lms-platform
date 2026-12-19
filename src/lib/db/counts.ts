@@ -8,6 +8,7 @@
  *
  * Server only: the caller passes the service-role client.
  */
+import { isQuickConnectionFailure } from "./unreachable";
 
 /** A single visit slice counts at most 30 minutes (a tab left open is not study). */
 export const MAX_VISIT_S = 30 * 60;
@@ -23,20 +24,72 @@ type Ranged<T> = { range: (a: number, b: number) => PromiseLike<Res<T>> };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type CountsDb = { from: (table: string) => any; rpc: (fn: string, args?: Record<string, unknown>) => any };
 
-/** Every row of a query, 1000 at a time. `null` if any page failed. */
-export async function pageAll<T>(build: () => Ranged<T>, max = MAX_ROWS): Promise<T[] | null> {
+export type PageAllOptions = {
+  /** A hard ceiling on rows read. */
+  max?: number;
+  /** A short name for the logs ("standing: profiles"). */
+  label?: string;
+  /** Wait before the one extra try, in ms (tests pass 0). */
+  retryWaitMs?: number;
+};
+export type PageAllResult<T> = { rows: T[]; error: null } | { rows: null; error: NonNullable<Err> };
+
+/** A read slower than this is logged, so slow moments can be counted from the logs. */
+const SLOW_MS = 3_000;
+const RETRY_WAIT_MS = 300;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Every row of a query, 1000 at a time, with the error kept when a page fails
+ * (never a part of the rows: a caller must not mistake half a table for all of it).
+ *
+ * READS ONLY. When the connection to the database failed quickly (not made,
+ * dropped, refused, name not found, no free connection) the failed page is
+ * asked for once more after a short wait; reading a page twice changes
+ * nothing. Only one extra try per call. A call that ran out of time is NOT
+ * tried again (it already used its whole time limit, and twice that would pass
+ * the app's own limit for a call), and neither is an answer the database gave
+ * on purpose (a missing table or function), so the fallbacks stay quick.
+ * Never pass a query or a database function that writes.
+ */
+export async function pageAllResult<T>(build: () => Ranged<T>, opts: PageAllOptions = {}): Promise<PageAllResult<T>> {
+  const max = opts.max ?? MAX_ROWS;
+  const label = opts.label ? ` ${opts.label}` : "";
+  const started = Date.now();
   const out: T[] = [];
+  let retried = false;
+  let pages = 0;
   for (let from = 0; from < max; from += PAGE) {
-    const r = await build().range(from, from + PAGE - 1);
-    if (r.error) {
-      console.error("pageAll:", r.error.code, r.error.message);
-      return null;
+    const read = async (): Promise<Res<T>> => {
+      try {
+        return await build().range(from, from + PAGE - 1);
+      } catch (e) {
+        return { data: null, error: { message: e instanceof Error ? `${e.name}: ${e.message}` : String(e) } };
+      }
+    };
+    let r = await read();
+    if (r.error && !retried && isQuickConnectionFailure(r.error)) {
+      retried = true;
+      await sleep(opts.retryWaitMs ?? RETRY_WAIT_MS);
+      r = await read();
     }
+    if (r.error) {
+      console.error(`pageAll:${label}`, r.error.code, r.error.message, `(${Date.now() - started} ms${retried ? ", after one more try" : ""})`);
+      return { rows: null, error: r.error };
+    }
+    pages++;
     const rows = r.data ?? [];
     out.push(...rows);
     if (rows.length < PAGE) break;
   }
-  return out;
+  const ms = Date.now() - started;
+  if (retried || ms >= SLOW_MS) console.warn(`pageAll slow:${label} ${ms} ms, ${pages} page(s), ${out.length} rows${retried ? ", needed one more try" : ""}`);
+  return { rows: out, error: null };
+}
+
+/** Every row of a query, 1000 at a time. `null` if any page failed (see pageAllResult for the retry rule). */
+export async function pageAll<T>(build: () => Ranged<T>, max: number | PageAllOptions = MAX_ROWS): Promise<T[] | null> {
+  return (await pageAllResult<T>(build, typeof max === "number" ? { max } : max)).rows;
 }
 
 /** Rows from a database function, paged too (a function's rows obey the same limit). */

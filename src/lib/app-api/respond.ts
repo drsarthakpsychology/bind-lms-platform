@@ -79,6 +79,27 @@ export function fail(code: ApiErrorCode, message?: string, details?: Record<stri
   return NextResponse.json({ ok: false, error: { code, message: message ?? MESSAGE[code], ...(details ? { details } : {}) } }, { status: STATUS[code], headers: HEADERS });
 }
 
+/** Plain words for "the database could not be reached just now". */
+export const TRY_AGAIN_MESSAGE = "We could not load this just now. Please try again.";
+
+/**
+ * The database could not be reached for a moment: the usual 500 `server_error`
+ * (which every app build already tries again by itself), plus a Retry-After
+ * header and `details.retry` / `details.retryAfterSeconds` so newer builds can
+ * say "try again" instead of showing a failure or empty data.
+ *
+ * NEVER 503 here. App builds already in students' hands read ANY 503 as "this
+ * part is not set up yet" (apps/mobile/src/clinic/rounds.ts, `notReady`) and
+ * drop the clinic round screens to their not-set-up state. The status and the
+ * code stay exactly what an old build expects; only fields are added.
+ */
+export function failUnreachable(retryAfterSeconds = 2): NextResponse {
+  return NextResponse.json(
+    { ok: false, error: { code: "server_error" satisfies ApiErrorCode, message: TRY_AGAIN_MESSAGE, details: { retry: true, retryAfterSeconds } } },
+    { status: STATUS.server_error, headers: { ...HEADERS, "Retry-After": String(retryAfterSeconds) } },
+  );
+}
+
 /** Thrown inside a handler to answer an error from anywhere. */
 export class ApiFail extends Error {
   constructor(

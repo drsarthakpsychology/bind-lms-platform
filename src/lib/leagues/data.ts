@@ -1,11 +1,12 @@
 import "server-only";
+import { DbUnreachableError, isDbUnreachable } from "@/lib/db/unreachable";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { isRemovedAccount } from "@/lib/people/removal-rules";
 import { normalise } from "@/lib/learn/engine";
 import { displayName } from "@/lib/learn/leaderboard";
-import { loadCohortMap } from "@/lib/standing/cohort-map";
+import { loadCohortMapSafe } from "@/lib/standing/cohort-map";
 import { difficultyOf, firstTryCorrect, leaguePoints, type AnswerEvent, type Difficulty, type PointsBreakdown } from "./points";
 import { assignGroups, clampTier, closeGroup, type Closed, type Grouped, type Tier } from "./tiers";
 import { istMidnightUtc, previousWeek } from "./week";
@@ -16,6 +17,21 @@ import { istMidnightUtc, previousWeek } from "./week";
  */
 
 type Admin = ReturnType<typeof createAdminClient>;
+
+/**
+ * `strict`: throw (DbUnreachableError) when a read failed because the database
+ * could not be reached, instead of answering empty, zero or "not there yet".
+ * For the jobs that SAVE results; pages keep the soft answer.
+ */
+export type ReadOptions = { strict?: boolean };
+
+/** In a strict read, an outage error stops everything; any other error keeps its soft answer. */
+function outage(opts: ReadOptions, what: string, error: unknown): void {
+  if (opts.strict && isDbUnreachable(error)) {
+    const text = error instanceof Error ? error.message : String((error as { message?: unknown } | null)?.message ?? error);
+    throw new DbUnreachableError(`league data: the ${what} read failed (${text})`);
+  }
+}
 
 export type Student = {
   id: string;
@@ -32,16 +48,24 @@ export type Student = {
 };
 
 /** Every visible student (test and robot accounts are left out). */
-export async function loadStudents(admin: Admin = createAdminClient()): Promise<Student[]> {
+export async function loadStudents(admin: Admin = createAdminClient(), opts: ReadOptions = {}): Promise<Student[]> {
   let rows: Record<string, unknown>[] = [];
   const full = await allRows(() => admin.from("profiles").select("id, name, email, role, is_test, status, block_reason, alias, title, look").eq("role", "student").order("id"));
   if (!full.error) rows = (full.data ?? []) as Record<string, unknown>[];
   else {
+    outage(opts, "profiles", full.error);
     // The alias/title/look columns aren't there yet.
     const basic = await allRows(() => admin.from("profiles").select("id, name, email, role, is_test, status, block_reason").eq("role", "student").order("id"));
+    if (basic.error) outage(opts, "profiles", basic.error);
     rows = (basic.data ?? []) as Record<string, unknown>[];
   }
-  const cohorts = await loadCohortMap().catch(() => new Map<string, string[]>());
+  // The cohort map is the last good one when its read fails. With none at all:
+  // a job stops (strict), a page shows students without a cohort board. Here
+  // "no cohort" never widens what anyone sees: it only hides the cohort board.
+  const cohorts = await loadCohortMapSafe().catch((e: unknown) => {
+    if (opts.strict) throw e;
+    return new Map<string, string[]>();
+  });
   return rows
     .filter((p) => !isHiddenAccount(p as { email?: string | null; is_test?: boolean | null }) && !isRemovedAccount(p as { status?: string | null; block_reason?: string | null }))
     .map((p) => {
@@ -81,17 +105,19 @@ async function loadDifficulty(admin: Admin): Promise<(item: string) => Difficult
   }
 }
 
+export type PointsOptions = ReadOptions;
+
 /**
  * League points for the IST days from `from` (inclusive) to `to` (exclusive),
  * for everyone (or only `only`).
  */
-export async function pointsBetween(admin: Admin, from: string, to: string, only?: string[]): Promise<Map<string, PointsBreakdown>> {
-  const [map] = await pointsWindows(admin, [[from, to]], only);
+export async function pointsBetween(admin: Admin, from: string, to: string, only?: string[], opts: PointsOptions = {}): Promise<Map<string, PointsBreakdown>> {
+  const [map] = await pointsWindows(admin, [[from, to]], only, opts);
   return map;
 }
 
 /** League points for several windows at once (one read of the data). */
-export async function pointsWindows(admin: Admin, windows: readonly (readonly [string, string])[], only?: string[]): Promise<Map<string, PointsBreakdown>[]> {
+export async function pointsWindows(admin: Admin, windows: readonly (readonly [string, string])[], only?: string[], opts: PointsOptions = {}): Promise<Map<string, PointsBreakdown>[]> {
   if (!windows.length) return [];
   const lo = windows.reduce((a, w) => (w[0] < a ? w[0] : a), windows[0][0]);
   const hi = windows.reduce((a, w) => (w[1] > a ? w[1] : a), windows[0][1]);
@@ -120,6 +146,12 @@ export async function pointsWindows(admin: Admin, windows: readonly (readonly [s
           loadDifficulty(admin),
         ] as const),
   );
+
+  if (opts.strict) {
+    for (const [name, r] of [["learn_progress", learn], ["xp_ledger", ledger], ["learn_events", events]] as const) {
+      if (r.error) outage(opts, name, r.error);
+    }
+  }
 
   type L = { source: string; amount: number; at: string };
   // Push into each person's list (copying the list on every row was quadratic).
@@ -154,23 +186,28 @@ export async function pointsWindows(admin: Admin, windows: readonly (readonly [s
 
 export type WeekRow = { week: string; user_id: string; tier: number; group_no: number; points: number; final_rank: number | null; result: string | null };
 
-export async function loadWeekRows(admin: Admin, week: string): Promise<{ rows: WeekRow[]; ready: boolean }> {
+export async function loadWeekRows(admin: Admin, week: string, opts: ReadOptions = {}): Promise<{ rows: WeekRow[]; ready: boolean }> {
   try {
     const { data, error } = await allRows(() => admin.from("league_weeks").select("week, user_id, tier, group_no, points, final_rank, result").eq("week", week).order("user_id"));
+    // Strict: an outage is not "the table is not there yet".
+    if (error) outage(opts, "league_weeks", error);
     if (error) return { rows: [], ready: false };
     return { rows: (data ?? []) as WeekRow[], ready: true };
-  } catch {
+  } catch (e) {
+    if (opts.strict && isDbUnreachable(e)) throw e;
     return { rows: [], ready: false };
   }
 }
 
 /** The most recent week before `week` that has league rows. */
-async function lastWeekWithRows(admin: Admin, week: string): Promise<string | null> {
+async function lastWeekWithRows(admin: Admin, week: string, opts: ReadOptions = {}): Promise<string | null> {
   try {
     const { data, error } = await admin.from("league_weeks").select("week").lt("week", week).order("week", { ascending: false }).limit(1);
+    if (error) outage(opts, "league_weeks", error);
     if (error || !data?.length) return null;
     return String(data[0].week);
-  } catch {
+  } catch (e) {
+    if (opts.strict && isDbUnreachable(e)) throw e instanceof DbUnreachableError ? e : new DbUnreachableError(`league data: the league_weeks read failed (${e instanceof Error ? e.message : String(e)})`);
     return null;
   }
 }
@@ -193,12 +230,12 @@ export function closeRows(rows: readonly WeekRow[], points: ReadonlyMap<string, 
  * closed, otherwise by closing last week on the fly (the Monday job may not
  * have run yet). New students start in Neuron.
  */
-export async function tiersFor(admin: Admin, week: string): Promise<{ tiers: Map<string, Tier>; closed: Map<string, Closed>; from: string | null }> {
+export async function tiersFor(admin: Admin, week: string, opts: ReadOptions = {}): Promise<{ tiers: Map<string, Tier>; closed: Map<string, Closed>; from: string | null }> {
   const tiers = new Map<string, Tier>();
   const closed = new Map<string, Closed>();
-  const prev = await lastWeekWithRows(admin, week);
+  const prev = await lastWeekWithRows(admin, week, opts);
   if (!prev) return { tiers, closed, from: null };
-  const { rows } = await loadWeekRows(admin, prev);
+  const { rows } = await loadWeekRows(admin, prev, opts);
   if (!rows.length) return { tiers, closed, from: null };
   const done = rows.every((r) => r.result);
   if (done || prev !== previousWeek(week)) {
@@ -210,7 +247,7 @@ export async function tiersFor(admin: Admin, week: string): Promise<{ tiers: Map
     }
     return { tiers, closed, from: prev };
   }
-  const pts = await pointsBetween(admin, prev, week);
+  const pts = await pointsBetween(admin, prev, week, undefined, opts);
   for (const c of closeRows(rows, new Map([...pts].map(([k, v]) => [k, v.total])))) {
     tiers.set(c.userId, c.nextTier);
     closed.set(c.userId, c);
@@ -228,9 +265,14 @@ export type LeagueWeekState = {
 };
 
 /** Who is in which group this week, for everyone in `students`. */
-export async function leagueGroups(admin: Admin, week: string, students: readonly Student[]): Promise<LeagueWeekState> {
-  const { rows, ready } = await loadWeekRows(admin, week);
-  const prior = await tiersFor(admin, week).catch(() => ({ tiers: new Map<string, Tier>(), closed: new Map<string, Closed>(), from: null }));
+export async function leagueGroups(admin: Admin, week: string, students: readonly Student[], opts: ReadOptions = {}): Promise<LeagueWeekState> {
+  const { rows, ready } = await loadWeekRows(admin, week, opts);
+  // Strict (the job): last week's tiers from a failed read are never used, so
+  // nobody is regrouped or dropped to the first tier because of an outage.
+  const prior = await tiersFor(admin, week, opts).catch((e: unknown) => {
+    if (opts.strict && isDbUnreachable(e)) throw e;
+    return { tiers: new Map<string, Tier>(), closed: new Map<string, Closed>(), from: null };
+  });
   if (ready && rows.length) {
     const known = new Set(rows.map((r) => r.user_id));
     const groups: Grouped[] = rows.map((r) => ({ userId: r.user_id, tier: clampTier(r.tier), groupNo: r.group_no }));

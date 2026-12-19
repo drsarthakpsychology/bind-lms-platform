@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { emailTotals, MAX_VISIT_S, pageAll, progressTotals, sumVisits, visitShape, visitTotals } from "./counts";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { emailTotals, MAX_VISIT_S, pageAll, pageAllResult, progressTotals, sumVisits, visitShape, visitTotals } from "./counts";
 
 /** A fake client: `rpc` answers from `fns` (or fails like a missing function), `from` pages `tables`. */
 function fakeDb(tables: Record<string, unknown[]>, fns: Record<string, unknown[]> = {}) {
@@ -30,6 +30,77 @@ describe("pageAll", () => {
   it("says null when a page fails", async () => {
     const db = fakeDb({});
     expect(await pageAll(() => db.rpc("missing"))).toBeNull();
+  });
+});
+
+/** A query whose first `fails` reads fail with `error`, then answer `rows` in pages. */
+function flaky(rows: unknown[], fails: number, error: { code?: string; message: string }) {
+  const state = { calls: 0 };
+  const build = () => ({
+    range: async (a: number, b: number) => {
+      state.calls++;
+      return state.calls <= fails ? { data: null, error } : { data: rows.slice(a, b + 1), error: null };
+    },
+  });
+  return { build, state };
+}
+const TIMEOUT = { code: "", message: "TimeoutError: The operation was aborted due to timeout" };
+const DROPPED = { code: "", message: "TypeError: fetch failed" };
+
+describe("pageAll when the database cannot be reached for a moment", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("asks once more after a short wait, and then has every row", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const rows = Array.from({ length: 1500 }, (_, i) => ({ i }));
+    const q = flaky(rows, 1, DROPPED);
+    expect((await pageAll(q.build, { retryWaitMs: 0 }))?.length).toBe(1500);
+    // The failed page, the same page again, then the second page.
+    expect(q.state.calls).toBe(3);
+  });
+
+  it("gives up after one more try and hands back no rows at all, with the error", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const q = flaky([{ i: 1 }], 2, DROPPED);
+    const r = await pageAllResult(q.build, { retryWaitMs: 0 });
+    expect(r).toEqual({ rows: null, error: DROPPED });
+    expect(q.state.calls).toBe(2);
+  });
+
+  it("does not ask again after a call that ran out of time (twice the time limit is too long for the app)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    for (const error of [TIMEOUT, { code: "PGRST003", message: "Timed out acquiring connection from connection pool" }, { code: "57014", message: "canceling statement due to statement timeout" }]) {
+      const q = flaky([{ i: 1 }], 1, error);
+      expect(await pageAllResult(q.build, { retryWaitMs: 0 })).toEqual({ rows: null, error });
+      expect(q.state.calls).toBe(1);
+    }
+  });
+
+  it("never hands back the pages that did arrive when a later page fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const rows = Array.from({ length: 1500 }, (_, i) => ({ i }));
+    let calls = 0;
+    const build = () => ({ range: async (a: number, b: number) => (++calls === 1 ? { data: rows.slice(a, b + 1), error: null } : { data: null, error: TIMEOUT }) });
+    expect(await pageAll(build, { retryWaitMs: 0 })).toBeNull();
+  });
+
+  it("does not ask again for an answer the database gave on purpose (a missing function)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const q = flaky([{ i: 1 }], 1, { code: "PGRST202", message: "function not found" });
+    expect(await pageAll(q.build, { retryWaitMs: 0 })).toBeNull();
+    expect(q.state.calls).toBe(1);
+  });
+
+  it("treats a read that throws like one that failed", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    let calls = 0;
+    const build = () => ({
+      range: async () => {
+        if (++calls === 1) throw new TypeError("fetch failed");
+        return { data: [{ i: 1 }], error: null };
+      },
+    });
+    expect(await pageAll(build, { retryWaitMs: 0 })).toEqual([{ i: 1 }]);
   });
 });
 

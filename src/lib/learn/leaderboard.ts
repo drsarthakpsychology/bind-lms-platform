@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { allRows } from "@/lib/db/all-rows";
 import { addDays, istToday, levelFor, liveStreak, normalise } from "./engine";
 import { domainMastery } from "./adaptive";
-import { loadCohortMap } from "@/lib/standing/cohort-map";
+import { loadCohortMapSafe } from "@/lib/standing/cohort-map";
 import { boardWindow, sameGroup } from "@/lib/standing/boards";
 
 export type BoardRow = {
@@ -113,8 +113,19 @@ export type PublicRow = { rank: number; name: string; weekXp: number; xp: number
  * no public list of the bottom places (plan §1, "Not adopted": public
  * ranking of the bottom half lowers scores and motivation).
  */
-export async function loadQuizBoard(userId: string | null): Promise<{ rows: PublicRow[]; myRank: number | null; total: number }> {
-  const [everyone, cohorts] = await Promise.all([loadBoard().catch(() => [] as BoardRow[]), loadCohortMap().catch(() => new Map<string, string[]>())]);
+export async function loadQuizBoard(userId: string | null, opts: { strict?: boolean } = {}): Promise<{ rows: PublicRow[]; myRank: number | null; total: number }> {
+  // The cohort map decides who sees whom. When it cannot be read (and this
+  // server has no last good copy) the board is NOT shown to everyone as one
+  // group: `strict` callers get the error (the app answers "try again"), the
+  // page gets no rows.
+  let everyone: BoardRow[];
+  let cohorts: Map<string, string[]>;
+  try {
+    [everyone, cohorts] = await Promise.all([loadBoard(), loadCohortMapSafe()]);
+  } catch (e) {
+    if (opts.strict) throw e;
+    return { rows: [], myRank: null, total: 0 };
+  }
   const mine = (userId && cohorts.get(userId)) || [];
   const board = everyone.filter((r) => r.userId === userId || sameGroup(mine, cohorts.get(r.userId) ?? []));
   const idx = board.findIndex((r) => r.userId === userId);

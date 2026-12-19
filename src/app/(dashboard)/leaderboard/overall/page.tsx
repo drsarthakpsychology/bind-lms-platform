@@ -6,7 +6,7 @@ import { parseAdminQuery } from "@/lib/standing/admin-board";
 import { ArrowRight, Clock, Crown, Flame } from "lucide-react";
 import Link from "next/link";
 import { getSession } from "@/lib/auth/session";
-import { loadMyBoard, type StandingRow } from "@/lib/standing/board";
+import { BOARD_TRY_AGAIN, isStandingReadError, loadMyBoard, type StandingRow } from "@/lib/standing/board";
 import { loadMyCohorts } from "@/lib/cohorts/access";
 import { LEVELS } from "@/lib/learn/engine";
 import { POINTS } from "@/lib/standing/score";
@@ -35,7 +35,35 @@ export default async function OverallLeaderboardPage({ searchParams }: { searchP
   // Admins see every student in the cohort (zero scores too), not the student view.
   if (isAdminLike(session.profile)) return <AdminBoard board="overall" data={await loadAdminBoard("overall", parseAdminQuery(await searchParams))} />;
   const userId = session.profile.id;
-  const [{ rows, me }, cohorts] = await Promise.all([loadMyBoard(userId), loadMyCohorts(userId)]);
+  // The board could not be read and there is no earlier copy: say so in place, not on the full error screen.
+  const [board, cohorts] = await Promise.all([
+    loadMyBoard(userId).catch((e: unknown) => {
+      if (!isStandingReadError(e)) throw e;
+      return null;
+    }),
+    loadMyCohorts(userId),
+  ]);
+  if (!board) {
+    if (await uiV2Role(session.profile.role)) {
+      return (
+        <PageFrame width="reading">
+          <header className="flex min-w-0 flex-col gap-1">
+            <BackLink href="/leaderboard">Leaderboard</BackLink>
+            <h1 className="type-h1 ds-stroke [overflow-wrap:anywhere]">{BOARDS.overall.label}</h1>
+          </header>
+          <p role="status" className="type-small text-muted-foreground">{BOARD_TRY_AGAIN}</p>
+        </PageFrame>
+      );
+    }
+    return (
+      <div className="mx-auto max-w-5xl space-y-6">
+        <BoardSwitch active="overall" />
+        <BoardHeader board="overall" scope={scopeLine(cohorts.map((c) => c.name))} />
+        <p role="status" className="rounded-2xl border-2 border-foreground bg-card px-4 py-6 text-sm text-muted-foreground">{BOARD_TRY_AGAIN}</p>
+      </div>
+    );
+  }
+  const { rows, me } = board;
   const podium = rows.slice(0, 3);
   const meBelow = me && rows.findIndex((r) => r.userId === userId) >= SHOWN ? me : null;
 

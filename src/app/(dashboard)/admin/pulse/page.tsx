@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/design-system/page-header";
 import { PulseView } from "./pulse-view";
 import { loadActivity } from "@/lib/analytics/activity";
 import { latest, presenceOf } from "@/lib/people/presence";
-import { loadStanding } from "@/lib/standing/board";
+import { BOARD_TRY_AGAIN, isStandingReadError, loadStanding } from "@/lib/standing/board";
 import { parseQuietDays, type NudgeStudent } from "@/lib/nudge/select";
 import { emailConfigured } from "@/lib/nudge/send";
 import { nowMs } from "@/lib/crm/people";
@@ -42,13 +42,34 @@ export default async function AdminPulsePage({ searchParams }: { searchParams: P
 
   const sp = await searchParams;
 
-  const [{ data: activity }, { data: checkinsAgg }, { rows: seen }, { rows: standing }, cohortsRes] = await Promise.all([
+  const [{ data: activity }, { data: checkinsAgg }, { rows: seen }, standingRead, cohortsRes] = await Promise.all([
     admin.from("student_last_activity").select("user_id, email, last_active_at"),
     admin.from("checkins_aggregate").select("*").order("week_label", { ascending: false }).limit(4),
     loadActivity(),
-    loadStanding(),
+    loadStanding().catch((e: unknown) => {
+      if (!isStandingReadError(e)) throw e;
+      return null;
+    }),
     admin.from("cohorts").select("id, name").order("created_at", { ascending: true }),
   ]);
+  // Hours and cohorts come from the board. Without it the list of who to email
+  // would be wrong, so say so in place (not the full error screen).
+  if (!standingRead) {
+    if (uiV2For(await readFlags(), me.role)) {
+      return (
+        <AdminPage title="Who needs a nudge" lead="Students who have gone quiet, and a quick way to email them.">
+          <p role="status" className="type-small text-muted-foreground">{BOARD_TRY_AGAIN}</p>
+        </AdminPage>
+      );
+    }
+    return (
+      <div className="mx-auto max-w-4xl">
+        <PageHeader title="Cohort progress" description="Who's gone quiet, and a quick way to email them." />
+        <p role="status" className="mt-6 rounded-2xl border-2 border-foreground bg-card px-4 py-6 text-sm text-muted-foreground">{BOARD_TRY_AGAIN}</p>
+      </div>
+    );
+  }
+  const standing = standingRead.rows;
 
   const now = nowMs();
   const DAY = 86400000;
