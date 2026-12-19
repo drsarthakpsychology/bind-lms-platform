@@ -265,8 +265,8 @@ Lecture task review notes (round 12):
 - Each decision writes only when the hand-in is still in the state the reviewer saw (Accept, redo and reject: To check; reopen: Accepted). Otherwise 409 `conflict` with "This changed since you opened it. Reload the page."; the app shows the words and reloads.
 - Before `2026_12_13_lecture_tasks.sql` is pasted: Accept works; redo, reject and reopen answer 503 `unavailable` with `details.missingStep: true` and "Run the database step 2026_12_13_lecture_tasks.sql first."; `AdminLectureReview.ready` is false.
 - Missing note or marks outside 0 to max: 400 `bad_request` with the sentence to show.
-- Links open in the phone's browser (the reviewer's own LinkedIn sign-in). The server never opens them; a link is "Sent", never "verified".
-- Flags (`AdminTaskFlag.kind`): `same_link_other_lecture`, `same_post_other_student`, `handle_differs`, `name_not_in_link`, `off_roster` (sent, but can no longer watch the lecture). `text` is the line to show.
+- Links open in the phone's browser (the reviewer's own LinkedIn sign-in). The server does not open a clear post link; it follows only short links and LinkedIn addresses it cannot read (docs/course/LINK_CHECKING.md). A link is "Sent", never "verified".
+- Flags (`AdminTaskFlag.kind`): `same_link_other_lecture`, `same_post_other_student`, `handle_differs`, `name_not_in_link`, `link_not_checked` (a LinkedIn task link the server could not follow to a post, see docs/course/LINK_CHECKING.md; app builds that do not know it leave it out), `off_roster` (sent, but can no longer watch the lecture). `text` is the line to show.
 - Files of a row are fetched by id with `GET /admin/submissions/:id/files/:fileId`, the recording with `/audio`. No storage path is sent.
 - View-only admins read everything with `canWrite: false`; every write route refuses them (403) on the server.
 - Website: `/admin/submissions?lesson=<id>` (same tabs and strip), CSV at `/api/admin/submissions/csv?lesson=<id>` or `?course=<id>`.

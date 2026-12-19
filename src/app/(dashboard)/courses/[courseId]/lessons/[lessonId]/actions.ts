@@ -16,6 +16,7 @@ import { mayOpenCourseContent } from "@/lib/course/content-access";
 import { DEFAULT_TASK_SETTINGS, isMissingColumn, readQuizKey, readTaskSettings, taskDb, type TaskSettings } from "@/lib/course/assignment";
 import { allowsFor, canSend, kindOf, type CustomPart, type TaskKind } from "@/lib/course/task";
 import { checkPostLink, looksLikeOnlyLink } from "@/lib/course/post-link";
+import { resolvePostLink } from "@/lib/course/post-link-resolve";
 import { wordProblem } from "@/lib/course/words";
 import { checkPicks, markQuiz } from "@/lib/course/quiz";
 
@@ -429,7 +430,16 @@ async function sendLink(gate: Extract<Gate, { task: GateTask }>, raw: string): P
   const linkKind = gate.task.kind === "linkedin" ? "linkedin" : "link";
   const checked = checkPostLink(raw, linkKind);
   if (!checked.ok) return { error: checked.message };
-  const r = await sendOwn(gate, { text_content: checked.url }, { link_url: checked.url, link_key: checked.key, link_handle: checked.handle });
+  let link = { url: checked.url, key: checked.key, handle: checked.handle };
+  // A short link, or a LinkedIn address the reader does not know: follow it (docs/course/LINK_CHECKING.md).
+  // A clear post link never waits for the network, and a slow or closed LinkedIn never refuses the hand-in:
+  // the link is then kept as pasted and the reviewer sees "Link not checked".
+  if (linkKind === "linkedin" && !checked.checked) {
+    const found = await resolvePostLink(checked.url);
+    if (found.outcome === "refuse") return { error: found.message };
+    if (found.outcome === "post") link = { url: found.url, key: found.key, handle: found.handle };
+  }
+  const r = await sendOwn(gate, { text_content: link.url }, { link_url: link.url, link_key: link.key, link_handle: link.handle });
   return { error: r.error };
 }
 

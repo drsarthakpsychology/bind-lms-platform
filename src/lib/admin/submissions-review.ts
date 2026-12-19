@@ -35,7 +35,7 @@ const num = (v: unknown): number | null => (v === null || v === undefined || v =
 
 // =================================================================== pure ===
 
-export type ReviewFlagKind = "same_link_other_lecture" | "same_post_other_student" | "handle_differs" | "name_not_in_link" | "off_roster";
+export type ReviewFlagKind = "same_link_other_lecture" | "same_post_other_student" | "handle_differs" | "name_not_in_link" | "link_not_checked" | "off_roster";
 export type ReviewFlag = { kind: ReviewFlagKind; text: string };
 
 /** A hand-in's link as the flags see it. */
@@ -45,17 +45,23 @@ export type LinkFacts = { submissionId: string; userId: string; assignmentId: st
  * The checked link of a hand-in: the stored columns after the database step,
  * else the link kept in text_content, checked again with the task's kind.
  */
-export function linkOf(sub: { link_url?: unknown; link_key?: unknown; link_handle?: unknown; text_content?: unknown }, kind: TaskKind): { url: string; key: string; handle: string | null } | null {
+export function linkOf(sub: { link_url?: unknown; link_key?: unknown; link_handle?: unknown; text_content?: unknown }, kind: TaskKind): { url: string; key: string; handle: string | null; checked: boolean } | null {
   const storedUrl = str(sub.link_url);
   const storedKey = str(sub.link_key);
   const raw = storedUrl ?? str(sub.text_content);
   if (!raw) return null;
   const kinds: ("linkedin" | "link")[] = kind === "linkedin" ? ["linkedin"] : kind === "link" ? ["link"] : storedUrl ? ["linkedin", "link"] : [];
+  // `checked` is false for a LinkedIn task's link that could not be followed to a post when it was sent
+  // (a short link, an unknown LinkedIn address): it was kept as pasted, so its address still says so.
+  let unchecked: { url: string; key: string; handle: string | null; checked: boolean } | null = null;
   for (const k of kinds) {
     const r = checkPostLink(raw, k);
-    if (r.ok) return { url: r.url, key: storedKey ?? r.key, handle: str(sub.link_handle) ?? r.handle };
+    if (!r.ok) continue;
+    const found = { url: r.url, key: storedKey ?? r.key, handle: str(sub.link_handle) ?? r.handle, checked: r.checked };
+    if (r.checked) return found;
+    unchecked ??= found;
   }
-  return null;
+  return unchecked;
 }
 
 /**
@@ -65,7 +71,7 @@ export function linkOf(sub: { link_url?: unknown; link_key?: unknown; link_handl
 export function flagsFor(
   me: LinkFacts | null,
   all: LinkFacts[],
-  ctx: { kind: TaskKind; hasLink: boolean; onRoster: boolean; lectureOf: (assignmentId: string) => string; nameOf: (userId: string) => string },
+  ctx: { kind: TaskKind; hasLink: boolean; onRoster: boolean; lectureOf: (assignmentId: string) => string; nameOf: (userId: string) => string; linkChecked?: boolean },
 ): ReviewFlag[] {
   const out: ReviewFlag[] = [];
   if (!ctx.onRoster) out.push({ kind: "off_roster", text: "Not on this lecture now" });
@@ -89,11 +95,13 @@ export function flagsFor(
   if (me.handle && [...otherHandles].some((h) => h !== me.handle!.toLowerCase())) {
     out.push({ kind: "handle_differs", text: "Different LinkedIn name from their earlier posts" });
   }
-  if (ctx.kind === "linkedin" && ctx.hasLink && !me.handle) out.push({ kind: "name_not_in_link", text: "Name not in link" });
+  const notChecked = ctx.kind === "linkedin" && ctx.hasLink && ctx.linkChecked === false;
+  if (notChecked) out.push({ kind: "link_not_checked", text: "Link not checked. Open it to see the post." });
+  if (ctx.kind === "linkedin" && ctx.hasLink && !me.handle && !notChecked) out.push({ kind: "name_not_in_link", text: "Name not in link" });
   return out.sort((a, b) => FLAG_ORDER.indexOf(a.kind) - FLAG_ORDER.indexOf(b.kind));
 }
 
-const FLAG_ORDER: ReviewFlagKind[] = ["off_roster", "same_link_other_lecture", "same_post_other_student", "handle_differs", "name_not_in_link"];
+const FLAG_ORDER: ReviewFlagKind[] = ["off_roster", "link_not_checked", "same_link_other_lecture", "same_post_other_student", "handle_differs", "name_not_in_link"];
 
 export type ReviewFile = { id: string; name: string; format: string | null; storagePath: string };
 
@@ -375,7 +383,7 @@ async function buildLecture(
       feedback: s ? str(s.feedback) : null,
       redoCount: s ? Math.max(0, Number(s.redo_count) || 0) : 0,
       reviewedAt: s ? str(s.reviewed_at) : null,
-      flags: s ? flagsFor(me, shared.links, { kind: t.kind, hasLink: Boolean(link), onRoster: isOn, lectureOf: (a) => shared.lectureOfTask.get(a) ?? "another lecture", nameOf }) : [],
+      flags: s ? flagsFor(me, shared.links, { kind: t.kind, hasLink: Boolean(link), linkChecked: link?.checked, onRoster: isOn, lectureOf: (a) => shared.lectureOfTask.get(a) ?? "another lecture", nameOf }) : [],
     });
   };
   for (const r of roster) add(r, true);
