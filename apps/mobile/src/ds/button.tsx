@@ -5,7 +5,6 @@ import Svg from "react-native-svg";
 
 import { recheckNow, useOffline } from "@/api/online";
 import { crumb } from "@/lib/breadcrumb";
-import { haptic } from "@/lib/haptics";
 import { curves, DrawInk, dur, PressFeel, springs, usePressFeel } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { T } from "./text";
@@ -40,8 +39,6 @@ type ButtonProps = {
   doneLabel?: string;
   /** Needs the server (Post, Hand in, Send): greyed out while the phone is offline. */
   needsServer?: boolean;
-  /** A light tick as the press goes through, for a button that sends or submits something. On by default with `needsServer`; nothing else gets one. */
-  sends?: boolean;
   /** A 56px target for a step that must not be missed or mis-tapped (primary and quiet). */
   tall?: boolean;
   /** Fills the width (default for primary and quiet). */
@@ -54,11 +51,11 @@ type ButtonProps = {
 /**
  * Buttons are pills. The primary one is lime: the one live thing on a screen.
  * On press a button sinks to 0.97 over 120ms, started on the UI thread at
- * finger down. No haptic, except a light tick on a button that sends
- * (`sends`): the result of the action gives one when it matters (saved,
- * wrong, done).
+ * finger down. No haptic: the result of the action gives one when it
+ * matters (saved, wrong, done), and a tick at the press as well would be two
+ * close together.
  */
-export function Button({ label, onPress, kind = "primary", small, icon, disabled, busy, done, doneLabel = "Done", needsServer, sends, tall, full, testID, accessibilityHint, style }: ButtonProps) {
+export function Button({ label, onPress, kind = "primary", small, icon, disabled, busy, done, doneLabel = "Done", needsServer, tall, full, testID, accessibilityHint, style }: ButtonProps) {
   const c = useTheme();
   const reduce = useReducedMotion();
   const offline = useOffline();
@@ -95,7 +92,6 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   }, [release]);
   const run = () => {
     crumb.action(label);
-    if (sends ?? needsServer) haptic.tap();
     return onPress?.();
   };
   // With a `busy` state the press holds the next one off; without one, only for as long as a returned promise takes.

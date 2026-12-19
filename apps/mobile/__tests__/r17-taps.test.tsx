@@ -329,23 +329,20 @@ describe("one press, one action", () => {
   });
 });
 
-describe("a light tick on send buttons only", () => {
-  const ticks = () => (Haptics.impactAsync as jest.Mock).mock.calls.length + (Haptics.performAndroidHapticsAsync as jest.Mock).mock.calls.length + (Haptics.selectionAsync as jest.Mock).mock.calls.length;
+describe("a send gives one haptic, from its result", () => {
+  const ticks = () => (Haptics.impactAsync as jest.Mock).mock.calls.length + (Haptics.performAndroidHapticsAsync as jest.Mock).mock.calls.length + (Haptics.selectionAsync as jest.Mock).mock.calls.length + (Haptics.notificationAsync as jest.Mock).mock.calls.length;
 
-  it("a button that sends gives one; a plain button gives none", async () => {
+  it("pressing a button gives none of its own, so the result's is never doubled", async () => {
     await render(
       <View>
-        <Button label="Post" needsServer onPress={() => undefined} testID="post" />
+        <Button label="Post" needsServer busy={false} onPress={() => undefined} testID="post" />
         <Button label="Open" onPress={() => undefined} testID="open" />
-        <Button label="Quiet send" needsServer sends={false} onPress={() => undefined} testID="quiet" />
       </View>,
     );
     const before = ticks();
     await fireEvent.press(screen.getByTestId("open"));
-    await fireEvent.press(screen.getByTestId("quiet"));
-    expect(ticks()).toBe(before);
     await fireEvent.press(screen.getByTestId("post"));
-    expect(ticks()).toBe(before + 1);
+    expect(ticks()).toBe(before);
   });
 });
 

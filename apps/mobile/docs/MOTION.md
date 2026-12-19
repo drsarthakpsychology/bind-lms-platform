@@ -525,6 +525,6 @@ Use them for meaningful moments only: an answer right or wrong, saved, scan
 done, long-press, start recording, a vote, a failed or destructive action, and
 picking a choice (answer option, switch, stepper). Never for opening a screen,
 switching tabs, filter chips, opening or closing a sheet, expanding a row,
-paging, or scrolling. `Press` has no haptic unless you pass `feel`. `Button` has none, except a
-light `tap` as the press goes through on a button that sends or submits
-(`needsServer`, or `sends`); the result still gives its own success or warn.
+paging, or scrolling. `Press` has no haptic unless you pass `feel`. `Button` has none: the result
+of a send gives its own success or warn, and a tick at the press as well
+would be two close together.
