@@ -260,7 +260,7 @@ function TeamRow({ team, teams, times, cohortId, change, canWrite, hit }: { team
       </div>
       <ul className="flex min-w-0 flex-col">
         {team.members.map((m) => (
-          <li key={m.userId} data-found={hit?.has(m.userId) || undefined} className="-mx-2 flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md px-2 data-[found]:bg-[color-mix(in_oklab,var(--link)_9%,transparent)] lg:min-h-9">
+          <li key={m.userId} data-found={hit?.has(m.userId) || undefined} className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md data-[found]:bg-[color-mix(in_oklab,var(--link)_9%,transparent)] data-[found]:px-2 lg:min-h-9">
             <span className="min-w-0 type-small [overflow-wrap:anywhere]">
               <span className={m.lead ? "font-semibold" : undefined}>{m.name ?? "Student"}</span>
               {m.lead ? <span className="ml-2 text-muted-foreground">Lead</span> : null}
