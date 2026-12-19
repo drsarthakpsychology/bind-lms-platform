@@ -83,7 +83,9 @@ export function isPrivateAddress(ip: string): boolean {
   const s = ip.trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/%.*$/, "");
   if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(s)) return isPrivateV4(s);
   if (!s.includes(":") || !/^[0-9a-f:.]+$/.test(s)) return true;
-  // An IPv4 address carried inside an IPv6 one (::ffff:10.0.0.1, 64:ff9b::10.0.0.1) is judged as that IPv4 address.
+  // 64:ff9b::/96 (an IPv4 address reached through a translator) is never taken as public, whatever it carries.
+  if (/^64:ff9b:/.test(s)) return true;
+  // An IPv4 address carried inside an IPv6 one (::ffff:10.0.0.1) is judged as that IPv4 address.
   const tail = /(\d{1,3}(?:\.\d{1,3}){3})$/.exec(s);
   if (tail) return isPrivateV4(tail[1] ?? "");
   if (s === "::" || s === "::1") return true;
@@ -91,6 +93,7 @@ export function isPrivateAddress(ip: string): boolean {
   if (s.startsWith("::ffff:")) return true; // the hex form of a carried IPv4 address: not worth the risk
   if ((first & 0xfe00) === 0xfc00) return true; // fc00::/7, private
   if ((first & 0xffc0) === 0xfe80) return true; // fe80::/10, link local
+  if ((first & 0xffc0) === 0xfec0) return true; // fec0::/10, the old site-local range
   if ((first & 0xff00) === 0xff00) return true; // multicast
   if (first === 0x2001 && /^2001:0?db8:/.test(s)) return true; // documentation
   if (first === 0) return true; // ::/16, reserved and odd carried forms

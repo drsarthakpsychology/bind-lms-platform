@@ -219,7 +219,7 @@ function ReviewRowItem({ row, accepting = false, canWrite, maxMarks, notReady, t
             <ul className="flex min-w-0 flex-wrap gap-1.5" aria-label="Flags">
               {row.flags.map((f) => (
                 <li key={f.kind + f.text}>
-                  <Tag tone={f.kind === "name_not_in_link" || f.kind === "off_roster" ? "quiet" : "warn"}>{f.text}</Tag>
+                  <Tag tone={f.kind === "name_not_in_link" || f.kind === "link_not_checked" || f.kind === "off_roster" ? "quiet" : "warn"}>{f.text}</Tag>
                 </li>
               ))}
             </ul>

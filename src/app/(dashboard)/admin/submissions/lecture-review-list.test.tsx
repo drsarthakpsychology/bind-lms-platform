@@ -62,6 +62,18 @@ beforeEach(() => {
 });
 
 describe("lecture task rows", () => {
+  it("'Link not checked' is a quiet note, like 'Name not in link', not a warning", () => {
+    const flags = [
+      { kind: "link_not_checked", text: "Link not checked. Open it to see the post." },
+      { kind: "name_not_in_link", text: "Name not in link" },
+      { kind: "same_post_other_student", text: "Same post as Ravi" },
+    ];
+    render(<LectureReviewList rows={[{ ...rows()[0], link: { url: "https://lnkd.in/dAbC123", handle: null }, flags }]} canWrite={false} maxMarks={10} notReady={false} />);
+    const look = (text: string) => screen.getAllByText(text)[0].className;
+    expect(look("Link not checked. Open it to see the post.")).toBe(look("Name not in link"));
+    expect(look("Link not checked. Open it to see the post.")).not.toBe(look("Same post as Ravi"));
+    expect(screen.getAllByRole("link", { name: /lnkd\.in\/dAbC123/ })[0]).toHaveAttribute("href", "https://lnkd.in/dAbC123");
+  });
   it("view-only admins see everything and no buttons or ticks", () => {
     render(<LectureReviewList rows={rows()} canWrite={false} maxMarks={10} notReady={false} />);
     const link = screen.getAllByRole("link", { name: /linkedin\.com\/posts\/asha-rao/ })[0];
