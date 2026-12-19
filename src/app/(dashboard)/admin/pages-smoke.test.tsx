@@ -97,7 +97,7 @@ const h = vi.hoisted(() => {
   }
 
   /** A "use client" file as the server sees it: components render nothing, anything else cannot be called. */
-  function clientModule(file: string) {
+  function clientModule(file: string, defaultName: string | null = null) {
     const made = new Map<string, unknown>();
     return new Proxy(
       {},
@@ -108,11 +108,14 @@ const h = vi.hoisted(() => {
           if (key === "__esModule") return true;
           let v = made.get(key);
           if (!v) {
-            const component = key === "default" || (/^[A-Z]/.test(key) && !/^[A-Z][A-Z0-9_]*$/.test(key));
+            // A default export goes by the name its own file gives it (a default helper is not a component).
+            const name = key === "default" ? (defaultName ?? "Default") : key;
+            const component = /^[A-Z]/.test(name) && !/^[A-Z][A-Z0-9_]*$/.test(name);
             v = component
               ? Object.assign(() => null, { displayName: `Client(${key})` })
               : () => {
-                  throw new BoundaryError(`Attempted to call ${key}() from the server but ${key} is on the client (${file}). Move it to a plain file both sides can import.`);
+                  if (/^use[A-Z]/.test(name)) throw new BoundaryError(`Attempted to call ${name}() from the server but ${name} is a hook on the client (${file}).`);
+                  throw new BoundaryError(`Attempted to call ${name}() from the server but ${name} is on the client (${file}). Move it to a plain file both sides can import.`);
                 };
             made.set(key, v);
           }
@@ -199,6 +202,15 @@ function walk(dir: string, keep: (name: string) => boolean, out: string[] = []):
 }
 
 const isClientFile = (file: string) => /^\s*["']use client["']/.test(readFileSync(file, "utf8").replace(/^(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*/, ""));
+/** The name a file gives its default export, when it has one to go by. */
+function defaultNameOf(file: string): string | null {
+  const src = readFileSync(file, "utf8");
+  const declared = /export\s+default\s+(?:async\s+)?(?:function\*?|class)\s+([\w$]+)/.exec(src);
+  if (declared) return declared[1];
+  const named = /export\s+default\s+([\w$]+)\s*;?[ \t]*(?:\n|$)/.exec(src);
+  if (named && !/^(?:function|async|class|new|await|null|true|false)$/.test(named[1])) return named[1];
+  return /export\s*\{[^}]*?([\w$]+)\s+as\s+default\b[^}]*\}(?!\s*from)/.exec(src)?.[1] ?? null;
+}
 const alias = (file: string) => "@/" + relative(SRC, file).split(sep).join("/").replace(/\.tsx?$/, "");
 
 const routes = walk(ADMIN, (n) => n === "page.tsx" || n === "layout.tsx").sort();
@@ -243,7 +255,7 @@ describe("every admin page renders on the server", () => {
   const clientFiles = walk(SRC, (n) => /\.tsx?$/.test(n) && !/\.(test|spec)\.|\.d\.ts$/.test(n)).filter(isClientFile);
 
   beforeAll(() => {
-    for (const file of clientFiles) vi.doMock(alias(file), () => h.clientModule(relative(SRC, file).split(sep).join("/")));
+    for (const file of clientFiles) vi.doMock(alias(file), () => h.clientModule(relative(SRC, file).split(sep).join("/"), defaultNameOf(file)));
     // Nothing here may reach the network.
     vi.stubGlobal("fetch", async () => Response.json({}));
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -263,6 +275,10 @@ describe("every admin page renders on the server", () => {
     expect(() => mod.MAX_ROWS()).toThrow(h.BoundaryError);
     expect(mod.Card()).toBeNull();
     expect(mod.default()).toBeNull();
+    // A default export that is a helper, not a component, cannot be called either.
+    const helper = h.clientModule("components/label.tsx", "makeLabel") as Record<string, (...a: unknown[]) => unknown>;
+    expect(() => helper.default()).toThrow(/Attempted to call makeLabel\(\) from the server/);
+    expect((h.clientModule("components/card.tsx", "Card") as Record<string, (...a: unknown[]) => unknown>).default()).toBeNull();
   });
 
   it.each(routes.map((file) => [label(file), file] as const))("%s", async (_name, file) => {

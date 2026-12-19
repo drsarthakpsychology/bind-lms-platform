@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, normalize, sep } from "node:path";
+import { stripComments } from "./strip-comments";
 
 /**
  * A server file cannot use a plain value that lives in a "use client" file:
@@ -20,7 +21,7 @@ import { dirname, join, normalize, sep } from "node:path";
  * It fails when a server file takes a helper (lower-case name that is not a
  * hook) or a constant (CAPS_WITH_UNDERSCORE) from a "use client" file: by name
  * (the name in the client file counts, whatever it is renamed to), by default
- * import, through `import * as`, through `await import("...")`, or through a
+ * import (the name the client file gives its default export counts), through `import * as`, through `await import("...")`, or through a
  * plain index file that passes the name on. Components (Upper case) and hooks are fine to import; a
  * server file only renders or passes them. Move such a helper to a plain file
  * both sides can import.
@@ -37,103 +38,6 @@ const SIDE_EFFECT = /(?:^|\n)[ \t]*import\s*["']([^"']+)["']/g;
 /** The file names Next reads as part of a route. Only these start on the server by themselves. */
 const ROUTE_FILE = /^(?:page|layout|route|loading|template|default|not-found|forbidden|unauthorized|error|global-error|sitemap|robots|manifest|icon|apple-icon|opengraph-image|twitter-image)\.tsx?$/;
 const DYNAMIC = /\bimport\(\s*["']([^"']+)["']\s*\)/g;
-
-/**
- * Source with its comments removed. Reads strings, template text and regular
- * expressions as what they are, so a "files/*" inside a string never opens a
- * comment that would hide the imports after it.
- */
-export function stripComments(src: string): string {
-  const n = src.length;
-  let out = "";
-  let i = 0;
-  // The last real character, to tell a regular expression from a division.
-  let last = "";
-  // One entry per open "${" of template text: the brace depth inside it.
-  const holes: number[] = [];
-
-  const copyString = (quote: string) => {
-    const start = i++;
-    // A stray quote in page text ends with its line.
-    while (i < n && src[i] !== quote && src[i] !== "\n") i += src[i] === "\\" ? 2 : 1;
-    if (src[i] === quote) i++;
-    out += src.slice(start, i);
-  };
-  /** Copies template text up to its closing backtick or the next "${". */
-  const copyTemplate = () => {
-    const start = i;
-    while (i < n) {
-      if (src[i] === "\\") i += 2;
-      else if (src[i] === "`") {
-        i++;
-        break;
-      } else if (src[i] === "$" && src[i + 1] === "{") {
-        i += 2;
-        holes.push(0);
-        break;
-      } else i++;
-    }
-    out += src.slice(start, i);
-  };
-
-  while (i < n) {
-    const c = src[i];
-    const next = src[i + 1];
-    if (c === "/" && next === "/") {
-      while (i < n && src[i] !== "\n") i++;
-      continue;
-    }
-    if (c === "/" && next === "*") {
-      const end = src.indexOf("*/", i + 2);
-      i = end < 0 ? n : end + 2;
-      out += " ";
-      continue;
-    }
-    if (c === '"' || c === "'") {
-      copyString(c);
-      last = c;
-      continue;
-    }
-    if (c === "`") {
-      out += c;
-      i++;
-      copyTemplate();
-      last = c;
-      continue;
-    }
-    if (holes.length && c === "{") holes[holes.length - 1]++;
-    if (holes.length && c === "}") {
-      if (holes[holes.length - 1] === 0) {
-        holes.pop();
-        out += c;
-        i++;
-        copyTemplate();
-        last = "`";
-        continue;
-      }
-      holes[holes.length - 1]--;
-    }
-    if (c === "/" && (last === "" || /[(,=:[!&|?{};+\-*%~^]/.test(last) || /\b(?:return|typeof|case|do|else|void|throw|await|yield)\s*$/.test(out.slice(-12)))) {
-      // A regular expression: copy to its closing slash (a slash inside [...] does not close it).
-      const start = i++;
-      let inClass = false;
-      while (i < n && src[i] !== "\n" && (inClass || src[i] !== "/")) {
-        if (src[i] === "\\") i++;
-        else if (src[i] === "[") inClass = true;
-        else if (src[i] === "]") inClass = false;
-        i++;
-      }
-      if (src[i] === "/") i++;
-      out += src.slice(start, i);
-      last = "/";
-      continue;
-    }
-    out += c;
-    if (!/\s/.test(c)) last = c;
-    i++;
-  }
-  return out;
-}
 
 /** Names a server file must not take from a client file. */
 const isPlainValue = (name: string) => (/^[a-z_$]/.test(name) && !/^use[A-Z]/.test(name)) || /^[A-Z][A-Z0-9]*_[A-Z0-9_]+$/.test(name);
@@ -268,30 +172,52 @@ export function serverCallsIntoClient(root: string = SRC): string[] {
   }
 
   /** The file a name really lives in, following plain index files that pass it on. */
-  const origin = (file: string, name: string, depth = 0): string => {
-    if (isClient(file) || depth > 8) return file;
-    let viaStar: string | null = null;
+  const esc = (name: string) => name.replace(/\$/g, "\\$");
+  /** The file a name really lives in and its name there, following plain index files that pass it on (also renamed, also to or from `default`). */
+  const origin = (file: string, name: string, depth = 0): { file: string; name: string } => {
+    if (isClient(file) || depth > 8) return { file, name };
+    let viaStar: { file: string; name: string } | null = null;
     for (const st of parse(file)) {
       if (st.kind !== "export" || st.typeOnly) continue;
       const target = resolve(file, st.spec);
       if (!target) continue;
       if (st.clause.trim() === "*") {
+        if (name === "default") continue; // export * never passes a default on
         const from = origin(target, name, depth + 1);
-        const declares = new RegExp(`export\\s+(?:async\\s+)?(?:function\\*?|const|let|var|class)\\s+${name.replace(/\$/g, "\\$")}\\b|export\\s*\\{[^}]*\\b${name.replace(/\$/g, "\\$")}\\b[^}]*\\}`);
-        if (declares.test(read(from))) viaStar = from;
+        const declares = new RegExp(`export\\s+(?:async\\s+)?(?:function\\*?|const|let|var|class)\\s+${esc(from.name)}\\b|export\\s*\\{[^}]*\\b${esc(from.name)}\\b[^}]*\\}`);
+        if (declares.test(read(from.file))) viaStar = from;
         continue;
       }
       for (const n of namesIn(st.clause)) if (n.local === name && n.imported !== "*") return origin(target, n.imported, depth + 1);
     }
-    return viaStar ?? file;
+    return viaStar ?? { file, name };
+  };
+
+  /** The name a file gives its default export, or null when it has none to go by (`export default () => ...`, `memo(X)`). */
+  const defaultName = (file: string): string | null => {
+    const src = read(file);
+    const declared = /export\s+default\s+(?:async\s+)?(?:function\*?|class)\s+([\w$]+)/.exec(src);
+    if (declared) return declared[1];
+    const named = /export\s+default\s+([\w$]+)\s*;?[ \t]*(?:\n|$)/.exec(src);
+    if (named && !/^(?:function|async|class|new|await|null|true|false)$/.test(named[1])) return named[1];
+    const listed = /export\s*\{[^}]*?([\w$]+)\s+as\s+default\b[^}]*\}(?!\s*from)/.exec(src);
+    return listed ? listed[1] : null;
   };
 
   const rel = (file: string) => file.slice(root.length + 1).split(sep).join("/");
   const hits: string[] = [];
-  const esc = (name: string) => name.replace(/\$/g, "\\$");
-  /** The first plain value read off a whole-module name (`kit.helper`). */
-  const memberOf = (file: string, local: string) =>
-    [...read(file).matchAll(new RegExp(`(?<![\\w$.])${esc(local)}\\.([A-Za-z_$][\\w$]*)`, "g"))].map((m) => m[1]).find(isPlainValue);
+  /** The first plain value taken off a whole-module name: `kit.helper`, or `const { helper } = kit`. */
+  const memberOf = (file: string, local: string) => {
+    const src = read(file);
+    const dotted = [...src.matchAll(new RegExp(`(?<![\\w$.])${esc(local)}\\.([A-Za-z_$][\\w$]*)`, "g"))].map((m) => m[1]);
+    const unpacked = [...src.matchAll(new RegExp(`(?:const|let|var)\\s*\\{([^}]*)\\}\\s*=\\s*${esc(local)}(?![\\w$.(])`, "g"))].flatMap((m) =>
+      m[1]
+        .split(",")
+        .map((part) => part.trim().split(/\s*[:=]\s*/)[0])
+        .filter((part) => part && !part.startsWith("...")),
+    );
+    return [...dotted, ...unpacked].find(isPlainValue);
+  };
 
   for (const file of server) {
     for (const st of parse(file)) {
@@ -309,9 +235,12 @@ export function serverCallsIntoClient(root: string = SRC): string[] {
           if (used) hits.push(`${rel(file)} imports ${n.local}.${used} from ${rel(target)}`);
           continue;
         }
-        // The name in the client file decides, whatever the server file calls it. A default export goes by its local name.
-        const home = n.imported === "default" ? target : origin(target, n.imported);
-        if (isClient(home) && isPlainValue(n.imported === "default" ? n.local : n.imported)) hits.push(`${rel(file)} imports ${n.imported === "default" || n.imported === n.local ? n.local : `${n.imported} (as ${n.local})`} from ${rel(home)}`);
+        // The name in the client file decides, whatever the server file or an index file calls it.
+        // A default export goes by the name its own file gives it, or by the local name when it has none.
+        const home = origin(target, n.imported);
+        if (!isClient(home.file)) continue;
+        const real = home.name === "default" ? (defaultName(home.file) ?? n.local) : home.name;
+        if (isPlainValue(real)) hits.push(`${rel(file)} imports ${real === n.local ? real : `${real} (as ${n.local})`} from ${rel(home.file)}`);
       }
     }
   }
@@ -376,6 +305,7 @@ describe("the check itself", () => {
       "lib/other-actions.ts imports helper from components/c.tsx",
       "lib/other-actions.ts imports kit.defaultSummary from components/c.tsx",
       "lib/save-actions.ts imports MAX_ROWS from components/c.tsx",
+      "lib/save-actions.ts imports helper (as Thing) from components/c.tsx",
     ]);
   });
 
@@ -385,6 +315,35 @@ describe("the check itself", () => {
       "components/c2.tsx": `"use client";\nexport const makeLabel = () => "l";\nexport const Card = () => null;\n`,
     });
     expect(serverCallsIntoClient(root)).toEqual(["app/page.tsx imports makeLabel (as Label) from components/c2.tsx"]);
+  });
+
+  it("a default-export helper is caught under any local name, also through an index file", () => {
+    const root = tree({
+      "app/a/page.tsx": `import Label from "@/components/label";\nexport default function Page() { return Label(); }\n`,
+      "app/b/page.tsx": `import Label from "@/components";\nimport { Tag } from "@/components";\nexport default function Page() { return [Label(), Tag()]; }\n`,
+      "app/c/page.tsx": `import Fmt from "@/components/fmt";\nimport Listed from "@/components/listed";\nexport default function Page() { return [Fmt(), Listed()]; }\n`,
+      "components/index.ts": `export { makeLabel as default } from "./named";\nexport { default as Tag } from "./label";\n`,
+      "components/label.tsx": `"use client";\nexport default function makeLabel() { return "l"; }\n`,
+      "components/named.tsx": `"use client";\nexport const makeLabel = () => "l";\n`,
+      "components/fmt.tsx": `"use client";\nconst formatDay = () => "d";\nexport default formatDay;\n`,
+      "components/listed.tsx": `"use client";\nfunction listAll() { return []; }\nexport { listAll as default };\n`,
+    });
+    expect(serverCallsIntoClient(root)).toEqual([
+      "app/a/page.tsx imports makeLabel (as Label) from components/label.tsx",
+      "app/b/page.tsx imports makeLabel (as Label) from components/named.tsx",
+      "app/b/page.tsx imports makeLabel (as Tag) from components/label.tsx",
+      "app/c/page.tsx imports formatDay (as Fmt) from components/fmt.tsx",
+      "app/c/page.tsx imports listAll (as Listed) from components/listed.tsx",
+    ]);
+  });
+
+  it("a whole module taken with await import and unpacked on a later line is checked", () => {
+    const root = tree({
+      "app/page.tsx": `export default async function Page() {\n  const mod = await import("@/components/c");\n  const { defaultSummary, Card } = mod;\n  return [defaultSummary(), Card];\n}\n`,
+      "app/b/page.tsx": `import * as kit from "@/components/c";\nexport default function Page() {\n  const { MAX_ROWS: rows, Card } = kit;\n  return [rows, Card];\n}\n`,
+      "components/c.tsx": CLIENT,
+    });
+    expect(serverCallsIntoClient(root)).toEqual(["app/b/page.tsx imports kit.MAX_ROWS from components/c.tsx", "app/page.tsx imports mod.defaultSummary from components/c.tsx"]);
   });
 
   it("checks names taken from await import, in every shape", () => {
@@ -437,8 +396,10 @@ describe("the check itself", () => {
   it("stays quiet on everything that is allowed", () => {
     const root = tree({
       // A server page may render components, pass hooks along, take types, and import a client file for its side.
-      "app/page.tsx": `import Thing, { Card, useThing, type Props } from "@/components/c";\nimport type { defaultSummary } from "@/components/c";\nimport * as kit from "@/components/c";\nimport "@/components/c";\nimport { plain } from "@/lib/plain";\nexport default function Page() { return [<Thing />, <Card />, <kit.Card />, useThing, plain()]; }\n`,
+      "app/page.tsx": `import Thing from "@/components/thing";\nimport Arrow from "@/components/arrow";\nimport { Card, useThing, type Props } from "@/components/c";\nimport type { defaultSummary } from "@/components/c";\nimport * as kit from "@/components/c";\nimport "@/components/c";\nimport { plain } from "@/lib/plain";\nexport default function Page() { const { Card: Again } = kit; return [<Thing />, <Arrow />, <Card />, <Again />, <kit.Card />, useThing, plain()]; }\n`,
       "lib/plain.ts": `export const plain = () => 1;\n`,
+      "components/thing.tsx": `"use client";\nexport default function Thing() { return null; }\n`,
+      "components/arrow.tsx": `"use client";\nconst Arrow = () => null;\nexport default Arrow;\n`,
       // A plain file with no directive that only client files import runs in the browser, not on the server.
       "components/scenes/data.ts": `import { defaultSummary, MAX_ROWS } from "@/components/c";\nexport const data = [defaultSummary(), MAX_ROWS];\n`,
       "components/scenes/scene.tsx": `"use client";\nimport { data } from "./data";\nimport { defaultSummary } from "@/components/c";\nexport const Scene = () => [data, defaultSummary()];\n`,
