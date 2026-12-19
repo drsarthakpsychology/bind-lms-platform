@@ -3,9 +3,11 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
+import { ListFinder, useListFind } from "@/components/admin/list-finder";
 import { BATCH_LABEL } from "@/components/clinic/format";
+import { byName, type FindChip } from "@/lib/admin/find";
 import type { Res } from "@/components/clinic/result";
-import type { ClinicBatch, ClinicBatchTimes, ClinicBuildTeamsBody, ClinicTeam, ClinicTeamEditBody, ClinicTeamsResult, ClinicTeamsView, ClinicTimesBody } from "@/lib/app-api/contract";
+import type { ClinicBatch, ClinicBatchTimes, ClinicBuildTeamsBody, ClinicTeam, ClinicTeamEditBody, ClinicTeamStudent, ClinicTeamsResult, ClinicTeamsView, ClinicTimesBody } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, More, Notice, Rows, RowItem, Tag, btn, control } from "../../_v2/kit";
 import { WEEKDAY_SHORT, clock12, scheduleSyncLine } from "./teams-logic";
@@ -56,30 +58,75 @@ function Msg({ msg }: { msg: { tone: "ok" | "alert"; text: string } | null }) {
   );
 }
 
-export function TeamsAdmin({ data, actions, canWrite }: { data: ClinicTeamsView; actions: TeamsActions; canWrite: boolean }) {
+/** `?show=` values: morning, evening, free, nobatch. */
+export const TEAM_CHIPS: FindChip<ClinicTeamStudent>[] = [
+  { id: "all", label: "Everyone" },
+  { id: "morning", label: "Morning", test: (s) => s.batch === "morning" },
+  { id: "evening", label: "Evening", test: (s) => s.batch === "evening" },
+  { id: "free", label: "Not in a team", test: (s) => Boolean(s.batch) && !s.teamId },
+  { id: "nobatch", label: "No time of day", test: (s) => !s.batch },
+];
+const person = (s: ClinicTeamStudent) => ({ name: s.name, roll: s.roll });
+const NO_STUDENTS: ClinicTeamStudent[] = [];
+
+export function TeamsAdmin({ data, actions, canWrite, find: findFirst }: { data: ClinicTeamsView; actions: TeamsActions; canWrite: boolean; /** The search and chip the address held. */ find?: { query?: string | null; chip?: string | null } }) {
+  const students = data.ready ? data.students : NO_STUDENTS;
+  const sorted = React.useMemo(() => [...students].sort(byName), [students]);
+  const find = useListFind({ items: sorted, person, chips: TEAM_CHIPS, defaultChip: "all", initial: findFirst });
   if (!data.ready) return <Notice>OPD teams are not switched on yet. They start once the OPD teams database update is run.</Notice>;
-  const noBatch = data.students.filter((s) => !s.batch);
+  // While the finder narrows the list, only the teams of the students found are shown, with those students marked.
+  const hit = find.narrowed ? new Set(find.rows.map((s) => s.userId)) : null;
+  const noBatch = data.students.filter((s) => !s.batch && (!hit || hit.has(s.userId)));
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
+      {data.students.length > 0 ? <ListFinder {...find.bar} label="Find a student" sticky /> : null}
+      {hit && !hit.size ? (
+        <Empty>
+          No student matches.{" "}
+          <button type="button" onClick={find.clear} className="font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:underline">
+            Show everyone
+          </button>
+        </Empty>
+      ) : null}
       {(["morning", "evening"] as const).map((b) => (
-        <BatchTeams key={b} batch={b} data={data} actions={actions} canWrite={canWrite} />
+        <BatchTeams key={b} batch={b} data={data} actions={actions} canWrite={canWrite} hit={hit} />
       ))}
       {noBatch.length ? (
         <Block title="No time of day yet" count={noBatch.length}>
           <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{noBatch.map((s) => s.name ?? "Student").join(", ")}</p>
         </Block>
       ) : null}
-      <More summary="Morning and evening times">
-        <TimesForm cohortId={data.cohortId} times={data.times} save={actions.saveTimes} canWrite={canWrite} />
-      </More>
+      {hit ? null : (
+        <More summary="Morning and evening times">
+          <TimesForm cohortId={data.cohortId} times={data.times} save={actions.saveTimes} canWrite={canWrite} />
+        </More>
+      )}
     </div>
   );
 }
 
-function BatchTeams({ batch, data, actions, canWrite }: { batch: ClinicBatch; data: ClinicTeamsView; actions: TeamsActions; canWrite: boolean }) {
-  const teams = data.teams.filter((t) => t.batch === batch);
+function BatchTeams({ batch, data, actions, canWrite, hit }: { batch: ClinicBatch; data: ClinicTeamsView; actions: TeamsActions; canWrite: boolean; /** The students the finder found (null: no filter). */ hit: Set<string> | null }) {
+  const every = data.teams.filter((t) => t.batch === batch);
+  const teams = hit ? every.filter((t) => t.members.some((m) => hit.has(m.userId))) : every;
   const waiting = data.waiting.find((w) => w.batch === batch);
   const t = data.times[batch];
+  if (hit) {
+    // Found students who are not in a team yet: named, so the admin knows where they are.
+    const free = data.students.filter((s) => s.batch === batch && !s.teamId && hit.has(s.userId));
+    if (!teams.length && !free.length) return null;
+    return (
+      <Block title={`${BATCH_LABEL[batch]}, ${clock12(t.start)} to ${clock12(t.end)}`} count={teams.length ? `${teams.length} of ${every.length} ${every.length === 1 ? "team" : "teams"}` : undefined}>
+        {free.length ? <p className="type-small [overflow-wrap:anywhere]">Not in a team yet: {free.map((s) => s.name ?? "Student").join(", ")}.</p> : null}
+        {teams.length ? (
+          <Rows label={`${BATCH_LABEL[batch]} teams`}>
+            {teams.map((team) => (
+              <TeamRow key={team.id} team={team} teams={data.teams} times={data.times} cohortId={data.cohortId} change={actions.change} canWrite={canWrite} hit={hit} />
+            ))}
+          </Rows>
+        ) : null}
+      </Block>
+    );
+  }
   return (
     <Block title={`${BATCH_LABEL[batch]}, ${clock12(t.start)} to ${clock12(t.end)}`} count={teams.length ? `${teams.length} ${teams.length === 1 ? "team" : "teams"}` : undefined}>
       {waiting && waiting.count > 0 && canWrite ? <LeadPicker batch={batch} data={data} make={actions.make} /> : null}
@@ -159,7 +206,7 @@ export function webMoveLine(name: string, to: Pick<ClinicTeam, "name" | "batch">
 
 type Ask = { kind: "move"; userId: string; name: string; to: ClinicTeam } | { kind: "remove"; userId: string; name: string } | { kind: "delete" };
 
-function TeamRow({ team, teams, times, cohortId, change, canWrite }: { team: ClinicTeam; teams: readonly ClinicTeam[]; times: ClinicBatchTimes; cohortId: string; change: TeamsActions["change"]; canWrite: boolean }) {
+function TeamRow({ team, teams, times, cohortId, change, canWrite, hit }: { team: ClinicTeam; teams: readonly ClinicTeam[]; times: ClinicBatchTimes; cohortId: string; change: TeamsActions["change"]; canWrite: boolean; hit?: Set<string> | null }) {
   const [renaming, setRenaming] = React.useState(false);
   const [ask, setAsk] = React.useState<Ask | null>(null);
   const [name, setName] = React.useState(team.name);
@@ -213,7 +260,7 @@ function TeamRow({ team, teams, times, cohortId, change, canWrite }: { team: Cli
       </div>
       <ul className="flex min-w-0 flex-col">
         {team.members.map((m) => (
-          <li key={m.userId} className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:min-h-9">
+          <li key={m.userId} data-found={hit?.has(m.userId) || undefined} className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md data-[found]:bg-[color-mix(in_oklab,var(--link)_9%,transparent)] data-[found]:px-2 lg:min-h-9">
             <span className="min-w-0 type-small [overflow-wrap:anywhere]">
               <span className={m.lead ? "font-semibold" : undefined}>{m.name ?? "Student"}</span>
               {m.lead ? <span className="ml-2 text-muted-foreground">Lead</span> : null}

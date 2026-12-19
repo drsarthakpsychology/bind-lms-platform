@@ -10,7 +10,7 @@ import { OpdPlan } from "./opd";
 import { holidaysFrom, planRows, planSummary, seatsFrom } from "./opd-logic";
 import { nextDelay, spaced } from "./show-code";
 import { defaultCompulsory, slotsByDay } from "./timetable";
-import { cohortTotals } from "./trackers";
+import { cohortTotals } from "./tracker-logic";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined }) }));
 
@@ -30,8 +30,9 @@ describe("live attendance", () => {
     expect(filterRows(rows, "late").map((r) => r.userId)).toEqual(["5"]);
     expect(filterRows(rows, "out").map((r) => r.userId)).toEqual(["1"]);
   });
-  it("puts the missing first, then those in, then those who left", () => {
-    expect(sortRows(rows).map((r) => r.name)).toEqual(["Meera", "Aarav", "Dev", "Zoya", "Kabir"]);
+  it("orders by name, so a row never moves when its state changes", () => {
+    expect(sortRows(rows).map((r) => r.name)).toEqual(["Aarav", "Dev", "Kabir", "Meera", "Zoya"]);
+    expect(filterRows(rows, "leave").map((r) => r.userId)).toEqual(["4"]);
   });
 });
 

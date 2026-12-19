@@ -63,7 +63,7 @@ export function AdminHomeV2({
           {todo.length ? (
             <ul className="flex min-w-0 flex-col border-y border-[var(--ds-hairline)] divide-y divide-[var(--ds-hairline)]">
               {todo.map((a) => (
-                <li key={a.label} className="min-w-0">
+                <li key={`${a.href} ${a.label}`} className="min-w-0">
                   <Link
                     href={a.href}
                     className="group/row -mx-2 flex min-h-14 min-w-0 items-center gap-4 rounded-lg px-2 py-2 outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring"

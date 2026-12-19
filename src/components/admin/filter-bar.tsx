@@ -34,7 +34,8 @@ export function activeCount(current: string, params: string[]): number {
   return params.filter((k) => (p.get(k) ?? "").trim() !== "").length;
 }
 
-const controlV2 =
+/** The admin v2 field look (44px on touch, 36px with a mouse). Shared with ListFinder so the two bars match. */
+export const controlV2 =
   "h-11 w-full min-w-0 rounded-md border border-[var(--ds-card-line)] bg-background px-3 text-sm font-medium outline-none transition-colors hover:border-foreground/50 focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring lg:h-9";
 const controlV1 =
   "h-10 w-full min-w-0 rounded-md border-2 border-foreground bg-card px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 pointer-coarse:h-11";

@@ -2,7 +2,8 @@ import * as React from "react";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
-import { AdminPage, Block, Empty, Figures, Meter, More, Notice, RowItem, RowLink, Rows, Status, Tag, ViewTabs, btn, nameLink, table, type Tone } from "./kit";
+import { CohortMembersList } from "./cohort-members";
+import { AdminPage, Block, Empty, Figures, Meter, More, Notice, RowLink, Rows, Status, ViewTabs, btn, nameLink, table, type Tone } from "./kit";
 
 const STATUS: Record<string, { label: string; tone: Tone }> = {
   upcoming: { label: "Upcoming", tone: "info" },
@@ -181,61 +182,11 @@ export function CohortOverviewV2({ figures, links }: { figures: { value: React.R
   );
 }
 
-export function CohortMembersV2({ members, addForm, addLabel }: { members: CohortMemberV2[]; addForm?: React.ReactNode; addLabel?: string }) {
+/** The members list. The list itself (with its finder) is a client part: cohort-members.tsx. */
+export function CohortMembersV2({ members, addForm, addLabel, find }: { members: CohortMemberV2[]; addForm?: React.ReactNode; addLabel?: string; /** The search and chip the address held. */ find?: { query?: string | null; chip?: string | null } }) {
   return (
     <>
-      {members.length ? (
-        <>
-          <table className={cn(table.root, "hidden md:table")}>
-            <thead>
-              <tr>
-                <th scope="col" className={table.th}>Name</th>
-                <th scope="col" className={table.th}>Roll no.</th>
-                <th scope="col" className={table.th}>Account</th>
-                <th scope="col" className={table.th}>Access</th>
-                <th scope="col" className={table.th}><span className="sr-only">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {members.map((m) => (
-                <tr key={m.id} className={table.tr}>
-                  <td className={table.td}>
-                    <Link href={`/admin/students/${m.id}`} className={nameLink}>{m.name}</Link>
-                    <span className="block text-muted-foreground [overflow-wrap:anywhere]">{m.email}</span>
-                  </td>
-                  <td className={cn(table.td, "whitespace-nowrap type-num")}>{m.roll ?? <span className="text-muted-foreground">None</span>}</td>
-                  <td className={table.td}>{m.account ? <Status tone={m.account.tone}>{m.account.label}</Status> : null}</td>
-                  <td className={table.td}>
-                    <span className="flex flex-wrap gap-1">
-                      <Tag>{m.scope}</Tag>
-                      {m.detailsPending ? <Tag tone="warn">Details pending</Tag> : null}
-                    </span>
-                  </td>
-                  <td className={cn(table.td, "text-right")}>{m.actions}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <Rows className="md:hidden">
-            {members.map((m) => (
-              <RowItem key={m.id}>
-                <Link href={`/admin/students/${m.id}`} className={`${nameLink} flex min-h-11 flex-col justify-center type-body`}>
-                  {m.name}
-                  <span className="type-small font-normal text-muted-foreground">{m.roll ? `${m.roll} · ` : ""}{m.email}</span>
-                </Link>
-                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  {m.account ? <Status tone={m.account.tone}>{m.account.label}</Status> : null}
-                  <Tag>{m.scope}</Tag>
-                  {m.detailsPending ? <Tag tone="warn">Details pending</Tag> : null}
-                </span>
-                {m.actions}
-              </RowItem>
-            ))}
-          </Rows>
-        </>
-      ) : (
-        <Empty>Nobody here yet.</Empty>
-      )}
+      <CohortMembersList members={members} find={find} />
       {addForm ? <More summary={addLabel ?? "Add people"}>{addForm}</More> : null}
     </>
   );

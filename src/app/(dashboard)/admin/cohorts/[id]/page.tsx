@@ -1,3 +1,4 @@
+import { findFrom } from "@/lib/admin/find";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireAdmin, isSuperAdmin } from "@/lib/auth/guards";
@@ -35,12 +36,13 @@ const hm = (min: number) => (min >= 60 ? `${Math.floor(min / 60)}h ${min % 60}m`
  * Progress, Messages and Settings in tabs instead of one long screen. Adding
  * people and sharing lectures work exactly as before.
  */
-export default async function CohortPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
+export default async function CohortPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; q?: string; show?: string }> }) {
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
   const canWrite = isSuperAdmin(me);
   const { id } = await params;
-  const raw = (await searchParams).tab ?? "";
+  const sp = await searchParams;
+  const raw = sp.tab ?? "";
   // Old "?tab=people" links open Members.
   const tab: Tab = raw === "people" ? "members" : (TABS.map((t) => t.id) as string[]).includes(raw) ? (raw as Tab) : "overview";
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -93,6 +95,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
         ) : null}
         {tab === "members" ? (
           <CohortMembersV2
+            find={findFrom(sp)}
             addLabel={`Add people to ${cohort.name}`}
             addForm={canWrite ? <AddPeopleForm cohorts={cohorts.map((c) => ({ id: c.id, name: c.name }))} defaultCohortId={id} /> : undefined}
             members={people.map(({ m, r }) => ({

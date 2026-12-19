@@ -8,6 +8,8 @@ import { loadOpenFailures } from "@/lib/email/failed";
 import { openComplaintCount } from "@/lib/doubts/data";
 import { needsReview } from "@/lib/review/triage";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { mergeTodo } from "./clinic-todo";
+import { loadClinicTodo } from "./clinic-todo-load";
 
 /**
  * Admin Home's numbers (moved out of src/app/(dashboard)/admin/page.tsx so
@@ -15,10 +17,16 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
  * counts, who is on now, cohort cards and the headline numbers. Call it only
  * after the admin check.
  */
-export type AdminTodoIcon = "shieldAlert" | "mail" | "phoneCall" | "mailWarning" | "inbox" | "graduationCap" | "users" | "bookOpen" | "keyRound";
+export type AdminTodoIcon = "shieldAlert" | "mail" | "phoneCall" | "mailWarning" | "inbox" | "graduationCap" | "users" | "bookOpen" | "keyRound" | "play" | "calendarCheck" | "clipboardList" | "calendarDays" | "messageCircleQuestion";
 export type AdminTodoItem = { label: string; count: number; detail: string; href: string; urgent: boolean; icon: AdminTodoIcon };
 
-export async function loadAdminOverview() {
+/**
+ * `clinic` (the web Home only): also read the clinic and doubt lines (leave to
+ * decide, a session to start, case counts due, OPD days not chosen, doubts
+ * with no answer) into `todoWeb`. `todo` stays as it was: the phone app reads
+ * it and adds its own clinic lines, so adding them there would show them twice.
+ */
+export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
   const supabase = await createClient();
   const adminClient = createAdminClient();
   // Everything below is independent: start every read now so the page waits
@@ -35,6 +43,7 @@ export async function loadAdminOverview() {
     loadOpenFailures(adminClient).then((rows) => ({ count: rows.length })),
   ]);
   const complaintsP = openComplaintCount();
+  const clinicP = opts.clinic ? loadClinicTodo().catch(() => ({ first: [], rest: [] })) : Promise.resolve({ first: [], rest: [] });
   for (const p of [hiddenP, activityP, rosterP, mailP, complaintsP]) p.catch(() => undefined);
 
   const [
@@ -199,6 +208,7 @@ export async function loadAdminOverview() {
   });
   const totalToDo = actions.reduce((n, a) => n + a.count, 0);
   const todo = actions.filter((a) => a.count > 0);
+  const todoWeb = mergeTodo(todo as AdminTodoItem[], await clinicP);
   const onNow = roster.rows.filter((r) => r.presence === "now").length;
   const neverIn = roster.rows.filter((r) => r.account !== "active" && r.account !== "locked").length;
   const cohortCards = roster.cohorts
@@ -232,6 +242,8 @@ export async function loadAdminOverview() {
     pendingSubmissions: (pendingSubmissions ?? []).length,
     actions: actions as AdminTodoItem[],
     todo: todo as AdminTodoItem[],
+    /** `todo` plus the clinic and doubt lines (only with `clinic: true`; otherwise the same as `todo`). */
+    todoWeb,
     totalToDo,
     cohortCards,
     live,

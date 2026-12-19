@@ -3,9 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, Play, QrCode, RotateCcw, Square, SquareCheck } from "lucide-react";
+import { Download, Ellipsis, MessageSquare, Play, QrCode, RotateCcw, Square, SquareCheck } from "lucide-react";
 
 import type { Res } from "@/components/clinic/result";
+import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import type { ClinicAttendanceCsv, ClinicBulkMarkBody, ClinicBulkMarkResult, ClinicCheckOutAllBody, ClinicLiveAttendance, ClinicOnTimeAllBody, ClinicTracking, ClinicTrackingBody } from "@/lib/clinic/types";
 import { checkOutTargets, fullTargets } from "@/lib/clinic/tracking-view";
 import { cn } from "@/lib/utils";
@@ -50,6 +51,28 @@ export function usePress() {
 export function clinicMoment(date: string, hhmm: string): string | undefined {
   if (!/^\d{2}:\d{2}$/.test(hhmm)) return undefined;
   return new Date(`${date}T${hhmm}:00+05:30`).toISOString();
+}
+
+/** The time now, to the minute (enough to word a choice: before, during or after the session). */
+export function useNowMinute(): number {
+  const [nowMs, setNowMs] = React.useState(() => Date.now());
+  React.useEffect(() => {
+    const t = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(t);
+  }, []);
+  return nowMs;
+}
+
+export type SessionPhase = "before" | "running" | "over";
+/** Has the session started, is it on, or is it over? Ended by hand counts as over; Start pressed early counts as running. */
+export function sessionPhase(d: Pick<ClinicLiveAttendance, "session" | "tracking">, nowMs: number): SessionPhase {
+  const t = d.tracking;
+  if (t?.state === "ended" || t?.state === "closed") return "over";
+  const startsAt = Date.parse(clinicMoment(d.session.date, d.session.start) ?? "");
+  const endsAt = Date.parse(clinicMoment(d.session.date, d.session.end) ?? "");
+  if (nowMs >= endsAt) return "over";
+  if (t?.startedAt || Number.isNaN(startsAt) || nowMs >= startsAt) return "running";
+  return "before";
 }
 
 const TONE: Record<ClinicTracking["state"], "ok" | "warn" | "info" | "quiet"> = { legacy: "quiet", not_started: "warn", tracking: "ok", stopped: "info", ended: "quiet", closed: "quiet", cancelled: "quiet" };
@@ -416,5 +439,60 @@ export function EndOfSession({ d, sessionId, api, onLive }: { d: ClinicLiveAtten
         </p>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Everything that acts on the whole session, behind one "More" button so the
+ * list starts right under the finder: mark everyone on time, check everyone
+ * out, give full attendance, message the missing, download the list. Each
+ * tool is the same part as before (same questions, same counts), only housed
+ * in a sheet. A view-only admin has just the download, so they get that
+ * button and no menu.
+ */
+export function SessionTools({ d, sessionId, canWrite, api, onLive, missing = 0, onMessage }: { d: ClinicLiveAttendance; sessionId: string; canWrite: boolean; api: ToolsApi; onLive: (l: ClinicLiveAttendance) => void; /** How many are not marked in; with `onMessage`, offers to message them. */ missing?: number; onMessage?: () => void }) {
+  const [open, setOpen] = React.useState(false);
+  if (!canWrite) return <CsvButton sessionId={sessionId} api={api} />;
+  const part = "flex min-w-0 flex-col gap-2 border-t border-[var(--ds-hairline)] py-4 first:border-t-0 first:pt-0";
+  const live = d.session.status !== "cancelled";
+  return (
+    <>
+      <button type="button" className={btn.quiet} aria-haspopup="dialog" aria-expanded={open} aria-label="More for this session" onClick={() => setOpen(true)}>
+        <Ellipsis aria-hidden /> More
+      </button>
+      <MobileBottomSheet open={open} onOpenChange={setOpen} title="More for this session" className="mx-auto max-w-xl">
+        <div className="flex min-w-0 flex-col">
+          {live && d.tracking?.ready ? (
+            <div className={part}>
+              <OnTimeAll d={d} sessionId={sessionId} api={api} onLive={onLive} />
+            </div>
+          ) : null}
+          {live && api.checkOutAll && api.full ? (
+            <div className={part}>
+              <EndOfSession d={d} sessionId={sessionId} api={api} onLive={onLive} />
+            </div>
+          ) : null}
+          {live && onMessage ? (
+            <div className={part}>
+              <button
+                type="button"
+                className={cn(btn.quiet, "self-start")}
+                disabled={!missing}
+                onClick={() => {
+                  setOpen(false);
+                  onMessage();
+                }}
+              >
+                <MessageSquare aria-hidden /> Message the missing ({missing})
+              </button>
+              <span className="type-small text-muted-foreground">You read and change the message before it goes.</span>
+            </div>
+          ) : null}
+          <div className={part}>
+            <CsvButton sessionId={sessionId} api={api} />
+          </div>
+        </div>
+      </MobileBottomSheet>
+    </>
   );
 }

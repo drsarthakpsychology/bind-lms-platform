@@ -1,7 +1,7 @@
 import type * as React from "react";
 import { redirect } from "next/navigation";
 import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
-import { ArrowRight, Bell, BookOpen, Database, GraduationCap, Inbox, KeyRound, Mail, MailWarning, PhoneCall, Plus, ShieldAlert, ToggleLeft, UserPlus, Users } from "lucide-react";
+import { ArrowRight, Bell, BookOpen, CalendarCheck, CalendarDays, ClipboardList, Database, GraduationCap, Inbox, KeyRound, Mail, MailWarning, MessageCircleQuestion, PhoneCall, Play, Plus, ShieldAlert, ToggleLeft, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { loadAdminOverview, type AdminTodoIcon } from "@/lib/admin/overview";
 
@@ -25,6 +25,11 @@ const TODO_ICON: Record<AdminTodoIcon, React.ReactNode> = {
   users: <Users className="size-4" />,
   bookOpen: <BookOpen className="size-4" />,
   keyRound: <KeyRound className="size-4" />,
+  play: <Play className="size-4" />,
+  calendarCheck: <CalendarCheck className="size-4" />,
+  clipboardList: <ClipboardList className="size-4" />,
+  calendarDays: <CalendarDays className="size-4" />,
+  messageCircleQuestion: <MessageCircleQuestion className="size-4" />,
 };
 
 export default async function AdminOverviewPage() {
@@ -33,7 +38,9 @@ export default async function AdminOverviewPage() {
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
   const v2 = uiV2For(await readFlags(), me.role);
-  const { students, activeThisWeek, neverIn, onNow, dbPct, todo, totalToDo, cohortCards, live } = await loadAdminOverview();
+  // The web Home also lists the clinic and doubt lines (todoWeb); the phone app keeps its own list.
+  const { students, activeThisWeek, neverIn, onNow, dbPct, todoWeb: todo, cohortCards, live } = await loadAdminOverview({ clinic: true });
+  const totalToDo = todo.reduce((n, a) => n + a.count, 0);
   const shortcuts = [
     { label: "Students", href: "/admin/students", icon: <Users className="size-4" /> },
     { label: "Messages", href: "/admin/emails", icon: <Mail className="size-4" /> },

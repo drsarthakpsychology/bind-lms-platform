@@ -1,4 +1,5 @@
 import "server-only";
+import { planHandIn, planHandOut } from "./hand-mark";
 import type { ClinicAttendanceCsv, ClinicBulkMarkBody, ClinicCheckOutAllBody, ClinicBulkMarkResult, ClinicKind, ClinicLiveAttendance, ClinicOnTimeAllBody, ClinicSessionAttendanceList, ClinicTrackingBody } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { liveAttendance, liveRows } from "./admin";
@@ -183,12 +184,13 @@ function markTime(row: SessionRow, at: string | undefined, now: number): number 
 export async function bulkMark(db: Db, sessionId: string, body: ClinicBulkMarkBody, actor: string, now: number): Promise<ClinicBulkMarkResult> {
   const row = await sessionRow(db, sessionId);
   const ids = [...new Set(body.userIds)];
-  const changed = await markMany(db, row, body, actor, now);
-  return { changed: changed.size, skipped: ids.length - changed.size, live: await liveAttendance(db, sessionId, now) };
+  const made = new Set<string>();
+  const changed = await markMany(db, row, body, actor, now, made);
+  return { changed: changed.size, skipped: ids.length - changed.size, live: await liveAttendance(db, sessionId, now), made: [...made] };
 }
 
 /** The marks themselves: the ids of the students whose row changed. */
-async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor: string, now: number): Promise<Set<string>> {
+async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor: string, now: number, made?: Set<string>): Promise<Set<string>> {
   const sessionId = row.id;
   const ready = trackingOf(row).ready;
   const wantsOnTime = body.action === "on_time" || body.action === "late_rule" || body.onTime !== undefined;
@@ -213,7 +215,15 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
         must(await db.from("clinic_attendance").delete().eq("id", e.id), null);
         return true;
       case "in": {
-        if (e?.out_at && Date.parse(e.out_at) < Date.parse(at!)) return false;
+        const plan = planHandIn(e, Date.parse(at!), Boolean(body.at));
+        if (plan.do === "refuse") return false;
+        if (plan.do === "keep") {
+          // No time was chosen and a check-in is already there (their own scan): the time stays. "On time" and a note are still saved.
+          const extra = { ...(body.onTime === undefined ? {} : onTimePatch(body.onTime)), ...(note ? { note } : {}) };
+          if (!Object.keys(extra).length) return false;
+          wrote(await db.from("clinic_attendance").update({ ...extra, updated_at: stamp }).eq("id", e!.id), null);
+          return true;
+        }
         const patch = { in_at: at, in_method: "manual", note: note ?? e?.note ?? null, marked_by: actor, updated_at: stamp, ...(body.onTime === undefined ? {} : onTimePatch(body.onTime)) };
         if (e) wrote(await db.from("clinic_attendance").update(patch).eq("id", e.id), null);
         else {
@@ -222,11 +232,14 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
           if (r.error?.code === "23505") return false;
           wrote(r, null);
         }
+        if (plan.made) made?.add(userId);
         return true;
       }
       case "out": {
-        if (!e?.in_at || Date.parse(e.in_at) > Date.parse(at!)) return false;
+        const plan = planHandOut(e, Date.parse(at!), Boolean(body.at));
+        if (plan.do !== "set" || !e) return false;
         wrote(await db.from("clinic_attendance").update({ out_at: at, out_method: "manual", note: note ?? e.note ?? null, marked_by: actor, updated_at: stamp }).eq("id", e.id), null);
+        if (plan.made) made?.add(userId);
         return true;
       }
       case "on_time":
@@ -236,7 +249,8 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
       case "clear_out":
         // Only a check-out added by hand; the student's own scan in stays.
         if (!e?.out_at || e.out_method !== "manual") return false;
-        wrote(await db.from("clinic_attendance").update({ out_at: null, out_method: null, marked_by: actor, updated_at: stamp }).eq("id", e.id), null);
+        // With `note` sent (even empty), the note goes back to it: Undo of a check-out takes the note typed with it away too.
+        wrote(await db.from("clinic_attendance").update({ out_at: null, out_method: null, marked_by: actor, updated_at: stamp, ...(body.note === undefined ? {} : { note }) }).eq("id", e.id), null);
         return true;
       case "late_rule":
         if (!e?.on_time) return false;
