@@ -163,7 +163,7 @@ export function Quiet({ children }: { children: React.ReactNode }) {
 }
 
 /** The search box above a list. */
-export function SearchBox({ value, onChange, placeholder, label, testID }: { value: string; onChange: (v: string) => void; placeholder: string; label: string; testID?: string }) {
+export function SearchBox({ value, onChange, placeholder, label, onSubmit, testID }: { value: string; onChange: (v: string) => void; placeholder: string; label: string; /** The keyboard's Search key. */ onSubmit?: () => void; testID?: string }) {
   const c = useTheme();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: layout.target, borderRadius: layout.radius, borderWidth: 1.5, borderColor: c.fieldLine, backgroundColor: c.card, paddingLeft: space[3], flex: 1, minWidth: 0 }}>
@@ -179,6 +179,7 @@ export function SearchBox({ value, onChange, placeholder, label, testID }: { val
         autoCorrect={false}
         autoCapitalize="none"
         returnKeyType="search"
+        onSubmitEditing={onSubmit}
         maxFontSizeMultiplier={1.4}
         style={[scale.body, { flex: 1, minWidth: 0, color: c.ink, minHeight: layout.target - 4 }, { outlineStyle: "none" } as object]}
         testID={testID}

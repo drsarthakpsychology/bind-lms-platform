@@ -5,6 +5,7 @@
  * missing number 0, an unknown state a quiet default, so a server that sends
  * a little more or a little less never crashes the app.
  */
+import { byName } from "@/admin/find";
 import { arr, bool, num, numOr, obj, str, strOr } from "@/admin/safe";
 import * as C from "./contract";
 import { addDays, minutesOf, todayIST } from "./logic";
@@ -324,7 +325,7 @@ export function sessionDetail(v: unknown): C.AdminSessionDetail {
       const outAt = strOr(o.outAt);
       return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt), onTime: bool(o.onTime), onTimeBy: strOr(o.onTimeBy), onTimeAt: strOr(o.onTimeAt) };
     })
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort(byName);
   const t = tracking(r.tracking);
   const ec = r.endCounts && typeof r.endCounts === "object" ? obj(r.endCounts) : null;
   return { session: { ...session(r.session), counts: counts(r.counts), tracking: t }, roster, open: bool(r.open), lateMinutes: num(r.lateMinutes, 10), tracking: t, endCounts: ec ? { checkOut: num(ec.checkOut), checkedIn: num(ec.checkedIn), expected: num(ec.expected) } : null };

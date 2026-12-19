@@ -92,6 +92,8 @@ describe("the session screen", () => {
     params.mockReturnValue({ id: c.id });
     await adminClinicCalls.track(c.id, "start");
     await render(<AdminSessionScreen />);
+    await wf(() => expect(screen.getByTestId("session-more")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("session-more"));
     await wf(() => expect(screen.getByTestId("session-ontime-all")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("session-ontime-all"));
     await wf(() => expect(screen.getByTestId("ontime-expected")).toBeTruthy());
@@ -144,7 +146,9 @@ describe("end of session presses", () => {
     const call = jest.spyOn(adminClinicCalls, "checkOutAll");
     try {
       await render(<AdminSessionScreen />);
-      await wf(() => expect(screen.getByTestId("session-checkout-all")).toBeTruthy());
+      await wf(() => expect(screen.getByTestId("session-more")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("session-more"));
+    await wf(() => expect(screen.getByTestId("session-checkout-all")).toBeTruthy());
       expect(screen.getByText("Check everyone out (1)")).toBeTruthy();
       await fireEvent.press(screen.getByTestId("session-checkout-all"));
       await wf(() => expect(screen.getByText("Check out 1 student")).toBeTruthy());
@@ -164,6 +168,8 @@ describe("end of session presses", () => {
     Object.assign(c, { date: L.addDays(L.todayIST(), -1), start: "08:00", end: "09:00" });
     params.mockReturnValue({ id: c.id });
     await render(<AdminSessionScreen />);
+    await wf(() => expect(screen.getByTestId("session-more")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("session-more"));
     await wf(() => expect(screen.getByTestId("session-full")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("session-full"));
     await wf(() => expect(screen.getByTestId("end-expected")).toBeTruthy());

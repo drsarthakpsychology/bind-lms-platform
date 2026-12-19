@@ -147,20 +147,56 @@ export type AdminScreenProps = Omit<ScreenProps, "plain" | "field" | "top" | "ar
  * Every admin screen sits in this. All layer, no field. The bar is pinned:
  * back, the title, the role; on a tab also search and the bell.
  */
-export function Screen({ title, lead, tab, back = true, right, gap = space[5], children, listSlot, list, ...rest }: AdminScreenProps) {
+export function Screen({ title, lead, tab, back = true, right, gap = space[5], children, listSlot, list, pinned, footer, ...rest }: AdminScreenProps) {
   // A screen whose long list belongs to a part further down (a tab's body) opens a slot: the part
   // hands its rows up with `useListSlot`, and they are drawn by this screen's one virtual list.
   const [slot, setSlot] = React.useState<ScreenList | null>(null);
   const slotted = listSlot ? (slot ?? EMPTY_LIST) : list;
+  // The same for the two pinned places: a part further down can hand up a finder (`Pinned`) and
+  // the bar for what is picked (`Footer`). Its own wins over the screen's while it is shown.
+  const [pinUp, setPinUp] = React.useState<React.ReactNode>(null);
+  const [footUp, setFootUp] = React.useState<React.ReactNode>(null);
+  const places = React.useMemo(() => ({ pinned: setPinUp, footer: setFootUp }), []);
   const frame = (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <DsScreen plain tab={tab} gap={gap} top={<Bar title={title} lead={lead} tab={tab} back={back} right={right} />} list={slotted} {...rest}>
+      <DsScreen plain tab={tab} gap={gap} top={<Bar title={title} lead={lead} tab={tab} back={back} right={right} />} list={slotted} pinned={pinUp ?? pinned} footer={footUp ?? footer} {...rest}>
         {children}
       </DsScreen>
     </>
   );
-  return listSlot ? <ListSlotContext.Provider value={setSlot}>{frame}</ListSlotContext.Provider> : frame;
+  const withPlaces = <PlacesContext.Provider value={places}>{frame}</PlacesContext.Provider>;
+  return listSlot ? <ListSlotContext.Provider value={setSlot}>{withPlaces}</ListSlotContext.Provider> : withPlaces;
+}
+
+type Places = { pinned: (n: React.ReactNode) => void; footer: (n: React.ReactNode) => void };
+const PlacesContext = React.createContext<Places | null>(null);
+
+function usePlace(which: keyof Places, node: React.ReactNode) {
+  const set = React.useContext(PlacesContext)?.[which];
+  // Every draw of the part hands up what it shows now (the screen's own children are not drawn again by this).
+  React.useLayoutEffect(() => {
+    set?.(node ?? null);
+  });
+  React.useLayoutEffect(() => () => set?.(null), [set]);
+}
+
+/**
+ * Draws its children in the screen's pinned place, under the bar: they stay
+ * put while the list scrolls. For the finder of a long list. Outside an admin
+ * Screen it draws them where it stands.
+ */
+export function Pinned({ children }: { children: React.ReactNode }) {
+  const inScreen = !!React.useContext(PlacesContext);
+  usePlace("pinned", children);
+  return inScreen ? null : <>{children}</>;
+}
+
+/** Draws its children in the screen's pinned footer (where the thumb is): the bar for what is picked. Null children: no footer. */
+export function Footer({ children }: { children: React.ReactNode }) {
+  const inScreen = !!React.useContext(PlacesContext);
+  usePlace("footer", children);
+  return inScreen ? null : <>{children}</>;
 }
 
 const EMPTY_LIST: ScreenList = screenList<never>({ data: [], keyOf: (_x, i) => String(i), render: () => null });

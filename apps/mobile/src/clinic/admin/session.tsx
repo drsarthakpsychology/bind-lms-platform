@@ -3,10 +3,12 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
-import { FilterChips, OptionRow, Quiet, SelectRow, SmallButton } from "@/admin/kit";
+import type { FindChip } from "@/admin/find";
+import { FinderLink, ListFinder, useListFind } from "@/admin/finder";
+import { OptionRow, Quiet, SelectRow, SmallButton } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { Button, Field, screenList, Sheet, T, toast } from "@/ds";
-import { Screen, Locked, SlotRows, Tiles } from "@/admin/ui";
+import { Footer, Pinned, Screen, SlotRows } from "@/admin/ui";
 import { Press } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { BulkTimeSheet, clinicMoment, endCounts, EndSheet, OnTimeSheet, PickedBar, sessionPhase, ShareCsv, TrackingPanel, useOnce } from "./tracking";
@@ -19,11 +21,10 @@ import { openCode } from "./today";
 
 type Filter = "all" | "in" | "out" | "missing" | "late" | "leave";
 
+/** The rows one chip shows (the chips are ROSTER_CHIPS below). */
 export function filterRoster(rows: RosterRow[], f: Filter): RosterRow[] {
-  if (f === "all") return rows;
-  if (f === "late") return rows.filter((r) => r.late);
-  if (f === "out") return rows.filter((r) => r.state === "out" || r.state === "no_out" || r.state === "left_early");
-  return rows.filter((r) => r.state === f);
+  const test = ROSTER_CHIPS.find((c) => c.id === f)?.test;
+  return test ? rows.filter(test) : rows;
 }
 
 /** Notes one tap away, for the usual reasons a student is marked by hand. Tap again to take it off. */
@@ -203,17 +204,32 @@ function RosterCard({ first, last, children }: { first: boolean; last: boolean; 
   return <View style={{ backgroundColor: c.card, paddingHorizontal: space[4], paddingTop: first ? space[4] : 0, paddingBottom: last ? space[4] : 0, borderTopLeftRadius: first ? r : 0, borderTopRightRadius: first ? r : 0, borderBottomLeftRadius: last ? r : 0, borderBottomRightRadius: last ? r : 0 }}>{children}</View>;
 }
 
+/** The state chips; their counts stand in for the old row of number tiles. */
+export const ROSTER_CHIPS: FindChip<RosterRow>[] = [
+  { id: "all", label: "Everyone" },
+  { id: "in", label: "In", test: (r) => r.state === "in" },
+  { id: "out", label: "Left", test: (r) => r.state === "out" || r.state === "no_out" || r.state === "left_early" },
+  { id: "missing", label: "Not here", test: (r) => r.state === "missing" },
+  { id: "late", label: "Late", test: (r) => r.late },
+  { id: "leave", label: "On leave", test: (r) => r.state === "leave" },
+];
+const rosterPerson = (r: RosterRow) => ({ name: r.name, roll: r.roll });
+
 export function SessionBody({ d }: { d: AdminSessionDetail }) {
   const { canWrite } = useAdminRole();
-  const [f, setF] = React.useState<Filter>("all");
   const [mark, setMark] = React.useState<RosterRow | null>(null);
   const [picking, setPicking] = React.useState(false);
   const [picked, setPicked] = React.useState<string[]>([]);
   const [timeFor, setTimeFor] = React.useState<"in" | "out" | null>(null);
   const [onTimeAll, setOnTimeAll] = React.useState(false);
   const [end, setEnd] = React.useState<"out" | "full" | null>(null);
+  const [more, setMore] = React.useState(false);
   const s = d.session;
   const ready = !!d.tracking?.ready;
+  // The list is in name order (a row never jumps while it is read); who is in, late or missing is a chip.
+  const find = useListFind({ items: d.roster, person: rosterPerson, chips: ROSTER_CHIPS });
+  const rows = find.rows;
+  const typing = !!find.query.trim();
   const { run: runUndo } = useAdminAction();
   // Take back one mark this screen just made: a check-in is cleared; a check-out is removed and the note typed with it goes back to what it was.
   const undo = (row: RosterRow, state: "in" | "out", noteBack: string | undefined) =>
@@ -223,80 +239,88 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
     const o = markOutcome(x.row.name, x.state, x.made, x.timeTyped, ready);
     const st = x.state;
     toast.show(o.line, o.undo && st !== "missing" ? { action: { label: "Undo", onPress: () => undo(x.row, st, st === "out" && x.note ? (x.row.note ?? "") : undefined) } } : undefined);
+    // Ready for the next student at the desk.
+    if (typing) find.setQuery("");
   };
   const pick = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  const rows = filterRoster(d.roster, f);
+  const stopPicking = () => {
+    setPicking(false);
+    setPicked([]);
+  };
+  // The keyboard's Search key with one student left: that is the one.
+  const onSubmit = () => {
+    if (!canWrite || rows.length !== 1) return;
+    if (picking) pick(rows[0]!.studentId);
+    else setMark(rows[0]!);
+  };
   const n = s.counts;
-  // Under the roster, as before: how to mark, and the bar for the picked names.
-  const below = (
+  const live = s.status !== "cancelled";
+  const ec = endCounts(d);
+  // The whole-session presses are used once a day: folded behind More, so the list starts sooner.
+  const extras = canWrite && live ? (
     <>
-      <Locked>
-        <T v="small" tone="muted">
-          {picking ? "Tap names to pick them, then choose what to do." : "Tap a name to mark it by hand."}
-        </T>
-      </Locked>
-      {picking ? <PickedBar ids={picked} d={d} onClear={() => setPicked([])} onTime={setTimeFor} /> : null}
+      {ready ? <SmallButton label="Mark everyone on time" onPress={() => setOnTimeAll(true)} testID="session-ontime-all" /> : null}
+      <SmallButton label={ec ? `Check everyone out (${ec.out})` : "Check everyone out"} onPress={() => setEnd("out")} testID="session-checkout-all" />
+      {sessionPhase(d) !== "before" ? <SmallButton label="Give full attendance" onPress={() => setEnd("full")} testID="session-full" /> : null}
     </>
-  );
+  ) : null;
   return (
     <View style={{ gap: space[5] }}>
-      <View style={{ gap: space[1] }}>
-        <T v="small" tone="muted">
-          {KIND_NAME[s.kind]} · {dateLabel(s.date)}
-        </T>
-        <T tone="muted" num>
-          {sessionMeta(s)}
-        </T>
-        {s.status === "cancelled" ? (
-          <T tone="alert">Cancelled{s.note ? `: ${s.note}` : ""}</T>
+      <Pinned>
+        <ListFinder
+          find={find}
+          chips={ROSTER_CHIPS}
+          placeholder="Find a student"
+          label="Find a student by name or roll number"
+          line={`${n.in + n.out} of ${n.expected} came`}
+          onSubmit={onSubmit}
+          right={picking && rows.length ? <FinderLink label={`Pick all ${rows.length}`} onPress={() => setPicked(rows.map((r) => r.studentId))} testID="session-pick-all" /> : null}
+          testID="roster-find"
+        />
+      </Pinned>
+      {/* Where the thumb is, and never under the last of 150 rows: what to do with the students picked. */}
+      <Footer>
+        {picking && canWrite ? (
+          picked.length ? (
+            <PickedBar ids={picked} d={d} onClear={() => setPicked([])} onTime={setTimeFor} />
+          ) : (
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space[3] }}>
+              <T v="small" tone="muted" style={{ flex: 1 }}>
+                Tap names to pick them.
+              </T>
+              <Button kind="text" label="Done" onPress={stopPicking} testID="session-pick-done" />
+            </View>
+          )
         ) : null}
-      </View>
-      <TrackingPanel d={d} onCode={() => openCode(s.id)} />
-      <Tiles
-        per={2}
-        items={[
-          { value: n.in + n.out, label: `of ${n.expected} came`, onPress: () => setF("all"), testID: "tile-all" },
-          { value: n.in, label: "in now", onPress: () => setF("in"), testID: "tile-in" },
-          { value: n.missing, label: "not here", tone: "warn", onPress: () => setF("missing"), testID: "tile-missing" },
-          { value: n.late, label: "late", tone: "warn", onPress: () => setF("late"), testID: "tile-late" },
-        ]}
-      />
-      <FilterChips
-        label="Show"
-        value={f}
-        onChange={setF}
-        testID="roster-filter"
-        options={[
-          { id: "all", name: "Everyone", count: d.roster.length },
-          { id: "in", name: "In", count: d.roster.filter((r) => r.state === "in").length },
-          { id: "out", name: "Left", count: filterRoster(d.roster, "out").length },
-          { id: "missing", name: "Not here", count: n.missing },
-          { id: "late", name: "Late", count: n.late },
-          { id: "leave", name: "On leave", count: n.leave },
-        ]}
-      />
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-        {canWrite && d.tracking?.ready && s.status !== "cancelled" ? <SmallButton label="Mark everyone on time" onPress={() => setOnTimeAll(true)} testID="session-ontime-all" /> : null}
-        {canWrite ? (
-          <SmallButton
-            label={picking ? "Done picking" : "Pick students"}
-            onPress={() => {
-              setPicking(!picking);
-              setPicked([]);
-            }}
-            testID="session-pick"
-          />
-        ) : null}
-        {canWrite && s.status !== "cancelled" ? <SmallButton label={endCounts(d) ? `Check everyone out (${endCounts(d)!.out})` : "Check everyone out"} onPress={() => setEnd("out")} testID="session-checkout-all" /> : null}
-        {canWrite && s.status !== "cancelled" && sessionPhase(d) !== "before" ? <SmallButton label="Give full attendance" onPress={() => setEnd("full")} testID="session-full" /> : null}
-        <ShareCsv sessionId={s.id} />
-      </View>
-      {picking ? (
-        <View style={{ flexDirection: "row", gap: space[2] }}>
-          <SmallButton label="Pick everyone shown" onPress={() => setPicked(rows.map((r) => r.studentId))} testID="session-pick-all" />
-        </View>
-      ) : null}
-      {/* The roster (a whole cohort, often 60 to 90) is drawn by the screen's virtual list, a window at a time, on the same card as before. */}
+      </Footer>
+      {/* While a name is being typed the list comes straight under the finder: nothing between the box and the answer. */}
+      {typing ? null : (
+        <>
+          <View style={{ gap: space[1] }}>
+            <T v="small" tone="muted">
+              {KIND_NAME[s.kind]} · {dateLabel(s.date)}
+            </T>
+            <T tone="muted" num>
+              {sessionMeta(s)}
+            </T>
+            {s.status === "cancelled" ? <T tone="alert">Cancelled{s.note ? `: ${s.note}` : ""}</T> : null}
+          </View>
+          <TrackingPanel d={d} onCode={() => openCode(s.id)} />
+          <View style={{ gap: space[2] }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+              {canWrite ? <SmallButton label={picking ? "Done picking" : "Pick students"} onPress={() => (picking ? stopPicking() : setPicking(true))} testID="session-pick" /> : null}
+              {extras ? <SmallButton label={more ? "Less" : "More"} onPress={() => setMore(!more)} testID="session-more" /> : <ShareCsv sessionId={s.id} />}
+            </View>
+            {extras && more ? (
+              <View testID="session-more-list" style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+                {extras}
+                <ShareCsv sessionId={s.id} />
+              </View>
+            ) : null}
+          </View>
+        </>
+      )}
+      {/* The roster (a whole cohort, often 60 to 150) is drawn by the screen's virtual list, a window at a time, on the same card as before. */}
       <SlotRows
         list={
           rows.length
@@ -306,16 +330,14 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
                 typeOf: () => (picking ? "pick" : "mark"),
                 render: (r, i) => (
                   <RosterCard key={r.studentId} first={i === 0} last={i === rows.length - 1}>
-                    <RosterLine r={r} canWrite={canWrite} onPress={() => setMark(r)} picking={picking} picked={picked.includes(r.studentId)} onPick={() => pick(r.studentId)} onTimeFor={canWrite && d.tracking?.ready && s.status !== "cancelled" ? s.id : null} />
+                    <RosterLine r={r} canWrite={canWrite} onPress={() => setMark(r)} picking={picking} picked={picked.includes(r.studentId)} onPick={() => pick(r.studentId)} onTimeFor={canWrite && ready && live ? s.id : null} />
                   </RosterCard>
                 ),
-                after: below,
               })
             : null
         }
       />
-      {rows.length ? null : <Quiet>No one here.</Quiet>}
-      {rows.length ? null : below}
+      {rows.length ? null : <Quiet>{typing ? "No student matches. Check the spelling, or try the roll number." : find.narrowed ? "No one here." : "No students in this session."}</Quiet>}
       <MarkSheet row={mark} d={d} onClose={() => setMark(null)} onSaved={onSaved} />
       <BulkTimeSheet action={timeFor} ids={picked} d={d} onClose={() => setTimeFor(null)} onDone={() => setTimeFor(null)} />
       <OnTimeSheet open={onTimeAll} onClose={() => setOnTimeAll(false)} d={d} />

@@ -143,6 +143,8 @@ export type ScreenProps = {
   lead?: string;
   /** Rendered above the scrolling area (the TopBar). */
   top?: React.ReactNode;
+  /** Pinned under the bar, above the scrolling area: a finder that must never scroll away. Short. */
+  pinned?: React.ReactNode;
   /** Pinned at the bottom, above the gesture bar: the primary action. */
   footer?: React.ReactNode;
   onRefresh?: () => void;
@@ -176,7 +178,7 @@ export type ScreenProps = {
  * refresh, an optional pinned footer, and a centred column on wide screens.
  * When a card grew into this screen (`growFrom`), it opens out of that card.
  */
-export function Screen({ children, title, lead, top, footer, onRefresh, refreshing = false, scroll = true, safeTop, tab, bleed, gap = layout.section, testID, contentStyle, area, field, plain, list }: ScreenProps) {
+export function Screen({ children, title, lead, top, pinned, footer, onRefresh, refreshing = false, scroll = true, safeTop, tab, bleed, gap = layout.section, testID, contentStyle, area, field, plain, list }: ScreenProps) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
@@ -320,6 +322,11 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
         {tab && scroll ? <TabPressTop toTop={toTop} /> : null}
         {top}
         <OfflineLine />
+        {pinned ? (
+          <View testID="screen-pinned" style={{ backgroundColor: onField ? c.field : c.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: onField ? "transparent" : c.hairline, paddingTop: space[2], paddingBottom: space[2], paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right) }}>
+            <View style={{ width: "100%", maxWidth: layout.readingWidth, alignSelf: "center" }}>{pinned}</View>
+          </View>
+        ) : null}
         <View style={{ flex: 1 }}>
           {/* The layer colour under the lower half, so a pull at the end never shows the field below the layer. */}
           {onField ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "45%", backgroundColor: c.bg }} /> : null}
