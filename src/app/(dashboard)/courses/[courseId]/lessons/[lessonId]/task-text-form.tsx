@@ -38,7 +38,7 @@ export function TaskTextForm({
   sentText,
   canChange,
   startOpen,
-  locked,
+  final,
   minWords,
   maxWords,
   dueAt,
@@ -51,8 +51,12 @@ export function TaskTextForm({
   sentText: string | null;
   canChange: boolean;
   startOpen?: boolean;
-  /** The task can no longer be changed (accepted, closed, or sent once for good): any draft left on the device is removed. */
-  locked?: boolean;
+  /**
+   * The task is finished for good (accepted or rejected): any draft left on the device is removed.
+   * Never set for a task that is only closed for now (due time passed, sent once, returned): an admin
+   * can reopen those, so the draft stays stored, unseen, and comes back when the task can be sent again.
+   */
+  final?: boolean;
   minWords: number | null;
   maxWords: number | null;
   dueAt: string | null;
@@ -74,11 +78,11 @@ export function TaskTextForm({
   const [resumed, setResumed] = React.useState(false);
   const parked = Boolean(startOpen) && Boolean(sentText) && unsent && !touched && !resumed && !sending;
 
-  // A task that can no longer change has no use for a draft.
+  // Only a task that is finished for good drops its draft. A closed one keeps it for when it reopens.
   const { restored, value: kept, clear } = draft;
   React.useEffect(() => {
-    if (locked && restored && kept) clear();
-  }, [locked, restored, kept, clear]);
+    if (final && restored && kept) clear();
+  }, [final, restored, kept, clear]);
 
   const words = countWords(value);
   const problem = value.trim() ? wordProblem(value, { minWords, maxWords }) : null;

@@ -151,7 +151,6 @@ export function TaskBlock({ task, viewerId, compact = false, className }: { task
       sentText={sentText}
       canChange={canChange}
       startOpen={redo}
-      locked={Boolean(sub) && !sub?.editable && !redo && !live}
       minWords={task.minWords}
       maxWords={task.maxWords}
       dueAt={task.dueAt}
@@ -197,7 +196,7 @@ export function TaskBlock({ task, viewerId, compact = false, className }: { task
     body = sentLink ? (
       <TaskLinkForm assignmentId={task.id} kind={linkKind} sentLink={sentLink} canChange={false} dueAt={task.dueAt} hooks={hooks} />
     ) : sentText ? (
-      <TaskTextForm assignmentId={task.id} viewerId={viewerId} sentText={sentText} canChange={false} locked minWords={null} maxWords={null} dueAt={task.dueAt} hooks={hooks} />
+      <TaskTextForm assignmentId={task.id} viewerId={viewerId} sentText={sentText} canChange={false} final={state === "accepted" || state === "rejected"} minWords={null} maxWords={null} dueAt={task.dueAt} hooks={hooks} />
     ) : files.length ? (
       <SentFiles names={files.map((f) => f.name)} />
     ) : null;

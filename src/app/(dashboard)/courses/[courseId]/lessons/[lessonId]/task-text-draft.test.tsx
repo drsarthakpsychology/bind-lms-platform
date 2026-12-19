@@ -131,12 +131,29 @@ describe("written answer draft", () => {
     expect(screen.getByLabelText("Your answer")).toHaveValue("My first try, improved");
   });
 
-  it("a task that can no longer change removes the draft left on the device", async () => {
+  it("a task finished for good (accepted or rejected) removes the draft left on the device", async () => {
     localStorage.setItem(`draft:${taskDraftKey("u1", "a1")}`, "Too late now");
-    await mount({ sentText: "My first try", canChange: false, locked: true });
+    await mount({ sentText: "My first try", canChange: false, final: true });
     expect(stored()).toBeNull();
     expect(screen.getByText("My first try")).toBeInTheDocument();
     expect(screen.queryByText(/You have changes/)).toBeNull();
+  });
+
+  it("a task that is only closed for now keeps the draft, unseen, and offers it again once it can be sent", async () => {
+    localStorage.setItem(`draft:${taskDraftKey("u1", "a1")}`, "Half a better answer");
+    // Due time passed, or sent once: cannot change now.
+    await mount({ sentText: "My first try", canChange: false });
+    expect(stored()).toBe("Half a better answer");
+    expect(screen.getByText("My first try")).toBeInTheDocument();
+    expect(screen.queryByText(/You have changes/)).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    cleanup();
+
+    // The admin extends the due time.
+    await mount({ sentText: "My first try", canChange: true });
+    expect(screen.getByText(/You have changes you have not sent yet/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Carry on with your changes" }));
+    expect(screen.getByLabelText("Your answer")).toHaveValue("Half a better answer");
   });
 
   it("opening a sent answer without typing stores nothing", async () => {

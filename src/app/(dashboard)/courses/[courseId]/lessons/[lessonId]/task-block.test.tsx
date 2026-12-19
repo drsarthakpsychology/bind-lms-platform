@@ -266,6 +266,49 @@ describe("TaskBlock: written answer", () => {
   });
 });
 
+describe("TaskBlock: written answer draft and the task's state", () => {
+  const KEY = "draft:task-text:u1:a1";
+  const t = (over: Partial<StudentTask> = {}) => task({ kind: "text", allows: ["text"], ...over });
+  const tick = () => act(async () => void (await new Promise((r) => setTimeout(r, 5))));
+
+  it("closed with nothing sent keeps the draft; when the due time is extended the box has it again", async () => {
+    localStorage.setItem(KEY, "Written before the due time");
+    const closed = render(<TaskBlock viewerId="u1" task={t({ closed: true, canSend: false })} />);
+    await tick();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(localStorage.getItem(KEY)).toBe("Written before the due time");
+    closed.unmount();
+
+    render(<TaskBlock viewerId="u1" task={t()} />);
+    await tick();
+    expect(screen.getByLabelText("Your answer")).toHaveValue("Written before the due time");
+  });
+
+  it("sent and not changeable for now (sent once, or due time passed) keeps the draft", async () => {
+    localStorage.setItem(KEY, "A second go");
+    render(<TaskBlock viewerId="u1" task={t({ closed: true, canSend: false, submission: sub({ linkUrl: null, text: "First go", editable: false }) })} />);
+    await tick();
+    expect(screen.getByText("First go")).toBeInTheDocument();
+    expect(screen.queryByText(/You have changes/)).toBeNull();
+    expect(localStorage.getItem(KEY)).toBe("A second go");
+  });
+
+  it("returned keeps the draft (a reviewer can still ask to do it again)", async () => {
+    localStorage.setItem(KEY, "A second go");
+    render(<TaskBlock viewerId="u1" task={t({ submission: sub({ linkUrl: null, text: "First go", editable: false, state: "returned", status: "graded" }) })} />);
+    await tick();
+    expect(localStorage.getItem(KEY)).toBe("A second go");
+  });
+
+  it.each(["accepted", "rejected"] as const)("%s is final: the draft is removed", async (state) => {
+    localStorage.setItem(KEY, "A second go");
+    render(<TaskBlock viewerId="u1" task={t({ submission: sub({ linkUrl: null, text: "First go", editable: false, state }) })} />);
+    await tick();
+    expect(screen.getByText("First go")).toBeInTheDocument();
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+});
+
 describe("TaskBlock: quiz", () => {
   const questions = [
     { id: "q1", q: "Which is a mood?", options: ["Sad", "Table"] },
