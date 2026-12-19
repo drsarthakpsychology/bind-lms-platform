@@ -24,14 +24,14 @@ const thread = (over: Partial<DoubtThread>): DoubtThread => ({ id: "t1", title: 
 
 describe("Doubts board", () => {
   it("Unanswered lists only doubts nobody has answered", () => {
-    render(<DoubtsBoard items={[item({ id: "a", title: "No answers yet" }), item({ id: "b", title: "Has two answers", replies: 2 })]} canAskCohort={null} />);
+    render(<DoubtsBoard viewerId="u1" items={[item({ id: "a", title: "No answers yet" }), item({ id: "b", title: "Has two answers", replies: 2 })]} canAskCohort={null} />);
     fireEvent.click(screen.getByRole("button", { name: "Unanswered" }));
     expect(screen.getByText("No answers yet")).toBeInTheDocument();
     expect(screen.queryByText("Has two answers")).not.toBeInTheDocument();
   });
 
   it("an empty filter says what it is about", () => {
-    render(<DoubtsBoard items={[]} canAskCohort={null} />);
+    render(<DoubtsBoard viewerId="u1" items={[]} canAskCohort={null} />);
     fireEvent.click(screen.getByRole("button", { name: "My concerns" }));
     expect(screen.getByText("You have not sent the VIBHA team a concern.")).toBeInTheDocument();
   });
@@ -39,19 +39,19 @@ describe("Doubts board", () => {
 
 describe("Doubt thread", () => {
   it("the writer of a private concern can answer the team back", async () => {
-    render(<DoubtThreadView thread={thread({ replies: [{ id: "r1", author: "VIBHA team", mine: false, body: "Which month?", votes: 0, youVoted: false, isSolution: false, createdAt: "2026-11-14T06:00:00Z" }] })} cohortId={null} />);
+    render(<DoubtThreadView viewerId="u1" thread={thread({ replies: [{ id: "r1", author: "VIBHA team", mine: false, body: "Which month?", votes: 0, youVoted: false, isSolution: false, createdAt: "2026-11-14T06:00:00Z" }] })} cohortId={null} />);
     fireEvent.change(screen.getByLabelText("Add to your message"), { target: { value: "October" } });
     fireEvent.click(screen.getByRole("button", { name: /Send/ }));
     await waitFor(() => expect(reply).toHaveBeenCalledWith("t1", "October"));
   });
 
   it("someone else's concern has no reply box", () => {
-    render(<DoubtThreadView thread={thread({ mine: false })} cohortId={null} />);
+    render(<DoubtThreadView viewerId="u1" thread={thread({ mine: false })} cohortId={null} />);
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
   it("a failed button shows its reason", async () => {
-    render(<DoubtThreadView thread={thread({ kind: "doubt", replies: [{ id: "r1", author: "Ravi", mine: false, body: "Affect is observed.", votes: 0, youVoted: false, isSolution: false, createdAt: "2026-11-14T06:00:00Z" }] })} cohortId={null} />);
+    render(<DoubtThreadView viewerId="u1" thread={thread({ kind: "doubt", replies: [{ id: "r1", author: "Ravi", mine: false, body: "Affect is observed.", votes: 0, youVoted: false, isSolution: false, createdAt: "2026-11-14T06:00:00Z" }] })} cohortId={null} />);
     fireEvent.click(screen.getByRole("button", { name: "Mark as solved" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Only the person who asked can mark it solved.");
   });
@@ -62,7 +62,7 @@ describe("Posting rules before a first doubt", () => {
 
   it("shows the rules first; I agree posts the doubt and stores the agreement", async () => {
     ask.mockClear();
-    render(<DoubtsBoard items={[]} canAskCohort={null} conduct={RULES} />);
+    render(<DoubtsBoard viewerId="u1" items={[]} canAskCohort={null} conduct={RULES} />);
     fireEvent.click(screen.getByRole("button", { name: /Ask a doubt/ }));
     fireEvent.change(screen.getByLabelText("Your doubt"), { target: { value: "Mood vs affect" } });
     fireEvent.click(screen.getByRole("button", { name: /Post doubt/ }));
@@ -75,7 +75,7 @@ describe("Posting rules before a first doubt", () => {
 
   it("posts straight away once agreed", async () => {
     ask.mockClear();
-    render(<DoubtsBoard items={[]} canAskCohort={null} conduct={{ ...RULES, accepted: true }} />);
+    render(<DoubtsBoard viewerId="u1" items={[]} canAskCohort={null} conduct={{ ...RULES, accepted: true }} />);
     fireEvent.click(screen.getByRole("button", { name: /Ask a doubt/ }));
     fireEvent.change(screen.getByLabelText("Your doubt"), { target: { value: "Mood vs affect" } });
     fireEvent.click(screen.getByRole("button", { name: /Post doubt/ }));

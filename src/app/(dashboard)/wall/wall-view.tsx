@@ -53,16 +53,16 @@ const REACTIONS: Array<{ key: string; label: string; icon: typeof Heart }> = [
  * a "New post" action, and per-post Report/Pin collapse into a single "…"
  * sheet. Composer + reply drafts autosave via useDraft (T46).
  */
-export function WallView({ initialPosts, isFacultyViewer = false, v2 = false, conduct }: { initialPosts: WallPost[]; isFacultyViewer?: boolean; /** New design: same wall, plain rows instead of boxes. */ v2?: boolean; /** The posting rules before a first post. */ conduct?: ConductState | null }) {
+export function WallView({ initialPosts, viewerId, isFacultyViewer = false, v2 = false, conduct }: { initialPosts: WallPost[]; /** The signed-in person: drafts are kept on this device under their own name only. */ viewerId: string; isFacultyViewer?: boolean; /** New design: same wall, plain rows instead of boxes. */ v2?: boolean; /** The posting rules before a first post. */ conduct?: ConductState | null }) {
   const [posts, setPosts] = React.useState<WallPost[]>(initialPosts);
   const gate = useConductGate(conduct);
-  const contentDraft = useDraft("wall-composer");
+  const contentDraft = useDraft(`wall-composer:${viewerId}`);
   const [anonymous, setAnonymous] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [myReactions, setMyReactions] = React.useState<Record<string, Set<string>>>({});
   const [replyOpen, setReplyOpen] = React.useState<string | null>(null);
-  const replyDraft = useDraft("wall-reply");
+  const replyDraft = useDraft(`wall-reply:${viewerId}`);
   const [replyAnon, setReplyAnon] = React.useState(false);
   const [replying, setReplying] = React.useState(false);
   const [replyError, setReplyError] = React.useState<string | null>(null);

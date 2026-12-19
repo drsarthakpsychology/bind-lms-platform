@@ -166,6 +166,7 @@ export function TaskBlock({ task, viewerId, compact = false, className }: { task
     ) : (
       <SubmissionForm
         assignmentId={task.id}
+        viewerId={viewerId}
         dueAt={task.dueAt}
         allowLate={task.allowLate}
         maxFiles={task.maxFiles}

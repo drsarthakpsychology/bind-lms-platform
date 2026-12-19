@@ -53,6 +53,7 @@ export default async function DoubtsPage({ searchParams }: { searchParams: Promi
   if (v2) {
     return (
       <DoubtsV2
+        viewerId={session.profile.id}
         items={items}
         canAskCohort={cohorts[0]?.id ?? null}
         canAsk={!isAdmin}
@@ -89,7 +90,7 @@ export default async function DoubtsPage({ searchParams }: { searchParams: Promi
           You&apos;re seeing the board as students see it. To reply to doubts and private concerns, use <Link href="/admin/doubts" className="font-bold text-link underline">Review → Doubts &amp; concerns</Link>.
         </p>
       ) : null}
-      <DoubtsBoard items={items} canAskCohort={cohorts[0]?.id ?? null} canAsk={!isAdmin} conduct={conduct} />
+      <DoubtsBoard viewerId={session.profile.id} items={items} canAskCohort={cohorts[0]?.id ?? null} canAsk={!isAdmin} conduct={conduct} />
       {/* The batch Wall is not a menu place of its own: it opens from here. */}
       {showWall ? (
         <Link href="/wall" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-link underline-offset-4 hover:underline">
