@@ -10,6 +10,7 @@ import * as A from "./adapt";
 import * as K from "./adapt-core";
 import * as L from "./adapt-learn";
 import { ApiFailure, retrySoon } from "./errors";
+import { onWriteConflict } from "./client";
 import { configureOnline, PROBE_TIMEOUT_MS } from "./online";
 import { outbox } from "./outbox";
 
@@ -338,6 +339,10 @@ export const persistOptions = {
     shouldDehydrateMutation: (m: { options: { mutationKey?: readonly unknown[] }; state: { isPaused: boolean } }) => m.state.isPaused && m.options.mutationKey?.[0] === "write",
   },
 };
+
+// 409 on a write: it was already done, is still being done, or something changed meanwhile.
+// The screens in front read their data again; the write is never sent again by itself.
+onWriteConflict(() => void queryClient.invalidateQueries({ type: "active" }));
 
 configureOnline({
   probe: () => api.get("/config", { auth: false, timeoutMs: PROBE_TIMEOUT_MS }),

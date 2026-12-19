@@ -100,7 +100,45 @@ export function notJson(status: number): ApiFailure {
   return new ApiFailure("bad_request", "The server gave an answer the app did not understand. If you are on public Wi-Fi, open its sign-in page first, then try again.", status);
 }
 
-export type CallOptions = { body?: unknown; /** False for public routes. */ auth?: boolean; query?: Record<string, string | number | boolean | null | undefined>; /** Longer time limit for slow server jobs (SLOW_JOB_TIMEOUT_MS). */ timeoutMs?: number };
+export type CallOptions = {
+  body?: unknown;
+  /** False for public routes. */
+  auth?: boolean;
+  query?: Record<string, string | number | boolean | null | undefined>;
+  /** Longer time limit for slow server jobs (SLOW_JOB_TIMEOUT_MS). */
+  timeoutMs?: number;
+  /**
+   * This write's own key (see "Sending a write once" in docs/app/API_CONTRACT.md), for a caller
+   * that keeps one itself across tries and restarts (queued writes, the hand-in). Without it
+   * the client makes one and keeps it for the next try of the same write.
+   */
+  key?: string;
+};
+
+/** The header that names a write, so the server does it once however often it is sent. */
+export const WRITE_KEY_HEADER = "Idempotency-Key";
+/** How long a write whose answer was lost is remembered, so "Try again" sends the same key. */
+export const UNSURE_MS = 10 * 60_000;
+const UNSURE_MAX = 50;
+const SIG_MAX = 20_000;
+
+let made = 0;
+/** A key unique on this phone (time, a counter and randomness): 8 to 100 of letters, digits and `-`. */
+export function newWriteKey(): string {
+  made += 1;
+  return `w${Date.now().toString(36)}-${made.toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+const conflictHandlers = new Set<(path: string) => void>();
+/**
+ * Called when the server answers a write with 409 `conflict`: it was already done, is still
+ * being done, or something changed in the meantime. In every case the right move is the
+ * same: read the screen's data again, and do not send the write again by itself.
+ */
+export function onWriteConflict(fn: (path: string) => void): () => void {
+  conflictHandlers.add(fn);
+  return () => void conflictHandlers.delete(fn);
+}
 
 /** How many GET answers the client keeps with their ETag (most recent first out last). */
 export const HELD_MAX = 200;
@@ -139,6 +177,36 @@ export function createClient(deps: { transport: Transport; tokens: TokenSource; 
     }
   };
 
+  /**
+   * Writes whose answer never came (no connection, ran out of time, our server stumbled): the
+   * server may or may not have done them. Each is remembered by what was sent, with its key,
+   * so the person's "Try again" (the same write, sent again) carries the same key and is done
+   * once. A write that got a clear answer, yes or no, is forgotten: the next one like it is new.
+   */
+  const unsure = new Map<string, { key: string; at: number }>();
+  const sigOf = (method: Method, path: string, body: unknown): string | null => {
+    try {
+      const s = `${method} ${path} ${JSON.stringify(body ?? null)}`;
+      return s.length <= SIG_MAX ? s : null;
+    } catch {
+      return null;
+    }
+  };
+  const keyFor = (sig: string | null): string => {
+    const seen = sig ? unsure.get(sig) : undefined;
+    if (seen && Date.now() - seen.at < UNSURE_MS && Date.now() >= seen.at) return seen.key;
+    return newWriteKey();
+  };
+  const remember = (sig: string | null, key: string) => {
+    if (!sig) return;
+    unsure.delete(sig);
+    unsure.set(sig, { key, at: Date.now() });
+    if (unsure.size > UNSURE_MAX) {
+      const oldest = unsure.keys().next().value;
+      if (oldest !== undefined) unsure.delete(oldest);
+    }
+  };
+
   const baseHeaders = (): Record<string, string> => {
     const h: Record<string, string> = {
       Accept: "application/json",
@@ -162,6 +230,7 @@ export function createClient(deps: { transport: Transport; tokens: TokenSource; 
     const headers = baseHeaders();
     if (opts.body !== undefined) headers["Content-Type"] = "application/json";
     if (token) headers[APP_HEADERS.authorization] = `Bearer ${token}`;
+    if (opts.key) headers[WRITE_KEY_HEADER] = opts.key;
     const q = opts.query
       ? Object.entries(opts.query)
           .filter(([, v]) => v !== undefined && v !== null && v !== "")
@@ -237,8 +306,29 @@ export function createClient(deps: { transport: Transport; tokens: TokenSource; 
     }
   }
 
-  async function call<T>(method: Method, path: string, opts: CallOptions = {}): Promise<T> {
-    const auth = opts.auth !== false;
+  async function call<T>(method: Method, path: string, given: CallOptions = {}): Promise<T> {
+    const auth = given.auth !== false;
+    // Every write is named once here, so the renewal-and-send-again below and the person's own
+    // "Try again" all carry the same key.
+    const write = method === "POST" || method === "PUT" || method === "PATCH";
+    const sig = write && !given.key ? sigOf(method, path, given.body) : null;
+    const opts: CallOptions = write ? { ...given, key: given.key ?? keyFor(sig) } : given;
+    try {
+      const out = await attempt<T>(method, path, opts, auth);
+      if (sig) unsure.delete(sig);
+      return out;
+    } catch (e) {
+      if (write) {
+        const lost = e instanceof ApiFailure && (e.code === "network" || e.code === "server_error" || e.code === "unavailable");
+        if (lost && opts.key) remember(sig, opts.key);
+        else if (sig) unsure.delete(sig);
+        if (e instanceof ApiFailure && e.code === "conflict") for (const fn of conflictHandlers) fn(path);
+      }
+      throw e;
+    }
+  }
+
+  async function attempt<T>(method: Method, path: string, opts: CallOptions, auth: boolean): Promise<T> {
     try {
       let tokens = auth ? deps.tokens.get() : null;
       if (auth && !tokens) throw new ApiFailure("unauthenticated", "Sign in again.", 401);
@@ -276,7 +366,10 @@ export function createClient(deps: { transport: Transport; tokens: TokenSource; 
     patch: <T,>(path: string, body?: unknown, opts?: Omit<CallOptions, "body">) => call<T>("PATCH", path, { ...opts, body: body ?? {} }),
     del: <T,>(path: string, opts?: Omit<CallOptions, "body">) => call<T>("DELETE", path, opts),
     /** Drop every held answer (sign-out: the next account never gets this one's copies). */
-    forgetHeld: () => held.clear(),
+    forgetHeld: () => {
+      held.clear();
+      unsure.clear();
+    },
     /** The server's time now, as best the client knows it (ms). */
     serverNow,
   };

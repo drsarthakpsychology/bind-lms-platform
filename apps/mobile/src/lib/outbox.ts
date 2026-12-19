@@ -13,7 +13,9 @@ import type { KeyValue } from "./storage";
 export type OutboxState = { pending: number; retrying: boolean };
 
 const KEY = "vibha.outbox.v1";
-type Post = (items: SaveItem[]) => Promise<SaveResult>;
+/** The batch now on its way and its key, kept on the phone: the same batch sent again (a retry, a restart) carries the same key. */
+const SENT = "vibha.outbox.sent.v1";
+type Post = (items: SaveItem[], key: string) => Promise<SaveResult>;
 
 export function createOutbox(deps: { store: KeyValue; post: Post; schedule?: (fn: () => void, ms: number) => unknown; newId?: () => string }) {
   const state = createStore<OutboxState>({ pending: 0, retrying: false });
@@ -23,6 +25,7 @@ export function createOutbox(deps: { store: KeyValue; post: Post; schedule?: (fn
   let failures = 0;
   let size = 25;
   let n = 0;
+  let sent: { sig: string; key: string } | null = null;
   const schedule = deps.schedule ?? ((fn: () => void, ms: number) => setTimeout(fn, ms));
   const newId = deps.newId ?? (() => `s${Date.now().toString(36)}${(n++).toString(36)}`);
 
@@ -36,6 +39,13 @@ export function createOutbox(deps: { store: KeyValue; post: Post; schedule?: (fn
       items = [...saved.filter((s) => !items.some((i) => i.id === s.id)), ...items];
     } catch {
       /* a broken copy is dropped */
+    }
+    try {
+      const raw = await deps.store.get(SENT);
+      const was = raw ? (JSON.parse(raw) as { sig?: unknown; key?: unknown }) : null;
+      if (was && typeof was.sig === "string" && typeof was.key === "string") sent = { sig: was.sig, key: was.key };
+    } catch {
+      /* no key kept: the next send makes one */
     }
     state.set({ pending: items.length });
   }
@@ -67,8 +77,14 @@ export function createOutbox(deps: { store: KeyValue; post: Post; schedule?: (fn
     while (items.length) {
       const batch = items.slice(0, size);
       let res: SaveResult;
+      // One key for this exact batch, the same on every try of it; a batch that changed is a new write.
+      const sig = JSON.stringify(batch);
+      if (!sent || sent.sig !== sig) {
+        sent = { sig, key: `b${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}` };
+        await deps.store.set(SENT, JSON.stringify(sent)).catch(() => undefined);
+      }
       try {
-        res = await deps.post(batch);
+        res = await deps.post(batch, sent.key);
       } catch (e) {
         // The server read the batch and will never take it as it is: too big, or not
         // understood (a public Wi-Fi sign-in page answers 200, so it is not this). Send fewer at a time, and drop one item that is refused alone,
