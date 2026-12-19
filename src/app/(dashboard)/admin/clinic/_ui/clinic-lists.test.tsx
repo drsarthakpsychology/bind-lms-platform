@@ -26,7 +26,7 @@ const tr = (userId: string, name: string, o: { pct?: number | null; due?: number
     name,
     roll: `VB-${userId}`,
     batch: "morning",
-    attendance: { required: 10, attended: 8, late: 0, onLeave: 0, absent: 2, noScanOut: 0, percent: o.pct === undefined ? 90 : o.pct, minutes: 0, counted: 10, countedPresent: 9 },
+    attendance: { required: 10, attended: 8, late: 0, onLeave: 0, absent: 2, noScanOut: 0, present: 8, leftEarly: 0, percent: o.pct === undefined ? 90 : o.pct, minutes: 0, counted: 10, countedPresent: 9 },
     leave: { allowance: 5, used: 5 - (o.left ?? 3), pending: 0, left: o.left ?? 3 },
     cases: { base: 20, extras: [], total: 20, done: 4, pending: 0 },
     visits: { planned: 6, done: 3, absent: 0, missed: 0, due: o.due ?? 0 },
