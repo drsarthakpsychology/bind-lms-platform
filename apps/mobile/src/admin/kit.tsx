@@ -18,7 +18,8 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { Button, Field, Sheet, TabRow, T } from "@/ds";
 import { PlainLoaded as DsLoaded } from "./ui";
-import { Press, presets, springs, Swap, usePressScale } from "@/motion";
+import { Press, PressFeel, presets, springs, Swap, usePressScale } from "@/motion";
+import { usePressLock } from "@/ds/press-lock";
 import { haptic } from "@/lib/haptics";
 import { layout, space, type as scale, useTheme, type Palette } from "@/theme";
 import type { Tone } from "./format";
@@ -233,10 +234,13 @@ export function ActionBar({ count, onClear, children, testID, noun = "students" 
 }
 
 /** A compact outline button for the action bar and row actions. */
-export function SmallButton({ label, onPress, icon, busy, danger, testID }: { label: string; onPress: () => void; icon?: React.ReactNode; busy?: boolean; danger?: boolean; testID?: string }) {
+export function SmallButton({ label, onPress, icon, busy, danger, testID }: { label: string; /** May return its promise: no second press until it has settled. */ onPress: () => unknown; icon?: React.ReactNode; busy?: boolean; danger?: boolean; testID?: string }) {
   const c = useTheme();
-  const { style, handlers } = usePressScale(0.96);
+  const { style, handlers, gesture, depth } = usePressScale(0.96, false, !busy);
+  // One press, one action (the same guard as Button): a second tap before `busy` has drawn is dropped.
+  const { guard } = usePressLock(busy);
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable
       testID={testID}
       accessibilityRole="button"
@@ -244,7 +248,7 @@ export function SmallButton({ label, onPress, icon, busy, danger, testID }: { la
       accessibilityState={{ busy: !!busy, disabled: !!busy }}
       disabled={busy}
       onPress={() => {
-        onPress();
+        guard(onPress, busy !== undefined);
       }}
       {...handlers}
     >
@@ -257,6 +261,7 @@ export function SmallButton({ label, onPress, icon, busy, danger, testID }: { la
         </Reanimated.View>
       )}
     </Pressable>
+    </PressFeel>
   );
 }
 
@@ -510,8 +515,9 @@ function Chip({ on, name, count, onPress, testID }: { on: boolean; name: string;
   const c = useTheme();
   const reduce = useReducedMotion();
   // The kit's press: sinks on the UI thread at press-in, dims instead under Reduce Motion.
-  const { style: pressed, handlers } = usePressScale(0.94);
+  const { style: pressed, handlers, gesture, depth } = usePressScale(0.94);
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable
       testID={testID}
       accessibilityRole="radio"
@@ -539,6 +545,7 @@ function Chip({ on, name, count, onPress, testID }: { on: boolean; name: string;
         ) : null}
       </Reanimated.View>
     </Pressable>
+    </PressFeel>
   );
 }
 

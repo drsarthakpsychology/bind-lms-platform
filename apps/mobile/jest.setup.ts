@@ -38,16 +38,19 @@ jest.mock("react-native-reanimated", () => {
     return a;
   };
   const Easing = { bezier: () => (t: number) => t, inOut: () => (t: number) => t, out: () => (t: number) => t, quad: (t: number) => t, linear: (t: number) => t };
+  const mutable = (v: unknown) => {
+    const sv = { value: v, get: () => sv.value, set: (n: unknown) => void (sv.value = typeof n === "function" ? (n as Function)(sv.value) : n) };
+    return sv;
+  };
   const Animated = { View: RN.View, Text: RN.Text, ScrollView: RN.ScrollView, createAnimatedComponent: (c: unknown) => c };
   return {
     __esModule: true,
     default: Animated,
     ...Animated,
     Easing,
-    useSharedValue: (v: unknown) => {
-      const sv = { value: v, get: () => sv.value, set: (n: unknown) => void (sv.value = typeof n === "function" ? (n as Function)(sv.value) : n) };
-      return sv;
-    },
+    // A real hook: the same value object for the life of the component, like on a phone.
+    useSharedValue: (v: unknown) => require("react").useState(() => mutable(v))[0],
+    makeMutable: (v: unknown) => mutable(v),
     useAnimatedStyle: (fn: () => object) => fn(),
     useAnimatedProps: (fn: () => object) => fn(),
     withTiming: (v: unknown) => v,

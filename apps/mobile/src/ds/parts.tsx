@@ -8,7 +8,7 @@ import Svg from "react-native-svg";
 
 import { crumb } from "@/lib/breadcrumb";
 import { haptic } from "@/lib/haptics";
-import { continuity, DrawInk, dur, FlowGap, presets, ProgressFill, RollingNumber, Shimmer, SkeletonIn, springs, staggerDelay, usePressScale } from "@/motion";
+import { continuity, DrawInk, dur, FlowGap, presets, PressFeel, ProgressFill, RollingNumber, Shimmer, SkeletonIn, springs, staggerDelay, usePressScale } from "@/motion";
 import type { StateMood } from "@/lib/reactions/stickers";
 import { C, type Shape } from "@/sketch/ink";
 import { layout, space, useAccent, useTheme } from "@/theme";
@@ -168,9 +168,10 @@ export function Row({ title, meta, icon, trailing, onPress, chevron, unread, cur
 /** A pressable row: a tint fades in under the finger and the row sinks to 0.98 on a stiff spring. */
 function PressRow({ children, onPress, title, label, current, base, testID }: { children: React.ReactNode; onPress: () => void; title: string; label: string; current: boolean; base: ViewStyle; testID?: string }) {
   const c = useTheme();
-  const { style, handlers } = usePressScale(0.98);
+  const { style, handlers, gesture, depth } = usePressScale(0.98);
   const [down, setDown] = React.useState(false);
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable
       testID={testID}
       accessibilityRole="button"
@@ -208,6 +209,7 @@ function PressRow({ children, onPress, title, label, current, base, testID }: { 
         {children}
       </Animated.View>
     </Pressable>
+    </PressFeel>
   );
 }
 
@@ -286,9 +288,10 @@ export function Card({ children, onPress, accessibilityLabel, style, testID }: {
 /** A pressable card: sinks to 0.97 and its outline darkens to ink while held. */
 function PressCard({ children, onPress, label, base, style, testID }: { children?: React.ReactNode; onPress: () => void; label?: string; base: ViewStyle; style?: StyleProp<ViewStyle>; testID?: string }) {
   const c = useTheme();
-  const { style: anim, handlers } = usePressScale(0.97);
+  const { style: anim, handlers, gesture, depth } = usePressScale(0.97);
   const [down, setDown] = React.useState(false);
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable
       testID={testID}
       accessibilityRole="button"
@@ -307,6 +310,7 @@ function PressCard({ children, onPress, label, base, style, testID }: { children
     >
       <Animated.View style={[base, down ? { borderColor: c.cardLine } : null, style, anim]}>{children}</Animated.View>
     </Pressable>
+    </PressFeel>
   );
 }
 
@@ -579,8 +583,9 @@ function Chip({ name, on, onPress, mark }: { name: string; on: boolean; onPress:
   // In a tab screen the picked chip fills with the area's deep colour; elsewhere ink.
   const fill = a.on ? a.deep : c.ink;
   const onFill = a.on ? a.onDeep : c.bg;
-  const { style, handlers } = usePressScale(0.94);
+  const { style, handlers, gesture, depth } = usePressScale(0.94);
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={name} onPress={onPress} {...handlers} style={{ minHeight: layout.target, justifyContent: "center", maxWidth: "100%" }}>
       <Animated.View
         style={[
@@ -606,6 +611,7 @@ function Chip({ name, on, onPress, mark }: { name: string; on: boolean; onPress:
         </T>
       </Animated.View>
     </Pressable>
+    </PressFeel>
   );
 }
 

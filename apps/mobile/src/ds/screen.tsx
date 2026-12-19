@@ -7,7 +7,7 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useOffline } from "@/api/online";
-import { FlowGap, makeRowClock, MotionActive, presets, RowIn, useFromRow, useGrowIn, useMotionTier, usePressScale } from "@/motion";
+import { FlowGap, makeRowClock, MotionActive, presets, PressFeel, RowIn, useFromRow, useGrowIn, useMotionTier, usePressScale } from "@/motion";
 
 import { AreaProvider, fonts, layout, space, useAccent, useLightStatusBar, useTheme, type Area } from "@/theme";
 import { Button } from "./button";
@@ -40,13 +40,15 @@ export function Wordmark({ sub = "School of Psychology", size = 22, onField }: {
 export function IconButton({ label, onPress, children, dot, testID, onField }: { label: string; onPress: () => void; children: React.ReactNode; /** A small dot (unread). */ dot?: boolean; testID?: string; /** Sits on the blue field: a soft round patch behind it, a lime dot. */ onField?: boolean }) {
   const c = useTheme();
   const reduce = useReducedMotion();
-  const { style, handlers } = usePressScale(0.88);
+  const { style, handlers, gesture, depth } = usePressScale(0.88);
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} {...handlers} hitSlop={4} android_ripple={{ color: onField ? c.fieldTint : c.tint, borderless: true, radius: 24 }} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
       {onField ? <View pointerEvents="none" style={{ position: "absolute", width: 38, height: 38, borderRadius: 19, backgroundColor: c.fieldTint }} /> : null}
       <Animated.View style={style}>{children}</Animated.View>
       {dot ? <Animated.View entering={reduce ? undefined : presets.pop(300)} style={{ position: "absolute", top: 11, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: onField ? c.lime : c.accent, borderWidth: 1.5, borderColor: onField ? c.field : c.card }} /> : null}
     </Pressable>
+    </PressFeel>
   );
 }
 
