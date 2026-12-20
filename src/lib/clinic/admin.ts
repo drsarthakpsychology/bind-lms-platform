@@ -496,6 +496,10 @@ export async function patchSession(db: Db, id: string, patch: ClinicSessionPatch
   if (!found) throw new ApiFail("not_found");
   const old = { ...found };
   const next: Partial<SessionRow> & { updated_at: string } = { updated_at: new Date(now).toISOString() };
+  if (patch.cohortIds !== undefined) {
+    await checkCohorts(db, patch.cohortIds);
+    next.cohort_ids = [...new Set(patch.cohortIds)];
+  }
   if (patch.date !== undefined) next.date = patch.date;
   if (patch.start !== undefined) next.start_time = hhmm(patch.start);
   if (patch.end !== undefined) next.end_time = hhmm(patch.end);
@@ -520,13 +524,38 @@ export async function patchSession(db: Db, id: string, patch: ClinicSessionPatch
   const rows = must(await db.from("clinic_sessions").update(next).eq("id", id).select("*"), [] as SessionRow[]);
   const row = rows[0] ?? merged;
   const upcoming = Math.max(instant(old.date, old.end_time), instant(row.date, row.end_time)) > now;
+  const oldCohorts = old.cohort_ids ?? [];
+  const newCohorts = row.cohort_ids ?? oldCohorts;
+  const dropped = oldCohorts.filter((c) => !newCohorts.includes(c));
+  const added = newCohorts.filter((c) => !oldCohorts.includes(c));
   if (patch.notify !== false && upcoming) {
-    if (old.status !== "cancelled" && row.status === "cancelled") await notifySession(db, old, `Cancelled: ${old.title}`, `${old.title} on ${when(old)} is cancelled.`, actor);
-    else if (old.status === "cancelled" && row.status === "scheduled") await notifySession(db, row, `Back on: ${row.title}`, `${row.title} on ${when(row)} is on again.`, actor);
-    else if (moved && row.status === "scheduled") await notifySession(db, row, `Moved: ${row.title}`, `${row.title} moved from ${when(old)} to ${when(row)}.`, actor);
+    // Cohorts taken off a session that was on: their students hear it is cancelled for them.
+    if (dropped.length && old.status === "scheduled") await notifySession(db, { ...old, cohort_ids: dropped }, `Cancelled: ${old.title}`, `${old.title} on ${when(old)} is cancelled.`, actor);
+    const kept = { ...row, cohort_ids: newCohorts.filter((c) => !added.includes(c)) };
+    if (old.status !== "cancelled" && row.status === "cancelled") await notifySession(db, { ...old, cohort_ids: kept.cohort_ids }, `Cancelled: ${old.title}`, `${old.title} on ${when(old)} is cancelled.`, actor);
+    else if (old.status === "cancelled" && row.status === "scheduled") await notifySession(db, kept, `Back on: ${row.title}`, `${row.title} on ${when(row)} is on again.`, actor);
+    else if (moved && row.status === "scheduled") await notifySession(db, kept, `Moved: ${row.title}`, `${row.title} moved from ${when(old)} to ${when(row)}.`, actor);
+    else if (row.status === "scheduled" && changedForStudents(old, row)) await notifySession(db, kept, `Changed: ${row.title}`, changeLine(old, row), actor);
+    // Cohorts newly on it hear about it as a new session.
+    if (added.length && row.status === "scheduled") await notifySession(db, { ...row, cohort_ids: added }, `New session: ${row.title}`, `${row.title} added on ${when(row)}${row.place ? `, ${row.place}` : ""}.`, actor);
   }
-  if (batchOfKind(row.kind) && (old.status !== row.status || moved)) for (const c of row.cohort_ids ?? []) await markOpdDirty(db, c, "cancelled", now);
+  const touched = old.status !== row.status || moved || dropped.length > 0 || added.length > 0 || old.kind !== row.kind;
+  if ((batchOfKind(row.kind) || batchOfKind(old.kind)) && touched) for (const c of new Set([...oldCohorts, ...newCohorts])) await markOpdDirty(db, c, "cancelled", now);
   return toSession(row);
+}
+
+/** The name, the place or the online link changed: what students would turn up to is different. */
+export function changedForStudents(a: Pick<SessionRow, "title" | "place" | "online_link">, b: Pick<SessionRow, "title" | "place" | "online_link">): boolean {
+  return a.title !== b.title || (a.place ?? null) !== (b.place ?? null) || (a.online_link ?? null) !== (b.online_link ?? null);
+}
+
+/** "Case formulation on Tue 17 Nov, 10:00 to 13:00: now in Room 2, new online link." */
+export function changeLine(a: Pick<SessionRow, "title" | "place" | "online_link">, b: SessionRow): string {
+  const parts: string[] = [];
+  if (a.title !== b.title) parts.push(`now called ${b.title}`);
+  if ((a.place ?? null) !== (b.place ?? null)) parts.push(b.place ? `now in ${b.place}` : "no place set");
+  if ((a.online_link ?? null) !== (b.online_link ?? null)) parts.push(b.online_link ? "new online link" : "no online link");
+  return `${a.title} on ${when(b)}: ${parts.join(", ")}.`;
 }
 
 export async function setDayNote(db: Db, body: { cohortId: string; date: string; note: string }, actor: string, now: number): Promise<{ date: string; note: string | null }> {

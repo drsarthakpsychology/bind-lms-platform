@@ -1753,7 +1753,8 @@ export type ClinicSessionBody = {
   repeatUntil?: string;
 };
 /** PATCH /clinic/admin/sessions/:id: move, edit, cancel or restore, note. */
-export type ClinicSessionPatch = Partial<Omit<ClinicSessionBody, "cohortIds" | "checkOverlap" | "repeatUntil">> & { status?: "scheduled" | "cancelled" };
+/** `cohortIds` (2026-12, optional): move the session to other cohorts. An older server ignores it (the answer's cohortIds show what was kept). */
+export type ClinicSessionPatch = Partial<Omit<ClinicSessionBody, "checkOverlap" | "repeatUntil">> & { status?: "scheduled" | "cancelled" };
 /** DELETE /clinic/admin/sessions/:id: remove a mistaken session nobody has a mark on (409 otherwise: cancel it instead). */
 /** `cancelled`: kept in the list as Cancelled instead ("open": students can scan for it right now; "repeats": its weekly slot would make it again before the database step). */
 export type ClinicRemoveSessionResult = { removed: boolean; cancelled?: boolean; keptBecause?: "open" | "repeats"; notified: number };

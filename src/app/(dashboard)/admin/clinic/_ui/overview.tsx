@@ -2,12 +2,13 @@ import Link from "next/link";
 import { QrCode } from "lucide-react";
 
 import { KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
-import type { ClinicAdminOverview, ClinicCohortRef } from "@/lib/clinic/types";
+import type { ClinicAdminOverview, ClinicCohortRef, ClinicSession } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Figures, Rows, RowItem, Status, btn, nameLink } from "../../_v2/kit";
 import { StartButton, type ToolsApi } from "./attendance-tools";
 import { StartBanner } from "./start-banner";
 import { DayControl, NewSession, SessionActions, type SessionDayActions } from "./session-day";
+import { SessionCalendar, SessionQuickEdit, UndoProvider, cohortWords } from "./session-calendar";
 import { repeatTag } from "./session-words";
 
 /** Picks the cohort (links, so each cohort has an address). Hidden with one cohort. */
@@ -29,14 +30,39 @@ export function CohortSwitch({ cohorts, current, hrefFor }: { cohorts: ClinicCoh
  * with its live counts and attendance; Show code and Start tracking only on
  * the session's own day; New session; Remove, Cancel, Stop repeating.
  */
-export function ClinicToday({ data, q, track, actions }: { data: ClinicAdminOverview; q: string; track?: ToolsApi["track"]; /** Super Admin writes (absent: read only). */ actions?: SessionDayActions }) {
+export type CalendarData = {
+  /** The month shown, "2026-12". */
+  month: string;
+  /** The month's sessions (null: they could not be read; the dots come from the overview). */
+  sessions: ClinicSession[] | null;
+  view: "month" | "week";
+  /** No date was asked for and today has no session that is on: the day shown is the next one that has. */
+  jumped?: boolean;
+};
+
+export function ClinicToday({ data, q, track, actions, calendar }: { data: ClinicAdminOverview; q: string; track?: ToolsApi["track"]; /** Super Admin writes (absent: read only). */ actions?: SessionDayActions; /** The quick-access calendar (absent: the plain day picker). */ calendar?: CalendarData }) {
   const day = data.date ?? data.today;
   const isToday = day === data.today;
-  const base = `/admin/clinic?${data.cohortId ? `cohort=${data.cohortId}&` : ""}date=`;
+  const cohortPart = data.cohortId ? `cohort=${data.cohortId}&` : "";
+  const base = `/admin/clinic?${cohortPart}date=`;
+  const write = data.canWrite && actions ? actions : null;
   return (
+    <UndoProvider>
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       {isToday ? <StartBanner sessions={data.sessions} today={data.today} canWrite={data.canWrite} track={track} q={q} /> : null}
-      <DayControl date={day} today={data.today} days={data.sessionDays ?? []} base={base} />
+      {calendar ? (
+        <SessionCalendar month={calendar.month} date={day} today={data.today} sessions={calendar.sessions} days={data.sessionDays ?? []} base={`/admin/clinic?${cohortPart}`} view={calendar.view} cohorts={data.cohorts} />
+      ) : (
+        <DayControl date={day} today={data.today} days={data.sessionDays ?? []} base={base} />
+      )}
+      {calendar?.jumped ? (
+        <p className="type-small font-semibold">
+          No sessions today. Showing the next day with sessions, {dayLong(day)}.{" "}
+          <Link href={`${base}${data.today}`} className={nameLink}>
+            Show today
+          </Link>
+        </p>
+      ) : null}
       {data.canWrite && actions && data.cohortId ? <NewSession key={day} cohortId={data.cohortId} date={day >= data.today ? day : data.today} today={data.today} last={data.lastSession ?? null} add={actions.addSession} /> : null}
       <Figures
         items={[
@@ -59,7 +85,7 @@ export function ClinicToday({ data, q, track, actions }: { data: ClinicAdminOver
                       <Link href={`/admin/clinic/session/${s.id}${q}`} className={cn(nameLink, "inline-flex min-h-11 items-center type-body lg:min-h-0", off && "text-muted-foreground line-through")}>
                         <span className="type-num">{timeRange(s.start, s.end)}</span>, {s.title || KIND_LABEL[s.kind]}
                       </Link>
-                      <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{[KIND_LABEL[s.kind], s.place, s.onlineLink ? "Online" : null, repeatTag(s)].filter(Boolean).join(", ")}</span>
+                      <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{[KIND_LABEL[s.kind], s.place, s.onlineLink ? "Online" : null, repeatTag(s)].filter(Boolean).join(", ")}{cohortWords(s, data.cohorts)}</span>
                       {off ? (
                         <Status tone="quiet">Cancelled</Status>
                       ) : (
@@ -87,9 +113,10 @@ export function ClinicToday({ data, q, track, actions }: { data: ClinicAdminOver
                       </span>
                     ) : null}
                   </div>
-                  {data.canWrite && actions ? (
-                    <div className="mt-3">
-                      <SessionActions s={s} removable={s.removable} removeKeeps={s.removeKeeps ?? null} api={actions} />
+                  {write ? (
+                    <div className="mt-3 flex min-w-0 flex-col gap-2">
+                      {calendar ? <SessionQuickEdit s={s} cohorts={data.cohorts} patch={write.patchSession} dayBase={base} /> : null}
+                      <SessionActions s={s} removable={s.removable} removeKeeps={s.removeKeeps ?? null} api={write} hideCancel={Boolean(calendar)} />
                     </div>
                   ) : null}
                 </RowItem>
@@ -97,9 +124,10 @@ export function ClinicToday({ data, q, track, actions }: { data: ClinicAdminOver
             })}
           </Rows>
         ) : (
-          <Empty>{isToday ? "No sessions today." : "No sessions on this day."}</Empty>
+          <Empty>{isToday ? "No sessions today." : "No sessions on this day."}{write ? " Press New session to add one on this day." : ""}</Empty>
         )}
       </Block>
     </div>
+    </UndoProvider>
   );
 }

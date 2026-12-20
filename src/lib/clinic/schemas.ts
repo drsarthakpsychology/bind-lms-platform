@@ -79,6 +79,8 @@ export const sessionSchema = z.object({
 });
 export const stopRepeatSchema = z.object({ dryRun: z.boolean().optional() });
 export const sessionPatchSchema = z.object({
+  /** Which cohorts it is for (added 2026-12: the calendar's Edit). Older apps never send it. */
+  cohortIds: z.array(uuid).min(1).max(20).optional(),
   date: date.optional(),
   start: time.optional(),
   end: time.optional(),

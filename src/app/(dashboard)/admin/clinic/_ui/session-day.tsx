@@ -331,7 +331,7 @@ type Ask = { kind: "remove" | "cancel"; text: string } | { kind: "stop"; text: s
  * decides and says so), else Cancel; Stop repeating for a weekly one. Each asks
  * first on the page; one press at a time.
  */
-export function SessionActions({ s, removable, removeKeeps, api }: { s: ClinicSession; removable?: boolean; /** From the day view: Remove keeps it as Cancelled. Absent (timetable): unknown, the text says both. */ removeKeeps?: "open" | "repeats" | null; api: Pick<SessionDayActions, "removeSession" | "patchSession" | "stopRepeating"> }) {
+export function SessionActions({ s, removable, removeKeeps, api, hideCancel = false }: { s: ClinicSession; removable?: boolean; /** From the day view: Remove keeps it as Cancelled. Absent (timetable): unknown, the text says both. */ removeKeeps?: "open" | "repeats" | null; api: Pick<SessionDayActions, "removeSession" | "patchSession" | "stopRepeating">; /** The calendar has its own Cancel session (with Undo): only Remove and Stop repeating here. */ hideCancel?: boolean }) {
   const router = useRouter();
   const [ask, setAsk] = React.useState<Ask>(null);
   const [busy, setBusy] = React.useState(false);
@@ -395,7 +395,7 @@ export function SessionActions({ s, removable, removeKeeps, api }: { s: ClinicSe
               <button type="button" className={btn.danger} onClick={() => setAsk({ kind: "remove", text: removeText(when, removeKeeps) })}>
                 Remove this session
               </button>
-            ) : (
+            ) : hideCancel ? null : (
               <button type="button" className={btn.danger} onClick={() => setAsk({ kind: "cancel", text: `${when} Someone has a mark on it, so it stays on record as cancelled, with every mark kept. Students get a notice.` })}>
                 Cancel
               </button>
