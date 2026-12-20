@@ -53,25 +53,11 @@ export function drift(server: string, app: string): Drift[] {
 
 /** The differences on 19 Dec 2026, exactly as they stood. null: the type is missing on that side. */
 const KNOWN: Drift[] = [
-  // Server ahead: the app's copy has no admin notice kinds and no admin fields on a push.
-  { name: "AdminAlertKind", server: `export type AdminAlertKind = "session_not_tracked";`, app: null },
-  { name: "AdminPushKind", server: `export type AdminPushKind = "new_doubt" | "new_enquiry" | "falling_behind";`, app: null },
-  {
-    name: "PushData",
-    server: `export type PushData = { notificationId: string; type: string; target: AppTarget; admin?: AdminPushKind | AdminAlertKind; id?: string | null; };`,
-    app: `export type PushData = { notificationId: string; type: string; target: AppTarget };`,
-  },
   // App ahead: the server's copy does not list the opening state of the dopamine pathways figure.
   {
     name: "PathwaysData",
     server: `export type PathwaysData = { system: "dopamine"; title?: Inline; caption?: Inline };`,
     app: `export type PathwaysData = { system: "dopamine"; title?: Inline; caption?: Inline; start?: "none" | "d2" | "d2-2a" | "partial" };`,
-  },
-  // Server ahead: the app's copy does not know the "practice" save kind.
-  {
-    name: "SaveKind",
-    server: `export type SaveKind = "progress" | "complete" | "learn" | "history" | "events" | "practice";`,
-    app: `export type SaveKind = "progress" | "complete" | "learn" | "history" | "events";`,
   },
 ];
 
