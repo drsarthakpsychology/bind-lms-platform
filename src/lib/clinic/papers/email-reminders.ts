@@ -10,7 +10,7 @@ import { richToEmailHtml, textToHtml } from "@/lib/email/rich-html";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { assertSandbox, chunk, loadBundle, myVisits, quotaFor, type Db } from "../data";
 import { paperState, periodKey } from "../opd-store";
-import { localDate, localTime, TIME_RE } from "../time";
+import { addDays, instant, localDate, localTime, TIME_RE } from "../time";
 import {
   PAPERS_NOT_READY,
   assertCohortOpen,
@@ -119,7 +119,12 @@ export const remindersSchema = z
     cohortId: z.string().uuid(),
     enabled: z.boolean().optional(),
     everyDays: z.number().int().min(1).max(14).optional(),
-    sendTime: z.string().regex(TIME_RE).optional(),
+    // 6 am to 10 pm India time: never at night.
+    sendTime: z
+      .string()
+      .regex(TIME_RE)
+      .refine((t) => t.slice(0, 5) >= "06:00" && t.slice(0, 5) <= "22:00", "Choose a time from 6 am to 10 pm.")
+      .optional(),
     audience: z.enum(["active", "papers", "all"]).optional(),
     subject: z.string().trim().min(1).max(150).optional(),
     body: z.string().trim().min(1).max(3000).optional(),
@@ -201,21 +206,40 @@ export function casesComplete(q: { total: number; done: number }): boolean {
   return q.total > 0 && q.done >= q.total;
 }
 
+/** When a period's emails become due: its first day at the send time (India). */
+export function periodDueAt(period: number, everyDays: number, sendTime: string): number {
+  const every = Math.max(1, Math.min(14, Math.floor(everyDays) || 1));
+  return instant(addDays("2026-01-01", period * every), String(sendTime || "18:00").slice(0, 5));
+}
+
+/**
+ * The period to send now: the latest one whose due time has passed. So a late or missed run
+ * (GitHub starts are often late) still sends that period's emails at the next run, never skipping
+ * one; the per-student claim keeps it to one email per period. Nothing goes out from 11 pm to 6 am.
+ */
+export function periodToRun(now: number, everyDays: number, sendTime: string): number | null {
+  const t = localTime(now);
+  if (t < "06:00" || t >= "23:00") return null;
+  const p = periodKey(localDate(now), everyDays);
+  if (now >= periodDueAt(p, everyDays, sendTime)) return p;
+  return p > 0 ? p - 1 : null;
+}
+
 /** The cron task "opd-emails" (hourly is enough): sends what is due, once per student per period. */
 export async function runOpdEmails({ db, now, send }: ReminderDeps): Promise<ReminderRunReport> {
   const report: ReminderRunReport = { ok: true, cohorts: 0, due: 0, claimed: 0, sent: 0, queued: 0, skipped: 0, failed: 0, errors: [] };
   const rows = soft((await db.from("clinic_opd_email_settings").select("*").eq("enabled", true)) as Res<SettingsRow[]>, []);
   if (rows === null) return { ...report, note: "reminder emails are not switched on yet" };
   const today = localDate(now);
-  const time = localTime(now);
   for (const s of rows) {
     report.cohorts++;
     try {
-      if (time < String(s.send_time ?? "18:00").slice(0, 5)) continue;
+      const period = periodToRun(now, s.every_days ?? 3, s.send_time ?? "18:00");
+      if (period === null) continue;
       const cohort = ((await db.from("cohorts").select("*").eq("id", s.cohort_id).maybeSingle()) as Res<{ id: string; name?: string | null; is_test?: boolean | null; completed_at?: string | null; reopened_at?: string | null }>).data;
       if (!cohort || isTestCohort(cohort)) continue;
       if (cohort.completed_at && !(cohort.reopened_at && cohort.reopened_at > cohort.completed_at)) continue;
-      await runCohort(db, s, today, now, send, report);
+      await runCohort(db, s, period, today, now, send, report);
     } catch (e) {
       report.ok = false;
       report.errors.push(`${s.cohort_id}: ${e instanceof Error ? e.message : String(e)}`);
@@ -224,9 +248,8 @@ export async function runOpdEmails({ db, now, send }: ReminderDeps): Promise<Rem
   return report;
 }
 
-async function runCohort(db: Db, s: SettingsRow, today: string, now: number, send: SendFn, report: ReminderRunReport): Promise<void> {
+async function runCohort(db: Db, s: SettingsRow, period: number, today: string, now: number, send: SendFn, report: ReminderRunReport): Promise<void> {
   const cohortId = s.cohort_id;
-  const period = periodKey(today, s.every_days ?? 3);
   const members = needStep((await db.from("cohort_members").select("user_id").eq("cohort_id", cohortId)) as Res<{ user_id: string }[]>, []).map((m) => m.user_id);
   // Finished, withdrawn or on hold: not doing OPD now ("all" still sends to everyone but withdrawn).
   const profiles = (await softAll<{ user_id: string; status: string }>(() => db.from("clinic_opd_students").select("user_id, status").eq("cohort_id", cohortId).order("user_id"))) ?? [];

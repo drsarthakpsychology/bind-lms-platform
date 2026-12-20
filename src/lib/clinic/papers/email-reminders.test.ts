@@ -6,7 +6,7 @@ vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null })
 import { makeTestDb } from "@/lib/app-api/test-db";
 import type { ComposeInput, PersonalReport } from "@/lib/email/personal";
 import type { PersonalTarget } from "@/lib/email/personal-plan";
-import { DEFAULT_BODY, composeReminder, getReminders, papersLine, putReminders, runOpdEmails, type ComposeFn } from "./email-reminders";
+import { DEFAULT_BODY, periodDueAt, periodToRun, composeReminder, getReminders, papersLine, putReminders, runOpdEmails, type ComposeFn } from "./email-reminders";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const ASHA = "11111111-1111-4111-8111-111111111111";
@@ -15,8 +15,8 @@ const MEERA = "55555555-5555-4555-8555-555555555555";
 const ADMIN = "22222222-2222-4222-8222-222222222222";
 /** Monday 16 Nov 2026, 18:30 in India. */
 const EVENING = Date.parse("2026-11-16T13:00:00Z");
-/** Same day, 17:00 in India. */
-const BEFORE_SIX = Date.parse("2026-11-16T11:30:00Z");
+/** Sunday 15 Nov 2026 (first day of a 3-day period), 17:00 in India. */
+const BEFORE_SIX = Date.parse("2026-11-15T11:30:00Z");
 
 function db(missing: string[] = [], enabled = true) {
   return makeTestDb(
@@ -60,7 +60,8 @@ describe("OPD reminder emails", () => {
   it("reminds every student still doing OPD after 6 pm; papers needing attention add one line with the count", async () => {
     const d = db();
     const s = fakeSend();
-    expect((await runOpdEmails({ db: d, now: BEFORE_SIX, send: s.send })).claimed).toBe(0);
+    // Before 6 pm on the first day of a period, the previous period is the one due.
+    expect(periodToRun(BEFORE_SIX, 3, "18:00")).toBe(105);
     const r = await runOpdEmails({ db: d, now: EVENING, send: s.send });
     // Meera is finished: not doing OPD.
     expect(r).toMatchObject({ claimed: 2, sent: 2, errors: [] });
@@ -125,6 +126,34 @@ describe("OPD reminder emails", () => {
     expect(r.note).toMatch(/not switched on/);
     expect(s.calls).toHaveLength(0);
     expect(await getReminders(db(["clinic_opd_email_settings"]), COHORT)).toMatchObject({ enabled: false, everyDays: 3, sendTime: "18:00" });
+  });
+});
+
+describe("when reminders are due", () => {
+  it("a late run still sends the period it missed, once; nothing at night", async () => {
+    // Every day at 18:00. Monday 16 Nov: the 18:00 run never happened.
+    const d = db();
+    (d.tables.clinic_opd_email_settings[0] as { every_days: number }).every_days = 1;
+    const s = fakeSend();
+    const night = Date.parse("2026-11-16T19:00:00Z"); // 00:30 Tuesday in India
+    expect(periodToRun(night, 1, "18:00")).toBeNull();
+    await runOpdEmails({ db: d, now: night, send: s.send });
+    expect(s.calls).toHaveLength(0);
+    const morning = Date.parse("2026-11-17T02:00:00Z"); // 07:30 Tuesday: Monday's period is sent now
+    await runOpdEmails({ db: d, now: morning, send: s.send });
+    expect(s.calls).toHaveLength(1);
+    await runOpdEmails({ db: d, now: morning + 3_600_000, send: s.send });
+    expect(s.calls).toHaveLength(1);
+    // Tuesday 18:30: Tuesday's own period.
+    await runOpdEmails({ db: d, now: Date.parse("2026-11-17T13:00:00Z"), send: s.send });
+    expect(s.calls).toHaveLength(2);
+  });
+
+  it("due at the first day of the period at the send time; send time only 6 am to 10 pm", async () => {
+    expect(new Date(periodDueAt(106, 3, "18:00")).toISOString()).toBe("2026-11-15T12:30:00.000Z");
+    const { remindersSchema } = await import("./email-reminders");
+    expect(remindersSchema.safeParse({ cohortId: COHORT, sendTime: "05:59" }).success).toBe(false);
+    expect(remindersSchema.safeParse({ cohortId: COHORT, sendTime: "22:00" }).success).toBe(true);
   });
 });
 
