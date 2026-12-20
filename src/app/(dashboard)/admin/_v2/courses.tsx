@@ -2,16 +2,28 @@ import * as React from "react";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
-import { AdminPage, Empty, More, Rows, Status, ViewTabs, nameLink, table } from "./kit";
+import { Plus } from "lucide-react";
+
+import { AdminPage, Empty, Rows, Status, ViewTabs, btn, nameLink, table } from "./kit";
 
 export type CourseRowV2 = { id: string; title: string; published: boolean; lessons: number; actions?: React.ReactNode };
 
-/** Courses (v2). One purpose: open a course. A table on desktop, rows on phones; "New course" closed under the list. */
-export function CoursesListV2({ courses, createForm }: { courses: CourseRowV2[]; /** Left out for a View Admin. */ createForm?: React.ReactNode }) {
+/** Courses (v2). One purpose: open a course. A table on desktop, rows on phones; one "New course" button at the top. */
+export function CoursesListV2({ courses, canCreate }: { courses: CourseRowV2[]; /** False for a View Admin. */ canCreate?: boolean }) {
   const published = courses.filter((c) => c.published).length;
   const st = (c: CourseRowV2) => <Status tone={c.published ? "ok" : "quiet"}>{c.published ? "Published" : "Draft"}</Status>;
   return (
-    <AdminPage title="Courses" lead={`${published} published of ${courses.length}. Drafts are hidden from students.`}>
+    <AdminPage
+      title="Courses"
+      lead={`${published} published of ${courses.length}. Drafts are hidden from students.`}
+      actions={
+        canCreate ? (
+          <Link href="/admin/courses/new" className={btn.primary} data-testid="course-new">
+            <Plus aria-hidden /> New course
+          </Link>
+        ) : undefined
+      }
+    >
       {courses.length ? (
         <>
           <table className={cn(table.root, "hidden md:table")}>
@@ -49,13 +61,8 @@ export function CoursesListV2({ courses, createForm }: { courses: CourseRowV2[];
           </Rows>
         </>
       ) : (
-        <Empty>{createForm ? "No courses yet. Create the first one below." : "No courses yet."}</Empty>
+        <Empty>{canCreate ? "No courses yet. Press New course to make the first one." : "No courses yet."}</Empty>
       )}
-      {createForm ? (
-        <More summary="New course" className="max-w-xl">
-          {createForm}
-        </More>
-      ) : null}
     </AdminPage>
   );
 }
@@ -95,12 +102,33 @@ export type CourseTab = (typeof COURSE_TABS)[number]["id"];
  * students, files and settings each get a tab of their own instead of folds
  * at the bottom of a long page.
  */
-export function CourseShellV2({ courseId, tab, title, published, actions, children }: { courseId: string; tab: CourseTab; title: React.ReactNode; published: boolean; actions?: React.ReactNode; children: React.ReactNode }) {
+export function CourseShellV2({
+  courseId,
+  tab,
+  title,
+  name,
+  published,
+  actions,
+  guide,
+  children,
+}: {
+  courseId: string;
+  tab: CourseTab;
+  title: React.ReactNode;
+  /** The course name in plain text, for the breadcrumbs. */
+  name?: string;
+  published: boolean;
+  actions?: React.ReactNode;
+  /** The next step of a course just made (the New course flow). */
+  guide?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   const base = `/admin/courses/${courseId}`;
+  const tabLabel = COURSE_TABS.find((t) => t.id === tab)?.label ?? "Lectures";
   return (
     <AdminPage
       title={title}
-      back={{ href: "/admin/courses", label: "Courses" }}
+      crumbs={[{ label: "Courses", href: "/admin/courses" }, { label: name ?? "Course", href: base }, { label: tabLabel }]}
       lead={
         <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
           <Status tone={published ? "ok" : "quiet"}>{published ? "Published" : "Draft"}</Status>
@@ -109,6 +137,7 @@ export function CourseShellV2({ courseId, tab, title, published, actions, childr
       }
       actions={actions}
     >
+      {guide}
       <ViewTabs label="Course sections" current={tab} tabs={COURSE_TABS.map((t) => ({ id: t.id, label: t.label, href: t.id === "lectures" ? base : `${base}?tab=${t.id}` }))} />
       {children}
     </AdminPage>

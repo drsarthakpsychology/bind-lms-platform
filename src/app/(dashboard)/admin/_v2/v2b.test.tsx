@@ -84,12 +84,13 @@ describe("admin v2, second batch", () => {
   });
 
   it("Courses: the list links to each course; a course opens on its tabs, Lectures first", () => {
-    const { unmount } = render(<CoursesListV2 courses={[{ id: "k1", title: "Foundations", published: false, lessons: 3 }]} createForm={<form aria-label="create" />} />);
+    const { unmount } = render(<CoursesListV2 courses={[{ id: "k1", title: "Foundations", published: false, lessons: 3 }]} canCreate />);
+    expect(screen.getByRole("link", { name: /New course/ })).toHaveAttribute("href", "/admin/courses/new");
     expect(screen.getAllByRole("link", { name: /Foundations/ })[0]).toHaveAttribute("href", "/admin/courses/k1");
     expect(screen.getAllByText("Draft").length).toBeGreaterThan(0);
     unmount();
     render(
-      <CourseShellV2 courseId="k1" tab="files" title="Foundations" published actions={null}>
+      <CourseShellV2 courseId="k1" tab="files" title="Foundations" name="Foundations" published actions={null}>
         <div>files</div>
       </CourseShellV2>,
     );
@@ -98,6 +99,11 @@ describe("admin v2, second batch", () => {
     expect(tabs.map((t) => t.textContent)).toEqual(["Lectures", "Students", "Files", "Settings"]);
     expect(tabs[0]).toHaveAttribute("href", "/admin/courses/k1");
     expect(tabs[2]).toHaveAttribute("aria-current", "page");
+    // Breadcrumbs always say where you are: Courses / the course / the tab.
+    const crumbs = within(screen.getByRole("navigation", { name: "Breadcrumb" }));
+    expect(crumbs.getByRole("link", { name: "Courses" })).toHaveAttribute("href", "/admin/courses");
+    expect(crumbs.getByRole("link", { name: "Foundations" })).toHaveAttribute("href", "/admin/courses/k1");
+    expect(crumbs.getByText("Files")).toHaveAttribute("aria-current", "page");
     expect(screen.getByText("Students can see this course.")).toBeInTheDocument();
   });
 
