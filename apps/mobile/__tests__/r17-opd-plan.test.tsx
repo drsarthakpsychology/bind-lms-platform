@@ -147,13 +147,12 @@ describe("availability", () => {
   beforeAll(signInStudent);
   beforeEach(() => mock.reset());
 
-  it("sends length and time only while they can be set, and dates away from the first editable date", () => {
+  it("sends the time of day only while it can be set (never a length), and dates away from the first editable date", () => {
     const a = PLAN.availability;
-    expect(availabilityBody(a, { durationKey: "1m", weeks: 6, shift: "morning", away: ["2026-12-21", "2026-12-28"] })).toEqual({ body: { away: ["2026-12-28"] } });
+    expect(availabilityBody(a, { shift: "morning", away: ["2026-12-21", "2026-12-28"] })).toEqual({ body: { away: ["2026-12-28"] } });
     const first = { ...a, canEditDetails: true };
-    expect(availabilityBody(first, { durationKey: null, weeks: 6, shift: "morning", away: [] })).toEqual({ error: AVAIL_WORDS.pickLength });
-    expect(availabilityBody(first, { durationKey: "other", weeks: 6, shift: null, away: [] })).toEqual({ error: AVAIL_WORDS.pickTime });
-    expect(availabilityBody(first, { durationKey: "other", weeks: 9, shift: "both", away: [] })).toEqual({ body: { durationKey: "other", durationWeeks: 9, shift: "both", away: [] } });
+    expect(availabilityBody(first, { shift: null, away: [] })).toEqual({ error: AVAIL_WORDS.pickTime });
+    expect(availabilityBody(first, { shift: "both", away: [] })).toEqual({ body: { shift: "both", away: [] } });
     expect(AVAIL_WORDS.saved("2026-12-23", "2026-12-20")).toBe("Saved. You can add dates you are away until 3 days before.");
   });
   it("length and time are fixed after the first save; dates away save at once", async () => {

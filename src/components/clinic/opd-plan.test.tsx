@@ -70,7 +70,7 @@ describe("availability form", () => {
     expect(m[0].weeks[0]).toEqual(["2026-12-21", "2026-12-22", null, null, null, "2026-12-26"]);
     const save = vi.fn(async () => ({ ok: true as const, data: null }));
     render(<AvailabilityForm a={plan().availability} save={save} />);
-    expect(screen.getByText(/Ask the admin to change how long or which time/)).toBeTruthy();
+    expect(screen.getByText(/Ask the admin to change it/)).toBeTruthy();
     expect((screen.getByRole("button", { name: /Mon 21 Dec/ }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", { name: /Mon 28 Dec, set by the admin/ }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: /Sat 26 Dec/ }));
@@ -79,16 +79,15 @@ describe("availability form", () => {
     expect(screen.getByRole("status").textContent).toMatch(/^Saved\./);
   });
 
-  it("the first time: length and time of day are needed before saving", async () => {
+  it("the first time: only morning or evening is needed before saving; the length is never asked", async () => {
     const save = vi.fn(async () => ({ ok: true as const, data: null }));
     render(<AvailabilityForm a={{ ...plan().availability, shift: null, durationKey: null, canEditDetails: true }} save={save} />);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
-    expect(screen.getByRole("alert").textContent).toBe("Choose how long your internship is.");
-    fireEvent.click(screen.getByRole("button", { name: "Other" }));
-    fireEvent.change(screen.getByLabelText("How many weeks?"), { target: { value: "6" } });
+    expect(screen.getByRole("alert").textContent).toBe("Choose morning or evening.");
+    expect(screen.queryByText(/internship/i)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Either" }));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
-    expect(save).toHaveBeenCalledWith({ durationKey: "other", durationWeeks: 6, shift: "both", away: ["2026-12-24"] });
+    expect(save).toHaveBeenCalledWith({ shift: "both", away: ["2026-12-24"] });
   });
 });
 

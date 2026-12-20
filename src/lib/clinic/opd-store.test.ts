@@ -127,13 +127,14 @@ describe("small mappings", () => {
     expect(endDateFor(null, "2027-01-04")).toBeNull();
   });
 
-  it("status: needs details when the length or time of day is missing; admin statuses win", () => {
+  it("status: needs details when the time of day is missing (the length is the admin's); admin statuses win", () => {
     expect(statusFor(profile(A), null)).toBe("active");
     expect(statusFor(profile(A, { shift: null }), null)).toBe("needs_details");
     expect(statusFor(profile(A, { shift: null }), "morning")).toBe("active");
-    expect(statusFor(profile(A, { duration_key: null }), "morning")).toBe("needs_details");
+    expect(statusFor(profile(A, { duration_key: null }), "morning")).toBe("active");
     expect(statusFor(profile(A, { status: "on_hold", duration_key: null }), null)).toBe("on_hold");
-    expect(statusFor(null, "morning")).toBe("needs_details");
+    expect(statusFor(null, "morning")).toBe("active");
+    expect(statusFor(null, null)).toBe("needs_details");
   });
 
   it("rules and seed from the settings row (numeric and bigint may come back as strings)", () => {

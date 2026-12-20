@@ -26,7 +26,7 @@ export const MUST_FILL = {
 const FIELD_WORDS: Record<ClinicOpdPrefField, string> = {
   durationKey: "how long your internship is",
   durationWeeks: "how many weeks your internship is",
-  shift: "which time suits you",
+  shift: "morning or evening",
 };
 
 /** "Still needed: how long your internship is and which time suits you." */

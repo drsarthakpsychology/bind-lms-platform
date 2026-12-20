@@ -7,7 +7,6 @@ import { primaryButton, quietButton } from "@/components/ds/parts";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { ClinicMyRound } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
-import { useOffIndia } from "./pref-form";
 import { PREF_POPUP, openUntilLine, showPrefPopup } from "./round-format";
 
 /**
@@ -43,7 +42,6 @@ export function PrefPopup({ data }: { data: ClinicMyRound | null }) {
   const roundId = data?.round?.id ?? "";
   const first = React.useSyncExternalStore(noop, () => (want ? firstTime(roundId) : false), () => false);
   const [closed, setClosed] = React.useState(false);
-  const off = useOffIndia();
   if (!want || !data?.round) return null;
   const close = () => {
     decided.set(KEY(roundId), false);
@@ -56,7 +54,7 @@ export function PrefPopup({ data }: { data: ClinicMyRound | null }) {
           <DialogTitle className="type-h3">{PREF_POPUP.title}</DialogTitle>
           <DialogDescription className="type-body text-foreground">{PREF_POPUP.line}</DialogDescription>
         </DialogHeader>
-        <p className="type-small text-muted-foreground">{openUntilLine(data.round.closesAt, off)}</p>
+        <p className="type-small text-muted-foreground">{openUntilLine()}</p>
         <DialogFooter className="gap-2">
           <button type="button" className={quietButton} onClick={close}>
             {PREF_POPUP.later}

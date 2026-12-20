@@ -35,7 +35,7 @@ function serverSays(must: boolean | "404") {
   jest.spyOn(api, "get").mockImplementation((async (path: string, ...rest: unknown[]) => {
     if (path === "/clinic/opd/prefs-check") {
       if (must === "404") throw new ApiFailure("not_found", "Not found", 404);
-      return { mustFill: must, cohortId: "c1", missing: must ? ["durationKey", "shift"] : [] };
+      return { mustFill: must, cohortId: "c1", missing: must ? ["shift"] : [] };
     }
     const out = (await (real as (...a: unknown[]) => Promise<unknown>)(path, ...rest)) as Record<string, unknown>;
     if (path === "/clinic/opd" && out.plan) {
@@ -52,7 +52,7 @@ describe("OPD preferences pop-up (app)", () => {
     await render(<OpdMustFill />);
     await wf(() => expect(screen.getByTestId("opd-must-fill")).toBeTruthy());
     expect(screen.getByText(MUST_FILL.title)).toBeTruthy();
-    expect(screen.getByTestId("opd-must-fill-line").props.children).toContain("Still needed: how long your internship is and which time suits you.");
+    expect(screen.getByTestId("opd-must-fill-line").props.children).toContain("Still needed: morning or evening.");
     expect(screen.queryByText(/later|skip/i)).toBeNull();
     expect(screen.getByTestId("opd-must-fill-sign-out")).toBeTruthy();
   });
@@ -72,12 +72,11 @@ describe("OPD preferences pop-up (app)", () => {
     await render(<OpdMustFill />);
     await wf(() => expect(screen.getByTestId("avail-save")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("avail-save"));
-    await wf(() => expect(screen.getByTestId("avail-error").props.children).toBe(AVAIL_WORDS.pickLength));
+    await wf(() => expect(screen.getByTestId("avail-error").props.children).toBe(AVAIL_WORDS.pickTime));
     expect(screen.getByTestId("opd-must-fill")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("avail-length-2m"));
     await fireEvent.press(screen.getByTestId("pref-time-morning"));
     await fireEvent.press(screen.getByTestId("avail-save"));
-    await wf(() => expect(put).toHaveBeenCalledWith("/clinic/opd/availability", expect.objectContaining({ durationKey: "2m", shift: "morning" })));
+    await wf(() => expect(put).toHaveBeenCalledWith("/clinic/opd/availability", expect.objectContaining({ shift: "morning" })));
     await wf(() => expect(screen.queryByTestId("opd-must-fill")).toBeNull());
   });
   it("not asked, or an older server: nothing shows", async () => {

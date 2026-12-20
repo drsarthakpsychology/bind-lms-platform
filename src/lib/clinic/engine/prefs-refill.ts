@@ -86,7 +86,7 @@ export const sameName = (typed: string, name: string) => typed.trim().replace(/\
 
 export const REFILL_NOTICE = {
   title: "Fill your OPD preferences again",
-  html: "<p>Your OPD preferences were reset. Open OPD and fill them again: how long your internship is and which time of day suits you. Your OPD days are planned only after you fill them.</p>",
+  html: "<p>Your OPD preferences were reset. Open OPD and fill them again: morning or evening, and any dates you cannot come. Your OPD days are planned only after you fill them.</p>",
 };
 
 export type ClearDeps = {

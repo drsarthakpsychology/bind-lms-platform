@@ -99,9 +99,9 @@ export const PREF_POPUP = {
   later: "Later",
 } as const;
 
-/** "Open until Sun 20 Dec, 9 pm" (India time tail when elsewhere). */
-export function openUntilLine(closesAt: string, off: boolean): string {
-  return `Open until ${withIndia(closeWords(closesAt), off)}`;
+/** The line under the pop-up title. Students never see a closing date for answers (owner, 20 Dec 2026). */
+export function openUntilLine(): string {
+  return "Morning or evening, and days you cannot come";
 }
 
 /** Show the Home popup: invited, open, can still save, not saved. Never on an older server (no `invited`). */
@@ -110,9 +110,9 @@ export function showPrefPopup(data: ClinicMyRound | null | undefined): boolean {
   return data.round.status === "open" && data.canEdit && !data.pref;
 }
 
-/** "Saved. You can change it until Sun 20 Dec, 9 pm." */
-export function savedLine(closesAt: string, off: boolean): string {
-  return `Saved. You can change it until ${withIndia(closeWords(closesAt), off)}.`;
+/** "Saved. You can change it for now." (no closing date for students). */
+export function savedLine(): string {
+  return "Saved. You can change it for now.";
 }
 
 /** "Tick at least two days." / "Tick at least one day." */
@@ -121,9 +121,8 @@ export function tooFewLine(min: number): string {
 }
 
 /** The Home and Clinic card while answers are open. */
-export function prefCard(due: { closesAt: string; filled: boolean }, off: boolean): { title: string; meta: string } {
-  const when = withIndia(closeWords(due.closesAt), off);
-  return due.filled ? { title: "Your OPD preference is saved", meta: "Only the admin can change it now" } : { title: "Fill your OPD preference", meta: `Open until ${when}` };
+export function prefCard(due: { closesAt: string; filled: boolean }, _off?: boolean): { title: string; meta: string } {
+  return due.filled ? { title: "Your OPD preference is saved", meta: "Only the admin can change it now" } : { title: "Fill your OPD preference", meta: "Morning or evening, and days you cannot come" };
 }
 
 /** "Cortex" as "Team Cortex" (a name that already starts with Team stays). */

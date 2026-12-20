@@ -372,7 +372,8 @@ export const PREF_WORDS = {
   closedWhileEditing: "Preferences are closed now. Your last saved answer is kept.",
   closedFilled: "Preferences are closed. Your OPD days show here once the schedule is ready.",
   closedEmpty: "You did not send a preference. You will be placed where there is room.",
-  saved: (closesAt: string) => `Saved. You can change it until ${closeLine(closesAt)}.`,
+  // Students never see a closing date for answers (owner, 20 Dec 2026).
+  saved: () => "Saved. You can change it for now.",
   /** Save once: the confirm before the one save. */
   confirmTitle: "Save your preference?",
   confirmLine: "You cannot change it later. Only the admin can.",
@@ -381,14 +382,14 @@ export const PREF_WORDS = {
   /** Saved and locked. */
   locked: "Your preference is saved. Only the admin can change it now.",
   /** The admin let this student change it once more. */
-  onceMore: (closesAt: string) => `You can change it once more until ${closeLine(closesAt)}.`,
+  onceMore: () => "You can change it once more.",
 } as const;
 
 /** The popup on opening the app (plan 13b, item 3). */
 export const POPUP_WORDS = {
   title: "Fill your OPD preference",
   line: "Tell us what suits you for OPD. Save it once; only the admin can change it after.",
-  until: (closesAt: string) => `Open until ${closeLine(closesAt)}`,
+  until: () => "Morning or evening, and days you cannot come",
   fill: "Fill now",
   later: "Later",
 } as const;
@@ -414,7 +415,7 @@ export function popupDue(due: { closesAt: string; filled: boolean } | null | und
 /** The Home or Clinic card for the round, or null (nothing new to show). */
 export function prefCard(due: { closesAt: string; filled: boolean } | null | undefined): { title: string; meta: string } | null {
   if (!due || !due.closesAt) return null;
-  return due.filled ? { title: "Your OPD preference is saved", meta: "Only the admin can change it now" } : { title: "Fill your OPD preference", meta: `Open until ${closeLine(due.closesAt)}` };
+  return due.filled ? { title: "Your OPD preference is saved", meta: "Only the admin can change it now" } : { title: "Fill your OPD preference", meta: "Morning or evening, and days you cannot come" };
 }
 
 /** "Next OPD: Tue 5 Jan, 11 am to 2 pm" with the team as the second line. */

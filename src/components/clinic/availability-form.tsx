@@ -4,24 +4,18 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { chipClass, chipRow, fieldClass, labelClass, primaryButton } from "@/components/ds/parts";
-import type { ClinicOpdAvailability, ClinicOpdAvailabilityBody, ClinicOpdAwayRange, ClinicOpdDurationKey, ClinicOpdShift } from "@/lib/app-api/contract";
+import type { ClinicOpdAvailability, ClinicOpdAvailabilityBody, ClinicOpdAwayRange, ClinicOpdShift } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { WEEKDAYS_SHORT, dayShort, weekdayOf } from "./format";
 import type { Res } from "./result";
 
 /**
- * Your OPD availability: how long the internship is and which time suits
- * (both once, then only the admin changes them), and the dates you cannot
+ * Your OPD availability: morning or evening (once, then only the admin
+ * changes it; the internship length is the admin's), and the dates you cannot
  * come, tapped on a calendar of OPD dates only (Monday to Saturday). Saving
  * says what it did in one line. No dashes in any line.
  */
 
-const DURATIONS: { id: ClinicOpdDurationKey; label: string }[] = [
-  { id: "1m", label: "1 month" },
-  { id: "2m", label: "2 months" },
-  { id: "3m", label: "3 months" },
-  { id: "other", label: "Other" },
-];
 const SHIFTS: { id: ClinicOpdShift; label: string }[] = [
   { id: "morning", label: "Morning" },
   { id: "evening", label: "Evening" },
@@ -69,25 +63,20 @@ export type StretchActions = {
 export function AvailabilityForm({ a, save, onSaved, stretch }: { a: ClinicOpdAvailability; save: (body: ClinicOpdAvailabilityBody) => Promise<Res<unknown>>; onSaved?: () => void; /** A week or a month away in one go. */ stretch?: StretchActions }) {
   const router = useRouter();
   const id = React.useId();
-  const [duration, setDuration] = React.useState<ClinicOpdDurationKey | null>(a.durationKey);
-  const [weeks, setWeeks] = React.useState(a.durationWeeks ? String(a.durationWeeks) : "");
   const [shift, setShift] = React.useState<ClinicOpdShift | null>(a.shift);
   const [away, setAway] = React.useState<Set<string>>(() => new Set(a.away));
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
   const blocked = new Set(a.blocked);
   const months = React.useMemo(() => monthsOf(a.openDates), [a.openDates]);
-  const detailsDone = Boolean(a.durationKey && a.shift);
+  const detailsDone = Boolean(a.shift);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const body: ClinicOpdAvailabilityBody = {};
     if (a.canEditDetails) {
-      if (!duration) return setMsg({ ok: false, text: "Choose how long your internship is." });
-      if (duration === "other" && !(Number(weeks) >= 1 && Number(weeks) <= 52)) return setMsg({ ok: false, text: "Write how many weeks your internship is, from 1 to 52." });
-      if (!shift) return setMsg({ ok: false, text: "Choose which time suits you." });
-      body.durationKey = duration;
-      body.durationWeeks = duration === "other" ? Number(weeks) : null;
+      // Students answer only morning or evening; the internship length is set by the admin.
+      if (!shift) return setMsg({ ok: false, text: "Choose morning or evening." });
       body.shift = shift;
     }
     if (a.canEdit) body.away = [...away].filter((d) => d >= a.editableFrom).sort();
@@ -118,23 +107,7 @@ export function AvailabilityForm({ a, save, onSaved, stretch }: { a: ClinicOpdAv
         {a.canEditDetails ? (
           <>
             <fieldset className="flex min-w-0 flex-col gap-2">
-              <legend className={cn(labelClass, "mb-2")}>How long is your internship?</legend>
-              <div className={chipRow}>
-                {DURATIONS.map((o) => (
-                  <button key={o.id} type="button" aria-pressed={duration === o.id} onClick={() => setDuration(o.id)} className={chipClass(duration === o.id)}>
-                    {o.label}
-                  </button>
-                ))}
-              </div>
-              {duration === "other" ? (
-                <label className="flex max-w-xs flex-col gap-1.5">
-                  <span className={labelClass}>How many weeks?</span>
-                  <input type="number" min={1} max={52} inputMode="numeric" value={weeks} onChange={(e) => setWeeks(e.target.value)} className={fieldClass} />
-                </label>
-              ) : null}
-            </fieldset>
-            <fieldset className="flex min-w-0 flex-col gap-2">
-              <legend className={cn(labelClass, "mb-2")}>Which time suits you?</legend>
+              <legend className={cn(labelClass, "mb-2")}>Morning or evening?</legend>
               <div className={chipRow}>
                 {SHIFTS.map((o) => (
                   <button key={o.id} type="button" aria-pressed={shift === o.id} onClick={() => setShift(o.id)} className={chipClass(shift === o.id)}>
@@ -146,7 +119,7 @@ export function AvailabilityForm({ a, save, onSaved, stretch }: { a: ClinicOpdAv
           </>
         ) : detailsDone ? (
           <p className="type-small text-muted-foreground">
-            {DURATIONS.find((d) => d.id === a.durationKey)?.label === "Other" ? `${a.durationWeeks} weeks` : DURATIONS.find((d) => d.id === a.durationKey)?.label}, {SHIFTS.find((s) => s.id === a.shift)?.label.toLowerCase()}. Ask the admin to change how long or which time.
+            {SHIFTS.find((s) => s.id === a.shift)?.label}. Ask the admin to change it.
           </p>
         ) : null}
 

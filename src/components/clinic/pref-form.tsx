@@ -57,7 +57,6 @@ const TIME_PREFS: ClinicTimePref[] = ["morning", "evening", "either"];
 
 export function MyPreference({ data, actions }: { data: ClinicMyRound; actions: PrefActions }) {
   const router = useRouter();
-  const off = useOffIndia();
   const state = prefState(data);
   const [editing, setEditing] = React.useState(state === "open_empty");
   const [saved, setSaved] = React.useState<string | null>(null);
@@ -83,7 +82,7 @@ export function MyPreference({ data, actions }: { data: ClinicMyRound; actions: 
           onSaved={(d) => {
             setEditing(false);
             // Save once (newer servers): the answer is locked now.
-            setSaved(d.locked === true ? null : savedLine(d.round?.closesAt ?? round.closesAt, off));
+            setSaved(d.locked === true ? null : savedLine());
             router.refresh();
           }}
           onClosed={(text) => {
