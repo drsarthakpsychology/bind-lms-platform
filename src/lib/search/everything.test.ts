@@ -8,6 +8,11 @@ const state = vi.hoisted(() => ({
   courses: [] as { id: string }[],
   students: [] as Record<string, unknown>[],
   courseCalls: 0,
+  grants: [] as string[],
+}));
+
+vi.mock("@/lib/cohorts/access", () => ({
+  loadStudentAccess: async () => ({ cohortIds: ["c2"], cohortLessonIds: new Set(["l-open"]), grantedLessonIds: new Set(state.grants) }),
 }));
 
 vi.mock("@/lib/access/blocks", () => ({ loadMyBlocks: async () => state.blocks }));
@@ -53,6 +58,7 @@ beforeEach(() => {
   state.courses = [{ id: "c1" }];
   state.students = [{ id: "s9", email: "riya.k@example.com", name: "Riya Kapoor", roll_number: "VSP-014", mobile_number: "9800000000" }];
   state.courseCalls = 0;
+  state.grants = [];
 });
 
 const types = (r: { results: { type: string }[] }) => [...new Set(r.results.map((x) => x.type))];
