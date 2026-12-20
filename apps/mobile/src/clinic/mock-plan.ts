@@ -18,7 +18,8 @@ import type { TeamsCtx } from "./mock-teams";
 
 type B = W.ClinicBatch;
 type Day = { date: string; batch: B; pinned: boolean };
-type Stu = { userId: string; status: W.ClinicOpdStudentStatus; priority: W.ClinicOpdPriority; durationKey: W.ClinicOpdDurationKey | null; weeks: number | null; shift: W.ClinicOpdShift | null; away: string[]; blocked: string[]; locked: boolean; note: string | null; days: Day[]; done: number; offline: number; required: number; changedAt: string | null };
+type Range = W.ClinicOpdAwayRange & { removedFrom?: W.ClinicOpdAwayRangeStatus };
+type Stu = { ranges: Range[]; userId: string; status: W.ClinicOpdStudentStatus; priority: W.ClinicOpdPriority; durationKey: W.ClinicOpdDurationKey | null; weeks: number | null; shift: W.ClinicOpdShift | null; away: string[]; blocked: string[]; locked: boolean; note: string | null; days: Day[]; done: number; offline: number; required: number; changedAt: string | null };
 type Paper = W.ClinicOpdPaper & { caseId: string; userId: string; clientId: string; reviewer: string | null };
 type Case = { id: string; userId: string; source: W.ClinicOpdCaseSource; date: string; label: string | null; dueOn: string };
 type Ev = W.ClinicOpdHistoryItem;
@@ -29,6 +30,26 @@ const fail = (status: number, code: string, message: string, details?: unknown):
 const NOT_READY = "Automatic OPD planning is not switched on yet. It starts once the OPD planning database update is run.";
 const HOURS: Record<B, { start: string; end: string }> = { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } };
 const SEATS = 6;
+const MAX_DAYS = 31;
+/** The longest run of days away (a stretch or single dates joined when they touch: the next day, or only a Sunday between). */
+function longestRun(dates: string[]): number {
+  const ds = [...new Set(dates)].sort();
+  let best = 0;
+  let start: string | null = null;
+  let prev: string | null = null;
+  for (const d of ds) {
+    if (!prev || !(d === addDays(prev, 1) || (d === addDays(prev, 2) && weekdayOf(addDays(prev, 1)) === "sun"))) start = d;
+    prev = d;
+    best = Math.max(best, Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000) + 1);
+  }
+  return best;
+}
+const spanDates = (from: string, to: string) => {
+  const out: string[] = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) out.push(d);
+  return out;
+};
+const liveRanges = (u: Stu) => u.ranges.filter((g) => !g.removedFrom && g.status !== "declined");
 const LABEL: Record<string, string> = { "1m": "1 month", "2m": "2 months", "3m": "3 months" };
 const iso = (date: string, hm = "10:00") => new Date(Date.parse(`${date}T${hm}:00+05:30`)).toISOString();
 const short = (d: string) => {
@@ -44,13 +65,13 @@ function opdDates(from: string, n: number): string[] {
 }
 
 let s: St | null = null;
-let wanted = { ready: true, refuse: false };
+let wanted = { ready: true, refuse: false, restoreNote: false };
 export function resetPlanMock() {
   s = null;
-  wanted = { ready: true, refuse: false };
+  wanted = { ready: true, refuse: false, restoreNote: false };
 }
-/** Tests: before the database update (ready false), or a planner run that breaks a rule (refuse). */
-export function setPlanMock(o: { ready?: boolean; refuse?: boolean }) {
+/** Tests: before the database update (ready false), a planner run that breaks a rule (refuse), a restore whose follow-up step fails (restoreNote). */
+export function setPlanMock(o: { ready?: boolean; refuse?: boolean; restoreNote?: boolean }) {
   wanted = { ...wanted, ...o };
   if (s) {
     s.ready = wanted.ready;
@@ -69,7 +90,7 @@ function fresh(c: TeamsCtx): St {
     const required = 7;
     const shift: W.ClinicOpdShift | null = status === "needs_details" ? null : (p.batch ?? (i % 2 ? "evening" : "morning"));
     const days: Day[] = status === "active" && done < required ? opdDates(addDays(today, 1 + (i % 3)), 3).map((date) => ({ date, batch: shift === "evening" ? "evening" : "morning", pinned: false })) : [];
-    st.students.set(p.id, { userId: p.id, status, priority: i % 5 === 1 ? "high" : "normal", durationKey: status === "needs_details" ? null : kinds[i % 3]!, weeks: null, shift, away: [], blocked: [], locked: status !== "needs_details", note: null, days, done, offline: p.id === c.me ? 1 : 0, required, changedAt: i % 4 === 0 ? iso(addDays(today, -2)) : null });
+    st.students.set(p.id, { ranges: i === 2 ? [{ id: `rg-${p.id}`, from: addDays(today, 10), to: addDays(today, 49), days: 40, status: "pending", reason: "Exams at college", byAdmin: false, createdAt: iso(addDays(today, -1)) }] : [], userId: p.id, status, priority: i % 5 === 1 ? "high" : "normal", durationKey: status === "needs_details" ? null : kinds[i % 3]!, weeks: null, shift, away: [], blocked: [], locked: status !== "needs_details", note: null, days, done, offline: p.id === c.me ? 1 : 0, required, changedAt: i % 4 === 0 ? iso(addDays(today, -2)) : null });
   });
   // My cases: one to upload, one late, one approved, one done offline.
   const me = c.me;
@@ -156,7 +177,7 @@ function myPlan(st: St, c: TeamsCtx): W.ClinicMyOpdPlan | null {
     cases: { done: u.done + u.offline, offline: u.offline, required: u.required, remaining: Math.max(0, u.required - u.done - u.offline) },
     papers: { due: p.due, overdue: p.overdue, changes: p.changes },
     updates: ev.map((e) => ({ id: e.id, at: e.at, text: e.text, was: e.was, now: e.now })),
-    availability: { shift: u.shift, durationKey: u.durationKey, durationWeeks: u.weeks, away: u.away, blocked: u.blocked, canEdit: true, canEditDetails: !u.locked, editableFrom: addDays(today, 3), openDates: open },
+    availability: { ranges: [...u.ranges].filter((g) => !g.removedFrom).reverse(), maxRangeDays: MAX_DAYS, shift: u.shift, durationKey: u.durationKey, durationWeeks: u.weeks, away: u.away, blocked: u.blocked, canEdit: true, canEditDetails: !u.locked, editableFrom: addDays(today, 3), openDates: open },
   };
 }
 function lists(st: St, u: Stu, today: string): W.ClinicOpdBoardList[] {
@@ -192,7 +213,7 @@ function rowOf(st: St, c: TeamsCtx, u: Stu): W.ClinicOpdBoardRow {
     papers: { due: pp.due, overdue: pp.overdue, toReview: pp.toReview },
     lists: lists(st, u, c.today),
     note: ps === "waiting" ? "No free seat on the days they can come" : ps === "needs_details" ? "Internship details missing" : null,
-    ...{ staffNote: u.note },
+    ...{ staffNote: u.note, ranges: [...u.ranges].filter((g) => !g.removedFrom).reverse() },
   };
 }
 function rules(st: St): W.ClinicOpdRules {
@@ -215,6 +236,7 @@ function board(st: St, c: TeamsCtx, who: string): W.ClinicOpdBoard {
     rules: rules(st),
     lastRun: st.lastRun,
     proposal: st.proposal,
+    awayRequests: c.people.flatMap((p) => (st.students.get(p.id)?.ranges ?? []).filter((g) => g.status === "pending" && !g.removedFrom).map((g) => ({ ...g, userId: p.id, name: p.name }))),
     dirty: st.proposal ? null : { since: iso(c.today, "09:00"), reasons: ["A case log was sent"] },
   };
 }
@@ -238,8 +260,8 @@ export function todayPlanFields(c: TeamsCtx): W.ClinicTodayOpdPlanFields {
   return { opdPlan: { status: p.status, next: n ? { date: n.date, batch: n.batch, start: n.start, end: n.end } : null, casesDone: p.cases.done, casesRequired: p.cases.required, papersDue: p.papers.due + p.papers.overdue + p.papers.changes } };
 }
 
-const OWN = /^\/clinic\/opd\/(availability|cases|papers)/;
-const ADMIN = /^\/clinic\/admin\/opd\/(board|engine|days|students|why|history|papers)/;
+const OWN = /^\/clinic\/opd\/(availability|cases|papers|away-ranges)/;
+const ADMIN = /^\/clinic\/admin\/opd\/(board|engine|days|students|why|history|papers|away-ranges)/;
 
 /** The new routes; null for every other path. `base` is GET /clinic/opd's answer, for the availability save. */
 export function planRoute(c: TeamsCtx, path: string, base?: () => W.ClinicMyOpd): RawResponse | null {
@@ -267,8 +289,32 @@ export function planRoute(c: TeamsCtx, path: string, base?: () => W.ClinicMyOpd)
         me.locked = true;
         if (me.status === "needs_details") me.status = "active";
       }
-      if (away) me.away = [...me.away.filter((d) => d < addDays(today, 3)), ...away].sort();
+      if (away) {
+        const next = [...me.away.filter((d) => d < addDays(today, 3)), ...away].sort();
+        if (longestRun([...next, ...liveRanges(me).flatMap((g) => spanDates(g.from, g.to))]) > MAX_DAYS) return fail(400, "bad_request", `That makes more than ${MAX_DAYS} days in a row away. Add it as a stretch under Away for a week or more, so the admin can approve it.`);
+        me.away = next;
+      }
       return ok({ ...(base ? base() : {}), plan: myPlan(st, c) });
+    }
+    if (seg[2] === "away-ranges") {
+      if (method === "POST" && seg.length === 3) {
+        const from = String(b.from);
+        const to = String(b.to);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || to < from) return fail(400, "bad_request", "Pick the first and last day again.");
+        if (from < addDays(today, 3)) return fail(400, "bad_request", `Days away can be set from ${short(addDays(today, 3))} on. Ask the admin for earlier days.`);
+        const days = spanDates(from, to).length;
+        const block = longestRun([...spanDates(from, to), ...me.away, ...liveRanges(me).flatMap((g) => spanDates(g.from, g.to))]);
+        const g: Range = { id: `rg-${++st.seq}`, from, to, days, status: block > MAX_DAYS ? "pending" : "approved", reason: typeof b.reason === "string" && b.reason ? b.reason : null, byAdmin: false, createdAt: new Date().toISOString() };
+        me.ranges.push(g);
+        return ok<W.ClinicOpdAwayRangeResult>({ range: g, plan: myPlan(st, c)! });
+      }
+      if (method === "DELETE" && seg.length === 4) {
+        const g = me.ranges.find((x) => x.id === decodeURIComponent(seg[3]!) && !x.removedFrom);
+        if (!g) return fail(404, "not_found", "That stretch of days away was not found. Reload and try again.");
+        if (!(g.status === "pending" || (g.status === "approved" && g.from >= addDays(today, 3)))) return fail(409, "conflict", "This stretch has started or is too close. Ask the admin to change it.");
+        g.removedFrom = g.status;
+        return ok<W.ClinicOpdAwayRangeResult>({ range: null, plan: myPlan(st, c)! });
+      }
     }
     if (method === "GET" && seg.length === 3 && seg[2] === "cases") return ok<W.ClinicMyOpdCases>({ v: 1, cohortId: "c2", maxBytes: 15 * 1024 * 1024, kinds: kindsOf(), cases: st.cases.filter((x) => x.userId === c.me).map((x) => caseOut(st, x, today)) });
     if (method === "POST" && seg[2] === "cases" && seg[4] === "papers" && seg[5] === "upload") {
@@ -343,6 +389,40 @@ export function planRoute(c: TeamsCtx, path: string, base?: () => W.ClinicMyOpd)
     st.lastRun = run;
     return ok(run);
   }
+  if (part === "away-ranges") {
+    const out = (u: Stu, g: Range) => ok<W.ClinicOpdAdminAwayRangeResult>({ range: { id: g.id, from: g.from, to: g.to, days: g.days, status: g.status, reason: g.reason, byAdmin: g.byAdmin, createdAt: g.createdAt, userId: u.userId } });
+    if (method === "POST" && seg.length === 4) {
+      const u = st.students.get(String(b.userId));
+      if (!u) return fail(404, "not_found", "This student is not in this cohort.");
+      const from = String(b.from);
+      const to = String(b.to);
+      if (to < from) return fail(400, "bad_request", "The last day is before the first day.");
+      const g: Range = { id: `rg-${++st.seq}`, from, to, days: spanDates(from, to).length, status: (b.status as W.ClinicOpdAwayRangeStatus) ?? "approved", reason: typeof b.reason === "string" && b.reason ? b.reason : null, byAdmin: true, createdAt: new Date().toISOString() };
+      u.ranges.push(g);
+      return out(u, g);
+    }
+    const id = decodeURIComponent(seg[4] ?? "");
+    const u = [...st.students.values()].find((x) => x.ranges.some((g) => g.id === id));
+    const g = u?.ranges.find((x) => x.id === id);
+    if (!u || !g) return fail(404, "not_found", "That stretch of days away was not found. Reload and try again.");
+    if (method === "PATCH") {
+      if (g.removedFrom && !b.status) return fail(404, "not_found", "That stretch of days away was not found. Reload and try again.");
+      if (typeof b.from === "string") g.from = b.from;
+      if (typeof b.to === "string") g.to = b.to;
+      if (g.to < g.from) return fail(400, "bad_request", "The last day is before the first day.");
+      g.days = spanDates(g.from, g.to).length;
+      if (b.status) {
+        g.status = b.status as W.ClinicOpdAwayRangeStatus;
+        delete g.removedFrom;
+      }
+      return out(u, g);
+    }
+    if (method === "DELETE") {
+      if (g.removedFrom) return fail(404, "not_found", "That stretch of days away was not found. Reload and try again.");
+      g.removedFrom = g.status;
+      return out(u, g);
+    }
+  }
   if (part === "days" && method === "POST") {
     if (b.version !== st.version) return fail(409, "conflict", "The schedule just changed. Reload and try again.", { status: "stale", version: st.version });
     const u = st.students.get(String(b.userId));
@@ -369,12 +449,27 @@ export function planRoute(c: TeamsCtx, path: string, base?: () => W.ClinicMyOpd)
         u.days.push({ date, batch, pinned: true });
         event(u.userId, "add", `Added ${short(date)}, ${batch}.`, null, seat, reason);
         break;
-      case "remove":
+      case "remove": {
         if (!has) return fail(404, "not_found", "That OPD day was not found.");
         u.days = u.days.filter((d) => d !== has);
-        if (b.blockDate === true && !u.blocked.includes(date)) u.blocked.push(date);
+        const unblock = b.blockDate === true && !u.blocked.includes(date);
+        if (unblock) u.blocked.push(date);
         event(u.userId, "remove", `Removed ${short(date)}, ${batch}.`, seat, null, reason);
-        break;
+        u.changedAt = new Date().toISOString();
+        st.version++;
+        return ok<W.ClinicOpdDayActionResult>({ version: st.version, row: rowOf(st, c, u), undo: { userId: u.userId, date, batch, pinned: has.pinned, origin: "engine", unblock, awayBefore: null } });
+      }
+      case "restore": {
+        const r = (b.restore ?? {}) as Partial<W.ClinicOpdDayUndo>;
+        if (!r.date || !r.batch || r.date < today) return fail(409, "conflict", "That day has passed, so it cannot be put back.");
+        if (!u.days.some((d) => d.date === r.date && d.batch === r.batch)) u.days.push({ date: r.date, batch: r.batch, pinned: !!r.pinned });
+        const blockLeft = r.unblock && wanted.restoreNote;
+        if (r.unblock && !blockLeft) u.blocked = u.blocked.filter((x) => x !== r.date);
+        event(u.userId, "restore", `Put back ${short(r.date)}, ${r.batch}.`, null, { date: r.date, batch: r.batch }, reason);
+        u.changedAt = new Date().toISOString();
+        st.version++;
+        return ok<W.ClinicOpdDayActionResult>({ version: st.version, row: rowOf(st, c, u), ...(blockLeft ? { note: "The day is back, but the block on that date could not be taken away. Remove it under dates away." } : {}) });
+      }
       case "move": {
         if (!has) return fail(404, "not_found", "That OPD day was not found.");
         const to = { date: String(b.toDate), batch: (b.toBatch as B) ?? batch };

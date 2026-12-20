@@ -33,6 +33,8 @@ export type Loaded = {
   assignments: OpdAssignmentRow[];
   /** Days from today on of people who are no longer students of the cohort (to remove by hand). */
   strangers: { id: string; userId: string; date: string; batch: "morning" | "evening" }[];
+  /** Every stretch of days away of the cohort, removed ones included (null before the update). For the admin board. */
+  ranges?: Awaited<ReturnType<typeof readRanges>>;
 };
 
 const MS_DAY = 86_400_000;
@@ -217,7 +219,7 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
   if (strangers.length) {
     for (const n of await namesOf(db, [...new Set(strangers.map((a) => a.user_id))])) names.set(n[0], n[1]);
   }
-  return { bundle, input, settings, names, assignments, strangers: strangers.map((a) => ({ id: a.id, userId: a.user_id, date: a.date, batch: a.batch })) };
+  return { bundle, input, settings, names, assignments, strangers: strangers.map((a) => ({ id: a.id, userId: a.user_id, date: a.date, batch: a.batch })), ranges: rangeRows };
 }
 
 /** When today's OPD session of that time of day ends: the session's own end, else the cohort's time of day. */

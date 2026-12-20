@@ -20,6 +20,7 @@ import { dateLabel, todayIST } from "../logic";
 import type { OpdPlan } from "../contract";
 import { BOARD_LISTS, boardMeta, LIST_NAME, MODE_NAME, plannerLine, runCounts, runResultLine, seatShort, type Board } from "../plan";
 import { boardCalls, useBoard, useOpdWeek, weekDays } from "../plan-api";
+import { AwayRequests } from "./away";
 import { ClinicListSkeleton, ClinicLoaded, Pills } from "./kit";
 
 /** The calm state before the OPD planning database update (or on an older server). */
@@ -211,6 +212,7 @@ function BoardBody({ b, show }: { b: Board; show: string | null }) {
           ) : null}
           {b.readOnly ? <Notice testID="board-readonly">This cohort is completed, so it is view only. Reopen it to change anything.</Notice> : null}
           <Planner b={b} canAct={canAct} />
+          <AwayRequests b={b} canAct={canAct} />
           {b.needsFix.length ? (
             <Notice tone="warn" testID="board-fix">
               <View style={{ gap: space[2] }}>

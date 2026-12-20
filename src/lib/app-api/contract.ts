@@ -2727,6 +2727,8 @@ export type ClinicOpdBoardRow = {
   note: string | null;
   /** The staff-only note on this student (admins only; never in a student answer). Absent on older servers. */
   staffNote?: string | null;
+  /** Every stretch of days away of this student that is not removed (counted, waiting, not approved), newest first (admins only; never in a student answer). Absent on older servers and before the update. */
+  ranges?: ClinicOpdAwayRange[];
 };
 /** GET /clinic/admin/opd/board?cohort=&list=&q=&sort= */
 export type ClinicOpdBoard = {

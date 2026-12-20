@@ -84,8 +84,38 @@ function readAvailability(v: unknown): W.ClinicOpdAvailability {
     canEditDetails: bool(r.canEditDetails),
     editableFrom: day(r.editableFrom) ?? "",
     openDates: days(r.openDates),
+    // Stretches of days away: only when the server sends them (newer servers, after the update).
+    ...(Array.isArray(r.ranges) ? { ranges: readRanges(r.ranges), maxRangeDays: Math.max(1, Math.round(num(r.maxRangeDays, 31))) } : {}),
   };
 }
+
+const RANGE_STATUSES = ["approved", "pending", "declined"] as const;
+/** One stretch of days away; null when it cannot be read. */
+export function readRange(v: unknown): W.ClinicOpdAwayRange | null {
+  const r = obj(v);
+  const from = day(r.from);
+  const to = day(r.to);
+  const status = oneOf(r.status, RANGE_STATUSES, null);
+  if (!str(r.id) || !from || !to || to < from || !status) return null;
+  return { id: str(r.id), from, to, days: Math.max(1, Math.round(num(r.days, rangeDays(from, to)))), status, reason: strOr(r.reason) ? noDash(str(r.reason)) : null, byAdmin: bool(r.byAdmin), createdAt: str(r.createdAt) };
+}
+export function readRanges(v: unknown): W.ClinicOpdAwayRange[] {
+  return arr(v)
+    .map(readRange)
+    .filter((x): x is W.ClinicOpdAwayRange => !!x);
+}
+/** Calendar days from first to last, both included. */
+export function rangeDays(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;
+}
+/** "Mon 4 Jan to Wed 10 Feb, 38 days" (one day: "Mon 4 Jan, 1 day"). */
+export function rangeLine(r: { from: string; to: string; days?: number }): string {
+  const n = r.days ?? rangeDays(r.from, r.to);
+  return r.from === r.to ? `${dateLabel(r.from)}, 1 day` : `${dateLabel(r.from)} to ${dateLabel(r.to)}, ${n} days`;
+}
+export const RANGE_STATE: Record<W.ClinicOpdAwayRangeStatus, string> = { approved: "Counted", pending: "Waiting for the admin's OK", declined: "Not approved" };
+/** A student may take back a waiting stretch, or a counted one that starts on or after the first date they can still change. */
+export const canTakeBack = (r: W.ClinicOpdAwayRange, editableFrom: string): boolean => r.status === "pending" || (r.status === "approved" && (!editableFrom || r.from >= editableFrom));
 
 /** The plan block of GET /clinic/opd; null when the server sends none (older server, or before the update). */
 export function readMyPlan(v: unknown): W.ClinicMyOpdPlan | null {
@@ -255,7 +285,7 @@ export function readRun(v: unknown): W.ClinicOpdRun | null {
 }
 
 /** A board row, with the staff note when the server sends it (newer servers; absent means not known). */
-export type BoardRow = W.ClinicOpdBoardRow & { staffNote?: string | null };
+export type BoardRow = W.ClinicOpdBoardRow & { staffNote?: string | null; /** The student's stretches of days away, when the server sends them on the row. */ ranges?: W.ClinicOpdAwayRange[] };
 
 export function readBoardRow(v: unknown): BoardRow | null {
   const r = obj(v);
@@ -280,6 +310,7 @@ export function readBoardRow(v: unknown): BoardRow | null {
     lists: arr<unknown>(r.lists).filter((x): x is W.ClinicOpdBoardList => BOARD_LISTS.includes(x as W.ClinicOpdBoardList)),
     note: strOr(r.note) ? noDash(str(r.note)) : null,
     ...("staffNote" in r ? { staffNote: strOr(r.staffNote) } : {}),
+    ...(Array.isArray(r.ranges) ? { ranges: readRanges(r.ranges) } : {}),
   };
 }
 
@@ -328,6 +359,16 @@ export function readBoard(v: unknown): Board {
               .filter((x) => x.text),
           }
         : null,
+    ...(Array.isArray(r.awayRequests)
+      ? {
+          awayRequests: arr<Raw>(r.awayRequests)
+            .map((x) => {
+              const g = readRange(x);
+              return g && str(x.userId) ? { ...g, userId: str(x.userId), name: strOr(x.name) } : null;
+            })
+            .filter((x): x is NonNullable<W.ClinicOpdBoard["awayRequests"]>[number] => !!x),
+        }
+      : {}),
     dirty: dirty ? { since: str(dirty.since), reasons: arr<unknown>(dirty.reasons).map((x) => noDash(str(x))).filter(Boolean) } : null,
   };
 }
