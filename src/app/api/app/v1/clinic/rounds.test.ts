@@ -26,6 +26,7 @@ import { GET as myOpd } from "./opd/route";
 import { PUT as pickBatch } from "./opd/batch/route";
 import { GET as admin, POST as openRound } from "./admin/opd/round/route";
 import { PATCH as patchRound } from "./admin/opd/round/[id]/route";
+import { sendHeldNotices, UNDO_MS } from "@/lib/clinic/rounds";
 import { POST as remind } from "./admin/opd/round/[id]/remind/route";
 import { POST as make } from "./admin/opd/round/[id]/make/route";
 import { GET as preview, PATCH as editPreview } from "./admin/opd/round/[id]/preview/route";
@@ -374,6 +375,44 @@ describe("OPD rounds: make, preview, publish", () => {
     expect(view.data.schedule.team).toMatchObject({ iAmLead: true, chatLink: null });
     expect(view.data.schedule.days.length).toBeGreaterThan(0);
     expect(view.data.canAskChange).toBe(true);
+  });
+
+  it("Undo after publishing: notices wait, Undo puts the old days, teams and members back and the round returns to review; after the time the cron sends the notices once", async () => {
+    const OLD_DAY = "a5a5a5a5-0000-4000-8000-000000000009";
+    seed([], {
+      clinic_teams: [{ id: OLD_TEAM, cohort_id: COHORT, batch: "morning", name: "Team Old", position: 0, lead_id: sid(5), created_at: "2026-11-01T00:00:00Z", chat_link: "https://chat.example.com/old" }],
+      clinic_team_members: ALL.map((u) => ({ cohort_id: COHORT, user_id: u, team_id: OLD_TEAM })),
+      clinic_opd_assignments: [{ id: OLD_DAY, cohort_id: COHORT, user_id: STUDENT_ID, date: "2026-12-24", batch: "evening", state: "published", source: "new", published_at: "2026-12-01T00:00:00Z" }],
+    });
+    await openR();
+    await pref(T.student, { timePref: "morning", weekdays: [1, 3], unavailable: ["2026-12-21"] });
+    await closeR();
+    await leads([STUDENT_ID, sid(7)]);
+    expect((await makeR()).status).toBe(200);
+    const before = notices();
+    const r = await publishR({ holdNotices: true });
+    expect(r.status).toBe(200);
+    expect(r.data.notified).toBe(0);
+    expect(typeof r.data.undoUntil).toBe("string");
+    expect(notices()).toBe(before);
+    expect(days(STUDENT_ID)).not.toEqual(["2026-12-24"]);
+    const undo = await send(patchRound, `/clinic/admin/opd/round/${roundId()}`, T.admin, { action: "undoPublish" }, "PATCH", { id: roundId() });
+    expect(undo.status).toBe(200);
+    expect(undo.data.round.status).toBe("draft");
+    expect(days(STUDENT_ID)).toEqual(["2026-12-24"]);
+    expect(tables().clinic_opd_assignments!.find((a) => a.id === OLD_DAY)!.batch).toBe("evening");
+    expect(tables().clinic_team_members!.every((m) => m.team_id === OLD_TEAM)).toBe(true);
+    const old = tables().clinic_teams!.find((t) => t.id === OLD_TEAM)!;
+    expect(old).toMatchObject({ name: "Team Old", archived_at: null, chat_link: "https://chat.example.com/old" });
+    expect(tables().clinic_teams!.filter((t) => t.id !== OLD_TEAM).every((t) => t.archived_at)).toBe(true);
+    expect(notices()).toBe(before);
+    // Publish again, wait past the Undo time: Undo is refused and the cron sends the notices once.
+    expect((await publishR({ holdNotices: true })).status).toBe(200);
+    vi.setSystemTime(new Date(Date.now() + UNDO_MS + 1000));
+    expect((await send(patchRound, `/clinic/admin/opd/round/${roundId()}`, T.admin, { action: "undoPublish" }, "PATCH", { id: roundId() })).status).toBe(409);
+    expect(await sendHeldNotices(G.db as never, Date.now())).toBe(ALL.length);
+    expect(await sendHeldNotices(G.db as never, Date.now())).toBe(0);
+    expect(notices()).toBe(before + ALL.length);
   });
 
   it("a publish that fails half way finishes when pressed again", async () => {

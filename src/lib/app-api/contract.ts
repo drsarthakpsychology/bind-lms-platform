@@ -2265,7 +2265,9 @@ export type ClinicRoundPatchBody =
   /** Switch the round to every student of the cohort. The list rows are kept but unused (`invite.on` false, `count` 0). */
   | { action: "inviteAll" }
   /** Let one student save once more (then it locks again). */
-  | { action: "unlock"; userId: string };
+  | { action: "unlock"; userId: string }
+  /** Take a publish back within a few minutes (undoUntil): the schedule returns to review and the held notices are never sent. */
+  | { action: "undoPublish" };
 /** POST /clinic/admin/opd/round/:id/make. Every field optional (defaults from the round and the OPD settings). */
 export type ClinicRoundMakeBody = {
   startDate?: string;
@@ -2344,8 +2346,8 @@ export type ClinicRoundPreviewEdit =
   | { action: "visit"; userId: string; fromDate: string; toDate: string }
   | { action: "discard" };
 /** POST /clinic/admin/opd/round/:id/publish */
-export type ClinicRoundPublishBody = { notify?: boolean };
-export type ClinicRoundPublishResult = { published: number; removed: number; notified: number; teams: number; archived: number; already: boolean };
+export type ClinicRoundPublishBody = { notify?: boolean; /** Hold the notices a few minutes so Undo can take the publish back (newer servers; older ones send at once). */ holdNotices?: boolean };
+export type ClinicRoundPublishResult = { published: number; removed: number; notified: number; teams: number; archived: number; already: boolean; /** Undo works until this instant (absent: no Undo, older servers). */ undoUntil?: string };
 /** PATCH /clinic/admin/opd/round/:id/live: a change to the published schedule. Only the students whose team or days change are told (unless notify is false). */
 export type ClinicRoundLiveEdit =
   | { action: "move"; userId: string; toTeamId: string; notify?: boolean }

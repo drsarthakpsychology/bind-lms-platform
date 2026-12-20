@@ -4,7 +4,7 @@ import { isHiddenAccount } from "@/lib/people/hidden";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { isEnded } from "@/lib/cohorts/ended";
 import { chunk, fetchAll, must, type Db } from "./data";
-import { closeWords, invitedSet, type RoundPrefRow, type RoundRow } from "./rounds";
+import { closeWords, invitedSet, sendHeldNotices, type RoundPrefRow, type RoundRow } from "./rounds";
 import { stepMissing } from "./teams";
 
 /**
@@ -23,14 +23,22 @@ const DAY = 86_400_000;
 export const lastDayKey = (roundId: string) => `opd-round:${roundId}:last-day`;
 
 export async function runRoundReminders({ db, now, notify }: RoundReminderDeps): Promise<RoundReminderReport> {
+  // Publish notices held for Undo go out once the Undo time is over. Never stops the reminders.
+  let held = 0;
+  const heldErrors: string[] = [];
+  try {
+    held = await sendHeldNotices(db, now);
+  } catch (e) {
+    heldErrors.push(`held notices: ${e instanceof Error ? e.message : String(e)}`);
+  }
   const res = await db.from("clinic_opd_rounds").select("*").eq("status", "collecting").order("id");
-  if (res.error && stepMissing(res.error)) return { ok: true, rounds: 0, sent: 0, errors: [], note: "OPD preferences are not switched on yet" };
+  if (res.error && stepMissing(res.error)) return { ok: heldErrors.length === 0, rounds: 0, sent: held, errors: heldErrors, note: "OPD preferences are not switched on yet" };
   const due = must(res, [] as RoundRow[]).filter((r) => {
     const close = Date.parse(r.prefs_close_at);
     return close > now && close - now <= DAY && !r.last_day_sent_at;
   });
-  let sent = 0;
-  const errors: string[] = [];
+  let sent = held;
+  const errors: string[] = [...heldErrors];
   for (const r of due) {
     try {
       const cohort = must(await db.from("cohorts").select("*").eq("id", r.cohort_id).maybeSingle(), null as { id: string; name?: string | null; is_test?: boolean | null; status?: string | null; completed_at?: string | null } | null);

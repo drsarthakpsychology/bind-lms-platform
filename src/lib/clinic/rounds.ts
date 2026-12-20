@@ -34,7 +34,7 @@ import type {
 } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
-import { assertSandbox, chunk, cohortStudents, loadBundle, loadSettings, must, namesOf, opdSessionOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
+import { assertSandbox, chunk, cohortStudents, fetchAll, loadBundle, loadSettings, must, namesOf, opdSessionOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
 import { opdDays, type GenDay } from "./opd";
 import { applyEdit, checkPlan, makeSchedule, makeupOptions, planStats, roomCheck, suggestLeads, type PlanProblem, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
 import { TEAM_RULE, changedUsers, diffPlan, nextTeamNames, type LiveRow, type RotWant } from "./team-plan";
@@ -81,6 +81,8 @@ export type RoundRow = {
   last_day_sent_at?: string | null;
   /** After the invite database step: "list" = invite only (an empty list is nobody), "everyone" = the whole cohort. */
   invite_mode?: InviteMode | null;
+  /** What a publish replaced, kept a few minutes for Undo (2026_12_20_opd_choices_lock.sql). */
+  undo?: UndoSnap | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -117,6 +119,23 @@ export type RoundParams = {
   /** Lead changes by hand in the draft (not scheduler input). */
   handLeads?: number;
 };
+
+/** The live state a publish replaced, so Undo can put it back. */
+export type UndoSnap = {
+  held: true;
+  at: string;
+  from: string;
+  end: string;
+  users: string[];
+  assignments: Record<string, unknown>[];
+  teams: TeamRow[];
+  members: MemberRow[];
+  prefs: Record<string, unknown>[];
+  newQuotas: string[];
+  settings: Record<string, unknown> | null;
+};
+/** How long Undo works after a publish (the notices wait this long). */
+export const UNDO_MS = 5 * 60_000;
 
 export { parseEmails };
 
@@ -866,6 +885,10 @@ export async function patchRound(db: Db, id: string, body: ClinicRoundPatchBody,
   if (before && body.action !== "unlock" && (r.status === "published" || r.status === "publishing")) throw new ApiFail("conflict", "This schedule is published. The list can change for the next period.");
   let inviteResult: InviteResult | undefined;
   switch (body.action) {
+    case "undoPublish": {
+      await undoPublish(db, r, now);
+      break;
+    }
     case "invite": {
       const res = await addInvites(db, r, body.emails, actor, now);
       inviteResult = res.result;
@@ -1349,6 +1372,36 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
     throw new ApiFail("conflict", `Fix these first: ${lines.slice(0, 3).join(" ")}`, { problems: lines });
   }
   const cohortId = r.cohort_id;
+  // Undo (owner, 20 Dec 2026): what is live now is kept a few minutes and the notices wait.
+  let snap: UndoSnap | null = null;
+  if (body.holdNotices === true && body.notify !== false && !r.notified_at) {
+    const scope = new Set(ctx.input.students.map((x) => x.userId));
+    const people = new Set(plan.people.map((p) => p.userId));
+    const rows = (ctx.b.assignments as (AssignmentPlus & { state?: string })[]).filter((a) => scope.has(a.user_id) && a.date >= ctx.window.from && a.date <= ctx.window.end && (a.state ?? "published") === "published");
+    const prefs = (soft(await db.from("clinic_opd_prefs").select("*").eq("cohort_id", cohortId), [] as Record<string, unknown>[]) ?? []).filter((p) => people.has(String(p.user_id)));
+    const haveQuota = new Set(ctx.b.quotas.map((q) => q.user_id));
+    const st = ctx.b.settings as unknown as Record<string, unknown>;
+    // A deep copy: what was read must not change with the writes that follow.
+    snap = structuredClone({
+      held: true as const,
+      at: iso(now),
+      from: ctx.window.from,
+      end: ctx.window.end,
+      users: [...new Set([...scope, ...people])],
+      assignments: rows.map((a) => ({ ...a })),
+      teams: ctx.live.teams,
+      members: ctx.live.members,
+      prefs,
+      newQuotas: plan.people.filter((p) => !haveQuota.has(p.userId)).map((p) => p.userId),
+      settings: "start_date" in st ? { start_date: st.start_date ?? null, end_date: st.end_date ?? null, seats: st.seats ?? {}, cases_per_visit: st.cases_per_visit ?? null } : null,
+    });
+    const saved = await db.from("clinic_opd_rounds").update({ undo: snap }).eq("id", r.id);
+    // Before the database step there is no Undo: the notices go at once, as before.
+    if (saved.error) {
+      if (!stepMissing(saved.error)) must(saved, null);
+      snap = null;
+    }
+  }
   // 1. What the teams were, once.
   if (!r.before) must(await db.from("clinic_opd_rounds").update({ before: { teams: ctx.live.teams, members: ctx.live.members } }).eq("id", r.id), null);
   // 2. Teams: reuse rows (same name, the kept team, the same lead, then any left over), else new.
@@ -1411,14 +1464,71 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
   // 8. Published, with the team rows written into the plan. No notices asked: marked as done, so a later press sends none.
   const finalPlan: RoundPlan = { ...plan, teams: plan.teams.map((t) => ({ ...t, teamId: rowByKey.get(t.key) ?? t.teamId })) };
   const quiet = body.notify === false && !r.notified_at;
+  // Held for Undo: notified_at stays empty; the clinic cron sends them once the Undo time is over.
   must(await db.from("clinic_opd_rounds").update({ status: "published", plan: finalPlan, published_at: iso(now), published_by: actor, updated_at: iso(now), ...(quiet ? { notified_at: iso(now) } : {}) }).eq("id", r.id), null);
   // 9. One notice per student, once.
-  const notified = quiet || r.notified_at ? 0 : await sendPublishNotices(db, r, finalPlan, ctx, actor, now);
-  return { published: days.added, removed: days.removed, notified, teams: finalPlan.teams.length, archived: archive.length, already: false };
+  const notified = quiet || snap || r.notified_at ? 0 : await sendPublishNotices(db, r, finalPlan, ctx, actor, now);
+  return { published: days.added, removed: days.removed, notified, teams: finalPlan.teams.length, archived: archive.length, already: false, ...(snap ? { undoUntil: new Date(now + UNDO_MS).toISOString() } : {}) };
+}
+
+/**
+ * Undo a publish within UNDO_MS: the round goes back to review, the live days,
+ * teams, members, times of day, new case targets and OPD dates go back to what
+ * they were, and the held notices are never sent. Refused once a case is
+ * logged on a new day (the log would be lost) or the time is over.
+ */
+async function undoPublish(db: Db, r: RoundRow, now: number): Promise<void> {
+  const snap = r.undo;
+  if (r.status !== "published" || !snap?.held || !r.published_at) throw new ApiFail("conflict", "There is nothing to undo.");
+  if (now - Date.parse(r.published_at) > UNDO_MS || r.notified_at) throw new ApiFail("conflict", "Too late to undo. The students have been told. Change the schedule by hand instead.");
+  const cohortId = r.cohort_id;
+  const users = new Set(snap.users);
+  const current = (await fetchAll<AssignmentPlus>(() => db.from("clinic_opd_assignments").select("*").eq("cohort_id", cohortId).eq("state", "published").gte("date", snap.from).lte("date", snap.end).order("id"))).filter((a) => users.has(a.user_id));
+  const keepIds = new Set(snap.assignments.map((a) => String(a.id)));
+  const added = current.filter((a) => !keepIds.has(a.id)).map((a) => a.id);
+  if ((await withoutLogged(db, added)).length !== added.length) throw new ApiFail("conflict", "A case was logged on a new OPD day, so Undo would lose it. Change the schedule by hand instead.");
+  // Claim first: the cron can no longer send the held notices.
+  const won = must(await db.from("clinic_opd_rounds").update({ status: "draft", published_at: null, published_by: null, notified_at: null, undo: null, updated_at: iso(now) }).eq("id", r.id).eq("status", "published").is("notified_at", null).select("id"), [] as { id: string }[]);
+  if (!won.length) throw new ApiFail("conflict", "This schedule just changed. Reload and try again.");
+  // Days: new ones go, the old ones come back as they were.
+  for (const part of chunk(added)) must(await db.from("clinic_opd_assignments").delete().in("id", part).eq("state", "published"), null);
+  for (const part of chunk(snap.assignments, 500)) must(await db.from("clinic_opd_assignments").upsert(part, { onConflict: "id" }), null);
+  // Teams: ones made by this publish are archived (never deleted); the old ones get their fields back.
+  const oldTeamIds = new Set(snap.teams.map((t) => t.id));
+  const made = (soft(await db.from("clinic_teams").select("*").eq("cohort_id", cohortId).eq("round_id", r.id), [] as TeamRow[]) ?? []).filter((t) => !oldTeamIds.has(t.id)).map((t) => t.id);
+  for (const part of chunk(made)) must(await db.from("clinic_teams").update({ archived_at: iso(now) }).in("id", part), null);
+  for (const t of snap.teams) {
+    const { id, ...fields } = t as TeamRow & Record<string, unknown>;
+    must(await db.from("clinic_teams").update(fields).eq("id", id), null);
+  }
+  // Members, times of day, case targets and the OPD dates.
+  const who = [...new Set([...users, ...snap.members.map((m) => m.user_id)])];
+  for (const part of chunk(who)) must(await db.from("clinic_team_members").delete().eq("cohort_id", cohortId).in("user_id", part), null);
+  for (const part of chunk(snap.members, 500)) must(await db.from("clinic_team_members").upsert(part, { onConflict: "cohort_id,user_id" }), null);
+  for (const part of chunk([...users])) must(await db.from("clinic_opd_prefs").delete().eq("cohort_id", cohortId).in("user_id", part), null);
+  for (const part of chunk(snap.prefs, 500)) must(await db.from("clinic_opd_prefs").upsert(part, { onConflict: "user_id,cohort_id" }), null);
+  for (const part of chunk(snap.newQuotas)) must(await db.from("clinic_case_quotas").delete().eq("cohort_id", cohortId).in("user_id", part), null);
+  if (snap.settings) must(await db.from("clinic_opd_settings").update(snap.settings).eq("cohort_id", cohortId), null);
+}
+
+/**
+ * The cron's part (every 10 minutes): notices held for Undo go out once the
+ * Undo time is over. Each round sends once (sendPublishNotices claims it).
+ */
+export async function sendHeldNotices(db: Db, now: number): Promise<number> {
+  const res = await db.from("clinic_opd_rounds").select("*").eq("status", "published").is("notified_at", null).order("id");
+  if (res.error && stepMissing(res.error)) return 0;
+  let sent = 0;
+  for (const r of must(res, [] as RoundRow[])) {
+    if (!r.undo?.held || !r.plan || !r.published_at || now - Date.parse(r.published_at) < UNDO_MS) continue;
+    sent += await sendPublishNotices(db, r, r.plan, await ctxFor(db, r, now), r.published_by, now);
+    must(await db.from("clinic_opd_rounds").update({ undo: null }).eq("id", r.id), null);
+  }
+  return sent;
 }
 
 /** The one publish notice per student. Claimed first (notified_at from empty to now): only one press ever sends. */
-async function sendPublishNotices(db: Db, r: RoundRow, plan: RoundPlan, ctx: MakeCtx, actor: string, now: number): Promise<number> {
+async function sendPublishNotices(db: Db, r: RoundRow, plan: RoundPlan, ctx: MakeCtx, actor: string | null, now: number): Promise<number> {
   const won = must(await db.from("clinic_opd_rounds").update({ notified_at: iso(now) }).eq("id", r.id).is("notified_at", null).select("id"), [] as { id: string }[]);
   if (!won.length) return 0;
   const times = timesOf(ctx.b.settings);
