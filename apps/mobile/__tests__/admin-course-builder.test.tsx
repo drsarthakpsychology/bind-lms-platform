@@ -15,6 +15,7 @@ import { courseTitleProblem, lessonsFrom, weekFrom } from "@/admin/ops";
 import { router, useLocalSearchParams } from "expo-router";
 import { AdminAddLectureScreen, AdminLessonsScreen } from "@/admin/screens/lessons";
 
+beforeEach(() => (router.push as jest.Mock).mockClear());
 afterEach(() => (useLocalSearchParams as jest.Mock).mockReturnValue({}));
 
 /** Add a lecture is its own page now (a pop-up over the video picker flickered on Android). */
@@ -23,7 +24,7 @@ async function openAddLecture() {
   await fireEvent.press(await screen.findByTestId("lecture-add-course1"));
   expect(router.push).toHaveBeenCalledWith({ pathname: "/admin/lecture-add", params: { course: "course1" } });
   (useLocalSearchParams as jest.Mock).mockReturnValue({ course: "course1" });
-  screen.unmount();
+  await screen.unmount();
   await render(<AdminAddLectureScreen />);
   expect(await screen.findByTestId("lecture-add-page")).toBeTruthy();
 }
@@ -162,6 +163,13 @@ describe("course builder screen (Super Admin)", () => {
     await fireEvent.changeText(screen.getByTestId("course-new-title"), "Child psychology");
     await fireEvent.press(screen.getByTestId("course-new-save"));
     await waitFor(() => expect(opsMock.state().lessons.some((c) => c.title === "Child psychology" && !c.published)).toBe(true));
+    // Next it opens the Add a lecture page for the new course (after the sheet has slid away).
+    const madeId = opsMock.state().lessons.find((c) => c.title === "Child psychology")!.id;
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith({ pathname: "/admin/lecture-add", params: { course: madeId } }));
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ course: madeId });
+    await screen.unmount();
+    await render(<AdminAddLectureScreen />);
+    expect(await screen.findByTestId("lecture-add-page")).toBeTruthy();
     const pick = ImagePicker.launchImageLibraryAsync as jest.Mock;
     pick.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///v.mp4", fileName: "Intro.mp4", fileSize: 10 * MB, mimeType: "video/mp4" }] });
     await fireEvent.press(await screen.findByTestId("lecture-upload-pick"));
