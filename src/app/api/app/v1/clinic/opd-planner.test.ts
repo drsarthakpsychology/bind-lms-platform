@@ -312,6 +312,25 @@ describe("stretches of OPD days away", () => {
     expect(mine.filter((d) => d >= "2026-12-16" && d <= "2026-12-31")).toEqual([]);
   });
 
+  it("if the stretches cannot be read the planner plans nothing and says why; a table not there yet is fine", async () => {
+    tables().clinic_opd_settings![0]!.engine_mode = "auto";
+    const db = G.db as unknown as { from: (t: string) => unknown };
+    const real = db.from.bind(db);
+    db.from = (t: string) => {
+      if (t !== "clinic_opd_away_ranges") return real(t);
+      const q = { select: () => q, eq: () => q, order: () => q, limit: () => Promise.resolve({ data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } }) };
+      return q;
+    };
+    const before = tables().clinic_opd_assignments!.length;
+    const r = await send(planNow as Fn, "/clinic/admin/opd/engine/run", T.admin, { cohortId: COHORT });
+    expect(r.status).toBe(503);
+    expect(r.error?.message).toBe("The planner could not read the students' days away, so it planned nothing. Try again in a few minutes.");
+    expect(tables().clinic_opd_assignments!).toHaveLength(before);
+    db.from = real;
+    (G.db as unknown as { missing: Set<string> }).missing.add("clinic_opd_away_ranges");
+    expect((await send(planNow as Fn, "/clinic/admin/opd/engine/run", T.admin, { cohortId: COHORT })).status).toBe(200);
+  });
+
   it("the 31 day limit is per block: chained, overlapping and Sunday-gap stretches add up; a real gap does not", async () => {
     const add = (from: string, to: string) => send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from, to });
     expect((await add("2026-12-16", "2027-01-15")).data.range.status).toBe("approved"); // 31 days

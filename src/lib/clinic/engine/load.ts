@@ -1,5 +1,9 @@
 import "server-only";
+import { ApiFail } from "@/lib/app-api/respond";
 import { approvedDates, readRanges } from "./away-ranges";
+
+/** Said when the students' stretches of days away cannot be read: nothing is planned. */
+export const AWAY_READ_FAILED = "The planner could not read the students' days away, so it planned nothing. Try again in a few minutes.";
 import { chunk, cohortStudents, fetchAll, must, namesOf, type Db } from "../data";
 import { buildEngineInput, type OpdAssignmentRow, type OpdAwayRow, type OpdBundle, type OpdCancelledRow, type OpdCaseLogRow, type OpdCaseRecordRow, type OpdEventRow, type OpdMemberRow, type OpdQuotaRow, type OpdSettingsRow, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
 import { addDays, hhmm, localDate, localTime } from "../time";
@@ -155,7 +159,16 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
   for (const t of teamRows) if (students.has(t.user_id)) teams[t.user_id] ??= t.team_id;
 
   // Approved stretches of days away count as dates away (2026_12_20_opd_followups.sql; none before it).
-  const stretches = approvedDates((await readRanges(db, cohortId).catch(() => null)) ?? [], today);
+  // Only "the table is not there yet" is soft (readRanges answers null). Any other read error stops
+  // here: planning without them could put students on days they said they are away.
+  let rangeRows: Awaited<ReturnType<typeof readRanges>>;
+  try {
+    rangeRows = await readRanges(db, cohortId);
+  } catch (e) {
+    console.error("opd load: stretches of days away could not be read:", e instanceof Error ? e.message : e);
+    throw new ApiFail("unavailable", AWAY_READ_FAILED);
+  }
+  const stretches = approvedDates(rangeRows ?? [], today);
   const awayAll = [...away];
   if (stretches.size) {
     const have = new Set(away.map((a) => `${a.user_id}|${a.date}`));
