@@ -2613,8 +2613,8 @@ export type ClinicOpdPrefsCheck = { mustFill: boolean; cohortId: string | null; 
 export type ClinicOpdPrefsSummary = { cohortId: string; cohortName: string; students: number; onList: number; filled: number; waiting: number };
 /** POST /clinic/admin/opd/list (Super Admin): put students on the OPD list or take them off, by id or by email. */
 export type ClinicOpdListBody = { cohortId: string; onList: boolean; userIds?: string[]; emails?: string[] };
-/** The answer: who changed, emails not found in the cohort, and the new counts. */
-export type ClinicOpdListResult = { changed: number; notFound: string[]; summary: ClinicOpdPrefsSummary };
+/** The answer: who changed, emails with no account, emails of someone who is not a student of the cohort, and the new counts. */
+export type ClinicOpdListResult = { changed: number; notFound: string[]; notInCohort: string[]; summary: ClinicOpdPrefsSummary };
 /** POST /clinic/admin/opd/prefs-clear (Super Admin): delete every student's OPD preferences of the cohort and ask them to fill them again. confirmName must match the cohort's name. */
 export type ClinicOpdPrefsClearBody = { cohortId: string; confirmName: string };
 /** The answer: how many students were cleared and how many got the notice. */

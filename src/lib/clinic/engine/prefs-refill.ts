@@ -148,13 +148,18 @@ export async function clearOpdPrefs(db: Db, body: ClinicOpdPrefsClearBody, deps:
 export async function setOpdList(db: Db, body: ClinicOpdListBody, actor: { id: string; email: string | null }, now: number): Promise<ClinicOpdListResult> {
   const cohortId = body.cohortId;
   await assertSandbox([cohortId]);
-  if (!(await opdSettingsRaw(db, cohortId))) throw new ApiFail("unavailable", OPD_NOT_READY);
   const c = await cohortCompleted(db, cohortId);
   if (c.completed) throw new ApiFail("conflict", completedText(c.name));
+  if (!(await opdSettingsRaw(db, cohortId))) {
+    // The first list of a cohort without OPD settings: a settings row with every default (the planner stays off, no seats).
+    readyOpd(await db.from("clinic_opd_settings").upsert({ cohort_id: cohortId }, { onConflict: "cohort_id", ignoreDuplicates: true }), null);
+    if (!(await opdSettingsRaw(db, cohortId))) throw new ApiFail("unavailable", OPD_NOT_READY);
+  }
   const students = await cohortStudents(db, cohortId);
   const inCohort = new Set(students.map((p) => p.userId));
   const want = new Set((body.userIds ?? []).filter((id) => inCohort.has(id)));
   const notFound: string[] = [];
+  const notInCohort: string[] = [];
   const emails = [...new Set((body.emails ?? []).map((e) => e.trim().toLowerCase()).filter(Boolean))];
   if (emails.length) {
     const found = new Map<string, string>();
@@ -164,6 +169,7 @@ export async function setOpdList(db: Db, body: ClinicOpdListBody, actor: { id: s
     for (const e of emails) {
       const id = found.get(e);
       if (id && inCohort.has(id)) want.add(id);
+      else if (id) notInCohort.push(e);
       else notFound.push(e);
     }
   }
@@ -179,7 +185,7 @@ export async function setOpdList(db: Db, body: ClinicOpdListBody, actor: { id: s
   if (ids.length) {
     await recordEvent(db, { cohort_id: cohortId, entity: "cohort", action: body.onList ? "opd_list_add" : "opd_list_remove", actor: actor.id, after: { students: ids.length } });
     await markOpdDirty(db, cohortId, "status", now);
-    await auditQuietly(db as never, { action: body.onList ? "clinic.opd.list_add" : "clinic.opd.list_remove", targetType: "cohort", targetId: cohortId, details: { students: ids.length, notFound: notFound.length }, actor });
+    await auditQuietly(db as never, { action: body.onList ? "clinic.opd.list_add" : "clinic.opd.list_remove", targetType: "cohort", targetId: cohortId, details: { students: ids.length, notFound: notFound.length + notInCohort.length }, actor });
   }
-  return { changed: ids.length, notFound, summary: await opdPrefsSummary(db, cohortId) };
+  return { changed: ids.length, notFound, notInCohort, summary: await opdPrefsSummary(db, cohortId) };
 }

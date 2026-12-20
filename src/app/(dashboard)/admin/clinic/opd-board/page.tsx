@@ -22,10 +22,16 @@ import {
   opdSaveStartRules,
   opdUnlinkPair,
   opdWhy,
+  opdClearAllPrefs,
+  opdCohorts,
+  opdPrefsCount,
+  opdSetList,
 } from "@/lib/clinic/engine/actions";
 import { localDate } from "@/lib/clinic/time";
 import { AdminPage, Empty, LoadError, Notice, ViewTabs, btn } from "../../_v2/kit";
 import { BoardEmails } from "../_ui/board-emails";
+import { OpdListPanel } from "../_ui/board-list";
+import { prefsSummaryLine } from "../_ui/opd-list-logic";
 import { NOT_SET_UP, NOT_SET_UP_LINE } from "../_ui/board-logic";
 import { BoardSettings } from "../_ui/board-settings";
 import { BoardView } from "../_ui/board-view";
@@ -65,7 +71,10 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
     return (
       <AdminPage title="OPD planner">
         {board.code === "unavailable" ? (
-          <NotSetUp />
+          <>
+            <NotSetUp />
+            {isSuperAdmin(me) ? <FirstList cohort={cohort ?? null} /> : null}
+          </>
         ) : board.code === "not_found" ? (
           <Empty>Make a cohort first. Then its students show here.</Empty>
         ) : (
@@ -96,6 +105,11 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
       }
     >
       <ViewTabs label="OPD planner" current={view} tabs={VIEWS.map((v) => ({ id: v.id, label: v.label, href: base(v.id) }))} />
+      {view === "students" && b.prefsCount && b.prefsCount.onList > 0 ? (
+        <p className="type-small type-num text-muted-foreground" data-testid="opd-prefs-count">
+          OPD preferences. {prefsSummaryLine(b.prefsCount)}
+        </p>
+      ) : null}
       {view === "students" ? (
         <BoardView
           board={b}
@@ -122,6 +136,7 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
       ) : null}
       {view === "week" ? <WeekPart cohortId={b.cohortId} week={one("week")} /> : null}
       {view === "rules" ? <BoardSettings cohortId={b.cohortId} rules={b.rules} write={write} actions={{ saveRules: opdSaveRules, saveStartRules: opdSaveStartRules }} /> : null}
+      {view === "rules" && superAdmin && !b.readOnly ? <ListPart cohortId={b.cohortId} cohortName={b.cohorts.find((c) => c.id === b.cohortId)?.name ?? "this cohort"} /> : null}
       {view === "emails" ? <EmailsPart cohortId={b.cohortId} readOnly={b.readOnly} /> : null}
     </AdminPage>
   );
@@ -142,6 +157,24 @@ async function EmailsPart({ cohortId, readOnly }: { cohortId: string; readOnly: 
   }
   const people = await opdEmailStudents(cohortId);
   return <BoardEmails data={r.data} write={!readOnly} actions={{ save: opdSaveEmails }} link={`${appUrl()}/opd`} students={people.ok ? people.data : []} />;
+}
+
+async function ListPart({ cohortId, cohortName }: { cohortId: string; cohortName: string }) {
+  const sum = await opdPrefsCount(cohortId);
+  return <OpdListPanel cohortId={cohortId} cohortName={sum.ok ? sum.data.cohortName : cohortName} summary={sum.ok ? sum.data : null} actions={{ setList: opdSetList, clearAll: opdClearAllPrefs }} />;
+}
+
+/** Before a cohort has OPD planning: the Super Admin can still paste the OPD list (that sets the cohort up with the planner off). */
+async function FirstList({ cohort }: { cohort: string | null }) {
+  const c = await opdCohorts(cohort);
+  if (!c.ok || !c.data.cohortId) return null;
+  const name = c.data.cohorts.find((x) => x.id === c.data.cohortId)?.name ?? "this cohort";
+  return (
+    <div className="flex min-w-0 flex-col gap-4 pt-4">
+      <CohortSwitcher cohorts={c.data.cohorts} current={c.data.cohortId} href="/admin/clinic/opd-board?cohort={cohort}" />
+      <OpdListPanel cohortId={c.data.cohortId} cohortName={name} summary={null} actions={{ setList: opdSetList }} />
+    </div>
+  );
 }
 
 function NotSetUp() {
