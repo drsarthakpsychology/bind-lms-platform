@@ -22,9 +22,7 @@ import { spawnSync } from "node:child_process";
 import { createWriteStream, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pipeline } from "node:stream/promises";
-import type { Readable } from "node:stream";
-import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { GetObjectCommand, HeadObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { createClient } from "@supabase/supabase-js";
 import { pickPending, type LessonRow, type MediaRow } from "../src/lib/media/encode-queue";
 
@@ -70,9 +68,7 @@ async function main() {
       }
       const file = join(dir, j.sourceKey.slice(j.sourceKey.lastIndexOf("/") + 1));
       console.log(`Downloading the source of lesson ${j.lessonId} …`);
-      const obj = await s3.send(new GetObjectCommand({ Bucket: j.bucket, Key: j.sourceKey }));
-      if (!obj.Body) throw new Error("empty download");
-      await pipeline(obj.Body as Readable, createWriteStream(file));
+      await downloadInParts(s3, j.bucket, j.sourceKey, file);
       const run = spawnSync("npx", ["tsx", "scripts/publish-lecture.ts", file, "--lesson", j.lessonId, "--only-if-source", j.sourceKey], { stdio: "inherit" });
       if (run.status === 4) console.log(`  lesson ${j.lessonId}: replaced while encoding; the next run takes the new video.`);
       else if (run.status !== 0) failed.push(j.lessonId);
@@ -88,6 +84,41 @@ async function main() {
     process.exit(1);
   }
   console.log("Done: every waiting lecture now has 1080p, 720p, 480p and 240p.");
+}
+
+/**
+ * Big lecture files can lose the connection part way. The file comes down in
+ * 64 MB pieces, each tried up to 6 times, so one dropped connection only
+ * repeats that piece. The pieces are written in order to one file.
+ */
+async function downloadInParts(s3: S3Client, bucket: string, key: string, file: string): Promise<void> {
+  const head = await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+  const size = Number(head.ContentLength ?? 0);
+  if (!size) throw new Error("empty download");
+  const PART = 64 * 1024 * 1024;
+  const out = createWriteStream(file);
+  try {
+    for (let from = 0; from < size; from += PART) {
+      const to = Math.min(size, from + PART) - 1;
+      for (let attempt = 1; ; attempt++) {
+        try {
+          const obj = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key, Range: `bytes=${from}-${to}` }));
+          if (!obj.Body) throw new Error("empty piece");
+          const buf = Buffer.from(await obj.Body.transformToByteArray());
+          if (buf.length !== to - from + 1) throw new Error(`short piece (${buf.length} of ${to - from + 1} bytes)`);
+          if (!out.write(buf)) await new Promise<void>((r) => out.once("drain", () => r()));
+          break;
+        } catch (e) {
+          if (attempt >= 6) throw e;
+          console.log(`  piece at ${Math.round(from / 1048576)} MB failed (${e instanceof Error ? e.message : String(e)}), trying again`);
+          await new Promise((r) => setTimeout(r, attempt * 3000));
+        }
+      }
+      if ((from / PART) % 8 === 0) console.log(`  ${Math.round(Math.min(size, to + 1) / 1048576)} of ${Math.round(size / 1048576)} MB`);
+    }
+  } finally {
+    await new Promise<void>((resolve, reject) => out.end((e?: Error | null) => (e ? reject(e) : resolve())));
+  }
 }
 
 main().catch((e) => {
