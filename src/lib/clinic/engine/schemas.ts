@@ -28,6 +28,7 @@ export const rulesSchema = z
     offlineDocDays: z.number().int().min(1).max(90).optional(),
     paperMaxMb: z.number().int().min(1).max(20).optional(),
     docKinds: z.array(z.enum(["case", "mmcq"])).min(1).max(2).optional(),
+    choicesLockOn: date.nullable().optional(),
   })
   .strict();
 

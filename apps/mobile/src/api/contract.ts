@@ -2240,7 +2240,7 @@ export type ClinicRoundAdmin = {
   inviteCopied?: number;
 };
 /** POST /clinic/admin/opd/round: open a round. Closing time: `closesAt` (ISO instant), or `closesOn` + `closesTime` (India date and "HH:MM"); default 5 days from now, 9 pm India time. `copyFromRoundId`: copy those answers and close at once. */
-export type ClinicRoundOpenBody = { cohortId: string; startDate: string; endDate: string; closesAt?: string; closesOn?: string; closesTime?: string; maxUnavailable?: number; copyFromRoundId?: string; notify?: boolean; /** Optional invite list: emails, each string may hold many (lines, commas, spaces or semicolons). */ emails?: string[] };
+export type ClinicRoundOpenBody = { cohortId: string; startDate: string; endDate: string; closesAt?: string; closesOn?: string; closesTime?: string; maxUnavailable?: number; copyFromRoundId?: string; notify?: boolean; /** Make the schedule from the OPD list answers: the round starts closed, nobody is asked or told. */ fromList?: boolean; /** Optional invite list: emails, each string may hold many (lines, commas, spaces or semicolons). */ emails?: string[] };
 /** PATCH /clinic/admin/opd/round/:id */
 export type ClinicRoundPatchBody =
   | { action: "close" }
@@ -2257,7 +2257,9 @@ export type ClinicRoundPatchBody =
   /** Switch the round to every student of the cohort. The list rows are kept but unused (`invite.on` false, `count` 0). */
   | { action: "inviteAll" }
   /** Let one student save once more (then it locks again). */
-  | { action: "unlock"; userId: string };
+  | { action: "unlock"; userId: string }
+  /** Take a publish back within a few minutes (undoUntil): the schedule returns to review and the held notices are never sent. */
+  | { action: "undoPublish" };
 /** POST /clinic/admin/opd/round/:id/make. Every field optional (defaults from the round and the OPD settings). */
 export type ClinicRoundMakeBody = {
   startDate?: string;
@@ -2336,8 +2338,8 @@ export type ClinicRoundPreviewEdit =
   | { action: "visit"; userId: string; fromDate: string; toDate: string }
   | { action: "discard" };
 /** POST /clinic/admin/opd/round/:id/publish */
-export type ClinicRoundPublishBody = { notify?: boolean };
-export type ClinicRoundPublishResult = { published: number; removed: number; notified: number; teams: number; archived: number; already: boolean };
+export type ClinicRoundPublishBody = { notify?: boolean; /** Hold the notices a few minutes so Undo can take the publish back (newer servers; older ones send at once). */ holdNotices?: boolean };
+export type ClinicRoundPublishResult = { published: number; removed: number; notified: number; teams: number; archived: number; already: boolean; /** Undo works until this instant (absent: no Undo, older servers). */ undoUntil?: string };
 /** PATCH /clinic/admin/opd/round/:id/live: a change to the published schedule. Only the students whose team or days change are told (unless notify is false). */
 export type ClinicRoundLiveEdit =
   | { action: "move"; userId: string; toTeamId: string; notify?: boolean }
@@ -2597,6 +2599,8 @@ export type ClinicOpdAvailability = {
   ranges?: ClinicOpdAwayRange[];
   /** The longest stretch I can set without the admin (31). */
   maxRangeDays?: number;
+  /** The admin's "students can change choices until" date has passed: read only, ask the admin. Absent on older servers. */
+  locked?: boolean;
 };
 
 /** GET /clinic/opd: the new plan block. */
@@ -2613,6 +2617,8 @@ export type ClinicMyOpdPlan = {
   papers: { due: number; overdue: number; changes: number };
   updates: ClinicOpdUpdate[];
   availability: ClinicOpdAvailability;
+  /** Every published OPD day of mine, past ones too (done: the visit is logged). Absent on older servers. */
+  schedule?: { date: string; batch: ClinicBatch; done: boolean }[];
 };
 /** One answer the OPD planner needs from a student: internship length, weeks (for "other"), time of day. */
 export type ClinicOpdPrefField = "durationKey" | "durationWeeks" | "shift";
@@ -2733,6 +2739,8 @@ export type ClinicOpdRules = {
   offlineDocDays: number;
   paperMaxMb: number;
   docKinds: ("case" | "mmcq")[];
+  /** Students can change their OPD choices until this date (India), then only the admin. Null: no lock. Absent on older servers. */
+  choicesLockOn?: string | null;
   startRules: { durationKey: ClinicOpdDurationKey; startDate: string }[];
   /** Goes up on every schedule write; send it back with every change. */
   version: number;

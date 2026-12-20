@@ -32,6 +32,7 @@ export const roundOpenSchema = z.object({
   maxUnavailable: z.number().int().min(0).max(60).optional(),
   copyFromRoundId: uuid.optional(),
   notify: z.boolean().optional(),
+  fromList: z.boolean().optional(),
   emails: emails.optional(),
 });
 export const roundPatchSchema = z.discriminatedUnion("action", [
@@ -46,6 +47,7 @@ export const roundPatchSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("clearInvites") }),
   z.object({ action: z.literal("inviteAll") }),
   z.object({ action: z.literal("unlock"), userId: uuid }),
+  z.object({ action: z.literal("undoPublish") }),
 ]);
 export const roundMakeSchema = z.object({
   startDate: date.optional(),
@@ -71,7 +73,7 @@ export const previewEditSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("visit"), userId: uuid, fromDate: date, toDate: date }),
   z.object({ action: z.literal("discard") }),
 ]);
-export const publishSchema = z.object({ notify: z.boolean().optional() });
+export const publishSchema = z.object({ notify: z.boolean().optional(), holdNotices: z.boolean().optional() });
 const notify = { notify: z.boolean().optional() };
 export const liveEditSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("move"), userId: uuid, toTeamId: uuid, ...notify }),

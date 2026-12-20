@@ -14,7 +14,7 @@ import { addDays, BATCH_NAME, dateLabel, parseClock, todayIST } from "../logic";
 import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, changeDecisionLine, closeLine, dayMonth, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLine, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
 import { WEEKDAY_SHORT } from "../teams";
 import { ClinicLoaded, MultiPills, Stepper } from "./kit";
-import { PreviewBody, useOneAction } from "./round-preview";
+import { PreviewBody, UndoBar, useOneAction } from "./round-preview";
 
 /**
  * OPD schedule for the admin (plan section B): 1 Preferences (open the round,
@@ -128,7 +128,11 @@ function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvi
     }
   };
   return (
-    <Section title={last ? "Start the next period" : "Ask students for their OPD preference"}>
+    <>
+    <Section title="Make the schedule from the OPD list">
+      <FromListStart v={v} />
+    </Section>
+    <Section title={last ? "Or ask again for the next period" : "Or ask students again"}>
       <View style={{ gap: space[4] }} testID="round-open-form">
         <DateField label="OPD starts on" value={start} onChange={setStart} min={today} testID="round-start" />
         <DateField label="OPD ends on" value={end} onChange={setEnd} min={start} testID="round-end" />
@@ -165,6 +169,30 @@ function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvi
         </View>
       </Sheet>
     </Section>
+    </>
+  );
+}
+
+/**
+ * Make the schedule from the OPD list answers (owner, 20 Dec 2026): students
+ * answer once on the OPD list, so no second round of questions. The round
+ * starts closed and nobody is told.
+ */
+export function FromListStart({ v }: { v: W.ClinicRoundAdmin }) {
+  const today = todayIST();
+  const { once, busy } = useOneAction();
+  const start = v.defaults.startDate && v.defaults.startDate >= today ? v.defaults.startDate : addDays(today, 1);
+  const end = v.defaults.endDate && v.defaults.endDate >= start ? v.defaults.endDate : addDays(start, 62);
+  const go = () =>
+    once(
+      () => adminRoundCalls.open({ cohortId: v.cohortId ?? "", startDate: start, endDate: end, notify: false, fromList: true }),
+      () => "Done. The schedule uses the OPD list answers. Pick leads next.",
+    );
+  return (
+    <View style={{ gap: space[3] }} testID="round-from-list">
+      <T tone="muted">Use what students said on the OPD list: morning or evening and the days they cannot come. Nobody is asked again.</T>
+      <Button label="Use OPD list answers" busy={busy} needsServer onPress={() => void go()} testID="round-from-list-go" />
+    </View>
   );
 }
 
@@ -416,7 +444,7 @@ function LeadsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean })
   const [leads, setLeads] = React.useState<string[]>(r?.leadIds ?? []);
   const [q, setQ] = React.useState("");
   const { once, busy } = useOneAction();
-  if (!live(r)) return <Quiet>Open preferences first. Leads are picked for each round.</Quiet>;
+  if (!live(r)) return canWrite ? <FromListStart v={v} /> : <Quiet>Nothing to pick yet. Leads are picked for each schedule.</Quiet>;
   const editable = canWrite && r!.status !== "publishing";
   const liveLine = leadsLiveLine(v, leads);
   const shown = v.people.filter((p) => !q.trim() || (p.name ?? "").toLowerCase().includes(q.trim().toLowerCase()) || (p.roll ?? "").toLowerCase().includes(q.trim().toLowerCase()));
@@ -479,7 +507,7 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
   const [perVisit, setPerVisit] = React.useState(d.casesPerVisit);
   const [keep, setKeep] = React.useState(false);
   const { once, busy } = useOneAction();
-  if (!live(r)) return <Quiet>Open preferences first.</Quiet>;
+  if (!live(r)) return canWrite ? <FromListStart v={v} /> : <Quiet>Nothing to make yet.</Quiet>;
   const round = r!;
   const moved = start !== round.startDate || end !== round.endDate;
   const room = preview?.made ? roomLines(preview.room, preview.stats, preview.visitsEach) : [];
@@ -733,6 +761,8 @@ function Body({ v, last, setLast, start }: { v: W.ClinicRoundAdmin; last: LastIn
   const canWrite = v.canWrite && role.canWrite;
   const r = v.round;
   const [tab, setTab] = React.useState<Tab>(() => start ?? tabFor(r));
+  // One-tap Undo after publishing (a few minutes).
+  const [undo, setUndo] = React.useState<{ id: string; until: string } | null>(null);
   const pq = useRoundPreview(r && r.status !== "collecting" && r.status !== "cancelled" && r.status !== "published" ? r.id : null);
   const p = pq.data;
   // The newest published schedule: this round, or (while the next period collects answers) the last one published.
@@ -757,16 +787,19 @@ function Body({ v, last, setLast, start }: { v: W.ClinicRoundAdmin; last: LastIn
         ) : tab === "preview" ? (
           r && (r.status === "draft" || r.status === "closed" || r.status === "publishing") ? (
             <ClinicLoaded admin q={pq} what="the preview" skeleton={<RowsSkeleton rows={6} />}>
-              {(x) => <PreviewBody p={x} round={r} canWrite={canWrite} casesPerVisit={casesPerVisit} live={false} onPublished={() => setTab("published")} />}
+              {(x) => <PreviewBody p={x} round={r} canWrite={canWrite} casesPerVisit={casesPerVisit} live={false} onPublished={(u) => { if (u) setUndo({ id: r.id, until: u }); setTab("published"); }} />}
             </ClinicLoaded>
           ) : (
             <Quiet>{r?.status === "published" ? "This schedule is published. See Published." : "No schedule yet. Make it under Make."}</Quiet>
           )
         ) : tab === "published" ? (
           pub ? (
+            <>
+            {undo && canWrite && undo.id === pub.id ? <UndoBar roundId={undo.id} until={undo.until} onUndone={() => { setUndo(null); setTab("preview"); }} /> : null}
             <ClinicLoaded admin q={ppq} what="the published schedule" skeleton={<RowsSkeleton rows={6} />}>
               {(x) => <PreviewBody p={x} round={pub} canWrite={canWrite} casesPerVisit={casesPerVisit} live />}
             </ClinicLoaded>
+            </>
           ) : (
             <Quiet>Nothing is published yet.</Quiet>
           )

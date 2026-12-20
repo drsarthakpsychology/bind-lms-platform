@@ -314,15 +314,15 @@ function AddSheet({ person, p, roundId, onClose }: { person: { userId: string; n
   );
 }
 
-function PublishSheet({ open, round, people, roundId, onClose, onDone }: { open: boolean; round: { startDate: string; endDate: string }; people: number; roundId: string; onClose: () => void; onDone: () => void }) {
+function PublishSheet({ open, round, people, roundId, onClose, onDone }: { open: boolean; round: { startDate: string; endDate: string }; people: number; roundId: string; onClose: () => void; onDone: (undoUntil?: string) => void }) {
   const { once, busy } = useOneAction();
   const [tell, setTell] = React.useState(true);
   if (!open) return null;
   const go = async () => {
-    const r = await once(() => adminRoundCalls.publish(roundId, { notify: tell }), (x) => (x.already ? "This schedule was already published. Nobody was told again." : tell ? `Published. ${x.notified} ${x.notified === 1 ? "student" : "students"} told.` : "Published. Nobody was told."));
+    const r = await once(() => adminRoundCalls.publish(roundId, { notify: tell, holdNotices: true }), (x) => (x.already ? "This schedule was already published. Nobody was told again." : x.undoUntil ? (tell ? "Published. Students are told in 5 minutes unless you undo." : "Published.") : tell ? `Published. ${x.notified} ${x.notified === 1 ? "student" : "students"} told.` : "Published. Nobody was told."));
     if (r) {
       onClose();
-      onDone();
+      onDone(r.undoUntil);
     }
   };
   return (
@@ -377,7 +377,7 @@ function ShuffleSheet({ open, p, roundId, onClose }: { open: boolean; p: W.Clini
  * The preview (draft) or the published schedule. `live` is true on the
  * Published tab. `onPublished` moves the screen to the Published tab.
  */
-export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublished }: { p: W.ClinicRoundPreview; round: NonNullable<W.ClinicRoundAdmin["round"]>; canWrite: boolean; casesPerVisit: number; live: boolean; onPublished?: () => void }) {
+export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublished }: { p: W.ClinicRoundPreview; round: NonNullable<W.ClinicRoundAdmin["round"]>; canWrite: boolean; casesPerVisit: number; live: boolean; onPublished?: (undoUntil?: string) => void }) {
   const [view, setView] = React.useState<"teams" | "days">("teams");
   const [member, setMember] = React.useState<Pick | null>(null);
   const [swap, setSwap] = React.useState<Team | null>(null);
@@ -462,7 +462,7 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
       <MemberSheet key={member ? `${member.team.key}|${member.m.userId}` : "none"} pick={member} p={p} roundId={round.id} live={live} onClose={() => setMember(null)} />
       <SwapSheet key={swap?.key ?? "none"} team={swap} p={p} roundId={round.id} live={live} onClose={() => setSwap(null)} />
       <AddSheet key={adding?.userId ?? "none"} person={adding} p={p} roundId={round.id} onClose={() => setAdding(null)} />
-      <PublishSheet open={publishing} round={round} people={people} roundId={round.id} onClose={() => setPublishing(false)} onDone={() => onPublished?.()} />
+      <PublishSheet open={publishing} round={round} people={people} roundId={round.id} onClose={() => setPublishing(false)} onDone={(u) => onPublished?.(u)} />
       <ShuffleSheet open={shuffling} p={p} roundId={round.id} onClose={() => setShuffling(false)} />
       <Sheet open={discarding} onClose={() => setDiscarding(false)} title="Start over?" testID="pv-discard-sheet">
         <View style={{ gap: space[4] }}>
@@ -471,5 +471,30 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
         </View>
       </Sheet>
     </View>
+  );
+}
+
+/** "Published. Undo" for a few minutes after publishing: back to review, the waiting notices never go. */
+export function UndoBar({ roundId, until, onUndone }: { roundId: string; until: string; onUndone: () => void }) {
+  const { once, busy } = useOneAction();
+  const end = Date.parse(until);
+  const [now, setNow] = React.useState(() => Date.now());
+  React.useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (!Number.isFinite(end) || now >= end) return null;
+  const left = Math.max(0, Math.ceil((end - now) / 1000));
+  const go = async () => {
+    const r = await once(() => adminRoundCalls.patch(roundId, { action: "undoPublish" }), "Undone. The schedule is back in review. Nobody was told.");
+    if (r) onUndone();
+  };
+  return (
+    <Notice tone="plain" testID="pv-undo">
+      <View style={{ gap: space[2] }}>
+        <T v="small">{`Published. Undo for ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}</T>
+        <Button kind="quiet" label="Undo" busy={busy} needsServer onPress={() => void go()} testID="pv-undo-go" />
+      </View>
+    </Notice>
   );
 }

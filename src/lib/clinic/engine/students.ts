@@ -25,7 +25,7 @@ import { timesOf } from "../teams";
 import type { SessionRow } from "../types";
 import { boardRowOf, durationOf, rulesView } from "./board";
 import { cohortCompleted, completedText, markOpdDirty, opdSettingsRaw, OPD_NOT_READY, readyOpd, softOpd, type DirtyReason } from "./guard";
-import { MAX_SELF_DAYS, checkSingleDates, rangeView, readRanges, shown } from "./away-ranges";
+import { MAX_SELF_DAYS, rangeView, readRanges, shown } from "./away-ranges";
 import { recordEvent } from "./history";
 import { studentNotice, type EventRow } from "./notify";
 
@@ -170,6 +170,7 @@ export async function saveRules(db: Db, body: ClinicOpdRulesBody, actor: string,
     ["offlineDocDays", "offline_doc_days"],
     ["paperMaxMb", "paper_max_mb"],
     ["docKinds", "doc_kinds"],
+    ["choicesLockOn", "choices_lock_on"],
   ];
   const patch: Record<string, unknown> = {};
   const before: Record<string, unknown> = {};
@@ -207,6 +208,13 @@ export async function saveStartRules(db: Db, body: ClinicOpdStartRulesBody, acto
 }
 
 /* ------------------------------------------------------ student: plan */
+
+/** Students can change choices until the admin's date (inclusive); after it, only the admin (owner, 20 Dec 2026). */
+export function choicesLocked(raw: Record<string, unknown>, today: string): boolean {
+  const on = typeof raw.choices_lock_on === "string" ? raw.choices_lock_on.slice(0, 10) : null;
+  return Boolean(on && today > on);
+}
+export const LOCKED_CHOICES = "Choices are locked. Ask the admin to change.";
 
 type Mine = {
   cohortId: string;
@@ -326,7 +334,11 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
   const notice = typeof raw.notice_days === "number" ? raw.notice_days : 2;
   const editableFrom = addDays(today, notice);
   const lastOpen = (raw.end_date as string | null) ?? endDate ?? addDays(today, 26 * 7);
-  const openDates = [...new Set(sessionsFor({ seats: (raw.seats ?? {}) as never, holidays: (raw.holidays as string[] | null) ?? [], cancelled: [], from: editableFrom, to: lastOpen < editableFrom ? editableFrom : lastOpen }).filter((s) => s.open && s.seats > 0).map((s) => s.date))];
+  // Only dates inside the cohort's OPD start to end, as the admin set them.
+  const opdStart = typeof raw.start_date === "string" && raw.start_date > editableFrom ? raw.start_date : editableFrom;
+  const openDates = [...new Set(sessionsFor({ seats: (raw.seats ?? {}) as never, holidays: (raw.holidays as string[] | null) ?? [], cancelled: [], from: opdStart, to: lastOpen < opdStart ? opdStart : lastOpen }).filter((s) => s.open && s.seats > 0).map((s) => s.date))];
+  const locked = choicesLocked(raw, today);
+  const allDays = softOpd(await allRows(() => own("clinic_opd_assignments").eq("state", "published").order("date").order("id")), [] as { id: string; date: string; batch: ClinicBatch }[]) ?? [];
   const completed = (await cohortCompleted(db, cohortId)).completed;
   const ranges = await readRanges(db, cohortId, userId).catch(() => null);
   return {
@@ -346,12 +358,14 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
       durationWeeks: profile.duration_weeks,
       away: awayRows.filter((a) => a.kind === "away" && a.date >= today).map((a) => a.date).sort(),
       blocked: awayRows.filter((a) => a.kind === "blocked" && a.date >= today).map((a) => a.date).sort(),
-      canEdit: !completed && profile.status !== "withdrawn" && status !== "finished",
-      canEditDetails: !completed && !profile.details_locked,
+      canEdit: !completed && !locked && profile.status !== "withdrawn" && status !== "finished",
+      canEditDetails: !completed && !locked && !profile.details_locked,
       editableFrom,
       openDates,
       ...(ranges ? { ranges: ranges.filter(shown).map(rangeView), maxRangeDays: MAX_SELF_DAYS } : {}),
+      ...(locked ? { locked: true } : {}),
     },
+    schedule: allDays.map((d) => ({ date: d.date, batch: d.batch, done: loggedIds.has(d.id) })),
   };
 }
 
@@ -366,6 +380,7 @@ export async function saveAvailability(db: Db, userId: string, body: ClinicOpdAv
   const { cohortId, raw, profile } = m;
   await notCompleted(db, cohortId);
   const today = localDate(now);
+  if (choicesLocked(raw, today)) throw new ApiFail("conflict", LOCKED_CHOICES);
   const notice = typeof raw.notice_days === "number" ? raw.notice_days : 2;
   const editableFrom = addDays(today, notice);
   // The internship length is the admin's (20 Dec 2026): an older app may still send one; it only fills a blank.
@@ -399,9 +414,7 @@ export async function saveAvailability(db: Db, userId: string, body: ClinicOpdAv
     const rows = softOpd(await db.from("clinic_opd_away").select("date, kind").eq("cohort_id", cohortId).eq("user_id", userId), [] as { date: string; kind: string }[]) ?? [];
     const blocked = new Set(rows.filter((r) => r.kind === "blocked").map((r) => r.date));
     const mineNow = body.away.filter((d) => !blocked.has(d) && d >= editableFrom);
-    // Single dates may not grow a block of days away past 31 days (that needs the admin's approval).
-    const kept = rows.filter((r) => r.kind === "away" && r.date < editableFrom).map((r) => r.date);
-    await checkSingleDates(db, cohortId, userId, [...new Set([...kept, ...mineNow])].sort());
+    // Any number of single dates, no admin OK needed (owner, 20 Dec 2026); the board shows students away a lot.
     await replaceDates(db, cohortId, userId, "away", mineNow, editableFrom, userId, null);
   }
   if (patch.shift) await syncOldBatch(db, cohortId, userId, patch.shift as ClinicOpdShift, userId);

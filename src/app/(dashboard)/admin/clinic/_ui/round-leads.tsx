@@ -18,7 +18,7 @@ export function RoundLeads({ data, patch, canWrite }: { data: ClinicRoundAdmin; 
   const [leads, setLeads] = React.useState<string[]>(r?.leadIds ?? []);
   const [q, setQ] = React.useState("");
   const { pending, msg, act } = useAct();
-  if (!r || r.status === "cancelled") return <Empty>Open preferences first.</Empty>;
+  if (!r || r.status === "cancelled") return null;
   if (r.status === "published" || r.status === "publishing") return <Empty>The schedule is published. Change a lead in the Published tab.</Empty>;
   const live = leadsLiveLine(data.people, leads);
   const saved = [...(r.leadIds ?? [])].sort().join() === [...leads].sort().join();

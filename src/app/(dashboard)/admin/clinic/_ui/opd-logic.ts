@@ -33,3 +33,16 @@ export function planSummary(plan: ClinicPlan): string {
   const n = planRows(plan).length;
   return visits ? `${visits} ${visits === 1 ? "visit" : "visits"} over ${n} ${n === 1 ? "day" : "days"}` : "";
 }
+
+/**
+ * The warning when cases per student are not set (owner, 20 Dec 2026): a
+ * student with no cases to do gets no OPD days. Null when every student has
+ * some, or there are no students.
+ */
+export function casesUnsetLine(rows: readonly { quota: { total: number } }[]): string | null {
+  if (!rows.length) return null;
+  const none = rows.filter((r) => !(r.quota.total > 0)).length;
+  if (!none) return null;
+  if (none === rows.length) return "Set cases per student, or nobody gets OPD days.";
+  return `${none} ${none === 1 ? "student has" : "students have"} no cases set. Set cases per student, or they get no OPD days.`;
+}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -33,6 +34,8 @@ import type { OpdPlace } from "../_ui/opd-steps-logic";
 import { BoardEmails } from "../_ui/board-emails";
 import { FilledNotListed, OpdListPanel } from "../_ui/board-list";
 import { prefsSummaryLine } from "../_ui/opd-list-logic";
+import { casesUnsetLine } from "../_ui/opd-logic";
+import { loadQuotas } from "../../../_clinic/bridge";
 import { NOT_SET_UP, NOT_SET_UP_LINE } from "../_ui/board-logic";
 import { BoardSettings } from "../_ui/board-settings";
 import { BoardView } from "../_ui/board-view";
@@ -97,6 +100,7 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
       actions={<CohortSwitcher cohorts={b.cohorts} current={b.cohortId} href={`/admin/clinic/opd-board?cohort={cohort}${view === "students" ? "" : `&view=${view}`}`} />}
     >
       <OpdSteps cohortId={b.cohortId} here={PLACE[view]} />
+      <CasesWarning cohortId={b.cohortId} />
       {view === "list" && b.prefsCount && b.prefsCount.onList > 0 ? (
         <p className="type-small type-num text-muted-foreground" data-testid="opd-prefs-count">
           OPD preferences. {prefsSummaryLine(b.prefsCount)}
@@ -175,5 +179,20 @@ function NotSetUp() {
       <p className="type-body font-semibold">{NOT_SET_UP}.</p>
       <p className="max-w-[60ch] type-small text-muted-foreground">{NOT_SET_UP_LINE}</p>
     </div>
+  );
+}
+
+/** "Set cases per student, or nobody gets OPD days" (owner, 20 Dec 2026), with a link to step 3. Quiet when it cannot be read. */
+async function CasesWarning({ cohortId }: { cohortId: string }) {
+  const q = await loadQuotas(cohortId).catch(() => null);
+  const line = q?.ok ? casesUnsetLine(q.data.rows) : null;
+  if (!line) return null;
+  return (
+    <Notice>
+      {line}{" "}
+      <Link className="font-semibold text-link underline-offset-4 hover:underline" href={`/admin/clinic/opd?part=cases&cohort=${cohortId}`}>
+        Set cases
+      </Link>
+    </Notice>
   );
 }

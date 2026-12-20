@@ -8,7 +8,7 @@ import { addDays, daysBetween, isDate, localDate, weekday } from "../time";
 import { fmtDay } from "./explain";
 import { cohortCompleted, completedText, markOpdDirty, OPD_NOT_READY } from "./guard";
 import { recordEvent } from "./history";
-import { mine, myOpdPlan } from "./students";
+import { choicesLocked, LOCKED_CHOICES, mine, myOpdPlan } from "./students";
 
 /**
  * Stretches of OPD days away (a week, a month), owner decision 20 Dec:
@@ -22,11 +22,16 @@ import { mine, myOpdPlan } from "./students";
  * stretch of up to 31 days is saved as single dates away and longer ones answer 503 in plain words.
  */
 
-export const MAX_SELF_DAYS = 31;
+/**
+ * Owner, 20 Dec 2026: any number of days away without the admin's OK (the board
+ * shows students away a lot). Kept as a limit of one year so the old per block
+ * rule still reads the same.
+ */
+export const MAX_SELF_DAYS = 366;
 /** The longest reason a stretch keeps (the database column's limit). */
 export const REASON_MAX = 300;
 const MAX_DAYS = 366;
-export const RANGES_NOT_READY = "Long stretches of days away start once the OPD update is run. Pick up to 31 days for now, or ask the admin.";
+export const RANGES_NOT_READY = "Long stretches of days away start once the OPD update is run. Ask the admin for now.";
 
 export type RangeRow = {
   id: string;
@@ -222,6 +227,8 @@ export async function addMyRange(db: Db, userId: string, body: { cohortId?: stri
   if (!m) throw new ApiFail("unavailable", OPD_NOT_READY);
   await openCohort(db, m.cohortId);
   if (m.profile.status === "withdrawn") throw new ApiFail("conflict", "Your OPD is closed. Ask the admin.");
+  // After the admin's "change choices until" date, only the Leave screen's ask still works.
+  if (!body.ask && choicesLocked(m.raw, localDate(now))) throw new ApiFail("conflict", LOCKED_CHOICES);
   const { from, to } = checkDates(body.from, body.to);
   const today = localDate(now);
   const notice = typeof m.raw.notice_days === "number" ? m.raw.notice_days : 2;
@@ -266,6 +273,7 @@ export async function removeMyRange(db: Db, userId: string, id: string, now: num
   const m = await mine(db, userId, r.cohort_id);
   if (!m) throw new ApiFail("unavailable", OPD_NOT_READY);
   await openCohort(db, r.cohort_id);
+  if (choicesLocked(m.raw, localDate(now))) throw new ApiFail("conflict", LOCKED_CHOICES);
   const notice = typeof m.raw.notice_days === "number" ? m.raw.notice_days : 2;
   const editableFrom = addDays(localDate(now), notice);
   if (r.status === "approved" && r.from_date < editableFrom) throw new ApiFail("conflict", "This stretch has started or starts in the next few days. Ask the admin to change it.");
