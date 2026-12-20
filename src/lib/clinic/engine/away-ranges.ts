@@ -1,5 +1,6 @@
 import "server-only";
 import { ApiFail } from "@/lib/app-api/respond";
+import { notifyClinic } from "@/lib/notify/clinic";
 import type { ClinicMyLeaveDaysOff, ClinicOpdAdminAwayRangeResult, ClinicOpdAwayRange, ClinicOpdAwayRangeResult, ClinicOpdAwayRangeStatus } from "@/lib/app-api/contract";
 import { cohortStudents, type Db } from "../data";
 import { addDays, daysBetween, isDate, localDate, weekday } from "../time";
@@ -312,6 +313,17 @@ export async function adminPatchRange(db: Db, actor: string, id: string, body: {
   if (!row || !shown(row)) throw new ApiFail("not_found", "That stretch of days away was not found. Reload and try again.");
   await recordEvent(db, { cohort_id: r.cohort_id, user_id: r.user_id, entity: "student", action: "availability", actor, before: { awayFrom: r.from_date, awayTo: r.to_date, status: r.status }, after: { awayFrom: from, awayTo: to, status: row.status } });
   if (r.status === "approved" || row.status === "approved") await markOpdDirty(db, r.cohort_id, "availability", now);
+  // A stretch the student asked for: tell them the decision (approved days off are excused, no penalty).
+  if (r.created_by === r.user_id && body.status && body.status !== r.status) {
+    const days = from === to ? fmtDay(from) : `${fmtDay(from)} to ${fmtDay(to)}`;
+    const said =
+      body.status === "approved"
+        ? { title: "Days off OPD approved", text: `Your days off OPD (${days}) are approved. You are on leave those days, with no penalty.` }
+        : body.status === "declined"
+          ? { title: "Days off OPD not approved", text: `Your days off OPD (${days}) are not approved. Come on your OPD days as planned, or talk to the admin.` }
+          : { title: "Days off OPD waiting again", text: `The admin took back the decision on your days off OPD (${days}). It is waiting again.` };
+    await notifyClinic({ userIds: [r.user_id], ...said, sentBy: actor, link: "/leave" });
+  }
   return adminView(row);
 }
 
