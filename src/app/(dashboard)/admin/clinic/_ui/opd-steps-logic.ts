@@ -12,7 +12,7 @@ import { localDate } from "@/lib/clinic/time";
 export type OpdStepId = "list" | "choices" | "arrange" | "schedule" | "requests" | "papers" | "progress";
 
 /** One page inside a step. */
-export type OpdPlace = "list" | "answers" | "emails" | "students" | "leads" | "teams" | "numbers" | "make" | "preview" | "published" | "week" | "team-days" | "changes" | "fixed" | "papers" | "trackers" | "cases";
+export type OpdPlace = "list" | "answers" | "emails" | "students" | "leads" | "teams" | "numbers" | "make" | "preview" | "published" | "week" | "team-days" | "changes" | "fixed" | "papers" | "trackers" | "cases" | "quota";
 
 export type OpdStep = { id: OpdStepId; n: number; label: string; places: { id: OpdPlace; label: string; href: string }[] };
 
@@ -49,6 +49,7 @@ export function opdSteps(cohortId: string): OpdStep[] {
         { id: "students", label: "Students and travel partners", href: board() },
         { id: "leads", label: "Team leads", href: sched("leads") },
         { id: "teams", label: "Teams", href: teams("teams") },
+        { id: "quota", label: "Cases per student", href: `/admin/clinic/opd?part=cases&${c}` },
         { id: "numbers", label: "Numbers and dates", href: board("rules") },
       ],
     },

@@ -75,6 +75,7 @@ export function AdminOpdHubScreen() {
           <Row title="Travel partners" meta="Open a student to keep two together" icon={<IconDot icon={Users} />} onPress={() => go("/admin/clinic/board")} testID="hub-partners" />
           <Row title="Team leads" icon={<IconDot icon={Users} />} onPress={() => sched("leads")} testID="hub-leads" />
           <Row title="Teams" icon={<IconDot icon={Users} />} onPress={() => go("/admin/clinic/teams")} testID="hub-teams" />
+          <Row title="Cases per student" meta="Set it, or nobody gets OPD days" icon={<IconDot icon={ListChecks} />} onPress={() => go("/admin/clinic/allowances")} testID="hub-quota" />
           <Row title="Numbers and dates" meta="People per visit and per day" icon={<IconDot icon={ListChecks} />} onPress={() => go("/admin/clinic/rules")} testID="hub-numbers" />
         </Panel>
       </Group>
