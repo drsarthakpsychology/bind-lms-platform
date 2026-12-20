@@ -14,7 +14,7 @@ const h = vi.hoisted(() => ({
   weekRowsFail: false,
   studentsFail: false,
   students: [] as { id: string; publicName: string; cohortIds: string[] }[],
-  sent: [] as { title: string; html: string }[],
+  sent: [] as { title: string; html: string; userIds?: string[] }[],
   strict: [] as unknown[],
 }));
 
@@ -29,8 +29,8 @@ vi.mock("@/lib/standing/board", () => ({
 }));
 vi.mock("@/lib/notify/send", () => ({
   batchIdFor: (s: string) => s,
-  sendNotifications: async (m: { title: string; html: string }) => {
-    h.sent.push({ title: m.title, html: m.html });
+  sendNotifications: async (m: { title: string; html: string; userIds?: string[] }) => {
+    h.sent.push({ title: m.title, html: m.html, userIds: m.userIds });
     return { error: null, created: 1 };
   },
 }));
@@ -87,6 +87,20 @@ describe("weekly league job", () => {
     expect(snaps.map((s) => [s.user_id, s.percentile])).toEqual([["a", 99], ["b", 50], ["c", 0]].map(([id]) => [id, snaps.find((s) => s.user_id === id)!.percentile]));
     expect(snaps.find((s) => s.user_id === "a")!.percentile).toBeGreaterThan(snaps.find((s) => s.user_id === "b")!.percentile as number);
     expect(h.sent.some((m) => /top|percentile/.test(m.html))).toBe(true);
+  });
+
+  it("a student whose every batch has ended gets no standing notice; points are still saved", async () => {
+    h.db = makeTestDb({ cohorts: [{ id: "co-end", status: "ended", completed_at: "2026-12-01T00:00:00Z" }, { id: "co-run", status: "active" }] });
+    h.students = [
+      { id: "a", publicName: "Student a", cohortIds: ["co-end"] },
+      { id: "b", publicName: "Student b", cohortIds: ["co-end", "co-run"] },
+      { id: "c", publicName: "Student c", cohortIds: ["co-run"] },
+    ];
+    await runStandingJob(THURSDAY);
+    const told = h.sent.flatMap((m) => m.userIds ?? []);
+    expect(told).not.toContain("a");
+    expect(told.sort()).toEqual(["b", "c"]);
+    expect(saved(h.db as TestDb, "standing_snapshots").map((x) => x.user_id).sort()).toEqual(["a", "b", "c"]);
   });
 
   it("saves no percentile, and sends none, when the board could not be read", async () => {
