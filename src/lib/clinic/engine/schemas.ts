@@ -56,7 +56,7 @@ export const studentPatchSchema = z
 
 export const dayActionSchema = z.object({
   cohortId: uuid,
-  action: z.enum(["add", "remove", "move", "pin", "unpin", "fill"]),
+  action: z.enum(["add", "remove", "move", "pin", "unpin", "fill", "restore"]),
   userId: uuid,
   date,
   batch,
@@ -66,6 +66,17 @@ export const dayActionSchema = z.object({
   allowOver: z.boolean().optional(),
   version: z.number().int().min(0),
   reason: reason.optional(),
+  restore: z
+    .object({
+      userId: uuid,
+      date,
+      batch,
+      pinned: z.boolean(),
+      origin: z.enum(["legacy", "round", "engine", "admin"]),
+      unblock: z.boolean(),
+      awayBefore: z.object({ reason: z.string().max(300).nullable(), createdBy: uuid.nullable() }).nullable(),
+    })
+    .optional(),
 });
 
 export const availabilitySchema = z

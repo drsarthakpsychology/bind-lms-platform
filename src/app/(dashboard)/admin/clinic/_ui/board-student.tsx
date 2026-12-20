@@ -10,7 +10,7 @@ import { Fold } from "@/components/ds/parts";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { dayShort } from "@/components/clinic/format";
-import type { ClinicBatch, ClinicOpdBoardRow, ClinicOpdDayActionBody, ClinicOpdHistoryItem, ClinicOpdPriority, ClinicOpdWhy } from "@/lib/app-api/contract";
+import type { ClinicBatch, ClinicOpdBoardRow, ClinicOpdDayActionBody, ClinicOpdDayUndo, ClinicOpdHistoryItem, ClinicOpdPriority, ClinicOpdWhy } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { Empty, Facts, Field, Notice, Status, btn, control } from "../../_v2/kit";
 import { failText, type ActionRes, type BoardActions } from "./board-actions";
@@ -35,16 +35,17 @@ import {
 
 /* ------------------------------------------------------- day changes */
 
-type DayOp = { action: "add" | "remove" | "pin" | "unpin"; userId: string; date: string; batch: ClinicBatch; name: string | null; blockDate?: boolean; allowOver?: boolean };
+type DayOp = { action: "add" | "remove" | "pin" | "unpin" | "restore"; userId: string; date: string; batch: ClinicBatch; name: string | null; blockDate?: boolean; allowOver?: boolean; restore?: ClinicOpdDayUndo };
 type Full = { op: DayOp; sessions: { date: string; batch: ClinicBatch; used: number; seats: number }[] };
 
 /**
  * One student's day changes from anywhere on the board. Shows the change in a
- * toast with Undo (pin, unpin, add and remove put back exactly), asks only when
+ * toast with Undo only where the server can put things back exactly (pin,
+ * unpin, add; a remove only when it answered its own undo), asks only when
  * a session is full, and quietly retries once when the schedule moved on
  * since the page loaded.
  */
-export function useDayChange({ cohortId, version, setVersion, act, onDone }: { cohortId: string; version: number; setVersion: (v: number) => void; act: (b: ClinicOpdDayActionBody) => Promise<ActionRes<{ version: number }>>; onDone: () => void }) {
+export function useDayChange({ cohortId, version, setVersion, act, onDone }: { cohortId: string; version: number; setVersion: (v: number) => void; act: (b: ClinicOpdDayActionBody) => Promise<ActionRes<{ version: number; undo?: ClinicOpdDayUndo | null }>>; onDone: () => void }) {
   const ver = React.useRef(version);
   React.useEffect(() => {
     ver.current = version;
@@ -57,7 +58,7 @@ export function useDayChange({ cohortId, version, setVersion, act, onDone }: { c
   const send = React.useCallback(
     async (op: DayOp, opts: { undo?: boolean } = {}): Promise<boolean> => {
       setBusy(true);
-      const body = (v: number): ClinicOpdDayActionBody => ({ cohortId, action: op.action, userId: op.userId, date: op.date, batch: op.batch, version: v, ...(op.blockDate ? { blockDate: true } : {}), ...(op.allowOver ? { allowOver: true } : {}) });
+      const body = (v: number): ClinicOpdDayActionBody => ({ cohortId, action: op.action, userId: op.userId, date: op.date, batch: op.batch, version: v, ...(op.blockDate ? { blockDate: true } : {}), ...(op.allowOver ? { allowOver: true } : {}), ...(op.restore ? { restore: op.restore } : {}) });
       let r = await act(body(ver.current));
       const d = !r.ok ? (r.details as { status?: string; version?: number; sessions?: Full["sessions"] } | undefined) : undefined;
       if (!r.ok && d?.status === "stale" && typeof d.version === "number") {
@@ -77,16 +78,11 @@ export function useDayChange({ cohortId, version, setVersion, act, onDone }: { c
       }
       ver.current = r.data.version;
       setVersion(r.data.version);
-      const text = doneText(op.action, op.name, op);
+      const text = doneText(op.action === "restore" ? "add" : op.action, op.name, op);
+      const back = opts.undo || op.action === "restore" ? null : undoFor(op, r.data.undo);
       if (opts.undo) toast(`Undone. ${text}`);
-      else
-        toast.success(text, {
-          duration: 8000,
-          action: {
-            label: "Undo",
-            onClick: () => void again.current({ ...op, action: undoOf(op.action), allowOver: true, blockDate: false }, { undo: true }),
-          },
-        });
+      else if (!back) toast.success(text);
+      else toast.success(text, { duration: 8000, action: { label: "Undo", onClick: () => void again.current(back, { undo: true }) } });
       onDone();
       return true;
     },
@@ -128,6 +124,16 @@ export function useDayChange({ cohortId, version, setVersion, act, onDone }: { c
 }
 
 export type DayChange = ReturnType<typeof useDayChange>;
+
+/**
+ * The change that puts a day change back exactly, or null when there is none: a remove is undone
+ * only with the undo the server answered (the day's own pin and origin, and the block it made).
+ */
+export function undoFor(op: DayOp, undo: ClinicOpdDayUndo | null | undefined): DayOp | null {
+  if (op.action === "remove") return undo ? { userId: op.userId, date: undo.date, batch: undo.batch, name: op.name, action: "restore", restore: undo } : null;
+  if (op.action === "restore") return null;
+  return { ...op, action: undoOf(op.action), allowOver: true, blockDate: false };
+}
 
 /* ------------------------------------------------------- the panel */
 

@@ -208,8 +208,9 @@ describe("BoardView", () => {
     expect(screen.getByText("Tue 22 Dec, morning would have 7 of 6 seats.")).toBeTruthy();
   });
 
-  it("removing a kept day that can no longer happen gives Undo, which adds it back", async () => {
-    const a = actions();
+  it("removing a day offers Undo only with the server's exact undo, which restores it", async () => {
+    const undo = { userId: "u1", date: "2026-12-22", batch: "morning" as const, pinned: true, origin: "engine" as const, unblock: false, awayBefore: null };
+    const a = actions({ dayAction: vi.fn(async () => ok({ version: 8, row: null, undo })) });
     render(<BoardView board={board({ needsFix: [{ userId: "u1", name: "Asha Rao", date: "2026-12-22", batch: "morning", text: "Approved leave" }] })} today="2026-12-20" canWrite actions={a} />);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove" })));
     expect(a.dayAction).toHaveBeenCalledWith(expect.objectContaining({ action: "remove", userId: "u1", date: "2026-12-22", batch: "morning", version: 7 }));
@@ -217,7 +218,15 @@ describe("BoardView", () => {
     expect(text).toBe("Asha Rao removed from Tue 22 Dec, morning.");
     expect(opts.action.label).toBe("Undo");
     await act(async () => opts.action.onClick());
-    expect(a.dayAction).toHaveBeenLastCalledWith(expect.objectContaining({ action: "add", date: "2026-12-22", version: 8, allowOver: true }));
+    expect(a.dayAction).toHaveBeenLastCalledWith(expect.objectContaining({ action: "restore", date: "2026-12-22", batch: "morning", version: 8, restore: undo }));
+  });
+
+  it("a remove with no exact undo from the server shows no Undo", async () => {
+    const a = actions({ dayAction: vi.fn(async () => ok({ version: 8, row: null })) });
+    render(<BoardView board={board({ needsFix: [{ userId: "u1", name: "Asha Rao", date: "2026-12-22", batch: "morning", text: "x" }] })} today="2026-12-20" canWrite actions={a} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove" })));
+    expect(toast.success).toHaveBeenCalledWith("Asha Rao removed from Tue 22 Dec, morning.");
+    expect(toast.success.mock.calls[0]).toHaveLength(1);
   });
 
   it("a full session asks once; a stale version is retried quietly", async () => {

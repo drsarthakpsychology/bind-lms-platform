@@ -1,6 +1,6 @@
 import "server-only";
 import { ApiFail } from "@/lib/app-api/respond";
-import type { ClinicOpdApplyRefusal, ClinicOpdDayActionBody } from "@/lib/app-api/contract";
+import type { ClinicOpdApplyRefusal, ClinicOpdDayActionBody, ClinicOpdDayUndo } from "@/lib/app-api/contract";
 import { must, type Db } from "../data";
 import type { ApplyArgs } from "../opd-store";
 import { localDate, weekday } from "../time";
@@ -122,7 +122,7 @@ async function dayOf(db: Db, cohortId: string, userId: string, date: string, bat
  * origin "admin" (the planner never moves it), one history row with the reason,
  * and the cohort marked for re-planning. The caller has checked the permission.
  */
-export async function adminDayAction(db: Db, body: ClinicOpdDayActionBody, actor: string, now: number): Promise<{ version: number; changed: number }> {
+export async function adminDayAction(db: Db, body: ClinicOpdDayActionBody, actor: string, now: number): Promise<{ version: number; changed: number; undo?: ClinicOpdDayUndo | null }> {
   const { cohortId, userId, date, batch } = body;
   const raw = await opdSettingsRaw(db, cohortId);
   if (!raw) throw new ApiFail("unavailable", OPD_NOT_READY);
@@ -148,6 +148,8 @@ export async function adminDayAction(db: Db, body: ClinicOpdDayActionBody, actor
     p_mark_dirty: "admin_edit",
   };
   const today = localDate(now);
+  let removed: DayRow | null = null;
+  let awayBefore: AwayRow | null = null;
   const needDay = async () => {
     const d = await dayOf(db, cohortId, userId, date, batch);
     if (!d) throw new ApiFail("not_found", "That OPD day was not found. Reload and try again.");
@@ -164,8 +166,27 @@ export async function adminDayAction(db: Db, body: ClinicOpdDayActionBody, actor
     }
     case "remove": {
       const d = await needDay();
+      removed = d;
+      if (body.blockDate) awayBefore = await awayRowOf(db, cohortId, userId, d.date);
       args.p_delete.push(d.id);
-      args.p_events.push({ ...base, action: "removed", assignment_id: d.id, from_date: d.date, from_batch: d.batch, facts: body.blockDate ? { blocked: true } : {} });
+      args.p_events.push({
+        ...base,
+        action: "removed",
+        assignment_id: d.id,
+        from_date: d.date,
+        from_batch: d.batch,
+        facts: body.blockDate ? { blocked: true, ...(awayBefore?.kind === "away" ? { replacedAway: { reason: awayBefore.reason ?? null } } : {}) } : {},
+      });
+      break;
+    }
+    case "restore": {
+      // Undo of a remove: the same day back with its own pin and origin, and the block it made taken away.
+      const r = body.restore;
+      if (!r || r.userId !== userId || r.date !== date || r.batch !== batch) throw new ApiFail("bad_request", "This undo does not match the day. Reload and change it by hand.");
+      if (weekday(date) === 0) throw new ApiFail("bad_request", "There is no OPD on Sundays.", { fields: ["date"] });
+      args.p_insert.push({ user_id: userId, date, batch, pinned: r.pinned });
+      args.p_events.push({ ...base, action: "added", to_date: date, to_batch: batch, facts: { by: "undo", origin: r.origin } });
+      args.p_allow_over = true;
       break;
     }
     case "move": {
@@ -192,12 +213,59 @@ export async function adminDayAction(db: Db, body: ClinicOpdDayActionBody, actor
   }
   const r = await callApply(db, args);
   if (!r.ok) throw refusalError(r, c.name);
-  if (body.action === "remove" && body.blockDate) {
-    const blocked = softOpd(
-      await db.from("clinic_opd_away").upsert({ cohort_id: cohortId, user_id: userId, date, kind: "blocked", reason, created_by: actor }, { onConflict: "cohort_id,user_id,date" }),
-      null,
-    );
-    void blocked;
+  const version = r.version ?? body.version + 1;
+  const changed = (r.inserted ?? 0) + (r.deleted ?? 0) + args.p_pin.length;
+  if (body.action === "restore" && body.restore) {
+    await restoreAfter(db, cohortId, userId, date, batch, body.restore);
+    return { version, changed, undo: null };
   }
-  return { version: r.version ?? body.version + 1, changed: (r.inserted ?? 0) + (r.deleted ?? 0) + args.p_pin.length };
+  let blockMade = false;
+  if (body.action === "remove" && body.blockDate) {
+    // A block on a date the student marked away themselves keeps that mark in the history and in the undo.
+    if (awayBefore?.kind !== "blocked") {
+      const res = await db.from("clinic_opd_away").upsert({ cohort_id: cohortId, user_id: userId, date, kind: "blocked", reason, created_by: actor }, { onConflict: "cohort_id,user_id,date" });
+      blockMade = !(res as { error?: unknown }).error;
+    }
+  }
+  if (body.action === "remove" && removed) {
+    const undo: ClinicOpdDayUndo = {
+      userId,
+      date: removed.date,
+      batch: removed.batch,
+      pinned: Boolean(removed.pinned),
+      origin: originOf(removed.origin),
+      unblock: blockMade,
+      awayBefore: blockMade && awayBefore?.kind === "away" ? { reason: awayBefore.reason ?? null, createdBy: awayBefore.created_by ?? null } : null,
+    };
+    return { version, changed, undo };
+  }
+  return { version, changed };
+}
+
+type AwayRow = { kind: "away" | "blocked"; reason?: string | null; created_by?: string | null };
+
+async function awayRowOf(db: Db, cohortId: string, userId: string, date: string): Promise<AwayRow | null> {
+  const r = await db.from("clinic_opd_away").select("kind, reason, created_by").eq("cohort_id", cohortId).eq("user_id", userId).eq("date", date).maybeSingle();
+  const row = softOpd(r as never, null as AwayRow | null);
+  // A copy: the block written next must not change what was there before.
+  return row ? { kind: row.kind, reason: row.reason ?? null, created_by: row.created_by ?? null } : null;
+}
+
+const ORIGINS = ["legacy", "round", "engine", "admin"] as const;
+const originOf = (o: string | null | undefined): ClinicOpdDayUndo["origin"] => (ORIGINS as readonly string[]).includes(o ?? "") ? (o as ClinicOpdDayUndo["origin"]) : "admin";
+
+/**
+ * After a restore was written (origin admin, the original pin): give the day back its own origin,
+ * remove the block the remove made, and put back the student's own away mark it replaced.
+ */
+async function restoreAfter(db: Db, cohortId: string, userId: string, date: string, batch: string, r: ClinicOpdDayUndo): Promise<void> {
+  if (r.origin !== "admin") {
+    await db.from("clinic_opd_assignments").update({ origin: r.origin }).eq("cohort_id", cohortId).eq("user_id", userId).eq("date", date).eq("batch", batch).eq("state", "published").eq("origin", "admin");
+  }
+  if (r.unblock) {
+    await db.from("clinic_opd_away").delete().eq("cohort_id", cohortId).eq("user_id", userId).eq("date", date).eq("kind", "blocked");
+    if (r.awayBefore) {
+      await db.from("clinic_opd_away").upsert({ cohort_id: cohortId, user_id: userId, date, kind: "away", reason: r.awayBefore.reason, created_by: r.awayBefore.createdBy }, { onConflict: "cohort_id,user_id,date" });
+    }
+  }
 }

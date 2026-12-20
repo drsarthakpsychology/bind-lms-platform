@@ -2718,9 +2718,21 @@ export type ClinicOpdStudentPatch = {
   reason?: string;
 };
 /** POST /clinic/admin/opd/days */
+/** What a remove answers so it can be undone exactly: the day's pin and origin, the block it made and the student's own away mark that block replaced. */
+export type ClinicOpdDayUndo = {
+  userId: string;
+  date: string;
+  batch: ClinicBatch;
+  pinned: boolean;
+  origin: "legacy" | "round" | "engine" | "admin";
+  /** The remove made a "do not give this date again" block (the undo takes it away). */
+  unblock: boolean;
+  /** The student's own away mark that block replaced (the undo puts it back). */
+  awayBefore: { reason: string | null; createdBy: string | null } | null;
+};
 export type ClinicOpdDayActionBody = {
   cohortId: string;
-  action: "add" | "remove" | "move" | "pin" | "unpin" | "fill";
+  action: "add" | "remove" | "move" | "pin" | "unpin" | "fill" | "restore";
   userId: string;
   date: string;
   batch: ClinicBatch;
@@ -2733,6 +2745,8 @@ export type ClinicOpdDayActionBody = {
   allowOver?: boolean;
   version: number;
   reason?: string;
+  /** restore: the undo a remove answered (puts the day back exactly). */
+  restore?: ClinicOpdDayUndo;
 };
 /** Why a day change was refused (409 or 422, in error.details). */
 export type ClinicOpdApplyRefusal = {
@@ -2744,7 +2758,7 @@ export type ClinicOpdApplyRefusal = {
   version?: number;
 };
 /** POST /clinic/admin/opd/days answer: the new schedule version (send it with the next change) and the student's row. */
-export type ClinicOpdDayActionResult = { version: number; row: ClinicOpdBoardRow | null };
+export type ClinicOpdDayActionResult = { version: number; row: ClinicOpdBoardRow | null; /** remove: send this back as action "restore" to undo it exactly. Absent when no exact undo exists. */ undo?: ClinicOpdDayUndo | null };
 /** GET /clinic/admin/opd/why?cohort=&user=&date=&batch= */
 export type ClinicOpdWhy = { why: string[]; others: string[]; rules: string[] };
 export type ClinicOpdHistoryItem = {

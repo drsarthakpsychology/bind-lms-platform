@@ -241,7 +241,7 @@ Admin routes (planned; reads any admin, writes the Super Admin or a View Admin w
 | POST | `/clinic/admin/opd/engine/run` | `ClinicOpdRunBody` | `ClinicOpdRun` |
 | POST | `/clinic/admin/opd/engine/runs/:id/apply` or `/discard` | `ClinicOpdRunBody` | `ClinicOpdRun` |
 | PATCH | `/clinic/admin/opd/students/:userId` | `ClinicOpdStudentPatch` | `ClinicOpdBoardRow` |
-| POST | `/clinic/admin/opd/days` | `ClinicOpdDayActionBody` (409 with `ClinicOpdApplyRefusal`) | `ClinicOpdBoardRow` |
+| POST | `/clinic/admin/opd/days` | `ClinicOpdDayActionBody` (409 with `ClinicOpdApplyRefusal`). Action `restore` with `restore` (the `undo` a remove answered) puts a removed day back exactly: its pin and origin, the block it made taken away, the student's own away mark back. | `ClinicOpdDayActionResult` (a remove adds `undo`; no `undo` means no exact undo) |
 | GET | `/clinic/admin/opd/why` | `?cohort=&user=&date=&batch=` | `ClinicOpdWhy` |
 | GET | `/clinic/admin/opd/history` | `?cohort=&user=&entity=&cursor=` | `ClinicOpdHistory` |
 | POST | `/clinic/admin/opd/cases` | `ClinicOpdOfflineCasesBody` | `ClinicOpdCase[]` |

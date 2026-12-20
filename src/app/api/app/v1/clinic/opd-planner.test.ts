@@ -166,6 +166,34 @@ describe("OPD planner routes: admin day edits (never through the planner)", () =
     expect(tables().clinic_opd_away!.find((a) => a.user_id === sid(1))).toMatchObject({ date: "2026-12-16", kind: "blocked" });
   });
 
+  it("undo of a remove puts the day back exactly: its pin and origin, the block taken away, the student's own away mark back", async () => {
+    tables().clinic_opd_assignments!.push(dayRow({ id: "eng-1", user_id: sid(1), date: "2026-12-16", batch: "morning", origin: "engine", pinned: true }));
+    tables().clinic_opd_away!.push({ cohort_id: COHORT, user_id: sid(1), date: "2026-12-16", kind: "away", reason: "Exam", created_by: sid(1) });
+    const rm = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "remove", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0, blockDate: true });
+    expect(rm.status).toBe(200);
+    expect(rm.data.undo).toEqual({ userId: sid(1), date: "2026-12-16", batch: "morning", pinned: true, origin: "engine", unblock: true, awayBefore: { reason: "Exam", createdBy: sid(1) } });
+    expect(tables().clinic_opd_away!.find((a) => a.user_id === sid(1))).toMatchObject({ kind: "blocked" });
+    expect(tables().clinic_opd_events!.find((e) => e.action === "removed")!.facts).toMatchObject({ blocked: true, replacedAway: { reason: "Exam" } });
+    const back = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "restore", userId: sid(1), date: "2026-12-16", batch: "morning", version: rm.data.version, restore: rm.data.undo });
+    expect(back.status).toBe(200);
+    expect(back.data.undo ?? null).toBeNull();
+    expect(tables().clinic_opd_assignments!.find((a) => a.user_id === sid(1))).toMatchObject({ date: "2026-12-16", batch: "morning", origin: "engine", pinned: true });
+    expect(tables().clinic_opd_away!.filter((a) => a.user_id === sid(1))).toEqual([expect.objectContaining({ kind: "away", reason: "Exam", created_by: sid(1) })]);
+  });
+
+  it("a plain remove undoes without touching blocks; a block on an already blocked date is not taken away by the undo", async () => {
+    tables().clinic_opd_assignments!.push(dayRow({ user_id: sid(1), date: "2026-12-16", batch: "morning" }));
+    tables().clinic_opd_away!.push({ cohort_id: COHORT, user_id: sid(1), date: "2026-12-17", kind: "blocked", reason: null, created_by: ADMIN_ID });
+    const rm = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "remove", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 });
+    expect(rm.data.undo).toMatchObject({ origin: "legacy", pinned: false, unblock: false, awayBefore: null });
+    tables().clinic_opd_assignments!.push(dayRow({ user_id: sid(1), date: "2026-12-17", batch: "evening" }));
+    const rm2 = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "remove", userId: sid(1), date: "2026-12-17", batch: "evening", version: rm.data.version, blockDate: true });
+    expect(rm2.data.undo).toMatchObject({ unblock: false });
+    // A restore that does not match the day is refused.
+    const bad = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "restore", userId: sid(1), date: "2026-12-18", batch: "morning", version: rm2.data.version, restore: rm.data.undo });
+    expect(bad.status).toBe(400);
+  });
+
   it("a full session asks first; allowOver adds anyway", async () => {
     tables().clinic_opd_assignments!.push(dayRow({ user_id: STUDENT_ID, date: "2026-12-16", batch: "morning" }), dayRow({ user_id: sid(2), date: "2026-12-16", batch: "morning" }));
     const full = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "add", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 });

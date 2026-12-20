@@ -147,7 +147,7 @@ export async function dayAction(db: Db, who: Who, body: ClinicOpdDayActionBody, 
   await writable(db, who, body.cohortId);
   const r = await adminDayAction(db, body, who!.id, now);
   await sendScheduleNotices(db, body.cohortId, now, sendNotifications).catch((e: unknown) => console.warn("opd notice after admin edit:", e instanceof Error ? e.message : e));
-  return { version: r.version, row: await boardRowOf(db, body.cohortId, body.userId, now) };
+  return { version: r.version, row: await boardRowOf(db, body.cohortId, body.userId, now), ...(r.undo !== undefined ? { undo: r.undo } : {}) };
 }
 
 export async function why(db: Db, cohort: string | null, userId: string, date: string, batch: ClinicBatch, now: number): Promise<ClinicOpdWhy> {

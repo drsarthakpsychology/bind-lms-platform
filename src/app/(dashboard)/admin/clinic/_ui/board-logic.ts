@@ -252,6 +252,7 @@ export function pastDayText(d: OpdStudentDay): string {
 
 /** The undo of a day change, when there is one that puts things back exactly. */
 export function undoOf(action: "add" | "remove" | "pin" | "unpin"): "add" | "remove" | "pin" | "unpin" {
+  // A remove is undone with the server's own restore (see undoFor in board-student.tsx); "add" here is only the shape.
   return action === "add" ? "remove" : action === "remove" ? "add" : action === "pin" ? "unpin" : "pin";
 }
 
