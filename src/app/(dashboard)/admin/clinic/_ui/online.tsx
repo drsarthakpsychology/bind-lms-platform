@@ -233,6 +233,14 @@ export function assignLine(r: Pick<ClinicOnlineAssignResult, "marked" | "held" |
   return `${parts.join(". ")}.${skipped ? ` Left as they are: ${why.join(", ")}.` : ""}`;
 }
 
+/** What a press would do, shown before Confirm (the server's own count, nothing saved yet). */
+export function previewLine(r: Pick<ClinicOnlineAssignResult, "marked" | "held" | "skipped" | "students" | "sessions">): string {
+  const skipped = r.skipped.inPerson + r.skipped.onLeave;
+  const parts = [`${r.marked} will be marked online`, `${r.held} held for future classes`, `${skipped} skipped (came in person or on leave)`];
+  const already = r.skipped.already ? ` ${r.skipped.already} already online.` : "";
+  return `${r.students} ${r.students === 1 ? "student" : "students"}, ${r.sessions.length} ${r.sessions.length === 1 ? "class" : "classes"}: ${parts.join(", ")}.${already}`;
+}
+
 export function OnlineAssign({
   data,
   canWrite,
@@ -266,13 +274,31 @@ export function OnlineAssign({
   const allShown = shownIds.length > 0 && shownIds.every((id) => students.has(id));
   const ready = students.size > 0 && (mode === "pick" ? classes.size > 0 : days.size > 0 && Boolean(from) && Boolean(to));
 
-  async function go() {
-    if (!ready || busy || !data.cohortId) return;
+  // The press asks the server what would happen (dryRun) and shows it; only Confirm saves.
+  const body: ClinicOnlineAssignBody | null = data.cohortId
+    ? { cohortId: data.cohortId, userIds: [...students].sort(), reason: reason.trim() || undefined, ...(mode === "pick" ? { sessionIds: [...classes].filter((id) => data.sessions.some((x) => x.id === id)).sort() } : { rule: { weekdays: [...days].sort(), from, to } }) }
+    : null;
+  const bodyKey = JSON.stringify(body);
+  const [preview, setPreview] = React.useState<{ key: string; line: string; nothing: boolean } | null>(null);
+  const showPreview = preview && preview.key === bodyKey ? preview : null;
+
+  async function check() {
+    if (!ready || busy || !body) return;
     setBusy(true);
     setMsg(null);
-    const body: ClinicOnlineAssignBody = { cohortId: data.cohortId, userIds: [...students], reason: reason.trim() || undefined, ...(mode === "pick" ? { sessionIds: [...classes] } : { rule: { weekdays: [...days].sort(), from, to } }) };
+    const res = await actions.assign({ ...body, dryRun: true }).catch(() => ({ ok: false as const, error: UNREACHABLE }));
+    setBusy(false);
+    if (!res.ok) return setMsg({ ok: false, text: res.error });
+    setPreview({ key: bodyKey, line: previewLine(res.data), nothing: res.data.marked + res.data.held === 0 });
+  }
+
+  async function confirm() {
+    if (!showPreview || busy || !body) return;
+    setBusy(true);
+    setMsg(null);
     const res = await actions.assign(body).catch(() => ({ ok: false as const, error: UNREACHABLE }));
     setBusy(false);
+    setPreview(null);
     if (!res.ok) return setMsg({ ok: false, text: `Not saved. ${res.error}` });
     const line = assignLine(res.data);
     setMsg({ ok: true, text: line });
@@ -377,10 +403,27 @@ export function OnlineAssign({
             <Field label="Reason (optional)" className="md:w-80">
               <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="College on Tuesdays" className={control} />
             </Field>
-            <button type="button" disabled={!ready || busy} aria-busy={busy} onClick={() => void go()} className={cn(btn.primary, "ds-press")}>
-              {busy ? "Saving" : "Mark online present"}
-            </button>
+            {showPreview ? null : (
+              <button type="button" disabled={!ready || busy} aria-busy={busy} onClick={() => void check()} className={cn(btn.primary, "ds-press")}>
+                {busy ? "Checking" : "Mark online present"}
+              </button>
+            )}
           </div>
+          {showPreview ? (
+            <div role="status" className="flex min-w-0 flex-col gap-2 border-y border-[var(--ds-hairline)] py-3">
+              <p className="type-small [overflow-wrap:anywhere]">{showPreview.line}</p>
+              <div className="flex flex-wrap gap-2">
+                {showPreview.nothing ? null : (
+                  <button type="button" disabled={busy} aria-busy={busy} onClick={() => void confirm()} className={cn(btn.primary, "ds-press")}>
+                    {busy ? "Saving" : "Confirm"}
+                  </button>
+                )}
+                <button type="button" disabled={busy} onClick={() => setPreview(null)} className={btn.quiet}>
+                  {showPreview.nothing ? "Close" : "Cancel"}
+                </button>
+              </div>
+            </div>
+          ) : null}
           {msg ? (
             <p role={msg.ok ? "status" : "alert"} className={cn("type-small [overflow-wrap:anywhere]", msg.ok ? "text-muted-foreground" : "text-status-alert-fg")}>
               {msg.text}

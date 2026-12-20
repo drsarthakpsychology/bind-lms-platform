@@ -1,6 +1,7 @@
 import "server-only";
 import { tableMissing } from "@/lib/app-api/devices";
-import { markDue, onlineAttendance, type OnlineMarkRow } from "./online";
+import { notifyClinic } from "@/lib/notify/clinic";
+import { markDue, NOTICE_GRACE_MS, onlineAttendance, type OnlineMarkRow } from "./online";
 import type { AttendanceRow, SessionRow } from "./types";
 
 /**
@@ -104,8 +105,43 @@ export async function marksForBundle(db: Db, cohortId: string, userId: string | 
   if (!marks) return null;
   try {
     await applyDueMarks(db, marks, sessionById, att, now);
+    await tellDue(db, marks, sessionById, now);
   } catch (e) {
     console.error("clinic online apply:", e instanceof Error ? e.message : e);
   }
   return marks;
+}
+
+const fmtDay = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+/**
+ * Tells each student about online present the admin gave, once it counts (the
+ * class is over) and 2 minutes after the action (so an Undo in that time sends
+ * nothing). One notice per student per action. Each mark is claimed first, so
+ * two readers at once never tell twice. Marks from a request were told at the
+ * decision.
+ */
+export async function tellDue(db: Db, marks: OnlineMarkRow[], sessionById: ReadonlyMap<string, SessionRow>, now: number): Promise<number> {
+  const at = (iso: string | null | undefined) => (iso ? Date.parse(iso) : now);
+  const due = marks.filter((m) => m.source === "admin" && m.outcome === "online" && m.applied_at && "notified_at" in m && !m.notified_at && Math.max(at(m.applied_at), m.created_at ? Date.parse(m.created_at) : 0) + NOTICE_GRACE_MS <= now);
+  if (!due.length) return 0;
+  const stamp = new Date(now).toISOString();
+  const claimed = softOnline<{ id: string }[]>(await db.from("clinic_online_marks").update({ notified_at: stamp }).in("id", due.map((m) => m.id)).is("notified_at", null).select("id"), []);
+  if (!claimed?.length) return 0;
+  const mine = new Set(claimed.map((c) => c.id));
+  const groups = new Map<string, OnlineMarkRow[]>();
+  for (const m of due) {
+    if (!mine.has(m.id)) continue;
+    m.notified_at = stamp;
+    const k = `${m.user_id}|${m.batch_id ?? ""}`;
+    groups.set(k, [...(groups.get(k) ?? []), m]);
+  }
+  let sent = 0;
+  for (const list of groups.values()) {
+    const first = sessionById.get(list[0]!.session_id);
+    const what = list.length === 1 && first ? `${first.title} on ${fmtDay(first.date)}` : `${list.length} classes`;
+    const reason = list[0]!.reason && list.every((m) => m.reason === list[0]!.reason) ? ` ${list[0]!.reason}` : "";
+    sent += await notifyClinic({ userIds: [list[0]!.user_id], title: "Online attendance added", text: `${what}: you are marked present online.${reason}`, sentBy: list[0]!.granted_by });
+  }
+  return sent;
 }

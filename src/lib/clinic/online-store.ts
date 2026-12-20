@@ -116,6 +116,7 @@ async function removeMarks(db: Db, marks: readonly Pick<OnlineMarkRow, "id">[]):
 
 /** New marks, one per student and class; one already there is left alone (on conflict do nothing). */
 async function insertMarks(db: Db, rows: readonly Omit<OnlineMarkRow, "id" | "applied_at" | "outcome" | "created_at">[]): Promise<void> {
+  // A mark from a request was told at the decision (notified_at set); one from the admin is told later.
   for (const part of chunk(rows, 500)) need(await db.from("clinic_online_marks").upsert(part.map((m) => ({ id: crypto.randomUUID(), ...m })), { onConflict: "session_id,user_id", ignoreDuplicates: true }), null);
 }
 
@@ -264,7 +265,7 @@ export async function decideOnline(db: Db, body: ClinicOnlineDecideBody, actor: 
   const sessions = await sessionsById(db, done.map((r) => r.session_id));
   if (to === "approved") {
     const live = done.filter((r) => sessions.has(r.session_id));
-    await insertMarks(db, live.map((r) => ({ cohort_id: cohortId, session_id: r.session_id, user_id: r.user_id, session_date: sessions.get(r.session_id)!.date, source: "request" as const, request_id: r.id, batch_id: batch!.id, reason: r.reason, granted_by: actor })));
+    await insertMarks(db, live.map((r) => ({ cohort_id: cohortId, session_id: r.session_id, user_id: r.user_id, session_date: sessions.get(r.session_id)!.date, source: "request" as const, request_id: r.id, batch_id: batch!.id, reason: r.reason, granted_by: actor, notified_at: stamp })));
   } else {
     const was = done.filter((r) => changes.find((c) => c.id === r.id)?.from === "approved").map((r) => r.id);
     if (was.length) await removeMarks(db, await marksOfRequests(db, was));
@@ -348,17 +349,14 @@ export async function assignOnline(db: Db, body: ClinicOnlineAssignBody, actor: 
 
   const reason = body.reason?.trim() || null;
   const batch = need(await db.from("clinic_online_batches").insert({ id: crypto.randomUUID(), cohort_id: cohortId, kind: "assign", actor, detail: { reason, userIds, sessionIds: sessions.map((s) => s.id) } }).select("id").single(), null as { id: string } | null)!;
-  await insertMarks(db, plan.make.map((p) => ({ cohort_id: cohortId, session_id: p.session.id, user_id: p.userId, session_date: p.session.date, source: "admin" as const, request_id: null, batch_id: batch.id, reason, granted_by: actor })));
+  await insertMarks(db, plan.make.map((p) => ({ cohort_id: cohortId, session_id: p.session.id, user_id: p.userId, session_date: p.session.date, source: "admin" as const, request_id: null, batch_id: batch.id, reason, granted_by: actor, notified_at: null })));
   const after = await applyFor(db, cohortId, sessions.map((s) => s.id), now);
   const mineNow = after.filter((m) => m.batch_id === batch.id);
   const applied = mineNow.filter((m) => m.outcome === "online").length;
   const held = mineNow.filter((m) => !m.applied_at).length;
 
-  const byUser = new Map<string, { title: string; date: string }[]>();
-  for (const p of plan.make) byUser.set(p.userId, [...(byUser.get(p.userId) ?? []), { title: p.session.title, date: p.session.date }]);
-  for (const [userId, list] of byUser) {
-    await notifyClinic({ userIds: [userId], title: "Online attendance added", text: `${noticeWhat(list)}: you are marked present online.${reason ? ` ${reason}` : ""}`, sentBy: actor });
-  }
+  // No notice now: each student is told once their marks count and 2 minutes have passed (see online-apply.ts tellDue),
+  // so an Undo straight away sends nothing, and a class still to come is told only after it.
   return result(batch.id, applied, held);
 }
 
@@ -389,7 +387,7 @@ export async function undoOnline(db: Db, batchId: string, actor: string, now: nu
     const again = back.filter((r) => r.status === "approved");
     if (again.length) {
       const sessions = await sessionsById(db, again.map((r) => r.session_id));
-      await insertMarks(db, again.map((r) => ({ cohort_id: r.cohort_id, session_id: r.session_id, user_id: r.user_id, session_date: sessions.get(r.session_id)?.date ?? todayOf(now), source: "request" as const, request_id: r.id, batch_id: null, reason: r.reason, granted_by: actor })));
+      await insertMarks(db, again.map((r) => ({ cohort_id: r.cohort_id, session_id: r.session_id, user_id: r.user_id, session_date: sessions.get(r.session_id)?.date ?? todayOf(now), source: "request" as const, request_id: r.id, batch_id: null, reason: r.reason, granted_by: actor, notified_at: stamp })));
     }
   }
   await applyFor(db, batch.cohort_id, touched, now);

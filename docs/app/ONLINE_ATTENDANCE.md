@@ -37,7 +37,14 @@ Types: the `ClinicOnline*` types at the end of `src/lib/app-api/contract.ts`
   and classes: listed ones, or every in-person class on chosen weekdays
   between two dates (at most six months; at most 5000 student and class
   pairs at once). Past and future. Skipped and counted: already online, came
-  in person, on approved leave. Each student gets one notice.
+  in person, on approved leave. The press first asks the server what would
+  happen (`dryRun`) and shows "X will be marked online, Y held for future
+  classes, Z skipped (came in person or on leave)"; only Confirm saves.
+- **Notices for Mark online** are not sent at the press. Each student is told
+  once per action, after their marks count (the class is over) and 2 minutes
+  have passed (`clinic_online_marks.notified_at`, `tellDue` in
+  online-apply.ts, run whenever clinic data is read). An Undo inside those 2
+  minutes sends nothing; a class still to come is told only after it.
 - **Undo**: every approve, decline and assign is one action with a
   `batchId`. Undo puts it back exactly: an assign's marks and the present rows
   they wrote are removed; decided requests return to their state before

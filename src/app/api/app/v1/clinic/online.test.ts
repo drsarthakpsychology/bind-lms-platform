@@ -297,6 +297,35 @@ describe("online attendance: the admin assigns", () => {
     expect(rows("clinic_attendance")[0]!.id).toBe("scan-p");
   });
 
+  it("students are told 2 minutes after the marks count, once per action; an Undo in that time sends nothing", async () => {
+    const told = () => rows("notifications").filter((n: Row) => n.title === "Online attendance added");
+    // Undone within the 2 minutes: nobody is ever told.
+    const first = await send(assign, "/clinic/admin/online/assign", T.admin, { cohortId: COHORT, userIds: [STUDENT_ID], sessionIds: [SAT] });
+    expect(told()).toHaveLength(0);
+    await send(undo, "/clinic/admin/online/undo", T.admin, { batchId: first.data.batchId });
+    at(NOW + 3 * 60_000);
+    await get(myAttendance, "/clinic/attendance", T.student);
+    expect(told()).toHaveLength(0);
+    // Kept: one notice per student, after the grace, never twice.
+    const r = await send(assign, "/clinic/admin/online/assign", T.admin, { cohortId: COHORT, userIds: [STUDENT_ID, PEER], sessionIds: [SAT, TUE1], reason: "College" });
+    expect(r.data).toMatchObject({ marked: 2, held: 2 });
+    await get(trackers, "/clinic/admin/trackers", T.admin);
+    expect(told()).toHaveLength(0);
+    at(NOW + 6 * 60_000);
+    await get(trackers, "/clinic/admin/trackers", T.admin);
+    expect(told().map((n: Row) => n.user_id).sort()).toEqual([STUDENT_ID, PEER].sort());
+    expect(told()[0]!.body).toMatch(/Therapy skills on .*: you are marked present online\. College/);
+    await get(trackers, "/clinic/admin/trackers", T.admin);
+    expect(told()).toHaveLength(2);
+    // Tuesday's class (held) is told only after it is over and counted.
+    at(Date.parse("2026-11-17T12:00:00Z"));
+    await get(trackers, "/clinic/admin/trackers", T.admin);
+    expect(told()).toHaveLength(2);
+    at(Date.parse("2026-11-17T12:03:00Z"));
+    await get(trackers, "/clinic/admin/trackers", T.admin);
+    expect(told()).toHaveLength(4);
+  });
+
   it("refuses OPD and other cohorts' students in words", async () => {
     const opd = await send(assign, "/clinic/admin/online/assign", T.admin, { cohortId: COHORT, userIds: [STUDENT_ID], sessionIds: [OPD] });
     expect(opd.status).toBe(400);
