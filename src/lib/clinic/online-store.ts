@@ -58,11 +58,10 @@ function soft<T>(r: Res<T>, fallback: T): T | null {
   return must(r, fallback);
 }
 
-/** Rows; the online step missing is a plain "not switched on yet". */
+/** Rows; the online step missing is a plain "not switched on yet" (a row that is simply not there stays null). */
 function need<T>(r: Res<T>, fallback: T): T {
-  const v = soft(r, fallback);
-  if (v === null) throw new ApiFail("unavailable", NOT_READY);
-  return v;
+  if (r.error && onlineMissing(r.error)) throw new ApiFail("unavailable", NOT_READY);
+  return must(r, fallback);
 }
 
 const fmtDay = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
@@ -117,7 +116,7 @@ async function removeMarks(db: Db, marks: readonly Pick<OnlineMarkRow, "id">[]):
 
 /** New marks, one per student and class; one already there is left alone (on conflict do nothing). */
 async function insertMarks(db: Db, rows: readonly Omit<OnlineMarkRow, "id" | "applied_at" | "outcome" | "created_at">[]): Promise<void> {
-  for (const part of chunk(rows, 500)) need(await db.from("clinic_online_marks").upsert(part, { onConflict: "session_id,user_id", ignoreDuplicates: true }), null);
+  for (const part of chunk(rows, 500)) need(await db.from("clinic_online_marks").upsert(part.map((m) => ({ id: crypto.randomUUID(), ...m })), { onConflict: "session_id,user_id", ignoreDuplicates: true }), null);
 }
 
 /* ------------------------------------------------------------ student */
@@ -178,7 +177,7 @@ export async function requestOnline(db: Db, userId: string, body: ClinicOnlineRe
   const reason = body.reason?.trim() || null;
   const r = await db
     .from("clinic_online_requests")
-    .insert(ids.map((session_id) => ({ cohort_id: m.cohortId, user_id: userId, session_id, reason, status: "pending" })))
+    .insert(ids.map((session_id) => ({ id: crypto.randomUUID(), cohort_id: m.cohortId, user_id: userId, session_id, reason, status: "pending" })))
     .select("*");
   if (r.error?.code === "23505") {
     // Two sends at once: the other one stored them.
@@ -249,8 +248,8 @@ export async function decideOnline(db: Db, body: ClinicOnlineDecideBody, actor: 
   if (!targets.length) return { changed: 0, skipped, batchId: null, requests: await queueRows(db, rows) };
 
   const stamp = new Date(now).toISOString();
-  const changes: NonNullable<OnlineBatchDetail["changes"]> = targets.map((r) => ({ id: r.id, from: r.status, to, decidedBy: r.decided_by, decidedAt: r.decided_at, note: r.decision_note }));
-  const batch = need(await db.from("clinic_online_batches").insert({ cohort_id: cohortId, kind: "decide", actor, detail: { changes, reason: note, userIds: [...new Set(targets.map((r) => r.user_id))], sessionIds: [...new Set(targets.map((r) => r.session_id))] } }).select("id").single(), null as { id: string } | null);
+  const changes: NonNullable<OnlineBatchDetail["changes"]> = targets.map((r) => ({ id: r.id, from: r.status, to, decidedBy: r.decided_by ?? null, decidedAt: r.decided_at ?? null, note: r.decision_note ?? null }));
+  const batch = need(await db.from("clinic_online_batches").insert({ id: crypto.randomUUID(), cohort_id: cohortId, kind: "decide", actor, detail: { changes, reason: note, userIds: [...new Set(targets.map((r) => r.user_id))], sessionIds: [...new Set(targets.map((r) => r.session_id))] } }).select("id").single(), null as { id: string } | null);
   const done: OnlineRequestRow[] = [];
   for (const r of targets) {
     // Only from the state it had: a student's withdraw or another admin's decision at the same moment wins.
@@ -267,7 +266,7 @@ export async function decideOnline(db: Db, body: ClinicOnlineDecideBody, actor: 
     const live = done.filter((r) => sessions.has(r.session_id));
     await insertMarks(db, live.map((r) => ({ cohort_id: cohortId, session_id: r.session_id, user_id: r.user_id, session_date: sessions.get(r.session_id)!.date, source: "request" as const, request_id: r.id, batch_id: batch!.id, reason: r.reason, granted_by: actor })));
   } else {
-    const was = done.filter((r) => targets.find((t) => t.id === r.id)?.status === "approved").map((r) => r.id);
+    const was = done.filter((r) => changes.find((c) => c.id === r.id)?.from === "approved").map((r) => r.id);
     if (was.length) await removeMarks(db, await marksOfRequests(db, was));
   }
   await applyFor(db, cohortId, done.map((r) => r.session_id), now);
@@ -348,7 +347,7 @@ export async function assignOnline(db: Db, body: ClinicOnlineAssignBody, actor: 
   if (body.dryRun || !plan.make.length) return result(null, dueNow, plan.make.length - dueNow);
 
   const reason = body.reason?.trim() || null;
-  const batch = need(await db.from("clinic_online_batches").insert({ cohort_id: cohortId, kind: "assign", actor, detail: { reason, userIds, sessionIds: sessions.map((s) => s.id) } }).select("id").single(), null as { id: string } | null)!;
+  const batch = need(await db.from("clinic_online_batches").insert({ id: crypto.randomUUID(), cohort_id: cohortId, kind: "assign", actor, detail: { reason, userIds, sessionIds: sessions.map((s) => s.id) } }).select("id").single(), null as { id: string } | null)!;
   await insertMarks(db, plan.make.map((p) => ({ cohort_id: cohortId, session_id: p.session.id, user_id: p.userId, session_date: p.session.date, source: "admin" as const, request_id: null, batch_id: batch.id, reason, granted_by: actor })));
   const after = await applyFor(db, cohortId, sessions.map((s) => s.id), now);
   const mineNow = after.filter((m) => m.batch_id === batch.id);
