@@ -31,6 +31,8 @@ import { POST as days } from "./admin/opd/days/route";
 import { GET as whyGet } from "./admin/opd/why/route";
 import { GET as historyGet } from "./admin/opd/history/route";
 import { PUT as availability } from "./opd/availability/route";
+import { GET as myOpdGet } from "./opd/route";
+import { GET as todayGet } from "./today/route";
 import { PATCH as cohortPatch } from "../admin/cohorts/[id]/route";
 import { dayAction, setRules } from "@/lib/clinic/engine/ops";
 import { clinicDb } from "@/lib/clinic/db";
@@ -271,6 +273,19 @@ describe("student availability", () => {
   });
 });
 
+describe("GET /clinic/opd and /clinic/today carry the plan", () => {
+  it("adds plan and opdPlan for the student, keeping every older field", async () => {
+    tables().clinic_opd_assignments!.push(dayRow({ user_id: STUDENT_ID, date: "2026-12-16", batch: "morning" }));
+    const opd = await get(myOpdGet as Fn, "/clinic/opd", T.student);
+    expect(opd.status).toBe(200);
+    expect(opd.data).toHaveProperty("quota");
+    expect(opd.data.plan).toMatchObject({ tentative: true, upcoming: [expect.objectContaining({ date: "2026-12-16", batch: "morning" })] });
+    const today = await get(todayGet as Fn, "/clinic/today", T.student);
+    expect(today.status).toBe(200);
+    expect(today.data.opdPlan).toMatchObject({ next: expect.objectContaining({ date: "2026-12-16", batch: "morning" }) });
+  });
+});
+
 describe("before the OPD planning database update", () => {
   beforeEach(() => {
     seed({ missing: ["clinic_opd_runs", "clinic_opd_events", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_away", "clinic_opd_start_rules", "clinic_case_records", "clinic_case_papers", "staff_permissions"] });
@@ -286,6 +301,15 @@ describe("before the OPD planning database update", () => {
     expect((await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "add", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 })).status).toBe(503);
     expect((await send(availability as Fn, "/clinic/opd/availability", T.student, { away: [] }, "PUT")).status).toBe(503);
     expect((await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.admin, { complete: true }, "PATCH", { id: COHORT })).status).toBe(503);
+  });
+
+  it("GET /clinic/opd and /clinic/today answer as before, with no plan", async () => {
+    const opd = await get(myOpdGet as Fn, "/clinic/opd", T.student);
+    expect(opd.status).toBe(200);
+    expect(opd.data).not.toHaveProperty("plan");
+    const today = await get(todayGet as Fn, "/clinic/today", T.student);
+    expect(today.status).toBe(200);
+    expect(today.data).not.toHaveProperty("opdPlan");
   });
 });
 

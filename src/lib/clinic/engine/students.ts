@@ -3,6 +3,7 @@ import { ApiFail } from "@/lib/app-api/respond";
 import type {
   ClinicBatch,
   ClinicMyOpdPlan,
+  ClinicTodayOpdPlanFields,
   ClinicOpdAvailabilityBody,
   ClinicOpdBoardRow,
   ClinicOpdDurationKey,
@@ -391,4 +392,17 @@ export async function saveAvailability(db: Db, userId: string, body: ClinicOpdAv
   const plan = await myOpdPlan(db, userId, cohortId, now);
   if (!plan) throw new ApiFail("unavailable", OPD_NOT_READY);
   return plan;
+}
+
+/** GET /clinic/today `opdPlan`: the small card from the full plan (null when there is none). */
+export function todayOpdPlan(plan: ClinicMyOpdPlan | null): NonNullable<ClinicTodayOpdPlanFields["opdPlan"]> | null {
+  if (!plan) return null;
+  const n = plan.upcoming[0] ?? null;
+  return {
+    status: plan.status,
+    next: n ? { date: n.date, batch: n.batch, start: n.start, end: n.end } : null,
+    casesDone: plan.cases.done,
+    casesRequired: plan.cases.required,
+    papersDue: plan.papers.due + plan.papers.overdue + plan.papers.changes,
+  };
 }
