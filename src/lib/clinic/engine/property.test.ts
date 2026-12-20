@@ -3,7 +3,7 @@ import { addDays, mondayOf, weekday } from "../time";
 import { checkPlan } from "./check";
 import { hasDash } from "./explain";
 import { nextInput, planOpd } from "./plan";
-import { pileUpCohort, randomCohort, shuffled } from "./testkit";
+import { pileUpCohort, randomCohort, shuffled, withPairs } from "./testkit";
 import type { EngineInput, EngineOutput, Shift } from "./types";
 
 const SEEDS = 400;
@@ -148,6 +148,61 @@ describe("OPD engine on overbooked pile-ups (0 to 2 seats, up to 5 days each, sa
   });
 });
 
+describe("OPD engine with students linked as travelling together (pairs and groups of three)", () => {
+  const gens: [string, (seed: number) => EngineInput, number][] = [
+    ["random cohorts", (seed) => withPairs(randomCohort(seed), seed), 400],
+    ["crowded cohorts", (seed) => withPairs(randomCohort(seed, { tight: true }), seed), 400],
+    ["overbooked pile-ups", (seed) => withPairs(pileUpCohort(seed), seed), 800],
+  ];
+  for (const [label, gen, seeds] of gens) {
+    it(`breaks no rule on ${label}: the independent checker passes, it settles, and a second run changes nothing`, () => {
+      const failures: string[] = [];
+      let splits = 0;
+      for (let seed = 1; seed <= seeds; seed++) {
+        const input = gen(seed);
+        const out = planOpd(input);
+        splits += out.pairSplits.length;
+        const v = checkPlan(input, out);
+        if (v.length) failures.push(`seed ${seed}: ${v.slice(0, 3).map((x) => `${x.rule} ${x.userId ?? ""} ${x.date ?? ""} ${x.text}`).join("; ")}`);
+        if (!out.stats.settled) failures.push(`seed ${seed} did not settle`);
+        const next = nextInput(input, out);
+        const again = planOpd(next);
+        if (again.changes.length) failures.push(`seed ${seed}: second run changed ${again.changes.length} days`);
+        const v2 = checkPlan(next, again);
+        if (v2.length) failures.push(`seed ${seed} second run: ${v2[0]!.rule} ${v2[0]!.text}`);
+        for (const sp of out.pairSplits) for (const a of sp.apart) if (hasDash(a.text) || !a.text) failures.push(`seed ${seed}: bad split text`);
+      }
+      expect(failures).toEqual([]);
+      // The pair report is exercised.
+      expect(splits).toBeGreaterThan(0);
+    });
+
+    it(`gives the same plan in any order on ${label}`, () => {
+      for (let seed = 1; seed <= 150; seed++) {
+        const input = gen(seed);
+        expect(strip(planOpd(shuffled(input, seed * 11))), `seed ${seed}`).toBe(strip(planOpd(input)));
+      }
+    });
+  }
+
+  it("never gives a new day to a lower priority student over a waiting High student because of a travel partner", () => {
+    for (let seed = 1; seed <= 250; seed++) {
+      const input = withPairs(randomCohort(seed), seed);
+      const out = planOpd(input);
+      const highs = out.waiting.map((w) => input.students.find((s) => s.userId === w.userId)!).filter((s) => s.priority === "high" && s.status === "active");
+      for (const d of out.schedule) {
+        if (d.state === "kept") continue;
+        const other = input.students.find((s) => s.userId === d.userId)!;
+        if (other.priority === "high") continue;
+        for (const h of highs) {
+          if (!couldCome(input, out, h.userId, d.date, d.batch)) continue;
+          expect(out.ranks[d.userId]?.atRisk && !out.ranks[h.userId]?.atRisk, `seed ${seed}`).toBe(true);
+        }
+      }
+    }
+  });
+});
+
 describe("input hash", () => {
   it("changes when an input changes", () => {
     const input = randomCohort(3);
@@ -155,5 +210,8 @@ describe("input hash", () => {
     expect(planOpd({ ...input, today: "2030-01-01" }).inputHash).not.toBe(h);
     expect(planOpd({ ...input, students: input.students.map((s, i) => (i === 0 ? { ...s, done: s.done + 1 } : s)) }).inputHash).not.toBe(h);
     expect(planOpd({ ...input, holidays: ["2027-02-01"] }).inputHash).not.toBe(h);
+    expect(planOpd({ ...input, students: input.students.map((s, i) => (i === 0 ? { ...s, pairId: "g1" } : s)) }).inputHash).not.toBe(h);
+    // No pair set: the hash is the one from before pairs existed (no re-plan just because of the update).
+    expect(planOpd({ ...input, students: input.students.map((s) => ({ ...s, pairId: null })) }).inputHash).toBe(h);
   });
 });

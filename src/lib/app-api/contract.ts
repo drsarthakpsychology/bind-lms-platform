@@ -2751,6 +2751,8 @@ export type ClinicOpdBoardRow = {
   staffNote?: string | null;
   /** Every stretch of days away of this student that is not removed (counted, waiting, not approved), newest first (admins only; never in a student answer). Absent on older servers and before the update. */
   ranges?: ClinicOpdAwayRange[];
+  /** The students this student travels with, linked by an admin (admins only; never in a student answer). Absent on older servers and before the update. */
+  travelsWith?: ClinicOpdPairMember[];
 };
 /** GET /clinic/admin/opd/board?cohort=&list=&q=&sort= */
 export type ClinicOpdBoard = {
@@ -2773,7 +2775,17 @@ export type ClinicOpdBoard = {
   dirty: { since: string; reasons: string[] } | null;
   /** Stretches of days away waiting for approval. Absent on older servers and before the update. */
   awayRequests?: (ClinicOpdAwayRange & { userId: string; name: string | null })[];
+  /** Sessions where students who travel together are apart, with why, a few per group (admins only). Absent on older servers. */
+  pairSplits?: ClinicOpdPairSplitView[];
 };
+/** A student linked as travelling together (admins only). */
+export type ClinicOpdPairMember = { userId: string; name: string | null; roll: string | null };
+/** One session where linked students are apart: "Asha and Ravi split on Tue 5 Jan, morning: Ravi is away that day." date null: the "and more" line. */
+export type ClinicOpdPairSplitView = { pairId: string; date: string | null; batch: ClinicBatch | null; userIds: string[]; text: string };
+/** POST /clinic/admin/opd/pairs: link two to four students who travel together, by id or roll number. One already in a group: the others join it. */
+export type ClinicOpdPairBody = { cohortId: string; userIds?: string[]; rolls?: string[] };
+/** The group after linking, or as it was before an unlink (DELETE /clinic/admin/opd/pairs/:userId?cohort=), so linking them again is the Undo. */
+export type ClinicOpdPairResult = { pairId: string; members: ClinicOpdPairMember[] };
 /** PATCH /clinic/admin/opd/students/:userId (any of these, plus a reason). */
 export type ClinicOpdStudentPatch = {
   cohortId: string;
@@ -2921,9 +2933,23 @@ export type ClinicOpdEmailReminders = {
   lastRunOn: string | null;
   /** When the next reminder email goes out (ISO), null when switched off. Absent on older servers. */
   nextSendAt?: string | null;
+  /** "Your OPD days changed" email when a day is newly given or taken away for the next 2 days. Off unless switched on. Absent on older servers. */
+  changeEmails?: boolean;
+  /** False before the database update that allows the changed days email. Absent on older servers. */
+  changeEmailsReady?: boolean;
 };
-/** PUT body: any of the fields; `test: true` sends one to me only. */
-export type ClinicOpdEmailRemindersBody = Partial<Omit<ClinicOpdEmailReminders, "cohortId" | "lastRunOn" | "nextSendAt">> & { cohortId: string; test?: boolean };
+/**
+ * PUT body: any of the fields. `test: true` sends a test (it saves first): `testKind` picks the email
+ * (the schedule email by default, or the changed days email), `testAs` fills it with that student's
+ * real days, and `testTo` "student" sends it to that student instead of me (test accounts only).
+ */
+export type ClinicOpdEmailRemindersBody = Partial<Omit<ClinicOpdEmailReminders, "cohortId" | "lastRunOn" | "nextSendAt" | "changeEmailsReady">> & {
+  cohortId: string;
+  test?: boolean;
+  testKind?: "schedule" | "change";
+  testAs?: string | null;
+  testTo?: "me" | "student";
+};
 /** GET /clinic/admin/opd/papers/remove-old?cohort= (Super Admin): papers that may be removed (cohort completed more than 3 years ago). */
 export type ClinicOpdOldPapers = {
   cohortId: string;

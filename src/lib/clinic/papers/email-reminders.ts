@@ -11,6 +11,9 @@ import { isTestCohort } from "@/lib/test-mode/rules";
 import { assertSandbox, chunk, loadBundle, myVisits, quotaFor, type Db } from "../data";
 import { paperState, periodKey } from "../opd-store";
 import { addDays, instant, localDate, localTime, TIME_RE } from "../time";
+import { clockWords, timesOf } from "../teams";
+import { fmtSeat } from "../engine/explain";
+import { changeEmail } from "../engine/change-emails";
 import {
   PAPERS_NOT_READY,
   assertCohortOpen,
@@ -74,8 +77,9 @@ export function unknownFields(text: string): string[] {
 export function composeReminder(t: PersonalTarget, subject: string, body: string): { subject: string; text: string; html: string } {
   const vars: Record<string, string> = { first_name: mergeVars(t).first_name || "there", link: t.vars?.link ?? `${appUrl()}/opd` };
   const fill = (tpl: string) => plain(tpl.replace(FIELD_RE, (_w, k: string) => vars[k.toLowerCase()] ?? ""));
+  const days = t.vars?.days?.trim() ?? "";
   const extra = t.vars?.papers?.trim() ?? "";
-  const text = [fill(body).trim(), extra].filter(Boolean).join("\n\n");
+  const text = [fill(body).trim(), plain(days), extra].filter(Boolean).join("\n\n");
   return {
     subject: fill(subject).replace(/[\r\n]+/g, " ").trim().slice(0, 150),
     text,
@@ -97,7 +101,34 @@ type SettingsRow = {
   updated_at?: string | null;
   /** When emails were last switched on (2026_12_20_opd_followups.sql). Missing before it is pasted. */
   enabled_at?: string | null;
+  /** The changed days email (2026_12_20_opd_pairs_mail.sql). Missing before it is pasted. */
+  change_emails?: boolean | null;
+  change_emails_at?: string | null;
 };
+
+/** Said when the changed days email is switched on before its database update. */
+export const CHANGE_NOT_READY = "The changed days email starts once the OPD pairs and emails database update is run.";
+
+/** How many upcoming days the schedule email lists. */
+export const DAYS_LISTED = 6;
+
+/** The schedule email's line with the student's next OPD days (with the time of day), or a plain line when none are planned. */
+export function daysLine(days: readonly { date: string; batch: "morning" | "evening" }[], times: ReturnType<typeof timesOf>): string {
+  if (!days.length) return "No OPD days are planned for you right now.";
+  const shown = days.slice(0, DAYS_LISTED).map((d) => `${fmtSeat(d)}, ${clockWords(times[d.batch].start)} to ${clockWords(times[d.batch].end)}`);
+  const more = days.length > DAYS_LISTED ? ` And ${days.length - DAYS_LISTED} more in OPD.` : "";
+  return `Your next OPD days: ${shown.join("; ")}.${more}`;
+}
+
+/** Each student's planned OPD days from today on (published), in date order. */
+async function upcomingDays(db: Db, cohortId: string, today: string): Promise<Map<string, { date: string; batch: "morning" | "evening" }[]>> {
+  const rows = (await softAll<{ user_id: string; date: string; batch: "morning" | "evening" }>(() => db.from("clinic_opd_assignments").select("user_id, date, batch").eq("cohort_id", cohortId).eq("state", "published").gte("date", today).order("date"))) ?? [];
+  const out = new Map<string, { date: string; batch: "morning" | "evening" }[]>();
+  for (const r of rows.sort((a, b) => a.date.localeCompare(b.date) || (a.batch === b.batch ? 0 : a.batch === "morning" ? -1 : 1))) {
+    (out.get(r.user_id) ?? out.set(r.user_id, []).get(r.user_id)!).push({ date: r.date, batch: r.batch });
+  }
+  return out;
+}
 
 /**
  * The moment emails were switched on: enabled_at, or before that column exists the last save
@@ -108,7 +139,8 @@ export function switchedOnAt(r: Pick<SettingsRow, "enabled_at" | "updated_at">):
   return Number.isFinite(at) ? at : null;
 }
 
-const defaults = (cohortId: string): ClinicOpdEmailReminders => ({ cohortId, enabled: false, everyDays: 3, sendTime: "18:00", audience: "active", subject: DEFAULT_SUBJECT, body: DEFAULT_BODY, lastRunOn: null });
+// Owner, 20 Dec: the schedule email every 7 days unless the admin picks another number.
+const defaults = (cohortId: string): ClinicOpdEmailReminders => ({ cohortId, enabled: false, everyDays: 7, sendTime: "18:00", audience: "active", subject: DEFAULT_SUBJECT, body: DEFAULT_BODY, lastRunOn: null, changeEmails: false });
 
 function toView(r: SettingsRow): ClinicOpdEmailReminders {
   return {
@@ -120,6 +152,8 @@ function toView(r: SettingsRow): ClinicOpdEmailReminders {
     subject: r.subject?.trim() || DEFAULT_SUBJECT,
     body: r.body?.trim() || DEFAULT_BODY,
     lastRunOn: r.last_run_on ?? null,
+    changeEmails: Boolean(r.change_emails),
+    changeEmailsReady: "change_emails" in r,
   };
 }
 
@@ -140,14 +174,22 @@ export const remindersSchema = z
     audience: z.enum(["active", "papers", "all"]).optional(),
     subject: z.string().trim().min(1).max(150).optional(),
     body: z.string().trim().min(1).max(3000).optional(),
+    changeEmails: z.boolean().optional(),
     test: z.boolean().optional(),
+    testKind: z.enum(["schedule", "change"]).optional(),
+    testAs: z.string().uuid().nullable().optional(),
+    testTo: z.enum(["me", "student"]).optional(),
   })
   .strict();
 
 /** GET /clinic/admin/opd/email-reminders?cohort= (defaults, switched off, before the SQL). */
 export async function getReminders(db: Db, cohortId: string, now: number = Date.now()): Promise<ClinicOpdEmailReminders> {
   const r = soft((await db.from("clinic_opd_email_settings").select("*").eq("cohort_id", cohortId).maybeSingle()) as Res<SettingsRow>, null as SettingsRow | null);
-  if (!r) return defaults(cohortId);
+  if (!r) {
+    // No row yet: whether the changed days email can be switched on depends on its column being there.
+    const probe = (await db.from("clinic_opd_email_settings").select("change_emails").limit(1)) as Res<unknown>;
+    return { ...defaults(cohortId), changeEmailsReady: !probe.error };
+  }
   const v = toView(r);
   const next = nextSendAt(now, v.everyDays, v.sendTime, switchedOnAt(r), v.enabled);
   return { ...v, nextSendAt: next === null ? null : new Date(next).toISOString() };
@@ -156,7 +198,14 @@ export async function getReminders(db: Db, cohortId: string, now: number = Date.
 export type ComposeFn = (t: PersonalTarget & { email: string }) => { subject: string; text: string; html: string };
 export type SendFn = (targets: PersonalTarget[], input: ComposeInput, compose: ComposeFn) => Promise<PersonalReport>;
 
-/** PUT /clinic/admin/opd/email-reminders. Super Admin, or a View Admin with "opd.settings". `test` sends one to the admin only. */
+export const TEST_TO_REFUSED = "Test emails go only to you or to a test account. Pick a test student, or send it to yourself.";
+
+/**
+ * PUT /clinic/admin/opd/email-reminders. Super Admin, or a View Admin with "opd.settings".
+ * `test` saves first, then sends one test: the schedule email (default) or the changed days email
+ * (`testKind`), filled with a chosen student's real days (`testAs`), to me or (`testTo` "student")
+ * to that student when it is a test account.
+ */
 export async function putReminders(db: Db, who: Staff, body: z.infer<typeof remindersSchema>, now: number, send: SendFn): Promise<ClinicOpdEmailReminders & { test?: { sent: boolean; reason: string | null } }> {
   await requireStaff(db, who, "opd.settings", body.cohortId);
   await assertSandbox([body.cohortId]);
@@ -178,7 +227,19 @@ export async function putReminders(db: Db, who: Staff, body: z.infer<typeof remi
   };
   // Switched on now: remember when, so the period before this moment is never sent as a catch up.
   if (enabled && !cur.enabled) row.enabled_at = row.updated_at;
+  // The changed days email: only changes made after it was switched on are emailed.
+  if (body.changeEmails !== undefined) {
+    row.change_emails = body.changeEmails;
+    if (body.changeEmails && !cur.changeEmails) row.change_emails_at = row.updated_at;
+  }
   let saved0 = (await db.from("clinic_opd_email_settings").upsert(row, { onConflict: "cohort_id" })) as Res<unknown>;
+  if (saved0.error && ("change_emails" in row || "change_emails_at" in row) && (missingColumn(saved0.error, "change_emails") || missingColumn(saved0.error, "change_emails_at"))) {
+    // Before 2026_12_20_opd_pairs_mail.sql: switching it on needs the update; switching it off is already true.
+    if (body.changeEmails) throw new ApiFail("unavailable", CHANGE_NOT_READY);
+    delete row.change_emails;
+    delete row.change_emails_at;
+    saved0 = (await db.from("clinic_opd_email_settings").upsert(row, { onConflict: "cohort_id" })) as Res<unknown>;
+  }
   if (saved0.error && "enabled_at" in row && missingColumn(saved0.error, "enabled_at")) {
     // Before 2026_12_20_opd_followups.sql: updated_at (set just now) stands in for enabled_at.
     delete row.enabled_at;
@@ -189,16 +250,45 @@ export async function putReminders(db: Db, who: Staff, body: z.infer<typeof remi
   needStep(saved0, null);
   const saved = await getReminders(db, body.cohortId, now);
   if (!body.test) return saved;
-  const me = (await db.from("profiles").select("id, name, email").eq("id", who.id).maybeSingle()) as Res<{ id: string; name: string | null; email: string | null }>;
-  if (!me.data?.email) return { ...saved, test: { sent: false, reason: "Your account has no email address." } };
-  // The test shows what a student with papers needing attention gets.
-  const report = await send(
-    [{ email: me.data.email, name: me.data.name, vars: { link: `${appUrl()}/opd`, papers: papersLine(2) } }],
-    { subject: saved.subject, body: saved.body, templateId: `opd-reminder-test:${body.cohortId}:${now}`, sentBy: who.id },
-    (t) => composeReminder(t, saved.subject, saved.body),
-  );
+  return { ...saved, test: await sendTest(db, who, body, saved, now, send) };
+}
+
+/** One test email (see putReminders). */
+async function sendTest(db: Db, who: Staff, body: z.infer<typeof remindersSchema>, saved: ClinicOpdEmailReminders, now: number, send: SendFn): Promise<{ sent: boolean; reason: string | null }> {
+  type P = { id: string; name: string | null; email: string | null; is_test?: boolean | null };
+  const profile = async (id: string) => ((await db.from("profiles").select("id, name, email, is_test").eq("id", id).maybeSingle()) as Res<P>).data;
+  const me = await profile(who.id);
+  let as: P | null = null;
+  if (body.testAs) {
+    const member = ((await db.from("cohort_members").select("user_id").eq("cohort_id", body.cohortId).eq("user_id", body.testAs).maybeSingle()) as Res<{ user_id: string }>).data;
+    as = member ? await profile(body.testAs) : null;
+    if (!as) throw new ApiFail("not_found", "This student is not in this cohort. Reload and try again.");
+  }
+  const toStudent = body.testTo === "student";
+  if (toStudent && (!as || as.is_test !== true || !as.email || /\.invalid$/i.test(as.email))) throw new ApiFail("bad_request", TEST_TO_REFUSED);
+  const to = toStudent ? as! : me;
+  if (!to?.email) return { sent: false, reason: "Your account has no email address." };
+  const today = localDate(now);
+  const settings = ((await db.from("clinic_opd_settings").select("*").eq("cohort_id", body.cohortId).maybeSingle()) as Res<Record<string, unknown>>).data;
+  const times = timesOf(settings);
+  const theirDays = as ? ((await upcomingDays(db, body.cohortId, today)).get(as.id) ?? []) : [];
+  // The email reads as that student would get it (their name and days); without one, as me.
+  const target: PersonalTarget = { email: to.email, name: as?.name ?? me?.name ?? null };
+  const templateId = `opd-${body.testKind === "change" ? "change" : "reminder"}-test:${body.cohortId}:${now}`;
+  let report: PersonalReport;
+  if (body.testKind === "change") {
+    // A sample change: their next day (or tomorrow morning) as newly given.
+    const sample = theirDays.find((d) => d.date > today) ?? { date: addDays(today, 1), batch: "morning" as const };
+    const mail = (t: PersonalTarget) => changeEmail(t, { added: [sample], removed: [] }, times);
+    const m = mail(target);
+    report = await send([target], { subject: m.subject, body: m.text, templateId, sentBy: who.id }, (t) => mail(t));
+  } else {
+    // The test shows what a student with papers needing attention gets.
+    const vars = { link: `${appUrl()}/opd`, papers: papersLine(2), ...(as ? { days: daysLine(theirDays, times) } : {}) };
+    report = await send([{ ...target, vars }], { subject: saved.subject, body: saved.body, templateId, sentBy: who.id }, (t) => composeReminder(t, saved.subject, saved.body));
+  }
   const ok = report.sent.length + report.queued.length > 0;
-  return { ...saved, test: { sent: ok, reason: ok ? null : (report.error ?? report.failed[0]?.reason ?? report.skipped?.[0]?.reason ?? "Not sent.") } };
+  return { sent: ok, reason: ok ? null : (report.error ?? report.failed[0]?.reason ?? report.skipped?.[0]?.reason ?? "Not sent.") };
 }
 
 /* -------------------------------------------------------------- run */
@@ -345,7 +435,16 @@ async function runCohort(db: Db, s: SettingsRow, period: number, today: string, 
   const subject = s.subject?.trim() || DEFAULT_SUBJECT;
   const body = s.body?.trim() || DEFAULT_BODY;
   const link = `${appUrl()}/opd`;
-  const targets: PersonalTarget[] = claimed.map((u) => ({ email: people.get(u)!.email, name: people.get(u)!.name, vars: { link, papers: papersLine(owing.get(u) ?? 0) } }));
+  // Each student's next OPD days, with the time of day (a student who has finished OPD gets no days line).
+  const upcoming = await upcomingDays(db, cohortId, today);
+  const settings = ((await db.from("clinic_opd_settings").select("*").eq("cohort_id", cohortId).maybeSingle()) as Res<Record<string, unknown>>).data;
+  const times = timesOf(settings);
+  const finished = new Set(profiles.filter((p) => p.status === "finished_by_admin").map((p) => p.user_id));
+  const targets: PersonalTarget[] = claimed.map((u) => ({
+    email: people.get(u)!.email,
+    name: people.get(u)!.name,
+    vars: { link, papers: papersLine(owing.get(u) ?? 0), days: upcoming.get(u)?.length ? daysLine(upcoming.get(u)!, times) : audience === "active" && !finished.has(u) ? daysLine([], times) : "" },
+  }));
   const compose: ComposeFn = (t) => composeReminder(t, subject, body);
   const res = await send(targets, { subject, body, templateId: `opd-reminder:${cohortId}:${period}`, sentBy: s.updated_by ?? "00000000-0000-0000-0000-000000000000" }, compose);
   const byEmail = new Map((res.byEmail ?? []).map((b) => [b.email.toLowerCase(), b]));

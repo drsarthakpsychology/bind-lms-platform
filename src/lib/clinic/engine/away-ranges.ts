@@ -13,7 +13,8 @@ import { mine, myOpdPlan } from "./students";
 /**
  * Stretches of OPD days away (a week, a month), owner decision 20 Dec:
  *  - a student sets one in one go; up to MAX_SELF_DAYS calendar days is used at once, longer is
- *    saved as "pending" and the planner ignores it until an admin approves;
+ *    saved as "pending" and waits for an admin; the planner keeps the student off those dates
+ *    meanwhile (never plan a day they said they cannot come), and a declined one stops counting;
  *  - an admin can add, change, approve, decline or remove any stretch at any time (override);
  *  - the planner keeps the student off every Monday to Saturday date of an approved stretch
  *    (load.ts adds them to the dates away).
@@ -86,6 +87,9 @@ export async function readRanges(db: Db, cohortId: string, userId?: string | nul
   return r.data ?? [];
 }
 
+/** A stretch in this state keeps the student off its dates (approved, or waiting for the admin). */
+export const blocks = (s: string): boolean => s === "approved" || s === "pending";
+
 /** The Monday to Saturday dates of approved stretches, per student, from `from` on. */
 export function approvedDates(rows: readonly RangeRow[], from: string): Map<string, string[]> {
   const out = new Map<string, string[]>();
@@ -94,6 +98,24 @@ export function approvedDates(rows: readonly RangeRow[], from: string): Map<stri
     const list = out.get(r.user_id) ?? out.set(r.user_id, []).get(r.user_id)!;
     for (let d = r.from_date < from ? from : r.from_date; d <= r.to_date; d = addDays(d, 1)) if (weekday(d) !== 0) list.push(d);
   }
+  return out;
+}
+
+/**
+ * The Monday to Saturday dates the planner keeps a student off, from `from` on: approved
+ * stretches AND stretches still waiting for the admin (owner rule 20 Dec: never plan a student
+ * on a day they said they cannot come). A waiting stretch is not "approved" (the board still
+ * shows it as waiting and the admin can decline it); once declined or removed it no longer
+ * blocks anything and the next run may plan those dates.
+ */
+export function blockedDates(rows: readonly RangeRow[], from: string): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const r of rows) {
+    if (!blocks(r.status) || r.to_date < from) continue;
+    const list = out.get(r.user_id) ?? out.set(r.user_id, []).get(r.user_id)!;
+    for (let d = r.from_date < from ? from : r.from_date; d <= r.to_date; d = addDays(d, 1)) if (weekday(d) !== 0 && !list.includes(d)) list.push(d);
+  }
+  for (const list of out.values()) list.sort();
   return out;
 }
 
@@ -231,7 +253,7 @@ export async function addMyRange(db: Db, userId: string, body: { cohortId?: stri
     }
   } else range = res.data?.[0] && shown(res.data[0]) ? rangeView(res.data[0]) : null;
   await recordEvent(db, { cohort_id: m.cohortId, user_id: userId, entity: "student", action: "availability", actor: userId, after: { awayFrom: from, awayTo: to, status }, reason });
-  if (status === "approved") await markOpdDirty(db, m.cohortId, "availability", now);
+  if (blocks(status)) await markOpdDirty(db, m.cohortId, "availability", now);
   const plan = await myOpdPlan(db, userId, m.cohortId, now);
   if (!plan) throw new ApiFail("unavailable", OPD_NOT_READY);
   return { range, plan };
@@ -249,7 +271,7 @@ export async function removeMyRange(db: Db, userId: string, id: string, now: num
   if (r.status === "approved" && r.from_date < editableFrom) throw new ApiFail("conflict", "This stretch has started or starts in the next few days. Ask the admin to change it.");
   await write(db, db.from("clinic_opd_away_ranges").update({ status: "removed", updated_at: new Date(now).toISOString() }).eq("id", id).eq("user_id", userId).select("*"));
   await recordEvent(db, { cohort_id: r.cohort_id, user_id: userId, entity: "student", action: "availability", actor: userId, before: { awayFrom: r.from_date, awayTo: r.to_date, status: r.status } });
-  if (r.status === "approved") await markOpdDirty(db, r.cohort_id, "availability", now);
+  if (blocks(r.status)) await markOpdDirty(db, r.cohort_id, "availability", now);
   const plan = await myOpdPlan(db, userId, r.cohort_id, now);
   if (!plan) throw new ApiFail("unavailable", OPD_NOT_READY);
   return { range: null, plan };
@@ -295,7 +317,7 @@ export async function adminAddRange(db: Db, actor: string, body: { cohortId: str
   );
   if (!row || !shown(row)) throw new Error("the stretch was not saved");
   await recordEvent(db, { cohort_id: body.cohortId, user_id: body.userId, entity: "student", action: "availability", actor, after: { awayFrom: from, awayTo: to, status }, reason: body.reason ?? null });
-  if (status === "approved") await markOpdDirty(db, body.cohortId, "availability", now);
+  if (blocks(status)) await markOpdDirty(db, body.cohortId, "availability", now);
   return adminView(row);
 }
 
@@ -315,7 +337,7 @@ export async function adminPatchRange(db: Db, actor: string, id: string, body: {
   const row = await write(db, db.from("clinic_opd_away_ranges").update(patch).eq("id", id).select("*"));
   if (!row || !shown(row)) throw new ApiFail("not_found", "That stretch of days away was not found. Reload and try again.");
   await recordEvent(db, { cohort_id: r.cohort_id, user_id: r.user_id, entity: "student", action: "availability", actor, before: { awayFrom: r.from_date, awayTo: r.to_date, status: r.status }, after: { awayFrom: from, awayTo: to, status: row.status } });
-  if (r.status === "approved" || row.status === "approved") await markOpdDirty(db, r.cohort_id, "availability", now);
+  if (blocks(r.status) || blocks(row.status) || r.from_date !== from || r.to_date !== to) await markOpdDirty(db, r.cohort_id, "availability", now);
   // A stretch the student asked for: tell them the decision (approved days off are excused, no penalty).
   if (r.created_by === r.user_id && body.status && body.status !== r.status) {
     const days = from === to ? fmtDay(from) : `${fmtDay(from)} to ${fmtDay(to)}`;
@@ -340,7 +362,7 @@ export async function adminRemoveRange(db: Db, actor: string, id: string, cohort
   await openCohort(db, r.cohort_id);
   await write(db, db.from("clinic_opd_away_ranges").update({ status: "removed", updated_at: new Date(now).toISOString() }).eq("id", id).select("*"));
   await recordEvent(db, { cohort_id: r.cohort_id, user_id: r.user_id, entity: "student", action: "availability", actor, before: { awayFrom: r.from_date, awayTo: r.to_date, status: r.status } });
-  if (r.status === "approved") await markOpdDirty(db, r.cohort_id, "availability", now);
+  if (blocks(r.status)) await markOpdDirty(db, r.cohort_id, "availability", now);
   return adminView(r);
 }
 

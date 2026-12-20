@@ -10,11 +10,12 @@ import { Fold } from "@/components/ds/parts";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { dayShort } from "@/components/clinic/format";
-import type { ClinicBatch, ClinicOpdBoardRow, ClinicOpdDayActionBody, ClinicOpdDayUndo, ClinicOpdHistoryItem, ClinicOpdPriority, ClinicOpdWhy } from "@/lib/app-api/contract";
+import type { ClinicBatch, ClinicOpdBoardRow, ClinicOpdPairSplitView, ClinicOpdDayActionBody, ClinicOpdDayUndo, ClinicOpdHistoryItem, ClinicOpdPriority, ClinicOpdWhy } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { Empty, Facts, Field, Notice, Status, btn, control } from "../../_v2/kit";
 import { failText, type ActionRes, type BoardActions } from "./board-actions";
 import { StudentRanges } from "./board-ranges";
+import { TravelPair } from "./board-pairs";
 import {
   DURATION_OPTIONS,
   PRIORITY_LABEL,
@@ -158,15 +159,15 @@ function useLoad<T>(fn: () => Promise<ActionRes<T>>, deps: React.DependencyList)
   return { data: state?.data ?? null, error: state?.key === key ? state.error : null, loading: state?.key !== key, reload: () => setTick((t) => t + 1) };
 }
 
-export function StudentSheet({ row, cohortId, open, onClose, write, change, actions }: { row: ClinicOpdBoardRow | null; cohortId: string; open: boolean; onClose: () => void; write: boolean; change: DayChange; actions: BoardActions }) {
+export function StudentSheet({ row, cohortId, open, onClose, write, change, actions, rows = [], splits = [] }: { row: ClinicOpdBoardRow | null; cohortId: string; open: boolean; onClose: () => void; write: boolean; change: DayChange; actions: BoardActions; rows?: readonly ClinicOpdBoardRow[]; splits?: readonly ClinicOpdPairSplitView[] }) {
   return (
     <MobileBottomSheet open={open} onOpenChange={(o) => !o && onClose()} title={row?.name ?? "Student"} description={row ? [row.roll, row.duration?.label].filter(Boolean).join(" · ") || undefined : undefined} className="mx-auto max-w-2xl">
-      {open && row ? <Panel row={row} cohortId={cohortId} write={write} change={change} actions={actions} /> : null}
+      {open && row ? <Panel row={row} cohortId={cohortId} write={write} change={change} actions={actions} rows={rows} splits={splits} /> : null}
     </MobileBottomSheet>
   );
 }
 
-function Panel({ row, cohortId, write, change, actions }: { row: ClinicOpdBoardRow; cohortId: string; write: boolean; change: DayChange; actions: BoardActions }) {
+function Panel({ row, cohortId, write, change, actions, rows, splits }: { row: ClinicOpdBoardRow; cohortId: string; write: boolean; change: DayChange; actions: BoardActions; rows: readonly ClinicOpdBoardRow[]; splits: readonly ClinicOpdPairSplitView[] }) {
   const router = useRouter();
   const detail = useLoad(() => actions.detail(cohortId, row.userId), [cohortId, row.userId, row]);
   const st = rowState(row);
@@ -211,6 +212,8 @@ function Panel({ row, cohortId, write, change, actions }: { row: ClinicOpdBoardR
       </section>
 
       {d?.ranges ? <StudentRanges ranges={d.ranges} userId={row.userId} name={row.name} cohortId={cohortId} write={write} actions={actions} after={after} /> : null}
+
+      <TravelPair row={row} rows={rows} splits={splits} cohortId={cohortId} write={write} actions={actions} after={after} />
 
       {past.length ? (
         <Fold title={`Past days (${past.length})`}>

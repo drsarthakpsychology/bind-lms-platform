@@ -20,6 +20,7 @@ import { planOpd } from "./plan";
 import { casesLeft } from "./rank";
 import { pendingRequests, rangeView, shown } from "./away-ranges";
 import { impossibleDays, runView, type RunRow } from "./run";
+import { splitViews, travelsWith } from "./pairs";
 import type { EngineOutput } from "./types";
 
 /**
@@ -118,6 +119,9 @@ export async function boardRows(db: Db, loaded: Loaded, now: number): Promise<{ 
   const rangesBy = new Map<string, ReturnType<typeof rangeView>[]>();
   if (loaded.ranges) for (const r of loaded.ranges.filter(shown).sort((x, y) => (x.from_date < y.from_date ? 1 : x.from_date > y.from_date ? -1 : 0))) rangesBy.set(r.user_id, [...(rangesBy.get(r.user_id) ?? []), rangeView(r)]);
 
+  // Who each student travels with (admin links; admins only).
+  const partners = travelsWith(new Map(Object.entries(bundle.pairs ?? {})), loaded.names);
+
   const rows = input.students.map((s): ClinicOpdBoardRow => {
     const p = profiles.get(s.userId);
     const name = loaded.names.get(s.userId);
@@ -156,6 +160,8 @@ export async function boardRows(db: Db, loaded: Loaded, now: number): Promise<{ 
       note,
       staffNote: staff.get(s.userId)?.note?.trim() || null,
       ...(loaded.ranges ? { ranges: rangesBy.get(s.userId) ?? [] } : {}),
+      // Every row says who they travel with (maybe nobody) once pairs exist, so an admin can link a first partner.
+      ...(bundle.pairsReady || partners.has(s.userId) ? { travelsWith: partners.get(s.userId) ?? [] } : {}),
     };
   });
   return { rows, out };
@@ -228,6 +234,7 @@ export async function opdBoard(db: Db, who: Who, cohort: string | null | undefin
     proposal: waitingRun ? { ...runView(waitingRun, anyName), changes: proposalChanges } : null,
     dirty: s.dirty_at ? { since: s.dirty_at, reasons: dirtyReasons } : null,
     ...(awayRequests ? { awayRequests } : {}),
+    ...(out ? { pairSplits: splitViews(out.pairSplits, nameOf) } : {}),
   };
 }
 
