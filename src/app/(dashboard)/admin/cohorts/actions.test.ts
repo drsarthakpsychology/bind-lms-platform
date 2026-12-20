@@ -37,7 +37,7 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 
-import { addPeopleToCohort, setPersonCohorts } from "./actions";
+import { addPeopleToCohort, removeFromCohort, restoreToCohort, setPersonCohorts } from "./actions";
 
 beforeEach(() => {
   h.failOn = new Set();
@@ -100,5 +100,32 @@ describe("addPeopleToCohort", () => {
     const r = await addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full" });
     expect(r.rows).toEqual([{ email: "u1@x.co", outcome: "added", mailed: false, reason: undefined }]);
     expect(h.db.tables.course_enrollments.filter((e) => e.user_id === "u1").map((e) => e.course_id).sort()).toEqual(["course-a", "course-b"]);
+  });
+});
+
+describe("remove from a cohort, then Undo", () => {
+  const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const row = () => h.db.tables.cohort_members.find((m) => m.cohort_id === "old" && m.user_id === "u1");
+  it("Undo puts back the same row with its first join date", async () => {
+    h.db.tables.cohort_members[0] = { cohort_id: "old", user_id: "u1", added_at: "2026-11-01T10:00:00.000Z", added_by: A };
+    const r = await removeFromCohort("old", "u1");
+    expect(r.error).toBeNull();
+    expect(row()).toBeUndefined();
+    expect(r.was).toEqual({ addedAt: "2026-11-01T10:00:00.000Z", addedBy: A });
+    expect(await restoreToCohort("old", "u1", r.was!)).toEqual({ error: null });
+    expect(row()).toMatchObject({ added_at: "2026-11-01T10:00:00.000Z", added_by: A });
+  });
+  it("a join date that is not a real past date becomes now", async () => {
+    h.db.tables.cohort_members.length = 0;
+    const before = Date.now();
+    await restoreToCohort("old", "u1", { addedAt: "2999-01-01T00:00:00Z", addedBy: "not-an-id" });
+    const r1 = row()!;
+    expect(Date.parse(String(r1.added_at))).toBeGreaterThanOrEqual(before - 1000);
+    expect(Date.parse(String(r1.added_at))).toBeLessThanOrEqual(Date.now());
+    expect(r1.added_by).toBe("me");
+    h.db.tables.cohort_members.length = 0;
+    await restoreToCohort("old", "u1", { addedAt: "yesterday-ish", addedBy: null });
+    expect(Number.isFinite(Date.parse(String(row()!.added_at)))).toBe(true);
+    expect(row()!.added_by).toBeNull();
   });
 });

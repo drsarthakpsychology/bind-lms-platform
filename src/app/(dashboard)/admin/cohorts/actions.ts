@@ -232,10 +232,15 @@ export async function removeFromCohort(cohortId: string, userId: string): Promis
 
 /** Undo for removeFromCohort: the same membership row, with its first join date. Nothing else was deleted, so this is the whole reversal. */
 export async function restoreToCohort(cohortId: string, userId: string, was: RemovedMembership): Promise<Result> {
-  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+  const me = await requireSuperAdmin();
+  if (!me) return { error: "Not authorized." };
+  // The join date comes back from the browser: only a real date in the past is kept, anything else becomes now.
+  const at = Date.parse(String(was?.addedAt ?? ""));
+  const addedAt = Number.isFinite(at) && at <= Date.now() ? new Date(at).toISOString() : new Date().toISOString();
+  const addedBy = was?.addedBy === null ? null : typeof was?.addedBy === "string" && /^[0-9a-f-]{36}$/i.test(was.addedBy) ? was.addedBy : me.id;
   const { error } = await createAdminClient()
     .from("cohort_members")
-    .upsert({ cohort_id: cohortId, user_id: userId, added_at: was.addedAt, added_by: was.addedBy }, { onConflict: "cohort_id,user_id", ignoreDuplicates: true });
+    .upsert({ cohort_id: cohortId, user_id: userId, added_at: addedAt, added_by: addedBy }, { onConflict: "cohort_id,user_id", ignoreDuplicates: true });
   if (error) return { error: `Not put back. ${error.message} Add them again from the cohort page.` };
   refresh(cohortId);
   revalidatePath(`/admin/students/${userId}`);
