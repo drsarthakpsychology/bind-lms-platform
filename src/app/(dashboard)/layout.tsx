@@ -22,6 +22,8 @@ import { VIEW_MODE_COOKIE } from "./view-mode-constants";
 import { myLecturesHref } from "@/lib/courses/my-courses";
 import { loadShellData } from "@/lib/shell/layout-data";
 import { TestModeBar, TestModeSwitch } from "@/components/test-mode/test-mode-bar";
+import { Suspense } from "react";
+import { OpdMustFillGate } from "./_clinic/opd-must-fill-gate";
 
 export default async function DashboardLayout({
   children,
@@ -137,6 +139,12 @@ export default async function DashboardLayout({
       <UiV2Provider value={mode === "student" && uiV2For(flags, role)}>
         {testScope ? <TestModeBar as={testScope.as} /> : null}
         {gate}
+        {/* OPD preferences missing: the student's form over every page until saved (after the first-login details). */}
+        {!gate && role === "student" ? (
+          <Suspense fallback={null}>
+            <OpdMustFillGate userId={session.profile.id} role={role} />
+          </Suspense>
+        ) : null}
         {role === "student" ? <VisitTracker /> : null}
         {/* Sends queued work to the server and says so when a save keeps failing. */}
         <SaveStatus owner={ownerTag(session.profile.id)} />

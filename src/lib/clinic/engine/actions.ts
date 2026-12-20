@@ -23,6 +23,9 @@ import * as ops from "./ops";
 import * as s from "./schemas";
 import { addMyRange, removeMyRange } from "./away-ranges";
 import { myOpdPlan, saveAvailability } from "./students";
+import { clearOpdPrefs, opdPrefsSummary, setOpdList } from "./prefs-refill";
+import { adminCohort } from "../data";
+import { sendNotifications } from "@/lib/notify/send";
 
 export type OpdActionResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string; fields?: string[]; details?: Record<string, unknown> };
 
@@ -52,6 +55,27 @@ const cohort = (v: unknown) => (typeof v === "string" ? idOrNull(v) : null);
 const str = (v: unknown, max = 100) => (typeof v === "string" ? v.slice(0, max) : null);
 
 /* ------------------------------------------------------------- admin */
+
+/** The cohorts an admin may pick, and the one in use (for the OPD list before the planner is set up). */
+export async function opdCohorts(cohortId?: string | null) {
+  return run("admin", () => adminCohort(clinicDb(), cohort(cohortId)));
+}
+/** Super Admin: put students on the OPD list, or take them off (by id or pasted emails). */
+export async function opdSetList(body: unknown) {
+  const r = await run("super", (p) => setOpdList(clinicDb(), parse(s.opdListSchema, body), { id: p.id, email: p.email ?? null }, Date.now()), "opd-list");
+  if (r.ok) revalidatePath("/admin/clinic/opd-board");
+  return r;
+}
+/** Super Admin: how many students, on the list, filled and waiting (the confirm step). */
+export async function opdPrefsCount(cohortId: unknown) {
+  return run("super", () => opdPrefsSummary(clinicDb(), id(cohortId)));
+}
+/** Super Admin: delete every student's OPD preferences in the cohort and ask them to fill them again. No Undo. */
+export async function opdClearAllPrefs(body: unknown) {
+  const r = await run("super", (p) => clearOpdPrefs(clinicDb(), parse(s.prefsClearSchema, body), { notify: sendNotifications, actor: { id: p.id, email: p.email ?? null } }, Date.now()), "opd-run");
+  if (r.ok) revalidatePath("/admin/clinic/opd-board");
+  return r;
+}
 
 export async function opdBoard(cohortId?: string | null, q: { list?: string | null; q?: string | null; sort?: string | null } = {}) {
   return run("admin", (p) => ops.board(clinicDb(), p, cohort(cohortId), { list: str(q.list, 40), q: str(q.q), sort: str(q.sort, 20) }, Date.now()));

@@ -17,6 +17,7 @@ import { boardCalls, useBoard } from "../plan-api";
 import { BOARD_OFF } from "./board";
 import { TimeField } from "./session-day";
 import { ClinicLoaded, ClinicSectionsSkeleton, LineRow, Pills, Stepper } from "./kit";
+import { OpdListGroup } from "./opd-prefs";
 
 /**
  * The planner's rules of one cohort, as on the website's board settings: when
@@ -170,6 +171,7 @@ function RulesBody({ b }: { b: Board }) {
       {canAct ? null : <Notice testID="rules-readonly">{b.readOnly ? "This batch has ended, so it is view only. Reopen the batch to change anything." : READ_ONLY}</Notice>}
       <RulesForm key={JSON.stringify(rulesDraft(b.rules))} b={b} canAct={canAct} />
       <StartRules key={JSON.stringify(b.rules.startRules)} b={b} canAct={canAct} />
+      {canAct ? <OpdListGroup b={b} /> : null}
     </View>
   );
 }

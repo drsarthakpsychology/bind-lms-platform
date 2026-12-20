@@ -69,6 +69,12 @@ export type OpdStudentRow = {
   shift: ShiftChoice | null;
   start_override: string | null;
   end_override: string | null;
+  /**
+   * On the cohort's OPD list (2026_12_20_opd_refill.sql): true on it (asked to
+   * fill OPD preferences), false taken off by an admin (never planned, never
+   * asked), null or absent not decided (as before the list).
+   */
+  on_list?: boolean | null;
 };
 
 /** clinic_opd_student_staff: staff-only details (priority, note, cases per visit set by an admin). */
@@ -228,10 +234,39 @@ export function endDateFor(p: Pick<OpdStudentRow, "end_override" | "duration_key
   return days ? addDays(startDate, days - 1) : null;
 }
 
-/** The status the engine sees: needs_details when the length or time of day is missing. */
-export function statusFor(p: Pick<OpdStudentRow, "status" | "duration_key" | "duration_weeks" | "shift"> | null, fallbackShift: Shift | null | undefined): StudentStatus {
+/** The cohort uses an OPD list once any student is on it or taken off it; before that everyone is planned as before. */
+export function opdListInUse(profiles: readonly Pick<OpdStudentRow, "on_list">[]): boolean {
+  return profiles.some((p) => p.on_list === true || p.on_list === false);
+}
+
+/** One answer the planner needs from a student (the names of the availability form's fields). */
+export type OpdPrefField = "durationKey" | "durationWeeks" | "shift";
+
+/**
+ * "OPD preferences complete": the one rule, used by the planner, the student's
+ * plan card, the board and the must-fill pop-up. The planner needs how long the
+ * internship is (and how many weeks, for "other") and the time of day (the
+ * older morning or evening pick counts). Dates away are optional: none means
+ * they can come any open day. Empty: complete.
+ */
+export function missingOpdPrefs(p: Pick<OpdStudentRow, "duration_key" | "duration_weeks" | "shift"> | null, fallbackShift: Shift | null | undefined): OpdPrefField[] {
+  const out: OpdPrefField[] = [];
+  if (!p?.duration_key) out.push("durationKey");
+  else if (durationDays(p.duration_key, p.duration_weeks) === null) out.push("durationWeeks");
+  if (!(p?.shift ?? fallbackShift)) out.push("shift");
+  return out;
+}
+
+/**
+ * The status the engine sees: needs_details when the length or time of day is
+ * missing. Once any student of the cohort is on or off the OPD list
+ * (`listInUse`, see opdListInUse), only ticked students are planned.
+ */
+export function statusFor(p: Pick<OpdStudentRow, "status" | "duration_key" | "duration_weeks" | "shift" | "on_list"> | null, fallbackShift: Shift | null | undefined, listInUse = false): StudentStatus {
+  // Taken off the OPD list by an admin, or (once the cohort has an OPD list) not ticked: out of planning, like a closed OPD.
+  if (p?.on_list === false || (listInUse && p?.on_list !== true)) return "withdrawn";
   if (p && p.status !== "active") return p.status;
-  if (!p || durationDays(p.duration_key, p.duration_weeks) === null || !(p.shift ?? fallbackShift)) return "needs_details";
+  if (missingOpdPrefs(p, fallbackShift).length) return "needs_details";
   return "active";
 }
 
@@ -311,6 +346,7 @@ export function buildEngineInput(b: OpdBundle, now: number): EngineInput {
   }
 
   const students: EngineStudent[] = [];
+  const listInUse = opdListInUse(b.profiles);
   for (const [userId, m] of [...members].sort(([x], [y]) => (x < y ? -1 : 1))) {
     const p = profiles.get(userId) ?? null;
     const joinedOn = localDate(Date.parse(m.added_at));
@@ -326,7 +362,7 @@ export function buildEngineInput(b: OpdBundle, now: number): EngineInput {
     const unlogged = current.filter((d) => d.userId === userId && d.attended).length;
     students.push({
       userId,
-      status: statusFor(p, m.batch),
+      status: statusFor(p, m.batch, listInUse),
       priority: st?.priority ?? "normal",
       shift: p?.shift ?? m.batch ?? "both",
       startDate,

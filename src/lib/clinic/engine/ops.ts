@@ -143,6 +143,8 @@ export async function discardRun(db: Db, who: Who, runId: string, now: number): 
 export async function studentPatch(db: Db, who: Who, userId: string, body: ClinicOpdStudentPatch, now: number) {
   await writeCohort(db, body.cohortId);
   await writable(db, who, body.cohortId);
+  // The OPD list and clearing preferences: the Super Admin only.
+  if ((body.onList !== undefined || body.clearPrefs) && who?.role !== "admin") throw new ApiFail("forbidden", "Only the Super Admin can change the OPD list or clear preferences.");
   const row = await patchStudent(db, userId, body, who!.id, now);
   if (!row) throw new ApiFail("unavailable", OPD_NOT_READY);
   return row;

@@ -312,6 +312,8 @@ export function readBoardRow(v: unknown): BoardRow | null {
     ...("staffNote" in r ? { staffNote: strOr(r.staffNote) } : {}),
     ...(Array.isArray(r.ranges) ? { ranges: readRanges(r.ranges) } : {}),
     ...(Array.isArray(r.travelsWith) ? { travelsWith: readPairMembers(r.travelsWith) } : {}),
+    ...(r.prefs === "filled" || r.prefs === "waiting" ? { prefs: r.prefs } : {}),
+    ...("onList" in r ? { onList: r.onList === true ? true : r.onList === false ? false : null } : {}),
   };
 }
 
@@ -429,6 +431,7 @@ export function readBoard(v: unknown): Board {
         }
       : {}),
     ...(Array.isArray(r.pairSplits) ? { pairSplits: readPairSplits(r.pairSplits) } : {}),
+    ...(r.prefsCount && typeof r.prefsCount === "object" ? { prefsCount: { filled: num(obj(r.prefsCount).filled), waiting: num(obj(r.prefsCount).waiting), onList: num(obj(r.prefsCount).onList) } } : {}),
     dirty: dirty ? { since: str(dirty.since), reasons: arr<unknown>(dirty.reasons).map((x) => noDash(str(x))).filter(Boolean) } : null,
   };
 }
