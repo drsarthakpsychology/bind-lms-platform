@@ -128,3 +128,42 @@ function ClearAll({ cohortId, cohortName, students, clear }: { cohortId: string;
     </div>
   );
 }
+
+/** Students who filled OPD preferences but are not on the OPD list (they are not planned): Tick adds them. */
+export function filledNotListed<T extends { onList?: boolean | null; prefs?: "filled" | "waiting" }>(rows: readonly T[]): T[] {
+  return rows.filter((r) => r.onList !== true && r.prefs === "filled");
+}
+
+export function FilledNotListed({ cohortId, rows, setList }: { cohortId: string; rows: readonly { userId: string; name: string | null; roll: string | null; onList?: boolean | null; prefs?: "filled" | "waiting" }[]; setList: ListActions["setList"] }) {
+  const router = useRouter();
+  const [busy, setBusy] = React.useState<string | null>(null);
+  const list = filledNotListed(rows);
+  if (!list.length) return null;
+  async function tick(userId: string, name: string, undo = false) {
+    setBusy(userId);
+    const r = await setList({ cohortId, onList: !undo, userIds: [userId] });
+    setBusy(null);
+    if (!r.ok) return void toast.error(failText(r));
+    if (undo) toast(`${name} is off the OPD list again.`);
+    else toast.success(`${name} is on the OPD list.`, { duration: 8000, action: { label: "Undo", onClick: () => void tick(userId, name, true) } });
+    router.refresh();
+  }
+  return (
+    <Block title={`Filled, not on the OPD list (${list.length})`}>
+      <p className="type-small text-muted-foreground">They filled their OPD preferences. Only students on the OPD list get OPD days.</p>
+      <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]" data-testid="opd-filled-not-listed">
+        {list.map((r) => (
+          <li key={r.userId} className="flex min-h-12 min-w-0 items-center justify-between gap-3 py-2 type-small">
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              <span className="font-semibold">{r.name ?? "Student"}</span>
+              {r.roll ? <span className="text-muted-foreground"> · {r.roll}</span> : null}
+            </span>
+            <button type="button" className={btn.quiet} disabled={busy !== null} onClick={() => void tick(r.userId, r.name ?? "Student")}>
+              {busy === r.userId ? "Saving" : "Tick"}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Block>
+  );
+}

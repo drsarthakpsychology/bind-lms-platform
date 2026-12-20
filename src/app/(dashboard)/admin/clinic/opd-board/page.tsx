@@ -30,7 +30,7 @@ import {
 import { localDate } from "@/lib/clinic/time";
 import { AdminPage, Empty, LoadError, Notice, ViewTabs, btn } from "../../_v2/kit";
 import { BoardEmails } from "../_ui/board-emails";
-import { OpdListPanel } from "../_ui/board-list";
+import { FilledNotListed, OpdListPanel } from "../_ui/board-list";
 import { prefsSummaryLine } from "../_ui/opd-list-logic";
 import { NOT_SET_UP, NOT_SET_UP_LINE } from "../_ui/board-logic";
 import { BoardSettings } from "../_ui/board-settings";
@@ -110,6 +110,7 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
           OPD preferences. {prefsSummaryLine(b.prefsCount)}
         </p>
       ) : null}
+      {view === "students" && write ? <FilledNotListed cohortId={b.cohortId} rows={b.rows} setList={opdSetList} /> : null}
       {view === "students" ? (
         <BoardView
           board={b}

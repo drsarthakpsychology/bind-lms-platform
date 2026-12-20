@@ -234,6 +234,11 @@ export function endDateFor(p: Pick<OpdStudentRow, "end_override" | "duration_key
   return days ? addDays(startDate, days - 1) : null;
 }
 
+/** The cohort uses an OPD list once any student is on it or taken off it; before that everyone is planned as before. */
+export function opdListInUse(profiles: readonly Pick<OpdStudentRow, "on_list">[]): boolean {
+  return profiles.some((p) => p.on_list === true || p.on_list === false);
+}
+
 /** One answer the planner needs from a student (the names of the availability form's fields). */
 export type OpdPrefField = "durationKey" | "durationWeeks" | "shift";
 
@@ -252,10 +257,14 @@ export function missingOpdPrefs(p: Pick<OpdStudentRow, "duration_key" | "duratio
   return out;
 }
 
-/** The status the engine sees: needs_details when the length or time of day is missing. */
-export function statusFor(p: Pick<OpdStudentRow, "status" | "duration_key" | "duration_weeks" | "shift" | "on_list"> | null, fallbackShift: Shift | null | undefined): StudentStatus {
-  // Taken off the OPD list by an admin: out of planning, like a closed OPD.
-  if (p?.on_list === false) return "withdrawn";
+/**
+ * The status the engine sees: needs_details when the length or time of day is
+ * missing. Once any student of the cohort is on or off the OPD list
+ * (`listInUse`, see opdListInUse), only ticked students are planned.
+ */
+export function statusFor(p: Pick<OpdStudentRow, "status" | "duration_key" | "duration_weeks" | "shift" | "on_list"> | null, fallbackShift: Shift | null | undefined, listInUse = false): StudentStatus {
+  // Taken off the OPD list by an admin, or (once the cohort has an OPD list) not ticked: out of planning, like a closed OPD.
+  if (p?.on_list === false || (listInUse && p?.on_list !== true)) return "withdrawn";
   if (p && p.status !== "active") return p.status;
   if (missingOpdPrefs(p, fallbackShift).length) return "needs_details";
   return "active";
@@ -337,6 +346,7 @@ export function buildEngineInput(b: OpdBundle, now: number): EngineInput {
   }
 
   const students: EngineStudent[] = [];
+  const listInUse = opdListInUse(b.profiles);
   for (const [userId, m] of [...members].sort(([x], [y]) => (x < y ? -1 : 1))) {
     const p = profiles.get(userId) ?? null;
     const joinedOn = localDate(Date.parse(m.added_at));
@@ -352,7 +362,7 @@ export function buildEngineInput(b: OpdBundle, now: number): EngineInput {
     const unlogged = current.filter((d) => d.userId === userId && d.attended).length;
     students.push({
       userId,
-      status: statusFor(p, m.batch),
+      status: statusFor(p, m.batch, listInUse),
       priority: st?.priority ?? "normal",
       shift: p?.shift ?? m.batch ?? "both",
       startDate,
