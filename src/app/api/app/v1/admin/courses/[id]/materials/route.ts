@@ -72,9 +72,10 @@ function signedUpload(path: string, token: string, name: string): { url: string;
 async function list(courseId: string): Promise<CourseMaterialRow[]> {
   const admin = createAdminClient();
   const cols = "id, title, kind, format, size_bytes, url, sort_order";
-  let res = await admin.from("materials").select(`${cols}, status`).eq("course_id", courseId).is("lesson_id", null).order("sort_order", { ascending: true });
+  const read = (select: string) => admin.from("materials").select(select).eq("course_id", courseId).is("lesson_id", null).order("sort_order", { ascending: true });
+  let res: { data: unknown[] | null; error: unknown } = await read(`${cols}, status`);
   // A database without the status column yet: every file reads as ready.
-  if (res.error) res = await admin.from("materials").select(cols).eq("course_id", courseId).is("lesson_id", null).order("sort_order", { ascending: true });
+  if (res.error) res = await read(cols);
   if (res.error) throw new ApiFail("server_error");
   return ((res.data ?? []) as Record<string, unknown>[]).map((m) => ({
     id: String(m.id),
