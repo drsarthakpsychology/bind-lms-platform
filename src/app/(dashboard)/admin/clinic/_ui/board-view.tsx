@@ -38,7 +38,7 @@ export function BoardView({ board, today, canWrite, actions, initial }: { board:
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
-      {board.readOnly ? <Notice>This cohort is completed. It is view only. Reopen it from Cohorts to change anything.</Notice> : null}
+      {board.readOnly ? <Notice>This batch has ended. It is view only. Reopen the batch from Cohorts to change anything.</Notice> : null}
       <PlannerStrip board={board} today={today} write={write} version={version} actions={actions} />
       {board.proposal ? <Proposal proposal={board.proposal} write={write} actions={actions} /> : null}
       <Refused board={board} onOpen={setOpen} />

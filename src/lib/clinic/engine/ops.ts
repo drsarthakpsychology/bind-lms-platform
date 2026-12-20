@@ -170,7 +170,7 @@ export async function history(db: Db, cohort: string | null, q: { userId?: strin
 /** Mark a cohort completed (view only: planning, notices and emails stop) or reopen it. */
 export async function completeCohort(db: Db, who: Who, cohortId: string, body: { complete?: true; reopen?: true; reason?: string }, now: number): Promise<{ id: string; status: string; completedAt: string | null }> {
   // Super Admin only, and checked first: this answers app callers of any role.
-  if (who?.role !== "admin") throw new ApiFail("forbidden", "Only the Super Admin can complete or reopen a cohort.");
+  if (who?.role !== "admin") throw new ApiFail("forbidden", "Only the Super Admin can end or reopen a batch.");
   await writeCohort(db, cohortId);
   await assertSandbox([cohortId]);
   // Before the update the cohort has no completed column: say so instead of failing on the write.
@@ -181,7 +181,7 @@ export async function completeCohort(db: Db, who: Who, cohortId: string, body: {
   // Only a cohort that is not completed is completed, and only a completed one is reopened (checked in the same write).
   const q = db.from("cohorts").update(patch).eq("id", cohortId);
   const rows = readyOpd(await (body.complete ? q.is("completed_at", null) : q.not("completed_at", "is", null)).select("id, status, completed_at"), [] as { id: string; status: string; completed_at: string | null }[]);
-  if (!rows[0]) throw new ApiFail("conflict", body.complete ? "This cohort is already completed." : "This cohort is not completed, so there is nothing to reopen.");
+  if (!rows[0]) throw new ApiFail("conflict", body.complete ? "This batch has already ended." : "This batch has not ended, so there is nothing to reopen.");
   await recordEvent(db, { cohort_id: cohortId, entity: "cohort", action: body.complete ? "completed" : "reopened", actor: who.id, reason: body.reason ?? null });
   return { id: rows[0].id, status: rows[0].status, completedAt: rows[0].completed_at };
 }

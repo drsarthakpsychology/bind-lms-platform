@@ -369,13 +369,14 @@ export function CohortLectures({ id }: { id: string }) {
   );
 }
 
-/* -------------------------------------------- complete / reopen cohort */
+/* -------------------------------------------- mark batch ended / reopen */
 
 /**
- * Mark a cohort completed (view only: OPD planning, notices and reminder
- * emails stop) or reopen it, the website's Complete / Reopen. No question
- * first: it happens on the tap and offers Undo. Super Admin only (the caller
- * shows it only to them; the server checks too).
+ * Mark a batch ended or reopen it, the website's "Mark batch ended" /
+ * "Reopen batch". Students keep lectures, resources and certificates;
+ * automatic reminders, emails and notices stop and OPD is view only. No
+ * question first: it happens on the tap and offers Undo. Super Admin only
+ * (the caller shows it only to them; the server checks too).
  */
 export function CohortDone({
   id,
@@ -402,8 +403,8 @@ export function CohortDone({
         line: isUndo
           ? "Undone."
           : complete
-            ? `${name} is completed. It is view only now: OPD planning, notices and reminder emails stop.`
-            : `${name} is open again.`,
+            ? `${name} has ended. Students keep their lectures and resources. Automatic reminders and emails stop.`
+            : `${name} is running again.`,
         undo: isUndo ? undefined : () => void go(!complete, true),
       });
     } catch (e) {
@@ -418,7 +419,7 @@ export function CohortDone({
     <View style={{ gap: space[2] }} testID="cohort-done">
       <View style={{ flexDirection: "row" }}>
         <SmallButton
-          label={completed ? "Reopen this cohort" : "Mark this cohort completed"}
+          label={completed ? "Reopen batch" : "Mark batch ended"}
           busy={busy}
           onPress={() => go(!completed)}
           testID={completed ? "cohort-reopen" : "cohort-complete"}

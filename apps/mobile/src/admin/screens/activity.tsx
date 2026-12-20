@@ -179,7 +179,7 @@ function Cohorts() {
               key={c.id}
               title={c.name}
               meta={c.status === "upcoming" ? `Starts ${day(c.starts)}` : `${c.activeWeek} of ${c.members} active this week${c.behind ? ` · ${c.behind} behind` : ""}${c.never ? ` · ${c.never} never came in` : ""}`}
-              trailing={<Status tone={c.status === "active" ? "ok" : c.status === "upcoming" ? "info" : "quiet"}>{c.status === "active" ? "Running" : c.status === "upcoming" ? "Upcoming" : "Finished"}</Status>}
+              trailing={<Status tone={c.status === "active" ? "ok" : c.status === "upcoming" ? "info" : "quiet"}>{c.status === "active" ? "Running" : c.status === "upcoming" ? "Upcoming" : "Ended"}</Status>}
               below={c.status === "upcoming" ? undefined : <View style={{ paddingTop: space[1] }}><Meter pct={c.pct} label={`${c.pct}%`} /></View>}
               onPress={() => pushOnce(`/admin/cohort/${c.id}`)}
             />

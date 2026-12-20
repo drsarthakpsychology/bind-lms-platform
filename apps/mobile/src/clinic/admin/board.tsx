@@ -212,7 +212,7 @@ function BoardBody({ b, show }: { b: Board; show: string | null }) {
           {b.cohorts.length > 1 ? (
             <FilterChips label="Cohort" value={b.cohortId} onChange={(id) => cohortStore.set({ id })} testID="board-cohort" options={[...live, ...done].map((c) => ({ id: c.id, name: c.completed ? `${c.name} (completed)` : c.name }))} />
           ) : null}
-          {b.readOnly ? <Notice testID="board-readonly">This cohort is completed, so it is view only. Reopen it to change anything.</Notice> : null}
+          {b.readOnly ? <Notice testID="board-readonly">This batch has ended, so it is view only. Reopen the batch to change anything.</Notice> : null}
           <Planner b={b} canAct={canAct} />
           <AwayRequests b={b} canAct={canAct} />
           {b.needsFix.length ? (

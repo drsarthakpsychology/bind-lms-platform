@@ -18,7 +18,7 @@ export const metadata = { title: "Cohorts" };
 const STATUS: Record<string, { label: string; cls: string }> = {
   upcoming: { label: "Upcoming", cls: "bg-card" },
   active: { label: "Running", cls: "bg-primary text-primary-foreground" },
-  ended: { label: "Finished", cls: "bg-muted text-muted-foreground" },
+  ended: { label: "Ended", cls: "bg-muted text-muted-foreground" },
 };
 
 /**

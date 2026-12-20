@@ -248,7 +248,7 @@ describe("OPD planner routes: admin day edits (never through the planner)", () =
     tables().cohorts![0]!.completed_at = "2026-12-10T00:00:00Z";
     const r = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "add", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 });
     expect(r.status).toBe(409);
-    expect(r.error?.message).toBe("Cohort 2 is completed. Reopen it to make changes.");
+    expect(r.error?.message).toBe("Cohort 2 has ended. Reopen the batch to make changes.");
     expect((await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.admin)).data.readOnly).toBe(true);
   });
 });

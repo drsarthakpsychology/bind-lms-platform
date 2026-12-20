@@ -9,7 +9,8 @@ import { ACCOUNT_LABEL, ACCOUNT_TONE } from "@/lib/people/account-status";
 import { byProgress, cohortFigures } from "@/lib/cohorts/figures";
 import { agoLabel } from "@/lib/analytics/timeline";
 import { AddPeopleButton } from "@/components/admin/add-people-panel";
-import { AddPeopleForm, CohortSettings, LessonSharing, MemberActions } from "@/components/admin/cohorts-ui";
+import { AddPeopleForm, BatchEndedButton, CohortSettings, LessonSharing, MemberActions } from "@/components/admin/cohorts-ui";
+import { ENDED_SEND_NOTE } from "@/lib/cohorts/ended";
 import { CohortCalendarForm } from "../../tools/cohort-calendar-form";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -110,6 +111,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
             <>
               <Link href={notifyHref} className={btn.quiet}>Message cohort</Link>
               <AddPeopleButton cohortId={id} size="default" />
+              <BatchEndedButton cohortId={id} name={cohort.name} ended={cohort.status === "ended"} />
             </>
           ) : undefined
         }
@@ -165,6 +167,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
         {tab === "messages" ? (
           <CohortMessagesV2
             items={[
+              ...(cohort.status === "ended" ? [{ href: notifyHref, title: "This batch has ended", meta: ENDED_SEND_NOTE }] : []),
               { href: notifyHref, title: "Notification to this cohort", meta: "On their bell inside VIBHA. Nobody in another cohort gets it." },
               { href: `/admin/emails?folder=compose&to=${encodeURIComponent(emails)}`, title: "Email this cohort", meta: "Formatted, plain text or HTML." },
               { href: `/doubts?cohort=${id}`, title: "Their doubts board", meta: "Answer questions from this cohort." },
@@ -185,7 +188,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
       </Link>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-eyebrow text-link">Cohort{cohort.status ? ` · ${cohort.status}` : ""}</p>
+          <p className="text-eyebrow text-link">Cohort{cohort.status === "ended" ? " · Ended" : cohort.status ? ` · ${cohort.status}` : ""}</p>
           <h1 className="text-h1">{cohort.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {n} {n === 1 ? "person" : "people"} · {lessonIds.size} lectures shared
@@ -196,6 +199,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
           <div className="flex flex-wrap gap-2">
             <AddPeopleButton cohortId={id} size="default" />
             <Link href={`/admin/emails?folder=notify&to=${encodeURIComponent(emails)}`} className={cn(pill, "bg-card")}><Bell className="size-4" aria-hidden /> Message cohort</Link>
+            <BatchEndedButton cohortId={id} name={cohort.name} ended={cohort.status === "ended"} />
           </div>
         ) : null}
       </header>

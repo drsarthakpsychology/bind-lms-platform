@@ -146,12 +146,12 @@ export function lectureShareRoute(
   }
   if ((m = is("PATCH", "/admin/cohorts/:id"))) {
     if (!canWrite)
-      return fail(403, "forbidden", "Only the Super Admin can complete or reopen a cohort.");
+      return fail(403, "forbidden", "Only the Super Admin can end or reopen a batch.");
     const done = Boolean(lectureShareState.completed.get(m[0]!));
     if (body.complete === true && done)
-      return fail(409, "conflict", "This cohort is already completed.");
+      return fail(409, "conflict", "This batch has already ended.");
     if (body.reopen === true && !done)
-      return fail(409, "conflict", "This cohort is not completed, so there is nothing to reopen.");
+      return fail(409, "conflict", "This batch has not ended, so there is nothing to reopen.");
     lectureShareState.completed.set(
       m[0]!,
       body.complete === true ? new Date().toISOString() : null,

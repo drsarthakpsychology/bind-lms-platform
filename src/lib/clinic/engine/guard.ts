@@ -132,7 +132,7 @@ export async function cohortCompleted(db: Db, cohortId: string): Promise<{ compl
   return { completed: Boolean(row?.completed_at), name: row?.name ?? null };
 }
 
-export const completedText = (name: string | null) => `${name?.trim() || "This cohort"} is completed. Reopen it to make changes.`;
+export const completedText = (name: string | null) => `${name?.trim() || "This batch"} has ended. Reopen the batch to make changes.`;
 
 /** Every OPD write refuses in a completed cohort. */
 export async function refuseCompleted(db: Db, cohortId: string): Promise<void> {
