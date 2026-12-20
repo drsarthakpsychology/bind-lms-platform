@@ -3,33 +3,47 @@
  * LinkedIn with the Licenses & certifications form already filled in.
  * Pure (no server imports) so it can be tested and used anywhere.
  */
+
+// ---- shared rules: keep identical in both copies ----
+// (src/lib/achievements/linkedin.ts and apps/mobile/src/share/linkedin.ts; the website's test fails when they differ)
+
 export const ISSUING_ORG = "VIBHA School of Psychology";
 
 export type LinkedInCertInput = {
   /** Certificate title, e.g. "Volunteer, Cohort 1 launch". */
   title: string;
-  /** Issue date, yyyy-mm-dd (or any ISO string). */
-  issuedOn: string;
+  /** Issue date: yyyy-mm-dd (taken as written) or a full timestamp (read as India's date). Empty or unreadable: no date is sent. */
+  issuedOn: string | null;
   /** Public verify page URL. */
   verifyUrl: string;
   credentialId: string;
 };
 
+/** Year and month of an issue date, in India's time for a full timestamp; null when it cannot be read. */
+export function linkedInIssueMonth(issuedOn: string | null | undefined): { year: number; month: number } | null {
+  const s = (issuedOn ?? "").trim();
+  const day = /^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(s);
+  if (day) return { year: Number(day[1]), month: Number(day[2]) };
+  const t = Date.parse(s);
+  if (!s || Number.isNaN(t)) return null;
+  const ist = new Date(t + 330 * 60 * 1000);
+  return { year: ist.getUTCFullYear(), month: ist.getUTCMonth() + 1 };
+}
+
 export function linkedInAddToProfileUrl(input: LinkedInCertInput): string {
-  const m = /^(\d{4})-(\d{2})/.exec(input.issuedOn);
-  const year = m ? Number(m[1]) : new Date(input.issuedOn).getUTCFullYear();
-  const month = m ? Number(m[2]) : new Date(input.issuedOn).getUTCMonth() + 1;
+  const when = linkedInIssueMonth(input.issuedOn);
   const q = [
     "startTask=CERTIFICATION_NAME",
     `name=${encodeURIComponent(input.title)}`,
     `organizationName=${encodeURIComponent(ISSUING_ORG)}`,
-    `issueYear=${year}`,
-    `issueMonth=${month}`,
+    ...(when ? [`issueYear=${when.year}`, `issueMonth=${when.month}`] : []),
     `certUrl=${encodeURIComponent(input.verifyUrl)}`,
     `certId=${encodeURIComponent(input.credentialId)}`,
   ].join("&");
   return `https://www.linkedin.com/profile/add?${q}`;
 }
+
+// ---- end of shared rules ----
 
 /** Signatory printed on every custom certificate (owner decision 57). */
 export const CUSTOM_SIGNATORY = { name: "Kavya Bothra", role: "COO" } as const;
