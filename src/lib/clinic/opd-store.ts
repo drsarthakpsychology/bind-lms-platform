@@ -69,6 +69,12 @@ export type OpdStudentRow = {
   shift: ShiftChoice | null;
   start_override: string | null;
   end_override: string | null;
+  /**
+   * On the cohort's OPD list (2026_12_20_opd_refill.sql): true on it (asked to
+   * fill OPD preferences), false taken off by an admin (never planned, never
+   * asked), null or absent not decided (as before the list).
+   */
+  on_list?: boolean | null;
 };
 
 /** clinic_opd_student_staff: staff-only details (priority, note, cases per visit set by an admin). */
@@ -247,7 +253,9 @@ export function missingOpdPrefs(p: Pick<OpdStudentRow, "duration_key" | "duratio
 }
 
 /** The status the engine sees: needs_details when the length or time of day is missing. */
-export function statusFor(p: Pick<OpdStudentRow, "status" | "duration_key" | "duration_weeks" | "shift"> | null, fallbackShift: Shift | null | undefined): StudentStatus {
+export function statusFor(p: Pick<OpdStudentRow, "status" | "duration_key" | "duration_weeks" | "shift" | "on_list"> | null, fallbackShift: Shift | null | undefined): StudentStatus {
+  // Taken off the OPD list by an admin: out of planning, like a closed OPD.
+  if (p?.on_list === false) return "withdrawn";
   if (p && p.status !== "active") return p.status;
   if (missingOpdPrefs(p, fallbackShift).length) return "needs_details";
   return "active";

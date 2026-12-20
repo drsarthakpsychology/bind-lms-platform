@@ -93,6 +93,11 @@ export async function patchStudent(db: Db, userId: string, body: ClinicOpdStuden
   if (body.startOverride !== undefined) set("start_override", body.startOverride, "start_date", "start_date");
   if (body.endOverride !== undefined) set("end_override", body.endOverride, "end_date", "start_date");
   if (body.unlockDetails) set("details_locked", false, "details", "availability");
+  if (body.onList !== undefined) set("on_list", body.onList, "opd_list", "status");
+  if (body.clearPrefs) {
+    // Only the answers; the admin's dates, status and everything else stay. They fill them again.
+    for (const [k, v] of [["duration_key", null], ["duration_weeks", null], ["shift", null], ["details_saved_at", null], ["details_locked", false]] as const) set(k, v, "prefs_cleared", "availability");
+  }
   const key = (p.duration_key ?? prof?.duration_key ?? null) as ClinicOpdDurationKey | null;
   const weeks = (p.duration_weeks ?? prof?.duration_weeks ?? null) as number | null;
   if (key === "other" && !weeks) throw new ApiFail("bad_request", "Say how many weeks the internship is.", { fields: ["durationWeeks"] });
@@ -126,6 +131,8 @@ export async function patchStudent(db: Db, userId: string, body: ClinicOpdStuden
     changes.push({ action: "availability", before: null, after: { blocked: body.blocked.length }, dirty: "availability" });
   }
   if (p.shift !== undefined) await syncOldBatch(db, cohortId, userId, p.shift as ClinicOpdShift | null, actor);
+  // A cleared time of day also clears the older morning or evening pick (it would count as filled).
+  if (body.clearPrefs || (body.shift === null && p.shift !== undefined)) readyOpd(await db.from("clinic_opd_prefs").delete().eq("cohort_id", cohortId).eq("user_id", userId), null);
 
   for (const c of changes) await recordEvent(db, { cohort_id: cohortId, user_id: userId, entity: "student", action: c.action, actor, before: c.before, after: c.after, reason });
   const reasons = [...new Set(changes.map((c) => c.dirty))];

@@ -163,6 +163,7 @@ export async function boardRows(db: Db, loaded: Loaded, now: number): Promise<{ 
       // Every row says who they travel with (maybe nobody) once pairs exist, so an admin can link a first partner.
       ...(bundle.pairsReady || partners.has(s.userId) ? { travelsWith: partners.get(s.userId) ?? [] } : {}),
       prefs: missingOpdPrefs(p ?? null, members.get(s.userId)?.batch ?? null).length ? "waiting" : "filled",
+      onList: p?.on_list ?? null,
     };
   });
   return { rows, out };
@@ -240,10 +241,11 @@ export async function opdBoard(db: Db, who: Who, cohort: string | null | undefin
   };
 }
 
-/** Filled and waiting OPD preferences over every student of the cohort (before any search or list). */
-export function prefsCountOf(rows: readonly Pick<ClinicOpdBoardRow, "prefs">[]): { filled: number; waiting: number } {
-  const waiting = rows.filter((r) => r.prefs === "waiting").length;
-  return { filled: rows.length - waiting, waiting };
+/** Students on the OPD list, and how many of them filled their OPD preferences (before any search or list). */
+export function prefsCountOf(rows: readonly Pick<ClinicOpdBoardRow, "prefs" | "onList">[]): { filled: number; waiting: number; onList: number } {
+  const on = rows.filter((r) => r.onList === true);
+  const waiting = on.filter((r) => r.prefs === "waiting").length;
+  return { filled: on.length - waiting, waiting, onList: on.length };
 }
 
 /** One student's board row (after a change on the student panel). */

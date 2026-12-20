@@ -1,6 +1,6 @@
 import "server-only";
 import { ApiFail } from "@/lib/app-api/respond";
-import type { ClinicOpdPrefField, ClinicOpdPrefsCheck, ClinicOpdPrefsClearBody, ClinicOpdPrefsClearResult, ClinicOpdPrefsSummary } from "@/lib/app-api/contract";
+import type { ClinicOpdListBody, ClinicOpdListResult, ClinicOpdPrefField, ClinicOpdPrefsCheck, ClinicOpdPrefsClearBody, ClinicOpdPrefsClearResult, ClinicOpdPrefsSummary } from "@/lib/app-api/contract";
 import { auditQuietly } from "@/lib/auth/audit";
 import type { NotifyInput, NotifyReport } from "@/lib/notify/send";
 import { assertSandbox, chunk, cohortStudents, fetchAll, studentCohort, type Db } from "../data";
@@ -10,8 +10,9 @@ import { cohortCompleted, completedText, markOpdDirty, opdSettingsRaw, OPD_NOT_R
 import { recordEvent } from "./history";
 
 /**
- * OPD preferences: filled or waiting, the must-fill pop-up check, and the
- * Super Admin's "clear and ask again" for a cohort.
+ * OPD preferences: filled or waiting, the must-fill pop-up check, the OPD
+ * list (only students on it are asked; one taken off is never asked and never
+ * planned), and the Super Admin's "clear and ask again" for a cohort.
  *
  * "Complete" is the one rule in opd-store (missingOpdPrefs): internship length
  * (and weeks for "other") and time of day. A student without them is
@@ -23,12 +24,14 @@ import { recordEvent } from "./history";
  * papers are never touched. The owner chose a full delete: no copy is kept.
  */
 
-type Profile = Pick<OpdStudentRow, "status" | "duration_key" | "duration_weeks" | "shift"> & { details_locked?: boolean | null };
+type Profile = Pick<OpdStudentRow, "status" | "duration_key" | "duration_weeks" | "shift" | "on_list"> & { details_locked?: boolean | null };
 
-/** The pop-up rule, pure: active status, can still set them, and something required missing. */
+/** The pop-up rule, pure: on the OPD list, active status, can still set them, and something required missing. */
 export function mustFillOf(profile: Profile | null, oldBatch: Shift | null | undefined): { mustFill: boolean; missing: ClinicOpdPrefField[] } {
   const missing = missingOpdPrefs(profile, oldBatch);
   if (!missing.length) return { mustFill: false, missing };
+  // Only students the admin put on the OPD list (online-only students and anyone taken off never see it).
+  if (profile?.on_list !== true) return { mustFill: false, missing };
   if (profile && profile.status !== "active") return { mustFill: false, missing };
   // Saved once and locked, yet incomplete (an admin removed one): only the admin can fix it, so no pop-up the student cannot close.
   if (profile?.details_locked) return { mustFill: false, missing };
@@ -45,9 +48,10 @@ export async function opdPrefsCheck(db: Db, user: { id: string; role: string }):
   const raw = await opdSettingsRaw(db, c.cohortId);
   if (!raw) return NONE;
   if ((await cohortCompleted(db, c.cohortId)).completed) return NONE;
-  const own = (t: string, cols: string) => db.from(t).select(cols).eq("cohort_id", c.cohortId).eq("user_id", user.id).maybeSingle();
-  const profile = softOpd(await own("clinic_opd_students", "status, duration_key, duration_weeks, shift, details_locked"), null as Profile | null);
-  const pref = softOpd(await own("clinic_opd_prefs", "batch"), null as { batch: Shift | null } | null);
+  // "*": before the OPD list column exists nobody is on the list, so nobody is asked.
+  const own = (t: string) => db.from(t).select("*").eq("cohort_id", c.cohortId).eq("user_id", user.id).maybeSingle();
+  const profile = softOpd(await own("clinic_opd_students"), null as Profile | null);
+  const pref = softOpd(await own("clinic_opd_prefs"), null as { batch: Shift | null } | null);
   const r = mustFillOf(profile, pref?.batch ?? null);
   return { mustFill: r.mustFill, cohortId: c.cohortId, missing: r.mustFill ? r.missing : [] };
 }
@@ -60,7 +64,7 @@ async function cohortName(db: Db, cohortId: string): Promise<string> {
   return row.name?.trim() || "This cohort";
 }
 
-/** How many students, filled and waiting (the confirm step and the board count). */
+/** How many students, how many on the OPD list, and of those filled and waiting (the confirm step). */
 export async function opdPrefsSummary(db: Db, cohortId: string): Promise<ClinicOpdPrefsSummary> {
   if (!(await opdSettingsRaw(db, cohortId))) throw new ApiFail("unavailable", OPD_NOT_READY);
   const name = await cohortName(db, cohortId);
@@ -68,11 +72,12 @@ export async function opdPrefsSummary(db: Db, cohortId: string): Promise<ClinicO
   const profiles = new Map<string, Profile>();
   const prefs = new Map<string, Shift>();
   for (const part of chunk(ids)) {
-    for (const r of await fetchAll<Profile & { user_id: string }>(() => db.from("clinic_opd_students").select("user_id, status, duration_key, duration_weeks, shift").eq("cohort_id", cohortId).in("user_id", part))) profiles.set(r.user_id, r);
+    for (const r of await fetchAll<Profile & { user_id: string }>(() => db.from("clinic_opd_students").select("*").eq("cohort_id", cohortId).in("user_id", part))) profiles.set(r.user_id, r);
     for (const r of await fetchAll<{ user_id: string; batch: Shift }>(() => db.from("clinic_opd_prefs").select("user_id, batch").eq("cohort_id", cohortId).in("user_id", part))) prefs.set(r.user_id, r.batch);
   }
-  const waiting = ids.filter((id) => missingOpdPrefs(profiles.get(id) ?? null, prefs.get(id) ?? null).length > 0).length;
-  return { cohortId, cohortName: name, students: ids.length, filled: ids.length - waiting, waiting };
+  const on = ids.filter((id) => profiles.get(id)?.on_list === true);
+  const waiting = on.filter((id) => missingOpdPrefs(profiles.get(id) ?? null, prefs.get(id) ?? null).length > 0).length;
+  return { cohortId, cohortName: name, students: ids.length, onList: on.length, filled: on.length - waiting, waiting };
 }
 
 /** The typed name must match the cohort's name (spacing and case do not count). */
@@ -132,4 +137,49 @@ export async function clearOpdPrefs(db: Db, body: ClinicOpdPrefsClearBody, deps:
     }
   }
   return { cleared: ids.length, notified, summary: await opdPrefsSummary(db, cohortId) };
+}
+
+/**
+ * POST /clinic/admin/opd/list. The caller has checked Super Admin. Puts the
+ * named students of the cohort on the OPD list (they are asked to fill their
+ * OPD preferences) or takes them off (never asked, not planned). Emails that
+ * are not a student of the cohort come back in notFound.
+ */
+export async function setOpdList(db: Db, body: ClinicOpdListBody, actor: { id: string; email: string | null }, now: number): Promise<ClinicOpdListResult> {
+  const cohortId = body.cohortId;
+  await assertSandbox([cohortId]);
+  if (!(await opdSettingsRaw(db, cohortId))) throw new ApiFail("unavailable", OPD_NOT_READY);
+  const c = await cohortCompleted(db, cohortId);
+  if (c.completed) throw new ApiFail("conflict", completedText(c.name));
+  const students = await cohortStudents(db, cohortId);
+  const inCohort = new Set(students.map((p) => p.userId));
+  const want = new Set((body.userIds ?? []).filter((id) => inCohort.has(id)));
+  const notFound: string[] = [];
+  const emails = [...new Set((body.emails ?? []).map((e) => e.trim().toLowerCase()).filter(Boolean))];
+  if (emails.length) {
+    const found = new Map<string, string>();
+    for (const part of chunk(emails)) {
+      for (const r of await fetchAll<{ id: string; email: string | null }>(() => db.from("profiles").select("id, email").in("email", part))) if (r.email) found.set(r.email.toLowerCase(), r.id);
+    }
+    for (const e of emails) {
+      const id = found.get(e);
+      if (id && inCohort.has(id)) want.add(id);
+      else notFound.push(e);
+    }
+  }
+  const ids = [...want];
+  const stamp = new Date(now).toISOString();
+  for (const part of chunk(ids)) {
+    const have = new Set((await fetchAll<{ user_id: string }>(() => db.from("clinic_opd_students").select("user_id").eq("cohort_id", cohortId).in("user_id", part))).map((r) => r.user_id));
+    const fresh = part.filter((id) => !have.has(id));
+    if (fresh.length) readyOpd(await db.from("clinic_opd_students").insert(fresh.map((user_id) => ({ cohort_id: cohortId, user_id, status: "active", on_list: body.onList, updated_by: actor.id, updated_at: stamp }))), null);
+    const old = part.filter((id) => have.has(id));
+    if (old.length) readyOpd(await db.from("clinic_opd_students").update({ on_list: body.onList, updated_by: actor.id, updated_at: stamp }).eq("cohort_id", cohortId).in("user_id", old), null);
+  }
+  if (ids.length) {
+    await recordEvent(db, { cohort_id: cohortId, entity: "cohort", action: body.onList ? "opd_list_add" : "opd_list_remove", actor: actor.id, after: { students: ids.length } });
+    await markOpdDirty(db, cohortId, "status", now);
+    await auditQuietly(db as never, { action: body.onList ? "clinic.opd.list_add" : "clinic.opd.list_remove", targetType: "cohort", targetId: cohortId, details: { students: ids.length, notFound: notFound.length }, actor });
+  }
+  return { changed: ids.length, notFound, summary: await opdPrefsSummary(db, cohortId) };
 }
