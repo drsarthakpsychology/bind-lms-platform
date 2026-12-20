@@ -30,19 +30,29 @@ Types: the `ClinicOnline*` types at the end of `src/lib/app-api/contract.ts`
 - **Refused in words:** already present in person, on approved leave, already
   marked online, more than 2 days after the class, not an in-person class.
 - **Withdraw** while waiting only.
-- **Approve or decline**: one or many at once (Super Admin). A decided request
+- **Approve or decline**: one or many at once (Super Admin). Approving skips
+  (and counts as skipped) a class the student has approved leave for. A decided request
   can be turned the other way. The student gets one notice per action
   ("Online attendance approved" / "not approved", with the note if any).
 - **Admin assign ("Mark online")**: pick students (finder, pick all shown)
   and classes: listed ones, or every in-person class on chosen weekdays
   between two dates (at most six months; at most 5000 student and class
   pairs at once). Past and future. Skipped and counted: already online, came
-  in person, on approved leave. Each student gets one notice.
+  in person, on approved leave. The press first asks the server what would
+  happen (`dryRun`) and shows "X will be marked online, Y held for future
+  classes, Z skipped (came in person or on leave)"; only Confirm saves.
+- **Notices for Mark online** are not sent at the press. Each student is told
+  once per action, after their marks count (the class is over) and 2 minutes
+  have passed (`clinic_online_marks.notified_at`, `tellDue` in
+  online-apply.ts, run whenever clinic data is read). An Undo inside those 2
+  minutes sends nothing; a class still to come is told only after it.
 - **Undo**: every approve, decline and assign is one action with a
   `batchId`. Undo puts it back exactly: an assign's marks and the present rows
   they wrote are removed; decided requests return to their state before
   (status, who decided, when, note), and their marks follow. A request changed
-  again since is left alone. Undo twice is refused.
+  again since is left alone. Undo twice is refused. Every Undo step can be
+  repeated, and the action is marked undone only after all steps worked, so
+  an Undo that fails partway is simply pressed again.
 
 ## How a mark becomes present
 
@@ -64,7 +74,10 @@ Types: the `ClinicOnline*` types at the end of `src/lib/app-api/contract.ts`
   (`loadBundle`: student screens, admin session screen, trackers, the student
   page, CSV exports) and right after an approve or assign for classes already
   over. No timer is needed.
-- An admin's hand mark IN on an online row turns it into in person. "Clear"
+- An admin's hand mark IN on an online row (one student or many, with or
+  without a time picked) turns it in person: in at that time (the default
+  time when none is picked), by hand, the planned check-out kept unless it is
+  before the new check-in. "Clear"
   removes it (the mark stays closed, so it does not come back). Reopen after
   End session and "remove check-out" never touch online rows.
 
@@ -118,7 +131,7 @@ as before (`loadBundle` treats the missing table as no marks).
 - A class deleted: its marks and requests go with it.
 - Reopen after End session, then a scan by a student who already has an
   online row: the scan says "You already scanned in" (the online row stands).
-  The admin can mark them in by hand, which turns the row in person.
+  The admin marks them IN by hand (no time needed), which turns the row in person.
 - Approved leave and online present on the same class: leave wins (the class
   shows On leave, as before). Assign skips such pairs and says so.
 - Account deleted: marks and requests are removed with the account.

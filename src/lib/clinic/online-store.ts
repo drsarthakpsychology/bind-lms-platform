@@ -116,6 +116,7 @@ async function removeMarks(db: Db, marks: readonly Pick<OnlineMarkRow, "id">[]):
 
 /** New marks, one per student and class; one already there is left alone (on conflict do nothing). */
 async function insertMarks(db: Db, rows: readonly Omit<OnlineMarkRow, "id" | "applied_at" | "outcome" | "created_at">[]): Promise<void> {
+  // A mark from a request was told at the decision (notified_at set); one from the admin is told later.
   for (const part of chunk(rows, 500)) need(await db.from("clinic_online_marks").upsert(part.map((m) => ({ id: crypto.randomUUID(), ...m })), { onConflict: "session_id,user_id", ignoreDuplicates: true }), null);
 }
 
@@ -203,13 +204,14 @@ export async function withdrawOnline(db: Db, userId: string, id: string): Promis
 
 const STATUSES = ["pending", "approved", "declined", "all"] as const;
 
-async function queueRows(db: Db, rows: readonly OnlineRequestRow[]): Promise<ClinicOnlineQueueRow[]> {
+async function queueRows(db: Db, rows: readonly OnlineRequestRow[], now: number): Promise<ClinicOnlineQueueRow[]> {
   const sessions = await sessionsById(db, rows.map((r) => r.session_id));
   const names = await namesOf(db, rows.map((r) => r.user_id));
-  return rows.map((r) => ({ ...toOnlineRequest(r, sessions.get(r.session_id)), name: names.get(r.user_id)?.name ?? null, roll: names.get(r.user_id)?.roll ?? null }));
+  const over = (s: SessionRow | undefined) => Boolean(s) && now > sessionTimes({ date: s!.date, start: s!.start_time.slice(0, 5), end: s!.end_time.slice(0, 5) }).endsAt;
+  return rows.map((r) => ({ ...toOnlineRequest(r, sessions.get(r.session_id)), name: names.get(r.user_id)?.name ?? null, roll: names.get(r.user_id)?.roll ?? null, over: over(sessions.get(r.session_id)) }));
 }
 
-export async function onlineQueue(db: Db, cohort: string | null | undefined, status: string | null): Promise<ClinicOnlineQueue> {
+export async function onlineQueue(db: Db, cohort: string | null | undefined, status: string | null, now: number): Promise<ClinicOnlineQueue> {
   const want = (STATUSES as readonly string[]).includes(status ?? "") ? (status as ClinicOnlineQueue["status"]) : "pending";
   const { cohorts, cohortId } = await adminCohort(db, cohort);
   const empty = { pending: 0, approved: 0, declined: 0 };
@@ -221,7 +223,7 @@ export async function onlineQueue(db: Db, cohort: string | null | undefined, sta
   const list = all
     .filter((r) => (want === "all" ? r.status !== "withdrawn" : r.status === want))
     .sort((a, b) => (want === "pending" ? a.created_at.localeCompare(b.created_at) : b.created_at.localeCompare(a.created_at)));
-  return { v: 1, ready: true, cohorts, cohortId, status: want, counts, requests: await queueRows(db, list) };
+  return { v: 1, ready: true, cohorts, cohortId, status: want, counts, requests: await queueRows(db, list, now) };
 }
 
 function noticeWhat(titles: readonly { title: string; date: string }[]): string {
@@ -243,28 +245,36 @@ export async function decideOnline(db: Db, body: ClinicOnlineDecideBody, actor: 
   const cohortId = cohorts[0]!;
   const to: OnlineRequestRow["status"] = body.decision === "approve" ? "approved" : "declined";
   const note = body.note?.trim() || null;
-  const targets = rows.filter((r) => r.status !== to && r.status !== "withdrawn");
+  // Approving never covers a class the student has approved leave for (leave wins there): skipped and counted.
+  const onLeave = to === "approved" ? await leaveKeys(db, rows.map((r) => r.user_id)) : new Set<string>();
+  const targets = rows.filter((r) => r.status !== to && r.status !== "withdrawn" && !onLeave.has(pairKey(r.session_id, r.user_id)));
   let skipped = body.ids.length - targets.length;
-  if (!targets.length) return { changed: 0, skipped, batchId: null, requests: await queueRows(db, rows) };
+  if (!targets.length) return { changed: 0, skipped, batchId: null, requests: await queueRows(db, rows, now) };
 
   const stamp = new Date(now).toISOString();
   const changes: NonNullable<OnlineBatchDetail["changes"]> = targets.map((r) => ({ id: r.id, from: r.status, to, decidedBy: r.decided_by ?? null, decidedAt: r.decided_at ?? null, note: r.decision_note ?? null }));
-  const batch = need(await db.from("clinic_online_batches").insert({ id: crypto.randomUUID(), cohort_id: cohortId, kind: "decide", actor, detail: { changes, reason: note, userIds: [...new Set(targets.map((r) => r.user_id))], sessionIds: [...new Set(targets.map((r) => r.session_id))] } }).select("id").single(), null as { id: string } | null);
   const done: OnlineRequestRow[] = [];
   for (const r of targets) {
     // Only from the state it had: a student's withdraw or another admin's decision at the same moment wins.
-    const got = must(await db.from("clinic_online_requests").update({ status: to, decided_by: actor, decided_at: stamp, decision_note: note, updated_at: stamp }).eq("id", r.id).eq("status", r.status).select("*"), [] as OnlineRequestRow[]);
+    const got = need(await db.from("clinic_online_requests").update({ status: to, decided_by: actor, decided_at: stamp, decision_note: note, updated_at: stamp }).eq("id", r.id).eq("status", r.status).select("*"), [] as OnlineRequestRow[]);
     if (got[0]) done.push(got[0]);
     else skipped++;
   }
-  if (done.length !== targets.length) {
-    const kept = new Set(done.map((r) => r.id));
-    must(await db.from("clinic_online_batches").update({ detail: { changes: changes.filter((c) => kept.has(c.id)), reason: note, userIds: [...new Set(done.map((r) => r.user_id))], sessionIds: [...new Set(done.map((r) => r.session_id))] } }).eq("id", batch!.id), null);
-  }
+  // Nothing changed: no action to undo, nothing in Recent.
+  if (!done.length) return { changed: 0, skipped, batchId: null, requests: await queueRows(db, (await requestsOf(db, { ids: body.ids })) ?? rows, now) };
+  const kept = new Set(done.map((r) => r.id));
+  const batch = need(
+    await db
+      .from("clinic_online_batches")
+      .insert({ id: crypto.randomUUID(), cohort_id: cohortId, kind: "decide", actor, detail: { changes: changes.filter((c) => kept.has(c.id)), reason: note, userIds: [...new Set(done.map((r) => r.user_id))], sessionIds: [...new Set(done.map((r) => r.session_id))] } })
+      .select("id")
+      .single(),
+    null as { id: string } | null,
+  );
   const sessions = await sessionsById(db, done.map((r) => r.session_id));
   if (to === "approved") {
     const live = done.filter((r) => sessions.has(r.session_id));
-    await insertMarks(db, live.map((r) => ({ cohort_id: cohortId, session_id: r.session_id, user_id: r.user_id, session_date: sessions.get(r.session_id)!.date, source: "request" as const, request_id: r.id, batch_id: batch!.id, reason: r.reason, granted_by: actor })));
+    await insertMarks(db, live.map((r) => ({ cohort_id: cohortId, session_id: r.session_id, user_id: r.user_id, session_date: sessions.get(r.session_id)!.date, source: "request" as const, request_id: r.id, batch_id: batch!.id, reason: r.reason, granted_by: actor, notified_at: stamp })));
   } else {
     const was = done.filter((r) => changes.find((c) => c.id === r.id)?.from === "approved").map((r) => r.id);
     if (was.length) await removeMarks(db, await marksOfRequests(db, was));
@@ -285,7 +295,17 @@ export async function decideOnline(db: Db, body: ClinicOnlineDecideBody, actor: 
       sentBy: actor,
     });
   }
-  return { changed: done.length, skipped, batchId: done.length ? batch!.id : null, requests: await queueRows(db, (await requestsOf(db, { ids: body.ids })) ?? rows) };
+  return { changed: done.length, skipped, batchId: batch!.id, requests: await queueRows(db, (await requestsOf(db, { ids: body.ids })) ?? rows, now) };
+}
+
+/** "session|user" keys of approved leave for these students. */
+async function leaveKeys(db: Db, userIds: readonly string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (const part of chunk([...new Set(userIds)])) {
+    const rows = must(await db.from("clinic_leave_requests").select("user_id, session_ids, kind, status").in("user_id", part).eq("status", "approved").eq("kind", "leave"), [] as { user_id: string; session_ids: string[] }[]);
+    for (const l of rows) for (const sid of l.session_ids ?? []) out.add(pairKey(sid, l.user_id));
+  }
+  return out;
 }
 
 async function marksOfRequests(db: Db, requestIds: readonly string[]): Promise<OnlineMarkRow[]> {
@@ -348,17 +368,14 @@ export async function assignOnline(db: Db, body: ClinicOnlineAssignBody, actor: 
 
   const reason = body.reason?.trim() || null;
   const batch = need(await db.from("clinic_online_batches").insert({ id: crypto.randomUUID(), cohort_id: cohortId, kind: "assign", actor, detail: { reason, userIds, sessionIds: sessions.map((s) => s.id) } }).select("id").single(), null as { id: string } | null)!;
-  await insertMarks(db, plan.make.map((p) => ({ cohort_id: cohortId, session_id: p.session.id, user_id: p.userId, session_date: p.session.date, source: "admin" as const, request_id: null, batch_id: batch.id, reason, granted_by: actor })));
+  await insertMarks(db, plan.make.map((p) => ({ cohort_id: cohortId, session_id: p.session.id, user_id: p.userId, session_date: p.session.date, source: "admin" as const, request_id: null, batch_id: batch.id, reason, granted_by: actor, notified_at: null })));
   const after = await applyFor(db, cohortId, sessions.map((s) => s.id), now);
   const mineNow = after.filter((m) => m.batch_id === batch.id);
   const applied = mineNow.filter((m) => m.outcome === "online").length;
   const held = mineNow.filter((m) => !m.applied_at).length;
 
-  const byUser = new Map<string, { title: string; date: string }[]>();
-  for (const p of plan.make) byUser.set(p.userId, [...(byUser.get(p.userId) ?? []), { title: p.session.title, date: p.session.date }]);
-  for (const [userId, list] of byUser) {
-    await notifyClinic({ userIds: [userId], title: "Online attendance added", text: `${noticeWhat(list)}: you are marked present online.${reason ? ` ${reason}` : ""}`, sentBy: actor });
-  }
+  // No notice now: each student is told once their marks count and 2 minutes have passed (see online-apply.ts tellDue),
+  // so an Undo straight away sends nothing, and a class still to come is told only after it.
   return result(batch.id, applied, held);
 }
 
@@ -367,9 +384,10 @@ export async function undoOnline(db: Db, batchId: string, actor: string, now: nu
   const batch = need(await db.from("clinic_online_batches").select("*").eq("id", batchId).maybeSingle(), null as OnlineBatchRow | null);
   if (!batch) throw new ApiFail("not_found", "That action was not found.");
   await assertSandbox([batch.cohort_id]);
+  if (batch.undone_at) throw new ApiFail("conflict", "This was already undone.");
   const stamp = new Date(now).toISOString();
-  const claimed = must(await db.from("clinic_online_batches").update({ undone_at: stamp }).eq("id", batchId).is("undone_at", null).select("id"), [] as { id: string }[]);
-  if (!claimed.length) throw new ApiFail("conflict", "This was already undone.");
+  // Every step is safe to repeat, and the action is marked undone only after all of them worked:
+  // an Undo that fails partway can simply be pressed again and finishes the rest.
   const touched: string[] = [];
   let undone = 0;
   if (batch.kind === "assign") {
@@ -377,22 +395,34 @@ export async function undoOnline(db: Db, batchId: string, actor: string, now: nu
     await removeMarks(db, marks);
     undone = marks.length;
   } else {
+    const changes = [...(batch.detail.changes ?? [])].reverse();
+    const current = await requestsOf(db, { ids: changes.map((c) => c.id) });
+    if (!current) throw new ApiFail("unavailable", NOT_READY);
+    const byId = new Map(current.map((r) => [r.id, r]));
     const back: OnlineRequestRow[] = [];
-    for (const c of [...(batch.detail.changes ?? [])].reverse()) {
-      const got = must(await db.from("clinic_online_requests").update({ status: c.from, decided_by: c.decidedBy, decided_at: c.decidedAt, decision_note: c.note, updated_at: stamp }).eq("id", c.id).eq("status", c.to).select("*"), [] as OnlineRequestRow[]);
-      if (!got[0]) continue; // changed again since: leave it
+    for (const c of changes) {
+      let r = byId.get(c.id);
+      if (!r) continue;
+      if (r.status === c.to) {
+        const got = must(await db.from("clinic_online_requests").update({ status: c.from, decided_by: c.decidedBy, decided_at: c.decidedAt, decision_note: c.note, updated_at: stamp }).eq("id", c.id).eq("status", c.to).select("*"), [] as OnlineRequestRow[]);
+        if (!got[0]) continue; // changed again at this moment: leave it
+        r = got[0];
+      } else if (r.status !== c.from) continue; // changed again since: leave it
+      // Back as it was (now, or by an earlier try that stopped partway): its marks follow.
       undone++;
-      back.push(got[0]);
-      touched.push(got[0].session_id);
-      if (c.to === "approved" && c.from !== "approved") await removeMarks(db, await marksOfRequests(db, [c.id]));
+      back.push(r);
+      touched.push(r.session_id);
+      if (c.from !== "approved") await removeMarks(db, await marksOfRequests(db, [c.id]));
     }
     const again = back.filter((r) => r.status === "approved");
     if (again.length) {
       const sessions = await sessionsById(db, again.map((r) => r.session_id));
-      await insertMarks(db, again.map((r) => ({ cohort_id: r.cohort_id, session_id: r.session_id, user_id: r.user_id, session_date: sessions.get(r.session_id)?.date ?? todayOf(now), source: "request" as const, request_id: r.id, batch_id: null, reason: r.reason, granted_by: actor })));
+      await insertMarks(db, again.map((r) => ({ cohort_id: r.cohort_id, session_id: r.session_id, user_id: r.user_id, session_date: sessions.get(r.session_id)?.date ?? todayOf(now), source: "request" as const, request_id: r.id, batch_id: null, reason: r.reason, granted_by: actor, notified_at: stamp })));
     }
   }
   await applyFor(db, batch.cohort_id, touched, now);
+  const claimed = must(await db.from("clinic_online_batches").update({ undone_at: stamp }).eq("id", batchId).is("undone_at", null).select("id"), [] as { id: string }[]);
+  if (!claimed.length) throw new ApiFail("conflict", "This was already undone.");
   return { undone };
 }
 

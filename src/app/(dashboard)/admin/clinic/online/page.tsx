@@ -38,7 +38,7 @@ export default async function ClinicOnlinePage({ searchParams }: { searchParams:
     return (
       <AdminPage title="Online attendance" actions={res.ok && res.data.cohortId ? <CohortSwitch cohorts={res.data.cohorts} current={res.data.cohortId} hrefFor={(id) => href("assign", id)} /> : null}>
         {tabs}
-        {!res.ok ? <ClinicLoadError res={res} what="online attendance" href={href(view)} /> : !res.data.ready ? NOT_ON : <OnlineAssign key={`${res.data.cohortId}-${res.data.from}-${res.data.to}`} data={res.data} canWrite={canWrite} actions={{ assign: assignOnline, undo: undoOnline }} />}
+        {!res.ok ? <ClinicLoadError res={res} what="online attendance" href={href(view)} /> : !res.data.ready ? NOT_ON : <OnlineAssign key={res.data.cohortId ?? "none"} data={res.data} canWrite={canWrite} actions={{ assign: assignOnline, undo: undoOnline }} />}
       </AdminPage>
     );
   }

@@ -644,6 +644,15 @@ export async function liveAttendance(db: Db, sessionId: string, now: number): Pr
   return { v: 1, session: toSession(row), open: isOpen(toSession(row), now, trackingOf(row)), lateMinutes: b.settings.late_minutes, rows, counts, tracking: trackingWire(row, now, b.settings.late_minutes), endCounts: endCounts(rows) };
 }
 
+/**
+ * The patch that turns an online row in person: in at `iso` by hand; the planned
+ * check-out stays unless it is before the new check-in (then it is cleared).
+ */
+export function onlineToInPerson(row: Pick<AttendanceRow, "out_at">, iso: string, note: string | null, actor: string, stamp: string) {
+  const outBefore = row.out_at !== null && Date.parse(row.out_at) < Date.parse(iso);
+  return { mode: "in_person" as const, in_at: iso, in_method: "manual" as const, note, marked_by: actor, updated_at: stamp, ...(outBefore ? { out_at: null, out_method: null } : {}) };
+}
+
 export async function manualMark(db: Db, sessionId: string, body: ClinicManualMarkBody, actor: string, now: number): Promise<ClinicLiveAttendance> {
   const row = await sandboxRow(must(await db.from("clinic_sessions").select("*").eq("id", sessionId).maybeSingle(), null as SessionRow | null));
   if (!row) throw new ApiFail("not_found");
@@ -664,6 +673,12 @@ export async function manualMark(db: Db, sessionId: string, body: ClinicManualMa
   const iso = new Date(at).toISOString();
   const note = body.note?.trim() || existing?.note || null;
   const stamp = new Date(now).toISOString();
+  // Online present, then marked IN by hand: they came in person after all. It turns in person at this time,
+  // with or without a time picked (an online row's times are only the planned ones).
+  if (body.direction === "in" && existing?.mode === "online") {
+    must(await db.from("clinic_attendance").update(onlineToInPerson(existing, iso, note, actor, stamp)).eq("id", existing.id), null);
+    return { ...(await liveAttendance(db, sessionId, now)), madeMark: false };
+  }
   // A mark with no time chosen never replaces a time already there (the student's own scan wins); see hand-mark.ts.
   const plan = body.direction === "in" ? planHandIn(existing, at, Boolean(body.at)) : planHandOut(existing, at, Boolean(body.at));
   if (plan.do === "refuse") throw new ApiFail("bad_request", plan.why === "no_in" ? "Mark them in first." : plan.why === "in_after_out" ? "In must be before out." : "Out must be after in.", plan.why === "no_in" ? undefined : { fields: ["at"] });
@@ -672,8 +687,7 @@ export async function manualMark(db: Db, sessionId: string, body: ClinicManualMa
     // The time stays. A typed note is still worth keeping.
     if (existing && body.note?.trim()) must(await db.from("clinic_attendance").update({ note, updated_at: stamp }).eq("id", existing.id), null);
   } else if (body.direction === "in") {
-    // A hand mark on an online row means they came in person after all.
-    if (existing) must(await db.from("clinic_attendance").update({ in_at: iso, in_method: "manual", note, marked_by: actor, updated_at: stamp, ...(existing.mode === "online" ? { mode: "in_person" } : {}) }).eq("id", existing.id), null);
+    if (existing) must(await db.from("clinic_attendance").update({ in_at: iso, in_method: "manual", note, marked_by: actor, updated_at: stamp }).eq("id", existing.id), null);
     else {
       const r = (await db.from("clinic_attendance").insert({ session_id: sessionId, user_id: body.userId, in_at: iso, in_method: "manual", note, marked_by: actor, updated_at: stamp })) as { error: { code?: string } | null };
       // The student's own scan landed in the same moment: theirs stays, and this mark made nothing.

@@ -30,6 +30,8 @@ export const RULE_MAX_DAYS = 186;
 export const ASSIGN_MAX = 5000;
 
 export const NOT_READY = "Online attendance is not switched on yet.";
+/** A mark the admin gives is told to the student this long after it counts, so an Undo in that time sends nothing. */
+export const NOTICE_GRACE_MS = 2 * 60_000;
 
 export type OnlineRequestRow = {
   id: string;
@@ -58,6 +60,8 @@ export type OnlineMarkRow = {
   created_at?: string;
   applied_at: string | null;
   outcome: "online" | "in_person" | null;
+  /** When the student was told (null: not yet). Absent before the database step. */
+  notified_at?: string | null;
 };
 
 export type OnlineBatchRow = {

@@ -21,6 +21,7 @@ import type {
   ClinicOnlineStatus,
   ClinicOnlineUndoResult,
 } from "@/lib/clinic/types";
+import { localDate } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, Rows, RowItem, Status, btn, control } from "../../_v2/kit";
 
@@ -41,15 +42,11 @@ const STATUS: Record<ClinicOnlineStatus, { text: string; tone: "ok" | "warn" | "
   withdrawn: { text: "Withdrawn", tone: "quiet" },
 };
 
-function classOver(r: ClinicOnlineQueueRow): boolean {
-  return `${r.session.date}T${r.session.end}` < new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 16);
-}
-
 /** `?show=` values: past, coming. */
 const QUEUE_CHIPS: FindChip<ClinicOnlineQueueRow>[] = [
   { id: "all", label: "Everyone" },
-  { id: "past", label: "Class over", test: classOver },
-  { id: "coming", label: "Coming", test: (r) => !classOver(r) },
+  { id: "past", label: "Class over", test: (r) => r.over },
+  { id: "coming", label: "Coming", test: (r) => !r.over },
 ];
 const asPerson = (r: { name: string | null; roll: string | null }) => ({ name: r.name, roll: r.roll });
 const NOUN = { one: "request", many: "requests" };
@@ -233,6 +230,14 @@ export function assignLine(r: Pick<ClinicOnlineAssignResult, "marked" | "held" |
   return `${parts.join(". ")}.${skipped ? ` Left as they are: ${why.join(", ")}.` : ""}`;
 }
 
+/** What a press would do, shown before Confirm (the server's own count, nothing saved yet). */
+export function previewLine(r: Pick<ClinicOnlineAssignResult, "marked" | "held" | "skipped" | "students" | "sessions">): string {
+  const skipped = r.skipped.inPerson + r.skipped.onLeave;
+  const parts = [`${r.marked} will be marked online`, `${r.held} held for future classes`, `${skipped} skipped (came in person or on leave)`];
+  const already = r.skipped.already ? ` ${r.skipped.already} already online.` : "";
+  return `${r.students} ${r.students === 1 ? "student" : "students"}, ${r.sessions.length} ${r.sessions.length === 1 ? "class" : "classes"}: ${parts.join(", ")}.${already}`;
+}
+
 export function OnlineAssign({
   data,
   canWrite,
@@ -266,13 +271,39 @@ export function OnlineAssign({
   const allShown = shownIds.length > 0 && shownIds.every((id) => students.has(id));
   const ready = students.size > 0 && (mode === "pick" ? classes.size > 0 : days.size > 0 && Boolean(from) && Boolean(to));
 
-  async function go() {
-    if (!ready || busy || !data.cohortId) return;
+  /** New class dates: the page loads the classes for them and keeps everything picked (the students stay). */
+  function showRange(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const q = new URLSearchParams({ view: "assign", ...(data.cohortId ? { cohort: data.cohortId } : {}), from: String(f.get("from") ?? ""), to: String(f.get("to") ?? "") });
+    router.push(`/admin/clinic/online?${q.toString()}`, { scroll: false });
+  }
+
+  // The press asks the server what would happen (dryRun) and shows it; only Confirm saves.
+  const body: ClinicOnlineAssignBody | null = data.cohortId
+    ? { cohortId: data.cohortId, userIds: [...students].sort(), reason: reason.trim() || undefined, ...(mode === "pick" ? { sessionIds: [...classes].filter((id) => data.sessions.some((x) => x.id === id)).sort() } : { rule: { weekdays: [...days].sort(), from, to } }) }
+    : null;
+  const bodyKey = JSON.stringify(body);
+  const [preview, setPreview] = React.useState<{ key: string; line: string; nothing: boolean } | null>(null);
+  const showPreview = preview && preview.key === bodyKey ? preview : null;
+
+  async function check() {
+    if (!ready || busy || !body) return;
     setBusy(true);
     setMsg(null);
-    const body: ClinicOnlineAssignBody = { cohortId: data.cohortId, userIds: [...students], reason: reason.trim() || undefined, ...(mode === "pick" ? { sessionIds: [...classes] } : { rule: { weekdays: [...days].sort(), from, to } }) };
+    const res = await actions.assign({ ...body, dryRun: true }).catch(() => ({ ok: false as const, error: UNREACHABLE }));
+    setBusy(false);
+    if (!res.ok) return setMsg({ ok: false, text: res.error });
+    setPreview({ key: bodyKey, line: previewLine(res.data), nothing: res.data.marked + res.data.held === 0 });
+  }
+
+  async function confirm() {
+    if (!showPreview || busy || !body) return;
+    setBusy(true);
+    setMsg(null);
     const res = await actions.assign(body).catch(() => ({ ok: false as const, error: UNREACHABLE }));
     setBusy(false);
+    setPreview(null);
     if (!res.ok) return setMsg({ ok: false, text: `Not saved. ${res.error}` });
     const line = assignLine(res.data);
     setMsg({ ok: true, text: line });
@@ -318,9 +349,7 @@ export function OnlineAssign({
             </div>
             {mode === "pick" ? (
               <>
-                <form method="get" action="/admin/clinic/online" className="flex min-w-0 flex-wrap items-end gap-2">
-                  <input type="hidden" name="view" value="assign" />
-                  {data.cohortId ? <input type="hidden" name="cohort" value={data.cohortId} /> : null}
+                <form onSubmit={showRange} className="flex min-w-0 flex-wrap items-end gap-2">
                   <Field label="From">
                     <input type="date" name="from" defaultValue={data.from} className={control} />
                   </Field>
@@ -377,10 +406,27 @@ export function OnlineAssign({
             <Field label="Reason (optional)" className="md:w-80">
               <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="College on Tuesdays" className={control} />
             </Field>
-            <button type="button" disabled={!ready || busy} aria-busy={busy} onClick={() => void go()} className={cn(btn.primary, "ds-press")}>
-              {busy ? "Saving" : "Mark online present"}
-            </button>
+            {showPreview ? null : (
+              <button type="button" disabled={!ready || busy} aria-busy={busy} onClick={() => void check()} className={cn(btn.primary, "ds-press")}>
+                {busy ? "Checking" : "Mark online present"}
+              </button>
+            )}
           </div>
+          {showPreview ? (
+            <div role="status" className="flex min-w-0 flex-col gap-2 border-y border-[var(--ds-hairline)] py-3">
+              <p className="type-small [overflow-wrap:anywhere]">{showPreview.line}</p>
+              <div className="flex flex-wrap gap-2">
+                {showPreview.nothing ? null : (
+                  <button type="button" disabled={busy} aria-busy={busy} onClick={() => void confirm()} className={cn(btn.primary, "ds-press")}>
+                    {busy ? "Saving" : "Confirm"}
+                  </button>
+                )}
+                <button type="button" disabled={busy} onClick={() => setPreview(null)} className={btn.quiet}>
+                  {showPreview.nothing ? "Close" : "Cancel"}
+                </button>
+              </div>
+            </div>
+          ) : null}
           {msg ? (
             <p role={msg.ok ? "status" : "alert"} className={cn("type-small [overflow-wrap:anywhere]", msg.ok ? "text-muted-foreground" : "text-status-alert-fg")}>
               {msg.text}
@@ -402,7 +448,7 @@ export function OnlineAssign({
                     <span className="text-muted-foreground">
                       {" "}
                       · {b.students} {b.students === 1 ? "student" : "students"}, {b.sessions} {b.sessions === 1 ? "class" : "classes"}
-                      {b.by ? `, by ${b.by}` : ""}, {dayShort(b.at.slice(0, 10))}
+                      {b.by ? `, by ${b.by}` : ""}, {dayShort(localDate(Date.parse(b.at)))}
                     </span>
                     {b.reason ? <span className="block text-muted-foreground [overflow-wrap:anywhere]">{b.reason}</span> : null}
                   </span>

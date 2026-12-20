@@ -22,7 +22,8 @@ import { GET as assignOptions, POST as assign } from "./admin/online/assign/rout
 import { POST as undo } from "./admin/online/undo/route";
 import { GET as myAttendance } from "./attendance/route";
 import { GET as today } from "./today/route";
-import { GET as live } from "./admin/sessions/[id]/attendance/route";
+import { GET as live, POST as handMark } from "./admin/sessions/[id]/attendance/route";
+import { POST as bulkMark } from "./admin/sessions/[id]/attendance/bulk/route";
 import { GET as trackers } from "./admin/trackers/route";
 
 /**
@@ -231,6 +232,21 @@ describe("online attendance: the admin decides", () => {
     expect(tr.data.rows.find((r: { userId: string }) => r.userId === STUDENT_ID).attendance).toMatchObject({ online: 1 });
   });
 
+  it("a hand mark IN on an online row turns it in person, with or without a time picked (one and many)", async () => {
+    await send(assign, "/clinic/admin/online/assign", T.admin, { cohortId: COHORT, userIds: [STUDENT_ID, PEER], sessionIds: [SAT] });
+    expect(rows("clinic_attendance").every((a: Row) => a.mode === "online")).toBe(true);
+    // One, no time picked.
+    const one = await send(handMark, `/clinic/admin/sessions/${SAT}/attendance`, T.admin, { userId: STUDENT_ID, direction: "in" }, "POST", { id: SAT });
+    expect(one.status).toBe(200);
+    const mine = rows("clinic_attendance").find((a: Row) => a.user_id === STUDENT_ID)!;
+    expect(mine).toMatchObject({ mode: "in_person", in_method: "manual", marked_by: ADMIN_ID });
+    expect(one.data.rows.find((r: { userId: string }) => r.userId === STUDENT_ID).online).toBeUndefined();
+    // Many, no time picked.
+    const many = await send(bulkMark, `/clinic/admin/sessions/${SAT}/attendance/bulk`, T.admin, { userIds: [PEER], action: "in" }, "POST", { id: SAT });
+    expect(many.status).toBe(200);
+    expect(rows("clinic_attendance").find((a: Row) => a.user_id === PEER)).toMatchObject({ mode: "in_person", in_method: "manual" });
+  });
+
   it("decline, change to approve, and Undo puts each back exactly", async () => {
     const a = await send(askOnline, "/clinic/online", T.student, { sessionIds: [SAT] });
     const id = a.data.requests[0].id;
@@ -251,6 +267,59 @@ describe("online attendance: the admin decides", () => {
     expect(rows("clinic_online_marks")).toHaveLength(0);
     // Twice is refused.
     expect((await send(undo, "/clinic/admin/online/undo", T.admin, { batchId: approved.data.batchId })).status).toBe(409);
+  });
+
+  it("approving skips a class the student has approved leave for (leave wins), counted as skipped", async () => {
+    const a = await send(askOnline, "/clinic/online", T.student, { sessionIds: [TUE1, WED] });
+    const [tue, wed] = a.data.requests as { id: string; session: { id: string } }[];
+    // Leave for Tuesday was approved after the online request was sent.
+    rows("clinic_leave_requests").push({ id: "lv-1", user_id: STUDENT_ID, cohort_id: COHORT, kind: "leave", session_ids: [TUE1], leave_at: null, reason: "ill", status: "approved", over_limit: false, assignment_id: null, decided_by: ADMIN_ID, decided_at: null, decision_note: null, created_at: "2026-11-15T00:00:00Z" });
+    const d = await send(decide, "/clinic/admin/online/decide", T.admin, { ids: [tue!.id, wed!.id], decision: "approve" });
+    expect(d.data).toMatchObject({ changed: 1, skipped: 1 });
+    expect(rows("clinic_online_requests").find((r: Row) => r.id === tue!.id)!.status).toBe("pending");
+    expect(rows("clinic_online_marks").map((m: Row) => m.session_id)).toEqual([WED]);
+    // Mark online skips it too.
+    const asg = await send(assign, "/clinic/admin/online/assign", T.admin, { cohortId: COHORT, userIds: [STUDENT_ID], sessionIds: [TUE1], dryRun: true });
+    expect(asg.data).toMatchObject({ marked: 0, held: 0, skipped: { onLeave: 1 } });
+  });
+
+  it("a decision that changes nothing makes no action (nothing to undo, nothing in Recent)", async () => {
+    const a = await send(askOnline, "/clinic/online", T.student, { sessionIds: [TUE1] });
+    const id = a.data.requests[0].id;
+    await send(decide, "/clinic/admin/online/decide", T.admin, { ids: [id], decision: "approve" });
+    expect(rows("clinic_online_batches")).toHaveLength(1);
+    const same = await send(decide, "/clinic/admin/online/decide", T.admin, { ids: [id], decision: "approve" });
+    expect(same.data).toMatchObject({ changed: 0, skipped: 1, batchId: null });
+    // Withdrawn while the admin decided: the update finds nothing to change.
+    const b = await send(askOnline, "/clinic/online", T.student, { sessionIds: [WED] });
+    await send(withdraw, `/clinic/online/${b.data.requests[0].id}`, T.student, undefined, "DELETE", { id: b.data.requests[0].id });
+    const late = await send(decide, "/clinic/admin/online/decide", T.admin, { ids: [b.data.requests[0].id], decision: "decline" });
+    expect(late.data).toMatchObject({ changed: 0, batchId: null });
+    expect(rows("clinic_online_batches")).toHaveLength(1);
+  });
+
+  it("an Undo that fails partway is not marked undone, and pressing it again finishes the rest", async () => {
+    // Mark online: removing the present rows fails the first time.
+    const r = await send(assign, "/clinic/admin/online/assign", T.admin, { cohortId: COHORT, userIds: [STUDENT_ID], sessionIds: [SAT] });
+    G.db.missing.add("clinic_attendance");
+    expect((await send(undo, "/clinic/admin/online/undo", T.admin, { batchId: r.data.batchId })).status).toBe(503);
+    G.db.missing.delete("clinic_attendance");
+    expect(rows("clinic_online_batches").find((b: Row) => b.id === r.data.batchId)!.undone_at ?? null).toBeNull();
+    expect((await send(undo, "/clinic/admin/online/undo", T.admin, { batchId: r.data.batchId })).data).toEqual({ undone: 1 });
+    expect(rows("clinic_attendance")).toHaveLength(0);
+    expect(rows("clinic_online_marks")).toHaveLength(0);
+    // Approve: the request goes back to waiting, then removing its mark fails; the second press removes it.
+    const a = await send(askOnline, "/clinic/online", T.student, { sessionIds: [SAT] });
+    const d = await send(decide, "/clinic/admin/online/decide", T.admin, { ids: [a.data.requests[0].id], decision: "approve" });
+    expect(rows("clinic_attendance")).toHaveLength(1);
+    G.db.missing.add("clinic_attendance");
+    expect((await send(undo, "/clinic/admin/online/undo", T.admin, { batchId: d.data.batchId })).status).toBe(503);
+    G.db.missing.delete("clinic_attendance");
+    expect(rows("clinic_online_requests")[0]!.status).toBe("pending");
+    expect((await send(undo, "/clinic/admin/online/undo", T.admin, { batchId: d.data.batchId })).data).toEqual({ undone: 1 });
+    expect(rows("clinic_attendance")).toHaveLength(0);
+    expect(rows("clinic_online_marks")).toHaveLength(0);
+    expect((await send(undo, "/clinic/admin/online/undo", T.admin, { batchId: d.data.batchId })).status).toBe(409);
   });
 
   it("the queue: chips with counts, waiting oldest first, names", async () => {
@@ -295,6 +364,35 @@ describe("online attendance: the admin assigns", () => {
     expect(undone.data.undone).toBe(3);
     expect(rows("clinic_attendance")).toHaveLength(1);
     expect(rows("clinic_attendance")[0]!.id).toBe("scan-p");
+  });
+
+  it("students are told 2 minutes after the marks count, once per action; an Undo in that time sends nothing", async () => {
+    const told = () => rows("notifications").filter((n: Row) => n.title === "Online attendance added");
+    // Undone within the 2 minutes: nobody is ever told.
+    const first = await send(assign, "/clinic/admin/online/assign", T.admin, { cohortId: COHORT, userIds: [STUDENT_ID], sessionIds: [SAT] });
+    expect(told()).toHaveLength(0);
+    await send(undo, "/clinic/admin/online/undo", T.admin, { batchId: first.data.batchId });
+    at(NOW + 3 * 60_000);
+    await get(myAttendance, "/clinic/attendance", T.student);
+    expect(told()).toHaveLength(0);
+    // Kept: one notice per student, after the grace, never twice.
+    const r = await send(assign, "/clinic/admin/online/assign", T.admin, { cohortId: COHORT, userIds: [STUDENT_ID, PEER], sessionIds: [SAT, TUE1], reason: "College" });
+    expect(r.data).toMatchObject({ marked: 2, held: 2 });
+    await get(trackers, "/clinic/admin/trackers", T.admin);
+    expect(told()).toHaveLength(0);
+    at(NOW + 6 * 60_000);
+    await get(trackers, "/clinic/admin/trackers", T.admin);
+    expect(told().map((n: Row) => n.user_id).sort()).toEqual([STUDENT_ID, PEER].sort());
+    expect(told()[0]!.body).toMatch(/Therapy skills on .*: you are marked present online\. College/);
+    await get(trackers, "/clinic/admin/trackers", T.admin);
+    expect(told()).toHaveLength(2);
+    // Tuesday's class (held) is told only after it is over and counted.
+    at(Date.parse("2026-11-17T12:00:00Z"));
+    await get(trackers, "/clinic/admin/trackers", T.admin);
+    expect(told()).toHaveLength(2);
+    at(Date.parse("2026-11-17T12:03:00Z"));
+    await get(trackers, "/clinic/admin/trackers", T.admin);
+    expect(told()).toHaveLength(4);
   });
 
   it("refuses OPD and other cohorts' students in words", async () => {

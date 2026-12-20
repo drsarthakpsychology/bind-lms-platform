@@ -56,6 +56,9 @@ create table if not exists public.clinic_online_marks (
   outcome text check (outcome is null or outcome in ('online', 'in_person')),
   unique (session_id, user_id)
 );
+-- When the student was told (marks the admin gives are told 2 minutes after they count, so an Undo in that time sends nothing).
+alter table public.clinic_online_marks add column if not exists notified_at timestamptz;
+create index if not exists clinic_online_marks_tell on public.clinic_online_marks (cohort_id) where notified_at is null and applied_at is not null;
 create index if not exists clinic_online_marks_due on public.clinic_online_marks (cohort_id, session_date) where applied_at is null;
 create index if not exists clinic_online_marks_user on public.clinic_online_marks (user_id);
 create index if not exists clinic_online_marks_batch on public.clinic_online_marks (batch_id);

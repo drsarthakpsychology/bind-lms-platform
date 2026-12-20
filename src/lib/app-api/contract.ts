@@ -2901,7 +2901,8 @@ export type ClinicOnlineRequestResult = { requests: ClinicOnlineRequest[] };
 /** DELETE /clinic/online/:id : withdraw a waiting request. */
 export type ClinicOnlineWithdrawResult = { withdrawn: true };
 
-export type ClinicOnlineQueueRow = ClinicOnlineRequest & { name: string | null; roll: string | null };
+/** `over`: the class has ended (worked out on the server). */
+export type ClinicOnlineQueueRow = ClinicOnlineRequest & { name: string | null; roll: string | null; over: boolean };
 /** GET /clinic/admin/online?cohort=&status=pending|approved|declined|all (any admin). Waiting: oldest first; others newest first. */
 export type ClinicOnlineQueue = {
   v: 1;
