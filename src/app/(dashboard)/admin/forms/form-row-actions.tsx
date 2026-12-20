@@ -59,7 +59,8 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
     const res = await removeForm(id, true).catch(() => ({ error: SAVE_FAILED, outcome: undefined }));
     setBusy(null);
     if (res.error) return setError(`Not deleted. ${res.error}`);
-    if (res.outcome === "archived") {
+    // "needs_confirm": an answer came in while deleting. The form is closed, not deleted; stay here.
+    if (res.outcome === "archived" || res.outcome === "needs_confirm") {
       toast.success(`"${title}" has answers, so it was closed, not deleted. Every answer is kept.`, wasOpen ? { duration: 8000, action: { label: "Undo", onClick: () => toggle(true, false) } } : undefined);
       router.refresh();
     } else {

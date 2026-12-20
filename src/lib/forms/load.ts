@@ -101,7 +101,12 @@ export async function usedAnswerKeys(admin: SupabaseClient, formId: string): Pro
   return [...keys];
 }
 
+/**
+ * How many answers a form has. A count that fails reads as "has answers"
+ * (Infinity), never as 0: a form must never be deleted because a count failed.
+ */
 export async function countSubmissions(admin: SupabaseClient, formId: string): Promise<number> {
-  const { count } = await admin.from("link_form_submissions").select("id", { count: "exact", head: true }).eq("form_id", formId);
-  return count ?? 0;
+  const { count, error } = await admin.from("link_form_submissions").select("id", { count: "exact", head: true }).eq("form_id", formId);
+  if (error || typeof count !== "number") return Number.POSITIVE_INFINITY;
+  return count;
 }

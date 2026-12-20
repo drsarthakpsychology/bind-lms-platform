@@ -95,6 +95,17 @@ describe("Forms: no dialog before closing a form with answers", () => {
     await waitFor(() => expect(forms.setFormOpen).toHaveBeenCalledWith("f1", true));
   });
 
+  it("an answer that came in during Delete: says closed, not deleted, and stays on the page", async () => {
+    forms.removeForm.mockResolvedValueOnce({ error: null, outcome: "needs_confirm", responses: 1 } as never);
+    render(<FormRowActions id="f1" title="Feedback" active responses={0} afterDelete="/admin/forms" />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    });
+    const [line] = lastUndo(toastMock.success);
+    expect(line).toMatch(/closed, not deleted/);
+    expect(toastMock.success).not.toHaveBeenCalledWith("Form deleted");
+  });
+
   it("Close form offers Undo", async () => {
     render(<FormRowActions id="f1" title="Feedback" active responses={0} />);
     await act(async () => {
