@@ -1,5 +1,5 @@
 import { hash32 } from "../round-plan";
-import { addDays, daysBetween, mondayOf, weekday } from "../time";
+import { addDays, DATE_RE, daysBetween, mondayOf, weekday } from "../time";
 import { cannotFinishText, cannotPlanText, changeReason, freeText, problemText, waitingText } from "./explain";
 import { casesLeft, casesPerVisit, perVisitOutOfRange, requiredValid, compareCore, compareRank, decidedBy, lastDateOf, normRules, rankFacts, TIER, visitsNeeded } from "./rank";
 import type {
@@ -147,7 +147,37 @@ export function inputHash(input: EngineInput): string {
   return `${hex(hash32(0x9e3779b9, canon))}${hex(hash32(0x85ebca6b, canon))}${hex(canon.length >>> 0)}`;
 }
 
+/** The input cannot be planned as sent (for example the same student twice). The caller must fix the data. */
+export class EngineInputError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "EngineInputError";
+  }
+}
+
+/**
+ * Refuses input whose result would depend on the order of the lists: the same
+ * student, session or day id twice. Throws `EngineInputError` with the first
+ * few clashes named.
+ */
+export function validateInput(input: EngineInput): void {
+  const clashes = (label: string, keys: string[]) => {
+    const seen = new Set<string>();
+    const twice = new Set<string>();
+    for (const k of keys) (seen.has(k) ? twice : seen).add(k);
+    return twice.size ? `${label}: ${[...twice].sort().slice(0, 5).join(", ")}${twice.size > 5 ? ` and ${twice.size - 5} more` : ""}` : null;
+  };
+  const found = [
+    DATE_RE.test(input.today) ? null : `today is not a date: ${String(input.today)}`,
+    clashes("the same student more than once", input.students.map((s) => s.userId)),
+    clashes("the same session more than once", input.sessions.map((s) => sk(s.date, s.batch))),
+    clashes("the same day id more than once", input.current.map((d) => d.id)),
+  ].filter((x): x is string => !!x);
+  if (found.length) throw new EngineInputError(`OPD planning input refused: ${found.join("; ")}.`);
+}
+
 export function planOpd(input: EngineInput): EngineOutput {
+  validateInput(input);
   const rules = normRules(input.rules);
   const today = input.today;
   const holdEnd = addDays(today, rules.holdDays);

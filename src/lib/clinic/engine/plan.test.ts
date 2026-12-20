@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { addDays } from "../time";
 import { checkPlan } from "./check";
 import { changeReason, explainDay, hasDash } from "./explain";
-import { nextInput, planOpd } from "./plan";
+import { EngineInputError, nextInput, planOpd } from "./plan";
 import { day, daysOf, RULES, sessionsFor, student } from "./testkit";
 import type { EngineInput } from "./types";
 
@@ -275,6 +275,18 @@ describe("broken case numbers", () => {
     expect(daysOf(out.schedule, "Y")).toHaveLength(4); // 2 cases at 0.5 a visit
     expect(out.problems.map((p) => p.code).sort()).toEqual(["cases_per_visit_limited", "cohort_cases_per_visit_limited"]);
     expect(out.problems.find((p) => p.code === "cases_per_visit_limited")!.text).toBe("This student's cases in one visit looked wrong, so 10 was used to plan. Check their case counts.");
+  });
+});
+
+/* ------------------------------------------------------------------ input that cannot be planned */
+describe("input with duplicates", () => {
+  const ok: EngineInput = { today: "2027-03-01", seed: 1, rules: RULES, sessions: sessionsFor("2027-03-01", 7, { morning: 1 }), students: [student("X"), student("Y")], current: [day("a", "X", "2027-03-04")] };
+  it("refuses the same student, session or day id twice, instead of picking one", () => {
+    expect(() => planOpd({ ...ok, students: [...ok.students, student("X", { priority: "high" })] })).toThrow(new EngineInputError("OPD planning input refused: the same student more than once: X."));
+    expect(() => planOpd({ ...ok, sessions: [...ok.sessions, { date: "2027-03-02", batch: "morning", seats: 9, open: true }] })).toThrow(/the same session more than once: 2027-03-02\|morning/);
+    expect(() => planOpd({ ...ok, current: [...ok.current, day("a", "Y", "2027-03-05")] })).toThrow(/the same day id more than once: a/);
+    expect(() => planOpd({ ...ok, today: "1 Mar" })).toThrow(EngineInputError);
+    expect(() => planOpd(ok)).not.toThrow();
   });
 });
 
