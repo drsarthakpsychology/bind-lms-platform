@@ -117,7 +117,7 @@ export const clinicAdminQo = {
   /** Attendance by session: by its own title, a name to find and a date range (default the last 30 days and the next 7). */
   sessionList: (f: { q?: string; from?: string; to?: string; kind?: string } = {}) => ({ queryKey: ak("session-list", JSON.stringify(f)), queryFn: async () => S.sessionList(await get("/clinic/admin/attendance/sessions", cq({ q: f.q || undefined, from: f.from || undefined, to: f.to || undefined, kind: f.kind || undefined }))) }),
   session: (id: string) => ({ queryKey: ak("session", id), queryFn: async () => S.sessionDetail(await get(`/clinic/admin/sessions/${enc(id)}/attendance`)) }),
-  leaves: (status: "pending" | "all") => ({ queryKey: ak("leaves", status), queryFn: async () => S.adminLeaves(await get("/clinic/admin/leave", cq({ status }))) }),
+  leaves: (status: "pending" | "all") => ({ queryKey: ak("leaves", status), queryFn: async () => S.adminLeaveQueue(await get("/clinic/admin/leave", cq({ status }))) }),
   trackers: () => ({ queryKey: ak("trackers"), queryFn: async () => S.trackers(await get("/clinic/admin/trackers", cq())) }),
   timetable: () => ({
     queryKey: ak("timetable"),
@@ -212,6 +212,8 @@ export const adminClinicCalls = {
   fullAttendance: async (sessionId: string, scope: W.ClinicOnTimeAllBody["scope"]) => S.bulkResult(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/attendance/full`, { scope } satisfies W.ClinicOnTimeAllBody)),
   csv: async (sessionId: string) => S.csvFile(await get(`/clinic/admin/sessions/${enc(sessionId)}/attendance/csv`)),
   decide: (id: string, body: W.ClinicLeaveDecisionBody) => api.post<unknown>(`/clinic/admin/leave/${enc(id)}`, body),
+  /** Several at once (approve, reject), or Undo of recent decisions (back to waiting). */
+  decideMany: async (body: W.ClinicLeaveBulkBody) => S.leaveBulkResult(await api.post<unknown>("/clinic/admin/leave/bulk", body)),
   setLeaves: (cohortId: string, set: number, note: string, userIds?: string[]) => api.put<W.ClinicAllowanceResult>("/clinic/admin/allowances", { cohortId, userIds, set, note } satisfies W.ClinicAllowanceBody),
   setCases: (cohortId: string, base: number, userIds?: string[]) => api.put<{ changed: number }>("/clinic/admin/opd/quotas", { cohortId, userIds, base } satisfies W.ClinicQuotaBody),
   extraCases: (cohortId: string, userId: string, count: number, note: string) => api.post<unknown>("/clinic/admin/opd/extras", { cohortId, userId, count, note } satisfies W.ClinicExtraBody),

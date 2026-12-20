@@ -20,6 +20,7 @@ import type {
   ClinicEarlyLeaveBody,
   ClinicExtraBody,
   ClinicLeaveBody,
+  ClinicLeaveBulkBody,
   ClinicLeaveDecisionBody,
   ClinicManualMarkBody,
   ClinicMoveBody,
@@ -75,6 +76,7 @@ export async function loadLiveAttendance(sessionId: string) { return pass(A.clin
 export async function markAttendance(sessionId: string, body: ClinicManualMarkBody) { return pass(A.clinicManualMark(sessionId, body)); }
 export async function loadLeaveQueue(cohort: string | undefined, status: "pending" | "approved" | "rejected" | "all") { return pass(A.clinicLeaveQueue(cohort ?? null, status)); }
 export async function decideLeave(id: string, body: ClinicLeaveDecisionBody) { return pass(A.clinicDecideLeave(id, body)); }
+export async function decideLeaves(body: ClinicLeaveBulkBody) { return pass(A.clinicDecideLeaves(body)); }
 export async function loadAllowances(cohort?: string) { return pass(A.clinicListAllowances(cohort ?? null)); }
 export async function saveAllowances(body: ClinicAllowanceBody) { return pass(A.clinicSetAllowances(body)); }
 export async function loadOpdSettings(cohort: string) { return pass(A.clinicGetSettings(cohort)); }

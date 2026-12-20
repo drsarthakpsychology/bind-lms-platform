@@ -8,7 +8,10 @@ import type {
   ClinicAttendanceRow,
   ClinicBatch,
   ClinicExtraBody,
+  ClinicLeaveBulkBody,
+  ClinicLeaveBulkResult,
   ClinicLeaveQueue,
+  ClinicLeaveQueueDaysOffFields,
   ClinicLeaveRequest,
   ClinicLiveAttendance,
   ClinicManualMarkBody,
@@ -59,11 +62,12 @@ import {
   type Db,
   type Person,
 } from "./data";
-import { approvedLeaveMap, earlyLeaveMap, overLimitOnApprove, toLeaveRequest } from "./leave";
+import { approvedLeaveMap, daysOffCovers, earlyLeaveMap, overLimitOnApprove, toLeaveRequest } from "./leave";
 import { generatePlan, opdDays, seatsOn, visitsNeeded } from "./opd";
 import { newSecret, showCode as codeNow } from "./qr";
 import { refuseInRoundMode, teamsActive, teamsAfterBatchChange } from "./teams";
 import { markOpdDirty, refuseInEngineMode } from "./engine/guard";
+import { rangeView, readRanges, shown as shownRange } from "./engine/away-ranges";
 import { addDays, dateRange, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
 import { batchOfKind, bySchedule, expandTimetable, toSession, toSlot } from "./timetable";
 import { lastSessionOf } from "./next-session";
@@ -578,6 +582,8 @@ export function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], 
     const at = earlyLeaveMap([l]).get(s.id);
     if (at) early.set(l.user_id, at);
   }
+  // Assigned OPD students inside approved days off are on leave too (unless they came): the same rule as their own page.
+  if (batch) for (const u of assigned) if (!attBy.get(u)?.in_at && daysOffCovers(b.daysOff, u, s.date)) onLeave.add(u);
   // Online present still waiting for this class to end (a scan in person wins).
   const held = new Set((b.online ?? []).filter((m) => m.session_id === s.id && !m.applied_at).map((m) => m.user_id));
   const rows: ClinicAttendanceRow[] = [];
@@ -702,14 +708,21 @@ export async function manualMark(db: Db, sessionId: string, body: ClinicManualMa
 
 /* ------------------------------------------------------------- leave */
 
-export async function leaveQueue(db: Db, cohort: string | null | undefined, status: string | null, now: number): Promise<ClinicLeaveQueue> {
+export async function leaveQueue(db: Db, cohort: string | null | undefined, status: string | null, now: number): Promise<ClinicLeaveQueue & ClinicLeaveQueueDaysOffFields> {
   const cohortId = await requireCohort(db, cohort);
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);
   await reconcileMissed(db, b, people.map((p) => p.userId), todayOf(now));
   const want = status === "all" ? null : status && ["pending", "approved", "rejected", "cancelled"].includes(status) ? status : "pending";
   const list = b.leaves.filter((l) => (want ? l.status === want : true) && (want === "pending" ? l.kind !== "missed" : true));
-  const names = await namesOf(db, list.map((l) => l.user_id));
+  // Days off OPD the students asked for (the same place to decide them). Quiet when unreadable.
+  const rangeStatus = want === "rejected" ? "declined" : want;
+  const ranges = want === "cancelled" ? [] : ((await readRanges(db, cohortId).catch(() => null)) ?? null);
+  const studentRanges = (ranges ?? []).filter(shownRange).filter((r) => r.created_by === r.user_id && (rangeStatus ? r.status === rangeStatus : true));
+  const names = await namesOf(db, [...list.map((l) => l.user_id), ...studentRanges.map((r) => r.user_id)]);
+  const daysOff = studentRanges
+    .sort((x, y) => (want === "pending" ? x.created_at.localeCompare(y.created_at) : y.created_at.localeCompare(x.created_at)))
+    .map((r) => ({ ...rangeView(r), userId: r.user_id, cohortId: r.cohort_id, name: names.get(r.user_id)?.name ?? null, roll: names.get(r.user_id)?.roll ?? null }));
   const map = new Map(b.sessions.map((s) => [s.id, toSession(s)]));
   const requests = list
     .sort((x, y) => (want === "pending" ? x.created_at.localeCompare(y.created_at) : y.created_at.localeCompare(x.created_at)))
@@ -717,7 +730,7 @@ export async function leaveQueue(db: Db, cohort: string | null | undefined, stat
       const bal = balanceOf(b, l.user_id);
       return { ...toLeaveRequest(l, map), name: names.get(l.user_id)?.name ?? null, roll: names.get(l.user_id)?.roll ?? null, balance: bal, overLimitNow: l.status === "pending" ? overLimitOnApprove(bal, l) : l.over_limit };
     });
-  return { v: 1, requests };
+  return { v: 1, requests, ...(ranges ? { daysOff } : {}) };
 }
 
 /**
@@ -758,6 +771,50 @@ export async function decideLeave(db: Db, id: string, body: { decision: "approve
   if (approve || changing) await markOpdDirty(db, row.cohort_id, "leave", now);
   await notifyClinic({ userIds: [row.user_id], title: changing ? "Leave decision changed" : approve ? "Leave approved" : "Leave not approved", text: `${what}: ${word}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor });
   return view;
+}
+
+/** How long an admin can take a leave decision back with Undo (after that: "Change to", with a note). */
+export const LEAVE_UNDO_MINUTES = 15;
+
+/**
+ * Undo: a decision this admin made in the last LEAVE_UNDO_MINUTES goes back to waiting, as if
+ * it was never made. The student gets one short notice that it is waiting again.
+ */
+export async function undoLeaveDecision(db: Db, id: string, actor: string, now: number): Promise<ClinicLeaveRequest> {
+  const row = must(await db.from("clinic_leave_requests").select("*").eq("id", id).maybeSingle(), null as LeaveRow | null);
+  if (!row || row.kind === "missed") throw new ApiFail("not_found", "That request was not found. Reload the list.");
+  await assertSandbox([row.cohort_id]);
+  if (row.status === "pending") throw new ApiFail("conflict", "This request is already waiting.");
+  if (row.status !== "approved" && row.status !== "rejected") throw new ApiFail("conflict", "The student cancelled this request, so there is nothing to undo.");
+  const fresh = row.decided_at && now - Date.parse(row.decided_at) <= LEAVE_UNDO_MINUTES * 60_000;
+  if (row.decided_by !== actor || !fresh) throw new ApiFail("conflict", `Undo works for ${LEAVE_UNDO_MINUTES} minutes after your own decision. Use Change to, with a note for the student.`);
+  const rows = must(await db.from("clinic_leave_requests").update({ status: "pending", decided_by: null, decided_at: null, decision_note: null }).eq("id", id).eq("status", row.status).select("*"), [] as LeaveRow[]);
+  const done = rows[0];
+  if (!done) throw new ApiFail("conflict", "This request changed in the meantime. Reload the list.");
+  const b = await loadBundle(db, row.cohort_id, row.user_id);
+  const view = toLeaveRequest(done, new Map(b.sessions.map((s) => [s.id, toSession(s)])));
+  if (row.status === "approved") await markOpdDirty(db, row.cohort_id, "leave", now);
+  await notifyClinic({ userIds: [row.user_id], title: "Leave request waiting again", text: "The admin took back the decision on your leave request. It is waiting again.", sentBy: actor });
+  return view;
+}
+
+/**
+ * Several requests at once (the admin's bulk Approve, Not approve or Undo). Each is decided on
+ * its own, exactly as one at a time; one that cannot be (already decided, cancelled) is listed
+ * in `failed` with the reason and the rest still go through.
+ */
+export async function decideLeaves(db: Db, body: ClinicLeaveBulkBody, actor: string, now: number): Promise<ClinicLeaveBulkResult> {
+  const done: ClinicLeaveRequest[] = [];
+  const failed: ClinicLeaveBulkResult["failed"] = [];
+  for (const id of [...new Set(body.ids)]) {
+    try {
+      done.push(body.decision === "undo" ? await undoLeaveDecision(db, id, actor, now) : await decideLeave(db, id, { decision: body.decision, note: body.note }, actor, now));
+    } catch (e) {
+      if (!(e instanceof ApiFail)) throw e;
+      failed.push({ id, message: e.message });
+    }
+  }
+  return { done, failed };
 }
 
 /* -------------------------------------------------------- allowances */

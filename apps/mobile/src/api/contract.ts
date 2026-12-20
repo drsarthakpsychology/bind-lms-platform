@@ -1630,6 +1630,13 @@ export type ClinicLeaveBalance = { allowance: number; used: number; pending: num
 
 /** GET /clinic/leave */
 export type ClinicMyLeave = { v: 1; cohortId: string | null; balance: ClinicLeaveBalance; requests: ClinicLeaveRequest[] };
+/**
+ * GET /clinic/leave, optional (absent on older servers, and for a student with no OPD yet): days off OPD
+ * asked from the Leave screen. `ranges` are my stretches (newest first), the same ones as on the OPD page.
+ * A stretch starting before `editableFrom` (but not before today) goes to the admin as waiting.
+ */
+export type ClinicMyLeaveDaysOff = { ranges: ClinicOpdAwayRange[]; editableFrom: string; today: string; maxDays: number; reasonMax: number };
+export type ClinicMyLeaveDaysOffFields = { daysOff?: ClinicMyLeaveDaysOff };
 /** POST /clinic/leave */
 export type ClinicLeaveBody = {
   sessionIds: string[];
@@ -1806,6 +1813,14 @@ export type ClinicManualMarkBody = { userId: string; direction: ClinicDirection 
 export type ClinicLeaveQueue = { v: 1; requests: (ClinicLeaveRequest & { name: string | null; roll: string | null; balance: ClinicLeaveBalance; overLimitNow: boolean })[] };
 /** POST /clinic/admin/leave/:id */
 export type ClinicLeaveDecisionBody = { decision: "approve" | "reject"; note?: string; /** Round 12: change a decision already made; a note is needed and the student is told. Older servers refuse it as already decided. */ change?: boolean };
+/** POST /clinic/admin/leave/bulk: decide several requests at once. "undo" puts back to waiting a decision you made in the last 15 minutes. */
+export type ClinicLeaveBulkBody = { ids: string[]; decision: "approve" | "reject" | "undo"; note?: string };
+/** Each request decided on its own: the ones done, and the ones that could not be with the reason in plain words. */
+export type ClinicLeaveBulkResult = { done: ClinicLeaveRequest[]; failed: { id: string; message: string }[] };
+/** A days off OPD request in the leave queue (a stretch a student made; the admin approves or declines it with PATCH /clinic/admin/opd/away-ranges/:id). */
+export type ClinicLeaveQueueDaysOff = ClinicOpdAwayRange & { userId: string; cohortId: string; name: string | null; roll: string | null };
+/** GET /clinic/admin/leave, optional (absent on older servers): the students' days off OPD with the same status filter (rejected = declined). */
+export type ClinicLeaveQueueDaysOffFields = { daysOff?: ClinicLeaveQueueDaysOff[] };
 
 export type ClinicAllowanceRow = { userId: string; name: string | null; roll: string | null; balance: ClinicLeaveBalance; log: { old: number | null; new: number; note: string | null; at: string }[] };
 /** GET /clinic/admin/allowances?cohort= */
@@ -2590,7 +2605,14 @@ export type ClinicTodayOpdPlanFields = {
   opdPlan?: { status: ClinicOpdPlanStatus; next: (ClinicOpdSeat & { start: string; end: string }) | null; casesDone: number; casesRequired: number; papersDue: number } | null;
 };
 /** POST /clinic/opd/away-ranges: a stretch of days I cannot come. Up to maxRangeDays is used at once; longer waits for the admin. */
-export type ClinicOpdAwayRangeBody = { cohortId?: string; from: string; to: string; reason?: string };
+export type ClinicOpdAwayRangeBody = {
+  cohortId?: string;
+  from: string;
+  to: string;
+  reason?: string;
+  /** Sent from the Leave screen (newer servers): a reason is needed, and a stretch starting before editableFrom (today or later) goes to the admin as waiting instead of being refused. Older servers refuse the field. */
+  ask?: boolean;
+};
 /** POST and DELETE /clinic/opd/away-ranges answer: the stretch (null when saved as single dates before the update) and my plan card. */
 export type ClinicOpdAwayRangeResult = { range: ClinicOpdAwayRange | null; plan: ClinicMyOpdPlan };
 /** POST /clinic/admin/opd/away-ranges: add a stretch for a student (any length; approved unless a status is given). */

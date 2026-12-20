@@ -137,3 +137,51 @@ describe("asking for leave answers on the tap", () => {
     expect(screen.getByRole("alert").textContent).toBe("Not withdrawn. Already decided.");
   });
 });
+
+describe("no leaves left and days off OPD, from the same Leave screen", () => {
+  const daysOff = { ranges: [], editableFrom: "2026-12-22", today: "2026-12-20", maxDays: 31, reasonMax: 300 };
+  const none = (): ClinicMyLeave => ({ v: 1, cohortId: "c", balance: { allowance: 2, used: 2, pending: 0, left: 0 }, requests: [] });
+
+  it("with no leaves left the screen says so plainly, and a session request still goes to the admin", async () => {
+    const actions: LeaveActions = { request: vi.fn(async () => ({ ok: true as const, data: request("x") })), early: vi.fn(), cancel: vi.fn() };
+    render(<LeavePanel data={none()} upcoming={[session("s1")]} actions={actions} />);
+    expect(screen.getByText(/No leaves left\. You can still ask; the admin reads your reason and decides\./)).toBeInTheDocument();
+    // The reason may be long: up to 500 letters.
+    expect(screen.getAllByRole("textbox", { name: /Reason/ })[0]).toHaveAttribute("maxlength", "500");
+    await act(async () => fill());
+    expect(actions.request).toHaveBeenCalledWith(expect.objectContaining({ sessionIds: ["s1"], reason: "Fever" }));
+  });
+
+  it("no days off choice when the server sends none (no OPD yet, or an older server)", () => {
+    const actions: LeaveActions = { request: vi.fn(), early: vi.fn(), cancel: vi.fn(), daysOff: { add: vi.fn(), remove: vi.fn() } };
+    render(<LeavePanel data={data()} upcoming={[session("s1")]} actions={actions} />);
+    expect(screen.queryByRole("radio", { name: "Days off OPD" })).toBeNull();
+  });
+
+  it("days off: picks dates and a reason, says the admin decides when it starts soon, and sends ask", async () => {
+    const add = vi.fn(async () => ({ ok: true as const, data: { range: { id: "g1", from: "2026-12-21", to: "2026-12-24", days: 4, status: "pending" as const, reason: "Fever", byAdmin: false, createdAt: "2026-12-20T05:00:00Z" } } }));
+    const actions: LeaveActions = { request: vi.fn(), early: vi.fn(), cancel: vi.fn(), daysOff: { add, remove: vi.fn() } };
+    render(<LeavePanel data={{ ...none(), daysOff }} upcoming={[session("s1")]} actions={actions} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Days off OPD" }));
+    fireEvent.change(screen.getByLabelText("First day off"), { target: { value: "2026-12-21" } });
+    fireEvent.change(screen.getByLabelText("Last day off"), { target: { value: "2026-12-24" } });
+    expect(screen.getByText(/so the admin decides\. It does not use a leave\./)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Send request" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Write the reason, so the admin can decide.");
+    fireEvent.change(screen.getAllByRole("textbox", { name: /Reason/ })[0], { target: { value: "Fever since last night" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send request" })));
+    expect(add).toHaveBeenCalledWith({ from: "2026-12-21", to: "2026-12-24", reason: "Fever since last night", ask: true });
+    expect(screen.getByText(/The admin reads your reason and decides/)).toBeInTheDocument();
+  });
+
+  it("days off show in My requests with their status; one waiting can be taken back", async () => {
+    const remove = vi.fn(async () => ({ ok: true as const, data: {} }));
+    const ranges = [{ id: "g1", from: "2026-12-28", to: "2027-01-02", days: 6, status: "pending" as const, reason: "Exams at college", byAdmin: false, createdAt: "2026-12-20T05:00:00Z" }];
+    const actions: LeaveActions = { request: vi.fn(), early: vi.fn(), cancel: vi.fn(), daysOff: { add: vi.fn(), remove } };
+    render(<LeavePanel data={{ ...data([request("old", { createdAt: "2026-12-01T00:00:00Z" })]), daysOff: { ...daysOff, ranges } }} upcoming={[]} actions={actions} />);
+    expect(screen.getByText("Days off OPD", { selector: "span" })).toBeInTheDocument();
+    expect(screen.getByText("Exams at college")).toBeInTheDocument();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Take back" })));
+    expect(remove).toHaveBeenCalledWith("g1");
+  });
+});

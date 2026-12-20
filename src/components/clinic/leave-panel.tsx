@@ -3,8 +3,9 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
-import { fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
-import type { ClinicEarlyLeaveBody, ClinicLeaveBody, ClinicLeaveRequest, ClinicMyLeave, ClinicMySession } from "@/lib/clinic/types";
+import { chipClass, fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
+import type { ClinicOpdAwayRange, ClinicOpdAwayRangeBody } from "@/lib/app-api/contract";
+import type { ClinicEarlyLeaveBody, ClinicLeaveBody, ClinicLeaveRequest, ClinicMyLeave, ClinicMyLeaveDaysOff, ClinicMyLeaveDaysOffFields, ClinicMySession } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { SuccessMark } from "@/components/ds/motion";
 import { KIND_LABEL, LEAVE_STATUS_LABEL, clock, dayShort, leaves, timeRange } from "./format";
@@ -12,15 +13,24 @@ import type { Res } from "./result";
 import { StatusText } from "./sessions";
 
 /**
- * Leave: how many are left, ask for one or more sessions off, ask to leave
- * one session early (free), and the student's own requests.
+ * Leave: how many are left, ask for one or more sessions off or for days off
+ * OPD (a stretch of dates), ask to leave one session early (free), and the
+ * student's own requests. Asking works with no leaves left too: the admin decides.
  */
 
 export type LeaveActions = {
   request: (body: ClinicLeaveBody) => Promise<Res<ClinicLeaveRequest>>;
   early: (body: ClinicEarlyLeaveBody) => Promise<Res<ClinicLeaveRequest>>;
   cancel: (id: string) => Promise<Res<unknown>>;
+  /** Days off OPD: the same stretches as on the OPD page (shown only when the server sends `daysOff`). */
+  daysOff?: {
+    add: (body: ClinicOpdAwayRangeBody) => Promise<Res<{ range: ClinicOpdAwayRange | null }>>;
+    remove: (rangeId: string) => Promise<Res<unknown>>;
+  };
 };
+
+/** The longest reason for a session leave (the database keeps 500 letters). */
+export const LEAVE_REASON_MAX = 500;
 
 /** Sessions a student can ask leave for: upcoming, required, not cancelled, not already on leave. */
 export function leaveable(sessions: ClinicMySession[]): ClinicMySession[] {
@@ -70,9 +80,11 @@ export function draftRequest(kind: "leave" | "early", sessions: ClinicMySession[
 
 const UNREACHABLE = "Could not reach the server.";
 
-export function LeavePanel({ data, upcoming, actions }: { data: ClinicMyLeave; upcoming: ClinicMySession[]; actions: LeaveActions }) {
+export function LeavePanel({ data, upcoming, actions }: { data: ClinicMyLeave & ClinicMyLeaveDaysOffFields; upcoming: ClinicMySession[]; actions: LeaveActions }) {
   const router = useRouter();
   const b = data.balance;
+  const daysOff = actions.daysOff && data.daysOff ? { info: data.daysOff, act: actions.daysOff } : null;
+  const [what, setWhat] = React.useState<"sessions" | "days">("sessions");
   // Changes the server has confirmed, kept until the refreshed rows arrive (then the server's rows are the truth).
   const [confirmed, setConfirmed] = React.useState<LeaveChange[]>([]);
   const [seen, setSeen] = React.useState(data.requests);
@@ -110,6 +122,7 @@ export function LeavePanel({ data, upcoming, actions }: { data: ClinicMyLeave; u
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
+      <div className="flex min-w-0 flex-col gap-3">
       <div className="flex min-w-0 flex-wrap items-end gap-x-10 gap-y-3">
         <p className="flex flex-col">
           <span className="type-display type-num">{b.left}</span>
@@ -130,12 +143,41 @@ export function LeavePanel({ data, upcoming, actions }: { data: ClinicMyLeave; u
           </p>
         ) : null}
       </div>
+      {b.left <= 0 ? (
+        <p data-no-leave className="type-small font-semibold text-status-pending-fg">
+          No leaves left. You can still ask; the admin reads your reason and decides.
+        </p>
+      ) : null}
+      </div>
 
-      <RequestForm
-        sessions={leaveable(upcoming).filter((s) => !asked.has(s.id))}
-        left={b.left}
-        send={(body, picked) => send({ type: "add", request: draftRequest("leave", picked, body.reason) }, () => actions.request(body), (d) => ({ type: "add", request: d as ClinicLeaveRequest }))}
-      />
+      <section aria-labelledby="ask-leave" className="flex min-w-0 flex-col gap-3">
+        <h2 id="ask-leave" className="type-h3">
+          Ask for leave
+        </h2>
+        {daysOff ? (
+          <div role="radiogroup" aria-label="What you need" className="flex min-w-0 flex-wrap gap-2">
+            {(
+              [
+                ["sessions", "Sessions"],
+                ["days", "Days off OPD"],
+              ] as const
+            ).map(([id, label]) => (
+              <button key={id} type="button" role="radio" aria-checked={what === id} onClick={() => setWhat(id)} className={chipClass(what === id)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {daysOff && what === "days" ? (
+          <DaysOffForm info={daysOff.info} add={daysOff.act.add} />
+        ) : (
+          <RequestForm
+            sessions={leaveable(upcoming).filter((s) => !asked.has(s.id))}
+            left={b.left}
+            send={(body, picked) => send({ type: "add", request: draftRequest("leave", picked, body.reason) }, () => actions.request(body), (d) => ({ type: "add", request: d as ClinicLeaveRequest }))}
+          />
+        )}
+      </section>
       <EarlyForm
         sessions={upcoming.filter((s) => s.status !== "cancelled" && s.required && s.my.status !== "on_leave")}
         send={(body, session) => send({ type: "add", request: draftRequest("early", [session], body.reason, body.leaveAt) }, () => actions.early(body), (d) => ({ type: "add", request: d as ClinicLeaveRequest }))}
@@ -145,11 +187,15 @@ export function LeavePanel({ data, upcoming, actions }: { data: ClinicMyLeave; u
         <h2 id="my-requests" className="type-h3">
           My requests
         </h2>
-        {shown.length ? (
+        {shown.length || daysOff?.info.ranges.length ? (
           <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
-            {shown.map((r) => (
-              <RequestRow key={r.id} r={r} withdraw={() => send({ type: "cancel", id: r.id }, () => actions.cancel(r.id), () => ({ type: "cancel", id: r.id }))} />
-            ))}
+            {myRequestsOrder(shown, daysOff?.info.ranges ?? []).map((x) =>
+              x.type === "leave" ? (
+                <RequestRow key={x.r.id} r={x.r} withdraw={() => send({ type: "cancel", id: x.r.id }, () => actions.cancel(x.r.id), () => ({ type: "cancel", id: x.r.id }))} />
+              ) : (
+                <DaysOffRow key={x.r.id} r={x.r} info={daysOff!.info} remove={daysOff!.act.remove} />
+              ),
+            )}
           </ul>
         ) : (
           <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">No requests yet.</p>
@@ -260,10 +306,7 @@ function RequestForm({ sessions, left, send }: { sessions: ClinicMySession[]; le
   }
 
   return (
-    <section aria-labelledby="ask-leave" className="flex min-w-0 flex-col gap-3">
-      <h2 id="ask-leave" className="type-h3">
-        Ask for leave
-      </h2>
+    <>
       {sessions.length ? (
         <form onSubmit={submit} className="flex min-w-0 flex-col gap-4">
           <fieldset className="min-w-0">
@@ -287,7 +330,8 @@ function RequestForm({ sessions, left, send }: { sessions: ClinicMySession[]; le
           {note ? <p className={cn("type-small", picked.length > left ? "font-semibold text-status-pending-fg" : "text-muted-foreground")}>{note}</p> : null}
           <label className="flex min-w-0 flex-col gap-1.5">
             <span className={labelClass}>Reason</span>
-            <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={300} className={cn(fieldClass, "min-h-20 resize-y")} />
+            <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={LEAVE_REASON_MAX} className={cn(fieldClass, "min-h-24 resize-y")} />
+            <LettersLeft text={reason} max={LEAVE_REASON_MAX} />
           </label>
           <button type="submit" className={cn(primaryButton, "ds-press sm:self-start")}>
             Send request
@@ -308,7 +352,7 @@ function RequestForm({ sessions, left, send }: { sessions: ClinicMySession[]; le
           <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">No upcoming sessions to ask leave for.</p>
         </>
       )}
-    </section>
+    </>
   );
 }
 
@@ -386,5 +430,222 @@ function EarlyForm({ sessions, send }: { sessions: ClinicMySession[]; send: (bod
         ) : null}
       </form>
     </details>
+  );
+}
+
+/** "40 letters left", only near the limit. */
+function LettersLeft({ text, max }: { text: string; max: number }) {
+  const left = max - text.length;
+  if (left > 80) return null;
+  return (
+    <span className="type-caption text-muted-foreground type-num">
+      {left === 1 ? "1 letter left" : `${left} letters left`}
+    </span>
+  );
+}
+
+/** Leave requests and days off together, newest first (as the student sent them). */
+export function myRequestsOrder(
+  requests: ClinicLeaveRequest[],
+  ranges: ClinicOpdAwayRange[],
+): ({ type: "leave"; r: ClinicLeaveRequest } | { type: "days"; r: ClinicOpdAwayRange })[] {
+  const all = [
+    ...requests.map((r) => ({ type: "leave" as const, r, at: r.createdAt })),
+    ...ranges.map((r) => ({ type: "days" as const, r, at: r.createdAt })),
+  ];
+  // Drafts (sending now) have no time yet: they go first.
+  const key = (x: { r: { id: string }; at: string }) => (x.r.id.startsWith("draft-") ? "9" : x.at);
+  return all
+    .sort((a, b) => key(b).localeCompare(key(a)))
+    .map(
+      ({ type, r }) =>
+        ({ type, r }) as
+          { type: "leave"; r: ClinicLeaveRequest } | { type: "days"; r: ClinicOpdAwayRange },
+    );
+}
+
+const daysIn = (from: string, to: string) =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;
+
+/** "Mon 4 Jan to Sun 31 Jan, 28 days" */
+export function daysOffText(r: { from: string; to: string; days: number }): string {
+  return r.from === r.to
+    ? dayShort(r.from)
+    : `${dayShort(r.from)} to ${dayShort(r.to)}, ${r.days} days`;
+}
+
+/** What happens to days off picked now: counted at once, or sent to the admin (and why). */
+export function daysOffNote(
+  info: Pick<ClinicMyLeaveDaysOff, "editableFrom" | "maxDays">,
+  from: string,
+  to: string,
+): string | null {
+  if (!from || !to || to < from) return null;
+  if (from < info.editableFrom)
+    return `Starts before ${dayShort(info.editableFrom)}, so the admin decides. It does not use a leave.`;
+  if (daysIn(from, to) > info.maxDays)
+    return `More than ${info.maxDays} days, so the admin decides. It does not use a leave.`;
+  return "Counts at once. It does not use a leave.";
+}
+
+/**
+ * Days off OPD: a first and a last day, and why. The same stretch the OPD page makes (the
+ * planner keeps the student off those days). Sent from here it always goes in: starting soon
+ * or longer than the limit, it waits for the admin.
+ */
+function DaysOffForm({
+  info,
+  add,
+}: {
+  info: ClinicMyLeaveDaysOff;
+  add: NonNullable<LeaveActions["daysOff"]>["add"];
+}) {
+  const router = useRouter();
+  const id = React.useId();
+  const [from, setFrom] = React.useState("");
+  const [to, setTo] = React.useState("");
+  const [reason, setReason] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+  const note = daysOffNote(info, from, to);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!from || !to) return setMsg({ ok: false, text: "Pick your first and last day off." });
+    if (to < from)
+      return setMsg({ ok: false, text: "The last day is before the first day. Swap them." });
+    if (from < info.today) return setMsg({ ok: false, text: "Pick today or a later day." });
+    if (reason.trim().length < 2)
+      return setMsg({ ok: false, text: "Write the reason, so the admin can decide." });
+    setBusy(true);
+    setMsg(null);
+    const r = await add({ from, to, reason: reason.trim(), ask: true }).catch(() => ({
+      ok: false as const,
+      error: UNREACHABLE,
+    }));
+    setBusy(false);
+    if (!r.ok) return setMsg({ ok: false, text: `Not sent. ${r.error || UNREACHABLE}` });
+    const waits = r.data.range?.status === "pending";
+    setMsg({
+      ok: true,
+      text: waits
+        ? "The admin reads your reason and decides. You will get a notice."
+        : `No OPD days for you from ${dayShort(from)} to ${dayShort(to)}.`,
+    });
+    setFrom("");
+    setTo("");
+    setReason("");
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={submit} className="flex min-w-0 flex-col gap-4" data-days-off-form>
+      <div className="flex min-w-0 flex-wrap items-end gap-3">
+        <label className="flex min-w-0 flex-col gap-1.5">
+          <span className={labelClass}>First day off</span>
+          <input
+            id={`${id}-f`}
+            type="date"
+            min={info.today}
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            className={cn(fieldClass, "w-48")}
+          />
+        </label>
+        <label className="flex min-w-0 flex-col gap-1.5">
+          <span className={labelClass}>Last day off</span>
+          <input
+            id={`${id}-t`}
+            type="date"
+            min={from || info.today}
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+            className={cn(fieldClass, "w-48")}
+          />
+        </label>
+      </div>
+      {note ? <p className="type-small text-muted-foreground">{note}</p> : null}
+      <label className="flex min-w-0 flex-col gap-1.5">
+        <span className={labelClass}>Reason</span>
+        <textarea
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          rows={3}
+          maxLength={info.reasonMax}
+          className={cn(fieldClass, "min-h-24 resize-y")}
+        />
+        <LettersLeft text={reason} max={info.reasonMax} />
+      </label>
+      <button type="submit" disabled={busy} className={cn(primaryButton, "ds-press sm:self-start")}>
+        {busy ? "Sending" : "Send request"}
+      </button>
+      {msg ? (
+        msg.ok ? (
+          <SentBand>{msg.text}</SentBand>
+        ) : (
+          <p role="alert" className="type-small [overflow-wrap:anywhere] text-status-alert-fg">
+            {msg.text}
+          </p>
+        )
+      ) : null}
+    </form>
+  );
+}
+
+const RANGE_WORD = { pending: "Waiting", approved: "Approved", declined: "Not approved" } as const;
+const RANGE_TONE = { pending: "warn", approved: "ok", declined: "alert" } as const;
+
+/** One stretch of days off in My requests. Take back while it waits, or before it starts. */
+function DaysOffRow({
+  r,
+  info,
+  remove,
+}: {
+  r: ClinicOpdAwayRange;
+  info: ClinicMyLeaveDaysOff;
+  remove: (id: string) => Promise<Res<unknown>>;
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = React.useState(false);
+  const [err, setErr] = React.useState<string | null>(null);
+  const canTakeBack =
+    r.status === "pending" || (r.status === "approved" && r.from >= info.editableFrom);
+  return (
+    <li className="flex min-w-0 flex-col gap-1 py-3" data-days-off-row={r.id}>
+      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <span className="type-body font-semibold">Days off OPD</span>
+        <StatusText tone={RANGE_TONE[r.status]}>{RANGE_WORD[r.status]}</StatusText>
+      </div>
+      <p className="type-small [overflow-wrap:anywhere] text-muted-foreground type-num">
+        {daysOffText(r)}
+      </p>
+      {r.reason ? <p className="type-small [overflow-wrap:anywhere]">{r.reason}</p> : null}
+      {r.byAdmin ? <p className="type-small text-muted-foreground">Set by the admin</p> : null}
+      {canTakeBack ? (
+        <button
+          type="button"
+          disabled={busy}
+          className={cn(textButton, "self-start")}
+          onClick={async () => {
+            setBusy(true);
+            setErr(null);
+            const res = await remove(r.id).catch(() => ({
+              ok: false as const,
+              error: UNREACHABLE,
+            }));
+            setBusy(false);
+            if (!res.ok) return setErr(`Not taken back. ${res.error || UNREACHABLE}`);
+            router.refresh();
+          }}
+        >
+          Take back
+        </button>
+      ) : null}
+      {err ? (
+        <p role="alert" className="type-small [overflow-wrap:anywhere] text-status-alert-fg">
+          {err}
+        </p>
+      ) : null}
+    </li>
   );
 }

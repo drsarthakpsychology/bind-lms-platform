@@ -94,6 +94,8 @@ export const sessionPatchSchema = z.object({
 export const dayNoteSchema = z.object({ cohortId: uuid, date, note: text(500) });
 export const manualMarkSchema = z.object({ userId: uuid, direction: z.enum(["in", "out", "clear"]), at: z.string().datetime({ offset: true }).optional(), note: text(300).optional() });
 export const decisionSchema = z.object({ decision: z.enum(["approve", "reject"]), note: text(300).optional(), change: z.boolean().optional() });
+/** POST /clinic/admin/leave/bulk: up to 50 requests at once; "undo" puts recent decisions back to waiting. */
+export const bulkDecisionSchema = z.object({ ids: z.array(uuid).min(1).max(50), decision: z.enum(["approve", "reject", "undo"]), note: text(300).optional() });
 export const allowanceSchema = z.object({
   cohortId: uuid,
   userIds: z.array(uuid).min(1).max(2000).optional(),

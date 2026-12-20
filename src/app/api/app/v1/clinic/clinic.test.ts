@@ -36,6 +36,7 @@ import { GET as showCode } from "./admin/sessions/[id]/code/route";
 import { GET as live, POST as mark } from "./admin/sessions/[id]/attendance/route";
 import { GET as queue } from "./admin/leave/route";
 import { POST as decide } from "./admin/leave/[id]/route";
+import { POST as decideMany } from "./admin/leave/bulk/route";
 import { GET as allowances, PUT as setAllowances } from "./admin/allowances/route";
 import { GET as settings, PUT as saveSettings } from "./admin/opd/settings/route";
 import { GET as quotas, PUT as setQuotas } from "./admin/opd/quotas/route";
@@ -343,6 +344,57 @@ describe("clinic: leave", () => {
     const back = await change({ decision: "approve", change: true, note: "Certificate came" });
     expect(back.data.status).toBe("approved");
     expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 3, left: 0 });
+  });
+
+  it("beyond allowance: approved is excused like any leave; bulk approve and reject; Undo puts it back to waiting", async () => {
+    // No allowance at all: both still go in, marked beyond the allowance.
+    const a = await send(askLeave, "/clinic/leave", T.student, { sessionIds: [TOMORROW], reason: "Sister's wedding, I will be out of town for the whole day" });
+    const b = await send(askLeave, "/clinic/leave", T.peer, { sessionIds: [TOMORROW], reason: "Unwell" });
+    expect(a.data).toMatchObject({ status: "pending", overLimit: true });
+    expect(b.data).toMatchObject({ status: "pending", overLimit: true });
+    const ids = [a.data.id as string, b.data.id as string];
+    expect((await send(decideMany, "/clinic/admin/leave/bulk", T.view, { ids, decision: "approve" })).status).toBe(403);
+    const both = await send(decideMany, "/clinic/admin/leave/bulk", T.admin, { ids, decision: "approve" });
+    expect(both.status).toBe(200);
+    expect(both.data.done.map((r: { status: string }) => r.status)).toEqual(["approved", "approved"]);
+    expect(both.data.failed).toEqual([]);
+    // Undo within 15 minutes: back to waiting, the student is told once.
+    at(NOW + 60_000);
+    const undo = await send(decideMany, "/clinic/admin/leave/bulk", T.admin, { ids: [ids[0]], decision: "undo" });
+    expect(undo.data.done[0]).toMatchObject({ id: ids[0], status: "pending", decidedAt: null });
+    expect(G.db.tables.notifications!.filter((n) => n.user_id === STUDENT_ID).at(-1)).toMatchObject({ title: "Leave request waiting again" });
+    expect((await send(decideMany, "/clinic/admin/leave/bulk", T.admin, { ids: [ids[0]], decision: "approve" })).data.done[0].status).toBe("approved");
+    // Approved beyond the allowance: on leave, not absent, and out of the percent.
+    at(Date.parse("2026-11-17T09:00:00Z"));
+    const w = await get(week, "/clinic/week", T.student);
+    expect(w.data.days[1].sessions[0].my.status).toBe("on_leave");
+    expect(w.data.days[1].sessions[0].my.mark).toBe("on_leave");
+    // A late Undo says what to do instead; one already waiting says so; the rest still go through.
+    const late = await send(decideMany, "/clinic/admin/leave/bulk", T.admin, { ids: [ids[0], ids[1]], decision: "undo" });
+    expect(late.data.done).toEqual([]);
+    expect(late.data.failed.map((f: { message: string }) => f.message)).toEqual([expect.stringMatching(/Undo works for 15 minutes.*Change to/), expect.stringMatching(/Undo works for 15 minutes/)]);
+    const c = await send(askLeave, "/clinic/leave", T.student, { sessionIds: [CLASS], reason: "Late train" });
+    expect(c.status).toBe(400); // the class of the 16th is over
+    const mix = await send(decideMany, "/clinic/admin/leave/bulk", T.admin, { ids: [ids[0], ids[1]], decision: "reject", note: "Bring a letter" });
+    expect(mix.data.done).toEqual([]);
+    expect(mix.data.failed.map((f: { message: string }) => f.message)).toEqual(["This request was already decided.", "This request was already decided."]);
+    expect((await send(decideMany, "/clinic/admin/leave/bulk", T.admin, { ids: [], decision: "approve" })).status).toBe(400);
+  });
+
+  it("approved OPD days off excuse the assigned days inside them: no missed day, no leave used, on leave in the roster", async () => {
+    G.db.tables.clinic_opd_away_ranges = [{ id: "r0000000-0000-4000-8000-000000000001", cohort_id: COHORT, user_id: STUDENT_ID, from_date: "2026-11-13", to_date: "2026-11-16", status: "approved", reason: "Exams", created_by: STUDENT_ID, decided_by: ADMIN_ID, decided_at: "2026-11-12T00:00:00Z", created_at: "2026-11-12T00:00:00Z" }];
+    at(Date.parse("2026-11-17T09:00:00Z"));
+    const mine = await get(myLeave, "/clinic/leave", T.student);
+    expect(mine.data.balance).toMatchObject({ used: 0 });
+    expect(G.db.tables.clinic_leave_requests!.filter((x) => x.kind === "missed")).toHaveLength(0);
+    const att = await get(myAttendance, "/clinic/attendance", T.student);
+    const opd = att.data.sessions.find((x: { id: string }) => x.id === OPD);
+    expect(opd.my).toMatchObject({ status: "on_leave", missedOpd: false });
+    const roster = await get(live, `/clinic/admin/sessions/${OPD}/attendance`, T.admin, { id: OPD });
+    expect(roster.data.rows.find((r: { userId: string }) => r.userId === STUDENT_ID).status).toBe("on_leave");
+    // A stretch still waiting excuses nothing: the missed days count as leaves.
+    G.db.tables.clinic_opd_away_ranges![0]!.status = "pending";
+    expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 2 });
   });
 
   it("early leave: free, inside the session's time, once", async () => {
