@@ -2,9 +2,16 @@ import { describe, expect, it, vi } from "vitest";
 import { makeTestDb } from "@/lib/app-api/test-db";
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/notify/clinic", () => ({ notifyClinic: async () => 1 }));
+const h = vi.hoisted(() => ({ told: [] as string[], fail: new Set<string>() }));
+vi.mock("@/lib/notify/clinic", () => ({
+  notifyClinic: async (n: { userIds: string[] }) => {
+    if (h.fail.has(n.userIds[0]!)) throw new Error("notices down");
+    h.told.push(n.userIds[0]!);
+    return 1;
+  },
+}));
 
-import { applyDueMarks } from "./online-apply";
+import { applyDueMarks, tellDue } from "./online-apply";
 import type { OnlineMarkRow } from "./online";
 import type { AttendanceRow, SessionRow } from "./types";
 
@@ -56,5 +63,48 @@ describe("applying held marks in parts", () => {
     expect(await applyDueMarks(db, marks, sessions, [], NOW)).toHaveLength(0);
     expect(marks[0]).toMatchObject({ applied_at: null, outcome: null });
     expect(db.tables.clinic_online_marks![0]).toMatchObject({ applied_at: null, outcome: null });
+  });
+});
+
+describe("telling students about Mark online", () => {
+  const applied = (m: OnlineMarkRow): OnlineMarkRow => ({ ...m, applied_at: "2026-11-15T00:00:00.000Z", outcome: "online", created_at: "2026-11-15T00:00:00.000Z" });
+
+  it("5000 marks: claimed in parts of at most 200 ids, one notice per student per action", async () => {
+    h.told = [];
+    h.fail = new Set();
+    const sessions = new Map(Array.from({ length: 100 }, (_, i) => [`s${i}`, session(`s${i}`)] as const));
+    const marks = Array.from({ length: 50 }, (_, u) => Array.from({ length: 100 }, (_, i) => applied(mark(`m${u}-${i}`, `s${i}`, `u${u}`)))).flat();
+    expect(marks).toHaveLength(5000);
+    const db = makeTestDb({ clinic_online_marks: marks.map((m) => ({ ...m })) });
+    const real = db.from.bind(db);
+    let biggest = 0;
+    db.from = (t: string) => {
+      const q = real(t);
+      const inner = q.in.bind(q);
+      return Object.assign(q, { in: (c: string, v: unknown[]) => ((biggest = Math.max(biggest, v.length)), inner(c, v)) });
+    };
+    expect(await tellDue(db, marks, sessions, NOW)).toBe(50);
+    expect(biggest).toBeLessThanOrEqual(200);
+    expect(new Set(h.told).size).toBe(50);
+    expect(h.told).toHaveLength(50);
+    expect(db.tables.clinic_online_marks!.every((m) => m.notified_at)).toBe(true);
+    // Never twice.
+    expect(await tellDue(db, marks, sessions, NOW)).toBe(0);
+    expect(h.told).toHaveLength(50);
+  });
+
+  it("a notice that fails frees that student's marks, so the next read tries again", async () => {
+    h.told = [];
+    h.fail = new Set(["u2"]);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const sessions = new Map([["s1", session("s1")]]);
+    const marks = [applied(mark("a", "s1", "u1")), applied(mark("b", "s1", "u2"))];
+    const db = makeTestDb({ clinic_online_marks: marks.map((m) => ({ ...m })) });
+    expect(await tellDue(db, marks, sessions, NOW)).toBe(1);
+    expect(db.tables.clinic_online_marks!.find((m) => m.id === "b")!.notified_at).toBeNull();
+    expect(marks[1]!.notified_at).toBeNull();
+    h.fail = new Set();
+    expect(await tellDue(db, marks, sessions, NOW)).toBe(1);
+    expect(h.told).toEqual(["u1", "u2"]);
   });
 });

@@ -180,9 +180,14 @@ export async function tellDue(db: Db, marks: OnlineMarkRow[], sessionById: Reado
   const due = marks.filter((m) => m.source === "admin" && m.outcome === "online" && m.applied_at && "notified_at" in m && !m.notified_at && Math.max(at(m.applied_at), m.created_at ? Date.parse(m.created_at) : 0) + NOTICE_GRACE_MS <= now);
   if (!due.length) return 0;
   const stamp = new Date(now).toISOString();
-  const claimed = softOnline<{ id: string }[]>(await db.from("clinic_online_marks").update({ notified_at: stamp }).in("id", due.map((m) => m.id)).is("notified_at", null).select("id"), []);
-  if (!claimed?.length) return 0;
-  const mine = new Set(claimed.map((c) => c.id));
+  // Claimed in parts (a long id list does not fit one request), then told once per student per action across all parts.
+  const mine = new Set<string>();
+  for (const part of parts(due)) {
+    const got = softOnline<{ id: string }[]>(await db.from("clinic_online_marks").update({ notified_at: stamp }).in("id", part.map((m) => m.id)).is("notified_at", null).select("id"), []);
+    if (got === null) return 0;
+    for (const g of got) mine.add(g.id);
+  }
+  if (!mine.size) return 0;
   const groups = new Map<string, OnlineMarkRow[]>();
   for (const m of due) {
     if (!mine.has(m.id)) continue;
@@ -195,7 +200,14 @@ export async function tellDue(db: Db, marks: OnlineMarkRow[], sessionById: Reado
     const first = sessionById.get(list[0]!.session_id);
     const what = list.length === 1 && first ? `${first.title} on ${fmtDay(first.date)}` : `${list.length} classes`;
     const reason = list[0]!.reason && list.every((m) => m.reason === list[0]!.reason) ? ` ${list[0]!.reason}` : "";
-    sent += await notifyClinic({ userIds: [list[0]!.user_id], title: "Online attendance added", text: `${what}: you are marked present online.${reason}`, sentBy: list[0]!.granted_by });
+    try {
+      sent += await notifyClinic({ userIds: [list[0]!.user_id], title: "Online attendance added", text: `${what}: you are marked present online.${reason}`, sentBy: list[0]!.granted_by });
+    } catch (e) {
+      // Not told: free these marks so the next read tries again.
+      console.error("clinic online notice:", e instanceof Error ? e.message : e);
+      for (const part of parts(list)) await db.from("clinic_online_marks").update({ notified_at: null }).in("id", part.map((m) => m.id)).eq("notified_at", stamp);
+      for (const m of list) m.notified_at = null;
+    }
   }
   return sent;
 }
