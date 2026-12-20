@@ -192,7 +192,7 @@ export function QuotaTable({ data, actions, canWrite }: { data: ClinicQuotas; ac
             <input inputMode="numeric" value={base} onChange={(e) => setBase(e.target.value.replace(/\D/g, ""))} className={control} />
           </Field>
           <button type="submit" disabled={busy} className={btn.ink}>
-            Set cases
+            Save cases
           </button>
           {msg ? (
             <p role={msg.ok ? "status" : "alert"} className={cn("type-small md:pb-2", msg.ok ? "font-semibold" : "text-status-alert-fg")}>
@@ -251,7 +251,7 @@ function QuotaTr({ r, cohortId, canWrite, picked, onPick, actions }: { r: Clinic
       <td className={cn(table.td, "align-top")}>
         <span className="font-semibold [overflow-wrap:anywhere]">{r.name ?? "Student"}</span>
         {r.roll ? <span className="ml-2 text-muted-foreground">{r.roll}</span> : null}
-        <span className="block text-muted-foreground md:hidden">{r.batch ? BATCH_LABEL[r.batch] : "No batch"}</span>
+        <span className="block text-muted-foreground md:hidden">{r.batch ? BATCH_LABEL[r.batch] : "Morning or evening not picked"}</span>
         {q.extras.length ? (
           <span className="block type-caption text-muted-foreground [overflow-wrap:anywhere]">
             {q.base} plus {q.extras.map((e) => `${e.count}${e.note ? ` (${e.note})` : ""}`).join(", ")}
@@ -299,7 +299,7 @@ function QuotaTr({ r, cohortId, canWrite, picked, onPick, actions }: { r: Clinic
           </More>
         ) : null}
       </td>
-      <td className={cn(table.td, "hidden align-top md:table-cell")}>{r.batch ? BATCH_LABEL[r.batch] : <Tag tone="warn">No batch</Tag>}</td>
+      <td className={cn(table.td, "hidden align-top md:table-cell")}>{r.batch ? BATCH_LABEL[r.batch] : <Tag tone="warn">Pick morning or evening</Tag>}</td>
       <td className={cn(table.td, table.num, "align-top")}>
         {q.done} of {q.total}
       </td>
@@ -429,7 +429,7 @@ function OpdPlanBody({ plan, actions, canWrite }: { plan: ClinicPlan; actions: P
       ) : null}
       {p.noBatch.length ? (
         <Notice>
-          <span>No batch yet, so left out: {p.noBatch.map((s) => s.name ?? "a student").join(", ")}.</span>
+          <span>Pick morning or evening for these students under Cases per student to put them in the plan: {p.noBatch.map((s) => s.name ?? "a student").join(", ")}.</span>
         </Notice>
       ) : null}
 
