@@ -12,7 +12,21 @@ import { cancelUpload, newUploadJob, pickLectureVideo, toVideo, uploadLecture, w
 import { orderChanges, stepLecture } from "@/admin/lecture-order";
 import { opsMock } from "@/admin/mock-ops";
 import { courseTitleProblem, lessonsFrom, weekFrom } from "@/admin/ops";
-import { AdminLessonsScreen } from "@/admin/screens/lessons";
+import { router, useLocalSearchParams } from "expo-router";
+import { AdminAddLectureScreen, AdminLessonsScreen } from "@/admin/screens/lessons";
+
+afterEach(() => (useLocalSearchParams as jest.Mock).mockReturnValue({}));
+
+/** Add a lecture is its own page now (a pop-up over the video picker flickered on Android). */
+async function openAddLecture() {
+  await render(<AdminLessonsScreen />);
+  await fireEvent.press(await screen.findByTestId("lecture-add-course1"));
+  expect(router.push).toHaveBeenCalledWith({ pathname: "/admin/lecture-add", params: { course: "course1" } });
+  (useLocalSearchParams as jest.Mock).mockReturnValue({ course: "course1" });
+  screen.unmount();
+  await render(<AdminAddLectureScreen />);
+  expect(await screen.findByTestId("lecture-add-page")).toBeTruthy();
+}
 import { setTestMode } from "@/admin/test-mode";
 import { session } from "@/auth";
 import { render } from "./utils";
@@ -157,8 +171,7 @@ describe("course builder screen (Super Admin)", () => {
   });
 
   it("a course with running cohorts asks who the recording is for (the video can be picked straight away), and keeps the typed title", async () => {
-    await render(<AdminLessonsScreen />);
-    await fireEvent.press(await screen.findByTestId("lecture-add-course1"));
+    await openAddLecture();
     expect(await screen.findByTestId("lecture-add-cohort")).toBeTruthy();
     expect(screen.getByText("All cohorts")).toBeTruthy();
     // The video can be picked straight away: the first step never waits on the cohort list.
@@ -175,8 +188,7 @@ describe("course builder screen (Super Admin)", () => {
   });
 
   it("without a cohort picked, Save says what to do instead of failing", async () => {
-    await render(<AdminLessonsScreen />);
-    await fireEvent.press(await screen.findByTestId("lecture-add-course1"));
+    await openAddLecture();
     await fireEvent.changeText(screen.getByTestId("lecture-add-title"), "Lecture 6");
     const pick = ImagePicker.launchImageLibraryAsync as jest.Mock;
     pick.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///v.mp4", fileName: "raw.mp4", fileSize: 10 * MB, mimeType: "video/mp4" }] });
@@ -189,8 +201,7 @@ describe("course builder screen (Super Admin)", () => {
   it("in test mode it says so before the video is picked, and Turn off test mode opens the upload", async () => {
     await setTestMode(true);
     expect(session.store.get().me?.testMode?.as).toBe("admin");
-    await render(<AdminLessonsScreen />);
-    await fireEvent.press(await screen.findByTestId("lecture-add-course1"));
+    await openAddLecture();
     expect(await screen.findByTestId("lecture-add-test-mode")).toBeTruthy();
     await fireEvent.press(await screen.findByTestId("lecture-add-cohort-co3"));
     // Before the fix the picker showed here, and the server refused the upload's first step.

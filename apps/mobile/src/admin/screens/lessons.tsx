@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, Plus } from "lucide-react-native";
+import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -187,7 +188,7 @@ function CohortPick({ choices, value, onChange }: { choices: CourseCohortChoices
   );
 }
 
-function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null; onClose: () => void }) {
+function AddLectureSheet({ course, onClose, asPage = false }: { course: AdminLessonCourse | null; onClose: () => void; asPage?: boolean }) {
   const { run, busy } = useAdminAction();
   const cq = useCourseCohorts(course?.id ?? null);
   // Test mode keeps the admin away from real courses: the server refuses the upload's first step.
@@ -218,7 +219,7 @@ function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null
     setShareFor(startKey);
     setShareWith(startOn);
   }
-  if (!course) return <Sheet open={false} onClose={onClose} />;
+  if (!course) return asPage ? null : <Sheet open={false} onClose={onClose} />;
   const needsCohort = (cq.data?.cohorts.length ?? 0) > 0;
   // The video can go up straight away: who it is for only matters when it is saved.
   const cohortReady = !testing;
@@ -234,9 +235,8 @@ function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null
     const r = await run("course", () => opsCalls.addLecture(course.id, { title: title.trim(), description: notes, week: w, videoKey: key, ...(shareWith ? { shareWith } : {}) }), { done: (x) => x.notice ?? "Lecture added. It is hidden from students until you unlock it.", tag: "lecture-add" });
     if (r) onClose();
   };
-  return (
-    <Sheet open onClose={onClose} title={`Add a lecture to ${course.title}`} testID="lecture-add-sheet">
-      <View style={{ gap: space[4] }}>
+  const body = (
+      <View style={{ gap: space[4] }} testID={asPage ? "lecture-add-page" : undefined}>
         {testing ? (
           <Notice
             tone="warn"
@@ -280,7 +280,26 @@ function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null
         <Button label="Save lecture" disabled={!key || testing} busy={busy === "lecture-add"} onPress={() => save()} testID="lecture-add-save" />
         <Button kind="text" full label="Close" onPress={onClose} />
       </View>
+  );
+  // On Android a pop-up window that then opens the phone's video picker flickers: the lecture form is a full page.
+  if (asPage) return body;
+  return (
+    <Sheet open onClose={onClose} title={`Add a lecture to ${course.title}`} testID="lecture-add-sheet">
+      {body}
     </Sheet>
+  );
+}
+
+/** Add a lecture, as its own page (opened from Courses): /admin/lecture-add?course=<id>. */
+export function AdminAddLectureScreen() {
+  const q = useLessons(true);
+  const { course: id } = useLocalSearchParams<{ course?: string }>();
+  const course = (q.data?.courses ?? []).find((x) => x.id === id) ?? null;
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/admin/lessons"));
+  return (
+    <Screen title={course ? `Add a lecture to ${course.title}` : "Add a lecture"} testID="admin-lecture-add">
+      {q.isLoading ? <RowsSkeleton /> : course ? <AddLectureSheet asPage course={course} onClose={back} /> : <Notice tone="warn">That course was not found. Go back and pick it again.</Notice>}
+    </Screen>
   );
 }
 
@@ -444,7 +463,7 @@ export function AdminLessonsScreen() {
                   ) : (
                     <Quiet>No lectures in this course yet.</Quiet>
                   )}
-                  {viewOnly ? null : <Button kind="quiet" label="Add a lecture" onPress={() => setAdding(x.id)} testID={`lecture-add-${x.id}`} />}
+                  {viewOnly ? null : <Button kind="quiet" label="Add a lecture" onPress={() => router.push({ pathname: "/admin/lecture-add", params: { course: x.id } })} testID={`lecture-add-${x.id}`} />}
                 </Group>
               ))}
             </View>
@@ -475,7 +494,7 @@ export function AdminLessonsScreen() {
         onMade={(id) => {
           setMaking(false);
           // Open the next sheet once this one has slid away: two windows at once glitch on Android.
-          void q.refetch().then(() => setTimeout(() => setAdding(id), dur.sheetOut + 100));
+          void q.refetch().then(() => setTimeout(() => router.push({ pathname: "/admin/lecture-add", params: { course: id } }), dur.sheetOut + 100));
         }}
       />
     </Screen>
