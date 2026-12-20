@@ -3097,3 +3097,55 @@ export type LectureUploadStart =
 export type LectureUploadSigned = { urls: Record<string, string> };
 export type LectureUploadParts = { parts: number[] };
 export type LectureUploadExists = { exists: boolean };
+
+// ------------------------------------ course people and materials on the phone (admin)
+// The website's course page (People and Materials) through /api/app/v1/admin.
+// Older servers answer these routes with not found: the app hides the section.
+
+/** One student on a course's People list. `enrolled`: in the course (or in one of its cohorts). */
+export type CoursePersonRow = { id: string; email: string; name: string | null; cohortIds: string[]; enrolled: boolean };
+/** One cohort of the course, with how many students are in it. */
+export type CoursePeopleCohort = { id: string; name: string; status: string; members: number };
+/** GET /admin/courses/:id/people. `cohortsReady`: false until the cohorts database step is in. */
+export type CoursePeopleData = { people: CoursePersonRow[]; cohorts: CoursePeopleCohort[]; cohortsReady: boolean };
+/** POST /admin/courses/:id/people (Super Admin). `move`: out of `from` (if any) and into `to`. `newCohort`: a new cohort for this course. */
+export type CoursePeopleBody =
+  | { action: "enroll"; userIds: string[]; cohortId?: string | null }
+  | { action: "unenroll"; userId: string }
+  | { action: "cohort"; userId: string; cohortId: string; op: "add" | "remove" }
+  | { action: "move"; userId: string; from: string | null; to: string }
+  | { action: "newCohort"; name: string; shareExisting?: boolean };
+/** `added`: how many were enrolled. `cohortIds`: the cohorts an unenrolled student was taken out of (for Undo). `id`: the new cohort. */
+export type CoursePeopleResult = { done: true; added?: number; cohortIds?: string[]; id?: string };
+
+/** One course material (not under a lecture). `status`: "pending" while a file is still on its way, "failed" when it never arrived. */
+export type CourseMaterialRow = {
+  id: string;
+  title: string;
+  kind: "document" | "slides" | "audio" | "image" | "link";
+  format: string | null;
+  sizeBytes: number | null;
+  url: string | null;
+  status: "ready" | "pending" | "failed";
+};
+/** GET /admin/courses/:id/materials. `accept`: file endings the website takes (pdf, mp3 and so on). `maxBytes`: the size limit. */
+export type CourseMaterialsData = { items: CourseMaterialRow[]; accept: string[]; maxBytes: number };
+/**
+ * POST /admin/courses/:id/materials (Super Admin), one body per step, the
+ * website's own material actions. A file goes from the phone straight to
+ * storage through the signed link `prepare` or `replace` answers, never
+ * through the website. `previous` is the old file `replace` answered.
+ */
+export type CourseMaterialBody =
+  | { step: "prepare"; fileName: string; size: number }
+  | { step: "confirm"; materialId: string }
+  | { step: "link"; title: string; url: string }
+  | { step: "rename"; materialId: string; title: string }
+  | { step: "order"; ids: string[] }
+  | { step: "replace"; materialId: string; fileName: string; size: number }
+  | { step: "replaceDone"; materialId: string; previous: string | null }
+  | { step: "replaceFailed"; materialId: string; previous: string | null }
+  | { step: "remove"; materialId: string };
+/** The answer to `prepare` and `replace`: PUT the file's bytes to `url` with exactly these `headers`. */
+export type CourseMaterialUpload = { materialId: string; url: string; headers: Record<string, string>; previous?: string | null };
+export type CourseMaterialResult = { done: true; id?: string };
