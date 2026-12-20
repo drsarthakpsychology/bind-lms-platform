@@ -10,6 +10,7 @@ import { notSetUp, readBoard, readBoardRow, readCatchUp, readEmailReminders, rea
 import { ApiFailure } from "@/api/errors";
 import { obj } from "@/admin/safe";
 import * as S from "./safe";
+import { readListResult, readSummary } from "./opd-list";
 
 /**
  * Calls and reads of adaptive OPD (the plan, availability, case papers, the
@@ -165,6 +166,15 @@ export const boardCalls = {
   },
   /** Correct how many cases a student took on one OPD day (a reason is needed). */
   correctLog: async (assignmentId: string, body: W.ClinicOpdCaseLogCorrectBody) => readVisitLog(await api.patch<unknown>(`/clinic/admin/opd/case-logs/${enc(assignmentId)}`, body)),
+  /** Put students on the OPD list or take them off, by id or pasted emails. Super Admin. */
+  setList: async (body: W.ClinicOpdListBody) => readListResult(await api.post<unknown>("/clinic/admin/opd/list", body)),
+  /** How many students, on the list, filled and waiting. Super Admin. */
+  prefsSummary: async (cohortId: string) => readSummary(await get("/clinic/admin/opd/prefs-clear", { cohort: cohortId })),
+  /** Delete every student's OPD preferences in the cohort and ask them again (typed cohort name; no Undo). Super Admin. */
+  clearAllPrefs: async (body: W.ClinicOpdPrefsClearBody) => {
+    const r = obj(await api.post<unknown>("/clinic/admin/opd/prefs-clear", body));
+    return { cleared: typeof r.cleared === "number" ? r.cleared : 0, notified: typeof r.notified === "number" ? r.notified : 0, summary: readSummary(r.summary) };
+  },
   /** Give every case log of the cohort its case records (safe to repeat). Super Admin. */
   catchUp: async (cohortId: string) => readCatchUp(await api.post<unknown>("/clinic/admin/opd/case-logs/catch-up", {}, { query: { cohort: cohortId }, timeoutMs: 60_000 })),
 };
