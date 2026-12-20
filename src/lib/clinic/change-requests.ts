@@ -198,6 +198,7 @@ const BY_HAND = "Change the days by hand in the Published tab.";
  * Throws (and changes nothing) when it cannot.
  */
 async function undoChange(db: Db, row: DayRequestRow, actor: string, now: number): Promise<void> {
+  if (row.kind === "date" || row.kind === "batch") await refuseInEngineMode(db, row.cohort_id);
   const applied = (row.applied ?? null) as Applied | null;
   if (!applied) throw new ApiFail("conflict", `This change cannot be undone here. ${BY_HAND}`);
   const rounds = await loadRounds(db, row.cohort_id);
@@ -255,6 +256,9 @@ async function changeDecided(db: Db, current: DayRequestRow, body: ClinicDayDeci
   const note = body.note?.trim() || null;
   if (!note) throw new ApiFail("bad_request", "Write a short note for the student: why it changed.", { fields: ["note"] });
   const schedule = row.kind === "date" || row.kind === "batch";
+  // Both ways (approving, and taking an approval back, which puts the old day back) would write days
+  // directly: in a cohort the OPD planner runs, that is done on the OPD board instead.
+  if (schedule) await refuseInEngineMode(db, row.cohort_id);
   if (approve) {
     // Any other request still open or approved would be applied twice over: decide that one instead.
     const other = soft(await db.from("clinic_day_requests").select("id").eq("cohort_id", row.cohort_id).eq("user_id", row.user_id).in("status", ["pending", "approved"]).neq("id", row.id), [] as { id: string }[]);

@@ -13,6 +13,7 @@ import { ENGINE_MODE, engineModeOf, markOpdDirty, refuseInEngineMode, withoutLog
 import { generate, moveAssignment, publishPlan, setBatch } from "../admin";
 import { openRound } from "../rounds";
 import { syncSchedule, updateSchedule } from "../teams";
+import { decideChange } from "../change-requests";
 import { instant } from "../time";
 
 const NOW = instant("2026-12-14", "09:00");
@@ -56,6 +57,16 @@ describe("the engine guard", () => {
     expect(await refusal(moveAssignment(db as never, { assignmentId: "a1", date: "2026-12-22", batch: "morning" } as never, ADMIN, NOW))).toBe(ENGINE_MODE);
     // The automatic rotation quietly does nothing.
     expect(await syncSchedule(db as never, COHORT, ADMIN, NOW)).toEqual({ added: 0, removed: 0, moved: 0, notified: 0, newTeams: [] });
+  });
+
+  it("taking back an approved date or time-of-day request is refused too (it would write days directly)", async () => {
+    const row = { id: "dr1", cohort_id: COHORT, user_id: sid(0), weekday: null, reason: null, status: "approved" as const, decided_by: ADMIN, decided_at: "2026-12-10T00:00:00Z", decision_note: null, created_at: "2026-12-09T00:00:00Z", kind: "date" as const, from_date: "2026-12-21", round_id: null };
+    T().clinic_day_requests!.push({ ...row });
+    for (const kind of ["date", "batch"] as const) {
+      expect(await refusal(decideChange(db as never, { ...row, kind }, { decision: "reject", note: "Changed my mind", change: true } as never, ADMIN, NOW))).toBe(ENGINE_MODE);
+    }
+    expect(T().clinic_day_requests![0]!.status).toBe("approved");
+    expect(T().clinic_opd_assignments!).toHaveLength(0);
   });
 
   it("lets the old tools work as before when the planner is off, or before the SQL", async () => {
