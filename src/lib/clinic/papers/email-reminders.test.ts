@@ -6,7 +6,7 @@ vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null })
 import { makeTestDb } from "@/lib/app-api/test-db";
 import type { ComposeInput, PersonalReport } from "@/lib/email/personal";
 import type { PersonalTarget } from "@/lib/email/personal-plan";
-import { DEFAULT_BODY, nextSendAt, periodDueAt, periodToRun, switchedOnAt, composeReminder, getReminders, papersLine, putReminders, runOpdEmails, type ComposeFn } from "./email-reminders";
+import { DEFAULT_BODY, TEST_TO_REFUSED, CHANGE_NOT_READY, daysLine, nextSendAt, periodDueAt, periodToRun, switchedOnAt, composeReminder, getReminders, papersLine, putReminders, runOpdEmails, type ComposeFn } from "./email-reminders";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const ASHA = "11111111-1111-4111-8111-111111111111";
@@ -125,7 +125,7 @@ describe("OPD reminder emails", () => {
     const r = await runOpdEmails({ db: db(["clinic_opd_email_settings"]), now: EVENING, send: s.send });
     expect(r.note).toMatch(/not switched on/);
     expect(s.calls).toHaveLength(0);
-    expect(await getReminders(db(["clinic_opd_email_settings"]), COHORT)).toMatchObject({ enabled: false, everyDays: 3, sendTime: "18:00" });
+    expect(await getReminders(db(["clinic_opd_email_settings"]), COHORT)).toMatchObject({ enabled: false, everyDays: 7, sendTime: "18:00", changeEmails: false });
   });
 });
 
@@ -297,5 +297,85 @@ describe("the current period follows the same switch on rule", () => {
     expect(r.nextSendAt).toBe(new Date(periodDueAt(108, 3, "18:00")).toISOString());
     await runOpdEmails({ db: d, now: SEVEN_PM + 60_000, send: s.send });
     expect(s.calls).toHaveLength(0);
+  });
+});
+
+describe("the schedule email lists the student's next OPD days (owner, 20 Dec)", () => {
+  it("each student gets their own next days with the time of day; a student with none is told so", async () => {
+    const d = db();
+    const s = fakeSend();
+    await runOpdEmails({ db: d, now: EVENING, send: s.send });
+    const out = s.calls[0].out;
+    const asha = out[s.calls[0].targets.findIndex((t) => t.email === "asha@example.com")]!;
+    const ravi = out[s.calls[0].targets.findIndex((t) => t.email === "ravi@example.com")]!;
+    expect(asha.text).toContain("Your next OPD days: Wed 18 Nov, morning, 11 am to 2 pm.");
+    expect(ravi.text).toContain("No OPD days are planned for you right now.");
+    for (const o of out) expect(o.text).not.toMatch(/[\u2013\u2014]/);
+  });
+
+  it("lists at most six days and says how many more", () => {
+    const times = { morning: { start: "09:00", end: "13:00" }, evening: { start: "14:00", end: "18:00" } };
+    const days = Array.from({ length: 8 }, (_, i) => ({ date: `2026-12-${String(i + 1).padStart(2, "0")}`, batch: "morning" as const }));
+    expect(daysLine(days, times)).toMatch(/And 2 more in OPD\.$/);
+  });
+});
+
+describe("the changed days email settings and tests (same panel)", () => {
+  it("switches on with the time it was switched on; before the update it answers in plain words", async () => {
+    const d = db();
+    const s = fakeSend();
+    const r = await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, changeEmails: true }, EVENING, s.send);
+    expect(r.changeEmails).toBe(true);
+    expect(d.tables.clinic_opd_email_settings[0]).toMatchObject({ change_emails: true, change_emails_at: new Date(EVENING).toISOString() });
+    // Saving something else keeps the switch-on time.
+    await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, everyDays: 7 }, EVENING + 60_000, s.send);
+    expect(d.tables.clinic_opd_email_settings[0]!.change_emails_at).toBe(new Date(EVENING).toISOString());
+
+    // Before the update: the columns are not there.
+    const old = db();
+    const upsert = old.from.bind(old);
+    old.from = ((t: string) => {
+      const q = upsert(t) as unknown as { upsert: (row: Record<string, unknown>, o: unknown) => unknown };
+      if (t !== "clinic_opd_email_settings") return q as never;
+      const orig = q.upsert.bind(q);
+      q.upsert = (row: Record<string, unknown>, o: unknown) => ("change_emails" in row ? Promise.resolve({ data: null, error: { code: "PGRST204", message: "Could not find the 'change_emails' column of 'clinic_opd_email_settings' in the schema cache" } }) : orig(row, o));
+      return q as never;
+    }) as typeof old.from;
+    await expect(putReminders(old, { id: ADMIN, role: "admin" }, { cohortId: COHORT, changeEmails: true }, EVENING, s.send)).rejects.toMatchObject({ code: "unavailable", message: CHANGE_NOT_READY });
+    // Switching it off (already off) still saves the rest.
+    const off = await putReminders(old, { id: ADMIN, role: "admin" }, { cohortId: COHORT, changeEmails: false, everyDays: 5 }, EVENING, s.send);
+    expect(off.everyDays).toBe(5);
+  });
+
+  it("sends the changed days email as a test, filled with a chosen student's days, to me", async () => {
+    const d = db();
+    const s = fakeSend();
+    const r = await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, test: true, testKind: "change", testAs: ASHA }, EVENING, s.send);
+    expect(r.test).toEqual({ sent: true, reason: null });
+    expect(s.calls[0].targets.map((t) => t.email)).toEqual(["owner@example.com"]);
+    expect(s.calls[0].out[0].subject).toBe("Your OPD days changed");
+    expect(s.calls[0].out[0].text).toContain("Hello Asha");
+    expect(s.calls[0].out[0].text).toContain("New OPD day: Wed 18 Nov, morning, 11 am to 2 pm.");
+  });
+
+  it("sends the schedule email as a test with the chosen student's real days", async () => {
+    const d = db();
+    const s = fakeSend();
+    await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, test: true, testKind: "schedule", testAs: ASHA }, EVENING, s.send);
+    expect(s.calls[0].targets.map((t) => t.email)).toEqual(["owner@example.com"]);
+    expect(s.calls[0].out[0].text).toContain("Your next OPD days: Wed 18 Nov, morning");
+  });
+
+  it("sends to a student only when that student is a test account with a real address", async () => {
+    const d = db();
+    const s = fakeSend();
+    await expect(putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, test: true, testAs: ASHA, testTo: "student" }, EVENING, s.send)).rejects.toMatchObject({ code: "bad_request", message: TEST_TO_REFUSED });
+    Object.assign(d.tables.profiles.find((p) => p.id === ASHA)!, { is_test: true });
+    await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, test: true, testAs: ASHA, testTo: "student" }, EVENING, s.send);
+    expect(s.calls[0].targets.map((t) => t.email)).toEqual(["asha@example.com"]);
+    Object.assign(d.tables.profiles.find((p) => p.id === ASHA)!, { email: "test-student-x@test.vibha.invalid" });
+    await expect(putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, test: true, testAs: ASHA, testTo: "student" }, EVENING, s.send)).rejects.toMatchObject({ code: "bad_request" });
+    // Someone outside the cohort: refused.
+    await expect(putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, test: true, testAs: ADMIN }, EVENING, s.send)).rejects.toMatchObject({ code: "not_found" });
   });
 });
