@@ -87,8 +87,8 @@ describe("the app's copy of the API contract matches the server's", () => {
   });
 
   it("a known difference that changes again counts as new", () => {
-    const k = KNOWN.find((x) => x.name === "SaveKind")!;
-    const moved = drift(`${k.server!.replace(`"practice"`, `"practice" | "notes"`)}\n`, `${k.app}\n`);
+    const k = KNOWN.find((x) => x.name === "PathwaysData")!;
+    const moved = drift(`${k.server!.replace(`caption?: Inline`, `caption?: Inline; note?: string`)}\n`, `${k.app}\n`);
     expect(moved).toHaveLength(1);
     expect(moved[0].server).not.toBe(k.server);
   });
