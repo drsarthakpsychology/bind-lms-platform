@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { keys } from "@/api/queries";
 import { api } from "@/auth";
 import type * as A from "./contract";
-import { arr, bool, num, numOr, obj, str } from "./safe";
+import { arr, bool, courseMaterialsFrom, coursePeopleFrom, num, numOr, obj, str } from "./safe";
 
 const k = keys.admin;
 const enc = encodeURIComponent;
@@ -205,6 +205,22 @@ export const VIDEO_WORDS: Record<A.CourseVideoState, string> = {
   ready: "Video ready",
   failed: "Video could not be prepared. Replace it",
 };
+/** An older server without the route answers not found: the section is hidden (null). */
+const orHidden = async <T,>(read: () => Promise<T>): Promise<T | null> => {
+  try {
+    return await read();
+  } catch (e) {
+    if (e && typeof e === "object" && (e as { status?: number }).status === 404) return null;
+    throw e;
+  }
+};
+/** People in one course and its cohorts (GET /admin/courses/:id/people). Null: an older server, hide People. */
+export const useCoursePeople = (courseId: string | null) =>
+  useQuery({ queryKey: k("course-people", courseId ?? ""), enabled: Boolean(courseId), queryFn: () => orHidden(async () => coursePeopleFrom(await get(`/admin/courses/${enc(courseId ?? "")}/people`))) });
+/** A course's files and links (GET /admin/courses/:id/materials). Null: an older server, hide Files. */
+export const useCourseMaterials = (courseId: string | null) =>
+  useQuery({ queryKey: k("course-materials", courseId ?? ""), enabled: Boolean(courseId), queryFn: () => orHidden(async () => courseMaterialsFrom(await get(`/admin/courses/${enc(courseId ?? "")}/materials`))) });
+
 export const useMyDevices = () => useQuery({ queryKey: k("my-devices12"), queryFn: async () => devicesFrom(await get("/admin/devices/mine")) });
 export const useDatabaseSteps = () => useQuery({ queryKey: k("db-steps12"), queryFn: async () => stepsFrom(await get("/admin/database-steps")), staleTime: 60_000 });
 
@@ -232,6 +248,13 @@ export const opsCalls = {
   replaceVideo: (id: string, videoKey: string) => api.post<{ id: string }>(`/admin/lessons/${enc(id)}/video`, { videoKey }),
   /** One step of a lecture upload (src/admin/lecture-upload.ts sends the bytes). */
   uploadStep: (courseId: string, body: A.LectureUploadBody) => api.post<unknown>(`/admin/courses/${enc(courseId)}/upload`, body),
+  /** Course people (Dec 2026): enrol, unenrol, cohort changes, a new cohort, through the website's people actions. */
+  coursePeople: async (courseId: string, body: A.CoursePeopleBody): Promise<A.CoursePeopleResult> => {
+    const r = obj(await api.post<unknown>(`/admin/courses/${enc(courseId)}/people`, body));
+    return { done: true, added: num(r.added), cohortIds: arr(r.cohortIds).map((x) => str(x)).filter(Boolean), ...(typeof r.id === "string" && r.id ? { id: r.id } : {}) };
+  },
+  /** One step of course files (src/admin/material-upload.ts sends the bytes). */
+  materialStep: (courseId: string, body: A.CourseMaterialBody) => api.post<unknown>(`/admin/courses/${enc(courseId)}/materials`, body),
   signOutDevice: (body: A.SignOutDeviceBody) => api.post<{ signedOut: true }>("/admin/devices/mine/sign-out", body),
   signOutOthers: () => api.post<{ signedOut: true }>("/admin/devices/mine/sign-out-others", {}),
 };

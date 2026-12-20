@@ -10,7 +10,19 @@ type Ok = <T>(data: T, status?: number) => RawResponse;
 type Fail = (status: number, code: "not_found" | "conflict" | "bad_request" | "forbidden", message: string) => RawResponse;
 type Is = (method: string, pattern: string) => string[] | null;
 
-type OpsState = { lessons: A.AdminLessonCourse[]; running: Record<string, { id: string; name: string }[]>; lastShare: string | null; devices: A.MyDeviceLine[]; cohorts: { id: string; name: string; status: string; startsOn: string | null; endsOn: string | null }[] };
+type OpsState = {
+  lessons: A.AdminLessonCourse[];
+  running: Record<string, { id: string; name: string }[]>;
+  lastShare: string | null;
+  devices: A.MyDeviceLine[];
+  cohorts: { id: string; name: string; status: string; startsOn: string | null; endsOn: string | null }[];
+  /** Course 1's people and cohorts (People in the course builder). */
+  people: A.CoursePersonRow[];
+  courseCohorts: Omit<A.CoursePeopleCohort, "members">[];
+  /** Course 1's files and links, and what each step was sent. */
+  materials: A.CourseMaterialRow[];
+  materialSteps: string[];
+};
 
 function fresh(): OpsState {
   return {
@@ -36,13 +48,31 @@ function fresh(): OpsState {
       { kind: "browser", id: "0123456789abcdef", name: "Chrome on Mac", detail: "Last seen 12 Dec, 6:40 pm", current: false },
     ],
     cohorts: [],
+    people: [
+      { id: "st1", email: "asha@example.com", name: "Asha Rao", cohortIds: ["co2"], enrolled: true },
+      { id: "st2", email: "ben@example.com", name: "Ben Shah", cohortIds: [], enrolled: true },
+      { id: "st3", email: "chitra@example.com", name: "Chitra Iyer", cohortIds: [], enrolled: false },
+      { id: "st4", email: "dev@example.com", name: null, cohortIds: [], enrolled: false },
+    ],
+    courseCohorts: [
+      { id: "co1", name: "Cohort One", status: "ended" },
+      { id: "co2", name: "Cohort Two", status: "active" },
+      { id: "co3", name: "Cohort Three", status: "upcoming" },
+    ],
+    materials: [
+      { id: "m1", title: "Reading list", kind: "document", format: "pdf", sizeBytes: 2_400_000, url: null, status: "ready" },
+      { id: "m2", title: "APA guide", kind: "link", format: null, sizeBytes: null, url: "https://apa.org", status: "ready" },
+    ],
+    materialSteps: [],
   };
 }
 
 let s = fresh();
 /** Tests: act as an older server that has none of these routes (each answers 404). */
 let gone = false;
-export const opsMock = { reset: () => void ((s = fresh()), (gone = false)), state: () => s, offline: (on: boolean) => void (gone = on) };
+/** Tests: a server from before course people and files (those two routes answer 404). */
+let noExtras = false;
+export const opsMock = { reset: () => void ((s = fresh()), (gone = false), (noExtras = false)), state: () => s, offline: (on: boolean) => void (gone = on), withoutPeopleAndFiles: (on: boolean) => void (noExtras = on) };
 
 const STEPS: A.DatabaseStep[] = [
   { id: "attendance", title: "Attendance tracking", turnsOn: "Start and stop tracking for each session, and on time marks.", state: "waiting", canCheck: true },
@@ -143,6 +173,115 @@ export function opsRoute(is: Is, body: Record<string, unknown>, role: "admin" | 
     if (!l) return fail(404, "not_found", "That lecture is not there any more. Pull down to refresh.");
     Object.assign(l, { hasVideo: true, video: "getting-ready" });
     return ok({ id: l.id, video: "getting-ready" });
+  }
+  // Course people and files (Dec 2026): course1 only.
+  if (noExtras && (is("GET", "/admin/courses/:id/people") || is("POST", "/admin/courses/:id/people") || is("GET", "/admin/courses/:id/materials") || is("POST", "/admin/courses/:id/materials"))) return null;
+  if ((m = is("GET", "/admin/courses/:id/people"))) {
+    const members = (id: string) => s.people.filter((p) => p.cohortIds.includes(id)).length;
+    return ok<A.CoursePeopleData>({ cohortsReady: true, cohorts: s.courseCohorts.map((c) => ({ ...c, members: members(c.id) })), people: s.people });
+  }
+  if ((m = is("POST", "/admin/courses/:id/people"))) {
+    if (writer()) return writer();
+    const who = (id: unknown) => s.people.find((p) => p.id === id);
+    const cohort = (id: unknown) => s.courseCohorts.find((c) => c.id === id);
+    if (body.action === "enroll") {
+      const ids = Array.isArray(body.userIds) ? (body.userIds as string[]) : [];
+      const co = body.cohortId ? cohort(body.cohortId) : null;
+      if (body.cohortId && (!co || co.status === "ended")) return fail(400, "bad_request", "Pick a running cohort.");
+      for (const id of ids) {
+        const p = who(id);
+        if (!p) return fail(404, "not_found", "That person is not a student any more. Pull down to refresh.");
+        p.enrolled = true;
+        if (co && !p.cohortIds.includes(co.id)) p.cohortIds.push(co.id);
+      }
+      return ok<A.CoursePeopleResult>({ done: true, added: ids.length });
+    }
+    if (body.action === "unenroll") {
+      const p = who(body.userId);
+      if (!p) return fail(404, "not_found", "That person is not a student any more. Pull down to refresh.");
+      const cohortIds = p.cohortIds;
+      Object.assign(p, { enrolled: false, cohortIds: [] });
+      return ok<A.CoursePeopleResult>({ done: true, cohortIds });
+    }
+    if (body.action === "cohort" || body.action === "move") {
+      const p = who(body.userId);
+      if (!p) return fail(404, "not_found", "That person is not a student any more. Pull down to refresh.");
+      const to = cohort(body.action === "move" ? body.to : body.cohortId);
+      if (!to) return fail(404, "not_found", "That cohort isn't in this course. Pull down to refresh.");
+      if (body.action === "cohort" && body.op === "remove") p.cohortIds = p.cohortIds.filter((x) => x !== to.id);
+      else {
+        if (to.status === "ended") return fail(400, "bad_request", `${to.name} has ended. Pick a running cohort.`);
+        if (body.action === "move") p.cohortIds = p.cohortIds.filter((x) => x !== body.from);
+        if (!p.cohortIds.includes(to.id)) p.cohortIds.push(to.id);
+        p.enrolled = true;
+      }
+      return ok<A.CoursePeopleResult>({ done: true });
+    }
+    if (body.action === "newCohort") {
+      const name = typeof body.name === "string" ? body.name.trim() : "";
+      if (!name) return fail(400, "bad_request", "Give the cohort a name.");
+      if (s.courseCohorts.some((c) => c.name === name)) return fail(400, "bad_request", "That name is taken. Try another.");
+      const id = `co${10 + s.courseCohorts.length}`;
+      s.courseCohorts.push({ id, name, status: "upcoming" });
+      return ok<A.CoursePeopleResult>({ done: true, id });
+    }
+    return fail(400, "bad_request", "Unknown change.");
+  }
+  if ((m = is("GET", "/admin/courses/:id/materials"))) return ok<A.CourseMaterialsData>({ items: s.materials, accept: ["pdf", "mp3", "m4a", "wav", "png", "jpg", "jpeg", "webp"], maxBytes: 100 * 1024 * 1024 });
+  if ((m = is("POST", "/admin/courses/:id/materials"))) {
+    if (writer()) return writer();
+    s.materialSteps.push(String(body.step));
+    const mat = (id: unknown) => s.materials.find((x) => x.id === id);
+    const gone = () => fail(404, "not_found", "That file is not there any more. Pull down to refresh.");
+    const ticket = (materialId: string) => ({ materialId, url: "mock://materials", headers: { "content-type": "application/pdf" } });
+    switch (body.step) {
+      case "prepare": {
+        const name = String(body.fileName ?? "file");
+        const id = `m${10 + s.materials.length}`;
+        s.materials.push({ id, title: name.replace(/\.[^.]+$/, ""), kind: "document", format: name.split(".").pop() ?? null, sizeBytes: Number(body.size) || null, url: null, status: "pending" });
+        return ok(ticket(id));
+      }
+      case "confirm": {
+        const x = mat(body.materialId);
+        if (!x) return gone();
+        x.status = "ready";
+        return ok({ done: true, id: x.id });
+      }
+      case "link": {
+        const id = `m${10 + s.materials.length}`;
+        s.materials.push({ id, title: String(body.title ?? "Link"), kind: "link", format: null, sizeBytes: null, url: String(body.url ?? ""), status: "ready" });
+        return ok({ done: true, id });
+      }
+      case "rename": {
+        const x = mat(body.materialId);
+        if (!x) return gone();
+        x.title = String(body.title ?? x.title).trim();
+        return ok({ done: true, id: x.id });
+      }
+      case "order": {
+        const ids = Array.isArray(body.ids) ? (body.ids as string[]) : [];
+        s.materials.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+        return ok({ done: true });
+      }
+      case "replace": {
+        const x = mat(body.materialId);
+        if (!x) return gone();
+        return ok({ ...ticket(x.id), previous: `course1/old-${x.id}` });
+      }
+      case "replaceDone":
+      case "replaceFailed": {
+        const x = mat(body.materialId);
+        if (!x) return gone();
+        if (body.step === "replaceDone") x.title = "Replaced file";
+        return ok({ done: true, id: x.id });
+      }
+      case "remove": {
+        if (!mat(body.materialId)) return gone();
+        s.materials = s.materials.filter((x) => x.id !== body.materialId);
+        return ok({ done: true, id: String(body.materialId) });
+      }
+    }
+    return fail(400, "bad_request", "Unknown step.");
   }
   if (is("POST", "/admin/cohorts/create")) {
     const name = typeof body.name === "string" ? body.name.trim() : "";

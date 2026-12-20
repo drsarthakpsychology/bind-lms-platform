@@ -27,8 +27,8 @@ export type UploadServer = (body: import("./contract").LectureUploadBody) => Pro
 
 /** Moving bytes: the real phone parts below, fakes in tests. */
 export type UploadIo = {
-  /** PUT one file to one link. Resolves with the HTTP status. `onBytes` hears bytes sent so far. */
-  put: (url: string, uri: string, onBytes: (sent: number) => void, cancel: CancelBox) => Promise<number>;
+  /** PUT one file to one link. Resolves with the HTTP status. `onBytes` hears bytes sent so far. `headers`: extra request headers (course files need them; lectures send none). */
+  put: (url: string, uri: string, onBytes: (sent: number) => void, cancel: CancelBox, headers?: Record<string, string>) => Promise<number>;
   /** Copy bytes [offset, offset + length) of the video to a temporary file; answers its uri. */
   cut: (uri: string, offset: number, length: number, part: number) => Promise<string>;
   /** Remove a temporary file (best effort). */
@@ -190,12 +190,12 @@ export async function cancelUpload(server: UploadServer, job: UploadJob): Promis
 
 /** The real byte mover: the phone's upload service (keeps going in the background) and temporary part files. */
 export const phoneIo: UploadIo = {
-  put: async (url, uri, onBytes, box) => {
+  put: async (url, uri, onBytes, box, headers) => {
     if (url.startsWith("mock://")) {
       onBytes(Number.MAX_SAFE_INTEGER);
       return 200;
     }
-    const task = new UploadTask(new File(uri), url, { httpMethod: "PUT", uploadType: UploadType.BINARY_CONTENT, onProgress: (p) => onBytes(p.bytesSent) });
+    const task = new UploadTask(new File(uri), url, { httpMethod: "PUT", uploadType: UploadType.BINARY_CONTENT, ...(headers ? { headers } : {}), onProgress: (p) => onBytes(p.bytesSent) });
     box.stop = () => task.cancel();
     try {
       const r = await task.uploadAsync();
