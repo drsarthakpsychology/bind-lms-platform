@@ -149,6 +149,7 @@ export async function boardRows(db: Db, loaded: Loaded, now: number): Promise<{ 
       papers: pc,
       lists,
       note,
+      staffNote: staff.get(s.userId)?.note?.trim() || null,
     };
   });
   return { rows, out };

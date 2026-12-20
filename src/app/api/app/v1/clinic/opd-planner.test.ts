@@ -94,6 +94,16 @@ describe("OPD planner routes: who may do what", () => {
     expect((await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.student)).status).toBe(403);
   });
 
+  it("board rows carry the staff-only note for admins; the student's own plan never does", async () => {
+    tables().clinic_opd_student_staff!.push({ cohort_id: COHORT, user_id: sid(1), priority: "normal", cases_per_visit_override: null, note: "Exams in Jan" });
+    const r = await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.view);
+    expect(r.data.rows.find((x: { userId: string }) => x.userId === sid(1)).staffNote).toBe("Exams in Jan");
+    expect(r.data.rows.find((x: { userId: string }) => x.userId === STUDENT_ID).staffNote).toBeNull();
+    tables().clinic_opd_student_staff!.push({ cohort_id: COHORT, user_id: STUDENT_ID, priority: "normal", cases_per_visit_override: null, note: "Private" });
+    const mine = await send(availability as Fn, "/clinic/opd/availability", T.student, { away: [] }, "PUT");
+    expect(JSON.stringify(mine.data ?? mine)).not.toContain("Private");
+  });
+
   it("a View Admin reads but changes nothing, even with a granted permission (Super Admin writes)", async () => {
     const body = { cohortId: COHORT, action: "add", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 };
     tables().staff_permissions!.push({ id: "g1", user_id: VIEW_ID, permission: "opd.schedule", cohort_id: null });

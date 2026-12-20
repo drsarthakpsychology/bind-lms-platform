@@ -2686,6 +2686,8 @@ export type ClinicOpdBoardRow = {
   lists: ClinicOpdBoardList[];
   /** Plain words when the student waits or cannot finish in time. */
   note: string | null;
+  /** The staff-only note on this student (admins only; never in a student answer). Absent on older servers. */
+  staffNote?: string | null;
 };
 /** GET /clinic/admin/opd/board?cohort=&list=&q=&sort= */
 export type ClinicOpdBoard = {
