@@ -12,7 +12,7 @@ import { space, useTheme, fonts } from "@/theme";
 import { adminCalls, useAdminAction, useStudentCredentials, useStudentDoubts, useStudentMessages, useStudentProfile } from "../api";
 import type { AdminStudent, AdminStudentRow, StudentDetail } from "../contract";
 import type { LoginLinkResult } from "../extra";
-import { ACCOUNT_NEXT, accountLabel, accountTone, ago, day, FLAG_LABEL, minutes, mobileDisplay, nextStep, pct, whatsapp } from "../format";
+import { accessEndDay, ACCOUNT_NEXT, accountLabel, accountTone, ago, day, FLAG_LABEL, minutes, mobileDisplay, nextStep, pct, whatsapp } from "../format";
 import { Block, ConfirmSheet, DayBars, Facts, Figures, Loaded, Meter, Notice, Quiet, ScrollTabs, SmallButton, Status, TabSwap, Tag, Tags } from "../kit";
 import { openCompose } from "../nav";
 import { useAdminRole } from "../role";
@@ -110,7 +110,7 @@ function Overview({ r, d, tasks }: { r: AdminStudentRow; d: StudentDetail | null
         <Facts
           items={[
             { label: "Access", value: r.scope === "full" ? "Full platform" : "Lectures only" },
-            { label: "Access ends", value: r.expiresAt ? day(r.expiresAt) : "No end date" },
+            { label: "Access ends", value: r.expiresAt ? accessEndDay(r.expiresAt) : "No end date" },
             { label: "Mobile", value: r.mobileNumber ? (mobileDisplay(r.mobileNumber) ?? r.mobileNumber) : "Not given", onPress: r.mobileNumber ? () => void openLink(whatsapp(r.mobileNumber!)) : undefined },
             { label: "Email", value: r.email, onPress: () => void openLink(`mailto:${r.email}`) },
             ...(d?.profile.created_at ? [{ label: "Joined", value: day(d.profile.created_at) }] : []),

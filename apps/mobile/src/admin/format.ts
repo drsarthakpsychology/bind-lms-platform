@@ -95,6 +95,20 @@ export function day(iso: string | null | undefined, short = false): string {
   return short ? s : `${s} ${d.getUTCFullYear()}`;
 }
 
+/**
+ * The day an account's access ends, as the admin picked it: "31 Dec 2026".
+ * The server stores the end of that day in UTC (23:59:59Z), so it is read
+ * back in UTC; read in India time it would show the next day. The same rule
+ * as the website's accessEndDay (admin/students/student-table.tsx).
+ */
+export function accessEndDay(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const t = Date.parse(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
+  if (Number.isNaN(t)) return "";
+  const d = new Date(t);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
 /** "16 Nov" this year, "16 Nov 2027" another year (India time). */
 export function shortDay(iso: string | null | undefined, now = Date.now()): string {
   const full = day(iso);
