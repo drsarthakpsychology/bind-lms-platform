@@ -109,9 +109,13 @@ export async function cohortDetail(admin: SupabaseClient, id: string, canWrite: 
     };
   });
   const row = rowOf({ ...cohort, members: members.length, lectures: lessonIds.size, detailsDone: members.filter((m) => m.detailsDone).length }, rows, title);
+  // Before the OPD database step the column is missing: leave the field out.
+  const done = await admin.from("cohorts").select("completed_at").eq("id", id).maybeSingle();
+  const completed = !done.error && done.data && "completed_at" in done.data ? { completedAt: (done.data.completed_at as string | null) ?? null } : {};
   return {
     v: 1,
     ...row,
+    ...completed,
     people,
     messages: await cohortMessages(admin, members.map((m) => m.userId)),
     hoursWeek: Math.round((people.reduce((a, p) => a + p.minutes7, 0) / 60) * 10) / 10,

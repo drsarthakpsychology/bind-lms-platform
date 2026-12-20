@@ -67,7 +67,7 @@ export type CohortStatus = "upcoming" | "active" | "ended";
 export type CohortRow = { id: string; name: string; status: CohortStatus; course: string | null; members: number; lectures: number; /** Share of lectures finished, all members. */ pct: number; activeWeek: number; behind: number; never: number; starts: string | null; ends: string | null };
 export type CohortList = { items: CohortRow[] };
 export type CohortMember = { id: string; name: string; rollNumber: string | null; account: string; presence: "now" | "today" | "week" | "quiet" | "never"; lastSeen: string | null; done: number; available: number };
-export type CohortDetail = CohortRow & { people: CohortMember[]; messages: { batchId: string; title: string; sentAt: string; total: number; opened: number }[]; hoursWeek: number; sessions: { title: string; at: string }[] };
+export type CohortDetail = CohortRow & { people: CohortMember[]; messages: { batchId: string; title: string; sentAt: string; total: number; opened: number }[]; hoursWeek: number; sessions: { title: string; at: string }[]; /** When it was marked completed; null when not; undefined from older servers. */ completedAt?: string | null };
 
 export type BehindRow = { id: string; name: string; cohortId: string | null; cohortName: string | null; done: number; available: number; lastSeen: string | null; account: string };
 export type BehindList = { items: BehindRow[]; cohorts: { id: string; name: string }[] };

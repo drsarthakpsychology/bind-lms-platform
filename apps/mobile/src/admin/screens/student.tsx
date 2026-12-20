@@ -19,6 +19,7 @@ import { useAdminRole } from "../role";
 import { CertLine } from "./certificates";
 import { FromRow } from "@/motion";
 import { StudentSections } from "./access";
+import { StudentLectures } from "./lecture-share";
 import { StudentLearning } from "./learning";
 import { RemoveBlock } from "./remove";
 import { openLectureReview } from "./review-lecture";
@@ -155,6 +156,7 @@ function Access({ r, phone }: { r: AdminStudentRow; phone?: Phone }) {
         {phone ? <Row title={phone.name} meta={`${phone.changesUsed} of ${phone.limit} changes used this month${phone.nextChangeAt ? ` · next free ${day(phone.nextChangeAt, true)}` : ""}`} testID="access-phone-now" /> : <Quiet>Not signed in to the app yet.</Quiet>}
         <Locked><SmallButton label="Allow one more phone change" testID="access-phone" busy={busy === "allow-phone-change"} onPress={() => run("allow-phone-change", () => adminCalls.allowPhoneChange(r.id), { done: "They can change phone again now" })} /></Locked>
       </Block>
+      <StudentLectures id={r.id} name={r.name} />
       <StudentSections id={r.id} name={r.name} />
       <RemoveBlock id={r.id} name={r.name} />
       <ConfirmSheet open={lockOpen} onClose={() => setLockOpen(false)} title={`Lock ${r.name}?`} body="They are signed out and cannot sign in until you unlock them." confirm="Lock account" danger busy={busy === "lock"} reason={{ label: "Reason (only admins see it)" }} onConfirm={(reason) => void run("lock", () => adminCalls.lock(r.id, reason || undefined), { done: `${r.name} is locked` }).then(() => setLockOpen(false))} testID="confirm-lock" />
