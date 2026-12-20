@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -36,11 +37,11 @@ type SetLastInvite = (x: LastInvite) => void;
 
 type Tab = "prefs" | "leads" | "make" | "preview" | "published" | "requests";
 const TABS: { id: Tab; name: string }[] = [
-  { id: "prefs", name: "1 Preferences" },
-  { id: "leads", name: "2 Leads" },
-  { id: "make", name: "3 Make schedule" },
-  { id: "preview", name: "4 Preview" },
-  { id: "published", name: "5 Published" },
+  { id: "prefs", name: "Answers" },
+  { id: "leads", name: "Leads" },
+  { id: "make", name: "Make" },
+  { id: "preview", name: "Review" },
+  { id: "published", name: "Published" },
   { id: "requests", name: "Requests" },
 ];
 
@@ -662,11 +663,11 @@ export function publishedRound(v: Pick<W.ClinicRoundAdmin, "round" | "history">)
   return h ? { id: h.id, status: "published", closesAt: "", startDate: h.startDate, endDate: h.endDate, maxUnavailable: 0, leadIds: [], edits: 0, madeAt: null, publishedAt: h.publishedAt, open: false } : null;
 }
 
-function Body({ v, last, setLast }: { v: W.ClinicRoundAdmin; last: LastInvite; setLast: SetLastInvite }) {
+function Body({ v, last, setLast, start }: { v: W.ClinicRoundAdmin; last: LastInvite; setLast: SetLastInvite; /** Opened from a step on the OPD screen (?tab=). */ start?: Tab }) {
   const role = useAdminRole();
   const canWrite = v.canWrite && role.canWrite;
   const r = v.round;
-  const [tab, setTab] = React.useState<Tab>(() => tabFor(r));
+  const [tab, setTab] = React.useState<Tab>(() => start ?? tabFor(r));
   const pq = useRoundPreview(r && r.status !== "collecting" && r.status !== "cancelled" && r.status !== "published" ? r.id : null);
   const p = pq.data;
   // The newest published schedule: this round, or (while the next period collects answers) the last one published.
@@ -694,7 +695,7 @@ function Body({ v, last, setLast }: { v: W.ClinicRoundAdmin; last: LastInvite; s
               {(x) => <PreviewBody p={x} round={r} canWrite={canWrite} casesPerVisit={casesPerVisit} live={false} onPublished={() => setTab("published")} />}
             </ClinicLoaded>
           ) : (
-            <Quiet>{r?.status === "published" ? "This schedule is published. See step 5." : "No schedule yet. Make it in step 3."}</Quiet>
+            <Quiet>{r?.status === "published" ? "This schedule is published. See Published." : "No schedule yet. Make it under Make."}</Quiet>
           )
         ) : tab === "published" ? (
           pub ? (
@@ -715,11 +716,13 @@ function Body({ v, last, setLast }: { v: W.ClinicRoundAdmin; last: LastInvite; s
 
 /** OPD schedule: preferences, leads, make, preview, publish, change requests. */
 export function AdminRoundScreen() {
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const start = TABS.find((t) => t.id === params.tab)?.id;
   const q = useRoundAdmin();
   const { refresh, refreshing } = useRefreshAdmin();
   const [last, setLast] = React.useState<LastInvite>(null);
   return (
-    <Screen listSlot testID="admin-round" title="OPD schedule" onRefresh={refresh} refreshing={refreshing}>
+    <Screen listSlot testID="admin-round" title="OPD" onRefresh={refresh} refreshing={refreshing}>
       <ClinicLoaded admin q={q} what="the OPD schedule" skeleton={<RowsSkeleton rows={6} />}>
         {(v) =>
           !v.ready ? (
@@ -727,7 +730,7 @@ export function AdminRoundScreen() {
               <T v="small">{NOT_READY_LINE}</T>
             </Notice>
           ) : (
-            <Body key={v.round?.id ?? "none"} v={v} last={last} setLast={setLast} />
+            <Body key={v.round?.id ?? "none"} v={v} last={last} setLast={setLast} start={start} />
           )
         }
       </ClinicLoaded>

@@ -420,7 +420,8 @@ export function SessionEditor({ id, s, cohorts, patch, dayBase, onDone }: { id?:
         <fieldset className="flex min-w-0 flex-col gap-1">
           <legend className="type-small font-semibold">Cohorts</legend>
           <div className="flex flex-wrap gap-x-4">
-            {cohorts.map((c) => (
+            {/* Ended batches only while this session still has them. */}
+            {cohorts.filter((c) => !(c as { ended?: boolean }).ended || d.cohortIds.includes(c.id)).map((c) => (
               <label key={c.id} className="flex min-h-11 cursor-pointer items-center gap-2">
                 <input type="checkbox" checked={d.cohortIds.includes(c.id)} onChange={(e) => set({ cohortIds: e.target.checked ? [...d.cohortIds, c.id] : d.cohortIds.filter((x) => x !== c.id) })} className="size-5 accent-[var(--link)]" />
                 <span className="type-small">{c.name}</span>
