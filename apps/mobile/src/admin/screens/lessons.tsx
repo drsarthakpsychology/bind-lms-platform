@@ -1,17 +1,17 @@
-import { MonitorUp } from "lucide-react-native";
+import { ArrowDown, ArrowUp, Plus } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Field, Row, RowsSkeleton, Sheet } from "@/ds";
-import { openLink } from "@/lib/open";
-import { config } from "@/lib/config";
+import { Button, Field, Row, RowsSkeleton, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { useAdminAction } from "../api";
-import type { AdminLessonRow, LessonStatus } from "../contract";
-import { ConfirmSheet, FilterChips, Loaded, Notice, OptionRow, Quiet, Status } from "../kit";
-import { LESSON_ORDER, LESSON_STATUS, lessonTitleProblem, opsCalls, useLessons } from "../ops";
+import type { AdminLessonCourse, AdminLessonRow, LessonStatus } from "../contract";
+import { ConfirmSheet, FilterChips, Loaded, Notice, OptionRow, Quiet, SmallButton, Status } from "../kit";
+import { LectureUploader } from "../lecture-uploader";
+import { inOrder, orderChanges, placeWords, stepLecture, type Slot } from "../lecture-order";
+import { LESSON_ORDER, LESSON_STATUS, VIDEO_WORDS, courseTitleProblem, lessonTitleProblem, opsCalls, useLessons, weekFrom } from "../ops";
 import { useAdminRole } from "../role";
-import { EmptyState, Group, Locked, Panel, Screen } from "../ui";
+import { ControlSwitch, EmptyState, Group, Locked, Panel, Screen } from "../ui";
 
 /**
  * The confirm sheet's words for a status change, from where it starts. Only a
@@ -31,24 +31,42 @@ export function lessonNotice(r: unknown): string | null {
   return typeof n === "string" && n.trim() ? n.trim() : null;
 }
 
-const lessonMeta = (l: AdminLessonRow) => [l.week !== null ? `Week ${l.week}` : null, l.hasVideo ? null : "No video yet"].filter(Boolean).join(" · ") || undefined;
+/** A lecture's place in its course, for the order rules. Lectures with no number keep the list's order. Pure. */
+export function slotsOf(course: AdminLessonCourse): Slot[] {
+  return course.lessons.map((l, i) => ({ id: l.id, week: l.week ?? 1, order: l.order ?? i + 1 }));
+}
 
-/** One lesson: its status, one tap to change (asks first), and its title. */
-function LessonSheet({ lesson, statusReady, onClose, onNotice }: { lesson: AdminLessonRow | null; statusReady: boolean; onClose: () => void; onNotice: (line: string) => void }) {
+const lessonMeta = (l: AdminLessonRow) => [l.week !== null ? `Week ${l.week}` : null, l.video ? (l.video === "ready" ? null : VIDEO_WORDS[l.video]) : l.hasVideo ? null : "No video yet", l.task ? (l.task.live ? "Task shown" : "Task hidden") : null].filter(Boolean).join(" · ") || undefined;
+
+/** A change that was saved, with the way back. */
+type Undo = { line: string; undo: () => Promise<unknown> };
+
+/* ---------------------------------------------------------- one lecture */
+
+function LessonSheet({ lesson, courseId, statusReady, onClose, onNotice, onUndo }: { lesson: AdminLessonRow | null; courseId: string; statusReady: boolean; onClose: () => void; onNotice: (line: string) => void; onUndo: (u: Undo) => void }) {
   const { viewOnly } = useAdminRole();
   const { run, busy } = useAdminAction();
   const [ask, setAsk] = React.useState<LessonStatus | null>(null);
   const [title, setTitle] = React.useState("");
+  const [notes, setNotes] = React.useState("");
+  const [week, setWeek] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
+  const [weekError, setWeekError] = React.useState<string | null>(null);
+  const [replacing, setReplacing] = React.useState(false);
   const [id, setId] = React.useState<string | null>(null);
   if (lesson && lesson.id !== id) {
     setId(lesson.id);
     setTitle(lesson.title);
+    setNotes(lesson.description ?? "");
+    setWeek(lesson.week !== null ? String(lesson.week) : "1");
     setError(null);
+    setWeekError(null);
     setAsk(null);
+    setReplacing(false);
   }
   if (!lesson) return <Sheet open={false} onClose={onClose} />;
   const words = ask ? statusChangeWords(lesson.title, lesson.status, ask) : null;
+  const builder = lesson.description !== undefined;
   const setStatus = async () => {
     const to = ask;
     if (!to) return;
@@ -67,7 +85,27 @@ function LessonSheet({ lesson, statusReady, onClose, onNotice }: { lesson: Admin
     const r = await run("switch", () => opsCalls.renameLesson(lesson.id, title.trim()), { done: "Title saved", tag: "lesson-title" });
     if (r) onClose();
   };
+  const saveDetails = async () => {
+    const w = weekFrom(week);
+    if (!w) return setWeekError("Use a week number from 1 to 520.");
+    setWeekError(null);
+    const r = await run("course", () => opsCalls.saveDetails(lesson.id, { title: lesson.title, description: notes, week: w }), { done: "Saved", tag: "lesson-details" });
+    if (r) {
+      const n = lessonNotice(r);
+      if (n) onNotice(n);
+      onClose();
+    }
+  };
+  const setTask = async (live: boolean) => {
+    const r = await run("course", () => opsCalls.setTaskLive(lesson.id, live), { tag: "lesson-task" });
+    if (r) onUndo({ line: live ? `Task shown on ${lesson.title}` : `Task hidden on ${lesson.title}`, undo: () => opsCalls.setTaskLive(lesson.id, !live) });
+  };
+  const replace = async (key: string) => {
+    const r = await run("course", () => opsCalls.replaceVideo(lesson.id, key), { done: "New video saved. Getting it ready.", tag: "lesson-video" });
+    if (r) onClose();
+  };
   const changedTitle = title.trim() !== lesson.title;
+  const changedDetails = notes !== (lesson.description ?? "") || week.trim() !== String(lesson.week ?? 1);
   return (
     <>
       <Sheet open={!ask} onClose={onClose} title={lesson.title} testID="lesson-sheet">
@@ -83,10 +121,24 @@ function LessonSheet({ lesson, statusReady, onClose, onNotice }: { lesson: Admin
           ) : (
             <Notice tone="warn">Hiding and locking lessons needs a database step first. Every lesson is open for now.</Notice>
           )}
+          {lesson.task && !viewOnly ? <ControlSwitch title="Show the task to students" meta="Hiding keeps every hand-in." value={lesson.task.live} onChange={(v) => void setTask(v)} testID="lesson-task" /> : null}
           {viewOnly ? null : (
             <>
               <Field label="Title" value={title} onChangeText={setTitle} error={error} maxLength={200} testID="lesson-title" />
               <Button label={changedTitle ? "Save title" : "No changes"} disabled={!changedTitle} busy={busy === "lesson-title"} onPress={() => rename()} testID="lesson-title-save" />
+              {builder ? (
+                <>
+                  <Field label="Notes under the video" value={notes} onChangeText={setNotes} area maxLength={5000} testID="lesson-notes" />
+                  <Field label="Week" value={week} onChangeText={setWeek} keyboardType="number-pad" error={weekError} maxLength={3} testID="lesson-week" />
+                  <Button kind="quiet" label={changedDetails ? "Save notes and week" : "No changes"} disabled={!changedDetails} busy={busy === "lesson-details"} onPress={() => saveDetails()} testID="lesson-details-save" />
+                  <T v="small" tone="muted">{lesson.video ? VIDEO_WORDS[lesson.video] : lesson.hasVideo ? "Video ready" : "No video yet"}</T>
+                  {replacing ? (
+                    <LectureUploader courseId={courseId} label="Pick the new video" onUploaded={(key) => void replace(key)} testID="lesson-replace" />
+                  ) : (
+                    <Button kind="text" label={lesson.hasVideo ? "Replace video" : "Add video"} onPress={() => setReplacing(true)} testID="lesson-replace-open" />
+                  )}
+                </>
+              ) : null}
             </>
           )}
           <Button kind="text" full label="Close" onPress={onClose} />
@@ -97,21 +149,165 @@ function LessonSheet({ lesson, statusReady, onClose, onNotice }: { lesson: Admin
   );
 }
 
+/* ---------------------------------------------------------- new lecture */
+
+function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null; onClose: () => void }) {
+  const { run, busy } = useAdminAction();
+  const [title, setTitle] = React.useState("");
+  const [notes, setNotes] = React.useState("");
+  const [week, setWeek] = React.useState("1");
+  const [key, setKey] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [forId, setForId] = React.useState<string | null>(null);
+  if (course && course.id !== forId) {
+    setForId(course.id);
+    setTitle("");
+    setNotes("");
+    setKey(null);
+    setError(null);
+    const last = course.lessons.reduce((a, l) => Math.max(a, l.week ?? 1), 1);
+    setWeek(String(last));
+  }
+  if (!course) return <Sheet open={false} onClose={onClose} />;
+  const save = async () => {
+    const p = lessonTitleProblem(title);
+    if (p) return setError(p);
+    const w = weekFrom(week);
+    if (!w) return setError("Use a week number from 1 to 520.");
+    if (!key) return setError("Pick the lecture video first.");
+    setError(null);
+    const r = await run("course", () => opsCalls.addLecture(course.id, { title: title.trim(), description: notes, week: w, videoKey: key }), { done: (x) => x.notice ?? "Lecture added. It is hidden from students until you unlock it.", tag: "lecture-add" });
+    if (r) onClose();
+  };
+  return (
+    <Sheet open onClose={onClose} title={`Add a lecture to ${course.title}`} testID="lecture-add-sheet">
+      <View style={{ gap: space[4] }}>
+        <Field label="Title" value={title} onChangeText={setTitle} maxLength={200} testID="lecture-add-title" />
+        <Field label="Week" value={week} onChangeText={setWeek} keyboardType="number-pad" maxLength={3} testID="lecture-add-week" />
+        <Field label="Notes under the video (optional)" value={notes} onChangeText={setNotes} area maxLength={5000} testID="lecture-add-notes" />
+        <LectureUploader courseId={course.id} onUploaded={(k, v) => (setKey(k), title.trim() ? undefined : setTitle(v.name.replace(/\.[a-z0-9]+$/i, "")))} />
+        {error ? <Notice tone="warn" testID="lecture-add-error">{error}</Notice> : null}
+        <Button label="Save lecture" disabled={!key} busy={busy === "lecture-add"} onPress={() => save()} testID="lecture-add-save" />
+        <Button kind="text" full label="Close" onPress={onClose} />
+      </View>
+    </Sheet>
+  );
+}
+
+/* ----------------------------------------------------------- one course */
+
+function CourseSheet({ course, onClose, onUndo }: { course: AdminLessonCourse | null; onClose: () => void; onUndo: (u: Undo) => void }) {
+  const c = useTheme();
+  const { run, busy } = useAdminAction();
+  const [title, setTitle] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
+  const [forId, setForId] = React.useState<string | null>(null);
+  if (course && course.id !== forId) {
+    setForId(course.id);
+    setTitle(course.title);
+    setError(null);
+  }
+  if (!course) return <Sheet open={false} onClose={onClose} />;
+  const rename = async () => {
+    const p = courseTitleProblem(title);
+    if (p) return setError(p);
+    setError(null);
+    const before = course.title;
+    const r = await run("course", () => opsCalls.editCourse(course.id, { title: title.trim() }), { tag: "course-title" });
+    if (r) onUndo({ line: "Course renamed", undo: () => opsCalls.editCourse(course.id, { title: before }) });
+  };
+  const publish = async (on: boolean) => {
+    const r = await run("course", () => opsCalls.editCourse(course.id, { published: on }), { tag: "course-publish" });
+    if (r) onUndo({ line: on ? `${course.title} is open to students` : `${course.title} is a draft now`, undo: () => opsCalls.editCourse(course.id, { published: !on }) });
+  };
+  const move = async (id: string, dir: "up" | "down") => {
+    const before = inOrder(slotsOf(course));
+    const after = stepLecture(before, id, dir);
+    const items = orderChanges(before, after);
+    if (!items.length) return;
+    const r = await run("course", () => opsCalls.saveOrder(course.id, { items }), { tag: `move-${id}` });
+    const name = course.lessons.find((l) => l.id === id)?.title ?? "Lecture";
+    if (r) onUndo({ line: `${name}: ${placeWords(after, id)}`, undo: () => opsCalls.saveOrder(course.id, { items: orderChanges(after, before) }) });
+  };
+  const ordered = inOrder(slotsOf(course)).map((s) => course.lessons.find((l) => l.id === s.id)!);
+  return (
+    <Sheet open onClose={onClose} title={course.title} testID="course-sheet">
+      <View style={{ gap: space[4] }}>
+        <ControlSwitch title="Open to students" meta="A draft course is hidden from students." value={course.published} onChange={(v) => void publish(v)} testID="course-published" />
+        <Field label="Course name" value={title} onChangeText={setTitle} error={error} maxLength={200} testID="course-title" />
+        <Button kind="quiet" label={title.trim() !== course.title ? "Save name" : "No changes"} disabled={title.trim() === course.title} busy={busy === "course-title"} onPress={() => rename()} testID="course-title-save" />
+        {ordered.length ? <T v="bodyStrong">Order of lectures</T> : null}
+        {ordered.map((l, i) => (
+          <View key={l.id} style={{ flexDirection: "row", alignItems: "center", gap: space[2] }} testID={`order-${l.id}`}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <T v="small" numberOfLines={2}>{l.title}</T>
+              <T v="small" tone="muted">{`Week ${l.week ?? 1}`}</T>
+            </View>
+            <SmallButton label="Up" icon={<ArrowUp size={16} color={c.ink} />} busy={busy === `move-${l.id}`} onPress={() => (i === 0 && (l.week ?? 1) <= 1 ? undefined : move(l.id, "up"))} testID={`order-up-${l.id}`} />
+            <SmallButton label="Down" icon={<ArrowDown size={16} color={c.ink} />} busy={busy === `move-${l.id}`} onPress={() => move(l.id, "down")} testID={`order-down-${l.id}`} />
+          </View>
+        ))}
+        <Button kind="text" full label="Close" onPress={onClose} />
+      </View>
+    </Sheet>
+  );
+}
+
+function NewCourseSheet({ open, onClose, onMade }: { open: boolean; onClose: () => void; onMade: (id: string) => void }) {
+  const { run, busy } = useAdminAction();
+  const [title, setTitle] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
+  const make = async () => {
+    const p = courseTitleProblem(title);
+    if (p) return setError(p);
+    setError(null);
+    const r = await run("course", () => opsCalls.createCourse({ title: title.trim(), published: false }), { done: "Course made as a draft. Add its first lecture.", tag: "course-new" });
+    if (r?.id) {
+      setTitle("");
+      onMade(r.id);
+    }
+  };
+  return (
+    <Sheet open={open} onClose={onClose} title="New course" testID="course-new-sheet">
+      <View style={{ gap: space[4] }}>
+        <Field label="Course name" value={title} onChangeText={setTitle} error={error} maxLength={200} testID="course-new-title" />
+        <T v="small" tone="muted">It starts as a draft, hidden from students. Next you add lectures.</T>
+        <Button label="Make the course" busy={busy === "course-new"} onPress={() => make()} testID="course-new-save" />
+        <Button kind="text" full label="Close" onPress={onClose} />
+      </View>
+    </Sheet>
+  );
+}
+
 /**
- * Lessons: each course's lessons with what students see (Hidden, Yet to be
- * live, Unlocked). A tap opens the lesson: change its status (asks first) or
- * its title. Uploading lectures stays on the website.
+ * Courses and lectures: what students see in each course, and the course
+ * builder (new course, rename, open or draft, lecture order, add a lecture
+ * with its video, notes, week, the task switch, replace video). A tap on a
+ * lecture opens it. A View Admin reads only.
  */
 export function AdminLessonsScreen() {
   const c = useTheme();
-  const q = useLessons();
+  const q = useLessons(true);
+  const { viewOnly } = useAdminRole();
+  const { run } = useAdminAction();
   const [course, setCourse] = React.useState("");
   const [openId, setOpenId] = React.useState<string | null>(null);
+  const [manage, setManage] = React.useState<string | null>(null);
+  const [adding, setAdding] = React.useState<string | null>(null);
+  const [making, setMaking] = React.useState(false);
   const [notice, setNotice] = React.useState<string | null>(null);
+  const [undo, setUndo] = React.useState<Undo | null>(null);
   const all = q.data?.courses ?? [];
   const open = all.flatMap((x) => x.lessons).find((l) => l.id === openId) ?? null;
+  const openCourse = all.find((x) => x.lessons.some((l) => l.id === openId))?.id ?? "";
+  const doUndo = async () => {
+    const u = undo;
+    if (!u) return;
+    setUndo(null);
+    await run("course", u.undo, { done: "Undone", tag: "undo" });
+  };
   return (
-    <Screen title="Lessons" lead="What students see in each course" testID="admin-lessons" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen title="Courses" lead="Courses, lectures and what students see" testID="admin-lessons" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Loaded q={q} soon what="lessons" skeleton={<RowsSkeleton rows={6} />}>
         {(d) => {
           const shown = d.courses.filter((x) => !course || x.id === course);
@@ -122,11 +318,16 @@ export function AdminLessonsScreen() {
                   {notice}
                 </Notice>
               ) : null}
-              <Row title="Uploads are done on the website" meta="Add a lecture or change its video from a computer" icon={<MonitorUp size={20} color={c.ink} />} onPress={() => void openLink(`${config.site}/admin/courses`)} testID="lessons-website" />
+              {undo ? (
+                <Notice testID="lessons-undo" action={<Button kind="text" label="Undo" onPress={() => void doUndo()} testID="lessons-undo-go" />}>
+                  {undo.line}
+                </Notice>
+              ) : null}
+              {viewOnly ? null : <Button label="New course" icon={<Plus size={18} color={c.ink} />} onPress={() => setMaking(true)} testID="course-new" />}
               {d.courses.length > 1 ? <FilterChips label="Course" value={course} onChange={setCourse} options={[{ id: "", name: "All" }, ...d.courses.map((x) => ({ id: x.id, name: x.title }))]} testID="lessons-course" /> : null}
-              {!d.courses.length ? <EmptyState title="No courses yet" body="Make a course on the website first." /> : null}
+              {!d.courses.length ? <EmptyState title="No courses yet" body={viewOnly ? "A Super Admin makes the first course." : "Press New course to make the first one."} /> : null}
               {shown.map((x) => (
-                <Group key={x.id} title={x.title} count={x.lessons.length || undefined}>
+                <Group key={x.id} title={x.published ? x.title : `${x.title} (draft)`} count={x.lessons.length || undefined} action={viewOnly ? undefined : { label: "Manage", onPress: () => setManage(x.id), testID: `course-manage-${x.id}` }}>
                   {x.lessons.length ? (
                     <Panel rows>
                       {x.lessons.map((l) => (
@@ -134,15 +335,26 @@ export function AdminLessonsScreen() {
                       ))}
                     </Panel>
                   ) : (
-                    <Quiet>No lessons in this course yet.</Quiet>
+                    <Quiet>No lectures in this course yet.</Quiet>
                   )}
+                  {viewOnly ? null : <Button kind="quiet" label="Add a lecture" onPress={() => setAdding(x.id)} testID={`lecture-add-${x.id}`} />}
                 </Group>
               ))}
             </View>
           );
         }}
       </Loaded>
-      <LessonSheet lesson={open} statusReady={q.data?.statusReady ?? true} onClose={() => setOpenId(null)} onNotice={setNotice} />
+      <LessonSheet lesson={open} courseId={openCourse} statusReady={q.data?.statusReady ?? true} onClose={() => setOpenId(null)} onNotice={setNotice} onUndo={setUndo} />
+      <CourseSheet course={all.find((x) => x.id === manage) ?? null} onClose={() => setManage(null)} onUndo={setUndo} />
+      <AddLectureSheet course={all.find((x) => x.id === adding) ?? null} onClose={() => setAdding(null)} />
+      <NewCourseSheet
+        open={making}
+        onClose={() => setMaking(false)}
+        onMade={(id) => {
+          setMaking(false);
+          void q.refetch().then(() => setAdding(id));
+        }}
+      />
     </Screen>
   );
 }

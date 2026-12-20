@@ -47,7 +47,9 @@ export type AdminAction =
   | "switch"
   | "mail"
   | "wall"
-  | "add-student";
+  | "add-student"
+  /** Course builder: courses, lectures, order and lecture uploads (Dec 2026). */
+  | "course";
 
 export function roleOf(me: Pick<Me, "role"> | null | undefined): AdminRole | null {
   if (me?.role === "admin") return "super";

@@ -151,7 +151,35 @@ export const STEP_WORD: Record<A.DatabaseStep["state"], { label: string; tone: "
 
 /* ---------------------------------------------------------------- reads */
 
-export const useLessons = () => useQuery({ queryKey: k("lessons12"), queryFn: async () => lessonsFrom(await get("/admin/lessons")) });
+/** `watch`: check again every 30 s while a lecture's video is still getting ready (the course builder). */
+export const useLessons = (watch = false) =>
+  useQuery({
+    queryKey: k("lessons12"),
+    queryFn: async () => lessonsFrom(await get("/admin/lessons")),
+    refetchInterval: watch ? (q) => (q.state.data?.courses.some((c) => c.lessons.some((l) => l.video === "getting-ready")) ? 30_000 : false) : false,
+  });
+
+/** A course name the server will take, or what to fix. */
+export function courseTitleProblem(title: string): string | null {
+  const t = title.trim();
+  if (!t) return "Give the course a name.";
+  if (t.length > 200) return "Keep the name under 200 letters.";
+  return null;
+}
+
+/** A week number the server will take (1 to 520), or null. */
+export function weekFrom(text: string): number | null {
+  const n = Number(text.trim());
+  return Number.isInteger(n) && n >= 1 && n <= 520 ? n : null;
+}
+
+/** The words for a lecture's video. */
+export const VIDEO_WORDS: Record<A.CourseVideoState, string> = {
+  none: "No video yet",
+  "getting-ready": "Getting the video ready",
+  ready: "Video ready",
+  failed: "Video could not be prepared. Replace it",
+};
 export const useMyDevices = () => useQuery({ queryKey: k("my-devices12"), queryFn: async () => devicesFrom(await get("/admin/devices/mine")) });
 export const useDatabaseSteps = () => useQuery({ queryKey: k("db-steps12"), queryFn: async () => stepsFrom(await get("/admin/database-steps")), staleTime: 60_000 });
 
