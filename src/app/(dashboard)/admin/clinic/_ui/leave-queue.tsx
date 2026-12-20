@@ -4,6 +4,8 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { LEAVE_STATUS_LABEL, askLine, clock, dayShort, leaves } from "@/components/clinic/format";
+import { ListFinder, useListFind } from "@/components/admin/list-finder";
+import type { FindChip } from "@/lib/admin/find";
 import { StudentLink } from "@/components/admin/student-link";
 import type { Res } from "@/components/clinic/result";
 import type { ClinicLeaveDecisionBody, ClinicLeaveQueue } from "@/lib/clinic/types";
@@ -16,14 +18,52 @@ type Req = ClinicLeaveQueue["requests"][number];
 const TONE = { pending: "warn", approved: "ok", rejected: "alert", cancelled: "quiet" } as const;
 
 
-export function LeaveQueue({ data, decide, canWrite, empty = "Nothing waiting." }: { data: ClinicLeaveQueue; decide: (id: string, body: ClinicLeaveDecisionBody) => Promise<Res<unknown>>; canWrite: boolean; empty?: string }) {
+/** `?show=` values: over, early. */
+export const LEAVE_CHIPS: FindChip<Req>[] = [
+  { id: "all", label: "Everyone" },
+  { id: "over", label: "Over the limit", test: (r) => r.kind !== "early" && Boolean(r.overLimit || r.overLimitNow) },
+  { id: "early", label: "Leaving early", test: (r) => r.kind === "early" },
+];
+const asPerson = (r: Req) => ({ name: r.name, roll: r.roll });
+const NOUN = { one: "request", many: "requests" };
+/** A short queue needs no finder; a long one (the All view of a term) does. */
+const FINDER_FROM = 8;
+
+export function LeaveQueue({
+  data,
+  decide,
+  canWrite,
+  empty = "Nothing waiting.",
+  find: findFirst,
+}: {
+  data: ClinicLeaveQueue;
+  decide: (id: string, body: ClinicLeaveDecisionBody) => Promise<Res<unknown>>;
+  canWrite: boolean;
+  empty?: string;
+  /** The search and chip the address held. */
+  find?: { query?: string | null; chip?: string | null };
+}) {
+  const find = useListFind({ items: data.requests, person: asPerson, chips: LEAVE_CHIPS, defaultChip: "all", initial: findFirst });
   if (!data.requests.length) return <Empty>{empty}</Empty>;
+  const long = data.requests.length >= FINDER_FROM || find.narrowed;
   return (
-    <Rows label="Leave requests">
-      {data.requests.map((r) => (
-        <RequestItem key={r.id} r={r} decide={decide} canWrite={canWrite} />
-      ))}
-    </Rows>
+    <section aria-label="Leave requests" className="flex min-w-0 flex-col gap-2">
+      {long ? <ListFinder {...find.bar} label="Find a student" noun={NOUN} sticky /> : null}
+      {find.rows.length ? (
+        <Rows label="Leave requests">
+          {find.rows.map((r) => (
+            <RequestItem key={r.id} r={r} decide={decide} canWrite={canWrite} />
+          ))}
+        </Rows>
+      ) : (
+        <Empty>
+          No request matches.{" "}
+          <button type="button" onClick={find.clear} className="font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:underline">
+            Show every request
+          </button>
+        </Empty>
+      )}
+    </section>
   );
 }
 
