@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { Bell, MessageCircle } from "lucide-react";
+import { Bell, MessageCircle, Smartphone } from "lucide-react";
 import { PageFrame, Row, RowList, Section } from "@/components/ds";
 import { MiddleTruncate } from "@/components/ui/middle-truncate";
 import { logout } from "@/lib/auth/actions";
@@ -76,6 +76,7 @@ export function SettingsV2({
         <RowList>
           <Row href="/notifications" icon={<Bell />} title="Notifications" />
           <Row href={whatsappHref} external icon={<MessageCircle />} title="Message us on WhatsApp" meta="Login, video or payment trouble" />
+          <Row href="/app" icon={<Smartphone />} title="Get the Android app" />
         </RowList>
       </Section>
 

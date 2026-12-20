@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
@@ -46,6 +47,12 @@ export default async function LoginPage({
           Message us on WhatsApp
         </a>{" "}
         for a new setup link.
+      </p>
+      <p className="mt-2 text-small text-muted-foreground">
+        On Android?{" "}
+        <Link href="/app" className="font-semibold text-link underline underline-offset-4 hover:text-foreground">
+          Get the app
+        </Link>
       </p>
     </AuthShell>
   );

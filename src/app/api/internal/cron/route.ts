@@ -33,7 +33,7 @@ export async function GET(req: Request) {
 }
 
 /** The tasks that exist. Only these are recorded. */
-const TASKS = new Set(["keepalive", "prune-logs", "infra-snapshot", "alumni-transition", "release-scheduled", "clinic-reminders", "task-reminders", "start-reminders", "push-receipts", "send-reminders", "drain-email-queues"]);
+const TASKS = new Set(["keepalive", "prune-logs", "infra-snapshot", "alumni-transition", "release-scheduled", "clinic-reminders", "task-reminders", "start-reminders", "push-receipts", "send-reminders", "drain-email-queues", "apk-sync"]);
 
 async function runTask(task: string): Promise<NextResponse> {
   switch (task) {
@@ -177,6 +177,14 @@ async function runTask(task: string): Promise<NextResponse> {
       const people = await sendWaitingPersonal(admin, ALL_WAITING);
       const errors = [certs.error && !/database step/i.test(certs.error) ? `certificates: ${certs.error}` : null, people.error ? `people/forms: ${people.error}` : null].filter((x): x is string => Boolean(x));
       return cronResponse(task, { errors, certificates: { sent: certs.sent, left: certs.left, note: certs.error }, peopleAndForms: people });
+    }
+    case "apk-sync": {
+      // The Android app download: copy the newest GitHub release (tag android-*)
+      // into storage under app/android/ when storage does not have it yet.
+      // Touches nothing else in the bucket. Safe to repeat and to overlap.
+      const [{ syncAndroidApk }, { r2ApkStore }] = await Promise.all([import("@/lib/app-download/android"), import("@/lib/app-download/r2-store")]);
+      const report = await syncAndroidApk({ fetch: (url, init) => fetch(url, init), store: r2ApkStore });
+      return cronResponse(task, { ...report });
     }
     default:
       return NextResponse.json({ error: "unknown task" }, { status: 400 });

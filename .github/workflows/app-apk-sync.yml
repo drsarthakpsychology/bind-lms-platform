@@ -1,0 +1,40 @@
+# Keeps the Android app download on the website current.
+#
+# Every 10 minutes the website checks GitHub for the newest Android release
+# (tag android-*, made by "App Android build" run by hand with api_mode = live)
+# and copies it to its own storage if it does not have it yet. Nothing changes
+# when it is already current. How it works: docs/app/ANDROID_DOWNLOAD.md
+
+name: App download sync
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-apk-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    # A copy downloads and stores the APK: up to 300 s on the website.
+    timeout-minutes: 6
+    steps:
+      - name: Copy the newest Android release to the website
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          for n in APP_URL CRON_SECRET; do
+            [ -n "${!n:-}" ] || { echo "::error::GitHub secret $n is missing or empty."; exit 1; }
+          done
+          # -f: an error answer (401, 500 …) fails this run instead of being hidden.
+          curl -fsS --max-time 300 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${APP_URL%/}/api/internal/cron?task=apk-sync"
