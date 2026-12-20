@@ -2796,8 +2796,32 @@ export type ClinicOpdAdminPaper = ClinicOpdPaper & {
   dueOn: string | null;
   reviewer: string | null;
 };
-/** GET /clinic/admin/opd/papers?cohort=&student=&from=&to=&state=&kind=&cursor= */
-export type ClinicOpdAdminPapers = { v: 1; cohortId: string; canReview: boolean; papers: ClinicOpdAdminPaper[]; cursor: string | null };
+/** Quick filters of the papers list: missing (due date passed, nothing uploaded), late (uploaded after the due date), waiting (to review), accepted, redo (asked for changes or not accepted). */
+export type ClinicOpdPaperFilter = "missing" | "late" | "waiting" | "accepted" | "redo";
+/** A paper a case still needs (no file yet). */
+export type ClinicOpdMissingPaper = {
+  caseId: string;
+  userId: string;
+  name: string | null;
+  roll: string | null;
+  caseDate: string;
+  caseSource: ClinicOpdCaseSource;
+  kind: ClinicOpdPaperKind;
+  dueOn: string | null;
+  state: ClinicOpdPaperState;
+};
+/** GET /clinic/admin/opd/papers?cohort=&student=&q=&from=&to=&state=&kind=&cursor= (state: a ClinicOpdPaperFilter). */
+export type ClinicOpdAdminPapers = {
+  v: 1;
+  cohortId: string;
+  canReview: boolean;
+  papers: ClinicOpdAdminPaper[];
+  cursor: string | null;
+  /** Cases whose paper is missing (with no state filter, or state=missing). Absent on older servers. */
+  missing?: ClinicOpdMissingPaper[];
+  /** How many in each quick filter (before the search and date filters). Absent on older servers. */
+  counts?: Record<ClinicOpdPaperFilter, number>;
+};
 /** POST /clinic/admin/opd/papers/:id/review (a note is needed for changes and reject). */
 export type ClinicOpdPaperReviewBody = { decision: "approve" | "changes" | "reject"; note?: string };
 /** POST /clinic/admin/opd/papers/:id/relink */
@@ -2809,12 +2833,27 @@ export type ClinicOpdEmailReminders = {
   everyDays: number;
   /** "HH:MM", India time. */
   sendTime: string;
-  audience: "active" | "all";
+  /** active: students still doing OPD (default); papers: only those with papers needing attention; all: every student in the cohort. */
+  audience: "active" | "papers" | "all";
   subject: string;
   body: string;
   lastRunOn: string | null;
 };
 /** PUT body: any of the fields; `test: true` sends one to me only. */
 export type ClinicOpdEmailRemindersBody = Partial<Omit<ClinicOpdEmailReminders, "cohortId" | "lastRunOn">> & { cohortId: string; test?: boolean };
+/** GET /clinic/admin/opd/papers/remove-old?cohort= (Super Admin): papers that may be removed (cohort completed more than 3 years ago). */
+export type ClinicOpdOldPapers = {
+  cohortId: string;
+  completedAt: string | null;
+  /** The first day papers may be removed (3 years after completion), null while the cohort runs. */
+  removableFrom: string | null;
+  eligible: boolean;
+  /** Papers still stored (shown in the confirm). */
+  count: number;
+  bytes: number;
+};
+/** POST /clinic/admin/opd/papers/remove-old : confirmCount must equal the count shown (409 with the new count otherwise). */
+export type ClinicOpdRemoveOldPapersBody = { cohortId: string; confirmCount: number };
+export type ClinicOpdRemoveOldPapersResult = { removed: number; failed: number; left: number };
 /** PATCH /admin/cohorts/:id (added): mark completed or reopen. */
 export type CohortCompleteBody = { complete?: true; reopen?: true; reason?: string };

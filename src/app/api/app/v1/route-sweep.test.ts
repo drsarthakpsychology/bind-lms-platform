@@ -152,6 +152,9 @@ describe("app route sweep: the clinic routes (docs/app/API_CONTRACT_CLINIC.md)",
     expect(exportsMethod(src, c.method), `${c.method} not exported`).toBe(true);
     // Each method's own auth (a file can hold an admin GET and a Super Admin write).
     const auth = new RegExp(`export const ${c.method} = appRoute(?:<[^>]*>)?\\(\\{ auth: "([a-zA-Z]+)"`).exec(src)?.[1];
-    expect(auth).toBe(c.path.startsWith("/clinic/admin/") ? (c.method === "GET" ? "admin" : "superAdmin") : "bearer");
+    // Admin writes: the Super Admin, or (doc: "writes the Super Admin or a View Admin with the matching
+    // permission") an admin route whose comment names the staff permission its code checks.
+    const want = c.path.startsWith("/clinic/admin/") ? (c.method === "GET" ? ["admin"] : /Staff permission "[a-z.]+"/.test(src) ? ["superAdmin", "admin"] : ["superAdmin"]) : ["bearer"];
+    expect(want).toContain(auth);
   });
 });

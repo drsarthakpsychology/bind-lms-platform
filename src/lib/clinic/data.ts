@@ -9,6 +9,7 @@ import { isOpen, markOf, myStatus, summarize } from "./attendance";
 import { quotaOf, toVisit, visitTally, countsAsLeave } from "./cases";
 import { approvedLeaveMap, balance, earlyLeaveMap } from "./leave";
 import { localDate } from "./time";
+import { offlineDone, softAll } from "./papers/records";
 import { batchOfKind, toSession } from "./timetable";
 import { scanGate, studentCheckIn, trackingOf } from "./tracking";
 import {
@@ -187,11 +188,13 @@ export type Bundle = {
   quotas: QuotaRow[];
   extras: ExtraRow[];
   prefs: OpdPrefRow[];
+  /** Offline and admin-added case records that count (empty before the papers database step). */
+  offline?: { user_id: string; source: "opd" | "offline" | "admin"; completion: "completed" | "verified" | "void" }[];
 };
 
 export async function loadBundle(db: Db, cohortId: string, userId?: string): Promise<Bundle> {
   const own = <Q extends { eq: (c: string, v: string) => Q }>(q: Q): Q => (userId ? q.eq("user_id", userId) : q);
-  const [settings, sessions, leaves, assignments, logs, allowances, quotas, extras, prefs] = await Promise.all([
+  const [settings, sessions, leaves, assignments, logs, allowances, quotas, extras, prefs, offline] = await Promise.all([
     loadSettings(db, cohortId),
     fetchAll<SessionRow>(() => db.from("clinic_sessions").select("*").contains("cohort_ids", [cohortId]).order("date").order("start_time")),
     fetchAll<LeaveRow>(() => own(db.from("clinic_leave_requests").select("*").eq("cohort_id", cohortId)).order("created_at", { ascending: false })),
@@ -201,6 +204,8 @@ export async function loadBundle(db: Db, cohortId: string, userId?: string): Pro
     fetchAll<QuotaRow>(() => own(db.from("clinic_case_quotas").select("*").eq("cohort_id", cohortId))),
     fetchAll<ExtraRow>(() => own(db.from("clinic_case_extras").select("*").eq("cohort_id", cohortId)).order("created_at")),
     fetchAll<OpdPrefRow>(() => own(db.from("clinic_opd_prefs").select("*").eq("cohort_id", cohortId))),
+    // Papers step: offline cases count at once. Quiet (empty) before that SQL is pasted.
+    softAll<NonNullable<Bundle["offline"]>[number]>(() => own(db.from("clinic_case_records").select("user_id, source, completion").eq("cohort_id", cohortId).in("source", ["offline", "admin"])).order("id")).then((r) => r ?? []),
   ]);
   const sessionById = new Map(sessions.map((s) => [s.id, s]));
   let att: AttendanceRow[] = [];
@@ -209,7 +214,7 @@ export async function loadBundle(db: Db, cohortId: string, userId?: string): Pro
   } else {
     for (const ids of chunk(sessions.map((s) => s.id))) att.push(...(await fetchAll<AttendanceRow>(() => db.from("clinic_attendance").select("*").in("session_id", ids))));
   }
-  return { cohortId, settings, sessions, sessionById, att, leaves, assignments, logs, allowances, quotas, extras, prefs };
+  return { cohortId, settings, sessions, sessionById, att, leaves, assignments, logs, allowances, quotas, extras, prefs, offline };
 }
 
 /* ------------------------------------------------------------- views */
@@ -328,6 +333,7 @@ export function quotaFor(b: Bundle, userId: string, visits: readonly ClinicVisit
     visits,
     casesPerVisit: b.settings.cases_per_visit,
     attended: attendedVisits(b, userId),
+    offline: offlineDone(b.offline ?? [], userId),
   });
 }
 

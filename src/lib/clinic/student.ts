@@ -16,6 +16,7 @@ import type {
   ClinicToday,
   ClinicTodayRoundFields,
   ClinicVisit,
+  ClinicVisitPlanFields,
   ClinicWeek,
 } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
@@ -42,6 +43,8 @@ import { addDays, dateRange, hhmm, instant, isDate, mondayOf } from "./time";
 import { opdRoundFields, prefFromOldPick, todayRoundFields } from "./rounds";
 import { toSession } from "./timetable";
 import { markOpdDirty } from "./engine/guard";
+import { paperDueOn } from "./opd-store";
+import { applyRecordSync, assertCohortOpen, blockedText, loadRecordSync, paperRules, papersStillDue, planRecordSync } from "./papers/records";
 import type { AttendanceRow, DayNoteRow, LeaveRow, SecretRow, SessionRow } from "./types";
 
 /**
@@ -312,22 +315,45 @@ export async function chooseBatch(db: Db, userId: string, batch: ClinicBatch, co
   return getMyOpd(db, userId, c.cohortId, now);
 }
 
-/** The case log for an assigned OPD day (today or past). Sending it again corrects it. */
-export async function submitCaseLog(db: Db, userId: string, body: ClinicCaseLogBody, now: number): Promise<ClinicVisit> {
+/**
+ * The case log for an assigned OPD day (today or past). Sending it again corrects it.
+ * The student states how many cases they took; each gets a case record (slots 1..N, so a repeat
+ * makes no duplicates) that needs its paper. Lowering the count is refused when a case beyond the
+ * new count already has a paper. Before the papers database step the log works exactly as before.
+ */
+export async function submitCaseLog(db: Db, userId: string, body: ClinicCaseLogBody, now: number): Promise<ClinicVisit & ClinicVisitPlanFields> {
   const a = must(await db.from("clinic_opd_assignments").select("*").eq("id", body.assignmentId).eq("user_id", userId).eq("state", "published").maybeSingle(), null as { id: string; cohort_id: string; date: string } | null);
   if (!a) throw new ApiFail("not_found", "That OPD day was not found.");
   const today = todayOf(now);
   if (a.date > today) throw new ApiFail("bad_request", "Send the log on or after the day.");
+  await assertCohortOpen(db, a.cohort_id, true);
   const absent = Boolean(body.absent);
+  const cases = absent ? 0 : body.cases;
+  const sync = await loadRecordSync(db, a.id);
+  const plan = sync ? planRecordSync(sync.records, sync.papered, cases) : null;
+  if (plan?.blocked.length) throw new ApiFail("conflict", blockedText(plan.blocked.length, "student"));
   const at = new Date(now).toISOString();
-  must(
+  const log = must(
     await db
       .from("clinic_case_logs")
-      .upsert({ assignment_id: a.id, user_id: userId, cohort_id: a.cohort_id, date: a.date, cases: absent ? 0 : body.cases, absent, note: body.note?.trim() || null, updated_at: at }, { onConflict: "assignment_id" }),
-    null,
+      .upsert({ assignment_id: a.id, user_id: userId, cohort_id: a.cohort_id, date: a.date, cases, absent, note: body.note?.trim() || null, updated_at: at }, { onConflict: "assignment_id" })
+      .select("id")
+      .maybeSingle(),
+    null as { id: string } | null,
   );
+  let planned: ClinicVisitPlanFields = {};
+  if (plan) {
+    const rules = await paperRules(db, a.cohort_id);
+    const dueOn = paperDueOn("opd", a.date, { doc_grace_days: rules.graceDays, offline_doc_days: rules.offlineDays });
+    const caseIds = await applyRecordSync(db, plan, { cohortId: a.cohort_id, userId, assignmentId: a.id, logId: log?.id ?? null, date: a.date, dueOn, actor: userId }, now);
+    planned = { caseIds, papersDue: await papersStillDue(db, caseIds) };
+  }
   const b = await loadBundle(db, a.cohort_id, userId);
   await reconcileMissed(db, b, [userId], today);
-  return myVisits(b, userId, today).find((v) => v.assignmentId === a.id)!;
+  // Ask the planner to look again within minutes: a finished student frees their
+  // days at once, and a visit logged after it was counted as missed stops holding
+  // an extra day. Quiet (no-op) when the cohort is not planned automatically.
+  await markOpdDirty(db, a.cohort_id, "case_log", now);
+  return { ...myVisits(b, userId, today).find((v) => v.assignmentId === a.id)!, ...planned };
 }
 

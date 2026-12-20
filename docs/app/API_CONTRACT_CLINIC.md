@@ -185,6 +185,32 @@ What the database keeps:
 - `clinic_opd_runs` (one per planner run; only one `running` per cohort), `clinic_opd_events` (every automatic and manual change; the planner's weekly change limit and "not given back within 48 hours" are read from here).
 - `clinic_case_records`: one row per case, the only count of cases done. A case log of N cases makes N records (slots 1..N, never twice); records made from logs sent before this update have no paper due date and are never overdue; offline cases are records with `source = 'offline'`. Void records do not count.
 - `clinic_case_papers`: one row per uploaded PDF version. The file is on Cloudflare R2 under the private prefix `opd-papers/<cohort>/<user>/<case>/<paper>.pdf`; nothing is public, every read goes through the server with a short-lived address and a history row.
+
+### Case papers on the website need one storage setting (owner, once)
+
+The phone app sends a paper straight to storage and needs nothing more. The website sends it straight from the browser to Cloudflare R2, and a browser only does that when the bucket allows it (a "CORS" rule). Without the rule, uploads from the website fail with a network error. The bucket stays private: this rule only lets the website send files with a link the server signed. Never switch on public access for this bucket.
+
+1. Sign in at dash.cloudflare.com.
+2. In the left menu, click **R2 Object Storage**.
+3. Click the bucket the website already uses for lectures (its name is the `R2_BUCKET_NAME` setting in Vercel).
+4. Open the **Settings** tab and scroll to **CORS Policy**.
+5. If there is no policy yet, click **Add CORS policy**. If there is one already (lecture uploads may have one), click **Edit** and add the parts below to it instead of deleting anything.
+6. Paste this, then click **Save**:
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://vibhapsychology.com", "https://www.vibhapsychology.com"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["Content-Type"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+7. Do not change **Public access** (it must stay off) and do not add a custom domain for this bucket.
+
+Opening and downloading papers needs no rule: the website opens the short signed link directly.
 - `clinic_opd_email_settings` and `clinic_opd_email_sends` (one row per student per period, so a re-run sends nothing).
 - `staff_permissions` and `has_staff_permission(user, permission, cohort)`: `opd.papers.review`, `opd.schedule`, `opd.cases`, `opd.settings`, `cohorts.manage`. The Super Admin always may; a View Admin only with the permission. Every View Admin starts with `opd.papers.review`.
 - Row security: students read only their own profile, dates away, case records and papers; admins read those; nobody signed in writes them directly. Runs, history, email and permission tables are server only.

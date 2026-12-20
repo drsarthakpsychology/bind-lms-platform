@@ -55,7 +55,8 @@ export function countsAsLeave(state: ClinicVisit["state"]): boolean {
 
 /**
  * The quota. done = cases logged, plus `casesPerVisit` for each attended past
- * visit still waiting for its log (so "Generate again" does not plan it twice).
+ * visit still waiting for its log (so "Generate again" does not plan it twice),
+ * plus the offline cases an admin entered.
  */
 export function quotaOf(input: {
   base: number;
@@ -64,10 +65,12 @@ export function quotaOf(input: {
   casesPerVisit: number;
   /** Assignment ids the student scanned in on. */
   attended: ReadonlySet<string>;
+  /** Cases an admin entered (done offline, or a missing case added): they count at once. */
+  offline?: number;
 }): ClinicQuota {
   const extras = input.extras.map((e) => ({ count: e.count, note: e.note, at: e.created_at }));
   const total = Math.max(0, input.base + extras.reduce((n, e) => n + e.count, 0));
-  let done = 0;
+  let done = Math.max(0, Math.floor(input.offline ?? 0));
   for (const v of input.visits) {
     if (v.log && !v.log.absent) done += v.log.cases;
     else if (!v.log && v.state === "due" && input.attended.has(v.assignmentId)) done += input.casesPerVisit;
