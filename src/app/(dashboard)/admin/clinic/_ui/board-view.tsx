@@ -92,6 +92,24 @@ export function BoardView({ board, today, canWrite, actions, initial }: { board:
         </Fold>
       ) : null}
 
+      {board.pairSplits?.length ? (
+        <Fold title={`Students who travel together, days apart (${board.pairSplits.filter((x) => x.date).length})`}>
+          <ul className="flex min-w-0 flex-col gap-1 py-2">
+            {board.pairSplits.map((x) => (
+              <li key={`${x.pairId}|${x.date ?? "more"}|${x.batch ?? ""}`} className="type-small [overflow-wrap:anywhere]">
+                {x.date && x.userIds[0] ? (
+                  <button type="button" className="text-left underline-offset-4 hover:underline focus-visible:underline outline-none" onClick={() => setOpen(x.userIds[0]!)}>
+                    {x.text}
+                  </button>
+                ) : (
+                  <span className="text-muted-foreground">{x.text}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Fold>
+      ) : null}
+
       <StudentSheet
         key={open ?? "none"}
         row={openRow}
@@ -101,6 +119,8 @@ export function BoardView({ board, today, canWrite, actions, initial }: { board:
         write={write}
         change={change}
         actions={actions}
+        rows={board.rows}
+        splits={board.pairSplits ?? []}
       />
       {change.confirm}
     </div>

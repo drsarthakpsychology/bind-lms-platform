@@ -20,6 +20,8 @@ import type {
   ClinicOpdHistory,
   ClinicOpdOfflineCasesBody,
   ClinicOpdOldPapers,
+  ClinicOpdPairBody,
+  ClinicOpdPairResult,
   ClinicOpdPaperReviewBody,
   ClinicOpdRemoveOldPapersResult,
   ClinicOpdRules,
@@ -47,6 +49,9 @@ export type BoardActions = {
   addRange?: (body: ClinicOpdAdminAwayRangeBody) => Promise<ActionRes<ClinicOpdAdminAwayRangeResult>>;
   patchRange?: (rangeId: string, body: ClinicOpdAdminAwayRangePatch) => Promise<ActionRes<ClinicOpdAdminAwayRangeResult>>;
   removeRange?: (rangeId: string, cohortId: string) => Promise<ActionRes<ClinicOpdAdminAwayRangeResult>>;
+  /** Students who travel together (optional: older pages and tests leave them out). */
+  linkPair?: (body: ClinicOpdPairBody) => Promise<ActionRes<ClinicOpdPairResult>>;
+  unlinkPair?: (userId: string, cohortId: string) => Promise<ActionRes<ClinicOpdPairResult>>;
 };
 
 export type SettingsActions = {

@@ -5,7 +5,7 @@ import { api } from "@/auth";
 import { cohortStore, clinicKeys } from "./api";
 import { addDays, mondayOf, todayIST } from "./logic";
 import { noCases, readAdminPapers, readCase, readLink, readMyCases, type AdminPapers, type MyCases } from "./papers";
-import { notSetUp, readBoard, readBoardRow, readHistory, readMyPlan, readRange, readRules, readRun, readWhy, type BoardState } from "./plan";
+import { notSetUp, readBoard, readBoardRow, readEmailReminders, readHistory, readMyPlan, readPairResult, readRange, readRules, readRun, readWhy, type BoardState } from "./plan";
 import { ApiFailure } from "@/api/errors";
 import { obj } from "@/admin/safe";
 import * as S from "./safe";
@@ -75,6 +75,15 @@ export const boardQo = {
   week: (monday: string) => ({ queryKey: ak("opd-week", monday), queryFn: async () => S.plan(await get("/clinic/admin/opd/plan", cq({ state: "published" }))) }),
   why: (userId: string, date: string, batch: W.ClinicBatch) => ({ queryKey: ak("opd-why", `${userId}:${date}:${batch}`), queryFn: async () => readWhy(await get("/clinic/admin/opd/why", cq({ user: userId, date, batch }))) }),
   history: (userId: string) => ({ queryKey: ak("opd-history", userId), queryFn: async () => readHistory(await get("/clinic/admin/opd/history", cq({ user: userId }))) }),
+  /** The reminder emails of the cohort (null on an older server without them). */
+  emails: () => ({ queryKey: ak("opd-emails"), queryFn: async () => {
+    try {
+      return readEmailReminders(await get("/clinic/admin/opd/email-reminders", cq()));
+    } catch (e) {
+      if (e instanceof ApiFailure && (e.code === "not_found" || e.code === "forbidden")) return null;
+      throw e;
+    }
+  } }),
   papers: (q: PaperQuery) => ({ queryKey: ak("opd-papers", JSON.stringify(q)), queryFn: () => soft<AdminPapers | { ready: false }>(async () => readAdminPapers(await get("/clinic/admin/opd/papers", cq({ state: q.state || undefined, student: q.student || undefined }))), { ready: false }) }),
 };
 
@@ -93,6 +102,10 @@ export function useWhy(userId: string, seat: W.ClinicOpdSeat | null) {
 export function useOpdHistory(userId: string) {
   cohortStore.use((s) => s.id);
   return useQuery({ ...boardQo.history(userId), enabled: !!userId });
+}
+export function useOpdEmails(enabled = true) {
+  cohortStore.use((s) => s.id);
+  return useQuery({ ...boardQo.emails(), enabled });
 }
 export function useAdminPapers(q: PaperQuery) {
   cohortStore.use((s) => s.id);
@@ -116,6 +129,12 @@ export const boardCalls = {
   addRange: async (body: W.ClinicOpdAdminAwayRangeBody) => adminRange(await api.post<unknown>("/clinic/admin/opd/away-ranges", body)),
   patchRange: async (id: string, body: W.ClinicOpdAdminAwayRangePatch) => adminRange(await api.patch<unknown>(`/clinic/admin/opd/away-ranges/${enc(id)}`, body)),
   removeRange: async (id: string, cohortId: string) => adminRange(await api.del<unknown>(`/clinic/admin/opd/away-ranges/${enc(id)}`, { query: { cohort: cohortId } })),
+  /** Link two to four students who travel together (admins only). Answers the group; also the Undo of an unlink. */
+  linkPair: async (body: W.ClinicOpdPairBody) => readPairResult(await api.post<unknown>("/clinic/admin/opd/pairs", body)),
+  /** Take one student out of their travel group. Answers the group as it was, so linking its members again is the Undo. */
+  unlinkPair: async (userId: string, cohortId: string) => readPairResult(await api.del<unknown>(`/clinic/admin/opd/pairs/${enc(userId)}`, { query: { cohort: cohortId } })),
+  /** Save the reminder email settings; `test: true` saves first, then sends one test. */
+  saveEmails: async (body: W.ClinicOpdEmailRemindersBody) => readEmailReminders(await api.put<unknown>("/clinic/admin/opd/email-reminders", body)),
   student: async (userId: string, body: W.ClinicOpdStudentPatch) => readBoardRow(await api.patch<unknown>(`/clinic/admin/opd/students/${enc(userId)}`, body)),
   review: async (paperId: string, body: W.ClinicOpdPaperReviewBody) => api.post<unknown>(`/clinic/admin/opd/papers/${enc(paperId)}/review`, body),
   file: async (paperId: string) => readLink(await get(`/clinic/admin/opd/papers/${enc(paperId)}/file`)),

@@ -195,7 +195,17 @@ async function runTask(task: string): Promise<NextResponse> {
       // written. Quiet before the OPD planning database update.
       const { runOpdCronNow } = await import("@/lib/clinic/engine/run");
       const report = await runOpdCronNow();
-      return cronResponse(task, { ...report });
+      // Then the "your OPD days changed" emails where an admin switched them on (sudden changes only,
+      // once per change, through the usual email path). Its own try: a failure never hides the plan report.
+      let changeEmails: unknown;
+      try {
+        const [{ clinicDb }, { runChangeEmails }, { realSend }] = await Promise.all([import("@/lib/clinic/db"), import("@/lib/clinic/engine/change-emails"), import("@/lib/clinic/papers/email-reminders")]);
+        const db = clinicDb();
+        changeEmails = await runChangeEmails({ db, now: Date.now(), send: realSend(db) });
+      } catch (e) {
+        changeEmails = { error: e instanceof Error ? e.message : String(e) };
+      }
+      return cronResponse(task, { ...report, changeEmails });
     }
     case "opd-emails": {
       // OPD case papers (hourly): "check your OPD schedule" emails where an admin
@@ -220,10 +230,12 @@ async function runTask(task: string): Promise<NextResponse> {
         }
       };
       const emails = await part(() => runOpdEmails({ db, now, send: realSend(db) }));
+      // The changed days emails also run here (hourly), in case the planner tick is off for a cohort.
+      const changes = await part(async () => (await import("@/lib/clinic/engine/change-emails")).runChangeEmails({ db, now, send: realSend(db) }));
       const records = await part(() => catchUpRecords(db, null, now));
       const uploads = await part(() => (process.env.R2_BUCKET_NAME ? sweepStuckUploads(db, r2PaperStore, now) : Promise.resolve({ abandoned: 0 })));
-      const errors = [emails, records, uploads].flatMap((r) => ("errors" in r && Array.isArray(r.errors) ? r.errors : "error" in r && typeof r.error === "string" ? [r.error] : []));
-      return cronResponse(task, { errors, emails, records, uploads });
+      const errors = [emails, changes, records, uploads].flatMap((r) => ("errors" in r && Array.isArray(r.errors) ? r.errors : "error" in r && typeof r.error === "string" ? [r.error] : []));
+      return cronResponse(task, { errors, emails, changes, records, uploads });
     }
     default:
       return NextResponse.json({ error: "unknown task" }, { status: 400 });

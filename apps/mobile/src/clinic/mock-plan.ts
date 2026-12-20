@@ -23,7 +23,7 @@ type Stu = { ranges: Range[]; userId: string; status: W.ClinicOpdStudentStatus; 
 type Paper = W.ClinicOpdPaper & { caseId: string; userId: string; clientId: string; reviewer: string | null };
 type Case = { id: string; userId: string; source: W.ClinicOpdCaseSource; date: string; label: string | null; dueOn: string };
 type Ev = W.ClinicOpdHistoryItem;
-type St = { ready: boolean; mode: W.ClinicOpdEngineMode; version: number; students: Map<string, Stu>; cases: Case[]; papers: Paper[]; lastRun: W.ClinicOpdRun | null; proposal: (W.ClinicOpdRun & { changes: { userId: string; name: string | null; text: string }[] }) | null; events: Ev[]; seq: number; refuseNext: boolean };
+type St = { ready: boolean; mode: W.ClinicOpdEngineMode; version: number; students: Map<string, Stu>; cases: Case[]; papers: Paper[]; lastRun: W.ClinicOpdRun | null; proposal: (W.ClinicOpdRun & { changes: { userId: string; name: string | null; text: string }[] }) | null; events: Ev[]; seq: number; refuseNext: boolean; /** Travel groups: student to group id. */ pairs: Map<string, string>; emails: W.ClinicOpdEmailReminders };
 
 const ok = <X,>(data: X): RawResponse => ({ status: 200, json: { ok: true, data } });
 const fail = (status: number, code: string, message: string, details?: unknown): RawResponse => ({ status, json: { ok: false, error: { code, message, ...(details ? { details } : {}) } } });
@@ -80,7 +80,7 @@ export function setPlanMock(o: { ready?: boolean; refuse?: boolean; restoreNote?
 }
 
 function fresh(c: TeamsCtx): St {
-  const st: St = { ready: wanted.ready, mode: "review", version: 7, students: new Map(), cases: [], papers: [], lastRun: null, proposal: null, events: [], seq: 1, refuseNext: wanted.refuse };
+  const st: St = { ready: wanted.ready, mode: "review", version: 7, students: new Map(), cases: [], papers: [], lastRun: null, proposal: null, events: [], seq: 1, refuseNext: wanted.refuse, pairs: new Map(), emails: { cohortId: c.cohortId, enabled: false, everyDays: 7, sendTime: "18:00", audience: "active", subject: "Check your OPD schedule", body: "Hello {first_name}. Your OPD days are in the app: {link}", lastRunOn: null, nextSendAt: null, changeEmails: false, changeEmailsReady: true } };
   const today = c.today;
   const people = [...c.people, ...(c.others ?? [])];
   people.forEach((p, i) => {
@@ -214,7 +214,15 @@ function rowOf(st: St, c: TeamsCtx, u: Stu): W.ClinicOpdBoardRow {
     lists: lists(st, u, c.today),
     note: ps === "waiting" ? "No free seat on the days they can come" : ps === "needs_details" ? "Internship details missing" : null,
     ...{ staffNote: u.note, ranges: [...u.ranges].filter((g) => !g.removedFrom).reverse() },
+    travelsWith: groupOf(st, u.userId)
+      .filter((id) => id !== u.userId)
+      .map((id) => ({ userId: id, name: [...c.people, ...(c.others ?? [])].find((x) => x.id === id)?.name ?? null, roll: [...c.people, ...(c.others ?? [])].find((x) => x.id === id)?.roll ?? null })),
   };
+}
+/** Everyone in this student's travel group (themselves included), or nobody. */
+function groupOf(st: St, userId: string): string[] {
+  const g = st.pairs.get(userId);
+  return g ? [...st.pairs].filter(([, x]) => x === g).map(([id]) => id) : [];
 }
 function rules(st: St): W.ClinicOpdRules {
   return { mode: st.mode, holdDays: 2, noticeDays: 2, changeBudget: 2, minGainDays: 2, maxPerWeek: 0, bump: "high_only", expectedCasesPerVisit: 2, weeklyRunDay: 0, weeklyRunTime: "21:00", autoTopUps: true, docGraceDays: 2, offlineDocDays: 14, paperMaxMb: 15, docKinds: ["case"], startRules: [], version: st.version };
@@ -237,6 +245,7 @@ function board(st: St, c: TeamsCtx, who: string): W.ClinicOpdBoard {
     lastRun: st.lastRun,
     proposal: st.proposal,
     awayRequests: c.people.flatMap((p) => (st.students.get(p.id)?.ranges ?? []).filter((g) => g.status === "pending" && !g.removedFrom).map((g) => ({ ...g, userId: p.id, name: p.name }))),
+    pairSplits: [],
     dirty: st.proposal ? null : { since: iso(c.today, "09:00"), reasons: ["A case log was sent"] },
   };
 }
@@ -283,7 +292,7 @@ export function todayPlanFields(c: TeamsCtx): W.ClinicTodayOpdPlanFields {
 }
 
 const OWN = /^\/clinic\/opd\/(availability|cases|papers|away-ranges)/;
-const ADMIN = /^\/clinic\/admin\/opd\/(board|engine|days|students|why|history|papers|away-ranges)/;
+const ADMIN = /^\/clinic\/admin\/opd\/(board|engine|days|students|why|history|papers|away-ranges|pairs|email-reminders)/;
 
 /** The new routes; null for every other path. `base` is GET /clinic/opd's answer, for the availability save. */
 export function planRoute(c: TeamsCtx, path: string, base?: () => W.ClinicMyOpd): RawResponse | null {
@@ -413,6 +422,38 @@ export function planRoute(c: TeamsCtx, path: string, base?: () => W.ClinicMyOpd)
     st.proposal = null;
     st.lastRun = run;
     return ok(run);
+  }
+  if (part === "pairs") {
+    const member = (id: string) => ({ userId: id, name: nameOf(id), roll: [...c.people, ...(c.others ?? [])].find((p) => p.id === id)?.roll ?? null });
+    if (method === "POST") {
+      const ids = Array.isArray(b.userIds) ? [...new Set((b.userIds as unknown[]).filter((x): x is string => typeof x === "string"))] : [];
+      if (ids.length < 2 || ids.some((id) => !st.students.has(id))) return fail(400, "bad_request", "Pick two to four students of this cohort.");
+      const g = ids.map((id) => st.pairs.get(id)).find(Boolean) ?? `pair-${++st.seq}`;
+      const all = new Set([...[...st.pairs].filter(([, x]) => x === g).map(([id]) => id), ...ids]);
+      if (all.size > 4) return fail(400, "bad_request", "A group can have at most four students.");
+      for (const id of all) st.pairs.set(id, g);
+      return ok<W.ClinicOpdPairResult>({ pairId: g, members: [...all].map(member) });
+    }
+    if (method === "DELETE") {
+      const id = decodeURIComponent(seg[4] ?? "");
+      const g = st.pairs.get(id);
+      if (!g) return fail(404, "not_found", "This student is not linked to anyone. Reload and try again.");
+      const was = groupOf(st, id);
+      st.pairs.delete(id);
+      const left = groupOf(st, was.find((x) => x !== id) ?? "");
+      if (left.length < 2) for (const x of left) st.pairs.delete(x);
+      return ok<W.ClinicOpdPairResult>({ pairId: g, members: was.map(member) });
+    }
+  }
+  if (part === "email-reminders") {
+    if (method === "GET") return ok(st.emails);
+    if (method === "PUT") {
+      const keep = ["enabled", "everyDays", "sendTime", "audience", "subject", "body", "changeEmails"] as const;
+      st.emails = { ...st.emails, ...Object.fromEntries(keep.filter((k) => b[k] !== undefined).map((k) => [k, b[k]])) };
+      if (!b.test) return ok(st.emails);
+      if (b.testTo === "student") return fail(400, "bad_request", "Test emails go only to you or to a test account. Pick a test student, or send it to yourself.");
+      return ok({ ...st.emails, test: { sent: true, reason: null } });
+    }
   }
   if (part === "away-ranges") {
     const out = (u: Stu, g: Range) => ok<W.ClinicOpdAdminAwayRangeResult>({ range: { id: g.id, from: g.from, to: g.to, days: g.days, status: g.status, reason: g.reason, byAdmin: g.byAdmin, createdAt: g.createdAt, userId: u.userId } });

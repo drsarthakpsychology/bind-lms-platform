@@ -309,7 +309,7 @@ describe("planner settings and emails", () => {
     fireEvent.change(screen.getByLabelText(/Send at/), { target: { value: "19:00" } });
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send me a test" })));
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ cohortId: "c1", sendTime: "19:00", test: true }));
-    await act(async () => fireEvent.click(screen.getByRole("switch")));
+    await act(async () => fireEvent.click(screen.getAllByRole("switch")[0]!));
     expect(save).toHaveBeenLastCalledWith({ cohortId: "c1", enabled: true });
   });
 

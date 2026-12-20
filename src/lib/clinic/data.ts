@@ -1,4 +1,5 @@
 import "server-only";
+import { allRows } from "@/lib/db/all-rows";
 import type { ClinicBatch, ClinicLeaveBalance, ClinicMySession, ClinicTrackerRow, ClinicVisit } from "@/lib/app-api/contract";
 import { tableMissing } from "@/lib/app-api/devices";
 import { ApiFail } from "@/lib/app-api/respond";
@@ -229,9 +230,11 @@ export async function loadBundle(db: Db, cohortId: string, userId?: string, opts
 /** Approved stretches of OPD days off. Never fails a read: no table yet (or any error) is no stretches. */
 async function approvedDaysOff(db: Db, cohortId: string, userId?: string): Promise<DaysOffRow[]> {
   try {
-    let q = db.from("clinic_opd_away_ranges").select("user_id, from_date, to_date").eq("cohort_id", cohortId).eq("status", "approved");
-    if (userId) q = q.eq("user_id", userId);
-    const r = (await q.limit(5000)) as { data: DaysOffRow[] | null; error: unknown };
+    const r = (await allRows<DaysOffRow>(() => {
+      let q = db.from("clinic_opd_away_ranges").select("id, user_id, from_date, to_date").eq("cohort_id", cohortId).eq("status", "approved");
+      if (userId) q = q.eq("user_id", userId);
+      return q.order("id");
+    })) as { data: DaysOffRow[] | null; error: unknown };
     return r.error || !Array.isArray(r.data) ? [] : r.data;
   } catch {
     return [];

@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Android 11 and later only let the app see Instagram (to hand it a share image) when it is named here. -->
+  <queries>
+    <package android:name="com.instagram.android" />
+  </queries>
+</manifest>

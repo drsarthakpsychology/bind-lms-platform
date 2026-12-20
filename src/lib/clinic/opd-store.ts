@@ -140,6 +140,10 @@ export type OpdBundle = {
   events: readonly OpdEventRow[];
   cancelled: readonly OpdCancelledRow[];
   teams: Readonly<Record<string, string>>;
+  /** Students who travel together: each linked student's group id (admin links only). Optional: none before the update. */
+  pairs?: Readonly<Record<string, string>>;
+  /** True once the travel pairs table exists (2026_12_20_opd_pairs_mail.sql). */
+  pairsReady?: boolean;
 };
 
 /* --------------------------------------------------------------- helpers */
@@ -334,6 +338,7 @@ export function buildEngineInput(b: OpdBundle, now: number): EngineInput {
       inFlight: Math.max(0, unlogged * (perVisit && perVisit > 0 ? perVisit : fallback)),
       expectedCasesPerVisit: perVisit && perVisit > 0 ? perVisit : null,
       teamId: b.teams[userId] ?? null,
+      ...(b.pairs?.[userId] ? { pairId: b.pairs[userId] } : {}),
       recentAutoMoves: recentAutoMoves(b.events, userId, now),
       recentlyFreed: recentlyFreed(b.events, userId, now),
     });

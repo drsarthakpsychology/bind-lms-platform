@@ -311,6 +311,65 @@ export function readBoardRow(v: unknown): BoardRow | null {
     note: strOr(r.note) ? noDash(str(r.note)) : null,
     ...("staffNote" in r ? { staffNote: strOr(r.staffNote) } : {}),
     ...(Array.isArray(r.ranges) ? { ranges: readRanges(r.ranges) } : {}),
+    ...(Array.isArray(r.travelsWith) ? { travelsWith: readPairMembers(r.travelsWith) } : {}),
+  };
+}
+
+/** Students linked as travelling together (admins only). Odd entries are dropped. */
+export function readPairMembers(v: unknown): W.ClinicOpdPairMember[] {
+  return arr<Raw>(v)
+    .filter((x) => str(x.userId))
+    .map((x) => ({ userId: str(x.userId), name: strOr(x.name), roll: strOr(x.roll) }));
+}
+
+/** POST and DELETE /clinic/admin/opd/pairs answer: the group after a link, or as it was before an unlink. */
+export function readPairResult(v: unknown): W.ClinicOpdPairResult {
+  const r = obj(v);
+  return { pairId: str(r.pairId), members: readPairMembers(r.members) };
+}
+
+/** Sessions where students who travel together are apart, with why (the "and more" line has no date). */
+export function readPairSplits(v: unknown): W.ClinicOpdPairSplitView[] {
+  return arr<Raw>(v)
+    .map((x) => ({ pairId: str(x.pairId), date: day(x.date), batch: oneOf(x.batch, BATCHES, null), userIds: arr<unknown>(x.userIds).filter((u): u is string => typeof u === "string"), text: noDash(str(x.text)) }))
+    .filter((x) => x.pairId && x.text);
+}
+
+/** "Travels with Ravi and Mira" (an empty group: "Travels with"). */
+export function pairTitle(partners: readonly W.ClinicOpdPairMember[]): string {
+  const names = partners.map((m) => m.name?.trim() || m.roll || "Student");
+  if (!names.length) return "Travels with";
+  return `Travels with ${names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`}`;
+}
+
+/** The student typed in the box: a roll number, or a name only one student has. Null when none or more than one. */
+export function findPartner<R extends Pick<W.ClinicOpdBoardRow, "userId" | "name" | "roll">>(text: string, rows: readonly R[]): R | null {
+  const t = text.trim().toLowerCase();
+  if (!t) return null;
+  const byRoll = rows.find((r) => (r.roll ?? "").toLowerCase() === t);
+  if (byRoll) return byRoll;
+  const byName = rows.filter((r) => (r.name ?? "").trim().toLowerCase() === t);
+  return byName.length === 1 ? byName[0]! : null;
+}
+
+const AUDIENCES = ["active", "papers", "all"] as const;
+/** GET and PUT /clinic/admin/opd/email-reminders. `test` is the answer to a test send, when one was asked for. */
+export function readEmailReminders(v: unknown): W.ClinicOpdEmailReminders & { test?: { sent: boolean; reason: string | null } } {
+  const r = obj(v);
+  const t = r.test && typeof r.test === "object" ? obj(r.test) : null;
+  return {
+    cohortId: str(r.cohortId),
+    enabled: bool(r.enabled),
+    everyDays: Math.min(14, Math.max(1, Math.round(num(r.everyDays, 7)))),
+    sendTime: clock(r.sendTime, "18:00"),
+    audience: oneOf(r.audience, AUDIENCES, "active"),
+    subject: str(r.subject),
+    body: str(r.body),
+    lastRunOn: day(r.lastRunOn),
+    ...("nextSendAt" in r ? { nextSendAt: strOr(r.nextSendAt) } : {}),
+    ...("changeEmails" in r ? { changeEmails: bool(r.changeEmails) } : {}),
+    ...("changeEmailsReady" in r ? { changeEmailsReady: bool(r.changeEmailsReady) } : {}),
+    ...(t ? { test: { sent: bool(t.sent), reason: strOr(t.reason) ? noDash(str(t.reason)) : null } } : {}),
   };
 }
 
@@ -369,6 +428,7 @@ export function readBoard(v: unknown): Board {
             .filter((x): x is NonNullable<W.ClinicOpdBoard["awayRequests"]>[number] => !!x),
         }
       : {}),
+    ...(Array.isArray(r.pairSplits) ? { pairSplits: readPairSplits(r.pairSplits) } : {}),
     dirty: dirty ? { since: str(dirty.since), reasons: arr<unknown>(dirty.reasons).map((x) => noDash(str(x))).filter(Boolean) } : null,
   };
 }

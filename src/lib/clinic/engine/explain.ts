@@ -9,6 +9,7 @@ import type {
   EngineChange,
   EngineOutput,
   OpenedBy,
+  PairSplitCode,
   ProblemCode,
   RankFacts,
   SeatRef,
@@ -216,6 +217,44 @@ export function problemText(code: ProblemCode, seat?: SeatRef, extra?: { over?: 
   }
 }
 
+/** Why a linked student is not on the session their travel partner is on: "Ravi is away that day" (the board adds the name). */
+export function pairSplitText(code: PairSplitCode): string {
+  switch (code) {
+    case "away":
+      return "is away that day";
+    case "leave":
+      return "is on approved leave that day";
+    case "on_hold":
+      return "is on hold";
+    case "needs_details":
+      return "has not finished their OPD details";
+    case "before_start":
+      return "has not started OPD yet then";
+    case "after_end":
+      return "has finished the internship by then";
+    case "time_of_day":
+      return "comes at another time of day";
+    case "other_time":
+      return "has the other time of day that date";
+    case "done":
+      return "has finished their cases";
+    case "enough_days":
+      return "already has every day they need";
+    case "too_close":
+      return "could not be added so close to the day";
+    case "closed":
+      return "cannot come, that session is closed";
+    case "full":
+      return "could not get a seat there, it was full";
+    case "recently_freed":
+      return "had that day freed lately";
+    case "week_limit":
+      return "already has the most days for that week";
+    default:
+      return "keeps the days they already had, to avoid moving them";
+  }
+}
+
 /** "Meera: lower priority." */
 export function decidedByText(by: DecidedBy): string {
   switch (by) {
@@ -229,6 +268,8 @@ export function decidedByText(by: DecidedBy): string {
       return "has done more of their cases";
     case "waited":
       return "started OPD more recently";
+    case "pair":
+      return "does not travel with a student already in this session";
     case "team":
       return "has no team mate in this session";
     default:

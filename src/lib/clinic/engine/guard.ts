@@ -93,7 +93,7 @@ export async function withoutLogged(db: Db, ids: readonly string[]): Promise<str
 }
 
 /** Reasons a cohort is marked for re-planning (stored in clinic_opd_settings.dirty_reasons). */
-export type DirtyReason = "case_log" | "finish" | "offline_case" | "quota" | "availability" | "leave" | "member" | "seats" | "holiday" | "cancelled" | "status" | "priority" | "start_date" | "pin" | "admin_edit" | "rules";
+export type DirtyReason = "case_log" | "finish" | "offline_case" | "quota" | "availability" | "leave" | "member" | "seats" | "holiday" | "cancelled" | "status" | "priority" | "start_date" | "pin" | "admin_edit" | "rules" | "pair";
 
 /**
  * "Needs re-planning": the planner looks at the cohort again on a cron tick

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { dayShort } from "@/components/clinic/format";
 import type { ClinicOpdEmailReminders, ClinicOpdEmailRemindersBody } from "@/lib/app-api/contract";
+import { Fold } from "@/components/ds/parts";
 import { cn } from "@/lib/utils";
 import { Block, Field, Notice, btn, control } from "../../_v2/kit";
 import { failText, type EmailActions } from "./board-actions";
@@ -16,6 +17,8 @@ import { whenText } from "./board-logic";
  * tap, with Undo), every few days at a time from 6 am to 10 pm India time, who
  * gets them, the subject and words with {first_name} and {link}, a live
  * preview, and "Send me a test" (it saves first, then sends to you only).
+ * Also the "your OPD days changed" email switch, and more test choices
+ * (either email, filled with one student's days, to me or a test account).
  */
 
 export const EMAIL_FIELDS = ["first_name", "link"] as const;
@@ -41,15 +44,21 @@ const AUDIENCE: { id: ClinicOpdEmailReminders["audience"]; label: string }[] = [
   { id: "all", label: "Every student in the cohort" },
 ];
 
-export function BoardEmails({ data, write, actions, link }: { data: ClinicOpdEmailReminders; write: boolean; actions: EmailActions; link: string }) {
+type Person = { userId: string; name: string | null; roll: string | null };
+
+export function BoardEmails({ data, write, actions, link, students = [] }: { data: ClinicOpdEmailReminders; write: boolean; actions: EmailActions; link: string; students?: readonly Person[] }) {
   const router = useRouter();
   const [on, setOn] = React.useState(data.enabled);
+  const [changeOn, setChangeOn] = React.useState(Boolean(data.changeEmails));
+  const [testKind, setTestKind] = React.useState<"schedule" | "change">("schedule");
+  const [testAs, setTestAs] = React.useState("");
+  const [testTo, setTestTo] = React.useState<"me" | "student">("me");
   const [every, setEvery] = React.useState(String(data.everyDays));
   const [time, setTime] = React.useState(data.sendTime);
   const [audience, setAudience] = React.useState(data.audience);
   const [subject, setSubject] = React.useState(data.subject);
   const [body, setBody] = React.useState(data.body);
-  const [busy, setBusy] = React.useState<"switch" | "save" | "test" | null>(null);
+  const [busy, setBusy] = React.useState<"switch" | "save" | "test" | "change" | null>(null);
   const [err, setErr] = React.useState<string | null>(null);
   const bodyRef = React.useRef<HTMLTextAreaElement>(null);
 
@@ -64,6 +73,33 @@ export function BoardEmails({ data, write, actions, link }: { data: ClinicOpdEma
     }
     if (undo) toast(next ? "Reminder emails are on again." : "Reminder emails are off again.");
     else toast.success(next ? onLine(r.data.nextSendAt ?? null) : "Reminder emails off.", { duration: 8000, action: { label: "Undo", onClick: () => void toggle(!next, true) } });
+    router.refresh();
+  }
+
+  async function toggleChange(next: boolean, undo = false) {
+    setChangeOn(next);
+    setBusy("change");
+    const r = await actions.save({ cohortId: data.cohortId, changeEmails: next });
+    setBusy(null);
+    if (!r.ok) {
+      setChangeOn(!next);
+      return void toast.error(failText(r));
+    }
+    if (undo) toast(next ? "Changed days emails are on again." : "Changed days emails are off again.");
+    else toast.success(next ? "Changed days emails on. Students get one when a day is added or taken away for today or the next 2 days." : "Changed days emails off.", { duration: 8000, action: { label: "Undo", onClick: () => void toggleChange(!next, true) } });
+    router.refresh();
+  }
+
+  async function sendTest() {
+    const b = check();
+    if (!b) return;
+    if (testTo === "student" && !testAs) return setErr("Pick the test student to send it to.");
+    setBusy("test");
+    const r = await actions.save({ ...b, test: true, testKind, ...(testAs ? { testAs } : {}), testTo });
+    setBusy(null);
+    if (!r.ok) return setErr(failText(r));
+    if (r.data.test?.sent) toast.success(testTo === "student" ? "Saved. The test email is on its way to that student." : "Saved. A test email is on its way to you.");
+    else toast.error(`Saved, but the test was not sent: ${r.data.test?.reason ?? "try again in a minute."}`);
     router.refresh();
   }
 
@@ -120,6 +156,27 @@ export function BoardEmails({ data, write, actions, link }: { data: ClinicOpdEma
           </span>
           <input type="checkbox" role="switch" checked={on} disabled={!write || busy !== null} onChange={(e) => void toggle(e.target.checked)} className="size-5 shrink-0 accent-[var(--link)]" />
         </label>
+        <label className="flex min-h-12 min-w-0 items-center justify-between gap-4 border-b border-[var(--ds-hairline)] py-2">
+          <span className="min-w-0">
+            <span className="block type-small font-semibold">Email when OPD days change at short notice</span>
+            <span className="block type-caption text-muted-foreground">
+              {data.changeEmailsReady === false
+                ? "Starts once the OPD pairs and emails database update is run."
+                : changeOn
+                  ? "On. A student gets one when a day is added or taken away for today or the next 2 days."
+                  : "Off. Changes show in the app only."}
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            aria-label="Email when OPD days change at short notice"
+            checked={changeOn}
+            disabled={!write || busy !== null || (data.changeEmailsReady === false && !changeOn)}
+            onChange={(e) => void toggleChange(e.target.checked)}
+            className="size-5 shrink-0 accent-[var(--link)]"
+          />
+        </label>
       </Block>
 
       <form
@@ -166,7 +223,7 @@ export function BoardEmails({ data, write, actions, link }: { data: ClinicOpdEma
               </button>
             </span>
           ) : null}
-          <span className="type-caption text-muted-foreground">Students with papers late or sent back also get one line saying how many.</span>
+          <span className="type-caption text-muted-foreground">Each email also lists the student&apos;s next OPD days. Students with papers late or sent back also get one line saying how many.</span>
         </div>
 
         <section aria-label="Preview" className="flex min-w-0 flex-col gap-1 rounded-[var(--ds-radius)] bg-[var(--ds-tint)] p-4">
@@ -191,6 +248,38 @@ export function BoardEmails({ data, write, actions, link }: { data: ClinicOpdEma
           </div>
         ) : null}
       </form>
+
+      {write ? (
+        <Fold title="More test choices">
+          <div className="grid min-w-0 gap-4 py-3 sm:grid-cols-3">
+            <Field label="Which email">
+              <select value={testKind} onChange={(e) => setTestKind(e.target.value as "schedule" | "change")} className={control}>
+                <option value="schedule">Schedule email</option>
+                <option value="change">Changed days email</option>
+              </select>
+            </Field>
+            <Field label="With the days of" hint="Leave empty to see it as yourself.">
+              <select value={testAs} onChange={(e) => setTestAs(e.target.value)} className={control}>
+                <option value="">Nobody, use my name</option>
+                {students.map((s) => (
+                  <option key={s.userId} value={s.userId}>
+                    {[s.name ?? "Student", s.roll].filter(Boolean).join(", ")}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Send the test to" hint="A student only when it is a test account.">
+              <select value={testTo} onChange={(e) => setTestTo(e.target.value as "me" | "student")} className={control}>
+                <option value="me">Me</option>
+                <option value="student">That student</option>
+              </select>
+            </Field>
+          </div>
+          <button type="button" className={btn.quiet} disabled={busy !== null} onClick={() => void sendTest()}>
+            {busy === "test" ? "Sending" : "Send test"}
+          </button>
+        </Fold>
+      ) : null}
     </div>
   );
 }

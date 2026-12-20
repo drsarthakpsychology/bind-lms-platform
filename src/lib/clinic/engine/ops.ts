@@ -7,6 +7,8 @@ import type {
   ClinicOpdBoard,
   ClinicOpdDayActionBody,
   ClinicOpdDayActionResult,
+  ClinicOpdPairBody,
+  ClinicOpdPairResult,
   ClinicOpdHistory,
   ClinicOpdRules,
   ClinicOpdRulesBody,
@@ -25,6 +27,7 @@ import { cohortCompleted, completedText, opdSettingsRaw, OPD_NOT_READY, modeOf, 
 import { opdHistory, recordEvent, whyDay } from "./history";
 import { sendScheduleNotices } from "./notify";
 import { adminAddRange, adminPatchRange, adminRemoveRange } from "./away-ranges";
+import { linkPair, unlinkPair } from "./pairs";
 import { applyProposal, discardProposal, runPlanner, runView, type PlanDeps, type RunOutcome, type RunRow } from "./run";
 import { getRules, patchStudent, saveRules, saveStartRules } from "./students";
 
@@ -204,4 +207,20 @@ export async function removeAwayRange(db: Db, who: Who, id: string, cohortId: st
   await writeCohort(db, cohortId);
   await writable(db, who, cohortId);
   return adminRemoveRange(db, who!.id, id, cohortId, now);
+}
+
+/* ------------------------------------------------ students who travel together */
+
+/** Link students who travel together (admins with the schedule permission only; never students). */
+export async function addPair(db: Db, who: Who, body: ClinicOpdPairBody, now: number): Promise<ClinicOpdPairResult> {
+  await writeCohort(db, body.cohortId);
+  await writable(db, who, body.cohortId);
+  return linkPair(db, who!.id, body, now);
+}
+
+/** Unlink one student from their travel group; answers the group as it was (link them again to undo). */
+export async function removePair(db: Db, who: Who, cohortId: string, userId: string, now: number): Promise<ClinicOpdPairResult> {
+  await writeCohort(db, cohortId);
+  await writable(db, who, cohortId);
+  return unlinkPair(db, who!.id, cohortId, userId, now);
 }

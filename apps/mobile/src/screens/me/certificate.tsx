@@ -6,11 +6,13 @@ import { View } from "react-native";
 
 import type { Credential } from "@/api/contract";
 import { useAchievements, useMe } from "@/api/queries";
-import { Button, Row, Screen, Skeleton, T } from "@/ds";
+import { Button, Row, Screen, Sheet, Skeleton, T } from "@/ds";
 import { openLink } from "@/lib/open";
 import { Enter } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
-import { downloadCertificate, issued, shareCertificate } from "./certificates";
+import { canShare, linkedInUrl } from "@/share/card-model";
+import { SharePanel } from "@/share/panel";
+import { downloadCertificate, issued } from "./certificates";
 import { Group, Load, QuietNote } from "./parts";
 
 /**
@@ -53,22 +55,32 @@ export function CertificatePage({ x, name }: { x: Credential; name: string | nul
 
 export function CertificateScreen() {
   const c = useTheme();
-  const { id = "" } = useLocalSearchParams<{ id: string }>();
+  const { id = "", share } = useLocalSearchParams<{ id: string; share?: string }>();
   const q = useAchievements();
   const name = useMe().data?.name ?? null;
   const cert = q.data?.earned.find((x) => x.credentialId === id);
+  const badge = cert?.type === "badge";
   const live = cert?.status === "issued";
+  // Opened from the "Certificate earned" moment's Share: the share sheet opens once the certificate is here.
+  const [sharing, setSharing] = React.useState(false);
+  const asked = React.useRef(false);
+  React.useEffect(() => {
+    if (share === "1" && !asked.current && cert && canShare(cert) && !badge) {
+      asked.current = true;
+      setSharing(true);
+    }
+  }, [share, cert, badge]);
   return (
     <Screen
       testID="certificate"
-      title={cert?.title ?? "Certificate"}
-      lead={cert ? (cert.status === "revoked" ? "Withdrawn" : `Issued ${issued(cert.issuedAt)}`) : undefined}
+      title={cert?.title ?? (badge ? "Badge" : "Certificate")}
+      lead={cert ? (cert.status === "revoked" ? "Withdrawn" : `${badge ? "Earned" : "Issued"} ${issued(cert.issuedAt)}`) : undefined}
       gap={space[5]}
       footer={
-        live ? (
+        live && !badge ? (
           <View style={{ flexDirection: "row", gap: space[3] }}>
             <Button style={{ flex: 1 }} label="Download" icon={<Download size={18} color={c.onLime} />} onPress={() => void downloadCertificate(String(id))} testID="cert-download" />
-            {cert?.verifyUrl ? <Button style={{ flex: 1 }} kind="quiet" label="Share" icon={<Share2 size={18} color={c.ink} />} onPress={() => void shareCertificate(cert)} testID="cert-share" /> : null}
+            <Button style={{ flex: 1 }} kind="quiet" label="Share" icon={<Share2 size={18} color={c.ink} />} onPress={() => setSharing(true)} testID="cert-share" />
           </View>
         ) : undefined
       }
@@ -78,6 +90,16 @@ export function CertificateScreen() {
         {(a) => {
           const x = a.earned.find((e) => e.credentialId === id);
           if (!x) return <QuietNote testID="cert-missing" title="Certificate not found" body="It may have been withdrawn. Message us if you think this is wrong." action={{ label: "Open help", onPress: () => pushOnce("/help") }} />;
+          // A badge (a notification or a link can open one here): no PDF, its share image instead of a page.
+          if (x.type === "badge") {
+            const withdrawn = x.status === "revoked";
+            return (
+              <View style={{ gap: space[5] }} testID="cert-badge">
+                {x.description ? <T v="reading">{x.description}</T> : null}
+                {canShare(x) ? <SharePanel c={x} name={name} testID="cert-badge-share" /> : <T tone="muted">{withdrawn ? "This badge was withdrawn." : "This badge is waiting for approval."}</T>}
+              </View>
+            );
+          }
           return (
             <View style={{ gap: space[5] }}>
               <Enter i={0} kind="pop">
@@ -88,6 +110,7 @@ export function CertificateScreen() {
                 <Row title="Issued" trailing={x.status === "revoked" ? "Withdrawn" : issued(x.issuedAt)} />
                 <Row title="Certificate number" meta={x.credentialId} />
                 {x.verifyUrl ? <Row testID="cert-check" title="Public check page" meta="Anyone with the link can check it is real" onPress={() => void openLink(x.verifyUrl!)} /> : null}
+                {canShare(x) ? <Row testID="cert-linkedin-row" title="Add to LinkedIn profile" meta="Fills in the certificate for you" onPress={() => void openLink(linkedInUrl(x))} /> : null}
               </Group>
               {x.status === "revoked" && x.revokeReason ? (
                 <T v="small" tone="muted">
@@ -98,6 +121,11 @@ export function CertificateScreen() {
           );
         }}
       </Load>
+      {cert && canShare(cert) && !badge ? (
+        <Sheet open={sharing} onClose={() => setSharing(false)} title="Share your certificate" testID="cert-share-sheet">
+          <SharePanel c={cert} name={name} testID="cert-share-panel" />
+        </Sheet>
+      ) : null}
     </Screen>
   );
 }

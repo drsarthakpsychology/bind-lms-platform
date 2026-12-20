@@ -27,6 +27,7 @@ import {
 import { boardCalls, useBoard, useOpdHistory, useOpdWeek, useWhy } from "../plan-api";
 import { BOARD_OFF } from "./board";
 import { StudentStretches } from "./away";
+import { TravelPartners } from "./pairs";
 import { ClinicLoaded, ClinicSectionsSkeleton, Pills } from "./kit";
 
 type Seat = W.ClinicOpdSeat;
@@ -587,6 +588,7 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
         )}
       </Group>
       <StudentStretches b={b} row={row as BoardRow} canAct={canAct} />
+      <TravelPartners b={b} row={row} canAct={canAct} />
       <Details key={`${row.priority}-${row.status}`} b={b} row={row} canAct={canAct} />
       <Group title="History" testID="opd-history">
         {items.length ? (

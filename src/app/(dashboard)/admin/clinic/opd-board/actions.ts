@@ -26,6 +26,7 @@ import { ApiFail, MESSAGE } from "@/lib/app-api/respond";
 import { requireAdmin } from "@/lib/auth/guards";
 import type { Profile } from "@/lib/auth/session";
 import { clinicDb } from "@/lib/clinic/db";
+import { cohortStudents } from "@/lib/clinic/data";
 import { OPD_NOT_READY } from "@/lib/clinic/engine/guard";
 import { rangeView, readRanges, shown } from "@/lib/clinic/engine/away-ranges";
 import { loadCohort } from "@/lib/clinic/engine/load";
@@ -215,4 +216,14 @@ export async function opdEmails(cohortId: unknown): Promise<OpdPageResult<Clinic
 
 export async function opdSaveEmails(body: unknown) {
   return run((p) => putReminders(clinicDb(), who(p), parse(remindersSchema, body), Date.now(), realSend(clinicDb())), "opd-settings");
+}
+
+/** The cohort's students for "fill the test email with this student's days" (names and rolls only). */
+export async function opdEmailStudents(cohortId: unknown): Promise<OpdPageResult<{ userId: string; name: string | null; roll: string | null }[]>> {
+  return run(async (p) => {
+    const cid = uuid(cohortId);
+    await requireStaff(clinicDb(), who(p), "opd.settings", cid);
+    const people = await cohortStudents(clinicDb(), cid);
+    return people.map((x) => ({ userId: x.userId, name: x.name, roll: x.roll })).sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
+  });
 }
