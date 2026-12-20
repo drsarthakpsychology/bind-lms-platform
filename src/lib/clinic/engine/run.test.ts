@@ -75,6 +75,23 @@ describe("planner run: auto", () => {
     expect(calls.length).toBe(before.calls);
   });
 
+  it("a change marked while the plan is written is planned on the next run, not skipped", async () => {
+    // During the write: an admin raises a quota and the cohort is marked (after the planner read the facts).
+    const real = db.rpc!;
+    db.rpc = async (fn, a) => {
+      T().clinic_case_quotas![0]!.base = 10;
+      T().clinic_opd_settings![0]!.dirty_at = new Date(NOW).toISOString();
+      T().clinic_opd_settings![0]!.dirty_reasons = ["quota"];
+      return real(fn, a);
+    };
+    expect((await runPlanner(deps, COHORT, { trigger: "manual", actor: ADMIN })).status).toBe("applied");
+    db.rpc = real;
+    expect(T().clinic_opd_settings![0]!.dirty_at).toBeTruthy();
+    const next = await runPlanner(deps, COHORT, { trigger: "dirty", actor: null });
+    expect(next.status).toBe("applied");
+    expect(days().filter((d) => d.user_id === sid(0)).length).toBeGreaterThan(2);
+  });
+
   it("refuses to start while another run of the cohort is running", async () => {
     T().clinic_opd_runs!.push({ id: "r-busy", cohort_id: COHORT, status: "running", running_key: COHORT, started_at: new Date(NOW - 60_000).toISOString() });
     expect((await runPlanner(deps, COHORT, { trigger: "manual", actor: ADMIN })).status).toBe("busy");

@@ -123,14 +123,17 @@ async function claimRun(db: Db, cohortId: string, row: Record<string, unknown>, 
  * After a write, the facts the next run would see (with the new days' ids and
  * the moves just counted) are hashed and kept as the last applied hash, so a
  * run with nothing new is skipped instead of planning again. Only when no other
- * write came in between (the version is still the one this write made).
+ * write came in between (the version is still the one this write made) and no
+ * change was marked meanwhile.
  */
 async function rememberSettled(db: Db, cohortId: string, now: number, version: number | undefined): Promise<void> {
   if (version === undefined) return;
   try {
     const after = await loadCohort(db, cohortId, now);
-    if (!after || after.settings.plan_version !== version) return;
-    await db.from("clinic_opd_settings").update({ last_applied_hash: inputHash(after.input) }).eq("cohort_id", cohortId).eq("plan_version", version);
+    // A change marked while the plan was being made is already in these facts but was not planned for:
+    // keeping their hash would skip the re-plan it needs. Only facts with no mark waiting are "settled".
+    if (!after || after.settings.plan_version !== version || after.settings.dirty_at) return;
+    await db.from("clinic_opd_settings").update({ last_applied_hash: inputHash(after.input) }).eq("cohort_id", cohortId).eq("plan_version", version).is("dirty_at", null);
   } catch (e) {
     console.warn("opd settled hash not kept:", e instanceof Error ? e.message : e);
   }
