@@ -9,9 +9,13 @@ import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
+import { ApiFailure } from "@/api/errors";
 import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
+import { AdminOpdBoardScreen } from "@/clinic/admin/board";
 import { AdminOpdCasesScreen, caseMeta, dayCount } from "@/clinic/admin/cases";
+import { AdminOpdRulesScreen } from "@/clinic/admin/rules";
+import { go } from "@/api/prefetch";
 import { AdminOpdStudentScreen } from "@/clinic/admin/student-sheet";
 import { badFields, catchUpLine, emailWordsChange, previewText, readCatchUp, readRules, readVisitLog, rulesChange, rulesDraft, startDates, startLabel, startRulesBody } from "@/clinic/plan";
 import { ToastHost } from "@/ds/toast";
@@ -142,5 +146,52 @@ describe("a student's cases", () => {
     expect(screen.queryByTestId("cases-catch-up")).toBeNull();
     expect(screen.queryByTestId("case-checked")).toBeNull();
     expect(screen.queryByTestId("case-void")).toBeNull();
+  });
+});
+
+jest.mock("@/api/prefetch", () => ({ ...jest.requireActual("@/api/prefetch"), go: jest.fn() }));
+
+describe("planner rules", () => {
+  beforeEach(async () => {
+    mock.reset();
+    await signInAs("admin@example.com");
+  });
+
+  it("the board opens the rules", async () => {
+    await render(<AdminOpdBoardScreen />);
+    await fireEvent.press(await screen.findByTestId("board-rules", {}, { timeout: 8000 }));
+    expect(go).toHaveBeenCalledWith("/admin/clinic/rules");
+  });
+  it("saves only the changed rules with Undo", async () => {
+    const patch = jest.spyOn(api, "patch");
+    await render(withToast(<AdminOpdRulesScreen />));
+    await fireEvent.press(await screen.findByTestId("rules-holdDays-plus", {}, { timeout: 8000 }));
+    await fireEvent.press(screen.getByTestId("rules-expectedCasesPerVisit-plus"));
+    await fireEvent.press(screen.getByTestId("rules-day-3"));
+    await fireEvent.press(screen.getByTestId("rules-mmcq"));
+    await fireEvent.press(screen.getByTestId("rules-save"));
+    await wf(() => expect(patch).toHaveBeenCalledWith("/clinic/admin/opd/engine", { cohortId: expect.any(String), holdDays: 3, expectedCasesPerVisit: 2.5, weeklyRunDay: 3, docKinds: ["case", "mmcq"] }));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Saved. The planner uses them from its next run."));
+    await fireEvent.press(screen.getByTestId("toast-action"));
+    await wf(() => expect(patch).toHaveBeenLastCalledWith("/clinic/admin/opd/engine", { cohortId: expect.any(String), holdDays: 2, expectedCasesPerVisit: 2, weeklyRunDay: 0, docKinds: ["case"] }));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Undone. The rules are as they were."));
+  });
+  it("hides the start dates when an older server answers not found", async () => {
+    const put = jest.spyOn(api, "put").mockRejectedValueOnce(new ApiFailure("not_found", "Not found", 404));
+    await render(withToast(<AdminOpdRulesScreen />));
+    expect(await screen.findByTestId("rules-start", {}, { timeout: 8000 })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("rules-start-1m"));
+    await fireEvent.press(await screen.findByTestId("date-today"));
+    await fireEvent.press(await screen.findByTestId("rules-start-save"));
+    await wf(() => expect(put).toHaveBeenCalledWith("/clinic/admin/opd/start-rules", expect.objectContaining({ cohortId: expect.any(String) })));
+    await wf(() => expect(screen.queryByTestId("rules-start")).toBeNull());
+  });
+  it("a View Admin sees the rules but cannot change them", async () => {
+    await signInAs("viewadmin@example.com");
+    await render(<AdminOpdRulesScreen />);
+    expect(await screen.findByTestId("rules-readonly", {}, { timeout: 8000 })).toBeTruthy();
+    expect(screen.queryByTestId("rules-save")).toBeNull();
+    expect(screen.queryByTestId("rules-holdDays-plus")).toBeNull();
+    expect(screen.getByTestId("rules-start-1m")).toBeTruthy();
   });
 });

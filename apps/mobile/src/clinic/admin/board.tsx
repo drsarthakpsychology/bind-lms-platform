@@ -138,7 +138,7 @@ function Planner({ b, canAct }: { b: Board; canAct: boolean }) {
   const p = b.proposal;
   const changes = p ? (all ? p.changes : p.changes.slice(0, 8)) : [];
   return (
-    <Group title="Automatic planning" testID="board-planner">
+    <Group title="Automatic planning" action={{ label: "Rules", onPress: () => go("/admin/clinic/rules"), testID: "board-rules" }} testID="board-planner">
       <Panel style={{ gap: space[3] }}>
         <T v="small" testID="board-planner-line">
           {plannerLine(b, today)}
