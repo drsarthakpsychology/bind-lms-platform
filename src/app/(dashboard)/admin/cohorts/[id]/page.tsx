@@ -20,6 +20,7 @@ import { cohortSetup, type CohortSetupInput } from "@/lib/admin/cohort-setup";
 import { loadOpdSettings, loadTimetable, loadTrackers } from "../../../_clinic/bridge";
 import { loadTeams } from "../../../_clinic/team-bridge";
 import { CohortDetailV2, CohortMembersV2, CohortMessagesV2, CohortOverviewV2, CohortProgressListV2, CohortSettingsV2 } from "../../_v2/cohorts";
+import { formatDateIST } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -82,7 +83,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
   const { n, week, never, behind, pct } = cohortFigures(people.map(({ r }) => r));
 
   if (uiV2For(await readFlags(), me.role)) {
-    const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    const day = (d: string) => formatDateIST(d);
     const notifyHref = `/admin/emails?folder=notify&to=${encodeURIComponent(emails)}`;
     // Set up: only on Overview, and not for a cohort that has ended.
     const setup =
@@ -188,7 +189,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
           <h1 className="text-h1">{cohort.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {n} {n === 1 ? "person" : "people"} · {lessonIds.size} lectures shared
-            {cohort.starts_on ? ` · starts ${new Date(cohort.starts_on).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}` : ""}
+            {cohort.starts_on ? ` · starts ${formatDateIST(cohort.starts_on)}` : ""}
           </p>
         </div>
         {canWrite ? (

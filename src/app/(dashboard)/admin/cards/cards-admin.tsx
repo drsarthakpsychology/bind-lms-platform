@@ -5,6 +5,7 @@ import { Check, ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { Empty, Status, btn, control, type Tone } from "../_v2/kit";
+import { formatDateIST } from "@/lib/format";
 
 export interface CardRow {
   id: string;
@@ -317,7 +318,7 @@ export function CardsAdmin({ cards, v2 = false }: { cards: CardRow[]; v2?: boole
                   {STATUS_LABELS[row.status]}
                 </span>
                 <span className="text-caption text-muted-foreground">
-                  {SOURCE_LABELS[row.source]} · {new Date(row.createdAt).toLocaleDateString()}
+                  {SOURCE_LABELS[row.source]} · {formatDateIST(row.createdAt)}
                 </span>
               </div>
               <p className="mt-2 text-small font-medium">{row.front}</p>

@@ -58,6 +58,9 @@ const published = (over: Partial<ClinicMyRound> = {}) => mine({ round: { ...ROUN
 
 const DASH = /[–—]/;
 
+/** The device clock: India (-330) or elsewhere, e.g. UTC (0). Tests never depend on the machine's zone. */
+const deviceOffset = (minutes: number) => vi.spyOn(Date.prototype, "getTimezoneOffset").mockReturnValue(minutes);
+
 afterEach(() => {
   vi.restoreAllMocks();
   push.mockReset();
@@ -206,7 +209,7 @@ describe("MyPreference", () => {
   });
 
   it("says India time when the device is elsewhere", async () => {
-    vi.spyOn(Date.prototype, "getTimezoneOffset").mockReturnValue(0);
+    deviceOffset(0);
     const save = vi.fn(async () => ({ ok: true as const, data: mine({ pref: PREF_ROW }) }));
     render(<MyPreference data={mine({ pref: PREF_ROW })} actions={{ save }} />);
     fireEvent.click(screen.getByRole("button", { name: "Change" }));
@@ -231,12 +234,19 @@ describe("DateGrid", () => {
 
 describe("after publish", () => {
   it("shows my team, lead, note and the team chat line", () => {
+    deviceOffset(-330);
     render(<MySchedule data={published()} actions={{ setChatLink: vi.fn() }} />);
     expect(screen.getByText("Team Cortex. Morning, 11 am to 2 pm.")).toBeTruthy();
     expect(screen.getByText("Lead: Asha Rao")).toBeTruthy();
     expect(screen.getByText(SCHEDULE.note!)).toBeTruthy();
     expect(screen.getByText("Your lead will add the team chat here.")).toBeTruthy();
     expect(screen.queryByRole("link", { name: /Open team chat/ })).toBeNull();
+  });
+
+  it("a device outside India: the same India times, marked India time", () => {
+    deviceOffset(0);
+    render(<MySchedule data={published()} actions={{ setChatLink: vi.fn() }} />);
+    expect(screen.getByText("Team Cortex. Morning, 11 am to 2 pm India time.")).toBeTruthy();
   });
 
   it("the lead adds the chat link; everyone then opens it", async () => {
@@ -298,15 +308,25 @@ describe("after publish", () => {
 describe("Home and Clinic lines", () => {
   const base = { v: 1 as const, date: "2026-12-18", cohortId: "c1", note: null, sessions: [], opd: null, leavesLeft: 3, logsDue: 0 };
   it("the preference card while answers are open", () => {
+    deviceOffset(-330);
     render(<TodayBlock today={{ ...base, prefDue: { closesAt: CLOSES, filled: false } }} />);
     expect(screen.getByText("Fill your OPD preference")).toBeTruthy();
     expect(screen.getByText("Open until Sun 20 Dec, 9 pm")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Fill your OPD preference/ }).getAttribute("href")).toBe("/opd");
   });
   it("the next OPD day after publish", () => {
+    deviceOffset(-330);
     render(<TodayBlock today={{ ...base, nextOpd: { date: "2027-01-05", batch: "morning", start: "11:00", end: "14:00", teamName: "Cortex" } }} />);
     expect(screen.getByText("Next OPD: Tue 5 Jan, 11 am to 2 pm")).toBeTruthy();
     expect(screen.getByText("Team Cortex")).toBeTruthy();
+  });
+  it("a device outside India sees the same India times, marked India time", () => {
+    deviceOffset(0);
+    const { unmount } = render(<TodayBlock today={{ ...base, prefDue: { closesAt: CLOSES, filled: false } }} />);
+    expect(screen.getByText("Open until Sun 20 Dec, 9 pm India time")).toBeTruthy();
+    unmount();
+    render(<TodayBlock today={{ ...base, nextOpd: { date: "2027-01-05", batch: "morning", start: "11:00", end: "14:00", teamName: "Cortex" } }} />);
+    expect(screen.getByText("Next OPD: Tue 5 Jan, 11 am to 2 pm India time")).toBeTruthy();
   });
   it("an older server: nothing new", () => {
     const { container } = render(<TodayBlock today={base} />);

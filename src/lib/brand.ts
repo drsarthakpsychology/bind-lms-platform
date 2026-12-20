@@ -27,9 +27,9 @@ export const COHORT = {
   startDate: "2026-08-20",
 } as const;
 
-/** True once the cohort start date has passed (by end of day, local). */
+/** True once the cohort start date has passed (by end of day, India time, on any server). */
 export function hasCohortStarted(now: Date = new Date()): boolean {
-  return now.getTime() >= new Date(`${COHORT.startDate}T23:59:59`).getTime();
+  return now.getTime() >= new Date(`${COHORT.startDate}T23:59:59+05:30`).getTime();
 }
 
 /**

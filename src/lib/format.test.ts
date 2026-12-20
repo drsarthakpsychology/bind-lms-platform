@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { formatDueIST } from "@/lib/course/task-default";
+import { closeWords } from "@/components/clinic/round-format";
 import { formatDateIST, formatRelativeTime } from "./format";
 
 // Fixed "now" so relative buckets are deterministic.
@@ -48,5 +50,17 @@ describe("formatDateIST", () => {
   it("is empty for nothing or a bad date", () => {
     expect(formatDateIST(null)).toBe("");
     expect(formatDateIST("nope")).toBe("");
+  });
+});
+
+describe("India time on a UTC machine (the live site's servers)", () => {
+  it("the tests run in UTC, like the live site", () => {
+    expect(new Date("2026-12-20T00:00:00Z").getTimezoneOffset()).toBe(0);
+  });
+  it("India-time formatters give India times, not the machine's", () => {
+    // 15:30 UTC is 9 pm in India; 19:00 UTC is already the next day there.
+    expect(formatDueIST("2026-12-20T15:30:00Z")).toBe("Sun 20 Dec, 9:00 pm");
+    expect(closeWords("2026-12-20T15:30:00Z")).toBe("Sun 20 Dec, 9 pm");
+    expect(formatDateIST("2026-12-20T19:00:00Z")).toBe("21 Dec 2026");
   });
 });

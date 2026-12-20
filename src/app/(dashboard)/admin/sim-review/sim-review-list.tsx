@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
 import { StatusPill } from "@/components/mobile/status-pill";
 import { Empty, Notice, Status, btn, control } from "../_v2/kit";
+import { IST } from "@/lib/format";
 
 interface ReviewRow {
   id: string;
@@ -195,7 +196,7 @@ export function SimReviewList({ rows, v2 = false }: { rows: ReviewRow[]; v2?: bo
               <span className="min-w-0 flex-1">
                 <span className="block text-small font-medium">{r.studentEmail}</span>
                 <span className="block text-caption text-muted-foreground">
-                  {new Date(r.createdAt).toLocaleString()} · {r.transcript.length} turns
+                  {new Date(r.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: IST })} · {r.transcript.length} turns
                 </span>
               </span>
               <span className="text-numeric text-small font-semibold">{overall}<span className="text-muted-foreground">/5</span></span>

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { CohortsListV2 } from "../_v2/cohorts";
+import { formatDateIST } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Cohorts" };
@@ -36,7 +37,7 @@ export default async function CohortsPage() {
   ]);
 
   if (uiV2For(await readFlags(), me.role)) {
-    const day = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    const day = (d: string) => formatDateIST(d);
     return (
       <CohortsListV2
         tablesMissing={tablesMissing}
@@ -113,7 +114,7 @@ export default async function CohortsPage() {
                       ))}
                     </span>
                     <span className="mt-auto flex items-center justify-between text-caption text-muted-foreground">
-                      {c.starts_on ? `Starts ${new Date(c.starts_on).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}` : "No start date"}
+                      {c.starts_on ? `Starts ${formatDateIST(c.starts_on)}` : "No start date"}
                       <ArrowRight className="size-4 text-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
                     </span>
                   </Link>
