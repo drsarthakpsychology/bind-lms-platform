@@ -52,7 +52,12 @@ export function readRequest(v: unknown): W.ClinicOnlineRequest {
   };
 }
 
-const readRow = (v: unknown): W.ClinicOnlineQueueRow => ({ ...readRequest(v), name: strOr(obj(v).name), roll: strOr(obj(v).roll) });
+/** `over` from the server; an answer without it works it out from the class's planned end (India time). */
+const readRow = (v: unknown): W.ClinicOnlineQueueRow => {
+  const r = readRequest(v);
+  const o = obj(v).over;
+  return { ...r, name: strOr(obj(v).name), roll: strOr(obj(v).roll), over: typeof o === "boolean" ? o : Date.now() > Date.parse(`${r.session.date}T${r.session.end}:00+05:30`) };
+};
 const cohorts = (v: unknown): W.ClinicCohortRef[] => arr(v).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id);
 
 export type MyOnline = W.ClinicMyOnline & { /** Not on this server yet. */ off?: boolean };
@@ -233,5 +238,6 @@ export function assignLine(r: W.ClinicOnlineAssignResult): string {
 export function decideLine(decision: "approve" | "decline", r: Pick<W.ClinicOnlineDecideResult, "changed" | "skipped">): string {
   const word = decision === "approve" ? "Approved" : "Not approved";
   const head = r.changed ? `${word}: ${plural(r.changed, "request")}.` : "Nothing changed.";
-  return r.skipped ? `${head} ${r.skipped} already ${decision === "approve" ? "approved" : "not approved"}.` : head;
+  // Approve also skips a class the student has approved leave for (the server counts it as skipped).
+  return r.skipped ? `${head} ${r.skipped} skipped (${decision === "approve" ? "already approved or on leave" : "already not approved"}).` : head;
 }

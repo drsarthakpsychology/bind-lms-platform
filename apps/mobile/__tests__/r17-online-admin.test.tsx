@@ -42,7 +42,7 @@ describe("words and rules", () => {
     expect(previewLine(res({ sessions: [] }))).toBe("No in-person classes in those dates.");
     expect(assignLine(res({}))).toBe("Marked online present: 3 now, 5 after their class. 2 skipped.");
     expect(assignLine(res({ marked: 0, held: 0 }))).toBe("Nothing new was marked.");
-    expect(decideLine("approve", { changed: 3, skipped: 1 })).toBe("Approved: 3 requests. 1 already approved.");
+    expect(decideLine("approve", { changed: 3, skipped: 1 })).toBe("Approved: 3 requests. 1 skipped (already approved or on leave).");
     expect(decideLine("decline", { changed: 1, skipped: 0 })).toBe("Not approved: 1 request.");
     for (const line of [previewLine(res({})), assignLine(res({})), decideLine("approve", { changed: 1, skipped: 0 })]) expect(line).not.toMatch(DASH);
   });
@@ -55,6 +55,14 @@ describe("words and rules", () => {
       { id: "e", status: "withdrawn", createdAt: "2026-12-10T10:00:00Z", session: { id: "s" } },
     ] });
     expect(queueOrder(q.requests).map((r) => r.id)).toEqual(["b", "a", "d", "c"]);
+  });
+  it("the class is over: from the server, or worked out from its end when an older answer has no such field", () => {
+    const q = readQueue({ ready: true, requests: [
+      { id: "a", status: "pending", over: false, session: { id: "s", date: "2020-01-01", end: "13:00" } },
+      { id: "b", status: "pending", session: { id: "s", date: "2020-01-01", end: "13:00" } },
+      { id: "c", status: "pending", session: { id: "s", date: "2099-01-01", end: "13:00" } },
+    ] });
+    expect(q.requests.map((r) => r.over)).toEqual([false, true, false]);
   });
   it("what Confirm sends, and what is missing first", () => {
     const base = { cohortId: "c2", userIds: ["u5", "u3"], sessionIds: [], days: ["tue" as const, "mon" as const], from: "2026-12-01", to: "2026-12-31", reason: " college " };

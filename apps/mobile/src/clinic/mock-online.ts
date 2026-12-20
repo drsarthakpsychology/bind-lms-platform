@@ -81,7 +81,7 @@ export function onlineRoute(c: OnlineCtx): RawResponse | null {
   const sess = (id: string) => c.sessions.find((x) => x.id === id);
   const outSession = (x: Sess): W.ClinicOnlineSession => ({ id: x.id, date: x.date, start: x.start, end: x.end, title: x.title || "Class", kind: x.kind });
   const name = (id: string) => c.people.find((p) => p.id === id);
-  const reqOut = (r: Req): W.ClinicOnlineQueueRow => ({ id: r.id, userId: r.userId, cohortId: r.cohortId, session: outSession(sess(r.sessionId)!), reason: r.reason, status: r.status, decidedAt: r.decidedAt, decisionNote: r.decisionNote, createdAt: r.createdAt, canWithdraw: r.status === "pending", name: name(r.userId)?.name ?? null, roll: name(r.userId)?.roll ?? null });
+  const reqOut = (r: Req): W.ClinicOnlineQueueRow => ({ id: r.id, userId: r.userId, cohortId: r.cohortId, session: outSession(sess(r.sessionId)!), reason: r.reason, status: r.status, decidedAt: r.decidedAt, decisionNote: r.decisionNote, createdAt: r.createdAt, canWithdraw: r.status === "pending", name: name(r.userId)?.name ?? null, roll: name(r.userId)?.roll ?? null, over: Date.now() > at(sess(r.sessionId)!.date, sess(r.sessionId)!.end) });
   const write = method !== "GET";
   if (write && !wanted.ready) return fail(503, "unavailable", "Online attendance is not switched on yet.");
   const mark = (userId: string, sessionId: string, batchId: string | null, requestId: string | null): Mark | null => {
