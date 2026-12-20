@@ -21,6 +21,7 @@ import type {
   ClinicOnlineStatus,
   ClinicOnlineUndoResult,
 } from "@/lib/clinic/types";
+import { localDate } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, Rows, RowItem, Status, btn, control } from "../../_v2/kit";
 
@@ -41,15 +42,11 @@ const STATUS: Record<ClinicOnlineStatus, { text: string; tone: "ok" | "warn" | "
   withdrawn: { text: "Withdrawn", tone: "quiet" },
 };
 
-function classOver(r: ClinicOnlineQueueRow): boolean {
-  return `${r.session.date}T${r.session.end}` < new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 16);
-}
-
 /** `?show=` values: past, coming. */
 const QUEUE_CHIPS: FindChip<ClinicOnlineQueueRow>[] = [
   { id: "all", label: "Everyone" },
-  { id: "past", label: "Class over", test: classOver },
-  { id: "coming", label: "Coming", test: (r) => !classOver(r) },
+  { id: "past", label: "Class over", test: (r) => r.over },
+  { id: "coming", label: "Coming", test: (r) => !r.over },
 ];
 const asPerson = (r: { name: string | null; roll: string | null }) => ({ name: r.name, roll: r.roll });
 const NOUN = { one: "request", many: "requests" };
@@ -274,6 +271,14 @@ export function OnlineAssign({
   const allShown = shownIds.length > 0 && shownIds.every((id) => students.has(id));
   const ready = students.size > 0 && (mode === "pick" ? classes.size > 0 : days.size > 0 && Boolean(from) && Boolean(to));
 
+  /** New class dates: the page loads the classes for them and keeps everything picked (the students stay). */
+  function showRange(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const q = new URLSearchParams({ view: "assign", ...(data.cohortId ? { cohort: data.cohortId } : {}), from: String(f.get("from") ?? ""), to: String(f.get("to") ?? "") });
+    router.push(`/admin/clinic/online?${q.toString()}`, { scroll: false });
+  }
+
   // The press asks the server what would happen (dryRun) and shows it; only Confirm saves.
   const body: ClinicOnlineAssignBody | null = data.cohortId
     ? { cohortId: data.cohortId, userIds: [...students].sort(), reason: reason.trim() || undefined, ...(mode === "pick" ? { sessionIds: [...classes].filter((id) => data.sessions.some((x) => x.id === id)).sort() } : { rule: { weekdays: [...days].sort(), from, to } }) }
@@ -344,9 +349,7 @@ export function OnlineAssign({
             </div>
             {mode === "pick" ? (
               <>
-                <form method="get" action="/admin/clinic/online" className="flex min-w-0 flex-wrap items-end gap-2">
-                  <input type="hidden" name="view" value="assign" />
-                  {data.cohortId ? <input type="hidden" name="cohort" value={data.cohortId} /> : null}
+                <form onSubmit={showRange} className="flex min-w-0 flex-wrap items-end gap-2">
                   <Field label="From">
                     <input type="date" name="from" defaultValue={data.from} className={control} />
                   </Field>
@@ -445,7 +448,7 @@ export function OnlineAssign({
                     <span className="text-muted-foreground">
                       {" "}
                       · {b.students} {b.students === 1 ? "student" : "students"}, {b.sessions} {b.sessions === 1 ? "class" : "classes"}
-                      {b.by ? `, by ${b.by}` : ""}, {dayShort(b.at.slice(0, 10))}
+                      {b.by ? `, by ${b.by}` : ""}, {dayShort(localDate(Date.parse(b.at)))}
                     </span>
                     {b.reason ? <span className="block text-muted-foreground [overflow-wrap:anywhere]">{b.reason}</span> : null}
                   </span>

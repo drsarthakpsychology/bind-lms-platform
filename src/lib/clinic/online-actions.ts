@@ -59,7 +59,7 @@ export async function clinicWithdrawOnline(requestId: string) {
   );
 }
 export async function clinicOnlineQueue(cohortId?: string | null, status?: string | null) {
-  return run("admin", () => O.onlineQueue(clinicDb(), cohort(cohortId), status ?? null));
+  return run("admin", () => O.onlineQueue(clinicDb(), cohort(cohortId), status ?? null, Date.now()));
 }
 export async function clinicDecideOnline(input: unknown) {
   return run("super", (u) => O.decideOnline(clinicDb(), parse(onlineDecideSchema, input), u, Date.now()), true);

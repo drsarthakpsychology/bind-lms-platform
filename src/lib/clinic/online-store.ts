@@ -204,13 +204,14 @@ export async function withdrawOnline(db: Db, userId: string, id: string): Promis
 
 const STATUSES = ["pending", "approved", "declined", "all"] as const;
 
-async function queueRows(db: Db, rows: readonly OnlineRequestRow[]): Promise<ClinicOnlineQueueRow[]> {
+async function queueRows(db: Db, rows: readonly OnlineRequestRow[], now: number): Promise<ClinicOnlineQueueRow[]> {
   const sessions = await sessionsById(db, rows.map((r) => r.session_id));
   const names = await namesOf(db, rows.map((r) => r.user_id));
-  return rows.map((r) => ({ ...toOnlineRequest(r, sessions.get(r.session_id)), name: names.get(r.user_id)?.name ?? null, roll: names.get(r.user_id)?.roll ?? null }));
+  const over = (s: SessionRow | undefined) => Boolean(s) && now > sessionTimes({ date: s!.date, start: s!.start_time.slice(0, 5), end: s!.end_time.slice(0, 5) }).endsAt;
+  return rows.map((r) => ({ ...toOnlineRequest(r, sessions.get(r.session_id)), name: names.get(r.user_id)?.name ?? null, roll: names.get(r.user_id)?.roll ?? null, over: over(sessions.get(r.session_id)) }));
 }
 
-export async function onlineQueue(db: Db, cohort: string | null | undefined, status: string | null): Promise<ClinicOnlineQueue> {
+export async function onlineQueue(db: Db, cohort: string | null | undefined, status: string | null, now: number): Promise<ClinicOnlineQueue> {
   const want = (STATUSES as readonly string[]).includes(status ?? "") ? (status as ClinicOnlineQueue["status"]) : "pending";
   const { cohorts, cohortId } = await adminCohort(db, cohort);
   const empty = { pending: 0, approved: 0, declined: 0 };
@@ -222,7 +223,7 @@ export async function onlineQueue(db: Db, cohort: string | null | undefined, sta
   const list = all
     .filter((r) => (want === "all" ? r.status !== "withdrawn" : r.status === want))
     .sort((a, b) => (want === "pending" ? a.created_at.localeCompare(b.created_at) : b.created_at.localeCompare(a.created_at)));
-  return { v: 1, ready: true, cohorts, cohortId, status: want, counts, requests: await queueRows(db, list) };
+  return { v: 1, ready: true, cohorts, cohortId, status: want, counts, requests: await queueRows(db, list, now) };
 }
 
 function noticeWhat(titles: readonly { title: string; date: string }[]): string {
@@ -248,7 +249,7 @@ export async function decideOnline(db: Db, body: ClinicOnlineDecideBody, actor: 
   const onLeave = to === "approved" ? await leaveKeys(db, rows.map((r) => r.user_id)) : new Set<string>();
   const targets = rows.filter((r) => r.status !== to && r.status !== "withdrawn" && !onLeave.has(pairKey(r.session_id, r.user_id)));
   let skipped = body.ids.length - targets.length;
-  if (!targets.length) return { changed: 0, skipped, batchId: null, requests: await queueRows(db, rows) };
+  if (!targets.length) return { changed: 0, skipped, batchId: null, requests: await queueRows(db, rows, now) };
 
   const stamp = new Date(now).toISOString();
   const changes: NonNullable<OnlineBatchDetail["changes"]> = targets.map((r) => ({ id: r.id, from: r.status, to, decidedBy: r.decided_by ?? null, decidedAt: r.decided_at ?? null, note: r.decision_note ?? null }));
@@ -260,7 +261,7 @@ export async function decideOnline(db: Db, body: ClinicOnlineDecideBody, actor: 
     else skipped++;
   }
   // Nothing changed: no action to undo, nothing in Recent.
-  if (!done.length) return { changed: 0, skipped, batchId: null, requests: await queueRows(db, (await requestsOf(db, { ids: body.ids })) ?? rows) };
+  if (!done.length) return { changed: 0, skipped, batchId: null, requests: await queueRows(db, (await requestsOf(db, { ids: body.ids })) ?? rows, now) };
   const kept = new Set(done.map((r) => r.id));
   const batch = need(
     await db
@@ -294,7 +295,7 @@ export async function decideOnline(db: Db, body: ClinicOnlineDecideBody, actor: 
       sentBy: actor,
     });
   }
-  return { changed: done.length, skipped, batchId: batch!.id, requests: await queueRows(db, (await requestsOf(db, { ids: body.ids })) ?? rows) };
+  return { changed: done.length, skipped, batchId: batch!.id, requests: await queueRows(db, (await requestsOf(db, { ids: body.ids })) ?? rows, now) };
 }
 
 /** "session|user" keys of approved leave for these students. */
