@@ -290,7 +290,7 @@ describe("student availability", () => {
     expect(tables().clinic_opd_prefs!.find((p) => p.user_id === STUDENT_ID)).toMatchObject({ batch: "morning" });
     const again = await send(availability as Fn, "/clinic/opd/availability", T.student, { shift: "evening" }, "PUT");
     expect(again.status).toBe(409);
-    expect(again.error?.message).toBe("Ask the admin to change how long or which time.");
+    expect(again.error?.message).toBe("Ask the admin to change morning or evening.");
     expect((await send(availability as Fn, "/clinic/opd/availability", T.student, { away: [] }, "PUT")).data.plan.availability.away).toEqual([]);
   });
 });

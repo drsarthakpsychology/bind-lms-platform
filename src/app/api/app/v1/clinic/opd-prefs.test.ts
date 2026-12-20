@@ -90,7 +90,7 @@ describe("OPD preferences pop-up check", () => {
   it("asks a student on the OPD list with nothing filled, and names what is missing", async () => {
     const r = await get(checkGet, "/api/app/v1/clinic/opd/prefs-check", T.student);
     expect(r.status).toBe(200);
-    expect(r.data).toEqual({ mustFill: true, cohortId: COHORT, missing: ["durationKey", "shift"] });
+    expect(r.data).toEqual({ mustFill: true, cohortId: COHORT, missing: ["shift"] });
   });
   it("never asks a student who is not on the list, or taken off it", async () => {
     me().on_list = null;
