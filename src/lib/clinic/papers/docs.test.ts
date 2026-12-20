@@ -204,6 +204,12 @@ describe("Remove old papers (Super Admin, 3 years after completion)", () => {
     await expect(removeOldPapers(recent.d, recent.s.store, ADMIN, COHORT, 1, NOW)).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(/from 2027-01-10/) });
   });
 
+  it("counts every paper, not only the first page of answers", async () => {
+    const { d } = await withPaper("2023-11-01T00:00:00Z");
+    for (let i = 0; i < 1500; i++) d.tables.clinic_case_papers.push({ id: `x${String(i).padStart(5, "0")}`, cohort_id: COHORT, r2_key: "k", bytes: 1, status: "approved" });
+    expect((await oldPapers(d, ADMIN, COHORT, NOW)).count).toBe(1501);
+  });
+
   it("only the Super Admin, only with the count shown; files go, rows stay stamped", async () => {
     const { d, s, id } = await withPaper("2023-11-01T00:00:00Z");
     await expect(oldPapers(d, { id: "99999999-9999-4999-8999-999999999999", role: "view_admin" }, COHORT, NOW)).rejects.toMatchObject({ code: "forbidden" });

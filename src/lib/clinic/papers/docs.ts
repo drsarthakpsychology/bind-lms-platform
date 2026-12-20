@@ -15,6 +15,7 @@ import {
   needStep,
   paperRules,
   soft,
+  softAll,
   stepMissing,
   tooBigText,
   type CasePaperRow,
@@ -358,9 +359,13 @@ async function oldPapersState(db: Db, who: Staff, cohortId: string, now: number)
   const completed = c.completed_at && !(c.reopened_at && c.reopened_at > c.completed_at) ? c.completed_at : null;
   const from = completed ? removableFrom(localDate(Date.parse(completed))) : null;
   const eligible = Boolean(from && localDate(now) >= from);
-  const r = (await db.from("clinic_case_papers").select("id, r2_key, bytes, removed_at").eq("cohort_id", cohortId).is("removed_at", null).order("id")) as Res<Pick<CasePaperRow, "id" | "r2_key" | "bytes" | "removed_at">[]>;
-  if (r.error && stepMissing(r.error)) throw new ApiFail("unavailable", /removed_at/.test(r.error.message ?? "") || r.error.code === "42703" ? NEEDS_UPDATE : PAPERS_NOT_READY);
-  const rows = must(r as never, [] as Pick<CasePaperRow, "id" | "r2_key" | "bytes" | "removed_at">[]);
+  // Every page (a cohort can hold more papers than one answer returns).
+  const rows = await softAll<Pick<CasePaperRow, "id" | "r2_key" | "bytes" | "removed_at">>(() => db.from("clinic_case_papers").select("id, r2_key, bytes, removed_at").eq("cohort_id", cohortId).is("removed_at", null).order("id"));
+  if (rows === null) {
+    // Which update is missing: the papers table itself, or only the removed stamp.
+    const probe = (await db.from("clinic_case_papers").select("id").limit(1)) as Res<unknown>;
+    throw new ApiFail("unavailable", probe.error && stepMissing(probe.error) ? PAPERS_NOT_READY : NEEDS_UPDATE);
+  }
   return { completed, from, eligible, rows };
 }
 
