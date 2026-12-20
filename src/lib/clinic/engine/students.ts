@@ -1,0 +1,394 @@
+import "server-only";
+import { ApiFail } from "@/lib/app-api/respond";
+import type {
+  ClinicBatch,
+  ClinicMyOpdPlan,
+  ClinicOpdAvailabilityBody,
+  ClinicOpdBoardRow,
+  ClinicOpdDurationKey,
+  ClinicOpdPlanDay,
+  ClinicOpdPlanStatus,
+  ClinicOpdRules,
+  ClinicOpdRulesBody,
+  ClinicOpdShift,
+  ClinicOpdStartRulesBody,
+  ClinicOpdStudentPatch,
+  ClinicOpdUpdate,
+} from "@/lib/app-api/contract";
+import { cohortStudents, fetchAll, must, studentCohort, type Db } from "../data";
+import { sessionsFor, startDateFor, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
+import { addDays, hhmm, isDate, localDate, weekday } from "../time";
+import { batchOfKind } from "../timetable";
+import { timesOf } from "../teams";
+import type { SessionRow } from "../types";
+import { boardRowOf, durationOf, rulesView } from "./board";
+import { cohortCompleted, completedText, markOpdDirty, opdSettingsRaw, OPD_NOT_READY, readyOpd, softOpd, type DirtyReason } from "./guard";
+import { recordEvent } from "./history";
+import { studentNotice, type EventRow } from "./notify";
+
+/**
+ * One student's OPD profile: the admin's student panel (priority, start date,
+ * internship end, time of day, dates away and blocked, status, length, note,
+ * cases per visit), the cohort's planner rules and start dates, and the
+ * student's own availability form and plan card. Every change is kept in the
+ * history and marks the cohort for re-planning; none of it runs the planner.
+ */
+
+const MAX_AWAY = 120;
+
+async function settingsOrFail(db: Db, cohortId: string): Promise<Record<string, unknown>> {
+  const raw = await opdSettingsRaw(db, cohortId);
+  if (!raw) throw new ApiFail("unavailable", OPD_NOT_READY);
+  return raw;
+}
+
+async function notCompleted(db: Db, cohortId: string): Promise<void> {
+  const c = await cohortCompleted(db, cohortId);
+  if (c.completed) throw new ApiFail("conflict", completedText(c.name));
+}
+
+/** Keeps the older time-of-day pick in step (older app builds read it): morning or evening only. */
+async function syncOldBatch(db: Db, cohortId: string, userId: string, shift: ClinicOpdShift | null | undefined, actor: string): Promise<void> {
+  if (shift !== "morning" && shift !== "evening") return;
+  await db.from("clinic_opd_prefs").upsert({ user_id: userId, cohort_id: cohortId, batch: shift, set_by: actor, updated_at: new Date().toISOString() }, { onConflict: "user_id,cohort_id" });
+}
+
+/** Replaces one kind of a student's dates from `from` on (earlier dates stay as they are). */
+async function replaceDates(db: Db, cohortId: string, userId: string, kind: "away" | "blocked", dates: readonly string[], from: string, actor: string, reason: string | null): Promise<void> {
+  const keep = [...new Set(dates.filter((d) => isDate(d) && d >= from && weekday(d) !== 0))].sort().slice(0, MAX_AWAY);
+  readyOpd(await db.from("clinic_opd_away").delete().eq("cohort_id", cohortId).eq("user_id", userId).eq("kind", kind).gte("date", from), null);
+  if (keep.length) {
+    readyOpd(await db.from("clinic_opd_away").upsert(keep.map((date) => ({ cohort_id: cohortId, user_id: userId, date, kind, reason, created_by: actor })), { onConflict: "cohort_id,user_id,date" }), null);
+  }
+}
+
+/* ------------------------------------------------------- admin: student */
+
+/** PATCH /clinic/admin/opd/students/:userId. Answers the student's board row. */
+export async function patchStudent(db: Db, userId: string, body: ClinicOpdStudentPatch, actor: string, now: number): Promise<ClinicOpdBoardRow | null> {
+  const cohortId = body.cohortId;
+  await settingsOrFail(db, cohortId);
+  await notCompleted(db, cohortId);
+  if (!(await cohortStudents(db, cohortId)).some((p) => p.userId === userId)) throw new ApiFail("not_found", "This student is not in this cohort.");
+  const today = localDate(now);
+  const reason = body.reason?.trim().slice(0, 500) || null;
+  const prof = readyOpd(await db.from("clinic_opd_students").select("*").eq("cohort_id", cohortId).eq("user_id", userId).maybeSingle(), null as (OpdStudentRow & Record<string, unknown>) | null);
+  const staff = readyOpd(await db.from("clinic_opd_student_staff").select("*").eq("cohort_id", cohortId).eq("user_id", userId).maybeSingle(), null as (OpdStudentStaffRow & Record<string, unknown>) | null);
+
+  const p: Record<string, unknown> = {};
+  const changes: { action: string; before: unknown; after: unknown; dirty: DirtyReason }[] = [];
+  const set = (key: string, value: unknown, action: string, dirty: DirtyReason) => {
+    const before = prof?.[key as keyof typeof prof] ?? null;
+    if (before === value) return;
+    p[key] = value;
+    changes.push({ action, before: { [key]: before }, after: { [key]: value }, dirty });
+  };
+  if (body.status !== undefined) set("status", body.status, "status", "status");
+  if (body.shift !== undefined) set("shift", body.shift, "details", "availability");
+  if (body.durationKey !== undefined) set("duration_key", body.durationKey, "details", "availability");
+  if (body.durationWeeks !== undefined) set("duration_weeks", body.durationKey === "other" || (body.durationKey === undefined && prof?.duration_key === "other") ? body.durationWeeks : null, "details", "availability");
+  if (body.startOverride !== undefined) set("start_override", body.startOverride, "start_date", "start_date");
+  if (body.endOverride !== undefined) set("end_override", body.endOverride, "end_date", "start_date");
+  if (body.unlockDetails) set("details_locked", false, "details", "availability");
+  const key = (p.duration_key ?? prof?.duration_key ?? null) as ClinicOpdDurationKey | null;
+  const weeks = (p.duration_weeks ?? prof?.duration_weeks ?? null) as number | null;
+  if (key === "other" && !weeks) throw new ApiFail("bad_request", "Say how many weeks the internship is.", { fields: ["durationWeeks"] });
+  const start = (p.start_override ?? prof?.start_override ?? null) as string | null;
+  const end = (p.end_override ?? prof?.end_override ?? null) as string | null;
+  if (start && end && end < start) throw new ApiFail("bad_request", "The internship end is before the OPD start date.", { fields: ["endOverride"] });
+  if (Object.keys(p).length) {
+    readyOpd(await db.from("clinic_opd_students").upsert({ cohort_id: cohortId, user_id: userId, ...(prof ? {} : { status: "active" }), ...p, updated_by: actor, updated_at: new Date(now).toISOString() }, { onConflict: "cohort_id,user_id" }), null);
+  }
+
+  const s: Record<string, unknown> = {};
+  const setStaff = (k: string, value: unknown, action: string, dirty: DirtyReason) => {
+    const before = staff?.[k as keyof typeof staff] ?? null;
+    if (before === value || (k === "cases_per_visit_override" && Number(before) === Number(value) && value !== null)) return;
+    s[k] = value;
+    changes.push({ action, before: { [k]: before }, after: { [k]: value }, dirty });
+  };
+  if (body.priority !== undefined) setStaff("priority", body.priority, "priority", "priority");
+  if (body.note !== undefined) setStaff("note", body.note?.trim().slice(0, 500) || null, "note", "priority");
+  if (body.casesPerVisit !== undefined) setStaff("cases_per_visit_override", body.casesPerVisit, "cases_per_visit", "priority");
+  if (Object.keys(s).length) {
+    readyOpd(await db.from("clinic_opd_student_staff").upsert({ cohort_id: cohortId, user_id: userId, ...s, updated_by: actor, updated_at: new Date(now).toISOString() }, { onConflict: "cohort_id,user_id" }), null);
+  }
+
+  if (body.away !== undefined) {
+    await replaceDates(db, cohortId, userId, "away", body.away, today, actor, reason);
+    changes.push({ action: "availability", before: null, after: { away: body.away.length }, dirty: "availability" });
+  }
+  if (body.blocked !== undefined) {
+    await replaceDates(db, cohortId, userId, "blocked", body.blocked, today, actor, reason);
+    changes.push({ action: "availability", before: null, after: { blocked: body.blocked.length }, dirty: "availability" });
+  }
+  if (p.shift !== undefined) await syncOldBatch(db, cohortId, userId, p.shift as ClinicOpdShift | null, actor);
+
+  for (const c of changes) await recordEvent(db, { cohort_id: cohortId, user_id: userId, entity: "student", action: c.action, actor, before: c.before, after: c.after, reason });
+  const reasons = [...new Set(changes.map((c) => c.dirty))];
+  for (const r of reasons.slice(0, 3)) await markOpdDirty(db, cohortId, r, now);
+  return boardRowOf(db, cohortId, userId, now);
+}
+
+/* -------------------------------------------------------- admin: rules */
+
+/** GET /clinic/admin/opd/engine?cohort= */
+export async function getRules(db: Db, cohortId: string): Promise<ClinicOpdRules> {
+  const raw = await settingsOrFail(db, cohortId);
+  const starts = readyOpd(await db.from("clinic_opd_start_rules").select("*").eq("cohort_id", cohortId), [] as OpdStartRuleRow[]);
+  return rulesView(raw, starts);
+}
+
+/** PATCH /clinic/admin/opd/engine: the mode and the planner rules. */
+export async function saveRules(db: Db, body: ClinicOpdRulesBody, actor: string, now: number): Promise<ClinicOpdRules> {
+  const cohortId = body.cohortId;
+  const raw = await settingsOrFail(db, cohortId);
+  await notCompleted(db, cohortId);
+  const map: [keyof ClinicOpdRulesBody, string][] = [
+    ["mode", "engine_mode"],
+    ["holdDays", "hold_days"],
+    ["noticeDays", "notice_days"],
+    ["changeBudget", "change_budget"],
+    ["minGainDays", "min_gain_days"],
+    ["maxPerWeek", "max_per_week"],
+    ["bump", "bump"],
+    ["expectedCasesPerVisit", "expected_cases_per_visit"],
+    ["weeklyRunDay", "weekly_run_day"],
+    ["weeklyRunTime", "weekly_run_time"],
+    ["autoTopUps", "auto_topups"],
+    ["docGraceDays", "doc_grace_days"],
+    ["offlineDocDays", "offline_doc_days"],
+    ["paperMaxMb", "paper_max_mb"],
+    ["docKinds", "doc_kinds"],
+  ];
+  const patch: Record<string, unknown> = {};
+  const before: Record<string, unknown> = {};
+  for (const [k, col] of map) {
+    if (body[k] === undefined) continue;
+    const prev = col === "weekly_run_time" && typeof raw[col] === "string" ? hhmm(raw[col] as string) : raw[col];
+    if (JSON.stringify(prev) === JSON.stringify(body[k])) continue;
+    patch[col] = body[k];
+    before[col] = raw[col] ?? null;
+  }
+  if (Object.keys(patch).length) {
+    // A change of the weekly time lets this week's run happen at the new time.
+    if (patch.weekly_run_day !== undefined || patch.weekly_run_time !== undefined) patch.last_weekly_on = null;
+    readyOpd(await db.from("clinic_opd_settings").update(patch).eq("cohort_id", cohortId), null);
+    const modeChanged = patch.engine_mode !== undefined;
+    await recordEvent(db, { cohort_id: cohortId, entity: "rule", action: modeChanged ? "mode" : "rules", actor, before, after: patch });
+    if (patch.engine_mode !== "off") await markOpdDirty(db, cohortId, "rules", now);
+  }
+  return getRules(db, cohortId);
+}
+
+/** PUT /clinic/admin/opd/start-rules: the OPD start date per internship length (null removes one). */
+export async function saveStartRules(db: Db, body: ClinicOpdStartRulesBody, actor: string, now: number): Promise<ClinicOpdRules> {
+  const cohortId = body.cohortId;
+  await settingsOrFail(db, cohortId);
+  await notCompleted(db, cohortId);
+  const stamp = new Date(now).toISOString();
+  for (const r of body.rules) {
+    if (r.startDate) readyOpd(await db.from("clinic_opd_start_rules").upsert({ cohort_id: cohortId, duration_key: r.durationKey, start_date: r.startDate, updated_by: actor, updated_at: stamp }, { onConflict: "cohort_id,duration_key" }), null);
+    else readyOpd(await db.from("clinic_opd_start_rules").delete().eq("cohort_id", cohortId).eq("duration_key", r.durationKey), null);
+  }
+  await recordEvent(db, { cohort_id: cohortId, entity: "rule", action: "start_rules", actor, after: body.rules });
+  await markOpdDirty(db, cohortId, "start_date", now);
+  return getRules(db, cohortId);
+}
+
+/* ------------------------------------------------------ student: plan */
+
+type Mine = {
+  cohortId: string;
+  raw: Record<string, unknown>;
+  profile: OpdStudentRow & { details_locked?: boolean | null; details_saved_at?: string | null };
+  joinedOn: string;
+};
+
+async function mine(db: Db, userId: string, cohort: string | null | undefined): Promise<Mine | null> {
+  const c = await studentCohort(db, userId, cohort);
+  if (!c) return null;
+  const raw = await opdSettingsRaw(db, c.cohortId);
+  if (!raw) return null;
+  const profile = softOpd(await db.from("clinic_opd_students").select("*").eq("cohort_id", c.cohortId).eq("user_id", userId).maybeSingle(), null as Mine["profile"] | null);
+  const none: Mine["profile"] = { user_id: userId, status: "active", duration_key: null, duration_weeks: null, shift: null, start_override: null, end_override: null };
+  return { cohortId: c.cohortId, raw, profile: profile ?? none, joinedOn: c.joinedOn ?? localDate(Date.now()) };
+}
+
+/**
+ * The student's plan card (ClinicMyOpdPlan). Null before the OPD planning
+ * update or when the student is in no cohort with OPD. Read for this student
+ * only; nothing here names another student.
+ */
+export async function myOpdPlan(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicMyOpdPlan | null> {
+  const m = await mine(db, userId, cohort);
+  if (!m) return null;
+  const { cohortId, raw, profile } = m;
+  const today = localDate(now);
+  const own = (t: string) => db.from(t).select("*").eq("cohort_id", cohortId).eq("user_id", userId);
+  const [starts, pref, quota, extras, days, logs, sessions] = await Promise.all([
+    softOpd(await db.from("clinic_opd_start_rules").select("*").eq("cohort_id", cohortId), [] as OpdStartRuleRow[]),
+    must(await own("clinic_opd_prefs").maybeSingle(), null as { batch: ClinicBatch } | null),
+    must(await own("clinic_case_quotas").maybeSingle(), null as { base: number | null } | null),
+    fetchAll<{ count: number }>(() => own("clinic_case_extras")),
+    fetchAll<{ id: string; date: string; batch: ClinicBatch; pinned?: boolean | null }>(() => own("clinic_opd_assignments").eq("state", "published").gte("date", today).order("date")),
+    fetchAll<{ assignment_id: string; cases: number; absent: boolean }>(() => own("clinic_case_logs")),
+    fetchAll<SessionRow>(() => db.from("clinic_sessions").select("*").contains("cohort_ids", [cohortId]).gte("date", today).order("date")),
+  ]);
+  const [records, awayRows, events, teamRow] = await Promise.all([
+    (async () => softOpd(await own("clinic_case_records").limit(5000), [] as { id: string; source: string; completion: string; assignment_id: string | null; paper_due_on: string | null }[]) ?? [])(),
+    (async () => softOpd(await own("clinic_opd_away"), [] as { date: string; kind: "away" | "blocked" }[]) ?? [])(),
+    (async () => softOpd(await own("clinic_opd_events").eq("entity", "assignment").order("created_at", { ascending: false }).limit(10), [] as EventRow[]) ?? [])(),
+    (async () => softOpd(await own("clinic_team_members").maybeSingle(), null as { team_id: string } | null))(),
+  ]);
+
+  // Cases: records, plus logs that have none yet.
+  const withRec = new Set(records.map((r) => r.assignment_id).filter(Boolean));
+  const live = records.filter((r) => r.completion !== "void");
+  let done = live.length;
+  for (const l of logs) if (!l.absent && !withRec.has(l.assignment_id)) done += Math.max(0, Math.floor(Number(l.cases) || 0));
+  const offline = live.filter((r) => r.source !== "opd").length;
+  const required = typeof quota?.base === "number" ? Math.max(0, quota.base + extras.reduce((a, e) => a + (Number(e.count) || 0), 0)) : 0;
+  const remaining = Math.max(0, required - done);
+
+  // Papers (a case with no paper uploaded yet is due by its date; changes asked).
+  const papers = softOpd(await own("clinic_case_papers").limit(5000), [] as { case_id: string; kind: string; status: string }[]) ?? [];
+  const uploaded = new Set(papers.filter((p) => p.kind === "case" && ["submitted", "under_review", "approved"].includes(p.status)).map((p) => p.case_id));
+  let due = 0;
+  let overdue = 0;
+  for (const r of live) {
+    if (!r.paper_due_on || uploaded.has(r.id)) continue;
+    if (today > r.paper_due_on) overdue++;
+    else due++;
+  }
+  const changes = papers.filter((p) => p.status === "changes_requested").length;
+
+  const loggedIds = new Set(logs.map((l) => l.assignment_id));
+  const times = timesOf(raw);
+  const sessionTime = (date: string, batch: ClinicBatch) => {
+    const s = sessions.find((x) => x.date === date && batchOfKind(x.kind) === batch && x.status !== "cancelled");
+    return s ? { start: hhmm(s.start_time), end: hhmm(s.end_time) } : times[batch];
+  };
+  let mates = new Map<string, number>();
+  if (teamRow?.team_id) {
+    const ms = softOpd(await db.from("clinic_team_members").select("user_id").eq("team_id", teamRow.team_id), [] as { user_id: string }[]) ?? [];
+    const others = ms.map((x) => x.user_id).filter((u) => u !== userId);
+    if (others.length) {
+      const theirs = must(await db.from("clinic_opd_assignments").select("user_id, date, batch").eq("cohort_id", cohortId).eq("state", "published").gte("date", today).in("user_id", others.slice(0, 200)), [] as { date: string; batch: string }[]);
+      mates = new Map<string, number>();
+      for (const t of theirs) mates.set(`${t.date}|${t.batch}`, (mates.get(`${t.date}|${t.batch}`) ?? 0) + 1);
+    }
+  }
+  const upcoming: ClinicOpdPlanDay[] = days
+    .filter((d) => !loggedIds.has(d.id))
+    .map((d) => ({ assignmentId: d.id, date: d.date, batch: d.batch, ...sessionTime(d.date, d.batch), pinned: Boolean(d.pinned), teamMates: mates.get(`${d.date}|${d.batch}`) ?? 0 }));
+
+  const shift = (profile.shift ?? pref?.batch ?? null) as ClinicOpdShift | null;
+  const startDate = startDateFor(profile, starts ?? [], (raw.start_date as string | null) ?? null, m.joinedOn);
+  const endDate = (() => {
+    if (profile.end_override) return profile.end_override;
+    const d = durationOf(profile.duration_key, profile.duration_weeks);
+    const n = d ? (d.key === "1m" ? 30 : d.key === "2m" ? 60 : d.key === "3m" ? 90 : (d.weeks ?? 0) * 7) : 0;
+    return n ? addDays(startDate, n - 1) : null;
+  })();
+  const detailsMissing = !profile.duration_key || (profile.duration_key === "other" && !profile.duration_weeks) || !shift;
+  const status: ClinicOpdPlanStatus =
+    profile.status === "on_hold" || profile.status === "withdrawn"
+      ? "on_hold"
+      : profile.status === "finished_by_admin" || (required > 0 && remaining === 0)
+        ? "finished"
+        : detailsMissing
+          ? "needs_details"
+          : upcoming.length
+            ? "scheduled"
+            : startDate > today
+              ? "not_started"
+              : "waiting";
+
+  const updates: ClinicOpdUpdate[] = events.map((e) => ({
+    id: e.id,
+    at: e.created_at,
+    text: studentNotice([e], times)?.text ?? "Your OPD days changed.",
+    was: e.from_date && e.from_batch ? { date: e.from_date, batch: e.from_batch } : null,
+    now: e.to_date && e.to_batch ? { date: e.to_date, batch: e.to_batch } : null,
+  }));
+
+  const notice = typeof raw.notice_days === "number" ? raw.notice_days : 2;
+  const editableFrom = addDays(today, notice);
+  const lastOpen = (raw.end_date as string | null) ?? endDate ?? addDays(today, 26 * 7);
+  const openDates = [...new Set(sessionsFor({ seats: (raw.seats ?? {}) as never, holidays: (raw.holidays as string[] | null) ?? [], cancelled: [], from: editableFrom, to: lastOpen < editableFrom ? editableFrom : lastOpen }).filter((s) => s.open && s.seats > 0).map((s) => s.date))];
+  const completed = (await cohortCompleted(db, cohortId)).completed;
+  return {
+    status,
+    tentative: true,
+    duration: durationOf(profile.duration_key, profile.duration_weeks),
+    startDate,
+    endDate,
+    shift,
+    upcoming,
+    cases: { done, offline, required, remaining },
+    papers: { due, overdue, changes },
+    updates,
+    availability: {
+      shift,
+      durationKey: profile.duration_key,
+      durationWeeks: profile.duration_weeks,
+      away: awayRows.filter((a) => a.kind === "away" && a.date >= today).map((a) => a.date).sort(),
+      blocked: awayRows.filter((a) => a.kind === "blocked" && a.date >= today).map((a) => a.date).sort(),
+      canEdit: !completed && profile.status !== "withdrawn" && status !== "finished",
+      canEditDetails: !completed && !profile.details_locked,
+      editableFrom,
+      openDates,
+    },
+  };
+}
+
+/**
+ * PUT /clinic/opd/availability: the student's internship length and time of day
+ * (once; after that only the admin) and their dates away from editableFrom on.
+ * Answers the plan card.
+ */
+export async function saveAvailability(db: Db, userId: string, body: ClinicOpdAvailabilityBody, now: number): Promise<ClinicMyOpdPlan> {
+  const m = await mine(db, userId, body.cohortId);
+  if (!m) throw new ApiFail("unavailable", OPD_NOT_READY);
+  const { cohortId, raw, profile } = m;
+  await notCompleted(db, cohortId);
+  const today = localDate(now);
+  const notice = typeof raw.notice_days === "number" ? raw.notice_days : 2;
+  const editableFrom = addDays(today, notice);
+  const wantsDetails = body.shift !== undefined || body.durationKey !== undefined || body.durationWeeks !== undefined;
+  const changesDetails =
+    wantsDetails &&
+    ((body.shift !== undefined && body.shift !== profile.shift) ||
+      (body.durationKey !== undefined && body.durationKey !== profile.duration_key) ||
+      (body.durationWeeks !== undefined && (body.durationWeeks ?? null) !== (profile.duration_weeks ?? null)));
+  if (changesDetails && profile.details_locked) throw new ApiFail("conflict", "Ask the admin to change how long or which time.");
+  if (profile.status === "withdrawn") throw new ApiFail("conflict", "Your OPD is closed. Ask the admin.");
+
+  const patch: Record<string, unknown> = {};
+  if (changesDetails) {
+    const key = body.durationKey ?? profile.duration_key;
+    const weeks = key === "other" ? (body.durationWeeks ?? profile.duration_weeks ?? null) : null;
+    if (key === "other" && !weeks) throw new ApiFail("bad_request", "Say how many weeks your internship is.", { fields: ["durationWeeks"] });
+    patch.shift = body.shift ?? profile.shift;
+    patch.duration_key = key;
+    patch.duration_weeks = weeks;
+    if (patch.shift && patch.duration_key) {
+      patch.details_saved_at = new Date(now).toISOString();
+      patch.details_locked = true;
+    }
+  }
+  if (Object.keys(patch).length || !("cohort_id" in (profile as object))) {
+    readyOpd(await db.from("clinic_opd_students").upsert({ cohort_id: cohortId, user_id: userId, ...(("cohort_id" in (profile as object)) ? {} : { status: "active" }), ...patch, updated_by: userId, updated_at: new Date(now).toISOString() }, { onConflict: "cohort_id,user_id" }), null);
+  }
+  if (body.away !== undefined) {
+    const blocked = new Set((softOpd(await db.from("clinic_opd_away").select("date, kind").eq("cohort_id", cohortId).eq("user_id", userId).eq("kind", "blocked"), [] as { date: string }[]) ?? []).map((r) => r.date));
+    await replaceDates(db, cohortId, userId, "away", body.away.filter((d) => !blocked.has(d)), editableFrom, userId, null);
+  }
+  if (patch.shift) await syncOldBatch(db, cohortId, userId, patch.shift as ClinicOpdShift, userId);
+  await recordEvent(db, { cohort_id: cohortId, user_id: userId, entity: "student", action: "availability", actor: userId, after: { ...patch, away: body.away?.length ?? undefined } });
+  await markOpdDirty(db, cohortId, "availability", now);
+  const plan = await myOpdPlan(db, userId, cohortId, now);
+  if (!plan) throw new ApiFail("unavailable", OPD_NOT_READY);
+  return plan;
+}

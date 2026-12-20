@@ -24,7 +24,7 @@ const NOW = instant("2026-12-14", "09:00");
 const TODAY = "2026-12-14";
 type Row = Record<string, unknown>;
 
-let db: TestDb;
+let db: TestDb & { rpc?: (fn: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error: { code?: string; message?: string } | null }> };
 let calls: ApplyCall[];
 let sent: NotifyInput[];
 let deps: PlanDeps;

@@ -1,5 +1,5 @@
 import "server-only";
-import { chunk, cohortStudents, fetchAll, must, type Db } from "../data";
+import { chunk, cohortStudents, fetchAll, must, namesOf, type Db } from "../data";
 import { buildEngineInput, type OpdAssignmentRow, type OpdAwayRow, type OpdBundle, type OpdCancelledRow, type OpdCaseLogRow, type OpdCaseRecordRow, type OpdEventRow, type OpdMemberRow, type OpdQuotaRow, type OpdSettingsRow, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
 import { addDays, localDate } from "../time";
 import { batchOfKind } from "../timetable";
@@ -25,6 +25,8 @@ export type Loaded = {
   names: Map<string, { name: string | null; roll: string | null }>;
   /** Every published day of the cohort with its origin and pin (also the past ones, for the board). */
   assignments: OpdAssignmentRow[];
+  /** Days from today on of people who are no longer students of the cohort (to remove by hand). */
+  strangers: { id: string; userId: string; date: string; batch: "morning" | "evening" }[];
 };
 
 const MS_DAY = 86_400_000;
@@ -169,7 +171,17 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
     teams,
   };
   const names = new Map(people.map((p) => [p.userId, { name: p.name, roll: p.roll }]));
-  return { bundle, input: buildEngineInput(bundle, now), settings, names, assignments };
+  const built = buildEngineInput(bundle, now);
+  // Days of people who are no longer students of this cohort (removed, or not a student now) still hold
+  // their seats in the database, so the planner counts those seats as taken. The admin removes them by hand.
+  const strangers = assignments.filter((a) => !students.has(a.user_id) && a.date >= today);
+  const taken = new Map<string, number>();
+  for (const a of strangers) taken.set(`${a.date}|${a.batch}`, (taken.get(`${a.date}|${a.batch}`) ?? 0) + 1);
+  const input: EngineInput = taken.size ? { ...built, sessions: built.sessions.map((x) => (taken.has(`${x.date}|${x.batch}`) ? { ...x, seats: Math.max(0, x.seats - taken.get(`${x.date}|${x.batch}`)!) } : x)) } : built;
+  if (strangers.length) {
+    for (const n of await namesOf(db, [...new Set(strangers.map((a) => a.user_id))])) names.set(n[0], n[1]);
+  }
+  return { bundle, input, settings, names, assignments, strangers: strangers.map((a) => ({ id: a.id, userId: a.user_id, date: a.date, batch: a.batch })) };
 }
 
 /** The cohort's name (for alerts). */

@@ -9,6 +9,10 @@ import { parseEmails } from "@/lib/cohorts/rules";
 import { matchNames, splitPeople, type NameMatch } from "../students/people-paste";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { allRows } from "@/lib/db/all-rows";
+import { markOpdDirty } from "@/lib/clinic/engine/guard";
+import { completeCohort as completeOpdCohort } from "@/lib/clinic/engine/ops";
+import { ApiFail } from "@/lib/app-api/respond";
+import type { Db } from "@/lib/clinic/data";
 
 type Result = { error: string | null };
 
@@ -226,6 +230,8 @@ export async function removeFromCohort(cohortId: string, userId: string): Promis
   if (error) return { error: error.message };
   refresh(cohortId);
   revalidatePath(`/admin/students/${userId}`);
+  // The OPD planner frees the days of a student who left (only while it runs the cohort).
+  await markOpdDirty(createAdminClient() as unknown as Db, cohortId, "member", Date.now());
   const row = (data ?? [])[0] as { added_at?: string | null; added_by?: string | null } | undefined;
   return { error: null, was: row?.added_at ? { addedAt: row.added_at, addedBy: row.added_by ?? null } : undefined };
 }
@@ -242,6 +248,7 @@ export async function restoreToCohort(cohortId: string, userId: string, was: Rem
     .from("cohort_members")
     .upsert({ cohort_id: cohortId, user_id: userId, added_at: addedAt, added_by: addedBy }, { onConflict: "cohort_id,user_id", ignoreDuplicates: true });
   if (error) return { error: `Not put back. ${error.message} Add them again from the cohort page.` };
+  await markOpdDirty(createAdminClient() as unknown as Db, cohortId, "member", Date.now());
   refresh(cohortId);
   revalidatePath(`/admin/students/${userId}`);
   return { error: null };
@@ -329,5 +336,22 @@ export async function reopenDetails(userId: string): Promise<Result> {
   const { error } = await createAdminClient().from("student_details").update({ confirmed_at: null }).eq("user_id", userId);
   if (error) return { error: error.message };
   revalidatePath(`/admin/students/${userId}`);
+  return { error: null };
+}
+
+/**
+ * Mark a cohort completed (view only: OPD planning, notices and reminder emails
+ * stop) or reopen it. Recorded in the OPD history. Before the OPD planning
+ * database update this answers that the update is needed.
+ */
+export async function setCohortCompleted(cohortId: string, completed: boolean, reason?: string): Promise<Result> {
+  const me = await requireSuperAdmin();
+  if (!me) return { error: "Not authorized." };
+  try {
+    await completeOpdCohort(createAdminClient() as unknown as Db, me, cohortId, completed ? { complete: true, reason } : { reopen: true, reason }, Date.now());
+  } catch (e) {
+    return { error: e instanceof ApiFail ? e.message : "Not saved. Nothing was changed. Try again." };
+  }
+  refresh(cohortId);
   return { error: null };
 }

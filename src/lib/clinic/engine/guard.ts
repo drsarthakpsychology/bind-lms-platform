@@ -40,9 +40,9 @@ export function softOpd<T>(r: Res<T>, fallback: T): T | null {
 
 /** The same as softOpd, but answers 503 with plain words before the update. */
 export function readyOpd<T>(r: Res<T>, fallback: T): T {
-  const v = softOpd(r, fallback);
-  if (v === null) throw new ApiFail("unavailable", OPD_NOT_READY);
-  return v;
+  // Decided on the error, not the value: a write answers no rows and a read may find none.
+  if (r.error && opdStepMissing(r.error)) throw new ApiFail("unavailable", OPD_NOT_READY);
+  return must(r as { data: T | null; error: { code?: string; message?: string } | null }, fallback);
 }
 
 /** The planner settings row (select *): null when the cohort has none or before the update (no engine_mode column). */

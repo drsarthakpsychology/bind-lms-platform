@@ -129,7 +129,9 @@ export async function adminDayAction(db: Db, body: ClinicOpdDayActionBody, actor
   const c = await cohortCompleted(db, cohortId);
   if (c.completed) throw new ApiFail("conflict", completedText(c.name));
   const reason = body.reason?.trim().slice(0, 500) || null;
-  const base = { user_id: userId, entity: "assignment", auto: false, counts_to_budget: false, forced: false, reason, facts: {} };
+  // Someone no longer in the cohort: their leftover days can still be removed (the history row then names no member).
+  const member = must(await db.from("cohort_members").select("user_id").eq("cohort_id", cohortId).eq("user_id", userId), [] as { user_id: string }[]).length > 0;
+  const base = { user_id: member ? userId : null, entity: "assignment", auto: false, counts_to_budget: false, forced: false, reason, facts: {} };
   const args: AdminApplyArgs = {
     p_cohort: cohortId,
     p_version: body.version,
