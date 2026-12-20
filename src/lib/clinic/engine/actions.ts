@@ -93,6 +93,15 @@ export async function opdCompleteCohort(cohortId: unknown, body: unknown) {
   return run("super", (p) => ops.completeCohort(clinicDb(), p, id(cohortId), parse(s.completeSchema, body), Date.now()), "opd-admin");
 }
 
+/** Link students who travel together (admins only; students never can). */
+export async function opdLinkPair(body: unknown) {
+  return run("super", (p) => ops.addPair(clinicDb(), p, parse(s.pairSchema, body), Date.now()), "opd-admin");
+}
+/** Unlink one student from their travel group; answers the group as it was (link them again to undo). */
+export async function opdUnlinkPair(userId: unknown, cohortId: unknown) {
+  return run("super", (p) => ops.removePair(clinicDb(), p, id(cohortId), id(userId), Date.now()), "opd-admin");
+}
+
 export async function opdAddAwayRange(body: unknown) {
   return run("super", (p) => ops.addAwayRange(clinicDb(), p, parse(s.adminAwayRangeSchema, body), Date.now()), "opd-admin");
 }

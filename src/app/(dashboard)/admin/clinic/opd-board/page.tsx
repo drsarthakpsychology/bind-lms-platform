@@ -13,12 +13,14 @@ import {
   opdDayAction,
   opdDiscardRun,
   opdHistory,
+  opdLinkPair,
   opdPatchAwayRange,
   opdPatchStudent,
   opdPlanNow,
   opdRemoveAwayRange,
   opdSaveRules,
   opdSaveStartRules,
+  opdUnlinkPair,
   opdWhy,
 } from "@/lib/clinic/engine/actions";
 import { localDate } from "@/lib/clinic/time";
@@ -28,7 +30,7 @@ import { NOT_SET_UP, NOT_SET_UP_LINE } from "../_ui/board-logic";
 import { BoardSettings } from "../_ui/board-settings";
 import { BoardView } from "../_ui/board-view";
 import { BoardWeek } from "../_ui/board-week";
-import { opdAddOfflineCases, opdEmails, opdSaveEmails, opdStudentDetail, opdWeek } from "./actions";
+import { opdAddOfflineCases, opdEmailStudents, opdEmails, opdSaveEmails, opdStudentDetail, opdWeek } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -113,6 +115,8 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
             addRange: opdAddAwayRange,
             patchRange: opdPatchAwayRange,
             removeRange: opdRemoveAwayRange,
+            linkPair: opdLinkPair,
+            unlinkPair: opdUnlinkPair,
           }}
         />
       ) : null}
@@ -136,7 +140,8 @@ async function EmailsPart({ cohortId, readOnly }: { cohortId: string; readOnly: 
     if (r.code === "forbidden") return <Notice>Only the Super Admin, or staff given the settings permission, can see and change reminder emails.</Notice>;
     return <LoadError what="the reminder emails" />;
   }
-  return <BoardEmails data={r.data} write={!readOnly} actions={{ save: opdSaveEmails }} link={`${appUrl()}/opd`} />;
+  const people = await opdEmailStudents(cohortId);
+  return <BoardEmails data={r.data} write={!readOnly} actions={{ save: opdSaveEmails }} link={`${appUrl()}/opd`} students={people.ok ? people.data : []} />;
 }
 
 function NotSetUp() {
