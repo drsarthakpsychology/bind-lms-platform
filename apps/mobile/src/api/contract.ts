@@ -2791,7 +2791,7 @@ export type ClinicOpdApplyRefusal = {
   version?: number;
 };
 /** POST /clinic/admin/opd/days answer: the new schedule version (send it with the next change) and the student's row. */
-export type ClinicOpdDayActionResult = { version: number; row: ClinicOpdBoardRow | null; /** remove: send this back as action "restore" to undo it exactly. Absent when no exact undo exists. */ undo?: ClinicOpdDayUndo | null };
+export type ClinicOpdDayActionResult = { version: number; row: ClinicOpdBoardRow | null; /** remove: send this back as action "restore" to undo it exactly. Absent when no exact undo exists. */ undo?: ClinicOpdDayUndo | null; /** restore: a plain line when a follow-up step did not work (the day itself is back). */ note?: string };
 /** GET /clinic/admin/opd/why?cohort=&user=&date=&batch= */
 export type ClinicOpdWhy = { why: string[]; others: string[]; rules: string[] };
 export type ClinicOpdHistoryItem = {

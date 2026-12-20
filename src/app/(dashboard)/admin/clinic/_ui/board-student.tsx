@@ -46,7 +46,7 @@ type Full = { op: DayOp; sessions: { date: string; batch: ClinicBatch; used: num
  * a session is full, and quietly retries once when the schedule moved on
  * since the page loaded.
  */
-export function useDayChange({ cohortId, version, setVersion, act, onDone }: { cohortId: string; version: number; setVersion: (v: number) => void; act: (b: ClinicOpdDayActionBody) => Promise<ActionRes<{ version: number; undo?: ClinicOpdDayUndo | null }>>; onDone: () => void }) {
+export function useDayChange({ cohortId, version, setVersion, act, onDone }: { cohortId: string; version: number; setVersion: (v: number) => void; act: (b: ClinicOpdDayActionBody) => Promise<ActionRes<{ version: number; undo?: ClinicOpdDayUndo | null; note?: string }>>; onDone: () => void }) {
   const ver = React.useRef(version);
   React.useEffect(() => {
     ver.current = version;
@@ -81,7 +81,8 @@ export function useDayChange({ cohortId, version, setVersion, act, onDone }: { c
       setVersion(r.data.version);
       const text = doneText(op.action === "restore" ? "add" : op.action, op.name, op);
       const back = opts.undo || op.action === "restore" ? null : undoFor(op, r.data.undo);
-      if (opts.undo) toast(`Undone. ${text}`);
+      if (r.data.note) toast.error(r.data.note);
+      else if (opts.undo) toast(`Undone. ${text}`);
       else if (!back) toast.success(text);
       else toast.success(text, { duration: 8000, action: { label: "Undo", onClick: () => void again.current(back, { undo: true }) } });
       onDone();

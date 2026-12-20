@@ -222,6 +222,17 @@ describe("BoardView", () => {
     expect(a.dayAction).toHaveBeenLastCalledWith(expect.objectContaining({ action: "restore", date: "2026-12-22", batch: "morning", version: 8, restore: undo }));
   });
 
+  it("an Undo whose follow-up step failed says so in plain words", async () => {
+    const undo = { userId: "u1", date: "2026-12-22", batch: "morning" as const, pinned: false, origin: "admin" as const, unblock: true, awayBefore: null };
+    const note = "Day put back; the blocked date could not be cleared. Remove it in Details only staff see.";
+    const dayAction = vi.fn(async (b: { action: string }) => (b.action === "remove" ? ok({ version: 8, row: null, undo }) : ok({ version: 9, row: null, note })));
+    render(<BoardView board={board({ needsFix: [{ userId: "u1", name: "Asha Rao", date: "2026-12-22", batch: "morning", text: "x" }] })} today="2026-12-20" canWrite actions={actions({ dayAction })} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove" })));
+    const [, opts] = toast.success.mock.calls[0] as [string, { action: { onClick: () => void } }];
+    await act(async () => opts.action.onClick());
+    expect(toast.error).toHaveBeenCalledWith(note);
+  });
+
   it("a remove with no exact undo from the server shows no Undo", async () => {
     const a = actions({ dayAction: vi.fn(async () => ok({ version: 8, row: null })) });
     render(<BoardView board={board({ needsFix: [{ userId: "u1", name: "Asha Rao", date: "2026-12-22", batch: "morning", text: "x" }] })} today="2026-12-20" canWrite actions={a} />);

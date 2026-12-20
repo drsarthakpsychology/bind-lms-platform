@@ -122,7 +122,7 @@ async function dayOf(db: Db, cohortId: string, userId: string, date: string, bat
  * origin "admin" (the planner never moves it), one history row with the reason,
  * and the cohort marked for re-planning. The caller has checked the permission.
  */
-export async function adminDayAction(db: Db, body: ClinicOpdDayActionBody, actor: string, now: number): Promise<{ version: number; changed: number; undo?: ClinicOpdDayUndo | null }> {
+export async function adminDayAction(db: Db, body: ClinicOpdDayActionBody, actor: string, now: number): Promise<{ version: number; changed: number; undo?: ClinicOpdDayUndo | null; note?: string }> {
   const { cohortId, userId, date, batch } = body;
   const raw = await opdSettingsRaw(db, cohortId);
   if (!raw) throw new ApiFail("unavailable", OPD_NOT_READY);
@@ -175,7 +175,7 @@ export async function adminDayAction(db: Db, body: ClinicOpdDayActionBody, actor
         assignment_id: d.id,
         from_date: d.date,
         from_batch: d.batch,
-        facts: body.blockDate ? { blocked: true, ...(awayBefore?.kind === "away" ? { replacedAway: { reason: awayBefore.reason ?? null } } : {}) } : {},
+        facts: body.blockDate ? { blocked: true, ...(awayBefore?.kind === "away" ? { replacedAway: { reason: awayBefore.reason ?? null, createdBy: awayBefore.created_by ?? null } } : {}) } : {},
       });
       break;
     }
@@ -183,6 +183,7 @@ export async function adminDayAction(db: Db, body: ClinicOpdDayActionBody, actor
       // Undo of a remove: the same day back with its own pin and origin, and the block it made taken away.
       const r = body.restore;
       if (!r || r.userId !== userId || r.date !== date || r.batch !== batch) throw new ApiFail("bad_request", "This undo does not match the day. Reload and change it by hand.");
+      if (date < today) throw new ApiFail("bad_request", "This day has passed, so it cannot be put back.", { fields: ["date"] });
       if (weekday(date) === 0) throw new ApiFail("bad_request", "There is no OPD on Sundays.", { fields: ["date"] });
       args.p_insert.push({ user_id: userId, date, batch, pinned: r.pinned });
       args.p_events.push({ ...base, action: "added", to_date: date, to_batch: batch, facts: { by: "undo", origin: r.origin } });
@@ -216,8 +217,8 @@ export async function adminDayAction(db: Db, body: ClinicOpdDayActionBody, actor
   const version = r.version ?? body.version + 1;
   const changed = (r.inserted ?? 0) + (r.deleted ?? 0) + args.p_pin.length;
   if (body.action === "restore" && body.restore) {
-    await restoreAfter(db, cohortId, userId, date, batch, body.restore);
-    return { version, changed, undo: null };
+    const note = await restoreAfter(db, cohortId, userId, date, batch, body.restore, actor);
+    return { version, changed, undo: null, ...(note ? { note } : {}) };
   }
   let blockMade = false;
   if (body.action === "remove" && body.blockDate) {
@@ -254,18 +255,41 @@ async function awayRowOf(db: Db, cohortId: string, userId: string, date: string)
 const ORIGINS = ["legacy", "round", "engine", "admin"] as const;
 const originOf = (o: string | null | undefined): ClinicOpdDayUndo["origin"] => (ORIGINS as readonly string[]).includes(o ?? "") ? (o as ClinicOpdDayUndo["origin"]) : "admin";
 
+export const RESTORE_NOTES = {
+  origin: "Day put back. It now counts as set by hand, so the planner will not move it.",
+  block: "Day put back; the blocked date could not be cleared. Remove it in Details only staff see.",
+  away: "Day put back; the student's own away mark could not be put back. Add it in Details only staff see.",
+} as const;
+
 /**
  * After a restore was written (origin admin, the original pin): give the day back its own origin,
- * remove the block the remove made, and put back the student's own away mark it replaced.
+ * remove the block the remove made, and put back the student's own away mark it replaced. What was
+ * blocked and replaced is read from the history the remove wrote, never from the browser. Answers
+ * a plain line when a follow-up step did not work (the day itself is back either way).
  */
-async function restoreAfter(db: Db, cohortId: string, userId: string, date: string, batch: string, r: ClinicOpdDayUndo): Promise<void> {
+async function restoreAfter(db: Db, cohortId: string, userId: string, date: string, batch: string, r: ClinicOpdDayUndo, actor: string): Promise<string | null> {
+  const notes: string[] = [];
+  const failed = (res: unknown) => Boolean((res as { error?: unknown } | null)?.error);
   if (r.origin !== "admin") {
-    await db.from("clinic_opd_assignments").update({ origin: r.origin }).eq("cohort_id", cohortId).eq("user_id", userId).eq("date", date).eq("batch", batch).eq("state", "published").eq("origin", "admin");
+    const res = await db.from("clinic_opd_assignments").update({ origin: r.origin }).eq("cohort_id", cohortId).eq("user_id", userId).eq("date", date).eq("batch", batch).eq("state", "published").eq("origin", "admin");
+    if (failed(res)) notes.push(RESTORE_NOTES.origin);
   }
   if (r.unblock) {
-    await db.from("clinic_opd_away").delete().eq("cohort_id", cohortId).eq("user_id", userId).eq("date", date).eq("kind", "blocked");
-    if (r.awayBefore) {
-      await db.from("clinic_opd_away").upsert({ cohort_id: cohortId, user_id: userId, date, kind: "away", reason: r.awayBefore.reason, created_by: r.awayBefore.createdBy }, { onConflict: "cohort_id,user_id,date" });
+    // The remove's own history row says whether it made the block and whose away mark it replaced.
+    const ev = (await db.from("clinic_opd_events").select("facts, created_at").eq("cohort_id", cohortId).eq("user_id", userId).eq("action", "removed").eq("from_date", date).order("created_at", { ascending: false }).limit(1)) as { data: { facts?: Record<string, unknown> | null }[] | null; error: unknown };
+    const facts = (ev.data?.[0]?.facts ?? null) as { blocked?: boolean; replacedAway?: { reason?: string | null; createdBy?: string | null } } | null;
+    if (failed(ev) || !facts?.blocked) {
+      notes.push(RESTORE_NOTES.block);
+    } else {
+      const del = await db.from("clinic_opd_away").delete().eq("cohort_id", cohortId).eq("user_id", userId).eq("date", date).eq("kind", "blocked");
+      if (failed(del)) notes.push(RESTORE_NOTES.block);
+      else if (facts.replacedAway) {
+        const put = await db
+          .from("clinic_opd_away")
+          .upsert({ cohort_id: cohortId, user_id: userId, date, kind: "away", reason: facts.replacedAway.reason ?? null, created_by: facts.replacedAway.createdBy ?? actor }, { onConflict: "cohort_id,user_id,date" });
+        if (failed(put)) notes.push(RESTORE_NOTES.away);
+      }
     }
   }
+  return notes.length ? notes.join(" ") : null;
 }
