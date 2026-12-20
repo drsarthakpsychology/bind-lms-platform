@@ -5,6 +5,7 @@
  * missing number 0, an unknown state a quiet default, so a server that sends
  * a little more or a little less never crashes the app.
  */
+import { byName } from "@/admin/find";
 import { arr, bool, num, numOr, obj, str, strOr } from "@/admin/safe";
 import * as C from "./contract";
 import { addDays, minutesOf, todayIST } from "./logic";
@@ -322,18 +323,28 @@ export function sessionDetail(v: unknown): C.AdminSessionDetail {
     .map((o) => {
       const inAt = strOr(o.inAt);
       const outAt = strOr(o.outAt);
-      return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt), onTime: bool(o.onTime), onTimeBy: strOr(o.onTimeBy), onTimeAt: strOr(o.onTimeAt) };
+      return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt), onTime: bool(o.onTime), onTimeBy: strOr(o.onTimeBy), onTimeAt: strOr(o.onTimeAt) };
     })
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort(byName);
   const t = tracking(r.tracking);
   const ec = r.endCounts && typeof r.endCounts === "object" ? obj(r.endCounts) : null;
   return { session: { ...session(r.session), counts: counts(r.counts), tracking: t }, roster, open: bool(r.open), lateMinutes: num(r.lateMinutes, 10), tracking: t, endCounts: ec ? { checkOut: num(ec.checkOut), checkedIn: num(ec.checkedIn), expected: num(ec.expected) } : null };
 }
 
-/** POST .../attendance/bulk and .../attendance/on-time: how many changed, and the list now. */
-export function bulkResult(v: unknown): { changed: number; skipped: number; live: C.AdminSessionDetail; onTimeSaved: boolean; outLater: boolean } {
+/**
+ * POST .../attendance (one mark by hand): the list now, and whether this mark
+ * CREATED the check-in or check-out. `made` is null from a server that does
+ * not say (then nothing is claimed either way, and no Undo is offered).
+ */
+export function handMarkResult(v: unknown): { live: C.AdminSessionDetail; made: boolean | null } {
+  const m = obj(v).madeMark;
+  return { live: sessionDetail(v), made: typeof m === "boolean" ? m : null };
+}
+
+/** POST .../attendance/bulk and .../attendance/on-time: how many changed, and the list now. `made`: whose check-in or check-out this call created (null when the server does not say). */
+export function bulkResult(v: unknown): { changed: number; skipped: number; live: C.AdminSessionDetail; onTimeSaved: boolean; outLater: boolean; made: string[] | null } {
   const r = obj(v);
-  return { changed: num(r.changed), skipped: num(r.skipped), live: sessionDetail(r.live), onTimeSaved: r.onTimeSaved !== false, outLater: r.outLater === true };
+  return { changed: num(r.changed), skipped: num(r.skipped), live: sessionDetail(r.live), onTimeSaved: r.onTimeSaved !== false, outLater: r.outLater === true, made: Array.isArray(r.made) ? r.made.filter((x): x is string => typeof x === "string") : null };
 }
 
 /** GET /clinic/admin/attendance/sessions */
@@ -377,6 +388,7 @@ export function trackers(v: unknown): C.ClinicStudents {
         return {
           studentId: str(o.userId),
           name: str(o.name, str(o.roll, "Student")),
+          roll: strOr(o.roll),
           batch: oneOrNull(o.batch, BATCHES),
           leaveAllowance: l.allowance,
           leavesUsed: l.used,

@@ -100,7 +100,7 @@ function SessionSheet({ open, onClose, cohorts, cohortId, slot, oneOff }: { open
             {error}
           </T>
         ) : null}
-        <Button label="Save" busy={!!busy} onPress={() => void go()} testID="slot-save" />
+        <Button label="Save" busy={!!busy} onPress={() => go()} testID="slot-save" />
       </View>
     </Sheet>
   );
@@ -134,7 +134,7 @@ function MoveSheet({ s, onClose }: { s: AdminSession; onClose: () => void }) {
           </View>
         </View>
         <Field label="Note to students" value={note} onChangeText={setNote} error={error} maxLength={200} placeholder="For example: moved because of the holiday" testID="move-note" />
-        <Button label="Move" busy={!!busy} onPress={() => void go()} testID="move-save" />
+        <Button label="Move" busy={!!busy} onPress={() => go()} testID="move-save" />
       </View>
     </Sheet>
   );

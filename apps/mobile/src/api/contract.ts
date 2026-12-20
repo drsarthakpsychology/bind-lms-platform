@@ -654,7 +654,7 @@ export type CompleteLectureResult = { completed: true; next: { id: string; title
 // The save outbox (same shapes as the website's /api/save)
 // ---------------------------------------------------------------------------
 
-export type SaveKind = "progress" | "complete" | "learn" | "history" | "events";
+export type SaveKind = "progress" | "complete" | "learn" | "history" | "events" | "practice";
 
 export type SaveItem =
   | { id: string; kind: "progress"; payload: { lessonId: string; watched: number; duration: number } }
@@ -1145,7 +1145,18 @@ export type ReminderPrefs = {
 };
 
 /** The `data` object of every push the server sends. */
-export type PushData = { notificationId: string; type: string; target: AppTarget };
+export type PushData = {
+  notificationId: string;
+  type: string;
+  target: AppTarget;
+  /** Admin notices only: which one, and the doubt id, person key or student id a tap opens. */
+  admin?: AdminPushKind | AdminAlertKind;
+  id?: string | null;
+};
+/** The three admin phone notices (GET/PUT /admin/push-preferences turns each on or off). */
+export type AdminPushKind = "new_doubt" | "new_enquiry" | "falling_behind";
+/** Admin phone notices with no switch of their own (a safety net, always sent): a session started and nobody pressed Start tracking; `id` is the session. */
+export type AdminAlertKind = "session_not_tracked";
 
 // ---------------------------------------------------------------------------
 // Doubts
@@ -1775,6 +1786,8 @@ export type ClinicLiveAttendance = {
   tracking?: ClinicTracking;
   /** How many students Check everyone out and Give full attendance would act on now. */
   endCounts?: { checkOut: number; checkedIn: number; expected: number };
+  /** Only on the reply to a mark by hand: this mark CREATED the check-in or check-out (so Undo may remove it). False when a time was already there and was kept or changed. */
+  madeMark?: boolean;
 };
 /** POST /clinic/admin/sessions/:id/attendance: mark by hand. `at` defaults to now (or session start for "in" after it ended). */
 export type ClinicManualMarkBody = { userId: string; direction: ClinicDirection | "clear"; at?: string; note?: string };
@@ -1904,12 +1917,14 @@ export type ClinicTrackingBody = { action: "start" | "stop" | "resume" | "end" |
  * in/out: mark by hand at `at` (default now); onTime true counts IN as on time, false uses the late rule.
  * on_time / late_rule: change only how IN counts. clear: remove the marks. clear_out: remove only a check-out added by hand.
  */
+/** In or out with no `at` never replaces a time already there. clear_out with `note` (even empty) also sets the note back to it. */
 export type ClinicBulkMarkBody = { userIds: string[]; action: "in" | "out" | "clear" | "clear_out" | "on_time" | "late_rule"; at?: string; note?: string; onTime?: boolean };
 /** POST /clinic/admin/sessions/:id/attendance/on-time: everyone who checked in, or everyone expected, present and on time. */
 export type ClinicOnTimeAllBody = { scope: "checked_in" | "expected"; note?: string };
 /** `onTimeSaved` (give full attendance only): false before the database step, when the times were filled but "on time" could not be saved yet. */
 /** `outLater` (give full attendance only): the session is still running, so no check-outs were written. */
-export type ClinicBulkMarkResult = { changed: number; skipped: number; live: ClinicLiveAttendance; onTimeSaved?: boolean; outLater?: boolean };
+/** `made` (marks for the students picked): the students whose check-in or check-out this call CREATED (so Undo may remove it). */
+export type ClinicBulkMarkResult = { changed: number; skipped: number; live: ClinicLiveAttendance; onTimeSaved?: boolean; outLater?: boolean; made?: string[] };
 /** POST /clinic/admin/sessions/:id/attendance/check-out-all: everyone checked in with no check-out, out at `at` (default the planned end, or now while running). */
 export type ClinicCheckOutAllBody = { at?: string; note?: string };
 /** POST /clinic/admin/sessions/:id/attendance/full: in at the planned start and out at the planned end where missing, counted on time. Body: ClinicOnTimeAllBody. */

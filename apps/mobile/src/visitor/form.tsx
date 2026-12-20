@@ -11,7 +11,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 import Svg from "react-native-svg";
 
 import { Flame, T } from "@/ds";
-import { curves, DrawInk, dur, Press, shakeMove, shakeX, springs, usePressScale } from "@/motion";
+import { curves, DrawInk, dur, Press, shakeMove, shakeX, springs, usePressScale, PressFeel } from "@/motion";
 import { fonts, layout, space, type as scale, useTheme } from "@/theme";
 
 /** Moves a view side to side once when `n` changes (a wrong answer). */
@@ -132,7 +132,7 @@ export function AuthField({ label, error, hint, secret, area, icon: Icon, inputR
 export function SubmitButton({ label, busyLabel, doneLabel, state, onPress, testID }: { label: string; busyLabel: string; doneLabel: string; state: "idle" | "busy" | "done"; onPress: () => void; testID?: string }) {
   const c = useTheme();
   const reduce = useReducedMotion();
-  const { style: pressed, handlers } = usePressScale(0.97);
+  const { style: pressed, handlers, gesture, depth } = usePressScale(0.97, false, state === "idle");
   const face = useSharedValue(0); // 0 idle, 1 busy, 2 done
   React.useEffect(() => {
     const to = state === "idle" ? 0 : state === "busy" ? 1 : 2;
@@ -140,6 +140,7 @@ export function SubmitButton({ label, busyLabel, doneLabel, state, onPress, test
   }, [state, reduce, face]);
   const blocked = state !== "idle";
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={state === "idle" ? label : state === "busy" ? busyLabel : doneLabel} accessibilityState={{ busy: state === "busy", disabled: blocked }} disabled={blocked} {...handlers} onPress={onPress}>
       <Animated.View style={[{ height: 56, borderRadius: 28, backgroundColor: c.lime, overflow: "hidden" }, pressed]}>
         <Face n={0} face={face}>
@@ -168,6 +169,7 @@ export function SubmitButton({ label, busyLabel, doneLabel, state, onPress, test
         </Face>
       </Animated.View>
     </Pressable>
+    </PressFeel>
   );
 }
 

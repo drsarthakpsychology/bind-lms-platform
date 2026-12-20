@@ -86,7 +86,7 @@ function LessonSheet({ lesson, statusReady, onClose, onNotice }: { lesson: Admin
           {viewOnly ? null : (
             <>
               <Field label="Title" value={title} onChangeText={setTitle} error={error} maxLength={200} testID="lesson-title" />
-              <Button label={changedTitle ? "Save title" : "No changes"} disabled={!changedTitle} busy={busy === "lesson-title"} onPress={() => void rename()} testID="lesson-title-save" />
+              <Button label={changedTitle ? "Save title" : "No changes"} disabled={!changedTitle} busy={busy === "lesson-title"} onPress={() => rename()} testID="lesson-title-save" />
             </>
           )}
           <Button kind="text" full label="Close" onPress={onClose} />

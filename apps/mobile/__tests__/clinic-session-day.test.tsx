@@ -240,6 +240,8 @@ describe("Count as on time", () => {
     await wf(() => expect(screen.getByTestId("roster-u-student-undo")).toBeTruthy());
     expect(screen.getByText(new RegExp(`On time, set by Admin\\. In ${L.clockOf(late)}`))).toBeTruthy();
     expect(clinicMock.state().scans[`${c.id}|u-student`]!.inAt).toBe(late);
+    // A real thumb: a send button takes no second press within half a second of the first (src/ds/press-lock.ts).
+    await new Promise((r) => setTimeout(r, 550));
     await fireEvent.press(screen.getByTestId("roster-u-student-undo"));
     await wf(() => expect(clinicMock.state().scans[`${c.id}|u-student`]!.onTime).toBeNull());
   });

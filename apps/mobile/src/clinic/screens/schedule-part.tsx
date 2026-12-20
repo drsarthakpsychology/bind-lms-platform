@@ -89,7 +89,7 @@ function TeamChat({ team }: { team: NonNullable<NonNullable<W.ClinicMyRound["sch
             {"Add your team's group chat link"}
           </T>
           <Field label="Group chat link" value={link} onChangeText={setLink} autoCapitalize="none" autoCorrect={false} keyboardType="url" maxLength={300} placeholder="https://" error={bad ? "Paste a link that starts with https://" : undefined} testID="team-chat-field" />
-          <Button label="Save" busy={busy} disabled={bad || (!link.trim() && !team.chatLink)} needsServer onPress={() => void save()} testID="team-chat-save" />
+          <Button label="Save" busy={busy} disabled={bad || (!link.trim() && !team.chatLink)} needsServer onPress={() => save()} testID="team-chat-save" />
         </View>
       ) : (
         <T v="small" tone="muted" testID="team-chat-wait">

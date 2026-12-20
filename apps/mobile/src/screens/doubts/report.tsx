@@ -48,8 +48,8 @@ export function ReportSheet({ target, onClose }: { target: ReportTarget | null; 
     <Sheet open={target !== null} onClose={onClose} title={`Report this ${thing}`} testID="doubt-report">
       <View style={{ gap: space[3] }}>
         <T tone="muted">Faculty will look at it. The person is not told who reported.</T>
-        <Button kind="danger" label={`Report this ${thing}`} busy={busy === "content"} disabled={busy === "person"} onPress={() => void send("content")} testID="doubt-report-content" />
-        <Button kind="quiet" label="Report the person who wrote it" busy={busy === "person"} disabled={busy === "content"} onPress={() => void send("person")} testID="doubt-report-person" />
+        <Button kind="danger" label={`Report this ${thing}`} busy={busy === "content"} disabled={busy === "person"} onPress={() => send("content")} testID="doubt-report-content" />
+        <Button kind="quiet" label="Report the person who wrote it" busy={busy === "person"} disabled={busy === "content"} onPress={() => send("person")} testID="doubt-report-person" />
         <Button kind="text" full label="Cancel" onPress={onClose} testID="doubt-report-cancel" />
       </View>
     </Sheet>

@@ -191,7 +191,8 @@ const slotBody = (d: C.SlotDraft): W.ClinicSlotBody => ({ cohortIds: d.cohortIds
 
 export const adminClinicCalls = {
   code: async (sessionId: string) => S.showCode(await get(`/clinic/admin/sessions/${enc(sessionId)}/code`)),
-  mark: async (sessionId: string, studentId: string, state: C.MarkState, note: string) => S.sessionDetail(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/attendance`, { userId: studentId, direction: state === "missing" ? "clear" : state, note } satisfies W.ClinicManualMarkBody)),
+  /** One mark by hand, now. The note is optional. The server never replaces a time already there; `made` says whether this mark created it. */
+  mark: async (sessionId: string, studentId: string, state: C.MarkState, note?: string) => S.handMarkResult(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/attendance`, { userId: studentId, direction: state === "missing" ? "clear" : state, ...(note ? { note } : {}) } satisfies W.ClinicManualMarkBody)),
   /** Start tracking (scans are taken only after it), stop check-in, or start check-in again. */
   track: async (sessionId: string, action: W.ClinicTrackingBody["action"]) => S.sessionDetail(await api.post<unknown>(`/clinic/admin/sessions/${enc(sessionId)}/tracking`, { action } satisfies W.ClinicTrackingBody)),
   /** One action for many students: in or out at a time (counted on time or not), on time, late rule, clear. */

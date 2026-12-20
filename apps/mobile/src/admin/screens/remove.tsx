@@ -112,7 +112,7 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
             </T>
             {step === "remove" ? <Field label="Why? (only admins see this)" value={note} onChangeText={setNote} maxLength={200} placeholder="For example: left the course" testID="remove-note" /> : null}
             {step === "delete" ? <Field label={`Type ${target.confirmWord} to confirm`} value={typed} onChangeText={setTyped} autoCapitalize="none" autoCorrect={false} testID="remove-typed" /> : null}
-            <Button kind={step === "restore" ? "primary" : "danger"} label={step === "remove" ? "Remove access" : step === "delete" ? "Delete account for good" : "Restore access"} busy={busy === "remove"} disabled={!ok} onPress={() => void go()} testID="remove-confirm" />
+            <Button kind={step === "restore" ? "primary" : "danger"} label={step === "remove" ? "Remove access" : step === "delete" ? "Delete account for good" : "Restore access"} busy={busy === "remove"} disabled={!ok} onPress={() => go()} testID="remove-confirm" />
             <Button kind="text" full label={start || target.state === "removed" ? "Cancel" : "Back"} onPress={() => (start || target.state === "removed" ? onClose() : setStep("menu"))} />
           </>
         ) : null}
@@ -182,7 +182,7 @@ function RequestLine({ r, canWrite, onDelete }: { r: RemovalRequest; canWrite: b
       ) : canWrite ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
           {r.accountGone ? null : <SmallButton label="Approve and delete" danger onPress={() => onDelete(r)} testID={`request-approve-${r.id}`} />}
-          <SmallButton label="Decline" busy={busy === "decline"} onPress={() => void run("lock", () => removalCalls.decline(r.id), { tag: "decline", done: "Request declined. The account stays." })} testID={`request-decline-${r.id}`} />
+          <SmallButton label="Decline" busy={busy === "decline"} onPress={() => run("lock", () => removalCalls.decline(r.id), { tag: "decline", done: "Request declined. The account stays." })} testID={`request-decline-${r.id}`} />
         </View>
       ) : null}
     </View>

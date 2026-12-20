@@ -223,7 +223,7 @@ export function AdminIssueScreen() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
           <Button kind="text" label={step === 0 ? "Cancel" : "Back"} onPress={back} testID="issue-back" />
           <View style={{ flex: 1 }}>
-            <Button label={last ? `Issue ${plural(d.recipients.length, "certificate")}` : "Next"} busy={busy === "issue-certificate"} onPress={() => void next()} testID="issue-next" />
+            <Button label={last ? `Issue ${plural(d.recipients.length, "certificate")}` : "Next"} busy={busy === "issue-certificate"} onPress={() => next()} testID="issue-next" />
           </View>
         </View>
       }

@@ -1,3 +1,4 @@
+import type { AdminAlertKind, AdminPushKind } from "@/api/contract";
 /**
  * The shapes the admin screens read. The server's own types are in
  * ./contract.ts (copied from src/lib/app-api/contract-practise-admin.ts);
@@ -258,10 +259,9 @@ export type StudentMessage = { id: string; title: string; at: string; opened: bo
 
 /* ------------------------------------------------------------------ push */
 
-export type AdminPushKind = "new_doubt" | "new_enquiry" | "falling_behind";
+// One copy of these, in the app's contract (src/api/contract.ts), the same as the server's.
+export type { AdminAlertKind, AdminPushKind };
 /** Extra field on PushData for admin notices. */
-/** A safety-net notice with no switch of its own: a session started and nobody pressed Start tracking (`id`: the session). */
-export type AdminAlertKind = "session_not_tracked";
 export type AdminPushData = { admin: AdminPushKind | AdminAlertKind; id?: string | null };
 export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBehind: boolean };
 

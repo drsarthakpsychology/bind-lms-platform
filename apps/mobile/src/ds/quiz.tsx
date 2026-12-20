@@ -7,7 +7,7 @@ import Svg, { Path } from "react-native-svg";
 import { Rich } from "@/study/rich";
 import { haptic } from "@/lib/haptics";
 import { settingsStore } from "@/lib/settings";
-import { curves, dur, presets, shakeMove, shakeX, springs, usePressScale } from "@/motion";
+import { curves, dur, presets, shakeMove, shakeX, PressFeel, springs, usePressScale } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { T } from "./text";
 
@@ -40,7 +40,7 @@ export function DrawMark({ kind, color, size = 20 }: { kind: "tick" | "cross"; c
 export function OptionRow({ index, text, state = "idle", onPress, testID, disabled }: { index: number; text: string; state?: OptionState; onPress?: () => void; testID?: string; disabled?: boolean }) {
   const c = useTheme();
   const reduce = useReducedMotion();
-  const press = usePressScale(0.98);
+  const press = usePressScale(0.98, false, !disabled && !!onPress);
   const pop = useSharedValue(1);
   const x = useSharedValue(0);
   const last = React.useRef(state);
@@ -59,6 +59,7 @@ export function OptionRow({ index, text, state = "idle", onPress, testID, disabl
   return (
     <Animated.View style={shake}>
       <Animated.View style={disabled ? null : press.style}>
+        <PressFeel gesture={press.gesture} depth={press.depth}>
         <Pressable
           testID={testID}
           accessibilityRole="radio"
@@ -80,6 +81,7 @@ export function OptionRow({ index, text, state = "idle", onPress, testID, disabl
           <Rich text={text} style={{ flex: 1 }} />
           {state === "right" ? <DrawMark kind="tick" color={c.dark ? c.primary : c.ink} /> : state === "wrong" ? <DrawMark kind="cross" color={c.danger} /> : null}
         </Pressable>
+        </PressFeel>
       </Animated.View>
     </Animated.View>
   );

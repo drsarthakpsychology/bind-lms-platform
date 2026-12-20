@@ -191,12 +191,8 @@ export function ClinicSessionSkeleton() {
         <Skeleton w="60%" h={16} />
       </View>
       <Box h={120} />
-      <View style={{ gap: space[2] }}>
-        <TileLine n={2} />
-        <TileLine n={2} />
-      </View>
-      <SkeletonChips n={4} />
-      <Rows n={4} />
+      <SkeletonChips n={2} />
+      <Rows n={6} />
     </SkeletonGroup>
   );
 }

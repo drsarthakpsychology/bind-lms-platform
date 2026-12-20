@@ -283,6 +283,8 @@ describe("Case tools", () => {
     await press("casefile-close");
     await press("casefile-dx-fnd");
     await press("casefile-claim-c1");
+    // A real thumb: a send button takes no second press within half a second of the first (src/ds/press-lock.ts).
+    await new Promise((r) => setTimeout(r, 550));
     await press("casefile-submit");
     await waitFor(() => expect(screen.getByText("The evidence chain")).toBeTruthy());
     expect(screen.getByTestId("casefile-next")).toBeTruthy();

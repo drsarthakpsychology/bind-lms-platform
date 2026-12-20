@@ -519,7 +519,8 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       const line = state === "ended" ? `Ended at ${clock(t!.endedAt!)}` : state === "tracking" ? `Tracking since ${clock(t!.startedAt)}` : state === "stopped" ? `Check-in ended at ${clock(t!.stoppedAt!)}, check-out still open` : state === "not_started" ? "Not started" : state === "cancelled" ? "Cancelled" : t ? "Ended" : "Not tracked";
       return { ready: true, state, startedAt: t?.startedAt ?? null, stoppedAt: t?.stoppedAt ?? null, line, onTimeUntil: t ? new Date(Date.parse(t.startedAt) + s.settings.lateMinutes * 60_000).toISOString() : null, canStart: !t && !x.cancelled && x.date === today, endedAt: t?.endedAt ?? null, canEnd: !!t && !t.endedAt && !x.cancelled && x.date === today, canReopen: !!t?.endedAt && x.date === today && now() <= Date.parse(iso(x.date, x.end)) + 3600_000 };
     };
-    const bulk = (x: Sess, ids: string[], action: string, at: string | null, onTime: boolean | undefined, note: string | null) => {
+    // As the server (src/lib/clinic/hand-mark.ts): in or out with no time chosen never replaces a time already there. `made`: whose check-in or check-out this call created.
+    const bulk = (x: Sess, ids: string[], action: string, at: string | null, onTime: boolean | undefined, note: string | null, made?: Set<string>) => {
       let changed = 0;
       for (const id of ids) {
         const key = sk(x.id, id);
@@ -532,12 +533,22 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
           }
         } else if (action === "in") {
           const t = at ?? (x.date === today ? nowIso() : iso(x.date, x.start));
+          if (cur?.inAt && !at) {
+            // The time stays; "on time" and a note are still saved.
+            if (onTime === undefined && !note) continue;
+            s.scans[key] = { ...cur, note: note ?? cur.note ?? null, onTime: ot };
+            changed++;
+            continue;
+          }
           if (cur?.outAt && cur.outAt < t) continue;
+          if (!cur?.inAt) made?.add(id);
           s.scans[key] = { inAt: t, outAt: cur?.outAt ?? null, manual: true, note: note ?? cur?.note ?? null, onTime: ot };
           changed++;
         } else if (action === "out") {
           const t = at ?? (x.date === today ? nowIso() : iso(x.date, x.end));
           if (!cur?.inAt || cur.inAt > t) continue;
+          if (cur.outAt && !at) continue;
+          if (!cur.outAt) made?.add(id);
           s.scans[key] = { ...cur, outAt: t, manual: true, note: note ?? cur.note };
           changed++;
         } else if (action === "on_time") {
@@ -733,8 +744,9 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       if (!x) return fail(404, "not_found", "That session is not here.");
       const ids = Array.isArray(body.userIds) ? (body.userIds as string[]) : [];
       if (!ids.length || ids.some((id) => !studentOf(s, id))) return fail(400, "bad_request", "One of those students is not in this session's cohort.");
-      const changed = bulk(x, ids, String(body.action), typeof body.at === "string" ? body.at : null, typeof body.onTime === "boolean" ? body.onTime : undefined, typeof body.note === "string" && body.note.trim() ? body.note.trim() : null);
-      return ok<W.ClinicBulkMarkResult>({ changed, skipped: ids.length - changed, live: live(x) });
+      const made = new Set<string>();
+      const changed = bulk(x, ids, String(body.action), typeof body.at === "string" ? body.at : null, typeof body.onTime === "boolean" ? body.onTime : undefined, typeof body.note === "string" && body.note.trim() ? body.note.trim() : null, made);
+      return ok<W.ClinicBulkMarkResult>({ changed, skipped: ids.length - changed, live: live(x), made: [...made] });
     }
     if ((m = is("POST", "/clinic/admin/sessions/:id/attendance/on-time"))) {
       const x = findS(m[0]!);
@@ -793,11 +805,29 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       const key = sk(x.id, p.id);
       const note = typeof b.note === "string" && b.note.trim() ? b.note.trim() : null;
       const at = x.date === today ? nowIso() : iso(x.date, x.start);
-      if (b.direction === "clear") delete s.scans[key];
-      else if (b.direction === "out") s.scans[key] = { inAt: s.scans[key]?.inAt ?? iso(x.date, x.start), outAt: x.date === today ? nowIso() : iso(x.date, x.end), manual: true, note };
-      else if (b.direction === "in") s.scans[key] = { inAt: s.scans[key]?.inAt ?? at, outAt: s.scans[key]?.outAt ?? null, manual: true, note };
-      else return fail(400, "bad_request", "Say in, out or clear.");
-      return ok(live(x));
+      // As the server: a mark with no time never replaces a time already there, and says whether it made the mark.
+      const cur = s.scans[key];
+      let madeMark = false;
+      if (b.direction === "clear") {
+        delete s.scans[key];
+        return ok(live(x));
+      } else if (b.direction === "out") {
+        if (!cur?.inAt) return fail(400, "bad_request", "Mark them in first.");
+        if (cur.outAt) {
+          if (note) s.scans[key] = { ...cur, note };
+        } else {
+          s.scans[key] = { ...cur, outAt: x.date === today ? nowIso() : iso(x.date, x.end), manual: true, note: note ?? cur.note ?? null };
+          madeMark = true;
+        }
+      } else if (b.direction === "in") {
+        if (cur?.inAt) {
+          if (note) s.scans[key] = { ...cur, note };
+        } else {
+          s.scans[key] = { inAt: at, outAt: cur?.outAt ?? null, manual: true, note };
+          madeMark = true;
+        }
+      } else return fail(400, "bad_request", "Say in, out or clear.");
+      return ok({ ...live(x), madeMark });
     }
     if (is("GET", "/clinic/admin/leave")) {
       const status = query.status || "pending";

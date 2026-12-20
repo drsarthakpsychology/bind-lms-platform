@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 import * as React from "react";
 
 import type * as W from "@/api/contract";
@@ -159,6 +159,21 @@ describe("OPD teams: admin", () => {
     });
     await wf(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post).toHaveBeenCalledWith("/clinic/admin/opd/teams", { cohortId: "c2", batch: "morning", leadIds: ["m0", "m6"] });
+  });
+
+  it("finder: a name typed shows that student's team at once, and a tap opens the same sheet as their team card", async () => {
+    await render(<AdminTeamsScreen />);
+    await wf(() => expect(screen.getByTestId("team-find-search")).toBeTruthy());
+    expect(within(screen.getByTestId("screen-pinned")).getByTestId("team-find-search")).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId("team-find-search"), "esh");
+    await wf(() => expect(screen.getByTestId("team-found-e1")).toBeTruthy());
+    expect(screen.getByText("Evening · Team Cortex")).toBeTruthy();
+    // Nothing else stands between the box and the answer.
+    expect(screen.queryByTestId("make-morning")).toBeNull();
+    expect(screen.queryByTestId("team-found-m0")).toBeNull();
+    await fireEvent.press(screen.getByTestId("team-found-e1"));
+    await wf(() => expect(screen.getByTestId("member-sheet")).toBeTruthy());
+    expect(screen.getByTestId("member-remove")).toBeTruthy();
   });
 
   it("day requests and the schedule", async () => {

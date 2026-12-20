@@ -9,11 +9,12 @@ import { messageOf } from "@/api/errors";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { Button, Field, Row, RowList, RowsSkeleton, T } from "@/ds";
-import { EmptyState, Screen, Locked } from "../ui";
+import { EmptyState, Locked, Pinned, Screen } from "../ui";
+import { ListFinder, useListFind } from "../finder";
 import { space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useAdminDoubt, useAdminDoubts, useRefreshAdmin } from "../api";
 import { ago, type Tone } from "../format";
-import { ConfirmSheet, Loaded, Notice, ScrollTabs, SmallButton, Status, Tag } from "../kit";
+import { ConfirmSheet, Loaded, Notice, Quiet, ScrollTabs, SmallButton, Status, Tag } from "../kit";
 import { useAdminRole, VIEW_ONLY_LINE } from "../role";
 
 export function doubtState(d: Pick<DoubtRow, "status" | "replies" | "lastReplyBy">): { tone: Tone; label: string } {
@@ -39,7 +40,6 @@ type V = (typeof VIEWS)[number]["id"];
 
 /** Doubts and concerns: what is waiting first. A row opens the doubt to answer it. */
 export function AdminDoubtsScreen() {
-  const c = useTheme();
   const params = useLocalSearchParams<{ view?: string }>();
   const [view, setView] = React.useState<V>(VIEWS.some((v) => v.id === params.view) ? (params.view as V) : "waiting");
   const q = useAdminDoubts(view === "complaint" ? "complaint" : "");
@@ -48,21 +48,36 @@ export function AdminDoubtsScreen() {
     <Screen title="Doubts and concerns" lead="Private concerns are seen only by the student and the VIBHA team." testID="admin-doubts" gap={space[5]} onRefresh={refresh} refreshing={refreshing}>
       <ScrollTabs tabs={VIEWS} value={view} onChange={setView} />
       <Loaded q={q} soon what="doubts" skeleton={<RowsSkeleton rows={5} />}>
-        {(d) => {
-          const items = view === "waiting" ? d.items.filter(isWaiting) : d.items;
-          return items.length ? (
-            <RowList>
-              {items.map((x) => {
-                const st = doubtState(x);
-                return <Row key={x.id} testID={`doubt-${x.id}`} icon={x.kind === "complaint" ? <ShieldAlert size={18} color={c.alertFg} accessibilityLabel="Private concern" /> : undefined} title={x.title} meta={`${x.author} · ${ago(x.createdAt)}${x.replies ? ` · ${x.replies} ${x.replies === 1 ? "reply" : "replies"}` : ""}`} trailing={<Status tone={st.tone}>{st.label}</Status>} onPress={() => pushOnce(`/admin/doubt/${x.id}`)} />;
-              })}
-            </RowList>
-          ) : (
-            <EmptyState mood={view === "waiting" ? "clear" : "empty"} title={view === "waiting" ? "Nothing waiting" : "No doubts yet"} body={view === "waiting" ? "Every doubt has an answer." : "Doubts students ask show here."} />
-          );
-        }}
+        {(d) => <DoubtList items={view === "waiting" ? d.items.filter(isWaiting) : d.items} view={view} />}
       </Loaded>
     </Screen>
+  );
+}
+
+// Found by the student's name or by a word of the question.
+const doubtPerson = (x: DoubtRow) => ({ name: `${x.author} ${x.title}` });
+const DOUBT_NOUN = { one: "doubt", many: "doubts" };
+
+function DoubtList({ items, view }: { items: DoubtRow[]; view: V }) {
+  const c = useTheme();
+  const find = useListFind({ items, person: doubtPerson });
+  if (!items.length) return <EmptyState mood={view === "waiting" ? "clear" : "empty"} title={view === "waiting" ? "Nothing waiting" : "No doubts yet"} body={view === "waiting" ? "Every doubt has an answer." : "Doubts students ask show here."} />;
+  return (
+    <>
+      <Pinned>
+        <ListFinder find={find} placeholder="Find by student or question" noun={DOUBT_NOUN} testID="doubt-find" />
+      </Pinned>
+      {find.rows.length ? (
+        <RowList still>
+          {find.rows.map((x) => {
+            const st = doubtState(x);
+            return <Row key={x.id} testID={`doubt-${x.id}`} icon={x.kind === "complaint" ? <ShieldAlert size={18} color={c.alertFg} accessibilityLabel="Private concern" /> : undefined} title={x.title} meta={`${x.author} · ${ago(x.createdAt)}${x.replies ? ` · ${x.replies} ${x.replies === 1 ? "reply" : "replies"}` : ""}`} trailing={<Status tone={st.tone}>{st.label}</Status>} onPress={() => pushOnce(`/admin/doubt/${x.id}`)} />;
+          })}
+        </RowList>
+      ) : (
+        <Quiet>No doubt matches. Try the student's name or one word of the question.</Quiet>
+      )}
+    </>
   );
 }
 
@@ -99,7 +114,7 @@ export function AdminDoubtScreen() {
     if (r) setText("");
   };
   return (
-    <Screen title="Doubt" testID="admin-doubt" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={q.data && q.data.status !== "hidden" ? <Locked><Button label="Post answer" busy={busy === "answer-doubt"} onPress={() => void answer()} testID="doubt-answer" /></Locked> : undefined}>
+    <Screen title="Doubt" testID="admin-doubt" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={q.data && q.data.status !== "hidden" ? <Locked><Button label="Post answer" busy={busy === "answer-doubt"} onPress={() => answer()} testID="doubt-answer" /></Locked> : undefined}>
       <Loaded q={q} soon what="this doubt" skeleton={<RowsSkeleton rows={4} />}>
         {(d) => {
           const st = doubtState({ status: d.status, replies: d.replies.length });
@@ -136,7 +151,7 @@ export function AdminDoubtScreen() {
                     <View style={{ gap: space[2] }}>
                       <Field label="Answer as the VIBHA team" value={text} onChangeText={setText} area error={error} maxLength={4000} testID="doubt-text" />
                       <View style={{ flexDirection: "row" }}>
-                        <SmallButton label="Draft an answer" icon={<Sparkles size={16} color={c.ink} />} busy={drafting} onPress={() => void draft()} testID="doubt-draft" />
+                        <SmallButton label="Draft an answer" icon={<Sparkles size={16} color={c.ink} />} busy={drafting} onPress={() => draft()} testID="doubt-draft" />
                       </View>
                     </View>
                   ) : null}

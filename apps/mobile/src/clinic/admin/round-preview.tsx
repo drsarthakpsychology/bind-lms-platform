@@ -203,7 +203,7 @@ function MemberSheet({ pick, p, roundId, live, onClose }: { pick: Pick | null; p
               <T v="body">Tell the students</T>
             </View>
           ) : null}
-          <Button kind={ask.kind === "remove" ? "quiet" : "primary"} label={ask.kind === "move" ? "Move" : ask.kind === "visit" ? "Move visit" : ask.kind === "lead" ? "Make lead" : "Take out"} busy={busy} needsServer onPress={() => void go()} testID="pv-confirm-go" />
+          <Button kind={ask.kind === "remove" ? "quiet" : "primary"} label={ask.kind === "move" ? "Move" : ask.kind === "visit" ? "Move visit" : ask.kind === "lead" ? "Make lead" : "Take out"} busy={busy} needsServer onPress={() => go()} testID="pv-confirm-go" />
           <Button kind="text" label="Back" onPress={() => setAsk(null)} testID="pv-confirm-back" />
         </View>
       </Sheet>
@@ -270,7 +270,7 @@ function SwapSheet({ team, p, roundId, live, onClose }: { team: Team | null; p: 
             <Check on={tell} onPress={() => setTell((x) => !x)} label="Tell the students" testID="pv-swap-tell" />
             <T v="body">Tell the students</T>
           </View>
-          <Button kind="primary" label="Swap lead" busy={busy} needsServer onPress={() => void once(() => adminRoundCalls.live(roundId, { action: "swapLead", a: team.teamId!, b: to.teamId!, notify: tell }), "Leads swapped").then((r) => r && onClose())} testID="pv-swap-go" />
+          <Button kind="primary" label="Swap lead" busy={busy} needsServer onPress={() => once(() => adminRoundCalls.live(roundId, { action: "swapLead", a: team.teamId!, b: to.teamId!, notify: tell }), "Leads swapped").then((r) => r && onClose())} testID="pv-swap-go" />
           <Button kind="text" label="Back" onPress={() => setTo(null)} testID="pv-swap-back" />
         </View>
       </Sheet>
@@ -335,7 +335,7 @@ function PublishSheet({ open, round, people, roundId, onClose, onDone }: { open:
           <Check on={tell} onPress={() => setTell((x) => !x)} label="Tell students" testID="pv-publish-tell" />
           <T v="body">Tell students</T>
         </View>
-        <Button label="Publish" busy={busy} needsServer onPress={() => void go()} testID="pv-publish-go" />
+        <Button label="Publish" busy={busy} needsServer onPress={() => go()} testID="pv-publish-go" />
         <Button kind="text" label="Cancel" onPress={onClose} />
       </View>
     </Sheet>
@@ -467,7 +467,7 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
       <Sheet open={discarding} onClose={() => setDiscarding(false)} title="Start over?" testID="pv-discard-sheet">
         <View style={{ gap: space[4] }}>
           <T tone="muted">This schedule is thrown away. Answers and leads are kept.</T>
-          <Button kind="quiet" label="Start over" busy={busy} needsServer onPress={() => void once(() => adminRoundCalls.edit(round.id, { action: "discard" }), "Schedule thrown away").then((r) => r && setDiscarding(false))} testID="pv-discard-go" />
+          <Button kind="quiet" label="Start over" busy={busy} needsServer onPress={() => once(() => adminRoundCalls.edit(round.id, { action: "discard" }), "Schedule thrown away").then((r) => r && setDiscarding(false))} testID="pv-discard-go" />
         </View>
       </Sheet>
     </View>

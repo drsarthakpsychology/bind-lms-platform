@@ -129,7 +129,7 @@ export function useStepPlay({ step, check, onDone, onNext, nextLabel = "Next", r
       {key ? <Feedback answerKey={key} /> : null}
     </View>
   );
-  const thumb = key ? open ? null : <Button label={nextLabel} onPress={onNext} testID={tid.next ?? "player-next"} /> : <Button label={multi ? "Check my ticks" : "Check"} disabled={!picked.length} busy={busy} onPress={() => void runCheck()} testID="player-check" />;
+  const thumb = key ? open ? null : <Button label={nextLabel} onPress={onNext} testID={tid.next ?? "player-next"} /> : <Button label={multi ? "Check my ticks" : "Check"} disabled={!picked.length} busy={busy} onPress={() => runCheck()} testID="player-check" />;
   const over = sheet ? (
     <VerdictSheet
       open={open}

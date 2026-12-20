@@ -66,7 +66,7 @@ function SettingsBlock({ s, canWrite, cohortId }: { s: OpdSettings; canWrite: bo
             </View>
           ))}
         </View>
-        {dirty ? <Locked><Button kind="quiet" label="Save settings" busy={!!busy} onPress={() => void run("clinic", () => adminClinicCalls.saveOpdSettings(cohortId, d), { done: "Settings saved. Generate again to use them." })} testID="opd-save" /></Locked> : null}
+        {dirty ? <Locked><Button kind="quiet" label="Save settings" busy={!!busy} onPress={() => run("clinic", () => adminClinicCalls.saveOpdSettings(cohortId, d), { done: "Settings saved. Generate again to use them." })} testID="opd-save" /></Locked> : null}
       </View>
     </Section>
   );
@@ -87,7 +87,7 @@ function MoveSeatSheet({ seat, from, plan, onClose }: { seat: PlanSeat; from: st
         <Pills label="Batch" value={batch} onChange={setBatch} options={(["morning", "evening"] as const).map((b) => ({ id: b, name: BATCH_NAME[b] }))} testID="seat-batch" />
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
           {free.slice(0, 24).map((d) => (
-            <SmallButton key={d.date} label={dateLabel(d.date)} busy={busy === d.date} onPress={() => void run("clinic", () => adminClinicCalls.moveSeat({ assignmentId: seat.assignmentId, date: d.date, batch }), { done: `${seat.name} moved to ${dateLabel(d.date)}`, tag: d.date }).then((r) => r && onClose())} testID={`seat-to-${d.date}`} />
+            <SmallButton key={d.date} label={dateLabel(d.date)} busy={busy === d.date} onPress={() => run("clinic", () => adminClinicCalls.moveSeat({ assignmentId: seat.assignmentId, date: d.date, batch }), { done: `${seat.name} moved to ${dateLabel(d.date)}`, tag: d.date }).then((r) => r && onClose())} testID={`seat-to-${d.date}`} />
           ))}
         </View>
         {!free.length ? (
@@ -200,14 +200,14 @@ function Body({ d }: { d: OpdAdmin }) {
           </Notice>
         ) : null}
         <Locked><View style={{ gap: space[2] }}>
-            <Button kind={p.status === "draft" ? "quiet" : "primary"} label={p.status === "none" ? "Generate a draft" : "Generate again"} icon={<Sparkles size={20} color={p.status === "draft" ? c.ink : c.onPrimary} />} busy={busy === "clinic"} onPress={() => void run("clinic", () => adminClinicCalls.generate(cohortId), { done: "Draft ready. Check it, then publish." })} testID="opd-generate" />
+            <Button kind={p.status === "draft" ? "quiet" : "primary"} label={p.status === "none" ? "Generate a draft" : "Generate again"} icon={<Sparkles size={20} color={p.status === "draft" ? c.ink : c.onPrimary} />} busy={busy === "clinic"} onPress={() => run("clinic", () => adminClinicCalls.generate(cohortId), { done: "Draft ready. Check it, then publish." })} testID="opd-generate" />
             {p.status !== "none" ? (
               <T v="small" tone="muted">
                 Generating again fills gaps from the day after tomorrow on. Past days and the next two stay.
               </T>
             ) : null}
             {p.status === "draft" ? <Button label="Publish" onPress={() => setPublish(true)} testID="opd-publish" /> : null}
-            {p.status === "draft" ? <Button kind="text" label="Throw away the draft" busy={busy === "discard"} onPress={() => void run("clinic", () => adminClinicCalls.discard(cohortId), { done: "Draft thrown away", tag: "discard" })} testID="opd-discard" /> : null}
+            {p.status === "draft" ? <Button kind="text" label="Throw away the draft" busy={busy === "discard"} onPress={() => run("clinic", () => adminClinicCalls.discard(cohortId), { done: "Draft thrown away", tag: "discard" })} testID="opd-discard" /> : null}
           </View></Locked>
         <Press accessibilityRole="link" onPress={() => go("/admin/clinic/allowances")} scale={0.98} style={{ alignSelf: "flex-start" }} innerStyle={{ minHeight: 44, justifyContent: "center" }} testID="opd-quotas">
           <T v="small" tone="link">

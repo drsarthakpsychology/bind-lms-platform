@@ -154,7 +154,7 @@ export function AdminLabScreen() {
           },
           after: next ? (
             <View style={{ paddingTop: space[4] }}>
-              <Button kind="quiet" label="Show more" busy={loadingMore} onPress={() => void showMore()} testID="lab-more" />
+              <Button kind="quiet" label="Show more" busy={loadingMore} onPress={() => showMore()} testID="lab-more" />
             </View>
           ) : undefined,
         })

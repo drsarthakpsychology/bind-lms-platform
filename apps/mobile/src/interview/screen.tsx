@@ -214,7 +214,7 @@ export function InterviewScreen() {
     stage === "answer" ? (
       <Button label={followUp ? "Next: the follow-up" : "Mark my answer"} testID="interview-next" disabled={main.trim().length < 3} busy={busy && !followUp} onPress={() => (followUp ? setStage("follow") : void toCheck())} />
     ) : stage === "follow" ? (
-      <Button label="Mark my answer" testID="interview-mark" busy={busy} onPress={() => void toCheck()} />
+      <Button label="Mark my answer" testID="interview-mark" busy={busy} onPress={() => toCheck()} />
     ) : (
       <Button kind="ink" label={idx === panel.length - 1 ? "See how it went" : "Next question"} testID="interview-continue" onPress={next} />
     );

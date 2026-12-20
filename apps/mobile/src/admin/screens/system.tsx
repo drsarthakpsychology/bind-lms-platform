@@ -195,7 +195,7 @@ export function AdminSystemScreen() {
       <Sheet open={naming} onClose={() => setNaming(false)} title="Make a support key" testID="key-name-sheet">
         <View style={{ gap: space[4] }}>
           <Field label="Who uses it" value={label} onChangeText={setLabel} error={error} maxLength={KEY_LABEL_MAX} hint="For example: Kavya's laptop" testID="key-label" />
-          <Button label="Make the key" icon={<Plus size={20} />} busy={busy === "support-key"} onPress={() => void make()} testID="key-create" />
+          <Button label="Make the key" icon={<Plus size={20} />} busy={busy === "support-key"} onPress={() => make()} testID="key-create" />
         </View>
       </Sheet>
       <ConfirmSheet

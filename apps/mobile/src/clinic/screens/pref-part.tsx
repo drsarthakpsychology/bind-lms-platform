@@ -281,7 +281,7 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
           <T tone="muted" testID="pref-confirm-line">
             {PREF_WORDS.confirmLine}
           </T>
-          <Button label={PREF_WORDS.confirmYes} busy={busy} needsServer onPress={() => void save()} testID="pref-confirm-save" />
+          <Button label={PREF_WORDS.confirmYes} busy={busy} needsServer onPress={() => save()} testID="pref-confirm-save" />
           <Button kind="quiet" label={PREF_WORDS.confirmNo} disabled={busy} onPress={() => setAsking(false)} testID="pref-confirm-back" />
         </View>
       </Sheet>

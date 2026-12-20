@@ -168,7 +168,7 @@ export function JoinBox({ onJoin, label }: { onJoin: (code: string) => Promise<s
   return (
     <View style={{ gap: space[2] }}>
       <Field label={label} value={code} onChangeText={(v) => setCode(normaliseCode(v))} placeholder="Code, like K7RQ2" autoCapitalize="characters" autoCorrect={false} maxLength={8} error={err} returnKeyType="go" onSubmitEditing={() => void go()} testID="team-join-code" />
-      <Button kind="quiet" label="Join" icon={<LogIn size={18} color={c.ink} />} busy={busy} onPress={() => void go()} testID="team-join" />
+      <Button kind="quiet" label="Join" icon={<LogIn size={18} color={c.ink} />} busy={busy} onPress={() => go()} testID="team-join" />
     </View>
   );
 }

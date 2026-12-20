@@ -1,4 +1,4 @@
-import { render as bare, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { render as bare, fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 import * as ImagePicker from "expo-image-picker";
 import { useIsFocused, useLocalSearchParams } from "expo-router";
 import * as React from "react";
@@ -163,6 +163,25 @@ describe("doubts: who answered last", () => {
     await fireEvent.press(screen.getByText("All"));
     expect(await screen.findByTestId("doubt-ad1")).toBeTruthy();
     expect(screen.getByText("Answered")).toBeTruthy();
+  });
+});
+
+describe("admin doubts: the finder", () => {
+  it("is pinned and finds a doubt by the student's name or a word of the question", async () => {
+    await signInAs("admin@example.com");
+    await render(<AdminDoubtsScreen />);
+    expect(await screen.findByTestId("doubt-ad2")).toBeTruthy();
+    expect(within(screen.getByTestId("screen-pinned")).getByTestId("doubt-find-search")).toBeTruthy();
+    await fireEvent.press(screen.getByText("All"));
+    expect(await screen.findByTestId("doubt-ad1")).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId("doubt-find-search"), "sana");
+    await waitFor(() => expect(screen.queryByTestId("doubt-ad1")).toBeNull());
+    expect(screen.getByTestId("doubt-ad2")).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId("doubt-find-search"), "flat");
+    await waitFor(() => expect(screen.getByTestId("doubt-ad1")).toBeTruthy());
+    expect(screen.queryByTestId("doubt-ad2")).toBeNull();
+    await fireEvent.changeText(screen.getByTestId("doubt-find-search"), "zzz");
+    await waitFor(() => expect(screen.getByText("No doubt matches. Try the student's name or one word of the question.")).toBeTruthy());
   });
 });
 

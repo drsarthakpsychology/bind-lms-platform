@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { haptic } from "@/lib/haptics";
-import { Burst, curves, dur, presets, Press, springs, useCardRef, useGrowCard, usePressScale, useMotionTier } from "@/motion";
+import { Burst, curves, dur, presets, Press, PressFeel, springs, useCardRef, useGrowCard, usePressScale, useMotionTier } from "@/motion";
 import { fonts, layout, space, useTheme, type Palette } from "@/theme";
 import { Button } from "./button";
 import { EmptySketch, type SketchKind } from "./parts";
@@ -269,11 +269,12 @@ export function OptionList({ options, picked, onPick, checked = false, answer, t
 function OptionPill({ text, picked, checked, right, onPress, testID }: { text: string; picked: boolean; checked: boolean; right: boolean; onPress: () => void; testID: string }) {
   const c = useTheme();
   const wrong = checked && picked && !right;
-  const { style, handlers } = usePressScale(0.98);
+  const { style, handlers, gesture, depth } = usePressScale(0.98, false, !checked);
   const state = right ? "Correct answer" : wrong ? "Your answer" : null;
   const bg = right ? c.right : wrong ? c.missBg : picked ? c.ink : c.card;
   const fg = right ? c.onRight : wrong ? c.ink : picked ? c.bg : c.ink;
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable
       testID={testID}
       accessibilityRole="radio"
@@ -300,6 +301,7 @@ function OptionPill({ text, picked, checked, right, onPress, testID }: { text: s
         ) : null}
       </Animated.View>
     </Pressable>
+    </PressFeel>
   );
 }
 

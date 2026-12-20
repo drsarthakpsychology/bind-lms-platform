@@ -5,21 +5,21 @@ import Svg from "react-native-svg";
 
 import { recheckNow, useOffline } from "@/api/online";
 import { crumb } from "@/lib/breadcrumb";
-import { curves, DrawInk, dur, springs } from "@/motion";
+import { curves, DrawInk, dur, PressFeel, springs, usePressFeel } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { T } from "./text";
+import { LOCK_MS, usePressLock } from "./press-lock";
 import { toast } from "./toast";
 
 const TALL = 56;
-const ease = curves.standard;
-/** The longest the double-tap guard holds when nothing redraws after a press. */
-export const LOCK_MS = 500;
+export { LOCK_MS };
 /** The longest a press on a greyed "needs the internet" button waits for the connection check. */
 export const NET_WAIT_MS = 1500;
 
 type ButtonProps = {
   label: string;
-  onPress?: () => void;
+  /** May return its promise: the button then takes no second press until it has settled. */
+  onPress?: () => unknown;
   /** primary: the lime pill (one per screen). quiet: a stone pill. raised: a quiet pill that shows on a stone card. ink: the dark pill on a result. text: words only. danger: red words. */
   kind?: "primary" | "quiet" | "raised" | "ink" | "text" | "danger";
   /** A 44px pill for a row, a card or the field ("Scan in"). */
@@ -50,13 +50,14 @@ type ButtonProps = {
 
 /**
  * Buttons are pills. The primary one is lime: the one live thing on a screen.
- * On press a button sinks to 0.97 over 120ms. No haptic: the result of the
- * action gives one when it matters (saved, wrong, done).
+ * On press a button sinks to 0.97 over 120ms, started on the UI thread at
+ * finger down. No haptic: the result of the action gives one when it
+ * matters (saved, wrong, done), and a tick at the press as well would be two
+ * close together.
  */
 export function Button({ label, onPress, kind = "primary", small, icon, disabled, busy, done, doneLabel = "Done", needsServer, tall, full, testID, accessibilityHint, style }: ButtonProps) {
   const c = useTheme();
   const reduce = useReducedMotion();
-  const down = useSharedValue(0);
   const offline = useOffline();
   // A press on a greyed button checks the connection first; meanwhile it shows a spinner, like `busy`.
   const [checking, setChecking] = React.useState(false);
@@ -67,30 +68,17 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   const blocked = disabled || spinning || waitNet;
   const stopped = !!disabled || !!busy;
   const hint = needsServer && offline && !checking ? "Needs the internet" : accessibilityHint;
+  // The press look starts on the UI thread at finger down (it shows even while JS is busy).
+  const { read, gesture, handlers, depth } = usePressFeel("timing", !stopped, testID);
   // Reduce Motion: no shrink; the pill dims a little instead, so a press still shows.
-  const sunk = useAnimatedStyle(() => (reduce ? { opacity: 1 - down.value * 0.25 } : { transform: [{ scale: 1 - down.value * 0.03 }] }));
-  const faded = useAnimatedStyle(() => ({ opacity: 1 - down.value * 0.35, transform: [{ scale: reduce ? 1 : 1 - down.value * 0.03 }] }));
-  const pressIn = () => {
-    down.set(reduce ? 1 : withTiming(1, { duration: dur.press, easing: ease }));
-  };
-  const pressOut = () => {
-    down.set(reduce ? 0 : withTiming(0, { duration: dur.press, easing: ease }));
-  };
-  // A button that sends something (it has a `busy` state) takes one press until the screen has
-  // drawn again: a quick second tap lands before `busy` has drawn, and used to post a doubt or a
-  // reply twice. The guard lets go on the next draw, or after LOCK_MS when nothing redraws (a press
-  // that changed nothing, a screen opened on top and closed again), or at once if the action throws:
-  // it must never outlive its purpose and leave the button dead.
-  const locked = React.useRef(false);
-  const unlock = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const release = React.useCallback(() => {
-    locked.current = false;
-    if (unlock.current) clearTimeout(unlock.current);
-    unlock.current = null;
-  }, []);
-  React.useEffect(() => {
-    release();
-  });
+  const sunk = useAnimatedStyle(() => (reduce ? { opacity: 1 - read() * 0.25 } : { transform: [{ scale: 1 - read() * 0.03 }] }));
+  const faded = useAnimatedStyle(() => ({ opacity: 1 - read() * 0.35, transform: [{ scale: reduce ? 1 : 1 - read() * 0.03 }] }));
+  const pressIn = handlers.onPressIn;
+  const pressOut = handlers.onPressOut;
+  // A button that sends something (it has a `busy` state) takes one press until that action has
+  // settled: a quick second tap lands before `busy` has drawn, and used to post a doubt or a reply
+  // twice. See usePressLock for when it lets go; it never outlives its purpose and leaves the button dead.
+  const { guard, release } = usePressLock(busy, label);
   // The connection check: a ref stops a second tap before the spinner has drawn, and a press
   // whose button has left the screen is dropped, not sent late.
   const checkingNow = React.useRef(false);
@@ -104,8 +92,10 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   }, [release]);
   const run = () => {
     crumb.action(label);
-    onPress?.();
+    return onPress?.();
   };
+  // With a `busy` state the press holds the next one off; without one, only for as long as a returned promise takes.
+  const fire = () => guard(run, busy !== undefined);
   const press = () => {
     if (stopped || checking || checkingNow.current) return;
     if (needsServer && offline) {
@@ -121,25 +111,14 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
         checkingNow.current = false;
         if (gone.current) return;
         setChecking(false);
-        if (go) run();
+        if (go) fire();
         else toast.show("No internet. Check your connection and try again.");
       };
       const cap = setTimeout(() => finish(true), NET_WAIT_MS);
       void recheckNow().then(finish, () => finish(true));
       return;
     }
-    if (busy !== undefined) {
-      if (locked.current) return;
-      locked.current = true;
-      if (unlock.current) clearTimeout(unlock.current);
-      unlock.current = setTimeout(release, LOCK_MS);
-    }
-    try {
-      run();
-    } catch (e) {
-      release();
-      throw e;
-    }
+    fire();
   };
   // The done face shows only while nothing is in flight.
   const showDone = !!done && !spinning;
@@ -154,6 +133,7 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
 
   if (kind === "text" || kind === "danger") {
     return (
+      <PressFeel gesture={gesture} depth={depth}>
       <Pressable {...a11y} testID={testID} onPress={press} onPressIn={pressIn} onPressOut={pressOut} disabled={stopped} hitSlop={8} style={[{ minHeight: layout.target, justifyContent: "center", alignSelf: full ? "stretch" : "flex-start", alignItems: full ? "center" : "flex-start", opacity: blocked ? 0.5 : 1 }, style]}>
         <Animated.View style={[{ flexDirection: "row", alignItems: "center", gap: space[2] }, faded]}>
           <T v="button" tone={kind === "danger" ? "danger" : "link"}>
@@ -162,6 +142,7 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
           {spinning ? <ActivityIndicator size="small" color={c.muted} /> : showDone ? <DoneTick color={kind === "danger" ? c.danger : c.link} on /> : icon}
         </Animated.View>
       </Pressable>
+      </PressFeel>
     );
   }
 
@@ -170,6 +151,7 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   const fill = kind === "raised" ? c.raised : blocked ? c.card : kind === "primary" ? c.primary : kind === "ink" ? c.ink : c.card;
   const tone = blocked ? "muted" : kind === "primary" ? "onPrimary" : kind === "ink" ? "onInk" : "ink";
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable {...a11y} testID={testID} onPress={press} onPressIn={pressIn} onPressOut={pressOut} disabled={stopped} hitSlop={small ? 4 : 0} style={[{ alignSelf: full === false || small ? "flex-start" : "stretch", opacity: blocked && kind !== "primary" ? 0.6 : 1 }, style]}>
       <Animated.View style={[{ minHeight: small ? 44 : tall ? TALL : kind === "primary" || kind === "ink" ? layout.primary : layout.target, paddingHorizontal: small ? space[4] : space[5], paddingVertical: small ? space[2] : space[3], borderRadius: 999, backgroundColor: fill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2] }, sunk]}>
         <Animated.View style={[{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2], flexShrink: 1 }, labelFace]}>
@@ -188,6 +170,7 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
         ) : null}
       </Animated.View>
     </Pressable>
+    </PressFeel>
   );
 }
 

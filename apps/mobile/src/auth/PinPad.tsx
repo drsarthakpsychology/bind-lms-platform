@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay
 
 import { T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Burst, curves, dur, shakeMove, shakeX, springs, stagger, usePressScale } from "@/motion";
+import { Burst, curves, dur, shakeMove, shakeX, springs, stagger, usePressScale, PressFeel } from "@/motion";
 import { fonts, space, useTheme } from "@/theme";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"] as const;
@@ -94,11 +94,12 @@ function Dot({ i, on, tone }: { i: number; on: boolean; tone: PinTone }) {
 function Key({ k, onPress, disabled, size, cell }: { k: string; onPress: () => void; disabled?: boolean; size: number; cell: number }) {
   const c = useTheme();
   const reduce = useReducedMotion();
-  const { style: squish, handlers } = usePressScale(0.9, true);
+  const { style: squish, handlers, gesture, depth } = usePressScale(0.9, true, !disabled);
   const down = useSharedValue(0);
   const ink = useAnimatedStyle(() => ({ opacity: down.value }));
   const del = k === "del";
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable
       testID={del ? "pin-del" : `pin-key-${k}`}
       accessibilityRole="button"
@@ -129,6 +130,7 @@ function Key({ k, onPress, disabled, size, cell }: { k: string; onPress: () => v
         )}
       </Animated.View>
     </Pressable>
+    </PressFeel>
   );
 }
 

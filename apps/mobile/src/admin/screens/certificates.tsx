@@ -92,8 +92,8 @@ function CertSheet({ x, onClose, onRevoke }: { x: CertRow | null; onClose: () =>
           {x.hasPdf ? <SmallButton label="PDF" icon={<FileDown size={16} />} onPress={() => void openLink(() => adminCalls.certificatePdf(x.credentialId))} testID="cert-pdf" /> : null}
         </View>
         {live ? <Locked><View style={{ gap: space[2] }}>
-            {x.isDraft ? <Button label="Issue this draft" busy={busy === "issue-certificate"} onPress={() => void run("issue-certificate", () => adminCalls.issueDraft(x.credentialId), { done: "Issued" }).then((r) => r && onClose())} testID="cert-issue-draft" /> : null}
-            {x.kind !== "badge" && !x.isDraft ? <Button kind="quiet" label="Send it again" busy={busy === "resend-certificate"} onPress={() => void run("resend-certificate", () => adminCalls.resend(x.credentialId, true), { done: `Sent again to ${x.recipient}` }).then((r) => r && onClose())} testID="cert-resend" /> : null}
+            {x.isDraft ? <Button label="Issue this draft" busy={busy === "issue-certificate"} onPress={() => run("issue-certificate", () => adminCalls.issueDraft(x.credentialId), { done: "Issued" }).then((r) => r && onClose())} testID="cert-issue-draft" /> : null}
+            {x.kind !== "badge" && !x.isDraft ? <Button kind="quiet" label="Send it again" busy={busy === "resend-certificate"} onPress={() => run("resend-certificate", () => adminCalls.resend(x.credentialId, true), { done: `Sent again to ${x.recipient}` }).then((r) => r && onClose())} testID="cert-resend" /> : null}
             {x.canCorrect && !x.isDraft ? (
               <Button
                 kind="quiet"
@@ -163,7 +163,7 @@ function Issued({ openId }: { openId?: string }) {
           const opened = d.items.find((x) => x.credentialId === open) ?? null;
           return (
             <>
-              {d.waiting ? <Locked><Notice testID="certs-waiting" action={<SmallButton label="Send now" busy={busy === "send-waiting"} onPress={() => void run("send-waiting", () => adminCalls.sendWaitingCertificates(), { done: (r) => `Sent ${r.sent}${r.left ? `, ${r.left} still waiting` : ""}` })} testID="certs-send-waiting" />}>
+              {d.waiting ? <Locked><Notice testID="certs-waiting" action={<SmallButton label="Send now" busy={busy === "send-waiting"} onPress={() => run("send-waiting", () => adminCalls.sendWaitingCertificates(), { done: (r) => `Sent ${r.sent}${r.left ? `, ${r.left} still waiting` : ""}` })} testID="certs-send-waiting" />}>
                   {`${plural(d.waiting, "certificate email")} waiting for today's allowance.`}
                 </Notice></Locked> : null}
               {!d.ready ? <Quiet>Certificates are not set up in the database yet.</Quiet> : null}
@@ -358,7 +358,7 @@ function EligibleSheet({ t, onClose }: { t: CertType | null; onClose: () => void
             )
           }
         </Loaded>
-        {pick.size ? <Button label={`Make ${plural(pick.size, "draft")}`} busy={busy === "issue-certificate"} onPress={() => void run("issue-certificate", () => adminCalls.makeDrafts(t.id, [...pick]), { done: (r) => `${plural(r.made.length, "draft")} ready in Issued${r.failed.length ? `, ${r.failed.length} could not be made` : ""}` }).then((r) => r && onClose())} testID="eligible-make" /> : null}
+        {pick.size ? <Button label={`Make ${plural(pick.size, "draft")}`} busy={busy === "issue-certificate"} onPress={() => run("issue-certificate", () => adminCalls.makeDrafts(t.id, [...pick]), { done: (r) => `${plural(r.made.length, "draft")} ready in Issued${r.failed.length ? `, ${r.failed.length} could not be made` : ""}` }).then((r) => r && onClose())} testID="eligible-make" /> : null}
       </View>
     </Sheet>
   );
@@ -400,7 +400,7 @@ function Types() {
               <Block title="Course certificates" count={group("certificate").length || undefined}>
                 {group("certificate").length ? <RowList>{group("certificate").map(line)}</RowList> : <Quiet>None yet.</Quiet>}
               </Block>
-              <Locked><Button kind="quiet" label="Give every earned badge now" busy={busy === "award-all"} onPress={() => void run("award-all", () => adminCalls.awardAllBadges(), { done: (r) => (r.awarded ? `Gave ${plural(r.awarded, "badge")}` : "Everyone already has what they earned") })} testID="badges-award-all" /></Locked>
+              <Locked><Button kind="quiet" label="Give every earned badge now" busy={busy === "award-all"} onPress={() => run("award-all", () => adminCalls.awardAllBadges(), { done: (r) => (r.awarded ? `Gave ${plural(r.awarded, "badge")}` : "Everyone already has what they earned") })} testID="badges-award-all" /></Locked>
               <TypeSheet key={editing === "new" ? "new" : (editing?.id ?? "none")} list={d} editing={editing} onClose={() => setEditing(null)} />
             </View>
           );
@@ -442,7 +442,7 @@ function AddSignature({ suggest }: { suggest: string }) {
   return (
     <View style={{ gap: space[2] }}>
       <Field label="Whose signature" value={name} onChangeText={setLabel} maxLength={60} testID="signature-label" />
-      <Button kind="quiet" label="Add a signature image" busy={busy === "signature-upload"} onPress={() => void add()} testID="signature-add" />
+      <Button kind="quiet" label="Add a signature image" busy={busy === "signature-upload"} onPress={() => add()} testID="signature-add" />
       <T v="caption" tone="muted">
         A clear photo of the signature on plain white paper. Crop it close.
       </T>
@@ -507,7 +507,7 @@ function Settings() {
                   <Row title="Sent today" trailing={`${e.sentToday} of ${e.limit}`} />
                   <Meter pct={e.limit ? Math.round((e.sentToday / e.limit) * 100) : 0} tone={e.sentToday >= e.limit ? "warn" : "info"} />
                   {e.waiting ? (
-                    <Notice testID="settings-waiting" action={<Locked><SmallButton label="Send now" busy={busy === "send-waiting"} onPress={() => void run("send-waiting", () => adminCalls.sendWaitingCertificates(), { done: (r) => `Sent ${r.sent}${r.left ? `, ${r.left} still waiting` : ""}` })} /></Locked>}>
+                    <Notice testID="settings-waiting" action={<Locked><SmallButton label="Send now" busy={busy === "send-waiting"} onPress={() => run("send-waiting", () => adminCalls.sendWaitingCertificates(), { done: (r) => `Sent ${r.sent}${r.left ? `, ${r.left} still waiting` : ""}` })} /></Locked>}>
                       {`${plural(e.waiting, "certificate email")} waiting for today's allowance.`}
                     </Notice>
                   ) : null}

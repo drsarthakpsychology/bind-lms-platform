@@ -17,7 +17,7 @@ import { ConfirmSheet, SmallButton } from "@/admin/kit";
 import { Locked } from "@/admin/ui";
 import { Button, Field, Sheet, SwitchRow, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Press, usePressScale } from "@/motion";
+import { Press, usePressScale, PressFeel } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { adminClinicCalls } from "../api";
 import type { AdminSession, ClinicSession, Ref, SessionKind, Slot } from "../contract";
@@ -86,12 +86,13 @@ function Chip({ label, on, onPress, testID, a11y }: { label: string; on: boolean
  */
 export function TimeField({ label, value, onChange, open, onOpen, testID }: { label: string; value: string; onChange: (v: string) => void; /** Open under the field (the parent keeps one open at a time). */ open: boolean; onOpen: (open: boolean) => void; testID?: string }) {
   const c = useTheme();
-  const { style, handlers } = usePressScale(0.98);
+  const { style, handlers, gesture, depth } = usePressScale(0.98);
   const h = Number(value.slice(0, 2)) || 0;
   const m = Number(value.slice(3, 5)) || 0;
   return (
     <View style={{ gap: space[2] }}>
       <T v="small">{label}</T>
+      <PressFeel gesture={gesture} depth={depth}>
       <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={`${label}: ${timeLabel(value)}`} accessibilityState={{ expanded: open }} accessibilityHint={open ? "Closes the times" : "Opens the times"} onPress={() => onOpen(!open)} {...handlers}>
         <Animated.View style={[{ flexDirection: "row", alignItems: "center", gap: space[3], minHeight: layout.primary, borderRadius: layout.radius, borderWidth: 1.5, borderColor: open ? c.link : c.cardLine, backgroundColor: c.card, paddingHorizontal: space[4] }, style]}>
           <T num style={{ flex: 1 }}>
@@ -100,6 +101,7 @@ export function TimeField({ label, value, onChange, open, onOpen, testID }: { la
           <Clock size={18} color={c.muted} />
         </Animated.View>
       </Pressable>
+      </PressFeel>
       {open ? (
         <View style={{ gap: space[3] }} testID={testID ? `${testID}-picker` : undefined}>
           <T v="caption" tone="muted">
@@ -269,11 +271,12 @@ export function NewSessionSheet({ open, onClose, cohorts, cohortId, date, prefil
 export function DayPicker({ date, today, dots, onPick }: { date: string; today: string; dots: readonly string[]; onPick: (d: string) => void }) {
   const c = useTheme();
   const [open, setOpen] = React.useState(false);
-  const { style, handlers } = usePressScale(0.98);
+  const { style, handlers, gesture, depth } = usePressScale(0.98);
   const rel = relDay(date, today);
   const label = rel === dateLabel(date) ? dateLabel(date, true) : `${rel}, ${dateLabel(date)}`;
   return (
     <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
+      <PressFeel gesture={gesture} depth={depth}>
       <Pressable testID="clinic-day" accessibilityRole="button" accessibilityLabel={`Day shown: ${label}`} accessibilityHint="Opens a calendar to pick another day" onPress={() => setOpen(true)} style={{ flex: 1 }} {...handlers}>
         <Animated.View style={[{ flexDirection: "row", alignItems: "center", gap: space[3], minHeight: layout.primary, borderRadius: layout.radius, borderWidth: 1.5, borderColor: c.cardLine, backgroundColor: c.card, paddingHorizontal: space[4] }, style]}>
           <CalendarDays size={20} color={c.link} />
@@ -282,6 +285,7 @@ export function DayPicker({ date, today, dots, onPick }: { date: string; today: 
           </T>
         </Animated.View>
       </Pressable>
+      </PressFeel>
       {date !== today ? <SmallButton label="Today" onPress={() => onPick(today)} testID="clinic-day-today" /> : null}
       <DateSheet
         open={open}

@@ -18,7 +18,8 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { Button, Field, Sheet, TabRow, T } from "@/ds";
 import { PlainLoaded as DsLoaded } from "./ui";
-import { Press, presets, springs, Swap, usePressScale } from "@/motion";
+import { Press, PressFeel, presets, springs, Swap, usePressScale } from "@/motion";
+import { usePressLock } from "@/ds/press-lock";
 import { haptic } from "@/lib/haptics";
 import { layout, space, type as scale, useTheme, type Palette } from "@/theme";
 import type { Tone } from "./format";
@@ -162,7 +163,7 @@ export function Quiet({ children }: { children: React.ReactNode }) {
 }
 
 /** The search box above a list. */
-export function SearchBox({ value, onChange, placeholder, label, testID }: { value: string; onChange: (v: string) => void; placeholder: string; label: string; testID?: string }) {
+export function SearchBox({ value, onChange, placeholder, label, onSubmit, testID }: { value: string; onChange: (v: string) => void; placeholder: string; label: string; /** The keyboard's Search key. */ onSubmit?: () => void; testID?: string }) {
   const c = useTheme();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: layout.target, borderRadius: layout.radius, borderWidth: 1.5, borderColor: c.fieldLine, backgroundColor: c.card, paddingLeft: space[3], flex: 1, minWidth: 0 }}>
@@ -178,6 +179,7 @@ export function SearchBox({ value, onChange, placeholder, label, testID }: { val
         autoCorrect={false}
         autoCapitalize="none"
         returnKeyType="search"
+        onSubmitEditing={onSubmit}
         maxFontSizeMultiplier={1.4}
         style={[scale.body, { flex: 1, minWidth: 0, color: c.ink, minHeight: layout.target - 4 }, { outlineStyle: "none" } as object]}
         testID={testID}
@@ -233,10 +235,13 @@ export function ActionBar({ count, onClear, children, testID, noun = "students" 
 }
 
 /** A compact outline button for the action bar and row actions. */
-export function SmallButton({ label, onPress, icon, busy, danger, testID }: { label: string; onPress: () => void; icon?: React.ReactNode; busy?: boolean; danger?: boolean; testID?: string }) {
+export function SmallButton({ label, onPress, icon, busy, danger, testID }: { label: string; /** May return its promise: no second press until it has settled. */ onPress: () => unknown; icon?: React.ReactNode; busy?: boolean; danger?: boolean; testID?: string }) {
   const c = useTheme();
-  const { style, handlers } = usePressScale(0.96);
+  const { style, handlers, gesture, depth } = usePressScale(0.96, false, !busy);
+  // One press, one action (the same guard as Button): a second tap before `busy` has drawn is dropped.
+  const { guard } = usePressLock(busy, label);
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable
       testID={testID}
       accessibilityRole="button"
@@ -244,7 +249,7 @@ export function SmallButton({ label, onPress, icon, busy, danger, testID }: { la
       accessibilityState={{ busy: !!busy, disabled: !!busy }}
       disabled={busy}
       onPress={() => {
-        onPress();
+        guard(onPress, busy !== undefined);
       }}
       {...handlers}
     >
@@ -257,6 +262,7 @@ export function SmallButton({ label, onPress, icon, busy, danger, testID }: { la
         </Reanimated.View>
       )}
     </Pressable>
+    </PressFeel>
   );
 }
 
@@ -510,8 +516,9 @@ function Chip({ on, name, count, onPress, testID }: { on: boolean; name: string;
   const c = useTheme();
   const reduce = useReducedMotion();
   // The kit's press: sinks on the UI thread at press-in, dims instead under Reduce Motion.
-  const { style: pressed, handlers } = usePressScale(0.94);
+  const { style: pressed, handlers, gesture, depth } = usePressScale(0.94);
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable
       testID={testID}
       accessibilityRole="radio"
@@ -539,6 +546,7 @@ function Chip({ on, name, count, onPress, testID }: { on: boolean; name: string;
         ) : null}
       </Reanimated.View>
     </Pressable>
+    </PressFeel>
   );
 }
 

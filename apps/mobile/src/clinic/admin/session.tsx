@@ -3,10 +3,12 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
-import { FilterChips, OptionRow, Quiet, SelectRow, SmallButton } from "@/admin/kit";
+import type { FindChip } from "@/admin/find";
+import { FinderLink, ListFinder, useListFind } from "@/admin/finder";
+import { OptionRow, Quiet, SelectRow, SmallButton } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
-import { Button, Field, screenList, Sheet, T } from "@/ds";
-import { Screen, Locked, SlotRows, Tiles } from "@/admin/ui";
+import { Button, Field, screenList, Sheet, T, toast } from "@/ds";
+import { Footer, Pinned, Screen, SlotRows } from "@/admin/ui";
 import { Press } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { BulkTimeSheet, clinicMoment, endCounts, EndSheet, OnTimeSheet, PickedBar, sessionPhase, ShareCsv, TrackingPanel, useOnce } from "./tracking";
@@ -19,15 +21,32 @@ import { openCode } from "./today";
 
 type Filter = "all" | "in" | "out" | "missing" | "late" | "leave";
 
+/** The rows one chip shows (the chips are ROSTER_CHIPS below). */
 export function filterRoster(rows: RosterRow[], f: Filter): RosterRow[] {
-  if (f === "all") return rows;
-  if (f === "late") return rows.filter((r) => r.late);
-  if (f === "out") return rows.filter((r) => r.state === "out" || r.state === "no_out" || r.state === "left_early");
-  return rows.filter((r) => r.state === f);
+  const test = ROSTER_CHIPS.find((c) => c.id === f)?.test;
+  return test ? rows.filter(test) : rows;
 }
 
-/** Mark someone by hand (phone dead, no camera), always with a note; a time and "count as on time" when wanted. */
-function MarkSheet({ row, d, onClose }: { row: RosterRow | null; d: AdminSessionDetail; onClose: () => void }) {
+/** Notes one tap away, for the usual reasons a student is marked by hand. Tap again to take it off. */
+export const QUICK_NOTES = ["Phone dead", "No camera", "Scanned late"] as const;
+
+/**
+ * What to say after one mark by hand, and whether Undo may be offered. Undo
+ * removes the mark again, so it is offered only when the SERVER says this
+ * mark made the check-in or check-out: the list on the phone can be a few
+ * seconds old, and a student who scanned in meanwhile keeps their own time.
+ * `made` null: an older server that does not say, so nothing is claimed.
+ */
+export function markOutcome(name: string, state: MarkState, made: boolean | null, timeTyped: boolean, canUndoOut: boolean): { line: string; undo: boolean } {
+  if (state === "missing") return { line: `Marks cleared for ${name}.`, undo: false };
+  if (made === null) return { line: `${name} marked.`, undo: false };
+  if (made) return { line: state === "in" ? `${name} checked in.` : `${name} checked out.`, undo: state === "in" || canUndoOut };
+  if (timeTyped) return { line: `Time changed for ${name}.`, undo: false };
+  return { line: state === "in" ? `${name} was already in. Their time is kept.` : `${name} was already checked out. Their time is kept.`, undo: false };
+}
+
+/** Mark someone by hand (phone dead, no camera). The note is optional, with the usual ones one tap away; a time and "count as on time" when wanted. */
+function MarkSheet({ row, d, onClose, onSaved }: { row: RosterRow | null; d: AdminSessionDetail; onClose: () => void; /** After a save: what happened, for the toast and its Undo. */ onSaved: (x: { row: RosterRow; state: MarkState; made: boolean | null; timeTyped: boolean; note: string }) => void }) {
   const sessionId = d.session.id;
   const ready = !!d.tracking?.ready;
   const [state, setState] = React.useState<MarkState>("in");
@@ -38,27 +57,32 @@ function MarkSheet({ row, d, onClose }: { row: RosterRow | null; d: AdminSession
   const { run, busy } = useAdminAction();
   const once = useOnce();
   const save = () =>
-    void once(async () => {
+    once(async () => {
       if (!row) return;
-      if (note.trim().length < 2) return setError("Write a short note, for example: phone dead.");
       const at = state !== "missing" && time.trim() ? clinicMoment(d.session.date, time) : null;
       if (state !== "missing" && time.trim() && !at) return setError("Write the time like 8:50 am or 08:50.");
       setError(null);
+      const typed = note.trim();
       const wantsOnTime = ready && state === "in" && onTime !== null;
       // A chosen time or "on time" goes through the marks-for-many door (one student); the rest as before.
       const call =
-        at || wantsOnTime
-          ? () => adminClinicCalls.bulk(sessionId, { userIds: [row.studentId], action: state === "missing" ? "clear" : state, note: note.trim(), ...(at ? { at } : {}), ...(wantsOnTime ? { onTime: !!onTime } : {}) }).then((x) => {
-              if (!x.changed) throw new Error(state === "out" ? "Out must be after in." : "In must be before out.");
-              return x.live;
-            })
-          : () => adminClinicCalls.mark(sessionId, row.studentId, state, note.trim());
-      const r = await run("clinic", call, { done: `${row.name} marked` });
+        state !== "missing" && (at || wantsOnTime)
+          ? () =>
+              adminClinicCalls.bulk(sessionId, { userIds: [row.studentId], action: state, ...(typed ? { note: typed } : {}), ...(at ? { at } : {}), ...(wantsOnTime ? { onTime: !!onTime } : {}) }).then((x) => {
+                // Nothing changed with a typed time: the time is out of order. With no time: a check-in was already there and is kept.
+                if (!x.changed && at) throw new Error(state === "out" ? "Out must be after in." : "In must be before out.");
+                return { made: x.made ? x.made.includes(row.studentId) : null };
+              })
+          : () => adminClinicCalls.mark(sessionId, row.studentId, state, typed || undefined).then((x) => ({ made: x.made }));
+      // No `done` line here: the screen words the toast from what the server did (and may offer Undo).
+      const r = await run("clinic", call);
       if (r !== undefined) {
         setNote("");
         setTime("");
         setOnTime(null);
+        setState("in");
         onClose();
+        onSaved({ row, state, made: r.made, timeTyped: !!at, note: typed });
       }
     });
   const onTimeNow = onTime ?? !!row?.onTime;
@@ -70,12 +94,33 @@ function MarkSheet({ row, d, onClose }: { row: RosterRow | null; d: AdminSession
           <OptionRow label="Left" meta="Checked out" on={state === "out"} onPress={() => setState("out")} testID="mark-out" />
           <OptionRow label="Not here" meta="Clears the scans" on={state === "missing"} onPress={() => setState("missing")} testID="mark-missing" />
         </View>
-        {state !== "missing" ? <Field label="Time" hint="Leave empty for now" value={time} onChangeText={setTime} maxLength={8} placeholder="8:50 am" testID="mark-time" /> : null}
+        {state !== "missing" ? <Field label="Time" hint="Leave empty for now. A time typed here replaces the one already there." value={time} onChangeText={setTime} error={error} maxLength={8} placeholder="8:50 am" testID="mark-time" /> : null}
         {ready && state === "in" ? <OptionRow label="Count as on time" meta="Never late, whatever the time" on={onTimeNow} onPress={() => setOnTime(!onTimeNow)} testID="mark-ontime" /> : null}
-        <Field label="Note" value={note} onChangeText={setNote} error={error} maxLength={140} placeholder="For example: phone dead" testID="mark-note" />
+        {state !== "missing" ? (
+          <View style={{ gap: space[2] }}>
+            <Field label="Note (optional)" value={note} onChangeText={setNote} maxLength={140} placeholder="Why by hand" testID="mark-note" />
+            <View accessibilityLabel="Quick notes" style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+              {QUICK_NOTES.map((n) => (
+                <QuickNote key={n} label={n} on={note.trim() === n} onPress={() => setNote(note.trim() === n ? "" : n)} />
+              ))}
+            </View>
+          </View>
+        ) : null}
         <Button label="Save" busy={!!busy} onPress={save} testID="mark-save" />
       </View>
     </Sheet>
+  );
+}
+
+/** One quick note: a pill that fills when it is the note. */
+function QuickNote({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  const c = useTheme();
+  return (
+    <Press testID={`mark-note-${label.toLowerCase().replace(/ /g, "-")}`} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`Note: ${label}`} onPress={onPress} scale={0.95} style={{ minHeight: layout.target, justifyContent: "center" }} innerStyle={{ minHeight: 36, paddingHorizontal: space[3], justifyContent: "center", borderRadius: 18, borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }}>
+      <T v="small" style={{ color: on ? c.bg : c.ink }}>
+        {label}
+      </T>
+    </Press>
   );
 }
 
@@ -159,89 +204,123 @@ function RosterCard({ first, last, children }: { first: boolean; last: boolean; 
   return <View style={{ backgroundColor: c.card, paddingHorizontal: space[4], paddingTop: first ? space[4] : 0, paddingBottom: last ? space[4] : 0, borderTopLeftRadius: first ? r : 0, borderTopRightRadius: first ? r : 0, borderBottomLeftRadius: last ? r : 0, borderBottomRightRadius: last ? r : 0 }}>{children}</View>;
 }
 
+/** The state chips; their counts stand in for the old row of number tiles. */
+export const ROSTER_CHIPS: FindChip<RosterRow>[] = [
+  { id: "all", label: "Everyone" },
+  { id: "in", label: "In", test: (r) => r.state === "in" },
+  { id: "out", label: "Left", test: (r) => r.state === "out" || r.state === "no_out" || r.state === "left_early" },
+  { id: "missing", label: "Not here", test: (r) => r.state === "missing" },
+  { id: "late", label: "Late", test: (r) => r.late },
+  { id: "leave", label: "On leave", test: (r) => r.state === "leave" },
+];
+const rosterPerson = (r: RosterRow) => ({ name: r.name, roll: r.roll });
+
 export function SessionBody({ d }: { d: AdminSessionDetail }) {
   const { canWrite } = useAdminRole();
-  const [f, setF] = React.useState<Filter>("all");
   const [mark, setMark] = React.useState<RosterRow | null>(null);
   const [picking, setPicking] = React.useState(false);
   const [picked, setPicked] = React.useState<string[]>([]);
   const [timeFor, setTimeFor] = React.useState<"in" | "out" | null>(null);
   const [onTimeAll, setOnTimeAll] = React.useState(false);
   const [end, setEnd] = React.useState<"out" | "full" | null>(null);
+  const [more, setMore] = React.useState(false);
   const s = d.session;
+  const ready = !!d.tracking?.ready;
+  // The list is in name order (a row never jumps while it is read); who is in, late or missing is a chip.
+  const find = useListFind({ items: d.roster, person: rosterPerson, chips: ROSTER_CHIPS });
+  const rows = find.rows;
+  const typing = !!find.query.trim();
+  const { run: runUndo } = useAdminAction();
+  // Take back one mark this screen just made: a check-in is cleared; a check-out is removed and the note typed with it goes back to what it was.
+  const undo = (row: RosterRow, state: "in" | "out", noteBack: string | undefined) =>
+    void runUndo<unknown>("clinic", () => (state === "in" ? adminClinicCalls.mark(s.id, row.studentId, "missing") : adminClinicCalls.bulk(s.id, { userIds: [row.studentId], action: "clear_out", ...(noteBack !== undefined ? { note: noteBack } : {}) })), { done: "Undone." });
+  const onSaved = (x: { row: RosterRow; state: MarkState; made: boolean | null; timeTyped: boolean; note: string }) => {
+    // Removing a check-out by hand needs the newer attendance tools on the server.
+    const o = markOutcome(x.row.name, x.state, x.made, x.timeTyped, ready);
+    const st = x.state;
+    toast.show(o.line, o.undo && st !== "missing" ? { action: { label: "Undo", onPress: () => undo(x.row, st, st === "out" && x.note ? (x.row.note ?? "") : undefined) } } : undefined);
+    // Ready for the next student at the desk.
+    if (typing) find.setQuery("");
+  };
   const pick = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  const rows = filterRoster(d.roster, f);
+  const stopPicking = () => {
+    setPicking(false);
+    setPicked([]);
+  };
+  // The keyboard's Search key with one student left: that is the one.
+  const onSubmit = () => {
+    if (!canWrite || rows.length !== 1) return;
+    if (picking) pick(rows[0]!.studentId);
+    else setMark(rows[0]!);
+  };
   const n = s.counts;
-  // Under the roster, as before: how to mark, and the bar for the picked names.
-  const below = (
+  const live = s.status !== "cancelled";
+  const ec = endCounts(d);
+  // The whole-session presses are used once a day: folded behind More, so the list starts sooner.
+  const extras = canWrite && live ? (
     <>
-      <Locked>
-        <T v="small" tone="muted">
-          {picking ? "Tap names to pick them, then choose what to do." : "Tap a name to mark it by hand."}
-        </T>
-      </Locked>
-      {picking ? <PickedBar ids={picked} d={d} onClear={() => setPicked([])} onTime={setTimeFor} /> : null}
+      {ready ? <SmallButton label="Mark everyone on time" onPress={() => setOnTimeAll(true)} testID="session-ontime-all" /> : null}
+      <SmallButton label={ec ? `Check everyone out (${ec.out})` : "Check everyone out"} onPress={() => setEnd("out")} testID="session-checkout-all" />
+      {sessionPhase(d) !== "before" ? <SmallButton label="Give full attendance" onPress={() => setEnd("full")} testID="session-full" /> : null}
     </>
-  );
+  ) : null;
   return (
     <View style={{ gap: space[5] }}>
-      <View style={{ gap: space[1] }}>
-        <T v="small" tone="muted">
-          {KIND_NAME[s.kind]} · {dateLabel(s.date)}
-        </T>
-        <T tone="muted" num>
-          {sessionMeta(s)}
-        </T>
-        {s.status === "cancelled" ? (
-          <T tone="alert">Cancelled{s.note ? `: ${s.note}` : ""}</T>
+      <Pinned>
+        <ListFinder
+          find={find}
+          chips={ROSTER_CHIPS}
+          placeholder="Find a student"
+          label="Find a student by name or roll number"
+          line={`${n.in + n.out} of ${n.expected} came`}
+          onSubmit={onSubmit}
+          right={picking && rows.length ? <FinderLink label={`Pick all ${rows.length}`} onPress={() => setPicked(rows.map((r) => r.studentId))} testID="session-pick-all" /> : null}
+          testID="roster-find"
+        />
+      </Pinned>
+      {/* Where the thumb is, and never under the last of 150 rows: what to do with the students picked. */}
+      <Footer>
+        {picking && canWrite ? (
+          picked.length ? (
+            <PickedBar ids={picked} d={d} onClear={() => setPicked([])} onTime={setTimeFor} />
+          ) : (
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space[3] }}>
+              <T v="small" tone="muted" style={{ flex: 1 }}>
+                Tap names to pick them.
+              </T>
+              <Button kind="text" label="Done" onPress={stopPicking} testID="session-pick-done" />
+            </View>
+          )
         ) : null}
-      </View>
-      <TrackingPanel d={d} onCode={() => openCode(s.id)} />
-      <Tiles
-        per={2}
-        items={[
-          { value: n.in + n.out, label: `of ${n.expected} came`, onPress: () => setF("all"), testID: "tile-all" },
-          { value: n.in, label: "in now", onPress: () => setF("in"), testID: "tile-in" },
-          { value: n.missing, label: "not here", tone: "warn", onPress: () => setF("missing"), testID: "tile-missing" },
-          { value: n.late, label: "late", tone: "warn", onPress: () => setF("late"), testID: "tile-late" },
-        ]}
-      />
-      <FilterChips
-        label="Show"
-        value={f}
-        onChange={setF}
-        testID="roster-filter"
-        options={[
-          { id: "all", name: "Everyone", count: d.roster.length },
-          { id: "in", name: "In", count: d.roster.filter((r) => r.state === "in").length },
-          { id: "out", name: "Left", count: filterRoster(d.roster, "out").length },
-          { id: "missing", name: "Not here", count: n.missing },
-          { id: "late", name: "Late", count: n.late },
-          { id: "leave", name: "On leave", count: n.leave },
-        ]}
-      />
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-        {canWrite && d.tracking?.ready && s.status !== "cancelled" ? <SmallButton label="Mark everyone on time" onPress={() => setOnTimeAll(true)} testID="session-ontime-all" /> : null}
-        {canWrite ? (
-          <SmallButton
-            label={picking ? "Done picking" : "Pick students"}
-            onPress={() => {
-              setPicking(!picking);
-              setPicked([]);
-            }}
-            testID="session-pick"
-          />
-        ) : null}
-        {canWrite && s.status !== "cancelled" ? <SmallButton label={endCounts(d) ? `Check everyone out (${endCounts(d)!.out})` : "Check everyone out"} onPress={() => setEnd("out")} testID="session-checkout-all" /> : null}
-        {canWrite && s.status !== "cancelled" && sessionPhase(d) !== "before" ? <SmallButton label="Give full attendance" onPress={() => setEnd("full")} testID="session-full" /> : null}
-        <ShareCsv sessionId={s.id} />
-      </View>
-      {picking ? (
-        <View style={{ flexDirection: "row", gap: space[2] }}>
-          <SmallButton label="Pick everyone shown" onPress={() => setPicked(rows.map((r) => r.studentId))} testID="session-pick-all" />
-        </View>
-      ) : null}
-      {/* The roster (a whole cohort, often 60 to 90) is drawn by the screen's virtual list, a window at a time, on the same card as before. */}
+      </Footer>
+      {/* While a name is being typed the list comes straight under the finder: nothing between the box and the answer. */}
+      {typing ? null : (
+        <>
+          <View style={{ gap: space[1] }}>
+            <T v="small" tone="muted">
+              {KIND_NAME[s.kind]} · {dateLabel(s.date)}
+            </T>
+            <T tone="muted" num>
+              {sessionMeta(s)}
+            </T>
+            {s.status === "cancelled" ? <T tone="alert">Cancelled{s.note ? `: ${s.note}` : ""}</T> : null}
+          </View>
+          <TrackingPanel d={d} onCode={() => openCode(s.id)} />
+          <View style={{ gap: space[2] }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+              {canWrite ? <SmallButton label={picking ? "Done picking" : "Pick students"} onPress={() => (picking ? stopPicking() : setPicking(true))} testID="session-pick" /> : null}
+              {extras ? <SmallButton label={more ? "Less" : "More"} onPress={() => setMore(!more)} testID="session-more" /> : <ShareCsv sessionId={s.id} />}
+            </View>
+            {extras && more ? (
+              <View testID="session-more-list" style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+                {extras}
+                <ShareCsv sessionId={s.id} />
+              </View>
+            ) : null}
+          </View>
+        </>
+      )}
+      {/* The roster (a whole cohort, often 60 to 150) is drawn by the screen's virtual list, a window at a time, on the same card as before. */}
       <SlotRows
         list={
           rows.length
@@ -251,17 +330,15 @@ export function SessionBody({ d }: { d: AdminSessionDetail }) {
                 typeOf: () => (picking ? "pick" : "mark"),
                 render: (r, i) => (
                   <RosterCard key={r.studentId} first={i === 0} last={i === rows.length - 1}>
-                    <RosterLine r={r} canWrite={canWrite} onPress={() => setMark(r)} picking={picking} picked={picked.includes(r.studentId)} onPick={() => pick(r.studentId)} onTimeFor={canWrite && d.tracking?.ready && s.status !== "cancelled" ? s.id : null} />
+                    <RosterLine r={r} canWrite={canWrite} onPress={() => setMark(r)} picking={picking} picked={picked.includes(r.studentId)} onPick={() => pick(r.studentId)} onTimeFor={canWrite && ready && live ? s.id : null} />
                   </RosterCard>
                 ),
-                after: below,
               })
             : null
         }
       />
-      {rows.length ? null : <Quiet>No one here.</Quiet>}
-      {rows.length ? null : below}
-      <MarkSheet row={mark} d={d} onClose={() => setMark(null)} />
+      {rows.length ? null : <Quiet>{typing ? "No student matches. Check the spelling, or try the roll number." : find.narrowed ? "No one here." : "No students in this session."}</Quiet>}
+      <MarkSheet row={mark} d={d} onClose={() => setMark(null)} onSaved={onSaved} />
       <BulkTimeSheet action={timeFor} ids={picked} d={d} onClose={() => setTimeFor(null)} onDone={() => setTimeFor(null)} />
       <OnTimeSheet open={onTimeAll} onClose={() => setOnTimeAll(false)} d={d} />
       <EndSheet kind={end} d={d} onClose={() => setEnd(null)} />

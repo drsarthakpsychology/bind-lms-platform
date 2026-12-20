@@ -3,6 +3,8 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { messageOf } from "@/api/errors";
+import { showNow } from "@/api/optimistic";
+import { keys } from "@/api/queries";
 import { Button, Row, RowsSkeleton, Sheet, T } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
@@ -56,8 +58,10 @@ export function AdminsScreen() {
         await liveCalls.setRole(p.id, to, confirmSelf);
         haptic.success();
         toast.show(`${p.name || p.email}: ${ROLE_CHANGE[to].label.replace(/^Make /, "").replace(/^Remove admin: /, "")}`);
+        // The list shows what the server just confirmed, at once; the full list is read again in the background.
+        showNow<{ me: string; items: AdminPerson[] }>(qc, keys.admin("admins"), (d) => ({ ...d, items: to === "admin" || to === "view_admin" ? d.items.map((x) => (x.id === p.id ? { ...x, role: to } : x)) : d.items.filter((x) => x.id !== p.id) }));
         close();
-        await qc.invalidateQueries({ queryKey: ["admin"] });
+        void qc.invalidateQueries({ queryKey: ["admin"] });
       } catch (e) {
         haptic.warn();
         toast.show(messageOf(e));

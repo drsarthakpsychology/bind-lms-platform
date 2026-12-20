@@ -12,7 +12,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useViewingAsStudent, ViewAsBar } from "@/admin/view-as";
 import { TestModeBar, useTestMode } from "@/admin/test-mode";
 import { installAppLifecycle, onOpened, onRestored } from "@/api/lifecycle";
-import { installPrefetch } from "@/api/prefetch";
+import { installPrefetch, noteRouteChange } from "@/api/prefetch";
 import { dropCachedAnswers, persistOptions, queryClient, useConfig } from "@/api/queries";
 import { session, useSession } from "@/auth";
 import { handoff } from "@/auth/handoff";
@@ -25,7 +25,7 @@ import "@/lib/sign-out-clean";
 import { loadSettings, settingsStore } from "@/lib/settings";
 import { useReducedMotion } from "react-native-reanimated";
 
-import { growOr, useStackMotion } from "@/motion";
+import { growOr, PressRoot, useStackMotion } from "@/motion";
 import { forgetLink, guardTarget, linkOf, rememberLink, takeLink } from "@/nav/guard";
 import { usePushRouting } from "@/push";
 import { LockScreen, OtherDeviceScreen, PausedScreen, SetPinScreen, UpdateScreen } from "@/screens/auth/gates";
@@ -196,6 +196,8 @@ function Crumb(): null {
   const pathname = usePathname();
   React.useEffect(() => {
     crumb.screen(pathname || `/${segments.join("/")}`);
+    // The screen in front changed: a repeat tap on the row that opened it is a double tap (pushOnce).
+    noteRouteChange();
   }, [pathname, segments]);
   return null;
 }
@@ -424,6 +426,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      <PressRoot>
       <SafeAreaProvider>
         <CrashBoundary onReset={resetAfterCrash}>
           <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions} onSuccess={onRestored}>
@@ -433,6 +436,7 @@ export default function RootLayout() {
           </PersistQueryClientProvider>
         </CrashBoundary>
       </SafeAreaProvider>
+      </PressRoot>
     </GestureHandlerRootView>
   );
 }

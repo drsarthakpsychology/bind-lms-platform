@@ -98,7 +98,7 @@ export function NumberAsk() {
         <T tone="muted">Your faculty uses it to reach you. Outside India, add your country code, like +971. Only the school sees it.</T>
         <Field label="WhatsApp number" value={value} onChangeText={(v) => (setValue(v), setError(null))} keyboardType="phone-pad" autoComplete="tel" maxLength={16} placeholder="98765 43210 or +971 58 695 3353" testID="number-ask-number" />
         <Field label="Type it again" value={again} onChangeText={(v) => (setAgain(v), setError(null))} keyboardType="phone-pad" maxLength={16} error={error ?? undefined} returnKeyType="done" onSubmitEditing={() => void save()} testID="number-ask-again" />
-        <Button label="Save number" busy={busy} needsServer disabled={!value.trim() || !again.trim()} onPress={() => void save()} testID="number-ask-save" />
+        <Button label="Save number" busy={busy} needsServer disabled={!value.trim() || !again.trim()} onPress={() => save()} testID="number-ask-save" />
         <Button kind="text" full label="Later" onPress={() => void later()} testID="number-ask-later" />
       </View>
     </Sheet>

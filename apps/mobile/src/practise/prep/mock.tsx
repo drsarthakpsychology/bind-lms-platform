@@ -401,7 +401,7 @@ export function MockExamScreen() {
 
   if (!paper) {
     return (
-      <GameFrame testID="mock-intro" title="" thumb={<Button label="Start the mock" busy={starting} onPress={() => void start()} testID="mock-start" />}>
+      <GameFrame testID="mock-intro" title="" thumb={<Button label="Start the mock" busy={starting} onPress={() => start()} testID="mock-start" />}>
         <Animated.View entering={reduce ? undefined : presets.fade()} style={{ gap: space[4], paddingTop: space[4] }}>
           <T v="display">{spec.title}</T>
           <Facts spec={spec} />
@@ -545,7 +545,7 @@ export function MockExamScreen() {
           ) : null}
           <MoveError text={error} />
           {slowSubmit ? <PixelLoader label="Marking your paper" /> : null}
-          <Button label={error ? "Try again" : "Submit now"} icon={<Send size={18} color={c.onPrimary} />} busy={!!submitting} onPress={() => void submit(over)} testID="mock-submit" />
+          <Button label={error ? "Try again" : "Submit now"} icon={<Send size={18} color={c.onPrimary} />} busy={!!submitting} onPress={() => submit(over)} testID="mock-submit" />
           {!submitting && !over ? <Button kind="text" label="Keep going" onPress={() => setConfirm(false)} testID="mock-keep" /> : null}
         </View>
       </Sheet>

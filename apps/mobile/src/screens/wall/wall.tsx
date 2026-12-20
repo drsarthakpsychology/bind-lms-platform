@@ -172,7 +172,24 @@ export function PostView({ p, draft = NO_DRAFT, onDraft, onReact, onReply, onMor
   );
 }
 
-function Composer({ open, onClose, onSent, conduct }: { open: boolean; onClose: () => void; onSent: () => void; /** The posting rules before a first post (missing on older servers). */ conduct?: Conduct }) {
+/** A post or reply as the wall shows it the moment the server has taken it (the next read brings the server's own copy). */
+export function newWallItem(id: string | undefined, content: string, isAnonymous: boolean): WallReplyItem {
+  return { id: id || `sent-${Date.now()}`, content, isAnonymous, isFaculty: false, createdAt: new Date().toISOString(), reactions: {}, mine: [] };
+}
+
+/** The wall with a new post in its place: first after the pinned ones. Already there (the read won the race): unchanged. */
+export function withPost(f: WallFeed, post: WallPostItem): WallFeed {
+  if (f.posts.some((p) => p.id === post.id)) return f;
+  const pinned = f.posts.filter((p) => p.isPinned);
+  return { ...f, posts: [...pinned, post, ...f.posts.filter((p) => !p.isPinned)] };
+}
+
+/** The wall with a new reply at the end of its post's replies. Already there: unchanged. */
+export function withReply(f: WallFeed, postId: string, reply: WallReplyItem): WallFeed {
+  return { ...f, posts: f.posts.map((p) => (p.id !== postId || p.replies.some((r) => r.id === reply.id) ? p : { ...p, replies: [...p.replies, reply] })) };
+}
+
+function Composer({ open, onClose, onSent, conduct }: { open: boolean; onClose: () => void; /** The post the server just took, to show at once. */ onSent: (post: WallPostItem) => void; /** The posting rules before a first post (missing on older servers). */ conduct?: Conduct }) {
   const [text, setText] = React.useState("");
   const [anon, setAnon] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
@@ -182,11 +199,12 @@ function Composer({ open, onClose, onSent, conduct }: { open: boolean; onClose: 
   const send = async (agreed: boolean) => {
     setBusy(true);
     try {
-      await wallApi.post({ content: text.trim(), isAnonymous: anon, acceptConduct: agreed || undefined });
+      const content = text.trim();
+      const r = await wallApi.post({ content, isAnonymous: anon, acceptConduct: agreed || undefined });
       haptic.success();
       setText("");
       setAnon(false);
-      onSent();
+      onSent({ ...newWallItem(r?.id, content, anon), isPinned: false, replies: [] });
       onClose();
     } catch (e) {
       haptic.warn();
@@ -228,9 +246,11 @@ function useWallActions() {
 
   const reply = async (postId: string, text: string, anon: boolean): Promise<boolean> => {
     try {
-      await wallApi.reply(postId, { content: text, isAnonymous: anon });
+      const r = await wallApi.reply(postId, { content: text, isAnonymous: anon });
       haptic.success();
-      await qc.invalidateQueries({ queryKey: mapWallKeys.wall });
+      // The reply shows at once, from what the server just took; the wall is read again in the background.
+      qc.setQueryData<WallFeed>(mapWallKeys.wall, (f) => (f ? withReply(f, postId, newWallItem(r?.id, text, anon)) : f));
+      void qc.invalidateQueries({ queryKey: mapWallKeys.wall });
       return true;
     } catch (e) {
       haptic.warn();
@@ -319,7 +339,11 @@ export function WallScreen() {
           <Button kind="text" full label="Cancel" onPress={() => a.setMoreReply(null)} />
         </View>
       </Sheet>
-      <Composer open={compose} conduct={q.data?.conduct} onClose={() => setCompose(false)} onSent={() => void qc.invalidateQueries({ queryKey: mapWallKeys.wall })} />
+      <Composer open={compose} conduct={q.data?.conduct} onClose={() => setCompose(false)} onSent={(post) => {
+          // The post shows at once, from what the server just took; the wall is read again in the background.
+          qc.setQueryData<WallFeed>(mapWallKeys.wall, (f) => (f ? withPost(f, post) : f));
+          void qc.invalidateQueries({ queryKey: mapWallKeys.wall });
+        }} />
     </Screen>
   );
 }

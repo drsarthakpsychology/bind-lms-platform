@@ -5,7 +5,7 @@ import { Pressable, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { Button, DrawMark, Sheet, T } from "@/ds";
-import { Press, usePressScale } from "@/motion";
+import { Press, usePressScale, PressFeel } from "@/motion";
 import { Rich } from "@/study/rich";
 import { Feel } from "./fx";
 import { haptic } from "@/lib/haptics";
@@ -61,7 +61,7 @@ export const AnswerRow = React.memo(AnswerRowBase);
  */
 function AnswerRowBase({ index, text, state: given = "idle", onPress, onPick, testID, disabled, note, sending }: { index: number; text: string; state?: RowState; onPress?: () => void; /** Called with `index`; pass one steady function to every row. */ onPick?: (index: number) => void; testID?: string; disabled?: boolean; /** The screen is sending the answer that was just tapped (a move is on its way): the tapped row holds ink until this ends. */ sending?: boolean; /** Under the text after checking: why this option is right or wrong. */ note?: string | null }) {
   const c = useTheme();
-  const press = usePressScale(0.98);
+  const press = usePressScale(0.98, false, !disabled);
   // A tap that sends the answer straight to the server: when the screen says it is sending, the row
   // that was tapped holds ink until the reply, so a slow connection never looks like a dead tap.
   // Nothing shows unless the screen passes `sending`.
@@ -74,6 +74,7 @@ function AnswerRowBase({ index, text, state: given = "idle", onPress, onPick, te
   const l = letter(index);
   return (
     <Feel state={state}>
+      <PressFeel gesture={press.gesture} depth={press.depth}>
       <Pressable
         testID={testID}
         accessibilityRole="radio"
@@ -108,6 +109,7 @@ function AnswerRowBase({ index, text, state: given = "idle", onPress, onPick, te
           ) : null}
         </Animated.View>
       </Pressable>
+      </PressFeel>
     </Feel>
   );
 }
@@ -115,11 +117,12 @@ function AnswerRowBase({ index, text, state: given = "idle", onPress, onPick, te
 /** A big tappable answer tile (a word, a card, a door option) with on, right and wrong states. A stone; ink when on. */
 export function Tile({ text, onPress, state = "idle", disabled, testID, lines, children, accessibilityLabel }: { text?: string; onPress?: () => void; state?: "idle" | "on" | "right" | "wrong" | "dim" | "gone"; disabled?: boolean; testID?: string; lines?: number; children?: React.ReactNode; accessibilityLabel?: string }) {
   const c = useTheme();
-  const press = usePressScale(0.98);
+  const press = usePressScale(0.98, false, !disabled);
   const bg = state === "right" ? c.lime : state === "wrong" ? c.missBg : state === "on" ? c.ink : c.card;
   const fg = state === "right" ? c.onLime : state === "on" ? c.bg : c.ink;
   return (
     <Feel state={state}>
+      <PressFeel gesture={press.gesture} depth={press.depth}>
       <Pressable
         testID={testID}
         accessibilityRole="button"
@@ -148,6 +151,7 @@ export function Tile({ text, onPress, state = "idle", disabled, testID, lines, c
           </TileInk.Provider>
         </Animated.View>
       </Pressable>
+      </PressFeel>
     </Feel>
   );
 }

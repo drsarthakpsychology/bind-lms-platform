@@ -201,7 +201,7 @@ export function LectureReviewScreen({ lessonId }: { lessonId: string }) {
   const bar =
     pickable && livePicked.length ? (
       <ActionBar count={livePicked.length} onClear={() => setPicked([])} noun="hand-ins" testID="task-bulk">
-        <Button label={`Accept all ticked (${livePicked.length})`} busy={bulkBusy} done={bulkDone} doneLabel="Accepted" onPress={() => void acceptTicked()} testID="task-accept-many" />
+        <Button label={`Accept all ticked (${livePicked.length})`} busy={bulkBusy} done={bulkDone} doneLabel="Accepted" onPress={() => acceptTicked()} testID="task-accept-many" />
       </ActionBar>
     ) : undefined;
   const t = d?.task ?? null;
@@ -250,7 +250,7 @@ export function LectureReviewScreen({ lessonId }: { lessonId: string }) {
                   </T>
                 ) : null}
               </View>
-              {canWrite && s.notSent > 0 ? <Button kind="quiet" label="Remind those who have not sent" busy={remindBusy} done={reminded} doneLabel="Reminded" onPress={() => void remind()} testID="task-remind" /> : null}
+              {canWrite && s.notSent > 0 ? <Button kind="quiet" label="Remind those who have not sent" busy={remindBusy} done={reminded} doneLabel="Reminded" onPress={() => remind()} testID="task-remind" /> : null}
               <View style={{ gap: space[2] }}>
                 <FilterChips label="Show" value={tab} onChange={(v) => { setTab(v); setPicked([]); }} testID="task-tab" options={TASK_TABS.map((x) => ({ ...x, count: nums.counts[x.id] }))} />
                 <SearchBox value={search} onChange={setSearch} placeholder="Name, email or roll number" label="Find a student" testID="task-search" />

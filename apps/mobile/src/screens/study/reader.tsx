@@ -239,7 +239,7 @@ export function ReaderScreen() {
   let action: React.ReactNode = null;
   if (s && !finished) {
     action = isLast ? (
-      <Button label="Finish this section" busy={saving} icon={<Check size={20} color={c.onPrimary} />} onPress={() => void finish()} testID="reader-finish" />
+      <Button label="Finish this section" busy={saving} icon={<Check size={20} color={c.onPrimary} />} onPress={() => finish()} testID="reader-finish" />
     ) : (
       <Button
         label="Next part"

@@ -5,13 +5,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useOffline } from "@/api/online";
 import { createStore } from "@/lib/store";
-import { presets } from "@/motion";
-import { layout, space, useTheme } from "@/theme";
+import { presets, Press } from "@/motion";
+import { fonts, layout, space, useTheme } from "@/theme";
 import { bottomChrome, toastBottom } from "./bottom-chrome";
 import { T } from "./text";
 
-type ToastState = { id: number; text: string | null };
-const store = createStore<ToastState>({ id: 0, text: null });
+/** One thing the toast offers, for a slip that can be taken back ("Undo"). Runs once. */
+export type ToastAction = { label: string; onPress: () => void };
+type ToastState = { id: number; text: string | null; action?: ToastAction | null };
+const store = createStore<ToastState>({ id: 0, text: null, action: null });
+/** A toast with a button stays this long: time to read it and reach for the button. */
+export const TOAST_ACTION_MS = 8000;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 /** "Back online" shows at most this often. */
@@ -32,14 +36,17 @@ export function toastTime(text: string): number {
 }
 
 export const toast = {
-  show(text: string, ms = toastTime(text)) {
+  /** `opts`: how long it stays (ms), or `{ action }` for one button on the toast (it then stays 8 seconds). */
+  show(text: string, opts?: number | { ms?: number; action?: ToastAction }) {
+    const action = typeof opts === "object" ? (opts.action ?? null) : null;
+    const ms = (typeof opts === "number" ? opts : opts?.ms) ?? (action ? Math.max(TOAST_ACTION_MS, toastTime(text)) : toastTime(text));
     if (timer) clearTimeout(timer);
-    store.set((s) => ({ id: s.id + 1, text }));
-    timer = setTimeout(() => store.set({ text: null }), ms);
+    store.set((s) => ({ id: s.id + 1, text, action }));
+    timer = setTimeout(() => store.set({ text: null, action: null }), ms);
   },
   hide() {
     if (timer) clearTimeout(timer);
-    store.set({ text: null });
+    store.set({ text: null, action: null });
   },
 };
 
@@ -53,7 +60,7 @@ export function ToastHost() {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
-  const { id, text } = store.use((s) => s);
+  const { id, text, action } = store.use((s) => s);
   const bottom = bottomChrome.use((s) => toastBottom(s, insets.bottom)) + space[3];
   // The offline pill goes away by itself; say once that the internet is back, so the change is not silent.
   const offline = useOffline();
@@ -67,7 +74,7 @@ export function ToastHost() {
     wasOffline.current = offline;
   }, [offline]);
   return (
-    <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom, alignItems: "center", paddingHorizontal: layout.gutter }}>
+    <View pointerEvents={action ? "box-none" : "none"} style={{ position: "absolute", left: 0, right: 0, bottom, alignItems: "center", paddingHorizontal: layout.gutter }}>
       {text ? (
         <Animated.View
           key={id}
@@ -75,11 +82,30 @@ export function ToastHost() {
           exiting={reduce ? undefined : presets.toastOut()}
           accessibilityLiveRegion="polite"
           accessibilityRole="alert"
-          style={{ maxWidth: 420, borderRadius: layout.radius, backgroundColor: c.band, paddingHorizontal: space[4], paddingVertical: space[3] }}
+          style={{ maxWidth: 420, borderRadius: layout.radius, backgroundColor: c.band, paddingLeft: space[4], paddingRight: action ? space[1] : space[4], paddingVertical: action ? 0 : space[3], flexDirection: "row", alignItems: "center", gap: space[1] }}
         >
-          <T v="small" tone="onBand" testID="toast">
+          <T v="small" tone="onBand" testID="toast" style={{ flexShrink: 1, paddingVertical: action ? space[3] : 0 }}>
             {text}
           </T>
+          {action ? (
+            <Press
+              testID="toast-action"
+              accessibilityRole="button"
+              accessibilityLabel={action.label}
+              scale={0.96}
+              hitSlop={8}
+              onPress={() => {
+                // Once: the toast goes first, so a second tap has nothing to press.
+                toast.hide();
+                action.onPress();
+              }}
+              innerStyle={{ minHeight: layout.target, minWidth: layout.target, paddingHorizontal: space[3], alignItems: "center", justifyContent: "center" }}
+            >
+              <T v="small" tone="onBand" style={{ fontFamily: fonts.semibold, textDecorationLine: "underline" }}>
+                {action.label}
+              </T>
+            </Press>
+          ) : null}
         </Animated.View>
       ) : null}
     </View>

@@ -224,7 +224,7 @@ function EarlySheet({ open, onClose, page, onDone }: { open: boolean; onClose: (
                 {error}
               </T>
             ) : null}
-            <Button label="Ask to leave early" busy={busy} needsServer onPress={() => void send()} testID="early-send" />
+            <Button label="Ask to leave early" busy={busy} needsServer onPress={() => send()} testID="early-send" />
           </>
         ) : null}
       </View>

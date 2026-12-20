@@ -91,7 +91,7 @@ export function AdminFormScreen() {
                 ]}
                 testID="form-show"
               />
-              {f.waiting ? <Locked><Notice testID="form-waiting" action={<SmallButton label="Send now" busy={busy === "send-waiting"} onPress={() => void run("send-waiting", () => adminCalls.sendWaitingForm(f.id), { done: (r) => `Sent ${r.sent}${r.left ? `, ${r.left} still waiting` : ""}` })} />}>
+              {f.waiting ? <Locked><Notice testID="form-waiting" action={<SmallButton label="Send now" busy={busy === "send-waiting"} onPress={() => run("send-waiting", () => adminCalls.sendWaitingForm(f.id), { done: (r) => `Sent ${r.sent}${r.left ? `, ${r.left} still waiting` : ""}` })} />}>
                   {`${plural(f.waiting, "email")} from this form waiting for today's allowance.`}
                 </Notice></Locked> : null}
               {f.respondents.length ? (

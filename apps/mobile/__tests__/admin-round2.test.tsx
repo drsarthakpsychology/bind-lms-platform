@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
@@ -66,6 +66,21 @@ describe("as a Super Admin", () => {
     params.mockReturnValue({ id: "c2" });
     await render(<AdminCohortScreen />);
     expect(await screen.findByTestId("cohort-message")).toBeTruthy();
+  });
+
+  it("one cohort: the finder is pinned and finds a member by name or roll; the figures step aside while typing", async () => {
+    params.mockReturnValue({ id: "c2" });
+    await render(<AdminCohortScreen />);
+    expect(await screen.findByTestId("member-u1")).toBeTruthy();
+    expect(within(screen.getByTestId("screen-pinned")).getByTestId("cohort-find-search")).toBeTruthy();
+    expect(screen.getByText("active this week")).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId("cohort-find-search"), "000170");
+    await waitFor(() => expect(screen.queryByTestId("member-u1")).toBeNull());
+    expect(screen.getByTestId("member-u8")).toBeTruthy();
+    expect(screen.queryByText("active this week")).toBeNull();
+    await fireEvent.press(screen.getByTestId("cohort-find-clear"));
+    await waitFor(() => expect(screen.getByTestId("member-u1")).toBeTruthy());
+    expect(screen.getByText("active this week")).toBeTruthy();
   });
 
   it("changes a type's rule and switches it off", async () => {

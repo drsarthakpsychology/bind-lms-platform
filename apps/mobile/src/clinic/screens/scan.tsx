@@ -222,7 +222,7 @@ export function ScanScreen() {
   else if (phase.k === "unsent")
     footer = (
       <View style={{ gap: space[3] }}>
-        <Button tall label="Try again" busy={false} onPress={() => void send(phase, from)} testID="scan-send-again" />
+        <Button tall label="Try again" busy={false} onPress={() => send(phase, from)} testID="scan-send-again" />
         <Button tall kind="quiet" label="Scan again" onPress={again} testID="scan-retry" />
       </View>
     );

@@ -92,8 +92,8 @@ function GradeSheet({ s, onClose }: { s: Submission | null; onClose: () => void 
           <>
             <Field label="Feedback for the student" value={feedback} onChangeText={setFeedback} area maxLength={4000} testID="grade-feedback" />
             <Field label={`Score out of ${s.maxGrade} (if you give one)`} value={grade} onChangeText={setGrade} keyboardType="decimal-pad" error={error} maxLength={5} testID="grade-value" />
-            <Button label={s.status === "graded" ? "Send new feedback" : "Send feedback"} busy={busy === "grade"} onPress={() => void save()} testID="grade-save" />
-            {s.status === "pending" ? <Button kind="quiet" label="Approve as it is" busy={busy === "grade"} onPress={() => void approve()} testID="grade-approve" /> : null}
+            <Button label={s.status === "graded" ? "Send new feedback" : "Send feedback"} busy={busy === "grade"} onPress={() => save()} testID="grade-save" />
+            {s.status === "pending" ? <Button kind="quiet" label="Approve as it is" busy={busy === "grade"} onPress={() => approve()} testID="grade-approve" /> : null}
           </>
         ) : (
           <>
@@ -139,7 +139,7 @@ function SignOffSheet({ x, onClose }: { x: SignOff | null; onClose: () => void }
         />
         <Locked><>
             <T v="small" tone="muted">Check the contact hours, then sign or reject.</T>
-            <Button label="Sign" busy={busy === "sign-off"} onPress={() => void decide("signed")} testID="signoff-sign" />
+            <Button label="Sign" busy={busy === "sign-off"} onPress={() => decide("signed")} testID="signoff-sign" />
             <Button kind="danger" full label="Reject" onPress={() => setRejecting(true)} testID="signoff-reject" />
             <ConfirmSheet open={rejecting} onClose={() => setRejecting(false)} title="Reject this entry?" body={`${x.studentName} will see it was not signed.`} confirm="Reject" danger busy={busy === "sign-off"} onConfirm={() => void decide("rejected")} testID="confirm-signoff-reject" />
           </></Locked>

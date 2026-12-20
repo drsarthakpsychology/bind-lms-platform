@@ -4,6 +4,8 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { messageOf } from "@/api/errors";
+import { showNow } from "@/api/optimistic";
+import { keys } from "@/api/queries";
 import { Pills } from "@/clinic/admin/kit";
 import { Button, Field, RowsSkeleton, T } from "@/ds";
 import { toast } from "@/ds/toast";
@@ -12,7 +14,7 @@ import { space } from "@/theme";
 import { useCohorts } from "../api";
 import { plural } from "../format";
 import { ConfirmSheet, Loaded, OptionRow, Quiet, Status } from "../kit";
-import { liveCalls, useSections, useStudentAccess, type AddRow, type Section } from "../live";
+import { liveCalls, useSections, useStudentAccess, type AddRow, type Section, type StudentAccess } from "../live";
 import { guarded, useAdminRole, type AdminAction } from "../role";
 import { ControlSwitch, Group, Locked, Panel, Screen } from "../ui";
 
@@ -22,21 +24,27 @@ const SCOPES = [
 ];
 type Scope = (typeof SCOPES)[number]["id"];
 
-/** One write: refused for view-only first, then the server, then admin data read again. */
+/**
+ * One write: refused for view-only first, then the server. `now` shows the change on screen at
+ * once and gives the way back, used if the server refuses. The admin data is read again in the
+ * background: the screen never waits for it.
+ */
 function useWrite() {
   const qc = useQueryClient();
   const { role } = useAdminRole();
   const [busy, setBusy] = React.useState<string | null>(null);
-  const run = async <T,>(action: AdminAction, tag: string, call: () => Promise<T>, done?: (r: T) => string): Promise<T | undefined> =>
+  const run = async <T,>(action: AdminAction, tag: string, call: () => Promise<T>, done?: (r: T) => string, now?: () => () => void): Promise<T | undefined> =>
     guarded(role, action, async () => {
       setBusy(tag);
+      const undo = now?.();
       try {
         const r = await call();
         haptic.success();
         if (done) toast.show(done(r));
-        await qc.invalidateQueries({ queryKey: ["admin"] });
+        void qc.invalidateQueries({ queryKey: ["admin"] });
         return r;
       } catch (e) {
+        undo?.();
         haptic.warn();
         toast.show(messageOf(e));
         return undefined;
@@ -44,7 +52,7 @@ function useWrite() {
         setBusy(null);
       }
     });
-  return { run, busy };
+  return { run, busy, qc };
 }
 
 const byGroup = <S extends Section>(list: S[]) => {
@@ -62,17 +70,34 @@ const byGroup = <S extends Section>(list: S[]) => {
  */
 export function StudentSections({ id, name }: { id: string; name: string }) {
   const q = useStudentAccess(id);
-  const { run, busy } = useWrite();
+  const { run, busy, qc } = useWrite();
   const [ask, setAsk] = React.useState<{ key: string; name: string } | null>(null);
   const first = name.split(" ")[0] ?? name;
-  const set = (key: string, label: string, open: boolean) => void run("access", key, () => liveCalls.setSection(id, key, open), () => `${label} ${open ? "opened" : "closed"} for ${first}`);
+  const accessKey = keys.admin("student-access", id);
+  // The switch moves at once; it goes back, with the reason, if the server says no.
+  const set = (key: string, label: string, open: boolean) =>
+    void run(
+      "access",
+      key,
+      () => liveCalls.setSection(id, key, open),
+      () => `${label} ${open ? "opened" : "closed"} for ${first}`,
+      () => showNow<StudentAccess>(qc, accessKey, (d) => ({ ...d, sections: d.sections.map((s) => (s.key === key ? { ...s, open } : s)) })),
+    );
+  const setScope = (s: Scope) =>
+    void run(
+      "access",
+      "scope",
+      () => liveCalls.setScope(id, s),
+      () => `${first}: ${s === "full" ? "full platform" : "lectures only"}`,
+      () => showNow<StudentAccess>(qc, accessKey, (d) => ({ ...d, scope: s })),
+    );
   return (
     <Group title="What they can open" testID="student-sections">
       <Loaded q={q} what="their access" skeleton={<RowsSkeleton rows={4} />}>
         {(d) => (
           <View style={{ gap: space[3] }}>
             <Locked>
-              <Pills label="Access" value={d.scope} onChange={(s: Scope) => s !== d.scope && void run("access", "scope", () => liveCalls.setScope(id, s), () => `${first}: ${s === "full" ? "full platform" : "lectures only"}`)} options={SCOPES.map((s) => ({ id: s.id, name: s.name }))} testID="student-scope" />
+              <Pills label="Access" value={d.scope} onChange={(s: Scope) => s !== d.scope && setScope(s)} options={SCOPES.map((s) => ({ id: s.id, name: s.name }))} testID="student-scope" />
             </Locked>
             {d.scope === "lectures_only" ? (
               <Quiet>Lectures only: every section below stays closed for {first} until you choose Full platform.</Quiet>
@@ -162,7 +187,7 @@ export function AddStudentScreen() {
       gap={space[4]}
       footer={
         <Locked>
-          <Button label={good.length ? `Add ${plural(good.length, "student")}` : "Add students"} busy={busy === "add"} onPress={() => void add()} testID="add-student-go" />
+          <Button label={good.length ? `Add ${plural(good.length, "student")}` : "Add students"} busy={busy === "add"} onPress={() => add()} testID="add-student-go" />
         </Locked>
       }
     >

@@ -4,6 +4,6 @@ import { prefs } from "@/lib/storage";
 import type { SaveResult } from "./contract";
 
 /** The app's one save outbox (see src/lib/outbox.ts). */
-export const outbox = createOutbox({ store: prefs, post: (items) => api.post<SaveResult>("/save", { items }) });
+export const outbox = createOutbox({ store: prefs, post: (items, key) => api.post<SaveResult>("/save", { items }, { key }) });
 beforeSignOut(() => outbox.flush());
 onSignedOut(() => void outbox.clear());

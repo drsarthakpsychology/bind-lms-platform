@@ -87,6 +87,8 @@ describe("Testing Lab: a case", () => {
     expect(await screen.findByText("11 of 11 right. Clean scoring.")).toBeTruthy();
     expect(lastPath()).toBe("/testing/cases/phq9-neha/score");
 
+    // A real thumb: a send button takes no second press within half a second of the first (src/ds/press-lock.ts).
+    await new Promise((r) => setTimeout(r, 550));
     await fireEvent.press(screen.getByTestId("score-next"));
     await fireEvent.press(await screen.findByTestId("pick-band-Moderate"));
     await fireEvent.press(screen.getByTestId("convert-check"));
@@ -94,6 +96,8 @@ describe("Testing Lab: a case", () => {
     // The pass from the scoring went with the conversion.
     expect((mock.log().at(-1)?.body as { pass?: string }).pass).toBe("mock-pass:phq9-neha:score");
 
+    // A real thumb: a send button takes no second press within half a second of the first (src/ds/press-lock.ts).
+    await new Promise((r) => setTimeout(r, 550));
     await fireEvent.press(screen.getByTestId("convert-next"));
     await fireEvent.press(await screen.findByTestId("reading-b"));
     await fireEvent.press(screen.getByTestId("reading-check"));
@@ -112,6 +116,8 @@ describe("Testing Lab: a case", () => {
     await render(<TestingCaseScreen />);
     await fireEvent.press(await screen.findByTestId("score-check"));
     expect(await screen.findByTestId("score-tally")).toBeTruthy();
+    // A real thumb: a send button takes no second press within half a second of the first (src/ds/press-lock.ts).
+    await new Promise((r) => setTimeout(r, 550));
     await fireEvent.press(screen.getByTestId("score-again"));
     await fireEvent.press(screen.getByTestId("score-check"));
     expect(await screen.findByText("Practice try. Your first result is the one kept.")).toBeTruthy();

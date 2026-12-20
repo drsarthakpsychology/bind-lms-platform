@@ -87,6 +87,8 @@ describe("Leave screen", () => {
     }) as never);
     await fireEvent.press(screen.getByTestId("leave-send"));
     await wf(() => expect(screen.getByTestId("leave-error")).toBeTruthy());
+    // A real thumb: a send button takes no second press within half a second of the first (src/ds/press-lock.ts).
+    await new Promise((r) => setTimeout(r, 550));
     await fireEvent.press(screen.getByTestId("leave-send"));
     await wf(() => expect(post.mock.calls.filter((c) => c[0] === "/clinic/leave").length).toBe(2));
     const ids = post.mock.calls.filter((c) => c[0] === "/clinic/leave").map((c) => (c[1] as { clientId?: string }).clientId);

@@ -6,8 +6,10 @@ import { go } from "@/api/prefetch";
 import { adminFailLine, useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { Check, FilterChips, Notice, OptionRow, Quiet, ScrollTabs, SmallButton, Tag } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
-import { Screen, Locked } from "@/admin/ui";
-import { Button, Field, Section, Sheet, T } from "@/ds";
+import { byName } from "@/admin/find";
+import { ListFinder, useListFind } from "@/admin/finder";
+import { Locked, Pinned, Screen } from "@/admin/ui";
+import { Button, Field, Row, RowList, Section, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { useCohortId } from "../api";
 import { BATCH_NAME } from "../logic";
@@ -96,7 +98,7 @@ function LeadSheet({ batch, view, onClose }: { batch: W.ClinicBatch | null; view
             {tooMany ? `Too many in each team. Pick ${(w?.leadsNeeded ?? 0) - leads.length} more.` : `About ${per} in each team.`}
           </T>
         ) : null}
-        <Button label={leads.length ? `Make ${leads.length} ${leads.length === 1 ? "team" : "teams"}` : "Make a new team"} busy={busy} disabled={tooMany || (!w?.hasTeams && !leads.length)} needsServer onPress={() => void submit()} testID="lead-make" />
+        <Button label={leads.length ? `Make ${leads.length} ${leads.length === 1 ? "team" : "teams"}` : "Make a new team"} busy={busy} disabled={tooMany || (!w?.hasTeams && !leads.length)} needsServer onPress={() => submit()} testID="lead-make" />
       </View>
     </Sheet>
   );
@@ -130,7 +132,7 @@ function MemberSheet({ pick, view, onClose }: { pick: MemberPick | null; view: W
           <T tone="muted" testID="member-confirm-line">
             {ask.kind === "move" ? moveLine(pick.name, ask.to, pick.batch, view.times, freezeUntil) : removeLine(pick.name, team?.name ?? "the team")}
           </T>
-          <Button kind={ask.kind === "remove" ? "quiet" : "primary"} label={ask.kind === "move" ? "Move" : "Take out"} busy={busy} needsServer onPress={() => void submit()} testID="member-confirm-go" />
+          <Button kind={ask.kind === "remove" ? "quiet" : "primary"} label={ask.kind === "move" ? "Move" : "Take out"} busy={busy} needsServer onPress={() => submit()} testID="member-confirm-go" />
           <Button kind="text" label="Back" onPress={() => setAsk(null)} testID="member-confirm-back" />
         </View>
       </Sheet>
@@ -140,7 +142,7 @@ function MemberSheet({ pick, view, onClose }: { pick: MemberPick | null; view: W
   return (
     <Sheet open onClose={onClose} title={pick.name} testID="member-sheet">
       <View style={{ gap: space[3] }}>
-        {team && !pick.lead ? <Button kind="quiet" label={`Make lead of ${team.name}`} busy={busy} needsServer onPress={() => void act({ cohortId: view.cohortId, action: "lead", teamId: team.id, userId: pick.userId }, "Lead changed")} testID="member-lead" /> : null}
+        {team && !pick.lead ? <Button kind="quiet" label={`Make lead of ${team.name}`} busy={busy} needsServer onPress={() => act({ cohortId: view.cohortId, action: "lead", teamId: team.id, userId: pick.userId }, "Lead changed")} testID="member-lead" /> : null}
         {others.length ? (
           <T v="small" tone="muted">
             {team ? "Move to" : "Put in"}
@@ -196,7 +198,7 @@ function TimesSheet({ open, view, onClose }: { open: boolean; view: W.ClinicTeam
             {error}
           </T>
         ) : null}
-        <Button label="Save times" busy={busy} needsServer onPress={() => void submit()} testID="times-save" />
+        <Button label="Save times" busy={busy} needsServer onPress={() => submit()} testID="times-save" />
       </View>
     </Sheet>
   );
@@ -210,7 +212,7 @@ function RenameSheet({ team, cohortId, onClose }: { team: W.ClinicTeam | null; c
     <Sheet open onClose={onClose} title="Rename team" testID="rename-sheet">
       <View style={{ gap: space[4] }}>
         <Field label="Name" value={name} onChangeText={setName} maxLength={60} testID="rename-name" />
-        <Button label="Save" busy={busy} disabled={!name.trim()} needsServer onPress={() => void once(() => adminTeamCalls.change({ cohortId, action: "rename", teamId: team.id, name: name.trim() }), "Renamed").then((r) => r && onClose())} testID="rename-save" />
+        <Button label="Save" busy={busy} disabled={!name.trim()} needsServer onPress={() => once(() => adminTeamCalls.change({ cohortId, action: "rename", teamId: team.id, name: name.trim() }), "Renamed").then((r) => r && onClose())} testID="rename-save" />
       </View>
     </Sheet>
   );
@@ -288,7 +290,7 @@ function DeleteTeamSheet({ team, cohortId, onClose }: { team: W.ClinicTeam | nul
             {error}
           </T>
         ) : null}
-        <Button kind="quiet" label="Delete team" busy={busy} needsServer onPress={() => void submit()} testID="confirm-go" />
+        <Button kind="quiet" label="Delete team" busy={busy} needsServer onPress={() => submit()} testID="confirm-go" />
         <Button kind="text" label="Cancel" onPress={onClose} testID="delete-cancel" />
       </View>
     </Sheet>
@@ -297,6 +299,16 @@ function DeleteTeamSheet({ team, cohortId, onClose }: { team: W.ClinicTeam | nul
 
 function TeamsTab() {
   const q = useTeamsAdmin();
+  return (
+    <ClinicLoaded admin q={q} what="the teams" skeleton={<ClinicSectionsSkeleton sections={2} rows={2} />}>
+      {(v) => (!v.ready ? <NotReady what="OPD teams" /> : <TeamsBody v={v} />)}
+    </ClinicLoaded>
+  );
+}
+
+const teamPerson = (s: W.ClinicTeamStudent) => ({ name: s.name, roll: s.roll });
+
+function TeamsBody({ v }: { v: W.ClinicTeamsView & W.ClinicTeamsModeFields }) {
   const { canWrite } = useAdminRole();
   const [leadFor, setLeadFor] = React.useState<W.ClinicBatch | null>(null);
   const [member, setMember] = React.useState<MemberPick | null>(null);
@@ -304,58 +316,90 @@ function TeamsTab() {
   const [drop, setDrop] = React.useState<W.ClinicTeam | null>(null);
   const [times, setTimes] = React.useState(false);
   const c = useTheme();
+  // One student among 150: type the name, see their team, tap to move them. No scrolling through team cards.
+  const ordered = React.useMemo(() => [...v.students].sort(byName), [v.students]);
+  const find = useListFind({ items: ordered, person: teamPerson });
+  const typing = !!find.query.trim();
+  const teamOf = (s: W.ClinicTeamStudent) => (s.teamId ? (v.teams.find((t) => t.id === s.teamId) ?? null) : null);
+  const openStudent = (s: W.ClinicTeamStudent) => {
+    const team = teamOf(s);
+    setMember({ team, userId: s.userId, name: s.name ?? "Student", lead: !!team && team.leadId === s.userId, batch: team?.batch ?? s.batch });
+  };
+  // A student can be moved once their time of day has a team to go to.
+  const canOpen = (s: W.ClinicTeamStudent) => canWrite && (!!s.teamId || v.teams.some((t) => t.batch === s.batch));
   return (
-    <ClinicLoaded admin q={q} what="the teams" skeleton={<ClinicSectionsSkeleton sections={2} rows={2} />}>
-      {(v) =>
-        !v.ready ? (
-          <NotReady what="OPD teams" />
-        ) : (
-          <View style={{ gap: space[5] }}>
-            {v.mode === "round" ? <RoundMode /> : null}
-            {(["morning", "evening"] as const).map((b) => {
-              const teams = v.teams.filter((t) => t.batch === b);
-              const w = v.waiting.find((x) => x.batch === b);
-              const free = v.students.filter((s) => s.batch === b && !s.teamId);
-              return (
-                <Section key={b} title={`${BATCH_NAME[b]}, ${timesLine(v.times, b)}`}>
-                  <View>
-                    {w && w.count > 0 ? (
-                      <View style={{ gap: space[2], paddingBottom: space[3] }}>
-                        <T v="small" num>
-                          {w.count} not in a team yet.
-                        </T>
-                        <Locked>
-                          <Button kind="primary" full={false} label={w.hasTeams ? "Put them in a new team" : "Pick leads and make teams"} onPress={() => setLeadFor(b)} testID={`make-${b}`} />
-                        </Locked>
-                        {canWrite && teams.length
-                          ? free.map((s) => (
-                              <View key={s.userId} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 44, borderTopWidth: 1, borderColor: c.hairline }}>
-                                <T v="body" style={{ flex: 1 }}>
-                                  {s.name ?? "Student"}
-                                </T>
-                                <SmallButton label="Put in a team" onPress={() => setMember({ team: null, userId: s.userId, name: s.name ?? "Student", lead: false, batch: s.batch })} testID={`free-${s.userId}`} />
-                              </View>
-                            ))
-                          : null}
-                      </View>
-                    ) : null}
-                    {teams.length ? teams.map((t) => <TeamCard key={t.id} t={t} canWrite={canWrite} onMember={(m) => setMember({ team: t, userId: m.userId, name: m.name ?? "Student", lead: m.lead, batch: t.batch })} onRename={() => setRename(t)} onDelete={() => setDrop(t)} />) : !w?.count ? <Quiet>No {b} students yet.</Quiet> : null}
-                  </View>
-                </Section>
-              );
+    <View style={{ gap: space[5] }}>
+      {v.students.length ? (
+        <Pinned>
+          <ListFinder
+            find={find}
+            placeholder="Find a student"
+            label="Find a student by name or roll number, to see their team"
+            onSubmit={() => {
+              if (find.rows.length === 1 && canOpen(find.rows[0]!)) openStudent(find.rows[0]!);
+            }}
+            testID="team-find"
+          />
+        </Pinned>
+      ) : null}
+      {typing ? (
+        find.rows.length ? (
+          <RowList still>
+            {find.rows.map((s) => {
+              const team = teamOf(s);
+              const where = [s.batch ? BATCH_NAME[s.batch] : "No time of day yet", team ? `${team.name}${team.leadId === s.userId ? ", lead" : ""}` : "Not in a team"].join(" · ");
+              return <Row key={s.userId} testID={`team-found-${s.userId}`} title={s.name ?? "Student"} meta={where} onPress={canOpen(s) ? () => openStudent(s) : undefined} />;
             })}
-            <Locked>
-              <Button kind="quiet" label="Change morning and evening times" onPress={() => setTimes(true)} testID="times-open" />
-            </Locked>
-            <LeadSheet key={leadFor ?? "none"} batch={leadFor} view={v} onClose={() => setLeadFor(null)} />
-            <MemberSheet key={member ? `${member.userId}|${member.team?.id ?? ""}` : "none"} pick={member} view={v} onClose={() => setMember(null)} />
-            <RenameSheet key={rename?.id ?? "none"} team={rename} cohortId={v.cohortId} onClose={() => setRename(null)} />
-            <TimesSheet key={times ? "open" : "shut"} open={times} view={v} onClose={() => setTimes(false)} />
-            <DeleteTeamSheet key={drop?.id ?? "none"} team={drop} cohortId={v.cohortId} onClose={() => setDrop(null)} />
-          </View>
+          </RowList>
+        ) : (
+          <Quiet>No student matches. Check the spelling, or try the roll number.</Quiet>
         )
-      }
-    </ClinicLoaded>
+      ) : (
+        <>
+          {v.mode === "round" ? <RoundMode /> : null}
+          {(["morning", "evening"] as const).map((b) => {
+            const teams = v.teams.filter((t) => t.batch === b);
+            const w = v.waiting.find((x) => x.batch === b);
+            const free = v.students.filter((s) => s.batch === b && !s.teamId);
+            return (
+              <Section key={b} title={`${BATCH_NAME[b]}, ${timesLine(v.times, b)}`}>
+                <View>
+                  {w && w.count > 0 ? (
+                    <View style={{ gap: space[2], paddingBottom: space[3] }}>
+                      <T v="small" num>
+                        {w.count} not in a team yet.
+                      </T>
+                      <Locked>
+                        <Button kind="primary" full={false} label={w.hasTeams ? "Put them in a new team" : "Pick leads and make teams"} onPress={() => setLeadFor(b)} testID={`make-${b}`} />
+                      </Locked>
+                      {canWrite && teams.length
+                        ? free.map((s) => (
+                            <View key={s.userId} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 44, borderTopWidth: 1, borderColor: c.hairline }}>
+                              <T v="body" style={{ flex: 1 }}>
+                                {s.name ?? "Student"}
+                              </T>
+                              <SmallButton label="Put in a team" onPress={() => setMember({ team: null, userId: s.userId, name: s.name ?? "Student", lead: false, batch: s.batch })} testID={`free-${s.userId}`} />
+                            </View>
+                          ))
+                        : null}
+                    </View>
+                  ) : null}
+                  {teams.length ? teams.map((t) => <TeamCard key={t.id} t={t} canWrite={canWrite} onMember={(m) => setMember({ team: t, userId: m.userId, name: m.name ?? "Student", lead: m.lead, batch: t.batch })} onRename={() => setRename(t)} onDelete={() => setDrop(t)} />) : !w?.count ? <Quiet>No {b} students yet.</Quiet> : null}
+                </View>
+              </Section>
+            );
+          })}
+          <Locked>
+            <Button kind="quiet" label="Change morning and evening times" onPress={() => setTimes(true)} testID="times-open" />
+          </Locked>
+        </>
+      )}
+      <LeadSheet key={`lead-${leadFor ?? "none"}`} batch={leadFor} view={v} onClose={() => setLeadFor(null)} />
+      <MemberSheet key={member ? `member-${member.userId}|${member.team?.id ?? ""}` : "member-none"} pick={member} view={v} onClose={() => setMember(null)} />
+      <RenameSheet key={`rename-${rename?.id ?? "none"}`} team={rename} cohortId={v.cohortId} onClose={() => setRename(null)} />
+      <TimesSheet key={times ? "open" : "shut"} open={times} view={v} onClose={() => setTimes(false)} />
+      <DeleteTeamSheet key={`drop-${drop?.id ?? "none"}`} team={drop} cohortId={v.cohortId} onClose={() => setDrop(null)} />
+    </View>
   );
 }
 
@@ -389,7 +433,7 @@ function DayDecideSheet({ item, decision, onClose }: { item: DayReq | null; deci
               : `${who} keeps coming with their team. They get a notice.`}
         </T>
         <Field label="Note to the student (optional)" value={note} onChangeText={setNote} maxLength={200} testID="dayreq-note" />
-        <Button kind={decision === "approve" ? "primary" : "quiet"} label={change ? "Change it" : verb} busy={busy} needsServer onPress={() => void submit()} testID="dayreq-go" />
+        <Button kind={decision === "approve" ? "primary" : "quiet"} label={change ? "Change it" : verb} busy={busy} needsServer onPress={() => submit()} testID="dayreq-go" />
       </View>
     </Sheet>
   );

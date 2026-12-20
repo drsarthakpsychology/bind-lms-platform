@@ -1,4 +1,4 @@
-import { reasonOf } from "@/api/errors";
+import { reasonOf, retrySoon, STALL_LINE } from "@/api/errors";
 import { ChevronRight } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, ScrollView, StyleSheet, Switch, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
@@ -8,7 +8,7 @@ import Svg from "react-native-svg";
 
 import { crumb } from "@/lib/breadcrumb";
 import { haptic } from "@/lib/haptics";
-import { continuity, DrawInk, dur, FlowGap, presets, ProgressFill, RollingNumber, Shimmer, SkeletonIn, springs, staggerDelay, usePressScale } from "@/motion";
+import { continuity, DrawInk, dur, FlowGap, presets, PressFeel, ProgressFill, RollingNumber, Shimmer, SkeletonIn, springs, staggerDelay, usePressScale } from "@/motion";
 import type { StateMood } from "@/lib/reactions/stickers";
 import { C, type Shape } from "@/sketch/ink";
 import { layout, space, useAccent, useTheme } from "@/theme";
@@ -168,9 +168,10 @@ export function Row({ title, meta, icon, trailing, onPress, chevron, unread, cur
 /** A pressable row: a tint fades in under the finger and the row sinks to 0.98 on a stiff spring. */
 function PressRow({ children, onPress, title, label, current, base, testID }: { children: React.ReactNode; onPress: () => void; title: string; label: string; current: boolean; base: ViewStyle; testID?: string }) {
   const c = useTheme();
-  const { style, handlers } = usePressScale(0.98);
+  const { style, handlers, gesture, depth } = usePressScale(0.98);
   const [down, setDown] = React.useState(false);
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable
       testID={testID}
       accessibilityRole="button"
@@ -208,6 +209,7 @@ function PressRow({ children, onPress, title, label, current, base, testID }: { 
         {children}
       </Animated.View>
     </Pressable>
+    </PressFeel>
   );
 }
 
@@ -286,9 +288,10 @@ export function Card({ children, onPress, accessibilityLabel, style, testID }: {
 /** A pressable card: sinks to 0.97 and its outline darkens to ink while held. */
 function PressCard({ children, onPress, label, base, style, testID }: { children?: React.ReactNode; onPress: () => void; label?: string; base: ViewStyle; style?: StyleProp<ViewStyle>; testID?: string }) {
   const c = useTheme();
-  const { style: anim, handlers } = usePressScale(0.97);
+  const { style: anim, handlers, gesture, depth } = usePressScale(0.97);
   const [down, setDown] = React.useState(false);
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable
       testID={testID}
       accessibilityRole="button"
@@ -307,6 +310,7 @@ function PressCard({ children, onPress, label, base, style, testID }: { children
     >
       <Animated.View style={[base, down ? { borderColor: c.cardLine } : null, style, anim]}>{children}</Animated.View>
     </Pressable>
+    </PressFeel>
   );
 }
 
@@ -563,10 +567,38 @@ export function EmptySketch({ kind, size = 56 }: { kind: SketchKind; size?: numb
   );
 }
 
+/** How often, and how many times, a stalled load asks again by itself. */
+export const STALL_RETRY_MS = 8_000;
+export const STALL_TRIES = 8;
+
 /** The usual "could not load" state. */
 export function LoadError({ onRetry, what = "this", error }: { onRetry: () => void; what?: string; /** The failure, so the line says what really happened. */ error?: unknown }) {
+  // Our server said its trouble is passing: not an error to the student. A calm wait that asks
+  // again by itself every few seconds (a few times), with a button for the impatient. When those
+  // tries have run out it stops promising: the plain "Could not load" with Try again.
+  const [spent, setSpent] = React.useState(false);
+  const stall = retrySoon(error) && !spent;
+  const retry = React.useRef(onRetry);
+  React.useEffect(() => {
+    retry.current = onRetry;
+  });
+  React.useEffect(() => {
+    if (!stall) return;
+    let left = STALL_TRIES;
+    const t = setInterval(() => {
+      // One more wait after the last try, for its answer; then it is no longer "still trying".
+      if (left <= 0) {
+        clearInterval(t);
+        return setSpent(true);
+      }
+      left -= 1;
+      retry.current();
+    }, STALL_RETRY_MS);
+    return () => clearInterval(t);
+  }, [stall]);
+  if (stall) return <EmptyState mood="wait" title="Still trying" body={STALL_LINE} action={{ label: "Try now", onPress: onRetry }} testID="load-stall" />;
   // Only blame the internet when the phone really could not reach the server (reasonOf).
-  const body = reasonOf(error);
+  const body = spent ? "Something went wrong on our side. Try again in a minute." : reasonOf(error);
   return <EmptyState mood="error" title={`Could not load ${what}`} body={body} action={{ label: "Try again", onPress: onRetry }} testID="load-error" />;
 }
 
@@ -579,8 +611,9 @@ function Chip({ name, on, onPress, mark }: { name: string; on: boolean; onPress:
   // In a tab screen the picked chip fills with the area's deep colour; elsewhere ink.
   const fill = a.on ? a.deep : c.ink;
   const onFill = a.on ? a.onDeep : c.bg;
-  const { style, handlers } = usePressScale(0.94);
+  const { style, handlers, gesture, depth } = usePressScale(0.94);
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={name} onPress={onPress} {...handlers} style={{ minHeight: layout.target, justifyContent: "center", maxWidth: "100%" }}>
       <Animated.View
         style={[
@@ -606,6 +639,7 @@ function Chip({ name, on, onPress, mark }: { name: string; on: boolean; onPress:
         </T>
       </Animated.View>
     </Pressable>
+    </PressFeel>
   );
 }
 

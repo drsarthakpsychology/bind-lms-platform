@@ -151,7 +151,7 @@ function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvi
           <T tone="muted" testID="round-open-line">
             {copy ? "Their last answers are copied. Nobody is told." : typed ? "Only the students you listed will see the form. They will be told now." : copiesList ? (v.invite!.count ? `The last round's invite list is used: ${v.invite!.count} ${v.invite!.count === 1 ? "student" : "students"}. They will be told now.` : `The last round's invite list is empty. ${INVITE_WORDS.nobodyLine}`) : `${v.answered.total} students will be told now.`}
           </T>
-          <Button label="Yes, open" busy={busy} needsServer onPress={() => void send()} testID="round-open-go" />
+          <Button label="Yes, open" busy={busy} needsServer onPress={() => send()} testID="round-open-go" />
         </View>
       </Sheet>
       <Sheet open={asking === "noList"} onClose={() => setAsking(null)} title={INVITE_WORDS.noListTitle} testID="round-nolist">
@@ -160,7 +160,7 @@ function OpenRound({ v, setLast }: { v: W.ClinicRoundAdmin; setLast: SetLastInvi
             {INVITE_WORDS.noList}
           </T>
           <Button label={INVITE_WORDS.noListNo} onPress={() => setAsking(null)} testID="round-nolist-back" />
-          <Button kind="quiet" label={INVITE_WORDS.noListYes} busy={busy} needsServer onPress={() => void send()} testID="round-nolist-go" />
+          <Button kind="quiet" label={INVITE_WORDS.noListYes} busy={busy} needsServer onPress={() => send()} testID="round-nolist-go" />
         </View>
       </Sheet>
     </Section>
@@ -359,7 +359,7 @@ function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWr
           <T tone="muted" testID="round-clear-line">
             {hasMode ? INVITE_WORDS.nobodyLine : INVITE_WORDS.clearLine}
           </T>
-          <Button kind="quiet" label={INVITE_WORDS.clear} busy={busy} needsServer onPress={() => void patch({ action: "clearInvites" }, "The list is cleared")} testID="round-clear-go" />
+          <Button kind="quiet" label={INVITE_WORDS.clear} busy={busy} needsServer onPress={() => patch({ action: "clearInvites" }, "The list is cleared")} testID="round-clear-go" />
         </View>
       </Sheet>
       <Sheet open={ask === "all"} onClose={() => setAsk(null)} title={INVITE_WORDS.allTitle} testID="round-all-sheet">
@@ -367,7 +367,7 @@ function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWr
           <T tone="muted" testID="round-all-line">
             {INVITE_WORDS.allLine}
           </T>
-          <Button label={INVITE_WORDS.all} busy={busy} needsServer onPress={() => void patch({ action: "inviteAll" }, "Every student can answer now")} testID="round-all-go" />
+          <Button label={INVITE_WORDS.all} busy={busy} needsServer onPress={() => patch({ action: "inviteAll" }, "Every student can answer now")} testID="round-all-go" />
         </View>
       </Sheet>
       <Sheet open={!!rowAsk} onClose={() => setRowAsk(null)} title={rowAsk ? (rowAsk.kind === "uninvite" ? INVITE_WORDS.removeTitle(rowAsk.p.name ?? "this student") : INVITE_WORDS.unlockTitle(rowAsk.p.name ?? "this student")) : ""} testID="round-row-sheet">
@@ -382,7 +382,7 @@ function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWr
       <Sheet open={ask === "close" || ask === "cancel"} onClose={() => setAsk(null)} title={ask === "cancel" ? "Cancel this round?" : "Close preferences now?"} testID="round-ask">
         <View style={{ gap: space[4] }}>
           <T tone="muted">{ask === "cancel" ? "The answers are kept for the record. Students see their OPD screen as before." : "Students can no longer change their answer. You can give more time after."}</T>
-          <Button kind={ask === "cancel" ? "quiet" : "primary"} label={ask === "cancel" ? "Cancel this round" : "Close now"} busy={busy} needsServer onPress={() => void patch({ action: ask === "cancel" ? "cancel" : "close" }, ask === "cancel" ? "Round cancelled" : "Preferences closed")} testID="round-ask-go" />
+          <Button kind={ask === "cancel" ? "quiet" : "primary"} label={ask === "cancel" ? "Cancel this round" : "Close now"} busy={busy} needsServer onPress={() => patch({ action: ask === "cancel" ? "cancel" : "close" }, ask === "cancel" ? "Round cancelled" : "Preferences closed")} testID="round-ask-go" />
         </View>
       </Sheet>
       <Sheet open={ask === "remind"} onClose={() => setAsk(null)} title="Remind those who have not answered?" testID="round-remind-sheet">
@@ -390,7 +390,7 @@ function PrefsTab({ v, canWrite, last, setLast }: { v: W.ClinicRoundAdmin; canWr
           <T tone="muted" testID="round-remind-line">
             {`${notAnswered} ${notAnswered === 1 ? "student" : "students"} who ${notAnswered === 1 ? "has" : "have"} not answered will be told: Please fill your OPD preference. Open until ${closeLine(round.closesAt)}.`}
           </T>
-          <Button label="Remind them" busy={busy} disabled={!notAnswered} needsServer onPress={() => void once(() => adminRoundCalls.remind(round.id), (x) => `Reminded ${x.notified} ${x.notified === 1 ? "student" : "students"}.`).then((x) => x && setAsk(null))} testID="round-remind-go" />
+          <Button label="Remind them" busy={busy} disabled={!notAnswered} needsServer onPress={() => once(() => adminRoundCalls.remind(round.id), (x) => `Reminded ${x.notified} ${x.notified === 1 ? "student" : "students"}.`).then((x) => x && setAsk(null))} testID="round-remind-go" />
         </View>
       </Sheet>
       <Sheet open={ask === "extend"} onClose={() => setAsk(null)} title={round.open ? "Give more time" : "Take answers again"} testID="round-extend-sheet">
@@ -429,7 +429,7 @@ function LeadsTab({ v, canWrite }: { v: W.ClinicRoundAdmin; canWrite: boolean })
         {liveLine.text}
       </T>
       <SearchBox value={q} onChange={setQ} placeholder="Find a student" label="Find a student" testID="lead-search" />
-      {editable ? <Button label={`Save ${leads.length} ${leads.length === 1 ? "lead" : "leads"}`} disabled={same} busy={busy} needsServer onPress={() => void once(() => adminRoundCalls.patch(r!.id, { action: "leads", leadIds: leads }), "Leads saved")} testID="lead-save" /> : null}
+      {editable ? <Button label={`Save ${leads.length} ${leads.length === 1 ? "lead" : "leads"}`} disabled={same} busy={busy} needsServer onPress={() => once(() => adminRoundCalls.patch(r!.id, { action: "leads", leadIds: leads }), "Leads saved")} testID="lead-save" /> : null}
       {shown.length ? (
         <SlotRows
           list={screenList<W.ClinicRoundPerson>({

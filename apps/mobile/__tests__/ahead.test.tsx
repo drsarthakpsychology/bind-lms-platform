@@ -88,7 +88,10 @@ describe("queued writes", () => {
   it("go out at once when online", async () => {
     mockPost.mockResolvedValue({ ok: 1 });
     await expect(W.queueWrite({ method: "POST", path: "/practise/records/blitz", body: { a: 1 } })).resolves.toEqual({ ok: 1 });
-    expect(mockPost).toHaveBeenCalledWith("/practise/records/blitz", { a: 1, clientId: expect.any(String) });
+    // Since round 17 every write also carries its own key (the same on every try), here the same as its clientId.
+    expect(mockPost).toHaveBeenCalledWith("/practise/records/blitz", { a: 1, clientId: expect.any(String) }, { key: expect.any(String) });
+    const [, body, opts] = mockPost.mock.calls[0] as [string, { clientId: string }, { key: string }];
+    expect(opts.key).toBe(body.clientId);
   });
 
   it("wait while offline and are sent by themselves when the internet is back", async () => {
@@ -102,7 +105,7 @@ describe("queued writes", () => {
       expect(W.waitingWrites()).toBe(1);
       O.markOnline();
       await expect(sent).resolves.toEqual({ done: true });
-      expect(mockPost).toHaveBeenCalledWith("/wall/reactions", { postId: "p1", reaction: "heart" });
+      expect(mockPost).toHaveBeenCalledWith("/wall/reactions", { postId: "p1", reaction: "heart" }, { key: expect.any(String) });
     } finally {
       off();
     }

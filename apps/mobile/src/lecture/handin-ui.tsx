@@ -13,14 +13,14 @@ import { Press, StaggerList, Wait, dur, useSlow } from "@/motion";
 import { haptic } from "@/lib/haptics";
 import { clock } from "@/lecture/player";
 import { fonts, layout, space, useTheme } from "@/theme";
-import { checkFile, handInFiles, handInRecording, mimeTypesFor, type Picked } from "./handin";
+import { checkFile, handInFiles, handInRecording, mimeTypesFor, newHandIn, type HandIn, type Picked } from "./handin";
 
 /* ------------------------------------------------------------ footer slot */
 
 /** The hand-in button, when it lives in the screen's pinned footer instead of the page. */
 export type FooterAction = {
   label: string;
-  onPress: () => void;
+  onPress: () => unknown;
   busy?: boolean;
   disabled?: boolean;
   testID?: string;
@@ -41,7 +41,7 @@ export const HandInSlot = React.createContext<((a: FooterAction | null, owner: o
 /** Puts `action` in the footer while this part is on screen. Returns true when the footer has it. */
 export function useFooterAction(action: FooterAction | null): boolean {
   const slot = React.useContext(HandInSlot);
-  const press = React.useRef<() => void>(() => undefined);
+  const press = React.useRef<() => unknown>(() => undefined);
   const [owner] = React.useState(() => ({}));
   const onPress = action?.onPress;
   React.useEffect(() => {
@@ -139,12 +139,15 @@ export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submissio
     }
   };
 
+  // This hand-in, kept while the screen is open: files that are in stay in, so Try again carries on from the one that failed.
+  const job = React.useRef<HandIn>(newHandIn());
   const send = async () => {
     if (!files.length) return setError("Add a file first.");
     setError(null);
     setProgress(0);
     try {
-      const r = await handInFiles(a.id, files, note, (done, total) => setProgress(Math.round((done / total) * 100)));
+      const r = await handInFiles(a.id, files, note, (done, total) => setProgress(Math.round((done / total) * 100)), job.current);
+      job.current = newHandIn();
       haptic.success();
       setFiles([]);
       // The reply is read like every answer (null when it is not a hand-in): the screen then reloads it.
@@ -157,7 +160,7 @@ export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submissio
     }
   };
 
-  const inFooter = useFooterAction(files.length ? { label: "Hand in", busy: progress !== null, onPress: () => void send(), testID: "handin-send" } : null);
+  const inFooter = useFooterAction(files.length ? { label: "Hand in", busy: progress !== null, onPress: () => send(), testID: "handin-send" } : null);
 
   return (
     <View style={{ gap: space[3] }} testID="handin-files">
@@ -203,7 +206,7 @@ export function FileHandIn({ a, onDone }: { a: Assignment; onDone: (s: Submissio
           {error}
         </T>
       ) : null}
-      {inFooter ? null : <Button label="Hand in" busy={progress !== null} disabled={!files.length} onPress={() => void send()} testID="handin-send" />}
+      {inFooter ? null : <Button label="Hand in" busy={progress !== null} disabled={!files.length} onPress={() => send()} testID="handin-send" />}
     </View>
   );
 }
@@ -225,6 +228,8 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
   const player = useAudioPlayer(uri ? { uri } : null);
   const status = useAudioPlayerStatus(player);
 
+  // This hand-in, kept while the screen is open: a recording that is in is not sent twice by Try again.
+  const job = React.useRef<HandIn>(newHandIn());
   const start = async () => {
     setError(null);
     const p = await requestRecordingPermissionsAsync().catch(() => ({ granted: false, canAskAgain: false }));
@@ -237,6 +242,8 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       recorder.record({ forDuration: MAX_SECONDS } as never);
+      // A new recording is a new hand-in, even when the phone gives it the same file name.
+      job.current = newHandIn();
       setUri(null);
       haptic.tap();
     } catch {
@@ -254,7 +261,8 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
     setBusy(true);
     setError(null);
     try {
-      const r = await handInRecording(a.id, uri, (share) => setSentPct(Math.round(share * 100)));
+      const r = await handInRecording(a.id, uri, (share) => setSentPct(Math.round(share * 100)), job.current);
+      job.current = newHandIn();
       haptic.success();
       // The reply is read like every answer (null when it is not a hand-in): the screen then reloads it.
       onDone(submissionView(r.submission));
@@ -269,7 +277,7 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
 
   const secs = Math.floor((rec.durationMillis ?? 0) / 1000);
   // Nothing in the footer until there is a recording to hand in.
-  const inFooter = useFooterAction(uri && !rec.isRecording ? { label: "Hand in the recording", busy, onPress: () => void send(), testID: "record-send" } : null);
+  const inFooter = useFooterAction(uri && !rec.isRecording ? { label: "Hand in the recording", busy, onPress: () => send(), testID: "record-send" } : null);
   return (
     <View style={{ gap: space[4] }} testID="handin-recording">
       <View style={{ alignItems: "center", gap: space[3], paddingVertical: space[5], backgroundColor: c.card, borderRadius: layout.radiusLg }}>
@@ -300,7 +308,7 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
         </T>
       ) : null}
       {busy && sentPct !== null ? <Sending pct={sentPct} testID="record-progress" /> : slow ? <Wait label="Sending your recording" late={false} testID="record-wait" /> : null}
-      {inFooter ? null : <Button label="Hand in the recording" disabled={!uri || rec.isRecording} busy={busy} onPress={() => void send()} testID="record-send" />}
+      {inFooter ? null : <Button label="Hand in the recording" disabled={!uri || rec.isRecording} busy={busy} onPress={() => send()} testID="record-send" />}
     </View>
   );
 }

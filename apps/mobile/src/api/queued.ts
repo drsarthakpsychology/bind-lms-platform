@@ -1,4 +1,5 @@
 import { api, beforeSignOut, session } from "@/auth";
+import { newWriteKey } from "./client";
 import { queryClient, retryDelay, shouldRetryWrite } from "./queries";
 
 /**
@@ -38,18 +39,15 @@ export function bodyOf(w: QueuedWrite): unknown {
   return { ...(w.body as Record<string, unknown>), clientId: w.key };
 }
 
+/** Each try of a queued write carries the write's own key, so the server does it once however often it is sent. */
 function send(w: QueuedWrite): Promise<unknown> {
-  if (w.method === "PUT") return api.put(w.path, w.body);
+  const named = w.key ? { key: w.key } : undefined;
+  if (w.method === "PUT") return api.put(w.path, w.body, named);
   if (w.method === "DELETE") return api.del(w.path);
-  return api.post(w.path, bodyOf(w));
+  return api.post(w.path, bodyOf(w), named);
 }
 
-let made = 0;
-/** A key unique on this phone (time, a counter and randomness); only the server's per-student index compares them. */
-export function newWriteKey(): string {
-  made += 1;
-  return `w${Date.now().toString(36)}-${made.toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
+export { newWriteKey };
 
 queryClient.setMutationDefaults(WRITE_KEY, {
   mutationFn: (w: QueuedWrite) => send(w),

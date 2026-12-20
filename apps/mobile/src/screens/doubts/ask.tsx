@@ -4,7 +4,7 @@ import { Send } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import type { AskDoubtBody, AskDoubtResult } from "@/api/contract";
+import type { AskDoubtBody, AskDoubtResult, Conduct } from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { qo, useDoubts, useMe, useStudyHome } from "@/api/queries";
 import { api } from "@/auth";
@@ -69,7 +69,10 @@ export function AskScreen() {
     // The posting rules first, until agreed. Something is wrong goes only to the school: no rules step.
     if (kind === "complaint") return void send(false);
     if (doubts.data) return gate.check((agreed) => void send(agreed));
-    // The doubts list (which carries the rules) is not here yet: fetch it now, so the step is never skipped.
+    // The rules are the same on every doubts list: one that is already on the phone (Mine) will do, with no wait.
+    const saved = qc.getQueriesData<{ conduct?: Conduct }>({ queryKey: ["doubts"] }).find(([key, d]) => (key[1] === "mine" || key[1] === "all") && !!d && typeof d === "object");
+    if (saved?.[1]) return gate.check((agreed) => void send(agreed), saved[1].conduct);
+    // No doubts list is here yet: fetch it now, so the step is never skipped.
     void (async () => {
       setBusy(true);
       const rules = await qc
@@ -91,7 +94,8 @@ export function AskScreen() {
       draft.clear();
       haptic.success();
       toast.show("Posted");
-      await qc.invalidateQueries({ queryKey: ["doubts"] });
+      // The new doubt opens at once; the lists are read again in the background (never waited for).
+      void qc.invalidateQueries({ queryKey: ["doubts"] });
       router.replace(`/doubt/${encodeURIComponent(r.id)}`);
     } catch (e) {
       haptic.warn();

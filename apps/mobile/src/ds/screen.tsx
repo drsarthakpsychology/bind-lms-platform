@@ -7,7 +7,7 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useOffline } from "@/api/online";
-import { FlowGap, makeRowClock, MotionActive, presets, RowIn, useFromRow, useGrowIn, useMotionTier, usePressScale } from "@/motion";
+import { FlowGap, makeRowClock, MotionActive, presets, PressFeel, RowIn, useFromRow, useGrowIn, useMotionTier, usePressScale } from "@/motion";
 
 import { AreaProvider, fonts, layout, space, useAccent, useLightStatusBar, useTheme, type Area } from "@/theme";
 import { Button } from "./button";
@@ -40,13 +40,15 @@ export function Wordmark({ sub = "School of Psychology", size = 22, onField }: {
 export function IconButton({ label, onPress, children, dot, testID, onField }: { label: string; onPress: () => void; children: React.ReactNode; /** A small dot (unread). */ dot?: boolean; testID?: string; /** Sits on the blue field: a soft round patch behind it, a lime dot. */ onField?: boolean }) {
   const c = useTheme();
   const reduce = useReducedMotion();
-  const { style, handlers } = usePressScale(0.88);
+  const { style, handlers, gesture, depth } = usePressScale(0.88);
   return (
+    <PressFeel gesture={gesture} depth={depth}>
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} {...handlers} hitSlop={4} android_ripple={{ color: onField ? c.fieldTint : c.tint, borderless: true, radius: 24 }} style={{ width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" }}>
       {onField ? <View pointerEvents="none" style={{ position: "absolute", width: 38, height: 38, borderRadius: 19, backgroundColor: c.fieldTint }} /> : null}
       <Animated.View style={style}>{children}</Animated.View>
       {dot ? <Animated.View entering={reduce ? undefined : presets.pop(300)} style={{ position: "absolute", top: 11, right: 11, width: 9, height: 9, borderRadius: 5, backgroundColor: onField ? c.lime : c.accent, borderWidth: 1.5, borderColor: onField ? c.field : c.card }} /> : null}
     </Pressable>
+    </PressFeel>
   );
 }
 
@@ -141,6 +143,8 @@ export type ScreenProps = {
   lead?: string;
   /** Rendered above the scrolling area (the TopBar). */
   top?: React.ReactNode;
+  /** Pinned under the bar, above the scrolling area: a finder that must never scroll away. Short. */
+  pinned?: React.ReactNode;
   /** Pinned at the bottom, above the gesture bar: the primary action. */
   footer?: React.ReactNode;
   onRefresh?: () => void;
@@ -174,7 +178,7 @@ export type ScreenProps = {
  * refresh, an optional pinned footer, and a centred column on wide screens.
  * When a card grew into this screen (`growFrom`), it opens out of that card.
  */
-export function Screen({ children, title, lead, top, footer, onRefresh, refreshing = false, scroll = true, safeTop, tab, bleed, gap = layout.section, testID, contentStyle, area, field, plain, list }: ScreenProps) {
+export function Screen({ children, title, lead, top, pinned, footer, onRefresh, refreshing = false, scroll = true, safeTop, tab, bleed, gap = layout.section, testID, contentStyle, area, field, plain, list }: ScreenProps) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
@@ -318,6 +322,11 @@ export function Screen({ children, title, lead, top, footer, onRefresh, refreshi
         {tab && scroll ? <TabPressTop toTop={toTop} /> : null}
         {top}
         <OfflineLine />
+        {pinned ? (
+          <View testID="screen-pinned" style={{ backgroundColor: onField ? c.field : c.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: onField ? "transparent" : c.hairline, paddingTop: space[2], paddingBottom: space[2], paddingLeft: Math.max(layout.gutter, insets.left), paddingRight: Math.max(layout.gutter, insets.right) }}>
+            <View style={{ width: "100%", maxWidth: layout.readingWidth, alignSelf: "center" }}>{pinned}</View>
+          </View>
+        ) : null}
         <View style={{ flex: 1 }}>
           {/* The layer colour under the lower half, so a pull at the end never shows the field below the layer. */}
           {onField ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "45%", backgroundColor: c.bg }} /> : null}
