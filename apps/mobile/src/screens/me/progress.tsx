@@ -7,12 +7,12 @@ import type { Achievements, BadgeProgress, Credential, Progress, TopicScore } fr
 import { useJourney } from "@/api/learn";
 import { go, pushOnce } from "@/api/prefetch";
 import { useAchievements, useMe, useProgress } from "@/api/queries";
-import { Button, FieldCard, Label, ProgressLine, Row, Screen, Sheet, Stone, T } from "@/ds";
+import { Button, FieldCard, Label, ProgressLine, Row, Screen, Stone, T } from "@/ds";
 import { Enter, Press, ProgressRing } from "@/motion";
 import { openTarget } from "@/nav/targets";
 import { layout, space, useTheme } from "@/theme";
 import { dateLabel } from "@/clinic/logic";
-import { Badge, issued } from "./certificates";
+import { Badge, BadgeSheet, stillToEarn } from "./certificates";
 import { JourneyStats, LevelStone } from "./journey";
 import { Group, HubSkeleton, IconPatch, Load, QuietNote, Rise, StatStone } from "./parts";
 
@@ -145,7 +145,7 @@ function BadgesPart({ a }: { a: Achievements }) {
   const [badge, setBadge] = React.useState<Credential | BadgeProgress | null>(null);
   const close = React.useCallback(() => setBadge(null), []);
   const badges = a.earned.filter((x) => x.type === "badge");
-  const toEarn = a.progress.filter((x) => !x.earned && x.type === "badge");
+  const toEarn = stillToEarn(a, "badge");
   return (
     <>
       {badges.length ? (
@@ -166,14 +166,7 @@ function BadgesPart({ a }: { a: Achievements }) {
           ))}
         </Group>
       ) : null}
-      <Sheet open={!!badge} onClose={close} title={badge?.title}>
-        <View style={{ gap: space[3] }}>
-          {badge?.description ? <T tone="muted">{badge.description}</T> : null}
-          <T v="small" tone="muted">
-            {badge && "credentialId" in badge ? `Earned ${issued(badge.issuedAt)}` : badge && "progress" in badge ? badge.progress : ""}
-          </T>
-        </View>
-      </Sheet>
+      <BadgeSheet badge={badge} onClose={close} />
     </>
   );
 }

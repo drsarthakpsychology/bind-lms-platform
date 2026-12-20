@@ -8,20 +8,19 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import type { BadgeProgress, CertificatePdfLink, Credential } from "@/api/contract";
 import { messageOf } from "@/api/errors";
-import { useAchievements } from "@/api/queries";
+import { useAchievements, useMe } from "@/api/queries";
 import { api } from "@/auth";
 import { Button, Jyo, Label, ProgressLine, QuietEmpty, Row, Screen, Sheet, Stone, T } from "@/ds";
 import { toast } from "@/ds/toast";
 import { Confetti, Enter, presets, Press, staggerDelay, useNewWins } from "@/motion";
 import { STUDY_MODULES } from "@/nav/study";
 import { layout, space, useTheme } from "@/theme";
+import { badgeGlyph, canShare, isIconName, issued, shareText, verifyUrlOf } from "@/share/card-model";
+import { SharePanel } from "@/share/panel";
 import { Group, HubSkeleton, IconPatch, Load } from "./parts";
 
-export function issued(iso: string | null): string {
-  const t = iso ? Date.parse(iso) : NaN;
-  // A date the phone cannot read shows nothing (never "Invalid Date").
-  return Number.isNaN(t) ? "" : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
-}
+// India's date; a date the phone cannot read shows nothing (never "Invalid Date").
+export { issued };
 
 export async function downloadCertificate(id: string): Promise<void> {
   try {
@@ -32,19 +31,25 @@ export async function downloadCertificate(id: string): Promise<void> {
   }
 }
 
+/** The link and a line, as text (the share card in src/share is the full share). */
 export async function shareCertificate(c: Credential): Promise<void> {
-  if (!c.verifyUrl) return;
-  await Share.share({
-    message: `${c.title}, from VIBHA School of Psychology. Check it here: ${c.verifyUrl}`,
-    url: c.verifyUrl,
-  }).catch(() => undefined);
+  if (!canShare(c)) return;
+  await Share.share({ message: shareText(c), url: verifyUrlOf(c) }).catch(() => undefined);
 }
 
+/** Soft disc colours by a badge's tone (the website's tiles); lime is the app's own. */
+const TONE: Record<string, string> = { blue: "#bfdcff", ink: "#e2e8f0", gold: "#fde68a", rose: "#fecdd3" };
+
+/** A badge in the grid. Earned and issued: in colour, with its own mark. Withdrawn or waiting: greyed, like the website. */
 export function Badge({ b, i, onPress }: { b: Credential | BadgeProgress; i: number; onPress: () => void }) {
   const c = useTheme();
   const reduce = useReducedMotion();
-  const earned = "credentialId" in b || b.earned;
+  const earned = "credentialId" in b ? b.status === "issued" : b.earned;
+  // The server sends a character (★, ◆, ✓); the mock and older data send an icon name.
+  const named = isIconName(b.icon) || !b.icon;
   const Icon = b.icon === "flame" ? Flame : Medal;
+  const fill = !earned ? c.tint : b.tone === "lime" ? c.lime : TONE[b.tone] ?? c.areas.me.wash;
+  const ink = !earned ? c.muted : b.tone === "lime" ? c.onLime : TONE[b.tone] ? "#111111" : c.areas.me.deep;
   return (
     <Animated.View entering={reduce ? undefined : presets.pop(staggerDelay(i, 120))} style={{ width: "33.33%" }}>
       <Press
@@ -66,16 +71,54 @@ export function Badge({ b, i, onPress }: { b: Credential | BadgeProgress; i: num
             borderRadius: 28,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: earned ? (b.tone === "lime" ? c.lime : c.areas.me.wash) : c.tint,
+            backgroundColor: fill,
           }}
         >
-          <Icon size={26} color={earned ? (b.tone === "lime" ? c.onLime : c.areas.me.deep) : c.muted} />
+          {named ? (
+            <Icon size={26} color={ink} />
+          ) : (
+            <T maxFontSizeMultiplier={1} style={{ fontSize: 26, lineHeight: 32, color: ink, textAlign: "center" }} testID={`badge-mark-${"credentialId" in b ? b.credentialId : b.id}`}>
+              {badgeGlyph(b.icon)}
+            </T>
+          )}
         </View>
         <T v="caption" center tone={earned ? "ink" : "muted"} style={{ paddingHorizontal: space[1] }}>
           {b.title}
         </T>
       </Press>
     </Animated.View>
+  );
+}
+
+/** Badges still to earn, without any already earned (matched by id or, as the website does, by name). */
+export function stillToEarn(a: { earned: Credential[]; progress: BadgeProgress[] }, type: "badge" | "certificate"): BadgeProgress[] {
+  const have = new Set(a.earned.filter((x) => x.type === type && x.status !== "revoked").map((x) => x.title.trim().toLowerCase()));
+  return a.progress.filter((x) => x.type === type && !x.earned && !have.has(x.title.trim().toLowerCase()));
+}
+
+/**
+ * The sheet a badge opens: what it is, when it came, and (issued ones) the
+ * ready-made share image. Used by Certificates and by My progress.
+ */
+export function BadgeSheet({ badge, onClose }: { badge: Credential | BadgeProgress | null; onClose: () => void }) {
+  const name = useMe().data?.name ?? null;
+  const has = badge && "credentialId" in badge ? badge : null;
+  return (
+    <Sheet open={!!badge} onClose={onClose} title={badge?.title} testID="badge-sheet">
+      <View style={{ gap: space[3] }}>
+        {badge?.description ? <T tone="muted">{badge.description}</T> : null}
+        {has ? (
+          <T v="small" tone="muted">
+            {has.status === "revoked" ? "Withdrawn" : has.status === "issued" ? `Earned ${issued(has.issuedAt)}` : "Waiting for approval"}
+          </T>
+        ) : badge && "progress" in badge && badge.progress ? (
+          <T v="small" tone="muted">
+            {badge.progress}
+          </T>
+        ) : null}
+        {canShare(has) ? <SharePanel c={has} name={name} testID="badge-share" /> : <Button kind="quiet" label="Close" onPress={onClose} />}
+      </View>
+    </Sheet>
   );
 }
 
@@ -112,8 +155,8 @@ export function CertificatesScreen() {
           {(a) => {
             const certs = a.earned.filter((x) => x.type === "certificate" && x.status !== "draft");
             const badges = a.earned.filter((x) => x.type === "badge");
-            const certsToEarn = a.progress.filter((x) => !x.earned && x.type === "certificate");
-            const badgesToEarn = a.progress.filter((x) => !x.earned && x.type === "badge");
+            const certsToEarn = stillToEarn(a, "certificate");
+            const badgesToEarn = stillToEarn(a, "badge");
             return (
               <View style={{ gap: space[5] }}>
                 {badgesOnly ? null : certs.length ? (
@@ -187,21 +230,7 @@ export function CertificatesScreen() {
                   </Group>
                 ) : null}
 
-                <Sheet open={!!badge} onClose={close} title={badge?.title}>
-                  <View style={{ gap: space[3] }}>
-                    {badge?.description ? <T tone="muted">{badge.description}</T> : null}
-                    {badge && "credentialId" in badge ? (
-                      <T v="small" tone="muted">
-                        Earned {issued(badge.issuedAt)}
-                      </T>
-                    ) : badge && "progress" in badge ? (
-                      <T v="small" tone="muted">
-                        {badge.progress}
-                      </T>
-                    ) : null}
-                    <Button kind="quiet" label="Close" onPress={close} />
-                  </View>
-                </Sheet>
+                <BadgeSheet badge={badge} onClose={close} />
               </View>
             );
           }}
