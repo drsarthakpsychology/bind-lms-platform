@@ -20,6 +20,8 @@ import { loadMyRound } from "../_clinic/round-bridge";
 import { PrefPopup } from "@/components/clinic/pref-popup";
 import { OpdHomeCard, homeCardOf } from "@/components/clinic/opd-plan-card";
 import { myOpdPlan } from "../opd/actions";
+import { myBatchEnded } from "@/lib/cohorts/ended-server";
+import { ENDED_STUDENT_LINE } from "@/lib/cohorts/ended";
 
 /**
  * Home (plan section 8): one Continue card, today's goal, and the three
@@ -60,23 +62,30 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
   const preview = profile.role === "admin" && viewingAsStudent;
   // The same model the mobile app's Home is built from (src/lib/home/model.ts).
   // Today's clinic schedule loads beside the Home model; a clinic that is not set up shows nothing.
-  const [{ step, goal, quests, strengths, studyOpen, progress, dateLine, welcomeBack, allDone, upNext, tasksRow }, today, myRound, opd] = await Promise.all([
+  const [{ step, goal, quests, strengths, studyOpen, progress, dateLine, welcomeBack, allDone, upNext, tasksRow }, today, myRound, opd, ended] = await Promise.all([
     loadHomeModel(profile, { preview }),
     loadToday().catch(() => null),
     // The OPD preference popup (invited students with an open, unsaved preference).
     loadMyRound().catch(() => null),
     // My OPD (after the OPD planning update; before it, or with no plan, nothing shows).
     myOpdPlan().catch(() => null),
+    // Every batch of theirs has ended: one calm line, and nothing more is asked of them.
+    myBatchEnded(),
   ]);
   const opdPlan = opd?.ok && opd.data ? homeCardOf(opd.data) : null;
   const clinic =
-    today?.ok || opdPlan ? (
+    ended || today?.ok || opdPlan ? (
       <div className="flex min-w-0 flex-col gap-3">
+        {ended ? (
+          <p data-batch-ended className="type-small text-muted-foreground">
+            {ENDED_STUDENT_LINE}
+          </p>
+        ) : null}
         {today?.ok ? <TodayBlock today={today.data} /> : null}
         {opdPlan ? <OpdHomeCard plan={opdPlan} /> : null}
       </div>
     ) : null;
-  const popup = <PrefPopup data={myRound?.ok ? myRound.data : null} />;
+  const popup = <PrefPopup data={!ended && myRound?.ok ? myRound.data : null} />;
 
   if (v2) {
     return (

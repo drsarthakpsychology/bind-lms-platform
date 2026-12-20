@@ -80,7 +80,7 @@ export function draftRequest(kind: "leave" | "early", sessions: ClinicMySession[
 
 const UNREACHABLE = "Could not reach the server.";
 
-export function LeavePanel({ data, upcoming, actions }: { data: ClinicMyLeave & ClinicMyLeaveDaysOffFields; upcoming: ClinicMySession[]; actions: LeaveActions }) {
+export function LeavePanel({ data, upcoming, actions, ended }: { data: ClinicMyLeave & ClinicMyLeaveDaysOffFields; upcoming: ClinicMySession[]; actions: LeaveActions; /** The batch has ended: no new asks, this line instead. History stays. */ ended?: string }) {
   const router = useRouter();
   const b = data.balance;
   const daysOff = actions.daysOff && data.daysOff ? { info: data.daysOff, act: actions.daysOff } : null;
@@ -150,6 +150,12 @@ export function LeavePanel({ data, upcoming, actions }: { data: ClinicMyLeave & 
       ) : null}
       </div>
 
+      {ended ? (
+        <p data-batch-ended className="type-small text-muted-foreground">
+          {ended}
+        </p>
+      ) : (
+      <>
       <section aria-labelledby="ask-leave" className="flex min-w-0 flex-col gap-3">
         <h2 id="ask-leave" className="type-h3">
           Ask for leave
@@ -182,6 +188,8 @@ export function LeavePanel({ data, upcoming, actions }: { data: ClinicMyLeave & 
         sessions={upcoming.filter((s) => s.status !== "cancelled" && s.required && s.my.status !== "on_leave")}
         send={(body, session) => send({ type: "add", request: draftRequest("early", [session], body.reason, body.leaveAt) }, () => actions.early(body), (d) => ({ type: "add", request: d as ClinicLeaveRequest }))}
       />
+      </>
+      )}
 
       <section aria-labelledby="my-requests" className="flex min-w-0 flex-col gap-2">
         <h2 id="my-requests" className="type-h3">
