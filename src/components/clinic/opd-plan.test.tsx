@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ClinicMyOpdCases, ClinicMyOpdPlan, ClinicOpdCase } from "@/lib/app-api/contract";
 import { AvailabilityForm, monthsOf } from "./availability-form";
-import { CasePapers, canUpload, stateText } from "./case-papers";
+import { CasePapers, canUpload, newId, stateText } from "./case-papers";
 import { OpdHomeCard, OpdPlanCard, TENTATIVE, casesText, homeCardOf, papersLine, statusLine } from "./opd-plan-card";
 import { NOT_PDF, checkPdf, startsLikePdf, uploadPaper } from "./paper-upload";
 
@@ -175,5 +175,21 @@ describe("case paper upload", () => {
     });
     expect(await screen.findByText(NOT_PDF)).toBeTruthy();
     expect(actions.start).not.toHaveBeenCalled();
+  });
+});
+
+describe("upload ids", () => {
+  it("are valid v4 UUIDs even without crypto.randomUUID", () => {
+    const V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+    expect(newId()).toMatch(V4);
+    const real = crypto.randomUUID;
+    Object.defineProperty(crypto, "randomUUID", { value: undefined, configurable: true });
+    try {
+      const ids = Array.from({ length: 50 }, newId);
+      for (const id of ids) expect(id).toMatch(V4);
+      expect(new Set(ids).size).toBe(50);
+    } finally {
+      Object.defineProperty(crypto, "randomUUID", { value: real, configurable: true });
+    }
   });
 });
