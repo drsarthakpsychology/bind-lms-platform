@@ -370,6 +370,34 @@ describe("stretches of OPD days away", () => {
     expect(back.error?.message).toMatch(/Ask the admin/);
   });
 
+  it("board rows carry each student's stretches for admins (counted, waiting, not approved; removed ones left out)", async () => {
+    const short = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-16", to: "2026-12-31" });
+    const long = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2027-01-04", to: "2027-02-10" });
+    const other = await send(adminRangeAdd as Fn, "/clinic/admin/opd/away-ranges", T.admin, { cohortId: COHORT, userId: STUDENT_ID, from: "2027-03-01", to: "2027-03-05" });
+    await send(adminRangePatch as Fn, `/clinic/admin/opd/away-ranges/${long.data.range.id}`, T.admin, { cohortId: COHORT, status: "declined" }, "PATCH", { id: long.data.range.id });
+    await send(adminRangeRemove as Fn, `/clinic/admin/opd/away-ranges/${other.data.range.id}?cohort=${COHORT}`, T.admin, undefined, "DELETE", { id: other.data.range.id });
+    const board = await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.view);
+    const row = board.data.rows.find((x: { userId: string }) => x.userId === STUDENT_ID);
+    expect(row.ranges).toEqual([
+      expect.objectContaining({ id: long.data.range.id, from: "2027-01-04", to: "2027-02-10", days: 38, status: "declined", byAdmin: false }),
+      expect.objectContaining({ id: short.data.range.id, from: "2026-12-16", to: "2026-12-31", status: "approved", byAdmin: false }),
+    ]);
+    expect(board.data.rows.find((x: { userId: string }) => x.userId === sid(1)).ranges).toEqual([]);
+    // A day change answers the same row with them.
+    const r = await send(studentPatch as Fn, `/clinic/admin/opd/students/${STUDENT_ID}`, T.admin, { cohortId: COHORT, priority: "high" }, "PATCH", { userId: STUDENT_ID });
+    expect(r.data.ranges).toHaveLength(2);
+    // Never in a student answer: the plan has only their own stretches, and no board row fields.
+    const mine = await get(myOpdGet as Fn, "/clinic/opd", T.student);
+    expect(mine.data.rows).toBeUndefined();
+    expect(JSON.stringify(mine.data)).not.toContain("staffNote");
+  });
+
+  it("before the update the board rows have no stretches at all", async () => {
+    (G.db as unknown as { missing: Set<string> }).missing.add("clinic_opd_away_ranges");
+    const board = await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.admin);
+    expect(board.data.rows[0].ranges).toBeUndefined();
+  });
+
   it("the admin approves, changes and removes any stretch; Undo puts back the same stretch, same maker", async () => {
     const long = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2027-01-04", to: "2027-02-10" });
     const id = long.data.range.id as string;

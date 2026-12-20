@@ -17,7 +17,7 @@ import { OPD_NOT_READY, softOpd } from "./guard";
 import { loadCohort, type Loaded } from "./load";
 import { planOpd } from "./plan";
 import { casesLeft } from "./rank";
-import { pendingRequests } from "./away-ranges";
+import { pendingRequests, rangeView, shown } from "./away-ranges";
 import { impossibleDays, runView, type RunRow } from "./run";
 import type { EngineOutput } from "./types";
 
@@ -113,6 +113,9 @@ export async function boardRows(db: Db, loaded: Loaded, now: number): Promise<{ 
   const waiting = new Map((out?.waiting ?? []).map((w) => [w.userId, w]));
   const late = new Map((out?.cannotFinish ?? []).map((c) => [c.userId, c]));
   const broken = new Map((out?.cannotPlan ?? []).map((c) => [c.userId, c]));
+  // Each student's stretches of days away, newest first (admin board only; before the update there are none to send).
+  const rangesBy = new Map<string, ReturnType<typeof rangeView>[]>();
+  if (loaded.ranges) for (const r of loaded.ranges.filter(shown).sort((x, y) => (x.from_date < y.from_date ? 1 : x.from_date > y.from_date ? -1 : 0))) rangesBy.set(r.user_id, [...(rangesBy.get(r.user_id) ?? []), rangeView(r)]);
 
   const rows = input.students.map((s): ClinicOpdBoardRow => {
     const p = profiles.get(s.userId);
@@ -151,6 +154,7 @@ export async function boardRows(db: Db, loaded: Loaded, now: number): Promise<{ 
       lists,
       note,
       staffNote: staff.get(s.userId)?.note?.trim() || null,
+      ...(loaded.ranges ? { ranges: rangesBy.get(s.userId) ?? [] } : {}),
     };
   });
   return { rows, out };
