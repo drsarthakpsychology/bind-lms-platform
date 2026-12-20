@@ -6,10 +6,11 @@
  */
 
 import { BOARDS } from "@/lib/standing/boards";
+import { ADMIN_MENU } from "@/components/navigation/admin-menu";
 import { createIndex, type SearchDoc } from "./engine";
 
 /** Nav to Admin are built into the page; the rest come from the server search (/api/search). */
-export type PaletteGroup = "Nav" | "Lectures" | "Study" | "Topics" | "Notes" | "Medicines" | "Tools" | "Reference" | "Cases" | "Files" | "Admin" | "Students";
+export type PaletteGroup = "Nav" | "Lectures" | "Study" | "Topics" | "Notes" | "Medicines" | "Tools" | "Reference" | "Cases" | "Files" | "Admin" | "Students" | "Courses" | "Cohorts" | "Sessions";
 
 export interface PaletteEntry {
   id: string;
@@ -24,6 +25,8 @@ export interface PaletteEntry {
   shortcut?: string;
   /** Feature switch(es): shown only when one of them is on ("unlocked"). */
   flag?: string | string[];
+  /** Admin side: offered before anything is typed (the jobs done most days). */
+  start?: boolean;
 }
 
 /**
@@ -96,7 +99,30 @@ const ADMIN: PaletteEntry[] = [
   { id: "ad-infra", label: "Infrastructure", href: "/admin/infra", group: "Admin" },
 ];
 
-export const STATIC_ENTRIES: PaletteEntry[] = [...TOOLS, ...ADMIN];
+/**
+ * Every admin page from the admin menu (admin-menu.ts), so search finds any
+ * of them by its name or the words people use. The hand-made entries above
+ * come first (they carry extra words and actions); a page already there is
+ * not listed twice.
+ */
+const MENU_ADMIN: PaletteEntry[] = ADMIN_MENU.flatMap((g) =>
+  g.rows.map((r) => ({
+    id: `am-${r.href}`,
+    label: r.label,
+    hint: [g.title, r.hint].filter(Boolean).join(" · "),
+    href: r.href,
+    group: "Admin" as const,
+    keywords: [...(r.keywords ?? []), g.title.toLowerCase()],
+    start: r.start,
+  })),
+);
+const ADMIN_ALL: PaletteEntry[] = [
+  // The hand-made row takes the menu row's "start" mark, so the most used pages are offered first.
+  ...ADMIN.map((a) => (MENU_ADMIN.some((m) => m.href === a.href && m.start) ? { ...a, start: true } : a)),
+  ...MENU_ADMIN.filter((m) => !ADMIN.some((a) => a.href === m.href)),
+];
+
+export const STATIC_ENTRIES: PaletteEntry[] = [...TOOLS, ...ADMIN_ALL];
 
 /**
  * What this person may be offered: no tool whose switch is off (it would open
@@ -108,7 +134,7 @@ export function visibleEntries(
   { flags = {}, blocked = () => false, isAdmin = false, allowed = () => true }: { flags?: Record<string, string>; blocked?: (href: string) => boolean; isAdmin?: boolean; /** The account's own reach (a lecture-only account: lectures, doubts, alerts). */ allowed?: (href: string) => boolean },
 ): PaletteEntry[] {
   return entries.filter((e) => {
-    if (e.group === "Admin" && !isAdmin) return false;
+    if (!isAdmin && (e.group === "Admin" || e.href.startsWith("/admin"))) return false;
     if (e.flag && ![e.flag].flat().some((f) => flags[f] === "unlocked")) return false;
     const path = e.href.split(/[?#]/)[0];
     if (e.href.startsWith("/") && !allowed(path)) return false;
@@ -144,8 +170,9 @@ export function medicinePaletteEntries(meds: { id: string; name: string; cls: st
   return meds.map((m) => ({ id: `med-${m.id}`, label: m.name, hint: `Medicines · ${m.cls}`, href: `/practice/medicines/${m.id}`, group: "Medicines" as const, keywords: [...m.brands, m.cls].map((k) => k.toLowerCase()) }));
 }
 
-/** The few places offered before anything is typed: the menu, in order. */
-export function startEntries(entries: PaletteEntry[]): PaletteEntry[] {
+/** The few places offered before anything is typed: the menu, in order (admins: their daily pages). */
+export function startEntries(entries: PaletteEntry[], admin = false): PaletteEntry[] {
+  if (admin) return entries.filter((e) => e.group === "Admin" && e.start).slice(0, 12);
   return entries.filter((e) => e.group === "Nav").slice(0, 9);
 }
 
@@ -210,7 +237,7 @@ export function mergeResults(local: readonly PaletteEntry[], server: readonly Pa
 }
 
 /** Groups in a fixed order, so rows do not jump about as the server answers. */
-export const GROUP_ORDER: readonly PaletteGroup[] = ["Nav", "Lectures", "Study", "Topics", "Notes", "Medicines", "Reference", "Cases", "Tools", "Files", "Students", "Admin"];
+export const GROUP_ORDER: readonly PaletteGroup[] = ["Nav", "Students", "Courses", "Lectures", "Cohorts", "Sessions", "Study", "Topics", "Notes", "Medicines", "Reference", "Cases", "Tools", "Files", "Admin"];
 export function groupEntries(results: readonly PaletteEntry[]): { group: PaletteGroup; items: PaletteEntry[] }[] {
   const out: { group: PaletteGroup; items: PaletteEntry[] }[] = [];
   for (const g of GROUP_ORDER) {

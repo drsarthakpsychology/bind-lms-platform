@@ -87,5 +87,5 @@ export function PaletteHost({ isAdmin = false, flags = {}, blocked = [], scope =
   }, [mounted]);
 
   if (!mounted) return null;
-  return <CommandPalette entries={entries} defaultOpen={openAtMount} onOpen={loadList} loading={!heavy} />;
+  return <CommandPalette entries={entries} defaultOpen={openAtMount} onOpen={loadList} loading={!heavy} admin={isAdmin} />;
 }

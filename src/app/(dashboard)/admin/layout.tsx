@@ -6,6 +6,7 @@ import { AdminSectionTabs } from "@/components/navigation/admin-section-tabs";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { AdminV2Provider } from "./_v2/v2-context";
+import { AdminSearchBar } from "./_v2/admin-search-bar";
 
 export default async function AdminLayout({
   children,
@@ -36,6 +37,8 @@ export default async function AdminLayout({
   const v2 = uiV2For(await readFlags().catch(() => null), session.profile.role);
   return (
     <div className="w-full">
+      {/* Phones: the search box sits at the top of every admin page (wider screens have it in the top bar). */}
+      <AdminSearchBar className="mb-[var(--ds-4)] md:hidden" />
       <AdminSectionTabs v2={v2} viewOnly={session.profile.role === "view_admin"} />
       <AdminV2Provider value={v2}>{children}</AdminV2Provider>
     </div>

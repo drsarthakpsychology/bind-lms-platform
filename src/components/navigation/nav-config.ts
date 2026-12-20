@@ -1,5 +1,6 @@
 import { blockedBy } from "@/lib/access/features";
 import type { NavItem } from "@/components/navigation/nav-items";
+import { adminV2SidebarItems } from "@/components/navigation/v2-config";
 
 /**
  * Icons are referenced by string name (keys into NAV_ICONS in nav-items.tsx),
@@ -95,7 +96,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     label: "Students",
     icon: "clipboardList",
     href: "/admin/students",
-    group: "People",
+    group: "Students",
     tabs: [
       { href: "/admin/students", label: "All students" },
       { href: "/admin/access", label: "Access for many" },
@@ -107,7 +108,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     label: "Cohorts",
     icon: "users",
     href: "/admin/cohorts",
-    group: "People",
+    group: "Students",
     tabs: [{ href: "/admin/cohorts", label: "Cohorts", hidden: true }],
   },
   {
@@ -115,7 +116,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     label: "Activity",
     icon: "activity",
     href: "/admin/activity",
-    group: "People",
+    group: "Students",
     tabs: [
       { href: "/admin/activity", label: "Live & students" },
       { href: "/admin/pulse", label: "Who needs a nudge" },
@@ -129,7 +130,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     label: "Pipeline",
     icon: "radar",
     href: "/admin/people",
-    group: "People",
+    group: "Students",
     tabs: [
       { href: "/admin/people", label: "Pipeline" },
       { href: "/admin/enquiries", label: "Enquiry forms" },
@@ -142,7 +143,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     label: "Clinic",
     icon: "calendar",
     href: "/admin/clinic",
-    group: "People",
+    group: "Clinic and OPD",
     tabs: [
       // One OPD area (owner, 20 Dec 2026): its seven steps live on the OPD pages themselves.
       { href: "/admin/clinic", label: "Today" },
@@ -165,7 +166,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     label: "Inbox",
     icon: "inbox",
     href: "/admin/inbox",
-    group: "Communicate",
+    group: "Today",
     tabs: [{ href: "/admin/inbox", label: "Inbox", hidden: true }],
   },
   {
@@ -173,17 +174,17 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     label: "Messages",
     icon: "mail",
     href: "/admin/emails",
-    group: "Communicate",
+    group: "Today",
     // Messages has its own folder rail (Inbox / Compose / Notifications / Sent / Failed).
     tabs: [{ href: "/admin/emails", label: "Messages", hidden: true }],
   },
-  { key: "forms", label: "Forms", icon: "clipboardCheck", href: "/admin/forms", group: "Communicate", tabs: [{ href: "/admin/forms", label: "Forms", hidden: true }] },
+  { key: "forms", label: "Forms", icon: "clipboardCheck", href: "/admin/forms", group: "Teaching", tabs: [{ href: "/admin/forms", label: "Forms", hidden: true }] },
   {
     key: "content",
     label: "Content",
     icon: "bookOpen",
     href: "/admin/courses",
-    group: "Teach",
+    group: "Teaching",
     tabs: [
       { href: "/admin/courses", label: "Courses & lectures" },
       { href: "/admin/flags", label: "What's live" },
@@ -203,7 +204,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     label: "Review",
     icon: "inbox",
     href: "/admin/triage",
-    group: "Teach",
+    group: "Today",
     tabs: [
       { href: "/admin/triage", label: "Needs a look" },
       { href: "/admin/submissions", label: "Submissions" },
@@ -219,7 +220,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     label: "Certificates",
     icon: "award",
     href: "/admin/credentials/studio",
-    group: "Teach",
+    group: "Certificates",
     tabs: [
       { href: "/admin/credentials/studio", label: "Issue" },
       { href: "/admin/credentials/issued", label: "Issued" },
@@ -244,15 +245,12 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   },
 ];
 
-/** Flat list for the mobile drawer / older shells (same places, same order). */
-export const ADMIN_ITEMS: NavItem[] = ADMIN_SECTIONS.map((s) => ({
-  href: s.href,
-  label: s.label,
-  icon: s.icon,
-  exact: s.key === "home",
-  section: s.group,
-  match: s.tabs.map((t) => t.href),
-}));
+/**
+ * Flat list for the mobile drawer and the older sidebar: the same grouped
+ * list as the new design (Today, Teaching, Students, Clinic and OPD,
+ * Certificates, Settings, More), so both designs agree.
+ */
+export const ADMIN_ITEMS: NavItem[] = adminV2SidebarItems(ADMIN_SECTIONS);
 
 /** Which admin section a path belongs to (longest matching tab wins). */
 export function adminSectionFor(pathname: string): AdminSection | null {

@@ -1,5 +1,6 @@
 import { blockedBy } from "@/lib/access/features";
 import type { NavItem } from "@/components/navigation/nav-items";
+import { ADMIN_MENU } from "@/components/navigation/admin-menu";
 
 /**
  * Navigation for the new design (ui_v2). Five places: Home, Learn, Practise,
@@ -232,62 +233,52 @@ export const ADMIN_V2_TABS: NavItem[] = [
   { href: "/admin/more", label: "More", icon: "more", match: ADMIN_MORE_MATCH },
 ];
 
-/** The admin More screen (ui_v2): every other place, grouped like the student Me screen. */
-export const ADMIN_MORE_GROUPS: HubGroup[] = [
-  {
-    title: "People",
-    rows: [
-      { href: "/admin/inbox", label: "Inbox", icon: "inbox" },
-      { href: "/admin/cohorts", label: "Cohorts", icon: "users" },
-      { href: "/admin/clinic", label: "Clinic", icon: "calendar" },
-      { href: "/admin/people", label: "People", icon: "radar" },
-      { href: "/admin/requests", label: "Requests: where people stop", icon: "activity" },
-      { href: "/admin/remove", label: "Remove people", icon: "userX" },
-    ],
-  },
-  {
-    title: "Teach",
-    rows: [
-      { href: "/admin/triage", label: "Review", icon: "fileCheck" },
-      { href: "/admin/courses", label: "Content", icon: "bookOpen" },
-      { href: "/admin/forms", label: "Forms", icon: "clipboardCheck" },
-    ],
-  },
-  {
-    title: "Credentials",
-    rows: [
-      { href: "/admin/credentials", label: "Certificates", icon: "award" },
-      { href: "/admin/credentials/types", label: "Badges and types", icon: "medal" },
-    ],
-  },
-  {
-    title: "Settings",
-    rows: [
-      { href: "/admin/infra", label: "System", icon: "gauge" },
-      { href: "/settings", label: "Settings", icon: "settings" },
-    ],
-  },
+/**
+ * The admin More screen (ui_v2): every admin page, in the same groups and
+ * order as the phone app (admin-menu.ts), so nothing is hard to find.
+ */
+export const ADMIN_MORE_GROUPS: HubGroup[] = ADMIN_MENU.map((g) => ({ title: g.title, rows: g.rows.map((r) => ({ href: r.href, label: r.label, icon: r.icon })) }));
+
+/** Sidebar groups (website, both designs), in the phone app's order. Keys are ADMIN_SECTIONS keys. */
+export const ADMIN_SIDEBAR_GROUPS: { title: string; keys: string[] }[] = [
+  { title: "Today", keys: ["inbox", "mail", "review"] },
+  { title: "Teaching", keys: ["content", "forms"] },
+  { title: "Students", keys: ["students", "cohorts", "activity", "pipeline"] },
+  { title: "Clinic and OPD", keys: ["clinic"] },
+  { title: "Certificates", keys: ["credentials"] },
+  { title: "Settings", keys: ["system"] },
+];
+
+/** Plain sidebar names where the section's own name is not the clearest word. */
+const SIDEBAR_LABEL: Record<string, string> = { pipeline: "Enquiries", content: "Courses", review: "Review work", clinic: "Clinic today" };
+
+/** Shortcuts straight to the clinic pages used most days (each lights up on its own pages). */
+const CLINIC_SHORTCUTS: NavItem[] = [
+  { href: "/admin/clinic/opd-board", label: "OPD", icon: "stethoscope", section: "Clinic and OPD", match: ["/admin/clinic/opd", "/admin/clinic/schedule", "/admin/clinic/teams"] },
+  { href: "/admin/clinic/leave", label: "Leave requests", icon: "calendarOff", section: "Clinic and OPD", match: ["/admin/clinic/allowances"] },
 ];
 
 /**
- * Admin desktop sidebar (ui_v2): Home, then four quiet groups. Each item keeps
- * the pages of its place (match) so it stays lit on every tab of that place.
+ * Admin desktop sidebar: Home, then the groups above, then More (every rare
+ * page). Each item keeps the pages of its place (match) so it stays lit on
+ * every tab of that place.
  */
 export function adminV2SidebarItems(sections: { key: string; label: string; icon: string; href: string; tabs: { href: string }[] }[]): NavItem[] {
-  const GROUPS: { title: string; keys: string[] }[] = [
-    { title: "People", keys: ["students", "cohorts", "clinic", "activity", "pipeline"] },
-    { title: "Messages", keys: ["inbox", "mail", "forms"] },
-    { title: "Teach", keys: ["review", "content", "credentials"] },
-    { title: "Settings", keys: ["system"] },
-  ];
   const by = new Map(sections.map((s) => [s.key, s]));
   const home = by.get("home");
   const out: NavItem[] = home ? [{ href: home.href, label: home.label, icon: home.icon, exact: true }] : [];
-  for (const g of GROUPS) {
+  for (const g of ADMIN_SIDEBAR_GROUPS) {
     for (const k of g.keys) {
       const s = by.get(k);
-      if (s) out.push({ href: s.href, label: k === "pipeline" ? "People" : s.label, icon: s.icon, section: g.title, match: s.tabs.map((t) => t.href) });
+      // Pages a shortcut owns (OPD, Leave) light the shortcut, not the place.
+      const owned = (h: string) => CLINIC_SHORTCUTS.some((c) => [c.href, ...(c.match ?? [])].some((p) => h === p || h.startsWith(p + "/")));
+      if (s) out.push({ href: s.href, label: SIDEBAR_LABEL[k] ?? s.label, icon: s.icon, section: g.title, match: s.tabs.map((t) => t.href).filter((h) => k !== "clinic" || !owned(h)) });
     }
+    if (g.title === "Clinic and OPD") out.push(...CLINIC_SHORTCUTS);
   }
+  // Sections not in a group still show (nothing is ever dropped from the menu).
+  const placed = new Set(["home", ...ADMIN_SIDEBAR_GROUPS.flatMap((g) => g.keys)]);
+  for (const s of sections) if (!placed.has(s.key)) out.push({ href: s.href, label: s.label, icon: s.icon, section: "More", match: s.tabs.map((t) => t.href) });
+  out.push({ href: "/admin/more", label: "Everything else", icon: "more", section: "More" });
   return out;
 }

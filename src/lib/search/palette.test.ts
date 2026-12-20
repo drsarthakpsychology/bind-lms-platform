@@ -157,3 +157,31 @@ describe("typo tolerance and the server's rows", () => {
     expect(groupEntries(merged)[0]!.group).toBe("Lectures");
   });
 });
+
+describe("admin search", () => {
+  const adminOpen = visibleEntries(STATIC_ENTRIES, { isAdmin: true, flags: {} });
+
+  it("finds every page of the admin menu", async () => {
+    const { ADMIN_MENU_ROWS } = await import("@/components/navigation/admin-menu");
+    const hrefs = new Set(adminOpen.map((e) => e.href));
+    expect(ADMIN_MENU_ROWS.filter((r) => !hrefs.has(r.href)).map((r) => r.href)).toEqual([]);
+  });
+
+  it("before typing, an admin is offered the daily admin pages, not the student menu", () => {
+    const first = startEntries(adminOpen, true);
+    expect(first.length).toBeGreaterThan(5);
+    expect(first.every((e) => e.group === "Admin")).toBe(true);
+    expect(first.map((e) => e.href)).toEqual(expect.arrayContaining(["/admin/clinic", "/admin/clinic/leave", "/admin/students", "/admin/submissions"]));
+  });
+
+  it("plain words find the right admin page", () => {
+    expect(searchPalette(adminOpen, "leave")[0]?.href).toBe("/admin/clinic/leave");
+    expect(searchPalette(adminOpen, "opd").map((e) => e.href)).toContain("/admin/clinic/opd-board");
+    expect(searchPalette(adminOpen, "certificate").map((e) => e.href)).toContain("/admin/credentials/studio");
+  });
+
+  it("a student is never offered an admin page", () => {
+    const student = visibleEntries(STATIC_ENTRIES, { isAdmin: false, flags: {} });
+    expect(student.some((e) => e.href.startsWith("/admin"))).toBe(false);
+  });
+});

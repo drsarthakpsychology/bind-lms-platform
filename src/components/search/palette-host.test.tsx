@@ -47,7 +47,7 @@ describe("PaletteHost", () => {
     expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toContain("/api/search/index");
 
     // Typing works while the list is on its way.
-    const input = screen.getByRole("textbox", { name: "Search" });
+    const input = screen.getByRole("combobox", { name: "Search" });
     fireEvent.change(input, { target: { value: "fluoxetine" } });
     expect(screen.getByText("Looking…")).toBeTruthy();
 
@@ -81,7 +81,7 @@ describe("PaletteHost", () => {
     act(() => {
       fireEvent.keyDown(window, { key: "/" });
     });
-    fireEvent.change(screen.getByRole("textbox", { name: "Search" }), { target: { value: "students" } });
-    expect(screen.queryAllByRole("link").some((a) => a.getAttribute("href")?.startsWith("/admin"))).toBe(false);
+    fireEvent.change(screen.getByRole("combobox", { name: "Search" }), { target: { value: "students" } });
+    expect([...document.querySelectorAll("a")].some((a) => a.getAttribute("href")?.startsWith("/admin"))).toBe(false);
   });
 });

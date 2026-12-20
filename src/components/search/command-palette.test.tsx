@@ -31,10 +31,10 @@ describe("CommandPalette", () => {
     act(() => {
       window.dispatchEvent(new Event("plms:open-search"));
     });
-    const input = screen.getByRole("textbox", { name: "Search" });
+    const input = screen.getByRole("combobox", { name: "Search" });
     for (let i = 0; i < 6; i++) fireEvent.keyDown(input, { key: "ArrowDown" });
     expect(seen.at(-1)).toBe("6");
-    const active = document.querySelector('[aria-current="true"]');
+    const active = document.querySelector('[role="option"][aria-selected="true"]');
     expect(active?.getAttribute("data-row")).toBe("6");
     expect(active?.getAttribute("title")).toBe("Place number 6 with a long name: What place 6 is for");
     fireEvent.keyDown(input, { key: "Enter" });
@@ -51,7 +51,7 @@ describe("CommandPalette", () => {
       act(() => {
         window.dispatchEvent(new Event("plms:open-search"));
       });
-      const input = screen.getByRole("textbox", { name: "Search" });
+      const input = screen.getByRole("combobox", { name: "Search" });
       fireEvent.change(input, { target: { value: "m" } });
       fireEvent.change(input, { target: { value: "ment" } });
       fireEvent.change(input, { target: { value: "mental" } });

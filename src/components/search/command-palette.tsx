@@ -22,8 +22,11 @@ const GROUP_LABEL: Record<PaletteGroup, string> = {
   Reference: "Quick Reference",
   Cases: "Cases",
   Files: "Course files",
-  Admin: "Admin",
+  Admin: "Admin pages",
   Students: "Students",
+  Courses: "Courses",
+  Cohorts: "Cohorts",
+  Sessions: "Clinic sessions",
 };
 
 const RECENT_KEY = "vibha.search.recent";
@@ -56,6 +59,7 @@ export function CommandPalette({
   defaultOpen = false,
   onOpen,
   loading = false,
+  admin = false,
 }: {
   entries: PaletteEntry[];
   /** Mount already open (the light host caught the key or tap before this code arrived). */
@@ -64,6 +68,8 @@ export function CommandPalette({
   onOpen?: () => void;
   /** The full list (topics, medicines, students) is still on its way. */
   loading?: boolean;
+  /** Admin side: admin words in the box, and the daily admin pages before anything is typed. */
+  admin?: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(defaultOpen);
@@ -175,7 +181,7 @@ export function CommandPalette({
   }, []);
 
   const term = query.trim();
-  const local = term ? searchPalette(entries, query) : startEntries(entries);
+  const local = term ? searchPalette(entries, query) : startEntries(entries, admin);
   // Server rows only for the words on screen (an older answer never shows under newer words).
   const results = term ? mergeResults(local, server.q === term ? server.hits : []) : local;
 
@@ -254,10 +260,15 @@ export function CommandPalette({
             value={query}
             onChange={onQuery}
             onKeyDown={onKeyDown}
-            placeholder="Lectures, notes, medicines…"
+            placeholder={admin ? "Name, roll number, email, course, cohort, page…" : "Lectures, notes, medicines…"}
             enterKeyHint="search"
             className="min-h-11 w-full min-w-0 bg-transparent text-base text-ellipsis placeholder:text-ellipsis focus:outline-none lg:text-small"
             aria-label="Search"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={flat.length > 0}
+            aria-controls="search-results"
+            aria-activedescendant={flat[idx] ? `search-row-${idx}` : undefined}
           />
           <button
             type="button"
@@ -270,6 +281,9 @@ export function CommandPalette({
         </div>
 
         {/* results */}
+        <p className="sr-only" aria-live="polite">
+          {term ? (flat.length ? `${flat.length} ${flat.length === 1 ? "result" : "results"}` : loading ? "" : "Nothing matches") : ""}
+        </p>
         <div className="flex-1 overflow-y-auto p-1 lg:max-h-[50vh]">
           {!term && recent.length ? (
             <div className="mb-1">
@@ -289,12 +303,13 @@ export function CommandPalette({
           ) : null}
           {flat.length === 0 ? (
             <p className="px-3 py-6 text-center text-small text-muted-foreground">
-              {term ? (loading ? "Looking…" : "Nothing matches. Try another word.") : "Type a lecture, a topic, a medicine or a case."}
+              {term ? (loading ? "Looking…" : "Nothing matches. Try another word.") : admin ? "Type a student's name, roll number or email, a course, a cohort or a page." : "Type a lecture, a topic, a medicine or a case."}
             </p>
           ) : (
-            grouped.map((g) => (
-              <div key={g.group} className="mb-1">
-                <p className="px-3 py-1.5 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
+            <div id="search-results" role="listbox" aria-label="Results">
+            {grouped.map((g) => (
+              <div key={g.group} role="group" aria-labelledby={`search-group-${g.group}`} className="mb-1">
+                <p id={`search-group-${g.group}`} className="px-3 py-1.5 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
                   {GROUP_LABEL[g.group]}
                 </p>
                 {g.items.map((item) => {
@@ -305,7 +320,9 @@ export function CommandPalette({
                       key={item.id}
                       href={item.href}
                       data-row={row}
-                      aria-current={active ? "true" : undefined}
+                      id={`search-row-${row}`}
+                      role="option"
+                      aria-selected={active}
                       title={item.hint ? `${item.label}: ${item.hint}` : item.label}
                       onClick={(e) => {
                         // A plain click: navigate once (the link alone would push a second
@@ -331,7 +348,8 @@ export function CommandPalette({
                   );
                 })}
               </div>
-            ))
+            ))}
+            </div>
           )}
         </div>
 
