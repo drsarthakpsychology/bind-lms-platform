@@ -3,7 +3,7 @@
  * sessions or for days off OPD, with a reason, even with no leaves left; days off starting soon
  * go to the admin. An older server (no daysOff) shows sessions only.
  */
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 import * as React from "react";
 
 import { mock } from "@/api/mock/server";
@@ -12,6 +12,8 @@ import { cohortStore } from "@/clinic/api";
 import { addDays, todayIST } from "@/clinic/logic";
 import * as S from "@/clinic/safe";
 import { LeaveScreen, requestsAndDaysOff } from "@/clinic/screens/leave";
+import { AdminLeavesScreen, bulkWords, queueRows } from "@/clinic/admin/leaves";
+import { clinicMock } from "@/clinic/mock";
 import { ToastHost } from "@/ds/toast";
 import { render } from "./utils";
 
@@ -90,5 +92,59 @@ describe("Leave screen: days off OPD", () => {
     await render(<LeaveScreen />);
     await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
     expect(screen.queryByTestId("leave-days-off")).toBeNull();
+  });
+});
+
+describe("admin leave queue: beyond allowance, full reason, bulk with Undo, days off in the same list", () => {
+  beforeAll(async () => {
+    await session.boot();
+    if (session.store.get().phase !== "visitor" && session.store.get().phase !== "loading") await session.signOut();
+    await session.signIn("admin@example.com", "pw");
+    await session.choosePin("2580");
+  });
+  beforeEach(() => {
+    mock.reset();
+    cohortStore.set({ id: null });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it("words for a bulk, and rows sorted waiting first oldest first", () => {
+    expect(bulkWords("approve", { done: [1, 2], failed: [] })).toBe("Approved: 2 requests.");
+    expect(bulkWords("undo", { done: [1], failed: [{ message: "This request is already waiting." }] })).toBe("Back to waiting: 1 request. 1 not changed. This request is already waiting.");
+    const rows = queueRows({ leaves: [{ id: "b", status: "pending", createdAt: "2026-12-20T02:00:00Z" } as never], daysOff: [{ id: "a", status: "pending", createdAt: "2026-12-20T01:00:00Z" } as never] });
+    expect(rows.map((x) => x.id)).toEqual(["a", "b"]);
+  });
+
+  it("ticks waiting requests and approves them together; Undo sends them back to waiting", async () => {
+    await render(withToast(<AdminLeavesScreen />));
+    await wf(() => expect(screen.getByTestId("aleave-lv4")).toBeTruthy());
+    expect(within(screen.getByTestId("aleave-lv4")).getByText("Beyond allowance")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("aleave-lv1-pick-check"));
+    await fireEvent.press(screen.getByTestId("aleave-lv4-pick-check"));
+    const post = jest.spyOn(api, "post");
+    await fireEvent.press(await screen.findByTestId("aleave-bar-approve"));
+    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/leave/bulk", { ids: ["lv1", "lv4"], decision: "approve" }));
+    await wf(() => expect(clinicMock.state().leaves.find((l) => l.id === "lv4")?.status).toBe("approved"));
+    await wf(() => expect(screen.getByText("Approved: 2 requests.")).toBeTruthy());
+    await fireEvent.press(screen.getByText("Undo"));
+    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/leave/bulk", { ids: ["lv1", "lv4"], decision: "undo" }));
+    await wf(() => expect(clinicMock.state().leaves.find((l) => l.id === "lv4")?.status).toBe("pending"));
+  });
+
+  it("days off OPD show in the queue with the whole reason (Read all) and Approve sends the stretch's status", async () => {
+    const long = "My grandmother is in hospital in Jaipur and I have to stay with her. ".repeat(5).trim();
+    const real = api.get.bind(api);
+    jest.spyOn(api, "get").mockImplementation((async (path: string, ...rest: unknown[]) => {
+      const out = (await (real as (...a: unknown[]) => Promise<unknown>)(path, ...rest)) as Record<string, unknown>;
+      if (path === "/clinic/admin/leave") return { ...out, daysOff: [{ id: "g1", userId: "u12", cohortId: "c2", name: "Kabir Mehta", roll: "R12", from: "2027-01-04", to: "2027-01-08", days: 5, status: "pending", reason: long, byAdmin: false, createdAt: "2026-12-20T01:00:00Z" }] };
+      return out;
+    }) as typeof api.get);
+    const patch = jest.spyOn(api, "patch").mockResolvedValue({ range: { id: "g1", userId: "u12", from: "2027-01-04", to: "2027-01-08", days: 5, status: "approved", reason: long, byAdmin: false, createdAt: "2026-12-20T01:00:00Z" } } as never);
+    await render(withToast(<AdminLeavesScreen />));
+    await wf(() => expect(screen.getByTestId("adays-g1")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("adays-g1-reason-more"));
+    await wf(() => expect(screen.getByText("Show less")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("adays-g1-approve"));
+    await wf(() => expect(patch).toHaveBeenCalledWith("/clinic/admin/opd/away-ranges/g1", { cohortId: "c2", status: "approved" }));
   });
 });

@@ -1,4 +1,3 @@
-import type * as W from "@/api/contract";
 /**
  * Schedule, attendance, leave and OPD cases: the shapes the clinic SCREENS
  * read. The server's own shapes are the `Clinic*` types in
@@ -10,7 +9,7 @@ import type * as W from "@/api/contract";
  * Dates are "YYYY-MM-DD" in India time, clock times "HH:MM" (24 hour),
  * moments ISO 8601.
  */
-import type { ClinicKind, ClinicMyOpdPlan, ClinicTodayOpdPlanFields } from "@/api/contract";
+import type { ClinicKind, ClinicLeaveQueueDaysOff, ClinicMyLeaveDaysOff, ClinicMyOpdPlan, ClinicTodayOpdPlanFields } from "@/api/contract";
 
 export type SessionKind = ClinicKind;
 export type Batch = "morning" | "evening";
@@ -132,7 +131,7 @@ export type LeaveRequest = {
   decidedAt: string | null;
 };
 
-export type LeavePage = { allowance: number; used: number; pending: number; left: number; requests: LeaveRequest[]; /** My sessions from today on that a leave can be asked for. */ upcoming: ClinicSession[]; /** Days off OPD from the same screen; absent for a student with no OPD yet, and from older servers. */ daysOff?: W.ClinicMyLeaveDaysOff };
+export type LeavePage = { allowance: number; used: number; pending: number; left: number; requests: LeaveRequest[]; /** My sessions from today on that a leave can be asked for. */ upcoming: ClinicSession[]; /** Days off OPD from the same screen; absent for a student with no OPD yet, and from older servers. */ daysOff?: ClinicMyLeaveDaysOff };
 
 export type OpdVisitStatus =
   | "upcoming"
@@ -244,7 +243,9 @@ export type MarkState = "in" | "out" | "missing";
 /** The code for this 30 second window: `qr` in the picture, `code` (6 characters) under it. */
 export type ShowCode = { qr: string; code: string; validUntil: string; /** When to ask again, by the server's clock. */ refreshInMs: number };
 
-export type AdminLeave = LeaveRequest & { studentId: string; name: string; left: number; allowance: number };
+export type AdminLeave = LeaveRequest & { studentId: string; name: string; left: number; allowance: number; /** For the finder (absent from older servers). */ roll?: string | null };
+/** The leave queue: leave requests, and the days off OPD students asked for (absent from older servers). */
+export type AdminLeaveQueue = { leaves: AdminLeave[]; daysOff?: ClinicLeaveQueueDaysOff[] };
 
 /** One student's clinic numbers: allowances, OPD quota and the trackers. */
 export type ClinicStudent = {

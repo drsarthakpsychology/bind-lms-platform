@@ -9,7 +9,7 @@ import { byName } from "@/admin/find";
 import { arr, bool, num, numOr, obj, str, strOr } from "@/admin/safe";
 import * as C from "./contract";
 import { addDays, minutesOf, todayIST } from "./logic";
-import { readMyPlan, readRanges, readTodayPlan } from "./plan";
+import { readMyPlan, readRange, readRanges, readTodayPlan } from "./plan";
 
 type Raw = Record<string, unknown>;
 const oneOf = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
@@ -382,8 +382,27 @@ export function adminLeaves(v: unknown): C.AdminLeave[] {
   return arr(obj(v).requests).map((x) => {
     const o = obj(x);
     const b = balance(o.balance);
-    return { ...leave(x), studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), left: b.left, allowance: b.allowance };
+    return { ...leave(x), studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), left: b.left, allowance: b.allowance };
   });
+}
+
+/** GET /clinic/admin/leave with the days off OPD (newer servers): one queue for the admin. */
+export function adminLeaveQueue(v: unknown): C.AdminLeaveQueue {
+  const r = obj(v);
+  const leaves = adminLeaves(v);
+  if (!Array.isArray(r.daysOff)) return { leaves };
+  const daysOff = r.daysOff.flatMap((x) => {
+    const o = obj(x);
+    const g = readRange(o);
+    return g && str(o.userId) && str(o.cohortId) ? [{ ...g, userId: str(o.userId), cohortId: str(o.cohortId), name: strOr(o.name), roll: strOr(o.roll) }] : [];
+  });
+  return { leaves, daysOff };
+}
+
+/** POST /clinic/admin/leave/bulk: the ones done (as leave rows) and the ones not, with the reason. */
+export function leaveBulkResult(v: unknown): { done: C.LeaveRequest[]; failed: { id: string; message: string }[] } {
+  const r = obj(v);
+  return { done: arr(r.done).map(leave), failed: arr(r.failed).map((x) => ({ id: str(obj(x).id), message: str(obj(x).message, "Not changed.") })) };
 }
 
 /** GET /clinic/admin/trackers: everyone's leaves, cases, visits and attendance. */
