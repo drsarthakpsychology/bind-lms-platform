@@ -58,13 +58,11 @@ const settings = (over: Partial<OpdSettingsRow> = {}): OpdSettingsRow => ({
 const profile = (user_id: string, over: Partial<OpdStudentRow> = {}): OpdStudentRow => ({
   user_id,
   status: "active",
-  priority: "normal",
   duration_key: "1m",
   duration_weeks: null,
   shift: "morning",
   start_override: null,
   end_override: null,
-  cases_per_visit_override: null,
   ...over,
 });
 
@@ -77,7 +75,8 @@ const bundle = (over: Partial<OpdBundle> = {}): OpdBundle => ({
     { user_id: B, added_at: "2026-12-01T00:00:00Z", batch: "evening" },
     { user_id: D, added_at: "2026-12-01T00:00:00Z" },
   ],
-  profiles: [profile(A, { priority: "high" }), profile(B, { duration_key: "3m", shift: null })],
+  profiles: [profile(A), profile(B, { duration_key: "3m", shift: null })],
+  staff: [{ user_id: A, priority: "high", cases_per_visit_override: null, note: "staff only" }],
   away: [{ user_id: A, date: "2027-01-08", kind: "away" }],
   leave: { [A]: ["2027-01-09", "2027-01-09"] },
   quotas: [
@@ -217,6 +216,13 @@ describe("buildEngineInput", () => {
     expect(logged.students[0].inFlight).toBe(0);
     // Real average after a logged visit: 2 cases done in 1 visit.
     expect(logged.students[0].expectedCasesPerVisit).toBe(2);
+  });
+
+  it("takes priority and an admin's cases per visit from the staff-only row; no row means Normal", () => {
+    expect(input.students.map((s) => s.priority)).toEqual(["high", "normal", "normal"]);
+    const inp = buildEngineInput(bundle({ staff: [{ user_id: B, priority: "low", cases_per_visit_override: "1.50" }] }), NOW);
+    expect(inp.students.map((s) => s.priority)).toEqual(["normal", "low", "normal"]);
+    expect(inp.students[1].expectedCasesPerVisit).toBe(1.5);
   });
 
   it("sends the sessions from this Monday to the cohort end, holidays closed, the cancelled list deduplicated", () => {

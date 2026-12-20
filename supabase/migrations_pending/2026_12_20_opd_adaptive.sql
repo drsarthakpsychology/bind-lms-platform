@@ -1,7 +1,8 @@
 -- 2026_12_20_opd_adaptive.sql
 -- OPD by cohort: automatic tentative planning, student availability, case records, case papers, history and reminder emails. Only adds. Safe to run twice.
 --
--- Paste any time. The website and app keep working without it, and after it
+-- Paste outside class hours. If it stops with "lock timeout", wait a minute and paste it again.
+-- The website and app keep working without it, and after it
 -- nothing changes on its own: automatic planning starts "off" for every cohort
 -- and reminder emails start "off". No existing row is removed or renamed.
 --
@@ -24,6 +25,8 @@
 -- Runs, history and email tables are for the server only.
 -- Undo: supabase/migrations_undo/2026_12_20_opd_adaptive_UNDO.sql
 begin;
+-- Fail fast instead of making page reads queue behind this paste.
+set local lock_timeout = '5s';
 
 -- -----------------------------------------------------------------------------
 -- 1. Cohorts: completed and reopened stamps. "Completed" is status 'ended' with completed_at set.
@@ -84,7 +87,15 @@ alter table public.clinic_opd_settings add column if not exists min_gain_days in
 alter table public.clinic_opd_settings add column if not exists max_per_week integer not null default 6 check (max_per_week between 1 and 6);
 alter table public.clinic_opd_settings add column if not exists bump text not null default 'high_only' check (bump in ('off', 'high_only'));
 -- What the planner expects one visit to bring. Students state the real count after each visit.
-alter table public.clinic_opd_settings add column if not exists expected_cases_per_visit numeric(4, 2) not null default 2 check (expected_cases_per_visit between 0.5 and 10);
+-- Added once, starting from each cohort's own "cases in one visit" so the planner and the older screens agree.
+do $$
+begin
+  if not exists (select 1 from information_schema.columns
+                 where table_schema = 'public' and table_name = 'clinic_opd_settings' and column_name = 'expected_cases_per_visit') then
+    alter table public.clinic_opd_settings add column expected_cases_per_visit numeric(4, 2) not null default 2 check (expected_cases_per_visit between 0.5 and 10);
+    update public.clinic_opd_settings set expected_cases_per_visit = least(10, greatest(0.5, cases_per_visit));
+  end if;
+end $$;
 alter table public.clinic_opd_settings add column if not exists engine_seed bigint not null default (floor(random() * 2147483647))::bigint;
 -- Goes up by one on every schedule write; a write sent with an older number is refused.
 alter table public.clinic_opd_settings add column if not exists plan_version integer not null default 0;
@@ -150,7 +161,6 @@ create table if not exists public.clinic_opd_students (
   cohort_id uuid not null references public.cohorts (id) on delete cascade,
   user_id uuid not null references auth.users (id) on delete cascade,
   status text not null default 'active' check (status in ('active', 'on_hold', 'finished_by_admin', 'withdrawn')),
-  priority text not null default 'normal' check (priority in ('high', 'normal', 'low')),
   -- Internship length: 1, 2 or 3 months, or other (then weeks).
   duration_key text check (duration_key is null or duration_key in ('1m', '2m', '3m', 'other')),
   duration_weeks integer check (duration_weeks is null or duration_weeks between 1 and 52),
@@ -159,12 +169,9 @@ create table if not exists public.clinic_opd_students (
   -- Admin overrides of the start rule and of the internship end.
   start_override date,
   end_override date,
-  -- This student's expected cases per visit, if the admin sets one.
-  cases_per_visit_override numeric(4, 2) check (cases_per_visit_override is null or cases_per_visit_override between 0.5 and 10),
   -- The student saved their details once; after that only the admin changes length and time of day.
   details_saved_at timestamptz,
   details_locked boolean not null default false,
-  note text check (note is null or char_length(note) <= 500),
   updated_by uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -173,6 +180,19 @@ create table if not exists public.clinic_opd_students (
   check (end_override is null or start_override is null or end_override >= start_override)
 );
 create index if not exists clinic_opd_students_user on public.clinic_opd_students (user_id);
+
+-- Staff-only details of a student (students never read these): priority, the admin's note,
+-- and the student's expected cases per visit when an admin sets one.
+create table if not exists public.clinic_opd_student_staff (
+  cohort_id uuid not null references public.cohorts (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  priority text not null default 'normal' check (priority in ('high', 'normal', 'low')),
+  note text check (note is null or char_length(note) <= 500),
+  cases_per_visit_override numeric(4, 2) check (cases_per_visit_override is null or cases_per_visit_override between 0.5 and 10),
+  updated_by uuid references auth.users (id) on delete set null,
+  updated_at timestamptz not null default now(),
+  primary key (cohort_id, user_id)
+);
 
 -- -----------------------------------------------------------------------------
 -- 8. Dates a student cannot come (their own) and dates an admin blocks.
@@ -347,10 +367,11 @@ create index if not exists clinic_opd_email_sends_claimed on public.clinic_opd_e
 
 -- -----------------------------------------------------------------------------
 -- 13. Case records from existing case logs (one per stated case). Idempotent by (assignment, slot).
+--     No paper due date: cases logged before papers existed are never "overdue".
 -- -----------------------------------------------------------------------------
 insert into public.clinic_case_records (cohort_id, user_id, source, assignment_id, log_id, slot, case_date, paper_due_on, created_at)
 select l.cohort_id, l.user_id, 'opd', l.assignment_id, l.id, g.slot::smallint, l.date,
-       l.date + coalesce((select s.doc_grace_days from public.clinic_opd_settings s where s.cohort_id = l.cohort_id), 2),
+       null,
        l.created_at
 from public.clinic_case_logs l
 cross join lateral generate_series(1, l.cases) as g(slot)
@@ -364,7 +385,7 @@ do $$
 declare t text;
 begin
   foreach t in array array[
-    'clinic_opd_start_rules', 'clinic_opd_students', 'clinic_opd_away', 'clinic_opd_runs', 'clinic_opd_events',
+    'clinic_opd_start_rules', 'clinic_opd_students', 'clinic_opd_student_staff', 'clinic_opd_away', 'clinic_opd_runs', 'clinic_opd_events',
     'clinic_case_records', 'clinic_case_papers', 'clinic_opd_email_settings', 'clinic_opd_email_sends'
   ] loop
     execute format('alter table public.%I enable row level security', t);
@@ -373,13 +394,13 @@ begin
   end loop;
 
   -- Admins (Super Admin and View Admin) read these. Nobody signed in writes them directly.
-  foreach t in array array['clinic_opd_start_rules', 'clinic_opd_students', 'clinic_opd_away', 'clinic_case_records', 'clinic_case_papers'] loop
+  foreach t in array array['clinic_opd_start_rules', 'clinic_opd_students', 'clinic_opd_student_staff', 'clinic_opd_away', 'clinic_case_records', 'clinic_case_papers'] loop
     execute format('grant select on public.%I to authenticated', t);
     execute format('drop policy if exists %I on public.%I', t || '_admin_select', t);
     execute format('create policy %I on public.%I for select to authenticated using ((select public.is_admin()))', t || '_admin_select', t);
   end loop;
 
-  -- Students read their own rows.
+  -- Students read their own rows (never clinic_opd_student_staff).
   foreach t in array array['clinic_opd_students', 'clinic_opd_away', 'clinic_case_records', 'clinic_case_papers'] loop
     execute format('drop policy if exists %I on public.%I', t || '_own_select', t);
     execute format('create policy %I on public.%I for select to authenticated using ((select auth.uid()) = user_id)', t || '_own_select', t);
@@ -397,6 +418,7 @@ end $$;
 --     engine_off   a planner write while automatic planning is off
 --     stale        the days changed since they were read (p_version is old)
 --     refused      a row may not be removed or added (logged, attended, pinned, past, Sunday ...)
+--                  or a history row is about someone not in the cohort
 --     conflict     the student already has a day on that date
 --     over_seats   a session would hold more people than seats (unless p_allow_over)
 --   On success it writes the days, the pins and the history rows, raises plan_version by one,
@@ -518,6 +540,15 @@ begin
     from jsonb_to_recordset(v_insert) as i(user_id uuid, date date, batch text, pinned boolean)
   ) d
   where d.why is not null;
+  if v_bad is not null then
+    return jsonb_build_object('ok', false, 'status', 'refused', 'rows', v_bad);
+  end if;
+
+  -- History rows must be about a student of this cohort (or about no one).
+  select jsonb_agg(jsonb_build_object('user_id', e.user_id, 'why', 'event_not_member')) into v_bad
+  from jsonb_to_recordset(v_events) as e(user_id uuid)
+  where e.user_id is not null
+    and not exists (select 1 from public.cohort_members m where m.cohort_id = p_cohort and m.user_id = e.user_id);
   if v_bad is not null then
     return jsonb_build_object('ok', false, 'status', 'refused', 'rows', v_bad);
   end if;

@@ -7,6 +7,7 @@
 -- Cloudflare R2 are not touched (remove them there if wanted). OPD days, case logs, attendance and
 -- every older table are kept; only the columns this update added to them are removed.
 begin;
+set local lock_timeout = '5s';
 
 drop function if exists public.clinic_opd_apply(uuid, integer, text, uuid, uuid, uuid[], jsonb, jsonb, jsonb, boolean, text, timestamptz, text);
 
@@ -16,6 +17,7 @@ drop table if exists public.clinic_case_papers;
 drop table if exists public.clinic_case_records;
 drop table if exists public.clinic_opd_events;
 drop table if exists public.clinic_opd_away;
+drop table if exists public.clinic_opd_student_staff;
 drop table if exists public.clinic_opd_students;
 drop table if exists public.clinic_opd_start_rules;
 

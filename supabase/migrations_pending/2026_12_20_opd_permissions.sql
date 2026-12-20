@@ -1,7 +1,8 @@
 -- 2026_12_20_opd_permissions.sql
 -- Staff permissions for OPD (who may review case papers, change schedules, enter cases), and gives every View Admin "review papers". Safe to run twice.
 --
--- Paste after 2026_12_20_opd_adaptive.sql (it also works on its own).
+-- Paste after 2026_12_20_opd_adaptive.sql (it also works on its own), outside class hours.
+-- If it stops with "lock timeout", wait a minute and paste it again.
 -- The Super Admin can always do everything; these permissions only add to what a View Admin can do.
 -- A permission with no cohort counts for every cohort.
 --   opd.papers.review  open, download, approve, ask for changes on, or refuse case papers
@@ -12,6 +13,8 @@
 -- Server only: row security is on with no rules, so nobody signed in can read or change it directly.
 -- Undo: supabase/migrations_undo/2026_12_20_opd_permissions_UNDO.sql
 begin;
+-- Fail fast instead of making page reads queue behind this paste.
+set local lock_timeout = '5s';
 
 create table if not exists public.staff_permissions (
   id uuid primary key default gen_random_uuid(),

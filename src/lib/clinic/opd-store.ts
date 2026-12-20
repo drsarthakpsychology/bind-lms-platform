@@ -60,17 +60,23 @@ export type OpdSettingsRow = {
 /** clinic_opd_start_rules */
 export type OpdStartRuleRow = { duration_key: DurationKey; start_date: string };
 
-/** clinic_opd_students */
+/** clinic_opd_students (students can read their own row, so nothing staff-only is here). */
 export type OpdStudentRow = {
   user_id: string;
   status: "active" | "on_hold" | "finished_by_admin" | "withdrawn";
-  priority: Priority;
   duration_key: DurationKey | null;
   duration_weeks: number | null;
   shift: ShiftChoice | null;
   start_override: string | null;
   end_override: string | null;
+};
+
+/** clinic_opd_student_staff: staff-only details (priority, note, cases per visit set by an admin). */
+export type OpdStudentStaffRow = {
+  user_id: string;
+  priority: Priority;
   cases_per_visit_override: number | string | null;
+  note?: string | null;
 };
 
 /** cohort_members, plus the older time-of-day pick (clinic_opd_prefs.batch) when there is one. */
@@ -120,6 +126,8 @@ export type OpdBundle = {
   startRules: readonly OpdStartRuleRow[];
   members: readonly OpdMemberRow[];
   profiles: readonly OpdStudentRow[];
+  /** Staff-only rows; a student with none is Normal priority. */
+  staff: readonly OpdStudentStaffRow[];
   away: readonly OpdAwayRow[];
   /** Approved leave dates per student. */
   leave: Readonly<Record<string, readonly string[]>>;
@@ -261,6 +269,7 @@ export function buildEngineInput(b: OpdBundle, now: number): EngineInput {
   const today = localDate(now);
   const rules = rulesFromSettings(b.settings);
   const profiles = new Map(b.profiles.map((p) => [p.user_id, p]));
+  const staff = new Map(b.staff.map((p) => [p.user_id, p]));
   const quotas = new Map(b.quotas.map((q) => [q.user_id, q]));
   const members = new Map<string, OpdMemberRow>();
   for (const m of b.members) if (!members.has(m.user_id)) members.set(m.user_id, m);
@@ -306,14 +315,15 @@ export function buildEngineInput(b: OpdBundle, now: number): EngineInput {
     const required = q && typeof q.base === "number" && Number.isFinite(q.base) ? Math.max(0, q.base + (q.extras || 0)) : Number.NaN;
     const doneN = done.get(userId) ?? 0;
     const visits = visitsLogged.get(userId) ?? 0;
-    const own = num(p?.cases_per_visit_override);
+    const st = staff.get(userId);
+    const own = num(st?.cases_per_visit_override);
     const perVisit = own ?? (visits > 0 ? doneN / visits : null);
     const fallback = num(b.settings.expected_cases_per_visit) ?? 2;
     const unlogged = current.filter((d) => d.userId === userId && d.attended).length;
     students.push({
       userId,
       status: statusFor(p, m.batch),
-      priority: p?.priority ?? "normal",
+      priority: st?.priority ?? "normal",
       shift: p?.shift ?? m.batch ?? "both",
       startDate,
       endDate: endDateFor(p, startDate),
@@ -471,7 +481,10 @@ export function periodKey(today: string, everyDays: number): number {
   return Math.max(0, Math.floor(daysBetween("2026-01-01", today) / every));
 }
 
-/** When a case's paper is due: the visit date plus the grace days; an offline case, the entry date plus offline days. */
+/**
+ * When a case's paper is due: the visit date plus the grace days; an offline case, the entry date plus offline days.
+ * Cases backfilled from logs made before papers existed have no due date (never overdue).
+ */
 export function paperDueOn(source: "opd" | "offline" | "admin", caseOrEntryDate: string, s: { doc_grace_days: number; offline_doc_days: number }): string {
   return addDays(caseOrEntryDate, source === "opd" ? s.doc_grace_days : s.offline_doc_days);
 }
