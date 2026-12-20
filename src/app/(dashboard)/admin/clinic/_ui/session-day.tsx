@@ -123,7 +123,7 @@ export function nextDraft(last: ClinicSession): Draft {
  * weekday and needs a last day. "Add next session" opens it filled from the
  * cohort's last session (`last`); quick date chips sit under the date.
  */
-export function NewSession({ cohortId, date, add, startOpen = false, today, last = null }: { cohortId: string; date: string; add: SessionDayActions["addSession"]; startOpen?: boolean; /** Today in India, for the date chips (absent: no chips). */ today?: string; /** The cohort's last session (absent: no "Add next session"). */ last?: ClinicSession | null }) {
+export function NewSession({ cohortId, date, add, startOpen = false, today, last = null, onClose }: { cohortId: string; date: string; add: SessionDayActions["addSession"]; startOpen?: boolean; /** Today in India, for the date chips (absent: no chips). */ today?: string; /** The cohort's last session (absent: no "Add next session"). */ last?: ClinicSession | null; /** In a dialog: called on Close and after a save. */ onClose?: () => void }) {
   const router = useRouter();
   const blank = (): Draft => ({ title: "", date, start: "09:00", end: "11:00", kind: "class", place: "", onlineLink: "", compulsory: true, repeat: false, until: "" });
   const [d, setD] = React.useState<Draft | null>(startOpen ? blank() : null);
@@ -174,6 +174,7 @@ export function NewSession({ cohortId, date, add, startOpen = false, today, last
     }
     setDone(d.repeat ? `Added every ${weekday} until ${dayMonth(d.until)}. Students got a notice.` : `Added for ${dayLong(d.date)}. Students got a notice.`);
     setD(null);
+    onClose?.();
     setOverlap(null);
     router.refresh();
   }
@@ -228,21 +229,26 @@ export function NewSession({ cohortId, date, add, startOpen = false, today, last
           ))}
         </div>
       ) : null}
-      <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3">
-        <input type="checkbox" checked={d.compulsory} onChange={(e) => set({ compulsory: e.target.checked })} className="size-5 accent-[var(--link)]" />
-        <span className="type-small font-semibold">Everyone must attend</span>
-      </label>
-      <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3">
-        <input type="checkbox" checked={d.repeat} onChange={(e) => set({ repeat: e.target.checked })} className="size-5 accent-[var(--link)]" />
-        <span className="type-small font-semibold">Repeat every week, every {weekday}</span>
-      </label>
-      {d.repeat ? (
-        <Field label={`Last ${weekday}`} className="max-w-xs">
-          <input type="date" value={d.until} min={d.date} onChange={(e) => set({ until: e.target.value })} className={control} />
-        </Field>
-      ) : (
-        <p className="type-small text-muted-foreground">Only on {d.date ? dayLong(d.date) : "the date you pick"}.</p>
-      )}
+      {/* One day by default (DAY 1, DAY 2 ...). Weekly only when picked here. */}
+      <details className="min-w-0">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold text-link lg:min-h-0">More options</summary>
+        <div className="mt-2 flex min-w-0 flex-col gap-2">
+          <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3">
+            <input type="checkbox" checked={d.compulsory} onChange={(e) => set({ compulsory: e.target.checked })} className="size-5 accent-[var(--link)]" />
+            <span className="type-small font-semibold">Everyone must attend</span>
+          </label>
+          <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3">
+            <input type="checkbox" checked={d.repeat} onChange={(e) => set({ repeat: e.target.checked })} className="size-5 accent-[var(--link)]" />
+            <span className="type-small font-semibold">Repeat every week, every {weekday}</span>
+          </label>
+          {d.repeat ? (
+            <Field label={`Last ${weekday}`} className="max-w-xs">
+              <input type="date" value={d.until} min={d.date} onChange={(e) => set({ until: e.target.value })} className={control} />
+            </Field>
+          ) : null}
+        </div>
+      </details>
+      {d.repeat ? null : <p className="type-small text-muted-foreground">Only on {d.date ? dayLong(d.date) : "the date you pick"}.</p>}
       {err ? (
         <p role="alert" className="type-small text-status-alert-fg">
           {err}
@@ -265,7 +271,7 @@ export function NewSession({ cohortId, date, add, startOpen = false, today, last
           <button type="submit" disabled={busy} aria-busy={busy} className={btn.ink}>
             {busy ? "Saving" : d.repeat ? `Save, every ${weekday}` : "Save for this day"}
           </button>
-          <button type="button" onClick={() => setD(null)} className={btn.quiet}>
+          <button type="button" onClick={() => { setD(null); onClose?.(); }} className={btn.quiet}>
             Close
           </button>
         </div>
