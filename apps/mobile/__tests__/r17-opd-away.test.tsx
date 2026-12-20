@@ -13,7 +13,7 @@ import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
 import { addDays, todayIST } from "@/clinic/logic";
 import { canTakeBack, RANGE_STATE, rangeLine, readRanges } from "@/clinic/plan";
-import { nextSpan } from "@/clinic/range-pick";
+import { joins, nextSpan } from "@/clinic/range-pick";
 import { AvailabilityScreen } from "@/clinic/screens/availability";
 import { AdminOpdBoardScreen } from "@/clinic/admin/board";
 import { AdminOpdStudentScreen } from "@/clinic/admin/student-sheet";
@@ -72,6 +72,16 @@ describe("stretches: reading and words", () => {
   });
 });
 
+describe("joining other days away", () => {
+  it("overlap, the next day, or only a Sunday between joins; a real gap does not", () => {
+    expect(joins({ from: "2027-01-04", to: "2027-01-09" }, { from: "2027-01-08", to: "2027-01-12" })).toBe(true);
+    expect(joins({ from: "2027-01-04", to: "2027-01-06" }, { from: "2027-01-07", to: "2027-01-08" })).toBe(true);
+    expect(joins({ from: "2026-12-28", to: "2027-01-02" }, { from: "2027-01-04", to: "2027-01-08" })).toBe(true); // Sunday 3 Jan between
+    expect(joins({ from: "2027-01-04", to: "2027-01-08" }, { from: "2026-12-28", to: "2027-01-02" })).toBe(true);
+    expect(joins({ from: "2026-12-28", to: "2027-01-02" }, { from: "2027-01-05", to: "2027-01-08" })).toBe(false);
+  });
+});
+
 describe("Away for a week or more", () => {
   beforeAll(() => signInAs("ananya@example.com"));
   const from = addDays(todayIST(), 5);
@@ -96,6 +106,26 @@ describe("Away for a week or more", () => {
     await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Taken back: /));
     await fireEvent.press(screen.getByTestId("toast-action"));
     await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Undone\. /));
+  });
+  it("a new stretch next to other days away says the admin may need to OK it", async () => {
+    await render(<AvailabilityScreen />);
+    await pick(from, addDays(from, 3));
+    await wf(() => expect(screen.getByText(RANGE_STATE.approved)).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("avail-range-add"));
+    await fireEvent.press(await screen.findByTestId(`avail-range-sheet-grid-${addDays(from, 4)}`));
+    await fireEvent.press(screen.getByTestId(`avail-range-sheet-grid-${addDays(from, 6)}`));
+    expect(screen.getByTestId("avail-range-sheet-joins")).toBeTruthy();
+    expect(screen.queryByTestId("avail-range-sheet-over")).toBeNull();
+  });
+  it("Take back is sent once however fast it is pressed", async () => {
+    await render(<AvailabilityScreen />);
+    await pick(addDays(from, 30), addDays(from, 75));
+    await wf(() => expect(screen.getByText(RANGE_STATE.pending)).toBeTruthy());
+    const del = jest.spyOn(api, "del");
+    const back = screen.getAllByTestId(/^avail-range-.+-back$/)[0]!;
+    await fireEvent.press(back);
+    await fireEvent.press(back);
+    await wf(() => expect(del).toHaveBeenCalledTimes(1));
   });
   it("single dates that would make too long a block are refused with the server's line", async () => {
     const line = "That makes more than 31 days in a row away. Add it as a stretch under Away for a week or more, so the admin can approve it.";
@@ -202,5 +232,34 @@ describe("admin: days away to approve and each student's stretches", () => {
     await fireEvent.press(screen.getByTestId(`opd-range-${g.id}`));
     await fireEvent.press(await screen.findByTestId("opd-range-remove"));
     await wf(() => expect(screen.queryByTestId(`opd-range-${g.id}`)).toBeNull());
+  });
+  it("no stretches section when the server sends neither the row's stretches nor the requests", async () => {
+    const real = api.get.bind(api);
+    jest.spyOn(api, "get").mockImplementation(((path: string, o?: unknown) =>
+      real(path, o as never).then((r) => {
+        if (path !== "/clinic/admin/opd/board") return r;
+        const b = r as W.ClinicOpdBoard;
+        const { awayRequests: _a, ...rest } = b;
+        return { ...rest, rows: b.rows.map(({ ranges: _r, ...x }) => x) };
+      })) as never);
+    const board = (await real<W.ClinicOpdBoard>("/clinic/admin/opd/board")) as W.ClinicOpdBoard;
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ id: board.rows[0]!.userId });
+    await render(<AdminOpdStudentScreen />);
+    await wf(() => expect(screen.getByTestId("opd-days")).toBeTruthy());
+    expect(screen.queryByTestId("opd-ranges")).toBeNull();
+    expect(screen.queryByTestId("opd-range-add")).toBeNull();
+  });
+  it("changing a stretch that ends more than a year away shows it whole on the calendar", async () => {
+    const real = api.get.bind(api);
+    const far = { id: "far", from: addDays(todayIST(), 300), to: addDays(todayIST(), 420), days: 121, status: "approved" as const, reason: null, byAdmin: true, createdAt: "" };
+    const board = (await real<W.ClinicOpdBoard>("/clinic/admin/opd/board")) as W.ClinicOpdBoard;
+    const userId = board.rows[0]!.userId;
+    jest.spyOn(api, "get").mockImplementation(((path: string, o?: unknown) =>
+      real(path, o as never).then((r) => (path === "/clinic/admin/opd/board" ? { ...(r as W.ClinicOpdBoard), rows: (r as W.ClinicOpdBoard).rows.map((x) => (x.userId === userId ? { ...x, ranges: [far] } : x)) } : r))) as never);
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ id: userId });
+    await render(<AdminOpdStudentScreen />);
+    await fireEvent.press(await screen.findByTestId("opd-range-far", {}, { timeout: 8000 }));
+    await fireEvent.press(await screen.findByTestId("opd-range-change"));
+    expect(await screen.findByTestId(`opd-range-pick-grid-${far.to}`)).toBeTruthy();
   });
 });

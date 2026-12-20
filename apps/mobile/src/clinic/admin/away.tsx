@@ -11,7 +11,7 @@ import { Row, Sheet, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { space } from "@/theme";
 import { addDays, todayIST } from "../logic";
-import { RANGE_STATE, rangeLine, type Board, type BoardRow } from "../plan";
+import { RANGE_STATE, rangeDays, rangeLine, type Board, type BoardRow } from "../plan";
 import { boardCalls } from "../plan-api";
 import { RangeSheet } from "../range-pick";
 
@@ -79,6 +79,20 @@ export function useRangeActions(cohortId: string) {
   };
 }
 
+/**
+ * The calendar to pick on: a year from today for a new stretch; for a change,
+ * the whole stretch with a month around it. The calendar draws at most 13
+ * months, so a stretch far ahead starts its calendar a month before it.
+ */
+export function calendarWindow(editing: Range | "new" | null, today: string): { first: string; last: string } {
+  if (!editing || editing === "new") return { first: today, last: addDays(today, 365) };
+  const last = editing.to > addDays(today, 335) ? addDays(editing.to, 30) : addDays(today, 365);
+  const first = editing.from < today ? editing.from : today;
+  if (rangeDays(first, last) <= 390) return { first, last };
+  const before = addDays(editing.from, -30);
+  return { first: before < today && editing.from >= today ? today : before, last };
+}
+
 /** The board's "Days away to approve": stretches longer than a student may set alone, oldest first. */
 export function AwayRequests({ b, canAct }: { b: Board; canAct: boolean }) {
   const reqs = b.awayRequests ?? [];
@@ -113,12 +127,19 @@ export function AwayRequests({ b, canAct }: { b: Board; canAct: boolean }) {
 
 /** One student's stretches of days away, to add, change, approve or decline, or remove (each with Undo). */
 export function StudentStretches({ b, row, canAct }: { b: Board; row: BoardRow; canAct: boolean }) {
+  // An older server, or one before the update, sends neither: there is nothing to show and Add could only fail.
+  if (row.ranges === undefined && b.awayRequests === undefined) return null;
+  return <Stretches b={b} row={row} canAct={canAct} />;
+}
+
+function Stretches({ b, row, canAct }: { b: Board; row: BoardRow; canAct: boolean }) {
   const act = useRangeActions(b.cohortId);
   // From the row when the server sends them; else the waiting ones from the board's requests.
   const ranges: Range[] = row.ranges ?? (b.awayRequests ?? []).filter((g) => g.userId === row.userId);
   const [open, setOpen] = React.useState<Range | null>(null);
   const [editing, setEditing] = React.useState<Range | "new" | null>(null);
   const today = todayIST();
+  const cal = calendarWindow(editing, today);
   return (
     <Group title="Days away" count={ranges.length || undefined} action={canAct ? { label: "Add days away", onPress: () => setEditing("new"), testID: "opd-range-add" } : undefined} testID="opd-ranges">
       {ranges.length ? (
@@ -151,8 +172,8 @@ export function StudentStretches({ b, row, canAct }: { b: Board; row: BoardRow; 
         <RangeSheet
           open
           title={editing === "new" ? "Add days away" : "Change the dates"}
-          first={editing === "new" ? today : editing.from < today ? editing.from : today}
-          last={addDays(today, 365)}
+          first={cal.first}
+          last={cal.last}
           start={editing === "new" ? null : editing.from}
           end={editing === "new" ? null : editing.to}
           busy={!!act.busy}

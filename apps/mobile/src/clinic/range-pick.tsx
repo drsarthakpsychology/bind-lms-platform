@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { Button, Field, Sheet, T } from "@/ds";
 import { space } from "@/theme";
 import { DateGrid } from "./date-grid";
-import { addDays } from "./logic";
+import { addDays, weekdayOf } from "./logic";
 import { rangeDays, rangeLine } from "./plan";
 
 /** Every date from `from` for `n` days (the calendar a stretch is picked on). */
@@ -21,11 +21,17 @@ export function nextSpan(span: { from: string | null; to: string | null }, d: st
   return { from: span.from, to: d };
 }
 
+/** Two stretches join when they overlap or touch: the next day, or only a Sunday between (the server's rule). */
+export function joins(a: { from: string; to: string }, b: { from: string; to: string }): boolean {
+  const near = (end: string, start: string) => start <= addDays(end, 1) || (start === addDays(end, 2) && weekdayOf(addDays(end, 1)) === "sun");
+  return a.from <= b.to ? near(a.to, b.from) || b.from <= a.to : near(b.to, a.from);
+}
+
 /**
  * Pick a stretch of days away on a calendar: tap the first day, then the last.
  * `max`: the most that counts without the admin; a longer one is said to wait for them.
  */
-export function RangeSheet({ open, title, first, last, start, end, max, busy, onClose, onSave, testID = "range" }: {
+export function RangeSheet({ open, title, first, last, start, end, max, others, busy, onClose, onSave, testID = "range" }: {
   open: boolean;
   title: string;
   /** The first and last date that can be picked. */
@@ -35,6 +41,8 @@ export function RangeSheet({ open, title, first, last, start, end, max, busy, on
   start?: string | null;
   end?: string | null;
   max?: number;
+  /** The student's other stretches and dates away: a new one that joins them may need the admin's OK. */
+  others?: { from: string; to: string }[];
   busy?: boolean;
   onClose: () => void;
   onSave: (from: string, to: string, reason: string) => void;
@@ -75,6 +83,10 @@ export function RangeSheet({ open, title, first, last, start, end, max, busy, on
         {max && n > max ? (
           <T v="small" tone="muted" testID={`${testID}-over`}>
             {`More than ${max} days in a row waits for the admin's OK.`}
+          </T>
+        ) : max && from && to && (others ?? []).some((o) => joins(o, { from, to })) ? (
+          <T v="small" tone="muted" testID={`${testID}-joins`}>
+            The admin may need to OK it if it joins other days away.
           </T>
         ) : null}
         <Field label="Reason (optional)" value={reason} onChangeText={setReason} maxLength={300} testID={`${testID}-reason`} />

@@ -23,7 +23,7 @@ import { Sub, TimeChoice } from "./pref-part";
 
 export const AVAIL_WORDS = {
   ranges: "Away for a week or more",
-  rangesHelp: (max: number) => `Pick the first and last day. Up to ${max} days in a row counts at once; longer waits for the admin's OK.`,
+  rangesHelp: (max: number) => `Pick the first and last day. More than ${max} days in a row away, with any days away next to it, waits for the admin's OK.`,
   addRange: "Add days away",
   rangeSaved: (r: W.ClinicOpdAwayRange | null, line: string) => (r?.status === "pending" ? `Sent to the admin: ${line}. It counts once they approve.` : `Saved: ${line}.`),
   title: "Your OPD availability",
@@ -185,6 +185,9 @@ function Stretches({ a }: { a: W.ClinicOpdAvailability }) {
     }
   };
   const takeBack = async (g: W.ClinicOpdAwayRange) => {
+    // One press, one take back: a second tap while it is on its way does nothing.
+    if (busy) return;
+    setBusy(true);
     try {
       const r = await planCalls.removeRange(g.id);
       haptic.success();
@@ -193,6 +196,8 @@ function Stretches({ a }: { a: W.ClinicOpdAvailability }) {
     } catch (e) {
       haptic.warn();
       toast.show(messageOf(e));
+    } finally {
+      setBusy(false);
     }
   };
   return (
@@ -209,13 +214,13 @@ function Stretches({ a }: { a: W.ClinicOpdAvailability }) {
                   {RANGE_STATE[g.status]}
                 </T>
               </View>
-              {a.canEdit && canTakeBack(g, a.editableFrom) ? <Button small kind="text" full={false} label="Take back" onPress={() => void takeBack(g)} testID={`avail-range-${g.id}-back`} /> : null}
+              {a.canEdit && canTakeBack(g, a.editableFrom) ? <Button small kind="text" full={false} label="Take back" disabled={busy} onPress={() => void takeBack(g)} testID={`avail-range-${g.id}-back`} /> : null}
             </Line>
           ))}
         </StoneList>
       ) : null}
       {a.canEdit && a.editableFrom ? <Button kind="quiet" label={AVAIL_WORDS.addRange} onPress={() => setAdding(true)} testID="avail-range-add" /> : null}
-      {adding ? <RangeSheet open title={AVAIL_WORDS.addRange} first={a.editableFrom} last={addDays(a.editableFrom, 182)} max={max} busy={busy} onClose={() => setAdding(false)} onSave={(f, t, r) => void add(f, t, r)} testID="avail-range-sheet" /> : null}
+      {adding ? <RangeSheet open title={AVAIL_WORDS.addRange} first={a.editableFrom} last={addDays(a.editableFrom, 182)} max={max} others={[...ranges.filter((g) => g.status !== "declined"), ...a.away.map((d) => ({ from: d, to: d }))]} busy={busy} onClose={() => setAdding(false)} onSave={(f, t, r) => void add(f, t, r)} testID="avail-range-sheet" /> : null}
     </Sub>
   );
 }
