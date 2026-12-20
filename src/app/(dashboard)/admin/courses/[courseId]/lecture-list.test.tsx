@@ -93,6 +93,84 @@ describe("LectureList (course editor)", () => {
     expect(actions.saveLessonOrder).not.toHaveBeenCalled();
   });
 
+  const undoLast = () => (toasts.success.mock.calls.at(-1)![1] as { action: { onClick: () => void } }).action.onClick();
+  const flushAll = async () => {
+    for (let i = 0; i < 6; i++) await Promise.resolve();
+  };
+
+  it("Undo pressed while the save is running is saved right after it, never two saves at once", async () => {
+    vi.useFakeTimers();
+    let finish!: (v: { error: string | null }) => void;
+    actions.saveLessonOrder.mockImplementationOnce(() => new Promise((r) => (finish = r)));
+    render(<LectureList courseId="k" lectures={course} cohorts={cohorts} canWrite />);
+    fireEvent.keyDown(handle("Mental status"), { key: "ArrowUp" });
+    await act(async () => vi.advanceTimersByTime(700));
+    expect(actions.saveLessonOrder).toHaveBeenCalledTimes(1);
+    act(() => undoLast());
+    await act(async () => vi.advanceTimersByTime(700));
+    // The first save is still running: nothing more is sent yet.
+    expect(actions.saveLessonOrder).toHaveBeenCalledTimes(1);
+    expect(refresh).not.toHaveBeenCalled();
+    await act(async () => {
+      finish({ error: null });
+      await flushAll();
+    });
+    expect(actions.saveLessonOrder).toHaveBeenCalledTimes(2);
+    expect(actions.saveLessonOrder).toHaveBeenLastCalledWith("k", [
+      { id: "a", week: 1, order: 1 },
+      { id: "b", week: 1, order: 2 },
+    ]);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(titles()).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("Undo after the save but before the refresh lands is still saved", async () => {
+    vi.useFakeTimers();
+    render(<LectureList courseId="k" lectures={course} cohorts={cohorts} canWrite />);
+    fireEvent.keyDown(handle("Mental status"), { key: "ArrowUp" });
+    await act(async () => {
+      vi.advanceTimersByTime(700);
+      await flushAll();
+    });
+    expect(actions.saveLessonOrder).toHaveBeenCalledTimes(1);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    // The refresh has not brought new rows: the lectures prop still holds the old order.
+    act(() => undoLast());
+    expect(titles()).toEqual(["a", "b", "c", "d"]);
+    await act(async () => {
+      vi.advanceTimersByTime(700);
+      await flushAll();
+    });
+    expect(actions.saveLessonOrder).toHaveBeenCalledTimes(2);
+    expect(actions.saveLessonOrder).toHaveBeenLastCalledWith("k", [
+      { id: "a", week: 1, order: 1 },
+      { id: "b", week: 1, order: 2 },
+    ]);
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it("two quick moves then Undo: one save, of the order on screen", async () => {
+    vi.useFakeTimers();
+    render(<LectureList courseId="k" lectures={course} cohorts={cohorts} canWrite />);
+    fireEvent.keyDown(handle("Mental status"), { key: "ArrowUp" });
+    fireEvent.keyDown(handle("Risk"), { key: "ArrowUp" });
+    expect(titles()).toEqual(["b", "a", "c", "d"]);
+    expect(weekOf("c")).toBe("Week 1");
+    act(() => undoLast());
+    expect(weekOf("c")).toBe("Week 2");
+    expect(titles()).toEqual(["b", "a", "c", "d"]);
+    await act(async () => {
+      vi.advanceTimersByTime(700);
+      await flushAll();
+    });
+    expect(actions.saveLessonOrder).toHaveBeenCalledTimes(1);
+    expect(actions.saveLessonOrder).toHaveBeenCalledWith("k", [
+      { id: "b", week: 1, order: 1 },
+      { id: "a", week: 1, order: 2 },
+    ]);
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
   it("a save that fails goes back to the saved order and says what to do", async () => {
     vi.useFakeTimers();
     actions.saveLessonOrder.mockResolvedValueOnce({ error: "Check your internet and try again." });

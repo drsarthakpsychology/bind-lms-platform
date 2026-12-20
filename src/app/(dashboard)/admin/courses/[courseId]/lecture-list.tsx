@@ -126,24 +126,51 @@ export function LectureList({
     latest.current = { server, draft };
   });
 
+  // The order the database holds as far as this screen knows: the rows it was
+  // given, then every order that saved. Saves are worked out against this, never
+  // against `server`, which only catches up after a refresh: an Undo pressed
+  // while a save runs, or before its refresh lands, must still be sent.
+  const saved = React.useRef<Slot[]>(server);
+  // One save at a time. A move made while one runs is sent right after it.
+  const inFlight = React.useRef(false);
+  const again = React.useRef(false);
+  React.useEffect(() => {
+    // Fresh rows while nothing is waiting or running are the truth.
+    if (!inFlight.current && timer.current === null) saved.current = server;
+  }, [server]);
+
   const flush = React.useCallback(async () => {
     timer.current = null;
-    const { server: from, draft: to } = latest.current;
-    if (!to) return;
-    const changes = orderChanges(from, to);
-    if (!changes.length) {
-      setUnsaved(false);
-      return setDraft(null);
+    if (inFlight.current) {
+      again.current = true;
+      return;
     }
-    const res = await saveLessonOrder(courseId, changes).catch(() => ({ error: "Could not save the order. Check your internet and try again." }));
-    // A newer move is already queued: it carries this one, so leave the list alone.
+    inFlight.current = true;
+    try {
+      do {
+        again.current = false;
+        const to = latest.current.draft;
+        if (!to) break;
+        const changes = orderChanges(saved.current, to);
+        if (!changes.length) continue;
+        const res = await saveLessonOrder(courseId, changes).catch(() => ({ error: "Could not reach the server, so the order was not saved. Check your internet and move it again." }));
+        if (res.error) {
+          // Back to the last order that saved, drop anything queued, and say what to do.
+          if (timer.current !== null) window.clearTimeout(timer.current);
+          timer.current = null;
+          again.current = false;
+          setDraft(saved.current);
+          setOrderError(res.error);
+          break;
+        }
+        saved.current = to;
+      } while (again.current);
+    } finally {
+      inFlight.current = false;
+    }
+    // A newer move is waiting for its timer: it will save and refresh.
     if (timer.current !== null) return;
     setUnsaved(false);
-    if (res.error) {
-      // Back to what the server has, and say what to do.
-      setDraft(null);
-      setOrderError(res.error);
-    }
     router.refresh();
   }, [courseId, router]);
 
