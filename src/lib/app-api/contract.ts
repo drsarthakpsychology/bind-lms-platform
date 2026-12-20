@@ -2830,8 +2830,8 @@ export type ClinicOpdStudentPatch = {
   /** Let the student set length and time of day again. */
   unlockDetails?: boolean;
   reason?: string;
-  /** Super Admin: on the OPD list (asked to fill OPD preferences, planned) or taken off it (never asked, not planned). Older servers refuse the field. */
-  onList?: boolean;
+  /** Super Admin: on the OPD list (asked to fill OPD preferences, planned), taken off it (never asked, not planned), or null not decided (Undo). Older servers refuse the field. */
+  onList?: boolean | null;
   /** Super Admin: delete this student's OPD preferences (length, weeks, time of day) so they fill them again. Older servers refuse the field. */
   clearPrefs?: true;
 };

@@ -10,7 +10,7 @@ import { Fold } from "@/components/ds/parts";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { dayShort } from "@/components/clinic/format";
-import type { ClinicBatch, ClinicOpdBoardRow, ClinicOpdPairSplitView, ClinicOpdDayActionBody, ClinicOpdDayUndo, ClinicOpdHistoryItem, ClinicOpdPriority, ClinicOpdWhy } from "@/lib/app-api/contract";
+import type { ClinicBatch, ClinicOpdBoardRow, ClinicOpdStudentPatch, ClinicOpdPairSplitView, ClinicOpdDayActionBody, ClinicOpdDayUndo, ClinicOpdHistoryItem, ClinicOpdPriority, ClinicOpdWhy } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { Empty, Facts, Field, Notice, Status, btn, control } from "../../_v2/kit";
 import { failText, type ActionRes, type BoardActions } from "./board-actions";
@@ -213,6 +213,8 @@ function Panel({ row, cohortId, write, change, actions, rows, splits }: { row: C
 
       {d?.ranges ? <StudentRanges ranges={d.ranges} userId={row.userId} name={row.name} cohortId={cohortId} write={write} actions={actions} after={after} /> : null}
 
+      {write ? <PrefsControls row={row} cohortId={cohortId} actions={actions} after={after} /> : null}
+
       <TravelPair row={row} rows={rows} splits={splits} cohortId={cohortId} write={write} actions={actions} after={after} />
 
       {past.length ? (
@@ -350,6 +352,52 @@ function AddDay({ row, change, after }: { row: ClinicOpdBoardRow; change: DayCha
   );
 }
 
+/* ------------------------------------------ OPD list and preferences */
+
+/**
+ * On the OPD list (only then asked to fill OPD preferences; off means never
+ * asked and not planned), whether the preferences are filled, and Clear
+ * (they fill them again). Clear keeps the old answers here for Undo while the
+ * page is open. Editing them for the student is in "Details only staff see".
+ */
+function PrefsControls({ row, cohortId, actions, after }: { row: ClinicOpdBoardRow; cohortId: string; actions: BoardActions; after: () => void }) {
+  const [busy, setBusy] = React.useState(false);
+  const patch = async (body: Omit<ClinicOpdStudentPatch, "cohortId">, done: string, undo?: Omit<ClinicOpdStudentPatch, "cohortId">) => {
+    setBusy(true);
+    const r = await actions.patchStudent(row.userId, { cohortId, ...body });
+    setBusy(false);
+    if (!r.ok) return void toast.error(failText(r));
+    toast.success(done, undo ? { duration: 10000, action: { label: "Undo", onClick: () => void patch(undo, "Put back.") } } : undefined);
+    after();
+  };
+  const on = row.onList === true;
+  const was = row.duration || row.shift ? { durationKey: row.duration?.key ?? null, durationWeeks: row.duration?.weeks ?? null, shift: row.shift } : null;
+  return (
+    <section aria-labelledby="opd-prefs" className="flex min-w-0 flex-col gap-2">
+      <h3 id="opd-prefs" className="type-h3">
+        OPD preferences
+      </h3>
+      <label className="flex min-h-11 items-start gap-2 type-small">
+        <input type="checkbox" checked={on} disabled={busy} onChange={(e) => void patch({ onList: e.target.checked }, e.target.checked ? "On the OPD list. They are asked to fill their preferences." : "Off the OPD list. Not asked and not planned.", { onList: row.onList ?? null })} className="mt-0.5 size-4" data-testid="opd-on-list" />
+        <span>
+          <span className="font-semibold">On the OPD list</span>
+          <span className="block type-caption text-muted-foreground">Off: never asked to fill OPD preferences and gets no OPD days.</span>
+        </span>
+      </label>
+      <p className="type-small" data-testid="opd-prefs-state">
+        {row.prefs === "waiting" ? "Waiting for the student to fill them." : "Filled."}
+      </p>
+      {row.prefs === "filled" ? (
+        <div>
+          <button type="button" className={btn.danger} disabled={busy} onClick={() => void patch({ clearPrefs: true }, "Cleared. They fill them again.", was ?? undefined)} data-testid="opd-prefs-clear">
+            Clear preferences
+          </button>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 /* --------------------------------------------- staff-only fields */
 
 function StaffFields({ d, cohortId, actions, after }: { d: OpdStudentDetail; cohortId: string; actions: BoardActions; after: () => void }) {
@@ -397,7 +445,20 @@ function StaffFields({ d, cohortId, actions, after }: { d: OpdStudentDetail; coh
     const r = await actions.patchStudent(d.userId, { cohortId, ...patch, ...(unlock ? { unlockDetails: true } : {}), ...(reason.trim() ? { reason: reason.trim() } : {}) });
     setBusy(false);
     if (!r.ok) return setErr(failText(r));
-    toast.success("Saved. The planner uses it on its next run.");
+    // Undo puts back exactly the fields this save changed.
+    const was = Object.fromEntries(Object.keys(patch).map((k) => [k, (d as unknown as Record<string, unknown>)[k] ?? null])) as typeof patch;
+    toast.success("Saved. The planner uses it on its next run.", {
+      duration: 8000,
+      action: {
+        label: "Undo",
+        onClick: () =>
+          void actions.patchStudent(d.userId, { cohortId, ...was, reason: "Undo" }).then((u) => {
+            if (!u.ok) return void toast.error(failText(u));
+            toast("Put back.");
+            after();
+          }),
+      },
+    });
     after();
   }
 

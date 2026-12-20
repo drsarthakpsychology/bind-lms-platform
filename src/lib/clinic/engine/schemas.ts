@@ -50,7 +50,7 @@ export const studentPatchSchema = z
     blocked: dates.optional(),
     note: z.string().max(500).nullable().optional(),
     unlockDetails: z.boolean().optional(),
-    onList: z.boolean().optional(),
+    onList: z.boolean().nullable().optional(),
     clearPrefs: z.literal(true).optional(),
     reason: reason.optional(),
   })
