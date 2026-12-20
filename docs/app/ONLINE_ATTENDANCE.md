@@ -50,7 +50,9 @@ Types: the `ClinicOnline*` types at the end of `src/lib/app-api/contract.ts`
   `batchId`. Undo puts it back exactly: an assign's marks and the present rows
   they wrote are removed; decided requests return to their state before
   (status, who decided, when, note), and their marks follow. A request changed
-  again since is left alone. Undo twice is refused.
+  again since is left alone. Undo twice is refused. Every Undo step can be
+  repeated, and the action is marked undone only after all steps worked, so
+  an Undo that fails partway is simply pressed again.
 
 ## How a mark becomes present
 

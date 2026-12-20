@@ -383,9 +383,10 @@ export async function undoOnline(db: Db, batchId: string, actor: string, now: nu
   const batch = need(await db.from("clinic_online_batches").select("*").eq("id", batchId).maybeSingle(), null as OnlineBatchRow | null);
   if (!batch) throw new ApiFail("not_found", "That action was not found.");
   await assertSandbox([batch.cohort_id]);
+  if (batch.undone_at) throw new ApiFail("conflict", "This was already undone.");
   const stamp = new Date(now).toISOString();
-  const claimed = must(await db.from("clinic_online_batches").update({ undone_at: stamp }).eq("id", batchId).is("undone_at", null).select("id"), [] as { id: string }[]);
-  if (!claimed.length) throw new ApiFail("conflict", "This was already undone.");
+  // Every step is safe to repeat, and the action is marked undone only after all of them worked:
+  // an Undo that fails partway can simply be pressed again and finishes the rest.
   const touched: string[] = [];
   let undone = 0;
   if (batch.kind === "assign") {
@@ -393,14 +394,24 @@ export async function undoOnline(db: Db, batchId: string, actor: string, now: nu
     await removeMarks(db, marks);
     undone = marks.length;
   } else {
+    const changes = [...(batch.detail.changes ?? [])].reverse();
+    const current = await requestsOf(db, { ids: changes.map((c) => c.id) });
+    if (!current) throw new ApiFail("unavailable", NOT_READY);
+    const byId = new Map(current.map((r) => [r.id, r]));
     const back: OnlineRequestRow[] = [];
-    for (const c of [...(batch.detail.changes ?? [])].reverse()) {
-      const got = must(await db.from("clinic_online_requests").update({ status: c.from, decided_by: c.decidedBy, decided_at: c.decidedAt, decision_note: c.note, updated_at: stamp }).eq("id", c.id).eq("status", c.to).select("*"), [] as OnlineRequestRow[]);
-      if (!got[0]) continue; // changed again since: leave it
+    for (const c of changes) {
+      let r = byId.get(c.id);
+      if (!r) continue;
+      if (r.status === c.to) {
+        const got = must(await db.from("clinic_online_requests").update({ status: c.from, decided_by: c.decidedBy, decided_at: c.decidedAt, decision_note: c.note, updated_at: stamp }).eq("id", c.id).eq("status", c.to).select("*"), [] as OnlineRequestRow[]);
+        if (!got[0]) continue; // changed again at this moment: leave it
+        r = got[0];
+      } else if (r.status !== c.from) continue; // changed again since: leave it
+      // Back as it was (now, or by an earlier try that stopped partway): its marks follow.
       undone++;
-      back.push(got[0]);
-      touched.push(got[0].session_id);
-      if (c.to === "approved" && c.from !== "approved") await removeMarks(db, await marksOfRequests(db, [c.id]));
+      back.push(r);
+      touched.push(r.session_id);
+      if (c.from !== "approved") await removeMarks(db, await marksOfRequests(db, [c.id]));
     }
     const again = back.filter((r) => r.status === "approved");
     if (again.length) {
@@ -409,6 +420,8 @@ export async function undoOnline(db: Db, batchId: string, actor: string, now: nu
     }
   }
   await applyFor(db, batch.cohort_id, touched, now);
+  const claimed = must(await db.from("clinic_online_batches").update({ undone_at: stamp }).eq("id", batchId).is("undone_at", null).select("id"), [] as { id: string }[]);
+  if (!claimed.length) throw new ApiFail("conflict", "This was already undone.");
   return { undone };
 }
 

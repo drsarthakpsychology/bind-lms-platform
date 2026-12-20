@@ -298,6 +298,30 @@ describe("online attendance: the admin decides", () => {
     expect(rows("clinic_online_batches")).toHaveLength(1);
   });
 
+  it("an Undo that fails partway is not marked undone, and pressing it again finishes the rest", async () => {
+    // Mark online: removing the present rows fails the first time.
+    const r = await send(assign, "/clinic/admin/online/assign", T.admin, { cohortId: COHORT, userIds: [STUDENT_ID], sessionIds: [SAT] });
+    G.db.missing.add("clinic_attendance");
+    expect((await send(undo, "/clinic/admin/online/undo", T.admin, { batchId: r.data.batchId })).status).toBe(503);
+    G.db.missing.delete("clinic_attendance");
+    expect(rows("clinic_online_batches").find((b: Row) => b.id === r.data.batchId)!.undone_at ?? null).toBeNull();
+    expect((await send(undo, "/clinic/admin/online/undo", T.admin, { batchId: r.data.batchId })).data).toEqual({ undone: 1 });
+    expect(rows("clinic_attendance")).toHaveLength(0);
+    expect(rows("clinic_online_marks")).toHaveLength(0);
+    // Approve: the request goes back to waiting, then removing its mark fails; the second press removes it.
+    const a = await send(askOnline, "/clinic/online", T.student, { sessionIds: [SAT] });
+    const d = await send(decide, "/clinic/admin/online/decide", T.admin, { ids: [a.data.requests[0].id], decision: "approve" });
+    expect(rows("clinic_attendance")).toHaveLength(1);
+    G.db.missing.add("clinic_attendance");
+    expect((await send(undo, "/clinic/admin/online/undo", T.admin, { batchId: d.data.batchId })).status).toBe(503);
+    G.db.missing.delete("clinic_attendance");
+    expect(rows("clinic_online_requests")[0]!.status).toBe("pending");
+    expect((await send(undo, "/clinic/admin/online/undo", T.admin, { batchId: d.data.batchId })).data).toEqual({ undone: 1 });
+    expect(rows("clinic_attendance")).toHaveLength(0);
+    expect(rows("clinic_online_marks")).toHaveLength(0);
+    expect((await send(undo, "/clinic/admin/online/undo", T.admin, { batchId: d.data.batchId })).status).toBe(409);
+  });
+
   it("the queue: chips with counts, waiting oldest first, names", async () => {
     await send(askOnline, "/clinic/online", T.student, { sessionIds: [TUE1] });
     await send(askOnline, "/clinic/online", T.peer, { sessionIds: [TUE1] });
