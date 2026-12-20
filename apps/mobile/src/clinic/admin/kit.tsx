@@ -12,10 +12,10 @@ import { haptic } from "@/lib/haptics";
 import { layout, space, useTheme } from "@/theme";
 
 /** A number with − and + (44px each), for seats, leaves and cases. Also adjustable with a screen reader. */
-export function Stepper({ value, onChange, min = 0, max = 99, label, testID, small }: { value: number; onChange: (n: number) => void; min?: number; max?: number; label: string; testID?: string; small?: boolean }) {
+export function Stepper({ value, onChange, min = 0, max = 99, step = 1, label, testID, small }: { value: number; onChange: (n: number) => void; min?: number; max?: number; /** 0.5 for halves (cases per visit). */ step?: number; label: string; testID?: string; small?: boolean }) {
   const c = useTheme();
   const set = (n: number) => {
-    const v = Math.max(min, Math.min(max, n));
+    const v = Math.round(Math.max(min, Math.min(max, n)) * 100) / 100;
     if (v !== value) {
       haptic.select();
       onChange(v);
@@ -29,16 +29,16 @@ export function Stepper({ value, onChange, min = 0, max = 99, label, testID, sma
       accessibilityLabel={label}
       accessibilityValue={{ min, max, now: value }}
       accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-      onAccessibilityAction={(e) => set(value + (e.nativeEvent.actionName === "increment" ? 1 : -1))}
+      onAccessibilityAction={(e) => set(value + (e.nativeEvent.actionName === "increment" ? step : -step))}
       style={{ flexDirection: "row", alignItems: "center", gap: small ? 0 : space[1] }}
     >
-      <IconButton label={`${label}: one less`} onPress={() => set(value - 1)} testID={testID ? `${testID}-minus` : undefined}>
+      <IconButton label={`${label}: one less`} onPress={() => set(value - step)} testID={testID ? `${testID}-minus` : undefined}>
         <Minus size={18} color={value <= min ? c.faint : c.ink} />
       </IconButton>
       <T v={small ? "bodyStrong" : "h3"} num center style={{ minWidth: small ? 24 : 36 }} testID={testID ? `${testID}-value` : undefined}>
         {value}
       </T>
-      <IconButton label={`${label}: one more`} onPress={() => set(value + 1)} testID={testID ? `${testID}-plus` : undefined}>
+      <IconButton label={`${label}: one more`} onPress={() => set(value + step)} testID={testID ? `${testID}-plus` : undefined}>
         <Plus size={18} color={value >= max ? c.faint : c.ink} />
       </IconButton>
     </View>

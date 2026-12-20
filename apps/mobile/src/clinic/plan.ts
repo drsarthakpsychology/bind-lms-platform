@@ -534,3 +534,121 @@ export function boardMeta(r: W.ClinicOpdBoardRow): string {
   const parts = [r.duration?.label ?? "", `${r.cases.done} of ${r.cases.required} cases`, r.next ? `Next ${seatShort(r.next)}` : "", r.priority !== "normal" ? `${PRIORITY_NAME[r.priority]} priority` : "", r.status !== "active" ? STATUS_NAME[r.status] : ""];
   return parts.filter(Boolean).join(" · ");
 }
+
+/* ------------------------------------------------- planner rules screen */
+
+/** The numbers of the planner rules (same limits as the server). */
+export type RuleNumber = "expectedCasesPerVisit" | "holdDays" | "noticeDays" | "changeBudget" | "minGainDays" | "maxPerWeek" | "docGraceDays" | "offlineDocDays" | "paperMaxMb";
+export const RULE_NUMBERS: { key: RuleNumber; label: string; hint: string; min: number; max: number; step?: number; group: "steady" | "papers" }[] = [
+  { key: "expectedCasesPerVisit", label: "Cases expected in one visit", hint: "Only for planning how many visits a student needs.", min: 0.5, max: 10, step: 0.5, group: "steady" },
+  { key: "holdDays", label: "Do not move days within the next", hint: "Days from today. These stay as they are, unless a student has finished.", min: 0, max: 14, group: "steady" },
+  { key: "noticeDays", label: "Give new days at least this many days ahead", hint: "Closer seats are listed as free for you to fill.", min: 0, max: 14, group: "steady" },
+  { key: "changeBudget", label: "Most automatic changes for one student in a week", hint: "Your own changes do not count.", min: 0, max: 7, group: "steady" },
+  { key: "minGainDays", label: "Move a day earlier only if it gains at least", hint: "Days. Stops small moves that only confuse students.", min: 1, max: 14, group: "steady" },
+  { key: "maxPerWeek", label: "Most OPD days for one student in a week", hint: "Monday to Saturday.", min: 1, max: 6, group: "steady" },
+  { key: "docGraceDays", label: "Case paper due within", hint: "Days after the visit.", min: 0, max: 14, group: "papers" },
+  { key: "offlineDocDays", label: "Paper for an offline case due within", hint: "Days after you add the case.", min: 1, max: 90, group: "papers" },
+  { key: "paperMaxMb", label: "Largest paper", hint: "MB, one PDF.", min: 1, max: 20, group: "papers" },
+];
+export const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+
+/** What the rules screen edits (everything but the mode, start rules and version). */
+export type RulesDraft = Pick<W.ClinicOpdRules, RuleNumber | "weeklyRunDay" | "weeklyRunTime" | "autoTopUps" | "bump" | "docKinds">;
+export const rulesDraft = (r: W.ClinicOpdRules): RulesDraft => ({
+  ...(Object.fromEntries(RULE_NUMBERS.map((n) => [n.key, r[n.key]])) as Record<RuleNumber, number>),
+  weeklyRunDay: r.weeklyRunDay,
+  weeklyRunTime: r.weeklyRunTime,
+  autoTopUps: r.autoTopUps,
+  bump: r.bump,
+  docKinds: r.docKinds.length ? r.docKinds : ["case"],
+});
+
+/** Only the fields that differ, as a PATCH body; null when nothing changed. A number out of range: its line says what to write. */
+export function rulesChange(was: RulesDraft, next: RulesDraft, cohortId: string): { body: W.ClinicOpdRulesBody; undo: W.ClinicOpdRulesBody } | { error: string } | null {
+  const body: W.ClinicOpdRulesBody = { cohortId };
+  const undo: W.ClinicOpdRulesBody = { cohortId };
+  for (const n of RULE_NUMBERS) {
+    const v = next[n.key];
+    if (v === was[n.key]) continue;
+    if (!Number.isFinite(v) || v < n.min || v > n.max) return { error: `${n.label}: choose from ${n.min} to ${n.max}.` };
+    (body as Record<string, unknown>)[n.key] = v;
+    (undo as Record<string, unknown>)[n.key] = was[n.key];
+  }
+  for (const k of ["weeklyRunDay", "weeklyRunTime", "autoTopUps", "bump"] as const)
+    if (next[k] !== was[k]) {
+      (body as Record<string, unknown>)[k] = next[k];
+      (undo as Record<string, unknown>)[k] = was[k];
+    }
+  if (next.docKinds.join() !== was.docKinds.join()) {
+    body.docKinds = next.docKinds;
+    undo.docKinds = was.docKinds;
+  }
+  return Object.keys(body).length > 1 ? { body, undo } : null;
+}
+
+/** The start date per internship length, every length listed (empty: the cohort's OPD start date). */
+export const START_KEYS = DURATIONS;
+export function startDates(r: Pick<W.ClinicOpdRules, "startRules">): Record<W.ClinicOpdDurationKey, string> {
+  return Object.fromEntries(START_KEYS.map((k) => [k, r.startRules.find((x) => x.durationKey === k)?.startDate ?? ""])) as Record<W.ClinicOpdDurationKey, string>;
+}
+export const startRulesBody = (cohortId: string, dates: Record<W.ClinicOpdDurationKey, string>): W.ClinicOpdStartRulesBody => ({ cohortId, rules: START_KEYS.map((k) => ({ durationKey: k, startDate: dates[k] || null })) });
+/** "1 month students start on" ("Other length students start on"). */
+export const startLabel = (k: W.ClinicOpdDurationKey): string => `${k === "other" ? "Other length" : durationLabel(k, null)} students start on`;
+
+/* ------------------------------------------------- cases and case logs */
+
+/** POST /clinic/admin/opd/case-logs/catch-up answer. */
+export type CatchUp = { ok: boolean; logs: number; added: number; restored: number; voided: number; blocked: number; note: string | null };
+export function readCatchUp(v: unknown): CatchUp {
+  const r = obj(v);
+  const n = (k: string) => Math.max(0, Math.round(num(r[k])));
+  return { ok: r.ok === undefined ? true : bool(r.ok), logs: n("logs"), added: n("added"), restored: n("restored"), voided: n("voided"), blocked: n("blocked"), note: strOr(r.note) ? noDash(str(r.note)) : null };
+}
+/** The toast after a catch-up, in a few words. */
+export function catchUpLine(c: CatchUp): string {
+  if (c.note) return c.note;
+  const parts = [c.added ? `${c.added} added` : "", c.restored ? `${c.restored} put back` : "", c.voided ? `${c.voided} taken off` : ""].filter(Boolean);
+  const head = parts.length ? `Case records match the case logs: ${parts.join(", ")}.` : "Case records already match the case logs.";
+  return c.blocked ? `${head} ${c.blocked} could not change because a paper is uploaded for them.` : head;
+}
+
+/** PATCH /clinic/admin/opd/case-logs/:assignmentId answers the visit; only its log matters here. */
+export function readVisitLog(v: unknown): { assignmentId: string; date: string | null; cases: number; absent: boolean } {
+  const r = obj(v);
+  const log = obj(r.log);
+  return { assignmentId: str(r.assignmentId), date: day(r.date), cases: Math.max(0, Math.round(num(log.cases))), absent: bool(log.absent) };
+}
+
+export const COMPLETION_NAME: Record<W.ClinicOpdCaseCompletion, string> = { completed: "Not checked yet", verified: "Checked by staff", void: "Marked not done" };
+export const SOURCE_NAME: Record<W.ClinicOpdCaseSource, string> = { opd: "OPD day", offline: "Done offline", admin: "Added by staff" };
+
+/* ------------------------------------------------------- email words */
+
+export const EMAIL_FIELDS = ["first_name", "link"] as const;
+export const AUDIENCE_NAME: Record<W.ClinicOpdEmailReminders["audience"], string> = { active: "Students still doing OPD", papers: "Only students with papers late or sent back", all: "Every student in the cohort" };
+/** Fields in curly brackets that the email cannot fill. */
+export function badFields(text: string): string[] {
+  return [...new Set([...text.matchAll(/\{\s*([a-zA-Z_]+)\s*\}/g)].map((m) => m[1]!.toLowerCase()).filter((k) => !(EMAIL_FIELDS as readonly string[]).includes(k)))];
+}
+/** The words as a student named Asha would see them (the server fills the real name and link). */
+export function previewText(text: string, link: string): string {
+  return noDash(text.replace(/\{\s*([a-zA-Z_]+)\s*\}/g, (_w, k: string) => (k.toLowerCase() === "first_name" ? "Asha" : k.toLowerCase() === "link" ? link : "")));
+}
+export type EmailWords = Pick<W.ClinicOpdEmailReminders, "sendTime" | "audience" | "subject" | "body">;
+/** The words checked like the website: an error line, or the fields that changed (with how to put them back). */
+export function emailWordsChange(was: EmailWords, next: EmailWords): { error: string } | { body: Partial<EmailWords>; undo: Partial<EmailWords> } | null {
+  if (next.sendTime < "06:00" || next.sendTime > "22:00") return { error: "Choose a send time from 6 am to 10 pm." };
+  if (!next.subject.trim()) return { error: "Write a subject." };
+  if (!next.body.trim()) return { error: "Write the email." };
+  const bad = badFields(`${next.subject} ${next.body}`);
+  if (bad.length) return { error: `Only {first_name} and {link} can be used. Remove {${bad[0]}}.` };
+  const clean: EmailWords = { ...next, subject: next.subject.trim(), body: next.body.trim() };
+  const body: Partial<EmailWords> = {};
+  const undo: Partial<EmailWords> = {};
+  for (const k of ["sendTime", "audience", "subject", "body"] as const)
+    if (clean[k] !== was[k]) {
+      (body as Record<string, string>)[k] = clean[k];
+      (undo as Record<string, string>)[k] = was[k];
+    }
+  return Object.keys(body).length ? { body, undo } : null;
+}

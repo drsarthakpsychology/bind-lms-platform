@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 
 import type * as W from "@/api/contract";
+import { newWriteKey } from "@/api/client";
 import { api } from "@/auth";
 import { cohortStore, clinicKeys } from "./api";
 import { addDays, mondayOf, todayIST } from "./logic";
-import { noCases, readAdminPapers, readCase, readLink, readMyCases, type AdminPapers, type MyCases } from "./papers";
-import { notSetUp, readBoard, readBoardRow, readEmailReminders, readHistory, readMyPlan, readPairResult, readRange, readRules, readRun, readWhy, type BoardState } from "./plan";
+import { noCases, readAdminCases, readAdminPaper, readAdminPapers, readCase, readCaseList, readLink, readMyCases, type AdminPapers, type MyCases } from "./papers";
+import { notSetUp, readBoard, readBoardRow, readCatchUp, readEmailReminders, readHistory, readMyPlan, readPairResult, readRange, readRules, readRun, readVisitLog, readWhy, type BoardState } from "./plan";
 import { ApiFailure } from "@/api/errors";
 import { obj } from "@/admin/safe";
 import * as S from "./safe";
@@ -84,6 +85,8 @@ export const boardQo = {
       throw e;
     }
   } }),
+  /** One student's cases (offline ones too, and those marked not done). */
+  cases: (userId: string) => ({ queryKey: ak("opd-cases", userId), queryFn: async () => readAdminCases(await get("/clinic/admin/opd/cases", cq({ student: userId }))) }),
   papers: (q: PaperQuery) => ({ queryKey: ak("opd-papers", JSON.stringify(q)), queryFn: () => soft<AdminPapers | { ready: false }>(async () => readAdminPapers(await get("/clinic/admin/opd/papers", cq({ state: q.state || undefined, student: q.student || undefined }))), { ready: false }) }),
 };
 
@@ -106,6 +109,10 @@ export function useOpdHistory(userId: string) {
 export function useOpdEmails(enabled = true) {
   cohortStore.use((s) => s.id);
   return useQuery({ ...boardQo.emails(), enabled });
+}
+export function useStudentCases(userId: string, enabled = true) {
+  cohortStore.use((s) => s.id);
+  return useQuery({ ...boardQo.cases(userId), enabled: enabled && !!userId });
 }
 export function useAdminPapers(q: PaperQuery) {
   cohortStore.use((s) => s.id);
@@ -138,6 +145,28 @@ export const boardCalls = {
   student: async (userId: string, body: W.ClinicOpdStudentPatch) => readBoardRow(await api.patch<unknown>(`/clinic/admin/opd/students/${enc(userId)}`, body)),
   review: async (paperId: string, body: W.ClinicOpdPaperReviewBody) => api.post<unknown>(`/clinic/admin/opd/papers/${enc(paperId)}/review`, body),
   file: async (paperId: string) => readLink(await get(`/clinic/admin/opd/papers/${enc(paperId)}/file`)),
+  /** Move a paper to another case of the same student (a wrong case). Answers the paper. */
+  relink: async (paperId: string, body: W.ClinicOpdPaperRelinkBody) => {
+    const p = readAdminPaper(await api.post<unknown>(`/clinic/admin/opd/papers/${enc(paperId)}/relink`, body));
+    if (!p) throw new ApiFailure("server_error", "The paper was moved, but the answer could not be read. Pull down to refresh.", 0);
+    return p;
+  },
+  /** The planner rules (any of them; the mode too). Answers all the rules. */
+  saveRules: async (body: W.ClinicOpdRulesBody) => readRules(await api.patch<unknown>("/clinic/admin/opd/engine", body)),
+  /** The OPD start date for each internship length (null: the cohort's OPD start date). */
+  saveStartRules: async (body: W.ClinicOpdStartRulesBody) => readRules(await api.put<unknown>("/clinic/admin/opd/start-rules", body)),
+  /** Cases a student did offline. One key per filled form, so a retry adds them once. Answers the new cases. */
+  addOffline: async (body: Omit<W.ClinicOpdOfflineCasesBody, "clientId">, clientId = newWriteKey()) => readCaseList(await api.post<unknown>("/clinic/admin/opd/cases", { ...body, clientId } satisfies W.ClinicOpdOfflineCasesBody)),
+  /** Correct one case: date, label, checked, or marked not done (a reason is needed) and back. */
+  correctCase: async (caseId: string, body: W.ClinicOpdCaseCorrectBody) => {
+    const c = readCase(await api.patch<unknown>(`/clinic/admin/opd/cases/${enc(caseId)}`, body));
+    if (!c) throw new ApiFailure("server_error", "The case was saved, but the answer could not be read. Pull down to refresh.", 0);
+    return c;
+  },
+  /** Correct how many cases a student took on one OPD day (a reason is needed). */
+  correctLog: async (assignmentId: string, body: W.ClinicOpdCaseLogCorrectBody) => readVisitLog(await api.patch<unknown>(`/clinic/admin/opd/case-logs/${enc(assignmentId)}`, body)),
+  /** Give every case log of the cohort its case records (safe to repeat). Super Admin. */
+  catchUp: async (cohortId: string) => readCatchUp(await api.post<unknown>("/clinic/admin/opd/case-logs/catch-up", {}, { query: { cohort: cohortId }, timeoutMs: 60_000 })),
 };
 
 /** The dates of the week view: Monday to Saturday of the week `weeks` from this one. */
