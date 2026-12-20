@@ -24,11 +24,14 @@ const OPENNESS: Record<SwitchState, number> = { off: 0, live: 1, unlocked: 2 };
 export const SWITCH_LABEL: Record<SwitchState, string> = { unlocked: "Open", live: "Shown, locked", off: "Hidden" };
 export const SWITCH_ABOUT: Record<SwitchState, string> = { unlocked: "Students see it and can use it.", live: "Students see it with a lock and cannot open it yet.", off: "Students do not see it at all." };
 
-/** One feature: who can see it. Changes that take something away from students ask first. */
+/**
+ * One feature: who can see it. Every change saves at once; one that takes
+ * something away from students (hide, lock) comes with Undo on the toast
+ * instead of a question first (the same as the website).
+ */
 function FeatureSheet({ f, onClose, onSave, busy }: { f: Switch | null; onClose: () => void; onSave: (key: string, state: SwitchState) => Promise<void>; busy: boolean }) {
   const { viewOnly } = useAdminRole();
   const [state, setState] = React.useState<SwitchState>(f?.state ?? "off");
-  const [ask, setAsk] = React.useState(false);
   const [key, setKey] = React.useState<string | null>(null);
   if (f && f.key !== key) {
     setKey(f.key);
@@ -36,45 +39,37 @@ function FeatureSheet({ f, onClose, onSave, busy }: { f: Switch | null; onClose:
   }
   if (!f) return <Sheet open={false} onClose={onClose} />;
   const changed = state !== f.state;
-  const closing = OPENNESS[state] < OPENNESS[f.state];
   const save = async () => {
-    setAsk(false);
-    await onSave(f.key, state);
     onClose();
+    await onSave(f.key, state);
   };
   return (
-    <>
-      <Sheet open={!ask} onClose={onClose} title={f.name} testID="feature-sheet">
-        <View style={{ gap: space[4] }}>
-          {f.about ? (
-            <T v="small" tone="muted">
-              {f.about}
-            </T>
-          ) : null}
-          <Locked>
-            <View accessibilityRole="radiogroup" accessibilityLabel={`${f.name}: who can see it`}>
-              {ORDER.map((s) => (
-                <OptionRow key={s} label={SWITCH_LABEL[s]} meta={SWITCH_ABOUT[s]} on={state === s} onPress={() => setState(s)} testID={`feature-state-${s}`} />
-              ))}
-            </View>
-          </Locked>
-          {viewOnly ? null : <Button label={changed ? "Save" : "No changes"} disabled={!changed} busy={busy} onPress={() => (closing ? setAsk(true) : void save())} testID="feature-save" />}
-          <Button kind="text" full label="Close" onPress={onClose} />
-        </View>
-      </Sheet>
-      <ConfirmSheet
-        open={ask}
-        onClose={() => setAsk(false)}
-        title={state === "off" ? `Hide ${f.name}?` : `Lock ${f.name}?`}
-        body={`${state === "off" ? "It disappears from every student's app at once." : "Students still see it, but it will not open."} Their progress is kept. You can open it again any time.`}
-        confirm={state === "off" ? "Hide it" : "Lock it"}
-        danger
-        busy={busy}
-        onConfirm={() => void save()}
-        testID="feature-confirm"
-      />
-    </>
+    <Sheet open onClose={onClose} title={f.name} testID="feature-sheet">
+      <View style={{ gap: space[4] }}>
+        {f.about ? (
+          <T v="small" tone="muted">
+            {f.about}
+          </T>
+        ) : null}
+        <Locked>
+          <View accessibilityRole="radiogroup" accessibilityLabel={`${f.name}: who can see it`}>
+            {ORDER.map((s) => (
+              <OptionRow key={s} label={SWITCH_LABEL[s]} meta={SWITCH_ABOUT[s]} on={state === s} onPress={() => setState(s)} testID={`feature-state-${s}`} />
+            ))}
+          </View>
+        </Locked>
+        {viewOnly ? null : <Button label={changed ? "Save" : "No changes"} disabled={!changed} busy={busy} onPress={() => void save()} testID="feature-save" />}
+        <Button kind="text" full label="Close" onPress={onClose} />
+      </View>
+    </Sheet>
   );
+}
+
+/** The toast line after a change; a change that takes something away says students keep their progress. */
+export function switchDoneLine(name: string, from: SwitchState, to: SwitchState): string {
+  const closing = OPENNESS[to] < OPENNESS[from];
+  if (!closing) return `${name}: ${SWITCH_LABEL[to].toLowerCase()}`;
+  return to === "off" ? `${name} is hidden. Progress is kept.` : `${name} is locked. Progress is kept.`;
 }
 
 /**
@@ -91,15 +86,21 @@ export function SwitchesScreen() {
   const all = (q.data ?? []).flatMap((g) => g.items);
   const count = (s: SwitchState) => all.filter((f) => f.state === s).length;
   const open = all.find((f) => f.key === openKey) ?? null;
-  const onSave = async (key: string, state: SwitchState) => {
+  const onSave = async (key: string, state: SwitchState, undoing = false) => {
     await guarded(role, "switch", async () => {
+      const f = all.find((x) => x.key === key);
+      const from = f?.state ?? state;
+      const name = f?.name ?? "Feature";
       setBusy(true);
       // The list shows the new state at once; it goes back, with the reason, if the server says no.
-      const undo = showNow<SwitchGroup[]>(qc, keys.admin("switches"), (groups) => groups.map((g) => ({ ...g, items: g.items.map((f) => (f.key === key ? { ...f, state } : f)) })));
+      const undo = showNow<SwitchGroup[]>(qc, keys.admin("switches"), (groups) => groups.map((g) => ({ ...g, items: g.items.map((x) => (x.key === key ? { ...x, state } : x)) })));
       try {
         await liveCalls.setSwitch(key, state);
         haptic.success();
-        toast.show(`${all.find((f) => f.key === key)?.name ?? "Feature"}: ${SWITCH_LABEL[state].toLowerCase()}`);
+        // Hiding or locking happens at once; Undo puts it back as it was.
+        const closing = OPENNESS[state] < OPENNESS[from];
+        if (undoing) toast.show(`Undone. ${name}: ${SWITCH_LABEL[state].toLowerCase()}`);
+        else toast.show(switchDoneLine(name, from, state), closing ? { action: { label: "Undo", onPress: () => void onSave(key, from, true) } } : undefined);
         void qc.invalidateQueries({ queryKey: ["admin"] });
       } catch (e) {
         undo();

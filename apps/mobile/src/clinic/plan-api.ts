@@ -1,0 +1,101 @@
+import { useQuery } from "@tanstack/react-query";
+
+import type * as W from "@/api/contract";
+import { api } from "@/auth";
+import { cohortStore, clinicKeys } from "./api";
+import { addDays, mondayOf, todayIST } from "./logic";
+import { noCases, readAdminPapers, readCase, readLink, readMyCases, type AdminPapers, type MyCases } from "./papers";
+import { notSetUp, readBoard, readBoardRow, readHistory, readRules, readRun, readWhy, type BoardState } from "./plan";
+import * as S from "./safe";
+
+/**
+ * Calls and reads of adaptive OPD (the plan, availability, case papers, the
+ * admin board, planner, student days and paper review). Student keys start
+ * with "clinic" and admin keys with "admin", so the usual refresh after an
+ * action brings every screen up to date. A missing database step (503) or an
+ * older server (404) reads as `ready: false`: the screens then say calmly that
+ * OPD planning is not set up yet.
+ */
+const enc = encodeURIComponent;
+const get = (path: string, query?: Record<string, string | number | undefined>) => api.get<unknown>(path, query ? { query } : undefined);
+async function soft<T>(read: () => Promise<T>, otherwise: T): Promise<T> {
+  try {
+    return await read();
+  } catch (e) {
+    if (notSetUp(e)) return otherwise;
+    throw e;
+  }
+}
+
+/* ---------------------------------------------------------------- student */
+
+export const planKeys = { cases: [...clinicKeys.all, "opd-cases"] as const };
+
+export const planQo = {
+  cases: () => ({ queryKey: planKeys.cases, queryFn: () => soft<MyCases>(async () => readMyCases(await get("/clinic/opd/cases")), noCases(false)) }),
+};
+export const useMyCases = () => useQuery(planQo.cases());
+
+export const planCalls = {
+  /** My length and time of day (only while I may still set them) and my dates away. Answers the OPD page with the plan. */
+  saveAvailability: async (body: W.ClinicOpdAvailabilityBody) => S.opdPage(await api.put<unknown>("/clinic/opd/availability", body)),
+  /** Take back my own paper before anyone opens it (a wrong file). */
+  takeBack: async (paperId: string) => readCase(await api.del<unknown>(`/clinic/opd/papers/${enc(paperId)}`)),
+  /** A 5 minute private link to my own paper. */
+  myFile: async (paperId: string) => readLink(await get(`/clinic/opd/papers/${enc(paperId)}/file`)),
+};
+
+/* ------------------------------------------------------------------ admin */
+
+const ak = (part: string, arg = "") => ["admin", "clinic", part, cohortStore.get().id ?? "", arg] as const;
+const cq = (extra?: Record<string, string | number | undefined>) => ({ cohort: cohortStore.get().id ?? undefined, ...extra });
+
+export type PaperQuery = { state?: W.ClinicOpdPaperFilter | ""; student?: string };
+
+export const boardQo = {
+  board: () => ({ queryKey: ak("opd-board"), queryFn: () => soft<BoardState>(async () => readBoard(await get("/clinic/admin/opd/board", cq())), { ready: false, cohortId: cohortStore.get().id }) }),
+  /** The published days around a week (seats and who is on each), for the week view and the student's days. */
+  week: (monday: string) => ({ queryKey: ak("opd-week", monday), queryFn: async () => S.plan(await get("/clinic/admin/opd/plan", cq({ state: "published" }))) }),
+  why: (userId: string, date: string, batch: W.ClinicBatch) => ({ queryKey: ak("opd-why", `${userId}:${date}:${batch}`), queryFn: async () => readWhy(await get("/clinic/admin/opd/why", cq({ user: userId, date, batch }))) }),
+  history: (userId: string) => ({ queryKey: ak("opd-history", userId), queryFn: async () => readHistory(await get("/clinic/admin/opd/history", cq({ user: userId }))) }),
+  papers: (q: PaperQuery) => ({ queryKey: ak("opd-papers", JSON.stringify(q)), queryFn: () => soft<AdminPapers | { ready: false }>(async () => readAdminPapers(await get("/clinic/admin/opd/papers", cq({ state: q.state || undefined, student: q.student || undefined }))), { ready: false }) }),
+};
+
+export function useBoard() {
+  cohortStore.use((s) => s.id);
+  return useQuery({ ...boardQo.board(), placeholderData: (prev) => prev });
+}
+export function useOpdWeek(enabled = true) {
+  cohortStore.use((s) => s.id);
+  return useQuery({ ...boardQo.week(mondayOf(todayIST())), enabled });
+}
+export function useWhy(userId: string, seat: W.ClinicOpdSeat | null) {
+  cohortStore.use((s) => s.id);
+  return useQuery({ ...boardQo.why(userId, seat?.date ?? "", seat?.batch ?? "morning"), enabled: !!seat && !!userId });
+}
+export function useOpdHistory(userId: string) {
+  cohortStore.use((s) => s.id);
+  return useQuery({ ...boardQo.history(userId), enabled: !!userId });
+}
+export function useAdminPapers(q: PaperQuery) {
+  cohortStore.use((s) => s.id);
+  return useQuery({ ...boardQo.papers(q), placeholderData: (prev) => prev });
+}
+
+export const boardCalls = {
+  setMode: async (cohortId: string, mode: W.ClinicOpdEngineMode) => readRules(await api.patch<unknown>("/clinic/admin/opd/engine", { cohortId, mode } satisfies W.ClinicOpdRulesBody)),
+  /** "Plan now": Show me first stores a proposal, On writes it. A refused plan writes nothing and says why. */
+  planNow: async (cohortId: string, version: number) => readRun(await api.post<unknown>("/clinic/admin/opd/engine/run", { cohortId, version } satisfies W.ClinicOpdRunBody, { timeoutMs: 90_000 })),
+  apply: async (runId: string) => readRun(await api.post<unknown>(`/clinic/admin/opd/engine/runs/${enc(runId)}/apply`, {}, { timeoutMs: 90_000 })),
+  discard: async (runId: string) => readRun(await api.post<unknown>(`/clinic/admin/opd/engine/runs/${enc(runId)}/discard`, {})),
+  day: async (body: W.ClinicOpdDayActionBody): Promise<W.ClinicOpdDayActionResult> => {
+    const r = (await api.post<unknown>("/clinic/admin/opd/days", body)) as { version?: unknown; row?: unknown } | null;
+    return { version: typeof r?.version === "number" ? r.version : body.version + 1, row: r?.row ? readBoardRow(r.row) : null };
+  },
+  student: async (userId: string, body: W.ClinicOpdStudentPatch) => readBoardRow(await api.patch<unknown>(`/clinic/admin/opd/students/${enc(userId)}`, body)),
+  review: async (paperId: string, body: W.ClinicOpdPaperReviewBody) => api.post<unknown>(`/clinic/admin/opd/papers/${enc(paperId)}/review`, body),
+  file: async (paperId: string) => readLink(await get(`/clinic/admin/opd/papers/${enc(paperId)}/file`)),
+};
+
+/** The dates of the week view: Monday to Saturday of the week `weeks` from this one. */
+export const weekDays = (weeks: number, today = todayIST()): string[] => Array.from({ length: 6 }, (_, i) => addDays(mondayOf(today), weeks * 7 + i));

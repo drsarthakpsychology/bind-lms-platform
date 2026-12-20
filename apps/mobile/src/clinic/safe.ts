@@ -9,6 +9,7 @@ import { byName } from "@/admin/find";
 import { arr, bool, num, numOr, obj, str, strOr } from "@/admin/safe";
 import * as C from "./contract";
 import { addDays, minutesOf, todayIST } from "./logic";
+import { readMyPlan, readTodayPlan } from "./plan";
 
 type Raw = Record<string, unknown>;
 const oneOf = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
@@ -104,6 +105,12 @@ const sortT = <T extends { date: string; start: string }>(rows: T[]) => [...rows
 /** OPD rounds (optional fields; absent on older servers): the preference card, and the next OPD day with the team. */
 export type TodayRound = { prefDue?: { closesAt: string; filled: boolean } | null; nextOpd?: { date: string; batch: C.Batch; start: string | null; end: string | null; teamName: string | null } | null };
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** Adaptive OPD on Today: only when the server sent it, so an older answer reads exactly as before. */
+function todayPlan(r: Record<string, unknown>): { opdPlan?: C.ClinicToday["opdPlan"] } {
+  const p = readTodayPlan(r.opdPlan);
+  return p ? { opdPlan: p } : {};
+}
+
 function todayRound(r: Record<string, unknown>): TodayRound {
   const p = r.prefDue && typeof r.prefDue === "object" ? obj(r.prefDue) : null;
   const n = r.nextOpd && typeof r.nextOpd === "object" ? obj(r.nextOpd) : null;
@@ -128,6 +135,7 @@ export function today(v: unknown): C.ClinicToday & TodayRound {
     logsDue: num(r.logsDue),
     leavesLeft: numOr(r.leavesLeft),
     ...todayRound(r),
+    ...todayPlan(r),
   };
 }
 
@@ -233,7 +241,9 @@ export function opdPage(v: unknown): C.OpdPage & { visits: OpdVisitRound[] } {
   const q = obj(r.quota);
   const extras = arr(q.extras).reduce<number>((n, x) => n + num(obj(x).count), 0);
   const visits = sortT(arr(r.visits).map(visit));
-  return { batch: oneOrNull(r.batch, BATCHES), batchLocked: !bool(r.canChooseBatch), total: num(q.total, num(q.base) + extras), extras, done: num(q.done), casesPerVisit: num(r.casesPerVisit, 2), visits };
+  // Adaptive OPD (absent on older servers and before the database update).
+  const plan = readMyPlan(r.plan);
+  return { batch: oneOrNull(r.batch, BATCHES), batchLocked: !bool(r.canChooseBatch), total: num(q.total, num(q.base) + extras), extras, done: num(q.done), casesPerVisit: num(r.casesPerVisit, 2), visits, ...(plan ? { plan } : {}) };
 }
 
 export function attendance(v: unknown): C.MyAttendance {
