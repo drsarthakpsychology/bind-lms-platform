@@ -237,9 +237,14 @@ export type CannotFinish = {
   reason: string;
 };
 
+export type CannotPlanCode = "required_missing";
+
+/** A student whose numbers are missing or broken. The engine leaves every day of theirs untouched. */
+export type CannotPlan = { userId: string; code: CannotPlanCode; reason: string };
+
 export type FreeSeat = SeatRef & { free: number; code: "too_close" | "nobody_eligible"; text: string };
 
-export type ProblemCode = "overfull" | "held_after_end" | "held_before_start" | "held_wrong_shift" | "not_settled";
+export type ProblemCode = "overfull" | "held_after_end" | "held_before_start" | "held_wrong_shift" | "not_settled" | "cases_per_visit_limited" | "cohort_cases_per_visit_limited";
 
 /** Things the engine saw and left for the admin (it never fixes these by itself). */
 export type Problem = { code: ProblemCode; userId?: string; date?: string; batch?: Shift; text: string };
@@ -257,6 +262,8 @@ export type EngineOutput = {
   apply: { deleteIds: string[]; inserts: { userId: string; date: string; batch: Shift }[] };
   waiting: Waiting[];
   cannotFinish: CannotFinish[];
+  /** Students the engine could not plan at all (their days are left exactly as they are). */
+  cannotPlan: CannotPlan[];
   free: FreeSeat[];
   problems: Problem[];
   /** Why each added or moved day went to that student. Key: `${userId}|${date}|${batch}`. */

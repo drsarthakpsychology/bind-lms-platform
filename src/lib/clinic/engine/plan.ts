@@ -1,10 +1,11 @@
 import { hash32 } from "../round-plan";
 import { addDays, daysBetween, mondayOf, weekday } from "../time";
-import { cannotFinishText, changeReason, freeText, problemText, waitingText } from "./explain";
-import { casesLeft, casesPerVisit, compareCore, compareRank, decidedBy, lastDateOf, normRules, rankFacts, TIER, visitsNeeded } from "./rank";
+import { cannotFinishText, cannotPlanText, changeReason, freeText, problemText, waitingText } from "./explain";
+import { casesLeft, casesPerVisit, perVisitOutOfRange, requiredValid, compareCore, compareRank, decidedBy, lastDateOf, normRules, rankFacts, TIER, visitsNeeded } from "./rank";
 import type {
   CannotFinish,
   CannotFinishCode,
+  CannotPlan,
   ChangeCode,
   ChangeFacts,
   DayWhy,
@@ -192,8 +193,21 @@ export function planOpd(input: EngineInput): EngineOutput {
 
   /* ---------------------------------------------------------- students */
   const stById = new Map<string, St>();
+  const cannotPlan: CannotPlan[] = [];
+  const problems: Problem[] = [];
+  if (perVisitOutOfRange(input.rules.expectedCasesPerVisit)) {
+    problems.push({ code: "cohort_cases_per_visit_limited", text: problemText("cohort_cases_per_visit_limited", undefined, { perVisit: rules.expectedCasesPerVisit }) });
+  }
   for (const s of [...input.students].sort((a, b) => cmp(a.userId, b.userId))) {
     if (stById.has(s.userId)) continue;
+    if (!requiredValid(s)) {
+      // Not planned at all: their days stay as they are (like days of someone the engine does not know).
+      cannotPlan.push({ userId: s.userId, code: "required_missing", reason: cannotPlanText("required_missing") });
+      continue;
+    }
+    if (perVisitOutOfRange(s.expectedCasesPerVisit)) {
+      problems.push({ code: "cases_per_visit_limited", userId: s.userId, text: problemText("cases_per_visit_limited", undefined, { perVisit: casesPerVisit(s, rules) }) });
+    }
     const need = visitsNeeded(s, rules);
     stById.set(s.userId, {
       s,
@@ -259,7 +273,6 @@ export function planOpd(input: EngineInput): EngineOutput {
 
   /** Existing rows taken off. `gone` marks one cancelled out by an identical new day (see below). */
   const removed: { id: string; userId: string; code: RemoveCode; date: string; batch: Shift; gone?: boolean }[] = [];
-  const problems: Problem[] = [];
   const problem = (code: ProblemCode, row: Row) => problems.push({ code, userId: row.userId, date: row.date, batch: row.batch, text: problemText(code, row) });
   const remove = (row: Row, code: RemoveCode) => {
     removed.push({ id: row.origId!, userId: row.userId, code, date: row.date, batch: row.batch });
@@ -641,6 +654,7 @@ export function planOpd(input: EngineInput): EngineOutput {
     apply: { deleteIds, inserts },
     waiting,
     cannotFinish,
+    cannotPlan,
     free,
     problems,
     why,

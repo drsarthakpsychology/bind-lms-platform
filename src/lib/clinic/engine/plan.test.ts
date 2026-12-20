@@ -241,6 +241,43 @@ describe("stability", () => {
   });
 });
 
+/* ------------------------------------------------------------------ broken numbers */
+describe("broken case numbers", () => {
+  const today = "2027-03-01";
+  const sessions = sessionsFor(today, 30, { morning: 2 });
+  for (const required of [undefined, Number.NaN, -3, Number.POSITIVE_INFINITY]) {
+    it(`never treats required = ${String(required)} as finished and leaves the days alone`, () => {
+      const input: EngineInput = {
+        today,
+        seed: 1,
+        rules: RULES,
+        sessions,
+        students: [student("X", { required: required as unknown as number, done: 7 }), student("Y", { required: 1 })],
+        current: [day("x1", "X", "2027-03-02"), day("x2", "X", "2027-03-20"), day("x3", "X", "2027-03-21")],
+      };
+      const out = plan(input);
+      expect(out.schedule.filter((d) => d.userId === "X").map((d) => d.id)).toEqual(["x1", "x2", "x3"]);
+      expect(out.changes.filter((c) => c.userId === "X")).toEqual([]);
+      expect(out.cannotPlan).toEqual([{ userId: "X", code: "required_missing", reason: "How many cases this student needs is missing or not a number. Their days were left as they are. Set the number of cases to plan them." }]);
+      expect(out.waiting.map((w) => w.userId)).not.toContain("X");
+    });
+  }
+
+  it("treats negative done and in flight counts as zero", () => {
+    const input: EngineInput = { today, seed: 1, rules: RULES, sessions, students: [student("X", { required: 2, done: -5, inFlight: -1 })], current: [] };
+    expect(daysOf(plan(input).schedule, "X")).toHaveLength(2);
+  });
+
+  it("keeps cases per visit within 0.5 to 10 and says so", () => {
+    const input: EngineInput = { today, seed: 1, rules: { ...RULES, expectedCasesPerVisit: 0.01 }, sessions, students: [student("X", { required: 20, expectedCasesPerVisit: 100 }), student("Y", { required: 2 })], current: [] };
+    const out = plan(input);
+    expect(daysOf(out.schedule, "X")).toHaveLength(2); // 20 cases at 10 a visit
+    expect(daysOf(out.schedule, "Y")).toHaveLength(4); // 2 cases at 0.5 a visit
+    expect(out.problems.map((p) => p.code).sort()).toEqual(["cases_per_visit_limited", "cohort_cases_per_visit_limited"]);
+    expect(out.problems.find((p) => p.code === "cases_per_visit_limited")!.text).toBe("This student's cases in one visit looked wrong, so 10 was used to plan. Check their case counts.");
+  });
+});
+
 /* ------------------------------------------------------------------ priority and teams */
 describe("priority and teams", () => {
   const today = "2027-03-01";

@@ -1,6 +1,7 @@
 import { weekday } from "../time";
 import type {
   CannotFinishCode,
+  CannotPlanCode,
   ChangeCode,
   ChangeFacts,
   DecidedBy,
@@ -37,6 +38,7 @@ export function fmtSeat(s: SeatRef): string {
   return `${fmtDay(s.date)}, ${s.batch}`;
 }
 
+const roundOne = (n: number) => String(Math.round(n * 10) / 10);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 function who(userId: string | undefined, nameOf?: NameOf): string {
@@ -176,12 +178,23 @@ export function cannotFinishText(code: CannotFinishCode, facts: { lastDate: stri
   }
 }
 
+export function cannotPlanText(code: CannotPlanCode): string {
+  switch (code) {
+    default:
+      return "How many cases this student needs is missing or not a number. Their days were left as they are. Set the number of cases to plan them.";
+  }
+}
+
 export function freeText(seat: SeatRef, free: number, code: "too_close" | "nobody_eligible"): string {
   return `${capital(fmtSeat(seat))}: ${free} free. ${code === "too_close" ? "Too close to fill by itself." : "Nobody else can come that day."}`;
 }
 
-export function problemText(code: ProblemCode, seat?: SeatRef, extra?: { over?: number }): string {
+export function problemText(code: ProblemCode, seat?: SeatRef, extra?: { over?: number; perVisit?: number }): string {
   switch (code) {
+    case "cases_per_visit_limited":
+      return `This student's cases in one visit looked wrong, so ${roundOne(extra?.perVisit ?? 1)} was used to plan. Check their case counts.`;
+    case "cohort_cases_per_visit_limited":
+      return `Cases in one visit looked wrong for the cohort, so ${roundOne(extra?.perVisit ?? 1)} was used to plan. Check the setting.`;
     case "overfull":
       return `${seat ? capital(fmtSeat(seat)) : "A session"} has ${plural(extra?.over ?? 1, "student", "students")} more than its seats. Nobody was taken off automatically.`;
     case "held_after_end":
