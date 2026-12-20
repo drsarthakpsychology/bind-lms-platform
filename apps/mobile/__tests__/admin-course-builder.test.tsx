@@ -92,6 +92,18 @@ describe("lecture upload", () => {
     expect(calls.some((c) => c.step === "cancel")).toBe(true);
   });
 
+  it("a Cancel that lands while the start is on its way drops the upload it opened", async () => {
+    const { server, calls } = fakeServer(3);
+    const job = newUploadJob(video(40 * MB));
+    const slow = jest.fn(async (b: LectureUploadBody) => {
+      if (b.step === "start") job.box.cancelled = true;
+      return server(b);
+    });
+    const e = await uploadLecture(slow, fakeIo().io, job, () => undefined).catch((x: unknown) => x);
+    expect(wasCancelled(e)).toBe(true);
+    expect(calls.map((c) => c.step)).toEqual(["start", "cancel"]);
+  });
+
   it("the picker keeps the original file: no editing, no squeezing", async () => {
     const pick = ImagePicker.launchImageLibraryAsync as jest.Mock;
     pick.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///v.mov", fileName: "Week 1.mov", fileSize: 900 * MB, mimeType: "video/quicktime", duration: 3_600_000 }] });
@@ -141,6 +153,24 @@ describe("course builder screen (Super Admin)", () => {
     expect(await screen.findByTestId("lecture-upload-done")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("lecture-add-save"));
     await waitFor(() => expect(opsMock.state().lessons.find((c) => c.title === "Child psychology")!.lessons[0]).toMatchObject({ title: "Intro", status: "hidden", video: "getting-ready" }));
+  });
+
+  it("a course with running cohorts asks who the recording is for before the upload, and keeps the typed title", async () => {
+    await render(<AdminLessonsScreen />);
+    await fireEvent.press(await screen.findByTestId("lecture-add-course1"));
+    expect(await screen.findByTestId("lecture-add-cohort")).toBeTruthy();
+    expect(screen.getByText("All cohorts")).toBeTruthy();
+    // No upload before the choice.
+    expect(screen.queryByTestId("lecture-upload-pick")).toBeNull();
+    await fireEvent.changeText(screen.getByTestId("lecture-add-title"), "Lecture 5: Psychosis");
+    await fireEvent.press(screen.getByTestId("lecture-add-cohort-co3"));
+    const pick = ImagePicker.launchImageLibraryAsync as jest.Mock;
+    pick.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///v.mp4", fileName: "raw.mp4", fileSize: 10 * MB, mimeType: "video/mp4" }] });
+    await fireEvent.press(await screen.findByTestId("lecture-upload-pick"));
+    expect(await screen.findByTestId("lecture-upload-done")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("lecture-add-save"));
+    await waitFor(() => expect(opsMock.state().lessons[0]!.lessons.some((l) => l.title === "Lecture 5: Psychosis")).toBe(true));
+    expect(opsMock.state().lastShare).toBe("co3");
   });
 
   it("sets a course to draft with Undo instead of a confirm", async () => {

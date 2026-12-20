@@ -102,7 +102,11 @@ export async function uploadLecture(server: UploadServer, io: UploadIo, job: Upl
 
   if (!job.key) {
     const r = obj(await server({ step: "start", fileName: video.name, size: video.size, contentType: video.type }));
-    cancelled(job);
+    if (job.box.cancelled) {
+      // Cancel landed while the start was on its way: drop the upload it just opened.
+      if (r.mode === "parts" && typeof r.key === "string" && typeof r.uploadId === "string") await server({ step: "cancel", key: r.key, uploadId: r.uploadId }).catch(() => undefined);
+      cancelled(job);
+    }
     if (r.mode === "single" && typeof r.url === "string" && typeof r.key === "string") {
       job.key = r.key;
       await send(io, job, r.url, video.uri, tell);

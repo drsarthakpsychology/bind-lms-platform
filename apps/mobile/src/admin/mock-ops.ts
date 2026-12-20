@@ -10,7 +10,7 @@ type Ok = <T>(data: T, status?: number) => RawResponse;
 type Fail = (status: number, code: "not_found" | "conflict" | "bad_request" | "forbidden", message: string) => RawResponse;
 type Is = (method: string, pattern: string) => string[] | null;
 
-type OpsState = { lessons: A.AdminLessonCourse[]; devices: A.MyDeviceLine[]; cohorts: { id: string; name: string; status: string; startsOn: string | null; endsOn: string | null }[] };
+type OpsState = { lessons: A.AdminLessonCourse[]; running: Record<string, { id: string; name: string }[]>; lastShare: string | null; devices: A.MyDeviceLine[]; cohorts: { id: string; name: string; status: string; startsOn: string | null; endsOn: string | null }[] };
 
 function fresh(): OpsState {
   return {
@@ -27,6 +27,9 @@ function fresh(): OpsState {
         ],
       },
     ],
+    // Course 1 has two running cohorts: a new recording must say which (or all).
+    running: { course1: [{ id: "co2", name: "Cohort Two" }, { id: "co3", name: "Cohort Three" }] },
+    lastShare: null,
     devices: [
       { kind: "phone", id: "p1", name: "Pixel 8 (Android app)", detail: "This phone", current: true },
       { kind: "phone", id: "p2", name: "Old phone (iPhone app)", detail: "Last seen 2 Dec, 9:10 pm", current: false },
@@ -81,10 +84,19 @@ export function opsRoute(is: Is, body: Record<string, unknown>, role: "admin" | 
     if (body.step === "exists") return ok({ exists: true });
     return ok({ finished: true });
   }
+  if ((m = is("GET", "/admin/courses/:id/cohorts"))) {
+    const live = s.running[m[0]!] ?? [];
+    return ok<A.CourseCohortChoices>({ cohorts: live, choice: live.length === 1 ? live[0]!.id : null, all: live.length > 1 ? "all" : null });
+  }
   if ((m = is("POST", "/admin/courses/:id/lessons"))) {
     if (writer()) return writer();
     const c = s.lessons.find((x) => x.id === m![0]);
     if (!c) return fail(404, "not_found", "That course is not there any more. Pull down to refresh.");
+    const live = s.running[c.id] ?? [];
+    const share = typeof body.shareWith === "string" ? body.shareWith : "";
+    if (live.length && !share) return fail(400, "bad_request", "Pick which cohort this recording is for.");
+    if (live.length && share !== "all" && !live.some((x) => x.id === share)) return fail(400, "bad_request", "That cohort isn't running in this course. Pick again.");
+    s.lastShare = share || null;
     const title = typeof body.title === "string" ? body.title.trim() : "";
     if (!title) return fail(400, "bad_request", "Give the lecture a title.");
     const id = `l${100 + c.lessons.length}`;

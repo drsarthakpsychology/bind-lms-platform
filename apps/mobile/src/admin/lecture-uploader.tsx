@@ -78,6 +78,17 @@ export function LectureUploader({
     await go(j);
   };
 
+  /** After a failure: drop this upload and pick a video again (the form keeps what was typed). */
+  const again = async () => {
+    const j = job.current;
+    if (j && !j.finished) await cancelUpload(server, j);
+    job.current = null;
+    setResumable(false);
+    setVideo(null);
+    setPhase({ at: "idle" });
+    await choose();
+  };
+
   const cancel = async () => {
     const j = job.current;
     if (!j) return;
@@ -112,6 +123,7 @@ export function LectureUploader({
           {phase.line}
         </Notice>
       ) : null}
+      {phase.at === "failed" && resumable ? <Button kind="quiet" label="Pick the video again" onPress={() => void again()} testID={`${testID}-pick-again`} /> : null}
       {phase.at === "done" ? (
         <T v="small" tone="muted" testID={`${testID}-done`}>
           Video sent. It plays now; the sharper copies are made after you save.

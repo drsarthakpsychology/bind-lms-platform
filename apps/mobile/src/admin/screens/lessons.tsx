@@ -5,11 +5,11 @@ import { View } from "react-native";
 import { Button, Field, Row, RowsSkeleton, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { useAdminAction } from "../api";
-import type { AdminLessonCourse, AdminLessonRow, LessonStatus } from "../contract";
+import type { AdminLessonCourse, AdminLessonRow, CourseCohortChoices, LessonStatus } from "../contract";
 import { ConfirmSheet, FilterChips, Loaded, Notice, OptionRow, Quiet, SmallButton, Status } from "../kit";
 import { LectureUploader } from "../lecture-uploader";
 import { inOrder, orderChanges, placeWords, stepLecture, type Slot } from "../lecture-order";
-import { LESSON_ORDER, LESSON_STATUS, VIDEO_WORDS, courseTitleProblem, lessonTitleProblem, opsCalls, useLessons, weekFrom } from "../ops";
+import { LESSON_ORDER, LESSON_STATUS, VIDEO_WORDS, courseTitleProblem, lessonTitleProblem, opsCalls, useCourseCohorts, useLessons, weekFrom } from "../ops";
 import { useAdminRole } from "../role";
 import { ControlSwitch, EmptyState, Group, Locked, Panel, Screen } from "../ui";
 
@@ -151,8 +151,28 @@ function LessonSheet({ lesson, courseId, statusReady, onClose, onNotice, onUndo 
 
 /* ---------------------------------------------------------- new lecture */
 
+/**
+ * Who the recording is for, asked before the upload starts (the website's
+ * "Which cohort is this recording for?"): each running cohort, and All
+ * cohorts when there are two or more. Nothing to ask when none is running.
+ */
+function CohortPick({ choices, value, onChange }: { choices: CourseCohortChoices; value: string; onChange: (v: string) => void }) {
+  const options = [...choices.cohorts.map((x) => ({ id: x.id, label: x.name, meta: `Only ${x.name} can watch it.` })), ...(choices.all ? [{ id: choices.all, label: "All cohorts", meta: "Every running cohort can watch it." }] : [])];
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel="Who is this recording for?" style={{ gap: space[1] }} testID="lecture-add-cohort">
+      <T v="bodyStrong">Who is this recording for?</T>
+      {options.map((o) => (
+        <OptionRow key={o.id} label={o.label} meta={o.meta} on={value === o.id} onPress={() => onChange(o.id)} testID={`lecture-add-cohort-${o.id}`} />
+      ))}
+    </View>
+  );
+}
+
 function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null; onClose: () => void }) {
   const { run, busy } = useAdminAction();
+  const cq = useCourseCohorts(course?.id ?? null);
+  const [shareWith, setShareWith] = React.useState("");
+  const [shareFor, setShareFor] = React.useState<string | null>(null);
   const [title, setTitle] = React.useState("");
   const [notes, setNotes] = React.useState("");
   const [week, setWeek] = React.useState("1");
@@ -168,15 +188,25 @@ function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null
     const last = course.lessons.reduce((a, l) => Math.max(a, l.week ?? 1), 1);
     setWeek(String(last));
   }
+  // Start on the website's default (the only running cohort), once the choices arrive.
+  const startOn = cq.data?.choice ?? "";
+  const startKey = `${course?.id ?? ""}|${cq.data ? "y" : "n"}`;
+  if (course && shareFor !== startKey) {
+    setShareFor(startKey);
+    setShareWith(startOn);
+  }
   if (!course) return <Sheet open={false} onClose={onClose} />;
+  const needsCohort = (cq.data?.cohorts.length ?? 0) > 0;
+  const cohortReady = !cq.isLoading && (!needsCohort || Boolean(shareWith));
   const save = async () => {
+    if (needsCohort && !shareWith) return setError("Pick who this recording is for.");
     const p = lessonTitleProblem(title);
     if (p) return setError(p);
     const w = weekFrom(week);
     if (!w) return setError("Use a week number from 1 to 520.");
     if (!key) return setError("Pick the lecture video first.");
     setError(null);
-    const r = await run("course", () => opsCalls.addLecture(course.id, { title: title.trim(), description: notes, week: w, videoKey: key }), { done: (x) => x.notice ?? "Lecture added. It is hidden from students until you unlock it.", tag: "lecture-add" });
+    const r = await run("course", () => opsCalls.addLecture(course.id, { title: title.trim(), description: notes, week: w, videoKey: key, ...(shareWith ? { shareWith } : {}) }), { done: (x) => x.notice ?? "Lecture added. It is hidden from students until you unlock it.", tag: "lecture-add" });
     if (r) onClose();
   };
   return (
@@ -185,7 +215,20 @@ function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null
         <Field label="Title" value={title} onChangeText={setTitle} maxLength={200} testID="lecture-add-title" />
         <Field label="Week" value={week} onChangeText={setWeek} keyboardType="number-pad" maxLength={3} testID="lecture-add-week" />
         <Field label="Notes under the video (optional)" value={notes} onChangeText={setNotes} area maxLength={5000} testID="lecture-add-notes" />
-        <LectureUploader courseId={course.id} onUploaded={(k, v) => (setKey(k), title.trim() ? undefined : setTitle(v.name.replace(/\.[a-z0-9]+$/i, "")))} />
+        {cq.data && needsCohort ? <CohortPick choices={cq.data} value={shareWith} onChange={setShareWith} /> : null}
+        {cq.isError ? <Notice tone="warn" testID="lecture-add-cohort-error">Could not load the cohorts. Pull down to refresh, then try again.</Notice> : null}
+        {cohortReady ? (
+          <LectureUploader
+            courseId={course.id}
+            onUploaded={(k, v) => {
+              setKey(k);
+              // Only fill an empty title: never replace what was typed while the video was sending.
+              setTitle((t) => (t.trim() ? t : v.name.replace(/\.[a-z0-9]+$/i, "")));
+            }}
+          />
+        ) : cq.isLoading ? null : (
+          <T v="small" tone="muted">Pick who the recording is for, then pick the video.</T>
+        )}
         {error ? <Notice tone="warn" testID="lecture-add-error">{error}</Notice> : null}
         <Button label="Save lecture" disabled={!key} busy={busy === "lecture-add"} onPress={() => save()} testID="lecture-add-save" />
         <Button kind="text" full label="Close" onPress={onClose} />

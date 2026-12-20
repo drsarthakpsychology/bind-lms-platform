@@ -159,6 +159,31 @@ export const useLessons = (watch = false) =>
     refetchInterval: watch ? (q) => (q.state.data?.courses.some((c) => c.lessons.some((l) => l.video === "getting-ready")) ? 30_000 : false) : false,
   });
 
+/** Who a new recording can be for (GET /admin/courses/:id/cohorts). An older server without the route: nothing to pick. */
+export function cohortChoicesFrom(v: unknown): A.CourseCohortChoices {
+  const r = obj(v);
+  const cohorts = arr(r.cohorts)
+    .map((x) => ({ id: str(obj(x).id), name: str(obj(x).name, "Cohort") }))
+    .filter((c) => c.id);
+  const choice = typeof r.choice === "string" && cohorts.some((c) => c.id === r.choice) ? r.choice : null;
+  return { cohorts, choice, all: typeof r.all === "string" && r.all ? r.all : null };
+}
+export const useCourseCohorts = (courseId: string | null) =>
+  useQuery({
+    queryKey: k("course-cohorts", courseId ?? ""),
+    enabled: Boolean(courseId),
+    staleTime: 30_000,
+    queryFn: async () => {
+      try {
+        return cohortChoicesFrom(await get(`/admin/courses/${enc(courseId ?? "")}/cohorts`));
+      } catch (e) {
+        // An older server has no such route: the save itself still checks the cohort.
+        if (e && typeof e === "object" && (e as { status?: number }).status === 404) return { cohorts: [], choice: null, all: null } satisfies A.CourseCohortChoices;
+        throw e;
+      }
+    },
+  });
+
 /** A course name the server will take, or what to fix. */
 export function courseTitleProblem(title: string): string | null {
   const t = title.trim();

@@ -12,6 +12,7 @@
 import type { AppTarget, CourseVideoState, Page, Scope } from "@/api/contract";
 
 export type {
+  CourseCohortChoices,
   CourseCreateBody,
   CourseCreateResult,
   CourseEditBody,
