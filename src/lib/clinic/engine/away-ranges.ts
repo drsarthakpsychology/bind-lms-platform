@@ -86,6 +86,69 @@ export function approvedDates(rows: readonly RangeRow[], from: string): Map<stri
   return out;
 }
 
+/* --------------------------------------------- the 31 day limit, per block */
+
+export type Span = { from: string; to: string };
+
+/** Two stretches belong to one block: they overlap, one starts the next calendar day, or only a Sunday lies between. */
+export function touches(a: Span, b: Span): boolean {
+  const [x, y] = a.from <= b.from ? [a, b] : [b, a];
+  if (y.from <= x.to) return true;
+  const next = addDays(x.to, 1);
+  if (y.from === next) return true;
+  return weekday(next) === 0 && y.from === addDays(x.to, 2);
+}
+
+/** The whole block a stretch makes with the student's other stretches and single dates away (chains followed). */
+export function mergedBlock(span: Span, others: readonly Span[]): Span {
+  let cur: Span = { ...span };
+  const left = [...others];
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (let i = 0; i < left.length; i++) {
+      if (!touches(cur, left[i]!)) continue;
+      cur = { from: left[i]!.from < cur.from ? left[i]!.from : cur.from, to: left[i]!.to > cur.to ? left[i]!.to : cur.to };
+      left.splice(i, 1);
+      changed = true;
+      break;
+    }
+  }
+  return cur;
+}
+
+/** Over the most a student may set alone: the whole block is longer than MAX_SELF_DAYS calendar days. */
+export function overSelfLimit(span: Span, others: readonly Span[]): boolean {
+  const b = mergedBlock(span, others);
+  return rangeDays(b.from, b.to) > MAX_SELF_DAYS;
+}
+
+/** The student's own stretches (approved and waiting) and single dates away, as spans. Ranges null before the update. */
+async function ownSpans(db: Db, cohortId: string, userId: string): Promise<{ ranges: Span[]; singles: string[] }> {
+  const rows = await readRanges(db, cohortId, userId);
+  const singles = (await db.from("clinic_opd_away").select("date, kind").eq("cohort_id", cohortId).eq("user_id", userId)) as { data: { date: string; kind: string }[] | null; error: Err };
+  if (singles.error && !/clinic_opd_away/.test(singles.error.message ?? "")) throw new Error(singles.error.message ?? "could not read the dates away");
+  return {
+    ranges: (rows ?? []).filter((r) => r.status === "approved" || r.status === "pending").map((r) => ({ from: r.from_date, to: r.to_date })),
+    singles: (singles.data ?? []).filter((r) => r.kind === "away").map((r) => r.date),
+  };
+}
+
+export const SINGLES_OVER_LIMIT = `That makes more than ${MAX_SELF_DAYS} days in a row away. Add it as a stretch under Away for a week or more, so the admin can approve it.`;
+
+/**
+ * Single dates a student saves may not grow a block of days away past MAX_SELF_DAYS (that needs the
+ * admin's approval). Only dates that are new are checked; `finalDates` is every single date after the save.
+ */
+export async function checkSingleDates(db: Db, cohortId: string, userId: string, finalDates: readonly string[]): Promise<void> {
+  const { ranges, singles } = await ownSpans(db, cohortId, userId);
+  const had = new Set(singles);
+  for (const d of finalDates) {
+    if (had.has(d)) continue;
+    const others = [...ranges, ...finalDates.filter((x) => x !== d).map((x) => ({ from: x, to: x }))];
+    if (overSelfLimit({ from: d, to: d }, others)) throw new ApiFail("bad_request", SINGLES_OVER_LIMIT, { fields: ["away"] });
+  }
+}
+
 function checkDates(from: unknown, to: unknown): { from: string; to: string } {
   if (!isDate(from) || !isDate(to)) throw new ApiFail("bad_request", "Pick the first and the last day you cannot come.", { fields: ["from", "to"] });
   if (to < from) throw new ApiFail("bad_request", "The last day is before the first day. Swap them and save again.", { fields: ["to"] });
@@ -130,8 +193,9 @@ export async function addMyRange(db: Db, userId: string, body: { cohortId?: stri
   const notice = typeof m.raw.notice_days === "number" ? m.raw.notice_days : 2;
   const editableFrom = addDays(today, notice);
   if (from < editableFrom) throw new ApiFail("bad_request", `Days before ${fmtDay(editableFrom)} cannot be changed now. Start the stretch on that day or later, or ask the admin.`, { fields: ["from"] });
-  const days = rangeDays(from, to);
-  const status: ClinicOpdAwayRangeStatus = days <= MAX_SELF_DAYS ? "approved" : "pending";
+  // The limit is per block: this stretch with the student's own stretches and single dates it touches.
+  const own = await ownSpans(db, m.cohortId, userId);
+  const status: ClinicOpdAwayRangeStatus = overSelfLimit({ from, to }, [...own.ranges, ...own.singles.map((d) => ({ from: d, to: d }))]) ? "pending" : "approved";
   const reason = body.reason?.trim().slice(0, 300) || null;
   const at = new Date(now).toISOString();
   const res = (await db

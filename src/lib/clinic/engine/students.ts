@@ -24,7 +24,7 @@ import { timesOf } from "../teams";
 import type { SessionRow } from "../types";
 import { boardRowOf, durationOf, rulesView } from "./board";
 import { cohortCompleted, completedText, markOpdDirty, opdSettingsRaw, OPD_NOT_READY, readyOpd, softOpd, type DirtyReason } from "./guard";
-import { MAX_SELF_DAYS, rangeView, readRanges } from "./away-ranges";
+import { MAX_SELF_DAYS, checkSingleDates, rangeView, readRanges } from "./away-ranges";
 import { recordEvent } from "./history";
 import { studentNotice, type EventRow } from "./notify";
 
@@ -386,8 +386,13 @@ export async function saveAvailability(db: Db, userId: string, body: ClinicOpdAv
     readyOpd(await db.from("clinic_opd_students").upsert({ cohort_id: cohortId, user_id: userId, ...(("cohort_id" in (profile as object)) ? {} : { status: "active" }), ...patch, updated_by: userId, updated_at: new Date(now).toISOString() }, { onConflict: "cohort_id,user_id" }), null);
   }
   if (body.away !== undefined) {
-    const blocked = new Set((softOpd(await db.from("clinic_opd_away").select("date, kind").eq("cohort_id", cohortId).eq("user_id", userId).eq("kind", "blocked"), [] as { date: string }[]) ?? []).map((r) => r.date));
-    await replaceDates(db, cohortId, userId, "away", body.away.filter((d) => !blocked.has(d)), editableFrom, userId, null);
+    const rows = softOpd(await db.from("clinic_opd_away").select("date, kind").eq("cohort_id", cohortId).eq("user_id", userId), [] as { date: string; kind: string }[]) ?? [];
+    const blocked = new Set(rows.filter((r) => r.kind === "blocked").map((r) => r.date));
+    const mineNow = body.away.filter((d) => !blocked.has(d) && d >= editableFrom);
+    // Single dates may not grow a block of days away past 31 days (that needs the admin's approval).
+    const kept = rows.filter((r) => r.kind === "away" && r.date < editableFrom).map((r) => r.date);
+    await checkSingleDates(db, cohortId, userId, [...new Set([...kept, ...mineNow])].sort());
+    await replaceDates(db, cohortId, userId, "away", mineNow, editableFrom, userId, null);
   }
   if (patch.shift) await syncOldBatch(db, cohortId, userId, patch.shift as ClinicOpdShift, userId);
   await recordEvent(db, { cohort_id: cohortId, user_id: userId, entity: "student", action: "availability", actor: userId, after: { ...patch, away: body.away?.length ?? undefined } });

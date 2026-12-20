@@ -296,6 +296,33 @@ describe("stretches of OPD days away", () => {
     expect(mine.filter((d) => d >= "2026-12-16" && d <= "2026-12-31")).toEqual([]);
   });
 
+  it("the 31 day limit is per block: chained, overlapping and Sunday-gap stretches add up; a real gap does not", async () => {
+    const add = (from: string, to: string) => send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from, to });
+    expect((await add("2026-12-16", "2027-01-15")).data.range.status).toBe("approved"); // 31 days
+    expect((await add("2027-01-16", "2027-01-20")).data.range.status).toBe("pending"); // chained the next day
+    tables().clinic_opd_away_ranges = [];
+    expect((await add("2026-12-20", "2026-12-30")).data.range.status).toBe("approved");
+    expect((await add("2026-12-25", "2027-01-25")).data.range.status).toBe("pending"); // overlapping: 20 Dec to 25 Jan
+    tables().clinic_opd_away_ranges = [];
+    expect((await add("2026-12-16", "2027-01-02")).data.range.status).toBe("approved"); // to Saturday 2 Jan
+    expect((await add("2027-01-04", "2027-01-20")).data.range.status).toBe("pending"); // only Sunday 3 Jan between
+    tables().clinic_opd_away_ranges = [];
+    expect((await add("2026-12-16", "2027-01-02")).data.range.status).toBe("approved");
+    expect((await add("2027-01-05", "2027-01-20")).data.range.status).toBe("approved"); // Sunday and Monday between: a new block
+  });
+
+  it("single dates count too: they may not grow a block past 31 days, and a stretch next to them is checked with them", async () => {
+    expect((await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-16", to: "2027-01-15" })).data.range.status).toBe("approved");
+    const next = await send(availability as Fn, "/clinic/opd/availability", T.student, { away: ["2027-01-16"] }, "PUT");
+    expect(next.status).toBe(400);
+    expect(next.error?.message).toMatch(/more than 31 days in a row away/);
+    expect((await send(availability as Fn, "/clinic/opd/availability", T.student, { away: ["2027-01-20"] }, "PUT")).status).toBe(200);
+    tables().clinic_opd_away_ranges = [];
+    // Single dates 21 to 26 Jan, then a stretch 27 Jan to 25 Feb: one block of 36 days.
+    await send(availability as Fn, "/clinic/opd/availability", T.student, { away: ["2027-01-21", "2027-01-22", "2027-01-23", "2027-01-25", "2027-01-26"] }, "PUT");
+    expect((await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2027-01-27", to: "2027-02-25" })).data.range.status).toBe("pending");
+  });
+
   it("a start too soon, a reversed stretch: plain words; a started stretch is changed only by the admin", async () => {
     const soon = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-14", to: "2026-12-20" });
     expect(soon.status).toBe(400);
