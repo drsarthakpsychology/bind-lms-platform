@@ -2831,7 +2831,8 @@ export type ClinicOpdEmailReminders = {
   everyDays: number;
   /** "HH:MM", India time. */
   sendTime: string;
-  audience: "active" | "all";
+  /** active: students still doing OPD (default); papers: only those with papers needing attention; all: every student in the cohort. */
+  audience: "active" | "papers" | "all";
   subject: string;
   body: string;
   lastRunOn: string | null;

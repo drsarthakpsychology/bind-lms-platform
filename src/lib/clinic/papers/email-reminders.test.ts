@@ -6,7 +6,7 @@ vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null })
 import { makeTestDb } from "@/lib/app-api/test-db";
 import type { ComposeInput, PersonalReport } from "@/lib/email/personal";
 import type { PersonalTarget } from "@/lib/email/personal-plan";
-import { DEFAULT_BODY, getReminders, putReminders, runOpdEmails } from "./email-reminders";
+import { DEFAULT_BODY, getReminders, papersLine, putReminders, runOpdEmails } from "./email-reminders";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const ASHA = "11111111-1111-4111-8111-111111111111";
@@ -57,17 +57,36 @@ function fakeSend() {
 }
 
 describe("OPD reminder emails", () => {
-  it("sends only to students still doing OPD with papers to upload, after 6 pm, with plain words", async () => {
+  it("reminds every student still doing OPD after 6 pm; papers needing attention add one line with the count", async () => {
     const d = db();
     const s = fakeSend();
     expect((await runOpdEmails({ db: d, now: BEFORE_SIX, send: s.send })).claimed).toBe(0);
     const r = await runOpdEmails({ db: d, now: EVENING, send: s.send });
-    expect(r).toMatchObject({ claimed: 1, sent: 1, errors: [] });
+    // Meera is finished: not doing OPD.
+    expect(r).toMatchObject({ claimed: 2, sent: 2, errors: [] });
+    expect(s.calls[0].targets.map((t) => t.email).sort()).toEqual(["asha@example.com", "ravi@example.com"]);
+    const asha = s.calls[0].targets.find((t) => t.email === "asha@example.com")!;
+    const ravi = s.calls[0].targets.find((t) => t.email === "ravi@example.com")!;
+    expect(asha.vars!.papers).toBe(papersLine(1));
+    expect(ravi.vars!.papers).toBe("");
+    expect(s.calls[0].input.body.startsWith(DEFAULT_BODY)).toBe(true);
+    expect(DEFAULT_BODY).toMatch(/OPD schedule is planned ahead and can change/);
+    expect(s.calls[0].input.subject + s.calls[0].input.body + papersLine(3)).not.toMatch(/[\u2013\u2014]/);
+    expect(papersLine(3)).toMatch(/^3 of your case papers need your attention/);
+    expect(d.tables.clinic_opd_email_sends.map((x) => x.status)).toEqual(["sent", "sent"]);
+  });
+
+  it("on hold students are left out; the papers audience sends only to students with papers needing attention", async () => {
+    const d = db();
+    d.tables.clinic_opd_students.push({ cohort_id: COHORT, user_id: RAVI, status: "on_hold" });
+    const s = fakeSend();
+    await runOpdEmails({ db: d, now: EVENING, send: s.send });
     expect(s.calls[0].targets.map((t) => t.email)).toEqual(["asha@example.com"]);
-    expect(s.calls[0].targets[0].vars).toMatchObject({ next_day: expect.stringMatching(/18 Nov, morning$/), link: expect.stringMatching(/\/opd$/) });
-    expect(s.calls[0].input.body).toBe(DEFAULT_BODY);
-    expect(s.calls[0].input.subject + s.calls[0].input.body).not.toMatch(/[\u2013\u2014]/);
-    expect(d.tables.clinic_opd_email_sends[0]).toMatchObject({ user_id: ASHA, status: "sent" });
+    const d2 = db();
+    (d2.tables.clinic_opd_email_settings[0] as { audience: string }).audience = "papers";
+    const s2 = fakeSend();
+    await runOpdEmails({ db: d2, now: EVENING, send: s2.send });
+    expect(s2.calls[0].targets.map((t) => t.email)).toEqual(["asha@example.com"]);
   });
 
   it("never sends twice in a period, even when switched off and on again", async () => {
@@ -96,7 +115,7 @@ describe("OPD reminder emails", () => {
     const d = db();
     const send = async (targets: PersonalTarget[]): Promise<PersonalReport> => ({ error: null, sent: [], queued: [], failed: [{ name: "Asha", reason: "Skipped: this address bounced." }], noEmail: [], duplicates: 0, remainingToday: 90, queueFailed: false, byEmail: targets.map((t) => ({ email: String(t.email), outcome: "failed" as const, reason: "Skipped: this address bounced." })) });
     const r = await runOpdEmails({ db: d, now: EVENING, send });
-    expect(r.failed).toBe(1);
+    expect(r.failed).toBe(2);
     expect(d.tables.clinic_opd_email_sends[0]).toMatchObject({ status: "failed" });
   });
 

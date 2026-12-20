@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { ClinicOpdEmailReminders } from "@/lib/app-api/contract";
+import { ApiFail } from "@/lib/app-api/respond";
 import { appUrl } from "@/lib/app-url";
 import type { ComposeInput, PersonalReport } from "@/lib/email/personal";
 import type { PersonalTarget } from "@/lib/email/personal-plan";
@@ -28,10 +29,13 @@ import {
  * "Check your OPD schedule" emails (owner brief 7.2, decision D14).
  *
  *   Off until an admin switches it on, per cohort. Every few days (default 3) after a set
- *   time (default 6 pm India time). Sent only to students still doing OPD who have case papers
- *   to upload (missing, late, or asked to be redone); "every student" sends to all students
- *   still doing OPD. Students cannot turn it off. Bounced addresses are skipped, and everything
- *   goes through the existing email path (Resend, the daily limit, the nightly email drain).
+ *   time (default 6 pm India time), every student still doing OPD (not finished, withdrawn or
+ *   on hold) is reminded to check their OPD schedule: it is planned ahead and can change.
+ *   A student with case papers needing attention (missing after the due date, or sent back for
+ *   changes) gets one more plain line with how many. Other audiences: "papers" (only students
+ *   with papers needing attention) and "all" (every student in the cohort).
+ *   Students cannot turn it off. Bounced addresses are skipped, and everything goes through the
+ *   existing email path (Resend, the daily limit, the nightly email drain).
  *
  *   One email per student per period: a row in clinic_opd_email_sends (cohort, student, period)
  *   is claimed BEFORE sending, so a repeat or overlapping run sends nothing new, and switching it
@@ -41,18 +45,25 @@ import {
 type Res<T> = { data: T | null; error: { code?: string; message?: string } | null };
 
 export const DEFAULT_SUBJECT = "Check your OPD schedule";
-export const DEFAULT_BODY =
-  "Hello {first_name}, your OPD schedule is tentative and may have changed. Your next OPD day: {next_day}. {papers}Open the app to see your latest OPD days: {link}";
-export const PAPERS_LINE = "Some of your case papers still need to be uploaded. Please upload them in OPD. ";
-export const MERGE_FIELDS = ["name", "first_name", "next_day", "cases_left", "papers", "link"] as const;
+export const DEFAULT_BODY = "Hello {first_name}, your OPD schedule is planned ahead and can change. Please check your latest OPD days: {link}";
+
+/** The extra line for a student with papers needing attention. Plain words, no dashes. */
+export function papersLine(count: number): string {
+  if (count <= 0) return "";
+  return count === 1
+    ? "One of your case papers needs your attention (missing, late or sent back for changes). Please upload it in OPD."
+    : `${count} of your case papers need your attention (missing, late or sent back for changes). Please upload them in OPD.`;
+}
+export const MERGE_FIELDS = ["name", "first_name", "next_day", "cases_left", "link"] as const;
 const NO_NEXT_DAY = "not given yet, we will tell you soon";
+type Audience = "active" | "papers" | "all";
 
 type SettingsRow = {
   cohort_id: string;
   enabled: boolean;
   every_days: number;
   send_time: string;
-  audience: "active" | "all";
+  audience: Audience;
   subject: string | null;
   body: string | null;
   last_run_on: string | null;
@@ -67,7 +78,7 @@ function toView(r: SettingsRow): ClinicOpdEmailReminders {
     enabled: Boolean(r.enabled),
     everyDays: r.every_days ?? 3,
     sendTime: String(r.send_time ?? "18:00").slice(0, 5),
-    audience: r.audience === "all" ? "all" : "active",
+    audience: r.audience === "all" || r.audience === "papers" ? r.audience : "active",
     subject: r.subject?.trim() || DEFAULT_SUBJECT,
     body: r.body?.trim() || DEFAULT_BODY,
     lastRunOn: r.last_run_on ?? null,
@@ -83,7 +94,7 @@ export const remindersSchema = z
     enabled: z.boolean().optional(),
     everyDays: z.number().int().min(1).max(14).optional(),
     sendTime: z.string().regex(TIME_RE).optional(),
-    audience: z.enum(["active", "all"]).optional(),
+    audience: z.enum(["active", "papers", "all"]).optional(),
     subject: z.string().trim().min(1).max(150).optional(),
     body: z.string().trim().min(1).max(3000).optional(),
     test: z.boolean().optional(),
@@ -115,12 +126,15 @@ export async function putReminders(db: Db, who: Staff, body: z.infer<typeof remi
     updated_by: who.id,
     updated_at: new Date(now).toISOString(),
   };
-  needStep((await db.from("clinic_opd_email_settings").upsert(row, { onConflict: "cohort_id" })) as Res<unknown>, null);
+  const saved0 = (await db.from("clinic_opd_email_settings").upsert(row, { onConflict: "cohort_id" })) as Res<unknown>;
+  // The "papers" choice needs 2026_12_20_opd_papers_extra.sql (the older rule allows only active and all).
+  if (saved0.error?.code === "23514" && row.audience === "papers") throw new ApiFail("unavailable", "Sending only to students with papers needing attention starts once the OPD papers database update is run.");
+  needStep(saved0, null);
   const saved = await getReminders(db, body.cohortId);
   if (!body.test) return saved;
   const me = (await db.from("profiles").select("id, name, email").eq("id", who.id).maybeSingle()) as Res<{ id: string; name: string | null; email: string | null }>;
   if (!me.data?.email) return { ...saved, test: { sent: false, reason: "Your account has no email address." } };
-  const report = await send([{ email: me.data.email, name: me.data.name, vars: { next_day: "Tue 8 Dec, morning", cases_left: "3", papers: PAPERS_LINE, link: `${appUrl()}/opd` } }], {
+  const report = await send([{ email: me.data.email, name: me.data.name, vars: { next_day: "Tue 8 Dec, morning", cases_left: "3", link: `${appUrl()}/opd` } }], {
     subject: saved.subject,
     body: saved.body,
     templateId: `opd-reminder-test:${body.cohortId}`,
@@ -138,14 +152,17 @@ export type ReminderDeps = { db: Db; now: number; send: SendFn };
 
 const fmtDay = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
-/** Who still has a paper to upload: a counting case with a due date whose required paper is pending, overdue, or asked to be redone. */
-export function needsPapers(records: readonly CaseRecordRow[], papers: readonly CasePaperRow[], kinds: readonly string[], today: string): Set<string> {
-  const out = new Set<string>();
+/**
+ * Papers needing attention per student: for each counting case with a due date and each paper kind
+ * the cohort needs, a paper missing after its due date (overdue) or sent back for changes.
+ */
+export function attentionCounts(records: readonly CaseRecordRow[], papers: readonly CasePaperRow[], kinds: readonly string[], today: string): Map<string, number> {
+  const out = new Map<string, number>();
   for (const r of records) {
     if (r.completion === "void" || !r.paper_due_on) continue;
     for (const k of kinds) {
       const state = paperState(papers.filter((p) => p.case_id === r.id && p.kind === k), r.paper_due_on, today);
-      if (state === "pending" || state === "overdue" || state === "changes_requested") out.add(r.user_id);
+      if (state === "overdue" || state === "changes_requested") out.set(r.user_id, (out.get(r.user_id) ?? 0) + 1);
     }
   }
   return out;
@@ -178,15 +195,16 @@ async function runCohort(db: Db, s: SettingsRow, today: string, now: number, sen
   const cohortId = s.cohort_id;
   const period = periodKey(today, s.every_days ?? 3);
   const members = needStep((await db.from("cohort_members").select("user_id").eq("cohort_id", cohortId)) as Res<{ user_id: string }[]>, []).map((m) => m.user_id);
-  // Students the admin marked finished or withdrawn are no longer doing OPD.
+  // Finished, withdrawn or on hold: not doing OPD now ("all" still sends to everyone but withdrawn).
   const profiles = (await softAll<{ user_id: string; status: string }>(() => db.from("clinic_opd_students").select("user_id, status").eq("cohort_id", cohortId).order("user_id"))) ?? [];
-  const done = new Set(profiles.filter((p) => p.status === "finished_by_admin" || p.status === "withdrawn").map((p) => p.user_id));
-  let eligible = members.filter((u) => !done.has(u));
+  const audience: Audience = s.audience === "all" || s.audience === "papers" ? s.audience : "active";
+  const out = new Set(profiles.filter((p) => (audience === "all" ? p.status === "withdrawn" : ["finished_by_admin", "withdrawn", "on_hold"].includes(p.status))).map((p) => p.user_id));
+  let eligible = members.filter((u) => !out.has(u));
   const rules = await paperRules(db, cohortId);
   const records = (await softAll<CaseRecordRow>(() => db.from("clinic_case_records").select("*").eq("cohort_id", cohortId).neq("completion", "void").order("id"))) ?? [];
   const papers = (await softAll<CasePaperRow>(() => db.from("clinic_case_papers").select("*").eq("cohort_id", cohortId).order("id"))) ?? [];
-  const owing = needsPapers(records, papers, rules.kinds, today);
-  if (s.audience !== "all") eligible = eligible.filter((u) => owing.has(u));
+  const owing = attentionCounts(records, papers, rules.kinds, today);
+  if (audience === "papers") eligible = eligible.filter((u) => (owing.get(u) ?? 0) > 0);
 
   // People: real, not blocked, with an email address.
   const people = new Map<string, { email: string; name: string | null }>();
@@ -222,9 +240,9 @@ async function runCohort(db: Db, s: SettingsRow, today: string, now: number, sen
   const targets: PersonalTarget[] = claimed.map((u) => ({
     email: people.get(u)!.email,
     name: people.get(u)!.name,
-    vars: { next_day: next.get(u) ?? NO_NEXT_DAY, cases_left: String(left.get(u) ?? ""), papers: owing.has(u) ? PAPERS_LINE : "", link },
+    vars: { next_day: next.get(u) ?? NO_NEXT_DAY, cases_left: String(left.get(u) ?? ""), link },
   }));
-  const res = await send(targets, { subject, body, templateId: `opd-reminder:${cohortId}:${period}`, sentBy: s.updated_by ?? "00000000-0000-0000-0000-000000000000" });
+  const res = await send(targets.map((t, i) => ({ ...t, vars: { ...t.vars!, papers: papersLine(owing.get(claimed[i]!) ?? 0) } })), { subject, body: `${body}\n\n{papers}`.trim(), templateId: `opd-reminder:${cohortId}:${period}`, sentBy: s.updated_by ?? "00000000-0000-0000-0000-000000000000" });
   const byEmail = new Map((res.byEmail ?? []).map((b) => [b.email.toLowerCase(), b]));
   const at = new Date(now).toISOString();
   for (const u of claimed) {
