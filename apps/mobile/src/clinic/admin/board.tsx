@@ -21,6 +21,8 @@ import type { OpdPlan } from "../contract";
 import { BOARD_LISTS, boardMeta, LIST_NAME, MODE_NAME, plannerLine, runCounts, runResultLine, seatShort, type Board } from "../plan";
 import { boardCalls, useBoard, useOpdWeek, weekDays } from "../plan-api";
 import { AwayRequests } from "./away";
+import { OpdEmails } from "./emails";
+import { PairSplits } from "./pairs";
 import { ClinicListSkeleton, ClinicLoaded, Pills } from "./kit";
 
 /** The calm state before the OPD planning database update (or on an older server). */
@@ -223,7 +225,9 @@ function BoardBody({ b, show }: { b: Board; show: string | null }) {
               </View>
             </Notice>
           ) : null}
+          <PairSplits b={b} onOpen={openOpdStudent} />
           <WeekView free={b.free} />
+          <OpdEmails b={b} canAct={canAct} />
         </>
       )}
       <SlotRows
