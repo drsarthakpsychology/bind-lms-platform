@@ -82,6 +82,7 @@ export function SubmissionsV2({
   count,
   top,
   pager,
+  start,
   children,
 }: {
   pending: number;
@@ -95,6 +96,8 @@ export function SubmissionsV2({
   /** Above the list (the course task strip when a course is chosen). */
   top?: React.ReactNode;
   pager?: React.ReactNode;
+  /** The first hand-in still to check in this list, opened on a full page: the way into checking them one after another. */
+  start?: { href: string; count: number } | null;
   children: React.ReactNode;
 }) {
   const known = ["pending", "redo", "accepted", "rejected", "graded"];
@@ -109,7 +112,17 @@ export function SubmissionsV2({
     return qs ? `/admin/submissions?${qs}` : "/admin/submissions";
   };
   return (
-    <AdminPage title="Submissions" lead={pending ? `${pending} waiting for a check` : "Nothing is waiting for a check."}>
+    <AdminPage
+      title="Submissions"
+      lead={pending ? `${pending} waiting for a check` : "Nothing is waiting for a check."}
+      actions={
+        start ? (
+          <Link href={start.href} className={btn.primary}>
+            Check {start.count} one by one
+          </Link>
+        ) : undefined
+      }
+    >
       {top}
       <div className="flex min-w-0 flex-col gap-3">
         <ViewTabs
@@ -368,6 +381,7 @@ export function DoubtsV2({
   filter,
   list,
   emptyText,
+  hrefFor = (id) => `/admin/doubts/${id}`,
 }: {
   ready: boolean;
   view: string;
@@ -375,10 +389,12 @@ export function DoubtsV2({
   filter?: React.ReactNode;
   list: DoubtRowV2[];
   emptyText: string;
+  /** Where a row opens: the doubt inside the admin area, with the list's filters kept so Next walks this list. */
+  hrefFor?: (id: string) => string;
 }) {
   const st = (d: DoubtRowV2): { tone: Tone; label: string } => (d.solved ? { tone: "ok", label: "Solved" } : d.replies ? { tone: "quiet", label: "Open" } : { tone: "warn", label: "No answer yet" });
   return (
-    <AdminPage title="Doubts and concerns" lead="Reply to students. Private concerns are seen only by the student and the VIBHA team.">
+    <AdminPage title="Doubts and concerns" lead="Private concerns are seen only by the student and the VIBHA team.">
       {!ready ? (
         <Notice>The doubts board is not switched on yet (database step 2026_11_access_doubts.sql).</Notice>
       ) : (
@@ -403,7 +419,7 @@ export function DoubtsV2({
                   {list.map((d) => (
                     <tr key={d.id} className={table.tr}>
                       <td className={table.td}>
-                        <Link href={`/doubts/${d.id}`} className={nameLink}>{d.title}</Link>
+                        <Link href={hrefFor(d.id)} className={nameLink}>{d.title}</Link>
                         {d.concern ? <span className="mt-1 block"><Tag tone="alert">Private concern</Tag></span> : null}
                       </td>
                       <td className={table.td}>
@@ -421,7 +437,7 @@ export function DoubtsV2({
                 {list.map((d) => (
                   <RowLink
                     key={d.id}
-                    href={`/doubts/${d.id}`}
+                    href={hrefFor(d.id)}
                     title={d.title}
                     meta={
                       <>

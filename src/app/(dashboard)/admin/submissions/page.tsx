@@ -56,10 +56,17 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
     />
   ) : null;
 
+  // Checking one by one: the full page keeps these filters, so Next walks this list.
+  const keep = new URLSearchParams();
+  for (const [k, v] of Object.entries({ course: courseFilter, assignment: assignmentFilter, status: statusFilter, q })) if (v) keep.set(k, v);
+  const reviewHref = (id: string) => `/admin/submissions/review/${id}${keep.toString() ? `?${keep.toString()}` : ""}`;
+  const waiting = enriched.filter((s) => s.status === "pending_review");
+
   const rows = paged.items.map((s) => (
     <SubmissionReviewRow
       key={s.id}
       v2
+      reviewHref={reviewHref(s.id)}
       submissionId={s.id}
       studentEmail={s.studentEmail}
       courseTitle={s.courseTitle}
@@ -93,6 +100,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
         count={paged.total}
         top={top}
         pager={pager}
+        start={waiting.length ? { href: reviewHref(waiting[0].id), count: waiting.length } : null}
       >
         {rows.map((r) => r)}
       </SubmissionsV2>

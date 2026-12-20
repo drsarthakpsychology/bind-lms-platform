@@ -58,3 +58,13 @@ export function cleanNote(raw: unknown): string | null {
   const s = typeof raw === "string" ? raw.trim() : "";
   return s ? s.slice(0, 2000) : null;
 }
+
+/** Does a hand-in belong under a Submissions status filter (`?status=`)? No filter takes everything. */
+export function inStatus(status: string, filter: string | null | undefined): boolean {
+  if (filter === "pending") return status === "pending_review";
+  if (filter === "graded") return status === "returned" || status === "approved";
+  if (filter === "redo") return status === "redo";
+  if (filter === "accepted") return status === "approved";
+  if (filter === "rejected") return status === "rejected";
+  return true;
+}
