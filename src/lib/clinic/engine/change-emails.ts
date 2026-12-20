@@ -124,7 +124,9 @@ async function cohortSweep(db: Db, s: SettingsRow, now: number, send: SendFn, re
     .is("emailed_at", null)
     .gte("created_at", since)
     .order("created_at")
-    .limit(2000)) as Res<EventRow[]>;
+    .order("id")
+    // One API page per sweep; rows sent here get emailed_at, so the next sweep reads the rest.
+    .limit(1000)) as Res<EventRow[]>;
   if (ev.error) {
     if (opdStepMissing(ev.error)) return;
     throw new Error(ev.error.message ?? "events not read");

@@ -159,7 +159,8 @@ export async function boardRows(db: Db, loaded: Loaded, now: number): Promise<{ 
       note,
       staffNote: staff.get(s.userId)?.note?.trim() || null,
       ...(loaded.ranges ? { ranges: rangesBy.get(s.userId) ?? [] } : {}),
-      ...(partners.has(s.userId) ? { travelsWith: partners.get(s.userId)! } : {}),
+      // Every row says who they travel with (maybe nobody) once pairs exist, so an admin can link a first partner.
+      ...(bundle.pairsReady || partners.has(s.userId) ? { travelsWith: partners.get(s.userId) ?? [] } : {}),
     };
   });
   return { rows, out };

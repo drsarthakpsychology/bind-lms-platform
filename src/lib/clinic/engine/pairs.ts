@@ -1,4 +1,5 @@
 import "server-only";
+import { allRows } from "@/lib/db/all-rows";
 import { ApiFail } from "@/lib/app-api/respond";
 import type { ClinicOpdPairBody, ClinicOpdPairMember, ClinicOpdPairResult, ClinicOpdPairSplitView } from "@/lib/app-api/contract";
 import { cohortStudents, type Db, type Person } from "../data";
@@ -25,14 +26,19 @@ export const PAIRS_NOT_READY = "Linking students who travel together starts once
 type Row = { cohort_id: string; user_id: string; pair_id: string };
 type Err = { code?: string; message?: string } | null;
 
-/** Each linked student's group id in this cohort; empty before the update. */
-export async function readPairs(db: Db, cohortId: string): Promise<Map<string, string>> {
-  const r = (await db.from("clinic_opd_pairs").select("cohort_id, user_id, pair_id").eq("cohort_id", cohortId).limit(5000)) as { data: Row[] | null; error: Err };
+/** Each linked student's group id in this cohort, or null before the update. */
+export async function readPairsOrNull(db: Db, cohortId: string): Promise<Map<string, string> | null> {
+  const r = (await allRows<Row>(() => db.from("clinic_opd_pairs").select("cohort_id, user_id, pair_id").eq("cohort_id", cohortId).order("user_id"))) as { data: Row[] | null; error: Err };
   if (r.error) {
-    if (opdStepMissing(r.error)) return new Map();
+    if (opdStepMissing(r.error)) return null;
     throw new Error(r.error.message ?? "could not read the travel pairs");
   }
   return new Map((r.data ?? []).map((x) => [x.user_id, x.pair_id]));
+}
+
+/** Each linked student's group id in this cohort; empty before the update. */
+export async function readPairs(db: Db, cohortId: string): Promise<Map<string, string>> {
+  return (await readPairsOrNull(db, cohortId)) ?? new Map();
 }
 
 /** The other students each student travels with (for the board rows), names and rolls from `people`. */

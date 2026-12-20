@@ -84,7 +84,8 @@ describe("students who travel together: admins link them, students never see or 
     const board = await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.view);
     const row = board.data.rows.find((x: { userId: string }) => x.userId === sid(1));
     expect(row.travelsWith.map((m: { userId: string; roll: string }) => m.roll)).toEqual(["R2"]);
-    expect(board.data.rows.find((x: { userId: string }) => x.userId === STUDENT_ID).travelsWith).toBeUndefined();
+    // Unlinked students still carry an empty list, so the app offers "Link a student".
+    expect(board.data.rows.find((x: { userId: string }) => x.userId === STUDENT_ID).travelsWith).toEqual([]);
     expect(Array.isArray(board.data.pairSplits)).toBe(true);
     // A student cannot link anyone, or read the board.
     expect((await send(pairPost as Fn, "/clinic/admin/opd/pairs", T.student, { cohortId: COHORT, userIds: [STUDENT_ID, sid(1)] })).status).toBe(403);
