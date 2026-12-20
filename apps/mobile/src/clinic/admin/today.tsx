@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarOff, CalendarPlus, ChartColumn, ClipboardList, Hospital, Play, Plus, QrCode, SlidersHorizontal, StickyNote } from "lucide-react-native";
+import { CalendarClock, CalendarOff, CalendarPlus, ChartColumn, ClipboardList, Hospital, MonitorPlay, Play, Plus, QrCode, SlidersHorizontal, StickyNote } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -292,6 +292,7 @@ export function AdminClinicScreen() {
                 <Panel rows>
                   <Row title="Attendance by session" meta="Find a session by name, see who came, download the list" icon={<IconDot icon={ClipboardList} />} onPress={() => go("/admin/clinic/sessions")} testID="clinic-sessions" />
                   <Row title="Leave requests" meta="Approve or turn down, with a reason" icon={<IconDot icon={CalendarOff} />} trailing={d.pendingLeaves ? `${d.pendingLeaves} waiting` : undefined} onPress={() => go("/admin/clinic/leaves")} testID="clinic-leaves" />
+                  <Row title="Online attendance" meta="Requests to attend online, and marking students online present" icon={<IconDot icon={MonitorPlay} />} onPress={() => go("/admin/clinic/online")} testID="clinic-online" />
                   <Row title="Allowances" meta="Leaves and OPD cases for each student" icon={<IconDot icon={SlidersHorizontal} />} onPress={() => go("/admin/clinic/allowances")} testID="clinic-allowances" />
                   <Row title="Timetable" meta="Repeating sessions and the next two weeks" icon={<IconDot icon={CalendarClock} />} onPress={() => go("/admin/clinic/timetable")} testID="clinic-timetable" />
                   <Row title="OPD board" meta="Days, cases, papers and planning for each student" icon={<IconDot icon={Hospital} />} onPress={() => go("/admin/clinic/board")} testID="clinic-opd-board" />

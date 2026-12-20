@@ -205,21 +205,28 @@ export function openChoices(d: Pick<W.ClinicMyOnline, "choices" | "requests">): 
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** What an assign did, or would do in a preview. */
-export function assignLine(r: W.ClinicOnlineAssignResult, preview = false): string {
-  const total = r.marked + r.held;
+const skippedOf = (r: W.ClinicOnlineAssignResult) => r.skipped.already + r.skipped.inPerson + r.skipped.onLeave;
+
+/** Why some were skipped: "2 came in person, 1 on leave". */
+export function skippedWhy(r: W.ClinicOnlineAssignResult): string {
   const k = r.skipped;
-  const skipped = [k.already ? `${k.already} already online` : "", k.inPerson ? `${k.inPerson} came in person` : "", k.onLeave ? `${k.onLeave} on leave` : ""].filter(Boolean).join(", ");
+  return [k.inPerson ? `${k.inPerson} came in person` : "", k.onLeave ? `${k.onLeave} on leave` : "", k.already ? `${k.already} already online` : ""].filter(Boolean).join(", ");
+}
+
+/** The dry run before Confirm: "12 will be marked online, 8 held for future classes, 2 skipped." */
+export function previewLine(r: W.ClinicOnlineAssignResult): string {
   if (!r.sessions.length) return "No in-person classes in those dates.";
-  const head = preview
-    ? total
-      ? `${plural(r.students, "student")}, ${plural(r.sessions.length, "class", "classes")}: ${plural(total, "mark")} online present.`
-      : "Nothing new to mark."
-    : total
-      ? `Marked ${plural(total, "class", "classes")} online present.`
-      : "Nothing new was marked.";
-  const parts = [r.held ? `${r.held} ${r.held === 1 ? "counts" : "count"} after the class.` : "", skipped ? `Skipped: ${skipped}.` : ""].filter(Boolean);
-  return [head, ...parts].join(" ");
+  const z = skippedOf(r);
+  return `${r.marked} will be marked online, ${r.held} held for future classes, ${z} skipped.`;
+}
+
+/** What an assign did, for the notice with Undo. */
+export function assignLine(r: W.ClinicOnlineAssignResult): string {
+  const total = r.marked + r.held;
+  if (!total) return "Nothing new was marked.";
+  const parts = [r.marked ? `${r.marked} now` : "", r.held ? `${r.held} after their class` : ""].filter(Boolean).join(", ");
+  const z = skippedOf(r);
+  return `Marked online present: ${parts}.${z ? ` ${z} skipped.` : ""}`;
 }
 
 /** What an approve or decline did. */
