@@ -15,6 +15,7 @@ import { api, session } from "@/auth";
 import { AdminOpdBoardScreen } from "@/clinic/admin/board";
 import { AdminOpdCasesScreen, caseMeta, dayCount } from "@/clinic/admin/cases";
 import { AdminOpdRulesScreen } from "@/clinic/admin/rules";
+import { AdminOpdPapersScreen } from "@/clinic/admin/papers";
 import { go } from "@/api/prefetch";
 import { AdminOpdStudentScreen } from "@/clinic/admin/student-sheet";
 import { badFields, catchUpLine, emailWordsChange, previewText, readCatchUp, readRules, readVisitLog, rulesChange, rulesDraft, startDates, startLabel, startRulesBody } from "@/clinic/plan";
@@ -225,5 +226,39 @@ describe("OPD email words", () => {
     expect(await screen.findByTestId("board-emails-preview", {}, { timeout: 8000 })).toBeTruthy();
     expect(screen.queryByTestId("board-emails-subject")).toBeNull();
     expect(screen.queryByTestId("board-emails-words-save")).toBeNull();
+  });
+});
+
+describe("a paper on the wrong case", () => {
+  beforeEach(async () => {
+    mock.reset();
+    await signInAs("admin@example.com");
+  });
+
+  it("moves it to another case of the student, and Undo moves it back", async () => {
+    const added = (await api.post<{ id: string }[]>("/clinic/admin/opd/cases", { cohortId: "c2", userId: "u3", count: 1 }))!;
+    const other = added[0]!.id;
+    const post = jest.spyOn(api, "post");
+    await render(withToast(<AdminOpdPapersScreen />));
+    await fireEvent.press(await screen.findByTestId("papers-row-pp-o0", {}, { timeout: 8000 }));
+    await fireEvent.press(screen.getByTestId("paper-relink"));
+    await fireEvent.press(await screen.findByTestId(`paper-relink-${other}`, {}, { timeout: 8000 }));
+    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/opd/papers/pp-o0/relink", { caseId: other }));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Moved to the case of .+\.$/));
+    await fireEvent.press(screen.getByTestId("toast-action"));
+    await wf(() => expect(post).toHaveBeenLastCalledWith("/clinic/admin/opd/papers/pp-o0/relink", { caseId: "case-o0" }));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Undone. The paper is back on its first case."));
+  });
+  it("is not offered when the server has no cases list", async () => {
+    const real = api.get.bind(api);
+    jest.spyOn(api, "get").mockImplementation(((path: string, opts?: never) => {
+      if (path === "/clinic/admin/opd/cases") return Promise.reject(new ApiFailure("not_found", "Not found", 404));
+      return real(path, opts);
+    }) as typeof api.get);
+    await render(<AdminOpdPapersScreen />);
+    await fireEvent.press(await screen.findByTestId("papers-row-pp-o0", {}, { timeout: 8000 }));
+    await fireEvent.press(screen.getByTestId("paper-relink"));
+    await wf(() => expect(screen.queryByTestId("paper-relink-list")).toBeNull());
+    expect(screen.queryByTestId("paper-relink")).toBeNull();
   });
 });

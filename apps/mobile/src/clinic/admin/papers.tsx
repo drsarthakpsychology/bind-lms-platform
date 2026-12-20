@@ -18,6 +18,7 @@ import { FILTER_NAME, KIND_NAME, PAPER_FILTERS, type AdminPapers } from "../pape
 import { boardCalls, useAdminPapers } from "../plan-api";
 import { BOARD_OFF, openOpdStudent } from "./board";
 import { ClinicListSkeleton, ClinicLoaded } from "./kit";
+import { RelinkPaper } from "./relink";
 
 type Paper = W.ClinicOpdAdminPaper;
 type Missing = W.ClinicOpdMissingPaper;
@@ -95,6 +96,7 @@ function ReviewSheet({ p, canReview, onClose, onDecided }: { p: Paper | null; ca
               </View>
             </>
           ) : null}
+          {canReview ? <RelinkPaper p={p} /> : null}
           <Button kind="text" full label="Student's OPD" onPress={() => openOpdStudent(p.userId)} testID="paper-student" />
         </View>
       ) : null}
