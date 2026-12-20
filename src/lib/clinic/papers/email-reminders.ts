@@ -5,10 +5,11 @@ import type { ClinicOpdEmailReminders } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { appUrl } from "@/lib/app-url";
 import type { ComposeInput, PersonalReport } from "@/lib/email/personal";
-import type { PersonalTarget } from "@/lib/email/personal-plan";
+import { mergeVars, type PersonalTarget } from "@/lib/email/personal-plan";
+import { richToEmailHtml, textToHtml } from "@/lib/email/rich-html";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { isTestCohort } from "@/lib/test-mode/rules";
-import { assertSandbox, chunk, loadBundle, myVisits, quotaFor, type Db } from "../data";
+import { assertSandbox, chunk, type Db } from "../data";
 import { paperState, periodKey } from "../opd-store";
 import { localDate, localTime, TIME_RE } from "../time";
 import {
@@ -54,8 +55,31 @@ export function papersLine(count: number): string {
     ? "One of your case papers needs your attention (missing, late or sent back for changes). Please upload it in OPD."
     : `${count} of your case papers need your attention (missing, late or sent back for changes). Please upload them in OPD.`;
 }
-export const MERGE_FIELDS = ["name", "first_name", "next_day", "cases_left", "link"] as const;
-const NO_NEXT_DAY = "not given yet, we will tell you soon";
+/** The only fields an admin can put in the subject and body. Anything else is refused on save. */
+export const MERGE_FIELDS = ["first_name", "link"] as const;
+const FIELD_RE = /\{\s*([a-zA-Z_]+)\s*\}/g;
+
+/** Fields in the text that are not allowed. */
+export function unknownFields(text: string): string[] {
+  return [...new Set([...text.matchAll(FIELD_RE)].map((m) => m[1]!.toLowerCase()).filter((k) => !(MERGE_FIELDS as readonly string[]).includes(k)))];
+}
+
+/**
+ * One student's email: the admin's subject and body with {first_name} and {link} filled (anything
+ * else dropped), dashes taken out, then the papers line when there is one. The HTML is made from
+ * the plain text with every character escaped (links made clickable); the plain text is sent too.
+ */
+export function composeReminder(t: PersonalTarget, subject: string, body: string): { subject: string; text: string; html: string } {
+  const vars: Record<string, string> = { first_name: mergeVars(t).first_name || "there", link: t.vars?.link ?? `${appUrl()}/opd` };
+  const fill = (tpl: string) => plain(tpl.replace(FIELD_RE, (_w, k: string) => vars[k.toLowerCase()] ?? ""));
+  const extra = t.vars?.papers?.trim() ?? "";
+  const text = [fill(body).trim(), extra].filter(Boolean).join("\n\n");
+  return {
+    subject: fill(subject).replace(/[\r\n]+/g, " ").trim().slice(0, 150),
+    text,
+    html: richToEmailHtml(textToHtml(text), { preheader: text.slice(0, 120) }),
+  };
+}
 type Audience = "active" | "papers" | "all";
 
 type SettingsRow = {
@@ -107,13 +131,16 @@ export async function getReminders(db: Db, cohortId: string): Promise<ClinicOpdE
   return r ? toView(r) : defaults(cohortId);
 }
 
-export type SendFn = (targets: PersonalTarget[], input: ComposeInput) => Promise<PersonalReport>;
+export type ComposeFn = (t: PersonalTarget & { email: string }) => { subject: string; text: string; html: string };
+export type SendFn = (targets: PersonalTarget[], input: ComposeInput, compose: ComposeFn) => Promise<PersonalReport>;
 
 /** PUT /clinic/admin/opd/email-reminders. Super Admin, or a View Admin with "opd.settings". `test` sends one to the admin only. */
 export async function putReminders(db: Db, who: Staff, body: z.infer<typeof remindersSchema>, now: number, send: SendFn): Promise<ClinicOpdEmailReminders & { test?: { sent: boolean; reason: string | null } }> {
   await requireStaff(db, who, "opd.settings", body.cohortId);
   await assertSandbox([body.cohortId]);
   await assertCohortOpen(db, body.cohortId);
+  const bad = unknownFields(`${body.subject ?? ""} ${body.body ?? ""}`);
+  if (bad.length) throw new ApiFail("bad_request", `Only {first_name} and {link} can be used in the email. Remove {${bad[0]}}.`);
   const cur = await getReminders(db, body.cohortId);
   const row = {
     cohort_id: body.cohortId,
@@ -134,12 +161,12 @@ export async function putReminders(db: Db, who: Staff, body: z.infer<typeof remi
   if (!body.test) return saved;
   const me = (await db.from("profiles").select("id, name, email").eq("id", who.id).maybeSingle()) as Res<{ id: string; name: string | null; email: string | null }>;
   if (!me.data?.email) return { ...saved, test: { sent: false, reason: "Your account has no email address." } };
-  const report = await send([{ email: me.data.email, name: me.data.name, vars: { next_day: "Tue 8 Dec, morning", cases_left: "3", link: `${appUrl()}/opd` } }], {
-    subject: saved.subject,
-    body: saved.body,
-    templateId: `opd-reminder-test:${body.cohortId}`,
-    sentBy: who.id,
-  });
+  // The test shows what a student with papers needing attention gets.
+  const report = await send(
+    [{ email: me.data.email, name: me.data.name, vars: { link: `${appUrl()}/opd`, papers: papersLine(2) } }],
+    { subject: saved.subject, body: saved.body, templateId: `opd-reminder-test:${body.cohortId}:${now}`, sentBy: who.id },
+    (t) => composeReminder(t, saved.subject, saved.body),
+  );
   const ok = report.sent.length + report.queued.length > 0;
   return { ...saved, test: { sent: ok, reason: ok ? null : (report.error ?? report.failed[0]?.reason ?? report.skipped?.[0]?.reason ?? "Not sent.") } };
 }
@@ -150,7 +177,6 @@ export type ReminderRunReport = { ok: boolean; cohorts: number; due: number; cla
 
 export type ReminderDeps = { db: Db; now: number; send: SendFn };
 
-const fmtDay = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
 /**
  * Papers needing attention per student: for each counting case with a due date and each paper kind
@@ -232,17 +258,12 @@ async function runCohort(db: Db, s: SettingsRow, today: string, now: number, sen
   report.claimed += claimed.length;
   if (!claimed.length) return void (await stamp(db, cohortId, today));
 
-  const subject = plain(s.subject?.trim() || DEFAULT_SUBJECT);
-  const body = plain(s.body?.trim() || DEFAULT_BODY);
-  const next = await nextDays(db, cohortId, claimed, today);
-  const left = /\{\s*cases_left\s*\}/i.test(subject + body) ? await casesLeft(db, cohortId, claimed, today) : new Map<string, number>();
+  const subject = s.subject?.trim() || DEFAULT_SUBJECT;
+  const body = s.body?.trim() || DEFAULT_BODY;
   const link = `${appUrl()}/opd`;
-  const targets: PersonalTarget[] = claimed.map((u) => ({
-    email: people.get(u)!.email,
-    name: people.get(u)!.name,
-    vars: { next_day: next.get(u) ?? NO_NEXT_DAY, cases_left: String(left.get(u) ?? ""), link },
-  }));
-  const res = await send(targets.map((t, i) => ({ ...t, vars: { ...t.vars!, papers: papersLine(owing.get(claimed[i]!) ?? 0) } })), { subject, body: `${body}\n\n{papers}`.trim(), templateId: `opd-reminder:${cohortId}:${period}`, sentBy: s.updated_by ?? "00000000-0000-0000-0000-000000000000" });
+  const targets: PersonalTarget[] = claimed.map((u) => ({ email: people.get(u)!.email, name: people.get(u)!.name, vars: { link, papers: papersLine(owing.get(u) ?? 0) } }));
+  const compose: ComposeFn = (t) => composeReminder(t, subject, body);
+  const res = await send(targets, { subject, body, templateId: `opd-reminder:${cohortId}:${period}`, sentBy: s.updated_by ?? "00000000-0000-0000-0000-000000000000" }, compose);
   const byEmail = new Map((res.byEmail ?? []).map((b) => [b.email.toLowerCase(), b]));
   const at = new Date(now).toISOString();
   for (const u of claimed) {
@@ -267,25 +288,11 @@ async function stamp(db: Db, cohortId: string, today: string): Promise<void> {
   await db.from("clinic_opd_email_settings").update({ last_run_on: today }).eq("cohort_id", cohortId);
 }
 
-async function nextDays(db: Db, cohortId: string, users: readonly string[], today: string): Promise<Map<string, string>> {
-  const out = new Map<string, string>();
-  for (const part of chunk([...users])) {
-    const rows = ((await db.from("clinic_opd_assignments").select("user_id, date, batch").eq("cohort_id", cohortId).eq("state", "published").in("user_id", part).gte("date", today).order("date")) as Res<{ user_id: string; date: string; batch: string }[]>).data ?? [];
-    for (const r of rows) if (!out.has(r.user_id)) out.set(r.user_id, `${fmtDay(r.date)}, ${r.batch}`);
-  }
-  return out;
-}
-
-async function casesLeft(db: Db, cohortId: string, users: readonly string[], today: string): Promise<Map<string, number>> {
-  const b = await loadBundle(db, cohortId);
-  return new Map(users.map((u) => [u, quotaFor(b, u, myVisits(b, u, today)).pending]));
-}
-
 /** For the cron: the real sender over the service client. */
 export function realSend(db: Db): SendFn {
-  return async (targets, input) => {
+  return async (targets, input, compose) => {
     const { sendPersonalEmails } = await import("@/lib/email/personal");
-    return sendPersonalEmails(db as unknown as SupabaseClient, targets, input);
+    return sendPersonalEmails(db as unknown as SupabaseClient, targets, input, compose);
   };
 }
 

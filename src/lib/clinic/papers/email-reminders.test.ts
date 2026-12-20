@@ -6,7 +6,7 @@ vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null })
 import { makeTestDb } from "@/lib/app-api/test-db";
 import type { ComposeInput, PersonalReport } from "@/lib/email/personal";
 import type { PersonalTarget } from "@/lib/email/personal-plan";
-import { DEFAULT_BODY, getReminders, papersLine, putReminders, runOpdEmails } from "./email-reminders";
+import { DEFAULT_BODY, composeReminder, getReminders, papersLine, putReminders, runOpdEmails, type ComposeFn } from "./email-reminders";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const ASHA = "11111111-1111-4111-8111-111111111111";
@@ -48,9 +48,9 @@ function db(missing: string[] = [], enabled = true) {
 }
 
 function fakeSend() {
-  const calls: { targets: PersonalTarget[]; input: ComposeInput }[] = [];
-  const send = async (targets: PersonalTarget[], input: ComposeInput): Promise<PersonalReport> => {
-    calls.push({ targets, input });
+  const calls: { targets: PersonalTarget[]; input: ComposeInput; out: { subject: string; text: string; html: string }[] }[] = [];
+  const send = async (targets: PersonalTarget[], input: ComposeInput, compose: ComposeFn): Promise<PersonalReport> => {
+    calls.push({ targets, input, out: targets.map((t) => compose({ ...t, email: String(t.email) })) });
     return { error: null, sent: targets.map((t) => String(t.name)), queued: [], failed: [], noEmail: [], duplicates: 0, remainingToday: 90, queueFailed: false, byEmail: targets.map((t) => ({ email: String(t.email), outcome: "sent" as const })) };
   };
   return { send, calls };
@@ -132,9 +132,25 @@ describe("reminder settings", () => {
   it("the Super Admin saves them; dashes are taken out; a test goes to the admin only", async () => {
     const d = db();
     const s = fakeSend();
-    const r = await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, enabled: true, everyDays: 4, body: "Hi {name} \u2014 check OPD", test: true }, EVENING, s.send);
-    expect(r).toMatchObject({ enabled: true, everyDays: 4, body: "Hi {name}, check OPD", test: { sent: true } });
+    const r = await putReminders(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, enabled: true, everyDays: 4, body: "Hi {first_name} \u2014 check OPD", test: true }, EVENING, s.send);
+    expect(r).toMatchObject({ enabled: true, everyDays: 4, body: "Hi {first_name}, check OPD", test: { sent: true } });
     expect(s.calls[0].targets.map((t) => t.email)).toEqual(["owner@example.com"]);
+    expect(s.calls[0].out[0].text).toBe(`Hi Owner, check OPD\n\n${papersLine(2)}`);
+  });
+
+  it("only {first_name} and {link} can be used", async () => {
+    const s = fakeSend();
+    await expect(putReminders(db(), { id: ADMIN, role: "admin" }, { cohortId: COHORT, body: "Hi {name}, your next day is {next_day}" }, EVENING, s.send)).rejects.toMatchObject({ code: "bad_request" });
+  });
+
+  it("everything typed is escaped, a plain text copy goes too, unknown fields are dropped", () => {
+    const m = composeReminder({ email: "a@example.com", name: "<b>Asha</b> K", vars: { link: "https://vibhapsychology.com/opd", papers: "" } }, "Hi {first_name}", "<script>x</script> {first_name} {secret} open {link}");
+    expect(m.html).not.toContain("<script>");
+    expect(m.html).not.toContain("<b>");
+    expect(m.html).toContain('href="https://vibhapsychology.com/opd"');
+    expect(m.text).toContain("open https://vibhapsychology.com/opd");
+    expect(m.subject).not.toContain("{");
+    expect(m.text).not.toContain("{secret}");
   });
 
   it("a View Admin without opd.settings cannot change them; before the SQL it answers 503", async () => {
