@@ -54,6 +54,7 @@ function seed(sessions: Record<string, unknown>[] = [session({})]): TestDb {
     cohorts: [
       { id: "c1", name: "Cohort 2" },
       { id: "c-test", name: "Test mode ABCD1234", is_test: true },
+      { id: "c-ended", name: "Cohort 1", status: "ended", completed_at: "2026-12-01T00:00:00Z" },
     ],
     profiles: [
       { id: OWNER, role: "admin", status: "active", email: "o@x.test", name: "Owner" },
@@ -142,6 +143,12 @@ describe("the start reminder run", () => {
 
   it("a cancelled session, another day's session and a test cohort's session send nothing", async () => {
     db = seed([session({ id: "a", status: "cancelled" }), session({ id: "b", date: "2026-12-13" }), session({ id: "c", cohort_ids: ["c-test"] })]);
+    await run("10:30");
+    expect(db.tables.notifications).toHaveLength(0);
+  });
+
+  it("a session only for an ended batch tells nobody", async () => {
+    db = seed([session({ id: "e", cohort_ids: ["c-ended"] })]);
     await run("10:30");
     expect(db.tables.notifications).toHaveLength(0);
   });

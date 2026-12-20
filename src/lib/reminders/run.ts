@@ -4,6 +4,7 @@ import { sendPush, type BellRow } from "@/lib/app-api/push";
 import { balanceOf, chunk, cohortStudents, fetchAll, loadBundle, mySessions, myVisits, type Db } from "@/lib/clinic/data";
 import { localDate } from "@/lib/clinic/time";
 import { isTestCohort } from "@/lib/test-mode/rules";
+import { isEnded } from "@/lib/cohorts/ended";
 import { allowed, dueFor, KIND_DB, keyOf, type Reminder } from "./rules";
 
 /**
@@ -63,9 +64,12 @@ export async function collectDue(db: Db, now: number): Promise<{ cohorts: number
   const today = localDate(now);
   const todays = await fetchAll<{ cohort_ids: string[] }>(() => db.from("clinic_sessions").select("cohort_ids").eq("date", today));
   const allowances = await fetchAll<{ cohort_id: string }>(() => db.from("clinic_leave_allowances").select("cohort_id"));
-  const cohortIds = [...new Set([...todays.flatMap((s) => s.cohort_ids ?? []), ...allowances.map((a) => a.cohort_id)])].sort();
+  const wanted = [...new Set([...todays.flatMap((s) => s.cohort_ids ?? []), ...allowances.map((a) => a.cohort_id)])].sort();
 
-  const cohortRows = cohortIds.length ? ((await db.from("cohorts").select("*").in("id", cohortIds)).data ?? []) as { id: string; name?: string | null; is_test?: boolean | null }[] : [];
+  const cohortRows = wanted.length ? ((await db.from("cohorts").select("*").in("id", wanted)).data ?? []) as { id: string; name?: string | null; is_test?: boolean | null; status?: string | null; completed_at?: string | null; reopened_at?: string | null }[] : [];
+  // An ended batch gets no reminders (its students keep their access).
+  const endedIds = new Set(cohortRows.filter((r) => isEnded(r)).map((r) => r.id));
+  const cohortIds = wanted.filter((id) => !endedIds.has(id));
   const testIds = new Set(cohortRows.filter((r) => isTestCohort(r)).map((r) => r.id));
   const testStudents = testIds.size ? await activeTestStudents(db) : new Map<string, string>();
 
