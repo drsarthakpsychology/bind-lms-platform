@@ -96,13 +96,15 @@ export async function loadPersonLectures(userId: string): Promise<{ held: HeldLe
   const admin = createAdminClient();
   const [lessons, { data: members, error: mErr }, { data: grants, error: gErr }] = await Promise.all([
     loadAllLessons(),
-    admin.from("cohort_members").select("cohort_id, cohorts(id, name)").eq("user_id", userId),
+    admin.from("cohort_members").select("cohort_id").eq("user_id", userId),
     admin.from("lesson_grants").select("lesson_id").eq("user_id", userId),
   ]);
   if (mErr || gErr) throw new Error("Could not read this person's lectures.");
-  const cohorts = (members ?? [])
-    .map((m) => (Array.isArray(m.cohorts) ? m.cohorts[0] : m.cohorts) as { id: string; name: string } | null)
-    .filter((c): c is { id: string; name: string } => Boolean(c));
+  const ids = [...new Set((members ?? []).map((m) => m.cohort_id as string))];
+  const { data: rows, error: cErr } = ids.length ? await admin.from("cohorts").select("id, name").in("id", ids) : { data: [], error: null };
+  if (cErr) throw new Error("Could not read this person's lectures.");
+  const names = new Map((rows ?? []).map((c) => [c.id as string, String(c.name ?? "Cohort")]));
+  const cohorts = ids.filter((id) => names.has(id)).map((id) => ({ id, name: names.get(id)! }));
   const links = new Map<string, string[]>();
   if (cohorts.length) {
     const { data, error } = await allRowsIn(

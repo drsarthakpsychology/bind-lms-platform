@@ -105,7 +105,10 @@ export async function GET(
   const { getStreamVerdict, setStreamVerdict } = await import("@/lib/media/stream-cache");
   // App viewers keep their own verdict entry, so they never move the website's fast path.
   const verdictUid = appPayload ? `app:${profile.id}` : profile.id;
-  let verdict = getStreamVerdict(verdictUid, lessonId);
+  // Only video chunks reuse a cached verdict. Playlists and the key (every
+  // new play, reload or seek to a fresh playlist) check access afresh, so a
+  // lecture taken away cannot be started again from a cached "yes".
+  let verdict = isChunk ? getStreamVerdict(verdictUid, lessonId) : null;
   if (!verdict) {
     const { authorizeAndResolveLesson } = await import("@/lib/media/proxy-client");
     const fresh = await authorizeAndResolveLesson({

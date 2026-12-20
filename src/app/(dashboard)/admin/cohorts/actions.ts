@@ -304,30 +304,91 @@ export async function setPersonScope(userId: string, scope: "full" | "lectures_o
 
 /* --------------------------------------------------------------- lectures */
 
-/** Share (or stop sharing) lectures with a cohort. */
-export async function setCohortLessons(cohortId: string, lessonIds: string[], shared: boolean): Promise<Result> {
-  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
-  if (!lessonIds.length) return { error: null };
-  const admin = createAdminClient();
-  const { error } = shared
-    ? await admin.from("lesson_cohorts").upsert(lessonIds.map((lesson_id) => ({ lesson_id, cohort_id: cohortId })), { onConflict: "lesson_id,cohort_id", ignoreDuplicates: true })
-    : await admin.from("lesson_cohorts").delete().eq("cohort_id", cohortId).in("lesson_id", lessonIds);
-  if (error) return { error: error.message };
+/** Up to this many lectures change in one save (a whole course at once). */
+const MAX_LESSONS = 1000;
+
+/** Every page that shows who holds which lecture, so a change shows everywhere at the next look. */
+function refreshLectures(cohortId?: string, userId?: string) {
   refresh(cohortId);
-  return { error: null };
+  revalidatePath("/admin");
+  revalidatePath("/admin/activity");
+  revalidatePath("/admin/courses", "layout");
+  if (userId) revalidatePath(`/admin/students/${userId}`);
+  // Students' own Lectures pages read access fresh on every visit; this drops any cached page too.
+  revalidatePath("/courses", "layout");
 }
 
-/** Give (or take back) one lecture for one person, outside their cohort. */
-export async function setPersonLesson(userId: string, lessonId: string, granted: boolean): Promise<Result> {
+/** A taken-away lecture must not keep playing from this server's cached "yes" (other servers drop theirs within a minute). */
+async function stopPlayback(lessonIds: string[], userId?: string) {
+  try {
+    const { forgetStreamVerdicts } = await import("@/lib/media/stream-cache");
+    forgetStreamVerdicts(lessonIds, userId);
+  } catch {
+    // The cache expires by itself within a minute.
+  }
+}
+
+/**
+ * Share (or stop sharing) lectures with a cohort. Saved at once, no Apply
+ * step. Answers how many lectures the cohort has after the save, read back
+ * from the database, so the screen can say exactly what is saved.
+ */
+export async function setCohortLessons(cohortId: string, lessonIds: string[], shared: boolean): Promise<Result & { sharedCount?: number }> {
+  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+  const ids = [...new Set(lessonIds.filter((x) => typeof x === "string" && x))];
+  if (!ids.length) return { error: null };
+  if (ids.length > MAX_LESSONS) return { error: `Change up to ${MAX_LESSONS} lectures at a time.` };
+  const admin = createAdminClient();
+  const { error } = shared
+    ? await admin.from("lesson_cohorts").upsert(ids.map((lesson_id) => ({ lesson_id, cohort_id: cohortId })), { onConflict: "lesson_id,cohort_id", ignoreDuplicates: true })
+    : await admin.from("lesson_cohorts").delete().eq("cohort_id", cohortId).in("lesson_id", ids);
+  if (error) return { error: error.message };
+  if (!shared) await stopPlayback(ids);
+  refreshLectures(cohortId);
+  const { count, error: countErr } = await admin.from("lesson_cohorts").select("lesson_id", { count: "exact", head: true }).eq("cohort_id", cohortId);
+  return countErr || typeof count !== "number" ? { error: null } : { error: null, sharedCount: count };
+}
+
+/**
+ * Give (or take back) lectures for one person, outside their cohort. Saved
+ * at once. Taking one back removes it everywhere they could reach it: their
+ * lecture lists, search and video (see stopPlayback). It stays open only if
+ * one of their cohorts also has it, and the answer says so.
+ */
+export async function setPersonLessons(
+  userId: string,
+  lessonIds: string[],
+  granted: boolean,
+): Promise<Result & { openCount?: number; stillViaCohort?: string[] }> {
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized." };
+  const ids = [...new Set(lessonIds.filter((x) => typeof x === "string" && x))];
+  if (!ids.length) return { error: null };
+  if (ids.length > MAX_LESSONS) return { error: `Change up to ${MAX_LESSONS} lectures at a time.` };
   const admin = createAdminClient();
   const { error } = granted
-    ? await admin.from("lesson_grants").upsert({ lesson_id: lessonId, user_id: userId, granted_by: me.id }, { onConflict: "lesson_id,user_id", ignoreDuplicates: true })
-    : await admin.from("lesson_grants").delete().eq("user_id", userId).eq("lesson_id", lessonId);
+    ? await admin.from("lesson_grants").upsert(ids.map((lesson_id) => ({ lesson_id, user_id: userId, granted_by: me.id })), { onConflict: "lesson_id,user_id", ignoreDuplicates: true })
+    : await admin.from("lesson_grants").delete().eq("user_id", userId).in("lesson_id", ids);
   if (error) return { error: error.message };
-  revalidatePath(`/admin/students/${userId}`);
-  return { error: null };
+  if (!granted) await stopPlayback(ids, userId);
+  refreshLectures(undefined, userId);
+  try {
+    const { loadPersonLectures } = await import("@/lib/cohorts/admin-data");
+    const { held } = await loadPersonLectures(userId);
+    const want = new Set(ids);
+    return {
+      error: null,
+      openCount: held.filter((h) => h.open).length,
+      ...(granted ? {} : { stillViaCohort: held.filter((h) => want.has(h.id) && h.fromCohorts.length).map((h) => h.id) }),
+    };
+  } catch {
+    return { error: null };
+  }
+}
+
+/** Give (or take back) one lecture for one person (older screens). */
+export async function setPersonLesson(userId: string, lessonId: string, granted: boolean): Promise<Result & { openCount?: number; stillViaCohort?: string[] }> {
+  return setPersonLessons(userId, [lessonId], granted);
 }
 
 /** Let a student fill the details form again (for example after a typo). */
