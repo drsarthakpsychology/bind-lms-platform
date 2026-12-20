@@ -2,7 +2,7 @@ import "server-only";
 import { planHandIn, planHandOut } from "./hand-mark";
 import type { ClinicAttendanceCsv, ClinicBulkMarkBody, ClinicCheckOutAllBody, ClinicBulkMarkResult, ClinicKind, ClinicLiveAttendance, ClinicOnTimeAllBody, ClinicSessionAttendanceList, ClinicTrackingBody } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
-import { liveAttendance, liveRows } from "./admin";
+import { liveAttendance, liveRows, onlineToInPerson } from "./admin";
 import { adminCohort, assertSandbox, chunk, cohortStudents, loadBundle, must, todayOf, type Db, type Person } from "./data";
 import { newSecret } from "./qr";
 import { addDays, daysBetween, isDate, localDate } from "./time";
@@ -215,6 +215,11 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
         must(await db.from("clinic_attendance").delete().eq("id", e.id), null);
         return true;
       case "in": {
+        // Online present, marked IN by hand: they came in person. It turns in person, time picked or not.
+        if (e?.mode === "online") {
+          wrote(await db.from("clinic_attendance").update({ ...onlineToInPerson(e, at!, note ?? e.note ?? null, actor, stamp), ...(body.onTime === undefined ? {} : onTimePatch(body.onTime)) }).eq("id", e.id), null);
+          return true;
+        }
         const plan = planHandIn(e, Date.parse(at!), Boolean(body.at));
         if (plan.do === "refuse") return false;
         if (plan.do === "keep") {
@@ -224,8 +229,7 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
           wrote(await db.from("clinic_attendance").update({ ...extra, updated_at: stamp }).eq("id", e!.id), null);
           return true;
         }
-        // A hand mark on an online row means they came in person after all.
-        const patch = { in_at: at, in_method: "manual", note: note ?? e?.note ?? null, marked_by: actor, updated_at: stamp, ...(body.onTime === undefined ? {} : onTimePatch(body.onTime)), ...(e?.mode === "online" ? { mode: "in_person" } : {}) };
+        const patch = { in_at: at, in_method: "manual", note: note ?? e?.note ?? null, marked_by: actor, updated_at: stamp, ...(body.onTime === undefined ? {} : onTimePatch(body.onTime)) };
         if (e) wrote(await db.from("clinic_attendance").update(patch).eq("id", e.id), null);
         else {
           const r = (await db.from("clinic_attendance").insert({ session_id: sessionId, user_id: userId, ...patch })) as Write;

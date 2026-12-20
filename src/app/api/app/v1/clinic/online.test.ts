@@ -22,7 +22,8 @@ import { GET as assignOptions, POST as assign } from "./admin/online/assign/rout
 import { POST as undo } from "./admin/online/undo/route";
 import { GET as myAttendance } from "./attendance/route";
 import { GET as today } from "./today/route";
-import { GET as live } from "./admin/sessions/[id]/attendance/route";
+import { GET as live, POST as handMark } from "./admin/sessions/[id]/attendance/route";
+import { POST as bulkMark } from "./admin/sessions/[id]/attendance/bulk/route";
 import { GET as trackers } from "./admin/trackers/route";
 
 /**
@@ -229,6 +230,21 @@ describe("online attendance: the admin decides", () => {
     expect(after.data.rows.find((r: { userId: string }) => r.userId === STUDENT_ID)).toMatchObject({ online: true, status: "present", manual: false });
     const tr = await get(trackers, "/clinic/admin/trackers", T.view);
     expect(tr.data.rows.find((r: { userId: string }) => r.userId === STUDENT_ID).attendance).toMatchObject({ online: 1 });
+  });
+
+  it("a hand mark IN on an online row turns it in person, with or without a time picked (one and many)", async () => {
+    await send(assign, "/clinic/admin/online/assign", T.admin, { cohortId: COHORT, userIds: [STUDENT_ID, PEER], sessionIds: [SAT] });
+    expect(rows("clinic_attendance").every((a: Row) => a.mode === "online")).toBe(true);
+    // One, no time picked.
+    const one = await send(handMark, `/clinic/admin/sessions/${SAT}/attendance`, T.admin, { userId: STUDENT_ID, direction: "in" }, "POST", { id: SAT });
+    expect(one.status).toBe(200);
+    const mine = rows("clinic_attendance").find((a: Row) => a.user_id === STUDENT_ID)!;
+    expect(mine).toMatchObject({ mode: "in_person", in_method: "manual", marked_by: ADMIN_ID });
+    expect(one.data.rows.find((r: { userId: string }) => r.userId === STUDENT_ID).online).toBeUndefined();
+    // Many, no time picked.
+    const many = await send(bulkMark, `/clinic/admin/sessions/${SAT}/attendance/bulk`, T.admin, { userIds: [PEER], action: "in" }, "POST", { id: SAT });
+    expect(many.status).toBe(200);
+    expect(rows("clinic_attendance").find((a: Row) => a.user_id === PEER)).toMatchObject({ mode: "in_person", in_method: "manual" });
   });
 
   it("decline, change to approve, and Undo puts each back exactly", async () => {

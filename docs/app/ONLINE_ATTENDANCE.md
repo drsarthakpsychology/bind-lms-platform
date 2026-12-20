@@ -72,7 +72,10 @@ Types: the `ClinicOnline*` types at the end of `src/lib/app-api/contract.ts`
   (`loadBundle`: student screens, admin session screen, trackers, the student
   page, CSV exports) and right after an approve or assign for classes already
   over. No timer is needed.
-- An admin's hand mark IN on an online row turns it into in person. "Clear"
+- An admin's hand mark IN on an online row (one student or many, with or
+  without a time picked) turns it in person: in at that time (the default
+  time when none is picked), by hand, the planned check-out kept unless it is
+  before the new check-in. "Clear"
   removes it (the mark stays closed, so it does not come back). Reopen after
   End session and "remove check-out" never touch online rows.
 
@@ -126,7 +129,7 @@ as before (`loadBundle` treats the missing table as no marks).
 - A class deleted: its marks and requests go with it.
 - Reopen after End session, then a scan by a student who already has an
   online row: the scan says "You already scanned in" (the online row stands).
-  The admin can mark them in by hand, which turns the row in person.
+  The admin marks them IN by hand (no time needed), which turns the row in person.
 - Approved leave and online present on the same class: leave wins (the class
   shows On leave, as before). Assign skips such pairs and says so.
 - Account deleted: marks and requests are removed with the account.
