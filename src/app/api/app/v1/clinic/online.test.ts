@@ -253,6 +253,20 @@ describe("online attendance: the admin decides", () => {
     expect((await send(undo, "/clinic/admin/online/undo", T.admin, { batchId: approved.data.batchId })).status).toBe(409);
   });
 
+  it("approving skips a class the student has approved leave for (leave wins), counted as skipped", async () => {
+    const a = await send(askOnline, "/clinic/online", T.student, { sessionIds: [TUE1, WED] });
+    const [tue, wed] = a.data.requests as { id: string; session: { id: string } }[];
+    // Leave for Tuesday was approved after the online request was sent.
+    rows("clinic_leave_requests").push({ id: "lv-1", user_id: STUDENT_ID, cohort_id: COHORT, kind: "leave", session_ids: [TUE1], leave_at: null, reason: "ill", status: "approved", over_limit: false, assignment_id: null, decided_by: ADMIN_ID, decided_at: null, decision_note: null, created_at: "2026-11-15T00:00:00Z" });
+    const d = await send(decide, "/clinic/admin/online/decide", T.admin, { ids: [tue!.id, wed!.id], decision: "approve" });
+    expect(d.data).toMatchObject({ changed: 1, skipped: 1 });
+    expect(rows("clinic_online_requests").find((r: Row) => r.id === tue!.id)!.status).toBe("pending");
+    expect(rows("clinic_online_marks").map((m: Row) => m.session_id)).toEqual([WED]);
+    // Mark online skips it too.
+    const asg = await send(assign, "/clinic/admin/online/assign", T.admin, { cohortId: COHORT, userIds: [STUDENT_ID], sessionIds: [TUE1], dryRun: true });
+    expect(asg.data).toMatchObject({ marked: 0, held: 0, skipped: { onLeave: 1 } });
+  });
+
   it("the queue: chips with counts, waiting oldest first, names", async () => {
     await send(askOnline, "/clinic/online", T.student, { sessionIds: [TUE1] });
     await send(askOnline, "/clinic/online", T.peer, { sessionIds: [TUE1] });

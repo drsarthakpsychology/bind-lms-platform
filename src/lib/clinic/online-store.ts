@@ -244,7 +244,9 @@ export async function decideOnline(db: Db, body: ClinicOnlineDecideBody, actor: 
   const cohortId = cohorts[0]!;
   const to: OnlineRequestRow["status"] = body.decision === "approve" ? "approved" : "declined";
   const note = body.note?.trim() || null;
-  const targets = rows.filter((r) => r.status !== to && r.status !== "withdrawn");
+  // Approving never covers a class the student has approved leave for (leave wins there): skipped and counted.
+  const onLeave = to === "approved" ? await leaveKeys(db, rows.map((r) => r.user_id)) : new Set<string>();
+  const targets = rows.filter((r) => r.status !== to && r.status !== "withdrawn" && !onLeave.has(pairKey(r.session_id, r.user_id)));
   let skipped = body.ids.length - targets.length;
   if (!targets.length) return { changed: 0, skipped, batchId: null, requests: await queueRows(db, rows) };
 
@@ -287,6 +289,16 @@ export async function decideOnline(db: Db, body: ClinicOnlineDecideBody, actor: 
     });
   }
   return { changed: done.length, skipped, batchId: done.length ? batch!.id : null, requests: await queueRows(db, (await requestsOf(db, { ids: body.ids })) ?? rows) };
+}
+
+/** "session|user" keys of approved leave for these students. */
+async function leaveKeys(db: Db, userIds: readonly string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (const part of chunk([...new Set(userIds)])) {
+    const rows = must(await db.from("clinic_leave_requests").select("user_id, session_ids, kind, status").in("user_id", part).eq("status", "approved").eq("kind", "leave"), [] as { user_id: string; session_ids: string[] }[]);
+    for (const l of rows) for (const sid of l.session_ids ?? []) out.add(pairKey(sid, l.user_id));
+  }
+  return out;
 }
 
 async function marksOfRequests(db: Db, requestIds: readonly string[]): Promise<OnlineMarkRow[]> {

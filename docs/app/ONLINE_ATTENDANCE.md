@@ -30,7 +30,8 @@ Types: the `ClinicOnline*` types at the end of `src/lib/app-api/contract.ts`
 - **Refused in words:** already present in person, on approved leave, already
   marked online, more than 2 days after the class, not an in-person class.
 - **Withdraw** while waiting only.
-- **Approve or decline**: one or many at once (Super Admin). A decided request
+- **Approve or decline**: one or many at once (Super Admin). Approving skips
+  (and counts as skipped) a class the student has approved leave for. A decided request
   can be turned the other way. The student gets one notice per action
   ("Online attendance approved" / "not approved", with the note if any).
 - **Admin assign ("Mark online")**: pick students (finder, pick all shown)
