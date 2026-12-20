@@ -2,6 +2,7 @@ import { BookOpen, House, LibraryBig, Target, User } from "lucide-react-native";
 import * as React from "react";
 
 import { useMe } from "@/api/queries";
+import { OpdMustFill } from "@/clinic/must-fill";
 import { MomentHost } from "@/moments/host";
 import { hasStudy, loadStudySide } from "@/nav/study";
 import { TabBar } from "@/nav/tabs";
@@ -28,6 +29,8 @@ export default function StudentTabs() {
       ]}
     />
     <MomentHost />
+    {/* OPD preferences missing (students on the OPD list only): their form over the tabs until saved. */}
+    <OpdMustFill />
     </>
   );
 }
