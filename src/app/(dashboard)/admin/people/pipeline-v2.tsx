@@ -218,7 +218,7 @@ export function PipelineV2({
               disabled={draining || !allowance.configured}
               onClick={async () => {
                 setDraining(true);
-                const r = await sendWaitingPeopleEmails().catch(() => ({ error: "Couldn't reach the server.", sent: 0, failed: 0, left: waiting }));
+                const r = await sendWaitingPeopleEmails().catch(() => ({ error: "Could not reach the server. Check your internet, then try again.", sent: 0, failed: 0, left: waiting }));
                 setDraining(false);
                 setDrainNote(r.error ? r.error : r.sent ? `${r.sent} sent${r.left ? `, ${r.left} still waiting` : ""}.` : "Today's allowance is used up. Try tomorrow.");
                 router.refresh();
@@ -530,7 +530,7 @@ export function QuickActions({
       rows.set([p.email], show);
       setDlg(null);
     }
-    const r = await fn().catch(() => ({ error: "Couldn't reach the server." }));
+    const r = await fn().catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
     setBusy(false);
     if (r.error) {
       if (show && rows) rows.drop([p.email]);

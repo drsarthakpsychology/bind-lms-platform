@@ -61,7 +61,7 @@ export function SimReviewList({ rows, v2 = false }: { rows: ReviewRow[]; v2?: bo
       });
       if (!res.ok) {
         const j = (await res.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(j?.error ?? "Failed to save");
+        throw new Error(j?.error ?? "Not saved. Check your internet, then save again.");
       }
       setSaved((s) => ({ ...s, [id]: true }));
       setTimeout(() => setSaved((s) => ({ ...s, [id]: false })), 1500);

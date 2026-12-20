@@ -401,7 +401,7 @@ function VisitMover({ m, preview, actions, live, onDone }: { m: Member; preview:
         if (r.ok) setChoices(r.data);
         else setLoadErr(r.error);
       })
-      .catch(() => on && setLoadErr("Could not reach the server."));
+      .catch(() => on && setLoadErr("Could not reach the server. Check your internet, then try again."));
     return () => {
       on = false;
     };

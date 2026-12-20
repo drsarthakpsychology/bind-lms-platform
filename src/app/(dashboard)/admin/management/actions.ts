@@ -98,7 +98,7 @@ export async function removeAdmin(userId: string): Promise<{ error: string | nul
   if (target.role === "admin") return { error: "You cannot remove the Super Admin." };
 
   const { error } = await admin.auth.admin.deleteUser(userId);
-  if (error) return { error: "Couldn't remove the account." };
+  if (error) return { error: "The account was not removed. Try again in a minute." };
   await audit(admin, { action: "admin.removed", targetType: "profile", targetId: userId, details: { email: target.email }, actor: me });
   revalidatePath("/admin/management");
   return { error: null };

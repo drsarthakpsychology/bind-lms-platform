@@ -79,7 +79,7 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false }: { mo
       if (!res.ok) {
         const j = (await res.json().catch(() => null)) as { error?: string } | null;
         if (show) states.drop(show.ids);
-        setError(`Nothing changed. ${j?.error ?? "Could not apply."}`);
+        setError(`Nothing changed. ${j?.error ?? "Check your internet, then try again."}`);
         return;
       }
       haptic("success");

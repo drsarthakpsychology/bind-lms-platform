@@ -23,7 +23,7 @@ export async function createCourse(
     .from("courses")
     .insert({ title, is_published: isPublished });
 
-  if (error) return { error: "Could not create the course." };
+  if (error) return { error: "The course was not made. Try again in a minute." };
 
   revalidatePath("/admin/courses");
   return { error: null };
@@ -41,7 +41,7 @@ export async function setCoursePublished(
     .update({ is_published: isPublished })
     .eq("id", courseId);
 
-  if (error) return { error: "Could not update the course." };
+  if (error) return { error: "Not saved. Try again in a minute." };
 
   revalidatePath("/admin/courses");
   revalidatePath(`/admin/courses/${courseId}`);
@@ -83,7 +83,7 @@ export async function renameCourse(
 
   const supabase = await createClient();
   const { error } = await supabase.from("courses").update({ title: clean }).eq("id", courseId);
-  if (error) return { error: "Could not rename the course." };
+  if (error) return { error: "The name was not changed. Try again in a minute." };
 
   revalidatePath(`/admin/courses/${courseId}`);
   revalidatePath("/admin/courses");

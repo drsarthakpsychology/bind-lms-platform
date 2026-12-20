@@ -37,7 +37,7 @@ function useAct() {
     busy.current = true;
     setPending(key);
     setMsg(null);
-    const r = await fn().catch(() => ({ ok: false as const, error: "Could not reach the server." }));
+    const r = await fn().catch(() => ({ ok: false as const, error: "Could not reach the server. Check your internet, then try again." }));
     busy.current = false;
     setPending(null);
     if (!r.ok) setMsg({ tone: "alert", text: r.error });

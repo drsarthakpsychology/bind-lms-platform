@@ -21,7 +21,7 @@ export function RangeDownload({ href, label }: { href: string; label: string }) 
       const res = await fetch(href, { cache: "no-store" });
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
-        setError(typeof body?.error === "string" ? body.error : "Could not make the file. Try again.");
+        setError(typeof body?.error === "string" ? body.error : "The file was not made. Wait a minute, then download again.");
         return;
       }
       const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? "attendance.csv";
@@ -34,7 +34,7 @@ export function RangeDownload({ href, label }: { href: string; label: string }) 
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
-      setError("Could not reach the server. Try again.");
+      setError("Could not reach the server. Check your internet, then download again.");
     } finally {
       setBusy(false);
     }

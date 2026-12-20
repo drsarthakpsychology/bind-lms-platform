@@ -92,7 +92,7 @@ export function EmailCompose({
 
   async function sendTest() {
     setTest({ busy: true, note: null, bad: false });
-    const r = await sendDesignedTest({ subject, designed: payload(), sample: who ? { name: who.name, email: who.email } : undefined }).catch(() => ({ error: "Couldn't reach the server.", to: null }));
+    const r = await sendDesignedTest({ subject, designed: payload(), sample: who ? { name: who.name, email: who.email } : undefined }).catch(() => ({ error: "Could not reach the server. Check your internet, then try again.", to: null }));
     setTest({ busy: false, note: r.error ?? `Test sent to ${r.to}.`, bad: Boolean(r.error) });
   }
 

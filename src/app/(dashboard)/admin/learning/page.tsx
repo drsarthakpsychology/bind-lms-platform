@@ -42,7 +42,7 @@ export default async function LearningInsightsPage() {
       <PageHeader title="Learning insights" description="Each student's self-study: which Notes modules they finished, test scores, what they mix up, and who has gone quiet." />
       {!res.ok ? (
         <p className="rounded-2xl border-2 border-foreground bg-card p-4 text-sm">
-          Learning data could not be loaded right now. Please try again in a few minutes.
+          Learning data did not load. Reload the page in a few minutes.
         </p>
       ) : res.insights.started === 0 ? (
         <p className="rounded-2xl border-2 border-foreground bg-card p-4 text-sm">

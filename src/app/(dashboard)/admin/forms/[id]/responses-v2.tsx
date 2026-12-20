@@ -170,7 +170,7 @@ export function ResponsesV2({
               disabled={draining || !allowance.configured}
               onClick={async () => {
                 setDraining(true);
-                const r = await sendWaitingFormEmails(form.id).catch(() => ({ error: "Couldn't reach the server.", sent: 0, failed: 0, left: waiting }));
+                const r = await sendWaitingFormEmails(form.id).catch(() => ({ error: "Could not reach the server. Check your internet, then try again.", sent: 0, failed: 0, left: waiting }));
                 setDraining(false);
                 setDrainNote(r.error ? r.error : r.sent ? `${r.sent} sent${r.left ? `, ${r.left} still waiting` : ""}.` : "Today's allowance is used up. Try tomorrow.");
                 router.refresh();

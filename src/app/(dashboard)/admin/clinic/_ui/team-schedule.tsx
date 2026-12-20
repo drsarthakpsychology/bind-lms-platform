@@ -93,7 +93,7 @@ function RequestRow({ r, decide, canWrite, teams }: { r: Req; decide: Decide; ca
     setPending(decision);
     setErr(null);
     const apply = decision === "approve" && r.kind === "date" ? { toDate: toDate || null } : decision === "approve" && r.kind === "batch" && toTeam ? { toTeamId: toTeam } : undefined;
-    const x = await decide(r.id, { decision, note: note.trim() || undefined, ...(asChange ? { change: true } : {}), ...(apply ? { apply } : {}) }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
+    const x = await decide(r.id, { decision, note: note.trim() || undefined, ...(asChange ? { change: true } : {}), ...(apply ? { apply } : {}) }).catch(() => ({ ok: false as const, error: "Could not reach the server. Check your internet, then try again." }));
     busy.current = false;
     setPending(null);
     if (!x.ok) setErr(x.error);
@@ -226,7 +226,7 @@ export function TeamScheduleView({ data, update, canWrite }: { data: ClinicTeamS
     busy.current = true;
     setPending(true);
     setMsg(null);
-    const r = await update({ cohortId: data.cohortId }).catch(() => ({ ok: false as const, error: "Could not reach the server." }));
+    const r = await update({ cohortId: data.cohortId }).catch(() => ({ ok: false as const, error: "Could not reach the server. Check your internet, then try again." }));
     busy.current = false;
     setPending(false);
     if (!r.ok) setMsg({ tone: "alert", text: r.error });
@@ -249,8 +249,7 @@ export function TeamScheduleView({ data, update, canWrite }: { data: ClinicTeamS
         {waiting ? (
           <Notice>
             {data.pending.length ? `${data.pending.length} ${data.pending.length === 1 ? "student's" : "students'"} days would change. ` : ""}
-            {data.unplaced ? `${data.unplaced} new ${data.unplaced === 1 ? "student goes" : "students go"} into a new team. ` : ""}
-            Tap Update schedule to apply.
+            {data.unplaced ? `${data.unplaced} new ${data.unplaced === 1 ? "student goes" : "students go"} into a new team.` : ""}
           </Notice>
         ) : (
           <p className="type-small font-semibold">The schedule is up to date.</p>

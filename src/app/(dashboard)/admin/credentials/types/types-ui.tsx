@@ -48,7 +48,7 @@ export function TypesAdmin({ types, courses, modules }: { types: AchievementRow[
     setBusy(a.id);
     setNote(null);
     flipped.set([a.id], next);
-    const r = await setAchievementEnabled(a.id, next).catch(() => ({ error: "Couldn't reach the server." }));
+    const r = await setAchievementEnabled(a.id, next).catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
     setBusy(null);
     if (r.error) {
       flipped.drop([a.id]);
@@ -219,7 +219,7 @@ function TypeForm({ open, editing, courses, modules, onClose, onSaved }: { open:
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const res = await saveAchievement({ id: editing?.id, type, title, description, module_id: module || null, course_id: course || null, icon: icon || null, tone, requirements: req() }).catch(() => ({ error: "Couldn't reach the server." }));
+    const res = await saveAchievement({ id: editing?.id, type, title, description, module_id: module || null, course_id: course || null, icon: icon || null, tone, requirements: req() }).catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
     setBusy(false);
     if (res.error) return setError(res.error);
     onSaved(editing ? "Saved." : `${title} made.`);
@@ -331,7 +331,7 @@ function SignatureUpload({ achievementId, has }: { achievementId: string; has: b
     const reader = new FileReader();
     reader.onload = async () => {
       setBusy(true);
-      const res = await saveSignatureAsset(achievementId, String(reader.result), f.name.replace(/\.[^.]+$/, "")).catch(() => ({ error: "Couldn't reach the server." }));
+      const res = await saveSignatureAsset(achievementId, String(reader.result), f.name.replace(/\.[^.]+$/, "")).catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
       setBusy(false);
       setMsg(res.error ?? "Signature saved.");
     };
@@ -388,7 +388,7 @@ function Eligible({ a, onClose }: { a: AchievementRow; onClose: () => void }) {
                     type="button"
                     className={btn.quiet}
                     onClick={async () => {
-                      const res = await createCertificateDraft(r.id, a.id).catch(() => ({ error: "Couldn't reach the server." }));
+                      const res = await createCertificateDraft(r.id, a.id).catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
                       setMade((m) => ({ ...m, [r.id]: res.error ?? "Draft made" }));
                     }}
                   >

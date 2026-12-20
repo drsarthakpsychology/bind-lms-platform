@@ -40,7 +40,7 @@ export function SupervisionReview({ entries, v2 = false }: { entries: Entry[]; v
       if (!res.ok) {
         const j = (await res.json().catch(() => null)) as { error?: string } | null;
         decided.drop([id]);
-        setError(`Not saved, it went back. ${j?.error ?? "Could not update."}`);
+        setError(`Not saved, it went back. ${j?.error ?? "Check your internet, then try again."}`);
         return;
       }
       haptic("success");

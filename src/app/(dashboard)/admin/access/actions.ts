@@ -20,7 +20,7 @@ export async function setScopeFor(userIds: string[], scope: "full" | "lectures_o
   const ids = clean(userIds);
   if (!ids.length) return { error: "Tick at least one student.", done: 0 };
   const { data, error } = await createAdminClient().from("profiles").update({ scope }).in("id", ids).eq("role", "student").select("id");
-  if (error) return { error: "Could not change access.", done: 0 };
+  if (error) return { error: "Access was not changed. Try again in a minute.", done: 0 };
   refresh();
   return { error: null, done: data?.length ?? 0 };
 }
@@ -36,7 +36,7 @@ export async function setFeatureFor(userIds: string[], feature: string, off: boo
   const { error } = off
     ? await admin.from("access_blocks").upsert(ids.map((user_id) => ({ user_id, feature, created_by: me.id })), { onConflict: "user_id,feature", ignoreDuplicates: true })
     : await admin.from("access_blocks").delete().eq("feature", feature).in("user_id", ids);
-  if (error) return { error: error.code === "42P01" ? "Run the new database step (2026_11_access_doubts.sql) first." : "Could not save.", done: 0 };
+  if (error) return { error: error.code === "42P01" ? "Run the new database step (2026_11_access_doubts.sql) first." : "Not saved. Try again in a minute.", done: 0 };
   refresh();
   return { error: null, done: ids.length };
 }
@@ -49,7 +49,7 @@ export async function resetFor(userIds: string[], key: ResetKey): Promise<Result
   const ids = clean(userIds);
   if (!ids.length) return { error: "Tick at least one student.", done: 0 };
   const { error } = await createAdminClient().from(r.table).delete().in("user_id", ids);
-  if (error) return { error: "Could not reset.", done: 0 };
+  if (error) return { error: "Nothing was reset. Try again in a minute.", done: 0 };
   refresh();
   revalidatePath("/admin/activity");
   return { error: null, done: ids.length };

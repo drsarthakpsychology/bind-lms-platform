@@ -215,7 +215,7 @@ export async function issueCertificateToAnyone(input: AnyoneCertInput): Promise<
   try {
     await putCredentialAsset(key, pdf, "application/pdf");
   } catch {
-    return { error: "Couldn't save the PDF. Try again." };
+    return { error: "The PDF was not saved. Try again in a minute." };
   }
   const now = new Date().toISOString();
   const studentId = (student?.id as string | undefined) ?? null;

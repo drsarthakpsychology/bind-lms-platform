@@ -294,7 +294,7 @@ function RowActions({ row, status, canWrite, patcher, compact = false }: { row: 
     setNote(null);
     patcher.fail(null);
     patcher.set([id], show);
-    const r = await save().catch(() => ({ error: "Couldn't reach the server." }));
+    const r = await save().catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
     setBusy(false);
     if (r.error) {
       patcher.drop([id]);
@@ -315,7 +315,7 @@ function RowActions({ row, status, canWrite, patcher, compact = false }: { row: 
     setBusy(true);
     setNote(null);
     patcher.fail(null);
-    const r = await revokeStudioCertificate(row.credentialId, reason).catch(() => ({ error: "Couldn't reach the server." }));
+    const r = await revokeStudioCertificate(row.credentialId, reason).catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
     setBusy(false);
     if (r.error) {
       const text = `Not revoked, it is still live. ${r.error}`;
@@ -333,7 +333,7 @@ function RowActions({ row, status, canWrite, patcher, compact = false }: { row: 
   async function resend() {
     if (busy) return;
     setBusy(true);
-    const r = await resendStudioCertificate(row.credentialId, true).catch(() => ({ error: "Couldn't reach the server.", notified: false, delivery: null }));
+    const r = await resendStudioCertificate(row.credentialId, true).catch(() => ({ error: "Could not reach the server. Check your internet, then try again.", notified: false, delivery: null }));
     setBusy(false);
     if (r.error) return setNote({ tone: "alert", text: `Not sent. ${r.error}` });
     const d = r.delivery;
@@ -440,7 +440,7 @@ export function SendWaiting({ waiting, canWrite, emailOn }: { waiting: number; c
           disabled={busy || !emailOn}
           onClick={async () => {
             setBusy(true);
-            const r = await sendWaitingCertificateEmails().catch(() => ({ error: "Couldn't reach the server.", sent: 0, left: waiting }));
+            const r = await sendWaitingCertificateEmails().catch(() => ({ error: "Could not reach the server. Check your internet, then try again.", sent: 0, left: waiting }));
             setBusy(false);
             setNote(r.error ? r.error : r.sent ? `${r.sent} sent${r.left ? `, ${r.left} still waiting` : ""}.` : "Today's email allowance is used up. Try tomorrow.");
             router.refresh();

@@ -21,7 +21,7 @@ export async function saveDefaultSignatories(list: DefaultSignatory[]): Promise<
   if (!clean.length) return { error: "Add at least one signatory with a name." };
   const admin = createAdminClient();
   const { error } = await admin.from("admin_settings").upsert({ key: SIGNATORIES_KEY, value: clean, updated_at: new Date().toISOString(), updated_by: me.id }, { onConflict: "key" });
-  if (error) return { error: "Couldn't save. Try again." };
+  if (error) return { error: "Not saved. Try again in a minute." };
   await audit(admin, { action: "certificate.signatories_saved", targetType: "setting", targetId: SIGNATORIES_KEY, details: { names: clean.map((s) => s.name) }, actor: me });
   revalidatePath("/admin/credentials/settings");
   revalidatePath("/admin/credentials/studio");
@@ -50,7 +50,7 @@ export async function uploadSignatureImage(labelText: string, dataUrl: string): 
       .insert({ slug: s, type: "certificate", title: `Signature: ${name}`, description: null, requirements: {}, enabled: false, tone: "ink" })
       .select("id")
       .single();
-    if (ins.error || !ins.data) return { error: "Couldn't save the signature." };
+    if (ins.error || !ins.data) return { error: "The signature was not saved. Try again in a minute." };
     id = ins.data.id as string;
   }
   const r = await saveSignatureAsset(id, dataUrl, name);

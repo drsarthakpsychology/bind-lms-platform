@@ -106,11 +106,11 @@ export async function enrollStudent(
         { onConflict: "user_id,course_id" },
       );
 
-    if (error) return { error: "Could not enroll the student." };
+    if (error) return { error: "The student was not added. Try again in a minute." };
     revalidatePath(`/admin/courses/${courseId}`);
     return { error: null };
   } catch {
-    return { error: "Could not enroll the student." };
+    return { error: "The student was not added. Try again in a minute." };
   }
 }
 

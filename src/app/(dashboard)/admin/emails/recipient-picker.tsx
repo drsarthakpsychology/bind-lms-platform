@@ -26,7 +26,7 @@ export function RecipientPicker({
     let alive = true;
     loadRecipientData().then((d) => {
       if (alive) setData(d);
-    }).catch(() => alive && setError("Could not load the roster."));
+    }).catch(() => alive && setError("The student list did not load. Reload the page."));
     return () => {
       alive = false;
     };

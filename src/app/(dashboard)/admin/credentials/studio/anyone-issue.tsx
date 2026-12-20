@@ -40,7 +40,7 @@ export function AnyoneIssue({ canWrite, today, signatures }: { canWrite: boolean
 
   async function makePreview(open: boolean) {
     setBusy("preview");
-    const r = await previewCertificateToAnyone(input).catch(() => ({ error: "Couldn't reach the server.", dataUrl: undefined }));
+    const r = await previewCertificateToAnyone(input).catch(() => ({ error: "Could not reach the server. Check your internet, then try again.", dataUrl: undefined }));
     setBusy(null);
     if (r.error || !r.dataUrl) return setMsg({ tone: "alert", text: r.error ?? "No preview." });
     const bytes = Uint8Array.from(atob(r.dataUrl.split(",")[1] ?? ""), (c) => c.charCodeAt(0));
