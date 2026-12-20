@@ -32,6 +32,9 @@ import { GET as whyGet } from "./admin/opd/why/route";
 import { GET as historyGet } from "./admin/opd/history/route";
 import { PUT as availability } from "./opd/availability/route";
 import { PATCH as cohortPatch } from "../admin/cohorts/[id]/route";
+import { dayAction, setRules } from "@/lib/clinic/engine/ops";
+import { clinicDb } from "@/lib/clinic/db";
+import { ApiFail } from "@/lib/app-api/respond";
 
 /** Monday 14 Dec 2026, 09:00 India time. */
 const NOW = instant("2026-12-14", "09:00");
@@ -248,6 +251,22 @@ describe("before the OPD planning database update", () => {
   });
 });
 
+describe("writes name their cohort", () => {
+  it("a write with no cohort is refused instead of going to the newest cohort", async () => {
+    const owner = { id: ADMIN_ID, role: "admin" };
+    for (const p of [
+      dayAction(clinicDb(), owner, { cohortId: "", action: "add", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 }, NOW),
+      setRules(clinicDb(), owner, { cohortId: null as never, holdDays: 3 }, NOW),
+    ]) {
+      const e = await p.then(() => null, (x: unknown) => x);
+      expect(e).toBeInstanceOf(ApiFail);
+      expect((e as ApiFail).message).toBe("Pick a cohort first.");
+    }
+    expect(tables().clinic_opd_assignments!).toHaveLength(0);
+    expect(tables().clinic_opd_settings![0]!.hold_days).toBe(2);
+  });
+});
+
 describe("completing a cohort", () => {
   it("marks it completed and reopens it, recorded in the history", async () => {
     tables().cohort_members!.push({ cohort_id: COHORT, user_id: ADMIN_ID, added_at: "2026-11-01T00:00:00Z" });
@@ -259,5 +278,19 @@ describe("completing a cohort", () => {
     expect(tables().cohorts![0]).toMatchObject({ status: "active", completed_at: null });
     expect(tables().clinic_opd_events!.filter((e) => e.entity === "cohort").map((e) => e.action)).toEqual(["completed", "reopened"]);
     expect((await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.view, { reopen: true }, "PATCH", { id: COHORT })).status).toBe(403);
+  });
+
+  it("reopens only a completed cohort; completes only one that is not", async () => {
+    const reopen = await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.admin, { reopen: true }, "PATCH", { id: COHORT });
+    expect(reopen.status).toBe(409);
+    expect(tables().cohorts![0]!.reopened_at).toBeUndefined();
+    await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.admin, { complete: true }, "PATCH", { id: COHORT });
+    expect((await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.admin, { complete: true }, "PATCH", { id: COHORT })).status).toBe(409);
+  });
+
+  it("is Super Admin only, even for a View Admin with the cohorts permission", async () => {
+    tables().staff_permissions!.push({ id: "g2", user_id: VIEW_ID, permission: "cohorts.manage", cohort_id: null });
+    expect((await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.view, { complete: true }, "PATCH", { id: COHORT })).status).toBe(403);
+    expect(tables().cohorts![0]!.completed_at).toBeNull();
   });
 });

@@ -9,7 +9,8 @@ import { addDays, hhmm, localDate, localTime, weekday } from "../time";
 import { checkPlan } from "./check";
 import { fmtSeat } from "./explain";
 import { cohortCompleted, modeOf, opdSettingsRaw, softOpd } from "./guard";
-import { cohortName, loadCohort, type Loaded } from "./load";
+import { cohortName, loadCohort, opdEndTime, type Loaded } from "./load";
+import type { SessionRow } from "../types";
 import { callApply, type ApplyResult } from "./apply";
 import { sendScheduleNotices, type NoticeReport } from "./notify";
 import { inputHash, planOpd } from "./plan";
@@ -402,6 +403,24 @@ export function weeklyDue(now: number, day: number, time: string, lastOn: string
   return !lastOn || lastOn < on ? on : null;
 }
 
+/** Longest a marked cohort waits: a run at most this long after the first waiting mark, however often marks come. */
+export const DIRTY_MAX_WAIT_MS = 10 * 60_000;
+
+/**
+ * A marked cohort is planned 2 minutes after its newest mark (a burst plans once), but never later than
+ * 10 minutes after the first waiting mark. dirty_since counts only when it is from after the last run
+ * (before 2026_12_20_opd_marks_and_notices.sql there is none and the newest mark is used).
+ */
+export function dirtyDue(row: Record<string, unknown>, now: number): boolean {
+  const at = typeof row.dirty_at === "string" ? Date.parse(row.dirty_at) : NaN;
+  if (!Number.isFinite(at)) return false;
+  if (now - at >= DIRTY_DELAY_MS) return true;
+  const since = typeof row.dirty_since === "string" ? Date.parse(row.dirty_since) : NaN;
+  const lastRun = typeof row.last_run_at === "string" ? Date.parse(row.last_run_at) : -Infinity;
+  const first = Number.isFinite(since) && since >= lastRun && since <= at ? since : at;
+  return now - first >= DIRTY_MAX_WAIT_MS;
+}
+
 export type CronReport = { ok: boolean; cohorts: number; runs: { cohortId: string; trigger: string; status: string }[]; notices: number; errors: string[]; note?: string };
 
 /**
@@ -433,26 +452,48 @@ export async function runOpdCron(deps: PlanDeps): Promise<CronReport> {
       const time = typeof row.weekly_run_time === "string" ? row.weekly_run_time : "18:00";
       const weekOn = weeklyDue(now, day, time, (row.last_weekly_on as string | null) ?? null);
       if (weekOn) {
+        const prev = (row.last_weekly_on as string | null) ?? null;
         const q = db.from("clinic_opd_settings").update({ last_weekly_on: weekOn }).eq("cohort_id", cohortId);
-        const claimed = await (row.last_weekly_on ? q.lt("last_weekly_on", weekOn) : q.is("last_weekly_on", null)).select("cohort_id");
+        const claimed = await (prev ? q.lt("last_weekly_on", weekOn) : q.is("last_weekly_on", null)).select("cohort_id");
         if (claimed.data?.length) {
           const r = await runPlanner(deps, cohortId, { trigger: "weekly", actor: null, reasons: [`weekly:${weekOn}`], record: true });
+          // Another run was working: give the week's slot back so the next tick runs it.
+          if (r.status === "busy") await db.from("clinic_opd_settings").update({ last_weekly_on: prev }).eq("cohort_id", cohortId).eq("last_weekly_on", weekOn);
           report.runs.push({ cohortId, trigger: "weekly", status: r.status });
           continue;
         }
       }
       const topUps = row.auto_topups !== false;
+      const once = async (key: string) => {
+        const done = softOpd(await db.from("clinic_opd_runs").select("id").eq("cohort_id", cohortId).contains("reasons", [key]).limit(1), [] as { id: string }[]);
+        return Boolean(done && !done.length);
+      };
+      // A missed visit: on the first tick after that session ends, once per session (only when someone had a day in it).
+      if (topUps) {
+        let ran = false;
+        for (const batch of ["morning", "evening"] as const) {
+          const had = softOpd(await db.from("clinic_opd_assignments").select("id").eq("cohort_id", cohortId).eq("state", "published").eq("date", today).eq("batch", batch).limit(1), [] as { id: string }[]);
+          if (!had?.length) continue;
+          const sessions = softOpd(await db.from("clinic_sessions").select("*").contains("cohort_ids", [cohortId]).eq("date", today), [] as SessionRow[]) ?? [];
+          if (localTime(now) < opdEndTime(sessions, row, today, batch)) continue;
+          const key = `missed:${today}:${batch}`;
+          if (!(await once(key))) continue;
+          const r = await runPlanner(deps, cohortId, { trigger: "missed", actor: null, reasons: [key], record: true });
+          report.runs.push({ cohortId, trigger: "missed", status: r.status });
+          ran = true;
+          break;
+        }
+        if (ran) continue;
+      }
       if (topUps && localTime(now) >= DAILY_FROM) {
         const key = `daily:${today}`;
-        const done = softOpd(await db.from("clinic_opd_runs").select("id").eq("cohort_id", cohortId).contains("reasons", [key]).limit(1), [] as { id: string }[]);
-        if (done && !done.length) {
+        if (await once(key)) {
           const r = await runPlanner(deps, cohortId, { trigger: "missed", actor: null, reasons: [key], record: true });
           report.runs.push({ cohortId, trigger: "missed", status: r.status });
           continue;
         }
       }
-      const dirtyAt = typeof row.dirty_at === "string" ? Date.parse(row.dirty_at) : NaN;
-      if (topUps && Number.isFinite(dirtyAt) && now - dirtyAt >= DIRTY_DELAY_MS) {
+      if (topUps && dirtyDue(row, now)) {
         const reasons = Array.isArray(row.dirty_reasons) ? (row.dirty_reasons as unknown[]).map(String) : [];
         const trigger: ClinicOpdRunTrigger = reasons.includes("finish") ? "finish" : "dirty";
         const r = await runPlanner(deps, cohortId, { trigger, actor: null, reasons });

@@ -8,7 +8,7 @@ vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => ({ from: () =
 
 import type { TestDb } from "@/lib/app-api/test-db";
 import { ApiFail } from "@/lib/app-api/respond";
-import { ADMIN, COHORT, seedOpd, sid } from "./server-testkit";
+import { ADMIN, COHORT, seedOpd, sid, withApply } from "./server-testkit";
 import { ENGINE_MODE, engineModeOf, markOpdDirty, refuseInEngineMode, withoutLogged } from "./guard";
 import { generate, moveAssignment, publishPlan, setBatch } from "../admin";
 import { openRound } from "../rounds";
@@ -86,15 +86,30 @@ describe("the engine guard", () => {
     expect(await withoutLogged(db, ["a1", "a2"])).toEqual(["a2"]);
   });
 
-  it("marks the cohort for re-planning only while the planner runs, keeping the reasons", async () => {
-    expect(await markOpdDirty(db, COHORT, "leave", NOW)).toBe(true);
-    expect(await markOpdDirty(db, COHORT, "quota", NOW + 1000)).toBe(true);
+  it("marks the cohort in one database step that adds the reason (two marks at once both count)", async () => {
+    withApply(db, "2026-12-14");
+    await Promise.all([markOpdDirty(db, COHORT, "leave", NOW), markOpdDirty(db, COHORT, "quota", NOW)]);
     const s = T().clinic_opd_settings![0]!;
     expect(s.dirty_reasons).toEqual(["leave", "quota"]);
-    expect(s.dirty_at).toBe(new Date(NOW + 1000).toISOString());
+    expect(s.dirty_at).toBeTruthy();
+    // Nothing is read first: every call went to the database function.
+    expect(db.log.filter((l) => l.table === "clinic_opd_settings")).toHaveLength(0);
     s.engine_mode = "off";
     s.dirty_at = null;
     expect(await markOpdDirty(db, COHORT, "leave", NOW)).toBe(false);
+    expect(s.dirty_at).toBeNull();
+  });
+
+  it("before the marks function exists: one update with no read, the time only, reasons never written over", async () => {
+    withApply(db, "2026-12-14", [], { marks: false });
+    const s = T().clinic_opd_settings![0]!;
+    s.dirty_reasons = ["leave"];
+    expect(await markOpdDirty(db, COHORT, "quota", NOW)).toBe(true);
+    expect(s.dirty_at).toBe(new Date(NOW).toISOString());
+    expect(s.dirty_reasons).toEqual(["leave"]);
+    s.engine_mode = "off";
+    s.dirty_at = null;
+    expect(await markOpdDirty(db, COHORT, "quota", NOW)).toBe(false);
     expect(s.dirty_at).toBeNull();
   });
 });

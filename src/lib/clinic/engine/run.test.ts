@@ -15,7 +15,8 @@ vi.mock("./check", async (orig) => {
 import type { NotifyInput, NotifyReport } from "@/lib/notify/send";
 import type { TestDb } from "@/lib/app-api/test-db";
 import { ADMIN, COHORT, runningKeyHook, seedOpd, sid, withApply, type ApplyCall, type SeedOpts } from "./server-testkit";
-import { applyProposal, discardProposal, impossibleDays, runOpdCron, runPlanner, weeklyDue, type PlanDeps } from "./run";
+import { applyProposal, dirtyDue, discardProposal, impossibleDays, runOpdCron, runPlanner, weeklyDue, type PlanDeps } from "./run";
+import { sendScheduleNotices } from "./notify";
 import { loadCohort } from "./load";
 import { instant } from "../time";
 
@@ -305,6 +306,70 @@ describe("triggers (cron)", () => {
     deps.now = instant("2026-12-14", "06:02");
     expect((await runOpdCron(deps)).runs).toEqual([{ cohortId: COHORT, trigger: "finish", status: "applied" }]);
     expect(T().clinic_opd_settings![0]!.dirty_at).toBeNull();
+  });
+
+  it("a missed visit is replaced on the first tick after its session ends, not the next day", async () => {
+    setup({ students: 1, settings: { last_weekly_on: "2026-12-13" } }, instant("2026-12-14", "13:50"));
+    T().clinic_opd_assignments!.push(
+      { id: "today-1", cohort_id: COHORT, user_id: sid(0), date: TODAY, batch: "morning", state: "published", origin: "legacy", pinned: false },
+      { id: "later-1", cohort_id: COHORT, user_id: sid(0), date: "2026-12-16", batch: "morning", state: "published", origin: "legacy", pinned: false },
+    );
+    // Before the morning session ends (2 pm): no missed-day plan.
+    const early = await runOpdCron(deps);
+    expect(early.runs.some((r) => r.trigger === "missed" && runs().some((x) => (x.reasons as string[])?.includes("missed:2026-12-14:morning")))).toBe(false);
+    deps.now = instant("2026-12-14", "14:10");
+    const after = await runOpdCron(deps);
+    expect(after.runs).toEqual([{ cohortId: COHORT, trigger: "missed", status: "applied" }]);
+    const mine = days().filter((d) => d.user_id === sid(0));
+    // The missed row stays; one more day replaces it, never on the same date.
+    expect(mine.map((d) => d.id)).toEqual(expect.arrayContaining(["today-1", "later-1"]));
+    expect(mine).toHaveLength(3);
+    expect(mine.filter((d) => d.date === TODAY)).toHaveLength(1);
+    // Once per session.
+    expect((await runOpdCron(deps)).runs.some((r) => r.trigger === "missed" && r.status !== "noop" && r.status !== "skipped")).toBe(false);
+  });
+
+  it("a weekly run that finds another run working gives the week back and runs on the next tick", async () => {
+    setup({ settings: { last_weekly_on: "2026-12-06" } }, instant("2026-12-14", "06:00"));
+    T().clinic_opd_runs!.push({ id: "r-busy", cohort_id: COHORT, status: "running", running_key: COHORT, started_at: new Date(deps.now - 60_000).toISOString() });
+    expect((await runOpdCron(deps)).runs).toEqual([{ cohortId: COHORT, trigger: "weekly", status: "busy" }]);
+    expect(T().clinic_opd_settings![0]!.last_weekly_on).toBe("2026-12-06");
+    Object.assign(runs().find((r) => r.id === "r-busy")!, { status: "applied", running_key: null });
+    expect((await runOpdCron(deps)).runs).toEqual([{ cohortId: COHORT, trigger: "weekly", status: "applied" }]);
+    expect(T().clinic_opd_settings![0]!.last_weekly_on).toBe("2026-12-13");
+  });
+
+  it("marks that keep coming every minute still plan within 10 minutes of the first", () => {
+    const now = NOW;
+    const iso = (ms: number) => new Date(ms).toISOString();
+    expect(dirtyDue({ dirty_at: iso(now - 60_000), dirty_since: iso(now - 5 * 60_000) }, now)).toBe(false);
+    expect(dirtyDue({ dirty_at: iso(now - 60_000), dirty_since: iso(now - 10 * 60_000) }, now)).toBe(true);
+    expect(dirtyDue({ dirty_at: iso(now - 3 * 60_000) }, now)).toBe(true);
+    // A first mark from before the last run does not count.
+    expect(dirtyDue({ dirty_at: iso(now - 60_000), dirty_since: iso(now - 20 * 60_000), last_run_at: iso(now - 15 * 60_000) }, now)).toBe(false);
+    expect(dirtyDue({ dirty_at: null }, now)).toBe(false);
+  });
+
+  it("two sweeps at the same moment never pass the 2-a-day limit", async () => {
+    const at = new Date(NOW - 3_600_000).toISOString();
+    T().clinic_opd_events!.push(
+      { id: "s1", cohort_id: COHORT, user_id: sid(0), entity: "assignment", action: "added", to_date: "2026-12-21", to_batch: "morning", created_at: at, notified_at: at, notification_key: "k1" },
+      { id: "u1", cohort_id: COHORT, user_id: sid(0), entity: "assignment", action: "added", to_date: "2026-12-22", to_batch: "morning", created_at: at, notified_at: null },
+      { id: "u2", cohort_id: COHORT, user_id: sid(0), entity: "assignment", action: "added", to_date: "2026-12-23", to_batch: "morning", created_at: at, notified_at: null },
+    );
+    // Both sweeps read the waiting rows before either sends.
+    const slowNotify = deps.notify;
+    deps.notify = async (i) => (await new Promise((r) => setTimeout(r, 5)), slowNotify(i));
+    await Promise.all([sendScheduleNotices(db, COHORT, NOW, deps.notify), sendScheduleNotices(db, COHORT, NOW, deps.notify)]);
+    expect(sent).toHaveLength(1);
+    expect(T().clinic_opd_events!.filter((e) => e.notified_at)).toHaveLength(3);
+  });
+
+  it("a failed send puts the rows back for the next sweep", async () => {
+    T().clinic_opd_events!.push({ id: "u1", cohort_id: COHORT, user_id: sid(0), entity: "assignment", action: "added", to_date: "2026-12-22", to_batch: "morning", created_at: new Date(NOW).toISOString(), notified_at: null });
+    const r = await sendScheduleNotices(db, COHORT, NOW, async () => ({ error: "provider down", created: 0, emailed: 0, emailFailed: 0, batchId: null }));
+    expect(r.errors).toHaveLength(1);
+    expect(T().clinic_opd_events![0]!.notified_at).toBeNull();
   });
 
   it("holds a student's third notice of the day and sends it the next day", async () => {

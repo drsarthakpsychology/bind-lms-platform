@@ -16,10 +16,11 @@ export const GET = appRoute<{ id: string }>({ auth: "admin" }, async ({ user, pa
 
 /**
  * PATCH /api/app/v1/admin/cohorts/:id { complete: true } | { reopen: true }, reason?: mark the cohort
- * completed (view only: OPD planning, notices and emails stop) or reopen it. Super Admin, or a View Admin
- * with "cohorts.manage". Answers the cohort as GET does.
+ * completed (view only: OPD planning, notices and emails stop) or reopen it. Super Admin only (checked
+ * inside: this path is a bearer route). Answers the cohort as GET does.
  */
 export const PATCH = appRoute<{ id: string }>({ auth: "bearer" }, async ({ user, params, body, limitWrite }): Promise<AdminCohortDetail> => {
+  if (!isSuperAdmin(user.profile)) throw new ApiFail("forbidden", "Only the Super Admin can complete or reopen a cohort.");
   if (!isUuid(params.id)) throw new ApiFail("not_found");
   const b = await body(completeSchema, 2 * 1024);
   await limitWrite(`app:admin-cohort:${user.profile.id}`, 30);

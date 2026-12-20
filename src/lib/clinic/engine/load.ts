@@ -1,7 +1,8 @@
 import "server-only";
 import { chunk, cohortStudents, fetchAll, must, namesOf, type Db } from "../data";
 import { buildEngineInput, type OpdAssignmentRow, type OpdAwayRow, type OpdBundle, type OpdCancelledRow, type OpdCaseLogRow, type OpdCaseRecordRow, type OpdEventRow, type OpdMemberRow, type OpdQuotaRow, type OpdSettingsRow, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
-import { addDays, localDate } from "../time";
+import { addDays, hhmm, localDate, localTime } from "../time";
+import { timesOf } from "../teams";
 import { batchOfKind } from "../timetable";
 import type { AttendanceRow, LeaveRow, SessionRow } from "../types";
 import type { EngineInput } from "./types";
@@ -177,11 +178,30 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
   const strangers = assignments.filter((a) => !students.has(a.user_id) && a.date >= today);
   const taken = new Map<string, number>();
   for (const a of strangers) taken.set(`${a.date}|${a.batch}`, (taken.get(`${a.date}|${a.batch}`) ?? 0) + 1);
-  const input: EngineInput = taken.size ? { ...built, sessions: built.sessions.map((x) => (taken.has(`${x.date}|${x.batch}`) ? { ...x, seats: Math.max(0, x.seats - taken.get(`${x.date}|${x.batch}`)!) } : x)) } : built;
+  // A visit today whose session has ended with no scan and no log was missed: it no longer counts as a
+  // planned visit, so the planner can replace it now instead of tomorrow. The row stays (history, seat),
+  // and that student gets no other day today.
+  const clock = localTime(now);
+  const missed = built.current.filter((d) => d.date === today && !d.logged && !d.attended && clock >= opdEndTime(sessions, raw, today, d.batch));
+  for (const d of missed) taken.set(`${d.date}|${d.batch}`, (taken.get(`${d.date}|${d.batch}`) ?? 0) + 1);
+  const missedIds = new Set(missed.map((d) => d.id));
+  const missedUsers = new Set(missed.map((d) => d.userId));
+  const input: EngineInput = {
+    ...built,
+    sessions: taken.size ? built.sessions.map((x) => (taken.has(`${x.date}|${x.batch}`) ? { ...x, seats: Math.max(0, x.seats - taken.get(`${x.date}|${x.batch}`)!) } : x)) : built.sessions,
+    current: missed.length ? built.current.filter((d) => !missedIds.has(d.id)) : built.current,
+    students: missed.length ? built.students.map((st) => (missedUsers.has(st.userId) && !st.away.includes(today) ? { ...st, away: [...st.away, today].sort() } : st)) : built.students,
+  };
   if (strangers.length) {
     for (const n of await namesOf(db, [...new Set(strangers.map((a) => a.user_id))])) names.set(n[0], n[1]);
   }
   return { bundle, input, settings, names, assignments, strangers: strangers.map((a) => ({ id: a.id, userId: a.user_id, date: a.date, batch: a.batch })) };
+}
+
+/** When today's OPD session of that time of day ends: the session's own end, else the cohort's time of day. */
+export function opdEndTime(sessions: readonly SessionRow[], settings: unknown, date: string, batch: "morning" | "evening"): string {
+  const s = sessions.find((x) => x.date === date && batchOfKind(x.kind) === batch && x.status !== "cancelled");
+  return s ? hhmm(s.end_time) : timesOf(settings)[batch].end;
 }
 
 /** The cohort's name (for alerts). */

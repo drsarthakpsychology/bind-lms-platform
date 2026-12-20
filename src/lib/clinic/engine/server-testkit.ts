@@ -105,9 +105,32 @@ export function runningKeyHook(db: TestDb): void {
 export type ApplyCall = Record<string, unknown>;
 
 /** clinic_opd_apply in memory. `today` is the India date the function would see. */
-export function withApply(db: TestDb, today: string, calls: ApplyCall[] = []): TestDb & { rpc: (fn: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error: { code?: string; message?: string } | null }> } {
+export function withApply(db: TestDb, today: string, calls: ApplyCall[] = [], opts: { marks?: boolean; notices?: boolean } = {}): TestDb & { rpc: (fn: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error: { code?: string; message?: string } | null }> } {
   const t = () => db.tables;
   const rpc = async (fn: string, a: Record<string, unknown> = {}) => {
+    if (fn === "clinic_opd_mark_dirty" && opts.marks !== false) {
+      const s = (t().clinic_opd_settings ?? []).find((r) => r.cohort_id === a.p_cohort);
+      if (!s || s.engine_mode === "off" || s.engine_mode === undefined) return { data: false, error: null };
+      const stamp = new Date().toISOString();
+      const lastRun = s.last_run_at ? String(s.last_run_at) : "";
+      s.dirty_since = !s.dirty_at ? stamp : !s.dirty_since || String(s.dirty_since) < lastRun ? s.dirty_at : s.dirty_since;
+      s.dirty_at = stamp;
+      s.dirty_reasons = [...new Set([...((s.dirty_reasons as string[]) ?? []), String(a.p_reason)])].sort().slice(0, 50);
+      return { data: true, error: null };
+    }
+    if (fn === "clinic_opd_claim_notice" && opts.notices !== false) {
+      const evs = t().clinic_opd_events ?? [];
+      const sent = new Set(evs.filter((e) => e.cohort_id === a.p_cohort && e.user_id === a.p_user && e.notification_key && String(e.notified_at ?? "") >= String(a.p_day_start)).map((e) => e.notification_key));
+      if (sent.size >= Number(a.p_max)) return { data: [], error: null };
+      const ids: string[] = [];
+      for (const e of evs) {
+        if ((a.p_ids as string[]).includes(String(e.id)) && e.cohort_id === a.p_cohort && e.user_id === a.p_user && !e.notified_at) {
+          Object.assign(e, { notified_at: new Date().toISOString(), notification_key: a.p_key, channels: ["in_app", "push"] });
+          ids.push(String(e.id));
+        }
+      }
+      return { data: ids, error: null };
+    }
     if (fn !== "clinic_opd_apply") return { data: null, error: { code: "PGRST202", message: `Could not find the function public.${fn}` } };
     calls.push(a);
     const s = (t().clinic_opd_settings ?? []).find((r) => r.cohort_id === a.p_cohort);

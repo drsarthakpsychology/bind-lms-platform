@@ -31,6 +31,12 @@ import { getRules, patchStudent, saveRules, saveStartRules } from "./students";
  * test cohort; a completed cohort is view only.
  */
 
+/** Writes name their cohort: never the "newest cohort" default that reads use. */
+export async function writeCohort(db: Db, cohortId: string | null | undefined): Promise<string> {
+  if (!cohortId) throw new ApiFail("bad_request", "Pick a cohort first.", { fields: ["cohortId"] });
+  return requireCohort(db, cohortId);
+}
+
 const deps = (db: Db, now: number): PlanDeps => ({ db, now, notify: sendNotifications });
 
 async function writable(db: Db, who: Who, cohortId: string, permission: "opd.schedule" | "opd.settings" | "cohorts.manage" = "opd.schedule"): Promise<void> {
@@ -49,13 +55,13 @@ export async function rules(db: Db, cohort: string | null): Promise<ClinicOpdRul
 }
 
 export async function setRules(db: Db, who: Who, body: ClinicOpdRulesBody, now: number): Promise<ClinicOpdRules> {
-  await requireCohort(db, body.cohortId);
+  await writeCohort(db, body.cohortId);
   await writable(db, who, body.cohortId, "opd.settings");
   return saveRules(db, body, who!.id, now);
 }
 
 export async function setStartRules(db: Db, who: Who, body: ClinicOpdStartRulesBody, now: number): Promise<ClinicOpdRules> {
-  await requireCohort(db, body.cohortId);
+  await writeCohort(db, body.cohortId);
   await writable(db, who, body.cohortId, "opd.settings");
   return saveStartRules(db, body, who!.id, now);
 }
@@ -86,7 +92,7 @@ function outcomeError(o: RunOutcome): ApiFail | null {
 
 /** "Plan now": runs at once (Show me first stores a proposal; On writes). The answer is the run, refused or not. */
 export async function planNow(db: Db, who: Who, body: { cohortId: string; version?: number }, now: number): Promise<ClinicOpdRun> {
-  await requireCohort(db, body.cohortId);
+  await writeCohort(db, body.cohortId);
   await writable(db, who, body.cohortId);
   const raw = await opdSettingsRaw(db, body.cohortId);
   if (!raw) throw new ApiFail("unavailable", OPD_NOT_READY);
@@ -128,7 +134,7 @@ export async function discardRun(db: Db, who: Who, runId: string, now: number): 
 }
 
 export async function studentPatch(db: Db, who: Who, userId: string, body: ClinicOpdStudentPatch, now: number) {
-  await requireCohort(db, body.cohortId);
+  await writeCohort(db, body.cohortId);
   await writable(db, who, body.cohortId);
   const row = await patchStudent(db, userId, body, who!.id, now);
   if (!row) throw new ApiFail("unavailable", OPD_NOT_READY);
@@ -137,7 +143,7 @@ export async function studentPatch(db: Db, who: Who, userId: string, body: Clini
 
 /** Pin, unpin, add, remove, move, fill. Never waits for the planner; the student is told at once. */
 export async function dayAction(db: Db, who: Who, body: ClinicOpdDayActionBody, now: number): Promise<ClinicOpdDayActionResult> {
-  await requireCohort(db, body.cohortId);
+  await writeCohort(db, body.cohortId);
   await writable(db, who, body.cohortId);
   const r = await adminDayAction(db, body, who!.id, now);
   await sendScheduleNotices(db, body.cohortId, now, sendNotifications).catch((e: unknown) => console.warn("opd notice after admin edit:", e instanceof Error ? e.message : e));
@@ -156,17 +162,19 @@ export async function history(db: Db, cohort: string | null, q: { userId?: strin
 
 /** Mark a cohort completed (view only: planning, notices and emails stop) or reopen it. */
 export async function completeCohort(db: Db, who: Who, cohortId: string, body: { complete?: true; reopen?: true; reason?: string }, now: number): Promise<{ id: string; status: string; completedAt: string | null }> {
-  // Who first: this answers app callers of any role.
-  await requireCan(db, who, "cohorts.manage", cohortId);
-  await requireCohort(db, cohortId);
-  await writable(db, who, cohortId, "cohorts.manage");
+  // Super Admin only, and checked first: this answers app callers of any role.
+  if (who?.role !== "admin") throw new ApiFail("forbidden", "Only the Super Admin can complete or reopen a cohort.");
+  await writeCohort(db, cohortId);
+  await assertSandbox([cohortId]);
   // Before the update the cohort has no completed column: say so instead of failing on the write.
   const cur = readyOpd(await db.from("cohorts").select("*").eq("id", cohortId).maybeSingle(), null as Record<string, unknown> | null);
   if (cur && !("completed_at" in cur)) throw new ApiFail("unavailable", OPD_NOT_READY);
   const stamp = new Date(now).toISOString();
-  const patch = body.complete ? { status: "ended", completed_at: stamp, completed_by: who!.id } : { status: "active", completed_at: null, completed_by: null, reopened_at: stamp, reopened_by: who!.id };
-  const rows = readyOpd(await db.from("cohorts").update(patch).eq("id", cohortId).select("id, status, completed_at"), [] as { id: string; status: string; completed_at: string | null }[]);
-  if (!rows[0]) throw new ApiFail("not_found", "That cohort was not found.");
-  await recordEvent(db, { cohort_id: cohortId, entity: "cohort", action: body.complete ? "completed" : "reopened", actor: who!.id, reason: body.reason ?? null });
+  const patch = body.complete ? { status: "ended", completed_at: stamp, completed_by: who.id } : { status: "active", completed_at: null, completed_by: null, reopened_at: stamp, reopened_by: who.id };
+  // Only a cohort that is not completed is completed, and only a completed one is reopened (checked in the same write).
+  const q = db.from("cohorts").update(patch).eq("id", cohortId);
+  const rows = readyOpd(await (body.complete ? q.is("completed_at", null) : q.not("completed_at", "is", null)).select("id, status, completed_at"), [] as { id: string; status: string; completed_at: string | null }[]);
+  if (!rows[0]) throw new ApiFail("conflict", body.complete ? "This cohort is already completed." : "This cohort is not completed, so there is nothing to reopen.");
+  await recordEvent(db, { cohort_id: cohortId, entity: "cohort", action: body.complete ? "completed" : "reopened", actor: who.id, reason: body.reason ?? null });
   return { id: rows[0].id, status: rows[0].status, completedAt: rows[0].completed_at };
 }

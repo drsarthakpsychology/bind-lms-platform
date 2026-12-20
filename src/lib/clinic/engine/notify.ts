@@ -6,7 +6,7 @@ import { chunk, type Db } from "../data";
 import { CLINIC_OFFSET_MIN, localDate } from "../time";
 import { clockWords, timesOf } from "../teams";
 import { fmtDay, fmtSeat } from "./explain";
-import { softOpd } from "./guard";
+import { opdStepMissing, softOpd } from "./guard";
 
 /**
  * Telling students their OPD days changed. In-app notice and phone push only
@@ -133,19 +133,52 @@ export async function sendScheduleNotices(db: Db, cohortId: string, now: number,
 
   const settings = softOpd(await db.from("clinic_opd_settings").select("*").eq("cohort_id", cohortId).maybeSingle(), null as Record<string, unknown> | null);
   const times = timesOf(settings);
-  for (const [userId, list] of byUser) {
-    if ((sentToday.get(userId)?.size ?? 0) >= MAX_PER_DAY) {
-      report.held++;
-      continue;
+  const dayStart = indiaDayStart(now);
+  /**
+   * Takes this student's rows for one notice BEFORE sending, so two sweeps at once never send twice and
+   * never pass the daily limit: in the database under a per-student lock (clinic_opd_claim_notice); before
+   * that function exists, by a conditional update (the same rows are never sent twice, but two sweeps at
+   * the very same moment could still pass the limit by one).
+   */
+  const claim = async (userId: string, ids: string[], key: string): Promise<string[]> => {
+    if (typeof db.rpc === "function") {
+      const r = (await db.rpc("clinic_opd_claim_notice", { p_cohort: cohortId, p_user: userId, p_ids: ids, p_day_start: dayStart, p_max: MAX_PER_DAY, p_key: key })) as { data: unknown; error: { code?: string; message?: string } | null };
+      if (!r.error) return Array.isArray(r.data) ? (r.data as string[]) : [];
+      if (!opdStepMissing(r.error)) {
+        report.errors.push(`${userId}: ${r.error.message ?? "not claimed"}`);
+        return [];
+      }
     }
+    if ((sentToday.get(userId)?.size ?? 0) >= MAX_PER_DAY) return [];
+    const out: string[] = [];
+    for (const part of chunk(ids)) {
+      const { data, error } = await db.from("clinic_opd_events").update({ notified_at: stamp, notification_key: key, channels: ["in_app", "push"] }).in("id", part).is("notified_at", null).select("id");
+      if (error) report.errors.push(error.message ?? "events not claimed");
+      out.push(...((data ?? []) as { id: string }[]).map((r) => r.id));
+    }
+    return out;
+  };
+  /** A send that failed: the rows go back, so the next sweep tells the student. */
+  const release = async (ids: string[], key: string) => {
+    for (const part of chunk(ids)) await db.from("clinic_opd_events").update({ notified_at: null, notification_key: null, channels: [] }).in("id", part).eq("notification_key", key);
+  };
+
+  for (const [userId, list] of byUser) {
     const ids = list.map((e) => e.id).sort();
     const key = `opd:${cohortId}:${userId}:${batchIdFor(ids.join(","))}`.slice(0, 200);
-    const msg = studentNotice(list, times);
-    if (!msg) {
+    if (!studentNotice(list, times)) {
       await mark(ids, null, []);
       report.quiet += ids.length;
       continue;
     }
+    const took = new Set(await claim(userId, ids, key));
+    if (!took.size) {
+      report.held++;
+      continue;
+    }
+    // Only what this sweep took (another sweep may have taken some rows a moment before).
+    const msg = studentNotice(list.filter((e) => took.has(e.id)), times);
+    if (!msg) continue;
     const res = await notify({
       userIds: [userId],
       title: msg.title,
@@ -158,9 +191,9 @@ export async function sendScheduleNotices(db: Db, cohortId: string, now: number,
     const nobody = res.error === "Pick at least one student.";
     if (res.error && !res.alreadySent && !nobody) {
       report.errors.push(`${userId}: ${res.error}`);
+      await release([...took], key);
       continue;
     }
-    await mark(ids, key, ["in_app", "push"]);
     report.sent += res.created > 0 ? 1 : 0;
   }
   return report;

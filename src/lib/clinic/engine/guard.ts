@@ -103,13 +103,23 @@ export type DirtyReason = "case_log" | "finish" | "offline_case" | "quota" | "av
  */
 export async function markOpdDirty(db: Db, cohortId: string, reason: DirtyReason, now: number): Promise<boolean> {
   try {
-    const row = await opdSettingsRaw(db, cohortId);
-    if (!row || modeOf(row) === "off") return false;
-    const had = Array.isArray(row.dirty_reasons) ? (row.dirty_reasons as unknown[]).map(String) : [];
-    const reasons = [...new Set([...had, reason])].sort().slice(0, 50);
-    const { error } = await db.from("clinic_opd_settings").update({ dirty_at: new Date(now).toISOString(), dirty_reasons: reasons }).eq("cohort_id", cohortId);
-    if (error && !opdStepMissing(error)) console.warn("opd dirty mark not saved:", error.code, error.message);
-    return !error;
+    // One statement in the database: the reason is added to the list, never written over (two marks at once both count).
+    if (typeof db.rpc === "function") {
+      const r = (await db.rpc("clinic_opd_mark_dirty", { p_cohort: cohortId, p_reason: reason })) as { data: unknown; error: DbError };
+      if (!r.error) return r.data === true;
+      if (!opdStepMissing(r.error)) {
+        console.warn("opd dirty mark not saved:", r.error.code, r.error.message);
+        return false;
+      }
+    }
+    // Before 2026_12_20_opd_marks_and_notices.sql: still one statement with no read first. Only the time is
+    // set (the reasons list is left as it is rather than written over), and only while the planner runs.
+    const { data, error } = await db.from("clinic_opd_settings").update({ dirty_at: new Date(now).toISOString() }).eq("cohort_id", cohortId).in("engine_mode", ["review", "auto"]).select("cohort_id");
+    if (error) {
+      if (!opdStepMissing(error)) console.warn("opd dirty mark not saved:", error.code, error.message);
+      return false;
+    }
+    return Array.isArray(data) && data.length > 0;
   } catch (e) {
     console.warn("opd dirty mark failed:", e instanceof Error ? e.message : e);
     return false;
