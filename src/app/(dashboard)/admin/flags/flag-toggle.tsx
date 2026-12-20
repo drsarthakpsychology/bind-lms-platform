@@ -26,6 +26,11 @@ const STATUS_TONE: Record<Status, string> = {
   unlocked: "bg-status-success-bg text-status-success-fg",
 };
 
+const ERROR_LINE = {
+  offline: "Not saved, the switch went back. Could not reach the server: check your internet, then pick it again.",
+  server: "Not saved, the switch went back. Try again in a minute.",
+} as const;
+
 /**
  * The new page passes `status: "off" | "live" | "unlocked"`. The old page still
  * passes `enabled` + `liveForCohortOne` booleans: keep a fallback so either
@@ -68,7 +73,8 @@ export function FlagToggle({
     normalizeStatus(status, enabled, liveForCohortOne),
   );
   const [busy, setBusy] = React.useState(false);
-  const [error, setError] = React.useState(false);
+  /** What went wrong: the server was not reached, or it was and said no. */
+  const [error, setError] = React.useState<"offline" | "server" | null>(null);
   // The latest value and busy state, for an Undo pressed after later renders.
   const now = React.useRef({ value, busy });
   React.useLayoutEffect(() => {
@@ -85,20 +91,21 @@ export function FlagToggle({
     now.current = { value: next, busy: true };
     haptic("tap");
     setValue(next);
-    setError(false);
+    setError(null);
     setBusy(true);
     try {
       const res = await fetch("/api/admin/flags", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ key: flagKey, status: next }),
-      });
-      if (!res.ok) throw new Error(`flag save failed: ${res.status}`);
+      }).catch(() => null);
+      if (!res) throw new Error("offline");
+      if (!res.ok) throw new Error("server");
       haptic("success");
       if (next === "off" && undo) toast.success(`${label} is hidden from students.`, { duration: 8000, action: { label: "Undo", onClick: () => void handleChange(prev, false) } });
-    } catch {
+    } catch (e) {
       setValue(prev);
-      setError(true);
+      setError((e as Error).message === "offline" ? "offline" : "server");
       haptic("warning");
     } finally {
       setBusy(false);
@@ -117,7 +124,7 @@ export function FlagToggle({
           {description ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{description}</p> : null}
           {error && !busy ? (
             <p role="alert" className="type-small font-semibold text-status-alert-fg">
-              Not saved, the switch went back. Check your internet, then pick it again.
+              {ERROR_LINE[error]}
             </p>
           ) : null}
         </div>
@@ -155,7 +162,7 @@ export function FlagToggle({
 
       {error && !busy && (
         <p className="mt-2 text-caption font-medium text-destructive">
-          Not saved, the switch went back. Check your internet, then pick it again.
+          {ERROR_LINE[error]}
         </p>
       )}
     </div>

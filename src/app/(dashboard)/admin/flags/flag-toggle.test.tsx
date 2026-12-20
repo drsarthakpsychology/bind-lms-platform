@@ -39,6 +39,23 @@ describe("Hiding a feature saves at once, with Undo (website)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("says check your internet only when the server was not reached", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 500 })));
+    const { unmount } = render(<FlagToggle flagKey="osce" label="OSCE" status="off" v2 />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Live" }));
+    });
+    expect(screen.getByRole("alert").textContent).toBe("Not saved, the switch went back. Try again in a minute.");
+    unmount();
+    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
+    render(<FlagToggle flagKey="osce" label="OSCE" status="off" v2 />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Live" }));
+    });
+    expect(screen.getByRole("alert").textContent).toMatch(/Could not reach the server: check your internet/);
+    vi.unstubAllGlobals();
+  });
+
   it("Live and Unlock save at once", async () => {
     const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);

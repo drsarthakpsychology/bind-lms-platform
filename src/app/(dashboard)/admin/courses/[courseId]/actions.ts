@@ -783,7 +783,7 @@ export async function saveLessonOrder(
 
     const supabase = await createClient();
     const { data: own, error: readError } = await supabase.from("lessons").select("id").eq("course_id", courseId);
-    if (readError) return { error: "Could not save the order. Check your internet and try again." };
+    if (readError) return { error: "The order was not saved. Try again in a minute." };
     const mine = new Set((own ?? []).map((r) => r.id as string));
     if (clean.some((i) => !mine.has(i.id))) return { error: "A lecture in this list was deleted. Refresh the page and try again." };
 
@@ -793,7 +793,7 @@ export async function saveLessonOrder(
     if (results.some((r) => r.error)) return { error: "Some lectures did not move. The list now shows the saved order; move them again." };
     return { error: null };
   } catch {
-    return { error: "Could not save the order. Check your internet and try again." };
+    return { error: "The order was not saved. Try again in a minute." };
   }
 }
 
