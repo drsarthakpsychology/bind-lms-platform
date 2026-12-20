@@ -107,6 +107,17 @@ export const STEPS: readonly Step[] = [
     file: "2026_12_13_roll_number_on_delete.sql",
     probes: [],
   },
+  {
+    id: "online-attendance",
+    title: "Online attendance",
+    turnsOn: "Students ask to attend an in-person class online (they watch the recording) and the admin approves; the admin can also mark students online present for past or future classes.",
+    file: "2026_12_20_online_attendance.sql",
+    probes: [
+      { table: "clinic_online_requests", columns: "id" },
+      { table: "clinic_online_marks", columns: "id" },
+      { table: "clinic_attendance", columns: "mode, online_mark_id" },
+    ],
+  },
 ];
 
 type DbError = { code?: string; message?: string } | null | undefined;

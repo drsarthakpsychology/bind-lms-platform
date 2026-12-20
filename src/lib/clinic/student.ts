@@ -57,7 +57,7 @@ type Ctx = { cohortId: string; joinedOn: string | null; memberOf: string[]; b: B
 async function context(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<Ctx | null> {
   const c = await studentCohort(db, userId, cohort);
   if (!c) return null;
-  const b = await loadBundle(db, c.cohortId, userId);
+  const b = await loadBundle(db, c.cohortId, userId, { now });
   await reconcileMissed(db, b, [userId], todayOf(now));
   return { ...c, b };
 }

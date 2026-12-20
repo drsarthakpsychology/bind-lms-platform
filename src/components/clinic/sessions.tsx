@@ -43,8 +43,11 @@ export function myLine(s: ClinicMySession): { text: string; tone: StatusTone } {
   if (m.status === "in") return { text: `In at ${instantClock(m.inAt)}${m.late ? ", late" : ""}`, tone: m.late ? "warn" : "info" };
   if (m.status === "present" || m.status === "late") {
     const d = m.minutes !== null ? `, ${duration(m.minutes)}` : "";
+    // Online present (watched the recording) is full present; it only says so.
+    if (m.online) return { text: "Present, online", tone: STATUS_TONE.present };
     return { text: `${m.status === "late" ? "Late" : "Present"}${d}`, tone: STATUS_TONE[m.status] };
   }
+  if (m.onlineHeld && (m.status === "upcoming" || m.status === "absent")) return { text: "Online", tone: "quiet" };
   if (m.status === "upcoming" && !s.required) return { text: s.kind.startsWith("opd") ? "Not your day" : "Optional", tone: "quiet" };
   return { text: STATUS_LABEL[m.status], tone: STATUS_TONE[m.status] };
 }

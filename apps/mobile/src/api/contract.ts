@@ -1498,6 +1498,10 @@ export type ClinicMySession = ClinicSession & {
     mark?: "present" | "late" | "on_leave" | "absent" | "left_early" | null;
     /** On leave because the assigned OPD day was missed (counted as one leave). */
     missedOpd?: boolean;
+    /** Present online (watched the recording): counts as full present. Absent from older servers. */
+    online?: boolean;
+    /** Online present is given for this class and is added once it is over (an in person scan wins). */
+    onlineHeld?: boolean;
   };
 };
 
@@ -1600,6 +1604,8 @@ export type ClinicAttendanceSummary = {
   present: number;
   /** Came and left early with approved leave. */
   leftEarly: number;
+  /** Of the sessions came to, the ones present online (already in attended and present). Absent from older servers. */
+  online?: number;
 };
 export type ClinicMyAttendance = { v: 1; cohortId: string | null; summary: ClinicAttendanceSummary; sessions: ClinicMySession[] };
 
@@ -1774,6 +1780,10 @@ export type ClinicAttendanceRow = {
   onTime?: boolean;
   onTimeBy?: string | null;
   onTimeAt?: string | null;
+  /** Present online (watched the recording), counted as present. */
+  online?: boolean;
+  /** Online present waiting for this class to end. */
+  onlineHeld?: boolean;
 };
 /** GET /clinic/admin/sessions/:id/attendance */
 export type ClinicLiveAttendance = {
@@ -2898,3 +2908,93 @@ export type ClinicOpdRemoveOldPapersBody = { cohortId: string; confirmCount: num
 export type ClinicOpdRemoveOldPapersResult = { removed: number; failed: number; left: number };
 /** PATCH /admin/cohorts/:id (added): mark completed or reopen. */
 export type CohortCompleteBody = { complete?: true; reopen?: true; reason?: string };
+
+/* ---------------------------------------------------------------------------
+ * Online attendance for in-person classes (20 Dec 2026, docs/app/ONLINE_ATTENDANCE.md).
+ * Every type and route is new; older apps never ask for them. `ready: false`
+ * means the database step is not pasted yet: show nothing new (students) or
+ * "Not switched on yet" (admin).
+ * ------------------------------------------------------------------------- */
+
+export type ClinicOnlineStatus = "pending" | "approved" | "declined" | "withdrawn";
+/** One class a request or mark is for. */
+export type ClinicOnlineSession = { id: string; date: string; start: string; end: string; title: string; kind: ClinicKind };
+export type ClinicOnlineRequest = {
+  id: string;
+  userId: string;
+  cohortId: string;
+  session: ClinicOnlineSession;
+  reason: string | null;
+  status: ClinicOnlineStatus;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  createdAt: string;
+  /** The student may still withdraw it (waiting). */
+  canWithdraw: boolean;
+};
+/** A class the student may ask for now: in person, required for them, not cancelled, until 2 days after it ends. `askUntil` is that last moment. */
+export type ClinicOnlineChoice = ClinicOnlineSession & { askUntil: string; past: boolean };
+/** GET /clinic/online?cohort= */
+export type ClinicMyOnline = { v: 1; ready: boolean; cohortId: string | null; choices: ClinicOnlineChoice[]; requests: ClinicOnlineRequest[] };
+/** POST /clinic/online: one request per class picked. `clientId` (optional): the same on Try again, so nothing is stored twice. */
+export type ClinicOnlineRequestBody = { sessionIds: string[]; reason?: string; cohortId?: string; clientId?: string };
+export type ClinicOnlineRequestResult = { requests: ClinicOnlineRequest[] };
+/** DELETE /clinic/online/:id : withdraw a waiting request. */
+export type ClinicOnlineWithdrawResult = { withdrawn: true };
+
+/** `over`: the class has ended (worked out on the server). */
+export type ClinicOnlineQueueRow = ClinicOnlineRequest & { name: string | null; roll: string | null; over: boolean };
+/** GET /clinic/admin/online?cohort=&status=pending|approved|declined|all (any admin). Waiting: oldest first; others newest first. */
+export type ClinicOnlineQueue = {
+  v: 1;
+  ready: boolean;
+  cohorts: ClinicCohortRef[];
+  cohortId: string | null;
+  status: "pending" | "approved" | "declined" | "all";
+  counts: { pending: number; approved: number; declined: number };
+  requests: ClinicOnlineQueueRow[];
+};
+/** POST /clinic/admin/online/decide (Super Admin): approve or decline one or many. A decided one can be turned the other way. */
+export type ClinicOnlineDecideBody = { ids: string[]; decision: "approve" | "decline"; note?: string };
+/** `batchId`: pass to /clinic/admin/online/undo to put every request back as it was. Null when nothing changed. */
+export type ClinicOnlineDecideResult = { changed: number; skipped: number; batchId: string | null; requests: ClinicOnlineQueueRow[] };
+
+/** Which classes an assign covers: listed ones, or every in-person class on the weekdays (0 Sunday to 6 Saturday) between two dates. */
+export type ClinicOnlineAssignBody = {
+  cohortId: string;
+  userIds: string[];
+  sessionIds?: string[];
+  rule?: { weekdays: number[]; from: string; to: string };
+  reason?: string;
+  /** Count only: say what would happen, change nothing. */
+  dryRun?: boolean;
+};
+/**
+ * POST /clinic/admin/online/assign (Super Admin). `marked`: online present now (the class is over).
+ * `held`: waiting for a class still to come (applied after it; an in person scan wins).
+ * Skipped: `already` online already, `inPerson` came in person, `onLeave` on approved leave.
+ */
+export type ClinicOnlineAssignResult = {
+  batchId: string | null;
+  sessions: ClinicOnlineSession[];
+  students: number;
+  marked: number;
+  held: number;
+  skipped: { already: number; inPerson: number; onLeave: number };
+};
+export type ClinicOnlineBatch = { id: string; kind: "assign" | "decide"; at: string; by: string | null; students: number; sessions: number; reason: string | null; undone: boolean };
+/** GET /clinic/admin/online/assign?cohort=&from=&to= (any admin): students, the in-person classes in the dates (default today to 30 days on), recent actions. */
+export type ClinicOnlineAssignOptions = {
+  v: 1;
+  ready: boolean;
+  cohorts: ClinicCohortRef[];
+  cohortId: string | null;
+  from: string;
+  to: string;
+  students: { userId: string; name: string | null; roll: string | null }[];
+  sessions: ClinicOnlineSession[];
+  batches: ClinicOnlineBatch[];
+};
+/** POST /clinic/admin/online/undo { batchId } (Super Admin): exactly reverses that action. */
+export type ClinicOnlineUndoBody = { batchId: string };
+export type ClinicOnlineUndoResult = { undone: number };

@@ -2,7 +2,7 @@ import "server-only";
 import { planHandIn, planHandOut } from "./hand-mark";
 import type { ClinicAttendanceCsv, ClinicBulkMarkBody, ClinicCheckOutAllBody, ClinicBulkMarkResult, ClinicKind, ClinicLiveAttendance, ClinicOnTimeAllBody, ClinicSessionAttendanceList, ClinicTrackingBody } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
-import { liveAttendance, liveRows } from "./admin";
+import { liveAttendance, liveRows, onlineToInPerson } from "./admin";
 import { adminCohort, assertSandbox, chunk, cohortStudents, loadBundle, must, todayOf, type Db, type Person } from "./data";
 import { newSecret } from "./qr";
 import { addDays, daysBetween, isDate, localDate } from "./time";
@@ -153,7 +153,7 @@ export async function reopenSession(db: Db, row: SessionRow, actor: string, now:
   const stamp = new Date(now).toISOString();
   const marks = must(await db.from("clinic_attendance").select("*").eq("session_id", row.id).eq("out_method", "manual").not("out_at", "is", null), [] as AttendanceRow[]);
   const endMs = Date.parse(endedAt);
-  for (const part of chunk(marks.filter((m) => m.out_at && Date.parse(m.out_at) === endMs), 20)) {
+  for (const part of chunk(marks.filter((m) => m.mode !== "online" && m.out_at && Date.parse(m.out_at) === endMs), 20)) {
     await Promise.all(part.map(async (m) => wrote(await db.from("clinic_attendance").update({ out_at: null, out_method: null, marked_by: actor, updated_at: stamp }).eq("id", m.id).eq("out_at", m.out_at!), null)));
   }
   return liveAttendance(db, row.id, now);
@@ -215,6 +215,11 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
         must(await db.from("clinic_attendance").delete().eq("id", e.id), null);
         return true;
       case "in": {
+        // Online present, marked IN by hand: they came in person. It turns in person, time picked or not.
+        if (e?.mode === "online") {
+          wrote(await db.from("clinic_attendance").update({ ...onlineToInPerson(e, at!, note ?? e.note ?? null, actor, stamp), ...(body.onTime === undefined ? {} : onTimePatch(body.onTime)) }).eq("id", e.id), null);
+          return true;
+        }
         const plan = planHandIn(e, Date.parse(at!), Boolean(body.at));
         if (plan.do === "refuse") return false;
         if (plan.do === "keep") {
@@ -248,7 +253,8 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
         return true;
       case "clear_out":
         // Only a check-out added by hand; the student's own scan in stays.
-        if (!e?.out_at || e.out_method !== "manual") return false;
+        // Online present keeps its times (Clear removes it instead).
+        if (!e?.out_at || e.out_method !== "manual" || e.mode === "online") return false;
         // With `note` sent (even empty), the note goes back to it: Undo of a check-out takes the note typed with it away too.
         wrote(await db.from("clinic_attendance").update({ out_at: null, out_method: null, marked_by: actor, updated_at: stamp, ...(body.note === undefined ? {} : { note }) }).eq("id", e.id), null);
         return true;
@@ -314,7 +320,7 @@ export async function sessionAttendanceList(db: Db, cohort: string | null | unde
   if (!cohortId) return { v: 1, cohorts, cohortId: null, from, to, sessions: [] };
   if (to < from) throw new ApiFail("bad_request", "The end date is before the start date.", { fields: ["to"] });
   if (daysBetween(from, to) > 400) throw new ApiFail("bad_request", "Pick a shorter date range.");
-  const b = await loadBundle(db, cohortId);
+  const b = await loadBundle(db, cohortId, undefined, { now });
   const people = await cohortStudents(db, cohortId);
   const needle = (opts.q ?? "").trim().toLowerCase();
   const kind = KINDS.includes(opts.kind as ClinicKind) ? (opts.kind as ClinicKind) : null;

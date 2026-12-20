@@ -112,7 +112,15 @@ describe("tracking: the CSV", () => {
     const csv = attendanceCsv(live);
     const [head, line] = csv.trim().split("\r\n");
     expect(head).toContain("Counted on time by");
-    expect(line).toBe(`"Case, formulation",2026-11-16,Mon,08:00 to 10:00,,'=Asha,R1,Present,08:38,09:50,72,No,Yes,Owner at 09:00,`);
+    // The last column (Online) is empty for a student who came in person.
+    expect(line).toBe(`"Case, formulation",2026-11-16,Mon,08:00 to 10:00,,'=Asha,R1,Present,08:38,09:50,72,No,Yes,Owner at 09:00,,`);
     expect(csvName(live)).toBe("2026-11-16 Case formulation.csv");
+    // Online present (watched the recording): counted present, marked Yes; a held mark says Waiting.
+    const online = attendanceCsv({ ...live, rows: [{ ...live.rows[0]!, manual: false, onTime: false, online: true }, { ...live.rows[0]!, name: "Ravi", status: "upcoming" as never, mark: null, inAt: null, outAt: null, minutes: null, onTime: false, onlineHeld: true }] });
+    const [, a, b] = online.trim().split("\r\n");
+    expect(head!.endsWith(",Online")).toBe(true);
+    expect(a!.endsWith(",Yes")).toBe(true);
+    expect(a).toContain(",Present,");
+    expect(b!.endsWith(",Waiting")).toBe(true);
   });
 });

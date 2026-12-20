@@ -401,6 +401,7 @@ function RowStatus({ r }: { r: ClinicAttendanceRow }) {
     <span className="flex flex-col items-end gap-0.5 md:items-start">
       <Status tone={tone}>{text}</Status>
       {r.manual ? <span className="type-caption text-muted-foreground">By hand</span> : null}
+      {r.online ? <span className="type-caption text-muted-foreground">Online</span> : r.onlineHeld ? <span className="type-caption text-muted-foreground">Online, counted after the class</span> : null}
       {r.onTime ? <span className="type-caption text-muted-foreground">On time, set by {r.onTimeBy ?? "admin"}.{r.inAt ? ` In ${instantClock(r.inAt)}` : ""}</span> : null}
       {r.earlyLeaveAt && r.mark !== "left_early" ? <span className="type-caption text-muted-foreground">Leaving early, approved</span> : null}
     </span>
