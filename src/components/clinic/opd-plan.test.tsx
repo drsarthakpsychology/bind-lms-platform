@@ -216,6 +216,25 @@ describe("away for a week or more", () => {
     expect(container.textContent).not.toMatch(DASH);
   });
 
+  it("on the calendar: tap a first and a last day for a stretch, single days show as chips that come off, locked says ask the admin", async () => {
+    const add = vi.fn(async () => ({ ok: true as const, data: { range: null } }));
+    const save = vi.fn(async () => ({ ok: true as const, data: null }));
+    const { unmount } = render(<AvailabilityForm a={{ ...plan().availability, maxRangeDays: 366 }} save={save} stretch={{ add, remove: vi.fn() }} />);
+    expect(screen.getByRole("button", { name: "Remove Thu 24 Dec" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "A stretch of days" }));
+    fireEvent.click(screen.getByRole("button", { name: /Wed 23 Dec/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Sat 26 Dec/ }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save 4 days" })));
+    expect(add).toHaveBeenCalledWith({ from: "2026-12-23", to: "2026-12-26" });
+    fireEvent.click(screen.getByRole("button", { name: "Remove Thu 24 Dec" }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
+    expect(save).toHaveBeenCalledWith({ away: [] });
+    unmount();
+    render(<AvailabilityForm a={{ ...plan().availability, canEdit: false, locked: true }} save={save} />);
+    expect(screen.getByText("Choices are locked. Ask the admin to change.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  });
+
   it("a reversed or too early stretch says what to do and sends nothing", async () => {
     const add = vi.fn();
     render(<AvailabilityForm a={plan().availability} save={vi.fn()} stretch={{ add, remove: vi.fn() }} />);

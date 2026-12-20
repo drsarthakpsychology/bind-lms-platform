@@ -70,6 +70,26 @@ export function AvailabilityForm({ a, save, onSaved, stretch }: { a: ClinicOpdAv
   const blocked = new Set(a.blocked);
   const months = React.useMemo(() => monthsOf(a.openDates), [a.openDates]);
   const detailsDone = Boolean(a.shift);
+  // Tap one day, or a first and a last day for a stretch (owner, 20 Dec 2026). The stretch is saved with its own button.
+  const [mode, setMode] = React.useState<"day" | "stretch">("day");
+  const [from, setFrom] = React.useState("");
+  const [to, setTo] = React.useState("");
+  const inStretch = React.useMemo(() => {
+    const out = new Set<string>();
+    for (const r of a.ranges ?? []) if (r.status === "approved" || r.status === "pending") for (const d of a.openDates) if (d >= r.from && d <= r.to) out.add(d);
+    return out;
+  }, [a.ranges, a.openDates]);
+  const picking = (d: string) => mode === "stretch" && from !== "" && (d === from || (to !== "" && d >= from && d <= to));
+  function tap(d: string) {
+    if (mode === "day") return toggle(d);
+    if (!from || to) {
+      setFrom(d);
+      setTo("");
+    } else if (d < from) {
+      setTo(from);
+      setFrom(d);
+    } else setTo(d);
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -123,12 +143,22 @@ export function AvailabilityForm({ a, save, onSaved, stretch }: { a: ClinicOpdAv
           </p>
         ) : null}
 
-        {a.canEdit && stretch ? <AwayStretches a={a} actions={stretch} /> : null}
+        {a.locked ? <p className="type-small font-semibold">Choices are locked. Ask the admin to change.</p> : null}
 
         {a.canEdit && months.length ? (
           <fieldset className="flex min-w-0 flex-col gap-3">
-            <legend className={cn(labelClass, "mb-1")}>{stretch ? "Single dates you cannot come" : "Dates you cannot come"}</legend>
-            <p className="type-small text-muted-foreground">OPD runs Monday to Saturday. Tap any date you are away.</p>
+            <legend className={cn(labelClass, "mb-1")}>Days you cannot come</legend>
+            {stretch ? (
+              <div className={chipRow} role="group" aria-label="How to pick">
+                <button type="button" aria-pressed={mode === "day"} onClick={() => setMode("day")} className={chipClass(mode === "day")}>
+                  One day at a time
+                </button>
+                <button type="button" aria-pressed={mode === "stretch"} onClick={() => setMode("stretch")} className={chipClass(mode === "stretch")}>
+                  A stretch of days
+                </button>
+              </div>
+            ) : null}
+            <p className="type-small text-muted-foreground">{mode === "stretch" ? "Tap your first day away, then your last day." : "OPD runs Monday to Saturday. Tap any date you are away."}</p>
             {months.map((m) => (
               <div key={m.key} className="flex min-w-0 flex-col gap-1">
                 <p className="type-small font-semibold">{m.label}</p>
@@ -143,13 +173,13 @@ export function AvailabilityForm({ a, save, onSaved, stretch }: { a: ClinicOpdAv
                       <button
                         key={d}
                         type="button"
-                        aria-pressed={away.has(d) || blocked.has(d)}
-                        disabled={blocked.has(d) || d < a.editableFrom}
-                        aria-label={`${dayShort(d)}${away.has(d) ? ", away" : ""}${blocked.has(d) ? ", set by the admin" : ""}`}
-                        onClick={() => toggle(d)}
+                        aria-pressed={away.has(d) || blocked.has(d) || inStretch.has(d) || picking(d)}
+                        disabled={blocked.has(d) || d < a.editableFrom || (mode === "day" && inStretch.has(d))}
+                        aria-label={`${dayShort(d)}${away.has(d) ? ", away" : ""}${inStretch.has(d) ? ", in a stretch away" : ""}${blocked.has(d) ? ", set by the admin" : ""}`}
+                        onClick={() => tap(d)}
                         className={cn(
                           "ds-press flex min-h-11 min-w-0 items-center justify-center rounded-md border-[1.5px] type-small type-num outline-none transition-colors duration-[var(--ds-state)] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50",
-                          away.has(d) || blocked.has(d) ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] hover:border-foreground",
+                          away.has(d) || blocked.has(d) || inStretch.has(d) ? "border-foreground bg-foreground text-background" : picking(d) ? "border-foreground bg-primary text-primary-foreground" : "border-[var(--ds-card-line)] hover:border-foreground",
                         )}
                       >
                         {Number(d.slice(8, 10))}
@@ -161,8 +191,11 @@ export function AvailabilityForm({ a, save, onSaved, stretch }: { a: ClinicOpdAv
                 </div>
               </div>
             ))}
+            <DayChips days={[...away].filter((d) => d >= a.editableFrom).sort()} onRemove={toggle} />
           </fieldset>
         ) : null}
+
+        {a.canEdit && stretch ? <AwayStretches a={a} actions={stretch} from={from} to={to} setFrom={setFrom} setTo={setTo} /> : null}
 
         {msg ? (
           <p role={msg.ok ? "status" : "alert"} className={cn("type-small", msg.ok ? "text-status-success-fg" : "text-status-alert-fg")}>
@@ -192,12 +225,28 @@ const daysIn = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00
  * Away for a week or a month: a first and a last day in one go. Up to the most a student may set
  * (31 days) is used at once; longer waits for the admin. Each stretch shows as one line.
  */
-function AwayStretches({ a, actions }: { a: ClinicOpdAvailability; actions: StretchActions }) {
+/** The single days picked, as chips that each take the day back off (saved with Save). */
+function DayChips({ days, onRemove }: { days: string[]; onRemove: (d: string) => void }) {
+  if (!days.length) return null;
+  return (
+    <ul className="flex min-w-0 flex-wrap gap-2" aria-label="Days you picked">
+      {days.map((d) => (
+        <li key={d}>
+          <button type="button" onClick={() => onRemove(d)} aria-label={`Remove ${dayShort(d)}`} className={cn(chipClass(true), "min-h-11 gap-1")}>
+            {dayShort(d)} <span aria-hidden>×</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function AwayStretches({ a, actions, from, to, setFrom, setTo }: { a: ClinicOpdAvailability; actions: StretchActions; from: string; to: string; setFrom: (v: string) => void; setTo: (v: string) => void }) {
   const router = useRouter();
   const id = React.useId();
   const max = a.maxRangeDays ?? 31;
-  const [from, setFrom] = React.useState("");
-  const [to, setTo] = React.useState("");
+  // A server with no limit (one year): nothing waits for the admin, so the line does not say it does.
+  const limited = max < 366;
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
   const days = from && to && to >= from ? daysIn(from, to) : 0;
@@ -232,7 +281,7 @@ function AwayStretches({ a, actions }: { a: ClinicOpdAvailability; actions: Stre
   return (
     <fieldset className="flex min-w-0 flex-col gap-2">
       <legend className={cn(labelClass, "mb-1")}>Away for a week or more</legend>
-      <p className="type-small text-muted-foreground">Pick your first and last day away. Up to {max} days is saved at once. Longer needs the admin&apos;s OK.</p>
+      <p className="type-small text-muted-foreground">{limited ? <>Pick your first and last day away. Up to {max} days is saved at once. Longer needs the admin&apos;s OK.</> : "Tap the first and last day on the calendar above, or pick them here."}</p>
       <div className="flex min-w-0 flex-wrap items-end gap-3">
         <label className="flex min-w-0 flex-col gap-1.5">
           <span className="type-small">First day</span>

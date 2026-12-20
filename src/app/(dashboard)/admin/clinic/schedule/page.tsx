@@ -19,7 +19,9 @@ import {
   publishRound,
   remindRound,
 } from "../../../_clinic/round-bridge";
+import { opdRules, opdSaveRules } from "@/lib/clinic/engine/actions";
 import { AdminPage, Empty, link } from "../../_v2/kit";
+import { ChoicesLock } from "../_ui/choices-lock";
 import { OpdSteps } from "../_ui/opd-steps";
 import type { OpdPlace } from "../_ui/opd-steps-logic";
 import { ClinicLoadError } from "../_ui/load-error";
@@ -74,6 +76,7 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
   return (
     <AdminPage title="OPD" lead={lead} actions={switcher(view)}>
       <OpdSteps cohortId={cohortId} here={PLACE[view]} />
+      {view === "prefs" ? <LockPart cohortId={cohortId} canWrite={write} /> : null}
       {view === "prefs" ? <PrefsTab data={a} actions={{ open: openRound, patch: patchRound, remind: remindRound }} canWrite={write} /> : null}
       {(view === "leads" || view === "make" || view === "preview") && (!r || r.status === "cancelled") ? <FromListStart data={a} open={openRound} canWrite={write} /> : null}
       {view === "leads" ? <RoundLeads key={(r?.leadIds ?? []).join()} data={a} patch={patchRound} canWrite={write} /> : null}
@@ -138,4 +141,11 @@ async function RequestsBody({ cohortId, status, waiting, canWrite, href }: { coh
       {res.ok ? <DayRequestQueue data={res.data} decide={decideRoundChange} canWrite={canWrite} label="Change requests" notReady="Change requests are not switched on yet. They start once the OPD preferences database update is run." teams={teams} /> : <ClinicLoadError res={res} what="the change requests" />}
     </>
   );
+}
+
+/** "Students can change choices until" (step 2). Left out before its database step, or when the rules cannot be read. */
+async function LockPart({ cohortId, canWrite }: { cohortId: string; canWrite: boolean }) {
+  const r = await opdRules(cohortId).catch(() => null);
+  if (!r?.ok || !("choicesLockOn" in r.data)) return null;
+  return <ChoicesLock cohortId={cohortId} value={r.data.choicesLockOn ?? null} save={opdSaveRules} canWrite={canWrite} />;
 }
