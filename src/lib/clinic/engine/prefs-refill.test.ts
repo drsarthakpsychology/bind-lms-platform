@@ -12,15 +12,12 @@ import type { EngineInput } from "./types";
 const full = { status: "active" as const, duration_key: "2m" as const, duration_weeks: null, shift: "morning" as const };
 
 describe("OPD preferences complete (the one rule)", () => {
-  it("needs the internship length and the time of day", () => {
-    expect(missingOpdPrefs(null, null)).toEqual(["durationKey", "shift"]);
+  it("needs only the time of day; the internship length is the admin's", () => {
+    expect(missingOpdPrefs(null, null)).toEqual(["shift"]);
     expect(missingOpdPrefs(full, null)).toEqual([]);
     expect(missingOpdPrefs({ ...full, shift: null }, null)).toEqual(["shift"]);
-    expect(missingOpdPrefs({ ...full, duration_key: null }, null)).toEqual(["durationKey"]);
-  });
-  it("\"other\" needs the number of weeks", () => {
-    expect(missingOpdPrefs({ ...full, duration_key: "other", duration_weeks: null }, null)).toEqual(["durationWeeks"]);
-    expect(missingOpdPrefs({ ...full, duration_key: "other", duration_weeks: 6 }, null)).toEqual([]);
+    expect(missingOpdPrefs({ ...full, duration_key: null }, null)).toEqual([]);
+    expect(missingOpdPrefs({ ...full, duration_key: "other", duration_weeks: null }, null)).toEqual([]);
   });
   it("the older morning or evening pick counts for the time of day", () => {
     expect(missingOpdPrefs({ ...full, shift: null }, "evening")).toEqual([]);

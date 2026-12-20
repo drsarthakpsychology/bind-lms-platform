@@ -81,6 +81,9 @@ describe("admin Clinic calendar", () => {
   it("dots today's sessions, switches to the week, and opens a tapped day", async () => {
     await render(<AdminClinicScreen />);
     const c = classToday();
+    // The calendar opens from its button, in a sheet.
+    await wf(() => expect(screen.getByTestId("clinic-calendar")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("clinic-calendar"));
     await wf(() => expect(screen.getByTestId(`cal-dot-${today}`)).toBeTruthy());
     expect(screen.getByTestId(`cal-${today}`).props.accessibilityLabel).toMatch(/today, \d+ sessions?/);
     const tomorrow = L.addDays(today, 1);
@@ -92,15 +95,16 @@ describe("admin Clinic calendar", () => {
     await fireEvent.press(screen.getByTestId(`cal-${tomorrow}`));
     await wf(() => expect(screen.getByTestId("clinic-day-label").props.children).toContain("Tomorrow"));
     await wf(() => expect(screen.queryByTestId(`a-s-${c.id}-card`)).toBeNull());
-    await fireEvent.press(screen.getByTestId("clinic-day-today"));
+    await fireEvent.press(screen.getByTestId("clinic-show-today"));
     await wf(() => expect(screen.getByTestId(`a-s-${c.id}-card`)).toBeTruthy());
   });
 
-  it("opens on the next day with sessions when today has none", async () => {
+  it("stays on today when today has none; the next sessions are under Coming up", async () => {
     for (const x of clinicMock.todaySessions()) x.cancelled = true;
     await render(<AdminClinicScreen />);
-    await wf(() => expect(screen.getByTestId("clinic-jumped")).toBeTruthy());
-    expect(screen.getByTestId("clinic-day-label").props.children).not.toContain("Today");
+    await wf(() => expect(screen.getByTestId("clinic-today-session")).toBeTruthy());
+    expect(screen.queryByTestId("clinic-jumped")).toBeNull();
+    expect(screen.queryByTestId("clinic-day-label")).toBeNull();
   });
 
   it("Cancel session needs no confirm; the toast's Undo puts it back on", async () => {
@@ -119,6 +123,8 @@ describe("admin Clinic calendar", () => {
   it("a View Admin sees the calendar but no Edit", async () => {
     await signInAs("viewadmin@example.com");
     await render(<AdminClinicScreen />);
+    await wf(() => expect(screen.getByTestId("clinic-calendar")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("clinic-calendar"));
     await wf(() => expect(screen.getByTestId(`cal-${today}`)).toBeTruthy());
     const c = classToday();
     await wf(() => expect(screen.getByTestId(`a-s-${c.id}-card`)).toBeTruthy());

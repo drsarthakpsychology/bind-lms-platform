@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -36,11 +37,11 @@ type SetLastInvite = (x: LastInvite) => void;
 
 type Tab = "prefs" | "leads" | "make" | "preview" | "published" | "requests";
 const TABS: { id: Tab; name: string }[] = [
-  { id: "prefs", name: "1 Preferences" },
-  { id: "leads", name: "2 Leads" },
-  { id: "make", name: "3 Make schedule" },
-  { id: "preview", name: "4 Preview" },
-  { id: "published", name: "5 Published" },
+  { id: "prefs", name: "Answers" },
+  { id: "leads", name: "Leads" },
+  { id: "make", name: "Make" },
+  { id: "preview", name: "Review" },
+  { id: "published", name: "Published" },
   { id: "requests", name: "Requests" },
 ];
 
@@ -469,7 +470,10 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
   const [start, setStart] = React.useState(r?.startDate ?? d.startDate ?? todayIST());
   const [end, setEnd] = React.useState(r?.endDate ?? d.endDate ?? todayIST());
   const [days, setDays] = React.useState<string[]>(d.weekdays.map(String));
-  const [seats, setSeats] = React.useState(d.seatsPerSession);
+  // Students per day, morning and evening apart, and different numbers for some dates (owner, 20 Dec 2026).
+  const [seatsM, setSeatsM] = React.useState(d.seatsPerSession);
+  const [seatsE, setSeatsE] = React.useState(d.seatsPerSession);
+  const [changes, setChanges] = React.useState<W.ClinicSeatChange[]>(d.seatChanges ?? []);
   const [more, setMore] = React.useState(false);
   const [cases, setCases] = React.useState(d.caseTarget);
   const [perVisit, setPerVisit] = React.useState(d.casesPerVisit);
@@ -479,7 +483,7 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
   const round = r!;
   const moved = start !== round.startDate || end !== round.endDate;
   const room = preview?.made ? roomLines(preview.room, preview.stats, preview.visitsEach) : [];
-  const make = () => void once(() => adminRoundCalls.make(round.id, { startDate: start, endDate: end, weekdays: days.map(Number).sort((a, b) => a - b), seatsPerSession: seats, caseTarget: cases, casesPerVisit: perVisit, ...(v.liveTeams ? { keepTeams: keep } : {}) }), "Schedule made. Nothing is published yet.").then((x) => x && onMade());
+  const make = () => void once(() => adminRoundCalls.make(round.id, { startDate: start, endDate: end, weekdays: days.map(Number).sort((a, b) => a - b), seats: { morning: seatsM, evening: seatsE }, ...(changes.length || d.seatChanges?.length ? { seatChanges: changes } : {}), caseTarget: cases, casesPerVisit: perVisit, ...(v.liveTeams ? { keepTeams: keep } : {}) }), "Schedule made. Nothing is published yet.").then((x) => x && onMade());
   return (
     <View style={{ gap: space[4] }}>
       {round.open ? (
@@ -495,12 +499,20 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
         </T>
       ) : null}
       <MultiPills label="OPD days of the week" value={days} onChange={setDays} options={[1, 2, 3, 4, 5, 6, 0].map((x) => ({ id: String(x), name: WEEKDAY_SHORT[x]! }))} testID="make-day" />
+      <T v="bodyStrong">Students per day</T>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
         <T v="body" style={{ flex: 1 }}>
-          Students in one OPD session
+          Morning
         </T>
-        <Stepper value={seats} onChange={setSeats} min={1} max={60} label="Students in one OPD session" small testID="make-seats" />
+        <Stepper value={seatsM} onChange={setSeatsM} min={0} max={60} label="Morning students per day" small testID="make-seats-morning" />
       </View>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+        <T v="body" style={{ flex: 1 }}>
+          Evening
+        </T>
+        <Stepper value={seatsE} onChange={setSeatsE} min={0} max={60} label="Evening students per day" small testID="make-seats-evening" />
+      </View>
+      <SeatChanges value={changes} onChange={setChanges} canWrite={canWrite} min={start} />
       <Button kind="text" full={false} label={more ? "Less" : "More"} onPress={() => setMore((x) => !x)} testID="make-more" />
       {more ? (
         <View style={{ gap: space[3] }}>
@@ -533,6 +545,60 @@ function MakeTab({ v, canWrite, preview, onMade }: { v: W.ClinicRoundAdmin; canW
         </T>
       ))}
       {canWrite ? <Button label="Make schedule" busy={busy} disabled={round.open || !days.length || end < start} needsServer onPress={make} testID="make-go" /> : null}
+    </View>
+  );
+}
+
+const sideWords = (n: number | null) => (n === null ? "as usual" : n === 0 ? "no OPD" : String(n));
+const changeDates = (c: W.ClinicSeatChange) => (c.from === c.to ? dayMonth(c.from) : `${dayMonth(c.from)} to ${dayMonth(c.to)}`);
+
+/** Different numbers for a day, a week or any dates: one button until asked for, then a short sheet. */
+export function SeatChanges({ value, onChange, canWrite, min }: { value: W.ClinicSeatChange[]; onChange: (v: W.ClinicSeatChange[]) => void; canWrite: boolean; min?: string }) {
+  const [open, setOpen] = React.useState(false);
+  const [from, setFrom] = React.useState(min ?? todayIST());
+  const [to, setTo] = React.useState(min ?? todayIST());
+  const [m, setM] = React.useState<number | null>(null);
+  const [e, setE] = React.useState<number | null>(null);
+  const add = () => {
+    if (to < from || (m === null && e === null)) return;
+    onChange([...value, { from, to, morning: m, evening: e }]);
+    setOpen(false);
+    setM(null);
+    setE(null);
+  };
+  return (
+    <View style={{ gap: space[2] }} testID="seat-changes">
+      {value.map((c, i) => (
+        <View key={`${c.from}-${c.to}-${i}`} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 44 }}>
+          <T v="small" num style={{ flex: 1 }}>
+            {`${changeDates(c)}: morning ${sideWords(c.morning)}, evening ${sideWords(c.evening)}`}
+          </T>
+          {canWrite ? <SmallButton label="Remove" onPress={() => onChange(value.filter((_, j) => j !== i))} testID={`seat-change-remove-${i}`} /> : null}
+        </View>
+      ))}
+      {canWrite ? <Button kind="quiet" full={false} label="Change for some dates" onPress={() => setOpen(true)} testID="seat-change-open" /> : null}
+      <Sheet open={open} onClose={() => setOpen(false)} title="Change for some dates" testID="seat-change-sheet">
+        <View style={{ gap: space[3] }}>
+          <DateField label="First day" value={from} onChange={(x) => { setFrom(x); if (to < x) setTo(x); }} min={min} testID="seat-change-from" />
+          <DateField label="Last day" value={to} onChange={setTo} min={from} testID="seat-change-to" />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+            <T v="body" style={{ flex: 1 }}>
+              {`Morning: ${sideWords(m)}`}
+            </T>
+            <Stepper value={m ?? 0} onChange={setM} min={0} max={60} label="Morning students per day on these dates" small testID="seat-change-morning" />
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+            <T v="body" style={{ flex: 1 }}>
+              {`Evening: ${sideWords(e)}`}
+            </T>
+            <Stepper value={e ?? 0} onChange={setE} min={0} max={60} label="Evening students per day on these dates" small testID="seat-change-evening" />
+          </View>
+          <T v="small" tone="muted">
+            0 means no OPD then. Make the schedule again to use it.
+          </T>
+          <Button label="Add" disabled={to < from || (m === null && e === null)} onPress={add} testID="seat-change-add" />
+        </View>
+      </Sheet>
     </View>
   );
 }
@@ -662,11 +728,11 @@ export function publishedRound(v: Pick<W.ClinicRoundAdmin, "round" | "history">)
   return h ? { id: h.id, status: "published", closesAt: "", startDate: h.startDate, endDate: h.endDate, maxUnavailable: 0, leadIds: [], edits: 0, madeAt: null, publishedAt: h.publishedAt, open: false } : null;
 }
 
-function Body({ v, last, setLast }: { v: W.ClinicRoundAdmin; last: LastInvite; setLast: SetLastInvite }) {
+function Body({ v, last, setLast, start }: { v: W.ClinicRoundAdmin; last: LastInvite; setLast: SetLastInvite; /** Opened from a step on the OPD screen (?tab=). */ start?: Tab }) {
   const role = useAdminRole();
   const canWrite = v.canWrite && role.canWrite;
   const r = v.round;
-  const [tab, setTab] = React.useState<Tab>(() => tabFor(r));
+  const [tab, setTab] = React.useState<Tab>(() => start ?? tabFor(r));
   const pq = useRoundPreview(r && r.status !== "collecting" && r.status !== "cancelled" && r.status !== "published" ? r.id : null);
   const p = pq.data;
   // The newest published schedule: this round, or (while the next period collects answers) the last one published.
@@ -694,7 +760,7 @@ function Body({ v, last, setLast }: { v: W.ClinicRoundAdmin; last: LastInvite; s
               {(x) => <PreviewBody p={x} round={r} canWrite={canWrite} casesPerVisit={casesPerVisit} live={false} onPublished={() => setTab("published")} />}
             </ClinicLoaded>
           ) : (
-            <Quiet>{r?.status === "published" ? "This schedule is published. See step 5." : "No schedule yet. Make it in step 3."}</Quiet>
+            <Quiet>{r?.status === "published" ? "This schedule is published. See Published." : "No schedule yet. Make it under Make."}</Quiet>
           )
         ) : tab === "published" ? (
           pub ? (
@@ -715,11 +781,13 @@ function Body({ v, last, setLast }: { v: W.ClinicRoundAdmin; last: LastInvite; s
 
 /** OPD schedule: preferences, leads, make, preview, publish, change requests. */
 export function AdminRoundScreen() {
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const start = TABS.find((t) => t.id === params.tab)?.id;
   const q = useRoundAdmin();
   const { refresh, refreshing } = useRefreshAdmin();
   const [last, setLast] = React.useState<LastInvite>(null);
   return (
-    <Screen listSlot testID="admin-round" title="OPD schedule" onRefresh={refresh} refreshing={refreshing}>
+    <Screen listSlot testID="admin-round" title="OPD" onRefresh={refresh} refreshing={refreshing}>
       <ClinicLoaded admin q={q} what="the OPD schedule" skeleton={<RowsSkeleton rows={6} />}>
         {(v) =>
           !v.ready ? (
@@ -727,7 +795,7 @@ export function AdminRoundScreen() {
               <T v="small">{NOT_READY_LINE}</T>
             </Notice>
           ) : (
-            <Body key={v.round?.id ?? "none"} v={v} last={last} setLast={setLast} />
+            <Body key={v.round?.id ?? "none"} v={v} last={last} setLast={setLast} start={start} />
           )
         }
       </ClinicLoaded>

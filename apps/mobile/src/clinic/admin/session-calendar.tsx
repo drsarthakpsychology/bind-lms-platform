@@ -264,7 +264,7 @@ export function EditSessionSheet({ s, cohorts, onClose }: { s: AdminSession; coh
         <Pills label="Kind" value={d.kind as SessionKind} onChange={(v) => set({ kind: v, compulsory: !isOpd(v) })} options={KINDS.map((k) => ({ id: k, name: KIND_NAME[k] }))} testID="edit-kind" />
         <Field label="Place (optional)" value={d.place} onChangeText={(v) => set({ place: v })} maxLength={200} testID="edit-place" />
         <Field label="Online link (optional)" value={d.onlineLink} onChangeText={(v) => set({ onlineLink: v })} autoCapitalize="none" keyboardType="url" testID="edit-link" />
-        {cohorts.length > 1 ? <MultiPills label="Cohorts" options={cohorts} value={d.cohortIds} onChange={(v) => set({ cohortIds: v })} testID="edit-cohorts" /> : null}
+        {cohorts.filter((x) => !x.ended || d.cohortIds.includes(x.id)).length > 1 ? <MultiPills label="Cohorts" options={cohorts.filter((x) => !x.ended || d.cohortIds.includes(x.id))} value={d.cohortIds} onChange={(v) => set({ cohortIds: v })} testID="edit-cohorts" /> : null}
         <SwitchRow title="Compulsory" meta={isOpd(d.kind as SessionKind) ? "OPD is only for the students assigned that day" : "Counts for attendance"} value={d.compulsory} onChange={(v) => set({ compulsory: v })} testID="edit-compulsory" />
         <SwitchRow title="Tell students" meta={notify ? "They get a notification about this change" : "Off: nobody is told"} value={notify} onChange={setNotify} testID="edit-notify" />
         {error ? (

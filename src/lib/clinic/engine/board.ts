@@ -224,7 +224,7 @@ export async function opdBoard(db: Db, who: Who, cohort: string | null | undefin
   return {
     v: 1,
     cohortId,
-    cohorts: [...list].sort((a, b) => Number(Boolean(a.completed)) - Number(Boolean(b.completed))).map((c) => ({ id: c.id, name: c.name, completed: Boolean(c.completed) })),
+    cohorts: [...list].sort((a, b) => Number(Boolean(a.completed || a.ended)) - Number(Boolean(b.completed || b.ended))).map((c) => ({ id: c.id, name: c.name, completed: Boolean(c.completed) || Boolean(c.ended) })),
     readOnly,
     canWrite: !readOnly && (await can(db, who, "opd.schedule", cohortId)),
     counts,

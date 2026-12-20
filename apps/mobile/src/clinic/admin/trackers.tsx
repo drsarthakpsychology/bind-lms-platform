@@ -45,21 +45,22 @@ const ORDERS: { id: Exclude<Sort, "logs">; name: string }[] = [
 export function AdminTrackersScreen() {
   const q = useClinicStudents();
   const { refresh, refreshing } = useRefreshAdmin();
-  const params = useLocalSearchParams<{ show?: string }>();
+  const params = useLocalSearchParams<{ show?: string; q?: string }>();
   return (
     <Screen listSlot testID="admin-trackers" title="Trackers" onRefresh={refresh} refreshing={refreshing}>
       <ClinicLoaded admin q={q} what="the trackers" skeleton={<ClinicListSkeleton figures={4} chips rows={5} />}>
-        {(d) => <TrackersBody d={d} show={typeof params.show === "string" ? params.show : null} />}
+        {(d) => <TrackersBody d={d} show={typeof params.show === "string" ? params.show : null} query={typeof params.q === "string" ? params.q : null} />}
       </ClinicLoaded>
     </Screen>
   );
 }
 
-function TrackersBody({ d, show }: { d: ClinicStudents; show: string | null }) {
+/** `query`: the search typed on the Clinic home (Find a student). */
+function TrackersBody({ d, show, query }: { d: ClinicStudents; show: string | null; query?: string | null }) {
   const { run, busy } = useAdminAction();
   const [by, setBy] = React.useState<Exclude<Sort, "logs">>("name");
   // In name order unless another order is picked; under "Case logs due" the most logs due come first.
-  const find = useListFind({ items: d.items, person: trackerPerson, chips: TRACKER_CHIPS, initial: { chip: show } });
+  const find = useListFind({ items: d.items, person: trackerPerson, chips: TRACKER_CHIPS, initial: { chip: show, query } });
   const rows = React.useMemo(() => sortTrackers(find.rows, find.chip === "logs" ? "logs" : by), [find.rows, find.chip, by]);
   const typing = !!find.query.trim();
   const withPct = d.items.filter((x) => x.attendancePct !== null);

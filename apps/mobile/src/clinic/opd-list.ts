@@ -18,7 +18,7 @@ export function readPrefsCheck(v: unknown): W.ClinicOpdPrefsCheck {
 const FIELD_WORDS: Record<W.ClinicOpdPrefField, string> = {
   durationKey: "how long your internship is",
   durationWeeks: "how many weeks your internship is",
-  shift: "which time suits you",
+  shift: "morning or evening",
 };
 
 export const MUST_FILL = {

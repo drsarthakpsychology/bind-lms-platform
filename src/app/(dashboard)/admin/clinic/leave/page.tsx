@@ -1,7 +1,9 @@
 import { loadLeaveQueue, decideLeave, decideLeaves } from "../../../_clinic/bridge";
 import { opdPatchAwayRange } from "@/lib/clinic/engine/actions";
 import { findFrom } from "@/lib/admin/find";
-import { AdminPage, ViewTabs } from "../../_v2/kit";
+import Link from "next/link";
+
+import { AdminPage, ViewTabs, btn } from "../../_v2/kit";
 import { LeaveQueue } from "../_ui/leave-queue";
 import { clinicAdmin } from "../_ui/page-bits";
 
@@ -26,7 +28,14 @@ export default async function ClinicLeavePage({ searchParams }: { searchParams: 
   const res = await loadLeaveQueue(cohort, status);
   const href = (s: string) => `/admin/clinic/leave?status=${s}${cohort ? `&cohort=${cohort}` : ""}`;
   return (
-    <AdminPage title="Leave">
+    <AdminPage
+      title="Leave"
+      actions={
+        <Link href={`/admin/clinic/allowances${cohort ? `?cohort=${cohort}` : ""}`} className={btn.quiet}>
+          Leaves allowed
+        </Link>
+      }
+    >
       <ViewTabs label="Requests" current={status} tabs={VIEWS.map((v) => ({ id: v.id, label: v.label, href: href(v.id), count: v.id === "pending" && res.ok ? res.data.requests.length + (res.data.daysOff?.length ?? 0) : null }))} />
       {res.ok ? <LeaveQueue key={status} data={res.data} decide={decideLeave} decideMany={decideLeaves} patchRange={opdPatchAwayRange} canWrite={canWrite} find={findFrom(sp)} empty={status === "pending" ? "Nothing waiting." : "No requests here."} /> : <ClinicLoadError res={res} what="leave requests" href={href(status)} />}
     </AdminPage>

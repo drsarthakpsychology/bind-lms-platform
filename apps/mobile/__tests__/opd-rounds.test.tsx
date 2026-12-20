@@ -10,7 +10,7 @@ import { monthWeeks } from "@/clinic/date-grid";
 import { setPhoneOffsetForTest } from "@/clinic/logic";
 import { setRoundsMock } from "@/clinic/mock-rounds";
 import { PrefPopup, resetPrefPopupForTest } from "@/clinic/pref-popup";
-import { closeLine, fairnessLines, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLine, nextOpdCard, POPUP_WORDS, popupDue, PREF_WORDS, prefCard, prefSummary, readMyRound, readPreview, readRoundAdmin, roomLines, suggestLine } from "@/clinic/rounds";
+import { seatChangesOf, closeLine, fairnessLines, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadsLiveLine, nextOpdCard, POPUP_WORDS, popupDue, PREF_WORDS, prefCard, prefSummary, readMyRound, readPreview, readRoundAdmin, roomLines, suggestLine } from "@/clinic/rounds";
 import { resetPushOnce } from "@/api/prefetch";
 import { router } from "expo-router";
 import { OpdScreen } from "@/clinic/screens/opd";
@@ -73,7 +73,7 @@ describe("OPD rounds: reading and words", () => {
   it("the closing time, in India time, with India time said only on a phone abroad", () => {
     setPhoneOffsetForTest(330);
     expect(closeLine(CLOSES)).toBe("Sun 20 Dec, 9 pm");
-    expect(PREF_WORDS.saved(CLOSES)).toBe("Saved. You can change it until Sun 20 Dec, 9 pm.");
+    expect(PREF_WORDS.saved()).toBe("Saved. You can change it for now.");
     setPhoneOffsetForTest(-300);
     expect(closeLine(CLOSES)).toBe("Sun 20 Dec, 9 pm India time");
   });
@@ -81,12 +81,12 @@ describe("OPD rounds: reading and words", () => {
     expect(prefSummary(FILLED.pref!)).toBe("Morning. Mon, Wed, Fri. Away on 4 Jan, 8 Jan.");
     expect(prefSummary({ timePref: "either", weekdays: [], unavailable: [] })).toBe("Morning or evening.");
     setPhoneOffsetForTest(330);
-    expect(prefCard({ closesAt: CLOSES, filled: false })).toEqual({ title: "Fill your OPD preference", meta: "Open until Sun 20 Dec, 9 pm" });
+    expect(prefCard({ closesAt: CLOSES, filled: false })).toEqual({ title: "Fill your OPD preference", meta: "Morning or evening, and days you cannot come" });
     expect(prefCard({ closesAt: CLOSES, filled: true })?.title).toBe("Your OPD preference is saved");
     expect(nextOpdCard({ date: "2027-01-05", batch: "morning", start: null, end: null, teamName: "Team Cortex" })).toEqual({ title: "Next OPD: Tue 5 Jan, 11 am to 2 pm", meta: "Team Cortex" });
     expect(prefCard(null)).toBeNull();
     for (const w of Object.values(PREF_WORDS)) if (typeof w === "string") expect(w).not.toMatch(DASH);
-    expect(PREF_WORDS.saved(CLOSES) + PREF_WORDS.tooFew(2) + PREF_WORDS.tooFew(1)).not.toMatch(DASH);
+    expect(PREF_WORDS.saved() + PREF_WORDS.tooFew(2) + PREF_WORDS.tooFew(1)).not.toMatch(DASH);
   });
   it("the lead suggestion and the live line", () => {
     const counts = { morning: 38, evening: 28, either: 0, none: 0 };
@@ -170,7 +170,7 @@ describe("OPD rounds: the student's form", () => {
     setPhoneOffsetForTest(330);
     await render(<PrefPart data={FILLED} />);
     expect(screen.getByTestId("pref-summary-line").props.children).toBe("Morning. Mon, Wed, Fri. Away on 4 Jan, 8 Jan.");
-    expect(screen.getByText("You can change it until Sun 20 Dec, 9 pm.")).toBeTruthy();
+    expect(screen.getByText("You can change it for now.")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("pref-change"));
     await wf(() => expect(screen.getByTestId("pref-form")).toBeTruthy());
     expect(screen.getByTestId("pref-time-morning").props.accessibilityState.checked).toBe(true);
@@ -360,7 +360,7 @@ describe("OPD rounds: admin", () => {
       fireEvent.press(screen.getByTestId("round-ask-go"));
     });
     await wf(() => expect(screen.queryByTestId("round-remind")).toBeNull());
-    await fireEvent.press(screen.getByText("2 Leads"));
+    await fireEvent.press(screen.getByText("Leads"));
     await wf(() => expect(screen.getByTestId("lead-suggest")).toBeTruthy());
     const first = screen.getAllByTestId(/^lead-tick-/)[0]!;
     await fireEvent.press(first);
@@ -368,12 +368,17 @@ describe("OPD rounds: admin", () => {
     await act(async () => {
       fireEvent.press(screen.getByTestId("lead-save"));
     });
-    await fireEvent.press(screen.getByText("3 Make schedule"));
+    await fireEvent.press(screen.getByText("Make"));
     await wf(() => expect(screen.getByTestId("make-go")).toBeTruthy());
+    // Students per day: morning and evening apart.
+    expect(screen.getByTestId("make-seats-morning")).toBeTruthy();
+    expect(screen.getByTestId("make-seats-evening")).toBeTruthy();
+    expect(screen.getByTestId("seat-change-open")).toBeTruthy();
     await act(async () => {
       fireEvent.press(screen.getByTestId("make-go"));
     });
     await wf(() => expect(screen.getByTestId("preview-view")).toBeTruthy());
+    expect(post.mock.calls.find((c) => String(c[0]).endsWith("/make"))?.[1]).toMatchObject({ seats: { morning: expect.any(Number), evening: expect.any(Number) } });
     expect(screen.getByTestId("fair-time")).toBeTruthy();
     // Shuffle asks first, even with no changes by hand.
     const makes = () => post.mock.calls.filter((c) => String(c[0]).endsWith("/make")).length;
@@ -403,7 +408,7 @@ describe("OPD rounds: admin", () => {
     expect(screen.queryByTestId("round-remind")).toBeNull();
     expect(screen.queryByTestId("round-cancel")).toBeNull();
     expect(screen.queryAllByTestId(/^round-fill-open-/)).toEqual([]);
-    await fireEvent.press(screen.getByText("2 Leads"));
+    await fireEvent.press(screen.getByText("Leads"));
     await wf(() => expect(screen.getByTestId("lead-suggest")).toBeTruthy());
     expect(screen.queryAllByTestId(/^lead-tick-/)).toEqual([]);
     expect(screen.queryByTestId("lead-save")).toBeNull();
@@ -554,11 +559,10 @@ describe("OPD invite list and save once: reading and words", () => {
   });
   it("words have no dashes", () => {
     setPhoneOffsetForTest(330);
-    const all = [...Object.values(POPUP_WORDS), ...Object.values(INVITE_WORDS), PREF_WORDS.locked, PREF_WORDS.confirmLine, PREF_WORDS.onceMore(CLOSES), POPUP_WORDS.until(CLOSES), INVITE_WORDS.copied(3)];
+    const all = [...Object.values(POPUP_WORDS), ...Object.values(INVITE_WORDS), PREF_WORDS.locked, PREF_WORDS.confirmLine, PREF_WORDS.onceMore(), POPUP_WORDS.until(), INVITE_WORDS.copied(3)];
     for (const w of all) if (typeof w === "string") expect(w).not.toMatch(DASH);
-    expect(POPUP_WORDS.until(CLOSES)).toBe("Open until Sun 20 Dec, 9 pm");
+    expect(POPUP_WORDS.until()).not.toMatch(/until|\d/);
     setPhoneOffsetForTest(-300);
-    expect(POPUP_WORDS.until(CLOSES)).toBe("Open until Sun 20 Dec, 9 pm India time");
     expect(prefCard({ closesAt: CLOSES, filled: true })?.meta).toBe("Only the admin can change it now");
   });
 });
@@ -612,7 +616,7 @@ describe("OPD save once: the student's form", () => {
   it("unlocked by the admin: Change is back, once", async () => {
     setPhoneOffsetForTest(330);
     await render(<PrefPart data={{ ...FILLED, invited: true, locked: false }} />);
-    expect(screen.getByText("You can change it once more until Sun 20 Dec, 9 pm.")).toBeTruthy();
+    expect(screen.getByText("You can change it once more.")).toBeTruthy();
     expect(screen.getByTestId("pref-change")).toBeTruthy();
   });
 
@@ -656,7 +660,7 @@ describe("OPD invite: the popup on opening the app", () => {
     await wf(() => expect(screen.getByTestId("pref-popup-until")).toBeTruthy());
     expect(screen.getByText(POPUP_WORDS.title)).toBeTruthy();
     expect(screen.getByText(POPUP_WORDS.line)).toBeTruthy();
-    expect(String(screen.getByTestId("pref-popup-until").props.children)).toMatch(/^Open until \w{3} \d{1,2} \w{3}, /);
+    expect(String(screen.getByTestId("pref-popup-until").props.children)).not.toMatch(/until/);
     await fireEvent.press(screen.getByTestId("pref-popup-later"));
     await wf(() => expect(screen.queryByTestId("pref-popup-until")).toBeNull());
     await v.unmount();
@@ -868,7 +872,7 @@ describe("OPD invite: admin", () => {
     await signIn("admin@example.com");
     await render(<AdminRoundScreen />);
     await wf(() => expect(screen.getByTestId("published-view")).toBeTruthy());
-    await fireEvent.press(screen.getByText("1 Preferences"));
+    await fireEvent.press(screen.getByText("Answers"));
     await wf(() => expect(screen.getByTestId("round-open")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("round-open"));
     await wf(() => expect(String(screen.getByTestId("round-open-line").props.children)).toMatch(/^The last round's invite list is used: \d+ students\. They will be told now\.$/));
@@ -889,5 +893,14 @@ describe("OPD invite: admin", () => {
     expect(screen.queryByTestId("round-invite-all")).toBeNull();
     expect(screen.queryAllByTestId(/^round-uninvite-/)).toEqual([]);
     expect(screen.queryAllByTestId(/^round-unlock-/)).toEqual([]);
+  });
+});
+
+describe("different numbers for some dates (app adapter)", () => {
+  it("keeps good rows, drops bad ones; a side that is not a number stays as usual", () => {
+    expect(seatChangesOf([{ from: "2027-01-04", to: "2027-01-09", morning: 3, evening: null }, { from: "x", to: "2027-01-01" }, null, { from: "2027-01-05", to: "2027-01-05", morning: "7", evening: 0 }])).toEqual([
+      { from: "2027-01-04", to: "2027-01-09", morning: 3, evening: null },
+      { from: "2027-01-05", to: "2027-01-05", morning: null, evening: 0 },
+    ]);
   });
 });

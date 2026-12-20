@@ -38,6 +38,16 @@ function readPerson(v: unknown): W.ClinicTeamPerson {
   return { userId: str(m.userId), name: strOr(m.name), lead: bool(m.lead) };
 }
 
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const sideOf = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : null);
+/** Different numbers for some dates, as the server sent them (bad rows dropped). */
+export function seatChangesOf(raw: unknown[]): W.ClinicSeatChange[] {
+  return raw
+    .filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
+    .filter((x) => typeof x.from === "string" && DAY_RE.test(x.from) && typeof x.to === "string" && DAY_RE.test(x.to))
+    .map((x) => ({ from: x.from as string, to: x.to as string, morning: sideOf(x.morning), evening: sideOf(x.evening) }));
+}
+
 export function readChange(v: unknown): W.ClinicChangeRequest | null {
   const base = readRequest(v);
   if (!base) return null;
@@ -169,7 +179,7 @@ export function readRoundAdmin(v: unknown): W.ClinicRoundAdmin {
         ...("email" in p ? { email: strOr(p.email) } : {}),
       })),
     leads: { suggested: { morning: num(sug.morning), evening: num(sug.evening), total: num(sug.total) }, needed: num(l.needed), picked: { morning: num(picked.morning), evening: num(picked.evening), either: num(picked.either) } },
-    defaults: { startDate: strOr(def.startDate), endDate: strOr(def.endDate), weekdays: weekdays(def.weekdays), seatsPerSession: num(def.seatsPerSession, 7), caseTarget: num(def.caseTarget, 7), casesPerVisit: num(def.casesPerVisit, 2) },
+    defaults: { startDate: strOr(def.startDate), endDate: strOr(def.endDate), weekdays: weekdays(def.weekdays), seatsPerSession: num(def.seatsPerSession, 7), caseTarget: num(def.caseTarget, 7), casesPerVisit: num(def.casesPerVisit, 2), ...(Array.isArray(def.seatChanges) ? { seatChanges: seatChangesOf(def.seatChanges) } : {}) },
     liveTeams: num(d.liveTeams),
     history: arr<Raw>(d.history)
       .filter((h) => str(h.id))
@@ -372,7 +382,8 @@ export const PREF_WORDS = {
   closedWhileEditing: "Preferences are closed now. Your last saved answer is kept.",
   closedFilled: "Preferences are closed. Your OPD days show here once the schedule is ready.",
   closedEmpty: "You did not send a preference. You will be placed where there is room.",
-  saved: (closesAt: string) => `Saved. You can change it until ${closeLine(closesAt)}.`,
+  // Students never see a closing date for answers (owner, 20 Dec 2026).
+  saved: () => "Saved. You can change it for now.",
   /** Save once: the confirm before the one save. */
   confirmTitle: "Save your preference?",
   confirmLine: "You cannot change it later. Only the admin can.",
@@ -381,14 +392,14 @@ export const PREF_WORDS = {
   /** Saved and locked. */
   locked: "Your preference is saved. Only the admin can change it now.",
   /** The admin let this student change it once more. */
-  onceMore: (closesAt: string) => `You can change it once more until ${closeLine(closesAt)}.`,
+  onceMore: () => "You can change it once more.",
 } as const;
 
 /** The popup on opening the app (plan 13b, item 3). */
 export const POPUP_WORDS = {
   title: "Fill your OPD preference",
   line: "Tell us what suits you for OPD. Save it once; only the admin can change it after.",
-  until: (closesAt: string) => `Open until ${closeLine(closesAt)}`,
+  until: () => "Morning or evening, and days you cannot come",
   fill: "Fill now",
   later: "Later",
 } as const;
@@ -414,7 +425,7 @@ export function popupDue(due: { closesAt: string; filled: boolean } | null | und
 /** The Home or Clinic card for the round, or null (nothing new to show). */
 export function prefCard(due: { closesAt: string; filled: boolean } | null | undefined): { title: string; meta: string } | null {
   if (!due || !due.closesAt) return null;
-  return due.filled ? { title: "Your OPD preference is saved", meta: "Only the admin can change it now" } : { title: "Fill your OPD preference", meta: `Open until ${closeLine(due.closesAt)}` };
+  return due.filled ? { title: "Your OPD preference is saved", meta: "Only the admin can change it now" } : { title: "Fill your OPD preference", meta: "Morning or evening, and days you cannot come" };
 }
 
 /** "Next OPD: Tue 5 Jan, 11 am to 2 pm" with the team as the second line. */

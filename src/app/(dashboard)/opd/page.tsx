@@ -8,6 +8,7 @@ import { OpdPlanCard } from "@/components/clinic/opd-plan-card";
 import { AskChange } from "@/components/clinic/change-request";
 import { MySchedule } from "@/components/clinic/my-schedule";
 import { OpdPanel } from "@/components/clinic/opd-panel";
+import { OpdQuickActions } from "@/components/clinic/quick-actions";
 import { MyPreference } from "@/components/clinic/pref-form";
 import { notInSchedule, prefState } from "@/components/clinic/round-format";
 import { TeamPanel } from "@/components/clinic/team-panel";
@@ -48,6 +49,7 @@ export default async function OpdPage() {
   const form = Boolean(r) && state !== "published";
   return (
     <PageFrame title="OPD cases">
+      <OpdQuickActions papers={Boolean(cases)} away={Boolean(plan && (plan.availability.canEdit || plan.availability.canEditDetails))} />
       {plan ? <OpdPlanCard plan={plan} onFillIn="#opd-availability" cases={!res.ok} /> : null}
       {plan && plan.status === "needs_details" ? (
         <div id="opd-availability" className="scroll-mt-24">
@@ -74,7 +76,11 @@ export default async function OpdPage() {
       ) : (
         <ClinicNotReady error={res.error} />
       )}
-      {cases ? <CasePapers data={cases} actions={{ start: startMyPaper, finish: finishMyPaper, link: myPaperLink, takeBack: takeBackMyPaper }} /> : null}
+      {cases ? (
+        <div id="case-papers" className="scroll-mt-24">
+          <CasePapers data={cases} actions={{ start: startMyPaper, finish: finishMyPaper, link: myPaperLink, takeBack: takeBackMyPaper }} />
+        </div>
+      ) : null}
       {plan && plan.status !== "needs_details" && (plan.availability.canEdit || plan.availability.canEditDetails) ? (
         <Fold title="Days you cannot come">
           <div id="opd-availability" className="py-3">

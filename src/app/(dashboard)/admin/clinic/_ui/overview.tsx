@@ -4,26 +4,45 @@ import { QrCode } from "lucide-react";
 import { KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
 import type { ClinicAdminOverview, ClinicCohortRef, ClinicSession } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
-import { Block, Empty, Figures, Rows, RowItem, Status, btn, nameLink } from "../../_v2/kit";
+import { Block, Empty, Rows, RowItem, Status, btn, nameLink } from "../../_v2/kit";
 import { StartButton, type ToolsApi } from "./attendance-tools";
 import { StartBanner } from "./start-banner";
-import { DayControl, NewSession, SessionActions, type SessionDayActions } from "./session-day";
-import { SessionCalendar, SessionQuickEdit, UndoProvider } from "./session-calendar";
+import { DayControl, SessionActions, type SessionDayActions } from "./session-day";
+import { SessionQuickEdit, UndoProvider } from "./session-calendar";
+import { AddSessionButton, CalendarButton } from "./home-dialogs";
+import { comingUp, currentSession } from "./home-logic";
 import { cohortWords } from "@/lib/clinic/calendar";
 import { repeatTag } from "./session-words";
 
-/** Picks the cohort (links, so each cohort has an address). Hidden with one cohort. */
+/**
+ * Picks the cohort (links, so each cohort has an address). Hidden with one cohort.
+ * Ended batches stay out of the row; "Show ended batches" opens them (view only).
+ */
 export function CohortSwitch({ cohorts, current, hrefFor }: { cohorts: ClinicCohortRef[]; current: string | null; hrefFor: (id: string) => string }) {
-  if (cohorts.length < 2) return null;
+  const { live, ended } = splitEnded(cohorts, current);
+  if (live.length + ended.length < 2) return null;
+  const pill = (c: ClinicCohortRef) => (
+    <Link key={c.id} href={hrefFor(c.id)} aria-current={c.id === current ? "page" : undefined} className={cn(btn.ghost, c.id === current && "bg-[var(--ds-tint)] text-foreground")}>
+      {c.name}
+      {c.ended ? <span className="type-caption text-muted-foreground">Ended</span> : null}
+    </Link>
+  );
   return (
-    <nav aria-label="Cohort" className="flex min-w-0 flex-wrap gap-1">
-      {cohorts.map((c) => (
-        <Link key={c.id} href={hrefFor(c.id)} aria-current={c.id === current ? "page" : undefined} className={cn(btn.ghost, c.id === current && "bg-[var(--ds-tint)] text-foreground")}>
-          {c.name}
-        </Link>
-      ))}
+    <nav aria-label="Cohort" className="flex min-w-0 flex-wrap items-center gap-1">
+      {live.length > 1 || live.some((c) => c.id === current && c.ended) ? live.map(pill) : null}
+      {ended.length ? (
+        <details className="group min-w-0">
+          <summary className={cn(btn.ghost, "cursor-pointer list-none text-muted-foreground [&::-webkit-details-marker]:hidden")}>Show ended batches</summary>
+          <span className="mt-1 flex min-w-0 flex-wrap gap-1">{ended.map(pill)}</span>
+        </details>
+      ) : null}
     </nav>
   );
+}
+
+/** Running batches (plus the open one even when it ended) and the ended ones kept behind "Show ended batches". */
+export function splitEnded<T extends { id: string; ended?: boolean }>(cohorts: readonly T[], current: string | null): { live: T[]; ended: T[] } {
+  return { live: cohorts.filter((c) => !c.ended || c.id === current), ended: cohorts.filter((c) => c.ended && c.id !== current) };
 }
 
 /**
@@ -37,42 +56,84 @@ export type CalendarData = {
   /** The month's sessions (null: they could not be read; the dots come from the overview). */
   sessions: ClinicSession[] | null;
   view: "month" | "week";
-  /** No date was asked for and today has no session that is on: the day shown is the next one that has. */
-  jumped?: boolean;
+  /** Open the calendar dialog straight away (the address asked for a month or the week view). */
+  open?: boolean;
 };
 
-export function ClinicToday({ data, q, track, actions, calendar }: { data: ClinicAdminOverview; q: string; track?: ToolsApi["track"]; /** Super Admin writes (absent: read only). */ actions?: SessionDayActions; /** The quick-access calendar (absent: the plain day picker). */ calendar?: CalendarData }) {
+export function ClinicToday({ data, q, track, actions, calendar, now }: { data: ClinicAdminOverview; q: string; track?: ToolsApi["track"]; /** Super Admin writes (absent: read only). */ actions?: SessionDayActions; /** The session calendar behind the Calendar button (absent: the plain day picker). */ calendar?: CalendarData; /** Minutes since midnight in India (for Today's session). */ now?: number }) {
   const day = data.date ?? data.today;
   const isToday = day === data.today;
   const cohortPart = data.cohortId ? `cohort=${data.cohortId}&` : "";
   const base = `/admin/clinic?${cohortPart}date=`;
   const write = data.canWrite && actions ? actions : null;
+  const qs = q ? `${q}&` : "?";
+  const cur = isToday ? currentSession(data.sessions, data.today, now ?? 0) : null;
+  // Today's session opens with the code right there once tracking runs; before that its page (Start tracking).
+  const curHref = cur ? (cur.tracking?.ready && cur.tracking.state === "not_started" ? `/admin/clinic/session/${cur.id}${q}` : `/admin/clinic/session/${cur.id}/code${q}`) : null;
+  const next = calendar?.sessions ? comingUp(calendar.sessions, day) : [];
   return (
     <UndoProvider>
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       {isToday ? <StartBanner sessions={data.sessions} today={data.today} canWrite={data.canWrite} track={track} q={q} /> : null}
-      {calendar ? (
-        <SessionCalendar month={calendar.month} date={day} today={data.today} sessions={calendar.sessions} days={data.sessionDays ?? []} base={`/admin/clinic?${cohortPart}`} view={calendar.view} cohorts={data.cohorts} />
-      ) : (
-        <DayControl date={day} today={data.today} days={data.sessionDays ?? []} base={base} />
-      )}
-      {calendar?.jumped ? (
+      <nav aria-label="Clinic" className="flex min-w-0 flex-wrap gap-2" data-testid="clinic-quick">
+        {curHref ? (
+          <Link href={curHref} className={btn.ink}>
+            <QrCode aria-hidden /> Today&apos;s session
+          </Link>
+        ) : (
+          <span className={cn(btn.quiet, "pointer-events-none text-muted-foreground")} aria-disabled="true">
+            No session today
+          </span>
+        )}
+        {calendar ? <CalendarButton month={calendar.month} date={day} today={data.today} sessions={calendar.sessions} days={data.sessionDays ?? []} base={`/admin/clinic?${cohortPart}`} view={calendar.view} cohorts={data.cohorts} open={calendar.open} /> : null}
+        {data.canWrite && actions && data.cohortId ? <AddSessionButton cohortId={data.cohortId} date={day >= data.today ? day : data.today} today={data.today} last={data.lastSession ?? null} add={actions.addSession} /> : null}
+        <Link href={`/admin/clinic/opd-board${q}`} className={btn.quiet}>
+          OPD
+        </Link>
+        <Link href={`/admin/clinic/leave${q}`} className={btn.quiet}>
+          Leave
+          {data.pendingLeave ? <span className="type-num text-muted-foreground">{data.pendingLeave}</span> : null}
+        </Link>
+        <Link href={`/admin/clinic/attendance${q}`} className={btn.quiet}>
+          Attendance
+        </Link>
+      </nav>
+      {/* Find any student fast: opens their attendance, leaves and cases (Progress). */}
+      <form role="search" action="/admin/clinic/trackers" method="get" className="flex min-w-0 max-w-xl items-center gap-2">
+        {data.cohortId ? <input type="hidden" name="cohort" value={data.cohortId} /> : null}
+        <label htmlFor="clinic-find" className="sr-only">
+          Find a student by name or roll number
+        </label>
+        <input id="clinic-find" name="q" type="search" autoComplete="off" placeholder="Find a student: name or roll number" className="min-h-11 min-w-0 flex-1 rounded-md border border-[var(--ds-hairline)] bg-background px-3 type-body outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+        <button type="submit" className={btn.quiet}>
+          Find
+        </button>
+      </form>
+      {calendar ? null : <DayControl date={day} today={data.today} days={data.sessionDays ?? []} base={base} />}
+      {!isToday ? (
         <p className="type-small font-semibold">
-          No sessions today. Showing the next day with sessions, {dayLong(day)}.{" "}
+          Showing {dayLong(day)}.{" "}
           <Link href={`${base}${data.today}`} className={nameLink}>
             Show today
           </Link>
         </p>
       ) : null}
-      {data.canWrite && actions && data.cohortId ? <NewSession key={day} cohortId={data.cohortId} date={day >= data.today ? day : data.today} today={data.today} last={data.lastSession ?? null} add={actions.addSession} /> : null}
-      <Figures
-        items={[
-          { value: data.sessions.filter((s) => s.status !== "cancelled").length, label: isToday ? "Sessions today" : "Sessions that day" },
-          { value: data.pendingLeave, label: "Leave to decide", href: `/admin/clinic/leave${q}` },
-          { value: data.logsDue, label: "Case counts due", href: `/admin/clinic/trackers${q ? `${q}&` : "?"}show=logs` },
-        ]}
-      />
       <Block title={isToday ? "Today" : dayLong(day)}>
+        {data.pendingLeave || data.logsDue || late(data.sessions) ? (
+          <p className="mb-3 flex min-w-0 flex-wrap gap-x-4 gap-y-1 type-small type-num">
+            {late(data.sessions) ? <span>{late(data.sessions)} late</span> : null}
+            {data.pendingLeave ? (
+              <Link href={`/admin/clinic/leave${q}`} className={nameLink}>
+                {data.pendingLeave} leave {data.pendingLeave === 1 ? "request" : "requests"} waiting
+              </Link>
+            ) : null}
+            {data.logsDue ? (
+              <Link href={`/admin/clinic/trackers${qs}show=logs`} className={nameLink}>
+                {data.logsDue} case {data.logsDue === 1 ? "count" : "counts"} due
+              </Link>
+            ) : null}
+          </p>
+        ) : null}
         {data.sessions.length ? (
           <Rows label={isToday ? "Sessions today" : `Sessions on ${dayLong(day)}`}>
             {data.sessions.map((s) => {
@@ -125,10 +186,26 @@ export function ClinicToday({ data, q, track, actions, calendar }: { data: Clini
             })}
           </Rows>
         ) : (
-          <Empty>{isToday ? "No sessions today." : "No sessions on this day."}{write ? " Press New session to add one on this day." : ""}</Empty>
+          <Empty>{isToday ? "No sessions today." : "No sessions on this day."}{write ? " Press Add session to add one." : ""}</Empty>
         )}
       </Block>
+      {next.length ? (
+        <Block title="Coming up">
+          <Rows label="Coming up">
+            {next.map((s) => (
+              <RowItem key={s.id}>
+                <Link href={`/admin/clinic/session/${s.id}${q}`} className={cn(nameLink, "inline-flex min-h-11 items-center gap-1 type-small lg:min-h-0")}>
+                  <span className="type-num">{dayLong(s.date)}, {timeRange(s.start, s.end)}</span>, {s.title || KIND_LABEL[s.kind]}
+                </Link>
+              </RowItem>
+            ))}
+          </Rows>
+        </Block>
+      ) : null}
     </div>
     </UndoProvider>
   );
 }
+
+/** How many came late across the day's sessions that are on. */
+const late = (list: ClinicAdminOverview["sessions"]) => list.reduce((n, s) => n + (s.status === "cancelled" ? 0 : s.counts.late), 0);

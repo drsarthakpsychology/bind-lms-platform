@@ -30,8 +30,11 @@ export function CohortSwitcher({ cohorts, current, href, className }: { cohorts:
   const router = useRouter();
   const id = React.useId();
   const [pending, start] = React.useTransition();
+  const [showEnded, setShowEnded] = React.useState(false);
+  // Ended (completed) batches stay out of the list unless "Show ended batches" is ticked, or one is open now.
   const live = cohorts.filter((c) => !c.completed);
-  const done = cohorts.filter((c) => c.completed);
+  const done = cohorts.filter((c) => c.completed && (showEnded || c.id === current));
+  const hidden = cohorts.filter((c) => c.completed && c.id !== current).length;
   const me = cohorts.find((c) => c.id === current);
   if (cohorts.length < 2) return me ? <p className="type-small font-semibold">{me.name}</p> : null;
   return (
@@ -56,7 +59,7 @@ export function CohortSwitcher({ cohorts, current, href, className }: { cohorts:
           </option>
         ))}
         {done.length ? (
-          <optgroup label="Completed cohorts">
+          <optgroup label="Ended batches">
             {done.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -65,6 +68,12 @@ export function CohortSwitcher({ cohorts, current, href, className }: { cohorts:
           </optgroup>
         ) : null}
       </select>
+      {hidden ? (
+        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 type-caption text-muted-foreground lg:min-h-0">
+          <input type="checkbox" checked={showEnded} onChange={(e) => setShowEnded(e.target.checked)} className="size-4 accent-[var(--link)]" />
+          Show ended batches
+        </label>
+      ) : null}
     </span>
   );
 }

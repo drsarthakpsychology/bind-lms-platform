@@ -75,18 +75,18 @@ describe("round words", () => {
     expect(timeChoice("morning", TIMES)).toBe("Morning, 11 am to 2 pm");
     expect(timeChoice("evening", TIMES)).toBe("Evening, 5 to 8 pm");
     expect(timeChoice("either", TIMES)).toBe("Either is fine");
-    expect(savedLine(CLOSES, false)).toBe("Saved. You can change it until Sun 20 Dec, 9 pm.");
+    expect(savedLine()).toBe("Saved. You can change it for now.");
     expect(tooFewLine(2)).toBe("Tick at least two days.");
     expect(teamWord("Cortex")).toBe("Team Cortex");
     expect(teamWord("Team Pons")).toBe("Team Pons");
     expect(myOpdLine({ name: "Cortex", batch: "morning" }, TIMES, false)).toBe("Team Cortex. Morning, 11 am to 2 pm.");
     expect(dayLine({ date: "2027-01-05", start: "11:00", end: "14:00" })).toBe("Tue 5 Jan, 11 am to 2 pm");
     expect(nextOpdLine({ date: "2027-01-05", start: "11:00", end: "14:00" }, false)).toBe("Next OPD: Tue 5 Jan, 11 am to 2 pm");
-    expect(prefCard({ closesAt: CLOSES, filled: false }, false)).toEqual({ title: "Fill your OPD preference", meta: "Open until Sun 20 Dec, 9 pm" });
+    expect(prefCard({ closesAt: CLOSES, filled: false }, false)).toEqual({ title: "Fill your OPD preference", meta: "Morning or evening, and days you cannot come" });
     expect(prefCard({ closesAt: CLOSES, filled: true }, false)).toEqual({ title: "Your OPD preference is saved", meta: "Only the admin can change it now" });
     expect(changeAsk({ kind: "date", fromDate: "2027-01-05", toBatch: null })).toBe("I cannot come on Tue 5 Jan");
     expect(changeAsk({ kind: "batch", fromDate: null, toBatch: "evening" })).toBe("Move me to the evening");
-    const all = [...Object.values(PREF), CHANGE_SENT, closeWords(CLOSES), prefSummary(PREF_ROW), savedLine(CLOSES, true)];
+    const all = [...Object.values(PREF), CHANGE_SENT, closeWords(CLOSES), prefSummary(PREF_ROW), savedLine()];
     for (const s of all) expect(s).not.toMatch(DASH);
   });
 
@@ -94,7 +94,6 @@ describe("round words", () => {
     expect(offIndia(-330)).toBe(false);
     expect(offIndia(0)).toBe(true);
     expect(withIndia("9 pm", true)).toBe("9 pm India time");
-    expect(savedLine(CLOSES, true)).toBe("Saved. You can change it until Sun 20 Dec, 9 pm India time.");
     expect(nextOpdLine({ date: "2027-01-05", start: "11:00", end: "14:00" }, true)).toBe("Next OPD: Tue 5 Jan, 11 am to 2 pm India time");
   });
 
@@ -216,7 +215,7 @@ describe("MyPreference", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: PREF.save }));
     });
-    expect(screen.getByText("Saved. You can change it until Sun 20 Dec, 9 pm India time.")).toBeTruthy();
+    expect(screen.getByText("Saved. You can change it for now.")).toBeTruthy();
   });
 });
 
@@ -311,7 +310,7 @@ describe("Home and Clinic lines", () => {
     deviceOffset(-330);
     render(<TodayBlock today={{ ...base, prefDue: { closesAt: CLOSES, filled: false } }} />);
     expect(screen.getByText("Fill your OPD preference")).toBeTruthy();
-    expect(screen.getByText("Open until Sun 20 Dec, 9 pm")).toBeTruthy();
+    expect(screen.queryByText(/Open until/)).toBeNull();
     expect(screen.getByRole("link", { name: /Fill your OPD preference/ }).getAttribute("href")).toBe("/opd");
   });
   it("the next OPD day after publish", () => {
@@ -323,7 +322,7 @@ describe("Home and Clinic lines", () => {
   it("a device outside India sees the same India times, marked India time", () => {
     deviceOffset(0);
     const { unmount } = render(<TodayBlock today={{ ...base, prefDue: { closesAt: CLOSES, filled: false } }} />);
-    expect(screen.getByText("Open until Sun 20 Dec, 9 pm India time")).toBeTruthy();
+    expect(screen.queryByText(/Open until/)).toBeNull();
     unmount();
     render(<TodayBlock today={{ ...base, nextOpd: { date: "2027-01-05", batch: "morning", start: "11:00", end: "14:00", teamName: "Cortex" } }} />);
     expect(screen.getByText("Next OPD: Tue 5 Jan, 11 am to 2 pm India time")).toBeTruthy();
@@ -345,8 +344,7 @@ describe("save once, invite list and the Home popup", () => {
     expect(showPrefPopup(mine({ invited: true, pref: PREF_ROW, canEdit: false, locked: true }))).toBe(false);
     expect(showPrefPopup(mine({ invited: true, round: { ...ROUND, status: "closed" }, canEdit: false }))).toBe(false);
     expect(showPrefPopup(mine({ invited: true, ready: false }))).toBe(false);
-    expect(openUntilLine(CLOSES, false)).toBe("Open until Sun 20 Dec, 9 pm");
-    expect(openUntilLine(CLOSES, true)).toBe("Open until Sun 20 Dec, 9 pm India time");
+    expect(openUntilLine()).not.toMatch(/until|\d/);
     for (const t of [...Object.values(PREF), ...Object.values(PREF_POPUP)]) expect(t).not.toMatch(DASH);
   });
 

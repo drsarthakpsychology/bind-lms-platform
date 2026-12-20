@@ -19,7 +19,9 @@ import {
   publishRound,
   remindRound,
 } from "../../../_clinic/round-bridge";
-import { AdminPage, Empty, ViewTabs, link } from "../../_v2/kit";
+import { AdminPage, Empty, link } from "../../_v2/kit";
+import { OpdSteps } from "../_ui/opd-steps";
+import type { OpdPlace } from "../_ui/opd-steps-logic";
 import { ClinicLoadError } from "../_ui/load-error";
 import { CohortSwitch } from "../_ui/overview";
 import { clinicAdmin } from "../_ui/page-bits";
@@ -31,7 +33,10 @@ import { RoundPreview, type PreviewActions } from "../_ui/round-preview";
 import { DayRequestQueue } from "../_ui/team-schedule";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "OPD schedule" };
+export const metadata = { title: "OPD" };
+
+/** Where each view sits in the OPD steps. */
+const PLACE: Record<RoundTab, OpdPlace> = { prefs: "answers", leads: "leads", make: "make", preview: "preview", published: "published", requests: "changes" };
 
 const previewActions: PreviewActions = { edit: editRoundPreview, make: makeRound, publish: publishRound, live: editLiveRound, visitChoices: loadVisitChoices };
 
@@ -46,14 +51,15 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
   const { canWrite, cohort } = await clinicAdmin(Promise.resolve(sp));
   const ov = await loadOverview(cohort);
   if (!ov.ok || !ov.data.cohortId) {
-    return <AdminPage title="OPD schedule">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="the OPD schedule" />}</AdminPage>;
+    return <AdminPage title="OPD">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="the OPD schedule" />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
   const [res, waiting] = await Promise.all([loadRoundAdmin(cohortId), loadChangeRequests(cohortId, "pending")]);
   const switcher = (view: string) => <CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/schedule?view=${view}&cohort=${id}`} />;
   if (!res.ok || !res.data.ready) {
     return (
-      <AdminPage title="OPD schedule" actions={switcher("prefs")}>
+      <AdminPage title="OPD" actions={switcher("prefs")}>
+        <OpdSteps cohortId={cohortId} here={PLACE[ROUND_TABS.some((t) => t.id === sp.view) ? (sp.view as RoundTab) : "prefs"]} />
         {res.ok || res.code === "unavailable" ? <RoundNotReady /> : <ClinicLoadError res={res} what="the OPD schedule" />}
       </AdminPage>
     );
@@ -63,15 +69,11 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
   const view: RoundTab = ROUND_TABS.some((t) => t.id === sp.view) ? (sp.view as RoundTab) : defaultTab(a);
   const href = (v: string, extra = "") => `/admin/clinic/schedule?view=${v}&cohort=${cohortId}${extra}`;
   const r = a.round;
-  const lead = r && r.status !== "cancelled" ? `${periodWords(r.startDate, r.endDate)}. ${statusWords(a)}` : "No OPD preferences are being taken right now.";
+  const lead = r && r.status !== "cancelled" ? `${periodWords(r.startDate, r.endDate)}. ${statusWords(a)}` : undefined;
 
   return (
-    <AdminPage title="OPD schedule" lead={lead} actions={switcher(view)}>
-      <ViewTabs
-        label="OPD schedule steps"
-        current={view}
-        tabs={ROUND_TABS.map((t) => ({ id: t.id, label: t.label, href: href(t.id), count: t.id === "requests" && waiting.ok && waiting.data.ready ? waiting.data.requests.length || null : null }))}
-      />
+    <AdminPage title="OPD" lead={lead} actions={switcher(view)}>
+      <OpdSteps cohortId={cohortId} here={PLACE[view]} />
       {view === "prefs" ? <PrefsTab data={a} actions={{ open: openRound, patch: patchRound, remind: remindRound }} canWrite={write} /> : null}
       {view === "leads" ? <RoundLeads key={(r?.leadIds ?? []).join()} data={a} patch={patchRound} canWrite={write} /> : null}
       {view === "make" ? <RoundMake data={a} make={makeRound} canWrite={write} previewHref={href("preview")} /> : null}

@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 
 import { WEEKDAYS_SHORT, dayShort } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
-import type { ClinicRoundAdmin, ClinicRoundMakeBody, ClinicRoundPreview } from "@/lib/app-api/contract";
+import type { ClinicRoundAdmin, ClinicRoundMakeBody, ClinicRoundPreview, ClinicSeatChange } from "@/lib/app-api/contract";
+import { seatChangeDates } from "@/lib/clinic/seat-changes";
 import { localDate } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, More, Notice, btn, control } from "../../_v2/kit";
@@ -13,8 +14,8 @@ import { Msg, useAct } from "./round";
 import { datesOn, leadSides, periodWords, remakeAsk, roomEstimate, roomLines, sideCounts, visitsFor } from "./round-logic";
 
 /**
- * OPD schedule, step 3 (admin): the dates, the OPD days of the week and the
- * students in one session. The rest is under More with sensible defaults.
+ * OPD schedule (admin): the dates, the OPD days of the week and the students
+ * per day, morning and evening apart, with different numbers for some dates. The rest is under More with sensible defaults.
  * Make schedule makes a draft only; nothing is published.
  */
 export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicRoundAdmin; make: (id: string, body: ClinicRoundMakeBody) => Promise<Res<ClinicRoundPreview>>; canWrite: boolean; previewHref: string }) {
@@ -24,14 +25,14 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
   const [from, setFrom] = React.useState(d.startDate ?? r?.startDate ?? "");
   const [to, setTo] = React.useState(d.endDate ?? r?.endDate ?? "");
   const [weekdays, setWeekdays] = React.useState<number[]>(d.weekdays);
-  const [seats, setSeats] = React.useState(d.seatsPerSession);
-  const [split, setSplit] = React.useState(false);
+  // Students per day, morning and evening apart (owner, 20 Dec 2026), plus different numbers for some dates.
   const [seatsM, setSeatsM] = React.useState(d.seatsPerSession);
   const [seatsE, setSeatsE] = React.useState(d.seatsPerSession);
   const [caseTarget, setCaseTarget] = React.useState(d.caseTarget);
   const [perVisit, setPerVisit] = React.useState(d.casesPerVisit);
   const [holidays, setHolidays] = React.useState<string[]>([]);
   const [holiday, setHoliday] = React.useState("");
+  const [changes, setChanges] = React.useState<ClinicSeatChange[]>(d.seatChanges ?? []);
   const [keep, setKeep] = React.useState(data.history.length > 0);
   const [today] = React.useState(() => localDate(Date.now()));
   const [asking, setAsking] = React.useState(false);
@@ -48,7 +49,7 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
     dates,
     leads: leadSides(data.people, r.leadIds),
     students: sideCounts(data.people),
-    seats: split ? { morning: seatsM, evening: seatsE } : { morning: seats, evening: seats },
+    seats: { morning: seatsM, evening: seatsE },
     visits,
   });
   const lines = roomLines(room, visits);
@@ -62,7 +63,9 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
       weekdays: [...weekdays].sort((a, b) => a - b),
       caseTarget,
       casesPerVisit: perVisit,
-      ...(split ? { seats: { morning: seatsM, evening: seatsE } } : { seatsPerSession: seats }),
+      seats: { morning: seatsM, evening: seatsE },
+      // Sent only once there is (or was) a change, so an older server never sees an unknown field for nothing.
+      ...(changes.length || d.seatChanges?.length ? { seatChanges: changes } : {}),
       ...(holidays.length ? { holidays } : {}),
       ...(data.liveTeams ? { keepTeams: keep } : {}),
       // Start fresh: a new shuffle that drops the hand moves. Keep: the same shuffle, moves kept.
@@ -94,14 +97,19 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
         <Field label="To">
           <input type="date" required disabled={!canWrite} value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className={control} />
         </Field>
-        <Field label="Students in one OPD session">
-          {split ? (
-            <span className="type-small text-muted-foreground">Set under More</span>
-          ) : (
-            <input type="number" min={1} max={200} required disabled={!canWrite} value={seats} onChange={(e) => setSeats(Math.max(1, Number(e.target.value) || 1))} className={cn(control, "w-28")} />
-          )}
-        </Field>
       </div>
+      <fieldset className="flex min-w-0 flex-col gap-2">
+        <legend className="type-small font-semibold">Students per day</legend>
+        <div className="flex min-w-0 flex-wrap gap-3">
+          <Field label="Morning">
+            <input type="number" min={0} max={200} required disabled={!canWrite} value={seatsM} onChange={(e) => setSeatsM(Math.max(0, Number(e.target.value) || 0))} className={cn(control, "w-28")} />
+          </Field>
+          <Field label="Evening">
+            <input type="number" min={0} max={200} required disabled={!canWrite} value={seatsE} onChange={(e) => setSeatsE(Math.max(0, Number(e.target.value) || 0))} className={cn(control, "w-28")} />
+          </Field>
+        </div>
+        <SeatChanges value={changes} onChange={setChanges} canWrite={canWrite} min={from} max={to} />
+      </fieldset>
       {outside ? <p className="type-small text-muted-foreground">Students told us their away dates for {periodWords(r.startDate, r.endDate)} only.</p> : null}
       <fieldset className="flex min-w-0 flex-col gap-1">
         <legend className="type-small font-semibold">OPD days of the week</legend>
@@ -125,20 +133,6 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
               <input type="number" min={1} max={20} disabled={!canWrite} value={perVisit} onChange={(e) => setPerVisit(Math.max(1, Number(e.target.value) || 1))} className={cn(control, "w-28")} />
             </Field>
           </div>
-          <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
-            <input type="checkbox" disabled={!canWrite} checked={split} onChange={(e) => setSplit(e.target.checked)} className="size-5 accent-[var(--link)]" />
-            <span className="type-small">Different numbers for morning and evening</span>
-          </label>
-          {split ? (
-            <div className="flex min-w-0 flex-wrap gap-3">
-              <Field label="Morning session">
-                <input type="number" min={0} max={200} disabled={!canWrite} value={seatsM} onChange={(e) => setSeatsM(Math.max(0, Number(e.target.value) || 0))} className={cn(control, "w-28")} />
-              </Field>
-              <Field label="Evening session">
-                <input type="number" min={0} max={200} disabled={!canWrite} value={seatsE} onChange={(e) => setSeatsE(Math.max(0, Number(e.target.value) || 0))} className={cn(control, "w-28")} />
-              </Field>
-            </div>
-          ) : null}
           <div className="flex min-w-0 flex-col gap-2">
             <span className="type-small font-semibold">Holidays (no OPD)</span>
             {canWrite ? (
@@ -222,5 +216,85 @@ export function RoundMake({ data, make, canWrite, previewHref }: { data: ClinicR
       ) : null}
       <Msg msg={msg} />
     </form>
+  );
+}
+
+const sideWords = (n: number | null) => (n === null ? "as usual" : n === 0 ? "no OPD" : String(n));
+
+/**
+ * Different numbers for a day, a week or any dates. Folded to one button
+ * until asked for; the list shows what is set, each with Remove.
+ */
+export function SeatChanges({ value, onChange, canWrite, min, max }: { value: ClinicSeatChange[]; onChange: (v: ClinicSeatChange[]) => void; canWrite: boolean; min?: string; max?: string }) {
+  const id = React.useId();
+  const [open, setOpen] = React.useState(false);
+  const [from, setFrom] = React.useState("");
+  const [to, setTo] = React.useState("");
+  const [m, setM] = React.useState("");
+  const [e, setE] = React.useState("");
+  const num = (v: string) => (v.trim() === "" ? null : Math.max(0, Math.min(200, Math.floor(Number(v) || 0))));
+  const ok = Boolean(from) && (!to || to >= from) && (m.trim() !== "" || e.trim() !== "");
+  const add = () => {
+    if (!ok) return;
+    onChange([...value, { from, to: to || from, morning: num(m), evening: num(e) }]);
+    setFrom("");
+    setTo("");
+    setM("");
+    setE("");
+    setOpen(false);
+  };
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      {value.length ? (
+        <ul aria-label="Different numbers for some dates" className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+          {value.map((c, i) => (
+            <li key={`${c.from}-${c.to}-${i}`} className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-2 py-1">
+              <span className="type-small type-num min-w-0 [overflow-wrap:anywhere]">
+                {seatChangeDates(c, dayShort)}: morning {sideWords(c.morning)}, evening {sideWords(c.evening)}
+              </span>
+              {canWrite ? (
+                <button type="button" aria-label={`Remove ${seatChangeDates(c, dayShort)}`} className={btn.ghost} onClick={() => onChange(value.filter((_, j) => j !== i))}>
+                  Remove
+                </button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {canWrite && !open ? (
+        <button type="button" className={cn(btn.quiet, "self-start")} onClick={() => setOpen(true)} aria-expanded={false} aria-controls={`${id}-f`}>
+          Change for some dates
+        </button>
+      ) : null}
+      {canWrite && open ? (
+        <div id={`${id}-f`} role="group" aria-label="Change for some dates" className="flex min-w-0 flex-col gap-3 rounded-[var(--ds-radius,10px)] border border-[var(--ds-hairline)] p-3">
+          <div className="flex min-w-0 flex-wrap gap-3">
+            <Field label="First day">
+              <input type="date" value={from} min={min || undefined} max={max || undefined} onChange={(x) => setFrom(x.target.value)} className={control} />
+            </Field>
+            <Field label="Last day (empty: one day)">
+              <input type="date" value={to} min={from || min || undefined} max={max || undefined} onChange={(x) => setTo(x.target.value)} className={control} />
+            </Field>
+          </div>
+          <div className="flex min-w-0 flex-wrap gap-3">
+            <Field label="Morning (empty: as usual)">
+              <input type="number" min={0} max={200} inputMode="numeric" value={m} onChange={(x) => setM(x.target.value)} className={cn(control, "w-28")} />
+            </Field>
+            <Field label="Evening (empty: as usual)">
+              <input type="number" min={0} max={200} inputMode="numeric" value={e} onChange={(x) => setE(x.target.value)} className={cn(control, "w-28")} />
+            </Field>
+          </div>
+          <p className="type-caption text-muted-foreground">0 means no OPD then. Make the schedule again to use it.</p>
+          <span className="flex flex-wrap gap-2">
+            <button type="button" disabled={!ok} className={btn.ink} onClick={add}>
+              Add these dates
+            </button>
+            <button type="button" className={btn.ghost} onClick={() => setOpen(false)}>
+              Cancel
+            </button>
+          </span>
+        </div>
+      ) : null}
+    </div>
   );
 }

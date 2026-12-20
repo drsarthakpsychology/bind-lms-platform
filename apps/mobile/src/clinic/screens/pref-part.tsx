@@ -159,7 +159,7 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
       void qc.invalidateQueries({ queryKey: clinicKeys.all });
       haptic.success();
       flashSaved();
-      toast.show(next.locked ? PREF_WORDS.locked : PREF_WORDS.saved(r.closesAt));
+      toast.show(next.locked ? PREF_WORDS.locked : PREF_WORDS.saved());
       setAsking(false);
       setEditing(false);
     } catch (e) {
@@ -247,7 +247,7 @@ export function PrefPart({ data }: { data: W.ClinicMyRound | undefined }) {
                 {prefSummary(pref)}
               </T>
               <T v="small" tone="muted">
-                {saveOnce ? PREF_WORDS.onceMore(r.closesAt) : `You can change it until ${closeLine(r.closesAt)}.`}
+                {saveOnce ? PREF_WORDS.onceMore() : "You can change it for now."}
               </T>
               <Button kind="quiet" full={false} label="Change" onPress={start} testID="pref-change" />
             </View>

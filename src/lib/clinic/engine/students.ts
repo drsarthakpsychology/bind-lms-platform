@@ -368,13 +368,15 @@ export async function saveAvailability(db: Db, userId: string, body: ClinicOpdAv
   const today = localDate(now);
   const notice = typeof raw.notice_days === "number" ? raw.notice_days : 2;
   const editableFrom = addDays(today, notice);
+  // The internship length is the admin's (20 Dec 2026): an older app may still send one; it only fills a blank.
+  if (profile.duration_key) body = { ...body, durationKey: undefined, durationWeeks: undefined };
   const wantsDetails = body.shift !== undefined || body.durationKey !== undefined || body.durationWeeks !== undefined;
   const changesDetails =
     wantsDetails &&
     ((body.shift !== undefined && body.shift !== profile.shift) ||
       (body.durationKey !== undefined && body.durationKey !== profile.duration_key) ||
       (body.durationWeeks !== undefined && (body.durationWeeks ?? null) !== (profile.duration_weeks ?? null)));
-  if (changesDetails && profile.details_locked) throw new ApiFail("conflict", "Ask the admin to change how long or which time.");
+  if (changesDetails && profile.details_locked) throw new ApiFail("conflict", "Ask the admin to change morning or evening.");
   if (profile.status === "withdrawn") throw new ApiFail("conflict", "Your OPD is closed. Ask the admin.");
 
   const patch: Record<string, unknown> = {};
@@ -385,7 +387,7 @@ export async function saveAvailability(db: Db, userId: string, body: ClinicOpdAv
     patch.shift = body.shift ?? profile.shift;
     patch.duration_key = key;
     patch.duration_weeks = weeks;
-    if (patch.shift && patch.duration_key) {
+    if (patch.shift) {
       patch.details_saved_at = new Date(now).toISOString();
       patch.details_locked = true;
     }

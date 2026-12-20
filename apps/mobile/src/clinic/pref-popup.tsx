@@ -53,7 +53,7 @@ export function PrefPopup() {
       <View style={{ gap: space[3] }}>
         <T tone="muted">{POPUP_WORDS.line}</T>
         <T v="small" testID="pref-popup-until">
-          {POPUP_WORDS.until(due.closesAt)}
+          {POPUP_WORDS.until()}
         </T>
         <Button
           label={POPUP_WORDS.fill}

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -28,7 +27,9 @@ import {
   opdSetList,
 } from "@/lib/clinic/engine/actions";
 import { localDate } from "@/lib/clinic/time";
-import { AdminPage, Empty, LoadError, Notice, ViewTabs, btn } from "../../_v2/kit";
+import { AdminPage, Empty, LoadError, Notice } from "../../_v2/kit";
+import { OpdSteps } from "../_ui/opd-steps";
+import type { OpdPlace } from "../_ui/opd-steps-logic";
 import { BoardEmails } from "../_ui/board-emails";
 import { FilledNotListed, OpdListPanel } from "../_ui/board-list";
 import { prefsSummaryLine } from "../_ui/opd-list-logic";
@@ -41,20 +42,18 @@ import { opdAddOfflineCases, opdEmailStudents, opdEmails, opdSaveEmails, opdStud
 export const dynamic = "force-dynamic";
 
 const todayInIndia = () => localDate(Date.now());
-export const metadata = { title: "OPD planner" };
+export const metadata = { title: "OPD" };
 
-type View = "students" | "week" | "rules" | "emails";
-const VIEWS: { id: View; label: string }[] = [
-  { id: "students", label: "Students" },
-  { id: "week", label: "Week" },
-  { id: "rules", label: "Settings" },
-  { id: "emails", label: "Reminder emails" },
-];
+type View = "list" | "students" | "week" | "rules" | "emails";
+const VIEWS: View[] = ["list", "students", "week", "rules", "emails"];
+/** Where each view sits in the OPD steps (src/app/(dashboard)/admin/clinic/_ui/opd-steps-logic.ts). */
+const PLACE: Record<View, OpdPlace> = { list: "list", students: "students", week: "week", rules: "numbers", emails: "emails" };
 
 /**
- * OPD planner, one cohort at a time: the students and their days (the heart),
- * a calm week of sessions and seats, the planner settings and start dates, and
- * the reminder emails. Any admin reads; the Super Admin changes. Before the
+ * OPD, one cohort at a time, inside the OPD steps: the OPD list (step 1), the
+ * students, their days and travel partners (step 3), a calm week of sessions
+ * and seats (step 4), the numbers and start dates (step 3) and the reminder
+ * emails (step 2). Any admin reads; the Super Admin changes. Before the
  * OPD planning database update it says so calmly and nothing else.
  */
 export default async function OpdBoardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -64,14 +63,14 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : null);
   const remembered = (await cookies()).get(COHORT_COOKIE)?.value ?? null;
   const cohort = pickCohort(one("cohort"), remembered);
-  const view: View = VIEWS.some((v) => v.id === one("view")) ? (one("view") as View) : "students";
+  const view: View = VIEWS.includes(one("view") as View) ? (one("view") as View) : "students";
 
   const board = await opdBoard(cohort ?? null);
   if (!board.ok) {
     // Before a cohort has OPD planning the Super Admin can still paste its OPD list (that sets it up with the planner off).
     const first = board.code === "unavailable" && isSuperAdmin(me) ? await opdCohorts(cohort ?? null) : null;
     return (
-      <AdminPage title="OPD planner">
+      <AdminPage title="OPD">
         {board.code === "unavailable" ? (
           <>
             <NotSetUp />
@@ -87,32 +86,25 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
   }
   const b = board.data;
   const today = todayInIndia();
-  const base = (v: View, extra = "") => `/admin/clinic/opd-board?cohort=${b.cohortId}${v === "students" ? "" : `&view=${v}`}${extra}`;
   const superAdmin = isSuperAdmin(me);
   // The planner's own website actions are Super Admin only; staff with a grant change things in the app.
   const write = superAdmin && b.canWrite;
 
   return (
     <AdminPage
-      title="OPD planner"
+      title="OPD"
       lead={b.readOnly ? "Batch ended. View only." : undefined}
-      actions={
-        <>
-          <CohortSwitcher cohorts={b.cohorts} current={b.cohortId} href={`/admin/clinic/opd-board?cohort={cohort}${view === "students" ? "" : `&view=${view}`}`} />
-          <Link href={`/admin/clinic/opd-board/papers?cohort=${b.cohortId}`} className={btn.quiet}>
-            Case papers
-            {b.counts.papers_review ? <span className="type-num text-muted-foreground">{b.counts.papers_review}</span> : null}
-          </Link>
-        </>
-      }
+      actions={<CohortSwitcher cohorts={b.cohorts} current={b.cohortId} href={`/admin/clinic/opd-board?cohort={cohort}${view === "students" ? "" : `&view=${view}`}`} />}
     >
-      <ViewTabs label="OPD planner" current={view} tabs={VIEWS.map((v) => ({ id: v.id, label: v.label, href: base(v.id) }))} />
-      {view === "students" && b.prefsCount && b.prefsCount.onList > 0 ? (
+      <OpdSteps cohortId={b.cohortId} here={PLACE[view]} />
+      {view === "list" && b.prefsCount && b.prefsCount.onList > 0 ? (
         <p className="type-small type-num text-muted-foreground" data-testid="opd-prefs-count">
           OPD preferences. {prefsSummaryLine(b.prefsCount)}
         </p>
       ) : null}
-      {view === "students" && write ? <FilledNotListed cohortId={b.cohortId} rows={b.rows} setList={opdSetList} /> : null}
+      {view === "list" && write ? <FilledNotListed cohortId={b.cohortId} rows={b.rows} setList={opdSetList} /> : null}
+      {view === "list" && superAdmin && !b.readOnly ? <ListPart cohortId={b.cohortId} cohortName={b.cohorts.find((c) => c.id === b.cohortId)?.name ?? "this cohort"} /> : null}
+      {view === "list" && (!superAdmin || b.readOnly) ? <Empty>Only the Super Admin changes the OPD list.</Empty> : null}
       {view === "students" ? (
         <BoardView
           board={b}
@@ -139,7 +131,6 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
       ) : null}
       {view === "week" ? <WeekPart cohortId={b.cohortId} week={one("week")} /> : null}
       {view === "rules" ? <BoardSettings cohortId={b.cohortId} rules={b.rules} write={write} actions={{ saveRules: opdSaveRules, saveStartRules: opdSaveStartRules }} /> : null}
-      {view === "rules" && superAdmin && !b.readOnly ? <ListPart cohortId={b.cohortId} cohortName={b.cohorts.find((c) => c.id === b.cohortId)?.name ?? "this cohort"} /> : null}
       {view === "emails" ? <EmailsPart cohortId={b.cohortId} readOnly={b.readOnly} /> : null}
     </AdminPage>
   );

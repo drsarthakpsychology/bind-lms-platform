@@ -312,11 +312,13 @@ export function planRoute(c: TeamsCtx, path: string, base?: () => W.ClinicMyOpd)
     if (method === "PUT" && seg[2] === "availability") {
       const away = Array.isArray(b.away) ? (b.away as unknown[]).filter((x): x is string => typeof x === "string") : null;
       if (b.shift !== undefined || b.durationKey !== undefined) {
-        if (me.locked) return fail(409, "conflict", "Your internship length and time are set. Ask the admin to change them.");
-        if (!["1m", "2m", "3m", "other"].includes(String(b.durationKey))) return fail(400, "bad_request", "Choose how long your internship is.");
+        if (me.locked) return fail(409, "conflict", "Your time of day is set. Ask the admin to change it.");
         if (!["morning", "evening", "both"].includes(String(b.shift))) return fail(400, "bad_request", "Choose a time of day.");
-        me.durationKey = b.durationKey as W.ClinicOpdDurationKey;
-        me.weeks = me.durationKey === "other" ? Number(b.durationWeeks) || 6 : null;
+        // The internship length is the admin's; a length the student sends only fills a blank.
+        if (!me.durationKey && ["1m", "2m", "3m", "other"].includes(String(b.durationKey))) {
+          me.durationKey = b.durationKey as W.ClinicOpdDurationKey;
+          me.weeks = me.durationKey === "other" ? Number(b.durationWeeks) || 6 : null;
+        }
         me.shift = b.shift as W.ClinicOpdShift;
         me.locked = true;
         if (me.status === "needs_details") me.status = "active";

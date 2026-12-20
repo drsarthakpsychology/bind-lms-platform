@@ -1,5 +1,6 @@
 import "server-only";
 import { refuseInEngineMode, withoutLogged } from "./engine/guard";
+import { applySeatChanges } from "./seat-changes";
 import { createHash } from "node:crypto";
 import type {
   ClinicBatch,
@@ -10,6 +11,7 @@ import type {
   ClinicMyOpdRoundFields,
   ClinicMyRound,
   ClinicPlanReason,
+  ClinicSeatChange,
   ClinicRemindResult,
   ClinicRoundAdmin,
   ClinicRoundAdminStatus,
@@ -107,6 +109,8 @@ export type RoundParams = {
   caseTarget?: number;
   casesPerVisit?: number;
   holidays?: string[];
+  /** Students per day for some dates only (applySeatChanges). */
+  seatChanges?: ClinicSeatChange[];
   keepTeams?: boolean;
   /** Lead changes by hand in the draft (not scheduler input). */
   handLeads?: number;
@@ -255,7 +259,7 @@ function cancelledKeys(sessions: readonly SessionRow[]): string[] {
 /** The round's OPD dates (for the student calendar) and weekdays (for the ticks). */
 export function roundDates(r: RoundRow, settings: OpdSettingsRow): { dates: string[]; weekdays: number[] } {
   const seats = seatsFor(r.params ?? {}, settings);
-  const days = opdDays({ seats, startDate: r.start_date, endDate: r.end_date, holidays: settings.holidays, from: r.start_date });
+  const days = applySeatChanges(opdDays({ seats, startDate: r.start_date, endDate: r.end_date, holidays: settings.holidays, from: r.start_date }), r.params?.seatChanges);
   const dates = [...new Set(days.map((d) => d.date))];
   const weekdays = [...new Set(dates.map(weekday))].sort((a, b) => a - b);
   return { dates, weekdays };
@@ -605,7 +609,7 @@ export async function roundAdmin(db: Db, cohort: string | null | undefined, canW
     counts,
     people,
     leads: { suggested: { morning: s.morning, evening: s.evening, total: s.total }, needed: s.needed, picked },
-    defaults: cur ? { ...defaults, startDate: cur.params?.startDate ?? cur.start_date, endDate: cur.params?.endDate ?? cur.end_date, weekdays: cur.params?.weekdays ?? defaults.weekdays, caseTarget: cur.params?.caseTarget ?? CASE_TARGET, casesPerVisit: cur.params?.casesPerVisit ?? defaults.casesPerVisit } : defaults,
+    defaults: cur ? { ...defaults, startDate: cur.params?.startDate ?? cur.start_date, endDate: cur.params?.endDate ?? cur.end_date, weekdays: cur.params?.weekdays ?? defaults.weekdays, caseTarget: cur.params?.caseTarget ?? CASE_TARGET, casesPerVisit: cur.params?.casesPerVisit ?? defaults.casesPerVisit, seatChanges: cur.params?.seatChanges ?? [] } : defaults,
     liveTeams: ctx.live.teams.length,
     history: ctx.rounds.filter((r) => r.status === "published").map((r) => ({ id: r.id, startDate: r.start_date, endDate: r.end_date, publishedAt: r.published_at })),
     ...(inviteRows ? { invite: await inviteSummary(db, ctx, cur, list) } : {}),
@@ -960,7 +964,7 @@ async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: numbe
   const end = params.endDate ?? round.end_date;
   const tomorrow = addDays(todayOf(now), 1);
   const from = start > tomorrow ? start : tomorrow;
-  const days: GenDay[] = opdDays({ seats: seatsFor(params, b.settings), startDate: start, endDate: end, holidays: params.holidays ?? b.settings.holidays, cancelled: cancelledKeys(b.sessions), from });
+  const days: GenDay[] = applySeatChanges(opdDays({ seats: seatsFor(params, b.settings), startDate: start, endDate: end, holidays: params.holidays ?? b.settings.holidays, cancelled: cancelledKeys(b.sessions), from }), params.seatChanges);
   const students: RoundStudent[] = people.map((p) => {
     const pr = prefOf.get(p.userId);
     const away = [...new Set([...(pr?.unavailable ?? []), ...(leaveDates.get(p.userId) ?? [])])].sort();
@@ -1036,7 +1040,7 @@ export async function makeRound(db: Db, id: string, body: ClinicRoundMakeBody, a
   const prev = r.params ?? {};
   const params: RoundParams = {
     ...prev,
-    ...Object.fromEntries(Object.entries({ startDate: body.startDate, endDate: body.endDate, weekdays: body.weekdays, seatsPerSession: body.seatsPerSession, seats: body.seats, caseTarget: body.caseTarget, casesPerVisit: body.casesPerVisit, holidays: body.holidays, keepTeams: body.keepTeams }).filter(([, v]) => v !== undefined)),
+    ...Object.fromEntries(Object.entries({ startDate: body.startDate, endDate: body.endDate, weekdays: body.weekdays, seatsPerSession: body.seatsPerSession, seats: body.seats, caseTarget: body.caseTarget, casesPerVisit: body.casesPerVisit, holidays: body.holidays, seatChanges: body.seatChanges, keepTeams: body.keepTeams }).filter(([, v]) => v !== undefined)),
   };
   // First schedule for a cohort: new random teams; from the second period on: keep the same teams.
   if (params.keepTeams === undefined) params.keepTeams = hadPublished;

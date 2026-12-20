@@ -244,21 +244,19 @@ export type OpdPrefField = "durationKey" | "durationWeeks" | "shift";
 
 /**
  * "OPD preferences complete": the one rule, used by the planner, the student's
- * plan card, the board and the must-fill pop-up. The planner needs how long the
- * internship is (and how many weeks, for "other") and the time of day (the
- * older morning or evening pick counts). Dates away are optional: none means
- * they can come any open day. Empty: complete.
+ * plan card, the board and the must-fill pop-up. Students answer only the time
+ * of day (the older morning or evening pick counts), the dates they cannot come
+ * and, where offered, the weekdays they can come. Dates away and weekdays are
+ * optional (none means any open day). The internship length is set by the
+ * admin and is never asked of the student (owner, 20 Dec 2026): with no length
+ * the student is planned to the cohort's end. Empty: complete.
  */
-export function missingOpdPrefs(p: Pick<OpdStudentRow, "duration_key" | "duration_weeks" | "shift"> | null, fallbackShift: Shift | null | undefined): OpdPrefField[] {
-  const out: OpdPrefField[] = [];
-  if (!p?.duration_key) out.push("durationKey");
-  else if (durationDays(p.duration_key, p.duration_weeks) === null) out.push("durationWeeks");
-  if (!(p?.shift ?? fallbackShift)) out.push("shift");
-  return out;
+export function missingOpdPrefs(p: (Pick<OpdStudentRow, "shift"> & Partial<Pick<OpdStudentRow, "duration_key" | "duration_weeks">>) | null, fallbackShift: Shift | null | undefined): OpdPrefField[] {
+  return p?.shift ?? fallbackShift ? [] : ["shift"];
 }
 
 /**
- * The status the engine sees: needs_details when the length or time of day is
+ * The status the engine sees: needs_details when the time of day is
  * missing. Once any student of the cohort is on or off the OPD list
  * (`listInUse`, see opdListInUse), only ticked students are planned.
  */

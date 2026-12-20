@@ -4,7 +4,9 @@ import { loadOverview } from "../../../_clinic/bridge";
 import { changeTeam, decideFixedDay, loadDayRequests, loadTeamSchedule, loadTeams, makeTeams, saveTeamTimes, updateTeamSchedule } from "../../../_clinic/team-bridge";
 import { findFrom } from "@/lib/admin/find";
 import type { ClinicTeamsModeFields } from "@/lib/app-api/contract";
-import { AdminPage, Notice, ViewTabs, link } from "../../_v2/kit";
+import { AdminPage, Notice, link } from "../../_v2/kit";
+import { OpdSteps } from "../_ui/opd-steps";
+import type { OpdPlace } from "../_ui/opd-steps-logic";
 import { ClinicLoadError } from "../_ui/load-error";
 import { CohortSwitch } from "../_ui/overview";
 import { clinicAdmin } from "../_ui/page-bits";
@@ -12,13 +14,13 @@ import { DayRequestQueue, TeamScheduleView } from "../_ui/team-schedule";
 import { TeamsAdmin } from "../_ui/teams";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "OPD teams" };
+export const metadata = { title: "OPD" };
 
 const VIEWS = [
-  { id: "teams", label: "Teams" },
-  { id: "requests", label: "Same day every week requests" },
-  { id: "schedule", label: "Schedule" },
-] as const;
+  { id: "teams", place: "teams" },
+  { id: "requests", place: "fixed" },
+  { id: "schedule", place: "team-days" },
+] as const satisfies readonly { id: string; place: OpdPlace }[];
 type View = (typeof VIEWS)[number]["id"];
 
 /** OPD by teams: pick leads and make teams, decide fixed day requests, and the schedule by day (it updates itself). */
@@ -28,27 +30,27 @@ export default async function OpdTeamsPage({ searchParams }: { searchParams: Pro
   const view: View = VIEWS.some((v) => v.id === sp.view) ? (sp.view as View) : "teams";
   const ov = await loadOverview(cohort);
   if (!ov.ok || !ov.data.cohortId) {
-    return <AdminPage title="OPD teams">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="OPD teams" />}</AdminPage>;
+    return <AdminPage title="OPD">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="OPD teams" />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
   const href = (v: string, extra = "") => `/admin/clinic/teams?view=${v}&cohort=${cohortId}${extra}`;
   const status = sp.status === "all" ? "all" : "pending";
-  const [waiting, teams] = await Promise.all([loadDayRequests(cohortId, "pending"), loadTeams(cohortId)]);
+  const teams = await loadTeams(cohortId);
   const roundMode = teams.ok && (teams.data as typeof teams.data & ClinicTeamsModeFields).mode === "round";
   return (
-    <AdminPage title="OPD teams" actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/teams?view=${view}&cohort=${id}`} />}>
+    <AdminPage title="OPD" actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/teams?view=${view}&cohort=${id}`} />}>
       {roundMode ? (
         <Notice>
           <span>
-            This cohort&apos;s OPD schedule is made from preferences.{" "}
-            <Link className={link} href={`/admin/clinic/schedule?cohort=${cohortId}`}>
-              Open OPD schedule
+            This batch&apos;s schedule is made from students&apos; choices.{" "}
+            <Link className={link} href={`/admin/clinic/schedule?view=make&cohort=${cohortId}`}>
+              Open step 4, Schedule
             </Link>{" "}
             to change it.
           </span>
         </Notice>
       ) : null}
-      <ViewTabs label="OPD teams" current={view} tabs={VIEWS.map((v) => ({ id: v.id, label: v.label, href: href(v.id), count: v.id === "requests" && waiting.ok && waiting.data.ready ? waiting.data.requests.length : null }))} />
+      <OpdSteps cohortId={cohortId} here={VIEWS.find((v) => v.id === view)!.place} />
       {view === "teams" ? <TeamsBody res={teams} canWrite={canWrite} find={findFrom(sp)} /> : null}
       {view === "requests" ? <RequestsBody cohortId={cohortId} status={status} canWrite={canWrite} href={href} /> : null}
       {view === "schedule" ? <ScheduleBody cohortId={cohortId} canWrite={canWrite} /> : null}

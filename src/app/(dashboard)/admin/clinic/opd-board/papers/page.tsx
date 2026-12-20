@@ -9,6 +9,7 @@ import { clinicDb } from "@/lib/clinic/db";
 import { localDate } from "@/lib/clinic/time";
 import { AdminPage, Empty, LoadError, Notice } from "../../../_v2/kit";
 import { NOT_SET_UP } from "../../_ui/board-logic";
+import { OpdSteps } from "../../_ui/opd-steps";
 import { filterFrom } from "../../_ui/papers-logic";
 import { PaperReview, PapersList, RemoveOldPapers } from "../../_ui/papers-review";
 import { opdAddOfflineCases, opdCasesOf, opdOldPapers, opdPaperLink, opdPapers, opdRelinkPaper, opdRemoveOldPapers, opdReviewPaper } from "../actions";
@@ -39,7 +40,7 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
 
   if (!res.ok) {
     return (
-      <AdminPage title="OPD case papers" back={{ href: "/admin/clinic/opd-board", label: "OPD planner" }}>
+      <AdminPage title="OPD" back={{ href: "/admin/clinic/opd-board", label: "OPD" }}>
         {res.code === "unavailable" ? (
           <div className="flex min-w-0 flex-col gap-1 border-y border-[var(--ds-hairline)] py-6">
             <p className="type-body font-semibold">{NOT_SET_UP}.</p>
@@ -57,8 +58,10 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
   }
   const data = res.data;
   const filters = { cohort: data.cohortId, show, from, to };
-  const cohorts = (await cohortList(clinicDb()).catch(() => [])).map((c) => ({ id: c.id, name: c.name, completed: Boolean(c.completed) }));
-  const completed = cohorts.find((c) => c.id === data.cohortId)?.completed ?? false;
+  const all = await cohortList(clinicDb()).catch(() => []);
+  // Ended batches go to the picker's hidden group; only a completed one is view only here, as before.
+  const cohorts = all.map((c) => ({ id: c.id, name: c.name, completed: Boolean(c.completed) || Boolean(c.ended) }));
+  const completed = Boolean(all.find((c) => c.id === data.cohortId)?.completed);
   const write = data.canReview && !completed;
   const today = todayInIndia();
   const paperId = one("paper");
@@ -67,11 +70,11 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
 
   return (
     <AdminPage
-      title="OPD case papers"
-      back={{ href: `/admin/clinic/opd-board?cohort=${data.cohortId}`, label: "OPD planner" }}
+      title="OPD"
       lead={completed ? "Batch ended. View only." : undefined}
       actions={<CohortSwitcher cohorts={cohorts} current={data.cohortId} href={`/admin/clinic/opd-board/papers?cohort={cohort}${show === "waiting" ? "" : `&show=${show}`}`} />}
     >
+      {paper ? null : <OpdSteps cohortId={data.cohortId} here="papers" />}
       {paper ? (
         <PaperReview key={paper.id} paper={paper} list={data.papers} filters={filters} query={one("q")} write={write} actions={actions} today={today} />
       ) : (
