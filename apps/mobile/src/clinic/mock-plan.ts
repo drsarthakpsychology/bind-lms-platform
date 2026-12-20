@@ -348,7 +348,9 @@ export function planRoute(c: TeamsCtx, path: string, base?: () => W.ClinicMyOpd)
     if (!u) return fail(404, "not_found", "That student is not in this cohort.");
     const date = String(b.date);
     const batch = b.batch as B;
-    const has = u.days.find((d) => d.date === date && d.batch === batch);
+    // The week view reads the older published plan, so a day shown there may be new to this sample: take it as theirs.
+    let has = u.days.find((d) => d.date === date && d.batch === batch);
+    if (!has && b.action !== "add" && date >= today) u.days.push((has = { date, batch, pinned: false }));
     const seat = { date, batch };
     const used = (d: string, bt: B) => [...st.students.values()].filter((x) => x.days.some((y) => y.date === d && y.batch === bt)).length;
     const reason = typeof b.reason === "string" ? b.reason : null;

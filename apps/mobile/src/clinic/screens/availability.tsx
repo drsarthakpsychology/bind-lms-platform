@@ -96,7 +96,7 @@ function Form({ p }: { p: OpdPage }) {
     <View style={{ gap: space[5] }}>
       {a.canEditDetails ? (
         <>
-          <Sub title={AVAIL_WORDS.length}>
+          <View style={{ gap: space[2] }}>
             <Pills label={AVAIL_WORDS.length} options={LENGTHS} value={durationKey} onChange={setDurationKey} testID="avail-length" />
             {durationKey === "other" ? (
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -106,7 +106,7 @@ function Form({ p }: { p: OpdPage }) {
                 <Stepper label={AVAIL_WORDS.weeks} value={weeks} onChange={setWeeks} min={1} max={52} testID="avail-weeks" />
               </View>
             ) : null}
-          </Sub>
+          </View>
           <Sub title={AVAIL_WORDS.time}>
             <TimeChoice value={toPref(shift)} times={DEFAULT_TIMES} onChange={(t) => setShift(toShift(t))} />
           </Sub>
