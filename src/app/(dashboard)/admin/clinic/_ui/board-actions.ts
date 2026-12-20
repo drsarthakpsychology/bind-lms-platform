@@ -1,0 +1,69 @@
+/**
+ * The shape of the server actions the OPD planner screens call, written out
+ * here (structural types) so the screens never import server code and tests
+ * can pass fakes. The page hands in the real actions.
+ */
+import type {
+  ApiErrorCode,
+  ClinicMyOpdCases,
+  ClinicOpdAdminPaper,
+  ClinicOpdAdminPapers,
+  ClinicOpdBoardRow,
+  ClinicOpdDayActionBody,
+  ClinicOpdDayActionResult,
+  ClinicOpdEmailReminders,
+  ClinicOpdEmailRemindersBody,
+  ClinicOpdFileLink,
+  ClinicOpdHistory,
+  ClinicOpdOfflineCasesBody,
+  ClinicOpdOldPapers,
+  ClinicOpdPaperReviewBody,
+  ClinicOpdRemoveOldPapersResult,
+  ClinicOpdRules,
+  ClinicOpdRulesBody,
+  ClinicOpdRun,
+  ClinicOpdStartRulesBody,
+  ClinicOpdStudentPatch,
+  ClinicOpdWhy,
+} from "@/lib/app-api/contract";
+import type { OpdStudentDetail } from "./board-logic";
+
+export type ActionRes<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string; fields?: string[]; details?: Record<string, unknown> };
+
+export type BoardActions = {
+  planNow: (body: { cohortId: string; version: number }) => Promise<ActionRes<ClinicOpdRun>>;
+  applyRun: (runId: string) => Promise<ActionRes<ClinicOpdRun>>;
+  discardRun: (runId: string) => Promise<ActionRes<ClinicOpdRun>>;
+  dayAction: (body: ClinicOpdDayActionBody) => Promise<ActionRes<ClinicOpdDayActionResult>>;
+  patchStudent: (userId: string, body: ClinicOpdStudentPatch) => Promise<ActionRes<ClinicOpdBoardRow>>;
+  why: (cohortId: string, userId: string, date: string, batch: string) => Promise<ActionRes<ClinicOpdWhy>>;
+  history: (cohortId: string, q: { userId?: string | null; cursor?: string | null }) => Promise<ActionRes<ClinicOpdHistory>>;
+  detail: (cohortId: string, userId: string) => Promise<ActionRes<OpdStudentDetail>>;
+  addOffline: (body: ClinicOpdOfflineCasesBody) => Promise<ActionRes<{ cohortId: string; userId: string; ids: string[] }>>;
+};
+
+export type SettingsActions = {
+  saveRules: (body: ClinicOpdRulesBody) => Promise<ActionRes<ClinicOpdRules>>;
+  saveStartRules: (body: ClinicOpdStartRulesBody) => Promise<ActionRes<ClinicOpdRules>>;
+};
+
+export type EmailActions = {
+  save: (body: ClinicOpdEmailRemindersBody) => Promise<ActionRes<ClinicOpdEmailReminders & { test?: { sent: boolean; reason: string | null } }>>;
+};
+
+export type PapersActions = {
+  list: (q: { cohort?: string | null; student?: string | null; q?: string | null; from?: string | null; to?: string | null; state?: string | null; kind?: string | null; cursor?: string | null }) => Promise<ActionRes<ClinicOpdAdminPapers>>;
+  review: (paperId: string, body: ClinicOpdPaperReviewBody) => Promise<ActionRes<ClinicOpdAdminPaper>>;
+  link: (paperId: string, download?: boolean) => Promise<ActionRes<ClinicOpdFileLink>>;
+  relink: (paperId: string, body: { caseId: string; reason?: string }) => Promise<ActionRes<ClinicOpdAdminPaper>>;
+  casesOf: (cohortId: string, userId: string) => Promise<ActionRes<ClinicMyOpdCases>>;
+  addOffline: (body: ClinicOpdOfflineCasesBody) => Promise<ActionRes<{ cohortId: string; userId: string; ids: string[] }>>;
+  oldPapers: (cohortId: string) => Promise<ActionRes<ClinicOpdOldPapers>>;
+  removeOld: (cohortId: string, confirmCount: number) => Promise<ActionRes<ClinicOpdRemoveOldPapersResult>>;
+};
+
+/** A failed action in one line that says what to do (the server's words, or a plain fallback). */
+export function failText(r: { ok: false; code: string; error: string }): string {
+  if (r.code === "unavailable") return "OPD planning is not set up yet. It starts once the OPD planning database update is run.";
+  return r.error || "That did not work. Reload the page and try again.";
+}
