@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null }));
 
 import { makeTestDb } from "@/lib/app-api/test-db";
-import { finishUpload, listMyCases, looksLikePdf, myPaperFile, oldPapers, removableFrom, removeOldPapers, startUpload, sweepStuckUploads } from "./docs";
+import { abandon, finishUpload, listMyCases, looksLikePdf, myPaperFile, oldPapers, removableFrom, removeOldPapers, startUpload, sweepStuckUploads } from "./docs";
 import { assertPaperKey, type PaperStore } from "./storage";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
@@ -120,6 +120,29 @@ describe("case papers: upload", () => {
     const r = await finishUpload(d, s.store, STUDENT, b.paperId, NOW);
     expect(r.paper.version).toBe(2);
     expect(r.case.history.map((h) => h.status)).toEqual(["submitted", "superseded"]);
+  });
+});
+
+describe("abandoning an upload", () => {
+  it("removes the file only when the row was still uploading", async () => {
+    const d = db();
+    const s = fakeStore();
+    const up = await upload(d, s);
+    await finishUpload(d, s.store, STUDENT, up.paperId, NOW);
+    const row = d.tables.clinic_case_papers[0] as { id: string; r2_key: string };
+    // A late sweep or refusal racing a finished upload must not delete the handed-in file.
+    expect(await abandon(d, s.store, row, NOW)).toBe(false);
+    expect(s.files.size).toBe(1);
+    expect(d.tables.clinic_case_papers[0]).toMatchObject({ status: "submitted" });
+  });
+
+  it("the sweep removes uploads stuck for a day", async () => {
+    const d = db();
+    const s = fakeStore();
+    await upload(d, s);
+    (d.tables.clinic_case_papers[0] as Record<string, unknown>).created_at = "2026-11-14T00:00:00Z";
+    expect(await sweepStuckUploads(d, s.store, NOW)).toEqual({ abandoned: 1 });
+    expect(s.files.size).toBe(0);
   });
 });
 

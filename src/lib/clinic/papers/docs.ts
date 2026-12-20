@@ -205,10 +205,15 @@ export function looksLikePdf(bytes: Uint8Array): boolean {
   return head.includes("%PDF-");
 }
 
-/** Mark an upload abandoned and remove its file (a refused or expired upload). */
-async function abandon(db: Db, store: PaperStore, p: CasePaperRow, now: number): Promise<void> {
-  await db.from("clinic_case_papers").update({ status: "abandoned", updated_at: new Date(now).toISOString() }).eq("id", p.id).eq("status", "uploading");
+/**
+ * Mark an upload abandoned and remove its file (a refused or expired upload). The file is removed
+ * only when this call changed the row: if another request finished it meanwhile, its file stays.
+ */
+export async function abandon(db: Db, store: PaperStore, p: Pick<CasePaperRow, "id" | "r2_key">, now: number): Promise<boolean> {
+  const r = (await db.from("clinic_case_papers").update({ status: "abandoned", updated_at: new Date(now).toISOString() }).eq("id", p.id).eq("status", "uploading").select("id")) as Res<{ id: string }[]>;
+  if (r.error || !(r.data ?? []).length) return false;
   await store.remove(p.r2_key).catch(() => undefined);
+  return true;
 }
 
 /** POST /clinic/opd/papers/:id/done: check the file and hand the paper in. Repeat-safe. */
@@ -327,8 +332,9 @@ export async function removeMyPaper(db: Db, store: PaperStore, userId: string, p
 export async function sweepStuckUploads(db: Db, store: PaperStore, now: number): Promise<{ abandoned: number }> {
   const cutoff = new Date(now - 24 * 3_600_000).toISOString();
   const rows = soft((await db.from("clinic_case_papers").select("*").eq("status", "uploading").lt("created_at", cutoff).limit(500)) as Res<CasePaperRow[]>, []) ?? [];
-  for (const p of rows) await abandon(db, store, p, now);
-  return { abandoned: rows.length };
+  let abandoned = 0;
+  for (const p of rows) if (await abandon(db, store, p, now)) abandoned++;
+  return { abandoned };
 }
 
 /* --------------------------------------------------------- retention */
