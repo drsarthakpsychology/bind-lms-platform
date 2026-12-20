@@ -37,6 +37,12 @@ import type { EngineDay, EngineInput, EngineOutput, EngineStudent, Shift, Violat
  *   surplus    a student is never given days beyond the visits still needed
  *   cannot_plan a student whose case numbers are missing or broken is left
  *              exactly as they are
+ *   short      a student who lost days is left with fewer than visits needed
+ *              although a seat they could use is free
+ *   kept       a kept day (not pinned, admin, logged or attended) breaks a hard
+ *              rule: student left or on hold, session closed, leave, away,
+ *              after the last date; outside the hold window also before the
+ *              start or in the wrong time of day
  */
 
 /* ------------------------------------------------------------ own small helpers */
@@ -365,5 +371,26 @@ export function checkPlan(input: EngineInput, out: EngineOutput): Violation[] {
   }
 
   for (const userId of [...users].sort()) v.push(...studentRules(userId));
+
+  /* ---------------------------------------------------------- kept days still follow the hard rules */
+  // Pinned, admin, logged and attended days are the admin's or already used; every other kept day must
+  // still be possible: not on leave or a date away, on an open session, by the last date, for a student
+  // still on the list. Outside the hold window it must also be after the start and in their time of day.
+  for (const d of kept) {
+    if (locked(d)) continue;
+    const s = students.get(d.userId);
+    if (!s || !plannable(s)) continue;
+    const bad = (text: string) => v.push({ rule: "kept", userId: d.userId, date: d.date, batch: d.batch, text });
+    if (s.status === "withdrawn" || s.status === "on_hold") bad(`Kept a day for a student who is ${s.status === "withdrawn" ? "no longer on the list" : "on hold"}.`);
+    if (!isUsable(d.date, d.batch)) bad("Kept a day on a session that is closed, a holiday, cancelled or not listed.");
+    if ((s.leave ?? []).includes(d.date)) bad("Kept a day on approved leave.");
+    if (s.away.includes(d.date)) bad("Kept a day on a date away.");
+    const last = lastOf(s, cohortEnd);
+    if (last && d.date > last) bad("Kept a day after the last date.");
+    if (d.date > holdEnd && s.status === "active") {
+      if (d.date < s.startDate) bad("Kept a day before the start date.");
+      if (s.shift !== "both" && s.shift !== d.batch) bad("Kept a day in the wrong time of day.");
+    }
+  }
   return v;
 }

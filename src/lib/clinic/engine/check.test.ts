@@ -165,6 +165,28 @@ describe("checkPlan is an independent last gate", () => {
     expect(rulesOf(away, fake(away, [{ id: "x12", code: "removed_away" }], [{ userId: "X", date: "2027-03-08" }]))).toEqual([]);
   });
 
+  it("checks kept days against the hard rules too", () => {
+    const keep = (over: Partial<EngineInput>) => rulesOf({ ...base, ...over }, fake({ ...base, ...over }, [], []));
+    const xWith = (o: Partial<EngineInput["students"][number]>) => ({ students: base.students.map((s) => (s.userId === "X" ? { ...s, ...o } : s)) });
+    expect(keep(xWith({ leave: ["2027-03-12"] }))).toEqual(["kept"]);
+    expect(keep({ holidays: ["2027-03-12"] })).toEqual(["kept"]);
+    expect(keep({ cancelled: [{ date: "2027-03-12", batch: "morning" }] })).toEqual(["kept"]);
+    expect(keep({ sessions: base.sessions.filter((x) => x.date !== "2027-03-12") })).toEqual(["kept"]);
+    expect(keep(xWith({ endDate: "2027-03-11" }))).toEqual(["kept"]);
+    expect(keep(xWith({ status: "on_hold" }))).toEqual(["kept"]);
+    expect(keep(xWith({ status: "withdrawn" }))).toEqual(["kept"]);
+    expect(keep(xWith({ startDate: "2027-03-11" }))).toEqual(["kept"]);
+    expect(keep(xWith({ shift: "evening" }))).toEqual(["kept"]);
+    // Inside the hold window (Y's day on 2 Mar): leave, closed and status still count; start and time of day do not.
+    const yWith = (o: Partial<EngineInput["students"][number]>) => ({ students: base.students.map((s) => (s.userId === "Y" ? { ...s, ...o } : s)) });
+    expect(keep(yWith({ leave: ["2027-03-02"] }))).toEqual(["kept"]);
+    expect(keep({ holidays: ["2027-03-02"] })).toEqual(["kept"]);
+    expect(keep(yWith({ status: "withdrawn" }))).toEqual(["kept"]);
+    expect(keep(yWith({ startDate: "2027-03-03" }))).toEqual([]);
+    // A pinned day is the admin's choice and is not judged.
+    expect(keep({ holidays: ["2027-03-15"] })).toEqual([]);
+  });
+
   it("catches a write list that does not match the schedule", () => {
     const o = fake(base, [{ id: "x12", code: "released_surplus" }], []);
     expect(rulesOf(base, { ...o, apply: { deleteIds: [], inserts: [] } })).toContain("apply");
