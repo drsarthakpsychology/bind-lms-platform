@@ -12,7 +12,11 @@ import { Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
+import { cookies } from "next/headers";
+import { COHORT_COOKIE, pickCohort } from "@/lib/admin/cohort-cookie";
 import { AdminHomeV2 } from "./_v2/home";
+import { QuickButtons, type QuickCounts } from "./_v2/quick";
+import { opdPapers } from "./clinic/opd-board/actions";
 import { btn } from "./_v2/kit";
 
 const TODO_ICON: Record<AdminTodoIcon, React.ReactNode> = {
@@ -39,7 +43,13 @@ export default async function AdminOverviewPage() {
   if (!me) redirect("/dashboard");
   const v2 = uiV2For(await readFlags(), me.role);
   // The web Home also lists the clinic and doubt lines (todoWeb); the phone app keeps its own list.
-  const { students, activeThisWeek, neverIn, onNow, dbPct, todoWeb: todo, cohortCards, live } = await loadAdminOverview({ clinic: true });
+  const [{ students, activeThisWeek, neverIn, onNow, dbPct, todoWeb: todo, cohortCards, live, pendingSubmissions }, papers] = await Promise.all([
+    loadAdminOverview({ clinic: true }),
+    papersToReview(),
+  ]);
+  // The small counts on the Home buttons: what waits behind each one.
+  const sum = (prefix: string) => todo.filter((a) => a.href.startsWith(prefix)).reduce((n, a) => n + a.count, 0);
+  const counts: QuickCounts = { leave: sum("/admin/clinic/leave"), papers, submissions: pendingSubmissions, doubts: sum("/admin/doubts"), replies: sum("/admin/emails?folder=inbox") };
   const totalToDo = todo.reduce((n, a) => n + a.count, 0);
   const shortcuts = [
     { label: "Students", href: "/admin/students", icon: <Users className="size-4" /> },
@@ -53,6 +63,7 @@ export default async function AdminOverviewPage() {
   if (v2) {
     return (
       <AdminHomeV2
+        quick={<QuickButtons counts={counts} />}
         todo={todo.map((a) => ({ label: a.label, count: a.count, detail: a.detail, href: a.href }))}
         live={live}
         cohorts={cohortCards}
@@ -103,6 +114,10 @@ export default async function AdminOverviewPage() {
             </>
           }
         />
+      </Reveal>
+
+      <Reveal delay={0.08}>
+        <QuickButtons counts={counts} />
       </Reveal>
 
       {dbPct >= 70 ? (
@@ -215,4 +230,15 @@ export default async function AdminOverviewPage() {
       </div>
     </div>
   );
+}
+
+/** OPD case papers waiting for a review (the cohort the admin last picked). Never fails the Home. */
+async function papersToReview(): Promise<number | undefined> {
+  try {
+    const cohort = pickCohort(null, (await cookies()).get(COHORT_COOKIE)?.value ?? null);
+    const res = await opdPapers({ cohort: cohort ?? null, state: "waiting" });
+    return res.ok ? res.data.counts?.waiting : undefined;
+  } catch {
+    return undefined;
+  }
 }
