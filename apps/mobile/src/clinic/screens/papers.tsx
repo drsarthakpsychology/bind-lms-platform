@@ -13,7 +13,7 @@ import type { Picked } from "@/lecture/handin";
 import { AreaProvider, space, useTheme } from "@/theme";
 import { clinicKeys } from "../api";
 import { ClinicLoaded } from "../loaded";
-import { caseTitle, checkPdf, KIND_NAME, needsUpload, newPaperJob, paperLine, uploadButton, uploadPaper, type MyCases, type PaperJob } from "../papers";
+import { caseTitle, checkPdf, sizeOf, type PickedPdf, KIND_NAME, needsUpload, newPaperJob, paperLine, uploadButton, uploadPaper, type MyCases, type PaperJob } from "../papers";
 import { planCalls, planKeys, useMyCases } from "../plan-api";
 import { Pill, StoneList } from "../ui";
 import { NOT_SET_UP } from "./plan-part";
@@ -24,16 +24,19 @@ const TONE: Record<W.ClinicOpdPaperState, "ok" | "warn" | "alert" | "info" | "qu
 const PILL: Record<W.ClinicOpdPaperState, string> = { pending: "To upload", overdue: "Late", submitted: "Uploaded", under_review: "Uploaded", approved: "Approved", changes_requested: "Needs changes", rejected: "Not accepted" };
 
 /** Pick one PDF from Files. Null when the person closed the picker. */
-async function pickPdf(): Promise<Picked | null> {
+async function pickPdf(): Promise<PickedPdf | null> {
   const r = (await File.pickFileAsync({ mimeTypes: ["application/pdf"], multipleFiles: false } as never)) as { canceled: boolean; result: File | File[] | null };
   if (r.canceled || !r.result) return null;
   const f = Array.isArray(r.result) ? r.result[0] : r.result;
   if (!f) return null;
-  return { uri: f.uri, name: f.name, size: typeof f.size === "number" ? f.size : null };
+  const picked = { uri: f.uri, name: f.name, size: typeof f.size === "number" ? f.size : null };
+  // No size from the picker: read it from the file itself before checking and sending.
+  const t = (f as { type?: unknown; mimeType?: unknown }).type ?? (f as { mimeType?: unknown }).mimeType;
+  return { ...picked, size: sizeOf(picked), mimeType: typeof t === "string" ? t : null };
 }
 
 /** One paper of one case: its state, and Upload (with progress, Try again that keeps what was sent), Open, or Upload again. */
-function PaperLine({ c, slot, maxBytes, job, onDone }: { c: W.ClinicOpdCase; slot: Slot; maxBytes: number; job: PaperJob; onDone: (r: W.ClinicOpdPaperDone, undo: (() => Promise<void>) | null) => void }) {
+function PaperLine({ c, slot, maxBytes, jobs, onDone }: { c: W.ClinicOpdCase; slot: Slot; maxBytes: number; jobs: Map<string, PaperJob>; onDone: (r: W.ClinicOpdPaperDone, undo: (() => Promise<void>) | null) => void }) {
   const th = useTheme();
   const [share, setShare] = React.useState<number | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -43,6 +46,10 @@ function PaperLine({ c, slot, maxBytes, job, onDone }: { c: W.ClinicOpdCase; slo
     setError(null);
     setShare(0);
     try {
+      // The upload's job is made on the first send and kept for Try again (never during drawing).
+      const k = slotKey(c.id, slot.kind);
+      const job = jobs.get(k) ?? newPaperJob();
+      jobs.set(k, job);
       const r = await uploadPaper(c.id, slot.kind, f, setShare, job);
       haptic.success();
       setFile(null);
@@ -119,16 +126,11 @@ function PaperLine({ c, slot, maxBytes, job, onDone }: { c: W.ClinicOpdCase; slo
 }
 
 function CaseBlock({ c, maxBytes, jobs, onDone }: { c: W.ClinicOpdCase; maxBytes: number; jobs: Map<string, PaperJob>; onDone: (r: W.ClinicOpdPaperDone, undo: (() => Promise<void>) | null) => void }) {
-  const jobOf = (kind: string) => {
-    const k = slotKey(c.id, kind);
-    if (!jobs.has(k)) jobs.set(k, newPaperJob());
-    return jobs.get(k)!;
-  };
   return (
     <View style={{ paddingVertical: space[3], paddingHorizontal: space[4], gap: space[3] }} testID={`case-${c.id}`}>
       <T v="bodyStrong">{caseTitle(c)}</T>
       {c.papers.map((p) => (
-        <PaperLine key={p.kind} c={c} slot={p} maxBytes={maxBytes} job={jobOf(p.kind)} onDone={onDone} />
+        <PaperLine key={p.kind} c={c} slot={p} maxBytes={maxBytes} jobs={jobs} onDone={onDone} />
       ))}
     </View>
   );

@@ -8,7 +8,6 @@ import { ApiFailure, messageOf } from "@/api/errors";
 import { useRefreshAdmin } from "@/admin/api";
 import { findIn } from "@/admin/find";
 import { FilterChips, Quiet, SearchBox, Tag } from "@/admin/kit";
-import { guarded, useAdminRole } from "@/admin/role";
 import { EmptyState, Pinned, Screen, SlotRows } from "@/admin/ui";
 import { Button, Field, Row, Sheet, T, screenList, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
@@ -35,7 +34,6 @@ export const reviewQueue = (papers: Paper[]): Paper[] => papers.filter((p) => p.
 
 /** One paper: open the PDF (a short private link, in the phone's own viewer), then approve, ask for changes or not accept. The next waiting paper opens after a decision. */
 function ReviewSheet({ p, canReview, onClose, onDecided }: { p: Paper | null; canReview: boolean; onClose: () => void; onDecided: (id: string) => void }) {
-  const { role } = useAdminRole();
   const [note, setNote] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState<string | null>(null);
@@ -52,8 +50,8 @@ function ReviewSheet({ p, canReview, onClose, onDecided }: { p: Paper | null; ca
       setOpening(false);
     }
   };
-  const decide = (decision: W.ClinicOpdPaperReviewBody["decision"]) =>
-    guarded(role, "clinic", async () => {
+  // Not the generic view-only guard: staff with the review permission may review (the server checks); the buttons show only when the server says this viewer can review.
+  const decide = async (decision: W.ClinicOpdPaperReviewBody["decision"]) => {
       if (!p) return;
       if (decision !== "approve" && !note.trim()) {
         haptic.warn();
@@ -73,7 +71,7 @@ function ReviewSheet({ p, canReview, onClose, onDecided }: { p: Paper | null; ca
       } finally {
         setBusy(null);
       }
-    });
+    };
   return (
     <Sheet open={!!p} onClose={onClose} title={p ? `${p.name ?? "Student"}, ${KIND_NAME[p.kind].toLowerCase()}` : ""} testID="paper-review">
       {p ? (

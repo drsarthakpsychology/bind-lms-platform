@@ -16,6 +16,7 @@ import { todayIST } from "../logic";
 import type { OpdPlan } from "../contract";
 import {
   boardMeta,
+  type BoardRow,
   PRIORITY_NAME,
   readRefusal,
   seatShort,
@@ -374,32 +375,41 @@ function RemoveSheet({
 function Details({ b, row, canAct }: { b: Board; row: W.ClinicOpdBoardRow; canAct: boolean }) {
   const qc = useQueryClient();
   const { role } = useAdminRole();
-  const [note, setNote] = React.useState("");
+  // The staff note as saved (from the server when it sends it, else what was saved here); the box starts with it.
+  const [saved, setSaved] = React.useState<string | null>((row as BoardRow).staffNote ?? null);
+  const [note, setNote] = React.useState(saved ?? "");
   const [busy, setBusy] = React.useState(false);
   const patch = (
     body: Omit<W.ClinicOpdStudentPatch, "cohortId">,
     line: string,
     undo?: Omit<W.ClinicOpdStudentPatch, "cohortId">,
-  ) =>
+  ): Promise<boolean | undefined> =>
     guarded(role, "clinic", async () => {
       setBusy(true);
       try {
         await boardCalls.student(row.userId, { cohortId: b.cohortId, ...body });
         haptic.success();
+        if (body.note !== undefined) {
+          setSaved(body.note ?? null);
+          setNote(body.note ?? "");
+        }
         toast.show(
           line,
           undo
             ? { action: { label: "Undo", onPress: () => void patch(undo, "Undone.") } }
             : undefined,
         );
+        return true;
       } catch (e) {
         haptic.warn();
         toast.show(messageOf(e));
+        return false;
       } finally {
         setBusy(false);
         void qc.invalidateQueries({ queryKey: ["admin"] });
       }
     });
+  const saveNote = (next: string | null) => void patch({ note: next }, next ? "Note saved." : "Note cleared.", { note: saved });
   const status = row.status === "needs_details" || row.status === "withdrawn" ? null : row.status;
   return (
     <Group title="Planning details (staff only)" testID="opd-details">
@@ -418,6 +428,7 @@ function Details({ b, row, canAct }: { b: Board; row: W.ClinicOpdBoardRow; canAc
               priority: row.priority,
             })
           }
+          disabled={!canAct}
           testID="opd-priority"
         />
         <Pills
@@ -436,6 +447,7 @@ function Details({ b, row, canAct }: { b: Board; row: W.ClinicOpdBoardRow; canAc
               status ? { status } : undefined,
             )
           }
+          disabled={!canAct}
           testID="opd-status"
         />
         {canAct ? (
@@ -452,9 +464,10 @@ function Details({ b, row, canAct }: { b: Board; row: W.ClinicOpdBoardRow; canAc
               <SmallButton
                 label="Save note"
                 busy={busy}
-                onPress={() => note.trim() && patch({ note: note.trim() }, "Note saved.")}
+                onPress={() => note.trim() && note.trim() !== saved && saveNote(note.trim())}
                 testID="opd-note-save"
               />
+              {saved ? <SmallButton label="Clear note" onPress={() => saveNote(null)} testID="opd-note-clear" /> : null}
               <SmallButton
                 label="Let them set length and time again"
                 onPress={() =>
@@ -467,6 +480,8 @@ function Details({ b, row, canAct }: { b: Board; row: W.ClinicOpdBoardRow; canAc
               />
             </View>
           </>
+        ) : saved ? (
+          <T v="small" testID="opd-note-read">{`Note for staff: ${saved}`}</T>
         ) : null}
       </Panel>
     </Group>

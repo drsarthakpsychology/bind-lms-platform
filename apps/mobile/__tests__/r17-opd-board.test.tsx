@@ -175,6 +175,41 @@ describe("one student's OPD", () => {
   });
 });
 
+describe("one student's OPD: read only and the staff note", () => {
+  beforeEach(() => {
+    mock.reset();
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ id: "u3" });
+  });
+  afterEach(() => (useLocalSearchParams as jest.Mock).mockReturnValue({}));
+
+  it("a View Admin sees priority and status as read only: no press, nothing sent", async () => {
+    await signInAs("viewadmin@example.com");
+    const patch = jest.spyOn(api, "patch");
+    await render(<AdminOpdStudentScreen />);
+    const high = await screen.findByTestId("opd-priority-high", {}, { timeout: 8000 });
+    expect(high.props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(high);
+    await fireEvent.press(screen.getByTestId("opd-status-on_hold"));
+    expect(patch).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("opd-note")).toBeNull();
+  });
+  it("the staff note starts with the saved one and can be cleared", async () => {
+    await signInAs("admin@example.com");
+    const patch = jest.spyOn(api, "patch");
+    await render(withToast(<AdminOpdStudentScreen />));
+    const box = await screen.findByTestId("opd-note", {}, { timeout: 8000 });
+    expect(screen.queryByTestId("opd-note-clear")).toBeNull();
+    await fireEvent.changeText(box, "Works weekends");
+    await fireEvent.press(screen.getByTestId("opd-note-save"));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Note saved."));
+    await wf(() => expect(screen.getByTestId("opd-note").props.value).toBe("Works weekends"));
+    await fireEvent.press(await screen.findByTestId("opd-note-clear"));
+    await wf(() => expect(patch).toHaveBeenLastCalledWith("/clinic/admin/opd/students/u3", expect.objectContaining({ note: null })));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Note cleared."));
+    await wf(() => expect(screen.getByTestId("opd-note").props.value).toBe(""));
+  });
+});
+
 describe("case papers review", () => {
   beforeEach(async () => {
     mock.reset();
@@ -194,6 +229,25 @@ describe("case papers review", () => {
     await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Approved\. .* is told\.$/));
     await wf(() => expect(screen.getByTestId("paper-review")).toBeTruthy());
     await wf(() => expect(screen.getByTestId("paper-note").props.value ?? "").toBe(""));
+  });
+  it("staff with the review permission (not a Super Admin) can review in the app", async () => {
+    await signInAs("viewadmin@example.com");
+    const real = api.get.bind(api);
+    jest.spyOn(api, "get").mockImplementation(((path: string, o?: unknown) =>
+      real(path, o as never).then((r) => (path === "/clinic/admin/opd/papers" ? { ...(r as object), canReview: true } : r))) as never);
+    const post = jest.spyOn(api, "post").mockResolvedValue({});
+    await render(withToast(<AdminOpdPapersScreen />));
+    await fireEvent.press((await screen.findAllByTestId(/^papers-row-/, {}, { timeout: 8000 }))[0]!);
+    await fireEvent.press(screen.getByTestId("paper-approve"));
+    await wf(() => expect(post).toHaveBeenCalledWith(expect.stringMatching(/^\/clinic\/admin\/opd\/papers\/.+\/review$/), { decision: "approve" }));
+    await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Approved\./));
+  });
+  it("when the server says the viewer cannot review, the buttons are hidden", async () => {
+    await signInAs("viewadmin@example.com");
+    await render(<AdminOpdPapersScreen />);
+    await fireEvent.press((await screen.findAllByTestId(/^papers-row-/, {}, { timeout: 8000 }))[0]!);
+    expect(screen.getByTestId("paper-open")).toBeTruthy();
+    expect(screen.queryByTestId("paper-approve")).toBeNull();
   });
   it("staff without the review permission get a plain line", async () => {
     jest.spyOn(api, "get").mockRejectedValue(new ApiFailure("forbidden", "No", 403));

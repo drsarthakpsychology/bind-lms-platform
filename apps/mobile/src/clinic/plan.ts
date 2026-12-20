@@ -254,7 +254,10 @@ export function readRun(v: unknown): W.ClinicOpdRun | null {
   };
 }
 
-export function readBoardRow(v: unknown): W.ClinicOpdBoardRow | null {
+/** A board row, with the staff note when the server sends it (newer servers; absent means not known). */
+export type BoardRow = W.ClinicOpdBoardRow & { staffNote?: string | null };
+
+export function readBoardRow(v: unknown): BoardRow | null {
   const r = obj(v);
   if (!str(r.userId)) return null;
   const c = obj(r.cases);
@@ -276,6 +279,7 @@ export function readBoardRow(v: unknown): W.ClinicOpdBoardRow | null {
     papers: { due: Math.max(0, num(p.due)), overdue: Math.max(0, num(p.overdue)), toReview: Math.max(0, num(p.toReview)) },
     lists: arr<unknown>(r.lists).filter((x): x is W.ClinicOpdBoardList => BOARD_LISTS.includes(x as W.ClinicOpdBoardList)),
     note: strOr(r.note) ? noDash(str(r.note)) : null,
+    ...("staffNote" in r ? { staffNote: strOr(r.staffNote) } : {}),
   };
 }
 

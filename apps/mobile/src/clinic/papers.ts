@@ -1,4 +1,6 @@
 import type * as W from "@/api/contract";
+import { File } from "expo-file-system";
+
 import { newWriteKey } from "@/api/client";
 import { ApiFailure } from "@/api/errors";
 import { api } from "@/auth";
@@ -184,9 +186,31 @@ export function caseTitle(c: Pick<W.ClinicOpdCase, "date" | "label" | "source">)
 export const mbOf = (bytes: number): number => Math.max(1, Math.round(bytes / (1024 * 1024)));
 export const uploadButton = (k: W.ClinicOpdPaperKind, again: boolean): string => (again ? "Upload again" : k === "case" ? "Upload case paper (PDF)" : k === "mmcq" ? "Upload MMCQ paper (PDF)" : "Upload paper (PDF)");
 
-/** A picked file that cannot be a paper: the line to show, or null when fine. */
-export function checkPdf(f: Picked, maxBytes: number): string | null {
-  if (!/\.pdf$/i.test(f.name.trim())) return "This is not a PDF. Scan it to PDF and try again.";
+/** A picked file, with the type the picker reported when it gave one. */
+export type PickedPdf = Picked & { mimeType?: string | null };
+export const UNREADABLE = "This file could not be read. Pick it again from Files.";
+
+/** The file's real size when the picker gave none (read from the file itself); null when it still cannot be read. */
+export function sizeOf(f: Picked): number | null {
+  if (typeof f.size === "number" && f.size >= 0) return f.size;
+  try {
+    const file = new File(f.uri) as unknown as { size?: unknown; info?: () => { size?: unknown } };
+    const n = typeof file.info === "function" ? file.info().size : file.size;
+    return typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : typeof file.size === "number" ? file.size : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A picked file that cannot be a paper: the line to show, or null when fine.
+ * A name without ".pdf" is accepted when the picker says it is a PDF (some
+ * scanner apps leave the ending off); the server checks the file itself.
+ */
+export function checkPdf(f: PickedPdf, maxBytes: number): string | null {
+  const pdf = /\.pdf$/i.test(f.name.trim()) || (f.mimeType ?? "").toLowerCase() === "application/pdf";
+  if (!pdf) return "This is not a PDF. Scan it to PDF and try again.";
+  if (f.size === null) return UNREADABLE;
   if (f.size !== null && f.size > maxBytes) return `This file is too big. The most is ${mbOf(maxBytes)} MB.`;
   if (f.size === 0) return "This file is empty. Pick the PDF again.";
   return null;
@@ -210,6 +234,8 @@ const fileKey = (caseId: string, kind: string, f: Picked) => `${caseId}|${kind}|
  * (not a PDF, too big, closed), and a plain line when the connection fails.
  */
 export async function uploadPaper(caseId: string, kind: W.ClinicOpdPaperKind, f: Picked, onShare: (share: number) => void, job: PaperJob): Promise<W.ClinicOpdPaperDone> {
+  const bytes = f.size;
+  if (bytes === null) throw new ApiFailure("bad_request", UNREADABLE, 0);
   const key = fileKey(caseId, kind, f);
   if (job.file !== key) Object.assign(job, newPaperJob(), { file: key });
   let top = 0;
@@ -220,7 +246,7 @@ export async function uploadPaper(caseId: string, kind: W.ClinicOpdPaperKind, f:
   if (!job.sent) {
     tell(0);
     await withTries(async () => {
-      const prep = readUpload(await api.post<unknown>(`/clinic/opd/cases/${encodeURIComponent(caseId)}/papers/upload`, { kind, clientId: job.clientId, bytes: f.size ?? 0, name: f.name.slice(0, 200) } satisfies W.ClinicOpdPaperUploadBody));
+      const prep = readUpload(await api.post<unknown>(`/clinic/opd/cases/${encodeURIComponent(caseId)}/papers/upload`, { kind, clientId: job.clientId, bytes, name: f.name.slice(0, 200) } satisfies W.ClinicOpdPaperUploadBody));
       job.paperId = prep.paperId;
       await put(f.uri, prep, (s) => tell(s * 0.95));
     });

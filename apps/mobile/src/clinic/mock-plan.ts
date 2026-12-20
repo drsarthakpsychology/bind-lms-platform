@@ -192,6 +192,7 @@ function rowOf(st: St, c: TeamsCtx, u: Stu): W.ClinicOpdBoardRow {
     papers: { due: pp.due, overdue: pp.overdue, toReview: pp.toReview },
     lists: lists(st, u, c.today),
     note: ps === "waiting" ? "No free seat on the days they can come" : ps === "needs_details" ? "Internship details missing" : null,
+    ...{ staffNote: u.note },
   };
 }
 function rules(st: St): W.ClinicOpdRules {

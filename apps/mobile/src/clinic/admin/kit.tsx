@@ -46,12 +46,13 @@ export function Stepper({ value, onChange, min = 0, max = 99, label, testID, sma
 }
 
 /** Pick one of a few words (a weekday, a kind, a batch): 44px chips that wrap. */
-export function Pills<V extends string>({ options, value, onChange, label, testID }: { options: { id: V; name: string }[]; value: V | null; onChange: (v: V) => void; label: string; testID?: string }) {
+/** `disabled`: shown as it is, read only (a View Admin, a completed cohort): dimmed and not pressable. */
+export function Pills<V extends string>({ options, value, onChange, label, testID, disabled }: { options: { id: V; name: string }[]; value: V | null; onChange: (v: V) => void; label: string; testID?: string; disabled?: boolean }) {
   const c = useTheme();
   return (
     <View style={{ gap: space[2] }}>
       <T v="small">{label}</T>
-      <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2], opacity: disabled ? 0.55 : 1 }}>
         {options.map((o) => {
           const on = o.id === value;
           return (
@@ -59,8 +60,10 @@ export function Pills<V extends string>({ options, value, onChange, label, testI
               key={o.id}
               testID={testID ? `${testID}-${o.id}` : undefined}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on, checked: on }}
+              accessibilityState={{ selected: on, checked: on, disabled: !!disabled }}
+              disabled={disabled}
               onPress={() => {
+                if (disabled) return;
                 haptic.select();
                 onChange(o.id);
               }}

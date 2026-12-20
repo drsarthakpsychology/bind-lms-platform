@@ -16,7 +16,7 @@ import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
 import { clinicCalls } from "@/clinic/api";
 import { setPlanMock } from "@/clinic/mock-plan";
-import { caseTitle, checkPdf, newPaperJob, paperLine, readMyCases, uploadPaper } from "@/clinic/papers";
+import { caseTitle, checkPdf, newPaperJob, paperLine, readMyCases, sizeOf, UNREADABLE, uploadPaper } from "@/clinic/papers";
 import { noDash, PLAN_WORDS, readMyPlan, readTodayPlan } from "@/clinic/plan";
 import * as S from "@/clinic/safe";
 import { availabilityBody, AvailabilityScreen, AVAIL_WORDS } from "@/clinic/screens/availability";
@@ -181,6 +181,15 @@ describe("case papers: rules and words", () => {
     expect(checkPdf({ uri: "x", name: "scan.jpg", size: 10 }, 15e6)).toBe("This is not a PDF. Scan it to PDF and try again.");
     expect(checkPdf({ uri: "x", name: "case.PDF", size: 20 * 1024 * 1024 }, 15 * 1024 * 1024)).toBe("This file is too big. The most is 15 MB.");
     expect(checkPdf({ uri: "x", name: "case.pdf", size: 1000 }, 15e6)).toBeNull();
+  });
+  it("a PDF the picker names without .pdf is taken; a file whose size cannot be read is not", () => {
+    expect(checkPdf({ uri: "x", name: "Scan 12 Dec", size: 1000, mimeType: "application/pdf" }, 15e6)).toBeNull();
+    expect(checkPdf({ uri: "x", name: "Scan 12 Dec", size: 1000, mimeType: "image/jpeg" }, 15e6)).toBe("This is not a PDF. Scan it to PDF and try again.");
+    expect(checkPdf({ uri: "x", name: "case.pdf", size: null }, 15e6)).toBe(UNREADABLE);
+    expect(UNREADABLE).toBe("This file could not be read. Pick it again from Files.");
+    expect(sizeOf({ uri: "x", name: "a.pdf", size: 42 })).toBe(42);
+    // The test phone's file has no size to read: still unknown, never a guess.
+    expect(sizeOf({ uri: "file:///nothing.pdf", name: "a.pdf", size: null })).toBeNull();
   });
   it("each state in plain words; void cases are left out; work to do comes first", () => {
     const base = { kind: "case" as const, current: null };
