@@ -18,7 +18,7 @@ import type {
   ClinicOpdUpdate,
 } from "@/lib/app-api/contract";
 import { cohortStudents, fetchAll, must, studentCohort, type Db } from "../data";
-import { sessionsFor, startDateFor, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
+import { missingOpdPrefs, sessionsFor, startDateFor, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
 import { addDays, hhmm, isDate, localDate, weekday } from "../time";
 import { batchOfKind } from "../timetable";
 import { timesOf } from "../teams";
@@ -294,7 +294,7 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
     const n = d ? (d.key === "1m" ? 30 : d.key === "2m" ? 60 : d.key === "3m" ? 90 : (d.weeks ?? 0) * 7) : 0;
     return n ? addDays(startDate, n - 1) : null;
   })();
-  const detailsMissing = !profile.duration_key || (profile.duration_key === "other" && !profile.duration_weeks) || !shift;
+  const detailsMissing = missingOpdPrefs(profile, pref?.batch ?? null).length > 0;
   const status: ClinicOpdPlanStatus =
     profile.status === "on_hold" || profile.status === "withdrawn"
       ? "on_hold"

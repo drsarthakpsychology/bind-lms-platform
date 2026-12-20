@@ -103,3 +103,6 @@ export const pairSchema = z
   .object({ cohortId: uuid, userIds: z.array(uuid).max(4).optional(), rolls: z.array(z.string().trim().min(1).max(40)).max(4).optional() })
   .strict()
   .refine((b) => (b.userIds?.length ?? 0) + (b.rolls?.length ?? 0) >= 1, "Pick the students who travel together.");
+
+/** POST /clinic/admin/opd/prefs-clear: the cohort and its name typed again. */
+export const prefsClearSchema = z.object({ cohortId: uuid, confirmName: z.string().trim().min(1).max(200) }).strict();

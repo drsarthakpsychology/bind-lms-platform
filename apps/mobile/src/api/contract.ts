@@ -2599,6 +2599,21 @@ export type ClinicMyOpdPlan = {
   updates: ClinicOpdUpdate[];
   availability: ClinicOpdAvailability;
 };
+/** One answer the OPD planner needs from a student: internship length, weeks (for "other"), time of day. */
+export type ClinicOpdPrefField = "durationKey" | "durationWeeks" | "shift";
+/**
+ * GET /clinic/opd/prefs-check: must this student fill their OPD preferences now?
+ * mustFill only for a student of a cohort with OPD that is not completed, whose
+ * status is active, who can still set them, and with a required answer missing.
+ * Older servers answer 404: then no pop-up.
+ */
+export type ClinicOpdPrefsCheck = { mustFill: boolean; cohortId: string | null; missing: ClinicOpdPrefField[] };
+/** GET /clinic/admin/opd/prefs-clear?cohort=: what a clear would touch (for the confirm step). */
+export type ClinicOpdPrefsSummary = { cohortId: string; cohortName: string; students: number; filled: number; waiting: number };
+/** POST /clinic/admin/opd/prefs-clear (Super Admin): delete every student's OPD preferences of the cohort and ask them to fill them again. confirmName must match the cohort's name. */
+export type ClinicOpdPrefsClearBody = { cohortId: string; confirmName: string };
+/** The answer: how many students were cleared and how many got the notice. */
+export type ClinicOpdPrefsClearResult = { cleared: number; notified: number; summary: ClinicOpdPrefsSummary };
 /** GET /clinic/opd (absent on older servers and before the database update). */
 export type ClinicMyOpdPlanFields = { plan?: ClinicMyOpdPlan | null };
 /** GET /clinic/today */
@@ -2746,6 +2761,8 @@ export type ClinicOpdBoardRow = {
   ranges?: ClinicOpdAwayRange[];
   /** The students this student travels with, linked by an admin (admins only; never in a student answer). Absent on older servers and before the update. */
   travelsWith?: ClinicOpdPairMember[];
+  /** OPD preferences (length and time of day): filled, or waiting for the student. Absent on older servers. */
+  prefs?: "filled" | "waiting";
 };
 /** GET /clinic/admin/opd/board?cohort=&list=&q=&sort= */
 export type ClinicOpdBoard = {
@@ -2770,6 +2787,8 @@ export type ClinicOpdBoard = {
   awayRequests?: (ClinicOpdAwayRange & { userId: string; name: string | null })[];
   /** Sessions where students who travel together are apart, with why, a few per group (admins only). Absent on older servers. */
   pairSplits?: ClinicOpdPairSplitView[];
+  /** How many students have filled their OPD preferences, and how many the planner still waits for. Absent on older servers. */
+  prefsCount?: { filled: number; waiting: number };
 };
 /** A student linked as travelling together (admins only). */
 export type ClinicOpdPairMember = { userId: string; name: string | null; roll: string | null };

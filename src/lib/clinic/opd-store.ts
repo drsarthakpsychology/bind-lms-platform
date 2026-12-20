@@ -228,10 +228,28 @@ export function endDateFor(p: Pick<OpdStudentRow, "end_override" | "duration_key
   return days ? addDays(startDate, days - 1) : null;
 }
 
+/** One answer the planner needs from a student (the names of the availability form's fields). */
+export type OpdPrefField = "durationKey" | "durationWeeks" | "shift";
+
+/**
+ * "OPD preferences complete": the one rule, used by the planner, the student's
+ * plan card, the board and the must-fill pop-up. The planner needs how long the
+ * internship is (and how many weeks, for "other") and the time of day (the
+ * older morning or evening pick counts). Dates away are optional: none means
+ * they can come any open day. Empty: complete.
+ */
+export function missingOpdPrefs(p: Pick<OpdStudentRow, "duration_key" | "duration_weeks" | "shift"> | null, fallbackShift: Shift | null | undefined): OpdPrefField[] {
+  const out: OpdPrefField[] = [];
+  if (!p?.duration_key) out.push("durationKey");
+  else if (durationDays(p.duration_key, p.duration_weeks) === null) out.push("durationWeeks");
+  if (!(p?.shift ?? fallbackShift)) out.push("shift");
+  return out;
+}
+
 /** The status the engine sees: needs_details when the length or time of day is missing. */
 export function statusFor(p: Pick<OpdStudentRow, "status" | "duration_key" | "duration_weeks" | "shift"> | null, fallbackShift: Shift | null | undefined): StudentStatus {
   if (p && p.status !== "active") return p.status;
-  if (!p || durationDays(p.duration_key, p.duration_weeks) === null || !(p.shift ?? fallbackShift)) return "needs_details";
+  if (missingOpdPrefs(p, fallbackShift).length) return "needs_details";
   return "active";
 }
 
