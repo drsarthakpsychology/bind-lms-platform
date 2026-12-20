@@ -29,6 +29,9 @@ jobs:
         run: npm run lint
 
       - name: Unit tests
+        # The live site's servers run in UTC; vitest.config.mts pins it too.
+        env:
+          TZ: UTC
         run: npx vitest run
 
       - name: Build
