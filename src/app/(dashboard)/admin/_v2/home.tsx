@@ -23,6 +23,7 @@ export function AdminHomeV2({
   neverIn,
   dbPct,
   actions,
+  quick,
 }: {
   todo: HomeTodo[];
   live: HomeLive[];
@@ -33,6 +34,8 @@ export function AdminHomeV2({
   dbPct: number;
   /** The page's own action buttons (Message, Add people, New course). */
   actions: React.ReactNode;
+  /** The big buttons for the jobs done most days, with what waits (quick.tsx). */
+  quick?: React.ReactNode;
 }) {
   const total = todo.reduce((n, a) => n + a.count, 0);
   const shownLive = live.slice(0, 8);
@@ -50,6 +53,8 @@ export function AdminHomeV2({
       }
       actions={actions}
     >
+      {quick}
+
       {dbPct >= 70 ? (
         <Notice tone="alert">
           <span>

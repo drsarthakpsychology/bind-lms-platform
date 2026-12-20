@@ -8,7 +8,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import nextConfig from "../../../next.config";
-import { ADMIN_SECTIONS, LECTURE_ONLY_ITEMS, STUDENT_ITEMS } from "./nav-config";
+import { ADMIN_ITEMS, ADMIN_SECTIONS, LECTURE_ONLY_ITEMS, STUDENT_ITEMS } from "./nav-config";
+import { ADMIN_MENU_ROWS } from "./admin-menu";
 import { ADMIN_TABS, LECTURE_ONLY_TABS, STUDENT_TABS, STUDENT_TABS_NO_STUDY } from "./bottom-tab-bar";
 import { backTarget, defaultBack } from "./sections";
 import { STATIC_ENTRIES } from "@/lib/search/palette";
@@ -69,6 +70,10 @@ describe("every menu link opens a page", () => {
 
   it("admin places and their visible tabs", () => {
     expect(missing(ADMIN_SECTIONS.flatMap((s) => [s.href, ...s.tabs.filter((t) => !t.hidden).map((t) => t.href)]))).toEqual([]);
+  });
+
+  it("every admin menu page (More screen, sidebar, search) opens a page", () => {
+    expect(missing([...ADMIN_MENU_ROWS.map((r) => r.href), ...ADMIN_ITEMS.map((i) => i.href)])).toEqual([]);
   });
 
   it("search entries, leaderboards and the Practice hub", () => {

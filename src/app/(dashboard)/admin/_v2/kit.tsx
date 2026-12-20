@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PageFrame } from "@/components/ds";
 import { Bone } from "@/components/ds/loading";
+import { adminSectionFor } from "@/components/navigation/nav-config";
 import { cn } from "@/lib/utils";
 import "./admin-v2.css";
 
@@ -70,13 +71,15 @@ export function AdminPage({
   className?: string;
   children: React.ReactNode;
 }) {
+  // A deep page with a way back shows where it sits instead: Home / place / back / this page.
+  const trail = crumbs?.length ? crumbs : back && typeof title === "string" ? crumbsFromBack(back, title) : undefined;
   return (
     <PageFrame width={width} area="admin" className={cn("gap-[var(--ds-5)] md:gap-[var(--ds-6)]", className)}>
       <div data-admin-v2 className="contents">
       <header className="flex min-w-0 flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6">
         <div className="min-w-0 space-y-1">
-          {crumbs?.length ? (
-            <Crumbs items={crumbs} />
+          {trail?.length ? (
+            <Crumbs items={trail} />
           ) : back ? (
             <Link href={back.href} className="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-8">
               <span aria-hidden>←</span> {back.label}
@@ -91,6 +94,17 @@ export function AdminPage({
       </div>
     </PageFrame>
   );
+}
+
+/** Breadcrumbs for a page that has a way back: Home, the place it belongs to (when that is not the way back), the way back, then this page. */
+export function crumbsFromBack(back: { href: string; label: string }, title: string): { label: string; href?: string }[] {
+  const path = back.href.split(/[?#]/)[0] ?? back.href;
+  const section = adminSectionFor(path);
+  const out: { label: string; href?: string }[] = [{ label: "Home", href: "/admin" }];
+  if (section && section.key !== "home" && section.href !== back.href && section.label !== back.label && path !== "/admin/more") out.push({ label: section.label, href: section.href });
+  if (back.href !== "/admin") out.push({ label: back.label, href: back.href });
+  out.push({ label: title });
+  return out;
 }
 
 /** Breadcrumbs: "Courses / Clinical Psychology / Students". The last one is where you are. */

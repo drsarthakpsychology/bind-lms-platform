@@ -31,7 +31,7 @@ export async function searchIndexEntries({
   blocked: string[];
   scope: "full" | "lectures_only";
 }): Promise<PaletteEntry[]> {
-  const students: PaletteEntry[] = isAdmin ? await studentPaletteEntries() : [];
+  const [students, records] = isAdmin ? await Promise.all([studentPaletteEntries(), adminRecordEntries().catch(() => [] as PaletteEntry[])]) : [[], []];
 
   let reference: PaletteEntry[] = [];
   if (flags.learn === "unlocked") {
@@ -45,7 +45,7 @@ export async function searchIndexEntries({
   const topics = [...modulePaletteEntries(MODULES), ...medicinePaletteEntries(MEDS)];
   // A lecture-only account is offered only what it can open.
   const allowed = !isAdmin && scope === "lectures_only" ? lectureOnlyAllowed : undefined;
-  return visibleEntries([...topics, ...students, ...reference], { flags, isAdmin, allowed, blocked: (href) => Boolean(blockedBy(href, blocked)) });
+  return visibleEntries([...topics, ...students, ...records, ...reference], { flags, isAdmin, allowed, blocked: (href) => Boolean(blockedBy(href, blocked)) });
 }
 
 /**
@@ -73,4 +73,55 @@ async function studentPaletteEntries(): Promise<PaletteEntry[]> {
   } catch {
     return []; // search still works without the student list
   }
+}
+
+const dayFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", weekday: "short", timeZone: "UTC" });
+const DAY = 86_400_000;
+
+/**
+ * Admin search: every course, lecture and cohort, and the clinic sessions
+ * from a month back to two months ahead. Four light reads (a few columns
+ * each); each one that fails is simply left out.
+ */
+async function adminRecordEntries(now = Date.now()): Promise<PaletteEntry[]> {
+  const admin = createAdminClient();
+  const safe = async <T,>(p: PromiseLike<{ data: T[] | null }>): Promise<T[]> => {
+    try {
+      return (await p).data ?? [];
+    } catch {
+      return [];
+    }
+  };
+  const from = new Date(now - 30 * DAY).toISOString().slice(0, 10);
+  const to = new Date(now + 60 * DAY).toISOString().slice(0, 10);
+  const [courses, lessons, cohorts, sessions] = await Promise.all([
+    safe<{ id: string; title: string | null }>(admin.from("courses").select("id, title")),
+    safe<{ id: string; title: string | null; course_id: string | null }>(admin.from("lessons").select("id, title, course_id").limit(2000)),
+    safe<{ id: string; name: string | null; status: string | null }>(admin.from("cohorts").select("id, name, status")),
+    safe<{ id: string; title: string | null; date: string; start_time: string | null; kind: string | null; status: string | null }>(
+      admin.from("clinic_sessions").select("id, title, date, start_time, kind, status").gte("date", from).lte("date", to).order("date").limit(600),
+    ),
+  ]);
+  const courseName = new Map(courses.map((c) => [c.id, String(c.title ?? "Course")]));
+  const out: PaletteEntry[] = [];
+  for (const c of courses) out.push({ id: `co-${c.id}`, label: String(c.title ?? "Course"), hint: "Course · lectures, tasks and people", href: `/admin/courses/${c.id}`, group: "Courses", keywords: ["course"] });
+  for (const l of lessons) {
+    if (!l.course_id || !l.title) continue;
+    out.push({ id: `le-${l.id}`, label: l.title, hint: `Lecture · ${courseName.get(l.course_id) ?? "Course"}`, href: `/admin/courses/${l.course_id}`, group: "Lectures", keywords: ["lecture", "video"] });
+  }
+  for (const c of cohorts) out.push({ id: `ch-${c.id}`, label: String(c.name ?? "Cohort"), hint: c.status === "ended" ? "Cohort · ended" : "Cohort · students and settings", href: `/admin/cohorts/${c.id}`, group: "Cohorts", keywords: ["cohort", "batch"] });
+  for (const x of sessions) {
+    const day = dayFmt.format(new Date(`${x.date}T00:00:00Z`));
+    const time = x.start_time ? x.start_time.slice(0, 5) : "";
+    const kind = x.kind?.startsWith("opd") ? "OPD" : "Session";
+    out.push({
+      id: `se-${x.id}`,
+      label: `${String(x.title ?? kind)}, ${day}`,
+      hint: [kind, time, x.status === "cancelled" ? "cancelled" : ""].filter(Boolean).join(" · "),
+      href: `/admin/clinic/session/${x.id}`,
+      group: "Sessions",
+      keywords: [x.date, day.toLowerCase(), kind.toLowerCase(), "session", "clinic"],
+    });
+  }
+  return out;
 }

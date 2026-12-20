@@ -9,9 +9,13 @@ describe("admin navigation, new design", () => {
     expect(ADMIN_V2_TABS.at(-1)?.href).toBe("/admin/more");
   });
 
-  it("More holds every admin place that is not on a tab", () => {
-    const labels = ADMIN_MORE_GROUPS.flatMap((g) => g.rows.map((r) => r.label));
-    expect(labels).toEqual(["Inbox", "Cohorts", "Clinic", "People", "Requests: where people stop", "Remove people", "Review", "Content", "Forms", "Certificates", "Badges and types", "System", "Settings"]);
+  it("More lists every admin page, grouped in the phone app's order", () => {
+    expect(ADMIN_MORE_GROUPS.map((g) => g.title)).toEqual(["Today", "Teaching", "Students", "Clinic and OPD", "Certificates", "Settings", "More"]);
+    const hrefs = new Set(ADMIN_MORE_GROUPS.flatMap((g) => g.rows.map((r) => r.href)));
+    // Nothing removed: every place the old More screen and the old tabs offered is still listed.
+    const before = ["/admin/inbox", "/admin/cohorts", "/admin/clinic", "/admin/people", "/admin/requests", "/admin/remove", "/admin/triage", "/admin/courses", "/admin/forms", "/admin/credentials/types", "/admin/infra", "/settings"];
+    const tabs = ADMIN_SECTIONS.flatMap((s) => s.tabs.filter((t) => !t.hidden).map((t) => t.href));
+    expect([...before, ...tabs].filter((h) => !hrefs.has(h) && h !== "/admin/credentials")).toEqual([]);
   });
 
   it("pages reached from More light the More tab; tab pages light their own tab", () => {
@@ -24,10 +28,21 @@ describe("admin navigation, new design", () => {
     expect(ADMIN_MORE_MATCH).not.toContain("/admin/students");
   });
 
-  it("desktop sidebar: Home, then four quiet groups, every section once", () => {
+  it("desktop sidebar: Home, then the app's groups, every section once, then More", () => {
     const items = adminV2SidebarItems(ADMIN_SECTIONS);
     expect(items[0]).toMatchObject({ href: "/admin", exact: true });
-    expect([...new Set(items.slice(1).map((i) => i.section))]).toEqual(["People", "Messages", "Teach", "Settings"]);
-    expect(items.map((i) => i.href).sort()).toEqual(ADMIN_SECTIONS.map((s) => s.href).sort());
+    expect([...new Set(items.slice(1).map((i) => i.section))]).toEqual(["Today", "Teaching", "Students", "Clinic and OPD", "Certificates", "Settings", "More"]);
+    const hrefs = items.map((i) => i.href);
+    for (const s of ADMIN_SECTIONS) expect(hrefs.filter((h) => h === s.href)).toHaveLength(1);
+    expect(hrefs).toEqual(expect.arrayContaining(["/admin/clinic/opd-board", "/admin/clinic/leave", "/admin/more"]));
+  });
+
+  it("OPD and Leave light up on their own pages; the rest of the clinic lights Clinic today", () => {
+    const items = adminV2SidebarItems(ADMIN_SECTIONS);
+    expect(activeNavHref(items, "/admin/clinic/opd-board/papers", null)).toBe("/admin/clinic/opd-board");
+    expect(activeNavHref(items, "/admin/clinic/schedule", null)).toBe("/admin/clinic/opd-board");
+    expect(activeNavHref(items, "/admin/clinic/leave", null)).toBe("/admin/clinic/leave");
+    expect(activeNavHref(items, "/admin/clinic/attendance", null)).toBe("/admin/clinic");
+    expect(activeNavHref(items, "/admin/more", null)).toBe("/admin/more");
   });
 });
