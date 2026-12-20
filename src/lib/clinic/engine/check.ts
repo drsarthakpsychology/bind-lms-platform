@@ -41,8 +41,6 @@ import type { EngineDay, EngineInput, EngineOutput, EngineStudent, Shift, Violat
 
 /* ------------------------------------------------------------ own small helpers */
 
-const PRIORITY_TIER: Record<string, number> = { high: 0, normal: 1, low: 2 };
-
 function wholeIn(v: unknown, lo: number, hi: number, dflt: number): number {
   return typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.floor(v))) : dflt;
 }
@@ -89,6 +87,7 @@ export function checkPlan(input: EngineInput, out: EngineOutput): Violation[] {
   const maxPerWeek = wholeIn(r.maxPerWeek, 1, 6, 6);
   const cohortPerVisit = perVisit(r.expectedCasesPerVisit) ?? 1;
   const cohortEnd = r.cohortEnd ?? null;
+  const bumpOn = r.bump === "high_only";
   const today = input.today;
   const holdEnd = addDays(today, holdDays);
   const noticeStart = addDays(today, noticeDays);
@@ -283,9 +282,9 @@ export function checkPlan(input: EngineInput, out: EngineOutput): Violation[] {
       const to = iSorted[i]!;
       const g = daysBetween(to.date, from.date);
       if (g >= minGain) continue;
-      // The only unforced reason to move later or by less: a higher priority student was given that seat.
-      const tier = PRIORITY_TIER[s.priority] ?? 1;
-      const tookBy = inserts.some((x) => x.date === from.date && x.batch === from.batch && (PRIORITY_TIER[students.get(x.userId)?.priority ?? "normal"] ?? 1) < tier);
+      // The only unforced reason to move later or by less: with High priority seat taking switched on,
+      // a High priority student (by the input, not a label) was given that seat, and this student is not High.
+      const tookBy = bumpOn && s.priority !== "high" && inserts.some((x) => x.date === from.date && x.batch === from.batch && students.get(x.userId)?.priority === "high");
       if (tookBy) continue;
       bad(g < 0 ? "later" : "gain", g < 0 ? `Moved ${-g} days later with no reason.` : `Moved only ${g} days earlier.`, to);
     }

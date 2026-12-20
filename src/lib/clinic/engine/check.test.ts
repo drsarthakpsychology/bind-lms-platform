@@ -76,6 +76,20 @@ describe("checkPlan is an independent last gate", () => {
     expect(rulesOf(base, fake(base, [{ id: "x10", code: "bumped_by_priority" }], [{ userId: "X", date: "2027-03-19" }, { userId: "H", date: "2027-03-10" }]))).toEqual([]);
   });
 
+  it("accepts the priority excuse only for a High student with High priority seat taking on", () => {
+    const pri = (bump: "off" | "high_only", taker: "high" | "normal"): EngineInput => ({
+      ...base,
+      rules: { ...RULES, bump },
+      students: [student("L", { priority: "low", required: 1 }), student("T", { priority: taker, required: 1 })],
+      current: [day("l10", "L", "2027-03-10")],
+    });
+    const takeover = (input: EngineInput) => rulesOf(input, fake(input, [{ id: "l10", code: "bumped_by_priority" }], [{ userId: "L", date: "2027-03-20" }, { userId: "T", date: "2027-03-10" }]));
+    expect(takeover(pri("high_only", "normal"))).toEqual(["later"]);
+    expect(takeover(pri("off", "normal"))).toEqual(["later"]);
+    expect(takeover(pri("off", "high"))).toEqual(["later"]);
+    expect(takeover(pri("high_only", "high"))).toEqual([]);
+  });
+
   it("catches a day deleted and inserted again", () => {
     expect(rulesOf(base, fake(base, [{ id: "x12", code: "removed_seats_cut" }], [{ userId: "X", date: "2027-03-12" }]))).toContain("reinsert");
   });
