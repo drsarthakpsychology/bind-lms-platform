@@ -18,6 +18,7 @@ const enc = encodeURIComponent;
 const get = (path: string) => api.get<unknown>(path);
 
 const LESSON_STATES: readonly A.LessonStatus[] = ["hidden", "live", "unlocked"];
+const VIDEO_STATES: readonly A.CourseVideoState[] = ["none", "getting-ready", "ready", "failed"];
 const STEP_STATES: readonly A.DatabaseStep["state"][] = ["applied", "waiting", "unknown"];
 const pick = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
 
@@ -39,7 +40,13 @@ export function lessonsFrom(v: unknown): A.AdminLessons {
           lessons: arr(c.lessons)
             .map((y) => {
               const l = obj(y);
-              return { id: str(l.id), title: str(l.title, "Lesson"), week: numOr(l.week), status: ready ? pick(l.status, LESSON_STATES, "unlocked") : "unlocked", hasVideo: bool(l.hasVideo) };
+              const row: A.AdminLessonRow = { id: str(l.id), title: str(l.title, "Lesson"), week: numOr(l.week), status: ready ? pick(l.status, LESSON_STATES, "unlocked") : "unlocked", hasVideo: bool(l.hasVideo) };
+              // Course builder fields: only when the server sends them (an older server does not).
+              if (typeof l.order === "number") row.order = l.order;
+              if (typeof l.description === "string") row.description = l.description;
+              if (l.video !== undefined) row.video = pick(l.video, VIDEO_STATES, bool(l.hasVideo) ? "ready" : "none");
+              if (l.task !== undefined) row.task = l.task && typeof l.task === "object" ? { live: bool(obj(l.task).live) } : null;
+              return row;
             })
             .filter((l) => l.id),
         };
@@ -155,6 +162,23 @@ export const opsCalls = {
   editCohort: (id: string, body: A.CohortEditBody) => api.patch<{ id: string }>(`/admin/cohorts/${enc(id)}/settings`, body),
   setLessonStatus: (id: string, status: A.LessonStatus) => api.patch<{ id: string }>(`/admin/lessons/${enc(id)}`, { status } satisfies A.LessonEditBody),
   renameLesson: (id: string, title: string) => api.patch<{ id: string }>(`/admin/lessons/${enc(id)}`, { title } satisfies A.LessonEditBody),
+  // Course builder (Dec 2026): the website's own course actions behind /admin/courses.
+  createCourse: async (body: A.CourseCreateBody): Promise<A.CourseCreateResult> => {
+    const r = obj(await api.post<unknown>("/admin/courses", body));
+    return { id: str(r.id), title: str(r.title, body.title), published: bool(r.published) };
+  },
+  editCourse: (id: string, body: A.CourseEditBody) => api.patch<{ id: string }>(`/admin/courses/${enc(id)}`, body),
+  saveOrder: (courseId: string, body: A.LessonOrderBody) => api.put<{ saved: number }>(`/admin/courses/${enc(courseId)}/order`, body),
+  addLecture: async (courseId: string, body: A.LessonCreateBody): Promise<A.LessonCreateResult> => {
+    const r = obj(await api.post<unknown>(`/admin/courses/${enc(courseId)}/lessons`, body));
+    const st = r.status;
+    return { id: str(r.id), notice: typeof r.notice === "string" && r.notice.trim() ? r.notice : null, status: st === "hidden" || st === "live" || st === "unlocked" ? st : null };
+  },
+  saveDetails: (id: string, body: A.LessonDetailsBody) => api.put<A.LessonDetailsResult>(`/admin/lessons/${enc(id)}/details`, body),
+  setTaskLive: (id: string, live: boolean) => api.post<{ id: string; live: boolean }>(`/admin/lessons/${enc(id)}/task`, { live }),
+  replaceVideo: (id: string, videoKey: string) => api.post<{ id: string }>(`/admin/lessons/${enc(id)}/video`, { videoKey }),
+  /** One step of a lecture upload (src/admin/lecture-upload.ts sends the bytes). */
+  uploadStep: (courseId: string, body: A.LectureUploadBody) => api.post<unknown>(`/admin/courses/${enc(courseId)}/upload`, body),
   signOutDevice: (body: A.SignOutDeviceBody) => api.post<{ signedOut: true }>("/admin/devices/mine/sign-out", body),
   signOutOthers: () => api.post<{ signedOut: true }>("/admin/devices/mine/sign-out-others", {}),
 };
