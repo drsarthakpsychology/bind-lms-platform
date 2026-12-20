@@ -386,6 +386,12 @@ export type Me = {
    * admin's hidden test student. Absent or null for everyone else.
    */
   testMode?: { as: "admin" | "student" } | null;
+  /**
+   * True when every batch of this student has ended ("Mark batch ended"):
+   * lectures, resources and certificates stay open, new asks (leave, online
+   * attendance) are closed. Older servers leave it out (read as false).
+   */
+  batchEnded?: boolean;
 };
 
 // ---------------------------------------------------------------------------

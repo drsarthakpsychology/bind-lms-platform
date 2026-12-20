@@ -281,7 +281,10 @@ const TodayField = React.memo(function TodayField({ data, part }: { data: HomeDa
  */
 function NowCard() {
   const q = useClinicToday();
+  const ended = useMe().data?.batchEnded === true;
   const d = q.data;
+  // Every batch of theirs has ended: one calm line, nothing more is asked.
+  if (ended) return <FieldCard testID="home-batch-ended" title="Your batch has ended" meta="Lectures, resources and certificates stay open for you." />;
   if (!d) return null;
   const live = d.sessions.find((s) => s.status !== "cancelled" && s.mine && (s.mine.state === "open" || s.mine.state === "in"));
   if (live) {
