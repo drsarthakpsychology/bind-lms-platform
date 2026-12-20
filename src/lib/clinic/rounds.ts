@@ -1,4 +1,5 @@
 import "server-only";
+import { refuseInEngineMode, withoutLogged } from "./engine/guard";
 import { createHash } from "node:crypto";
 import type {
   ClinicBatch,
@@ -731,6 +732,7 @@ async function studentIds(db: Db, cohortId: string): Promise<string[]> {
 export async function openRound(db: Db, body: ClinicRoundOpenBody, actor: string, now: number): Promise<ClinicRoundAdmin> {
   const cohortId = await requireCohort(db, body.cohortId);
   await assertSandbox([cohortId]);
+  await refuseInEngineMode(db, cohortId);
   const rounds = unready(await loadRounds(db, cohortId));
   if (body.endDate < body.startDate) throw new ApiFail("bad_request", "The end date must be on or after the start date.", { fields: ["endDate"] });
   if (Date.parse(`${body.endDate}T00:00:00Z`) - Date.parse(`${body.startDate}T00:00:00Z`) > 366 * 86_400_000) throw new ApiFail("bad_request", "Pick at most one year.", { fields: ["endDate"] });
@@ -1025,6 +1027,7 @@ function refuseMake(res: Extract<ReturnType<typeof makeSchedule>, { ok: false }>
 export async function makeRound(db: Db, id: string, body: ClinicRoundMakeBody, actor: string, now: number): Promise<ClinicRoundPreview> {
   const r = await loadRound(db, id);
   await assertSandbox([r.cohort_id]);
+  await refuseInEngineMode(db, r.cohort_id);
   if (r.status === "published" || r.status === "publishing") throw new ApiFail("conflict", "This schedule is published. Start the next period to make a new one.");
   if (r.status === "cancelled") throw new ApiFail("conflict", "This round was cancelled.");
   if (isOpenNow(r, now)) throw new ApiFail("conflict", "Preferences are still open. Close them first.");
@@ -1254,7 +1257,8 @@ async function writeDays(db: Db, ctx: MakeCtx, plan: RoundPlan, users: ReadonlyS
     byTeam.set(t, [...(byTeam.get(t) ?? []), a.id]);
   }
   for (const [t, ids] of byTeam) for (const part of chunk(ids)) must(await db.from("clinic_opd_assignments").update({ team_id: t, round_id: ctx.round.id }).in("id", part), null);
-  for (const part of chunk([...removed])) must(await db.from("clinic_opd_assignments").delete().in("id", part).eq("state", "published"), null);
+  // A day with a case log is never deleted (the log would go with it).
+  for (const part of chunk(await withoutLogged(db, [...removed]))) must(await db.from("clinic_opd_assignments").delete().in("id", part).eq("state", "published"), null);
   return { added: diff.insert.length, removed: diff.remove.length, changed: changedUsers(diff) };
 }
 
@@ -1282,6 +1286,7 @@ export async function publishRound(db: Db, id: string, body: ClinicRoundPublishB
     const notified = !r.notified_at && r.plan ? await sendPublishNotices(db, r, r.plan, await ctxFor(db, r, now), actor, now) : 0;
     return { published: 0, removed: 0, notified, teams: r.plan?.teams.length ?? 0, archived: 0, already: true };
   }
+  await refuseInEngineMode(db, r.cohort_id);
   if ((r.status !== "draft" && r.status !== "publishing") || !r.plan) throw new ApiFail("conflict", "Make the schedule first.");
   // 0. Claim.
   const claimed = must(await db.from("clinic_opd_rounds").update({ status: "publishing", updated_at: iso(now) }).eq("id", r.id).in("status", ["draft", "publishing"]).select("*"), [] as RoundRow[]);
@@ -1486,6 +1491,7 @@ async function swapLeadLive(db: Db, r: RoundRow, ctx: MakeCtx, edit: Extract<Cli
 export async function liveEdit(db: Db, id: string, edit: ClinicRoundLiveEdit, actor: string, now: number): Promise<ClinicRoundPreview> {
   const r = await loadRound(db, id);
   await assertSandbox([r.cohort_id]);
+  await refuseInEngineMode(db, r.cohort_id);
   const rounds = unready(await loadRounds(db, r.cohort_id));
   if (r.status !== "published" || !r.plan || publishedRound(rounds)?.id !== r.id) throw new ApiFail("conflict", "Only the newest published schedule can be changed here.");
   const ctx = await ctxFor(db, r, now);

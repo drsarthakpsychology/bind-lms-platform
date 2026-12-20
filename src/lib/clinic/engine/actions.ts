@@ -1,0 +1,101 @@
+"use server";
+
+/**
+ * Website server actions for the OPD planner board and the student's
+ * availability form. The same operations, checks and answer shapes as the app
+ * routes under /api/app/v1/clinic/admin/opd and /clinic/opd/availability
+ * (src/lib/clinic/engine/ops.ts). Any admin reads; changes need the Super Admin
+ * or a granted permission; a student only ever acts for themselves.
+ *
+ * Each answers { ok: true, data } or { ok: false, code, error } (plain words).
+ */
+import type { z } from "zod";
+import { requireAdmin, requireSession, requireSuperAdminSandbox } from "@/lib/auth/guards";
+import type { Profile } from "@/lib/auth/session";
+import type { ApiErrorCode, ClinicBatch } from "@/lib/app-api/contract";
+import { ApiFail, MESSAGE } from "@/lib/app-api/respond";
+import { rateLimitWrite } from "@/lib/rate-limit";
+import { clinicDb } from "../db";
+import { idOrNull, isUuid } from "../schemas";
+import { isDate } from "../time";
+import * as ops from "./ops";
+import * as s from "./schemas";
+import { myOpdPlan, saveAvailability } from "./students";
+
+export type OpdActionResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string; fields?: string[]; details?: Record<string, unknown> };
+
+async function run<T>(role: "self" | "admin" | "super", fn: (p: Profile) => Promise<T>, limit?: string): Promise<OpdActionResult<T>> {
+  try {
+    const p = role === "super" ? await requireSuperAdminSandbox() : role === "admin" ? await requireAdmin() : await requireSession();
+    if (!p) return { ok: false, code: role === "self" ? "unauthenticated" : "forbidden", error: role === "self" ? MESSAGE.unauthenticated : MESSAGE.forbidden };
+    if (limit && !(await rateLimitWrite(`web:${limit}:${p.id}`, limit === "opd-run" ? 10 : 60))) throw new ApiFail("rate_limited");
+    return { ok: true, data: await fn(p) };
+  } catch (e) {
+    if (e instanceof ApiFail) return { ok: false, code: e.code, error: e.message, ...(Array.isArray(e.details?.fields) ? { fields: e.details.fields as string[] } : {}), ...(e.details ? { details: e.details } : {}) };
+    console.error("opd action failed:", e instanceof Error ? (e.stack ?? e.message) : e);
+    return { ok: false, code: "server_error", error: MESSAGE.server_error };
+  }
+}
+
+function parse<S extends z.ZodType>(schema: S, input: unknown): z.infer<S> {
+  const r = schema.safeParse(input);
+  if (!r.success) throw new ApiFail("bad_request", undefined, { fields: [...new Set(r.error.issues.map((i) => i.path.join(".")).filter(Boolean))] });
+  return r.data;
+}
+const id = (v: unknown): string => {
+  if (typeof v !== "string" || !isUuid(v)) throw new ApiFail("not_found");
+  return v;
+};
+const cohort = (v: unknown) => (typeof v === "string" ? idOrNull(v) : null);
+const str = (v: unknown, max = 100) => (typeof v === "string" ? v.slice(0, max) : null);
+
+/* ------------------------------------------------------------- admin */
+
+export async function opdBoard(cohortId?: string | null, q: { list?: string | null; q?: string | null; sort?: string | null } = {}) {
+  return run("admin", (p) => ops.board(clinicDb(), p, cohort(cohortId), { list: str(q.list, 40), q: str(q.q), sort: str(q.sort, 20) }, Date.now()));
+}
+export async function opdRules(cohortId?: string | null) {
+  return run("admin", () => ops.rules(clinicDb(), cohort(cohortId)));
+}
+export async function opdSaveRules(body: unknown) {
+  return run("super", (p) => ops.setRules(clinicDb(), p, parse(s.rulesSchema, body), Date.now()), "opd-admin");
+}
+export async function opdSaveStartRules(body: unknown) {
+  return run("super", (p) => ops.setStartRules(clinicDb(), p, parse(s.startRulesSchema, body), Date.now()), "opd-admin");
+}
+export async function opdPlanNow(body: unknown) {
+  return run("super", (p) => ops.planNow(clinicDb(), p, parse(s.runSchema, body), Date.now()), "opd-run");
+}
+export async function opdApplyRun(runId: unknown) {
+  return run("super", (p) => ops.applyRun(clinicDb(), p, id(runId), Date.now()), "opd-run");
+}
+export async function opdDiscardRun(runId: unknown) {
+  return run("super", (p) => ops.discardRun(clinicDb(), p, id(runId), Date.now()), "opd-admin");
+}
+export async function opdPatchStudent(userId: unknown, body: unknown) {
+  return run("super", (p) => ops.studentPatch(clinicDb(), p, id(userId), parse(s.studentPatchSchema, body), Date.now()), "opd-admin");
+}
+export async function opdDayAction(body: unknown) {
+  return run("super", (p) => ops.dayAction(clinicDb(), p, parse(s.dayActionSchema, body), Date.now()), "opd-admin");
+}
+export async function opdWhy(cohortId: string | null, userId: unknown, date: unknown, batch: unknown) {
+  return run("admin", () => {
+    if (typeof date !== "string" || !isDate(date) || (batch !== "morning" && batch !== "evening")) throw new ApiFail("bad_request", "Pick a student and one of their days.");
+    return ops.why(clinicDb(), cohort(cohortId), id(userId), date, batch as ClinicBatch, Date.now());
+  });
+}
+export async function opdHistory(cohortId: string | null, q: { userId?: string | null; entity?: string | null; cursor?: string | null } = {}) {
+  return run("admin", () => ops.history(clinicDb(), cohort(cohortId), { userId: q.userId ? id(q.userId) : null, entity: str(q.entity, 20), cursor: q.cursor && !Number.isNaN(Date.parse(q.cursor)) ? q.cursor : null }));
+}
+export async function opdCompleteCohort(cohortId: unknown, body: unknown) {
+  return run("super", (p) => ops.completeCohort(clinicDb(), p, id(cohortId), parse(s.completeSchema, body), Date.now()), "opd-admin");
+}
+
+/* ----------------------------------------------------------- student */
+
+export async function myOpdPlanCard(cohortId?: string | null) {
+  return run("self", (p) => myOpdPlan(clinicDb(), p.id, cohort(cohortId), Date.now()));
+}
+export async function saveMyOpdAvailability(body: unknown) {
+  return run("self", (p) => saveAvailability(clinicDb(), p.id, parse(s.availabilitySchema, body), Date.now()), "opd-self");
+}

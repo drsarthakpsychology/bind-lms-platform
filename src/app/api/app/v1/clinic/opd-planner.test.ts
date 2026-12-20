@@ -1,0 +1,296 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { G, resetGuard } from "@/lib/app-api/test-guard";
+import { ADMIN_ID, DEVICE, STUDENT_ID, appReq, noParams, params, profileRow, read } from "@/lib/app-api/test-kit";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: () => undefined, unstable_cache: (fn: unknown) => fn }));
+vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), after: (fn: () => unknown) => void fn() }));
+// The service-role client, with the in-memory stand-in for clinic_opd_apply.
+vi.mock("@/lib/supabase/server", async () => {
+  const { G: g } = await import("@/lib/app-api/test-guard");
+  const client = () => ({ from: (t: string) => g.db.from(t), rpc: (fn: string, a?: Record<string, unknown>) => (g.db as unknown as { rpc: (f: string, x?: Record<string, unknown>) => unknown }).rpc(fn, a), storage: { from: () => ({}) }, auth: { admin: { signOut: async () => ({ error: null }) } } });
+  return { createAdminClient: client, createClient: async () => client() };
+});
+vi.mock("@/lib/app-api/supabase", async () => (await import("@/lib/app-api/test-guard")).statelessMock());
+vi.mock("@/lib/flags", async () => (await import("@/lib/app-api/test-guard")).flagsMock());
+vi.mock("@/lib/access/blocks", async () => (await import("@/lib/app-api/test-guard")).blocksMock());
+vi.mock("@/lib/rate-limit", async () => (await import("@/lib/app-api/test-guard")).rateMock());
+vi.mock("@/lib/rate-limit-fast", async () => (await import("@/lib/app-api/test-guard")).fastRateMock());
+vi.mock("@/lib/app-api/push", () => ({ queuePush: () => undefined }));
+
+import { clearDeviceCache } from "@/lib/app-api/devices";
+import { seedOpd, withApply, COHORT, sid } from "@/lib/clinic/engine/server-testkit";
+import { instant } from "@/lib/clinic/time";
+import { GET as boardGet } from "./admin/opd/board/route";
+import { GET as rulesGet, PATCH as rulesPatch } from "./admin/opd/engine/route";
+import { POST as planNow } from "./admin/opd/engine/run/route";
+import { POST as applyRun } from "./admin/opd/engine/runs/[id]/apply/route";
+import { PUT as startRules } from "./admin/opd/start-rules/route";
+import { PATCH as studentPatch } from "./admin/opd/students/[userId]/route";
+import { POST as days } from "./admin/opd/days/route";
+import { GET as whyGet } from "./admin/opd/why/route";
+import { GET as historyGet } from "./admin/opd/history/route";
+import { PUT as availability } from "./opd/availability/route";
+import { PATCH as cohortPatch } from "../admin/cohorts/[id]/route";
+import { dayAction, setRules } from "@/lib/clinic/engine/ops";
+import { clinicDb } from "@/lib/clinic/db";
+import { ApiFail } from "@/lib/app-api/respond";
+
+/** Monday 14 Dec 2026, 09:00 India time. */
+const NOW = instant("2026-12-14", "09:00");
+const TODAY = "2026-12-14";
+const VIEW_ID = "99999999-9999-4999-8999-999999999999";
+const tok = (name: string) => `${Buffer.from(name).toString("base64url")}xxxxxxxxxx.${Buffer.from(JSON.stringify({ exp: Math.floor(NOW / 1000) + 30 * 86400 })).toString("base64url")}.sig`;
+type Row = Record<string, unknown>;
+let T: { student: string; admin: string; view: string };
+const tables = () => G.db.tables as Record<string, Row[]>;
+
+/** Student 0 is the signed-in student (STUDENT_ID); the others are sid(1), sid(2). */
+function seed(o: { settings?: Row; missing?: string[]; extra?: Record<string, Row[]> } = {}) {
+  const base = seedOpd({ settings: o.settings, extra: o.extra }).tables as Record<string, Row[]>;
+  const swap = (v: unknown) => (v === sid(0) ? STUDENT_ID : v);
+  for (const rows of Object.values(base)) for (const r of rows) for (const k of ["user_id", "id"]) if (k in r) r[k] = swap(r[k]);
+  resetGuard(
+    {
+      ...base,
+      profiles: [
+        profileRow(),
+        ...[1, 2].map((i) => profileRow({ id: sid(i), email: `s${i}@example.com`, name: `Student ${i}`, roll_number: `R${i}` })),
+        profileRow({ id: ADMIN_ID, email: "owner@example.com", name: "Owner", role: "admin", roll_number: null }),
+        profileRow({ id: VIEW_ID, email: "view@example.com", name: "Viewer", role: "view_admin", roll_number: null }),
+      ],
+      app_devices: [STUDENT_ID, ADMIN_ID, VIEW_ID].map((u, i) => ({ id: `d${i}`, user_id: u, device_id: DEVICE, name: "Phone", platform: "android", push_token: null, active: true, activated_at: "2026-11-01T00:00:00.000Z", last_seen_at: null })),
+      staff_permissions: [],
+    },
+    o.missing ?? [],
+  );
+  withApply(G.db, TODAY);
+  T = { student: tok("s"), admin: tok("a"), view: tok("v") };
+  G.users[T.student] = { id: STUDENT_ID, email: "asha@example.com" };
+  G.users[T.admin] = { id: ADMIN_ID, email: "owner@example.com" };
+  G.users[T.view] = { id: VIEW_ID, email: "view@example.com" };
+}
+
+type Fn = (r: Request, c: never) => Promise<Response>;
+const get = (fn: Fn, path: string, t: string, p?: Record<string, string>) => fn(appReq(path, { token: t }), (p ? params(p) : noParams) as never).then(read);
+const send = (fn: Fn, path: string, t: string, body: unknown, method = "POST", p?: Record<string, string>) => fn(appReq(path, { token: t, body, method }), (p ? params(p) : noParams) as never).then(read);
+const dayRow = (over: Row) => ({ id: `a-${Math.random().toString(16).slice(2, 8)}`, cohort_id: COHORT, state: "published", origin: "legacy", pinned: false, source: "new", ...over });
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+  clearDeviceCache();
+  seed();
+});
+afterEach(() => vi.useRealTimers());
+
+describe("OPD planner routes: who may do what", () => {
+  it("any admin reads the board; a student may not", async () => {
+    const r = await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.view);
+    expect(r.status).toBe(200);
+    expect(r.data.rows).toHaveLength(3);
+    expect(r.data.canWrite).toBe(false);
+    expect(Object.keys(r.data.counts)).toHaveLength(8);
+    expect((await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.student)).status).toBe(403);
+  });
+
+  it("a View Admin reads but changes nothing, even with a granted permission (Super Admin writes)", async () => {
+    const body = { cohortId: COHORT, action: "add", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 };
+    tables().staff_permissions!.push({ id: "g1", user_id: VIEW_ID, permission: "opd.schedule", cohort_id: null });
+    expect((await send(days as Fn, "/clinic/admin/opd/days", T.view, body)).status).toBe(403);
+    expect((await send(rulesPatch as Fn, "/clinic/admin/opd/engine", T.view, { cohortId: COHORT, holdDays: 3 }, "PATCH")).status).toBe(403);
+    expect((await send(planNow as Fn, "/clinic/admin/opd/engine/run", T.view, { cohortId: COHORT })).status).toBe(403);
+    expect((await send(studentPatch as Fn, `/clinic/admin/opd/students/${sid(1)}`, T.view, { cohortId: COHORT, priority: "high" }, "PATCH", { userId: sid(1) })).status).toBe(403);
+    expect(tables().clinic_opd_assignments!).toHaveLength(0);
+  });
+
+  it("a student cannot complete a cohort", async () => {
+    expect((await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.student, { complete: true }, "PATCH", { id: COHORT })).status).toBe(403);
+  });
+});
+
+describe("OPD planner routes: rules and Plan now", () => {
+  it("saves the mode and rules, keeps history, and Plan now answers the run", async () => {
+    const r = await send(rulesPatch as Fn, "/clinic/admin/opd/engine", T.admin, { cohortId: COHORT, mode: "review", holdDays: 3, weeklyRunTime: "19:30" }, "PATCH");
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ mode: "review", holdDays: 3, weeklyRunTime: "19:30" });
+    expect(tables().clinic_opd_events!.some((e) => e.entity === "rule" && e.action === "mode")).toBe(true);
+    const run = await send(planNow as Fn, "/clinic/admin/opd/engine/run", T.admin, { cohortId: COHORT, version: 0 });
+    expect(run.status).toBe(200);
+    expect(run.data).toMatchObject({ trigger: "manual", status: "proposed" });
+    expect(tables().clinic_opd_assignments!.filter((a) => a.state === "published")).toHaveLength(0);
+    const board = await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.admin);
+    expect(board.data.proposal.changes.length).toBeGreaterThan(0);
+    const applied = await send(applyRun as Fn, `/clinic/admin/opd/engine/runs/${run.data.id}/apply`, T.admin, {}, "POST", { id: run.data.id });
+    expect(applied.status).toBe(200);
+    expect(applied.data.status).toBe("applied");
+    expect(tables().clinic_opd_assignments!.filter((a) => a.state === "published").length).toBeGreaterThan(0);
+  });
+
+  it("Plan now while the planner is off says how to switch it on; a stale version is refused", async () => {
+    tables().clinic_opd_settings![0]!.engine_mode = "off";
+    const off = await send(planNow as Fn, "/clinic/admin/opd/engine/run", T.admin, { cohortId: COHORT });
+    expect(off.status).toBe(409);
+    expect(off.error?.message).toMatch(/Show me first or On/);
+    tables().clinic_opd_settings![0]!.engine_mode = "auto";
+    expect((await send(planNow as Fn, "/clinic/admin/opd/engine/run", T.admin, { cohortId: COHORT, version: 9 })).status).toBe(409);
+  });
+
+  it("start dates per internship length are saved and returned", async () => {
+    const r = await send(startRules as Fn, "/clinic/admin/opd/start-rules", T.admin, { cohortId: COHORT, rules: [{ durationKey: "1m", startDate: "2027-01-04" }] }, "PUT");
+    expect(r.status).toBe(200);
+    expect(r.data.startRules).toEqual([{ durationKey: "1m", startDate: "2027-01-04" }]);
+    expect((await get(rulesGet as Fn, `/clinic/admin/opd/engine?cohort=${COHORT}`, T.view)).data.startRules).toHaveLength(1);
+  });
+});
+
+describe("OPD planner routes: admin day edits (never through the planner)", () => {
+  it("adds, pins and removes a day with origin admin, history and a notice; the version must be current", async () => {
+    const add = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "add", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0, reason: "Asked by phone" });
+    expect(add.status).toBe(200);
+    expect(add.data.version).toBe(1);
+    expect(add.data.row.next).toEqual({ date: "2026-12-16", batch: "morning" });
+    const row = tables().clinic_opd_assignments!.find((a) => a.user_id === sid(1))!;
+    expect(row.origin).toBe("admin");
+    expect(tables().clinic_opd_events!.find((e) => e.action === "added")).toMatchObject({ reason: "Asked by phone", auto: false });
+    expect(tables().notifications!.filter((n) => n.user_id === sid(1))).toHaveLength(1);
+    // An old version: refused, nothing written.
+    const stale = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "pin", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 });
+    expect(stale.status).toBe(409);
+    expect(stale.error?.details).toMatchObject({ status: "stale", version: 1 });
+    expect((await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "pin", userId: sid(1), date: "2026-12-16", batch: "morning", version: 1 })).status).toBe(200);
+    expect(row.pinned).toBe(true);
+    const rm = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "remove", userId: sid(1), date: "2026-12-16", batch: "morning", version: 2, blockDate: true });
+    expect(rm.status).toBe(200);
+    expect(tables().clinic_opd_assignments!.filter((a) => a.user_id === sid(1))).toHaveLength(0);
+    expect(tables().clinic_opd_away!.find((a) => a.user_id === sid(1))).toMatchObject({ date: "2026-12-16", kind: "blocked" });
+  });
+
+  it("a full session asks first; allowOver adds anyway", async () => {
+    tables().clinic_opd_assignments!.push(dayRow({ user_id: STUDENT_ID, date: "2026-12-16", batch: "morning" }), dayRow({ user_id: sid(2), date: "2026-12-16", batch: "morning" }));
+    const full = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "add", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 });
+    expect(full.status).toBe(409);
+    expect(full.error?.details).toMatchObject({ status: "over_seats", sessions: [{ date: "2026-12-16", batch: "morning", used: 3, seats: 2 }] });
+    expect((await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "add", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0, allowOver: true })).status).toBe(200);
+  });
+
+  it("a logged day is never removed", async () => {
+    tables().clinic_opd_assignments!.push(dayRow({ id: "logged-1", user_id: sid(1), date: TODAY, batch: "morning" }));
+    tables().clinic_case_logs!.push({ id: "l1", assignment_id: "logged-1", user_id: sid(1), cohort_id: COHORT, cases: 2, absent: false });
+    const r = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "remove", userId: sid(1), date: TODAY, batch: "morning", version: 0 });
+    expect(r.status).toBe(409);
+    expect(r.error?.message).toBe("This day has a case log, so it stays.");
+  });
+
+  it("a completed cohort is view only", async () => {
+    tables().cohorts![0]!.completed_at = "2026-12-10T00:00:00Z";
+    const r = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "add", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 });
+    expect(r.status).toBe(409);
+    expect(r.error?.message).toBe("Cohort 2 is completed. Reopen it to make changes.");
+    expect((await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.admin)).data.readOnly).toBe(true);
+  });
+});
+
+describe("OPD planner routes: student panel, why, history", () => {
+  it("patches a student's priority, start date and dates away, keeps history and marks re-planning", async () => {
+    const r = await send(studentPatch as Fn, `/clinic/admin/opd/students/${sid(1)}`, T.admin, { cohortId: COHORT, priority: "high", startOverride: "2026-12-21", away: ["2026-12-22", "2026-12-20"], reason: "Exams" }, "PATCH", { userId: sid(1) });
+    expect(r.error).toBeUndefined();
+    expect(r.data).toMatchObject({ priority: "high", startDate: "2026-12-21" });
+    expect(tables().clinic_opd_away!.filter((a) => a.user_id === sid(1)).map((a) => a.date)).toEqual(["2026-12-22"]);
+    expect(tables().clinic_opd_events!.filter((e) => e.entity === "student").map((e) => e.action).sort()).toEqual(["availability", "priority", "start_date"]);
+    expect(tables().clinic_opd_settings![0]!.dirty_at).toBeTruthy();
+    // Someone outside the cohort: not found.
+    expect((await send(studentPatch as Fn, `/clinic/admin/opd/students/${VIEW_ID}`, T.admin, { cohortId: COHORT, priority: "high" }, "PATCH", { userId: VIEW_ID })).status).toBe(404);
+  });
+
+  it("why this day and the history read back what happened", async () => {
+    await send(planNow as Fn, "/clinic/admin/opd/engine/run", T.admin, { cohortId: COHORT });
+    const day = tables().clinic_opd_assignments!.find((a) => a.user_id === sid(1))!;
+    const why = await get(whyGet as Fn, `/clinic/admin/opd/why?cohort=${COHORT}&user=${sid(1)}&date=${day.date}&batch=${day.batch}`, T.view);
+    expect(why.status).toBe(200);
+    expect(why.data.why.length).toBeGreaterThan(0);
+    const h = await get(historyGet as Fn, `/clinic/admin/opd/history?cohort=${COHORT}&user=${sid(1)}`, T.view);
+    expect(h.status).toBe(200);
+    expect(h.data.items[0]).toMatchObject({ userId: sid(1), action: "added", auto: true, name: "Student 1" });
+    expect(h.data.items.every((i: { text: string }) => !/[\u2013\u2014]/.test(i.text))).toBe(true);
+  });
+});
+
+describe("student availability", () => {
+  it("saves length and time of day once, then only dates away; answers the plan card", async () => {
+    tables().clinic_opd_students = tables().clinic_opd_students!.filter((p) => p.user_id !== STUDENT_ID);
+    const first = await send(availability as Fn, "/clinic/opd/availability", T.student, { shift: "morning", durationKey: "1m", away: ["2026-12-15", "2026-12-23"] }, "PUT");
+    expect(first.status).toBe(200);
+    expect(first.data.plan).toMatchObject({ status: "waiting", shift: "morning", tentative: true, duration: { key: "1m", label: "1 month" } });
+    // Inside the notice days (the 15th) is not changed by the student.
+    expect(first.data.plan.availability.away).toEqual(["2026-12-23"]);
+    expect(first.data.plan.availability.canEditDetails).toBe(false);
+    expect(tables().clinic_opd_prefs!.find((p) => p.user_id === STUDENT_ID)).toMatchObject({ batch: "morning" });
+    const again = await send(availability as Fn, "/clinic/opd/availability", T.student, { shift: "evening" }, "PUT");
+    expect(again.status).toBe(409);
+    expect(again.error?.message).toBe("Ask the admin to change how long or which time.");
+    expect((await send(availability as Fn, "/clinic/opd/availability", T.student, { away: [] }, "PUT")).data.plan.availability.away).toEqual([]);
+  });
+});
+
+describe("before the OPD planning database update", () => {
+  beforeEach(() => {
+    seed({ missing: ["clinic_opd_runs", "clinic_opd_events", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_away", "clinic_opd_start_rules", "clinic_case_records", "clinic_case_papers", "staff_permissions"] });
+    const s = tables().clinic_opd_settings![0]!;
+    for (const k of Object.keys(s)) if (!["cohort_id", "seats", "cases_per_visit", "start_date", "end_date", "late_minutes", "holidays", "freeze_days"].includes(k)) delete s[k];
+    delete tables().cohorts![0]!.completed_at;
+  });
+
+  it("the new screens and writes answer 503 with plain words", async () => {
+    const b = await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.admin);
+    expect(b.status).toBe(503);
+    expect(b.error?.message).toMatch(/not switched on yet/);
+    expect((await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "add", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 })).status).toBe(503);
+    expect((await send(availability as Fn, "/clinic/opd/availability", T.student, { away: [] }, "PUT")).status).toBe(503);
+    expect((await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.admin, { complete: true }, "PATCH", { id: COHORT })).status).toBe(503);
+  });
+});
+
+describe("writes name their cohort", () => {
+  it("a write with no cohort is refused instead of going to the newest cohort", async () => {
+    const owner = { id: ADMIN_ID, role: "admin" };
+    for (const p of [
+      dayAction(clinicDb(), owner, { cohortId: "", action: "add", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 }, NOW),
+      setRules(clinicDb(), owner, { cohortId: null as never, holdDays: 3 }, NOW),
+    ]) {
+      const e = await p.then(() => null, (x: unknown) => x);
+      expect(e).toBeInstanceOf(ApiFail);
+      expect((e as ApiFail).message).toBe("Pick a cohort first.");
+    }
+    expect(tables().clinic_opd_assignments!).toHaveLength(0);
+    expect(tables().clinic_opd_settings![0]!.hold_days).toBe(2);
+  });
+});
+
+describe("completing a cohort", () => {
+  it("marks it completed and reopens it, recorded in the history", async () => {
+    tables().cohort_members!.push({ cohort_id: COHORT, user_id: ADMIN_ID, added_at: "2026-11-01T00:00:00Z" });
+    const r = await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.admin, { complete: true, reason: "Batch over" }, "PATCH", { id: COHORT });
+    expect(tables().cohorts![0]).toMatchObject({ status: "ended" });
+    expect(tables().cohorts![0]!.completed_at).toBeTruthy();
+    expect(r.status, JSON.stringify(r.error)).toBe(200);
+    await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.admin, { reopen: true }, "PATCH", { id: COHORT });
+    expect(tables().cohorts![0]).toMatchObject({ status: "active", completed_at: null });
+    expect(tables().clinic_opd_events!.filter((e) => e.entity === "cohort").map((e) => e.action)).toEqual(["completed", "reopened"]);
+    expect((await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.view, { reopen: true }, "PATCH", { id: COHORT })).status).toBe(403);
+  });
+
+  it("reopens only a completed cohort; completes only one that is not", async () => {
+    const reopen = await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.admin, { reopen: true }, "PATCH", { id: COHORT });
+    expect(reopen.status).toBe(409);
+    expect(tables().cohorts![0]!.reopened_at).toBeUndefined();
+    await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.admin, { complete: true }, "PATCH", { id: COHORT });
+    expect((await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.admin, { complete: true }, "PATCH", { id: COHORT })).status).toBe(409);
+  });
+
+  it("is Super Admin only, even for a View Admin with the cohorts permission", async () => {
+    tables().staff_permissions!.push({ id: "g2", user_id: VIEW_ID, permission: "cohorts.manage", cohort_id: null });
+    expect((await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.view, { complete: true }, "PATCH", { id: COHORT })).status).toBe(403);
+    expect(tables().cohorts![0]!.completed_at).toBeNull();
+  });
+});

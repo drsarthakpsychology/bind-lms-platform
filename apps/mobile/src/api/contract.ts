@@ -2743,6 +2743,8 @@ export type ClinicOpdApplyRefusal = {
   sessions?: (ClinicOpdSeat & { used: number; seats: number })[];
   version?: number;
 };
+/** POST /clinic/admin/opd/days answer: the new schedule version (send it with the next change) and the student's row. */
+export type ClinicOpdDayActionResult = { version: number; row: ClinicOpdBoardRow | null };
 /** GET /clinic/admin/opd/why?cohort=&user=&date=&batch= */
 export type ClinicOpdWhy = { why: string[]; others: string[]; rules: string[] };
 export type ClinicOpdHistoryItem = {

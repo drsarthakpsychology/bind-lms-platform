@@ -1,4 +1,5 @@
 import "server-only";
+import { refuseInEngineMode } from "./engine/guard";
 import type { ClinicBatch, ClinicChangeRequestBody, ClinicDayDecisionBody, ClinicDayDecisionRoundFields, ClinicDayRequest, ClinicMakeupOption, ClinicMyRound } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
@@ -137,6 +138,8 @@ async function applyChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBo
 
 /** Approve or not approve a change request (called from the request queue's decision route). */
 export async function decideChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBody & ClinicDayDecisionRoundFields, actor: string, now: number): Promise<ClinicDayRequest> {
+  // In a cohort the OPD planner runs, a date or time of day is changed on the OPD board, not here.
+  if (body.decision === "approve" && row.kind !== "other") await refuseInEngineMode(db, row.cohort_id);
   // A change of mind (round 15) on a decided request. Older apps never send `change`, so they still get "Already decided".
   if (row.status !== "pending" && body.change && (row.status === "approved" || row.status === "rejected")) return changeDecided(db, row, body, actor, now);
   if (row.status !== "pending") throw new ApiFail("conflict", row.status === "withdrawn" ? "The student withdrew this request." : "Already decided. Reload to see it.");
@@ -195,6 +198,7 @@ const BY_HAND = "Change the days by hand in the Published tab.";
  * Throws (and changes nothing) when it cannot.
  */
 async function undoChange(db: Db, row: DayRequestRow, actor: string, now: number): Promise<void> {
+  if (row.kind === "date" || row.kind === "batch") await refuseInEngineMode(db, row.cohort_id);
   const applied = (row.applied ?? null) as Applied | null;
   if (!applied) throw new ApiFail("conflict", `This change cannot be undone here. ${BY_HAND}`);
   const rounds = await loadRounds(db, row.cohort_id);
@@ -252,6 +256,9 @@ async function changeDecided(db: Db, current: DayRequestRow, body: ClinicDayDeci
   const note = body.note?.trim() || null;
   if (!note) throw new ApiFail("bad_request", "Write a short note for the student: why it changed.", { fields: ["note"] });
   const schedule = row.kind === "date" || row.kind === "batch";
+  // Both ways (approving, and taking an approval back, which puts the old day back) would write days
+  // directly: in a cohort the OPD planner runs, that is done on the OPD board instead.
+  if (schedule) await refuseInEngineMode(db, row.cohort_id);
   if (approve) {
     // Any other request still open or approved would be applied twice over: decide that one instead.
     const other = soft(await db.from("clinic_day_requests").select("id").eq("cohort_id", row.cohort_id).eq("user_id", row.user_id).in("status", ["pending", "approved"]).neq("id", row.id), [] as { id: string }[]);

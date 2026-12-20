@@ -96,9 +96,10 @@ export async function cohortStudents(db: Db, cohortId: string): Promise<Person[]
  * test mode on, only the admin's own test cohort. Test cohorts never show to
  * anyone else.
  */
-export async function cohortList(db: Db): Promise<{ id: string; name: string }[]> {
-  const rows = must(await db.from("cohorts").select("*").order("created_at", { ascending: false }), [] as { id: string; name: string; is_test?: boolean | null }[]);
-  return cohortsFor(rows, await currentTestScope()).map((r) => ({ id: r.id, name: r.name }));
+export async function cohortList(db: Db): Promise<{ id: string; name: string; status?: string | null; completed?: boolean }[]> {
+  const rows = must(await db.from("cohorts").select("*").order("created_at", { ascending: false }), [] as { id: string; name: string; is_test?: boolean | null; status?: string | null; completed_at?: string | null }[]);
+  // Newest first; a completed cohort (status ended with completed_at, after the OPD planning update) is marked.
+  return cohortsFor(rows, await currentTestScope()).map((r) => ({ id: r.id, name: r.name, status: r.status ?? null, completed: Boolean(r.completed_at) }));
 }
 
 /** Test mode on: a row must belong to the admin's test cohort, or the change is refused. */
@@ -108,14 +109,17 @@ export async function assertSandbox(cohortIds: readonly (string | null | undefin
   if (!cohortsAllowed(cohortIds.filter((c): c is string => typeof c === "string"), scope)) throw new ApiFail("forbidden", TEST_MODE_REFUSED);
 }
 
-/** The admin's cohort: the one asked for, or the newest. */
+/** The admin's cohort: the one asked for, else the newest active one that is not completed, else the newest. */
 export async function adminCohort(db: Db, requested: string | null | undefined): Promise<{ cohorts: { id: string; name: string }[]; cohortId: string | null }> {
-  const cohorts = await cohortList(db);
+  const list = await cohortList(db);
+  // The answer keeps its older shape ({ id, name } each): older app builds read exactly that.
+  const cohorts = list.map((c) => ({ id: c.id, name: c.name }));
   if (requested) {
     if (!cohorts.some((c) => c.id === requested)) throw new ApiFail("not_found", "That cohort was not found.");
     return { cohorts, cohortId: requested };
   }
-  return { cohorts, cohortId: cohorts[0]?.id ?? null };
+  const live = list.find((c) => c.status === "active" && !c.completed);
+  return { cohorts, cohortId: live?.id ?? list[0]?.id ?? null };
 }
 
 export async function requireCohort(db: Db, cohortId: string | null | undefined): Promise<string> {

@@ -1,4 +1,5 @@
 import "server-only";
+import { engineOn, refuseInEngineMode, withoutLogged } from "./engine/guard";
 import type {
   ClinicBatch,
   ClinicBatchTimes,
@@ -310,6 +311,7 @@ export async function buildTeamsFor(db: Db, body: ClinicBuildTeamsBody, actor: s
   await assertSandbox([cohortId]);
   const loaded = ready(await loadTeams(db, cohortId));
   await refuseInRoundMode(db, cohortId);
+  await refuseInEngineMode(db, cohortId);
   const people = await cohortStudents(db, cohortId);
   const prefs = must(await db.from("clinic_opd_prefs").select("user_id, batch").eq("cohort_id", cohortId).eq("batch", body.batch), [] as { user_id: string }[]);
   const inBatch = new Set(prefs.map((p) => p.user_id));
@@ -367,7 +369,10 @@ export async function editTeam(db: Db, body: ClinicTeamEditBody, actor: string, 
   const team = loaded.teams.find((t) => t.id === body.teamId);
   if (!team) throw new ApiFail("not_found", "That team was not found.");
   // Rename and lead still work in round mode; everything that changes who is in a team goes through OPD schedule.
-  if (body.action !== "rename" && body.action !== "lead") await refuseInRoundMode(db, cohortId);
+  if (body.action !== "rename" && body.action !== "lead") {
+    await refuseInRoundMode(db, cohortId);
+    await refuseInEngineMode(db, cohortId);
+  }
   let sync: ClinicScheduleSync | null = null;
   if (body.action === "rename") {
     const name = body.name.trim().replace(/\s+/g, " ");
@@ -610,6 +615,8 @@ export async function teamSchedule(db: Db, cohort: string | null | undefined, no
 export async function syncSchedule(db: Db, cohortId: string, actor: string | null, now: number, opts: { fillEmpty?: boolean; onlyUsers?: string[]; placeNew?: boolean; notify?: boolean } = {}): Promise<ClinicScheduleSync> {
   // A schedule made from preferences is never rewritten by the old rotation.
   if (await roundModeOf(db, cohortId)) return { added: 0, removed: 0, moved: 0, notified: 0, newTeams: [] };
+  // Nor a cohort the OPD planner runs.
+  if (await engineOn(db, cohortId)) return { added: 0, removed: 0, moved: 0, notified: 0, newTeams: [] };
   let ctx = await scheduleCtx(db, cohortId, now);
   if (!ctx) throw new ApiFail("unavailable", NOT_READY);
   const newTeams: string[] = [];
@@ -641,7 +648,8 @@ export async function syncSchedule(db: Db, cohortId: string, actor: string | nul
     const ids = diff.rebatch.filter((x) => x.to === batch).map((x) => x.id);
     for (const part of chunk(ids)) must(await db.from("clinic_opd_assignments").update({ batch, source: "moved", published_at: stamp }).in("id", part).eq("state", "published"), null);
   }
-  for (const part of chunk(diff.remove.map((x) => x.id))) must(await db.from("clinic_opd_assignments").delete().in("id", part).eq("state", "published"), null);
+  // A day with a case log is never deleted (the log would go with it).
+  for (const part of chunk(await withoutLogged(db, diff.remove.map((x) => x.id)))) must(await db.from("clinic_opd_assignments").delete().in("id", part).eq("state", "published"), null);
 
   let notified = 0;
   if (opts.notify !== false) {
@@ -665,6 +673,7 @@ export async function updateSchedule(db: Db, body: { cohortId: string; notify?: 
   const cohortId = await requireCohort(db, body.cohortId);
   await assertSandbox([cohortId]);
   await refuseInRoundMode(db, cohortId);
+  await refuseInEngineMode(db, cohortId);
   const sync = await syncSchedule(db, cohortId, actor, now, { fillEmpty: true, notify: body.notify });
   return { sync, schedule: await teamSchedule(db, cohortId, now) };
 }

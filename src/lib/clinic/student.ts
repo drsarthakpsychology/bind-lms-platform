@@ -41,6 +41,7 @@ import { normalizeCode, parseQr, verifyCode, verifyToken } from "./qr";
 import { addDays, dateRange, hhmm, instant, isDate, mondayOf } from "./time";
 import { opdRoundFields, prefFromOldPick, todayRoundFields } from "./rounds";
 import { toSession } from "./timetable";
+import { markOpdDirty } from "./engine/guard";
 import type { AttendanceRow, DayNoteRow, LeaveRow, SecretRow, SessionRow } from "./types";
 
 /**
@@ -306,6 +307,8 @@ export async function chooseBatch(db: Db, userId: string, batch: ClinicBatch, co
   must(r, null);
   // While an OPD preference round is open, the pick also counts as an answer (older apps have no form).
   await prefFromOldPick(db, c.cohortId, userId, batch, now);
+  // The OPD planner reads the time of day too (a student with no other details still waits for their length).
+  await markOpdDirty(db, c.cohortId, "availability", now);
   return getMyOpd(db, userId, c.cohortId, now);
 }
 

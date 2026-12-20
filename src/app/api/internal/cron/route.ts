@@ -33,7 +33,7 @@ export async function GET(req: Request) {
 }
 
 /** The tasks that exist. Only these are recorded. */
-const TASKS = new Set(["keepalive", "prune-logs", "infra-snapshot", "alumni-transition", "release-scheduled", "clinic-reminders", "task-reminders", "start-reminders", "push-receipts", "send-reminders", "drain-email-queues", "apk-sync"]);
+const TASKS = new Set(["keepalive", "prune-logs", "infra-snapshot", "alumni-transition", "release-scheduled", "clinic-reminders", "task-reminders", "start-reminders", "push-receipts", "send-reminders", "drain-email-queues", "apk-sync", "opd-plan"]);
 
 async function runTask(task: string): Promise<NextResponse> {
   switch (task) {
@@ -184,6 +184,17 @@ async function runTask(task: string): Promise<NextResponse> {
       // Touches nothing else in the bucket. Safe to repeat and to overlap.
       const [{ syncAndroidApk }, { r2ApkStore }] = await Promise.all([import("@/lib/app-download/android"), import("@/lib/app-download/r2-store")]);
       const report = await syncAndroidApk({ fetch: (url, init) => fetch(url, init), store: r2ApkStore });
+      return cronResponse(task, { ...report });
+    }
+    case "opd-plan": {
+      // Automatic OPD planning (every 10 minutes): for each cohort the planner
+      // runs, send the schedule notices waiting (at most 2 a day per student),
+      // then at most one plan: the weekly run at the cohort's set day and time,
+      // the daily top-up after 7 am (missed days), or a re-plan of a cohort
+      // marked a couple of minutes ago. Every plan is checked before it is
+      // written. Quiet before the OPD planning database update.
+      const { runOpdCronNow } = await import("@/lib/clinic/engine/run");
+      const report = await runOpdCronNow();
       return cronResponse(task, { ...report });
     }
     default:

@@ -63,6 +63,7 @@ import { approvedLeaveMap, earlyLeaveMap, overLimitOnApprove, toLeaveRequest } f
 import { generatePlan, opdDays, seatsOn, visitsNeeded } from "./opd";
 import { newSecret, showCode as codeNow } from "./qr";
 import { refuseInRoundMode, teamsActive, teamsAfterBatchChange } from "./teams";
+import { markOpdDirty, refuseInEngineMode } from "./engine/guard";
 import { addDays, dateRange, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
 import { batchOfKind, bySchedule, expandTimetable, toSession, toSlot } from "./timetable";
 import { lastSessionOf } from "./next-session";
@@ -520,6 +521,7 @@ export async function patchSession(db: Db, id: string, patch: ClinicSessionPatch
     else if (old.status === "cancelled" && row.status === "scheduled") await notifySession(db, row, `Back on: ${row.title}`, `${row.title} on ${when(row)} is on again.`, actor);
     else if (moved && row.status === "scheduled") await notifySession(db, row, `Moved: ${row.title}`, `${row.title} moved from ${when(old)} to ${when(row)}.`, actor);
   }
+  if (batchOfKind(row.kind) && (old.status !== row.status || moved)) for (const c of row.cohort_ids ?? []) await markOpdDirty(db, c, "cancelled", now);
   return toSession(row);
 }
 
@@ -732,6 +734,8 @@ export async function decideLeave(db: Db, id: string, body: { decision: "approve
   const view = toLeaveRequest(done, map);
   const what = row.kind === "early" ? `Leaving early at ${view.leaveAt}` : view.sessions.length === 1 ? `Leave for ${view.sessions[0]!.title} on ${fmtDay(view.sessions[0]!.date)}` : `Leave for ${view.sessions.length} sessions`;
   const word = `${changing ? "changed to " : ""}${approve ? "approved" : "not approved"}`;
+  // Approved leave (or taken back) changes the dates the OPD planner may use.
+  if (approve || changing) await markOpdDirty(db, row.cohort_id, "leave", now);
   await notifyClinic({ userIds: [row.user_id], title: changing ? "Leave decision changed" : approve ? "Leave approved" : "Leave not approved", text: `${what}: ${word}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor });
   return view;
 }
@@ -875,6 +879,7 @@ export async function saveSettings(db: Db, body: ClinicOpdSettings, actor: strin
     ),
     null,
   );
+  await markOpdDirty(db, cohortId, "seats", now);
   return getSettings(db, cohortId);
 }
 
@@ -900,6 +905,7 @@ export async function setQuotas(db: Db, body: { cohortId: string; userIds?: stri
   for (const part of chunk(people, 500)) {
     must(await db.from("clinic_case_quotas").upsert(part.map((p) => ({ user_id: p.userId, cohort_id: cohortId, base: body.base, updated_by: actor, updated_at: stamp })), { onConflict: "user_id,cohort_id" }), null);
   }
+  await markOpdDirty(db, cohortId, "quota", now);
   return { changed: people.length };
 }
 
@@ -907,6 +913,7 @@ export async function addExtra(db: Db, body: ClinicExtraBody, actor: string, now
   const cohortId = await requireCohort(db, body.cohortId);
   const [p] = await targets(db, cohortId, [body.userId]);
   must(await db.from("clinic_case_extras").insert({ user_id: body.userId, cohort_id: cohortId, count: body.count, note: body.note?.trim() || null, added_by: actor }), null);
+  await markOpdDirty(db, cohortId, "quota", now);
   const b = await loadBundle(db, cohortId, body.userId);
   return quotaRow(b, p!, todayOf(now));
 }
@@ -915,6 +922,7 @@ export async function setBatch(db: Db, body: { cohortId: string; userId: string;
   const cohortId = await requireCohort(db, body.cohortId);
   await targets(db, cohortId, [body.userId]);
   await refuseInRoundMode(db, cohortId);
+  await refuseInEngineMode(db, cohortId);
   must(await db.from("clinic_opd_prefs").upsert({ user_id: body.userId, cohort_id: cohortId, batch: body.batch, set_by: actor, updated_at: new Date(now).toISOString() }, { onConflict: "user_id,cohort_id" }), null);
   // OPD by teams: out of the old team, into a team of the new time of day, then the schedule.
   const sync = await teamsAfterBatchChange(db, cohortId, body.userId, body.batch, actor, now);
@@ -944,6 +952,7 @@ async function refuseInTeamMode(db: Db, cohortId: string): Promise<void> {
 export async function generate(db: Db, cohort: string, actor: string, now: number): Promise<ClinicPlan> {
   const cohortId = await requireCohort(db, cohort);
   await refuseInTeamMode(db, cohortId);
+  await refuseInEngineMode(db, cohortId);
   const today = todayOf(now);
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);
@@ -1024,6 +1033,7 @@ export async function moveAssignment(db: Db, body: ClinicMoveBody, actor: string
   if (!found) throw new ApiFail("not_found");
   await assertSandbox([found.cohort_id]);
   await refuseInTeamMode(db, found.cohort_id);
+  await refuseInEngineMode(db, found.cohort_id);
   const a = { ...found };
   if (a.date < today) throw new ApiFail("conflict", "Past OPD days stay as they were.");
   if (body.date < today) throw new ApiFail("bad_request", "Pick today or a later day.", { fields: ["date"] });
@@ -1043,6 +1053,7 @@ export async function moveAssignment(db: Db, body: ClinicMoveBody, actor: string
 export async function publishPlan(db: Db, body: { cohortId: string; notify?: boolean }, actor: string, now: number): Promise<ClinicPublishResult> {
   const cohortId = await requireCohort(db, body.cohortId);
   await refuseInTeamMode(db, cohortId);
+  await refuseInEngineMode(db, cohortId);
   const today = todayOf(now);
   const drafts = await fetchAll<AssignmentRow>(() => db.from("clinic_opd_assignments").select("*").eq("cohort_id", cohortId).eq("state", "draft"));
   if (!drafts.length) throw new ApiFail("conflict", "Nothing to publish. Generate first.");
