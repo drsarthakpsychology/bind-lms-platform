@@ -683,10 +683,10 @@ describe("admin clinic screens", () => {
     await wf(() => expect(clinicMock.state().scans[`${c.id}|u-student`]).toMatchObject({ manual: true, note: "Phone dead" }));
   });
 
-  it("The leave queue approves with the over-limit flag shown", async () => {
+  it("The leave queue approves with the beyond-allowance tag shown", async () => {
     await render(<AdminLeavesScreen />);
     await wf(() => expect(screen.getByTestId("aleave-lv4")).toBeTruthy());
-    expect(screen.getByText("Over the limit")).toBeTruthy();
+    expect(within(screen.getByTestId("aleave-lv4")).getByText("Beyond allowance")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("aleave-lv1-approve"));
     await wf(() => expect(screen.getByTestId("decide-go")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("decide-go"));

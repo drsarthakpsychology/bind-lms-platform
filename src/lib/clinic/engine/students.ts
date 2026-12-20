@@ -1,4 +1,5 @@
 import "server-only";
+import { allRows } from "@/lib/db/all-rows";
 import { ApiFail } from "@/lib/app-api/respond";
 import type {
   ClinicBatch,
@@ -238,7 +239,7 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
     fetchAll<SessionRow>(() => db.from("clinic_sessions").select("*").contains("cohort_ids", [cohortId]).gte("date", today).order("date")),
   ]);
   const [records, awayRows, events, teamRow] = await Promise.all([
-    (async () => softOpd(await own("clinic_case_records").limit(5000), [] as { id: string; source: string; completion: string; assignment_id: string | null; paper_due_on: string | null }[]) ?? [])(),
+    (async () => softOpd(await allRows(() => own("clinic_case_records").order("id")), [] as { id: string; source: string; completion: string; assignment_id: string | null; paper_due_on: string | null }[]) ?? [])(),
     (async () => softOpd(await own("clinic_opd_away"), [] as { date: string; kind: "away" | "blocked" }[]) ?? [])(),
     (async () => softOpd(await own("clinic_opd_events").eq("entity", "assignment").order("created_at", { ascending: false }).limit(10), [] as EventRow[]) ?? [])(),
     (async () => softOpd(await own("clinic_team_members").maybeSingle(), null as { team_id: string } | null))(),
@@ -254,7 +255,7 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
   const remaining = Math.max(0, required - done);
 
   // Papers (a case with no paper uploaded yet is due by its date; changes asked).
-  const papers = softOpd(await own("clinic_case_papers").limit(5000), [] as { case_id: string; kind: string; status: string }[]) ?? [];
+  const papers = softOpd(await allRows(() => own("clinic_case_papers").order("id")), [] as { case_id: string; kind: string; status: string }[]) ?? [];
   const uploaded = new Set(papers.filter((p) => p.kind === "case" && ["submitted", "under_review", "approved"].includes(p.status)).map((p) => p.case_id));
   let due = 0;
   let overdue = 0;

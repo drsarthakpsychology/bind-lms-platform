@@ -48,7 +48,7 @@ export function AwayRequests({ requests, cohortId, write, actions }: { requests:
   }
   return (
     <Block title="Days away to approve" count={requests.length}>
-      <p className="type-small text-muted-foreground">Longer than 31 days. The planner does not use them until you approve.</p>
+      <p className="type-small text-muted-foreground">Longer than 31 days, or asked to start soon. The planner does not use them until you approve.</p>
       <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
         {requests.map((r) => (
           <li key={r.id} className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5">

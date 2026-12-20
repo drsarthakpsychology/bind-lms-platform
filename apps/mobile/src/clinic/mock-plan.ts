@@ -259,6 +259,28 @@ export function planFields(c: TeamsCtx): { plan?: W.ClinicMyOpdPlan } {
   const plan = myPlan(st, c);
   return plan ? { plan } : {};
 }
+/** GET /clinic/leave's days off block (the same stretches as the OPD page); absent before OPD is set up. */
+export function leaveDaysOff(c: TeamsCtx): W.ClinicMyLeaveDaysOff | undefined {
+  const st = (s ??= fresh(c));
+  const me = st.ready ? st.students.get(c.me) : undefined;
+  if (!me) return undefined;
+  const ranges = me.ranges.filter((g) => !g.removedFrom).map(({ removedFrom: _r, ...g }) => g);
+  return { ranges: ranges.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)), editableFrom: addDays(c.today, 3), today: c.today, maxDays: MAX_DAYS, reasonMax: 300 };
+}
+
+/** GET /clinic/admin/leave's days off: the stretches students made, with the queue's status filter (rejected = declined). */
+export function queueDaysOff(c: TeamsCtx, status: string): W.ClinicLeaveQueueDaysOff[] | undefined {
+  const st = (s ??= fresh(c));
+  if (!st.ready) return undefined;
+  const want = status === "all" ? null : status === "rejected" ? "declined" : status === "cancelled" ? "none" : status;
+  const nameOf = (id: string) => [...c.people, ...(c.others ?? [])].find((p) => p.id === id) ?? null;
+  return [...st.students.values()].flatMap((u) =>
+    u.ranges
+      .filter((g) => !g.removedFrom && !g.byAdmin && (want === null || g.status === want))
+      .map(({ removedFrom: _r, ...g }) => ({ ...g, userId: u.userId, cohortId: c.cohortId, name: nameOf(u.userId)?.name ?? null, roll: nameOf(u.userId)?.roll ?? null })),
+  );
+}
+
 /** The OPD line for GET /clinic/today. */
 export function todayPlanFields(c: TeamsCtx): W.ClinicTodayOpdPlanFields {
   const st = (s ??= fresh(c));
@@ -310,10 +332,13 @@ export function planRoute(c: TeamsCtx, path: string, base?: () => W.ClinicMyOpd)
         const from = String(b.from);
         const to = String(b.to);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || to < from) return fail(400, "bad_request", "Pick the first and last day again.");
-        if (from < addDays(today, 3)) return fail(400, "bad_request", `Days away can be set from ${short(addDays(today, 3))} on. Ask the admin for earlier days.`);
+        // From the Leave screen (ask): a reason is needed; starting soon waits for the admin instead of being refused.
+        if (b.ask && String(b.reason ?? "").trim().length < 2) return fail(400, "bad_request", "Write the reason, so the admin can decide.");
+        if (b.ask && from < today) return fail(400, "bad_request", "Days that are over cannot be asked for. Start on today or a later day.");
+        if (!b.ask && from < addDays(today, 3)) return fail(400, "bad_request", `Days away can be set from ${short(addDays(today, 3))} on. Ask the admin for earlier days.`);
         const days = spanDates(from, to).length;
         const block = longestRun([...spanDates(from, to), ...me.away, ...liveRanges(me).flatMap((g) => spanDates(g.from, g.to))]);
-        const g: Range = { id: `rg-${++st.seq}`, from, to, days, status: block > MAX_DAYS ? "pending" : "approved", reason: typeof b.reason === "string" && b.reason ? b.reason : null, byAdmin: false, createdAt: new Date().toISOString() };
+        const g: Range = { id: `rg-${++st.seq}`, from, to, days, status: block > MAX_DAYS || from < addDays(today, 3) ? "pending" : "approved", reason: typeof b.reason === "string" && b.reason ? b.reason : null, byAdmin: false, createdAt: new Date().toISOString() };
         me.ranges.push(g);
         return ok<W.ClinicOpdAwayRangeResult>({ range: g, plan: myPlan(st, c)! });
       }

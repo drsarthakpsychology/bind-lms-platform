@@ -154,6 +154,9 @@ export async function clinicLeaveQueue(cohortId?: string | null, status?: string
 export async function clinicDecideLeave(leaveId: string, input: unknown) {
   return run("super", (p) => admin.decideLeave(clinicDb(), id(leaveId), parse(s.decisionSchema, input), p.id, Date.now()), "clinic-admin");
 }
+export async function clinicDecideLeaves(input: unknown) {
+  return run("super", (p) => admin.decideLeaves(clinicDb(), parse(s.bulkDecisionSchema, input), p.id, Date.now()), "clinic-admin");
+}
 export async function clinicListAllowances(cohortId?: string | null) {
   return run("admin", () => admin.listAllowances(clinicDb(), cohort(cohortId), Date.now()));
 }

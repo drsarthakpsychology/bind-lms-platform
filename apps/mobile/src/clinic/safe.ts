@@ -9,7 +9,7 @@ import { byName } from "@/admin/find";
 import { arr, bool, num, numOr, obj, str, strOr } from "@/admin/safe";
 import * as C from "./contract";
 import { addDays, minutesOf, todayIST } from "./logic";
-import { readMyPlan, readTodayPlan } from "./plan";
+import { readMyPlan, readRange, readRanges, readTodayPlan } from "./plan";
 
 type Raw = Record<string, unknown>;
 const oneOf = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
@@ -221,7 +221,10 @@ export function leavePage(v: unknown, weeks: unknown[]): C.LeavePage {
   const upcoming = weeks
     .flatMap((w) => week(w).days.flatMap((d) => d.sessions))
     .filter((s) => s.date >= t && s.status !== "cancelled" && s.mine && s.mine.state !== "leave" && s.mine.state !== "done" && !seen.has(s.id) && !!seen.add(s.id));
-  return { ...balance(r.balance), requests: arr(r.requests).map(leave), upcoming: sortT(upcoming) };
+  const d = r.daysOff && typeof r.daysOff === "object" ? obj(r.daysOff) : null;
+  const today = d ? str(d.today, t) : t;
+  const daysOff = d && Array.isArray(d.ranges) ? { ranges: readRanges(d.ranges), editableFrom: str(d.editableFrom, addDays(today, 2)), today, maxDays: Math.max(1, Math.round(num(d.maxDays, 31))), reasonMax: Math.max(20, Math.round(num(d.reasonMax, 300))) } : undefined;
+  return { ...balance(r.balance), requests: arr(r.requests).map(leave), upcoming: sortT(upcoming), ...(daysOff ? { daysOff } : {}) };
 }
 
 const VISIT: Record<string, C.OpdVisitStatus> = { upcoming: "upcoming", today: "today", due: "to_log", done: "logged", absent: "absent", missed: "absent", on_leave: "leave" };
@@ -379,8 +382,27 @@ export function adminLeaves(v: unknown): C.AdminLeave[] {
   return arr(obj(v).requests).map((x) => {
     const o = obj(x);
     const b = balance(o.balance);
-    return { ...leave(x), studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), left: b.left, allowance: b.allowance };
+    return { ...leave(x), studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), left: b.left, allowance: b.allowance };
   });
+}
+
+/** GET /clinic/admin/leave with the days off OPD (newer servers): one queue for the admin. */
+export function adminLeaveQueue(v: unknown): C.AdminLeaveQueue {
+  const r = obj(v);
+  const leaves = adminLeaves(v);
+  if (!Array.isArray(r.daysOff)) return { leaves };
+  const daysOff = r.daysOff.flatMap((x) => {
+    const o = obj(x);
+    const g = readRange(o);
+    return g && str(o.userId) && str(o.cohortId) ? [{ ...g, userId: str(o.userId), cohortId: str(o.cohortId), name: strOr(o.name), roll: strOr(o.roll) }] : [];
+  });
+  return { leaves, daysOff };
+}
+
+/** POST /clinic/admin/leave/bulk: the ones done (as leave rows) and the ones not, with the reason. */
+export function leaveBulkResult(v: unknown): { done: C.LeaveRequest[]; failed: { id: string; message: string }[] } {
+  const r = obj(v);
+  return { done: arr(r.done).map(leave), failed: arr(r.failed).map((x) => ({ id: str(obj(x).id), message: str(obj(x).message, "Not changed.") })) };
 }
 
 /** GET /clinic/admin/trackers: everyone's leaves, cases, visits and attendance. */
