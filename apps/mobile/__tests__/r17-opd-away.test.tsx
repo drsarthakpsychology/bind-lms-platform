@@ -139,8 +139,11 @@ describe("Away for a week or more", () => {
     await render(<AvailabilityScreen />);
     await fireEvent.press(await screen.findByTestId("avail-range-add", {}, { timeout: 8000 }));
     const first = addDays(todayIST(), 3);
-    expect(screen.getByTestId(`avail-range-sheet-grid-${first}`)).toBeTruthy();
+    // Nothing before the first changeable date; the first day shown is on or after it (OPD days only).
     expect(screen.queryByTestId(`avail-range-sheet-grid-${addDays(first, -1)}`)).toBeNull();
+    const days = screen.getAllByTestId(/^avail-range-sheet-grid-\d{4}-\d{2}-\d{2}$/).map((n) => String(n.props.testID).slice(-10));
+    expect(days.length).toBeGreaterThan(0);
+    expect(days.every((d) => d >= first)).toBe(true);
   });
   it("an older server sends no stretches: the section is not there", async () => {
     const real = api.get.bind(api);

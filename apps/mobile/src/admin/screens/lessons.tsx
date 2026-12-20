@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, Plus } from "lucide-react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import { go } from "@/api/prefetch";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -463,7 +464,7 @@ export function AdminLessonsScreen() {
                   ) : (
                     <Quiet>No lectures in this course yet.</Quiet>
                   )}
-                  {viewOnly ? null : <Button kind="quiet" label="Add a lecture" onPress={() => router.push({ pathname: "/admin/lecture-add", params: { course: x.id } })} testID={`lecture-add-${x.id}`} />}
+                  {viewOnly ? null : <Button kind="quiet" label="Add a lecture" onPress={() => go(`/admin/lecture-add?course=${encodeURIComponent(x.id)}`)} testID={`lecture-add-${x.id}`} />}
                 </Group>
               ))}
             </View>
@@ -494,7 +495,7 @@ export function AdminLessonsScreen() {
         onMade={(id) => {
           setMaking(false);
           // Open the next sheet once this one has slid away: two windows at once glitch on Android.
-          void q.refetch().then(() => setTimeout(() => router.push({ pathname: "/admin/lecture-add", params: { course: id } }), dur.sheetOut + 100));
+          void q.refetch().then(() => setTimeout(() => go(`/admin/lecture-add?course=${encodeURIComponent(id)}`), dur.sheetOut + 100));
         }}
       />
     </Screen>

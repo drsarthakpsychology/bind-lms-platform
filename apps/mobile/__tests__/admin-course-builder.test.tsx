@@ -13,16 +13,18 @@ import { orderChanges, stepLecture } from "@/admin/lecture-order";
 import { opsMock } from "@/admin/mock-ops";
 import { courseTitleProblem, lessonsFrom, weekFrom } from "@/admin/ops";
 import { router, useLocalSearchParams } from "expo-router";
+import { resetPushOnce } from "@/api/prefetch";
 import { AdminAddLectureScreen, AdminLessonsScreen } from "@/admin/screens/lessons";
 
 beforeEach(() => (router.push as jest.Mock).mockClear());
 afterEach(() => (useLocalSearchParams as jest.Mock).mockReturnValue({}));
+beforeEach(() => resetPushOnce());
 
 /** Add a lecture is its own page now (a pop-up over the video picker flickered on Android). */
 async function openAddLecture() {
   await render(<AdminLessonsScreen />);
   await fireEvent.press(await screen.findByTestId("lecture-add-course1"));
-  expect(router.push).toHaveBeenCalledWith({ pathname: "/admin/lecture-add", params: { course: "course1" } });
+  expect(router.push).toHaveBeenCalledWith("/admin/lecture-add?course=course1");
   (useLocalSearchParams as jest.Mock).mockReturnValue({ course: "course1" });
   await screen.unmount();
   await render(<AdminAddLectureScreen />);
@@ -165,7 +167,7 @@ describe("course builder screen (Super Admin)", () => {
     await waitFor(() => expect(opsMock.state().lessons.some((c) => c.title === "Child psychology" && !c.published)).toBe(true));
     // Next it opens the Add a lecture page for the new course (after the sheet has slid away).
     const madeId = opsMock.state().lessons.find((c) => c.title === "Child psychology")!.id;
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith({ pathname: "/admin/lecture-add", params: { course: madeId } }));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith(`/admin/lecture-add?course=${madeId}`));
     (useLocalSearchParams as jest.Mock).mockReturnValue({ course: madeId });
     await screen.unmount();
     await render(<AdminAddLectureScreen />);
