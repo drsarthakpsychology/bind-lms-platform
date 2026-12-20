@@ -214,6 +214,21 @@ describe("stability", () => {
     expect(daysOf(out.schedule, "X")).toEqual(["2027-03-05"]);
   });
 
+  it("cuts seats before freeing surplus, so a day is never freed and given straight back", () => {
+    // X needs 1 visit and holds 10 Mar (now over its seats because of a pinned day) and 15 Mar.
+    const input = base({
+      sessions: sessionsFor(today, 40, { morning: 1 }).map((x) => (x.date === "2027-03-10" ? { ...x, seats: 1 } : x)),
+      rules: { ...RULES, changeBudget: 0 },
+      students: [student("X", { required: 1 }), student("Y", { required: 1, done: 1 })],
+      current: [day("x10", "X", "2027-03-10"), day("x15", "X", "2027-03-15"), day("y10", "Y", "2027-03-10", "morning", { pinned: true })],
+    });
+    const out = plan(input);
+    expect(out.schedule.filter((d) => d.userId === "X").map((d) => d.id)).toEqual(["x15"]);
+    expect(out.changes).toHaveLength(1);
+    expect(out.changes[0]).toMatchObject({ kind: "removed", code: "removed_seats_cut", from: { id: "x10" } });
+    expect(out.apply.inserts).toEqual([]);
+  });
+
   it("frees surplus days, latest first, when the student logged more cases than expected", () => {
     const input = base({
       rules: { ...RULES, changeBudget: 0 },

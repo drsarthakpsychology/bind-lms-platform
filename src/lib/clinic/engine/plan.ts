@@ -257,11 +257,12 @@ export function planOpd(input: EngineInput): EngineOutput {
     existing.push(row);
   }
 
-  const removed: { row: Row; code: RemoveCode; date: string; batch: Shift }[] = [];
+  /** Existing rows taken off. `gone` marks one cancelled out by an identical new day (see below). */
+  const removed: { id: string; userId: string; code: RemoveCode; date: string; batch: Shift; gone?: boolean }[] = [];
   const problems: Problem[] = [];
   const problem = (code: ProblemCode, row: Row) => problems.push({ code, userId: row.userId, date: row.date, batch: row.batch, text: problemText(code, row) });
   const remove = (row: Row, code: RemoveCode) => {
-    removed.push({ row, code, date: row.date, batch: row.batch });
+    removed.push({ id: row.origId!, userId: row.userId, code, date: row.date, batch: row.batch });
     row.sess.freers.push({ userId: row.userId, code });
     detach(row);
   };
@@ -301,17 +302,6 @@ export function planOpd(input: EngineInput): EngineOutput {
       seen.add(r.date);
       if (keepHeld) problem(keepHeld, r);
     }
-    // More days than visits needed: free the latest ones, outside the hold window.
-    if (st.active) {
-      const upcoming = st.rows.filter((r) => !r.used).sort((a, b) => cmp(a.date, b.date));
-      let surplus = upcoming.length - st.need;
-      for (let i = upcoming.length - 1; i >= 0 && surplus > 0; i--) {
-        const r = upcoming[i]!;
-        if (r.pinned || r.date <= holdEnd) continue;
-        remove(r, "released_surplus");
-        surplus--;
-      }
-    }
   }
 
   /* ---------------------------------------------------------- eligibility and rank */
@@ -349,6 +339,19 @@ export function planOpd(input: EngineInput): EngineOutput {
     }
     // The freed places here are not free seats: nobody may be told this session "opened".
     sess.freers.length = 0;
+  }
+  // More days than visits needed: free the latest ones, outside the hold window.
+  // This comes after the seat cuts, so a day is never freed here and then needed again for a day cut above.
+  for (const st of students) {
+    if (!st.active) continue;
+    const upcoming = st.rows.filter((r) => !r.used).sort((a, b) => cmp(a.date, b.date));
+    let surplus = upcoming.length - st.need;
+    for (let i = upcoming.length - 1; i >= 0 && surplus > 0; i--) {
+      const r = upcoming[i]!;
+      if (r.pinned || r.date <= holdEnd) continue;
+      remove(r, "released_surplus");
+      surplus--;
+    }
   }
   students.forEach(rerank);
 
@@ -484,6 +487,53 @@ export function planOpd(input: EngineInput): EngineOutput {
   }
   if (!settled) problems.push({ code: "not_settled", text: problemText("not_settled") });
 
+  /*
+   * An existing day taken off and the same student given the same date and
+   * time again cancel out: the row stays as it was (its id, origin and round
+   * link survive) and nothing is written for it. A day moved onto such a date
+   * keeps the old row there instead, and its own old date is the one freed.
+   */
+  {
+    const keyOf = (userId: string, date: string, batch: Shift) => `${userId}|${date}|${batch}`;
+    const removedAt = new Map<string, number>();
+    removed.forEach((x, i) => removedAt.set(keyOf(x.userId, x.date, x.batch), i));
+    let again = true;
+    while (again) {
+      again = false;
+      for (const sess of sessByKey.values()) {
+        for (const r of sess.rows) {
+          if (r.origId !== null && !isMoved(r)) continue;
+          const k = keyOf(r.userId, r.date, r.batch);
+          const i = removedAt.get(k);
+          if (i === undefined) continue;
+          const x = removed[i]!;
+          const keepId = x.id;
+          removedAt.delete(k);
+          if (r.origId === null) {
+            x.gone = true;
+          } else {
+            // The moved row's own old date becomes the freed one.
+            const old = { id: r.origId, date: r.origDate!, batch: r.origBatch! };
+            x.id = old.id;
+            x.date = old.date;
+            x.batch = old.batch;
+            if (x.code !== "released_done") x.code = "released_surplus";
+            const k2 = keyOf(x.userId, x.date, x.batch);
+            if (!removedAt.has(k2)) removedAt.set(k2, i);
+            again = true;
+          }
+          r.origId = keepId;
+          r.origDate = r.date;
+          r.origBatch = r.batch;
+          r.code = null;
+          r.facts = {};
+        }
+      }
+    }
+    for (let i = removed.length - 1; i >= 0; i--) if (removed[i]!.gone) removed.splice(i, 1);
+    for (const st of students) recount(st);
+  }
+
   /* ---------------------------------------------------------- E. report */
   const changes: EngineChange[] = [];
   const why: Record<string, DayWhy> = {};
@@ -514,18 +564,18 @@ export function planOpd(input: EngineInput): EngineOutput {
   const forcedBy = new Map<string, typeof removed>();
   for (const x of removed) {
     if (!FORCED.has(x.code)) {
-      changes.push(mk({ kind: "removed", userId: x.row.userId, code: x.code, from: { id: x.row.origId!, date: x.date, batch: x.batch }, to: null, forced: x.code !== "released_done" && x.code !== "released_surplus", countsToBudget: false, facts: {} }));
+      changes.push(mk({ kind: "removed", userId: x.userId, code: x.code, from: { id: x.id, date: x.date, batch: x.batch }, to: null, forced: x.code !== "released_done" && x.code !== "released_surplus", countsToBudget: false, facts: {} }));
       continue;
     }
-    const list = forcedBy.get(x.row.userId) ?? [];
+    const list = forcedBy.get(x.userId) ?? [];
     list.push(x);
-    forcedBy.set(x.row.userId, list);
+    forcedBy.set(x.userId, list);
   }
   for (const [userId, list] of forcedBy) {
     list.sort((a, b) => cmp(a.date, b.date) || cmp(a.batch, b.batch) * -1);
     const adds = addedBy.get(userId) ?? [];
     for (const x of list) {
-      const from = { id: x.row.origId!, date: x.date, batch: x.batch };
+      const from = { id: x.id, date: x.date, batch: x.batch };
       const a = adds.shift();
       if (!a) {
         changes.push(mk({ kind: "removed", userId, code: x.code, from, to: null, forced: true, countsToBudget: false, facts: {} }));
@@ -537,7 +587,7 @@ export function planOpd(input: EngineInput): EngineOutput {
       const day = schedule.find((d) => d.id === null && d.state === "added" && d.userId === userId && d.date === a.date && d.batch === a.batch);
       if (day) {
         day.state = "moved";
-        day.movedFromId = x.row.origId!;
+        day.movedFromId = x.id;
       }
     }
   }

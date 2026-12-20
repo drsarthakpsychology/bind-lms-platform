@@ -24,6 +24,16 @@ describe("OPD engine on random cohorts", () => {
     expect(failures).toEqual([]);
   });
 
+  it("never deletes a day and inserts the same student, date and time again", () => {
+    for (let seed = 1; seed <= SEEDS; seed++) {
+      const input = randomCohort(seed);
+      const out = planOpd(input);
+      const byId = new Map(input.current.map((d) => [d.id, d]));
+      const deleted = new Set(out.apply.deleteIds.map((id) => `${byId.get(id)!.userId}|${byId.get(id)!.date}|${byId.get(id)!.batch}`));
+      for (const ins of out.apply.inserts) expect(deleted.has(`${ins.userId}|${ins.date}|${ins.batch}`), `seed ${seed}`).toBe(false);
+    }
+  });
+
   it("gives the same plan for the same input, in any order", () => {
     for (let seed = 1; seed <= 150; seed++) {
       const input = randomCohort(seed);
