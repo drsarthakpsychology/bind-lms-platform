@@ -9,11 +9,13 @@ import type { AdminLessonCourse, AdminLessonRow, CourseCohortChoices, LessonStat
 import { ConfirmSheet, FilterChips, Loaded, Notice, OptionRow, Quiet, SmallButton, Status } from "../kit";
 import { LectureUploader } from "../lecture-uploader";
 import { inOrder, orderChanges, placeWords, stepLecture, type Slot } from "../lecture-order";
-import { LESSON_ORDER, LESSON_STATUS, VIDEO_WORDS, courseTitleProblem, lessonTitleProblem, opsCalls, useCourseCohorts, useLessons, weekFrom } from "../ops";
+import { LESSON_ORDER, LESSON_STATUS, VIDEO_WORDS, courseTitleProblem, lessonTitleProblem, opsCalls, useCourseCohorts, useCourseMaterials, useCoursePeople, useLessons, weekFrom } from "../ops";
 import { useAdminRole } from "../role";
 import { taskSummary, useLessonTask, useTaskDefault } from "../task-editor";
 import { ControlSwitch, EmptyState, Group, Locked, Panel, Screen } from "../ui";
 import { DefaultTaskSheet, TaskEditorSheet } from "./lesson-task";
+import { CourseFilesSheet } from "./course-files";
+import { CoursePeopleSheet } from "./course-people";
 
 /**
  * The confirm sheet's words for a status change, from where it starts. Only a
@@ -254,9 +256,12 @@ function AddLectureSheet({ course, onClose }: { course: AdminLessonCourse | null
 
 /* ----------------------------------------------------------- one course */
 
-function CourseSheet({ course, onClose, onUndo }: { course: AdminLessonCourse | null; onClose: () => void; onUndo: (u: Undo) => void }) {
+function CourseSheet({ course, onClose, onUndo, onPeople, onFiles }: { course: AdminLessonCourse | null; onClose: () => void; onUndo: (u: Undo) => void; onPeople: () => void; onFiles: () => void }) {
   const c = useTheme();
   const { run, busy } = useAdminAction();
+  // Shown once loaded. An older server answers these with not found (null): the rows stay hidden.
+  const people = useCoursePeople(course?.id ?? null);
+  const files = useCourseMaterials(course?.id ?? null);
   const [title, setTitle] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [forId, setForId] = React.useState<string | null>(null);
@@ -294,6 +299,12 @@ function CourseSheet({ course, onClose, onUndo }: { course: AdminLessonCourse | 
         <ControlSwitch title="Open to students" meta="A draft course is hidden from students." value={course.published} onChange={(v) => void publish(v)} testID="course-published" />
         <Field label="Course name" value={title} onChangeText={setTitle} error={error} maxLength={200} testID="course-title" />
         <Button kind="quiet" label={title.trim() !== course.title ? "Save name" : "No changes"} disabled={title.trim() === course.title} busy={busy === "course-title"} onPress={() => rename()} testID="course-title-save" />
+        {people.data || files.data ? (
+          <Panel rows>
+            {people.data ? <Row title="People and cohorts" meta={`${people.data.people.filter((p) => p.enrolled).length} in the course`} chevron onPress={onPeople} testID="course-people" /> : null}
+            {files.data ? <Row title="Files and links" meta={files.data.items.length ? `${files.data.items.length} in the course` : "None yet"} chevron onPress={onFiles} testID="course-files" /> : null}
+          </Panel>
+        ) : null}
         {ordered.length ? <T v="bodyStrong">Order of lectures</T> : null}
         {ordered.map((l, i) => (
           <View key={l.id} style={{ flexDirection: "row", alignItems: "center", gap: space[2] }} testID={`order-${l.id}`}>
@@ -341,7 +352,8 @@ function NewCourseSheet({ open, onClose, onMade }: { open: boolean; onClose: () 
  * Courses and lectures: what students see in each course, and the course
  * builder (new course, rename, open or draft, lecture order, add a lecture
  * with its video, notes, week, the task and its switch, the default task,
- * replace video). A tap on a
+ * replace video), and from Manage, the course's people and cohorts and its
+ * files and links. A tap on a
  * lecture opens it. A View Admin reads only.
  */
 export function AdminLessonsScreen() {
@@ -357,6 +369,8 @@ export function AdminLessonsScreen() {
   const [defaultOpen, setDefaultOpen] = React.useState(false);
   // The "Default task" every new lecture starts with. null: an older server without it.
   const dq = useTaskDefault();
+  const [peopleFor, setPeopleFor] = React.useState<string | null>(null);
+  const [filesFor, setFilesFor] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   const [undo, setUndo] = React.useState<Undo | null>(null);
   const all = q.data?.courses ?? [];
@@ -408,7 +422,21 @@ export function AdminLessonsScreen() {
         }}
       </Loaded>
       <LessonSheet lesson={open} courseId={openCourse} statusReady={q.data?.statusReady ?? true} onClose={() => setOpenId(null)} onNotice={setNotice} onUndo={setUndo} />
-      <CourseSheet course={all.find((x) => x.id === manage) ?? null} onClose={() => setManage(null)} onUndo={setUndo} />
+      <CourseSheet
+        course={all.find((x) => x.id === manage) ?? null}
+        onClose={() => setManage(null)}
+        onUndo={setUndo}
+        onPeople={() => {
+          setPeopleFor(manage);
+          setManage(null);
+        }}
+        onFiles={() => {
+          setFilesFor(manage);
+          setManage(null);
+        }}
+      />
+      <CoursePeopleSheet courseId={peopleFor} title={all.find((x) => x.id === peopleFor)?.title ?? "the course"} onClose={() => setPeopleFor(null)} />
+      <CourseFilesSheet courseId={filesFor} title={all.find((x) => x.id === filesFor)?.title ?? "the course"} onClose={() => setFilesFor(null)} />
       <AddLectureSheet course={all.find((x) => x.id === adding) ?? null} onClose={() => setAdding(null)} />
       <DefaultTaskSheet open={defaultOpen} onClose={() => setDefaultOpen(false)} onSaved={setUndo} />
       <NewCourseSheet

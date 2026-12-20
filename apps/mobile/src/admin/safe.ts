@@ -907,3 +907,55 @@ export function drawingFrom(v: unknown): Drawing {
     problems: arr(r.problems).map((p) => str(p)).filter(Boolean),
   };
 }
+
+/* ----------------------------------------- course people and course files */
+
+/** GET /admin/courses/:id/people, read defensively. */
+export function coursePeopleFrom(v: unknown): A.CoursePeopleData {
+  const r = obj(v);
+  return {
+    cohortsReady: bool(r.cohortsReady, true),
+    cohorts: arr(r.cohorts)
+      .map((x) => {
+        const c = obj(x);
+        return { id: str(c.id), name: str(c.name, "Cohort"), status: str(c.status, "upcoming"), members: num(c.members) };
+      })
+      .filter((c) => c.id),
+    people: arr(r.people)
+      .map((x) => {
+        const p = obj(x);
+        const cohortIds = arr(p.cohortIds).map((c) => str(c)).filter(Boolean);
+        return { id: str(p.id), email: str(p.email), name: strOr(p.name), cohortIds, enrolled: bool(p.enrolled) || cohortIds.length > 0 };
+      })
+      .filter((p) => p.id),
+  };
+}
+
+const MATERIAL_KINDS: readonly A.CourseMaterialRow["kind"][] = ["document", "slides", "audio", "image", "link"];
+const MATERIAL_STATES: readonly A.CourseMaterialRow["status"][] = ["ready", "pending", "failed"];
+
+/** GET /admin/courses/:id/materials, read defensively. */
+export function courseMaterialsFrom(v: unknown): A.CourseMaterialsData {
+  const r = obj(v);
+  return {
+    accept: arr(r.accept)
+      .map((x) => str(x).toLowerCase())
+      .filter(Boolean),
+    maxBytes: num(r.maxBytes, 100 * 1024 * 1024),
+    items: arr(r.items)
+      .map((x) => {
+        const m = obj(x);
+        const kind = MATERIAL_KINDS.includes(m.kind as A.CourseMaterialRow["kind"]) ? (m.kind as A.CourseMaterialRow["kind"]) : "document";
+        return {
+          id: str(m.id),
+          title: str(m.title, "File"),
+          kind,
+          format: strOr(m.format),
+          sizeBytes: numOr(m.sizeBytes),
+          url: kind === "link" ? strOr(m.url) : null,
+          status: MATERIAL_STATES.includes(m.status as A.CourseMaterialRow["status"]) ? (m.status as A.CourseMaterialRow["status"]) : "ready",
+        };
+      })
+      .filter((m) => m.id),
+  };
+}
