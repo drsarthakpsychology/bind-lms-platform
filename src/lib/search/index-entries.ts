@@ -96,7 +96,7 @@ async function adminRecordEntries(now = Date.now()): Promise<PaletteEntry[]> {
   const to = new Date(now + 60 * DAY).toISOString().slice(0, 10);
   const [courses, lessons, cohorts, sessions] = await Promise.all([
     safe<{ id: string; title: string | null }>(admin.from("courses").select("id, title")),
-    safe<{ id: string; title: string | null; course_id: string | null }>(admin.from("lessons").select("id, title, course_id").limit(2000)),
+    safe<{ id: string; title: string | null; course_id: string | null }>(admin.from("lessons").select("id, title, course_id").limit(1000)),
     safe<{ id: string; name: string | null; status: string | null }>(admin.from("cohorts").select("id, name, status")),
     safe<{ id: string; title: string | null; date: string; start_time: string | null; kind: string | null; status: string | null }>(
       admin.from("clinic_sessions").select("id, title, date, start_time, kind, status").gte("date", from).lte("date", to).order("date").limit(600),
