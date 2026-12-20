@@ -16,6 +16,10 @@ on:
     # started and nobody pressed Start tracking (one notice at the start, one
     # 15 minutes later, never more; each is sent once).
     - cron: "*/5 0-18 * * *"
+    # Hourly at minute 23: OPD reminder emails where an admin switched them on
+    # (sent after the cohort's set time, India time, once per student per
+    # period), case records caught up with case logs, unfinished uploads removed.
+    - cron: "23 * * * *"
   workflow_dispatch: {}
 
 jobs:
@@ -107,6 +111,29 @@ jobs:
           curl -fsS --retry 1 --retry-delay 10 --max-time 90 \
             -H "Authorization: Bearer ${CRON_SECRET}" \
             "${APP_URL%/}/api/internal/cron?task=start-reminders"
+
+  opd-emails:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '23 * * * *'
+    runs-on: ubuntu-latest
+    # One retry: 2 x 120 s + 10 s stays inside the job limit.
+    timeout-minutes: 6
+    concurrency:
+      group: opd-emails
+      cancel-in-progress: false
+    steps:
+      - name: Send OPD reminder emails and tidy case papers
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          for n in APP_URL CRON_SECRET; do
+            [ -n "${!n:-}" ] || { echo "::error::GitHub secret $n is missing or empty."; exit 1; }
+          done
+          # -f: an error answer (401, 500 …) fails this run instead of being hidden.
+          curl -fsS --retry 1 --retry-delay 10 --max-time 120 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${APP_URL%/}/api/internal/cron?task=opd-emails"
 
   # Only the daily job emails the owner: the 10-minute job would flood the
   # inbox (and the email allowance); its failures show as red runs.
