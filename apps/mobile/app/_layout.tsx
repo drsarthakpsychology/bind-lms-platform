@@ -294,6 +294,8 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="clinic/scan" options={{ headerShown: false }} />
       <Stack.Screen name="clinic/leave" options={{ headerShown: false }} />
       <Stack.Screen name="clinic/opd" options={{ headerShown: false }} />
+      <Stack.Screen name="clinic/availability" options={{ headerShown: false }} />
+      <Stack.Screen name="clinic/papers" options={{ headerShown: false }} />
       <Stack.Screen name="clinic/attendance" options={{ headerShown: false }} />
       <Stack.Screen name="notification-settings" options={{ title: "" }} />
       <Stack.Screen name="assignments" options={{ title: "" }} />

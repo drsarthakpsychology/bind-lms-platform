@@ -667,6 +667,8 @@ describe("admin clinic screens", () => {
     await wf(() => expect(screen.getByTestId(`a-s-${c.id}-code`)).toBeTruthy());
     expect(screen.getByTestId("clinic-leaves")).toBeTruthy();
     expect(screen.getByTestId("clinic-cohort-c1")).toBeTruthy();
+    // One way into the OPD board, in the clinic tools (no new tab).
+    expect(screen.getByTestId("clinic-opd-board")).toBeTruthy();
   });
 
   it("The session list marks a student by hand, with a note", async () => {

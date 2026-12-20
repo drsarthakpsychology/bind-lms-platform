@@ -86,7 +86,12 @@ export const clinicCalls = {
   askEarly: async (body: W.ClinicEarlyLeaveBody) => S.leave(await api.post<unknown>("/clinic/leave/early", body)),
   cancelLeave: (id: string) => api.del<{ cancelled: true }>(`/clinic/leave/${enc(id)}`),
   setBatch: async (batch: C.Batch) => S.opdPage(await api.put<unknown>("/clinic/opd/batch", { batch } satisfies W.ClinicBatchBody)),
-  logCases: async (body: W.ClinicCaseLogBody) => S.visit(await api.post<unknown>("/clinic/opd/logs", body)),
+  /** `papersDue`: the case papers this log still needs (adaptive OPD; 0 on older servers). */
+  logCases: async (body: W.ClinicCaseLogBody) => {
+    const r = await api.post<unknown>("/clinic/opd/logs", body);
+    const due = (r as { papersDue?: unknown } | null)?.papersDue;
+    return Object.assign(S.visit(r), { papersDue: typeof due === "number" && due > 0 ? Math.round(due) : 0 });
+  },
 };
 
 /* -------------------------------------------------------------- admin */
@@ -171,7 +176,7 @@ export function clinicRouteReads(path: string[]): { queryKey: readonly unknown[]
   if (a === "clinic") {
     if (b === "schedule") return [clinicQo.week(mondayOf(todayIST()))];
     if (b === "leave") return [clinicQo.leave()];
-    if (b === "opd") return [clinicQo.opd()];
+    if (b === "opd" || b === "availability") return [clinicQo.opd()];
     if (b === "attendance") return [clinicQo.attendance()];
     return [];
   }

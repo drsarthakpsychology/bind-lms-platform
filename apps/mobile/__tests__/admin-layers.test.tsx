@@ -3,7 +3,7 @@
  * no stickers), the five tabs, the new screens, and view-only admins seeing
  * every write control locked with a reason.
  */
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
@@ -18,6 +18,7 @@ import { currentSession } from "@/clinic/admin/today";
 import { liveMock } from "@/admin/mock-live";
 import { mock } from "@/api/mock/server";
 import { session } from "@/auth";
+import { ToastHost } from "@/ds/toast";
 import { render } from "./utils";
 
 const params = useLocalSearchParams as jest.Mock;
@@ -83,12 +84,22 @@ describe("as the Super Admin", () => {
     expect(screen.getByText("Delusion or overvalued idea")).toBeTruthy();
   });
 
-  it("Features for students: hiding one asks first, then saves", async () => {
-    await render(<SwitchesScreen />);
+  it("Features for students: hiding one saves at once, with Undo (no question first)", async () => {
+    await render(
+      <>
+        <SwitchesScreen />
+        <ToastHost />
+      </>,
+    );
     await fireEvent.press(await screen.findByTestId("feature-lab"));
     await fireEvent.press(screen.getByTestId("feature-state-off"));
     await fireEvent.press(screen.getByTestId("feature-save"));
-    expect(screen.getByText("Hide Psychology Lab?")).toBeTruthy();
+    expect(screen.queryByText("Hide Psychology Lab?")).toBeNull();
+    expect(await screen.findByText("Psychology Lab is hidden. Progress is kept.")).toBeTruthy();
+    await waitFor(() => expect(within(screen.getByTestId("feature-lab")).getByText("Hidden")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("toast-action"));
+    expect(await screen.findByText(/^Undone\. Psychology Lab: /)).toBeTruthy();
+    await waitFor(() => expect(within(screen.getByTestId("feature-lab")).queryByText("Hidden")).toBeNull());
   });
 
   it("Test mode has the switch", async () => {

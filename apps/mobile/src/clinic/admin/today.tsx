@@ -294,6 +294,7 @@ export function AdminClinicScreen() {
                   <Row title="Leave requests" meta="Approve or turn down, with a reason" icon={<IconDot icon={CalendarOff} />} trailing={d.pendingLeaves ? `${d.pendingLeaves} waiting` : undefined} onPress={() => go("/admin/clinic/leaves")} testID="clinic-leaves" />
                   <Row title="Allowances" meta="Leaves and OPD cases for each student" icon={<IconDot icon={SlidersHorizontal} />} onPress={() => go("/admin/clinic/allowances")} testID="clinic-allowances" />
                   <Row title="Timetable" meta="Repeating sessions and the next two weeks" icon={<IconDot icon={CalendarClock} />} onPress={() => go("/admin/clinic/timetable")} testID="clinic-timetable" />
+                  <Row title="OPD board" meta="Days, cases, papers and planning for each student" icon={<IconDot icon={Hospital} />} onPress={() => go("/admin/clinic/board")} testID="clinic-opd-board" />
                   <Row title="OPD timetable" meta="Seats, generate, move, publish" icon={<IconDot icon={Hospital} />} onPress={() => go("/admin/clinic/opd")} testID="clinic-opd" />
                   <Row title="OPD teams" meta="Teams, same day every week requests, schedule" icon={<IconDot icon={Hospital} />} onPress={() => go("/admin/clinic/teams")} testID="clinic-teams" />
                   <Row title="OPD schedule" meta="Preferences, leads, make, preview, publish" icon={<IconDot icon={Hospital} />} onPress={() => go("/admin/clinic/schedule")} testID="clinic-round" />

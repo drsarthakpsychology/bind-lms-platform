@@ -1,4 +1,4 @@
-import { ChevronRight, ClipboardPen, Hospital, Megaphone, QrCode } from "lucide-react-native";
+import { ChevronRight, ClipboardPen, FileText, Hospital, Megaphone, QrCode } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -8,7 +8,8 @@ import { Enter, Press } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { useClinicToday } from "./api";
 import type { ClinicToday } from "./contract";
-import { opdLine } from "./logic";
+import { opdLine, todayIST } from "./logic";
+import { PLAN_WORDS } from "./plan";
 import { openLink } from "./parts";
 import { SessionLine2, StoneList } from "./ui";
 
@@ -43,6 +44,11 @@ export const TodayBlockView = React.memo(function TodayBlockView({ d }: { d: Cli
   const c = useTheme();
   const scannable = d.sessions.some((s) => s.mine && (s.mine.state === "open" || s.mine.state === "in"));
   const empty = !d.sessions.length && !d.opd;
+  // Adaptive OPD: the next planned day (when it is not today, which the OPD stone above already shows) and papers to upload. One stone, only when there is something.
+  const p = d.opdPlan;
+  const planNext = p?.next && !(d.opd && p.next.date === d.date) ? PLAN_WORDS.next(p.next, d.date || todayIST()) : "";
+  const planPapers = p?.papersDue ? `Case papers to upload: ${p.papersDue}` : "";
+  const plan = !!(planNext || planPapers);
   return (
     <View style={{ gap: space[1] }}>
       <Label action={<HeadLink label="Week" onPress={() => go("/clinic/schedule")} testID="today-week" />}>Your day</Label>
@@ -56,6 +62,22 @@ export const TodayBlockView = React.memo(function TodayBlockView({ d }: { d: Cli
                 {d.opd.place ? (
                   <T v="small" tone="muted">
                     {d.opd.place}
+                  </T>
+                ) : null}
+              </View>
+              <ChevronRight size={18} color={c.muted} />
+            </View>
+          </Stone>
+        ) : null}
+        {plan ? (
+          <Stone testID="today-opd-plan" onPress={() => go(planPapers && !planNext ? "/clinic/papers" : "/clinic/opd")} accessibilityLabel={[planNext, planPapers].filter(Boolean).join(". ")}>
+            <View style={{ flexDirection: "row", gap: space[3], alignItems: "center" }}>
+              <IconDot icon={planNext ? Hospital : FileText} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <T v="bodyStrong">{planNext || planPapers}</T>
+                {planNext && planPapers ? (
+                  <T v="small" tone="muted">
+                    {planPapers}
                   </T>
                 ) : null}
               </View>
