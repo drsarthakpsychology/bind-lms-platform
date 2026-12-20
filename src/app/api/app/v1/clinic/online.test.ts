@@ -283,6 +283,21 @@ describe("online attendance: the admin decides", () => {
     expect(asg.data).toMatchObject({ marked: 0, held: 0, skipped: { onLeave: 1 } });
   });
 
+  it("a decision that changes nothing makes no action (nothing to undo, nothing in Recent)", async () => {
+    const a = await send(askOnline, "/clinic/online", T.student, { sessionIds: [TUE1] });
+    const id = a.data.requests[0].id;
+    await send(decide, "/clinic/admin/online/decide", T.admin, { ids: [id], decision: "approve" });
+    expect(rows("clinic_online_batches")).toHaveLength(1);
+    const same = await send(decide, "/clinic/admin/online/decide", T.admin, { ids: [id], decision: "approve" });
+    expect(same.data).toMatchObject({ changed: 0, skipped: 1, batchId: null });
+    // Withdrawn while the admin decided: the update finds nothing to change.
+    const b = await send(askOnline, "/clinic/online", T.student, { sessionIds: [WED] });
+    await send(withdraw, `/clinic/online/${b.data.requests[0].id}`, T.student, undefined, "DELETE", { id: b.data.requests[0].id });
+    const late = await send(decide, "/clinic/admin/online/decide", T.admin, { ids: [b.data.requests[0].id], decision: "decline" });
+    expect(late.data).toMatchObject({ changed: 0, batchId: null });
+    expect(rows("clinic_online_batches")).toHaveLength(1);
+  });
+
   it("the queue: chips with counts, waiting oldest first, names", async () => {
     await send(askOnline, "/clinic/online", T.student, { sessionIds: [TUE1] });
     await send(askOnline, "/clinic/online", T.peer, { sessionIds: [TUE1] });

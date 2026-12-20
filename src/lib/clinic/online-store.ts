@@ -252,18 +252,24 @@ export async function decideOnline(db: Db, body: ClinicOnlineDecideBody, actor: 
 
   const stamp = new Date(now).toISOString();
   const changes: NonNullable<OnlineBatchDetail["changes"]> = targets.map((r) => ({ id: r.id, from: r.status, to, decidedBy: r.decided_by ?? null, decidedAt: r.decided_at ?? null, note: r.decision_note ?? null }));
-  const batch = need(await db.from("clinic_online_batches").insert({ id: crypto.randomUUID(), cohort_id: cohortId, kind: "decide", actor, detail: { changes, reason: note, userIds: [...new Set(targets.map((r) => r.user_id))], sessionIds: [...new Set(targets.map((r) => r.session_id))] } }).select("id").single(), null as { id: string } | null);
   const done: OnlineRequestRow[] = [];
   for (const r of targets) {
     // Only from the state it had: a student's withdraw or another admin's decision at the same moment wins.
-    const got = must(await db.from("clinic_online_requests").update({ status: to, decided_by: actor, decided_at: stamp, decision_note: note, updated_at: stamp }).eq("id", r.id).eq("status", r.status).select("*"), [] as OnlineRequestRow[]);
+    const got = need(await db.from("clinic_online_requests").update({ status: to, decided_by: actor, decided_at: stamp, decision_note: note, updated_at: stamp }).eq("id", r.id).eq("status", r.status).select("*"), [] as OnlineRequestRow[]);
     if (got[0]) done.push(got[0]);
     else skipped++;
   }
-  if (done.length !== targets.length) {
-    const kept = new Set(done.map((r) => r.id));
-    must(await db.from("clinic_online_batches").update({ detail: { changes: changes.filter((c) => kept.has(c.id)), reason: note, userIds: [...new Set(done.map((r) => r.user_id))], sessionIds: [...new Set(done.map((r) => r.session_id))] } }).eq("id", batch!.id), null);
-  }
+  // Nothing changed: no action to undo, nothing in Recent.
+  if (!done.length) return { changed: 0, skipped, batchId: null, requests: await queueRows(db, (await requestsOf(db, { ids: body.ids })) ?? rows) };
+  const kept = new Set(done.map((r) => r.id));
+  const batch = need(
+    await db
+      .from("clinic_online_batches")
+      .insert({ id: crypto.randomUUID(), cohort_id: cohortId, kind: "decide", actor, detail: { changes: changes.filter((c) => kept.has(c.id)), reason: note, userIds: [...new Set(done.map((r) => r.user_id))], sessionIds: [...new Set(done.map((r) => r.session_id))] } })
+      .select("id")
+      .single(),
+    null as { id: string } | null,
+  );
   const sessions = await sessionsById(db, done.map((r) => r.session_id));
   if (to === "approved") {
     const live = done.filter((r) => sessions.has(r.session_id));
@@ -288,7 +294,7 @@ export async function decideOnline(db: Db, body: ClinicOnlineDecideBody, actor: 
       sentBy: actor,
     });
   }
-  return { changed: done.length, skipped, batchId: done.length ? batch!.id : null, requests: await queueRows(db, (await requestsOf(db, { ids: body.ids })) ?? rows) };
+  return { changed: done.length, skipped, batchId: batch!.id, requests: await queueRows(db, (await requestsOf(db, { ids: body.ids })) ?? rows) };
 }
 
 /** "session|user" keys of approved leave for these students. */
