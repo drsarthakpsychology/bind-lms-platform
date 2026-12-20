@@ -290,7 +290,9 @@ export function checkPlan(input: EngineInput, out: EngineOutput): Violation[] {
       if (g >= minGain) continue;
       // The only unforced reason to move later or by less: with High priority seat taking switched on,
       // a High priority student (by the input, not a label) was given that seat, and this student is not High.
-      const tookBy = bumpOn && s.priority !== "high" && inserts.some((x) => x.date === from.date && x.batch === from.batch && students.get(x.userId)?.priority === "high");
+      // The seat must also be full after the plan, or there was no need to give it up.
+      const full = (after.get(sessKey(from.date, from.batch)) ?? 0) >= usableSeats(from.date, from.batch);
+      const tookBy = bumpOn && full && s.priority !== "high" && inserts.some((x) => x.date === from.date && x.batch === from.batch && students.get(x.userId)?.priority === "high");
       if (tookBy) continue;
       bad(g < 0 ? "later" : "gain", g < 0 ? `Moved ${-g} days later with no reason.` : `Moved only ${g} days earlier.`, to);
     }

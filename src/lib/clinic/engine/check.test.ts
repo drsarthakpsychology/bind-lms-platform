@@ -88,6 +88,10 @@ describe("checkPlan is an independent last gate", () => {
     expect(takeover(pri("off", "normal"))).toEqual(["later"]);
     expect(takeover(pri("off", "high"))).toEqual(["later"]);
     expect(takeover(pri("high_only", "high"))).toEqual([]);
+    // With a second seat on that session left free, there was no need to move L at all.
+    const roomy = pri("high_only", "high");
+    const two = { ...roomy, sessions: roomy.sessions.map((x) => (x.date === "2027-03-10" && x.batch === "morning" ? { ...x, seats: 2 } : x)) };
+    expect(takeover(two)).toEqual(["later"]);
   });
 
   it("catches a day deleted and inserted again", () => {
