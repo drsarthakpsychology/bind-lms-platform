@@ -63,7 +63,8 @@ export function availabilityBody(a: W.ClinicOpdAvailability, d: { durationKey: W
   return { body };
 }
 
-function Form({ p }: { p: OpdPage }) {
+/** The availability form itself (also inside the OPD preferences pop-up). `onSaved` runs after a save that worked. */
+export function Form({ p, onSaved }: { p: OpdPage; onSaved?: () => void }) {
   const plan = p.plan!;
   const a = plan.availability;
   const qc = useQueryClient();
@@ -91,6 +92,7 @@ function Form({ p }: { p: OpdPage }) {
       haptic.success();
       toast.show(AVAIL_WORDS.saved(next.plan?.availability.editableFrom ?? a.editableFrom, today));
       void qc.invalidateQueries({ queryKey: clinicKeys.all });
+      onSaved?.();
     } catch (e) {
       haptic.warn();
       setError(messageOf(e));

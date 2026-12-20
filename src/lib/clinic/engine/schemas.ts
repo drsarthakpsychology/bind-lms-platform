@@ -50,6 +50,8 @@ export const studentPatchSchema = z
     blocked: dates.optional(),
     note: z.string().max(500).nullable().optional(),
     unlockDetails: z.boolean().optional(),
+    onList: z.boolean().nullable().optional(),
+    clearPrefs: z.literal(true).optional(),
     reason: reason.optional(),
   })
   .strict();
@@ -103,3 +105,12 @@ export const pairSchema = z
   .object({ cohortId: uuid, userIds: z.array(uuid).max(4).optional(), rolls: z.array(z.string().trim().min(1).max(40)).max(4).optional() })
   .strict()
   .refine((b) => (b.userIds?.length ?? 0) + (b.rolls?.length ?? 0) >= 1, "Pick the students who travel together.");
+
+/** POST /clinic/admin/opd/prefs-clear: the cohort and its name typed again. */
+export const prefsClearSchema = z.object({ cohortId: uuid, confirmName: z.string().trim().min(1).max(200) }).strict();
+
+/** POST /clinic/admin/opd/list: put students on the OPD list (or take them off), by id or email. */
+export const opdListSchema = z
+  .object({ cohortId: uuid, onList: z.boolean(), userIds: z.array(uuid).max(500).optional(), emails: z.array(z.string().trim().toLowerCase().email().max(200)).max(500).optional() })
+  .strict()
+  .refine((b) => (b.userIds?.length ?? 0) + (b.emails?.length ?? 0) > 0, { message: "Pick at least one student.", path: ["userIds"] });

@@ -143,6 +143,13 @@ function StudentRow({ r, onOpen }: { r: ClinicOpdBoardRow; onOpen: () => void })
                   {PRIORITY_LABEL[r.priority]}
                 </Tag>
               ) : null}
+              {r.onList === true ? (
+                <Tag tone={r.prefs === "waiting" ? "warn" : "quiet"} className="ml-2 align-middle">
+                  {r.prefs === "waiting" ? "Preferences: waiting" : "Preferences: filled"}
+                </Tag>
+              ) : r.onList === false ? (
+                <Tag className="ml-2 align-middle">Off OPD list</Tag>
+              ) : null}
             </span>
             <span className="block type-caption text-muted-foreground [overflow-wrap:anywhere]">{[r.roll, r.duration?.label].filter(Boolean).join(" · ") || "Details missing"}</span>
           </span>
