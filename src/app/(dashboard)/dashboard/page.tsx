@@ -18,6 +18,8 @@ import { TodayBlock } from "@/components/clinic/sessions";
 import { loadToday } from "../_clinic/bridge";
 import { loadMyRound } from "../_clinic/round-bridge";
 import { PrefPopup } from "@/components/clinic/pref-popup";
+import { OpdHomeCard, homeCardOf } from "@/components/clinic/opd-plan-card";
+import { myOpdPlan } from "../opd/actions";
 
 /**
  * Home (plan section 8): one Continue card, today's goal, and the three
@@ -58,13 +60,22 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
   const preview = profile.role === "admin" && viewingAsStudent;
   // The same model the mobile app's Home is built from (src/lib/home/model.ts).
   // Today's clinic schedule loads beside the Home model; a clinic that is not set up shows nothing.
-  const [{ step, goal, quests, strengths, studyOpen, progress, dateLine, welcomeBack, allDone, upNext, tasksRow }, today, myRound] = await Promise.all([
+  const [{ step, goal, quests, strengths, studyOpen, progress, dateLine, welcomeBack, allDone, upNext, tasksRow }, today, myRound, opd] = await Promise.all([
     loadHomeModel(profile, { preview }),
     loadToday().catch(() => null),
     // The OPD preference popup (invited students with an open, unsaved preference).
     loadMyRound().catch(() => null),
+    // My OPD (after the OPD planning update; before it, or with no plan, nothing shows).
+    myOpdPlan().catch(() => null),
   ]);
-  const clinic = today?.ok ? <TodayBlock today={today.data} /> : null;
+  const opdPlan = opd?.ok && opd.data ? homeCardOf(opd.data) : null;
+  const clinic =
+    today?.ok || opdPlan ? (
+      <div className="flex min-w-0 flex-col gap-3">
+        {today?.ok ? <TodayBlock today={today.data} /> : null}
+        {opdPlan ? <OpdHomeCard plan={opdPlan} /> : null}
+      </div>
+    ) : null;
   const popup = <PrefPopup data={myRound?.ok ? myRound.data : null} />;
 
   if (v2) {

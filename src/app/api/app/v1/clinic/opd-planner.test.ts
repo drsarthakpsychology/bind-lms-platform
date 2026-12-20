@@ -31,6 +31,12 @@ import { POST as days } from "./admin/opd/days/route";
 import { GET as whyGet } from "./admin/opd/why/route";
 import { GET as historyGet } from "./admin/opd/history/route";
 import { PUT as availability } from "./opd/availability/route";
+import { GET as myOpdGet } from "./opd/route";
+import { POST as rangeAdd } from "./opd/away-ranges/route";
+import { DELETE as rangeTakeBack } from "./opd/away-ranges/[id]/route";
+import { POST as adminRangeAdd } from "./admin/opd/away-ranges/route";
+import { DELETE as adminRangeRemove, PATCH as adminRangePatch } from "./admin/opd/away-ranges/[id]/route";
+import { GET as todayGet } from "./today/route";
 import { PATCH as cohortPatch } from "../admin/cohorts/[id]/route";
 import { dayAction, setRules } from "@/lib/clinic/engine/ops";
 import { clinicDb } from "@/lib/clinic/db";
@@ -92,6 +98,16 @@ describe("OPD planner routes: who may do what", () => {
     expect(r.data.canWrite).toBe(false);
     expect(Object.keys(r.data.counts)).toHaveLength(8);
     expect((await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.student)).status).toBe(403);
+  });
+
+  it("board rows carry the staff-only note for admins; the student's own plan never does", async () => {
+    tables().clinic_opd_student_staff!.push({ cohort_id: COHORT, user_id: sid(1), priority: "normal", cases_per_visit_override: null, note: "Exams in Jan" });
+    const r = await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.view);
+    expect(r.data.rows.find((x: { userId: string }) => x.userId === sid(1)).staffNote).toBe("Exams in Jan");
+    expect(r.data.rows.find((x: { userId: string }) => x.userId === STUDENT_ID).staffNote).toBeNull();
+    tables().clinic_opd_student_staff!.push({ cohort_id: COHORT, user_id: STUDENT_ID, priority: "normal", cases_per_visit_override: null, note: "Private" });
+    const mine = await send(availability as Fn, "/clinic/opd/availability", T.student, { away: [] }, "PUT");
+    expect(JSON.stringify(mine.data ?? mine)).not.toContain("Private");
   });
 
   it("a View Admin reads but changes nothing, even with a granted permission (Super Admin writes)", async () => {
@@ -166,6 +182,50 @@ describe("OPD planner routes: admin day edits (never through the planner)", () =
     expect(tables().clinic_opd_away!.find((a) => a.user_id === sid(1))).toMatchObject({ date: "2026-12-16", kind: "blocked" });
   });
 
+  it("undo of a remove puts the day back exactly: its pin and origin, the block taken away, the student's own away mark back", async () => {
+    tables().clinic_opd_assignments!.push(dayRow({ id: "eng-1", user_id: sid(1), date: "2026-12-16", batch: "morning", origin: "engine", pinned: true }));
+    tables().clinic_opd_away!.push({ cohort_id: COHORT, user_id: sid(1), date: "2026-12-16", kind: "away", reason: "Exam", created_by: sid(1) });
+    const rm = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "remove", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0, blockDate: true });
+    expect(rm.status).toBe(200);
+    expect(rm.data.undo).toEqual({ userId: sid(1), date: "2026-12-16", batch: "morning", pinned: true, origin: "engine", unblock: true, awayBefore: { reason: "Exam", createdBy: sid(1) } });
+    expect(tables().clinic_opd_away!.find((a) => a.user_id === sid(1))).toMatchObject({ kind: "blocked" });
+    expect(tables().clinic_opd_events!.find((e) => e.action === "removed")!.facts).toMatchObject({ blocked: true, replacedAway: { reason: "Exam" } });
+    // The browser's copy of who made the away mark is not trusted: the history row decides.
+    const forged = { ...rm.data.undo, awayBefore: { reason: "Exam", createdBy: ADMIN_ID } };
+    const back = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "restore", userId: sid(1), date: "2026-12-16", batch: "morning", version: rm.data.version, restore: forged });
+    expect(back.status).toBe(200);
+    expect(back.data.undo ?? null).toBeNull();
+    expect(tables().clinic_opd_assignments!.find((a) => a.user_id === sid(1))).toMatchObject({ date: "2026-12-16", batch: "morning", origin: "engine", pinned: true });
+    expect(tables().clinic_opd_away!.filter((a) => a.user_id === sid(1))).toEqual([expect.objectContaining({ kind: "away", reason: "Exam", created_by: sid(1) })]);
+  });
+
+  it("restore refuses a past day; a follow-up step that fails is said in plain words, the day itself is back", async () => {
+    const past = { userId: sid(1), date: "2026-12-12", batch: "morning", pinned: false, origin: "admin", unblock: false, awayBefore: null };
+    const r = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "restore", userId: sid(1), date: "2026-12-12", batch: "morning", version: 0, restore: past });
+    expect(r.status).toBe(400);
+    expect(r.error?.message).toBe("This day has passed, so it cannot be put back.");
+    tables().clinic_opd_assignments!.push(dayRow({ user_id: sid(1), date: "2026-12-16", batch: "morning" }));
+    const rm = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "remove", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0, blockDate: true });
+    (G.db as unknown as { missing: Set<string> }).missing.add("clinic_opd_away");
+    const back = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "restore", userId: sid(1), date: "2026-12-16", batch: "morning", version: rm.data.version, restore: rm.data.undo });
+    expect(back.status).toBe(200);
+    expect(back.data.note).toBe("Day put back; the blocked date could not be cleared. Remove it in Details only staff see.");
+    expect(tables().clinic_opd_assignments!.some((a) => a.user_id === sid(1) && a.date === "2026-12-16")).toBe(true);
+  });
+
+  it("a plain remove undoes without touching blocks; a block on an already blocked date is not taken away by the undo", async () => {
+    tables().clinic_opd_assignments!.push(dayRow({ user_id: sid(1), date: "2026-12-16", batch: "morning" }));
+    tables().clinic_opd_away!.push({ cohort_id: COHORT, user_id: sid(1), date: "2026-12-17", kind: "blocked", reason: null, created_by: ADMIN_ID });
+    const rm = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "remove", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 });
+    expect(rm.data.undo).toMatchObject({ origin: "legacy", pinned: false, unblock: false, awayBefore: null });
+    tables().clinic_opd_assignments!.push(dayRow({ user_id: sid(1), date: "2026-12-17", batch: "evening" }));
+    const rm2 = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "remove", userId: sid(1), date: "2026-12-17", batch: "evening", version: rm.data.version, blockDate: true });
+    expect(rm2.data.undo).toMatchObject({ unblock: false });
+    // A restore that does not match the day is refused.
+    const bad = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "restore", userId: sid(1), date: "2026-12-18", batch: "morning", version: rm2.data.version, restore: rm.data.undo });
+    expect(bad.status).toBe(400);
+  });
+
   it("a full session asks first; allowOver adds anyway", async () => {
     tables().clinic_opd_assignments!.push(dayRow({ user_id: STUDENT_ID, date: "2026-12-16", batch: "morning" }), dayRow({ user_id: sid(2), date: "2026-12-16", batch: "morning" }));
     const full = await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "add", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 });
@@ -233,6 +293,126 @@ describe("student availability", () => {
   });
 });
 
+describe("stretches of OPD days away", () => {
+  it("up to 31 days is used at once and the planner keeps the student off it; longer waits for the admin", async () => {
+    const short = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-16", to: "2026-12-31", reason: "Exams" });
+    expect(short.status).toBe(200);
+    expect(short.data.range).toMatchObject({ from: "2026-12-16", to: "2026-12-31", days: 16, status: "approved", byAdmin: false });
+    expect(short.data.plan.availability.ranges).toHaveLength(1);
+    expect(short.data.plan.availability.maxRangeDays).toBe(31);
+    const long = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2027-01-04", to: "2027-02-10" });
+    expect(long.data.range).toMatchObject({ days: 38, status: "pending" });
+    // The board lists the waiting one with the student's name.
+    const board = await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.admin);
+    expect(board.data.awayRequests).toEqual([expect.objectContaining({ id: long.data.range.id, userId: STUDENT_ID, status: "pending", days: 38 })]);
+    // The planner never gives the student a day inside the approved stretch.
+    tables().clinic_opd_settings![0]!.engine_mode = "auto";
+    await send(planNow as Fn, "/clinic/admin/opd/engine/run", T.admin, { cohortId: COHORT });
+    const mine = tables().clinic_opd_assignments!.filter((a) => a.user_id === STUDENT_ID).map((a) => String(a.date));
+    expect(mine.filter((d) => d >= "2026-12-16" && d <= "2026-12-31")).toEqual([]);
+  });
+
+  it("if the stretches cannot be read the planner plans nothing and says why; a table not there yet is fine", async () => {
+    tables().clinic_opd_settings![0]!.engine_mode = "auto";
+    const db = G.db as unknown as { from: (t: string) => unknown };
+    const real = db.from.bind(db);
+    db.from = (t: string) => {
+      if (t !== "clinic_opd_away_ranges") return real(t);
+      const q = { select: () => q, eq: () => q, order: () => q, limit: () => Promise.resolve({ data: null, error: { code: "57014", message: "canceling statement due to statement timeout" } }) };
+      return q;
+    };
+    const before = tables().clinic_opd_assignments!.length;
+    const r = await send(planNow as Fn, "/clinic/admin/opd/engine/run", T.admin, { cohortId: COHORT });
+    expect(r.status).toBe(503);
+    expect(r.error?.message).toBe("The planner could not read the students' days away, so it planned nothing. Try again in a few minutes.");
+    expect(tables().clinic_opd_assignments!).toHaveLength(before);
+    db.from = real;
+    (G.db as unknown as { missing: Set<string> }).missing.add("clinic_opd_away_ranges");
+    expect((await send(planNow as Fn, "/clinic/admin/opd/engine/run", T.admin, { cohortId: COHORT })).status).toBe(200);
+  });
+
+  it("the 31 day limit is per block: chained, overlapping and Sunday-gap stretches add up; a real gap does not", async () => {
+    const add = (from: string, to: string) => send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from, to });
+    expect((await add("2026-12-16", "2027-01-15")).data.range.status).toBe("approved"); // 31 days
+    expect((await add("2027-01-16", "2027-01-20")).data.range.status).toBe("pending"); // chained the next day
+    tables().clinic_opd_away_ranges = [];
+    expect((await add("2026-12-20", "2026-12-30")).data.range.status).toBe("approved");
+    expect((await add("2026-12-25", "2027-01-25")).data.range.status).toBe("pending"); // overlapping: 20 Dec to 25 Jan
+    tables().clinic_opd_away_ranges = [];
+    expect((await add("2026-12-16", "2027-01-02")).data.range.status).toBe("approved"); // to Saturday 2 Jan
+    expect((await add("2027-01-04", "2027-01-20")).data.range.status).toBe("pending"); // only Sunday 3 Jan between
+    tables().clinic_opd_away_ranges = [];
+    expect((await add("2026-12-16", "2027-01-02")).data.range.status).toBe("approved");
+    expect((await add("2027-01-05", "2027-01-20")).data.range.status).toBe("approved"); // Sunday and Monday between: a new block
+  });
+
+  it("single dates count too: they may not grow a block past 31 days, and a stretch next to them is checked with them", async () => {
+    expect((await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-16", to: "2027-01-15" })).data.range.status).toBe("approved");
+    const next = await send(availability as Fn, "/clinic/opd/availability", T.student, { away: ["2027-01-16"] }, "PUT");
+    expect(next.status).toBe(400);
+    expect(next.error?.message).toMatch(/more than 31 days in a row away/);
+    expect((await send(availability as Fn, "/clinic/opd/availability", T.student, { away: ["2027-01-20"] }, "PUT")).status).toBe(200);
+    tables().clinic_opd_away_ranges = [];
+    // Single dates 21 to 26 Jan, then a stretch 27 Jan to 25 Feb: one block of 36 days.
+    await send(availability as Fn, "/clinic/opd/availability", T.student, { away: ["2027-01-21", "2027-01-22", "2027-01-23", "2027-01-25", "2027-01-26"] }, "PUT");
+    expect((await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2027-01-27", to: "2027-02-25" })).data.range.status).toBe("pending");
+  });
+
+  it("a start too soon, a reversed stretch: plain words; a started stretch is changed only by the admin", async () => {
+    const soon = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-14", to: "2026-12-20" });
+    expect(soon.status).toBe(400);
+    expect(soon.error?.message).toMatch(/cannot be changed now/);
+    expect((await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-30", to: "2026-12-20" })).error?.message).toMatch(/Swap them/);
+    const r = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-17", to: "2026-12-19" });
+    vi.setSystemTime(instant("2026-12-17", "09:00"));
+    const back = await send(rangeTakeBack as Fn, `/clinic/opd/away-ranges/${r.data.range.id}`, T.student, undefined, "DELETE", { id: r.data.range.id });
+    expect(back.status).toBe(409);
+    expect(back.error?.message).toMatch(/Ask the admin/);
+  });
+
+  it("the admin approves, changes and removes any stretch; Undo puts back the same stretch, same maker", async () => {
+    const long = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2027-01-04", to: "2027-02-10" });
+    const id = long.data.range.id as string;
+    const patch = (b: Row, t = T.admin) => send(adminRangePatch as Fn, `/clinic/admin/opd/away-ranges/${id}`, t, { cohortId: COHORT, ...b }, "PATCH", { id });
+    // Approve, then Undo (back to waiting): still the student's own, nobody decided it.
+    expect((await patch({ status: "approved" })).data.range).toMatchObject({ status: "approved", byAdmin: false });
+    const undone = await patch({ status: "pending" });
+    expect(undone.data.range).toMatchObject({ status: "pending", byAdmin: false });
+    expect(tables().clinic_opd_away_ranges![0]).toMatchObject({ decided_by: null, created_by: STUDENT_ID });
+    // Decline, Undo.
+    expect((await patch({ status: "declined" })).data.range.status).toBe("declined");
+    expect((await patch({ status: "pending" })).data.range).toMatchObject({ status: "pending", byAdmin: false });
+    // Change the dates, Undo with the old ones.
+    expect((await patch({ status: "approved", to: "2027-01-31" })).data.range).toMatchObject({ to: "2027-01-31", days: 28, byAdmin: false, userId: STUDENT_ID });
+    expect((await patch({ to: "2027-02-10", status: "pending" })).data.range).toMatchObject({ to: "2027-02-10", byAdmin: false });
+    expect((await patch({ status: "declined" }, T.view)).status).toBe(403);
+    // Remove: hidden everywhere; Undo (PATCH the status it had) brings back the same row, same maker.
+    const gone = await send(adminRangeRemove as Fn, `/clinic/admin/opd/away-ranges/${id}?cohort=${COHORT}`, T.admin, undefined, "DELETE", { id });
+    expect(gone.data.range).toMatchObject({ id, status: "pending", byAdmin: false });
+    expect((await get(boardGet as Fn, `/clinic/admin/opd/board?cohort=${COHORT}`, T.admin)).data.awayRequests).toEqual([]);
+    expect((await get(myOpdGet as Fn, "/clinic/opd", T.student)).data.plan.availability.ranges).toEqual([]);
+    const back = await patch({ status: gone.data.range.status });
+    expect(back.data.range).toMatchObject({ id, status: "pending", byAdmin: false, from: "2027-01-04", to: "2027-02-10" });
+    expect(tables().clinic_opd_away_ranges).toHaveLength(1);
+    // An admin's own stretch says so.
+    const mine = await send(adminRangeAdd as Fn, "/clinic/admin/opd/away-ranges", T.admin, { cohortId: COHORT, userId: STUDENT_ID, from: "2027-03-01", to: "2027-03-05" });
+    expect(mine.data.range).toMatchObject({ byAdmin: true, status: "approved" });
+  });
+});
+
+describe("GET /clinic/opd and /clinic/today carry the plan", () => {
+  it("adds plan and opdPlan for the student, keeping every older field", async () => {
+    tables().clinic_opd_assignments!.push(dayRow({ user_id: STUDENT_ID, date: "2026-12-16", batch: "morning" }));
+    const opd = await get(myOpdGet as Fn, "/clinic/opd", T.student);
+    expect(opd.status).toBe(200);
+    expect(opd.data).toHaveProperty("quota");
+    expect(opd.data.plan).toMatchObject({ tentative: true, upcoming: [expect.objectContaining({ date: "2026-12-16", batch: "morning" })] });
+    const today = await get(todayGet as Fn, "/clinic/today", T.student);
+    expect(today.status).toBe(200);
+    expect(today.data.opdPlan).toMatchObject({ next: expect.objectContaining({ date: "2026-12-16", batch: "morning" }) });
+  });
+});
+
 describe("before the OPD planning database update", () => {
   beforeEach(() => {
     seed({ missing: ["clinic_opd_runs", "clinic_opd_events", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_away", "clinic_opd_start_rules", "clinic_case_records", "clinic_case_papers", "staff_permissions"] });
@@ -248,6 +428,16 @@ describe("before the OPD planning database update", () => {
     expect((await send(days as Fn, "/clinic/admin/opd/days", T.admin, { cohortId: COHORT, action: "add", userId: sid(1), date: "2026-12-16", batch: "morning", version: 0 })).status).toBe(503);
     expect((await send(availability as Fn, "/clinic/opd/availability", T.student, { away: [] }, "PUT")).status).toBe(503);
     expect((await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.admin, { complete: true }, "PATCH", { id: COHORT })).status).toBe(503);
+  });
+
+  it("GET /clinic/opd and /clinic/today answer as before, with no plan", async () => {
+    expect((await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-16", to: "2026-12-20" })).status).toBe(503);
+    const opd = await get(myOpdGet as Fn, "/clinic/opd", T.student);
+    expect(opd.status).toBe(200);
+    expect(opd.data).not.toHaveProperty("plan");
+    const today = await get(todayGet as Fn, "/clinic/today", T.student);
+    expect(today.status).toBe(200);
+    expect(today.data).not.toHaveProperty("opdPlan");
   });
 });
 

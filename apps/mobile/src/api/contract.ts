@@ -2520,6 +2520,21 @@ export type ClinicOpdPlanDay = {
 /** A change to my days, newest first. `text` is ready to show (no dashes). */
 export type ClinicOpdUpdate = { id: string; at: string; text: string; was?: ClinicOpdSeat | null; now?: ClinicOpdSeat | null };
 
+/** A stretch of OPD days away, from and to both included (a week, a month). */
+export type ClinicOpdAwayRangeStatus = "approved" | "pending" | "declined";
+export type ClinicOpdAwayRange = {
+  id: string;
+  from: string;
+  to: string;
+  /** Calendar days in it, both ends included. */
+  days: number;
+  /** approved: the planner keeps the student off these dates. pending: waits for an admin (longer than the most a student may set). declined: not used. */
+  status: ClinicOpdAwayRangeStatus;
+  reason: string | null;
+  /** Set or changed by an admin. */
+  byAdmin: boolean;
+  createdAt: string;
+};
 /** My availability form. */
 export type ClinicOpdAvailability = {
   shift: ClinicOpdShift | null;
@@ -2537,6 +2552,10 @@ export type ClinicOpdAvailability = {
   editableFrom: string;
   /** Every OPD date that can be marked (Monday to Saturday with OPD). */
   openDates: string[];
+  /** My stretches of days away (newest first). Absent on older servers and before the update. */
+  ranges?: ClinicOpdAwayRange[];
+  /** The longest stretch I can set without the admin (31). */
+  maxRangeDays?: number;
 };
 
 /** GET /clinic/opd: the new plan block. */
@@ -2560,6 +2579,16 @@ export type ClinicMyOpdPlanFields = { plan?: ClinicMyOpdPlan | null };
 export type ClinicTodayOpdPlanFields = {
   opdPlan?: { status: ClinicOpdPlanStatus; next: (ClinicOpdSeat & { start: string; end: string }) | null; casesDone: number; casesRequired: number; papersDue: number } | null;
 };
+/** POST /clinic/opd/away-ranges: a stretch of days I cannot come. Up to maxRangeDays is used at once; longer waits for the admin. */
+export type ClinicOpdAwayRangeBody = { cohortId?: string; from: string; to: string; reason?: string };
+/** POST and DELETE /clinic/opd/away-ranges answer: the stretch (null when saved as single dates before the update) and my plan card. */
+export type ClinicOpdAwayRangeResult = { range: ClinicOpdAwayRange | null; plan: ClinicMyOpdPlan };
+/** POST /clinic/admin/opd/away-ranges: add a stretch for a student (any length; approved unless a status is given). */
+export type ClinicOpdAdminAwayRangeBody = { cohortId: string; userId: string; from: string; to: string; status?: ClinicOpdAwayRangeStatus; reason?: string };
+/** PATCH /clinic/admin/opd/away-ranges/:id: change the dates or approve / decline. */
+export type ClinicOpdAdminAwayRangePatch = { cohortId: string; from?: string; to?: string; status?: ClinicOpdAwayRangeStatus; reason?: string | null };
+/** The admin answers (DELETE answers the stretch that was removed, to put it back with POST). */
+export type ClinicOpdAdminAwayRangeResult = { range: ClinicOpdAwayRange & { userId: string } };
 /** PUT /clinic/opd/availability: answers ClinicMyOpd & ClinicMyOpdPlanFields. shift and duration only while canEditDetails. */
 export type ClinicOpdAvailabilityBody = {
   cohortId?: string;
@@ -2678,6 +2707,8 @@ export type ClinicOpdBoardRow = {
   lists: ClinicOpdBoardList[];
   /** Plain words when the student waits or cannot finish in time. */
   note: string | null;
+  /** The staff-only note on this student (admins only; never in a student answer). Absent on older servers. */
+  staffNote?: string | null;
 };
 /** GET /clinic/admin/opd/board?cohort=&list=&q=&sort= */
 export type ClinicOpdBoard = {
@@ -2698,6 +2729,8 @@ export type ClinicOpdBoard = {
   proposal: (ClinicOpdRun & { changes: { userId: string; name: string | null; text: string }[] }) | null;
   /** Marked for re-planning, and why. */
   dirty: { since: string; reasons: string[] } | null;
+  /** Stretches of days away waiting for approval. Absent on older servers and before the update. */
+  awayRequests?: (ClinicOpdAwayRange & { userId: string; name: string | null })[];
 };
 /** PATCH /clinic/admin/opd/students/:userId (any of these, plus a reason). */
 export type ClinicOpdStudentPatch = {
@@ -2718,9 +2751,21 @@ export type ClinicOpdStudentPatch = {
   reason?: string;
 };
 /** POST /clinic/admin/opd/days */
+/** What a remove answers so it can be undone exactly: the day's pin and origin, the block it made and the student's own away mark that block replaced. */
+export type ClinicOpdDayUndo = {
+  userId: string;
+  date: string;
+  batch: ClinicBatch;
+  pinned: boolean;
+  origin: "legacy" | "round" | "engine" | "admin";
+  /** The remove made a "do not give this date again" block (the undo takes it away). */
+  unblock: boolean;
+  /** The student's own away mark that block replaced (the undo puts it back). */
+  awayBefore: { reason: string | null; createdBy: string | null } | null;
+};
 export type ClinicOpdDayActionBody = {
   cohortId: string;
-  action: "add" | "remove" | "move" | "pin" | "unpin" | "fill";
+  action: "add" | "remove" | "move" | "pin" | "unpin" | "fill" | "restore";
   userId: string;
   date: string;
   batch: ClinicBatch;
@@ -2733,6 +2778,8 @@ export type ClinicOpdDayActionBody = {
   allowOver?: boolean;
   version: number;
   reason?: string;
+  /** restore: the undo a remove answered (puts the day back exactly). */
+  restore?: ClinicOpdDayUndo;
 };
 /** Why a day change was refused (409 or 422, in error.details). */
 export type ClinicOpdApplyRefusal = {
@@ -2744,7 +2791,7 @@ export type ClinicOpdApplyRefusal = {
   version?: number;
 };
 /** POST /clinic/admin/opd/days answer: the new schedule version (send it with the next change) and the student's row. */
-export type ClinicOpdDayActionResult = { version: number; row: ClinicOpdBoardRow | null };
+export type ClinicOpdDayActionResult = { version: number; row: ClinicOpdBoardRow | null; /** remove: send this back as action "restore" to undo it exactly. Absent when no exact undo exists. */ undo?: ClinicOpdDayUndo | null; /** restore: a plain line when a follow-up step did not work (the day itself is back). */ note?: string };
 /** GET /clinic/admin/opd/why?cohort=&user=&date=&batch= */
 export type ClinicOpdWhy = { why: string[]; others: string[]; rules: string[] };
 export type ClinicOpdHistoryItem = {
@@ -2830,9 +2877,11 @@ export type ClinicOpdEmailReminders = {
   subject: string;
   body: string;
   lastRunOn: string | null;
+  /** When the next reminder email goes out (ISO), null when switched off. Absent on older servers. */
+  nextSendAt?: string | null;
 };
 /** PUT body: any of the fields; `test: true` sends one to me only. */
-export type ClinicOpdEmailRemindersBody = Partial<Omit<ClinicOpdEmailReminders, "cohortId" | "lastRunOn">> & { cohortId: string; test?: boolean };
+export type ClinicOpdEmailRemindersBody = Partial<Omit<ClinicOpdEmailReminders, "cohortId" | "lastRunOn" | "nextSendAt">> & { cohortId: string; test?: boolean };
 /** GET /clinic/admin/opd/papers/remove-old?cohort= (Super Admin): papers that may be removed (cohort completed more than 3 years ago). */
 export type ClinicOpdOldPapers = {
   cohortId: string;

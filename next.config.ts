@@ -123,7 +123,8 @@ const nextConfig: NextConfig = {
               "img-src 'self' data: blob: *.supabase.co *.r2.cloudflarestorage.com *.cloudflarestream.com; " +
               "media-src 'self' blob: *.supabase.co *.r2.cloudflarestorage.com *.cloudflarestream.com; " +
               "connect-src 'self' *.supabase.co *.r2.cloudflarestorage.com *.cloudflarestream.com; " +
-              "frame-src 'self'; " +
+              // OPD case papers open in the reviewer's PDF viewer from a 5 minute private R2 link.
+              "frame-src 'self' *.r2.cloudflarestorage.com; " +
               "object-src 'none'; " +
               "base-uri 'self'; " +
               "form-action 'self'; " +

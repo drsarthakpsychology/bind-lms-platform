@@ -3,6 +3,7 @@ import { ApiFail } from "@/lib/app-api/respond";
 import type {
   ClinicBatch,
   ClinicMyOpdPlan,
+  ClinicTodayOpdPlanFields,
   ClinicOpdAvailabilityBody,
   ClinicOpdBoardRow,
   ClinicOpdDurationKey,
@@ -23,6 +24,7 @@ import { timesOf } from "../teams";
 import type { SessionRow } from "../types";
 import { boardRowOf, durationOf, rulesView } from "./board";
 import { cohortCompleted, completedText, markOpdDirty, opdSettingsRaw, OPD_NOT_READY, readyOpd, softOpd, type DirtyReason } from "./guard";
+import { MAX_SELF_DAYS, checkSingleDates, rangeView, readRanges, shown } from "./away-ranges";
 import { recordEvent } from "./history";
 import { studentNotice, type EventRow } from "./notify";
 
@@ -205,7 +207,7 @@ type Mine = {
   joinedOn: string;
 };
 
-async function mine(db: Db, userId: string, cohort: string | null | undefined): Promise<Mine | null> {
+export async function mine(db: Db, userId: string, cohort: string | null | undefined): Promise<Mine | null> {
   const c = await studentCohort(db, userId, cohort);
   if (!c) return null;
   const raw = await opdSettingsRaw(db, c.cohortId);
@@ -318,6 +320,7 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
   const lastOpen = (raw.end_date as string | null) ?? endDate ?? addDays(today, 26 * 7);
   const openDates = [...new Set(sessionsFor({ seats: (raw.seats ?? {}) as never, holidays: (raw.holidays as string[] | null) ?? [], cancelled: [], from: editableFrom, to: lastOpen < editableFrom ? editableFrom : lastOpen }).filter((s) => s.open && s.seats > 0).map((s) => s.date))];
   const completed = (await cohortCompleted(db, cohortId)).completed;
+  const ranges = await readRanges(db, cohortId, userId).catch(() => null);
   return {
     status,
     tentative: true,
@@ -339,6 +342,7 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
       canEditDetails: !completed && !profile.details_locked,
       editableFrom,
       openDates,
+      ...(ranges ? { ranges: ranges.filter(shown).map(rangeView), maxRangeDays: MAX_SELF_DAYS } : {}),
     },
   };
 }
@@ -382,8 +386,13 @@ export async function saveAvailability(db: Db, userId: string, body: ClinicOpdAv
     readyOpd(await db.from("clinic_opd_students").upsert({ cohort_id: cohortId, user_id: userId, ...(("cohort_id" in (profile as object)) ? {} : { status: "active" }), ...patch, updated_by: userId, updated_at: new Date(now).toISOString() }, { onConflict: "cohort_id,user_id" }), null);
   }
   if (body.away !== undefined) {
-    const blocked = new Set((softOpd(await db.from("clinic_opd_away").select("date, kind").eq("cohort_id", cohortId).eq("user_id", userId).eq("kind", "blocked"), [] as { date: string }[]) ?? []).map((r) => r.date));
-    await replaceDates(db, cohortId, userId, "away", body.away.filter((d) => !blocked.has(d)), editableFrom, userId, null);
+    const rows = softOpd(await db.from("clinic_opd_away").select("date, kind").eq("cohort_id", cohortId).eq("user_id", userId), [] as { date: string; kind: string }[]) ?? [];
+    const blocked = new Set(rows.filter((r) => r.kind === "blocked").map((r) => r.date));
+    const mineNow = body.away.filter((d) => !blocked.has(d) && d >= editableFrom);
+    // Single dates may not grow a block of days away past 31 days (that needs the admin's approval).
+    const kept = rows.filter((r) => r.kind === "away" && r.date < editableFrom).map((r) => r.date);
+    await checkSingleDates(db, cohortId, userId, [...new Set([...kept, ...mineNow])].sort());
+    await replaceDates(db, cohortId, userId, "away", mineNow, editableFrom, userId, null);
   }
   if (patch.shift) await syncOldBatch(db, cohortId, userId, patch.shift as ClinicOpdShift, userId);
   await recordEvent(db, { cohort_id: cohortId, user_id: userId, entity: "student", action: "availability", actor: userId, after: { ...patch, away: body.away?.length ?? undefined } });
@@ -391,4 +400,17 @@ export async function saveAvailability(db: Db, userId: string, body: ClinicOpdAv
   const plan = await myOpdPlan(db, userId, cohortId, now);
   if (!plan) throw new ApiFail("unavailable", OPD_NOT_READY);
   return plan;
+}
+
+/** GET /clinic/today `opdPlan`: the small card from the full plan (null when there is none). */
+export function todayOpdPlan(plan: ClinicMyOpdPlan | null): NonNullable<ClinicTodayOpdPlanFields["opdPlan"]> | null {
+  if (!plan) return null;
+  const n = plan.upcoming[0] ?? null;
+  return {
+    status: plan.status,
+    next: n ? { date: n.date, batch: n.batch, start: n.start, end: n.end } : null,
+    casesDone: plan.cases.done,
+    casesRequired: plan.cases.required,
+    papersDue: plan.papers.due + plan.papers.overdue + plan.papers.changes,
+  };
 }

@@ -9,6 +9,7 @@
  *
  * Each answers { ok: true, data } or { ok: false, code, error } (plain words).
  */
+import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 import { requireAdmin, requireSession, requireSuperAdminSandbox } from "@/lib/auth/guards";
 import type { Profile } from "@/lib/auth/session";
@@ -20,6 +21,7 @@ import { idOrNull, isUuid } from "../schemas";
 import { isDate } from "../time";
 import * as ops from "./ops";
 import * as s from "./schemas";
+import { addMyRange, removeMyRange } from "./away-ranges";
 import { myOpdPlan, saveAvailability } from "./students";
 
 export type OpdActionResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string; fields?: string[]; details?: Record<string, unknown> };
@@ -91,11 +93,45 @@ export async function opdCompleteCohort(cohortId: unknown, body: unknown) {
   return run("super", (p) => ops.completeCohort(clinicDb(), p, id(cohortId), parse(s.completeSchema, body), Date.now()), "opd-admin");
 }
 
+export async function opdAddAwayRange(body: unknown) {
+  return run("super", (p) => ops.addAwayRange(clinicDb(), p, parse(s.adminAwayRangeSchema, body), Date.now()), "opd-admin");
+}
+export async function opdPatchAwayRange(rangeId: unknown, body: unknown) {
+  return run("super", (p) => ops.patchAwayRange(clinicDb(), p, id(rangeId), parse(s.adminAwayRangePatchSchema, body), Date.now()), "opd-admin");
+}
+export async function opdRemoveAwayRange(rangeId: unknown, cohortId: unknown) {
+  return run("super", (p) => ops.removeAwayRange(clinicDb(), p, id(rangeId), id(cohortId), Date.now()), "opd-admin");
+}
+
 /* ----------------------------------------------------------- student */
 
 export async function myOpdPlanCard(cohortId?: string | null) {
   return run("self", (p) => myOpdPlan(clinicDb(), p.id, cohort(cohortId), Date.now()));
 }
 export async function saveMyOpdAvailability(body: unknown) {
-  return run("self", (p) => saveAvailability(clinicDb(), p.id, parse(s.availabilitySchema, body), Date.now()), "opd-self");
+  const r = await run("self", (p) => saveAvailability(clinicDb(), p.id, parse(s.availabilitySchema, body), Date.now()), "opd-self");
+  // The OPD page and Home show the new availability (also after Back).
+  if (r.ok) {
+    revalidatePath("/opd");
+    revalidatePath("/dashboard");
+  }
+  return r;
+}
+
+/** A stretch of days I cannot come (up to 31 days at once; longer waits for the admin). */
+export async function saveMyOpdAwayRange(body: unknown) {
+  const r = await run("self", (p) => addMyRange(clinicDb(), p.id, parse(s.awayRangeSchema, body), Date.now()), "opd-self");
+  if (r.ok) {
+    revalidatePath("/opd");
+    revalidatePath("/dashboard");
+  }
+  return r;
+}
+export async function removeMyOpdAwayRange(rangeId: unknown) {
+  const r = await run("self", (p) => removeMyRange(clinicDb(), p.id, id(rangeId), Date.now()), "opd-self");
+  if (r.ok) {
+    revalidatePath("/opd");
+    revalidatePath("/dashboard");
+  }
+  return r;
 }

@@ -56,7 +56,7 @@ export const studentPatchSchema = z
 
 export const dayActionSchema = z.object({
   cohortId: uuid,
-  action: z.enum(["add", "remove", "move", "pin", "unpin", "fill"]),
+  action: z.enum(["add", "remove", "move", "pin", "unpin", "fill", "restore"]),
   userId: uuid,
   date,
   batch,
@@ -66,6 +66,17 @@ export const dayActionSchema = z.object({
   allowOver: z.boolean().optional(),
   version: z.number().int().min(0),
   reason: reason.optional(),
+  restore: z
+    .object({
+      userId: uuid,
+      date,
+      batch,
+      pinned: z.boolean(),
+      origin: z.enum(["legacy", "round", "engine", "admin"]),
+      unblock: z.boolean(),
+      awayBefore: z.object({ reason: z.string().max(300).nullable(), createdBy: uuid.nullable() }).nullable(),
+    })
+    .optional(),
 });
 
 export const availabilitySchema = z
@@ -79,3 +90,11 @@ export const availabilitySchema = z
   .strict();
 
 export const completeSchema = z.object({ complete: z.literal(true).optional(), reopen: z.literal(true).optional(), reason: reason.optional() }).refine((b) => Boolean(b.complete) !== Boolean(b.reopen), { message: "complete or reopen", path: ["complete"] });
+
+const rangeStatus = z.enum(["approved", "pending", "declined"]);
+/** POST /clinic/opd/away-ranges */
+export const awayRangeSchema = z.object({ cohortId: uuid.optional(), from: date, to: date, reason: z.string().trim().max(300).optional() }).strict();
+/** POST /clinic/admin/opd/away-ranges */
+export const adminAwayRangeSchema = z.object({ cohortId: uuid, userId: uuid, from: date, to: date, status: rangeStatus.optional(), reason: z.string().trim().max(300).optional() }).strict();
+/** PATCH /clinic/admin/opd/away-ranges/:id */
+export const adminAwayRangePatchSchema = z.object({ cohortId: uuid, from: date.optional(), to: date.optional(), status: rangeStatus.optional(), reason: z.string().trim().max(300).nullable().optional() }).strict();
