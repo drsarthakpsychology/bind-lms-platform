@@ -171,3 +171,61 @@ Database step: `supabase/migrations_pending/2026_12_14_opd_invites.sql` (table `
 - `POST /clinic/admin/opd/round` takes `emails`. With none, the mode and list of the cohort's newest earlier round that is not cancelled are copied (invite only stays invite only, even with an empty list); `inviteCopied` says how many. Only invited students are told. `ClinicRoundAdmin.invite { on, count, mode }` (absent before the step; `on` is `mode === "list"`; while no round is going it describes what the next open would copy); with `on: false` while a round is open the admin screen warns that everyone in the cohort can see the form. People rows add `invited`, `locked`, `email`.
 - Save once: a student's answer saves one time. Again: 409 "Your preference is saved. Only the admin can change it now." `ClinicMyRound.locked`; `canEdit` is false when locked. The admin's `pref` still works. `unlock` lets the student save once more, then it locks again. Answers saved before the step count as locked.
 - Invite only is decided before the round is made: opening with emails, or copying a list-mode round, inserts the round already in "list" mode, so a failure while adding the list leaves an invite only round (nobody else sees the form or is told). `invite.kept` (everyone mode, the round being worked on): list rows kept from before `inviteAll`; adding students switches back to invite only with them too. In invite only mode a lead must be on the list: leads not on it are dropped when the list changes, and Make refuses "{name} is a lead but not on the invite list. Pick another lead." The open and patch routes take bodies up to 128 KB (about a thousand pasted emails or more). An answer made by an older app's morning or evening pick is saved unlocked (no days ticked), so the form can still be saved once.
+
+## Adaptive OPD (Phase 3: per student planning, case records, case papers)
+
+Status: **contract and database only** (WP1). Routes and screens come in later steps; until they exist, nothing below is served. Types: the "Clinic: adaptive OPD" block at the end of `src/lib/app-api/contract.ts` (copied word for word to `apps/mobile/src/api/contract.ts`). Row mapping for the planner: `src/lib/clinic/opd-store.ts`. Planner: `src/lib/clinic/engine/`.
+
+Database steps (the owner pastes, in this order): `supabase/migrations_pending/2026_12_20_opd_adaptive.sql`, then `2026_12_20_opd_permissions.sql`. Read-only check before and after: `2026_12_20_opd_adaptive_PRECHECK.sql`. Undo: `supabase/migrations_undo/2026_12_20_opd_*_UNDO.sql`. Before the step, every new read answers `ready: false` or leaves the new fields out, and every new write answers 503 `unavailable` ("Automatic OPD planning is not switched on yet. It starts once the OPD planning database update is run."). After it, automatic planning is `off` for every cohort and reminder emails are off: nothing changes until the admin switches them on.
+
+What the database keeps:
+- `clinic_opd_settings` (one row per cohort) holds the planner rules: `engine_mode` (`off` | `review` | `auto`), `hold_days`, `notice_days`, `change_budget`, `min_gain_days`, `max_per_week`, `bump`, `expected_cases_per_visit` (what one visit is expected to bring; students state the real count), `engine_seed`, `plan_version`, weekly run day and time (India), `auto_topups`, "needs re-planning" (`dirty_at`, `dirty_reasons`), the last run and its input hash, and the paper rules (`doc_grace_days`, `offline_doc_days`, `paper_max_mb`, `doc_kinds`).
+- `clinic_opd_assignments` gains `origin` (`legacy` | `round` | `engine` | `admin`), `pinned`, `run_id`. The planner never moves a pinned or `admin` day.
+- `clinic_opd_start_rules` (start date per internship length), `clinic_opd_students` (status, length, time of day, start and end overrides, details locked after the first save; the student can read their own row), `clinic_opd_student_staff` (staff only: priority, admin note, cases per visit set by an admin), `clinic_opd_away` (dates away: `away` by the student, `blocked` by an admin).
+- `clinic_opd_runs` (one per planner run; only one `running` per cohort), `clinic_opd_events` (every automatic and manual change; the planner's weekly change limit and "not given back within 48 hours" are read from here).
+- `clinic_case_records`: one row per case, the only count of cases done. A case log of N cases makes N records (slots 1..N, never twice); records made from logs sent before this update have no paper due date and are never overdue; offline cases are records with `source = 'offline'`. Void records do not count.
+- `clinic_case_papers`: one row per uploaded PDF version. The file is on Cloudflare R2 under the private prefix `opd-papers/<cohort>/<user>/<case>/<paper>.pdf`; nothing is public, every read goes through the server with a short-lived address and a history row.
+- `clinic_opd_email_settings` and `clinic_opd_email_sends` (one row per student per period, so a re-run sends nothing).
+- `staff_permissions` and `has_staff_permission(user, permission, cohort)`: `opd.papers.review`, `opd.schedule`, `opd.cases`, `opd.settings`, `cohorts.manage`. The Super Admin always may; a View Admin only with the permission. Every View Admin starts with `opd.papers.review`.
+- Row security: students read only their own profile, dates away, case records and papers; admins read those; nobody signed in writes them directly. Runs, history, email and permission tables are server only.
+
+The one write path: `clinic_opd_apply(p_cohort, p_version, p_origin, ...)` (server only). One transaction under a per-cohort lock. It refuses, writing nothing: `stale` (the version moved on), `refused` (a past, logged, attended or counted day; for the planner also a pinned or admin day; a Sunday, a holiday, not a member, or for the planner a past date), `conflict` (the student already has a day that date), `over_seats` (unless `p_allow_over` after the admin confirmed), `completed`, `no_settings`, `engine_off` (planner only). On success it writes the days, pins and history, raises `plan_version` by one, clears "needs re-planning" only if nothing marked it during the run, and marks the run applied. Answer: `{ ok, status, version, deleted, inserted, rows: [{ id, user_id, date, batch }] }`. Admin edits use it too, with `p_mark_dirty` set.
+
+Student routes (planned):
+
+| Method | Path | Body / query | Answer |
+| --- | --- | --- | --- |
+| GET | `/clinic/opd` | `?cohort=` | `ClinicMyOpd & ClinicMyOpdPlanFields` (`plan` added; `quota.done` now also counts offline cases) |
+| GET | `/clinic/today` | `?cohort=` | adds `ClinicTodayOpdPlanFields.opdPlan` |
+| PUT | `/clinic/opd/availability` | `ClinicOpdAvailabilityBody` | `ClinicMyOpd & ClinicMyOpdPlanFields` |
+| POST | `/clinic/opd/logs` | `ClinicCaseLogBody` (the stated count) | `ClinicVisit & ClinicVisitPlanFields` |
+| GET | `/clinic/opd/cases` | `?cohort=` | `ClinicMyOpdCases` |
+| POST | `/clinic/opd/cases/:id/papers/upload` | `ClinicOpdPaperUploadBody` | `ClinicOpdPaperUpload` |
+| POST | `/clinic/opd/papers/:id/done` | | `ClinicOpdPaperDone` |
+| GET | `/clinic/opd/papers/:id/file` | | `ClinicOpdFileLink` |
+| DELETE | `/clinic/opd/papers/:id` | (only while submitted) | `ClinicOpdCase` |
+
+Admin routes (planned; reads any admin, writes the Super Admin or a View Admin with the matching permission; a completed cohort is view only):
+
+| Method | Path | Body / query | Answer |
+| --- | --- | --- | --- |
+| GET | `/clinic/admin/opd/board` | `?cohort=&list=&q=&sort=` | `ClinicOpdBoard` |
+| PATCH | `/clinic/admin/opd/engine` | `ClinicOpdRulesBody` | `ClinicOpdRules` |
+| PUT | `/clinic/admin/opd/start-rules` | `ClinicOpdStartRulesBody` | `ClinicOpdRules` |
+| POST | `/clinic/admin/opd/engine/run` | `ClinicOpdRunBody` | `ClinicOpdRun` |
+| POST | `/clinic/admin/opd/engine/runs/:id/apply` or `/discard` | `ClinicOpdRunBody` | `ClinicOpdRun` |
+| PATCH | `/clinic/admin/opd/students/:userId` | `ClinicOpdStudentPatch` | `ClinicOpdBoardRow` |
+| POST | `/clinic/admin/opd/days` | `ClinicOpdDayActionBody` (409 with `ClinicOpdApplyRefusal`) | `ClinicOpdBoardRow` |
+| GET | `/clinic/admin/opd/why` | `?cohort=&user=&date=&batch=` | `ClinicOpdWhy` |
+| GET | `/clinic/admin/opd/history` | `?cohort=&user=&entity=&cursor=` | `ClinicOpdHistory` |
+| POST | `/clinic/admin/opd/cases` | `ClinicOpdOfflineCasesBody` | `ClinicOpdCase[]` |
+| PATCH | `/clinic/admin/opd/cases/:id` | `ClinicOpdCaseCorrectBody` | `ClinicOpdCase` |
+| PATCH | `/clinic/admin/opd/case-logs/:assignmentId` | `ClinicOpdCaseLogCorrectBody` | `ClinicVisit` |
+| GET | `/clinic/admin/opd/papers` | `?cohort=&student=&from=&to=&state=&kind=&cursor=` | `ClinicOpdAdminPapers` |
+| POST | `/clinic/admin/opd/papers/:id/review` | `ClinicOpdPaperReviewBody` | `ClinicOpdAdminPaper` |
+| GET | `/clinic/admin/opd/papers/:id/file` | `?download=1` | `ClinicOpdFileLink` |
+| POST | `/clinic/admin/opd/papers/:id/relink` | `ClinicOpdPaperRelinkBody` | `ClinicOpdAdminPaper` |
+| GET, PUT | `/clinic/admin/opd/email-reminders` | `?cohort=` / `ClinicOpdEmailRemindersBody` | `ClinicOpdEmailReminders` |
+| PATCH | `/admin/cohorts/:id` | `CohortCompleteBody` | the cohort |
+
+When the planner runs: weekly at the cohort's day and time; "Plan again now"; and, with `auto_topups`, straight after a student finishes and on the first cron tick after a missed day. Approved leave, a cancelled session, fewer seats, a holiday, on hold or withdrawn, and every admin edit mark the cohort for re-planning. A run whose input hash equals the last applied one is `noop`. Every plan goes through `checkPlan` first: any broken rule means `refused`, nothing is written, and the admin is told with the broken rules (student, date, rule).
